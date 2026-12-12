@@ -272,6 +272,11 @@ def solve(c,row,capture=None):
     pole=v.body("pole")
     head=v.body("head")
     tube=m.geom("tube").id
+    support=None
+    if c.get("contact_record"):
+        from .patch import Support
+        support=Support(m,v,tube)
+        checks["probe_detail"]=[]
     pairs_ok={(p,tube) for p in mon.pad}
     targets={tube}
     if s.trigger:
@@ -340,6 +345,8 @@ def solve(c,row,capture=None):
                 sampling=in_window(i,s.sample_end,b.dt) if integer else s.sample_end-.10<=t<s.sample_end
                 if sampling:
                     measured_open.append(sum(servo.gap()[:2]))
+                    if support:
+                        checks["probe_detail"].append(support.probe(t,mon.pad_alias,targets))
                     if c.get("settled_probe"):
                         if tactile:
                             signal=tactile.contacts("b")==2
@@ -349,7 +356,8 @@ def solve(c,row,capture=None):
                                 signal=False
                             seat.append(signal)
                         else:
-                            seat.append(all(m.geom("b"+k+"pad").id in v.contact.geom for k in "lr"))
+                            touched={mon.pad_alias.get(i,i) for i in v.contact.geom.ravel()}
+                            seat.append(all(m.geom("b"+k+"pad").id in touched for k in "lr"))
                 if c.get("settled_probe") and t>=s.sample_end and "seated" not in checks:
                     ready=probe_ready(measured_open,seat)
                     if integer:
@@ -465,7 +473,10 @@ def solve(c,row,capture=None):
             loss=loss+n*b.dt if len(now)!=4 else 0.
             lost=max(lost,loss)
             swivel_peak=max(swivel_peak,abs(swivel[0]))
-            slip=max(slip,max(np.linalg.norm(local-zero,axis=1)))
+            drift=max(np.linalg.norm(local-zero,axis=1))
+            slip=max(slip,drift)
+            if support:
+                support.sample(t,pairs,pole.xmat[2::3],drift)
             max_descent=max(max_descent,-min(v.qvel[servo.dof[::6]]))
             mon.flag("slip",slip>.010)
             mon.flag("grasp",loss>=.05-1e-7)
@@ -563,6 +574,8 @@ def solve(c,row,capture=None):
                      ("swivel_stop",swivel_peak>=1.2-math.radians(3)),
                      ("trigger",s.trigger and pressed/count<.99)):
         mon.flag(key,flag)
+    if support:
+        checks.update(shaft=support.results())
     mon.finish(row,dict(**checks,active_rms=rms,active_duty=max(active_ratio),active_axes=active_ratio,
                 skid_normal_N=np.mean(normals),skid_peak_N=max(normals),peak_drag_N=peak_load,
                 ground_by_phase={k:a/b for k,(a,b) in stages.items()},acquired=grip,initial_mm=acquired*1000,loss_ms=lost*1000,

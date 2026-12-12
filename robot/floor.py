@@ -157,6 +157,8 @@ def solve(c, row, capture=None):
     alert = {}
     # Collision counters include arm-to-arm or non-pad pole contact.
     tube = m.geom("tube").id
+    from .pad_shape import aliases
+    pad_alias=aliases(m)
     pads = {m.geom(tag+k+"pad").id for _, tag in b.arms for k in "lr"}
     loaded = [v.body(n).cfrc_ext for n in ("left", "right", "base")]
     loads = np.zeros(3)
@@ -225,6 +227,7 @@ def solve(c, row, capture=None):
                 contact = True
             if tube == g1 or tube == g2:
                 other = g2 if tube == g1 else g1
+                other=pad_alias.get(other,other)
                 if other in pads:
                     touching.add(other)
                 elif t >= t0:

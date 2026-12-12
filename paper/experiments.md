@@ -2697,3 +2697,33 @@ average, both coverage proxies, placement verification and
 retries by mode and size. Count stopped or failed attempts,
 report uncertainty and preserve the earlier 298/300. No fitting
 on this group.
+
+### F25c · 2026-12-12 · isolate numerical contact patches
+
+Both MuJoCo mesh contact skins in F25a passed the 18 dish cycles
+and failed all 27 other cycles, including every known-state floor
+and pad run. The box passed 44 of 45. Do not assign the difference
+to radius. Preserve each mesh as the sole contributor to mass,
+center of mass, inertia and visible geometry, and disable its
+collision response. Use a 50 × 104 × 16 mm analytical box and
+an 8 × 104 × 16 mm tip box for flat, or a 16 mm diameter by
+104 mm cylinder centered at the end of the common 50 mm section
+for round. The union gives the D section within the original
+10 µm mesh tolerance. The curved primitive overlaps the box and
+can generate redundant contacts near the seam. Count tip load
+and test for artifacts. Transparent collision volumes have zero
+mass and no separate tactile channels. The gripper contacts the
+same objects. Never allow a stem hit as a successful grasp.
+
+Repeat all 45 F25a inputs per primitive pair. Repeat the three
+M stick inputs for the three original representations. Score F25a
+without changing hardware, commands or thresholds. At the 200 Hz
+samples during the first 2 s after departure record mean number of
+loaded shaft contacts (>0.05 N) per finger, fraction multiconnected,
+axial span, normal force, tip share and worst drift, and peak load
+through transport. Store a 100 ms probe sequence of actual jaw
+positions and each contact force on tube and trigger. These are
+diagnostics only. Compare first violation, retries and duty by
+seed. A repeated change with representation blocks transfer to
+hardware until validated physically, even if a primitive passes.
+Show contact span and drift together with load by tip.

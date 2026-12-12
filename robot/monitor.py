@@ -17,6 +17,8 @@ class Monitor:
         self.slip = self.max_moment = self.max_force = 0
         self.margin = self.static = 1.
         self.events = {}
+        from .pad_shape import aliases
+        self.pad_alias=aliases(m)
         self.pad = {m.geom(tag+k+"pad").id for _,tag in b.arms for k in "lr"}
         self.robot = {i for i in range(m.ngeom) if m.body_rootid[m.geom_bodyid[i]]==m.body("base").id}
         self.ground = {m.geom(n).id for n in ("caster","lefttire","righttire")}
@@ -65,6 +67,8 @@ class Monitor:
         pairs = []
         for a,b in self.v.contact.geom:
             a,b = int(a),int(b)
+            if self.pad_alias:
+                a,b=self.pad_alias.get(a,a),self.pad_alias.get(b,b)
             if b in self.robot:
                 a,b = b,a
             # Keep a one-to-one mapping to v.contact for mj_contactForce.

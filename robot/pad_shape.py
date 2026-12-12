@@ -36,3 +36,31 @@ def mesh_asset(shape):
     xyz=" ".join(f"{k:.12g}" for k in v.ravel())
     faces=" ".join(str(i) for i in f.ravel())
     return f'<mesh name="general_pad" vertex="{xyz}" face="{faces}"/>'
+
+
+def aliases(model):
+    """One skin can have multiple collision primitives and still has one tactile channel."""
+    ids={}
+    for i in range(model.ngeom):
+        name=model.geom(i).name
+        if name[:2] in ("al","ar","bl","br") and name[2:]=="nose":
+            ref=model.geom(name[:2]+"pad").id
+            if model.geom_bodyid[ref]!=model.geom_bodyid[i]:
+                raise ValueError("A tip collision must belong to its finger")
+            ids[i]=ref
+    return ids
+
+
+def pair(tag,key,sign,p,curved,color):
+    """Preserve mesh inertia and visible exterior with two analytical contact solids."""
+    stem=tag+key
+    y=.008*sign
+    vis=(f'<geom name="{stem}skin" type="mesh" mesh="general_pad" mass=".065" '
+         f'pos="{p} {y} 0" contype="0" conaffinity="0" rgba="{color}"/>')
+    spec='mass="0" rgba="0 0 0 0" condim="4" friction=".85 .004 .0001"'
+    flat=f'<geom type="box" name="{stem}pad" pos="{p-.004} {y} 0" size=".025 .008 .052" {spec}/>'
+    if curved:
+        end=f'<geom type="cylinder" name="{stem}nose" pos="{p+.021} {y} 0" size=".008 .052" {spec}/>'
+    else:
+        end=f'<geom type="box" name="{stem}nose" pos="{p+.025} {y} 0" size=".004 .008 .052" {spec}/>'
+    return vis+flat+end

@@ -54,3 +54,22 @@ class GeneralPad(unittest.TestCase):
         np.testing.assert_allclose(distance(p,pose,tip),0.,atol=1.e-12)
         x=np.array([[0.,0.,-.029],[0.,0.,-.021],[.008,0.,-.029],[0.,.053,.029],[.007,.051,.028]])
         np.testing.assert_allclose(distance(x,pose,tip),[0.,-.008,(np.sqrt(2)-1.)*.008,.001,-.001],atol=1.e-12)
+
+    def test_collision_union_preserves_inertia_and_one_sensor_per_jaw(self):
+        from robot.stand import build
+        from robot.pad_shape import aliases
+        c=next(draw())
+        for original,compound in [("flat_mesh","flat_pair"),("round","round_pair")]:
+            _,m,*_=build(dict(c,shoe=original))
+            _,n,*_=build(dict(c,shoe=compound))
+            for key in ("body_inertia","body_mass","body_ipos","body_iquat"):
+                np.testing.assert_allclose(getattr(n,key),getattr(m,key),atol=1e-12)
+            ids=aliases(n)
+            self.assertEqual(len(ids),4)
+            for jaw in ("al","ar","bl","br"):
+                main=n.geom(jaw+"pad")
+                nose=n.geom(jaw+"nose")
+                self.assertEqual(ids[nose.id],main.id)
+                self.assertEqual(n.geom(jaw+"skin").contype[0],0)
+                self.assertAlmostEqual(nose.pos[0]+nose.size[0],main.pos[0]+.033)
+                self.assertAlmostEqual(nose.pos[1],main.pos[1])

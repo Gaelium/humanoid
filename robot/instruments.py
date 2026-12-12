@@ -73,6 +73,8 @@ class Sensors:
         self.res = np.tile([.1/4096,*([math.tau/4096]*3),.6*math.tau/4096,math.tau/4096],servo.n)
         self.zero = r.uniform(-1.,1.,len(servo.q))*np.tile([.00030,.0008,.0008,.001,.001,.001],servo.n)
         self.scale = servo.d.wheel_radius*r.uniform(.997,1.003,2)
+        from .pad_shape import aliases
+        self.pad_alias=aliases(servo.m)
         self.pads = {servo.m.geom(t+k+"pad").id for t in
                      ("a" if s==1 else "b" for s in servo.sides) for k in "lr"}
 
@@ -93,7 +95,10 @@ class Sensors:
 
     def contacts(self,tag=None):
         # Binary strips can detect touch but cannot name the contacted object.
-        touched=self.pads.intersection(self.s.v.contact.geom.ravel())
+        raw=self.s.v.contact.geom.ravel()
+        if self.pad_alias:
+            raw={self.pad_alias.get(g,g) for g in raw}
+        touched=self.pads.intersection(raw)
         return len(touched) if tag is None else sum(self.s.m.geom(p).name[0]==tag for p in touched)
 
 

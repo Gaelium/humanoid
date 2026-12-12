@@ -141,7 +141,12 @@ class Build:
         shape=c.get("shoe","box")
         if shape=="box":
             return
-        from .pad_shape import mesh_asset
+        from .pad_shape import mesh_asset,pair
+        if shape in ("round_pair","flat_pair"):
+            rounded=shape=="round_pair"
+            self.assets+=mesh_asset("round" if rounded else "flat_mesh")
+            self.pad=lambda *args:pair(*args,rounded,ORANGE)
+            return
         self.assets+=mesh_asset(shape)
         self.pad=self.mesh_pad
 
