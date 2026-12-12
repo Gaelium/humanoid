@@ -1795,3 +1795,17 @@ assessment. Plot the worse face, actuator peaks and release failures.
 Examine every failure at known state. Independently test a blind start,
 one missing image, an occupied destination and missing valve contact.
 No incomplete chore, stopped case or proxy failure leaves the denominator.
+
+### F13q · 2026-12-12 · verified trigger holdouts
+
+The 24 full-cycle regressions cleared every gate with 1.7475 mm worst
+preliminary travel. Forty new ready starts and forty matched missing
+switches each produced the correct decision. Freeze the common heel
+and assisted stick motion with verified 1.25 N, 2.30 s contact. Run
+the F13i distribution on 27000–27099 in all three modes, 1 ms, including
+the 1.8 mm margin and all previous safety, clearance and dwell gates.
+Count all failures and any uncommanded activation at the physics rate.
+No tuning on these cases. Report worst loads, travel, arrests, Wilson
+intervals and physical twins, preserving the earlier 299/300 result
+under its original 2 mm order gate separately. Show the revised trace
+on 18047 with its earlier failure and capture an A median control.
