@@ -1550,3 +1550,21 @@ request. A stop is a failure. Report actual descent maxima by phase,
 impact speed, slip, placement and time, then assess whether the
 station camera can sense progress on a closed-to-closed sequence.
 Allow at most 150 s per attempt. Plot descent by phase and outcome.
+
+### F13j · 2026-12-12 · common heel stop on both tools
+
+So far every failed assisted mop start returned the tool upright with
+18–22 mm shift and failed the final shape gate twice. Leave this gate
+in place. Compare the 2 mm heel plus 17 mm departure to the earlier
+rail-alone results at every failed seed. Include the highest A grip
+slip and largest absolute heading error during the stroke on each
+route as additional guards. Deduplicate by physical seed. Use the same
+M, E and A cases. Report change in task counts, working gap, drift,
+repeated observations and any new failures. If no gates are violated,
+test on fresh samples before making a reliability claim. Independently
+test storage for 120 s without the robot on the lightest drag and
+heaviest shaft in each route. Compare bare rail and combined fixture,
+with and without a 0.05 N s bump toward the tips of the arms (+x) at
+3 s. Retain the F13d independent storage gates including ≤15 mm shift.
+Plot peak inclination and endpoint shift. This is a short storage
+screen within the existing friction model. No overnight claim.
