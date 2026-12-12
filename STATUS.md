@@ -133,3 +133,23 @@ MiB per worker. Current and sampled peak 0.491 GB, 79.509 GB normal and
 evidence and Git 0.003 GB each. No cleanup. Next pilot reserve 0.051 GB.
 Test pad pressure, edge coverage, cup clearance and complete cloth folds
 before resolving the remaining mechanical interfaces.
+
+### M5 force correction
+
+Use the v2 rows in [F4](evidence/dish.md) for the weaker-pad normal load.
+The original extraction skipped wheel contacts when indexing force data.
+All 202 repeated transfers preserved every other metric, outcome and
+asset digest. The independent pressure trial uncovered this issue. Release
+and slip footage remains valid. Count each original/v2 pair once.
+
+## M6a · pressure control
+
+The [first pad tests](evidence/counter.md) passed 0/6 with fixed height and
+6/6 with wrist trim. The deep-counter grid passed 15/32. At +6 mm the
+fingers contacted the backing in all 16 cases. One other case missed a
+corner. A 110 mm tall cup inside the marked area moved in all eight
+obstructed runs. The forearm hit it on the detour. Try a higher grip
+and check the moment penalty. 18 tests and 1,618 records checked. 0.492
+GB sampled peak and current, 79.508 GB normal room, 99.508 GB soft room.
+Drive free >314 GB, .venv 0.456 GB, .local 0.028 GB. No cleanup. Next
+test estimate 0.051 GB. No new footage counted in the pressure pilot.

@@ -8,7 +8,7 @@ separate from bare tools. A stop, rescue or partial sequence is incomplete.
 |---|---|---|---|---|
 | Vacuum retrieve, switch, stroke, turn, return, release | [F1](../evidence/floor.md) prepared stroke only, no pickup, switch or parking | pending | pending | none |
 | Swiffer retrieve, clean, manage swivel, return, release | [F1i](../evidence/extension.md) prepared stroke, square step failed, no pickup or park | pending | pending | none |
-| Countertop pad pickup, pressure, edges, corners, avoid objects, no spill | pending | pending | pending | none |
+| Countertop pad pickup, pressure, edges, corners, avoid objects, no spill | [F5](../evidence/counter.md) free pad, feedback reaches edges, cup avoidance failed | pending | pending | none |
 | Dishwasher open, rack out, wet load, close | [F4](../evidence/dish.md) staged plate, rack fixed open, no door cycle | pending | pending | none |
 | Dishwasher open, unload, safe placement, close | [F4](../evidence/dish.md) staged plate to empty upright slot, no door cycle | pending | pending | none |
 | Sink wet grasp, wash, rinse, drain, place | pending | pending | pending | none |

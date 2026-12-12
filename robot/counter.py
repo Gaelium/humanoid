@@ -23,6 +23,8 @@ CELL = .005
 def implement(c, position):
     tiles = []
     dx = c.get("offset",.06)
+    height = c.get("height",HOME)
+    center = (height+.059+.034)/2
     for i in range(9):
         x,y = (i//3-1)*.05,(i%3-1)*.036
         tiles.append(f"""
@@ -37,7 +39,7 @@ def implement(c, position):
         <freejoint name="freepad"/>
         <geom name="backing" type="box" pos="0 0 .029" size=".075 .054 .005"
           mass=".071" rgba="{DARK}"/>
-        <geom name="grip" type="box" pos="{-dx} 0 {HOME}" size=".021 .016 .059"
+        <geom name="grip" type="box" pos="{-dx} 0 {center}" size=".021 .016 {center-.034}"
           mass=".095" rgba=".95 .76 .25 1" condim="4" friction=".95 .004 .0001"/>
         {''.join(tiles)}
       </body>"""
@@ -68,7 +70,7 @@ def pattern(c):
 def trajectory(c):
     xy = pattern(c)
     dx = c.get("offset",.06)
-    home = np.array([*xy[0],TOP+HOME])-[dx,0,0]
+    home = np.array([*xy[0],TOP+c.get("height",HOME)])-[dx,0,0]
     target = c.get("target",10.)
     comp = target/(9*350)
     rows = [[0,*(home+[0,0,.08])],[1.,*home],[1.55,*home],[2.25,*(home-[0,0,comp])]]
@@ -187,6 +189,8 @@ def solve(c,row,capture=None):
     wrench = np.zeros(6)
     old = plate.xpos[:2].copy()
     steps = round(path.duration/b.dt)
+    clear = .30
+    arm_ids = [m.geom("a"+k).id for k in ("fore","palm","upper")]
     zcommand = 0.
     for i in range(steps):
         t = i*b.dt
@@ -207,6 +211,8 @@ def solve(c,row,capture=None):
             row.update(outcome="fail",metrics={"instability_s":t},events=["solver"],cause="simulation")
             return
         pairs = mon.sample(t,sample*b.dt,allowed)
+        if not mon.events.get("cup_hit"):
+            clear = min(clear,*(mj.mj_geomDistance(m,v,id_,mug,.3,None) for id_ in arm_ids))
         held = {x for x,y in pairs if y==grip and x in mon.pad}
         reaction = np.zeros(9)
         for j,(a,g) in enumerate(pairs):
@@ -260,13 +266,13 @@ def solve(c,row,capture=None):
     loads = np.array(loads)
     fraction = np.mean((loads>=7)&(loads<=13))
     error = np.linalg.norm(plate.xpos-first)
-    clearance = tcp[2]-plate.xpos[2]-HOME
+    clearance = tcp[2]-plate.xpos[2]-c.get("height",HOME)
     for name,flag in [("acquire",not grasped),("area",coverage["area"]<.9),
                 ("edge",coverage["edge"]<.8),("corner",min(coverage["corners"])<.65),
                 ("pressure",fraction<.9),("moved",displaced>.003 or tilt_peak>4),("spill",spill>0),
                 ("park",error>.020 or force<.5),("release",bool(held) or clearance<.075)]:
         mon.flag(name,flag)
-    mon.finish(row,dict(**coverage,pressure_band=fraction,pad_peak_deg=max_angle,
+    mon.finish(row,dict(**coverage,arm_gap_mm=clear*1000,pressure_band=fraction,pad_peak_deg=max_angle,
                  force_N=np.percentile(loads,[1,5,50,95,99]),force_max_N=max_load,
                  measurement_mae_N=np.mean(np.abs(loads-observed)),mean_N=np.mean(loads),
                  mug_mm=displaced*1000,mug_deg=tilt_peak,overflow_mm=spill*1000,

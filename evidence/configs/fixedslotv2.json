@@ -1,0 +1,67 @@
+{
+  "batch": "fixedslotv2",
+  "code_sha256": "c5b98ea87c901a5eea58258c02c46c58c1105c23718fba14323e1b533f0b9201",
+  "environment": {
+    "lock": "2dc477df532886c63efe9698d10e840c9a8512123063e69a06f7919c71590c9c",
+    "mujoco": "3.3.7",
+    "numpy": "2.2.6",
+    "platform": "x86_64",
+    "python": "3.10.12"
+  },
+  "grid_order": [
+    "task",
+    "dt",
+    "dy"
+  ],
+  "revision": "123488e344982294067add22aac3da5aee497cad",
+  "schema": 2,
+  "settings": {
+    "cases": [
+      {
+        "mass": 0.22,
+        "radius": 0.09,
+        "thickness": 0.008
+      },
+      {
+        "mass": 0.25,
+        "radius": 0.11,
+        "thickness": 0.01
+      },
+      {
+        "mass": 0.6,
+        "radius": 0.12,
+        "thickness": 0.012
+      },
+      {
+        "mass": 0.9,
+        "radius": 0.135,
+        "thickness": 0.015
+      }
+    ],
+    "common": {
+      "design": "belt",
+      "fixture": 0.135,
+      "lip": 0.019,
+      "mode": "M",
+      "model": "dish",
+      "mu": 0.15,
+      "multi": true,
+      "start_label": "Open rack, staged plate",
+      "tray": 0.85
+    },
+    "grid": {
+      "dt": [
+        0.001,
+        0.0005
+      ],
+      "dy": [
+        -0.003,
+        0.003
+      ],
+      "task": [
+        "load",
+        "unload"
+      ]
+    }
+  }
+}

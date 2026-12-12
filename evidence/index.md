@@ -71,3 +71,23 @@ framing only. The [edit list](../video/edit.md) gives the in and out
 points, and the [manifest](clips.json) matches full originals back to
 source metrics. Use `python -m robot.run replay fixedslot-0008-46f8ba95`.
 Next, validate contact in a moving rack and sense grip loss.
+
+### Force erratum · 123488e
+
+The original F4 `reaction_p05_N` column is withdrawn. Three ground contacts
+were skipped before indexing MuJoCo forces. The [current report](dish.md)
+links the corrected v2 shards. `python -m scripts.dish_report` checks one-to-one
+correspondence against the original 202 rows across every input, asset,
+event, outcome and other metric. Count only the replacements for statistics.
+The old video telemetry uses slip, height, tilt and pad count. It remains tied
+to the unchanged motion and the original source IDs in the manifest. A new
+test checks one pair per raw contact, including ground contacts.
+
+## F5a–b · 123488e
+
+[Counter trial table](counter.md) and [coverage map](figures/counter.svg)
+use all 52 trials across the initial height, stiffness and obstruction
+conditions. Run `python -m scripts.counter_report`. The grid is a proxy
+for face motion under load. It does not model liquid. The forearm contacted
+a cup even on the detour and the fingers caught the pad backing on high
+counters. Look for a clearance fix before judging perception.

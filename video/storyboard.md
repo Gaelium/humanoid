@@ -39,3 +39,8 @@ check release. Five continuous originals with selected excerpts in the
 [edit list](edit.md). Label the rack as already open. Missing shots include
 a curved plate, measured wet friction, a protective recovery and a cycle
 from a closed door.
+
+F5 pairs fixed height with wrist correction. Show the [coverage maps](../evidence/figures/counter.svg)
+before the cup collision. Narration includes “The pad made it past the cup.
+The forearm did not.” Capture a close-up of release, a typical pass and
+the failed detour alongside a changed grip if clearance improves.

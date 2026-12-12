@@ -88,3 +88,17 @@ fell below the assumed 1.30 reserve at μ = 0.15. Test a low lift before
 transit, with slip detection and a return to support. Unresolved items
 include curved rims, a full door cycle and breakage. The results are
 development trials with a staged plate and a stationary open rack.
+
+F4 correction. The force extractor had deleted the wheel pairs before
+indexing contact forces. Repeating every transfer with one index per
+contact changed only the weaker-pad reaction statistic. Retain v2 and
+the paired comparison, count each starting condition once.
+
+## F5. Pressure versus clearance
+
+[Counter trials](../evidence/counter.md) found that estimated height alone
+left corners underloaded. Feedback passed 6/6 initial trials. The ±6 mm
+and deeper surface comparison showed that a finger can touch the cleaning
+backing while maintaining a good force band. The obstacle test requires
+a collision-free path for every link. Test whether moving the grasp
+upwards helps both at an acceptable moment penalty.

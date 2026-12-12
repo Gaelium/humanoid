@@ -20,7 +20,14 @@ GRIDS = {
 
 
 def samples():
-    grids = {k:data(k) for k in GRIDS}
+    grids = {k:data(k+"v2") for k in GRIDS}
+    for key,new_rows in grids.items():
+        for before,after in zip(data(key),new_rows,strict=True):
+            for field in ["initial","assets_sha256","outcome","events","event_s","cause"]:
+                assert before[field]==after[field],(before["id"],field)
+            for field,value in before["metrics"].items():
+                if field!="reaction_p05_N":
+                    assert value==after["metrics"][field],(before["id"],field)
     assert list(map(len,grids.values()))==[18,18,18,18,32,18,32,32,16]
     return grids
 
@@ -40,6 +47,10 @@ def main():
     style()
     grids = samples()
     lines = ["# F4 · transfer between two upright slots", "",
+             "Updated for the [contact-index correction](../paper/experiments.md).",
+             "Links use v2 rows. All 202 motion outcomes and non-reaction metrics",
+             "are checked against the originals. Do not pool those duplicates.",
+             "Discard the original reaction column. Video overlays did not use it.", "",
              "Development grids. All plates start in the source slot with the hand open.",
              "Each direction uses a fresh reset. Door open and rack fixed. Unmodeled",
              "liquid, rim curvature, breakage and surface condition limit interpretation.",
@@ -53,7 +64,7 @@ def main():
         issues = ", ".join(f"{n} {e}" for e,n in freq.most_common(3)) or "—"
         links = [score([r for r in g if r["initial"]["task"]==task]) for task in ("load","unload")]
         good = sum(r["outcome"]=="pass" and r["metrics"]["static_grip_ratio"]>=1.3 for r in g)
-        lines.append(f"| [{label}](runs/{k}.0000.jsonl) | {' | '.join(links)} | {good}/{len(g)} | {issues} |")
+        lines.append(f"| [{label}](runs/{k}v2.0000.jsonl) | {' | '.join(links)} | {good}/{len(g)} | {issues} |")
     lines += ["", "## Contact model", "",
               "All rows here use the 850 mm tray. The geometric proxy and contact option",
               "are crossed with timestep, direction and mass. Statistics are across all",

@@ -1,0 +1,56 @@
+{
+  "batch": "stopsv2",
+  "code_sha256": "c5b98ea87c901a5eea58258c02c46c58c1105c23718fba14323e1b533f0b9201",
+  "environment": {
+    "lock": "2dc477df532886c63efe9698d10e840c9a8512123063e69a06f7919c71590c9c",
+    "mujoco": "3.3.7",
+    "numpy": "2.2.6",
+    "platform": "x86_64",
+    "python": "3.10.12"
+  },
+  "grid_order": [
+    "task",
+    "mu"
+  ],
+  "revision": "123488e344982294067add22aac3da5aee497cad",
+  "schema": 2,
+  "settings": {
+    "cases": [
+      {
+        "mass": 0.25,
+        "radius": 0.11,
+        "thickness": 0.01
+      },
+      {
+        "mass": 0.6,
+        "radius": 0.12,
+        "thickness": 0.012
+      },
+      {
+        "mass": 0.9,
+        "radius": 0.135,
+        "thickness": 0.015
+      }
+    ],
+    "common": {
+      "design": "belt",
+      "lip": 0.019,
+      "mode": "M",
+      "model": "dish",
+      "start_label": "Open rack, staged plate",
+      "stop": 0.009,
+      "tray": 0.85
+    },
+    "grid": {
+      "mu": [
+        0.65,
+        0.3,
+        0.15
+      ],
+      "task": [
+        "load",
+        "unload"
+      ]
+    }
+  }
+}

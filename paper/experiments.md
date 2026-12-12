@@ -449,3 +449,15 @@ unit test. Freeze all nine F4 grids again with a v2 suffix. Assert unchanged
 assets, events and all metrics other than finger reaction. Recompute F5a–b
 from scratch before optimizing any controller. Preserve the original rows,
 recordings and hashes. Neither pressure estimate is physical validation.
+
+### F5c · 2026-12-12, forearm clearance
+
+Straight strokes hit the cup with the palm. The first detour cleared the
+pad but caught the forearm. Test 150, 165 and 185 mm grip-center height
+against the original 93 mm, moving the same 95 g handle mass and
+extending its shell down to the plate. Keep the spring array, offset,
+0.25/0.60 drag and applied pressure target. Compare both paths in every
+case, even when collision is likely. Score all gates, including wrist
+duty and full-area coverage, and record first impact time. Favor the
+shortest height with ≥10 mm nominal forearm clearance and no contact.
+Re-evaluate compliance extremes and both timesteps after this screen.

@@ -71,7 +71,7 @@ works without a GPU), with ffmpeg supplied by the locked wheel.
 source scripts/env.sh
 python -m robot.run batch retimed --dev --workers 6
 python -m robot.run batch plates --dev --workers 6
-python -m robot.run replay fixedslot-0008-46f8ba95
+python -m robot.run replay fixedslotv2-0008-3c016a9d
 python -m scripts.dish_report
 python -m scripts.verify
 ```
