@@ -121,6 +121,8 @@ def reference(c,radius=.120,pickup=(0.,0.)):
     # A fixed fixture drawing, a known direction and two numbers from the
     # image. Never pass plant parameters into the observed plan.
     cmd={k:c[k] for k in ("task","design","extension","extra","lip","clearbar","descent")}
+    if "jaw_wait" in c:
+        cmd["jaw_wait"]=c["jaw_wait"]
     return program(dict(cmd,radius=radius,pickup=pickup))[:2]
 
 
@@ -165,6 +167,8 @@ def solve(c,row,capture=None):
     center=c.get("inspect",False)
     vision=None
     observed={}
+    if c.get("jaw_wait"):
+        observed["jaw_schedule"]={}
     guides=mon.center_recorder(observed)
     if center:
         plan,duration=reference(c)
@@ -236,6 +240,10 @@ def solve(c,row,capture=None):
         transfer=name=="transfer"
         close=active.path.t[1]+.05 if tool is not None else math.inf
         enter=active.path.t[2] if tool is not None else math.inf
+        if tool is not None and c.get("jaw_wait") and name not in observed["jaw_schedule"]:
+            from .rack import schedule
+            observed["jaw_schedule"][name]=schedule(c,close,enter,active.release,
+                                                    active.path.t[-3],active.start)
         if center and tool is not None and name not in checked and u>=active.path.duration-.24-1e-7:
             checked.add(name)
             if vision:

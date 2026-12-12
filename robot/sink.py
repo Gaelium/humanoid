@@ -265,7 +265,7 @@ def solve(c,row,capture=None):
     sensor=None
     if live:
         command={k:c[k] for k in ("lip","cycles","tray_drop","top_gap","descent","inspect","sidebar")}
-        command.update({k:c[k] for k in ("rail_shift","rinse_shift","stow_down","valve_pre") if k in c})
+        command.update({k:c[k] for k in ("rail_shift","rinse_shift","stow_down","valve_pre","jaw_wait") if k in c})
         if c["mode"]=="A":
             sensor=depth.Synthetic(CAMERA,c["seed"],blind=c.get("blind",0))
             seen,errors=observe(sensor,m,v,DIRTY,drain_tray(command))
@@ -286,6 +286,9 @@ def solve(c,row,capture=None):
     contact=getattr(servo,"sensor",None)
     close=path.t[1]+.05
     start=path.t[2]
+    if c.get("jaw_wait"):
+        from .rack import schedule
+        checks["jaw_schedule"]={"wash":schedule(c,close,start,when["release"],path.t[-3])}
     lost=lost_button=late_button=0.
     max_loss=max_miss=0.
     tcp=v.site("btcp").xpos

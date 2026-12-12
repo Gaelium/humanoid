@@ -93,3 +93,17 @@ class DriveMeasurements(unittest.TestCase):
         a.before()
         self.assertAlmostEqual(v.actuator("al").ctrl[0],-36.)
         self.assertAlmostEqual(v.actuator("bl").ctrl[0],-.22*rack.FSTALL)
+
+    def test_reconstructed_schedule(self):
+        from scripts.kitchen_timing import commands
+        from robot import counter,cycle,sink
+        for c in commands():
+            if c["model"]=="cycle":
+                for s in cycle.reference(c)[0]:
+                    if s.grip():
+                        rack.schedule(c,s.path.t[1]+.05,s.path.t[2],s.release,s.path.t[-3],s.start)
+            else:
+                p,t,*rest=(counter if c["model"]=="counter" else sink).trajectory(c)
+                rack.schedule(c,p.t[1]+.05,p.t[2],t["release"] if isinstance(t,dict) else rest[-1],p.t[-3])
+        with self.assertRaises(ValueError):
+            rack.schedule(c,.05,.55,4.,4.4)

@@ -26,6 +26,13 @@ def voltage(request,speed):
     return min(CAP,max(-CAP,request+DAMPING*speed))
 
 
+def schedule(c,close,take,release,leave,start=0.):
+    """The actual reference, after any partial replan. Preserve stationary dwells."""
+    if take-close<.45+c["jaw_wait"]-1.e-7 or leave-release<.36+c["jaw_wait"]-1.e-7:
+        raise ValueError("Missing jaw dwell in the live plan")
+    return dict(close_s=start+close,move_s=start+take,open_s=start+release,withdraw_s=start+leave)
+
+
 def demands(u,velocity):
     """Signed effort at the motor and idealized fraction of a DC motor curve."""
     torque=u*RADIUS/EFFICIENCY

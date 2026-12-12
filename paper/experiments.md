@@ -3668,3 +3668,39 @@ complete stick runs at 1 ms to isolate release and carry behavior.
 Successful early seating alone cannot qualify the electrical
 loop. Require physical tracking under load and sensitivity to
 a fixed feedback period before ordering or trusting the motor.
+
+### F32e · 2026-12-12 · freeze the motor clock
+
+The 22% ceiling avoided the early switch limit on all starts
+but worst travel changed by 0.244 mm across integration rates.
+The feedforward term is recomputed from shaft speed. A slower
+update can brake the jaw for longer after contact. Hold applied
+voltage constant for a fixed period. Continue evaluating motor
+back EMF and reacting to contacts at every step. Keep arm and
+tactile loops at 200 Hz. Compare 1 and 5 ms motor sampling in the
+mechanical reference with 22% probe voltage. At 5 ms also test the
+two generic ST feedback units of 0.0146 and 0.732 rpm with 0.1%
+PWM quantization and a shaft encoder differenced every 5 ms.
+Simulated speed feedback is instantaneous at each sample in the
+first four conditions. Include quantization without assuming that
+firmware delivers those rates or that the drive is lossless.
+
+Use first nominal M 31000, worst early M 41095 and corresponding
+camera attempt. Repeat all conditions at 1, 0.5 and 0.25 ms steps.
+For each draw compare outcomes and increments as in F32d.
+Retain the F32d gates, record actual applied duty, saturation
+duration, speed error and early switch motion. Do not silently
+drop failures to acquire. Use these comparisons to distinguish
+a timing approximation from a demand for tighter speed or
+load sensing. Follow any stable design with full loaded commands.
+
+F32c correction dated 2026-12-12. The kitchen planner reconstructed
+commands from a restricted input list that omitted the new dwell.
+The first load produced identical measurements in both arms of
+the comparison. The scrub scoring window moved without moving
+the path. Exclude jawtime 3–7 from timing inference, keep them in
+the attempt history, and repeat precisely those five starts as
+jawplan. Assert that each reconstructed path preserves clock
+settings. Record commanded grasp and release times and the
+start of motion in the new evidence. No change to allowable slip,
+accepted starts, tactile gates or other F32c criteria.

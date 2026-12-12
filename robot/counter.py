@@ -200,7 +200,7 @@ def solve(c,row,capture=None):
     if live:
         # Only calibrated fixture dimensions are common to both policies.
         plan={key:c[key] for key in ("depth","height","route","left","right","passby","inset",
-                                      "target","tempo","offset","instrument","approach") if key in c}
+                                      "target","tempo","offset","instrument","approach","jaw_wait") if key in c}
         if c["mode"]=="A":
             cam=imaging.Synthetic(register.COUNTER,c["seed"],blind=c.get("blind",0))
             def locate():
@@ -238,6 +238,10 @@ def solve(c,row,capture=None):
     close = 1.05+delay
     wait=c.get("jaw_wait",0.)
     take=round(1.55+delay+wait,6)
+    if wait:
+        from .rack import schedule
+        assert abs(take-path.t[2])<1e-6
+        metadata["jaw_schedule"]={"scrub":schedule(c,close,take,release,path.t[-3])}
     down=np.zeros(2)
     sample = round(.005/b.dt)
     frames = 0
