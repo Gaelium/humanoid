@@ -536,3 +536,15 @@ Keep 20 interrupted starts. For the camera veto replay
 store per-frame residuals, indexed to the original IDs. None
 increases the sample size. No F28c original film. Armfilm 3
 shows a related development command only.
+
+### F24c–e · free pickup and release sensitivity
+
+[Placement summary](placement.md) · [47 GPU records](placement.csv)
+· [Edge and convergence plot](figures/placement.svg). Run
+`python -m scripts.placement_report`. Left panel uses bareplace
+6 and 8. Right uses bareplace 14, barerate 0 and barestep 0–11.
+Compare the failed pickup on barestep 3 and 7 with barerate 0.
+[Recorded repeats](placefilm.json) and [local edit](cloth_cut.json)
+with [source times](../video/cloth.md). Run
+`python -m scripts.cloth_cut` after verifying the source files.
+Use placefilm 1 at 3.20 and 10.85 s for the actual trace values.

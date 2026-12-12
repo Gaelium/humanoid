@@ -496,3 +496,17 @@ the two size vetoes and the unfinished cycle. Show the 99/100
 camera load count and 94.6–99.8% interval alongside 100/100 for
 each matched reference mode. No original stopped-trial footage
 yet. Label a future reconstruction as a replay.
+
+### F24c–e · a fold can fail before it starts
+
+Use [four complete recordings](cloth.md) from known-state
+simulation. The driven rollers leave fabric in contact. Locked
+rollers succeed on one coarse sheet. In placefilm 2 the pickup
+overspeed lasts only milliseconds. Mark it from the force and
+rate records, outside the temporal resolution of the 20 fps
+footage. Follow with placefilm 1. Both minima are 3.07 N at
+3.20 s and zero at 10.85 s. Show the 5.55 mm edge mismatch,
+then the [refinement plot](../evidence/figures/placement.svg)
+and the failed pickup at higher pressure resolution. Record
+the finer controls for comparison after resolving replay
+variation. No garments or complete arms in these shots.

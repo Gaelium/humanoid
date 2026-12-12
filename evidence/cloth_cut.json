@@ -1,0 +1,80 @@
+{
+  "file": ".local/cloth.mp4",
+  "fps": 20,
+  "frames": 1480,
+  "seconds": 74.0,
+  "card_s": 5,
+  "opening": [
+    "Can both hands let go?",
+    "Four guided simulations on an ordinary tabletop. Each starts with empty hands above a flat 240 \u00d7 320 mm sheet.",
+    "Known state    /    Selected examples    /    10 mm mesh    /    Real-time playback"
+  ],
+  "closing": [
+    "What the recordings miss",
+    "The wide rounded tips lost the grasp with finer pressure sampling. Neither design passed all mesh checks. A motor and real cloth still need testing.",
+    "Refinement results    /    evidence/placement.md"
+  ],
+  "sha256": "13e7c05c86d41cddae91d0abc121c802f5f5e222c059fc02b3853ce440da3e18",
+  "items": [
+    {
+      "id": "barefilm-0001-83c918cf",
+      "outcome": "fail",
+      "sha256": "da3a8ad39b226dc025cf4ee41c660342375d220db3edb3762df395684acec4b8",
+      "title": "The rollers keep the cloth",
+      "detail": "Both hands move the sheet. Watch the edge at the end. The rollers still hold material after retreat.",
+      "source_s": [
+        0,
+        11.0
+      ],
+      "cut_s": [
+        10.0,
+        21.0
+      ]
+    },
+    {
+      "id": "placefilm-0000-e26a4fbe",
+      "outcome": "pass",
+      "sha256": "af557bf1c67d6d3493e218ea7b8c9adfe0a5f2cdabbdb68e20d3902d5df192c6",
+      "title": "Lock the rollers",
+      "detail": "The locked cylinders lift, carry and let go. The lightweight drive passes on a flat sheet at this resolution.",
+      "source_s": [
+        0,
+        11.0
+      ],
+      "cut_s": [
+        26.0,
+        37.0
+      ]
+    },
+    {
+      "id": "placefilm-0002-76542f9b",
+      "outcome": "fail",
+      "sha256": "0131991c53d21e8bcdb8610125c0d9e05f87de09a906ff86ffea9193bcbe6310",
+      "title": "Keep the broad grip",
+      "detail": "Round the working edge and withdraw 18 mm as the grip opens. The earlier pickup exceeds the drive speed limit.",
+      "source_s": [
+        0,
+        11.0
+      ],
+      "cut_s": [
+        42.0,
+        53.0
+      ]
+    },
+    {
+      "id": "placefilm-0001-79b368cb",
+      "outcome": "pass",
+      "sha256": "aeb14f8b796ceb67a3ca870949c0a7b4103311fb449fafcc7b1831943203c436",
+      "title": "Slow the pickup",
+      "detail": "Increase damping from 58 to 72 N s/m. Both pairs clear the cloth. Their peak opening or closing speed is below 40 mm/s.",
+      "source_s": [
+        0,
+        11.0
+      ],
+      "cut_s": [
+        58.0,
+        69.0
+      ]
+    }
+  ]
+}

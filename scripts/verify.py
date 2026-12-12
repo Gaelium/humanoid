@@ -175,6 +175,7 @@ def verify(media=False, tracked=False):
     for name,batches in [("kitchen","padeval padcheck loadcheck unloadcheck washcheck washview"),
                          ("grip","pinchgrid pinchedge pinchfilm catchgrid catchcpu catchtight catchrepeat singulate"),
                          ("layer","layerretry layergrid layerdrag"),
+                         ("placement","bareplace barerate barestep placefilm"),
                          ("unified","unifiedstick unifiedlevel unifiedbevel unifiedpad unifiedload unifiedunload unifiedsink"),
                          ("series","seriesprobe seriesrate seriesstep seriesarm seriesopen openstep seriesface"),
                          ("rack","packten packfourteen jawfree jawcurrent jawtime jawplan jawtouch jawrefine jawclock jawslow jawwork rimrate rimlight rimstep rimbound"),
@@ -198,6 +199,9 @@ def verify(media=False, tracked=False):
                 for key,value in cell.items():
                     if key in r["metrics"] and isinstance(r["metrics"][key],(float,int)) and not isinstance(r["metrics"][key],bool):
                         assert float(value)==float(r["metrics"][key]),(r["id"],key)
+    if (root/"cloth_cut.json").exists() and included(root/"cloth_cut.json"):
+        from scripts.cloth_cut import verify as verify_cloth_cut
+        verify_cloth_cut(json.loads((root/"cloth_cut.json").read_text()),media)
     if (root/"brief.json").exists() and included(root/"brief.json"):
         cut=json.loads((root/"brief.json").read_text())
         assert cut["frames"]==round(cut["seconds"]*cut["fps"])

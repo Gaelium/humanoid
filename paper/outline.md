@@ -491,3 +491,18 @@ has a 96.3% lower limit. Compare the complete stop loads with
 the later secondary springs. The seven scenes share surveyed
 geometry and aids. These counts cannot qualify the motorized
 hand or generalize across unseen kitchens.
+
+### F24c–e · pressure discretization and pickup
+
+On a 240 × 320 mm freely moving sheet, moving the wrist back
+during opening reduced one R8 median mismatch from 41.2 to
+5.6 mm. Both contacts exceeded the rate gate earlier. Increasing
+damping recovered three nominal tests. No perturbation met
+the complete tighter screen. Of 12 mesh and time comparisons
+only three met the stricter task gates. Denser pressure sampling
+alone changed a successful fold to a missed grasp. See the
+[placement figure and table](../evidence/placement.md). Test
+contact discretization, material fit and transmission dynamics
+independently. The three recorded repeats met their tolerances
+but showed small variation. Separate repeated sampling from
+hold-out counts and quantitative physical validation.

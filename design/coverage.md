@@ -115,3 +115,14 @@ on the transverse stop motivates the secondary spring test.
 These cases exclude actual motor packaging, the new transmission,
 unseen homes and ordinary kitchen rest poses. Still require a
 fresh qualification on the final assembly.
+
+### Ordinary cloth contact and release
+
+[F24c–e](../evidence/placement.md) tests a known, flush edge
+and a complete two-hand half-fold on a dry level table. Both
+the locked cylinders and the wide R8 face have passing repeats.
+Neither survives all the refinement gates. At 88 N s/m all
+seven R8 perturbations missed the tighter criteria. Keep this
+as a partial manipulation test. Loose pickup, separation,
+multi-fold garments, open-loop timing and the common drive
+remain separate requirements.

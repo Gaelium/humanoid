@@ -236,3 +236,15 @@ a fitted release. Motion on a light cloth rig remains evidence
 about the fingertip geometry only until the common shaft and
 timing are tested. Preserve an ordinary, unmodified tabletop
 in that comparison.
+
+### The retreat cannot rescue a missed edge
+
+In the [bare fold refinement](../evidence/placement.md), a
+backward release corrected overtravel on the wide R8 geometry.
+Pickup still failed when the pressure pitch changed. A locked
+18 mm cylinder lost its margin against the 12 mm drift gate.
+Both guides omit the measured reflected inertia. Keep pressure
+sampling and the loaded shaft as independent comparisons. Before
+a design can advance it must also pick up on an unmodified plane
+under offset, friction and cloth variation. Avoid treating a
+1 mm approach offset as a usable manufacturing tolerance.

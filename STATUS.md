@@ -766,3 +766,30 @@ drive 307.96 GB. .local 6.901 GB, .venv 0.456 GB, evidence
 18/21. Resumed the same cases from a fresh process. Next
 24 CUDA tests reserve 2.051 GB. Next 240 rigid trials reserve
 0.058 GB. Wet contact and cloth convergence still open.
+
+## M24c–e · bare-table release and refinement
+
+[47 CUDA attempts](evidence/placement.md) and
+[a 74 s edit](video/cloth.md) in `.local/cloth.mp4`. Moving the
+palm back 18 mm resolved one coarse release, and damping helped
+the opening rate. Neither control cleared refinement. Merely
+adding pressure samples to the same mesh lost the wide grip.
+No common-drive credit for the light guided hands. Keep the
+staged shaft hypothesis. Continue numerical tests, ordinary
+loose starts, separation and stacking. No physical validation.
+
+The original 3.3.7 solver reproduced a 26 mm contact error.
+The static tighter checks and the 4.1 engine look promising,
+pending complete dynamics and signed tray position checks.
+F34j is running all 240 loaded commands. One CPU rendering
+job stopped, both unfinished recordings were preserved
+separately. Complete packfilm after the current GPU run.
+
+20,888 indexed attempts. 176 CPU tests and 17 isolated tests
+passed. Regenerated the withdrawal plot. Verified three clips
+and traces, placefilm 1 at 3.20 and 10.85 s and 1,480 output
+frames. Storage and peak 7.515 GB, projected 9.774 GB, normal
+room 72.485 GB, soft room 92.485 GB, drive free 307.94 GB.
+.local 6.912 GB, .venv 0.456 GB, evidence 0.090 GB, Git 0.044 GB.
+No cleanup. Next eight-case film reservation 0.371 GB and next
+24 CUDA comparisons 2.051 GB.
