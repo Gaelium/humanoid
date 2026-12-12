@@ -5,10 +5,10 @@ import math
 import mujoco as mj
 import numpy as np
 
-from . import appliance as app, dish
+from . import appliance as app, dish, instruments
 from .path import Path
 from .ledger import digest
-from .machine import Build,DESIGNS,Servo,vec
+from .machine import Build,DESIGNS,vec
 from .monitor import Monitor
 
 PARK = np.array([.19+app.BASE,.195,.66,0,-1.36,0])
@@ -50,6 +50,27 @@ def reconnect(start,end,via):
     return Stage("transit",Path(rows),{},0)
 
 
+def slow_descent(stage,offset,limit):
+    """Re-time each rest-to-rest curve using the wrist pivot height.
+
+    Angle and tool offset move together on the door arc. Sample the whole
+    curve, then round up to a command tick. Preserve each stationary dwell.
+    """
+    if not 0 < limit <= .12:
+        raise ValueError("invalid vertical speed")
+    original=stage.path
+    times=[0.]
+    for t0,t1 in zip(original.t,original.t[1:]):
+        heights=[]
+        for u in np.linspace(t0,t1,101):
+            pose=stage.pose(u)
+            heights.append(pose[2]+offset*math.sin(pose[4]))
+        need=max(-np.diff(heights))*100*1.001/limit
+        times.append(round(times[-1]+max(t1-t0,math.ceil(200*need)/200),6))
+    stage.release=float(np.interp(stage.release,original.t,times))
+    stage.path=Path(np.column_stack([times,original.values]))
+
+
 def program(c):
     k=dict(c,lip=c.get("lip",.019),tray=.85,tray_x=.43,x=.68)
     path,release,source,finish,tray,rack=dish.trajectory(k)
@@ -75,6 +96,8 @@ def program(c):
         plan.append(item)
     now=0
     for s in plan:
+        if c.get("descent"):
+            slow_descent(s,DESIGNS[c["design"]].offset,c["descent"])
         s.start=now
         now+=s.path.duration
     return plan,now,source,finish,tray,rack
@@ -82,7 +105,8 @@ def program(c):
 
 def build(c):
     plan,duration,source,finish,tray,rack=program(c)
-    b=Build(DESIGNS[c["design"]],c.get("dt",.001),c.get("contact",.005))
+    b=Build(DESIGNS[c["design"]],c.get("dt",.001),c.get("contact",.005),
+            c["seed"] if c.get("variation") else None)
     b.flags='<flag multiccd="enable"/>'
     relative=np.array([app.BASE,0,0,0,0,0])
     b.base([(1,PARK-relative),(-1,plan[0].pose(0)-relative)],.064)
@@ -114,7 +138,7 @@ def build(c):
 def solve(c,row,capture=None):
     b,m,v,xml,plan,duration,source,finish=build(c)
     row["assets_sha256"]=digest(xml.encode())
-    servo=Servo(b,m,v)
+    servo=instruments.loop(b,m,v,c,home=app.BASE)
     mon=Monitor(b,m,v,servo)
     plate=v.body("dish")
     tcp=v.site("btcp").xpos
@@ -138,7 +162,6 @@ def solve(c,row,capture=None):
     pos=frames=0
     latched=False
     sample=round(.005/b.dt)
-    close=1.05
     carried=False
     landed=False
     unseated=0
@@ -146,6 +169,13 @@ def solve(c,row,capture=None):
     peak_tilt=0.
     tool=targets[active.name]
     allowed={(p,tool) for p in right}
+    touch=getattr(servo,"sensor",None)
+    descent={}
+    loss=peak_loss=0.
+    down_axes=servo.dof[::6]
+    def extra():
+        return dict(descent=descent,max_descent_mps=max(descent.values(),default=0.),
+                    touch_loss_ms=peak_loss*1000) if c.get("check_descent") else {}
     for i in range(round(duration/b.dt)):
         t=i*b.dt
         if pos+1<len(plan) and t+1e-7>=plan[pos+1].start:
@@ -157,15 +187,31 @@ def solve(c,row,capture=None):
         name=active.name
         u=t-active.start
         transfer=name=="transfer"
+        close=active.path.t[1]+.05 if tool is not None else math.inf
+        enter=active.path.t[2] if tool is not None else math.inf
         if t+1e-7>=servo.next:
             pose=active.pose(u)
-            drive=np.clip(1200*(.032-v.qpos[servo.gap_q]),-12.,12.)
+            override=()
             if active.grip() and close<=u<active.release:
-                drive[2:]=-min(1.,.15+(u-close)/.22)*b.d.squeeze
+                force=-min(1.,.15+(u-close)/.22)*b.d.squeeze
+                override=(None,None,force,force)
+            drive=instruments.Jaws(.032,1200.,12.,override)
             servo.drive([PARK,pose],app.BASE,close=drive)
+            if touch:
+                watch=bool(active.grip()) and enter<=u<active.release
+                loss=loss+.005 if watch and touch.contacts("b")<2 else 0.
+                peak_loss=max(peak_loss,loss)
+                if loss>=.060-1e-8 or servo.stale:
+                    fault="timeout" if servo.stale else "grip_abort"
+                    row.update(outcome="fail",events=[fault],event_s={fault:t},
+                        cause="control",metrics=dict(**extra(),duration_s=t,stage=name,stages=states,
+                        prior_flags=mon.events,**servo.metrics()))
+                    return
         app.latch(v,c["latch"])
         incoming=abs(v.joint("plate").qvel[2])
         mj.mj_step(m,v)
+        if c.get("check_descent"):
+            descent[name]=max(descent.get(name,0.),-min(v.qvel[down_axes]))
         if transfer and not landed and u>3 and abs(plate.xpos[2]-finish[2]-radius)<.012:
             if any(in_seat(a,g) for a,g in v.contact.geom):
                 impact=incoming
@@ -187,7 +233,6 @@ def solve(c,row,capture=None):
         mon.flag("rack_rate",peak_slide>.25)
         mon.flag("fallen",plate.xpos[2]<.31+radius-.015 or tilt>25.)
         if active.grip():
-            enter=1.5 if transfer else 1.6
             if enter-.10<u<=enter+1e-7:
                 acquired |= len(held)==2
                 first_grasp=R.T@(tcp-plate.xpos)
@@ -195,8 +240,8 @@ def solve(c,row,capture=None):
                 mon.flag(name+"_grip",len(held)<2,.05 if transfer else .08)
                 if transfer:
                     slip=max(slip,np.linalg.norm(R.T@(tcp-plate.xpos)-first_grasp))
-                    lift_end=3.30 if load else 4.90
-                    across_end=active.release-.15-(3.4 if load else 1.8)
+                    lift_end=active.path.t[3]
+                    across_end=active.path.t[5]
                     if lift_end-.1<u<lift_end:
                         lifts.append(plate.xpos[2]-source[2]-radius)
                     if lift_end<=u<across_end:
@@ -247,7 +292,10 @@ def solve(c,row,capture=None):
     delta=abs(plate.xpos-final)
     latched=abs(angle.qpos[0])<=math.radians(1) and abs(rack.qpos[0])<=.008
     mon.flag("final",not all([carried,seated,latched]) or tilt>6 or np.any(delta>[.015,.008,.006]))
-    mon.finish(row,dict(placement_gap_samples=unseated,placement_max_mm=max_offset*1000,
+    if c.get("check_descent"):
+        mon.flag("descent",max(descent.values())>.12)
+        mon.flag("budget",duration>150)
+    mon.finish(row,dict(**extra(),placement_gap_samples=unseated,placement_max_mm=max_offset*1000,
             stages=states,duration_s=duration,peak_panel_rps=peak_angle,
             peak_rack_mps=peak_slide,lift_mm=min(lifts,default=0)*1000,slip_mm=slip*1000,
             impact_mps=impact,final_mm=delta*1000,tilt_deg=tilt,peak_tilt_deg=peak_tilt,

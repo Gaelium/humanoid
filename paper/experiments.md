@@ -1531,3 +1531,22 @@ p95 height and x/y spans as well as integer end coordinates for all
 new cases. Flag forces, clearance, pin, retreat and alignment separately.
 Treat these as search trials, with a separate mesh and step comparison
 required before accepting a solution.
+
+## F16a · 2026-12-12 · descent and wet contact in the complete cycle
+
+The F8 +5 mm V tray passed its 24 prepared tests. A direct check of
+the quintic references now finds 0.15–0.156 m/s peak descent in the
+transfer stage and 0.163 m/s in transit. The provisional limit for the
+lift is 0.12 m/s. Score that constraint on both lifts throughout the
+entire sequence, retaining all F8 gates. Compare the original timing
+to per-segment duration increases targeting 0.096 m/s peak commanded
+descent. Keep all paths, waits, 1 ms physics, threshold speeds and
+release positions. Include both 250 g and 600 g plates at μ = 0.15,
+8 N basket drag, load and unload. Add matched M and E on the retimed
+motion, with drive variation, quantization, communication and local
+aperture regulation from F12. Stop on stale command or 60 ms without
+both strips in the carrying window. This is still a simulated inhibit
+request. A stop is a failure. Report actual descent maxima by phase,
+impact speed, slip, placement and time, then assess whether the
+station camera can sense progress on a closed-to-closed sequence.
+Allow at most 150 s per attempt. Plot descent by phase and outcome.

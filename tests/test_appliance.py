@@ -66,3 +66,25 @@ class Appliance(unittest.TestCase):
             d=(source+[0,0,.135]-geom.pos)@normal-geom.size[2]
             self.assertAlmostEqual(d,.135,places=8)
         self.assertTrue(all(a==m.geom("floor").id for a,g in v.contact.geom))
+
+    def test_slow_path_preserves_dwell_and_lift_speed(self):
+        from robot.cycle import program
+        from robot.ledger import ROOT
+        from robot.run import expand
+        from robot.machine import DESIGNS
+        import json
+        cases=expand(json.loads((ROOT/"scenes/softdish.json").read_text()))
+        for a,b in [(cases[0],cases[1]),(cases[8],cases[9])]:
+            offset=DESIGNS[b["design"]].offset
+            original,t0,*_=program(a)
+            altered,t1,*_=program(b)
+            self.assertLess(t0,t1)
+            self.assertLess(t1,150.)
+            for old,new in zip(original,altered):
+                np.testing.assert_allclose(old.path.values,new.path.values)
+                if old.grip():
+                    self.assertAlmostEqual(old.path.t[2]-old.path.t[1],new.path.t[2]-new.path.t[1])
+                    np.testing.assert_allclose(old.pose(old.release),new.pose(new.release))
+                t=np.arange(0,new.path.duration,.015)
+                p=np.array([new.pose(u) for u in t])
+                self.assertLess(max(-np.diff(p[:,2]+offset*np.sin(p[:,4]))/.015),.09601)

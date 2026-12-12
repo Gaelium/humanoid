@@ -91,9 +91,10 @@ class Sensors:
         a,b = turns*self.scale
         return self.base_home+(a+b)*.5,(b-a)/self.s.d.track
 
-    def contacts(self):
+    def contacts(self,tag=None):
         # Binary strips can detect touch but cannot name the contacted object.
-        return len(self.pads.intersection(self.s.v.contact.geom.ravel()))
+        touched=self.pads.intersection(self.s.v.contact.geom.ravel())
+        return len(touched) if tag is None else sum(self.s.m.geom(p).name[0]==tag for p in touched)
 
 
 class Instrumented(Servo):
