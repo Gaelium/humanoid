@@ -177,7 +177,7 @@ def solve(c,row,capture=None):
             seated &= on_target and not held and tilt<=6 and not np.any(abs(plate.xpos-target)>[.015,.008,.006])
         if capture and t+1e-6 >= frames/capture.fps:
             from .film import camera
-            cams = [camera((.425,.06,.71),2.23,58,-13),camera(plate.xpos,.53,113,-22)]
+            cams = [camera((.425,.06,.71),2.32,147,-19),camera(plate.xpos+[0,0,.07],.59,130,-16)]
             phase = "Approach" if t<close else "Pinch" if t<1.5 else "Carry" if t<release else "Release" if t<release+.5 else "Retreat"
             capture.frame(m,v,t,dict(slip_mm=shift*1000, height=plate.xpos[2]*1000,
                          tilt_deg=tilt,contacts=len(held), x=plate.xpos[0], y=plate.xpos[1]),

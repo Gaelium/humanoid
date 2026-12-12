@@ -1,0 +1,56 @@
+{
+  "batch": "overwet",
+  "code_sha256": "2edbef1ad42973044a40548b4a991a3b0d3a3741c21c14355582bab3fdb61897",
+  "environment": {
+    "lock": "2dc477df532886c63efe9698d10e840c9a8512123063e69a06f7919c71590c9c",
+    "mujoco": "3.3.7",
+    "numpy": "2.2.6",
+    "platform": "x86_64",
+    "python": "3.10.12"
+  },
+  "grid_order": [
+    "task",
+    "mu",
+    "squeeze"
+  ],
+  "revision": "43bc7fe14ea0ccc6598c1fda5a7309580a73bdbf",
+  "schema": 2,
+  "settings": {
+    "cases": [
+      {
+        "mass": 0.6,
+        "radius": 0.12,
+        "thickness": 0.012
+      },
+      {
+        "mass": 0.9,
+        "radius": 0.135,
+        "thickness": 0.015
+      }
+    ],
+    "common": {
+      "design": "belt",
+      "fixture": 0.135,
+      "lip": 0.019,
+      "mode": "M",
+      "model": "dish",
+      "multi": true,
+      "start_label": "Open rack, staged plate",
+      "tray": 0.85
+    },
+    "grid": {
+      "mu": [
+        0.08,
+        0.12
+      ],
+      "squeeze": [
+        26,
+        36
+      ],
+      "task": [
+        "load",
+        "unload"
+      ]
+    }
+  }
+}
