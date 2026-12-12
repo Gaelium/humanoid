@@ -1,0 +1,64 @@
+{
+  "common": {
+    "model": "stand",
+    "design": "belt",
+    "mode": "M",
+    "task": "floor",
+    "strategy": "drive",
+    "linked": true,
+    "swap": true,
+    "start_label": "Standing tool, open hands",
+    "spacing": 0.42,
+    "strict": true,
+    "qualify": true,
+    "tool": "swiffer",
+    "grip": 0.97,
+    "down": 0.005,
+    "tempo": 2.5,
+    "lead": 0.85,
+    "advance": 0.16,
+    "check_descent": true,
+    "stand_down": 0.0045,
+    "counter_yaw": 0.63,
+    "align_time": 4.4
+  },
+  "grid": {
+    "rail": [
+      false,
+      true
+    ],
+    "resistance": [
+      2,
+      5,
+      10,
+      15
+    ]
+  },
+  "cases": [
+    {
+      "rise": 0
+    },
+    {
+      "rise": 0.004
+    },
+    {
+      "rise": 0.004,
+      "ramp": 0.04
+    },
+    {
+      "rise": 0.004,
+      "ramp": 0.04,
+      "swivel": 2.6,
+      "assist": "spring"
+    },
+    {
+      "rise": 0.004,
+      "ramp": 0.04,
+      "swivel": 2.6,
+      "assist": "spring",
+      "lead": 0,
+      "advance": 0,
+      "counter_yaw": 0
+    }
+  ]
+}

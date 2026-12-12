@@ -1,0 +1,35 @@
+{
+  "common": {
+    "model": "stand",
+    "design": "belt",
+    "mode": "M",
+    "task": "floor",
+    "strategy": "drive",
+    "linked": true,
+    "swap": true,
+    "start_label": "Standing tool, open hands",
+    "spacing": 0.42,
+    "strict": true,
+    "qualify": true,
+    "tool": "stick",
+    "grip": 0.85,
+    "down": 0.002,
+    "tempo": 2,
+    "check_descent": true,
+    "rail": false,
+    "resistance": 5
+  },
+  "grid": {
+    "button_offset": [
+      0,
+      0.035,
+      0.065,
+      0.095
+    ],
+    "trigger_k": [
+      700,
+      1450,
+      3500
+    ]
+  }
+}

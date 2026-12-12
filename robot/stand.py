@@ -68,7 +68,7 @@ class Stand:
             return ""
         # Depressed by the upper pad. The spring opens it on withdrawal.
         return f"""
-             <body name="lever" pos="0 {diameter/2+.0015} {hands[0]}">
+             <body name="lever" pos="0 {diameter/2+.0015} {hands[0]+self.c.get('button_offset',0)}">
                <joint name="trigger" type="slide" axis="0 -1 0" range="0 .0032" solreflimit=".003 1"
                       stiffness="{self.c.get('trigger_k',1450.)}" damping="2" frictionloss=".05"/>
                <geom name="trigger" type="box" mass=".009" size=".010 .0015 .020"
@@ -233,6 +233,8 @@ def solve(c,row,capture=None):
                  ("Trigger travel","trigger","mm",None) if s.trigger else ("Pads touching","grip","",None)],s.phase(t))
             frames+=1
     speed=max(servo.speed/servo.max_speed)
+    if c.get("check_descent"):
+        mon.flag("descent",max_descent>.12)
     for key,flag in (("acquire",not grip or acquired>.01),("speed",speed>1),
                      ("ground",contact/carried<.98),("stroke",high<floor.SEAM+.06 or rev<.05),
                      ("turn",turn<math.radians(10)),("return",final_err>.04),

@@ -1019,3 +1019,23 @@ endpoints agree with the physics reset. The 4.5 mm trials had adequate
 ground contact. Compare the corrected yaw sequence at 0.51/0.63/0.75 rad
 with 3.0 and 4.4 s available, both parking geometries. Inspect hard-stop
 margin and the worst crossing speed with the original stroke limits.
+
+### F10d · 2026-12-12, full handling envelopes
+
+In the longer steering grid 4.4 s passed all six combinations. Carry
+0.63 rad counter-yaw and 4.5 mm hold bias into the next free-mop test.
+At 2/5/10/15 N, both stand conditions, compare level, 4 mm square lip
+and 40 mm bevel. Also test a removable spring's target torque curve on
+the bevel, both with and without the aggressive free-swivel yaw lead.
+Installing this aid is a separate untested action. Do not combine it
+with bare scores. Compare stick vacuum generation at 2/5/10/15/20/30/40 N
+across the 4 mm square step in both stands. Add 18/24/32/40/46 mm shafts
+and two friction levels at 5/15 N on the self-standing stick. To check
+switch dependence on the user's tool, slide the 40 mm long trigger up
+the pole 0/35/65/95 mm relative to the upper grip and use three return
+spring constants, 700/1450/3500 N/m. Require at least 2 mm stroke.
+Keep all previous motion gates. Carry the 120 mm/s descent cap into
+these new tests. Report initial, working and parked states separately.
+Show the first 15 N self-standing stick and the same mop before and
+after correcting contact with a 4.4 s alignment. Pick an additional
+head-edge failure from the next grid.
