@@ -80,8 +80,9 @@ class Capture:
         draw.text((1262, 15), self.ident, anchor="rt", fill=WHITE, font=bold)
         draw.text((1262, 53), f"t = {t:.2f} s", anchor="rt", fill=GREY, font=regular)
         if phase is None:
-            phase = ("Grasp" if t < .60 else "Push" if t < 2.2 else "Reverse" if t < 3.22
-                     else "Turn" if t < 4.62 else "Return" if t < 6.25 else "Settle")
+            t_ref = t/c.get("tempo", 1.)
+            phase = ("Grasp" if t_ref < .60 else "Push" if t_ref < 2.2 else "Reverse" if t_ref < 3.22
+                     else "Turn" if t_ref < 4.62 else "Return" if t_ref < 6.25 else "Settle")
         draw.rectangle((16, 90, 194, 133), fill=INK)
         draw.text((30, 98), phase, fill=WHITE, font=bold)
         if fields is None:

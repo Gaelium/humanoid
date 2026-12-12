@@ -1,0 +1,49 @@
+{
+  "common": {
+    "model": "floor",
+    "tool": "swiffer",
+    "strategy": "drive",
+    "design": "twin",
+    "linked": true,
+    "spacing": 0.42
+  },
+  "grid": {
+    "down": [
+      0.002,
+      0.005
+    ],
+    "resistance": [
+      2,
+      10,
+      25
+    ],
+    "dt": [
+      0.001,
+      0.0005
+    ]
+  },
+  "cases": [
+    {
+      "rise": 0
+    },
+    {
+      "rise": 0,
+      "swivel": 2.6,
+      "assist": "return-spring"
+    },
+    {
+      "rise": 0.004
+    },
+    {
+      "rise": 0.004,
+      "swivel": 2.6,
+      "assist": "return-spring"
+    },
+    {
+      "rise": 0.004,
+      "ramp": 0.04,
+      "swivel": 2.6,
+      "assist": "spring-and-bevel"
+    }
+  ]
+}

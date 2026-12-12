@@ -89,3 +89,99 @@ as loss of at least one pad for 50 ms continuously after settling. Shorter
 interruptions remain visible in the partial-contact fraction and longest
 loss. This can reject glancing grip separations before a drop. Preserve
 earlier development attempts locally and rerun every comparison cell.
+
+### F1c · 2026-12-12, after F1, before follow-up data
+
+Use Twin, linked jaws, commanded base motion, the F1 gates and reference.
+Apply a vertical target offset over the settling phase (0, 2, 5 mm down).
+Compare 235, 340 and 420 mm between hands independently. Test 2, 10, 15,
+20 N on the stick. Examine limits and grip relative to both palm and pads.
+The preferred nominal setting must retain the low-load pass and pass the
+largest contiguous tested range. Break ties by lower worst duty and then
+smaller bias. Retain all cells and recheck time step and contact sensitivity
+on the most promising configuration before recommending a bench test.
+
+For Swiffer start with 2, 5, 10, 15, 20 and 25 N, the same three strategies
+and nominal linked settings. Compare the stock free-swivel proxy with a
+removable centering spring (increased passive yaw stiffness only, no locked
+joint or control of head). Record added assistance, actuator duty and actual
+yaw response. If the pad load law is time-step unstable, register a correction
+before using it. Compare upright and hose at 2, 10, 20 and 40 N with the
+same mechanism. Map diameter 18–46 mm, grip heights along the handle,
+friction 0.35–0.9 and transition size next. Fail any unreachable reference,
+even on successful object motion. Report each range with fixed conditions.
+
+### F1d · 2026-12-12, after F1c exploratory sweeps
+
+Spacing 420 mm at zero extra preload won the nominal stick comparison.
+Check 0/2/5 mm bias under the F1 timestep and compliance variations, at
+2/10/15 N. For the mop, near-invariant 179 mm path error coincided with the
+step location. Test flat through 6 mm transitions, holding position and
+mop geometry fixed. Compare a transient lift of 0, 4, 8 or 12 mm on the
+approaching edge within 40 mm of the leading skid crossing. Keep the original
+98% head contact criterion and reject drops. Compare stock swivel and spring
+as before. Sweep 2/10/25 N with 0.5 and 1 ms steps at the boundary. If a
+sharp threshold is outside the envelope, test a separate assisted ramp with
+the same task gates. Distinguish reaching a target from pad pressure.
+
+### F1e · 2026-12-12, before ramp and speed follow-up
+
+Sharp-step relief led either to jamming or to contact loss. A dry flat test
+with the more rigid swivel reached the target but had intermittent contact.
+Compare passive 40 mm edge bevel versus a square step and flat floor. Use
+a 2 or 5 mm bias with 420 mm grip spread and the same 2/10/25 N mop load
+scales. Count a bevel as environmental assistance. Track any residual
+loss of normal pressure. Apply the same ramp ablation to the stick if needed.
+Compare slower movement at 1.5× duration on the stick, maintaining the same
+ground contact and effort requirements. Test stick and mop at half step.
+Keep the head passive. No attachment or surface modification has been
+demonstrated on an actual tool.
+
+### F1f · 2026-12-12, steering, geometry, force and variations
+
+The slower 10.05 s stick stroke passed all 18 sensitivity cells at each of
+2 and 5 mm bias. Try 2 mm down first to reduce normal load. At 420 mm
+spacing, screen 18/23/32/38/46 mm shafts, 850/970/1020 mm upper stations,
+0.35/0.60/0.90 friction, 2/10/15 N on a 4 mm edge. Keep requested force
+fixed, reporting failures by geometry, friction and load. Cases with
+out-of-range reset geometry are design failures. Keep estimated input bounds
+separate from compatibility. The effective upper station must leave 52 mm
+of pad length to the pole end.
+
+For unassisted steering, bias shaft yaw by 0, 0.4, 0.7 or 0.9 rad toward
+the turn on an easy mop stroke (flat or beveled, 2/10 N and 5 mm down).
+Use the extra duration and a smooth lead-in/out. Keep head reference,
+turn, ground and stability requirements, plus reject speed or joint overflow
+and final heading error above 10 degrees. No spring. For either device
+report pressure proxy and worst impacts. A briefly crossed yaw threshold
+without a controlled final orientation is inadequate.
+
+### F1g · 2026-12-12, before mirrored hand allocation
+
+The positive yaw lead drove the upper left arm across the body and beyond
+reach. Change assignment alone (right hand higher, left hand lower), then
+try smaller shoulder offsets by moving the base centerline laterally in the
+initial pose only if necessary. Score the same flat and 4 mm beveled cases
+and keep strict angle/speed criteria. No model changes to the passive joint.
+
+### F1h · 2026-12-12, before compensating base motion
+
+Mirroring worked on flat floor at 0.7 rad yaw lead but left under 9 mm
+reach reserve. Add 80 or 140 mm of base advance proportional to the smooth
+lead profile. Compare 0.70, 0.85 and 1.0 rad leads at 2/10 N on flat and
+beveled floor. Select by number of strict passes, breaking ties by reach
+reserve and then smaller motion. Trigger further investigation for
+self-contact, reversal errors or non-robust behavior.
+
+### F1i · 2026-12-12, qualifying the steering strategy
+
+The 1 rad lead with 140 mm advance had four exploratory passes, but beveled
+trials reached the estimated swivel end stop (1.2 rad). Treat any approach
+within 3 degrees of that limit as a qualification failure. Require motion
+within the modeled speed limits as well as commanded rates. Sweep 0.80, 0.85,
+0.90 and 1 rad lead with 160 mm advance at 2, 5 and 10 N, nominal and half
+step on flat and beveled surfaces. Separate the optional spring. Report
+the original F1h outcome as a development gate only. Remove the duplicate
+flat-plus-zero-height-ramp case in the published bevel grid, keeping the
+physically distinct cases. The zero-height cases have the same two floor
+drag zones with no geometric step.

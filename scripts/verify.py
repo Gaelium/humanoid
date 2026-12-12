@@ -21,6 +21,8 @@ def verify(media=False):
         # Schema 1 sorted JSON keys. The tracked scene preserves grid nesting order.
         inputs = json.loads((ROOT/"scenes"/path.name).read_text())
         assert inputs == obj["settings"], path
+        if obj["schema"] >= 2:
+            assert obj["grid_order"] == list(inputs.get("grid", {})), path
         cases = expand(inputs)
         sha = hash_file(path)
         rows = list(records(root, obj["batch"]))

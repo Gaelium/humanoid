@@ -64,7 +64,8 @@ def context(name, settings, directory=ROOT / "evidence"):
            "lock": hash_file(ROOT / "requirements.lock"),
            **{pkg: importlib.metadata.version(pkg) for pkg in ["mujoco", "numpy"]}}
     path = directory / "configs" / f"{name}.json"
-    config = dict(schema=1, batch=name, settings=settings, environment=env,
+    config = dict(schema=2, batch=name, settings=settings, environment=env,
+                  grid_order=list(settings.get("grid", {})),
                   code_sha256=code_hash(), revision=revision())
     if path.exists():
         old = json.loads(path.read_text())

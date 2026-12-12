@@ -1,0 +1,5 @@
+{
+ "common":{"model":"floor","tool":"swiffer","strategy":"drive","design":"twin","linked":true,"spacing":0.42,"down":0.005,"tempo":1.5,"swap":true},
+ "grid":{"lead":[0,0.4,0.7,0.9],"resistance":[2,10]},
+ "cases":[{"rise":0},{"rise":0.004,"ramp":0.04,"assist":"bevel"}]
+}

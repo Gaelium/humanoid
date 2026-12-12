@@ -40,17 +40,38 @@ def prepare(c):
         b.bodies.append(f'<geom type="box" pos="{SEAM+.60} 0 {rise/2}" '
                         f'name="rug" size=".60 1 {rise/2}" rgba=".32 .49 .54 1" friction=".05 .001 .0001"/>')
 
+    ramp = c.get("ramp", 0)
+    if ramp and rise:
+        slope = math.atan2(rise, ramp)
+        length = math.hypot(ramp, rise)/2
+        midx, midz = SEAM-ramp/2+.003*math.sin(slope), rise/2-.003*math.cos(slope)
+        b.bodies.append(f'<geom type="box" pos="{midx} 0 {midz}" euler="0 {-slope} 0" '
+                        f'name="bevel" size="{length} 1 .003" rgba=".64 .61 .48 1" friction=".05 .001 .0001"/>')
     def target(t):
+        t = t/c.get("tempo", 1.)
         (x, y, yaw), (vx, _, _) = STROKE.at(t)
         ratio = c.get("base_share", .78) if c["strategy"] == "drive" else 0
         # Approximate the finite head footprint straddling the seam.
         z = NECK + rise*min(1, max(0, .5+(x-SEAM)/(2*hx)))
-        poses = [(x + s*math.sin(angle)*math.cos(yaw), y+s*math.sin(angle)*math.sin(yaw),
-                  z + s*math.cos(angle), yaw, angle, 0) for s in hands]
-        return poses, ratio*(x-START), ratio*vx, (x, y, yaw)
+        z -= c.get("down", 0)*min(1, max(0, (t-.12)/.3))
+        if "relief" in c:
+            for edge in (SEAM-hx, SEAM+hx):
+                z += c["relief"]*math.exp(-((x-edge+.005)/.030)**2)
+        pole_yaw = yaw
+        extra_x = extra_v = 0.
+        if 3.22 < t < 6.25 and "lead" in c:
+            frequency = math.pi/(6.25-3.22)
+            phase = frequency*(t-3.22)
+            shape = math.sin(phase)**2
+            pole_yaw += c["lead"]*shape
+            extra_x = c.get("advance", 0)*shape
+            extra_v = c.get("advance", 0)*frequency*math.sin(2*phase)
+        poses = [(x + s*math.sin(angle)*math.cos(pole_yaw), y+s*math.sin(angle)*math.sin(pole_yaw),
+                  z + s*math.cos(angle), pole_yaw, angle, 0) for s in hands]
+        return poses, ratio*(x-START)+extra_x, (ratio*vx+extra_v)/c.get("tempo", 1.), (x, y, yaw)
 
     poses = target(0)[0]
-    b.base(list(zip([1, -1], poses)), diameter+.0006, tire=c.get("tire", .68))
+    b.base(list(zip([-1, 1] if c.get("swap") else [1, -1], poses)), diameter+.0006, tire=c.get("tire", .68))
     if c.get("linked", False):
         for _, tag in b.arms:
             b.equalities.append(f'<joint joint1="{tag}l" joint2="{tag}r" '
@@ -96,6 +117,8 @@ def solve(c, row, capture=None):
     floors = {m.geom("floor").id}
     if c.get("rise", .004) > 0:
         floors.add(m.geom("rug").id)
+        if c.get("ramp"):
+            floors.add(m.geom("bevel").id)
     tcp = [v.site(tag+"tcp").xpos for _, tag in b.arms]
     station = [v.site(f"hold{i}").xpos for i in range(len(b.arms))]
     drift = [np.zeros(3) for _ in b.arms]
@@ -126,7 +149,10 @@ def solve(c, row, capture=None):
     trailing = v.xfrc_applied[pole.id]
     rate = round(.005/b.dt)
     hazard = False
-    duration = STROKE.duration
+    tempo = c.get("tempo", 1.)
+    duration = STROKE.duration*tempo
+    total_normal = peak_normal = 0.
+    head_wrench = head.cfrc_ext
     for i in range(round(duration/b.dt)):
         t = i*b.dt
         if t+1e-8 >= servo.next:
@@ -193,6 +219,8 @@ def solve(c, row, capture=None):
         if t >= t0:
             servo.sense()
             counted += 1
+            total_normal += head_wrench[5]
+            peak_normal = max(peak_normal, head_wrench[5])
             grounded += int(contact)
             if len(touching) < len(pads):
                 lost += 1
@@ -200,11 +228,11 @@ def solve(c, row, capture=None):
                 longest_loss = max(longest_loss, loss_window)
             else:
                 loss_window = 0
-            if t <= 2.6:
+            if t <= 2.6*tempo:
                 head_far = max(head_far, x)
-            elif t < 4.0:
+            elif t < 4.0*tempo:
                 reverse = max(reverse, head_far-x)
-            if t > 3.22:
+            if t > 3.22*tempo:
                 turn = max(turn, heading)
             swivel = max(swivel, abs(swivel_pos[0]))
             wrist = max(wrist, moment)
@@ -227,7 +255,7 @@ def solve(c, row, capture=None):
                           yaw_deg=math.degrees(heading), target_x=ref[3][0], target_y=ref[3][1]))
             frames += 1
     metrics = servo.metrics()
-    metrics.update(offset_xyz_mm=component*1000, jaw_shift_mm=jaw_offset*1000,
+    metrics.update(normal_N=total_normal/counted, normal_peak_N=peak_normal, offset_xyz_mm=component*1000, jaw_shift_mm=jaw_offset*1000,
                    pad_slip_mm=pad_slip*1000, path_mm=worst*1000, end_mm=err*1000, slip_mm=slipped*1000,
                    initial_drift_mm=settled*1000, wheel_slip_mm=wheel_slip*1000,
                    wrist_Nm=wrist, wrist_N=force, seam_Nm=seam_peak,
@@ -241,6 +269,15 @@ def solve(c, row, capture=None):
              "duty": metrics["duty_ratio"] > 1., "ground": metrics["contact"] < .98,
              "return": err > .04 or x >= SEAM, "stroke": head_far < SEAM+.06 or reverse < .05,
              "turn": turn < math.radians(10), "cable": hazard, "grasp": settled > .01 or metrics["loss_ms"] >= 50}
+    if any(k in c for k in ("lead", "strict", "qualify", "tempo", "down")):
+        metrics["heading_error_deg"] = abs(math.degrees(heading-ref[3][2]))
+    if "lead" in c or c.get("strict", False):
+        tests["heading"] = metrics["heading_error_deg"] > 10
+        tests["speed"] = metrics["reference_speed_ratio"] > 1
+    if c.get("qualify", False):
+        tests["swivel_stop"] = swivel >= 1.2-math.radians(3)
+        tests["speed"] = tests.get("speed", False) or bool(np.any(
+            np.array(metrics["speed_peak"]) > np.array(b.d.velocity)))
     for event, condition in tests.items():
         if condition:
             alert.setdefault(event, duration)

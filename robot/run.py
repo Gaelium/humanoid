@@ -132,6 +132,10 @@ def replay(args):
         ledger.pack(ROOT/".local/replays", ctx["batch"])
         print(json.dumps(result, indent=2))
         for key in ("assets_sha256", "outcome", "events", "metrics"):
+            if key == "metrics":
+                if any(result[key].get(k) != val for k, val in original[key].items()):
+                    raise ValueError(f"Replay mismatch: {key}")
+                continue
             if result[key] != original[key]:
                 raise ValueError(f"Replay mismatch: {key}")
         print("Replay matches assets, outcome, events and metrics.")

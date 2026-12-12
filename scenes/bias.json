@@ -1,0 +1,4 @@
+{
+ "common":{"model":"floor","tool":"stick","design":"twin","strategy":"drive","linked":true,"spacing":0.42},
+ "grid":{"down":[0,0.002,0.005],"resistance":[2,10,15],"dt":[0.001,0.0005],"contact":[0.003,0.005,0.008]}
+}
