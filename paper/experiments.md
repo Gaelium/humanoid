@@ -3738,3 +3738,30 @@ five illustrate geometry with unbounded speed. Compare events,
 asset digests, initial conditions apart from the label and source
 link, and original metrics before citing any repeat. Do not count
 them as new samples. Use continuous shots before and after contact.
+
+### F32g · 2026-12-12 · lower speed for a 200 Hz sample
+
+The 5 ms motor clock failed all F32e cases. As a diagnostic on that
+same low-inertia model, allow a longer steady approach at lower
+voltage. Match the F32e 5 ms fine speed and differenced position
+tests with the ceiling and window respectively 15% and 3.5 s,
+11% and 4.5 s or 8% and 6.0 s. Preserve 1.07 N requested force,
+sampling, trigger and timestep limits. Repeat all three steps
+with the three F32e starts. Reject any early press or sensitivity
+failure for the bench candidate. Reflected inertia and friction
+are now independently suspect, so use this to establish control
+sensitivity only. Do not advance a motor on this result.
+
+### F32h · 2026-12-12 · refine the plate contact clock
+
+The full-width 23001 M dropped the disc at 1 ms. At 0.5 ms
+drift reached 13.09 mm. At 0.25 ms drift was only 0.66 mm. Keep
+the motor loop fixed at 1 ms and arm at 5 ms. Complete the M/E
+pair at 0.125 ms. Also repeat M/E stepped 10 mm 23001, M full
+23000 and E full 24000 at 0.25 and 0.125 ms. Check both against
+the previous coarser trials. Compare events, slip (≤1 mm change),
+minimum spatial clearance (≤1 mm), RMS and peak normal effort
+(≤20% or 1 N change, whichever larger), shaft speed (≤2 mm/s)
+and all prior gates. Use 200 Hz contact sampling as in F32f.
+Require paired completion. Keep coarse failures even where the
+two finer trials agree. This remains a low-inertia diagnostic.
