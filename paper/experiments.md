@@ -4100,3 +4100,12 @@ in slip or gate under the solver change with the same prominence
 as agreement between time steps. Separate numerical flags from
 the physical test recommendation. Preserve the moving shoe as
 a comparator only.
+
+F34i implementation correction, 2026-12-12. The first 4.1 run
+interrupted before the first step. The Python binding compared a
+NumPy 3 to the capsule enum differently in opposite operand order.
+Normalize geometry indices and enums to Python integers in the
+clearance check. Verify capsule extents, grasp schedule and reset
+in both runtimes. Retain the interruption. Resume with contactlib,
+identical case list, in the same locked environment. No changes
+to thresholds, timesteps or clearance checks.

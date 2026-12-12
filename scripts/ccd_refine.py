@@ -11,3 +11,6 @@ if __name__=="__main__":
     store("contactstep",dict(common={},cases=test("tight",poses)+test("strict",poses[:4])))
     store("contactnew",dict(common={},cases=test("original",poses[:4])+test("tight",poses[:4]),
                             runtime="accelerated"))
+
+    store("contactlib",dict(common={},cases=test("original",poses[:4])+test("tight",poses[:4]),
+                            runtime="accelerated",replaces="contactnew"))

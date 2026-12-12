@@ -92,3 +92,20 @@ class PlateBounds(unittest.TestCase):
         np.testing.assert_allclose(y["window"]["open_mm_s"],[[10.,0.]]*2)
         np.testing.assert_allclose(y["window"]["close_mm_s"],[[0.,5.]]*2)
         self.assertEqual(y["window"]["count"],[997,981])
+
+    def test_packed_bounds(self):
+        from robot.bridge import Sweep
+        from robot.ledger import ROOT
+        import json
+        cases=json.loads((ROOT/"scenes/contactlib.json").read_text())["cases"]
+        for c in cases:
+            b,m,v,_,path,when=build(c)
+            grip=Sweep(b,m,v)
+            self.assertGreater(grip.observe(0.),.005)
+            self.assertAlmostEqual(when["release"],50.85)
+            self.assertLess(when["release"],path.duration)
+            for ids,bounds in zip(grip.bounds.ids,(grip.bounds.ha,grip.bounds.hb)):
+                for i,z in zip(ids,bounds):
+                    if int(m.geom_type[i])==int(mj.mjtGeom.mjGEOM_CAPSULE):
+                        r,h,_=m.geom_size[i]
+                        np.testing.assert_allclose(z,[r,r,r+h])

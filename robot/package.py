@@ -166,11 +166,12 @@ class Clearance:
         self.ids=indices.T
         half=m.geom_size.copy()
         for i in np.unique(indices):
-            kind=m.geom_type[i]
-            if kind in (mj.mjtGeom.mjGEOM_CYLINDER,mj.mjtGeom.mjGEOM_CAPSULE):
+            # Pybind enum equality can depend on operand order with a NumPy scalar.
+            kind=int(m.geom_type[i])
+            if kind in (int(mj.mjtGeom.mjGEOM_CYLINDER),int(mj.mjtGeom.mjGEOM_CAPSULE)):
                 r,h,_=half[i]
-                half[i]=r,r,h+(r if kind==mj.mjtGeom.mjGEOM_CAPSULE else 0.)
-            elif kind!=mj.mjtGeom.mjGEOM_BOX:
+                half[i]=r,r,h+(r if kind==int(mj.mjtGeom.mjGEOM_CAPSULE) else 0.)
+            elif kind!=int(mj.mjtGeom.mjGEOM_BOX):
                 raise ValueError("Missing enclosing box")
         self.ha,self.hb=half[self.ids]
         self.least=np.full(len(pairs),np.inf)
