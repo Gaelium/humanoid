@@ -25,6 +25,24 @@ def compare(a,b):
     m,n=a["metrics"],b["metrics"]
     delta=lambda k:abs(m[k]-n[k])
     same=a["events"]==b["events"]
+    if a["batch"] in ("spreadfilm","stackfilm"):
+        drift=max(abs(x-y) for x,y in zip(m["tracking_mm"],n["tracking_mm"],strict=True))
+        out=dict(same_flags=same,exact=m==n,drift_mm=drift,jaw_N=delta("peak_jaw_N"))
+        if a["batch"]=="spreadfilm":
+            out.update(drop_pp=100*abs(m["drop"]["coverage"]-n["drop"]["coverage"]),
+                       projection_pp=100*delta("projection"),height_mm=delta("height_mm"),
+                       span_mm=max(delta("hem_span_mm"),delta("far_span_mm")))
+            out["within"]=(same and max(out["drop_pp"],out["projection_pp"])<=2.
+                           and max(out["span_mm"],out["height_mm"])<=5. and drift<=2.
+                           and out["jaw_N"]<=.2*n["peak_jaw_N"])
+        else:
+            out.update(center_mm=delta("center_mm"),lower_mm=delta("lower_drift_mm"),
+                       p90_mm=delta("p90_mm"),lift_mm=delta("hold_min_mm"),
+                       overlap_pp=100*delta("overlap"),order_pp=100*delta("ordered"))
+            out["within"]=(same and all(out[k]<=5. for k in
+                           ("center_mm","lower_mm","p90_mm","lift_mm","overlap_pp","order_pp"))
+                           and drift<=2. and out["jaw_N"]<=max(.5,.2*n["peak_jaw_N"]))
+        return out
     out=dict(same_flags=same,exact=m==n,fold_mm=delta("fold_mm"),p90_mm=delta("p90_mm"),
                 far_mm=delta("stationary_mm"),projection_pp=100*delta("projection"),
                 above_pp=100*delta("above"),jaw_N=delta("peak_jaw_N"),
@@ -58,7 +76,7 @@ def inspect(name):
         assert 0<=view["frames"]/20-r["metrics"]["duration_s"]<.0500001
         view.update(outcome=r["outcome"],repeat_of=p["id"],**compare(r,p))
         catalog.append(view)
-        print(r["id"],r["events"],view["within"],view["fold_mm"])
+        print(r["id"],r["events"],view["within"],view.get("fold_mm",view.get("drift_mm")))
     assert len(catalog)==len(json.loads((ROOT/f"scenes/{name}.json").read_text())["cases"])
     atomic(ROOT/f"evidence/{name}.json",json.dumps(catalog,indent=2)+"\n")
 

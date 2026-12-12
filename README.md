@@ -10,9 +10,12 @@ See the [household roadmap](design/roadmap.md), [requirements](design/coverage.m
 [measurement sheet](design/measurements.md), [research outline](paper/outline.md),
 [evidence index](evidence/index.md) and [storyboard](video/storyboard.md).
 
-**Current mechanical blocker** — [Ten matched motor audits](evidence/package.md)
-exceeded jaw speed limits. Earlier force-only simulations remain useful for
-workspace and contact studies. Hardware and chore reliability are unverified.
+**Current hand** — A [two-stage elastic coupling](design/transmission.md)
+links the motor and paired slides. [Loaded motions](evidence/series.md)
+exposed late switch release and step-sensitive wet contact. Finer rigid
+tests and independent [ordinary-surface cloth tests](design/gripper.md)
+continue. The current hardware estimate omits the new hub and sensors.
+Mechanical qualification, cost and compatibility with real tools remain open.
 
 ## Local setup
 

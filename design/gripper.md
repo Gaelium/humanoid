@@ -224,3 +224,15 @@ after the 10 mm projection contacted a plate behind the working
 surface. Keep plate wear, backlash, soft contact and slip under
 reversal open. A fixture-free hand must handle thin folds without
 sacrificing its backing surface for wet rims.
+
+### One compliant drive for the whole hand
+
+[Hub sizing and measurements](transmission.md) ·
+[190 development results](../evidence/series.md). Retain the
+two-stage lead spring and fixed backing. Adding 40 or 80 N/mm
+seat compliance did not resolve wet slider speed at the same
+step. Test 15 mm/s closing and 21 mm/s opening before relying on
+a fitted release. Motion on a light cloth rig remains evidence
+about the fingertip geometry only until the common shaft and
+timing are tested. Preserve an ordinary, unmodified tabletop
+in that comparison.

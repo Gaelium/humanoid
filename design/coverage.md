@@ -102,3 +102,5 @@ the longer motorized wrist.
 | Retain wet rim during motion | [F32f–i](../evidence/rack.md) has four of six refined pairs within limits | Resolve light-load slip and unloading gap under the selected transmission |
 | Press a tool switch deliberately | Low-inertia 5 ms feedback at 22% failed 36/36 | Verify controlled preload and rapid release with measured inertia and actual bus timing |
 | Match an output under known gravity | [F33](../evidence/pendulum.md) load-dependent fit passed 19/24 drops | Repeat on the proposed motor, with actual coupled racks and external measurement |
+| Control loaded release | [F34a–e](../evidence/series.md) passed 30/40 loaded starts at the selected closing speed | Repeat trigger deadline and wet release with the same opening slew, check integration and contact geometry |
+| Common rack and spring | [Hub requirements](transmission.md) retain the long backing and 14 mm alternative | Check lost motion, actual force curve, centered guide, envelope, cost, power and fabric lift on this drive |

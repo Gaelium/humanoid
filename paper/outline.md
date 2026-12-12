@@ -459,3 +459,21 @@ drops gave 0.0282–0.0327 kg m² of apparent inertia. The
 load-dependent fit. Since different commercial units can differ,
 move the compliance downstream of the gearbox and test both
 friction models. Repeat both weak and strong contact tasks.
+
+### F34 · loaded release
+
+The [series coupling](../design/transmission.md) isolates the
+first touch from the gearbox friction. The two linear springs
+seated 0/24 switch probes. The progressive spring seated 12/12
+but exceeded the force gate on the second hand. Slowing the
+demand to 15 mm/s retained 31.5 N working effort and passed
+12/12, repeated at twice the integration rate. In the
+[loaded comparison](../evidence/series.md) ten of forty failed.
+Record the six late switch releases as timing regressions and
+the four fast wet releases as unresolved. A 21 mm/s opening
+request restored the two selected switch commands. Faster
+opening or a sprung contact shoe alone did not remove the wet
+overspeed at 0.5 ms. At 0.25 ms all four F34d wash repeats
+passed. Check narrow-phase contact depth and step refinement
+before assigning a mechanical cause. Include the entire
+failed-contact interval when comparing controller changes.

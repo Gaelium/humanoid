@@ -510,3 +510,15 @@ motordrop records. [Sources and limitations](../design/pendulum.md).
 Both tables link the compact source chunks. The armfilm 3
 reference at 10.20 s is a prior-model clearance comparison.
 Do not imply the encoder bench operated our simulated rack.
+
+### F34a–e · spring-driven rack
+
+[Comparisons and source chunks](series.md) · [190 scored attempts](series.csv)
+· [Figure](figures/series.svg). Run `python -m scripts.series_report`.
+The left panel uses seriesprobe 24–35 and seriesrate 0–59.
+The right panel uses seriesopen 0 and 12. For the 84 ms event
+use the peak row in seriesopen 0. Compare openstep 0 and 4
+for the finer clock and seriesface 0, 6 and 12 for compression.
+All six interrupted starts in seriesarm remain in the ledger.
+For context only, armfilm 2 and 3 at 10.20 s use the earlier
+actuator. No matching F34 release video yet.

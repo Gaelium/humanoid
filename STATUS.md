@@ -716,3 +716,30 @@ room 72.553 GB, soft room 92.553 GB, free disk 307.90 GB.
 .local 6.864 GB, .venv 0.456 GB, evidence 0.082 GB, Git 0.036 GB.
 No cleanup. Next CUDA stack reserve 2.051 GB, 40 rigid cases
 0.052 GB.
+
+## M34a–e · staged springs and release timing
+
+[190 results](evidence/series.md) plus six interrupted attempts.
+A [progressive coupling](design/transmission.md) seated the
+weak switch where both linear springs failed. Use the 15 mm/s
+setting with 31.5 N per side, subject to the 36 N gate. The
+two loaded hands gave 30/40 passes, including all selected
+mop, scrub and rack motions. Faster opening helped late vacuum
+releases. Keep the 14 mm projection and the full R8 comparator.
+The new spring and encoders are unpriced and unbuilt. The
+cloth experiments still use the earlier light drive.
+
+Keep washrelease 2, including its anomalous 26 mm penetration.
+F34f–g are checking release convergence and contact geometry.
+F28c and F27d are continuing on their original revisions.
+Test exact repeated GPU sums next. No hardware operation.
+
+18,713 indexed attempts. 169 CPU tests and 17 isolated checks
+passed. Regenerated the spring figure and verified original
+armfilm 2 and 3 video and trace hashes, four contacts and
+10.156 vs 0.152 mm slip at 10.20 s. Storage and peak 7.479 GB,
+projected 10.118 GB, normal room 72.521 GB and soft room
+92.521 GB. Disk free 307.98 GB. Largest categories .local
+6.888 GB, .venv 0.456 GB, evidence 0.086 GB and Git 0.039 GB.
+No cleanup. Next 12 rigid cases reserve 0.051 GB. Next 24
+CUDA comparisons reserve 2.051 GB.

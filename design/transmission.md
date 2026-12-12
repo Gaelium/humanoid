@@ -1,0 +1,99 @@
+# One compliant drive for probing and holding
+
+**Working choice, R1.3 simulation.** Keep the transverse floating
+guide, paired slides and hard backing. A second spring between the
+motor and pinion gives a weak approach and a stiffer working grip.
+Test both the broad R8 face and its 14 mm projection. The
+[loaded comparison](../evidence/series.md) has unresolved speed
+and release flags. Treat the [motor estimates](pendulum.md) as two
+plausible plants. Do not order parts on this evidence.
+
+## Load path and coordinates
+
+A supported output pinion drives two opposed racks. The gear
+reaction closes through two bearings in the moving palm. The guide
+allows both fingers to shift sideways together. The rack sets their
+separation. Positive slide travel opens each jaw. Let q be the
+mean slide position, θ the geared motor angle and R = 10 mm the
+pitch radius. The stretch x = q − Rθ excludes common wrist motion
+and lateral float. The low-level servo commands the shaft. The
+simulator multiplies both jaw actuator transmissions by zero.
+The measured rack velocities can exceed the shaft velocity during
+a release, including motion in the opposite direction.
+
+Each side has the following passive effort law. Use SI units and
+a positive magnitude for the spring load. The computed signed force
+F acts on each slide, with the gear feeling −2RF.
+
+```text
+s = max(0, |x| − 0.000045)
+P = 1500 s + 28500 max(0, s − 0.0011)
+F = −sign(x) P − 18 dx/dt
+```
+
+The two [MuJoCo tendons](../robot/series.py) have twice the
+per-side stiffness. Each slider has a 1/2 length coefficient.
+Differentiating the potential with respect to either slide returns
+the per-side elastic force. Differentiating in θ gives the shaft
+reaction. The viscous term dissipates 36 (dx/dt)² W. The extra
+64 N s/m variant in the comparison replaces the 18 N s/m term.
+The separate 18 N s/m rail damping and 0.28 N nominal rail friction
+remain. The assumed 82% efficiency enters through an additional
+resisting torque, |2RF| (1/0.82 − 1). This approximation needs
+a backdrive test under load.
+
+| Per-side load | Stretch including play | Shaft twist | Pinion torque | Motor sizing torque before internal drag |
+|---|---:|---:|---:|---:|
+| 1.07 N probe | 0.758 mm | 4.35° | 0.0214 N m | 0.0261 N m |
+| 1.65 N transition | 1.145 mm | 6.56° | 0.0330 N m | 0.0402 N m |
+| 31.5 N working limit | 2.140 mm | 12.26° | 0.6300 N m | 0.7683 N m |
+| 36 N gate | 2.290 mm | 13.12° | 0.7200 N m | 0.8780 N m |
+
+The [drive data](drives.md) give a nominal rated load of 0.981 N m.
+The last column excludes breakaway torque and acceleration. The
+small reserve at full load makes direct thermal and force tests
+decisive. Treat a 1.2 N m peak ceiling, whole-trial RMS and a
+linear speed versus torque check as preliminary screens only.
+A long idle interval can conceal a short hot hold.
+
+## Build hypothesis
+
+A concentric, two-piece spring hub would need 0.30 N m/rad
+initially, then 6.00 N m/rad, with bilateral second-stage engagement
+after 0.110 rad beyond play. At 15 mm action radius a single
+tangential path in each direction would require 1.33 N/mm plus
+25.33 N/mm after 1.65 mm travel and about 48 N at the force gate.
+These are small-angle equivalents. Check exact plunger angle,
+bearing and cam friction, preload, radial reaction, coil bind,
+positive capture, wear and return symmetry. Include both signs
+of motion and shield the stored energy. The permissible lost
+motion at that radius is only 0.0675 mm per side. A printed
+clearance fit alone has no evidence for this tolerance.
+
+Measure relative twist independently across the coupling. A
+4096-count motor output resolves 0.01534 mm at the pitch circle.
+The assumed 0.1 mm slide encoder increment is equivalent to 3 N
+on the high branch. Calibrate both sides under load and after
+reversal. A commanded width cannot serve as a force reading.
+The simulation assumes a delayed 200 Hz target, 1 kHz output
+servo and equivalent gain 35 N m/rad. These are hypotheses.
+No proof of bus timing, backdrive, fatigue, connector clearance
+or available volume. Update the [cost model](../hardware/BOM.md)
+when these parts and their sensors are specified. The new coupling
+is outside the priced build today.
+
+## How to falsify the design
+
+Start with a passive, restrained hub, opposing racks, dial indicator
+and a scale. Sweep both directions past engagement and back ten
+times. Reject on sticking, asymmetry, neutral play above 0.045 mm
+equivalent on either side, inability to reach 31.5 N before 3 mm,
+or early engagement that defeats the weak probe. Report the actual
+force curve and hysteresis. A scale with 10 g increments gives
+about 0.10 N nominal resolution, adequate for gross faults.
+It cannot resolve a fast release. Follow with the
+[guarded single-servo test](pendulum.md) measuring actual voltage,
+slide motion at both ends, contact, torque proxy and release timing
+against an inert switch and a retained unbreakable test disk.
+Never credit wet grip, impact safety or fabric retention from the
+standalone hub. No test here authorizes powering a mechanism.

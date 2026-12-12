@@ -145,7 +145,8 @@ def verify(media=False, tracked=False):
             if media:
                 assert hash_file(ROOT/item["file"])==item["sha256"]
                 assert hash_file(ROOT/item["trace"])==item["trace_sha256"]
-    for name,count in [("pinchfilm",4),("edgefilm",6),("barefilm",5),("placefilm",3)]:
+    for name,count in [("pinchfilm",4),("edgefilm",6),("barefilm",5),("placefilm",3),
+                       ("spreadfilm",4),("stackfilm",5)]:
         path=root/(name+".json")
         if not (path.exists() and included(path)):
             continue
@@ -161,7 +162,7 @@ def verify(media=False, tracked=False):
             assert item["outcome"]==a["outcome"] and not item["replay"]
             assert item["renderer"]==a["performance"]["renderer"]
             assert item["fps"]==20 and item["slow"]==1
-            if name in ("barefilm","placefilm"):
+            if name in ("barefilm","placefilm","spreadfilm","stackfilm"):
                 from scripts.fold_views import compare
                 assert 0<=item["frames"]/20-a["metrics"]["duration_s"]<.0500001
                 assert all(item[k]==v for k,v in compare(a,b).items())
@@ -174,6 +175,7 @@ def verify(media=False, tracked=False):
     for name,batches in [("kitchen","padeval padcheck loadcheck unloadcheck washcheck washview"),
                          ("grip","pinchgrid pinchedge pinchfilm catchgrid catchcpu catchtight catchrepeat singulate"),
                          ("layer","layerretry layergrid layerdrag"),
+                         ("series","seriesprobe seriesrate seriesstep seriesarm seriesopen openstep seriesface"),
                          ("rack","packten packfourteen jawfree jawcurrent jawtime jawplan jawtouch jawrefine jawclock jawslow jawwork rimrate rimlight rimstep rimbound"),
                          ("pendulum","motordrop motorfit motortrack"),
                          ("package","packfirst packraise packremote tipreach packfull jawcheck"),

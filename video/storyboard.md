@@ -467,3 +467,19 @@ failed the measured drop. Overlay the 1.07 N probe target and
 the need to avoid pressing a switch. Missing shots include
 the staged spring during contact, after release and during a
 failed wet hold. A physical force measurement is still needed.
+
+### F34 · opposite motions during release
+
+Stay on the earlier full-arm vacuum comparison at 10.20 s in
+armfilm 2 and 3. The 10.156 and 0.152 mm traces describe the
+prior direct-force model. Follow with the
+[series drive curves](../evidence/figures/series.svg).
+Replace the earlier drive label with one motor, linked racks
+and a staged spring. At release plus 84.0 ms freeze both
+arrows. The shaft opens at 17.41 mm/s and the faster slide
+closes at 70.85 mm/s. Show the 0.5 ms step prominently.
+Overlay the 0.25 ms repeat and leave the wet release question
+open. Missing footage includes an uninterrupted loaded
+spring-driven trial and an independent slow-motion bench
+view with a calibrated gap scale. A 20 Hz video cannot resolve
+the contact spike.
