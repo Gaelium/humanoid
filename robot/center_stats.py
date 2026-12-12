@@ -7,7 +7,10 @@ class Recorder:
     def __init__(self,mon,checks):
         self.audit=None
         if mon.b.jaw_drive:
-            from .rack import Audit
+            if mon.b.jaw_drive=="series":
+                from .series import Audit
+            else:
+                from .rack import Audit
             self.audit=mon.audit=Audit(mon.b,mon.v,checks)
         self.v=mon.v
         self.dt=mon.b.dt

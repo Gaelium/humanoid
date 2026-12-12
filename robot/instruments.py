@@ -43,6 +43,7 @@ def tolerances(xml,seed,b):
     for joint in root.findall(".//joint"):
         if joint.get("name") in b.names:
             joint.set("frictionloss",str(float(joint.get("frictionloss"))*r.uniform(.85,1.15)))
+    jaw_loss={}
     for drive in root.find("actuator"):
         if drive.tag=="position":
             for key in ("kp","kv"):
@@ -51,13 +52,23 @@ def tolerances(xml,seed,b):
             scale = r.uniform(.95,1.)
             drive.set("forcerange",vec([float(x)*scale for x in drive.get("forcerange").split()]))
         elif drive.tag=="motor" and drive.get("joint","") in {"al","ar","bl","br"}:
-            drive.set("gear",str(r.uniform(.94,1.)))
+            gain=r.uniform(.94,1.)
+            if drive.get("gear")=="0":
+                jaw_loss.setdefault(drive.get("joint")[0],[]).append(gain)
+            else:
+                drive.set("gear",str(gain))
         elif drive.tag=="general" and drive.get("joint","") in {"al","ar","bl","br"}:
             # Same output force loss and random stream as the simple motor,
             # without changing motor free speed or reflected velocity.
             gain=r.uniform(.94,1.)
             for attr in ("gainprm","biasprm","forcerange"):
                 drive.set(attr," ".join(str(float(x)*gain) for x in drive.get(attr).split()))
+    for tag,gains in jaw_loss.items():
+        assert len(gains)==2
+        drive=root.find(f"actuator/general[@joint='{tag}input']")
+        gain=sum(gains)/2
+        for attr in ("gainprm","biasprm","forcerange"):
+            drive.set(attr," ".join(str(float(x)*gain) for x in drive.get(attr).split()))
     return ET.tostring(root,encoding="unicode")
 
 

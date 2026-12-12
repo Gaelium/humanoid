@@ -3827,3 +3827,39 @@ Evaluate the three inferred plants on all 150 mm unpowered sequences
 using F33a gates. Compare to 100 mm trajectories as training diagnostics.
 The split is exploratory. Assess whether any inferred inertia approaches
 the old slider surrogate. No motor purchase or actuation.
+
+## F34a · 2026-12-12 · isolate the motor from first touch
+
+F33 rejects the lightweight drive assumption. Use the packed R1.3
+hand, the full rounded pad, a single output with two linked rack
+slides, and the same six upper switch approaches as F32c. Run both
+the M1 and M6 inertia and friction estimates with each of three
+series spring laws per side. Compare a stiff 40 N/mm spring, a
+linear 15 N/mm spring, and a 1.5 N/mm lead spring stiffening to
+30 N/mm at 1.1 mm deflection. Use 45 µm lost motion either side
+of neutral and 18 N s/m in parallel. Keep the rail damping. Use
+the F32 catalogue torque-speed line, voltage ≤79%, 1.2 N m
+temporary ceiling and 0.981 N m RMS limit. Additional load loss
+assumes 82% rack efficiency. Do not use the M6 electrical fit as
+a torque allowance.
+
+Use 200 Hz local position requests based on 0.1 mm slide encoders,
+one sample transport delay and a quantized 4096 count output with
+a 1 kHz proportional loop (35 N m/rad equivalent before saturation).
+These are design hypotheses. Slew commands at 29 mm/s per side,
+4.5 mm/s below 1.2 N, seek 1.07 N before the switch test and
+limit the working demand to 31.5 N per side. Allow 5.5 s probe
+time. Log integrated spring effort, shaft torque and speed and
+slider speeds. Flag >36 N transmitted per side, >3 mm absolute
+spring motion, >40 mm/s on either shaft equivalent or jaw, >54 mm
+stroke, drive curve violation and all existing F32 switch and
+mechanical gates. An aborted grasp is incomplete. Preserve prior
+flags on abort. No claims for peak force, thermal or firmware
+limits until validated on the bench.
+
+Score 36 attempts at 0.5 ms. Plot initial switch travel and paired
+force versus compliance. Require the same decisions with ≤0.10 mm
+change in early travel, ≤0.20 mm in gap change and ≤2 mm/s in
+shaft speed at 0.25 ms before promoting a candidate. Compare
+regressions and seating failures before retuning. Keep ordinary
+surfaces as the default for subsequent cloth evaluation.

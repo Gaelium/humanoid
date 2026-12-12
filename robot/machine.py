@@ -105,7 +105,7 @@ class Build:
         self.centers = {}
         self.packed=design.name=="packed"
         self.remote=False
-        self.jaw_drive=self.jaw_clock=None
+        self.jaw_drive=self.jaw_clock=self.jaw_series=None
         self.bridge=package.STEP if self.packed else 0.
         self.sweep=self.packed
         self.relief=False
@@ -164,7 +164,12 @@ class Build:
         self.jaw_clock=c.get("jaw_clock")
         if self.jaw_clock and self.jaw_drive!="voltage":
             raise ValueError("Independent clock requires voltage command")
-        if self.jaw_drive not in (None,"audit","voltage"):
+        if self.jaw_drive=="series":
+            from .series import Spec
+            if not self.packed or (c.get("model")=="stand" and not c.get("linked")) or "probe_cap" in c:
+                raise ValueError("Series drive needs packed hand with linked fingers and position command")
+            self.jaw_series=Spec(**c["series"])
+        if self.jaw_drive not in (None,"audit","voltage","series"):
             raise ValueError("Unrecognized jaw law")
         if self.remote and (not self.packed or self.bridge!=package.STEP):
             raise ValueError("Remote yaw requires the 120 mm beam")
@@ -234,7 +239,8 @@ class Build:
         guide=self.centers.get(tag)
         from .bridge import palm,fore
         if self.packed:
-            shaft,head,core=package.structure(tag,L,js,guide,paint,METAL,self.bridge,self.remote)
+            carrier=.115 if self.jaw_series else .120
+            shaft,head,core=package.structure(tag,L,js,guide,paint,METAL,self.bridge,self.remote,carrier)
         else:
             head=f"""<body name="{tag}wrist" pos="{L} 0 0">
             {js[3]}{js[4]}{js[5]}
@@ -247,7 +253,7 @@ class Build:
                                       f'solref="{self.contact} 1" solimp=".94 .99 .001"/>')
         if guide:
             # The rail is part of the palm mass. Both opposed jaw slides ride on it.
-            rail=package.slide(tag,METAL) if self.packed else (f'<geom type="box" name="{tag}guide" '
+            rail=package.slide(tag,METAL,carrier) if self.packed else (f'<geom type="box" name="{tag}guide" '
                   f'size=".006 .075 .026" pos=".057 0 0" mass=".120" rgba="{METAL}"/>')
             core+=f"""
             <body name="{tag}sled">
@@ -255,6 +261,9 @@ class Build:
                      range="{-guide['stroke']} {guide['stroke']}" stiffness="{guide['spring']}"
                      damping="{guide['drag']}" frictionloss="{guide['loss']}" solreflimit=".003 1"/>
               {rail}"""
+        if self.jaw_series:
+            from .series import hub
+            core+=hub(self,tag,gap)
         arm = f"""
     <body name="{tag}carriage" pos="{d.x0} {side*d.shoulder} 0">
       {js[0]}
@@ -276,14 +285,15 @@ class Build:
                 from .rack import actuator
                 self.act.append(actuator(name,d.squeeze))
             else:
-                self.act.append(f'<motor name="{name}" joint="{name}" ctrllimited="true" '
+                signal='gear="0" ' if self.jaw_series else ''
+                self.act.append(f'<motor name="{name}" joint="{name}" {signal}ctrllimited="true" '
                                 f'ctrlrange="{-d.squeeze} {d.squeeze}"/>')
             shape = (pad or self.pad)(tag, key, sign, p)
             x0,half=(str(package.STEM),".012") if self.packed else (".079",".021")
             arm += f"""
             <body name="{name}finger">
               <joint name="{name}" type="slide" axis="0 {sign} 0" range="0 .06"
-                damping="18" frictionloss="{self.finger_friction}" armature=".04"/>
+                damping="18" frictionloss="{self.finger_friction}" armature="{'0' if self.jaw_series else '.04'}"/>
               <geom type="box" pos="{x0} {sign*.011} 0" size="{half} .006 .019"
                 rgba="{DARK}" mass=".044" name="{name}stem"/>
               {shape}

@@ -104,7 +104,7 @@ def box(tag,volume,mass,color,offset=0.,alias=None):
             f'size="{vec(.5*volume.size)}" mass="{mass}" rgba="{color}"/>')
 
 
-def structure(tag,length,joints,guide,paint,metal,height=STEP,remote=False):
+def structure(tag,length,joints,guide,paint,metal,height=STEP,remote=False,carrier=.120):
     """Seven motor envelopes. Fork pitches around the local Y axis and roll is downstream."""
     from .machine import vec
     volumes={b.name:b for b in cases(height==HIGH,remote)}
@@ -130,12 +130,12 @@ def structure(tag,length,joints,guide,paint,metal,height=STEP,remote=False):
            f'<body name="{tag}wrist">{joints[5]}')
     core=box(tag,volumes["palm"],.365,paint)
     if not guide:
-        core+=box(tag,volumes["guide"],.120,metal,alias="carrier")
+        core+=box(tag,volumes["guide"],carrier,metal,alias="carrier")
     return fore,head,core
 
 
-def slide(tag,metal):
-    return box(tag,next(b for b in cases() if b.name=="guide"),.120,metal)
+def slide(tag,metal,carrier=.120):
+    return box(tag,next(b for b in cases() if b.name=="guide"),carrier,metal)
 
 
 def set_length(node,tag,end,height=STEP,remote=False):

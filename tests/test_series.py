@@ -1,0 +1,68 @@
+import unittest
+
+import mujoco as mj
+import numpy as np
+
+from robot import stand,series
+from scripts.series_trials import approaches
+from scripts.rack_times import probes
+
+
+class CoupledJaw(unittest.TestCase):
+    def test_elasticity(self):
+        for law in series.SPRINGS.values():
+            for u in (0.,-.01,.8,-1.07,1.65,2.,-31.,36.):
+                self.assertAlmostEqual(law.effort(-law.travel(u),0.),u)
+                self.assertAlmostEqual(law.effort(0.,u),-law.drag*u)
+            self.assertEqual(law.effort(law.play/2.,0.),0.)
+        self.assertAlmostEqual(series.SPRINGS["staged"].travel(36.),.00229)
+
+    def test_one_motor_only(self):
+        _,old,*_=stand.build(probes()[0])
+        b,m,v,*_=stand.build(approaches()[-6])
+        self.assertAlmostEqual(m.body_mass.sum(),old.body_mass.sum())
+        for tag in "ab":
+            for key in ("roll","pitch","lift"):
+                np.testing.assert_allclose(m.actuator(tag+key).gainprm,old.actuator(tag+key).gainprm)
+            motor=m.actuator(tag+"input")
+            gains=[old.actuator(tag+k).gainprm[0] for k in "lr"]
+            self.assertAlmostEqual(motor.gainprm[0],np.mean(gains))
+            np.testing.assert_array_equal(m.actuator(tag+"l").gear,np.zeros(6))
+            v.actuator(tag+"l").ctrl[0]=36.
+            v.actuator(tag+"r").ctrl[0]=36.
+        mj.mj_forward(m,v)
+        np.testing.assert_equal([v.joint(tag+k).qfrc_actuator[0] for tag in "ab" for k in "lr"],np.zeros(4))
+
+    def test_transmitted_load(self):
+        for c in approaches()[::12]:
+            b,m,v,*_=stand.build(c)
+            audit=series.Audit(b,v,{})
+            self.assertIn("jaw_unknown",audit.flags())
+            for d in (.0008,-.0012,.0026):
+                v.joint("binput").qpos[0]=(.032-d)/series.R
+                v.joint("binput").qvel[0]=.4
+                audit.before()
+                mj.mj_forward(m,v)
+                f=audit.readers[0].force
+                self.assertLess(f*d,0.)
+                self.assertAlmostEqual(v.joint("bl").qfrc_passive[0],f)
+                self.assertAlmostEqual(v.joint("br").qfrc_passive[0],f)
+                self.assertAlmostEqual(v.joint("binput").qfrc_passive[0],
+                                       -2*series.R*f-.4*series.M1.viscous)
+                audit.observe(0.)
+            self.assertIn("spring_force",audit.flags())
+            self.assertNotIn("jaw_unknown",audit.flags())
+
+    def test_transport_delay(self):
+        spec=series.Spec("m1","staged")
+        loop=series.Regulator(spec,3.2)
+        loop.request(-1.07,.032,.032)
+        self.assertEqual(loop.voltage(3.2),0.)
+        self.assertAlmostEqual(loop.demand,.032-.005*spec.touch)
+        loop.request(-1.07,.032,.032)
+        self.assertLess(loop.voltage(3.2),0.)
+        self.assertLessEqual(abs(loop.voltage(5.3)),series.CTRL)
+        with self.assertRaises(ValueError):
+            series.Spec("m1","linear",touch=.1)
+        with self.assertRaises(ValueError):
+            stand.build(dict(approaches()[0],linked=False))

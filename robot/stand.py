@@ -313,11 +313,12 @@ def solve(c,row,capture=None):
     shell=m.geom("shell").id
     retry=c.get("resample",False)
     guides=mon.center_recorder(checks)
-    if "probe_cap" in c:
+    if "probe_cap" in c or (b.jaw_series and s.probe):
         if not s.probe or b.arms[0][1]!="b":
             raise ValueError("Probe requires upper hand B")
         checks.update(onset_s=None,onset_speed_mm_s=None,early_peak_s=None)
-        guides.audit.probe("b",c["probe_cap"])
+        if "probe_cap" in c:
+            guides.audit.probe("b",c["probe_cap"])
     for i in range(round((s.duration+(.20 if retry else 0.))/b.dt)):
         if i>=round(s.duration/b.dt):
             break
@@ -385,6 +386,8 @@ def solve(c,row,capture=None):
                         checks.update(seated=ready,probe_span_mm=np.ptp(measured_open)*1000,
                                       probe_contacts=np.mean(seat))
                     if "seated" in checks and not ready:
+                        if b.jaw_series:
+                            checks.update(prior_flags=mon.events,motor_flags=list(mon.audit.flags()))
                         row.update(outcome="fail",cause="control",events=["preload_abort"],
                                    event_s={"preload_abort":t},metrics=dict(**checks,**servo.metrics(),
                                    decision=False,early_fast_mm=fast_early*1000,travel_s=t,
@@ -434,7 +437,7 @@ def solve(c,row,capture=None):
             guides.observe(t)
         if s.probe and (c.get("probe_only") or c.get("fast_switch")):
             if t<s.sample_end:
-                if "probe_cap" in c:
+                if "probe_cap" in c or b.jaw_series:
                     if trigger[0]>=.0001 and checks["onset_s"] is None:
                         checks.update(onset_s=t+b.dt,onset_speed_mm_s=-1000*guides.audit.readers[0].previous)
                     if trigger[0]>fast_early:
