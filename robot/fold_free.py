@@ -19,9 +19,12 @@ NUMERICAL={"self_penetration","face_into_hand","support_penetration","rigid_over
 def solve(c,row,capture=None):
     assert c["self_collision"] and c["inspect_faces"] and c["layers"]==1
     sheet,x,n=fabric(c)
-    mask=check(c)
+    execute(c,row,capture,sheet,x,n,Score(c,sheet,x),check(c),times(c)["duration"],plan)
+
+
+def execute(c,row,capture,sheet,x,n,score,mask,duration,motion):
+    """Every stage shares the live solver, contact state and all integrator clocks."""
     group=round(.01/c["dt"])
-    duration=times(c)["duration"]
     steps=round(duration/c["dt"])
     if steps%group or group%60 or abs(steps*c["dt"]-duration)>1.e-6:
         raise ValueError("Sampling grid incompatible with the fold")
@@ -29,7 +32,7 @@ def solve(c,row,capture=None):
     with device(c,980+len(x)//3+steps//1300) as meter:
         world=Shell(c,sheet,x)
         world.boxes=[(0.,0.,-.020,.30,.40,.020)]
-        hand=Guided(c,world,n,command=plan(c),claws=tips(c)*2)
+        hand=Guided(c,world,n,command=motion(c),claws=tips(c)*2)
         geometry=[sheet.hash(),world.boxes,[t.__dict__ for t in hand.tips],digest(x.astype("<f8").tobytes())]
         row["assets_sha256"]=digest(canonical(geometry).encode())
         if not mask["feasible"]:
@@ -38,7 +41,6 @@ def solve(c,row,capture=None):
         floor=Load(dict(c,task="pinch"),sheet)
         contact=SelfTouch(c,world)
         world.prepare(60,[floor,contact,hand])
-        score=Score(c,sheet,x)
         perf=dict(setup_s=time.perf_counter()-start)
         if capture:
             from .fold_view import Gallery
@@ -53,7 +55,7 @@ def solve(c,row,capture=None):
                 q=world.positions()
                 if world.high.numpy()[5] or hand.peak.numpy()[10]:
                     break
-                score.sample((j+1)*.01,q,hand.poses())
+                score.observe((j+1)*.01,q,hand.poses(),world)
                 if meter and j%5==4:
                     meter.check()
         m,events=world.scores()

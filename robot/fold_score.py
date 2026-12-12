@@ -83,6 +83,9 @@ class Score:
         self.ends=[]
         self.sections=[]
 
+    def observe(self,t,x,p,s):
+        self.sample(t,x,p)
+
     def sample(self,t,x,p):
         dist=np.stack([distance(x,pose,tip) for pose,tip in zip(p,self.tips)])
         self.minpad=min(self.minpad,dist.min())

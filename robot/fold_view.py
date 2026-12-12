@@ -23,8 +23,11 @@ class Gallery:
         images=self.renderer.render(x,views,bodies(p,self.hand.tips),.55)
         clock=round(t/self.world.dt)
         w=score.time
-        phase=("Approach" if t<.68 else "Gather" if t<1.87 else "Lift" if t<3.05 else
-               "Span" if t<w["start"] else "Fold" if t<w["down"] else "Lower" if t<w["release"]
+        wall=t
+        t-=w.get("prep",0.)
+        transfer="Spread" if c["model"]=="spread" else "Fold"
+        phase=("Free drop" if wall<2. and t<0. else "Approach" if t<.68 else "Gather" if t<1.87 else "Lift" if t<3.05 else
+               "Span" if t<w["start"] else transfer if t<w["down"] else "Lower" if t<w["release"]
                else "Let go" if t<w["retreat"] else "Withdraw")
         if clock:
             self.signals=self.hand.signals[self.seen:clock].numpy()
@@ -36,4 +39,6 @@ class Gallery:
         vals=dict(first=loads[0],second=loads[1],hem=err,rise=1000*hem[:,2].mean())
         fields=[("Far pair, min","first","N",None),("Near pair, min","second","N",None),
                 ("Mean hem z","rise","mm",None),("Edge mismatch","hem","mm",None)]
-        self.capture.composite(images,t,vals,fields,c["gripper"].title()+"  /  "+phase)
+        if c.get("hover"):
+            phase="Hover control"
+        self.capture.composite(images,wall,vals,fields,c["gripper"].title()+"  /  "+phase)
