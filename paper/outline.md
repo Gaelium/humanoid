@@ -427,3 +427,16 @@ pressure command the narrow end needs a broad support behind
 it to lift a wet rim. At 18 mm cutback there was still a
 reproducible unload drift across all three modes. Check depth
 of engagement and motion along the contact patch.
+
+### A successful path can exceed the drive envelope
+
+Measure a counterfactual with the same actuator forces and only
+additional logging. The [F30/F32a comparison](../evidence/package.md)
+matches ten simulations exactly under both logging schemes. Peak
+jaw speeds in those runs were 589–736 mm/s per active pair after
+rounding the per-case maxima. At 47 mm/s nominal unloaded speed
+this falsifies the speed assumption. Report the 60 original task
+checks as workspace and contact screens. Keep the earlier trials
+as studies of the respective proxies, including holdouts. Revisit
+the loaded tasks after enforcing timing and torque. Register
+whether the measured inertia supports the light simulated rack.

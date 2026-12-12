@@ -481,3 +481,16 @@ through clearpalm 31 and armfilm 4 for the gravity transient.
 Use steparm 33–35 for the common unload failure. The one
 camera veto at shortarm 35 has no reported drift. All three
 interrupted starts remain in the linked attempt history.
+
+## F29c, F30 and F32a · the free-speed contradiction
+
+[Package study](package.md) · [measurements](package.csv) ·
+[figure](figures/package.svg). Regenerate using
+`python -m scripts.package_report`. The checks match the ten
+remote yaw pilots and the ten motor audits to F30d. Use
+tipreach 0, 7, 14 and 21 for the support comparison. Use
+packfirst 1, packraise 1 and packremote 1 for the mop conflict.
+Armfilm 2 at 10.20 s is the earlier F28 comparison only.
+New continuous repeats are listed in [packfilm](../scenes/packfilm.json).
+Their corresponding measured sources and time intervals remain
+to be checked against the footage.

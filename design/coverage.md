@@ -4,6 +4,11 @@ Success means the whole sequence within an explicit envelope, without
 intervention and with evidence for each stage. Keep adapter-assisted starts
 separate from bare tools. A stop, rescue or partial sequence is incomplete.
 
+**Qualification hold.** [Motor measurements](../evidence/package.md)
+on ten R1.3 motions reject the shared assumption of unbounded
+jaw speed. Treat the earlier rigid-object counts as model-specific
+screens. Repeat with a validated drive before claiming execution.
+
 | Sequence | Mechanical evidence | Control | Autonomy | Physical |
 |---|---|---|---|---|
 | Vacuum retrieve, switch, stroke, turn, return, release | [F10](../evidence/stand.md) empty hands, spring trigger and return, cordless stick on assumed stand or rail, 15 N provisional | [Local aperture loop](../evidence/registration.md) | [F13a](../evidence/flooreval.md) 100/100 camera-guided starts, trigger proxy | none |

@@ -10,6 +10,10 @@ See the [household roadmap](design/roadmap.md), [requirements](design/coverage.m
 [measurement sheet](design/measurements.md), [research outline](paper/outline.md),
 [evidence index](evidence/index.md) and [storyboard](video/storyboard.md).
 
+**Current mechanical blocker** — [Ten matched motor audits](evidence/package.md)
+exceeded jaw speed limits. Earlier force-only simulations remain useful for
+workspace and contact studies. Hardware and chore reliability are unverified.
+
 ## Local setup
 
 From this directory on x86-64 Ubuntu 22.04 with CPython 3.10, venv, pip,

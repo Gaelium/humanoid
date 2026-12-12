@@ -442,3 +442,15 @@ faces. Use the repeated three-mode failures in the plot. No
 numeric slip was available after the 44 mm camera veto.
 Originals still needed for this plate and the selected shorter
 tip, including placement and withdrawal.
+
+### F30 · what the gap trace reveals
+
+Use matched level mop shots 0–2 from packfilm. Show the palm
+hitting the motor envelope, then the housing catching the tube.
+Narration cue — moving the drive up traded one collision for
+another. Moving it toward the elbow cleared the route. Show the
+impulse and drift in 3–4, then overlay the 47 mm/s free-speed
+reference from [the audit](../evidence/figures/package.svg).
+Label these five shots as speed-unconstrained geometry studies.
+Keep the stick probe in 5–6 and the stopped transfer in 7 separate.
+Wait for verified capture times before cutting.

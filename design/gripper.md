@@ -202,3 +202,14 @@ An entirely 44 mm wide face lost dish coverage. A wide shoulder
 behind a narrow end avoids some of that loss. Monitor whether
 the rim actually bears on the straight section. Do not infer
 wet retention from grip force alone.
+
+### Physical packaging and speed
+
+The [R1.3 comparison](../evidence/package.md) ranks the 10 mm
+narrow end ahead of 14 mm on the initial rim test. The overload
+audit rejects moving directly to production. Check the complete
+palm including the rear guide against the plate, measure trigger
+compression and jaw speed at contact, and replace the 40 g
+reflected inertia assumption. A cylinder or tapered nose may
+need separate support behind it. Keep the tool face available
+when evaluating ordinary cloth acquisition.

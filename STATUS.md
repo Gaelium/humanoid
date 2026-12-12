@@ -658,3 +658,32 @@ Usage 7.048 GB, peak 7.050 GB, projected 9.675 GB. Normal room
 6.484 GB, .venv 0.456 GB, evidence 0.067 GB and Git 0.032 GB.
 No cleanup. Next CUDA stack reserves 2.051 GB, next rigid
 comparison 0.052 GB.
+
+## M29c, M30a–d and M32a · the jaw drive blocks qualification
+
+[Clearance, wet support and motor demand](evidence/package.md).
+R1.3 is a belt arm with a 120 mm raised beam, a yaw pair displaced
+240 mm toward the elbow, 151 mm wrist reach and a floating upper
+grip. The 104 mm full R8 face cleared all 60 development commands
+under the old force law. Adding motor measurements reproduced
+the original physics exactly. All ten measured controls demanded
+more than the estimated free speed, reaching 735.72 mm/s versus
+47.17 mm/s per side. **Use earlier force-only results for geometry
+and comparisons. They cannot qualify a chore.** The 10 and 14 mm
+stepped profiles cleared seven initial tests each. Full arm and
+ordinary-surface cloth work continue. No physical releases.
+
+Follow up by imposing voltage, sampling, measured servo inertia
+and friction, preserving the timing corrections and checking
+contact convergence. Initial loaded results are step-sensitive.
+The F28c control holdouts remain active under their frozen old
+model. Finish their original protocol.
+
+17,742 indexed attempts. 153 CPU tests and 15 isolated checks pass.
+Regenerated the package plot and verified armfilm 2 hashes and
+10.156 mm motion at 10.20 s. Eight new continuous repeats in
+progress. Storage 7.424 GB and peak 7.424 GB, projected 10.175 GB.
+Normal room 72.576 GB, soft room 92.576 GB, drive free 308.54 GB.
+.local 6.85 GB, .venv 0.456 GB, evidence 0.076 GB, Git 0.034 GB.
+No cleanup. Next 10 rigid comparisons reserve 0.051 GB, next
+five filmed CUDA stacks 2.251 GB.
