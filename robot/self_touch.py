@@ -1,6 +1,8 @@
 """Cloth contact in material and world space with bounded broad-phase reuse."""
 import numpy as np
+from typing import Any
 import warp as wp
+from . import reduction
 
 from .shell import Operator
 from .traction import friction
@@ -117,10 +119,10 @@ def search_edges(tree:wp.uint64,edge:wp.array(dtype=wp.vec2i),lo:wp.array(dtype=
 
 
 @wp.kernel
-def on_faces(x:wp.array(dtype=wp.vec3d),v:wp.array(dtype=wp.vec3),force:wp.array(dtype=wp.vec3),
+def on_faces(x:wp.array(dtype=wp.vec3d),v:wp.array(dtype=wp.vec3),force:wp.array(dtype=Any),
              mass:wp.array(dtype=float),tri:wp.array(dtype=wp.vec3i),pairs:wp.array2d(dtype=int),
              thick:float,kn_m:float,zeta:float,mu:float,dt:float,
-             slips:wp.array2d(dtype=wp.vec3),high:wp.array(dtype=float)):
+             slips:wp.array2d(dtype=wp.vec3),high:wp.array(dtype=float),fault:wp.array(dtype=float)):
     i=wp.tid()
     p=wp.vec3(x[i])
     ids=wp.vec2i(-1,-1)
@@ -138,11 +140,11 @@ def on_faces(x:wp.array(dtype=wp.vec3d),v:wp.array(dtype=wp.vec3),force:wp.array
         dist=wp.length(delta)
         if dist<thick:
             if wp.dot(delta,wp.cross(b-a,c-a))>=0.:
-                if dist<d[0]:
+                if dist<d[0] or (dist==d[0] and j<ids[0]):
                     ids[0]=j
                     d[0]=dist
                     w0=w
-            elif dist<d[1]:
+            elif dist<d[1] or (dist==d[1] and j<ids[1]):
                 ids[1]=j
                 d[1]=dist
                 w1=w
@@ -162,10 +164,10 @@ def on_faces(x:wp.array(dtype=wp.vec3d),v:wp.array(dtype=wp.vec3),force:wp.array
                                    kn_m*mass[i],zeta,mu,dt,slips[i,side])
             load=touch*.5
             slips[i,side]=history
-            wp.atomic_add(force,i,load)
-            wp.atomic_sub(force,l,load*weight[0])
-            wp.atomic_sub(force,m,load*weight[1])
-            wp.atomic_sub(force,r,load*weight[2])
+            reduction.add(force,i,load,fault)
+            reduction.add(force,l,-(load*weight[0]),fault)
+            reduction.add(force,m,-(load*weight[1]),fault)
+            reduction.add(force,r,-(load*weight[2]),fault)
             wp.atomic_max(high,2,thick-d[side])
             wp.atomic_max(high,4,wp.length(load))
         else:
@@ -173,9 +175,9 @@ def on_faces(x:wp.array(dtype=wp.vec3d),v:wp.array(dtype=wp.vec3),force:wp.array
 
 
 @wp.kernel
-def on_edges(x:wp.array(dtype=wp.vec3d),v:wp.array(dtype=wp.vec3),force:wp.array(dtype=wp.vec3),
+def on_edges(x:wp.array(dtype=wp.vec3d),v:wp.array(dtype=wp.vec3),force:wp.array(dtype=Any),
              mass:wp.array(dtype=float),edge:wp.array(dtype=wp.vec2i),pairs:wp.array2d(dtype=int),
-             thick:float,kn_m:float,zeta:float,high:wp.array(dtype=float)):
+             thick:float,kn_m:float,zeta:float,high:wp.array(dtype=float),fault:wp.array(dtype=float)):
     i=wp.tid()
     for k in range(pairs[i,0]):
         j=pairs[i,k+1]
@@ -200,10 +202,10 @@ def on_edges(x:wp.array(dtype=wp.vec3d),v:wp.array(dtype=wp.vec3),force:wp.array
                 meff=1./((1.-s)*(1.-s)/mass[a]+s*s/mass[b]+(1.-t)*(1.-t)/mass[c]+t*t/mass[d])
                 force_n=meff*wp.max(0.,kn_m*(.85*thick-w[2])-2.*zeta*wp.sqrt(kn_m)*wp.dot(normal,rel))
                 load=normal*force_n
-                wp.atomic_add(force,a,(1.-s)*load)
-                wp.atomic_add(force,b,s*load)
-                wp.atomic_sub(force,c,(1.-t)*load)
-                wp.atomic_sub(force,d,t*load)
+                reduction.add(force,a,(1.-s)*load,fault)
+                reduction.add(force,b,s*load,fault)
+                reduction.add(force,c,-((1.-t)*load),fault)
+                reduction.add(force,d,-(t*load),fault)
                 wp.atomic_max(high,5,force_n)
 
 
@@ -250,8 +252,8 @@ class SelfTouch(Operator):
             wp.launch(search_edges,len(self.edge),inputs=[self.et.id,self.edge,*self.bounds[2:],*args,self.edges,self.high])
         state=[s.x,s.v,s.force,s.mass]
         law=[self.thick,self.c.get("layer_stiffness",self.c["stiffness"])/self.c["density"],self.c["damping"]]
-        wp.launch(on_faces,len(s.x),inputs=[*state,s.faces,self.faces,*law,self.c["layer_mu"],s.dt,self.slip,self.high])
-        wp.launch(on_edges,len(self.edge),inputs=[*state,self.edge,self.edges,*law,self.high])
+        wp.launch(on_faces,len(s.x),inputs=[*state,s.faces,self.faces,*law,self.c["layer_mu"],s.dt,self.slip,self.high,s.high])
+        wp.launch(on_edges,len(self.edge),inputs=[*state,self.edge,self.edges,*law,self.high,s.high])
 
     def after(self,s,i):
         wp.launch(bound_displacement,len(s.x),inputs=[s.x,self.origin,self.high])

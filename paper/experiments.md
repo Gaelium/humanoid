@@ -3932,3 +3932,34 @@ travel, ≤1 mm in slip and ≤2 mm/s in peak shaft and slide rate.
 If none pass before refinement, refine the baseline and best
 by count, then worst speed. Investigate timing and support before
 advancing. An open handle or the wrong release time is a failure.
+
+## F35a · 2026-12-12 · repeat the same material trajectory
+
+None of the four F27d filmed CUDA repeats met the replay gate.
+The reversed locked success exceeded the 2 mm pickup motion
+difference. The opposing locked case changed from failure to pass.
+Isolate order sensitivity on exactly those four starts. Freeze all
+forces, contacts, time steps, hand references and gate thresholds.
+Use one code revision, 10 mm order 2 at 48 kHz. Compare ordinary
+FP32 sums with an optional signed 64-bit fixed-point accumulator
+at 2⁻³² N or N m. Keep FP32 force laws, velocities and FP64
+positions. The gripper still uses F27c's low inertia and does
+not establish motor feasibility. Both arms of the comparison
+choose the smallest triangle ID for an exactly tied closest pair.
+Force overflow, stale searches and rejected coordinates remain
+failures. Round observational bins separately. Verify energy
+gradients, momentum and work bounds on CPU before CUDA trials.
+
+Run three identical interleaved repeats per summation and start.
+No retuning and no reruns to replace failures. Record one running
+SHA-256 per attempt of all material positions and rigid jaw poses
+as little-endian doubles at 100 Hz, from 10 ms after drop to
+withdrawal. Include number of observations and all task metrics.
+Check exact equality of trajectory digests, outcomes and complete
+metrics separately for each triple. Report changes in speed, memory,
+power, slide, force and penetration. Compare with the earlier
+filmed data separately, without mixing counts. Only time-complete
+and bit-identical triples clear repeatability. Also retain the
+F27d tolerance tests. Repeatability by construction addresses
+summation order on this device alone. Mesh, constitutive response,
+friction, sampling and material accuracy remain separate questions.

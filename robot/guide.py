@@ -1,6 +1,8 @@
 """Two moving carriages per hand, with a guide on each axis and a finite drive."""
 import numpy as np
+from typing import Any
 import warp as wp
+from . import reduction
 from .shell import Operator
 from .sole import press,scan,about_z
 from .quadrature import samples
@@ -19,9 +21,9 @@ def advance(clock:wp.array(dtype=int),dt:float,refs:wp.array2d(dtype=wp.vec3),
             spin:wp.array(dtype=float),rotation:wp.array(dtype=float),drive:wp.array(dtype=int),
             angles:wp.array(dtype=wp.vec2),half:wp.array(dtype=wp.vec3),spring:wp.array(dtype=float),
             mu:wp.array(dtype=float),rig:wp.vec4,limit:wp.vec4,torque:float,stop:float,
-            force:wp.array(dtype=wp.vec3),moment:wp.array(dtype=wp.vec3),
+            force:wp.array(dtype=Any),moment:wp.array(dtype=Any),
             peak:wp.array(dtype=float),high:wp.array(dtype=float),
-            reflected:float,journal:wp.array2d(dtype=float)):
+            reflected:float,journal:wp.array2d(dtype=float),energy:wp.array(dtype=float)):
     pair=wp.tid()
     i=2*pair
     j=clock[0]
@@ -49,8 +51,8 @@ def advance(clock:wp.array(dtype=int),dt:float,refs:wp.array2d(dtype=wp.vec3),
         ay=cap(5500.*delta[1]+44.*diff[1],limit[1])
         az=cap(spring[k]*delta[2]+1.65*wp.sqrt(spring[k]*mass)*diff[2],limit[2])
         # Gravity at the 109 g slider is compensated and included in the power demand.
-        total=force[k]+about_z(wp.vec3(ax+side*repel,ay,az),yaw)
-        contact=moment[k]
+        total=reduction.read(force,k)+about_z(wp.vec3(ax+side*repel,ay,az),yaw)
+        contact=reduction.read(moment,k)
         clearance=float(centers[k][2])-half[k][2]
         omega=spin[k]
         axis=about_z(wp.vec3(0.,1.,0.),yaw)
@@ -71,7 +73,7 @@ def advance(clock:wp.array(dtype=int),dt:float,refs:wp.array2d(dtype=wp.vec3),
         wp.atomic_max(peak,6,wp.abs(delta[0]))
         wp.atomic_max(peak,7,-vel[k][2])
         wp.atomic_max(peak,8,wp.abs(about_z(vel[k],-yaw)[0]))
-        wp.atomic_max(high,7,wp.length(force[k]))
+        wp.atomic_max(high,7,wp.length(reduction.read(force,k)))
         wp.atomic_max(high,8,wp.abs(az+9.81*mass))
         if drive[k]>0:
             motor=cap(limit[3]*(command[1]-omega),torque)
@@ -80,7 +82,7 @@ def advance(clock:wp.array(dtype=int),dt:float,refs:wp.array2d(dtype=wp.vec3),
             rotation[k]+=dt*omega
             wp.atomic_max(peak,3,wp.abs(motor))
             wp.atomic_max(peak,4,wp.abs(omega))
-            wp.atomic_add(high,9,dt*wp.abs(motor*omega))
+            energy[k]+=dt*wp.abs(motor*omega)
         if local==0:
             first=total
         else:
@@ -102,8 +104,8 @@ def advance(clock:wp.array(dtype=int),dt:float,refs:wp.array2d(dtype=wp.vec3),
             centers[k]+=wp.float64(dt)*wp.vec3d(v)
         else:
             peak[10]=1.
-        force[k]=wp.vec3()
-        moment[k]=wp.vec3()
+        reduction.clear(force,k)
+        reduction.clear(moment,k)
 
 
 class Guided(Operator):
@@ -143,17 +145,20 @@ class Guided(Operator):
         self.rig=wp.vec4(c.get("mass",.109),c.get("axial_N_m",3000.),c.get("axial_damping",31.),
                           c.get("wheel_inertia",.000032))
         self.limit=wp.vec4(c.get("jaw_limit",8.),12.,5.,c.get("wheel_gain",.005))
-        self.force=wp.zeros_like(self.vel)
-        self.moment=wp.zeros_like(self.vel)
+        self.force=wp.zeros(count,dtype=s.force.dtype)
+        self.moment=wp.zeros(count,dtype=s.force.dtype)
         self.peak=wp.zeros(11,dtype=float)
+        self.energy=wp.zeros(count,dtype=float)
         self.high=wp.zeros(11,dtype=float)
-        self.signals=wp.zeros((len(v),count*c.get("layers",1)),dtype=float)
+        self.signals=wp.zeros((len(v),count*c.get("layers",1)),dtype=wp.float64 if s.fixed else float)
         ids,weights,area=samples(s.sheet,c.get("order",2))
+        if s.fixed:
+            reduction.check_terms(s.sheet,c,len(ids),count)
         self.ids=wp.array(ids,dtype=wp.vec3i)
         self.weights=wp.array(weights,dtype=wp.vec3)
         self.area=wp.array(area,dtype=float)
         self.slip=wp.zeros((len(ids),count),dtype=wp.vec3)
-        self.log=wp.zeros(self.signals.shape if c.get("task")=="pinch" else (1,1),dtype=wp.vec4)
+        self.log=wp.zeros(self.signals.shape if c.get("task")=="pinch" else (1,1),dtype=wp.vec4d if s.fixed else wp.vec4)
         self.journal=wp.zeros((len(v),count//2) if c.get("speed_trace") else (1,1),dtype=float)
         from .pad_shape import STEP
         self.heel=.5*c.get("cutback",STEP)
@@ -164,7 +169,7 @@ class Guided(Operator):
 
     def reset(self,s):
         self.center.assign(self.initial)
-        for x in (self.vel,self.spin,self.rotation,self.force,self.moment,self.peak,self.high,self.signals,self.slip,self.log,self.follow,self.journal):
+        for x in (self.vel,self.spin,self.rotation,self.force,self.moment,self.peak,self.high,self.signals,self.slip,self.log,self.follow,self.journal,self.energy):
             x.zero_()
 
     def before(self,s,i):
@@ -174,13 +179,13 @@ class Guided(Operator):
         wp.launch(press,(len(self.ids),len(self.tips)),inputs=[s.clock,s.x,s.v,s.force,self.n,self.ids,self.weights,
                   self.area,self.center,self.vel,self.spin,self.half,self.shape,self.angle,self.bound,self.mu,
                   c["radius"],c.get("rubber",c["stiffness"]),c["density"],c["damping"],s.dt,self.slip,
-                  self.force,self.moment,self.signals,self.high,self.log,self.follow,self.heel])
+                  self.force,self.moment,self.signals,self.high,self.log,self.follow,self.heel,s.high])
 
     def after(self,s,i):
         wp.launch(advance,len(self.tips)//2,inputs=[s.clock,s.dt,self.refs,self.rates,self.effort,self.center,
                   self.vel,self.spin,self.rotation,self.drive,self.angle,self.hull,self.spring,self.mu,
                   self.rig,self.limit,self.c.get("torque",.024),self.c.get("stop",.0005),
-                  self.force,self.moment,self.peak,self.high,self.reflected,self.journal])
+                  self.force,self.moment,self.peak,self.high,self.reflected,self.journal,self.energy])
 
     def poses(self):
         a=self.rotation.numpy().astype(float)*.5
@@ -210,7 +215,7 @@ class Guided(Operator):
             events.append("carriage")
         m.update(contact_samples=len(self.ids),jaw_indent_mm=1000*high[0],pressure_kPa=high[1]/1000,
                  box_inset_mm=1000*high[2],stop_deflection_mm=1000*high[4],plane_entry_mm=1000*high[5],
-                 direct_plane_N=high[6],resultant_N=high[7],lift_drive_N=high[8],motor_abs_J=high[9],pair_speed_m_s=high[10])
+                 direct_plane_N=high[6],resultant_N=high[7],lift_drive_N=high[8],motor_abs_J=self.energy.numpy().sum(dtype=float),pair_speed_m_s=high[10])
 
 
 def interface(signals,dt):

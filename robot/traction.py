@@ -1,6 +1,8 @@
 """Symplectic integration of external tractions, tilt, weight and table contact."""
 import time
+from typing import Any
 import warp as wp
+from . import reduction
 import numpy as np
 from . import textile as t,metrology as met
 from .ledger import digest,canonical
@@ -31,13 +33,13 @@ def friction(normal:wp.vec3,relative:wp.vec3,indent:float,mass:float,kn:float,
 @wp.kernel
 def planar(clock:wp.array(dtype=int),dt:float,ramp:float,angle:float,g:float,
            x:wp.array(dtype=wp.vec3d),v:wp.array(dtype=wp.vec3),mass:wp.array(dtype=float),
-           load:wp.array(dtype=wp.vec3),force:wp.array(dtype=wp.vec3),
-           radius:float,kn_m:float,zeta:float,mu:float,slip:wp.array(dtype=wp.vec3),result:wp.array(dtype=float)):
+           load:wp.array(dtype=wp.vec3),force:wp.array(dtype=Any),
+           radius:float,kn_m:float,zeta:float,mu:float,slip:wp.array(dtype=wp.vec3),result:wp.array(dtype=float),fault:wp.array(dtype=float)):
     i=wp.tid()
     a=wp.min(1.,float(clock[0]+1)*dt/ramp)
     alpha=angle*a
     weight=mass[i]*g*wp.vec3(wp.sin(alpha),0.,-wp.cos(alpha))
-    f=force[i]+weight+a*a*(3.-2.*a)*load[i]
+    f=reduction.read(force,i)+weight+a*a*(3.-2.*a)*load[i]
     if radius>0.:
         d=radius-float(x[i][2])
         if d>0.:
@@ -48,7 +50,8 @@ def planar(clock:wp.array(dtype=int),dt:float,ramp:float,angle:float,g:float,
             wp.atomic_max(result,1,wp.length(touch))
         else:
             slip[i]=wp.vec3()
-    force[i]=f
+    reduction.clear(force,i)
+    reduction.add(force,i,f,fault)
 
 
 class Load(Operator):
@@ -73,7 +76,7 @@ class Load(Operator):
         wp.launch(planar,len(self.load),inputs=[s.clock,s.dt,c["ramp_s"],self.angle,
              0. if c["task"]=="pull" else 9.81,s.x,s.v,s.mass,self.load,s.force,
              c["radius"] if c["task"] in ("tilt","pinch") else 0.,c["stiffness"]/c["density"],
-             c["damping"],c["friction"],self.slip,self.high])
+             c["damping"],c["friction"],self.slip,self.high,s.high])
 
     def score(self,s,m,events):
         hi=self.high.numpy()

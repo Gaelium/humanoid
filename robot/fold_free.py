@@ -1,5 +1,6 @@
 """Two guided hands folding a bare, unpinned article. No board mechanism."""
 import time
+from hashlib import sha256
 import numpy as np
 
 from .ledger import digest,canonical
@@ -46,6 +47,8 @@ def execute(c,row,capture,sheet,x,n,score,mask,duration,motion):
             from .fold_view import Gallery
             gallery=Gallery(capture,world,hand)
             perf["renderer"]=capture.renderer
+        track=sha256() if c.get("trace_digest") else None
+        observations=0
         with timing(meter,perf):
             for j in range(steps//group):
                 if capture and j%5==0:
@@ -55,13 +58,20 @@ def execute(c,row,capture,sheet,x,n,score,mask,duration,motion):
                 q=world.positions()
                 if world.high.numpy()[5] or hand.peak.numpy()[10]:
                     break
-                score.observe((j+1)*.01,q,hand.poses(),world)
+                pose=hand.poses()
+                if track is not None:
+                    track.update(q.astype("<f8",copy=False).tobytes())
+                    track.update(pose.astype("<f8",copy=False).tobytes())
+                    observations+=1
+                score.observe((j+1)*.01,q,pose,world)
                 if meter and j%5==4:
                     meter.check()
         m,events=world.scores()
         count=world.clock.numpy()[0]
         perf.update(steps_s=count/perf["wall_s"],sim_s_per_s=count*c["dt"]/perf["wall_s"])
         m.update(reference=mask,duration_s=count*c["dt"])
+        if track is not None:
+            m.update(state_sha256=track.hexdigest(),trace_samples=observations)
         if count!=steps:
             events.append("clock")
         if not {"clock","solver","carriage"}.intersection(events):

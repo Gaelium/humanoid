@@ -56,6 +56,66 @@ class NewtonCheck(unittest.TestCase):
 
 
 class ForceTests(unittest.TestCase):
+    def test_fixed_workload(self):
+        import warp as wp
+        from robot import reduction
+        from robot.shell import Shell
+        from robot.fingers import fabric
+        from robot.guide import Guided
+        from robot.traction import Load
+        from robot.self_touch import SelfTouch
+        from scripts.grip_shells import setup
+        with wp.ScopedDevice("cpu"):
+            trial=dict(setup(),mesh=[7,5],size=[.06,.04],duration=.01,order=3,gripper="round")
+            sheet,x,num=fabric(trial)
+            with self.assertRaises(ValueError):
+                reduction.check_terms(sheet,trial,10**7,4)
+            with self.assertRaises(ValueError):
+                Shell(dict(trial,accumulation="typo"),sheet,x)
+            results=[]
+            for mode in ("float","fixed","fixed"):
+                c=dict(trial,accumulation=mode)
+                s=Shell(c,sheet,x)
+                hand=Guided(c,s,num)
+                table=Load(c,sheet)
+                self_contact=SelfTouch(c,s)
+                s.prepare(1,[table,self_contact,hand])
+                position=hand.initial.copy()
+                position[:,2]-=.02035
+                hand.center.assign(position)
+                hand.before(s,0)
+                scale=reduction.SCALE if s.fixed else 1.
+                f=s.force.numpy().astype(float)/scale
+                reaction=hand.force.numpy().astype(float)/scale
+                self.assertGreater(np.sum(reaction[:,2]),0.)
+                np.testing.assert_allclose(f.sum(axis=0)+reaction.sum(axis=0),0.,atol=1.e-5)
+                self.assertFalse(s.high.numpy()[5])
+                hand.after(s,0)
+                s.tick()
+                results.append(np.r_[f.flatten(),reaction.flatten(),s.positions().flatten(),hand.signals.numpy()[:2].flatten()])
+            np.testing.assert_allclose(results[0],results[1],rtol=1.e-5,atol=2.e-8)
+            np.testing.assert_array_equal(results[1],results[2])
+
+    def test_fixed_range(self):
+        import warp as wp
+        from robot.shell import Shell
+        from robot.reduction import SCALE
+        sheet=textile.rectangle([5,4],[.08,.06])
+        x=sheet.vertices.copy()
+        x[6,0]+=.0005
+        c=dict(accumulation="fixed",dt=1/48000,density=.3046,modulus=1800.,bend=.00004)
+        with wp.ScopedDevice("cpu"):
+            s=Shell(c,sheet,x)
+            s.internal()
+            self.assertEqual(s.force.numpy().dtype,np.int64)
+            f=s.force.numpy()/SCALE
+            self.assertGreater(np.linalg.norm(f),.01)
+            np.testing.assert_allclose(f.sum(axis=0),0.,atol=5.e-6)
+            self.assertEqual(s.high.numpy()[5],0.)
+            extreme=Shell(dict(c,modulus=1.e9),sheet,x)
+            extreme.internal()
+            self.assertEqual(extreme.high.numpy()[5],1.)
+
     def test_measured_boundary_does_not_move_free_nodes(self):
         import warp as wp
         from robot.driven_sheet import Boundary,marker_indices

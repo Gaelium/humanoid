@@ -1,12 +1,14 @@
 """Explicit constant-strain triangles. World coordinates integrate in double precision."""
 import numpy as np
+from typing import Any
 import warp as wp
+from . import reduction
 
 from .constitutive import membrane,hinges,modulus
 
 
 @wp.kernel
-def elastic(x:wp.array(dtype=wp.vec3d),v:wp.array(dtype=wp.vec3),f:wp.array(dtype=wp.vec3),
+def elastic(x:wp.array(dtype=wp.vec3d),v:wp.array(dtype=wp.vec3),f:wp.array(dtype=Any),
             faces:wp.array(dtype=wp.vec3i),inverse:wp.array(dtype=wp.vec4),area:wp.array(dtype=float),
             law:wp.vec4,tau:float,pressure:float,air:float,
             hinges_idx:wp.array(dtype=wp.vec4i),bend:wp.array(dtype=float),visc:float,
@@ -42,9 +44,9 @@ def elastic(x:wp.array(dtype=wp.vec3d),v:wp.array(dtype=wp.vec3),f:wp.array(dtyp
         normal=wp.cross(ab,ac)*.5
         speed=wp.dot(wp.normalize(normal),(v[a]+v[b]+v[c])/3.)
         df=-(pressure*wp.abs(speed)+air)*speed*normal/3.
-        wp.atomic_add(f,a,df-(fb+fc))
-        wp.atomic_add(f,b,df+fb)
-        wp.atomic_add(f,c,df+fc)
+        reduction.add(f,a,df-(fb+fc),high)
+        reduction.add(f,b,df+fb,high)
+        reduction.add(f,c,df+fc,high)
         wp.atomic_max(high,0,wp.max(wp.abs(t1),wp.abs(t2)))
         wp.atomic_max(high,1,wp.abs(shear))
         wp.atomic_min(high,2,wp.length(normal)/area[i])
@@ -67,18 +69,18 @@ def elastic(x:wp.array(dtype=wp.vec3d),v:wp.array(dtype=wp.vec3),f:wp.array(dtyp
         gj=-(gl+gr+gk)
         da=wp.dot(gl,v[l]-v[j])+wp.dot(gr,v[r]-v[j])+wp.dot(gk,v[k]-v[j])
         coeff=-bend[i]*(angle+visc*da)
-        wp.atomic_add(f,j,coeff*gj)
-        wp.atomic_add(f,k,coeff*gk)
-        wp.atomic_add(f,l,coeff*gl)
-        wp.atomic_add(f,r,coeff*gr)
+        reduction.add(f,j,coeff*gj,high)
+        reduction.add(f,k,coeff*gk,high)
+        reduction.add(f,l,coeff*gl,high)
+        reduction.add(f,r,coeff*gr,high)
         wp.atomic_max(high,3,wp.abs(angle))
 
 
 @wp.kernel
-def move(x:wp.array(dtype=wp.vec3d),v:wp.array(dtype=wp.vec3),f:wp.array(dtype=wp.vec3),
+def move(x:wp.array(dtype=wp.vec3d),v:wp.array(dtype=wp.vec3),f:wp.array(dtype=Any),
          mass:wp.array(dtype=float),dt:float,high:wp.array(dtype=float),limit:float):
     i=wp.tid()
-    speed=v[i]+(dt/mass[i])*f[i]
+    speed=v[i]+(dt/mass[i])*reduction.read(f,i)
     s=wp.length(speed)
     wp.atomic_max(high,4,s)
     if wp.isfinite(speed) and s<limit:
@@ -97,7 +99,12 @@ class Shell:
         self.device=wp.get_device()
         self.x=wp.array(x,dtype=wp.vec3d)
         self.v=wp.zeros(len(x),dtype=wp.vec3)
-        self.force=wp.zeros_like(self.v)
+        self.fixed=c.get("accumulation","float")=="fixed"
+        if c.get("accumulation","float") not in ("fixed","float"):
+            raise ValueError("Unknown summation")
+        if self.fixed:
+            reduction.check_terms(sheet,c)
+        self.force=wp.zeros(len(x),dtype=wp.vec3l if self.fixed else wp.vec3)
         self.mass=wp.array(c["density"]*sheet.area*sheet.mass_fraction,dtype=float)
         inv,area=membrane(sheet)
         idx,weight=hinges(sheet)
@@ -169,6 +176,8 @@ class Shell:
         x=self.positions()
         v=self.v.numpy()
         events=[]
+        if self.fixed and h[6]:
+            return dict(force_range=True,stop_s=self.clock.numpy()[0]*self.dt),["solver","overflow"]
         if h[5] or not np.isfinite(x).all() or not np.isfinite(v).all() or not np.isfinite(h).all():
             return dict(nonfinite=True,stop_s=self.clock.numpy()[0]*self.dt),["solver"]
         if h[0]>.25 or h[2]<.50:

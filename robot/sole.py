@@ -1,5 +1,7 @@
 """Pressure and friction integrated across a moving tip, with equal opposite reactions."""
+from typing import Any
 import warp as wp
+from . import reduction
 
 from .traction import friction
 from .penetration import depth
@@ -200,14 +202,14 @@ def scan(x:wp.array(dtype=wp.vec3d),faces:wp.array(dtype=wp.vec3i),
 
 @wp.kernel
 def press(clock:wp.array(dtype=int),x:wp.array(dtype=wp.vec3d),v:wp.array(dtype=wp.vec3),
-          f:wp.array(dtype=wp.vec3),n:int,ids:wp.array(dtype=wp.vec3i),
+          f:wp.array(dtype=Any),n:int,ids:wp.array(dtype=wp.vec3i),
           weights:wp.array(dtype=wp.vec3),area:wp.array(dtype=float),
           center:wp.array(dtype=wp.vec3d),speed:wp.array(dtype=wp.vec3),spin:wp.array(dtype=float),
           half:wp.array(dtype=wp.vec3),shape:wp.array(dtype=int),angles:wp.array(dtype=wp.vec2),
           bound:wp.array(dtype=wp.vec3),mu:wp.array(dtype=float),radius:float,
           stiff:float,rho:float,zeta:float,dt:float,slip:wp.array2d(dtype=wp.vec3),
-          force:wp.array(dtype=wp.vec3),moment:wp.array(dtype=wp.vec3),signal:wp.array2d(dtype=float),
-          high:wp.array(dtype=float),log:wp.array2d(dtype=wp.vec4),follow:wp.array2d(dtype=float),heel:float):
+          force:wp.array(dtype=Any),moment:wp.array(dtype=Any),signal:wp.array2d(dtype=Any),
+          high:wp.array(dtype=float),log:wp.array2d(dtype=Any),follow:wp.array2d(dtype=float),heel:float,fault:wp.array(dtype=float)):
     i,k=wp.tid()
     a=ids[i][0]
     b=ids[i][1]
@@ -234,14 +236,14 @@ def press(clock:wp.array(dtype=int),x:wp.array(dtype=wp.vec3d),v:wp.array(dtype=
             omega=about_z(wp.vec3(0.,spin[k],0.),tilt[0])
             rel=w[0]*v[a]+w[1]*v[b]+w[2]*v[c]-speed[k]-wp.cross(omega,p)
             load,h=friction(outward,rel,radius-d,rho*area[i],stiff*area[i],zeta,mu[k],dt,slip[i,k])
-            wp.atomic_add(f,a,w[0]*load)
+            reduction.add(f,a,w[0]*load,fault)
             if w[1]>0.:
-                wp.atomic_add(f,b,w[1]*load)
+                reduction.add(f,b,w[1]*load,fault)
             if w[2]>0.:
-                wp.atomic_add(f,c,w[2]*load)
-            wp.atomic_sub(force,k,load)
-            wp.atomic_sub(moment,k,wp.cross(p,load))
-            wp.atomic_add(signal,clock[0],k+(a//n)*center.shape[0],wp.length(load))
+                reduction.add(f,c,w[2]*load,fault)
+            reduction.add(force,k,-(load),fault)
+            reduction.add(moment,k,-(wp.cross(p,load)),fault)
+            reduction.level(signal,clock[0],k+(a//n)*center.shape[0],wp.length(load))
             wp.atomic_max(high,0,radius-d)
             fn=wp.max(0.,wp.dot(outward,load))
             wp.atomic_max(high,1,fn/area[i])
@@ -253,5 +255,5 @@ def press(clock:wp.array(dtype=int),x:wp.array(dtype=wp.vec3d),v:wp.array(dtype=
             vt=wp.length(rel-wp.dot(rel,outward)*outward)
             capped=wp.where(wp.length(load-fn*outward)>=.999*mu[k]*fn,fn,0.)
             if log.shape[0]>1:
-                wp.atomic_add(log,clock[0],k+(a//n)*center.shape[0],wp.vec4(fn,fn*vt,capped,fn*follow[i,k]))
+                reduction.journal(log,clock[0],k+(a//n)*center.shape[0],wp.vec4(fn,fn*vt,capped,fn*follow[i,k]))
     slip[i,k]=h
