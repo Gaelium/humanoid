@@ -1,0 +1,38 @@
+"""Common rigid envelope of each general-purpose finger, dimensions in metres."""
+import numpy as np
+
+HALF=np.array([.029,.008,.052])
+RADIUS=.008
+SEGMENTS=32
+
+
+def profile(shape):
+    """Counterclockwise planform in the wrist frame. Local X points away from the palm."""
+    x,y,_=HALF
+    if shape=="flat_mesh":
+        return np.array([[-x,-y],[x,-y],[x,y],[-x,y]])
+    if shape!="round":
+        raise ValueError(shape)
+    theta=np.linspace(-np.pi/2,np.pi/2,SEGMENTS+1)
+    nose=np.column_stack([x-RADIUS+RADIUS*np.cos(theta),RADIUS*np.sin(theta)])
+    return np.vstack([[-x,-y],nose,[-x,y]])
+
+
+def solid(shape):
+    p=profile(shape)
+    n=len(p)
+    v=np.column_stack([np.vstack([p,p]),np.repeat([-HALF[2],HALF[2]],n)])
+    faces=[]
+    for i in range(n):
+        j=(i+1)%n
+        faces.extend([(i,j,j+n),(i,j+n,i+n)])
+    for j in range(1,n-1):
+        faces.extend([(0,j+1,j),(n,n+j,n+j+1)])
+    return v,np.array(faces,dtype=int)
+
+
+def mesh_asset(shape):
+    v,f=solid(shape)
+    xyz=" ".join(f"{k:.12g}" for k in v.ravel())
+    faces=" ".join(str(i) for i in f.ravel())
+    return f'<mesh name="general_pad" vertex="{xyz}" face="{faces}"/>'

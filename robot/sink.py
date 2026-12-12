@@ -134,6 +134,7 @@ def build(c):
     b=Build(DESIGNS[c["design"]],c.get("dt",.001),c.get("contact",.005),
             c["seed"] if c.get("variation") else None)
     b.flags='<flag multiccd="enable"/>'
+    b.configure_pad(c)
     b.base([(1,PARK),(-1,[*path.at(0)[0],0.,0.,0.])],.064)
     for tag in "ab":
         b.equalities.append(f'<joint joint1="{tag}l" joint2="{tag}r" polycoef="0 1 0 0 0" solref=".003 1" solimp=".94 .99 .001"/>')

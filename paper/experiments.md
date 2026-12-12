@@ -2553,3 +2553,30 @@ edge trial without changes on the CPU. Compare max aperture speed,
 grip during transport, projection, fold mismatch, alignment, events
 and duration. A separate measurement of differential carriage
 speed excludes the common palm velocity.
+
+## F25a · 2026-12-12 · preserve the other chores
+
+The broad face passed some free pickups. A rounded fixed surface
+passed others. Test a full-width pad with a semicircular nose as
+a common geometry without a wheel motor, ejector, board or hand swap.
+Start from a 58 × 16 × 104 mm envelope and remove the forward
+corners over the last 8 mm. Retain 50 mm of planar engagement,
+8 mm radius and 65 g pad mass at unchanged width and aperture.
+Keep the same 0.85 nominal grip friction. Represent one convex
+solid with 32 segments on the half circle. Include an identical
+box represented as a mesh. The latter separates shape changes
+from MuJoCo's contact representation. No friction enhancement
+or new motion command in the cross-task experiment.
+
+Use M, E and A of the first two seeds of tickseat, levelseat,
+bevelseat, padcheck, loadcheck, unloadcheck and washcheck. Include
+31098 with the known vacuum tactile failure. Each input runs with
+the original box, a flat mesh, and the rounded mesh on the new
+revision, including corrected flow visibility. These 135 attempts
+are matched development controls. Retain all original success,
+force, timing, displacement, registration, switch and collision
+gates. Compare failure flags, onset, retries, bounds on slip and
+operating margins. A new loss blocks promotion. A pass is a screen
+only. Repeat on fresh starts if a viable design remains. Do not
+attribute a regression shared by both mesh shapes to radius alone.
+Test the same rounded envelope under the independent cloth solver.

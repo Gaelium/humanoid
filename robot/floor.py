@@ -77,6 +77,7 @@ def prepare(c, station=None):
     gap = diameter+.0006
     if station:
         poses,gap=station.reset(hands,diameter)
+    b.configure_pad(c)
     b.base(list(zip([-1, 1] if c.get("swap") else [1, -1], poses)), gap, tire=c.get("tire", .68))
     if c.get("linked", False):
         for _, tag in b.arms:

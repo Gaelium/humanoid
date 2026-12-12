@@ -137,6 +137,19 @@ class Build:
   <sensor>{''.join(self.sensors)}</sensor>
 </mujoco>"""
 
+    def configure_pad(self,c):
+        shape=c.get("shoe","box")
+        if shape=="box":
+            return
+        from .pad_shape import mesh_asset
+        self.assets+=mesh_asset(shape)
+        self.pad=self.mesh_pad
+
+    @staticmethod
+    def mesh_pad(tag,key,sign,p):
+        return (f'<geom type="mesh" mesh="general_pad" name="{tag}{key}pad" pos="{p} {sign*.008} 0" '
+                f'mass=".065" rgba="{ORANGE}" condim="4" friction=".85 .004 .0001"/>')
+
     def position(self, name, axis, i, q):
         d = self.d
         self.names.append(name)

@@ -107,6 +107,7 @@ def build(c):
     if c.get("both"):
         aims.append((-1,STOW))
         b.equalities.append('<joint joint1="bl" joint2="br" polycoef="0 1 0 0 0" solref=".003 1" solimp=".94 .99 .001"/>')
+    b.configure_pad(c)
     b.base(aims,.064)
     b.equalities.append('<joint joint1="al" joint2="ar" polycoef="0 1 0 0 0" solref=".003 1" solimp=".94 .99 .001"/>')
     b.flags = '<flag multiccd="enable"/>'
