@@ -25,7 +25,13 @@ def wheel(pose,tip):
 def bodies(poses,tips):
     shapes=[]
     for p,tip in zip(poses,tips,strict=True):
-        if tip.body=="roller":
+        if tip.body=="round":
+            from .pad_shape import solid
+            v,f=solid("round")
+            # Wrist coordinates map to the down pointing palm with pitch and roll pi/2.
+            points=v[:,[1,2,0]]*[1.,-1.,-1.]
+            shapes.append(triangles(points@matrix(p).T+p[:3],f,PAD))
+        elif tip.body=="roller":
             shapes.extend(wheel(p,tip))
         else:
             shapes.append(block((*p[:3],*tip.half),(.23,.31,.45),matrix(p)@tilt(tip)))

@@ -29,7 +29,9 @@ def tips(c):
     sole=c.get("span",.044)*.5
     def make(arch,side):
         if arch in ("broad","flex"):
-            return Tip("box",(.008,.052,.029),0.,.85,stiff if arch=="broad" else soft)
+            return Tip("box",(.008,.052,.029),0.,c.get("face_mu",.85),stiff if arch=="broad" else soft)
+        if arch=="round":
+            return Tip("round",(.008,.052,.029),0.,c.get("face_mu",.85),c.get("nose_N_m",stiff))
         if arch=="pinch":
             return Tip("box",(.005,sole,.012),0.,high,soft)
         if arch=="toe":
@@ -139,6 +141,13 @@ def distance(x,pose,tip):
                            abs(local[:,1])-tip.half[1]])
     else:
         d=abs(local)-tip.half
+    if tip.body=="round":
+        xh,yh,zh=tip.half
+        center=xh-zh
+        # Cross section is the union of a vertical shaft and a circular nose.
+        radial=np.hypot(local[:,0],local[:,2]-center)-xh
+        d[:,0]=np.where(local[:,2]<center,radial,d[:,0])
+        d[:,2]=local[:,2]-zh
     return np.linalg.norm(np.maximum(d,0.),axis=1)+np.minimum(np.max(d,axis=1),0.)
 
 

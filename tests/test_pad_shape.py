@@ -42,3 +42,15 @@ class GeneralPad(unittest.TestCase):
                     for key in "lr":
                         self.assertTrue(n.geom(tag+key+"pad").id>=0)
                 self.assertEqual(n.nmesh,m.nmesh+1)
+
+    def test_shaft_and_nose_agree_with_cloth_surface(self):
+        from robot.fingers import tips,distance
+        tip=tips(dict(gripper="round"))[0]
+        pose=np.array([0.,0.,0.,0.,0.,0.,1.])
+        v,_=solid("round")
+        p=v[:,[1,2,0]]*[1,-1,-1]
+        np.testing.assert_allclose(abs(p).max(axis=0),tip.support,atol=1.e-12)
+        p[:,1]=0.
+        np.testing.assert_allclose(distance(p,pose,tip),0.,atol=1.e-12)
+        x=np.array([[0.,0.,-.029],[0.,0.,-.021],[.008,0.,-.029],[0.,.053,.029],[.007,.051,.028]])
+        np.testing.assert_allclose(distance(x,pose,tip),[0.,-.008,(np.sqrt(2)-1.)*.008,.001,-.001],atol=1.e-12)

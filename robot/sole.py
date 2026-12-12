@@ -133,8 +133,20 @@ def scan(x:wp.array(dtype=wp.vec3d),faces:wp.array(dtype=wp.vec3i),
             wp.atomic_max(high,2,inset)
             if inset>limit:
                 high[3]=1.
-        elif crosses_drum(u,v,w,half[k]-wp.vec3(limit)):
-            high[3]=1.
+        elif shape[k]==1:
+            if crosses_drum(u,v,w,half[k]-wp.vec3(limit)):
+                high[3]=1.
+        else:
+            # Erosion by limit leaves a shorter rectangular part, joined to
+            # a coaxial semicircle of the reduced radius. No seam is skipped.
+            h=half[k]
+            nose=wp.vec3(0.,0.,h[0]-h[2])
+            shift=wp.vec3(0.,0.,.5*(h[0]-limit))
+            stem=wp.vec3(h[0]-limit,h[1]-limit,h[2]-.5*(h[0]+limit))
+            if depth(u-shift,v-shift,w-shift,stem)>0.:
+                high[3]=1.
+            elif crosses_drum(u-nose,v-nose,w-nose,h-wp.vec3(limit)):
+                high[3]=1.
 
 
 @wp.kernel
@@ -146,7 +158,7 @@ def press(clock:wp.array(dtype=int),x:wp.array(dtype=wp.vec3d),v:wp.array(dtype=
           bound:wp.array(dtype=wp.vec3),mu:wp.array(dtype=float),radius:float,
           stiff:float,rho:float,zeta:float,dt:float,slip:wp.array2d(dtype=wp.vec3),
           force:wp.array(dtype=wp.vec3),moment:wp.array(dtype=wp.vec3),signal:wp.array2d(dtype=float),
-          high:wp.array(dtype=float)):
+          high:wp.array(dtype=float),log:wp.array2d(dtype=wp.vec4),follow:wp.array2d(dtype=float)):
     i,k=wp.tid()
     a=ids[i][0]
     b=ids[i][1]
@@ -162,8 +174,14 @@ def press(clock:wp.array(dtype=int),x:wp.array(dtype=wp.vec3d),v:wp.array(dtype=
         d=float(0.)
         if shape[k]==0:
             d,normal=box(local,half[k])
-        else:
+        elif shape[k]==1:
             d,normal=drum(local,half[k])
+        else:
+            z=half[k][0]-half[k][2]
+            if local[2]<z:
+                d,normal=drum(local-wp.vec3(0.,0.,z),half[k])
+            else:
+                d,normal=box(local,half[k])
         if d<radius:
             outward=about_z(about_y(normal,tilt[1]),tilt[0])
             omega=about_z(wp.vec3(0.,spin[k],0.),tilt[0])
@@ -178,5 +196,15 @@ def press(clock:wp.array(dtype=int),x:wp.array(dtype=wp.vec3d),v:wp.array(dtype=
             wp.atomic_sub(moment,k,wp.cross(p,load))
             wp.atomic_add(signal,clock[0],k+(a//n)*center.shape[0],wp.length(load))
             wp.atomic_max(high,0,radius-d)
-            wp.atomic_max(high,1,wp.dot(outward,load)/area[i])
+            fn=wp.max(0.,wp.dot(outward,load))
+            wp.atomic_max(high,1,fn/area[i])
+            # Load-weighted material speed in the moving surface frame.
+            # Mark originally loaded quadrature locations without pinning them.
+            second=float(clock[0])*dt
+            if second>2.06 and second<2.10 and fn>1.e-4:
+                follow[i,k]=1.
+            vt=wp.length(rel-wp.dot(rel,outward)*outward)
+            capped=wp.where(wp.length(load-fn*outward)>=.999*mu[k]*fn,fn,0.)
+            if log.shape[0]>1:
+                wp.atomic_add(log,clock[0],k+(a//n)*center.shape[0],wp.vec4(fn,fn*vt,capped,fn*follow[i,k]))
     slip[i,k]=h

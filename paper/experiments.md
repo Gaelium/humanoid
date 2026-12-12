@@ -2580,3 +2580,41 @@ operating margins. A new loss blocks promotion. A pass is a screen
 only. Repeat on fresh starts if a viable design remains. Do not
 attribute a regression shared by both mesh shapes to radius alone.
 Test the same rounded envelope under the independent cloth solver.
+
+### F25b · 2026-12-12 · common tip, tracking and actual surface motion
+
+Compare the 8 mm fixed nose on the same 50 mm vertical gripping
+surface to broad, locked and motorized cylinders, plus the nose
+on a 950 N/m vertical guide. Use F22d's nominal independent shell,
+unmarked interior or aligned edge and F22f's layer selection
+matrix at 1.8 N, 20 matched attempts. Keep all F22 gates, including
+12 mm at p90 for the patch neighborhood. The signed contact
+distance is the union of the stem and cylinder. Test their entire
+surface against the cloth triangles. Use analytic curvature on
+the GPU and <10 µm sagitta in MuJoCo. Guide and effective inertia
+remain held equal across variants here.
+
+Supplement patch displacement by integrating the instantaneous
+load-weighted tangential speed relative to each moving surface
+from 2.08 to 3.35 s while carrying ≥0.05 N normal force. Report
+elapsed loaded time, load fraction at the friction bound, mean
+normal force during hold and the share of hold loading at material
+quadrature samples with >0.1 mN between 2.06 and 2.10 s. Separate
+each layer and finger. These observations exert no forces. A high
+p90 movement with little surface motion motivates inspection of
+contact migration, bending and loss of registration. No retroactive
+change of pass criteria. Report whether measured jaw speed remains
+within 40 mm/s, independent of success at pickup.
+
+Repeat broad and rigid nose at coefficient 0.78. This is a sensitivity
+case motivated by the fitted cotton/silicone coefficients near
+0.78–0.80 in [Kobayashi et al., RollUP](https://d197for5662m48.cloudfront.net/documents/publicationstatus/258096/preprint_pdf/b36f6b09132f9460c73f2b7d5fa62c84.pdf).
+Their roller with suction, cloth and test method differ. Hold all
+else fixed, change axial damping from 31 to 58 N s/m then additionally
+reduce the opening from 36 to 30 mm. Crossing those three levels
+with both locations and layer counts gives 24 attempts. Finally
+vary layer friction 0.15 and 0.60 and preload 1.2 and 2.4 N with
+the slower closing profile and two layers, both locations and
+shapes, 16 attempts. Plot surface motion, force and patch displacement
+on the same cases including failures. Check solver and load limits
+before any downselection. These are engineering screens.

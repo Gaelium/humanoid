@@ -110,7 +110,7 @@ class Guided(Operator):
         self.drive=wp.array([int(t.drive) for t in self.tips],dtype=int)
         self.angle=wp.array([[a,t.angle] for a,t in zip(yaw,self.tips)],dtype=wp.vec2)
         self.half=wp.array([t.half for t in self.tips],dtype=wp.vec3)
-        self.shape=wp.array([int(t.body=="roller") for t in self.tips],dtype=int)
+        self.shape=wp.array([{"box":0,"roller":1,"round":2}[t.body] for t in self.tips],dtype=int)
         support=np.asarray([t.support for t in self.tips])
         self.hull=wp.array(support,dtype=wp.vec3)
         bound=support.copy()
@@ -133,10 +133,12 @@ class Guided(Operator):
         self.weights=wp.array(weights,dtype=wp.vec3)
         self.area=wp.array(area,dtype=float)
         self.slip=wp.zeros((len(ids),count),dtype=wp.vec3)
+        self.log=wp.zeros(self.signals.shape if c.get("task")=="pinch" else (1,1),dtype=wp.vec4)
+        self.follow=wp.zeros((len(ids),count),dtype=float)
 
     def reset(self,s):
         self.center.assign(self.initial)
-        for x in (self.vel,self.spin,self.rotation,self.force,self.moment,self.peak,self.high,self.signals,self.slip):
+        for x in (self.vel,self.spin,self.rotation,self.force,self.moment,self.peak,self.high,self.signals,self.slip,self.log,self.follow):
             x.zero_()
 
     def before(self,s,i):
@@ -146,7 +148,7 @@ class Guided(Operator):
         wp.launch(press,(len(self.ids),len(self.tips)),inputs=[s.clock,s.x,s.v,s.force,self.n,self.ids,self.weights,
                   self.area,self.center,self.vel,self.spin,self.half,self.shape,self.angle,self.bound,self.mu,
                   c["radius"],c.get("rubber",c["stiffness"]),c["density"],c["damping"],s.dt,self.slip,
-                  self.force,self.moment,self.signals,self.high])
+                  self.force,self.moment,self.signals,self.high,self.log,self.follow])
 
     def after(self,s,i):
         wp.launch(advance,len(self.tips)//2,inputs=[s.clock,s.dt,self.refs,self.rates,self.effort,self.center,
@@ -160,6 +162,11 @@ class Guided(Operator):
         return np.column_stack((self.center.numpy(),-sy*np.sin(a),cy*np.sin(a),sy*np.cos(a),cy*np.cos(a)))
 
     def score(self,s,m,events):
+        if s.c.get("task")=="pinch":
+            journal=self.log.numpy()
+            m.update(interface=interface(journal[:,-2:],s.dt))
+            if journal.shape[1]>2:
+                m.update(lower_interface=interface(journal[:,:-2],s.dt))
         high=self.high.numpy()
         peak=self.peak.numpy()
         if high[3] or high[0]>self.c["radius"]+.0005:
@@ -171,3 +178,21 @@ class Guided(Operator):
         m.update(contact_samples=len(self.ids),jaw_indent_mm=1000*high[0],pressure_kPa=high[1]/1000,
                  box_inset_mm=1000*high[2],stop_deflection_mm=1000*high[4],plane_entry_mm=1000*high[5],
                  direct_plane_N=high[6],resultant_N=high[7],lift_drive_N=high[8],motor_abs_J=high[9],pair_speed_m_s=high[10])
+
+
+def interface(signals,dt):
+    """Separate measured surface speed from rigid displacement of a neighborhood."""
+    normal,motion,saturation,retained=signals.transpose(2,0,1).astype(float)
+    a=round(2.08/dt)
+    b=round(3.05/dt)
+    z=round(3.35/dt)
+    force=normal[a:z]
+    speed=motion[a:z]/np.maximum(force,1.e-12)
+    include=force>=.05
+    def ratio(x,y):
+        return x.sum(axis=0)/np.maximum(y.sum(axis=0),1.e-12)
+    return dict(path_mm=1000*dt*np.sum(speed*include,axis=0),
+                loaded_ms=1000*dt*include.sum(axis=0),
+                initial_load_fraction=ratio(retained[b:z],normal[b:z]),
+                sliding_fraction=ratio(saturation[a:z],force),
+                hold_normal_N=np.mean(normal[b:z],axis=0) if b<min(len(normal),z) else None)

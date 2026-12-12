@@ -128,7 +128,7 @@ class ForceTests(unittest.TestCase):
         from robot.fingers import fabric
         from scripts.grip_shells import setup
         with wp.ScopedDevice("cpu"):
-            for gripper in ("pinch","sweep","fixed"):
+            for gripper in ("pinch","sweep","fixed","round"):
                 c=dict(setup(),mesh=[7,5],size=[.06,.04],duration=.01,order=5,gripper=gripper)
                 sheet,x,n=fabric(c)
                 s=Shell(c,sheet,x)
@@ -145,6 +145,15 @@ class ForceTests(unittest.TestCase):
                 self.assertLess(np.linalg.norm(f.sum(axis=0)+reaction.sum(axis=0))/np.linalg.norm(reaction),2.e-6)
                 moment=np.cross(x,f).sum(axis=0)+np.cross(position,reaction).sum(axis=0)
                 np.testing.assert_allclose(moment+hand.moment.numpy().sum(axis=0),0.,atol=1.e-6)
+
+    def test_material_speeds(self):
+        from robot.guide import interface
+        signals=np.zeros((400,2,4))
+        signals[208:335,0]=[2.,.02,.75,1.5]
+        out=interface(signals,.01)
+        for key,value in zip(("hold_normal_N","path_mm","loaded_ms","sliding_fraction",
+                              "initial_load_fraction"),(2.,12.7,1270.,.375,.75)):
+            np.testing.assert_allclose(out[key],[value,0.])
 
     def test_skew_edge_contact(self):
         import warp as wp
