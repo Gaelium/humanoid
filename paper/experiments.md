@@ -1097,3 +1097,16 @@ a 1.028× lift reference speed on withdrawal of the spare hand. Extend
 the 5.1 s leg to 6.4 s in a third set, holding panel timing constant.
 Keep any unstable row as a simulator failure. Stop short of any claim
 of numerical convergence.
+
+### F11c · 2026-12-12, handle extension and rim stop
+
+The retimed spare arm cleared its speed gate. All panels still caught
+the fixed leading edge with the left palm. The cloth shifted up to
+431 mm across the table. Move the grasp point from x = 367 to 338 mm
+and extend the handle rear portion to keep the same bearing. Fix the
+angular command at 2.7 rad, keeping the 19 mm pivot. Compare no rail
+with 22 and 40 mm high stops, inside face 194 mm from centerline,
+and the same three settings with a higher-friction stationary surface
+(assume 1.10 instead of 0.55). The stop and liner act by contact only.
+Inspect the lower surface and hinge as well as the endpoint. The
+initial and final operator workload must include placing a board.

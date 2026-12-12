@@ -20,11 +20,15 @@ STOW=[.189,-.200,.655,0.,-1.32,0.]
 
 def fixture(c,y):
     axis=c.get("axis",.019)
+    hx=c.get("pin_x",HANDLE_X)
     # Static slotted guide in front of the moving panel.
     static=cloth.table(dict(c,end=.41,board=.207),y)
+    if c.get("fence"):
+        fence=c["fence"]
+        static+=f'<geom name="fence" type="box" size=".23 .006 {fence/2}" pos=".645 -.20 {H+fence/2}" rgba="{DARK}"/>'
     static+=f"""
       <geom name="lower" type="box" pos=".645 -.132 {H-.006}" size=".235 .1315 .006"
-            rgba=".66 .55 .43 1" friction=".55 .003 .0001"/>
+            rgba=".66 .55 .43 1" friction="{c.get('liner',.55)} .003 .0001"/>
       <body name="wing" pos=".645 0 {H+axis}">
         <joint name="fold" type="hinge" axis="1 0 0" range="0 3.075"
                solreflimit=".006 1" damping=".036" frictionloss=".026"/>
@@ -32,9 +36,9 @@ def fixture(c,y):
               pos="0 .132 {-axis-.006}" friction=".55 .003 .0001" rgba=".53 .67 .63 1"/>
         <geom type="box" name="bracket" mass=".035" size=".017 .021 .012"
               pos="-.222 .269 {-axis-.006}" rgba="{DARK}"/>
-        <body name="pin" pos="{HANDLE_X-HINGE_X} {HANDLE_Y} {-axis-.006}">
+        <body name="pin" pos="{hx-HINGE_X} {HANDLE_Y} {-axis-.006}">
           <joint type="hinge" axis="1 0 0" damping=".002" frictionloss=".006"/>
-          <geom type="capsule" name="pin" mass=".054" fromto="-.035 0 0 .046 0 0"
+          <geom type="capsule" name="pin" mass=".054" fromto="-.035 0 0 {.413-hx} 0 0"
               size=".014" friction=".9 .003 .0001" rgba="{ORANGE}"/>
         </body>
       </body>"""
@@ -44,7 +48,7 @@ def fixture(c,y):
 def handle(c,theta):
     z=-c.get("axis",.019)-.006
     a,b=math.cos(theta),math.sin(theta)
-    return [HANDLE_X,HANDLE_Y*a-z*b,H+c.get("axis",.019)+HANDLE_Y*b+z*a,0,0,0]
+    return [c.get("pin_x",HANDLE_X),HANDLE_Y*a-z*b,H+c.get("axis",.019)+HANDLE_Y*b+z*a,0,0,0]
 
 
 class Motion:
