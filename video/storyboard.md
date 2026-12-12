@@ -164,3 +164,10 @@ the selected regression as eight passes in fifteen without the rail
 and fifteen with it. See [source matches and times](../evidence/index.md).
 End this chapter with the typical vacuum and the rejected image.
 The assisted series and its median mop attempt are still required.
+
+F16. Place the door, loading cradle and basket in a single view for
+the approach. Show the measured lift speed on the descending segment.
+Cut to the disc rim before grasp, then the wrist on release, the
+returning basket, and closed panel with empty fingers withdrawn.
+Keep both entire loading and unloading tracks. Mark the external
+sleeve, V tray, pre-positioned single disc and all depth rechecks.

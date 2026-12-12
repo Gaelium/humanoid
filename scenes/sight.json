@@ -1,0 +1,70 @@
+{
+  "common": {
+    "mode": "A",
+    "model": "appliance_view",
+    "design": "belt",
+    "start_label": "Independent static sightline",
+    "extension": true,
+    "extra": 0.003,
+    "latch": 12,
+    "spring": 10,
+    "clearbar": true,
+    "stop": 0.014,
+    "lip": 0.024,
+    "drag": 8.0,
+    "mu": 0.15,
+    "saddle": 0.18,
+    "check_descent": true,
+    "descent": 0.096
+  },
+  "grid": {
+    "view": [
+      0,
+      1,
+      2
+    ],
+    "stage": [
+      "closed",
+      "open",
+      "out"
+    ]
+  },
+  "cases": [
+    {
+      "task": "load",
+      "seed": 19200,
+      "dx": 0.004,
+      "dy": -0.003,
+      "mass": 0.25,
+      "radius": 0.11,
+      "thickness": 0.01
+    },
+    {
+      "task": "load",
+      "seed": 19201,
+      "dx": -0.004,
+      "dy": 0.003,
+      "mass": 0.6,
+      "radius": 0.12,
+      "thickness": 0.012
+    },
+    {
+      "task": "unload",
+      "seed": 19202,
+      "dx": 0.004,
+      "dy": -0.003,
+      "mass": 0.25,
+      "radius": 0.11,
+      "thickness": 0.01
+    },
+    {
+      "task": "unload",
+      "seed": 19203,
+      "dx": -0.004,
+      "dy": 0.003,
+      "mass": 0.6,
+      "radius": 0.12,
+      "thickness": 0.012
+    }
+  ]
+}

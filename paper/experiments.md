@@ -1577,3 +1577,34 @@ and repeat all sixteen cases in softretry with the colliding name fixed.
 Retain parent IDs for the five retries. The audit checks ordered case
 equality, parent links, zero terminal scores in the interrupted group
 and one terminal outcome in its replacement for every requested case.
+
+### F16b · 2026-12-12 · one depth camera at the dishwasher
+
+Use single frames of independent, static arrangements with a closed
+sleeved door, an open door and a closed basket, or an open door and a
+fully extended basket. Keep both real arm volumes at their prescribed
+rest positions at that stage. Compare three fixed camera positions
+with the F12 noise model. Use 250 and 600 g discs in the tray and
+basket with 4 mm x and 3 mm y disturbance, each at its respective
+fixture. Four cases per arrangement per camera. Only return optical
+depth to the estimator. Inspect the outboard handle, revealed rack
+bar and disc above its tines. Require visible supports in their expected
+states and, on an exposed source, correct assignment of the two size
+templates and fitted center within 5 mm. The closed machine conceals
+the internal dish. Count absent support as an error. Image repeatability
+is tested by digest. Plot the successful and blocked sightlines. These
+independently initialized poses prove no motion or retrieval.
+
+### F13k · 2026-12-12 · new draws with the common heel
+
+All 36 selected mop retries passed with 20.85 mm minimum working
+clearance and 6.09 mm maximum endpoint displacement. Freeze the same
+settings as the stick trials for the fixture and departure. Continue
+using tool-specific grips and trajectories, the original camera shape
+test and independent fall gate. Use fresh samples 20000–20099 for the
+level mop and 21000–21099 on the bevel in all three modes. Report both
+groups alongside F13i under the same confidence and exclusion rules.
+The previous eight camera failures and the 12/12 extended rail-only
+storage failures stay separate. For each route report worst physical
+and optical outcomes including false positives. Capture the lower
+median of peak head error among A trials and any new failure mode.
