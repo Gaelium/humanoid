@@ -1745,3 +1745,28 @@ and ≥95/100 A for each direction. Include transfer registration errors
 and any false confirmations in the diagnosis. Keep a continuous A
 recording nearest the lower median maximum slip over successful trials,
 per direction. Also retain the first example of each new failure mode.
+
+### F13p · 2026-12-12 · move after verified preload
+
+The 1.25 N, 2.3 s setting was the only one with all eighty decisions
+correct and preliminary travel below 1.8 mm. Use it on the six F13l
+triplets, plus 22010 and 22014 which had decision errors at 0.95 s.
+Retain the verified pre-load and both switch windows in all 24 full
+runs. Use forty fresh A draws (25000 block) through decision only, with
+a matching set of 95 mm misalignments. Require all controls to pass,
+all displacements to inhibit motion and full motion within 45 s.
+No combined success rate from the two experiments.
+
+### F14j · 2026-12-12 · compare tucked layers under the free leaf
+
+The indexed 7 × 5 first crease passed at x = 472.5 mm and 465 mm
+with shortened carries and 472.5 mm with the original landing. Match
+each with a rear pivot at the nearest observed location of the next
+crease (x = 647, 677 or 674 mm), 18 mm axis height, 2.85 rad motion,
+16 and 26 N grip on the side handle. Retain dense Newton and all
+previous gates. Check two more cases with the original mesh and the
+smallest and largest tuck using a 3 mm contact radius to assess a
+thinner article. This changes the modeled cloth. Keep sheet dimensions
+and mass fixed. Plot end profiles relative to the board, including
+pin drift and any returned handle failure. Do not relax the 55 mm
+height or interpret a different material as a fix for the original.
