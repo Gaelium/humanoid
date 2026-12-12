@@ -2261,3 +2261,50 @@ friction in later checks. Mass per shoe and reflected carriage are
 combined into a 109 g moving mass. Do not interpret a fingertip-only
 pass as mobile-arm capability. Keep sensor, drive and build assumptions
 explicit.
+
+## F23a · 2026-12-12 · independent shell checks for top acquisition
+
+F21a missed the 0.68 paper coefficient by 0.292 even when the
+coefficient itself was supplied. The equal and opposite uniform
+traction case retained 0.83 m/s p95 motion without gravity. F20c
+missed the measured motion envelope on all six predictions. A
+simulation may overstate friction or suppress the start of a real
+wrinkle. Do not select a jaw on VBD output alone. Add an independent
+thin-shell implementation on Warp CUDA and CPU. Use a conservative
+fixed time step with equal opposite nodal reactions, an explicit
+velocity update, damped membrane and dihedral terms and tangential
+contact history. Check resultant and torque on rotated patches,
+force gradient, gravity, mass and step refinement before contact.
+
+With no contact use the same 297 × 420 mm 304.6 g/m² material,
+1,800 N/m, Poisson 0.25, no rigid anchors. Compare both prior
+bending values, gravity over 0.1 s, the two 4.903325 N full-edge
+tractions, the 40 mm and bias pulls, and the exact F21a gravity
+tilt. Require net center displacement below 0.5 mm without net
+force, 0.1 mm ballistic error and full-width strains within 5%
+relative of F/(Ew). Keep the earlier physical screens separately.
+Use at least two mesh densities and halve dt, recording instability,
+throughput and all contact failures. For paper use assigned 0.55
+and 0.68 to distinguish correct execution from physical transfer.
+Use a 20 mm strip yawed out of the fabric plane in a separate
+prescribed-curvature force check. Compare drape and dynamic marker
+motion after these unit checks. A3 hanger outcomes were already
+read, so any later comparison there is exploratory. Hold back A2
+and bare-hand sequences for a fresh transfer test.
+
+F23a details frozen before scoring. Compare 17 × 25 and 33 × 49,
+24 and 48 kHz at the first grid, 48 and 96 kHz at the second.
+Use a 50 MN/m³ foundation with 0.35 damping ratio and shear stiffness
+half the normal value. In addition to the ±0.05 coefficient test
+compare travel to the analytic solution for a rotating gravity vector,
+equal static and dynamic friction, using the same sampled velocity
+threshold. Require agreement within 0.5 mm over the whole 3 s ramp.
+A 1 s CPU code check revealed a measurable delay between exceeding
+static friction and reaching 20 mm/s. Keep the original coefficient
+gate. Use the same 3 s ramp as F21a. Apply the start and end velocity
+and extension checks there. Separate numerical gates from material
+transfer. Count any failure in aggregate. CPU runs repeat gravity,
+the short full-edge pull and the 0.68 tilt at the first coarse setting.
+Report solver and device agreement as separate questions. F23a
+contains no self-contact model. Straight pulls, free fall and slide
+are tests without self-intersection. No cloth grasp is implied.

@@ -55,5 +55,45 @@ class NewtonCheck(unittest.TestCase):
                 np.testing.assert_allclose(out.numpy(),[target],atol=1.e-6)
 
 
+class ForceTests(unittest.TestCase):
+    def test_energy_gradient_and_balance(self):
+        import warp as wp
+        from robot.constitutive import energy
+        from robot.shell import Shell
+        sheet=textile.rectangle([6,5],[.10,.08])
+        rng=np.random.default_rng(783)
+        rotation=np.linalg.qr(rng.normal(size=(3,3)))[0]
+        x=(sheet.vertices+rng.normal(size=sheet.vertices.shape)*.001)@rotation+[.3,-.1,.5]
+        with wp.ScopedDevice("cpu"):
+            for stretch,bend in [(1800.,0.),(.0001,.00004),(1800.,.00016)]:
+                c=dict(dt=1/24000,density=.3046,modulus=stretch,bend=bend)
+                s=Shell(c,sheet,x)
+                s.internal()
+                f=s.force.numpy().copy()
+                grad=x.copy()
+                for i,j in np.ndindex(x.shape):
+                    delta=np.zeros_like(x)
+                    delta[i,j]=1.e-7
+                    grad[i,j]=(sum(energy(sheet,x+delta,c))-sum(energy(sheet,x-delta,c)))/2.e-7
+                scale=np.abs(f).max()
+                self.assertLess(np.max(abs(f+grad))/scale,4.e-6)
+                self.assertLess(np.linalg.norm(f.sum(axis=0))/scale,2.e-6)
+                self.assertLess(np.linalg.norm(np.cross(x,f).sum(axis=0))/scale,2.e-6)
+
+    def test_bristle(self):
+        from robot.traction import solve
+        from scripts.shell_trials import common,tests
+        # A complete CPU tilt is slower and checked in the matched validation group.
+        c=dict(common(),**tests()[7],device="cpu")
+        c.update(duration=.03,ramp_s=.03,mesh=[5,7])
+        r={}
+        with self.assertRaisesRegex(ValueError,"Expected uniform"):
+            solve(c,r)
+        c.update(duration=.10,ramp_s=.1)
+        solve(c,r)
+        self.assertGreater(r["metrics"]["peak_point_N"],0.)
+        self.assertLess(r["metrics"]["travel_error_mm"],.5)
+
+
 if __name__=="__main__":
     unittest.main()

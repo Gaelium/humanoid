@@ -1,0 +1,60 @@
+{
+  "runtime": "accelerated",
+  "common": {
+    "model": "traction",
+    "design": "belt",
+    "device": "cuda:0",
+    "density": 0.3046,
+    "modulus": 1800.0,
+    "friction": 0.55,
+    "stiffness": 50000000.0,
+    "damping": 0.35,
+    "radius": 0.0015,
+    "mesh": [
+      17,
+      25
+    ],
+    "size": [
+      0.297,
+      0.42
+    ],
+    "bend": 4e-05,
+    "dt": 4.1666666666666665e-05,
+    "ramp_s": 0.5,
+    "duration": 1.5
+  },
+  "cases": [
+    {
+      "task": "gravity",
+      "duration": 0.1
+    },
+    {
+      "task": "pull",
+      "load": 4.903325,
+      "width": null,
+      "target": 0.008,
+      "direction": "short",
+      "gravity": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "task": "tilt",
+      "ramp_s": 3.0,
+      "duration": 3.0,
+      "tilt_deg": 45.0,
+      "friction": 0.55,
+      "target": 0.68
+    },
+    {
+      "task": "tilt",
+      "ramp_s": 3.0,
+      "duration": 3.0,
+      "tilt_deg": 45.0,
+      "friction": 0.68,
+      "target": 0.68
+    }
+  ]
+}
