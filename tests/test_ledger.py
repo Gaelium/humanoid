@@ -6,6 +6,23 @@ from robot.ledger import attempt, context, pack, records
 
 
 class LedgerTest(unittest.TestCase):
+    def test_source_race_before_first_attempt(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            config=root/"configs/race.json"
+            def reject(revision,digest):
+                raise RuntimeError("source changed")
+            with self.assertRaisesRegex(RuntimeError,"source changed"):
+                context("race",{},root,frozen=True,verify_source=reject)
+            self.assertFalse(config.exists())
+            seen=[]
+            c=context("race",{},root,frozen=True,verify_source=lambda a,b:seen.append((a,b)))
+            self.assertEqual(seen,[(c["revision"],c["code_sha256"])])
+            saved=config.read_bytes()
+            with self.assertRaisesRegex(RuntimeError,"source changed"):
+                context("race",{},root,frozen=True,verify_source=reject)
+            self.assertEqual(config.read_bytes(),saved)
+
     def test_log(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

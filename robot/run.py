@@ -146,12 +146,14 @@ def batch(args):
         if accelerated:
             size += 2*GB  # Warp JIT, driver cache, temporary module builds
         with budget.reserve(size, "optional" if args.capture else "bulk") as check:
-            ctx = ledger.context(name, settings, directory, frozen=not args.dev)
             # Freeze the source before forking. Long jobs can outlast edits to the checkout.
             package = "robot"
-            if not args.dev:
+            def freeze(revision, digest):
+                nonlocal package
                 from .snapshot import snapshot
-                package = snapshot(ctx["revision"], ctx["code_sha256"])
+                package = snapshot(revision,digest)
+            ctx = ledger.context(name, settings, directory, frozen=not args.dev,
+                                 verify_source=None if args.dev else freeze)
             old = ledger.pack(directory, name)
             done = {r["case"] for r in old if r["outcome"] != "interrupted"}
             retries = replace_interrupted(directory,settings) if not args.dev and "replaces" in settings else {}

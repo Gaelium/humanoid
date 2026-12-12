@@ -80,7 +80,7 @@ def replay_command(ident, accelerated):
     return f"{runner} replay {ident}"
 
 
-def context(name, settings, directory=ROOT / "evidence", *, frozen=False):
+def context(name, settings, directory=ROOT / "evidence", *, frozen=False, verify_source=None):
     if not re.fullmatch("[a-z][a-z0-9_-]*", name):
         raise ValueError("invalid batch name")
     env = environment(settings)
@@ -88,7 +88,8 @@ def context(name, settings, directory=ROOT / "evidence", *, frozen=False):
     config = dict(schema=3, batch=name, settings=settings, environment=env,
                   grid_order=list(settings.get("grid", {})),
                   code_sha256=code_hash(), revision=revision())
-    if path.exists():
+    existing = path.exists()
+    if existing:
         old = json.loads(path.read_text())
         # Only the named runner immediately loading a verified Git snapshot may
         # resume a previous source version. Environment and inputs stay frozen.
@@ -101,7 +102,11 @@ def context(name, settings, directory=ROOT / "evidence", *, frozen=False):
         if dict(config, revision=old["revision"]) != old:
             raise ValueError(f"frozen batch {name} differs, use a new name")
         config = old
-    else:
+    # If the checkout changes between the clean-tree test and hashing,
+    # never publish an unusable config that would prevent a clean retry.
+    if verify_source is not None:
+        verify_source(config["revision"], config["code_sha256"])
+    if not existing:
         atomic(path, json.dumps(config, sort_keys=True, indent=2) + "\n")
     version=f"CPython-{env['python']}/MuJoCo-{env['mujoco']}"
     if "warp-lang" in env:
