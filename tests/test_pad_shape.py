@@ -73,3 +73,27 @@ class GeneralPad(unittest.TestCase):
                 self.assertEqual(n.geom(jaw+"skin").contype[0],0)
                 self.assertAlmostEqual(nose.pos[0]+nose.size[0],main.pos[0]+.033)
                 self.assertAlmostEqual(nose.pos[1],main.pos[1])
+
+    def test_span_and_tool_setup(self):
+        from robot.stand import build
+        from robot.fingers import tips
+        from scripts.slide_load import contact_width,guide
+        from robot.run import expand
+        controls=list(draw())
+        for span in [.020,.044,.072,.104]:
+            c=dict(controls[0],shoe="round_pair",shoe_span=span,gripper="round")
+            _,m,*_=build(c)
+            tip=tips(c)[0]
+            self.assertEqual(tip.half[1],span/2)
+            self.assertAlmostEqual(m.geom("blpad").size[2],span/2)
+            self.assertAlmostEqual(m.geom("brnose").size[1],span/2)
+            self.assertAlmostEqual(m.body("brfinger").mass[0],.109)
+            v,_=solid("round",span)
+            self.assertAlmostEqual(np.ptp(v[:,2]),span)
+        for span in (0.,.106):
+            with self.assertRaises(ValueError):
+                solid("round",span)
+        for cohort,k in [(guide(),96),(contact_width(),135)]:
+            self.assertEqual(len(expand(cohort)),k)
+            for c in cohort["cases"]:
+                self.assertFalse(cohort["grid"].keys()&c.keys())

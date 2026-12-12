@@ -31,7 +31,8 @@ def tips(c):
         if arch in ("broad","flex"):
             return Tip("box",(.008,.052,.029),0.,c.get("face_mu",.85),stiff if arch=="broad" else soft)
         if arch=="round":
-            return Tip("round",(.008,.052,.029),0.,c.get("face_mu",.85),c.get("nose_N_m",stiff))
+            from .pad_shape import half_span
+            return Tip("round",(.008,half_span(c.get("shoe_span",.104)),.029),0.,c.get("face_mu",.85),c.get("nose_N_m",stiff))
         if arch=="pinch":
             return Tip("box",(.005,sole,.012),0.,high,soft)
         if arch=="toe":

@@ -18,10 +18,17 @@ def profile(shape):
     return np.vstack([[-x,-y],nose,[-x,y]])
 
 
-def solid(shape):
+def half_span(span):
+    if not .020<=span<=.104:
+        raise ValueError("Pad span outside the evaluated jaw envelope")
+    return span*.5
+
+
+def solid(shape,span=.104):
     p=profile(shape)
     n=len(p)
-    v=np.column_stack([np.vstack([p,p]),np.repeat([-HALF[2],HALF[2]],n)])
+    z=half_span(span)
+    v=np.column_stack([np.vstack([p,p]),np.repeat([-z,z],n)])
     faces=[]
     for i in range(n):
         j=(i+1)%n
@@ -31,8 +38,8 @@ def solid(shape):
     return v,np.array(faces,dtype=int)
 
 
-def mesh_asset(shape):
-    v,f=solid(shape)
+def mesh_asset(shape,span=.104):
+    v,f=solid(shape,span)
     xyz=" ".join(f"{k:.12g}" for k in v.ravel())
     faces=" ".join(str(i) for i in f.ravel())
     return f'<mesh name="general_pad" vertex="{xyz}" face="{faces}"/>'
@@ -51,16 +58,17 @@ def aliases(model):
     return ids
 
 
-def pair(tag,key,sign,p,curved,color):
+def pair(tag,key,sign,p,curved,color,span=.104):
     """Preserve mesh inertia and visible exterior with two analytical contact solids."""
     stem=tag+key
     y=.008*sign
+    z=".052" if span==.104 else str(half_span(span))
     vis=(f'<geom name="{stem}skin" type="mesh" mesh="general_pad" mass=".065" '
          f'pos="{p} {y} 0" contype="0" conaffinity="0" rgba="{color}"/>')
     spec='mass="0" rgba="0 0 0 0" condim="4" friction=".85 .004 .0001"'
-    flat=f'<geom type="box" name="{stem}pad" pos="{p-.004} {y} 0" size=".025 .008 .052" {spec}/>'
+    flat=f'<geom type="box" name="{stem}pad" pos="{p-.004} {y} 0" size=".025 .008 {z}" {spec}/>'
     if curved:
-        end=f'<geom type="cylinder" name="{stem}nose" pos="{p+.021} {y} 0" size=".008 .052" {spec}/>'
+        end=f'<geom type="cylinder" name="{stem}nose" pos="{p+.021} {y} 0" size=".008 {z}" {spec}/>'
     else:
-        end=f'<geom type="box" name="{stem}nose" pos="{p+.025} {y} 0" size=".004 .008 .052" {spec}/>'
+        end=f'<geom type="box" name="{stem}nose" pos="{p+.025} {y} 0" size=".004 .008 {z}" {spec}/>'
     return vis+flat+end

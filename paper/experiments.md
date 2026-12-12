@@ -2854,3 +2854,41 @@ actual differential jaw speed over 40 mm/s in the outcome in
 addition to all F24a gates. Report time over the limit by pair,
 peak timing, patch drift, edge motion, overlap and stricter
 alignment. Never reinterpret F24b without its original gates.
+
+### F25d · 2026-12-12 · how much tool support must stay?
+
+In F25c the round nose with analytical collision passed 45/45
+development trials. Both mesh-only skins lost the long shaft
+contact span. Do not infer a need for the full 104 mm or
+recommend a pad without measuring its width. Shorten only the
+axial extrusion of the R8 analytical pad to 72, 44 or 20 mm.
+Use 65 g for the moving skin at every width as a matched inertia
+load, allowing the inertia tensor to change with width. A narrow
+variant would need ballast to match the mass in practice.
+Keep the separate stem and report any contact with it as before.
+Change both hands. Repeat the same 45 settings as F25c per
+width against the registered 104 mm controls. Preserve force,
+grip window, release, route and time limits per task. Examine
+loaded contact spans, loads, angular drift and earliest event
+for the same M stick controls. Compare failures on both mop
+routes, counter and dish screens. The new dimensions also define
+a common R8 profile for later cloth testing. No tests of a bare
+roller on a pole count as full-face support.
+
+### F13u · 2026-12-12 · probe force and joint losses
+
+The 2.50 s dwell stopped on 41066 A (4/20 readings) and 41095 A
+(16/20 twice). The highest early compression reached 1.793 mm
+on 41023 A against 1.80 allowed. Increasing force might improve
+seating but leaves little margin. Repeat these three, the largest
+M and E cases 41090 and 41045, and the previous three stops 31098,
+27020 and 18047. Matched M, E and A, 2.50 s and box contact.
+Cross 0.28 or 0.10 N dry slide loss with 1.25 or 1.07 N symmetric
+probe commands. The last also approximately preserves net force
+after sliding friction on a clean lower-friction jaw. Keep the
+F13s contact decision, single retry, full-rate travel, switch and
+stoppage limits. Stop after the stationary verification by design.
+Check jaw forces and travels on both missed starts, record the
+largest early displacement and require all 24 decisions for any
+proposed follow-up. Do not merge previous faults or evaluation
+results with these targeted trials.
