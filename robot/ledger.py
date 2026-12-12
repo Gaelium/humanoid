@@ -64,7 +64,7 @@ def context(name, settings, directory=ROOT / "evidence", *, frozen=False):
            "lock": hash_file(ROOT / "requirements.lock"),
            **{pkg: importlib.metadata.version(pkg) for pkg in ["mujoco", "numpy"]}}
     path = directory / "configs" / f"{name}.json"
-    config = dict(schema=2, batch=name, settings=settings, environment=env,
+    config = dict(schema=3, batch=name, settings=settings, environment=env,
                   grid_order=list(settings.get("grid", {})),
                   code_sha256=code_hash(), revision=revision())
     if path.exists():
@@ -72,6 +72,10 @@ def context(name, settings, directory=ROOT / "evidence", *, frozen=False):
         # Only the named runner immediately loading a verified Git snapshot may
         # resume a previous source version. Environment and inputs stay frozen.
         if frozen:
+            if old["schema"] in (1,2):
+                config["schema"]=old["schema"]
+            if old["schema"]==1:
+                config.pop("grid_order",None)
             config["code_sha256"] = old["code_sha256"]
         if dict(config, revision=old["revision"]) != old:
             raise ValueError(f"frozen batch {name} differs, use a new name")

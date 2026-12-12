@@ -11,6 +11,7 @@ from PIL import Image, ImageDraw
 from robot.film import font, WHITE, TEAL, GREY, NAVY, AMBER
 from robot.ledger import ROOT, hash_file, records, atomic
 from robot.storage import Budget
+from robot.run import exact_case
 
 CLIPS = ROOT / ".local/clips"
 FPS = 20
@@ -118,7 +119,8 @@ def build():
             original = rows[r["initial"]["source_id"]]
             def physics(config):
                 return {k:v for k,v in config.items() if k not in ("source_id","start_label")}
-            assert physics(original["initial"]) == physics(r["initial"])
+            assert physics(exact_case(original)) == physics(exact_case(r))
+            assert r["assets_sha256"]==original["assets_sha256"]
             assert all(r["metrics"][k]==v for k,v in original["metrics"].items())
             assert r["outcome"] == original["outcome"] and r["events"]==original["events"]
             meta["matched"] = original["id"]

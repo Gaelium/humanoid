@@ -1302,3 +1302,34 @@ At most one extra frame each before grasp and after release. No
 manual recovery. The initial home and marked seam are surveyed.
 Use M/E twins to investigate every A failure. Test actual tool fit,
 power and trigger ordering separately before any operation.
+
+## F14a · 2026-12-12 · two parallel inward folds
+
+A different goal shape for the 480 × 360 mm flat towel. Make two
+inward folds at 160 mm and 320 mm, leading edge first. Each operation
+now moves one layer. Require both mirrored pairs of thirds to register
+to the center third within F11's 45 mm median and 80 mm p90 gates, ≥85%
+crossing at each operation, center shift ≤45 mm after each, the original
+grip, lift, strain, release, settle and robot gates. Require final
+95th-percentile height ≤55 mm, x extent ≤220 mm and y extent ≤420 mm.
+Keep the 80 mm pin withdrawal and peak 15 mm handle drift bound.
+No stacking claim. Start with nine carry paths at x 555/585/615 mm,
+release 65/84/105 mm at 7 × 5. Use the named first-only flag to score
+that phase and characterize the selected shape. Plot end sections.
+Then test actual hand-driven rear leaf travel on feasible references.
+
+### Precision correction · 2026-12-12
+
+The version 2 worker rounded both metrics and the display copy of
+initial conditions to six decimal places. The full distribution draws
+in F12 and F13 have seven. A re-render of staticview case 0 from the
+summary failed both asset and depth digests. Reading its immutable
+configuration with the recorded grid order reproduced both. Keep the
+original records. Resolve every replay by hashed configuration, case
+number and source. Audit all affected rows, preserve full initial
+conditions in schema 3 and make precision loss a hard failure for new
+cases. F12 jawfilm used rounded inputs. It recorded new variants.
+A late maximum changed from 2.507 to 2.602 mm. Preserve those four
+recordings separately and replace the intended comparisons with
+jawtruth using the exact source cases. Do not count either recording
+series in the scores. No change to the held-out trajectories or results.

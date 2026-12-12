@@ -41,6 +41,43 @@ def clean(value):
     return value
 
 
+def exact_case(row,directory=ROOT/"evidence"):
+    """Resolve a case from immutable config bytes, never the rounded display copy."""
+    path=directory/"configs"/(row["batch"]+".json")
+    if ledger.hash_file(path)!=row["config_sha256"]:
+        raise ValueError("Configuration digest mismatch")
+    obj=json.loads(path.read_text())
+    if obj["revision"]!=row["revision"] or obj["code_sha256"]!=row["code_sha256"]:
+        raise ValueError("Revision mismatch")
+    settings=obj["settings"]
+    if "grid" in settings:
+        if "grid_order" in obj:
+            if set(settings["grid"])!=set(obj["grid_order"]):
+                raise ValueError("Grid keys differ")
+            settings["grid"]={k:settings["grid"][k] for k in obj["grid_order"]}
+        else:
+            # Schema 1 lacks grid order. Verify the unsorted, versioned input.
+            scene=json.loads((ROOT/"scenes"/path.name).read_text())
+            if scene!=settings:
+                raise ValueError("Original grid not available")
+            settings=scene
+    case=expand(settings)[row["case"]]
+    check_initial(row,case,obj["schema"])
+    return case
+
+
+def check_initial(row,case,schema):
+    if row["initial"]==case:
+        return
+    # The legacy worker rounded all floats in the row. Restrict that
+    # compatibility to the audited batches, never to future configurations.
+    if (schema==2 and row["batch"] in {"scan","staticview","floorview","feelswitch",
+            "routepilot","nohandle","localjaw","tripjaw","stickeval","leveleval","beveleval"}
+            and row["initial"]==clean(case)):
+        return
+    raise ValueError(f"Initial conditions differ for {row['id']}")
+
+
 def worker(job, package="robot"):
     directory, ctx, i, case, parent, capture_path = job
     with ledger.attempt(directory, ctx, i, case, parent) as row:
@@ -51,7 +88,9 @@ def worker(job, package="robot"):
                 module.solve(case, row, recorder)
         else:
             module.solve(case, row)
-        row.update(clean(row))
+        converted=clean(row)
+        converted["initial"]=case
+        row.update(converted)
     return row
 
 
@@ -151,7 +190,7 @@ def replay(args):
         ctx = {k: original[k] for k in ("code_sha256","revision","environment","config_sha256")}
         ctx["batch"] = name
         path = ROOT/".local/clips"/args.id if args.capture else None
-        result = worker((store, ctx, original["case"], original["initial"], args.id, path), package)
+        result = worker((store, ctx, original["case"], exact_case(original), args.id, path), package)
         ledger.pack(store, ctx["batch"])
         print(json.dumps(result, indent=2))
         for key in ("assets_sha256", "outcome", "events", "metrics"):

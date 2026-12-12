@@ -9,7 +9,7 @@ from collections import Counter
 import xml.etree.ElementTree as ET
 
 from robot.ledger import ROOT, hash_file, records
-from robot.run import expand
+from robot.run import expand,check_initial
 
 
 def verify(media=False, tracked=False):
@@ -40,7 +40,8 @@ def verify(media=False, tracked=False):
             assert r["config_sha256"] == sha
             assert r["code_sha256"] == obj["code_sha256"]
             assert r["revision"] == obj["revision"]
-            assert r["initial"] == cases[r["case"]], r["id"]
+            check_initial(r,cases[r["case"]],obj["schema"])
+            assert r["seed"]==cases[r["case"]]["seed"]
             assert r["replay"] == "python -m robot.run replay "+r["id"]
             assert r["outcome"] in {"fail","pass","aborted","interrupted","excluded"}
             if r["outcome"] != "interrupted":

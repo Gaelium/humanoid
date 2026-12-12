@@ -148,7 +148,10 @@ def folded(points,after,nx,ny):
 
 
 def solve(c,row,capture=None):
-    b,m,v,xml,s=build(c)
+    parallel=c.get("layout")=="thirds"
+    if parallel:
+        from . import thirds
+    b,m,v,xml,s=thirds.build(c) if parallel else build(c)
     row["assets_sha256"]=digest(xml.encode())
     servo=Servo(b,m,v)
     mon=Monitor(b,m,v,servo)
@@ -204,7 +207,7 @@ def solve(c,row,capture=None):
             lifted=np.maximum(lifted,pts[idx,2]-H)
         if first is None and t+n*b.dt>=s.first.duration-1e-7:
             after=pts.copy()
-            first=cloth.folded(after,initial,nx,ny)
+            first=(thirds.primary if parallel else cloth.folded)(after,initial,nx,ny)
             board=np.mean((abs(pts[:,2]-H)<=.06)&(pts[:,0]>=.307)&(pts[:,0]<=.88)&(abs(pts[:,1])<=body))
             for k,f in [("acquire",not acquired.all()),("lift",min(lifted)<.13),
                         ("first_release",bool(held) or min(v.site(tag+"tcp").xpos[2]-H for tag in "ab")<.08),
@@ -214,6 +217,10 @@ def solve(c,row,capture=None):
                         ("first_settle",np.percentile(speed,95)>.05)]:
                 mon.flag(k,f)
             first.update(board=board,strain=peak_strain)
+            if c.get("first_only"):
+                mon.flag("strain",peak_strain>.25)
+                mon.finish(row,dict(first=first,end_mm=np.rint(pts*1000).astype(int),duration_s=t))
+                return
         drift=np.linalg.norm(tcp-knob)
         if s.press and s.first.duration<t<s.clear_time:
             total=0.
@@ -234,7 +241,11 @@ def solve(c,row,capture=None):
             mon.flag("angle",abs(angle-c["extent"])>.05)
         if i%round(1./b.dt)==0:
             if s.start<=t<=s.home and round(t)%2==0:
-                profile=pts.reshape(nx,ny,3)[[1,nx-2],:,1:]-[0,H]
+                grid=pts.reshape(nx,ny,3)
+                if parallel:
+                    profile=grid[:,[1,ny-2],:][:,:,[0,2]].transpose(1,0,2)-[0,H]
+                else:
+                    profile=grid[[1,nx-2],:,1:]-[0,H]
                 profiles.append([round(t),np.rint(profile*1000).astype(int).tolist()])
             history.append([round(t,1),round(angle,3),round(drift*1000,2),len(handle_contact),
                             round(np.min(pts[:,1])*1000),round(np.max(pts[:,1])*1000)])
@@ -243,13 +254,15 @@ def solve(c,row,capture=None):
             firstpart=t<s.first.duration
             focus=v.site("btcp").xpos if firstpart else knob
             phase="First fold" if firstpart else "Reposition" if t<s.start else "Cross fold" if t<s.top else "Reset panel" if t<s.open else "Retreat"
+            if parallel:
+                phase=phase.replace("Cross fold","Fold in thirds")
             capture.frame(m,v,t,dict(angle=math.degrees(angle),drift=drift*1000,
                           grips=int(touched.sum()),strain=peak_strain*100,handle=len(handle_contact)),
                           [camera((.49,0,.79),1.87,139,-49),camera(focus,.51,119,-17)],
                           [("Cloth pinches","grips","",None),("Panel angle","angle","deg",None),
                            ("Handle pads","handle","",None),("Peak strain","strain","%",25)],phase)
             frame+=1
-    result=folded(pts,after,nx,ny)
+    result=(thirds.final if parallel else folded)(pts,after,nx,ny)
     valid=(pts[:,0]>=.307)&(pts[:,0]<=.88)&(abs(pts[:,1])<=body)&(abs(pts[:,2]-H)<=.080)
     for key,f in [("panel_grasp",not gripped),("panel_reset",abs(angle)>.05),
                   ("retreat",len(held)+len(handle_contact)>0 or drift<.08),
@@ -259,6 +272,9 @@ def solve(c,row,capture=None):
                   ("strain",peak_strain>.25),("board",np.mean(valid)<.95 or min(pts[:,2])<H-.04),
                   ("settle",np.percentile(speed,95)>.05)]:
         mon.flag(key,f)
+    if parallel:
+        mon.flag("flat",np.percentile(pts[:,2]-H,95)>.055)
+        mon.flag("footprint",np.ptp(pts[:,0])>.22 or np.ptp(pts[:,1])>.42)
     if s.press:
         mon.flag("press",len(pressing)<2 or pressure>25.)
     mon.finish(row,dict(**result,pressure_N=pressure,press_contacts=len(pressing),profiles=profiles,first=first,strain=peak_strain,handle=gripped,panel_rad=peak_angle,
