@@ -2803,3 +2803,26 @@ and report outcomes, confidence intervals and worst case by mode.
 No contact-record instrumentation in the evaluation. Keep the
 same box pad and all observed failures. No new estimate for mesh
 contact, unmodified storage or an actual vacuum.
+
+### F24 recordings · 2026-12-12
+
+Retain the first full F24a trajectory with broad pads (case 0,
+a failed fold), its trapped roller case 5, first basic F24b success
+1, short landing 3 and round-nose withdrawal 9. Show both hands,
+one close-up and a complete uninterrupted trajectory on each.
+The original configuration is repeated on the GPU with the
+renderer on. Require same event list, ≤2 mm change in median,
+p90 and stationary error, ≤1 percentage point in projected area,
+≤5 points in layering and ≤20% change in peak drive for replay
+agreement. Keep disagreements as additional attempts.
+
+### F17h · 2026-12-12 · independent clearance envelope
+
+Rimretry had 12 of 12 passes with the relocated stations, including
+all three 39067 modes. The previous layout passed six of twelve with
+the clearance margin added to its original gates. On a separate
+42000–42099 draw freeze the two station offsets and F17f mass
+distribution. Repeat M, E and A without changes and enforce all
+F17g limits, in particular 8 mm geometric margin and the original
+force and 60 s gates. Show the minima per size and paired outcomes.
+Keep the earlier and in-progress washmass observations separate.
