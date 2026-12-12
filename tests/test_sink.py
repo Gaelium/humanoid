@@ -81,6 +81,21 @@ class SinkTest(unittest.TestCase):
             np.testing.assert_allclose(u.at(p.duration)[0],sink.PARK)
         np.testing.assert_allclose(homes[0],homes[1])
 
+    def test_flow_annotation_is_not_a_surface(self):
+        c=expand(json.loads((ROOT/"scenes/washcheck.json").read_text()))[270]
+        _,m,v,*_=sink.build(c)
+        readings=[]
+        for alpha in (0.,.22):
+            for s in (-1,1):
+                m.geom(f"fan{s}").rgba[3]=alpha
+            cam=sink.depth.Synthetic(sink.CAMERA,c["seed"])
+            readings.append(sink.range_image(cam,m,v))
+            self.assertAlmostEqual(m.geom("fan1").rgba[3],alpha)
+        np.testing.assert_array_equal(*readings)
+        with self.assertRaises(AttributeError):
+            sink.range_image(None,m,v)
+        self.assertAlmostEqual(m.geom("fan-1").rgba[3],.22)
+
     def test_blocked_tray(self):
         c=expand(json.loads((ROOT/"scenes/washfault.json").read_text()))[2]
         _,m,v,*_=sink.build(c)

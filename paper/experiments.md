@@ -2455,3 +2455,21 @@ thresholds, with force and slip comparisons. Timing is 1× at
 20 fps. No exact replay assumption for atomic GPU reductions.
 The measurement stripe belongs only to shading. Any disagreement
 in flags is a distinct result and bars substitution.
+
+### F17c · 2026-12-12 · camera isolation from graphics
+
+The basinfilm case 1 endpoint image digest changed while all fitted
+parameters, numerical scores and flags matched. On the same seed
+and initial frame toggling only the modeled transparent flow volume
+from alpha 0.22 to zero changed 746 pixels. The rendering branch
+sets that value to zero when the valve closes. The volume indicates
+the nominal rinse footprint for viewing only. Hide it during optical
+sampling, with restoration even on read failure. Leave physical spray
+bars and all other occluders in place. Test two identical poses with
+the overlay in either state and expect exact equality. Repeat the
+original valve fault and the washcheck A median both without recording
+and with recording. Require exact task, fitted values, both frame
+digests and all flags before using the repeats interchangeably.
+Preserve both previously recorded originals and digest discrepancy.
+Then run 100 fresh starts per mode at seeds 38000–38099 using the
+unchanged F17b distribution and all gates, no exclusions.

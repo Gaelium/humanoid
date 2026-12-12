@@ -201,11 +201,22 @@ def phase(t,when):
     return "Release" if t<when["release"]+.45 else "Retreat"
 
 
+def range_image(sensor,m,v):
+    """Keep purely illustrative flow geometry out of the physical range measurement."""
+    ids=[m.geom(f"fan{s}").id for s in (-1,1)]
+    original=m.geom_rgba[ids,3].copy()
+    try:
+        m.geom_rgba[ids,3]=0.
+        return sensor.read(m,v)
+    finally:
+        m.geom_rgba[ids,3]=original
+
+
 def observe(sensor,m,v,source,other,radius=None):
     """Measure the occupied tray and veto a blocked receiving slot."""
     errors=[]
     for _ in range(2):
-        z=sensor.read(m,v)
+        z=range_image(sensor,m,v)
         points=sensor.cam.cloud(z)
         try:
             appliance_view.empty(points,other)
