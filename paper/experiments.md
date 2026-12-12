@@ -2892,3 +2892,62 @@ Check jaw forces and travels on both missed starts, record the
 largest early displacement and require all 24 decisions for any
 proposed follow-up. Do not merge previous faults or evaluation
 results with these targeted trials.
+
+### F23d · 2026-12-12 · separate axial stretch and shear
+
+F23a used equal principal moduli. Fit F21a full-width readings
+analytically, with E1 = 4.903325/(0.420 × 0.008) and
+E2 = 4.903325/(0.297 × 0.006) N/m. Those readings and paper
+friction now test implementation and identification only. Retain
+the 40 mm traction interpretation and its bias measurement with
+no change in tolerance. Test shear rigidities 100, 400, 800 and
+1600 N/m with ν = 0.25 on 17 × 25 and 33 × 49. Retain .04 mN m
+bending, F23a thermal and material checks and 24/48 kHz steps.
+Plot bias error against width-limited and full-edge errors.
+Stop using any unstable material. Keep mass, dimensions,
+damping and load timing fixed. Use 800 N/m as a preregistered
+near-isotropic shear case in the motion comparison even if
+the bias clamp is a poor match.
+
+## F26a · 2026-12-12 · independent force model of measured motion
+
+Apply the same top two marker trajectories and first shape
+used by F20 to the Warp shell. Apply gravity everywhere else.
+Pin no free material. Measure the reaction at the two driven
+points. No robot in this validation experiment. Keep F20 scoring
+at source frame times and the physical data license. Test
+1,800 N/m isotropic and F23d 800 N/m shear with the new axial
+values. Vary bend 0.04, 0.16 and 0.64 mN m, normal quadratic
+drag 0 or 0.75 N s²/m⁴ and linear drag 0 or 1 N s/m³. Evaluate
+24 configurations on the 0–5 s A3 slow shake at 17 × 25
+and 24 kHz. Repeat the original prior with a CPU-only control.
+Check strain and time step, use self-collision and fail on
+a stale search, overflow or penetration as in F23. Verify a
+0.1 mm driver tolerance and report contact force maxima.
+Rank only on free-marker RMSE after 0.5 s among numerically
+stable configurations, ties by index. Compare the top two at
+double rate and double mesh resolution and rate. Include one
+65 × 97 at 96 kHz for the leader and replace the alternating
+diagonal pattern at 33 × 49 with a uniform diagonal to inspect
+orientation sensitivity. Require change ≤3 mm in RMS and ≤5 mm
+in p95 on refinement for use in placement. Compare one no-contact
+control before trusting the search, and show reference and
+predicted errors through time.
+
+### F26b · 2026-12-12 · held-out motions and size transfer
+
+Freeze the first numerically stable F26a material in RMSE order
+at 17 × 25/24 kHz, with the correct F20 geometry and no parameter
+changes. Evaluate fast shake and the two twists on the A3 hanger
+for a direct comparison against both F20 models, then all four
+A3 hand and eight A2 motions. For A2 use 25 × 33 and 408 × 551 mm
+between marker centers estimated at frame zero. The marker grid
+is 4 × 5. Score the 18 free markers and both driven corners with
+the F20 gates. The A2 slow hand twist has 15 missing scalar readings
+after frame 1381. Use a complete contiguous 0–1381 prefix, retain
+the omitted count and publish this limitation. No interpolation
+of missing targets. Other files have all coordinates. Keep the
+source archive and marker trajectories private. Aggregate errors,
+failures and hashes only. Report relative to the rigid predictor
+even for slower motions. Test all frozen inputs when thresholds
+are missed, but do not promote a failed proxy.

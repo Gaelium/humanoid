@@ -56,6 +56,38 @@ class NewtonCheck(unittest.TestCase):
 
 
 class ForceTests(unittest.TestCase):
+    def test_measured_boundary_does_not_move_free_nodes(self):
+        import warp as wp
+        from robot.driven_sheet import Boundary,marker_indices
+        from robot.shell import Shell
+        for mesh,markers in [([17,25],[3,4]),([25,33],[4,5])]:
+            indices=marker_indices(mesh,markers)
+            self.assertEqual(indices.shape,tuple(markers))
+            self.assertEqual(indices[0,-1],mesh[1]-1)
+            self.assertEqual(indices[-1,-1],np.prod(mesh)-1)
+        with self.assertRaises(ValueError):
+            marker_indices([24,33],[4,5])
+        sheet=textile.rectangle([7,10],[.12,.18])
+        x=sheet.vertices+[0.,0.,.40]
+        ids=marker_indices([7,10],[3,4])
+        ends=x[[0,9]]
+        step=np.array([.001,0.,0.])
+        with wp.ScopedDevice("cpu"):
+            drive=Boundary(np.stack([ends,ends+step,ends-step]),ids,10,5)
+            c=dict(dt=1/24000,density=.3046,modulus=1800.,bend=.00004)
+            world=Shell(c,sheet,x)
+            world.prepare(5,[drive])
+            world.tick()
+            np.testing.assert_allclose(world.positions()[[0,9]],ends+.5*step,atol=1.e-9)
+            self.assertLess(world.positions()[-1,2],.40)
+            self.assertAlmostEqual(world.positions()[-1,0],.12,places=7)
+            for _ in range(3):
+                world.tick()
+            out=drive.out.numpy()
+            np.testing.assert_allclose(out[:,[0,3]],np.stack([ends+step,ends-step]),atol=1.e-9)
+            self.assertTrue(np.all(drive.high.numpy()>0.))
+            self.assertTrue(np.isfinite(drive.total.numpy()).all())
+
     def test_energy_gradient_and_balance(self):
         import warp as wp
         from robot.constitutive import energy
