@@ -118,6 +118,9 @@ def main():
             gap = min(r["metrics"]["pad_gap_mm"] for r in g)
             lines.append(f"| {title} | {accessible:.1%} | {drift:.2f} | {gap:.2f} |")
         lines += [""]
+        assert len(rows("nominalpad"))==12
+        lines += ["## Recheck at 610 mm depth with the revised detour","",
+                  *table([("Extended strokes",rows("nominalpad"))]),""]
         maps(nominal+[("First detour",rows("detour")),cuts[-1]])
     else:
         maps(nominal+obstacles[-2:])

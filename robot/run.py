@@ -4,6 +4,7 @@ import concurrent.futures
 import fcntl
 import importlib
 import itertools
+import multiprocessing
 import json
 from pathlib import Path
 import time
@@ -75,6 +76,11 @@ def batch(args):
         size = .05*GB + 30_000*len(cases) + (.04*GB*len(cases) if args.capture else 0)
         with budget.reserve(size, "optional" if args.capture else "bulk") as check:
             ctx = ledger.context(name, settings, directory)
+            # Freeze the source before forking. Long jobs can outlast edits to the checkout.
+            package = "robot"
+            if not args.dev:
+                from .snapshot import snapshot
+                package = snapshot(ctx["revision"], ctx["code_sha256"])
             old = ledger.pack(directory, name)
             done = {r["case"] for r in old if r["outcome"] != "interrupted"}
             retries = {r["case"]: r["id"] for r in old if r["outcome"] == "interrupted"}
@@ -84,9 +90,10 @@ def batch(args):
             print(name, len(jobs), "pending", len(done), "finished", flush=True)
             start = last_check = time.monotonic()
             try:
-                with concurrent.futures.ProcessPoolExecutor(args.workers) as pool:
+                with concurrent.futures.ProcessPoolExecutor(args.workers,
+                        mp_context=multiprocessing.get_context("fork")) as pool:
                     it = iter(jobs)
-                    active = {pool.submit(worker, job) for job in itertools.islice(it, args.workers)}
+                    active = {pool.submit(worker, job, package) for job in itertools.islice(it, args.workers)}
                     while active:
                         ready, active = concurrent.futures.wait(active, timeout=20,
                               return_when=concurrent.futures.FIRST_COMPLETED)
@@ -101,7 +108,7 @@ def batch(args):
                                 print(result["id"], result["outcome"], result["events"], flush=True)
                             job = next(it, None)
                             if job:
-                                active.add(pool.submit(worker, job))
+                                active.add(pool.submit(worker, job, package))
             finally:
                 rows = ledger.pack(directory, name)
             elapsed = time.monotonic()-start

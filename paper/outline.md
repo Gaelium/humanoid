@@ -102,3 +102,17 @@ and deeper surface comparison showed that a finger can touch the cleaning
 backing while maintaining a good force band. The obstacle test requires
 a collision-free path for every link. Test whether moving the grasp
 upwards helps both at an acceptable moment penalty.
+
+The 165 mm grip cleared the forearm but the original route still touched
+the cup in 13/32 adverse runs. A 130 mm symmetric detour with 55 mm
+depth inset passed 32/32 at 660 mm depth and a further 12/12 at 610 mm.
+Minimum whole-zone coverage was 96.2% in the former group. All positions
+are known. No confidence bound from these development grids.
+
+## F6. What counts as a fold
+
+The initial [towel trials](../evidence/runs/towel.0000.jsonl) show both
+a support obstruction and a failure after acquisition. A useful metric
+must penalize whole-piece drag, missed release and a bunched final shape.
+Compare an altered wrist orientation and shallower insertion under
+self-contact. Track numerical instability separately from grasp loss.

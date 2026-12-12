@@ -153,3 +153,23 @@ and check the moment penalty. 18 tests and 1,618 records checked. 0.492
 GB sampled peak and current, 79.508 GB normal room, 99.508 GB soft room.
 Drive free >314 GB, .venv 0.456 GB, .local 0.028 GB. No cleanup. Next
 test estimate 0.051 GB. No new footage counted in the pressure pilot.
+
+## M6b · pressure and clearances
+
+Use a [165 mm grip and symmetric detour](design/scrub.md). Across 32
+matched deep counter cases the original detour passed 19 and the revised
+one with longer strokes passed all 32. Worst coverage 96.2%, edge 91.7%,
+corner 77.8%. Nominal 610 mm depth recheck 12/12. [F5](evidence/counter.md).
+The base model uses one active arm here, with a known cup center. Next
+qualify realistic sensing and both arms. The [first towel screen](evidence/runs/towel.0000.jsonl)
+failed all four cases. Slots enabled real grasps but cloth caught the palms.
+Change the approach and release, validate cloth numerics, and test the
+local watchdog before autonomous qualification.
+
+25 tests, 1,814 checked records. Exact replay of padfilm-0003-e6271da1.
+18 uninterrupted originals verified against their sources, 166.8 s cut.
+Revised routes ran at 0.34 attempts/s across 8 workers with competing
+cloth jobs, up to 80.8 MiB per worker. Current 0.506 GB, sampled peak
+0.511 GB. 79.494 normal and 99.494 soft room, drive free 314.49 GB.
+.venv 0.456, .local 0.041, evidence and Git 0.004 GB each. No cleanup.
+The next communications batch reserves 0.089 GB. No real actuation.

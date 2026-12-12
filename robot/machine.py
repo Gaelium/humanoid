@@ -240,8 +240,8 @@ class Build:
         {wheels}{rails}{arms}
       </body>""")
 
-    def create(self):
-        xml = self.xml()
+    def create(self,xml=None):
+        xml = self.xml() if xml is None else xml
         m = mj.MjModel.from_xml_string(xml)
         v = mj.MjData(m)
         for name, q in self.start.items():

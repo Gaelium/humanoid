@@ -516,3 +516,64 @@ conditions. Record minimum clearance and the touching geom. Retain
 90/80/65% criteria for comparison. Verify against 610 mm nominal depth
 after selecting the route. Target at least 95% whole-zone coverage
 on the revised path and retain failures if the gate is missed.
+
+### F6b · 2026-12-12, pitch the hands under the folded edge
+
+The slotted approach held the cloth but the palms caught it at 4.45 s
+and it bunched up on release. Start by rotating from zero to 1.20 rad
+pitch, with a lower 48 mm release and an intermediate lift of 205 mm
+instead of 250 mm. Compare this as a revised reference, keeping 3 and
+7 N per finger. Compare angles and backing clearance next if necessary.
+Retain strain, self contact, release and stationarity gates. Use the
+MuJoCo Newton result as primary. Compare against conjugate gradient at
+12 and 35 iterations on identical contacts, and a smaller free grid
+for development. No inference from solver speed to cloth performance.
+Record wall time, steps, maximum solver iterations, sudden folding of
+neighboring mesh cells and edge error. Compare to the baseline 1 ms
+physics and verify the selected motion at a smaller step. Preserve every
+final grid for a figure. Do not accept success based only on final pose.
+
+## F7a · 2026-12-12, local protective-stop logic
+
+Supervisor-in-the-loop only, no hardware. Test an independent local 1 kHz
+state machine receiving timestamped 50 Hz packets. Compare continuous
+enable to a latched stop on the same message stream in the test harness.
+A direct-continue comparator is analytical only. Use a 60 ms freshness
+deadline, reject reordered packets, impossible future times, expired
+epochs and malformed requests. Require a separate local reset edge with
+safe feedback followed by a distinct arm edge and fresh zero-speed
+command after a fault. Assert no automatic restart, no positive motion
+request on reset, no acceptance of invalid traffic and drive inhibit
+within one tick of any hard fault. For stale streams require zero target
+immediately at expiry and bounded deceleration with drive inhibit within
+80 ms of expiry, including reconnect. Exercise clock wrap, E-stop, lift
+and bumper limits, overforce, loss of feedback, stalled scheduler, 2/10/40%
+iid loss, burst loss, delay and laptop disconnection with at least 100
+new seeds. Verify explicit stale, out-of-order and reboot tests. Scope
+the benchmark to command gating. Record worst time and distance at 0.18
+m/s lift and 0.30 m/s base, excluding physical response. No claim about
+stopping performance of hardware from these timing tests. Test a free
+base under loss of torque separately. Plan a timeline diagram.
+
+### F6c · 2026-12-12, cloth throughput and support diagnostics
+
+The CG trials encountered instability under contact. The 7 × 5 Newton
+mesh still exhibited a palm catch, a board-height violation and apparent
+wheel unloading during descent. Compare a finite-stretch fabric at 75 or
+210 kPa effective modulus to the edge-equality fabric and test a 2.5 ms
+coarse step with matched contact times of at least 6 ms. Timestep,
+iterations and material are bundled in the latter speed screen, so
+avoid causal attribution. Use 5 N. Record a compact 20 Hz pose trace for
+a relevant failure to determine where the pressure and motion metrics
+diverge. Follow with a changed grasp before selecting release posture.
+
+### F6d · 2026-12-12, shallower pickup
+
+The traced edge stayed caught at the end of the 48 mm descent, with
+the center rising and migrating toward the far side. Move the grip from
+18 mm past the edge to 14 mm outside it. The 29 mm pad half-length still
+reaches 15 mm onto the cloth. Test an earlier 80 mm descent after crossing
+the midpoint, 82 mm release, a nominal 1.10 rad pitch, and low or high
+grip force. Run the 7 × 5, 2.5 ms grid as a speed screen only. Include
+original insertion and the original descent as controls. Retain complete
+fold gates, then check any success at 1 ms with 9 × 7 and smaller steps.

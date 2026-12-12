@@ -4,7 +4,7 @@ import math
 import mujoco as mj
 import numpy as np
 
-from .ledger import digest
+from .ledger import digest,ROOT,atomic
 from .machine import Build, DESIGNS, Servo, vec
 from .monitor import Monitor
 from .path import Path
@@ -69,10 +69,29 @@ def motion(c):
             [7.,end-.04,z+.16,pitch],[8.2,end,HEIGHT+release,pitch],
             [8.8,end,HEIGHT+release,pitch],[10.5,end-.05,z+.23,0],
             [11.5,end-.05,z+.23,0]]
+    if c.get("rotate"):
+        pitch = c.get("pitch",1.2)
+        release = c.get("release",.048)
+        height = c.get("rise",.205)
+        end += c.get("advance",0.)
+        rows = [[0,.246,z,0],[1.15,grip,z,0],[1.6,grip,z,0],
+                [4.,grip+.055,z+.135,pitch*.48],[5.8,(grip+end)/2,z+height,pitch],
+                [7.9,end-.055,z+.132,pitch],[9.25,end,HEIGHT+release,pitch],
+                [9.85,end,HEIGHT+release,pitch],[12.1,end-.06,z+.227,pitch*.65],
+                [13.,end-.06,z+.227,pitch*.65]]
+    if c.get("early"):
+        end = c.get("target_x",.775)
+        pitch = c.get("pitch",1.10)
+        release = c.get("release",.082)
+        rows = [[0,.246,z,0],[1.15,grip,z,0],[1.6,grip,z,0],
+                [4.,grip+.075,z+.140,pitch*.52],[5.8,.54,z+.190,pitch],
+                [7.65,.655,z+.080,pitch],[9.25,end,HEIGHT+release,pitch],
+                [9.85,end,HEIGHT+release,pitch],[12.1,end-.06,z+.215,pitch*.65],
+                [13.,end-.06,z+.215,pitch*.65]]
     tempo = c.get("tempo",1.)
     for p in rows:
         p[0] *= tempo
-    return Path(rows),Y,1.2*tempo,1.6*tempo,8.35*tempo
+    return Path(rows),Y,1.2*tempo,1.6*tempo,(9.4 if c.get("rotate") or c.get("early") else 8.35)*tempo
 
 
 def poses(values,y):
@@ -87,7 +106,8 @@ def build(c):
     for tag in ("a","b"):
         b.equalities.append(f'<joint joint1="{tag}l" joint2="{tag}r" polycoef="0 1 0 0 0" solref=".003 1" solimp=".94 .99 .001"/>')
     b.bodies += [table(c,y),fabric(c)]
-    m,v,xml = b.create()
+    xml = b.xml().replace('iterations="35"',f'solver="{c.get("solver","Newton")}" iterations="{c.get("iterations",35)}"')
+    m,v,xml = b.create(xml)
     return b,m,v,xml,path,y,close,lift,release
 
 
@@ -120,11 +140,13 @@ def solve(c,row,capture=None):
     acquired = np.zeros(2,dtype=bool)
     kept = np.zeros(2)
     peak = self_contacts = 0.
+    iterations = 0
     frames = 0
     release_at = None
     sample = round(.005/b.dt)
     steps = round(path.duration/b.dt)
     previous = pts.copy()
+    traces = ["t,x,y,z,theta,gap,cloth_x,cloth_z,inner_x,inner_z,mid_x,mid_z,last_x,last_z,base_x,left_N,right_N,rear_N,static_mm,held,iterations"]
     for i in range(steps):
         t = i*b.dt
         if t+1e-7 >= servo.next:
@@ -139,6 +161,7 @@ def solve(c,row,capture=None):
         if v.time<t or np.any(~np.isfinite(v.qpos)):
             row.update(outcome="fail",metrics={"instability_s":t},events=["solver"],cause="simulation")
             return
+        iterations = max(iterations,int(np.max(v.solver_niter)))
         pairs = mon.sample(t,sample*b.dt,allowed)
         held = {x for x,z in pairs if x in mon.pad and z==-1}
         both = np.array([len(held&p)==2 for p in pads])
@@ -155,6 +178,15 @@ def solve(c,row,capture=None):
             rising = np.maximum(rising,pts[idx,2]-HEIGHT)
         if t>release and not held and release_at is None:
             release_at = t
+        if c.get("probe") and i%round(.05/b.dt)==0:
+            section = pts.reshape(nx,ny,3)[:,idx[0]]
+            q = v.joint("apitch").qpos[0]
+            values = [t,*v.site("atcp").xpos,q,sum(v.qpos[servo.gap_q[:2]]),
+                      *section[[0,1,nx//2,-1]][:,[0,2]].ravel(),v.qpos[0],*mon.loads,
+                      mon.static*1000,len(held),max(v.solver_niter)]
+            traces.append(",".join(f"{val:.6g}" for val in values))
+            if i%round(.5/b.dt)==0:
+                atomic(ROOT/".local/traces"/(row["id"]+".csv"),"\n".join(traces)+"\n")
         if capture and t+1e-6>=frames/capture.fps:
             from .film import camera
             cams = [camera((.43,0,.76),1.77,142,-47),camera(v.site("btcp").xpos,.51,119,-15)]
@@ -164,6 +196,8 @@ def solve(c,row,capture=None):
                     cams,[("Pinch pairs","grips","",None),("Edge height","lift_mm","mm",None),
                      ("Peak strain","strain","%",25),("Fold error","error","mm",None)],phase)
             frames += 1
+    if c.get("probe"):
+        atomic(ROOT/".local/traces"/(row["id"]+".csv"),"\n".join(traces)+"\n")
     metrics = folded(pts,initial,nx,ny)
     clearance = min(v.site(tag+"tcp").xpos[2]-HEIGHT for tag in "ab")
     on_board = np.mean((abs(pts[:,2]-HEIGHT)<=.06)&(pts[:,0]>=c.get("front",.307))&
@@ -179,7 +213,7 @@ def solve(c,row,capture=None):
     mon.finish(row,dict(**metrics,grasp=acquired.tolist(),lift_mm=rising*1000,
                  held_fraction=kept/(release-lift),strain=peak,self_contacts=self_contacts,
                  release_s=release_at,retreat_mm=clearance*1000,on_board=on_board,
-                 settled_mps=settled,steps=steps,duration_s=path.duration,
+                 settled_mps=settled,steps=steps,duration_s=path.duration,iterations=iterations,
                  end_mm=np.rint(1000*pts).astype(int).tolist()))
     if "strain" in row["events"]:
         row["cause"]="simulation"

@@ -44,3 +44,11 @@ F5 pairs fixed height with wrist correction. Show the [coverage maps](../evidenc
 before the cup collision. Narration includes “The pad made it past the cup.
 The forearm did not.” Capture a close-up of release, a typical pass and
 the failed detour alongside a changed grip if clearance improves.
+
+F5 now has four uninterrupted originals. The [excerpts](edit.md) show
+pressure near the back edge and the two cup detours. The release is in
+the local originals. Label the last pass as the 165 mm grip on the first
+detour. Overlay the subsequent zone maps as a separate comparison. F6
+starts from a wide overhead view of both board slots. Inset the lower
+jaw and near cloth edge. Show any hand contact after opening and the
+settled shape. Keep the support geometry visible.

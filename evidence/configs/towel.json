@@ -1,0 +1,36 @@
+{
+  "batch": "towel",
+  "code_sha256": "c100099f1e5e7c70766e8b7afff34416f362cdaebe242d2fda03f753c4fc9518",
+  "environment": {
+    "lock": "2dc477df532886c63efe9698d10e840c9a8512123063e69a06f7919c71590c9c",
+    "mujoco": "3.3.7",
+    "numpy": "2.2.6",
+    "platform": "x86_64",
+    "python": "3.10.12"
+  },
+  "grid_order": [
+    "slot",
+    "squeeze"
+  ],
+  "revision": "a3b4e52ee62d97ac5ce4497bb83875cd3f95d89c",
+  "schema": 2,
+  "settings": {
+    "common": {
+      "design": "belt",
+      "mode": "M",
+      "model": "cloth",
+      "start_label": "Flat towel, open hands",
+      "task": "towel"
+    },
+    "grid": {
+      "slot": [
+        true,
+        false
+      ],
+      "squeeze": [
+        3,
+        7
+      ]
+    }
+  }
+}

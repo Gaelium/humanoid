@@ -47,6 +47,30 @@ following 660 mm deep counter runs, including ±6 mm height errors.
 | [No obstacle](runs/raisedpad.0000.jsonl) | 32/32 | 95.2% | 99.7% | 98.4% | 66.7% | 13.31 | 0.19 | 0.448 |
 | [First detour](runs/detour.0000.jsonl) | 19/32 | 96.5% | 92.0% | 85.8% | 66.7% | 13.31 | 0.63 | 0.469 |
 
+## Obstacle detour revisions
+
+| Group | Pass | In band | Area | Edge | Corner | Peak N | Cup mm | Duty |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| [Left only](runs/skirt.0000.jsonl) | 32/32 | 96.4% | 91.4% | 85.1% | 66.7% | 13.31 | 0.19 | 0.468 |
+| [Symmetric](runs/skirt.0000.jsonl) | 32/32 | 97.4% | 96.2% | 89.8% | 66.7% | 13.31 | 0.19 | 0.468 |
+| [Longer strokes](runs/skirt.0000.jsonl) | 32/32 | 97.0% | 96.2% | 91.7% | 77.8% | 13.11 | 0.19 | 0.463 |
+
+Whole-zone coverage counts the area under the cup as missed.
+The accessible-area column below removes only a 50 mm circle.
+Gap refers to the pad backing. A missed corner remains a failure.
+
+| Route | Minimum accessible | Maximum drift mm | Least backing gap mm |
+|---|---:|---:|---:|
+| Left only | 93.7% | 5.87 | 13.33 |
+| Symmetric | 98.6% | 5.94 | 13.34 |
+| Longer strokes | 98.6% | 5.98 | 13.42 |
+
+## Recheck at 610 mm depth with the revised detour
+
+| Group | Pass | In band | Area | Edge | Corner | Peak N | Cup mm | Duty |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| [Extended strokes](runs/nominalpad.0000.jsonl) | 12/12 | 98.1% | 96.3% | 92.1% | 88.9% | 12.65 | 0.19 | 0.433 |
+
 The [spatial comparison](figures/counter.svg) uses the binary
 coverage array stored in each eligible row. Decode the packed bits with
 [the report generator](../scripts/counter_report.py). Mechanics only.

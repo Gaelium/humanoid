@@ -91,3 +91,22 @@ conditions. Run `python -m scripts.counter_report`. The grid is a proxy
 for face motion under load. It does not model liquid. The forearm contacted
 a cup even on the detour and the fingers caught the pad backing on high
 counters. Look for a clearance fix before judging perception.
+
+### F5c–e · 0627ce8 and a3b4e52
+
+The [counter comparison](counter.md) links the 16 handle, 32 raised-pad,
+32 first detour, 96 route and 12 nominal-depth cells. [Motion and load
+assumptions](../design/scrub.md). Four [separate captures](runs/padfilm.0000.jsonl)
+at 0627ce8 show the lower median feedback run by time in band and its
+matched fixed-height failure, plus both high-drag detours at 93/165 mm.
+Each original result has every source metric and event, with the arm
+distance added to the first two. [Timecodes](../video/edit.md).
+Replay the taller case with `python -m robot.run replay padfilm-0003-e6271da1`.
+The last footage precedes the subsequent route changes. No liquid simulation.
+
+### F6a · a3b4e52
+
+[First four towel folds](runs/towel.0000.jsonl). Slot and solid board
+starts are distinct. Final vertex positions are in millimeters. The two
+slotted cases acquired both sides but missed alignment, with a palm catch.
+No clip from a completed fold yet. F6b–d remain in development.
