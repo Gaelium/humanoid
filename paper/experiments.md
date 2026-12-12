@@ -1354,3 +1354,29 @@ remaining fabric. Retain the first-only gates and add centerline
 snapshots at one-second intervals. Use an arc around the intended
 crease at 148 or 172 mm high with two landing distances and either
 an open-finger sweep or immediate retreat. Score all eight.
+
+### F14c–d · 2026-12-12 · crease position and wrist inversion
+
+The 172 mm arc, 615 mm release x and sweep passed in thirdarc case 6.
+Median anchor shift was 34.7 mm. Retain the free contacts from the
+beginning, including any change in where the first crease lands. With
+this path, test the complete parallel sequence at hinge x = 640, 657
+or 674 mm, to 2.85 or 3.01 rad and back. The fixed handle approach
+is x = 820 mm. The shorter moving leaf has the same conservative mass.
+
+Independently test a wrist maneuver. The 148 mm arc caused a second
+wrinkle as a near-vertical held edge pushed the next row of the sheet
+ahead. At the wrist pitch singularity, turn yaw and roll together
+without moving the fingertip or changing orientation, then reduce the
+pitch coordinate while continuing the physical tip rotation. Check
+2.10/2.40/2.65 rad effective final angle and 591/625 mm release x on
+the first-only assay, retaining all motion gates. Reject if it needs
+interference or an encoder discontinuity.
+
+### F13c · 2026-12-12 · separate support and initial angle
+
+Compare the 0.02 and 0.13 rad initial shaft inclinations with and without
+a fixed rail. Same three F13b starts, M only, complete sequence, same
+extended park observation, world-frame gates and actual contact. This
+discriminates active support from a change in storage pose. A later
+stationary check must test extended storage beyond the pickup interval.

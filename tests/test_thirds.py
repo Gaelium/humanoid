@@ -27,3 +27,14 @@ class Thirds(unittest.TestCase):
         self.assertEqual(m["across"],1.)
         self.assertEqual(m["retained_mm"],0.)
         self.assertGreater(thirds.final(primary,primary,7,5)["cross_mm"],100.)
+
+    def test_inverted_wrist(self):
+        from robot.machine import rot
+        for side in (1,-1):
+            desired=rot(0,np.pi/2,side*np.pi/2)
+            for s in np.linspace(0,np.pi,15):
+                q=thirds.edges([.48,1.,np.pi/2,s],.108)[int(side<0)]
+                np.testing.assert_allclose(rot(*q[3:]),desired,atol=1e-12)
+            for p in (2.1,2.4,2.65):
+                q=thirds.edges([.48,1.,np.pi-p,np.pi],.108)[int(side<0)]
+                np.testing.assert_allclose(rot(*q[3:]),rot(0,p,side*np.pi/2),atol=1e-12)

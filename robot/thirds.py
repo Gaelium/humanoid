@@ -16,16 +16,17 @@ OPEN=.402
 
 def fixture(c,y):
     a=c["axis"]
-    return cloth.table(dict(c,end=X-.0005,board=.217),y)+f"""
-      <body name="wing" pos="{X} 0 {H+a}">
+    offset=c.get("hinge_shift",0.)
+    return cloth.table(dict(c,end=X+offset-.0005,board=.217),y)+f"""
+      <body name="wing" pos="{X+offset} 0 {H+a}">
         <joint name="fold" type="hinge" axis="0 -1 0" range="0 3.10"
                solreflimit=".006 1" damping=".030" frictionloss=".020"/>
-        <geom type="box" name="panel" mass=".245" size=".1065 .217 .006"
-              pos=".107 0 {-a-.006}" friction="{c.get('panel_mu',.55)} .003 .0001"
+        <geom type="box" name="panel" mass=".245" size="{.1065-offset/2} .217 .006"
+              pos="{.107-offset/2} 0 {-a-.006}" friction="{c.get('panel_mu',.55)} .003 .0001"
               priority="1" rgba=".53 .67 .63 1"/>
         <geom type="box" name="bracket" mass=".025" size=".019 .013 .012"
-              pos=".18 .229 {-a-.006}" rgba="{DARK}"/>
-        <body name="pin" pos="{PIN} {Y} {-a-.006}">
+              pos="{PIN-offset} .229 {-a-.006}" rgba="{DARK}"/>
+        <body name="pin" pos="{PIN-offset} {Y} {-a-.006}">
           <joint type="hinge" axis="0 1 0" damping=".002" frictionloss=".006"/>
           <geom type="capsule" name="pin" mass=".054" fromto="0 -.070 0 0 .028 0"
                 size=".014" friction=".9 .003 .0001" rgba="{ORANGE}"/>
@@ -36,7 +37,8 @@ def fixture(c,y):
 def handle(c,theta,y=Y):
     z=-c["axis"]-.006
     a,b=math.cos(theta),math.sin(theta)
-    return [X+a*PIN-z*b,y,H+c["axis"]+PIN*b+z*a,0,0,math.pi/2]
+    dx=c.get("hinge_shift",0.)
+    return [X+dx+a*(PIN-dx)-z*b,y,H+c["axis"]+(PIN-dx)*b+z*a,0,0,math.pi/2]
 
 
 def carry(c):
@@ -62,7 +64,27 @@ def carry(c):
                    [7.65,pivot+arm*.52,z+height*.74,pitch]]
         if c.get("no_sweep"):
             rows[8:]=[[12.,end-.045,z+.212,pitch*.65],[13.,end-.045,z+.212,pitch*.65]]
+    if c.get("turnover"):
+        pole=math.pi/2
+        psi=math.pi
+        h=c["arc"]
+        rows=[[*r,0.] for r in rows[:4]]+[
+              [5.8,.48,z+h,pole,0.],[9.3,.48,z+h,pole,psi],
+              [11.1,.559,z+h*.84,1.12,psi],
+              [13.2,end,H+c["release"],math.pi-c["turnover"],psi],
+              [13.85,end,H+c["release"],math.pi-c["turnover"],psi],
+              [16.15,end-.028,H+.188,pole,psi],
+              [19.65,end-.028,H+.188,pole,0.],
+              [21.75,.64,z+.215,.80,0.],[22.5,.64,z+.215,.80,0.]]
+        return Path([[r[0]*t,*r[1:]] for r in rows]),y,1.2*t,1.6*t,13.4*t
     return Path([[r[0]*t,*r[1:]] for r in rows]),y,1.2*t,1.6*t,9.4*t
+
+
+def edges(values,y):
+    if len(values)==3:
+        return cloth.poses(values,y)
+    x,z,pitch,spin=values
+    return [[x,side*y,z,-side*spin,pitch,side*(math.pi/2-spin)] for side in (1,-1)]
 
 
 class Motion(flap.Motion):
@@ -70,7 +92,7 @@ class Motion(flap.Motion):
         self.c=c
         self.first,self.y,self.close,self.lift,self.release=carry(c)
         q=self.first.duration
-        last=cloth.poses(self.first.at(q)[0],self.y)
+        last=edges(self.first.at(q)[0],self.y)
         above=handle(c,0,OPEN)
         above[0]=.78
         above[2]=1.03
@@ -91,6 +113,8 @@ class Motion(flap.Motion):
         self.withdraw=Path([[self.open+.48,*pin],[self.open+2.22,*approach],[self.duration,*approach]])
 
     def command(self,t):
+        if t<self.first.duration:
+            return edges(self.first.at(t)[0],self.y)
         if self.arrive<=t<self.open:
             return [handle(self.c,self.turn.at(t)[0][0]),flap.STOW]
         return super().command(t)
