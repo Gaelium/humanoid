@@ -220,3 +220,33 @@ screen. No contact success can be established here.
   margin, then build cost and complexity. If all fail, identify a common
   fixture or trajectory revision and retest without deleting the initial
   rows. Present a coverage matrix with each binding reason.
+
+### F2b · 2026-12-12, after first local analytical screen
+
+With direct poses the booms came up 46–67 mm short laterally on floor
+tools. Twin exceeded static duty on the elbow at sustained drag. The stress
+counter was out of reach, and the stress sink grip was marginal. Test all
+four architectures under a revised common package of a 60 mm extended pad,
+form-support under the wet rim (12 N assumed shear contribution), and equal
+sharing of rack/door loads at two stations 240 mm apart. Keep force, payload
+and full path length. Also score an intermediate fixture-only package to
+isolate structural changes. In the structural revision give the boom 345 mm
+travel per side of its mast and the two horizontal joints of Twin an 8.1 N m
+duty budget, subject to actual motor sizing. Keep the reference Aha unchanged.
+Flag if a candidate benefits only by introducing a hard-to-build slide.
+These alternatives are design targets with common assumed wrist limits.
+Before declaring a design buildable, apply real mass, power, footprint and
+component constraints to the leading candidate and recheck contact.
+
+### F2c · 2026-12-12, common retiming and packaging
+
+The widened boom missed only the stress counter speed by about 6% among
+non-floor tasks. Retime every F2b structural path by 1.25× for all four
+machines, with no relief of sustained static loads. Examine stowed geometry
+against a 760 mm assumed doorway, reserving 50 mm on each side for registration
+and guards. Compare a conventional fixed transverse rail covering ±345 mm
+with a 60 mm bearing block to the folding links. A nested or shared moving
+cross stage would be a new machine. Retain that as a cost risk. Select a
+provisional architecture for contact tests using pass counts, packaging,
+bearing margins and availability. Keep ratings explicit and verify against
+a component-constrained revision later.

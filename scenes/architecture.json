@@ -1,0 +1,4 @@
+{
+  "common": {"model":"architecture","mode":"M","evidence":"analytical","revision":"direct"},
+  "grid": {"task":["vacuum","swiffer","counter","load","unload","door","rack","sink","fold"],"stress":[false,true],"design":["aha","twin","boom","serial"]}
+}
