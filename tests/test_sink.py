@@ -36,3 +36,9 @@ class SinkTest(unittest.TestCase):
             r.sample(sink.RINSE,np.eye(3),[0,0],.005,"rinse")
         self.assertGreater(r.score()[1],.1)
         self.assertLess(r.score()[1],.3)
+
+    def test_limited_loaded_descent(self):
+        for c in expand(json.loads((ROOT/"scenes/deepbrush.json").read_text())):
+            path,when=sink.trajectory(c)
+            speeds=np.diff(path.values[:,2])*1.875/np.diff(path.t)
+            self.assertLessEqual(-min(speeds[2:]),.110001)

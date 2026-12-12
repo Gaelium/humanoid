@@ -911,3 +911,48 @@ at +24, +28 and +32 mm in both sizes. Also repeat two passes at +24 with
 ratio 40. Retain all coverage and peak gates. One pass halves brushing
 time. Check total qualified path per face. A more favorable solver
 result alone cannot establish physical grip. Keep all default tests.
+
+## F10a · 2026-12-12, stand, trigger, stroke and parking
+
+Initial upright stand trials use the F1 heads and unrestrained pole.
+Both arms begin 90 mm away with open jaws. Compare a bare pole resting
+at a 0.13 rad forward pitch limit against a shallow forward lean on a
+separate storage rail. These are two possible parking geometries of
+the same simulated tool. Measure the real travel stop, equilibrium and
+grasp clearance before assuming either works. Give the unsupported tool
+one second to settle before approach and at least two seconds after the
+hands retreat. No hidden locks or moving tool targets. The vacuum has a
+spring-return trigger at the upper station activated by one closing jaw.
+Check physical switch travel during the entire stroke and return to off.
+Keep the mop head passive. Use a 420 mm separation with the upper hand
+on the right. Lower the tool, drive the F1 maneuver, restore heading and
+home lane, raise and release. Show the storage fixture and any swivel aid
+separately. Assume cordless for the trigger screen.
+
+Start with the 32 mm stick at 5 and 15 N across a 4 mm vertical seam
+and a 23 mm free-swivel mop at 5 N on level floor. Require two-sided
+grasp in each hand, ≤10 mm initial station error and drift, no ≥50 ms
+missing grip during transport, ≥98% skid support, and all F1 qualified
+reach, speed, traction, alignment, duty and stability gates. Report the
+stroke, return to the lane and post-release settling separately. Require
+a pressed trigger for ≥99% of the active vacuum stroke and <0.5 mm
+depression after release. Bound final head offset by 30 mm, heading
+by 10°, shaft pitch error by 0.04 rad and speed of the free upper
+station by 20 mm/s. Require ≥70 mm hand retreat and no residual contact.
+Any collision, drift or stand failure is a failed sequence. Compare
+against the prepared-start record at the same drag. Use side view and
+grip inset. Log trigger travel and final head and hand offsets.
+
+### F9d · 2026-12-12, deeper brush travel at restricted descent speed
+
+At +32 mm both two-pass low-friction tests cleared all first gates.
+One pass missed coverage on the lighter disc. Keep two full down/up
+passes. Add the stopping-study limit of 120 mm/s loaded descent speed.
+Command 110 mm/s or less on downward legs after pickup, and measure
+actual descent during the carry. Compare rim clearance above the brush
+axis at 70/50/43/38 mm with the same two masses and both frictions. Use
+the unchanged contact ratio of 8. Preserve the first coverage threshold
+and additionally report the proportion above 90% for brushing and rinse.
+Deeper travel must leave both jaws and the palm clear. A higher proxy
+score says nothing about actual washing. Record the leading result and
+recheck on the finer timestep. Later add a valve interaction.

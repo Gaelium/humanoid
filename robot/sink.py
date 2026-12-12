@@ -27,6 +27,8 @@ def trajectory(c):
     rows=[[0,*(DIRTY+[0,0,z+.08])],[1.,*(DIRTY+[0,0,z])],[1.50,*(DIRTY+[0,0,z])]]
     when={}
     def move(dt,target,name=None):
+        if c.get("descent") and target[2]<rows[-1][3]:
+            dt=max(dt,math.ceil(1.875*(rows[-1][3]-target[2])/c["descent"]*100.)/100.)
         rows.append([round(rows[-1][0]+dt,6),*target])
         if name:
             when[name]=rows[-1][0]
@@ -187,6 +189,7 @@ def solve(c,row,capture=None):
     level_samples=np.zeros(2)
     wet=0
     gap=0
+    peak_descent=0.
     peak_drain=0
     stage=None
     first_other=None
@@ -213,10 +216,11 @@ def solve(c,row,capture=None):
             if any((a==item and g in target) or (g==item and a in target) for a,g in v.contact.geom):
                 landed=True
                 impact=incoming
-        if when["wash"]-.3<=t<=when["wash_end"]+.3:
-            loads=brush_forces()
-            peak_t[loads>fast]=t
-            fast=np.maximum(fast,loads)
+        if 1.50<t<when["release"]:
+            peak_descent=max(peak_descent,-v.joint("blift").qvel[0])
+        loads=brush_forces()
+        peak_t[loads>fast]=t
+        fast=np.maximum(fast,loads)
         if i%n:
             continue
         if v.time<t or not np.all(np.isfinite(v.qpos)):
@@ -286,6 +290,8 @@ def solve(c,row,capture=None):
                     cams,[("Front rail","front","N",15),("Back rail","rear","N",15),
                      ("Brush proxy","wash","%",None),("Rinse proxy","rinse","%",None)],stage.capitalize())
             frame+=1
+    if c.get("descent"):
+        mon.flag("descent",peak_descent>.12)
     ratio=2*b.d.squeeze*c["mu"]/(c["mass"]*9.81)
     brush,covered=seen.score()
     for k,flag in (("acquire",not grip),("lift",lift<.13),("wash",min(brush)<.75),
@@ -297,5 +303,5 @@ def solve(c,row,capture=None):
                placement_gap_samples=gap,retreat_mm=clearance*1000,grip_ratio=ratio,
                wash=brush,rinse=covered,brush_peak_N=np.maximum(peaks,fast),
                brush_sampled_N=peaks,brush_peak_s=peak_t,slip_s=slip_at,slip_vector_mm=slip_pose*1000,brush_contact=contact_samples/max(1,wet),
-               pressure_fraction=level_samples/max(1,wet),drain_mps=peak_drain,unintended=first_other,
+               pressure_fraction=level_samples/max(1,wet),drain_mps=peak_drain,descent_mps=peak_descent,unintended=first_other,
                duration_s=path.duration,cell_count=len(seen.cells)))
