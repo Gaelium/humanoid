@@ -2760,3 +2760,27 @@ stoppage on persistent, absent and missing-switch faults. Keep all
 position, contact, travel and parking gates. Record actual retry
 counts and initial force curves. Repeat on a fresh holdout only
 if the ordinary and fault trials pass their respective checks.
+
+### F17g · 2026-12-12 · move both stations to clear the front rim
+
+The F17f M trial on seed 39067 touched the basin front at 35.12 s
+during the rinse descent. Front inside x = 277 mm gives nominal
+clearance of only 3 mm for radius 120 mm at x = 400 mm. Idle
+brushes start at x = 529 mm, nominal clearance 9 mm. Increase
+those clearances together to 20 mm. Move the spray and its motion
+to x = 417 mm and the rails, mounts and wash motion to x = 693 mm.
+Keep the exposure mask tied to the physical emitter. Nominal rear
+clearance during washing becomes 40 mm. Preserve both cycles and
+all timing and instrument limits.
+
+Use 39067, 39000, 39001, 39002 from F17f, each original and changed,
+M/E/A. Retain all F17f criteria. Also require conservative ≥8 mm
+clearance at the physics rate between the projected disc and both
+rims at low height, plus the full idle brush during rinse. The
+8 mm allowance covers the observed 4.6 mm grip slip on 39067 plus
+about 3 mm of fixture setting error. Below 813 mm at the lowest
+disc point, within 20 mm of the rim, check both x extremes using
+the actual tilted cylinder. Sample over transfer between the two
+trays. Require at least one low sample each at wash and rinse.
+Plot new clearances and compare the original flags with and without
+the new screen. Avoid any new hardware claim from the proxy.

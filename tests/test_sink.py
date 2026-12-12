@@ -116,3 +116,20 @@ class SinkTest(unittest.TestCase):
         self.assertAlmostEqual(m.body("rail1").mass[0],.111*.46)
         self.assertAlmostEqual(m.geom("rail1").solref[0],.009)
         self.assertAlmostEqual(m.geom("ceramic").solref[0],.005)
+
+    def test_clearance_is_for_the_entire_rotated_disc(self):
+        from scripts.rinse_space import spacing
+        a,b=expand(spacing())[:2]
+        self.assertAlmostEqual(sink.projection(.120,.006,0.),.120)
+        self.assertAlmostEqual(sink.projection(.120,.006,-1.),.006)
+        self.assertAlmostEqual(sink.projection(.120,.006,.60),.0996)
+        for case in (a,b):
+            _,m,v,xml,p,w=sink.build(case)
+            r,n=sink.stations(case)
+            self.assertAlmostEqual(v.geom("rail1").xpos[0],r[0])
+            for tag in ("spray1","fan-1"):
+                self.assertAlmostEqual(v.geom(tag).xpos[0],n[0])
+            self.assertAlmostEqual(p.at(w["wash"])[0][0],r[0])
+            self.assertAlmostEqual(p.at(w["rinse"])[0][0],n[0])
+        self.assertAlmostEqual(n[0]-.120-.277,.020)
+        self.assertAlmostEqual(r[0]-sink.LENGTH-sink.BRUSH_RADIUS-n[0]-.120,.020)

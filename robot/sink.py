@@ -25,7 +25,17 @@ def drain_tray(c):
     return CLEAN-[0,0,c.get("tray_drop",0.)]
 
 
+def stations(c):
+    return (RAIL+np.array([c.get("rail_shift",0.),0.,0.]),
+            RINSE+np.array([c.get("rinse_shift",0.),0.,0.]))
+
+
+def projection(radius,half,component):
+    return radius*math.sqrt(max(0.,1.-component**2))+half*abs(component)
+
+
 def trajectory(c):
+    rail,rinse=stations(c)
     dest=drain_tray(c)
     r=c["radius"]
     lip=c.get("lip",PAD_LIP)
@@ -45,21 +55,21 @@ def trajectory(c):
             when[name]=rows[-1][0]
     lift=DIRTY[2]+z+.148
     move(1.95,[*rows[-1][1:3],lift],"lift")
-    move(3.25,[RAIL[0],0,lift])
-    upper=RAIL+[0,0,.04+z]
-    lower=RAIL+[0,0,lip+c.get("top_gap",.070)]
+    move(3.25,[rail[0],0,lift])
+    upper=rail+[0,0,.04+z]
+    lower=rail+[0,0,lip+c.get("top_gap",.070)]
     move(1.8,upper,"wash")
     for _ in range(c.get("cycles",2)):
         move(2.86,lower)
         move(2.86,upper)
     when["wash_end"]=rows[-1][0]
-    move(1.8,[RAIL[0],0,lift])
-    move(2.8,[RINSE[0],0,lift])
-    move(1.8,RINSE+[0,0,z+.04],"rinse")
-    move(3.05,RINSE+[0,0,lip+.044])
-    move(3.05,RINSE+[0,0,z+.04],"drain")
-    move(1.2,RINSE+[0,0,z+.04],"drain_end")
-    move(1.8,[RINSE[0],0,lift])
+    move(1.8,[rail[0],0,lift])
+    move(2.8,[rinse[0],0,lift])
+    move(1.8,rinse+[0,0,z+.04],"rinse")
+    move(3.05,rinse+[0,0,lip+.044])
+    move(3.05,rinse+[0,0,z+.04],"drain")
+    move(1.2,rinse+[0,0,z+.04],"drain_end")
+    move(1.8,[rinse[0],0,lift])
     move(3.2,[dest[0],dest[1],lift],"lower")
     move(2.,dest+[0,0,z])
     move(.19,dest+[0,0,z],"release")
@@ -71,6 +81,9 @@ def trajectory(c):
 
 def basin(c):
     # All wet-side furniture is stationary. The brush geoms alone slide outwards.
+    rail,rinse=stations(c)
+    mount_x=".665" if rail[0]==RAIL[0] else rail[0]
+    spray_x=".4" if rinse[0]==RINSE[0] else rinse[0]
     parts=[]
     h=(drain_tray(c)[2]-.042)/2
     for name,xyz,size in [
@@ -90,7 +103,7 @@ def basin(c):
         scale=c.get("slider_scale",1.)
         local=f' solref="{c["bristle_s"]} 1"' if "bristle_s" in c else ""
         parts.append(f"""
-          <body name="{name}" pos="{vec(RAIL+[0,face,0])}">
+          <body name="{name}" pos="{vec(rail+[0,face,0])}">
             <joint name="{name}" type="slide" axis="0 {side} 0" range="0 .032"
                    stiffness="{rate}" damping="4" frictionloss=".04"/>
             <geom name="{name}" type="capsule" size="{BRUSH_RADIUS}" mass="{.073*scale}"{local}
@@ -99,9 +112,9 @@ def basin(c):
             <geom name="slider{side}" type="box" size=".125 .006 .011" mass="{.038*scale}"
                   pos="0 {side*.018} 0" rgba="{DARK}"/>
           </body>
-          <geom name="mount{side}" type="box" size=".135 .029 .020" pos=".665 {side*.111} .78" rgba="{METAL}"/>
-          <geom name="spray{side}" type="box" size=".089 .021 .014" pos=".4 {side*.118} .79" rgba="{GREEN}"/>
-          <geom name="fan{side}" type="box" size=".124 .048 .016" pos=".4 {side*.049} .78"
+          <geom name="mount{side}" type="box" size=".135 .029 .020" pos="{mount_x} {side*.111} .78" rgba="{METAL}"/>
+          <geom name="spray{side}" type="box" size=".089 .021 .014" pos="{spray_x} {side*.118} .79" rgba="{GREEN}"/>
+          <geom name="fan{side}" type="box" size=".124 .048 .016" pos="{spray_x} {side*.049} .78"
                 contype="0" conaffinity="0" rgba=".22 .7 .98 .22"/>
         """)
     if c.get("valve"):
@@ -168,7 +181,8 @@ def disc_grid(radius):
 
 class Exposure:
     """Upper bound on possible bristle path and spray dwell, on the actual plate pose."""
-    def __init__(self,r):
+    def __init__(self,r,c=None):
+        self.rail,self.nozzle=stations(c or {})
         self.cells=disc_grid(r)
         self.wash=np.zeros((2,len(self.cells)))
         self.rinse=np.zeros(len(self.cells))
@@ -184,14 +198,14 @@ class Exposure:
         if active=="wash" and self.previous is not None:
             # Relative motion in the plane of the brush. Both shoes translate only in y.
             travel=np.hypot(x-self.previous[:,0],z-self.previous[:,2])
-            possible=(abs(x-RAIL[0])<=LENGTH)&(abs(z-RAIL[2])<=BRUSH_RADIUS)
+            possible=(abs(x-self.rail[0])<=LENGTH)&(abs(z-RAIL[2])<=BRUSH_RADIUS)
             for i,f in enumerate(load):
                 if 1.<=f<=8.:
                     self.wash[i,possible]+=travel[possible]
         if active=="rinse":
             # Omit the region obscured by the gripper and assume symmetric fans.
             shield=(abs(self.cells[:,0])<.035)&(self.cells[:,2]>self.r-.04)
-            self.rinse[(abs(x-RINSE[0])<=.124)&(abs(z-RINSE[2])<=.016)&(abs(y)<.070)&~shield]+=dt
+            self.rinse[(abs(x-self.nozzle[0])<=.124)&(abs(z-RINSE[2])<=.016)&(abs(y)<.070)&~shield]+=dt
         self.previous=coords
 
 
@@ -244,6 +258,7 @@ def solve(c,row,capture=None):
     sensor=None
     if live:
         command={k:c[k] for k in ("lip","cycles","tray_drop","top_gap","descent","inspect","sidebar")}
+        command.update({k:c[k] for k in ("rail_shift","rinse_shift") if k in c})
         if c["mode"]=="A":
             sensor=depth.Synthetic(CAMERA,c["seed"],blind=c.get("blind",0))
             seen,errors=observe(sensor,m,v,DIRTY,drain_tray(command))
@@ -284,7 +299,14 @@ def solve(c,row,capture=None):
         stream=valve_motion(command,when)
         fans=[m.geom(f"fan{s}") for s in (1,-1)]
     radius=c["radius"]
-    seen=Exposure(radius)
+    seen=Exposure(radius,c)
+    corridor=c.get("station_check")
+    if corridor:
+        rail_edge=stations(c)[0][0]-LENGTH-BRUSH_RADIUS
+        plate_geom=v.geom("ceramic")
+        half=c["thickness"]/2
+        clearance=[1.,1.,1.]
+        ticks=[0,0]
     now=None
     n=round(.005/b.dt)
     wrench=np.zeros(6)
@@ -346,6 +368,16 @@ def solve(c,row,capture=None):
                     return
         incoming=abs(v.joint("plate").qvel[2])
         mj.mj_step(m,v)
+        if corridor and when["lift"]<t<when["lower"]:
+            x,_,z=plate_geom.xpos
+            if z-projection(radius,half,plate_geom.xmat[8])<.813:
+                width=projection(radius,half,plate_geom.xmat[2])
+                clearance[0]=min(clearance[0],x-width-.277)
+                clearance[1]=min(clearance[1],.853-x-width)
+                is_rinse=t>.5*(when["wash_end"]+when["rinse"])
+                ticks[int(is_rinse)]+=1
+                if is_rinse:
+                    clearance[2]=min(clearance[2],rail_edge-x-width)
         if t>=when["lower"] and not landed:
             if any((a==item and g in target) or (g==item and a in target) for a,g in v.contact.geom):
                 landed=True
@@ -381,6 +413,8 @@ def solve(c,row,capture=None):
             return
         stage=phase(t,when)
         pairs=mon.sample(t,n*b.dt,allowed)
+        if corridor:
+            mon.flag("corridor",min(clearance)<.008)
         forces=np.zeros(2)
         others=set()
         held=set()
@@ -453,6 +487,9 @@ def solve(c,row,capture=None):
                           rinse=covered*100,slip=slip*1000,x=xyz[0],y=xyz[1],z=xyz[2]),
                     cams,[*labels,("Brush proxy","wash","%",None),("Rinse proxy","rinse","%",None)],stage.capitalize())
             frame+=1
+    if corridor:
+        checks.update(corridor_mm=1000*np.asarray(clearance),low_ticks=ticks)
+        mon.flag("corridor",min(ticks)==0)
     if record:
         checks.update(rail_at_peak=1000*strike,**brush_transient(history,b.dt))
     if live:
