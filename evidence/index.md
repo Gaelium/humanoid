@@ -522,3 +522,17 @@ for the finer clock and seriesface 0, 6 and 12 for compression.
 All six interrupted starts in seriesarm remain in the ledger.
 For context only, armfilm 2 and 3 at 10.20 s use the earlier
 actuator. No matching F34 release video yet.
+
+### F28c–d · assisted common-hand comparison
+
+[Paired counts and source shards](unified.md) · [2,100 attempts](unified.csv)
+· [Extreme clearances and guide loads](figures/unified.svg).
+Run `python -m scripts.unified_report`. Each route supplies
+100 reference, 100 delayed and 100 camera commands. See
+unifiedstick 295 for the tightest housing, unifiedload 207 for
+the peak end-stop force and unifiedload 51 for time on the stop.
+Keep 20 interrupted starts. For the camera veto replay
+`unifiedload-0200-04bdd509`. The eight sizesight diagnostics
+store per-frame residuals, indexed to the original IDs. None
+increases the sample size. No F28c original film. Armfilm 3
+shows a related development command only.

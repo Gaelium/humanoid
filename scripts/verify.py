@@ -175,6 +175,7 @@ def verify(media=False, tracked=False):
     for name,batches in [("kitchen","padeval padcheck loadcheck unloadcheck washcheck washview"),
                          ("grip","pinchgrid pinchedge pinchfilm catchgrid catchcpu catchtight catchrepeat singulate"),
                          ("layer","layerretry layergrid layerdrag"),
+                         ("unified","unifiedstick unifiedlevel unifiedbevel unifiedpad unifiedload unifiedunload unifiedsink"),
                          ("series","seriesprobe seriesrate seriesstep seriesarm seriesopen openstep seriesface"),
                          ("rack","packten packfourteen jawfree jawcurrent jawtime jawplan jawtouch jawrefine jawclock jawslow jawwork rimrate rimlight rimstep rimbound"),
                          ("pendulum","motordrop motorfit motortrack"),

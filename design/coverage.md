@@ -104,3 +104,14 @@ the longer motorized wrist.
 | Match an output under known gravity | [F33](../evidence/pendulum.md) load-dependent fit passed 19/24 drops | Repeat on the proposed motor, with actual coupled racks and external measurement |
 | Control loaded release | [F34a–e](../evidence/series.md) passed 30/40 loaded starts at the selected closing speed | Repeat trigger deadline and wet release with the same opening slew, check integration and contact geometry |
 | Common rack and spring | [Hub requirements](transmission.md) retain the long backing and 14 mm alternative | Check lost motion, actual force curve, centered guide, envelope, cost, power and fabric lift on this drive |
+
+### Paired reference, feedback and camera results
+
+[F28c–d](../evidence/unified.md) gives 100 fresh starts on each
+of seven surveyed routes for the earlier assisted R8 hand.
+One load stopped for a plate-size veto after the rack moved.
+The minimum sampled housing gap was 7.142 mm. Up to 45.174 s
+on the transverse stop motivates the secondary spring test.
+These cases exclude actual motor packaging, the new transmission,
+unseen homes and ordinary kitchen rest poses. Still require a
+fresh qualification on the final assembly.

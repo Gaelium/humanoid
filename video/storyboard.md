@@ -483,3 +483,16 @@ open. Missing footage includes an uninterrupted loaded
 spring-driven trial and an independent slow-motion bench
 view with a calibrated gap scale. A 20 Hz video cannot resolve
 the contact spike.
+
+### F28c–d · stop with a rack extended
+
+Show [the seven matched routes](../evidence/figures/unified.svg)
+as the *earlier assisted hand*. Armfilm 3 at 10.20 s illustrates
+the wrist revision in development. No measured motor implied.
+Cut to a height trace at unifiedload 200, rack extended at
+35.465 s. The two rejected observations are 212.961 and
+212.985 mm, while the simulated rim is at 219.588 mm. Narrate
+the two size vetoes and the unfinished cycle. Show the 99/100
+camera load count and 94.6–99.8% interval alongside 100/100 for
+each matched reference mode. No original stopped-trial footage
+yet. Label a future reconstruction as a replay.

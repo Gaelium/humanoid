@@ -477,3 +477,17 @@ overspeed at 0.5 ms. At 0.25 ms all four F34d wash repeats
 passed. Check narrow-phase contact depth and step refinement
 before assigning a mechanical cause. Include the entire
 failed-contact interval when comparing controller changes.
+
+### F28c–d · what one surveyed setup can hide
+
+In [700 paired starts](../evidence/unified.md) on the earlier
+direct-force design both reference and delayed controls
+completed all starts. Camera operation cleared 696 on first
+observations and three after a repeat image. The sole veto
+stopped a load before transfer. Matched replays show a 6.6 mm
+camera underestimate versus a 0.41 mm plate settling offset.
+Loading 99/100 has Wilson 95% limits 94.6–99.8%. Even 100/100
+has a 96.3% lower limit. Compare the complete stop loads with
+the later secondary springs. The seven scenes share surveyed
+geometry and aids. These counts cannot qualify the motorized
+hand or generalize across unseen kitchens.

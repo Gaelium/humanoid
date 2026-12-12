@@ -743,3 +743,26 @@ projected 10.118 GB, normal room 72.521 GB and soft room
 6.888 GB, .venv 0.456 GB, evidence 0.086 GB and Git 0.039 GB.
 No cleanup. Next 12 rigid cases reserve 0.051 GB. Next 24
 CUDA comparisons reserve 2.051 GB.
+
+## M28c–d · frozen assisted-hand evaluation completed
+
+[700 matched starts](evidence/unified.md) from the earlier
+direct-effort revision. Reference and delayed commands passed
+700/700 each. Camera passed 696/700 immediately, three on a
+second image, and one load stopped. Replayed the stop exactly.
+All eight diagnostic repeats matched. The camera underestimated
+rim height by about 6.6 mm. Neither motor feasibility nor
+unseen environments were tested in this series. Use the later
+secondary guide spring and M34 progressive grip as working
+hypotheses. Preserve the physical tests in the hub plan.
+
+20,841 indexed attempts including 20 new interrupted starts.
+174 CPU tests and 17 isolated checks passed. Regenerated the
+clearance plot and verified armfilm 2 and 3 and both traces
+at 10.20 s. No cleanup. Current and peak 7.497 GB, projected
+12.119 GB, normal room 72.503 GB, soft room 92.503 GB and free
+drive 307.96 GB. .local 6.901 GB, .venv 0.456 GB, evidence
+0.088 GB, Git 0.041 GB. The GPU guard halted spreadstep at
+18/21. Resumed the same cases from a fresh process. Next
+24 CUDA tests reserve 2.051 GB. Next 240 rigid trials reserve
+0.058 GB. Wet contact and cloth convergence still open.
