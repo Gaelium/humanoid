@@ -71,3 +71,16 @@ class FoldCheck(unittest.TestCase):
             np.testing.assert_allclose(x,[a,a,b,b,d,d])
             self.assertAlmostEqual(q[-1,1,0]-q[-1,0,0]-2*tips(c)[0].support[0],c.get("release_gap",.048))
             self.assertTrue(check(c)["feasible"])
+
+    def test_deposit_and_partial_withdrawal(self):
+        from scripts.controlled_fold import cases
+        designs=list(cases())
+        self.assertEqual(len(designs),22)
+        for row in designs[:11]:
+            c=fold_settings()|row
+            w=times(c)
+            q=request(c,[1.87,3.05,w["down"],w["retreat"]])
+            center=q[:,:2,0].mean(axis=1)
+            self.assertAlmostEqual(center[-1]-center[-2],c["release_shift"])
+            self.assertAlmostEqual(q[-1,0,2]-tips(c)[0].support[2]-.003,c["release_height"])
+            self.assertTrue(check(c)["feasible"])

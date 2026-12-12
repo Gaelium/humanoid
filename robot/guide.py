@@ -20,7 +20,8 @@ def advance(clock:wp.array(dtype=int),dt:float,refs:wp.array2d(dtype=wp.vec3),
             angles:wp.array(dtype=wp.vec2),half:wp.array(dtype=wp.vec3),spring:wp.array(dtype=float),
             mu:wp.array(dtype=float),rig:wp.vec4,limit:wp.vec4,torque:float,stop:float,
             force:wp.array(dtype=wp.vec3),moment:wp.array(dtype=wp.vec3),
-            peak:wp.array(dtype=float),high:wp.array(dtype=float)):
+            peak:wp.array(dtype=float),high:wp.array(dtype=float),
+            reflected:float,journal:wp.array2d(dtype=float)):
     pair=wp.tid()
     i=2*pair
     j=clock[0]
@@ -28,11 +29,15 @@ def advance(clock:wp.array(dtype=int),dt:float,refs:wp.array2d(dtype=wp.vec3),
     gap=about_z(wp.vec3(centers[i+1]-centers[i]),-yaw)[0]-half[i][0]-half[i+1][0]
     rate=about_z(vel[i+1]-vel[i],-yaw)[0]
     wp.atomic_max(high,10,.5*wp.abs(rate))
+    if journal.shape[0]>1:
+        journal[j,pair]=.5*rate
     # Shared compliant mechanical stop, acting on the carriers and not the sheet.
     repel=float(0.)
     if gap<stop:
         repel=wp.max(0.,(stop-gap)*100000.-95.*rate)
         wp.atomic_max(high,4,stop-gap)
+    first=wp.vec3()
+    second=wp.vec3()
     for local in range(2):
         k=i+local
         side=wp.where(local==0,-1.,1.)
@@ -76,7 +81,22 @@ def advance(clock:wp.array(dtype=int),dt:float,refs:wp.array2d(dtype=wp.vec3),
             wp.atomic_max(peak,3,wp.abs(motor))
             wp.atomic_max(peak,4,wp.abs(omega))
             wp.atomic_add(high,9,dt*wp.abs(motor*omega))
-        v=vel[k]+(dt/mass)*total
+        if local==0:
+            first=total
+        else:
+            second=total
+    # Reflect transmission inertia into opening only. Keep gravity, vertical
+    # travel and common palm motion at the actual payload mass.
+    change=wp.vec3()
+    if reflected>0.:
+        difference=about_z(second-first,-yaw)[0]
+        correction=.5*reflected/(rig[0]+reflected)*difference
+        change=about_z(wp.vec3(correction,0.,0.),yaw)
+    for side_index in range(2):
+        k=i+side_index
+        net=wp.where(side_index==0,first+change,second-change)
+        v=vel[k]+(dt/rig[0])*net
+        omega=spin[k]
         if wp.isfinite(v) and wp.isfinite(omega) and wp.length(v)<1. and wp.abs(omega)<100.:
             vel[k]=v
             centers[k]+=wp.float64(dt)*wp.vec3d(v)
@@ -134,11 +154,15 @@ class Guided(Operator):
         self.area=wp.array(area,dtype=float)
         self.slip=wp.zeros((len(ids),count),dtype=wp.vec3)
         self.log=wp.zeros(self.signals.shape if c.get("task")=="pinch" else (1,1),dtype=wp.vec4)
+        self.journal=wp.zeros((len(v),count//2) if c.get("speed_trace") else (1,1),dtype=float)
+        self.reflected=c.get("reflected_kg",0.)
+        if self.reflected<0.:
+            raise ValueError("Negative reflected mass")
         self.follow=wp.zeros((len(ids),count),dtype=float)
 
     def reset(self,s):
         self.center.assign(self.initial)
-        for x in (self.vel,self.spin,self.rotation,self.force,self.moment,self.peak,self.high,self.signals,self.slip,self.log,self.follow):
+        for x in (self.vel,self.spin,self.rotation,self.force,self.moment,self.peak,self.high,self.signals,self.slip,self.log,self.follow,self.journal):
             x.zero_()
 
     def before(self,s,i):
@@ -154,7 +178,7 @@ class Guided(Operator):
         wp.launch(advance,len(self.tips)//2,inputs=[s.clock,s.dt,self.refs,self.rates,self.effort,self.center,
                   self.vel,self.spin,self.rotation,self.drive,self.angle,self.hull,self.spring,self.mu,
                   self.rig,self.limit,self.c.get("torque",.024),self.c.get("stop",.0005),
-                  self.force,self.moment,self.peak,self.high])
+                  self.force,self.moment,self.peak,self.high,self.reflected,self.journal])
 
     def poses(self):
         a=self.rotation.numpy().astype(float)*.5
@@ -167,6 +191,13 @@ class Guided(Operator):
             m.update(interface=interface(journal[:,-2:],s.dt))
             if journal.shape[1]>2:
                 m.update(lower_interface=interface(journal[:,:-2],s.dt))
+        if self.journal.shape[0]>1:
+            j=self.journal.numpy()
+            peak=np.max(abs(j),axis=0)
+            m.update(jaw_peak_ms=np.argmax(abs(j),axis=0)*s.dt*1000,
+                     peak_pair_mm_s=peak*1000,excess_ms=(abs(j)>.04).sum(axis=0)*s.dt*1000)
+            if self.c.get("speed_gate") and np.any(peak>.040):
+                events.append("jaw_speed")
         high=self.high.numpy()
         peak=self.peak.numpy()
         if high[3] or high[0]>self.c["radius"]+.0005:

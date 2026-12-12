@@ -155,6 +155,31 @@ class ForceTests(unittest.TestCase):
                               "initial_load_fraction"),(2.,12.7,1270.,.375,.75)):
             np.testing.assert_allclose(out[key],[value,0.])
 
+    def test_transmission_inertia_is_differential(self):
+        import warp as wp
+        from robot.guide import Guided
+        from robot.shell import Shell
+        from robot.fingers import fabric
+        from scripts.grip_shells import setup
+        with wp.ScopedDevice("cpu"):
+            c=dict(setup(),mesh=[7,5],size=[.06,.04],duration=.01,gripper="round",
+                   reflected_kg=.04,speed_trace=True)
+            sheet,x,n=fabric(c)
+            for angle in (0.,.60):
+                for loading,active_mass in (([1.,1.],.109),([-1.,1.],.149)):
+                    yaw=np.repeat(angle,2)
+                    s=Shell(c,sheet,x)
+                    hand=Guided(c,s,n,yaw=yaw)
+                    s.prepare(1,[hand])
+                    # Both centers at rest, no drive force, no contact, common or opposed external force.
+                    axis=np.array([np.cos(angle),np.sin(angle),0.])
+                    force=np.outer(loading,axis)
+                    hand.force.assign(force)
+                    hand.after(s,0)
+                    expected=force/active_mass*c["dt"]
+                    np.testing.assert_allclose(hand.vel.numpy(),expected,rtol=2.e-5,atol=2.e-8)
+                    np.testing.assert_allclose(hand.center.numpy()-hand.initial,expected*c["dt"],rtol=.001,atol=1.e-10)
+
     def test_skew_edge_contact(self):
         import warp as wp
         from robot.self_touch import SelfTouch

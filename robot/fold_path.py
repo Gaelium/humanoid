@@ -40,6 +40,7 @@ def request(c,t):
     # Pay in part of the initially flat length while raising the edge.
     # This leaves the requested final x independent of the lift compensation.
     feed=c.get("feed",0.)*lift*(1.-fold)
+    feed+=c.get("release_shift",0.)*release
     peak=c.get("height",length*.44)
     high=c.get("release_height",.018)
     arc=.068*lift+(peak-.068)*enter+(high-peak)*exit_+.103*leave

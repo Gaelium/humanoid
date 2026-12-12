@@ -2826,3 +2826,31 @@ distribution. Repeat M, E and A without changes and enforce all
 F17g limits, in particular 8 mm geometric margin and the original
 force and 60 s gates. Show the minima per size and paired outcomes.
 Keep the earlier and in-progress washmass observations separate.
+
+### F24c · 2026-12-12 · contact migration during withdrawal
+
+On the 240 × 320 mm bare-table article the 56 mm infeed cut
+stationary drift to 3.15 mm at the wide R8 nose. During release
+the hem moved along the forward finger. It then landed 58 mm
+beyond its mate. On the locked wheel, reducing the gap alone made
+the positional result worse. Setting down 24 mm short with a
+14 mm release gap left only 83.3% of nodes across the line, under
+the original 85% threshold. Keep that failure. Measure the effect
+of release gap and placement independently, then release lower
+and withdraw the hand along x while opening.
+
+Use F24b first with the round nose, then fixed cylinder. Eleven
+cases per shape. At the F24b short landing add the 40 g reflected
+inertia of the jaw drive in the differential axis alone, then raise
+effective damping from 31 to 58 N s/m. No increase in motor force.
+With both changes compare all six 14/48 mm opening and 0/12/24 mm
+short placement combinations, counting the shared case once. At
+48 mm opening and 12 mm short, include a 2 × 2 of setdown height
+18 or 9 mm and 0 or 18 mm backward palm translation synchronized
+with opening. The backward palm motion nearly cancels forward jaw
+travel. Count the shared 18 mm, zero shift control only once.
+Keep the same angular, linear and contact limits. Now include
+actual differential jaw speed over 40 mm/s in the outcome in
+addition to all F24a gates. Report time over the limit by pair,
+peak timing, patch drift, edge motion, overlap and stricter
+alignment. Never reinterpret F24b without its original gates.
