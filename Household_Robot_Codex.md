@@ -99,3 +99,29 @@ Implement and test a shared storage check before starting large jobs. Measure in
 - Maintain a tracked STATUS.md with the best design, outstanding failures, evidence references, storage usage, test results and next experiment. Push it with each milestone. Resume from the brief and STATUS.md after interruptions.
 
 Set up the repository, evidence plan, run logger and storage checks, then begin the tool-force and workspace experiments. Run, measure, diagnose, redesign and repeat. Preserve regressions across all chores as the platform evolves. Do not stop at a concept, one successful run or an attractive render. If physical measurements or hardware become indispensable, finish independent work and give a prioritized bench-test plan. Identify the cheapest experiment that could disprove the design before recommending a full build.
+
+## Amendment of 2026-12-12 · GPU acceleration and simulation fidelity
+
+Use the laptop's NVIDIA RTX 4070 Laptop GPU for local simulation,
+training, inference and rendering. Request elevated execution for
+device access where needed. Diagnose GPU visibility, driver and CUDA
+compatibility and available VRAM. Install open-source dependencies
+only in isolated project environments. Preserve the existing system
+configuration and ask before modifying drivers, kernel settings or
+global packages.
+
+Evaluate MuJoCo Warp, NVIDIA Warp and other suitable GPU physics
+engines. Verify GPU execution and benchmark utilization, throughput,
+numerical stability and memory against the existing CPU implementation.
+Use the accelerator aggressively within its actual thermal and memory
+limits. Preserve CPU fallbacks, previous evidence, reproducibility and
+the original storage budget. If blocked, identify the exact restriction
+and minimum enabling steps while continuing independent work.
+
+Prioritize the visibly unrealistic laundry simulation. Investigate
+higher-resolution deformable meshes, bending, stretching, friction,
+self-collision, folds, wrinkles, grasp and release. Evaluate dedicated
+cloth and hybrid solvers where useful. Test convergence and validate
+material behavior against physical measurements where available.
+Visual plausibility alone cannot establish mechanical feasibility.
+All original objectives, permissions and safety constraints remain.

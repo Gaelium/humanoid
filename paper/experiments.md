@@ -1823,3 +1823,22 @@ placement and coverage limits. Do not relabel the existing F15b
 holdout. If the retimed pilot passes, use a new holdout. Sample
 each physics step and count all stops. Show worst cases and
 distributions before and after the timing change.
+
+### F17b · 2026-12-12 · registered sink repeats
+
+All 18 ordinary pilots passed. Two missing views, an occupied
+destination or a missing valve contact stopped the cycle. A single
+lost view recovered. Freeze F17a on 28000–28099, 50 of each mass,
+with the same three modes, metrics and hard limits. Report all 300
+cycles with paired attribution, retries and Wilson intervals. Show
+coverage on the worse face by size. Capture a near-median A stroke
+and the interrupted valve cycle from the fault group.
+
+### F15d · 2026-12-12 · slower pad assessment
+
+The new speed gate failed on all 15 earlier pilots at 1 s and none at
+1.7 s. Freeze the latter on 29000–29099, M/E/A, identical physical
+starts and same F15b distribution, retaining all F15c gates and
+counting every trial. Show coverage versus worst downward speed,
+placement and cup clearance, with Wilson intervals by mode. Select
+the A case nearest median coverage and pair with the earlier fault.

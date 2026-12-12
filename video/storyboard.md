@@ -192,3 +192,12 @@ The final image is taken at 41.7 s. “The camera kept rejecting an
 apparently parked tool. Left alone, the head kept sliding until the
 handle fell. A low stop gave us somewhere to seat it.” Keep the
 two-minute test graph on screen with the stiction caveat.
+
+### F15d and F17b
+
+Follow the raised grip and pad through first contact, the close pass
+by the cup, return and release. Cut to the sink from the opposite
+side, watching the brush, valve and destination. Use the A medians
+specified in the protocol and include the missing-valve stop before
+the complete cycle. Label the spring forces as simulated. The images
+and disc checks leave dirt and water flow unobserved.
