@@ -2,7 +2,7 @@
 import numpy as np
 from typing import Any
 import warp as wp
-from . import reduction
+from . import reduction, elastic
 from .shell import Operator
 from .sole import press,scan,about_z
 from .quadrature import samples
@@ -23,7 +23,8 @@ def advance(clock:wp.array(dtype=int),dt:float,refs:wp.array2d(dtype=wp.vec3),
             mu:wp.array(dtype=float),rig:wp.vec4,limit:wp.vec4,torque:float,stop:float,
             force:wp.array(dtype=Any),moment:wp.array(dtype=Any),
             peak:wp.array(dtype=float),high:wp.array(dtype=float),
-            reflected:float,journal:wp.array2d(dtype=float),energy:wp.array(dtype=float)):
+            reflected:float,journal:wp.array2d(dtype=float),energy:wp.array(dtype=float),
+            rack:elastic.Drive):
     pair=wp.tid()
     i=2*pair
     j=clock[0]
@@ -40,6 +41,18 @@ def advance(clock:wp.array(dtype=int),dt:float,refs:wp.array2d(dtype=wp.vec3),
         wp.atomic_max(high,4,stop-gap)
     first=wp.vec3()
     second=wp.vec3()
+    opening_force=float(0.)
+    float_load=float(0.)
+    palm_speed=float(0.)
+    if rack.enabled!=0:
+        separation=refs[j,i+1]-refs[j,i]-wp.vec3(centers[i+1]-centers[i])
+        speed_error=rates[j,i+1]-rates[j,i]-(vel[i+1]-vel[i])
+        request=.5*(effort[j,i+1][0]-effort[j,i][0])
+        opening_force=elastic.axis(rack,pair,j,dt,gap,rate,.5*about_z(separation,-yaw),
+                .5*about_z(speed_error,-yaw),request,rig,limit[0])
+        error=about_z(refs[j,i+1]+refs[j,i]-wp.vec3(centers[i+1]+centers[i]),-yaw)
+        float_load=.5*elastic.float_force(rack,pair,.5*error[0])
+        palm_speed=.5*about_z(rates[j,i+1]+rates[j,i],-yaw)[0]
     for local in range(2):
         k=i+local
         side=wp.where(local==0,-1.,1.)
@@ -48,6 +61,8 @@ def advance(clock:wp.array(dtype=int),dt:float,refs:wp.array2d(dtype=wp.vec3),
         mass=rig[0]
         command=effort[j,k]
         ax=cap(rig[1]*delta[0]+rig[2]*diff[0]-command[0],limit[0])
+        if rack.enabled!=0:
+            ax=float_load+side*opening_force
         ay=cap(5500.*delta[1]+44.*diff[1],limit[1])
         az=cap(spring[k]*delta[2]+1.65*wp.sqrt(spring[k]*mass)*diff[2],limit[2])
         # Gravity at the 109 g slider is compensated and included in the power demand.
@@ -74,7 +89,10 @@ def advance(clock:wp.array(dtype=int),dt:float,refs:wp.array2d(dtype=wp.vec3),
         wp.atomic_max(peak,7,-vel[k][2])
         wp.atomic_max(peak,8,wp.abs(about_z(vel[k],-yaw)[0]))
         wp.atomic_max(high,7,wp.length(reduction.read(force,k)))
-        wp.atomic_max(high,8,wp.abs(az+9.81*mass))
+        wt=mass
+        if rack.enabled!=0:
+            wt+=.060
+        wp.atomic_max(high,8,wp.abs(az+9.81*wt))
         if drive[k]>0:
             motor=cap(limit[3]*(command[1]-omega),torque)
             omega+=dt*(motor+wp.dot(axis,contact))/rig[3]
@@ -94,10 +112,18 @@ def advance(clock:wp.array(dtype=int),dt:float,refs:wp.array2d(dtype=wp.vec3),
         difference=about_z(second-first,-yaw)[0]
         correction=.5*reflected/(rig[0]+reflected)*difference
         change=about_z(wp.vec3(correction,0.,0.),yaw)
+    common=wp.vec3()
+    opening=float(0.)
+    if rack.enabled!=0:
+        common,opening=elastic.paired(rack,pair,dt,rig[0],palm_speed,rate,
+            .5*about_z(vel[i]+vel[i+1],-yaw),about_z(first+second,-yaw),
+            .5*about_z(second-first,-yaw)[0])
     for side_index in range(2):
         k=i+side_index
         net=wp.where(side_index==0,first+change,second-change)
         v=vel[k]+(dt/rig[0])*net
+        if rack.enabled!=0:
+            v=about_z(common+wp.vec3(wp.where(side_index==0,-opening,opening),0.,0.),yaw)
         omega=spin[k]
         if wp.isfinite(v) and wp.isfinite(omega) and wp.length(v)<1. and wp.abs(omega)<100.:
             vel[k]=v
@@ -134,6 +160,7 @@ class Guided(Operator):
         self.half=wp.array([t.half for t in self.tips],dtype=wp.vec3)
         self.shape=wp.array([{"box":0,"roller":1,"round":2,"stepped":3}[t.body] for t in self.tips],dtype=int)
         support=np.asarray([t.support for t in self.tips])
+        self.rack=elastic.Rack(c,self.initial,support,self.yaw)
         self.hull=wp.array(support,dtype=wp.vec3)
         bound=support.copy()
         co,si=np.abs(np.cos(yaw)),np.abs(np.sin(yaw))
@@ -168,6 +195,7 @@ class Guided(Operator):
         self.follow=wp.zeros((len(ids),count),dtype=float)
 
     def reset(self,s):
+        self.rack.reset()
         self.center.assign(self.initial)
         for x in (self.vel,self.spin,self.rotation,self.force,self.moment,self.peak,self.high,self.signals,self.slip,self.log,self.follow,self.journal,self.energy):
             x.zero_()
@@ -185,7 +213,7 @@ class Guided(Operator):
         wp.launch(advance,len(self.tips)//2,inputs=[s.clock,s.dt,self.refs,self.rates,self.effort,self.center,
                   self.vel,self.spin,self.rotation,self.drive,self.angle,self.hull,self.spring,self.mu,
                   self.rig,self.limit,self.c.get("torque",.024),self.c.get("stop",.0005),
-                  self.force,self.moment,self.peak,self.high,self.reflected,self.journal,self.energy])
+                  self.force,self.moment,self.peak,self.high,self.reflected,self.journal,self.energy,self.rack.data])
 
     def poses(self):
         a=self.rotation.numpy().astype(float)*.5
@@ -213,6 +241,7 @@ class Guided(Operator):
             events.append("rigid_overlap")
         if peak[10] or not np.isfinite(high).all():
             events.append("carriage")
+        self.rack.score(m,events)
         m.update(contact_samples=len(self.ids),jaw_indent_mm=1000*high[0],pressure_kPa=high[1]/1000,
                  box_inset_mm=1000*high[2],stop_deflection_mm=1000*high[4],plane_entry_mm=1000*high[5],
                  direct_plane_N=high[6],resultant_N=high[7],lift_drive_N=high[8],motor_abs_J=self.energy.numpy().sum(dtype=float),pair_speed_m_s=high[10])

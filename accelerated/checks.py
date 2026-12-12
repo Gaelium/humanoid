@@ -264,6 +264,56 @@ class ForceTests(unittest.TestCase):
                               "initial_load_fraction"),(2.,12.7,1270.,.375,.75)):
             np.testing.assert_allclose(out[key],[value,0.])
 
+    def test_sampled_rack_reacts_on_both_slides(self):
+        import warp as wp
+        from robot.guide import Guided
+        from robot.shell import Shell
+        from robot.fingers import fabric
+        from scripts.grip_shells import setup
+        from robot.series import Spec,Regulator,R
+        with wp.ScopedDevice("cpu"):
+            for plant in ("m1","m6"):
+                drive=dict(plant=plant,spring="staged",speed=.015,opening=.021)
+                c=dict(setup(),mesh=[7,5],size=[.06,.04],duration=.02,gripper="round",
+                       series=drive,speed_trace=True)
+                sheet,x,n=fabric(c)
+                s=Shell(c,sheet,x)
+                hand=Guided(c,s,n)
+                s.prepare(1,[hand])
+                z=hand.rack.data
+                initial=hand.initial
+                self.assertAlmostEqual(z.state.numpy()[0,0]*R,.018,places=8)
+                # Load just one pad. The sum moves the carrier and
+                # the half-difference loads the aperture separately.
+                hand.force.assign(np.array([[2.,.676,0.],[0.,0.,0.]]))
+                hand.after(s,0)
+                v=hand.vel.numpy()
+                dt=c["dt"]
+                self.assertAlmostEqual(v[:,0].mean(),(2.-.08)*dt/(.338+8.*dt),places=8)
+                self.assertAlmostEqual(.5*(v[0,0]-v[1,0]),(1.-.28)*dt/(.109+18.*dt),places=8)
+                np.testing.assert_allclose(v[:,1],2.*dt,atol=1.e-9)
+                hand.reset(s)
+                self.assertFalse(z.measure.numpy().any())
+                np.testing.assert_allclose(hand.center.numpy(),initial)
+                # A 5 ms delay applies even for an instantaneous 2.3 N squeeze.
+                closed=np.zeros(hand.effort.shape+(2,),dtype=np.float32)
+                closed[:,:,0]=[-2.3,2.3]
+                hand.effort.assign(closed)
+                loop=Regulator(Spec(**drive),.018/R)
+                for t in range(2):
+                    s.clock.assign(np.array([t*240],dtype=np.int32))
+                    loop.request(-2.3,.018,.018)
+                    loop.voltage(.018/R)
+                    hand.after(s,0)
+                    state=z.state.numpy()[0]
+                    self.assertAlmostEqual(state[2],loop.demand,places=9)
+                    self.assertAlmostEqual(state[4],loop.command,places=8)
+                self.assertLess(state[4],0.)
+                self.assertLess(state[1],0.)
+                for conflict in (dict(reflected_kg=.040),dict(dt=1/1500),dict(mass=.01)):
+                    with self.assertRaises(ValueError):
+                        Guided(dict(c,**conflict),s,n)
+
     def test_transmission_inertia_is_differential(self):
         import warp as wp
         from robot.guide import Guided

@@ -4187,3 +4187,63 @@ the two engine environments. Isolate the CUDA process and VRAM
 budget. The second runtime includes differences beyond collision
 detection. Check the four 0.25 ms native pairs and each refinement
 chain separately. Do not combine engines into a success rate.
+
+## F36a · 2026-12-12 · can one drive model span wet and cloth trials?
+
+Compare native MuJoCo (the accelerated environment's native CPU
+library) and the new Warp equations on a symmetric rail bench.
+Replay the same pulse on the Warp CPU and CUDA devices. Both
+inputs use the delayed 200 Hz slide command, 1 kHz output servo,
+M1 or M6 rotor and staged spring from F34j. Use 109 g per jaw,
+18 N s/m and 0.28 N Coulomb loss per slide. Begin at 12 mm
+per side. Close at 2.3 or 20 N demand starting at 150 ms.
+Against a 3 mm per side test stop use 30 kN/m compression and
+80 N s/m damping while in contact, truncated at zero force.
+Request +2.3 N at 1300 ms, finish at 2 s. Include 4, 8 and
+48 kHz integration on each device. No cloth or active contact
+solver in this diagnostic. The test isolates friction, passive
+spring effort, inertia and sampled control. MuJoCo's constraint
+friction and projected dry friction have different near-zero laws.
+
+Use `scripts.cloth_shaft` to register all 12 pairs on each
+device. Report open, reversal and release histories, contact
+times, peak slider and shaft speed, RMS torque, stable stop
+load and final gap. Before treating a case as interchangeable
+require maximum per-side position discrepancy ≤0.5 mm,
+touch and last contact times within 10 ms, both speed maxima
+within 2 mm/s and mean seated force within max(0.25 N, 10%).
+Missing contact or failure to leave fails. Report independent
+F34 duty, torque-speed, speed, stroke and spring flags even on
+agreement. Require each fine result to meet the same tolerances
+against its 8 kHz comparison and compare device extrema with
+the same criteria. No exclusion or averaging over the two motor
+hypotheses. Plot position error and speed, plus release phase.
+These comparisons concern numerical portability. They do not
+validate the actual drive.
+
+### F36b · 2026-12-12 · passive closing force on an ordinary surface
+
+The original guided cloth hands could apply force directly at
+each slide. Test them against a shared shaft with paired opposing
+racks. Start with identical 36 mm and 22 mm apertures and the
+original 1 s closing schedule. Include both M1 and M6, plus
+the direct-drive simulation control, at each width. Keep a full
+R8 pad and a 14 mm shoulder cutback, 0.78 friction, 1.8 N
+preload, one or two coincident free articles, edge at 1 mm inset
+or center pinch (48 attempts). Keep the same nominal symmetric
+motion, nominal pinch of 2.3 N, 58 N s/m reference damping and
+48 kHz step. All use signed fixed-point reduction. Use the
+old 40 g differential inertia only on the direct control.
+The new configuration also couples the other directions and
+adds the F34 transverse float and 120 g carrier. The contrast
+tests the complete hand change. Motor effects remain confounded.
+
+Log contact, acquisition, second layer displacement and loading,
+pinch slip, release, clearance and settle under the existing
+F24 criteria. Add 40 mm/s slide and shaft gates, 3 mm float
+and all F34 spring and motor gates. Record every attempted case,
+including numerically inadmissible geometry. Plot paired lift and
+slip with slide, force and drive failure markers by layer and site.
+Revisit duration before blaming a grasp that closes late. Repeat
+promising and counterexample settings at finer resolution before
+any recommendation. Keep the wrist guiding assumption explicit.

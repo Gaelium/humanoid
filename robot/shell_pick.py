@@ -93,5 +93,8 @@ def solve(c,row,capture=None):
             metrics.pop("residual_J",None)
             metrics.update(command_peak=hand.rate,edge_strain=peak,board_extent=edge)
         numerical=set(events)-{"slide","contact","lift","second","release","settle","off_table","lower_bite"}
+        if "series" in c:
+            from .elastic import LIMITS
+            numerical.difference_update(LIMITS)
         row.update(metrics=metrics,performance=perf,events=events,outcome="fail" if events else "pass",
                    cause="simulation" if numerical else "mechanical" if events else "none")
