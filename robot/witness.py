@@ -49,6 +49,8 @@ def support(shape,size,R,n):
         return size[0]*math.hypot(u[0],u[1])+size[1]*abs(u[2])
     if shape==int(mj.mjtGeom.mjGEOM_BOX):
         return np.abs(u)@size
+    if shape==int(mj.mjtGeom.mjGEOM_CAPSULE):
+        return size[0]+size[1]*abs(u[2])
     raise ValueError("No analytic pad radius")
 
 
@@ -68,9 +70,32 @@ class Witness:
         self.q=v.qpos.copy()
         self.wrench=np.zeros(6)
         checks["witness"]=self.out=dict(samples=0,max_depth_mm=0.,violation_mm=0.,worst=None)
+        if c.get("check_brush"):
+            self.rails={m.geom(k).id for k in ("rail1","rail-1")}
+            self.hands.update(self.rails)
+            checks["brush_event"]=self.strike=dict(peak_N=0.,q=None)
 
     def before(self):
         np.copyto(self.q,self.v.qpos)
+
+    def brush(self,t,loads):
+        if max(loads)<=self.strike["peak_N"]:
+            return
+        v=self.v
+        hits=[]
+        for j,(a,b) in enumerate(v.contact.geom):
+            if b==self.plate:
+                a,b=b,a
+            if a!=self.plate or b not in self.rails:
+                continue
+            mj.mj_contactForce(self.m,v,j,self.wrench)
+            axis=v.geom_xmat[b].reshape(3,3)[:,2]
+            width=self.m.geom_size[b,0]+self.m.geom_size[b,1]*abs(axis@self.normal)
+            gap=abs((v.geom_xpos[b]-self.center)@self.normal)-width-self.h
+            hits.append(dict(t=t,rail=self.m.geom(b).name,force_N=self.wrench[0],
+                         depth_um=-1.e6*v.contact.dist[j],bound_um=1.e6*gap,
+                         normal=v.contact.frame[j,:3].copy(),point=v.contact.pos[j].copy()))
+        self.strike.update(t=t,peak_N=max(loads),q=hexes(self.q),hits=hits)
 
     def observe(self,t,mon):
         m,v=self.m,self.v

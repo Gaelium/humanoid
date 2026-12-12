@@ -15,6 +15,9 @@ class Recorder:
         self.v=mon.v
         self.dt=mon.b.dt
         self.events=mon.events
+        self.depth=None
+        if mon.b.depth_check:
+            checks["deepest"]=self.depth=dict(mm=0.,pair=None,t=None)
         self.parts=[]
         self.previous={}
         checks["guides"]={}
@@ -37,6 +40,14 @@ class Recorder:
             self.audit.before()
 
     def observe(self,t):
+        if self.depth is not None and self.v.ncon:
+            c=self.v.contact
+            i=c.dist.argmin()
+            val=-c.dist[i]*1000.
+            if val>self.depth["mm"]:
+                self.depth.update(mm=val,pair=[self.v.model.geom(j).name for j in c.geom[i]],t=t)
+                if val>5.:
+                    self.events.setdefault("deep_contact",t)
         if self.audit:
             self.audit.observe(t)
         for index,q,qd,g,stats in self.parts:

@@ -4127,3 +4127,39 @@ near-boundary sequences and their neighbors. Test whether
 template error or camera sampling accounts for more of the
 size margin. These diagnostic reuses never augment the 100
 starts per task or authorize tuning on those starts.
+
+### F34j · 2026-12-12 · complete loaded-hand regression
+
+The small F34i screen shows a promising 1 nm solve but slip
+moves by several millimeters across time steps. Treat the
+following as development evidence only, including when the
+other gates pass. Use the frozen 60-command F30d matrix. Cross
+two faces (original R8 and 14 mm projected R8) with both M1
+and M6 plants. Retain all 20 physical contexts per combination,
+including the eight deliberately challenging switch starts and
+two starts per mop, scrub, load, unload and wash route. Each
+context has identical input for M, E and A apart from observation
+mode. All 240 on 3.3.7 with 1 nm and 100 iterations, 0.25 ms,
+15 mm/s closing, 4.5 mm/s low force, 21 mm/s opening per side,
+31.5 N ceiling and fixed backing. Keep the second guide spring,
+the 5.5 s switch probe and F34c transport schedules.
+
+Apply the existing task and motor gates, including drive torque,
+spring force, 40 mm/s on either slider and shaft, 1.8 mm early
+and delayed switch limit, 2 mm plate-to-guide lower bound on
+the dishwasher transfer, 10 mm slip and the 60 or 150 s kitchen
+limits. Check nominal and observed grip separately. Apply F34e
+fifth-percentile static retention ≥1.5 to the 200 Hz normal
+reactions during unsupported rack transport between lift and
+across waypoints. Retain the same test in wash. Record all
+plate-to-pad overlaps above 0.2 mm as in F34g, extend those
+geometry gates to the sprung brush capsules. In all four scene
+types record the maximum contact depth over every pair at every
+step. Flag depth over 5 mm for numerical inspection. Preserve
+prior flags on early stops. Compare each completed group by mode
+and sign of change, including resources, greatest loads and worst
+margins. Plot matched failures and gaps. No exclusions or camera
+retries beyond the original rules. Before choosing a face require
+refinement, actual motor tests, and capability on loose cloth.
+Independently replay the 28.49 N brush event of contactstep 5
+using the extended recorder for localization.

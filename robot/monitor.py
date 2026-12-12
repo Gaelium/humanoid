@@ -108,7 +108,9 @@ class Monitor:
         values.update(tip_mm=self.margin*1000,static_mm=self.static*1000,
               wrist_Nm=self.max_moment,wrist_N=self.max_force,wheel_slip_mm=self.slip*1000,
               interference=getattr(self,"first_pair",None))
-        if "reach" in self.events or "speed" in self.events:
+        if "deep_contact" in self.events or "contact_geometry" in self.events:
+            cause = "simulation"
+        elif "reach" in self.events or "speed" in self.events:
             cause = "reference"
         elif set(self.events) & {"duty","stop","collision","tip","traction","grip","drop"}:
             cause = "mechanical-suspect"

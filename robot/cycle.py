@@ -191,6 +191,12 @@ def solve(c,row,capture=None):
     ceramic=m.geom("ceramic").id
     supports=["rack"] if c["task"]=="load" else (["trayv-1","trayv1"] if c.get("saddle") else ["tray"])
     dest={m.geom(tag).id for tag in supports}
+    observer=support=None
+    if c.get("measure_rim"):
+        from .rim import Support
+        from .witness import Witness
+        observer=Witness(m,v,c,observed)
+        support=Support(m,v,c,observed,dest)
     def in_seat(a,g):
         return (a==ceramic and g in dest) or (g==ceramic and a in dest)
     right={m.geom("b"+k+"pad").id for k in "lr"}
@@ -296,7 +302,14 @@ def solve(c,row,capture=None):
         incoming=abs(v.joint("plate").qvel[2])
         if guides:
             guides.before()
+        if observer:
+            observer.before()
         mj.mj_step(m,v)
+        if observer:
+            observer.observe(t,mon)
+            if transfer:
+                support.observe(u,dict(lift=active.path.t[3],lower=active.path.t[5],
+                                       release=active.release))
         if guides:
             guides.observe(t)
         if c.get("rim_bound"):
@@ -390,6 +403,8 @@ def solve(c,row,capture=None):
     final=finish+[app.STROKE-rack.qpos[0] if load else 0.,0,radius]
     delta=abs(plate.xpos-final)
     latched=abs(angle.qpos[0])<=math.radians(1) and abs(rack.qpos[0])<=.008
+    if support:
+        support.finish(mon)
     mon.flag("final",not all([carried,seated,latched]) or tilt>6 or np.any(delta>[.015,.008,.006]))
     if c.get("check_descent"):
         mon.flag("descent",max(descent.values())>.12)

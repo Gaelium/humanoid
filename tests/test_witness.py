@@ -109,3 +109,34 @@ class PlateBounds(unittest.TestCase):
                     if int(m.geom_type[i])==int(mj.mjtGeom.mjGEOM_CAPSULE):
                         r,h,_=m.geom_size[i]
                         np.testing.assert_allclose(z,[r,r,r+h])
+
+    def test_hand_matrix(self):
+        from importlib import import_module
+        from scripts.loaded_trials import cases
+        from robot.monitor import Monitor
+        from robot import instruments
+        rows=list(cases())
+        self.assertEqual(len(rows),240)
+        for i in range(0,len(rows),12):
+            for k in range(4):
+                trio=[dict(rows[i+k+j]) for j in (0,4,8)]
+                self.assertEqual([q.pop("mode") for q in trio],["M","E","A"])
+                for q in trio:
+                    q.pop("size_trace",None)
+                    q.pop("origin_case")
+                self.assertEqual(trio[0],trio[1])
+                self.assertEqual(trio[0],trio[2])
+        for c in (rows[i*4] for i in (0,9,15,21,27,33,39)):
+            b,m,v,*_=import_module("robot."+c["model"]).build(c)
+            self.assertAlmostEqual(m.opt.ccd_tolerance,1.e-9)
+            self.assertEqual(m.opt.ccd_iterations,100)
+            checks={}
+            mon=Monitor(b,m,v,instruments.loop(b,m,v,c))
+            recorder=mon.center_recorder(checks)
+            recorder.before()
+            mj.mj_step(m,v)
+            recorder.observe(0.)
+            self.assertIn("deepest",checks)
+            self.assertNotIn("deep_contact",mon.events)
+        self.assertAlmostEqual(witness.support(mj.mjtGeom.mjGEOM_CAPSULE,[.013,.123,0.],
+                               np.eye(3),np.array([0.,.8,.6])),.013+.123*.6)

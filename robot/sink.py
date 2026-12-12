@@ -182,8 +182,6 @@ def build(c):
         b.bodies[-1]=b.bodies[-1].replace(original,geom).replace(
             '<freejoint name="plate"/>','<freejoint name="plate"/>'+inertial)
     xml=b.xml().replace('impratio="8"',f'impratio="{c.get("impratio",8)}"')
-    if mode:
-        xml=witness.options(xml,mode)
     m,v,xml=b.create(xml)
     return b,m,v,xml,path,when
 
@@ -452,6 +450,8 @@ def solve(c,row,capture=None):
                         button_load+=wrench[0]
             peak_button=max(peak_button,button_load)
         loads=brush_forces()
+        if c.get("check_brush") and max(loads)>15.:
+            observer.brush(t,loads)
         if record:
             history[i]=loads
             for k in np.where(loads>fast)[0]:

@@ -106,6 +106,8 @@ class Build:
         self.packed=design.name=="packed"
         self.remote=False
         self.jaw_drive=self.jaw_clock=self.jaw_series=None
+        self.narrowphase=None
+        self.depth_check=False
         self.bridge=package.STEP if self.packed else 0.
         self.sweep=self.packed
         self.relief=False
@@ -154,6 +156,10 @@ class Build:
 
     def configure_pad(self,c):
         shape=c.get("shoe","box")
+        self.narrowphase=c.get("narrowphase")
+        self.depth_check=c.get("depth_check",False)
+        if self.narrowphase and c["model"]!="sink" and self.narrowphase not in ("tight","strict"):
+            raise ValueError("Unsupported contact pipeline")
         self.finger_friction=c.get("slide_friction",".28")
         self.centers=c.get("center_guides",{})
         self.bridge=c.get("bridge",self.bridge)
@@ -355,6 +361,9 @@ class Build:
 
     def create(self,xml=None):
         xml = self.xml() if xml is None else xml
+        if self.narrowphase:
+            from .witness import options
+            xml=options(xml,self.narrowphase)
         if self.sample is not None:
             from .instruments import tolerances
             xml = tolerances(xml,self.sample,self)
