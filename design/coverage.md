@@ -1,0 +1,20 @@
+# Requirements and evidence
+
+Success means the whole sequence within an explicit envelope, without
+intervention and with evidence for each stage. Keep adapter-assisted starts
+separate from bare tools. A stop, rescue or partial sequence is incomplete.
+
+| Sequence | Mechanical evidence | Control | Autonomy | Physical |
+|---|---|---|---|---|
+| Vacuum retrieve, switch, stroke, turn, return, release | pending | pending | pending | none |
+| Swiffer retrieve, clean, manage swivel, return, release | pending | pending | pending | none |
+| Countertop pad pickup, pressure, edges, corners, avoid objects, no spill | pending | pending | pending | none |
+| Dishwasher open, rack out, wet load, close | pending | pending | pending | none |
+| Dishwasher open, unload, safe placement, close | pending | pending | pending | none |
+| Sink wet grasp, wash, rinse, drain, place | pending | pending | pending | none |
+| Towels spread, fold, release, retreat, stack | pending | pending | pending | none |
+| T-shirts spread, sleeves, folds, stack | pending | pending | pending | none |
+| Pants spread, align legs, folds, stack | pending | pending | pending | none |
+| Separate and spread crumpled articles and mixed piles | pending | pending | pending | none |
+| Home navigation, storage, transitions, snag avoidance | pending | pending | pending | none |
+| Communications, overload, lift fault and protective stop | pending | pending | pending | none |

@@ -1,0 +1,127 @@
+"""Compact attempt ledger. Each batch has immutable shared inputs.
+
+Before simulation, persist an interrupted marker. Atomic replace on completion.
+Fragments are independently resumable and are packed at batch boundaries.
+"""
+import contextlib
+import datetime
+import hashlib
+import importlib.metadata
+import json
+import os
+from pathlib import Path
+import platform
+import re
+import resource
+import subprocess
+import time
+import uuid
+
+from .storage import ROOT
+
+
+def canonical(obj):
+    return json.dumps(obj, sort_keys=True, separators=(",", ":"), allow_nan=False)
+
+
+def digest(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def hash_file(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for block in iter(lambda: f.read(2**20), b""):
+            h.update(block)
+    return h.hexdigest()
+
+
+def atomic(path, value):
+    path.parent.mkdir(exist_ok=True, parents=True)
+    tmp = path.with_suffix("." + uuid.uuid4().hex + ".tmp")
+    tmp.write_text(value)
+    tmp.replace(path)
+
+
+def revision():
+    return subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
+
+
+def source_files():
+    return sorted(p for folder in ("robot", "native") for p in (ROOT / folder).rglob("*")
+                  if p.suffix in {".py", ".cpp", ".h", ".hpp"})
+
+
+def code_hash():
+    return digest(canonical({str(p.relative_to(ROOT)): hash_file(p)
+                             for p in source_files()}).encode())
+
+
+def context(name, settings, directory=ROOT / "evidence"):
+    if not re.fullmatch("[a-z][a-z0-9_-]*", name):
+        raise ValueError("invalid batch name")
+    env = {"python": platform.python_version(), "platform": platform.machine(),
+           "lock": hash_file(ROOT / "requirements.lock"),
+           **{pkg: importlib.metadata.version(pkg) for pkg in ["mujoco", "numpy"]}}
+    path = directory / "configs" / f"{name}.json"
+    config = dict(schema=1, batch=name, settings=settings, environment=env,
+                  code_sha256=code_hash(), revision=revision())
+    if path.exists():
+        old = json.loads(path.read_text())
+        if dict(config, revision=old["revision"]) != old:
+            raise ValueError(f"frozen batch {name} differs, use a new name")
+        config = old
+    else:
+        atomic(path, json.dumps(config, sort_keys=True, indent=2) + "\n")
+    return dict(batch=name, config_sha256=hash_file(path),
+                environment=f"CPython-{env['python']}/MuJoCo-{env['mujoco']}",
+                revision=config["revision"], code_sha256=config["code_sha256"])
+
+
+def records(directory=ROOT / "evidence", batch="*"):
+    for shard in sorted((directory / "runs").glob(batch + ".*.jsonl")):
+        for line in shard.read_text().splitlines():
+            yield json.loads(line)
+
+
+def pack(directory, batch):
+    """Single writer, after all workers finish. Keep unique interrupted attempts."""
+    existing = {r["id"]: r for r in records(directory, batch)}
+    for marker in sorted((directory / "pending" / batch).glob("*.json")):
+        row = json.loads(marker.read_text())
+        existing[row["id"]] = row
+    rows = sorted(existing.values(), key=lambda r: (r["case"], r["utc"]))
+    for i in range(0, len(rows), 100):
+        path = directory / "runs" / f"{batch}.{i//100:04d}.jsonl"
+        atomic(path, "".join(canonical(row) + "\n" for row in rows[i:i+100]))
+    for marker in (directory / "pending" / batch).glob("*.json"):
+        if marker.stem in existing:
+            marker.unlink()  # serialized above
+    return rows
+
+
+@contextlib.contextmanager
+def attempt(directory, shared, case, conditions, parent=None):
+    now = datetime.datetime.now(datetime.timezone.utc)
+    ident = f"{shared['batch']}-{case:04d}-{uuid.uuid4().hex[:8]}"
+    row = dict(shared, id=ident, utc=now.isoformat(timespec="milliseconds"),
+               case=case, initial=conditions, seed=conditions["seed"],
+               mode=conditions["mode"], design=conditions["design"],
+               assets_sha256=shared["config_sha256"], outcome="interrupted",
+               interventions=0, retries=0, parent=parent, metrics={}, events=[],
+               replay=f"python -m robot.run replay {ident}")
+    marker = directory / "pending" / shared["batch"] / f"{ident}.json"
+    atomic(marker, canonical(row))
+    start = time.monotonic()
+    try:
+        yield row
+        if row["outcome"] not in {"pass", "fail", "excluded", "aborted"}:
+            raise ValueError("Missing terminal outcome")
+        canonical(row)
+    except BaseException as err:
+        row.update(outcome="interrupted", events=[type(err).__name__], metrics={})
+        raise
+    finally:
+        row["wall_s"] = round(time.monotonic()-start, 5)
+        row["worker_peak_kib"] = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+        atomic(marker, canonical(row))

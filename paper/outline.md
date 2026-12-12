@@ -1,0 +1,47 @@
+# Which design changes improve reliable household tool use at a fixed cost?
+
+## Motivation and hypotheses
+
+A machine that can lift a vacuum may still lose it on the first reversal.
+Study a USD 2,500 delivered build with two independent hands and reusable tools.
+Keep time, task completion, interventions and cost visible together.
+
+1. Spacing two contacts along the shaft should reduce the largest wrist
+   moment for the same stroke. Reject if the paired peak does not decrease
+   or the second hand causes more grasp losses.
+2. Moving the base along the stroke should preserve joint reserve. Reject
+   if reach improves at the expense of traction, stability or path completion.
+3. A longer bearing span and output feedback should reduce opposite-direction
+   loaded endpoint spread enough for a wet rack insertion. Reject if the
+   clearance budget is still exceeded, or another cheaper architecture meets
+   all tasks with equal or lower failure rates.
+4. A removable grip aid should recover failures from small friction margins.
+   Include acquisition, alignment, release, return and expense. Reject if
+   added steps erase the benefit.
+
+## Related work
+
+[Cui et al., AhaRobot](https://aha-robot.github.io/static/videos/AhaRobot__IROS_2025_20250301_.pdf)
+informs the lift, horizontal arm and control baseline. [Reconstruction notes](../design/baseline.md)
+identify assumptions. [Fu et al., Mobile ALOHA](https://mobile-aloha.github.io/)
+motivates coordinated motion. [Avigal et al., SpeedFolding](https://pantor.github.io/speedfolding/)
+and [Cloth Funnels](https://clothfunnels.cs.columbia.edu/) separate preparation
+from folding. Compare protocols before relating task scores.
+
+## Methods and planned results
+
+Define the home and input distributions, driven contact models, hardware
+budgets, observations and recovery limits. Use [MuJoCo 3.3.7](https://mujoco.readthedocs.io/en/3.3.7/modeling.html)
+where suitable and label analytical screens. Show path and loads by resistance
+(F1), matched workspace failures (F2), household trials and failure taxonomy
+(T1), duty and repeatability (F3), and a delivered BOM (T2).
+Freeze before holdout. Use paired scenarios and Wilson 95% intervals.
+[Experiment registry](experiments.md) and [evidence map](../evidence/index.md)
+govern claims. Results open.
+
+## Threats to validity
+
+No tool or kitchen measurements yet. Contact models, cloth mechanics, actuator
+duty, water, contamination, soil/debris, wear and actual delivered prices
+require independent validation. Report incomplete chores and observed limits
+before any autonomy or deployment claim.
