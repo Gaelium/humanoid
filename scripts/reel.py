@@ -23,6 +23,10 @@ EDIT = [
     ("featured", 2, "Typical nominal pass", "5 N is the median path-error case among three coordinated passes."),
     ("featured", 3, "The wrist duty limit", "15 N exceeds the assumed roll rating even though the head returns."),
     ("featured", 4, "A fragile base margin", "At 40 N the wheels slip and the load shifts toward a support edge."),
+    ("floorfilm", 0, "Wide grip at 15 N", "420 mm spacing and a slower stroke reduce wrist demand."),
+    ("floorfilm", 1, "The pad catches", "A 4 mm square lip stalls this synthetic Swiffer head."),
+    ("floorfilm", 2, "Free swivel on level floor", "The higher hand swaps sides. A wider shaft swing steers the pad."),
+    ("floorfilm", 3, "An assisted crossing", "This 10 N case uses a spring and a 40 mm floor bevel."),
 ]
 
 
@@ -65,6 +69,10 @@ def build():
             assert max(float(p["slip_mm"]) for p in trace) <= r["metrics"]["slip_mm"] + .001
             assert math.isclose(float(trace[-1]["error_mm"]),r["metrics"]["end_mm"],abs_tol=1)
             meta["matched"] = match["id"]
+        if "source_id" in r["initial"]:
+            original = rows[r["initial"]["source_id"]]
+            assert r["metrics"] == original["metrics"] and r["outcome"] == original["outcome"]
+            meta["matched"] = original["id"]
         flags = ", ".join(r["events"]) or "all registered gates cleared"
         caption = card(title, detail, f"{r['outcome'].upper()}    /    {flags}")
         for _ in range(3*FPS):

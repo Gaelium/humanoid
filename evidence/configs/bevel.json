@@ -1,0 +1,67 @@
+{
+  "batch": "bevel",
+  "code_sha256": "c1d20fdebb24fe2f1138549d131b3de2731c969c2850ca97334c936571b6251a",
+  "environment": {
+    "lock": "2dc477df532886c63efe9698d10e840c9a8512123063e69a06f7919c71590c9c",
+    "mujoco": "3.3.7",
+    "numpy": "2.2.6",
+    "platform": "x86_64",
+    "python": "3.10.12"
+  },
+  "grid_order": [
+    "down",
+    "resistance",
+    "dt"
+  ],
+  "revision": "dae3e1c4cf49dde0a1697a9371d29af29e7276df",
+  "schema": 2,
+  "settings": {
+    "cases": [
+      {
+        "rise": 0
+      },
+      {
+        "assist": "return-spring",
+        "rise": 0,
+        "swivel": 2.6
+      },
+      {
+        "rise": 0.004
+      },
+      {
+        "assist": "return-spring",
+        "rise": 0.004,
+        "swivel": 2.6
+      },
+      {
+        "assist": "spring-and-bevel",
+        "ramp": 0.04,
+        "rise": 0.004,
+        "swivel": 2.6
+      }
+    ],
+    "common": {
+      "design": "twin",
+      "linked": true,
+      "model": "floor",
+      "spacing": 0.42,
+      "strategy": "drive",
+      "tool": "swiffer"
+    },
+    "grid": {
+      "down": [
+        0.002,
+        0.005
+      ],
+      "dt": [
+        0.001,
+        0.0005
+      ],
+      "resistance": [
+        2,
+        10,
+        25
+      ]
+    }
+  }
+}

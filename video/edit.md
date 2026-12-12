@@ -11,6 +11,10 @@ No narration audio. Use the card text as draft narration.
 | 22.40–29.10 | featured-0002-8dc1df2f | 0–6.70 | pass | 5 N is the median path-error case among three coordinated passes. |
 | 32.10–38.80 | featured-0003-ad990a6b | 0–6.70 | fail | 15 N exceeds the assumed roll rating even though the head returns. |
 | 41.80–48.50 | featured-0004-599dfd33 | 0–6.70 | fail | At 40 N the wheels slip and the load shifts toward a support edge. |
+| 51.50–61.55 | floorfilm-0000-6a496e5a | 0–10.05 | pass | 420 mm spacing and a slower stroke reduce wrist demand. |
+| 64.55–71.25 | floorfilm-0001-b40eff87 | 0–6.70 | fail | A 4 mm square lip stalls this synthetic Swiffer head. |
+| 74.25–84.30 | floorfilm-0002-72de9d69 | 0–10.05 | pass | The higher hand swaps sides. A wider shaft swing steers the pad. |
+| 87.30–94.00 | floorfilm-0003-19bb41ce | 0–6.70 | pass | This 10 N case uses a spring and a 40 mm floor bevel. |
 
 See [local paths and digests](../evidence/clips.json). Regenerate individual clips
 with `python -m robot.run replay ID --capture` from the project root. Replays carry

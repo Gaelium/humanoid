@@ -26,3 +26,15 @@ and [editor](../scripts/reel.py) cover the two 2 N cases, median passing path
 error at 5 N, first higher duty failure and upper stress case. No physical
 footage or tool retrieval yet. Run `python -m scripts.verify` for evidence
 totals and links, add `--media` where the original movies are available.
+
+## F1c–i · dae3e1c
+
+[Force and geometry grids](extension.md) and [figure](figures/extension.svg)
+come from `python -m scripts.extension_report`. The table links all 12 input
+files. [Named shards](runs) use the same batch name. Recorded cases
+`floorfilm-0000-6a496e5a` through `floorfilm-0003-19bb41ce` repeat a slow
+15 N vacuum pass, a 2 N mop jam, a 5 N free-swivel flat pass and an assisted
+10 N crossing. [Source IDs, local hashes](clips.json) and [timecodes](../video/edit.md)
+are explicit. Use `python -m robot.run replay floorfilm-0002-72de9d69 --capture`.
+No estimate of whole-chore reliability. Open issues include real shaft
+diameter, pad drag, pressure spikes, snag management and swivel stops.

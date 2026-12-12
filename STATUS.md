@@ -48,3 +48,29 @@ on the CPU. [Results](evidence/floor.md), [F1](evidence/figures/vacuum.svg),
   room. 314.81 GB free. .venv 0.456 GB, .local 0.011 GB. No cleanup.
   Pilot movie 0.64 MB and CSV 24 kB, headless record under 3 kB.
   Next 200-cell sweep budget 0.056 GB including temporary copies.
+
+## M2 · hand spacing and swivel
+
+[F1c–i table](evidence/extension.md) and [figure](evidence/figures/extension.svg).
+523 additional scored development cases and four independent film repeats.
+Use a 420 mm grip spread on the stick and a 10.05 s reference for the next
+screen. At 970 mm the 2 mm vertical bias passed 18/18 solver/load cells.
+At 850 mm the nominal solver passed 45/45 geometry cases across 18–46 mm
+shafts, three friction values and 2/10/15 N. The 1020 mm grip passed 22/45.
+They assume accessible round stations. No upright or hose qualification.
+The simulated hose crossed the chassis hazard region in all four trials.
+
+The free-swivel mop required reversed hand order, base advance and extra
+shaft yaw to steer without an adapter (18/24 on level floor including two
+timesteps, 0/24 with a bevel). A spring proxy plus floor bevel passed 7/12.
+It still jammed on a 4 mm vertical edge. No clip installation or dock test
+yet. Next compare architectures at the opposing workspace demands in F2a.
+
+676 records, 9 verified originals and a 94 s local cut, exact replay of
+`floorfilm-0002-72de9d69` and `linked-0037-9bd8eea5`. Seven tests pass.
+Peak headless worker 83 MiB. Project 0.478 GB, sampled peak 0.479 GB,
+79.522 GB normal and 99.522 GB soft room. Drive free 314.75 GB.
+.venv 0.456, .local 0.018, evidence 0.002 GB. No cleanup. Next screen
+reserve 0.053 GB. Cross-sandbox PID visibility failed a manual check.
+File leases now protect reservations across namespaces. Verified two live
+sessions accounted for 124466890 reserved bytes together, then zero on exit.

@@ -14,3 +14,8 @@ or autonomy, prepared state, original or replay, run ID, speed and cuts.
 Show the action through actual release. Keep raw originals and rough cut local.
 Select by the registered rule, include failures, and show aggregate denominators
 separately. [Edit list](edit.md) and [evidence](../evidence/index.md).
+
+F1c–i now has four more continuous originals. Contrast the stopped head
+with the free-swivel flat case and the assisted crossing. [Edit list](edit.md)
+includes all three, plus the wide vacuum grip. Cuts use title cards.
+Do not imply installation of the spring or cleaning efficacy.

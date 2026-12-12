@@ -55,3 +55,9 @@ occasionally increased the peak relative to fixed two-hand strokes. Ground
 contact proved sensitive to edge compliance. These findings motivate wider
 hand spacing and force bias before hardware selection. No household completion
 rate follows from a deterministic grid.
+
+The [follow-up](../evidence/extension.md) identified a strong station-height
+effect and a time-scale interaction with floor compliance. The lowest station passed all its
+tested diameter, friction and resistance cells at fixed squeeze. No separate force ablation
+has been made. A square lip blocked the assumed mop even with assisted
+steering. Neither the spring nor ramp is included in unassisted results.

@@ -185,3 +185,38 @@ the original F1h outcome as a development gate only. Remove the duplicate
 flat-plus-zero-height-ramp case in the published bevel grid, keeping the
 physically distinct cases. The zero-height cases have the same two floor
 drag zones with no geometric step.
+
+## F2a · paired architecture screen, 2026-12-12 before computation
+
+One row per architecture × task × load case. Compare the 315 mm baseline,
+Twin (365 mm links, improved transmissions), independent Cartesian X/Y/Z booms,
+and elevated 3R arms with two links of 445 mm, all with a common 120 mm
+three-axis wrist and matched gripper interfaces. Aha has its own published
+envelope and estimated drives. Hold base placement and hand, scene and
+tool waypoints fixed across contenders. Give every design the same ideal
+load sharing in two-hand tool poses. This is an analytical necessary-condition
+screen. No contact success can be established here.
+
+* Sample 25 points per rest-to-rest segment. Include 10 and 15 N tool pushes,
+  2 and 10 N mop drags, lower-rack transfer in both directions, door/rack
+  pulls, sink rim clearance and scrubbing at full depth, and simultaneous
+  opposed towel grasps through a half fold and retreat. Evaluate nominal
+  and stress sizes, masses, friction and effort derating. Record any pose
+  or orientation violation, minimum workspace reserve, peak and RMS joint
+  utilization, bearing root moment, positive traction and grip reserve and
+  required speed, plus worst loaded directional play and deflection.
+* For placement allow 8 mm residual error from a 30 mm rack opening,
+  10 mm rim and 2 mm registration reserve. Allow 15 mm elsewhere (under
+  one third of the 52 mm half-pad), 20 mm for cleaning. Include angular
+  play projected to the hand, finite stiffness and gravity. Separate
+  predictable compliance correctable with known loads from uncompensated
+  error. Assume at most 80% correction of elastic deflection, never reduce
+  lost motion by this factor. Repeat with uncertain stiffness and friction.
+* Reject any required axis beyond travel or speed, root moment above its
+  assumed rating, drive over peak or RMS duty, grip safety factor below 1.3,
+  residual error above clearance, or statically unsafe base. Include tool
+  and arm masses. Compare under the same notional parts budget before
+  pricing a real design. Select by required tasks covered, then stress
+  margin, then build cost and complexity. If all fail, identify a common
+  fixture or trajectory revision and retest without deleting the initial
+  rows. Present a coverage matrix with each binding reason.

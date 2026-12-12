@@ -1,0 +1,88 @@
+{
+  "batch": "floorfilm",
+  "code_sha256": "c1d20fdebb24fe2f1138549d131b3de2731c969c2850ca97334c936571b6251a",
+  "environment": {
+    "lock": "2dc477df532886c63efe9698d10e840c9a8512123063e69a06f7919c71590c9c",
+    "mujoco": "3.3.7",
+    "numpy": "2.2.6",
+    "platform": "x86_64",
+    "python": "3.10.12"
+  },
+  "grid_order": [],
+  "revision": "dae3e1c4cf49dde0a1697a9371d29af29e7276df",
+  "schema": 2,
+  "settings": {
+    "cases": [
+      {
+        "contact": 0.005,
+        "design": "twin",
+        "down": 0.002,
+        "dt": 0.001,
+        "linked": true,
+        "mode": "M",
+        "model": "floor",
+        "resistance": 15,
+        "seed": 0,
+        "source_id": "slow-0031-715c8b1e",
+        "spacing": 0.42,
+        "start_label": "Prepared, wide spacing",
+        "strategy": "drive",
+        "tempo": 1.5,
+        "tool": "stick"
+      },
+      {
+        "design": "twin",
+        "linked": true,
+        "mode": "M",
+        "model": "floor",
+        "resistance": 2,
+        "seed": 0,
+        "source_id": "swiffer-0024-5ca5ef42",
+        "start_label": "Prepared, sharp edge",
+        "strategy": "drive",
+        "tool": "swiffer"
+      },
+      {
+        "advance": 0.16,
+        "design": "twin",
+        "down": 0.005,
+        "dt": 0.001,
+        "lead": 0.85,
+        "linked": true,
+        "mode": "M",
+        "model": "floor",
+        "qualify": true,
+        "resistance": 5,
+        "rise": 0,
+        "seed": 0,
+        "source_id": "steercheck-0016-b25581b2",
+        "spacing": 0.42,
+        "start_label": "Prepared, flat floor",
+        "strategy": "drive",
+        "swap": true,
+        "tempo": 1.5,
+        "tool": "swiffer"
+      },
+      {
+        "assist": "spring-and-bevel",
+        "design": "twin",
+        "down": 0.005,
+        "dt": 0.001,
+        "linked": true,
+        "mode": "M",
+        "model": "floor",
+        "ramp": 0.04,
+        "resistance": 10,
+        "rise": 0.004,
+        "seed": 0,
+        "source_id": "bevel-0044-5334cbd1",
+        "spacing": 0.42,
+        "start_label": "Prepared, spring + bevel",
+        "strategy": "drive",
+        "swivel": 2.6,
+        "tool": "swiffer"
+      }
+    ],
+    "common": {}
+  }
+}

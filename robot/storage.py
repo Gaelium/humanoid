@@ -33,14 +33,18 @@ def permitted(total, kind):
     }[policy(total)]
 
 
-def alive(pid):
+def leased(path):
+    """OS file leases survive PID namespaces and are released on process exit."""
     try:
-        os.kill(pid, 0)
-        return True
-    except ProcessLookupError:
-        return False
-    except PermissionError:
-        return True
+        with path.open("r+") as fd:
+            try:
+                fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError:
+                return True
+            path.unlink()  # no remaining owner, only a disposable empty lease
+    except FileNotFoundError:
+        pass
+    return False
 
 
 class Budget:
@@ -71,10 +75,17 @@ class Budget:
         for idx, path in enumerate(self.roots):
             device = str(path.stat().st_dev)
             free[device] = shutil.disk_usage(path).free
-            output = subprocess.run(
-                ["du", "-B1", "--max-depth=1", "--null", str(path)],
-                capture_output=True, check=True,
-            ).stdout
+            # Writers may rename temp files during a scan. Retry only that race.
+            for attempt in range(3):
+                result = subprocess.run(
+                    ["du", "-B1", "--max-depth=1", "--null", str(path)],
+                    capture_output=True, env={**os.environ, "LC_ALL":"C"},
+                )
+                if result.returncode == 0:
+                    break
+                if b"No such file" not in result.stderr or attempt == 2:
+                    result.check_returncode()
+            output = result.stdout
             total = subtotal = 0
             for line in output.split(b"\0"):
                 if not line:
@@ -96,7 +107,7 @@ class Budget:
             fcntl.flock(lock, fcntl.LOCK_EX)
             data = json.loads(state.read_text()) if state.exists() else {}
             jobs = {k: v for k, v in data.get("jobs", {}).items()
-                    if alive(v["pid"]) and not (done and k == token)}
+                    if not (done and k == token) and leased(self.local / (k+".lease"))}
             categories, free = self.measure()
             used = sum(categories.values())
             pending = sum(j["bytes"] for j in jobs.values())
@@ -108,8 +119,10 @@ class Budget:
                 j["bytes"] for j in jobs.values() if j["device"] == device
             )
             allowed = permitted(projected, kind) and remaining >= GB
+            if kind == "bulk" and projected >= 80*GB and amount > GB:
+                allowed = False  # split large non-essential writes under pressure
             if token and not done and allowed and token not in jobs:
-                jobs[token] = dict(bytes=amount, device=device, pid=os.getpid(), kind=kind)
+                jobs[token] = dict(bytes=amount, device=device, kind=kind)
             data = dict(
                 actual=used, peak=max(data.get("peak", 0), used), projected=projected,
                 remaining=100*GB-used, normal_remaining=80*GB-used, jobs=jobs,
@@ -124,18 +137,22 @@ class Budget:
     @contextlib.contextmanager
     def reserve(self, amount, kind="bulk", target=0):
         token = uuid.uuid4().hex
-        data = self.update(token, int(amount), kind, target)
-        if not data["allowed"]:
-            raise OSError(f"Storage guard refused {kind} job: {data}")
-        try:
-            def check():
-                current = self.update(kind=kind, target=target)
-                if not current["allowed"]:
-                    raise OSError(f"Storage guard paused job: {current}")
-                return current
-            yield check
-        finally:
-            self.update(token, done=True)
+        lease = self.local / (token+".lease")
+        with lease.open("x") as fd:
+            fcntl.flock(fd, fcntl.LOCK_EX)
+            try:
+                data = self.update(token, int(amount), kind, target)
+                if not data["allowed"]:
+                    raise OSError(f"Storage guard refused {kind} job: {data}")
+                def check():
+                    current = self.update(kind=kind, target=target)
+                    if not current["allowed"]:
+                        raise OSError(f"Storage guard paused job: {current}")
+                    return current
+                yield check
+            finally:
+                self.update(token, done=True)
+                lease.unlink(missing_ok=True)
 
 
 def main():

@@ -1,0 +1,60 @@
+{
+  "batch": "steercheck",
+  "code_sha256": "c1d20fdebb24fe2f1138549d131b3de2731c969c2850ca97334c936571b6251a",
+  "environment": {
+    "lock": "2dc477df532886c63efe9698d10e840c9a8512123063e69a06f7919c71590c9c",
+    "mujoco": "3.3.7",
+    "numpy": "2.2.6",
+    "platform": "x86_64",
+    "python": "3.10.12"
+  },
+  "grid_order": [
+    "lead",
+    "resistance",
+    "dt"
+  ],
+  "revision": "dae3e1c4cf49dde0a1697a9371d29af29e7276df",
+  "schema": 2,
+  "settings": {
+    "cases": [
+      {
+        "rise": 0
+      },
+      {
+        "assist": "bevel",
+        "ramp": 0.04,
+        "rise": 0.004
+      }
+    ],
+    "common": {
+      "advance": 0.16,
+      "design": "twin",
+      "down": 0.005,
+      "linked": true,
+      "model": "floor",
+      "qualify": true,
+      "spacing": 0.42,
+      "strategy": "drive",
+      "swap": true,
+      "tempo": 1.5,
+      "tool": "swiffer"
+    },
+    "grid": {
+      "dt": [
+        0.001,
+        0.0005
+      ],
+      "lead": [
+        0.8,
+        0.85,
+        0.9,
+        1.0
+      ],
+      "resistance": [
+        2,
+        5,
+        10
+      ]
+    }
+  }
+}

@@ -79,13 +79,77 @@
       "reel_in": 41.8,
       "reel_out": 48.5,
       "title": "A fragile base margin"
+    },
+    {
+      "file": ".local/clips/floorfilm-0000.mp4",
+      "fps": 20,
+      "frames": 201,
+      "id": "floorfilm-0000-6a496e5a",
+      "replay": false,
+      "seconds": 10.05,
+      "sha256": "dbcbabfb5d114722880df4ab5532cba09702a23fbf9c560e441bde170896fe02",
+      "trace": ".local/clips/floorfilm-0000.csv",
+      "trace_sha256": "3b8023b9e785d09a5ce3a8f5100f39905a0675ac78b15b27eff2a26863847b32",
+      "matched": "slow-0031-715c8b1e",
+      "outcome": "pass",
+      "reel_in": 51.5,
+      "reel_out": 61.55,
+      "title": "Wide grip at 15 N"
+    },
+    {
+      "file": ".local/clips/floorfilm-0001.mp4",
+      "fps": 20,
+      "frames": 134,
+      "id": "floorfilm-0001-b40eff87",
+      "replay": false,
+      "seconds": 6.7,
+      "sha256": "a15dbff356837699206aae21bce84a448555cba01f6b30623a63f824af8a8db7",
+      "trace": ".local/clips/floorfilm-0001.csv",
+      "trace_sha256": "b5b17a7086388a1fc7ffbca82fa5c922a1989d303f36a8f01c538b188469624e",
+      "matched": "swiffer-0024-5ca5ef42",
+      "outcome": "fail",
+      "reel_in": 64.55,
+      "reel_out": 71.25,
+      "title": "The pad catches"
+    },
+    {
+      "file": ".local/clips/floorfilm-0002.mp4",
+      "fps": 20,
+      "frames": 201,
+      "id": "floorfilm-0002-72de9d69",
+      "replay": false,
+      "seconds": 10.05,
+      "sha256": "62fec3116c7fda58310e81e6e816600990c2fc8962a32290553c1bb5c6cb6e9b",
+      "trace": ".local/clips/floorfilm-0002.csv",
+      "trace_sha256": "6baedb61e31934d74b47dff3c43da02b93de89922cb2cdc7b78b9af378b974f5",
+      "matched": "steercheck-0016-b25581b2",
+      "outcome": "pass",
+      "reel_in": 74.25,
+      "reel_out": 84.3,
+      "title": "Free swivel on level floor"
+    },
+    {
+      "file": ".local/clips/floorfilm-0003.mp4",
+      "fps": 20,
+      "frames": 134,
+      "id": "floorfilm-0003-19bb41ce",
+      "replay": false,
+      "seconds": 6.7,
+      "sha256": "a032484250cbb88a86b70cfda1ad4507c68a065dcb78a6be139976bfcc53e7d1",
+      "trace": ".local/clips/floorfilm-0003.csv",
+      "trace_sha256": "5a18b71d77c5a3e645ee973e68e39ab431597b92a02c68b6df99d9262811d8cb",
+      "matched": "bevel-0044-5334cbd1",
+      "outcome": "pass",
+      "reel_in": 87.3,
+      "reel_out": 94.0,
+      "title": "An assisted crossing"
     }
   ],
   "reel": {
     "file": ".local/reel.mp4",
     "fps": 20,
-    "frames": 970,
-    "seconds": 48.5,
-    "sha256": "ce58544889af8d22f0fd64d352a43aa7c96cb1ca11d1ffaf2ed9ac6f5d8a2366"
+    "frames": 1880,
+    "seconds": 94.0,
+    "sha256": "b3a5afdf4ca1bd767a1ea98e6d1415e43e5d1943ddcfcdf14023a742c1f4d80b"
   }
 }

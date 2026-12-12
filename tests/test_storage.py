@@ -48,3 +48,21 @@ class StorageTest(unittest.TestCase):
                           {str(b.root.stat().st_dev): 2*GB})):
                 with self.assertRaises(OSError), b.reserve(2*GB):
                     self.fail()
+
+    def test_lease_cleanup_and_pressure(self):
+        from pathlib import Path
+        from robot.storage import leased
+        with tempfile.TemporaryDirectory() as path:
+            b = Budget(path)
+            leftover = Path(path)/".local"/"stale.lease"
+            leftover.touch()
+            self.assertFalse(leased(leftover))
+            self.assertFalse(leftover.exists())
+            with patch.object(b, "measure", return_value=({"x": 81*GB},
+                        {str(b.root.stat().st_dev): 110*GB})):
+                with self.assertRaises(OSError), b.reserve(2*GB):
+                    self.fail()
+                with b.reserve(GB) as check:
+                    self.assertEqual(check()["projected"], 82*GB)
+                    self.assertTrue(leased(next(b.local.glob("*.lease"))))
+                self.assertEqual(b.update()["projected"], 81*GB)
