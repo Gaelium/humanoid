@@ -1,0 +1,168 @@
+{
+  "batch": "benddrop",
+  "code_sha256": "edafb84e3c327a1a44dc7ad96fc5d155dec0143b81cd67b37cc43b5c59f6adc2",
+  "environment": {
+    "lock": "07bb62f6399509f47c5cc4017c0b88ba29fd0ca89c6fbbd1b8933c1f3abf64fa",
+    "mujoco": "4.1.0",
+    "mujoco-core": "4.1.0",
+    "mujoco-warp": "4.1.0",
+    "newton": "1.9.0",
+    "numpy": "2.2.6",
+    "nvidia-ml-py": "13.620.70",
+    "platform": "x86_64",
+    "python": "3.12.16",
+    "scipy": "1.15.3",
+    "warp-lang": "1.20.1+cu12"
+  },
+  "grid_order": [],
+  "revision": "4f01250035092a4a6304c6d7646a7e8ad024c9b6",
+  "schema": 3,
+  "settings": {
+    "cases": [
+      {
+        "bend": 4e-05,
+        "flip": false,
+        "incline": 0.0,
+        "overlap": 0.025,
+        "seed": 55010
+      },
+      {
+        "bend": 1e-05,
+        "flip": false,
+        "incline": 0.0,
+        "overlap": 0.025,
+        "seed": 55010
+      },
+      {
+        "bend": 4e-05,
+        "flip": false,
+        "incline": 0.0,
+        "overlap": 0.05,
+        "seed": 55010
+      },
+      {
+        "bend": 1e-05,
+        "flip": false,
+        "incline": 0.0,
+        "overlap": 0.05,
+        "seed": 55010
+      },
+      {
+        "bend": 4e-05,
+        "flip": true,
+        "incline": 0.0,
+        "overlap": 0.025,
+        "seed": 55011
+      },
+      {
+        "bend": 1e-05,
+        "flip": true,
+        "incline": 0.0,
+        "overlap": 0.025,
+        "seed": 55011
+      },
+      {
+        "bend": 4e-05,
+        "flip": true,
+        "incline": 0.0,
+        "overlap": 0.05,
+        "seed": 55011
+      },
+      {
+        "bend": 1e-05,
+        "flip": true,
+        "incline": 0.0,
+        "overlap": 0.05,
+        "seed": 55011
+      },
+      {
+        "bend": 4e-05,
+        "flip": false,
+        "incline": 12.0,
+        "overlap": 0.025,
+        "seed": 55012
+      },
+      {
+        "bend": 1e-05,
+        "flip": false,
+        "incline": 12.0,
+        "overlap": 0.025,
+        "seed": 55012
+      },
+      {
+        "bend": 4e-05,
+        "flip": false,
+        "incline": 12.0,
+        "overlap": 0.05,
+        "seed": 55012
+      },
+      {
+        "bend": 1e-05,
+        "flip": false,
+        "incline": 12.0,
+        "overlap": 0.05,
+        "seed": 55012
+      },
+      {
+        "bend": 4e-05,
+        "flip": true,
+        "incline": -20.0,
+        "overlap": 0.025,
+        "seed": 55013
+      },
+      {
+        "bend": 1e-05,
+        "flip": true,
+        "incline": -20.0,
+        "overlap": 0.025,
+        "seed": 55013
+      },
+      {
+        "bend": 4e-05,
+        "flip": true,
+        "incline": -20.0,
+        "overlap": 0.05,
+        "seed": 55013
+      },
+      {
+        "bend": 1e-05,
+        "flip": true,
+        "incline": -20.0,
+        "overlap": 0.05,
+        "seed": 55013
+      }
+    ],
+    "common": {
+      "backend": "Warp shell",
+      "bend": 4e-05,
+      "damping": 0.35,
+      "density": 0.3046,
+      "design": "belt",
+      "device": "cuda:0",
+      "dt": 2.0833333333333333e-05,
+      "friction": 0.35,
+      "layer_mu": 0.35,
+      "layers": 1,
+      "mesh": [
+        25,
+        33
+      ],
+      "model": "loose",
+      "modulus": 1800.0,
+      "pressure": 0.75,
+      "radius": 0.0015,
+      "ramp_s": 0.5,
+      "refit": 5,
+      "self_collision": true,
+      "size": [
+        0.24,
+        0.32
+      ],
+      "skin": 0.0018,
+      "start_label": "Free drop / no fixture",
+      "stiffness": 50000000.0,
+      "task": "drop"
+    },
+    "runtime": "accelerated"
+  }
+}

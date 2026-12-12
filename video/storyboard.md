@@ -514,3 +514,19 @@ then the [refinement plot](../evidence/figures/placement.svg)
 and the failed pickup at higher pressure resolution. Record
 the finer controls for comparison after resolving replay
 variation. No garments or complete arms in these shots.
+
+### F27 · what counts as spreading?
+
+Open on all 12 unsupported waves in the [area plot](../evidence/figures/spread.svg).
+“Gravity and bending already did the work on our first samples.”
+Cut to spreadfilm 3 at 0–2 s. Hold through gathering at 5.40 s,
+the 7.60–9.40 s pull and the released state at 14.50 s. Show
+“simulated repeat, locked cylinders, guided wrists.” At 14.50 s
+both pair loads read zero. The original lower overlay labelled
+edge mismatch is the distance between opposing edges, which stays
+near 240 mm on a flat sheet. Mark it as a fold-only metric. Use
+projected area and both spans for the spread. New captures show
+the smaller span and height range. The filmed pass disagrees with
+[the original failure](../evidence/spread.md). Retain this
+disagreement in narration. Follow with 0–3 as four separate runs,
+each 14.8 s at 1×, never a single uninterrupted take.

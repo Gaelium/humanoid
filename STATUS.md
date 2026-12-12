@@ -819,3 +819,31 @@ Storage and peak 7.637 GB, projected 9.847 GB, normal room
 72.363 GB, soft room 92.363 GB, drive free 307.81 GB.
 .local 7.031 GB, .venv 0.456 GB, evidence 0.093 GB, Git 0.045 GB.
 No cleanup. The next guarded device batch reserves 2.051 GB.
+
+## M27a–d · loose drops and spreading · 2026-12-12
+
+[All 66 cases and one interrupted attempt](evidence/spread.md).
+Twelve ungrasped waves flattened. Thirteen of sixteen overfolds
+provided useful starting states. Six of eight active pulls
+cleared the area threshold, only one passed all gates. No hand
+passed across refinements. The powered roller stopped twice at
+5.33 s. A filmed repeat turned a failed locked-cylinder case
+into a pass. All four missed repeatability. Check F35a before
+ranking mechanisms. Two process exits 143 retained during F35a,
+resuming cached kernels from the same frozen source. In the
+parallel loaded-hand sweep several dishwasher unloads left
+under 2 mm to the carrier. Test more reach past the guide.
+
+20,965 indexed records. Regenerated the [coverage figure](evidence/figures/spread.svg)
+and verified all four source recordings. Reviewed spreadfilm 3
+at 5.40 and 14.50 s. Its edge mismatch overlay measures opposing
+edge separation. New spread captures will use the smaller span.
+The test inventory caught a temporary filename collision. The
+three previous spread tests are byte-identical to the last
+published milestone. Both new tests have their own module.
+178 CPU and 19 isolated checks passed.
+
+Storage and peak 7.733 GB, projected 9.942 GB, normal room
+72.267 GB, soft room 92.267 GB, drive free 307.71 GB.
+.local 7.125 GB, .venv 0.456 GB, evidence 0.094 GB, Git 0.045 GB.
+No cleanup. Next 12 shaft comparisons reserve 2.051 GB.

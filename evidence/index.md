@@ -555,3 +555,16 @@ Compare the failed pickup on barestep 3 and 7 with barerate 0.
 with [source times](../video/cloth.md). Run
 `python -m scripts.cloth_cut` after verifying the source files.
 Use placefilm 1 at 3.20 and 10.85 s for the actual trace values.
+
+## F27a–d · free drops and spreading
+
+[Analysis](spread.md) · [all 66 scored attempts](spread.csv) ·
+[figure](figures/spread.svg) · [film IDs and hashes](spreadfilm.json).
+The source table links 67 records, including one interrupted refinement.
+Run `python -m scripts.fold_views spreadfilm` with local films and
+`python -m scripts.spread_report` for the measurements. Spreadgrip
+0 and 6 are suspended controls. Cases 1 and 7 lift and set down
+without a lateral pull. Compare 10 with spreadstep 6, 13 and 20.
+The filmed repeats 0–3 match inputs 2, 3, 10 and 4 respectively.
+Use spreadfilm-0003-2fefa351 at 5.40 and 14.50 s with both IDs
+and the change in verdict visible. All four fail replay agreement.

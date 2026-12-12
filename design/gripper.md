@@ -248,3 +248,16 @@ sampling and the loaded shaft as independent comparisons. Before
 a design can advance it must also pick up on an unmodified plane
 under offset, friction and cloth variation. Avoid treating a
 1 mm approach offset as a usable manufacturing tolerance.
+
+### Spreading after a loose drop
+
+[Grip and refinement](../evidence/spread.md) favor keeping the
+passive 18 mm cylinder and the shorter 44 mm R8 as comparisons.
+The powered roller stopped at 5.33 s twice. The full R8 put the
+cloth almost flat in both orientations but exceeded the allowed
+pickup motion by over a factor of two. Width matters at the
+folded ridge. Keep a broad back for plates, shorten the first
+contact region and measure whether one compact design preserves
+both tasks. Before choosing the depth, separate the starting
+state, contact resolution and shaft dynamics. None of these
+variants has demonstrated reliable spreading.

@@ -517,3 +517,18 @@ the last video frame precedes the abort decision by 40 ms.
 Use integration-rate records to adjudicate timing. The two
 unload examples use the earlier belt layout. The piecewise
 series drive is a separate experiment.
+
+### F27 · separating free relaxation from the effect of a hand
+
+[Free falls and matched pulls](../evidence/spread.md) reject a
+simple wave as an adequate stress test of spreading. Twelve
+ungrasped sheets relaxed to nearly their full area. Of 16 drops
+with genuine overlap, 13 passed the input gates. Six of eight
+active pulls reached 90% area, one passed all checks. Only
+two of fifteen active refinements passed. The two untouched
+and two lift-only controls were kept separate. Even the reverse
+untouched projection moved by over five percentage points when
+the time step was halved. Four filmed repeats failed numerical
+agreement, motivating controlled changes to summation order
+before ranking the mechanics. The new tests compare feedback
+timing and shaft response separately.

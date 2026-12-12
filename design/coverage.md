@@ -126,3 +126,14 @@ seven R8 perturbations missed the tighter criteria. Keep this
 as a partial manipulation test. Loose pickup, separation,
 multi-fold garments, open-loop timing and the common drive
 remain separate requirements.
+
+### Loose starts on a continuous surface
+
+[F27a–d](../evidence/spread.md) adds two-point pickup, withdrawal
+and a 64 mm outward pull per hand. Both orientations of a synthetic
+overfold were dropped under gravity. One of eight active attempts
+and two of fifteen refinements passed all gates. A visually flat
+result concealed lost grips and excessive sliding. No configuration
+passed across resolutions. Use the two untouched controls separately.
+Real piles, mixed articles, arbitrary wrinkles and deformable
+household surfaces remain open.
