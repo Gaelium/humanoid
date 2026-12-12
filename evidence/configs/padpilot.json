@@ -1,0 +1,123 @@
+{
+  "batch": "padpilot",
+  "code_sha256": "f393c90bdc9c8fb1f1710fe8e49891d93d5d0d72400a851db19addf642953990",
+  "environment": {
+    "lock": "2dc477df532886c63efe9698d10e840c9a8512123063e69a06f7919c71590c9c",
+    "mujoco": "3.3.7",
+    "numpy": "2.2.6",
+    "platform": "x86_64",
+    "python": "3.10.12"
+  },
+  "grid_order": [
+    "mode"
+  ],
+  "revision": "dc0b3373b98f2bb6d8429835dddc6d1fa6633039",
+  "schema": 3,
+  "settings": {
+    "cases": [
+      {
+        "cup": [
+          0.5670856,
+          0.3238234
+        ],
+        "depth": 0.66,
+        "drag": 0.3252913,
+        "dz": 0.0058482,
+        "post_shift": [
+          0.0013145,
+          0.0011254
+        ],
+        "seed": 16400,
+        "sensor_bias": 0.063614,
+        "spring": 244.9961434
+      },
+      {
+        "cup": [
+          0.622671,
+          0.331244
+        ],
+        "depth": 0.66,
+        "drag": 0.5358534,
+        "dz": -0.003646,
+        "post_shift": [
+          0.0041089,
+          -0.0020809
+        ],
+        "seed": 16401,
+        "sensor_bias": 0.0166606,
+        "spring": 277.8306972
+      },
+      {
+        "cup": [
+          0.6253903,
+          0.3286404
+        ],
+        "depth": 0.66,
+        "drag": 0.4031867,
+        "dz": -0.0057054,
+        "post_shift": [
+          0.0023753,
+          0.0015201
+        ],
+        "seed": 16402,
+        "sensor_bias": -0.0830819,
+        "spring": 340.2791029
+      },
+      {
+        "cup": [
+          0.5823866,
+          0.3338622
+        ],
+        "depth": 0.66,
+        "drag": 0.382962,
+        "dz": 0.004583,
+        "post_shift": [
+          -0.0041039,
+          0.0047107
+        ],
+        "seed": 16403,
+        "sensor_bias": 0.0900611,
+        "spring": 297.8722758
+      },
+      {
+        "cup": [
+          0.5878097,
+          0.3271454
+        ],
+        "depth": 0.66,
+        "drag": 0.3756548,
+        "dz": 0.0013812,
+        "post_shift": [
+          -0.0043187,
+          -0.0037611
+        ],
+        "seed": 16404,
+        "sensor_bias": 0.2437817,
+        "spring": 335.8234393
+      }
+    ],
+    "common": {
+      "both": true,
+      "design": "belt",
+      "feedback": true,
+      "height": 0.165,
+      "inset": 0.055,
+      "instrument": true,
+      "left": 0.13,
+      "model": "counter",
+      "passby": 0.104,
+      "right": 0.13,
+      "route": "detour",
+      "start_label": "Calibrated counter, cup and free pad",
+      "task": "counter",
+      "variation": true
+    },
+    "grid": {
+      "mode": [
+        "M",
+        "E",
+        "A"
+      ]
+    }
+  }
+}

@@ -63,6 +63,13 @@ No narration audio. Use the card text as draft narration.
 | 497.80–501.45 | contactfilm-0006-8c778f57 | 1.00–4.65 | fail | With delay and sensor error only 17 of 20 readings confirm contact. |
 | 504.45–510.75 | tickfilm-0000-cbe75d21 | 1.00–7.30 | pass | The same trial now gets 18 of 20 in a second window. The cycle finishes. |
 | 513.75–517.60 | tickfilm-0001-4cd6b0ed | 1.00–4.85 | fail | Removing three samples twice keeps the robot parked. An incomplete task. |
+| 520.60–524.10 | kitchenfilm-0000-bbca9342 | 0.00–3.50 | fail | The pad cycle clears coverage, but the first downward move exceeds 120 mm/s. |
+| 527.10–531.30 | kitchenfilm-0001-c6436998 | 0.00–4.20 | pass | Same start. A 1.7 second descent keeps the lift within its speed target. |
+| 534.30–542.30 | kitchenfilm-0002-520b528a | 12.00–20.00 | pass | Camera registration. Coverage tracks loaded pad travel. The cup stays clear. |
+| 545.30–554.30 | kitchenfilm-0003-e94af387 | 64.00–73.00 | pass | One disc, sleeved handles and a dedicated slot. Watch the fingers open. |
+| 557.30–565.30 | kitchenfilm-0004-4804fcc2 | 42.00–50.00 | pass | The rack and door are operated in the complete continuous recording. |
+| 568.30–573.30 | basinredo-0000-8d873fb5 | 27.00–32.00 | fail | The gripper misses the valve. The controller stops and leaves the task unfinished. |
+| 576.30–585.30 | basinredo-0001-fa93068d | 29.00–38.00 | pass | The overlay shows geometric coverage. No liquid or cleaning chemistry is modeled. |
 
 See [local paths and digests](../evidence/clips.json). Regenerate individual clips
 with `python -m robot.run replay ID --capture` from the project root. Replays carry

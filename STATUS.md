@@ -476,3 +476,32 @@ peak 4.720 GB. Normal room 75.283 GB and soft room 95.283 GB.
 Drive free 312.73 GB. .local 4.192 GB, .venv 0.456 GB, evidence
 0.043 GB, Git 0.021 GB. No cleanup. Next six-film batch reserves
 2.291 GB. [Shot index](evidence/pinchfilm.json).
+
+## M15–17e · camera checks and short impulses
+
+[Kitchen assessment](evidence/kitchen.md). Retain R1.1 and the
+1.7 s approach. Retimed counter, loading and unloading each cleared
+100/100 per mode. Requires a calibrated setup, manual sleeves, a
+vacant rack slot and a single disc. Worst loading x error 14.21 mm
+against 15 mm allowed. No physical spill or soil-removal tests.
+The fresh sink set passed 100 M, 99 E and 99 A. Both failures
+exceeded 15 N. A 51.06 g moving rail resolved that overload in
+development. Fresh tests exposed front rim contact on 39067.
+The original 3 mm nominal gap is insufficient. Check the complete
+disc against both rims and idle brushes before freezing the layout.
+
+The first free-table half-fold screen is still under review.
+Inward feed during initial lift improves stationarity on one small
+piece. Jaw speed, penetration, alignment and verification on finer
+meshes remain open. Mesh contact geometry affects tool grip, and
+further trials of the longer switch dwell and analytical shapes
+are underway. Do not order parts from the provisional bill.
+
+14,908 indexed attempts. 116 CPU tests and 12 isolated checks passed.
+64 verified full originals in the [assembly](video/edit.md), now
+585.3 s, plus the separate short edit. Retained the previous
+assembly locally. Snapshot and peak 4.915 GB with 75.085 GB normal
+and 95.085 GB soft room. About 312.52 GB free on the project
+drive. .local 4.384 GB, .venv 0.456 GB, evidence 0.046 GB and
+Git 0.022 GB before commit. No cleanup. Next device experiment
+reserves 2.051 GB plus 0.040 GB per recorded original.

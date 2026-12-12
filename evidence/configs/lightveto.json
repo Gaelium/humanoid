@@ -1,0 +1,60 @@
+{
+  "batch": "lightveto",
+  "code_sha256": "0b67aad09d4b5aecb625c8ed6eb28509e983636b582eb78752ccf9fb2598b80c",
+  "environment": {
+    "lock": "2dc477df532886c63efe9698d10e840c9a8512123063e69a06f7919c71590c9c",
+    "mujoco": "3.3.7",
+    "numpy": "2.2.6",
+    "platform": "x86_64",
+    "python": "3.10.12"
+  },
+  "grid_order": [],
+  "revision": "13943f7bb1328b835bc98dca94b1c897317d457c",
+  "schema": 3,
+  "settings": {
+    "cases": [
+      {
+        "blind": 1
+      },
+      {
+        "blind": 2
+      },
+      {
+        "occupied": true
+      },
+      {
+        "withdrawn": true
+      }
+    ],
+    "common": {
+      "brush_record": true,
+      "cycles": 2,
+      "descent": 0.1,
+      "design": "belt",
+      "drag": 0.19068,
+      "dt": 0.001,
+      "dx": -0.0016919,
+      "dy": -0.000444,
+      "gap": 0.0036296,
+      "inspect": true,
+      "instrument": true,
+      "lip": 0.032,
+      "mass": 0.25,
+      "mode": "A",
+      "model": "sink",
+      "mu": 0.2270559,
+      "radius": 0.11,
+      "seed": 26100,
+      "sidebar": true,
+      "slider_scale": 0.46,
+      "spring": 721.9091313,
+      "start_label": "Single disc, brush insert and two V trays, valve off",
+      "task": "sink",
+      "thickness": 0.01,
+      "top_gap": 0.038,
+      "tray_drop": 0.032,
+      "valve": true,
+      "variation": true
+    }
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "veto": {
+    "id": "counterfault-0001-2321efe7",
+    "replay": true,
+    "file": ".local/clips/counterfault-0001.png",
+    "sha256": "cae6cb4ac6a11c8ef974e421e26ecc0b165de725c0d5e1741cecd16ed4fb49ed",
+    "faults": [
+      "additional obstacle",
+      "additional obstacle"
+    ],
+    "depth_sha256": [
+      "0f8b4a7e3457e11b853609ffdf8a682c99b9a4368a81cff07fb360d332d0b8b4",
+      "4fbf708e7fc52d50c8710f031a886f7998f62e1609af62fcc8dd02d96bf58b46"
+    ]
+  },
+  "basin": [
+    {
+      "file": ".local/clips/basinfilm-0000.mp4",
+      "fps": 20,
+      "frames": 641,
+      "id": "basinfilm-0000-9093c25d",
+      "replay": false,
+      "seconds": 32.05,
+      "sha256": "aa17214fe27911956623408055407d10a3f38a814eea6b39eabfe415912a3f38",
+      "trace": ".local/clips/basinfilm-0000.csv",
+      "trace_sha256": "6707e999c1821e6d9902e48949ccdda9f8ef4dfa5b1d3b1c52f628485e31e47e",
+      "outcome": "fail",
+      "source": "washfault-0003-cc1d5710",
+      "changed": [],
+      "corrected_film": "basinredo-0000-8d873fb5",
+      "corrected_control": "basinplain-0000-f4044f31"
+    },
+    {
+      "file": ".local/clips/basinfilm-0001.mp4",
+      "fps": 20,
+      "frames": 1023,
+      "id": "basinfilm-0001-1a5be028",
+      "replay": false,
+      "seconds": 51.15,
+      "sha256": "827d46fabf0a72be329b0958b89a3f60c68811b94b6cf4cc76a6aef6ba98999a",
+      "trace": ".local/clips/basinfilm-0001.csv",
+      "trace_sha256": "8a8ffb51b618ea831cc0300262a90b2b1896812bfe3bff116464fe9523e32416",
+      "outcome": "pass",
+      "source": "washcheck-0270-597b7d68",
+      "changed": [
+        "end.frame_sha256"
+      ],
+      "corrected_film": "basinredo-0001-fa93068d",
+      "corrected_control": "basinplain-0001-2377655d"
+    }
+  ]
+}

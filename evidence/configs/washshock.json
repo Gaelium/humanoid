@@ -1,0 +1,132 @@
+{
+  "batch": "washshock",
+  "code_sha256": "11348c7eb854895b5ee11801ab31ef1ee4bdf255bda7a855d662c6ab308d8a5d",
+  "environment": {
+    "lock": "2dc477df532886c63efe9698d10e840c9a8512123063e69a06f7919c71590c9c",
+    "mujoco": "3.3.7",
+    "numpy": "2.2.6",
+    "platform": "x86_64",
+    "python": "3.10.12"
+  },
+  "grid_order": [
+    "dt",
+    "mode"
+  ],
+  "revision": "4ec7ba33c90aca3087723f9869c2caacef533a4b",
+  "schema": 3,
+  "settings": {
+    "cases": [
+      {
+        "drag": 0.2847016,
+        "dx": -0.0037002,
+        "dy": 0.001601,
+        "gap": 0.0036828,
+        "mass": 0.6,
+        "mu": 0.2331265,
+        "option": 0,
+        "radius": 0.12,
+        "seed": 38017,
+        "spring": 709.3727815,
+        "thickness": 0.012
+      },
+      {
+        "drag": 0.2847016,
+        "dx": -0.0037002,
+        "dy": 0.001601,
+        "gap": 0.0036828,
+        "mass": 0.6,
+        "mu": 0.2331265,
+        "option": 1,
+        "radius": 0.12,
+        "seed": 38017,
+        "spring": 532.0295861,
+        "thickness": 0.012
+      },
+      {
+        "descent": 0.08,
+        "drag": 0.2847016,
+        "dx": -0.0037002,
+        "dy": 0.001601,
+        "gap": 0.0036828,
+        "mass": 0.6,
+        "mu": 0.2331265,
+        "option": 2,
+        "radius": 0.12,
+        "seed": 38017,
+        "spring": 709.3727815,
+        "thickness": 0.012
+      },
+      {
+        "drag": 0.2847016,
+        "dx": -0.0037002,
+        "dy": 0.001601,
+        "gap": 0.0036828,
+        "mass": 0.6,
+        "mu": 0.2331265,
+        "option": 3,
+        "radius": 0.12,
+        "seed": 38017,
+        "slider_scale": 0.46,
+        "spring": 709.3727815,
+        "thickness": 0.012
+      },
+      {
+        "bristle_s": 0.009,
+        "drag": 0.2847016,
+        "dx": -0.0037002,
+        "dy": 0.001601,
+        "gap": 0.0036828,
+        "mass": 0.6,
+        "mu": 0.2331265,
+        "option": 4,
+        "radius": 0.12,
+        "seed": 38017,
+        "spring": 709.3727815,
+        "thickness": 0.012
+      },
+      {
+        "drag": 0.2847016,
+        "dx": -0.0037002,
+        "dy": 0.001601,
+        "gap": 0.0036828,
+        "mass": 0.6,
+        "mu": 0.2331265,
+        "option": 5,
+        "radius": 0.12,
+        "seed": 38017,
+        "slider_scale": 0.46,
+        "spring": 532.0295861,
+        "thickness": 0.012
+      }
+    ],
+    "common": {
+      "brush_record": true,
+      "cycles": 2,
+      "descent": 0.1,
+      "design": "belt",
+      "dt": 0.001,
+      "inspect": true,
+      "instrument": true,
+      "lip": 0.032,
+      "model": "sink",
+      "sidebar": true,
+      "start_label": "Single disc, brush insert and two V trays, valve off",
+      "task": "sink",
+      "top_gap": 0.038,
+      "tray_drop": 0.032,
+      "valve": true,
+      "variation": true
+    },
+    "grid": {
+      "dt": [
+        0.001,
+        0.0005
+      ],
+      "mode": [
+        "M",
+        "E",
+        "A"
+      ]
+    }
+  }
+}

@@ -121,6 +121,29 @@ def verify(media=False, tracked=False):
             if media:
                 assert hash_file(ROOT/item["file"])==item["sha256"]
                 assert hash_file(ROOT/item["trace"])==item["trace_sha256"]
+    if (root/"kitchen-views.json").exists() and included(root/"kitchen-views.json"):
+        from scripts.kitchen_views import changes
+        from robot.run import exact_case
+        views=json.loads((root/"kitchen-views.json").read_text())
+        veto=views["veto"]
+        stopped=all_rows[veto["id"]]
+        assert stopped["event_s"]["unregistered"]==0. and veto["replay"]
+        assert stopped["metrics"]["start_faults"]==veto["faults"]==["additional obstacle"]*2
+        if media:
+            assert hash_file(ROOT/veto["file"])==veto["sha256"]
+        assert len(views["basin"])==2
+        for i,item in enumerate(views["basin"]):
+            a,b,c,d=[all_rows[item[k]] for k in ("id","source","corrected_film","corrected_control")]
+            assert item["outcome"]==a["outcome"] and not item["replay"]
+            assert exact_case(a)==dict(exact_case(b),source_id=b["id"])
+            assert exact_case(c)==exact_case(d)==dict(exact_case(b),initial_source=b["id"])
+            assert a["events"]==b["events"]==c["events"]==d["events"]
+            assert c["metrics"]==d["metrics"]
+            assert item["changed"]==changes(a["metrics"],b["metrics"])==(["end.frame_sha256"] if i else [])
+            assert all(row["assets_sha256"]==a["assets_sha256"] for row in (b,c,d))
+            if media:
+                assert hash_file(ROOT/item["file"])==item["sha256"]
+                assert hash_file(ROOT/item["trace"])==item["trace_sha256"]
     for name,count in [("pinchfilm",4),("edgefilm",6)]:
         path=root/(name+".json")
         if not (path.exists() and included(path)):
@@ -141,7 +164,8 @@ def verify(media=False, tracked=False):
             if media:
                 for k,tag in [("trace","trace_sha256"),("file","sha256")]:
                     assert hash_file(ROOT/item[k])==item[tag]
-    for name,batches in [("grip","pinchgrid pinchedge pinchfilm catchgrid catchcpu catchtight catchrepeat singulate"),
+    for name,batches in [("kitchen","padeval padcheck loadcheck unloadcheck washcheck washview"),
+                         ("grip","pinchgrid pinchedge pinchfilm catchgrid catchcpu catchtight catchrepeat singulate"),
                          ("layer","layerretry layergrid layerdrag")]:
         path=root/(name+".csv")
         if path.exists() and included(path):

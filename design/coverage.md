@@ -8,10 +8,10 @@ separate from bare tools. A stop, rescue or partial sequence is incomplete.
 |---|---|---|---|---|
 | Vacuum retrieve, switch, stroke, turn, return, release | [F10](../evidence/stand.md) empty hands, spring trigger and return, cordless stick on assumed stand or rail, 15 N provisional | [Local aperture loop](../evidence/registration.md) | [F13a](../evidence/flooreval.md) 100/100 camera-guided starts, trigger proxy | none |
 | Swiffer retrieve, clean, manage swivel, return, release | [F10](../evidence/stand.md) retrieve and park, 10 N level or 5 N with bevel, every square step failed | [Trim and countersteer](../evidence/registration.md) | [F13a](../evidence/flooreval.md) level 95/100, lower drag on bevel 100/100, [falls](../evidence/parking.md) | none |
-| Countertop pad pickup, pressure, edges, corners, avoid objects, no spill | [F5](../evidence/counter.md) 165 mm free pad and detour, known cup position, no fluid | pending | pending | none |
-| Dishwasher open, rack out, wet load, close | [F8](../evidence/appliance.md) docked, hand-fitted sleeve, one upright disc, closed door to closed door | pending | pending | none |
-| Dishwasher open, unload, safe placement, close | [F8](../evidence/appliance.md) closed door to V tray and closure, one disc with manual sleeve | pending | pending | none |
-| Sink wet grasp, wash, rinse, drain, place | [F9](../evidence/sink.md) loaded rails and valve, dry placement, coverage proxies, no water | pending | pending | none |
+| Countertop pad pickup, pressure, edges, corners, avoid objects, no spill | [F5](../evidence/counter.md) 165 mm free pad and detour, known cup position, no fluid | [F15](../evidence/kitchen.md) 100/100 | 100/100 with a 1.7 s descent | none |
+| Dishwasher open, rack out, wet load, close | [F8](../evidence/appliance.md) docked, hand-fitted sleeve, one upright disc, closed door to closed door | [F16](../evidence/kitchen.md) 100/100 | 100/100, one extra image | none |
+| Dishwasher open, unload, safe placement, close | [F8](../evidence/appliance.md) closed door to V tray and closure, one disc with manual sleeve | [F16](../evidence/kitchen.md) 100/100 | 100/100 | none |
+| Sink wet grasp, wash, rinse, drain, place | [F9](../evidence/sink.md) loaded rails and valve, dry placement, coverage proxies, no water | [F17c](../evidence/kitchen.md) 99/100 | 99/100, overload on 38017 | none |
 | Loose unmarked coupon, continuous surface | [F22](../evidence/grip.md) 6/16 single-layer shell, 4/16 paired-layer, solver disagreement and speed limits | pending | pending | none |
 | Towels spread, fold, release, retreat, stack | [F6](../evidence/fold.md) one flat half-fold at three meshes, [perpendicular fold](../evidence/panel.md) 0/46, [thirds](../evidence/thirds.md) 2/8 on a selected 35-node layout, no stack | pending | pending | none |
 | T-shirts spread, sleeves, folds, stack | pending | pending | pending | none |

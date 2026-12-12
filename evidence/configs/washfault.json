@@ -1,0 +1,58 @@
+{
+  "batch": "washfault",
+  "code_sha256": "e9fffc3f242fb92ccf8cd97e6125b396e4f42eb59d3bf9adda01c61df38df65a",
+  "environment": {
+    "lock": "2dc477df532886c63efe9698d10e840c9a8512123063e69a06f7919c71590c9c",
+    "mujoco": "3.3.7",
+    "numpy": "2.2.6",
+    "platform": "x86_64",
+    "python": "3.10.12"
+  },
+  "grid_order": [],
+  "revision": "242144beb8507e01adef3e87ee4e556e3e1a7c18",
+  "schema": 3,
+  "settings": {
+    "cases": [
+      {
+        "blind": 1
+      },
+      {
+        "blind": 2
+      },
+      {
+        "occupied": true
+      },
+      {
+        "withdrawn": true
+      }
+    ],
+    "common": {
+      "cycles": 2,
+      "descent": 0.1,
+      "design": "belt",
+      "drag": 0.19068,
+      "dt": 0.001,
+      "dx": -0.0016919,
+      "dy": -0.000444,
+      "gap": 0.0036296,
+      "inspect": true,
+      "instrument": true,
+      "lip": 0.032,
+      "mass": 0.25,
+      "mode": "A",
+      "model": "sink",
+      "mu": 0.2270559,
+      "radius": 0.11,
+      "seed": 26100,
+      "sidebar": true,
+      "spring": 721.9091313,
+      "start_label": "Single disc, brush insert and two V trays, valve off",
+      "task": "sink",
+      "thickness": 0.01,
+      "top_gap": 0.038,
+      "tray_drop": 0.032,
+      "valve": true,
+      "variation": true
+    }
+  }
+}

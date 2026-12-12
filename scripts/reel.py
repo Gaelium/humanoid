@@ -77,6 +77,13 @@ EDIT = [
     ("contactfilm",6,"Departure inhibited", "With delay and sensor error only 17 of 20 readings confirm contact."),
     ("tickfilm",0,"Hold still and check once", "The same trial now gets 18 of 20 in a second window. The cycle finishes."),
     ("tickfilm",1,"Persistent signal loss", "Removing three samples twice keeps the robot parked. An incomplete task."),
+    ("kitchenfilm",0,"Too fast on approach","The pad cycle clears coverage, but the first downward move exceeds 120 mm/s."),
+    ("kitchenfilm",1,"A slower reach","Same start. A 1.7 second descent keeps the lift within its speed target."),
+    ("kitchenfilm",2,"Pressure and clearance","Camera registration. Coverage tracks loaded pad travel. The cup stays clear."),
+    ("kitchenfilm",3,"Place in the rack","One disc, sleeved handles and a dedicated slot. Watch the fingers open."),
+    ("kitchenfilm",4,"Lift from the rack","The rack and door are operated in the complete continuous recording."),
+    ("basinredo",0,"Valve unavailable","The gripper misses the valve. The controller stops and leaves the task unfinished."),
+    ("basinredo",1,"Rinse region","The overlay shows geometric coverage. No liquid or cleaning chemistry is modeled."),
 ]
 
 # Seconds of true-speed motion to include in the cut. Preserve full sources.
@@ -103,7 +110,10 @@ CUTS = {
     ("contactfilm",0):(.8,4.6), ("contactfilm",1):(.8,6.2),
     ("contactfilm",2):(32.5,38.5), ("contactfilm",3):(35.5,41.65), ("contactfilm",4):(23.,29.),
     ("contactfilm",5):(1.,6.3), ("contactfilm",6):(1.,4.65),
-    ("tickfilm",0):(1.,7.3), ("tickfilm",1):(1.,4.85)
+    ("tickfilm",0):(1.,7.3), ("tickfilm",1):(1.,4.85),
+    ("kitchenfilm",0):(0.,3.5), ("kitchenfilm",1):(0.,4.2), ("kitchenfilm",2):(12.,20.),
+    ("kitchenfilm",3):(64.,73.), ("kitchenfilm",4):(42.,50.),
+    ("basinredo",0):(27.,32.), ("basinredo",1):(29.,38.)
 }
 
 
@@ -166,6 +176,12 @@ def build():
             assert all(r["metrics"][k]==v for k,v in original["metrics"].items())
             assert r["outcome"] == original["outcome"] and r["events"]==original["events"]
             meta["matched"] = original["id"]
+        if batch=="basinredo":
+            original=next(q for q in records(batch="basinplain") if q["case"]==idx)
+            assert exact_case(r)==exact_case(original)
+            assert original["metrics"]==r["metrics"] and original["events"]==r["events"]
+            assert original["assets_sha256"]==r["assets_sha256"]
+            meta.update(matched=original["id"],asset_comparison="identical")
         flags = ", ".join(r["events"]) or "all registered gates cleared"
         caption = card(title, detail, f"{r['outcome'].upper()}    /    {flags}")
         for _ in range(3*FPS):

@@ -386,3 +386,20 @@ F19g. These trials do not measure real towel thickness or contact.
   At 3.2 s on pinchfilm-0003 the empty rollers have zero measured
   load. At 5.12 s they have completed withdrawal. See the
   [gripper comparison](../design/gripper.md) for the next decision.
+
+### M15–17e · pressure, closed dishwasher cycles and brush loads
+
+- [Kitchen results](kitchen.md), [holdout data](kitchen.csv) and
+  [four-panel figure](figures/kitchen.svg) include each registered
+  development group and paired assessment. Rebuild via
+  `python -m scripts.kitchen_report`. The [source table](kitchen.md#source-attempts)
+  links the input and all records by batch. Retain the five interrupted
+  dishwasher starts and the two 38017 overloads.
+- The [assembly](../video/edit.md) includes two matched approaches
+  and three successful camera-guided medians in kitchenfilm, followed
+  by the missing valve and the median rinse in basinredo. [Media
+  hashes and trace names](clips.json). Both earlier basin originals
+  and the zero-time countertop veto have a [separate record](kitchen-views.json).
+  Rebuild their audit and synthetic depth pair via
+  `python -m scripts.kitchen_views` with the local originals.
+  The original basinfilm endpoint digest discrepancy remains visible.

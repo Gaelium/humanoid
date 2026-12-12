@@ -337,3 +337,24 @@ surface without securing the wrinkle.” Hold to 5.60 s. Cut to
 the full [method matrix](../evidence/figures/grip.svg). State
 the contact model changed. Reserve the free-edge and two-layer
 close-ups for verified recordings and preserve all misses.
+
+### F15–17 · staged kitchen, appended to the assembly
+
+Use [these seven originals](../evidence/clips.json) at real speed,
+each with a 3 s card. These are simulated A cycles with a calibrated
+camera, staged pad and disc and manual dishwasher fittings.
+
+- At 520.60 and 527.10 s compare approaches on the same pad start.
+  “The loaded area was fine. The hand arrived too fast.” Show the
+  corrected path at 534.30 s. Show the two regenerated [depth views](../evidence/kitchen-views.json)
+  separately for the pre-motion clutter stop. No moving shot exists.
+- At 545.30 and 557.30 s show contact and release in opposite
+  directions. “The sleeves are installed by hand. The tightest
+  placement left less than a millimeter of longitudinal allowance.”
+  Keep both full closed-to-closed originals for inspection.
+- At 568.30 and 576.30 s contrast missing valve contact and
+  simulated rinse coverage. Use the corrected sensor recordings.
+  The flow graphic does not represent moving liquid. Reserve the
+  physical wet rail and brush impact shots. Put full-rate overload
+  traces on screen separately, since a 20 fps clip cannot show a
+  2 ms force excursion.

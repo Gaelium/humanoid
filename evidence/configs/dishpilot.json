@@ -1,0 +1,96 @@
+{
+  "batch": "dishpilot",
+  "code_sha256": "8fd12af252f51a6332cdc10f04a4b357b34a277ee9e03e9ecdb110febd5dbf53",
+  "environment": {
+    "lock": "2dc477df532886c63efe9698d10e840c9a8512123063e69a06f7919c71590c9c",
+    "mujoco": "3.3.7",
+    "numpy": "2.2.6",
+    "platform": "x86_64",
+    "python": "3.10.12"
+  },
+  "grid_order": [
+    "mode",
+    "task"
+  ],
+  "revision": "f3df2bcbbca1dd4d83ed1733a4cd89749c396c57",
+  "schema": 3,
+  "settings": {
+    "cases": [
+      {
+        "drag": 9.2963896,
+        "dx": 0.003585,
+        "dy": 0.0013739,
+        "latch": 10.0978731,
+        "mass": 0.25,
+        "mu": 0.2867531,
+        "radius": 0.11,
+        "seed": 19300,
+        "spring": 9.874218,
+        "thickness": 0.01
+      },
+      {
+        "drag": 9.7285347,
+        "dx": -0.0036938,
+        "dy": -0.000582,
+        "latch": 11.2113245,
+        "mass": 0.6,
+        "mu": 0.2032096,
+        "radius": 0.12,
+        "seed": 19301,
+        "spring": 9.9024206,
+        "thickness": 0.012
+      },
+      {
+        "drag": 12.6250105,
+        "dx": 0.0014596,
+        "dy": -0.0022177,
+        "latch": 10.1633833,
+        "mass": 0.25,
+        "mu": 0.2492668,
+        "radius": 0.11,
+        "seed": 19302,
+        "spring": 9.9576337,
+        "thickness": 0.01
+      },
+      {
+        "drag": 8.2600296,
+        "dx": 0.003152,
+        "dy": -0.0024682,
+        "latch": 9.3425109,
+        "mass": 0.6,
+        "mu": 0.2568529,
+        "radius": 0.12,
+        "seed": 19303,
+        "spring": 9.84856,
+        "thickness": 0.012
+      }
+    ],
+    "common": {
+      "check_descent": true,
+      "clearbar": true,
+      "descent": 0.096,
+      "design": "belt",
+      "extension": true,
+      "extra": 0.003,
+      "inspect": true,
+      "instrument": true,
+      "lip": 0.024,
+      "model": "cycle",
+      "saddle": 0.18,
+      "start_label": "Manual sleeve and V tray, one upright disc, closed door",
+      "stop": 0.014,
+      "variation": true
+    },
+    "grid": {
+      "mode": [
+        "M",
+        "E",
+        "A"
+      ],
+      "task": [
+        "load",
+        "unload"
+      ]
+    }
+  }
+}

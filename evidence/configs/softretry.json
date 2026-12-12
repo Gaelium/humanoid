@@ -1,0 +1,113 @@
+{
+  "batch": "softretry",
+  "code_sha256": "178d7a9289d6b12028e206c740578a6985f88f338c121b0da1dcb9ef0b6c4179",
+  "environment": {
+    "lock": "2dc477df532886c63efe9698d10e840c9a8512123063e69a06f7919c71590c9c",
+    "mujoco": "3.3.7",
+    "numpy": "2.2.6",
+    "platform": "x86_64",
+    "python": "3.10.12"
+  },
+  "grid_order": [
+    "task"
+  ],
+  "revision": "71a821fc8b24f91a9a37220e46f8faa265a7af9b",
+  "schema": 3,
+  "settings": {
+    "cases": [
+      {
+        "mass": 0.25,
+        "mode": "M",
+        "radius": 0.11,
+        "seed": 19100,
+        "thickness": 0.01
+      },
+      {
+        "descent": 0.096,
+        "mass": 0.25,
+        "mode": "M",
+        "radius": 0.11,
+        "seed": 19100,
+        "thickness": 0.01
+      },
+      {
+        "descent": 0.096,
+        "instrument": true,
+        "mass": 0.25,
+        "mode": "M",
+        "radius": 0.11,
+        "seed": 19100,
+        "thickness": 0.01,
+        "variation": true
+      },
+      {
+        "descent": 0.096,
+        "instrument": true,
+        "mass": 0.25,
+        "mode": "E",
+        "radius": 0.11,
+        "seed": 19100,
+        "thickness": 0.01,
+        "variation": true
+      },
+      {
+        "mass": 0.6,
+        "mode": "M",
+        "radius": 0.12,
+        "seed": 19101,
+        "thickness": 0.012
+      },
+      {
+        "descent": 0.096,
+        "mass": 0.6,
+        "mode": "M",
+        "radius": 0.12,
+        "seed": 19101,
+        "thickness": 0.012
+      },
+      {
+        "descent": 0.096,
+        "instrument": true,
+        "mass": 0.6,
+        "mode": "M",
+        "radius": 0.12,
+        "seed": 19101,
+        "thickness": 0.012,
+        "variation": true
+      },
+      {
+        "descent": 0.096,
+        "instrument": true,
+        "mass": 0.6,
+        "mode": "E",
+        "radius": 0.12,
+        "seed": 19101,
+        "thickness": 0.012,
+        "variation": true
+      }
+    ],
+    "common": {
+      "check_descent": true,
+      "clearbar": true,
+      "design": "belt",
+      "drag": 8.0,
+      "extension": true,
+      "extra": 0.003,
+      "latch": 12,
+      "lip": 0.024,
+      "model": "cycle",
+      "mu": 0.15,
+      "saddle": 0.18,
+      "spring": 10,
+      "start_label": "Closed door, manual sleeve, one plate",
+      "stop": 0.014
+    },
+    "grid": {
+      "task": [
+        "load",
+        "unload"
+      ]
+    },
+    "replaces": "softdish"
+  }
+}

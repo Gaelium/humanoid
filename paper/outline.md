@@ -320,3 +320,24 @@ model is calibrated for the actual cloth. Report the device
 disagreement for the locked wheel and the effect of resolving
 whole triangles at narrow tips. Test width-preserving geometry
 and patch migration before adding more mechanisms or perception.
+
+### F15–17 · camera-guided kitchen trials
+
+[Kitchen comparison](../evidence/kitchen.md). Score the entire lift
+motion. Adding approach speed exposed a failure on all 15 pad
+pilots despite coverage, resolved by a 1.7 s approach. The fresh
+counter, loading and unloading trials passed on each of 100 paired
+starts, with Wilson lower limits of 96.3% per mode. The single
+disc loading margin reached only 0.79 mm in x. Disclose the
+sleeves, tray, prescribed vacancy and calibrated camera. Release
+has a separate 250 ms verification interval. A physical spill,
+wet grip and removal of soil are untested.
+
+Two failures in the fresh sink set were paired on one seed.
+The E violation was absent from 5 ms samples of instantaneous
+force but present with 1 ms and 0.5 ms integration. Friction and
+bristle compliance are assumptions. Isolating slider inertia by
+reducing moving mass from 111 to 51.06 g cleared all six matched
+replays at unchanged descent. Compare before and after on measured
+wet moving mass and stiffness. Record rim interference and station
+clearance independently of brush overload.

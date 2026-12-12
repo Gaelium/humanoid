@@ -1,0 +1,87 @@
+{
+  "batch": "sight",
+  "code_sha256": "8190a4162eb0868b0d450cccd31bed033c5dd331ae164eaa892490c0bcb2cf14",
+  "environment": {
+    "lock": "2dc477df532886c63efe9698d10e840c9a8512123063e69a06f7919c71590c9c",
+    "mujoco": "3.3.7",
+    "numpy": "2.2.6",
+    "platform": "x86_64",
+    "python": "3.10.12"
+  },
+  "grid_order": [
+    "view",
+    "stage"
+  ],
+  "revision": "0106bab7c539ac0034b0dbc613ee843eb1e171a5",
+  "schema": 3,
+  "settings": {
+    "cases": [
+      {
+        "dx": 0.004,
+        "dy": -0.003,
+        "mass": 0.25,
+        "radius": 0.11,
+        "seed": 19200,
+        "task": "load",
+        "thickness": 0.01
+      },
+      {
+        "dx": -0.004,
+        "dy": 0.003,
+        "mass": 0.6,
+        "radius": 0.12,
+        "seed": 19201,
+        "task": "load",
+        "thickness": 0.012
+      },
+      {
+        "dx": 0.004,
+        "dy": -0.003,
+        "mass": 0.25,
+        "radius": 0.11,
+        "seed": 19202,
+        "task": "unload",
+        "thickness": 0.01
+      },
+      {
+        "dx": -0.004,
+        "dy": 0.003,
+        "mass": 0.6,
+        "radius": 0.12,
+        "seed": 19203,
+        "task": "unload",
+        "thickness": 0.012
+      }
+    ],
+    "common": {
+      "check_descent": true,
+      "clearbar": true,
+      "descent": 0.096,
+      "design": "belt",
+      "drag": 8.0,
+      "extension": true,
+      "extra": 0.003,
+      "latch": 12,
+      "lip": 0.024,
+      "mode": "A",
+      "model": "appliance_view",
+      "mu": 0.15,
+      "saddle": 0.18,
+      "spring": 10,
+      "start_label": "Independent static sightline",
+      "stop": 0.014
+    },
+    "grid": {
+      "stage": [
+        "closed",
+        "open",
+        "out"
+      ],
+      "view": [
+        0,
+        1,
+        2
+      ]
+    }
+  }
+}
