@@ -275,6 +275,8 @@ def solve(c,row,capture=None):
                                            prior_flags=mon.events),events=[fault],event_s={fault:t},
                                cause="control",outcome="fail")
                     return
+        if guides:
+            guides.before()
         mj.mj_step(m,v)
         if guides:
             guides.observe(t)

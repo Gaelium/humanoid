@@ -419,6 +419,8 @@ def solve(c,row,capture=None):
         on=z<floor.NECK+c.get("rise",.004)+.012
         drag[0],drag[1]=(-loading*vx,-loading*vy) if on else (0.,0.)
         drag[5]=-c.get("steering",.12)*math.tanh(v.qvel[index+5]*12) if on else 0.
+        if guides:
+            guides.before()
         mj.mj_step(m,v)
         if guides:
             guides.observe(t)

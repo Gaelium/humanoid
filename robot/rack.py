@@ -9,6 +9,21 @@ NO_LOAD=math.pi/3./.222
 FREE=NO_LOAD*RADIUS
 TARGET=.040
 TRAVEL=.054
+FSTALL=STALL*EFFICIENCY/(2*RADIUS)
+DAMPING=FSTALL/FREE
+CAP=.79*FSTALL
+
+
+def actuator(name,limit=36.,shared=False):
+    """Input in equivalent zero-speed N per side. Positive opens the hand."""
+    axis='tendon="mean"' if shared else f'joint="{name}"'
+    return (f'<general name="{name}" {axis} gainprm="1" biastype="affine" '
+            f'biasprm="0 0 {-DAMPING}" ctrllimited="true" ctrlrange="{-FSTALL} {FSTALL}" '
+            f'forcelimited="true" forcerange="{-limit} {limit}"/>')
+
+
+def voltage(request,speed):
+    return min(CAP,max(-CAP,request+DAMPING*speed))
 
 
 def demands(u,velocity):
@@ -25,6 +40,8 @@ class Reading:
         self.left,self.right=left.qpos,right.qpos
         self.a,self.b=left.qvel,right.qvel
         self.f,self.g=[v.actuator(tag+k).force for k in "lr"]
+        self.u,self.w=[v.actuator(tag+k).ctrl for k in "lr"]
+        self.saved=None
         self.previous=.5*float(self.a[0]+self.b[0])
         self.out=out
         self.sq=0.
@@ -35,7 +52,15 @@ class Reading:
                    min_mm=1.e4,max_mm=0.,asymmetry_mm=0.,first_curve_s=None,
                    peak_effort_s=None,peak_rate_force_N=0.)
 
+    def before(self):
+        # Keep the outer controller's held force signal, also on lost packets.
+        left,right=self.saved=(float(self.u[0]),float(self.w[0]))
+        self.u[0]=self.w[0]=voltage(.5*(left+right),.5*float(self.a[0]+self.b[0]))
+
     def sample(self,t,dt):
+        if self.saved is not None:
+            self.u[0],self.w[0]=self.saved
+            self.saved=None
         q=.5*float(self.left[0]+self.right[0])
         v=.5*float(self.a[0]+self.b[0])
         effort=float(self.f[0]+self.g[0])
@@ -73,8 +98,14 @@ class Reading:
 class Audit:
     def __init__(self,b,v,checks):
         self.dt=b.dt
+        self.active=b.jaw_drive=="voltage"
         checks["jaw_drive"]=self.data={k:{} for _,k in b.arms}
         self.readers=[Reading(v,k,g) for k,g in self.data.items()]
+
+    def before(self):
+        if self.active:
+            for r in self.readers:
+                r.before()
 
     def observe(self,t):
         for r in self.readers:

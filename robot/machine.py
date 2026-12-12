@@ -161,7 +161,7 @@ class Build:
             raise ValueError("Packed arm requires the raised beam")
         self.remote=c.get("remote_yaw",False)
         self.jaw_drive=c.get("jaw_drive")
-        if self.jaw_drive not in (None,"audit"):
+        if self.jaw_drive not in (None,"audit","voltage"):
             raise ValueError("Unrecognized jaw law")
         if self.remote and (not self.packed or self.bridge!=package.STEP):
             raise ValueError("Remote yaw requires the 120 mm beam")
@@ -269,8 +269,12 @@ class Build:
         for key, sign in zip("lr", [1, -1]):
             name = tag+key
             self.start[name] = gap/2
-            self.act.append(f'<motor name="{name}" joint="{name}" ctrllimited="true" '
-                            f'ctrlrange="{-d.squeeze} {d.squeeze}"/>')
+            if self.jaw_drive=="voltage":
+                from .rack import actuator
+                self.act.append(actuator(name,d.squeeze))
+            else:
+                self.act.append(f'<motor name="{name}" joint="{name}" ctrllimited="true" '
+                                f'ctrlrange="{-d.squeeze} {d.squeeze}"/>')
             shape = (pad or self.pad)(tag, key, sign, p)
             x0,half=(str(package.STEM),".012") if self.packed else (".079",".021")
             arm += f"""

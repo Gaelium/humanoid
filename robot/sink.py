@@ -370,6 +370,8 @@ def solve(c,row,capture=None):
                         prior_flags=mon.events,grip_loss_ms=max_loss*1000,valve_loss_ms=max_miss*1000))
                     return
         incoming=abs(v.joint("plate").qvel[2])
+        if guides:
+            guides.before()
         mj.mj_step(m,v)
         if guides:
             guides.observe(t)

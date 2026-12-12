@@ -268,6 +268,8 @@ def solve(c,row,capture=None):
                     return
         app.latch(v,c["latch"])
         incoming=abs(v.joint("plate").qvel[2])
+        if guides:
+            guides.before()
         mj.mj_step(m,v)
         if guides:
             guides.observe(t)

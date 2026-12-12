@@ -52,6 +52,12 @@ def tolerances(xml,seed,b):
             drive.set("forcerange",vec([float(x)*scale for x in drive.get("forcerange").split()]))
         elif drive.tag=="motor" and drive.get("joint","") in {"al","ar","bl","br"}:
             drive.set("gear",str(r.uniform(.94,1.)))
+        elif drive.tag=="general" and drive.get("joint","") in {"al","ar","bl","br"}:
+            # Same output force loss and random stream as the simple motor,
+            # without changing motor free speed or reflected velocity.
+            gain=r.uniform(.94,1.)
+            for attr in ("gainprm","biasprm","forcerange"):
+                drive.set(attr," ".join(str(float(x)*gain) for x in drive.get(attr).split()))
     return ET.tostring(root,encoding="unicode")
 
 

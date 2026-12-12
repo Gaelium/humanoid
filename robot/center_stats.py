@@ -1,4 +1,4 @@
-"""Read-only transverse guide diagnostics at the integrator rate."""
+"""Jaw actuation and transverse guide diagnostics at the integrator rate."""
 import mujoco as mj
 import numpy as np
 
@@ -28,6 +28,10 @@ class Recorder:
     def probe(self):
         for _,q,_,_,stats in self.parts:
             stats["probe"].append(q[0]*1000.)
+
+    def before(self):
+        if self.audit:
+            self.audit.before()
 
     def observe(self,t):
         if self.audit:
