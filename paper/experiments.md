@@ -2059,3 +2059,14 @@ The first must recover if the final sample is valid. The latter three
 must block departure. Count every attempt. If the screen clears,
 allow 100 new draws per mode from 31000. Plot travel and decisions,
 show the same seed both ways and label a stop as an incomplete task.
+
+### F13s · 2026-12-12 · enforce exact acquisition counts
+
+The delayed decision on 27020 observed 17 positives in 19 samples.
+The lower timestamp was evaluated at 4.720000000000001 s, missing
+the 4.720 s reading. Keep the failed attempt. Retest identical F13r
+inputs on integer physics ticks with exactly twenty 5 ms samples per
+window. Reject an incomplete window. Record counts, retries and
+aperture range. Keep all gates. Separate the changed result from the
+earlier incorrect window and check that all zero-retry cases retain
+their physical trajectories.

@@ -97,3 +97,13 @@ class StationRetry(unittest.TestCase):
         np.testing.assert_allclose(s.command(s.sample_end)[0],r.command(s.sample_end)[0])
         for t in (s.sample_end,s.enter,s.exit,s.restore,s.release,s.duration):
             np.testing.assert_allclose(s.command(t)[0],r.command(t+.2)[0],atol=1e-9)
+
+    def test_rounded_boundary(self):
+        from robot.stand import in_window
+        for dt in (.001,.0005):
+            ticks=range(0,round(5/dt),round(.005/dt))
+            for end in (2.32+2.3,4.82):
+                selected=[i for i in ticks if in_window(i,end,dt)]
+                self.assertEqual(len(selected),20)
+                self.assertAlmostEqual(selected[0]*dt,end-.1)
+                self.assertAlmostEqual(selected[-1]*dt,end-.005)

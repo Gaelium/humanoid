@@ -28,6 +28,11 @@ def can_resample(opening,contacts):
             .8<=np.mean(contacts)<.9 and np.ptp(opening)<=.00040000001)
 
 
+def in_window(tick,end,dt):
+    last=round(end/dt)
+    return last-round(.10/dt)<=tick<last
+
+
 def resample(station):
     """Continue holding at low effort. Only the still-future motion shifts."""
     other=Stand(dict(station.c,probe_s=station.c["probe_s"]+.20))
@@ -331,7 +336,9 @@ def solve(c,row,capture=None):
                     drive=np.array([-top,-top,drive,drive])
                 if s.release<=t<s.release+.18:
                     drive[2:]=-b.d.squeeze
-                if s.sample_end-.10<=t<s.sample_end:
+                integer=c.get("integer_sample",False)
+                sampling=in_window(i,s.sample_end,b.dt) if integer else s.sample_end-.10<=t<s.sample_end
+                if sampling:
                     measured_open.append(sum(servo.gap()[:2]))
                     if c.get("settled_probe"):
                         if tactile:
@@ -345,6 +352,9 @@ def solve(c,row,capture=None):
                             seat.append(all(m.geom("b"+k+"pad").id in v.contact.geom for k in "lr"))
                 if c.get("settled_probe") and t>=s.sample_end and "seated" not in checks:
                     ready=probe_ready(measured_open,seat)
+                    if integer:
+                        checks.setdefault("touch_counts",[]).append([len(seat),int(sum(seat))])
+                        ready=ready and len(seat)==20
                     if retry and can_resample(measured_open,seat):
                         retry=False
                         checks.update(touch_retries=1,first_contacts=np.mean(seat),
