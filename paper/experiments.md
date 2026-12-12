@@ -2473,3 +2473,31 @@ digests and all flags before using the repeats interchangeably.
 Preserve both previously recorded originals and digest discrepancy.
 Then run 100 fresh starts per mode at seeds 38000–38099 using the
 unchanged F17b distribution and all gates, no exclusions.
+
+### F22f · 2026-12-12 · layer selection without a prepared edge
+
+Repeat with two independently meshed free pieces on an unbroken
+horizontal table. No pins, under-sheet support blade, marker target
+or placed hem. The upper and lower edges start flush. Repeat each
+of the same eight F22c methods at the interior and free edge with
+the F22d five-step refresh, doubling only the specimen and adjusting
+the nominal descent for the second thickness. Record any touch of
+the plane by the upper piece, any lower contact with a finger, the
+maximum lower rise and center drift. For F22f separately enforce
+a no-lower-bite criterion of <0.05 N on each finger during lift
+dwell, in addition to the original F22a thresholds. No claim about
+the inaccessible interface from top height alone. Never count a
+moved lower layer as a separated article. A numerically invalid
+attempt is not scored as a hardware failure.
+
+For the broad shoe, fixed cylinder, powered cylinder and tapered toe
+add independent checks at offsets of (+2.7, +1.3) and (−2.7, −1.3) mm
+with 3.33 mm pressure sampling. These signs change which free edge
+is foremost. At center use a (3.1, 4.2) mm shift of the pair
+relative to the gripper. All offsets are in the table plane. Also
+test single sheets at that same pressure resolution. Compare the
+four edge and interior controls at identical sampling. With Newton
+use one pair of flush layers each at the edge and center for
+the four methods at 2,400 Hz and 24 iterations. Include matching
+single controls where absent. Report separately because layer
+contact is resolved differently. No tuning on these runs.

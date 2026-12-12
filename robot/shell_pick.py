@@ -1,14 +1,36 @@
 """A guided hand above a free shell. Gravity, the table and the tips are the external loads."""
 import time
 import numpy as np
+import warp as wp
 
 from .ledger import digest,canonical
-from .shell import Shell
+from .shell import Shell,Operator
 from .guide import Guided
 from .self_touch import SelfTouch
 from .traction import Load
 from .weave import device,timing
 from .fingers import Score,fabric
+
+
+@wp.kernel
+def plane_clearance(x:wp.array(dtype=wp.vec3d),start:int,z:wp.array(dtype=float)):
+    wp.atomic_min(z,0,float(x[start+wp.tid()][2]))
+
+
+class Upper(Operator):
+    def __init__(self,n):
+        self.first=n
+        self.low=wp.zeros(1,dtype=float)
+
+    def reset(self,s):
+        self.low.fill_(1.)
+
+    def after(self,s,i):
+        wp.launch(plane_clearance,len(s.x)-self.first,inputs=[s.x,self.first,self.low])
+
+    def score(self,s,m,events):
+        d=float(self.low.numpy()[0])-s.c["radius"]
+        m.update(upper_clearance_mm=d*1000,upper_touch=bool(d<0.))
 
 
 def solve(c,row,capture=None):
@@ -27,7 +49,10 @@ def solve(c,row,capture=None):
         row["assets_sha256"]=digest(canonical(geometry).encode())
         table=Load(c,sheet)
         contact=SelfTouch(c,world)
-        world.prepare(60,[table,contact,hand])
+        operators=[table,contact,hand]
+        if c.get("layers",1)==2:
+            operators.append(Upper(n))
+        world.prepare(60,operators)
         np.testing.assert_allclose(hand.poses()[:,:3],hand.initial,atol=1e-7)
         score=Score(c,sheet,x,n)
         perf=dict(setup_s=time.perf_counter()-start)
@@ -63,9 +88,10 @@ def solve(c,row,capture=None):
         if edge>=1.:
             events.append("off_table")
         if not {"clock","solver","carriage"}.intersection(events):
-            score.result(hand.signals.numpy(),hand.peak.numpy(),metrics,events)
+            scores=hand.signals.numpy()
+            score.result(scores,hand.peak.numpy(),metrics,events)
             metrics.pop("residual_J",None)
             metrics.update(command_peak=hand.rate,edge_strain=peak,board_extent=edge)
-        numerical=set(events)-{"slide","contact","lift","second","release","settle","off_table"}
+        numerical=set(events)-{"slide","contact","lift","second","release","settle","off_table","lower_bite"}
         row.update(metrics=metrics,performance=perf,events=events,outcome="fail" if events else "pass",
                    cause="simulation" if numerical else "mechanical" if events else "none")

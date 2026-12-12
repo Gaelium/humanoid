@@ -211,6 +211,11 @@ class Score:
         view=np.asarray(self.series)
         high,raised=np.min(self.window,axis=0)
         ok=both[keep]>=.05
+        if self.c.get("layers")==2:
+            lower=readings[keep,:2].max()
+            metrics.update(lower_dwell_N=lower)
+            if lower>=.05:
+                events.append("lower_bite")
         count=0 if self.patch is None else len(self.patch)
         tests=[("contact",np.mean(ok)<.90),("lift",high<.04 or raised<.05),
                ("slide",count==0 or self.tracking>.012),

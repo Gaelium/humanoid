@@ -1,0 +1,135 @@
+{
+  "runtime": "accelerated",
+  "common": {
+    "model": "pickup",
+    "task": "pinch",
+    "design": "belt",
+    "device": "cuda:0",
+    "mesh": [
+      25,
+      19
+    ],
+    "size": [
+      0.24,
+      0.18
+    ],
+    "density": 0.3046,
+    "modulus": 1800.0,
+    "bend": 4e-05,
+    "friction": 0.35,
+    "radius": 0.0015,
+    "pressure": 0.75,
+    "self_collision": true,
+    "contact_ke": 4000.0,
+    "contact_kd": 0.6,
+    "inspect_faces": true,
+    "feedback": true,
+    "surface": true,
+    "layers": 1,
+    "dt": 0.0004166666666666667,
+    "iterations": 24,
+    "start_label": "Unbroken surface  /  Unmarked cotton proxy",
+    "rb": 1024
+  },
+  "cases": [
+    {
+      "gripper": "broad",
+      "center": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "gripper": "broad",
+      "center": [
+        0.0,
+        0.0
+      ],
+      "layers": 2
+    },
+    {
+      "gripper": "fixed",
+      "center": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "gripper": "fixed",
+      "center": [
+        0.0,
+        0.0
+      ],
+      "layers": 2
+    },
+    {
+      "gripper": "roller",
+      "center": [
+        0.0,
+        0.0
+      ],
+      "layers": 2
+    },
+    {
+      "gripper": "toe",
+      "center": [
+        0.0,
+        0.0
+      ],
+      "layers": 2
+    },
+    {
+      "gripper": "broad",
+      "center": [
+        -0.119,
+        0.0
+      ]
+    },
+    {
+      "gripper": "broad",
+      "center": [
+        -0.119,
+        0.0
+      ],
+      "layers": 2
+    },
+    {
+      "gripper": "fixed",
+      "center": [
+        -0.119,
+        0.0
+      ],
+      "layers": 2
+    },
+    {
+      "gripper": "roller",
+      "center": [
+        -0.119,
+        0.0
+      ]
+    },
+    {
+      "gripper": "roller",
+      "center": [
+        -0.119,
+        0.0
+      ],
+      "layers": 2
+    },
+    {
+      "gripper": "toe",
+      "center": [
+        -0.119,
+        0.0
+      ]
+    },
+    {
+      "gripper": "toe",
+      "center": [
+        -0.119,
+        0.0
+      ],
+      "layers": 2
+    }
+  ]
+}

@@ -52,6 +52,23 @@ class SurfaceGrip(unittest.TestCase):
                 np.testing.assert_allclose(d[:2],[0,.002],atol=1e-9)
                 self.assertLess(d[2],0.)
 
+    def test_second_piece_can_veto(self):
+        c=dict(base(),gripper="pinch",layers=2)
+        sheet,x,n=fabric(c)
+        s=Score(c,sheet,x,n)
+        hands=np.array([[-.015,0,.06,0,0,0,1],[.015,0,.06,0,0,0,1]])
+        y=x.copy()
+        y[:n,0]+=.011
+        s.sample(3.10,y,hands)
+        signals=np.zeros((6720,4))
+        signals[3750,0]=.05
+        out=dict(end_speed95_m_s=0.)
+        flags=[]
+        s.result(signals,np.zeros(11),out,flags)
+        self.assertAlmostEqual(out["lower_dwell_N"],.05)
+        self.assertAlmostEqual(out["lower_mm"][1],11.)
+        self.assertTrue({"lower_bite","second"}.issubset(flags))
+
     def test_no_ghost_grip(self):
         c=dict(base(),gripper="pinch")
         sheet,x,n=fabric(c)
