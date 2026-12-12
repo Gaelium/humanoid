@@ -60,6 +60,16 @@ def stroke(kind,seed,count,*,counter=.89,press=.0015,check=True):
     return matched(common,cases)
 
 
+def assisted(kind,seed,count):
+    g=stroke(kind,seed,count)
+    g["common"].update(rail=True,park_angle=.13,forward_limit=.65,
+                       surveyed=True,check_lean=True,park_extra=3.,
+                       start_label="Passive rail, open hands")
+    for c in g["cases"]:
+        c["rail_gap"]=round(Random(c["seed"]+203021).uniform(0.,.003),7)
+    return g
+
+
 if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("kind",choices=("stick","bevel","level"))
@@ -68,5 +78,9 @@ if __name__=="__main__":
     p.add_argument("--count",type=int,default=100)
     p.add_argument("--counter",type=float,default=.89)
     p.add_argument("--press",type=float,default=.0015)
+    p.add_argument("--rail",action="store_true")
     a=p.parse_args()
-    store(a.name,stroke(a.kind,a.seed,a.count,counter=a.counter,press=a.press))
+    if a.rail:
+        store(a.name,assisted(a.kind,a.seed,a.count))
+    else:
+        store(a.name,stroke(a.kind,a.seed,a.count,counter=a.counter,press=a.press))

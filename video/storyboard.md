@@ -143,3 +143,10 @@ inhibit request. These [exact clips](../evidence/clips.json) replace
 [four rounded variants](../evidence/alternates.json). The first depth
 image is [available](../evidence/figures/registration.svg). Still need
 a view of the physical switch working under measured load.
+
+F13 shot plan. Use the first mechanical fall (12074), then the same
+trial with the rail at identical angle. Hold both views to the end
+of the extended observation. Show the upper shaft as well as the head.
+Use a median head-error A run of the stick and a level rail attempt,
+selected over the entire qualifying set. Label all starting assistance
+and include mode-specific denominators before the replay.

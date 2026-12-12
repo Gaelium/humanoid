@@ -1405,3 +1405,28 @@ to 0.65 rad. Keep 0.13 rad nominal storage, shift the rail 0 or
 M/A attempts. Check the same world-frame upright bounds. If the
 passive holder works, test a fresh assisted level route. Rails must
 be securely fixed to a wall in a real station. No unattended use.
+
+### F13f · 2026-12-12 · rail regression and fresh holdouts
+
+Recreate all five failed level mop starts (12013, 12015, 12066,
+12074, 12091) in every mode with and without a fixed rail. Preserve
+the 0.13 rad stop and nominal stored angle on both sides, add only
+the common world-angle checks and three settling seconds. These are
+selected failure regressions. The extended joint range passed 36/36
+stationary and 12/12 moving pilots on the rail. Use that 0.65 rad
+forward limit, store at 0.13 rad, and sample 0–3 mm setup clearance
+on the far side of the tube in a fresh series. Freeze the same F13a
+distributions for 100 level and 100 beveled assisted starts in each
+mode (14000 and 15000 blocks). No retuning. Use F13b lean gates and
+45 s total budget. Test the same station with eight fresh vacuum
+pilots (16000 block) separately. Plot endpoint inclinations and
+report paired failures, retries and intervals by surface and mode.
+
+### F14e · 2026-12-12 · clear the folded layers
+
+34 mm forward hinge shift by itself produced a registered packet on
+one attempt but the pin slipped and the remaining shape was too high.
+Keep 2.85 rad of travel. Compare 18, 26 and 34 mm pivot heights.
+For the 615 mm carry use the 34 mm hinge shift with sweep, or 14 mm
+without sweep, to align with the measured crease on each. The swept
+18 mm case is a repeat. Preserve all prior limits.
