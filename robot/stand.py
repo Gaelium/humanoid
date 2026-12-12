@@ -11,6 +11,18 @@ from .monitor import Monitor
 from .path import Path
 
 
+def aperture_change(opening,closed):
+    """One count is 0.1 mm. Even-length medians can lie on a half count."""
+    counts=lambda a: int(round(2*np.median(np.rint(np.asarray(a)*1e4))))
+    return (counts(opening)-counts(closed))/20.
+
+
+def probe_ready(opening,contacts):
+    if len(opening)<19 or len(opening)!=len(contacts):
+        return False
+    return np.mean(contacts)>=.9 and np.ptp(opening)<=.00040000001
+
+
 class Stand:
     def __init__(self,c):
         self.c=c
@@ -230,6 +242,7 @@ def solve(c,row,capture=None):
     grip_fault=0.
     measured_open=[]
     measured_shut=[]
+    seat=[]
     trigger_early=trigger_late=0.
     fast_early=fast_late=0.
     pole_lean=head_lean=0.
@@ -303,10 +316,27 @@ def solve(c,row,capture=None):
                     drive[2:]=-b.d.squeeze
                 if s.sample_end-.10<=t<s.sample_end:
                     measured_open.append(sum(servo.gap()[:2]))
+                    if c.get("settled_probe"):
+                        if tactile:
+                            seat.append(tactile.contacts("b")==2)
+                        else:
+                            seat.append(all(m.geom("b"+k+"pad").id in v.contact.geom for k in "lr"))
+                if c.get("settled_probe") and t>=s.sample_end and "seated" not in checks:
+                    ready=probe_ready(measured_open,seat)
+                    checks.update(seated=ready,probe_span_mm=np.ptp(measured_open)*1000,
+                                  probe_contacts=np.mean(seat))
+                    if not ready:
+                        row.update(outcome="fail",cause="control",events=["preload_abort"],
+                                   event_s={"preload_abort":t},metrics=dict(**checks,**servo.metrics(),
+                                   decision=False,early_fast_mm=fast_early*1000,travel_s=t,
+                                   preload_gap_mm=np.median(measured_open)*1000))
+                        return
                 if s.start-.15<=t<s.start-.03:
                     measured_shut.append(sum(servo.gap()[:2]))
                 if t>=s.start-.025 and "compress_mm" not in checks:
                     mm=1000*(np.median(measured_open)-np.median(measured_shut))
+                    if tactile and c.get("settled_probe"):
+                        mm=aperture_change(measured_open,measured_shut)
                     checks.update(compress_mm=mm,preload_gap_mm=np.median(measured_open)*1000,
                                   full_gap_mm=np.median(measured_shut)*1000)
                     if c.get("probe_only"):

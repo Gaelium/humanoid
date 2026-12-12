@@ -1676,3 +1676,19 @@ through the decision point on forty further tool and drive draws in
 A (22000 block), with matched controls and 95 mm displaced switches.
 Demand all positive and negative decisions correct with travel margin,
 then use fresh cases for complete trials.
+
+### F13o · 2026-12-12 · verify contact before actuating
+
+The 950 ms check had one false rejection on seed 22014 and a false
+permission on displaced 22010. The recorded 4.0 mm median in the
+former can exceed 4.0 by binary rounding. Compare the difference of
+two medians in integer half-counts at 0.05 mm in E/A, including the
+original inclusive endpoints. Do not widen the band. Before applying
+the upper grip load, demand both top pads over the last 100 ms at
+least 90% of samples and a max–min aperture range ≤0.40 mm. Inhibit
+if either condition fails. Check 1.15 and 1.25 N, each for 1.6 and
+2.3 s, on both versions of all 40 cases. Keep the 1.8 mm every-step
+gate. Count missed activation, decisions, trips and early motion.
+Choose the lowest observed peak among all-perfect cells, breaking
+ties by shorter dwell. If none passes, consider the actuator's
+stiction before assuming better recognition is needed.

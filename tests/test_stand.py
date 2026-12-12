@@ -60,3 +60,14 @@ class StandTest(unittest.TestCase):
         s.offset=c["park_shift"]
         for t in [s.start,s.enter,s.exit,s.restore,s.upright]:
             np.testing.assert_allclose(s.command(t-1.e-7)[0],s.command(t+1.e-7)[0],atol=1e-6)
+
+
+class ProbeReadiness(unittest.TestCase):
+    def test_contact_and_motion(self):
+        from robot.stand import probe_ready,aperture_change
+        self.assertTrue(probe_ready([.035]*19+[.0354],[True]*18+[False]*2))
+        self.assertFalse(probe_ready([.035]*19+[.0355],[True]*20))
+        self.assertFalse(probe_ready([.035]*20,[True]*17+[False]*3))
+        self.assertFalse(probe_ready([],[]))
+        self.assertEqual(aperture_change([.0394]*20,[.0354]*20),4.)
+        self.assertEqual(aperture_change([.0354,.0353],[.0343]*2),1.05)
