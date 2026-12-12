@@ -162,7 +162,7 @@ class Shell:
             with wp.ScopedCapture() as graph:
                 step()
             self.graph=graph.graph
-            self.tick=lambda:wp.capture_launch(self.graph)
+            self.tick=lambda graph=self.graph:wp.capture_launch(graph)
         else:
             self.tick=step
         if self.x.device!=self.device:

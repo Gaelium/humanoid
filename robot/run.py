@@ -78,13 +78,24 @@ def check_initial(row,case,schema):
     raise ValueError(f"Initial conditions differ for {row['id']}")
 
 
+def media_source(row):
+    """A resumed batch is a new original. Only the replay command cites a finished take."""
+    replay=row["batch"].startswith("replay-") and row.get("parent") is not None
+    return (row["parent"] if replay else row["id"]),replay
+
+
 def worker(job, package="robot"):
     directory, ctx, i, case, parent, capture_path = job
+    if case.get("device")=="cuda:0":
+        # Release unreachable graphs from the *previous* job before probing VRAM.
+        import gc
+        gc.collect()
     with ledger.attempt(directory, ctx, i, case, parent) as row:
         module = importlib.import_module(f".{case['model']}", package)
         if capture_path:
             Capture = importlib.import_module(".film", package).Capture
-            with Capture(capture_path, parent or row["id"], case, bool(parent)) as recorder:
+            ident,replay=media_source(row)
+            with Capture(capture_path,ident,case,replay) as recorder:
                 module.solve(case, row, recorder)
         else:
             module.solve(case, row)

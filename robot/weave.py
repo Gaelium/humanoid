@@ -226,7 +226,7 @@ class World:
             with wp.ScopedCapture() as capture:
                 group()
             self.graph=capture.graph
-            self.tick=lambda:wp.capture_launch(self.graph)
+            self.tick=lambda graph=self.graph:wp.capture_launch(graph)
         else:
             self.tick=group
         if self.a.particle_q.device!=self.dev:

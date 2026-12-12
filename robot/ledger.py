@@ -128,9 +128,21 @@ def pack(directory, batch):
         row = json.loads(marker.read_text())
         existing[row["id"]] = row
     rows = sorted(existing.values(), key=lambda r: (r["case"], r["utc"]))
-    for i in range(0, len(rows), 100):
-        path = directory / "runs" / f"{batch}.{i//100:04d}.jsonl"
-        atomic(path, "".join(canonical(row) + "\n" for row in rows[i:i+100]))
+    blocks=[]
+    size=0
+    for row in rows:
+        line=canonical(row)+"\n"
+        length=len(line.encode())
+        if not blocks or len(blocks[-1])==100 or size+length>950_000:
+            blocks.append([])
+            size=0
+        blocks[-1].append(line)
+        size+=length
+    # New attempts only insert rows. Persist shifted tails first so an
+    # interruption can duplicate, but never erase, an existing attempt.
+    for i in reversed(range(len(blocks))):
+        path = directory / "runs" / f"{batch}.{i:04d}.jsonl"
+        atomic(path, "".join(blocks[i]))
     for marker in (directory / "pending" / batch).glob("*.json"):
         if marker.stem in existing:
             marker.unlink()  # serialized above

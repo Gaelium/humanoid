@@ -6,6 +6,36 @@ from robot.ledger import attempt, context, pack, records
 
 
 class LedgerTest(unittest.TestCase):
+    def test_recovered_film_has_own_id(self):
+        from robot.run import media_source
+        row=dict(batch="film",id="take2",parent="stop1")
+        self.assertEqual(media_source(row),("take2",False))
+        self.assertEqual(media_source(dict(row,batch="replay-abcdef",parent="take1")),("take1",True))
+
+    def test_shard_recovery(self):
+        from unittest.mock import patch
+        from robot.ledger import atomic
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            common=context("long",dict(test=True),root)
+            case=dict(design="test",mode="M",seed=1)
+            def add(n):
+                with attempt(root,common,n,case) as row:
+                    row.update(outcome="pass",metrics=dict(text="a"*380000))
+            add(0)
+            add(2)
+            pack(root,"long")
+            add(1)
+            def interrupt(path,body):
+                if path.name=="long.0000.jsonl":
+                    raise KeyboardInterrupt
+                atomic(path,body)
+            with patch("robot.ledger.atomic",side_effect=interrupt),self.assertRaises(KeyboardInterrupt):
+                pack(root,"long")
+            self.assertEqual([r["case"] for r in pack(root,"long")],[0,1,2])
+            self.assertEqual(len(list(records(root))),3)
+            self.assertTrue(all(p.stat().st_size<950000 for p in (root/"runs").glob("*.jsonl")))
+
     def test_source_race_before_first_attempt(self):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp)
