@@ -66,6 +66,7 @@ class Stand:
                 # The whole stationary stand is displaced relative to the
                 # homed robot, never attached to the moving tool.
                 dx,dy,yaw=self.c["park_shift"]
+                x+=self.c.get("rail_gap",0.)
                 def world(y):
                     return [floor.START+dx+(x-floor.START)*math.cos(yaw)-y*math.sin(yaw),
                             dy+(x-floor.START)*math.sin(yaw)+y*math.cos(yaw),z]

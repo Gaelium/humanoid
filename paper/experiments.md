@@ -1394,3 +1394,14 @@ above 15 mm, solver failures and final joint rate norm above 0.05
 (m/s and rad/s combined, each scaled by one SI unit). Report loss
 before perturbation and distinguish bump direction. Follow insufficient
 retention with a positive capture test, including removal force.
+
+### F13e · 2026-12-12 · remove the forward stop as a dependency
+
+The 130 mrad forward angle on a fixed rail passed all 18 storage
+tests. At 20 mrad an impulse of −0.05 N s toppled all three. Reuse
+the three parking controls with forward travel extended from 0.13
+to 0.65 rad. Keep 0.13 rad nominal storage, shift the rail 0 or
+3 mm away, and retain the 15 s stationary test. Repeat 12 complete
+M/A attempts. Check the same world-frame upright bounds. If the
+passive holder works, test a fresh assisted level route. Rails must
+be securely fixed to a wall in a real station. No unattended use.

@@ -104,7 +104,7 @@ def prepare(c, station=None):
         <body name="pole">
           <joint name="swivel" type="hinge" axis="0 0 1" range="-1.2 1.2"
             stiffness="{c.get('swivel', stiffness)}" damping="{damping}" frictionloss=".015"/>
-          <joint name="tilt" axis="0 1 0" range="-1.35 .13" damping=".09" frictionloss=".04"/>
+          <joint name="tilt" axis="0 1 0" range="-1.35 {c.get('forward_limit', '.13')}" damping=".09" frictionloss=".04"/>
           <geom name="tube" type="capsule" size="{diameter/2}" fromto="0 0 0 0 0 1.095"
             mass="{shaft}" rgba="{METAL}" priority="3" condim="4"
             friction="{c.get('mu', .78)} .004 .0001"/>
