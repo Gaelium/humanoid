@@ -1,0 +1,32 @@
+import json
+import unittest
+
+import numpy as np
+import mujoco as mj
+
+from robot.ledger import ROOT
+from robot.run import expand
+from robot.stand import build
+
+
+class StandTest(unittest.TestCase):
+    def test_switch_grasp_and_reset(self):
+        for c in expand(json.loads((ROOT/"scenes/stand.json").read_text())):
+            b,m,v,xml,s=build(c)
+            self.assertEqual(m.joint("floating").type[0],mj.mjtJoint.mjJNT_FREE)
+            self.assertEqual(mj.mj_name2id(m,mj.mjtObj.mjOBJ_GEOM,"stand")>=0,c["rail"])
+            for i,(_,tag) in enumerate(b.arms):
+                delta=v.site(tag+"tcp").xpos-v.site(f"hold{i}").xpos
+                self.assertAlmostEqual(np.linalg.norm(delta),.09,places=6)
+            if s.trigger:
+                self.assertNotIn(m.joint("trigger").id,m.actuator_trnid[:,0])
+                self.assertEqual(m.joint("trigger").type[0],mj.mjtJoint.mjJNT_SLIDE)
+                self.assertAlmostEqual(v.joint("trigger").qpos[0],0.)
+
+    def test_continuous_station_transitions(self):
+        for name in ["stand","moppark"]:
+            for c in expand(json.loads((ROOT/"scenes"/(name+".json")).read_text())):
+                b,m,v,xml,s=build(c)
+                for t in [s.start,s.enter,s.enter+.6*s.tempo,s.exit,s.restore,s.release]:
+                    np.testing.assert_allclose(s.command(t-1e-6)[0],s.command(t+1e-6)[0],atol=1e-6)
+                np.testing.assert_allclose(s.command(s.duration)[0],s.command(0)[0],atol=1e-7)

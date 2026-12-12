@@ -1,0 +1,15 @@
+{
+  "common": {
+    "model": "stand", "design": "belt", "mode": "M",
+    "task": "floor", "strategy": "drive", "linked": true, "swap": true,
+    "start_label": "Standing tool, open hands", "spacing": 0.42,
+    "strict": true, "qualify": true
+  },
+  "grid": {"rail": [false, true]},
+  "cases": [
+    {"tool": "stick", "grip": 0.85, "down": 0.002, "tempo": 2, "resistance": 5},
+    {"tool": "stick", "grip": 0.85, "down": 0.002, "tempo": 2, "resistance": 15},
+    {"tool": "swiffer", "grip": 0.97, "down": 0.005, "tempo": 2.5, "resistance": 5,
+     "lead": 0.85, "advance": 0.16, "rise": 0}
+  ]
+}

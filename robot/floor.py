@@ -26,7 +26,7 @@ TOOLS = {
 }
 
 
-def prepare(c):
+def prepare(c, station=None):
     tool = c["tool"]
     hm, sm, diameter, stiffness, damping, hx = TOOLS[tool]
     head, shaft = c.get("head_kg", hm), c.get("pole_kg", sm)
@@ -71,7 +71,10 @@ def prepare(c):
         return poses, ratio*(x-START)+extra_x, (ratio*vx+extra_v)/c.get("tempo", 1.), (x, y, yaw)
 
     poses = target(0)[0]
-    b.base(list(zip([-1, 1] if c.get("swap") else [1, -1], poses)), diameter+.0006, tire=c.get("tire", .68))
+    gap = diameter+.0006
+    if station:
+        poses,gap=station.reset(hands,diameter)
+    b.base(list(zip([-1, 1] if c.get("swap") else [1, -1], poses)), gap, tire=c.get("tire", .68))
     if c.get("linked", False):
         for _, tag in b.arms:
             b.equalities.append(f'<joint joint1="{tag}l" joint2="{tag}r" '
@@ -82,6 +85,8 @@ def prepare(c):
                    f'priority="2" friction=".016 .0001 .0001" rgba="{DARK}"/>'
                    for i, (sx, sy) in enumerate([(1, 1), (-1, 1), (1, -1), (-1, -1)]))
     stations = "".join(f'<site name="hold{i}" pos="0 0 {s}" size=".002"/>' for i, s in enumerate(hands))
+    if station:
+        stations += station.trigger_geometry(hands,diameter)
     height = .014 if tool == "swiffer" else .022
     b.bodies.append(f"""
       <body name="head" pos="{START} 0 {NECK}">
@@ -100,7 +105,12 @@ def prepare(c):
         </body>
       </body>""")
     b.start["tilt"] = angle
+    if station:
+        station.fit(b,hands,diameter)
     m, v, xml = b.create()
+    if station:
+        v.qpos[0]=station.base
+        mj.mj_forward(m,v)
     return b, m, v, xml, target
 
 

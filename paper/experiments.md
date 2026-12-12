@@ -988,3 +988,22 @@ wrist turned. Include all four original routes at 1 ms. Move to
 y = 285 mm before rotating, then reverse the sequence on withdrawal.
 Retest all four with each of the two integration steps. No changes
 to release timing or permitted contacts.
+
+### F10b · 2026-12-12, mop pressure during stand transitions
+
+Both parking conditions passed the development stick cases. Mop ground
+contact was only about 90%, and the free head parked just above 11°.
+Retain the complete original six cases. Add 2 or 4.5 mm downward command
+during the tilt and righting phases only, eased in after grasp. Maintain
+the established stroke bias. Compare no yaw correction with 0.17, 0.34 and
+0.51 rad opposite shaft excursion in the alignment phase, ending straight.
+Run all 16 pressure, angle and rail cells. Count contact separately in
+each stage and use the original 98% overall gate. Report pressure and
+heading together with any increase in load or loss.
+
+### F9g · 2026-12-12, sink footage
+
+Keep the first failed direct button approach and its matched side approach
+at 250 g and μ = 0.30, plus the highest observed slip among corrected
+cycles (600 g, μ = 0.15, 1 ms). Store uninterrupted footage and timed
+pressure, slip and valve traces. Exclude these repeats from sample counts.

@@ -1,0 +1,250 @@
+"""Two-hand acquisition of a free upright floor tool, physical trigger and parking."""
+import math
+
+import mujoco as mj
+import numpy as np
+
+from . import floor
+from .ledger import digest
+from .machine import Servo, DARK, GREEN
+from .monitor import Monitor
+from .path import Path
+
+
+class Stand:
+    def __init__(self,c):
+        self.c=c
+        self.base=c.get("dock_x",.19)
+        self.angle=c.get("park_angle",.02 if c["rail"] else .13)
+        self.operating=c.get("angle",floor.ANGLE)
+        self.trigger=c["tool"]!="swiffer"
+        self.tempo=c.get("tempo",2.)
+        self.close=2.32
+        self.start=2.90
+        self.enter=self.start+c.get("tilt_time",4.7)
+        self.exit=self.enter+floor.STROKE.duration*self.tempo
+        self.restore=self.exit+c.get("align_time",3.)
+        self.upright=self.restore+self.enter-self.start
+        self.release=self.upright+.5
+        self.duration=self.release+4.05
+        # x, y, pitch, yaw, downward bias, base x, approach distance
+        park=[floor.START,0,self.angle,0,0,self.base]
+        held=[floor.START,0,self.operating,0,0,0.]
+        self.pre=Path([[0,*park,.09],[1.,*park,.09],[2.23,*park,0.],
+                       [self.start,*park,0.],[self.enter,*held,0.]])
+        self.post=Path([[self.exit,floor.START,.046,self.operating,.33,c.get("down",0),0.,0.],
+                        [self.restore,*held,0.],[self.upright,*park,0.],
+                        [self.release+.37,*park,0.],[self.release+1.85,*park,.09],
+                        [self.duration,*park,.09]])
+
+    def pose(self,path,t):
+        (x,y,a,yaw,pressure,base,dist),vel=path.at(t)
+        poses=[]
+        for s in self.hands:
+            along=s*math.sin(a)-dist*math.cos(a)
+            poses.append([x+along*math.cos(yaw),y+along*math.sin(yaw),
+                          floor.NECK+s*math.cos(a)+dist*math.sin(a)-pressure,yaw,a,0])
+        return poses,base,vel[5],(x,y,yaw)
+
+    def reset(self,hands,diameter):
+        self.hands=hands
+        poses=self.pose(self.pre,0)[0]
+        for p in poses:
+            p[0]-=self.base
+        return poses,max(.064,diameter+.025)
+
+    def fit(self,b,hands,diameter):
+        b.start["tilt"]=self.angle
+        if self.c["rail"]:
+            s=sum(hands)/2
+            x=floor.START+s*math.sin(self.angle)+(diameter/2+.012)*math.cos(self.angle)
+            z=floor.NECK+s*math.cos(self.angle)-(diameter/2+.012)*math.sin(self.angle)
+            b.bodies.append(f"""
+              <geom type="capsule" name="stand" size=".012" fromto="{x} -.054 {z} {x} .395 {z}" rgba="{GREEN}"/>
+              <geom type="box" name="post" size=".017 .017 {z/2}" pos="{x} .398 {z/2}" rgba="{DARK}"/>""")
+
+    def trigger_geometry(self,hands,diameter):
+        if not self.trigger:
+            return ""
+        # Depressed by the upper pad. The spring opens it on withdrawal.
+        return f"""
+             <body name="lever" pos="0 {diameter/2+.0015} {hands[0]}">
+               <joint name="trigger" type="slide" axis="0 -1 0" range="0 .0032" solreflimit=".003 1"
+                      stiffness="{self.c.get('trigger_k',1450.)}" damping="2" frictionloss=".05"/>
+               <geom name="trigger" type="box" mass=".009" size=".010 .0015 .020"
+                     rgba=".97 .81 .15 1" priority="3" friction=".70 .002 .0001"/>
+             </body>
+             """
+
+    def phase(self,t):
+        if t<self.close:
+            return "Approach"
+        if t<self.start:
+            return "Pinch"
+        if t<self.enter:
+            return "Lower handle"
+        if t<self.exit:
+            s=(t-self.enter)/self.tempo
+            return "Push" if s<2.2 else "Reverse" if s<3.22 else "Turn" if s<4.62 else "Return"
+        if t<self.restore:
+            return "Line up"
+        if t<self.release:
+            return "Park"
+        return "Release" if t<self.release+.37 else "Retreat" if t<self.release+1.85 else "Settling"
+
+    def command(self,t):
+        if t<self.enter:
+            poses,x,v,head=self.pose(self.pre,t)
+        elif t<self.exit:
+            poses,x,v,head=self.stroke(t-self.enter)
+        else:
+            poses,x,v,head=self.pose(self.post,t)
+        if self.c.get("stand_down"):
+            u=min(1.,max(0.,min(t-self.start,self.release-t)/.65))
+            bias=self.c["stand_down"]*u*u*(3-2*u)
+            height=poses[0][2]-self.hands[0]*math.cos(poses[0][4])
+            if t<self.enter+.6*self.tempo or t>=self.exit:
+                dz=max(0.,height-floor.NECK+bias)
+                poses=[[*p[:2],p[2]-dz,*p[3:]] for p in poses]
+        if self.exit<t<self.restore and self.c.get("counter_yaw"):
+            offset=self.c["counter_yaw"]*math.sin(math.pi*(t-self.exit)/(self.restore-self.exit))**2
+            for j,(p,slot) in enumerate(zip(poses,self.hands)):
+                yaw=p[3]-offset
+                reach=math.sin(p[4])*slot
+                poses[j]=[head[0]+reach*math.cos(yaw),head[1]+reach*math.sin(yaw),p[2],yaw,p[4],0.]
+        return poses,x,v,head
+
+
+def build(c):
+    station=Stand(c)
+    b,m,v,xml,station.stroke=floor.prepare(c,station)
+    return b,m,v,xml,station
+
+
+def solve(c,row,capture=None):
+    b,m,v,xml,s=build(c)
+    row["assets_sha256"]=digest(xml.encode())
+    servo=Servo(b,m,v)
+    mon=Monitor(b,m,v,servo)
+    if s.trigger:
+        trigger=v.joint("trigger").qpos
+    pole=v.body("pole")
+    head=v.body("head")
+    tube=m.geom("tube").id
+    pairs_ok={(p,tube) for p in mon.pad}
+    targets={tube}
+    if s.trigger:
+        targets.add(m.geom("trigger").id)
+        pairs_ok.update((m.geom("b"+k+"pad").id,m.geom("trigger").id) for k in "lr")
+    stations=[v.site(f"hold{j}").xpos for j in range(2)]
+    tcp=[v.site(tag+"tcp").xpos for _,tag in b.arms]
+    skids={m.geom(f"skid{i}").id for i in range(4)}
+    ground={m.geom(name).id for name in ("floor","bevel","rug") if mj.mj_name2id(m,mj.mjtObj.mjOBJ_GEOM,name)>=0}
+    swivel=v.joint("swivel").qpos
+    tilt=v.joint("tilt").qpos
+    index=m.joint("floating").dofadr[0]
+    drag=v.xfrc_applied[head.id]
+    n=round(.005/b.dt)
+    grip=False
+    slip=worst=high=rev=turn=heading_error=final_err=settling=0.
+    swivel_peak=peak_button=max_descent=0.
+    count=pressed=carried=contact=frames=0
+    loss=lost=0.
+    zero=np.zeros((2,3))
+    acquired=None
+    previous=stations[0].copy()
+    stages={}
+    for i in range(round(s.duration/b.dt)):
+        t=i*b.dt
+        if t+1e-7>=servo.next:
+            ref=s.command(t)
+            drive=np.clip(1500*(.032-v.qpos[servo.gap_q]),-12.,12.)
+            if s.close<=t<s.release:
+                drive=-min(1.,.15+(t-s.close)/.25)*b.d.squeeze
+            servo.drive(*ref[:3],close=drive)
+        vx,vy=v.qvel[index:index+2]
+        x,y,z=head.xpos
+        factor=.72+.28*min(1.,max(0.,.5+(x-floor.SEAM)/.08))
+        loading=c["resistance"]*factor/math.sqrt(vx*vx+vy*vy+.017**2)
+        on=z<floor.NECK+c.get("rise",.004)+.012
+        drag[0],drag[1]=(-loading*vx,-loading*vy) if on else (0.,0.)
+        drag[5]=-c.get("steering",.12)*math.tanh(v.qvel[index+5]*12) if on else 0.
+        mj.mj_step(m,v)
+        if i%n:
+            continue
+        if v.time<t or not np.all(np.isfinite(v.qpos)):
+            row.update(outcome="fail",cause="simulation",events=["solver"],metrics=dict(instability_s=t))
+            return
+        pairs=mon.sample(t,n*b.dt,pairs_ok)
+        now={a for a,g in pairs if a in mon.pad and g in targets}
+        touching=any((a in skids and g in ground) or (g in skids and a in ground) for a,g in pairs)
+        local=np.array([pole.xmat.reshape(3,3).T@(a-h) for a,h in zip(tcp,stations)])
+        x,y,z=head.xpos
+        heading=math.atan2(head.xmat[3],head.xmat[0])
+        error=math.hypot(x-ref[3][0],y-ref[3][1])
+        move=np.linalg.norm(stations[0]-previous)/(n*b.dt)
+        previous[:]=stations[0]
+        button=trigger[0] if s.trigger else 0.
+        peak_button=max(button,peak_button)
+        if s.start-.12<=t<=s.start:
+            grip|=len(now)==4
+            zero=local
+            acquired=max(np.linalg.norm(zero,axis=1))
+        if s.start<=t<s.release:
+            stage=stages.setdefault(s.phase(t),[0,0])
+            stage[0]+=int(touching)
+            stage[1]+=1
+            contact+=int(touching)
+            carried+=1
+            loss=loss+n*b.dt if len(now)!=4 else 0.
+            lost=max(lost,loss)
+            swivel_peak=max(swivel_peak,abs(swivel[0]))
+            slip=max(slip,max(np.linalg.norm(local-zero,axis=1)))
+            max_descent=max(max_descent,-min(v.qvel[servo.dof[::6]]))
+            mon.flag("slip",slip>.010)
+            mon.flag("grasp",loss>=.05-1e-7)
+        if s.enter<=t<s.exit:
+            u=(t-s.enter)/s.tempo
+            count+=1
+            pressed+=int(button>=c.get("switch_on",.002))
+            worst=max(worst,error)
+            if u<2.6:
+                high=max(high,x)
+            elif u<4.0:
+                rev=max(rev,high-x)
+            if u>3.22:
+                turn=max(turn,heading)
+            heading_error=abs(heading-ref[3][2])
+            final_err=error
+            mon.flag("path",worst>.060)
+        if t>=s.duration-.5:
+            settling=max(settling,move)
+            mon.flag("on",button>.0005)
+            mon.flag("release",bool(now) or min(np.linalg.norm(local,axis=1))<.07)
+            mon.flag("park",error>.030 or abs(heading)>math.radians(10) or abs(tilt[0]-s.angle)>.04)
+        if capture and t+1e-7>=frames/capture.fps:
+            from .film import camera
+            cams=[camera((.49,0,.58),2.26,121,-21),camera(stations[0],.48,126,-14)]
+            capture.frame(m,v,t,dict(slip_mm=slip*1000,wrist_Nm=mon.max_moment,
+                        error_mm=error*1000,trigger=button*1000,grip=len(now),x=x,y=y,
+                        pitch=tilt[0],yaw=heading,tip_mm=mon.margin*1000),cams,
+                [("Grip drift","slip_mm","mm",10),("Peak wrist","wrist_Nm","Nm",None),
+                 ("Head error","error_mm","mm",60),
+                 ("Trigger travel","trigger","mm",None) if s.trigger else ("Pads touching","grip","",None)],s.phase(t))
+            frames+=1
+    speed=max(servo.speed/servo.max_speed)
+    for key,flag in (("acquire",not grip or acquired>.01),("speed",speed>1),
+                     ("ground",contact/carried<.98),("stroke",high<floor.SEAM+.06 or rev<.05),
+                     ("turn",turn<math.radians(10)),("return",final_err>.04),
+                     ("heading",heading_error>math.radians(10)),("settling",settling>.020),
+                     ("swivel_stop",swivel_peak>=1.2-math.radians(3)),
+                     ("trigger",s.trigger and pressed/count<.99)):
+        mon.flag(key,flag)
+    mon.finish(row,dict(ground_by_phase={k:a/b for k,(a,b) in stages.items()},acquired=grip,initial_mm=acquired*1000,loss_ms=lost*1000,
+                slip_mm=slip*1000,contact=contact/carried,path_mm=worst*1000,far_x=high,
+                reverse_mm=rev*1000,turn_deg=math.degrees(turn),end_mm=final_err*1000,
+                heading_error_deg=math.degrees(heading_error),swivel_deg=math.degrees(swivel_peak),
+                trigger_fraction=pressed/count if s.trigger else None,trigger_max_mm=peak_button*1000,
+                trigger_end_mm=button*1000,park_mm=error*1000,park_deg=math.degrees(heading),
+                final_tilt_rad=tilt[0],settling_mps=settling,retreat_mm=min(np.linalg.norm(local,axis=1))*1000,
+                max_descent_mps=max_descent,duration_s=s.duration,speed_ratio=speed))
