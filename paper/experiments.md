@@ -2242,3 +2242,22 @@ No damage limit is established. Test finger effort under 36 N, approach
 and jaw-speed feasibility, bench reaction, minimum gap and deflection
 before promotion. These tests cannot qualify the complete arm, garment
 or a protective stop.
+
+F22a scope details before the first held comparison. Use a 10 mm
+pitch 25 × 19 grid, 1,200 Hz and 12 iterations. Simulate 5.6 s per
+configuration. Record the first patch within 2 mm of contact at 2.08 s,
+during lift. Report its p90 translation relative to the midpoint of
+the jaw centers until 3.35 s. Sample geometry at 100 Hz, contact
+forces and table triangle intrusion every physics step. Require less
+than 0.5 mm penetration into a tip or the table on the geometric
+samples. Use 0.35 for the assumed dry plane coefficient, 0.85 or 1.1
+for rubber, diameter 18 mm for the roller, 36 mm opening,
+1.8 N per jaw preliminary effort and 2.3 N additional closing demand.
+All 8 models share travel and timing. Two smaller 120 × 80 mm
+coupons on CPU at 8 iterations serve as unscored implementation tests.
+Match the sheet corners to a regular grid without moving a row for
+a desired grasp. Change pitch, orientation, centering, load and table
+friction in later checks. Mass per shoe and reflected carriage are
+combined into a 109 g moving mass. Do not interpret a fingertip-only
+pass as mobile-arm capability. Keep sensor, drive and build assumptions
+explicit.

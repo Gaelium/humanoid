@@ -148,6 +148,9 @@ class World:
                particle_rest_shape_contact_exclusion_radius=c.get("exclusion",0.),
                rigid_body_particle_contact_buffer_size=c.get("rb",512),
                collision_pipeline=self.pipe,deterministic=order)
+        self.obs=None
+        if c.get("feedback"):
+            self.obs=self.solver.observables({"contact_f","solver_residual"},contacts=self.solver.contacts)
         self.pairs=[]
         if c["self_collision"]:
             info=self.solver.trimesh_collision_info
@@ -171,6 +174,8 @@ class World:
 
     def reset(self):
         for state in (self.a,self.b):
+            if self.m.body_count:
+                self.solver.reset(state)
             state.particle_q.assign(self.origin)
             state.particle_qd.zero_()
             state.clear_forces()
@@ -188,7 +193,7 @@ class World:
                       c.get("pressure",0.),c.get("air",0.),a.particle_f])
         if self.moving:
             self.moving.before(self,a,b)
-        self.solver.step(a,b,self.control,None,self.dt)
+        self.solver.step(a,b,self.control,None,self.dt,observables=self.obs)
         if self.moving:
             self.moving.after(self,a,b)
         wp.launch(observe,max(len(self.edges),self.particle_count),

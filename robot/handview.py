@@ -1,0 +1,62 @@
+"""Contact-station cameras. No palm or arm is simulated by this bench model."""
+import numpy as np
+
+from .sheetfilm import Studio,camera,block,triangles,PAD
+from .fingers import matrix,tilt
+
+
+def wheel(pose,tip):
+    r,h,_=tip.half
+    m=64
+    u=np.arange(m)*2*np.pi/m
+    ring=np.column_stack([r*np.cos(u),np.full(m,h),r*np.sin(u)])
+    vertices=np.vstack([ring,ring*[1.,-1.,1.],[0.,h,0.],[0.,-h,0.]])
+    x=vertices@matrix(pose).T+pose[:3]
+    faces=[]
+    marks=[]
+    for i in range(m):
+        j=(i+1)%m
+        # One rotating index stripe. The cylinder axis is the local y axis.
+        target=marks if i<3 else faces
+        target.extend([(i,j,i+m),(i+m,j,j+m),(2*m,i,j),(2*m+1,j+m,i+m)])
+    return [triangles(x,faces,PAD),triangles(x,marks,(.99,.58,.08))]
+
+
+def bodies(poses,tips):
+    shapes=[]
+    for p,tip in zip(poses,tips,strict=True):
+        if tip.body=="roller":
+            shapes.extend(wheel(p,tip))
+        else:
+            shapes.append(block((*p[:3],*tip.half),(.23,.31,.45),matrix(p)@tilt(tip)))
+    return shapes
+
+
+class Gallery:
+    def __init__(self,recorder,world,hand):
+        self.capture=recorder
+        self.world=world
+        self.hand=hand
+        self.renderer=Studio(recorder,world)
+
+    def frame(self,t,score):
+        c=self.world.c
+        x=self.world.positions()
+        p=self.world.a.body_q.numpy().astype(float)
+        center=p[:,:3].mean(axis=0)
+        views=[camera([0.,0.,.032],-116,27,.23),camera(center,-90,8,.09)]
+        images=self.renderer.render(x,views,bodies(p,self.hand.tips),.30)
+        phase=("Approach" if t<.52 else "Preload" if t<.68 else "Gather" if t<1.87 else
+               "Lift" if t<3.05 else "Hold" if t<3.42 else "Release" if t<4.42 else "Retreat")
+        clock=round(t/self.world.dt)
+        force=np.zeros(2)
+        if clock:
+            count=round(.05/self.world.dt)
+            force=np.mean(self.hand.signals.numpy()[clock-count:clock,-2:],axis=0)
+        lift=(x[-score.n:,2]-score.initial[-score.n:,2]).max()*1000
+        vals=dict(left=force[0],right=force[1],rise=lift,lower=score.under[0]*1000,
+                  separation=p[1,0]-p[0,0],strain=100*self.world.high.numpy()[2])
+        fields=[("Left, 50 ms","left","N",None),("Right, 50 ms","right","N",None),
+                ("Top rise","rise","mm",None),("Lower rise","lower","mm",8) if c.get("layers",1)>1
+                else ("Peak strain","strain","%",25)]
+        self.capture.composite(images,t,vals,fields,c["gripper"].title()+"  /  "+phase)

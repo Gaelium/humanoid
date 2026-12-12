@@ -207,7 +207,12 @@ class Studio:
         from PIL import Image
         self.ctx.make_current()
         mesh=self.world.sheet
-        data=np.concatenate([*self.fixed,*bodies,triangles(x,mesh.triangles,TEXTILE,mesh.vertices)])
+        cloth=[]
+        layers=self.world.c.get("layers",1)
+        for j,group in enumerate(np.split(mesh.triangles,layers)):
+            color=TEXTILE if j+1==layers else (.75,.23,.17)
+            cloth.append(triangles(x,group,color,mesh.vertices))
+        data=np.concatenate([*self.fixed,*bodies,*cloth])
         if not np.isfinite(data).all():
             raise RuntimeError("Non-finite display geometry")
         gl.glBufferData(gl.GL_ARRAY_BUFFER,data.nbytes,data,gl.GL_STREAM_DRAW)
