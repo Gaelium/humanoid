@@ -6,8 +6,8 @@ separate from bare tools. A stop, rescue or partial sequence is incomplete.
 
 | Sequence | Mechanical evidence | Control | Autonomy | Physical |
 |---|---|---|---|---|
-| Vacuum retrieve, switch, stroke, turn, return, release | [F10](../evidence/stand.md) empty hands, spring trigger and return, cordless stick on assumed stand or rail, 15 N provisional | [Local aperture loop](../evidence/registration.md) | Depth-only station, trigger travel proxy | none |
-| Swiffer retrieve, clean, manage swivel, return, release | [F10](../evidence/stand.md) retrieve and park, 10 N level or 5 N with bevel, every square step failed | [Trim and countersteer](../evidence/registration.md) | Depth-only profile refusal and park check | none |
+| Vacuum retrieve, switch, stroke, turn, return, release | [F10](../evidence/stand.md) empty hands, spring trigger and return, cordless stick on assumed stand or rail, 15 N provisional | [Local aperture loop](../evidence/registration.md) | [F13a](../evidence/flooreval.md) 100/100 camera-guided starts, trigger proxy | none |
+| Swiffer retrieve, clean, manage swivel, return, release | [F10](../evidence/stand.md) retrieve and park, 10 N level or 5 N with bevel, every square step failed | [Trim and countersteer](../evidence/registration.md) | [F13a](../evidence/flooreval.md) level 95/100, lower drag on bevel 100/100, [falls](../evidence/parking.md) | none |
 | Countertop pad pickup, pressure, edges, corners, avoid objects, no spill | [F5](../evidence/counter.md) 165 mm free pad and detour, known cup position, no fluid | pending | pending | none |
 | Dishwasher open, rack out, wet load, close | [F8](../evidence/appliance.md) docked, hand-fitted sleeve, one upright disc, closed door to closed door | pending | pending | none |
 | Dishwasher open, unload, safe placement, close | [F8](../evidence/appliance.md) closed door to V tray and closure, one disc with manual sleeve | pending | pending | none |

@@ -206,3 +206,16 @@ scores from 49/54 to 54/54 and preserved every M metric. F13 asks if
 this sequence generalizes to new physical draws. Include original
 late presses, the data precision correction, failures after release and
 the stationary camera assumption in limitations.
+
+### F13a–e · 2026-12-12 · the last contact
+
+[Matched held-out estimates](../evidence/flooreval.md) and
+[parking regressions](../evidence/parking.md). The 4 mm stick and
+low-drag beveled mop cleared each mode on 100 starts. Level mop M/E/A
+scored 99/99/95 per hundred. The A sensor flagged every failed return.
+All five were physical parking failures, four with a successful known
+pose twin. Repeat five starts with the rail alone changed. Score rose
+from 8/15 to 15/15 including one shared failure. Show the shaft lean
+and head motion separately. These selected cases motivate a support,
+with the effect on previously unseen starts still open. Neither
+prepared storage nor this narrow route establishes household coverage.

@@ -18,6 +18,9 @@ Moving trials do not log image digests.
 | [nohandle](configs/nohandle.json) | 6 | 6 | — |
 | [localjaw](configs/localjaw.json) | 54 | 54 | — |
 | [tripjaw](configs/tripjaw.json) | 6 | 6 | — |
+| [stickeval](configs/stickeval.json) | 300 | 300 | — |
+| [leveleval](configs/leveleval.json) | 300 | 300 | — |
+| [beveleval](configs/beveleval.json) | 300 | 300 | — |
 
 ## Alternate footage
 
@@ -38,4 +41,4 @@ series generated from full inputs.
 contribute zero trials to the aggregate comparisons. Figure regeneration
 and replay checksum verification run on the pinned environment.
 
-Run `python -m scripts.audit_precision` with local originals.
+Run `python -m scripts.audit_precision --holdout` with local originals.

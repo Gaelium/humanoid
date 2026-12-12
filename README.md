@@ -151,3 +151,12 @@ python -m robot.run replay routepilot-0018-78bf84f7
 python -m scripts.registration_report
 python -m scripts.panel_report
 ```
+
+[Floor station holdouts](evidence/flooreval.md) link 900 trials and
+the [post-release study](evidence/parking.md). Rebuild the analysis
+and replay the shared failure with the checks below.
+
+```sh
+python -m scripts.floor_eval
+python -m robot.run replay fallpair-0003-1f452581
+```

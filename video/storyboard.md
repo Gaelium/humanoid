@@ -155,3 +155,12 @@ F15. Show the calibrated depth image with a single cup, then the
 detour from above. Keep the pad contact and wrist force graph in view.
 Cut to the parked pad and empty hand after release. Include any case
 where the area misses a corner or the planning guard rejects clutter.
+
+F13a–e footage captured. “The head stopped where we asked. A second
+later the handle was still going. The camera caught five bad returns
+in a hundred but could not recover them.” Hold the falling shaft in
+frame at 37.7 s. Replay its supported twin at the same speed. Caption
+the selected regression as eight passes in fifteen without the rail
+and fifteen with it. See [source matches and times](../evidence/index.md).
+End this chapter with the typical vacuum and the rejected image.
+The assisted series and its median mop attempt are still required.

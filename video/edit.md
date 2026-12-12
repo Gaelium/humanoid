@@ -45,6 +45,10 @@ No narration audio. Use the card text as draft narration.
 | 333.60–337.10 | jawtruth-0001-6625f3a1 | 28.50–32.00 | pass | Same pose, switch and delay. The late peak is below 0.001 mm. |
 | 340.10–345.20 | jawtruth-0002-1cbf7b84 | 0.00–5.10 | pass | The controller fits the shaft and head, then probes the button at 1.6 N. |
 | 348.20–351.70 | jawtruth-0003-982fd409 | 0.00–3.50 | fail | The opening changes only 0.2 mm. The controller inhibits departure. |
+| 354.70–360.70 | parkfilm-0000-e95354f1 | 33.00–39.00 | fail | At 35.89 s the shaft passes 12 degrees. Grip drift stayed within its limit. |
+| 363.70–369.70 | parkfilm-0001-ecb97522 | 33.00–39.00 | pass | Same pose, 9.36 N drag and motion. A fixed rail limits forward tilt. |
+| 372.70–378.70 | parkfilm-0002-be4f4548 | 11.00–17.00 | pass | Median head error selection, one of 100 camera-guided stick starts. |
+| 381.70–387.55 | parkfilm-0003-3109c039 | 32.80–38.65 | fail | The final image does not verify parking. Five of 100 level mop attempts failed. |
 
 See [local paths and digests](../evidence/clips.json). Regenerate individual clips
 with `python -m robot.run replay ID --capture` from the project root. Replays carry

@@ -256,3 +256,23 @@ original control after 30 s. A second press is short relative to the
 3 show the observed pickup and inhibited departure. A control abort
 is a truncated task, with no demonstrated physical recovery. Totals
 in the registration table omit all eight camera repeats.
+
+### F13a–e · station trials and supported parking
+
+[Table, paired outcomes, failures and links to all nine shards](flooreval.md),
+[figure](figures/flooreval.svg) and [extended parking tests](parking.md).
+Rebuild with `python -m scripts.floor_eval` and check all original inputs
+with `python -m scripts.audit_precision --holdout`. Cases with the 40 mm
+bevel use a narrower drag range. All 900 comparison attempts started
+with open hands, a calibrated station and a travel stop inside the tool.
+The additional supports in the regression study are separate fixtures.
+
+[Four recordings](configs/parkfilm.json) repeat the exact inputs and
+metrics. Compare `parkfilm-0000-e95354f1` with `parkfilm-0001-ecb97522`
+at 35.89 s, using the world-angle monitor and 3 s extended observation
+on seed 12074. Case 2 shows the lower median of maximum head error
+among 100 stick A starts, 24.66 mm, seed 11000. Case 3 is the first
+failed level mop A case, seed 12013. The [edit](../video/edit.md)
+and [local files and checksums](clips.json) include source IDs, modes,
+timecodes and replay instructions. These repeats add no independent
+cases. Next test the assisted geometry on previously unused starts.

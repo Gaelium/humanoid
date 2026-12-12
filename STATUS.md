@@ -316,3 +316,23 @@ three matched holdouts reserve 0.177 GB together. A falling mop has
 already appeared. Test the parking rail and world-frame inclination,
 then qualify a new design on fresh samples. F14 first-third and rear
 leaf tests are running separately.
+
+## M13a · first 900 station holdouts and parking regressions
+
+[Full paired table](evidence/flooreval.md). Each mode passed 100/100
+on the synthetic stick route and 100/100 with a lower-drag beveled
+mop. Level mopping scored 99 M, 99 E and 95 A. Five releases tipped
+in A. The final image rejected every one. A [physical support rail](evidence/parking.md)
+prevented the fall on the five selected seeds, taking paired performance
+from 8/15 to 15/15. Unknown real tools, hinge dynamics and sustained
+cleaning remain open. Test assisted storage on fresh starts. A heavier
+stick may creep out from under a rail. Include a low rear stop.
+
+9,259 indexed records through F13e, 65 passing tests, 1,638 exact
+assets and 400 camera digests in [reproduction audit](evidence/precision.md).
+[43 verified originals](video/edit.md), four alternate recordings,
+387.55 s local edit. Bare mop batch 0.32/s and peak 218.4 MiB per worker.
+Current 0.655 GB, peak 0.673 GB, 79.345 GB normal and 99.345 GB soft
+room. Drive 316.8 GB free. .venv 0.456 GB, .local 0.164 GB, evidence
+0.023 GB, Git 0.010 GB. No cleanup. Three assisted batches reserve
+0.177 GB. F14 cloth and F15 counter tests are in progress.

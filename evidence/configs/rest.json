@@ -1,0 +1,152 @@
+{
+  "batch": "rest",
+  "code_sha256": "e0f6f276ffa5718cd4be35cfe4f6d415df321f7fa132a45c18460e88cf146e53",
+  "environment": {
+    "lock": "2dc477df532886c63efe9698d10e840c9a8512123063e69a06f7919c71590c9c",
+    "mujoco": "3.3.7",
+    "numpy": "2.2.6",
+    "platform": "x86_64",
+    "python": "3.10.12"
+  },
+  "grid_order": [
+    "mode",
+    "rail",
+    "park_angle",
+    "impulse"
+  ],
+  "revision": "9c279938d56f30f375ca5c68d0ed8ed46e8815ea",
+  "schema": 3,
+  "settings": {
+    "cases": [
+      {
+        "diameter": 0.0214858,
+        "head_kg": 0.3062094,
+        "marked_diameter": 0.021292,
+        "mu": 0.6828021,
+        "park_shift": [
+          -0.0102047,
+          0.0086707,
+          -0.0109157
+        ],
+        "pole_kg": 0.414137,
+        "resistance": 9.3647508,
+        "seed": 12074,
+        "steering": 0.1245776,
+        "tire": 0.6517545
+      },
+      {
+        "diameter": 0.020243,
+        "head_kg": 0.3305467,
+        "marked_diameter": 0.0199611,
+        "mu": 0.6363724,
+        "park_shift": [
+          -0.0123908,
+          -0.0034669,
+          0.0142253
+        ],
+        "pole_kg": 0.3529392,
+        "resistance": 7.918078,
+        "seed": 12005,
+        "steering": 0.0953909,
+        "tire": 0.7410645
+      },
+      {
+        "diameter": 0.025546,
+        "head_kg": 0.3043711,
+        "marked_diameter": 0.025942,
+        "mu": 0.6705962,
+        "park_shift": [
+          0.0047049,
+          -0.0138204,
+          0.0285866
+        ],
+        "pole_kg": 0.3691495,
+        "resistance": 5.5518359,
+        "seed": 12033,
+        "steering": 0.1349848,
+        "tire": 0.7383224
+      }
+    ],
+    "common": {
+      "advance": 0.16,
+      "align_down": 0.002,
+      "align_time": 5.1,
+      "check_descent": true,
+      "check_lean": true,
+      "check_route": true,
+      "continuous": true,
+      "counter_yaw": 0.89,
+      "design": "belt",
+      "down": 0.005,
+      "grip": 0.97,
+      "horizon": 15.0,
+      "instrument": true,
+      "lead": 0.85,
+      "linked": true,
+      "local_gap": true,
+      "model": "parking",
+      "park_down": 0.0015,
+      "park_extra": 3.0,
+      "qualify": true,
+      "ramp": 0.0,
+      "rise": 0.0,
+      "spacing": 0.42,
+      "stand_down": 0.0045,
+      "start_label": "Free tool, calibrated station",
+      "strategy": "drive",
+      "strict": true,
+      "surveyed": true,
+      "swap": true,
+      "task": "storage",
+      "tempo": 2.5,
+      "tool": "swiffer",
+      "unload_delay": 0.58,
+      "variation": true
+    },
+    "grid": {
+      "impulse": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.02,
+          0.0,
+          0.0
+        ],
+        [
+          -0.02,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.02,
+          0.0
+        ],
+        [
+          0.05,
+          0.0,
+          0.0
+        ],
+        [
+          -0.05,
+          0.0,
+          0.0
+        ]
+      ],
+      "mode": [
+        "M"
+      ],
+      "park_angle": [
+        0.02,
+        0.13
+      ],
+      "rail": [
+        false,
+        true
+      ]
+    }
+  }
+}

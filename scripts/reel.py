@@ -59,6 +59,10 @@ EDIT = [
     ("jawtruth",1,"Local aperture control", "Same pose, switch and delay. The late peak is below 0.001 mm."),
     ("jawtruth",2,"Depth-guided pickup", "The controller fits the shaft and head, then probes the button at 1.6 N."),
     ("jawtruth",3,"The trigger is out of reach", "The opening changes only 0.2 mm. The controller inhibits departure."),
+    ("parkfilm",0,"The head stays, the pole falls", "At 35.89 s the shaft passes 12 degrees. Grip drift stayed within its limit."),
+    ("parkfilm",1,"Hold the shaft after release", "Same pose, 9.36 N drag and motion. A fixed rail limits forward tilt."),
+    ("parkfilm",2,"A typical observed stroke", "Median head error selection, one of 100 camera-guided stick starts."),
+    ("parkfilm",3,"A missing shaft", "The final image does not verify parking. Five of 100 level mop attempts failed."),
 ]
 
 # Seconds of true-speed motion to include in the cut. Preserve full sources.
@@ -77,7 +81,9 @@ CUTS = {
     ("standfilm",3):(9.,13.5), ("standfilm",4):(9.,13.5),
     ("panelfilm",0):(38.,45.), ("panelfilm",1):(46.,51.),
     ("jawtruth",0):(28.5,32.), ("jawtruth",1):(28.5,32.),
-    ("jawtruth",2):(0.,5.1), ("jawtruth",3):(0.,3.5)
+    ("jawtruth",2):(0.,5.1), ("jawtruth",3):(0.,3.5),
+    ("parkfilm",0):(33.,39.), ("parkfilm",1):(33.,39.),
+    ("parkfilm",2):(11.,17.), ("parkfilm",3):(32.8,38.65)
 }
 
 
