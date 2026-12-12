@@ -87,3 +87,9 @@ flag or when hardware thermal limiting is reported, pause. Log the
 wait separately and include it in throughput. The 82/85 °C rules
 apply independently. Collect device events, temperature, power and
 allocation together. Never extrapolate to desktop GPUs.
+
+After the F19e capacity batch, the monitor also carries transient
+thermal, memory and telemetry faults to the next graph boundary.
+The device remains under firmware control during each graph. A brief
+warning between two 10 Hz reads can still escape sampling. A guard
+cannot replace the manufacturer's own limits.

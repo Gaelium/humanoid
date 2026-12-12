@@ -31,18 +31,28 @@ def refinement():
     return [settings(row,*level) for row in candidates() for level in grid]
 
 
-def validation():
+def validation(sub=8):
     selected=[r for r in records(batch="hangergrid") if r["initial"]["mesh"]==[33,49] and
-              r["initial"]["iterations"]==16 and r["initial"]["substeps"]==8 and r["outcome"] in ("pass","fail")]
+              r["initial"]["iterations"]==16 and r["initial"]["substeps"]==sub and r["outcome"] in ("pass","fail")]
     assert len(selected)==2
-    return [dict(exact_case(r),frames=None,trial=f"cotton_A3_{motion}_hanger") for r in selected if valid(r)
-            for motion in HOLDOUT]
+    assert [exact_case(r) for r in selected]==[settings(r,16,sub,16) for r in candidates()]
+    return [dict(settings(r,16,sub,16),frames=None,trial=f"cotton_A3_{motion}_hanger")
+            for r,check in zip(candidates(),selected) if valid(check) for motion in HOLDOUT]
+
+
+def rate_controls():
+    out=[]
+    for r in candidates():
+        p=settings(r,16,16,16)
+        out.extend([settings(r,16,8,32),settings(r,16,16,32),dict(p,self_collision=False),dict(p,gap=.008)])
+    return out
 
 
 if __name__=="__main__":
     import sys
     which=sys.argv[1]
-    cases={"hangergrid":refinement,"hangercheck":validation}[which]()
+    cases={"hangergrid":refinement,"hangercheck":validation,
+           "hangerstep":rate_controls,"motioncheck":lambda:validation(16)}[which]()
     if not cases:
         raise SystemExit("No stable controls")
     store(which,dict(runtime="accelerated",common={},cases=cases))

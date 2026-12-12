@@ -19,6 +19,13 @@ def limits(celsius, free_mib, extra_mib=0, *, software=False, hardware=False):
     return "pace" if software else "ready"
 
 
+def boundary_status(recent,extra_mib=0):
+    """Latch transient constraints observed between graph boundaries."""
+    priority=("ready","pace","cool","memory","temperature")
+    return max((limits(s["temp"],s["free"],extra_mib,hardware=s["hardware"],software=s["software"])
+                for s in recent),key=priority.index)
+
+
 def summary(samples):
     def values(k):
         return [s[k] for s in samples]
@@ -48,6 +55,8 @@ class Meter:
         self.h = nv.nvmlDeviceGetHandleByUUID(self.dev.uuid)
         self.pid = os.getpid()
         self.samples = []
+        self.checked = 0
+        self.error = None
         self.timeouts = 0
         self.paced = 0
         self.last = None
@@ -77,8 +86,11 @@ class Meter:
         cooling = False
         while True:
             sample = self.read()
-            status = limits(sample["temp"],sample["free"],extra_mib,
-                            hardware=sample["hardware"],software=sample["software"])
+            if self.error is not None:
+                raise self.error
+            stop=len(self.samples)
+            status=boundary_status([*self.samples[self.checked:stop],sample],extra_mib)
+            self.checked=stop
             if status in ("memory","temperature"):
                 raise RuntimeError("GPU "+status+" guard")
             if status!="cool" and (not cooling or sample["temp"]<=77):
@@ -115,6 +127,7 @@ class Meter:
         wp.synchronize_device(self.dev)
         begin,end = wp.Event(enable_timing=True),wp.Event(enable_timing=True)
         self.samples = [self.read()]
+        self.checked=0
         thread.start()
         try:
             start = time.perf_counter()

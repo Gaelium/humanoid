@@ -1,0 +1,124 @@
+{
+  "runtime": "accelerated",
+  "common": {
+    "model": "coupon",
+    "design": "belt",
+    "device": "cuda:0",
+    "iterations": 16,
+    "dt": 0.0008333333333333334,
+    "mesh": [
+      17,
+      25
+    ],
+    "density": 0.3046,
+    "modulus": 1800.0,
+    "bend": 0.00064,
+    "friction": 0.55,
+    "contact_ke": 3000.0,
+    "radius": 0.0015,
+    "self_collision": true,
+    "group": 12,
+    "size": [
+      0.297,
+      0.42
+    ],
+    "ramp_s": 0.5,
+    "duration": 1.5
+  },
+  "cases": [
+    {
+      "task": "pull",
+      "load": 4.903325,
+      "width": null,
+      "target": 0.008,
+      "direction": "short",
+      "gravity": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "task": "pull",
+      "load": 4.903325,
+      "width": 0.04,
+      "target": 0.008,
+      "direction": "short",
+      "gravity": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "task": "pull",
+      "load": 4.903325,
+      "width": null,
+      "target": 0.006,
+      "direction": "long",
+      "gravity": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "task": "pull",
+      "load": 4.903325,
+      "width": 0.04,
+      "target": 0.006,
+      "direction": "long",
+      "gravity": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "task": "pull",
+      "load": 4.903325,
+      "width": 0.04,
+      "target": 0.01,
+      "direction": "bias",
+      "gravity": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "task": "tilt",
+      "ramp_s": 3.0,
+      "duration": 3.0,
+      "tilt_deg": 45.0,
+      "friction": 0.55,
+      "target": 0.68
+    },
+    {
+      "task": "tilt",
+      "ramp_s": 3.0,
+      "duration": 3.0,
+      "tilt_deg": 45.0,
+      "friction": 0.68,
+      "target": 0.68
+    },
+    {
+      "task": "drape",
+      "plate_ratio": 0.6,
+      "target": 0.437,
+      "pressure": 0.75
+    },
+    {
+      "task": "drape",
+      "plate_ratio": 0.7745966692414834,
+      "target": 0.437,
+      "pressure": 0.75
+    },
+    {
+      "task": "drape",
+      "plate_ratio": 1.0,
+      "target": 0.437,
+      "pressure": 0.75
+    }
+  ]
+}

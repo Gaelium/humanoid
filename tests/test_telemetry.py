@@ -1,6 +1,6 @@
 import unittest
 
-from robot.telemetry import limits,summary
+from robot.telemetry import limits,summary,boundary_status
 from robot.ledger import environment,replay_command
 
 
@@ -13,6 +13,13 @@ class Telemetry(unittest.TestCase):
         self.assertEqual(limits(52,5000,software=True),"pace")
         self.assertEqual(limits(70,5000,software=True),"cool")
         self.assertEqual(limits(52,5000,hardware=True),"cool")
+
+    def test_brief_limit_before_next_check(self):
+        cool=dict(free=4096,temp=61,hardware=False,software=False)
+        self.assertEqual(boundary_status([dict(cool,temp=75,software=True),cool]),"cool")
+        self.assertEqual(boundary_status([dict(cool,temp=85),cool]),"temperature")
+        self.assertEqual(boundary_status([dict(cool,free=920),cool]),"memory")
+        self.assertEqual(boundary_status([dict(cool,software=True),cool]),"pace")
 
     def test_perf_counters(self):
         a = dict(free=4000,used=4100,process=1100,temp=66,util=22,memory=12,watts=23,clock=1560,throttled=0)

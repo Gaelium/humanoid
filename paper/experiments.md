@@ -2111,3 +2111,56 @@ separately, primary by original F20a rank. Report numerical failures
 as such, keep motions held out while refining a failed stability test.
 Show time-dependent errors in each experiment and aggregate over free
 markers with frame counts.
+
+### F21a · 2026-12-12 · independent material tests
+
+Use Figure 1 of [Coltraro et al.](https://www.iri.upc.edu/files/scidoc/2996-Tracking-cloth-deformation%3A-a-novel-dataset-for-closing-the-sim-to-real-gap-for-robotic-cloth-manipulation-learning.pdf)
+and the [measurement protocol](https://arxiv.org/abs/2403.04608).
+The stiff cotton has areal density 304.6 g/m². Targets for the two
+principal directions and bias are 0.8%, 0.6% and 1.0% extension at
+a 0.5 kg scale reading. Use 4.9033 N at each end, uniform traction
+over the edge and a second 40 mm center or corner grip. Remove
+gravity during the pull. Use centroid separation including the clamp
+area and 0.5 s smooth loading. Require mean last 0.20 s extension
+within 0.2 percentage point, range at most 0.05 point and p95 speed
+under 20 mm/s. Compare small-strain full-width prediction F/(Ew)
+with each direct physical measurement, including disagreements between
+directions. These distributed loads idealize the unspecified clamps.
+
+The paper incline coefficient is 0.68. Tilt gravity to 45° over 3 s
+on a stationary plane. Check a 0.55 prior and the assigned value.
+Estimate apparent friction at the first sustained 20 mm/s and require
+agreement within 0.05 and under 3 mm creep by 80% nominal tangential
+demand. Treat the measured-input case as a contact implementation
+check. Paper cannot identify pad, board or textile-to-textile friction.
+
+Drape a full A3 specimen on a 12 mm thick disk. Test diameter 60%,
+77.46% and 100% of the short dimension because the exact fixture was
+not supplied. Report their actual supported area fractions. Require
+projected free-area ratio 0.437 ±0.05 on the same measurement formula,
+less than one percentage point difference between raster pitches 0.5
+and 0.25 mm, final p95 speed below 50 mm/s and center shift under
+5 mm. These are provisional transfer screens. Plate dimensions, the
+source specimen size used for Figure 1 and clamp width are unresolved.
+Do not claim experimental replication.
+
+Start with the 1,800 N/m prior and the primary F20b bending choice at
+17 × 25, 1,200 Hz and 16 iterations. Use full width, 40 mm width
+and bias pulls, the two friction conditions and three disks. Compare
+grids and biases with all trials reported. Retain the F19 numerical
+gates on all coupons. Chart final strain, shadow ratio and sliding.
+
+### F20c · 2026-12-12 · stabilize before unsealing
+
+The 33 × 49 cases at 960 Hz and 16 iterations stretched by 26.97%
+and 25.28%, both over the 25% limit. No held-out marker score has
+been evaluated. At 1920 Hz both were below 10%. Use that stable
+rate for validation of both selected materials with the original
+integration count. They remain unqualified for pickup. First compare
+the same tuning segment with 32 iterations at 960 and 1920 Hz,
+16 iterations at 1920 Hz without self-contact and with double detection
+slack. Use the same 2 mm resolution comparison. Report all cases and
+compare against the unchanged 15 and 30 mm gates. Proceed on the
+stable 1920 Hz settings independent of prediction accuracy. If a
+validation run fails numerically, keep it. Never refit to those clips.
+Report the fast shake and both twists separately.
