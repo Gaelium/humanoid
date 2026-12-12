@@ -35,3 +35,12 @@ class Board(unittest.TestCase):
         self.assertEqual(results["across"],1.)
         self.assertLess(results["cross90_mm"],1.e-6)
         self.assertLess(results["retained90_mm"],1.e-6)
+
+    def test_press_from_opposite_side(self):
+        c=expand(json.loads((ROOT/"scenes/holdline.json").read_text()))[0]
+        b,m,v,xml,s=flap.build(c)
+        self.assertLess(s.command(s.start)[1][1],0)
+        self.assertLess(s.command(s.top)[1][1],-.36)
+        self.assertGreater(s.command(s.start)[0][0]-s.command(s.duration)[0][0],.08)
+        for t in [s.first.duration,s.arrive,s.start,s.start+8,s.clear_time,s.open,s.home]:
+            np.testing.assert_allclose(s.command(t-1e-6),s.command(t+1e-6),atol=1e-7)

@@ -1110,3 +1110,18 @@ and the same three settings with a higher-friction stationary surface
 (assume 1.10 instead of 0.55). The stop and liner act by contact only.
 Inspect the lower surface and hinge as well as the endpoint. The
 initial and final operator workload must include placing a board.
+
+### F11d · 2026-12-12, hold the fold line
+
+Rimstop case 1 at 38 s showed the lower layer arching by roughly 77 mm
+while the top reached 115 mm at the center. The upper layer then folded
+back over itself. All six cases failed. The extended pin reduced the gap
+on withdrawal to 75 mm, so move 15 mm farther back. Use the right hand
+to support the lower side during the first 1.50 rad of panel travel.
+Orient the hand across the board with both open fingers contacting cloth
+at x ≈ 624 and 736 mm. Pause, lift the hand and clear the wing, then
+continue. Test y = −45/−72 mm at 0.3/1.0 mm nominal compression, with
+and without the 22 mm backstop. Retain release and alignment gates.
+Require both pressing fingers to establish contact at some point in the
+first 1.5 rad and peak measured pressing load below 25 N. Log profile
+points near the two hands. This is a development test on coarse mesh.

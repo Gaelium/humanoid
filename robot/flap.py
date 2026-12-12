@@ -73,16 +73,36 @@ class Motion:
         self.turn=Path([[self.start,0],[self.top,a],[self.top+.55,a],[self.home,0]])
         self.open=self.home+.28
         self.duration=self.open+2.8
-        self.withdraw=Path([[self.open+.48,*pin],[self.open+2.22,*approach],[self.duration,*approach]])
+        self.press=c.get("press",False)
+        self.clear_time=0.
+        if self.press:
+            hold=[.68,c["press_y"],H+.072-c["sink"],math.pi/2,0.,0.]
+            high=[*hold[:2],1.05,*hold[3:]]
+            right=[.644,-.381,1.095,math.pi/2,0.,0.]
+            self.change=Path([[q,*last[0],*last[1]],[q+5.,*above,*high],
+                              [reach,*approach,*hold],[self.arrive,*pin,*hold]])
+            middle=self.start+8.
+            self.clear_time=middle+5.4
+            self.top=self.clear_time+6.6
+            self.home=self.top+.55+c.get("swing_time",12.5)
+            self.turn=Path([[self.start,0],[middle,1.50],[self.clear_time,1.50],
+                            [self.top,a],[self.top+.55,a],[self.home,0.]])
+            self.right=Path([[self.arrive,*hold],[middle,*hold],[middle+2.,*high],
+                             [self.clear_time,*right]])
+            self.open=self.home+.28
+            self.duration=self.open+2.8
+        withdraw=[c.get("retreat_x",approach[0]),*approach[1:]]
+        self.withdraw=Path([[self.open+.48,*pin],[self.open+2.22,*withdraw],[self.duration,*withdraw]])
 
     def command(self,t):
         if t<self.first.duration:
             return cloth.poses(self.first.at(t)[0],self.y)
         if t<self.arrive:
             return self.change.at(t)[0].reshape(2,6)
+        right=self.right.at(t)[0] if self.press else STOW
         if t<self.open:
-            return [handle(self.c,self.turn.at(t)[0][0]),STOW]
-        return [self.withdraw.at(t)[0],STOW]
+            return [handle(self.c,self.turn.at(t)[0][0]),right]
+        return [self.withdraw.at(t)[0],right]
 
     def jaws(self,t,gap):
         if t<self.first.duration:
@@ -90,6 +110,8 @@ class Motion:
                 return -min(1.,.15+(t-self.close)/.15)*self.c["squeeze"]
             return np.clip(1200*(.021-gap),-9.,9.)
         drive=np.clip(1100*(.031-gap),-12.,12.)
+        if self.press:
+            drive[2:]=np.clip(1100*(.048-gap[2:]),-12.,12.)
         if self.arrive+.1<=t<self.open:
             drive[:2]=-min(1.,.2+(t-self.arrive-.10)/.21)*self.c.get("pin_force",16.)
         return drive
@@ -138,6 +160,8 @@ def solve(c,row,capture=None):
     pin=m.geom("pin").id
     first_allowed={(p,-1) for p in mon.pad}
     second_allowed={(p,pin) for p in pads[0]}
+    if s.press:
+        second_allowed.update((p,-1) for p in pads[1])
     tcp=v.site("atcp").xpos
     knob=v.body("pin").xpos
     wing=v.joint("fold").qpos
@@ -145,6 +169,10 @@ def solve(c,row,capture=None):
     lifted=np.zeros(2)
     gripped=False
     history=[]
+    profiles=[]
+    pressure=0.
+    pressing=set()
+    wrench=np.zeros(6)
     max_drift=peak_angle=peak_strain=frame=0
     body=c.get("board",.265)
     first=None
@@ -185,6 +213,15 @@ def solve(c,row,capture=None):
                 mon.flag(k,f)
             first.update(board=board,strain=peak_strain)
         drift=np.linalg.norm(tcp-knob)
+        if s.press and s.first.duration<t<s.clear_time:
+            total=0.
+            for j,(a,g) in enumerate(pairs):
+                if a in pads[1] and g==-1:
+                    mj.mj_contactForce(m,v,j,wrench)
+                    total+=wrench[0]
+                    if s.start<=t<s.start+8:
+                        pressing.add(a)
+            pressure=max(pressure,total)
         if s.arrive+.4<=t<=s.start:
             gripped |= len(handle_contact)==2
         if s.start<t<s.open:
@@ -194,6 +231,9 @@ def solve(c,row,capture=None):
         if s.top<=t<s.top+.55:
             mon.flag("angle",abs(angle-c["extent"])>.05)
         if i%round(1./b.dt)==0:
+            if s.press and s.start<=t<=s.home and round(t)%2==0:
+                profile=pts.reshape(nx,ny,3)[[1,nx-2],:,1:]-[0,H]
+                profiles.append([round(t),np.rint(profile*1000).astype(int).tolist()])
             history.append([round(t,1),round(angle,3),round(drift*1000,2),len(handle_contact),
                             round(np.min(pts[:,1])*1000),round(np.max(pts[:,1])*1000)])
         if capture and t+1e-7>=frame/capture.fps:
@@ -217,7 +257,9 @@ def solve(c,row,capture=None):
                   ("strain",peak_strain>.25),("board",np.mean(valid)<.95 or min(pts[:,2])<H-.04),
                   ("settle",np.percentile(speed,95)>.05)]:
         mon.flag(key,f)
-    mon.finish(row,dict(**result,first=first,strain=peak_strain,handle=gripped,panel_rad=peak_angle,
+    if s.press:
+        mon.flag("press",len(pressing)<2 or pressure>25.)
+    mon.finish(row,dict(**result,pressure_N=pressure,press_contacts=len(pressing),profiles=profiles,first=first,strain=peak_strain,handle=gripped,panel_rad=peak_angle,
                return_rad=angle,drift_mm=max_drift*1000,retreat_mm=drift*1000,
                board=np.mean(valid),end_mm=np.rint(pts*1000).astype(int),history=history,
                duration_s=s.duration))
