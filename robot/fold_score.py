@@ -130,11 +130,18 @@ class Score:
     def result(self,s,hand,m,events):
         x=s.positions()
         c=self.c
-        stats,flags=touch_stats(hand.signals.numpy(),c)
-        events.extend(flags)
-        m.update(**stats)
-        pose=placement(x,self.x0,c["mesh"])
-        m.update(**pose)
+        reads=hand.signals.numpy()
+        start=round(self.time.get("prep",0.)/c["dt"])
+        if start:
+            m.update(precontact_N=reads[:start].max())
+        if c.get("hover"):
+            if reads.max()>.001:
+                events.append("touch")
+            m.update(hover_N=reads.max())
+        else:
+            stats,flags=touch_stats(reads[start:],c)
+            events.extend(flags)
+            m.update(**stats)
         a,b=[footprint(x,self.sheet.triangles,h)/self.sheet.area for h in (.0005,.00025)]
         a0=footprint(self.x0,self.sheet.triangles,.00025)/self.sheet.area
         a,b=a/a0,b/a0
@@ -147,16 +154,21 @@ class Score:
                  finger_gap_mm=self.minpad*1000,hemlines=self.hem,curve=self.trace,
                  peak_jaw_N=peak[0],peak_down_N=peak[1],peak_torque_Nm=peak[2],motor_Nm=peak[3],
                  roller_rad_s=peak[4],vertical_mm=peak[5]*1000,axial_mm=peak[6]*1000,
-                 descent_m_s=peak[7],jaw_ground_m_s=peak[8],
-                 useful_alignment=m["fold_mm"]<=15 and m["p90_mm"]<=30 and m["stationary_mm"]<=15)
+                 descent_m_s=peak[7],jaw_ground_m_s=peak[8])
         if c.get("profiles"):
             m.update(far_curve=self.ends,sections=self.sections)
-        tests=[("lift",min(high[:2])<.04 or high[2]<.05),
-               ("slide",min(patches)==0 or max(self.drift)>12.),
-               ("release",self.retreat<.08),("settle",m["end_speed95_m_s"]>.05),
-               ("alignment",m["fold_mm"]>45 or m["p90_mm"]>80),
-               ("anchor",m["stationary_mm"]>45),("incomplete",m["across"]<.85),
-               ("ordering",m["above"]<.85),("area",not .43<=b<=.62),("raster",abs(a-b)>.01),
-               ("off_table",self.edge>=1),("strain",self.peak>.25),
-               ("finger_penetration",self.minpad<-.0005)]
+        tests=[("raster",abs(a-b)>.01),("off_table",self.edge>=1),("strain",self.peak>.25),
+               ("finger_penetration",self.minpad<-.0005),("settle",m["end_speed95_m_s"]>.05)]
+        if not c.get("hover"):
+            tests.extend([("lift",min(high[:2])<.04 or high[2]<.05),
+                          ("slide",min(patches)==0 or max(self.drift)>12.),
+                          ("release",self.retreat<.08)])
+        self.finish(x,m,tests)
         events.extend(k for k,test in tests if test and k not in events)
+
+    def finish(self,x,m,tests):
+        m.update(**placement(x,self.x0,self.c["mesh"]))
+        m.update(useful_alignment=m["fold_mm"]<=15 and m["p90_mm"]<=30 and m["stationary_mm"]<=15)
+        tests.extend([("alignment",m["fold_mm"]>45 or m["p90_mm"]>80),
+                      ("anchor",m["stationary_mm"]>45),("incomplete",m["across"]<.85),
+                      ("ordering",m["above"]<.85),("area",not .43<=m["projection"]<=.62)])

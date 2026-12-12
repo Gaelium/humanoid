@@ -83,9 +83,14 @@ def palms(c,q):
 
 def check(c):
     dt=.005
-    design=DESIGNS[c["design"]]
     t=np.arange(round(times(c)["duration"]/dt)+1)*dt
     q=request(c,t)
+    return check_path(c,q,dt)
+
+
+def check_path(c,q,dt):
+    """Project every requested sample onto both arm workspaces before running."""
+    design=DESIGNS[c["design"]]
     v=velocity(q,dt)
     opening=np.max(abs(v[:,1::2,0]-v[:,::2,0]))*.5
     down=np.max(-v[:,:,2])
