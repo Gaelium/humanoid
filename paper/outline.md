@@ -378,3 +378,18 @@ These runs used the previous fixed hand. A subsequent swept
 housing test exposed an adjacent-link collision, limiting these
 results to fixture design. Keep brush exposure, placement and
 simulated valve operation separate from actual washing.
+
+### Seating, switch travel and hard stops
+
+[Development and independent attempts](../evidence/centering.md).
+At the nominal guide loss a 200 ms longer hold still missed two
+camera starts. Lowering the initial probe force left 12/24 of
+a deliberately hard subset unseated. Transverse compliance moved
+the linked jaws together without additional observations. It
+recovered all 24 decisions under each of two spring assumptions.
+The softer spring reduced uncommanded switch travel more, but
+reached its mechanical stop during probing. The stiffer spring
+avoided that event in all 24 probes and reached the stop during
+19 loaded transfers. Compare stop compliance and reaction at a
+finer step. Verify fatigue and button mechanics before selecting
+the spring. Preserve the original assisted station designation.

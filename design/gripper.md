@@ -142,3 +142,25 @@ stops. The pilot uses 680 N/m centering and passive 8 N s/m damping.
 It may compromise dish and textile placement. Compare a rigid
 palm with exactly the same shape and probe before committing to
 a guide. Do not count nominal guide mass as a completed design.
+
+## A passive centering test on the upper wrist
+
+[Matched probes and transfers](../evidence/centering.md) show that
+more waiting alone can leave the far jaw unloaded. Retain the
+680 N/m candidate for the next complete regression. At 1.07 N the
+fixed jaw pair seated in 12 of 24 difficult probes. The two sliding
+pairs each seated in all 24. Peak early travel was 1.389 mm on the
+stiffer spring and 1.167 mm on the softer spring against a 1.8 mm
+limit. The softer arrangement ran against a stop during the probe.
+The stiffer one still reached a stop on 19 of 24 loaded cycles.
+
+Before increasing preload, measure both pad forces and the common
+transverse displacement against a spring button on an inert tube.
+Check breakaway, drift and straight travel with opposing springs
+installed. Repeat with both orientations of gravity. The 41066
+recording on a simulated 680 N/m guide reached a 12.71 N stop
+load at 12.23 s. This is a calculated constraint reaction and
+depends on the time step and stop model. Treat ±3 mm travel and
+the allowable force in the stop as independent requirements.
+The guide still needs a cleanable mechanical package. Confirm
+whether the extra degree of freedom compromises garment pickup.

@@ -70,6 +70,12 @@ No narration audio. Use the card text as draft narration.
 | 557.30–565.30 | kitchenfilm-0004-4804fcc2 | 42.00–50.00 | pass | The rack and door are operated in the complete continuous recording. |
 | 568.30–573.30 | basinredo-0000-8d873fb5 | 27.00–32.00 | fail | The gripper misses the valve. The controller stops and leaves the task unfinished. |
 | 576.30–585.30 | basinredo-0001-fa93068d | 29.00–38.00 | pass | The overlay shows geometric coverage. No liquid or cleaning chemistry is modeled. |
+| 588.30–595.30 | patchfilm-0000-35759928 | 13.00–20.00 | fail | The convex mesh loses its shaft contact span. Drift crosses the limit at 15.45 s. |
+| 598.30–605.30 | patchfilm-0001-a1618466 | 13.00–20.00 | pass | Two analytical surfaces model the same nose. Test the contact patch on a real handle. |
+| 608.30–616.30 | patchfilm-0002-e3fd335a | 25.00–33.00 | fail | At 72 mm the simulated disc falls from the grip near the end of the scrub. |
+| 619.30–627.30 | patchfilm-0003-91bc026a | 25.00–33.00 | pass | At 104 mm the disc stays in the hand on this route. Real wet friction is unknown. |
+| 630.30–634.15 | patchfilm-0004-a4b90bd6 | 1.00–4.85 | fail | Only four readings out of twenty show the second contact. The robot stays parked. |
+| 637.15–644.15 | patchfilm-0005-baa54e67 | 1.00–8.00 | pass | A 680 N/m centering spring and a 1.07 N probe clear this stop. Older wrist geometry. |
 
 See [local paths and digests](../evidence/clips.json). Regenerate individual clips
 with `python -m robot.run replay ID --capture` from the project root. Replays carry

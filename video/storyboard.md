@@ -402,3 +402,14 @@ changing from −0.21 to 16.83 mm. “Moving the rinse target alone
 would leave the brushes in the way.” Label a plastic disc
 and manual tray start. Inset the [fresh distribution](../evidence/figures/basin.svg).
 Missing shots include actual water and a physical clearance gauge.
+
+The six [support and seating originals](../evidence/clips.json)
+were recorded as independent repeats. Use 13–20 s on both shaft
+cases and 25–33 s on both disc cases. Show the fixed 41066 stop
+through 4.85 s, followed by the floating pickup through 8 s.
+Preserve the complete return locally. Additional guide channels
+in the last recording include a 12.71 N peak reaction. Original
+fields, events and asset hashes match. Label the comparison as
+development on the older forearm. The 0.18 N lower probe setting
+changed at the same time in this shot. Cite the matched force
+comparison from [the stationary tests](../evidence/centering.md).

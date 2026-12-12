@@ -59,3 +59,11 @@ installation cleared 100 starts per mode on 220 and 240 mm discs
 with the previous fixed hand. The swept wrist test invalidates
 using those runs as whole-machine clearance evidence. Preserve
 the 17 and 28 mm displacements on the common gripper regression.
+
+[Holding the switch](../evidence/centering.md) for 2.50 s on a
+fixed wrist gave 98/100 camera-guided completions, 100 M and
+100 E on fresh starts. Both camera failures were interlock stops.
+The passive slide cleared every targeted difficult probe at the
+lower force. It reached the stop on 19/24 loaded trials at
+680 N/m. Re-evaluate in the complete new arm layout and retest
+transient and persistent sensor faults.

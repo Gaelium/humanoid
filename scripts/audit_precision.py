@@ -121,3 +121,15 @@ if __name__=="__main__":
     parser.add_argument("--holdout",action="store_true")
     with Budget().reserve(30_000_000):
         audit(parser.parse_args().holdout)
+
+
+def original_metrics(filmed,source):
+    """Preserve every original result. Permit only the later guide diagnostics inside b."""
+    a,b=filmed["metrics"],source["metrics"]
+    if filmed["batch"]=="patchfilm" and source["batch"]=="floatcycle":
+        extra={"stop_N","stop_s","impulse_Ns","maximum_mm","minimum_mm"}
+        x,y=a["guides"]["b"],b["guides"]["b"]
+        if set(x)-set(y)!=extra:
+            return False
+        a=dict(a,guides=dict(a["guides"],b={k:v for k,v in x.items() if k not in extra}))
+    return all(k in a and a[k]==v for k,v in b.items())

@@ -94,7 +94,8 @@ def verify(media=False, tracked=False):
             assert item["outcome"] == r["outcome"]
             if "matched" in item:
                 paired = all_rows[item["matched"]]
-                assert all(r["metrics"][k]==v for k,v in paired["metrics"].items())
+                from scripts.audit_precision import original_metrics
+                assert original_metrics(r,paired)
                 assert paired["outcome"]==r["outcome"] and paired["events"]==r["events"]
             if media:
                 assert hash_file(ROOT/item["trace"]) == item["trace_sha256"]
@@ -173,6 +174,7 @@ def verify(media=False, tracked=False):
     for name,batches in [("kitchen","padeval padcheck loadcheck unloadcheck washcheck washview"),
                          ("grip","pinchgrid pinchedge pinchfilm catchgrid catchcpu catchtight catchrepeat singulate"),
                          ("layer","layerretry layergrid layerdrag"),
+                         ("centering","touchwait stillcycle stillfault stillseat guideloss floatseat floatcycle floatfault"),
                          ("basin","washmass rimretry rimgate"),
                          ("patch","nosedrive meshdrive pairdrive nosewidth"),
                          ("free","barehalf barecpu barefeed barefilm")]:

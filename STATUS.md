@@ -583,3 +583,25 @@ Normal room 74.551 GB, soft room 94.551 GB, disk free 310.54 GB.
 .local 4.902 GB, .venv 0.456 GB, evidence 0.056 GB, Git 0.027 GB.
 No cleanup. Next paired recording reserves 0.131 GB. Each of
 the next two device studies reserves 2.051 GB separately.
+
+## M13r–w · seat the grip without pressing the button
+
+[Timing and centering](evidence/centering.md). The extra 200 ms
+wait still missed two of 100 new camera starts on the fixed palm.
+Force changes alone compromised either seating or activation
+margin. A common transverse guide at 680 N/m allowed all 24
+selected loaded cycles at 1.07 N and the original friction setting.
+It reached its stop in 19. Require an instrumented stop test.
+The original arm intersects the working housing on later screening.
+Keep earlier wrist results as mechanism evidence. The raised arm
+with relieved plate has now passed its 60 guided development
+routes. Fresh assessment is under way. No physical runs.
+
+16,727 records. 130 CPU tests and 14 isolated checks passed.
+[Six new continuous repeats](video/edit.md) match the original
+metrics, with five added guide diagnostics on the final shot.
+70 verified originals in the 644.15 s local edit. Previous cut
+retained. Storage 5.570 GB, peak 5.598 GB. Normal room 74.430 GB,
+soft room 94.430 GB, disk free 310.41 GB. .local 5.022 GB,
+.venv 0.456 GB, evidence 0.057 GB, Git 0.028 GB. No cleanup.
+Next rigid batch reserves 0.059 GB and CUDA refinement 2.051 GB.

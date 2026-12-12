@@ -439,3 +439,20 @@ three in rimspace before correction. Case 0 of rimretry touched
 the front at 35.120 s. Case 1 repeated the same input with both
 stations displaced. Historical rectangular wrist. Use for layout
 and failure analysis. No physical rinse evidence.
+
+### M13r–w · later dwell and passive centering experiments
+
+[Timing and spring study](centering.md), [row table](centering.csv)
+and [matched forces](figures/centering.svg) cover the 762 scored
+attempts and catalog ten interrupted starts. The later F13r and s
+titles concern probe duration. Preserve the earlier integer-window
+tests under their original names. Run `python -m scripts.palm_report`.
+The article and plot use stationary tests and full transfers
+separately. An inhibited departure is an incomplete chore.
+
+The last six shots in [this edit](../video/edit.md) at M13w use
+[patchfilm inputs](configs/patchfilm.json) and [six repeats](runs/patchfilm.0000.jsonl).
+See [original hashes](clips.json). Compare shots 0 and 1 at 15.45 s,
+2 and 3 at 29.17 s, 4 and 5 at 4.80 s. Shot 5 adds stop load,
+time of peak, impulse and signed extrema. Verify every field in
+the source record before using the additional measurements.

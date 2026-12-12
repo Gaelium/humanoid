@@ -12,7 +12,7 @@ from robot.film import font, WHITE, TEAL, GREY, NAVY, AMBER
 from robot.ledger import ROOT, hash_file, records, atomic
 from robot.storage import Budget
 from robot.run import exact_case
-from scripts.audit_precision import same_assets
+from scripts.audit_precision import same_assets,original_metrics
 
 CLIPS = ROOT / ".local/clips"
 FPS = 20
@@ -84,6 +84,12 @@ EDIT = [
     ("kitchenfilm",4,"Lift from the rack","The rack and door are operated in the complete continuous recording."),
     ("basinredo",0,"Valve unavailable","The gripper misses the valve. The controller stops and leaves the task unfinished."),
     ("basinredo",1,"Rinse region","The overlay shows geometric coverage. No liquid or cleaning chemistry is modeled."),
+    ("patchfilm",0,"Full face, unstable grip","The convex mesh loses its shaft contact span. Drift crosses the limit at 15.45 s."),
+    ("patchfilm",1,"Same face, two solids","Two analytical surfaces model the same nose. Test the contact patch on a real handle."),
+    ("patchfilm",2,"A narrower jaw slips","At 72 mm the simulated disc falls from the grip near the end of the scrub."),
+    ("patchfilm",3,"Full-width support","At 104 mm the disc stays in the hand on this route. Real wet friction is unknown."),
+    ("patchfilm",4,"One jaw misses the handle","Only four readings out of twenty show the second contact. The robot stays parked."),
+    ("patchfilm",5,"Let the jaw pair shift","A 680 N/m centering spring and a 1.07 N probe clear this stop. Older wrist geometry."),
 ]
 
 # Seconds of true-speed motion to include in the cut. Preserve full sources.
@@ -113,7 +119,10 @@ CUTS = {
     ("tickfilm",0):(1.,7.3), ("tickfilm",1):(1.,4.85),
     ("kitchenfilm",0):(0.,3.5), ("kitchenfilm",1):(0.,4.2), ("kitchenfilm",2):(12.,20.),
     ("kitchenfilm",3):(64.,73.), ("kitchenfilm",4):(42.,50.),
-    ("basinredo",0):(27.,32.), ("basinredo",1):(29.,38.)
+    ("basinredo",0):(27.,32.), ("basinredo",1):(29.,38.),
+    ("patchfilm",0):(13.,20.), ("patchfilm",1):(13.,20.),
+    ("patchfilm",2):(25.,33.), ("patchfilm",3):(25.,33.),
+    ("patchfilm",4):(1.,4.85), ("patchfilm",5):(1.,8.)
 }
 
 
@@ -173,7 +182,7 @@ def build():
                 return {k:v for k,v in config.items() if k not in ("source_id","start_label")}
             assert physics(exact_case(original)) == physics(exact_case(r))
             meta["asset_comparison"]=same_assets(r,original)
-            assert all(r["metrics"][k]==v for k,v in original["metrics"].items())
+            assert original_metrics(r,original)
             assert r["outcome"] == original["outcome"] and r["events"]==original["events"]
             meta["matched"] = original["id"]
         if batch=="basinredo":
