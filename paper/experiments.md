@@ -2092,3 +2092,22 @@ and thirty expected stops on persistent faults. Freeze the integer
 sampling controller and run the registered fresh seeds 31000–31099
 on all three modes. Record retry count and the lowest remaining margin
 in addition to the unchanged score and plot.
+
+### F20b · 2026-12-12 · transfer test for two candidate materials
+
+Rank the 24 F20a settings by RMSE on the registered 5 s segment.
+Discard numerical failures only from candidate selection (strain,
+overflow, solver, pin, clock, nonfinite). Keep them in all tables.
+Break ties by source case. Retain exactly two candidates even if
+neither reaches the accuracy gates. For each, rerun on 17 × 25 and
+33 × 49 at 480 and 960 Hz with 8 or 16 iterations. Test the same
+parameters once at 65 × 97, 960 Hz and 16 iterations, plus 33 × 49
+at 1920 Hz and 16 iterations. Report mesh, iteration and timestep
+changes in RMSE and p95. A change over 2 mm or a numerical failure
+blocks interpreting a material as converged. Never discard an accuracy
+failure for that reason. Use 33 × 49 at 960 Hz and 16 iterations for
+the three held-out clips if numerically stable. Evaluate both candidates
+separately, primary by original F20a rank. Report numerical failures
+as such, keep motions held out while refining a failed stability test.
+Show time-dependent errors in each experiment and aggregate over free
+markers with frame counts.
