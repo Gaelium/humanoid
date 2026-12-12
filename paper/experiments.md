@@ -3863,3 +3863,16 @@ change in early travel, ≤0.20 mm in gap change and ≤2 mm/s in
 shaft speed at 0.25 ms before promoting a candidate. Compare
 regressions and seating failures before retuning. Keep ordinary
 surfaces as the default for subsequent cloth evaluation.
+
+### F34b · 2026-12-12 · separate impact from sustained force
+
+Only the staged spring seated the probe in F34a. All twelve
+staged trials exceeded 36 N on the other arm. Match those twelve
+at 29, 21 and 15 mm/s command slew and at 31.5 and 28 N working
+demand. Reuse the original combination and run all 60 others.
+Keep the same probe rate, switch time, gates, recorder and 0.5 ms
+step. At each speed compare the effect of changing effort. Select
+the highest working demand passing 12/12 and then highest passing
+rate. If no setting passes, diagnose the worst event. Repeat the
+selection at 0.25 ms against all F34a gates. Keep preliminary
+plots and mark controlled perturbations separately from holdouts.
