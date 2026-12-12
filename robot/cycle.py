@@ -245,9 +245,9 @@ def solve(c,row,capture=None):
                     if lift_end-.1<u<lift_end:
                         lifts.append(plate.xpos[2]-source[2]-radius)
                     if lift_end<=u<across_end:
-                        extra=any((a==ceramic and g not in right) or (g==ceramic and a not in right)
-                                  for a,g in pairs)
-                        mon.flag("support",extra)
+                        supported=any((a==ceramic and g not in right) or (g==ceramic and a not in right)
+                                      for a,g in pairs)
+                        mon.flag("support",supported)
                     mon.flag("slip",slip>.010)
                 else:
                     joint=angle if name.startswith("door") else rack

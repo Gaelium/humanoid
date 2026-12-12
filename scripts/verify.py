@@ -9,7 +9,7 @@ from collections import Counter
 import xml.etree.ElementTree as ET
 
 from robot.ledger import ROOT, hash_file, records
-from robot.run import expand,check_initial
+from robot.run import expand,check_initial,replace_interrupted
 
 
 def verify(media=False, tracked=False):
@@ -19,6 +19,19 @@ def verify(media=False, tracked=False):
     root = ROOT/"evidence"
     all_rows = {}
     total = 0
+    retired={}
+    for p in (root/"configs").glob("*.json"):
+        if included(p):
+            settings=json.loads(p.read_text())["settings"]
+            if "replaces" in settings:
+                old=settings["replaces"]
+                assert old not in retired and included(root/"configs"/(old+".json"))
+                parents=replace_interrupted(root,json.loads((ROOT/"scenes"/p.name).read_text()))
+                retired[old]=p.stem
+                first={}
+                for r in records(root,p.stem):
+                    first.setdefault(r["case"],r["parent"])
+                assert all(first[i]==ident for i,ident in parents.items())
     for path in sorted((root/"configs").glob("*.json")):
         if not included(path):
             print("Unpublished configuration outside tracked audit",path.name)
@@ -50,7 +63,10 @@ def verify(media=False, tracked=False):
                 assert len(r["assets_sha256"]) == 64
                 assert r["metrics"]
                 assert (r["outcome"]=="pass") == (len(r["events"])==0), r["id"]
-        assert finished == Counter(range(len(cases))), path
+        if path.stem in retired:
+            assert not finished and retired[path.stem] not in retired
+        else:
+            assert finished == Counter(range(len(cases))), path
         total += len(rows)
         print(path.stem, len(rows), dict(Counter(r["outcome"] for r in rows)))
     logged_ids = []

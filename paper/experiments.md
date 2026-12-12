@@ -1568,3 +1568,12 @@ with and without a 0.05 N s bump toward the tips of the arms (+x) at
 3 s. Retain the F13d independent storage gates including ≤15 mm shift.
 Plot peak inclination and endpoint shift. This is a short storage
 screen within the existing friction model. No overnight claim.
+
+F16a reporting incident. The first five workers of softdish encountered
+a TypeError after integrating the cycle. A boolean indicating incidental
+support had overwritten the metrics function name. All five remain
+interrupted. Eleven had not been dispatched. Preserve the frozen batch
+and repeat all sixteen cases in softretry with the colliding name fixed.
+Retain parent IDs for the five retries. The audit checks ordered case
+equality, parent links, zero terminal scores in the interrupted group
+and one terminal outcome in its replacement for every requested case.

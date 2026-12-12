@@ -94,6 +94,29 @@ def worker(job, package="robot"):
     return row
 
 
+def replace_interrupted(directory,settings):
+    """A corrected implementation must preserve every requested case in order."""
+    name=settings["replaces"]
+    config=json.loads((directory/"configs"/(name+".json")).read_text())
+    prior=config["settings"]
+    if "grid" in prior:
+        grid=prior["grid"]
+        prior["grid"]={k:grid[k] for k in config["grid_order"]}
+    if expand(settings)!=expand(prior):
+        raise ValueError("Replacement cases differ")
+    interrupted=list(ledger.records(directory,name))
+    if not interrupted or any(r["outcome"]!="interrupted" for r in interrupted):
+        raise ValueError("Only interrupted batches can be replaced")
+    return {r["case"]:r["id"] for r in interrupted}
+
+
+def successor(directory,name):
+    for p in (directory/"configs").glob("*.json"):
+        if json.loads(p.read_text())["settings"].get("replaces")==name:
+            return p.stem
+    return name
+
+
 def batch(args):
     name = args.batch
     directory = ROOT / (".local/development" if args.dev else "evidence")
@@ -105,6 +128,9 @@ def batch(args):
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         if not args.dev:
             import subprocess
+            new=successor(directory,name)
+            if new!=name:
+                raise ValueError(f"Superseded incomplete batch. Use {new}.")
             dirty = subprocess.check_output(["git", "status", "--porcelain", "--",
                                              "robot", "native", "requirements.lock"], text=True)
             if dirty:
@@ -122,7 +148,8 @@ def batch(args):
                 package = snapshot(ctx["revision"], ctx["code_sha256"])
             old = ledger.pack(directory, name)
             done = {r["case"] for r in old if r["outcome"] != "interrupted"}
-            retries = {r["case"]: r["id"] for r in old if r["outcome"] == "interrupted"}
+            retries = replace_interrupted(directory,settings) if not args.dev and "replaces" in settings else {}
+            retries.update({r["case"]: r["id"] for r in old if r["outcome"] == "interrupted"})
             jobs = [(directory, ctx, i, c, retries.get(i),
                     work/"clips"/f"{name}-{i:04d}" if args.capture else None)
                     for i, c in enumerate(cases) if i not in done]
@@ -166,7 +193,8 @@ def replay(args):
     if not original:
         raise ValueError("Unknown ID. Run from a checkout containing the evidence.")
     if original["outcome"]=="interrupted":
-        replacement = next((row for row in ledger.records(directory,original["batch"])
+        new=successor(directory,original["batch"])
+        replacement = next((row for row in ledger.records(directory,new)
                             if row["case"]==original["case"] and row["outcome"]!="interrupted"),None)
         if replacement is None:
             raise ValueError("No completed reference for interrupted case. Resume the named batch.")

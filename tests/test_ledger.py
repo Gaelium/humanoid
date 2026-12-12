@@ -37,3 +37,24 @@ class LedgerTest(unittest.TestCase):
                 self.assertEqual(context("frozen",config,root,frozen=True),saved)
                 with self.assertRaises(ValueError):
                     context("frozen",dict(grid=dict(height=[3,4],speed=[1,2])),root,frozen=True)
+
+    def test_replace_interrupted_batch(self):
+        from robot.run import replace_interrupted,successor,expand
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            plan=dict(common=dict(design="belt"),grid=dict(z=[1,2],a=[3,4]))
+            old=context("old",plan,root)
+            with self.assertRaises(TypeError),attempt(root,old,0,expand(plan)[0]) as failed:
+                raise TypeError
+            pack(root,"old")
+            new=dict(plan,replaces="old")
+            context("retry",new,root)
+            self.assertEqual(successor(root,"old"),"retry")
+            self.assertEqual(replace_interrupted(root,new),{0:failed["id"]})
+            with self.assertRaises(ValueError):
+                replace_interrupted(root,dict(new,grid={"a":[3,4],"z":[1,2]}))
+            with attempt(root,old,1,expand(plan)[1]) as row:
+                row["outcome"]="fail"
+            pack(root,"old")
+            with self.assertRaises(ValueError):
+                replace_interrupted(root,new)

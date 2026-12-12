@@ -1,0 +1,97 @@
+{
+  "common": {
+    "model": "cycle",
+    "design": "belt",
+    "start_label": "Closed door, manual sleeve, one plate",
+    "extension": true,
+    "extra": 0.003,
+    "latch": 12,
+    "spring": 10,
+    "clearbar": true,
+    "stop": 0.014,
+    "lip": 0.024,
+    "drag": 8.0,
+    "mu": 0.15,
+    "saddle": 0.18,
+    "check_descent": true
+  },
+  "grid": {
+    "task": [
+      "load",
+      "unload"
+    ]
+  },
+  "cases": [
+    {
+      "mass": 0.25,
+      "radius": 0.11,
+      "thickness": 0.01,
+      "seed": 19100,
+      "mode": "M"
+    },
+    {
+      "mass": 0.25,
+      "radius": 0.11,
+      "thickness": 0.01,
+      "seed": 19100,
+      "mode": "M",
+      "descent": 0.096
+    },
+    {
+      "mass": 0.25,
+      "radius": 0.11,
+      "thickness": 0.01,
+      "seed": 19100,
+      "mode": "M",
+      "descent": 0.096,
+      "variation": true,
+      "instrument": true
+    },
+    {
+      "mass": 0.25,
+      "radius": 0.11,
+      "thickness": 0.01,
+      "seed": 19100,
+      "mode": "E",
+      "descent": 0.096,
+      "variation": true,
+      "instrument": true
+    },
+    {
+      "mass": 0.6,
+      "radius": 0.12,
+      "thickness": 0.012,
+      "seed": 19101,
+      "mode": "M"
+    },
+    {
+      "mass": 0.6,
+      "radius": 0.12,
+      "thickness": 0.012,
+      "seed": 19101,
+      "mode": "M",
+      "descent": 0.096
+    },
+    {
+      "mass": 0.6,
+      "radius": 0.12,
+      "thickness": 0.012,
+      "seed": 19101,
+      "mode": "M",
+      "descent": 0.096,
+      "variation": true,
+      "instrument": true
+    },
+    {
+      "mass": 0.6,
+      "radius": 0.12,
+      "thickness": 0.012,
+      "seed": 19101,
+      "mode": "E",
+      "descent": 0.096,
+      "variation": true,
+      "instrument": true
+    }
+  ],
+  "replaces": "softdish"
+}
