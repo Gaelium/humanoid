@@ -3526,3 +3526,17 @@ commands complete by worst slip, then longest narrow end.
 If no profile passes, re-evaluate depth of rim engagement and
 jaw alignment before changing force or sensing. Verify any
 choice across all 60 development routes with the same hardware.
+
+### F30d · 2026-12-12 · provisional packaged development matrix
+
+The full-width remote yaw design cleared nine of ten cases on
+the original paths. The 271 mm valve approach cleared the one
+remaining collision. Retain both histories. Repeat all sixty
+F28d development cases on the motorized envelope with the same
+guide, 120 mm beam, 151 mm palm, remote pair and secondary springs.
+Change only the valve waypoint for dish washing. Check the 5 mm
+mast and housing limits, contacts, engagement, tracking, duty
+and all prior vetoes. Check matched pilot repeatability by
+event and metric. No extra independent starts from duplicates.
+Run the identical matrix with any F29c profile passing the
+registered full comparison. Keep every failure in the route table.
