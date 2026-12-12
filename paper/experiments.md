@@ -4109,3 +4109,21 @@ clearance check. Verify capsule extents, grasp schedule and reset
 in both runtimes. Retain the interruption. Resume with contactlib,
 identical case list, in the same locked environment. No changes
 to thresholds, timesteps or clearance checks.
+
+### F28d · 2026-12-12 · how close was the size veto?
+
+The four F28c repeats all involved size at the tray. Rerun these
+four selected A starts and the next A start by index on each
+route as controls. Use the same distinct physical cases, view,
+frozen commands and existing 7 mm gate. Do not alter thresholds
+or collect extra observations for control. Add diagnostics to
+each existing frame. Retain its digest, candidate count, nominal
+radius, 99.3 percentile, maximum, signed margin and the ideal
+height of the oriented disc from the scoring pose. Keep all
+truth out of decisions. Require exact asset digests, scores,
+events, retry counts and metrics after removing the new recorder.
+Log any difference as a replay failure. Tabulate the four
+near-boundary sequences and their neighbors. Test whether
+template error or camera sampling accounts for more of the
+size margin. These diagnostic reuses never augment the 100
+starts per task or authorize tuning on those starts.

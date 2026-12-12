@@ -175,9 +175,12 @@ def solve(c,row,capture=None):
         if c["mode"]=="A":
             from .appliance_view import CAMERAS, Checkpoints
             from .depth import Synthetic
-            vision=Checkpoints(Synthetic(CAMERAS[1],c["seed"],blind=c.get("blind",0)),c["task"])
+            log=observed.setdefault("size_trace",[]) if c.get("size_trace") else None
+            vision=Checkpoints(Synthetic(CAMERAS[1],c["seed"],blind=c.get("blind",0)),c["task"],log)
             observed["checks"]=vision.log
             accepted=vision.observe(m,v,"initial")
+            if log is not None:
+                score_size(v,c,log)
             row["retries"]=vision.repeats
             if not accepted:
                 row.update(outcome="fail",cause="perception",events=["initial_veto"],
@@ -250,6 +253,8 @@ def solve(c,row,capture=None):
             checked.add(name)
             if vision:
                 accepted=vision.observe(m,v,name)
+                if log is not None:
+                    score_size(v,c,log)
                 row["retries"]=vision.repeats
                 if not accepted:
                     fault=name+"_veto"
@@ -394,3 +399,17 @@ def solve(c,row,capture=None):
             peak_rack_mps=peak_slide,lift_mm=min(lifts,default=0)*1000,slip_mm=slip*1000,
             impact_mps=impact,final_mm=delta*1000,tilt_deg=tilt,peak_tilt_deg=peak_tilt,
             seated=seated,latched=latched,grip_ratio=2*b.d.squeeze*c["mu"]/(c["mass"]*9.81)))
+
+
+def score_size(v,c,log):
+    """Record geometric bias after a decision, outside the camera pipeline."""
+    g=v.geom("ceramic")
+    tilt=g.xmat[8]
+    height=c["radius"]*math.sqrt(max(0.,1.-tilt*tilt))+.5*c["thickness"]*abs(tilt)
+    for row in reversed(log):
+        if row["key"]!=log[-1]["key"]:
+            return
+        if "top_mm" in row:
+            top=1000*(g.xpos[2]-row["slot_m"][2]+height)
+            row.update(true_mm=top,image_bias_mm=row["top_mm"]-top,
+                       shape_bias_mm=top-2.*row["radius_mm"])

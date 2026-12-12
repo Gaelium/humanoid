@@ -49,17 +49,22 @@ def fixture(points,stage):
     return features
 
 
-def disc(points,slot):
+def disc(points,slot,record=None):
     """Estimate the disc top and lateral offset from its exposed upper face.
     A catalogue maps diameter to thickness. Camera is on the minus-y side.
     """
     x,y,z=(points-np.asarray(slot)).T
     keep=(abs(x)<.147)&(abs(y)<.039)&(z>.122)&(z<.27)
+    if record is not None:
+        record.update(slot_m=list(slot),points=int(np.sum(keep)))
     if np.sum(keep)<260:
         raise Missing("rim")
     a,b,h=x[keep],y[keep],z[keep]
     top=np.percentile(h,99.3)
     r=min(SIZES,key=lambda rad:abs(2*rad-top))
+    if record is not None:
+        record.update(top_mm=top*1000,max_mm=h.max()*1000,radius_mm=r*1000,
+                      margin_mm=7.-abs(2*r-top)*1000)
     if abs(2*r-top)>.007:
         raise Missing("size")
     # For an upright filled disc the front face spans the projected diameter.
@@ -125,7 +130,7 @@ def empty(points,slot):
         raise Missing("occupied")
 
 
-def assess(points,task,checkpoint,radius=None):
+def assess(points,task,checkpoint,radius=None,record=None):
     """The decision uses only a range cloud, fixture drawing and program state."""
     stage={"initial":"closed","dooropen":"open","rackout":"out","transfer":"out",
            "rackin":"open","doorclose":"closed"}[checkpoint]
@@ -138,7 +143,7 @@ def assess(points,task,checkpoint,radius=None):
     moved=checkpoint in ("transfer","rackin","doorclose")
     visible=stage=="out" or load!=moved
     if visible:
-        item=disc(points,target if moved else source)
+        item=disc(points,target if moved else source,record)
         if radius is not None and radius!=item["radius"]:
             raise Missing("changed_size")
         if moved and (abs(item["dx"])>.015 or abs(item["dy"])>.008):
@@ -151,12 +156,13 @@ def assess(points,task,checkpoint,radius=None):
 
 class Checkpoints:
     """Read at most two stationary frames, recording each veto and end estimate."""
-    def __init__(self,sensor,task):
+    def __init__(self,sensor,task,diagnostic=None):
         self.sensor=sensor
         self.task=task
         self.radius=None
         self.log={}
         self.repeats=0
+        self.diagnostic=diagnostic
 
     def observe(self,m,v,key):
         item=self.log[key]=dict(faults=[])
@@ -164,12 +170,18 @@ class Checkpoints:
             self.repeats+=count
             z=self.sensor.read(m,v)
             item["frame_sha256"]=digest(z.tobytes())
+            stats=None
+            if self.diagnostic is not None:
+                stats=dict(key=key,index=count,frame_sha256=item["frame_sha256"])
+                self.diagnostic.append(stats)
             try:
-                seen=assess(self.sensor.cam.cloud(z),self.task,key,self.radius)
+                seen=assess(self.sensor.cam.cloud(z),self.task,key,self.radius,stats)
                 item.update(seen)
                 if "item" in seen:
                     self.radius=seen["item"]["radius"]
                 return True
             except Missing as err:
                 item["faults"].append(str(err))
+                if stats is not None:
+                    stats.update(fault=str(err))
         return False

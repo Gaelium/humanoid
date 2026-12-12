@@ -64,3 +64,22 @@ class ApplianceView(unittest.TestCase):
         with self.assertRaises(Missing):
             empty(points,TRAY)
         empty(points-[0,0,.08],TRAY)
+
+    def test_score_size_only_after_observation(self):
+        from robot.cycle import build,score_size
+        from scripts.size_trace import cases
+        c=next(cases())
+        _,_,v,*_=build(c)
+        stats={}
+        a,b=np.meshgrid(np.arange(-.10,.10,.002),np.arange(.13,.20,.002))
+        cloud=np.c_[a.ravel(),np.zeros(a.size),b.ravel()]+TRAY
+        with self.assertRaisesRegex(Missing,"size"):
+            disc(cloud,TRAY,stats)
+        self.assertLess(stats["margin_mm"],0.)
+        self.assertNotIn("true_mm",stats)
+        old=dict(key="initial")
+        stats.update(key="rackout")
+        score_size(v,c,[old,stats])
+        self.assertAlmostEqual(stats["true_mm"],220.25)
+        self.assertNotIn("true_mm",old)
+        self.assertAlmostEqual(stats["image_bias_mm"]+stats["shape_bias_mm"],stats["top_mm"]-220.)
