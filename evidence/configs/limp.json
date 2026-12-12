@@ -1,0 +1,51 @@
+{
+  "batch": "limp",
+  "code_sha256": "18e732277cd0bd1b3e918fe37d462597822700811ee9a4a6b360172a5490ac91",
+  "environment": {
+    "lock": "2dc477df532886c63efe9698d10e840c9a8512123063e69a06f7919c71590c9c",
+    "mujoco": "3.3.7",
+    "numpy": "2.2.6",
+    "platform": "x86_64",
+    "python": "3.10.12"
+  },
+  "grid_order": [
+    "young",
+    "inset"
+  ],
+  "revision": "82e6ade340c43cc6bc96a67ab384694c5c990ce3",
+  "schema": 2,
+  "settings": {
+    "common": {
+      "cloth_contact": 0.006,
+      "contact": 0.006,
+      "design": "belt",
+      "dt": 0.0025,
+      "early": true,
+      "iterations": 12,
+      "mesh": [
+        7,
+        5
+      ],
+      "mode": "M",
+      "model": "cloth",
+      "probe": true,
+      "rotate": true,
+      "slot": true,
+      "squeeze": 7,
+      "start_label": "Flat towel, open hands",
+      "task": "towel"
+    },
+    "grid": {
+      "inset": [
+        0.018,
+        -0.014
+      ],
+      "young": [
+        0,
+        550,
+        5500,
+        55000
+      ]
+    }
+  }
+}

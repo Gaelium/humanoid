@@ -1,0 +1,52 @@
+{
+  "batch": "clamp",
+  "code_sha256": "18e732277cd0bd1b3e918fe37d462597822700811ee9a4a6b360172a5490ac91",
+  "environment": {
+    "lock": "2dc477df532886c63efe9698d10e840c9a8512123063e69a06f7919c71590c9c",
+    "mujoco": "3.3.7",
+    "numpy": "2.2.6",
+    "platform": "x86_64",
+    "python": "3.10.12"
+  },
+  "grid_order": [
+    "brake_ms",
+    "descent"
+  ],
+  "revision": "82e6ade340c43cc6bc96a67ab384694c5c990ce3",
+  "schema": 2,
+  "settings": {
+    "cases": [
+      {},
+      {
+        "firm": true
+      },
+      {
+        "firm": true,
+        "wrist": 0.8
+      },
+      {
+        "firm": true,
+        "wrist": 1.5
+      }
+    ],
+    "common": {
+      "brake": 120,
+      "design": "belt",
+      "mode": "E",
+      "model": "stop",
+      "swing": true,
+      "task": "hardstop",
+      "wheel": 2.2
+    },
+    "grid": {
+      "brake_ms": [
+        30,
+        70
+      ],
+      "descent": [
+        0,
+        0.17
+      ]
+    }
+  }
+}

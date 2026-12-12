@@ -675,3 +675,33 @@ other stopping criteria. Add a crossed 30/45 ms verification at
 0.18 m/s driving, 0.12 m/s lowering, both soft and hard loss with 600 g
 per TCP. Compare wheel brake scenarios and include the 2.2 N m
 pitch hold. Use this to set provisional limits pending bench tests.
+
+### F6h · 2026-12-12, lay down a standing edge
+
+At 1 ms and 9 × 7 the sixth through first vertices of the near edge
+remained raised to 895 mm. Despite 4 mm median alignment this violated
+the board-height gate. Test tapering pitch in the last 1.60 s before
+release to 1.35/1.15 rad at 775/792 mm x, and a separate lay-down
+motion with the open fingers after release. Check joint speed through
+the near-singular posture. Use a 9 × 7, 1 ms screen. Preserve grid
+start and all criteria. Require 7 × 5 and finer 11 × 9 sensitivity as
+well as ±5 mm starts before claiming transfer.
+
+### F7f · 2026-12-12, ordered link shutdown
+
+In F7e the stale link sequence ramped down wheel speed only, allowing
+the lift to descend until power was removed and losing >25 mm. Test
+the same 60 ms timeout and 80 ms maximum ramp with commanded deceleration
+of all translating axes, brake coil power removed at the start of the
+ramp, drive power removed at the end. Assume brakes engage 30–70 ms
+after coil power loss. Retain independent hard-cut trials. Do not
+extrapolate to a controller crash. Cross 0.06/0.12 m/s descent,
+0.18 m/s forward motion, 600 g equivalent force and both brake models.
+If reducing speed rescues long delays, treat it as an operating limit.
+
+F7f implementation. The first gate kept the brake release signal energized
+during the ramp. At the revised gate, brake release falls at timeout,
+while the drive ramps toward zero until t + 80 ms. Assert both signals
+at every sample. Repeat the entire fault set at 200 Hz and 40 s
+availability on additional fresh seeds. Confirm the brake signal precedes
+inhibit on stale traffic. A hard trip removes both signals together.

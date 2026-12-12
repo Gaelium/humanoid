@@ -33,6 +33,8 @@ def solve(c,row,capture=None):
     delay = c.get("brake_ms",30)*.001
     soft = c["task"]=="linkstop"
     off = CUT+(.14 if soft else 0)
+    ordered = soft and c.get("ordered",False)
+    brake_at = (CUT+.06 if ordered else off)+delay
     liftq, liftdof = servo.q[::6],servo.dof[::6]
     engaged = disabled = False
     per_axis = np.zeros(6)
@@ -47,7 +49,7 @@ def solve(c,row,capture=None):
             m.actuator_biasprm[:]=0
             v.ctrl[:]=0
             disabled=True
-        if t+1e-7>=off+delay and not engaged:
+        if t+1e-7>=brake_at and not engaged:
             m.dof_frictionloss[servo.wvel]=[c["wheel"],0. if c.get("single") else c["wheel"]]
             m.dof_frictionloss[liftdof]=np.maximum(m.dof_frictionloss[liftdof],c["brake"])
             if c.get("firm"):
@@ -62,6 +64,10 @@ def solve(c,row,capture=None):
             engaged=True
         if t+1e-7>=servo.next and not disabled:
             fraction,dist=ramp(t)
+            if ordered and t>=CUT+.06:
+                dt=t-CUT-.06
+                fraction=max(0.,1.-dt/.08)
+                dist=ramp(CUT+.06)[1]+dt-dt*dt/.16
             x=cruise*dist
             servo.drive(hands(x,descent*dist),x,cruise*fraction,close=0.)
             if t>=CUT+.06:

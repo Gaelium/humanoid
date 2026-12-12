@@ -15,6 +15,9 @@ class Supervisor(unittest.TestCase):
         self.assertEqual(base[69,0],MOVING)
         self.assertEqual(base[70,0],BRAKING)
         self.assertEqual(base[150,0],LOCKED)
+        self.assertEqual(base[69,5],1)
+        self.assertTrue((base[70:,5]==0).all())
+        self.assertTrue((base[70:150,4]==1).all())
         self.assertLessEqual(np.max(np.diff(base[70:,3])),0.)
         for j in (0,5):
             e[:,j] += np.uint32(2**32-20)

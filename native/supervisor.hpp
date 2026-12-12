@@ -108,7 +108,7 @@ public:
         const bool braking = state_ == State::Braking;
         const float fraction = moving ? command_ : (braking ?
             brake_speed_ * (1.0f - float(now - brake_at_) / stop_ms) : 0.0f);
-        return {state_, fault_, epoch_, fraction, moving || braking, moving || braking};
+        return {state_, fault_, epoch_, fraction, moving || braking, moving};
     }
 };
 } // namespace household

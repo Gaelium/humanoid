@@ -105,7 +105,7 @@ def solve(c,row,capture=None):
     state,fault,epoch,speed,enable,brake = output.T
     n = len(output)
     failed = []
-    if np.any(enable!=brake) or np.any(speed[enable==0]!=0) or np.any(abs(speed)>1):
+    if np.any(brake!=(state==MOVING)) or np.any(enable!=((state==MOVING)|(state==BRAKING))) or np.any(speed[enable==0]!=0) or np.any(abs(speed)>1):
         failed.append("unsafe_output")
     if not (np.all(enable[:4]==0) and state[4]==MOVING and speed[4]==0 and np.max(speed)>.95):
         failed.append("startup")

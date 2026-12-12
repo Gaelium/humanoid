@@ -88,6 +88,17 @@ def motion(c):
                 [7.65,.655,z+.080,pitch],[9.25,end,HEIGHT+release,pitch],
                 [9.85,end,HEIGHT+release,pitch],[12.1,end-.06,z+.215,pitch*.65],
                 [13.,end-.06,z+.215,pitch*.65]]
+    if c.get("laydown"):
+        angle = c.get("final_pitch",1.35)
+        x_end = c.get("final_x",.775)
+        if c["laydown"]=="taper":
+            rows[6][1],rows[6][3] = x_end,angle
+            rows[7][1],rows[7][3] = x_end,angle
+        else:
+            # Sweep a raised edge with the separated pads before final retreat.
+            rows[8:] = [[11.55,x_end,HEIGHT+.083,angle],
+                        [13.05,.813,HEIGHT+.073,.92],
+                        [15.35,.72,z+.215,.80],[16.25,.72,z+.215,.80]]
     tempo = c.get("tempo",1.)
     for p in rows:
         p[0] *= tempo
