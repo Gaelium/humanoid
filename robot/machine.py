@@ -149,7 +149,7 @@ class Build:
         self.finger_friction=c.get("slide_friction",".28")
         self.centers=c.get("center_guides",{})
         self.bridge=c.get("bridge",0.)
-        self.relief=c.get("relief",False)
+        self.relief=c.get("palm_relief",False)
         self.sweep=bool(self.bridge or c.get("wrist_check"))
         for tag,g in self.centers.items():
             if tag not in ("a","b") or not (0.<g["stroke"]<=.004 and g["spring"]>0.

@@ -44,11 +44,15 @@ class Bridge(unittest.TestCase):
         from robot.stand import build
         before=expand(raised())
         after=expand(outboard())
-        self.assertEqual(after,[dict(q,relief=True) for q in before])
+        self.assertEqual(after,[dict(q,palm_relief=True) for q in before])
         self.assertEqual(len(expand(outboard(True))),14)
         for k in (0,9,15,60):
-            a,m,v,*_=build(before[k])
-            b,n,q,*_=build(after[k])
+            a,m,v,_,s1=build(before[k])
+            b,n,q,_,s2=build(after[k])
+            for t in np.arange(0.,6.70*before[k].get("tempo",1.),.005):
+                np.testing.assert_array_equal(s1.stroke(t)[0],s2.stroke(t)[0])
+            with self.assertRaises(ValueError):
+                build(dict(before[k],relief=True))
             self.assertAlmostEqual(n.body_mass.sum(),m.body_mass.sum(),places=10)
             for arm,model,data in ((a,m,v),(b,n,q)):
                 data.joint("bpitch").qpos[0]=-.55

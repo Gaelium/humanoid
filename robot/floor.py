@@ -27,6 +27,8 @@ TOOLS = {
 
 
 def prepare(c, station=None):
+    if isinstance(c.get("relief"),bool):
+        raise ValueError("Surface relief is a displacement in meters")
     tool = c["tool"]
     hm, sm, diameter, stiffness, damping, hx = TOOLS[tool]
     head, shaft = c.get("head_kg", hm), c.get("pole_kg", sm)

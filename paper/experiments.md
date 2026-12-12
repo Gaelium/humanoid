@@ -3198,3 +3198,48 @@ the pads. Compare first M from each of seven routes on each guide
 setting, then all 120 F28a inputs under unchanged limits, retaining
 pilot duplicates as such. Record signed closest points and reaction
 loads. Do not carry old success rates to these revisions.
+
+### F27c · 2026-12-12 · can the bare hands spread a real overlap?
+
+Use the two 25 mm, 0° overfolds with the softer bending prior.
+These were the unskewed, opposite-facing, settled controls.
+Do not set either hem position or reset the integrator after the
+drop. Place two hands 100 mm above their usual open posture,
+wait 2 s, then lower for 1.8 s. Measure the input gates again at
+2 s. Record any contact before this reading. For each orientation
+compare a suspended no-contact run, a 104 mm R8 lift and return
+without spreading, and four active grips, the 104 mm and 44 mm
+R8 noses, 44 mm locked cylinder and powered roller. Begin with
+hand centers at ±78 mm across the compressed hem, 1 mm inside the
+original x end. Use 88 N s/m differential damping, 40 g reflected
+inertia, the same lift with 56 mm feed, a lateral motion to ±142 mm
+in 1.80 s, a smooth setdown at the starting x in 1.80 s and the
+F24d opening and withdrawal. Do not condition on a successful lift.
+Every attempt with both hands shall include the reference reach,
+speed, hand separation, penetration, strain, load, grip, slide, hold,
+carry, release, table and settling checks of F24c. Hover controls
+require no touch throughout. This is still a guided subassembly
+with the arm reference checked separately.
+
+Require both hands to spread the sheet to at least 90% projected
+coverage, both end spans at least 90% of nominal and height
+variation ≤15 mm after withdrawal. Require a gain of at least 20
+percentage points over the 2 s baseline and separately over the
+paired untouched final coverage before attributing the effect to
+the hands. Record coverage, free versus attached motion, both hem
+widths, corner-to-corner widths, early and final grip drift, initial
+and final height and p95 speed in a figure and table. Count any
+failed free start. Controls remain outside active-grip counts.
+The four architectures are exploratory. Follow up with skewed
+drops and different bending before any general claim.
+
+### F28b input correction · 2026-12-12
+
+The first F28b pilot (`clearfirst`) accidentally used a name already
+assigned to a numeric seam-height compensation. That made the floor
+trajectory request a one-metre lift, with a vacuum reference speed
+ratio of 77.12. Preserve all 14 attempts as invalid for the intended
+paired inference, including kitchen controls. Reject boolean height
+inputs. Use the distinct key `palm_relief`, verify identical floor
+poses sampled at 200 Hz and repeat all 14 as `platefirst`. Update
+the unrun full scene in this commit before any full-batch attempt.

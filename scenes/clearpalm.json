@@ -5,7 +5,7 @@
     "wrist_check": true,
     "bridge": 0.12,
     "stow_down": true,
-    "relief": true
+    "palm_relief": true
   },
   "grid": {
     "center_guides": [
