@@ -1489,3 +1489,17 @@ still apply. With a 2 mm heel gap, blend a 17 or 27 mm forward
 motion relative to the estimated station origin into lowering and
 the last part of the return. Compare both in M and A across the
 eight stick controls. Keep the 30 N ceiling and no-snag rule.
+
+### F15b · 2026-12-12 · countertop holdouts
+
+The 15 pilot attempts passed. One missing frame recovered. Two lost
+images, extra clutter, a displaced cup and an out-of-position post
+inhibited motion. Freeze F15a distribution, perception, trajectory
+and gates. Use seeds 17000–17099, with M, E and A on each identical
+physical draw. Report 95% Wilson intervals, outcomes by depth, worst
+pressure, coverage, corner fraction, cup movement and clearance,
+automatic re-observations and all discordant outcomes. Keep pressure
+regulation, contact strip stop and the starting guard active. Accept
+no exclusions. Require every mechanical trial to pass and at least
+95/100 A for the first evaluation. No changes based on these seeds
+count toward the estimate. A physical spill remains untested.
