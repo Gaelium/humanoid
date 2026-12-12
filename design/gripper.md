@@ -213,3 +213,14 @@ compression and jaw speed at contact, and replace the 40 g
 reflected inertia assumption. A cylinder or tapered nose may
 need separate support behind it. Keep the tool face available
 when evaluating ordinary cloth acquisition.
+
+### Grip forces below motor breakaway
+
+[Measured apparent inertia](pendulum.md) and dry torque change
+the choice of transmission. Model one shaft with paired slides
+and a progressive spring after the gear train. Use a 14 mm
+projection and full face in matched rigid and deformable trials
+after the 10 mm projection contacted a plate behind the working
+surface. Keep plate wear, backlash, soft contact and slip under
+reversal open. A fixture-free hand must handle thin folds without
+sacrificing its backing surface for wet rims.

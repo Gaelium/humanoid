@@ -687,3 +687,32 @@ Normal room 72.576 GB, soft room 92.576 GB, drive free 308.54 GB.
 .local 6.85 GB, .venv 0.456 GB, evidence 0.076 GB, Git 0.034 GB.
 No cleanup. Next 10 rigid comparisons reserve 0.051 GB, next
 five filmed CUDA stacks 2.251 GB.
+
+## M32b–i and M33 · choose a measured inertia range
+
+[Clock, guide and timing evidence](evidence/rack.md) and
+[third-party pendulum reproduction](evidence/pendulum.md).
+The 14 mm stepped lip clears 60/60 in geometry tests. The 10 mm
+lip struck the wet plate twice. A physically implausible −79.97 mm
+depth coincided with a real contact. Independent measurements in
+the simulation found a 0.040 mm overlap and 18.48 N peak. The
+low-inertia motor missed all 24 unpowered drop tests. The
+load-dependent model met the error gates on 19/24. High fitted
+electrical efforts are unsuitable as motor ratings. Hold the
+drive selection open.
+
+R1.3 full and 14 mm stepped faces now share one position-driven
+shaft per hand with an elastic transmission. The selected 15 mm/s
+command and 31.5 N working ceiling passed 12 switch checks at
+both steps. Complete F34 loaded comparison in progress. Keep F28c
+under its original model. GPU spread refinement continues on a
+separate gripper rig. No physical robot, purchases or actuation.
+
+18,517 indexed attempts. 163 CPU tests and 15 isolated tests
+passed. Regenerated both plots and verified the original armfilm
+3 clip and trace hashes, four contacts and 0.152 mm slip at
+10.20 s. Storage and peak 7.447 GB, projected 10.097 GB, normal
+room 72.553 GB, soft room 92.553 GB, free disk 307.90 GB.
+.local 6.864 GB, .venv 0.456 GB, evidence 0.082 GB, Git 0.036 GB.
+No cleanup. Next CUDA stack reserve 2.051 GB, 40 rigid cases
+0.052 GB.

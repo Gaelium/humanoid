@@ -1,0 +1,42 @@
+{
+  "batch": "jawfree",
+  "code_sha256": "f4918e123f60707116110a28d319867af77d3ce32fef9dc3ccd8be93e1cab1fa",
+  "environment": {
+    "lock": "2dc477df532886c63efe9698d10e840c9a8512123063e69a06f7919c71590c9c",
+    "mujoco": "3.3.7",
+    "numpy": "2.2.6",
+    "platform": "x86_64",
+    "python": "3.10.12"
+  },
+  "grid_order": [
+    "dt",
+    "transmission",
+    "request"
+  ],
+  "revision": "a47d05e220c395c0f1095aa2dae6810ccd1f9e26",
+  "schema": 3,
+  "settings": {
+    "common": {
+      "design": "packed",
+      "model": "rack_test",
+      "seed": 32400,
+      "task": "drive"
+    },
+    "grid": {
+      "dt": [
+        0.001,
+        0.0005,
+        0.00025
+      ],
+      "request": [
+        1.07,
+        12.0,
+        36.0
+      ],
+      "transmission": [
+        "tendon",
+        "pair"
+      ]
+    }
+  }
+}

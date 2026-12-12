@@ -440,3 +440,22 @@ checks as workspace and contact screens. Keep the earlier trials
 as studies of the respective proxies, including holdouts. Revisit
 the loaded tasks after enforcing timing and torque. Register
 whether the measured inertia supports the light simulated rack.
+
+### Drive state and the transfer clock
+
+The [timing experiments](../evidence/rack.md) include five
+mistimed kitchen references. Correcting the planner and waiting at
+rest recovered the unload but a delayed heavy load still stopped.
+Four of six paired wet transfers agreed at 0.25 and 0.125 ms.
+Two had materially different slip or clearance despite meeting
+task gates. A shorter 10 mm projection also exposed a guide
+collision. Keep the 14 mm alternative on both surfaces.
+
+In [encoder replay](../evidence/pendulum.md), the unpowered
+measurement rejected the 40 g slider substitution on all 24
+starts. Regressing the weak equation of motion on short-arm
+drops gave 0.0282–0.0327 kg m² of apparent inertia. The
+[identification sources](../design/pendulum.md) include a better
+load-dependent fit. Since different commercial units can differ,
+move the compliance downstream of the gearbox and test both
+friction models. Repeat both weak and strong contact tasks.

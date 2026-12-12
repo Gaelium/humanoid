@@ -494,3 +494,19 @@ Armfilm 2 at 10.20 s is the earlier F28 comparison only.
 New continuous repeats are listed in [packfilm](../scenes/packfilm.json).
 Their corresponding measured sources and time intervals remain
 to be checked against the footage.
+
+## F30d follow-up, F32b–i and F33 · motor assumptions
+
+[Timing and guide study](rack.md) · [347 attempts](rack.csv) ·
+[Figure](figures/rack.svg). Run `python -m scripts.rack_report`.
+Use jawplan 0–4 for the corrected kitchen schedule and rimbound 0
+for the independent geometry check on rimrate 16. Use jawclock
+0–17 and rimrate 0, 12, 14 with rimstep 0 for the figure.
+[Pendulum](pendulum.md) · [428 comparisons](pendulum.csv) ·
+[Figure](figures/pendulum.svg). After `python -m robot.motor_data`,
+run `python -m scripts.motor_report`. The first panel is derived
+from public encoder log 94, the other panel from all 72 coarse
+motordrop records. [Sources and limitations](../design/pendulum.md).
+Both tables link the compact source chunks. The armfilm 3
+reference at 10.20 s is a prior-model clearance comparison.
+Do not imply the encoder bench operated our simulated rack.

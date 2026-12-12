@@ -454,3 +454,16 @@ reference from [the audit](../evidence/figures/package.svg).
 Label these five shots as speed-unconstrained geometry studies.
 Keep the stick probe in 5–6 and the stopped transfer in 7 separate.
 Wait for verified capture times before cutting.
+
+### F32b–i and F33 · slow the hand
+
+Hold armfilm 3 at 10.20 s, four contacts with 0.152 mm slip.
+Label its unconstrained drive. Cut to [two clocks](../evidence/figures/rack.svg)
+as the coarse transfer rises above 10 mm slip. Cue the source
+of the model change with [the unpowered pendulum](../evidence/figures/pendulum.svg).
+Caption the third-party apparatus and distinguish observed angles
+from model curves. Narrate how 40 g of apparent inertia per jaw
+failed the measured drop. Overlay the 1.07 N probe target and
+the need to avoid pressing a switch. Missing shots include
+the staged spring during contact, after release and during a
+failed wet hold. A physical force measurement is still needed.

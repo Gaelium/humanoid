@@ -94,3 +94,11 @@ Both the 44 mm grip and the 18 mm step failed at least one dish
 sequence. Do not promote either as a common hand. Preserve the
 full backing as the comparison and verify the loaded release on
 the longer motorized wrist.
+
+### Timing and load qualification
+
+| Requirement | Evidence | Outstanding gate |
+|---|---|---|
+| Retain wet rim during motion | [F32f–i](../evidence/rack.md) has four of six refined pairs within limits | Resolve light-load slip and unloading gap under the selected transmission |
+| Press a tool switch deliberately | Low-inertia 5 ms feedback at 22% failed 36/36 | Verify controlled preload and rapid release with measured inertia and actual bus timing |
+| Match an output under known gravity | [F33](../evidence/pendulum.md) load-dependent fit passed 19/24 drops | Repeat on the proposed motor, with actual coupled racks and external measurement |

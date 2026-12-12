@@ -1,0 +1,229 @@
+{
+  "batch": "motordrop",
+  "code_sha256": "502893a73983a123835c2cbd8a8fada41649c29417699c87a70ee86dd8b3b54f",
+  "environment": {
+    "lock": "2dc477df532886c63efe9698d10e840c9a8512123063e69a06f7919c71590c9c",
+    "mujoco": "3.3.7",
+    "numpy": "2.2.6",
+    "platform": "x86_64",
+    "python": "3.10.12"
+  },
+  "grid_order": [
+    "design",
+    "dt"
+  ],
+  "revision": "e9f748f95e5c454cbd2276576a626e0a69a07feb",
+  "schema": 3,
+  "settings": {
+    "cases": [
+      {
+        "arm_mass": 0.02,
+        "kp": 4,
+        "length": 0.1,
+        "log": 2,
+        "mass": 0.21,
+        "trajectory": "lift_and_drop"
+      },
+      {
+        "arm_mass": 0.02,
+        "kp": 8,
+        "length": 0.1,
+        "log": 6,
+        "mass": 0.21,
+        "trajectory": "lift_and_drop"
+      },
+      {
+        "arm_mass": 0.02,
+        "kp": 16,
+        "length": 0.1,
+        "log": 10,
+        "mass": 0.21,
+        "trajectory": "lift_and_drop"
+      },
+      {
+        "arm_mass": 0.02,
+        "kp": 32,
+        "length": 0.1,
+        "log": 14,
+        "mass": 0.21,
+        "trajectory": "lift_and_drop"
+      },
+      {
+        "arm_mass": 0.02,
+        "kp": 4,
+        "length": 0.1,
+        "log": 18,
+        "mass": 0.61,
+        "trajectory": "lift_and_drop"
+      },
+      {
+        "arm_mass": 0.02,
+        "kp": 8,
+        "length": 0.1,
+        "log": 22,
+        "mass": 0.61,
+        "trajectory": "lift_and_drop"
+      },
+      {
+        "arm_mass": 0.02,
+        "kp": 16,
+        "length": 0.1,
+        "log": 26,
+        "mass": 0.61,
+        "trajectory": "lift_and_drop"
+      },
+      {
+        "arm_mass": 0.02,
+        "kp": 32,
+        "length": 0.1,
+        "log": 30,
+        "mass": 0.61,
+        "trajectory": "lift_and_drop"
+      },
+      {
+        "arm_mass": 0.02,
+        "kp": 4,
+        "length": 0.1,
+        "log": 34,
+        "mass": 0.41,
+        "trajectory": "lift_and_drop"
+      },
+      {
+        "arm_mass": 0.02,
+        "kp": 8,
+        "length": 0.1,
+        "log": 38,
+        "mass": 0.41,
+        "trajectory": "lift_and_drop"
+      },
+      {
+        "arm_mass": 0.02,
+        "kp": 16,
+        "length": 0.1,
+        "log": 42,
+        "mass": 0.41,
+        "trajectory": "lift_and_drop"
+      },
+      {
+        "arm_mass": 0.02,
+        "kp": 32,
+        "length": 0.1,
+        "log": 46,
+        "mass": 0.41,
+        "trajectory": "lift_and_drop"
+      },
+      {
+        "arm_mass": 0.0225,
+        "kp": 4,
+        "length": 0.15,
+        "log": 50,
+        "mass": 0.21,
+        "trajectory": "lift_and_drop"
+      },
+      {
+        "arm_mass": 0.0225,
+        "kp": 8,
+        "length": 0.15,
+        "log": 54,
+        "mass": 0.21,
+        "trajectory": "lift_and_drop"
+      },
+      {
+        "arm_mass": 0.0225,
+        "kp": 16,
+        "length": 0.15,
+        "log": 58,
+        "mass": 0.21,
+        "trajectory": "lift_and_drop"
+      },
+      {
+        "arm_mass": 0.0225,
+        "kp": 32,
+        "length": 0.15,
+        "log": 62,
+        "mass": 0.21,
+        "trajectory": "lift_and_drop"
+      },
+      {
+        "arm_mass": 0.0225,
+        "kp": 4,
+        "length": 0.15,
+        "log": 66,
+        "mass": 0.41,
+        "trajectory": "lift_and_drop"
+      },
+      {
+        "arm_mass": 0.0225,
+        "kp": 8,
+        "length": 0.15,
+        "log": 70,
+        "mass": 0.41,
+        "trajectory": "lift_and_drop"
+      },
+      {
+        "arm_mass": 0.0225,
+        "kp": 16,
+        "length": 0.15,
+        "log": 74,
+        "mass": 0.41,
+        "trajectory": "lift_and_drop"
+      },
+      {
+        "arm_mass": 0.0225,
+        "kp": 32,
+        "length": 0.15,
+        "log": 78,
+        "mass": 0.41,
+        "trajectory": "lift_and_drop"
+      },
+      {
+        "arm_mass": 0.0225,
+        "kp": 4,
+        "length": 0.15,
+        "log": 82,
+        "mass": 0.61,
+        "trajectory": "lift_and_drop"
+      },
+      {
+        "arm_mass": 0.0225,
+        "kp": 8,
+        "length": 0.15,
+        "log": 86,
+        "mass": 0.61,
+        "trajectory": "lift_and_drop"
+      },
+      {
+        "arm_mass": 0.0225,
+        "kp": 16,
+        "length": 0.15,
+        "log": 90,
+        "mass": 0.61,
+        "trajectory": "lift_and_drop"
+      },
+      {
+        "arm_mass": 0.0225,
+        "kp": 32,
+        "length": 0.15,
+        "log": 94,
+        "mass": 0.61,
+        "trajectory": "lift_and_drop"
+      }
+    ],
+    "common": {
+      "model": "pendulum",
+      "source": "435ddbcbb91d98009b7cc06f41b0f87f5fef2b9aa2fffb853d2cd660744876a3",
+      "task": "passive"
+    },
+    "grid": {
+      "design": [
+        "light",
+        "m1",
+        "m6"
+      ],
+      "dt": [
+        0.0005,
+        0.00025
+      ]
+    }
+  }
+}
