@@ -48,3 +48,33 @@ class PlateBounds(unittest.TestCase):
                 np.testing.assert_allclose(np.linalg.norm(pts[:,[0,2]],axis=1),.11,atol=2.e-8)
             v.qpos[0]+=.015
             np.testing.assert_array_equal(v0.qpos,[float.fromhex(x) for x in witness.hexes(ob.q)])
+
+    def test_static_bounds(self):
+        from robot.contact_test import certificate
+        for tilt in (np.eye(3),np.diag([-1.,1.,-1.])):
+            for side in (-1.,1.):
+                for delta in (-.0003,0.,.000001):
+                    a,b=certificate(np.array([0.,side*(.005+.008+delta),0.]),tilt,
+                        np.array([.022,.008,.052]),np.zeros(3),np.array([0.,1.,0.]),.005,.11)
+                    self.assertAlmostEqual(a,delta)
+                    self.assertAlmostEqual(b,max(0.,-delta))
+        a,b=certificate(np.array([.13,.012,0.]),np.eye(3),
+            np.array([.022,.008,.052]),np.zeros(3),np.array([0.,1.,0.]),.005,.11)
+        self.assertAlmostEqual(a,-.001)
+        self.assertEqual(b,0.)
+
+    def test_reproduce(self):
+        import json
+        from robot.ledger import ROOT
+        from robot.contact_test import measure,real
+        x=json.loads((ROOT/"scenes/poseclassic.json").read_text())["cases"][0]
+        _,m,v,*_=build(x["scene"])
+        v.qpos[:]=real(x["pose"]["q"])
+        mj.mj_forward(m,v)
+        b=m.geom(x["pose"]["geom"]).id
+        w=measure(m,v,m.geom("ceramic").id,b,x["scene"])
+        self.assertAlmostEqual(w["gap_um"],-.245,places=3)
+        if mj.__version__=="3.3.7":
+            self.assertEqual(len(w["hits_um"]),4)
+            self.assertAlmostEqual(w["hits_um"][0],-26000.34174,places=4)
+            self.assertTrue(w["too_deep"])

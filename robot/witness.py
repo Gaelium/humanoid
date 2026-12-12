@@ -8,7 +8,7 @@ SIDES=128
 
 
 def configure(b,mode):
-    if mode not in OPTIONS:
+    if mode not in OPTIONS and mode!="strict":
         raise ValueError("Unknown narrow phase")
     if mode=="legacy":
         b.flags='<flag multiccd="enable" nativeccd="disable"/>'
@@ -17,6 +17,8 @@ def configure(b,mode):
 
 
 def options(xml,mode):
+    if mode=="strict":
+        return xml.replace("<option ",'<option ccd_tolerance="1e-11" ccd_iterations="100" ',1)
     if mode=="tight":
         return xml.replace("<option ",'<option ccd_tolerance="1e-9" ccd_iterations="100" ',1)
     return xml

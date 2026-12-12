@@ -4045,3 +4045,38 @@ may change the pressure distribution. Use as numerical controls
 only. For any reproducible bad pair, isolate both measured transforms
 and perturb their separation by known fractions of a micrometer.
 Use [MuJoCo 3.3.7 collision conventions](https://mujoco.readthedocs.io/en/3.3.7/computation/index.html#convex-collisions).
+
+### F34h · 2026-12-12 · contact error at known relative poses
+
+F34g reproduced the anomaly on the right pad, including identical
+30,240.65 N total. The original pair returned −26.000342 mm from
+four contacts despite a separation translation of 0.000245 mm.
+The legacy solve had a different failing pair at 14.2965 s.
+Freeze both poses from contactcheck 0 and 3 before choosing
+any new algorithm. For each use the complete model, zero speed
+and no integration. Vary the signed outward separation by 0,
+±0.01, ±0.1, ±0.5, ±1, ±2, ±10 and ±100 µm crossed with local
+plate x rotations of 0, ±5 and ±50 µrad. Perturb the translation
+first. Compare default native multi-contact, 1 nm and 10 pm
+tolerances (100 iterations), native single contact, legacy
+multi-contact and inscribed polygon. Evaluate all 900 poses
+including algorithms in both locked MuJoCo runtimes. Both use
+CPU narrow phase. The 4.1 comparison uses the CUDA environment
+solely for its separate library version. Record all calculated
+depths and contact counts, with the independent distance call
+scored separately. Reject a configuration for a contact that
+overstates possible penetration by >100 µm, a contact when
+an axial gap exceeds 10 µm or missing a contact when a box
+corner is demonstrably inside the inscribed cylinder by >10 µm.
+The latter requires that much clearance to both planar ends
+and the cylindrical rim. Apply the same 100 µm disagreement
+criterion to signed distance and report separately. The selected
+directions can miss other errors. No force or motion is scored
+in the static test. Verify the unperturbed stored poses to 1 pm
+for centers and 1e−12 for rotation entries.
+
+Plot anomalies by tolerance and separation, retaining errors
+in the legacy algorithm and any difference between contact and
+distance APIs. Run the tightest necessary setting through the
+dynamic checks at matched time steps before adoption. A solver
+change that passes these poses still needs validation under load.
