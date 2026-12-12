@@ -3704,3 +3704,26 @@ jawplan. Assert that each reconstructed path preserves clock
 settings. Record commanded grasp and release times and the
 start of motion in the new evidence. No change to allowable slip,
 accepted starts, tactile gates or other F32c criteria.
+
+### F32f · 2026-12-12 · retained effort during a wet transfer
+
+The corrected delayed load 23001 held through pickup. Slip crossed
+10 mm at 57.72 s and the interlock stopped at 61.99 s. Two earlier
+unbounded-speed 24000 trials on the 10 mm nose touched the plate
+with the transverse carriage. Compare the full face and the 10
+and 14 mm steps on both starts in M and E with the F32c corrected
+clock and fixed 1 ms voltage updates. No perception inference.
+Repeat the full M/E load at 0.50 and 0.25 ms integration. Match
+the exact 10 mm unbounded-speed E unload for diagnosis alone.
+Use the 200 Hz reference, 0.65 s extra dwell, the original wet
+surfaces and all F32 task and motor gates. Check paper-thin
+clearances explicitly. Report signed drift, backing and tip
+normal impulse, contact span, minimum plate to guide distance,
+moment of closest approach, force and aperture history. Any
+unintended guide contact is a failure. Demand ≥2 mm guide margin
+for promotion pending tolerance measurement. Compare pressure
+during hold and initial loss with each run's own gate timing.
+Do not use targets or measured forces as grasp constraints.
+
+Add M/E 23000 on all three geometries after the light M load
+also flagged slip, before any F32f attempts. Use the same gates.

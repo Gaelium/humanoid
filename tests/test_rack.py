@@ -126,3 +126,17 @@ class DriveMeasurements(unittest.TestCase):
         target=rack.voltage(1.07,5*differ.ENCODER/.005)
         self.assertAlmostEqual(update(14),target,delta=.00051*rack.FSTALL)
         self.assertEqual(differ.out["samples"],2)
+
+    def test_plate_contact_channels(self):
+        from robot import cycle,rim
+        from scripts.rim_rate import cases
+        for i,c in enumerate(cases()):
+            if i not in (0,6):
+                continue
+            b,m,v,*_=cycle.build(c)
+            info={}
+            patch=rim.Patch(m,v,m.geom("ceramic").id,info)
+            self.assertEqual(len(patch.ids),4 if i==0 else 6)
+            self.assertGreater(patch.measure(0.,.005),.01)
+            self.assertEqual(len(info["drive"][0]),7)
+            self.assertAlmostEqual(info["drive"][0][2],64.)

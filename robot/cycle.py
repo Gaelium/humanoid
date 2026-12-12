@@ -306,6 +306,9 @@ def solve(c,row,capture=None):
             row.update(outcome="fail",metrics={"instability_s":t},events=["solver"],cause="simulation")
             return
         pairs=mon.sample(t,sample*b.dt,allowed)
+        if transfer and c.get("rim_clearance"):
+            gap=patch.measure(t,sample*b.dt)
+            mon.flag("guide_clearance",gap<c["rim_clearance"])
         held={a for a,g in pairs if a in right and g==tool}
         seated=any(in_seat(a,g) for a,g in pairs)
         R=plate.xmat.reshape(3,3)
