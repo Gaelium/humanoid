@@ -3329,3 +3329,32 @@ compare at ±87 mm and ±96 mm versus ±78 mm starting span on
 these same two drops. Use both ends at ±142 mm and all existing
 constraints. Compare fixed and stepped 44 mm R8 upper ends.
 These secondary tests are sensitivity screens on selected inputs.
+
+### F28d · 2026-12-12 · support a rolled hand without hammering the stop
+
+The 680 N/m guide reaches an end during every dishwasher route in
+F28b. The carriage, stems and fingers total 338 g. At horizontal
+pitch with 90° roll the opening axis carries about 3.32 N from
+gravity alone, exceeding 2.04 N from the centered spring at full
+travel. Peak modeled reaction occurs just 30 ms after initialization
+on eight of twelve cycles. Examine this transient separately from
+latch and plate loads. Add a pair of passive secondary compression
+springs on the same 3 mm guide. Retain the 680 N/m primary spring,
+8 N s/m damping and 0.08 N static loss. Use a
+[fixed tendon with a rest interval](https://mujoco.readthedocs.io/en/3.3.7/XMLreference.html#tendon-fixed)
+and verify the force curve. No active signal, pose or gravity reset.
+Test symmetric engagement after 2.0 or 2.3 mm at additional stiffness
+of 12 or 24 N/mm. End contact and travel limits remain active.
+Record the peak elastic and stop forces, time on stop, limit impulse,
+peak speed, energy stored and peak travel. These are design priors.
+
+Repeat relieved F28b cases 1, 6, 13, 16, 31, 35, 47, 50, 53 with
+both springs and gaps, fixed 104 mm R8 nose. These include largest
+stick and mop reactions, earliest and later door impulses, and all
+three difficult camera probes. Require nine completions with the
+original limits, zero hard stop engagement and a lower maximum of
+combined elastic and limit load than on the original guide. Rank
+by largest load then margin to stop. Repeat the best qualifying
+configuration on all sixty and the forty same interlock faults.
+Compare critical impulses at 1, 0.5 and 0.25 ms. Never describe a
+computed reaction as a verified component rating.

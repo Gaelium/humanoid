@@ -104,6 +104,7 @@ class Build:
         self.sweep=False
         self.relief=False
         self.pairs=[]
+        self.tendons=[]
         self.bodies, self.act, self.sensors = [], [], []
         self.equalities = []
         self.assets, self.flags = "", ""
@@ -112,6 +113,7 @@ class Build:
         self.arms = []
 
     def xml(self):
+        tendons="<tendon>"+"".join(self.tendons)+"</tendon>\n  " if self.tendons else ""
         contacts="<contact>"+"".join(self.pairs)+"</contact>\n  " if self.pairs else ""
         return f"""<mujoco model="household">
   <compiler angle="radian" autolimits="true"/>
@@ -139,7 +141,7 @@ class Build:
     <geom name="floor" type="plane" size="12 12 .1" material="tile" friction=".05 .001 .0001"/>
     {''.join(self.bodies)}
   </worldbody>
-  {contacts}<actuator>{''.join(self.act)}</actuator>
+  {contacts}{tendons}<actuator>{''.join(self.act)}</actuator>
   <equality>{''.join(self.equalities)}</equality>
   <sensor>{''.join(self.sensors)}</sensor>
 </mujoco>"""
@@ -155,6 +157,13 @@ class Build:
             if tag not in ("a","b") or not (0.<g["stroke"]<=.004 and g["spring"]>0.
                     and g["drag"]>=0. and g["loss"]>=0.):
                 raise ValueError("Invalid transverse guide or arm")
+            if "helper" in g:
+                k=g["helper"]
+                gap=g["dead"]
+                if not (0.<gap<g["stroke"] and 0.<k<=30000.):
+                    raise ValueError("Invalid secondary spring")
+                self.tendons.append(f'<fixed name="{tag}helper" stiffness="{k}" springlength="{-gap} {gap}">'
+                                    f'<joint joint="{tag}center" coef="1"/></fixed>')
         if shape=="box":
             return
         from .pad_shape import mesh_asset,pair

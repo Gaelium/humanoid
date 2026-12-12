@@ -9,12 +9,16 @@ class Recorder:
         self.dt=mon.b.dt
         self.events=mon.events
         self.parts=[]
+        self.previous={}
         checks["guides"]={}
         for tag,g in mon.b.centers.items():
             joint=self.v.joint(tag+"center")
             stats=dict(peak_mm=0.,speed_m_s=0.,spring_N=0.,stop_ms=0.,probe=[],
                        stop_N=0.,stop_s=None,impulse_Ns=0.,minimum_mm=0.,maximum_mm=0.)
+            if "helper" in g:
+                stats.update(elastic_N=0.,energy_mJ=0.,combined_N=0.,helper_ms=0.,max_time_s=0.)
             checks["guides"][tag]=stats
+            self.previous[joint.id]=abs(joint.qpos[0])
             self.parts.append((joint.id,joint.qpos,joint.qvel,g,stats))
 
     def probe(self):
@@ -35,10 +39,24 @@ class Recorder:
                 if offset>=g["stroke"]+.0005:
                     self.events.setdefault("guide_limit",round(t,6))
             # Constraint rows refer to the state at the start of the step.
+            hard=0.
             if self.v.nJ:
                 mask=(self.v.efc_type==int(mj.mjtConstraint.mjCNSTR_LIMIT_JOINT))&(self.v.efc_id==index)
                 for force in self.v.efc_force[mask]:
                     normal=abs(force)
+                    hard+=normal
                     if normal>stats["stop_N"]:
                         stats.update(stop_N=normal,stop_s=t)
                     stats["impulse_Ns"]+=normal*self.dt
+            if "helper" in g:
+                # Match the start-of-step force record to the starting displacement.
+                old=self.previous[index]
+                self.previous[index]=offset
+                extra=max(0.,old-g["dead"])
+                elastic=old*g["spring"]+extra*g["helper"]
+                if extra>0.:
+                    stats["helper_ms"]+=1000*self.dt
+                stats["elastic_N"]=max(stats["elastic_N"],elastic)
+                stats["energy_mJ"]=max(stats["energy_mJ"],500*(old**2*g["spring"]+extra**2*g["helper"]))
+                if elastic+hard>stats["combined_N"]:
+                    stats.update(combined_N=elastic+hard,max_time_s=t)

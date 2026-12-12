@@ -55,3 +55,20 @@ class Float(unittest.TestCase):
         self.assertGreater(g["stop_N"],0.)
         self.assertAlmostEqual(g["impulse_Ns"],g["stop_N"]*b.dt)
         self.assertEqual(g["probe"],[g["peak_mm"]])
+
+    def test_symmetric_secondary_springs(self):
+        from scripts.buffer_trials import pilot
+        from robot.run import expand
+        cases=expand(pilot())
+        self.assertEqual(len(cases),36)
+        for c in cases[::9]:
+            g=c["center_guides"]["b"]
+            b,m,v,*_=build(c)
+            dof=m.joint("bcenter").dofadr[0]
+            for x in (-.003,-.0021,-.001,0.,.001,.0021,.003):
+                v.joint("bcenter").qpos[0]=x
+                mj.mj_forward(m,v)
+                extra=max(0.,abs(x)-g["dead"])
+                self.assertAlmostEqual(v.qfrc_passive[dof],-680*x-np.sign(x)*g["helper"]*extra)
+        with self.assertRaises(ValueError):
+            build(dict(c,center_guides={"b":dict(g,dead=.0031)}))
