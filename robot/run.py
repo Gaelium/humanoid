@@ -29,6 +29,16 @@ def expand(settings):
     return cases
 
 
+def cpu_rigid(settings,cases):
+    """The separate Python stack includes native MuJoCo as well as Warp."""
+    if not settings.get("cpu_rigid"):
+        return False
+    if any(c.get("device","cpu")!="cpu" or c.get("model") not in
+            ("endcheck","sink","counter","cycle","stand") for c in cases):
+        raise ValueError("Only native CPU scenes may enter the rigid worker pool")
+    return True
+
+
 def clean(value):
     if isinstance(value, (float, np.floating)):
         return round(float(value), 6)
@@ -133,9 +143,10 @@ def batch(args):
     directory = ROOT / (".local/development" if args.dev else "evidence")
     settings = json.loads((ROOT/"scenes"/(name+".json")).read_text())
     accelerated = settings.get("runtime") == "accelerated"
-    if accelerated and args.workers != 1:
-        raise ValueError("One device process per batch. Specify parallel worlds in the scene.")
     cases = expand(settings)
+    isolated_cpu=cpu_rigid(settings,cases)
+    if accelerated and not isolated_cpu and args.workers != 1:
+        raise ValueError("One device process per batch. Specify parallel worlds in the scene.")
     work = ROOT/".local"
     budget = Budget()
     with (work/(name+".lock")).open("a") as lock:
@@ -154,7 +165,7 @@ def batch(args):
             name += "-" + uuid.uuid4().hex[:8]
         # Includes interrupted markers, packed shards and temp copies.
         size = .05*GB + 30_000*len(cases) + (.04*GB*len(cases) if args.capture else 0)
-        if accelerated:
+        if accelerated and not isolated_cpu:
             size += 2*GB  # Warp JIT, driver cache, temporary module builds
         with budget.reserve(size, "optional" if args.capture else "bulk") as check:
             # Freeze the source before forking. Long jobs can outlast edits to the checkout.

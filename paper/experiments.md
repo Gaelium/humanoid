@@ -4163,3 +4163,27 @@ retries beyond the original rules. Before choosing a face require
 refinement, actual motor tests, and capability on loose cloth.
 Independently replay the 28.49 N brush event of contactstep 5
 using the extended recorder for localization.
+
+### F34k · 2026-12-12 · recover signed endpoints and test the second engine
+
+The existing final_mm columns are componentwise absolute position
+errors. Their difference can understate movement across the tray
+centerline. Keep the earlier data. For F34f and F34i, repeat the
+12 original, 16 tighter, 8 newer CPU engine cases and the two
+earlier F34e rigid washes. Add the signed displacement at the
+same final 200 Hz contact sample. Match asset and digest of the
+complete prior metrics, events and score after removing just this
+field. Require exactly identical original numbers before using
+a new coordinate. Use Euclidean distance between the two signed
+positions and mark unmatched rows unresolved. A repeat of a
+failed wash remains a failed wash. Do not count extra independent
+cases. Store just checksums and signed displacement if unchanged.
+
+Also refine the four F34i contexts on 4.1.0 at 0.125 and 0.0625 ms
+with both distance tolerances (16 new motions). Keep F34f gates,
+the signed recorder, brush and depth checks and the CPU-only
+execution. Reduce CPU contention by assigning bounded pools to
+the two engine environments. Isolate the CUDA process and VRAM
+budget. The second runtime includes differences beyond collision
+detection. Check the four 0.25 ms native pairs and each refinement
+chain separately. Do not combine engines into a success rate.

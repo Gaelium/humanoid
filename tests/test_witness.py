@@ -140,3 +140,20 @@ class PlateBounds(unittest.TestCase):
             self.assertNotIn("deep_contact",mon.events)
         self.assertAlmostEqual(witness.support(mj.mjtGeom.mjGEOM_CAPSULE,[.013,.123,0.],
                                np.eye(3),np.array([0.,.8,.6])),.013+.123*.6)
+
+    def test_signed_record(self):
+        from robot.endcheck import reduce_result,fingerprint
+        from robot.run import cpu_rigid
+        for change in (0.,.001):
+            row=dict(outcome="fail",events=["slip"],event_s=dict(slip=1.),metrics=dict(slip_mm=16.))
+            c=dict(original_sha256=fingerprint(row))
+            row["metrics"].update(signed_mm=[1.,-2.,3.],signed_s=3.,slip_mm=16.+change)
+            reduce_result(row,c)
+            self.assertEqual(row["outcome"],"fail")
+            self.assertEqual(row["metrics"]["matched"],not change)
+            self.assertEqual("reproduction" in row["events"],bool(change))
+        with self.assertRaises(ValueError):
+            cpu_rigid(dict(cpu_rigid=True),[dict(device="cuda:0",model="sink")])
+        with self.assertRaises(ValueError):
+            cpu_rigid(dict(cpu_rigid=True),[dict(model="spread")])
+        self.assertTrue(cpu_rigid(dict(cpu_rigid=True),[dict(model="endcheck")]))

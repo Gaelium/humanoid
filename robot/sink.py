@@ -525,6 +525,9 @@ def solve(c,row,capture=None):
             peak_drain=max(peak_drain,abs(v.joint("plate").qvel[2]))
         if path.duration-.25<t:
             delta=abs(xyz-drain_tray(c)-[0,0,radius])
+            if c.get("signed_center"):
+                checks.update(signed_mm=(xyz-drain_tray(c)-[0,0,radius])*1000.,
+                              signed_s=t)
             clearance=np.linalg.norm(tcp-xyz)-radius
             gap+=int(not seated)
             mon.flag("placement",not seated or tilt>6 or np.any(delta>[.015,.008,.006]))
