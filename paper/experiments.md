@@ -3992,3 +3992,27 @@ lateral brush and moment demands. Use actual slip and contact
 loss for the full task. Check agreement against the rigid
 reference before using further hardware changes. If results
 depend on the integrator or pressure clock, retain as unresolved.
+
+### F34f · 2026-12-12 · release at 4, 8 and 16 kHz
+
+Halving the time step on F34d’s damped, faster opening dropped
+the M6 wash release speed from 52.66 to 28.15 mm/s. Separate
+a contact discretization error from a hardware overload. Use
+the full uncompressed face and the 14 mm stepped face with M1
+and M6 for 42000. Use the 21 mm/s opening with the original
+18 N s/m coupling and the original rigid shoe. Replay all four
+complete paths from reset at 0.25, 0.125 and 0.0625 ms. Compare
+against F34e at 0.50 ms where available. Preserve the 200 Hz
+arm, 1 kHz motor clock, 1 ms contact log and integrator-rate
+sensing through separation. No changes to support conditions,
+voltage or scoring.
+
+Require agreement between each successive pair on all gates,
+≤2 mm/s change in shaft and jaw peak, ≤1 mm slip difference,
+≤20% or 1 N in either side’s mean grip and peak tray reaction,
+≤5 ms in first clear time and ≤1 mm in final center. Report
+release direction and separation path as well as speeds. If
+the velocity peak scales with time step, examine sub-step
+aperture changes and sustained speeds. Do not classify hardware
+from one step size. The same grip may still need damped load
+distribution after the contact test.
