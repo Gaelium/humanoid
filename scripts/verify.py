@@ -180,6 +180,7 @@ def verify(media=False, tracked=False):
                          ("grip","pinchgrid pinchedge pinchfilm catchgrid catchcpu catchtight catchrepeat singulate"),
                          ("layer","layerretry layergrid layerdrag"),
                          ("placement","bareplace barerate barestep placefilm"),
+                         ("spread","wrinkle wrinklecpu benddrop spreadgrip spreadstep spreadfilm"),
                          ("unified","unifiedstick unifiedlevel unifiedbevel unifiedpad unifiedload unifiedunload unifiedsink"),
                          ("series","seriesprobe seriesrate seriesstep seriesarm seriesopen openstep seriesface"),
                          ("rack","packten packfourteen jawfree jawcurrent jawtime jawplan jawtouch jawrefine jawclock jawslow jawwork rimrate rimlight rimstep rimbound"),

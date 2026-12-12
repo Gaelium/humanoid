@@ -5,6 +5,18 @@ from .sheetfilm import Studio,camera
 from .handview import bodies
 
 
+def edges(x,ny,spreading):
+    """The minimum transverse span matters in spreading, alignment in folding."""
+    hem=x[:ny]
+    far=x[-ny:]
+    if spreading:
+        return (dict(height=1000*np.ptp(x[:,2]),span=1000*min(np.ptp(hem[:,1]),np.ptp(far[:,1]))),
+                [("Height range","height","mm",None),("Min hem span","span","mm",None)])
+    err=np.median(np.linalg.norm(hem[:,:2]-far[:,:2],axis=1))*1000
+    return (dict(hem=err,rise=1000*hem[:,2].mean()),
+            [("Mean hem z","rise","mm",None),("Edge mismatch","hem","mm",None)])
+
+
 class Gallery:
     def __init__(self,recorder,world,hand):
         self.capture=recorder
@@ -48,12 +60,9 @@ class Gallery:
                "Span" if t<w["start"] else transfer if t<w["down"] else "Lower" if t<w["release"]
                else "Let go" if t<w["retreat"] else "Withdraw")
         loads=self.signals.reshape(-1,2,2).min(axis=2).mean(axis=0)
-        hem=x[:score.ny]
-        far=x[-score.ny:]
-        err=np.median(np.linalg.norm(hem[:,:2]-far[:,:2],axis=1))*1000
-        vals=dict(first=loads[0],second=loads[1],hem=err,rise=1000*hem[:,2].mean())
-        fields=[("Far pair, min","first","N",None),("Near pair, min","second","N",None),
-                ("Mean hem z","rise","mm",None),("Edge mismatch","hem","mm",None)]
+        extra,labels=edges(x,score.ny,c["model"]=="spread")
+        vals=dict(first=loads[0],second=loads[1],**extra)
+        fields=[("Far pair, min","first","N",None),("Near pair, min","second","N",None),*labels]
         if c.get("hover"):
             phase="Hover control"
         self.capture.composite(images,wall,vals,fields,c["gripper"].title()+"  /  "+phase)
