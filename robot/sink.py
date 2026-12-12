@@ -300,6 +300,10 @@ def solve(c,row,capture=None):
     item=m.geom("ceramic").id
     shoes={m.geom(f"rail{s}").id:i for i,s in enumerate((1,-1))}
     target={m.geom("dryv"+str(s)).id for s in (1,-1)}
+    support=None
+    if c.get("measure_rim"):
+        from .rim import Support
+        support=Support(m,v,c,checks,target)
     allowed={(p,item) for p in pads}
     valve=c.get("valve",False)
     flow_samples=rinse_samples=0
@@ -388,6 +392,8 @@ def solve(c,row,capture=None):
             guides.observe(t)
         if trace:
             trace.observe(t,when["release"])
+        if support:
+            support.observe(t,when)
         if corridor and when["lift"]<t<when["lower"]:
             x,_,z=plate_geom.xpos
             if z-projection(radius,half,plate_geom.xmat[8])<.813:
@@ -533,6 +539,8 @@ def solve(c,row,capture=None):
     if c.get("descent"):
         mon.flag("descent",peak_descent>.12)
     ratio=2*b.d.squeeze*c["mu"]/(c["mass"]*9.81)
+    if support:
+        support.finish(mon)
     brush,covered=seen.score()
     for k,flag in (("acquire",not grip),("lift",lift<.13),("wash",min(brush)<.75),
                    ("rinse",covered<.8),("drain",peak_drain>.02),("impact",not landed or impact>.12),

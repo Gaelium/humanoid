@@ -128,3 +128,25 @@ class CoupledJaw(unittest.TestCase):
         self.assertAlmostEqual(x["differential_mm_s"],37.5)
         with self.assertRaises(ValueError):
             series.Spec("m6","staged",opening=.045)
+
+    def test_moving_face(self):
+        from robot import sink,rim
+        from scripts.pad_mount import cases
+        rows=cases()
+        for i in (0,3):
+            _,old,*_=sink.build(rows[i])
+            b,m,v,*_=sink.build(rows[i+6])
+            self.assertAlmostEqual(m.body_mass.sum(),old.body_mass.sum())
+            self.assertAlmostEqual(m.body("blshoe").mass[0],.065)
+            mon=series.Audit(b,v,{})
+            v.joint("brface").qpos[0]=.00126
+            v.joint("blface").qvel[0]=.034
+            v.joint("bl").qvel[0]=.009
+            mon.before()
+            mon.observe(.001)
+            self.assertAlmostEqual(mon.data["b"]["face_mm_s"],43.)
+            self.assertEqual(list(mon.flags()),["face_speed","face_stop"])
+            support=rim.Support(m,v,rows[i],{},set())
+            self.assertEqual(len(support.index),4 if not i else 6)
+        with self.assertRaises(ValueError):
+            series.Spec("m1","staged",face=-1.)

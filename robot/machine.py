@@ -289,6 +289,8 @@ class Build:
                 self.act.append(f'<motor name="{name}" joint="{name}" {signal}ctrllimited="true" '
                                 f'ctrlrange="{-d.squeeze} {d.squeeze}"/>')
             shape = (pad or self.pad)(tag, key, sign, p)
+            if self.jaw_series:
+                shape=self.jaw_series.mounted(name,sign,shape)
             x0,half=(str(package.STEM),".012") if self.packed else (".079",".021")
             arm += f"""
             <body name="{name}finger">

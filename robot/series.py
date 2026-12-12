@@ -51,6 +51,7 @@ class Spec:
     touch:float=.0045
     force:float=31.5
     opening:float|None=None
+    face:float=0.
 
     def __post_init__(self):
         if self.plant not in MOTORS or self.spring not in SPRINGS or not (
@@ -58,6 +59,16 @@ class Spec:
             raise ValueError("Invalid series actuator")
         if self.opening is not None and not self.touch<=self.opening<=TARGET:
             raise ValueError("Invalid opening slew")
+        if self.face and not 30000.<=self.face<=120000.:
+            raise ValueError("Unknown face stiffness")
+
+    def mounted(self,name,sign,shape):
+        if not self.face:
+            return shape
+        drag=1.4*math.sqrt(.065*self.face)
+        return (f'<body name="{name}shoe"><joint name="{name}face" type="slide" axis="0 {sign} 0" '
+                f'stiffness="{self.face}" damping="{drag}" range="-.0001 .00125" '
+                f'solreflimit=".002 1"/>{shape}</body>')
 
 
 def hub(b,tag,gap):
@@ -125,6 +136,9 @@ class Reading:
         self.theta,self.omega=v.joint(name).qpos,v.joint(name).qvel
         self.q,self.p=[v.joint(tag+k).qpos for k in "lr"]
         self.u,self.w=[v.joint(tag+k).qvel for k in "lr"]
+        self.shoes=[v.joint(tag+k+"face") for k in "lr"] if b.jaw_series.face else []
+        if self.shoes:
+            out.update(face_mm_s=0.,face_at_s=None,extension_mm=0.,compression_mm=0.,face_stop_ms=0.)
         self.a,self.c=[v.actuator(tag+k).ctrl for k in "lr"]
         if any(m.actuator(tag+k).gear[0] for k in "lr"):
             raise ValueError("Command signal cannot drive slides directly")
@@ -164,6 +178,15 @@ class Reading:
         torque=self.act.force[0]
         speed=R*self.omega[0]
         slider=max(abs(self.u[0]),abs(self.w[0]))
+        for shoe,axis in zip(self.shoes,(self.u,self.w)):
+            rate=1000*abs(axis[0]+shoe.qvel[0])
+            if rate>out["face_mm_s"]:
+                out.update(face_mm_s=rate,face_at_s=t+dt)
+            z=1000*shoe.qpos[0]
+            out["extension_mm"]=max(out["extension_mm"],-z)
+            out["compression_mm"]=max(out["compression_mm"],z)
+            if z<-.10 or z>1.25:
+                out["face_stop_ms"]+=1000.*dt
         mean=.5*(self.q[0]+self.p[0])
         power=self.v*torque
         if power>0.:
@@ -216,6 +239,10 @@ class Audit:
     def flags(self):
         if any(not r.tick for r in self.readers):
             yield "jaw_unknown"
+        if any(x.get("face_mm_s",0.)>TARGET*1000 for x in self.data.values()):
+            yield "face_speed"
+        if any(x.get("face_stop_ms") for x in self.data.values()):
+            yield "face_stop"
         for name,key,bound in (("jaw_speed","speed_mm_s",TARGET*1000),
                                ("slider_speed","slider_mm_s",TARGET*1000),
                                ("jaw_duty","rms_Nm",RATED),("jaw_power","curve",1.),
@@ -264,6 +291,8 @@ class Release:
                     1000*r.q[0],1000*r.p[0],a,b,r.force,
                     self.left.qfrc_constraint[0],self.right.qfrc_constraint[0],
                     1000*self.sled.qpos[0],guide,1000*self.switch[0] if self.switch is not None else None]
+            for shoe,axis in zip(r.shoes,(r.u,r.w)):
+                sample.extend((1000*shoe.qpos[0],1000*(axis[0]+shoe.qvel[0])))
             if save:
                 out["series"].append(sample)
             if peak>out["slider_mm_s"]:

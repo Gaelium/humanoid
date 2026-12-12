@@ -139,3 +139,80 @@ class Patch:
             if save:
                 self.trace.append([t,*list(1000*delta),*list(forces.sum(axis=0)),
                                    min(spans[:,0]),min(spans[:,2])])
+
+
+class Support:
+    """Plate support from the pad patches. Measurement only, including tray reactions."""
+    def __init__(self,m,v,c,checks,targets):
+        self.m,self.v=m,v
+        self.article=m.geom("ceramic").id
+        self.dt=m.opt.timestep
+        self.index={j:i for j in range(m.ngeom) for i,key in enumerate("lr")
+                    if m.geom(j).name in ["b"+key+tail for tail in ("pad","nose","strip")]}
+        self.dest=targets
+        self.weight=c["mass"]*9.81
+        self.mu=c["mu"]
+        self.wrench=np.zeros(6)
+        self.history=[]
+        self.plate=v.joint("plate").qvel
+        self.rack=[v.joint("b"+key).qvel for key in "lr"]
+        self.period=round(.005/self.dt)
+        self.stride=round(.001/self.dt)
+        if abs(self.period*self.dt-.005)>1.e-9 or abs(self.stride*self.dt-.001)>1.e-9:
+            raise ValueError("Unsupported plate recorder clock")
+        checks["support"]=self.out=dict(release=[],first_clear_ms=None,peak=None,slider_mm_s=0.,
+                                        first_seat_ms=None,peak_pad_N=0.,peak_seat_N=0.)
+
+    def observe(self,t,when):
+        release=when["release"]
+        moving=when["lift"]<=t<when["lower"] and round(t/self.dt)%self.period==0
+        window=release-.05-1.e-9<=t<=release+.20+1.e-9
+        if not (moving or window):
+            return
+        force=[0.,0.]
+        count=[0,0]
+        tray=0.
+        inset=0.
+        rec=self.out
+        for j,(a,b) in enumerate(self.v.contact.geom):
+            if a==self.article:
+                a,b=b,a
+            if b!=self.article:
+                continue
+            if a in self.index:
+                mj.mj_contactForce(self.m,self.v,j,self.wrench)
+                force[self.index[a]]+=max(0.,self.wrench[0])
+                count[self.index[a]]+=1
+                inset=max(inset,-1000*self.v.contact.dist[j])
+            if a in self.dest:
+                mj.mj_contactForce(self.m,self.v,j,self.wrench)
+                tray+=max(0.,self.wrench[0])
+        rec["peak_pad_N"]=max(rec["peak_pad_N"],max(force))
+        if moving:
+            self.history.append(force)
+        if window:
+            ms=(t-release)*1000.
+            rec["peak_seat_N"]=max(rec["peak_seat_N"],tray)
+            if tray>.05 and rec["first_seat_ms"] is None:
+                rec["first_seat_ms"]=ms
+            if max(force)<.05 and rec["first_clear_ms"] is None:
+                rec["first_clear_ms"]=ms
+            left,right=(x[0]*1000 for x in self.rack)
+            speed=max(abs(left),abs(right))
+            sample=[ms,*force,*count,inset,tray,1000*self.plate[2],left,right]
+            if speed>rec["slider_mm_s"]:
+                rec.update(slider_mm_s=speed,peak=sample)
+            if round((t-release)/self.dt)%self.stride==0:
+                rec["release"].append(sample)
+
+    def finish(self,monitor):
+        if not self.history:
+            monitor.flag("missing_force",True)
+            return
+        force=np.asarray(self.history)
+        ratio=np.sum(force,axis=1)*self.mu/self.weight
+        p05=np.percentile(ratio,5)
+        self.out.update(samples=len(force),pad_min_N=force.min(axis=0),
+                        pad_mean_N=force.mean(axis=0),ratio_min=ratio.min(),ratio_p05=p05,
+                        low_ms=5*np.count_nonzero(ratio<1.5))
+        monitor.flag("measured_retention",p05<1.5)

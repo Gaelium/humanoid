@@ -3963,3 +3963,32 @@ and bit-identical triples clear repeatability. Also retain the
 F27d tolerance tests. Repeatability by construction addresses
 summation order on this device alone. Mesh, constitutive response,
 friction, sampling and material accuracy remain separate questions.
+
+### F34e · 2026-12-12 · a moving shoe at the contact
+
+The paired jaw backs briefly moved inward at about 70 mm/s on
+wash 42000 as the shaft moved outward. Explicitly separate
+the 65 g working pad from its 44 g stem. Allow each pad to
+compress independently on a 40 or 80 N/mm axial spring, from
+−0.1 mm free extension to 1.25 mm compression. Use 70% of
+critical damping calculated from the pad mass. Keep total mass,
+outer shape, initial aperture and contact materials. This is a
+lumped, unmeasured pad mount. Compare the rigid reference on
+the same switch and dish motions. The 21 mm/s opening command
+helped both camera releases and reduced the wash peak. Hold
+it fixed with the original 18 N s/m series damping.
+
+Use full and 14 mm faces on wash 42000 M1, stick 41066 A M1
+and 41095 A M6 at 0.50 ms, 18 attempts total. Keep all earlier
+gates including 40 mm/s on the output, each rack and now also
+the actual faces relative to the sled. Reject any face limit
+excursion. Report pad deflection and absolute sample velocities.
+For wash measure pad normals, contact count, plate and jaw speeds,
+carrier travel and tray reaction around the release. At 200 Hz
+throughout unsupported wash and rinse, require the p05 of
+μ times total pad normal divided by weight to be ≥1.5 as well
+as the earlier capacity check. This static grip proxy excludes
+lateral brush and moment demands. Use actual slip and contact
+loss for the full task. Check agreement against the rigid
+reference before using further hardware changes. If results
+depend on the integrator or pressure clock, retain as unresolved.
