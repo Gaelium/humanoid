@@ -3251,3 +3251,29 @@ case. Keep verified full originals and cut 32–39 s, or to the end
 of the stopped attempt. Mark both as layout checks on the older
 arm. Require equal original physics inputs, asset digests, flags
 and all original metrics before including the replay in a cut.
+
+### F28c · 2026-12-12 · same hardware, fresh route evaluations
+
+The relieved wrist with the 680 N/m upper guide cleared all 60
+development commands. Freeze the two spans at 365 mm, 120 mm
+forearm step, relieved plate starting at 40 mm, upper transverse
+guide, lower fixed hand, R8 pair, measured-housing gate and
+downward stow. Keep the same unknown-tool priors, interventions,
+sensor rules, controllers, F28b task limits and interlocks. Do
+not add a gap to the floor command. Screen all seven routes again
+on independent inputs, including the F17h sink arrangement.
+Use 100 new starts per route, M/E/A with identical physics per
+start. Seeds 61000–61099 stick, 61100–61199 level mop, 61200–61299
+beveled mop, 61300–61399 pad, 61400–61499 load, 61500–61599 unload,
+61600–61699 wash. Keep original eligibility and all stops. Use the
+existing 1.07 N switch probe for 2.50 s, no retry beyond the single
+window extension and the original observation rules. No tuning on
+these results. Preserve interrupted records separately. For any
+changes test fresh draws. Show successes, Wilson 95% intervals,
+first and repeated commands, clearance, stop reaction, time on
+stop, slip and load by route and mode. Require zero mechanical
+failures over the assumed envelope and compare A with the original
+95% then 99% goals. Plot the worst clearances by route against 5 mm.
+The assembly and cleaning fixtures remain assisted. None of these
+tests establishes fabric behavior. This series also cannot resolve
+adjacent spindle packaging, actual contact or prototype wear.
