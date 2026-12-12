@@ -46,3 +46,21 @@ evidence and cited versions. There is no automatic deletion.
 Do not commit household measurements, logs, large artifacts or unpublished
 drafts. Local data belongs under `.local/` or `private/`. Keep the small
 public inputs synthetic and review changes before pushing.
+
+## Vacuum experiment
+
+```sh
+source scripts/env.sh
+python -m robot.run batch pilot --dev --verbose
+python -m robot.run batch vacuum --dev --workers 6
+python -m robot.run batch linked --dev --workers 6
+python -m robot.run batch pilot --dev --capture
+```
+
+The independent-jaw pilot is an expected negative result. See the
+[mechanical model](design/floor.md). Use `--dev` to keep new batches local.
+Published batches use a clean source revision and named inputs in `scenes/`.
+A rerun of a finished named batch skips completed cases. Replays use the
+compact records in `evidence/runs`. Add `--capture` to a replay to create
+a labeled MP4 and a 20 Hz trace locally. Rendering uses EGL (Mesa llvmpipe
+works without a GPU), with ffmpeg supplied by the locked wheel.

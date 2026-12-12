@@ -1,0 +1,4 @@
+{
+ "common":{"model":"floor","tool":"stick","mode":"M"},
+ "grid":{"design":["aha","twin"],"strategy":["one","two","drive"],"resistance":[2,5,10,15,20,30,40]}
+}

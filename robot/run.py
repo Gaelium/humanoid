@@ -1,0 +1,155 @@
+"""Resumable named batches and single-attempt replay for synthetic experiments."""
+import argparse
+import concurrent.futures
+import fcntl
+import importlib
+import itertools
+import json
+from pathlib import Path
+import time
+import uuid
+
+import numpy as np
+
+from . import ledger
+from .storage import Budget, ROOT, GB
+
+
+def expand(settings):
+    grid = settings.get("grid", {})
+    cases = []
+    for values in itertools.product(*grid.values()):
+        for case in settings.get("cases", [{}]):
+            c = dict(seed=0, mode="M")
+            c.update(settings["common"])
+            c.update(zip(grid, values))
+            c.update(case)
+            cases.append(c)
+    return cases
+
+
+def clean(value):
+    if isinstance(value, (float, np.floating)):
+        return round(float(value), 6)
+    if isinstance(value, (np.bool_, np.integer)):
+        return value.item()
+    if isinstance(value, dict):
+        return {k: clean(v) for k, v in value.items()}
+    if isinstance(value, (list, tuple, np.ndarray)):
+        return [clean(v) for v in value]
+    return value
+
+
+def worker(job):
+    directory, ctx, i, case, parent, capture_path = job
+    with ledger.attempt(directory, ctx, i, case, parent) as row:
+        module = importlib.import_module(f".{case['model']}", "robot")
+        if capture_path:
+            from .film import Capture
+            with Capture(capture_path, parent or row["id"], case, bool(parent)) as recorder:
+                module.solve(case, row, recorder)
+        else:
+            module.solve(case, row)
+        row.update(clean(row))
+    return row
+
+
+def batch(args):
+    name = args.batch
+    directory = ROOT / (".local/development" if args.dev else "evidence")
+    settings = json.loads((ROOT/"scenes"/(name+".json")).read_text())
+    cases = expand(settings)
+    work = ROOT/".local"
+    budget = Budget()
+    with (work/(name+".lock")).open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        if not args.dev:
+            import subprocess
+            dirty = subprocess.check_output(["git", "status", "--porcelain", "--",
+                                             "robot", "native", "requirements.lock"], text=True)
+            if dirty:
+                raise ValueError("Commit input code first or use --dev")
+        if args.dev:
+            name += "-" + uuid.uuid4().hex[:8]
+        # Includes interrupted markers, packed shards and temp copies.
+        size = .05*GB + 30_000*len(cases) + (.04*GB*len(cases) if args.capture else 0)
+        with budget.reserve(size, "optional" if args.capture else "bulk") as check:
+            ctx = ledger.context(name, settings, directory)
+            old = ledger.pack(directory, name)
+            done = {r["case"] for r in old if r["outcome"] != "interrupted"}
+            retries = {r["case"]: r["id"] for r in old if r["outcome"] == "interrupted"}
+            jobs = [(directory, ctx, i, c, retries.get(i),
+                    work/"clips"/f"{name}-{i:04d}" if args.capture else None)
+                    for i, c in enumerate(cases) if i not in done]
+            print(name, len(jobs), "pending", len(done), "finished", flush=True)
+            start = last_check = time.monotonic()
+            try:
+                with concurrent.futures.ProcessPoolExecutor(args.workers) as pool:
+                    it = iter(jobs)
+                    active = {pool.submit(worker, job) for job in itertools.islice(it, args.workers)}
+                    while active:
+                        ready, active = concurrent.futures.wait(active, timeout=20,
+                              return_when=concurrent.futures.FIRST_COMPLETED)
+                        if time.monotonic()-last_check >= 20:
+                            check()
+                            last_check = time.monotonic()
+                        for future in ready:
+                            result = future.result()
+                            if args.verbose:
+                                print(json.dumps(result, indent=2), flush=True)
+                            elif len(cases) < 80:
+                                print(result["id"], result["outcome"], result["events"], flush=True)
+                            job = next(it, None)
+                            if job:
+                                active.add(pool.submit(worker, job))
+            finally:
+                rows = ledger.pack(directory, name)
+            elapsed = time.monotonic()-start
+            print(f"{sum(r['outcome']=='pass' for r in rows)}/{len(rows)} passed,"
+                  f" {elapsed:.2f} s, {len(jobs)/max(elapsed, .001):.2f} new attempts/s")
+            if rows:
+                print(f"Worker peak {max(r['worker_peak_kib'] for r in rows)/1024:.1f} MiB")
+            print(f"Usage {check()['actual']/GB:.4f} GB")
+
+
+def replay(args):
+    directory = ROOT / "evidence"
+    original = next((row for row in ledger.records(directory, args.id.rsplit("-", 2)[0])
+                     if row["id"] == args.id), None)
+    if not original:
+        raise ValueError("Unknown ID. Run from a checkout containing the evidence.")
+    config_file = directory / "configs" / (original["batch"] + ".json")
+    if ledger.hash_file(config_file) != original["config_sha256"]:
+        raise ValueError("Input digest mismatch")
+    ctx = ledger.context("replay-"+uuid.uuid4().hex[:8],
+                         json.loads(config_file.read_text())["settings"], ROOT/".local/replays")
+    if ctx["code_sha256"] != original["code_sha256"]:
+        print("Source changed. Original revision", original["revision"], flush=True)
+    with Budget().reserve(.1*GB, "optional" if args.capture else "bulk"):
+        path = ROOT/".local/clips"/args.id if args.capture else None
+        result = worker((ROOT/".local/replays", ctx, original["case"], original["initial"],
+                         args.id, path))
+        ledger.pack(ROOT/".local/replays", ctx["batch"])
+        print(json.dumps(result, indent=2))
+        for key in ("assets_sha256", "outcome", "events", "metrics"):
+            if result[key] != original[key]:
+                raise ValueError(f"Replay mismatch: {key}")
+        print("Replay matches assets, outcome, events and metrics.")
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    sub = ap.add_subparsers(required=True)
+    p = sub.add_parser("batch")
+    p.add_argument("batch")
+    p.add_argument("--dev", action="store_true")
+    p.add_argument("--workers", type=int, default=1, choices=range(1, 33))
+    p.add_argument("--capture", action="store_true")
+    p.add_argument("--verbose", action="store_true")
+    p.set_defaults(handle=batch)
+    p = sub.add_parser("replay")
+    p.add_argument("id")
+    p.add_argument("--capture", action="store_true")
+    p.set_defaults(handle=replay)
+    args = ap.parse_args()
+    args.handle(args)

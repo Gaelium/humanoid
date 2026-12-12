@@ -68,3 +68,24 @@ inverse solution, no joint overload, positive grip reserve, available speed,
 collision clearance and task-specific accuracy at every waypoint. A
 necessary-condition screen cannot qualify a contact task. Register detailed
 scene criteria and holdout ranges before those runs.
+
+### F1b · 2026-12-12, after first local pilots, before mechanical change
+
+The 42 exploratory F1 cells failed the joint screen. At 2 N the coordinated
+candidate lost 14.9 mm of palm-relative alignment despite continuous sampled
+pad contact. The .5 ms step gave 14.8 mm. Hypothesis is common lateral jaw
+translation, since two independent constant-force slides have low transverse
+centering stiffness. Measure drift in the shaft frame, opposing finger
+asymmetry and slip relative to the midpoint of the pad faces. Keep the original
+10 mm palm criterion. Compare free slides with mechanically synchronized,
+opposing rack motion with finite compliance on the *fingers only*. Repeat both
+designs and all force/strategy cells. Also check zero commanded resistance,
+the same 18 contact-sensitivity cells on each mechanism and a no-seam case.
+Reproduce both outcomes before selection. Reject the mechanism if lateral
+error persists or if it costs path completion. All are development trials.
+
+Before the versioned F1 sweep, implement the dropped-grip rule conservatively
+as loss of at least one pad for 50 ms continuously after settling. Shorter
+interruptions remain visible in the partial-contact fraction and longest
+loss. This can reject glancing grip separations before a drop. Preserve
+earlier development attempts locally and rerun every comparison cell.

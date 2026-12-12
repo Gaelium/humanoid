@@ -1,0 +1,327 @@
+"""Shared SI geometry, drive assumptions and actuator-limited articulated plant."""
+import math
+from dataclasses import dataclass
+
+import numpy as np
+import mujoco as mj
+
+
+@dataclass(frozen=True)
+class Design:
+    name: str
+    mass: float
+    link: float
+    shoulder: float
+    rate: float
+    play: float
+    squeeze: float
+    peak: tuple
+    continuous: tuple
+    stiffness: tuple
+    velocity: tuple
+    kd: tuple
+    friction: tuple
+    wheel_peak: float = 5.5
+    offset: float = 0.12
+    x0: float = 0.04
+    track: float = .43
+    wheel_radius: float = .085
+
+
+# Design targets for the first motion screen. Not motor ratings.
+AHA = Design("aha", 51, .315, .18, 66, .005, 18,
+             (105, 5.2, 5.2, 3.2, 3.2, 2.8), (65, 1.5, 1.5, 1.0, 1.0, .85),
+             (14000, 260, 190, 65, 65, 55), (.32, 3.2, 3.2, 4, 4, 4),
+             (400, 18, 8.5, 1.8, 1.8, 1.5), (3, .12, .12, .08, .08, .08))
+TWIN = Design("twin", 43, .365, .18, 200, .0015, 36,
+              (125, 16, 12, 5.5, 5.5, 4), (80, 7, 5, 2.5, 2.5, 1.5),
+              (27000, 1050, 660, 195, 195, 120), (.38, 2.5, 3.0, 4, 4, 4),
+              (520, 45, 22, 4, 4, 2.8), (3, .16, .12, .08, .08, .08))
+DESIGNS = {d.name: d for d in (AHA, TWIN)}
+
+AXES = ("lift", "shoulder", "elbow", "yaw", "pitch", "roll")
+BOUNDS = np.array([[.05, 1.30], [-2.85, 2.85], [-2.94, 2.94],
+                   [-3.11, 3.11], [-1.83, 1.83], [-3.11, 3.11]])
+BLUE = ".09 .28 .43 1"
+GREEN = ".02 .58 .54 1"
+METAL = ".67 .75 .8 1"
+DARK = ".13 .16 .2 1"
+ORANGE = ".96 .49 .09 1"
+
+
+def vec(values):
+    return " ".join(f"{v:.10g}" for v in values)
+
+
+def rot(yaw, pitch, roll=0):
+    a, b, c = np.cos([yaw, pitch, roll])
+    x, y, z = np.sin([yaw, pitch, roll])
+    return np.array([[a*b, a*y*z-x*c, a*y*c+x*z],
+                     [x*b, x*y*z+a*c, x*y*c-a*z], [-y, b*z, b*c]])
+
+
+def inverse(design, side, target, base_x=0.0):
+    """Outward elbow solution. Return signed domain margin in m, even if clipped."""
+    x, y, z, yaw, pitch, roll = target
+    dx, dy, dz = rot(yaw, pitch, roll)[:, 0] * design.offset
+    x -= base_x + design.x0 + dx
+    y -= side*design.shoulder + dy
+    r = math.hypot(x, y)
+    alpha = math.acos(min(1, r/(2*design.link)))
+    q1 = math.atan2(y, x) + side*alpha
+    q2 = -side*2*alpha
+    q3 = math.remainder(yaw-q1-q2, math.tau)
+    return [z-dz, q1, q2, q3, pitch, roll], min(2*design.link-r, r)
+
+
+class Build:
+    def __init__(self, design, dt=.001, contact=.005):
+        self.d, self.dt, self.contact = design, dt, contact
+        self.bodies, self.act, self.sensors = [], [], []
+        self.equalities = []
+        self.start = {}
+        self.names = []
+        self.arms = []
+
+    def xml(self):
+        return f"""<mujoco model="household">
+  <compiler angle="radian" autolimits="true"/>
+  <option timestep="{self.dt}" integrator="implicitfast" cone="elliptic"
+    impratio="8" iterations="35" tolerance="1e-9" gravity="0 0 -9.81"/>
+  <default>
+    <geom solref="{self.contact} 1" solimp=".94 .99 .001" friction=".65 .003 .0005"
+          rgba="{METAL}" condim="3"/>
+    <joint solreflimit=".004 1"/>
+  </default>
+  <visual>
+    <global offwidth="1280" offheight="720" azimuth="100" elevation="-20"/>
+    <quality shadowsize="2048" offsamples="2"/>
+    <headlight ambient=".39 .4 .42" diffuse=".56 .56 .56" specular=".15 .15 .15"/>
+    <map znear=".005" zfar="12" shadowscale="1.5"/>
+  </visual>
+  <asset>
+    <texture type="skybox" builtin="gradient" rgb1=".18 .3 .42" rgb2=".75 .84 .89" width="256" height="1536"/>
+    <texture type="2d" name="tile" builtin="checker" rgb1=".77 .8 .82"
+      rgb2=".70 .74 .77" width="256" height="256"/>
+    <material name="tile" texture="tile" texuniform="true" texrepeat="2 2" reflectance=".035"/>
+  </asset>
+  <worldbody>
+    <light pos="1 -1 3" dir="-.25 .2 -1" directional="true" castshadow="true" diffuse=".55 .5 .43"/>
+    <geom name="floor" type="plane" size="12 12 .1" material="tile" friction=".05 .001 .0001"/>
+    {''.join(self.bodies)}
+  </worldbody>
+  <actuator>{''.join(self.act)}</actuator>
+  <equality>{''.join(self.equalities)}</equality>
+  <sensor>{''.join(self.sensors)}</sensor>
+</mujoco>"""
+
+    def position(self, name, axis, i, q):
+        d = self.d
+        self.names.append(name)
+        self.start[name] = q
+        self.act.append(f'<position name="{name}" joint="{name}" kp="{d.stiffness[i]}" '
+                        f'kv="{d.kd[i]}" forcerange="{-d.peak[i]} {d.peak[i]}"/>')
+        inertia = (1.2, .08, .045, .009, .009, .006)[i]
+        kind = "slide" if i == 0 else "hinge"
+        return (f'<joint name="{name}" type="{kind}" axis="{axis}" range="{vec(BOUNDS[i])}" '
+                f'armature="{inertia}" frictionloss="{d.friction[i]}"/>')
+
+    def arm(self, side, target, gap, pad=None):
+        d = self.d
+        tag = "a" if side == 1 else "b"
+        self.arms.append((side, tag))
+        q, margin = inverse(d, side, target)
+        if margin < 0 or (q < BOUNDS[:, 0]).any() or (q > BOUNDS[:, 1]).any():
+            raise ValueError(f"Invalid reset pose {q}, workspace {margin}")
+        js = [self.position(tag+name, axis, i, q[i]) for i, (name, axis) in
+              enumerate(zip(AXES, ["0 0 1"]*4 + ["0 1 0", "1 0 0"]))]
+        L, p = d.link, d.offset
+        paint = GREEN if side == 1 else BLUE
+        arm = f"""
+    <body name="{tag}carriage" pos="{d.x0} {side*d.shoulder} 0">
+      {js[0]}
+      <geom name="{tag}block" type="box" size=".03 .04 .062" pos="-.042 0 0" mass="1.1" rgba="{DARK}"/>
+      <body name="{tag}upper">
+        {js[1]}
+        <geom type="capsule" name="{tag}upper" fromto="0 0 0 {L} 0 0" size=".026" mass=".88" rgba="{paint}"/>
+        <body name="{tag}fore" pos="{L} 0 0">
+          {js[2]}
+          <geom type="capsule" name="{tag}fore" fromto="0 0 0 {L} 0 0" size=".023" mass=".72" rgba="{METAL}"/>
+          <body name="{tag}wrist" pos="{L} 0 0">
+            {js[3]}{js[4]}{js[5]}
+            <site name="{tag}cut" size=".003"/>
+            <geom type="box" name="{tag}palm" size=".032 .080 .028" pos=".031 0 0" mass=".54" rgba="{paint}"/>
+            <site name="{tag}tcp" pos="{p} 0 0" size=".002"/>
+"""
+        for key, sign in zip("lr", [1, -1]):
+            name = tag+key
+            self.start[name] = gap/2
+            self.act.append(f'<motor name="{name}" joint="{name}" ctrllimited="true" '
+                            f'ctrlrange="{-d.squeeze} {d.squeeze}"/>')
+            shape = (pad or self.pad)(tag, key, sign, p)
+            arm += f"""
+            <body name="{name}finger">
+              <joint name="{name}" type="slide" axis="0 {sign} 0" range="0 .06"
+                damping="18" frictionloss=".28" armature=".04"/>
+              <geom type="box" pos=".079 {sign*.011} 0" size=".021 .006 .019"
+                rgba="{DARK}" mass=".044" name="{name}stem"/>
+              {shape}
+            </body>"""
+        self.sensors.extend([f'<{typ} name="{tag}{typ}" site="{tag}cut"/>' for typ in ("force", "torque")])
+        return arm + "</body></body></body></body>"
+
+    @staticmethod
+    def pad(tag, key, sign, p):
+        return (f'<geom type="box" name="{tag}{key}pad" pos="{p} {sign*.008} 0" '
+                f'size=".029 .008 .052" mass=".065" rgba="{ORANGE}" '
+                f'condim="4" friction=".85 .004 .0001"/>')
+
+    def base(self, targets, gap, pad=None, tire=.68):
+        d = self.d
+        # Split mass among wheels, frame and vertical rails. Inactive arm stowed as ballast.
+        weight = d.mass - (1.1+.88+.72+.54+2*(.044+.065))*len(targets) - 2*1.1 - 2.8
+        wheels, rails = "", ""
+        for sign, name in zip((1, -1), ("left", "right")):
+            wheels += f"""
+        <body name="{name}" pos=".16 {sign*d.track/2} {d.wheel_radius}">
+          <joint name="{name}" axis="0 1 0" damping=".03" armature=".025"/>
+          <geom type="sphere" size="{d.wheel_radius}" name="{name}tire" mass="1.1"
+            priority="2" friction="{tire} .002 .0001" rgba="{DARK}"/>
+          <geom type="cylinder" size=".069 .027" contype="0" conaffinity="0" mass="0"
+            pos="0 {sign*.044} 0" euler="1.5707963 0 0" rgba="{METAL}"/>
+        </body>"""
+            self.act.append(f'<velocity name="{name}" joint="{name}" kv="3.8" '
+                            f'forcerange="{-d.wheel_peak} {d.wheel_peak}"/>')
+            rails += f"""
+        <geom type="box" name="{name}mast" pos="{d.x0-.105} {sign*d.shoulder} .785"
+          size=".027 .026 .58" mass="1.4" rgba="{BLUE}"/>"""
+        arms = "".join(self.arm(side, target, gap, pad) for side, target in targets)
+        self.bodies.append(f"""
+      <body name="base">
+        <freejoint name="chassis"/>
+        <geom name="box" type="box" size=".246 .18 .07" pos="-.015 0 .153"
+          mass="{weight-.6}" rgba="{BLUE}"/>
+        <geom name="caster" type="sphere" size=".052" pos="-.21 0 .052" mass=".6"
+          priority="2" friction=".012 .0001 .0001" rgba="{DARK}"/>
+        {wheels}{rails}{arms}
+      </body>""")
+
+    def create(self):
+        xml = self.xml()
+        m = mj.MjModel.from_xml_string(xml)
+        v = mj.MjData(m)
+        for name, q in self.start.items():
+            v.joint(name).qpos[0] = q
+            if name in self.names:
+                v.actuator(name).ctrl[0] = q
+        mj.mj_forward(m, v)
+        return m, v, xml
+
+
+class Servo:
+    """Position loop with a sampled target, play, hard effort limits and feedforward.
+
+    The drive's internal kv is implicit in MuJoCo. Limit the setpoint slew.
+    Model output backlash via the standard rate-independent play operator.
+    """
+    def __init__(self, build, m, v):
+        self.d = build.d
+        self.sides = [s for s, _ in build.arms]
+        self.n = len(self.sides)
+        self.ids = np.array([m.actuator(n).id for n in build.names])
+        self.jids = np.array([m.joint(n).id for n in build.names])
+        self.q = m.jnt_qposadr[self.jids]
+        self.dof = m.jnt_dofadr[self.jids]
+        self.fingers = np.array([m.actuator(t+k).id for _, t in build.arms for k in "lr"])
+        self.gap_q = m.jnt_qposadr[m.actuator_trnid[self.fingers, 0]]
+        self.cmd = v.qpos[self.q].copy()
+        self.raw = self.cmd.copy()
+        self.next = 0
+        self.wheel = np.array([m.actuator(n).id for n in ("left", "right")])
+        self.wvel = m.jnt_dofadr[m.actuator_trnid[self.wheel, 0]]
+        self.kp, self.kd, self.max_speed, self.limit, self.play = [
+            np.tile(x, self.n) for x in (self.d.stiffness, self.d.kd,
+                          self.d.velocity, self.d.peak, [.0005]+[self.d.play]*5)]
+        self.qmin, self.qmax = np.tile(BOUNDS, (self.n, 1)).T
+        self.reach = 1
+        self.viol = 0
+        self.slew = 0
+        self.last = self.cmd.copy()
+        self.rms = np.zeros(len(self.ids))
+        self.peak = np.zeros_like(self.rms)
+        self.speed = np.zeros_like(self.rms)
+        self.samples = 0
+        self.saturated = 0
+        self.actual_limit = 0
+        self.m = m
+        self.v = v
+
+    def drive(self, targets, base_x=0., base_vel=0., close=None, errors=None, feed=None,
+              wheel_obs=None):
+        v, d = self.v, self.d
+        self.next += 1/d.rate
+        goals = []
+        for pose, side in zip(targets, self.sides, strict=True):
+            q, reserve = inverse(d, side, pose, base_x)
+            goals.extend(q)
+            self.reach = min(self.reach, reserve)
+        goals = np.array(goals)
+        self.viol = max(self.viol, float(np.max(np.maximum(self.qmin-goals, goals-self.qmax))))
+        step = self.max_speed / d.rate
+        self.slew = max(self.slew, float(np.max(abs(goals-self.last)/step)))
+        self.last = goals
+        old = self.raw
+        self.raw = np.clip(np.clip(goals, self.qmin, self.qmax), old-step, old+step)
+        self.cmd = np.clip(self.cmd, self.raw-self.play/2, self.raw+self.play/2)
+        bias = v.qfrc_bias[self.dof].copy()
+        if feed is not None:
+            bias += feed
+        # Internal drive implements Kp(position) - Kv(velocity), equivalent bias in target.
+        v.ctrl[self.ids] = self.cmd + (bias + self.kd*((self.raw-old)*d.rate))/self.kp
+        if errors is not None:
+            v.ctrl[self.ids] -= errors
+        v.ctrl[self.fingers] = -d.squeeze if close is None else close
+        x, yaw = (v.qpos[0], 2*math.atan2(v.qpos[6], v.qpos[3])) if wheel_obs is None else wheel_obs
+        speed = base_vel + 6.0*(base_x-x)
+        turn = -9.0*yaw*d.track/2
+        v.ctrl[self.wheel] = np.clip([(speed-turn)/d.wheel_radius,
+                                     (speed+turn)/d.wheel_radius], -7, 7)
+
+    def sense(self):
+        t = np.abs(self.v.actuator_force[self.ids])
+        self.peak = np.maximum(self.peak, t)
+        self.speed = np.maximum(self.speed, abs(self.v.qvel[self.dof]))
+        self.rms += t*t
+        self.saturated += int(np.any(t >= self.limit*.999))
+        q = self.v.qpos[self.q]
+        self.actual_limit = max(self.actual_limit, float(np.max(np.maximum(self.qmin-q, q-self.qmax))))
+        self.samples += 1
+
+    def metrics(self):
+        rms = np.sqrt(self.rms / max(self.samples, 1))
+        ratio = (rms.reshape(-1, 6) / self.d.continuous).max(axis=0)
+        return dict(reach_min_mm=self.reach*1000, limit_excess=self.viol,
+                    hard_stop_excess=self.actual_limit, reference_speed_ratio=self.slew,
+                    effort_peak=self.peak.reshape(-1, 6).max(axis=0).tolist(),
+                    speed_peak=self.speed.reshape(-1, 6).max(axis=0).tolist(),
+                    duty_axes=ratio.tolist(), duty_ratio=float(ratio.max()),
+                    saturated_fraction=self.saturated/max(1, self.samples))
+
+
+def chassis_metrics(v, servo):
+    """Static gravity reserve from the projected whole-system robot subtree COM.
+
+    Return the signed distance to the three sides, and the longitudinal tire
+    velocity mismatch in the moving chassis frame at the two drive hubs.
+    """
+    base = v.body("base")
+    rotation = base.xmat.reshape(3, 3)
+    xy = base.subtree_com - base.xpos
+    xy[2] = 0.
+    x, y = (xy @ rotation)[:2]
+    half = servo.d.track/2
+    margin = min(.16-x, ((x+.21)*half-abs(y)*.37)/math.hypot(.37, half))
+    speed = rotation[:, 0] @ v.qvel[:3]
+    yaw_speed = v.qvel[5] * half
+    left, right = servo.d.wheel_radius*v.qvel[servo.wvel]
+    return margin, max(abs(left - speed + yaw_speed), abs(right - speed - yaw_speed))
