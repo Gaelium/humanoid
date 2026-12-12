@@ -267,3 +267,22 @@ The orange stripe is 11 mm from the edge in material coordinates.
 Show the geometric test before introducing a different contact mode.
 The 20 fps file presents 100 states, with the terminal state kept in
 the metrics. Compare against the other three [originals](../evidence/slotfilm.json).
+
+### F22 · beginning with empty hands
+
+Place cameras at the same physical scale, one oblique and one level
+with the tabletop. Show air gaps at start, first contact, bite,
+sustained lift, open fingers and clear retreat. A top stripe, when
+present, is a rendering diagnostic only. Keep both flat start and
+failed wrinkle. Include both colors throughout the two-layer test.
+Report the force and displacement of the unselected layer. No
+slots, manually turned corner or hidden attachment in this scene.
+
+### Current kitchen selection
+
+Repeat the earliest assisted camera pilot at both approach durations,
+then the lower median area in A. The pre-motion clutter veto has no
+motion frames. Use a separate simulated depth still. In loading and
+unloading select the lower median A maximum drift separately. At the
+sink first show missing contact, then the lower median A value of
+coverage on the worse face. Keep the uninterrupted originals separate.

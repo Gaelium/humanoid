@@ -2198,3 +2198,47 @@ the opening, solver settings and mass within each pair. Report early
 events, final intrusion, sag, strain and throughput. A pass of the
 mid-surface gate still needs a thickness margin and collision timing
 check for a real grasp.
+
+## F22a · 2026-12-12 · acquire fabric without reaching underneath
+
+This replaces the board as the primary task. Use a continuous flat
+surface larger than the material on every side. No marked points,
+pegs, above-table starts in the hand, air jets, adhesive or attachments.
+Try a flush unmarked interior region on 240 × 180 mm rectangular
+fabric first, and a separate flush edge condition. A coupon is an
+acquisition screen. Full-size action and departure still have to pass.
+No pinning to the hand and no upward force applied to fabric except
+contact. Compare the same gravity, mesh, starting height, coefficient
+and material within each sweep. Retain the slotted and assisted-panel
+results in separate columns. Run M before declaring an E or A test.
+
+Hold the palm normal to the surface with a finite, limited spring and
+damper representation at the two moving fingertips. Start 20 mm above
+the flat sheet, approach below 0.12 m/s, close each jaw below 0.04 m/s
+commanded, lift by at least 60 mm, dwell 0.3 s, open and leave. Each
+jaw has finite mass, inertia, return force and torque. Score contact
+forces, material trajectory, entry, retention, release, excessive
+effort, surface penetration, slip and layer count. Include the
+104 mm plain hardware, vertical compliance without a change of width,
+a shorter high-friction pinch, a tapered toe, opposed rolling fingers,
+a fixed roller control, and a single roller against a toe. Separate
+configuration changes from paired controls. Additional strategies may
+be entered as new groups. The flat coupon starts under no external
+tension. Trials with two independent layers must leave the second one
+behind. A raised wrinkle, airborne unretained cloth or pushing an edge
+off the table cannot pass. Use identical contact constants for matched
+fixed and driven surfaces. Treat coefficients as sensitivity inputs.
+
+The initial mechanical screen requires contact ≥0.05 N per side on the
+top layer in at least 90% of the lift dwell, a sustained rise ≥40 mm
+from rest, and at least 5% of top mass raised by 25 mm. During dwell
+track the initially lifted patch. Require relative slip ≤12 mm.
+An unselected layer must rise by <8 mm and translate by <10 mm in
+centroid. Require final hands at least 40 mm clear with no residual
+contact and p95 speed below 50 mm/s. Count all numerical faults,
+including F19g, and max absolute edge strain >25%. Report self-contact
+clearance, local compression, contact effort and duty as diagnostics.
+No damage limit is established. Test finger effort under 36 N, approach
+and jaw-speed feasibility, bench reaction, minimum gap and deflection
+before promotion. These tests cannot qualify the complete arm, garment
+or a protective stop.
