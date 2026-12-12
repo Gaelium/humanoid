@@ -130,7 +130,7 @@ class Guided(Operator):
         self.drive=wp.array([int(t.drive) for t in self.tips],dtype=int)
         self.angle=wp.array([[a,t.angle] for a,t in zip(yaw,self.tips)],dtype=wp.vec2)
         self.half=wp.array([t.half for t in self.tips],dtype=wp.vec3)
-        self.shape=wp.array([{"box":0,"roller":1,"round":2}[t.body] for t in self.tips],dtype=int)
+        self.shape=wp.array([{"box":0,"roller":1,"round":2,"stepped":3}[t.body] for t in self.tips],dtype=int)
         support=np.asarray([t.support for t in self.tips])
         self.hull=wp.array(support,dtype=wp.vec3)
         bound=support.copy()

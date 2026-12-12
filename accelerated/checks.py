@@ -153,6 +153,23 @@ class ForceTests(unittest.TestCase):
                 wp.launch(scan,(1,1),inputs=[x,faces,z,box,shape,angle,box,.0005,hi])
                 self.assertEqual(hi.numpy()[3],target,p)
 
+    def test_stepped_clearance(self):
+        import warp as wp
+        from robot.sole import scan
+        with wp.ScopedDevice("cpu"):
+            center=wp.zeros(1,dtype=wp.vec3d)
+            h=wp.array([[.008,.052,.029]],dtype=wp.vec3)
+            angle=wp.zeros(1,dtype=wp.vec2)
+            shape=wp.array([3],dtype=int)
+            faces=wp.array([[0,1,2]],dtype=wp.vec3i)
+            hi=wp.zeros(4,dtype=float)
+            for y,z,flag in [(0,-.028,1.),(.021,-.020,1.),(.023,-.020,0.),
+                             (.040,-.014,0.),(.040,-.009,1.),(.051,0.,1.),(.054,.002,0.)]:
+                p=wp.array([[-.010,y,z],[.010,y,z],[.011,y+.0001,z+.0001]],dtype=wp.vec3d)
+                hi.zero_()
+                wp.launch(scan,(1,1),inputs=[p,faces,center,h,shape,angle,h,.0005,hi])
+                self.assertEqual(hi.numpy()[3],flag,(y,z))
+
     def test_reaction_and_jaw_gaps(self):
         import warp as wp
         from robot.guide import Guided
@@ -160,7 +177,7 @@ class ForceTests(unittest.TestCase):
         from robot.fingers import fabric
         from scripts.grip_shells import setup
         with wp.ScopedDevice("cpu"):
-            for gripper in ("pinch","sweep","fixed","round"):
+            for gripper in ("pinch","sweep","fixed","round","stepped"):
                 c=dict(setup(),mesh=[7,5],size=[.06,.04],duration=.01,order=5,gripper=gripper)
                 sheet,x,n=fabric(c)
                 s=Shell(c,sheet,x)

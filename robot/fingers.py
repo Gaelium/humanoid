@@ -30,6 +30,10 @@ def tips(c):
     def make(arch,side):
         if arch in ("broad","flex"):
             return Tip("box",(.008,.052,.029),0.,c.get("face_mu",.85),stiff if arch=="broad" else soft)
+        if arch=="stepped":
+            if "shoe_span" in c:
+                raise ValueError("Use the registered stepped profile")
+            return Tip("stepped",(.008,.052,.029),0.,c.get("face_mu",.85),c.get("nose_N_m",stiff))
         if arch=="round":
             from .pad_shape import half_span
             return Tip("round",(.008,half_span(c.get("shoe_span",.104)),.029),0.,c.get("face_mu",.85),c.get("nose_N_m",stiff))
@@ -142,14 +146,27 @@ def distance(x,pose,tip):
                            abs(local[:,1])-tip.half[1]])
     else:
         d=abs(local)-tip.half
-    if tip.body=="round":
+    if tip.body in ("round","stepped"):
         xh,yh,zh=tip.half
         center=xh-zh
         # Cross section is the union of a vertical shaft and a circular nose.
         radial=np.hypot(local[:,0],local[:,2]-center)-xh
         d[:,0]=np.where(local[:,2]<center,radial,d[:,0])
         d[:,2]=local[:,2]-zh
-    return np.linalg.norm(np.maximum(d,0.),axis=1)+np.minimum(np.max(d,axis=1),0.)
+    def signed(a):
+        return np.linalg.norm(np.maximum(a,0.),axis=1)+np.minimum(np.max(a,axis=1),0.)
+    if tip.body=="stepped":
+        from .pad_shape import STRIP,STEP
+        # SDF of the union. In the shared interior the nearest exposed
+        # face can be the inside corner at the root of the narrow part.
+        back=abs(local-[0.,0.,.5*STEP])-[xh,yh,zh-.5*STEP]
+        d[:,1]=abs(local[:,1])-.5*STRIP
+        combined=np.minimum(signed(d),signed(back))
+        corner=np.column_stack([back[:,0],back[:,1],d[:,2],
+                                -np.hypot(d[:,1],local[:,2]+zh-STEP)])
+        both=(d.max(axis=1)<0)&(back.max(axis=1)<0)
+        return np.where(both,corner.max(axis=1),combined)
+    return signed(d)
 
 
 class Score:

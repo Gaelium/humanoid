@@ -33,3 +33,16 @@ class Stepped(unittest.TestCase):
         self.assertAlmostEqual(np.ptp(points[:,0]),STEP)
         self.assertAlmostEqual(np.ptp(points[:,2]),STRIP)
         self.assertEqual(len(faces),2*len(points)-4)
+
+    def test_signed_clearance(self):
+        from robot.fingers import distance,tips
+        pose=np.array([0.,0.,0.,0.,0.,0.,1.])
+        tip=tips(dict(gripper="stepped"))[0]
+        p=np.array([[0,0,-29],[0,21,-29],[0,37,-29],[0,37,-11],[0,22,-11],
+                    [0,21,-10],[0,18,-8],[0,-21,-10],[7.6,21,-10],[9,30,-13],
+                    [0,0,0],[8,0,-21],[8,0,29],[2,51,12],[0,23,-12]])*.001
+        truth=[0,0,15,0,0,-2**.5,-5,-2**.5,-.4,5**.5,-8,0,0,-1,1]
+        np.testing.assert_allclose(1000.*distance(p,pose,tip),truth,atol=1.e-8)
+        v,_=solid("round",STRIP,True)
+        p=v[:,[1,2,0]]*[1.,-1.,-1.]
+        np.testing.assert_allclose(distance(p,pose,tip),0.,atol=1.e-9)

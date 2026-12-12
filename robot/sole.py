@@ -3,6 +3,11 @@ import warp as wp
 
 from .traction import friction
 from .penetration import depth
+from .pad_shape import STEP,STRIP
+
+
+HEEL=wp.constant(STEP*.5)
+SLIM=wp.constant(STRIP*.5)
 
 
 @wp.func
@@ -56,6 +61,40 @@ def drum(p:wp.vec3,h:wp.vec3):
     if radial>cap:
         return radial,a
     return cap,b
+
+
+@wp.func
+def rounded(p:wp.vec3,h:wp.vec3):
+    z=h[0]-h[2]
+    if p[2]<z:
+        d,n=drum(p-wp.vec3(0.,0.,z),h)
+        return d,n
+    d,n=box(p,h)
+    return d,n
+
+
+@wp.func
+def stepped(p:wp.vec3,h:wp.vec3):
+    shift=wp.vec3(0.,0.,HEEL)
+    db,nb=box(p-shift,h-shift)
+    ds,ns=rounded(p,wp.vec3(h[0],SLIM,h[2]))
+    if db<0. and ds<0.:
+        toward=wp.vec3(0.,sgn(p[1])*SLIM-p[1],2.*HEEL-h[2]-p[2])
+        inner=-wp.length(toward)
+        dx=wp.abs(p[0])-h[0]
+        dy=wp.abs(p[1])-h[1]
+        dz=p[2]-h[2]
+        surface=wp.max(wp.max(dx,dy),wp.max(dz,inner))
+        if surface==dx:
+            return surface,wp.vec3(sgn(p[0]),0.,0.)
+        if surface==dy:
+            return surface,wp.vec3(0.,sgn(p[1]),0.)
+        if surface==dz:
+            return surface,wp.vec3(0.,0.,1.)
+        return surface,wp.normalize(toward)
+    if db<ds:
+        return db,nb
+    return ds,ns
 
 
 @wp.func
@@ -140,6 +179,17 @@ def scan(x:wp.array(dtype=wp.vec3d),faces:wp.array(dtype=wp.vec3i),
             # Erosion by limit leaves a shorter rectangular part, joined to
             # a coaxial semicircle of the reduced radius. No seam is skipped.
             h=half[k]
+            if shape[k]==3:
+                root=wp.vec3(0.,0.,HEEL)
+                if depth(u-root,v-root,w-root,h-root)>limit:
+                    high[3]=1.
+                # Test the common interior including the re-entrant corner.
+                # Conservatively include the tiny rounded erosion at the seam.
+                inner=wp.vec3(h[0]-limit,SLIM,h[2]-HEEL-limit*.5)
+                mid=root+wp.vec3(0.,0.,limit*.5)
+                if depth(u-mid,v-mid,w-mid,inner)>0.:
+                    high[3]=1.
+                h=wp.vec3(h[0],SLIM,h[2])
             nose=wp.vec3(0.,0.,h[0]-h[2])
             shift=wp.vec3(0.,0.,.5*(h[0]-limit))
             stem=wp.vec3(h[0]-limit,h[1]-limit,h[2]-.5*(h[0]+limit))
@@ -176,12 +226,10 @@ def press(clock:wp.array(dtype=int),x:wp.array(dtype=wp.vec3d),v:wp.array(dtype=
             d,normal=box(local,half[k])
         elif shape[k]==1:
             d,normal=drum(local,half[k])
+        elif shape[k]==2:
+            d,normal=rounded(local,half[k])
         else:
-            z=half[k][0]-half[k][2]
-            if local[2]<z:
-                d,normal=drum(local-wp.vec3(0.,0.,z),half[k])
-            else:
-                d,normal=box(local,half[k])
+            d,normal=stepped(local,half[k])
         if d<radius:
             outward=about_z(about_y(normal,tilt[1]),tilt[0])
             omega=about_z(wp.vec3(0.,spin[k],0.),tilt[0])

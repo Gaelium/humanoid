@@ -25,9 +25,14 @@ def wheel(pose,tip):
 def bodies(poses,tips):
     shapes=[]
     for p,tip in zip(poses,tips,strict=True):
-        if tip.body=="round":
-            from .pad_shape import solid
-            v,f=solid("round")
+        if tip.body in ("round","stepped"):
+            from .pad_shape import solid,STEP,STRIP
+            short=tip.body=="stepped"
+            if short:
+                mid=p[:3]+matrix(p)[:,2]*.5*STEP
+                x,y,z=tip.half
+                shapes.append(block((*mid,x,y,z-.5*STEP),PAD,matrix(p)))
+            v,f=solid("round",STRIP if short else 2.*tip.half[1],short)
             # Wrist coordinates map to the down pointing palm with pitch and roll pi/2.
             points=v[:,[1,2,0]]*[1.,-1.,-1.]
             shapes.append(triangles(points@matrix(p).T+p[:3],f,PAD))
