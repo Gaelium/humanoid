@@ -1,0 +1,48 @@
+{
+  "batch": "duty",
+  "code_sha256": "75c2a44485179f81ac2a0faf369f0055d24d6b8216f43787ea1e6b5554eb21bb",
+  "environment": {
+    "lock": "2dc477df532886c63efe9698d10e840c9a8512123063e69a06f7919c71590c9c",
+    "mujoco": "3.3.7",
+    "numpy": "2.2.6",
+    "platform": "x86_64",
+    "python": "3.10.12"
+  },
+  "grid_order": [
+    "tempo",
+    "swap",
+    "resistance"
+  ],
+  "revision": "b04ae235bb124ec57c7c1fc50cce1279e9e7fe1d",
+  "schema": 2,
+  "settings": {
+    "common": {
+      "design": "belt",
+      "down": 0.002,
+      "grip": 0.85,
+      "linked": true,
+      "model": "floor",
+      "qualify": true,
+      "spacing": 0.42,
+      "strategy": "drive",
+      "strict": true,
+      "tool": "stick"
+    },
+    "grid": {
+      "resistance": [
+        10,
+        15,
+        20
+      ],
+      "swap": [
+        false,
+        true
+      ],
+      "tempo": [
+        1.5,
+        2,
+        2.5
+      ]
+    }
+  }
+}

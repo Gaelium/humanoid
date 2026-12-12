@@ -1,0 +1,47 @@
+{
+  "batch": "sizing",
+  "code_sha256": "75c2a44485179f81ac2a0faf369f0055d24d6b8216f43787ea1e6b5554eb21bb",
+  "environment": {
+    "lock": "2dc477df532886c63efe9698d10e840c9a8512123063e69a06f7919c71590c9c",
+    "mujoco": "3.3.7",
+    "numpy": "2.2.6",
+    "platform": "x86_64",
+    "python": "3.10.12"
+  },
+  "grid_order": [
+    "task",
+    "stress",
+    "design"
+  ],
+  "revision": "b04ae235bb124ec57c7c1fc50cce1279e9e7fe1d",
+  "schema": 2,
+  "settings": {
+    "common": {
+      "evidence": "analytical",
+      "mode": "M",
+      "model": "architecture",
+      "revision": "costed"
+    },
+    "grid": {
+      "design": [
+        "belt",
+        "can"
+      ],
+      "stress": [
+        false,
+        true
+      ],
+      "task": [
+        "vacuum",
+        "swiffer",
+        "counter",
+        "load",
+        "unload",
+        "door",
+        "rack",
+        "sink",
+        "fold"
+      ]
+    }
+  }
+}

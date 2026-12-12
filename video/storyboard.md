@@ -24,3 +24,8 @@ F2 decision shot uses the [paired figure](../evidence/figures/architecture.svg)
 followed by dimensioned stow envelopes. Say “Slowing both machines erased
 a one-case lead. The door width made the decision.” Mark the envelopes as
 analytical, with open physical verification.
+
+F3 uses [directional spread and held-out error](../evidence/figures/position.svg).
+Show the switch from no load to reversing load before the feedback result.
+Explicitly label the simulated marker. A physical dial-gauge comparison and
+camera tracking footage are still missing. Price graphic must show estimates.

@@ -90,3 +90,23 @@ and one static pose. 108–111 screens/s with six workers at <99 MiB each.
 0.479 GB sampled current and peak, 79.521 GB normal room, 99.521 GB soft
 room. 314.73 GB free. .venv 0.456 GB, .local 0.019 GB, evidence 0.002 GB.
 No cleanup. Next 100-case contact batch estimate 0.053 GB.
+
+## M4 · priced R1 and loaded reversal
+
+Use `belt` for the next experiments. [T2](hardware/BOM.md) estimates
+$2,481 delivered versus $2,819 CAN, with $1,138 in estimated lines and
+a $2,863 adverse scenario. No vendor quote or hardware release. Review
+[drive assumptions](design/drives.md) and [F3](evidence/drives.md). Both
+options fail the highest drags. Swapping hand order rescued the belt
+15 N case. The corrected marker loop passed 100/100 fresh position resets
+(95% Wilson 96.3–100%). Worst final error 1.891 mm, directional spread
+1.753 mm, settling 315 ms and drift 0.130 mm in the defined observation
+model. Next are wet free-body transfers, rack and door, sink and counter
+contact. No camera, wear, liquid or physical reliability validation.
+
+12 tests, 1,157 compact records. The 100 × 20 reversal evaluation took 69.6 s,
+max worker 79.5 MiB. Current 0.482 GB sampled, 0.482 GB peak, 79.518 GB
+normal room, 99.518 GB soft room. 314.64 GB free on one drive. .venv
+0.456 GB, .local 0.021 GB, evidence 0.003 GB. No cleanup. Next kitchen
+pilot 0.05 GB. Historical replays load the exact original source from Git
+under .local/source and verify its checksum, without changing the checkout.

@@ -1,0 +1,91 @@
+{
+  "batch": "floordrives",
+  "code_sha256": "75c2a44485179f81ac2a0faf369f0055d24d6b8216f43787ea1e6b5554eb21bb",
+  "environment": {
+    "lock": "2dc477df532886c63efe9698d10e840c9a8512123063e69a06f7919c71590c9c",
+    "mujoco": "3.3.7",
+    "numpy": "2.2.6",
+    "platform": "x86_64",
+    "python": "3.10.12"
+  },
+  "grid_order": [
+    "design"
+  ],
+  "revision": "b04ae235bb124ec57c7c1fc50cce1279e9e7fe1d",
+  "schema": 2,
+  "settings": {
+    "cases": [
+      {
+        "down": 0.002,
+        "grip": 0.85,
+        "resistance": 2,
+        "tempo": 1.5,
+        "tool": "stick"
+      },
+      {
+        "down": 0.002,
+        "grip": 0.85,
+        "resistance": 10,
+        "tempo": 1.5,
+        "tool": "stick"
+      },
+      {
+        "down": 0.002,
+        "grip": 0.85,
+        "resistance": 15,
+        "tempo": 1.5,
+        "tool": "stick"
+      },
+      {
+        "down": 0.002,
+        "grip": 0.85,
+        "resistance": 40,
+        "tempo": 1.5,
+        "tool": "stick"
+      },
+      {
+        "advance": 0.16,
+        "down": 0.005,
+        "lead": 0.85,
+        "resistance": 5,
+        "rise": 0,
+        "swap": true,
+        "tempo": 2.5,
+        "tool": "swiffer"
+      },
+      {
+        "advance": 0.16,
+        "down": 0.005,
+        "lead": 0.85,
+        "resistance": 5,
+        "rise": 0.004,
+        "swap": true,
+        "tempo": 2.5,
+        "tool": "swiffer"
+      },
+      {
+        "assist": "spring-and-bevel",
+        "down": 0.005,
+        "ramp": 0.04,
+        "resistance": 10,
+        "swivel": 2.6,
+        "tempo": 1.5,
+        "tool": "swiffer"
+      }
+    ],
+    "common": {
+      "linked": true,
+      "model": "floor",
+      "qualify": true,
+      "spacing": 0.42,
+      "strategy": "drive",
+      "strict": true
+    },
+    "grid": {
+      "design": [
+        "belt",
+        "can"
+      ]
+    }
+  }
+}

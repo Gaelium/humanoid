@@ -69,3 +69,12 @@ and stress counts for the retimed Twin and boom variants. The result
 reversed a one-case advantage for Twin before common retiming. Fixed rail
 width in a constrained doorway broke the tie. The cost and repeatability
 ranking requires a priced candidate and bench measurements.
+
+## F3 and T2
+
+[Drive tests](../evidence/drives.md) show that reducing transmission play
+alone did not meet the loaded spread criterion. Timestamped marker feedback
+recovered positioning under simulated noise at the [lower estimated
+cost](../hardware/BOM.md). This is partial evidence for the third hypothesis.
+Insertion and home-camera visibility remain open. Estimated cost uncertainty
+exceeds the nominal amount left below the target.
