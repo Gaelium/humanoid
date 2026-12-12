@@ -171,3 +171,10 @@ Cut to the disc rim before grasp, then the wrist on release, the
 returning basket, and closed panel with empty fingers withdrawn.
 Keep both entire loading and unloading tracks. Mark the external
 sleeve, V tray, pre-positioned single disc and all depth rechecks.
+
+F13f–j. Select the level rail start with the lower median of maximum
+head error among A runs, seed 14067. Compare the first camera veto
+on this route (14057) with its matching heel trial, 33–41.7 s. The
+camera looks for a shaft with the expected slope. An observed shift
+can turn a valid short placement into an unsafe longer stay. Show the
+separate two-minute test on the graph. Do not imply an overnight test.

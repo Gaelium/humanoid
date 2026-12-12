@@ -1716,3 +1716,15 @@ first stage alone. The mesh alignment is favorable by construction.
 Keep all previous point-pair gates, and require a subsequent dense
 comparison with the full free hinged leaf. A change in topology is
 a model change, not evidence of physical compaction.
+
+### F14i · 2026-12-12 · matched solver test
+
+Both CG rest integrations diverged at each resolution. Both Newton
+options passed the coarse displacement target. Sparse took 0.303 s
+vs 0.525 s dense in one rest comparison. At 10 × 7 both reported
+10.855 mm displacement in the same board, above the 3 mm target.
+Check that behavior independently of the mesh under the slots. Compare
+the 18 mm untucked highleaf no-sweep case and each of the five tuck
+paths with sparse Newton. Require consistent physical event lists,
+≤5 mm median alignment deviation and terminal p95 within 5 mm when
+available. Measure run time on this shared CPU. Exclude no failures.
