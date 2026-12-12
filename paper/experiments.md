@@ -3290,3 +3290,42 @@ asset digests to match before using the shots in the comparison.
 These are repeats and add no independent starts.
 
 Two peak values agree to six decimals. Take the earlier case 31.
+
+### F29a · 2026-12-12 · preserve support behind the cloth tip
+
+The first active F27c 104 mm R8 trial covered the surface but
+violated the contact and speed gates. The 44 mm nose completed
+the motion without those violations. Its worst early patch motion
+was 12.37 mm against 12 mm allowed. Cutting the entire support to
+44 mm already failed the dish controls. Test a single permanent
+stepped R8. Keep a 40 mm long rectangular section of the full
+104 mm bearing surface. The last 18 mm is 44 mm across, with a
+10 mm flat and an 8 mm radius in the closing plane. Keep 65 g
+total pad mass redistributed by volume, 16 mm thickness, same
+grasp center, order, friction, and frame. No fixture or change
+in the command. Treat the backing, new flat and nose as one
+tactile pad with multiple contact pieces. Check signed corner
+distances and triangle intrusions across both sections.
+
+On the F28b relieved arm, 680 N/m guide, repeat the same sixty
+cases with both an entirely 44 mm R8 and the step. Compare
+against all sixty F28b full-width trials. Include switch and
+tool margin, disc retention, idle and active housing, forces
+and release. Require all sixty for consideration across chores.
+The narrower silhouette merits no scoring exception.
+
+### F29b · 2026-12-12 · compare the assembled fingertips on cloth
+
+Use the same free overfold seeds, both directions, plane,
+commands, stroke and numerical gates as F27c. Repeat the 44 mm
+R8 with its full backing. Also match the 240 × 320 mm F24d
+known-edge 88 N s/m fold with the narrow and stepped grip.
+Report differences against F27c, F24d and F29a at the same
+mass. The common upper slide still needs coupling to the cloth.
+At this stage the guides in the cloth model represent the
+F27c bench. Do not transfer these results to a mounted wrist.
+If the wider support interferes or if early grip motion fails,
+compare at ±87 mm and ±96 mm versus ±78 mm starting span on
+these same two drops. Use both ends at ±142 mm and all existing
+constraints. Compare fixed and stepped 44 mm R8 upper ends.
+These secondary tests are sensitivity screens on selected inputs.

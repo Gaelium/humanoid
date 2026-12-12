@@ -4,6 +4,8 @@ import numpy as np
 HALF=np.array([.029,.008,.052])
 RADIUS=.008
 SEGMENTS=32
+STEP=.018
+STRIP=.044
 
 
 def profile(shape):
@@ -24,8 +26,12 @@ def half_span(span):
     return span*.5
 
 
-def solid(shape,span=.104):
+def solid(shape,span=.104,short=False):
     p=profile(shape)
+    if short:
+        if shape!="round":
+            raise ValueError("The stepped tip uses the R8 profile")
+        p[[0,-1],0]=HALF[0]-STEP
     n=len(p)
     z=half_span(span)
     v=np.column_stack([np.vstack([p,p]),np.repeat([-z,z],n)])
@@ -38,8 +44,8 @@ def solid(shape,span=.104):
     return v,np.array(faces,dtype=int)
 
 
-def mesh_asset(shape,span=.104):
-    v,f=solid(shape,span)
+def mesh_asset(shape,span=.104,short=False):
+    v,f=solid(shape,span,short)
     xyz=" ".join(f"{k:.12g}" for k in v.ravel())
     faces=" ".join(str(i) for i in f.ravel())
     return f'<mesh name="general_pad" vertex="{xyz}" face="{faces}"/>'
@@ -50,7 +56,7 @@ def aliases(model):
     ids={}
     for i in range(model.ngeom):
         name=model.geom(i).name
-        if name[:2] in ("al","ar","bl","br") and name[2:]=="nose":
+        if name[:2] in ("al","ar","bl","br") and name[2:] in ("nose","strip"):
             ref=model.geom(name[:2]+"pad").id
             if model.geom_bodyid[ref]!=model.geom_bodyid[i]:
                 raise ValueError("A tip collision must belong to its finger")
@@ -72,3 +78,25 @@ def pair(tag,key,sign,p,curved,color,span=.104):
     else:
         end=f'<geom type="box" name="{stem}nose" pos="{p+.025} {y} 0" size=".004 .008 {z}" {spec}/>'
     return vis+flat+end
+
+
+def stepped(tag,key,sign,p,color):
+    """Two bearing widths. A narrow distal semicircle and a full-width rear block."""
+    stem=tag+key
+    y=HALF[1]*sign
+    wide=(2.*HALF[0]-STEP)*2.*HALF[1]*2.*HALF[2]
+    narrow=((STEP-RADIUS)*2.*RADIUS+.5*np.pi*RADIUS**2)*STRIP
+    heel=.065*wide/(wide+narrow)
+    props='condim="4" friction=".85 .004 .0001"'
+    base=(f'<geom type="box" name="{stem}pad" pos="{p-.5*STEP} {y} 0" '
+          f'size="{HALF[0]-.5*STEP} .008 .052" mass="{heel}" rgba="{color}" {props}/>')
+    skin=(f'<geom name="{stem}skin" type="mesh" mesh="general_pad" mass="{.065-heel}" '
+          f'pos="{p} {y} 0" contype="0" conaffinity="0" rgba="{color}"/>')
+    spec=f'mass="0" rgba="0 0 0 0" {props}'
+    half=(STEP-RADIUS)*.5
+    x=p+HALF[0]-RADIUS
+    stripe=(f'<geom type="box" name="{stem}strip" pos="{x-half} {y} 0" '
+            f'size="{half} .008 {STRIP*.5}" {spec}/>')
+    nose=(f'<geom type="cylinder" name="{stem}nose" pos="{x} {y} 0" '
+          f'size=".008 {STRIP*.5}" {spec}/>')
+    return base+skin+stripe+nose
