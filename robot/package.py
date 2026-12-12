@@ -7,6 +7,7 @@ import numpy as np
 REACH=.151
 STEP=.120
 HIGH=.180
+REMOTE=.240
 YAW_AXLE=-np.sqrt(.040**2-.036**2)
 BACK=.040
 DECK=.088
@@ -44,11 +45,14 @@ def bilateral(key,x,y,z):
         yield Box(key+key2,(x[0],a,z[0]),(x[1],b,z[1]))
 
 
-def servos(travel=0.,high=False):
+def servos(travel=0.,high=False,remote=False):
     """Bounding boxes at neutral orientation. Long side points away from the shaft."""
     if abs(travel)>.0035:
         raise ValueError("Outside the protected travel")
-    if high:
+    if remote:
+        x=YAW_AXLE-REMOTE
+        yield from bilateral("yaw",(x-.0352,x+.0102),(.0236,.0484),(.099,.137))
+    elif high:
         yield from bilateral("yaw",(YAW_AXLE-.0352,YAW_AXLE+.0102),(.0236,.0484),(.158,.196))
     else:
         yield from bilateral("yaw",(-.0992,-.0538),(.0196,.0444),(.104,.142))
@@ -57,8 +61,11 @@ def servos(travel=0.,high=False):
     yield Box("jaw",(.049,-.0242+travel,-.0124),(.087,.0212+travel,.0124))
 
 
-def cases(high=False):
-    if high:
+def cases(high=False,remote=False):
+    if remote:
+        yield Box("yawcase",(-.302,-.050,.080),(-.208,.050,.158))
+        yield Box("beltcase",(-.263,-.023,.138),(.023,.023,.154))
+    elif high:
         yield Box("yawcase",(-.057,-.050,.145),(.024,.050,.207))
     else:
         yield Box("yawcase",(-.108,-.048,.082),(.020,.048,.148))
@@ -68,11 +75,11 @@ def cases(high=False):
     yield Box("guide",(DECK,-.075,-.026),(FRONT,.075,.026))
 
 
-def fit(high=False):
-    source={b.name:b for b in cases(high)}
+def fit(high=False,remote=False):
+    source={b.name:b for b in cases(high,remote)}
     measured={}
     for u in (-.0035,0.,.0035):
-        boxes=list(servos(u,high))
+        boxes=list(servos(u,high,remote))
         for a,b in combinations(boxes,2):
             # Only boxes rigidly in a common subassembly have invariant clearance.
             group=lambda k: "palm" if k.startswith("roll") or k=="jaw" else k[:-1]
@@ -97,15 +104,17 @@ def box(tag,volume,mass,color,offset=0.,alias=None):
             f'size="{vec(.5*volume.size)}" mass="{mass}" rgba="{color}"/>')
 
 
-def structure(tag,length,joints,guide,paint,metal,height=STEP):
+def structure(tag,length,joints,guide,paint,metal,height=STEP,remote=False):
     """Seven motor envelopes. Fork pitches around the local Y axis and roll is downstream."""
     from .machine import vec
-    volumes={b.name:b for b in cases(height==HIGH)}
+    volumes={b.name:b for b in cases(height==HIGH,remote)}
     z=f"{height:.6g}"
     fore=(f'<geom type="capsule" name="{tag}fore" fromto="0 0 {z} {length} 0 {z}" size=".023" mass=".37" rgba="{metal}"/>'
           f'<geom type="capsule" name="{tag}riser" fromto="0 0 0 0 0 {z}" size=".022" mass=".07" rgba="{metal}"/>'
           f'<geom type="capsule" name="{tag}drop" fromto="{length} 0 {YAW_Z} {length} 0 {z}" size=".018" mass=".07" rgba="{metal}"/>')
-    fore+=box(tag,volumes["yawcase"],.19,paint,length)
+    fore+=box(tag,volumes["yawcase"],.160 if remote else .19,paint,length)
+    if remote:
+        fore+=box(tag,volumes["beltcase"],.030,metal,length)
     head=(f'<body name="{tag}turret" pos="{length} 0 0">{joints[3]}'
           f'<site name="{tag}cut" size=".003"/>')
     head+=box(tag,volumes["yoke"],.031,metal)
@@ -129,10 +138,13 @@ def slide(tag,metal):
     return box(tag,next(b for b in cases() if b.name=="guide"),.120,metal)
 
 
-def set_length(node,tag,end,height=STEP):
+def set_length(node,tag,end,height=STEP,remote=False):
     from .machine import vec
     node.find(f"geom[@name='{tag}drop']").set("fromto",vec([end,0,YAW_Z,end,0,height]))
-    point=next(cases(height==HIGH)).mid+[end,0.,0.]
+    loc=cases(height==HIGH,remote)
+    point=next(loc).mid+[end,0.,0.]
+    if remote:
+        node.find(f"geom[@name='{tag}beltcase']").set("pos",vec(next(loc).mid+[end,0.,0.]))
     node.find(f"geom[@name='{tag}yawcase']").set("pos",vec(point))
 
 
@@ -179,3 +191,12 @@ class Clearance:
             self.records[i].update(mm=float(1000*d[i]),t=t)
         np.minimum(d,self.least,out=self.least)
         return float(d.min())
+
+
+def mast_gap(angle):
+    """Horizontal clearance lower bound for the upper-arm capsule to its mast."""
+    # Normal to the line through the shoulder. Reject a line that crosses
+    # the mast behind the shoulder only if the arm points into that half-plane.
+    if np.cos(angle)>=0.:
+        return .078-.026
+    return .078*abs(np.sin(angle))+.026*np.cos(angle)-.026

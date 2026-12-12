@@ -52,6 +52,25 @@ class PackageTests(unittest.TestCase):
             self.assertGreater(s.observe(0.),.01)
             self.assertAlmostEqual(m.geom("ayawcase").pos[2],.176)
 
+    def test_remote_pair(self):
+        from scripts.yaw_remote import cases
+        from robot.package import mast_gap
+        self.assertLess(mast_gap(2.50995),0.)
+        self.assertGreater(mast_gap(-2.39397),.005)
+        self.assertGreaterEqual(min(fit(remote=True).values()),1.)
+        c=cases()
+        self.assertEqual(c[-2],dict(c[6],valve_pre=.271))
+        self.assertEqual(c[-1],dict(c[16],valve_pre=.271))
+        for d in (c[0],c[11],c[21]):
+            b,m,v=self.model(d)
+            self.assertTrue(b.remote)
+            self.assertEqual(v.ncon,3)
+            s=Sweep(b,m,v)
+            self.assertIn("abeltcase-alpad",s.result)
+            self.assertGreater(s.observe(0.),.01)
+            self.assertAlmostEqual(m.geom("ayawcase").pos[0]-m.body("aturret").pos[0],-.255)
+            self.assertAlmostEqual(m.geom("abeltcase").pos[0]-m.body("aturret").pos[0],-.120)
+
     def test_projected_gaps(self):
         b,m,v=self.model(expand(packed())[0])
         s=Sweep(b,m,v)

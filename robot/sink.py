@@ -131,7 +131,7 @@ def basin(c):
 
 
 def valve_motion(c,when):
-    pre=[.251,.285,.684,0.,0.,0.]
+    pre=[c.get("valve_pre",.251),.285,.684,0.,0.,0.]
     push=[.318-.029+c.get("press",.011),.285,.684,0.,0.,0.]
     t=when["rinse"]
     end=when["drain"]
@@ -261,7 +261,7 @@ def solve(c,row,capture=None):
     sensor=None
     if live:
         command={k:c[k] for k in ("lip","cycles","tray_drop","top_gap","descent","inspect","sidebar")}
-        command.update({k:c[k] for k in ("rail_shift","rinse_shift","stow_down") if k in c})
+        command.update({k:c[k] for k in ("rail_shift","rinse_shift","stow_down","valve_pre") if k in c})
         if c["mode"]=="A":
             sensor=depth.Synthetic(CAMERA,c["seed"],blind=c.get("blind",0))
             seen,errors=observe(sensor,m,v,DIRTY,drain_tray(command))
@@ -418,6 +418,12 @@ def solve(c,row,capture=None):
             return
         stage=phase(t,when)
         pairs=mon.sample(t,n*b.dt,allowed)
+        if b.remote:
+            from .package import mast_gap
+            clearance=1000*mast_gap(v.joint("ashoulder").qpos[0])
+            if clearance<checks.get("mast_mm",1.e6):
+                checks.update(mast_mm=float(clearance),mast_s=float(t))
+            mon.flag("mast",clearance<5.)
         if corridor:
             mon.flag("corridor",min(margins)<.008)
         forces=np.zeros(2)

@@ -67,9 +67,11 @@ class Sweep:
                 shafts.extend(BLOCKS)
                 if tag not in b.centers:
                     distal.append("carrier")
-                if b.bridge==HIGH:
+                if b.remote:
+                    shafts.append("beltcase")
+                if b.bridge==HIGH or b.remote:
                     distal.extend(j+k for j in "lr" for k in ("stem","pad","strip","nose")
-                                  if not k in ("strip","nose") or
+                                  if k not in ("strip","nose") or
                                   mj.mj_name2id(m,mj.mjtObj.mjOBJ_GEOM,tag+j+k)>=0)
             for shaft in shafts:
                 for housing in distal:

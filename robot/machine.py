@@ -104,6 +104,7 @@ class Build:
         self.finger_friction = ".28"
         self.centers = {}
         self.packed=design.name=="packed"
+        self.remote=False
         self.bridge=package.STEP if self.packed else 0.
         self.sweep=self.packed
         self.relief=False
@@ -157,6 +158,9 @@ class Build:
         self.bridge=c.get("bridge",self.bridge)
         if self.packed and self.bridge not in (package.STEP,package.HIGH):
             raise ValueError("Packed arm requires the raised beam")
+        self.remote=c.get("remote_yaw",False)
+        if self.remote and (not self.packed or self.bridge!=package.STEP):
+            raise ValueError("Remote yaw requires the 120 mm beam")
         self.relief=c.get("palm_relief",False)
         self.sweep=bool(self.bridge or c.get("wrist_check"))
         for tag,g in self.centers.items():
@@ -222,7 +226,7 @@ class Build:
         guide=self.centers.get(tag)
         from .bridge import palm,fore
         if self.packed:
-            shaft,head,core=package.structure(tag,L,js,guide,paint,METAL,self.bridge)
+            shaft,head,core=package.structure(tag,L,js,guide,paint,METAL,self.bridge,self.remote)
         else:
             head=f"""<body name="{tag}wrist" pos="{L} 0 0">
             {js[3]}{js[4]}{js[5]}

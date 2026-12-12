@@ -3447,3 +3447,20 @@ opposing locked failure (2, 3, 10, 4). Use full-speed uncut CUDA
 originals starting before free fall. Require matching flags, coverage
 within 2 points at both times, height and span within 5 mm, early
 drift within 2 mm and peak drive within 20% for a matched repeat.
+
+### F30c · 2026-12-12 · move yaw motors toward the elbow
+
+The 180 mm case clears the local hand yet contacts both free shafts
+during tilt. On the 120 mm beam move the two yaw motors 240 mm
+toward the elbow. Allow a 46 mm wide belt cover above the nominal
+30 mm square beam. Include that envelope in collisions and swept
+housing tests. Reassign 30 g of the original 190 g case allowance
+to the cover. Retain all F30a pilots and thresholds. Record the
+modeled pulley spacing, interference pairs, load levels and
+clearances. Keep the existing grip, diameter, paths and furniture.
+Follow with one separate approach for the sink. The projected
+upper-arm clearance at the mast is −0.93 mm near the 251 mm
+valve approach. With identical times, an approach at 271 mm
+predicts 7.97 mm. Repeat M for both hands with only this waypoint
+changed. Test the actual dynamic pose against a 5 mm mast margin.
+Measure all complete trials, including failures, before promotion.
