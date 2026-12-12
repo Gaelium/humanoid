@@ -201,6 +201,8 @@ def solve(c,row,capture=None):
         from .rim import Patch
         observed["rim"]={}
         patch=Patch(m,v,ceramic,observed["rim"])
+        if c.get("rim_bound"):
+            patch.guard(mon.audit if b.jaw_series else None)
     states={}
     peak_angle=peak_slide=impact=slip=0.
     acquired=False
@@ -292,6 +294,10 @@ def solve(c,row,capture=None):
         mj.mj_step(m,v)
         if guides:
             guides.observe(t)
+        if c.get("rim_bound"):
+            patch.watch(t,b.dt)
+            if observed["rim"]["contact_N"]>0.:
+                mon.events.setdefault("guide_clearance",t)
         if c.get("check_descent"):
             descent[name]=max(descent.get(name,0.),-min(v.qvel[down_axes]))
         if transfer and not landed and u>3 and abs(plate.xpos[2]-finish[2]-radius)<.012:

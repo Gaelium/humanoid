@@ -3,6 +3,24 @@ import mujoco as mj
 import numpy as np
 
 
+def projected(delta,axis,half,radius,height,witness):
+    """Cylinder to box separation lower bound in the box frame.
+
+    delta points from box to cylinder. The longitudinal axis is a unit
+    vector. Any witness, including an incorrect one, only suggests a
+    direction to test using analytic support functions.
+    """
+    d=delta-np.clip(delta,-half,half)
+    radial=d-axis*(axis@d)
+    normals=np.vstack((np.eye(3),axis,d,radial,witness))
+    lengths=np.linalg.norm(normals,axis=1)
+    normals=normals[lengths>1.e-9]/lengths[lengths>1.e-9,None]
+    axial=np.abs(normals@axis)
+    # Cross product avoids loss of significance close to the cylinder axis.
+    lateral=np.linalg.norm(np.cross(normals,axis),axis=1)
+    return float(np.max(np.abs(normals@delta)-np.abs(normals)@half-height*axial-radius*lateral))
+
+
 class Patch:
     def __init__(self,m,v,article,record):
         self.m=m
@@ -16,9 +34,40 @@ class Patch:
         self.limit_N=np.zeros((2,3))
         self.impulse=np.zeros((2,3))
         self.record=record
+        self.series=None
+        self.bound=False
         self.trace=[]
         record.update(normal_peak_N=self.limit_N,normal_impulse_Ns=self.impulse,
                       motion=self.trace,peak_at_s=None,displacement_mm=None,span_at_peak_mm=None)
+
+    def guard(self,audit=None):
+        self.guide=self.m.geom("bguide").id
+        if (self.m.geom_type[self.article]!=mj.mjtGeom.mjGEOM_CYLINDER or
+                self.m.geom_type[self.guide]!=mj.mjtGeom.mjGEOM_BOX):
+            raise ValueError("Unsupported guide or plate")
+        self.series=next((r for r in audit.readers if r.dof==self.m.joint("binput").dofadr[0]),None) if audit else None
+        self.witness=np.zeros(6)
+        self.bound=True
+        self.record.update(bound_mm=150.,bound_s=None,contact_mm=None,contact_N=0.,contact_ms=0.,
+                           contact_s=None,drive_source="spring" if audit else "actuator")
+
+    def watch(self,t,dt):
+        contact=self.v.contact
+        if not self.bound or self.guide not in contact.geom:
+            return
+        rec=self.record
+        total=0.
+        for i,(a,b) in enumerate(contact.geom):
+            if not ((a==self.article and b==self.guide) or (a==self.guide and b==self.article)):
+                continue
+            mj.mj_contactForce(self.m,self.v,i,self.wrench)
+            total+=self.wrench[0]
+            d=1000*contact.dist[i]
+            if rec["contact_mm"] is None or d<rec["contact_mm"]:
+                rec.update(contact_mm=d,contact_s=t)
+        if total>0.:
+            rec["contact_ms"]+=dt*1000
+            rec["contact_N"]=max(total,rec["contact_N"])
 
     def measure(self,t,dt):
         """Contact and closest distance in the full transfer, including withdrawal."""
@@ -28,9 +77,19 @@ class Patch:
             self.opening=[self.v.joint(k).qpos for k in ("bl","br")]
             self.drives=[self.v.actuator(k).force for k in ("bl","br")]
             rec.update(drive=[],guide_mm=150.,guide_s=None,guide_N=0.,guide_ms=0.)
-        gap=1000*mj.mj_geomDistance(self.m,self.v,self.article,self.guide,.15,None)
+        gap=1000*mj.mj_geomDistance(self.m,self.v,self.article,self.guide,.15,
+                                   self.witness if self.bound else None)
         if gap<rec["guide_mm"]:
             rec.update(guide_mm=gap,guide_s=t)
+        if self.bound:
+            mat=self.v.geom_xmat[self.guide].reshape(3,3).T
+            delta=mat@(self.v.geom_xpos[self.article]-self.v.geom_xpos[self.guide])
+            axis=mat@self.v.geom_xmat[self.article].reshape(3,3)[:,2]
+            radius,height,_=self.m.geom_size[self.article]
+            guess=mat@(self.witness[:3]-self.witness[3:]) if gap<150. else np.zeros(3)
+            bound=projected(delta,axis,self.m.geom_size[self.guide],radius,height,guess)
+            if bound*1000<rec["bound_mm"]:
+                rec.update(bound_mm=bound*1000,bound_s=t)
         save=round(t/dt)%20==0
         if gap<=0. or save:
             reaction=0.
@@ -49,9 +108,9 @@ class Patch:
                 rec["guide_ms"]+=1000*dt
                 rec["guide_N"]=max(rec["guide_N"],reaction)
             if save:
-                rec["drive"].append([t,gap,1000*sum(q[0] for q in self.opening),
-                                     *[f[0] for f in self.drives],*force])
-        return .001*gap
+                effort=[self.series.force]*2 if self.series else [f[0] for f in self.drives]
+                rec["drive"].append([t,gap,1000*sum(q[0] for q in self.opening),*effort,*force])
+        return bound if self.bound else .001*gap
 
     def sample(self,t,dt,origin,rotation,delta):
         forces=np.zeros((2,3))

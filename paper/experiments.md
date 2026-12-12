@@ -3876,3 +3876,30 @@ the highest working demand passing 12/12 and then highest passing
 rate. If no setting passes, diagnose the worst event. Repeat the
 selection at 0.25 ms against all F34a gates. Keep preliminary
 plots and mark controlled perturbations separately from holdouts.
+
+### F32i and F34c · 2026-12-12 · check physical clearances under load
+
+F32f returned one −79.97 mm guide clearance during a known
+contact on unload. Retain the original distance. Use an independent
+projection bound between a solid cylinder and the oriented guide
+box. For each tested axis subtract both support radii from the
+projected center separation. Include the raw witness direction
+only as another axis, the resulting distance still comes from the
+two analytic supports. A positive maximum certifies at least that
+much separation. Negative results require contact evidence. Record
+minimum actual solver contact distance and maximum normal load at
+the integrator rate. Compare with the 200 Hz bound. Repeat F32f
+case 16 with logging only and require identical slip, geometry and
+prior failure flags. The guide must remain ≥2 mm clear.
+
+If F34b refinement passes, repeat the ten F32a motions with the
+selected actuator using M1 and M6 at 0.50 ms. Match both the 104 mm
+R8 and 14 mm projection fingers on each. Budget an additional
+2 s at stationary pickups and releases except for the 5.5 s probe.
+Preserve original paths, appliance sequence, water and collision
+criteria, 150 s dishwasher cycle ceiling and all F34a gates.
+Log transmitted spring effort separately from external contact
+pressure. Inspect the first failures by stage. A light or heavy
+wet transfer also needs F32h refinement before qualification.
+This comparison probes the same mechanism from both mounted tool
+and loose-object starts. It cannot establish free home use.

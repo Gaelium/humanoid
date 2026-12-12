@@ -66,3 +66,38 @@ class CoupledJaw(unittest.TestCase):
             series.Spec("m1","linear",touch=.1)
         with self.assertRaises(ValueError):
             stand.build(dict(approaches()[0],linked=False))
+
+    def test_projection(self):
+        from robot.rim import projected
+        h=np.array([.009,.075,.026])
+        z=np.array([0.,0.,1.])
+        # A deliberately spurious 80 mm witness cannot increase the certified gap.
+        for axis in (z,-z):
+            for gap in (.012,-.00004):
+                for dr in (np.zeros(3),np.array([.032,-.08,.068])):
+                    radial=projected(np.array([.009+.135+gap,0.,0.]),axis,h,.135,.004,dr)
+                    axial=projected(np.array([0.,0.,.026+.004+gap]),axis,h,.135,.004,dr)
+                    self.assertAlmostEqual(radial,gap)
+                    self.assertAlmostEqual(axial,gap)
+        corner=np.array([.009+.10,.075+.10,0.])
+        self.assertAlmostEqual(projected(corner,z,h,.135,.004,z),np.sqrt(.02)-.135)
+
+    def test_patch_force(self):
+        from robot import cycle
+        from robot.rim import Patch
+        from scripts.series_arm import commands
+        c=list(commands())[8]
+        b,m,v,*_=cycle.build(c)
+        audit=series.Audit(b,v,{})
+        rec={}
+        p=Patch(m,v,m.geom("ceramic").id,rec)
+        p.guard(audit)
+        v.joint("binput").qpos[0]-=.1
+        audit.before()
+        mj.mj_step(m,v)
+        p.watch(0.,.0005)
+        p.measure(0.,.005)
+        self.assertEqual(rec["drive_source"],"spring")
+        self.assertAlmostEqual(rec["drive"][0][3],-1.4325)
+        self.assertIsNone(rec["contact_mm"])
+        self.assertGreater(rec["bound_mm"],2.)
