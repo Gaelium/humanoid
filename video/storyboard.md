@@ -60,3 +60,15 @@ release and drive enable under it, then cut to the [drop plot](../evidence/figur
 Contrast continued motion after a lost link with abrupt power loss.
 Use an explicit host simulation label. Price the added parts on screen.
 A physical close-up of the brake timing remains unavailable.
+
+F6 now has two [continuous originals and excerpts](edit.md). “Four
+millimeters sounds good until you look at the hem.” Freeze the first
+release at 13.5 s, show the [cross sections](../evidence/figures/fold.svg),
+then show the second hand motion through release, sweep and retreat.
+The two shots share the same mesh. End on the finer-grid failure.
+Keep “prepared flat towel, one fold” visible. Sorting and stacking are open.
+
+F8 uses a fixed three-quarter view plus a hand camera, with door angle,
+basket travel, dish height and pad contact indicators. Show a bar strike
+before the corrected transit, and both phases of the return. Label the
+hand-fitted sleeve and docked pose. Keep one-item cycles intact locally.

@@ -128,3 +128,14 @@ deceleration failed all eight first link-loss stops. Ordering the brake
 first cleared 12/12 in the new grid. A 70 ms brake still failed every hard
 trip there. Evaluate $63.03 in proposed additional parts against the drop
 and rotation limits. Host tests and proof loads cannot qualify machinery.
+
+### F6b–i. Fold shape and model resolution
+
+[The full sequence](../evidence/fold.md) identifies a failure beyond
+the pickup itself. At 9 × 7 nodes and 1 ms, the moving edge stayed
+75 mm above the board after a nominal release. Alignment had a 4.2 mm
+median error. Opening the hands before sweeping the edge cleared the
+board and alignment gates. At 11 × 9 nodes the crease moved, yielding
+79.1 mm median and 90.7 mm p90. The 8/9 mesh and placement result is a
+development grid with one material assumption. Keep the 11 × 9 failure
+in the [figure](../evidence/figures/fold.svg). Test shortening the carry.

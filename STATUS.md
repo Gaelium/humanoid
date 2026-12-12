@@ -198,3 +198,20 @@ progress are excluded from this count. Current and sampled peak 0.526 GB.
 79.474 GB normal room, 99.474 GB soft room. Drive free 316.97 GB.
 .venv 0.456 GB, .local 0.052 GB, evidence 0.011 GB and Git 0.005 GB.
 No cleanup. Three 107 s camera repeats reserve 0.170 GB.
+
+## M8a · towel release
+
+The [first sweep](design/towel.md) cleared the board and registration
+gates at 9 × 7. It passed 8/9 mesh and offset cases, with 79.1 mm median
+error on the 11 × 9 mesh. [F6](evidence/fold.md) includes all earlier
+failures. Shorter carry is under test. No stacked or spread articles.
+The two [originals](video/edit.md) match both sets of scored metrics.
+
+32 tests. 6,679 indexed records and 20 verified originals, 186.3 s local
+cut. Fine cloth case ran for about 900 s, up to 78.2 MiB per worker.
+Project 0.546 GB, sampled peak 0.554 GB, normal room 79.454 GB, soft room
+99.454 GB and drive free 316.95 GB. .venv 0.456 GB, .local 0.072 GB,
+evidence 0.011 GB. No cleanup. Next fixture grid estimate 0.051 GB.
+A terminated shell interrupted five trials each in three concurrent
+grids. All markers were retained. Resumption now reloads verified
+sources even after code changes and counts interruptions separately.

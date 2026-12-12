@@ -12,7 +12,7 @@ separate from bare tools. A stop, rescue or partial sequence is incomplete.
 | Dishwasher open, rack out, wet load, close | [F4](../evidence/dish.md) staged plate, rack fixed open, no door cycle | pending | pending | none |
 | Dishwasher open, unload, safe placement, close | [F4](../evidence/dish.md) staged plate to empty upright slot, no door cycle | pending | pending | none |
 | Sink wet grasp, wash, rinse, drain, place | pending | pending | pending | none |
-| Towels spread, fold, release, retreat, stack | [F6a](../evidence/runs/towel.0000.jsonl) slotted pickup, fold failed, flat start | pending | pending | none |
+| Towels spread, fold, release, retreat, stack | [F6](../evidence/fold.md) slotted board, one flat half-fold, displaced crease on fine mesh, no stack | pending | pending | none |
 | T-shirts spread, sleeves, folds, stack | pending | pending | pending | none |
 | Pants spread, align legs, folds, stack | pending | pending | pending | none |
 | Separate and spread crumpled articles and mixed piles | pending | pending | pending | none |

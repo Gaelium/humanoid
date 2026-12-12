@@ -130,3 +130,18 @@ for the invalid reaction estimate after the lift crash, the low-speed
 friction revision, applied proof loads and missing hardware. Cost
 update via [holding parts](../hardware/holding.csv) and
 `python -m scripts.bom`. Physical timing and brake footage are missing.
+
+### F6b–i · 54127ad, 82e6ade and 519e37d
+
+[All 57 scored towel attempts](fold.md) include the four F6a cases and
+four solver failures. [Cross sections](figures/fold.svg) come from the
+rounded final vertices. The metrics use unrounded data. Run
+`python -m scripts.fold_report`. [Setup](../design/towel.md).
+Matched 1 ms, 9 × 7 originals `foldfilm-0000-2286ee50` and
+`foldfilm-0001-e27224b2` replay the raised edge and open-pad sweep from
+`retimefold-0003-0202ddba` and `laydown-0002-c2de9fd2`. The first
+recording failed the board gate. The second passed. At 14.25 s the
+second inset shows the empty jaws at the end of the sweep. In these
+two originals “Retreat” includes any motion after jaw opening, and
+“Peak strain” is the spatial maximum at that frame. [Edit](../video/edit.md).
+The finer resolution failure `foldcheck-0006-6923cf31` has no clip.

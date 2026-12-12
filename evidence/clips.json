@@ -323,13 +323,49 @@
       "reel_in": 160.8,
       "reel_out": 166.8,
       "title": "More clearance"
+    },
+    {
+      "file": ".local/clips/foldfilm-0000.mp4",
+      "fps": 20,
+      "frames": 281,
+      "id": "foldfilm-0000-2286ee50",
+      "replay": false,
+      "seconds": 14.05,
+      "sha256": "a83d72e84060d0837aec9b59f48a8b5b72c546ae2d31347216b58e0b2f8e2c9c",
+      "trace": ".local/clips/foldfilm-0000.csv",
+      "trace_sha256": "fae981049c304f85381a6c7523a9214b807a62159c7b56a8d345f71f7305a771",
+      "matched": "retimefold-0003-0202ddba",
+      "source_in": 9.0,
+      "source_out": 14.0,
+      "outcome": "fail",
+      "reel_in": 169.8,
+      "reel_out": 174.8,
+      "title": "A raised hem"
+    },
+    {
+      "file": ".local/clips/foldfilm-0001.mp4",
+      "fps": 20,
+      "frames": 351,
+      "id": "foldfilm-0001-e27224b2",
+      "replay": false,
+      "seconds": 17.55,
+      "sha256": "a82d196cff234eeda75ab0b710fbf38723bba3b10d8a8fcfdf5e0c95827f340a",
+      "trace": ".local/clips/foldfilm-0001.csv",
+      "trace_sha256": "9809f5c7989a2a6f95bd31b9581e7d9475fae5777134c83dd8d4bd975da824ef",
+      "matched": "laydown-0002-c2de9fd2",
+      "source_in": 9.0,
+      "source_out": 17.5,
+      "outcome": "pass",
+      "reel_in": 177.8,
+      "reel_out": 186.3,
+      "title": "Sweep after release"
     }
   ],
   "reel": {
     "file": ".local/reel.mp4",
     "fps": 20,
-    "frames": 3336,
-    "seconds": 166.8,
-    "sha256": "7070414e3fdbf4f3d6bc2a5a5292da9cac4006d586589f6a2259e974dc96a593"
+    "frames": 3726,
+    "seconds": 186.3,
+    "sha256": "b7c2710d3eecf553da38942141d386a44f4de0a21bc518472cad9ca976f6a2ce"
   }
 }

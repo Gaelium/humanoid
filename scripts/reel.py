@@ -36,6 +36,8 @@ EDIT = [
     ("padfilm", 1, "Wrist pressure trim", "A 100 Hz force estimate corrects the lift height during the stroke."),
     ("padfilm", 2, "Forearm collision", "The pad avoids the cup, but the forearm catches it on the way past."),
     ("padfilm", 3, "More clearance", "A taller handle raises the forearm. The wrist takes more torque."),
+    ("foldfilm", 0, "A raised hem", "The median error was 4 mm. Part of the towel still stood upright."),
+    ("foldfilm", 1, "Sweep after release", "Both hands open before sweeping. This passed at 9 × 7, failed at 11 × 9."),
 ]
 
 # Seconds of true-speed motion to include in the cut. Preserve full sources.
@@ -44,7 +46,8 @@ CUTS = {
     ("dishfilm",2):(12.5,17.9), ("dishfilm",3):(12.5,17.9),
     ("dishfilm",4):(1.,6.),
     ("padfilm",0):(4.,8.), ("padfilm",1):(4.,8.),
-    ("padfilm",2):(15.,21.), ("padfilm",3):(15.,21.)
+    ("padfilm",2):(15.,21.), ("padfilm",3):(15.,21.),
+    ("foldfilm",0):(9.,14.), ("foldfilm",1):(9.,17.5)
 }
 
 

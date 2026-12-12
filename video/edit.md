@@ -24,6 +24,8 @@ No narration audio. Use the card text as draft narration.
 | 144.80–148.80 | padfilm-0001-947b78fc | 4.00–8.00 | pass | A 100 Hz force estimate corrects the lift height during the stroke. |
 | 151.80–157.80 | padfilm-0002-78ca9f2e | 15.00–21.00 | fail | The pad avoids the cup, but the forearm catches it on the way past. |
 | 160.80–166.80 | padfilm-0003-e6271da1 | 15.00–21.00 | pass | A taller handle raises the forearm. The wrist takes more torque. |
+| 169.80–174.80 | foldfilm-0000-2286ee50 | 9.00–14.00 | fail | The median error was 4 mm. Part of the towel still stood upright. |
+| 177.80–186.30 | foldfilm-0001-e27224b2 | 9.00–17.50 | pass | Both hands open before sweeping. This passed at 9 × 7, failed at 11 × 9. |
 
 See [local paths and digests](../evidence/clips.json). Regenerate individual clips
 with `python -m robot.run replay ID --capture` from the project root. Replays carry

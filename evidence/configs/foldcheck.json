@@ -1,0 +1,123 @@
+{
+  "batch": "foldcheck",
+  "code_sha256": "aeb30ad2865257850b1b02bc3e1b689c648fa17ba56257fccb94973883a011fd",
+  "environment": {
+    "lock": "2dc477df532886c63efe9698d10e840c9a8512123063e69a06f7919c71590c9c",
+    "mujoco": "3.3.7",
+    "numpy": "2.2.6",
+    "platform": "x86_64",
+    "python": "3.10.12"
+  },
+  "grid_order": [],
+  "revision": "519e37dc3f25c5b918e2296b0dd42b31a507a4ae",
+  "schema": 2,
+  "settings": {
+    "cases": [
+      {
+        "dt": 0.0025,
+        "dx": 0,
+        "dy": 0,
+        "mesh": [
+          7,
+          5
+        ]
+      },
+      {
+        "dt": 0.0025,
+        "dx": -0.005,
+        "dy": 0.005,
+        "mesh": [
+          7,
+          5
+        ]
+      },
+      {
+        "dt": 0.0025,
+        "dx": 0.005,
+        "dy": -0.005,
+        "mesh": [
+          7,
+          5
+        ]
+      },
+      {
+        "dt": 0.001,
+        "dx": 0,
+        "dy": 0,
+        "mesh": [
+          9,
+          7
+        ]
+      },
+      {
+        "dt": 0.001,
+        "dx": -0.005,
+        "dy": 0.005,
+        "mesh": [
+          9,
+          7
+        ]
+      },
+      {
+        "dt": 0.001,
+        "dx": 0.005,
+        "dy": -0.005,
+        "mesh": [
+          9,
+          7
+        ]
+      },
+      {
+        "dt": 0.001,
+        "mesh": [
+          11,
+          9
+        ]
+      },
+      {
+        "dt": 0.0005,
+        "mesh": [
+          9,
+          7
+        ]
+      },
+      {
+        "dt": 0.001,
+        "mesh": [
+          7,
+          5
+        ]
+      }
+    ],
+    "common": {
+      "bar": false,
+      "cloth_contact": 0.006,
+      "contact": 0.006,
+      "design": "belt",
+      "dt": 0.001,
+      "early": true,
+      "final_pitch": 1.35,
+      "final_x": 0.775,
+      "inset": 0.002,
+      "iterations": 12,
+      "laydown": "sweep",
+      "mesh": [
+        9,
+        7
+      ],
+      "mode": "M",
+      "model": "cloth",
+      "pitch": 1.62,
+      "probe": true,
+      "release": 0.104,
+      "rotate": true,
+      "slot": true,
+      "squeeze": 4.5,
+      "start_label": "Flat towel, open hands",
+      "target_x": 0.745,
+      "task": "towel",
+      "tempo": 1.08,
+      "young": 55000
+    }
+  }
+}
