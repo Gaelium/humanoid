@@ -2641,3 +2641,27 @@ record rail extension, rail velocity, plate lateral offset and
 vertical velocity after the integration step, in mm and mm/s.
 Select a candidate independently of the holdout and retest both
 disc sizes before relying on it.
+
+### F24b · 2026-12-12 · isolate transport and release
+
+In F24a on the smaller sheet, a vertical lift followed by transport
+moved the far end toward the start by about 50 mm on both flat
+and fixed-cylinder pairs. At 9.10 s the broad pair held the near
+end at x = 94.5 mm. By 10.10 s that end reached 163.5 mm after
+leaving contact. A pass on initial hold alone cannot predict a
+fold. Keep the 240 × 320 mm article, 1 mm edge inset, 10 mm
+mesh and all F24a outcome and guide speed screens.
+
+Repeat the flat, locked cylinders, R8 wide nose and compliant flat.
+Compare four successive configurations per shape. First reproduce
+F24a. Second, compensate for 56 of the initial 68 mm lift with
+inward hand translation during that lift and finish at the same
+target. Third, reduce open gap at release from 48 to 14 mm to
+limit wiping of deposited material. Fourth, additionally deposit
+24 mm short to test for excess travel on withdrawal. Keep both
+tips active with the same finite spring and drive. Plot the near
+and far edge positions over time. Store nine compact material
+sections under one hand, including approach, release and retreat.
+Score the same force, mesh, loss, overlap and placement gates even
+if the attempt has an apparent full fold. All are deterministic
+diagnostics. Preserve any control that fails to repeat.

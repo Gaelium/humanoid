@@ -80,6 +80,8 @@ class Score:
         self.retreat=0.
         self.peak=0.
         self.hem=[]
+        self.ends=[]
+        self.sections=[]
 
     def sample(self,t,x,p):
         dist=np.stack([distance(x,pose,tip) for pose,tip in zip(p,self.tips)])
@@ -112,8 +114,18 @@ class Score:
             self.hem.append([t,1000*span,supported,1000*hem[:,2].min()])
         count=round(t*100)
         if count%10==0 or abs(t-self.time["duration"])<1.e-6:
+            self.ends.append([t,*1000*x[-self.ny:].mean(axis=0)])
             self.trace.append([t,1000*centers[:,0].mean(),1000*centers[:,2].mean(),1000*hem[:,0].mean(),
                                1000*hem[:,2].mean(),1000*span,supported,1000*d.max(),fraction])
+
+        if self.c.get("profiles"):
+            w=self.time
+            times=(1.6,2.08,3.35,w["crest"],w["down"],w["release"]+.55,w["retreat"],w["retreat"]+.46,w["duration"])
+            if any(abs(t-u)<1.e-6 for u in times):
+                line=int(np.argmin(abs(self.x0[:self.ny,1]-centers[1,1])))
+                section=x[line::self.ny]
+                self.sections.append(dict(t=t,row=line,material_mm=np.round(1000*section,2),
+                                         tips_mm=np.round(1000*p[2:4,:3],2)))
 
     def result(self,s,hand,m,events):
         x=s.positions()
@@ -137,6 +149,8 @@ class Score:
                  roller_rad_s=peak[4],vertical_mm=peak[5]*1000,axial_mm=peak[6]*1000,
                  descent_m_s=peak[7],jaw_ground_m_s=peak[8],
                  useful_alignment=m["fold_mm"]<=15 and m["p90_mm"]<=30 and m["stationary_mm"]<=15)
+        if c.get("profiles"):
+            m.update(far_curve=self.ends,sections=self.sections)
         tests=[("lift",min(high[:2])<.04 or high[2]<.05),
                ("slide",min(patches)==0 or max(self.drift)>12.),
                ("release",self.retreat<.08),("settle",m["end_speed95_m_s"]>.05),

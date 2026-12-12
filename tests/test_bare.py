@@ -57,3 +57,17 @@ class FoldCheck(unittest.TestCase):
         self.assertEqual(placement(q,x,(11,5))["above"],0.)
         q[:,0]+=.05
         self.assertAlmostEqual(placement(q,x,(11,5))["stationary_mm"],50.)
+
+    def test_infeed_only_changes_the_transport(self):
+        from scripts.fold_feed import motions
+        for case in motions():
+            c=fold_settings()|case
+            w=times(c)
+            q=request(c,[0.,1.87,3.05,w["start"],w["down"],w["retreat"]])
+            x=q[:,:2,0].mean(axis=1)
+            a=-.119
+            b=a+c.get("feed",0.)
+            d=.120+c.get("exit_offset",0.)
+            np.testing.assert_allclose(x,[a,a,b,b,d,d])
+            self.assertAlmostEqual(q[-1,1,0]-q[-1,0,0]-2*tips(c)[0].support[0],c.get("release_gap",.048))
+            self.assertTrue(check(c)["feasible"])

@@ -30,13 +30,16 @@ def request(c,t):
     enter=blend(t,w["start"],w["crest"])
     exit_=blend(t,w["crest"],w["down"])
     spread=blend(t,3.14,3.78)
-    gap=opening*(1.-pinch)+c.get("minimum",.0008)*(pinch-release)+.048*release
+    gap=opening*(1.-pinch)+c.get("minimum",.0008)*(pinch-release)+c.get("release_gap",.048)*release
     effort=blend(t,1.55,1.75)-blend(t,w["release"]-.05,w["release"]+.04)
     spin=c.get("spin",5.)*(blend(t,.64,.84)-blend(t,1.52,1.71))
     spin-=c.get("backspin",0.)*(blend(t,w["release"],w["release"]+.1)-
                                 blend(t,w["release"]+.25,w["release"]+.35))
     sx=-length*.5+c["inset"]
     ex=length*.5+c.get("exit_offset",0.)
+    # Pay in part of the initially flat length while raising the edge.
+    # This leaves the requested final x independent of the lift compensation.
+    feed=c.get("feed",0.)*lift*(1.-fold)
     peak=c.get("height",length*.44)
     high=c.get("release_height",.018)
     arc=.068*lift+(peak-.068)*enter+(high-peak)*exit_+.103*leave
@@ -44,7 +47,7 @@ def request(c,t):
     claws=tips(c)
     for hand in (1,-1):
         for sign,tip in zip((-1,1),claws):
-            x=sx+(ex-sx)*fold+sign*(gap*.5+tip.support[0])
+            x=sx+(ex-sx)*fold+feed+sign*(gap*.5+tip.support[0])
             y=hand*(span+c.get("splay",.0005)*spread)
             z=2*c["radius"]+tip.support[2]+(.02*(1.-approach)-c.get("preload",1.8)/tip.kz*approach)*(1.-lift)+arc
             close=sign*c.get("squeeze",2.3)*effort
