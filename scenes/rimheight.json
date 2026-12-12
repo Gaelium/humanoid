@@ -1,0 +1,46 @@
+{
+  "common": {
+    "model": "cycle",
+    "design": "belt",
+    "mode": "M",
+    "start_label": "Closed door, manual sleeve, one plate",
+    "extension": true,
+    "extra": 0.003,
+    "latch": 12,
+    "spring": 10,
+    "clearbar": true,
+    "stop": 0.014,
+    "lip": 0.024
+  },
+  "grid": {
+    "task": [
+      "load",
+      "unload"
+    ],
+    "mu": [
+      0.3,
+      0.15
+    ],
+    "drag": [
+      4,
+      8,
+      16
+    ],
+    "saddle": [
+      0,
+      0.18
+    ]
+  },
+  "cases": [
+    {
+      "mass": 0.25,
+      "radius": 0.11,
+      "thickness": 0.01
+    },
+    {
+      "mass": 0.6,
+      "radius": 0.12,
+      "thickness": 0.012
+    }
+  ]
+}

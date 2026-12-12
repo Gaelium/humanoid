@@ -72,3 +72,9 @@ F8 uses a fixed three-quarter view plus a hand camera, with door angle,
 basket travel, dish height and pad contact indicators. Show a bar strike
 before the corrected transit, and both phases of the return. Label the
 hand-fitted sleeve and docked pose. Keep one-item cycles intact locally.
+
+F9 starts with both hands empty. Keep the two spring rails in profile
+during entry and show the normal forces on each side, then the separate
+rinse envelope. Mark both coverage estimates as proxies. “Only pressure
+and motion are modeled. The rinse starts open.” Include the vertical
+drain dwell and retreat. Water, soil and hygiene need bench evidence.

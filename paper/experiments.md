@@ -867,3 +867,25 @@ cross-reference ID. Verify the asset digests and all non-support
 measurements against the originals. Counts describe corrections of
 the same trials. Do not double the sample size. Leave any legible
 fault or acquisition mark in the original clips and annotate corrections.
+
+### F8g · 2026-12-12, wet rim clearance
+
+The V-shaped tray removed both sampled support gaps. The 250 g case at
+16 N and μ = 0.30 now records palm contact at 57.135 s. Raise the
+pinch center from 19 to 24 mm above the top edge on both the flat and
+V trays. This leaves 28 mm nominal jaw overlap. Keep both arm bodies
+and the bar clearance move. Compare at every F8d grid point. Look for
+a cost in slip or an impact caused by the shallower grasp.
+
+### F9b · 2026-12-12, slip decomposition and measurement frequency
+
+The first four exploratory integrations had two slip flags (both at
+μ = 0.15) and a 5 ms sampled brush peak near the 15 N ceiling. Before
+the scored set, check every physics step for peak pressure, also keep
+the original 5 ms indicator and the timing of the largest change in
+the material point at the jaw. Measure translation and yaw effects.
+Change the location of the top pinch to +24 mm as in F8g and compare
+700 versus 450 N/m on the rails at both lip positions with identical
+contact settings. Test the 2 × 2 × 2 × 2 grid with both discs, both
+frictions, both spring rates and both grips. Retain the exact first
+four cases with the additional metrics. Keep the original criteria.

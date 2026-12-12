@@ -1,0 +1,38 @@
+import json
+import unittest
+
+import mujoco as mj
+import numpy as np
+
+from robot import sink
+from robot.ledger import ROOT
+from robot.run import expand
+
+
+class SinkTest(unittest.TestCase):
+    def test_rails_are_passive_and_clear_at_rest(self):
+        for c in expand(json.loads((ROOT/"scenes/sinkgrid.json").read_text())):
+            b,m,v,xml,path,when=sink.build(c)
+            self.assertEqual(len(b.arms),2)
+            self.assertTrue(all(a==m.geom("floor").id for a,g in v.contact.geom))
+            self.assertEqual(m.joint("plate").type[0],mj.mjtJoint.mjJNT_FREE)
+            self.assertGreaterEqual(when["drain_end"]-when["drain"],1)
+            self.assertAlmostEqual(path.at(1.5)[0][2],sink.DIRTY[2]+2*c["radius"]+c["lip"])
+            for name in ["plate","rail1","rail-1"]:
+                self.assertNotIn(m.joint(name).id,m.actuator_trnid[:,0])
+            for name in ["rail1","rail-1"]:
+                self.assertEqual(m.jnt_stiffness[m.joint(name).id],c["spring"])
+                self.assertEqual(m.joint(name).type[0],mj.mjtJoint.mjJNT_SLIDE)
+
+    def test_scoring_requires_pressure_motion_and_separate_dwell(self):
+        r=sink.Exposure(.11)
+        for pos in np.linspace(-.11,.11,120):
+            r.sample(sink.RAIL+[0,0,pos],np.eye(3),[.6,3.],.005,"wash")
+        (a,b),wet=r.score()
+        self.assertEqual(a,0.)
+        self.assertGreater(b,.80)
+        self.assertEqual(wet,0.)
+        for _ in range(20):
+            r.sample(sink.RINSE,np.eye(3),[0,0],.005,"rinse")
+        self.assertGreater(r.score()[1],.1)
+        self.assertLess(r.score()[1],.3)

@@ -1,0 +1,300 @@
+"""Contact wash between passive sprung rails, geometric rinse and separate drain tray."""
+import math
+
+import numpy as np
+import mujoco as mj
+
+from . import dish
+from .ledger import digest
+from .machine import Build, DESIGNS, Servo, vec, METAL, DARK, GREEN
+from .monitor import Monitor
+from .path import Path
+
+DIRTY = np.array([.520, .28,.82])
+CLEAN = np.array([.520,-.28,.82])
+RAIL = np.array([.665,0,.78])
+RINSE = np.array([.400,0,.78])
+PARK = np.array([.19,.195,.66,0,-1.36,0])
+BRUSH_RADIUS = .013
+LENGTH = .123
+PAD_LIP = .019
+
+
+def trajectory(c):
+    r=c["radius"]
+    lip=c.get("lip",PAD_LIP)
+    z=2*r+lip
+    rows=[[0,*(DIRTY+[0,0,z+.08])],[1.,*(DIRTY+[0,0,z])],[1.50,*(DIRTY+[0,0,z])]]
+    when={}
+    def move(dt,target,name=None):
+        rows.append([round(rows[-1][0]+dt,6),*target])
+        if name:
+            when[name]=rows[-1][0]
+    lift=DIRTY[2]+z+.148
+    move(1.95,[DIRTY[0],DIRTY[1],lift],"lift")
+    move(3.25,[RAIL[0],0,lift])
+    upper=RAIL+[0,0,.04+z]
+    lower=RAIL+[0,0,lip+c.get("top_gap",.070)]
+    move(1.8,upper,"wash")
+    for _ in range(c.get("cycles",2)):
+        move(2.86,lower)
+        move(2.86,upper)
+    when["wash_end"]=rows[-1][0]
+    move(1.8,[RAIL[0],0,lift])
+    move(2.8,[RINSE[0],0,lift])
+    move(1.8,RINSE+[0,0,z+.04],"rinse")
+    move(3.05,RINSE+[0,0,lip+.044])
+    move(3.05,RINSE+[0,0,z+.04],"drain")
+    move(1.2,RINSE+[0,0,z+.04],"drain_end")
+    move(1.8,[RINSE[0],0,lift])
+    move(3.2,[CLEAN[0],CLEAN[1],lift],"lower")
+    move(2.,CLEAN+[0,0,z])
+    move(.19,CLEAN+[0,0,z],"release")
+    move(.36,CLEAN+[0,0,z])
+    move(1.42,CLEAN+[0,0,z+.112])
+    move(.50,CLEAN+[0,0,z+.112])
+    return Path(rows),when
+
+
+def basin(c):
+    # All wet-side furniture is stationary. The brush geoms alone slide outwards.
+    parts=[]
+    for name,xyz,size in [
+        ("basin",(.565,0,.493),(.31,.157,.012)),
+        ("front",(.266,0,.649),(.011,.157,.144)),
+        ("back",(.864,0,.649),(.011,.157,.144)),
+        ("near",(.565,-.149,.649),(.29,.008,.144)),
+        ("far",(.565,.149,.649),(.29,.008,.144)),
+        ("dirtybase",(.520,.28,.389),(.155,.121,.389)),
+        ("drybase",(.520,-.28,.389),(.155,.121,.389))]:
+        parts.append(f'<geom type="box" name="{name}" pos="{vec(xyz)}" size="{vec(size)}" rgba=".35 .50 .57 1"/>')
+    for side in (1,-1):
+        name="rail"+str(side)
+        gap=c.get("gap",.004)
+        face=side*(BRUSH_RADIUS+gap/2)
+        rate=c.get("spring",700.)
+        parts.append(f"""
+          <body name="{name}" pos="{vec(RAIL+[0,face,0])}">
+            <joint name="{name}" type="slide" axis="0 {side} 0" range="0 .032"
+                   stiffness="{rate}" damping="4" frictionloss=".04"/>
+            <geom name="{name}" type="capsule" size="{BRUSH_RADIUS}" mass=".073"
+                  fromto="{-LENGTH} 0 0 {LENGTH} 0 0" priority="4"
+                  friction="{c.get('drag',.24)} .0004 .0001" condim="3" rgba=".12 .65 .58 1"/>
+            <geom name="slider{side}" type="box" size=".125 .006 .011" mass=".038"
+                  pos="0 {side*.018} 0" rgba="{DARK}"/>
+          </body>
+          <geom name="mount{side}" type="box" size=".135 .029 .020" pos=".665 {side*.111} .78" rgba="{METAL}"/>
+          <geom name="spray{side}" type="box" size=".089 .021 .014" pos=".4 {side*.118} .79" rgba="{GREEN}"/>
+          <geom name="fan{side}" type="box" size=".124 .048 .016" pos=".4 {side*.049} .78"
+                contype="0" conaffinity="0" rgba=".22 .7 .98 .22"/>
+        """)
+    return "".join(parts)
+
+
+def build(c):
+    path,when=trajectory(c)
+    b=Build(DESIGNS[c["design"]],c.get("dt",.001),c.get("contact",.005))
+    b.flags='<flag multiccd="enable"/>'
+    b.base([(1,PARK),(-1,[*path.at(0)[0],0.,0.,0.])],.064)
+    for tag in "ab":
+        b.equalities.append(f'<joint joint1="{tag}l" joint2="{tag}r" polycoef="0 1 0 0 0" solref=".003 1" solimp=".94 .99 .001"/>')
+    xyz=DIRTY+[c.get("dx",0),c.get("dy",0),c["radius"]+.00025]
+    b.bodies.extend((basin(c),dish.saddle("dirty",DIRTY),dish.saddle("dry",CLEAN)))
+    b.bodies.append(f"""
+      <body name="dish" pos="{vec(xyz)}">
+        <freejoint name="plate"/>
+        <geom name="ceramic" type="cylinder" size="{c['radius']} {c['thickness']/2}" euler="1.5707963268 0 0"
+           mass="{c['mass']}" priority="3" condim="4" friction="{c['mu']} .002 .0001" rgba=".94 .73 .4 1"/>
+      </body>""")
+    m,v,xml=b.create()
+    return b,m,v,xml,path,when
+
+
+def disc_grid(radius):
+    extent=int(round(radius/.005))
+    flat=np.arange(-extent,extent+1)*.005
+    x,z=np.meshgrid(flat,flat)
+    ok=(x*x+z*z)<=radius**2+1e-10
+    return np.column_stack([x[ok],np.zeros(ok.sum()),z[ok]])
+
+
+class Exposure:
+    """Upper bound on possible bristle path and spray dwell, on the actual plate pose."""
+    def __init__(self,r):
+        self.cells=disc_grid(r)
+        self.wash=np.zeros((2,len(self.cells)))
+        self.rinse=np.zeros(len(self.cells))
+        self.r=r
+        self.previous=None
+
+    def score(self):
+        return (np.mean(self.wash>=.020,axis=1),np.mean(self.rinse>=.050))
+
+    def sample(self,xyz,rotation,load,dt,active):
+        coords=self.cells@rotation.T+xyz
+        x,y,z=coords.T
+        if active=="wash" and self.previous is not None:
+            # Relative motion in the plane of the brush. Both shoes translate only in y.
+            travel=np.hypot(x-self.previous[:,0],z-self.previous[:,2])
+            possible=(abs(x-RAIL[0])<=LENGTH)&(abs(z-RAIL[2])<=BRUSH_RADIUS)
+            for i,f in enumerate(load):
+                if 1.<=f<=8.:
+                    self.wash[i,possible]+=travel[possible]
+        if active=="rinse":
+            # Omit the region obscured by the gripper and assume symmetric fans.
+            shield=(abs(self.cells[:,0])<.035)&(self.cells[:,2]>self.r-.04)
+            self.rinse[(abs(x-RINSE[0])<=.124)&(abs(z-RINSE[2])<=.016)&(abs(y)<.070)&~shield]+=dt
+        self.previous=coords
+
+
+def phase(t,when):
+    for key,label in (("lift","Pick up"),("wash","Enter basin"),("wash_end","wash"),
+                      ("rinse","Reposition"),("drain","rinse"),("drain_end","Drain"),
+                      ("lower","Transfer"),("release","Place")):
+        if t<when[key]:
+            return label
+    return "Release" if t<when["release"]+.45 else "Retreat"
+
+
+def solve(c,row,capture=None):
+    b,m,v,xml,path,when=build(c)
+    row["assets_sha256"]=digest(xml.encode())
+    servo=Servo(b,m,v)
+    mon=Monitor(b,m,v,servo)
+    plate=v.body("dish")
+    tcp=v.site("btcp").xpos
+    pads={m.geom("b"+k+"pad").id for k in "lr"}
+    item=m.geom("ceramic").id
+    shoes={m.geom(f"rail{s}").id:i for i,s in enumerate((1,-1))}
+    target={m.geom("dryv"+str(s)).id for s in (1,-1)}
+    allowed={(p,item) for p in pads}
+    radius=c["radius"]
+    seen=Exposure(radius)
+    now=None
+    n=round(.005/b.dt)
+    wrench=np.zeros(6)
+    grip=landed=False
+    peaks=np.zeros(2)
+    fast=np.zeros(2)
+    peak_t=np.zeros(2)
+    relative=np.zeros(3)
+    slip_at=0.
+    slip_pose=np.zeros(3)
+    lift=slip=peak_tilt=impact=0.
+    frame=0
+    contact_samples=np.zeros(2)
+    level_samples=np.zeros(2)
+    wet=0
+    gap=0
+    peak_drain=0
+    stage=None
+    first_other=None
+    def brush_forces():
+        forces=np.zeros(2)
+        for j,(a,g) in enumerate(v.contact.geom):
+            if a==item or g==item:
+                other=g if a==item else a
+                if other in shoes:
+                    mj.mj_contactForce(m,v,j,wrench)
+                    forces[shoes[other]]+=wrench[0]
+        return forces
+    for i in range(round(path.duration/b.dt)):
+        t=i*b.dt
+        if t+1e-7>=servo.next:
+            xyz=path.at(t)[0]
+            drive=np.clip(1200*(.032-v.qpos[servo.gap_q]),-12.,12.)
+            if 1.05<=t<when["release"]:
+                drive[2:]=-min(1.,.15+(t-1.05)/.22)*b.d.squeeze
+            servo.drive([PARK,[*xyz,0,0,0]],close=drive)
+        incoming=abs(v.joint("plate").qvel[2])
+        mj.mj_step(m,v)
+        if t>=when["lower"] and not landed:
+            if any((a==item and g in target) or (g==item and a in target) for a,g in v.contact.geom):
+                landed=True
+                impact=incoming
+        if when["wash"]-.3<=t<=when["wash_end"]+.3:
+            loads=brush_forces()
+            peak_t[loads>fast]=t
+            fast=np.maximum(fast,loads)
+        if i%n:
+            continue
+        if v.time<t or not np.all(np.isfinite(v.qpos)):
+            row.update(outcome="fail",cause="simulation",events=["solver"],metrics=dict(instability_s=t))
+            return
+        stage=phase(t,when)
+        pairs=mon.sample(t,n*b.dt,allowed)
+        forces=np.zeros(2)
+        others=set()
+        held=set()
+        for j,(a,g) in enumerate(pairs):
+            if a!=item and g!=item:
+                continue
+            other=a if g==item else g
+            if other in shoes:
+                mj.mj_contactForce(m,v,j,wrench)
+                forces[shoes[other]]+=wrench[0]
+            elif other in pads:
+                held.add(other)
+            else:
+                others.add(other)
+        rot=plate.xmat.reshape(3,3)
+        xyz=plate.xpos
+        seated=bool(others&target)
+        tilt=math.degrees(math.acos(min(1.,abs(rot[1,1]))))
+        peak_tilt=max(peak_tilt,tilt)
+        mon.flag("tilt",peak_tilt>10)
+        if 1.40<=t<=1.5:
+            grip|=len(held)==2
+            now=rot.T@(tcp-xyz)
+        elif 1.5<t<when["release"]:
+            mon.flag("grip",len(held)!=2,.05)
+            relative=rot.T@(tcp-xyz)-now
+            if np.linalg.norm(relative)>slip:
+                slip=np.linalg.norm(relative)
+                slip_pose=relative.copy()
+                slip_at=t
+            mon.flag("slip",slip>.010)
+            if when["lift"]<=t<when["lift"]+.05:
+                lift=max(lift,xyz[2]-radius-DIRTY[2])
+            if when["lift"]<=t<when["lower"]:
+                mon.flag("support",bool(others))
+                if others and first_other is None:
+                    first_other=[m.geom(tag).name for tag in sorted(others)]
+        peaks=np.maximum(peaks,forces)
+        mon.flag("brush_peak",max(np.max(peaks),np.max(fast))>15)
+        if stage=="wash":
+            level_samples+=(forces>=1)&(forces<=8)
+            contact_samples+=forces>0.
+            wet+=1
+        if stage in ("wash","rinse"):
+            seen.sample(xyz,rot,forces,n*b.dt,stage)
+        if stage=="Drain":
+            peak_drain=max(peak_drain,abs(v.joint("plate").qvel[2]))
+        if path.duration-.25<t:
+            delta=abs(xyz-CLEAN-[0,0,radius])
+            clearance=np.linalg.norm(tcp-xyz)-radius
+            gap+=int(not seated)
+            mon.flag("placement",not seated or tilt>6 or np.any(delta>[.015,.008,.006]))
+            mon.flag("retreat",bool(held) or clearance<.08)
+        if capture and t+1e-6>=frame/capture.fps:
+            from .film import camera
+            brush,covered=seen.score()
+            cams=[camera((.485,0,.835),1.98,129,-26),camera(xyz,.66,128,-16)]
+            capture.frame(m,v,t,dict(front=forces[0],rear=forces[1],wash=min(brush)*100,
+                          rinse=covered*100,slip=slip*1000,x=xyz[0],y=xyz[1],z=xyz[2]),
+                    cams,[("Front rail","front","N",15),("Back rail","rear","N",15),
+                     ("Brush proxy","wash","%",None),("Rinse proxy","rinse","%",None)],stage.capitalize())
+            frame+=1
+    ratio=2*b.d.squeeze*c["mu"]/(c["mass"]*9.81)
+    brush,covered=seen.score()
+    for k,flag in (("acquire",not grip),("lift",lift<.13),("wash",min(brush)<.75),
+                   ("rinse",covered<.8),("drain",peak_drain>.02),("impact",not landed or impact>.12),
+                   ("retention",ratio<1.5)):
+        mon.flag(k,flag)
+    mon.finish(row,dict(acquired=grip,lift_mm=lift*1000,slip_mm=slip*1000,peak_tilt_deg=peak_tilt,
+               impact_mps=impact,tilt_deg=tilt,placed=seated,final_mm=delta*1000,
+               placement_gap_samples=gap,retreat_mm=clearance*1000,grip_ratio=ratio,
+               wash=brush,rinse=covered,brush_peak_N=np.maximum(peaks,fast),
+               brush_sampled_N=peaks,brush_peak_s=peak_t,slip_s=slip_at,slip_vector_mm=slip_pose*1000,brush_contact=contact_samples/max(1,wet),
+               pressure_fraction=level_samples/max(1,wet),drain_mps=peak_drain,unintended=first_other,
+               duration_s=path.duration,cell_count=len(seen.cells)))

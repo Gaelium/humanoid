@@ -51,7 +51,7 @@ def reconnect(start,end,via):
 
 
 def program(c):
-    k=dict(c,lip=.019,tray=.85,tray_x=.43,x=.68)
+    k=dict(c,lip=c.get("lip",.019),tray=.85,tray_x=.43,x=.68)
     path,release,source,finish,tray,rack=dish.trajectory(k)
     main=[]
     for name in STAGES:
