@@ -971,3 +971,20 @@ the button within one second of the end. Require ≤0.5 mm residual travel
 and a 15 N peak button force limit. A rinse cell cannot accrue dwell when
 the valve is closed. Check both masses and both friction values, then
 0.5 ms sensitivity. A colored fan represents geometry only.
+
+### F6k · 2026-12-12, transfer of the first fine-grid pass
+
+The first passing 11 × 9 trajectory in F6j used 715 mm carry and 84 mm
+release. Repeat on the 7 × 5 and 9 × 7 meshes at 2.5 and 1 ms respectively,
+with the same three offsets per mesh as in F6i. Keep the prior sweep
+and postures and report any regression. This secondary comparison uses
+the first completed passing variant. Report all remaining F6j rows.
+
+### F9f · 2026-12-12, approach the button from the side
+
+In four development trials the valve opened throughout rinse and
+closed afterward, but a finger swept into the front basin wall as the
+wrist turned. Include all four original routes at 1 ms. Move to
+y = 285 mm before rotating, then reverse the sequence on withdrawal.
+Retest all four with each of the two integration steps. No changes
+to release timing or permitted contacts.

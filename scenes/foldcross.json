@@ -1,0 +1,88 @@
+{
+  "common": {
+    "model": "cloth",
+    "task": "towel",
+    "design": "belt",
+    "mode": "M",
+    "start_label": "Flat towel, open hands",
+    "rotate": true,
+    "slot": true,
+    "probe": true,
+    "mesh": [
+      9,
+      7
+    ],
+    "dt": 0.001,
+    "contact": 0.006,
+    "cloth_contact": 0.006,
+    "iterations": 12,
+    "early": true,
+    "squeeze": 4.5,
+    "young": 55000,
+    "release": 0.084,
+    "target_x": 0.715,
+    "inset": 0.002,
+    "tempo": 1.08,
+    "pitch": 1.62,
+    "bar": false,
+    "laydown": "sweep",
+    "final_pitch": 1.35,
+    "final_x": 0.775
+  },
+  "cases": [
+    {
+      "dt": 0.0025,
+      "mesh": [
+        7,
+        5
+      ],
+      "dx": 0,
+      "dy": 0
+    },
+    {
+      "dt": 0.0025,
+      "mesh": [
+        7,
+        5
+      ],
+      "dx": -0.005,
+      "dy": 0.005
+    },
+    {
+      "dt": 0.0025,
+      "mesh": [
+        7,
+        5
+      ],
+      "dx": 0.005,
+      "dy": -0.005
+    },
+    {
+      "dt": 0.001,
+      "mesh": [
+        9,
+        7
+      ],
+      "dx": 0,
+      "dy": 0
+    },
+    {
+      "dt": 0.001,
+      "mesh": [
+        9,
+        7
+      ],
+      "dx": -0.005,
+      "dy": 0.005
+    },
+    {
+      "dt": 0.001,
+      "mesh": [
+        9,
+        7
+      ],
+      "dx": 0.005,
+      "dy": -0.005
+    }
+  ]
+}

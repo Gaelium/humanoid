@@ -96,7 +96,28 @@ def basin(c):
           <geom name="fan{side}" type="box" size=".124 .048 .016" pos=".4 {side*.049} .78"
                 contype="0" conaffinity="0" rgba=".22 .7 .98 .22"/>
         """)
+    if c.get("valve"):
+        parts.append(f"""
+          <geom name="housing" type="box" size=".011 .063 .045" pos=".353 .285 .684" rgba="{DARK}"/>
+          <body name="valve" pos=".324 .285 .684">
+            <joint name="stem" type="slide" axis="1 0 0" range="0 .008" stiffness="900"
+                   damping="7" frictionloss=".2" solreflimit=".004 1"/>
+            <geom name="button" type="box" mass=".067" size=".006 .059 .034"
+                  friction=".28 .001 .0001" rgba=".09 .59 .84 1"/>
+          </body>""")
     return "".join(parts)
+
+
+def valve_motion(c,when):
+    pre=[.251,.285,.684,0.,0.,0.]
+    push=[.318-.029+c.get("press",.011),.285,.684,0.,0.,0.]
+    t=when["rinse"]
+    end=when["drain"]
+    side=[.19,.285,.66,0.,-1.36,0.]
+    before=[[t-3.5,*side]] if c.get("sidebar") else []
+    after=[[end+3.1,*side]] if c.get("sidebar") else []
+    return Path([[0,*PARK],[t-4.8,*PARK],*before,[t-1.45,*pre],[t-.35,*push],
+                 [end+.03,*push],[end+1.05,*pre],*after,[end+4.4,*PARK]])
 
 
 def build(c):
@@ -177,6 +198,17 @@ def solve(c,row,capture=None):
     shoes={m.geom(f"rail{s}").id:i for i,s in enumerate((1,-1))}
     target={m.geom("dryv"+str(s)).id for s in (1,-1)}
     allowed={(p,item) for p in pads}
+    valve=c.get("valve",False)
+    flow_samples=rinse_samples=0
+    peak_button=peak_press=late_press=0.
+    open_flow=not valve
+    if valve:
+        button=m.geom("button").id
+        joints=v.joint("stem")
+        left={m.geom("a"+k+"pad").id for k in "lr"}
+        allowed.update((p,button) for p in left)
+        stream=valve_motion(c,when)
+        fans=[m.geom(f"fan{s}") for s in (1,-1)]
     radius=c["radius"]
     seen=Exposure(radius)
     now=None
@@ -215,7 +247,8 @@ def solve(c,row,capture=None):
             drive=np.clip(1200*(.032-v.qpos[servo.gap_q]),-12.,12.)
             if 1.05<=t<when["release"]:
                 drive[2:]=-min(1.,.15+(t-1.05)/.22)*b.d.squeeze
-            servo.drive([PARK,[*xyz,0,0,0]],close=drive)
+            spare=stream.at(t)[0] if valve else PARK
+            servo.drive([spare,[*xyz,0,0,0]],close=drive)
         incoming=abs(v.joint("plate").qvel[2])
         mj.mj_step(m,v)
         if t>=when["lower"] and not landed:
@@ -224,6 +257,19 @@ def solve(c,row,capture=None):
                 impact=incoming
         if 1.50<t<when["release"]:
             peak_descent=max(peak_descent,-v.joint("blift").qvel[0])
+        if valve:
+            press=joints.qpos[0]
+            peak_press=max(peak_press,press)
+            open_flow=press>=.003
+            if t>=when["drain"]+1.:
+                late_press=max(late_press,press)
+            button_load=0.
+            if when["rinse"]-4.8<=t<=when["drain"]+4.4:
+                for j,(a,g) in enumerate(v.contact.geom):
+                    if button in (a,g):
+                        mj.mj_contactForce(m,v,j,wrench)
+                        button_load+=wrench[0]
+            peak_button=max(peak_button,button_load)
         loads=brush_forces()
         peak_t[loads>fast]=t
         fast=np.maximum(fast,loads)
@@ -277,7 +323,10 @@ def solve(c,row,capture=None):
             level_samples+=(forces>=1)&(forces<=8)
             contact_samples+=forces>0.
             wet+=1
-        if stage in ("wash","rinse"):
+        if stage=="rinse":
+            rinse_samples+=1
+            flow_samples+=int(open_flow)
+        if stage=="wash" or (stage=="rinse" and open_flow):
             seen.sample(xyz,rot,forces,n*b.dt,stage)
         if stage=="Drain":
             peak_drain=max(peak_drain,abs(v.joint("plate").qvel[2]))
@@ -290,12 +339,20 @@ def solve(c,row,capture=None):
         if capture and t+1e-6>=frame/capture.fps:
             from .film import camera
             brush,covered=seen.score()
-            cams=[camera((.485,0,.835),1.98,129,-26),camera(xyz,.66,128,-16)]
-            capture.frame(m,v,t,dict(front=forces[0],rear=forces[1],wash=min(brush)*100,
+            if valve:
+                for fan in fans:
+                    fan.rgba[3]=.22 if open_flow else 0.
+            focus=v.site("atcp").xpos if valve and when["rinse"]-1.7<t<when["rinse"]+.9 else xyz
+            cams=[camera((.485,0,.835),1.98,129,-26),camera(focus,.66,128,-16)]
+            capture.frame(m,v,t,dict(valve_mm=joints.qpos[0]*1000 if valve else 0.,front=forces[0],rear=forces[1],wash=min(brush)*100,
                           rinse=covered*100,slip=slip*1000,x=xyz[0],y=xyz[1],z=xyz[2]),
                     cams,[("Front rail","front","N",15),("Back rail","rear","N",15),
                      ("Brush proxy","wash","%",None),("Rinse proxy","rinse","%",None)],stage.capitalize())
             frame+=1
+    if valve:
+        mon.flag("flow",flow_samples<.99*rinse_samples)
+        mon.flag("closed",late_press>.0005)
+        mon.flag("button_peak",peak_button>15)
     if c.get("descent"):
         mon.flag("descent",peak_descent>.12)
     ratio=2*b.d.squeeze*c["mu"]/(c["mass"]*9.81)
@@ -304,7 +361,8 @@ def solve(c,row,capture=None):
                    ("rinse",covered<.8),("drain",peak_drain>.02),("impact",not landed or impact>.12),
                    ("retention",ratio<1.5)):
         mon.flag(k,flag)
-    mon.finish(row,dict(acquired=grip,lift_mm=lift*1000,slip_mm=slip*1000,peak_tilt_deg=peak_tilt,
+    mon.finish(row,dict(valve=valve,flow=flow_samples/max(1,rinse_samples),peak_press_mm=peak_press*1000,
+               late_press_mm=late_press*1000,button_N=peak_button,acquired=grip,lift_mm=lift*1000,slip_mm=slip*1000,peak_tilt_deg=peak_tilt,
                impact_mps=impact,tilt_deg=tilt,placed=seated,final_mm=delta*1000,
                placement_gap_samples=gap,retreat_mm=clearance*1000,grip_ratio=ratio,
                wash=brush,rinse=covered,brush_peak_N=np.maximum(peaks,fast),

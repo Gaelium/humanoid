@@ -49,3 +49,16 @@ class SinkTest(unittest.TestCase):
         self.assertAlmostEqual(sink.drain_tray(c)[2],.788)
         self.assertAlmostEqual(path.at(when["release"])[0][2],.788+.24+.032)
         self.assertAlmostEqual(m.geom("drybase").pos[2]+m.geom("drybase").size[2],.788-.042)
+
+    def test_valve_travel_is_passive_and_normally_closed(self):
+        c=expand(json.loads((ROOT/"scenes/rinsevalve.json").read_text()))[0]
+        b,m,v,xml,path,when=sink.build(c)
+        self.assertNotIn(m.joint("stem").id,m.actuator_trnid[:,0])
+        self.assertAlmostEqual(v.joint("stem").qpos[0],0.)
+        self.assertEqual(m.jnt_stiffness[m.joint("stem").id],900.)
+        v.joint("stem").qpos[0]=.006
+        mj.mj_step(m,v,nstep=350)
+        self.assertLess(v.joint("stem").qpos[0],.0005)
+        ref=sink.valve_motion(c,when)
+        np.testing.assert_allclose(ref.at(0)[0],sink.PARK)
+        np.testing.assert_allclose(ref.at(path.duration)[0],sink.PARK)
