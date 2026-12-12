@@ -3358,3 +3358,15 @@ by largest load then margin to stop. Repeat the best qualifying
 configuration on all sixty and the forty same interlock faults.
 Compare critical impulses at 1, 0.5 and 0.25 ms. Never describe a
 computed reaction as a verified component rating.
+
+### F28d impulse detail · 2026-12-12
+
+Use indices 31 and 35 for the startup and late dishwasher load
+peaks. Include stick 1 with high stop reaction. Keep 200 Hz
+commands, the complete motion, both original and selected springs.
+Halve and quarter the 1 ms step, compare each with its nominal
+trial, retain gate changes and require the same decision, peak
+stop and elastic load within 20% of the previous step or within
+1 N absolute, and travel within 0.3 mm. For the original guide
+check peak stop load and peak spring load separately. A failed
+numerical comparison blocks impulse sizing even if motion clears.
