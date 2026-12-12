@@ -56,6 +56,23 @@ class NewtonCheck(unittest.TestCase):
 
 
 class ForceTests(unittest.TestCase):
+    def test_stop_pulse(self):
+        from robot.axis_check import solve,compare
+        from scripts.cloth_shaft import bench
+        c=dict(next(bench()),device="cpu")
+        row={}
+        solve(c,row)
+        m=row["metrics"]
+        for tag in ("native","warp"):
+            data=m[tag]
+            self.assertGreater(data["touch_ms"],150.)
+            self.assertGreater(data["last_ms"],1299.)
+            self.assertGreater(data["seat_N"],.1)
+            self.assertGreater(data["final_mm"],4.)
+            self.assertEqual(len(data["position_mm"]),200)
+            self.assertEqual(compare(data,data,0.),[])
+            self.assertEqual(compare(data,dict(data,last_ms=None),1.),["last_ms","position"])
+
     def test_fixed_workload(self):
         import warp as wp
         from robot import reduction
