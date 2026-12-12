@@ -1,0 +1,49 @@
+{
+  "batch": "architecture",
+  "code_sha256": "c6e866eeed07af6932f80c2d8195bfb1ad0e574339634a93aa41d1f6d0a6a62a",
+  "environment": {
+    "lock": "2dc477df532886c63efe9698d10e840c9a8512123063e69a06f7919c71590c9c",
+    "mujoco": "3.3.7",
+    "numpy": "2.2.6",
+    "platform": "x86_64",
+    "python": "3.10.12"
+  },
+  "grid_order": [
+    "task",
+    "stress",
+    "design"
+  ],
+  "revision": "3f836bffd09070c0c546a0f39b885ef9f5ea57f1",
+  "schema": 2,
+  "settings": {
+    "common": {
+      "evidence": "analytical",
+      "mode": "M",
+      "model": "architecture",
+      "revision": "direct"
+    },
+    "grid": {
+      "design": [
+        "aha",
+        "twin",
+        "boom",
+        "serial"
+      ],
+      "stress": [
+        false,
+        true
+      ],
+      "task": [
+        "vacuum",
+        "swiffer",
+        "counter",
+        "load",
+        "unload",
+        "door",
+        "rack",
+        "sink",
+        "fold"
+      ]
+    }
+  }
+}

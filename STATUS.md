@@ -74,3 +74,19 @@ Peak headless worker 83 MiB. Project 0.478 GB, sampled peak 0.479 GB,
 reserve 0.053 GB. Cross-sandbox PID visibility failed a manual check.
 File leases now protect reservations across namespaces. Verified two live
 sessions accounted for 124466890 reserved bytes together, then zero on exit.
+
+## M3 · preliminary architecture selection
+
+[Decision](design/comparison.md), [matrix](evidence/architecture.md). Carry
+Twin forward. The retimed boom and Twin both fit 9/9 nominal and 7/9 stress
+paths. Twin's folded static width is 605.4 mm. The fixed widened boom needs
+1110 mm. Revisit telescoping slides if joint duty or cost proves prohibitive.
+The highest sustained floor loads still fail grip and elbow screens. Next
+are a cost-constrained drive revision, actual wet dish contact, counter force
+control and cloth release. No stowing trajectory or complete chore yet.
+
+10 tests and 965 records checked, including 288 paired analytical cases
+and one static pose. 108–111 screens/s with six workers at <99 MiB each.
+0.479 GB sampled current and peak, 79.521 GB normal room, 99.521 GB soft
+room. 314.73 GB free. .venv 0.456 GB, .local 0.019 GB, evidence 0.002 GB.
+No cleanup. Next 100-case contact batch estimate 0.053 GB.

@@ -38,3 +38,14 @@ files. [Named shards](runs) use the same batch name. Recorded cases
 are explicit. Use `python -m robot.run replay floorfilm-0002-72de9d69 --capture`.
 No estimate of whole-chore reliability. Open issues include real shaft
 diameter, pad drag, pressure spikes, snag management and swivel stops.
+
+## F2 · 3f836bf
+
+[Architecture matrix](architecture.md) and [paired chart](figures/architecture.svg)
+use every row of the architecture, fixture, structure and retimed shards.
+Regenerate with `python -m scripts.architecture_report`. Each file covers
+tasks in [grid order](../scenes/architecture.json), nominal then stress, then
+Aha, Twin, Boom and Serial. Hash equality across designs is tested by the
+generator. [Stow check](runs/pack.0000.jsonl), [decision and calculation](../design/comparison.md).
+Static and analytical screens only. The footage for this segment remains
+a planned diagram plus a future physical stow test.

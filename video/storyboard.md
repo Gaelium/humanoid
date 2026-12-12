@@ -19,3 +19,8 @@ F1c–i now has four more continuous originals. Contrast the stopped head
 with the free-swivel flat case and the assisted crossing. [Edit list](edit.md)
 includes all three, plus the wide vacuum grip. Cuts use title cards.
 Do not imply installation of the spring or cleaning efficacy.
+
+F2 decision shot uses the [paired figure](../evidence/figures/architecture.svg)
+followed by dimensioned stow envelopes. Say “Slowing both machines erased
+a one-case lead. The door width made the decision.” Mark the envelopes as
+analytical, with open physical verification.

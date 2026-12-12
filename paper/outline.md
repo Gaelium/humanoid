@@ -61,3 +61,11 @@ effect and a time-scale interaction with floor compliance. The lowest station pa
 tested diameter, friction and resistance cells at fixed squeeze. No separate force ablation
 has been made. A square lip blocked the assumed mop even with assisted
 steering. Neither the spring nor ramp is included in unassisted results.
+
+## F2. Workspace and mechanical tradeoffs
+
+The [paired screen](../evidence/architecture.md) found identical nominal
+and stress counts for the retimed Twin and boom variants. The result
+reversed a one-case advantage for Twin before common retiming. Fixed rail
+width in a constrained doorway broke the tie. The cost and repeatability
+ranking requires a priced candidate and bench measurements.
