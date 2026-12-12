@@ -851,3 +851,19 @@ pins and roll stops. Retain the 250 ms continuous seating gate, target
 failures first. Repeat at other radii if the centering concept survives.
 A stopped run still counts as a failure. Separately list interrupted
 worker attempts and their linked retries.
+
+### Measurement revision · 2026-12-12, contact-only support
+
+The base-body wrench during the F7 lift crash included other contacts.
+For F9 onward compute each ground load by projecting the six-vector
+from each tire or caster contact onto world z. Exclude every other
+reaction from the support polygon estimate. Match the previous method
+on a standing, undisturbed chassis and inject an unrelated external
+force in a unit test. Repeat selected original stop rows to separate
+a changed measurement from a changed outcome. Keep the original records.
+
+Run all 160 F7c–f rows in order, with the original settings plus a
+cross-reference ID. Verify the asset digests and all non-support
+measurements against the originals. Counts describe corrections of
+the same trials. Do not double the sample size. Leave any legible
+fault or acquisition mark in the original clips and annotate corrections.

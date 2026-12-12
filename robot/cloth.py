@@ -218,10 +218,12 @@ def solve(c,row,capture=None):
             from .film import camera
             cams = [camera((.43,0,.76),1.77,142,-47),camera(v.site("btcp").xpos,.51,119,-15)]
             phase = "Approach" if t<close else "Pinch" if t<lift else "Fold" if t<release else "Release" if t<release+.45 else "Retreat"
+            if c.get("laydown")=="sweep" and release+.45<=t<13.05*c.get("tempo",1.):
+                phase="Open-pad sweep"
             capture.frame(m,v,t,dict(grips=int(both.sum()),lift_mm=np.min(pts[idx,2]-HEIGHT)*1000,
                     strain=strain*100,error=folded(pts,initial,nx,ny)["fold_mm"]),
                     cams,[("Pinch pairs","grips","",None),("Edge height","lift_mm","mm",None),
-                     ("Peak strain","strain","%",25),("Fold error","error","mm",None)],phase)
+                     ("Max current strain","strain","%",25),("Fold error","error","mm",None)],phase)
             frames += 1
     if c.get("probe"):
         atomic(ROOT/".local/traces"/(row["id"]+".csv"),"\n".join(traces)+"\n")

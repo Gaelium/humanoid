@@ -10,7 +10,8 @@ class Monitor:
     def __init__(self,b,m,v,servo):
         self.b,self.m,self.v,self.servo = b,m,v,servo
         self.loads = np.zeros(3)
-        self.wheels = [v.body(n).cfrc_ext for n in ("left","right","base")]
+        self.wheels = {m.geom(n).id:i for i,n in enumerate(("lefttire","righttire","caster"))}
+        self.wrench = np.zeros(6)
         self.moments = [v.sensor(tag+"torque").data for _,tag in b.arms]
         self.forces = [v.sensor(tag+"force").data for _,tag in b.arms]
         self.slip = self.max_moment = self.max_force = 0
@@ -28,10 +29,26 @@ class Monitor:
         if condition and self.consecutive[name]+1e-8>=duration:
             self.events.setdefault(name,round(max(0,self.t-duration),4))
 
+    def support_loads(self):
+        import mujoco as mj
+        loads = np.zeros(3)
+        for i,(a,g) in enumerate(self.v.contact.geom):
+            if a==self.floor:
+                wheel,sign=g,1
+            elif g==self.floor:
+                wheel,sign=a,-1
+            else:
+                continue
+            if wheel in self.wheels:
+                mj.mj_contactForce(self.m,self.v,i,self.wrench)
+                # Contact frame basis vectors are rows. Positive normal acts on geom2.
+                loads[self.wheels[wheel]] += sign*(self.v.contact.frame[i,2::3]@self.wrench[:3])
+        return loads
+
     def sample(self,t,delta,allowed):
         self.t,self.delta = t,delta
         self.servo.sense()
-        self.loads += (np.array([f[5] for f in self.wheels])-self.loads)*min(1,delta/.05)
+        self.loads += (self.support_loads()-self.loads)*min(1,delta/.05)
         left,right,rear = self.loads
         span = self.b.d.track
         cop = min(.37*rear,.37*span*min(left,right)/math.hypot(.37,span/2))/max(1,sum(self.loads))
