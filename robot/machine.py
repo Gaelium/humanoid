@@ -99,6 +99,7 @@ class Build:
         self.d, self.dt, self.contact = design, dt, contact
         self.sample = sample
         self.finger_friction = ".28"
+        self.centers = {}
         self.bodies, self.act, self.sensors = [], [], []
         self.equalities = []
         self.assets, self.flags = "", ""
@@ -141,6 +142,11 @@ class Build:
     def configure_pad(self,c):
         shape=c.get("shoe","box")
         self.finger_friction=c.get("slide_friction",".28")
+        self.centers=c.get("center_guides",{})
+        for tag,g in self.centers.items():
+            if tag not in ("a","b") or not (0.<g["stroke"]<=.004 and g["spring"]>0.
+                    and g["drag"]>=0. and g["loss"]>=0.):
+                raise ValueError("Invalid transverse guide or arm")
         if shape=="box":
             return
         from .pad_shape import mesh_asset,pair
@@ -183,6 +189,17 @@ class Build:
               enumerate(zip(AXES, ["0 0 1"]*4 + ["0 1 0", "1 0 0"]))]
         L, p = d.link, d.offset
         paint = GREEN if side == 1 else BLUE
+        guide=self.centers.get(tag)
+        if guide:
+            # The rail is part of the palm mass. Both opposed jaw slides ride on it.
+            core=f"""<geom type="box" name="{tag}palm" size=".026 .080 .028" pos=".025 0 0" mass="{d.palm_kg-.120}" rgba="{paint}"/>
+            <body name="{tag}sled">
+              <joint name="{tag}center" type="slide" axis="0 1 0"
+                     range="{-guide['stroke']} {guide['stroke']}" stiffness="{guide['spring']}"
+                     damping="{guide['drag']}" frictionloss="{guide['loss']}" solreflimit=".003 1"/>
+              <geom type="box" name="{tag}guide" size=".006 .075 .026" pos=".057 0 0" mass=".120" rgba="{METAL}"/>"""
+        else:
+            core=f'<geom type="box" name="{tag}palm" size=".032 .080 .028" pos=".031 0 0" mass="{d.palm_kg}" rgba="{paint}"/>'
         arm = f"""
     <body name="{tag}carriage" pos="{d.x0} {side*d.shoulder} 0">
       {js[0]}
@@ -196,7 +213,7 @@ class Build:
           <body name="{tag}wrist" pos="{L} 0 0">
             {js[3]}{js[4]}{js[5]}
             <site name="{tag}cut" size=".003"/>
-            <geom type="box" name="{tag}palm" size=".032 .080 .028" pos=".031 0 0" mass="{d.palm_kg}" rgba="{paint}"/>
+            {core}
             <site name="{tag}tcp" pos="{p} 0 0" size=".002"/>
 """
         for key, sign in zip("lr", [1, -1]):
@@ -214,6 +231,8 @@ class Build:
               {shape}
             </body>"""
         self.sensors.extend([f'<{typ} name="{tag}{typ}" site="{tag}cut"/>' for typ in ("force", "torque")])
+        if guide:
+            arm += "</body>"
         arm += "</body></body></body></body>"
         if d.counter_kg:
             self.start[tag+"weight"] = 1.63-q[0]

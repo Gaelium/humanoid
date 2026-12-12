@@ -2951,3 +2951,31 @@ source archive and marker trajectories private. Aggregate errors,
 failures and hashes only. Report relative to the rigid predictor
 even for slower motions. Test all frozen inputs when thresholds
 are missed, but do not promote a failed proxy.
+
+### F13v · 2026-12-12 · floating the jaw pair
+
+F13u produced 22, 12, 22 and 14 successful decisions out of 24.
+Even 0.10 N slide loss failed the margin at 1.25 N command and
+left ten unseated at 1.07 N. A leading pad can press the switch
+while the rigidly linked pair moves the entire handle toward the
+other pad. Let the pair translate together instead. Keep the
+coupling between individual jaws. Place both finger mechanisms on
+a transverse guide with ±3 mm travel, 120 g from the 780 g palm
+allowance, viscous loss 8 N s/m and static loss 0.08 N. The moving
+guide occupies 12 mm at the distal end of the existing palm.
+Only the upper hand gets the guide. No active centering or
+feedback from the extra joint. The electrical wrist and both
+binary contact strips are unchanged. Such a guide needs load,
+backlash, stop and envelope tests.
+
+Repeat the same F13u probe inputs, 0.28 N jaw guide loss, with
+260 or 680 N/m centering and 1.25 or 1.07 N. Add 0.10 N jaw
+loss at 1.07 N with each spring. Compare against the four fixed
+palm groups, same 2.50 s probe and aperture, seated contact and
+early travel gates. Measure full-rate transverse displacement,
+peak speed, spring force, time contacting the stop, and signed
+position during the sensor window. Reject 0.5 mm or more stop
+overrun. Every failure and original trigger travel remains in the
+results. Rank candidates with 24 passes by worst probe margin
+then smaller transverse travel. Require full loaded, fault, fresh
+holdout and cross-task screens before revising hardware.
