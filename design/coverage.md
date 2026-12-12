@@ -45,3 +45,10 @@ the coarse pickup geometry. v4 predicts over 16 mm more leading-edge
 motion with the slots than v3 on identical Euler XML. Suspend the
 old pickup target until discretization, sag and hand clearance are
 bounded. Retain earlier fold recordings as simulation evidence only.
+
+[Cross-task geometry tests](../evidence/patch.md) found that
+the 104 mm R8 pair retained all seven development routes. At 72 mm
+the wash control failed six times. At 44 mm every selected dish
+route failed. At full width both mesh-only models lost cleaning
+grasps. Require physical grip support and the same assembled
+palm for a joint hardware claim.

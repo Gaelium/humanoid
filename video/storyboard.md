@@ -377,3 +377,17 @@ the 3.35 s hold and the 7.56–8.86 s opening. Show 4 at 9.3 s
 with the rising hem and quote the moving end position. Distinguish
 a filmed attempt from its source metrics. Missing shots include
 ordinary household surfaces, full arms and loaded release tests.
+
+### F25 · what else has to fit in this hand?
+
+Use [the registered six-shot order](../scenes/patchfilm.json).
+Start with the first 2 s of stick departure in both R8 contact
+models. Overlay loaded span and normal force on each and identify
+the different collision representations. “Both models pressed
+about as hard. Only one could resist rotation.” Compare the
+narrow sink grip at 29.17 s with the retained 104 mm control
+during the same wash stroke. In the last two recordings show
+the 4.72–4.82 s probe window on 41066 and the full return after
+the revision. Disclose the switch to a 1.07 N command as well as
+the passive spring. Missing shots include actual pad imprints,
+disc margin and passive stop loads.

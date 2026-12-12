@@ -3089,3 +3089,15 @@ switch and perturbation tests and use unseen inputs after selection.
 Physical verification must include instrumented end stops and the
 correct pressure distribution. The nominal 780 g palm mass includes
 a 120 g moving block, subject to a separate mass audit.
+
+### F25 recordings · 2026-12-12
+
+Record the first M stick control with diagnostic R8 mesh and
+then its R8 pair. Use the first M wash on the 72 mm R8 failure
+and the 104 mm R8 retained control under the same path. Record
+41066 A at fixed and 680 N/m floating palm, and include the
+trigger force change in the narration. Keep both complete cycles
+or an uninterrupted lead-in through a stop. Require identical
+source inputs, branch flags, physics asset hashes and original
+metrics before grouping any recordings in the cut. Verify lengths
+and overlay traces and keep out-of-tolerance captures separately.

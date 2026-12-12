@@ -418,3 +418,13 @@ F19g. These trials do not measure real towel thickness or contact.
   barefilm-0001 shows the wrap over the roller. Compare the two
   ends of barefilm-0002 at 6.9 and 9.0 s and the high-traction
   release on barefilm-0004. No full arms or encoded policy here.
+
+### M25a, c, d · the same geometry on rigid objects
+
+[Support and grip](patch.md), [individual outcomes](patch.csv)
+and [task-by-geometry comparison](figures/patch.svg) include all
+135 original cases, 90 paired solids, nine mesh and box repeats
+and 135 width controls. Reproduce with `python -m scripts.patch_report`.
+The shot selection is [registered separately](../scenes/patchfilm.json).
+The full-width compound pad remains provisional pending real
+contact measurements and the common-palm regression.

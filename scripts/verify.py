@@ -173,6 +173,7 @@ def verify(media=False, tracked=False):
     for name,batches in [("kitchen","padeval padcheck loadcheck unloadcheck washcheck washview"),
                          ("grip","pinchgrid pinchedge pinchfilm catchgrid catchcpu catchtight catchrepeat singulate"),
                          ("layer","layerretry layergrid layerdrag"),
+                         ("patch","nosedrive meshdrive pairdrive nosewidth"),
                          ("free","barehalf barecpu barefeed barefilm")]:
         path=root/(name+".csv")
         if path.exists() and included(path):

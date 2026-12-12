@@ -354,3 +354,15 @@ exceeded the target jaw speed. Keep the unassisted comparison
 distinct from slotted and board results. Test a dual-purpose tip
 through contact release, a contracted start, a second layer and
 loaded robot replay before making any hardware claim.
+
+### Multi-use contact span
+
+[Full matrix](../evidence/patch.md). Identical R8 exterior shapes
+gave one or two shaft contacts per finger depending on the rigid
+collision representation. Grip force alone concealed the change.
+Once axial support was restored, a 72 mm strip kept all stick and
+both mop controls but lost every sink cycle. At 44 mm the dishwasher
+control also failed. Retain the broad backing and measure contact
+distribution. Compare the width result with an unpowered handle
+and a plastic disc, including torque about the pad normal. Require
+the same physical nose to pass cloth release and rigid transport.

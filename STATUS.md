@@ -532,3 +532,29 @@ the CPU rate. Snapshot and peak 5.008 GB. Normal room 74.992 GB,
 soft room 94.992 GB, disk free 312.43 GB. .local 4.474 GB,
 .venv 0.456 GB, evidence 0.048 GB and Git 0.024 GB. No cleanup.
 Next 22-condition batch reserves 2.051 GB.
+
+## M25a, c, d · screen the hand across chores
+
+[Support matrix](evidence/patch.md). Retain a 104 mm planar grip
+with an R8 end for further testing. It cleared 45 matched rigid
+trials using two analytical contact shapes. The convex mesh lost
+every cleaning grasp. Both produced approximately 34 N mean
+shaft load, yet axial contact span collapsed to zero on the mesh.
+A 72 mm pair failed all six sink tasks. The 44 mm pair lost both
+dishwasher routes as well. Avoid selecting a narrow tip from the
+cloth results alone. A physical pressure imprint and a cheap disc
+retention test are decisive. The actual tools remain unmeasured.
+
+A spring-centered upper palm improved vacuum seating in development.
+The combined assembly just exposed interference of the new slider
+with the adjacent forearm on the mop motions. Audit the whole swept
+palm, including the older fixed case. No hardware release. A
+locked cylinder cleared stricter alignment on a single flat
+article but remains within 0.02 mm of the tracking limit. Further
+trials are pending.
+
+15,317 indexed attempts. 122 CPU tests and 14 isolated checks
+passed. Snapshot and peak 5.117 GB, normal room 74.883 GB, soft
+room 94.883 GB, 312.31 GB free on disk. .local 4.576 GB, .venv
+0.456 GB, evidence 0.052 GB and Git 0.026 GB. No cleanup. Next
+drop batch 2.051 GB and six recordings 0.291 GB reserved at launch.

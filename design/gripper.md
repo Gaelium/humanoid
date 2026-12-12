@@ -120,3 +120,25 @@ release and whether either finger drags the lower face. Repeat
 with a passive rounded nose. If release is still unreliable,
 test a sprung stripper around each tip with the same gap and pad.
 Avoid exposed hooks, adhesives and treatments on the fabric.
+
+## Keep the full working width for dish loads
+
+[Eight representations and widths](../evidence/patch.md)
+separate two questions. For a tube the shape representation can
+change the loaded support length from 104 to 0 mm. With two
+loaded points even a 20 mm strip carried the three known-state
+stick cycles. For a plate, reducing width from 104 to 72 mm lost
+all six sink cycles. At 44 and 20 mm both dishwasher routes also
+failed. Keep continuous 104 mm bearing area behind a modified
+lower edge. Preserve well-separated contacts on the tube and
+sufficient overlap on a disc. The actual normal distribution
+under compressed pads remains unknown.
+
+A second candidate puts both linked slides of the upper hand
+on a spring-centered transverse guide. It can seat the opposing
+pad without pushing the entire stick. The moving block is allocated
+120 g of the existing palm. It needs ±3 mm stroke and two guarded
+stops. The pilot uses 680 N/m centering and passive 8 N s/m damping.
+It may compromise dish and textile placement. Compare a rigid
+palm with exactly the same shape and probe before committing to
+a guide. Do not count nominal guide mass as a completed design.
