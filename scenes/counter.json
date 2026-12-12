@@ -1,0 +1,4 @@
+{
+ "common":{"model":"counter","task":"counter","mode":"M","design":"belt","start_label":"Open hand, free pad, movable cup"},
+ "grid":{"feedback":[false,true],"dz":[0,-0.003,0.003],"drag":[0.25,0.6]}
+}

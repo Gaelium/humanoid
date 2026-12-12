@@ -50,12 +50,11 @@ class Monitor:
             a,b = int(a),int(b)
             if b in self.robot:
                 a,b = b,a
-            if a in self.robot:
-                if a in self.ground and b==self.floor:
-                    continue
+            # Keep a one-to-one mapping to v.contact for mj_contactForce.
+            pairs.append((a,b))
+            if a in self.robot and not (a in self.ground and b==self.floor):
                 if (a,b) not in allowed and (b,a) not in allowed:
                     collisions.append((self.m.geom(a).name,self.m.geom(b).name))
-            pairs.append((a,b))
         self.flag("collision",bool(collisions),.02)
         if collisions and not hasattr(self,"first_pair"):
             self.first_pair = collisions[0]

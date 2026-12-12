@@ -1,0 +1,38 @@
+{
+  "common": {
+    "model": "dish",
+    "design": "belt",
+    "mode": "M",
+    "lip": 0.019,
+    "tray": 0.85,
+    "multi": true,
+    "start_label": "Open rack, staged plate",
+    "fixture": 0.135
+  },
+  "grid": {
+    "task": [
+      "load",
+      "unload"
+    ],
+    "mu": [
+      0.08,
+      0.12
+    ],
+    "squeeze": [
+      26,
+      36
+    ]
+  },
+  "cases": [
+    {
+      "mass": 0.6,
+      "radius": 0.12,
+      "thickness": 0.012
+    },
+    {
+      "mass": 0.9,
+      "radius": 0.135,
+      "thickness": 0.015
+    }
+  ]
+}

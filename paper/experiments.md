@@ -392,3 +392,60 @@ counterweight. Parent collision filtering hid this. Move each weight axis
 Preserve R1 results as historical. Use this geometry for all formal F4
 reruns. The single-arm screen still lumps the idle chain into the base.
 Require both arms and a packaging regression before release.
+
+## F5a · 2026-12-12, countertop contact before tuning
+
+R1.1, 900 mm nominal counter, 610 mm deep by 320 mm marked scrub zone,
+one active arm. Start open over a free 220 g counter-only implement with
+a raised grip, acquire it, traverse four alternating depth strokes and
+three lateral links, release onto the same marked station and retreat.
+Compare predicted compression at 10 N versus height trim from a sampled
+wrist-normal sensor. Include ±3 mm surface error, friction 0.25/0.6,
+and a separate 660 mm depth stress. Start with a compliant cleaning face
+of nine independently spring-backed tiles. The wrist signal uses known
+tool tare, gravity and measured load only. Score actual contact separately.
+The cup is a free body near one long edge. Record position and tilt and a
+freeboard proxy. Later test an obstructed route and faults. Keep all rows.
+
+Count grid centers at 5 mm intervals under a touching tile carrying ≥0.2 N
+with total 7–13 N and ≥20 mm accumulated sliding travel. Require ≥90% of
+the scrub zone, ≥80% of the outer 20 mm, and ≥65% in each 30 mm corner.
+Report travel, force percentiles, error and coverage maps. During the
+traverse require ≥90% within the force band, no loss below 2 N for 100 ms
+and no 25 ms mean above 20 N. No object motion over 3 mm, tilt over 4°
+or contact, no inferred spill, no grip loss for 50 ms or >10 mm drift,
+no collision, speed, duty, approach or hard-limit violations. Keep base
+gates from F4. Final pad on surface within 20 mm, released, hand ≥75 mm
+above grip. Score every pickup. No exclusions for setup errors. This
+estimates mechanical scrubbing, with neither liquid nor soil simulated.
+Show an elevated wide shot and a low inset on the working edge. Preserve a
+failure, a typical pass and a map from every eligible run in the comparison.
+
+### F5b · 2026-12-12, adverse contact and an obstructed route
+
+All six initial feedback motions passed. Test depth 660 mm at ±6 mm bench
+errors, 220/480 N/m per shoe versus nominal 350, ±0.4 N sensor zero,
+0.25/0.60 friction and two 0.5/1 ms steps. Compare fixed and adaptive
+height at 610 mm against a cup moved from outside the work area to
+(0.600, 0.328) m. Also compare a route around the cup that reserves a
+120 mm lateral clearance for the hand center. Count the whole zone, and
+separately subtract only a 50 mm radius around the cup center to compute
+accessible area. Keep gates including the whole-zone 90% criterion.
+A spill check uses a 15 mm assumed freeboard, static level surface and
+recorded cup tilt. Record any touch or displacement even during retreat.
+No motion of the vessel is commanded. Compare the measured coverage and
+force band before changing pad geometry. Retain initial settings on the
+unobstructed trial. A safe abort remains a failure.
+
+### F4 and F5 scoring correction · 2026-12-12
+
+Inspection at t = 4.5 s identified a contact-index error. A filtered pair
+list omitted three wheel contacts and then indexed the raw force array.
+Withdraw the F4 reaction column at 9f3b259 and all initial F5 development
+pressure counts. The force check for the controller comes from a separate
+wrist sensor. Fix the monitor to retain every contact, still permitting
+wheel contact with the floor. Gate on index-by-index correspondence in a
+unit test. Freeze all nine F4 grids again with a v2 suffix. Assert unchanged
+assets, events and all metrics other than finger reaction. Recompute F5a–b
+from scratch before optimizing any controller. Preserve the original rows,
+recordings and hashes. Neither pressure estimate is physical validation.
