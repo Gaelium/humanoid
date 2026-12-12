@@ -23,7 +23,8 @@ def load(r,kind):
 
 def xml_for(r):
     c=exact_case(r)
-    _,m,v,xml,*_=load(r,c["model"]).build(c)
+    kind="thirds" if c.get("layout")=="thirds" else c["model"]
+    _,m,v,xml,*_=load(r,kind).build(c)
     assert digest(xml.encode())==r["assets_sha256"]
     return xml
 

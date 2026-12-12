@@ -233,3 +233,29 @@ The smooth drag law can exaggerate creep. Show sensitivity to the
 regularization speed and require unpowered overnight tests. The stop
 added contact risk in motion. A 17 mm departure cleared all selected
 starts with a smaller park error. Mark the two changes as a package.
+
+## F14 and F18 · why simulation agreement matters
+
+Moving a row of a coarse mesh by 15 mm, reducing the carry and
+aligning the pivot admitted two simulated folds, both on the
+same prepared towel geometry. Changing collision radius invalidated
+the motion. The 10 × 7 screen addressed earlier raised pivot paths
+and failed four times. Do not generalize the 7 × 5 passes to a real
+textile. A 0.161 m/s recorded unsigned lift peak also leaves the
+later 0.12 m/s downward constraint unverified. See [sections](../evidence/thirds.md).
+
+Add a falsification test for the simulator itself. If changing the
+backend or refining the surface changes the nominal grip height by
+more than 3 mm, suspend the old open-loop grip. The same slotted-board
+Euler XML yielded 0.814 mm, 17.400 mm and 17.604 mm maximum motion in
+3.3.7, CPU v4 and Warp v4. Host/device agreement within one release
+did not establish cross-release validity. Keep gravity, slots and
+hand clearances in the cross-solver experiment. [Measured GPU rates](../evidence/compute.md)
+support batched screens. One world may lose to the host. Compare
+convergence against contact uncertainty before increasing sample size.
+
+For measured trajectories use the [Coltraro et al. archive](https://fcoltraro.github.io/projects/dataset/)
+and [published sample characteristics](https://www.iri.upc.edu/files/scidoc/2996-Tracking-cloth-deformation%3A-a-novel-dataset-for-closing-the-sim-to-real-gap-for-robotic-cloth-manipulation-learning.pdf).
+Follow the [Garcia-Camacho et al. procedures](https://arxiv.org/abs/2403.04608)
+when relating force, elongation, drape and friction. A paper friction
+test cannot substitute for rubber pads or a wet fold.

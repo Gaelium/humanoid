@@ -1,0 +1,65 @@
+{
+  "batch": "tuck",
+  "code_sha256": "38a2a61af373c1c133b6f29c2e7ca5dfe95e241d59c4636c65f0696f6c319598",
+  "environment": {
+    "lock": "2dc477df532886c63efe9698d10e840c9a8512123063e69a06f7919c71590c9c",
+    "mujoco": "3.3.7",
+    "numpy": "2.2.6",
+    "platform": "x86_64",
+    "python": "3.10.12"
+  },
+  "grid_order": [],
+  "revision": "bd896b168cc9c582fc3cc0df039190d619998b61",
+  "schema": 3,
+  "settings": {
+    "cases": [
+      {
+        "crease": 0.48,
+        "target_x": 0.615
+      },
+      {
+        "crease": 0.4725,
+        "target_x": 0.615
+      },
+      {
+        "crease": 0.4725,
+        "target_x": 0.6
+      },
+      {
+        "crease": 0.465,
+        "target_x": 0.615
+      },
+      {
+        "crease": 0.465,
+        "target_x": 0.585
+      }
+    ],
+    "common": {
+      "arc": 0.172,
+      "axis": 0.018,
+      "cloth_contact": 0.006,
+      "contact": 0.006,
+      "design": "belt",
+      "dt": 0.0025,
+      "extent": 2.85,
+      "first_only": true,
+      "hinge_shift": 0.014,
+      "inset": 0.002,
+      "iterations": 12,
+      "layout": "thirds",
+      "mesh": [
+        7,
+        5
+      ],
+      "mode": "M",
+      "model": "flap",
+      "no_sweep": true,
+      "release": 0.07,
+      "seed": 0,
+      "squeeze": 4.5,
+      "start_label": "Flat towel on a rear leaf",
+      "task": "thirds",
+      "young": 55000
+    }
+  }
+}

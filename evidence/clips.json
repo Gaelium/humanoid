@@ -868,13 +868,51 @@
       "reel_in": 411.25,
       "reel_out": 419.95,
       "title": "Seat the head as well"
+    },
+    {
+      "file": ".local/clips/thirdfilm-0000.mp4",
+      "fps": 20,
+      "frames": 1023,
+      "id": "thirdfilm-0000-2b535149",
+      "replay": false,
+      "seconds": 51.15,
+      "sha256": "00c8bc4da5d096853925b6de9ae7e3c7d09cf9f083b5cfa4c54a9e5ab92aed14",
+      "trace": ".local/clips/thirdfilm-0000.csv",
+      "trace_sha256": "7f70f54ec0b6376e05b17c44ac9d7a373fcbc72f850c4368f1d7a3c424c61540",
+      "asset_comparison": "equal MJCF numbers",
+      "matched": "highleaf-0000-45eb574b",
+      "source_in": 42.0,
+      "source_out": 51.1,
+      "outcome": "fail",
+      "reel_in": 422.95,
+      "reel_out": 432.05,
+      "title": "A raised edge"
+    },
+    {
+      "file": ".local/clips/thirdfilm-0001.mp4",
+      "fps": 20,
+      "frames": 1023,
+      "id": "thirdfilm-0001-7c375e55",
+      "replay": false,
+      "seconds": 51.15,
+      "sha256": "ef12e0dc0e20982098e76315e481940f6ffa16d3e94dae8db4affd910f96fe70",
+      "trace": ".local/clips/thirdfilm-0001.csv",
+      "trace_sha256": "6bbd3952783ebfa4a95e3487137dc3af2e9079a91dc23be92dcb2c4e3e1bb405",
+      "asset_comparison": "identical",
+      "matched": "foldtuck-0004-acc79697",
+      "source_in": 42.0,
+      "source_out": 51.1,
+      "outcome": "pass",
+      "reel_in": 435.05,
+      "reel_out": 444.15,
+      "title": "The crease moves with the mesh"
     }
   ],
   "reel": {
     "file": ".local/reel.mp4",
     "fps": 20,
-    "frames": 8399,
-    "seconds": 419.95,
-    "sha256": "2ead91f3c89b794ca14dc00254d34f74d8654cec56a45d07fba623778dfdff3e"
+    "frames": 8883,
+    "seconds": 444.15,
+    "sha256": "61a27e260a9f6f56cacaba6976712fcbf5e8e44cd40fc1e6cfc778b6ada5d91e"
   }
 }

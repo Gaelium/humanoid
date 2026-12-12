@@ -219,3 +219,14 @@ both, including empty-hand retreat. Show the measured height at the
 end. State that moving a mesh row moved the fold and changed the
 result. A physical crease cannot be set by changing the simulation
 grid. Show the finer and thinner failures in the accompanying chart.
+
+### F14 and F18 · what to retain
+
+Two uninterrupted 51.15 s simulations now cover release and return
+of the rear leaf. Use seconds 42–51.1 in each. At 45.8 s in
+thirdfilm-0001 the pin remains in contact even though the cloth is
+already released. Leave time to see the raised crest. Cut to the
+leading edge in the [CPU and device comparison](../evidence/compute.md).
+The firmware and the driver remained unchanged. The same support
+can appear usable in one software version and miss by over 16 mm
+in another. Reserve a matched physical profile before explaining why.

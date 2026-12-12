@@ -12,7 +12,7 @@ separate from bare tools. A stop, rescue or partial sequence is incomplete.
 | Dishwasher open, rack out, wet load, close | [F8](../evidence/appliance.md) docked, hand-fitted sleeve, one upright disc, closed door to closed door | pending | pending | none |
 | Dishwasher open, unload, safe placement, close | [F8](../evidence/appliance.md) closed door to V tray and closure, one disc with manual sleeve | pending | pending | none |
 | Sink wet grasp, wash, rinse, drain, place | [F9](../evidence/sink.md) loaded rails and valve, dry placement, coverage proxies, no water | pending | pending | none |
-| Towels spread, fold, release, retreat, stack | [F6](../evidence/fold.md) one flat half-fold at three meshes, [perpendicular fold](../evidence/panel.md) 0/46, no stack | pending | pending | none |
+| Towels spread, fold, release, retreat, stack | [F6](../evidence/fold.md) one flat half-fold at three meshes, [perpendicular fold](../evidence/panel.md) 0/46, [thirds](../evidence/thirds.md) 2/8 on a selected 35-node layout, no stack | pending | pending | none |
 | T-shirts spread, sleeves, folds, stack | pending | pending | pending | none |
 | Pants spread, align legs, folds, stack | pending | pending | pending | none |
 | Separate and spread crumpled articles and mixed piles | pending | pending | pending | none |
@@ -26,4 +26,10 @@ the open rail alone failed on all six selected tools without an impulse.
 A rail plus rear stop passed those two-minute tests and 36 selected
 mop motions. The combined geometry requires two parking bays, clear
 access, rigid mounts and tool-specific setup. Fresh combined-geometry
-evaluation is underway. Do not infer overnight stability.
+evaluation awaits review. Do not infer overnight stability.
+
+A [matched rest experiment](../evidence/compute.md) contradicted
+the coarse pickup geometry. v4 predicts over 16 mm more leading-edge
+motion with the slots than v3 on identical Euler XML. Suspend the
+old pickup target until discretization, sag and hand clearance are
+bounded. Retain earlier fold recordings as simulation evidence only.

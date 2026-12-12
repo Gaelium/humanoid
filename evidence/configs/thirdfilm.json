@@ -1,0 +1,79 @@
+{
+  "batch": "thirdfilm",
+  "code_sha256": "6c0bcc44e3be927929916057ad8cda47c07c97b4e93854227d9c09a8fc2899ff",
+  "environment": {
+    "lock": "2dc477df532886c63efe9698d10e840c9a8512123063e69a06f7919c71590c9c",
+    "mujoco": "3.3.7",
+    "numpy": "2.2.6",
+    "platform": "x86_64",
+    "python": "3.10.12"
+  },
+  "grid_order": [],
+  "revision": "01ca2c01549e1bbda1b1b7a39211d34e379ee348",
+  "schema": 3,
+  "settings": {
+    "cases": [
+      {
+        "arc": 0.172,
+        "axis": 0.018,
+        "cloth_contact": 0.006,
+        "contact": 0.006,
+        "design": "belt",
+        "dt": 0.0025,
+        "extent": 2.85,
+        "first_only": false,
+        "hinge_shift": 0.014,
+        "inset": 0.002,
+        "iterations": 12,
+        "layout": "thirds",
+        "mesh": [
+          7,
+          5
+        ],
+        "mode": "M",
+        "model": "flap",
+        "no_sweep": true,
+        "release": 0.07,
+        "seed": 0,
+        "source_id": "highleaf-0000-45eb574b",
+        "squeeze": 4.5,
+        "start_label": "Flat towel, assisted rear leaf, coarse mesh",
+        "target_x": 0.615,
+        "task": "thirds",
+        "young": 55000
+      },
+      {
+        "arc": 0.172,
+        "axis": 0.018,
+        "cloth_contact": 0.006,
+        "contact": 0.006,
+        "crease": 0.465,
+        "design": "belt",
+        "dt": 0.0025,
+        "extent": 2.85,
+        "first_only": false,
+        "hinge_shift": 0.034,
+        "inset": 0.002,
+        "iterations": 12,
+        "layout": "thirds",
+        "mesh": [
+          7,
+          5
+        ],
+        "mode": "M",
+        "model": "flap",
+        "no_sweep": true,
+        "pin_force": 16.0,
+        "release": 0.07,
+        "seed": 0,
+        "source_id": "foldtuck-0004-acc79697",
+        "squeeze": 4.5,
+        "start_label": "Flat towel, assisted rear leaf, coarse mesh",
+        "target_x": 0.585,
+        "task": "thirds",
+        "young": 55000
+      }
+    ],
+    "common": {}
+  }
+}

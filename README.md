@@ -172,3 +172,13 @@ source scripts/env.sh
 python -m scripts.rail_report
 python -m robot.run replay mopseat-0008-2231aec1
 ```
+
+### Numerical checks before interpreting laundry trials
+
+The [coarse fold screens](evidence/thirds.md) include both passing and
+failed release motions. The [CPU and GPU comparison](evidence/compute.md)
+shows why a higher node count, changed integrator or different release
+can invalidate an apparently feasible pickup. Run the analyses with
+`python -m scripts.third_report` and `python -m scripts.compute_report`
+in the default environment. Follow [device setup](accelerated/README.md)
+for the CUDA solver and the independent Newton CPU control.

@@ -1,0 +1,77 @@
+{
+  "batch": "flexgpu128",
+  "code_sha256": "63d8c5749546025b1fc76b6b2beb1eb53e8a1182fe0817d2ed56019238b46db9",
+  "environment": {
+    "lock": "07bb62f6399509f47c5cc4017c0b88ba29fd0ca89c6fbbd1b8933c1f3abf64fa",
+    "mujoco": "4.1.0",
+    "mujoco-core": "4.1.0",
+    "mujoco-warp": "4.1.0",
+    "newton": "1.9.0",
+    "numpy": "2.2.6",
+    "nvidia-ml-py": "13.620.70",
+    "platform": "x86_64",
+    "python": "3.12.16",
+    "scipy": "1.15.3",
+    "warp-lang": "1.20.1+cu12"
+  },
+  "grid_order": [
+    "slot",
+    "repeat",
+    "integrator"
+  ],
+  "revision": "daddbd5b5ac8662d02eb9396eabce3d9480ad36e",
+  "schema": 3,
+  "settings": {
+    "common": {
+      "arc": 0.172,
+      "axis": 0.018,
+      "cloth_contact": 0.006,
+      "contact": 0.006,
+      "design": "belt",
+      "dt": 0.0025,
+      "engine": "warp",
+      "extent": 2.85,
+      "first_only": false,
+      "float_tolerance": true,
+      "hinge_shift": 0.014,
+      "inset": 0.002,
+      "integrator": "Euler",
+      "iterations": 12,
+      "jac": "sparse",
+      "layout": "thirds",
+      "mesh": [
+        7,
+        5
+      ],
+      "mode": "M",
+      "model": "compute",
+      "no_sweep": true,
+      "release": 0.07,
+      "seed": 0,
+      "solver": "Newton",
+      "squeeze": 4.5,
+      "start_label": "Flat towel on a rear leaf",
+      "steps": 200,
+      "target_x": 0.615,
+      "task": "thirds",
+      "worlds": 128,
+      "young": 55000
+    },
+    "grid": {
+      "integrator": [
+        "Euler",
+        "discrete"
+      ],
+      "repeat": [
+        1,
+        2,
+        3
+      ],
+      "slot": [
+        true,
+        false
+      ]
+    },
+    "runtime": "accelerated"
+  }
+}

@@ -66,6 +66,8 @@ EDIT = [
     ("seatfilm",0,"A typical return", "99 of 100 observed level starts passed. This one has median peak path error."),
     ("seatfilm",1,"The head keeps moving", "Seed 14057. The camera rejected the shaft twice as the head moved 20.75 mm."),
     ("seatfilm",2,"Seat the head as well", "A rear stop and 17 mm departure reduced the final shift to 5.12 mm."),
+    ("thirdfilm",0,"A raised edge", "The first crease holds, but the towel finishes 62.7 mm high at p95. Limit 55 mm."),
+    ("thirdfilm",1,"The crease moves with the mesh", "P95 falls to 49.6 mm. A thinner sheet fails on this path. No real towel tested."),
 ]
 
 # Seconds of true-speed motion to include in the cut. Preserve full sources.
@@ -87,7 +89,8 @@ CUTS = {
     ("jawtruth",2):(0.,5.1), ("jawtruth",3):(0.,3.5),
     ("parkfilm",0):(33.,39.), ("parkfilm",1):(33.,39.),
     ("parkfilm",2):(11.,17.), ("parkfilm",3):(32.8,38.65),
-    ("seatfilm",0):(23.,29.), ("seatfilm",1):(33.,41.7), ("seatfilm",2):(33.,41.7)
+    ("seatfilm",0):(23.,29.), ("seatfilm",1):(33.,41.7), ("seatfilm",2):(33.,41.7),
+    ("thirdfilm",0):(42.,51.1), ("thirdfilm",1):(42.,51.1)
 }
 
 

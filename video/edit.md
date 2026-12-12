@@ -52,6 +52,8 @@ No narration audio. Use the card text as draft narration.
 | 390.55–396.55 | seatfilm-0000-d23671b0 | 23.00–29.00 | pass | 99 of 100 observed level starts passed. This one has median peak path error. |
 | 399.55–408.25 | seatfilm-0001-fbde49bc | 33.00–41.70 | fail | Seed 14057. The camera rejected the shaft twice as the head moved 20.75 mm. |
 | 411.25–419.95 | seatfilm-0002-ec79ba0a | 33.00–41.70 | pass | A rear stop and 17 mm departure reduced the final shift to 5.12 mm. |
+| 422.95–432.05 | thirdfilm-0000-2b535149 | 42.00–51.10 | fail | The first crease holds, but the towel finishes 62.7 mm high at p95. Limit 55 mm. |
+| 435.05–444.15 | thirdfilm-0001-7c375e55 | 42.00–51.10 | pass | P95 falls to 49.6 mm. A thinner sheet fails on this path. No real towel tested. |
 
 See [local paths and digests](../evidence/clips.json). Regenerate individual clips
 with `python -m robot.run replay ID --capture` from the project root. Replays carry

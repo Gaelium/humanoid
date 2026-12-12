@@ -360,3 +360,39 @@ groups reserve 0.177 GB. The level and beveled groups resumed after
 interruptions and now run sequentially. The first assisted vacuum
 comparison revealed a premature press. Test a lower, longer probe with
 contact verification and retain the original failure.
+
+## M14 and M18 · an apparent fold fails a simulator check
+
+The same two-armed R1.1 with a free rear leaf passed 2/8 indexed
+tuck attempts on a deliberately aligned 35-node mesh. The thinner
+variant failed. The 70-node screen of earlier trajectories was 0/4.
+A downward-speed check is still needed. [Full test matrix](evidence/thirds.md).
+No stack, mixed-pile or household validation. Suspend the prior pickup
+height. A matching Euler scene changed peak drift from 0.81 to 17.40 mm
+between CPU releases. The [accelerated comparison](evidence/compute.md)
+agreed with v4 within 0.189 mm. Test higher-resolution material
+response against public mocap, and support over finger reliefs against
+a physical coupon. Do not explain these failures with perception.
+
+GPU access works in the authorized host context. No system changes.
+The [isolated runtime](accelerated/README.md) uses CUDA 12 Warp on
+the RTX 4070 Laptop. For slotted Euler, medians were 1,051 CPU v4
+steps/s, 1,118 one-world GPU and 65,151 aggregate at 128 worlds.
+Peak worker 716.8 MiB, GPU process 1,518 MiB, 62 °C maximum across
+F18. Two ordinary replays failed exact equality by up to 0.0001 mm on
+saved points. The ordered-atomic replay matched exactly but required
+about 50 times longer than an ordinary GPU step. Its 32-world
+workspace exceeded VRAM and int32 indexing. Use explicit CPU controls
+and retain failed exact replays. The 3.3.7 environment stays intact.
+
+10,191 indexed attempts, 86 passing tests plus two isolated Newton
+checks. Legacy replay matched. Two new verified originals bring the
+[edit](video/edit.md) to 48 segments and 444.15 s. The assembly edit
+now exceeds the short target. Keep it as a source sequence and make
+a shorter narrated selection. Snapshot during F19 was 2.527 GB, peak
+2.946 GB including CUDA build files, 77.473 GB normal and 97.473 GB
+soft room. Drive free about 314.96 GB. .local 2.018 GB, .venv
+0.456 GB, evidence 0.035 GB, Git 0.014 GB. No cleanup. Next device
+batch reserves 2.051 GB including JIT. F13 and F15–17 results are
+being checked separately. The observed vacuum interlock rejection
+requires a paired control and bounded non-moving recovery.

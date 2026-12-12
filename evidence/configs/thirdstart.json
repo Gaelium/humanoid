@@ -1,0 +1,53 @@
+{
+  "batch": "thirdstart",
+  "code_sha256": "9a273f6b36f04cdd0ffd61abf04002dd8c8b669202e469a7d0cc6899cb5b8489",
+  "environment": {
+    "lock": "2dc477df532886c63efe9698d10e840c9a8512123063e69a06f7919c71590c9c",
+    "mujoco": "3.3.7",
+    "numpy": "2.2.6",
+    "platform": "x86_64",
+    "python": "3.10.12"
+  },
+  "grid_order": [
+    "target_x",
+    "release"
+  ],
+  "revision": "e80aea1f871cd181f1fe5a060fd88e13767731df",
+  "schema": 3,
+  "settings": {
+    "common": {
+      "axis": 0.018,
+      "cloth_contact": 0.006,
+      "contact": 0.006,
+      "design": "belt",
+      "dt": 0.0025,
+      "extent": 2.85,
+      "first_only": true,
+      "inset": 0.002,
+      "iterations": 12,
+      "layout": "thirds",
+      "mesh": [
+        7,
+        5
+      ],
+      "mode": "M",
+      "model": "flap",
+      "squeeze": 4.5,
+      "start_label": "Flat towel on a rear leaf",
+      "task": "thirds",
+      "young": 55000
+    },
+    "grid": {
+      "release": [
+        0.065,
+        0.084,
+        0.105
+      ],
+      "target_x": [
+        0.555,
+        0.585,
+        0.615
+      ]
+    }
+  }
+}

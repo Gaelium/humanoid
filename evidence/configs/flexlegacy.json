@@ -1,0 +1,73 @@
+{
+  "batch": "flexlegacy",
+  "code_sha256": "6c0bcc44e3be927929916057ad8cda47c07c97b4e93854227d9c09a8fc2899ff",
+  "environment": {
+    "lock": "2dc477df532886c63efe9698d10e840c9a8512123063e69a06f7919c71590c9c",
+    "mujoco": "3.3.7",
+    "numpy": "2.2.6",
+    "platform": "x86_64",
+    "python": "3.10.12"
+  },
+  "grid_order": [
+    "slot",
+    "repeat"
+  ],
+  "revision": "b3ea9e89e9621fc7d4a1854b6ae2e0dd7309a078",
+  "schema": 3,
+  "settings": {
+    "cases": [
+      {},
+      {
+        "float_tolerance": false,
+        "integrator": "implicitfast",
+        "jac": "dense"
+      }
+    ],
+    "common": {
+      "arc": 0.172,
+      "axis": 0.018,
+      "cloth_contact": 0.006,
+      "contact": 0.006,
+      "design": "belt",
+      "dt": 0.0025,
+      "engine": "cpu",
+      "extent": 2.85,
+      "first_only": false,
+      "float_tolerance": true,
+      "hinge_shift": 0.014,
+      "inset": 0.002,
+      "integrator": "Euler",
+      "iterations": 12,
+      "jac": "sparse",
+      "layout": "thirds",
+      "mesh": [
+        7,
+        5
+      ],
+      "mode": "M",
+      "model": "compute",
+      "no_sweep": true,
+      "release": 0.07,
+      "seed": 0,
+      "solver": "Newton",
+      "squeeze": 4.5,
+      "start_label": "Flat towel on a rear leaf",
+      "steps": 200,
+      "target_x": 0.615,
+      "task": "thirds",
+      "worlds": 1,
+      "young": 55000
+    },
+    "grid": {
+      "repeat": [
+        1,
+        2,
+        3
+      ],
+      "slot": [
+        true,
+        false
+      ]
+    }
+  }
+}

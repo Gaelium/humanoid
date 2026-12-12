@@ -295,3 +295,28 @@ at 39.5 s for the heel and shaft. World-space mark displacement is a
 scoring overlay. The controller estimates from the last depth frame.
 See [EDL](../video/edit.md) and [checksums](clips.json). The recordings
 do not add samples. The independent combined-fixture results are pending.
+
+## F14 · two overlapping folds
+
+[All eleven comparisons and sections](thirds.md) regenerate with
+`python -m scripts.third_report`. [Section plot](figures/thirds.svg)
+A uses the terminal material centerline of highleaf 0, fineleaf 0 and
+foldtuck 4. B includes every setting of those three batches. Two of
+eight tuck settings passed on a selected layout. Neither stacking
+nor a mesh-converged fold was demonstrated. [Two originals](configs/thirdfilm.json)
+repeat highleaf-0000-45eb574b and foldtuck-0004-acc79697 through
+51.14 s. Look at 37–42 s for the pin, 42–51.1 s for release and
+retreat. [Checksums](clips.json) and [edit](../video/edit.md). The
+first original's XML differs in whitespace only. All existing metrics
+and events match.
+
+## F18 · CUDA and numerical correspondence
+
+[Experiment and performance table](compute.md) includes all three
+repeats for each configuration in the [figure](figures/compute.svg)
+and the controls. Rebuild with `python -m scripts.compute_report`.
+[Replay comparison](compute-replay.json) preserves the compact
+physical summaries of two failed exact replays and one exact match.
+Use the source ID in the [setup](../accelerated/README.md) runner.
+Never use throughputs as task counts. The 128-world batch is repeated
+load. This page publishes no raw trajectories or machine identifiers.
