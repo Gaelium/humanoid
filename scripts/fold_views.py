@@ -16,15 +16,28 @@ def select():
     save("barefilm",{},copies([a[0],a[5],b[1],b[3],b[9]]))
 
 
+def place():
+    a=entries("bareplace")
+    save("placefilm",{},copies([a[14],entries("barerate")[0],a[8]]))
+
+
 def compare(a,b):
     m,n=a["metrics"],b["metrics"]
     delta=lambda k:abs(m[k]-n[k])
     same=a["events"]==b["events"]
-    return dict(same_flags=same,exact=m==n,fold_mm=delta("fold_mm"),p90_mm=delta("p90_mm"),
+    out=dict(same_flags=same,exact=m==n,fold_mm=delta("fold_mm"),p90_mm=delta("p90_mm"),
                 far_mm=delta("stationary_mm"),projection_pp=100*delta("projection"),
                 above_pp=100*delta("above"),jaw_N=delta("peak_jaw_N"),
                 within=same and max(delta(k) for k in ("fold_mm","p90_mm","stationary_mm"))<=2.
                        and delta("projection")<=.01 and delta("above")<=.05 and delta("peak_jaw_N")<=.2*n["peak_jaw_N"])
+
+
+    if a["batch"]=="placefilm":
+        speed=lambda data:data["pair_speed_m_s"]>.040
+        out.update(same_alignment=m["useful_alignment"]==n["useful_alignment"],
+                   same_speed=speed(m)==speed(n),peak_speed_mm_s=1000*delta("pair_speed_m_s"))
+        out["within"] &= out["same_alignment"] and out["same_speed"]
+    return out
 
 
 def inspect(name):
@@ -52,4 +65,7 @@ def inspect(name):
 
 if __name__=="__main__":
     with Budget().reserve(8_000_000):
-        select() if sys.argv[1]=="select" else inspect(sys.argv[1])
+        if sys.argv[1] in ("select","place"):
+            (select if sys.argv[1]=="select" else place)()
+        else:
+            inspect(sys.argv[1])

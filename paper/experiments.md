@@ -3425,3 +3425,25 @@ radii and the narrow strip, with the same 5 mm threshold. Record
 all failures, including unchanged collisions outside the yaw
 housing. Report the separate clearance, interference, slip and
 duty outcomes per route. Apply the same gates as F30a.
+
+### F27d · 2026-12-12 · refine the contact beneath the spread
+
+The 44 mm nose reached 12.372 mm of pickup motion on the first
+drop, just outside the 12 mm gate. The reversed arc lost its fold
+in the same grip. Keep both 44 mm rounds, the two locked controls,
+the solver stop with the powered roller and both untouched controls
+(F27c indices 0, 3, 4, 5, 6, 9, 10). Repeat at 96 kHz on the same
+10 mm mesh with order 2 and 4 pressure integration, followed by
+5 mm order 2 at 96 kHz. Report whether the powered run reaches
+the end, including the time and stage of any repeat stop. For any
+viable hand require agreement of the full gate set, 2 percentage
+points of drop and final projected cover, 2 mm in early relative
+motion, 5 mm in both final spans and the F24e load limit. Recheck
+the 20 point advantage with the same untouched solver. No geometry
+resets, discarded contact intervals, or replacement of stopped runs.
+
+Film the first arc R8, narrow near miss, reversed locked pass and
+opposing locked failure (2, 3, 10, 4). Use full-speed uncut CUDA
+originals starting before free fall. Require matching flags, coverage
+within 2 points at both times, height and span within 5 mm, early
+drift within 2 mm and peak drive within 20% for a matched repeat.
