@@ -1503,3 +1503,17 @@ regulation, contact strip stop and the starting guard active. Accept
 no exclusions. Require every mechanical trial to pass and at least
 95/100 A for the first evaluation. No changes based on these seeds
 count toward the estimate. A physical spill remains untested.
+
+### F13i · 2026-12-12 · assisted stick evaluation
+
+Both 17 and 27 mm departure shifts passed all sixteen pilot runs each.
+The smaller offset leaves 17.52 mm minimum working separation against
+a 2 mm criterion. Freeze it, the 2 mm rear gap, 0–3 mm pole clearance,
+0.65 rad forward travel and 0.13 rad parked angle for seeds 18000–18099.
+Use the F13a stick distribution, the F13f dwell and the F13h stop gates.
+Test M, E and A on each start with no exclusions. Measure contact, motion
+limits, trigger timing, minimum projected separation, parked lean,
+head translation and stability. Report paired results with Wilson
+intervals and plot the endpoint postures alongside assisted mopping.
+Target 100/100 M and ≥95/100 A. Compare support choices using matched
+pilots, keeping the independent assisted and bare batches separate.
