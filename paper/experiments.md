@@ -1608,3 +1608,19 @@ The previous eight camera failures and the 12/12 extended rail-only
 storage failures stay separate. For each route report worst physical
 and optical outcomes including false positives. Capture the lower
 median of peak head error among A trials and any new failure mode.
+
+### F13l · 2026-12-12 · trigger transients under load
+
+E at seed 18047 reached 2.020 mm during a 1.6 N probe, crossing the
+2 mm switch limit while its matched M reached 1.900 mm. Compare
+1.00, 1.25 and 1.60 N in a short diagnostic through the decision to
+depart. Test that seed and five other small early margins (18014,
+18032, 18015, 18029, 18081), in M, E and A. Repeat the six 95 mm
+misalignment checks with each setting in A. Retain the aperture gate
+of 0.9–4 mm and measure switch travel every physics step in addition
+to the earlier 5 ms monitor. A trigger refusal is a failed pickup
+even if it is the desired response to missing alignment. Require
+under 1.8 mm during the probe for margin, positive activation at
+grasp in ordinary cases and no acceptance of any misalignment. These
+short tests end before leaving the station. No floor task is scored.
+Compare peaks and inter-jaw changes for the two categories.

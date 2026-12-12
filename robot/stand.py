@@ -231,6 +231,7 @@ def solve(c,row,capture=None):
     measured_open=[]
     measured_shut=[]
     trigger_early=trigger_late=0.
+    fast_early=fast_late=0.
     pole_lean=head_lean=0.
     profiles=[]
     mon=Monitor(b,m,v,servo)
@@ -308,6 +309,14 @@ def solve(c,row,capture=None):
                     mm=1000*(np.median(measured_open)-np.median(measured_shut))
                     checks.update(compress_mm=mm,preload_gap_mm=np.median(measured_open)*1000,
                                   full_gap_mm=np.median(measured_shut)*1000)
+                    if c.get("probe_only"):
+                        accepted=.9<=mm<=4.0
+                        mon.flag("trigger_abort",not accepted)
+                        mon.flag("probe_margin",fast_early>=.0018)
+                        mon.flag("activation",accepted and trigger[0]<.002)
+                        mon.finish(row,dict(**checks,decision=accepted,early_mm=trigger_early*1000,
+                                   early_fast_mm=fast_early*1000,travel_s=t,button_mm=trigger[0]*1000))
+                        return
                     if tactile and c.get("check_trigger") and not .9<=mm<=4.0:
                         row.update(outcome="fail",cause="control",events=["trigger_abort"],
                                   event_s={"trigger_abort":t},metrics=dict(**checks,**servo.metrics(),travel_s=t))
@@ -328,6 +337,11 @@ def solve(c,row,capture=None):
         drag[0],drag[1]=(-loading*vx,-loading*vy) if on else (0.,0.)
         drag[5]=-c.get("steering",.12)*math.tanh(v.qvel[index+5]*12) if on else 0.
         mj.mj_step(m,v)
+        if s.probe and (c.get("probe_only") or c.get("fast_switch")):
+            if t<s.sample_end:
+                fast_early=max(fast_early,trigger[0])
+            elif t>=s.release+.17:
+                fast_late=max(fast_late,trigger[0])
         if i%n:
             continue
         if v.time<t or not np.all(np.isfinite(v.qpos)):
@@ -436,6 +450,9 @@ def solve(c,row,capture=None):
                       running_clearance_mm=pre_clearance*1000)
     if c.get("check_lean"):
         checks.update(pole_lean_deg=pole_lean,head_lean_deg=head_lean,posture=profiles)
+    if s.probe and c.get("fast_switch"):
+        checks.update(early_fast_mm=fast_early*1000,late_fast_mm=fast_late*1000)
+        mon.flag("switch_margin",max(fast_early,fast_late)>=.0018)
     if s.probe:
         checks.update(early_mm=trigger_early*1000,late_mm=trigger_late*1000)
         mon.flag("switch_order",max(trigger_early,trigger_late)>=c.get("switch_on",.002))
