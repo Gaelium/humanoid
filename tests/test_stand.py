@@ -50,3 +50,13 @@ class StandTest(unittest.TestCase):
         self.assertEqual(m.geom("heel").bodyid[0],0)
         gap=mj.mj_geomDistance(m,v,m.geom("heel").id,m.geom("shell").id,.1,None)
         self.assertAlmostEqual(gap,c["heel_gap"],places=7)
+
+    def test_projected_separation(self):
+        from robot.stand import box_axes
+        c=expand(json.loads((ROOT/"scenes/stepout.json").read_text()))[0]
+        b,m,v,_,s=build(c)
+        a,d=(m.geom(n).id for n in ("shell","heel"))
+        self.assertAlmostEqual(box_axes(v.geom(a),v.geom(d),m.geom_size[a],m.geom_size[d]),.002,places=7)
+        s.offset=c["park_shift"]
+        for t in [s.start,s.enter,s.exit,s.restore,s.upright]:
+            np.testing.assert_allclose(s.command(t-1.e-7)[0],s.command(t+1.e-7)[0],atol=1e-6)

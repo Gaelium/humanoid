@@ -70,6 +70,26 @@ def assisted(kind,seed,count):
     return g
 
 
+def clean_pad(seed,count):
+    g=json.loads((SCENES/"nominalpad.json").read_text())
+    common=g["common"]
+    for key in ("mode","cup","depth"):
+        del common[key]
+    common.update(instrument=True,variation=True,both=True,
+                  start_label="Calibrated counter, cup and free pad")
+    cases=[]
+    for n in range(seed,seed+count):
+        rng=Random(n)
+        def pick(lo,hi):
+            return round(rng.uniform(lo,hi),7)
+        cases.append(dict(seed=n,depth=rng.choice([.61,.66]),dz=pick(-.006,.006),
+                          drag=pick(.25,.60),spring=pick(220,480),
+                          post_shift=[pick(-.006,.006),pick(-.006,.006)],
+                          cup=[pick(.565,.635),pick(.321,.335)],
+                          sensor_bias=pick(-.35,.35)))
+    return matched(common,cases)
+
+
 if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("kind",choices=("stick","bevel","level"))

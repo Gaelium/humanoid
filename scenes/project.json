@@ -1,0 +1,198 @@
+{
+  "common": {
+    "model": "stand",
+    "task": "floor",
+    "design": "belt",
+    "tool": "stick",
+    "instrument": true,
+    "variation": true,
+    "linked": true,
+    "continuous": true,
+    "local_gap": true,
+    "start_label": "Passive rail, open hands",
+    "strategy": "drive",
+    "swap": true,
+    "spacing": 0.42,
+    "rail": true,
+    "qualify": true,
+    "strict": true,
+    "check_descent": true,
+    "grip": 0.85,
+    "tempo": 2,
+    "rise": 0.004,
+    "ramp": 0.0,
+    "down": 0.002,
+    "check_route": true,
+    "probe_force": 1.6,
+    "check_trigger": true,
+    "park_angle": 0.13,
+    "forward_limit": 0.65,
+    "surveyed": true,
+    "check_lean": true,
+    "park_extra": 3.0,
+    "project": true
+  },
+  "grid": {
+    "mode": [
+      "M"
+    ],
+    "heel_gap": [
+      0.005,
+      0.015
+    ]
+  },
+  "cases": [
+    {
+      "seed": 16000,
+      "diameter": 0.0299744,
+      "marked_diameter": 0.0303241,
+      "park_shift": [
+        0.0083292,
+        -0.0138668,
+        -0.0028999
+      ],
+      "resistance": 4.3703018,
+      "tire": 0.6538691,
+      "mu": 0.6634033,
+      "steering": 0.1192876,
+      "pole_kg": 1.736072,
+      "head_kg": 1.437941,
+      "button_offset": 0.0037851,
+      "trigger_k": 1379.4480376,
+      "rail_gap": 0.001057
+    },
+    {
+      "seed": 16001,
+      "diameter": 0.0332604,
+      "marked_diameter": 0.0329331,
+      "park_shift": [
+        -0.0126303,
+        -0.0098479,
+        0.0050322
+      ],
+      "resistance": 13.5179849,
+      "tire": 0.6889915,
+      "mu": 0.7676756,
+      "steering": 0.1485044,
+      "pole_kg": 1.7521078,
+      "head_kg": 1.5876764,
+      "button_offset": -0.0147143,
+      "trigger_k": 1444.7455699,
+      "rail_gap": 0.0029473
+    },
+    {
+      "seed": 16002,
+      "diameter": 0.0305754,
+      "marked_diameter": 0.0305876,
+      "park_shift": [
+        -0.0072822,
+        -0.0120351,
+        -0.0286045
+      ],
+      "resistance": 9.2142548,
+      "tire": 0.6007472,
+      "mu": 0.6915372,
+      "steering": 0.1257531,
+      "pole_kg": 1.5995072,
+      "head_kg": 1.625343,
+      "button_offset": 0.0056551,
+      "trigger_k": 1547.4539808,
+      "rail_gap": 0.0023557
+    },
+    {
+      "seed": 16003,
+      "diameter": 0.0336256,
+      "marked_diameter": 0.033991,
+      "park_shift": [
+        0.0134861,
+        0.0047787,
+        -0.001256
+      ],
+      "resistance": 8.7648679,
+      "tire": 0.6818619,
+      "mu": 0.8449724,
+      "steering": 0.1146804,
+      "pole_kg": 1.6475657,
+      "head_kg": 1.5336776,
+      "button_offset": 0.012779,
+      "trigger_k": 1666.8584868,
+      "rail_gap": 0.0025239
+    },
+    {
+      "seed": 16004,
+      "diameter": 0.0292014,
+      "marked_diameter": 0.0292159,
+      "park_shift": [
+        -0.0131665,
+        -0.0120618,
+        -0.0029128
+      ],
+      "resistance": 11.7714793,
+      "tire": 0.6543783,
+      "mu": 0.7787402,
+      "steering": 0.0981432,
+      "pole_kg": 1.5343228,
+      "head_kg": 1.6466376,
+      "button_offset": 0.0106643,
+      "trigger_k": 1600.099682,
+      "rail_gap": 0.0023558
+    },
+    {
+      "seed": 16005,
+      "diameter": 0.0353434,
+      "marked_diameter": 0.0350679,
+      "park_shift": [
+        -0.0130252,
+        -0.0134402,
+        -0.0272715
+      ],
+      "resistance": 4.4238255,
+      "tire": 0.6615513,
+      "mu": 0.7840544,
+      "steering": 0.1363303,
+      "pole_kg": 1.7281543,
+      "head_kg": 1.583071,
+      "button_offset": 0.0122872,
+      "trigger_k": 1524.6228595,
+      "rail_gap": 0.000576
+    },
+    {
+      "seed": 16006,
+      "diameter": 0.0334154,
+      "marked_diameter": 0.0332743,
+      "park_shift": [
+        -0.0090803,
+        0.0068429,
+        -0.0078962
+      ],
+      "resistance": 3.4346519,
+      "tire": 0.6105527,
+      "mu": 0.7852604,
+      "steering": 0.1315556,
+      "pole_kg": 1.552777,
+      "head_kg": 1.6199341,
+      "button_offset": -0.0166347,
+      "trigger_k": 1688.912668,
+      "rail_gap": 0.0011349
+    },
+    {
+      "seed": 16007,
+      "diameter": 0.0350184,
+      "marked_diameter": 0.0347944,
+      "park_shift": [
+        0.0002591,
+        0.0031761,
+        -0.0027766
+      ],
+      "resistance": 6.2529957,
+      "tire": 0.6820617,
+      "mu": 0.7236234,
+      "steering": 0.1369569,
+      "pole_kg": 1.7408923,
+      "head_kg": 1.4348867,
+      "button_offset": -0.016881,
+      "trigger_k": 1682.5866572,
+      "rail_gap": 0.0009069
+    }
+  ]
+}

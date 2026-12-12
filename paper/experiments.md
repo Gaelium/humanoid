@@ -1455,3 +1455,37 @@ shoe bolted to the base of the wall bracket, centered behind the head.
 Reject any working interval contact with the stop and peak contact
 over 30 N, in addition to prior gates. Do not use an unverified high
 static friction coefficient to certify parking.
+
+## F15a · 2026-12-12 · countertop with measured starts
+
+Retain F5's 165 mm grip, segmented free pad, detour and all score gates.
+Include the second arm, stowed and controlled, and the F12 motor,
+tolerance, camera and communication models. The assigned strip measures
+610 or 660 mm deep and 320 mm wide. Sample pad x/y offsets ±6 mm, cup
+center x 565–635 mm and y 321–335 mm, height error ±6 mm, tile spring
+220–480 N/m, drag 0.25–0.60 and tare ±0.35 N. Compare M/E with known
+features and A with only depth for cup, grip and surface. One stationary
+extra frame at each endpoint. Require final observed cup shift ≤3 mm
+and pad shift ≤20 mm along with the same independent truth scores.
+Abort on 60 ms lost touch, 50 ms of filtered wrist estimate over 18 N
+during scrubbing or stale link. Budget 65 s motion plus four frames.
+Draw five development starts per mode. Test a missing frame, two missing
+frames, an extra obstacle, a misplaced cup and missing post separately.
+Require inhibited motion on uncertain starts, counting those tasks as
+incomplete. Compare all attempts by pressure, coverage and collisions.
+No liquid or soil simulation.
+
+### F13h · 2026-12-12 · seating the tool and departing
+
+The 15 mm rear stop avoided working contact on all eight attempts
+but allows nearly 15 mm of drift. A call to mj_geomDistance reported
+a −70.85 mm gap in one tighter cell and exactly zero in multiple
+contact-free cells. Do not interpret this column as actual penetration.
+Recompute the two extreme gaps and measure the largest separating-axis
+projection for the two boxes. Include both sets of three normals and
+nine edge cross products. Positive values lower-bound separation.
+Require ≥2 mm while working in this new test. The original gates
+still apply. With a 2 mm heel gap, blend a 17 or 27 mm forward
+motion relative to the estimated station origin into lowering and
+the last part of the return. Compare both in M and A across the
+eight stick controls. Keep the 30 N ceiling and no-snag rule.

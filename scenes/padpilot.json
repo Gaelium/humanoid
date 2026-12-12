@@ -1,0 +1,107 @@
+{
+  "common": {
+    "model": "counter",
+    "task": "counter",
+    "design": "belt",
+    "start_label": "Calibrated counter, cup and free pad",
+    "feedback": true,
+    "height": 0.165,
+    "route": "detour",
+    "left": 0.13,
+    "right": 0.13,
+    "passby": 0.104,
+    "inset": 0.055,
+    "instrument": true,
+    "variation": true,
+    "both": true
+  },
+  "grid": {
+    "mode": [
+      "M",
+      "E",
+      "A"
+    ]
+  },
+  "cases": [
+    {
+      "seed": 16400,
+      "depth": 0.66,
+      "dz": 0.0058482,
+      "drag": 0.3252913,
+      "spring": 244.9961434,
+      "post_shift": [
+        0.0013145,
+        0.0011254
+      ],
+      "cup": [
+        0.5670856,
+        0.3238234
+      ],
+      "sensor_bias": 0.063614
+    },
+    {
+      "seed": 16401,
+      "depth": 0.66,
+      "dz": -0.003646,
+      "drag": 0.5358534,
+      "spring": 277.8306972,
+      "post_shift": [
+        0.0041089,
+        -0.0020809
+      ],
+      "cup": [
+        0.622671,
+        0.331244
+      ],
+      "sensor_bias": 0.0166606
+    },
+    {
+      "seed": 16402,
+      "depth": 0.66,
+      "dz": -0.0057054,
+      "drag": 0.4031867,
+      "spring": 340.2791029,
+      "post_shift": [
+        0.0023753,
+        0.0015201
+      ],
+      "cup": [
+        0.6253903,
+        0.3286404
+      ],
+      "sensor_bias": -0.0830819
+    },
+    {
+      "seed": 16403,
+      "depth": 0.66,
+      "dz": 0.004583,
+      "drag": 0.382962,
+      "spring": 297.8722758,
+      "post_shift": [
+        -0.0041039,
+        0.0047107
+      ],
+      "cup": [
+        0.5823866,
+        0.3338622
+      ],
+      "sensor_bias": 0.0900611
+    },
+    {
+      "seed": 16404,
+      "depth": 0.66,
+      "dz": 0.0013812,
+      "drag": 0.3756548,
+      "spring": 335.8234393,
+      "post_shift": [
+        -0.0043187,
+        -0.0037611
+      ],
+      "cup": [
+        0.5878097,
+        0.3271454
+      ],
+      "sensor_bias": 0.2437817
+    }
+  ]
+}

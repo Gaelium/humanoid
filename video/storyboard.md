@@ -150,3 +150,8 @@ of the extended observation. Show the upper shaft as well as the head.
 Use a median head-error A run of the stick and a level rail attempt,
 selected over the entire qualifying set. Label all starting assistance
 and include mode-specific denominators before the replay.
+
+F15. Show the calibrated depth image with a single cup, then the
+detour from above. Keep the pad contact and wrist force graph in view.
+Cut to the parked pad and empty hand after release. Include any case
+where the area misses a corner or the planning guard rejects clutter.

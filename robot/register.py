@@ -127,3 +127,67 @@ def transition(points,seam=.942):
 
 def permit(tool,profile):
     return profile in ("level","bevel") or (profile=="square" and tool=="stick")
+
+
+COUNTER = Camera((1.21,-.14,1.90),(.56,.19,.94),512,384,430.)
+
+
+@dataclass(frozen=True)
+class Worktop:
+    surface: float
+    post: tuple
+    cup: tuple
+    clearance: float
+
+
+def center(points):
+    return tuple(np.percentile(points,[2,98],axis=0).mean(axis=0))
+
+
+def worktop(points,*,height=.165,depth=.61):
+    """Locate one cylindrical cup and the cleaning post in the designated work cell."""
+    x,y,z=points.T
+    table=z[(x>.42)&(x<.82)&(y>.03)&(y<.245)&(abs(z-.90)<.017)]
+    if len(table)<1200:
+        raise Missing("counter")
+    h=float(np.median(table))
+    if abs(h-.90)>.010:
+        raise Missing("surface height")
+    disk=points[(x>.46)&(x<.74)&(y>.22)&(y<.43)&(abs(z-h-.111)<.0036),:2]
+    if len(disk)<80:
+        raise Missing("cup")
+    cup=center(disk)
+    r=np.linalg.norm(disk-cup,axis=1)
+    if not .027<=np.percentile(r,95)<=.039:
+        raise Missing("cup outline")
+    cap=points[(x>.24)&(x<.33)&(y>.025)&(y<.112)&(abs(z-h-height-.059)<.0036),:2]
+    if len(cap)<30:
+        raise Missing("post")
+    # The gripper occludes the rear of the 42 mm cap. Estimate its center
+    # from the median x of the visible vertical face and its opposing edges.
+    side=(x>.24)&(x<.334)&(y>.024)&(y<.114)&(z>h+.046)&(z<h+.166)
+    if side.sum()<140:
+        raise Missing("post face")
+    front=np.median(x[side])
+    flat=side&(abs(x-front)<.003)
+    post=(float(front-.021),float(np.percentile(y[flat],[4,96]).mean()))
+    inside=(x>.29)&(x<.29+depth)&(y>.02)&(y<.35)&(z>h+.016)&(z<h+.20)
+    pad=(abs(x-post[0]-.06)<.082)&(abs(y-post[1])<.061)
+    obstruction=inside&~pad&(np.hypot(x-cup[0],y-cup[1])>.045)
+    if np.count_nonzero(obstruction)>20:
+        raise Missing("additional obstacle")
+    if abs(cup[0]-.60)>.067 or abs(cup[1]-.328)>.020:
+        raise Missing("unsafe detour")
+    if math.hypot(post[0]-.285,post[1]-.068)>.02:
+        raise Missing("pad outside bay")
+    return Worktop(h,post,cup,float(np.percentile(r,95)))
+
+
+def capture_fit(sensor,m,v,fit):
+    errors=[]
+    for _ in range(2):
+        try:
+            return fit(sensor.cam.cloud(sensor.read(m,v))),errors
+        except Missing as e:
+            errors.append(str(e))
+    return None,errors

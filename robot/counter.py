@@ -7,6 +7,7 @@ import mujoco as mj
 import numpy as np
 
 from .ledger import digest
+from . import depth as imaging,register,instruments
 from .machine import Build, DESIGNS, Servo, vec, GREEN, DARK
 from .monitor import Monitor
 from .path import Path
@@ -18,6 +19,7 @@ NEAR = .29
 ORIGIN = .02
 WIDTH = .32
 CELL = .005
+STOW = [.189,-.200,.655,0.,-1.32,0.]
 
 
 def implement(c, position):
@@ -70,11 +72,17 @@ def pattern(c):
 
 def trajectory(c):
     xy = pattern(c)
+    first = xy[0].copy()
+    delta = c.get("reference_shift",[0.,0.])
+    xy[0] += delta
+    xy[-1] += delta
     dx = c.get("offset",.06)
-    home = np.array([*xy[0],TOP+c.get("height",HOME)])-[dx,0,0]
+    home = np.array([*xy[0],TOP+c.get("height",HOME)+c.get("reference_z",0.)])-[dx,0,0]
     target = c.get("target",10.)
     comp = target/(9*350)
     rows = [[0,*(home+[0,0,.08])],[1.,*home],[1.55,*home],[2.25,*(home-[0,0,comp])]]
+    if c.get("instrument"):
+        rows[0]=[0,first[0]-dx,first[1],TOP+c.get("height",HOME)+.080]
     start = 2.75
     rows.append([start,*rows[-1][1:]])
     for a,b in zip(xy,xy[1:]):
@@ -90,11 +98,17 @@ def trajectory(c):
 def build(c):
     b = Build(DESIGNS[c["design"]],c.get("dt",.001),c.get("contact",.005))
     path,start,finish,release = trajectory(c)
-    b.base([(1,[*path.at(0)[0],0,0,0])],.064)
+    if c.get("variation"):
+        b.sample=c["seed"]
+    aims=[(1,[*path.at(0)[0],0,0,0])]
+    if c.get("both"):
+        aims.append((-1,STOW))
+        b.equalities.append('<joint joint1="bl" joint2="br" polycoef="0 1 0 0 0" solref=".003 1" solimp=".94 .99 .001"/>')
+    b.base(aims,.064)
     b.equalities.append('<joint joint1="al" joint2="ar" polycoef="0 1 0 0 0" solref=".003 1" solimp=".94 .99 .001"/>')
     b.flags = '<flag multiccd="enable"/>'
     z = TOP+c.get("dz",0.)
-    plate = [*pattern(c)[0],z+.0001]
+    plate = [*(pattern(c)[0]+c.get("post_shift",[0.,0.])),z+.0001]
     cup = [*c.get("cup",[.54,.415]),z+.0551]
     depth = c.get("depth",.61)
     b.bodies += [f"""
@@ -108,6 +122,8 @@ def build(c):
         <geom name="fill" type="cylinder" size=".030 .001" mass="0"
           contype="0" conaffinity="0" pos="0 0 .055" rgba=".36 .73 .85 1"/>
       </body>""",implement(c,plate)]
+    if c.get("block"):
+        b.bodies.append(f'<geom name="clutter" pos=".525 .159 {z+.04}" type="box" size=".021 .031 .040"/>')
     m,v,xml = b.create()
     return b,m,v,xml,path,start,finish,release
 
@@ -168,7 +184,34 @@ class Pressure:
 def solve(c,row,capture=None):
     b,m,v,xml,path,start,finish,release = build(c)
     row["assets_sha256"] = digest(xml.encode())
-    servo = Servo(b,m,v)
+    servo = instruments.loop(b,m,v,c)
+    metadata={}
+    live=c.get("instrument",False)
+    if live:
+        # Only calibrated fixture dimensions are common to both policies.
+        plan={key:c[key] for key in ("depth","height","route","left","right","passby","inset",
+                                      "target","tempo","offset","instrument") if key in c}
+        if c["mode"]=="A":
+            cam=imaging.Synthetic(register.COUNTER,c["seed"],blind=c.get("blind",0))
+            def locate():
+                return register.capture_fit(cam,m,v,lambda p:register.worktop(
+                    p,height=plan["height"],depth=plan["depth"]))
+            estimate,errors=locate()
+            row["retries"]=int(bool(errors))
+            metadata.update(start_faults=errors)
+            if not estimate:
+                row.update(metrics=metadata,events=["unregistered"],event_s={"unregistered":0.},
+                           cause="perception",outcome="fail")
+                return
+            nominal=np.array([NEAR+plan["inset"]-plan.get("offset",.06),ORIGIN+.048])
+            plan.update(cup=estimate.cup,reference_z=estimate.surface-TOP,
+                        reference_shift=np.subtract(estimate.post,nominal))
+            metadata.update(table_error_mm=(plan["reference_z"]-c["dz"])*1000,
+                            post_error_mm=np.linalg.norm(plan["reference_shift"]-c["post_shift"])*1000,
+                            cup_error_mm=np.linalg.norm(np.subtract(estimate.cup,c["cup"]))*1000)
+        else:
+            plan.update(cup=c["cup"],reference_z=c["dz"],reference_shift=c["post_shift"])
+        path,start,finish,release=trajectory(plan)
     mon = Monitor(b,m,v,servo)
     tcp,plate,cup = v.site("atcp").xpos,v.body("cleaner"),v.body("vessel")
     mug_start,first = cup.xpos.copy(),plate.xpos.copy()
@@ -195,6 +238,7 @@ def solve(c,row,capture=None):
     backing = m.geom("backing").id
     arm_ids = [m.geom("a"+k).id for k in ("fore","palm","upper")]
     zcommand = 0.
+    lost=over=0.
     for i in range(steps):
         t = i*b.dt
         if t+1e-7 >= servo.next:
@@ -203,10 +247,25 @@ def solve(c,row,capture=None):
             zcommand = sensor.z*min(1.,max(0.,(release-t)/.8))
             xyz[2] += zcommand
             if t<close or t>=release:
-                drive = np.clip(1200*(.032-v.qpos[servo.gap_q]),-10.,10.)
+                drive = np.clip(1200*(.032-servo.gap()),-10.,10.)
             else:
                 drive = -min(1.,.2+(t-close)/.2)*c.get("squeeze",b.d.squeeze)
-            servo.drive([[*xyz,0,0,0]],close=drive)
+            if c.get("both"):
+                closed=close<=t<release
+                drive=instruments.Jaws(.032,1200.,10.,(drive,drive,None,None) if closed else ())
+            targets=[[*xyz,0,0,0]]
+            if c.get("both"):
+                targets.append(STOW)
+            servo.drive(targets,close=drive)
+            if live and c["mode"]!="M":
+                lost=lost+.005 if 1.4<=t<release and servo.sensor.contacts()<2 else 0.
+                over=over+.005 if start<=t<finish and sensor.force>18. else 0.
+                if lost>=.060-1e-7 or over>=.050-1e-7 or servo.stale:
+                    fault="timeout" if servo.stale else "grip_abort" if lost>.05 else "force_abort"
+                    row.update(metrics=dict(**metadata,**servo.metrics(),force_N=sensor.force,travel_s=t,
+                                           prior_flags=mon.events),events=[fault],event_s={fault:t},
+                               cause="control",outcome="fail")
+                    return
         mj.mj_step(m,v)
         if i%sample:
             continue
@@ -277,7 +336,18 @@ def solve(c,row,capture=None):
                 ("pressure",fraction<.9),("moved",displaced>.003 or tilt_peak>4),("spill",spill>0),
                 ("park",error>.020 or force<.5),("release",bool(held) or clearance<.075)]:
         mon.flag(name,flag)
-    mon.finish(row,dict(**coverage,arm_gap_mm=clear*1000,pad_gap_mm=pad_clear*1000,hit=touched,pressure_band=fraction,pad_peak_deg=max_angle,
+    if live and c["mode"]=="A":
+        pose,errs=locate()
+        row["retries"]+=int(bool(errs))
+        metadata.update(end_faults=errs)
+        if pose:
+            cp=np.linalg.norm(np.subtract(estimate.cup,pose.cup))
+            dp=np.linalg.norm(np.subtract(estimate.post,pose.post))
+            metadata.update(cup_seen_mm=cp*1000,pad_seen_mm=dp*1000)
+        accepted=bool(pose and cp<=.003 and dp<=.020)
+        metadata["accepted"]=accepted
+        mon.flag("unverified",not accepted)
+    mon.finish(row,dict(**metadata,**coverage,arm_gap_mm=clear*1000,pad_gap_mm=pad_clear*1000,hit=touched,pressure_band=fraction,pad_peak_deg=max_angle,
                  force_N=np.percentile(loads,[1,5,50,95,99]),force_max_N=max_load,
                  measurement_mae_N=np.mean(np.abs(loads-observed)),mean_N=np.mean(loads),
                  mug_mm=displaced*1000,mug_deg=tilt_peak,overflow_mm=spill*1000,

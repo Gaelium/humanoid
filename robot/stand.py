@@ -153,7 +153,35 @@ class Stand:
                 poses=[[floor.START+dx+a*(p[0]-floor.START)-b*p[1],dy+a*p[1]+b*(p[0]-floor.START),
                         p[2],p[3]+da,*p[4:]] for p in poses]
             head=(head[0]+dx,head[1]+dy,head[2]+da)
+        if self.c.get("departure") and self.start<=t<=self.upright:
+            # Leave the heel of the cradle before applying sustained drag.
+            # Blend out before the first reversal and back in on return.
+            extra=self.c["departure"]+(self.offset[0] if self.offset is not None else 0.)
+            if t<self.enter:
+                blend=(t-self.start)/(self.enter-self.start)
+            elif t<self.exit:
+                phase=(t-self.enter)/self.tempo
+                blend=max(0.,min(1.,max((2.2-phase)/1.6,(phase-4.62)/1.63)))
+            elif t<self.restore:
+                blend=1.
+            else:
+                blend=(self.upright-t)/(self.upright-self.restore)
+            d=extra*blend**3*(10.-15.*blend+6.*blend**2)
+            poses=[[p[0]+d,*p[1:]] for p in poses]
+            head=(head[0]+d,*head[1:])
         return poses,x,v,head
+
+
+def box_axes(a,b,ha,hb):
+    """Largest separating-axis projection in metres, not Euclidean distance."""
+    A=a.xmat.reshape(3,3).T
+    B=b.xmat.reshape(3,3).T
+    normals=np.concatenate([A,B,np.cross(A[:,None,:],B[None,:,:]).reshape(9,3)])
+    norms=np.linalg.norm(normals,axis=1)
+    keep=norms>1e-8
+    normals=normals[keep]/norms[keep,None]
+    radii=abs(normals@A.T)@ha + abs(normals@B.T)@hb
+    return float(np.max(abs(normals@(a.xpos-b.xpos))-radii))
 
 
 def build(c):
@@ -242,7 +270,7 @@ def solve(c,row,capture=None):
     contact_N=0.
     heel_time=0.
     contact_s=None
-    pre_clearance=.20
+    pre_clearance=projected=.20
     shell=m.geom("shell").id
     for i in range(round(s.duration/b.dt)):
         t=i*b.dt
@@ -318,6 +346,9 @@ def solve(c,row,capture=None):
                 contact_s=t if contact_s is None else contact_s
             if s.enter<=t<s.exit:
                 pre_clearance=min(pre_clearance,mj.mj_geomDistance(m,v,shell,heel,.20,None))
+                if c.get("project"):
+                    projected=min(projected,box_axes(v.geom(shell),v.geom(heel),m.geom_size[shell],m.geom_size[heel]))
+                    mon.flag("clearance",projected<.002)
                 mon.flag("snag",total>.01)
             mon.flag("heel_load",total>30.)
         now={a for a,g in pairs if a in mon.pad and g in targets}
@@ -399,6 +430,8 @@ def solve(c,row,capture=None):
                  ("Trigger travel","trigger","mm",None) if s.trigger else ("Pads touching","grip","",None)],s.phase(t))
             frames+=1
     if heel is not None:
+        if c.get("project"):
+            checks.update(axis_gap_mm=projected*1000)
         checks.update(heel_N=contact_N,heel_contact_s=heel_time,first_heel_s=contact_s,
                       running_clearance_mm=pre_clearance*1000)
     if c.get("check_lean"):
