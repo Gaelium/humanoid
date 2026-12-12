@@ -52,3 +52,11 @@ detour. Overlay the subsequent zone maps as a separate comparison. F6
 starts from a wide overhead view of both board slots. Inset the lower
 jaw and near cloth edge. Show any hand contact after opening and the
 settled shape. Keep the support geometry visible.
+
+F7 opens on the [stream plot](../evidence/figures/link.svg) and a trace
+of the 731 ms disconnect. “The last command stays fresh for 59 more
+milliseconds. What happens after that depends on the brakes.” Align brake
+release and drive enable under it, then cut to the [drop plot](../evidence/figures/stop.svg).
+Contrast continued motion after a lost link with abrupt power loss.
+Use an explicit host simulation label. Price the added parts on screen.
+A physical close-up of the brake timing remains unavailable.

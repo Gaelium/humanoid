@@ -1,0 +1,61 @@
+{
+  "common": {},
+  "cases": [
+    {
+      "design": "belt",
+      "drag": 8,
+      "extension": true,
+      "extra": 0.003,
+      "latch": 12,
+      "mass": 0.25,
+      "mode": "M",
+      "model": "cycle",
+      "mu": 0.3,
+      "radius": 0.11,
+      "seed": 0,
+      "spring": 10,
+      "start_label": "Closed door, manual sleeve, one plate",
+      "task": "load",
+      "thickness": 0.01,
+      "source_id": "dishwasher-0000-e7856c00"
+    },
+    {
+      "clearbar": true,
+      "design": "belt",
+      "drag": 8,
+      "extension": true,
+      "extra": 0.003,
+      "latch": 12,
+      "mass": 0.25,
+      "mode": "M",
+      "model": "cycle",
+      "mu": 0.3,
+      "radius": 0.11,
+      "seed": 0,
+      "spring": 10,
+      "start_label": "Closed door, manual sleeve, one plate",
+      "task": "load",
+      "thickness": 0.01,
+      "source_id": "clearbar-0000-483e7dd7"
+    },
+    {
+      "clearbar": true,
+      "design": "belt",
+      "drag": 8,
+      "extension": true,
+      "extra": 0.003,
+      "latch": 12,
+      "mass": 0.25,
+      "mode": "M",
+      "model": "cycle",
+      "mu": 0.3,
+      "radius": 0.11,
+      "seed": 0,
+      "spring": 10,
+      "start_label": "Closed door, manual sleeve, one plate",
+      "task": "unload",
+      "thickness": 0.01,
+      "source_id": "clearbar-0001-6326653f"
+    }
+  ]
+}

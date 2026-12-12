@@ -81,3 +81,22 @@ use its replay ID with full Git history. The runner retrieves a verified
 source snapshot from the local Git object database if the code changed.
 See [coverage](design/coverage.md), [costed build](hardware/BOM.md),
 [experiment registry](paper/experiments.md) and [evidence](evidence/index.md).
+
+## Local protection and evidence checks
+
+The command gate needs a C++17 compiler (tested with g++ 11.4). Its
+host harness runs on generated streams with no hardware I/O.
+
+```sh
+source scripts/env.sh
+python -m robot.run replay watchdog-0278-804ec00d
+python -m scripts.link_report
+python -m scripts.stop_report
+python -m unittest discover -q
+python -m scripts.verify
+```
+
+Add `--media` on the capture machine to check local originals. During
+concurrent experiments `--tracked` audits only Git-indexed evidence and
+reports each additional configuration left outside that audit. Run the
+full check after all current batches have finished.

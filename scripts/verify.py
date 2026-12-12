@@ -12,13 +12,20 @@ from robot.ledger import ROOT, hash_file, records
 from robot.run import expand
 
 
-def verify(media=False):
+def verify(media=False, tracked=False):
+    staged = set(subprocess.check_output(["git","ls-files","-z"],text=True).split("\0")) if tracked else None
+    def included(path):
+        return (not tracked) or str(path.relative_to(ROOT)) in staged
     root = ROOT/"evidence"
     all_rows = {}
     total = 0
     for path in sorted((root/"configs").glob("*.json")):
+        if not included(path):
+            print("Unpublished configuration outside tracked audit",path.name)
+            continue
         obj = json.loads(path.read_text())
         # Schema 1 sorted JSON keys. The tracked scene preserves grid nesting order.
+        assert included(ROOT/"scenes"/path.name)
         inputs = json.loads((ROOT/"scenes"/path.name).read_text())
         assert inputs == obj["settings"], path
         if obj["schema"] >= 2:
@@ -45,7 +52,11 @@ def verify(media=False):
         assert finished == Counter(range(len(cases))), path
         total += len(rows)
         print(path.stem, len(rows), dict(Counter(r["outcome"] for r in rows)))
-    assert len(all_rows) == sum(1 for _ in records())
+    logged_ids = []
+    for shard in sorted((root/"runs").glob("*.jsonl")):
+        if included(shard):
+            logged_ids.extend(json.loads(line)["id"] for line in shard.read_text().splitlines())
+    assert len(logged_ids)==len(all_rows) and set(logged_ids)==set(all_rows)
     for revision in {r["revision"] for r in all_rows.values()}:
         subprocess.run(["git", "cat-file", "-e", revision+"^{commit}"], check=True)
     if (root/"floor.csv").exists():
@@ -74,17 +85,23 @@ def verify(media=False):
             for item in [*manifests["clips"],manifests["reel"]]:
                 assert hash_file(ROOT/item["file"]) == item["sha256"]
     docs = [*ROOT.glob("*.md")]
-    for folder in ("paper","design","video","evidence"):
+    for folder in ("paper","design","video","evidence","hardware"):
         docs += list((ROOT/folder).rglob("*.md"))
+    docs=[path for path in docs if included(path)]
     for path in docs:
         for link in re.findall(r'\]\(([^\s)]+)\)', path.read_text()):
             local = link.split("#")[0]
             if "://" not in local and local:
-                assert (path.parent/local).exists(), (path.name, local)
+                resolved=(path.parent/local).resolve()
+                assert resolved.exists(), (path.name, local)
+                if not resolved.is_dir():
+                    assert included(resolved),(path.name,local)
     print(f"Verified {total} records and {len(docs)} documents")
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--media",action="store_true")
-    verify(parser.parse_args().media)
+    parser.add_argument("--tracked",action="store_true",help="Verify all indexed evidence while other batches are running")
+    args=parser.parse_args()
+    verify(args.media,args.tracked)

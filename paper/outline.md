@@ -116,3 +116,15 @@ a support obstruction and a failure after acquisition. A useful metric
 must penalize whole-piece drag, missed release and a bunched final shape.
 Compare an altered wrist orientation and shallower insertion under
 self-contact. Track numerical instability separately from grasp loss.
+
+## F7. What happens when the laptop disappears
+
+Pair [stream outcomes](../evidence/link.md) with [inertial travel](../evidence/stop.md).
+At 10% simulated independent packet loss, the original 50 Hz controller
+interrupted 53/100 short jobs. The revised 200 Hz gate sustained all 100
+fresh 40 s runs at this loss. At 40% loss 33 interrupted. Trace the two
+release sequences on the same time axis. Keeping the brake released through
+deceleration failed all eight first link-loss stops. Ordering the brake
+first cleared 12/12 in the new grid. A 70 ms brake still failed every hard
+trip there. Evaluate $63.03 in proposed additional parts against the drop
+and rotation limits. Host tests and proof loads cannot qualify machinery.

@@ -173,3 +173,28 @@ cloth jobs, up to 80.8 MiB per worker. Current 0.506 GB, sampled peak
 0.511 GB. 79.494 normal and 99.494 soft room, drive free 314.49 GB.
 .venv 0.456, .local 0.041, evidence and Git 0.004 GB each. No cleanup.
 The next communications batch reserves 0.089 GB. No real actuation.
+
+## M7 · local command gate and power loss
+
+Use the [ordered stop](design/stops.md) and target a 200 Hz stream. The
+[original gate](evidence/link.md) allowed only 47 of 100 simulated 50 Hz
+jobs to continue under 10% packet loss. At 200 Hz the revised gate kept
+100/100 fresh 40 s jobs running at this loss and 67/100 at 40% loss. No
+unintended restart across 1,700 new streams. These are host tests only.
+In [160 dynamics screens](evidence/stop.md), unpowered wheels coasted up
+to 448 mm in the initial set. Switching off brake release before cutting
+drive power passed 12/12 loaded link-loss stops. Hard trips passed 6/12.
+Target 30 ms engagement or faster. One wheel brake alone still allows a
+17° turn at 0.18 m/s. There is no physical safety qualification.
+
+R1.1 with spring brakes [costs](hardware/BOM.md) an estimated $2,544.04.
+Pooled imports could fit at $2,491.30. $1,170 still needs quotes, and
+simulated brake torque and timing need a real test. Continue with the
+towel mesh comparison, continuous dishwasher cycles, and a sink fixture.
+
+30 tests, 6,668 indexed records, 18 originals checked. Replayed the
+59 ms disconnect and regenerated both figures. Unpublished series in
+progress are excluded from this count. Current and sampled peak 0.526 GB.
+79.474 GB normal room, 99.474 GB soft room. Drive free 316.97 GB.
+.venv 0.456 GB, .local 0.052 GB, evidence 0.011 GB and Git 0.005 GB.
+No cleanup. Three 107 s camera repeats reserve 0.170 GB.

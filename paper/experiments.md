@@ -779,3 +779,16 @@ missed the subsequent grasp. Insert a purely vertical clearance leg in
 front of the bar before rotating the wrist or reaching across it. Retain
 the first failed pair. Repeat both directions at 250 g before expanding
 the load and drag envelope. Time is secondary to avoiding the strike.
+
+### F8e · 2026-12-12, continuous footage and failure diagnosis
+
+Retain the original loaded bar strike, its corrected counterpart and the
+corrected unload at the nominal 250 g, 8 N point. These captures repeat
+the scored cells once for the edit, without counting more successes.
+Investigate the placement flag at 58.880 s in rackcycle case 16. Repeat
+that exact case and sample support and position inside the last 250 ms.
+Require the original placement tolerance at every sample. If a small disc
+rolls within the common support, narrow the longitudinal slot by reducing
+the offset of the 11 mm end stops by 3 mm. Rerun all 24 friction, mass,
+direction and drag cells before any claim of improvement. Check clearance
+for the larger 270 mm disc outside this grid later.

@@ -110,3 +110,23 @@ The last footage precedes the subsequent route changes. No liquid simulation.
 starts are distinct. Final vertex positions are in millimeters. The two
 slotted cases acquired both sides but missed alignment, with a palm catch.
 No clip from a completed fold yet. F6b–d remain in development.
+
+### F7a–b · 54127ad and 82e6ade
+
+[Gate outcomes](link.md) and [availability figure](figures/link.svg)
+use every watchdog, rate and sustain stream. Generate with
+`python -m scripts.link_report`. Longest disconnect example
+`watchdog-0278-804ec00d` reaches timeout at 790 ms and drive inhibit
+at 870 ms. Input loss at 731 ms. Exact replay verified. No radio data.
+
+### F7c–f · 82e6ade and 519e37d
+
+[Physical response screens](stop.md) and [figure](figures/stop.svg)
+use all 160 coast, fall, clamp, retention, wheelhold, braked and sequence
+trials. The same [script](../scripts/stop_report.py) includes 1,700
+fresh orderedgate and orderedlong streams. Rebuild with
+`python -m scripts.stop_report`. See [limits](../design/stops.md)
+for the invalid reaction estimate after the lift crash, the low-speed
+friction revision, applied proof loads and missing hardware. Cost
+update via [holding parts](../hardware/holding.csv) and
+`python -m scripts.bom`. Physical timing and brake footage are missing.
