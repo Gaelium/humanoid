@@ -27,6 +27,8 @@ class StandTest(unittest.TestCase):
         for name in ["stand","moppark"]:
             for c in expand(json.loads((ROOT/"scenes"/(name+".json")).read_text())):
                 b,m,v,xml,s=build(c)
+                for idx,(_,tag) in enumerate(b.arms):
+                    np.testing.assert_allclose(s.command(0)[0][idx][:3],v.site(tag+"tcp").xpos,atol=1e-7)
                 for t in [s.start,s.enter,s.enter+.6*s.tempo,s.exit,s.restore,s.release]:
                     np.testing.assert_allclose(s.command(t-1e-6)[0],s.command(t+1e-6)[0],atol=1e-6)
                 np.testing.assert_allclose(s.command(s.duration)[0],s.command(0)[0],atol=1e-7)

@@ -99,7 +99,7 @@ class Stand:
             poses,x,v,head=self.stroke(t-self.enter)
         else:
             poses,x,v,head=self.pose(self.post,t)
-        if self.c.get("stand_down"):
+        if self.c.get("stand_down") and self.start<=t<=self.release:
             u=min(1.,max(0.,min(t-self.start,self.release-t)/.65))
             bias=self.c["stand_down"]*u*u*(3-2*u)
             height=poses[0][2]-self.hands[0]*math.cos(poses[0][4])

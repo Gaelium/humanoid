@@ -1007,3 +1007,15 @@ Keep the first failed direct button approach and its matched side approach
 at 250 g and μ = 0.30, plus the highest observed slip among corrected
 cycles (600 g, μ = 0.15, 1 ms). Store uninterrupted footage and timed
 pressure, slip and valve traces. Exclude these repeats from sample counts.
+
+### F10c · 2026-12-12, correct unheld reference and steering time
+
+The new downward trim also modified the open approach when its scale
+was zero. At a 90 mm standoff and 0.13 rad wrist pitch this shifted z
+by 11.67 mm on the first command, more than twelve times the slew gate.
+This is a reference defect. Keep every F10b row and repeat the full grid
+with trim active only between acquisition and release. Verify both open
+endpoints agree with the physics reset. The 4.5 mm trials had adequate
+ground contact. Compare the corrected yaw sequence at 0.51/0.63/0.75 rad
+with 3.0 and 4.4 s available, both parking geometries. Inspect hard-stop
+margin and the worst crossing speed with the original stroke limits.
