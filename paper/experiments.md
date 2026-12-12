@@ -1941,3 +1941,45 @@ contacts and constraints. Use normal floating-point atomics in all
 three groups, including the one-world denominator. Require the same
 1 mm bound on interworld spread and between independent repeats.
 Keep strict bitwise replay checks. Record differences if replay fails.
+
+### F19b · 2026-12-12 · finger slot sag and convergence
+
+Measure two free pickup points at y = ±108 mm. Reuse the original
+320 mm leading edge and 307 mm board front. Replace the resting wing
+by a continuous rigid support behind the slots. Remove robot contact
+and quantify deformation before either hand arrives. This is a
+separate, explicit tabletop boundary condition. Use the same 480 ×
+360 mm outer dimensions at 13 × 10, 25 × 19, 49 × 37 and 97 × 73,
+with alternating diagonals. Preserve the heavy F14 assumption
+(200 g, 5 mm radius) separately from a 304.6 g/m² proxy at 1.5 mm
+radius. Neither proxy describes the user's towel. Test a closed
+control, the 120 × 103 mm finger slots and narrower alternatives.
+Use a free fall from 20 mm over the solid board to expose contact and
+damping artifacts. Include independent CPU Newton and a no-self-contact
+ablation. Vary the solver iterations and timestep for convergence.
+
+On 1 s motion check maximum strain ≤25%, no NaNs, no capacity overrun,
+no vertex center deeper than 0.5 mm inside support, final p95 speed
+≤50 mm/s and a physical mass check. Require both sampled edges to
+end within 3 mm of nominal rest height for reuse of the old unmodified
+target. Report displaced yet settled cases separately. Compare final
+two meshes and halved step. Target ≤2 mm change at either edge,
+≤1 percentage point difference in p95 absolute strain, no overlap
+or contact failures. Plot the edge profile, resolution and cost. A
+height match cannot certify a complete grip or folded shape.
+
+### F19c · 2026-12-12 · resolution and contact correction
+
+The finest 5 mm pitch development screen exceeded 25% strain.
+Freeze the control and full slots at four mesh levels with six
+iterations and 1/600 s. Compare all slotted meshes with individually
+doubled iteration count, halved step and both. Add heavy-sheet trials
+at a 5 mm collision radius, retaining the same membrane prior 1,800 N/m
+and increasing bending rigidity to the 0.132 mN m shell estimate.
+Use the same nominal 0.55 friction at the board. A second control
+brings slot depth from 103 mm to 58 mm without changing the width.
+Compare 88 mm and 120 mm widths, plus one directed triangulation.
+A width below 104 mm may obstruct the present hand. Treat it only
+as an isolated cloth experiment. Require explicit clearance in later
+contact trials. Each configuration is a deterministic model check.
+Promote no material without measured validation.
