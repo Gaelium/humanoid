@@ -1903,3 +1903,41 @@ development drops from measured cloth tests and scored robot motions.
 Validate geometry, total area, mass, triangle orientation, support
 contact, finite state, strain and self-contact capacity before trusting
 a fold. Record resolution and step size even for failed attempts.
+
+### F18c · 2026-12-12 · contact capacity
+
+A 128-candidate single-world development build of the coupled model
+ran after 521 s cold setup but emitted flex candidate overflow warnings.
+Discard its speed estimate. Allocate 1,024 contact candidates and
+1,024 constraints per world. Require zero warning flags throughout.
+Retain all F18b limits. Time GPU stepping including in-graph maxima and
+periodic synchronization. On CPU time direct batched steps without
+diagnostic overhead and confirm the monitored duplicate ends at
+identical positions. Report these asymmetries.
+
+### F18d · 2026-12-12 · actual clock limits
+
+The 475-vertex development drop reported all particles in contact and
+a 1.499–1.500 mm center height for 1.5 mm radius. Waiting on every
+software thermal flag stalled even with a cool 52 °C reading and
+11 W draw, with 659 flagged samples out of 678. For all timed GPU
+batches, record NVIDIA's software and hardware thermal flags separately.
+Preserve the driver limits. Reduce graph submission duty to 80% if
+software-limited below 70 °C and pause at and above 70 °C if flagged.
+Always pause on hardware thermal limiting. Preserve the independent
+82 °C pause and 85 °C stop. Include monitor waits in end-to-end rates.
+Reject samples with insufficient free memory. Use wall time for the
+matched comparison. CPU sweeps run concurrently on this laptop.
+
+### F18e · 2026-12-12 · reduction order and repeatability
+
+With all deterministic operations selected on the single slotted
+Euler development case, the corrected capacity had no overflow. It
+reached 19.5 world steps/s and sampled 97.5% mean GPU use. At 32
+worlds the sort/reduce workspace requested 13,106,705,919 bytes,
+beyond int32 indexing and available VRAM. Retain one-world fully
+ordered Euler as a control. For the scaling series preserve ordered
+contacts and constraints. Use normal floating-point atomics in all
+three groups, including the one-world denominator. Require the same
+1 mm bound on interworld spread and between independent repeats.
+Keep strict bitwise replay checks. Record differences if replay fails.

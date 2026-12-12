@@ -8,13 +8,15 @@ import time
 MIB = 2**20
 
 
-def limits(celsius, free_mib, extra_mib=0):
+def limits(celsius, free_mib, extra_mib=0, *, software=False, hardware=False):
     """The laptop stays on its own firmware profile. Never change power or clocks."""
     if celsius >= 85:
         return "temperature"
     if free_mib < 1280+extra_mib:
         return "memory"
-    return "cool" if celsius >= 82 else "ready"
+    if hardware or celsius>=82 or (software and celsius>=70):
+        return "cool"
+    return "pace" if software else "ready"
 
 
 def summary(samples):
@@ -47,6 +49,9 @@ class Meter:
         self.pid = os.getpid()
         self.samples = []
         self.timeouts = 0
+        self.paced = 0
+        self.last = None
+        self.wait_s = 0.
         self.start = self.read()
         self.check(extra_mib)
 
@@ -61,25 +66,37 @@ class Meter:
         return dict(process=own/MIB, free=mem.free/MIB, used=mem.used/MIB,
                     temp=n.nvmlDeviceGetTemperature(h,n.NVML_TEMPERATURE_GPU),
                     util=rates.gpu, memory=rates.memory, watts=n.nvmlDeviceGetPowerUsage(h)/1000,
-                    clock=n.nvmlDeviceGetClockInfo(h,n.NVML_CLOCK_SM), throttled=int(bool(mask & thermal)))
+                    clock=n.nvmlDeviceGetClockInfo(h,n.NVML_CLOCK_SM), throttled=int(bool(mask & thermal)),
+                    software=bool(mask & n.nvmlClocksThrottleReasonSwThermalSlowdown),
+                    hardware=bool(mask & n.nvmlClocksThrottleReasonHwThermalSlowdown),
+                    power_cap=bool(mask & n.nvmlClocksThrottleReasonSwPowerCap))
 
     def check(self, extra_mib=0):
         # Safe boundaries between bounded groups of graph launches.
-        sample = self.read()
-        stop = time.monotonic()+90
-        status = limits(sample["temp"],sample["free"],extra_mib)
-        if status == "ready" and not sample["throttled"]:
-            return
-        while status in ("cool","ready"):
-            if status=="ready" and sample["temp"]<=77 and not sample["throttled"]:
+        start = time.monotonic()
+        cooling = False
+        while True:
+            sample = self.read()
+            status = limits(sample["temp"],sample["free"],extra_mib,
+                            hardware=sample["hardware"],software=sample["software"])
+            if status in ("memory","temperature"):
+                raise RuntimeError("GPU "+status+" guard")
+            if status!="cool" and (not cooling or sample["temp"]<=77):
+                # Firmware clock governance may be active at a cool die temperature.
+                # Shed 20% of the submission duty in that case. Never set clocks.
+                if status=="pace" and self.last is not None and not cooling:
+                    time.sleep(.25*(start-self.last))
+                    self.paced+=1
+                if self.last is not None and (status=="pace" or cooling):
+                    self.wait_s += time.monotonic()-start
+                if self.last is not None:
+                    self.last = time.monotonic()
                 return
-            if time.monotonic()>stop:
+            if time.monotonic()>start+90:
                 raise RuntimeError("GPU did not cool")
             self.timeouts += 1
+            cooling = True
             time.sleep(.5)
-            sample = self.read()
-            status = limits(sample["temp"],sample["free"],extra_mib)
-        raise RuntimeError("GPU "+status+" guard")
 
     def _poll(self):
         try:
@@ -101,12 +118,16 @@ class Meter:
         thread.start()
         try:
             start = time.perf_counter()
+            self.last = time.monotonic()
+            self.wait_s = 0.
+            self.paced = 0
             wp.record_event(begin)
             yield
             wp.record_event(end)
             wp.synchronize_device(self.dev)
             elapsed = time.perf_counter()-start
         finally:
+            self.last = None
             self.stop.set()
             thread.join()
         if self.error is not None:
@@ -122,6 +143,10 @@ class Meter:
                       driver=self.nv.nvmlSystemGetDriverVersion(),
                       vram_mib=self.nv.nvmlDeviceGetMemoryInfo(self.h).total/MIB,
                       initial_free_mib=self.start["free"], initial_temperature_c=self.start["temp"],
+                      hardware_thermal_samples=sum(s["hardware"] for s in self.samples),
+                      software_thermal_samples=sum(s["software"] for s in self.samples),
+                      power_cap_samples=sum(s["power_cap"] for s in self.samples),
+                      paced_groups=self.paced, guard_wait_s=self.wait_s,
                       wall_s=elapsed, cuda_interval_ms=ms,cooldown_checks=self.timeouts)
 
     def close(self):

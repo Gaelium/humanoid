@@ -53,9 +53,15 @@ def parallel(c,m,d):
     try:
         setup = time.perf_counter()
         wm = mw.put_model(m)
-        wm.opt.deterministic = int(mw.DeterminismType.ALL)
+        if c.get("atomic_order"):
+            if worlds>1:
+                raise ValueError("Full sorting exceeds laptop capacity")
+            wm.opt.deterministic = int(mw.DeterminismType.ALL)
+        else:
+            wm.opt.deterministic = int(mw.DeterminismType.CONTACTS | mw.DeterminismType.CONSTRAINT)
+        perf["deterministic_mask"] = wm.opt.deterministic
         def upload():
-            return mw.put_data(m,d,nworld=worlds,nconmax=256,njmax=1024)
+            return mw.put_data(m,d,nworld=worlds,nconmax=1024,njmax=1024)
         initial = wp.array(d.flexvert_xpos,dtype=wp.vec3)
         rest = wp.array(m.flexedge_length0,dtype=wp.float32)
         high = wp.zeros(6,dtype=wp.float32)

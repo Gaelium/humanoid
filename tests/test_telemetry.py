@@ -10,6 +10,9 @@ class Telemetry(unittest.TestCase):
         self.assertEqual(limits(82,3000),"cool")
         self.assertEqual(limits(80,2279,1000),"memory")
         self.assertEqual(limits(85,5000),"temperature")
+        self.assertEqual(limits(52,5000,software=True),"pace")
+        self.assertEqual(limits(70,5000,software=True),"cool")
+        self.assertEqual(limits(52,5000,hardware=True),"cool")
 
     def test_perf_counters(self):
         a = dict(free=4000,used=4100,process=1100,temp=66,util=22,memory=12,watts=23,clock=1560,throttled=0)

@@ -75,3 +75,15 @@ Maria Alberich-Carramiñana and Carme Torras, [Tracking cloth deformation](https
 Keep the original archive local with its license. These recordings
 cover particular flat samples. They do not describe the user's towels,
 garments, laundry condition or contact surfaces.
+
+The monitor logs [NVIDIA clocks event reasons](https://docs.nvidia.com/deploy/archive/R550/nvml-api/group__nvmlClocksEventReasons.html).
+The driver reported software thermal limiting even during idle
+intervals at 52 °C with about 11 W draw. Memory temperature is
+unavailable. Do not infer that the thermal event is spurious or that
+there is unused power headroom. Keep the driver in control. At this
+flag below 70 °C, pace graph submissions to approximately 80% duty
+by resting one quarter of the previous interval. At 70 °C with the
+flag or when hardware thermal limiting is reported, pause. Log the
+wait separately and include it in throughput. The 82/85 °C rules
+apply independently. Collect device events, temperature, power and
+allocation together. Never extrapolate to desktop GPUs.
