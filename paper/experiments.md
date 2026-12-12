@@ -1661,3 +1661,18 @@ Draw rack drag 4–16 N, latch 9–12 N, friction 0.15–0.30, spring
 9.75–10.25 N m/rad, ±4 mm rolling displacement and ±3 mm slot
 offset. Retain all stops. Report stage errors, rechecks, false
 acceptances and no-motion faults. No arbitrary dishes or clutter.
+
+### F13n · 2026-12-12 · motion after a shorter, gentler squeeze
+
+At 1.25 N, 950 and 1,300 ms each accepted all eighteen ready tools and
+rejected six displaced switches. The 950 ms peak was 1.640 mm versus
+1.711 mm for the longer wait. Use 950 ms with a probe force of 1.25 N,
+checking <1.8 mm on both sides of the activation window at 1 kHz,
+retaining the original 2 mm at 200 Hz and 99% during the stroke. Test
+the six control triplets in a full cycle. Compare to the same earlier
+starts once that batch has finished. No other changes. Require the
+same motion, storage and touch scores. Separately test the probe
+through the decision point on forty further tool and drive draws in
+A (22000 block), with matched controls and 95 mm displaced switches.
+Demand all positive and negative decisions correct with travel margin,
+then use fresh cases for complete trials.
