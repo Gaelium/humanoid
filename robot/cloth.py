@@ -44,11 +44,12 @@ def fabric(c):
     center = (X+L/2+c.get("dx",0),c.get("dy",0),HEIGHT+radius+.00035)
     eq = '<edge equality="true" solref=".005 1" solimp=".95 .995 .001"/>' if elastic=="bend" else ""
     material = f'<elasticity young="{c.get("young",55000)}" poisson=".25" damping=".001" thickness="{c.get("thickness",.003)}" elastic2d="{elastic}"/>' if c.get("young",55000)>0 else ""
+    extra='internal="true" ' if c.get("internal") else ""
     return f"""
         <flexcomp name="towel" type="grid" dim="2" count="{nx} {ny} 1"
                   spacing="{vec([L/(nx-1),W/(ny-1),.04])}" pos="{vec(center)}"
                   radius="{radius}" mass="{c.get('mass',.2)}" rgba=".08 .62 .58 1">
-          <contact selfcollide="auto" friction="{friction} .002 .0001" condim="3"
+          <contact {extra}selfcollide="auto" friction="{friction} .002 .0001" condim="3"
               solref="{c.get('cloth_contact',.004)} 1" solimp=".95 .995 .001"/>
           {eq}
           {material}

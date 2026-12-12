@@ -19,6 +19,7 @@ class Park:
     slope: float
     points: int
     residual: float
+    pca_yaw: float
 
 
 def tool(points,diameter,stop=.13,*,footprint=.079):
@@ -67,6 +68,7 @@ def tool(points,diameter,stop=.13,*,footprint=.079):
     eig,axes = np.linalg.eigh(np.cov(face.T))
     if eig[-1]<.002 or eig[-1]<1.35*eig[0]:
         raise Missing("outline")
+    pca = math.remainder(math.atan2(-axes[0,1],axes[1,1]),math.pi)
     # Perspective sampling biases PCA. Fit the outer rectangle in metric
     # coordinates, using both cutoffs of the known head footprint.
     angles = np.arange(-.35,.351,.0025)
@@ -80,4 +82,16 @@ def tool(points,diameter,stop=.13,*,footprint=.079):
         raise Missing("heading")
     if np.linalg.norm(fit[0]-np.median(face,axis=0))>.028:
         raise Missing("inconsistent")
-    return Park(*fit[0],yaw,math.atan(np.linalg.norm(fit[1])),len(pt),residual)
+    return Park(*fit[0],yaw,math.atan(np.linalg.norm(fit[1])),len(pt),residual,pca)
+
+
+def observe(sensor,m,v,diameter,footprint,*,stop=.13):
+    """One extra frame on an unavailable estimate. No additional motion."""
+    errors = []
+    for _ in range(2):
+        try:
+            points = sensor.cam.cloud(sensor.read(m,v))
+            return tool(points,diameter,stop,footprint=footprint),errors
+        except Missing as error:
+            errors.append(str(error))
+    return None,errors

@@ -36,6 +36,8 @@ def prepare(c, station=None):
     hands = [grip] if c["strategy"] == "one" else [grip, grip-c.get("spacing", .235)]
     rise = c.get("rise", .004)
     b = Build(DESIGNS[c["design"]], c.get("dt", .001), c.get("contact", .005))
+    if c.get("variation"):
+        b.sample = c["seed"]
     if rise > 0:
         b.bodies.append(f'<geom type="box" pos="{SEAM+.60} 0 {rise/2}" '
                         f'name="rug" size=".60 1 {rise/2}" rgba=".32 .49 .54 1" friction=".05 .001 .0001"/>')
@@ -88,8 +90,12 @@ def prepare(c, station=None):
     if station:
         stations += station.trigger_geometry(hands,diameter)
     height = .014 if tool == "swiffer" else .022
+    placement = f'pos="{START} 0 {NECK}"'
+    if "park_shift" in c:
+        dx,dy,yaw = c["park_shift"]
+        placement = f'pos="{START+dx} {dy} {NECK}" euler="0 0 {yaw}"'
     b.bodies.append(f"""
-      <body name="head" pos="{START} 0 {NECK}">
+      <body name="head" {placement}>
         <freejoint name="floating"/>
         <geom name="shell" type="box" pos="0 0 {height+.007-NECK}" size="{hx+.011} .12 {height}"
           mass="{head-.004}" rgba="{ORANGE}"/>

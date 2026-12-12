@@ -1,0 +1,54 @@
+{
+  "common": {
+    "model": "flap",
+    "task": "crossfold",
+    "design": "belt",
+    "mode": "M",
+    "start_label": "Flat towel, passive panel",
+    "rotate": true,
+    "slot": true,
+    "probe": false,
+    "mesh": [
+      7,
+      5
+    ],
+    "dt": 0.0025,
+    "contact": 0.006,
+    "cloth_contact": 0.006,
+    "iterations": 12,
+    "early": true,
+    "squeeze": 4.5,
+    "young": 55000,
+    "release": 0.084,
+    "target_x": 0.715,
+    "inset": 0.002,
+    "tempo": 1.08,
+    "pitch": 1.62,
+    "bar": false,
+    "laydown": "sweep",
+    "final_pitch": 1.35,
+    "final_x": 0.775,
+    "dense": true,
+    "tuck_time": 6.4,
+    "pin_x": 0.338,
+    "extent": 2.7,
+    "axis": 0.034,
+    "retreat_x": 0.248,
+    "liner": 1.1,
+    "panel_mu": 0.55
+  },
+  "grid": {
+    "internal": [
+      true,
+      false
+    ],
+    "young": [
+      55000,
+      5000
+    ],
+    "thickness": [
+      0.003,
+      0.001
+    ]
+  }
+}

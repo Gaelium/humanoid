@@ -1,0 +1,147 @@
+{
+  "common": {
+    "variation": true,
+    "instrument": true
+  },
+  "grid": {
+    "mode": [
+      "A"
+    ]
+  },
+  "cases": [
+    {
+      "seed": 801,
+      "check_descent": true,
+      "continuous": true,
+      "design": "belt",
+      "down": 0.002,
+      "grip": 0.85,
+      "linked": true,
+      "model": "stand",
+      "qualify": true,
+      "rail": false,
+      "resistance": 5,
+      "spacing": 0.42,
+      "start_label": "Standing tool, open hands",
+      "strategy": "drive",
+      "strict": true,
+      "swap": true,
+      "task": "floor",
+      "tempo": 2,
+      "tool": "stick",
+      "park_shift": [
+        0.011,
+        -0.012,
+        0.032
+      ],
+      "blind": 1
+    },
+    {
+      "seed": 801,
+      "check_descent": true,
+      "continuous": true,
+      "design": "belt",
+      "down": 0.002,
+      "grip": 0.85,
+      "linked": true,
+      "model": "stand",
+      "qualify": true,
+      "rail": false,
+      "resistance": 5,
+      "spacing": 0.42,
+      "start_label": "Standing tool, open hands",
+      "strategy": "drive",
+      "strict": true,
+      "swap": true,
+      "task": "floor",
+      "tempo": 2,
+      "tool": "stick",
+      "park_shift": [
+        0.011,
+        -0.012,
+        0.032
+      ],
+      "blind": 2
+    },
+    {
+      "seed": 801,
+      "check_descent": true,
+      "continuous": true,
+      "design": "belt",
+      "down": 0.002,
+      "grip": 0.85,
+      "linked": true,
+      "model": "stand",
+      "qualify": true,
+      "rail": false,
+      "resistance": 5,
+      "spacing": 0.42,
+      "start_label": "Standing tool, open hands",
+      "strategy": "drive",
+      "strict": true,
+      "swap": true,
+      "task": "floor",
+      "tempo": 2,
+      "tool": "stick",
+      "park_shift": [
+        0.06,
+        0.103,
+        0.03
+      ]
+    },
+    {
+      "seed": 801,
+      "check_descent": true,
+      "continuous": true,
+      "design": "belt",
+      "down": 0.002,
+      "grip": 0.85,
+      "linked": true,
+      "model": "stand",
+      "qualify": true,
+      "rail": false,
+      "resistance": 5,
+      "spacing": 0.42,
+      "start_label": "Standing tool, open hands",
+      "strategy": "drive",
+      "strict": true,
+      "swap": true,
+      "task": "floor",
+      "tempo": 2,
+      "tool": "stick",
+      "park_shift": [
+        0.011,
+        -0.012,
+        0.032
+      ],
+      "packet_loss": 1.0
+    },
+    {
+      "seed": 801,
+      "check_descent": true,
+      "continuous": true,
+      "design": "belt",
+      "down": 0.002,
+      "grip": 0.85,
+      "linked": true,
+      "model": "stand",
+      "qualify": true,
+      "rail": false,
+      "resistance": 5,
+      "spacing": 0.42,
+      "start_label": "Standing tool, open hands",
+      "strategy": "drive",
+      "strict": true,
+      "swap": true,
+      "task": "floor",
+      "tempo": 2,
+      "tool": "stick",
+      "park_shift": [
+        0.011,
+        -0.012,
+        0.032
+      ],
+      "button_offset": 0.095
+    }
+  ]
+}

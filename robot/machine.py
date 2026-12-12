@@ -95,8 +95,9 @@ def inverse(design, side, target, base_x=0.0):
 
 
 class Build:
-    def __init__(self, design, dt=.001, contact=.005):
+    def __init__(self, design, dt=.001, contact=.005, sample=None):
         self.d, self.dt, self.contact = design, dt, contact
+        self.sample = sample
         self.bodies, self.act, self.sensors = [], [], []
         self.equalities = []
         self.assets, self.flags = "", ""
@@ -242,6 +243,9 @@ class Build:
 
     def create(self,xml=None):
         xml = self.xml() if xml is None else xml
+        if self.sample is not None:
+            from .instruments import tolerances
+            xml = tolerances(xml,self.sample,self)
         m = mj.MjModel.from_xml_string(xml)
         v = mj.MjData(m)
         for name, q in self.start.items():
@@ -292,7 +296,7 @@ class Servo:
         self.v = v
 
     def drive(self, targets, base_x=0., base_vel=0., close=None, errors=None, feed=None,
-              wheel_obs=None):
+              wheel_obs=None, gravity=None):
         v, d = self.v, self.d
         self.next += 1/d.rate
         goals = []
@@ -308,8 +312,11 @@ class Servo:
         old = self.raw
         self.raw = np.clip(np.clip(goals, self.qmin, self.qmax), old-step, old+step)
         self.cmd = np.clip(self.cmd, self.raw-self.play/2, self.raw+self.play/2)
-        bias = v.qfrc_bias[self.dof].copy()
-        bias[::6] -= d.counter_kg*9.81
+        if gravity is None:
+            bias = v.qfrc_bias[self.dof].copy()
+            bias[::6] -= d.counter_kg*9.81
+        else:
+            bias = gravity.copy()
         if feed is not None:
             bias += feed
         # Internal drive implements Kp(position) - Kv(velocity), equivalent bias in target.
@@ -322,6 +329,9 @@ class Servo:
         turn = -9.0*yaw*d.track/2
         v.ctrl[self.wheel] = np.clip([(speed-turn)/d.wheel_radius,
                                      (speed+turn)/d.wheel_radius], -7, 7)
+
+    def gap(self):
+        return self.v.qpos[self.gap_q]
 
     def sense(self):
         t = np.abs(self.v.actuator_force[self.ids])

@@ -1166,3 +1166,45 @@ no fence. Hold all previous alignment and load limits. Use 7 × 5 and
 Count every integration including solver and speed failures. This tests
 whether the imposed bend or layer slip is limiting. No claim that a
 given surface attains the modeled friction or that the mesh has converged.
+
+### F12b · 2026-12-12 · keeping a swivel head down
+
+On six development starts (5/15 N stick, 2 N beveled mop and
+2/5/10 N level mop), the M and E trials failed at 10 N on ground fraction
+and heading on return. A also rejected the parked 2 N level case. Explore
+0.63/0.75/0.89 rad countersteer amplitude with 2 mm added pressure at
+mid-alignment. Release the shaft before unloading the vertical trim.
+Test on the same four mop starts. Account for full-cycle grip, park,
+descent and swivel angle even after a good working stroke. Reproduce
+the original 18 plus these 24 trials with frozen source to document
+selection. Report any adverse cases and keep them out of holdouts.
+
+### F12c · 2026-12-12 · fresh calibration and fault challenges
+
+For the static test compare principal axes against a robust metric
+outline at the same 100 new random poses per head (seeds 4900–4999,
+uniform independent ±15 mm per direction and ±2°). Fix the hands at the
+850 mm approach for both, so occlusions match. Accept ≤5 mm near the
+station and ≤1° yaw. Reserve half the 10 mm acquisition tolerance for
+arm error. One frame only. Publish optical-depth hashes. The primary
+endpoint for moving trials remains F10. Compare 1.5/3 mm additional
+compression on return with 0.89/1.03 rad steering in a 5.1 s alignment
+on F12b starts. Repeat M and A. The earlier delayed release produced a
+0.27 mm vertical discontinuity at the end of the blend. Correct it in all
+formal F12 runs. Separately obstruct one or both frames, displace the
+tool past the workspace, drop all commands or move the trigger 95 mm.
+Require exactly one automatic new frame for a lost image. Declare a
+detected stop incomplete. A controller that proceeds with the switch off
+is a missed detection. Quoted timings include motion and sensor sample
+windows, with up to two 30 Hz frames allowed at each acquisition endpoint.
+
+## F11f · 2026-12-12 · mesh contacts
+
+The higher 34 mm pivot passes the rotation limit on the coarse mesh but
+neither folded half stays aligned. Inspect a 2 × 2 × 2 grid on that panel,
+with internal contacts off/on, Young parameter 5/55 kPa and bending
+thickness 1/3 mm. Keep vertex radius and edge equalities unchanged.
+[MuJoCo's contact reference](https://mujoco.readthedocs.io/en/3.3.7/XMLreference.html#flex-contact)
+distinguishes self-collision from internal vertex checks for neighbors
+sharing mesh vertices. Internal contacts also change effective stiffness.
+This tests sensitivity and does not justify selecting a fabric by score.

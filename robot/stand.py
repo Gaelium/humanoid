@@ -4,9 +4,9 @@ import math
 import mujoco as mj
 import numpy as np
 
-from . import floor
+from . import floor, instruments, depth, register
 from .ledger import digest
-from .machine import Servo, DARK, GREEN
+from .machine import DARK, GREEN
 from .monitor import Monitor
 from .path import Path
 
@@ -14,6 +14,7 @@ from .path import Path
 class Stand:
     def __init__(self,c):
         self.c=c
+        self.offset=None
         self.base=c.get("dock_x",.19)
         self.angle=c.get("park_angle",.02 if c["rail"] else .13)
         self.operating=c.get("angle",floor.ANGLE)
@@ -99,12 +100,17 @@ class Stand:
             poses,x,v,head=self.stroke(t-self.enter)
         else:
             poses,x,v,head=self.pose(self.post,t)
-        if self.c.get("stand_down") and self.start<=t<=self.release:
+        lift_at=self.release+self.c.get("unload_delay",0.)
+        if self.c.get("stand_down") and self.start<=t<=lift_at:
             u=min(1.,max(0.,min(t-self.start,self.release-t)/.65))
             bias=self.c["stand_down"]*u*u*(3-2*u)
+            if t>=self.exit:
+                bias+=self.c.get("align_down",0.)*math.sin(math.pi*min(1.,(t-self.exit)/(self.restore-self.exit)))**2
+            if t>=self.exit and self.c.get("park_down"):
+                bias+=self.c["park_down"]*u*u*(3-2*u)*min(1.,(t-self.exit)/.85)
             height=poses[0][2]-self.hands[0]*math.cos(poses[0][4])
             if t<self.enter+.6*self.tempo or t>=self.exit:
-                dz=max(0.,height-floor.NECK+bias)
+                dz=bias if t>self.release else max(0.,height-floor.NECK+bias)
                 poses=[[*p[:2],p[2]-dz,*p[3:]] for p in poses]
         if self.exit<t<self.restore and self.c.get("counter_yaw"):
             offset=self.c["counter_yaw"]*math.sin(math.pi*(t-self.exit)/(self.restore-self.exit))**2
@@ -112,6 +118,20 @@ class Stand:
                 yaw=p[3]-offset
                 reach=math.sin(p[4])*slot
                 poses[j]=[head[0]+reach*math.cos(yaw),head[1]+reach*math.sin(yaw),p[2],yaw,p[4],0.]
+        if self.offset is not None:
+            # Align at the tool before approach, then blend back into the
+            # common work coordinates. Return to the measured parking mark.
+            if t<self.enter:
+                w=min(1.,max(0.,min((t-.10)/.88,(self.enter-t)/(self.enter-self.start))))
+            else:
+                w=min(1.,max(0.,(t-self.restore)/(self.upright-self.restore)))
+            w=w*w*(3.-2.*w)
+            dx,dy,da=[a*w for a in self.offset]
+            if w:
+                a,b=math.cos(da),math.sin(da)
+                poses=[[floor.START+dx+a*(p[0]-floor.START)-b*p[1],dy+a*p[1]+b*(p[0]-floor.START),
+                        p[2],p[3]+da,*p[4:]] for p in poses]
+            head=(head[0]+dx,head[1]+dy,head[2]+da)
         return poses,x,v,head
 
 
@@ -124,7 +144,33 @@ def build(c):
 def solve(c,row,capture=None):
     b,m,v,xml,s=build(c)
     row["assets_sha256"]=digest(xml.encode())
-    servo=Servo(b,m,v)
+    servo=instruments.loop(b,m,v,c,s.base)
+    mode=c.get("mode","M")
+    if mode=="A" and not c.get("instrument"):
+        raise ValueError("A requires sensor loop")
+    offsets=c.get("park_shift",[0.,0.,0.])
+    checks={}
+    if mode=="A":
+        sensor=depth.Synthetic(register.FLOOR,c["seed"],blind=c.get("blind",0))
+        shape=floor.TOOLS[c["tool"]]
+        known=(c.get("marked_diameter",shape[2]),shape[5]+.011)
+        est,faults=register.observe(sensor,m,v,*known,stop=s.angle)
+        checks.update(start_observations=sensor.count,start_faults=faults)
+        row["retries"]=int(bool(faults))
+        if est is None or math.hypot(est.x-floor.START,est.y)>.037 or abs(est.yaw)>.10:
+            row.update(outcome="fail",cause="perception",events=["unregistered"],
+                       event_s={"unregistered":0.},metrics=dict(**checks,travel_s=0.))
+            return
+        s.offset=[est.x-floor.START,est.y,est.yaw]
+        checks.update(fit_mm=est.residual*1000,shaft_samples=est.points,
+                      position_mm=math.hypot(s.offset[0]-offsets[0],s.offset[1]-offsets[1])*1000,
+                      angle_deg=math.degrees(abs(s.offset[2]-offsets[2])),estimated=s.offset)
+    elif "park_shift" in c:
+        s.offset=offsets
+    tactile=servo.sensor if mode in ("E","A") else None
+    strip_count=strip_ok=0
+    last_clear=0.
+    grip_fault=0.
     mon=Monitor(b,m,v,servo)
     if s.trigger:
         trigger=v.joint("trigger").qpos
@@ -162,10 +208,29 @@ def solve(c,row,capture=None):
         t=i*b.dt
         if t+1e-7>=servo.next:
             ref=s.command(t)
-            drive=np.clip(1500*(.032-v.qpos[servo.gap_q]),-12.,12.)
+            drive=np.clip(1500*(.032-servo.gap()),-12.,12.)
+            if tactile and s.start-.15<=t<s.release:
+                closed=tactile.contacts()==4
+                if t<s.start:
+                    strip_count+=1
+                    strip_ok+=int(closed)
+                grip_fault=0. if closed else grip_fault+.005
+                last_clear=max(last_clear,grip_fault)
+                if t>=s.start and (strip_ok<.75*strip_count or grip_fault>=.060-1e-9):
+                    # The reference is inhibited. Do not drive a partly held object
+                    # out of its stand. Verification of braking dynamics is F7.
+                    row.update(outcome="fail",cause="control",events=["contact_abort"],
+                               event_s={"contact_abort":t},metrics=dict(**checks,**servo.metrics(),
+                               contact_count=strip_ok,watch_count=strip_count,touch_loss_ms=grip_fault*1000,
+                               travel_s=t,prior_flags=mon.events))
+                    return
             if s.close<=t<s.release:
                 drive=-min(1.,.15+(t-s.close)/.25)*b.d.squeeze
             servo.drive(*ref[:3],close=drive)
+            if tactile and servo.stale:
+                row.update(outcome="fail",cause="control",events=["timeout"],
+                           event_s={"timeout":t},metrics=dict(**checks,**servo.metrics(),travel_s=t))
+                return
         vx,vy=v.qvel[index:index+2]
         x,y,z=head.xpos
         factor=.72+.28*min(1.,max(0.,.5+(x-floor.SEAM)/.08))
@@ -233,7 +298,8 @@ def solve(c,row,capture=None):
             settling=max(settling,move)
             mon.flag("on",button>.0005)
             mon.flag("release",bool(now) or min(np.linalg.norm(local,axis=1))<.07)
-            mon.flag("park",error>.030 or abs(heading)>math.radians(10) or abs(tilt[0]-s.angle)>.04)
+            error=math.hypot(x-floor.START-offsets[0],y-offsets[1])
+            mon.flag("park",error>.030 or abs(heading-offsets[2])>math.radians(10) or abs(tilt[0]-s.angle)>.04)
         if capture and t+1e-7>=frames/capture.fps:
             from .film import camera
             cams=[camera((.49,0,.58),2.26,121,-21),camera(stations[0],.48,126,-14)]
@@ -244,6 +310,21 @@ def solve(c,row,capture=None):
                  ("Head error","error_mm","mm",60),
                  ("Trigger travel","trigger","mm",None) if s.trigger else ("Pads touching","grip","",None)],s.phase(t))
             frames+=1
+    if tactile:
+        checks.update(contact_count=strip_ok,watch_count=strip_count,touch_loss_ms=last_clear*1000)
+    if mode=="A":
+        before=sensor.count
+        est,faults=register.observe(sensor,m,v,*known,stop=s.angle)
+        checks.update(end_observations=sensor.count-before,end_faults=faults)
+        row["retries"]+=int(bool(faults))
+        accepted=False
+        if est:
+            disp=math.hypot(est.x-floor.START-s.offset[0],est.y-s.offset[1])
+            yaw=abs(est.yaw-s.offset[2])
+            checks.update(verified_mm=disp*1000,verified_deg=math.degrees(yaw),verified_slope=est.slope)
+            accepted=disp<=.030 and yaw<=math.radians(10) and abs(est.slope-s.angle)<.04
+        checks["accepted"]=accepted
+        mon.flag("unverified",not accepted)
     rms=np.sqrt(active/count).reshape(-1,6).max(axis=0)
     active_ratio=rms/b.d.continuous
     if c.get("continuous"):
@@ -258,7 +339,7 @@ def solve(c,row,capture=None):
                      ("swivel_stop",swivel_peak>=1.2-math.radians(3)),
                      ("trigger",s.trigger and pressed/count<.99)):
         mon.flag(key,flag)
-    mon.finish(row,dict(active_rms=rms,active_duty=max(active_ratio),active_axes=active_ratio,
+    mon.finish(row,dict(**checks,active_rms=rms,active_duty=max(active_ratio),active_axes=active_ratio,
                 skid_normal_N=np.mean(normals),skid_peak_N=max(normals),peak_drag_N=peak_load,
                 ground_by_phase={k:a/b for k,(a,b) in stages.items()},acquired=grip,initial_mm=acquired*1000,loss_ms=lost*1000,
                 slip_mm=slip*1000,contact=contact/carried,path_mm=worst*1000,far_x=high,
