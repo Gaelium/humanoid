@@ -2681,3 +2681,19 @@ time-average force as in F17d and both face coverages. Repeat
 F17a faults unchanged. Require all 18 ordinary cycles plus the
 same fault and retry decisions before new randomized tests.
 Missing observations and stopped cycles stay incomplete.
+
+### F17f · 2026-12-12 · lighter rail envelope
+
+All 18 F17e ordinary trials passed at ≤11.743 N. The four fault
+decisions and retry counts repeated. Freeze the 100 mm/s and
+5 ms contact settings and the lighter design. Estimate a ±10%
+installed moving mass range, including water retained in the
+bristles. Use uniform 0.414–0.506 times 111 g common to both
+moving brushes, drawn independently of the original F17c variation.
+This narrow assumed range needs a scale test. Use 39000–39099
+M, E and A, 1 ms, with every F17c limit including overload and
+60 s timeout. Compare peak normal force at full rate and moving
+average, both coverage proxies, placement verification and
+retries by mode and size. Count stopped or failed attempts,
+report uncertainty and preserve the earlier 298/300. No fitting
+on this group.
