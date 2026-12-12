@@ -3029,3 +3029,35 @@ and .60, and table friction .18 and .60 separately at 10 mm
 pitch. Include the larger 360 × 480 sheet with unchanged
 release and slower registered carry timing. No exclusions.
 Flag every penetration, load, loss and incomplete fold.
+
+## F27a · 2026-12-12 · loose starts on a continuous plane
+
+Do away with the flat initial pose. Use the 240 × 320 mm
+F24 stock and material at 10 mm mesh and 48 kHz. Create a
+randomly phased smooth corrugation over the entire sheet, with
+its axis parallel to or yawed from an edge. Integrate a direction
+field of unit tangent length along the material, preserve the
+orthogonal coordinate and report discretization strain. The
+entire piece starts clear of the plane, 8 mm above first contact.
+No fixed point, slot, panel, local pleat under a finger, gripper
+in the initial state or relaxation to a specified end pose.
+Let the fabric fall for 2.0 s with self-collision, air, surface
+friction and gravity. All initial coordinates are generated from
+the registered seed and material dimensions. These are synthetic
+loose and wrinkled starts. They do not establish mixed pile behavior.
+
+Use four seeds, each with nominal wave angle amplitudes 0.90,
+1.30 and 1.65 rad, inclinations 0, 0, 12 and −20 degrees by
+seed. Repeat seed 55000 at 1.30 rad on CPU. Score free
+evolution, numerical events and settling. Accept a nonflat
+spreading input only if area remains ≤90% of a flat reference,
+the compressed projected hem span ≤95% of nominal, height ≥6 mm,
+p95 speed ≤50 mm/s and no numerical or table event. Require
+initial mesh distortion <5%, all F24 strain and contact integrity
+gates and ≤1 percentage point raster discrepancy at 0.5 and
+0.25 mm pixel pitch. Report the settled span and height of both
+hems, projection of the union relative to a flat article, area
+history and force. A self-flattened case remains as a negative
+control for causal attribution. Use the same free drop as the
+start of the hand trial. Do not reset the settled material or
+discard velocity or contact states at acquisition.
