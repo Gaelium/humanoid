@@ -24,3 +24,16 @@ class LedgerTest(unittest.TestCase):
             rows = list(records(root))
             self.assertEqual(set(r["outcome"] for r in rows), {"fail", "interrupted", "excluded"})
             self.assertEqual(len(set(r["id"] for r in rows)), 3)
+
+    def test_verified_resume_keeps_input_and_revision_on_new_checkout(self):
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            config=dict(grid=dict(speed=[1,2],height=[3,4]))
+            saved=context("frozen",config,root)
+            with patch("robot.ledger.code_hash",return_value="changed"):
+                with self.assertRaises(ValueError):
+                    context("frozen",config,root)
+                self.assertEqual(context("frozen",config,root,frozen=True),saved)
+                with self.assertRaises(ValueError):
+                    context("frozen",dict(grid=dict(height=[3,4],speed=[1,2])),root,frozen=True)

@@ -75,7 +75,7 @@ def batch(args):
         # Includes interrupted markers, packed shards and temp copies.
         size = .05*GB + 30_000*len(cases) + (.04*GB*len(cases) if args.capture else 0)
         with budget.reserve(size, "optional" if args.capture else "bulk") as check:
-            ctx = ledger.context(name, settings, directory)
+            ctx = ledger.context(name, settings, directory, frozen=not args.dev)
             # Freeze the source before forking. Long jobs can outlast edits to the checkout.
             package = "robot"
             if not args.dev:
@@ -112,10 +112,11 @@ def batch(args):
             finally:
                 rows = ledger.pack(directory, name)
             elapsed = time.monotonic()-start
-            print(f"{sum(r['outcome']=='pass' for r in rows)}/{len(rows)} passed,"
+            incomplete = sum(r["outcome"]=="interrupted" for r in rows)
+            print(f"{sum(r['outcome']=='pass' for r in rows)}/{len(rows)-incomplete} passed, {incomplete} interrupted,"
                   f" {elapsed:.2f} s, {len(jobs)/max(elapsed, .001):.2f} new attempts/s")
             if rows:
-                print(f"Worker peak {max(r['worker_peak_kib'] for r in rows)/1024:.1f} MiB")
+                print(f"Worker peak {max(r.get('worker_peak_kib',0) for r in rows)/1024:.1f} MiB")
             print(f"Usage {check()['actual']/GB:.4f} GB")
 
 
@@ -125,6 +126,13 @@ def replay(args):
                      if row["id"] == args.id), None)
     if not original:
         raise ValueError("Unknown ID. Run from a checkout containing the evidence.")
+    if original["outcome"]=="interrupted":
+        replacement = next((row for row in ledger.records(directory,original["batch"])
+                            if row["case"]==original["case"] and row["outcome"]!="interrupted"),None)
+        if replacement is None:
+            raise ValueError("No completed reference for interrupted case. Resume the named batch.")
+        print("Interrupted attempt. Verifying completed retry",replacement["id"])
+        original = replacement
     config_file = directory / "configs" / (original["batch"] + ".json")
     if ledger.hash_file(config_file) != original["config_sha256"]:
         raise ValueError("Input digest mismatch")

@@ -57,7 +57,7 @@ def code_hash():
                              for p in source_files()}).encode())
 
 
-def context(name, settings, directory=ROOT / "evidence"):
+def context(name, settings, directory=ROOT / "evidence", *, frozen=False):
     if not re.fullmatch("[a-z][a-z0-9_-]*", name):
         raise ValueError("invalid batch name")
     env = {"python": platform.python_version(), "platform": platform.machine(),
@@ -69,6 +69,10 @@ def context(name, settings, directory=ROOT / "evidence"):
                   code_sha256=code_hash(), revision=revision())
     if path.exists():
         old = json.loads(path.read_text())
+        # Only the named runner immediately loading a verified Git snapshot may
+        # resume a previous source version. Environment and inputs stay frozen.
+        if frozen:
+            config["code_sha256"] = old["code_sha256"]
         if dict(config, revision=old["revision"]) != old:
             raise ValueError(f"frozen batch {name} differs, use a new name")
         config = old
