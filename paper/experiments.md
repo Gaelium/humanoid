@@ -2070,3 +2070,25 @@ window. Reject an incomplete window. Record counts, retries and
 aperture range. Keep all gates. Separate the changed result from the
 earlier incorrect window and check that all zero-retry cases retain
 their physical trajectories.
+
+### F19e · 2026-12-12 · candidate capacity
+
+At 5 mm pitch and 10 mm layer contact distance, the extended 8 mm
+detection gap produced as many as 96 candidates per vertex and 143
+per edge. The 48 and 96 capacity limits failed. Keep those attempts
+and their invalid classifications. Repeat the overloaded geometries
+with 160 and 224 entries per row. This includes both short lips,
+original slots, a solid sheet with and without the 11 mm local filter
+and both higher time rates on the short lip. Preserve thickness and
+all forces. Require no lost pairs. Test a 5 mm detection gap at the
+same 10 mm physical contact threshold and enlarged capacities on
+both slot depths. Compare sag, contact count, throughput and worst
+strain. The smaller gap is acceptable only if the 2 mm edge bound
+and all numerical checks hold. Distinguish candidate pairs from
+active contacts.
+
+F13s passed all twelve ordinary replays, ten transient fault recoveries
+and thirty expected stops on persistent faults. Freeze the integer
+sampling controller and run the registered fresh seeds 31000–31099
+on all three modes. Record retry count and the lowest remaining margin
+in addition to the unchanged score and plot.
