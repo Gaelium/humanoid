@@ -83,7 +83,44 @@ def main():
              "Cup displacement includes any fall. A tipped vessel is a failure even if",
              "the pad still sweeps the work area.", "", "## Surface and approach", "",
              *table(nominal+stress), "", "## Obstructed path", "", *table(obstacles),""]
-    maps(nominal+obstacles[-2:])
+    lines += ["## Handle height test", "",
+              "A straight pass still meets the cup at every height. The gap is the",
+              "nearest of the palm, upper arm and forearm before any strike. The",
+              "pad and fingers are scored separately for contact. Use a 10 mm margin",
+              "for height selection. Peak wrist is the norm of the reaction moment.", "",
+              "| Grip mm | Straight | Detour | Detour gap mm | Detour peak N m |",
+              "|---|---:|---:|---:|---:|"]
+    for height in [.093,.150,.165,.185]:
+        a = rows("handle",height=height,route="straight")
+        b = rows("handle",height=height,route="detour")
+        gap = min(r["metrics"]["arm_gap_mm"] for r in b)
+        torque = max(r["metrics"]["wrist_Nm"] for r in b)
+        lines += [f"| {height*1000:.0f} | {score(a)} | {score(b)} | {gap:.2f} | {torque:.2f} |"]
+    lines += ["", "[Source](runs/handle.0000.jsonl). Grip raised to 165 mm for the",
+              "following 660 mm deep counter runs, including ±6 mm height errors.", "",
+              *table([("No obstacle",rows("raisedpad")),("First detour",rows("detour"))]),""]
+    assert len(rows("raisedpad"))==len(rows("detour"))==32
+    if data("skirt"):
+        pairs = [("Left only",{"left":.130}),("Symmetric",{"left":.130,"right":.130,"passby":.104}),
+                 ("Longer strokes",{"left":.130,"right":.130,"passby":.104,"inset":.055})]
+        cuts = [(label,[r for r in data("skirt") if all(r["initial"].get(key)==opt.get(key)
+                    for key in ("left","right","passby","inset"))]) for label,opt in pairs]
+        assert all(len(g)==32 for _,g in cuts)
+        lines += ["## Obstacle detour revisions", "", *table(cuts),"",
+                  "Whole-zone coverage counts the area under the cup as missed.",
+                  "The accessible-area column below removes only a 50 mm circle.",
+                  "Gap refers to the pad backing. A missed corner remains a failure.", "",
+                  "| Route | Minimum accessible | Maximum drift mm | Least backing gap mm |",
+                  "|---|---:|---:|---:|"]
+        for title,g in cuts:
+            accessible = min(r["metrics"]["accessible"] for r in g)
+            drift = max(r["metrics"]["slip_mm"] for r in g)
+            gap = min(r["metrics"]["pad_gap_mm"] for r in g)
+            lines.append(f"| {title} | {accessible:.1%} | {drift:.2f} | {gap:.2f} |")
+        lines += [""]
+        maps(nominal+[("First detour",rows("detour")),cuts[-1]])
+    else:
+        maps(nominal+obstacles[-2:])
     lines += ["The [spatial comparison](figures/counter.svg) uses the binary",
               "coverage array stored in each eligible row. Decode the packed bits with",
               "[the report generator](../scripts/counter_report.py). Mechanics only.",

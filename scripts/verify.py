@@ -65,7 +65,9 @@ def verify(media=False):
             r = all_rows[item["id"]]
             assert item["outcome"] == r["outcome"]
             if "matched" in item:
-                assert all_rows[item["matched"]]["metrics"] == r["metrics"]
+                paired = all_rows[item["matched"]]
+                assert all(r["metrics"][k]==v for k,v in paired["metrics"].items())
+                assert paired["outcome"]==r["outcome"] and paired["events"]==r["events"]
             if media:
                 assert hash_file(ROOT/item["trace"]) == item["trace_sha256"]
         if media:

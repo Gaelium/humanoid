@@ -20,6 +20,10 @@ No narration audio. Use the card text as draft narration.
 | 113.00–118.40 | dishfilm-0002-02127380 | 12.50–17.90 | pass | Median drift example with one stop size. Watch the release. |
 | 121.40–126.80 | dishfilm-0003-cee91bb2 | 12.50–17.90 | pass | The same size goes back to the tray in a separate trial. |
 | 129.80–134.80 | dishfilm-0004-73535e45 | 1.00–6.00 | fail | At 900 g and friction 0.12 the fully closed gripper slips. |
+| 137.80–141.80 | padfilm-0000-8f9ba8bc | 4.00–8.00 | fail | At fixed height, the cleaning pad often falls below 7 N. |
+| 144.80–148.80 | padfilm-0001-947b78fc | 4.00–8.00 | pass | A 100 Hz force estimate corrects the lift height during the stroke. |
+| 151.80–157.80 | padfilm-0002-78ca9f2e | 15.00–21.00 | fail | The pad avoids the cup, but the forearm catches it on the way past. |
+| 160.80–166.80 | padfilm-0003-e6271da1 | 15.00–21.00 | pass | A taller handle raises the forearm. The wrist takes more torque. |
 
 See [local paths and digests](../evidence/clips.json). Regenerate individual clips
 with `python -m robot.run replay ID --capture` from the project root. Replays carry

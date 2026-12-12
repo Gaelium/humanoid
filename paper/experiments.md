@@ -461,3 +461,58 @@ case, even when collision is likely. Score all gates, including wrist
 duty and full-area coverage, and record first impact time. Favor the
 shortest height with ≥10 mm nominal forearm clearance and no contact.
 Re-evaluate compliance extremes and both timesteps after this screen.
+
+### F5d · 2026-12-12, 165 mm grip stress
+
+The initial 150 mm grip provided only 6–8 mm nearest arm clearance. Use
+165 mm, measured in the pilot at ≥20 mm on the detour. Repeat all 32 F5b
+stress cases with just this change. Also run the same 32 with the internal
+cup at the registered location and the detour. Preserve any reduction in
+whole-zone coverage even if the route avoids every contact. Select the
+lower median pressure-band example among passed nominal wrist-trim runs,
+its fixed-height counterpart, and matched high-drag detours before and
+after the height change. Preserve full originals at 1×.
+
+## F6a · 2026-12-12, first two-point towel fold
+
+Test whether both costed hands can physically acquire a flat cloth and
+release it across a complete fold. No pin to fingers, scripted vertex
+motion, fixed cloth edge or rigid replacement. Begin with a planar,
+initially flat 480 × 360 mm towel, mass 200 g, rounded contact radius
+5 mm. Use [MuJoCo 3.3.7 flex](https://mujoco.readthedocs.io/en/3.3.7/XMLreference.html#body-flexcomp)
+with self-contact, bending and approximate edge-length preservation. A
+slotted folding board provides lower-finger access. Document assistance.
+Start outside the near edge, advance open hands into two slots, close,
+lift, move over the midpoint, open, then withdraw and let the cloth
+settle. Compare a solid table. Vary squeeze, friction, mesh and step.
+Start with a 9 × 7 grid, 60 mm pitch. This is an exploratory proxy for a
+single towel fold. Additional folds, stacking and harder states follow
+separately. Never score an unstable mesh as a mechanical failure.
+
+Require cloth contact on both pads per hand before lifting, retention
+until release (no loss ≥100 ms), each gripped region rising ≥130 mm,
+no hand contact at the end, and ≥80 mm retreat above the work. Fold error
+compares each moved vertex to its mirror across the original centerline,
+paired to the actual resting far half. Require ≤45 mm median planar error,
+≤80 mm 90th percentile, ≤45 mm far-half median displacement, ≥85% of
+moved vertices on the intended side, and ≥95% of the full mesh on the
+board within 60 mm of its surface. Require 95th-percentile residual speed
+≤50 mm/s and no part below the board by >40 mm at the end. Record transient
+strain. Flag >25% extension or compression on any cloth edge as unresolved
+numerics/stretch. Keep reach, speed, duty, chassis and collision gates.
+Count every physical reset including sagging and partial grasps. Plot
+actual final configurations and use a high camera plus a pinch inset.
+
+### F5e · 2026-12-12, remove the remaining cup touch
+
+F5d had a cup touch around t = 31 s even with >20 mm arm clearance.
+The first pad detour left 7 mm nominal at the negative-x side. Increase
+center clearance to 130 mm (21 mm nominal working-face gap), symmetric
+around the cup. With the taller grip also reduce the positive-x gap to
+the same value. Sweep 104 mm below the cup center to recover area.
+Compare a single change in left clearance with the revised detour, and
+then extend depth endpoints 10 mm for corner travel. Repeat all F5d
+conditions. Record minimum clearance and the touching geom. Retain
+90/80/65% criteria for comparison. Verify against 610 mm nominal depth
+after selecting the route. Target at least 95% whole-zone coverage
+on the revised path and retain failures if the gate is missed.

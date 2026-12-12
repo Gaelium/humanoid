@@ -46,13 +46,14 @@ def implement(c, position):
 
 
 def pattern(c):
-    x = NEAR+.065
-    back = NEAR+c.get("depth",.61)-.065
+    inset = c.get("inset",.065)
+    x = NEAR+inset
+    back = NEAR+c.get("depth",.61)-inset
     ys = np.linspace(ORIGIN+.048,ORIGIN+WIDTH-.048,4)
     if c.get("route")=="detour":
         cx,cy = c["cup"]
-        y0,y1,y2,y3 = ys[0],.139,cy-.125,ys[-1]
-        left,right = cx-.116,cx+.222
+        y0,y1,y2,y3 = ys[0],.139,cy-c.get("passby",.125),ys[-1]
+        left,right = cx-c.get("left",.116),cx+c.get("right",.222)
         return np.array([[x,y0],[back,y0],[back,y1],[x,y1],[x,y2],[back,y2],
                          [back,y3],[right,y3],[right,y2],[x,y2],[x,y3],[left,y3],
                          [left,y2],[x,y2],[x,y0]])
@@ -189,7 +190,9 @@ def solve(c,row,capture=None):
     wrench = np.zeros(6)
     old = plate.xpos[:2].copy()
     steps = round(path.duration/b.dt)
-    clear = .30
+    clear = pad_clear = .30
+    touched = None
+    backing = m.geom("backing").id
     arm_ids = [m.geom("a"+k).id for k in ("fore","palm","upper")]
     zcommand = 0.
     for i in range(steps):
@@ -212,6 +215,7 @@ def solve(c,row,capture=None):
             return
         pairs = mon.sample(t,sample*b.dt,allowed)
         if not mon.events.get("cup_hit"):
+            pad_clear = min(pad_clear,mj.mj_geomDistance(m,v,backing,mug,.30,None))
             clear = min(clear,*(mj.mj_geomDistance(m,v,id_,mug,.3,None) for id_ in arm_ids))
         held = {x for x,y in pairs if y==grip and x in mon.pad}
         reaction = np.zeros(9)
@@ -220,6 +224,7 @@ def solve(c,row,capture=None):
                 mj.mj_contactForce(m,v,j,wrench)
                 reaction[tile[g if a==table else a]] += wrench[0]
             if mug in (a,g) and table not in (a,g):
+                touched = touched or m.geom(g if a==mug else a).name
                 mon.flag("cup_hit",True)
         force = float(sum(reaction))
         xy = plate.xpos[:2]
@@ -272,7 +277,7 @@ def solve(c,row,capture=None):
                 ("pressure",fraction<.9),("moved",displaced>.003 or tilt_peak>4),("spill",spill>0),
                 ("park",error>.020 or force<.5),("release",bool(held) or clearance<.075)]:
         mon.flag(name,flag)
-    mon.finish(row,dict(**coverage,arm_gap_mm=clear*1000,pressure_band=fraction,pad_peak_deg=max_angle,
+    mon.finish(row,dict(**coverage,arm_gap_mm=clear*1000,pad_gap_mm=pad_clear*1000,hit=touched,pressure_band=fraction,pad_peak_deg=max_angle,
                  force_N=np.percentile(loads,[1,5,50,95,99]),force_max_N=max_load,
                  measurement_mae_N=np.mean(np.abs(loads-observed)),mean_N=np.mean(loads),
                  mug_mm=displaced*1000,mug_deg=tilt_peak,overflow_mm=spill*1000,

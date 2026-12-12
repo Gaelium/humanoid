@@ -32,13 +32,19 @@ EDIT = [
     ("dishfilm", 2, "Lower rack placement", "Median drift example with one stop size. Watch the release."),
     ("dishfilm", 3, "Unload and retreat", "The same size goes back to the tray in a separate trial."),
     ("dishfilm", 4, "Too little wet grip", "At 900 g and friction 0.12 the fully closed gripper slips."),
+    ("padfilm", 0, "Underloaded corners", "At fixed height, the cleaning pad often falls below 7 N."),
+    ("padfilm", 1, "Wrist pressure trim", "A 100 Hz force estimate corrects the lift height during the stroke."),
+    ("padfilm", 2, "Forearm collision", "The pad avoids the cup, but the forearm catches it on the way past."),
+    ("padfilm", 3, "More clearance", "A taller handle raises the forearm. The wrist takes more torque."),
 ]
 
 # Seconds of true-speed motion to include in the cut. Preserve full sources.
 CUTS = {
     ("dishfilm",0):(.8,5.8), ("dishfilm",1):(.8,5.8),
     ("dishfilm",2):(12.5,17.9), ("dishfilm",3):(12.5,17.9),
-    ("dishfilm",4):(1.,6.)
+    ("dishfilm",4):(1.,6.),
+    ("padfilm",0):(4.,8.), ("padfilm",1):(4.,8.),
+    ("padfilm",2):(15.,21.), ("padfilm",3):(15.,21.)
 }
 
 
@@ -85,7 +91,11 @@ def build():
             meta["matched"] = match["id"]
         if "source_id" in r["initial"]:
             original = rows[r["initial"]["source_id"]]
-            assert r["metrics"] == original["metrics"] and r["outcome"] == original["outcome"]
+            def physics(config):
+                return {k:v for k,v in config.items() if k not in ("source_id","start_label")}
+            assert physics(original["initial"]) == physics(r["initial"])
+            assert all(r["metrics"][k]==v for k,v in original["metrics"].items())
+            assert r["outcome"] == original["outcome"] and r["events"]==original["events"]
             meta["matched"] = original["id"]
         flags = ", ".join(r["events"]) or "all registered gates cleared"
         caption = card(title, detail, f"{r['outcome'].upper()}    /    {flags}")

@@ -54,7 +54,7 @@ class Monitor:
             pairs.append((a,b))
             if a in self.robot and not (a in self.ground and b==self.floor):
                 if (a,b) not in allowed and (b,a) not in allowed:
-                    collisions.append((self.m.geom(a).name,self.m.geom(b).name))
+                    collisions.append((self.m.geom(a).name,self.m.geom(b).name if b >= 0 else "fabric"))
         self.flag("collision",bool(collisions),.02)
         if collisions and not hasattr(self,"first_pair"):
             self.first_pair = collisions[0]

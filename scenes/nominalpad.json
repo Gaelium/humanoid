@@ -1,0 +1,36 @@
+{
+  "common": {
+    "model": "counter",
+    "task": "counter",
+    "mode": "M",
+    "design": "belt",
+    "start_label": "Open hand, free pad, movable cup",
+    "feedback": true,
+    "depth": 0.61,
+    "height": 0.165,
+    "cup": [
+      0.6,
+      0.328
+    ],
+    "route": "detour",
+    "left": 0.13,
+    "right": 0.13,
+    "passby": 0.104,
+    "inset": 0.055
+  },
+  "grid": {
+    "drag": [
+      0.25,
+      0.6
+    ],
+    "dz": [
+      -0.003,
+      0,
+      0.003
+    ],
+    "dt": [
+      0.0005,
+      0.001
+    ]
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "batch": "detour",
+  "code_sha256": "dc82d0f2412e949bef0f0125b68e1606cfa77f3221b8854b4a5ab736333075bf",
+  "environment": {
+    "lock": "2dc477df532886c63efe9698d10e840c9a8512123063e69a06f7919c71590c9c",
+    "mujoco": "3.3.7",
+    "numpy": "2.2.6",
+    "platform": "x86_64",
+    "python": "3.10.12"
+  },
+  "grid_order": [
+    "dz",
+    "drag",
+    "dt",
+    "spring",
+    "sensor_bias"
+  ],
+  "revision": "0627ce88b7f5fc9507b9f8d77f7bc012cca646b9",
+  "schema": 2,
+  "settings": {
+    "common": {
+      "cup": [
+        0.6,
+        0.328
+      ],
+      "depth": 0.66,
+      "design": "belt",
+      "feedback": true,
+      "height": 0.165,
+      "mode": "M",
+      "model": "counter",
+      "route": "detour",
+      "start_label": "Open hand, free pad, movable cup",
+      "task": "counter"
+    },
+    "grid": {
+      "drag": [
+        0.25,
+        0.6
+      ],
+      "dt": [
+        0.001,
+        0.0005
+      ],
+      "dz": [
+        -0.006,
+        0.006
+      ],
+      "sensor_bias": [
+        -0.4,
+        0.4
+      ],
+      "spring": [
+        220,
+        480
+      ]
+    }
+  }
+}

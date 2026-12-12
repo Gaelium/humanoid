@@ -1,0 +1,63 @@
+{
+  "common": {},
+  "cases": [
+    {
+      "design": "belt",
+      "drag": 0.6,
+      "dz": 0,
+      "feedback": false,
+      "mode": "M",
+      "model": "counter",
+      "seed": 0,
+      "start_label": "Open hand, free pad, movable cup",
+      "task": "counter",
+      "source_id": "counter-0001-d45fecab"
+    },
+    {
+      "design": "belt",
+      "drag": 0.6,
+      "dz": 0,
+      "feedback": true,
+      "mode": "M",
+      "model": "counter",
+      "seed": 0,
+      "start_label": "Open hand, free pad, movable cup",
+      "task": "counter",
+      "source_id": "counter-0007-7be3311b"
+    },
+    {
+      "cup": [
+        0.6,
+        0.328
+      ],
+      "design": "belt",
+      "drag": 0.6,
+      "feedback": true,
+      "height": 0.093,
+      "mode": "M",
+      "model": "counter",
+      "route": "detour",
+      "seed": 0,
+      "start_label": "Open hand, free pad, movable cup",
+      "task": "counter",
+      "source_id": "handle-0012-02f2a2ef"
+    },
+    {
+      "cup": [
+        0.6,
+        0.328
+      ],
+      "design": "belt",
+      "drag": 0.6,
+      "feedback": true,
+      "height": 0.165,
+      "mode": "M",
+      "model": "counter",
+      "route": "detour",
+      "seed": 0,
+      "start_label": "Open hand, free pad, movable cup",
+      "task": "counter",
+      "source_id": "handle-0014-73a13452"
+    }
+  ]
+}

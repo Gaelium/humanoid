@@ -25,6 +25,28 @@ the pad still sweeps the work area.
 | [Feedback, straight](runs/vessel.0000.jsonl) | 0/2 | 89.4% | 89.6% | 81.3% | 63.9% | 12.48 | 2231.15 | 0.442 |
 | [Feedback, detour](runs/vessel.0000.jsonl) | 0/2 | 98.0% | 90.9% | 83.8% | 66.7% | 12.75 | 290.30 | 0.432 |
 
+## Handle height test
+
+A straight pass still meets the cup at every height. The gap is the
+nearest of the palm, upper arm and forearm before any strike. The
+pad and fingers are scored separately for contact. Use a 10 mm margin
+for height selection. Peak wrist is the norm of the reaction moment.
+
+| Grip mm | Straight | Detour | Detour gap mm | Detour peak N m |
+|---|---:|---:|---:|---:|
+| 93 | 0/2 | 0/2 | -0.09 | 1.39 |
+| 150 | 0/2 | 2/2 | 6.34 | 1.74 |
+| 165 | 0/2 | 2/2 | 20.47 | 1.85 |
+| 185 | 0/2 | 2/2 | 40.25 | 1.96 |
+
+[Source](runs/handle.0000.jsonl). Grip raised to 165 mm for the
+following 660 mm deep counter runs, including ±6 mm height errors.
+
+| Group | Pass | In band | Area | Edge | Corner | Peak N | Cup mm | Duty |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| [No obstacle](runs/raisedpad.0000.jsonl) | 32/32 | 95.2% | 99.7% | 98.4% | 66.7% | 13.31 | 0.19 | 0.448 |
+| [First detour](runs/detour.0000.jsonl) | 19/32 | 96.5% | 92.0% | 85.8% | 66.7% | 13.31 | 0.63 | 0.469 |
+
 The [spatial comparison](figures/counter.svg) uses the binary
 coverage array stored in each eligible row. Decode the packed bits with
 [the report generator](../scripts/counter_report.py). Mechanics only.
