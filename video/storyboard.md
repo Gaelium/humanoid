@@ -306,3 +306,11 @@ to introduce friction and creep. Label calculations, public laboratory
 targets and simulation separately. No original laboratory imagery
 is licensed into the cut. Reserve a real side-on shot of the sheet
 and a scale once there is a physical rig. Uncaptured.
+
+Frame F22b at a free edge, then the same scale at the interior.
+Use edgefilm cases 0–2, closing from 0.68 to 1.87 s and the entire
+rise, dwell and release from 1.87 to 4.42 s. Compare cases 3–5
+at higher integration rate with the center trials. “We can raise
+a wrinkle yet lose the original patch. The force fell off as
+the jaws moved away.” Use the exact slip from the filmed trial
+and retain the mismatch label if its outcome changed.

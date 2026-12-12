@@ -2443,3 +2443,15 @@ on the two successful edge cases at the high settings. No agreement
 claim from comparing one solver at one setting. Include no-contact
 or numerical failures in all reports. Production claims still require
 randomized tests with physical measurements.
+
+### F22e · 2026-12-12 · retained acquisitions and independent repeats
+
+For the edge film use F22b cases 4, 5 and 6 in that order. Show
+the locked cylinder, powered version and one roller with a fixed
+toe. Also record the narrow pad, taper and roller from the interior
+at cases 20–22. Preserve all six recordings, including misses.
+Report differences from their no-render trials using the F22b
+thresholds, with force and slip comparisons. Timing is 1× at
+20 fps. No exact replay assumption for atomic GPU reductions.
+The measurement stripe belongs only to shading. Any disagreement
+in flags is a distinct result and bars substitution.
