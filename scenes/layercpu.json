@@ -1,0 +1,48 @@
+{
+  "runtime": "accelerated",
+  "common": {
+    "model": "traction",
+    "design": "belt",
+    "device": "cpu",
+    "density": 0.3046,
+    "modulus": 1800.0,
+    "friction": 0.8,
+    "stiffness": 50000000.0,
+    "damping": 0.35,
+    "radius": 0.0015,
+    "mesh": [
+      13,
+      9
+    ],
+    "size": [
+      0.12,
+      0.08
+    ],
+    "bend": 4e-05,
+    "dt": 2.0833333333333333e-05,
+    "ramp_s": 0.24,
+    "duration": 0.29,
+    "task": "layer",
+    "layers": 2,
+    "layer_mu": 0.35,
+    "accel": 0.6,
+    "skin": 0.0018,
+    "refit": 20
+  },
+  "cases": [
+    {
+      "mesh": [
+        7,
+        5
+      ],
+      "size": [
+        0.06,
+        0.04
+      ],
+      "shift": [
+        0.0027,
+        0.0013
+      ]
+    }
+  ]
+}

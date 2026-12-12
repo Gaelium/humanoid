@@ -80,6 +80,54 @@ class ForceTests(unittest.TestCase):
                 self.assertLess(np.linalg.norm(f.sum(axis=0))/scale,2.e-6)
                 self.assertLess(np.linalg.norm(np.cross(x,f).sum(axis=0))/scale,2.e-6)
 
+    def test_skew_edge_contact(self):
+        import warp as wp
+        from robot.self_touch import SelfTouch
+        from robot.shell import Shell
+        from scripts.layer_trials import args
+        with wp.ScopedDevice("cpu"):
+            # Two nonincident edges with a 2 mm gap and no vertex within 3 mm.
+            xs=np.array([[-.02,0.,0.],[.02,0.,0.],[0.,-.02,0.]])
+            ref=xs[[0,2,1]]
+            sheet=textile.Sheet(np.vstack((ref,ref+[0.,0.,1.])),np.arange(6).reshape(2,3))
+            p=np.array([[-.02,0.,0.],[0.,.001,-.02],[.02,0.,0.],
+                        [0.,-.02,.002],[0.,0.,.022],[0.,.02,.002]])
+            c=args()
+            s=Shell(c,sheet,p)
+            pair=SelfTouch(c,s)
+            pair.before(s,0)
+            self.assertAlmostEqual(pair.high.numpy()[3],.001,places=6)
+            self.assertGreater(pair.high.numpy()[5],0.)
+            self.assertEqual(pair.high.numpy()[4],0.)
+            f=s.force.numpy()
+            np.testing.assert_allclose(f.sum(axis=0),0.,atol=1.e-5)
+            np.testing.assert_allclose(np.cross(p,f).sum(axis=0),0.,atol=1.e-6)
+            self.assertGreater(f[3,2],0.)
+
+    def test_vf_contact_and_fail_closed(self):
+        import warp as wp
+        from robot.self_touch import SelfTouch
+        from robot.shell import Shell
+        from robot.fingers import fabric
+        from scripts.layer_trials import args
+        with wp.ScopedDevice("cpu"):
+            c=dict(args(),vf=2,ee=3)
+            sheet,p,n=fabric(c)
+            p[n:,2]-=.0006
+            s=Shell(c,sheet,p)
+            pair=SelfTouch(c,s)
+            pair.before(s,0)
+            self.assertGreater(pair.high.numpy()[4],0.)
+            f=s.force.numpy()
+            self.assertGreater(f[n:,2].sum(),0.)
+            np.testing.assert_allclose(f.astype(float).sum(axis=0),0.,atol=.00005)
+            np.testing.assert_allclose(np.cross(p,f).sum(axis=0),0.,atol=.00005)
+            s.x.assign(p+.001)
+            pair.after(s,0)
+            events=[]
+            pair.score(s,{},events)
+            self.assertEqual(events,["overflow","stale"])
+
     def test_bristle(self):
         from robot.traction import solve
         from scripts.shell_trials import common,tests

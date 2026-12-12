@@ -2333,3 +2333,31 @@ peak and dwell rise, grip clearance, release and strain. These
 contact repeats have their own IDs. Require the same flags,
 within 0.25 mm rise and 0.5 percentage point strain for narrative
 use. Use each recording's own force values, disclose any difference.
+
+### F23b · 2026-12-12 · skin contact and layer separation
+
+On an unbroken plane use two free horizontal independent sheets,
+120 × 80 mm each. Set bottom friction to 0.8, interlayer 0.35.
+Acceleration of the upper material along x ramps from 0 to 0.60 g
+in 0.24 s and holds for 50 ms. This is a friction test only. No
+artificial force is allowed on a grasped layer. Use static and
+dynamic Coulomb limits of the same magnitude. Before running
+compute the travel at 0.29 s from the integral of the prescribed
+excess acceleration. Require within 1 mm, <1 mm drift underneath,
+<0.5 mm plane entry, 5% peak membrane extension and minimum
+two-layer mid-surface clearance ≥50% nominal thickness. Test
+initial registration and a 2.7 × 1.3 mm relative offset, 10 and
+5 mm grids, halve step size. Report all comparisons. Use an
+additional zero coefficient sliding pair. Compare CUDA and CPU
+on a smaller reference. Measure resultant and moment balance on
+the normal force pair and verify edge interior detection on
+skew segments with all vertices clear.
+
+Search vertex-to-face and nonincident edge-to-edge pairs. Hold a
+bounded candidate list between broad-phase updates. Reject overflow,
+an expired movement bound, collapsed local area, a singular contact,
+insufficient separation or a solver fault. Report layer thickness
+and friction sensitivity. No continuous collision guarantee. A
+penalty representation and finite step are subject to refinement.
+Test grip, loss and separation on both the Newton baseline and
+this independent shell with all limits identified.
