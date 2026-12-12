@@ -1,5 +1,6 @@
 """Coherent actuator variation, physical sensor channels and a delayed servo interface."""
 from collections import deque
+from dataclasses import dataclass
 import math
 import xml.etree.ElementTree as ET
 
@@ -44,6 +45,22 @@ def gravity(d,enc):
     lever = d.palm_kg*.031+.088*.079+.130*d.offset
     ff[4::6] = -9.81*lever*np.cos(enc[4::6])
     return ff
+
+
+@dataclass(frozen=True)
+class Jaws:
+    """Per-finger aperture commands. A finite force overrides an individual axis."""
+    half_gap: float
+    gain: float = 1200.
+    limit: float = 12.
+    force: tuple = ()
+
+    def feedback(self,measured):
+        trim=np.clip(self.gain*(self.half_gap-measured),-self.limit,self.limit)
+        if not self.force:
+            return trim
+        force=np.asarray(self.force,dtype=float)
+        return np.where(np.isnan(force),trim,force)
 
 
 class Sensors:
@@ -93,6 +110,7 @@ class Instrumented(Servo):
         self.delay = c.get("delay_ticks",int(self.link.integers(2,6)))
         self.queue = deque()
         self.previous = None
+        self.regulator = None
         self.stale = False
         self.age = -1
         self.err_sq = np.zeros_like(self.cmd)
@@ -109,23 +127,26 @@ class Instrumented(Servo):
         proposal = self.v.ctrl.copy()
         if self.previous is None:
             self.previous = proposal.copy()
+            self.regulator = close if isinstance(close,Jaws) else None
         lost = self.link.random()<self.loss
         self.total += 1
         self.dropped += int(lost)
         self.streak = self.streak+1 if lost else 0
         self.longest = max(self.longest,self.streak)
-        self.queue.append(None if lost else proposal)
+        self.queue.append(None if lost else (proposal,close if isinstance(close,Jaws) else None))
         self.age += 1
         if self.age*(1000/self.d.rate)>=60:
             self.stale = True
         if len(self.queue)>self.delay:
             nxt = self.queue.popleft()
             if nxt is not None and not self.stale:
-                self.previous = nxt
+                self.previous,self.regulator = nxt
                 self.age = self.delay
         # Apply encoder quantization in the inner position loop only.
         self.v.ctrl[:] = self.previous
         self.v.ctrl[self.ids] -= residual
+        if self.regulator is not None:
+            self.v.ctrl[self.fingers] = self.regulator.feedback(self.sensor.gap())
         e = abs(enc-self.last)
         self.err_sq += e*e
         self.max_err = np.maximum(self.max_err,e)

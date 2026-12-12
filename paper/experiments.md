@@ -1263,3 +1263,14 @@ step, mop uses level or a 40 mm bevel. Test six more vacuum A cases
 with the switch displaced by 95 mm. Require an inhibited departure
 in these six cases. Count the stops as incomplete tasks. These pilots
 are for detecting integration errors before the larger holdouts.
+
+### F12g · 2026-12-12 · local aperture loop
+
+In routepilot, a delayed proportional jaw command let the upper finger
+recontact the trigger after release in three E and two A trials. Test a
+local 200 Hz aperture loop. The host still chooses pressure or opening
+and that command is subject to packet loss and delay. Hold the last
+valid setpoint locally. Keep the 170 ms switch deadline, all other
+timings, gains and modes. Repeat the same 54 tasks, require identical M
+motion, include the six displaced controls. Capture one matched late
+release at E seed 8200. Compare the switch time series after release.

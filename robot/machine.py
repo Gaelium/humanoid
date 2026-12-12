@@ -323,6 +323,8 @@ class Servo:
         v.ctrl[self.ids] = self.cmd + (bias + self.kd*((self.raw-old)*d.rate))/self.kp
         if errors is not None:
             v.ctrl[self.ids] -= errors
+        if hasattr(close,"feedback"):
+            close=close.feedback(self.gap())
         v.ctrl[self.fingers] = -d.squeeze if close is None else close
         x, yaw = (v.qpos[0], 2*math.atan2(v.qpos[6], v.qpos[3])) if wheel_obs is None else wheel_obs
         speed = base_vel + 6.0*(base_x-x)

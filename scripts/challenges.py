@@ -31,7 +31,7 @@ def stroke(kind,seed,count,*,counter=.89,press=.0015,check=True):
         raise ValueError(kind)
     stick=kind=="stick"
     common=dict(model="stand",task="floor",design="belt",tool="stick" if stick else "swiffer",
-                instrument=True,variation=True,linked=True,continuous=True,
+                instrument=True,variation=True,linked=True,continuous=True,local_gap=True,
                 start_label="Free tool, calibrated station",strategy="drive",swap=True,
                 spacing=.42,rail=False,qualify=True,strict=True,check_descent=True,
                 grip=.85 if stick else .97,tempo=2 if stick else 2.5,

@@ -61,3 +61,14 @@ class SensorsTest(unittest.TestCase):
         stand.solve(dict(scene("E"),packet_loss=1.),row)
         self.assertEqual(row["events"],["timeout"])
         self.assertLessEqual(row["metrics"]["travel_s"],.060)
+
+    def test_local_gap_commands(self):
+        cmd=instruments.Jaws(.032,1500.,12.,(None,None,-36,-36))
+        np.testing.assert_allclose(cmd.feedback(np.array([.012,.042,.015,.015])),[12.,-12.,-36.,-36.])
+        c=dict(scene("E"),delay_ticks=5,packet_loss=0.)
+        b,m,v,_,s=stand.build(c)
+        loop=instruments.loop(b,m,v,c,s.base)
+        for opening,target in ((.02,12.),(.048,-12.)):
+            v.qpos[loop.gap_q]=opening
+            loop.drive(*s.command(0)[:3],close=cmd)
+            np.testing.assert_allclose(loop.v.ctrl[loop.fingers],[target,target,-36.,-36.])

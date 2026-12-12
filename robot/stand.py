@@ -257,6 +257,9 @@ def solve(c,row,capture=None):
                         row.update(outcome="fail",cause="control",events=["trigger_abort"],
                                   event_s={"trigger_abort":t},metrics=dict(**checks,**servo.metrics(),travel_s=t))
                         return
+            if c.get("local_gap") and not s.close<=t<s.release:
+                override=(None,None,-b.d.squeeze,-b.d.squeeze) if s.probe and s.release<=t<s.release+.18 else ()
+                drive=instruments.Jaws(.032,1500.,12.,override)
             servo.drive(*ref[:3],close=drive)
             if tactile and servo.stale:
                 row.update(outcome="fail",cause="control",events=["timeout"],
