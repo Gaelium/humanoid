@@ -219,7 +219,7 @@ def solve(c,row,capture=None):
             first.update(board=board,strain=peak_strain)
             if c.get("first_only"):
                 mon.flag("strain",peak_strain>.25)
-                mon.finish(row,dict(first=first,end_mm=np.rint(pts*1000).astype(int),duration_s=t))
+                mon.finish(row,dict(first=first,profiles=profiles,end_mm=np.rint(pts*1000).astype(int),duration_s=t))
                 return
         drift=np.linalg.norm(tcp-knob)
         if s.press and s.first.duration<t<s.clear_time:
@@ -240,6 +240,9 @@ def solve(c,row,capture=None):
         if s.top<=t<s.top+.55:
             mon.flag("angle",abs(angle-c["extent"])>.05)
         if i%round(1./b.dt)==0:
+            if parallel and t<=s.first.duration:
+                section=pts.reshape(nx,ny,3)[:,ny//2,:][:,[0,2]]-[0,H]
+                profiles.append([round(t),np.rint(section*1000).astype(int).tolist()])
             if s.start<=t<=s.home and round(t)%2==0:
                 grid=pts.reshape(nx,ny,3)
                 if parallel:

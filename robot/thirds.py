@@ -51,6 +51,17 @@ def carry(c):
           [7.65,.541,z+.07,pitch],[9.25,end,H+c["release"],pitch],
           [9.85,end,H+c["release"],pitch],[11.55,.63,H+.083,1.35],
           [13.05,.668,H+.073,.92],[15.35,.64,z+.215,.80],[16.25,.64,z+.215,.80]]
+    if c.get("arc"):
+        # Follow a semicircle about the desired crease. Keep edge motion
+        # tangent to the board during the final approach.
+        pivot=.48
+        arm=pivot-grip
+        height=c["arc"]
+        rows[3:6]=[[4.,pivot-arm*.68,z+height*.77,pitch*.55],
+                   [5.8,pivot,z+height,pitch],
+                   [7.65,pivot+arm*.52,z+height*.74,pitch]]
+        if c.get("no_sweep"):
+            rows[8:]=[[12.,end-.045,z+.212,pitch*.65],[13.,end-.045,z+.212,pitch*.65]]
     return Path([[r[0]*t,*r[1:]] for r in rows]),y,1.2*t,1.6*t,9.4*t
 
 

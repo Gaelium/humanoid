@@ -1,0 +1,98 @@
+{
+  "common": {
+    "model": "stand",
+    "task": "floor",
+    "design": "belt",
+    "tool": "swiffer",
+    "instrument": true,
+    "variation": true,
+    "linked": true,
+    "continuous": true,
+    "local_gap": true,
+    "start_label": "Free tool, calibrated station",
+    "strategy": "drive",
+    "swap": true,
+    "spacing": 0.42,
+    "qualify": true,
+    "strict": true,
+    "check_descent": true,
+    "grip": 0.97,
+    "tempo": 2.5,
+    "rise": 0.0,
+    "ramp": 0.0,
+    "down": 0.005,
+    "check_route": true,
+    "stand_down": 0.0045,
+    "align_time": 5.1,
+    "advance": 0.16,
+    "lead": 0.85,
+    "align_down": 0.002,
+    "park_down": 0.0015,
+    "counter_yaw": 0.89,
+    "unload_delay": 0.58,
+    "surveyed": true,
+    "check_lean": true,
+    "park_extra": 3.0
+  },
+  "grid": {
+    "mode": [
+      "M",
+      "E",
+      "A"
+    ],
+    "rail": [
+      false,
+      true
+    ]
+  },
+  "cases": [
+    {
+      "seed": 12074,
+      "diameter": 0.0214858,
+      "marked_diameter": 0.021292,
+      "park_shift": [
+        -0.0102047,
+        0.0086707,
+        -0.0109157
+      ],
+      "resistance": 9.3647508,
+      "tire": 0.6517545,
+      "mu": 0.6828021,
+      "steering": 0.1245776,
+      "pole_kg": 0.414137,
+      "head_kg": 0.3062094
+    },
+    {
+      "seed": 12005,
+      "diameter": 0.020243,
+      "marked_diameter": 0.0199611,
+      "park_shift": [
+        -0.0123908,
+        -0.0034669,
+        0.0142253
+      ],
+      "resistance": 7.918078,
+      "tire": 0.7410645,
+      "mu": 0.6363724,
+      "steering": 0.0953909,
+      "pole_kg": 0.3529392,
+      "head_kg": 0.3305467
+    },
+    {
+      "seed": 12033,
+      "diameter": 0.025546,
+      "marked_diameter": 0.025942,
+      "park_shift": [
+        0.0047049,
+        -0.0138204,
+        0.0285866
+      ],
+      "resistance": 5.5518359,
+      "tire": 0.7383224,
+      "mu": 0.6705962,
+      "steering": 0.1349848,
+      "pole_kg": 0.3691495,
+      "head_kg": 0.3043711
+    }
+  ]
+}

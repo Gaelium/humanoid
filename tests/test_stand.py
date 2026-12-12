@@ -32,3 +32,14 @@ class StandTest(unittest.TestCase):
                 for t in [s.start,s.enter,s.enter+.6*s.tempo,s.exit,s.restore,s.release]:
                     np.testing.assert_allclose(s.command(t-1e-6)[0],s.command(t+1e-6)[0],atol=1e-6)
                 np.testing.assert_allclose(s.command(s.duration)[0],s.command(0)[0],atol=1e-7)
+
+    def test_surveyed_rail(self):
+        g=expand(json.loads((ROOT/"scenes/lean.json").read_text()))
+        c=next(c for c in g if c["rail"])
+        _,m,v,_,s=build(c)
+        self.assertEqual(m.geom("stand").bodyid[0],0)
+        self.assertEqual(s.angle,.02)
+        pos=v.geom("stand").xpos.copy()
+        v.joint("floating").qpos[0]-=.02
+        mj.mj_forward(m,v)
+        np.testing.assert_array_equal(pos,v.geom("stand").xpos)

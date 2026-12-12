@@ -1333,3 +1333,24 @@ A late maximum changed from 2.507 to 2.602 mm. Preserve those four
 recordings separately and replace the intended comparisons with
 jawtruth using the exact source cases. Do not count either recording
 series in the scores. No change to the held-out trajectories or results.
+
+### F13b · 2026-12-12 · fallen tool investigation
+
+A known-state level mop start failed at seed 12074. Its inferred
+position was near the parking mark but a diagnostic replay showed
+a 92.6° lean. Repeat with two comparison seeds 12005 and 12033 in M,
+E and A. Observe three more seconds after release, sample world-frame
+shaft and head inclination at 200 Hz. Add failure for shaft beyond
+12° or head beyond 5° after release. Compare the same free stop against
+a 24 mm rail at 0.02 rad starting slope. The rail is in world coordinates
+with the station, aligned before approach. It cannot follow the tool.
+The holder changes storage angle and support together. Charge and label
+assistance separately. Preserve all original F13a scores.
+
+### F14b · 2026-12-12 · smoother roll
+
+The first nine cases gathered an extra wrinkle and shifted the
+remaining fabric. Retain the first-only gates and add centerline
+snapshots at one-second intervals. Use an arc around the intended
+crease at 148 or 172 mm high with two landing distances and either
+an open-finger sweep or immediate retreat. Score all eight.

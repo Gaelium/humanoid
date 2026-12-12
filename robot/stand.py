@@ -6,7 +6,7 @@ import numpy as np
 
 from . import floor, instruments, depth, register
 from .ledger import digest
-from .machine import DARK, GREEN
+from .machine import DARK, GREEN, vec
 from .monitor import Monitor
 from .path import Path
 
@@ -29,7 +29,7 @@ class Stand:
         self.restore=self.exit+c.get("align_time",3.)
         self.upright=self.restore+self.enter-self.start
         self.release=self.upright+.5
-        self.duration=self.release+4.05
+        self.duration=self.release+4.05+c.get("park_extra",0.)
         # x, y, pitch, yaw, downward bias, base x, approach distance
         park=[floor.START,0,self.angle,0,0,self.base]
         held=[floor.START,0,self.operating,0,0,0.]
@@ -62,6 +62,18 @@ class Stand:
             s=sum(hands)/2
             x=floor.START+s*math.sin(self.angle)+(diameter/2+.012)*math.cos(self.angle)
             z=floor.NECK+s*math.cos(self.angle)-(diameter/2+.012)*math.sin(self.angle)
+            if self.c.get("surveyed"):
+                # The whole stationary stand is displaced relative to the
+                # homed robot, never attached to the moving tool.
+                dx,dy,yaw=self.c["park_shift"]
+                def world(y):
+                    return [floor.START+dx+(x-floor.START)*math.cos(yaw)-y*math.sin(yaw),
+                            dy+(x-floor.START)*math.sin(yaw)+y*math.cos(yaw),z]
+                post=world(.398)
+                b.bodies.append(f"""
+                  <geom type="capsule" name="stand" size=".012" fromto="{vec(world(-.054)+world(.395))}" rgba="{GREEN}"/>
+                  <geom type="box" name="post" size=".017 .017 {z/2}" pos="{vec([*post[:2],z/2])}" rgba="{DARK}"/>""")
+                return
             b.bodies.append(f"""
               <geom type="capsule" name="stand" size=".012" fromto="{x} -.054 {z} {x} .395 {z}" rgba="{GREEN}"/>
               <geom type="box" name="post" size=".017 .017 {z/2}" pos="{x} .398 {z/2}" rgba="{DARK}"/>""")
@@ -184,6 +196,8 @@ def solve(c,row,capture=None):
     measured_open=[]
     measured_shut=[]
     trigger_early=trigger_late=0.
+    pole_lean=head_lean=0.
+    profiles=[]
     mon=Monitor(b,m,v,servo)
     if s.trigger:
         trigger=v.joint("trigger").qpos
@@ -333,6 +347,14 @@ def solve(c,row,capture=None):
             heading_error=abs(heading-ref[3][2])
             final_err=error
             mon.flag("path",worst>.060)
+        if c.get("check_lean") and t>=s.release:
+            vertical=math.degrees(math.acos(np.clip(pole.xmat[8],-1.,1.)))
+            roll=math.degrees(math.acos(np.clip(head.xmat[8],-1.,1.)))
+            if i%round(.20/b.dt)==0:
+                profiles.append([round(t,2),round(vertical,2),round(roll,2),round(heading,3)])
+            pole_lean=max(pole_lean,vertical)
+            head_lean=max(head_lean,roll)
+            mon.flag("fall",vertical>12. or roll>5.)
         if t>=s.duration-.5:
             settling=max(settling,move)
             mon.flag("on",button>.0005)
@@ -349,6 +371,8 @@ def solve(c,row,capture=None):
                  ("Head error","error_mm","mm",60),
                  ("Trigger travel","trigger","mm",None) if s.trigger else ("Pads touching","grip","",None)],s.phase(t))
             frames+=1
+    if c.get("check_lean"):
+        checks.update(pole_lean_deg=pole_lean,head_lean_deg=head_lean,posture=profiles)
     if s.probe:
         checks.update(early_mm=trigger_early*1000,late_mm=trigger_late*1000)
         mon.flag("switch_order",max(trigger_early,trigger_late)>=c.get("switch_on",.002))
