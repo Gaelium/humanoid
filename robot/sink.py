@@ -254,6 +254,7 @@ def solve(c,row,capture=None):
     mon=Monitor(b,m,v,servo)
     plate=v.body("dish")
     checks={}
+    guides=mon.center_recorder(checks)
     live=c.get("inspect",False)
     sensor=None
     if live:
@@ -368,6 +369,8 @@ def solve(c,row,capture=None):
                     return
         incoming=abs(v.joint("plate").qvel[2])
         mj.mj_step(m,v)
+        if guides:
+            guides.observe(t)
         if corridor and when["lift"]<t<when["lower"]:
             x,_,z=plate_geom.xpos
             if z-projection(radius,half,plate_geom.xmat[8])<.813:

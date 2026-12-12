@@ -26,3 +26,32 @@ class Float(unittest.TestCase):
                         m.geom("blstem").pos[0]-m.geom("blstem").size[0])
         with self.assertRaisesRegex(ValueError,"guide"):
             build(dict(c,center_guides=floating(-1)))
+
+    def test_stop_and_matched_inputs(self):
+        from robot.center_stats import Recorder
+        from scripts.same_hand import match
+        from types import SimpleNamespace
+        from robot.run import expand
+        rows=expand(match())
+        self.assertEqual(len(rows),180)
+        for i in range(60):
+            a,b,c=rows[i::60]
+            self.assertEqual(a,dict(c,center_guides=floating(680.)))
+            self.assertEqual(b,dict(c,center_guides=floating(260.)))
+        b,m,v,*_=build(rows[0])
+        checks={}
+        mon=SimpleNamespace(v=v,m=m,b=b,events={})
+        rec=Recorder(mon,checks)
+        j=v.joint("bcenter")
+        j.qpos[0]=.0036
+        j.qvel[0]=.1
+        mj.mj_forward(m,v)
+        rec.observe(.3)
+        rec.probe()
+        g=checks["guides"]["b"]
+        self.assertAlmostEqual(g["minimum_mm"],0.)
+        self.assertAlmostEqual(g["maximum_mm"],3.6)
+        self.assertEqual(mon.events,{"guide_limit":.3})
+        self.assertGreater(g["stop_N"],0.)
+        self.assertAlmostEqual(g["impulse_Ns"],g["stop_N"]*b.dt)
+        self.assertEqual(g["probe"],[g["peak_mm"]])

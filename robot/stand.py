@@ -311,14 +311,7 @@ def solve(c,row,capture=None):
     pre_clearance=projected=.20
     shell=m.geom("shell").id
     retry=c.get("resample",False)
-    guides=[]
-    if b.centers:
-        checks["guides"]={}
-        for tag,g in b.centers.items():
-            joint=v.joint(tag+"center")
-            stats=dict(peak_mm=0.,speed_m_s=0.,spring_N=0.,stop_ms=0.,probe=[])
-            checks["guides"][tag]=stats
-            guides.append((joint.qpos,joint.qvel,g,stats))
+    guides=mon.center_recorder(checks)
     for i in range(round((s.duration+(.20 if retry else 0.))/b.dt)):
         if i>=round(s.duration/b.dt):
             break
@@ -353,8 +346,8 @@ def solve(c,row,capture=None):
                 sampling=in_window(i,s.sample_end,b.dt) if integer else s.sample_end-.10<=t<s.sample_end
                 if sampling:
                     measured_open.append(sum(servo.gap()[:2]))
-                    for q,_,_,stats in guides:
-                        stats["probe"].append(q[0]*1000.)
+                    if guides:
+                        guides.probe()
                     if support:
                         checks["probe_detail"].append(support.probe(t,mon.pad_alias,targets))
                     if c.get("settled_probe"):
@@ -427,14 +420,8 @@ def solve(c,row,capture=None):
         drag[0],drag[1]=(-loading*vx,-loading*vy) if on else (0.,0.)
         drag[5]=-c.get("steering",.12)*math.tanh(v.qvel[index+5]*12) if on else 0.
         mj.mj_step(m,v)
-        for q,qd,g,stats in guides:
-            offset=abs(q[0])
-            stats["peak_mm"]=max(stats["peak_mm"],1000.*offset)
-            stats["speed_m_s"]=max(stats["speed_m_s"],abs(qd[0]))
-            stats["spring_N"]=max(stats["spring_N"],offset*g["spring"])
-            if offset>=g["stroke"]:
-                stats["stop_ms"]+=1000*b.dt
-                mon.flag("guide_limit",offset>=g["stroke"]+.0005)
+        if guides:
+            guides.observe(t)
         if s.probe and (c.get("probe_only") or c.get("fast_switch")):
             if t<s.sample_end:
                 fast_early=max(fast_early,trigger[0])

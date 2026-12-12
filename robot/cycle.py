@@ -153,6 +153,7 @@ def solve(c,row,capture=None):
     center=c.get("inspect",False)
     vision=None
     observed={}
+    guides=mon.center_recorder(observed)
     if center:
         plan,duration=reference(c)
         if c["mode"]=="A":
@@ -262,6 +263,8 @@ def solve(c,row,capture=None):
         app.latch(v,c["latch"])
         incoming=abs(v.joint("plate").qvel[2])
         mj.mj_step(m,v)
+        if guides:
+            guides.observe(t)
         if c.get("check_descent"):
             descent[name]=max(descent.get(name,0.),-min(v.qvel[down_axes]))
         if transfer and not landed and u>3 and abs(plate.xpos[2]-finish[2]-radius)<.012:

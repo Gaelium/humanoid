@@ -3061,3 +3061,31 @@ history and force. A self-flattened case remains as a negative
 control for causal attribution. Use the same free drop as the
 start of the hand trial. Do not reset the settled material or
 discard velocity or contact states at acquisition.
+
+### F25e · 2026-12-12 · combine the general nose and transverse slide
+
+Only the full 104 mm R8 compound pad retained all six wet disc
+cycles in F25d. The 260 and 680 N/m F13w guides each cleared
+24/24 loaded controls and gave ten transient completions and 30
+stops across 40 faults. Peak stop dwell was 5.726 and 2.093 s
+respectively. Keep the stiffer one as the first candidate because
+it reduces time at the stop. Keep the softer one as a control.
+Measure actual constraint force on the guide limit separately from
+the returning spring. Integrate absolute impulse at each step.
+A sustained load against the end stop needs static qualification
+as well as an impact check.
+
+Combine each guide with both 104 mm R8 analytical jaws, changing
+only the upper palm. Repeat F25a with the 2.50 s, 1.07 N trigger
+probe from F13w, include the five newer F13u stick controls.
+Keep the same mop, pad and dishwasher inputs. For sink use the
+first two F17h tray settings with the latest geometry. Sixty
+starts and modes per design. Compare the same 60 with the fixed
+palm at identical force. Preserve original travel, seating,
+clearance, collision, placement and stop limits. No relaxed
+thresholds for an abort. Probe detail and raw contact measures
+are monitors only. Require all 60 for a candidate. Repeat the
+switch and perturbation tests and use unseen inputs after selection.
+Physical verification must include instrumented end stops and the
+correct pressure distribution. The nominal 780 g palm mass includes
+a 120 g moving block, subject to a separate mass audit.

@@ -217,6 +217,7 @@ def solve(c,row,capture=None):
             plan.update(cup=c["cup"],reference_z=c["dz"],reference_shift=c["post_shift"])
         path,start,finish,release=trajectory(plan)
     mon = Monitor(b,m,v,servo)
+    guides=mon.center_recorder(metadata)
     tcp,plate,cup = v.site("atcp").xpos,v.body("cleaner"),v.body("vessel")
     mug_start,first = cup.xpos.copy(),plate.xpos.copy()
     grip = m.geom("grip").id
@@ -274,6 +275,8 @@ def solve(c,row,capture=None):
                                cause="control",outcome="fail")
                     return
         mj.mj_step(m,v)
+        if guides:
+            guides.observe(t)
         if c.get("check_descent"):
             j=int(t>=close)
             down[j]=max(down[j],-min(v.qvel[servo.dof[::6]]))

@@ -26,6 +26,12 @@ class Monitor:
         self.consecutive = {}
         self.t = 0.
 
+    def center_recorder(self,checks):
+        if self.b.centers:
+            from .center_stats import Recorder
+            return Recorder(self,checks)
+        return None
+
     def flag(self, name, condition, duration=0.):
         self.consecutive[name] = self.consecutive.get(name,0)+self.delta if condition else 0
         if condition and self.consecutive[name]+1e-8>=duration:
