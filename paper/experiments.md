@@ -3101,3 +3101,21 @@ or an uninterrupted lead-in through a stop. Require identical
 source inputs, branch flags, physics asset hashes and original
 metrics before grouping any recordings in the cut. Verify lengths
 and overlay traces and keep out-of-tolerance captures separately.
+
+### F27b · 2026-12-12 · self-overlap instead of open waves
+
+Six free-wave controls flattened to at least 99.99% projected
+coverage by 2 s at nominal bending. The article would already
+be spread before the reference approached. Keep all F27a cases.
+Create an alternative loose drop over the same plane. Bend the
+whole material through two arcs of radius 15 mm joined by
+25 or 50 mm of reverse material, randomly displaced across
+the width by up to 27 mm. Four fresh phase and inclination
+combinations, half inverted. Drop every case with the old
+0.04 mN m bending and a softer 0.01 mN m prior separately.
+Keep mesh, gravity, step, damping, pressure, plane, height and
+all F27a gates. These starts include a full-width overfold.
+No preinstalled tabs, pinch points or edge support. The arbitrary
+softening is a sensitivity check. It must not be used to certify
+unmeasured household materials. Report both arc directions,
+the projected widths at contact and near and far height profiles.

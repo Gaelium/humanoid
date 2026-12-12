@@ -1,0 +1,148 @@
+{
+  "runtime": "accelerated",
+  "common": {
+    "model": "loose",
+    "task": "drop",
+    "design": "belt",
+    "device": "cuda:0",
+    "mesh": [
+      25,
+      33
+    ],
+    "size": [
+      0.24,
+      0.32
+    ],
+    "density": 0.3046,
+    "modulus": 1800.0,
+    "bend": 4e-05,
+    "friction": 0.35,
+    "radius": 0.0015,
+    "pressure": 0.75,
+    "self_collision": true,
+    "layers": 1,
+    "dt": 2.0833333333333333e-05,
+    "start_label": "Free drop / no fixture",
+    "backend": "Warp shell",
+    "layer_mu": 0.35,
+    "stiffness": 50000000.0,
+    "damping": 0.35,
+    "ramp_s": 0.5,
+    "refit": 5,
+    "skin": 0.0018
+  },
+  "cases": [
+    {
+      "seed": 55010,
+      "incline": 0.0,
+      "flip": false,
+      "overlap": 0.025,
+      "bend": 4e-05
+    },
+    {
+      "seed": 55010,
+      "incline": 0.0,
+      "flip": false,
+      "overlap": 0.025,
+      "bend": 1e-05
+    },
+    {
+      "seed": 55010,
+      "incline": 0.0,
+      "flip": false,
+      "overlap": 0.05,
+      "bend": 4e-05
+    },
+    {
+      "seed": 55010,
+      "incline": 0.0,
+      "flip": false,
+      "overlap": 0.05,
+      "bend": 1e-05
+    },
+    {
+      "seed": 55011,
+      "incline": 0.0,
+      "flip": true,
+      "overlap": 0.025,
+      "bend": 4e-05
+    },
+    {
+      "seed": 55011,
+      "incline": 0.0,
+      "flip": true,
+      "overlap": 0.025,
+      "bend": 1e-05
+    },
+    {
+      "seed": 55011,
+      "incline": 0.0,
+      "flip": true,
+      "overlap": 0.05,
+      "bend": 4e-05
+    },
+    {
+      "seed": 55011,
+      "incline": 0.0,
+      "flip": true,
+      "overlap": 0.05,
+      "bend": 1e-05
+    },
+    {
+      "seed": 55012,
+      "incline": 12.0,
+      "flip": false,
+      "overlap": 0.025,
+      "bend": 4e-05
+    },
+    {
+      "seed": 55012,
+      "incline": 12.0,
+      "flip": false,
+      "overlap": 0.025,
+      "bend": 1e-05
+    },
+    {
+      "seed": 55012,
+      "incline": 12.0,
+      "flip": false,
+      "overlap": 0.05,
+      "bend": 4e-05
+    },
+    {
+      "seed": 55012,
+      "incline": 12.0,
+      "flip": false,
+      "overlap": 0.05,
+      "bend": 1e-05
+    },
+    {
+      "seed": 55013,
+      "incline": -20.0,
+      "flip": true,
+      "overlap": 0.025,
+      "bend": 4e-05
+    },
+    {
+      "seed": 55013,
+      "incline": -20.0,
+      "flip": true,
+      "overlap": 0.025,
+      "bend": 1e-05
+    },
+    {
+      "seed": 55013,
+      "incline": -20.0,
+      "flip": true,
+      "overlap": 0.05,
+      "bend": 4e-05
+    },
+    {
+      "seed": 55013,
+      "incline": -20.0,
+      "flip": true,
+      "overlap": 0.05,
+      "bend": 1e-05
+    }
+  ]
+}

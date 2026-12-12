@@ -28,6 +28,9 @@ def pose(vertices,size,seed,amplitude,incline,base):
 
 
 def start(sheet,c):
+    if "overlap" in c:
+        from .loosebend import overfold
+        return overfold(sheet.vertices,c)
     return pose(sheet.vertices,c["size"],c["seed"],c["amplitude"],c["incline"],c["radius"]+.008)
 
 
@@ -108,6 +111,7 @@ def solve(c,row,capture=None):
         if not {"solver","clock"}.intersection(events):
             result=state(x,sheet,c,s.v.numpy())
             m.update(result)
+            m.update(near_profile_mm=np.round(1000*x[:n],2),far_profile_mm=np.round(1000*x[-n:],2))
             events.extend(check(result,c))
         row.update(metrics=m,performance=perf,events=events,outcome="fail" if events else "pass",
                    cause="simulation" if numerical or "raster" in events else "scenario" if events else "none")
