@@ -118,3 +118,9 @@ the scenes, the later board changes, pricing and validation limits.
   external simulation view from the measurements available to A. Show
   a failed verification alongside the corresponding ground truth. Label
   calibrated station, retries, no debris and no actual powered tool.
+
+F11 selection before recording. Compare the first no-fence case in
+`rimstop` and `holdline`, at the same hinge height, grip, pivot and
+initial state. Both fail. Preserve the two first folds in full. Use
+the 38–45 s panel revolution and 46–51 s pin loss in the cut. The
+right hand changes the timing and the retreat distance was corrected.

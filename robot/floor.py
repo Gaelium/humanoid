@@ -54,7 +54,8 @@ def prepare(c, station=None):
         (x, y, yaw), (vx, _, _) = STROKE.at(t)
         ratio = c.get("base_share", .78) if c["strategy"] == "drive" else 0
         # Approximate the finite head footprint straddling the seam.
-        z = NECK + rise*min(1, max(0, .5+(x-SEAM)/(2*hx)))
+        surface = getattr(station,"observed_height",rise)
+        z = NECK + surface*min(1, max(0, .5+(x-SEAM)/(2*hx)))
         z -= c.get("down", 0)*min(1, max(0, (t-.12)/.3))
         if "relief" in c:
             for edge in (SEAM-hx, SEAM+hx):

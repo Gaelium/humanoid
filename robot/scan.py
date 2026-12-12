@@ -14,7 +14,8 @@ def solve(c,row,capture=None):
     metrics=dict(frame_sha256=digest(z.tobytes()),valid_pixels=int((z>0).sum()))
     events=[]
     try:
-        fit=register.tool(sensor.cam.cloud(z),shape[2],footprint=shape[5]+.011)
+        pts=sensor.cam.cloud(z)
+        fit=register.tool(pts,shape[2],footprint=shape[5]+.011,outline=c.get("check_route",False))
         dx,dy,a=c["park_shift"]
         position=math.hypot(fit.x-floor.START-dx,fit.y-dy)
         error=math.degrees(abs(fit.yaw-a))
@@ -25,6 +26,16 @@ def solve(c,row,capture=None):
             events.append("location")
         if error>1.:
             events.append("heading")
+        if c.get("check_route"):
+            try:
+                form,height=register.transition(pts)
+                metrics["step_mm"]=height*1000
+            except register.Missing:
+                form="unknown"
+            permit=register.permit(c["tool"],form)
+            metrics.update(profile=form,permit=permit)
+            if form!=c["truth_profile"] or permit!=c["expect_go"]:
+                events.append("transition")
     except register.Missing as exc:
         events.append(str(exc))
     row.update(metrics=metrics,events=events,cause="perception" if events else "none",

@@ -21,7 +21,9 @@ class Stand:
         self.trigger=c["tool"]!="swiffer"
         self.tempo=c.get("tempo",2.)
         self.close=2.32
-        self.start=2.90
+        self.probe=c.get("probe_force",0.) if self.trigger else 0.
+        self.sample_end=self.close+c.get("probe_s",.65)
+        self.start=2.90+(self.sample_end-self.close if self.probe else 0.)
         self.enter=self.start+c.get("tilt_time",4.7)
         self.exit=self.enter+floor.STROKE.duration*self.tempo
         self.restore=self.exit+c.get("align_time",3.)
@@ -146,21 +148,29 @@ def solve(c,row,capture=None):
     row["assets_sha256"]=digest(xml.encode())
     servo=instruments.loop(b,m,v,c,s.base)
     mode=c.get("mode","M")
-    if mode=="A" and not c.get("instrument"):
-        raise ValueError("A requires sensor loop")
+    if mode in ("E","A") and not c.get("instrument"):
+        raise ValueError("E and A require the sensor loop")
     offsets=c.get("park_shift",[0.,0.,0.])
     checks={}
     if mode=="A":
         sensor=depth.Synthetic(register.FLOOR,c["seed"],blind=c.get("blind",0))
         shape=floor.TOOLS[c["tool"]]
         known=(c.get("marked_diameter",shape[2]),shape[5]+.011)
-        est,faults=register.observe(sensor,m,v,*known,stop=s.angle)
+        guard=c.get("check_route",False)
+        est,faults=register.observe(sensor,m,v,*known,stop=s.angle,outline=guard,
+                                    route=checks if guard else None)
         checks.update(start_observations=sensor.count,start_faults=faults)
         row["retries"]=int(bool(faults))
         if est is None or math.hypot(est.x-floor.START,est.y)>.037 or abs(est.yaw)>.10:
             row.update(outcome="fail",cause="perception",events=["unregistered"],
                        event_s={"unregistered":0.},metrics=dict(**checks,travel_s=0.))
             return
+        if guard:
+            if not register.permit(c["tool"],checks["profile"]):
+                row.update(outcome="fail",cause="planning",events=["surface_abort"],
+                           event_s={"surface_abort":0.},metrics=dict(**checks,travel_s=0.))
+                return
+            s.observed_height=0. if checks["profile"]=="level" else .004
         s.offset=[est.x-floor.START,est.y,est.yaw]
         checks.update(fit_mm=est.residual*1000,shaft_samples=est.points,
                       position_mm=math.hypot(s.offset[0]-offsets[0],s.offset[1]-offsets[1])*1000,
@@ -171,6 +181,9 @@ def solve(c,row,capture=None):
     strip_count=strip_ok=0
     last_clear=0.
     grip_fault=0.
+    measured_open=[]
+    measured_shut=[]
+    trigger_early=trigger_late=0.
     mon=Monitor(b,m,v,servo)
     if s.trigger:
         trigger=v.joint("trigger").qpos
@@ -226,6 +239,24 @@ def solve(c,row,capture=None):
                     return
             if s.close<=t<s.release:
                 drive=-min(1.,.15+(t-s.close)/.25)*b.d.squeeze
+            if s.probe:
+                if s.close<=t<s.release:
+                    top=s.probe if t<s.sample_end else min(1.,.05+(t-s.sample_end)/.25)*b.d.squeeze
+                    drive=np.array([-top,-top,drive,drive])
+                if s.release<=t<s.release+.18:
+                    drive[2:]=-b.d.squeeze
+                if s.sample_end-.10<=t<s.sample_end:
+                    measured_open.append(sum(servo.gap()[:2]))
+                if s.start-.15<=t<s.start-.03:
+                    measured_shut.append(sum(servo.gap()[:2]))
+                if t>=s.start-.025 and "compress_mm" not in checks:
+                    mm=1000*(np.median(measured_open)-np.median(measured_shut))
+                    checks.update(compress_mm=mm,preload_gap_mm=np.median(measured_open)*1000,
+                                  full_gap_mm=np.median(measured_shut)*1000)
+                    if tactile and c.get("check_trigger") and not .9<=mm<=4.0:
+                        row.update(outcome="fail",cause="control",events=["trigger_abort"],
+                                  event_s={"trigger_abort":t},metrics=dict(**checks,**servo.metrics(),travel_s=t))
+                        return
             servo.drive(*ref[:3],close=drive)
             if tactile and servo.stale:
                 row.update(outcome="fail",cause="control",events=["timeout"],
@@ -255,6 +286,11 @@ def solve(c,row,capture=None):
         previous[:]=stations[0]
         button=trigger[0] if s.trigger else 0.
         peak_button=max(button,peak_button)
+        if s.probe and (t<s.sample_end or t>=s.release+.17):
+            if t<s.sample_end:
+                trigger_early=max(trigger_early,button)
+            else:
+                trigger_late=max(trigger_late,button)
         if s.start-.12<=t<=s.start:
             grip|=len(now)==4
             zero=local
@@ -310,11 +346,14 @@ def solve(c,row,capture=None):
                  ("Head error","error_mm","mm",60),
                  ("Trigger travel","trigger","mm",None) if s.trigger else ("Pads touching","grip","",None)],s.phase(t))
             frames+=1
+    if s.probe:
+        checks.update(early_mm=trigger_early*1000,late_mm=trigger_late*1000)
+        mon.flag("switch_order",max(trigger_early,trigger_late)>=c.get("switch_on",.002))
     if tactile:
         checks.update(contact_count=strip_ok,watch_count=strip_count,touch_loss_ms=last_clear*1000)
     if mode=="A":
         before=sensor.count
-        est,faults=register.observe(sensor,m,v,*known,stop=s.angle)
+        est,faults=register.observe(sensor,m,v,*known,stop=s.angle,outline=guard)
         checks.update(end_observations=sensor.count-before,end_faults=faults)
         row["retries"]+=int(bool(faults))
         accepted=False

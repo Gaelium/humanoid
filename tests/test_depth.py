@@ -36,3 +36,34 @@ class DepthTest(unittest.TestCase):
             self.assertLess(math.hypot(estimate.x-.828,estimate.y+.011),.004)
             self.assertLess(abs(estimate.yaw-.034),.018)
             self.assertGreater(estimate.points,120)
+
+    def test_floor_guard(self):
+        from robot.run import expand
+        cases=expand(json.loads((ROOT/"scenes/floorview.json").read_text()))
+        for c in cases[::50]:
+            _,m,v,*_=stand.build(c)
+            cam=depth.Synthetic(register.FLOOR,c["seed"])
+            points=cam.cam.cloud(cam.read(m,v))
+            try:
+                form,dz=register.transition(points)
+                self.assertLess(abs(c["rise"]-dz),.001)
+            except register.Missing:
+                form="unknown"
+            self.assertEqual(form,c["truth_profile"])
+            self.assertEqual(register.permit("swiffer",form),c["expect_go"])
+        row={}
+        stand.solve(dict(cases[100],model="stand"),row)
+        self.assertEqual(row["events"],["surface_abort"])
+        self.assertEqual(row["metrics"]["travel_s"],0.)
+
+    def test_paired_draw(self):
+        from scripts.challenges import stroke
+        from robot.run import expand
+        for kind in ("level","bevel","stick"):
+            g=expand(stroke(kind,2042,3))
+            self.assertEqual(len(g),9)
+            for i in range(3):
+                twins=g[i::3]
+                self.assertEqual([c.pop("mode") for c in twins],["M","E","A"])
+                self.assertEqual(twins[0],twins[1])
+                self.assertEqual(twins[1],twins[2])

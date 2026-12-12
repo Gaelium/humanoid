@@ -1208,3 +1208,58 @@ thickness 1/3 mm. Keep vertex radius and edge equalities unchanged.
 distinguishes self-collision from internal vertex checks for neighbors
 sharing mesh vertices. Internal contacts also change effective stiffness.
 This tests sensitivity and does not justify selecting a fabric by score.
+
+### F12c protocol deviation · 2026-12-12
+
+Copying the 850 mm approach overwrote the requested module in
+`scenes/scan.json` with the full standing task. Keep all 200 moving
+trials, labeled as an extra exploratory control at 5 N. In particular
+the mop receives the stick motion with no steering compensation, a
+4 mm edge and the same 850 mm grip. Exclude this group from static
+calibration and the moving holdouts. Use `staticview` for the
+predeclared 200 first images, with identical seeds and geometry.
+Cross-check images against the full-run start estimates. No changes
+to the camera, estimator, pose grid or acceptance rules.
+
+### F12d · 2026-12-12 · early refusal at a floor transition
+
+The centroid comparison rejected six stick observations in F12c.
+Use opposing silhouette quantiles for consistency to remove viewpoint
+bias, keeping the 28 mm disagreement threshold. Retain the same pose fit.
+Before operating, measure three height bands on the visible floor on
+either side of the head. The seam location x = 942 mm is surveyed.
+Compare elevation gains in the last 20 mm and on the far side. Refuse
+unknown steps, occlusions and square edges with the mop. Test this on
+four new 50-start cells at the same placement bounds as F12a, with
+level, beveled 4 mm, vertical 4 mm and vertical 8 mm profiles. Plot
+the height estimates. Score the observed label and go/stop decision in
+this static test. A refusal on an actual chore remains a failure. Top
+surface, floor offset and shaft marks remain unvalidated on hardware.
+
+### F12e · 2026-12-12 · travel from the jaw encoder
+
+The displaced trigger was not noticed by the controller. Add a 0.65 s
+stage before the upper hand takes full load. Compare 1.1, 1.6 and 2.2 N
+light closure per finger on three varied tools with 0 and +95 mm switch
+offsets. Measure aperture over the last 100 ms of preload and compare
+with a 120 ms window at full holding force. Candidate discriminator is
+0.9 to 4.0 mm compression. Do not inhibit the diagnostic trials. The
+bottom grip should precede switch actuation and open 180 ms after upper
+release. Count premature or late actuation, missed presses and false
+acceptance in addition to the complete F10 gates. No motor-current,
+suction or pickup claim. This assumes a compliant momentary trigger at
+a known position relative to a rigid shaft.
+
+### F12f · 2026-12-12 · integrated development pilot
+
+The 1.6 N test in development separated all three offsets from three
+correctly placed switches. Use this setting and 0.65 s. The 1.03 rad
+mop overshoot exceeded reach in all 16 trials. Use 0.89 rad with
+1.5 mm additional downward trim and 5.1 s. Test the floor guard, new
+outline consistency check and probe together across six independent
+draws per route in M, E and A. Define the distributions in
+[scripts/challenges.py](../scripts/challenges.py). Stick uses a 4 mm
+step, mop uses level or a 40 mm bevel. Test six more vacuum A cases
+with the switch displaced by 95 mm. Require an inhibited departure
+in these six cases. Count the stops as incomplete tasks. These pilots
+are for detecting integration errors before the larger holdouts.

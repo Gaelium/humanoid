@@ -22,7 +22,7 @@ class Park:
     pca_yaw: float
 
 
-def tool(points,diameter,stop=.13,*,footprint=.079):
+def tool(points,diameter,stop=.13,*,footprint=.079,outline=False):
     """Cylinder and long head axis using broad windows fixed to the work cell."""
     r = diameter*.5
     x,y,z = points.T
@@ -80,18 +80,50 @@ def tool(points,diameter,stop=.13,*,footprint=.079):
     yaw = angles[np.argmin(cost)]
     if abs(yaw)>.32:
         raise Missing("heading")
-    if np.linalg.norm(fit[0]-np.median(face,axis=0))>.028:
+    center = np.percentile(face,[2,98],axis=0).mean(axis=0) if outline else np.median(face,axis=0)
+    if np.linalg.norm(fit[0]-center)>.028:
         raise Missing("inconsistent")
     return Park(*fit[0],yaw,math.atan(np.linalg.norm(fit[1])),len(pt),residual,pca)
 
 
-def observe(sensor,m,v,diameter,footprint,*,stop=.13):
+def observe(sensor,m,v,diameter,footprint,*,stop=.13,outline=False,route=None):
     """One extra frame on an unavailable estimate. No additional motion."""
     errors = []
     for _ in range(2):
         try:
             points = sensor.cam.cloud(sensor.read(m,v))
-            return tool(points,diameter,stop,footprint=footprint),errors
+            estimate=tool(points,diameter,stop,footprint=footprint,outline=outline)
+            if route is not None:
+                form,rise=transition(points)
+                route.update(profile=form,step_mm=rise*1000)
+            return estimate,errors
         except Missing as error:
             errors.append(str(error))
     return None,errors
+
+def transition(points,seam=.942):
+    """Observe both sides of the stored tool in three bands at a marked seam."""
+    x,y,z=points.T
+    stripes=(abs(y)>.20)&(abs(y)<.52)&(abs(z)<.025)
+    def height(a,b):
+        values=z[stripes&(x>seam+a)&(x<seam+b)]
+        if len(values)<80:
+            raise Missing("occluded floor")
+        return np.median(values)
+    low=height(-.085,-.050)
+    mid=height(-.028,-.012)
+    top=height(.02,.055)
+    rise=top-low
+    if abs(rise)<.001:
+        return "level",rise
+    if .0025<rise<.00465:
+        fraction=(mid-low)/rise
+        if fraction<.22:
+            return "square",rise
+        if .32<fraction<.68:
+            return "bevel",rise
+    raise Missing("unknown step")
+
+
+def permit(tool,profile):
+    return profile in ("level","bevel") or (profile=="square" and tool=="stick")

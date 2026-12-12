@@ -1,0 +1,93 @@
+{
+  "common": {
+    "model": "stand",
+    "task": "floor",
+    "design": "belt",
+    "tool": "stick",
+    "instrument": true,
+    "variation": true,
+    "linked": true,
+    "continuous": true,
+    "start_label": "Free tool, calibrated station",
+    "strategy": "drive",
+    "swap": true,
+    "spacing": 0.42,
+    "rail": false,
+    "qualify": true,
+    "strict": true,
+    "check_descent": true,
+    "grip": 0.85,
+    "tempo": 2,
+    "rise": 0.004,
+    "ramp": 0.0,
+    "down": 0.002,
+    "check_route": true
+  },
+  "grid": {
+    "mode": [
+      "A"
+    ],
+    "button_offset": [
+      0.0,
+      0.095
+    ],
+    "probe_force": [
+      1.1,
+      1.6,
+      2.2
+    ]
+  },
+  "cases": [
+    {
+      "seed": 7333,
+      "diameter": 0.0342003,
+      "marked_diameter": 0.0340542,
+      "park_shift": [
+        0.0032552,
+        0.0050482,
+        0.0011977
+      ],
+      "resistance": 7.541815,
+      "tire": 0.7143489,
+      "mu": 0.7544931,
+      "steering": 0.1195639,
+      "pole_kg": 1.6823731,
+      "head_kg": 1.4889235,
+      "trigger_k": 1616.3075763
+    },
+    {
+      "seed": 7334,
+      "diameter": 0.0286933,
+      "marked_diameter": 0.028323,
+      "park_shift": [
+        -0.0113535,
+        0.0027364,
+        -0.0085094
+      ],
+      "resistance": 5.1536828,
+      "tire": 0.7210348,
+      "mu": 0.6616067,
+      "steering": 0.1149732,
+      "pole_kg": 1.5542751,
+      "head_kg": 1.6507525,
+      "trigger_k": 1494.8237743
+    },
+    {
+      "seed": 7335,
+      "diameter": 0.0323966,
+      "marked_diameter": 0.0320403,
+      "park_shift": [
+        -0.0044009,
+        -0.002187,
+        -0.0232688
+      ],
+      "resistance": 6.3068174,
+      "tire": 0.6609448,
+      "mu": 0.8122459,
+      "steering": 0.1465819,
+      "pole_kg": 1.7484334,
+      "head_kg": 1.5869448,
+      "trigger_k": 1224.3212038
+    }
+  ]
+}
