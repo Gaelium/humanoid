@@ -577,3 +577,101 @@ the midpoint, 82 mm release, a nominal 1.10 rad pitch, and low or high
 grip force. Run the 7 × 5, 2.5 ms grid as a speed screen only. Include
 original insertion and the original descent as controls. Retain complete
 fold gates, then check any success at 1 ms with 9 × 7 and smaller steps.
+
+### F6e · 2026-12-12, isolate near-fold behavior
+
+A sudden support shift and high extension under some fabric models
+coincided with the moving edge doubling back on itself. Isolate the
+effect of the bending term on the coarse equal-length grid. Compare
+the same motion with zero bend moment, 1/100 and 1/10 of the original
+modulus and the registered modulus. Keep full triangle self contact,
+towel mass, table friction, 7 N grip, 82 mm release and compare two
+insertion depths. Check edge strain, grip contact, support and far-half
+shift. A limp mesh is a lower bound, not qualification for towels.
+Record wheel loads throughout. If folding is still poor, add a physical
+creasing bar to stabilize the midpoint and recheck release.
+
+### F7b · 2026-12-12, availability with unchanged expiry
+
+The compiled gate passed all 1,300 F7a checks. Under 10% random loss
+and up to 10 ms delay only 47/100 streams remained active for 1.8 s.
+Keep the 60 ms freshness deadline, 80 ms local stop ramp, interlocks and
+fault tests. Compare 50/100/200 Hz fresh packets with 2, 10 and 40%
+loss, plus up to 45 ms delay at 2%. Each packet holds a current finite
+trajectory point validated by the sender, never a restamped old packet.
+Match the packet loss generator by physical clock slot per seed. Compare
+100 fresh 1.8 s streams per rate and condition. Then repeat the selected
+rate over 40 s, with fresh seeds. Count service interruptions separately
+from gate violations. Shipping target ≥99/100 unbroken at 10% independent
+loss over 40 s with 10 ms delay. A link fault still requires manual reset.
+
+## F7c · 2026-12-12, base and lift power loss
+
+Use both loaded R1.1 chains and the free chassis. First test a 0.30 m/s
+cruise on level ground before torque loss. Differentiate a software
+disconnect with up to 60 ms stale motion and 80 ms deceleration from
+hard supply removal. Compare no wheel holding brake to 1.1 and 2.2 N m
+per wheel of passive friction after 30/70 ms. Vary tire friction 0.3/0.68.
+Keep a separate test with brake failure on one wheel. Compare stopped
+distance, drift, slip, lift fall, joint travel and tip reserve. Exercise
+a descent with lift brake 0/60/120 N equivalent and delayed engagement.
+Use ≤100 mm base travel and ≤15 mm lift drop as design screens, also
+≤30 mm differential slip and ≥30 mm tip reserve, rest under 5 mm/s
+by 2 s and heading change ≤5 degrees. Record rebound and skid. These
+internal targets are not safety separation distances. No powered test.
+
+### F6f · 2026-12-12, passive crease bar and hand pitch
+
+Even the limp equal-edge mesh caught during the turn. Test a 12 mm
+diameter, freely vertically sliding gravity bar (500 g along y, x = 560 mm)
+on top of the midpoint. This is an assisted prepared start. No pinned
+vertices, undercut or attachment to the garment. Compare with an empty
+board under the same taller approach, release height and three pitch
+angles. Evaluate release at x = 745 mm for the nearly vertical grasp.
+A trapped bar requires extraction before a product-level pass. Keep a
+force trace for fingertip, flex self-contact and the board. Try to remove
+the bar introduction if the motion alone fixes the problem.
+
+### F6g · 2026-12-12, retime the unassisted fold
+
+The 1.62 rad pitch, 104 mm release, 2 mm inset at 4.5 N placed the two
+halves within 4 mm but exceeded the reference speed cap by 1.04%.
+No bar needed in that coarse case. Change duration alone by ×1.08
+and repeat on 7 × 5 at 2.5/1 ms and 9 × 7 at 2.5/1 ms. Test 11 × 9
+and 0.5 ms if the alignment transfers. Consider a pitch change, tighter
+endpoint tolerance and release timing if the result is resolution
+sensitive. There is no reliability claim from this tuning case.
+
+### F7d · 2026-12-12, brake and free joint diagnosis
+
+All 56 initial power-loss trials failed. Unpowered coast exceeded 440 mm,
+a stronger symmetric wheel brake reduced travel to 54 mm, but the lifts
+still crept at about 8 mm/s and at least one joint hit a stop. Keep
+the original outcomes. Compare the default MuJoCo friction-loss
+regularization with a firmer contact model for the same friction limit.
+Report the joint excursions individually. Then test 0.8/1.5 N m passive
+holding at the wrist on shutdown as a separate hardware hypothesis.
+Record engagement delay and the maximum pitch excursion, in addition to
+F7c criteria. Flag a >15 degree free swing even short of a hard stop.
+Do not infer physical holding performance from a solver setting.
+
+### F7e · 2026-12-12, retained load and brake force range
+
+Apply a constant downward proof load equivalent to 0.60 and 0.90 kg at
+each TCP. This is a suspended-load force test only. Test release torque
+0.8/1.5/2.2/3.0 N m on both pitch axes, a 120 N carriage brake and
+2.2 N m on each wheel at 30 ms during descent. Repeat with 70 ms
+engagement and compare 0.08/0.18/0.30 m/s on level ground, no wheel
+brake versus 2.2 and 9.52 N m and low/high tire friction. A 9.52 N m
+holding scenario corresponds to 2.8 N m × 4 × 0.85, not a claim of
+dynamic torque. Include a single-wheel fault. Retain the 15 degree
+swing gate. Model the gravity load as external force only, with no
+kinematic attachment or inertia. Test actual grip loss separately.
+
+F7e entry check clarification before formal runs. A held lift at
+commanded zero speed sometimes had a tiny positive velocity. Require
+90% actual entry speed only for commanded nonzero axes. Preserve all
+other stopping criteria. Add a crossed 30/45 ms verification at
+0.18 m/s driving, 0.12 m/s lowering, both soft and hard loss with 600 g
+per TCP. Compare wheel brake scenarios and include the 2.2 N m
+pitch hold. Use this to set provisional limits pending bench tests.

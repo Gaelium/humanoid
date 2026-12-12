@@ -1,0 +1,89 @@
+{
+  "batch": "weave",
+  "code_sha256": "89b3f44230168d120664d02fb566daf8841ea2b0f72aa452793b7f4341173eb2",
+  "environment": {
+    "lock": "2dc477df532886c63efe9698d10e840c9a8512123063e69a06f7919c71590c9c",
+    "mujoco": "3.3.7",
+    "numpy": "2.2.6",
+    "platform": "x86_64",
+    "python": "3.10.12"
+  },
+  "grid_order": [
+    "squeeze"
+  ],
+  "revision": "54127ad9acdee58d7094ca44b6ee6c8f14d8b463",
+  "schema": 2,
+  "settings": {
+    "cases": [
+      {
+        "elastic": "both",
+        "mesh": [
+          7,
+          5
+        ],
+        "young": 75000
+      },
+      {
+        "elastic": "both",
+        "mesh": [
+          7,
+          5
+        ],
+        "young": 210000
+      },
+      {
+        "elastic": "both",
+        "mesh": [
+          9,
+          7
+        ],
+        "young": 75000
+      },
+      {
+        "elastic": "both",
+        "mesh": [
+          9,
+          7
+        ],
+        "young": 210000
+      },
+      {
+        "cloth_contact": 0.006,
+        "contact": 0.006,
+        "dt": 0.0025,
+        "iterations": 12,
+        "mesh": [
+          7,
+          5
+        ],
+        "young": 50000
+      },
+      {
+        "cloth_contact": 0.006,
+        "contact": 0.006,
+        "dt": 0.0025,
+        "iterations": 12,
+        "mesh": [
+          9,
+          7
+        ],
+        "young": 50000
+      }
+    ],
+    "common": {
+      "design": "belt",
+      "mode": "M",
+      "model": "cloth",
+      "probe": true,
+      "rotate": true,
+      "slot": true,
+      "start_label": "Flat towel, open hands",
+      "task": "towel"
+    },
+    "grid": {
+      "squeeze": [
+        5
+      ]
+    }
+  }
+}

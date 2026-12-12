@@ -43,6 +43,7 @@ def fabric(c):
     friction = c.get("mu",.55)
     center = (X+L/2+c.get("dx",0),c.get("dy",0),HEIGHT+radius+.00035)
     eq = '<edge equality="true" solref=".005 1" solimp=".95 .995 .001"/>' if elastic=="bend" else ""
+    material = f'<elasticity young="{c.get("young",55000)}" poisson=".25" damping=".001" thickness="{c.get("thickness",.003)}" elastic2d="{elastic}"/>' if c.get("young",55000)>0 else ""
     return f"""
         <flexcomp name="towel" type="grid" dim="2" count="{nx} {ny} 1"
                   spacing="{vec([L/(nx-1),W/(ny-1),.04])}" pos="{vec(center)}"
@@ -50,8 +51,7 @@ def fabric(c):
           <contact selfcollide="auto" friction="{friction} .002 .0001" condim="3"
               solref="{c.get('cloth_contact',.004)} 1" solimp=".95 .995 .001"/>
           {eq}
-          <elasticity young="{c.get('young',55000)}" poisson=".25"
-              damping=".001" thickness="{c.get('thickness',.003)}" elastic2d="{elastic}"/>
+          {material}
         </flexcomp>"""
 
 
@@ -106,6 +106,13 @@ def build(c):
     for tag in ("a","b"):
         b.equalities.append(f'<joint joint1="{tag}l" joint2="{tag}r" polycoef="0 1 0 0 0" solref=".003 1" solimp=".94 .99 .001"/>')
     b.bodies += [table(c,y),fabric(c)]
+    if c.get("bar"):
+        b.bodies.append(f"""
+        <body name="rail" pos=".56 0 .837">
+          <joint type="slide" axis="0 0 1" range="-.015 .10" damping="2"/>
+          <geom type="capsule" name="crease" fromto="0 -.24 0 0 .24 0"
+              size=".006" mass="{c.get('bar_mass',.5)}" rgba=".90 .53 .16 1"/>
+        </body>""")
     xml = b.xml().replace('iterations="35"',f'solver="{c.get("solver","Newton")}" iterations="{c.get("iterations",35)}"')
     m,v,xml = b.create(xml)
     return b,m,v,xml,path,y,close,lift,release
@@ -139,6 +146,7 @@ def solve(c,row,capture=None):
     rising = np.zeros(2)
     acquired = np.zeros(2,dtype=bool)
     kept = np.zeros(2)
+    grip_samples = 0
     peak = self_contacts = 0.
     iterations = 0
     frames = 0
@@ -146,7 +154,8 @@ def solve(c,row,capture=None):
     sample = round(.005/b.dt)
     steps = round(path.duration/b.dt)
     previous = pts.copy()
-    traces = ["t,x,y,z,theta,gap,cloth_x,cloth_z,inner_x,inner_z,mid_x,mid_z,last_x,last_z,base_x,left_N,right_N,rear_N,static_mm,held,iterations"]
+    wrench = np.zeros(6)
+    traces = ["t,x,y,z,theta,gap,cloth_x,cloth_z,inner_x,inner_z,mid_x,mid_z,last_x,last_z,base_x,left_N,right_N,rear_N,static_mm,held,iterations,pad_N,other_N,self_N"]
     for i in range(steps):
         t = i*b.dt
         if t+1e-7 >= servo.next:
@@ -174,16 +183,23 @@ def solve(c,row,capture=None):
             acquired |= both
         if lift<t<release:
             mon.flag("grip",not both.all(),.10)
-            kept += both*sample*b.dt
+            kept += both
+            grip_samples += 1
             rising = np.maximum(rising,pts[idx,2]-HEIGHT)
         if t>release and not held and release_at is None:
             release_at = t
         if c.get("probe") and i%round(.05/b.dt)==0:
             section = pts.reshape(nx,ny,3)[:,idx[0]]
             q = v.joint("apitch").qpos[0]
+            forces = np.zeros(3)
+            for ci,(x1,x2) in enumerate(pairs):
+                if -1 in (x1,x2):
+                    mj.mj_contactForce(m,v,ci,wrench)
+                    category = 0 if x1 in mon.pad else 2 if x1==x2 else 1
+                    forces[category] += wrench[0]
             values = [t,*v.site("atcp").xpos,q,sum(v.qpos[servo.gap_q[:2]]),
                       *section[[0,1,nx//2,-1]][:,[0,2]].ravel(),v.qpos[0],*mon.loads,
-                      mon.static*1000,len(held),max(v.solver_niter)]
+                      mon.static*1000,len(held),max(v.solver_niter),*forces]
             traces.append(",".join(f"{val:.6g}" for val in values))
             if i%round(.5/b.dt)==0:
                 atomic(ROOT/".local/traces"/(row["id"]+".csv"),"\n".join(traces)+"\n")
@@ -211,7 +227,7 @@ def solve(c,row,capture=None):
                 ("settle",settled>.05)]:
         mon.flag(name,flag)
     mon.finish(row,dict(**metrics,grasp=acquired.tolist(),lift_mm=rising*1000,
-                 held_fraction=kept/(release-lift),strain=peak,self_contacts=self_contacts,
+                 held_fraction=kept/max(1,grip_samples),strain=peak,self_contacts=self_contacts,
                  release_s=release_at,retreat_mm=clearance*1000,on_board=on_board,
                  settled_mps=settled,steps=steps,duration_s=path.duration,iterations=iterations,
                  end_mm=np.rint(1000*pts).astype(int).tolist()))

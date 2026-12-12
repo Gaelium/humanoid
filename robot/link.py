@@ -58,7 +58,7 @@ def inputs(n=1800):
 
 def stream(c):
     rng = np.random.default_rng(c["seed"])
-    events = inputs()
+    events = inputs(c.get('duration',1800))
     case = c["task"]
     delay = c.get("delay",2)
     cut = int(rng.integers(550,800))
@@ -67,13 +67,20 @@ def stream(c):
     loss = c.get("loss",0)
     out_of_order = dropped = 0
     last = 0
-    for seq,t in enumerate(range(10,len(events),20),2):
+    stride = c.get("stride",20)
+    if c.get("slots"):
+        # Sampling on a common 5 ms clock couples the same transmission opportunities.
+        keys = np.arange(10,len(events),5)
+        losses = rng.random(len(keys))
+        delays = rng.integers(0,delay+1,len(keys))
+    for seq,t in enumerate(range(10,len(events),stride),2):
         if t>=cut and case=="disconnect" or cut<=t<cut+250 and case=="burst":
             continue
-        if t>40 and rng.random()<loss:
+        index = (t-10)//5
+        if t>40 and (losses[index] if c.get("slots") else rng.random())<loss:
             dropped += 1
             continue
-        arrival = t+int(rng.integers(0,delay+1)) if t>40 else t
+        arrival = t+int(delays[index] if c.get('slots') else rng.integers(0,delay+1)) if t>40 else t
         if arrival>=len(events):
             continue
         out_of_order += int(arrival<=last)

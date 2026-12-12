@@ -1,0 +1,30 @@
+{
+  "common": {
+    "task": "hardstop",
+    "mode": "E",
+    "model": "stop",
+    "design": "belt",
+    "swing": true,
+    "firm": true,
+    "wheel": 2.2,
+    "brake": 120,
+    "descent": 0.12
+  },
+  "grid": {
+    "brake_ms": [
+      30,
+      70
+    ],
+    "load": [
+      0,
+      0.6,
+      0.9
+    ],
+    "wrist": [
+      0.8,
+      1.5,
+      2.2,
+      3.0
+    ]
+  }
+}

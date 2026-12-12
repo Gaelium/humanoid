@@ -1,0 +1,4 @@
+{
+ "common":{"model":"stop","mode":"E","design":"belt","wheel":2.2,"task":"hardstop"},
+ "grid":{"speed":[0,0.30],"descent":[0.12,0.17],"brake_ms":[30,70],"brake":[0,60,120]}
+}

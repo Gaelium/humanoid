@@ -1,0 +1,5 @@
+{
+ "common":{"model":"stop","mode":"E","design":"belt","brake":120},
+ "grid":{"task":["hardstop","linkstop"],"tire":[0.30,0.68],"brake_ms":[30,70]},
+ "cases":[{"wheel":0},{"wheel":1.1},{"wheel":2.2},{"wheel":2.2,"single":true}]
+}
