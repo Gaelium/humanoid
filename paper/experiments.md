@@ -2417,3 +2417,29 @@ integration and shape on the CPU. Count its outcome separately.
 Compare force, rise, drift, clearance, processing speed and memory.
 Any difference in outcome blocks device-independent interpretation.
 Use no seed-only claim of exact determinism.
+
+### F22d · 2026-12-12 · contact timing and acquisition ablations
+
+In F22c's CPU control the 20-step search displacement reached 1.41 mm,
+over the allowed 0.90 mm. Retain F22c, including its CUDA matrix. Rerun
+all 16 cases with a refit every five steps and unchanged skin width.
+Repeat the same CPU control. Retain over-limit steps as failures.
+For the first four edge methods of interest (locked cylinder, taper,
+opposed wheels, wedge and wheel) and the same four from center,
+repeat at 96 kHz. Compare to 96 kHz at 5 mm mesh and the same 5 mm
+pressure sampling (vertices) and a separate 2.5 mm sampling. For
+the leading designs vary the quadrature alone at 10 mm. Report all
+flags, forces, pressure, onset, slip, lower layer and motion. Block
+claims of convergence for disagreeing flags, >2 mm change in hold
+or slide or a >20% change in peak drive. Include rejected geometries.
+
+Newton F22b heavy refinement changed the result of the narrow pad,
+taper and powered wheels. Preserve the 12 mm gate. In F22d fill
+the other two corners of the 1,200/2,400 Hz and 12/24 iteration
+comparison for the same four center cases. Register a second
+matched subset at the high settings with a 5 mm mesh and with
+3.1 × 4.2 mm offset on the coarse mesh, and include a paired test
+on the two successful edge cases at the high settings. No agreement
+claim from comparing one solver at one setting. Include no-contact
+or numerical failures in all reports. Production claims still require
+randomized tests with physical measurements.
