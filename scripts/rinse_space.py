@@ -15,3 +15,4 @@ def spacing():
 
 if __name__=="__main__":
     store("rimspace",spacing())
+    store("rimretry",dict(spacing(),replaces="rimspace"))

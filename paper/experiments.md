@@ -2784,3 +2784,22 @@ the actual tilted cylinder. Sample over transfer between the two
 trays. Require at least one low sample each at wash and rinse.
 Plot new clearances and compare the original flags with and without
 the new screen. Avoid any new hardware claim from the proxy.
+
+F17g implementation correction. The retreat clearance reused the
+name of the three station margins in the last quarter second. The
+first dispatch stopped on a scalar/list mismatch. Preserve the
+interrupted starts and run the identical 24 settings with separate
+state for the measurements. No score or reference changed.
+
+### F13t · 2026-12-12 · held-out stick return after settling
+
+Nine of nine F13s full cycles and ten of ten transient strip faults
+completed. All thirty repeated, absent or missing-switch cases
+stopped. Freeze 2.50 s preload, original contact criteria and
+stand geometry on 41000–41099, M/E/A for each, matching the
+31000 block distribution. Keep all F13 interlocks and timing,
+measure stops, interventions and first versus final decisions,
+and report outcomes, confidence intervals and worst case by mode.
+No contact-record instrumentation in the evaluation. Keep the
+same box pad and all observed failures. No new estimate for mesh
+contact, unmodified storage or an actual vacuum.

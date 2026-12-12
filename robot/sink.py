@@ -305,7 +305,7 @@ def solve(c,row,capture=None):
         rail_edge=stations(c)[0][0]-LENGTH-BRUSH_RADIUS
         plate_geom=v.geom("ceramic")
         half=c["thickness"]/2
-        clearance=[1.,1.,1.]
+        margins=[1.,1.,1.]
         ticks=[0,0]
     now=None
     n=round(.005/b.dt)
@@ -372,12 +372,12 @@ def solve(c,row,capture=None):
             x,_,z=plate_geom.xpos
             if z-projection(radius,half,plate_geom.xmat[8])<.813:
                 width=projection(radius,half,plate_geom.xmat[2])
-                clearance[0]=min(clearance[0],x-width-.277)
-                clearance[1]=min(clearance[1],.853-x-width)
+                margins[0]=min(margins[0],x-width-.277)
+                margins[1]=min(margins[1],.853-x-width)
                 is_rinse=t>.5*(when["wash_end"]+when["rinse"])
                 ticks[int(is_rinse)]+=1
                 if is_rinse:
-                    clearance[2]=min(clearance[2],rail_edge-x-width)
+                    margins[2]=min(margins[2],rail_edge-x-width)
         if t>=when["lower"] and not landed:
             if any((a==item and g in target) or (g==item and a in target) for a,g in v.contact.geom):
                 landed=True
@@ -414,7 +414,7 @@ def solve(c,row,capture=None):
         stage=phase(t,when)
         pairs=mon.sample(t,n*b.dt,allowed)
         if corridor:
-            mon.flag("corridor",min(clearance)<.008)
+            mon.flag("corridor",min(margins)<.008)
         forces=np.zeros(2)
         others=set()
         held=set()
@@ -488,7 +488,7 @@ def solve(c,row,capture=None):
                     cams,[*labels,("Brush proxy","wash","%",None),("Rinse proxy","rinse","%",None)],stage.capitalize())
             frame+=1
     if corridor:
-        checks.update(corridor_mm=1000*np.asarray(clearance),low_ticks=ticks)
+        checks.update(corridor_mm=1000*np.asarray(margins),low_ticks=ticks)
         mon.flag("corridor",min(ticks)==0)
     if record:
         checks.update(rail_at_peak=1000*strike,**brush_transient(history,b.dt))
