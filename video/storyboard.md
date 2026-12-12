@@ -286,3 +286,9 @@ motion frames. Use a separate simulated depth still. In loading and
 unloading select the lower median A maximum drift separately. At the
 sink first show missing contact, then the lower median A value of
 coverage on the worse face. Keep the uninterrupted originals separate.
+
+F22a first assembly. Show the 104 mm broad face and the short pinch,
+then match the fixed and powered wheel from 0.68 to 3.35 s. The
+rotating stripe is attached to the wheel. A pinched-in-air pose
+with zero rise counts as a miss. Record the second view level with
+the plane and display both forces averaged over the previous 50 ms.

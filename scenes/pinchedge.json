@@ -1,0 +1,235 @@
+{
+  "runtime": "accelerated",
+  "common": {
+    "model": "pickup",
+    "task": "pinch",
+    "design": "belt",
+    "device": "cuda:0",
+    "mesh": [
+      25,
+      19
+    ],
+    "size": [
+      0.24,
+      0.18
+    ],
+    "density": 0.3046,
+    "modulus": 1800.0,
+    "bend": 4e-05,
+    "friction": 0.35,
+    "radius": 0.0015,
+    "pressure": 0.75,
+    "self_collision": true,
+    "contact_ke": 4000.0,
+    "contact_kd": 0.6,
+    "inspect_faces": true,
+    "feedback": true,
+    "surface": true,
+    "layers": 1,
+    "dt": 0.0008333333333333334,
+    "iterations": 12,
+    "start_label": "Unbroken surface  /  Unmarked cotton proxy"
+  },
+  "cases": [
+    {
+      "center": [
+        -0.119,
+        0.0
+      ],
+      "gripper": "broad"
+    },
+    {
+      "center": [
+        -0.119,
+        0.0
+      ],
+      "gripper": "flex"
+    },
+    {
+      "center": [
+        -0.119,
+        0.0
+      ],
+      "gripper": "pinch"
+    },
+    {
+      "center": [
+        -0.119,
+        0.0
+      ],
+      "gripper": "toe"
+    },
+    {
+      "center": [
+        -0.119,
+        0.0
+      ],
+      "gripper": "fixed"
+    },
+    {
+      "center": [
+        -0.119,
+        0.0
+      ],
+      "gripper": "roller"
+    },
+    {
+      "center": [
+        -0.119,
+        0.0
+      ],
+      "gripper": "sweep"
+    },
+    {
+      "center": [
+        -0.119,
+        0.0
+      ],
+      "gripper": "rake"
+    },
+    {
+      "center": [
+        0.0031,
+        0.0042
+      ],
+      "gripper": "pinch"
+    },
+    {
+      "center": [
+        0.0031,
+        0.0042
+      ],
+      "gripper": "toe"
+    },
+    {
+      "center": [
+        0.0031,
+        0.0042
+      ],
+      "gripper": "roller"
+    },
+    {
+      "center": [
+        0.0031,
+        0.0042
+      ],
+      "gripper": "sweep"
+    },
+    {
+      "friction": 0.15,
+      "gripper": "pinch"
+    },
+    {
+      "friction": 0.15,
+      "gripper": "toe"
+    },
+    {
+      "friction": 0.15,
+      "gripper": "roller"
+    },
+    {
+      "friction": 0.15,
+      "gripper": "sweep"
+    },
+    {
+      "mesh": [
+        49,
+        37
+      ],
+      "gripper": "pinch"
+    },
+    {
+      "mesh": [
+        49,
+        37
+      ],
+      "gripper": "toe"
+    },
+    {
+      "mesh": [
+        49,
+        37
+      ],
+      "gripper": "roller"
+    },
+    {
+      "mesh": [
+        49,
+        37
+      ],
+      "gripper": "sweep"
+    },
+    {
+      "dt": 0.0004166666666666667,
+      "iterations": 24,
+      "gripper": "pinch"
+    },
+    {
+      "dt": 0.0004166666666666667,
+      "iterations": 24,
+      "gripper": "toe"
+    },
+    {
+      "dt": 0.0004166666666666667,
+      "iterations": 24,
+      "gripper": "roller"
+    },
+    {
+      "dt": 0.0004166666666666667,
+      "iterations": 24,
+      "gripper": "sweep"
+    },
+    {
+      "slack": 0.005,
+      "seed": 718,
+      "gripper": "pinch"
+    },
+    {
+      "slack": 0.005,
+      "seed": 718,
+      "gripper": "toe"
+    },
+    {
+      "slack": 0.005,
+      "seed": 718,
+      "gripper": "roller"
+    },
+    {
+      "slack": 0.005,
+      "seed": 718,
+      "gripper": "sweep"
+    },
+    {
+      "center": [
+        -0.119,
+        0.0
+      ],
+      "preload": 3.4,
+      "gripper": "pinch"
+    },
+    {
+      "center": [
+        -0.119,
+        0.0
+      ],
+      "preload": 3.4,
+      "gripper": "toe"
+    },
+    {
+      "center": [
+        -0.119,
+        0.0
+      ],
+      "preload": 3.4,
+      "gripper": "roller"
+    },
+    {
+      "center": [
+        -0.119,
+        0.0
+      ],
+      "preload": 3.4,
+      "gripper": "sweep"
+    }
+  ]
+}

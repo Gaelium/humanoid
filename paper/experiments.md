@@ -2308,3 +2308,28 @@ the short full-edge pull and the 0.68 tilt at the first coarse setting.
 Report solver and device agreement as separate questions. F23a
 contains no self-contact model. Straight pulls, free fall and slide
 are tests without self-intersection. No cloth grasp is implied.
+
+### F22b · 2026-12-12 · edge, grip and wrinkle controls
+
+F22a 0/8, including driven and fixed rollers. Hold every score, the
+unbroken table and F22a inputs fixed unless specified here. Move
+the grip to 1 mm inside the free short end, all eight tools,
+without moving the cloth. For the narrow pad, opposed rollers,
+toe and asymmetric sweep add five single changes around the
+interior case. Use a 3.1 × 4.2 mm offset, 0.15 table friction,
+5 mm mesh, 2,400 Hz with 24 iterations, or 0.5% initial slack.
+For the latter start the entire piece in a shallow cylindrical
+corrugation (five periods with random phase, arc-preserving edge
+lengths, unheld and free to flatten for 0.4 s before touching).
+This is a sensitivity test only. Report available wrinkle height
+at contact. Separately test a 3.4 N preload at the edge on the four
+compliant variants to reach the table with the unloaded outer sole.
+No clamp or support under the hem. Nominal coordinates are
+privileged M input. Flag any penetration or approach violation.
+
+Record originals for the broad pad, narrow pad, locked and powered
+roller at center. Compare new metrics to prior flags, force,
+peak and dwell rise, grip clearance, release and strain. These
+contact repeats have their own IDs. Require the same flags,
+within 0.25 mm rise and 0.5 percentage point strain for narrative
+use. Use each recording's own force values, disclose any difference.

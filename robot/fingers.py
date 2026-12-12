@@ -56,7 +56,22 @@ def fabric(c):
         tri.append(sheet.triangles+j*n)
         dx,dy=c.get("shift",[0.,0.]) if j else [0.,0.]
         z=c["radius"]+.00035+j*(2*c["radius"]+.00020)
-        start.append(sheet.vertices+np.array([-.5*c["size"][0]+dx,-.5*c["size"][1]+dy,z]))
+        world=sheet.vertices+np.array([-.5*c["size"][0]+dx,-.5*c["size"][1]+dy,z])
+        if c.get("slack"):
+            # The angled segments retain full rest lengths in both in-plane directions.
+            from scipy.optimize import brentq
+            length=c["size"][0]
+            nx,ny=c["mesh"]
+            h=length/(nx-1)
+            phase=np.random.default_rng(c["seed"]+j).uniform(0.,2*np.pi)
+            wave=np.cos(np.linspace(phase,phase+10*np.pi,nx))
+            def segments(amplitude):
+                return np.sqrt(h*h-np.diff(wave*amplitude)**2)
+            amp=brentq(lambda a:segments(a).sum()-(1.-c["slack"])*length,0.,.49*h)
+            grid=world.reshape(nx,ny,3)
+            grid[:,:,0]=(np.r_[0.,np.cumsum(segments(amp))]-.5*length*(1.-c["slack"])+dx)[:,None]
+            grid[:,:,2]+=amp*(wave-wave.min())[:,None]
+        start.append(world)
     return Sheet(np.vstack(rest),np.vstack(tri)),np.vstack(start),n
 
 
@@ -144,13 +159,16 @@ class Score:
         self.tracking=0.
         self.window=[]
         self.end=0.
+        self.approach=None
 
     def sample(self,t,x,poses):
         c=self.c
         n=self.n
         top=x[-n:]
         origin=self.initial[-n:]
-        dz=top[:,2]-origin[:,2]
+        if abs(t-.4)<1.e-6:
+            self.approach=np.ptp(top[:,2])*1000
+        dz=top[:,2]-origin[:,2].min()
         raised=np.dot(self.weight,dz>=.025)
         center=poses[:,:3].mean(axis=0)
         gap=(poses[1,0]-poses[0,0])-sum(tip.support[0] for tip in self.tips)
@@ -201,7 +219,7 @@ class Score:
                ("settle",metrics["end_speed95_m_s"]>.05),
                ("finger_penetration",self.min_pad<-.0005 or self.min_z<-.0005)]
         events.extend(k for k,fail in tests if fail)
-        metrics.update(peak_jaw_N=peak[0],peak_down_N=peak[1],peak_torque_Nm=peak[2],
+        metrics.update(wrinkle_mm=self.approach,peak_jaw_N=peak[0],peak_down_N=peak[1],peak_torque_Nm=peak[2],
                        roller_Nm=peak[3],roller_rad_s=peak[4],vertical_mm=peak[5]*1000,
                        axial_mm=peak[6]*1000,descent_m_s=peak[7],jaw_m_s=peak[8],
                        residual_J=peak[9],top_force_max_N=force.max(axis=0),peak_both_N=both.max(),

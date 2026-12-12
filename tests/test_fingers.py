@@ -15,6 +15,18 @@ class SurfaceGrip(unittest.TestCase):
         self.assertGreater(np.min(x[n:,2])-np.max(x[:n,2]),2*c["radius"])
         self.assertAlmostEqual(sheet.area,2*np.prod(c["size"]))
 
+    def test_unmarked_starts(self):
+        from scripts.grasp_edges import compare
+        for query in compare():
+            c=dict(base(),**query)
+            schedule(c)
+            sheet,x,n=fabric(c)
+            self.assertLess(np.max(abs(sheet.strain(x))),1.e-8)
+            self.assertGreaterEqual(x[:,2].min(),c["radius"])
+            if query.get("slack"):
+                self.assertAlmostEqual(np.ptp(x[:,0]),c["size"][0]*(1.-c["slack"]))
+                self.assertGreater(np.ptp(x[:,2]),.001)
+
     def test_feasible_command(self):
         for name in CONFIGURATIONS:
             c=dict(base(),gripper=name)

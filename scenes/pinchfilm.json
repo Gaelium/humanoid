@@ -1,0 +1,142 @@
+{
+  "runtime": "accelerated",
+  "common": {},
+  "cases": [
+    {
+      "seed": 0,
+      "mode": "M",
+      "bend": 4e-05,
+      "contact_kd": 0.6,
+      "contact_ke": 4000.0,
+      "density": 0.3046,
+      "design": "belt",
+      "device": "cuda:0",
+      "dt": 0.0008333333333333334,
+      "feedback": true,
+      "friction": 0.35,
+      "inspect_faces": true,
+      "iterations": 12,
+      "layers": 1,
+      "mesh": [
+        25,
+        19
+      ],
+      "model": "pickup",
+      "modulus": 1800.0,
+      "pressure": 0.75,
+      "radius": 0.0015,
+      "self_collision": true,
+      "size": [
+        0.24,
+        0.18
+      ],
+      "start_label": "Unbroken surface  /  Unmarked cotton proxy",
+      "surface": true,
+      "task": "pinch",
+      "gripper": "broad",
+      "repeat_of": "pinchgrid-0000-12562f73"
+    },
+    {
+      "seed": 0,
+      "mode": "M",
+      "bend": 4e-05,
+      "contact_kd": 0.6,
+      "contact_ke": 4000.0,
+      "density": 0.3046,
+      "design": "belt",
+      "device": "cuda:0",
+      "dt": 0.0008333333333333334,
+      "feedback": true,
+      "friction": 0.35,
+      "inspect_faces": true,
+      "iterations": 12,
+      "layers": 1,
+      "mesh": [
+        25,
+        19
+      ],
+      "model": "pickup",
+      "modulus": 1800.0,
+      "pressure": 0.75,
+      "radius": 0.0015,
+      "self_collision": true,
+      "size": [
+        0.24,
+        0.18
+      ],
+      "start_label": "Unbroken surface  /  Unmarked cotton proxy",
+      "surface": true,
+      "task": "pinch",
+      "gripper": "pinch",
+      "repeat_of": "pinchgrid-0002-2cdb45e5"
+    },
+    {
+      "seed": 0,
+      "mode": "M",
+      "bend": 4e-05,
+      "contact_kd": 0.6,
+      "contact_ke": 4000.0,
+      "density": 0.3046,
+      "design": "belt",
+      "device": "cuda:0",
+      "dt": 0.0008333333333333334,
+      "feedback": true,
+      "friction": 0.35,
+      "inspect_faces": true,
+      "iterations": 12,
+      "layers": 1,
+      "mesh": [
+        25,
+        19
+      ],
+      "model": "pickup",
+      "modulus": 1800.0,
+      "pressure": 0.75,
+      "radius": 0.0015,
+      "self_collision": true,
+      "size": [
+        0.24,
+        0.18
+      ],
+      "start_label": "Unbroken surface  /  Unmarked cotton proxy",
+      "surface": true,
+      "task": "pinch",
+      "gripper": "fixed",
+      "repeat_of": "pinchgrid-0004-bc552fd4"
+    },
+    {
+      "seed": 0,
+      "mode": "M",
+      "bend": 4e-05,
+      "contact_kd": 0.6,
+      "contact_ke": 4000.0,
+      "density": 0.3046,
+      "design": "belt",
+      "device": "cuda:0",
+      "dt": 0.0008333333333333334,
+      "feedback": true,
+      "friction": 0.35,
+      "inspect_faces": true,
+      "iterations": 12,
+      "layers": 1,
+      "mesh": [
+        25,
+        19
+      ],
+      "model": "pickup",
+      "modulus": 1800.0,
+      "pressure": 0.75,
+      "radius": 0.0015,
+      "self_collision": true,
+      "size": [
+        0.24,
+        0.18
+      ],
+      "start_label": "Unbroken surface  /  Unmarked cotton proxy",
+      "surface": true,
+      "task": "pinch",
+      "gripper": "roller",
+      "repeat_of": "pinchgrid-0005-112a0dec"
+    }
+  ]
+}
