@@ -3727,3 +3727,14 @@ Do not use targets or measured forces as grasp constraints.
 
 Add M/E 23000 on all three geometries after the light M load
 also flagged slip, before any F32f attempts. Use the same gates.
+
+### F30 and F32 · filmed repeats · 2026-12-12
+
+Keep the three matched level mop housings on the first M pilot,
+the 18 and 10 mm tips on the M 24000 unload, the 79 and 22%
+probes on M 31000 and the stopped E 23001 transfer. Film all
+eight original sequences with their original setup. The first
+five illustrate geometry with unbounded speed. Compare events,
+asset digests, initial conditions apart from the label and source
+link, and original metrics before citing any repeat. Do not count
+them as new samples. Use continuous shots before and after contact.
