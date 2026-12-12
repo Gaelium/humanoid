@@ -34,6 +34,7 @@ class Design:
     lift_kg: float = 1.1
     counter_kg: float = 0.
     zmin: float = .05
+    stem_extra: float = 0.
 
 
 # Design targets for the first motion screen. Not motor ratings.
@@ -61,6 +62,10 @@ CAN = Design("can", 46, .365, .18, 200, .0015, 36,
              lift_kg=1.36, counter_kg=1.8, zmin=.23)
 PACKED=replace(BELT,name="packed",offset=package.REACH)
 DESIGNS = {d.name: d for d in (AHA, TWIN, BELT, CAN, PACKED)}
+for _mm in (4,8):
+    _name=f"packed{151+_mm}"
+    DESIGNS[_name]=replace(PACKED,name=_name,offset=package.REACH+.001*_mm,stem_extra=.001*_mm,
+                           mass=PACKED.mass+4*package.added_mass(.001*_mm))
 
 AXES = ("lift", "shoulder", "elbow", "yaw", "pitch", "roll")
 BOUNDS = np.array([[.05, 1.30], [-2.85, 2.85], [-2.94, 2.94],
@@ -103,7 +108,7 @@ class Build:
         self.sample = sample
         self.finger_friction = ".28"
         self.centers = {}
-        self.packed=design.name=="packed"
+        self.packed=design.name=="packed" or design.stem_extra>0.
         self.remote=False
         self.jaw_drive=self.jaw_clock=self.jaw_series=None
         self.narrowphase=None
@@ -298,12 +303,17 @@ class Build:
             if self.jaw_series:
                 shape=self.jaw_series.mounted(name,sign,shape)
             x0,half=(str(package.STEM),".012") if self.packed else (".079",".021")
+            stem_mass=".044"
+            if d.stem_extra:
+                x0=str(package.STEM+.5*d.stem_extra)
+                half=str(.012+.5*d.stem_extra)
+                stem_mass=str(.044+package.added_mass(d.stem_extra))
             arm += f"""
             <body name="{name}finger">
               <joint name="{name}" type="slide" axis="0 {sign} 0" range="0 .06"
                 damping="18" frictionloss="{self.finger_friction}" armature="{'0' if self.jaw_series else '.04'}"/>
               <geom type="box" pos="{x0} {sign*.011} 0" size="{half} .006 .019"
-                rgba="{DARK}" mass=".044" name="{name}stem"/>
+                rgba="{DARK}" mass="{stem_mass}" name="{name}stem"/>
               {shape}
             </body>"""
         self.sensors.extend([f'<{typ} name="{tag}{typ}" site="{tag}cut"/>' for typ in ("force", "torque")])
@@ -333,6 +343,7 @@ class Build:
         d = self.d
         # Split mass among wheels, frame and vertical rails. Inactive arm stowed as ballast.
         weight = d.mass - (d.lift_kg+d.counter_kg+d.upper_kg+d.fore_kg+d.palm_kg+2*(.044+.065))*len(targets) - 2*1.1 - 2.8
+        weight-=2*package.added_mass(d.stem_extra)*len(targets)
         wheels, rails = "", ""
         for sign, name in zip((1, -1), ("left", "right")):
             wheels += f"""

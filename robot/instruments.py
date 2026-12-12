@@ -77,8 +77,9 @@ def gravity(d,enc):
     ff = np.zeros_like(enc)
     ff[::6] = 9.81*(d.lift_kg+d.upper_kg+d.fore_kg+d.palm_kg+.218-d.counter_kg)
     lever = d.palm_kg*.031+.088*.079+.130*d.offset
-    if d.name=="packed":
-        lever=package.pitch_moment()
+    if d.name=="packed" or d.stem_extra:
+        lever=package.pitch_moment(d.stem_extra)
+        ff[::6]+=2*9.81*package.added_mass(d.stem_extra)
     ff[4::6] = -9.81*lever*np.cos(enc[4::6])
     return ff
 

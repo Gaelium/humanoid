@@ -4247,3 +4247,40 @@ slip with slide, force and drive failure markers by layer and site.
 Revisit duration before blaming a grasp that closes late. Repeat
 promising and counterexample settings at finer resolution before
 any recommendation. Keep the wrist guiding assumption explicit.
+
+## F37a · 2026-12-12 · gain clearance behind the fingertips
+
+The ongoing F34j sweep shows no measured carrier force in
+unload 137, yet only 0.149 mm of certified gap at 69.645 s.
+Five of the first eleven completed unloads have failed that
+check. Investigate before changing the feedback. Rebuild both
+arms at 151, 155 and 159 mm nominal wrist-to-grasp distance.
+Only extend the 24 mm finger stems by 4 or 8 mm, preserve the
+8 mm overlap with the pads and move the tips and TCP together.
+Add 7.33 or 14.67 g per slide by scaling the assumed 44 g stem
+mass with length. Charge both arms, gravity compensation, body
+inertia and lever arm. Keep the original 18 mm deep moving guide
+and its 3 mm transverse play. Recompute IK and the speed plan
+for the new tool center with no retuning of object locations,
+guide, contacts, spring, motor or feedback.
+
+Register 36 trials on F34j cases 132–143 of the first unload.
+Preserve both faces, M1/M6, M/E/A, 1 nm contact at 0.25 ms.
+Use the old gate set, 2 mm analytic bound at 200 Hz and
+force monitoring each step. Match each 151 mm trial back to
+F34j on asset, metrics and events except for new measurements.
+Independently bracket the true minimum plate-to-carrier distance
+during transfer over all integration samples. Enclose it between
+support-plane lower bounds and separations of points in the two
+solids. Target 0.010 mm interval width, flag unresolved comparisons
+and retain the historical checks. A lower bound under 2 mm alone
+cannot establish physical contact. An upper bound under 2 mm
+establishes inadequate margin for the simulated geometry. Record
+when the interval is tightest and the transform and points at
+the closest observed pair. Plot all three lengths by motor and
+mode including failures, grip, rim motion, duty and finish time.
+Treat these as exploratory and unpaired if an input changed.
+Require all gates and the integration-sample margin for a
+candidate. Prefer the shortest passing option per face. If one
+passes, repeat it on the other unload, two loads and other tasks,
+then refine timing before promotion. No changes to the furniture.

@@ -92,9 +92,15 @@ def fit(high=False,remote=False):
     return {k:round(d*1000.,6) for k,d in measured.items()}
 
 
-def pitch_moment():
+def added_mass(extension):
+    """Scale the existing 24 mm stem with length. No change to cross-section."""
+    return .044*extension/.024
+
+
+def pitch_moment(extension=0.):
     """kg m about pitch at horizontal extension, excluding the yaw carriage."""
-    return .060*BACK*.5+.365*(BACK+DECK)*.5+.120*(DECK+FRONT)*.5+.088*STEM+.130*REACH
+    return (.060*BACK*.5+.365*(BACK+DECK)*.5+.120*(DECK+FRONT)*.5+
+            (.088+2.*added_mass(extension))*(STEM+.5*extension)+.130*(REACH+extension))
 
 
 def box(tag,volume,mass,color,offset=0.,alias=None):

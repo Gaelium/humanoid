@@ -212,6 +212,12 @@ def solve(c,row,capture=None):
         patch=Patch(m,v,ceramic,observed["rim"])
         if c.get("rim_bound"):
             patch.guard(mon.audit if b.jaw_series else None)
+    sweep=None
+    if c.get("guide_sweep"):
+        if not (c.get("check_descent") and patch and patch.bound and c.get("rim_clearance")):
+            raise ValueError("The full sweep requires the original checks")
+        from .rim_clearance import Sweep,flags
+        sweep=Sweep(m,v,ceramic,round(max(151.,duration)/b.dt)+1)
     states={}
     peak_angle=peak_slide=impact=slip=0.
     acquired=False
@@ -234,6 +240,11 @@ def solve(c,row,capture=None):
     down_axes=servo.dof[::6]
     checked=set()
     def extra():
+        if sweep is not None:
+            out=sweep.result()
+            observed["guide_sweep"]=out
+            for event in flags(out,c["rim_clearance"]):
+                mon.events.setdefault(event,out.get("closest_s",mon.t))
         return dict(**observed,descent=descent,max_descent_mps=max(descent.values(),default=0.),
                     touch_loss_ms=peak_loss*1000) if c.get("check_descent") else {}
     for i in range(round((max(151.,duration) if center else duration)/b.dt)):
@@ -305,6 +316,8 @@ def solve(c,row,capture=None):
         if observer:
             observer.before()
         mj.mj_step(m,v)
+        if sweep is not None and transfer:
+            sweep.record(t)
         if observer:
             observer.observe(t,mon)
             if transfer:
