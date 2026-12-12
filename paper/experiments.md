@@ -792,3 +792,15 @@ rolls within the common support, narrow the longitudinal slot by reducing
 the offset of the 11 mm end stops by 3 mm. Rerun all 24 friction, mass,
 direction and drag cells before any claim of improvement. Check clearance
 for the larger 270 mm disc outside this grid later.
+
+### F6j · 2026-12-12, fold-line migration
+
+The 11 × 9 grid at 1 ms missed alignment despite passing at both lower
+resolutions. The centerline crease shifted about 101 mm toward the far
+edge. Its mid-grip cross section remained nearly flat through 8.8 s and
+moved during the last 74 mm of carry and the sweep. Compare releasing
+30 or 60 mm nearer the base and lowering the release 20 mm, separately
+and in combination, at 11 × 9 and the same 1 ms. Preserve the original
+pitch and open-pad sweep initially. Repeat the best change on the two
+coarser nominal meshes. Use all original gates. No reliability claim from
+a successful mesh. Inspect time near release and the overlaid profiles.

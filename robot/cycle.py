@@ -88,9 +88,10 @@ def build(c):
     b.base([(1,PARK-relative),(-1,plan[0].pose(0)-relative)],.064)
     for tag in "ab":
         b.equalities.append(f'<joint joint1="{tag}l" joint2="{tag}r" polycoef="0 1 0 0 0" solref=".003 1" solimp=".94 .99 .001"/>')
-    trim=dish.cradle("well",rack-app.RACK+[app.STROKE,0,0],.135).split("/>",1)[1]
+    stop=c.get("stop",.014)
+    trim=dish.cradle("well",rack-app.RACK+[app.STROKE,0,0],.135,stop=stop).split("/>",1)[1]
     app.fixture(b,c,0,0,trim.replace("<geom ",'<geom mass="0" '))
-    b.bodies.append(dish.cradle("tray",tray,.135))
+    b.bodies.append(dish.cradle("tray",tray,.135,stop=stop))
     r=c["radius"]
     xyz=source+[c.get("dx",0),c.get("dy",0),r+.00025]
     if c["task"]=="unload":
@@ -136,6 +137,8 @@ def solve(c,row,capture=None):
     close=1.05
     carried=False
     landed=False
+    unseated=0
+    max_offset=np.zeros(3)
     peak_tilt=0.
     tool=targets[active.name]
     allowed={(p,tool) for p in right}
@@ -205,6 +208,8 @@ def solve(c,row,capture=None):
                 mon.flag(name+"_acquire",not acquired)
                 if transfer:
                     delta=abs(plate.xpos-finish-[0,0,radius])
+                    max_offset=np.maximum(max_offset,delta)
+                    unseated+=int(not seated)
                     mon.flag("lift",not lifts or min(lifts)<.13)
                     mon.flag("placement",not seated or tilt>6 or np.any(delta>[.015,.008,.006]))
                     mon.flag("impact",not landed or impact>.12)
@@ -238,7 +243,8 @@ def solve(c,row,capture=None):
     delta=abs(plate.xpos-final)
     latched=abs(angle.qpos[0])<=math.radians(1) and abs(rack.qpos[0])<=.008
     mon.flag("final",not all([carried,seated,latched]) or tilt>6 or np.any(delta>[.015,.008,.006]))
-    mon.finish(row,dict(stages=states,duration_s=duration,peak_panel_rps=peak_angle,
+    mon.finish(row,dict(placement_gap_samples=unseated,placement_max_mm=max_offset*1000,
+            stages=states,duration_s=duration,peak_panel_rps=peak_angle,
             peak_rack_mps=peak_slide,lift_mm=min(lifts,default=0)*1000,slip_mm=slip*1000,
             impact_mps=impact,final_mm=delta*1000,tilt_deg=tilt,peak_tilt_deg=peak_tilt,
             seated=seated,latched=latched,grip_ratio=2*b.d.squeeze*c["mu"]/(c["mass"]*9.81)))

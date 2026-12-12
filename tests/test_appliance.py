@@ -38,3 +38,16 @@ class Appliance(unittest.TestCase):
                 np.testing.assert_allclose(a.pose(a.path.duration),d.pose(0),atol=1e-9)
             self.assertFalse(any(a!=m.geom("floor").id for a,g in v.contact.geom))
             self.assertEqual(m.joint("plate").type[0],mj.mjtJoint.mjJNT_FREE)
+
+    def test_rolling_stops_have_positive_clearance(self):
+        from robot import cycle
+        from robot.ledger import ROOT
+        from robot.run import expand
+        import json
+        for scene,clearance in (("rollstop",.005),("rollcheck",.008)):
+            c=expand(json.loads((ROOT/"scenes"/(scene+".json")).read_text()))[0]
+            b,m,v,xml,*_=cycle.build(c)
+            for tag in ("tray","well"):
+                stop=m.geom(tag+"stop1")
+                near=(stop.pos[0]-m.geom(tag+"stop-1").pos[0])*.5-stop.size[0]
+                self.assertAlmostEqual(near-math.sqrt(.135**2-(.135-.011)**2),clearance)
