@@ -90,6 +90,26 @@ def clean_pad(seed,count):
     return matched(common,cases)
 
 
+def dishwasher(task,seed,count):
+    if task not in ("load","unload"):
+        raise ValueError(task)
+    common=json.loads((SCENES/"softretry.json").read_text())["common"]
+    for k in ("mu","drag","spring","latch"):
+        del common[k]
+    common.update(task=task,inspect=True,descent=.096,variation=True,instrument=True,
+                  start_label="Manual sleeve and V tray, one upright disc, closed door")
+    cases=[]
+    for n in range(seed,seed+count):
+        r=Random(n)
+        def pick(a,b):
+            return round(r.uniform(a,b),7)
+        i=n%2
+        cases.append(dict(seed=n,radius=(.11,.12)[i],thickness=(.010,.012)[i],mass=(.25,.6)[i],
+                           drag=pick(4.,16.),latch=pick(9.,12.),mu=pick(.15,.30),
+                           spring=pick(9.75,10.25),dx=pick(-.004,.004),dy=pick(-.003,.003)))
+    return matched(common,cases)
+
+
 if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("kind",choices=("stick","bevel","level"))

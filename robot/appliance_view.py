@@ -117,3 +117,59 @@ def solve(c,row,capture=None):
             events.append(str(err))
     row.update(events=events,outcome="fail" if events else "pass",metrics=metrics,
                cause="perception" if events else "none")
+
+
+def empty(points,slot):
+    x,y,z=(points-np.array(slot)).T
+    if np.sum((abs(x)<.125)&(abs(y)<.026)&(z>.128)&(z<.252))>40:
+        raise Missing("occupied")
+
+
+def assess(points,task,checkpoint,radius=None):
+    """The decision uses only a range cloud, fixture drawing and program state."""
+    stage={"initial":"closed","dooropen":"open","rackout":"out","transfer":"out",
+           "rackin":"open","doorclose":"closed"}[checkpoint]
+    features=fixture(points,stage)
+    for name,result in features.items():
+        if isinstance(result,str):
+            raise Missing(name+"_"+result)
+    load=task=="load"
+    source,target=(TRAY,BASKET) if load else (BASKET,TRAY)
+    moved=checkpoint in ("transfer","rackin","doorclose")
+    visible=stage=="out" or load!=moved
+    if visible:
+        item=disc(points,target if moved else source)
+        if radius is not None and radius!=item["radius"]:
+            raise Missing("changed_size")
+        if moved and (abs(item["dx"])>.015 or abs(item["dy"])>.008):
+            raise Missing("placement")
+        features["item"]=item
+    if stage=="out" or load==moved:
+        empty(points,source if moved else target)
+    return features
+
+
+class Checkpoints:
+    """Read at most two stationary frames, recording each veto and end estimate."""
+    def __init__(self,sensor,task):
+        self.sensor=sensor
+        self.task=task
+        self.radius=None
+        self.log={}
+        self.repeats=0
+
+    def observe(self,m,v,key):
+        item=self.log[key]=dict(faults=[])
+        for count in range(2):
+            self.repeats+=count
+            z=self.sensor.read(m,v)
+            item["frame_sha256"]=digest(z.tobytes())
+            try:
+                seen=assess(self.sensor.cam.cloud(z),self.task,key,self.radius)
+                item.update(seen)
+                if "item" in seen:
+                    self.radius=seen["item"]["radius"]
+                return True
+            except Missing as err:
+                item["faults"].append(str(err))
+        return False

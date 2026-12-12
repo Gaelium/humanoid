@@ -1,0 +1,79 @@
+{
+  "common": {
+    "model": "cycle",
+    "design": "belt",
+    "start_label": "Manual sleeve and V tray, one upright disc, closed door",
+    "extension": true,
+    "extra": 0.003,
+    "clearbar": true,
+    "stop": 0.014,
+    "lip": 0.024,
+    "saddle": 0.18,
+    "check_descent": true,
+    "inspect": true,
+    "descent": 0.096,
+    "variation": true,
+    "instrument": true
+  },
+  "grid": {
+    "mode": [
+      "M",
+      "E",
+      "A"
+    ],
+    "task": [
+      "load",
+      "unload"
+    ]
+  },
+  "cases": [
+    {
+      "seed": 19300,
+      "radius": 0.11,
+      "thickness": 0.01,
+      "mass": 0.25,
+      "drag": 9.2963896,
+      "latch": 10.0978731,
+      "mu": 0.2867531,
+      "spring": 9.874218,
+      "dx": 0.003585,
+      "dy": 0.0013739
+    },
+    {
+      "seed": 19301,
+      "radius": 0.12,
+      "thickness": 0.012,
+      "mass": 0.6,
+      "drag": 9.7285347,
+      "latch": 11.2113245,
+      "mu": 0.2032096,
+      "spring": 9.9024206,
+      "dx": -0.0036938,
+      "dy": -0.000582
+    },
+    {
+      "seed": 19302,
+      "radius": 0.11,
+      "thickness": 0.01,
+      "mass": 0.25,
+      "drag": 12.6250105,
+      "latch": 10.1633833,
+      "mu": 0.2492668,
+      "spring": 9.9576337,
+      "dx": 0.0014596,
+      "dy": -0.0022177
+    },
+    {
+      "seed": 19303,
+      "radius": 0.12,
+      "thickness": 0.012,
+      "mass": 0.6,
+      "drag": 8.2600296,
+      "latch": 9.3425109,
+      "mu": 0.2568529,
+      "spring": 9.84856,
+      "dx": 0.003152,
+      "dy": -0.0024682
+    }
+  ]
+}

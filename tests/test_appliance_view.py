@@ -43,3 +43,24 @@ class ApplianceView(unittest.TestCase):
         self.assertAlmostEqual(v2.joint("panel").qpos[0],math.pi/2)
         self.assertAlmostEqual(v1.body("dish").xpos[0]-v2.body("dish").xpos[0],.51)
         self.assertEqual(len(CAMERAS),3)
+
+    def test_plan_accepts_public_dimensions_only(self):
+        from robot.cycle import reference
+        cases=expand(json.loads((ROOT/"scenes/dishpilot.json").read_text()))
+        plan,t0=reference(cases[0])
+        other,t1=reference(cases[1])
+        self.assertAlmostEqual(t0,t1)
+        for a,b in zip(plan,other):
+            np.testing.assert_allclose(a.path.values,b.path.values)
+        revised,t2=reference(cases[1],.11,(.005,.002))
+        self.assertEqual(revised[3].start,plan[3].start)
+        np.testing.assert_allclose(revised[3].pose(0),plan[3].pose(0))
+        np.testing.assert_allclose(revised[4].pose(revised[4].path.t[2])[:3],[.435,.244,1.094])
+        self.assertLess(t2,150.)
+
+    def test_slot_veto(self):
+        from robot.appliance_view import empty
+        points=np.array(TRAY)+np.tile([0.,0.,.16],(41,1))
+        with self.assertRaises(Missing):
+            empty(points,TRAY)
+        empty(points-[0,0,.08],TRAY)

@@ -74,6 +74,8 @@ def slow_descent(stage,offset,limit):
 def program(c):
     k=dict(c,lip=c.get("lip",.019),tray=.85,tray_x=.43,x=.68)
     path,release,source,finish,tray,rack=dish.trajectory(k)
+    if "pickup" in c:
+        path.values[:4,:2]+=c["pickup"]
     main=[]
     for name in STAGES:
         if name=="transfer":
@@ -101,6 +103,13 @@ def program(c):
         s.start=now
         now+=s.path.duration
     return plan,now,source,finish,tray,rack
+
+
+def reference(c,radius=.120,pickup=(0.,0.)):
+    # A fixed fixture drawing, a known direction and two numbers from the
+    # image. Never pass plant parameters into the observed plan.
+    cmd={k:c[k] for k in ("task","design","extension","extra","lip","clearbar","descent")}
+    return program(dict(cmd,radius=radius,pickup=pickup))[:2]
 
 
 def build(c):
@@ -140,6 +149,22 @@ def solve(c,row,capture=None):
     row["assets_sha256"]=digest(xml.encode())
     servo=instruments.loop(b,m,v,c,home=app.BASE)
     mon=Monitor(b,m,v,servo)
+    center=c.get("inspect",False)
+    vision=None
+    observed={}
+    if center:
+        plan,duration=reference(c)
+        if c["mode"]=="A":
+            from .appliance_view import CAMERAS, Checkpoints
+            from .depth import Synthetic
+            vision=Checkpoints(Synthetic(CAMERAS[1],c["seed"],blind=c.get("blind",0)),c["task"])
+            observed["checks"]=vision.log
+            accepted=vision.observe(m,v,"initial")
+            row["retries"]=vision.repeats
+            if not accepted:
+                row.update(outcome="fail",cause="perception",events=["initial_veto"],
+                           event_s={"initial_veto":0.},metrics=dict(**observed,duration_s=0.))
+                return
     plate=v.body("dish")
     tcp=v.site("btcp").xpos
     ceramic=m.geom("ceramic").id
@@ -173,10 +198,13 @@ def solve(c,row,capture=None):
     descent={}
     loss=peak_loss=0.
     down_axes=servo.dof[::6]
+    checked=set()
     def extra():
-        return dict(descent=descent,max_descent_mps=max(descent.values(),default=0.),
+        return dict(**observed,descent=descent,max_descent_mps=max(descent.values(),default=0.),
                     touch_loss_ms=peak_loss*1000) if c.get("check_descent") else {}
-    for i in range(round(duration/b.dt)):
+    for i in range(round((max(151.,duration) if center else duration)/b.dt)):
+        if i>=round(duration/b.dt):
+            break
         t=i*b.dt
         if pos+1<len(plan) and t+1e-7>=plan[pos+1].start:
             pos+=1
@@ -189,6 +217,29 @@ def solve(c,row,capture=None):
         transfer=name=="transfer"
         close=active.path.t[1]+.05 if tool is not None else math.inf
         enter=active.path.t[2] if tool is not None else math.inf
+        if center and tool is not None and name not in checked and u>=active.path.duration-.24-1e-7:
+            checked.add(name)
+            if vision:
+                accepted=vision.observe(m,v,name)
+                row["retries"]=vision.repeats
+                if not accepted:
+                    fault=name+"_veto"
+                    row.update(outcome="fail",cause="perception",events=[fault],event_s={fault:t},
+                               metrics=dict(**extra(),duration_s=t,stages=states,prior_flags=mon.events,
+                                            **servo.metrics()))
+                    return
+            if name=="rackout":
+                if vision:
+                    item=vision.log[name]["item"]
+                    size=item["radius"]
+                    delta=np.array([item["dx"],item["dy"]])
+                else:
+                    size=radius
+                    delta=plate.xpos[:2]-source[:2]
+                revised,duration=reference(c,size,delta)
+                plan[pos+1:]=revised[pos+1:]
+                observed.update(reference_radius=size,correction_mm=delta*1000,
+                                center_error_mm=np.linalg.norm(plate.xpos[:2]-source[:2]-delta)*1000)
         if t+1e-7>=servo.next:
             pose=active.pose(u)
             override=()

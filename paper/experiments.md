@@ -1636,3 +1636,28 @@ cases. Retain the ≤4.0 and ≥0.9 mm compression check, every-step
 on all missing buttons. Select a setting for full motion only with
 all 18 controls passing and all six inappropriate departures refused.
 Prefer the lower peak, then the shorter observation.
+
+### F16c · 2026-12-12 · decide between stages
+
+All 36 static vision cases passed. Camera 1 had the smallest worst
+center error (2.36 mm). Use that calibrated camera at (0.105, −1.585,
+1.09) m. Retain the F16a timing changes and every cycle gate. Start
+with a closed appliance, a manual sleeve, an upright disc in a 30 mm
+slot, a clear work cell and two open hands. Test the optical check at
+initialization and near the end of each of five stationary dwells.
+Require the sleeve at the expected end, the bar visible when open
+and a disc at the source when exposed. After transfer require the
+disc at destination (≤15 mm x, ≤8 mm y, correct measured template),
+and a vacant old slot. Require clear receiving space before lifting.
+One extra stationary range acquisition per unavailable observation.
+Stop before the next stage on a failed check. The controller knows
+the fixture dimensions. Its transfer uses only the template and center
+from the exposed disc. M and E get the true center at that same dwell.
+Treat time for real image formation and computing as unverified.
+
+On both tasks compare M, E and A using two 250 g and two 600 g
+development starts, 220/240 mm diameters and 10/12 mm thicknesses.
+Draw rack drag 4–16 N, latch 9–12 N, friction 0.15–0.30, spring
+9.75–10.25 N m/rad, ±4 mm rolling displacement and ±3 mm slot
+offset. Retain all stops. Report stage errors, rechecks, false
+acceptances and no-motion faults. No arbitrary dishes or clutter.
