@@ -105,7 +105,7 @@ class Build:
         self.centers = {}
         self.packed=design.name=="packed"
         self.remote=False
-        self.jaw_drive=None
+        self.jaw_drive=self.jaw_clock=None
         self.bridge=package.STEP if self.packed else 0.
         self.sweep=self.packed
         self.relief=False
@@ -161,6 +161,9 @@ class Build:
             raise ValueError("Packed arm requires the raised beam")
         self.remote=c.get("remote_yaw",False)
         self.jaw_drive=c.get("jaw_drive")
+        self.jaw_clock=c.get("jaw_clock")
+        if self.jaw_clock and self.jaw_drive!="voltage":
+            raise ValueError("Independent clock requires voltage command")
         if self.jaw_drive not in (None,"audit","voltage"):
             raise ValueError("Unrecognized jaw law")
         if self.remote and (not self.packed or self.bridge!=package.STEP):

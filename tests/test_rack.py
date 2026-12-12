@@ -107,3 +107,22 @@ class DriveMeasurements(unittest.TestCase):
                 rack.schedule(c,p.t[1]+.05,p.t[2],t["release"] if isinstance(t,dict) else rest[-1],p.t[-3])
         with self.assertRaises(ValueError):
             rack.schedule(c,.05,.55,4.,4.4)
+
+    def test_sampling(self):
+        spec=dict(period=.005,feedback="exact")
+        stats={}
+        clock=rack.MotorClock(spec,.00025,stats)
+        y=[clock.update(1.+i,0.,0.,rack.CAP) for i in range(41)]
+        self.assertEqual(y,[1.]*20+[21.]*20+[41.])
+        self.assertEqual(stats["samples"],3)
+        with self.assertRaises(ValueError):
+            rack.MotorClock(spec,.0003,{})
+        differ=rack.MotorClock(dict(spec,feedback="difference"),.001,{})
+        def update(count):
+            return differ.update(1.07,.013,count*differ.ENCODER,rack.CAP)
+        self.assertAlmostEqual(update(9)/rack.FSTALL,.009)
+        for count in range(10,14):
+            self.assertAlmostEqual(update(count)/rack.FSTALL,.009)
+        target=rack.voltage(1.07,5*differ.ENCODER/.005)
+        self.assertAlmostEqual(update(14),target,delta=.00051*rack.FSTALL)
+        self.assertEqual(differ.out["samples"],2)

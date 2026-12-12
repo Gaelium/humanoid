@@ -41,6 +41,52 @@ def demands(u,velocity):
     return torque,watts,curve
 
 
+class MotorClock:
+    """Voltage hold independent of integration clock. No actuator writes to hardware."""
+    ENCODER=math.tau*RADIUS/4096.
+    SPEED={k:v*math.tau*RADIUS/60. for k,v in (("fine",.0146),("coarse",.732))}
+
+    def __init__(self,spec,dt,out):
+        self.period=spec["period"]
+        self.dt=dt
+        self.every=round(self.period/dt)
+        self.key=spec["feedback"]
+        if self.every<1 or abs(self.every*dt-self.period)>1.e-10:
+            raise ValueError("Motor sample must span an integer number of integration steps")
+        if self.key not in (*self.SPEED,"exact","difference"):
+            raise ValueError("Unknown speed sensor")
+        self.tick=0
+        self.value=0.
+        self.pos=None
+        self.out=out
+        out.update(samples=0,peak_pwm=0.,max_error_mm_s=0.,limited_ms=0.)
+        self.limited=False
+
+    def update(self,request,speed,position,ceiling):
+        if self.tick%self.every==0:
+            v=speed
+            if self.key in self.SPEED:
+                q=self.SPEED[self.key]
+                v=round(v/q)*q
+            elif self.key=="difference":
+                pos=round(position/self.ENCODER)
+                v=0. if self.pos is None else (pos-self.pos)*self.ENCODER/self.period
+                self.pos=pos
+            value=voltage(request,v)
+            self.limited=abs(value)>=ceiling
+            self.value=max(-ceiling,min(ceiling,value))
+            if self.key!="exact":
+                self.value=round(1000.*self.value/FSTALL)*.001*FSTALL
+            self.out["samples"]+=1
+            self.out["peak_pwm"]=max(self.out["peak_pwm"],abs(self.value)/FSTALL)
+            error=abs(speed-v)*1000
+            self.out["max_error_mm_s"]=max(self.out["max_error_mm_s"],error)
+        if self.limited:
+            self.out["limited_ms"]+=1000*self.dt
+        self.tick+=1
+        return self.value
+
+
 class Reading:
     def __init__(self,v,tag,out):
         left,right=[v.joint(tag+k) for k in "lr"]
@@ -50,6 +96,7 @@ class Reading:
         self.u,self.w=[v.actuator(tag+k).ctrl for k in "lr"]
         self.saved=None
         self.ceiling=CAP
+        self.clock=None
         self.previous=.5*float(self.a[0]+self.b[0])
         self.out=out
         self.sq=0.
@@ -63,8 +110,14 @@ class Reading:
     def before(self):
         # Keep the outer controller's held force signal, also on lost packets.
         left,right=self.saved=(float(self.u[0]),float(self.w[0]))
-        value=voltage(.5*(left+right),.5*float(self.a[0]+self.b[0]))
-        self.u[0]=self.w[0]=min(self.ceiling,max(-self.ceiling,value))
+        request=.5*(left+right)
+        speed=.5*float(self.a[0]+self.b[0])
+        if self.clock is None:
+            value=min(self.ceiling,max(-self.ceiling,voltage(request,speed)))
+        else:
+            position=.5*float(self.left[0]+self.right[0])
+            value=self.clock.update(request,speed,position,self.ceiling)
+        self.u[0]=self.w[0]=value
 
     def sample(self,t,dt):
         if self.saved is not None:
@@ -110,6 +163,9 @@ class Audit:
         self.active=b.jaw_drive=="voltage"
         checks["jaw_drive"]=self.data={k:{} for _,k in b.arms}
         self.readers=[Reading(v,k,g) for k,g in self.data.items()]
+        if b.jaw_clock:
+            for r in self.readers:
+                r.clock=MotorClock(b.jaw_clock,self.dt,r.out)
 
     def before(self):
         if self.active:
