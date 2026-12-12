@@ -1770,3 +1770,28 @@ thinner article. This changes the modeled cloth. Keep sheet dimensions
 and mass fixed. Plot end profiles relative to the board, including
 pin drift and any returned handle failure. Do not relax the 55 mm
 height or interpret a different material as a fix for the original.
+
+## F17a · 2026-12-12 · observed sink and local interlocks
+
+Retain F9's raised grip, cycle count, tray drop, load, coverage,
+footprint, pressure, motion, placement and valve gates. Limit actual
+downward speed to 0.12 m/s on both lifts throughout, with a 0.10 m/s
+nominal reference for the wet-side descent and longer valve retreat.
+Use the same single-view disc estimator as F16 at the sink. Require an
+occupied dirty tray, a vacant destination and the reverse configuration
+after release. Require the same template and placement within 15 mm
+by 8 mm. One extra stationary frame at each end on unavailable data.
+Use a fixed starting pose for both sizes, a known fixture, ±4 mm x and
+±3 mm y offsets at the dirty side, spring 640–760 N/m, brush drag
+0.18–0.30, passive gap 3.6–4.4 mm and grip μ 0.15–0.30. No actual water.
+M and E receive true pickup center. A receives an optical fit. Add a
+60 ms local inhibit for lost grip, absent contact with the valve while
+rinsing or expired commands in E and A. Require no contact after the
+valve retreat. Optical endpoints and touch do not measure flow.
+
+Six alternating 250 and 600 g discs per mode at 1 ms, identical
+physical draws, under 60 s each. Require all passes before a fresh
+assessment. Plot the worse face, actuator peaks and release failures.
+Examine every failure at known state. Independently test a blind start,
+one missing image, an occupied destination and missing valve contact.
+No incomplete chore, stopped case or proxy failure leaves the denominator.

@@ -178,3 +178,9 @@ on this route (14057) with its matching heel trial, 33–41.7 s. The
 camera looks for a shaft with the expected slope. An observed shift
 can turn a valid short placement into an unsafe longer stay. Show the
 separate two-minute test on the graph. Do not imply an overnight test.
+
+F17. Overhead view of both V trays. Show the first contact, section
+through both pressure rails, valve and opposing fans, drain dwell
+and the entire final release. Label geometric rinse coverage and
+absence of actual water throughout. Show the worst face across the
+sample and a missed safety check if observed.

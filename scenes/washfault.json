@@ -1,0 +1,44 @@
+{
+  "common": {
+    "model": "sink",
+    "design": "belt",
+    "task": "sink",
+    "start_label": "Single disc, brush insert and two V trays, valve off",
+    "lip": 0.032,
+    "descent": 0.1,
+    "cycles": 2,
+    "tray_drop": 0.032,
+    "top_gap": 0.038,
+    "valve": true,
+    "sidebar": true,
+    "dt": 0.001,
+    "inspect": true,
+    "instrument": true,
+    "variation": true,
+    "seed": 26100,
+    "radius": 0.11,
+    "thickness": 0.01,
+    "mass": 0.25,
+    "spring": 721.9091313,
+    "drag": 0.19068,
+    "gap": 0.0036296,
+    "mu": 0.2270559,
+    "dx": -0.0016919,
+    "dy": -0.000444,
+    "mode": "A"
+  },
+  "cases": [
+    {
+      "blind": 1
+    },
+    {
+      "blind": 2
+    },
+    {
+      "occupied": true
+    },
+    {
+      "withdrawn": true
+    }
+  ]
+}

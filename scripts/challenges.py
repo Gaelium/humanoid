@@ -110,6 +110,23 @@ def dishwasher(task,seed,count):
     return matched(common,cases)
 
 
+def wash(seed,count):
+    common=json.loads((SCENES/"valvecheck.json").read_text())["common"]
+    del common["mode"]
+    common.update(descent=.10,dt=.001,inspect=True,instrument=True,variation=True,
+                  start_label="Single disc, brush insert and two V trays, valve off")
+    cases=[]
+    for n in range(seed,seed+count):
+        r=Random(n)
+        def pick(a,b):
+            return round(r.uniform(a,b),7)
+        i=n%2
+        cases.append(dict(seed=n,radius=(.11,.12)[i],thickness=(.010,.012)[i],mass=(.25,.6)[i],
+                           spring=pick(640.,760.),drag=pick(.18,.30),gap=pick(.0036,.0044),
+                           mu=pick(.15,.30),dx=pick(-.004,.004),dy=pick(-.003,.003)))
+    return matched(common,cases)
+
+
 if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("kind",choices=("stick","bevel","level"))

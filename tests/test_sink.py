@@ -62,3 +62,29 @@ class SinkTest(unittest.TestCase):
         ref=sink.valve_motion(c,when)
         np.testing.assert_allclose(ref.at(0)[0],sink.PARK)
         np.testing.assert_allclose(ref.at(path.duration)[0],sink.PARK)
+
+    def test_common_home_and_separate_observations(self):
+        cases=expand(json.loads((ROOT/"scenes/washpilot.json").read_text()))
+        homes=[]
+        for c in cases[-2:]:
+            _,m,v,_,p,w=sink.build(c)
+            homes.append(p.at(0)[0])
+            # The two manufactured arm lengths can each differ by 0.35 mm.
+            self.assertLessEqual(np.linalg.norm(v.site("btcp").xpos-homes[-1]),.000701)
+            self.assertLess(p.duration,60.)
+            s=sink.depth.Synthetic(sink.CAMERA,c["seed"])
+            seen,errors=sink.observe(s,m,v,sink.DIRTY,sink.drain_tray(c))
+            self.assertFalse(errors)
+            self.assertEqual(seen["radius"],c["radius"])
+            self.assertLess(np.linalg.norm(np.array([seen["dx"],seen["dy"]])-[c["dx"],c["dy"]]),.005)
+            u=sink.valve_motion(c,w)
+            np.testing.assert_allclose(u.at(p.duration)[0],sink.PARK)
+        np.testing.assert_allclose(homes[0],homes[1])
+
+    def test_blocked_tray(self):
+        c=expand(json.loads((ROOT/"scenes/washfault.json").read_text()))[2]
+        _,m,v,*_=sink.build(c)
+        sensor=sink.depth.Synthetic(sink.CAMERA,c["seed"])
+        seen,errors=sink.observe(sensor,m,v,sink.DIRTY,sink.drain_tray(c))
+        self.assertIsNone(seen)
+        self.assertEqual(errors,["occupied","occupied"])

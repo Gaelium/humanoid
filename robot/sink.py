@@ -4,9 +4,9 @@ import math
 import numpy as np
 import mujoco as mj
 
-from . import dish
+from . import dish, instruments, depth, appliance_view
 from .ledger import digest
-from .machine import Build, DESIGNS, Servo, vec, METAL, DARK, GREEN
+from .machine import Build, DESIGNS, vec, METAL, DARK, GREEN
 from .monitor import Monitor
 from .path import Path
 
@@ -18,6 +18,7 @@ PARK = np.array([.19,.195,.66,0,-1.36,0])
 BRUSH_RADIUS = .013
 LENGTH = .123
 PAD_LIP = .019
+CAMERA=depth.Camera((.105,-1.50,1.27),(.528,0.,.89))
 
 
 def drain_tray(c):
@@ -30,6 +31,11 @@ def trajectory(c):
     lip=c.get("lip",PAD_LIP)
     z=2*r+lip
     rows=[[0,*(DIRTY+[0,0,z+.08])],[1.,*(DIRTY+[0,0,z])],[1.50,*(DIRTY+[0,0,z])]]
+    if c.get("inspect"):
+        # The initial hand pose is fixed independently of the disc template.
+        home=DIRTY+[0.,0.,.352]
+        source=DIRTY+[*c.get("pickup",[0.,0.]),z]
+        rows=[[0.,*home],[2.05,*source],[2.55,*source]]
     when={}
     def move(dt,target,name=None):
         if c.get("descent") and target[2]<rows[-1][3]:
@@ -38,7 +44,7 @@ def trajectory(c):
         if name:
             when[name]=rows[-1][0]
     lift=DIRTY[2]+z+.148
-    move(1.95,[DIRTY[0],DIRTY[1],lift],"lift")
+    move(1.95,[*rows[-1][1:3],lift],"lift")
     move(3.25,[RAIL[0],0,lift])
     upper=RAIL+[0,0,.04+z]
     lower=RAIL+[0,0,lip+c.get("top_gap",.070)]
@@ -116,19 +122,28 @@ def valve_motion(c,when):
     side=[.19,.285,.66,0.,-1.36,0.]
     before=[[t-3.5,*side]] if c.get("sidebar") else []
     after=[[end+3.1,*side]] if c.get("sidebar") else []
+    delay=.85 if c.get("inspect") else 0.
+    if after:
+        after[0][0]+=delay
     return Path([[0,*PARK],[t-4.8,*PARK],*before,[t-1.45,*pre],[t-.35,*push],
-                 [end+.03,*push],[end+1.05,*pre],*after,[end+4.4,*PARK]])
+                 [end+.03,*push],[end+1.05,*pre],*after,[end+4.4+delay,*PARK]])
 
 
 def build(c):
     path,when=trajectory(c)
-    b=Build(DESIGNS[c["design"]],c.get("dt",.001),c.get("contact",.005))
+    b=Build(DESIGNS[c["design"]],c.get("dt",.001),c.get("contact",.005),
+            c["seed"] if c.get("variation") else None)
     b.flags='<flag multiccd="enable"/>'
     b.base([(1,PARK),(-1,[*path.at(0)[0],0.,0.,0.])],.064)
     for tag in "ab":
         b.equalities.append(f'<joint joint1="{tag}l" joint2="{tag}r" polycoef="0 1 0 0 0" solref=".003 1" solimp=".94 .99 .001"/>')
     xyz=DIRTY+[c.get("dx",0),c.get("dy",0),c["radius"]+.00025]
-    b.bodies.extend((basin(c),dish.saddle("dirty",DIRTY),dish.saddle("dry",drain_tray(c))))
+    insert=basin(c)
+    if c.get("withdrawn"):
+        insert=insert.replace(' .285 .684"',' .46 .684"')
+    if c.get("occupied"):
+        insert+=f'<geom name="obstruction" type="box" size=".037 .01 .11" pos="{vec(drain_tray(c)+[0.,0.,.11])}"/>'
+    b.bodies.extend((insert,dish.saddle("dirty",DIRTY),dish.saddle("dry",drain_tray(c))))
     b.bodies.append(f"""
       <body name="dish" pos="{vec(xyz)}">
         <freejoint name="plate"/>
@@ -186,12 +201,57 @@ def phase(t,when):
     return "Release" if t<when["release"]+.45 else "Retreat"
 
 
+def observe(sensor,m,v,source,other,radius=None):
+    """Measure the occupied tray and veto a blocked receiving slot."""
+    errors=[]
+    for _ in range(2):
+        z=sensor.read(m,v)
+        points=sensor.cam.cloud(z)
+        try:
+            appliance_view.empty(points,other)
+            item=appliance_view.disc(points,source)
+            if radius is not None and (radius!=item["radius"] or
+                    abs(item["dx"])>.015 or abs(item["dy"])>.008):
+                raise appliance_view.Missing("placement")
+            return dict(**item,frame_sha256=digest(z.tobytes())),errors
+        except appliance_view.Missing as err:
+            errors.append(str(err))
+    return None,errors
+
+
 def solve(c,row,capture=None):
     b,m,v,xml,path,when=build(c)
     row["assets_sha256"]=digest(xml.encode())
-    servo=Servo(b,m,v)
+    servo=instruments.loop(b,m,v,c)
     mon=Monitor(b,m,v,servo)
     plate=v.body("dish")
+    checks={}
+    live=c.get("inspect",False)
+    sensor=None
+    if live:
+        command={k:c[k] for k in ("lip","cycles","tray_drop","top_gap","descent","inspect","sidebar")}
+        if c["mode"]=="A":
+            sensor=depth.Synthetic(CAMERA,c["seed"],blind=c.get("blind",0))
+            seen,errors=observe(sensor,m,v,DIRTY,drain_tray(command))
+            checks.update(start=seen,start_faults=errors)
+            row["retries"]=int(bool(errors))
+            if seen is None:
+                row.update(outcome="fail",cause="perception",events=["initial_veto"],
+                    event_s={"initial_veto":0.},metrics=dict(**checks,duration_s=0.))
+                return
+            command.update(pickup=[seen["dx"],seen["dy"]],radius=seen["radius"])
+        else:
+            command.update(pickup=plate.xpos[:2]-DIRTY[:2],radius=c["radius"])
+        path,when=trajectory(command)
+        checks.update(center_error_mm=np.linalg.norm(plate.xpos[:2]-DIRTY[:2]-command["pickup"])*1000,
+                      chosen_radius=command["radius"])
+    else:
+        command=c
+    contact=getattr(servo,"sensor",None)
+    close=path.t[1]+.05
+    start=path.t[2]
+    lost=lost_button=late_button=0.
+    max_loss=max_miss=0.
     tcp=v.site("btcp").xpos
     pads={m.geom("b"+k+"pad").id for k in "lr"}
     item=m.geom("ceramic").id
@@ -207,7 +267,7 @@ def solve(c,row,capture=None):
         joints=v.joint("stem")
         left={m.geom("a"+k+"pad").id for k in "lr"}
         allowed.update((p,button) for p in left)
-        stream=valve_motion(c,when)
+        stream=valve_motion(command,when)
         fans=[m.geom(f"fan{s}") for s in (1,-1)]
     radius=c["radius"]
     seen=Exposure(radius)
@@ -244,18 +304,35 @@ def solve(c,row,capture=None):
         t=i*b.dt
         if t+1e-7>=servo.next:
             xyz=path.at(t)[0]
-            drive=np.clip(1200*(.032-v.qpos[servo.gap_q]),-12.,12.)
-            if 1.05<=t<when["release"]:
-                drive[2:]=-min(1.,.15+(t-1.05)/.22)*b.d.squeeze
+            override=()
+            if close<=t<when["release"]:
+                force=-min(1.,.15+(t-close)/.22)*b.d.squeeze
+                override=(None,None,force,force)
+            drive=instruments.Jaws(.032,1200.,12.,override)
             spare=stream.at(t)[0] if valve else PARK
             servo.drive([spare,[*xyz,0,0,0]],close=drive)
+            if contact:
+                lost=lost+.005 if start<=t<when["release"] and contact.contacts("b")<2 else 0.
+                rinsing=when["rinse"]<=t<when["drain"]
+                lost_button=lost_button+.005 if rinsing and contact.contacts("a")==0 else 0.
+                late_button=late_button+.005 if t>=when["drain"]+1.05 and contact.contacts("a") else 0.
+                max_loss=max(max_loss,lost)
+                max_miss=max(max_miss,lost_button)
+                if servo.stale or max(lost,lost_button,late_button)>=.060-1e-8:
+                    reason="timeout" if servo.stale else "grip_abort" if lost>.05 else "valve_abort"
+                    row.update(outcome="fail",cause="control",events=[reason],event_s={reason:t},
+                        metrics=dict(**checks,**servo.metrics(),duration_s=t,stage=phase(t,when),
+                        prior_flags=mon.events,grip_loss_ms=max_loss*1000,valve_loss_ms=max_miss*1000))
+                    return
         incoming=abs(v.joint("plate").qvel[2])
         mj.mj_step(m,v)
         if t>=when["lower"] and not landed:
             if any((a==item and g in target) or (g==item and a in target) for a,g in v.contact.geom):
                 landed=True
                 impact=incoming
-        if 1.50<t<when["release"]:
+        if live:
+            peak_descent=max(peak_descent,-min(v.qvel[servo.dof[::6]]))
+        elif start<t<when["release"]:
             peak_descent=max(peak_descent,-v.joint("blift").qvel[0])
         if valve:
             press=joints.qpos[0]
@@ -300,10 +377,10 @@ def solve(c,row,capture=None):
         tilt=math.degrees(math.acos(min(1.,abs(rot[1,1]))))
         peak_tilt=max(peak_tilt,tilt)
         mon.flag("tilt",peak_tilt>10)
-        if 1.40<=t<=1.5:
+        if start-.10<=t<=start:
             grip|=len(held)==2
             now=rot.T@(tcp-xyz)
-        elif 1.5<t<when["release"]:
+        elif start<t<when["release"]:
             mon.flag("grip",len(held)!=2,.05)
             relative=rot.T@(tcp-xyz)-now
             if np.linalg.norm(relative)>slip:
@@ -352,6 +429,14 @@ def solve(c,row,capture=None):
                           rinse=covered*100,slip=slip*1000,x=xyz[0],y=xyz[1],z=xyz[2]),
                     cams,[*labels,("Brush proxy","wash","%",None),("Rinse proxy","rinse","%",None)],stage.capitalize())
             frame+=1
+    if live:
+        checks.update(grip_loss_ms=max_loss*1000,valve_loss_ms=max_miss*1000)
+        mon.flag("budget",path.duration>60.)
+    if sensor:
+        measured,errors=observe(sensor,m,v,drain_tray(command),DIRTY,command["radius"])
+        checks.update(end=measured,end_faults=errors)
+        row["retries"]+=int(bool(errors))
+        mon.flag("unverified",measured is None)
     if valve:
         mon.flag("flow",flow_samples<.99*rinse_samples)
         mon.flag("closed",late_press>.0005)
@@ -364,7 +449,7 @@ def solve(c,row,capture=None):
                    ("rinse",covered<.8),("drain",peak_drain>.02),("impact",not landed or impact>.12),
                    ("retention",ratio<1.5)):
         mon.flag(k,flag)
-    mon.finish(row,dict(valve=valve,flow=flow_samples/max(1,rinse_samples),peak_press_mm=peak_press*1000,
+    mon.finish(row,dict(**checks,valve=valve,flow=flow_samples/max(1,rinse_samples),peak_press_mm=peak_press*1000,
                late_press_mm=late_press*1000,button_N=peak_button,acquired=grip,lift_mm=lift*1000,slip_mm=slip*1000,peak_tilt_deg=peak_tilt,
                impact_mps=impact,tilt_deg=tilt,placed=seated,final_mm=delta*1000,
                placement_gap_samples=gap,retreat_mm=clearance*1000,grip_ratio=ratio,
