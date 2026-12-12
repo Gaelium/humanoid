@@ -24,8 +24,26 @@ def solve(c,row,capture=None):
         if steps%per or not np.isclose(steps*c["dt"],c["duration"]):
             raise ValueError("Non-integral time grid")
         perf=dict(setup_s=time.perf_counter()-setup)
+        if capture:
+            from .sheetfilm import Studio,camera
+            studio=Studio(capture,world)
+            perf.update(renderer=capture.renderer)
+            interval=round(1/(c["dt"]*capture.fps*c.get("slow",1)))
+            if interval%per or steps%interval or not np.isclose(interval*c["dt"]*capture.fps*c.get("slow",1),1.):
+                raise ValueError("Capture requires aligned steps")
         with timing(meter,perf):
             for i in range(steps//per):
+                if capture and (i*per)%interval==0:
+                    x=world.positions()
+                    z=(c["radius"]-t.probes(x,shape)[:,2])*1000
+                    h=world.high.numpy()
+                    views=[camera([.54,0.,-.01],-143,31,.54),
+                           camera([.338,-.108,-.012],180,4,.109)]
+                    images=studio.render(x,views)
+                    vals=dict(left=z[0],right=z[1],strain=100*h[2],low=min(x[:,2])*1000)
+                    fields=[("Sag at −108","left","mm",3),("Sag at +108","right","mm",3),
+                            ("Peak strain","strain","%",25),("Low point","low","mm",None)]
+                    capture.composite(images,i*per*c["dt"],vals,fields,f'{shape[0]*shape[1]:,} vertices')
                 world.tick()
                 if meter and (i+1)%20==0:
                     meter.wp.synchronize_device(meter.dev)

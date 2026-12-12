@@ -67,6 +67,18 @@ class Capture:
         for view, cam, origin in zip(self.views, cameras, [(16, 90), (896, 90)]):
             view.update_scene(v, camera=cam)
             canv.paste(Image.fromarray(view.render()), origin)
+        self.compose(canv,t,values,fields,phase)
+
+    def composite(self,images,t,values,fields,phase):
+        """Present external solver views without changing the time base."""
+        canv=Image.new("RGB",self.size,NAVY)
+        for a,origin,shape in zip(images,[(16,90),(896,90)],[(544,864,3),(224,368,3)],strict=True):
+            if a.shape!=shape or a.dtype!=np.uint8:
+                raise ValueError("Unexpected video frame layout")
+            canv.paste(Image.fromarray(a),origin)
+        self.compose(canv,t,values,fields,phase)
+
+    def compose(self,canv,t,values,fields,phase):
         draw = ImageDraw.Draw(canv)
         small, regular, bold, title = self.fonts
         c = self.case
@@ -76,7 +88,8 @@ class Capture:
         mode = {"M": "REFERENCE", "E": "CONTROL", "A": "AUTONOMY"}[c["mode"]]
         origin = "REPLAY" if self.replay else "LIVE RECORDING"
         draw.text((18, 10), typ, font=title, fill=WHITE)
-        draw.text((18, 51), f"SIMULATION    /    {mode}    /    {origin}    /    1×", fill=TEAL, font=regular)
+        speed=f"1/{c['slow']}×" if c.get("slow",1)>1 else "1×"
+        draw.text((18, 51), f"SIMULATION    /    {mode}    /    {origin}    /    {speed}", fill=TEAL, font=regular)
         draw.text((1262, 15), self.ident, anchor="rt", fill=WHITE, font=bold)
         draw.text((1262, 53), f"t = {t:.2f} s", anchor="rt", fill=GREY, font=regular)
         if phase is None:
@@ -100,6 +113,8 @@ class Capture:
             if len(points) > 1:
                 draw.line(points, fill=AMBER if warn else TEAL, width=2)
         info = c["design"].upper()
+        if "mesh" in c and "device" in c:
+            info=f"{c.get('backend','Newton VBD')}   /   {c['device']}   /   {c['mesh'][0]} × {c['mesh'][1]}   /   {1/c['dt']:.0f} Hz"
         if "strategy" in c:
             info += "    /    " + {"drive":"Two hands + base", "two":"Two hands", "one":"One hand"}[c["strategy"]]
             info += "    /    " + ("Linked jaws" if c.get("linked") else "Independent jaws")
@@ -130,4 +145,6 @@ class Capture:
                     seconds=self.count/self.fps, file=str(self.output.relative_to(ROOT)),
                     sha256=hash_file(self.output), trace=str(trace.relative_to(ROOT)),
                     trace_sha256=hash_file(trace))
+        if hasattr(self,"renderer"):
+            meta.update(renderer=self.renderer,slow=self.case.get("slow",1))
         atomic(self.path.with_suffix(".json"), canonical(meta)+"\n")

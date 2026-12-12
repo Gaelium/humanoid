@@ -93,3 +93,13 @@ thermal, memory and telemetry faults to the next graph boundary.
 The device remains under firmware control during each graph. A brief
 warning between two 10 Hz reads can still escape sampling. A guard
 cannot replace the manufacturer's own limits.
+
+For clothed surfaces with the external solver, `robot.sheetfilm`
+uses a headless EGL OpenGL context. The CUDA capture checks the GL
+renderer before accepting frames. No external image assets, skinned
+meshes or vertex interpolation are used. The shaded triangles use
+area-weighted vertex normals. The fine grid, edge stripe and
+front/back tint follow material coordinates. Thin lines reveal the
+underlying mesh. The images represent the sheet mid-surface. Collision
+radius and material thickness need separate clearance checks. CPU
+graphics use Mesa when a headless EGL implementation is available.

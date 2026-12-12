@@ -2164,3 +2164,17 @@ compare against the unchanged 15 and 30 mm gates. Proceed on the
 stable 1920 Hz settings independent of prediction accuracy. If a
 validation run fails numerically, keep it. Never refit to those clips.
 Report the fast shake and both twists separately.
+
+### F19f · 2026-12-12 · matched inspection of the leading edge
+
+Record the actual positions before each 10 ms interval on the thin
+full-slot runs at 10 and 5 mm pitch, 1,200 Hz and 12 iterations,
+plus the short 338 mm lip at 5 mm pitch, both masses with corrected
+buffers. Encode 100 observations into 5 seconds at 20 fps, label 1/5×.
+Use one full and one low camera. Compare all outcome flags, mesh hash,
+thickness, input, final edge samples, strain and support minima with
+the earlier no-render runs. Retain the separate trial in every case.
+Exact metrics or a bounded discrepancy below 0.1 mm and 0.1 percentage
+point on peak strain are required for illustration of the original
+diagnosis. Report departures. These are repeat checks outside the
+matrix and profiling counts.

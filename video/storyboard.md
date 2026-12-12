@@ -248,3 +248,13 @@ check. Keep the hands in frame and label both 100 ms windows rather
 than inferring 1 ms travel from 20 Hz images. Include a continuing
 loss of touch as an inhibited departure. The fixture still requires
 tool-specific setup and surveyed storage.
+
+### F19f · edge under gravity
+
+Show the leading material stripe, the actual triangles and a low
+camera looking along one notch. The frame counter advances 10 ms at
+a time. Flag 1/5× on the shot itself. Compare 10 mm and 5 mm meshes
+on identical full slots, then both masses on a shortened notch.
+Keep excessive sag visible. These are unloaded stationary trials,
+with no hand or sweeping action. The cloth shading draws no extra
+wrinkles and does not add thickness to the mid-surface.
