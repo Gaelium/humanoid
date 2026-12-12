@@ -359,13 +359,67 @@
       "reel_in": 177.8,
       "reel_out": 186.3,
       "title": "Sweep after release"
+    },
+    {
+      "file": ".local/clips/cyclefilm-0000.mp4",
+      "fps": 20,
+      "frames": 2100,
+      "id": "cyclefilm-0000-5fb8c196",
+      "replay": false,
+      "seconds": 105.0,
+      "sha256": "758a1d1c266ed74adc84acd323363b289cc33054bb2ecd089071893e90e03b1e",
+      "trace": ".local/clips/cyclefilm-0000.csv",
+      "trace_sha256": "343425d57377b5d1e97fd5324bd466c3b879043125963d12f121df5e6f834916",
+      "matched": "dishwasher-0000-e7856c00",
+      "source_in": 66.7,
+      "source_out": 72.1,
+      "outcome": "fail",
+      "reel_in": 189.3,
+      "reel_out": 194.7,
+      "title": "A basket handle in the way"
+    },
+    {
+      "file": ".local/clips/cyclefilm-0001.mp4",
+      "fps": 20,
+      "frames": 2133,
+      "id": "cyclefilm-0001-3a89e91c",
+      "replay": false,
+      "seconds": 106.65,
+      "sha256": "962791cfd3fb8aef5b910d395e59c96b2065e637adb67d50e137deb6d853c0b7",
+      "trace": ".local/clips/cyclefilm-0001.csv",
+      "trace_sha256": "5a0b58f60c576ade0c3ed8dd267574075cbbffe6dc3c36d6ded05f876f79cbcf",
+      "matched": "clearbar-0000-483e7dd7",
+      "source_in": 66.7,
+      "source_out": 73.8,
+      "outcome": "pass",
+      "reel_in": 197.7,
+      "reel_out": 204.8,
+      "title": "Lift clear before turning"
+    },
+    {
+      "file": ".local/clips/cyclefilm-0002.mp4",
+      "fps": 20,
+      "frames": 2133,
+      "id": "cyclefilm-0002-4e510483",
+      "replay": false,
+      "seconds": 106.65,
+      "sha256": "6f9fc0532c1f794276e77a737b3ae05b8e2a84880a26af0fc17c12d88ee38121",
+      "trace": ".local/clips/cyclefilm-0002.csv",
+      "trace_sha256": "b39e3f2fecd3db444423a20d3ddc142d5011cbb45aa687dc6dd9c06dbd5a707b",
+      "matched": "clearbar-0001-6326653f",
+      "source_in": 54.0,
+      "source_out": 59.6,
+      "outcome": "pass",
+      "reel_in": 207.8,
+      "reel_out": 213.4,
+      "title": "Return to the tray"
     }
   ],
   "reel": {
     "file": ".local/reel.mp4",
     "fps": 20,
-    "frames": 3726,
-    "seconds": 186.3,
-    "sha256": "b7c2710d3eecf553da38942141d386a44f4de0a21bc518472cad9ca976f6a2ce"
+    "frames": 4268,
+    "seconds": 213.4,
+    "sha256": "089bcef94da459fee7eca4e259230c34e71857c32510bb774a1b5e2049185f35"
   }
 }

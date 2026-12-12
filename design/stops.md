@@ -94,3 +94,12 @@ provides additional industrial risk-assessment context. These are scope
 references. No certification, compliance finding or validated safety
 function is claimed. This design still requires an electrical and
 mechanical safety review before any supervised physical actuation.
+
+### Correction after the contact audit
+
+The [160 paired repeats](../evidence/stop.md) now use only tire and
+caster contact forces transformed into world vertical loads. The old
+body-force estimate changed in eight lift crash cases. In the most
+distorted row the revised minimum was 63.89 mm. No outcome or other
+measurement changed. A support estimate says nothing about the severity
+of the falling carriage. Keep all eight as failures.

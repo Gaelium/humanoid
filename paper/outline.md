@@ -139,3 +139,20 @@ board and alignment gates. At 11 × 9 nodes the crease moved, yielding
 79.1 mm median and 90.7 mm p90. The 8/9 mesh and placement result is a
 development grid with one material assumption. Keep the 11 × 9 failure
 in the [figure](../evidence/figures/fold.svg). Test shortening the carry.
+
+### F7 correction and F8. Whole-appliance sequences
+
+Contact-only ground reactions correct eight F7 lift-crash estimates.
+No pass counts changed. [Full table](../evidence/stop.md).
+
+Stock-rail access failed in both directions. The fitted sleeve recovered
+all six paired latch trials, but the stiffest spring defeated the approach.
+An extra 3 mm of commanded pull recovered the 16 N rack endpoint. The
+first completed transfer hit the bar on repositioning. A clearance leg
+fixed the nominal cycles. A flat support and tighter stops each failed
+one of 24 trials at different wet friction settings. V supports alone
+did not clear the palm. Raising the grasp 5 mm gave 24/24 on both
+trays in the [matched comparison](../evidence/appliance.md). Only the V
+tray centered the disc after unload. Quantify the dependence on staging,
+brake speed, grip and ideal geometric symmetry. No inference of household
+completion probability from paired grids.

@@ -100,3 +100,18 @@ Add `--media` on the capture machine to check local originals. During
 concurrent experiments `--tracked` audits only Git-indexed evidence and
 reports each additional configuration left outside that audit. Run the
 full check after all current batches have finished.
+
+## Household stations
+
+The [towel](design/towel.md) and [dishwasher](design/appliance.md) notes
+include the scene assumptions and replay commands. The 106.65 s nominal
+load and unload include the door, rack, plate and release on one timeline.
+A manual door sleeve is required in this model.
+
+```sh
+source scripts/env.sh
+python -m robot.run batch clearbar --dev --workers 2
+python -m robot.run replay cyclefilm-0001-3a89e91c --capture
+python -m scripts.appliance_report
+python -m scripts.fold_report
+```

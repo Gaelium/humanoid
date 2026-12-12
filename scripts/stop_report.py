@@ -13,10 +13,10 @@ def subset(name,**kwargs):
     return [r for r in data(name) if all(r["initial"].get(k)==v for k,v in kwargs.items())]
 
 
-def line(label,g):
+def line(label,g,reactions):
     assert g
     vals = [maximum(g,k) for k in ("travel_mm","drop_mm","heading_deg","excursion_deg","wheel_slip_mm")]
-    vals += [min(r["metrics"]["tip_mm"] for r in g)]
+    vals += [min(reactions[r["id"]]["metrics"]["tip_mm"] for r in g)]
     return f"| [{label}](runs/{g[0]['batch']}.0000.jsonl) | {score(g)} | "+" | ".join(f"{x:.1f}" for x in vals)+" |"
 
 
@@ -25,6 +25,19 @@ def main():
     named = [("Wheel torque cut","coast",32),("Lift loss","fall",24),("Joint holding","clamp",16),
              ("Applied proof loads","retention",24),("Wheel settings","wheelhold",24),
              ("First shutdown","braked",16),("Ordered shutdown","sequence",24)]
+    corrected=data("reaction")
+    reactions={r["initial"]["source_id"]:r for r in corrected}
+    assert len(corrected)==len(reactions)==160
+    changed=[]
+    for _,name,n in named:
+        for r in data(name):
+            q=reactions[r["id"]]
+            assert dict(r["initial"],source_id=r["id"])==q["initial"]
+            for key in ("assets_sha256","outcome"):
+                assert r[key]==q[key]
+            assert all(q["metrics"][k]==v for k,v in r["metrics"].items() if k!="tip_mm")
+            if r["metrics"]["tip_mm"]!=q["metrics"]["tip_mm"]:
+                changed.append((r,q))
     lines = ["# F7c–f · motion after a fault", "",
              "All simulations start on level ground with two active chains. Values are",
              "worst per group over the two seconds after a fault. Swing covers all",
@@ -38,7 +51,7 @@ def main():
     for label,name,n in named:
         g=data(name)
         assert len(g)==n
-        lines.append(line(label,g))
+        lines.append(line(label,g,reactions))
     lines += ["","## Loaded cruise with 30 ms brake engagement","",
               "Both wrists receive a downward force equivalent to 600 g, with no payload inertia.",
               "The 2.2 N m pitch holding scenario applies after loss of power. Each row",
@@ -47,7 +60,16 @@ def main():
     for speed in (.08,.18,.30):
         for index,mode in enumerate(["Coast","2.2 N m","9.52 N m","One brake"]):
             g=[r for r in subset("wheelhold",speed=speed) if r["case"]%4==index]
-            lines.append(line(f"{speed:.2f} m/s · {mode}",g))
+            lines.append(line(f"{speed:.2f} m/s · {mode}",g,reactions))
+    lines+=["","## Contact force correction","",
+            "The support column above uses [paired wheel forces](configs/reaction.json).",
+            f"The original method included non-ground forces on the frame in {len(changed)}",
+            "lift crash cases. All 160 pairs matched on asset digest, outcome",
+            "and every other measurement. The original event records remain",
+            "available. These corrections do not count as independent trials.","",
+            "| Original | Paired ID | Earlier mm | Corrected mm |","|---|---|---:|---:|"]
+    for r,q in changed:
+        lines.append(f"| {r['id']} | {q['id']} | {r['metrics']['tip_mm']:.2f} | {q['metrics']['tip_mm']:.2f} |")
     lines+=["","## Applied gravity force on each wrist","",
             "Cruise 0.30 m/s and lowering 0.12 m/s before hard loss. Maximum swing in",
             "degrees for 30 ms engagement. Parentheses identify failures.", "",

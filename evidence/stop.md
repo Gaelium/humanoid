@@ -10,7 +10,7 @@ real impacts, tolerances in brake response and electronic transients.
 | Group | Pass | Travel mm | Drop mm | Yaw ° | Swing ° | Slip mm | Tip mm |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | [Wheel torque cut](runs/coast.0000.jsonl) | 0/32 | 448.3 | 28.4 | 36.7 | 105.4 | 0.3 | 64.1 |
-| [Lift loss](runs/fall.0000.jsonl) | 0/24 | 64.5 | 631.6 | 0.1 | 105.4 | 0.4 | -920.5 |
+| [Lift loss](runs/fall.0000.jsonl) | 0/24 | 64.5 | 631.6 | 0.1 | 105.4 | 0.4 | 63.9 |
 | [Joint holding](runs/clamp.0000.jsonl) | 6/16 | 64.5 | 46.0 | 0.0 | 105.3 | 0.3 | 68.6 |
 | [Applied proof loads](runs/retention.0000.jsonl) | 9/24 | 64.8 | 30.8 | 0.0 | 105.0 | 0.2 | 59.5 |
 | [Wheel settings](runs/wheelhold.0000.jsonl) | 15/24 | 450.9 | 3.0 | 37.5 | 15.2 | 9.8 | 4.4 |
@@ -38,6 +38,25 @@ a possible static holding torque. Its dynamic behavior is unknown.
 | [0.30 m/s · 2.2 N m](runs/wheelhold.0000.jsonl) | 2/2 | 53.3 | 3.0 | 0.0 | 10.4 | 0.3 | 88.8 |
 | [0.30 m/s · 9.52 N m](runs/wheelhold.0000.jsonl) | 1/2 | 23.1 | 3.0 | 0.0 | 15.2 | 9.8 | 18.8 |
 | [0.30 m/s · One brake](runs/wheelhold.0000.jsonl) | 0/2 | 230.9 | 3.0 | 37.5 | 15.0 | 0.4 | 94.4 |
+
+## Contact force correction
+
+The support column above uses [paired wheel forces](configs/reaction.json).
+The original method included non-ground forces on the frame in 8
+lift crash cases. All 160 pairs matched on asset digest, outcome
+and every other measurement. The original event records remain
+available. These corrections do not count as independent trials.
+
+| Original | Paired ID | Earlier mm | Corrected mm |
+|---|---|---:|---:|
+| fall-0000-c9baf597 | reaction-0032-58cd5e6b | -307.65 | 70.65 |
+| fall-0003-4d3afd60 | reaction-0035-6983a6ee | -307.56 | 70.65 |
+| fall-0006-95a136c6 | reaction-0038-be253340 | -833.69 | 64.19 |
+| fall-0009-f87bd834 | reaction-0041-a59bda02 | -834.83 | 64.18 |
+| fall-0012-145f1194 | reaction-0044-c60785da | -310.26 | 73.92 |
+| fall-0015-9bb56b2e | reaction-0047-53842b85 | -315.18 | 73.60 |
+| fall-0018-15b9416f | reaction-0050-64213038 | -902.06 | 68.09 |
+| fall-0021-e49f7af3 | reaction-0053-bef9eb02 | -920.46 | 63.89 |
 
 ## Applied gravity force on each wrist
 

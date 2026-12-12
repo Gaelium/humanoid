@@ -26,6 +26,9 @@ No narration audio. Use the card text as draft narration.
 | 160.80–166.80 | padfilm-0003-e6271da1 | 15.00–21.00 | pass | A taller handle raises the forearm. The wrist takes more torque. |
 | 169.80–174.80 | foldfilm-0000-2286ee50 | 9.00–14.00 | fail | The median error was 4 mm. Part of the towel still stood upright. |
 | 177.80–186.30 | foldfilm-0001-e27224b2 | 9.00–17.50 | pass | Both hands open before sweeping. This passed at 9 × 7, failed at 11 × 9. |
+| 189.30–194.70 | cyclefilm-0000-5fb8c196 | 66.70–72.10 | fail | The plate landed. The next rotation struck the bar at 68.89 s. |
+| 197.70–204.80 | cyclefilm-0001-3a89e91c | 66.70–73.80 | pass | The new vertical leg clears the bar. The sleeve was fitted by hand. |
+| 207.80–213.40 | cyclefilm-0002-4e510483 | 54.00–59.60 | pass | One 250 g disc, from closed door through unload and final closure. |
 
 See [local paths and digests](../evidence/clips.json). Regenerate individual clips
 with `python -m robot.run replay ID --capture` from the project root. Replays carry

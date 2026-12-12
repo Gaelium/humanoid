@@ -9,8 +9,8 @@ separate from bare tools. A stop, rescue or partial sequence is incomplete.
 | Vacuum retrieve, switch, stroke, turn, return, release | [F1](../evidence/floor.md) prepared stroke only, no pickup, switch or parking | pending | pending | none |
 | Swiffer retrieve, clean, manage swivel, return, release | [F1i](../evidence/extension.md) prepared stroke, square step failed, no pickup or park | pending | pending | none |
 | Countertop pad pickup, pressure, edges, corners, avoid objects, no spill | [F5](../evidence/counter.md) 165 mm free pad and detour, known cup position, no fluid | pending | pending | none |
-| Dishwasher open, rack out, wet load, close | [F4](../evidence/dish.md) staged plate, rack fixed open, no door cycle | pending | pending | none |
-| Dishwasher open, unload, safe placement, close | [F4](../evidence/dish.md) staged plate to empty upright slot, no door cycle | pending | pending | none |
+| Dishwasher open, rack out, wet load, close | [F8](../evidence/appliance.md) docked, hand-fitted sleeve, one upright disc, closed door to closed door | pending | pending | none |
+| Dishwasher open, unload, safe placement, close | [F8](../evidence/appliance.md) closed door to V tray and closure, one disc with manual sleeve | pending | pending | none |
 | Sink wet grasp, wash, rinse, drain, place | pending | pending | pending | none |
 | Towels spread, fold, release, retreat, stack | [F6](../evidence/fold.md) slotted board, one flat half-fold, displaced crease on fine mesh, no stack | pending | pending | none |
 | T-shirts spread, sleeves, folds, stack | pending | pending | pending | none |

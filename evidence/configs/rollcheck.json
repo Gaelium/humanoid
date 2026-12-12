@@ -1,0 +1,59 @@
+{
+  "batch": "rollcheck",
+  "code_sha256": "c788d36fbbce30b2e69728348a3946e2aba25576f702f57988b5df5070dd256e",
+  "environment": {
+    "lock": "2dc477df532886c63efe9698d10e840c9a8512123063e69a06f7919c71590c9c",
+    "mujoco": "3.3.7",
+    "numpy": "2.2.6",
+    "platform": "x86_64",
+    "python": "3.10.12"
+  },
+  "grid_order": [
+    "task",
+    "mu",
+    "drag"
+  ],
+  "revision": "e47ddf9c5d4b55f97b164c751d70f5a097b97ecf",
+  "schema": 2,
+  "settings": {
+    "cases": [
+      {
+        "mass": 0.25,
+        "radius": 0.11,
+        "thickness": 0.01
+      },
+      {
+        "mass": 0.6,
+        "radius": 0.12,
+        "thickness": 0.012
+      }
+    ],
+    "common": {
+      "clearbar": true,
+      "design": "belt",
+      "extension": true,
+      "extra": 0.003,
+      "latch": 12,
+      "mode": "M",
+      "model": "cycle",
+      "spring": 10,
+      "start_label": "Closed door, manual sleeve, one plate",
+      "stop": 0.014
+    },
+    "grid": {
+      "drag": [
+        4,
+        8,
+        16
+      ],
+      "mu": [
+        0.3,
+        0.15
+      ],
+      "task": [
+        "load",
+        "unload"
+      ]
+    }
+  }
+}

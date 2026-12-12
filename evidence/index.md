@@ -145,3 +145,30 @@ second inset shows the empty jaws at the end of the sweep. In these
 two originals “Retreat” includes any motion after jaw opening, and
 “Peak strain” is the spatial maximum at that frame. [Edit](../video/edit.md).
 The finer resolution failure `foldcheck-0006-6923cf31` has no clip.
+
+### F7 support correction · afa75d1
+
+[Paired cases](configs/reaction.json) reference each of the original
+160 tests. Rebuild the revised [support column and ID map](stop.md)
+with `python -m scripts.stop_report`. Source and paired results match
+on all other measurements and outcomes. Eight lift crashes have changed
+tip estimates. There is no increase in the scored sample size.
+
+### F8 · 1ffa2e5 through 7496910
+
+[Appliance results](appliance.md) and [F8 plot](figures/appliance.svg)
+use the 50 door and rack trials and all paired [cycle](../robot/cycle.py)
+variants. Run `python -m scripts.appliance_report`. The separate
+[rackcycle](configs/rackcycle.json) and [rollcheck](configs/rollcheck.json)
+sets share the same 24 trials. The latter adds support diagnostics. Five
+interrupted markers in each rollcheck and rollstop precede linked retries.
+The V tray and 24 mm pinch are later changes. Exact repeat verified on
+`rimheight-0047-85db7065`. [Fixture assumptions](../design/appliance.md).
+
+[Uninterrupted camera runs](configs/cyclefilm.json) match the first
+dishwasher load and both clearbar cases. The original strike at 68.89 s
+is in `cyclefilm-0000-5fb8c196`. In `cyclefilm-0001-3a89e91c` the
+49–63 s load precedes the unobstructed turn and closing release at
+104.65 s. `cyclefilm-0002-4e510483` returns a 250 g plate to the tray
+and opens the fingers at 56.89 s. [EDL](../video/edit.md) and [hashes](clips.json).
+These clips precede the V-tray tests. No stock-handle pass or crowded load.

@@ -1,0 +1,58 @@
+{
+  "batch": "rackcycle",
+  "code_sha256": "bdd0af4691214eea31cffb7094aabbef031b7fb9c23c7c1798c43032240430ee",
+  "environment": {
+    "lock": "2dc477df532886c63efe9698d10e840c9a8512123063e69a06f7919c71590c9c",
+    "mujoco": "3.3.7",
+    "numpy": "2.2.6",
+    "platform": "x86_64",
+    "python": "3.10.12"
+  },
+  "grid_order": [
+    "task",
+    "mu",
+    "drag"
+  ],
+  "revision": "f6957dc6863d09829419700103efb78ecaed9be1",
+  "schema": 2,
+  "settings": {
+    "cases": [
+      {
+        "mass": 0.25,
+        "radius": 0.11,
+        "thickness": 0.01
+      },
+      {
+        "mass": 0.6,
+        "radius": 0.12,
+        "thickness": 0.012
+      }
+    ],
+    "common": {
+      "clearbar": true,
+      "design": "belt",
+      "extension": true,
+      "extra": 0.003,
+      "latch": 12,
+      "mode": "M",
+      "model": "cycle",
+      "spring": 10,
+      "start_label": "Closed door, manual sleeve, one plate"
+    },
+    "grid": {
+      "drag": [
+        4,
+        8,
+        16
+      ],
+      "mu": [
+        0.3,
+        0.15
+      ],
+      "task": [
+        "load",
+        "unload"
+      ]
+    }
+  }
+}

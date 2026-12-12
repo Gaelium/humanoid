@@ -215,3 +215,24 @@ evidence 0.011 GB. No cleanup. Next fixture grid estimate 0.051 GB.
 A terminated shell interrupted five trials each in three concurrent
 grids. All markers were retained. Resumption now reloads verified
 sources even after code changes and counts interruptions separately.
+
+## M8b · single-item dishwasher
+
+[The V tray](design/appliance.md) and 24 mm pinch are the current
+choice. Both it and the flat tray passed 24/24 in the [matched grid](evidence/appliance.md).
+The V tray centers the unloaded plate better. Use a vertical clearance
+leg, a 3 mm extra pull and a fitted sleeve. A bare handle, excessive
+spring return, tight cabinetry, other shapes, loaded racks and physical
+seals remain limitations. Test the restricted descent speed, grip and
+sensing on this route. The [support audit](evidence/stop.md) corrected
+eight estimates without changing a single outcome. The next tests
+evaluate sink contact, standing tools and trigger travel.
+
+7,000 indexed records including 10 interrupted markers and 160 support
+repeats. 37 tests passed including the added descent test. Exact rimheight
+case 47 replay. 23 originals and 213.4 s rough cut verified. Last grid
+ran 0.19 attempts/s with 6 workers and competing cloth, up to 79.8 MiB
+each. Peak camera worker 390.3 MiB. Current 0.552 GB, sampled peak
+0.560 GB. 79.448 GB normal room and 99.448 GB soft room. Drive free
+316.94 GB. .venv 0.456 GB, .local 0.077 GB, evidence 0.012 GB, Git
+0.006 GB. No cleanup. Next 16-case headless grid reserves 0.051 GB.

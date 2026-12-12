@@ -1,0 +1,60 @@
+{
+  "batch": "saddle",
+  "code_sha256": "9962a0caa24f4431b3251e14b8704374365a63322968df2c6305614bb48e5deb",
+  "environment": {
+    "lock": "2dc477df532886c63efe9698d10e840c9a8512123063e69a06f7919c71590c9c",
+    "mujoco": "3.3.7",
+    "numpy": "2.2.6",
+    "platform": "x86_64",
+    "python": "3.10.12"
+  },
+  "grid_order": [
+    "task",
+    "mu",
+    "drag"
+  ],
+  "revision": "a504d1ef29cdf4fc809a023f7c5ae886c91ea34f",
+  "schema": 2,
+  "settings": {
+    "cases": [
+      {
+        "mass": 0.25,
+        "radius": 0.11,
+        "thickness": 0.01
+      },
+      {
+        "mass": 0.6,
+        "radius": 0.12,
+        "thickness": 0.012
+      }
+    ],
+    "common": {
+      "clearbar": true,
+      "design": "belt",
+      "extension": true,
+      "extra": 0.003,
+      "latch": 12,
+      "mode": "M",
+      "model": "cycle",
+      "saddle": 0.18,
+      "spring": 10,
+      "start_label": "Closed door, manual sleeve, one plate",
+      "stop": 0.014
+    },
+    "grid": {
+      "drag": [
+        4,
+        8,
+        16
+      ],
+      "mu": [
+        0.3,
+        0.15
+      ],
+      "task": [
+        "load",
+        "unload"
+      ]
+    }
+  }
+}

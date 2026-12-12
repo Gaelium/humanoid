@@ -38,6 +38,9 @@ EDIT = [
     ("padfilm", 3, "More clearance", "A taller handle raises the forearm. The wrist takes more torque."),
     ("foldfilm", 0, "A raised hem", "The median error was 4 mm. Part of the towel still stood upright."),
     ("foldfilm", 1, "Sweep after release", "Both hands open before sweeping. This passed at 9 × 7, failed at 11 × 9."),
+    ("cyclefilm", 0, "A basket handle in the way", "The plate landed. The next rotation struck the bar at 68.89 s."),
+    ("cyclefilm", 1, "Lift clear before turning", "The new vertical leg clears the bar. The sleeve was fitted by hand."),
+    ("cyclefilm", 2, "Return to the tray", "One 250 g disc, from closed door through unload and final closure."),
 ]
 
 # Seconds of true-speed motion to include in the cut. Preserve full sources.
@@ -47,7 +50,9 @@ CUTS = {
     ("dishfilm",4):(1.,6.),
     ("padfilm",0):(4.,8.), ("padfilm",1):(4.,8.),
     ("padfilm",2):(15.,21.), ("padfilm",3):(15.,21.),
-    ("foldfilm",0):(9.,14.), ("foldfilm",1):(9.,17.5)
+    ("foldfilm",0):(9.,14.), ("foldfilm",1):(9.,17.5),
+    ("cyclefilm",0):(66.7,72.1), ("cyclefilm",1):(66.7,73.8),
+    ("cyclefilm",2):(54.0,59.6)
 }
 
 

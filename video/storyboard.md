@@ -78,3 +78,11 @@ during entry and show the normal forces on each side, then the separate
 rinse envelope. Mark both coverage estimates as proxies. “Only pressure
 and motion are modeled. The rinse starts open.” Include the vertical
 drain dwell and retreat. Water, soil and hygiene need bench evidence.
+
+F8 has [three continuous originals](edit.md). Show the door sleeve and
+its required side clearance before the close-up on the bar strike. “An
+empty hand still needs space.” Then cut to the slower clearance leg at
+the same nominal plate mass. Use the separate unload for the release.
+The clips show the original flat tray and 19 mm pinch. Follow with the
+[F8 figure](../evidence/figures/appliance.svg) for the later geometry.
+Keep the stock-door failure and strongest spring limit on screen.
