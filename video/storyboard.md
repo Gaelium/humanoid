@@ -314,3 +314,14 @@ at higher integration rate with the center trials. “We can raise
 a wrinkle yet lose the original patch. The force fell off as
 the jaws moved away.” Use the exact slip from the filmed trial
 and retain the mismatch label if its outcome changed.
+
+### F24 · folding without a board mechanism
+
+Open wide on four independent empty fingertips and the unsupported
+edge of an ordinary rectangle lying fully on the table. Keep both
+hands in frame. The close-up follows one pair. Show both forces
+through the first rise, transfer, touchdown, opening and full
+withdrawal. Record the actual failed run and the nearest median
+if eligible. Label these as guided motion in simulation. Do not
+imply that an arm, a prepared corner or a full garment was tested
+by an isolated hand. A view after release must show the entire hem.

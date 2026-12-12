@@ -27,6 +27,7 @@ def advance(clock:wp.array(dtype=int),dt:float,refs:wp.array2d(dtype=wp.vec3),
     yaw=angles[i][0]
     gap=about_z(wp.vec3(centers[i+1]-centers[i]),-yaw)[0]-half[i][0]-half[i+1][0]
     rate=about_z(vel[i+1]-vel[i],-yaw)[0]
+    wp.atomic_max(high,10,.5*wp.abs(rate))
     # Shared compliant mechanical stop, acting on the carriers and not the sheet.
     repel=float(0.)
     if gap<stop:
@@ -125,7 +126,7 @@ class Guided(Operator):
         self.force=wp.zeros_like(self.vel)
         self.moment=wp.zeros_like(self.vel)
         self.peak=wp.zeros(11,dtype=float)
-        self.high=wp.zeros(10,dtype=float)
+        self.high=wp.zeros(11,dtype=float)
         self.signals=wp.zeros((len(v),count*c.get("layers",1)),dtype=float)
         ids,weights,area=samples(s.sheet,c.get("order",2))
         self.ids=wp.array(ids,dtype=wp.vec3i)
@@ -169,4 +170,4 @@ class Guided(Operator):
             events.append("carriage")
         m.update(contact_samples=len(self.ids),jaw_indent_mm=1000*high[0],pressure_kPa=high[1]/1000,
                  box_inset_mm=1000*high[2],stop_deflection_mm=1000*high[4],plane_entry_mm=1000*high[5],
-                 direct_plane_N=high[6],resultant_N=high[7],lift_drive_N=high[8],motor_abs_J=high[9])
+                 direct_plane_N=high[6],resultant_N=high[7],lift_drive_N=high[8],motor_abs_J=high[9],pair_speed_m_s=high[10])

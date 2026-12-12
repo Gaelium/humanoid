@@ -2501,3 +2501,55 @@ use one pair of flush layers each at the edge and center for
 the four methods at 2,400 Hz and 24 iterations. Include matching
 single controls where absent. Report separately because layer
 contact is resolved differently. No tuning on these runs.
+
+## F24a · 2026-12-12 · two empty hands to a released half-fold
+
+The independent F22d interior tests leave broad pads, locked
+cylinders and driven cylinders eligible for a progression test.
+Newton does not establish agreement. Use these three as exploratory
+candidates. No hardware promotion. Try first a 240 × 320 mm
+rectangle and then a 360 × 480 mm one, normal-weight cotton prior.
+Flat on a 600 × 800 mm plane 820 mm above the floor, centered
+540 mm from the robot origin. No hinges in the furniture, slots,
+clamps, targeted wrinkles or points attached to the hand. The
+length axis is along robot X. Midline y is zero. Attempt both a
+point 1 mm inside the flush edge and one 32 mm inside. Use the
+same symmetric hands, gravity, air, contact, clearance, 10 mm
+mesh, 5 mm pressure sampling, 48 kHz, five-step search refresh,
+actuation and solver gates as F22d. Report actual jaw speed and
+excess as in F22c. Wrist pitch and roll are constant at 90°.
+Keep both arm-reach and velocity checks in the experiment.
+These are reference feasibility tests on guided stages. They
+omit coupled arm and base dynamics, structural compliance,
+unmodeled carrier collisions and calibration error until tested.
+
+Acquisition and its first hold use F22a commands and gates on both
+pairs simultaneously. Widen by 1 mm total during the hold exit to
+take up slack. Record span before and after and the proportion
+of the hem supported. This alone is not a spread from crumpled.
+Carry the edge in an arc over the middle, lower to 18 mm, release,
+open to 48 mm and withdraw. Profile each move with bounded smooth
+velocities. Limit downward reference to 0.12 m/s and local closure
+to 0.04 m/s. Require two-sided contact ≥0.05 N at least 90% per
+hand through transport with no uninterrupted loss of 60 ms. Report
+p90 motion of the contact patch during initial hold and carry.
+Reject relative drift over 12 mm in first hold. Report travel of a
+rotating patch separately through transport.
+
+Use F6 median mismatch ≤45 mm, p90 ≤80 mm, median movement of
+the far half ≤45 mm, fraction crossing ≥85%, 80 mm retreat,
+fully supported and peak strain ≤25%. In addition, no final
+finger contact, p95 material speed below 50 mm/s, ≥85% of the
+moved half above its corresponding mate, final projected area
+between 43% and 62% of the original and less than one percentage
+point raster discrepancy. Register a separate useful alignment
+target at 15 mm median, 30 mm p90 and far-half drift ≤15 mm.
+A failed acquisition cannot pass on fold geometry. Keep
+calibration and assistance labels. Compare trajectory traces,
+actual loads, errors and rejection reasons by hand and specimen.
+
+F24a CPU stand-alone timing control. Repeat the short broad-pad
+edge trial without changes on the CPU. Compare max aperture speed,
+grip during transport, projection, fold mismatch, alignment, events
+and duration. A separate measurement of differential carriage
+speed excludes the common palm velocity.
