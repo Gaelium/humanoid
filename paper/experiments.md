@@ -1728,3 +1728,20 @@ the 18 mm untucked highleaf no-sweep case and each of the five tuck
 paths with sparse Newton. Require consistent physical event lists,
 ≤5 mm median alignment deviation and terminal p95 within 5 mm when
 available. Measure run time on this shared CPU. Exclude no failures.
+
+### F16d · 2026-12-12 · complete cycles on new starts
+
+All 24 development cycles passed without an extra image. Freeze F16c
+including the camera, supports, six visual decision points, transfer
+law, local feedback, touch condition and 150 s deadline. Test 100 new
+starts for loading (23000 block) and 100 separately for unloading
+(24000 block), each in M, E and A. Balance the two disc sizes 50/50
+per direction using parity. All stops, placement failures and failed
+checks stay in the denominators. Report Wilson intervals and paired
+outcomes by direction. Separate trigger, stage, impact, hand drift and
+seating failures. Plot worst endpoint excursions in the quarter second
+after withdrawal, keeping short gaps visible. Require all M cases
+and ≥95/100 A for each direction. Include transfer registration errors
+and any false confirmations in the diagnosis. Keep a continuous A
+recording nearest the lower median maximum slip over successful trials,
+per direction. Also retain the first example of each new failure mode.
