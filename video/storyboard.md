@@ -210,3 +210,12 @@ with the old 35-node solve, draw edge stretch and measure the
 drape tip. Hold on any penetration or loss of grip. Overlay CUDA
 evidence and throughput separately. A smoother image cannot validate
 a grasp. Reserve the final shot for a measured bench comparison.
+
+### Two apparent thirds at very low resolution
+
+Keep the first 18 mm unswept rear-leaf trial and the first passing
+tuck. Use the same overhead plus grip tracking through release on
+both, including empty-hand retreat. Show the measured height at the
+end. State that moving a mesh row moved the fold and changed the
+result. A physical crease cannot be set by changing the simulation
+grid. Show the finer and thinner failures in the accompanying chart.

@@ -1890,3 +1890,16 @@ same model. Require finite motion, all steps, no warning or overflow.
 This tests numerical equivalence and initial geometry. Unsupported
 settings are compatibility findings. Show throughput and discrepancies
 side by side, separating actual slotted geometry from the control.
+
+## F19a · 2026-12-12 · dedicated cloth screening
+
+Test Newton VBD deformables on Warp. Check compilation, floor contact,
+self-contact monitoring and thermal telemetry first. Keep all vertex
+masses free in a drop. Use 0.48 × 0.36 m sheets, identical density
+across discretizations, membrane Lamé constants, hinge bending with
+stiffness scaled inversely with spacing, friction and damping. Compare
+against the original flex and a CPU Warp path. Distinguish solver
+development drops from measured cloth tests and scored robot motions.
+Validate geometry, total area, mass, triangle orientation, support
+contact, finite state, strain and self-contact capacity before trusting
+a fold. Record resolution and step size even for failed attempts.
