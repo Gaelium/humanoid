@@ -66,3 +66,4 @@ checkpoints/
 paper/draft*
 paper/manuscript*
 MUJOCO_LOG.TXT
+evidence/pending/

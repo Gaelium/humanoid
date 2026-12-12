@@ -1,0 +1,91 @@
+{
+  "clips": [
+    {
+      "file": ".local/clips/featured-0000.mp4",
+      "fps": 20,
+      "frames": 134,
+      "id": "featured-0000-4df4acfd",
+      "replay": false,
+      "seconds": 6.7,
+      "sha256": "d3c85eab840145eedf02e84fd310554466738fa43be7d843fdaf2efcdc0d770c",
+      "trace": ".local/clips/featured-0000.csv",
+      "trace_sha256": "0815c08b166beb280c017dda2fe4ed4813ba0055ac82d7e9c55b094c0d4a4b5e",
+      "matched": "vacuum-0035-e43539c3",
+      "outcome": "fail",
+      "reel_in": 3.0,
+      "reel_out": 9.7,
+      "title": "Lateral grip loss"
+    },
+    {
+      "file": ".local/clips/featured-0001.mp4",
+      "fps": 20,
+      "frames": 134,
+      "id": "featured-0001-fcb6846e",
+      "replay": false,
+      "seconds": 6.7,
+      "sha256": "4c6d8fb341acce793168b406f9675d0a0c521486bdcc2a711ec2744ff60554e2",
+      "trace": ".local/clips/featured-0001.csv",
+      "trace_sha256": "b153225f3865ca193785904627917258eab794e7a561334b35705de58a5d3083",
+      "matched": "linked-0035-f0906194",
+      "outcome": "pass",
+      "reel_in": 12.7,
+      "reel_out": 19.4,
+      "title": "Same stroke, linked jaws"
+    },
+    {
+      "file": ".local/clips/featured-0002.mp4",
+      "fps": 20,
+      "frames": 134,
+      "id": "featured-0002-8dc1df2f",
+      "replay": false,
+      "seconds": 6.7,
+      "sha256": "1eb36adb4bac0c733f52822ebf755d717ea90c02d081c95e26ebedb278f81ec8",
+      "trace": ".local/clips/featured-0002.csv",
+      "trace_sha256": "4550554b9ac012d2088a578ff01324494f69cddc4c0151e835f71f4755531a33",
+      "matched": "linked-0036-0b5efd96",
+      "outcome": "pass",
+      "reel_in": 22.4,
+      "reel_out": 29.1,
+      "title": "Typical nominal pass"
+    },
+    {
+      "file": ".local/clips/featured-0003.mp4",
+      "fps": 20,
+      "frames": 134,
+      "id": "featured-0003-ad990a6b",
+      "replay": false,
+      "seconds": 6.7,
+      "sha256": "f0ce743095ee66f41a67a2ab88fd4da506ed79ac94f128512b986d9e1266846f",
+      "trace": ".local/clips/featured-0003.csv",
+      "trace_sha256": "10bb01c0e06e0248f73baa8658177f0f82da543b377e384b7bca1e7c0dc37d95",
+      "matched": "linked-0038-8475e4c1",
+      "outcome": "fail",
+      "reel_in": 32.1,
+      "reel_out": 38.8,
+      "title": "The wrist duty limit"
+    },
+    {
+      "file": ".local/clips/featured-0004.mp4",
+      "fps": 20,
+      "frames": 134,
+      "id": "featured-0004-599dfd33",
+      "replay": false,
+      "seconds": 6.7,
+      "sha256": "ff283c85dc7f1a31957459d0027928c9488bc9f06b8e8e29341bfb35342d8083",
+      "trace": ".local/clips/featured-0004.csv",
+      "trace_sha256": "529ad7c5dd8ef47f03f22e4567be0d47402a76cc106f7717d4aedfe98310b92e",
+      "matched": "linked-0041-cbad1457",
+      "outcome": "fail",
+      "reel_in": 41.8,
+      "reel_out": 48.5,
+      "title": "A fragile base margin"
+    }
+  ],
+  "reel": {
+    "file": ".local/reel.mp4",
+    "fps": 20,
+    "frames": 970,
+    "seconds": 48.5,
+    "sha256": "ce58544889af8d22f0fd64d352a43aa7c96cb1ca11d1ffaf2ed9ac6f5d8a2366"
+  }
+}

@@ -45,3 +45,13 @@ No tool or kitchen measurements yet. Contact models, cloth mechanics, actuator
 duty, water, contamination, soil/debris, wear and actual delivered prices
 require independent validation. Report incomplete chores and observed limits
 before any autonomy or deployment claim.
+
+## Interim result F1
+
+The [matched sweep](../evidence/floor.md) separates material slip from finger
+motion. A synchronized finger pair prevented common-mode travel under lateral
+load. Two hands reduced peak moment at low drag, but coordinated motion
+occasionally increased the peak relative to fixed two-hand strokes. Ground
+contact proved sensitive to edge compliance. These findings motivate wider
+hand spacing and force bias before hardware selection. No household completion
+rate follows from a deterministic grid.

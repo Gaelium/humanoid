@@ -1,0 +1,39 @@
+{
+  "batch": "zero",
+  "code_sha256": "4bf29d574b6649abdaded027e68347ddeea7dd8a6460917db6d8893cc12480e9",
+  "environment": {
+    "lock": "2dc477df532886c63efe9698d10e840c9a8512123063e69a06f7919c71590c9c",
+    "mujoco": "3.3.7",
+    "numpy": "2.2.6",
+    "platform": "x86_64",
+    "python": "3.10.12"
+  },
+  "revision": "17dfa6c43804f54c52f7e91888bc7ded0a2e962f",
+  "schema": 1,
+  "settings": {
+    "common": {
+      "model": "floor",
+      "resistance": 0,
+      "tool": "stick"
+    },
+    "grid": {
+      "design": [
+        "aha",
+        "twin"
+      ],
+      "linked": [
+        false,
+        true
+      ],
+      "rise": [
+        0,
+        0.004
+      ],
+      "strategy": [
+        "one",
+        "two",
+        "drive"
+      ]
+    }
+  }
+}

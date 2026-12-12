@@ -1,0 +1,5 @@
+{
+ "common":{"model":"floor","tool":"stick","design":"twin","strategy":"drive"},
+ "cases":[{"resistance":2},{"resistance":2,"linked":true},{"resistance":5,"linked":true},
+          {"resistance":15,"linked":true},{"resistance":40,"linked":true}]
+}
