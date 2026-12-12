@@ -83,7 +83,7 @@ class Capture:
             t_ref = t/c.get("tempo", 1.)
             phase = ("Grasp" if t_ref < .60 else "Push" if t_ref < 2.2 else "Reverse" if t_ref < 3.22
                      else "Turn" if t_ref < 4.62 else "Return" if t_ref < 6.25 else "Settle")
-        draw.rectangle((16, 90, 194, 133), fill=INK)
+        draw.rectangle((16, 90, max(194, 44+draw.textlength(phase,font=bold)), 133), fill=INK)
         draw.text((30, 98), phase, fill=WHITE, font=bold)
         if fields is None:
             fields = [("Grip drift", "slip_mm", "mm", 10), ("Wrist", "wrist_Nm", "N m", None),

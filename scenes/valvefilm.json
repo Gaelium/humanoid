@@ -1,0 +1,45 @@
+{
+  "common": {},
+  "cases": [
+    {
+      "cycles": 2,
+      "descent": 0.11,
+      "design": "belt",
+      "lip": 0.032,
+      "mass": 0.25,
+      "mode": "M",
+      "model": "sink",
+      "mu": 0.3,
+      "radius": 0.11,
+      "seed": 0,
+      "start_label": "Start with valve off, fitted sink insert",
+      "task": "sink",
+      "thickness": 0.01,
+      "top_gap": 0.038,
+      "tray_drop": 0.032,
+      "valve": true,
+      "source_id": "rinsevalve-0000-6316f4a8"
+    },
+    {
+      "cycles": 2,
+      "descent": 0.11,
+      "design": "belt",
+      "dt": 0.001,
+      "lip": 0.032,
+      "mass": 0.25,
+      "mode": "M",
+      "model": "sink",
+      "mu": 0.3,
+      "radius": 0.11,
+      "seed": 0,
+      "sidebar": true,
+      "start_label": "Start with valve off, fitted sink insert",
+      "task": "sink",
+      "thickness": 0.01,
+      "top_gap": 0.038,
+      "tray_drop": 0.032,
+      "valve": true,
+      "source_id": "valvecheck-0000-31f888a5"
+    }
+  ]
+}

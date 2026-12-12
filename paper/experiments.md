@@ -1054,3 +1054,11 @@ Use the lower of the single-maneuver and sustained drag boundaries for
 further tests. Preserve the original 15 N self-standing stick, level
 mop before and after steering changes, and 5 N mop at the square edge
 versus the bevel. Keep no-rail and assisted labels distinct.
+
+### F9h · 2026-12-12, valve sightline
+
+Original sinkfilm valve insets are occluded by the basin. Repeat the
+two 250 g comparison cells from the opposite side with button travel
+on screen. Verify all metrics against the initial experiment. Retain
+the first originals alongside the corresponding 600 g wash. These are
+camera repeats, excluded from new observations.

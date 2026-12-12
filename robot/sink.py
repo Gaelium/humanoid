@@ -342,12 +342,15 @@ def solve(c,row,capture=None):
             if valve:
                 for fan in fans:
                     fan.rgba[3]=.22 if open_flow else 0.
-            focus=v.site("atcp").xpos if valve and when["rinse"]-1.7<t<when["rinse"]+.9 else xyz
-            cams=[camera((.485,0,.835),1.98,129,-26),camera(focus,.66,128,-16)]
-            capture.frame(m,v,t,dict(valve_mm=joints.qpos[0]*1000 if valve else 0.,front=forces[0],rear=forces[1],wash=min(brush)*100,
+            control=valve and when["rinse"]-4.5<t<when["drain"]+1.3
+            inset=camera([.284,.26,.678],.50,305,-12) if control else camera(xyz,.62,179,-34)
+            cams=[camera((.485,0,.835),1.98,129,-30),inset]
+            labels=[("Front rail","front","N",15),("Back rail","rear","N",15)]
+            if control:
+                labels=[("Valve travel","valve_mm","mm",None),("Rinse open","open","",None)]
+            capture.frame(m,v,t,dict(open=int(open_flow),valve_mm=joints.qpos[0]*1000 if valve else 0.,front=forces[0],rear=forces[1],wash=min(brush)*100,
                           rinse=covered*100,slip=slip*1000,x=xyz[0],y=xyz[1],z=xyz[2]),
-                    cams,[("Front rail","front","N",15),("Back rail","rear","N",15),
-                     ("Brush proxy","wash","%",None),("Rinse proxy","rinse","%",None)],stage.capitalize())
+                    cams,[*labels,("Brush proxy","wash","%",None),("Rinse proxy","rinse","%",None)],stage.capitalize())
             frame+=1
     if valve:
         mon.flag("flow",flow_samples<.99*rinse_samples)

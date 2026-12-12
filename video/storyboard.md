@@ -86,3 +86,11 @@ the same nominal plate mass. Use the separate unload for the release.
 The clips show the original flat tray and 19 mm pinch. Follow with the
 [F8 figure](../evidence/figures/appliance.svg) for the later geometry.
 Keep the stock-door failure and strongest spring limit on screen.
+
+F9 first camera check showed that the sink wall hid the rinse button.
+Preserve the three first originals and take a separate angle looking
+at the front of the valve. Show the left-hand turn around 25–29 s with
+an inset of the button and a flow indicator. The wash shot needs the two
+green rails, plate edge, jaw force proxy and the final drain. The fan is
+a graphic representation of the scoring volume, without fluid dynamics.
+Keep brush pressure and rinse actuation distinct in the edit.
