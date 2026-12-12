@@ -38,3 +38,17 @@ class Thirds(unittest.TestCase):
             for p in (2.1,2.4,2.65):
                 q=thirds.edges([.48,1.,np.pi-p,np.pi],.108)[int(side<0)]
                 np.testing.assert_allclose(rot(*q[3:]),rot(0,p,side*np.pi/2),atol=1e-12)
+
+    def test_tuck_keeps_the_same_width_mass_and_topology(self):
+        c=expand(json.loads((ROOT/"scenes/tuck.json").read_text()))[0]
+        ref=dict(c)
+        del ref['crease']
+        _,m0,v0,*_=thirds.build(ref)
+        _,m,v,*_=thirds.build(c)
+        np.testing.assert_allclose(v0.flexvert_xpos,v.flexvert_xpos,atol=1e-8)
+        np.testing.assert_array_equal(m0.flex_elem,m.flex_elem)
+        np.testing.assert_allclose(m0.flexedge_length0,m.flexedge_length0)
+        _,m2,v2,*_=thirds.build(dict(c,crease=.465))
+        np.testing.assert_allclose(m0.body_mass,m2.body_mass)
+        np.testing.assert_allclose(v2.flexvert_xpos[::5,0],[.32,.3925,.465,.5525,.64,.72,.8])
+        np.testing.assert_allclose(v0.flexvert_xpos[:,1:],v2.flexvert_xpos[:,1:])

@@ -45,9 +45,17 @@ def fabric(c):
     eq = '<edge equality="true" solref=".005 1" solimp=".95 .995 .001"/>' if elastic=="bend" else ""
     material = f'<elasticity young="{c.get("young",55000)}" poisson=".25" damping=".001" thickness="{c.get("thickness",.003)}" elastic2d="{elastic}"/>' if c.get("young",55000)>0 else ""
     extra='internal="true" ' if c.get("internal") else ""
+    mesh=f'type="grid" dim="2" count="{nx} {ny} 1" spacing="{vec([L/(nx-1),W/(ny-1),.04])}"'
+    if "crease" in c:
+        if (nx-1)%3 or not X<c["crease"]<X+2*L/3:
+            raise ValueError("invalid parallel folds")
+        xs=np.interp(np.arange(nx),np.linspace(0,nx-1,4),[X,c["crease"],X+2*L/3,X+L])-X-L/2
+        xy=[[x,y,0.] for x in xs for y in np.linspace(-W/2,W/2,ny)]
+        cells=[i*ny+j for i in range(nx-1) for j in range(ny-1)]
+        faces=[[k,k+ny,k+ny+1,k,k+ny+1,k+1] for k in cells]
+        mesh=f'type="direct" dim="2" point="{vec(np.ravel(xy))}" element="{" ".join(map(str,np.ravel(faces)))}"'
     return f"""
-        <flexcomp name="towel" type="grid" dim="2" count="{nx} {ny} 1"
-                  spacing="{vec([L/(nx-1),W/(ny-1),.04])}" pos="{vec(center)}"
+        <flexcomp name="towel" {mesh} pos="{vec(center)}"
                   radius="{radius}" mass="{c.get('mass',.2)}" rgba=".08 .62 .58 1">
           <contact {extra}selfcollide="auto" friction="{friction} .002 .0001" condim="3"
               solref="{c.get('cloth_contact',.004)} 1" solimp=".95 .995 .001"/>

@@ -56,7 +56,7 @@ def carry(c):
     if c.get("arc"):
         # Follow a semicircle about the desired crease. Keep edge motion
         # tangent to the board during the final approach.
-        pivot=.48
+        pivot=c.get("crease",.48)
         arm=pivot-grip
         height=c["arc"]
         rows[3:6]=[[4.,pivot-arm*.68,z+height*.77,pitch*.55],
@@ -128,6 +128,10 @@ def build(c):
         b.equalities.append(f'<joint joint1="{tag}l" joint2="{tag}r" polycoef="0 1 0 0 0" solref=".003 1" solimp=".94 .99 .001"/>')
     b.bodies.extend((fixture(c,program.y),cloth.fabric(c)))
     xml=b.xml().replace('iterations="35"',f'jacobian="dense" solver="Newton" iterations="{c["iterations"]}"')
+    if c.get("solver"):
+        if c["solver"] not in ("Newton","CG") or c["jac"] not in ("dense","sparse"):
+            raise ValueError("unknown solver")
+        xml=xml.replace('solver="Newton"',f'solver="{c["solver"]}"').replace('jacobian="dense"',f'jacobian="{c["jac"]}"')
     m,v,xml=b.create(xml)
     return b,m,v,xml,program
 

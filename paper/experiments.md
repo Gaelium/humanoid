@@ -1692,3 +1692,27 @@ gate. Count missed activation, decisions, trips and early motion.
 Choose the lowest observed peak among all-perfect cells, breaking
 ties by shorter dwell. If none passes, consider the actuator's
 stiction before assuming better recognition is needed.
+
+### F14h · 2026-12-12 · flex cost and crest geometry
+
+The first four lower pivots left p95 height within 0.16 mm of each
+other and three lost the handle. A typical 7 × 5 complete attempt
+takes 300–520 s with concurrent work. Profile 500 ms of simulated
+rest, without playback or control changes, for 7 × 5 and 10 × 7.
+Compare dense and sparse Jacobians with Newton and CG, retaining
+contact, 2.5 ms timestep and 12 iterations. Measure elapsed time in
+the run record, constraint count and solver iterations. Require ≤25%
+strain, ≤3 mm rest displacement and a finite solve. Use the same
+motion and gates to compare any faster candidate solver before
+relying on it. A fast rest check alone proves no fold.
+
+In a separate first-crease search move the desired line from x = 480
+to 472.5 or 465 mm. Leave the far crease at 640 mm and outer dimensions
+unchanged. This shortens the tucked layer by 15 or 30 mm relative to
+the stationary third. Compare a fixed landing and the landing shortened
+by twice the crease shift, using the 172 mm arc. Include an identical
+uniform mesh using explicitly indexed triangles. Test the unswept
+first stage alone. The mesh alignment is favorable by construction.
+Keep all previous point-pair gates, and require a subsequent dense
+comparison with the full free hinged leaf. A change in topology is
+a model change, not evidence of physical compaction.
