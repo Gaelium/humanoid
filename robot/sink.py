@@ -106,7 +106,8 @@ def build(c):
         <geom name="ceramic" type="cylinder" size="{c['radius']} {c['thickness']/2}" euler="1.5707963268 0 0"
            mass="{c['mass']}" priority="3" condim="4" friction="{c['mu']} .002 .0001" rgba=".94 .73 .4 1"/>
       </body>""")
-    m,v,xml=b.create()
+    xml=b.xml().replace('impratio="8"',f'impratio="{c.get("impratio",8)}"')
+    m,v,xml=b.create(xml)
     return b,m,v,xml,path,when
 
 

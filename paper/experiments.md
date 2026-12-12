@@ -889,3 +889,25 @@ Change the location of the top pinch to +24 mm as in F8g and compare
 contact settings. Test the 2 × 2 × 2 × 2 grid with both discs, both
 frictions, both spring rates and both grips. Retain the exact first
 four cases with the additional metrics. Keep the original criteria.
+
+### F9c · 2026-12-12, distinguish contact drift from grip overload
+
+Under the low wet friction assumption, most of the observed relative
+motion is vertical and the maximum is near the end of the approach to
+the drain tray. MuJoCo documents slow motion under constant tangential
+load as a property of its regularized contact model. See
+[Preventing slip](https://mujoco.readthedocs.io/en/3.3.7/modeling.html#preventing-slip).
+Use elliptic cones throughout. Lift and hold, without brushing, for
+40 s at two integration periods (1 and 0.5 ms) and two friction-to-normal
+impedance ratios (8, 40). Keep nominal top pinch at +24 mm and the same
+plates, μ = 0.15. Measure motion from acquisition, late movement over 30 s
+and weakest normal load per pad. Add 600 g negative controls at μ = 0.06.
+Theoretical grip there is 4.32 N versus 5.89 N weight. Require the
+same 10 mm slip limit and actual support throughout. These are diagnostic
+holds, separate from task success.
+
+For full cycles at the original ratio, compare one and two down/up passes,
+at +24, +28 and +32 mm in both sizes. Also repeat two passes at +24 with
+ratio 40. Retain all coverage and peak gates. One pass halves brushing
+time. Check total qualified path per face. A more favorable solver
+result alone cannot establish physical grip. Keep all default tests.
