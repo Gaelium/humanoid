@@ -956,3 +956,18 @@ and additionally report the proportion above 90% for brushing and rinse.
 Deeper travel must leave both jaws and the palm clear. A higher proxy
 score says nothing about actual washing. Record the leading result and
 recheck on the finer timestep. Later add a valve interaction.
+
+### F9e · 2026-12-12, clean-tray height and self-closing valve
+
+All eight deeper passes at 43 and 38 mm hit the dry V tray with the
+forearm. Lower the empty dry tray and its support by 32 mm. Repeat all
+16 F9d cells, same brushes and wet grip, same guards. Compare clearance,
+≥90% per-face proxy coverage and actual seating. For the best travel
+test a separate spring-return rinse control pushed by the spare hand.
+The valve is a normally closed mechanical slider with 8 mm travel, 900
+N/m return spring and 0.2 N slide resistance. Flow requires ≥3 mm travel.
+The cycle must produce flow during ≥99% of rinse samples and release
+the button within one second of the end. Require ≤0.5 mm residual travel
+and a 15 N peak button force limit. A rinse cell cannot accrue dwell when
+the valve is closed. Check both masses and both friction values, then
+0.5 ms sensitivity. A colored fan represents geometry only.

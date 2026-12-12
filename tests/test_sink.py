@@ -42,3 +42,10 @@ class SinkTest(unittest.TestCase):
             path,when=sink.trajectory(c)
             speeds=np.diff(path.values[:,2])*1.875/np.diff(path.t)
             self.assertLessEqual(-min(speeds[2:]),.110001)
+
+    def test_tray_drop_moves_reference_and_support(self):
+        c=expand(json.loads((ROOT/"scenes/drytray.json").read_text()))[-1]
+        b,m,v,xml,path,when=sink.build(c)
+        self.assertAlmostEqual(sink.drain_tray(c)[2],.788)
+        self.assertAlmostEqual(path.at(when["release"])[0][2],.788+.24+.032)
+        self.assertAlmostEqual(m.geom("drybase").pos[2]+m.geom("drybase").size[2],.788-.042)

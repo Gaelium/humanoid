@@ -20,7 +20,12 @@ LENGTH = .123
 PAD_LIP = .019
 
 
+def drain_tray(c):
+    return CLEAN-[0,0,c.get("tray_drop",0.)]
+
+
 def trajectory(c):
+    dest=drain_tray(c)
     r=c["radius"]
     lip=c.get("lip",PAD_LIP)
     z=2*r+lip
@@ -49,18 +54,19 @@ def trajectory(c):
     move(3.05,RINSE+[0,0,z+.04],"drain")
     move(1.2,RINSE+[0,0,z+.04],"drain_end")
     move(1.8,[RINSE[0],0,lift])
-    move(3.2,[CLEAN[0],CLEAN[1],lift],"lower")
-    move(2.,CLEAN+[0,0,z])
-    move(.19,CLEAN+[0,0,z],"release")
-    move(.36,CLEAN+[0,0,z])
-    move(1.42,CLEAN+[0,0,z+.112])
-    move(.50,CLEAN+[0,0,z+.112])
+    move(3.2,[dest[0],dest[1],lift],"lower")
+    move(2.,dest+[0,0,z])
+    move(.19,dest+[0,0,z],"release")
+    move(.36,dest+[0,0,z])
+    move(1.42,dest+[0,0,z+.112])
+    move(.50,dest+[0,0,z+.112])
     return Path(rows),when
 
 
 def basin(c):
     # All wet-side furniture is stationary. The brush geoms alone slide outwards.
     parts=[]
+    h=(drain_tray(c)[2]-.042)/2
     for name,xyz,size in [
         ("basin",(.565,0,.493),(.31,.157,.012)),
         ("front",(.266,0,.649),(.011,.157,.144)),
@@ -68,7 +74,7 @@ def basin(c):
         ("near",(.565,-.149,.649),(.29,.008,.144)),
         ("far",(.565,.149,.649),(.29,.008,.144)),
         ("dirtybase",(.520,.28,.389),(.155,.121,.389)),
-        ("drybase",(.520,-.28,.389),(.155,.121,.389))]:
+        ("drybase",(.520,-.28,h),(.155,.121,h))]:
         parts.append(f'<geom type="box" name="{name}" pos="{vec(xyz)}" size="{vec(size)}" rgba=".35 .50 .57 1"/>')
     for side in (1,-1):
         name="rail"+str(side)
@@ -101,7 +107,7 @@ def build(c):
     for tag in "ab":
         b.equalities.append(f'<joint joint1="{tag}l" joint2="{tag}r" polycoef="0 1 0 0 0" solref=".003 1" solimp=".94 .99 .001"/>')
     xyz=DIRTY+[c.get("dx",0),c.get("dy",0),c["radius"]+.00025]
-    b.bodies.extend((basin(c),dish.saddle("dirty",DIRTY),dish.saddle("dry",CLEAN)))
+    b.bodies.extend((basin(c),dish.saddle("dirty",DIRTY),dish.saddle("dry",drain_tray(c))))
     b.bodies.append(f"""
       <body name="dish" pos="{vec(xyz)}">
         <freejoint name="plate"/>
@@ -276,7 +282,7 @@ def solve(c,row,capture=None):
         if stage=="Drain":
             peak_drain=max(peak_drain,abs(v.joint("plate").qvel[2]))
         if path.duration-.25<t:
-            delta=abs(xyz-CLEAN-[0,0,radius])
+            delta=abs(xyz-drain_tray(c)-[0,0,radius])
             clearance=np.linalg.norm(tcp-xyz)-radius
             gap+=int(not seated)
             mon.flag("placement",not seated or tilt>6 or np.any(delta>[.015,.008,.006]))
