@@ -3243,3 +3243,11 @@ paired inference, including kitchen controls. Reject boolean height
 inputs. Use the distinct key `palm_relief`, verify identical floor
 poses sampled at 200 Hz and repeat all 14 as `platefirst`. Update
 the unrun full scene in this commit before any full-batch attempt.
+
+### F17 paired recordings · 2026-12-12
+
+Repeat both F17g M configurations on 39067, the prior rim-contact
+case. Keep verified full originals and cut 32–39 s, or to the end
+of the stopped attempt. Mark both as layout checks on the older
+arm. Require equal original physics inputs, asset digests, flags
+and all original metrics before including the replay in a cut.
