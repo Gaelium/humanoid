@@ -219,3 +219,17 @@ from 8/15 to 15/15 including one shared failure. Show the shaft lean
 and head motion separately. These selected cases motivate a support,
 with the effect on previously unseen starts still open. Neither
 prepared storage nor this narrow route establishes household coverage.
+
+### F13f–h, j · 2026-12-12 · separating a short park from storage
+
+[Figure and evidence](../evidence/rail.md). With 0.65 rad permitted
+forward rotation and a rail, each mop route passed M and E on 100
+new starts. A scored 99/100 on level flooring and 93/100 on the
+lower-resistance bevel. All eight missed the final shape test twice.
+A selected follow-up without the robot found all six unbumped tools
+crossing 12° by 31.64 s, although the short-cycle physical tests had
+passed on the mop. A 2 mm heel gap retained them throughout 120 s.
+The smooth drag law can exaggerate creep. Show sensitivity to the
+regularization speed and require unpowered overnight tests. The stop
+added contact risk in motion. A 17 mm departure cleared all selected
+starts with a smaller park error. Mark the two changes as a package.

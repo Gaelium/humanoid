@@ -276,3 +276,22 @@ failed level mop A case, seed 12013. The [edit](../video/edit.md)
 and [local files and checksums](clips.json) include source IDs, modes,
 timecodes and replay instructions. These repeats add no independent
 cases. Next test the assisted geometry on previously unused starts.
+
+### F13f–h and F13j · storage, verification and departure
+
+[Full table](rail.md), [figure](figures/rail.svg), [fixture geometry](../design/stand.md).
+Run `python -m scripts.rail_report`. Level and bevel use 100 new
+starts per mode and different ranges of drag. Only the [36 selected
+retries](runs/mopseat.0000.jsonl) are matched to those starts.
+The [120 s stationary trials](configs/twomin.json) cover six selected
+tools with two fixtures and two impulses each. Figure B shows the
+no-impulse traces for 14057 and 18058 through 42 s. The [gap audit](runs/project.0000.jsonl)
+preserves both distance measures. Check trials 0 and 9.
+
+[Three recordings](configs/seatfilm.json) repeat the lower median
+observed peak head error, 12.886 mm, seed 14067, and both outcomes on
+14057. Compare `seatfilm-0001-fbde49bc` with `seatfilm-0002-ec79ba0a`
+at 39.5 s for the heel and shaft. World-space mark displacement is a
+scoring overlay. The controller estimates from the last depth frame.
+See [EDL](../video/edit.md) and [checksums](clips.json). The recordings
+do not add samples. The independent combined-fixture results are pending.

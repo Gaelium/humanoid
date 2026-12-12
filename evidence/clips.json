@@ -811,13 +811,70 @@
       "reel_in": 381.7,
       "reel_out": 387.55,
       "title": "A missing shaft"
+    },
+    {
+      "file": ".local/clips/seatfilm-0000.mp4",
+      "fps": 20,
+      "frames": 834,
+      "id": "seatfilm-0000-d23671b0",
+      "replay": false,
+      "seconds": 41.7,
+      "sha256": "fd5603f1a67f8ee262d92fc0f2cd80504bf004f0fdaf8b9a5ca2a5ba01bbfef6",
+      "trace": ".local/clips/seatfilm-0000.csv",
+      "trace_sha256": "e52f1661e191c760e3f4e46d58b6a037883688c74f3a803bd2669baee1df5c0b",
+      "asset_comparison": "identical",
+      "matched": "levelrail-0267-32943808",
+      "source_in": 23.0,
+      "source_out": 29.0,
+      "outcome": "pass",
+      "reel_in": 390.55,
+      "reel_out": 396.55,
+      "title": "A typical return"
+    },
+    {
+      "file": ".local/clips/seatfilm-0001.mp4",
+      "fps": 20,
+      "frames": 834,
+      "id": "seatfilm-0001-fbde49bc",
+      "replay": false,
+      "seconds": 41.7,
+      "sha256": "d39c27939b7292ef2fce28824eb8d1b72715ed02c662179d5fbc484f0c8c085f",
+      "trace": ".local/clips/seatfilm-0001.csv",
+      "trace_sha256": "f5e297379a3e51bef8e36b8dd2a6dc557b999a6572109c00dff7434f35c13aaa",
+      "asset_comparison": "identical",
+      "matched": "levelrail-0257-cab65442",
+      "source_in": 33.0,
+      "source_out": 41.7,
+      "outcome": "fail",
+      "reel_in": 399.55,
+      "reel_out": 408.25,
+      "title": "The head keeps moving"
+    },
+    {
+      "file": ".local/clips/seatfilm-0002.mp4",
+      "fps": 20,
+      "frames": 834,
+      "id": "seatfilm-0002-ec79ba0a",
+      "replay": false,
+      "seconds": 41.7,
+      "sha256": "7af25ebd45ee5636bd867718c941c27e4d1026f5ac7bd89ae2529ed9b26cdb2f",
+      "trace": ".local/clips/seatfilm-0002.csv",
+      "trace_sha256": "5c26a249d476f72e658a3e802b6632c2cd021da9bd1c13f2f94cb9e146ae2a85",
+      "asset_comparison": "identical",
+      "matched": "mopseat-0008-2231aec1",
+      "source_in": 33.0,
+      "source_out": 41.7,
+      "outcome": "pass",
+      "reel_in": 411.25,
+      "reel_out": 419.95,
+      "title": "Seat the head as well"
     }
   ],
   "reel": {
     "file": ".local/reel.mp4",
     "fps": 20,
-    "frames": 7751,
-    "seconds": 387.55,
-    "sha256": "122eb5fc19ae9f7326695bb0a7f5c63c57e2c27824f0319dc608b8270c12a9a8"
+    "frames": 8399,
+    "seconds": 419.95,
+    "sha256": "2ead91f3c89b794ca14dc00254d34f74d8654cec56a45d07fba623778dfdff3e"
   }
 }

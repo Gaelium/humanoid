@@ -160,3 +160,13 @@ and replay the shared failure with the checks below.
 python -m scripts.floor_eval
 python -m robot.run replay fallpair-0003-1f452581
 ```
+
+[Storage and clearance](evidence/rail.md) separate the last half
+second of the route from two minutes of supported storage. The setup
+drawings and material assumptions are still provisional.
+
+```sh
+source scripts/env.sh
+python -m scripts.rail_report
+python -m robot.run replay mopseat-0008-2231aec1
+```

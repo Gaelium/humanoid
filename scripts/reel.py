@@ -63,6 +63,9 @@ EDIT = [
     ("parkfilm",1,"Hold the shaft after release", "Same pose, 9.36 N drag and motion. A fixed rail limits forward tilt."),
     ("parkfilm",2,"A typical observed stroke", "Median head error selection, one of 100 camera-guided stick starts."),
     ("parkfilm",3,"A missing shaft", "The final image does not verify parking. Five of 100 level mop attempts failed."),
+    ("seatfilm",0,"A typical return", "99 of 100 observed level starts passed. This one has median peak path error."),
+    ("seatfilm",1,"The head keeps moving", "Seed 14057. The camera rejected the shaft twice as the head moved 20.75 mm."),
+    ("seatfilm",2,"Seat the head as well", "A rear stop and 17 mm departure reduced the final shift to 5.12 mm."),
 ]
 
 # Seconds of true-speed motion to include in the cut. Preserve full sources.
@@ -83,7 +86,8 @@ CUTS = {
     ("jawtruth",0):(28.5,32.), ("jawtruth",1):(28.5,32.),
     ("jawtruth",2):(0.,5.1), ("jawtruth",3):(0.,3.5),
     ("parkfilm",0):(33.,39.), ("parkfilm",1):(33.,39.),
-    ("parkfilm",2):(11.,17.), ("parkfilm",3):(32.8,38.65)
+    ("parkfilm",2):(11.,17.), ("parkfilm",3):(32.8,38.65),
+    ("seatfilm",0):(23.,29.), ("seatfilm",1):(33.,41.7), ("seatfilm",2):(33.,41.7)
 }
 
 

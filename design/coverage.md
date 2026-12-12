@@ -18,3 +18,12 @@ separate from bare tools. A stop, rescue or partial sequence is incomplete.
 | Separate and spread crumpled articles and mixed piles | pending | pending | pending | none |
 | Home navigation, storage, transitions, snag avoidance | pending | pending | pending | none |
 | Communications, overload, lift fault and protective stop | [F7](../evidence/stop.md) delay and single-brake failures remain | [Host fault gate](../evidence/link.md) tested, no MCU timing | pending | none |
+
+The [assisted storage experiment](../evidence/rail.md) recorded a
+separate 99/100 level and 93/100 beveled camera-guided mop cycles with
+rail support. All short M and E mop trials passed. In a longer screen
+the open rail alone failed on all six selected tools without an impulse.
+A rail plus rear stop passed those two-minute tests and 36 selected
+mop motions. The combined geometry requires two parking bays, clear
+access, rigid mounts and tool-specific setup. Fresh combined-geometry
+evaluation is underway. Do not infer overnight stability.

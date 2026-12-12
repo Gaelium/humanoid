@@ -49,6 +49,9 @@ No narration audio. Use the card text as draft narration.
 | 363.70–369.70 | parkfilm-0001-ecb97522 | 33.00–39.00 | pass | Same pose, 9.36 N drag and motion. A fixed rail limits forward tilt. |
 | 372.70–378.70 | parkfilm-0002-be4f4548 | 11.00–17.00 | pass | Median head error selection, one of 100 camera-guided stick starts. |
 | 381.70–387.55 | parkfilm-0003-3109c039 | 32.80–38.65 | fail | The final image does not verify parking. Five of 100 level mop attempts failed. |
+| 390.55–396.55 | seatfilm-0000-d23671b0 | 23.00–29.00 | pass | 99 of 100 observed level starts passed. This one has median peak path error. |
+| 399.55–408.25 | seatfilm-0001-fbde49bc | 33.00–41.70 | fail | Seed 14057. The camera rejected the shaft twice as the head moved 20.75 mm. |
+| 411.25–419.95 | seatfilm-0002-ec79ba0a | 33.00–41.70 | pass | A rear stop and 17 mm departure reduced the final shift to 5.12 mm. |
 
 See [local paths and digests](../evidence/clips.json). Regenerate individual clips
 with `python -m robot.run replay ID --capture` from the project root. Replays carry

@@ -60,3 +60,40 @@ python -m robot.run replay standfilm-0000-e53e9e56 --capture
 python -m robot.run replay moplevel-0006-bc0b7e28
 python -m scripts.stand_report
 ```
+
+## Free forward hinge and two-point storage
+
+The [new comparison](../evidence/rail.md) separates a pole rail from
+a low stop at the head. Keep the rear edge of the actual tool free as
+it tilts into use. This fixture sits in a reserved bay, clear of normal
+foot traffic. Both hands reach around the shaft without detaching the
+rail. Tool-specific height and depth settings remain installed. A mop
+and stick require two separate bays if they must be available together.
+
+Station origin is the parked head pivot projected on the floor. +x is
+the push direction. At angle 0.13 rad toward +x, choose a rail 24 mm
+in diameter midway between the hands along the shaft. Let that
+midpoint be s from the pivot and let r be shaft radius plus 12 mm.
+For a 63 mm high neck the rail center lies at
+`x = s sin(0.13) + r cos(0.13) + gap`,
+`z = 63 + s cos(0.13) − r sin(0.13)` in mm, with 0–3 mm setup gap.
+The rail centerline runs from y = −54 to +395 mm. The 34 mm square
+post is centered at y = 398 mm. The heel is a separate 18 × 42 × 28 mm
+stop with its base on the floor, centered at y = 0. Dimensions below
+assume flat rectangular heads and a 2 mm gap to the near face.
+
+| Nominal tool | Diameter mm | s mm | Rail x before gap mm | z mm | Heel x center mm |
+|---|---:|---:|---:|---:|---:|
+| Stick | 32 | 640 | 110.7 | 694.0 | −90 |
+| Mop | 23 | 760 | 121.8 | 813.5 | −71 |
+
+The motion adds 17 mm in front of the observed home while lowering,
+blends it out by the first reversal, then repeats it on approach before
+seating. Inspect the housing for flexible skirts, wheels, buttons or a
+swivel that would invalidate the assumed rear face. The projection
+test only compares the head box to the heel. The physics checks other
+contacts separately. The simulated rail and shoe are independently
+fixed to the world. A real base plate, wall attachment, adjustment
+locks, deflection, water exposure, toe clearance and lateral support
+need design and test. Do not leave the tool relying on the simulated
+fit. The passive fixture does not capture a pole falling away from it.

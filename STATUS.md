@@ -336,3 +336,27 @@ Current 0.655 GB, peak 0.673 GB, 79.345 GB normal and 99.345 GB soft
 room. Drive 316.8 GB free. .venv 0.456 GB, .local 0.164 GB, evidence
 0.023 GB, Git 0.010 GB. No cleanup. Three assisted batches reserve
 0.177 GB. F14 cloth and F15 counter tests are in progress.
+
+## M13b · changing the storage geometry
+
+The [rail series](evidence/rail.md) passed all M and E mop cases but
+only 99/100 level and 93/100 beveled A. Both images failed the shape
+check in each of the eight incomplete cycles. A separate 120 s test
+showed why a short reference pass was insufficient. With no impact,
+all six selected tools tipped beyond 12° in 2.06–31.64 s. The rail plus
+heel held within 2.03 mm on all twelve tests including bumps. A new
+17 mm departure and 2 mm stop gap passed 36/36 selected mop cases
+across the three modes. Fit to actual housings and breakaway friction
+remain unknown. [Two-bay geometry](design/stand.md).
+
+10,050 indexed records through the storage studies. 76 tests passed
+and the new stop replay matched every metric. The 300 bevel attempts
+ran at 0.28/s with peak worker 179.8 MiB. Three new originals with
+post-release head close-ups bring the [edit](video/edit.md) to 46
+and 419.95 s. Project 0.686 GB, peak 0.706 GB, normal room 79.314 GB,
+soft room 99.314 GB and drive free 316.78 GB. .venv 0.456 GB, .local
+0.183 GB, evidence 0.031 GB and Git 0.012 GB. No cleanup. Three new assisted
+groups reserve 0.177 GB. The level and beveled groups resumed after
+interruptions and now run sequentially. The first assisted vacuum
+comparison revealed a premature press. Test a lower, longer probe with
+contact verification and retain the original failure.

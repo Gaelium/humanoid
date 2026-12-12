@@ -184,3 +184,11 @@ through both pressure rails, valve and opposing fans, drain dwell
 and the entire final release. Label geometric rinse coverage and
 absence of actual water throughout. Show the worst face across the
 sample and a missed safety check if observed.
+
+The three F13f–j station originals are now captured. The inset changes
+from grip to head at upright. At 39.5 s in the last trial the yellow
+stop is just behind the head. Read mark displacement as world scoring.
+The final image is taken at 41.7 s. “The camera kept rejecting an
+apparently parked tool. Left alone, the head kept sliding until the
+handle fell. A low stop gave us somewhere to seat it.” Keep the
+two-minute test graph on screen with the stiction caveat.
