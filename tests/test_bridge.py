@@ -37,3 +37,26 @@ class Bridge(unittest.TestCase):
             if b.bridge:
                 pairs={frozenset(m.geom(i).name for i in p)for p in v.contact.geom}
                 self.assertIn(frozenset(("bpalm","bdrop")),pairs)
+
+    def test_pitch(self):
+        import mujoco as mj
+        from scripts.palm_relief import outboard
+        from robot.stand import build
+        before=expand(raised())
+        after=expand(outboard())
+        self.assertEqual(after,[dict(q,relief=True) for q in before])
+        self.assertEqual(len(expand(outboard(True))),14)
+        for k in (0,9,15,60):
+            a,m,v,*_=build(before[k])
+            b,n,q,*_=build(after[k])
+            self.assertAlmostEqual(n.body_mass.sum(),m.body_mass.sum(),places=10)
+            for arm,model,data in ((a,m,v),(b,n,q)):
+                data.joint("bpitch").qpos[0]=-.55
+                mj.mj_forward(model,data)
+                d=Sweep(arm,model,data)
+                d.observe(.1)
+                gap=d.result["bdrop-bpalm"]["mm"]
+                if arm.relief:
+                    self.assertAlmostEqual(gap,40*np.cos(.55)-16*np.sin(.55)-18,places=3)
+                else:
+                    self.assertLess(gap,-7.)

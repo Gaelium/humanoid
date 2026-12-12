@@ -13,9 +13,11 @@ def fore(tag,length,mass,height,metal):
           <geom type="capsule" name="{tag}drop" fromto="{length} 0 0 {length} 0 {height}" size=".018" mass=".09" rgba="{metal}"/>"""
 
 
-def palm(tag,mass,height,slider,inspect,paint,metal):
+def palm(tag,mass,height,slider,inspect,paint,metal,relief=False):
     distal=.051 if slider else .063
-    front=.029 if height else -.001
+    if relief and not height:
+        raise ValueError("Relief requires a drop wrist")
+    front=.040 if relief else .029 if height else -.001
     # At fixed mass, replace the inboard rectangular volume by a short spindle.
     width,center=(distal-front)*.5,(distal+front)*.5
     main_mass=mass-(.120 if slider else 0.)-(.075 if height else 0.)
@@ -25,8 +27,12 @@ def palm(tag,mass,height,slider,inspect,paint,metal):
         dims=(f"{width:.6g}",f"{center:.6g}")
     main=(f'<geom type="box" name="{tag}palm" size="{dims[0]} .080 .028" '
           f'pos="{dims[1]} 0 0" mass="{main_mass}" rgba="{paint}"/>')
+    if relief:
+        main=(f'<geom type="box" name="{tag}palm" size="{dims[0]} .080 .022" '
+              f'pos="{dims[1]} 0 -.006" mass="{main_mass}" rgba="{paint}"/>')
     if height:
-        main+=f'<geom type="cylinder" name="{tag}spindle" fromto="0 0 0 .029 0 0" size=".016" mass=".075" rgba="{metal}"/>'
+        length=".040" if relief else ".029"
+        main+=f'<geom type="cylinder" name="{tag}spindle" fromto="0 0 0 {length} 0 0" size=".016" mass=".075" rgba="{metal}"/>'
     elif inspect:
         # Same distal 29–51 or 29–63 mm interval, never a substitute collision volume.
         main+=(f'<geom type="box" name="{tag}distal" size="{(distal-.029)*.5} .080 .028" '

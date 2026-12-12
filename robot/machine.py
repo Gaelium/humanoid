@@ -102,6 +102,7 @@ class Build:
         self.centers = {}
         self.bridge=0.
         self.sweep=False
+        self.relief=False
         self.pairs=[]
         self.bodies, self.act, self.sensors = [], [], []
         self.equalities = []
@@ -148,6 +149,7 @@ class Build:
         self.finger_friction=c.get("slide_friction",".28")
         self.centers=c.get("center_guides",{})
         self.bridge=c.get("bridge",0.)
+        self.relief=c.get("relief",False)
         self.sweep=bool(self.bridge or c.get("wrist_check"))
         for tag,g in self.centers.items():
             if tag not in ("a","b") or not (0.<g["stroke"]<=.004 and g["spring"]>0.
@@ -198,7 +200,7 @@ class Build:
         guide=self.centers.get(tag)
         from .bridge import palm,fore
         shaft=fore(tag,L,d.fore_kg,self.bridge,METAL)
-        core=palm(tag,d.palm_kg,self.bridge,guide,self.sweep,paint,METAL)
+        core=palm(tag,d.palm_kg,self.bridge,guide,self.sweep,paint,METAL,self.relief)
         if self.bridge:
             for piece in ("fore","riser","drop"):
                 self.pairs.append(f'<pair geom1="{tag}{piece}" geom2="{tag}palm" '

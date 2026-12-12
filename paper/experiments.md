@@ -3181,3 +3181,20 @@ Require all 60 routes on a setting before a fresh common evaluation.
 Use downward parking as a separate control on the old layout
 for the first M counter, load, unload and wash starts. No start
 with a known overlap can be called qualified.
+
+### F28b · 2026-12-12 · wrist pitch at floor-tool reversal
+
+The first moving F28a arm events were at the drop, now on floor
+routes. The rectangular rear top corner at nominal −0.55 rad has
+only 10.1 mm radial clearance from the post center, less than its
+18 mm radius. Retain pivot, working face, guide, mass, actuation
+and commands. Use a 40 mm spindle ending in a backplate extending
+from −28 to +16 mm and the same outer 51 or 63 mm plane. The
+corner projection is now 25.7 mm, to be checked dynamically. Its
+11 mm structural thickness on the guided wrist and the joint
+internals need a packaging study. Count the cylinder as part of
+the rotary joint envelope only. Do not thin the slider or shrink
+the pads. Compare first M from each of seven routes on each guide
+setting, then all 120 F28a inputs under unchanged limits, retaining
+pilot duplicates as such. Record signed closest points and reaction
+loads. Do not carry old success rates to these revisions.
