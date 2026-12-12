@@ -33,6 +33,21 @@ class Gallery:
             self.signals=self.hand.signals[self.seen:clock].numpy()
         self.seen=clock
         loads=self.signals.reshape(-1,2,2).min(axis=2).mean(axis=0)
+        if c["model"]=="stack":
+            moving=self.signals[:,4:].reshape(-1,2,2).min(axis=2).mean(axis=0) if clock else [0.,0.]
+            receiver=x[:score.n]
+            top=x[score.n:]
+            delta=np.linalg.norm(score.weights@(top[:,:2]-receiver[:,:2]))*1000
+            low=1000*(top[:,2].min()-c["radius"])
+            phase=("Gather" if t<1.87 else "Lift" if t<w["carry"] else "Carry" if t<w["crest"] else
+                   "Lay down" if t<w["release"] else "Let go" if t<w["retreat"] else "Withdraw")
+            vals=dict(first=moving[0],second=moving[1],gap=low,delta=delta)
+            fields=[("Far pair, min","first","N",None),("Near pair, min","second","N",None),
+                    ("Lowest point","gap","mm",None),("Center gap","delta","mm",None)]
+            if c.get("hover"):
+                phase="Hover control"
+            self.capture.composite(images,wall,vals,fields,c["carry"].title()+"  /  "+phase)
+            return
         hem=x[:score.ny]
         far=x[-score.ny:]
         err=np.median(np.linalg.norm(hem[:,:2]-far[:,:2],axis=1))*1000

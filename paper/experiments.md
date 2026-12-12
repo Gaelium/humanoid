@@ -3464,3 +3464,40 @@ valve approach. With identical times, an approach at 271 mm
 predicts 7.97 mm. Repeat M for both hands with only this waypoint
 changed. Test the actual dynamic pose against a 5 mm mast margin.
 Measure all complete trials, including failures, before promotion.
+
+## F31a · 2026-12-12 · a second free article under a released stack
+
+Test stacking independently from folding. On the same bare
+600 × 800 mm support, place two separate flat 160 × 280 mm
+rectangles at x = ±95 mm. Both start 0.35 mm above nominal
+contact, neither fixed. Use separate material coordinates,
+inter-piece vertex-face and edge-edge contacts and two empty
+hands centered at ±84 mm. Move the negative-x sheet over the
+positive-x sheet. Never replace either state. This is a partial
+stacking task with known poses, neither a fold nor an entire
+chore. Compare a no-touch control with two strategies. Pinch
+the middle, lift 129 mm and center above the receiver, or pinch
+1 mm from the forward edge, lift 194 mm, carry it past the
+receiver's near edge, then progressively lay it across the
+surface. Compare 44 mm locked, driven roller, 104 mm R8 and the
+stepped R8. Keep identical dry friction and constitutive priors,
+10 mm material pitch, second-order contact subdivision, 48 kHz
+and 88 N s/m closure damping. Include all gate failures.
+
+Screen reference reach and speed as in F24 with the F30 palm
+offset. Keep all solver and loaded speed checks, measured
+hold and carry occupancy ≥90% for each pair, no 60 ms loss,
+early grip motion ≤12 mm, lift the entire moving sheet ≥10 mm
+above support throughout a 300 ms dwell, no direct grip on
+the receiving article above 0.05 N, measured clearance ≥80 mm
+and last 500 ms touch ≤0.001 N. Require lower article maximum
+rise ≤8 mm and mass-center motion ≤10 mm, final upper center
+error ≤15 mm, pointwise p90 registration ≤30 mm, each coverage
+≥90%, intersection over union ≥70%, ≥80% nominal common area,
+and upper sheet above the lower by ≥1.5 mm on ≥97% of overlapping
+area. Compare exact linear height raster tests at 1 and 0.5 mm
+pitch, with ≤1 percentage point change in all area fractions.
+Height variation ≤20 mm, p95 final speed ≤50 mm/s. Keep the
+passive trial outside active counts and require no touch or
+spontaneous overlap. Plot all overlap, order and lower drift
+measurements. No reliability inference from these nine starts.
