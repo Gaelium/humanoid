@@ -26,6 +26,8 @@ def fixture(c,y):
     if c.get("fence"):
         fence=c["fence"]
         static+=f'<geom name="fence" type="box" size=".23 .006 {fence/2}" pos=".645 -.20 {H+fence/2}" rgba="{DARK}"/>'
+    panel_mu=c.get("panel_mu",.55)
+    priority='priority="1"' if "panel_mu" in c else ""
     static+=f"""
       <geom name="lower" type="box" pos=".645 -.132 {H-.006}" size=".235 .1315 .006"
             rgba=".66 .55 .43 1" friction="{c.get('liner',.55)} .003 .0001"/>
@@ -33,7 +35,7 @@ def fixture(c,y):
         <joint name="fold" type="hinge" axis="1 0 0" range="0 3.075"
                solreflimit=".006 1" damping=".036" frictionloss=".026"/>
         <geom type="box" name="panel" mass="{c.get('panel_mass',.32)}" size=".235 .1315 .006"
-              pos="0 .132 {-axis-.006}" friction=".55 .003 .0001" rgba=".53 .67 .63 1"/>
+              pos="0 .132 {-axis-.006}" {priority} friction="{panel_mu} .003 .0001" rgba=".53 .67 .63 1"/>
         <geom type="box" name="bracket" mass=".035" size=".017 .021 .012"
               pos="-.222 .269 {-axis-.006}" rgba="{DARK}"/>
         <body name="pin" pos="{hx-HINGE_X} {HANDLE_Y} {-axis-.006}">
@@ -231,7 +233,7 @@ def solve(c,row,capture=None):
         if s.top<=t<s.top+.55:
             mon.flag("angle",abs(angle-c["extent"])>.05)
         if i%round(1./b.dt)==0:
-            if s.press and s.start<=t<=s.home and round(t)%2==0:
+            if s.start<=t<=s.home and round(t)%2==0:
                 profile=pts.reshape(nx,ny,3)[[1,nx-2],:,1:]-[0,H]
                 profiles.append([round(t),np.rint(profile*1000).astype(int).tolist()])
             history.append([round(t,1),round(angle,3),round(drift*1000,2),len(handle_contact),

@@ -107,3 +107,14 @@ The mop return and seam comparison are separate original runs. Show
 that a 40 mm bevel changes the floor. The first assembled cut now
 contains 33 originals. A shorter summary needs aggregate counts beside
 the scenes, the later board changes, pricing and validation limits.
+
+## F11–12 planned shots · 2026-12-12
+
+* Cross fold from the same start. Watch whether the bottom layer stays
+  in place as the arm rotates the panel. Show the reset and open hands,
+  include the negative result if the edge rides over the fence.
+* Switch to the camera's actual depth image during registration, then
+  compare M, E and A at the same stick and mop starts. Separate the
+  external simulation view from the measurements available to A. Show
+  a failed verification alongside the corresponding ground truth. Label
+  calibrated station, retries, no debris and no actual powered tool.

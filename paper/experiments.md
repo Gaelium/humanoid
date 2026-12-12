@@ -1125,3 +1125,44 @@ and without the 22 mm backstop. Retain release and alignment gates.
 Require both pressing fingers to establish contact at some point in the
 first 1.5 rad and peak measured pressing load below 25 N. Log profile
 points near the two hands. This is a development test on coarse mesh.
+
+## F12a · 2026-12-12 · floor station registration and execution
+
+Use a single fixed, calibrated depth camera per prepared workstation.
+The free camera can move between stations during supervised setup. No
+second camera or instrumented tool. The controller gets metric depth
+only, no geom IDs, colors, poses or hidden masks. Test before pickup and
+after release, plus contact checks between them. Fit a cylinder of known
+diameter to the visible shaft and use the orientation of the planar
+head to check the parked tool. Reject undersampled or inconsistent fits.
+Allow one re-observation before acquisition or after release. Record every
+retry separately. Give up on poor confidence within the trial budget.
+Test with the sensor blind, wrong fixture placement, and switches missed.
+Sample the empty-hand scene first over ±15 mm horizontal displacement
+and ±2° heading. Plot translation and heading errors against the final
+30 mm and 10° limits. No fitting to the evaluation cases.
+
+Keep F10's complete free-standing sequences and all success conditions
+including descent and stroke duty. M gets calibrated initial station pose
+and the existing reference with finite actuator dynamics. E receives the
+same reference, encoder-based gravity and odometry, calibration residuals,
+command delay and loss. A adds initial registration and final verification
+from depth, with exactly the same low-level loop as E. Use three matched
+modes per seed. No assistance during the cycle. Compare raw outcomes
+including aborts, actual and indicated faults, control timing, tracking,
+stance, tool slip, completion and retries. Investigate changed outcomes
+on the privileged twins. Test a small disclosed development grid first.
+Freeze the exact bounds and seeds in a new section before holdouts.
+
+## F11e · 2026-12-12 · sliding panel and hinge height
+
+All eight F11d efforts lost pin contact. The press held the lower median
+shift to 11.9–22.7 mm but an edge arched across the panel. During a
+diagnostic rerun the left finger stem hit the forearm after the pin
+slipped. Test an unpressed 1.1 friction receiving liner with panel
+friction 0.55 or 0.13, matched contact priority, 6/19/34 mm pivot height,
+no fence. Hold all previous alignment and load limits. Use 7 × 5 and
+9 × 7 at 2.5 ms. Inspect the moving and final sections at both resolutions.
+Count every integration including solver and speed failures. This tests
+whether the imposed bend or layer slip is limiting. No claim that a
+given surface attains the modeled friction or that the mesh has converged.
