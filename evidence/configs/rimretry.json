@@ -1,0 +1,166 @@
+{
+  "batch": "rimretry",
+  "code_sha256": "ad0bcce4417faca994c296415d2b781d20afe086f2004c81ff8071e2bbc2a4dd",
+  "environment": {
+    "lock": "2dc477df532886c63efe9698d10e840c9a8512123063e69a06f7919c71590c9c",
+    "mujoco": "3.3.7",
+    "numpy": "2.2.6",
+    "platform": "x86_64",
+    "python": "3.10.12"
+  },
+  "grid_order": [
+    "mode"
+  ],
+  "revision": "d8d312f7747c4fa96301610f8628c4b0aef7e03d",
+  "schema": 3,
+  "settings": {
+    "cases": [
+      {
+        "drag": 0.2669948,
+        "dx": 0.0039332,
+        "dy": 0.0027354,
+        "gap": 0.0039365,
+        "mass": 0.6,
+        "mu": 0.2638454,
+        "radius": 0.12,
+        "seed": 39067,
+        "slider_scale": 0.4887229,
+        "spring": 677.5030923,
+        "station_check": true,
+        "thickness": 0.012
+      },
+      {
+        "drag": 0.2669948,
+        "dx": 0.0039332,
+        "dy": 0.0027354,
+        "gap": 0.0039365,
+        "mass": 0.6,
+        "mu": 0.2638454,
+        "radius": 0.12,
+        "rail_shift": 0.028,
+        "rinse_shift": 0.017,
+        "seed": 39067,
+        "slider_scale": 0.4887229,
+        "spring": 677.5030923,
+        "station_check": true,
+        "thickness": 0.012
+      },
+      {
+        "drag": 0.1808533,
+        "dx": 0.0038519,
+        "dy": 0.0005256,
+        "gap": 0.0043606,
+        "mass": 0.25,
+        "mu": 0.2388885,
+        "radius": 0.11,
+        "seed": 39000,
+        "slider_scale": 0.4760121,
+        "spring": 668.3568611,
+        "station_check": true,
+        "thickness": 0.01
+      },
+      {
+        "drag": 0.1808533,
+        "dx": 0.0038519,
+        "dy": 0.0005256,
+        "gap": 0.0043606,
+        "mass": 0.25,
+        "mu": 0.2388885,
+        "radius": 0.11,
+        "rail_shift": 0.028,
+        "rinse_shift": 0.017,
+        "seed": 39000,
+        "slider_scale": 0.4760121,
+        "spring": 668.3568611,
+        "station_check": true,
+        "thickness": 0.01
+      },
+      {
+        "drag": 0.2641205,
+        "dx": -0.0023139,
+        "dy": 0.000953,
+        "gap": 0.0037341,
+        "mass": 0.6,
+        "mu": 0.2725178,
+        "radius": 0.12,
+        "seed": 39001,
+        "slider_scale": 0.4277929,
+        "spring": 660.0930795,
+        "station_check": true,
+        "thickness": 0.012
+      },
+      {
+        "drag": 0.2641205,
+        "dx": -0.0023139,
+        "dy": 0.000953,
+        "gap": 0.0037341,
+        "mass": 0.6,
+        "mu": 0.2725178,
+        "radius": 0.12,
+        "rail_shift": 0.028,
+        "rinse_shift": 0.017,
+        "seed": 39001,
+        "slider_scale": 0.4277929,
+        "spring": 660.0930795,
+        "station_check": true,
+        "thickness": 0.012
+      },
+      {
+        "drag": 0.2046885,
+        "dx": -0.0017006,
+        "dy": -0.00074,
+        "gap": 0.0038777,
+        "mass": 0.25,
+        "mu": 0.1762754,
+        "radius": 0.11,
+        "seed": 39002,
+        "slider_scale": 0.4819716,
+        "spring": 698.6383269,
+        "station_check": true,
+        "thickness": 0.01
+      },
+      {
+        "drag": 0.2046885,
+        "dx": -0.0017006,
+        "dy": -0.00074,
+        "gap": 0.0038777,
+        "mass": 0.25,
+        "mu": 0.1762754,
+        "radius": 0.11,
+        "rail_shift": 0.028,
+        "rinse_shift": 0.017,
+        "seed": 39002,
+        "slider_scale": 0.4819716,
+        "spring": 698.6383269,
+        "station_check": true,
+        "thickness": 0.01
+      }
+    ],
+    "common": {
+      "brush_record": true,
+      "cycles": 2,
+      "descent": 0.1,
+      "design": "belt",
+      "dt": 0.001,
+      "inspect": true,
+      "instrument": true,
+      "lip": 0.032,
+      "model": "sink",
+      "sidebar": true,
+      "start_label": "Single disc, brush insert and two V trays, valve off",
+      "task": "sink",
+      "top_gap": 0.038,
+      "tray_drop": 0.032,
+      "valve": true,
+      "variation": true
+    },
+    "grid": {
+      "mode": [
+        "M",
+        "E",
+        "A"
+      ]
+    },
+    "replaces": "rimspace"
+  }
+}

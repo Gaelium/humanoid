@@ -558,3 +558,28 @@ passed. Snapshot and peak 5.117 GB, normal room 74.883 GB, soft
 room 94.883 GB, 312.31 GB free on disk. .local 4.576 GB, .venv
 0.456 GB, evidence 0.052 GB and Git 0.026 GB. No cleanup. Next
 drop batch 2.051 GB and six recordings 0.291 GB reserved at launch.
+
+## M17f–h · sink margin under a wet-grip prior
+
+[Layout and force study](evidence/basin.md). The lighter brush
+fixed the load screen and exposed a front-wall collision, two
+failures among 300 simulations. Relocate rinse by 17 mm and rails
+by 28 mm. With the new 8 mm clearance check the moved cell passed
+100/100 per mode on different paired starts. Smallest gap 14.67 mm,
+max brush load 12.64 N. No water or measured wet friction. Preserve
+the older arm results for station layout. New swept checks find
+parent interference that blocks a whole-machine claim.
+
+The corrected wrist pilot cleared all fourteen starts after a
+configuration error in the first pilot. Both batches are retained.
+The full comparison and unsupported overlapping cloth runs are
+underway. The immediate objective is a common tool, dish and
+laundry grip. Keep the operator and physical build gates closed.
+
+15,949 indexed attempts, 129 CPU tests and 14 isolated checks
+passed. The prior valve-off original at 29.20 s agrees with its
+record. Storage 5.449 GB including concurrent work, peak 5.449 GB.
+Normal room 74.551 GB, soft room 94.551 GB, disk free 310.54 GB.
+.local 4.902 GB, .venv 0.456 GB, evidence 0.056 GB, Git 0.027 GB.
+No cleanup. Next paired recording reserves 0.131 GB. Each of
+the next two device studies reserves 2.051 GB separately.

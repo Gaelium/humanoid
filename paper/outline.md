@@ -366,3 +366,15 @@ control also failed. Retain the broad backing and measure contact
 distribution. Compare the width result with an unpowered handle
 and a plastic disc, including torque about the pad normal. Require
 the same physical nose to pass cloth release and rigid transport.
+
+### Sink station geometry
+
+The [second sink study](../evidence/basin.md) isolated the front
+rim from the brushes. One 240 mm disc contacted the rim despite
+acceptable brush force. Moving the rinse station back by 17 mm
+and the brushes an additional 11 mm left at least 14.67 mm to
+any measured obstacle on 100 new matched inputs per mode.
+These runs used the previous fixed hand. A subsequent swept
+housing test exposed an adjacent-link collision, limiting these
+results to fixture design. Keep brush exposure, placement and
+simulated valve operation separate from actual washing.

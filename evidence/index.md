@@ -428,3 +428,14 @@ and 135 width controls. Reproduce with `python -m scripts.patch_report`.
 The shot selection is [registered separately](../scenes/patchfilm.json).
 The full-width compound pad remains provisional pending real
 contact measurements and the common-palm regression.
+
+### M17f–h · clearance in the wash cell
+
+[Sink layout](basin.md), [paired plot](figures/basin.svg) and
+[624 completed trials](basin.csv) link to washmass, rimretry and
+rimgate. Rebuild with `python -m scripts.basin_report`. The table
+of sources also retains all eight interrupted records, including
+three in rimspace before correction. Case 0 of rimretry touched
+the front at 35.120 s. Case 1 repeated the same input with both
+stations displaced. Historical rectangular wrist. Use for layout
+and failure analysis. No physical rinse evidence.

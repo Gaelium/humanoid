@@ -391,3 +391,14 @@ the 4.72–4.82 s probe window on 41066 and the full return after
 the revision. Disclose the switch to a 1.07 N command as well as
 the passive spring. Missing shots include actual pad imprints,
 disc margin and passive stop loads.
+
+### F17f–h · a disc has to clear both stations
+
+Use the previous [valve-off control](../evidence/kitchen-views.json)
+at 29.20 s only to establish the rinse approach. Mark it as a
+different fault. For seed 39067 M run the original and moved
+stations side by side around 35.12 s and show the front gap
+changing from −0.21 to 16.83 mm. “Moving the rinse target alone
+would leave the brushes in the way.” Label a plastic disc
+and manual tray start. Inset the [fresh distribution](../evidence/figures/basin.svg).
+Missing shots include actual water and a physical clearance gauge.

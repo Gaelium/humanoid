@@ -52,3 +52,10 @@ the wash control failed six times. At 44 mm every selected dish
 route failed. At full width both mesh-only models lost cleaning
 grasps. Require physical grip support and the same assembled
 palm for a joint hardware claim.
+
+[Sink positions](../evidence/basin.md) now screen for clearance
+from both rims and from the idle brush during rinsing. The moved
+installation cleared 100 starts per mode on 220 and 240 mm discs
+with the previous fixed hand. The swept wrist test invalidates
+using those runs as whole-machine clearance evidence. Preserve
+the 17 and 28 mm displacements on the common gripper regression.
