@@ -103,3 +103,16 @@ class SinkTest(unittest.TestCase):
         seen,errors=sink.observe(sensor,m,v,sink.DIRTY,sink.drain_tray(c))
         self.assertIsNone(seen)
         self.assertEqual(errors,["occupied","occupied"])
+
+    def test_impact_is_not_suppressed_by_sample_rate(self):
+        loads=np.zeros((30,2))
+        loads[4:6,1]=18.
+        u=sink.brush_transient(loads,.0005)
+        np.testing.assert_allclose(u["brush_hot_ms"],[0.,1.])
+        np.testing.assert_allclose(u["brush_over_Ns"],[0.,.003])
+        np.testing.assert_allclose(u["brush_window_N"],[0.,3.6])
+        c=expand(json.loads((ROOT/"scenes/washview.json").read_text()))[117]
+        _,m,v,*_=sink.build(dict(c,slider_scale=.46,bristle_s=.009))
+        self.assertAlmostEqual(m.body("rail1").mass[0],.111*.46)
+        self.assertAlmostEqual(m.geom("rail1").solref[0],.009)
+        self.assertAlmostEqual(m.geom("ceramic").solref[0],.005)

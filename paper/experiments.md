@@ -2618,3 +2618,26 @@ the slower closing profile and two layers, both locations and
 shapes, 16 attempts. Plot surface motion, force and patch displacement
 on the same cases including failures. Check solver and load limits
 before any downselection. These are engineering screens.
+
+### F17d · 2026-12-12 · first brush contact
+
+On 38017 the front brush exceeded 15 N at 11.716 s in E and
+11.715 s in A. The corresponding M case cleared the gate at
+13.679 N. E sampled at control rate would miss that violation.
+Repeat 38017 at 1 ms and 0.5 ms, M, E and A, on the same F17c
+revision of the design. Use a full factorial of time step and mode
+with six alternatives. Preserve nominal motion and hardware as
+control. Reduce spring rate by 25%, reduce descent reference from
+100 to 80 mm/s, reduce the moving brush and slider mass to 46%,
+change the brush-only normal contact time constant from 5 to 9 ms
+or reduce both mass and spring rate. No change in electronics or
+camera. The contact constant tests sensitivity to unmeasured
+bristle compliance, which cannot be assumed achievable by tuning
+a simulator. Report both rail peaks and times, peak 5 ms average,
+duration and impulse above threshold, wash coverage, cycle time
+and full F17c gate results including 15 N at the integration rate.
+Keep stops and compare by mode across time scales. At the peak
+record rail extension, rail velocity, plate lateral offset and
+vertical velocity after the integration step, in mm and mm/s.
+Select a candidate independently of the holdout and retest both
+disc sizes before relying on it.

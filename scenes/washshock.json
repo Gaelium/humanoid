@@ -1,0 +1,115 @@
+{
+  "common": {
+    "model": "sink",
+    "design": "belt",
+    "task": "sink",
+    "start_label": "Single disc, brush insert and two V trays, valve off",
+    "lip": 0.032,
+    "descent": 0.1,
+    "cycles": 2,
+    "tray_drop": 0.032,
+    "top_gap": 0.038,
+    "valve": true,
+    "sidebar": true,
+    "dt": 0.001,
+    "inspect": true,
+    "instrument": true,
+    "variation": true,
+    "brush_record": true
+  },
+  "cases": [
+    {
+      "seed": 38017,
+      "radius": 0.12,
+      "thickness": 0.012,
+      "mass": 0.6,
+      "spring": 709.3727815,
+      "drag": 0.2847016,
+      "gap": 0.0036828,
+      "mu": 0.2331265,
+      "dx": -0.0037002,
+      "dy": 0.001601,
+      "option": 0
+    },
+    {
+      "seed": 38017,
+      "radius": 0.12,
+      "thickness": 0.012,
+      "mass": 0.6,
+      "spring": 532.0295861,
+      "drag": 0.2847016,
+      "gap": 0.0036828,
+      "mu": 0.2331265,
+      "dx": -0.0037002,
+      "dy": 0.001601,
+      "option": 1
+    },
+    {
+      "seed": 38017,
+      "radius": 0.12,
+      "thickness": 0.012,
+      "mass": 0.6,
+      "spring": 709.3727815,
+      "drag": 0.2847016,
+      "gap": 0.0036828,
+      "mu": 0.2331265,
+      "dx": -0.0037002,
+      "dy": 0.001601,
+      "option": 2,
+      "descent": 0.08
+    },
+    {
+      "seed": 38017,
+      "radius": 0.12,
+      "thickness": 0.012,
+      "mass": 0.6,
+      "spring": 709.3727815,
+      "drag": 0.2847016,
+      "gap": 0.0036828,
+      "mu": 0.2331265,
+      "dx": -0.0037002,
+      "dy": 0.001601,
+      "option": 3,
+      "slider_scale": 0.46
+    },
+    {
+      "seed": 38017,
+      "radius": 0.12,
+      "thickness": 0.012,
+      "mass": 0.6,
+      "spring": 709.3727815,
+      "drag": 0.2847016,
+      "gap": 0.0036828,
+      "mu": 0.2331265,
+      "dx": -0.0037002,
+      "dy": 0.001601,
+      "option": 4,
+      "bristle_s": 0.009
+    },
+    {
+      "seed": 38017,
+      "radius": 0.12,
+      "thickness": 0.012,
+      "mass": 0.6,
+      "spring": 532.0295861,
+      "drag": 0.2847016,
+      "gap": 0.0036828,
+      "mu": 0.2331265,
+      "dx": -0.0037002,
+      "dy": 0.001601,
+      "option": 5,
+      "slider_scale": 0.46
+    }
+  ],
+  "grid": {
+    "dt": [
+      0.001,
+      0.0005
+    ],
+    "mode": [
+      "M",
+      "E",
+      "A"
+    ]
+  }
+}

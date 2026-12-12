@@ -87,14 +87,16 @@ def basin(c):
         gap=c.get("gap",.004)
         face=side*(BRUSH_RADIUS+gap/2)
         rate=c.get("spring",700.)
+        scale=c.get("slider_scale",1.)
+        local=f' solref="{c["bristle_s"]} 1"' if "bristle_s" in c else ""
         parts.append(f"""
           <body name="{name}" pos="{vec(RAIL+[0,face,0])}">
             <joint name="{name}" type="slide" axis="0 {side} 0" range="0 .032"
                    stiffness="{rate}" damping="4" frictionloss=".04"/>
-            <geom name="{name}" type="capsule" size="{BRUSH_RADIUS}" mass=".073"
+            <geom name="{name}" type="capsule" size="{BRUSH_RADIUS}" mass="{.073*scale}"{local}
                   fromto="{-LENGTH} 0 0 {LENGTH} 0 0" priority="4"
                   friction="{c.get('drag',.24)} .0004 .0001" condim="3" rgba=".12 .65 .58 1"/>
-            <geom name="slider{side}" type="box" size=".125 .006 .011" mass=".038"
+            <geom name="slider{side}" type="box" size=".125 .006 .011" mass="{.038*scale}"
                   pos="0 {side*.018} 0" rgba="{DARK}"/>
           </body>
           <geom name="mount{side}" type="box" size=".135 .029 .020" pos=".665 {side*.111} .78" rgba="{METAL}"/>
@@ -290,6 +292,12 @@ def solve(c,row,capture=None):
     peaks=np.zeros(2)
     fast=np.zeros(2)
     peak_t=np.zeros(2)
+    record=c.get("brush_record",False)
+    if record:
+        history=np.zeros((round(path.duration/b.dt),2))
+        strike=np.zeros((2,4))
+        rails=[v.joint(f"rail{k}") for k in (1,-1)]
+        object_joint=v.joint("plate")
     relative=np.zeros(3)
     slip_at=0.
     slip_pose=np.zeros(3)
@@ -360,6 +368,10 @@ def solve(c,row,capture=None):
                         button_load+=wrench[0]
             peak_button=max(peak_button,button_load)
         loads=brush_forces()
+        if record:
+            history[i]=loads
+            for k in np.where(loads>fast)[0]:
+                strike[k]=[rails[k].qpos[0],rails[k].qvel[0],object_joint.qpos[1],object_joint.qvel[2]]
         peak_t[loads>fast]=t
         fast=np.maximum(fast,loads)
         if i%n:
@@ -441,6 +453,8 @@ def solve(c,row,capture=None):
                           rinse=covered*100,slip=slip*1000,x=xyz[0],y=xyz[1],z=xyz[2]),
                     cams,[*labels,("Brush proxy","wash","%",None),("Rinse proxy","rinse","%",None)],stage.capitalize())
             frame+=1
+    if record:
+        checks.update(rail_at_peak=1000*strike,**brush_transient(history,b.dt))
     if live:
         checks.update(grip_loss_ms=max_loss*1000,valve_loss_ms=max_miss*1000)
         mon.flag("budget",path.duration>60.)
@@ -469,3 +483,15 @@ def solve(c,row,capture=None):
                brush_sampled_N=peaks,brush_peak_s=peak_t,slip_s=slip_at,slip_vector_mm=slip_pose*1000,brush_contact=contact_samples/max(1,wet),
                pressure_fraction=level_samples/max(1,wet),drain_mps=peak_drain,descent_mps=peak_descent,unintended=first_other,
                duration_s=path.duration,cell_count=len(seen.cells)))
+
+
+def brush_transient(history,dt):
+    """Incidence, time over limit and peak moving-average force (normal load)."""
+    h=np.asarray(history)
+    ticks=round(.005/dt)
+    if not np.isclose(ticks*dt,.005) or len(h)<ticks:
+        raise ValueError("Need an integral number of steps per 5 ms")
+    integral=np.vstack([np.zeros(h.shape[1]),np.cumsum(h,axis=0)])
+    window=(integral[ticks:]-integral[:-ticks])/ticks
+    return dict(brush_window_N=window.max(axis=0),brush_hot_ms=1000*dt*(h>15).sum(axis=0),
+                brush_over_Ns=dt*np.maximum(0.,h-15.).sum(axis=0))
