@@ -1430,3 +1430,13 @@ Keep 2.85 rad of travel. Compare 18, 26 and 34 mm pivot heights.
 For the 615 mm carry use the 34 mm hinge shift with sweep, or 14 mm
 without sweep, to align with the measured crease on each. The swept
 18 mm case is a repeat. Preserve all prior limits.
+
+### F14f · 2026-12-12 · resolution of the parallel crease
+
+In leaf case 4 the pin, anchor, loads, angle, footprint and mirrored
+pairs cleared their limits. The 95th-percentile height failed, with
+vertices up to 64 mm high. Preserve the 55 mm bound. Test the two
+matched paths of F14e at 18 and 26 mm hinge heights on 10 × 7.
+This includes both full creases at the same 2.5 ms step. Workload
+estimate 1,500 s per job from the 9 × 7 dense solver. Compare to the
+corresponding 7 × 5 cases and report any earlier acquisition failures.
