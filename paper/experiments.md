@@ -2746,3 +2746,17 @@ false triggers and retries, and compare force histories and jaw
 travel. All cases stop before departure by design. Retain missing
 contact stops and require a full cycle and faults on any proposed
 revision. Confirm actual guide friction in a bench test.
+
+### F13s · 2026-12-12 · longer stationary interval
+
+The 70 mN guide exceeded 1.8 mm on 18047 E. The 140 mN guide had
+only 0.063 mm of margin. A 2.50 s preload produced 20/20 contacts
+on 31098 A, passed all nine tests, and held travel below 1.675 mm.
+Use this shorter of the two longer waits with unchanged force and
+guides. Repeat 31098, 27020 and 18047 M/E/A through full return,
+plus all forty F13 tickfault cases. Require complete cycles on
+ordinary and transient cases, the same bounded single retry and
+stoppage on persistent, absent and missing-switch faults. Keep all
+position, contact, travel and parking gates. Record actual retry
+counts and initial force curves. Repeat on a fresh holdout only
+if the ordinary and fault trials pass their respective checks.
