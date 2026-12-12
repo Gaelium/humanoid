@@ -302,3 +302,21 @@ lift after discretization changes cannot decide a hardware winner.
 Reassess with measured clamps, end mass, orthotropic fabric and
 the surface finish of the actual hand. No marker clip tests actual
 robot acquisition.
+
+### F22 / F23b–c · which grip survives a second layer?
+
+The independent [interlayer test](../evidence/layer.md) was
+sensitive to losing support at the leading edge. Extending the
+lower sheet recovered the analytic travel within 0.026 mm in all
+eight frictionless-interface controls. That extension is confined
+to calibration. [Free acquisition](../evidence/grip.md) used
+same-size pieces fully on an ordinary surface. Four of sixteen
+upper-layer trials passed, three also met the speed screen.
+Powered rollers improved rise over locked ones at the interior.
+Both missed the two-layer edge. At that edge the compliant flat
+passed where the rigid flat failed. The inverse result at the
+interior argues against any simple stiffness ranking. Neither
+model is calibrated for the actual cloth. Report the device
+disagreement for the locked wheel and the effect of resolving
+whole triangles at narrow tips. Test width-preserving geometry
+and patch migration before adding more mechanisms or perception.

@@ -1,0 +1,108 @@
+# How to start a fold on an ordinary surface
+
+Use the existing parallel jaw slides as a comparison rig. Retain
+the 120 mm opening and flat tool faces. Every laundry test below
+starts with both fingers above the cloth on an uninterrupted plane.
+The articles are loose. The nominal dimensions and thickness are
+known in these reference tests. Nothing is inserted underneath,
+tied to a jaw, pinned, elevated at a corner or attached to a table.
+The [slots](../evidence/slots.md) and [folding leaves](../evidence/thirds.md)
+remain separate assisted configurations.
+
+## What the hand has to do
+
+1. Drag material into compression faster than the lower interface
+   can carry it away. For a first estimate, under the same local
+   normal force P the traction left for wrinkling can be as little as
+   (μtip − μsupport) P. With P = 1.8 N and friction 0.85 versus
+   0.35 that is 0.90 N per side. With support friction 0.60 and tip
+   friction 0.78 it is 0.32 N. This ignores pressure redistribution,
+   bending, adhesion, thread direction, folds and differential motion.
+   A second cloth layer can move along with the first.
+2. Admit the wrinkle into the jaws. With a 36 mm opening, each
+   jaw can feed only 17.6 mm before the nominal 0.8 mm target.
+   Pinching a displaced patch is a failure if the intended edge
+   is left behind. Test on an unmodified interior and 1 mm inside
+   the free end. Test unaligned and crumpled starts separately.
+3. Support the load and keep the intended patch during transport.
+   Under symmetric hang, coefficient 0.78, a 0.30 kg towel needs
+   at least 0.94 N normal per jaw shared among four faces for pure
+   gravity. With only one pair carrying it the minimum doubles.
+   This ideal lower bound ignores peel, transient drag and moments.
+   Compare actuator effort, interface load and slip separately.
+4. Deposit without dragging the other half away. Opening alone
+   can leave a fold wrapped around the toe. Check remaining force,
+   opening, tip clearance and geometry after withdrawal. A wide
+   release sweep can undo registration. Follow both hems.
+5. Leave force, aperture, contact area and cleanability available
+   for [floor tools](floor.md), [dishes](appliance.md) and the
+   countertop pad. Separate washable food-contact skins from the
+   floor set. Changing skins or fixtures is a manual intervention
+   until the change has been demonstrated and costed.
+
+## Candidate hardware
+
+| Geometry in F22 | What changes | Likely cost of the change |
+|---|---|---|
+| Rigid flat | Existing 104 × 58 mm pad, 16 mm thick | Square lower corner can snag or create high local pressure |
+| Compliant flat | Same shape, 950 instead of 6,500 N/m vertical guide | More motion under tool loads, needs a travel stop and a way to support lateral load |
+| Narrow pinch | 44 × 24 mm high-friction face, 10 mm thick | Smaller moment arm for tool retention |
+| Taper | Inclined 18 × 2.5 mm strip, 44 mm wide | Thin edge magnifies contact and numerical errors |
+| Locked roller | Fixed 18 mm round section, 44 mm wide | Can press material against the table while closing |
+| Powered roller | Same cylinder, finite axle torque and inertia | Bearings, guards, sealing, drive and cables at the wrist |
+| Mixed pair | One taper plus powered cylinder or narrow pinch | Different reactions, offsets and access on each side |
+| Fixed round nose, F25 | Retains 50 mm of straight engagement, R8 leading end | Removes 8 mm of flat contact at the end |
+
+The guide compliance represents a moving shoe. The skin itself
+has distributed normal and tangential compliance in the shell.
+This is neither a resolved elastomer model nor a measured material.
+The locked and driven rollers isolate motor action. The new fixed
+nose isolates geometry on the original width. The narrower pad
+also changes friction and length. Comparing it to the broad pad
+does not isolate width. The cylinders and mixed pairs are probes,
+not yet compatible replacements on the other tasks.
+
+[Wiping deformation](https://www.mdpi.com/2218-6581/5/2/10) motivates
+testing friction and bending together. The [variable-friction
+thumb](https://www.iri.upc.edu/files/scidoc/2360-A-Versatile-Gripper-for-Cloth-Manipulation.pdf)
+suggests a way to separate gathering from release. [RollUP](https://d197for5662m48.cloudfront.net/documents/publicationstatus/258096/preprint_pdf/b36f6b09132f9460c73f2b7d5fa62c84.pdf)
+fits 0.775 for cotton poplin on its roller with suction. We use
+0.78 only as a sensitivity value. No suction in F22 or F25.
+[Weng, chapter 5](https://www.ri.cmu.edu/app/uploads/2023/09/tweng_phd_ri_2023.pdf)
+addresses layer selection with tactile feedback. First determine
+whether a reference motion separates a known layer at all.
+
+## Decision and cheapest discriminating test
+
+[Eight-way comparison](../evidence/grip.md). Keep the broad face
+and compare a passive nose before committing to a motor. Locked
+and driven cylinders have no consensus at the free edge between
+solvers or between CPU and GPU. F22 uses 109 g per carriage.
+The rigid robot also has 40 g reflected slide inertia and a link
+between jaws. Include these before selecting a final guide. Drive
+sizing, cost and washable cover design depend on that result.
+
+Use two 240 × 180 mm offcuts from the same source and an ordinary
+unmodified counter. Weigh and measure compressed thickness. Measure
+sliding thresholds on that counter and against the other piece.
+With an existing clamp and two printed inserts, compare one
+104 mm straight face to the same face on a compliant guide and
+then an R8 nose. A rigid yoke over the clamp and a scale below
+the free table sample can set the total preload. Check left and
+right loads separately on the empty test setup. Keep the article
+flat and unstretched, hands clear of closure. A ruler at the side
+and an overhead phone can resolve the two moving perimeters. Use
+existing fabric features to track the patch, with no raised tabs.
+A straight guide at 950 N/m would deflect about 1.90 mm under 1.8 N.
+Verify actual load versus stroke before and after the test.
+
+Close from 36 mm, raise 68 mm, hold 0.30 s and open without
+repositioning the cloth. Record the displacement of both layers,
+misses, release and tip force. Repeat the flush edge and interior
+five times per insert as a cheap disproof, with a single-sheet
+control. A repeated failure to lift exactly one sheet by 40 mm,
+>12 mm patch motion, ≥8 mm lower rise, ≥10 mm lower translation,
+snag, damage or inability to release blocks the design. Stop at
+the first sign of damage, a jam, unsafe loading or a loose mount.
+Use a manual clamp and scrap first. These are screening trials,
+not a motor build or a claim about whole towels.

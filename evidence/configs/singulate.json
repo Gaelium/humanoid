@@ -1,0 +1,170 @@
+{
+  "batch": "singulate",
+  "code_sha256": "75609d2c68068e9ba921519e7b28017b350187c8954f2a7d735bd89e0aec430e",
+  "environment": {
+    "lock": "07bb62f6399509f47c5cc4017c0b88ba29fd0ca89c6fbbd1b8933c1f3abf64fa",
+    "mujoco": "4.1.0",
+    "mujoco-core": "4.1.0",
+    "mujoco-warp": "4.1.0",
+    "newton": "1.9.0",
+    "numpy": "2.2.6",
+    "nvidia-ml-py": "13.620.70",
+    "platform": "x86_64",
+    "python": "3.12.16",
+    "scipy": "1.15.3",
+    "warp-lang": "1.20.1+cu12"
+  },
+  "grid_order": [],
+  "revision": "d487b9189178b80ea5b7936bfc23696ed251fd6a",
+  "schema": 3,
+  "settings": {
+    "cases": [
+      {
+        "center": [
+          0.0,
+          0.0
+        ],
+        "gripper": "broad"
+      },
+      {
+        "center": [
+          0.0,
+          0.0
+        ],
+        "gripper": "flex"
+      },
+      {
+        "center": [
+          0.0,
+          0.0
+        ],
+        "gripper": "pinch"
+      },
+      {
+        "center": [
+          0.0,
+          0.0
+        ],
+        "gripper": "toe"
+      },
+      {
+        "center": [
+          0.0,
+          0.0
+        ],
+        "gripper": "fixed"
+      },
+      {
+        "center": [
+          0.0,
+          0.0
+        ],
+        "gripper": "roller"
+      },
+      {
+        "center": [
+          0.0,
+          0.0
+        ],
+        "gripper": "sweep"
+      },
+      {
+        "center": [
+          0.0,
+          0.0
+        ],
+        "gripper": "rake"
+      },
+      {
+        "center": [
+          -0.119,
+          0.0
+        ],
+        "gripper": "broad"
+      },
+      {
+        "center": [
+          -0.119,
+          0.0
+        ],
+        "gripper": "flex"
+      },
+      {
+        "center": [
+          -0.119,
+          0.0
+        ],
+        "gripper": "pinch"
+      },
+      {
+        "center": [
+          -0.119,
+          0.0
+        ],
+        "gripper": "toe"
+      },
+      {
+        "center": [
+          -0.119,
+          0.0
+        ],
+        "gripper": "fixed"
+      },
+      {
+        "center": [
+          -0.119,
+          0.0
+        ],
+        "gripper": "roller"
+      },
+      {
+        "center": [
+          -0.119,
+          0.0
+        ],
+        "gripper": "sweep"
+      },
+      {
+        "center": [
+          -0.119,
+          0.0
+        ],
+        "gripper": "rake"
+      }
+    ],
+    "common": {
+      "backend": "Warp shell",
+      "bend": 4e-05,
+      "damping": 0.35,
+      "density": 0.3046,
+      "design": "belt",
+      "device": "cuda:0",
+      "dt": 2.0833333333333333e-05,
+      "friction": 0.35,
+      "inspect_faces": true,
+      "layer_mu": 0.35,
+      "layers": 2,
+      "mesh": [
+        25,
+        19
+      ],
+      "model": "shell_pick",
+      "modulus": 1800.0,
+      "order": 2,
+      "pressure": 0.75,
+      "radius": 0.0015,
+      "ramp_s": 0.5,
+      "refit": 5,
+      "self_collision": true,
+      "size": [
+        0.24,
+        0.18
+      ],
+      "skin": 0.0018,
+      "start_label": "Unbroken surface  /  Unmarked cotton proxy",
+      "stiffness": 50000000.0,
+      "task": "pinch"
+    },
+    "runtime": "accelerated"
+  }
+}

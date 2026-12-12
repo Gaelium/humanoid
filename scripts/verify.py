@@ -121,6 +121,40 @@ def verify(media=False, tracked=False):
             if media:
                 assert hash_file(ROOT/item["file"])==item["sha256"]
                 assert hash_file(ROOT/item["trace"])==item["trace_sha256"]
+    for name,count in [("pinchfilm",4),("edgefilm",6)]:
+        path=root/(name+".json")
+        if not (path.exists() and included(path)):
+            continue
+        from robot.run import exact_case
+        from scripts.inspect_grips import difference
+        views=json.loads(path.read_text())
+        assert len(views)==count
+        for i,item in enumerate(views):
+            a,b=(all_rows[item[k]] for k in ("id","repeat_of"))
+            assert a["batch"]==name and a["case"]==i
+            assert a["assets_sha256"]==b["assets_sha256"]
+            assert exact_case(a)==dict(exact_case(b),repeat_of=b["id"])
+            assert item["outcome"]==a["outcome"] and not item["replay"]
+            assert item["renderer"]==a["performance"]["renderer"]
+            assert item["frames"]==112 and item["fps"]==20 and item["slow"]==1
+            assert all(item[k]==v for k,v in difference(a,b).items())
+            if media:
+                for k,tag in [("trace","trace_sha256"),("file","sha256")]:
+                    assert hash_file(ROOT/item[k])==item[tag]
+    for name,batches in [("grip","pinchgrid pinchedge pinchfilm catchgrid catchcpu catchtight catchrepeat singulate"),
+                         ("layer","layerretry layergrid layerdrag")]:
+        path=root/(name+".csv")
+        if path.exists() and included(path):
+            with path.open() as f:
+                rows=list(csv.DictReader(f))
+            ids={r["id"] for r in rows}
+            assert len(rows)==len(ids)
+            assert ids=={k for k,r in all_rows.items() if r["batch"] in batches.split() and r["outcome"] in {"pass","fail"}}
+            for cell in rows:
+                r=all_rows[cell["id"]]
+                for key,value in cell.items():
+                    if key in r["metrics"] and isinstance(r["metrics"][key],(float,int)) and not isinstance(r["metrics"][key],bool):
+                        assert float(value)==float(r["metrics"][key]),(r["id"],key)
     if (root/"brief.json").exists() and included(root/"brief.json"):
         cut=json.loads((root/"brief.json").read_text())
         assert cut["frames"]==round(cut["seconds"]*cut["fps"])

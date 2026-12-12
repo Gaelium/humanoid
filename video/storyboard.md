@@ -325,3 +325,15 @@ withdrawal. Record the actual failed run and the nearest median
 if eligible. Label these as guided motion in simulation. Do not
 imply that an arm, a prepared corner or a full garment was tested
 by an isolated hand. A view after release must show the entire hem.
+
+### F22a · recorded interior misses
+
+[Four continuous clips](../evidence/pinchfilm.json), 1×, 20 fps,
+guided simulation. Show the table and the magnified hand. Match
+the locked and driven wheels at 0.68–1.87 s and 3.05–3.35 s.
+At 3.20 s in case 3 both force readouts are zero and the cloth
+is still on the table. “A spinning finger can wipe across the
+surface without securing the wrinkle.” Hold to 5.60 s. Cut to
+the full [method matrix](../evidence/figures/grip.svg). State
+the contact model changed. Reserve the free-edge and two-layer
+close-ups for verified recordings and preserve all misses.

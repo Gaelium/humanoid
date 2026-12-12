@@ -450,3 +450,29 @@ the [edit plan](video/storyboard.md) are indexed. Storage snapshot
 313.1 GB free on the project drive. .local 3.783 GB, .venv 0.456 GB,
 evidence 0.040 GB and Git 0.019 GB. No cleanup. Next accelerated
 group reserves 2.051 GB plus 0.040 GB per captured trial.
+
+## M22 and M23b–c · free layers and bare-surface pickup
+
+Keep R1.1 provisional. [Free upper sheet motion](evidence/layer.md)
+matched the analytical acceleration within 0.073 mm when supported.
+[Eight-way contact trials](evidence/grip.md) found no nominal grip
+common to both solvers. The independent shell had six of sixteen
+single-piece passes after the contact refresh change. With two
+pieces, three interiors and one compliant flat edge passed.
+Three also met the separate speed screen. The CPU and GPU disagree
+about excessive wheel penetration. [Keep the wide face](design/gripper.md)
+and test the R8 nose, layer friction, time step and actual loaded
+patch travel. Dual-hand trials underway have transported an edge
+but disturbed the stationary half. Track both hems. Keep assisted
+results distinct. The vacuum interlock, wash force peak on seed
+38017 and mesh contact regression are open.
+
+12,886 indexed attempts. 113 CPU tests and 12 isolated CPU checks
+passed. Four new continuous originals matched the reference flags.
+The 92 CUDA pickups including filmed repeats averaged 94.5% device
+use over 16,872 samples, peak process 2,228 MiB, 60 °C maximum.
+The guard waited 3.3 s in total. Storage snapshot 4.717 GB,
+peak 4.720 GB. Normal room 75.283 GB and soft room 95.283 GB.
+Drive free 312.73 GB. .local 4.192 GB, .venv 0.456 GB, evidence
+0.043 GB, Git 0.021 GB. No cleanup. Next six-film batch reserves
+2.291 GB. [Shot index](evidence/pinchfilm.json).

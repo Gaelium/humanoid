@@ -130,3 +130,22 @@ distances. It does not implement their collision-free guarantee.
 Use the tests and the declared displacement bounds before any
 physical interpretation. All CUDA and CPU cases use the same
 isolated lock. No system package or driver edits.
+
+## Plain-table tests
+
+After setting up the environments, use these commands for a
+registered two-sheet edge acquisition and a CPU reference.
+The reference repeats a single-sheet wheel case.
+
+```sh
+source scripts/env.sh
+bash scripts/gpu-run.sh replay $(python -c "from robot.ledger import records;print(next(r['id'] for r in records(batch='singulate') if r['case']==9))")
+bash scripts/gpu-run.sh replay catchrepeat-0000-845b877c
+python -m scripts.layer_report
+python -m scripts.grip_report
+```
+
+See [single and double pieces](../evidence/grip.md) and the
+[layer-only calibration](../evidence/layer.md). Replays load the
+recorded revision. The GPU and CPU can disagree on full triangle
+clearance even with similar gross displacement.

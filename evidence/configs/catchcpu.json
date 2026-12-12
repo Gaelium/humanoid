@@ -1,0 +1,65 @@
+{
+  "batch": "catchcpu",
+  "code_sha256": "2a9db669fa8ff271a8d4319d38124d85ceea882c92ad41b5115056885d9b2a5f",
+  "environment": {
+    "lock": "07bb62f6399509f47c5cc4017c0b88ba29fd0ca89c6fbbd1b8933c1f3abf64fa",
+    "mujoco": "4.1.0",
+    "mujoco-core": "4.1.0",
+    "mujoco-warp": "4.1.0",
+    "newton": "1.9.0",
+    "numpy": "2.2.6",
+    "nvidia-ml-py": "13.620.70",
+    "platform": "x86_64",
+    "python": "3.12.16",
+    "scipy": "1.15.3",
+    "warp-lang": "1.20.1+cu12"
+  },
+  "grid_order": [],
+  "revision": "7de7aec07f63a22a679727c1d8ffe171fb4a4d43",
+  "schema": 3,
+  "settings": {
+    "cases": [
+      {
+        "center": [
+          -0.119,
+          0.0
+        ],
+        "gripper": "fixed"
+      }
+    ],
+    "common": {
+      "backend": "Warp shell",
+      "bend": 4e-05,
+      "damping": 0.35,
+      "density": 0.3046,
+      "design": "belt",
+      "device": "cpu",
+      "dt": 2.0833333333333333e-05,
+      "friction": 0.35,
+      "inspect_faces": true,
+      "layer_mu": 0.35,
+      "layers": 1,
+      "mesh": [
+        25,
+        19
+      ],
+      "model": "shell_pick",
+      "modulus": 1800.0,
+      "order": 2,
+      "pressure": 0.75,
+      "radius": 0.0015,
+      "ramp_s": 0.5,
+      "refit": 20,
+      "self_collision": true,
+      "size": [
+        0.24,
+        0.18
+      ],
+      "skin": 0.0018,
+      "start_label": "Unbroken surface  /  Unmarked cotton proxy",
+      "stiffness": 50000000.0,
+      "task": "pinch"
+    },
+    "runtime": "accelerated"
+  }
+}

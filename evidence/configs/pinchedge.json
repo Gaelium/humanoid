@@ -1,0 +1,255 @@
+{
+  "batch": "pinchedge",
+  "code_sha256": "bcb6cec698bb850920e52a56ba835af56235f1bcc46bac8a2f4d24781bfac444",
+  "environment": {
+    "lock": "07bb62f6399509f47c5cc4017c0b88ba29fd0ca89c6fbbd1b8933c1f3abf64fa",
+    "mujoco": "4.1.0",
+    "mujoco-core": "4.1.0",
+    "mujoco-warp": "4.1.0",
+    "newton": "1.9.0",
+    "numpy": "2.2.6",
+    "nvidia-ml-py": "13.620.70",
+    "platform": "x86_64",
+    "python": "3.12.16",
+    "scipy": "1.15.3",
+    "warp-lang": "1.20.1+cu12"
+  },
+  "grid_order": [],
+  "revision": "e1df504bf60a05b8204abe62063c0461496da446",
+  "schema": 3,
+  "settings": {
+    "cases": [
+      {
+        "center": [
+          -0.119,
+          0.0
+        ],
+        "gripper": "broad"
+      },
+      {
+        "center": [
+          -0.119,
+          0.0
+        ],
+        "gripper": "flex"
+      },
+      {
+        "center": [
+          -0.119,
+          0.0
+        ],
+        "gripper": "pinch"
+      },
+      {
+        "center": [
+          -0.119,
+          0.0
+        ],
+        "gripper": "toe"
+      },
+      {
+        "center": [
+          -0.119,
+          0.0
+        ],
+        "gripper": "fixed"
+      },
+      {
+        "center": [
+          -0.119,
+          0.0
+        ],
+        "gripper": "roller"
+      },
+      {
+        "center": [
+          -0.119,
+          0.0
+        ],
+        "gripper": "sweep"
+      },
+      {
+        "center": [
+          -0.119,
+          0.0
+        ],
+        "gripper": "rake"
+      },
+      {
+        "center": [
+          0.0031,
+          0.0042
+        ],
+        "gripper": "pinch"
+      },
+      {
+        "center": [
+          0.0031,
+          0.0042
+        ],
+        "gripper": "toe"
+      },
+      {
+        "center": [
+          0.0031,
+          0.0042
+        ],
+        "gripper": "roller"
+      },
+      {
+        "center": [
+          0.0031,
+          0.0042
+        ],
+        "gripper": "sweep"
+      },
+      {
+        "friction": 0.15,
+        "gripper": "pinch"
+      },
+      {
+        "friction": 0.15,
+        "gripper": "toe"
+      },
+      {
+        "friction": 0.15,
+        "gripper": "roller"
+      },
+      {
+        "friction": 0.15,
+        "gripper": "sweep"
+      },
+      {
+        "gripper": "pinch",
+        "mesh": [
+          49,
+          37
+        ]
+      },
+      {
+        "gripper": "toe",
+        "mesh": [
+          49,
+          37
+        ]
+      },
+      {
+        "gripper": "roller",
+        "mesh": [
+          49,
+          37
+        ]
+      },
+      {
+        "gripper": "sweep",
+        "mesh": [
+          49,
+          37
+        ]
+      },
+      {
+        "dt": 0.0004166666666666667,
+        "gripper": "pinch",
+        "iterations": 24
+      },
+      {
+        "dt": 0.0004166666666666667,
+        "gripper": "toe",
+        "iterations": 24
+      },
+      {
+        "dt": 0.0004166666666666667,
+        "gripper": "roller",
+        "iterations": 24
+      },
+      {
+        "dt": 0.0004166666666666667,
+        "gripper": "sweep",
+        "iterations": 24
+      },
+      {
+        "gripper": "pinch",
+        "seed": 718,
+        "slack": 0.005
+      },
+      {
+        "gripper": "toe",
+        "seed": 718,
+        "slack": 0.005
+      },
+      {
+        "gripper": "roller",
+        "seed": 718,
+        "slack": 0.005
+      },
+      {
+        "gripper": "sweep",
+        "seed": 718,
+        "slack": 0.005
+      },
+      {
+        "center": [
+          -0.119,
+          0.0
+        ],
+        "gripper": "pinch",
+        "preload": 3.4
+      },
+      {
+        "center": [
+          -0.119,
+          0.0
+        ],
+        "gripper": "toe",
+        "preload": 3.4
+      },
+      {
+        "center": [
+          -0.119,
+          0.0
+        ],
+        "gripper": "roller",
+        "preload": 3.4
+      },
+      {
+        "center": [
+          -0.119,
+          0.0
+        ],
+        "gripper": "sweep",
+        "preload": 3.4
+      }
+    ],
+    "common": {
+      "bend": 4e-05,
+      "contact_kd": 0.6,
+      "contact_ke": 4000.0,
+      "density": 0.3046,
+      "design": "belt",
+      "device": "cuda:0",
+      "dt": 0.0008333333333333334,
+      "feedback": true,
+      "friction": 0.35,
+      "inspect_faces": true,
+      "iterations": 12,
+      "layers": 1,
+      "mesh": [
+        25,
+        19
+      ],
+      "model": "pickup",
+      "modulus": 1800.0,
+      "pressure": 0.75,
+      "radius": 0.0015,
+      "self_collision": true,
+      "size": [
+        0.24,
+        0.18
+      ],
+      "start_label": "Unbroken surface  /  Unmarked cotton proxy",
+      "surface": true,
+      "task": "pinch"
+    },
+    "runtime": "accelerated"
+  }
+}

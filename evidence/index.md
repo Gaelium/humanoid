@@ -369,3 +369,20 @@ F19g. These trials do not measure real towel thickness or contact.
   for this and the marker audit. No new physical recording or raw marker
   publication. Pickups, including failed solver checks, have a separate
   protocol in [F22](../paper/experiments.md).
+
+### M22 and M23b–c · grippers on a continuous surface
+
+- [Layer controls](layer.md) include equal sheets, overhang, a longer
+  underlay and a frictionless control. [Table](layer.csv) and
+  [plot](figures/layer.svg) from `python -m scripts.layer_report`.
+- [Grip matrix](grip.md) includes every M attempt in the first
+  interior, edge, offset, preload, initial slack, time-step,
+  refresh, CPU and aligned two-layer comparisons. [Table](grip.csv),
+  [figure](figures/grip.svg) from `python -m scripts.grip_report`.
+  Code revisions, immutable inputs and replay recipes are linked by
+  batch and case in each report.
+- [Four interior originals](pinchfilm.json) contain the complete
+  0–5.6 s run IDs, trace hashes and differences from no-film trials.
+  At 3.2 s on pinchfilm-0003 the empty rollers have zero measured
+  load. At 5.12 s they have completed withdrawal. See the
+  [gripper comparison](../design/gripper.md) for the next decision.
