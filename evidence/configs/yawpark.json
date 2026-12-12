@@ -1,0 +1,61 @@
+{
+  "batch": "yawpark",
+  "code_sha256": "3b50de4d1c84400c2686999888b3738da4d97d46d776828f62fc2325f399ccce",
+  "environment": {
+    "lock": "2dc477df532886c63efe9698d10e840c9a8512123063e69a06f7919c71590c9c",
+    "mujoco": "3.3.7",
+    "numpy": "2.2.6",
+    "platform": "x86_64",
+    "python": "3.10.12"
+  },
+  "grid_order": [
+    "rail",
+    "align_time",
+    "counter_yaw"
+  ],
+  "revision": "f1a36449ede58fce0b1917310cd56af917eb06df",
+  "schema": 2,
+  "settings": {
+    "cases": [
+      {
+        "advance": 0.16,
+        "down": 0.005,
+        "grip": 0.97,
+        "lead": 0.85,
+        "resistance": 5,
+        "rise": 0,
+        "tempo": 2.5,
+        "tool": "swiffer"
+      }
+    ],
+    "common": {
+      "design": "belt",
+      "linked": true,
+      "mode": "M",
+      "model": "stand",
+      "qualify": true,
+      "spacing": 0.42,
+      "stand_down": 0.0045,
+      "start_label": "Standing tool, open hands",
+      "strategy": "drive",
+      "strict": true,
+      "swap": true,
+      "task": "floor"
+    },
+    "grid": {
+      "align_time": [
+        3.0,
+        4.4
+      ],
+      "counter_yaw": [
+        0.51,
+        0.63,
+        0.75
+      ],
+      "rail": [
+        false,
+        true
+      ]
+    }
+  }
+}

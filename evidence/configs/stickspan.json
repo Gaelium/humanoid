@@ -1,0 +1,56 @@
+{
+  "batch": "stickspan",
+  "code_sha256": "41401de4081f73fd8c29a6a34423fa19c90c3d39f786cbd7b6bdf5a4f8e1b009",
+  "environment": {
+    "lock": "2dc477df532886c63efe9698d10e840c9a8512123063e69a06f7919c71590c9c",
+    "mujoco": "3.3.7",
+    "numpy": "2.2.6",
+    "platform": "x86_64",
+    "python": "3.10.12"
+  },
+  "grid_order": [
+    "resistance",
+    "mu",
+    "diameter"
+  ],
+  "revision": "ecda5abf26ccce07638bc876b1c6d878a9789a21",
+  "schema": 2,
+  "settings": {
+    "common": {
+      "check_descent": true,
+      "design": "belt",
+      "down": 0.002,
+      "grip": 0.85,
+      "linked": true,
+      "mode": "M",
+      "model": "stand",
+      "qualify": true,
+      "rail": false,
+      "spacing": 0.42,
+      "start_label": "Standing tool, open hands",
+      "strategy": "drive",
+      "strict": true,
+      "swap": true,
+      "task": "floor",
+      "tempo": 2,
+      "tool": "stick"
+    },
+    "grid": {
+      "diameter": [
+        0.018,
+        0.024,
+        0.032,
+        0.04,
+        0.046
+      ],
+      "mu": [
+        0.38,
+        0.78
+      ],
+      "resistance": [
+        5,
+        15
+      ]
+    }
+  }
+}

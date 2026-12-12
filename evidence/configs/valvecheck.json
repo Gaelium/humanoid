@@ -1,0 +1,55 @@
+{
+  "batch": "valvecheck",
+  "code_sha256": "729d55995d1e0d760695bed7171f23be315c34791bd0a6e315cddf078a18e5c8",
+  "environment": {
+    "lock": "2dc477df532886c63efe9698d10e840c9a8512123063e69a06f7919c71590c9c",
+    "mujoco": "3.3.7",
+    "numpy": "2.2.6",
+    "platform": "x86_64",
+    "python": "3.10.12"
+  },
+  "grid_order": [
+    "dt",
+    "mu"
+  ],
+  "revision": "d65ca8e9da47421af2f298145b45d809343e013e",
+  "schema": 2,
+  "settings": {
+    "cases": [
+      {
+        "mass": 0.25,
+        "radius": 0.11,
+        "thickness": 0.01
+      },
+      {
+        "mass": 0.6,
+        "radius": 0.12,
+        "thickness": 0.012
+      }
+    ],
+    "common": {
+      "cycles": 2,
+      "descent": 0.11,
+      "design": "belt",
+      "lip": 0.032,
+      "mode": "M",
+      "model": "sink",
+      "sidebar": true,
+      "start_label": "Passive brush and rinse insert, valve off",
+      "task": "sink",
+      "top_gap": 0.038,
+      "tray_drop": 0.032,
+      "valve": true
+    },
+    "grid": {
+      "dt": [
+        0.001,
+        0.0005
+      ],
+      "mu": [
+        0.3,
+        0.15
+      ]
+    }
+  }
+}

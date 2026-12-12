@@ -6,12 +6,12 @@ separate from bare tools. A stop, rescue or partial sequence is incomplete.
 
 | Sequence | Mechanical evidence | Control | Autonomy | Physical |
 |---|---|---|---|---|
-| Vacuum retrieve, switch, stroke, turn, return, release | [F1](../evidence/floor.md) prepared stroke only, no pickup, switch or parking | pending | pending | none |
-| Swiffer retrieve, clean, manage swivel, return, release | [F1i](../evidence/extension.md) prepared stroke, square step failed, no pickup or park | pending | pending | none |
+| Vacuum retrieve, switch, stroke, turn, return, release | [F10](../evidence/stand.md) empty hands, spring trigger and return, cordless stick on assumed stand or rail, 15 N provisional | pending | pending | none |
+| Swiffer retrieve, clean, manage swivel, return, release | [F10](../evidence/stand.md) retrieve and park, 10 N level or 5 N with bevel, every square step failed | pending | pending | none |
 | Countertop pad pickup, pressure, edges, corners, avoid objects, no spill | [F5](../evidence/counter.md) 165 mm free pad and detour, known cup position, no fluid | pending | pending | none |
 | Dishwasher open, rack out, wet load, close | [F8](../evidence/appliance.md) docked, hand-fitted sleeve, one upright disc, closed door to closed door | pending | pending | none |
 | Dishwasher open, unload, safe placement, close | [F8](../evidence/appliance.md) closed door to V tray and closure, one disc with manual sleeve | pending | pending | none |
-| Sink wet grasp, wash, rinse, drain, place | pending | pending | pending | none |
+| Sink wet grasp, wash, rinse, drain, place | [F9](../evidence/sink.md) loaded rails and valve, dry placement, coverage proxies, no water | pending | pending | none |
 | Towels spread, fold, release, retreat, stack | [F6](../evidence/fold.md) slotted board, one flat half-fold, displaced crease on fine mesh, no stack | pending | pending | none |
 | T-shirts spread, sleeves, folds, stack | pending | pending | pending | none |
 | Pants spread, align legs, folds, stack | pending | pending | pending | none |

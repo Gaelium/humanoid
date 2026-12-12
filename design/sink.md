@@ -1,0 +1,73 @@
+# Sink insert and wet grip
+
+The [sink experiment](../robot/sink.py) uses two arms, one freely moving
+disc, two independent spring-loaded brush rails, two upright trays and
+a separate spring-return button. The right hand lifts a 250 g or 600 g
+flat disc from the dirty V tray. The two rails press on opposite sides
+of the moving disc. After two down-and-up passes the arm moves to a
+separate rinse area. The left hand presses a normally closed valve with
+its pads, then withdraws. After a 1.2 s drain dwell the right hand seats
+the disc and pulls clear. This assumes an empty work area and prepared
+trays. It does not include a faucet retrofit or manual mixing of detergent.
+
+## Candidate dimensions
+
+All dimensions are in millimeters. The fixture is aligned to the robot
+and centered laterally. Front and back refer to x, measured forward from
+the nominal chassis origin. The interior bottom is at 505. The clean
+cradle is 32 lower than the dirty cradle. The active station relies on
+two separate washable pads. Keep the washing and rinse zones separated,
+provide an unobstructed drain and shield powered equipment from spray.
+Only use simulated loads until a supervised cold, unpowered fixture test.
+
+| Component | Center x | Center y | Working z | Assumptions |
+|---|---:|---:|---:|---|
+| Dirty tray | 520 | 280 | 820 | 30 clear slot on two V faces |
+| Drain tray | 520 | −280 | 788 | Same support, separate base |
+| Brush pair | 665 | ±15 | 780 | 26 diameter, 246 centerline length, 4 unloaded gap |
+| Rinse pair | 400 | ±118 | 780 | Two opposing 248 × 32 projected sprays |
+| Water control | 324 | 285 | 684 | 8 stroke, 900 N/m, 3 to open |
+
+Each brush translates outward up to 32 mm against 700 N/m and 4 N s/m
+damping. Brush contact, reaction, trigger travel, dish motion and release
+are simulated. The station assumes rigid supports for these slides, ideal
+fluid supply and a constant wet contact coefficient. There is no hydraulic
+model. A watertight feed, backflow protection, measured pressure and
+regulated temperature require a physical installation review. A real
+insert needs low-friction slide guides or flexures, compliant bristles,
+drainage, cleaning access and fit to the actual sink. The cost ledger
+must include this insert before purchase.
+
+## What the proxies count
+
+Both faces use 5 mm cells covering the entire projected disc. While the
+simulated rail has 1–8 N normal force, cells in its 26 mm band accumulate
+in-plane travel. The brush score counts cells accumulating 20 mm or more.
+It generously assumes bristles across the full rail wherever its projected
+band intersects the dish. This can overstate scrubbed area if the rail
+touches only at a rim. The rinse counts 50 ms of fan exposure with the
+valve open, excluding the area occupied by the fingers. Raised rims,
+dishes touching other dishes and actual water transport can change the
+result. Neither proxy measures cleanliness. No claims about breakables,
+utensils, bowls, detergent, sanitation or water protection.
+
+The [results](../evidence/sink.md) show why low-speed grip must be measured.
+The 250 g disc drifted more than 10 mm during both 1 ms static holds at
+μ = 0.15. At 0.5 ms both passed. The deliberately overloaded 600 g cases
+lost the plate at both steps. See the
+[MuJoCo contact guidance](https://mujoco.readthedocs.io/en/3.3.7/modeling.html#preventing-slip).
+Use both timesteps and the unfavorable result pending wet pull tests.
+The new pinch center is 32 mm above the top rim with 20 mm overlap.
+
+## Reproduction
+
+```sh
+source scripts/env.sh
+python -m robot.run batch rinsevalve --dev --workers 4
+python -m robot.run batch valvecheck --dev --workers 4
+python -m robot.run replay valvefilm-0001-953c9ac2 --capture
+python -m scripts.sink_report
+```
+
+The direct approach is an intentional regression case. At the side
+approach the left hand first clears the basin, then pitches forward.

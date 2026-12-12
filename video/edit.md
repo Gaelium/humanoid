@@ -29,6 +29,16 @@ No narration audio. Use the card text as draft narration.
 | 189.30–194.70 | cyclefilm-0000-5fb8c196 | 66.70–72.10 | fail | The plate landed. The next rotation struck the bar at 68.89 s. |
 | 197.70–204.80 | cyclefilm-0001-3a89e91c | 66.70–73.80 | pass | The new vertical leg clears the bar. The sleeve was fitted by hand. |
 | 207.80–213.40 | cyclefilm-0002-4e510483 | 54.00–59.60 | pass | One 250 g disc, from closed door through unload and final closure. |
+| 216.40–220.40 | sinkfilm-0000-2a79eb92 | 24.00–28.00 | fail | The first camera records the failed route. The basin hides the button. |
+| 223.40–228.40 | sinkfilm-0001-3e70db4b | 29.80–34.80 | pass | Rinse dwell uses the fan volume and the actual plate position. |
+| 231.40–238.40 | sinkfilm-0002-99d7c640 | 10.00–17.00 | pass | The two rails press on a free plate. This is a brush path proxy. |
+| 241.40–246.90 | valvefilm-0000-b9d1783b | 24.50–30.00 | fail | The button works but the finger touches the wall on approach. |
+| 249.90–263.00 | valvefilm-0001-953c9ac2 | 24.50–37.60 | pass | The second hand opens the spring valve and releases it after rinsing. |
+| 266.00–273.90 | standfilm-0000-e53e9e56 | 0.00–7.90 | pass | A cordless stick starts on its own forward stop. The upper jaw presses the trigger. |
+| 276.90–282.50 | standfilm-0001-3db13244 | 31.00–36.60 | fail | The first mop return missed heading and had insufficient floor contact. |
+| 285.50–291.10 | standfilm-0002-0d626d9a | 32.40–38.00 | pass | The same free head parks within the heading tolerance on level floor. |
+| 294.10–298.60 | standfilm-0003-56d5a704 | 9.00–13.50 | fail | The free mop jams on the 4 mm square edge at 5 N. |
+| 301.60–306.10 | standfilm-0004-613d4f65 | 9.00–13.50 | pass | The same drag and motion clear the gradual transition. The floor was modified. |
 
 See [local paths and digests](../evidence/clips.json). Regenerate individual clips
 with `python -m robot.run replay ID --capture` from the project root. Replays carry

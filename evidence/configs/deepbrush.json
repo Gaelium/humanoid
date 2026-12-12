@@ -1,0 +1,53 @@
+{
+  "batch": "deepbrush",
+  "code_sha256": "1b3c3e06729b96678260afe0d4b28e6c8b179ed73888f79811fa7b5ec3b24e4b",
+  "environment": {
+    "lock": "2dc477df532886c63efe9698d10e840c9a8512123063e69a06f7919c71590c9c",
+    "mujoco": "3.3.7",
+    "numpy": "2.2.6",
+    "platform": "x86_64",
+    "python": "3.10.12"
+  },
+  "grid_order": [
+    "top_gap",
+    "mu"
+  ],
+  "revision": "b7866721ae36c4e36382c88e4fb9a818eda5b435",
+  "schema": 2,
+  "settings": {
+    "cases": [
+      {
+        "mass": 0.25,
+        "radius": 0.11,
+        "thickness": 0.01
+      },
+      {
+        "mass": 0.6,
+        "radius": 0.12,
+        "thickness": 0.012
+      }
+    ],
+    "common": {
+      "cycles": 2,
+      "descent": 0.11,
+      "design": "belt",
+      "lip": 0.032,
+      "mode": "M",
+      "model": "sink",
+      "start_label": "Brush insert, rinse on, upright dish",
+      "task": "sink"
+    },
+    "grid": {
+      "mu": [
+        0.3,
+        0.15
+      ],
+      "top_gap": [
+        0.07,
+        0.05,
+        0.043,
+        0.038
+      ]
+    }
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "batch": "valvefilm",
+  "code_sha256": "59f5e31a0053c09b87ee42927e48f29ff1639dd397a553288b50f1013810b5b7",
+  "environment": {
+    "lock": "2dc477df532886c63efe9698d10e840c9a8512123063e69a06f7919c71590c9c",
+    "mujoco": "3.3.7",
+    "numpy": "2.2.6",
+    "platform": "x86_64",
+    "python": "3.10.12"
+  },
+  "grid_order": [],
+  "revision": "223d253642592c273d8cec6311c21d60429ab2c2",
+  "schema": 2,
+  "settings": {
+    "cases": [
+      {
+        "cycles": 2,
+        "descent": 0.11,
+        "design": "belt",
+        "lip": 0.032,
+        "mass": 0.25,
+        "mode": "M",
+        "model": "sink",
+        "mu": 0.3,
+        "radius": 0.11,
+        "seed": 0,
+        "source_id": "rinsevalve-0000-6316f4a8",
+        "start_label": "Start with valve off, fitted sink insert",
+        "task": "sink",
+        "thickness": 0.01,
+        "top_gap": 0.038,
+        "tray_drop": 0.032,
+        "valve": true
+      },
+      {
+        "cycles": 2,
+        "descent": 0.11,
+        "design": "belt",
+        "dt": 0.001,
+        "lip": 0.032,
+        "mass": 0.25,
+        "mode": "M",
+        "model": "sink",
+        "mu": 0.3,
+        "radius": 0.11,
+        "seed": 0,
+        "sidebar": true,
+        "source_id": "valvecheck-0000-31f888a5",
+        "start_label": "Start with valve off, fitted sink insert",
+        "task": "sink",
+        "thickness": 0.01,
+        "top_gap": 0.038,
+        "tray_drop": 0.032,
+        "valve": true
+      }
+    ],
+    "common": {}
+  }
+}

@@ -41,6 +41,16 @@ EDIT = [
     ("cyclefilm", 0, "A basket handle in the way", "The plate landed. The next rotation struck the bar at 68.89 s."),
     ("cyclefilm", 1, "Lift clear before turning", "The new vertical leg clears the bar. The sleeve was fitted by hand."),
     ("cyclefilm", 2, "Return to the tray", "One 250 g disc, from closed door through unload and final closure."),
+    ("sinkfilm",0,"Direct valve approach", "The first camera records the failed route. The basin hides the button."),
+    ("sinkfilm",1,"Rinsing a light disc", "Rinse dwell uses the fan volume and the actual plate position."),
+    ("sinkfilm",2,"A 600 g wet disc", "The two rails press on a free plate. This is a brush path proxy."),
+    ("valvefilm",0,"The finger hits the basin", "The button works but the finger touches the wall on approach."),
+    ("valvefilm",1,"Move sideways first", "The second hand opens the spring valve and releases it after rinsing."),
+    ("standfilm",0,"Pickup and trigger", "A cordless stick starts on its own forward stop. The upper jaw presses the trigger."),
+    ("standfilm",1,"A crooked park", "The first mop return missed heading and had insufficient floor contact."),
+    ("standfilm",2,"Slower steering", "The same free head parks within the heading tolerance on level floor."),
+    ("standfilm",3,"A hard step", "The free mop jams on the 4 mm square edge at 5 N."),
+    ("standfilm",4,"A 40 mm bevel", "The same drag and motion clear the gradual transition. The floor was modified."),
 ]
 
 # Seconds of true-speed motion to include in the cut. Preserve full sources.
@@ -52,7 +62,11 @@ CUTS = {
     ("padfilm",2):(15.,21.), ("padfilm",3):(15.,21.),
     ("foldfilm",0):(9.,14.), ("foldfilm",1):(9.,17.5),
     ("cyclefilm",0):(66.7,72.1), ("cyclefilm",1):(66.7,73.8),
-    ("cyclefilm",2):(54.0,59.6)
+    ("cyclefilm",2):(54.0,59.6),
+    ("sinkfilm",0):(24.,28.),("sinkfilm",1):(29.8,34.8),("sinkfilm",2):(10.,17.),
+    ("valvefilm",0):(24.5,30.),("valvefilm",1):(24.5,37.6),
+    ("standfilm",0):(0.,7.9), ("standfilm",1):(31.,36.6), ("standfilm",2):(32.4,38.),
+    ("standfilm",3):(9.,13.5), ("standfilm",4):(9.,13.5)
 }
 
 

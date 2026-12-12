@@ -94,3 +94,16 @@ an inset of the button and a flow indicator. The wash shot needs the two
 green rails, plate edge, jaw force proxy and the final drain. The fan is
 a graphic representation of the scoring volume, without fluid dynamics.
 Keep brush pressure and rinse actuation distinct in the edit.
+
+F9 has five originals. The valve inset in the first three was occluded.
+The [revised angle](edit.md) shows the valve, the hand and actual travel.
+Keep the failed wall strike and the higher-load wash on screen. The
+[plot](../evidence/figures/sink.svg) reports the deeper-pass comparison.
+
+F10 follows empty hands to trigger contact, the seam, return to station
+and release. “It parked at 20 N. Repeating just the stroke would overload
+the wrists.” Pair the 15 N [recording](edit.md) with the [duty chart](../evidence/figures/stand.svg).
+The mop return and seam comparison are separate original runs. Show
+that a 40 mm bevel changes the floor. The first assembled cut now
+contains 33 originals. A shorter summary needs aggregate counts beside
+the scenes, the later board changes, pricing and validation limits.

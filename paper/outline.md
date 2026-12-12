@@ -156,3 +156,27 @@ trays in the [matched comparison](../evidence/appliance.md). Only the V
 tray centered the disc after unload. Quantify the dependence on staging,
 brake speed, grip and ideal geometric symmetry. No inference of household
 completion probability from paired grids.
+
+### F9. Wet grip, sink and simultaneous use of both hands
+
+[Separate transfer from wash contact](../evidence/sink.md). The 250 g
+constant hold failed at 1 ms under low friction but passed at 0.5 ms.
+The overloaded control failed at both. Raising the pinch, reducing
+descent speed, lowering the clean tray 32 mm and clearing the wall before
+pitching the spare wrist allowed both pressure rails and a passive rinse
+button to operate in 8/8 final cases. The lowest geometric proxies
+were 92.9% brushed and 91.3% rinsed. They assume continuous bristle
+coverage and symmetric fans. Require physical marked-area and water
+tests before any cleaning claim.
+
+### F10. From a standing tool to its return
+
+[Report the working interval and full-cycle RMS separately](../evidence/stand.md).
+At 20 N the rate-limited stroke passed the full trajectory but exceeded
+the assumed yaw and roll duty. Retain 15 N pending endurance measurements.
+The 95 mm trigger offset failed for three return springs. A corrected
+pressure reference and longer alignment recovered a level-floor mop
+without extra swivel stiffness. No 4 mm square lip passed. A floor bevel
+passed five of eight cases with a free swivel, and a stiffer swivel on that
+bevel with the same commands achieved five as well. Evaluate with actual
+tool dimensions, pickup pose error and repeated changes in direction.

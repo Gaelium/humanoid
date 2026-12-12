@@ -1,0 +1,57 @@
+{
+  "batch": "gravity",
+  "code_sha256": "287dade34a1f9045476323e127d2c14b0960eab2d54ee05bb32be1618fcd3a44",
+  "environment": {
+    "lock": "2dc477df532886c63efe9698d10e840c9a8512123063e69a06f7919c71590c9c",
+    "mujoco": "3.3.7",
+    "numpy": "2.2.6",
+    "platform": "x86_64",
+    "python": "3.10.12"
+  },
+  "grid_order": [
+    "dt",
+    "impratio"
+  ],
+  "revision": "dec9ad01d1cd9d31e06f34bc461d7b538b45ee7c",
+  "schema": 2,
+  "settings": {
+    "cases": [
+      {
+        "mass": 0.25,
+        "radius": 0.11,
+        "thickness": 0.01
+      },
+      {
+        "mass": 0.6,
+        "radius": 0.12,
+        "thickness": 0.012
+      },
+      {
+        "mass": 0.6,
+        "mu": 0.06,
+        "radius": 0.12,
+        "thickness": 0.012
+      }
+    ],
+    "common": {
+      "design": "belt",
+      "lip": 0.024,
+      "mode": "M",
+      "model": "hold",
+      "mu": 0.15,
+      "spring": 700,
+      "start_label": "Free wet disc in tray",
+      "task": "hold"
+    },
+    "grid": {
+      "dt": [
+        0.001,
+        0.0005
+      ],
+      "impratio": [
+        8,
+        40
+      ]
+    }
+  }
+}

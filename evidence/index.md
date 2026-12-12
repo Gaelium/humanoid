@@ -172,3 +172,44 @@ is in `cyclefilm-0000-5fb8c196`. In `cyclefilm-0001-3a89e91c` the
 104.65 s. `cyclefilm-0002-4e510483` returns a 250 g plate to the tray
 and opens the fingers at 56.89 s. [EDL](../video/edit.md) and [hashes](clips.json).
 These clips precede the V-tray tests. No stock-handle pass or crowded load.
+
+### F9 · 7496910 to d65ca8e
+
+[Sink report](sink.md) and [plot](figures/sink.svg) via
+`python -m scripts.sink_report`. All motion grids and separate
+[steady-gravity controls](runs/gravity.0000.jsonl) have per-cell records.
+See [geometry and caveats](../design/sink.md). Each grip comparison
+retains the lower-pressure failure and the overload controls. The first
+two-pass 24 mm baseline cells are repeated and do not increase evidence.
+[Valvecheck](configs/valvecheck.json) includes the 1 and 0.5 ms trials.
+The 600 g low-friction case at 1 ms was replayed exactly.
+
+[Original camera series](configs/sinkfilm.json), including the 600 g
+case with highest slip, use the first view. Check the wash at 13.10 s
+and the full release after 46.88 s in `sinkfilm-0002-99d7c640`. In
+these clips the bottom line describes the initial state. The valve
+was occluded. The [second camera](configs/valvefilm.json) includes
+the contact before 30 s and release around 37 s. `valvefilm-0000-b9d1783b`
+failed with a wall strike, `valvefilm-0001-953c9ac2` passed. The
+[cut times](../video/edit.md) are paired to [source hashes](clips.json).
+No water, soil, leak or food safety evidence.
+
+### F10 · 1da6a63 through aa52f76
+
+[Active versus full-cycle loads](stand.md), [curves and crossing matrix](figures/stand.svg)
+use all registered [stand inputs](../design/stand.md), with the 54
+repeats matched to the original cells. Rebuild with
+`python -m scripts.stand_report`. The 16 moppark failures include an
+open-hand height error. The [paired correction](configs/trimpark.json)
+removes it. `stepstand-0004-f51a2cec` completed a 20 N cycle but
+`activeduty-0004-75c9e4a6` fails working RMS. 15 N remains the reference.
+
+[Five complete recordings](configs/standfilm.json), with [EDL](../video/edit.md)
+and [digests](clips.json). The 15 N grip frame at 2.8 s in
+`standfilm-0000-e53e9e56` shows 2.94 mm trigger travel. Exact replay
+verified. Compare the unloaded mop at 35 s in cases 1 and 2. The 4 mm
+square edge at 10.885 s in case 3 drops the support estimate below
+30 mm. Case 4 has the same 5 N setting and a 40 mm bevel. These are
+contacts with synthetic standalone tools, without a room approach.
+Confirm parked equilibrium, grip shape, switch travel and drag on the
+actual tools. No physical footage.

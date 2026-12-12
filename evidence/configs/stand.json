@@ -1,0 +1,63 @@
+{
+  "batch": "stand",
+  "code_sha256": "3d4bdfdcda8b85b990af5fbf5a792f59da3cf9d1254a3e4611aae601a18d8d6e",
+  "environment": {
+    "lock": "2dc477df532886c63efe9698d10e840c9a8512123063e69a06f7919c71590c9c",
+    "mujoco": "3.3.7",
+    "numpy": "2.2.6",
+    "platform": "x86_64",
+    "python": "3.10.12"
+  },
+  "grid_order": [
+    "rail"
+  ],
+  "revision": "1da6a63db1ebc0fc3a40ca5d3491b4c67aab0579",
+  "schema": 2,
+  "settings": {
+    "cases": [
+      {
+        "down": 0.002,
+        "grip": 0.85,
+        "resistance": 5,
+        "tempo": 2,
+        "tool": "stick"
+      },
+      {
+        "down": 0.002,
+        "grip": 0.85,
+        "resistance": 15,
+        "tempo": 2,
+        "tool": "stick"
+      },
+      {
+        "advance": 0.16,
+        "down": 0.005,
+        "grip": 0.97,
+        "lead": 0.85,
+        "resistance": 5,
+        "rise": 0,
+        "tempo": 2.5,
+        "tool": "swiffer"
+      }
+    ],
+    "common": {
+      "design": "belt",
+      "linked": true,
+      "mode": "M",
+      "model": "stand",
+      "qualify": true,
+      "spacing": 0.42,
+      "start_label": "Standing tool, open hands",
+      "strategy": "drive",
+      "strict": true,
+      "swap": true,
+      "task": "floor"
+    },
+    "grid": {
+      "rail": [
+        false,
+        true
+      ]
+    }
+  }
+}

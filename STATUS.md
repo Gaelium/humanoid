@@ -236,3 +236,33 @@ each. Peak camera worker 390.3 MiB. Current 0.552 GB, sampled peak
 0.560 GB. 79.448 GB normal room and 99.448 GB soft room. Drive free
 316.94 GB. .venv 0.456 GB, .local 0.077 GB, evidence 0.012 GB, Git
 0.006 GB. No cleanup. Next 16-case headless grid reserves 0.051 GB.
+
+## M9–10 · wash, rinse and retrieve stored tools
+
+[Sink insert](design/sink.md) with two independent sprung rails, a
+32 mm lower clean tray and a physical valve operated by the spare hand.
+[All eight final paths](evidence/sink.md) passed, with at least 92.9%
+geometric brush coverage and 91.3% rinse coverage. The low-friction
+stationary hold changed from fail to pass on the lighter plate at a
+finer timestep. An actual wet grip and cleaning test is necessary.
+
+[Floor station](design/stand.md) starts and ends with empty hands.
+Use a 420 mm grip spread, 15 N provisional stick limit and 10 N level
+mop limit. A 4 mm square edge defeated the mop in all eight full
+attempts. A 40 mm bevel passed 5/8 with or without added swivel stiffness.
+[Working-interval RMS](evidence/stand.md) removes 20 N from the repeated
+vacuum envelope. The 95 mm trigger offset never operated the switch.
+The available bare-tool parking result requires a forward hinge stop.
+Unknown shape, drag, switch, balance, appliance and cabinet fit still
+block compatibility claims. No household data or physical trials.
+
+7,286 indexed records through these two milestones. All 7,320 local
+records including the ongoing panel studies passed the full audit.
+43 tests passed. Exact replay of the 600 g, 1 ms wet valve case and
+15 N vacuum original. [33 verified originals](video/edit.md), 306.1 s
+cut, largest camera worker 398.8 MiB. Active-duty tests ran at 0.49/s
+with seven workers. Project 0.594 GB, peak 0.602 GB, 79.406 GB normal
+and 99.406 GB soft room. Drive free 316.90 GB. .venv 0.456 GB, .local
+0.116 GB, evidence 0.013 GB, Git 0.007 GB. No cleanup. Next six-cell
+cloth test reserves 0.051 GB. Test the second crease, then qualify
+sensor-limited and autonomous versions on matched held-out cases.

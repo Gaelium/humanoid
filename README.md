@@ -115,3 +115,21 @@ python -m robot.run replay cyclefilm-0001-3a89e91c --capture
 python -m scripts.appliance_report
 python -m scripts.fold_report
 ```
+
+## From open hands to release
+
+```sh
+source scripts/env.sh
+python -m robot.run batch stand --dev --workers 4
+python -m robot.run batch valvecheck --dev --workers 4
+python -m robot.run replay standfilm-0000-e53e9e56 --capture
+python -m scripts.stand_report
+python -m scripts.sink_report
+```
+
+Read the [standing-tool](design/stand.md) assumptions and [sink](design/sink.md)
+fixture description before interpreting the results. The free-body vacuum
+test includes a spring trigger. A working stroke at 20 N exceeded the
+assumed continuous wrist capacity. Use 15 N provisionally. The free mop
+failed the square step. Sink results estimate contact and spray exposure.
+No hardware or household compatibility is established.
