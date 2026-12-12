@@ -1,0 +1,57 @@
+{
+  "batch": "hangerpilot",
+  "code_sha256": "b9c39e2e116c65edfe622a1ba99ba8ccfe4ce7d52699a1782e7dae86b7a80f5b",
+  "environment": {
+    "lock": "07bb62f6399509f47c5cc4017c0b88ba29fd0ca89c6fbbd1b8933c1f3abf64fa",
+    "mujoco": "4.1.0",
+    "mujoco-core": "4.1.0",
+    "mujoco-warp": "4.1.0",
+    "newton": "1.9.0",
+    "numpy": "2.2.6",
+    "nvidia-ml-py": "13.620.70",
+    "platform": "x86_64",
+    "python": "3.12.16",
+    "scipy": "1.15.3",
+    "warp-lang": "1.20.1+cu12"
+  },
+  "grid_order": [
+    "pressure"
+  ],
+  "revision": "a0fcfab1579c01881011f0a4640361200d9dd46c",
+  "schema": 3,
+  "settings": {
+    "common": {
+      "bend": 4e-05,
+      "contact_ke": 3000.0,
+      "density": 0.3046,
+      "design": "belt",
+      "device": "cuda:0",
+      "dt": 0.0020833333333333333,
+      "frames": 600,
+      "friction": 0.55,
+      "iterations": 8,
+      "mesh": [
+        17,
+        25
+      ],
+      "model": "motion_test",
+      "modulus": 1800.0,
+      "radius": 0.0015,
+      "self_collision": true,
+      "size": [
+        0.283,
+        0.4125
+      ],
+      "substeps": 4,
+      "task": "hanger",
+      "trial": "cotton_A3_shake_slow_hanger"
+    },
+    "grid": {
+      "pressure": [
+        0.0,
+        0.75
+      ]
+    },
+    "runtime": "accelerated"
+  }
+}

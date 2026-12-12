@@ -425,3 +425,28 @@ Current 3.215 GB and peak 3.216 GB, normal room 76.785 GB and soft
 room 96.785 GB. Drive free about 314.25 GB. .local 2.699 GB, .venv
 0.457 GB, evidence 0.041 GB and Git 0.016 GB before commit. No cleanup.
 Next device group reserves 2.051 GB, plus 0.040 GB per captured trial.
+
+## M19g, M20–21 and M23a · separating cloth and numerical error
+
+The two-arm platform remains provisional. The [support study](evidence/faces.md)
+found mid-surface penetration despite clear vertices. Full-surface
+contact removed that defect. No 5 mm grid with openings passed.
+Retain slots only as assisted controls. Six [motion predictions](evidence/markers.md)
+missed the measured cotton gates. [F21a and F23a](evidence/coupons.md)
+show 0/10 VBD material screens, 64/64 independent Warp numerical
+checks and 16/56 matching measured targets on the independent solver,
+plus eight ballistic controls. The three matching CPU cases passed,
+with GPU wall times 8.6 to 14.7 times shorter. Testing an unmarked
+interior and a free edge under contact is underway. Results change
+with integration rate. Next check interlayer friction and refresh
+cadence, validate a second material direction and retain the tool
+and dish faces until any modification survives regression. The
+vacuum tactile fault, kitchen and laundry qualification remain open.
+
+12,749 indexed attempts. 104 CPU tests and 11 isolated CPU checks
+passed. Rechecked the four recorded slot views. New figures and
+the [edit plan](video/storyboard.md) are indexed. Storage snapshot
+4.305 GB, peak 4.305, normal room 75.695, soft room 95.695. About
+313.1 GB free on the project drive. .local 3.783 GB, .venv 0.456 GB,
+evidence 0.040 GB and Git 0.019 GB. No cleanup. Next accelerated
+group reserves 2.051 GB plus 0.040 GB per captured trial.

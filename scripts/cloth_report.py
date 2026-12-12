@@ -6,7 +6,9 @@ from robot.ledger import records
 from scripts.floor_report import data,E,style,plt
 
 COLORS=["#10786d","#b44d29","#5058a7","#ad7820","#3d6d91","#904a72"]
-NUMERICAL={"solver","nonfinite","strain","overflow","support_penetration","clock","corner"}
+NUMERICAL={"solver","nonfinite","strain","overflow","support_penetration","clock","corner",
+           "finger_penetration","face_penetration","self_penetration","face_into_hand",
+           "rigid_overlap","contact_solver","stale","carriage"}
 
 
 def groups(names):

@@ -103,3 +103,30 @@ front/back tint follow material coordinates. Thin lines reveal the
 underlying mesh. The images represent the sheet mid-surface. Collision
 radius and material thickness need separate clearance checks. CPU
 graphics use Mesa when a headless EGL implementation is available.
+
+## Material and solver verification
+
+Run from this checkout. `bash scripts/gpu-run.sh batch facecheck`
+resumes the board contact study. For marker calibration get the
+verified reference above, then run the same command with
+`hangerpilot`, `hangertune`, `hangergrid`, `hangerstep` and
+`motioncheck` in that order. Preserve the original data split.
+`fabriclab` exercises the physical coupons. `shellgrid` and
+`shellcpu` exercise [independent shell checks](../evidence/coupons.md).
+Use the published batch replay command for one recorded attempt.
+Existing complete batches do not overwrite evidence. In the main
+CPU environment run `python -m scripts.face_report` and
+`python -m scripts.material_report` to regenerate the tables and figures.
+
+The independent Warp implementation uses homogeneous flat pattern
+coordinates, directional strains, a per-hinge bending energy, finite
+tractions and a dissipative contact law. Background on directional
+stretch and shear is in [Baraff and Witkin](https://people.csail.mit.edu/bmcutler/gaudi/baraff_witkin.pdf).
+For the later layer and hand studies, the contact search considers
+nonincident point–triangle and edge–edge features. See [Bridson,
+Fedkiw and Anderson](https://graphics.stanford.edu/papers/cloth-sig02/).
+This project uses sampled penalty contact with measured guard
+distances. It does not implement their collision-free guarantee.
+Use the tests and the declared displacement bounds before any
+physical interpretation. All CUDA and CPU cases use the same
+isolated lock. No system package or driver edits.

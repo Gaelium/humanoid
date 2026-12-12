@@ -1,0 +1,206 @@
+{
+  "batch": "motioncheck",
+  "code_sha256": "a2b874ca231b67b89cecfaad96163eb7e29814ead7db66a8942a97c6dd634321",
+  "environment": {
+    "lock": "07bb62f6399509f47c5cc4017c0b88ba29fd0ca89c6fbbd1b8933c1f3abf64fa",
+    "mujoco": "4.1.0",
+    "mujoco-core": "4.1.0",
+    "mujoco-warp": "4.1.0",
+    "newton": "1.9.0",
+    "numpy": "2.2.6",
+    "nvidia-ml-py": "13.620.70",
+    "platform": "x86_64",
+    "python": "3.12.16",
+    "scipy": "1.15.3",
+    "warp-lang": "1.20.1+cu12"
+  },
+  "grid_order": [],
+  "revision": "065c3e8062ad08bf7c98cd1ebe57f6038249f3a8",
+  "schema": 3,
+  "settings": {
+    "cases": [
+      {
+        "bend": 0.00064,
+        "calibration": "hangertune-0021-c30fdfe1",
+        "contact_ke": 3000.0,
+        "density": 0.3046,
+        "design": "belt",
+        "device": "cuda:0",
+        "dt": 0.0005208333333333333,
+        "frames": null,
+        "friction": 0.55,
+        "iterations": 16,
+        "mesh": [
+          33,
+          49
+        ],
+        "mode": "M",
+        "model": "motion_test",
+        "modulus": 1800.0,
+        "pressure": 0.75,
+        "radius": 0.0015,
+        "seed": 0,
+        "self_collision": true,
+        "size": [
+          0.283,
+          0.4125
+        ],
+        "substeps": 16,
+        "task": "hanger",
+        "trial": "cotton_A3_shake_fast_hanger"
+      },
+      {
+        "bend": 0.00064,
+        "calibration": "hangertune-0021-c30fdfe1",
+        "contact_ke": 3000.0,
+        "density": 0.3046,
+        "design": "belt",
+        "device": "cuda:0",
+        "dt": 0.0005208333333333333,
+        "frames": null,
+        "friction": 0.55,
+        "iterations": 16,
+        "mesh": [
+          33,
+          49
+        ],
+        "mode": "M",
+        "model": "motion_test",
+        "modulus": 1800.0,
+        "pressure": 0.75,
+        "radius": 0.0015,
+        "seed": 0,
+        "self_collision": true,
+        "size": [
+          0.283,
+          0.4125
+        ],
+        "substeps": 16,
+        "task": "hanger",
+        "trial": "cotton_A3_twist_fast_hanger"
+      },
+      {
+        "bend": 0.00064,
+        "calibration": "hangertune-0021-c30fdfe1",
+        "contact_ke": 3000.0,
+        "density": 0.3046,
+        "design": "belt",
+        "device": "cuda:0",
+        "dt": 0.0005208333333333333,
+        "frames": null,
+        "friction": 0.55,
+        "iterations": 16,
+        "mesh": [
+          33,
+          49
+        ],
+        "mode": "M",
+        "model": "motion_test",
+        "modulus": 1800.0,
+        "pressure": 0.75,
+        "radius": 0.0015,
+        "seed": 0,
+        "self_collision": true,
+        "size": [
+          0.283,
+          0.4125
+        ],
+        "substeps": 16,
+        "task": "hanger",
+        "trial": "cotton_A3_twist_slow_hanger"
+      },
+      {
+        "bend": 0.00064,
+        "calibration": "hangertune-0023-51def141",
+        "contact_ke": 3000.0,
+        "density": 0.3046,
+        "design": "belt",
+        "device": "cuda:0",
+        "dt": 0.0005208333333333333,
+        "frames": null,
+        "friction": 0.55,
+        "iterations": 16,
+        "mesh": [
+          33,
+          49
+        ],
+        "mode": "M",
+        "model": "motion_test",
+        "modulus": 5400.0,
+        "pressure": 0.75,
+        "radius": 0.0015,
+        "seed": 0,
+        "self_collision": true,
+        "size": [
+          0.283,
+          0.4125
+        ],
+        "substeps": 16,
+        "task": "hanger",
+        "trial": "cotton_A3_shake_fast_hanger"
+      },
+      {
+        "bend": 0.00064,
+        "calibration": "hangertune-0023-51def141",
+        "contact_ke": 3000.0,
+        "density": 0.3046,
+        "design": "belt",
+        "device": "cuda:0",
+        "dt": 0.0005208333333333333,
+        "frames": null,
+        "friction": 0.55,
+        "iterations": 16,
+        "mesh": [
+          33,
+          49
+        ],
+        "mode": "M",
+        "model": "motion_test",
+        "modulus": 5400.0,
+        "pressure": 0.75,
+        "radius": 0.0015,
+        "seed": 0,
+        "self_collision": true,
+        "size": [
+          0.283,
+          0.4125
+        ],
+        "substeps": 16,
+        "task": "hanger",
+        "trial": "cotton_A3_twist_fast_hanger"
+      },
+      {
+        "bend": 0.00064,
+        "calibration": "hangertune-0023-51def141",
+        "contact_ke": 3000.0,
+        "density": 0.3046,
+        "design": "belt",
+        "device": "cuda:0",
+        "dt": 0.0005208333333333333,
+        "frames": null,
+        "friction": 0.55,
+        "iterations": 16,
+        "mesh": [
+          33,
+          49
+        ],
+        "mode": "M",
+        "model": "motion_test",
+        "modulus": 5400.0,
+        "pressure": 0.75,
+        "radius": 0.0015,
+        "seed": 0,
+        "self_collision": true,
+        "size": [
+          0.283,
+          0.4125
+        ],
+        "substeps": 16,
+        "task": "hanger",
+        "trial": "cotton_A3_twist_slow_hanger"
+      }
+    ],
+    "common": {},
+    "runtime": "accelerated"
+  }
+}

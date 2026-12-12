@@ -1,0 +1,144 @@
+{
+  "batch": "fabriclab",
+  "code_sha256": "207c492bccba6d484fa2f5f27df500cd970043c5a3b9aa430761f1fbb8f5c601",
+  "environment": {
+    "lock": "07bb62f6399509f47c5cc4017c0b88ba29fd0ca89c6fbbd1b8933c1f3abf64fa",
+    "mujoco": "4.1.0",
+    "mujoco-core": "4.1.0",
+    "mujoco-warp": "4.1.0",
+    "newton": "1.9.0",
+    "numpy": "2.2.6",
+    "nvidia-ml-py": "13.620.70",
+    "platform": "x86_64",
+    "python": "3.12.16",
+    "scipy": "1.15.3",
+    "warp-lang": "1.20.1+cu12"
+  },
+  "grid_order": [],
+  "revision": "99f30a563aefc62c938f5804d869ca77937a2d76",
+  "schema": 3,
+  "settings": {
+    "cases": [
+      {
+        "direction": "short",
+        "gravity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "load": 4.903325,
+        "target": 0.008,
+        "task": "pull",
+        "width": null
+      },
+      {
+        "direction": "short",
+        "gravity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "load": 4.903325,
+        "target": 0.008,
+        "task": "pull",
+        "width": 0.04
+      },
+      {
+        "direction": "long",
+        "gravity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "load": 4.903325,
+        "target": 0.006,
+        "task": "pull",
+        "width": null
+      },
+      {
+        "direction": "long",
+        "gravity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "load": 4.903325,
+        "target": 0.006,
+        "task": "pull",
+        "width": 0.04
+      },
+      {
+        "direction": "bias",
+        "gravity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "load": 4.903325,
+        "target": 0.01,
+        "task": "pull",
+        "width": 0.04
+      },
+      {
+        "duration": 3.0,
+        "friction": 0.55,
+        "ramp_s": 3.0,
+        "target": 0.68,
+        "task": "tilt",
+        "tilt_deg": 45.0
+      },
+      {
+        "duration": 3.0,
+        "friction": 0.68,
+        "ramp_s": 3.0,
+        "target": 0.68,
+        "task": "tilt",
+        "tilt_deg": 45.0
+      },
+      {
+        "plate_ratio": 0.6,
+        "pressure": 0.75,
+        "target": 0.437,
+        "task": "drape"
+      },
+      {
+        "plate_ratio": 0.7745966692414834,
+        "pressure": 0.75,
+        "target": 0.437,
+        "task": "drape"
+      },
+      {
+        "plate_ratio": 1.0,
+        "pressure": 0.75,
+        "target": 0.437,
+        "task": "drape"
+      }
+    ],
+    "common": {
+      "bend": 0.00064,
+      "contact_ke": 3000.0,
+      "density": 0.3046,
+      "design": "belt",
+      "device": "cuda:0",
+      "dt": 0.0008333333333333334,
+      "duration": 1.5,
+      "friction": 0.55,
+      "group": 12,
+      "iterations": 16,
+      "mesh": [
+        17,
+        25
+      ],
+      "model": "coupon",
+      "modulus": 1800.0,
+      "radius": 0.0015,
+      "ramp_s": 0.5,
+      "self_collision": true,
+      "size": [
+        0.297,
+        0.42
+      ]
+    },
+    "runtime": "accelerated"
+  }
+}

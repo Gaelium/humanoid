@@ -1,0 +1,72 @@
+{
+  "batch": "shellcpu",
+  "code_sha256": "202f45c71cfba42befcb82cf61529b45a9aa2c464c1d3eb1501c768afffb5e62",
+  "environment": {
+    "lock": "07bb62f6399509f47c5cc4017c0b88ba29fd0ca89c6fbbd1b8933c1f3abf64fa",
+    "mujoco": "4.1.0",
+    "mujoco-core": "4.1.0",
+    "mujoco-warp": "4.1.0",
+    "newton": "1.9.0",
+    "numpy": "2.2.6",
+    "nvidia-ml-py": "13.620.70",
+    "platform": "x86_64",
+    "python": "3.12.16",
+    "scipy": "1.15.3",
+    "warp-lang": "1.20.1+cu12"
+  },
+  "grid_order": [],
+  "revision": "4f58cbaeec5c8a67403b48015b1640a7a0f4a344",
+  "schema": 3,
+  "settings": {
+    "cases": [
+      {
+        "duration": 0.1,
+        "task": "gravity"
+      },
+      {
+        "direction": "short",
+        "gravity": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "load": 4.903325,
+        "target": 0.008,
+        "task": "pull",
+        "width": null
+      },
+      {
+        "duration": 3.0,
+        "friction": 0.68,
+        "ramp_s": 3.0,
+        "target": 0.68,
+        "task": "tilt",
+        "tilt_deg": 45.0
+      }
+    ],
+    "common": {
+      "bend": 4e-05,
+      "damping": 0.35,
+      "density": 0.3046,
+      "design": "belt",
+      "device": "cpu",
+      "dt": 4.1666666666666665e-05,
+      "duration": 1.5,
+      "friction": 0.55,
+      "mesh": [
+        17,
+        25
+      ],
+      "model": "traction",
+      "modulus": 1800.0,
+      "radius": 0.0015,
+      "ramp_s": 0.5,
+      "size": [
+        0.297,
+        0.42
+      ],
+      "stiffness": 50000000.0
+    },
+    "runtime": "accelerated"
+  }
+}

@@ -351,3 +351,21 @@ the no-render trials on every stored metric and event. Use each full
 second with the last sample at 0.990 s. The 1 s endpoints are scored
 in the logs. The triangle visibility issue near the notch motivates
 F19g. These trials do not measure real towel thickness or contact.
+
+## F19g, F20–21 and F23a · reliability of cloth evidence
+
+- [Support contact](faces.md) combines 13 pairs on the solid and
+  relieved tables. Regenerate the [figure](figures/faces.svg) and
+  [input, geometry and timing table](faces.csv) with
+  `python -m scripts.face_report`. The low camera of slotfilm case 0
+  at 2.35 s of playback shows the original occlusion, before F19g.
+- [Marker prediction](markers.md) links the source IDs, free and
+  prescribed errors and archive. [All settings](markers.csv),
+  [paired differences](resolution.csv), [time errors](figures/markers.svg).
+  Three held-out motions, both parameter sets. Six failed predictions.
+- [Equal forces, sliding, drape and fall](coupons.md) link the
+  physical targets, analytical comparisons, [results](coupons.csv)
+  and [figure](figures/coupons.svg). Use `python -m scripts.material_report`
+  for this and the marker audit. No new physical recording or raw marker
+  publication. Pickups, including failed solver checks, have a separate
+  protocol in [F22](../paper/experiments.md).

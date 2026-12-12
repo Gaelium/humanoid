@@ -204,3 +204,9 @@ the [short sequence](video/short.md). Check the separate cloth
 recordings with `python -m scripts.inspect_slots verify`. The
 [original manifests](evidence/slotfilm.json) refer to locally streamed
 camera views at 1/5×. Replays have their own overlay and digest.
+
+The [support audit](evidence/faces.md), [held-out marker errors](evidence/markers.md)
+and [independent Warp force tests](evidence/coupons.md) separate
+numerical agreement from physical transfer. Follow the
+[isolated setup](accelerated/README.md) to reproduce device work.
+An unbroken surface is now the primary manipulation test.

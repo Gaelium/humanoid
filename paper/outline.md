@@ -283,3 +283,22 @@ the same hand still grips tools and dishes. Failure to acquire from a
 flush surface, separate layers, maintain grip or release without drag
 rejects an apparent lift. Test on mechanics first, using identical
 surface, material and grasp location distributions across hands.
+
+### Separating dynamics error from an inadequate hand
+
+The [geometric audit](../evidence/faces.md) finds board penetration
+between vertices in 2/26 runs. Full-surface contact removed the
+observed overlap. Both apparent passes on the shorter relief
+failed on the next mesh. For the observed marker field of a
+different [stiff cotton specimen](https://fcoltraro.github.io/projects/dataset/),
+both fitted models failed all [held-out motions](../evidence/markers.md).
+Explain the 15 mm gate, the 3 mm aim and the simpler rigid-motion
+control. The same observed corner motion drives both comparisons.
+F21a and F23a [contact and force checks](../evidence/coupons.md)
+show that a solver can recover analytical tractions while missing
+the experimental strain. Preserve the two criteria. A model that
+cannot reproduce slip onset with a known coefficient or the same
+lift after discretization changes cannot decide a hardware winner.
+Reassess with measured clamps, end mass, orthotropic fabric and
+the surface finish of the actual hand. No marker clip tests actual
+robot acquisition.

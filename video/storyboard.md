@@ -292,3 +292,17 @@ then match the fixed and powered wheel from 0.68 to 3.35 s. The
 rotating stripe is attached to the wheel. A pinched-in-air pose
 with zero rise counts as a miss. Record the second view level with
 the plane and display both forces averaged over the previous 50 ms.
+
+### Material evidence before hand selection
+
+Follow the slotfilm close-up with the [mid-surface audit](../evidence/figures/faces.svg).
+Use cases 2–3 and 14–15. “The closest vertex stayed clear while
+the triangle entered the board by two and a half millimeters.”
+Then hold the [marker error plot](../evidence/figures/markers.svg)
+on the fast shake. “We drove only two measured corners. The simulated
+cloth was wrong by seven centimeters RMS.” Show the rigid comparison.
+Use the [slide and traction figure](../evidence/figures/coupons.svg)
+to introduce friction and creep. Label calculations, public laboratory
+targets and simulation separately. No original laboratory imagery
+is licensed into the cut. Reserve a real side-on shot of the sheet
+and a scale once there is a physical rig. Uncaptured.
