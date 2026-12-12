@@ -1062,3 +1062,38 @@ two 250 g comparison cells from the opposite side with button travel
 on screen. Verify all metrics against the initial experiment. Retain
 the first originals alongside the corresponding 600 g wash. These are
 camera repeats, excluded from new observations.
+
+## F11a · 2026-12-12, second fold with a passive panel
+
+Use the 715/84 mm F6j first fold. Replace the far worktop by two
+flush 12 mm faces. The positive-y face rotates on a physical hinge.
+The left hand must reach its free handle, raise it past vertical and
+lower it onto the other half of the worktop. Return the panel by hand
+and open the jaws. No motor on the hinge, cloth pin or reset between
+folds. Compare a rigid raised-axis pivot at 19 and 30 mm and a commanded
+excursion of 2.7 and 2.96 rad. Start at 7 × 5, 2.5 ms. Keep every first
+fold gate and repeat the pairwise alignment limits across both folds.
+Require 85% of moving material crossing the second fold, 45 mm maximum
+median lower-half shift, 95% within the surface footprint and 80 mm
+height band and final 95th speed ≤0.05 m/s. Require ≤15 mm handle drift,
+loss under 100 ms, panel within 0.05 rad of nominal at both extremes,
+at least 80 mm final disengagement, no retained cloth and no contact
+between the hardware and the robot except the intended pads. Keep
+finite joint effort, speed and clearance guards. Failures of the first
+fold remain failures of the whole attempt. Stop early after a missed
+panel grasp if needed. A two-fold packet is still short of a stack.
+Show the hinge line, free fabric and both sides of the handle in footage.
+
+### F11b · 2026-12-12, dense contact calculation
+
+All four exploratory F11a trials reset at 1.43 s as the first pad joined
+the fabric and board contact system. The first invalid step produced
+nonfinite constraint forces. The smaller time intervals, changed contact
+impedance, alternate solvers and island setting tried in diagnostics
+still reset. Dense Jacobians completed a 2.6 s diagnostic, with all
+geometry and masses unchanged. Retain the four original integrations
+and rerun them using dense Jacobians. A separate kinematics check found
+a 1.028× lift reference speed on withdrawal of the spare hand. Extend
+the 5.1 s leg to 6.4 s in a third set, holding panel timing constant.
+Keep any unstable row as a simulator failure. Stop short of any claim
+of numerical convergence.
