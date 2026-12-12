@@ -8,7 +8,7 @@ import subprocess
 from collections import Counter
 import xml.etree.ElementTree as ET
 
-from robot.ledger import ROOT, hash_file, records
+from robot.ledger import ROOT, hash_file, records, replay_command
 from robot.run import expand,check_initial,replace_interrupted
 
 
@@ -55,7 +55,7 @@ def verify(media=False, tracked=False):
             assert r["revision"] == obj["revision"]
             check_initial(r,cases[r["case"]],obj["schema"])
             assert r["seed"]==cases[r["case"]]["seed"]
-            assert r["replay"] == "python -m robot.run replay "+r["id"]
+            assert r["replay"] == replay_command(r["id"], inputs.get("runtime")=="accelerated")
             assert r["outcome"] in {"fail","pass","aborted","interrupted","excluded"}
             if r["outcome"] != "interrupted":
                 finished[r["case"]] += 1

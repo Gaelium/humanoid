@@ -1,0 +1,13 @@
+# Explicit CUDA 12 wheel for the R560 driver. PyPI's default targets CUDA 13.
+warp-lang @ https://github.com/NVIDIA/warp/releases/download/v1.20.1/warp_lang-1.20.1%2Bcu12-py3-none-manylinux_2_28_x86_64.whl#sha256=14042fd2f40010f0a1a2cc4d1e5458b27612861a23585127ea34c826b822014f
+newton==1.9.0
+mujoco-core==4.1.0
+mujoco-warp==4.1.0
+nvidia-ml-py==13.620.70
+numpy==2.2.6
+scipy==1.15.3
+glfw==2.11.1
+PyOpenGL==3.1.10
+matplotlib==3.10.6
+imageio-ffmpeg==0.6.0
+pillow==11.3.0

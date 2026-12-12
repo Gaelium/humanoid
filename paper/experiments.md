@@ -1842,3 +1842,51 @@ starts and same F15b distribution, retaining all F15c gates and
 counting every trial. Show coverage versus worst downward speed,
 placement and cup clearance, with Wilson intervals by mode. Select
 the A case nearest median coverage and pair with the earlier fault.
+
+## F18a · 2026-12-12 · accelerated flex compatibility and timing
+
+Compare original CPU MuJoCo 3.3.7 with CPU and Warp 4.1.0. First
+check construction, upload, stepping and supported integrators on
+the exact F14 7 × 5 flex and complete resting machine. Preserve the
+original XML. Try discrete and Euler on identical geometry. Record
+unsupported input explicitly. Where the coupled model cannot run,
+isolate the same flex over a flat board and match CPU and GPU
+integrator, time step, precision as supported, initial velocities,
+controls, gravity, contact and material. Keep separate any reduced
+features. Use a rigid control for problems specific to flex support.
+These are timing and validation runs with fixed initial targets.
+
+Before citing speed, verify a CUDA device, process memory, a timed
+CUDA event and changed device state. Track all warnings, finite state,
+step count and constraint overflow. Compare single rollouts with
+batched copies, separate initialization/compilation from steady wall
+time and retain host RSS and actual utilization samples. Measure peak
+edge stretch and drift, report CPU/GPU end disagreement and throughput
+at each world count. Warm the exact kernels before timing independent
+initial states. Do not combine results from different models into a
+single speedup. Thermal aborts and unsupported cases stay visible.
+
+### F18b · 2026-12-12 · slotted-board stability
+
+Construction accepts sparse Newton, 133 velocities. In an exploratory
+CPU integration at fixed controls, changing from 3.3.7 to 4.1.0
+changed maximum motion over the pickup reliefs from under 1 mm to
+about 17 mm. A solid-front control settled. Keep both cuts. Neither
+a solid table nor a fixed-target arm is evidence of pickup. A solid
+front blocks the jaws.
+
+Use M, 7 × 5, same free rear board, 200 steps at 2.5 ms, 12 iterations,
+sparse Newton, 1e-6 tolerance, initial setpoints and one sampled servo
+update before holding. Compare Euler on all platforms, discrete on
+both v4 platforms, and separately the prior dense implicitfast v3
+and original tolerance. Single CPU thread. Warp one, 32 and 128 copies
+subject to 1.25 GiB free and 85 °C abort. Three repeats once viable.
+Check each step before data export. Report maximum displacement,
+peak edge strain, contact and constraint high water marks, vertical
+and horizontal displacement of the leading edge, CPU/GPU endpoint
+distance and within-batch differences. Keep F14's 3 mm displacement
+and 25% strain rest checks. Flag end disagreement over 1 mm for the
+same model. Require finite motion, all steps, no warning or overflow.
+This tests numerical equivalence and initial geometry. Unsupported
+settings are compatibility findings. Show throughput and discrepancies
+side by side, separating actual slotted geometry from the control.

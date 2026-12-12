@@ -201,3 +201,12 @@ side, watching the brush, valve and destination. Use the A medians
 specified in the protocol and include the missing-valve stop before
 the complete cycle. Label the spring forces as simulated. The images
 and disc checks leave dirt and water flow unobserved.
+
+### F18 · validating cloth on the GPU
+
+Show the unsmoothed simulation mesh at identical physical scale from
+the side and above. Mark the resolution and contact radius. Compare
+with the old 35-node solve, draw edge stretch and measure the
+drape tip. Hold on any penetration or loss of grip. Overlay CUDA
+evidence and throughput separately. A smoother image cannot validate
+a grasp. Reserve the final shot for a measured bench comparison.

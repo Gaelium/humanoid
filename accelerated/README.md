@@ -1,0 +1,77 @@
+# Local device experiments
+
+Use from the checkout root after setting up the normal CPU runtime.
+The default venv remains independent. Keep the notebook on its normal
+firmware and cooling profile. Use a local session with permission to
+access the NVIDIA compute devices. In this session the sandbox hid
+the device nodes. The authorized host context worked without changing
+a system package, boot setting, clock, power cap or driver.
+
+```sh
+nvidia-smi
+bash scripts/gpu-setup.sh
+source scripts/gpu-env.sh
+python -m robot.storage --gb .5 "$GPU_PYTHON" -m accelerated.probe
+bash scripts/gpu-run.sh batch flexhost --dev
+bash scripts/gpu-run.sh batch flexgpu1 --dev
+python -m robot.run batch flexlegacy --dev
+```
+
+The host has a single GeForce RTX 4070 Laptop GPU, compute capability
+8.9 with 8,188 MiB reported. The initial query found 7,506 MiB free.
+The NVIDIA driver is 560.35.05, the driver API is 12.6 and the local
+nvcc is 12.6.85. The compiled smoke test evaluates and checks every
+element, verifies the process allocation and asks EGL for its renderer.
+If a hybrid system selects Mesa for the probe, run
+`export __EGL_VENDOR_LIBRARY_FILENAMES=/usr/share/glvnd/egl_vendor.d/10_nvidia.json`
+only in the local shell, provided the file exists.
+
+The setup uses [uv managed Python](https://docs.astral.sh/uv/guides/install-python/)
+3.12.16 and the explicit [Warp CUDA 12 wheel](https://github.com/NVIDIA/warp/releases/tag/v1.20.1)
+with toolkit 12.9. This avoids the newer driver requirement of the
+CUDA 13 package. The 12.6 driver executed the compiled kernels used
+here. Future kernels and optional libraries still need a test on this
+machine. See [Warp installation](https://nvidia.github.io/warp/stable/user_guide/installation.html).
+Use `--lock` on the setup script only to deliberately regenerate the
+dependency lock. The bootstrap, managed interpreter, caches and all
+heavy results live under the ignored .local directory. The script
+checks space, hashes wheels and checks installed requirements.
+
+## Evidence and operating limits
+
+Start the accelerated runner with `bash scripts/gpu-run.sh`. Run IDs
+include a replay command for the appropriate environment. As in the
+regular runner a published batch already present is skipped. Add
+`--dev` to collect new local replicates without revising originals.
+GPU simulations expect one worker with many worlds. If the device
+is busy the runner exits. Keep the CPU environment for the published
+3.3.7 results. The v4 CPU control runs under the accelerated lock.
+Neither CPU path requires a device for numerical integration.
+
+The runner accounts for 2 GB of JIT and temporary builds per accelerated
+job. The first Warp compilation can take several minutes. Reserve
+1,280 MiB of free video memory after expected growth. Pause at 82 °C,
+resume at or below 77 °C and abort on readings of 85 °C or on failure
+to cool. Check at bounded graph boundaries. Device samples and a CUDA
+event interval include synchronization and potential idle gaps.
+Power and utilization cover the whole device and may include the
+desktop. Process memory uses NVML's compute list. Peaks are sampled
+lower bounds. Neither the CUDA event interval nor sampled utilization
+is a profiler's per-kernel active time.
+
+[MuJoCo Warp](https://github.com/google-deepmind/mujoco_warp) and
+[Newton VBD](https://newton-physics.github.io/newton/latest/solvers/vbd.html)
+use [Warp](https://github.com/NVIDIA/warp) as the execution layer.
+Check separate contact, convergence and performance results before
+using a backend for a specific experiment.
+
+## Physical reference
+
+`bash scripts/fabric-data.sh` downloads and verifies the authors'
+archive for local noncommercial research. Franco Coltraro, Júlia Borràs,
+Maria Alberich-Carramiñana and Carme Torras, [Tracking cloth deformation](https://fcoltraro.github.io/projects/dataset/),
+[dataset DOI](https://doi.org/10.5281/zenodo.14644526),
+[CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/).
+Keep the original archive local with its license. These recordings
+cover particular flat samples. They do not describe the user's towels,
+garments, laundry condition or contact surfaces.

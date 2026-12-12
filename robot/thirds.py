@@ -128,6 +128,12 @@ def build(c):
         b.equalities.append(f'<joint joint1="{tag}l" joint2="{tag}r" polycoef="0 1 0 0 0" solref=".003 1" solimp=".94 .99 .001"/>')
     b.bodies.extend((fixture(c,program.y),cloth.fabric(c)))
     xml=b.xml().replace('iterations="35"',f'jacobian="dense" solver="Newton" iterations="{c["iterations"]}"')
+    if "integrator" in c:
+        if c["integrator"] not in ("Euler","implicitfast","discrete"):
+            raise ValueError("unknown integrator")
+        xml=xml.replace('integrator="implicitfast"',f'integrator="{c["integrator"]}"')
+    if c.get("float_tolerance"):
+        xml=xml.replace('tolerance="1e-9"','tolerance="1e-6"')
     if c.get("solver"):
         if c["solver"] not in ("Newton","CG") or c["jac"] not in ("dense","sparse"):
             raise ValueError("unknown solver")

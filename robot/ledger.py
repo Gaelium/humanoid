@@ -57,12 +57,33 @@ def code_hash():
                              for p in source_files()}).encode())
 
 
+def environment(settings):
+    runtime = settings.get("runtime", "classic")
+    env = dict(python=platform.python_version(), platform=platform.machine())
+    if runtime == "classic":
+        return dict(env, lock=hash_file(ROOT/"requirements.lock"),
+                    **{pkg: importlib.metadata.version(pkg) for pkg in ("mujoco", "numpy")})
+    if runtime != "accelerated":
+        raise ValueError("Unknown simulation runtime")
+    packages = ("mujoco-core", "mujoco-warp", "warp-lang", "newton",
+                "nvidia-ml-py", "numpy", "scipy")
+    for package in packages:
+        try:
+            env[package] = importlib.metadata.version(package)
+        except importlib.metadata.PackageNotFoundError as exc:
+            raise RuntimeError("Run bash scripts/gpu-setup.sh then bash scripts/gpu-run.sh") from exc
+    return dict(env, mujoco=env["mujoco-core"], lock=hash_file(ROOT/"accelerated/requirements.lock"))
+
+
+def replay_command(ident, accelerated):
+    runner = "bash scripts/gpu-run.sh" if accelerated else "python -m robot.run"
+    return f"{runner} replay {ident}"
+
+
 def context(name, settings, directory=ROOT / "evidence", *, frozen=False):
     if not re.fullmatch("[a-z][a-z0-9_-]*", name):
         raise ValueError("invalid batch name")
-    env = {"python": platform.python_version(), "platform": platform.machine(),
-           "lock": hash_file(ROOT / "requirements.lock"),
-           **{pkg: importlib.metadata.version(pkg) for pkg in ["mujoco", "numpy"]}}
+    env = environment(settings)
     path = directory / "configs" / f"{name}.json"
     config = dict(schema=3, batch=name, settings=settings, environment=env,
                   grid_order=list(settings.get("grid", {})),
@@ -82,8 +103,10 @@ def context(name, settings, directory=ROOT / "evidence", *, frozen=False):
         config = old
     else:
         atomic(path, json.dumps(config, sort_keys=True, indent=2) + "\n")
-    return dict(batch=name, config_sha256=hash_file(path),
-                environment=f"CPython-{env['python']}/MuJoCo-{env['mujoco']}",
+    version=f"CPython-{env['python']}/MuJoCo-{env['mujoco']}"
+    if "warp-lang" in env:
+        version+=f"/Warp-{env['warp-lang']}/Newton-{env['newton']}"
+    return dict(batch=name, config_sha256=hash_file(path), environment=version,
                 revision=config["revision"], code_sha256=config["code_sha256"])
 
 
@@ -118,7 +141,7 @@ def attempt(directory, shared, case, conditions, parent=None):
                mode=conditions["mode"], design=conditions["design"],
                assets_sha256=shared["config_sha256"], outcome="interrupted",
                interventions=0, retries=0, parent=parent, metrics={}, events=[],
-               replay=f"python -m robot.run replay {ident}")
+               replay=replay_command(ident, "/Warp-" in shared["environment"]))
     marker = directory / "pending" / shared["batch"] / f"{ident}.json"
     atomic(marker, canonical(row))
     start = time.monotonic()

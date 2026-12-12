@@ -121,6 +121,9 @@ def batch(args):
     name = args.batch
     directory = ROOT / (".local/development" if args.dev else "evidence")
     settings = json.loads((ROOT/"scenes"/(name+".json")).read_text())
+    accelerated = settings.get("runtime") == "accelerated"
+    if accelerated and args.workers != 1:
+        raise ValueError("One device process per batch. Specify parallel worlds in the scene.")
     cases = expand(settings)
     work = ROOT/".local"
     budget = Budget()
@@ -132,13 +135,16 @@ def batch(args):
             if new!=name:
                 raise ValueError(f"Superseded incomplete batch. Use {new}.")
             dirty = subprocess.check_output(["git", "status", "--porcelain", "--",
-                                             "robot", "native", "requirements.lock"], text=True)
+                                             "robot", "native", "requirements.lock",
+                                             "accelerated/requirements.lock"], text=True)
             if dirty:
                 raise ValueError("Commit input code first or use --dev")
         if args.dev:
             name += "-" + uuid.uuid4().hex[:8]
         # Includes interrupted markers, packed shards and temp copies.
         size = .05*GB + 30_000*len(cases) + (.04*GB*len(cases) if args.capture else 0)
+        if accelerated:
+            size += 2*GB  # Warp JIT, driver cache, temporary module builds
         with budget.reserve(size, "optional" if args.capture else "bulk") as check:
             ctx = ledger.context(name, settings, directory, frozen=not args.dev)
             # Freeze the source before forking. Long jobs can outlast edits to the checkout.
@@ -204,9 +210,11 @@ def replay(args):
     if ledger.hash_file(config_file) != original["config_sha256"]:
         raise ValueError("Input digest mismatch")
     config = json.loads(config_file.read_text())
-    if config["environment"]["lock"] != ledger.hash_file(ROOT/"requirements.lock"):
+    accelerated = config["settings"].get("runtime") == "accelerated"
+    env = ledger.environment(config["settings"])
+    if config["environment"]["lock"] != env["lock"] or (accelerated and config["environment"]!=env):
         raise RuntimeError("Use the dependency lock at "+original["revision"])
-    with Budget().reserve(.12*GB, "optional" if args.capture else "bulk"):
+    with Budget().reserve((2.12 if accelerated else .12)*GB, "optional" if args.capture else "bulk"):
         package = "robot"
         if ledger.code_hash() != original["code_sha256"]:
             from .snapshot import snapshot

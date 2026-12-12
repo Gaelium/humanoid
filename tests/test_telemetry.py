@@ -1,0 +1,27 @@
+import unittest
+
+from robot.telemetry import limits,summary
+from robot.ledger import environment,replay_command
+
+
+class Telemetry(unittest.TestCase):
+    def test_reserve_and_thermal_boundary(self):
+        self.assertEqual(limits(81,2280,1000),"ready")
+        self.assertEqual(limits(82,3000),"cool")
+        self.assertEqual(limits(80,2279,1000),"memory")
+        self.assertEqual(limits(85,5000),"temperature")
+
+    def test_perf_counters(self):
+        a = dict(free=4000,used=4100,process=1100,temp=66,util=22,memory=12,watts=23,clock=1560,throttled=0)
+        results = summary([a,dict(a,util=84,process=1200,temp=68,throttled=1)])
+        self.assertEqual(results['peak_process_mib'],1200)
+        self.assertEqual(results['mean_gpu_pct'],53)
+        self.assertEqual(results['thermal_samples'],1)
+        with self.assertRaises(ValueError):
+            summary([])
+
+    def test_no_silent_runtime_substitution(self):
+        self.assertEqual(replay_command("sample",False),"python -m robot.run replay sample")
+        self.assertEqual(replay_command("sample",True),"bash scripts/gpu-run.sh replay sample")
+        with self.assertRaises(ValueError):
+            environment({"runtime":"fallback"})

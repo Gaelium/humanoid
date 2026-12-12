@@ -25,7 +25,9 @@ Source the environment in each new shell. It isolates Python from ROS,
 limits nested numerical threads, and puts caches and temporary files in
 `.local/`. Wheels are locked by version and digest for this platform.
 The bootstrap uses the distribution pip to seed pip 25.2 in a local venv.
-Physics is CPU headless. No display, ROS, cloud compute or hardware is required.
+The default simulations run headlessly on CPU. No display or ROS is required.
+See [GPU setup, checks and physical references](accelerated/README.md) for
+the separate CUDA runtime and named v4 controls.
 Only simulation is authorized. Never connect these experimental controllers to hardware.
 
 ## Space and evidence
