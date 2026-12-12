@@ -1380,3 +1380,17 @@ a fixed rail. Same three F13b starts, M only, complete sequence, same
 extended park observation, world-frame gates and actual contact. This
 discriminates active support from a change in storage pose. A later
 stationary check must test extended storage beyond the pickup interval.
+
+### F13d · 2026-12-12 · storage without the robot
+
+Remove every robot body and channel before stepping. Retain the same
+three free mop models and home positions as F13c, the rail/no rail
+crossed with the two initial slopes, and all drag/contact parameters.
+Integrate for 15 s. Compare no disturbance and 0.02 N s in ±x and
++y, 0.05 N s in ±x at 900 mm along the shaft. Use a 100 ms half sine
+at three seconds. This is a perturbation test, not a child or pet
+collision model. Reject tilt above 12° shaft or 5° head, movement
+above 15 mm, solver failures and final joint rate norm above 0.05
+(m/s and rad/s combined, each scaled by one SI unit). Report loss
+before perturbation and distinguish bump direction. Follow insufficient
+retention with a positive capture test, including removal force.
