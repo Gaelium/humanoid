@@ -104,6 +104,8 @@ class Capture:
             info += "    /    " + {"drive":"Two hands + base", "two":"Two hands", "one":"One hand"}[c["strategy"]]
             info += "    /    " + ("Linked jaws" if c.get("linked") else "Independent jaws")
         status = c.get("start_label", "Prepared start")
+        if "heel_gap" in c and c.get("rail"):
+            status="Passive rail and rear stop, open hands"
         draw.text((20, 662), info, font=bold, fill=WHITE)
         draw.text((1260, 664), status, anchor="rt", font=regular, fill=AMBER)
         self.encoder.send(np.ascontiguousarray(canv))

@@ -466,11 +466,17 @@ def solve(c,row,capture=None):
         if capture and t+1e-7>=frames/capture.fps:
             from .film import camera
             cams=[camera((.49,0,.58),2.26,121,-21),camera(stations[0],.48,126,-14)]
+            stored=t>=s.upright and c.get("check_lean")
+            if stored:
+                cams[1]=camera((floor.START+offsets[0]-.035,offsets[1],.043),.425,56,-40)
             capture.frame(m,v,t,dict(slip_mm=slip*1000,wrist_Nm=mon.max_moment,
                         error_mm=error*1000,trigger=button*1000,grip=len(now),x=x,y=y,
+                        mark_mm=math.hypot(x-floor.START-offsets[0],y-offsets[1])*1000,
+                        shaft_deg=math.degrees(math.acos(np.clip(pole.xmat[8],-1.,1.))),
                         pitch=tilt[0],yaw=heading,tip_mm=mon.margin*1000),cams,
                 [("Grip drift","slip_mm","mm",10),("Peak wrist","wrist_Nm","Nm",None),
-                 ("Head error","error_mm","mm",60),
+                 ("Mark offset","mark_mm","mm",30) if stored else ("Head error","error_mm","mm",60),
+                 ("Shaft lean","shaft_deg","deg",12) if stored else
                  ("Trigger travel","trigger","mm",None) if s.trigger else ("Pads touching","grip","",None)],s.phase(t))
             frames+=1
     if heel is not None:
