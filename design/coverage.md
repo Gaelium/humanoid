@@ -82,3 +82,10 @@ step, lowered plate and 40 mm spindle are a kinematic baseline.
 They exclude the actual motor volumes. Preliminary larger
 envelopes expose new forearm, mast and shaft collisions. The
 real build, battery, duty and garment checks remain open.
+
+[Secondary springs and pad geometry](../evidence/float.md) reduced
+hard-stop contact from 41/60 to zero on the same full R8 routes.
+Both the 44 mm grip and the 18 mm step failed at least one dish
+sequence. Do not promote either as a common hand. Preserve the
+full backing as the comparison and verify the loaded release on
+the longer motorized wrist.

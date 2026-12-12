@@ -181,3 +181,24 @@ spring force at 3 mm when the opening axis is vertical. Test
 secondary springs outside a central free zone. Read both stop
 force and time spent at full travel, and compare time steps
 before turning a transient into a design load.
+
+### A quiet center and a stiffer outer stroke
+
+[Candidate F28d](../evidence/float.md) adds a compression spring
+in each direction on the moving hand. Keep a 2.0 mm gap from
+center to each stop spring. At displacement d in mm the target
+elastic force magnitude in N is 0.68 |d| + 24 max(|d| − 2, 0).
+Only one helper acts at a time. This needs a bench check of
+preload and contact timing. At full nominal travel the combined
+elastic target is 26.04 N. The maximum simulated transient was
+16.50 N on the quarter-step repeat, with about 0.39 mm left.
+A 0.15 mm error in engagement alone changes force by 3.6 N at
+a fixed compressed position. Do not print the spring or order
+a motor based on the unconstrained volume estimate. Measure
+the displacement and both pad forces with the stroke vertical,
+then horizontal, then vertical in the other direction.
+
+An entirely 44 mm wide face lost dish coverage. A wide shoulder
+behind a narrow end avoids some of that loss. Monitor whether
+the rim actually bears on the straight section. Do not infer
+wet retention from grip force alone.

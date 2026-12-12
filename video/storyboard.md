@@ -429,3 +429,16 @@ the rechecked rinse path and annotate the absence of fluid.
 The [edit list](edit.md) identifies originals and source times.
 Still needed are the larger drive case colliding with the shaft,
 an accessorized hand on the folded cloth and a real spring test.
+
+### F28d and F29a · keep the plate in the hand
+
+Return to the vertical slide in armfilm 4 and put the
+[force curve](../evidence/figures/float.svg) beside the travel
+readout. Forty-one of the sixty original motions reached the
+hard limit. None of the corresponding moves with a second
+spring did. Cut to the 24000 unload from the plate's side.
+Narration should distinguish full width, narrow and stepped
+faces. Use the repeated three-mode failures in the plot. No
+numeric slip was available after the 44 mm camera veto.
+Originals still needed for this plate and the selected shorter
+tip, including placement and withdrawal.

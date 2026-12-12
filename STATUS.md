@@ -634,3 +634,27 @@ reservations. Normal room 73.127 GB, soft room 93.127 GB, disk free
 309.10 GB. .local 6.316 GB, .venv 0.456 GB, evidence 0.064 GB,
 Git 0.031 GB. No cleanup. Next 300 rigid cases reserve 0.059 GB,
 next three filmed CUDA folds reserve 2.171 GB.
+
+## M28d and M29a · soften the stop and preserve the rim
+
+[Guide sensitivity and dish trials](evidence/float.md). The
+24 N/mm secondary springs start 2.0 mm from center, limiting peak
+travel to 2.613 mm on the matched development commands. No stop
+contact on the revised 60, 41 on the original. All twelve smaller
+step repeats passed. Ten of forty fault injections recovered with
+one measurement extension. Thirty were inhibited, counted incomplete.
+The common 44 mm face failed all 18 dish motions. The 104 mm
+backing with an 18 mm narrow end failed the same unload in M/E/A.
+Shorter tips and a packaged arm are being tested. Also running
+free-surface spread, fold refinement and stacking. No real attempts.
+
+17,582 indexed records including three interrupted narrow-step
+starts. 143 CPU tests, 15 isolated checks and exact replay of
+armfilm 2 passed. Fixed an initialization race after an invalid
+source digest on the first unload batch startup. No simulation
+started on that configuration. Its metadata remain local.
+Usage 7.048 GB, peak 7.050 GB, projected 9.675 GB. Normal room
+72.952 GB, soft room 92.952 GB and disk free 308.925 GB. .local
+6.484 GB, .venv 0.456 GB, evidence 0.067 GB and Git 0.032 GB.
+No cleanup. Next CUDA stack reserves 2.051 GB, next rigid
+comparison 0.052 GB.

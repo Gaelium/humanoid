@@ -471,3 +471,13 @@ Armfilm case 2 shows 10.16 mm of grip drift at 10.20 s, after
 a housing contact at 8.235 s. These prepared scene simulations
 measure the grip and clearance with idealized housings. The
 motor package remains a separate qualification.
+
+## F28d and F29a · guide loads and rim support
+
+[Results and sensitivity](float.md), [source table](float.csv)
+and [comparison figure](figures/float.svg) from
+`python -m scripts.float_report`. Follow the cited F28b control
+through clearpalm 31 and armfilm 4 for the gravity transient.
+Use steparm 33–35 for the common unload failure. The one
+camera veto at shortarm 35 has no reported drift. All three
+interrupted starts remain in the linked attempt history.

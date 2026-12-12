@@ -416,3 +416,14 @@ the previous stationary controls. Reject a generality claim if it
 depends on precise setup or if unseen homes reveal repeatable
 hardware failures. Report task completion and modifications by home,
 object and assistance. [Qualification plan](../design/roadmap.md).
+
+### Two separate functions of the hand · F28d and F29a
+
+With the original 104 mm face, adding 24 N/mm only beyond 2 mm
+preserved the probe behavior and avoided all forty-one simulated
+stop contacts. The [matched tests](../evidence/float.md) also
+isolate the cost of reducing finger width. At fixed mass and
+pressure command the narrow end needs a broad support behind
+it to lift a wet rim. At 18 mm cutback there was still a
+reproducible unload drift across all three modes. Check depth
+of engagement and motion along the contact patch.
