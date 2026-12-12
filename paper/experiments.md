@@ -3277,3 +3277,16 @@ failures over the assumed envelope and compare A with the original
 The assembly and cleaning fixtures remain assisted. None of these
 tests establishes fabric behavior. This series also cannot resolve
 adjacent spindle packaging, actual contact or prototype wear.
+
+### F28b paired recordings · 2026-12-12
+
+Use the first floating M level mop on the old and relieved arms,
+the first floating M stick on the high and relieved arms, then
+the highest stop-load case in the relieved comparison and the
+first M wash. Keep the full unedited originals including
+collisions, grip loss, button, end clearance and every recovery.
+Require all original fields, impulses, event times, inputs and
+asset digests to match before using the shots in the comparison.
+These are repeats and add no independent starts.
+
+Two peak values agree to six decimals. Take the earlier case 31.
