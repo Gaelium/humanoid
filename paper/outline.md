@@ -78,3 +78,13 @@ recovered positioning under simulated noise at the [lower estimated
 cost](../hardware/BOM.md). This is partial evidence for the third hypothesis.
 Insertion and home-camera visibility remain open. Estimated cost uncertainty
 exceeds the nominal amount left below the target.
+
+## F4. Moving the plate
+
+The [contact sensitivity comparison](../evidence/dish.md) isolates a solver
+effect larger than the measured tray-height effect. With distributed
+contact a shared slot setting passed 32 motions, but the 900 g group
+fell below the assumed 1.30 reserve at μ = 0.15. Test a low lift before
+transit, with slip detection and a return to support. Unresolved items
+include curved rims, a full door cycle and breakage. The results are
+development trials with a staged plate and a stationary open rack.

@@ -59,3 +59,15 @@ resets, 20 approaches per reset, counted at the reset level. Replay its
 worst final error with `python -m robot.run replay holdposition-0045-3c38a178`.
 No RGB tracking or plate dynamics in this figure. The same film segments
 as F1 illustrate the problem only. A loaded marker tracking shot is missing.
+
+## F4 · 43bc7fe
+
+The [plate table](dish.md) links nine input shards and all five selected
+source IDs for the [contact figure](figures/dish.svg). Regenerate with
+`python -m scripts.dish_report`. Development grids include 202 transfer
+attempts. Each loader and unloader starts separately. The door and rack
+are fixed. [Camera repeats](runs/dishfilm.0000.jsonl) at 43f0650 update
+framing only. The [edit list](../video/edit.md) gives the in and out
+points, and the [manifest](clips.json) matches full originals back to
+source metrics. Use `python -m robot.run replay fixedslot-0008-46f8ba95`.
+Next, validate contact in a moving rack and sense grip loss.

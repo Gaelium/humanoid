@@ -64,3 +64,20 @@ A rerun of a finished named batch skips completed cases. Replays use the
 compact records in `evidence/runs`. Add `--capture` to a replay to create
 a labeled MP4 and a 20 Hz trace locally. Rendering uses EGL (Mesa llvmpipe
 works without a GPU), with ffmpeg supplied by the locked wheel.
+
+## Other screens
+
+```sh
+source scripts/env.sh
+python -m robot.run batch retimed --dev --workers 6
+python -m robot.run batch plates --dev --workers 6
+python -m robot.run replay fixedslot-0008-46f8ba95
+python -m scripts.dish_report
+python -m scripts.verify
+```
+
+A development run uses the current source. To reproduce a cited result,
+use its replay ID with full Git history. The runner retrieves a verified
+source snapshot from the local Git object database if the code changed.
+See [coverage](design/coverage.md), [costed build](hardware/BOM.md),
+[experiment registry](paper/experiments.md) and [evidence](evidence/index.md).

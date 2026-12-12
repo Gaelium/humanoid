@@ -110,3 +110,26 @@ normal room, 99.518 GB soft room. 314.64 GB free on one drive. .venv
 0.456 GB, .local 0.021 GB, evidence 0.003 GB. No cleanup. Next kitchen
 pilot 0.05 GB. Historical replays load the exact original source from Git
 under .local/source and verify its checksum, without changing the checkout.
+
+## M5 · plate contact and handoff
+
+[Plate results](evidence/dish.md) and [F4 chart](evidence/figures/dish.svg).
+R1.1 shifts the two lift weights 43 mm rearward to remove a hidden mast
+overlap. The tray and open rack are fixed, with one active arm. No full
+dishwasher cycle yet. Both directions passed all 16 low-friction cases
+per direction in a common slot. Eight of 32 fail a separate grip reserve
+requirement. Use ≤600 g discs and μ ≥0.15 provisionally. All 12 overload
+cases with a force ratio below 1 slipped. Directly test friction and rim
+shape before moving breakables. Default collision modeling also caused
+16 losses in a matched grid where distributed contact passed all 16.
+Revisit pad geometry and a guarded test lift before transport.
+
+14 tests. 1,364 records verified, including 202 new development trials
+and five camera repeats. Exact replay of the median-load selection.
+14 continuous originals, local 134.8 s edit. Up to 76.0 MiB per headless
+worker at 1.34–3.83 attempts/s across ten workers. Rendering up to 383.1
+MiB per worker. Current and sampled peak 0.491 GB, 79.509 GB normal and
+99.509 GB soft room. Drive free 314.55 GB. .venv 0.456, .local 0.028,
+evidence and Git 0.003 GB each. No cleanup. Next pilot reserve 0.051 GB.
+Test pad pressure, edge coverage, cup clearance and complete cloth folds
+before resolving the remaining mechanical interfaces.

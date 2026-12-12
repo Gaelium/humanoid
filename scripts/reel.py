@@ -27,7 +27,19 @@ EDIT = [
     ("floorfilm", 1, "The pad catches", "A 4 mm square lip stalls this synthetic Swiffer head."),
     ("floorfilm", 2, "Free swivel on level floor", "The higher hand swaps sides. A wider shaft swing steers the pad."),
     ("floorfilm", 3, "An assisted crossing", "This 10 N case uses a spring and a 40 mm floor bevel."),
+    ("dishfilm", 0, "Numerical grip loss", "Default flat contacts let this 600 g cylinder escape."),
+    ("dishfilm", 1, "Multiple contacts", "Same plate and trajectory, with distributed contact in the solver."),
+    ("dishfilm", 2, "Lower rack placement", "Median drift example with one stop size. Watch the release."),
+    ("dishfilm", 3, "Unload and retreat", "The same size goes back to the tray in a separate trial."),
+    ("dishfilm", 4, "Too little wet grip", "At 900 g and friction 0.12 the fully closed gripper slips."),
 ]
+
+# Seconds of true-speed motion to include in the cut. Preserve full sources.
+CUTS = {
+    ("dishfilm",0):(.8,5.8), ("dishfilm",1):(.8,5.8),
+    ("dishfilm",2):(12.5,17.9), ("dishfilm",3):(12.5,17.9),
+    ("dishfilm",4):(1.,6.)
+}
 
 
 def card(title, detail, footer):
@@ -36,6 +48,8 @@ def card(title, detail, footer):
     draw.text((72, 104), "HOUSEHOLD ROBOT    /    SIMULATION    /    DEVELOPMENT", fill=TEAL, font=font(23,"Bold"))
     draw.text((72, 259), title, fill=WHITE, font=font(52,"Bold"))
     draw.text((73, 355), detail, fill=GREY, font=font(26))
+    if len(footer)>80:
+        footer = footer[:77].rsplit(",",1)[0]+" …"
     draw.text((73, 564), footer, fill=AMBER, font=font(23,"Bold"))
     return np.asarray(img)
 
@@ -82,13 +96,18 @@ def build():
         reader = ff.read_frames(str(ROOT/meta["file"]))
         video = next(reader)
         assert video["size"] == SIZE and video["fps"] == FPS
-        for frame in reader:
-            writer.send(frame)
-            total += 1
-        assert total - start*FPS == meta["frames"]
+        begin,end = CUTS.get((batch,idx),(0.,meta["seconds"]))
+        first,last = round(begin*FPS),round(end*FPS)
+        assert 0<=first<last<=meta["frames"]
+        for index,frame in enumerate(reader):
+            if first<=index<last:
+                writer.send(frame)
+                total += 1
+        assert total-round(start*FPS)==last-first and index+1==meta["frames"]
+        meta.update(source_in=first/FPS,source_out=last/FPS)
         meta.update(outcome=r["outcome"], reel_in=start, reel_out=total/FPS, title=title)
         manifest.append(meta)
-        lines.append(f"| {start:.2f}–{total/FPS:.2f} | {r['id']} | 0–{meta['seconds']:.2f} | {r['outcome']} | {detail} |")
+        lines.append(f"| {start:.2f}–{total/FPS:.2f} | {r['id']} | {first/FPS:.2f}–{last/FPS:.2f} | {r['outcome']} | {detail} |")
     writer.close()
     check = ff.read_frames(str(tmp))
     next(check)

@@ -29,3 +29,13 @@ F3 uses [directional spread and held-out error](../evidence/figures/position.svg
 Show the switch from no load to reversing load before the feedback result.
 Explicitly label the simulated marker. A physical dial-gauge comparison and
 camera tracking footage are still missing. Price graphic must show estimates.
+
+F4 follows one 600 g plate under two collision models. Say “The virtual
+jaws were closing through the plate. Distributed contact changed the
+result, and the second plate shape still drifted more.” Show the
+[matched chart](../evidence/figures/dish.svg), the typical place-and-release,
+its reverse and a heavier low-friction slip. Use the near-rim camera to
+check release. Five continuous originals with selected excerpts in the
+[edit list](edit.md). Label the rack as already open. Missing shots include
+a curved plate, measured wet friction, a protective recovery and a cycle
+from a closed door.
