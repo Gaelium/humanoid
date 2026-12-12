@@ -1,0 +1,28 @@
+{
+  "drawing_mm": [
+    45.22,
+    37.25,
+    24.72
+  ],
+  "drawing_title": "SCS215",
+  "step_mm": [
+    45.2234,
+    37.8,
+    24.7234
+  ],
+  "valid_per_solid": [
+    true,
+    true,
+    false,
+    true,
+    true,
+    true,
+    true,
+    true
+  ],
+  "cadquery": "2.6.1",
+  "sha256": {
+    "servo2": "bd034f5301ec271a77a87e8bf5f6bb9995bb3348ba728b97ae3c58dffa79dc1b",
+    "servo3": "2735561e0c1dc899b35d4740273e5340f15967028d2dd4014feed03d8175562c"
+  }
+}

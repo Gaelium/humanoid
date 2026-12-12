@@ -1,6 +1,8 @@
 """Shared SI geometry, drive assumptions and actuator-limited articulated plant."""
 import math
-from dataclasses import dataclass
+from dataclasses import dataclass,replace
+
+from . import package
 
 import numpy as np
 import mujoco as mj
@@ -57,7 +59,8 @@ CAN = Design("can", 46, .365, .18, 200, .0015, 36,
              (680, 45, 22, 3.8, 4, 3.2), (5, .16, .12, .11, .12, .09),
              wheel_peak=4.08, upper_kg=.99, fore_kg=.70, palm_kg=.78,
              lift_kg=1.36, counter_kg=1.8, zmin=.23)
-DESIGNS = {d.name: d for d in (AHA, TWIN, BELT, CAN)}
+PACKED=replace(BELT,name="packed",offset=package.REACH)
+DESIGNS = {d.name: d for d in (AHA, TWIN, BELT, CAN, PACKED)}
 
 AXES = ("lift", "shoulder", "elbow", "yaw", "pitch", "roll")
 BOUNDS = np.array([[.05, 1.30], [-2.85, 2.85], [-2.94, 2.94],
@@ -100,8 +103,9 @@ class Build:
         self.sample = sample
         self.finger_friction = ".28"
         self.centers = {}
-        self.bridge=0.
-        self.sweep=False
+        self.packed=design.name=="packed"
+        self.bridge=package.STEP if self.packed else 0.
+        self.sweep=self.packed
         self.relief=False
         self.pairs=[]
         self.tendons=[]
@@ -150,7 +154,9 @@ class Build:
         shape=c.get("shoe","box")
         self.finger_friction=c.get("slide_friction",".28")
         self.centers=c.get("center_guides",{})
-        self.bridge=c.get("bridge",0.)
+        self.bridge=c.get("bridge",self.bridge)
+        if self.packed and self.bridge!=package.STEP:
+            raise ValueError("Packed arm requires the raised beam")
         self.relief=c.get("palm_relief",False)
         self.sweep=bool(self.bridge or c.get("wrist_check"))
         for tag,g in self.centers.items():
@@ -215,20 +221,28 @@ class Build:
         paint = GREEN if side == 1 else BLUE
         guide=self.centers.get(tag)
         from .bridge import palm,fore
-        shaft=fore(tag,L,d.fore_kg,self.bridge,METAL)
-        core=palm(tag,d.palm_kg,self.bridge,guide,self.sweep,paint,METAL,self.relief)
-        if self.bridge:
-            for piece in ("fore","riser","drop"):
-                self.pairs.append(f'<pair geom1="{tag}{piece}" geom2="{tag}palm" '
-                                  f'solref="{self.contact} 1" solimp=".94 .99 .001"/>')
+        if self.packed:
+            shaft,head,core=package.structure(tag,L,js,guide,paint,METAL)
+        else:
+            head=f"""<body name="{tag}wrist" pos="{L} 0 0">
+            {js[3]}{js[4]}{js[5]}
+            <site name="{tag}cut" size=".003"/>"""
+            shaft=fore(tag,L,d.fore_kg,self.bridge,METAL)
+            core=palm(tag,d.palm_kg,self.bridge,guide,self.sweep,paint,METAL,self.relief)
+            if self.bridge:
+                for piece in ("fore","riser","drop"):
+                    self.pairs.append(f'<pair geom1="{tag}{piece}" geom2="{tag}palm" '
+                                      f'solref="{self.contact} 1" solimp=".94 .99 .001"/>')
         if guide:
             # The rail is part of the palm mass. Both opposed jaw slides ride on it.
+            rail=package.slide(tag,METAL) if self.packed else (f'<geom type="box" name="{tag}guide" '
+                  f'size=".006 .075 .026" pos=".057 0 0" mass=".120" rgba="{METAL}"/>')
             core+=f"""
             <body name="{tag}sled">
               <joint name="{tag}center" type="slide" axis="0 1 0"
                      range="{-guide['stroke']} {guide['stroke']}" stiffness="{guide['spring']}"
                      damping="{guide['drag']}" frictionloss="{guide['loss']}" solreflimit=".003 1"/>
-              <geom type="box" name="{tag}guide" size=".006 .075 .026" pos=".057 0 0" mass=".120" rgba="{METAL}"/>"""
+              {rail}"""
         arm = f"""
     <body name="{tag}carriage" pos="{d.x0} {side*d.shoulder} 0">
       {js[0]}
@@ -239,9 +253,7 @@ class Build:
         <body name="{tag}fore" pos="{L} 0 0">
           {js[2]}
           {shaft}
-          <body name="{tag}wrist" pos="{L} 0 0">
-            {js[3]}{js[4]}{js[5]}
-            <site name="{tag}cut" size=".003"/>
+          {head}
             {core}
             <site name="{tag}tcp" pos="{p} 0 0" size=".002"/>
 """
@@ -251,17 +263,20 @@ class Build:
             self.act.append(f'<motor name="{name}" joint="{name}" ctrllimited="true" '
                             f'ctrlrange="{-d.squeeze} {d.squeeze}"/>')
             shape = (pad or self.pad)(tag, key, sign, p)
+            x0,half=(str(package.STEM),".012") if self.packed else (".079",".021")
             arm += f"""
             <body name="{name}finger">
               <joint name="{name}" type="slide" axis="0 {sign} 0" range="0 .06"
                 damping="18" frictionloss="{self.finger_friction}" armature=".04"/>
-              <geom type="box" pos=".079 {sign*.011} 0" size=".021 .006 .019"
+              <geom type="box" pos="{x0} {sign*.011} 0" size="{half} .006 .019"
                 rgba="{DARK}" mass=".044" name="{name}stem"/>
               {shape}
             </body>"""
         self.sensors.extend([f'<{typ} name="{tag}{typ}" site="{tag}cut"/>' for typ in ("force", "torque")])
         if guide:
             arm += "</body>"
+        if self.packed:
+            arm+="</body></body>"
         arm += "</body></body></body></body>"
         if d.counter_kg:
             self.start[tag+"weight"] = 1.63-q[0]

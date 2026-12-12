@@ -3370,3 +3370,42 @@ stop and elastic load within 20% of the previous step or within
 1 N absolute, and travel within 0.3 mm. For the original guide
 check peak stop load and peak spring load separately. A failed
 numerical comparison blocks impulse sizing even if motion clears.
+
+## F30a · 2026-12-12 · can the nominal motors fit?
+
+The [manufacturer drawing and STEP](https://docs.waveshare.com/ST3215_Servo/Resources-And-Documents)
+do not fully agree on the external depth. The imported model
+has one invalid solid. Use both bounding measurements, the
+larger in each dimension, plus a rounding allowance. A single
+servo is at least 24.72 mm thick in its narrowest orientation.
+The 11 mm rear plate in F28b does not locate the seven drives.
+Make the package explicit. Check all seven motor boxes per arm
+against each other, including ±3.5 mm guide translation and
+assembly supports. Retain two 365 mm links. Put two yaw drives
+beside the raised forearm, two pitch drives in a rotating fork,
+two roll drives beside one jaw actuator, and use opposing racks.
+Test 151 mm pivot to grasp center. Keep total link masses as
+provisional ceilings. Split the modeled mass and inertia across
+the actual axes, update gravity feedforward and use the new
+offset for inverse kinematics and rate limits. Log gaps to the
+fork and drive housings. Deliberate spindle, trunnion and rail
+interfaces are mating volumes. Require 5 mm to fixed housing
+outside the intended interfaces. Verify terminal gears and
+running clearances separately. No claim of cable, strength,
+thermal or mounting clearance from a motor box alone.
+
+Compare against F28d selected springs. Keep the same seven first
+M inputs, plus E load 31 and A stick 47 and 50, for both full and
+stepped R8 pads. Require all ten outcomes per candidate under the
+original gates. Show even invalid reset and reference outcomes.
+Separate new geometric blockers, duty and known-state planning.
+Run the full 60-case matrix on any viable version. Record any
+changes as new experiments before further held-out assessment.
+
+Reset check amendment before the first F30a trajectory. The
+pair-distance query returned zero on four of eight test resets
+even with more than 10 mm between bounding boxes. For this new
+package use projections on the six face normals of the two
+oriented enclosing boxes. A positive gap proves a lower bound on
+separation. Flag any bound below 5 mm and inspect before assigning
+physical collision. Preserve the previous solver for F28.

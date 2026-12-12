@@ -7,6 +7,7 @@ import xml.etree.ElementTree as ET
 import numpy as np
 
 from .machine import Servo, vec
+from . import package
 
 
 def tolerances(xml,seed,b):
@@ -20,14 +21,18 @@ def tolerances(xml,seed,b):
             end = b.d.link+r.uniform(-.00035,.00035)
             z=b.bridge if name=="fore" else 0.
             rod.set("fromto",vec([0,0,z,end,0,z]))
-            if z:
+            if z and b.packed:
+                package.set_length(node,tag,end)
+            elif z:
                 node.find(f"geom[@name='{tag}drop']").set("fromto",vec([end,0,0,end,0,z]))
             node.find("body").set("pos",vec([end,0,0]))
         for name in ("block","upper","fore","palm"):
             # Apply the same manufacturing draw to all portions of a split
             # link and keep subsequent joint and drive variations paired.
             names=[name]
-            if b.bridge:
+            if b.packed:
+                names+=package.linked_mass(name)
+            elif b.bridge:
                 names+=dict(fore=["riser","drop"],palm=["spindle"]).get(name,[])
             factor=r.uniform(.98,1.02)
             for key in names:
@@ -53,6 +58,8 @@ def gravity(d,enc):
     ff = np.zeros_like(enc)
     ff[::6] = 9.81*(d.lift_kg+d.upper_kg+d.fore_kg+d.palm_kg+.218-d.counter_kg)
     lever = d.palm_kg*.031+.088*.079+.130*d.offset
+    if d.name=="packed":
+        lever=package.pitch_moment()
     ff[4::6] = -9.81*lever*np.cos(enc[4::6])
     return ff
 

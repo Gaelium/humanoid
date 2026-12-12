@@ -61,14 +61,26 @@ class Sweep:
             distal=["palm" if b.bridge else "distal"]
             if tag in b.centers:
                 distal+=["guide"]
-            for shaft in (["fore","drop","riser"] if b.bridge else ["fore"]):
+            shafts=["fore","drop","riser"] if b.bridge else ["fore"]
+            if b.packed:
+                from .package import BLOCKS
+                shafts.extend(BLOCKS)
+                if tag not in b.centers:
+                    distal.append("carrier")
+            for shaft in shafts:
                 for housing in distal:
                     first,second=tag+shaft,tag+housing
                     record=dict(mm=1e5,t=0.)
                     self.pairs.append((m.geom(first).id,m.geom(second).id,record))
                     self.result[first+"-"+second]=record
+        self.bounds=None
+        if b.packed:
+            from .package import Clearance
+            self.bounds=Clearance(m,self.pairs)
 
     def observe(self,t):
+        if self.bounds is not None:
+            return self.bounds.observe(self.v,t)
         low=.20
         for i,j,reading in self.pairs:
             distance=mj.mj_geomDistance(self.m,self.v,i,j,.20,self.segment)

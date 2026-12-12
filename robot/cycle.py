@@ -41,11 +41,11 @@ class Stage:
         return None
 
 
-def reconnect(start,end,via):
+def reconnect(start,end,via,offset=.12):
     rows=[[0.,*start]]
     for p in [*via,end]:
         d=np.array(p)-rows[-1][1:]
-        dz=abs(d[2])+.12*abs(d[4])
+        dz=abs(d[2])+offset*abs(d[4])
         seconds=max(1.35,2.*dz/.174,9*np.linalg.norm(d[:2]),1.4*max(abs(d[3:])))
         rows.append([rows[-1][0]+round(seconds,2),*p])
     return Stage("transit",Path(rows),{},0)
@@ -95,7 +95,7 @@ def program(c):
     plan=[main[0]]
     for i,item in enumerate(main[1:]):
         previous=plan[-1]
-        plan.append(reconnect(previous.pose(previous.path.duration),item.pose(0),via[i]))
+        plan.append(reconnect(previous.pose(previous.path.duration),item.pose(0),via[i],DESIGNS[c.get("design","belt")].offset))
         plan.append(item)
     now=0
     for s in plan:

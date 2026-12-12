@@ -1,0 +1,172 @@
+"""R1.3 actuator space, support envelopes and joint order in local SI frames."""
+from dataclasses import dataclass
+from itertools import combinations
+
+import numpy as np
+
+REACH=.151
+STEP=.120
+BACK=.040
+DECK=.088
+FRONT=.106
+STEM=.118
+YAW_Z=.092
+YAW_X=-.044
+BLOCKS=("yawcase","yoke","pitchl","pitchr","gearl","gearr","pinionl","pinionr")
+
+
+@dataclass(frozen=True)
+class Box:
+    name:str
+    lo:tuple
+    hi:tuple
+
+    @property
+    def mid(self):
+        return (np.array(self.lo)+self.hi)*.5
+
+    @property
+    def size(self):
+        return np.subtract(self.hi,self.lo)
+
+    def gap(self,other):
+        d=np.maximum(np.subtract(self.lo,other.hi),np.subtract(other.lo,self.hi))
+        return min(0.,np.max(d))+np.linalg.norm(np.maximum(d,0.))
+
+    def contains(self,other):
+        return min(*np.subtract(other.lo,self.lo),*np.subtract(self.hi,other.hi))
+
+
+def bilateral(key,x,y,z):
+    for sign,key2 in ((1,"l"),(-1,"r")):
+        a,b=sorted((sign*y[0],sign*y[1]))
+        yield Box(key+key2,(x[0],a,z[0]),(x[1],b,z[1]))
+
+
+def servos(travel=0.):
+    """Bounding boxes at neutral orientation. Long side points away from the shaft."""
+    if abs(travel)>.0035:
+        raise ValueError("Outside the protected travel")
+    yield from bilateral("yaw",(-.0992,-.0538),(.0196,.0444),(.104,.142))
+    yield from bilateral("pitch",(-.0124,.0124),(.027,.065),(.0218,.0672))
+    yield from bilateral("roll",(.049,.087),(.0288,.0742),(-.0124,.0124))
+    yield Box("jaw",(.049,-.0242+travel,-.0124),(.087,.0212+travel,.0124))
+
+
+def cases():
+    yield Box("yawcase",(-.108,-.048,.082),(.020,.048,.148))
+    yield Box("yoke",(-.016,-.068,.069),(.016,.068,.077))
+    yield from bilateral("pitch",(-.014,.014),(.026,.066),(.020,.069))
+    yield Box("palm",(BACK,-.080,-.025),(DECK,.080,.023))
+    yield Box("guide",(DECK,-.075,-.026),(FRONT,.075,.026))
+
+
+def fit():
+    source={b.name:b for b in cases()}
+    measured={}
+    for u in (-.0035,0.,.0035):
+        boxes=list(servos(u))
+        for a,b in combinations(boxes,2):
+            # Only boxes rigidly in a common subassembly have invariant clearance.
+            group=lambda k: "palm" if k.startswith("roll") or k=="jaw" else k[:-1]
+            if group(a.name)==group(b.name):
+                key=a.name+"-"+b.name
+                measured[key]=min(measured.get(key,1.),a.gap(b))
+        for b in boxes:
+            k="palm" if b.name.startswith("roll") or b.name=="jaw" else "yawcase" if b.name.startswith("yaw") else b.name
+            measured[b.name]=min(measured.get(b.name,1.),source[k].contains(b))
+    return {k:round(d*1000.,6) for k,d in measured.items()}
+
+
+def pitch_moment():
+    """kg m about pitch at horizontal extension, excluding the yaw carriage."""
+    return .060*BACK*.5+.365*(BACK+DECK)*.5+.120*(DECK+FRONT)*.5+.088*STEM+.130*REACH
+
+
+def box(tag,volume,mass,color,offset=0.,alias=None):
+    from .machine import vec
+    center=volume.mid+[offset,0.,0.]
+    return (f'<geom name="{tag}{alias or volume.name}" type="box" pos="{vec(center)}" '
+            f'size="{vec(.5*volume.size)}" mass="{mass}" rgba="{color}"/>')
+
+
+def structure(tag,length,joints,guide,paint,metal):
+    """Seven motor envelopes. Fork pitches around the local Y axis and roll is downstream."""
+    from .machine import vec
+    volumes={b.name:b for b in cases()}
+    fore=(f'<geom type="capsule" name="{tag}fore" fromto="0 0 .12 {length} 0 .12" size=".023" mass=".37" rgba="{metal}"/>'
+          f'<geom type="capsule" name="{tag}riser" fromto="0 0 0 0 0 .12" size=".022" mass=".07" rgba="{metal}"/>'
+          f'<geom type="capsule" name="{tag}drop" fromto="{length} 0 {YAW_Z} {length} 0 .12" size=".018" mass=".07" rgba="{metal}"/>')
+    fore+=box(tag,volumes["yawcase"],.19,paint,length)
+    head=(f'<body name="{tag}turret" pos="{length} 0 0">{joints[3]}'
+          f'<site name="{tag}cut" size=".003"/>')
+    head+=box(tag,volumes["yoke"],.031,metal)
+    for suffix,sign in (("l",1),("r",-1)):
+        head+=box(tag,volumes["pitch"+suffix],.078,paint)
+        for name,z,r,m in [("gear",0.,.021,.016),("pinion",.032,.013,.008)]:
+            pts=vec([0.,.018*sign,z,0.,.025*sign,z])
+            head+=(f'<geom type="cylinder" name="{tag}{name}{suffix}" fromto="{pts}" '
+                   f'size="{r}" mass="{m}" rgba="{metal}"/>')
+    head+=(f'<body name="{tag}pitching">{joints[4]}'
+           f'<geom type="cylinder" name="{tag}spindle" fromto="0 0 0 .040 0 0" size=".015" mass=".046" rgba="{metal}"/>'
+           f'<geom type="cylinder" name="{tag}trunnion" fromto="0 -.018 0 0 .018 0" size=".009" mass=".014" rgba="{metal}"/>'
+           f'<body name="{tag}wrist">{joints[5]}')
+    core=box(tag,volumes["palm"],.365,paint)
+    if not guide:
+        core+=box(tag,volumes["guide"],.120,metal,alias="carrier")
+    return fore,head,core
+
+
+def slide(tag,metal):
+    return box(tag,next(b for b in cases() if b.name=="guide"),.120,metal)
+
+
+def set_length(node,tag,end):
+    from .machine import vec
+    node.find(f"geom[@name='{tag}drop']").set("fromto",vec([end,0,YAW_Z,end,0,STEP]))
+    node.find(f"geom[@name='{tag}yawcase']").set("pos",vec([end+YAW_X,0,.115]))
+
+
+def linked_mass(name):
+    return dict(fore=["riser","drop","yawcase"],
+                palm=["spindle","trunnion",*BLOCKS[1:]]).get(name,[])
+
+
+class Clearance:
+    """Conservative SAT gap for rigid oriented envelopes.
+
+    Use the six face normals of the two enclosing boxes, without cross axes.
+    A positive gap is a lower bound on actual separation. A negative one
+    requires inspection. It does not measure contact depth.
+    """
+    def __init__(self,m,pairs):
+        import mujoco as mj
+        indices=np.array([(i,j) for i,j,_ in pairs])
+        self.ids=indices.T
+        half=m.geom_size.copy()
+        for i in np.unique(indices):
+            kind=m.geom_type[i]
+            if kind in (mj.mjtGeom.mjGEOM_CYLINDER,mj.mjtGeom.mjGEOM_CAPSULE):
+                r,h,_=half[i]
+                half[i]=r,r,h+(r if kind==mj.mjtGeom.mjGEOM_CAPSULE else 0.)
+            elif kind!=mj.mjtGeom.mjGEOM_BOX:
+                raise ValueError("Missing enclosing box")
+        self.ha,self.hb=half[self.ids]
+        self.least=np.full(len(pairs),np.inf)
+        self.records=[r for _,_,r in pairs]
+
+    def observe(self,v,t):
+        a,b=v.geom_xmat.reshape(-1,3,3)[self.ids]
+        pa,pb=v.geom_xpos[self.ids]
+        delta=(pa-pb)[...,None]
+        at,bt=a.transpose(0,2,1),b.transpose(0,2,1)
+        r=np.abs(at@b)
+        ga=np.abs(at@delta)[...,0]-self.ha-(r@self.hb[...,None])[...,0]
+        gb=np.abs(bt@delta)[...,0]-self.hb-(r.transpose(0,2,1)@self.ha[...,None])[...,0]
+        d=np.maximum(ga.max(axis=1),gb.max(axis=1))
+        if not np.isfinite(d).all():
+            raise ValueError("Invalid transform")
+        for i in np.flatnonzero(d<self.least):
+            self.records[i].update(mm=float(1000*d[i]),t=t)
+        np.minimum(d,self.least,out=self.least)
+        return float(d.min())
