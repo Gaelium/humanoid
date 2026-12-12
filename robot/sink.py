@@ -155,6 +155,10 @@ def build(c):
     b=Build(DESIGNS[c["design"]],c.get("dt",.001),c.get("contact",.005),
             c["seed"] if c.get("variation") else None)
     b.flags='<flag multiccd="enable"/>'
+    mode=c.get("narrowphase")
+    if mode:
+        from . import witness
+        witness.configure(b,mode)
     b.configure_pad(c)
     b.base([(1,standby(c,PARK)),(-1,[*path.at(0)[0],0.,0.,0.])],.064)
     for tag in "ab":
@@ -172,7 +176,14 @@ def build(c):
         <geom name="ceramic" type="cylinder" size="{c['radius']} {c['thickness']/2}" euler="1.5707963268 0 0"
            mass="{c['mass']}" priority="3" condim="4" friction="{c['mu']} .002 .0001" rgba=".94 .73 .4 1"/>
       </body>""")
+    if mode=="polygon":
+        geom,inertial=witness.polygon(b,c)
+        original=f'type="cylinder" size="{c["radius"]} {c["thickness"]/2}"'
+        b.bodies[-1]=b.bodies[-1].replace(original,geom).replace(
+            '<freejoint name="plate"/>','<freejoint name="plate"/>'+inertial)
     xml=b.xml().replace('impratio="8"',f'impratio="{c.get("impratio",8)}"')
+    if mode:
+        xml=witness.options(xml,mode)
     m,v,xml=b.create(xml)
     return b,m,v,xml,path,when
 
@@ -260,6 +271,10 @@ def solve(c,row,capture=None):
     mon=Monitor(b,m,v,servo)
     plate=v.body("dish")
     checks={}
+    observer=None
+    if c.get("narrowphase"):
+        from .witness import Witness
+        observer=Witness(m,v,c,checks)
     guides=mon.center_recorder(checks)
     trace=None
     if c.get("release_trace"):
@@ -387,7 +402,11 @@ def solve(c,row,capture=None):
         incoming=abs(v.joint("plate").qvel[2])
         if guides:
             guides.before()
+        if observer:
+            observer.before()
         mj.mj_step(m,v)
+        if observer:
+            observer.observe(t,mon)
         if guides:
             guides.observe(t)
         if trace:
@@ -396,8 +415,9 @@ def solve(c,row,capture=None):
             support.observe(t,when)
         if corridor and when["lift"]<t<when["lower"]:
             x,_,z=plate_geom.xpos
-            if z-projection(radius,half,plate_geom.xmat[8])<.813:
-                width=projection(radius,half,plate_geom.xmat[2])
+            axis=plate.xmat.reshape(3,3)[:,1] if c.get("narrowphase")=="polygon" else plate_geom.xmat.reshape(3,3)[:,2]
+            if z-projection(radius,half,axis[2])<.813:
+                width=projection(radius,half,axis[0])
                 margins[0]=min(margins[0],x-width-.277)
                 margins[1]=min(margins[1],.853-x-width)
                 is_rinse=t>.5*(when["wash_end"]+when["rinse"])
@@ -554,6 +574,8 @@ def solve(c,row,capture=None):
                brush_sampled_N=peaks,brush_peak_s=peak_t,slip_s=slip_at,slip_vector_mm=slip_pose*1000,brush_contact=contact_samples/max(1,wet),
                pressure_fraction=level_samples/max(1,wet),drain_mps=peak_drain,descent_mps=peak_descent,unintended=first_other,
                duration_s=path.duration,cell_count=len(seen.cells)))
+    if "contact_geometry" in mon.events:
+        row["cause"]="simulation"
 
 
 def brush_transient(history,dt):

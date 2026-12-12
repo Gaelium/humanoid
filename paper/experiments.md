@@ -4016,3 +4016,32 @@ the velocity peak scales with time step, examine sub-step
 aperture changes and sustained speeds. Do not classify hardware
 from one step size. The same grip may still need damped load
 distribution after the contact test.
+
+### F34g · 2026-12-12 · is a 26 mm penetration physically possible?
+
+Washrelease 2 reported 30,240.65 N at one jaw 106.5 ms after
+opening. Prior samples showed load effectively disappearing.
+Keep the anomalous record. Repeat the entire stepped 42000 M1
+trajectory with the identical 0.25 ms dynamics, logging exact
+primitive poses before the time-step solution, raw contact norm,
+direction and depth. For every reported overlap above 0.2 mm,
+test the exact support interval on the plate normal. Translating
+a pair by the interval overlap separates them along this normal,
+so the minimum penetration cannot be larger. Store the worst
+disagreement and the corresponding primitive poses losslessly.
+A discrepancy over 0.1 mm or depth over 1 mm fails geometry.
+Keep all later flags, including any downstream pressure or slip.
+
+Compare the original native pipeline, tighter distance tolerance
+(1 nm, 100 iterations), an alternative single contact solve,
+legacy libccd and a 128-sided inscribed plate with explicit
+analytic mass and inertia. Keep outer dimensions, reference, clock,
+load, friction and enabled safety interlocks. The mesh loses at most
+0.034 mm at 110 mm radius. In the support check the plate normal
+is also an exact supporting direction for the mesh. Compare early
+motion, output speeds, peak pad reaction, chambering in the tray,
+slip and existing task gates. The alternative collision algorithms
+may change the pressure distribution. Use as numerical controls
+only. For any reproducible bad pair, isolate both measured transforms
+and perturb their separation by known fractions of a micrometer.
+Use [MuJoCo 3.3.7 collision conventions](https://mujoco.readthedocs.io/en/3.3.7/computation/index.html#convex-collisions).
