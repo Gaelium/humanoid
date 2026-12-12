@@ -124,3 +124,13 @@ F11 selection before recording. Compare the first no-fence case in
 initial state. Both fail. Preserve the two first folds in full. Use
 the 38–45 s panel revolution and 46–51 s pin loss in the cut. The
 right hand changes the timing and the retreat distance was corrected.
+
+### F12 · switch release under delay
+
+Matched E seed 8200 from routepilot and localjaw. Compare 25 ms command
+delay from the moment each upper hand lets go. Capture the complete A
+cycle for that same seed, plus its displaced-switch stop on a second
+start. At 20 fps the video cannot establish the 170 ms limit alone.
+Include the 200 Hz recorded maximum, whether the button was re-pressed,
+and an explicit label for the simulated aperture check. Trigger motion
+does not verify suction. Use independent holdout denominators later.

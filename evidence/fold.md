@@ -16,6 +16,8 @@ failures count in the first column. Listed flags overlap.
 | [Slower wrist](runs/retimefold.0000.jsonl) | 3/4 | 4/4 | 0 | 4.2 / 69.5 | board ×1 |
 | [Release sequence](runs/laydown.0000.jsonl) | 2/4 | 4/4 | 0 | 4.2 / 120.7 | alignment ×2, anchor ×2, board ×1 |
 | [Mesh and pose](runs/foldcheck.0000.jsonl) | 8/9 | 9/9 | 0 | 79.1 / 90.7 | alignment ×1 |
+| [Fine mesh release](runs/foldline.0000.jsonl) | 1/5 | 5/5 | 0 | 28.8 / 120.3 | alignment ×4 |
+| [Revised sweep offsets](runs/foldcross.0000.jsonl) | 6/6 | 6/6 | 0 | 28.5 / 30.7 |  |
 
 ## What changed after acquisition
 
@@ -44,6 +46,29 @@ rounding. The anchor column measures movement of the far half.
 | 6 | 11 × 9 | 1 | 0/0 | 79.1 | 90.7 | 10.3 | 100.0% | 2.7% | alignment |
 | 7 | 9 × 7 | 0.5 | 0/0 | 4.2 | 4.2 | 16.7 | 100.0% | 2.4% | pass |
 | 8 | 7 × 5 | 1 | 0/0 | 3.0 | 3.1 | 29.9 | 100.0% | 0.9% | pass |
+
+## Shortening the carry
+
+The five fine cases include five separately logged interruptions
+before successful resumption. Only completed runs contribute scores.
+Selected carry x = 715 mm and 84 mm nominal release height using
+the five 11 × 9 cases. The last six recheck the same release on
+coarser representations. See [second crease](panel.md) for the full
+four-layer attempt.
+
+| Batch and case | Mesh | x and height mm | Offset mm | Median / p90 mm | Anchor mm | Result |
+|---|---|---:|---:|---:|---:|---|
+| foldline 0 | 11 × 9 | 745, 84 | 0, 0 | 4.0 / 92.5 | 21.3 | fail |
+| foldline 1 | 11 × 9 | 715, 104 | 0, 0 | 3.0 / 91.7 | 3.9 | fail |
+| foldline 2 | 11 × 9 | 715, 84 | 0, 0 | 5.4 / 5.9 | 6.9 | pass |
+| foldline 3 | 11 × 9 | 685, 104 | 0, 0 | 25.3 / 117.1 | 3.7 | fail |
+| foldline 4 | 11 × 9 | 685, 84 | 0, 0 | 28.8 / 120.3 | 4.0 | fail |
+| foldcross 0 | 7 × 5 | 715, 84 | 0, 0 | 3.1 / 3.1 | 3.6 | pass |
+| foldcross 1 | 7 × 5 | 715, 84 | -5, 5 | 3.1 / 3.1 | 2.2 | pass |
+| foldcross 2 | 7 × 5 | 715, 84 | 5, -5 | 3.1 / 3.1 | 3.6 | pass |
+| foldcross 3 | 9 × 7 | 715, 84 | 0, 0 | 23.0 / 24.9 | 7.6 | pass |
+| foldcross 4 | 9 × 7 | 715, 84 | -5, 5 | 13.3 / 14.8 | 8.0 | pass |
+| foldcross 5 | 9 × 7 | 715, 84 | 5, -5 | 28.5 / 30.7 | 8.0 | pass |
 
 ## Interpretation
 

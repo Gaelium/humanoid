@@ -213,3 +213,20 @@ square edge at 10.885 s in case 3 drops the support estimate below
 contacts with synthetic standalone tools, without a room approach.
 Confirm parked equilibrium, grip shape, switch travel and drag on the
 actual tools. No physical footage.
+
+### F6j–k / F11 · release sensitivity and second crease
+
+[Updated fold table](fold.md), [panel table](panel.md) and [section
+traces](figures/panel.svg). Regenerate with `python -m scripts.fold_report`
+and `python -m scripts.panel_report`. The [fine sweep](runs/foldline.0000.jsonl)
+includes five interrupted markers. Its case 2 (`foldline-0002-f98b4154`)
+is the 715 mm, 84 mm choice. [Coarser checks](runs/foldcross.0000.jsonl)
+repeat it. The panel table maps every development stage to all eligible
+records. F11 trace selection is holdline case 0 at 32, 38 and 50 seconds.
+
+Compare [uninterrupted recordings](configs/panelfilm.json) at 40 s with
+the wing rotating, and at 48.46 s with the support hand clear. See
+[EDL](../video/edit.md), [source checksums](clips.json) and [mechanics](../design/towel.md).
+`panelfilm-0000-8267de33` and `panelfilm-0001-894e69d6` repeat the first
+unfenced cases in rimstop and holdline. Both reproduce every original
+metric. No completed second crease or stacked towel in this series.

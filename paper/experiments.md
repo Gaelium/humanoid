@@ -1274,3 +1274,31 @@ valid setpoint locally. Keep the 170 ms switch deadline, all other
 timings, gains and modes. Repeat the same 54 tasks, require identical M
 motion, include the six displaced controls. Capture one matched late
 release at E seed 8200. Compare the switch time series after release.
+
+## F13a · 2026-12-12 · matched floor holdouts, series 1
+
+Freeze the local jaw, 1.6 N probe, 0.89 rad mop countersteer and
+1.5 mm extra pressure. Compare independent 100-start distributions
+on the naked stick with a 4 mm edge (11000–11099), naked mop on
+level floor (12000–12099) and naked mop with a 40 mm floor bevel
+(13000–13099). No hand adapter or rail. Prepared, calibrated station
+and forward hinge stop. Each seed has M, E and A with the same physical
+asset. Output one estimate per route per mode with Wilson 95% intervals
+and all failures, retries, worst cases and discordant pairs. Require zero
+mechanical failures and 95/100 A as a first target. No tuning on these
+draws. Post-change estimates require new seeds. No removal of solver,
+sensing or abort outcomes. Keep interrupted attempts separately.
+
+Uniform independent variations in [generator](../scripts/challenges.py)
+include friction 0.62–0.88 at the shaft, tire 0.58–0.76, steering
+0.09–0.15 N m, placement ±15 mm and ±2°. Stick head 1.43–1.67 kg,
+shaft 1.52–1.78 kg, diameter 28–36 mm, switch offset ±20 mm,
+spring 1.2–1.7 N/mm and drag 2–15 N. Mop head 0.29–0.35 kg, shaft
+0.34–0.42 kg, diameter 20–26 mm and drag 2–10 N level or 2–5 N with
+bevel. Diameter given to A has ±0.4 mm error. Use the stated F10
+duration, extended for the new probe or alignment, plus at most
+four observation frames in 0.134 s. Time out after 45 s simulated.
+At most one extra frame each before grasp and after release. No
+manual recovery. The initial home and marked seam are surveyed.
+Use M/E twins to investigate every A failure. Test actual tool fit,
+power and trigger ordering separately before any operation.

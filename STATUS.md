@@ -266,3 +266,22 @@ and 99.406 GB soft room. Drive free 316.90 GB. .venv 0.456 GB, .local
 0.116 GB, evidence 0.013 GB, Git 0.007 GB. No cleanup. Next six-cell
 cloth test reserves 0.051 GB. Test the second crease, then qualify
 sensor-limited and autonomous versions on matched held-out cases.
+
+## M11 · first crease and transverse panel
+
+A shorter 715 mm [carry](evidence/fold.md) now passes at 7 × 5,
+9 × 7 and 11 × 9. Only one of five release settings works at 11 × 9.
+The [driven cross fold](evidence/panel.md) failed 46/46 attempts
+including four solver failures. The first crease and release cleared
+their local conditions in all 42 completed integrations. A pressing
+hand limited slide but the panel jammed. Retire this mechanism and test
+two parallel folds in thirds, followed by a stacking attempt.
+
+7,350 indexed records through F11, 54 tests, [35 verified originals](video/edit.md)
+including two complete panel failures. Local edit 324.1 s. Six 9 × 7
+and six 7 × 5 panels took 637 s with twelve workers, peak 81.6 MiB
+each. 0.609 GB current, 0.619 GB peak, 79.391 GB normal and 99.391 GB
+soft room. Free drive 316.88 GB. .venv 0.456 GB, .local 0.128 GB,
+evidence 0.015 GB, Git 0.008 GB. No cleanup. The next four recordings
+reserve 0.211 GB. The floor controller tests and F13 inputs are under
+evaluation separately.

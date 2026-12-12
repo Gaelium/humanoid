@@ -1,0 +1,78 @@
+{
+  "batch": "panelface",
+  "code_sha256": "860ed41a563f555a0870c565f30c97d1f38ae776f4af77e5d6316e15d4da2a26",
+  "environment": {
+    "lock": "2dc477df532886c63efe9698d10e840c9a8512123063e69a06f7919c71590c9c",
+    "mujoco": "3.3.7",
+    "numpy": "2.2.6",
+    "platform": "x86_64",
+    "python": "3.10.12"
+  },
+  "grid_order": [
+    "mesh",
+    "axis",
+    "panel_mu"
+  ],
+  "revision": "e24ae05f0f8ec3aaace783e4c01261f4c8ca0621",
+  "schema": 2,
+  "settings": {
+    "common": {
+      "axis": 0.019,
+      "bar": false,
+      "cloth_contact": 0.006,
+      "contact": 0.006,
+      "dense": true,
+      "design": "belt",
+      "dt": 0.0025,
+      "early": true,
+      "extent": 2.7,
+      "final_pitch": 1.35,
+      "final_x": 0.775,
+      "inset": 0.002,
+      "iterations": 12,
+      "laydown": "sweep",
+      "liner": 1.1,
+      "mesh": [
+        7,
+        5
+      ],
+      "mode": "M",
+      "model": "flap",
+      "pin_x": 0.338,
+      "pitch": 1.62,
+      "probe": false,
+      "release": 0.084,
+      "retreat_x": 0.248,
+      "rotate": true,
+      "slot": true,
+      "squeeze": 4.5,
+      "start_label": "Flat towel, passive panel",
+      "target_x": 0.715,
+      "task": "crossfold",
+      "tempo": 1.08,
+      "tuck_time": 6.4,
+      "young": 55000
+    },
+    "grid": {
+      "axis": [
+        0.019,
+        0.006,
+        0.034
+      ],
+      "mesh": [
+        [
+          9,
+          7
+        ],
+        [
+          7,
+          5
+        ]
+      ],
+      "panel_mu": [
+        0.55,
+        0.13
+      ]
+    }
+  }
+}

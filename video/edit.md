@@ -39,6 +39,8 @@ No narration audio. Use the card text as draft narration.
 | 285.50–291.10 | standfilm-0002-0d626d9a | 32.40–38.00 | pass | The same free head parks within the heading tolerance on level floor. |
 | 294.10–298.60 | standfilm-0003-56d5a704 | 9.00–13.50 | fail | The free mop jams on the 4 mm square edge at 5 N. |
 | 301.60–306.10 | standfilm-0004-613d4f65 | 9.00–13.50 | pass | The same drag and motion clear the gradual transition. The floor was modified. |
+| 309.10–316.10 | panelfilm-0000-8267de33 | 38.00–45.00 | fail | The panel reaches its angle but pushes the folded towel off the receiving side. |
+| 319.10–324.10 | panelfilm-0001-894e69d6 | 46.00–51.00 | fail | The right hand held the cloth. The other gripper loses the panel at 48.46 s. |
 
 See [local paths and digests](../evidence/clips.json). Regenerate individual clips
 with `python -m robot.run replay ID --capture` from the project root. Replays carry

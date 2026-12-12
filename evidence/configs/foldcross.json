@@ -1,0 +1,102 @@
+{
+  "batch": "foldcross",
+  "code_sha256": "729d55995d1e0d760695bed7171f23be315c34791bd0a6e315cddf078a18e5c8",
+  "environment": {
+    "lock": "2dc477df532886c63efe9698d10e840c9a8512123063e69a06f7919c71590c9c",
+    "mujoco": "3.3.7",
+    "numpy": "2.2.6",
+    "platform": "x86_64",
+    "python": "3.10.12"
+  },
+  "grid_order": [],
+  "revision": "d65ca8e9da47421af2f298145b45d809343e013e",
+  "schema": 2,
+  "settings": {
+    "cases": [
+      {
+        "dt": 0.0025,
+        "dx": 0,
+        "dy": 0,
+        "mesh": [
+          7,
+          5
+        ]
+      },
+      {
+        "dt": 0.0025,
+        "dx": -0.005,
+        "dy": 0.005,
+        "mesh": [
+          7,
+          5
+        ]
+      },
+      {
+        "dt": 0.0025,
+        "dx": 0.005,
+        "dy": -0.005,
+        "mesh": [
+          7,
+          5
+        ]
+      },
+      {
+        "dt": 0.001,
+        "dx": 0,
+        "dy": 0,
+        "mesh": [
+          9,
+          7
+        ]
+      },
+      {
+        "dt": 0.001,
+        "dx": -0.005,
+        "dy": 0.005,
+        "mesh": [
+          9,
+          7
+        ]
+      },
+      {
+        "dt": 0.001,
+        "dx": 0.005,
+        "dy": -0.005,
+        "mesh": [
+          9,
+          7
+        ]
+      }
+    ],
+    "common": {
+      "bar": false,
+      "cloth_contact": 0.006,
+      "contact": 0.006,
+      "design": "belt",
+      "dt": 0.001,
+      "early": true,
+      "final_pitch": 1.35,
+      "final_x": 0.775,
+      "inset": 0.002,
+      "iterations": 12,
+      "laydown": "sweep",
+      "mesh": [
+        9,
+        7
+      ],
+      "mode": "M",
+      "model": "cloth",
+      "pitch": 1.62,
+      "probe": true,
+      "release": 0.084,
+      "rotate": true,
+      "slot": true,
+      "squeeze": 4.5,
+      "start_label": "Flat towel, open hands",
+      "target_x": 0.715,
+      "task": "towel",
+      "tempo": 1.08,
+      "young": 55000
+    }
+  }
+}

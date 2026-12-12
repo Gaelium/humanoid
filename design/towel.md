@@ -47,3 +47,29 @@ The high resolution case took around 15 minutes with other jobs on this
 machine. See the [entire progression](../evidence/fold.md). The first
 successful sweep used a 1 ms step and 9 × 7 nodes. One half-fold does
 not complete sorting, spreading or stacking.
+
+## Shorter carry and second crease
+
+[F6j–k](../evidence/fold.md) move the two edges to x = 715 mm with
+84 mm release height and then sweep. On the 11 × 9 sheet the median
+and p90 distances were 5.38 and 5.87 mm. Four nearby references failed.
+The selected path also passed six coarser cases with offsets of up to
+5 mm. These are development trials. The material response needs a real
+towel test before selecting slots or committing to a folding board.
+
+The [cross-fold board](../robot/flap.py) is split at y = 0. One half
+pivots on an unpowered hinge. One hand grabs the rotating transverse
+pin on the side bracket. It must drive the wing forward and back by
+contact. The other arm either stows or presses the receiving side and
+leaves before the wing crosses. No constraints attach the cloth. The
+fence, new pin position, support hand, pivot height, sliding surface,
+mesh and internal contacts all failed to achieve a second clean fold.
+Some tests also lost the pin or unloaded a wheel. The most sensitive
+case is [documented with section profiles](../evidence/panel.md).
+
+Retire this panel. A front and rear fold in thirds can work on single
+layers and leaves a 160 × 360 mm rectangle. Test before making parts.
+Recommend first hand testing a slotted piece of scrap board with a towel,
+a folding leaf and two padded spring clips. Film the side at the crease
+and measure the two edge mismatches after release. Move the fold at the
+planned slow speed. Reject the fixture if it works only with a fast flip.

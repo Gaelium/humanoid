@@ -180,3 +180,14 @@ without extra swivel stiffness. No 4 mm square lip passed. A floor bevel
 passed five of eight cases with a free swivel, and a stiffer swivel on that
 bevel with the same commands achieved five as well. Evaluate with actual
 tool dimensions, pickup pose error and repeated changes in direction.
+
+### F6j–k and F11 · 2026-12-12
+
+Does a second driven fold preserve the first crease? Reject the current
+perpendicular panel. [The shorter carry](../evidence/fold.md) passed at
+all three mesh sizes at nominal placement. Every one of the 42 completed
+[panel integrations](../evidence/panel.md) met the first shape and
+release conditions and failed the complete sequence. Another four
+suffered solver instability. A support hand reduced movement of the
+receiving layer but also jammed the fold. Compare parallel folds with
+two single layers next. No claim for fabric-model convergence.

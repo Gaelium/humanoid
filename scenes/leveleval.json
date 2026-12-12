@@ -1,0 +1,1644 @@
+{
+  "common": {
+    "model": "stand",
+    "task": "floor",
+    "design": "belt",
+    "tool": "swiffer",
+    "instrument": true,
+    "variation": true,
+    "linked": true,
+    "continuous": true,
+    "local_gap": true,
+    "start_label": "Free tool, calibrated station",
+    "strategy": "drive",
+    "swap": true,
+    "spacing": 0.42,
+    "rail": false,
+    "qualify": true,
+    "strict": true,
+    "check_descent": true,
+    "grip": 0.97,
+    "tempo": 2.5,
+    "rise": 0.0,
+    "ramp": 0.0,
+    "down": 0.005,
+    "check_route": true,
+    "stand_down": 0.0045,
+    "align_time": 5.1,
+    "advance": 0.16,
+    "lead": 0.85,
+    "align_down": 0.002,
+    "park_down": 0.0015,
+    "counter_yaw": 0.89,
+    "unload_delay": 0.58
+  },
+  "grid": {
+    "mode": [
+      "M",
+      "E",
+      "A"
+    ]
+  },
+  "cases": [
+    {
+      "seed": 12000,
+      "diameter": 0.0202308,
+      "marked_diameter": 0.020187,
+      "park_shift": [
+        -0.0117409,
+        -0.0034401,
+        0.0083024
+      ],
+      "resistance": 5.993935,
+      "tire": 0.6273065,
+      "mu": 0.7525214,
+      "steering": 0.1060782,
+      "pole_kg": 0.4142948,
+      "head_kg": 0.3498246
+    },
+    {
+      "seed": 12001,
+      "diameter": 0.0248437,
+      "marked_diameter": 0.0245558,
+      "park_shift": [
+        -0.0024864,
+        -0.0145757,
+        0.0255166
+      ],
+      "resistance": 7.5335294,
+      "tire": 0.7599874,
+      "mu": 0.7463056,
+      "steering": 0.1044042,
+      "pole_kg": 0.3573945,
+      "head_kg": 0.3030209
+    },
+    {
+      "seed": 12002,
+      "diameter": 0.0218067,
+      "marked_diameter": 0.0218616,
+      "park_shift": [
+        0.0083107,
+        -0.007771,
+        -0.024043
+      ],
+      "resistance": 9.1709957,
+      "tire": 0.7244006,
+      "mu": 0.8033606,
+      "steering": 0.114589,
+      "pole_kg": 0.381026,
+      "head_kg": 0.3441801
+    },
+    {
+      "seed": 12003,
+      "diameter": 0.0227734,
+      "marked_diameter": 0.0228176,
+      "park_shift": [
+        0.0023007,
+        0.0038899,
+        0.0205603
+      ],
+      "resistance": 9.7612695,
+      "tire": 0.7064409,
+      "mu": 0.7543466,
+      "steering": 0.1043154,
+      "pole_kg": 0.3867544,
+      "head_kg": 0.3233315
+    },
+    {
+      "seed": 12004,
+      "diameter": 0.0221854,
+      "marked_diameter": 0.0219913,
+      "park_shift": [
+        0.002027,
+        -0.0001071,
+        0.0089412
+      ],
+      "resistance": 7.142906,
+      "tire": 0.6950346,
+      "mu": 0.7702924,
+      "steering": 0.1106912,
+      "pole_kg": 0.4199827,
+      "head_kg": 0.3378763
+    },
+    {
+      "seed": 12005,
+      "diameter": 0.020243,
+      "marked_diameter": 0.0199611,
+      "park_shift": [
+        -0.0123908,
+        -0.0034669,
+        0.0142253
+      ],
+      "resistance": 7.918078,
+      "tire": 0.7410645,
+      "mu": 0.6363724,
+      "steering": 0.0953909,
+      "pole_kg": 0.3529392,
+      "head_kg": 0.3305467
+    },
+    {
+      "seed": 12006,
+      "diameter": 0.0238389,
+      "marked_diameter": 0.0242219,
+      "park_shift": [
+        -0.0028171,
+        -0.0109472,
+        -0.0287917
+      ],
+      "resistance": 7.7828826,
+      "tire": 0.6950427,
+      "mu": 0.7113105,
+      "steering": 0.1197607,
+      "pole_kg": 0.3473964,
+      "head_kg": 0.3342601
+    },
+    {
+      "seed": 12007,
+      "diameter": 0.0222405,
+      "marked_diameter": 0.0220615,
+      "park_shift": [
+        -0.0060204,
+        0.0075257,
+        0.0032565
+      ],
+      "resistance": 7.7285647,
+      "tire": 0.7248185,
+      "mu": 0.7776436,
+      "steering": 0.1188652,
+      "pole_kg": 0.3573342,
+      "head_kg": 0.3310913
+    },
+    {
+      "seed": 12008,
+      "diameter": 0.0207233,
+      "marked_diameter": 0.0205312,
+      "park_shift": [
+        -0.0036862,
+        0.006479,
+        0.014215
+      ],
+      "resistance": 8.1940903,
+      "tire": 0.6674587,
+      "mu": 0.7748034,
+      "steering": 0.1456094,
+      "pole_kg": 0.4123344,
+      "head_kg": 0.3477237
+    },
+    {
+      "seed": 12009,
+      "diameter": 0.0246419,
+      "marked_diameter": 0.0245113,
+      "park_shift": [
+        0.0139906,
+        0.0008319,
+        0.0169354
+      ],
+      "resistance": 6.5452207,
+      "tire": 0.6498182,
+      "mu": 0.808651,
+      "steering": 0.1062641,
+      "pole_kg": 0.4131167,
+      "head_kg": 0.3108005
+    },
+    {
+      "seed": 12010,
+      "diameter": 0.0221226,
+      "marked_diameter": 0.0219692,
+      "park_shift": [
+        0.0033143,
+        -0.0087784,
+        0.0277523
+      ],
+      "resistance": 5.2878486,
+      "tire": 0.6333749,
+      "mu": 0.7914574,
+      "steering": 0.146848,
+      "pole_kg": 0.4110844,
+      "head_kg": 0.3056513
+    },
+    {
+      "seed": 12011,
+      "diameter": 0.0247363,
+      "marked_diameter": 0.0250594,
+      "park_shift": [
+        0.0097848,
+        0.0092118,
+        -0.0303186
+      ],
+      "resistance": 7.3818896,
+      "tire": 0.6039499,
+      "mu": 0.8063372,
+      "steering": 0.1361931,
+      "pole_kg": 0.3594965,
+      "head_kg": 0.3079172
+    },
+    {
+      "seed": 12012,
+      "diameter": 0.0253686,
+      "marked_diameter": 0.0257179,
+      "park_shift": [
+        0.0138536,
+        0.0128536,
+        -0.012863
+      ],
+      "resistance": 8.5126596,
+      "tire": 0.6328349,
+      "mu": 0.7621913,
+      "steering": 0.137678,
+      "pole_kg": 0.3978781,
+      "head_kg": 0.3435773
+    },
+    {
+      "seed": 12013,
+      "diameter": 0.0223046,
+      "marked_diameter": 0.0226593,
+      "park_shift": [
+        -0.0021996,
+        -0.0004065,
+        -0.0213184
+      ],
+      "resistance": 9.030229,
+      "tire": 0.6110969,
+      "mu": 0.6418299,
+      "steering": 0.1267432,
+      "pole_kg": 0.3756811,
+      "head_kg": 0.3056895
+    },
+    {
+      "seed": 12014,
+      "diameter": 0.0258557,
+      "marked_diameter": 0.0257648,
+      "park_shift": [
+        0.0025762,
+        0.0117764,
+        0.0159154
+      ],
+      "resistance": 4.2008582,
+      "tire": 0.6153785,
+      "mu": 0.6698944,
+      "steering": 0.1388283,
+      "pole_kg": 0.3522575,
+      "head_kg": 0.3130157
+    },
+    {
+      "seed": 12015,
+      "diameter": 0.0222269,
+      "marked_diameter": 0.02251,
+      "park_shift": [
+        0.0113841,
+        0.0034614,
+        -0.0102408
+      ],
+      "resistance": 9.9168655,
+      "tire": 0.6414332,
+      "mu": 0.7536607,
+      "steering": 0.1196539,
+      "pole_kg": 0.405107,
+      "head_kg": 0.3138946
+    },
+    {
+      "seed": 12016,
+      "diameter": 0.0257688,
+      "marked_diameter": 0.0254938,
+      "park_shift": [
+        -0.001247,
+        -0.0031482,
+        0.031067
+      ],
+      "resistance": 5.5281628,
+      "tire": 0.65521,
+      "mu": 0.6623569,
+      "steering": 0.1215739,
+      "pole_kg": 0.3884365,
+      "head_kg": 0.3370812
+    },
+    {
+      "seed": 12017,
+      "diameter": 0.0217862,
+      "marked_diameter": 0.0218355,
+      "park_shift": [
+        -0.0051662,
+        -0.0030816,
+        -0.0321783
+      ],
+      "resistance": 4.2070857,
+      "tire": 0.7359453,
+      "mu": 0.7133112,
+      "steering": 0.1005941,
+      "pole_kg": 0.3484338,
+      "head_kg": 0.3421101
+    },
+    {
+      "seed": 12018,
+      "diameter": 0.0236809,
+      "marked_diameter": 0.0239562,
+      "park_shift": [
+        0.0116687,
+        -0.005485,
+        0.0119593
+      ],
+      "resistance": 2.4969218,
+      "tire": 0.7481385,
+      "mu": 0.6211397,
+      "steering": 0.1046134,
+      "pole_kg": 0.3565927,
+      "head_kg": 0.2918542
+    },
+    {
+      "seed": 12019,
+      "diameter": 0.0224554,
+      "marked_diameter": 0.0224142,
+      "park_shift": [
+        -0.0027607,
+        0.0102345,
+        0.0094543
+      ],
+      "resistance": 5.323338,
+      "tire": 0.722413,
+      "mu": 0.848659,
+      "steering": 0.0998127,
+      "pole_kg": 0.4077369,
+      "head_kg": 0.2909604
+    },
+    {
+      "seed": 12020,
+      "diameter": 0.024807,
+      "marked_diameter": 0.0249484,
+      "park_shift": [
+        -0.0104395,
+        -0.0026457,
+        0.0325369
+      ],
+      "resistance": 4.8862753,
+      "tire": 0.6953897,
+      "mu": 0.6804289,
+      "steering": 0.1449794,
+      "pole_kg": 0.4003151,
+      "head_kg": 0.3136138
+    },
+    {
+      "seed": 12021,
+      "diameter": 0.0213581,
+      "marked_diameter": 0.0217195,
+      "park_shift": [
+        -0.0142462,
+        0.0096455,
+        -0.0291947
+      ],
+      "resistance": 2.897878,
+      "tire": 0.743074,
+      "mu": 0.7173362,
+      "steering": 0.139306,
+      "pole_kg": 0.3724401,
+      "head_kg": 0.3380539
+    },
+    {
+      "seed": 12022,
+      "diameter": 0.0249515,
+      "marked_diameter": 0.0248103,
+      "park_shift": [
+        0.0029422,
+        0.0031387,
+        -0.0347337
+      ],
+      "resistance": 6.4692852,
+      "tire": 0.6040026,
+      "mu": 0.8506129,
+      "steering": 0.1052021,
+      "pole_kg": 0.3456204,
+      "head_kg": 0.3052065
+    },
+    {
+      "seed": 12023,
+      "diameter": 0.0238831,
+      "marked_diameter": 0.0242285,
+      "park_shift": [
+        0.0077293,
+        0.001449,
+        -0.0345818
+      ],
+      "resistance": 6.0651451,
+      "tire": 0.6247761,
+      "mu": 0.7329396,
+      "steering": 0.0915212,
+      "pole_kg": 0.4167578,
+      "head_kg": 0.3034837
+    },
+    {
+      "seed": 12024,
+      "diameter": 0.0258351,
+      "marked_diameter": 0.0262202,
+      "park_shift": [
+        0.0146862,
+        -0.0051822,
+        -0.0062965
+      ],
+      "resistance": 3.5828951,
+      "tire": 0.6111368,
+      "mu": 0.7234671,
+      "steering": 0.0965109,
+      "pole_kg": 0.3639592,
+      "head_kg": 0.3209402
+    },
+    {
+      "seed": 12025,
+      "diameter": 0.0248148,
+      "marked_diameter": 0.024566,
+      "park_shift": [
+        0.0017375,
+        -0.0033025,
+        -0.0098564
+      ],
+      "resistance": 2.492408,
+      "tire": 0.612247,
+      "mu": 0.6873041,
+      "steering": 0.12822,
+      "pole_kg": 0.3821468,
+      "head_kg": 0.2980794
+    },
+    {
+      "seed": 12026,
+      "diameter": 0.0237443,
+      "marked_diameter": 0.023532,
+      "park_shift": [
+        0.0024785,
+        0.0078393,
+        -9.82e-05
+      ],
+      "resistance": 9.149551,
+      "tire": 0.6989095,
+      "mu": 0.7808438,
+      "steering": 0.1167723,
+      "pole_kg": 0.390138,
+      "head_kg": 0.3088069
+    },
+    {
+      "seed": 12027,
+      "diameter": 0.0217604,
+      "marked_diameter": 0.0216823,
+      "park_shift": [
+        -0.0073234,
+        -0.0073667,
+        -0.0017414
+      ],
+      "resistance": 6.6251012,
+      "tire": 0.7517689,
+      "mu": 0.7834632,
+      "steering": 0.1456492,
+      "pole_kg": 0.3792484,
+      "head_kg": 0.3322348
+    },
+    {
+      "seed": 12028,
+      "diameter": 0.0240699,
+      "marked_diameter": 0.0240141,
+      "park_shift": [
+        0.0102105,
+        -0.0120918,
+        0.0183149
+      ],
+      "resistance": 7.7302189,
+      "tire": 0.5939172,
+      "mu": 0.72097,
+      "steering": 0.1337724,
+      "pole_kg": 0.3702413,
+      "head_kg": 0.3099907
+    },
+    {
+      "seed": 12029,
+      "diameter": 0.0201477,
+      "marked_diameter": 0.0201553,
+      "park_shift": [
+        0.0046294,
+        0.0041145,
+        -0.0039083
+      ],
+      "resistance": 8.1751129,
+      "tire": 0.5902543,
+      "mu": 0.8772161,
+      "steering": 0.0918644,
+      "pole_kg": 0.3470613,
+      "head_kg": 0.3177214
+    },
+    {
+      "seed": 12030,
+      "diameter": 0.0249366,
+      "marked_diameter": 0.024956,
+      "park_shift": [
+        0.0019658,
+        0.001415,
+        -0.0079911
+      ],
+      "resistance": 9.3096845,
+      "tire": 0.6043226,
+      "mu": 0.7216042,
+      "steering": 0.0918547,
+      "pole_kg": 0.3706663,
+      "head_kg": 0.3289274
+    },
+    {
+      "seed": 12031,
+      "diameter": 0.0228482,
+      "marked_diameter": 0.0229584,
+      "park_shift": [
+        0.0086029,
+        -0.0079913,
+        -0.0315676
+      ],
+      "resistance": 2.8305693,
+      "tire": 0.6847324,
+      "mu": 0.6826919,
+      "steering": 0.1076627,
+      "pole_kg": 0.4006511,
+      "head_kg": 0.2967002
+    },
+    {
+      "seed": 12032,
+      "diameter": 0.0231677,
+      "marked_diameter": 0.0233727,
+      "park_shift": [
+        -0.0104641,
+        -0.0045062,
+        -0.0105583
+      ],
+      "resistance": 6.0933863,
+      "tire": 0.5972585,
+      "mu": 0.7480466,
+      "steering": 0.1024275,
+      "pole_kg": 0.3618636,
+      "head_kg": 0.330118
+    },
+    {
+      "seed": 12033,
+      "diameter": 0.025546,
+      "marked_diameter": 0.025942,
+      "park_shift": [
+        0.0047049,
+        -0.0138204,
+        0.0285866
+      ],
+      "resistance": 5.5518359,
+      "tire": 0.7383224,
+      "mu": 0.6705962,
+      "steering": 0.1349848,
+      "pole_kg": 0.3691495,
+      "head_kg": 0.3043711
+    },
+    {
+      "seed": 12034,
+      "diameter": 0.0207865,
+      "marked_diameter": 0.0204739,
+      "park_shift": [
+        0.0101108,
+        0.0050748,
+        -0.0025627
+      ],
+      "resistance": 8.7107979,
+      "tire": 0.6734463,
+      "mu": 0.6539914,
+      "steering": 0.1495125,
+      "pole_kg": 0.3858206,
+      "head_kg": 0.3493718
+    },
+    {
+      "seed": 12035,
+      "diameter": 0.0249161,
+      "marked_diameter": 0.0248677,
+      "park_shift": [
+        -0.0030421,
+        0.0025834,
+        -0.0200633
+      ],
+      "resistance": 5.1672952,
+      "tire": 0.7433835,
+      "mu": 0.7852016,
+      "steering": 0.1306229,
+      "pole_kg": 0.38682,
+      "head_kg": 0.3003302
+    },
+    {
+      "seed": 12036,
+      "diameter": 0.020889,
+      "marked_diameter": 0.0209453,
+      "park_shift": [
+        0.0133609,
+        -0.0051339,
+        0.0303567
+      ],
+      "resistance": 5.6912541,
+      "tire": 0.6227317,
+      "mu": 0.7890829,
+      "steering": 0.1103147,
+      "pole_kg": 0.413395,
+      "head_kg": 0.3223684
+    },
+    {
+      "seed": 12037,
+      "diameter": 0.0222824,
+      "marked_diameter": 0.0225631,
+      "park_shift": [
+        0.0096752,
+        -0.0130036,
+        -0.0021202
+      ],
+      "resistance": 6.1854794,
+      "tire": 0.6684325,
+      "mu": 0.7573424,
+      "steering": 0.1299492,
+      "pole_kg": 0.38572,
+      "head_kg": 0.3018356
+    },
+    {
+      "seed": 12038,
+      "diameter": 0.0219402,
+      "marked_diameter": 0.0220453,
+      "park_shift": [
+        -0.0149039,
+        -0.0114182,
+        -0.0338124
+      ],
+      "resistance": 3.1770065,
+      "tire": 0.6519442,
+      "mu": 0.8447836,
+      "steering": 0.1110638,
+      "pole_kg": 0.41573,
+      "head_kg": 0.3030764
+    },
+    {
+      "seed": 12039,
+      "diameter": 0.0238953,
+      "marked_diameter": 0.0241754,
+      "park_shift": [
+        0.0113898,
+        -0.0033729,
+        0.0298073
+      ],
+      "resistance": 3.1846925,
+      "tire": 0.6331037,
+      "mu": 0.6473108,
+      "steering": 0.1350688,
+      "pole_kg": 0.3615244,
+      "head_kg": 0.3199742
+    },
+    {
+      "seed": 12040,
+      "diameter": 0.022271,
+      "marked_diameter": 0.0224993,
+      "park_shift": [
+        0.0047669,
+        0.0071963,
+        -0.0310963
+      ],
+      "resistance": 6.0738543,
+      "tire": 0.7160367,
+      "mu": 0.8275594,
+      "steering": 0.1227736,
+      "pole_kg": 0.3751453,
+      "head_kg": 0.3386141
+    },
+    {
+      "seed": 12041,
+      "diameter": 0.0237643,
+      "marked_diameter": 0.0236762,
+      "park_shift": [
+        0.0078329,
+        0.004646,
+        0.0170995
+      ],
+      "resistance": 6.4099251,
+      "tire": 0.7595002,
+      "mu": 0.8206348,
+      "steering": 0.1306214,
+      "pole_kg": 0.4055686,
+      "head_kg": 0.3372636
+    },
+    {
+      "seed": 12042,
+      "diameter": 0.0209805,
+      "marked_diameter": 0.0212207,
+      "park_shift": [
+        0.0009754,
+        -0.0011675,
+        0.0027056
+      ],
+      "resistance": 9.3582367,
+      "tire": 0.6629165,
+      "mu": 0.8374269,
+      "steering": 0.1091815,
+      "pole_kg": 0.3903663,
+      "head_kg": 0.3044614
+    },
+    {
+      "seed": 12043,
+      "diameter": 0.0242834,
+      "marked_diameter": 0.0242421,
+      "park_shift": [
+        0.0046337,
+        0.0036519,
+        0.0100166
+      ],
+      "resistance": 2.9979363,
+      "tire": 0.701329,
+      "mu": 0.7019491,
+      "steering": 0.1117334,
+      "pole_kg": 0.3483536,
+      "head_kg": 0.3402602
+    },
+    {
+      "seed": 12044,
+      "diameter": 0.0232276,
+      "marked_diameter": 0.0229011,
+      "park_shift": [
+        -0.0040494,
+        0.0070246,
+        0.0281587
+      ],
+      "resistance": 2.822858,
+      "tire": 0.6888282,
+      "mu": 0.8474639,
+      "steering": 0.1212734,
+      "pole_kg": 0.4125902,
+      "head_kg": 0.3217876
+    },
+    {
+      "seed": 12045,
+      "diameter": 0.0218499,
+      "marked_diameter": 0.0216621,
+      "park_shift": [
+        -0.0072194,
+        0.0108102,
+        0.0177534
+      ],
+      "resistance": 7.2862377,
+      "tire": 0.6690791,
+      "mu": 0.8317674,
+      "steering": 0.1255831,
+      "pole_kg": 0.3776105,
+      "head_kg": 0.3278151
+    },
+    {
+      "seed": 12046,
+      "diameter": 0.0252758,
+      "marked_diameter": 0.0253872,
+      "park_shift": [
+        -0.0046505,
+        -0.0016155,
+        -0.0107331
+      ],
+      "resistance": 7.2861338,
+      "tire": 0.6553274,
+      "mu": 0.6768675,
+      "steering": 0.1286399,
+      "pole_kg": 0.3696055,
+      "head_kg": 0.3221024
+    },
+    {
+      "seed": 12047,
+      "diameter": 0.0218414,
+      "marked_diameter": 0.0221968,
+      "park_shift": [
+        -0.0019972,
+        -0.0043927,
+        0.0173073
+      ],
+      "resistance": 9.833452,
+      "tire": 0.7044555,
+      "mu": 0.826938,
+      "steering": 0.1294788,
+      "pole_kg": 0.4165045,
+      "head_kg": 0.3038502
+    },
+    {
+      "seed": 12048,
+      "diameter": 0.0231725,
+      "marked_diameter": 0.0230223,
+      "park_shift": [
+        0.0084585,
+        -7.2e-05,
+        0.027822
+      ],
+      "resistance": 5.4849276,
+      "tire": 0.6853213,
+      "mu": 0.645936,
+      "steering": 0.1116173,
+      "pole_kg": 0.3753632,
+      "head_kg": 0.2914937
+    },
+    {
+      "seed": 12049,
+      "diameter": 0.0243665,
+      "marked_diameter": 0.0247362,
+      "park_shift": [
+        0.0101814,
+        0.0074979,
+        -0.0139341
+      ],
+      "resistance": 4.6591539,
+      "tire": 0.7237746,
+      "mu": 0.8456844,
+      "steering": 0.1443812,
+      "pole_kg": 0.355642,
+      "head_kg": 0.3077788
+    },
+    {
+      "seed": 12050,
+      "diameter": 0.020078,
+      "marked_diameter": 0.0203346,
+      "park_shift": [
+        0.0147312,
+        -0.0052841,
+        -0.0260392
+      ],
+      "resistance": 8.1558208,
+      "tire": 0.6712142,
+      "mu": 0.6746348,
+      "steering": 0.1282871,
+      "pole_kg": 0.3796223,
+      "head_kg": 0.3383491
+    },
+    {
+      "seed": 12051,
+      "diameter": 0.0254933,
+      "marked_diameter": 0.0256464,
+      "park_shift": [
+        0.0130261,
+        0.0108418,
+        -0.0103327
+      ],
+      "resistance": 4.8609645,
+      "tire": 0.7375668,
+      "mu": 0.6543424,
+      "steering": 0.1208316,
+      "pole_kg": 0.4054661,
+      "head_kg": 0.3059543
+    },
+    {
+      "seed": 12052,
+      "diameter": 0.0250822,
+      "marked_diameter": 0.0254265,
+      "park_shift": [
+        -0.0051965,
+        -0.0065657,
+        -0.0248086
+      ],
+      "resistance": 8.9255066,
+      "tire": 0.6267281,
+      "mu": 0.6904281,
+      "steering": 0.1472299,
+      "pole_kg": 0.4005316,
+      "head_kg": 0.3409359
+    },
+    {
+      "seed": 12053,
+      "diameter": 0.0220708,
+      "marked_diameter": 0.0218705,
+      "park_shift": [
+        -0.002423,
+        0.0011103,
+        0.0032451
+      ],
+      "resistance": 4.7163912,
+      "tire": 0.7240323,
+      "mu": 0.7282231,
+      "steering": 0.1127785,
+      "pole_kg": 0.405192,
+      "head_kg": 0.3348931
+    },
+    {
+      "seed": 12054,
+      "diameter": 0.0211488,
+      "marked_diameter": 0.0213692,
+      "park_shift": [
+        -0.0031633,
+        -0.011478,
+        0.0264373
+      ],
+      "resistance": 6.3117848,
+      "tire": 0.6445922,
+      "mu": 0.7158998,
+      "steering": 0.1357774,
+      "pole_kg": 0.3521253,
+      "head_kg": 0.3411929
+    },
+    {
+      "seed": 12055,
+      "diameter": 0.0224948,
+      "marked_diameter": 0.0226419,
+      "park_shift": [
+        -0.0147437,
+        0.0080444,
+        0.0332188
+      ],
+      "resistance": 8.2187842,
+      "tire": 0.6146313,
+      "mu": 0.83289,
+      "steering": 0.1082476,
+      "pole_kg": 0.3779979,
+      "head_kg": 0.325147
+    },
+    {
+      "seed": 12056,
+      "diameter": 0.0226203,
+      "marked_diameter": 0.0226973,
+      "park_shift": [
+        0.0047026,
+        0.0118414,
+        -0.0042217
+      ],
+      "resistance": 3.8934116,
+      "tire": 0.6933815,
+      "mu": 0.6802123,
+      "steering": 0.1338736,
+      "pole_kg": 0.3901655,
+      "head_kg": 0.347157
+    },
+    {
+      "seed": 12057,
+      "diameter": 0.0231683,
+      "marked_diameter": 0.0231337,
+      "park_shift": [
+        -0.0048242,
+        0.0096312,
+        -0.0201694
+      ],
+      "resistance": 2.6470414,
+      "tire": 0.7164135,
+      "mu": 0.8738791,
+      "steering": 0.1445127,
+      "pole_kg": 0.4158686,
+      "head_kg": 0.3110313
+    },
+    {
+      "seed": 12058,
+      "diameter": 0.0208139,
+      "marked_diameter": 0.0211505,
+      "park_shift": [
+        0.0037505,
+        0.0050183,
+        -0.0214971
+      ],
+      "resistance": 8.7624534,
+      "tire": 0.6928416,
+      "mu": 0.7980065,
+      "steering": 0.1083518,
+      "pole_kg": 0.34708,
+      "head_kg": 0.3165016
+    },
+    {
+      "seed": 12059,
+      "diameter": 0.0207543,
+      "marked_diameter": 0.0209151,
+      "park_shift": [
+        -0.0004139,
+        -0.0023178,
+        0.0303786
+      ],
+      "resistance": 2.6714198,
+      "tire": 0.6124362,
+      "mu": 0.6316202,
+      "steering": 0.1485994,
+      "pole_kg": 0.3936238,
+      "head_kg": 0.3143432
+    },
+    {
+      "seed": 12060,
+      "diameter": 0.0212025,
+      "marked_diameter": 0.0212091,
+      "park_shift": [
+        0.0079006,
+        0.0021548,
+        -0.0164241
+      ],
+      "resistance": 5.4881403,
+      "tire": 0.587754,
+      "mu": 0.8328349,
+      "steering": 0.1343859,
+      "pole_kg": 0.3860112,
+      "head_kg": 0.3339792
+    },
+    {
+      "seed": 12061,
+      "diameter": 0.0253044,
+      "marked_diameter": 0.0251726,
+      "park_shift": [
+        -0.0075977,
+        -0.0065575,
+        -0.0221676
+      ],
+      "resistance": 5.2841442,
+      "tire": 0.7335128,
+      "mu": 0.7707286,
+      "steering": 0.1014398,
+      "pole_kg": 0.401185,
+      "head_kg": 0.2969556
+    },
+    {
+      "seed": 12062,
+      "diameter": 0.0211985,
+      "marked_diameter": 0.0214514,
+      "park_shift": [
+        -0.0142792,
+        -0.0101666,
+        -0.0085999
+      ],
+      "resistance": 5.4070987,
+      "tire": 0.6929719,
+      "mu": 0.6580435,
+      "steering": 0.1194147,
+      "pole_kg": 0.3876847,
+      "head_kg": 0.3459255
+    },
+    {
+      "seed": 12063,
+      "diameter": 0.0226379,
+      "marked_diameter": 0.022265,
+      "park_shift": [
+        -0.0074856,
+        -0.0132956,
+        -0.0178562
+      ],
+      "resistance": 2.8710756,
+      "tire": 0.7485029,
+      "mu": 0.8117247,
+      "steering": 0.0917305,
+      "pole_kg": 0.3554705,
+      "head_kg": 0.2961028
+    },
+    {
+      "seed": 12064,
+      "diameter": 0.0238228,
+      "marked_diameter": 0.0238284,
+      "park_shift": [
+        -0.0015393,
+        -0.013106,
+        -0.0199893
+      ],
+      "resistance": 8.1193302,
+      "tire": 0.7344322,
+      "mu": 0.7726442,
+      "steering": 0.1380659,
+      "pole_kg": 0.3434117,
+      "head_kg": 0.3420374
+    },
+    {
+      "seed": 12065,
+      "diameter": 0.023473,
+      "marked_diameter": 0.023529,
+      "park_shift": [
+        0.0042094,
+        -0.0037866,
+        -0.0201166
+      ],
+      "resistance": 8.4049502,
+      "tire": 0.6295383,
+      "mu": 0.6359135,
+      "steering": 0.0992747,
+      "pole_kg": 0.3401892,
+      "head_kg": 0.3154395
+    },
+    {
+      "seed": 12066,
+      "diameter": 0.0258844,
+      "marked_diameter": 0.0259362,
+      "park_shift": [
+        -0.0053847,
+        -0.0074391,
+        0.0120207
+      ],
+      "resistance": 5.8484974,
+      "tire": 0.6777583,
+      "mu": 0.6597159,
+      "steering": 0.1034704,
+      "pole_kg": 0.4143909,
+      "head_kg": 0.2944929
+    },
+    {
+      "seed": 12067,
+      "diameter": 0.0219788,
+      "marked_diameter": 0.0221033,
+      "park_shift": [
+        0.0007578,
+        0.0076931,
+        -0.0237948
+      ],
+      "resistance": 4.794783,
+      "tire": 0.5891541,
+      "mu": 0.6524877,
+      "steering": 0.0918408,
+      "pole_kg": 0.3686947,
+      "head_kg": 0.2994937
+    },
+    {
+      "seed": 12068,
+      "diameter": 0.0228787,
+      "marked_diameter": 0.0226093,
+      "park_shift": [
+        -0.0134753,
+        -0.0080714,
+        0.0332912
+      ],
+      "resistance": 2.0611446,
+      "tire": 0.635546,
+      "mu": 0.7754234,
+      "steering": 0.0959926,
+      "pole_kg": 0.3696856,
+      "head_kg": 0.3065477
+    },
+    {
+      "seed": 12069,
+      "diameter": 0.022196,
+      "marked_diameter": 0.0222577,
+      "park_shift": [
+        -0.0083827,
+        -0.0034322,
+        0.0230188
+      ],
+      "resistance": 3.4835622,
+      "tire": 0.7372604,
+      "mu": 0.8295242,
+      "steering": 0.0941233,
+      "pole_kg": 0.4111037,
+      "head_kg": 0.344127
+    },
+    {
+      "seed": 12070,
+      "diameter": 0.0216674,
+      "marked_diameter": 0.0215853,
+      "park_shift": [
+        -0.011986,
+        -0.0011092,
+        0.0266703
+      ],
+      "resistance": 4.513038,
+      "tire": 0.624898,
+      "mu": 0.6309005,
+      "steering": 0.0925284,
+      "pole_kg": 0.3633543,
+      "head_kg": 0.3236345
+    },
+    {
+      "seed": 12071,
+      "diameter": 0.0203401,
+      "marked_diameter": 0.02072,
+      "park_shift": [
+        -0.0116652,
+        -0.0125192,
+        0.0044231
+      ],
+      "resistance": 5.1810751,
+      "tire": 0.617223,
+      "mu": 0.6536492,
+      "steering": 0.1233496,
+      "pole_kg": 0.362439,
+      "head_kg": 0.3125892
+    },
+    {
+      "seed": 12072,
+      "diameter": 0.0230886,
+      "marked_diameter": 0.022753,
+      "park_shift": [
+        -0.0096351,
+        0.0094019,
+        0.0235201
+      ],
+      "resistance": 7.0803655,
+      "tire": 0.6103041,
+      "mu": 0.6729529,
+      "steering": 0.0951258,
+      "pole_kg": 0.3999419,
+      "head_kg": 0.3173941
+    },
+    {
+      "seed": 12073,
+      "diameter": 0.0229336,
+      "marked_diameter": 0.0228704,
+      "park_shift": [
+        0.0044888,
+        -0.0104722,
+        0.0117345
+      ],
+      "resistance": 3.2497564,
+      "tire": 0.6848533,
+      "mu": 0.6924861,
+      "steering": 0.1117824,
+      "pole_kg": 0.3969651,
+      "head_kg": 0.3063467
+    },
+    {
+      "seed": 12074,
+      "diameter": 0.0214858,
+      "marked_diameter": 0.021292,
+      "park_shift": [
+        -0.0102047,
+        0.0086707,
+        -0.0109157
+      ],
+      "resistance": 9.3647508,
+      "tire": 0.6517545,
+      "mu": 0.6828021,
+      "steering": 0.1245776,
+      "pole_kg": 0.414137,
+      "head_kg": 0.3062094
+    },
+    {
+      "seed": 12075,
+      "diameter": 0.0250023,
+      "marked_diameter": 0.0250017,
+      "park_shift": [
+        -0.0118536,
+        0.0015833,
+        -0.030935
+      ],
+      "resistance": 6.539786,
+      "tire": 0.6920718,
+      "mu": 0.7483675,
+      "steering": 0.1490401,
+      "pole_kg": 0.375635,
+      "head_kg": 0.3139381
+    },
+    {
+      "seed": 12076,
+      "diameter": 0.0258351,
+      "marked_diameter": 0.0255809,
+      "park_shift": [
+        -0.0099319,
+        -0.0105868,
+        -0.0129416
+      ],
+      "resistance": 2.1135803,
+      "tire": 0.6369065,
+      "mu": 0.7900323,
+      "steering": 0.1105298,
+      "pole_kg": 0.3920697,
+      "head_kg": 0.3436079
+    },
+    {
+      "seed": 12077,
+      "diameter": 0.0206717,
+      "marked_diameter": 0.0206627,
+      "park_shift": [
+        0.0005765,
+        -0.004024,
+        -0.025959
+      ],
+      "resistance": 4.0282308,
+      "tire": 0.7546594,
+      "mu": 0.6859,
+      "steering": 0.1277641,
+      "pole_kg": 0.3848982,
+      "head_kg": 0.3363296
+    },
+    {
+      "seed": 12078,
+      "diameter": 0.0225951,
+      "marked_diameter": 0.0224468,
+      "park_shift": [
+        -0.0055929,
+        0.0058907,
+        0.0027552
+      ],
+      "resistance": 7.3654704,
+      "tire": 0.5852479,
+      "mu": 0.7998224,
+      "steering": 0.1323202,
+      "pole_kg": 0.4148924,
+      "head_kg": 0.3052729
+    },
+    {
+      "seed": 12079,
+      "diameter": 0.0225878,
+      "marked_diameter": 0.0229438,
+      "park_shift": [
+        0.0063001,
+        0.0102509,
+        -0.020434
+      ],
+      "resistance": 4.7364231,
+      "tire": 0.6009063,
+      "mu": 0.8026054,
+      "steering": 0.0953137,
+      "pole_kg": 0.3429155,
+      "head_kg": 0.2996824
+    },
+    {
+      "seed": 12080,
+      "diameter": 0.0253242,
+      "marked_diameter": 0.0257197,
+      "park_shift": [
+        0.010731,
+        0.0051294,
+        -0.0225084
+      ],
+      "resistance": 5.7928309,
+      "tire": 0.6251473,
+      "mu": 0.7454537,
+      "steering": 0.128242,
+      "pole_kg": 0.4001121,
+      "head_kg": 0.3020863
+    },
+    {
+      "seed": 12081,
+      "diameter": 0.0211076,
+      "marked_diameter": 0.0212552,
+      "park_shift": [
+        0.0109506,
+        0.0147756,
+        -0.0143279
+      ],
+      "resistance": 8.1289965,
+      "tire": 0.6789276,
+      "mu": 0.6940612,
+      "steering": 0.1036829,
+      "pole_kg": 0.4189655,
+      "head_kg": 0.3153549
+    },
+    {
+      "seed": 12082,
+      "diameter": 0.0215813,
+      "marked_diameter": 0.0213248,
+      "park_shift": [
+        0.0042378,
+        -0.0144639,
+        0.015618
+      ],
+      "resistance": 4.4938215,
+      "tire": 0.7121795,
+      "mu": 0.6263012,
+      "steering": 0.1443574,
+      "pole_kg": 0.3744193,
+      "head_kg": 0.3011345
+    },
+    {
+      "seed": 12083,
+      "diameter": 0.0254512,
+      "marked_diameter": 0.0254007,
+      "park_shift": [
+        -0.0086745,
+        -0.0034646,
+        0.0296616
+      ],
+      "resistance": 8.9884225,
+      "tire": 0.6630582,
+      "mu": 0.6659447,
+      "steering": 0.1485747,
+      "pole_kg": 0.3977112,
+      "head_kg": 0.3201159
+    },
+    {
+      "seed": 12084,
+      "diameter": 0.0240417,
+      "marked_diameter": 0.0238737,
+      "park_shift": [
+        0.0102445,
+        -0.010049,
+        -0.0332348
+      ],
+      "resistance": 2.8502156,
+      "tire": 0.6410287,
+      "mu": 0.8458665,
+      "steering": 0.1459398,
+      "pole_kg": 0.364513,
+      "head_kg": 0.3480874
+    },
+    {
+      "seed": 12085,
+      "diameter": 0.0224087,
+      "marked_diameter": 0.0220571,
+      "park_shift": [
+        -0.0030285,
+        0.0126736,
+        0.0086957
+      ],
+      "resistance": 9.9894763,
+      "tire": 0.7428673,
+      "mu": 0.7621015,
+      "steering": 0.1203481,
+      "pole_kg": 0.3919988,
+      "head_kg": 0.3083161
+    },
+    {
+      "seed": 12086,
+      "diameter": 0.0206179,
+      "marked_diameter": 0.0208292,
+      "park_shift": [
+        9.36e-05,
+        -0.0052877,
+        -0.0179111
+      ],
+      "resistance": 6.5677476,
+      "tire": 0.64127,
+      "mu": 0.7661658,
+      "steering": 0.1197791,
+      "pole_kg": 0.3632088,
+      "head_kg": 0.290052
+    },
+    {
+      "seed": 12087,
+      "diameter": 0.0232617,
+      "marked_diameter": 0.0232942,
+      "park_shift": [
+        0.0106778,
+        0.0085273,
+        0.0249593
+      ],
+      "resistance": 8.1374642,
+      "tire": 0.5998168,
+      "mu": 0.6256655,
+      "steering": 0.0993464,
+      "pole_kg": 0.3550754,
+      "head_kg": 0.3483219
+    },
+    {
+      "seed": 12088,
+      "diameter": 0.0216717,
+      "marked_diameter": 0.0215667,
+      "park_shift": [
+        0.0039018,
+        -0.0098535,
+        0.0333641
+      ],
+      "resistance": 8.5552115,
+      "tire": 0.6887734,
+      "mu": 0.867541,
+      "steering": 0.1314929,
+      "pole_kg": 0.3943687,
+      "head_kg": 0.3080701
+    },
+    {
+      "seed": 12089,
+      "diameter": 0.0237824,
+      "marked_diameter": 0.0239468,
+      "park_shift": [
+        0.0056713,
+        -0.0051885,
+        0.0018516
+      ],
+      "resistance": 2.002063,
+      "tire": 0.6205485,
+      "mu": 0.7750928,
+      "steering": 0.1230007,
+      "pole_kg": 0.3628149,
+      "head_kg": 0.3411782
+    },
+    {
+      "seed": 12090,
+      "diameter": 0.0236552,
+      "marked_diameter": 0.0239709,
+      "park_shift": [
+        0.0126269,
+        0.013634,
+        0.0023597
+      ],
+      "resistance": 6.591658,
+      "tire": 0.7180377,
+      "mu": 0.6803835,
+      "steering": 0.1414279,
+      "pole_kg": 0.380699,
+      "head_kg": 0.3401499
+    },
+    {
+      "seed": 12091,
+      "diameter": 0.0203011,
+      "marked_diameter": 0.0199262,
+      "park_shift": [
+        -0.0041495,
+        0.0074296,
+        0.015924
+      ],
+      "resistance": 7.5434026,
+      "tire": 0.6576926,
+      "mu": 0.7374018,
+      "steering": 0.1345639,
+      "pole_kg": 0.4084792,
+      "head_kg": 0.2939401
+    },
+    {
+      "seed": 12092,
+      "diameter": 0.0215248,
+      "marked_diameter": 0.0211542,
+      "park_shift": [
+        0.001461,
+        -0.0033735,
+        -0.0197186
+      ],
+      "resistance": 6.3807889,
+      "tire": 0.7033761,
+      "mu": 0.6392333,
+      "steering": 0.1310091,
+      "pole_kg": 0.3768791,
+      "head_kg": 0.3205056
+    },
+    {
+      "seed": 12093,
+      "diameter": 0.0225983,
+      "marked_diameter": 0.0222901,
+      "park_shift": [
+        0.0043522,
+        -0.0022784,
+        0.0078878
+      ],
+      "resistance": 3.2459047,
+      "tire": 0.726231,
+      "mu": 0.871683,
+      "steering": 0.1382013,
+      "pole_kg": 0.3718244,
+      "head_kg": 0.3491714
+    },
+    {
+      "seed": 12094,
+      "diameter": 0.0233124,
+      "marked_diameter": 0.0235681,
+      "park_shift": [
+        0.0137821,
+        0.0057348,
+        -0.012564
+      ],
+      "resistance": 4.8385106,
+      "tire": 0.6689421,
+      "mu": 0.7533358,
+      "steering": 0.1384671,
+      "pole_kg": 0.3939544,
+      "head_kg": 0.2924777
+    },
+    {
+      "seed": 12095,
+      "diameter": 0.0252949,
+      "marked_diameter": 0.0252546,
+      "park_shift": [
+        -0.0026889,
+        0.0069632,
+        -0.0112471
+      ],
+      "resistance": 3.7452474,
+      "tire": 0.6625695,
+      "mu": 0.656523,
+      "steering": 0.116598,
+      "pole_kg": 0.3749824,
+      "head_kg": 0.3135193
+    },
+    {
+      "seed": 12096,
+      "diameter": 0.02389,
+      "marked_diameter": 0.0239388,
+      "park_shift": [
+        -0.0088244,
+        0.0115732,
+        0.0088641
+      ],
+      "resistance": 3.1731833,
+      "tire": 0.7193611,
+      "mu": 0.6732484,
+      "steering": 0.1010488,
+      "pole_kg": 0.3789934,
+      "head_kg": 0.3427557
+    },
+    {
+      "seed": 12097,
+      "diameter": 0.0246864,
+      "marked_diameter": 0.0248956,
+      "park_shift": [
+        0.0075877,
+        -0.0038393,
+        -0.0086667
+      ],
+      "resistance": 6.4890619,
+      "tire": 0.6681441,
+      "mu": 0.6905481,
+      "steering": 0.1406157,
+      "pole_kg": 0.3974869,
+      "head_kg": 0.3414056
+    },
+    {
+      "seed": 12098,
+      "diameter": 0.0258885,
+      "marked_diameter": 0.0260474,
+      "park_shift": [
+        0.0064619,
+        -0.0147674,
+        0.0046847
+      ],
+      "resistance": 5.8062936,
+      "tire": 0.5837682,
+      "mu": 0.7176397,
+      "steering": 0.1425312,
+      "pole_kg": 0.387881,
+      "head_kg": 0.3434336
+    },
+    {
+      "seed": 12099,
+      "diameter": 0.0204549,
+      "marked_diameter": 0.0201664,
+      "park_shift": [
+        0.0089804,
+        -0.0043658,
+        0.0115992
+      ],
+      "resistance": 9.7072797,
+      "tire": 0.6673135,
+      "mu": 0.6683741,
+      "steering": 0.0946332,
+      "pole_kg": 0.3845701,
+      "head_kg": 0.3053836
+    }
+  ]
+}

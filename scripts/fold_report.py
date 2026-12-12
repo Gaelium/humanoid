@@ -10,7 +10,8 @@ from robot.storage import Budget
 GROUPS=[("towel","First grips",4),("drape","Wrist rotation",8),
         ("weave","Elasticity",6),("hem","Insertion",8),("limp","Zero bending",8),
         ("crease","Approach and crease bar",6),("retimefold","Slower wrist",4),
-        ("laydown","Release sequence",4),("foldcheck","Mesh and pose",9)]
+        ("laydown","Release sequence",4),("foldcheck","Mesh and pose",9),
+        ("foldline","Fine mesh release",5),("foldcross","Revised sweep offsets",6)]
 
 
 def row(name,index):
@@ -61,6 +62,22 @@ def main():
         lines.append(f"| {r['case']} | {p} × {q} | {1000*c['dt']:g} | {1000*c.get('dx',0):g}/{1000*c.get('dy',0):g} | "
                      f"{m['fold_mm']:.1f} | {m['p90_mm']:.1f} | {m['stationary_mm']:.1f} | {m['on_board']:.1%} | "
                      f"{m['strain']:.1%} | {', '.join(r['events']) or 'pass'} |")
+    lines+=["","## Shortening the carry","",
+            "The five fine cases include five separately logged interruptions",
+            "before successful resumption. Only completed runs contribute scores.",
+            "Selected carry x = 715 mm and 84 mm nominal release height using",
+            "the five 11 × 9 cases. The last six recheck the same release on",
+            "coarser representations. See [second crease](panel.md) for the full",
+            "four-layer attempt.","",
+            "| Batch and case | Mesh | x and height mm | Offset mm | Median / p90 mm | Anchor mm | Result |",
+            "|---|---|---:|---:|---:|---:|---|"]
+    for name in ("foldline","foldcross"):
+        for r in data(name):
+            c,m=r["initial"],r["metrics"]
+            p,q=c["mesh"]
+            lines.append(f"| {name} {r['case']} | {p} × {q} | {1000*c['target_x']:.0f}, {1000*c['release']:.0f} | "
+                         f"{1000*c.get('dx',0):.0f}, {1000*c.get('dy',0):.0f} | "
+                         f"{m['fold_mm']:.1f} / {m['p90_mm']:.1f} | {m['stationary_mm']:.1f} | {r['outcome']} |")
     lines+=["","## Interpretation","",
             "The 11 × 9 fold missed both alignment gates. The final centerline",
             "shows a displaced crease, although all vertices were within the",

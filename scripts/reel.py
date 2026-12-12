@@ -51,6 +51,8 @@ EDIT = [
     ("standfilm",2,"Slower steering", "The same free head parks within the heading tolerance on level floor."),
     ("standfilm",3,"A hard step", "The free mop jams on the 4 mm square edge at 5 N."),
     ("standfilm",4,"A 40 mm bevel", "The same drag and motion clear the gradual transition. The floor was modified."),
+    ("panelfilm",0,"The entire towel slides", "The panel reaches its angle but pushes the folded towel off the receiving side."),
+    ("panelfilm",1,"Limited slide, lost grip", "The right hand held the cloth. The other gripper loses the panel at 48.46 s."),
 ]
 
 # Seconds of true-speed motion to include in the cut. Preserve full sources.
@@ -66,7 +68,8 @@ CUTS = {
     ("sinkfilm",0):(24.,28.),("sinkfilm",1):(29.8,34.8),("sinkfilm",2):(10.,17.),
     ("valvefilm",0):(24.5,30.),("valvefilm",1):(24.5,37.6),
     ("standfilm",0):(0.,7.9), ("standfilm",1):(31.,36.6), ("standfilm",2):(32.4,38.),
-    ("standfilm",3):(9.,13.5), ("standfilm",4):(9.,13.5)
+    ("standfilm",3):(9.,13.5), ("standfilm",4):(9.,13.5),
+    ("panelfilm",0):(38.,45.), ("panelfilm",1):(46.,51.)
 }
 
 

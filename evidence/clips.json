@@ -593,13 +593,49 @@
       "reel_in": 301.6,
       "reel_out": 306.1,
       "title": "A 40 mm bevel"
+    },
+    {
+      "file": ".local/clips/panelfilm-0000.mp4",
+      "fps": 20,
+      "frames": 1199,
+      "id": "panelfilm-0000-8267de33",
+      "replay": false,
+      "seconds": 59.95,
+      "sha256": "e4e4f4d205e1574ae70f5e565387726b6068d73daa72a83d90c16ed791706ff4",
+      "trace": ".local/clips/panelfilm-0000.csv",
+      "trace_sha256": "8b0d1d083314fefed49221d4c83caf502787f74fd1fec6ed5ac14bf9e2e62dd8",
+      "matched": "rimstop-0000-d434a395",
+      "source_in": 38.0,
+      "source_out": 45.0,
+      "outcome": "fail",
+      "reel_in": 309.1,
+      "reel_out": 316.1,
+      "title": "The entire towel slides"
+    },
+    {
+      "file": ".local/clips/panelfilm-0001.mp4",
+      "fps": 20,
+      "frames": 1349,
+      "id": "panelfilm-0001-894e69d6",
+      "replay": false,
+      "seconds": 67.45,
+      "sha256": "7c8b363a1f27c7d46622e756118a870036459c16b4bed9551569664b7ea4ed79",
+      "trace": ".local/clips/panelfilm-0001.csv",
+      "trace_sha256": "083eb584c290708980d37f4dd1a4b2e7cc8b7d927a6164d5135d76c5a268d831",
+      "matched": "holdline-0000-9c31b175",
+      "source_in": 46.0,
+      "source_out": 51.0,
+      "outcome": "fail",
+      "reel_in": 319.1,
+      "reel_out": 324.1,
+      "title": "Limited slide, lost grip"
     }
   ],
   "reel": {
     "file": ".local/reel.mp4",
     "fps": 20,
-    "frames": 6122,
-    "seconds": 306.1,
-    "sha256": "6de30d5a9fc11696531d85fc146e411942594dad96fa9b463c37a399845ded50"
+    "frames": 6482,
+    "seconds": 324.1,
+    "sha256": "a5cda858116c4641567ccff7897c6dafcaef6592db633139245dc64af9acf468"
   }
 }
