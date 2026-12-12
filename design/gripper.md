@@ -106,3 +106,17 @@ snag, damage or inability to release blocks the design. Stop at
 the first sign of damage, a jam, unsafe loading or a loose mount.
 Use a manual clamp and scrap first. These are screening trials,
 not a motor build or a claim about whole towels.
+
+## Release under gravity
+
+The [guided comparison](../evidence/free.md) exposes a second
+requirement. Both surfaces must shed the material at low tension.
+Roller radius, exposed circumference and roughness that favor
+pickup can defeat withdrawal. At 32 mm inset a powered roller
+left a loop around a finger even after the jaw opened. In the
+manual setup measure residual wrap while withdrawing an open
+clamp. Record the lowest opening that clears, hem shift during
+release and whether either finger drags the lower face. Repeat
+with a passive rounded nose. If release is still unreliable,
+test a sprung stripper around each tip with the same gap and pad.
+Avoid exposed hooks, adhesives and treatments on the fabric.

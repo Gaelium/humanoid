@@ -210,3 +210,9 @@ and [independent Warp force tests](evidence/coupons.md) separate
 numerical agreement from physical transfer. Follow the
 [isolated setup](accelerated/README.md) to reproduce device work.
 An unbroken surface is now the primary manipulation test.
+
+The [gripper matrix](evidence/grip.md) and [two-hand comparison](evidence/free.md)
+start with empty hands over an ordinary continuous surface. The
+second experiment follows both hems through lift, opening and
+withdrawal. These are simulated guide and contact tests. The
+arm-reach checks alone cannot qualify a full robot.

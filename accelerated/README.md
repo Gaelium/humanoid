@@ -149,3 +149,15 @@ See [single and double pieces](../evidence/grip.md) and the
 [layer-only calibration](../evidence/layer.md). Replays load the
 recorded revision. The GPU and CPU can disagree on full triangle
 clearance even with similar gross displacement.
+
+The [guided half-fold](../evidence/free.md) uses four dynamic
+fingertips and two opposed jaw drives. Programmed Cartesian palms
+are screened at 200 Hz. Inspect the full contact and final state
+flags. Replays are new integrations. The five filmed repeats have
+a [separate agreement audit](../evidence/barefilm.json).
+
+```sh
+source scripts/env.sh
+bash scripts/gpu-run.sh replay barefeed-0001-1df2e750
+python -m scripts.free_report
+```

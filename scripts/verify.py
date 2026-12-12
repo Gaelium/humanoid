@@ -144,7 +144,7 @@ def verify(media=False, tracked=False):
             if media:
                 assert hash_file(ROOT/item["file"])==item["sha256"]
                 assert hash_file(ROOT/item["trace"])==item["trace_sha256"]
-    for name,count in [("pinchfilm",4),("edgefilm",6)]:
+    for name,count in [("pinchfilm",4),("edgefilm",6),("barefilm",5)]:
         path=root/(name+".json")
         if not (path.exists() and included(path)):
             continue
@@ -159,14 +159,21 @@ def verify(media=False, tracked=False):
             assert exact_case(a)==dict(exact_case(b),repeat_of=b["id"])
             assert item["outcome"]==a["outcome"] and not item["replay"]
             assert item["renderer"]==a["performance"]["renderer"]
-            assert item["frames"]==112 and item["fps"]==20 and item["slow"]==1
-            assert all(item[k]==v for k,v in difference(a,b).items())
+            assert item["fps"]==20 and item["slow"]==1
+            if name=="barefilm":
+                from scripts.fold_views import compare
+                assert 0<=item["frames"]/20-a["metrics"]["duration_s"]<.0500001
+                assert all(item[k]==v for k,v in compare(a,b).items())
+            else:
+                assert item["frames"]==112
+                assert all(item[k]==v for k,v in difference(a,b).items())
             if media:
                 for k,tag in [("trace","trace_sha256"),("file","sha256")]:
                     assert hash_file(ROOT/item[k])==item[tag]
     for name,batches in [("kitchen","padeval padcheck loadcheck unloadcheck washcheck washview"),
                          ("grip","pinchgrid pinchedge pinchfilm catchgrid catchcpu catchtight catchrepeat singulate"),
-                         ("layer","layerretry layergrid layerdrag")]:
+                         ("layer","layerretry layergrid layerdrag"),
+                         ("free","barehalf barecpu barefeed barefilm")]:
         path=root/(name+".csv")
         if path.exists() and included(path):
             with path.open() as f:

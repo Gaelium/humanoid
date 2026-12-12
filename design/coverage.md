@@ -13,6 +13,7 @@ separate from bare tools. A stop, rescue or partial sequence is incomplete.
 | Dishwasher open, unload, safe placement, close | [F8](../evidence/appliance.md) closed door to V tray and closure, one disc with manual sleeve | [F16](../evidence/kitchen.md) 100/100 | 100/100 | none |
 | Sink wet grasp, wash, rinse, drain, place | [F9](../evidence/sink.md) loaded rails and valve, dry placement, coverage proxies, no water | [F17c](../evidence/kitchen.md) 99/100 | 99/100, overload on 38017 | none |
 | Loose unmarked coupon, continuous surface | [F22](../evidence/grip.md) 6/16 single-layer shell, 4/16 paired-layer, solver disagreement and speed limits | pending | pending | none |
+| Unassisted half-fold, flat dry rectangle | [F24a–b](../evidence/free.md) 1 basic pass in 28 settings with guided palms, 0 with stricter alignment and loaded speed | pending | pending | none |
 | Towels spread, fold, release, retreat, stack | [F6](../evidence/fold.md) one flat half-fold at three meshes, [perpendicular fold](../evidence/panel.md) 0/46, [thirds](../evidence/thirds.md) 2/8 on a selected 35-node layout, no stack | pending | pending | none |
 | T-shirts spread, sleeves, folds, stack | pending | pending | pending | none |
 | Pants spread, align legs, folds, stack | pending | pending | pending | none |

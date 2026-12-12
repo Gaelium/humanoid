@@ -358,3 +358,22 @@ camera, staged pad and disc and manual dishwasher fittings.
   physical wet rail and brush impact shots. Put full-rate overload
   traces on screen separately, since a 20 fps clip cannot show a
   2 ms force excursion.
+
+### F22 edge and F24a–b · when a clean outline hides a snag
+
+Use the [six free-edge recordings](../evidence/edgefilm.json),
+0–5.6 s, at 1× with the displayed attempt IDs. Compare the locked
+and driven cylinders at 3.2 s. The Newton recordings repeat the
+event classes. The locked and mixed-drive traces differ from their
+unfilmed runs beyond tolerance. Keep these labels on screen.
+
+Use the five [continuous two-hand trials](../evidence/barefilm.json),
+0–11 s at 1×. At 2.1 s in case 0 show both pads and the start of
+lift. At 10.9 s in case 1 show the remaining wrap after opening.
+“The top view almost lined up. One finger on each side still held
+the cloth.” The force overlay shows the lesser load in each pair.
+A zero there allows a snag at just one finger. On 2 and 3 show
+the 3.35 s hold and the 7.56–8.86 s opening. Show 4 at 9.3 s
+with the rising hem and quote the moving end position. Distinguish
+a filmed attempt from its source metrics. Missing shots include
+ordinary household surfaces, full arms and loaded release tests.

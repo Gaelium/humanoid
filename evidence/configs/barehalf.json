@@ -1,0 +1,214 @@
+{
+  "batch": "barehalf",
+  "code_sha256": "a58e4e889cbed72f57c628173317e8bd84ff9c96b456f2d177e5ad576112ae5e",
+  "environment": {
+    "lock": "07bb62f6399509f47c5cc4017c0b88ba29fd0ca89c6fbbd1b8933c1f3abf64fa",
+    "mujoco": "4.1.0",
+    "mujoco-core": "4.1.0",
+    "mujoco-warp": "4.1.0",
+    "newton": "1.9.0",
+    "numpy": "2.2.6",
+    "nvidia-ml-py": "13.620.70",
+    "platform": "x86_64",
+    "python": "3.12.16",
+    "scipy": "1.15.3",
+    "warp-lang": "1.20.1+cu12"
+  },
+  "grid_order": [],
+  "revision": "e8a1a3e5d036b0576a3f1dbea55e34ab39518877",
+  "schema": 3,
+  "settings": {
+    "cases": [
+      {
+        "gripper": "broad",
+        "inset": 0.001,
+        "mesh": [
+          25,
+          33
+        ],
+        "size": [
+          0.24,
+          0.32
+        ],
+        "travel": 3.6
+      },
+      {
+        "gripper": "fixed",
+        "inset": 0.001,
+        "mesh": [
+          25,
+          33
+        ],
+        "size": [
+          0.24,
+          0.32
+        ],
+        "travel": 3.6
+      },
+      {
+        "gripper": "roller",
+        "inset": 0.001,
+        "mesh": [
+          25,
+          33
+        ],
+        "size": [
+          0.24,
+          0.32
+        ],
+        "travel": 3.6
+      },
+      {
+        "gripper": "broad",
+        "inset": 0.032,
+        "mesh": [
+          25,
+          33
+        ],
+        "size": [
+          0.24,
+          0.32
+        ],
+        "travel": 3.6
+      },
+      {
+        "gripper": "fixed",
+        "inset": 0.032,
+        "mesh": [
+          25,
+          33
+        ],
+        "size": [
+          0.24,
+          0.32
+        ],
+        "travel": 3.6
+      },
+      {
+        "gripper": "roller",
+        "inset": 0.032,
+        "mesh": [
+          25,
+          33
+        ],
+        "size": [
+          0.24,
+          0.32
+        ],
+        "travel": 3.6
+      },
+      {
+        "gripper": "broad",
+        "inset": 0.001,
+        "mesh": [
+          37,
+          49
+        ],
+        "size": [
+          0.36,
+          0.48
+        ],
+        "travel": 5.4
+      },
+      {
+        "gripper": "fixed",
+        "inset": 0.001,
+        "mesh": [
+          37,
+          49
+        ],
+        "size": [
+          0.36,
+          0.48
+        ],
+        "travel": 5.4
+      },
+      {
+        "gripper": "roller",
+        "inset": 0.001,
+        "mesh": [
+          37,
+          49
+        ],
+        "size": [
+          0.36,
+          0.48
+        ],
+        "travel": 5.4
+      },
+      {
+        "gripper": "broad",
+        "inset": 0.032,
+        "mesh": [
+          37,
+          49
+        ],
+        "size": [
+          0.36,
+          0.48
+        ],
+        "travel": 5.4
+      },
+      {
+        "gripper": "fixed",
+        "inset": 0.032,
+        "mesh": [
+          37,
+          49
+        ],
+        "size": [
+          0.36,
+          0.48
+        ],
+        "travel": 5.4
+      },
+      {
+        "gripper": "roller",
+        "inset": 0.032,
+        "mesh": [
+          37,
+          49
+        ],
+        "size": [
+          0.36,
+          0.48
+        ],
+        "travel": 5.4
+      }
+    ],
+    "common": {
+      "backend": "Warp shell",
+      "bend": 4e-05,
+      "damping": 0.35,
+      "density": 0.3046,
+      "design": "belt",
+      "device": "cuda:0",
+      "dt": 2.0833333333333333e-05,
+      "friction": 0.35,
+      "inspect_faces": true,
+      "layer_mu": 0.35,
+      "layers": 1,
+      "mesh": [
+        25,
+        19
+      ],
+      "model": "fold_free",
+      "modulus": 1800.0,
+      "order": 2,
+      "pressure": 0.75,
+      "radius": 0.0015,
+      "ramp_s": 0.5,
+      "refit": 5,
+      "self_collision": true,
+      "size": [
+        0.24,
+        0.18
+      ],
+      "skin": 0.0018,
+      "start_label": "Guided hands / bare table / no fixture",
+      "stiffness": 50000000.0,
+      "task": "half"
+    },
+    "runtime": "accelerated"
+  }
+}

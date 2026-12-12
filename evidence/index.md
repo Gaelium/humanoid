@@ -403,3 +403,18 @@ F19g. These trials do not measure real towel thickness or contact.
   Rebuild their audit and synthetic depth pair via
   `python -m scripts.kitchen_views` with the local originals.
   The original basinfilm endpoint digest discrepancy remains visible.
+
+### M24a–b · lift, fold and release without table hardware
+
+- [Free-edge repeats](edgefilm.json) contain 0–5.6 s of six
+  Newton trials at 1× with their unrecorded controls. All flags
+  matched and two metric checks failed. [Source](runs/edgefilm.0000.jsonl).
+- [Bimanual results](free.md), [table](free.csv) and
+  [motion and release plot](figures/free.svg) use every flat
+  free-table trial in barehalf, barecpu, barefeed and barefilm.
+  Rebuild with `python -m scripts.free_report`.
+  [Continuous trials](barefilm.json) cover approach through the
+  final 10.98 s sample, 20 fps and 11 s playback. At 10.9 s,
+  barefilm-0001 shows the wrap over the roller. Compare the two
+  ends of barefilm-0002 at 6.9 and 9.0 s and the high-traction
+  release on barefilm-0004. No full arms or encoded policy here.

@@ -505,3 +505,30 @@ and 95.085 GB soft room. About 312.52 GB free on the project
 drive. .local 4.384 GB, .venv 0.456 GB, evidence 0.046 GB and
 Git 0.022 GB before commit. No cleanup. Next device experiment
 reserves 2.051 GB plus 0.040 GB per recorded original.
+
+## M24a–b · empty hands over a bare surface
+
+[Release study](evidence/free.md). All twelve original settings
+failed. One small flat article in sixteen follow-ups cleared the
+basic gates with fixed 18 mm cylinders and 56 mm inward feed.
+The median mismatch was 35.64 mm and loaded jaw speed 44.22 mm/s.
+None met the stricter 15 mm median target and 40 mm/s limit with
+all other gates. Both the hand and the available initial slack
+matter. A powered fingertip held fabric after opening. The broad
+R8 nose limited drift and then disturbed the landing. Test a
+different opening path with guide inertia and damping, compare
+the same pad as a tool holder and measure one- and two-sheet
+release on ordinary surfaces. Coupled robot validation is open.
+A longer vacuum preload still missed one camera start (41066)
+in the ongoing holdout. Leave the interlock active.
+
+All five dual-hand recordings agreed with their original flags
+and metric bounds. Four of six Newton edge recordings met the
+repeat tolerances. 14,948 indexed attempts. 117 CPU tests and
+13 isolated checks passed. Across 33 CUDA folds, utilization
+averaged 85.0%, peak process memory 1,184 MiB and maximum
+temperature 62 °C. Matched 48 kHz integration measured 26.6×
+the CPU rate. Snapshot and peak 5.008 GB. Normal room 74.992 GB,
+soft room 94.992 GB, disk free 312.43 GB. .local 4.474 GB,
+.venv 0.456 GB, evidence 0.048 GB and Git 0.024 GB. No cleanup.
+Next 22-condition batch reserves 2.051 GB.

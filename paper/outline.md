@@ -341,3 +341,16 @@ reducing moving mass from 111 to 51.06 g cleared all six matched
 replays at unchanged descent. Compare before and after on measured
 wet moving mass and stiffness. Record rim interference and station
 clearance independently of brush overload.
+
+### When does a fold count?
+
+[Two hands and a free edge](../evidence/free.md). Separate paired
+contact, stationary-half translation, final layering, coverage and
+withdrawal. A pose with 2.9 mm median in-plane error left the hem
+over 100 mm above the table. On one 240 × 320 mm flat sheet, a
+56 mm inward feed while lifting the known edge reduced median far
+drift from 49 to 10 mm with fixed cylinders. The only basic pass
+exceeded the target jaw speed. Keep the unassisted comparison
+distinct from slotted and board results. Test a dual-purpose tip
+through contact release, a contracted start, a second layer and
+loaded robot replay before making any hardware claim.
