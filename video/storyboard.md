@@ -258,3 +258,12 @@ on identical full slots, then both masses on a shortened notch.
 Keep excessive sag visible. These are unloaded stationary trials,
 with no hand or sweeping action. The cloth shading draws no extra
 wrinkles and does not add thickness to the mid-surface.
+
+Use the [short cut](short.md) for the current 166.7 s overview.
+[Complete assembly](edit.md) has 57 shots. On F19f the 0.47 s frame
+of the first 1/5× shot shows intersections near the two lip corners.
+The orange stripe is 11 mm from the edge in material coordinates.
+“Every vertex can stay clear while a triangle crosses the board.”
+Show the geometric test before introducing a different contact mode.
+The 20 fps file presents 100 states, with the terminal state kept in
+the metrics. Compare against the other three [originals](../evidence/slotfilm.json).

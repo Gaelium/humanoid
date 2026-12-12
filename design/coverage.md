@@ -19,14 +19,24 @@ separate from bare tools. A stop, rescue or partial sequence is incomplete.
 | Home navigation, storage, transitions, snag avoidance | pending | pending | pending | none |
 | Communications, overload, lift fault and protective stop | [F7](../evidence/stop.md) delay and single-brake failures remain | [Host fault gate](../evidence/link.md) tested, no MCU timing | pending | none |
 
+**Ordinary-surface laundry is the primary requirement.** Every
+result above involving a slot, panel, marked pinch point or
+prearranged pick is an assisted baseline. [Contact diagnostics](../evidence/slots.md)
+invalidate the previous height assumption. Acquisition from an
+unmodified surface, single-layer separation, spreading, folding,
+withdrawal and stacking must each be demonstrated independently
+and then in sequence. Retest the same hand on tools and dishes.
+
 The [assisted storage experiment](../evidence/rail.md) recorded a
 separate 99/100 level and 93/100 beveled camera-guided mop cycles with
 rail support. All short M and E mop trials passed. In a longer screen
 the open rail alone failed on all six selected tools without an impulse.
 A rail plus rear stop passed those two-minute tests and 36 selected
 mop motions. The combined geometry requires two parking bays, clear
-access, rigid mounts and tool-specific setup. Fresh combined-geometry
-evaluation awaits review. Do not infer overnight stability.
+access, rigid mounts and tool-specific setup. In [fresh combined-fixture tests](../evidence/press.md)
+each mop route passed 100/100 per mode. The revised stick passed
+100/100 M, 100/100 E with two retries and 99/100 A. One camera-guided
+attempt stopped before pressing after 2/20 tactile readings. Do not infer overnight stability.
 
 A [matched rest experiment](../evidence/compute.md) contradicted
 the coarse pickup geometry. v4 predicts over 16 mm more leading-edge

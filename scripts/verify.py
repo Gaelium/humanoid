@@ -101,6 +101,42 @@ def verify(media=False, tracked=False):
         if media:
             for item in [*manifests["clips"],manifests["reel"]]:
                 assert hash_file(ROOT/item["file"]) == item["sha256"]
+    if (root/"slotfilm.json").exists() and included(root/"slotfilm.json"):
+        import numpy as np
+        selected=json.loads((root/"slotfilm.json").read_text())
+        assert len(selected)==4
+        for item in selected:
+            a,b=(all_rows[item[k]] for k in ("id","repeat_of"))
+            assert item["outcome"]==a["outcome"]
+            assert item["renderer"]==a["performance"]["renderer"]
+            assert a["initial"]["repeat_of"]==b["id"]
+            assert a["assets_sha256"]==b["assets_sha256"]
+            assert item["exact"]==(a["metrics"]==b["metrics"])
+            assert item["same_flags"]==(a["events"]==b["events"])
+            change=max(np.abs(np.subtract(a["metrics"][k],b["metrics"][k])).max()
+                       for k in ("leading_mm","edge_mm","support_mm"))
+            assert change==item["max_delta_mm"]
+            assert item["strain_delta_pp"]==100*abs(a["metrics"]["strain"]-b["metrics"]["strain"])
+            assert item["within"]==(item["same_flags"] and change<=.1 and item["strain_delta_pp"]<=.1)
+            if media:
+                assert hash_file(ROOT/item["file"])==item["sha256"]
+                assert hash_file(ROOT/item["trace"])==item["trace_sha256"]
+    if (root/"brief.json").exists() and included(root/"brief.json"):
+        cut=json.loads((root/"brief.json").read_text())
+        assert cut["frames"]==round(cut["seconds"]*cut["fps"])
+        sources={c["id"]:c for c in manifests["clips"]}
+        previous=4*cut["fps"]
+        for fragment in cut["items"]:
+            source=sources[fragment["id"]]
+            assert fragment["sha256"]==source["sha256"]
+            assert fragment["source_in"]==source["source_in"] and fragment["source_out"]==source["source_out"]
+            assert round(cut["fps"]*fragment["start"])==previous+3*cut["fps"]
+            previous=round(cut["fps"]*fragment["end"])
+            assert previous-round(cut["fps"]*fragment["start"])==round(
+                   cut["fps"]*(fragment["source_out"]-fragment["source_in"]))
+        assert previous+4*cut["fps"]==cut["frames"]
+        if media:
+            assert hash_file(ROOT/cut["file"])==cut["sha256"]
     if (root/"alternates.json").exists() and included(root/"alternates.json"):
         for item in json.loads((root/"alternates.json").read_text()):
             assert all_rows[item["id"]]["outcome"]==item["outcome"]

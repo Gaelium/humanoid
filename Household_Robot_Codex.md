@@ -125,3 +125,16 @@ cloth and hybrid solvers where useful. Test convergence and validate
 material behavior against physical measurements where available.
 Visual plausibility alone cannot establish mechanical feasibility.
 All original objectives, permissions and safety constraints remain.
+
+## Amendment of 2026-12-12 · ordinary-surface manipulation
+
+Treat laundry grasping as a mechanical design problem. Work on
+ordinary uninterrupted household surfaces with no slots, folding
+panels or specially prepared grasp points. Retain fixtures as
+assisted baselines only. Compare compliant tips, tapered fingers,
+top-down friction pinches, fabric-gathering rollers and alternative
+hardware under contact dynamics. Evaluate actual acquisition,
+separation, spreading, folding, release and stacking with the
+improved GPU cloth simulation. Preserve general-purpose tool and
+dish manipulation. Redesign hardware where warranted before
+increasing controller complexity or adding special furniture.

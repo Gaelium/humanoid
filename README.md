@@ -182,3 +182,25 @@ can invalidate an apparently feasible pickup. Run the analyses with
 `python -m scripts.third_report` and `python -m scripts.compute_report`
 in the default environment. Follow [device setup](accelerated/README.md)
 for the CUDA solver and the independent Newton CPU control.
+
+## Contact checks and continuous footage
+
+The [latest tool station results](evidence/press.md) include paired
+M/E/A attempts and stops. [Cloth mesh comparison](evidence/slots.md)
+and [GPU setup](accelerated/README.md) document the provisional
+support limit. Laundry fixtures are assisted controls. The primary
+target is now unmodified work surfaces with a multi-use hand.
+
+```sh
+source scripts/env.sh
+python -m scripts.press_report
+python -m scripts.slot_report
+python -m scripts.verify --tracked
+```
+
+Where the local originals are present, `python -m scripts.reel`
+verifies and assembles them. `python -m scripts.brief_cut` selects
+the [short sequence](video/short.md). Check the separate cloth
+recordings with `python -m scripts.inspect_slots verify`. The
+[original manifests](evidence/slotfilm.json) refer to locally streamed
+camera views at 1/5×. Replays have their own overlay and digest.

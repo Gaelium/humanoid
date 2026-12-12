@@ -1,0 +1,145 @@
+{
+  "file": ".local/brief.mp4",
+  "fps": 20,
+  "frames": 3334,
+  "seconds": 166.7,
+  "sha256": "b7f8a8e814f4cf458e730c3cbe1591509b8f5de879f42d3974d723a5a7d044f6",
+  "items": [
+    {
+      "id": "featured-0000-4df4acfd",
+      "start": 7.0,
+      "end": 13.7,
+      "source_in": 0.0,
+      "source_out": 6.7,
+      "sha256": "d3c85eab840145eedf02e84fd310554466738fa43be7d843fdaf2efcdc0d770c"
+    },
+    {
+      "id": "featured-0001-fcb6846e",
+      "start": 16.7,
+      "end": 23.4,
+      "source_in": 0.0,
+      "source_out": 6.7,
+      "sha256": "4c6d8fb341acce793168b406f9675d0a0c521486bdcc2a711ec2744ff60554e2"
+    },
+    {
+      "id": "floorfilm-0000-6a496e5a",
+      "start": 26.4,
+      "end": 36.45,
+      "source_in": 0.0,
+      "source_out": 10.05,
+      "sha256": "dbcbabfb5d114722880df4ab5532cba09702a23fbf9c560e441bde170896fe02"
+    },
+    {
+      "id": "contactfilm-0006-8c778f57",
+      "start": 39.45,
+      "end": 43.1,
+      "source_in": 1.0,
+      "source_out": 4.65,
+      "sha256": "a54ab633067d7143111944b517a4e6753143b91836699ff10e923ed6ac3f4b36"
+    },
+    {
+      "id": "tickfilm-0000-cbe75d21",
+      "start": 46.1,
+      "end": 52.4,
+      "source_in": 1.0,
+      "source_out": 7.3,
+      "sha256": "3fa4aebf9a532807acf89a488c221c28ff254f38646751af0afa510af781b192"
+    },
+    {
+      "id": "tickfilm-0001-4cd6b0ed",
+      "start": 55.4,
+      "end": 59.25,
+      "source_in": 1.0,
+      "source_out": 4.85,
+      "sha256": "ab64f16aaa68b62fc4ff9934aded4387c1851cc652b872ae60449805391e6ecb"
+    },
+    {
+      "id": "standfilm-0003-56d5a704",
+      "start": 62.25,
+      "end": 66.75,
+      "source_in": 9.0,
+      "source_out": 13.5,
+      "sha256": "ee35dfde99c31f3b325f1dd37ee6638662326d2964c61cc86b13f740d791d82a"
+    },
+    {
+      "id": "standfilm-0004-613d4f65",
+      "start": 69.75,
+      "end": 74.25,
+      "source_in": 9.0,
+      "source_out": 13.5,
+      "sha256": "67abf4e27d997723588aa5e518f039f5ef95e1a6c55159bc474bcc1dab523b7b"
+    },
+    {
+      "id": "contactfilm-0003-be88bf48",
+      "start": 77.25,
+      "end": 83.4,
+      "source_in": 35.5,
+      "source_out": 41.65,
+      "sha256": "57633d7182ae402ca19383115ab8de4b058d31c82c09dbefcad5e2ed58920165"
+    },
+    {
+      "id": "padfilm-0002-78ca9f2e",
+      "start": 86.4,
+      "end": 92.4,
+      "source_in": 15.0,
+      "source_out": 21.0,
+      "sha256": "1c72467c0459db463414a9433aaa3cf32f3dbf7aeeec37eab8db1c944a4c2e0c"
+    },
+    {
+      "id": "padfilm-0003-e6271da1",
+      "start": 95.4,
+      "end": 101.4,
+      "source_in": 15.0,
+      "source_out": 21.0,
+      "sha256": "4bc66fa2deab635efe4d62d7d75ab88d57c6df000b5eccd4bb6270a3b15c8e8b"
+    },
+    {
+      "id": "cyclefilm-0000-5fb8c196",
+      "start": 104.4,
+      "end": 109.8,
+      "source_in": 66.7,
+      "source_out": 72.1,
+      "sha256": "758a1d1c266ed74adc84acd323363b289cc33054bb2ecd089071893e90e03b1e"
+    },
+    {
+      "id": "cyclefilm-0001-3a89e91c",
+      "start": 112.8,
+      "end": 119.9,
+      "source_in": 66.7,
+      "source_out": 73.8,
+      "sha256": "962791cfd3fb8aef5b910d395e59c96b2065e637adb67d50e137deb6d853c0b7"
+    },
+    {
+      "id": "cyclefilm-0002-4e510483",
+      "start": 122.9,
+      "end": 128.5,
+      "source_in": 54.0,
+      "source_out": 59.6,
+      "sha256": "6f9fc0532c1f794276e77a737b3ae05b8e2a84880a26af0fc17c12d88ee38121"
+    },
+    {
+      "id": "sinkfilm-0002-99d7c640",
+      "start": 131.5,
+      "end": 138.5,
+      "source_in": 10.0,
+      "source_out": 17.0,
+      "sha256": "5ab67ee42e8d437c439af519adff9b1feb5ec46018588a1a5bb6f273445d392d"
+    },
+    {
+      "id": "thirdfilm-0000-2b535149",
+      "start": 141.5,
+      "end": 150.6,
+      "source_in": 42.0,
+      "source_out": 51.1,
+      "sha256": "00c8bc4da5d096853925b6de9ae7e3c7d09cf9f083b5cfa4c54a9e5ab92aed14"
+    },
+    {
+      "id": "thirdfilm-0001-7c375e55",
+      "start": 153.6,
+      "end": 162.7,
+      "source_in": 42.0,
+      "source_out": 51.1,
+      "sha256": "ef12e0dc0e20982098e76315e481940f6ffa16d3e94dae8db4affd910f96fe70"
+    }
+  ]
+}

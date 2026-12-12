@@ -54,6 +54,15 @@ No narration audio. Use the card text as draft narration.
 | 411.25–419.95 | seatfilm-0002-ec79ba0a | 33.00–41.70 | pass | A rear stop and 17 mm departure reduced the final shift to 5.12 mm. |
 | 422.95–432.05 | thirdfilm-0000-2b535149 | 42.00–51.10 | fail | The first crease holds, but the towel finishes 62.7 mm high at p95. Limit 55 mm. |
 | 435.05–444.15 | thirdfilm-0001-7c375e55 | 42.00–51.10 | pass | P95 falls to 49.6 mm. A thinner sheet fails on this path. No real towel tested. |
+| 447.15–450.95 | contactfilm-0000-306727fc | 0.80–4.60 | fail | Seed 18047. Before the planned press the 2 mm switch travels 2.020 mm. |
+| 453.95–459.35 | contactfilm-0001-31d613ea | 0.80–6.20 | pass | Same tool. A longer contact check at 1.25 N keeps travel below 1.8 mm. |
+| 462.35–468.35 | contactfilm-0002-a36708e0 | 32.50–38.50 | pass | The shaft and head park against two stops. Setup requires a surveyed dock. |
+| 471.35–477.50 | contactfilm-0003-be88bf48 | 35.50–41.65 | pass | The pad has a free swivel. This 100-start series uses both station stops. |
+| 480.50–486.50 | contactfilm-0004-faf2bcfb | 23.00–29.00 | pass | A 4 mm rise over 40 mm. Square steps remain outside the envelope. |
+| 489.50–494.80 | contactfilm-0005-0c814c63 | 1.00–6.30 | pass | Seed 27020. With reference feedback both pads report touch in all 20 readings. |
+| 497.80–501.45 | contactfilm-0006-8c778f57 | 1.00–4.65 | fail | With delay and sensor error only 17 of 20 readings confirm contact. |
+| 504.45–510.75 | tickfilm-0000-cbe75d21 | 1.00–7.30 | pass | The same trial now gets 18 of 20 in a second window. The cycle finishes. |
+| 513.75–517.60 | tickfilm-0001-4cd6b0ed | 1.00–4.85 | fail | Removing three samples twice keeps the robot parked. An incomplete task. |
 
 See [local paths and digests](../evidence/clips.json). Regenerate individual clips
 with `python -m robot.run replay ID --capture` from the project root. Replays carry

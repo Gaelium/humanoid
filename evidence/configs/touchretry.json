@@ -1,0 +1,142 @@
+{
+  "batch": "touchretry",
+  "code_sha256": "f637d544ee5da8a25d80cccb5a5bf2b40c48196e5d2cfc050498336f45b39886",
+  "environment": {
+    "lock": "2dc477df532886c63efe9698d10e840c9a8512123063e69a06f7919c71590c9c",
+    "mujoco": "3.3.7",
+    "numpy": "2.2.6",
+    "platform": "x86_64",
+    "python": "3.10.12"
+  },
+  "grid_order": [
+    "mode"
+  ],
+  "revision": "7cacc18f90c535499b13ff17d1bddde7152bf8bf",
+  "schema": 3,
+  "settings": {
+    "cases": [
+      {
+        "button_offset": -0.0126833,
+        "diameter": 0.0350456,
+        "head_kg": 1.4674181,
+        "marked_diameter": 0.0351486,
+        "mu": 0.8462643,
+        "park_shift": [
+          0.0109406,
+          -0.0044157,
+          0.0034135
+        ],
+        "pole_kg": 1.703821,
+        "rail_gap": 0.0022274,
+        "resistance": 14.8146224,
+        "seed": 27019,
+        "steering": 0.1499237,
+        "tire": 0.7586971,
+        "trigger_k": 1371.1749946
+      },
+      {
+        "button_offset": -0.0167186,
+        "diameter": 0.0328537,
+        "head_kg": 1.6103759,
+        "marked_diameter": 0.0329455,
+        "mu": 0.7246488,
+        "park_shift": [
+          0.0055702,
+          0.0015139,
+          -0.0304803
+        ],
+        "pole_kg": 1.6462204,
+        "rail_gap": 0.0019098,
+        "resistance": 3.4674271,
+        "seed": 27020,
+        "steering": 0.1190116,
+        "tire": 0.5939145,
+        "trigger_k": 1366.1766513
+      },
+      {
+        "button_offset": -0.0123028,
+        "diameter": 0.0342735,
+        "head_kg": 1.6083478,
+        "marked_diameter": 0.0344139,
+        "mu": 0.8483766,
+        "park_shift": [
+          -0.0105724,
+          -0.0100986,
+          -0.0206115
+        ],
+        "pole_kg": 1.6399573,
+        "rail_gap": 0.0026442,
+        "resistance": 2.8428512,
+        "seed": 27034,
+        "steering": 0.1100958,
+        "tire": 0.6922387,
+        "trigger_k": 1306.9236099
+      },
+      {
+        "button_offset": -0.0025356,
+        "diameter": 0.0343104,
+        "head_kg": 1.4551886,
+        "marked_diameter": 0.0345908,
+        "mu": 0.7739923,
+        "park_shift": [
+          0.0043751,
+          -0.005949,
+          -0.0331838
+        ],
+        "pole_kg": 1.5698565,
+        "rail_gap": 1.49e-05,
+        "resistance": 9.6888489,
+        "seed": 27076,
+        "steering": 0.118177,
+        "tire": 0.6552906,
+        "trigger_k": 1292.8613225
+      }
+    ],
+    "common": {
+      "check_descent": true,
+      "check_lean": true,
+      "check_route": true,
+      "check_trigger": true,
+      "continuous": true,
+      "departure": 0.017,
+      "design": "belt",
+      "down": 0.002,
+      "fast_switch": true,
+      "forward_limit": 0.65,
+      "grip": 0.85,
+      "heel_gap": 0.002,
+      "instrument": true,
+      "linked": true,
+      "local_gap": true,
+      "model": "stand",
+      "park_angle": 0.13,
+      "park_extra": 3.0,
+      "probe_force": 1.25,
+      "probe_s": 2.3,
+      "project": true,
+      "qualify": true,
+      "rail": true,
+      "ramp": 0.0,
+      "resample": true,
+      "rise": 0.004,
+      "settled_probe": true,
+      "spacing": 0.42,
+      "start_label": "Passive rail and heel, open hands",
+      "strategy": "drive",
+      "strict": true,
+      "surveyed": true,
+      "swap": true,
+      "task": "floor",
+      "tempo": 2,
+      "tool": "stick",
+      "variation": true
+    },
+    "grid": {
+      "mode": [
+        "M",
+        "E",
+        "A"
+      ]
+    }
+  }
+}

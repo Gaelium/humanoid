@@ -58,7 +58,7 @@ def summary(groups):
            "|---|---:|---:|---:|---:|---:|"]
     for g in groups:
         lines.append("| "+g.link()+" | "+" | ".join(g.estimate(k) for k in MODES)+
-                     f" | {sum(r['retries'] for r in g.modes['A'])} | {sum(r['interventions'] for r in g.rows)} |")
+                     f" | {sum(r['retries']-r['metrics'].get('touch_retries',0) for r in g.modes['A'])} | {sum(r['interventions'] for r in g.rows)} |")
     lines+=["","Intervals are Wilson 95% intervals for one mode and route.",
             "A repeated image is counted separately. There is only one",
             "attempted chore per start and mode. Each triplet has identical",

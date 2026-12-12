@@ -68,6 +68,15 @@ EDIT = [
     ("seatfilm",2,"Seat the head as well", "A rear stop and 17 mm departure reduced the final shift to 5.12 mm."),
     ("thirdfilm",0,"A raised edge", "The first crease holds, but the towel finishes 62.7 mm high at p95. Limit 55 mm."),
     ("thirdfilm",1,"The crease moves with the mesh", "P95 falls to 49.6 mm. A thinner sheet fails on this path. No real towel tested."),
+    ("contactfilm",0,"A premature press", "Seed 18047. Before the planned press the 2 mm switch travels 2.020 mm."),
+    ("contactfilm",1,"Reduce force and wait", "Same tool. A longer contact check at 1.25 N keeps travel below 1.8 mm."),
+    ("contactfilm",2,"A typical stick return", "The shaft and head park against two stops. Setup requires a surveyed dock."),
+    ("contactfilm",3,"Level return", "The pad has a free swivel. This 100-start series uses both station stops."),
+    ("contactfilm",4,"Return across a bevel", "A 4 mm rise over 40 mm. Square steps remain outside the envelope."),
+    ("contactfilm",5,"A borderline pose", "Seed 27020. With reference feedback both pads report touch in all 20 readings."),
+    ("contactfilm",6,"Departure inhibited", "With delay and sensor error only 17 of 20 readings confirm contact."),
+    ("tickfilm",0,"Hold still and check once", "The same trial now gets 18 of 20 in a second window. The cycle finishes."),
+    ("tickfilm",1,"Persistent signal loss", "Removing three samples twice keeps the robot parked. An incomplete task."),
 ]
 
 # Seconds of true-speed motion to include in the cut. Preserve full sources.
@@ -90,7 +99,11 @@ CUTS = {
     ("parkfilm",0):(33.,39.), ("parkfilm",1):(33.,39.),
     ("parkfilm",2):(11.,17.), ("parkfilm",3):(32.8,38.65),
     ("seatfilm",0):(23.,29.), ("seatfilm",1):(33.,41.7), ("seatfilm",2):(33.,41.7),
-    ("thirdfilm",0):(42.,51.1), ("thirdfilm",1):(42.,51.1)
+    ("thirdfilm",0):(42.,51.1), ("thirdfilm",1):(42.,51.1),
+    ("contactfilm",0):(.8,4.6), ("contactfilm",1):(.8,6.2),
+    ("contactfilm",2):(32.5,38.5), ("contactfilm",3):(35.5,41.65), ("contactfilm",4):(23.,29.),
+    ("contactfilm",5):(1.,6.3), ("contactfilm",6):(1.,4.65),
+    ("tickfilm",0):(1.,7.3), ("tickfilm",1):(1.,4.85)
 }
 
 
@@ -99,7 +112,16 @@ def card(title, detail, footer):
     draw = ImageDraw.Draw(img)
     draw.text((72, 104), "HOUSEHOLD ROBOT    /    SIMULATION    /    DEVELOPMENT", fill=TEAL, font=font(23,"Bold"))
     draw.text((72, 259), title, fill=WHITE, font=font(52,"Bold"))
-    draw.text((73, 355), detail, fill=GREY, font=font(26))
+    caption_font=font(26)
+    lines=[""]
+    for word in detail.split():
+        current=(lines[-1]+" "+word).strip()
+        if draw.textlength(current,font=caption_font)>1120:
+            lines.append(word)
+        else:
+            lines[-1]=current
+    assert len(lines)<=3
+    draw.multiline_text((73, 355),"\n".join(lines),fill=GREY,font=caption_font,spacing=8)
     if len(footer)>80:
         footer = footer[:77].rsplit(",",1)[0]+" …"
     draw.text((73, 564), footer, fill=AMBER, font=font(23,"Bold"))

@@ -1,0 +1,53 @@
+{
+  "batch": "vbdcpu",
+  "code_sha256": "3916ba834a73975e045e67ccad791a3f3a79c0f027db0797d793d6483a1e5850",
+  "environment": {
+    "lock": "07bb62f6399509f47c5cc4017c0b88ba29fd0ca89c6fbbd1b8933c1f3abf64fa",
+    "mujoco": "4.1.0",
+    "mujoco-core": "4.1.0",
+    "mujoco-warp": "4.1.0",
+    "newton": "1.9.0",
+    "numpy": "2.2.6",
+    "nvidia-ml-py": "13.620.70",
+    "platform": "x86_64",
+    "python": "3.12.16",
+    "scipy": "1.15.3",
+    "warp-lang": "1.20.1+cu12"
+  },
+  "grid_order": [],
+  "revision": "db5aad5595580daa2a0b13bdfe2d71193eac3004",
+  "schema": 3,
+  "settings": {
+    "cases": [
+      {
+        "drop": 0.02,
+        "slot": 0.0
+      },
+      {}
+    ],
+    "common": {
+      "bend": 4e-05,
+      "contact_ke": 3000.0,
+      "density": 0.3046,
+      "design": "belt",
+      "device": "cpu",
+      "drop": 0.00035,
+      "dt": 0.0016666666666666668,
+      "duration": 1.0,
+      "friction": 0.55,
+      "group": 6,
+      "iterations": 6,
+      "mesh": [
+        25,
+        19
+      ],
+      "model": "drop",
+      "modulus": 1800.0,
+      "radius": 0.0015,
+      "self_collision": true,
+      "slot": 0.12,
+      "task": "rest"
+    },
+    "runtime": "accelerated"
+  }
+}

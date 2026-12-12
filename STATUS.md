@@ -396,3 +396,32 @@ soft room. Drive free about 314.96 GB. .local 2.018 GB, .venv
 batch reserves 2.051 GB including JIT. F13 and F15–17 results are
 being checked separately. The observed vacuum interlock rejection
 requires a paired control and bounded non-moving recovery.
+
+## M13 and M19 · confirmed contact and rejected slot assumption
+
+R1.1 remains a planning build with unverified holding and water
+protection. [Assisted storage](evidence/press.md) on passive supports
+finished both mop routes at 100/100 per mode. The vacuum passed
+100/100 M, 100/100 E with two extra tactile checks and 99/100 A.
+31098 stopped before departure on 2/20 contact readings versus 20/20
+in each matched control. Four interruptions resumed at the original
+revision. Both earlier controller failures and the transient and
+persistent fault checks are included. Diagnose the remaining case
+without weakening contact requirements.
+
+[Newton](evidence/slots.md) rejected the prior grip height at every
+slotted setting. Vertex contact can miss face overlap. Next verify
+full-surface contact on a continuous board and compare methods of
+raising an unprepared layer. Slots and folding leaves now count
+only as assisted baselines. Keep the flat tool and dish pad functions
+through any redesign. Further tests on public reference material,
+the countertop, dishwasher and sink are being checked separately.
+
+12,586 indexed attempts. 95 CPU tests and 3 optional Newton CPU checks
+passed. All 4 [NVIDIA cloth recordings](evidence/slotfilm.json)
+matched their no-render metrics and flags. 57 verified full motion
+sources in the [assembly](video/edit.md) plus a [166.7 s selection](video/short.md).
+Current 3.215 GB and peak 3.216 GB, normal room 76.785 GB and soft
+room 96.785 GB. Drive free about 314.25 GB. .local 2.699 GB, .venv
+0.457 GB, evidence 0.041 GB and Git 0.016 GB before commit. No cleanup.
+Next device group reserves 2.051 GB, plus 0.040 GB per captured trial.

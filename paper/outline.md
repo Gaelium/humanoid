@@ -259,3 +259,27 @@ and [published sample characteristics](https://www.iri.upc.edu/files/scidoc/2996
 Follow the [Garcia-Camacho et al. procedures](https://arxiv.org/abs/2403.04608)
 when relating force, elongation, drape and friction. A paper friction
 test cannot substitute for rubber pads or a wet fold.
+
+### Contact before perception
+
+The [combined station study](../evidence/press.md) separates three
+execution failures on the vacuum. Trigger timing, a missing sample
+in a retry and sensitivity to camera-guided seating require different
+checks. The two mop routes with passive supports completed all
+fresh trials in each mode. The fresh vacuum series with exact timing
+had 100, 100 and 99 completions out of 100 per mode. At seed 31098
+the reference and delayed case both confirmed contact throughout.
+After measured registration only 2/20 readings confirmed both pads.
+Do not infer a specific perception fault from the final binary signal.
+
+The [cloth comparison](../evidence/slots.md) rejects the old
+unsupported-edge assumption. At 1,200 Hz and 12 iterations, changing
+pitch from 10 to 5 mm moved a pickup point by 18.37 mm. Narrower slots
+interfere with the hand and a shallower notch still misses the nominal
+plane. These fixtures remain assisted controls only. The main hardware
+hypothesis is now that a retractable gathering surface or a compliant
+pinch can initiate and retain a fold on a continuous tabletop while
+the same hand still grips tools and dishes. Failure to acquire from a
+flush surface, separate layers, maintain grip or release without drag
+rejects an apparent lift. Test on mechanics first, using identical
+surface, material and grasp location distributions across hands.
