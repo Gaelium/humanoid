@@ -393,3 +393,26 @@ avoided that event in all 24 probes and reached the stop during
 19 loaded transfers. Compare stop compliance and reaction at a
 finer step. Verify fatigue and button mechanics before selecting
 the spring. Preserve the original assisted station designation.
+
+### What the adjacent arm hides · F25e and F28a–b
+
+The link carrying the fingers sat inside the original forearm
+envelope on every one of 120 audited development routes. A
+raised beam and a 40 mm spindle with a lowered backplate
+cleared the [housing audit](../evidence/bridge.md) in all 60
+commands on the transverse guide. Ten fixed-palm controls
+stopped on the trigger check. This revises the interpretation
+of the earlier grasp-only results. The 11 mm backplate alone
+cannot contain the selected drives. Require a packaged repeat
+and resolve the 25.44 N simulated guide reaction before proposing
+a full build. The control and autonomy samples share the same
+physical starts and do not add independent mechanical trials.
+
+### Future question · ordinary homes
+
+How much assisted performance survives a change of kitchen, tool
+and object family? Match handheld cleaning and direct transfer with
+the previous stationary controls. Reject a generality claim if it
+depends on precise setup or if unseen homes reveal repeatable
+hardware failures. Report task completion and modifications by home,
+object and assistance. [Qualification plan](../design/roadmap.md).

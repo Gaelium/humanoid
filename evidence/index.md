@@ -456,3 +456,18 @@ See [original hashes](clips.json). Compare shots 0 and 1 at 15.45 s,
 2 and 3 at 29.17 s, 4 and 5 at 4.80 s. Shot 5 adds stop load,
 time of peak, impulse and signed extrema. Verify every field in
 the source record before using the additional measurements.
+
+## F25e, F28a–b · swept housing and the 25.44 N transient
+
+[Clearance figure and route table](bridge.md) and
+[per-attempt fields](bridge.csv) cover all 576 trials, including
+the 14 invalid floor-offset inputs. Rebuild with
+`python -m scripts.bridge_report`. Source IDs are in the CSV.
+The eight new filmed repeats have their own rows, with inputs
+and digests matched separately. Follow [the original edit](../video/edit.md)
+and [trace digests](clips.json) for rimfilm 0–1 and armfilm 0–5.
+The load in armfilm case 4 comes from the physics record.
+Armfilm case 2 shows 10.16 mm of grip drift at 10.20 s, after
+a housing contact at 8.235 s. These prepared scene simulations
+measure the grip and clearance with idealized housings. The
+motor package remains a separate qualification.

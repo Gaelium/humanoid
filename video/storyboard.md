@@ -413,3 +413,19 @@ fields, events and asset hashes match. Label the comparison as
 development on the older forearm. The 0.18 N lower probe setting
 changed at the same time in this shot. Cite the matched force
 comparison from [the stationary tests](../evidence/centering.md).
+
+### F17h, F28a–b and actuator fit
+
+At 1× compare the two sink paths from 32–39 s, then the level
+mop turn from 23–29 s on the original and relieved wrists.
+Hold on the dual-hand stick inset through first contact at
+8.235 s and grip failure at 9.84 s. Overlay the clearance curve
+on a future edit. The camera cannot measure the hidden gap.
+Use the matching 6.5–13 s cleared path immediately afterward.
+Show the first six seconds of dishwasher loading with the
+modeled reaction at 30 ms as a graph marker from the ledger.
+At 20 fps the video alone cannot resolve the peak. Finish on
+the rechecked rinse path and annotate the absence of fluid.
+The [edit list](edit.md) identifies originals and source times.
+Still needed are the larger drive case colliding with the shaft,
+an accessorized hand on the folded cloth and a real spring test.

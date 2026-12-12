@@ -90,6 +90,14 @@ EDIT = [
     ("patchfilm",3,"Full-width support","At 104 mm the disc stays in the hand on this route. Real wet friction is unknown."),
     ("patchfilm",4,"One jaw misses the handle","Only four readings out of twenty show the second contact. The robot stays parked."),
     ("patchfilm",5,"Let the jaw pair shift","A 680 N/m centering spring and a 1.07 N probe clear this stop. Older wrist geometry."),
+    ("rimfilm",0,"Near the basin wall","At 33.23 s the 240 mm disc enters the safety margin. The support check also fails."),
+    ("rimfilm",1,"Move the sink stations","The same disc clears the wall after shifting the rinse position and the brush rails."),
+    ("armfilm",0,"Hidden wrist interference","The original guide strikes the forearm at 25.345 s. This mop route fails."),
+    ("armfilm",1,"Raise the forearm","A 120 mm step and a shorter backplate clear the same turn. The motors still need room."),
+    ("armfilm",2,"A second obstruction","The wrist hits the new drop at 8.235 s. The handle starts slipping at 9.84 s."),
+    ("armfilm",3,"More room to tilt","Moving the rear face from 29 to 40 mm and lowering its upper edge clears the stick."),
+    ("armfilm",4,"Gravity loads the slide","With the opening axis vertical the guide reaches a modeled 25.44 N at 30 ms."),
+    ("armfilm",5,"Check the kitchen again","The same relieved wrist clears this moved rinse station. Water and soil removal remain untested."),
 ]
 
 # Seconds of true-speed motion to include in the cut. Preserve full sources.
@@ -122,7 +130,11 @@ CUTS = {
     ("basinredo",0):(27.,32.), ("basinredo",1):(29.,38.),
     ("patchfilm",0):(13.,20.), ("patchfilm",1):(13.,20.),
     ("patchfilm",2):(25.,33.), ("patchfilm",3):(25.,33.),
-    ("patchfilm",4):(1.,4.85), ("patchfilm",5):(1.,8.)
+    ("patchfilm",4):(1.,4.85), ("patchfilm",5):(1.,8.),
+    ("rimfilm",0):(32.,39.), ("rimfilm",1):(32.,39.),
+    ("armfilm",0):(23.,29.), ("armfilm",1):(23.,29.),
+    ("armfilm",2):(6.5,13.), ("armfilm",3):(6.5,13.),
+    ("armfilm",4):(0.,6.), ("armfilm",5):(32.,39.)
 }
 
 

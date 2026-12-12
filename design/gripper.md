@@ -164,3 +164,20 @@ depends on the time step and stop model. Treat ±3 mm travel and
 the allowable force in the stop as independent requirements.
 The guide still needs a cleanable mechanical package. Confirm
 whether the extra degree of freedom compromises garment pickup.
+
+### Space behind the grip
+
+The first credible grip trials require a second test with the
+mechanism that carries it. [F28](../evidence/bridge.md) measures
+working-housing clearance separately because adjacent links
+can be excluded by the contact solver. Use the fixed and moving
+body volumes even for an inactive arm. Check the spindle,
+actuator and transmission envelopes, the shaft swept by the
+other hand and both mounting faces. An external clearance gate
+cannot certify a bearing or its mating gears.
+
+The gravity load of the 338 g moving group exceeds the 680 N/m
+spring force at 3 mm when the opening axis is vertical. Test
+secondary springs outside a central free zone. Read both stop
+force and time spent at full travel, and compare time steps
+before turning a transient into a design load.

@@ -5,7 +5,8 @@ The name is the repository name. The machine must handle separate household
 tools. Physical compatibility, cost and reliability are open questions.
 
 Read [the brief](Household_Robot_Codex.md) and [current status](STATUS.md) first.
-See the [test plan](paper/experiments.md), [AhaRobot reconstruction](design/baseline.md),
+See the [household roadmap](design/roadmap.md), [requirements](design/coverage.md),
+[test plan](paper/experiments.md), [AhaRobot reconstruction](design/baseline.md),
 [measurement sheet](design/measurements.md), [research outline](paper/outline.md),
 [evidence index](evidence/index.md) and [storyboard](video/storyboard.md).
 

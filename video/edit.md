@@ -76,6 +76,14 @@ No narration audio. Use the card text as draft narration.
 | 619.30–627.30 | patchfilm-0003-91bc026a | 25.00–33.00 | pass | At 104 mm the disc stays in the hand on this route. Real wet friction is unknown. |
 | 630.30–634.15 | patchfilm-0004-a4b90bd6 | 1.00–4.85 | fail | Only four readings out of twenty show the second contact. The robot stays parked. |
 | 637.15–644.15 | patchfilm-0005-baa54e67 | 1.00–8.00 | pass | A 680 N/m centering spring and a 1.07 N probe clear this stop. Older wrist geometry. |
+| 647.15–654.15 | rimfilm-0000-2984b201 | 32.00–39.00 | fail | At 33.23 s the 240 mm disc enters the safety margin. The support check also fails. |
+| 657.15–664.15 | rimfilm-0001-15d38475 | 32.00–39.00 | pass | The same disc clears the wall after shifting the rinse position and the brush rails. |
+| 667.15–673.15 | armfilm-0000-9cf0ca39 | 23.00–29.00 | fail | The original guide strikes the forearm at 25.345 s. This mop route fails. |
+| 676.15–682.15 | armfilm-0001-91c4c64d | 23.00–29.00 | pass | A 120 mm step and a shorter backplate clear the same turn. The motors still need room. |
+| 685.15–691.65 | armfilm-0002-24f06b22 | 6.50–13.00 | fail | The wrist hits the new drop at 8.235 s. The handle starts slipping at 9.84 s. |
+| 694.65–701.15 | armfilm-0003-5a1bc66f | 6.50–13.00 | pass | Moving the rear face from 29 to 40 mm and lowering its upper edge clears the stick. |
+| 704.15–710.15 | armfilm-0004-2f00dc9b | 0.00–6.00 | pass | With the opening axis vertical the guide reaches a modeled 25.44 N at 30 ms. |
+| 713.15–720.15 | armfilm-0005-42517608 | 32.00–39.00 | pass | The same relieved wrist clears this moved rinse station. Water and soil removal remain untested. |
 
 See [local paths and digests](../evidence/clips.json). Regenerate individual clips
 with `python -m robot.run replay ID --capture` from the project root. Replays carry

@@ -1,0 +1,104 @@
+# Household manipulation across homes
+
+**Current decision.** Keep the ordinary-surface hand, cloth convergence
+and packaged-arm trials running. The [requirements table](coverage.md)
+records what each platform has actually demonstrated. A station that
+works at one measured pose is useful evidence for that particular
+motion. It provides no success estimate in a new kitchen.
+
+## Development order
+
+| Stage | Engineering question | Evidence needed to advance |
+|---|---|---|
+| Current common hand | Can the hands gather a loose layer, stabilize a long handle and support a wet rim? | Preserve the gripper comparisons, numerical checks and physical tests. Repeat tools, dishes and laundry on every candidate that advances. Check both wrists with motors, guides and cables. |
+| Ordinary implements | Can either arm acquire an item and the other hand acquire a cleaning tool from ordinary rest poses? | Compare a loose sponge, ordinary handled sponge, refillable dish wand and bottle brush with a matched fixed-brush control. Include pickup, in-hand slip, wet regrasp, return and safe release. |
+| Two-handed washing | Can the robot expose the regions hidden by its own grip? | Reorient, change support, scrub both faces, recesses, rim and handle where present, rinse and drain. Score stable dish retention while the other arm works and through each contact transfer. |
+| Direct transfer | Can the robot manage the implement, faucet, appliance and dish with two hands? | Keep the scene and grasp history continuous. Score the rack service operation and the transfer independently, then require the whole sequence with no human restaging. |
+| Generalization | Does that same build work across homes? | Test whole unseen layouts, object families, rest poses and appliance geometries. Freeze design and controller before revealing evaluation episodes. Retest the other chores across these homes. |
+
+The path can change after a demonstrated hardware limit. Protect two
+usable overlapping workspaces, access to both sides of an object, and
+controlled release from either wrist. Treat any finger module that
+needs replacement between brushing and handling a dish as an operation
+to test. Log human changes as interventions. Reprice the complete robot,
+all required aids, consumables and spare food-contact pads against the
+[delivered estimate](../hardware/BOM.md). Preserve separation of
+floor-contact and kitchen equipment.
+
+## How to select an implement
+
+Measure wet and dry handle section, usable length, mass and balance
+when filled, squeeze limit, activation direction, head offset, reach,
+bristle or foam deflection, and friction on the grip and work surface.
+Include wrist and elbow torques at the bottom of a vessel. Test the same
+handles at several wrist orientations. Compare available commercial
+geometries on tasks completed unaided, worst force margin, access,
+cross-contamination risk, changeover time and delivered cost. A longer
+wand can reach a deep cup while increasing wrist load and hitting the
+faucet. Keep the loose sponge as a deformable manipulation test. Do
+not require a bespoke attachment as the entry condition for a trial.
+
+| Object | Required manipulation and scoring surfaces | Placement to investigate |
+|---|---|---|
+| Plates | Change rim support to expose both faces and the covered rim | Lower rack, between adjacent pieces |
+| Cups | Rotate, enter the bore, scrub base and lip, invert and drain | Upper rack with open end down and stable support |
+| Mugs | Include the handle, its shadow and the inside transition | Upper rack with handle clearance |
+| Bowls | Follow concavity and foot ring, drain and reseat | Upper rack, no nesting or pooling |
+| Utensils | Start with ordinary blunt spoons, separate adjacent items, reach neck and both sides | Compatible basket or tray |
+| Cookware | Include long handles and two-hand support, interior corners and base | Compatible rack only when size, rating and item permit, otherwise safe hand-wash return |
+
+Test a pre-opened appliance and an independently opened appliance as
+different starts. For a direct transfer, manage the cleaning tool and
+faucet before leaving the basin. Approach the appliance with the same
+item, pull the appropriate rack, place, disengage, clear the spray
+path and adjacent contents, retract and verify closure. Record any
+intermediate support explicitly. A handoff to a tray is a staged route.
+If two hands are needed just to hold the object, first demonstrate how
+the other operation is possible. Keep unsupported objects and unsafe
+appliance layouts visible in the denominator.
+
+## Qualification rules for future trials
+
+- Describe each home by a layout ID, sink and lip geometry, faucet and
+  control, counters and backsplash, dishwasher and rack geometry, door
+  sweep, neighboring obstacles, floor transitions, available aisle and
+  approach side. Include mirrored and separated sink and dishwasher
+  layouts, different rim heights and depths, and cluttered racks.
+  Measure distributions before declaring supported ranges.
+- Split by complete home and appliance template **before** variation.
+  Keep mirrors, small perturbations, scans, renderings and calibration
+  data from one home in one partition. Reserve unseen object and implement
+  geometries separately. Report known home/new object, new home/known
+  object and both new. A randomized pose in a development kitchen is a
+  within-home test. Exclude identifying home data from Git.
+- Freeze the actual geometry, assistance status, eligibility bounds,
+  force limits, time and retry budgets, collision margins, coverage and
+  cleanliness thresholds before running evaluation. Match true inputs
+  across mechanical, execution and autonomy modes. Allow only deployable
+  sensing and normal on-arrival setup for autonomy. Log mapping time,
+  manual calibration and required household changes. Any tuning retires
+  that set to development.
+- Use at least 100 fresh randomized simulations per claimed task from
+  multiple withheld homes, with separate denominators by assistance,
+  object, layout and mode. Give per-home results, worst stratum,
+  uncertainty accounting for shared homes and counts of exclusions,
+  missed grasps, retries, interventions and safe stops. Resist pooling
+  a sparse object class into a stronger claim. Target zero repeatable
+  hardware failures, then at least 95% unaided end-to-end autonomy
+  initially and 99% with recovery. A stop prevents completion.
+- Log handle slip, pressure, contact duration, missed surface area by
+  region, reorientation and retention, faucet shutoff, drain, spills,
+  collisions, rack position and residual motion after release. Score
+  every required stage on each attempt. Validate soil removal, residual
+  detergent, wet friction, leakage, durability and safe water isolation
+  separately with supervised physical measurements before physical
+  claims. Begin with unbreakable pieces and dry rehearsals. Hardware
+  actuation and purchasing still require explicit authorization.
+
+Unaided means no special attachment, household modification, surveyed
+pickup mark or precise person-arranged start. Ordinary rests, fixtures
+already part of a home and commercially available implements can be used
+as found. Track any prepared pose, human setup, added rail, sleeve,
+custom holder, adapter or dedicated insert separately. Preserve the
+original fixture-based experiments as controls. Where an aid helps,
+give its paired completion gain, extra setup, lost access and cost.

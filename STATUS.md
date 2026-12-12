@@ -605,3 +605,32 @@ retained. Storage 5.570 GB, peak 5.598 GB. Normal room 74.430 GB,
 soft room 94.430 GB, disk free 310.41 GB. .local 5.022 GB,
 .venv 0.456 GB, evidence 0.057 GB, Git 0.028 GB. No cleanup.
 Next rigid batch reserves 0.059 GB and CUDA refinement 2.051 GB.
+
+## M25e and M28a–b · the space behind the fingers
+
+[Seven-route audit](evidence/bridge.md). The original working palm
+failed a 5 mm swept clearance check in all 120 audited starts.
+The 120 mm raised forearm, lowered plate and 40 mm spindle cleared
+the selected 60 routes with the transverse guide, 50 with fixed
+hands. The measured gap reached 7.30 mm. An upper guide at full
+travel produced a 25.44 N reaction. This simplified geometry leaves
+too little volume for motors. Keep it for comparison. Secondary
+springs, real motor envelopes, a remote yaw transmission, tool and
+dish holdouts and finer ordinary-surface laundry contacts are in
+progress. The first enlarged housings collided with the hand or
+the tool tube. No physical release.
+
+Preserve the ongoing tests. The [roadmap](design/roadmap.md) and
+[coverage table](design/coverage.md) add later two-arm handheld
+washing, commercial implements, direct transfer, upper racks,
+object families and whole unseen homes. These are future gates.
+
+17,311 indexed attempts, 138 CPU tests and 15 isolated checks
+passed. Eight new continuous source repeats match. [Edit](video/edit.md)
+now spans 720.15 s with 78 originals. Confirmed the 10.16 mm drift
+frame at 10.20 s in armfilm case 2. Prior edit retained locally.
+Storage 6.873 GB, peak 6.902 GB, projected 9.371 GB with concurrent
+reservations. Normal room 73.127 GB, soft room 93.127 GB, disk free
+309.10 GB. .local 6.316 GB, .venv 0.456 GB, evidence 0.064 GB,
+Git 0.031 GB. No cleanup. Next 300 rigid cases reserve 0.059 GB,
+next three filmed CUDA folds reserve 2.171 GB.

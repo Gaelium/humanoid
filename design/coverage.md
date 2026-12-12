@@ -12,6 +12,10 @@ separate from bare tools. A stop, rescue or partial sequence is incomplete.
 | Dishwasher open, rack out, wet load, close | [F8](../evidence/appliance.md) docked, hand-fitted sleeve, one upright disc, closed door to closed door | [F16](../evidence/kitchen.md) 100/100 | 100/100, one extra image | none |
 | Dishwasher open, unload, safe placement, close | [F8](../evidence/appliance.md) closed door to V tray and closure, one disc with manual sleeve | [F16](../evidence/kitchen.md) 100/100 | 100/100 | none |
 | Sink wet grasp, wash, rinse, drain, place | [F9](../evidence/sink.md) loaded rails and valve, dry placement, coverage proxies, no water | [F17c](../evidence/kitchen.md) 99/100 | 99/100, overload on 38017 | none |
+| Acquire a loose sponge, handled sponge, dish wand or bottle brush, use and return | future, [implement comparison](roadmap.md) | pending | pending | none |
+| Two arms to grasp, reorient, scrub, rinse and drain plates, cups, mugs, bowls, utensils and cookware | future, score each family and all contact surfaces separately. The rail experiment is assisted | pending | pending | none |
+| Direct sink-to-dishwasher transfer, upper rack for cups, mugs and bowls, safe release and closure | future, no reset or person-arranged handoff. Existing disc tests use lower rack only | pending | pending | none |
+| Vary sink geometry, counter height, rack and door configuration, object dimensions and layout | future, [held-out homes](roadmap.md) separated before tuning across chores | pending | pending | none |
 | Loose unmarked coupon, continuous surface | [F22](../evidence/grip.md) 6/16 single-layer shell, 4/16 paired-layer, solver disagreement and speed limits | pending | pending | none |
 | Unassisted half-fold, flat dry rectangle | [F24a–b](../evidence/free.md) 1 basic pass in 28 settings with guided palms, 0 with stricter alignment and loaded speed | pending | pending | none |
 | Towels spread, fold, release, retreat, stack | [F6](../evidence/fold.md) one flat half-fold at three meshes, [perpendicular fold](../evidence/panel.md) 0/46, [thirds](../evidence/thirds.md) 2/8 on a selected 35-node layout, no stack | pending | pending | none |
@@ -67,3 +71,14 @@ The passive slide cleared every targeted difficult probe at the
 lower force. It reached the stop on 19/24 loaded trials at
 680 N/m. Re-evaluate in the complete new arm layout and retest
 transient and persistent sensor faults.
+
+### Common hand, arm interference and packaging
+
+[All seven loaded routes](../evidence/bridge.md) use the same
+104 mm R8 pair. The 680 N/m slide clears the selected trigger
+stops only with room behind the working surface. Moving the
+unused arm alone did not fix the parent overlap. The 120 mm
+step, lowered plate and 40 mm spindle are a kinematic baseline.
+They exclude the actual motor volumes. Preliminary larger
+envelopes expose new forearm, mast and shaft collisions. The
+real build, battery, duty and garment checks remain open.

@@ -23,3 +23,12 @@ Keep power and water away from prototype electronics. Follow the appliance
 manual. Measure resistance at normal operating angle and separate head load
 from handle load. An angled force reading needs horizontal and vertical
 components. Do not extrapolate from the tool's hanging weight.
+
+For [future cross-home qualification](roadmap.md) also record faucet
+sweep and control forces, basin profile and drain board, underside
+clearance, sink-to-dishwasher path, upper and lower rack pull force,
+tine pitch, headroom and neighboring loads. Measure vessel opening,
+internal depth, rim, base and handle profile, full and drained mass.
+For commercial implements include handle sections, head offset and
+compressibility, wet grip, filled balance and dispenser position.
+Keep a single anonymous home group across all variants for splitting.

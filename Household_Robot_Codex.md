@@ -138,3 +138,25 @@ separation, spreading, folding, release and stacking with the
 improved GPU cloth simulation. Preserve general-purpose tool and
 dish manipulation. Redesign hardware where warranted before
 increasing controller complexity or adding special furniture.
+
+## Amendment of 2026-12-12 · adaptability across ordinary homes
+
+Preserve the current gripper and mechanical development milestones
+and experiments. This is long-term direction. Prioritize general
+manipulation, adaptability and dexterity across ordinary homes.
+Minimize special fixtures, furniture changes and precise staging.
+Keep justified inexpensive aids as separate assisted baselines,
+including their installation, cost and effect on reliability.
+Preserve architectural freedom, existing evidence, safety constraints
+and the approximately USD 2,500 target.
+
+Eventually coordinate both arms to acquire, reorient, scrub and
+rinse plates, cups, mugs, bowls, utensils and cookware. Evaluate
+handheld sponges, handled dish sponges, dishwashing wands, bottle
+brushes and other commercially available implements. Prefer readily
+available tools where practical. Select geometry on evidence for
+general manipulation. Investigate direct sink-to-dishwasher transfer,
+including upper-rack loading of cups and bowls. Test varied sinks,
+counter heights, dishwasher configurations, object dimensions and
+home layouts. Include previously unseen environments in held-out
+qualification. Maintain the roadmap and requirements table.
