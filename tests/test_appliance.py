@@ -51,3 +51,18 @@ class Appliance(unittest.TestCase):
                 stop=m.geom(tag+"stop1")
                 near=(stop.pos[0]-m.geom(tag+"stop-1").pos[0])*.5-stop.size[0]
                 self.assertAlmostEqual(near-math.sqrt(.135**2-(.135-.011)**2),clearance)
+
+    def test_passive_tray_tangent_and_free_plate(self):
+        from robot import cycle
+        from robot.ledger import ROOT
+        from robot.run import expand
+        import json
+        c=expand(json.loads((ROOT/"scenes"/"saddle.json").read_text()))[0]
+        b,m,v,xml,plan,duration,source,finish=cycle.build(c)
+        for sign in [-1,1]:
+            geom=m.geom(f"trayv{sign}")
+            normal=v.geom(geom.id).xmat.reshape(3,3)[:,2]
+            self.assertLess(normal[0]*sign,0)
+            d=(source+[0,0,.135]-geom.pos)@normal-geom.size[2]
+            self.assertAlmostEqual(d,.135,places=8)
+        self.assertTrue(all(a==m.geom("floor").id for a,g in v.contact.geom))

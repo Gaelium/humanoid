@@ -804,3 +804,50 @@ and in combination, at 11 × 9 and the same 1 ms. Preserve the original
 pitch and open-pad sweep initially. Repeat the best change on the two
 coarser nominal meshes. Use all original gates. No reliability claim from
 a successful mesh. Inspect time near release and the overlaid profiles.
+
+## F9a · 2026-12-12, sink fixture and full-face proxies
+
+Start with one upright wet disc in a dirty tray, two empty hands and
+a manually fitted sink insert. Test 250 g × 220 mm and 600 g × 240 mm
+discs at μ = 0.30 and 0.15. Acquire the top rim, lift out of the slot,
+lower between two opposing unpowered brush rails, perform two down/up
+cycles, move to the rinse zone, traverse both assumed spray fans,
+drain vertically for at least one second and place in the separate
+clean cradle. Retreat with empty hands. The initial sink fixture includes
+a manually running rinse and assumes an unobstructed drain. Never infer
+soil removal, actual spray, liquid containment or food safety here.
+
+Both brush rails slide independently with nominal spring rate 700 N/m,
+4 mm unloaded gap and 26 mm cylindrical section. Use actual normal
+contact force to qualify brush motion. For the full projected area
+of each face sample 5 mm cells. Accumulate relative travel only while
+a rail is in contact at 1–8 N, and only in a 26 mm band along its
+projected working length. Require at least 20 mm accumulated motion per
+counted cell and ≥75% of each complete face. Film displays this optimistic
+geometric footprint. It assumes continuous bristles where the model
+can have point contact. Bound peak rail normal at 15 N. Measure both
+sides separately. In rinse, count cells inside the fan footprint for
+≥50 ms, exclude the gripped top zone and require ≥80% of the complete
+face. A later fixture or regrasp needs to address uncovered areas.
+
+Retain F4 grip, loading, placement, collision and stability gates. Require
+a lift ≥130 mm, no support outside the rails during transport, both pads
+engaged, ≤10 mm slip, ≤10° plate tilt, ≤0.12 m/s vertical placement
+speed, final offsets ≤15/8/6 mm, tilt ≤6°, actual tray support and ≥80 mm
+retreat. Reject an insufficient friction reserve below 1.5. Report every
+case and classify brush drag, pinching and arm-clearance failures before
+changing the fixture. Figure will show both coverage and force gaps.
+
+### F8f · 2026-12-12, gravity-centered tray
+
+The 3 mm change moved the sole failure from high to low wet friction
+at 250 g and 16 N drag. Return both stops to their original position.
+Compare against a passive tray with two contact planes rising 0.18 rad
+outward from the center. Leave the moving basket, hand, plate, latch,
+gains, tolerances and reference intact. The tray uses a 135 mm design
+radius. Record support on either face of the V, excluding the upright
+pins and roll stops. Retain the 250 ms continuous seating gate, target
+24/24 paired cases and compare worst displacement. Inspect both earlier
+failures first. Repeat at other radii if the centering concept survives.
+A stopped run still counts as a failure. Separately list interrupted
+worker attempts and their linked retries.

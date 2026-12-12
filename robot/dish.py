@@ -27,6 +27,23 @@ def cradle(name, xyz, r, gap=.030, stop=.014):
     return "".join(geoms)
 
 
+def saddle(name,center,angle=.18,r=.135,stop=.014):
+    """Two inclined bearing faces under the rim. No constraint on the dish."""
+    if not 0 < angle < .30:
+        raise ValueError("saddle angle outside fixture range")
+    x,y,z=center
+    parts=cradle(name,center,r,stop=stop).split("/>",1)[1]
+    parts+=f'<geom type="box" name="{name}deck" pos="{x} {y} {z-.027}" size=".158 .122 .015" rgba="{GREEN}"/>'
+    hw,ht=.050,.006
+    a,b=math.cos(angle),math.sin(angle)
+    z0=z-r*(1/a-1)
+    for sign in [-1,1]:
+        # The upper faces meet at (x,z0). Normals point toward the center.
+        pos=[x+sign*(hw*a+ht*b),y,z0+hw*b-ht*a]
+        parts+=f'<geom type="box" name="{name}v{sign}" pos="{vec(pos)}" euler="0 {-sign*angle} 0" size="{hw} .041 {ht}" rgba="{GREEN}"/>'
+    return parts
+
+
 def trajectory(c):
     r = c["radius"]
     tray = np.array([c.get('tray_x',.399),.242,c.get("tray",.90)])

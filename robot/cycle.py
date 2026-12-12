@@ -91,7 +91,8 @@ def build(c):
     stop=c.get("stop",.014)
     trim=dish.cradle("well",rack-app.RACK+[app.STROKE,0,0],.135,stop=stop).split("/>",1)[1]
     app.fixture(b,c,0,0,trim.replace("<geom ",'<geom mass="0" '))
-    b.bodies.append(dish.cradle("tray",tray,.135,stop=stop))
+    b.bodies.append(dish.saddle("tray",tray,c["saddle"],stop=stop) if c.get("saddle")
+                    else dish.cradle("tray",tray,.135,stop=stop))
     r=c["radius"]
     xyz=source+[c.get("dx",0),c.get("dy",0),r+.00025]
     if c["task"]=="unload":
@@ -118,7 +119,10 @@ def solve(c,row,capture=None):
     plate=v.body("dish")
     tcp=v.site("btcp").xpos
     ceramic=m.geom("ceramic").id
-    dest=m.geom("rack" if c["task"]=="load" else "tray").id
+    supports=["rack"] if c["task"]=="load" else (["trayv-1","trayv1"] if c.get("saddle") else ["tray"])
+    dest={m.geom(tag).id for tag in supports}
+    def in_seat(a,g):
+        return (a==ceramic and g in dest) or (g==ceramic and a in dest)
     right={m.geom("b"+k+"pad").id for k in "lr"}
     targets={stage.name:m.geom(stage.grip()).id for stage in plan if stage.grip()}
     angle=v.joint("panel")
@@ -163,7 +167,7 @@ def solve(c,row,capture=None):
         incoming=abs(v.joint("plate").qvel[2])
         mj.mj_step(m,v)
         if transfer and not landed and u>3 and abs(plate.xpos[2]-finish[2]-radius)<.012:
-            if any({int(a),int(g)}=={dest,ceramic} for a,g in v.contact.geom):
+            if any(in_seat(a,g) for a,g in v.contact.geom):
                 impact=incoming
                 landed=True
         peak_angle=max(peak_angle,abs(angle.qvel[0]))
@@ -175,7 +179,7 @@ def solve(c,row,capture=None):
             return
         pairs=mon.sample(t,sample*b.dt,allowed)
         held={a for a,g in pairs if a in right and g==tool}
-        seated=any({a,g}=={dest,ceramic} for a,g in pairs)
+        seated=any(in_seat(a,g) for a,g in pairs)
         R=plate.xmat.reshape(3,3)
         tilt=math.degrees(math.acos(min(1.,abs(R[1,1]))))
         peak_tilt=max(tilt,peak_tilt)
