@@ -1,0 +1,111 @@
+{
+  "batch": "feelswitch",
+  "code_sha256": "4efe0b0a578e1180915cae380acc3837286b3fe6aef880419482c37c3d2439de",
+  "environment": {
+    "lock": "2dc477df532886c63efe9698d10e840c9a8512123063e69a06f7919c71590c9c",
+    "mujoco": "3.3.7",
+    "numpy": "2.2.6",
+    "platform": "x86_64",
+    "python": "3.10.12"
+  },
+  "grid_order": [
+    "mode",
+    "button_offset",
+    "probe_force"
+  ],
+  "revision": "fa0757d12a974a2a93b3e40659aaff22ddf6ea6a",
+  "schema": 2,
+  "settings": {
+    "cases": [
+      {
+        "diameter": 0.0342003,
+        "head_kg": 1.4889235,
+        "marked_diameter": 0.0340542,
+        "mu": 0.7544931,
+        "park_shift": [
+          0.0032552,
+          0.0050482,
+          0.0011977
+        ],
+        "pole_kg": 1.6823731,
+        "resistance": 7.541815,
+        "seed": 7333,
+        "steering": 0.1195639,
+        "tire": 0.7143489,
+        "trigger_k": 1616.3075763
+      },
+      {
+        "diameter": 0.0286933,
+        "head_kg": 1.6507525,
+        "marked_diameter": 0.028323,
+        "mu": 0.6616067,
+        "park_shift": [
+          -0.0113535,
+          0.0027364,
+          -0.0085094
+        ],
+        "pole_kg": 1.5542751,
+        "resistance": 5.1536828,
+        "seed": 7334,
+        "steering": 0.1149732,
+        "tire": 0.7210348,
+        "trigger_k": 1494.8237743
+      },
+      {
+        "diameter": 0.0323966,
+        "head_kg": 1.5869448,
+        "marked_diameter": 0.0320403,
+        "mu": 0.8122459,
+        "park_shift": [
+          -0.0044009,
+          -0.002187,
+          -0.0232688
+        ],
+        "pole_kg": 1.7484334,
+        "resistance": 6.3068174,
+        "seed": 7335,
+        "steering": 0.1465819,
+        "tire": 0.6609448,
+        "trigger_k": 1224.3212038
+      }
+    ],
+    "common": {
+      "check_descent": true,
+      "check_route": true,
+      "continuous": true,
+      "design": "belt",
+      "down": 0.002,
+      "grip": 0.85,
+      "instrument": true,
+      "linked": true,
+      "model": "stand",
+      "qualify": true,
+      "rail": false,
+      "ramp": 0.0,
+      "rise": 0.004,
+      "spacing": 0.42,
+      "start_label": "Free tool, calibrated station",
+      "strategy": "drive",
+      "strict": true,
+      "swap": true,
+      "task": "floor",
+      "tempo": 2,
+      "tool": "stick",
+      "variation": true
+    },
+    "grid": {
+      "button_offset": [
+        0.0,
+        0.095
+      ],
+      "mode": [
+        "A"
+      ],
+      "probe_force": [
+        1.1,
+        1.6,
+        2.2
+      ]
+    }
+  }
+}

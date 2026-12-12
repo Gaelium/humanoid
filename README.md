@@ -133,3 +133,21 @@ test includes a spring trigger. A working stroke at 20 N exceeded the
 assumed continuous wrist capacity. Use 15 N provisionally. The free mop
 failed the square step. Sink results estimate contact and spray exposure.
 No hardware or household compatibility is established.
+
+### Sensor and control comparisons
+
+[F12](evidence/registration.md) tests the same physical draw with
+known-state control, a delayed encoder-based controller and a calibrated
+depth-only station planner. Read [assumptions](design/observations.md)
+and [precision audit](evidence/precision.md) before interpreting camera
+or button success. Use the exact replay command in a record. The first
+camera series had rounded display fields. The runner verifies config
+digests and resolves full inputs automatically.
+
+```sh
+source scripts/env.sh
+python -m robot.run replay staticview-0000-11369556
+python -m robot.run replay routepilot-0018-78bf84f7
+python -m scripts.registration_report
+python -m scripts.panel_report
+```

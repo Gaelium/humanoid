@@ -230,3 +230,29 @@ the wing rotating, and at 48.46 s with the support hand clear. See
 `panelfilm-0000-8267de33` and `panelfilm-0001-894e69d6` repeat the first
 unfenced cases in rimstop and holdline. Both reproduce every original
 metric. No completed second crease or stacked towel in this series.
+
+### F12 · station camera, execution loop and trigger
+
+[Method](../design/observations.md), [all score tables](registration.md),
+[image and comparisons](figures/registration.svg). Rebuild with
+`python -m scripts.registration_report`. The static example is the
+first image of [staticview](configs/staticview.json), seed 4900. Replay
+`staticview-0000-11369556` reproduces the exact range digest. See the
+[input precision audit](precision.md) before reading summary positions.
+[Alternate clips](alternates.json) document the rounded cases. A separate
+[200 full-cycle batch](configs/scan.json) from the erroneous module
+setting is reported independently. Neither is a held-out moving estimate.
+
+[Five diagnostic starts](configs/stationfault.json). The first missing
+image was reacquired and the last case passed the end-pose check while
+the switch was off. See [probe grid](configs/feelswitch.json) and
+[armed control](configs/tripjaw.json) for the detection change. The
+[delayed loop](configs/routepilot.json) and [local loop](configs/localjaw.json)
+are matched by seed, mode and asset. The [exact recording inputs](configs/jawtruth.json)
+and [EDL](../video/edit.md) link the 29.85 s release in
+`jawtruth-0000-2a9990e4` and `jawtruth-0001-6625f3a1`. Watch the
+original control after 30 s. A second press is short relative to the
+50 ms frame period. The peak comes from 200 Hz scoring. Cases 2 and
+3 show the observed pickup and inhibited departure. A control abort
+is a truncated task, with no demonstrated physical recovery. Totals
+in the registration table omit all eight camera repeats.

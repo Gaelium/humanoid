@@ -85,6 +85,13 @@ def verify(media=False, tracked=False):
         if media:
             for item in [*manifests["clips"],manifests["reel"]]:
                 assert hash_file(ROOT/item["file"]) == item["sha256"]
+    if (root/"alternates.json").exists() and included(root/"alternates.json"):
+        for item in json.loads((root/"alternates.json").read_text()):
+            assert all_rows[item["id"]]["outcome"]==item["outcome"]
+            assert all_rows[item["replacement"]]["assets_sha256"]==all_rows[item["intended"]]["assets_sha256"]
+            if media:
+                assert hash_file(ROOT/item["file"])==item["sha256"]
+                assert hash_file(ROOT/item["trace"])==item["trace_sha256"]
     docs = [*ROOT.glob("*.md")]
     for folder in ("paper","design","video","evidence","hardware"):
         docs += list((ROOT/folder).rglob("*.md"))

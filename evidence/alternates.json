@@ -1,0 +1,58 @@
+[
+  {
+    "file": ".local/clips/jawfilm-0000.mp4",
+    "fps": 20,
+    "frames": 678,
+    "id": "jawfilm-0000-64fa34f2",
+    "replay": false,
+    "seconds": 33.9,
+    "sha256": "663b87de0cb71e0c076a896e7970c2f30eabadc9af805dc15f4c29e0c4069bbd",
+    "trace": ".local/clips/jawfilm-0000.csv",
+    "trace_sha256": "550c0060e19a977e76cd86d5bfb7c18309c93085cce6c3ea374f4239bb7925d7",
+    "outcome": "fail",
+    "intended": "routepilot-0018-78bf84f7",
+    "replacement": "jawtruth-0000-2a9990e4"
+  },
+  {
+    "file": ".local/clips/jawfilm-0001.mp4",
+    "fps": 20,
+    "frames": 678,
+    "id": "jawfilm-0001-6e892469",
+    "replay": false,
+    "seconds": 33.9,
+    "sha256": "2cabdab160c62dcc0dea7771e201d9b5b7258891edf2ae7c604516cd4069a99c",
+    "trace": ".local/clips/jawfilm-0001.csv",
+    "trace_sha256": "6a982bade77735fb11ed739e746cff62e92666f0b61a4fead090a3302cd7d879",
+    "outcome": "pass",
+    "intended": "localjaw-0018-3391d34c",
+    "replacement": "jawtruth-0001-6625f3a1"
+  },
+  {
+    "file": ".local/clips/jawfilm-0002.mp4",
+    "fps": 20,
+    "frames": 678,
+    "id": "jawfilm-0002-2928b911",
+    "replay": false,
+    "seconds": 33.9,
+    "sha256": "63fe00e66f2df16bc9366ed6ff4ced2566facabbe1af572b7b7ad19ee282dfbf",
+    "trace": ".local/clips/jawfilm-0002.csv",
+    "trace_sha256": "7285c64b97a16151f08f3ffeb0909c72070425c20d2bdc917b0d82842a6730f2",
+    "outcome": "pass",
+    "intended": "localjaw-0036-4c23ef39",
+    "replacement": "jawtruth-0002-1cbf7b84"
+  },
+  {
+    "file": ".local/clips/jawfilm-0003.mp4",
+    "fps": 20,
+    "frames": 71,
+    "id": "jawfilm-0003-59f05bf8",
+    "replay": false,
+    "seconds": 3.55,
+    "sha256": "9fd902a2126fc60fb021d349fef6903db7b3b8e0859a4852db22188746704612",
+    "trace": ".local/clips/jawfilm-0003.csv",
+    "trace_sha256": "9b958671620e30701a3442a1b21c4f6b63af502f7a708ed8447c8b22104e37e6",
+    "outcome": "fail",
+    "intended": "tripjaw-0000-09569ede",
+    "replacement": "jawtruth-0003-982fd409"
+  }
+]

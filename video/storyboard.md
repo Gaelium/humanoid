@@ -134,3 +134,12 @@ start. At 20 fps the video cannot establish the 170 ms limit alone.
 Include the 200 Hz recorded maximum, whether the button was re-pressed,
 and an explicit label for the simulated aperture check. Trigger motion
 does not verify suction. Use independent holdout denominators later.
+
+F12 recordings complete. At 29.85 s after the delayed controller's
+start the upper jaw opens. Compare the next 600 ms at real speed with
+the local loop and freeze the 200 Hz peak in the title. The A test
+starts with a registered shaft. The 95 mm displaced case ends on the
+inhibit request. These [exact clips](../evidence/clips.json) replace
+[four rounded variants](../evidence/alternates.json). The first depth
+image is [available](../evidence/figures/registration.svg). Still need
+a view of the physical switch working under measured load.

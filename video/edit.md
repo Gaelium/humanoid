@@ -41,6 +41,10 @@ No narration audio. Use the card text as draft narration.
 | 301.60–306.10 | standfilm-0004-613d4f65 | 9.00–13.50 | pass | The same drag and motion clear the gradual transition. The floor was modified. |
 | 309.10–316.10 | panelfilm-0000-8267de33 | 38.00–45.00 | fail | The panel reaches its angle but pushes the folded towel off the receiving side. |
 | 319.10–324.10 | panelfilm-0001-894e69d6 | 46.00–51.00 | fail | The right hand held the cloth. The other gripper loses the panel at 48.46 s. |
+| 327.10–330.60 | jawtruth-0000-2a9990e4 | 28.50–32.00 | fail | With 25 ms delay, the released trigger reaches 2.51 mm again. The gate is 2 mm. |
+| 333.60–337.10 | jawtruth-0001-6625f3a1 | 28.50–32.00 | pass | Same pose, switch and delay. The late peak is below 0.001 mm. |
+| 340.10–345.20 | jawtruth-0002-1cbf7b84 | 0.00–5.10 | pass | The controller fits the shaft and head, then probes the button at 1.6 N. |
+| 348.20–351.70 | jawtruth-0003-982fd409 | 0.00–3.50 | fail | The opening changes only 0.2 mm. The controller inhibits departure. |
 
 See [local paths and digests](../evidence/clips.json). Regenerate individual clips
 with `python -m robot.run replay ID --capture` from the project root. Replays carry

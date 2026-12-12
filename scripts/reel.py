@@ -12,6 +12,7 @@ from robot.film import font, WHITE, TEAL, GREY, NAVY, AMBER
 from robot.ledger import ROOT, hash_file, records, atomic
 from robot.storage import Budget
 from robot.run import exact_case
+from scripts.audit_precision import same_assets
 
 CLIPS = ROOT / ".local/clips"
 FPS = 20
@@ -54,6 +55,10 @@ EDIT = [
     ("standfilm",4,"A 40 mm bevel", "The same drag and motion clear the gradual transition. The floor was modified."),
     ("panelfilm",0,"The entire towel slides", "The panel reaches its angle but pushes the folded towel off the receiving side."),
     ("panelfilm",1,"Limited slide, lost grip", "The right hand held the cloth. The other gripper loses the panel at 48.46 s."),
+    ("jawtruth",0,"A late press", "With 25 ms delay, the released trigger reaches 2.51 mm again. The gate is 2 mm."),
+    ("jawtruth",1,"Local aperture control", "Same pose, switch and delay. The late peak is below 0.001 mm."),
+    ("jawtruth",2,"Depth-guided pickup", "The controller fits the shaft and head, then probes the button at 1.6 N."),
+    ("jawtruth",3,"The trigger is out of reach", "The opening changes only 0.2 mm. The controller inhibits departure."),
 ]
 
 # Seconds of true-speed motion to include in the cut. Preserve full sources.
@@ -70,7 +75,9 @@ CUTS = {
     ("valvefilm",0):(24.5,30.),("valvefilm",1):(24.5,37.6),
     ("standfilm",0):(0.,7.9), ("standfilm",1):(31.,36.6), ("standfilm",2):(32.4,38.),
     ("standfilm",3):(9.,13.5), ("standfilm",4):(9.,13.5),
-    ("panelfilm",0):(38.,45.), ("panelfilm",1):(46.,51.)
+    ("panelfilm",0):(38.,45.), ("panelfilm",1):(46.,51.),
+    ("jawtruth",0):(28.5,32.), ("jawtruth",1):(28.5,32.),
+    ("jawtruth",2):(0.,5.1), ("jawtruth",3):(0.,3.5)
 }
 
 
@@ -120,7 +127,7 @@ def build():
             def physics(config):
                 return {k:v for k,v in config.items() if k not in ("source_id","start_label")}
             assert physics(exact_case(original)) == physics(exact_case(r))
-            assert r["assets_sha256"]==original["assets_sha256"]
+            meta["asset_comparison"]=same_assets(r,original)
             assert all(r["metrics"][k]==v for k,v in original["metrics"].items())
             assert r["outcome"] == original["outcome"] and r["events"]==original["events"]
             meta["matched"] = original["id"]

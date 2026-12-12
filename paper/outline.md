@@ -191,3 +191,18 @@ release conditions and failed the complete sequence. Another four
 suffered solver instability. A support hand reduced movement of the
 receiving layer but also jammed the fold. Compare parallel folds with
 two single layers next. No claim for fabric-model convergence.
+
+### F12 · 2026-12-12 · local feedback and observed position
+
+[Static range test](../evidence/registration.md). A rectangular outline
+reduced the median stick heading error from 7.53° to 0.15° on the same
+94 accepted images. Report six rejected starts. The early fault experiment
+passed a parked tool with an unpressed trigger. A two-stage grip added
+a measurable 1.4–1.8 mm aperture change on three centered controls at a
+1.6 N probe load. Rejected all six displaced switches in the next test.
+The delayed jaw still reactivated the switch after release. Moving only
+the aperture regulator to the local side improved matched development
+scores from 49/54 to 54/54 and preserved every M metric. F13 asks if
+this sequence generalizes to new physical draws. Include original
+late presses, the data precision correction, failures after release and
+the stationary camera assumption in limitations.

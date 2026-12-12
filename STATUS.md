@@ -285,3 +285,34 @@ soft room. Free drive 316.88 GB. .venv 0.456 GB, .local 0.128 GB,
 evidence 0.015 GB, Git 0.008 GB. No cleanup. The next four recordings
 reserve 0.211 GB. The floor controller tests and F13 inputs are under
 evaluation separately.
+
+## M12 · delayed commands, depth and trigger
+
+[Sensor boundary](design/observations.md) and [development scores](evidence/registration.md).
+The initial depth fit met the 5 mm and 1° gates in 94/100 stick and
+100/100 mop images. With a surveyed seam, four synthetic profiles
+were distinguished in 200/200 tests. The first controller missed a
+displaced switch. A 1.6 N preload and aperture check stopped all six
+subsequent misaligned tools before departure. The local jaw regulator
+eliminated five late activations, taking the matched pilot from 49/54
+to 54/54. Verify switch ordering on unpowered hardware. Stops are
+incomplete and need a physical release procedure.
+
+The [precision audit](evidence/precision.md) found 738 rounded input
+summaries. Frozen configurations rebuilt all 738 assets and 400/400
+image digests exactly. Replay now resolves the immutable case before
+execution. Four early camera repeats used rounded inputs. Keep them as
+separate variants. The edit uses [exact replacements](video/edit.md).
+A mistaken module setting also launched 200 moving comparisons, scored
+separately. No data discarded.
+
+8,175 indexed records through F12, 60 tests, exact camera and late
+activation replays. 39 edited originals, four separate variants, 351.7 s
+local cut. The 54-case local loop took 44.86 s with 12 workers, peak
+138.4 MiB each. Current 0.632 GB, peak 0.649 GB, normal room 79.368 GB
+and soft room 99.368 GB. Drive free >316 GB. .venv 0.456 GB, .local
+0.146 GB, evidence 0.019 GB and Git 0.009 GB. No cleanup. The F13a
+three matched holdouts reserve 0.177 GB together. A falling mop has
+already appeared. Test the parking rail and world-frame inclination,
+then qualify a new design on fresh samples. F14 first-third and rear
+leaf tests are running separately.
