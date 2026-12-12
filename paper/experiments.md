@@ -3652,3 +3652,19 @@ by achieved clean release, fold registration and spread. Also
 repeat the F31a center and leading stacking commands at both
 depths. Require all prior gates. No adjustment for missed grips.
 Where eligible refine at F31b settings.
+
+### F32d · 2026-12-12 · shorter steps on the home switch
+
+F32c selected 22% of nominal voltage, with a 1.652 mm worst
+premature travel on six attempts. Compare both that and the
+original 79% at 0.5 and 0.25 ms. The modeled compensator still
+runs at the integration rate, so this measures combined solver
+and loop sensitivity. Compare activation, abort, voltage, speed,
+onset, and travel independently. Require equal gate results
+and ≤0.10 mm difference in peak early displacement, 0.25 mm in
+compression and 2 mm/s at first 0.1 mm displacement. Retain the
+1 ms tests, including failures. Use the 22% cap on F32c's three
+complete stick runs at 1 ms to isolate release and carry behavior.
+Successful early seating alone cannot qualify the electrical
+loop. Require physical tracking under load and sensitivity to
+a fixed feedback period before ordering or trusting the motor.
