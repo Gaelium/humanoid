@@ -2665,3 +2665,19 @@ sections under one hand, including approach, release and retreat.
 Score the same force, mesh, loss, overlap and placement gates even
 if the attempt has an apparent full fold. All are deterministic
 diagnostics. Preserve any control that fails to repeat.
+
+### F17e · 2026-12-12 · lighten each moving brush
+
+The 25% softer spring left the peak unchanged in F17d. The 51.06 g
+moving assembly, 33.58 g brush and 17.48 g guide, cut the largest
+38017 front load below 12 N at both time steps and in all modes.
+Keep the original 5 ms simulated contact and 100 mm/s descent.
+Mechanical weight and flex under load remain unverified, especially
+with liquid retained by bristles. Repeat 38000, 38002 and 38004 at
+220 mm diameter and 38017, 38073 and 38075 at 240 mm using M, E
+and A with the lighter rails. Use all F17c gates, 1 ms. Compare
+registered nominal results at the same seeds. Record peak and
+time-average force as in F17d and both face coverages. Repeat
+F17a faults unchanged. Require all 18 ordinary cycles plus the
+same fault and retry decisions before new randomized tests.
+Missing observations and stopped cycles stay incomplete.

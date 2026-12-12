@@ -1,0 +1,102 @@
+{
+  "common": {
+    "model": "sink",
+    "design": "belt",
+    "task": "sink",
+    "start_label": "Single disc, brush insert and two V trays, valve off",
+    "lip": 0.032,
+    "descent": 0.1,
+    "cycles": 2,
+    "tray_drop": 0.032,
+    "top_gap": 0.038,
+    "valve": true,
+    "sidebar": true,
+    "dt": 0.001,
+    "inspect": true,
+    "instrument": true,
+    "variation": true,
+    "slider_scale": 0.46,
+    "brush_record": true
+  },
+  "grid": {
+    "mode": [
+      "M",
+      "E",
+      "A"
+    ]
+  },
+  "cases": [
+    {
+      "seed": 38000,
+      "radius": 0.11,
+      "thickness": 0.01,
+      "mass": 0.25,
+      "spring": 678.7784521,
+      "drag": 0.2616611,
+      "gap": 0.0042711,
+      "mu": 0.2789437,
+      "dx": -0.0013793,
+      "dy": 0.0028832
+    },
+    {
+      "seed": 38002,
+      "radius": 0.11,
+      "thickness": 0.01,
+      "mass": 0.25,
+      "spring": 651.9095808,
+      "drag": 0.2554739,
+      "gap": 0.0038443,
+      "mu": 0.1663174,
+      "dx": -0.0032023,
+      "dy": 0.0024712
+    },
+    {
+      "seed": 38004,
+      "radius": 0.11,
+      "thickness": 0.01,
+      "mass": 0.25,
+      "spring": 707.5663137,
+      "drag": 0.2964549,
+      "gap": 0.0043101,
+      "mu": 0.2935569,
+      "dx": 0.003259,
+      "dy": -0.0021585
+    },
+    {
+      "seed": 38017,
+      "radius": 0.12,
+      "thickness": 0.012,
+      "mass": 0.6,
+      "spring": 709.3727815,
+      "drag": 0.2847016,
+      "gap": 0.0036828,
+      "mu": 0.2331265,
+      "dx": -0.0037002,
+      "dy": 0.001601
+    },
+    {
+      "seed": 38073,
+      "radius": 0.12,
+      "thickness": 0.012,
+      "mass": 0.6,
+      "spring": 716.8078836,
+      "drag": 0.2933321,
+      "gap": 0.0037281,
+      "mu": 0.2744972,
+      "dx": 0.0019764,
+      "dy": 0.0014152
+    },
+    {
+      "seed": 38075,
+      "radius": 0.12,
+      "thickness": 0.012,
+      "mass": 0.6,
+      "spring": 746.3954844,
+      "drag": 0.2953464,
+      "gap": 0.0037267,
+      "mu": 0.2600351,
+      "dx": -0.0010104,
+      "dy": 0.0004579
+    }
+  ]
+}
