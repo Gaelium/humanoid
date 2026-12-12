@@ -1517,3 +1517,17 @@ head translation and stability. Report paired results with Wilson
 intervals and plot the endpoint postures alongside assisted mopping.
 Target 100/100 M and ≥95/100 A. Compare support choices using matched
 pilots, keeping the independent assisted and bare batches separate.
+
+### F14g · 2026-12-12 · terminal hinge clearance
+
+Increasing the axis to 26 and 34 mm leaves the rear edge elevated. At
+18 mm the upper vertex settles near 64 mm in the 7 × 5 section. Compare
+6, 10, 14 and 18 mm pivots at 2.85 and 2.93 rad, retaining the shorter
+unswept motion with x = 654 mm and the same 16 N pin command. At a
+150 mm radius, a 10 mm pivot and 2.93 rad yield about 51 mm of space.
+Repeat 10 and 14 mm at 2.93 with 26 N to distinguish slip from geometric
+interference. Require every original F14a criterion. Record unrounded
+p95 height and x/y spans as well as integer end coordinates for all
+new cases. Flag forces, clearance, pin, retreat and alignment separately.
+Treat these as search trials, with a separate mesh and step comparison
+required before accepting a solution.

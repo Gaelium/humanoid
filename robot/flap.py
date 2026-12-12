@@ -276,6 +276,8 @@ def solve(c,row,capture=None):
                   ("settle",np.percentile(speed,95)>.05)]:
         mon.flag(key,f)
     if parallel:
+        result.update(height95_mm=np.percentile(pts[:,2]-H,95)*1000,
+                      span_mm=np.ptp(pts[:,:2],axis=0)*1000)
         mon.flag("flat",np.percentile(pts[:,2]-H,95)>.055)
         mon.flag("footprint",np.ptp(pts[:,0])>.22 or np.ptp(pts[:,1])>.42)
     if s.press:
