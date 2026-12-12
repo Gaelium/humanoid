@@ -506,3 +506,14 @@ contact discretization, material fit and transmission dynamics
 independently. The three recorded repeats met their tolerances
 but showed small variation. Separate repeated sampling from
 hold-out counts and quantitative physical validation.
+
+### F30 and F32 recordings · effect of selection
+
+All eight [preselected comparison shots](../video/hand.md) match
+the source task measurements and event order. Three passed their
+original gates. In one early switch pass the 20 Hz overlay
+understates the peak by 0.014 mm. In the failed dish transfer,
+the last video frame precedes the abort decision by 40 ms.
+Use integration-rate records to adjudicate timing. The two
+unload examples use the earlier belt layout. The piecewise
+series drive is a separate experiment.

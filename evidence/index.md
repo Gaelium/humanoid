@@ -491,9 +491,16 @@ remote yaw pilots and the ten motor audits to F30d. Use
 tipreach 0, 7, 14 and 21 for the support comparison. Use
 packfirst 1, packraise 1 and packremote 1 for the mop conflict.
 Armfilm 2 at 10.20 s is the earlier F28 comparison only.
-New continuous repeats are listed in [packfilm](../scenes/packfilm.json).
-Their corresponding measured sources and time intervals remain
-to be checked against the footage.
+Eight [continuous repeats](../scenes/packfilm.json) are verified.
+Use the [recording manifest](packfilm.json), [attempts](runs/packfilm.0000.jsonl)
+and [timecode sheet](../video/hand.md). All eight matched the source
+measurements and flags. Seven matched the XML hash. Reconstructing
+the first pair from the two frozen revisions gave equal numeric
+values, attributes and element order. The manifest retains both
+interrupted takes in the source history via the completed IDs and
+the [frozen inputs](configs/packfilm.json). Run
+`python -m scripts.package_views --inspect` with the local sources
+to verify frames, traces and replay labels.
 
 ## F30d follow-up, F32b–i and F33 · motor assumptions
 

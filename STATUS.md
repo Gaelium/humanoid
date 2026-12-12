@@ -793,3 +793,29 @@ room 72.485 GB, soft room 92.485 GB, drive free 307.94 GB.
 .local 6.912 GB, .venv 0.456 GB, evidence 0.090 GB, Git 0.044 GB.
 No cleanup. Next eight-case film reservation 0.371 GB and next
 24 CUDA comparisons 2.051 GB.
+
+## M30 and M32 source verification · 2026-12-12
+
+The [eight continuous recordings](video/hand.md) reproduce all
+measurements and events. They include a switch press, excessive
+slip and an aborted dish transfer. No qualification change.
+The first four are software-rendered. The remaining jobs selected
+NVIDIA EGL. Two interrupted attempts remain indexed. A resumption
+displays the earlier ID and replay title. Keep both IDs visible.
+Local videos and all traces checked, 9,959 frames. Regenerated
+[the envelope plot](evidence/figures/package.svg). The wet disk
+was still touching both pads one frame before the controller stopped.
+
+F36a–b adds the F34 shaft to the separate guided cloth rig.
+A bench unit test caught a missing radian declaration in the
+standalone test only. Corrected before publishing attempts. All
+12 CPU pairs meet the cross-solver tolerances. CUDA confirmation,
+then pickup and separation remain open. F35a resumed after a
+process exit 143 at first compilation. The staged loaded-hand
+sweep, sink refinements and endpoint checks remain separate.
+
+20,898 indexed records, 176 CPU and 19 isolated checks passed.
+Storage and peak 7.637 GB, projected 9.847 GB, normal room
+72.363 GB, soft room 92.363 GB, drive free 307.81 GB.
+.local 7.031 GB, .venv 0.456 GB, evidence 0.093 GB, Git 0.045 GB.
+No cleanup. The next guarded device batch reserves 2.051 GB.

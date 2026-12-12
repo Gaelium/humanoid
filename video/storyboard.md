@@ -453,7 +453,11 @@ impulse and drift in 3–4, then overlay the 47 mm/s free-speed
 reference from [the audit](../evidence/figures/package.svg).
 Label these five shots as speed-unconstrained geometry studies.
 Keep the stick probe in 5–6 and the stopped transfer in 7 separate.
-Wait for verified capture times before cutting.
+Use the [checked in/out points](hand.md). At 57.50 s in shot 3
+keep the original replay title and add the completed attempt ID.
+Overlay the full-rate displacement, since both pads can remain in
+contact during excessive motion. Shot 7 ends before a visible
+stop. Add a caption for the controller decision at 61.99 s.
 
 ### F32b–i and F33 · slow the hand
 
