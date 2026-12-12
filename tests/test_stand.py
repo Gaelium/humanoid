@@ -43,3 +43,10 @@ class StandTest(unittest.TestCase):
         v.joint("floating").qpos[0]-=.02
         mj.mj_forward(m,v)
         np.testing.assert_array_equal(pos,v.geom("stand").xpos)
+
+    def test_heel_gap(self):
+        c=expand(json.loads((ROOT/"scenes/heel.json").read_text()))[0]
+        b,m,v,_,s=build(c)
+        self.assertEqual(m.geom("heel").bodyid[0],0)
+        gap=mj.mj_geomDistance(m,v,m.geom("heel").id,m.geom("shell").id,.1,None)
+        self.assertAlmostEqual(gap,c["heel_gap"],places=7)

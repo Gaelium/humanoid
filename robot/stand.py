@@ -71,6 +71,12 @@ class Stand:
                     return [floor.START+dx+(x-floor.START)*math.cos(yaw)-y*math.sin(yaw),
                             dy+(x-floor.START)*math.sin(yaw)+y*math.cos(yaw),z]
                 post=world(.398)
+                if "heel_gap" in self.c:
+                    back=floor.TOOLS[self.c["tool"]][5]+.011+self.c["heel_gap"]+.009
+                    center=[floor.START+dx-back*math.cos(yaw),dy-back*math.sin(yaw),.014]
+                    b.bodies.append(f"""
+                      <geom type="box" name="heel" size=".009 .021 .014" euler="0 0 {yaw}"
+                            pos="{vec(center)}" rgba=".91 .68 .19 1" friction=".45 .002 .0001"/>""")
                 b.bodies.append(f"""
                   <geom type="capsule" name="stand" size=".012" fromto="{vec(world(-.054)+world(.395))}" rgba="{GREEN}"/>
                   <geom type="box" name="post" size=".017 .017 {z/2}" pos="{vec([*post[:2],z/2])}" rgba="{DARK}"/>""")
@@ -232,6 +238,12 @@ def solve(c,row,capture=None):
     normals=[]
     wrench=np.zeros(6)
     peak_load=0.
+    heel=m.geom("heel").id if "heel_gap" in c else None
+    contact_N=0.
+    heel_time=0.
+    contact_s=None
+    pre_clearance=.20
+    shell=m.geom("shell").id
     for i in range(round(s.duration/b.dt)):
         t=i*b.dt
         if t+1e-7>=servo.next:
@@ -283,7 +295,7 @@ def solve(c,row,capture=None):
         vx,vy=v.qvel[index:index+2]
         x,y,z=head.xpos
         factor=.72+.28*min(1.,max(0.,.5+(x-floor.SEAM)/.08))
-        loading=c["resistance"]*factor/math.sqrt(vx*vx+vy*vy+.017**2)
+        loading=c["resistance"]*factor/math.sqrt(vx*vx+vy*vy+c.get("regularization",.017)**2)
         on=z<floor.NECK+c.get("rise",.004)+.012
         drag[0],drag[1]=(-loading*vx,-loading*vy) if on else (0.,0.)
         drag[5]=-c.get("steering",.12)*math.tanh(v.qvel[index+5]*12) if on else 0.
@@ -294,6 +306,20 @@ def solve(c,row,capture=None):
             row.update(outcome="fail",cause="simulation",events=["solver"],metrics=dict(instability_s=t))
             return
         pairs=mon.sample(t,n*b.dt,pairs_ok)
+        if heel is not None:
+            total=0.
+            for j,(a,g) in enumerate(pairs):
+                if heel in (a,g):
+                    mj.mj_contactForce(m,v,j,wrench)
+                    total+=wrench[0]
+            contact_N=max(contact_N,total)
+            if total>.01:
+                heel_time+=n*b.dt
+                contact_s=t if contact_s is None else contact_s
+            if s.enter<=t<s.exit:
+                pre_clearance=min(pre_clearance,mj.mj_geomDistance(m,v,shell,heel,.20,None))
+                mon.flag("snag",total>.01)
+            mon.flag("heel_load",total>30.)
         now={a for a,g in pairs if a in mon.pad and g in targets}
         touching=any((a in skids and g in ground) or (g in skids and a in ground) for a,g in pairs)
         local=np.array([pole.xmat.reshape(3,3).T@(a-h) for a,h in zip(tcp,stations)])
@@ -372,6 +398,9 @@ def solve(c,row,capture=None):
                  ("Head error","error_mm","mm",60),
                  ("Trigger travel","trigger","mm",None) if s.trigger else ("Pads touching","grip","",None)],s.phase(t))
             frames+=1
+    if heel is not None:
+        checks.update(heel_N=contact_N,heel_contact_s=heel_time,first_heel_s=contact_s,
+                      running_clearance_mm=pre_clearance*1000)
     if c.get("check_lean"):
         checks.update(pole_lean_deg=pole_lean,head_lean_deg=head_lean,posture=profiles)
     if s.probe:

@@ -1440,3 +1440,18 @@ matched paths of F14e at 18 and 26 mm hinge heights on 10 × 7.
 This includes both full creases at the same 2.5 ms step. Workload
 estimate 1,500 s per job from the 9 × 7 dense solver. Compare to the
 corresponding 7 × 5 cases and report any earlier acquisition failures.
+
+### F13g · 2026-12-12 · retaining the heavy tool
+
+The extended-travel stick can push its head out from under a support
+rail. In seed 16000 the head slid back 86 mm, so the world-angle bound
+was exceeded. The applied drag law approaches zero at zero speed,
+which could exaggerate motion when a real cleaner exhibits stiction.
+Repeat unperturbed 15 s storage at 0.004 and 0.017 m/s regularization
+on the same eight tools with rail alone or a 10 mm gap to a low stop.
+Keep the independent shift and lean gates. During M retrieval and park
+compare 5, 10 and 15 mm gaps. The backstop is a 42 mm wide, 28 mm tall
+shoe bolted to the base of the wall bracket, centered behind the head.
+Reject any working interval contact with the stop and peak contact
+over 30 N, in addition to prior gates. Do not use an unverified high
+static friction coefficient to certify parking.
