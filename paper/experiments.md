@@ -1624,3 +1624,15 @@ under 1.8 mm during the probe for margin, positive activation at
 grasp in ordinary cases and no acceptance of any misalignment. These
 short tests end before leaving the station. No floor task is scored.
 Compare peaks and inter-jaw changes for the two categories.
+
+### F13m · 2026-12-12 · let the jaws settle
+
+At the fixed 650 ms end of the 1 N probe the estimated compression
+was 4.0–7.8 mm on centered controls. A gap change of up to 3.2 mm
+on a missing button could also trigger a false acceptance. Extend
+the pre-load to 0.95 or 1.30 s at 1.00 and 1.25 N in the same 24
+cases. Retain the ≤4.0 and ≥0.9 mm compression check, every-step
+1.8 mm safety margin and decision errors including false acceptance
+on all missing buttons. Select a setting for full motion only with
+all 18 controls passing and all six inappropriate departures refused.
+Prefer the lower peak, then the shorter observation.
