@@ -1,0 +1,1090 @@
+{
+  "common": {
+    "model": "pendulum",
+    "source": "435ddbcbb91d98009b7cc06f41b0f87f5fef2b9aa2fffb853d2cd660744876a3",
+    "task": "passive",
+    "dt": 0.0005
+  },
+  "cases": [
+    {
+      "log": 2,
+      "mass": 0.21,
+      "length": 0.1,
+      "kp": 4,
+      "trajectory": "lift_and_drop",
+      "arm_mass": 0.02,
+      "fit": {
+        "inertia": 0.028236531624505654,
+        "friction": 0.1868661699204802,
+        "viscous": 0.04325203130388516,
+        "zero": -0.1
+      },
+      "design": "lag"
+    },
+    {
+      "log": 6,
+      "mass": 0.21,
+      "length": 0.1,
+      "kp": 8,
+      "trajectory": "lift_and_drop",
+      "arm_mass": 0.02,
+      "fit": {
+        "inertia": 0.028236531624505654,
+        "friction": 0.1868661699204802,
+        "viscous": 0.04325203130388516,
+        "zero": -0.1
+      },
+      "design": "lag"
+    },
+    {
+      "log": 10,
+      "mass": 0.21,
+      "length": 0.1,
+      "kp": 16,
+      "trajectory": "lift_and_drop",
+      "arm_mass": 0.02,
+      "fit": {
+        "inertia": 0.028236531624505654,
+        "friction": 0.1868661699204802,
+        "viscous": 0.04325203130388516,
+        "zero": -0.1
+      },
+      "design": "lag"
+    },
+    {
+      "log": 14,
+      "mass": 0.21,
+      "length": 0.1,
+      "kp": 32,
+      "trajectory": "lift_and_drop",
+      "arm_mass": 0.02,
+      "fit": {
+        "inertia": 0.028236531624505654,
+        "friction": 0.1868661699204802,
+        "viscous": 0.04325203130388516,
+        "zero": -0.1
+      },
+      "design": "lag"
+    },
+    {
+      "log": 18,
+      "mass": 0.61,
+      "length": 0.1,
+      "kp": 4,
+      "trajectory": "lift_and_drop",
+      "arm_mass": 0.02,
+      "fit": {
+        "inertia": 0.028236531624505654,
+        "friction": 0.1868661699204802,
+        "viscous": 0.04325203130388516,
+        "zero": -0.1
+      },
+      "design": "lag"
+    },
+    {
+      "log": 22,
+      "mass": 0.61,
+      "length": 0.1,
+      "kp": 8,
+      "trajectory": "lift_and_drop",
+      "arm_mass": 0.02,
+      "fit": {
+        "inertia": 0.028236531624505654,
+        "friction": 0.1868661699204802,
+        "viscous": 0.04325203130388516,
+        "zero": -0.1
+      },
+      "design": "lag"
+    },
+    {
+      "log": 26,
+      "mass": 0.61,
+      "length": 0.1,
+      "kp": 16,
+      "trajectory": "lift_and_drop",
+      "arm_mass": 0.02,
+      "fit": {
+        "inertia": 0.028236531624505654,
+        "friction": 0.1868661699204802,
+        "viscous": 0.04325203130388516,
+        "zero": -0.1
+      },
+      "design": "lag"
+    },
+    {
+      "log": 30,
+      "mass": 0.61,
+      "length": 0.1,
+      "kp": 32,
+      "trajectory": "lift_and_drop",
+      "arm_mass": 0.02,
+      "fit": {
+        "inertia": 0.028236531624505654,
+        "friction": 0.1868661699204802,
+        "viscous": 0.04325203130388516,
+        "zero": -0.1
+      },
+      "design": "lag"
+    },
+    {
+      "log": 34,
+      "mass": 0.41,
+      "length": 0.1,
+      "kp": 4,
+      "trajectory": "lift_and_drop",
+      "arm_mass": 0.02,
+      "fit": {
+        "inertia": 0.028236531624505654,
+        "friction": 0.1868661699204802,
+        "viscous": 0.04325203130388516,
+        "zero": -0.1
+      },
+      "design": "lag"
+    },
+    {
+      "log": 38,
+      "mass": 0.41,
+      "length": 0.1,
+      "kp": 8,
+      "trajectory": "lift_and_drop",
+      "arm_mass": 0.02,
+      "fit": {
+        "inertia": 0.028236531624505654,
+        "friction": 0.1868661699204802,
+        "viscous": 0.04325203130388516,
+        "zero": -0.1
+      },
+      "design": "lag"
+    },
+    {
+      "log": 42,
+      "mass": 0.41,
+      "length": 0.1,
+      "kp": 16,
+      "trajectory": "lift_and_drop",
+      "arm_mass": 0.02,
+      "fit": {
+        "inertia": 0.028236531624505654,
+        "friction": 0.1868661699204802,
+        "viscous": 0.04325203130388516,
+        "zero": -0.1
+      },
+      "design": "lag"
+    },
+    {
+      "log": 46,
+      "mass": 0.41,
+      "length": 0.1,
+      "kp": 32,
+      "trajectory": "lift_and_drop",
+      "arm_mass": 0.02,
+      "fit": {
+        "inertia": 0.028236531624505654,
+        "friction": 0.1868661699204802,
+        "viscous": 0.04325203130388516,
+        "zero": -0.1
+      },
+      "design": "lag"
+    },
+    {
+      "log": 50,
+      "mass": 0.21,
+      "length": 0.15,
+      "kp": 4,
+      "trajectory": "lift_and_drop",
+      "arm_mass": 0.0225,
+      "fit": {
+        "inertia": 0.028236531624505654,
+        "friction": 0.1868661699204802,
+        "viscous": 0.04325203130388516,
+        "zero": -0.1
+      },
+      "design": "lag"
+    },
+    {
+      "log": 54,
+      "mass": 0.21,
+      "length": 0.15,
+      "kp": 8,
+      "trajectory": "lift_and_drop",
+      "arm_mass": 0.0225,
+      "fit": {
+        "inertia": 0.028236531624505654,
+        "friction": 0.1868661699204802,
+        "viscous": 0.04325203130388516,
+        "zero": -0.1
+      },
+      "design": "lag"
+    },
+    {
+      "log": 58,
+      "mass": 0.21,
+      "length": 0.15,
+      "kp": 16,
+      "trajectory": "lift_and_drop",
+      "arm_mass": 0.0225,
+      "fit": {
+        "inertia": 0.028236531624505654,
+        "friction": 0.1868661699204802,
+        "viscous": 0.04325203130388516,
+        "zero": -0.1
+      },
+      "design": "lag"
+    },
+    {
+      "log": 62,
+      "mass": 0.21,
+      "length": 0.15,
+      "kp": 32,
+      "trajectory": "lift_and_drop",
+      "arm_mass": 0.0225,
+      "fit": {
+        "inertia": 0.028236531624505654,
+        "friction": 0.1868661699204802,
+        "viscous": 0.04325203130388516,
+        "zero": -0.1
+      },
+      "design": "lag"
+    },
+    {
+      "log": 66,
+      "mass": 0.41,
+      "length": 0.15,
+      "kp": 4,
+      "trajectory": "lift_and_drop",
+      "arm_mass": 0.0225,
+      "fit": {
+        "inertia": 0.028236531624505654,
+        "friction": 0.1868661699204802,
+        "viscous": 0.04325203130388516,
+        "zero": -0.1
+      },
+      "design": "lag"
+    },
+    {
+      "log": 70,
+      "mass": 0.41,
+      "length": 0.15,
+      "kp": 8,
+      "trajectory": "lift_and_drop",
+      "arm_mass": 0.0225,
+      "fit": {
+        "inertia": 0.028236531624505654,
+        "friction": 0.1868661699204802,
+        "viscous": 0.04325203130388516,
+        "zero": -0.1
+      },
+      "design": "lag"
+    },
+    {
+      "log": 74,
+      "mass": 0.41,
+      "length": 0.15,
+      "kp": 16,
+      "trajectory": "lift_and_drop",
+      "arm_mass": 0.0225,
+      "fit": {
+        "inertia": 0.028236531624505654,
+        "friction": 0.1868661699204802,
+        "viscous": 0.04325203130388516,
+        "zero": -0.1
+      },
+      "design": "lag"
+    },
+    {
+      "log": 78,
+      "mass": 0.41,
+      "length": 0.15,
+      "kp": 32,
+      "trajectory": "lift_and_drop",
+      "arm_mass": 0.0225,
+      "fit": {
+        "inertia": 0.028236531624505654,
+        "friction": 0.1868661699204802,
+        "viscous": 0.04325203130388516,
+        "zero": -0.1
+      },
+      "design": "lag"
+    },
+    {
+      "log": 82,
+      "mass": 0.61,
+      "length": 0.15,
+      "kp": 4,
+      "trajectory": "lift_and_drop",
+      "arm_mass": 0.0225,
+      "fit": {
+        "inertia": 0.028236531624505654,
+        "friction": 0.1868661699204802,
+        "viscous": 0.04325203130388516,
+        "zero": -0.1
+      },
+      "design": "lag"
+    },
+    {
+      "log": 86,
+      "mass": 0.61,
+      "length": 0.15,
+      "kp": 8,
+      "trajectory": "lift_and_drop",
+      "arm_mass": 0.0225,
+      "fit": {
+        "inertia": 0.028236531624505654,
+        "friction": 0.1868661699204802,
+        "viscous": 0.04325203130388516,
+        "zero": -0.1
+      },
+      "design": "lag"
+    },
+    {
+      "log": 90,
+      "mass": 0.61,
+      "length": 0.15,
+      "kp": 16,
+      "trajectory": "lift_and_drop",
+      "arm_mass": 0.0225,
+      "fit": {
+        "inertia": 0.028236531624505654,
+        "friction": 0.1868661699204802,
+        "viscous": 0.04325203130388516,
+        "zero": -0.1
+      },
+      "design": "lag"
+    },
+    {
+      "log": 94,
+      "mass": 0.61,
+      "length": 0.15,
+      "kp": 32,
+      "trajectory": "lift_and_drop",
+      "arm_mass": 0.0225,
+      "fit": {
+        "inertia": 0.028236531624505654,
+        "friction": 0.1868661699204802,
+        "viscous": 0.04325203130388516,
+        "zero": -0.1
+      },
+      "design": "lag"
+    },
+    {
+      "log": 2,
+      "mass": 0.21,
+      "length": 0.1,
+      "kp": 4,
+      "trajectory": "lift_and_drop",
+      "arm_mass": 0.02,
+      "fit": {
+        "inertia": 0.03063704008994865,
+        "friction": 0.17221098084706743,
+        "viscous": 0.03368794286999323,
+        "zero": 0.0
+      },
+      "design": "zero"
+    },
+    {
+      "log": 6,
+      "mass": 0.21,
+      "length": 0.1,
+      "kp": 8,
+      "trajectory": "lift_and_drop",
+      "arm_mass": 0.02,
+      "fit": {
+        "inertia": 0.03063704008994865,
+        "friction": 0.17221098084706743,
+        "viscous": 0.03368794286999323,
+        "zero": 0.0
+      },
+      "design": "zero"
+    },
+    {
+      "log": 10,
+      "mass": 0.21,
+      "length": 0.1,
+      "kp": 16,
+      "trajectory": "lift_and_drop",
+      "arm_mass": 0.02,
+      "fit": {
+        "inertia": 0.03063704008994865,
+        "friction": 0.17221098084706743,
+        "viscous": 0.03368794286999323,
+        "zero": 0.0
+      },
+      "design": "zero"
+    },
+    {
+      "log": 14,
+      "mass": 0.21,
+      "length": 0.1,
+      "kp": 32,
+      "trajectory": "lift_and_drop",
+      "arm_mass": 0.02,
+      "fit": {
+        "inertia": 0.03063704008994865,
+        "friction": 0.17221098084706743,
+        "viscous": 0.03368794286999323,
+        "zero": 0.0
+      },
+      "design": "zero"
+    },
+    {
+      "log": 18,
+      "mass": 0.61,
+      "length": 0.1,
+      "kp": 4,
+      "trajectory": "lift_and_drop",
+      "arm_mass": 0.02,
+      "fit": {
+        "inertia": 0.03063704008994865,
+        "friction": 0.17221098084706743,
+        "viscous": 0.03368794286999323,
+        "zero": 0.0
+      },
+      "design": "zero"
+    },
+    {
+      "log": 22,
+      "mass": 0.61,
+      "length": 0.1,
+      "kp": 8,
+      "trajectory": "lift_and_drop",
+      "arm_mass": 0.02,
+      "fit": {
+        "inertia": 0.03063704008994865,
+        "friction": 0.17221098084706743,
+        "viscous": 0.03368794286999323,
+        "zero": 0.0
+      },
+      "design": "zero"
+    },
+    {
+      "log": 26,
+      "mass": 0.61,
+      "length": 0.1,
+      "kp": 16,
+      "trajectory": "lift_and_drop",
+      "arm_mass": 0.02,
+      "fit": {
+        "inertia": 0.03063704008994865,
+        "friction": 0.17221098084706743,
+        "viscous": 0.03368794286999323,
+        "zero": 0.0
+      },
+      "design": "zero"
+    },
+    {
+      "log": 30,
+      "mass": 0.61,
+      "length": 0.1,
+      "kp": 32,
+      "trajectory": "lift_and_drop",
+      "arm_mass": 0.02,
+      "fit": {
+        "inertia": 0.03063704008994865,
+        "friction": 0.17221098084706743,
+        "viscous": 0.03368794286999323,
+        "zero": 0.0
+      },
+      "design": "zero"
+    },
+    {
+      "log": 34,
+      "mass": 0.41,
+      "length": 0.1,
+      "kp": 4,
+      "trajectory": "lift_and_drop",
+      "arm_mass": 0.02,
+      "fit": {
+        "inertia": 0.03063704008994865,
+        "friction": 0.17221098084706743,
+        "viscous": 0.03368794286999323,
+        "zero": 0.0
+      },
+      "design": "zero"
+    },
+    {
+      "log": 38,
+      "mass": 0.41,
+      "length": 0.1,
+      "kp": 8,
+      "trajectory": "lift_and_drop",
+      "arm_mass": 0.02,
+      "fit": {
+        "inertia": 0.03063704008994865,
+        "friction": 0.17221098084706743,
+        "viscous": 0.03368794286999323,
+        "zero": 0.0
+      },
+      "design": "zero"
+    },
+    {
+      "log": 42,
+      "mass": 0.41,
+      "length": 0.1,
+      "kp": 16,
+      "trajectory": "lift_and_drop",
+      "arm_mass": 0.02,
+      "fit": {
+        "inertia": 0.03063704008994865,
+        "friction": 0.17221098084706743,
+        "viscous": 0.03368794286999323,
+        "zero": 0.0
+      },
+      "design": "zero"
+    },
+    {
+      "log": 46,
+      "mass": 0.41,
+      "length": 0.1,
+      "kp": 32,
+      "trajectory": "lift_and_drop",
+      "arm_mass": 0.02,
+      "fit": {
+        "inertia": 0.03063704008994865,
+        "friction": 0.17221098084706743,
+        "viscous": 0.03368794286999323,
+        "zero": 0.0
+      },
+      "design": "zero"
+    },
+    {
+      "log": 50,
+      "mass": 0.21,
+      "length": 0.15,
+      "kp": 4,
+      "trajectory": "lift_and_drop",
+      "arm_mass": 0.0225,
+      "fit": {
+        "inertia": 0.03063704008994865,
+        "friction": 0.17221098084706743,
+        "viscous": 0.03368794286999323,
+        "zero": 0.0
+      },
+      "design": "zero"
+    },
+    {
+      "log": 54,
+      "mass": 0.21,
+      "length": 0.15,
+      "kp": 8,
+      "trajectory": "lift_and_drop",
+      "arm_mass": 0.0225,
+      "fit": {
+        "inertia": 0.03063704008994865,
+        "friction": 0.17221098084706743,
+        "viscous": 0.03368794286999323,
+        "zero": 0.0
+      },
+      "design": "zero"
+    },
+    {
+      "log": 58,
+      "mass": 0.21,
+      "length": 0.15,
+      "kp": 16,
+      "trajectory": "lift_and_drop",
+      "arm_mass": 0.0225,
+      "fit": {
+        "inertia": 0.03063704008994865,
+        "friction": 0.17221098084706743,
+        "viscous": 0.03368794286999323,
+        "zero": 0.0
+      },
+      "design": "zero"
+    },
+    {
+      "log": 62,
+      "mass": 0.21,
+      "length": 0.15,
+      "kp": 32,
+      "trajectory": "lift_and_drop",
+      "arm_mass": 0.0225,
+      "fit": {
+        "inertia": 0.03063704008994865,
+        "friction": 0.17221098084706743,
+        "viscous": 0.03368794286999323,
+        "zero": 0.0
+      },
+      "design": "zero"
+    },
+    {
+      "log": 66,
+      "mass": 0.41,
+      "length": 0.15,
+      "kp": 4,
+      "trajectory": "lift_and_drop",
+      "arm_mass": 0.0225,
+      "fit": {
+        "inertia": 0.03063704008994865,
+        "friction": 0.17221098084706743,
+        "viscous": 0.03368794286999323,
+        "zero": 0.0
+      },
+      "design": "zero"
+    },
+    {
+      "log": 70,
+      "mass": 0.41,
+      "length": 0.15,
+      "kp": 8,
+      "trajectory": "lift_and_drop",
+      "arm_mass": 0.0225,
+      "fit": {
+        "inertia": 0.03063704008994865,
+        "friction": 0.17221098084706743,
+        "viscous": 0.03368794286999323,
+        "zero": 0.0
+      },
+      "design": "zero"
+    },
+    {
+      "log": 74,
+      "mass": 0.41,
+      "length": 0.15,
+      "kp": 16,
+      "trajectory": "lift_and_drop",
+      "arm_mass": 0.0225,
+      "fit": {
+        "inertia": 0.03063704008994865,
+        "friction": 0.17221098084706743,
+        "viscous": 0.03368794286999323,
+        "zero": 0.0
+      },
+      "design": "zero"
+    },
+    {
+      "log": 78,
+      "mass": 0.41,
+      "length": 0.15,
+      "kp": 32,
+      "trajectory": "lift_and_drop",
+      "arm_mass": 0.0225,
+      "fit": {
+        "inertia": 0.03063704008994865,
+        "friction": 0.17221098084706743,
+        "viscous": 0.03368794286999323,
+        "zero": 0.0
+      },
+      "design": "zero"
+    },
+    {
+      "log": 82,
+      "mass": 0.61,
+      "length": 0.15,
+      "kp": 4,
+      "trajectory": "lift_and_drop",
+      "arm_mass": 0.0225,
+      "fit": {
+        "inertia": 0.03063704008994865,
+        "friction": 0.17221098084706743,
+        "viscous": 0.03368794286999323,
+        "zero": 0.0
+      },
+      "design": "zero"
+    },
+    {
+      "log": 86,
+      "mass": 0.61,
+      "length": 0.15,
+      "kp": 8,
+      "trajectory": "lift_and_drop",
+      "arm_mass": 0.0225,
+      "fit": {
+        "inertia": 0.03063704008994865,
+        "friction": 0.17221098084706743,
+        "viscous": 0.03368794286999323,
+        "zero": 0.0
+      },
+      "design": "zero"
+    },
+    {
+      "log": 90,
+      "mass": 0.61,
+      "length": 0.15,
+      "kp": 16,
+      "trajectory": "lift_and_drop",
+      "arm_mass": 0.0225,
+      "fit": {
+        "inertia": 0.03063704008994865,
+        "friction": 0.17221098084706743,
+        "viscous": 0.03368794286999323,
+        "zero": 0.0
+      },
+      "design": "zero"
+    },
+    {
+      "log": 94,
+      "mass": 0.61,
+      "length": 0.15,
+      "kp": 32,
+      "trajectory": "lift_and_drop",
+      "arm_mass": 0.0225,
+      "fit": {
+        "inertia": 0.03063704008994865,
+        "friction": 0.17221098084706743,
+        "viscous": 0.03368794286999323,
+        "zero": 0.0
+      },
+      "design": "zero"
+    },
+    {
+      "log": 2,
+      "mass": 0.21,
+      "length": 0.1,
+      "kp": 4,
+      "trajectory": "lift_and_drop",
+      "arm_mass": 0.02,
+      "fit": {
+        "inertia": 0.03267580847270467,
+        "friction": 0.1558285872609643,
+        "viscous": 0.02378990806052944,
+        "zero": 0.1
+      },
+      "design": "lead"
+    },
+    {
+      "log": 6,
+      "mass": 0.21,
+      "length": 0.1,
+      "kp": 8,
+      "trajectory": "lift_and_drop",
+      "arm_mass": 0.02,
+      "fit": {
+        "inertia": 0.03267580847270467,
+        "friction": 0.1558285872609643,
+        "viscous": 0.02378990806052944,
+        "zero": 0.1
+      },
+      "design": "lead"
+    },
+    {
+      "log": 10,
+      "mass": 0.21,
+      "length": 0.1,
+      "kp": 16,
+      "trajectory": "lift_and_drop",
+      "arm_mass": 0.02,
+      "fit": {
+        "inertia": 0.03267580847270467,
+        "friction": 0.1558285872609643,
+        "viscous": 0.02378990806052944,
+        "zero": 0.1
+      },
+      "design": "lead"
+    },
+    {
+      "log": 14,
+      "mass": 0.21,
+      "length": 0.1,
+      "kp": 32,
+      "trajectory": "lift_and_drop",
+      "arm_mass": 0.02,
+      "fit": {
+        "inertia": 0.03267580847270467,
+        "friction": 0.1558285872609643,
+        "viscous": 0.02378990806052944,
+        "zero": 0.1
+      },
+      "design": "lead"
+    },
+    {
+      "log": 18,
+      "mass": 0.61,
+      "length": 0.1,
+      "kp": 4,
+      "trajectory": "lift_and_drop",
+      "arm_mass": 0.02,
+      "fit": {
+        "inertia": 0.03267580847270467,
+        "friction": 0.1558285872609643,
+        "viscous": 0.02378990806052944,
+        "zero": 0.1
+      },
+      "design": "lead"
+    },
+    {
+      "log": 22,
+      "mass": 0.61,
+      "length": 0.1,
+      "kp": 8,
+      "trajectory": "lift_and_drop",
+      "arm_mass": 0.02,
+      "fit": {
+        "inertia": 0.03267580847270467,
+        "friction": 0.1558285872609643,
+        "viscous": 0.02378990806052944,
+        "zero": 0.1
+      },
+      "design": "lead"
+    },
+    {
+      "log": 26,
+      "mass": 0.61,
+      "length": 0.1,
+      "kp": 16,
+      "trajectory": "lift_and_drop",
+      "arm_mass": 0.02,
+      "fit": {
+        "inertia": 0.03267580847270467,
+        "friction": 0.1558285872609643,
+        "viscous": 0.02378990806052944,
+        "zero": 0.1
+      },
+      "design": "lead"
+    },
+    {
+      "log": 30,
+      "mass": 0.61,
+      "length": 0.1,
+      "kp": 32,
+      "trajectory": "lift_and_drop",
+      "arm_mass": 0.02,
+      "fit": {
+        "inertia": 0.03267580847270467,
+        "friction": 0.1558285872609643,
+        "viscous": 0.02378990806052944,
+        "zero": 0.1
+      },
+      "design": "lead"
+    },
+    {
+      "log": 34,
+      "mass": 0.41,
+      "length": 0.1,
+      "kp": 4,
+      "trajectory": "lift_and_drop",
+      "arm_mass": 0.02,
+      "fit": {
+        "inertia": 0.03267580847270467,
+        "friction": 0.1558285872609643,
+        "viscous": 0.02378990806052944,
+        "zero": 0.1
+      },
+      "design": "lead"
+    },
+    {
+      "log": 38,
+      "mass": 0.41,
+      "length": 0.1,
+      "kp": 8,
+      "trajectory": "lift_and_drop",
+      "arm_mass": 0.02,
+      "fit": {
+        "inertia": 0.03267580847270467,
+        "friction": 0.1558285872609643,
+        "viscous": 0.02378990806052944,
+        "zero": 0.1
+      },
+      "design": "lead"
+    },
+    {
+      "log": 42,
+      "mass": 0.41,
+      "length": 0.1,
+      "kp": 16,
+      "trajectory": "lift_and_drop",
+      "arm_mass": 0.02,
+      "fit": {
+        "inertia": 0.03267580847270467,
+        "friction": 0.1558285872609643,
+        "viscous": 0.02378990806052944,
+        "zero": 0.1
+      },
+      "design": "lead"
+    },
+    {
+      "log": 46,
+      "mass": 0.41,
+      "length": 0.1,
+      "kp": 32,
+      "trajectory": "lift_and_drop",
+      "arm_mass": 0.02,
+      "fit": {
+        "inertia": 0.03267580847270467,
+        "friction": 0.1558285872609643,
+        "viscous": 0.02378990806052944,
+        "zero": 0.1
+      },
+      "design": "lead"
+    },
+    {
+      "log": 50,
+      "mass": 0.21,
+      "length": 0.15,
+      "kp": 4,
+      "trajectory": "lift_and_drop",
+      "arm_mass": 0.0225,
+      "fit": {
+        "inertia": 0.03267580847270467,
+        "friction": 0.1558285872609643,
+        "viscous": 0.02378990806052944,
+        "zero": 0.1
+      },
+      "design": "lead"
+    },
+    {
+      "log": 54,
+      "mass": 0.21,
+      "length": 0.15,
+      "kp": 8,
+      "trajectory": "lift_and_drop",
+      "arm_mass": 0.0225,
+      "fit": {
+        "inertia": 0.03267580847270467,
+        "friction": 0.1558285872609643,
+        "viscous": 0.02378990806052944,
+        "zero": 0.1
+      },
+      "design": "lead"
+    },
+    {
+      "log": 58,
+      "mass": 0.21,
+      "length": 0.15,
+      "kp": 16,
+      "trajectory": "lift_and_drop",
+      "arm_mass": 0.0225,
+      "fit": {
+        "inertia": 0.03267580847270467,
+        "friction": 0.1558285872609643,
+        "viscous": 0.02378990806052944,
+        "zero": 0.1
+      },
+      "design": "lead"
+    },
+    {
+      "log": 62,
+      "mass": 0.21,
+      "length": 0.15,
+      "kp": 32,
+      "trajectory": "lift_and_drop",
+      "arm_mass": 0.0225,
+      "fit": {
+        "inertia": 0.03267580847270467,
+        "friction": 0.1558285872609643,
+        "viscous": 0.02378990806052944,
+        "zero": 0.1
+      },
+      "design": "lead"
+    },
+    {
+      "log": 66,
+      "mass": 0.41,
+      "length": 0.15,
+      "kp": 4,
+      "trajectory": "lift_and_drop",
+      "arm_mass": 0.0225,
+      "fit": {
+        "inertia": 0.03267580847270467,
+        "friction": 0.1558285872609643,
+        "viscous": 0.02378990806052944,
+        "zero": 0.1
+      },
+      "design": "lead"
+    },
+    {
+      "log": 70,
+      "mass": 0.41,
+      "length": 0.15,
+      "kp": 8,
+      "trajectory": "lift_and_drop",
+      "arm_mass": 0.0225,
+      "fit": {
+        "inertia": 0.03267580847270467,
+        "friction": 0.1558285872609643,
+        "viscous": 0.02378990806052944,
+        "zero": 0.1
+      },
+      "design": "lead"
+    },
+    {
+      "log": 74,
+      "mass": 0.41,
+      "length": 0.15,
+      "kp": 16,
+      "trajectory": "lift_and_drop",
+      "arm_mass": 0.0225,
+      "fit": {
+        "inertia": 0.03267580847270467,
+        "friction": 0.1558285872609643,
+        "viscous": 0.02378990806052944,
+        "zero": 0.1
+      },
+      "design": "lead"
+    },
+    {
+      "log": 78,
+      "mass": 0.41,
+      "length": 0.15,
+      "kp": 32,
+      "trajectory": "lift_and_drop",
+      "arm_mass": 0.0225,
+      "fit": {
+        "inertia": 0.03267580847270467,
+        "friction": 0.1558285872609643,
+        "viscous": 0.02378990806052944,
+        "zero": 0.1
+      },
+      "design": "lead"
+    },
+    {
+      "log": 82,
+      "mass": 0.61,
+      "length": 0.15,
+      "kp": 4,
+      "trajectory": "lift_and_drop",
+      "arm_mass": 0.0225,
+      "fit": {
+        "inertia": 0.03267580847270467,
+        "friction": 0.1558285872609643,
+        "viscous": 0.02378990806052944,
+        "zero": 0.1
+      },
+      "design": "lead"
+    },
+    {
+      "log": 86,
+      "mass": 0.61,
+      "length": 0.15,
+      "kp": 8,
+      "trajectory": "lift_and_drop",
+      "arm_mass": 0.0225,
+      "fit": {
+        "inertia": 0.03267580847270467,
+        "friction": 0.1558285872609643,
+        "viscous": 0.02378990806052944,
+        "zero": 0.1
+      },
+      "design": "lead"
+    },
+    {
+      "log": 90,
+      "mass": 0.61,
+      "length": 0.15,
+      "kp": 16,
+      "trajectory": "lift_and_drop",
+      "arm_mass": 0.0225,
+      "fit": {
+        "inertia": 0.03267580847270467,
+        "friction": 0.1558285872609643,
+        "viscous": 0.02378990806052944,
+        "zero": 0.1
+      },
+      "design": "lead"
+    },
+    {
+      "log": 94,
+      "mass": 0.61,
+      "length": 0.15,
+      "kp": 32,
+      "trajectory": "lift_and_drop",
+      "arm_mass": 0.0225,
+      "fit": {
+        "inertia": 0.03267580847270467,
+        "friction": 0.1558285872609643,
+        "viscous": 0.02378990806052944,
+        "zero": 0.1
+      },
+      "design": "lead"
+    }
+  ]
+}

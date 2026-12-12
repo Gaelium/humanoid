@@ -3765,3 +3765,65 @@ minimum spatial clearance (≤1 mm), RMS and peak normal effort
 and all prior gates. Use 200 Hz contact sampling as in F32f.
 Require paired completion. Keep coarse failures even where the
 two finer trials agree. This remains a low-inertia diagnostic.
+
+## F33 · 2026-12-12 · pendulum test of the motor assumption
+
+Use the [Feetech 12 V measurements](https://github.com/T-K-233/bam/releases/tag/sts3215-12v-bam-data-v1)
+and [BAM identification reference](https://bam.readthedocs.io/en/latest/usage/actuators.html).
+This is one third-party servo and apparatus, firmware 3.10,
+with four gains and measured encoder angles. The installed
+part may differ. Keep the archive local. Check SHA-256, log
+count and SI units. Reference individual logs by zero-based order
+of sorted JSON paths. Do not infer fit from the all-zero load
+channel. The published M1 and M6 parameters already used these
+data. The tests are reproduction and sensitivity checks. Basic
+ranges and final drop angles were inspected during protocol design.
+
+### F33a · with power disabled
+
+Use all 24 lift-and-drop logs. Take only the first unpowered
+state as the initial condition and model gravity, arm inertia,
+dry and viscous friction through the last observation. Assume
+a uniform rod at the stated length with point tip mass. Compare
+the M1 constant-friction fit, the M6 load-dependent fit and an
+ablation that keeps M1 except for replacing its apparent inertia
+with the F32 value of 8 × 10⁻⁶ kg m², from two 40 g sliders at
+10 mm radius. This isolates inertia, a rod and tip remain present.
+Score unsigned 100 ms motion error and full-trajectory angle MAE,
+peak speed, final angle and identity of a drop (>0.1 rad travel).
+Classify any >0.05 rad MAE or 100 ms error or wrong drop decision
+as a failed model comparison. The 0.05 rad threshold maps to
+0.5 mm at the proposed rack. It is already too coarse for switch
+qualification. Use 0.5 ms steps. Repeat all at 0.25 ms and require
+unchanged decisions and MAE within 0.005 rad. Show time traces and
+errors by load. No forced state after initialization.
+
+### F33b · powered tracking
+
+Use all 97 logs including unloaded, low gain and disabled intervals.
+Compare M1 and M6 with the published maximum internal target speed,
+duty limit, delay, gain and offset parameters. Hold the most
+recently issued measured target until superseded. Use nominal
+12 V throughout, initialize from the first observation and update
+control, angular inertia and friction on a 0.5 ms grid. Also repeat
+at 0.25 ms for the no-load trajectory and all 0.61 kg starts at
+gain 32. Require ≤0.05 rad MAE, ≤0.10 rad p95 error, ≤0.5 rad/s
+difference between observed and predicted peak speed and the same
+refinement gate as F33a. Report duty and equivalent effort beyond
+catalogue stall separately. Fitted constants on a bench can imply
+unphysical static extrapolations. Do not use those to increase
+allowable torque or current for the robot.
+
+### F33c · inertia check independent of the powered fit
+
+Use 100 mm logs only to infer apparent inertia, constant and viscous
+friction from unpowered gravitational motion. Regress the integrated
+angular equation on 120 ms windows every 30 ms, using a raised
+cosine with zero value and slope at both ends. Include windows with
+at least 0.05 rad forward travel before the first turning point.
+Use angle only, nonnegative bounded least squares, and gravity offsets
+of −0.10, 0 and +0.10 rad. Report usable windows and residual torque.
+Evaluate the three inferred plants on all 150 mm unpowered sequences
+using F33a gates. Compare to 100 mm trajectories as training diagnostics.
+The split is exploratory. Assess whether any inferred inertia approaches
+the old slider surrogate. No motor purchase or actuation.

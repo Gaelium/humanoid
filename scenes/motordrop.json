@@ -1,0 +1,212 @@
+{
+  "common": {
+    "model": "pendulum",
+    "source": "435ddbcbb91d98009b7cc06f41b0f87f5fef2b9aa2fffb853d2cd660744876a3",
+    "task": "passive"
+  },
+  "cases": [
+    {
+      "log": 2,
+      "mass": 0.21,
+      "length": 0.1,
+      "kp": 4,
+      "trajectory": "lift_and_drop",
+      "arm_mass": 0.02
+    },
+    {
+      "log": 6,
+      "mass": 0.21,
+      "length": 0.1,
+      "kp": 8,
+      "trajectory": "lift_and_drop",
+      "arm_mass": 0.02
+    },
+    {
+      "log": 10,
+      "mass": 0.21,
+      "length": 0.1,
+      "kp": 16,
+      "trajectory": "lift_and_drop",
+      "arm_mass": 0.02
+    },
+    {
+      "log": 14,
+      "mass": 0.21,
+      "length": 0.1,
+      "kp": 32,
+      "trajectory": "lift_and_drop",
+      "arm_mass": 0.02
+    },
+    {
+      "log": 18,
+      "mass": 0.61,
+      "length": 0.1,
+      "kp": 4,
+      "trajectory": "lift_and_drop",
+      "arm_mass": 0.02
+    },
+    {
+      "log": 22,
+      "mass": 0.61,
+      "length": 0.1,
+      "kp": 8,
+      "trajectory": "lift_and_drop",
+      "arm_mass": 0.02
+    },
+    {
+      "log": 26,
+      "mass": 0.61,
+      "length": 0.1,
+      "kp": 16,
+      "trajectory": "lift_and_drop",
+      "arm_mass": 0.02
+    },
+    {
+      "log": 30,
+      "mass": 0.61,
+      "length": 0.1,
+      "kp": 32,
+      "trajectory": "lift_and_drop",
+      "arm_mass": 0.02
+    },
+    {
+      "log": 34,
+      "mass": 0.41,
+      "length": 0.1,
+      "kp": 4,
+      "trajectory": "lift_and_drop",
+      "arm_mass": 0.02
+    },
+    {
+      "log": 38,
+      "mass": 0.41,
+      "length": 0.1,
+      "kp": 8,
+      "trajectory": "lift_and_drop",
+      "arm_mass": 0.02
+    },
+    {
+      "log": 42,
+      "mass": 0.41,
+      "length": 0.1,
+      "kp": 16,
+      "trajectory": "lift_and_drop",
+      "arm_mass": 0.02
+    },
+    {
+      "log": 46,
+      "mass": 0.41,
+      "length": 0.1,
+      "kp": 32,
+      "trajectory": "lift_and_drop",
+      "arm_mass": 0.02
+    },
+    {
+      "log": 50,
+      "mass": 0.21,
+      "length": 0.15,
+      "kp": 4,
+      "trajectory": "lift_and_drop",
+      "arm_mass": 0.0225
+    },
+    {
+      "log": 54,
+      "mass": 0.21,
+      "length": 0.15,
+      "kp": 8,
+      "trajectory": "lift_and_drop",
+      "arm_mass": 0.0225
+    },
+    {
+      "log": 58,
+      "mass": 0.21,
+      "length": 0.15,
+      "kp": 16,
+      "trajectory": "lift_and_drop",
+      "arm_mass": 0.0225
+    },
+    {
+      "log": 62,
+      "mass": 0.21,
+      "length": 0.15,
+      "kp": 32,
+      "trajectory": "lift_and_drop",
+      "arm_mass": 0.0225
+    },
+    {
+      "log": 66,
+      "mass": 0.41,
+      "length": 0.15,
+      "kp": 4,
+      "trajectory": "lift_and_drop",
+      "arm_mass": 0.0225
+    },
+    {
+      "log": 70,
+      "mass": 0.41,
+      "length": 0.15,
+      "kp": 8,
+      "trajectory": "lift_and_drop",
+      "arm_mass": 0.0225
+    },
+    {
+      "log": 74,
+      "mass": 0.41,
+      "length": 0.15,
+      "kp": 16,
+      "trajectory": "lift_and_drop",
+      "arm_mass": 0.0225
+    },
+    {
+      "log": 78,
+      "mass": 0.41,
+      "length": 0.15,
+      "kp": 32,
+      "trajectory": "lift_and_drop",
+      "arm_mass": 0.0225
+    },
+    {
+      "log": 82,
+      "mass": 0.61,
+      "length": 0.15,
+      "kp": 4,
+      "trajectory": "lift_and_drop",
+      "arm_mass": 0.0225
+    },
+    {
+      "log": 86,
+      "mass": 0.61,
+      "length": 0.15,
+      "kp": 8,
+      "trajectory": "lift_and_drop",
+      "arm_mass": 0.0225
+    },
+    {
+      "log": 90,
+      "mass": 0.61,
+      "length": 0.15,
+      "kp": 16,
+      "trajectory": "lift_and_drop",
+      "arm_mass": 0.0225
+    },
+    {
+      "log": 94,
+      "mass": 0.61,
+      "length": 0.15,
+      "kp": 32,
+      "trajectory": "lift_and_drop",
+      "arm_mass": 0.0225
+    }
+  ],
+  "grid": {
+    "design": [
+      "light",
+      "m1",
+      "m6"
+    ],
+    "dt": [
+      0.0005,
+      0.00025
+    ]
+  }
+}
