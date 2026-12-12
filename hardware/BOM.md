@@ -1,26 +1,34 @@
 # One-build cost · 2026-12-12 USD
 
 Planning estimates for US delivery. No purchases, binding quotes or stock reservations.
-The belt build is the working choice. CAN replaces all four horizontal drives.
+The belt build with added spring brakes is the working choice. CAN replaces all four horizontal drives.
 
-| Cost | Belt | CAN |
-|---|---:|---:|
-| Arms | $850.26 | $1,180.82 |
-| Lift | $321.70 | $321.70 |
-| Base | $225.24 | $225.24 |
-| Frame | $192.00 | $192.00 |
-| Power | $283.99 | $283.99 |
-| Safety | $126.00 | $126.00 |
-| Control | $123.30 | $105.30 |
-| Fixtures | $59.00 | $59.00 |
-| Subtotal | $2,181.49 | $2,494.05 |
-| Tax | $174.52 | $199.52 |
-| Freight | $125.00 | $125.00 |
-| Total | $2,481.01 | $2,818.57 |
-| Of subtotal, estimated lines | $1,138.00 | $924.00 |
-| Adverse estimate | $2,863.27 | $3,143.05 |
+| Cost | Belt with US stock | Same belt design, pooled import | CAN |
+|---|---:|---:|---:|
+| Arms | $850.26 | $809.26 | $1,180.82 |
+| Lift | $321.70 | $321.70 | $321.70 |
+| Base | $225.24 | $194.26 | $225.24 |
+| Frame | $192.00 | $192.00 | $192.00 |
+| Power | $283.99 | $283.99 | $283.99 |
+| Safety | $184.36 | $184.36 | $184.36 |
+| Control | $123.30 | $123.30 | $105.30 |
+| Fixtures | $59.00 | $59.00 | $59.00 |
+| Subtotal | $2,239.85 | $2,167.87 | $2,552.41 |
+| Tax | $179.19 | $173.43 | $204.19 |
+| Freight | $125.00 | $150.00 | $125.00 |
+| Total | $2,544.04 | $2,491.30 | $2,881.60 |
+| Of subtotal, estimated lines | $1,170.00 | $1,170.00 | $956.00 |
+| Adverse estimate | $2,934.94 | $2,882.20 | $3,214.72 |
 
-CAN adds $337.56 delivered. The belt option has $18.99 nominal room.
+CAN adds $337.56 delivered. The US-stock belt case exceeds target by $44.04.
+Adding the [holding hardware](../design/stops.md) to the $2,481.01 R1 estimate costs
+$63.03 delivered. Do not drop these functions to save money.
+Both belt columns specify the same parts. The second substitutes the supplier’s direct
+five-unit prices of $14.09 for six 23HE30 motors and $19.02 for eight DM542Ts.
+Allow $150 pooled shipping and duties. It fits only up to $158.70
+combined freight and duties with all other inputs fixed. The first column uses $125.
+Neither allowance is quoted. A higher landed price would erase the savings.
+
 Freight includes a pooled import/warehouse allowance. Tax is an assumed 8% on merchandise.
 The adverse column calculation adds 25% to unquoted estimates and $75 to freight before
 applying merchandise tax. It is a scenario, not a confidence interval. No allowance
@@ -71,6 +79,14 @@ does not constitute a supplier quote. Recalculate with `python -m scripts.bom`.
 | [Dock saddles passive mop spring removable stops and markings](https://www.mcmaster.com/) | 1 | $21.00 | $21.00 | estimate | printer plus stock |
 | [Separate food and floor sleeves brush scrubber drip tray rack hooks edge bevel and folding mat](https://www.homedepot.com/) | 1 | $38.00 | $38.00 | estimate | local supply |
 | [1.8 kg captive steel counterweight guard sheave and rated secondary cable per lift](https://www.mcmaster.com/) | 2 | $22.00 | $44.00 | estimate | local steel and hardware |
+
+### Added spring brakes
+
+| Item | Qty | Each | Extended | Basis | Availability |
+|---|---:|---:|---:|---|---|
+| [Baomain BM-P25-20 DC 24 V holding electromagnet for manual release latches](https://baomain.com/products/bm-p-25-20) | 4 | $6.59 | $26.36 | listing family price | 92 shown family verify 24 V price and thermal duty |
+| [Spring applied tire shoe and arm with armature spring pad switch and pivot per wheel](https://www.mcmaster.com/) | 2 | $7.00 | $14.00 | estimate | shop-built from stock requires jig test |
+| [Pitch holding caliper with two friction faces spring armature position switch and pivot per wrist](https://www.mcmaster.com/) | 2 | $9.00 | $18.00 | estimate | shop-built from stock requires jig test |
 
 ### Belt only
 

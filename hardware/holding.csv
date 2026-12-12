@@ -1,0 +1,4 @@
+group,component,quantity,unit_usd,price_basis,availability,source
+safety,Baomain BM-P25-20 DC 24 V holding electromagnet for manual release latches,4,6.59,listing family price,92 shown family verify 24 V price and thermal duty,https://baomain.com/products/bm-p-25-20
+safety,Spring applied tire shoe and arm with armature spring pad switch and pivot per wheel,2,7.00,estimate,shop-built from stock requires jig test,https://www.mcmaster.com/
+safety,Pitch holding caliper with two friction faces spring armature position switch and pivot per wrist,2,9.00,estimate,shop-built from stock requires jig test,https://www.mcmaster.com/

@@ -38,15 +38,37 @@ def make():
     standard = read("parts.csv")
     extra = read("belt.csv")
     assert "DM-J4340P" in standard[0]["component"]
-    can, belt = breakdown(standard),breakdown(standard[1:]+extra)
+    brakes=read("holding.csv")
+    hardware = standard[1:]+extra+brakes
+    can,belt = breakdown(standard+brakes),breakdown(hardware)
+    r1=breakdown(standard[1:]+extra)
+    direct=[]
+    for r in hardware:
+        amount=r["unit_usd"]
+        if "23HE30-2804S" in r["component"]:
+            amount="14.09"
+        if "DM542T" in r["component"]:
+            amount="19.02"
+        direct.append(dict(r,unit_usd=amount))
+    pooled=breakdown(direct,shipping=D("150"))
+    assert sum(int(r["quantity"]) for r in direct if r["unit_usd"]=="14.09")==6
+    assert sum(int(r["quantity"]) for r in direct if r["unit_usd"]=="19.02")==8
     lines = ["# One-build cost · 2026-12-12 USD", "",
              "Planning estimates for US delivery. No purchases, binding quotes or stock reservations.",
-             "The belt build is the working choice. CAN replaces all four horizontal drives.",
-             "", "| Cost | Belt | CAN |","|---|---:|---:|"]
+             "The belt build with added spring brakes is the working choice. CAN replaces all four horizontal drives.",
+             "", "| Cost | Belt with US stock | Same belt design, pooled import | CAN |","|---|---:|---:|---:|"]
     for key in belt:
         label = {"estimated_lines":"Of subtotal, estimated lines","high":"Adverse estimate"}.get(key,key.title())
-        lines.append(f"| {label} | {usd(belt[key])} | {usd(can[key])} |")
-    lines += ["", f"CAN adds {usd(can['total']-belt['total'])} delivered. The belt option has {usd(2500-belt['total'])} nominal room.",
+        lines.append(f"| {label} | {usd(belt[key])} | {usd(pooled[key])} | {usd(can[key])} |")
+    lines += ["", f"CAN adds {usd(can['total']-belt['total'])} delivered. The US-stock belt case exceeds target by {usd(belt['total']-2500)}.",
+              f"Adding the [holding hardware](../design/stops.md) to the {usd(r1['total'])} R1 estimate costs",
+              f"{usd(belt['total']-r1['total'])} delivered. Do not drop these functions to save money.",
+              "Both belt columns specify the same parts. The second substitutes the supplier’s direct",
+              "five-unit prices of $14.09 for six 23HE30 motors and $19.02 for eight DM542Ts.",
+              f"Allow $150 pooled shipping and duties. It fits only up to {usd(2500-pooled['total']+pooled['freight'])}",
+              "combined freight and duties with all other inputs fixed. The first column uses $125.",
+              "Neither allowance is quoted. A higher landed price would erase the savings.",
+              "",
               "Freight includes a pooled import/warehouse allowance. Tax is an assumed 8% on merchandise.",
               "The adverse column calculation adds 25% to unquoted estimates and $75 to freight before",
               "applying merchandise tax. It is a scenario, not a confidence interval. No allowance",
@@ -57,7 +79,7 @@ def make():
               "Catalog references for estimates identify sourcing channels only. Verify exact fit, pack count,",
               "stock, freight, duties and DC ratings before release. A search or distributor family link",
               "does not constitute a supplier quote. Recalculate with `python -m scripts.bom`.", ""]
-    for title, rows in (("Shared parts",standard[1:]),("Belt only",extra),("CAN only",standard[:1])):
+    for title, rows in (("Shared parts",standard[1:]),("Added spring brakes",brakes),("Belt only",extra),("CAN only",standard[:1])):
         lines += [f"### {title}","","| Item | Qty | Each | Extended | Basis | Availability |",
                   "|---|---:|---:|---:|---|---|"]
         for r in rows:
@@ -75,7 +97,7 @@ def make():
               "equipment have no quote. Safety functions for the proposed supervised prototype",
               "remain in the base subtotal. No consumer deployment is assumed.",""]
     (H/"BOM.md").write_text("\n".join(lines))
-    print("Belt",usd(belt["total"]),"CAN",usd(can["total"]))
+    print("Belt",usd(belt["total"]),"Pooled",usd(pooled["total"]),"CAN",usd(can["total"]))
 
 
 if __name__ == "__main__":

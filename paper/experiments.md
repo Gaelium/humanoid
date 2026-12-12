@@ -705,3 +705,67 @@ while the drive ramps toward zero until t + 80 ms. Assert both signals
 at every sample. Repeat the entire fault set at 200 Hz and 40 s
 availability on additional fresh seeds. Confirm the brake signal precedes
 inhibit on stale traffic. A hard trip removes both signals together.
+
+### F6i · 2026-12-12, sweep sensitivity
+
+Both open-finger lay-down cases passed the 9 × 7, 1 ms screen. Freeze
+the first (1.35 rad near release, x = 775 mm). Test 7 × 5 at 2.5 ms
+and 9 × 7 at 1 ms with centered and opposite ±5 mm x/y offsets, plus
+11 × 9 at 1 ms, 9 × 7 at 0.5 ms and 7 × 5 at 1 ms nominal. Include all
+trials even when the solver fails. Show the matched raised-edge case and
+the first matched sweep, both at 9 × 7 and 1 ms. Retain 20 Hz diagnostics.
+A half-fold is one complete fold, short of a complete laundry chore.
+
+## F8a · 2026-12-12, door and lower rack manipulation
+
+Kitchen poses use a compact 494 mm wide panel with hinge at (876, −165,
+205) mm, moving length 578 mm. Test a free, counterbalanced door with
+a closing detent and a free lower basket sliding on a constrained rail.
+The panel and basket are driven only by contact, gravity and passive
+loads. Score stock front handle and removable outboard sleeve separately.
+Keep the costed arm, physical pinches and wheel support. Bare rail diameter
+28 mm, handle offset 75 mm, mass 6 kg, hinge return 10 N m/rad,
+friction 0.65 N m and damping 2.2 N m s/rad. Vary latch equivalent pull
+8/16/24 N, nominal and adverse return spring, basket drag 4/8/16 N.
+Open and close in independent resets, then test the sequence. A sleeve
+start needs manual installation and side clearance. A door already open
+for the rack subtask is a separate partial start.
+
+Require acquisition on both sides, release, retreat by ≥60 mm, no missing
+pad for 80 ms in transport, no >15 mm rail-center drift and no unintended
+robot collision. Require final door within 3 degrees of target, within
+1 degree for latch capture on close, ≤0.1 rad/s residual angular speed,
+rack within 8 mm of its intended limit and ≤20 mm/s. Require ≤0.50 rad/s
+during door travel and ≤0.25 m/s on the rack. Keep speed, load, stability
+and slip gates. Inspect peak wrist load and mechanism play. No extrapolation
+to a different appliance or real latch. Show the hinge, rail and clearance
+above the base with a close-up on the pinched rail.
+
+### F8b · 2026-12-12, spring and rack drag sensitivity
+
+Stock opening stopped near 75° on palm interference, and closing starts
+overlap the chassis. The extension passed six direction/latch cases.
+Vary spring return between 8, 10, 12 and 14 N m/rad, and use the three
+latch loads for both directions. A door that cannot stay open fails
+regardless of grip. The rack missed by 8.056 mm at 16 N drag. Add 3 mm
+to the commanded pull near the end, retaining actual slide stops and
+8 mm gate. Compare 4, 8, 16 and 22 N in both directions with no change
+to the push. Keep clearance and force limits and inspect any rise in
+release speed. Only use a compatible return spring in the continuous
+cycle. The extension represents a one-time manual fit to the door.
+
+### F8c · 2026-12-12, sequence without resets
+
+Start with door closed, one plate in its source, hands free. Use the
+assisted outboard grip for the door and bare bar for the lower basket.
+Open, pull, acquire a free plate, transfer, release, return the rack,
+close the door and retreat, with the same objects in one uninterrupted
+physics model. Test load and unload as separate complete cycles with a
+250 g disc before repeating at 600 g. Check 0.15/0.30 wet friction and
+4/8/16 N rack resistance. Keep the F4 and F8 acquisition, retention,
+impact, load, endpoint, clearance and motion gates. Also require the
+dish to remain upright and seated after door closure. The left arm must
+be physically present and under control. Bottom tray at 850 mm is
+shifted 31 mm farther forward in x to clear a 50 mm advance of the base.
+Report door, rack, transfer, return and final state separately. This
+is one item and a prepared docking pose. No fragile physical test.

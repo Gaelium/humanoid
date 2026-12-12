@@ -1,0 +1,4 @@
+{
+ "common":{"design":"belt","model":"appliance","mode":"M","start_label":"Separate door trial"},
+ "grid":{"task":["dooropen","doorclose"],"extension":[false,true],"latch":[8,16,24]}
+}

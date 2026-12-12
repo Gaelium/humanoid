@@ -1,0 +1,60 @@
+{
+  "batch": "sequence",
+  "code_sha256": "aeb30ad2865257850b1b02bc3e1b689c648fa17ba56257fccb94973883a011fd",
+  "environment": {
+    "lock": "2dc477df532886c63efe9698d10e840c9a8512123063e69a06f7919c71590c9c",
+    "mujoco": "3.3.7",
+    "numpy": "2.2.6",
+    "platform": "x86_64",
+    "python": "3.10.12"
+  },
+  "grid_order": [
+    "task",
+    "descent",
+    "brake_ms"
+  ],
+  "revision": "519e37dc3f25c5b918e2296b0dd42b31a507a4ae",
+  "schema": 2,
+  "settings": {
+    "cases": [
+      {
+        "wheel": 2.2
+      },
+      {
+        "wheel": 9.52
+      }
+    ],
+    "common": {
+      "brake": 120,
+      "brake_ms": 30,
+      "descent": 0.12,
+      "design": "belt",
+      "firm": true,
+      "load": 0.6,
+      "mode": "E",
+      "model": "stop",
+      "ordered": true,
+      "speed": 0.18,
+      "swing": true,
+      "task": "hardstop",
+      "tire": 0.3,
+      "wheel": 2.2,
+      "wrist": 2.2
+    },
+    "grid": {
+      "brake_ms": [
+        30,
+        45,
+        70
+      ],
+      "descent": [
+        0.06,
+        0.12
+      ],
+      "task": [
+        "hardstop",
+        "linkstop"
+      ]
+    }
+  }
+}

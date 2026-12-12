@@ -17,4 +17,4 @@ separate from bare tools. A stop, rescue or partial sequence is incomplete.
 | Pants spread, align legs, folds, stack | pending | pending | pending | none |
 | Separate and spread crumpled articles and mixed piles | pending | pending | pending | none |
 | Home navigation, storage, transitions, snag avoidance | pending | pending | pending | none |
-| Communications, overload, lift fault and protective stop | pending | pending | pending | none |
+| Communications, overload, lift fault and protective stop | [F7](../evidence/stop.md) delay and single-brake failures remain | [Host fault gate](../evidence/link.md) tested, no MCU timing | pending | none |

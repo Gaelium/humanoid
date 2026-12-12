@@ -1,0 +1,66 @@
+{
+  "common": {},
+  "cases": [
+    {
+      "bar": false,
+      "cloth_contact": 0.006,
+      "contact": 0.006,
+      "design": "belt",
+      "dt": 0.001,
+      "early": true,
+      "inset": 0.002,
+      "iterations": 12,
+      "mesh": [
+        9,
+        7
+      ],
+      "mode": "M",
+      "model": "cloth",
+      "pitch": 1.62,
+      "probe": true,
+      "release": 0.104,
+      "rotate": true,
+      "seed": 0,
+      "slot": true,
+      "squeeze": 4.5,
+      "start_label": "Flat towel, open hands",
+      "target_x": 0.745,
+      "task": "towel",
+      "tempo": 1.08,
+      "young": 55000,
+      "source_id": "retimefold-0003-0202ddba"
+    },
+    {
+      "bar": false,
+      "cloth_contact": 0.006,
+      "contact": 0.006,
+      "design": "belt",
+      "dt": 0.001,
+      "early": true,
+      "final_pitch": 1.35,
+      "final_x": 0.775,
+      "inset": 0.002,
+      "iterations": 12,
+      "laydown": "sweep",
+      "mesh": [
+        9,
+        7
+      ],
+      "mode": "M",
+      "model": "cloth",
+      "pitch": 1.62,
+      "probe": true,
+      "release": 0.104,
+      "rotate": true,
+      "seed": 0,
+      "slot": true,
+      "squeeze": 4.5,
+      "start_label": "Flat towel, open hands",
+      "target_x": 0.745,
+      "task": "towel",
+      "tempo": 1.08,
+      "young": 55000,
+      "source_id": "laydown-0002-c2de9fd2"
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "common": {
+    "design": "belt",
+    "model": "appliance",
+    "mode": "M",
+    "start_label": "Open door, empty basket",
+    "extra": 0.003
+  },
+  "grid": {
+    "task": [
+      "rackout",
+      "rackin"
+    ],
+    "drag": [
+      4,
+      8,
+      16,
+      22
+    ]
+  }
+}

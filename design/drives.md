@@ -62,3 +62,7 @@ feedback term in F3a uses a known fraction of an external wrench and serves
 only as a diagnostic. Drive-internal joint feedback remains ideal aside from
 play, home offsets and the modeled dynamics. Neither test demonstrates
 dropping a plate safely or actual camera precision.
+
+R1.1 adds the [spring-applied retention concept](stops.md) after the
+unpowered swing and coast tests. The original $2,481 number excludes it.
+The [current one-build estimate](../hardware/BOM.md) includes it.
