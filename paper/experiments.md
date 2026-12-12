@@ -3566,3 +3566,34 @@ continuous output. Check travel ≤54 mm per side for the shorter
 guide proposal. Retain the original 60 mm physical stop in the
 audit. Report stored elastic or externally driven motion separately.
 Any failure blocks promotion even if task contacts passed originally.
+
+F30d follow-up dated 2026-12-12. Both the 10 and 14 mm tips
+passed seven screens, with the 10 mm tip ranked first. Preserve
+both 60-case geometric comparisons. The F32a audit supersedes
+any interpretation of these as motor-feasible runs. Do not
+combine speed-unconstrained outcomes with later actuator tests.
+
+## F32b · 2026-12-12 · voltage and joint damping under load
+
+The floor-tool audit exceeded 580 mm/s at a rated no-load
+47.17 mm/s. Use a first-order approximation for a loaded 12 V
+motor. Retain identical reference timing, 36 N available force
+per finger, 10 mm pitch, 82% efficiency, 40 g reflected inertia,
+physical contacts and opposed jaw equality. Use the same voltage
+on both halves, split the speed-dependent damping evenly
+between them, limit each half to 36 N and cap command voltage
+at 79% of nominal. A hypothetical local current loop compensates
+counter EMF using measured mean speed at the integration interval.
+Check the difference in jaw travel explicitly. No velocity or
+state projection. Torque control bandwidth is an unverified
+requirement. Compare against F32a's ten starts, including all
+timing conflicts and stops. Test command validity, jaw travel,
+loads and all prior gates. Reject any active trial with a
+failed task gate or actuator audit.
+
+A free-motion calculation uses a 149 g slider per jaw, 18 N s/m
+damping and 0.28 N friction loss. Compare applying damping through
+a shared tendon with identical voltage applied at each coupled
+slider for 1.07, 12 and 36 N at 1, 0.5 and 0.25 ms. Require
+peak speed ≤40 mm/s and <1 mm/s change in steady speed. Record
+all 18 combinations. Test convergence separately in contact.
