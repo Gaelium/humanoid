@@ -313,6 +313,10 @@ def solve(c,row,capture=None):
     shell=m.geom("shell").id
     retry=c.get("resample",False)
     guides=mon.center_recorder(checks)
+    trace=None
+    if c.get("release_trace"):
+        from .series import Release
+        trace=Release(v,mon.audit,checks,trigger if s.trigger else None)
     if "probe_cap" in c or (b.jaw_series and s.probe):
         if not s.probe or b.arms[0][1]!="b":
             raise ValueError("Probe requires upper hand B")
@@ -435,6 +439,8 @@ def solve(c,row,capture=None):
         mj.mj_step(m,v)
         if guides:
             guides.observe(t)
+        if trace:
+            trace.observe(t,s.release)
         if s.probe and (c.get("probe_only") or c.get("fast_switch")):
             if t<s.sample_end:
                 if "probe_cap" in c or b.jaw_series:

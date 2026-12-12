@@ -101,3 +101,30 @@ class CoupledJaw(unittest.TestCase):
         self.assertAlmostEqual(rec["drive"][0][3],-1.4325)
         self.assertIsNone(rec["contact_mm"])
         self.assertGreater(rec["bound_mm"],2.)
+
+    def test_release_clock(self):
+        from scripts.series_release import tests
+        c=list(tests())[6]
+        b,m,v,*_=stand.build(c)
+        audit=series.Audit(b,v,{})
+        rec={}
+        r=series.Release(v,audit,rec,v.joint("trigger").qpos)
+        loop=audit.tags["b"].loop
+        a=loop.demand
+        loop.request(10.,.032,.032)
+        self.assertAlmostEqual(loop.demand-a,.021*.005)
+        loop.request(-10.,.032,.032)
+        self.assertAlmostEqual(loop.demand-a,(.021-.015)*.005)
+        for i in range(1001):
+            t=i*.0005
+            v.joint("bl").qvel[0]=.075 if i==203 else 0.
+            audit.before()
+            r.observe(t,.1)
+        x=rec["separation"]
+        self.assertEqual(len(x["series"]),101)
+        self.assertAlmostEqual(x["peak"][0],2.)
+        self.assertAlmostEqual(x["slider_mm_s"],75.)
+        self.assertAlmostEqual(x["mean_mm_s"],37.5)
+        self.assertAlmostEqual(x["differential_mm_s"],37.5)
+        with self.assertRaises(ValueError):
+            series.Spec("m6","staged",opening=.045)

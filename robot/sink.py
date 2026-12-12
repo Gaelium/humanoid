@@ -261,6 +261,10 @@ def solve(c,row,capture=None):
     plate=v.body("dish")
     checks={}
     guides=mon.center_recorder(checks)
+    trace=None
+    if c.get("release_trace"):
+        from .series import Release
+        trace=Release(v,mon.audit,checks)
     live=c.get("inspect",False)
     sensor=None
     if live:
@@ -382,6 +386,8 @@ def solve(c,row,capture=None):
         mj.mj_step(m,v)
         if guides:
             guides.observe(t)
+        if trace:
+            trace.observe(t,when["release"])
         if corridor and when["lift"]<t<when["lower"]:
             x,_,z=plate_geom.xpos
             if z-projection(radius,half,plate_geom.xmat[8])<.813:

@@ -3903,3 +3903,32 @@ pressure. Inspect the first failures by stage. A light or heavy
 wet transfer also needs F32h refinement before qualification.
 This comparison probes the same mechanism from both mounted tool
 and loose-object starts. It cannot establish free home use.
+
+### F34d · 2026-12-12 · distinguish motor speed from contact release
+
+During F34c the full pad on wash 42000 briefly exceeded 69 mm/s
+on both plants. The M1 vacuum return on the camera-controlled
+41066 and 41095 also left the switch beyond 1.8 mm at 170 ms.
+Preserve their complete reference, starts, closure speed, probe,
+timing and all limits. Measure the common shaft, individual jaws,
+spring force, lateral guide, constraint reactions and switch state
+from just before release to 240 ms afterward. Keep 2.5 ms samples
+and the highest slide speed sample between them. The extra fields
+must not change the baseline physics or common measurements.
+
+In 16 full trials compare the original 15 mm/s bidirectional
+slew with a 21 mm/s opening command, both with the prior
+18 N s/m coupling damping and a 64 N s/m option. Test both
+motor models on the wash, and M1 on each of the two affected
+vacuum commands. This is a mechanism screen. An effective
+64 N s/m would need hardware and temperature testing. Check
+whether the strongest transient is in the shears between the
+jaws, in their mean gap or at the motor. Include contact
+reactions and retained slip. Test identical paths and constraints
+at 0.50 ms. If a common option passes, prefer unchanged hardware,
+then slower opening. Repeat the choice and baseline at 0.25 ms
+for the affected starts, requiring ≤0.1 mm change in switch
+travel, ≤1 mm in slip and ≤2 mm/s in peak shaft and slide rate.
+If none pass before refinement, refine the baseline and best
+by count, then worst speed. Investigate timing and support before
+advancing. An open handle or the wrong release time is a failure.

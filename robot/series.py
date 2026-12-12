@@ -39,7 +39,7 @@ class Coupling:
 
 
 SPRINGS=dict(stiff=Coupling(40000.,40000.),linear=Coupling(15000.,15000.),
-             staged=Coupling(1500.,30000.))
+             staged=Coupling(1500.,30000.),damped=Coupling(1500.,30000.,drag=64.))
 
 
 @dataclass(frozen=True)
@@ -50,11 +50,14 @@ class Spec:
     speed:float=.029
     touch:float=.0045
     force:float=31.5
+    opening:float|None=None
 
     def __post_init__(self):
         if self.plant not in MOTORS or self.spring not in SPRINGS or not (
                 0.<self.kp<=100. and 0.<self.touch<=self.speed<=TARGET and 0.<self.force<=36.):
             raise ValueError("Invalid series actuator")
+        if self.opening is not None and not self.touch<=self.opening<=TARGET:
+            raise ValueError("Invalid opening slew")
 
 
 def hub(b,tag,gap):
@@ -95,7 +98,8 @@ class Regulator:
         q=(round(1.e4*left)+round(1.e4*right))*.00005
         u=max(-s.force,min(s.force,force))
         target=q+self.law.travel(u)+2*u*R**2/(EFFICIENCY*s.kp)
-        delta=.005*(s.touch if abs(u)<1.2 else s.speed)
+        rate=s.opening if s.opening and u>0. else s.speed
+        delta=.005*(s.touch if abs(u)<1.2 else rate)
         self.goal=round(self.demand/(R*ENC))
         self.demand+=min(delta,max(-delta,target-self.demand))
 
@@ -199,6 +203,7 @@ class Audit:
         self.dt=b.dt
         checks["jaw_drive"]=self.data={k:{} for _,k in b.arms}
         self.readers=[Reading(b,v,k,g) for k,g in self.data.items()]
+        self.tags=dict(zip(self.data,self.readers,strict=True))
 
     def before(self):
         for r in self.readers:
@@ -218,3 +223,48 @@ class Audit:
                                ("spring_force","peak_N",36.)):
             if max(x[key] for x in self.data.values())>bound:
                 yield name
+
+
+class Release:
+    """Bounded diagnostic only. No change to commands or simulation state."""
+    def __init__(self,v,audit,checks,switch=None):
+        self.reader=audit.tags["b"]
+        self.sled=v.joint("bcenter")
+        self.left,self.right=[v.joint(k) for k in ("bl","br")]
+        self.switch=switch
+        self.dt=audit.dt
+        self.every=round(.0025/self.dt)
+        if not math.isclose(self.every*self.dt,.0025):
+            raise ValueError("Diagnostic spacing must be an exact step multiple")
+        checks["separation"]=self.out=dict(series=[],slider_mm_s=0.,mean_mm_s=0.,
+              differential_mm_s=0.,shaft_mm_s=0.,guide_mm_s=0.,command_ms=None,peak=None)
+
+    def observe(self,t,release):
+        dt=self.dt
+        step=round((t-release)/dt)
+        if step*dt<-.010 or step*dt>.240:
+            return
+        r=self.reader
+        out=self.out
+        a,b=1000*r.u[0],1000*r.w[0]
+        peak=max(abs(a),abs(b))
+        shaft=1000*R*r.omega[0]
+        guide=1000*self.sled.qvel[0]
+        command=.5*(r.a[0]+r.c[0])
+        if command>0. and out["command_ms"] is None:
+            out["command_ms"]=1000*(t-release)
+        out["mean_mm_s"]=max(out["mean_mm_s"],.5*abs(a+b))
+        out["differential_mm_s"]=max(out["differential_mm_s"],.5*abs(a-b))
+        out["shaft_mm_s"]=max(out["shaft_mm_s"],abs(shaft))
+        out["guide_mm_s"]=max(out["guide_mm_s"],abs(guide))
+        save=step%self.every==0
+        if save or peak>out["slider_mm_s"]:
+            # Controls and forces evaluated at t, state is from the end of the step.
+            sample=[1000*(t+dt-release),command,1000*R*r.theta[0],shaft,
+                    1000*r.q[0],1000*r.p[0],a,b,r.force,
+                    self.left.qfrc_constraint[0],self.right.qfrc_constraint[0],
+                    1000*self.sled.qpos[0],guide,1000*self.switch[0] if self.switch is not None else None]
+            if save:
+                out["series"].append(sample)
+            if peak>out["slider_mm_s"]:
+                out.update(peak=sample,slider_mm_s=peak)
