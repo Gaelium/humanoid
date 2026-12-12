@@ -230,3 +230,12 @@ leading edge in the [CPU and device comparison](../evidence/compute.md).
 The firmware and the driver remained unchanged. The same support
 can appear usable in one software version and miss by over 16 mm
 in another. Reserve a matched physical profile before explaining why.
+
+### F20 · prediction on measured cloth
+
+Before the grasp shot, show the predicted sheet with the two input
+corners highlighted. Plot independent error for the remaining markers
+over physical time. Do not reproduce the source recording. Show both
+a fast and slow result and the baseline. The clearance overlay must
+distinguish a 15 mm shape proxy from the 3 mm pickup requirement.
+Cite Coltraro and colleagues. This benchmark has no robot.

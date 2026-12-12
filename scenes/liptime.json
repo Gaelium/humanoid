@@ -1,0 +1,43 @@
+{
+  "runtime": "accelerated",
+  "common": {
+    "model": "drop",
+    "task": "rest",
+    "design": "belt",
+    "device": "cuda:0",
+    "iterations": 12,
+    "dt": 0.0008333333333333334,
+    "duration": 1.0,
+    "group": 6,
+    "mesh": [
+      97,
+      73
+    ],
+    "density": 0.3046,
+    "modulus": 1800.0,
+    "bend": 4e-05,
+    "friction": 0.55,
+    "contact_ke": 3000.0,
+    "radius": 0.0015,
+    "self_collision": true,
+    "slot": 0.12,
+    "drop": 0.00035,
+    "end": 0.338
+  },
+  "grid": {
+    "dt": [
+      0.0004166666666666667,
+      0.00020833333333333335
+    ]
+  },
+  "cases": [
+    {},
+    {
+      "density": 1.1574074074074077,
+      "radius": 0.005,
+      "bend": 0.000132,
+      "exclusion": 0.011,
+      "gap": 0.008
+    }
+  ]
+}

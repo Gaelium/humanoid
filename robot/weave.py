@@ -144,6 +144,8 @@ class World:
                particle_enable_self_contact=c["self_collision"],
                particle_self_contact_margin=2*c["radius"],particle_self_contact_gap=c.get("gap",.004),
                particle_vertex_contact_buffer_size=c.get("vb",48),particle_edge_contact_buffer_size=c.get("eb",96),
+               particle_topological_contact_filter_threshold=c.get("rings",2),
+               particle_rest_shape_contact_exclusion_radius=c.get("exclusion",0.),
                rigid_body_particle_contact_buffer_size=c.get("rb",512),
                collision_pipeline=self.pipe,deterministic=order)
         self.pairs=[]

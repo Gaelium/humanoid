@@ -1983,3 +1983,58 @@ A width below 104 mm may obstruct the present hand. Treat it only
 as an isolated cloth experiment. Require explicit clearance in later
 contact trials. Each configuration is a deterministic model check.
 Promote no material without measured validation.
+
+## F20a · 2026-12-12 · prediction of measured cotton motion
+
+Use Coltraro et al.'s 120 Hz stiff-cotton A3 hanger trials, with
+their measured 304.6 g/m². Map CSV marker IDs into three rows and
+four columns with world Y as up in the original. Verify time, units,
+marker identities and missing values. The sample is 297 × 420 mm.
+Model the span between markers, estimated at 283 × 412.5 mm from
+the first slow shake frame. Omit the borders and marker masses.
+Pin only the measured top corners with piecewise linear interpolation
+in this material calibration. Initialize from the first grid using
+bilinear interpolation. Drive no other points. This is a boundary
+condition experiment with no robot or grasp score.
+
+Tune only on 0.5–5.0 s of the slow hanger shake. Exclude the first
+0.5 s from accuracy scoring but retain safety and numerical checks.
+Use ten free markers at every source frame. Baseline rotates and
+translates the initial shape according to the two corners. Compute
+Euclidean RMSE, median, p95 and worst error, constrained residual,
+lower row RMSE, high water strain, self-contact buffers, frame count,
+cost and displacement trajectories. Use no time shift or post-fit
+alignment. A successful proxy needs no numerical failures, less than
+25% peak strain, constrained residual below 0.1 mm, lower RMSE than
+baseline, at most 15 mm RMSE and 30 mm p95. These limits are modest
+compared with a 3 mm pickup tolerance. Report a separate 3 mm gate.
+Use 17 × 25 at 480 Hz, 8 iterations and enabled self-collision.
+Compare the 1,800 N/m membrane prior and 0.04 mN m bending rigidity
+with and without aerodynamic loading. Screen 1, 4, 16 and 64 × 10⁻⁵
+N m bending, 600, 1800 and 5400 N/m membrane and 0 or 0.75 N s²/m⁴
+quadratic drag. Check the two best settings at doubled rate and
+increased resolution. Require stability before transfer. Hold back
+fast shake and both twists in entirety. Report the complete retained
+motion after 0.5 s on validation. Never fit to these free markers.
+Distinguish a failed motion prediction from a failed household task.
+
+### F19d · 2026-12-12 · smaller pickup notch and layer thickness
+
+The 88 mm opening conflicts with a 104 mm wide pad. Restore the
+120 mm width. Reduce unsupported length, choosing 18 or 26 mm beyond
+the flat towel's leading edge (slot ends at 338 or 346 mm). These
+would respectively need a 10 or 18 mm forward pad reach at 2 mm
+inset and 6 mm nominal rear clearance. Compare 25 × 19, 49 × 37 and
+97 × 73, 1,200 Hz and 12 iterations. Test the same thin proxy and
+the 200 g, 10 mm thick proxy. Require the F19b gates. No jaw credit
+until an integrated grip clears both the table and stem.
+
+With a 5 mm mesh the thick proxy penetrated the support by over
+6 mm. Its 10 mm contact distance exceeds one element. Test a local
+self-contact exclusion of 11 mm in rest coordinates, leaving
+well-separated material points active. Compare the same coarse and
+fine heavy-sheet tests with and without self-contact on original slots,
+plus solid heavy controls. Report any unresolved solver dependence.
+Use refinement with matched spatial and time steps and a second
+halving at the finest scale to check against an artificial stiffness
+from incomplete iterations. Do not change physical mass or geometry.
