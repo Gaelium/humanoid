@@ -98,6 +98,7 @@ class Build:
     def __init__(self, design, dt=.001, contact=.005, sample=None):
         self.d, self.dt, self.contact = design, dt, contact
         self.sample = sample
+        self.finger_friction = ".28"
         self.bodies, self.act, self.sensors = [], [], []
         self.equalities = []
         self.assets, self.flags = "", ""
@@ -139,6 +140,7 @@ class Build:
 
     def configure_pad(self,c):
         shape=c.get("shoe","box")
+        self.finger_friction=c.get("slide_friction",".28")
         if shape=="box":
             return
         from .pad_shape import mesh_asset,pair
@@ -205,7 +207,7 @@ class Build:
             arm += f"""
             <body name="{name}finger">
               <joint name="{name}" type="slide" axis="0 {sign} 0" range="0 .06"
-                damping="18" frictionloss=".28" armature=".04"/>
+                damping="18" frictionloss="{self.finger_friction}" armature=".04"/>
               <geom type="box" pos=".079 {sign*.011} 0" size=".021 .006 .019"
                 rgba="{DARK}" mass=".044" name="{name}stem"/>
               {shape}

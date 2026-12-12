@@ -2727,3 +2727,22 @@ diagnostics only. Compare first violation, retries and duty by
 seed. A repeated change with representation blocks transfer to
 hardware until validated physically, even if a primitive passes.
 Show contact span and drift together with load by tip.
+
+### F13r · 2026-12-12 · unseated upper jaw
+
+On 31098 A the trigger-side pad applied about 2.2 N at the initial
+probe. The opposite pad registered 0 N at the start of the 100 ms
+decision window and only seated near its end. M and E supported
+both sides. Run stationary probe controls on 31098, prior 17/20
+case 27020 and premature-press case 18047. Use the corrected
+1.25 N, 2.30 s command, all three modes. Keep the integer contact
+window, one bounded retry for borderline readings and inhibition
+criteria. Compare four single changes to that control. Reduce dry
+slide friction from 0.28 to 0.14 or 0.07 N per jaw, or lengthen
+static probe to 2.50 or 2.70 s. Lower friction changes force transfer
+and may cause early activation. Preserve the 1.8 mm limit at the
+integration rate. Keep compression, seating, switch movement,
+false triggers and retries, and compare force histories and jaw
+travel. All cases stop before departure by design. Retain missing
+contact stops and require a full cycle and faults on any proposed
+revision. Confirm actual guide friction in a bench test.
