@@ -92,7 +92,10 @@ def trajectory(c):
     release = finish+.8
     rows.extend([[release,*home],[release+.5,*home],[release+1.9,*(home+[0,0,.11])],
                  [release+2.25,*(home+[0,0,.11])]])
-    return Path(rows),start,finish,release
+    delay=c.get("approach",1.)-1.
+    for values in rows[1:]:
+        values[0]+=delay
+    return Path(rows),start+delay,finish+delay,release+delay
 
 
 def build(c):
@@ -190,7 +193,7 @@ def solve(c,row,capture=None):
     if live:
         # Only calibrated fixture dimensions are common to both policies.
         plan={key:c[key] for key in ("depth","height","route","left","right","passby","inset",
-                                      "target","tempo","offset","instrument") if key in c}
+                                      "target","tempo","offset","instrument","approach") if key in c}
         if c["mode"]=="A":
             cam=imaging.Synthetic(register.COUNTER,c["seed"],blind=c.get("blind",0))
             def locate():
@@ -223,7 +226,10 @@ def solve(c,row,capture=None):
     area = Area(c.get("depth",.61))
     sensor = Pressure(c)
     tare = (b.d.palm_kg+2*(.044+.065)+.22)*9.81
-    close = 1.05
+    delay=c.get("approach",1.)-1.
+    close = 1.05+delay
+    take=round(1.55+delay,6)
+    down=np.zeros(2)
     sample = round(.005/b.dt)
     frames = 0
     grasped = False
@@ -242,7 +248,7 @@ def solve(c,row,capture=None):
     for i in range(steps):
         t = i*b.dt
         if t+1e-7 >= servo.next:
-            sensor.sample(t,mon.forces[0][2],tare,2.25<=t<finish)
+            sensor.sample(t,mon.forces[0][2],tare,path.t[3]<=t<finish)
             xyz = path.at(t)[0]
             zcommand = sensor.z*min(1.,max(0.,(release-t)/.8))
             xyz[2] += zcommand
@@ -258,7 +264,7 @@ def solve(c,row,capture=None):
                 targets.append(STOW)
             servo.drive(targets,close=drive)
             if live and c["mode"]!="M":
-                lost=lost+.005 if 1.4<=t<release and servo.sensor.contacts()<2 else 0.
+                lost=lost+.005 if 1.4+delay<=t<release and servo.sensor.contacts()<2 else 0.
                 over=over+.005 if start<=t<finish and sensor.force>18. else 0.
                 if lost>=.060-1e-7 or over>=.050-1e-7 or servo.stale:
                     fault="timeout" if servo.stale else "grip_abort" if lost>.05 else "force_abort"
@@ -267,6 +273,9 @@ def solve(c,row,capture=None):
                                cause="control",outcome="fail")
                     return
         mj.mj_step(m,v)
+        if c.get("check_descent"):
+            j=int(t>=close)
+            down[j]=max(down[j],-min(v.qvel[servo.dof[::6]]))
         if i%sample:
             continue
         if v.time<t:
@@ -296,11 +305,11 @@ def solve(c,row,capture=None):
         tilt_peak = max(tilt_peak,tilt)
         # 15 mm assumed freeboard. No dynamics of the liquid.
         spill = max(spill,.03*math.sin(math.radians(tilt))-.015*math.cos(math.radians(tilt)))
-        if 1.42<t<=1.55:
+        if 1.42+delay<t<=take:
             relative = R.T@(tcp-plate.xpos)
             grasped |= len(held)==2
         shift = 0.
-        if 1.55<t<release:
+        if take<t<release:
             shift = np.linalg.norm(R.T@(tcp-plate.xpos)-relative)
             slip = max(slip,shift)
             mon.flag("grip",len(held)!=2,.05)
@@ -327,6 +336,9 @@ def solve(c,row,capture=None):
                         ("Grip drift","drift_mm","mm",10),("Scrubbed","area","%",None)],phase)
             frames += 1
     coverage = area.result(mug_start)
+    if c.get("check_descent"):
+        metadata.update(approach_mps=down[0],work_descent_mps=down[1])
+        mon.flag("descent",max(down)>.12)
     loads = np.array(loads)
     fraction = np.mean((loads>=7)&(loads<=13))
     error = np.linalg.norm(plate.xpos-first)

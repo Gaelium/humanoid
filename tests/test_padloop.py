@@ -30,3 +30,14 @@ class PadLoop(unittest.TestCase):
             result,errors=register.capture_fit(cam,m,v,register.worktop)
             self.assertIsNone(result)
             self.assertEqual(len(errors),2)
+
+    def test_descent_retimes_only_approach(self):
+        cases=expand(json.loads((ROOT/'scenes/padslow.json').read_text()))
+        for a,b in zip(cases[:5],cases[5:10]):
+            p,*old=counter.trajectory(a)
+            q,*new=counter.trajectory(b)
+            np.testing.assert_allclose(p.values,q.values)
+            np.testing.assert_allclose(np.array(q.t[1:])-p.t[1:],.70)
+            np.testing.assert_allclose(np.subtract(new,old),.70)
+            self.assertGreater(-p.at(.5)[1][2],.12)
+            self.assertLess(-q.at(.85)[1][2],.10)

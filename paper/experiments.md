@@ -1809,3 +1809,17 @@ No tuning on these cases. Report worst loads, travel, arrests, Wilson
 intervals and physical twins, preserving the earlier 299/300 result
 under its original 2 mm order gate separately. Show the revised trace
 on 18047 with its earlier failure and capture an A median control.
+
+### F15c · 2026-12-12 · qualify the vertical approach
+
+The earlier pressure gate did not include the open-hand approach.
+The nominal 80 mm drop in one second with a quintic time law calls
+for 0.15 m/s, above the provisional 0.12 m/s limit. Score peak actual
+downward velocity on both lifts throughout, separating before grip
+and after grip. Compare the 15 F15a pilot starts at the same one
+second approach and at 1.70 s with identical dwell durations and
+all subsequent motions preserved. Hold the same force, clearance,
+placement and coverage limits. Do not relabel the existing F15b
+holdout. If the retimed pilot passes, use a new holdout. Sample
+each physics step and count all stops. Show worst cases and
+distributions before and after the timing change.
