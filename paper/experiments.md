@@ -3625,3 +3625,30 @@ compression, speed and torque. Select an all-clear variant by the
 lowest observed maximum early travel then fastest permitted speed.
 If none passes, inspect seating versus travel before changing
 the arm. Test sensitivity at 0.5 and 0.25 ms. Keep all starts.
+
+### F31b · 2026-12-12 · does the stack survive refinement?
+
+Repeat the two pickup sites for the full and stepped R8 fingertips
+and the marginal center result for locked rollers. Preserve all
+of F31a's loaded limits. Use 96 kHz on the same mesh and order,
+then compare 10 mm with order four against 5 mm with order two
+at the same nominal pressure spacing. Require the same passed gates
+and events, ≤5 mm change in upper center, lower drift, p90 and
+lift, ≤5 percentage points in overlap and ordering, ≤2 mm local
+slide and ≤20% or 0.5 N in peak jaw force, whichever is greater.
+Check the 48/96 kHz pair, pressure change, and mesh change
+separately. Keep all discrepancies. Film the powered middle
+roller, full and stepped middle grips, locked leading grip and
+full leading grip. Trace hand contact and lower motion on the
+live solver. Do not add repeats to task counts.
+
+### F29d · 2026-12-12 · match the physical shoulder on fabric
+
+The two shorter 10 and 14 mm projections advanced past F29c's
+rigid screen. Repeat the F29b stepped 18 mm fold and spreads
+under the two shorter lips. Use both signs of dropped double
+arch, the same grip spans, 48 kHz and 10 mm mesh. Compare
+by achieved clean release, fold registration and spread. Also
+repeat the F31a center and leading stacking commands at both
+depths. Require all prior gates. No adjustment for missed grips.
+Where eligible refine at F31b settings.

@@ -25,14 +25,9 @@ class Gallery:
         w=score.time
         wall=t
         t-=w.get("prep",0.)
-        transfer="Spread" if c["model"]=="spread" else "Fold"
-        phase=("Free drop" if wall<2. and t<0. else "Approach" if t<.68 else "Gather" if t<1.87 else "Lift" if t<3.05 else
-               "Span" if t<w["start"] else transfer if t<w["down"] else "Lower" if t<w["release"]
-               else "Let go" if t<w["retreat"] else "Withdraw")
         if clock:
             self.signals=self.hand.signals[self.seen:clock].numpy()
         self.seen=clock
-        loads=self.signals.reshape(-1,2,2).min(axis=2).mean(axis=0)
         if c["model"]=="stack":
             moving=self.signals[:,4:].reshape(-1,2,2).min(axis=2).mean(axis=0) if clock else [0.,0.]
             receiver=x[:score.n]
@@ -48,6 +43,11 @@ class Gallery:
                 phase="Hover control"
             self.capture.composite(images,wall,vals,fields,c["carry"].title()+"  /  "+phase)
             return
+        transfer="Spread" if c["model"]=="spread" else "Fold"
+        phase=("Free drop" if wall<2. and t<0. else "Approach" if t<.68 else "Gather" if t<1.87 else "Lift" if t<3.05 else
+               "Span" if t<w["start"] else transfer if t<w["down"] else "Lower" if t<w["release"]
+               else "Let go" if t<w["retreat"] else "Withdraw")
+        loads=self.signals.reshape(-1,2,2).min(axis=2).mean(axis=0)
         hem=x[:score.ny]
         far=x[-score.ny:]
         err=np.median(np.linalg.norm(hem[:,:2]-far[:,:2],axis=1))*1000

@@ -52,3 +52,26 @@ class StackTests(unittest.TestCase):
             self.assertTrue(m["feasible"])
             self.assertGreater(m["hand_clearance_mm"],60.)
             self.assertAlmostEqual((q[-1,:,0]-q[0,:,0]).mean(),c["spacing"])
+
+    def test_stack_clock_stays_separate_from_fold(self):
+        from types import SimpleNamespace
+        from unittest.mock import Mock,patch
+        from robot.fold_view import Gallery
+        from robot.stack import Stacking
+        from robot.fingers import tips
+        c=setup()|list(cases())[4]
+        s,x,n=objects(c)
+        score=Stacking(c,s,x,n)
+        world=SimpleNamespace(c=c,dt=.001,positions=lambda:x)
+        signals=Mock()
+        signals.__getitem__=Mock(return_value=SimpleNamespace(numpy=lambda:np.ones((50,8))))
+        hand=SimpleNamespace(poses=lambda:np.zeros((4,7)),signals=signals,tips=tips(c)*2)
+        recorder=Mock()
+        with patch("robot.fold_view.Studio"),patch("robot.fold_view.bodies",return_value=[]):
+            view=Gallery(recorder,world,hand)
+            for when,phase in ((0.,"Gather"),(3.7,"Lift"),(6.0,"Carry"),(9.,"Lay down"),
+                               (11.8,"Let go"),(14.,"Withdraw")):
+                view.frame(when,score)
+                args=recorder.composite.call_args.args
+                self.assertEqual(args[4],"Middle  /  "+phase)
+                self.assertAlmostEqual(args[2]["delta"],190.)
