@@ -769,3 +769,13 @@ be physically present and under control. Bottom tray at 850 mm is
 shifted 31 mm farther forward in x to clear a 50 mm advance of the base.
 Report door, rack, transfer, return and final state separately. This
 is one item and a prepared docking pose. No fragile physical test.
+
+### F8d · 2026-12-12, keep clear of the basket bar in transit
+
+In the first pair both dishes landed successfully. The right pad hit
+the basket handle at 68.89 s on load and 36.005 s on unload during the
+change of wrist orientation. The load attempt displaced the basket and
+missed the subsequent grasp. Insert a purely vertical clearance leg in
+front of the bar before rotating the wrist or reaching across it. Retain
+the first failed pair. Repeat both directions at 250 g before expanding
+the load and drag envelope. Time is secondary to avoiding the strike.

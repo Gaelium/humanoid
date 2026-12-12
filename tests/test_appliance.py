@@ -24,3 +24,17 @@ class Appliance(unittest.TestCase):
         self.assertAlmostEqual(path.at(release)[0][0],.513)
         self.assertAlmostEqual(end,.510)
         self.assertAlmostEqual(m.joint("basket").range[1],.510)
+
+    def test_continuous_dishwasher_layout(self):
+        from robot import cycle
+        from robot.ledger import ROOT
+        from robot.run import expand
+        import json
+        for c in expand(json.loads((ROOT/"scenes"/"clearbar.json").read_text())):
+            b,m,v,xml,plan,duration,source,finish=cycle.build(c)
+            self.assertEqual(len(b.arms),2)
+            self.assertEqual([s.name for s in plan if s.grip()],list(cycle.STAGES))
+            for a,d in zip(plan,plan[1:]):
+                np.testing.assert_allclose(a.pose(a.path.duration),d.pose(0),atol=1e-9)
+            self.assertFalse(any(a!=m.geom("floor").id for a,g in v.contact.geom))
+            self.assertEqual(m.joint("plate").type[0],mj.mjtJoint.mjJNT_FREE)

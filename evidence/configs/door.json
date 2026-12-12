@@ -1,0 +1,41 @@
+{
+  "batch": "door",
+  "code_sha256": "111b42c4744de675d7f0c74d72f5ad4043e12699708802c26a491bb4299673b8",
+  "environment": {
+    "lock": "2dc477df532886c63efe9698d10e840c9a8512123063e69a06f7919c71590c9c",
+    "mujoco": "3.3.7",
+    "numpy": "2.2.6",
+    "platform": "x86_64",
+    "python": "3.10.12"
+  },
+  "grid_order": [
+    "task",
+    "extension",
+    "latch"
+  ],
+  "revision": "1ffa2e5956b50555613438e09bf928fa831d8e03",
+  "schema": 2,
+  "settings": {
+    "common": {
+      "design": "belt",
+      "mode": "M",
+      "model": "appliance",
+      "start_label": "Separate door trial"
+    },
+    "grid": {
+      "extension": [
+        false,
+        true
+      ],
+      "latch": [
+        8,
+        16,
+        24
+      ],
+      "task": [
+        "dooropen",
+        "doorclose"
+      ]
+    }
+  }
+}

@@ -27,9 +27,9 @@ def cradle(name, xyz, r, gap=.030, stop=.014):
     return "".join(geoms)
 
 
-def build(c):
+def trajectory(c):
     r = c["radius"]
-    tray = np.array([.399,.242,c.get("tray",.90)])
+    tray = np.array([c.get('tray_x',.399),.242,c.get("tray",.90)])
     rack = np.array([c.get("x",.68),-.090,.31])
     load = c["task"]=="load"
     start, finish = (tray,rack) if load else (rack,tray)
@@ -52,9 +52,14 @@ def build(c):
     rows.extend([[release+.50,*points[-1]],
                  [release+1.82,*(points[-1]+[0,0,.112])],
                  [release+2.2,*(points[-1]+[0,0,.112])]])
-    path = Path(rows)
+    return Path(rows),release,start,finish,tray,rack
+
+
+def build(c):
+    r = c["radius"]
+    path,release,start,finish,tray,rack = trajectory(c)
     b = Build(DESIGNS[c["design"]],c.get("dt",.001),c.get("contact",.005))
-    b.base([(-1,[*rows[0][1:],0,0,0])],.059)
+    b.base([(-1,[*path.at(0)[0],0,0,0])],.059)
     b.equalities.append('<joint joint1="bl" joint2="br" polycoef="0 1 0 0 0" solref=".003 1" solimp=".94 .99 .001"/>')
     fixture = c.get("fixture",r)
     b.bodies.append(cradle("tray",tray,fixture,c.get("gap",.03),c.get("stop",.014)))

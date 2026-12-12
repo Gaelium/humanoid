@@ -1,0 +1,244 @@
+"""A complete, single-item dishwasher cycle without resetting the robot or appliance."""
+from dataclasses import dataclass
+import math
+
+import mujoco as mj
+import numpy as np
+
+from . import appliance as app, dish
+from .path import Path
+from .ledger import digest
+from .machine import Build,DESIGNS,Servo,vec
+from .monitor import Monitor
+
+PARK = np.array([.19+app.BASE,.195,.66,0,-1.36,0])
+STAGES = ("dooropen","rackout","transfer","rackin","doorclose")
+
+
+@dataclass
+class Stage:
+    name: str
+    path: Path
+    asset: dict
+    release: float
+    goal: float = 0.
+    start: float = 0.
+
+    def pose(self,t):
+        values=self.path.at(t)[0]
+        if self.name=="transfer":
+            return np.r_[values,0,0,0]
+        if self.name in STAGES:
+            return app.target(self.asset,*values)
+        return values
+
+    def grip(self):
+        if self.name=="transfer":
+            return "ceramic"
+        if self.name in STAGES:
+            return "sleeve" if self.name.startswith("door") else "bar"
+        return None
+
+
+def reconnect(start,end,via):
+    rows=[[0.,*start]]
+    for p in [*via,end]:
+        d=np.array(p)-rows[-1][1:]
+        dz=abs(d[2])+.12*abs(d[4])
+        seconds=max(1.35,2.*dz/.174,9*np.linalg.norm(d[:2]),1.4*max(abs(d[3:])))
+        rows.append([rows[-1][0]+round(seconds,2),*p])
+    return Stage("transit",Path(rows),{},0)
+
+
+def program(c):
+    k=dict(c,lip=.019,tray=.85,tray_x=.43,x=.68)
+    path,release,source,finish,tray,rack=dish.trajectory(k)
+    main=[]
+    for name in STAGES:
+        if name=="transfer":
+            main.append(Stage(name,path,k,release))
+        else:
+            local=dict(c,task=name)
+            move,_,end,when=app.trajectory(local)
+            main.append(Stage(name,move,local,when,end))
+    door_via=[[.374,-.501,.494,0,.32,math.pi/2],[.535,-.175,.55,0,0,math.pi/2]]
+    tray_via=[[.48,-.146,.733,0,0,0],[.46,-.082,1.238,0,0,0]]
+    rack_via=[[.515,-.149,.658,0,0,0]]
+    if c.get("clearbar"):
+        rack_via.insert(0,[.328,-.165,.610,0,0,math.pi/2])
+    via=[door_via, tray_via if c["task"]=="load" else rack_via,
+         (rack_via if c["task"]=="load" else tray_via)[::-1],door_via[::-1]]
+    plan=[main[0]]
+    for i,item in enumerate(main[1:]):
+        previous=plan[-1]
+        plan.append(reconnect(previous.pose(previous.path.duration),item.pose(0),via[i]))
+        plan.append(item)
+    now=0
+    for s in plan:
+        s.start=now
+        now+=s.path.duration
+    return plan,now,source,finish,tray,rack
+
+
+def build(c):
+    plan,duration,source,finish,tray,rack=program(c)
+    b=Build(DESIGNS[c["design"]],c.get("dt",.001),c.get("contact",.005))
+    b.flags='<flag multiccd="enable"/>'
+    relative=np.array([app.BASE,0,0,0,0,0])
+    b.base([(1,PARK-relative),(-1,plan[0].pose(0)-relative)],.064)
+    for tag in "ab":
+        b.equalities.append(f'<joint joint1="{tag}l" joint2="{tag}r" polycoef="0 1 0 0 0" solref=".003 1" solimp=".94 .99 .001"/>')
+    trim=dish.cradle("well",rack-app.RACK+[app.STROKE,0,0],.135).split("/>",1)[1]
+    app.fixture(b,c,0,0,trim.replace("<geom ",'<geom mass="0" '))
+    b.bodies.append(dish.cradle("tray",tray,.135))
+    r=c["radius"]
+    xyz=source+[c.get("dx",0),c.get("dy",0),r+.00025]
+    if c["task"]=="unload":
+        xyz[0]+=app.STROKE
+    b.bodies.append(f"""
+      <geom name="cabinet" type="box" size=".138 .114 {(tray[2]-.044)/2}"
+         pos="{tray[0]+.018} {tray[1]+.01} {(tray[2]-.044)/2}" rgba=".39 .47 .53 1"/>
+      <body name="dish" pos="{vec(xyz)}">
+        <freejoint name="plate"/>
+        <geom name="ceramic" type="cylinder" size="{r} {c['thickness']/2}" euler="1.5707963268 0 0"
+           mass="{c['mass']}" priority="3" condim="4" friction="{c['mu']} .002 .0001" rgba=".94 .73 .4 1"/>
+      </body>""")
+    m,v,xml=b.create()
+    v.qpos[0]=app.BASE
+    mj.mj_forward(m,v)
+    return b,m,v,xml,plan,duration,source,finish
+
+
+def solve(c,row,capture=None):
+    b,m,v,xml,plan,duration,source,finish=build(c)
+    row["assets_sha256"]=digest(xml.encode())
+    servo=Servo(b,m,v)
+    mon=Monitor(b,m,v,servo)
+    plate=v.body("dish")
+    tcp=v.site("btcp").xpos
+    ceramic=m.geom("ceramic").id
+    dest=m.geom("rack" if c["task"]=="load" else "tray").id
+    right={m.geom("b"+k+"pad").id for k in "lr"}
+    targets={stage.name:m.geom(stage.grip()).id for stage in plan if stage.grip()}
+    angle=v.joint("panel")
+    rack=v.joint("basket")
+    load=c["task"]=="load"
+    radius=c["radius"]
+    states={}
+    peak_angle=peak_slide=impact=slip=0.
+    acquired=False
+    lifts=[]
+    first_grasp=None
+    active=plan[0]
+    pos=frames=0
+    latched=False
+    sample=round(.005/b.dt)
+    close=1.05
+    carried=False
+    landed=False
+    peak_tilt=0.
+    tool=targets[active.name]
+    allowed={(p,tool) for p in right}
+    for i in range(round(duration/b.dt)):
+        t=i*b.dt
+        if pos+1<len(plan) and t+1e-7>=plan[pos+1].start:
+            pos+=1
+            active=plan[pos]
+            tool=targets.get(active.name)
+            allowed={(p,tool) for p in right}
+            acquired=False
+        name=active.name
+        u=t-active.start
+        transfer=name=="transfer"
+        if t+1e-7>=servo.next:
+            pose=active.pose(u)
+            drive=np.clip(1200*(.032-v.qpos[servo.gap_q]),-12.,12.)
+            if active.grip() and close<=u<active.release:
+                drive[2:]=-min(1.,.15+(u-close)/.22)*b.d.squeeze
+            servo.drive([PARK,pose],app.BASE,close=drive)
+        app.latch(v,c["latch"])
+        incoming=abs(v.joint("plate").qvel[2])
+        mj.mj_step(m,v)
+        if transfer and not landed and u>3 and abs(plate.xpos[2]-finish[2]-radius)<.012:
+            if any({int(a),int(g)}=={dest,ceramic} for a,g in v.contact.geom):
+                impact=incoming
+                landed=True
+        peak_angle=max(peak_angle,abs(angle.qvel[0]))
+        peak_slide=max(peak_slide,abs(rack.qvel[0]))
+        if i%sample:
+            continue
+        if v.time<t:
+            row.update(outcome="fail",metrics={"instability_s":t},events=["solver"],cause="simulation")
+            return
+        pairs=mon.sample(t,sample*b.dt,allowed)
+        held={a for a,g in pairs if a in right and g==tool}
+        seated=any({a,g}=={dest,ceramic} for a,g in pairs)
+        R=plate.xmat.reshape(3,3)
+        tilt=math.degrees(math.acos(min(1.,abs(R[1,1]))))
+        peak_tilt=max(tilt,peak_tilt)
+        mon.flag("panel_rate",peak_angle>.5)
+        mon.flag("rack_rate",peak_slide>.25)
+        mon.flag("fallen",plate.xpos[2]<.31+radius-.015 or tilt>25.)
+        if active.grip():
+            enter=1.5 if transfer else 1.6
+            if enter-.10<u<=enter+1e-7:
+                acquired |= len(held)==2
+                first_grasp=R.T@(tcp-plate.xpos)
+            if enter+1e-7<u<active.release-1e-7:
+                mon.flag(name+"_grip",len(held)<2,.05 if transfer else .08)
+                if transfer:
+                    slip=max(slip,np.linalg.norm(R.T@(tcp-plate.xpos)-first_grasp))
+                    lift_end=3.30 if load else 4.90
+                    across_end=active.release-.15-(3.4 if load else 1.8)
+                    if lift_end-.1<u<lift_end:
+                        lifts.append(plate.xpos[2]-source[2]-radius)
+                    if lift_end<=u<across_end:
+                        extra=any((a==ceramic and g not in right) or (g==ceramic and a not in right)
+                                  for a,g in pairs)
+                        mon.flag("support",extra)
+                    mon.flag("slip",slip>.010)
+                else:
+                    joint=angle if name.startswith("door") else rack
+                    drift=np.linalg.norm(tcp-app.target(active.asset,joint.qpos[0])[:3])
+                    mon.flag(name+"_drift",drift>.015)
+            if u>active.path.duration-.25-1e-7:
+                mon.flag(name+"_acquire",not acquired)
+                if transfer:
+                    delta=abs(plate.xpos-finish-[0,0,radius])
+                    mon.flag("lift",not lifts or min(lifts)<.13)
+                    mon.flag("placement",not seated or tilt>6 or np.any(delta>[.015,.008,.006]))
+                    mon.flag("impact",not landed or impact>.12)
+                    sep=np.linalg.norm(tcp-plate.xpos)-radius
+                    mon.flag("transfer_release",bool(held) or sep<.08)
+                    carried=landed and seated
+                    states[name]=dict(acquired=acquired,placed=seated,error_mm=delta*1000,
+                                      separation_mm=sep*1000,tilt=tilt)
+                else:
+                    door=name.startswith("door")
+                    joint=angle if door else rack
+                    sep=np.linalg.norm(tcp-app.target(active.asset,joint.qpos[0])[:3])
+                    tol=math.radians(3 if active.goal else 1) if door else .008
+                    diff=abs(joint.qpos[0]-active.goal)
+                    mon.flag(name+"_end",diff>tol or abs(joint.qvel[0])>(.10 if door else .02))
+                    mon.flag(name+"_release",bool(held) or sep<.060)
+                    states[name]=dict(acquired=acquired,error=diff,separation_mm=sep*1000)
+        if capture and t+1e-6>=frames/capture.fps:
+            from .film import camera
+            phase=dict(dooropen="Open",doorclose="Close",rackout="Rack out",rackin="Rack in",
+                       transfer="Transfer",transit="Reposition")[name]
+            if active.grip() and u>active.release:
+                phase="Release" if u<active.release+.5 else "Retreat"
+            cams=[camera((.53,-.1,.67),2.34,67,-24),camera(tcp,.60,130,-19)]
+            capture.frame(m,v,t,dict(door=math.degrees(angle.qpos[0]),rack=1000*rack.qpos[0],
+                         height=plate.xpos[2]*1000,contacts=len(held),x=tcp[0],y=tcp[1],z=tcp[2]),
+                         cams,[("Door angle","door","deg",None),("Rack travel","rack","mm",None),
+                               ("Plate height","height","mm",None),("Pads touching","contacts","",None)],phase)
+            frames+=1
+    final=finish+[app.STROKE-rack.qpos[0] if load else 0.,0,radius]
+    delta=abs(plate.xpos-final)
+    latched=abs(angle.qpos[0])<=math.radians(1) and abs(rack.qpos[0])<=.008
+    mon.flag("final",not all([carried,seated,latched]) or tilt>6 or np.any(delta>[.015,.008,.006]))
+    mon.finish(row,dict(stages=states,duration_s=duration,peak_panel_rps=peak_angle,
+            peak_rack_mps=peak_slide,lift_mm=min(lifts,default=0)*1000,slip_mm=slip*1000,
+            impact_mps=impact,final_mm=delta*1000,tilt_deg=tilt,peak_tilt_deg=peak_tilt,
+            seated=seated,latched=latched,grip_ratio=2*b.d.squeeze*c["mu"]/(c["mass"]*9.81)))
