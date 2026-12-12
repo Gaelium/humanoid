@@ -239,3 +239,12 @@ over physical time. Do not reproduce the source recording. Show both
 a fast and slow result and the baseline. The clearance overlay must
 distinguish a 15 mm shape proxy from the 3 mm pickup requirement.
 Cite Coltraro and colleagues. This benchmark has no robot.
+
+### Recovery from uncertain touch
+
+Seed 27020, with execution sensing, stopped before full trigger force.
+Show that scene next to its reference twin and a bounded second
+check. Keep the hands in frame and label both 100 ms windows rather
+than inferring 1 ms travel from 20 Hz images. Include a continuing
+loss of touch as an inhibited departure. The fixture still requires
+tool-specific setup and surveyed storage.

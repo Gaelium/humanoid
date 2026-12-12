@@ -2038,3 +2038,24 @@ plus solid heavy controls. Report any unresolved solver dependence.
 Use refinement with matched spatial and time steps and a second
 halving at the finest scale to check against an artificial stiffness
 from incomplete iterations. Do not change physical mass or geometry.
+
+### F13r · 2026-12-12 · a second stationary contact window
+
+F13q held the other 299 cases. Execution seed 27020 had both pads on
+17/20 samples and zero observed aperture variation. M passed 20/20,
+A passed 19/20. Keep the 90% and 0.40 mm gates unchanged. If the
+first window has at least 80% but less than 90% contact with stable
+aperture and a complete sample set, remain at the same low force for
+0.20 s once. Read a new disjoint 100 ms window. Neither continued
+loss nor missing data may enable a stroke. Preserve all 1 ms travel
+gates. Report retries separately from camera retries.
+
+Retest all 3 modes on seeds 27019, 27020, 27034 and 27076 (including
+the closest affected execution margins). Require completion ≤45 s
+and no unsafe action. On five additional starts per E and A remove
+three in twenty contacts in the first window and compare with the
+same fault repeated, complete touch loss and a 95 mm switch shift.
+The first must recover if the final sample is valid. The latter three
+must block departure. Count every attempt. If the screen clears,
+allow 100 new draws per mode from 31000. Plot travel and decisions,
+show the same seed both ways and label a stop as an incomplete task.

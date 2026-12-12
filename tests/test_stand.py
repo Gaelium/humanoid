@@ -71,3 +71,29 @@ class ProbeReadiness(unittest.TestCase):
         self.assertFalse(probe_ready([],[]))
         self.assertEqual(aperture_change([.0394]*20,[.0354]*20),4.)
         self.assertEqual(aperture_change([.0354,.0353],[.0343]*2),1.05)
+
+
+class StationRetry(unittest.TestCase):
+    def test_retry_permission(self):
+        from robot.stand import can_resample,probe_ready
+        x=[.031]*20
+        certain=[True]*20
+        partial=[True]*17+[False]*3
+        self.assertFalse(probe_ready(x,partial))
+        self.assertTrue(can_resample(x,partial))
+        self.assertFalse(can_resample(x,certain))
+        self.assertFalse(can_resample(x,partial[:-1]))
+        self.assertFalse(can_resample(x,[False]*20))
+        self.assertFalse(can_resample([.032]+x[1:],partial))
+        self.assertFalse(can_resample(x[:-1],partial[:-1]))
+
+    def test_delayed_command(self):
+        from robot.stand import resample
+        c=expand(json.loads((ROOT/"scenes/touchretry.json").read_text()))[0]
+        *_,s=build(c)
+        s.offset=c["park_shift"]
+        r=resample(s)
+        self.assertAlmostEqual(r.duration,s.duration+.2)
+        np.testing.assert_allclose(s.command(s.sample_end)[0],r.command(s.sample_end)[0])
+        for t in (s.sample_end,s.enter,s.exit,s.restore,s.release,s.duration):
+            np.testing.assert_allclose(s.command(t)[0],r.command(t+.2)[0],atol=1e-9)

@@ -23,6 +23,20 @@ def probe_ready(opening,contacts):
     return np.mean(contacts)>=.9 and np.ptp(opening)<=.00040000001
 
 
+def can_resample(opening,contacts):
+    return (len(opening)==20 and len(contacts)==20 and
+            .8<=np.mean(contacts)<.9 and np.ptp(opening)<=.00040000001)
+
+
+def resample(station):
+    """Continue holding at low effort. Only the still-future motion shifts."""
+    other=Stand(dict(station.c,probe_s=station.c["probe_s"]+.20))
+    for name in ("offset","hands","stroke","observed_height"):
+        if hasattr(station,name):
+            setattr(other,name,getattr(station,name))
+    return other
+
+
 class Stand:
     def __init__(self,c):
         self.c=c
@@ -286,7 +300,10 @@ def solve(c,row,capture=None):
     contact_s=None
     pre_clearance=projected=.20
     shell=m.geom("shell").id
-    for i in range(round(s.duration/b.dt)):
+    retry=c.get("resample",False)
+    for i in range(round((s.duration+(.20 if retry else 0.))/b.dt)):
+        if i>=round(s.duration/b.dt):
+            break
         t=i*b.dt
         if t+1e-7>=servo.next:
             ref=s.command(t)
@@ -318,14 +335,29 @@ def solve(c,row,capture=None):
                     measured_open.append(sum(servo.gap()[:2]))
                     if c.get("settled_probe"):
                         if tactile:
-                            seat.append(tactile.contacts("b")==2)
+                            signal=tactile.contacts("b")==2
+                            fault=c.get("strip_fault")
+                            if fault=="absent" or (len(seat)<3 and (fault=="repeated" or
+                                    (fault=="once" and not checks.get("touch_retries")))):
+                                signal=False
+                            seat.append(signal)
                         else:
                             seat.append(all(m.geom("b"+k+"pad").id in v.contact.geom for k in "lr"))
                 if c.get("settled_probe") and t>=s.sample_end and "seated" not in checks:
                     ready=probe_ready(measured_open,seat)
-                    checks.update(seated=ready,probe_span_mm=np.ptp(measured_open)*1000,
-                                  probe_contacts=np.mean(seat))
-                    if not ready:
+                    if retry and can_resample(measured_open,seat):
+                        retry=False
+                        checks.update(touch_retries=1,first_contacts=np.mean(seat),
+                                      first_span_mm=np.ptp(measured_open)*1000)
+                        row["retries"]+=1
+                        measured_open.clear()
+                        seat.clear()
+                        s=resample(s)
+                        drive[:2]=-s.probe
+                    else:
+                        checks.update(seated=ready,probe_span_mm=np.ptp(measured_open)*1000,
+                                      probe_contacts=np.mean(seat))
+                    if "seated" in checks and not ready:
                         row.update(outcome="fail",cause="control",events=["preload_abort"],
                                    event_s={"preload_abort":t},metrics=dict(**checks,**servo.metrics(),
                                    decision=False,early_fast_mm=fast_early*1000,travel_s=t,
