@@ -1,0 +1,172 @@
+"""Two moving carriages per hand, with a guide on each axis and a finite drive."""
+import numpy as np
+import warp as wp
+from .shell import Operator
+from .sole import press,scan,about_z
+from .quadrature import samples
+from .fingers import schedule,tips
+
+
+@wp.func
+def cap(x:float,limit:float):
+    return wp.clamp(x,-limit,limit)
+
+
+@wp.kernel
+def advance(clock:wp.array(dtype=int),dt:float,refs:wp.array2d(dtype=wp.vec3),
+            rates:wp.array2d(dtype=wp.vec3),effort:wp.array2d(dtype=wp.vec2),
+            centers:wp.array(dtype=wp.vec3d),vel:wp.array(dtype=wp.vec3),
+            spin:wp.array(dtype=float),rotation:wp.array(dtype=float),drive:wp.array(dtype=int),
+            angles:wp.array(dtype=wp.vec2),half:wp.array(dtype=wp.vec3),spring:wp.array(dtype=float),
+            mu:wp.array(dtype=float),rig:wp.vec4,limit:wp.vec4,torque:float,stop:float,
+            force:wp.array(dtype=wp.vec3),moment:wp.array(dtype=wp.vec3),
+            peak:wp.array(dtype=float),high:wp.array(dtype=float)):
+    pair=wp.tid()
+    i=2*pair
+    j=clock[0]
+    yaw=angles[i][0]
+    gap=about_z(wp.vec3(centers[i+1]-centers[i]),-yaw)[0]-half[i][0]-half[i+1][0]
+    rate=about_z(vel[i+1]-vel[i],-yaw)[0]
+    # Shared compliant mechanical stop, acting on the carriers and not the sheet.
+    repel=float(0.)
+    if gap<stop:
+        repel=wp.max(0.,(stop-gap)*100000.-95.*rate)
+        wp.atomic_max(high,4,stop-gap)
+    for local in range(2):
+        k=i+local
+        side=wp.where(local==0,-1.,1.)
+        delta=about_z(refs[j,k]-wp.vec3(centers[k]),-yaw)
+        diff=about_z(rates[j,k]-vel[k],-yaw)
+        mass=rig[0]
+        command=effort[j,k]
+        ax=cap(rig[1]*delta[0]+rig[2]*diff[0]-command[0],limit[0])
+        ay=cap(5500.*delta[1]+44.*diff[1],limit[1])
+        az=cap(spring[k]*delta[2]+1.65*wp.sqrt(spring[k]*mass)*diff[2],limit[2])
+        # Gravity at the 109 g slider is compensated and included in the power demand.
+        total=force[k]+about_z(wp.vec3(ax+side*repel,ay,az),yaw)
+        contact=moment[k]
+        clearance=float(centers[k][2])-half[k][2]
+        omega=spin[k]
+        axis=about_z(wp.vec3(0.,1.,0.),yaw)
+        if clearance<0.:
+            under=wp.vec3(0.,0.,-half[k][2])
+            slip=vel[k]+wp.cross(axis*omega,under)
+            normal=wp.max(0.,-100000.*clearance-140.*slip[2])
+            rub=wp.vec3(slip[0],slip[1],0.)
+            reaction=wp.vec3(0.,0.,normal)-mu[k]*normal*rub/wp.max(.001,wp.length(rub))
+            total+=reaction
+            contact+=wp.cross(under,reaction)
+            wp.atomic_max(high,5,-clearance)
+            wp.atomic_max(high,6,normal)
+        wp.atomic_max(peak,0,wp.abs(ax))
+        wp.atomic_max(peak,1,wp.abs(az))
+        wp.atomic_max(peak,2,wp.length(contact))
+        wp.atomic_max(peak,5,wp.abs(delta[2]))
+        wp.atomic_max(peak,6,wp.abs(delta[0]))
+        wp.atomic_max(peak,7,-vel[k][2])
+        wp.atomic_max(peak,8,wp.abs(about_z(vel[k],-yaw)[0]))
+        wp.atomic_max(high,7,wp.length(force[k]))
+        wp.atomic_max(high,8,wp.abs(az+9.81*mass))
+        if drive[k]>0:
+            motor=cap(limit[3]*(command[1]-omega),torque)
+            omega+=dt*(motor+wp.dot(axis,contact))/rig[3]
+            spin[k]=omega
+            rotation[k]+=dt*omega
+            wp.atomic_max(peak,3,wp.abs(motor))
+            wp.atomic_max(peak,4,wp.abs(omega))
+            wp.atomic_add(high,9,dt*wp.abs(motor*omega))
+        v=vel[k]+(dt/mass)*total
+        if wp.isfinite(v) and wp.isfinite(omega) and wp.length(v)<1. and wp.abs(omega)<100.:
+            vel[k]=v
+            centers[k]+=wp.float64(dt)*wp.vec3d(v)
+        else:
+            peak[10]=1.
+        force[k]=wp.vec3()
+        moment[k]=wp.vec3()
+
+
+class Guided(Operator):
+    def __init__(self,c,s,n,command=None,claws=None,yaw=None):
+        self.c=c
+        self.n=n
+        self.tips=tips(c) if claws is None else claws
+        count=len(self.tips)
+        if yaw is None:
+            yaw=np.zeros(count)
+        if count%2 or len(yaw)!=count or not np.allclose(yaw[::2],yaw[1::2]):
+            raise ValueError("Two fingers on each carriage use the same axial frame")
+        self.yaw=np.array(yaw)
+        q,v=schedule(c) if command is None else command
+        self.initial=q[0,:,:3].copy()
+        self.rate=np.max(abs(v),axis=(0,1))
+        self.refs=wp.array(q[:,:,:3].copy(),dtype=wp.vec3)
+        self.rates=wp.array(v,dtype=wp.vec3)
+        self.effort=wp.array(q[:,:,3:].copy(),dtype=wp.vec2)
+        self.center=wp.array(self.initial,dtype=wp.vec3d)
+        self.vel=wp.zeros(count,dtype=wp.vec3)
+        self.spin=wp.zeros(count,dtype=float)
+        self.rotation=wp.zeros(count,dtype=float)
+        self.drive=wp.array([int(t.drive) for t in self.tips],dtype=int)
+        self.angle=wp.array([[a,t.angle] for a,t in zip(yaw,self.tips)],dtype=wp.vec2)
+        self.half=wp.array([t.half for t in self.tips],dtype=wp.vec3)
+        self.shape=wp.array([int(t.body=="roller") for t in self.tips],dtype=int)
+        support=np.asarray([t.support for t in self.tips])
+        self.hull=wp.array(support,dtype=wp.vec3)
+        bound=support.copy()
+        co,si=np.abs(np.cos(yaw)),np.abs(np.sin(yaw))
+        bound[:,0]=co*support[:,0]+si*support[:,1]
+        bound[:,1]=si*support[:,0]+co*support[:,1]
+        self.bound=wp.array(bound,dtype=wp.vec3)
+        self.spring=wp.array([t.kz for t in self.tips],dtype=float)
+        self.mu=wp.array([t.mu for t in self.tips],dtype=float)
+        self.rig=wp.vec4(c.get("mass",.109),c.get("axial_N_m",3000.),c.get("axial_damping",31.),
+                          c.get("wheel_inertia",.000032))
+        self.limit=wp.vec4(c.get("jaw_limit",8.),12.,5.,c.get("wheel_gain",.005))
+        self.force=wp.zeros_like(self.vel)
+        self.moment=wp.zeros_like(self.vel)
+        self.peak=wp.zeros(11,dtype=float)
+        self.high=wp.zeros(10,dtype=float)
+        self.signals=wp.zeros((len(v),count*c.get("layers",1)),dtype=float)
+        ids,weights,area=samples(s.sheet,c.get("order",2))
+        self.ids=wp.array(ids,dtype=wp.vec3i)
+        self.weights=wp.array(weights,dtype=wp.vec3)
+        self.area=wp.array(area,dtype=float)
+        self.slip=wp.zeros((len(ids),count),dtype=wp.vec3)
+
+    def reset(self,s):
+        self.center.assign(self.initial)
+        for x in (self.vel,self.spin,self.rotation,self.force,self.moment,self.peak,self.high,self.signals,self.slip):
+            x.zero_()
+
+    def before(self,s,i):
+        c=self.c
+        wp.launch(scan,(len(s.faces),len(self.tips)),inputs=[s.x,s.faces,self.center,self.half,
+                  self.shape,self.angle,self.bound,.0005,self.high])
+        wp.launch(press,(len(self.ids),len(self.tips)),inputs=[s.clock,s.x,s.v,s.force,self.n,self.ids,self.weights,
+                  self.area,self.center,self.vel,self.spin,self.half,self.shape,self.angle,self.bound,self.mu,
+                  c["radius"],c.get("rubber",c["stiffness"]),c["density"],c["damping"],s.dt,self.slip,
+                  self.force,self.moment,self.signals,self.high])
+
+    def after(self,s,i):
+        wp.launch(advance,len(self.tips)//2,inputs=[s.clock,s.dt,self.refs,self.rates,self.effort,self.center,
+                  self.vel,self.spin,self.rotation,self.drive,self.angle,self.hull,self.spring,self.mu,
+                  self.rig,self.limit,self.c.get("torque",.024),self.c.get("stop",.0005),
+                  self.force,self.moment,self.peak,self.high])
+
+    def poses(self):
+        a=self.rotation.numpy().astype(float)*.5
+        sy,cy=np.sin(self.yaw*.5),np.cos(self.yaw*.5)
+        return np.column_stack((self.center.numpy(),-sy*np.sin(a),cy*np.sin(a),sy*np.cos(a),cy*np.cos(a)))
+
+    def score(self,s,m,events):
+        high=self.high.numpy()
+        peak=self.peak.numpy()
+        if high[3] or high[0]>self.c["radius"]+.0005:
+            events.append("face_into_hand")
+        if high[4]>self.c.get("stop",.0005)+.0005 or high[5]>.0005:
+            events.append("rigid_overlap")
+        if peak[10] or not np.isfinite(high).all():
+            events.append("carriage")
+        m.update(contact_samples=len(self.ids),jaw_indent_mm=1000*high[0],pressure_kPa=high[1]/1000,
+                 box_inset_mm=1000*high[2],stop_deflection_mm=1000*high[4],plane_entry_mm=1000*high[5],
+                 direct_plane_N=high[6],resultant_N=high[7],lift_drive_N=high[8],motor_abs_J=high[9])

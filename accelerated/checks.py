@@ -98,6 +98,54 @@ class ForceTests(unittest.TestCase):
         self.assertEqual(r["events"],[])
         self.assertGreater(r["metrics"]["vf_N"],0.)
 
+    def test_cylinder_clipping(self):
+        import warp as wp
+        from robot.sole import scan
+        with wp.ScopedDevice("cpu"):
+            z=wp.zeros(1,dtype=wp.vec3d)
+            box=wp.array([[1.,1.,1.]],dtype=wp.vec3)
+            angle=wp.zeros(1,dtype=wp.vec2)
+            shape=wp.ones(1,dtype=int)
+            faces=wp.array([[0,1,2]],dtype=wp.vec3i)
+            hi=wp.zeros(4,dtype=float)
+            for p,target in [
+                    ([[-2,0,-2],[2,0,-2],[0,0,2]],1.),
+                    ([[-2,0,.8],[2,0,.8],[0,0,2]],1.),
+                    ([[-4,-1.8,.7],[4,-1.8,.7],[0,4,.7]],1.),
+                    ([[-2,0,.9998],[2,0,.9998],[0,0,2]],0.),
+                    ([[-2,0,1.5],[1.5,0,1.5],[1.5,0,-.05]],1.),
+                    ([[.90,0,.9],[2,0,.95],[.92,0,2]],0.),
+                    ([[-2,1.1,-2],[2,1.1,-2],[0,1.1,2]],0.)]:
+                x=wp.array(p,dtype=wp.vec3d)
+                hi.zero_()
+                wp.launch(scan,(1,1),inputs=[x,faces,z,box,shape,angle,box,.0005,hi])
+                self.assertEqual(hi.numpy()[3],target,p)
+
+    def test_reaction_and_jaw_gaps(self):
+        import warp as wp
+        from robot.guide import Guided
+        from robot.shell import Shell
+        from robot.fingers import fabric
+        from scripts.grip_shells import setup
+        with wp.ScopedDevice("cpu"):
+            for gripper in ("pinch","sweep","fixed"):
+                c=dict(setup(),mesh=[7,5],size=[.06,.04],duration=.01,order=5,gripper=gripper)
+                sheet,x,n=fabric(c)
+                s=Shell(c,sheet,x)
+                hand=Guided(c,s,n)
+                s.prepare(1,[hand])
+                position=hand.initial.copy()
+                position[:,2]-=.02035
+                hand.center.assign(position)
+                hand.before(s,0)
+                f=s.force.numpy().astype(float)
+                reaction=hand.force.numpy().astype(float)
+                self.assertLess(f[:,2].sum(),0.)
+                self.assertTrue((reaction[:,2]>0.).all())
+                self.assertLess(np.linalg.norm(f.sum(axis=0)+reaction.sum(axis=0))/np.linalg.norm(reaction),2.e-6)
+                moment=np.cross(x,f).sum(axis=0)+np.cross(position,reaction).sum(axis=0)
+                np.testing.assert_allclose(moment+hand.moment.numpy().sum(axis=0),0.,atol=1.e-6)
+
     def test_skew_edge_contact(self):
         import warp as wp
         from robot.self_touch import SelfTouch

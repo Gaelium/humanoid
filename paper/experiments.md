@@ -2385,3 +2385,35 @@ recovers when the support extends beyond travel or the exposed
 plane loses friction, retain F23b as a different boundary condition.
 No retroactive passes or change to household tests. Figure will
 separate three controls from the original interlayer test.
+
+### F22c · 2026-12-12 · independent contact acquisition
+
+Use the F23a–c shell and explicit contacts. Same material, initial
+conditions, two 109 g carriages, position springs and drive limits
+as F22a. Translational guides constrain pitch, yaw and roll except
+the driven wheel spin. Use matched 3 mm thickness, 0.35 tabletop
+and 0.35 fabric friction, 50 MN/m³ foundation and return mapping,
+0.5 mm nominal gap stop at 100 kN/m. Integrate on CUDA at 48 kHz,
+10 mm grid, dual-area nodal weights on the virtual 5 mm subdivision.
+Test each configuration on the interior and flush short edge.
+Compare complete acquisition and release, independently of Newton.
+Force, moment, spring travel, effort, load and actual carriage speeds
+are engineering outputs. Retain F22a contact, rise, underlayer,
+strain, table, patch and release gates. Mark >40 mm/s jaw motion or
+>120 mm/s descent as a promotion issue even on an acquisition pass.
+A rapid unloading of a spring differs from a motor speed command.
+
+No missed support, finger or shell intersections may be discarded.
+Check finite-cylinder and oriented-box intersection against all
+triangles, not only pressure points. Check the F23b list, travel,
+clearance and solver gates. Also report gross changes above 25%
+edge strain at the 100 Hz samples. Do not award a cross-model pass
+on failure of either simulation. Use two original repeats of the
+F22b geometries that passed the first nominal free edge and their
+powered-wheel control. Repeat labels and comparison as in F22b.
+
+Repeat the locked 18 mm wheel at the flush edge with the same
+integration and shape on the CPU. Count its outcome separately.
+Compare force, rise, drift, clearance, processing speed and memory.
+Any difference in outcome blocks device-independent interpretation.
+Use no seed-only claim of exact determinism.

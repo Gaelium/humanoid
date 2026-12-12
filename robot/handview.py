@@ -42,7 +42,7 @@ class Gallery:
     def frame(self,t,score):
         c=self.world.c
         x=self.world.positions()
-        p=self.world.a.body_q.numpy().astype(float)
+        p=self.hand.poses() if hasattr(self.hand,"poses") else self.world.a.body_q.numpy().astype(float)
         center=p[:,:3].mean(axis=0)
         views=[camera([0.,0.,.032],-116,27,.23),camera(center,-90,8,.09)]
         images=self.renderer.render(x,views,bodies(p,self.hand.tips),.30)
@@ -55,7 +55,7 @@ class Gallery:
             force=np.mean(self.hand.signals.numpy()[clock-count:clock,-2:],axis=0)
         lift=(x[-score.n:,2]-score.initial[-score.n:,2]).max()*1000
         vals=dict(left=force[0],right=force[1],rise=lift,lower=score.under[0]*1000,
-                  separation=p[1,0]-p[0,0],strain=100*self.world.high.numpy()[2])
+                  separation=p[1,0]-p[0,0],strain=100*self.world.high.numpy()[0 if hasattr(self.hand,"poses") else 2])
         fields=[("Left, 50 ms","left","N",None),("Right, 50 ms","right","N",None),
                 ("Top rise","rise","mm",None),("Lower rise","lower","mm",8) if c.get("layers",1)>1
                 else ("Peak strain","strain","%",25)]
