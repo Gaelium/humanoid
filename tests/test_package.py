@@ -36,6 +36,22 @@ class PackageTests(unittest.TestCase):
                     self.assertEqual(m.body(tag+"wrist").parentid[0],m.body(tag+"pitching").id)
                     self.assertEqual(m.body(tag+"pitching").parentid[0],m.body(tag+"turret").id)
 
+    def test_higher_shaft(self):
+        from scripts.raise_palm import raised
+        from robot.package import YAW_AXLE,HIGH
+        self.assertAlmostEqual(math.hypot(YAW_AXLE,.036),.040)
+        self.assertGreaterEqual(min(fit(True).values()),1.)
+        for short in (False,True):
+            c=raised(short)[1]
+            b,m,v=self.model(c)
+            self.assertEqual(b.bridge,HIGH)
+            s=Sweep(b,m,v)
+            self.assertIn("ayawcase-alpad",s.result)
+            self.assertIn("bfore-brnose",s.result)
+            self.assertEqual("bfore-blstrip" in s.result,short)
+            self.assertGreater(s.observe(0.),.01)
+            self.assertAlmostEqual(m.geom("ayawcase").pos[2],.176)
+
     def test_projected_gaps(self):
         b,m,v=self.model(expand(packed())[0])
         s=Sweep(b,m,v)

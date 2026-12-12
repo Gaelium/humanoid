@@ -3409,3 +3409,19 @@ package use projections on the six face normals of the two
 oriented enclosing boxes. A positive gap proves a lower bound on
 separation. Flag any bound below 5 mm and inspect before assigning
 physical collision. Preserve the previous solver for F28.
+
+### F30b · 2026-12-12 · raise the drive deck
+
+F30a starts 1 and 2 report actual jaw-to-yaw contacts, clearance
+and duty failures during the mop stroke. Start 4 hits the yaw
+housing again when opening the dishwasher. Start 6 hits the mast
+while approaching the valve. Retain F30a paths and ten paired
+inputs per hand. Change the beam height from 120 to 180 mm, put
+the pair of yaw shafts at ±36 mm and 17.436 mm behind the pivot
+for a 40 mm center distance to that pivot. Move the gear housing
+floor to 145 mm and use a 50 mm half-width. Keep the same mass
+ceilings. Check the projection gap also to both stems, pads, end
+radii and the narrow strip, with the same 5 mm threshold. Record
+all failures, including unchanged collisions outside the yaw
+housing. Report the separate clearance, interference, slip and
+duty outcomes per route. Apply the same gates as F30a.

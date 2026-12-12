@@ -6,12 +6,13 @@ import numpy as np
 
 REACH=.151
 STEP=.120
+HIGH=.180
+YAW_AXLE=-np.sqrt(.040**2-.036**2)
 BACK=.040
 DECK=.088
 FRONT=.106
 STEM=.118
 YAW_Z=.092
-YAW_X=-.044
 BLOCKS=("yawcase","yoke","pitchl","pitchr","gearl","gearr","pinionl","pinionr")
 
 
@@ -43,29 +44,35 @@ def bilateral(key,x,y,z):
         yield Box(key+key2,(x[0],a,z[0]),(x[1],b,z[1]))
 
 
-def servos(travel=0.):
+def servos(travel=0.,high=False):
     """Bounding boxes at neutral orientation. Long side points away from the shaft."""
     if abs(travel)>.0035:
         raise ValueError("Outside the protected travel")
-    yield from bilateral("yaw",(-.0992,-.0538),(.0196,.0444),(.104,.142))
+    if high:
+        yield from bilateral("yaw",(YAW_AXLE-.0352,YAW_AXLE+.0102),(.0236,.0484),(.158,.196))
+    else:
+        yield from bilateral("yaw",(-.0992,-.0538),(.0196,.0444),(.104,.142))
     yield from bilateral("pitch",(-.0124,.0124),(.027,.065),(.0218,.0672))
     yield from bilateral("roll",(.049,.087),(.0288,.0742),(-.0124,.0124))
     yield Box("jaw",(.049,-.0242+travel,-.0124),(.087,.0212+travel,.0124))
 
 
-def cases():
-    yield Box("yawcase",(-.108,-.048,.082),(.020,.048,.148))
+def cases(high=False):
+    if high:
+        yield Box("yawcase",(-.057,-.050,.145),(.024,.050,.207))
+    else:
+        yield Box("yawcase",(-.108,-.048,.082),(.020,.048,.148))
     yield Box("yoke",(-.016,-.068,.069),(.016,.068,.077))
     yield from bilateral("pitch",(-.014,.014),(.026,.066),(.020,.069))
     yield Box("palm",(BACK,-.080,-.025),(DECK,.080,.023))
     yield Box("guide",(DECK,-.075,-.026),(FRONT,.075,.026))
 
 
-def fit():
-    source={b.name:b for b in cases()}
+def fit(high=False):
+    source={b.name:b for b in cases(high)}
     measured={}
     for u in (-.0035,0.,.0035):
-        boxes=list(servos(u))
+        boxes=list(servos(u,high))
         for a,b in combinations(boxes,2):
             # Only boxes rigidly in a common subassembly have invariant clearance.
             group=lambda k: "palm" if k.startswith("roll") or k=="jaw" else k[:-1]
@@ -90,13 +97,14 @@ def box(tag,volume,mass,color,offset=0.,alias=None):
             f'size="{vec(.5*volume.size)}" mass="{mass}" rgba="{color}"/>')
 
 
-def structure(tag,length,joints,guide,paint,metal):
+def structure(tag,length,joints,guide,paint,metal,height=STEP):
     """Seven motor envelopes. Fork pitches around the local Y axis and roll is downstream."""
     from .machine import vec
-    volumes={b.name:b for b in cases()}
-    fore=(f'<geom type="capsule" name="{tag}fore" fromto="0 0 .12 {length} 0 .12" size=".023" mass=".37" rgba="{metal}"/>'
-          f'<geom type="capsule" name="{tag}riser" fromto="0 0 0 0 0 .12" size=".022" mass=".07" rgba="{metal}"/>'
-          f'<geom type="capsule" name="{tag}drop" fromto="{length} 0 {YAW_Z} {length} 0 .12" size=".018" mass=".07" rgba="{metal}"/>')
+    volumes={b.name:b for b in cases(height==HIGH)}
+    z=f"{height:.6g}"
+    fore=(f'<geom type="capsule" name="{tag}fore" fromto="0 0 {z} {length} 0 {z}" size=".023" mass=".37" rgba="{metal}"/>'
+          f'<geom type="capsule" name="{tag}riser" fromto="0 0 0 0 0 {z}" size=".022" mass=".07" rgba="{metal}"/>'
+          f'<geom type="capsule" name="{tag}drop" fromto="{length} 0 {YAW_Z} {length} 0 {z}" size=".018" mass=".07" rgba="{metal}"/>')
     fore+=box(tag,volumes["yawcase"],.19,paint,length)
     head=(f'<body name="{tag}turret" pos="{length} 0 0">{joints[3]}'
           f'<site name="{tag}cut" size=".003"/>')
@@ -121,10 +129,11 @@ def slide(tag,metal):
     return box(tag,next(b for b in cases() if b.name=="guide"),.120,metal)
 
 
-def set_length(node,tag,end):
+def set_length(node,tag,end,height=STEP):
     from .machine import vec
-    node.find(f"geom[@name='{tag}drop']").set("fromto",vec([end,0,YAW_Z,end,0,STEP]))
-    node.find(f"geom[@name='{tag}yawcase']").set("pos",vec([end+YAW_X,0,.115]))
+    node.find(f"geom[@name='{tag}drop']").set("fromto",vec([end,0,YAW_Z,end,0,height]))
+    point=next(cases(height==HIGH)).mid+[end,0.,0.]
+    node.find(f"geom[@name='{tag}yawcase']").set("pos",vec(point))
 
 
 def linked_mass(name):

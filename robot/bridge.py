@@ -63,10 +63,14 @@ class Sweep:
                 distal+=["guide"]
             shafts=["fore","drop","riser"] if b.bridge else ["fore"]
             if b.packed:
-                from .package import BLOCKS
+                from .package import BLOCKS,HIGH
                 shafts.extend(BLOCKS)
                 if tag not in b.centers:
                     distal.append("carrier")
+                if b.bridge==HIGH:
+                    distal.extend(j+k for j in "lr" for k in ("stem","pad","strip","nose")
+                                  if not k in ("strip","nose") or
+                                  mj.mj_name2id(m,mj.mjtObj.mjOBJ_GEOM,tag+j+k)>=0)
             for shaft in shafts:
                 for housing in distal:
                     first,second=tag+shaft,tag+housing

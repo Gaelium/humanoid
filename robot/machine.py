@@ -155,7 +155,7 @@ class Build:
         self.finger_friction=c.get("slide_friction",".28")
         self.centers=c.get("center_guides",{})
         self.bridge=c.get("bridge",self.bridge)
-        if self.packed and self.bridge!=package.STEP:
+        if self.packed and self.bridge not in (package.STEP,package.HIGH):
             raise ValueError("Packed arm requires the raised beam")
         self.relief=c.get("palm_relief",False)
         self.sweep=bool(self.bridge or c.get("wrist_check"))
@@ -222,7 +222,7 @@ class Build:
         guide=self.centers.get(tag)
         from .bridge import palm,fore
         if self.packed:
-            shaft,head,core=package.structure(tag,L,js,guide,paint,METAL)
+            shaft,head,core=package.structure(tag,L,js,guide,paint,METAL,self.bridge)
         else:
             head=f"""<body name="{tag}wrist" pos="{L} 0 0">
             {js[3]}{js[4]}{js[5]}

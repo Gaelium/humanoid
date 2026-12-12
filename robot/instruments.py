@@ -22,7 +22,7 @@ def tolerances(xml,seed,b):
             z=b.bridge if name=="fore" else 0.
             rod.set("fromto",vec([0,0,z,end,0,z]))
             if z and b.packed:
-                package.set_length(node,tag,end)
+                package.set_length(node,tag,end,z)
             elif z:
                 node.find(f"geom[@name='{tag}drop']").set("fromto",vec([end,0,0,end,0,z]))
             node.find("body").set("pos",vec([end,0,0]))
