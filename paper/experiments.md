@@ -2979,3 +2979,53 @@ overrun. Every failure and original trigger travel remains in the
 results. Rank candidates with 24 passes by worst probe margin
 then smaller transverse travel. Require full loaded, fault, fresh
 holdout and cross-task screens before revising hardware.
+
+### F26a correction · 2026-12-12 · motion bound
+
+The initial CPU run found a 1.831 mm maximum point excursion
+before contact search refresh. Twice this exceeds the 2.5 mm
+search margin and fails the numerical gate. The initial grid
+strain reached 6.32% and the speed peaked at 9.20 m/s. No
+self contacts were detected. Keep the baseline and repeat it
+on CUDA. Repeat the CPU trial and primary 24 fit settings
+with a 4.5 mm search margin, wider than twice the maximum
+five-step travel at the existing 10 m/s speed abort and 24 kHz
+(4.167 mm). Retain the five-step refresh and every gate. Only
+rank the wider search. In reaction results distinguish instantaneous
+peaks at interpolation knots from per-frame averages. Neither
+bounds pressure at a real grip.
+
+### F13w · 2026-12-12 · do the compliant hands still work under load?
+
+F13v cleared 144/144 probes. With the original 0.28 N guide
+loss and 1.07 N command, the 260 N/m spring kept maximum early
+travel to 1.167 mm. Its 3 mm stop was in use for up to one second.
+The same command with a 680 N/m spring kept the peak below 1.389 mm
+without touching that limit in the probe tests. Compare both through
+the full stroke on the eight F13u starts, M/E/A. Repeat the original
+40 switch faults on each. No new sensor. Keep F13s, F13v gates and
+track displacement and stop time at full rate, wrist load, parking,
+release, initial seating and retries by arm, setting and mode.
+Include agreement of correct inhibitory decisions by fault. All 24
+normal and ten transient cases must complete with no threshold changes.
+All other faults should inhibit motion as registered. Retain original
+travel and impact checks. Repeated stop engagement requires a
+durability test even on a passing simulation.
+
+### F24d · 2026-12-12 · reduce the short pickup overspeed
+
+The R8 12 mm short landing with 18 mm backward palm during
+opening cleared all but speed in F24c. Excess lasted 5.12 ms
+per pair and peak occurred at 1.394 s while gathering. Keep
+the 40 g reflected load and all finger geometry, forces and timing.
+Retain F24c case 8 as a 58 N s/m reference and run 72, 88 and
+110 N s/m viscous gain. A local velocity term has finite
+force authority. This only checks the guide dynamics on a
+known-state flat rectangle. Require every F24c gate and
+15/30/15 mm useful alignment. Preselect 88 N s/m for a paired
+sensitivity check, regardless of the gain results. Compare
+both insets offset by 2.5 mm from 1 mm, layer friction .18
+and .60, and table friction .18 and .60 separately at 10 mm
+pitch. Include the larger 360 × 480 sheet with unchanged
+release and slower registered carry timing. No exclusions.
+Flag every penetration, load, loss and incomplete fold.

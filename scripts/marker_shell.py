@@ -57,7 +57,7 @@ def transfer(best):
 
 def select():
     from scripts.cloth_report import groups,NUMERICAL
-    stable=[r for r in groups("hangfit")["hangfit"] if not NUMERICAL.intersection(r["events"])]
+    stable=[r for r in groups("hangwide")["hangwide"] if not NUMERICAL.intersection(r["events"])]
     top=sorted(stable,key=lambda r:(r["metrics"]["rmse_mm"],r["case"]))[:2]
     assert len(top)==2
     print([r["id"] for r in top])
