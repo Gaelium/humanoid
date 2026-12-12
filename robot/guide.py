@@ -155,6 +155,8 @@ class Guided(Operator):
         self.slip=wp.zeros((len(ids),count),dtype=wp.vec3)
         self.log=wp.zeros(self.signals.shape if c.get("task")=="pinch" else (1,1),dtype=wp.vec4)
         self.journal=wp.zeros((len(v),count//2) if c.get("speed_trace") else (1,1),dtype=float)
+        from .pad_shape import STEP
+        self.heel=.5*c.get("cutback",STEP)
         self.reflected=c.get("reflected_kg",0.)
         if self.reflected<0.:
             raise ValueError("Negative reflected mass")
@@ -168,11 +170,11 @@ class Guided(Operator):
     def before(self,s,i):
         c=self.c
         wp.launch(scan,(len(s.faces),len(self.tips)),inputs=[s.x,s.faces,self.center,self.half,
-                  self.shape,self.angle,self.bound,.0005,self.high])
+                  self.shape,self.angle,self.bound,.0005,self.high,self.heel])
         wp.launch(press,(len(self.ids),len(self.tips)),inputs=[s.clock,s.x,s.v,s.force,self.n,self.ids,self.weights,
                   self.area,self.center,self.vel,self.spin,self.half,self.shape,self.angle,self.bound,self.mu,
                   c["radius"],c.get("rubber",c["stiffness"]),c["density"],c["damping"],s.dt,self.slip,
-                  self.force,self.moment,self.signals,self.high,self.log,self.follow])
+                  self.force,self.moment,self.signals,self.high,self.log,self.follow,self.heel])
 
     def after(self,s,i):
         wp.launch(advance,len(self.tips)//2,inputs=[s.clock,s.dt,self.refs,self.rates,self.effort,self.center,

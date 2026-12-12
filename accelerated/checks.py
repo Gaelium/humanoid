@@ -150,7 +150,7 @@ class ForceTests(unittest.TestCase):
                     ([[-2,1.1,-2],[2,1.1,-2],[0,1.1,2]],0.)]:
                 x=wp.array(p,dtype=wp.vec3d)
                 hi.zero_()
-                wp.launch(scan,(1,1),inputs=[x,faces,z,box,shape,angle,box,.0005,hi])
+                wp.launch(scan,(1,1),inputs=[x,faces,z,box,shape,angle,box,.0005,hi,.009])
                 self.assertEqual(hi.numpy()[3],target,p)
 
     def test_stepped_clearance(self):
@@ -167,7 +167,7 @@ class ForceTests(unittest.TestCase):
                              (.040,-.014,0.),(.040,-.009,1.),(.051,0.,1.),(.054,.002,0.)]:
                 p=wp.array([[-.010,y,z],[.010,y,z],[.011,y+.0001,z+.0001]],dtype=wp.vec3d)
                 hi.zero_()
-                wp.launch(scan,(1,1),inputs=[p,faces,center,h,shape,angle,h,.0005,hi])
+                wp.launch(scan,(1,1),inputs=[p,faces,center,h,shape,angle,h,.0005,hi,.009])
                 self.assertEqual(hi.numpy()[3],flag,(y,z))
 
     def test_reaction_and_jaw_gaps(self):

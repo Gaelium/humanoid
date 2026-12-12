@@ -181,6 +181,11 @@ def solve(c,row,capture=None):
     rack=v.joint("basket")
     load=c["task"]=="load"
     radius=c["radius"]
+    patch=None
+    if c.get("rim_patch"):
+        from .rim import Patch
+        observed["rim"]={}
+        patch=Patch(m,v,ceramic,observed["rim"])
     states={}
     peak_angle=peak_slide=impact=slip=0.
     acquired=False
@@ -295,7 +300,10 @@ def solve(c,row,capture=None):
             if enter+1e-7<u<active.release-1e-7:
                 mon.flag(name+"_grip",len(held)<2,.05 if transfer else .08)
                 if transfer:
-                    slip=max(slip,np.linalg.norm(R.T@(tcp-plate.xpos)-first_grasp))
+                    drift=R.T@(tcp-plate.xpos)-first_grasp
+                    slip=max(slip,np.linalg.norm(drift))
+                    if patch:
+                        patch.sample(t,sample*b.dt,plate.xpos,R,drift)
                     lift_end=active.path.t[3]
                     across_end=active.path.t[5]
                     if lift_end-.1<u<lift_end:

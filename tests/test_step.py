@@ -34,6 +34,29 @@ class Stepped(unittest.TestCase):
         self.assertAlmostEqual(np.ptp(points[:,2]),STRIP)
         self.assertEqual(len(faces),2*len(points)-4)
 
+    def test_cutback(self):
+        from robot.fingers import distance,tips
+        from robot.cycle import build
+        from scripts.shoulder_trials import trials
+        import mujoco as mj
+        pose=np.array([0.,0.,0.,0.,0.,0.,1.])
+        for c in trials()[::7]:
+            b,m,v,xml,*_=build(c)
+            step=c["cutback"]
+            finger=tips(dict(gripper="stepped",cutback=step))[0]
+            x=m.geom("blpad")
+            self.assertAlmostEqual(x.pos[0]+x.size[0],b.d.offset+.029-step)
+            self.assertAlmostEqual(2*m.geom("blstrip").size[0],step-.008)
+            self.assertEqual(m.geom("blpad").type[0],mj.mjtGeom.mjGEOM_BOX)
+            self.assertAlmostEqual(distance(np.array([[0.,.04,step-.029]]),pose,finger)[0],0.)
+            verts,_=solid("round",STRIP,True,step)
+            self.assertAlmostEqual(np.ptp(verts[:,0]),step)
+            if step==STEP:
+                self.assertEqual(xml,build({k:v for k,v in c.items() if k!="cutback"})[3])
+        for d in (.008,.04):
+            with self.assertRaises(ValueError):
+                tips(dict(gripper="stepped",cutback=d))
+
     def test_signed_clearance(self):
         from robot.fingers import distance,tips
         pose=np.array([0.,0.,0.,0.,0.,0.,1.])

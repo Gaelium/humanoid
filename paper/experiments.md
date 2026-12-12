@@ -3501,3 +3501,28 @@ Height variation ≤20 mm, p95 final speed ≤50 mm/s. Keep the
 passive trial outside active counts and require no touch or
 spontaneous overlap. Plot all overlap, order and lower drift
 measurements. No reliability inference from these nine starts.
+
+### F29c · 2026-12-12 · how far should the narrow tip project?
+
+The 18 mm distal step passed 57 of 60 selected rigid-object
+commands. Unload 24000 crossed 10 mm of drift in M, E and A.
+Retain these three inputs, the other M unload, first M load
+and first M wash. Use F28b unchanged. Keep the 44 mm wide R8
+nose and the 104 mm backing. Move only the shoulder between
+them. Compare 10, 14, 18 and 22 mm of narrow material measured
+from the front. Keep the 65 g mass and calculate its distribution
+from the solids. Include the original 18 mm shape as a matched
+control. Do not alter initial grasp height or force. Also test
+the 24000 M unload with each shoulder on the remote drive and
+secondary spring. Use identical numeric geometry on the Warp
+rig for any profile advanced to fabric tests.
+
+Retain 10 mm allowable slip, all prior task gates and all
+failures. For the dishwasher measure signed motion in dish
+coordinates at peak error, normal loads and pressure span on
+the backing, straight strip and end radius at 200 Hz. Compare
+normal impulse fractions and drift. Rank profiles with all
+commands complete by worst slip, then longest narrow end.
+If no profile passes, re-evaluate depth of rim engagement and
+jaw alignment before changing force or sensing. Verify any
+choice across all 60 development routes with the same hardware.

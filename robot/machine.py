@@ -178,11 +178,12 @@ class Build:
             return
         from .pad_shape import mesh_asset,pair
         if shape=="stepped":
-            from .pad_shape import stepped,STRIP
+            from .pad_shape import stepped,STRIP,STEP
             if "shoe_span" in c:
                 raise ValueError("The step uses the registered shoulder and strip widths")
-            self.assets+=mesh_asset("round",STRIP,True)
-            self.pad=lambda *args:stepped(*args,ORANGE)
+            cut=c.get("cutback",STEP)
+            self.assets+=mesh_asset("round",STRIP,True,cut)
+            self.pad=lambda *args:stepped(*args,ORANGE,cut)
             return
         if shape in ("round_pair","flat_pair"):
             rounded=shape=="round_pair"

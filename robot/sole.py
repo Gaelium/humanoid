@@ -3,10 +3,9 @@ import warp as wp
 
 from .traction import friction
 from .penetration import depth
-from .pad_shape import STEP,STRIP
+from .pad_shape import STRIP
 
 
-HEEL=wp.constant(STEP*.5)
 SLIM=wp.constant(STRIP*.5)
 
 
@@ -74,12 +73,12 @@ def rounded(p:wp.vec3,h:wp.vec3):
 
 
 @wp.func
-def stepped(p:wp.vec3,h:wp.vec3):
-    shift=wp.vec3(0.,0.,HEEL)
+def stepped(p:wp.vec3,h:wp.vec3,heel:float):
+    shift=wp.vec3(0.,0.,heel)
     db,nb=box(p-shift,h-shift)
     ds,ns=rounded(p,wp.vec3(h[0],SLIM,h[2]))
     if db<0. and ds<0.:
-        toward=wp.vec3(0.,sgn(p[1])*SLIM-p[1],2.*HEEL-h[2]-p[2])
+        toward=wp.vec3(0.,sgn(p[1])*SLIM-p[1],2.*heel-h[2]-p[2])
         inner=-wp.length(toward)
         dx=wp.abs(p[0])-h[0]
         dy=wp.abs(p[1])-h[1]
@@ -155,7 +154,7 @@ def crosses_drum(a:wp.vec3,b:wp.vec3,c:wp.vec3,h:wp.vec3):
 def scan(x:wp.array(dtype=wp.vec3d),faces:wp.array(dtype=wp.vec3i),
          center:wp.array(dtype=wp.vec3d),half:wp.array(dtype=wp.vec3),
          shape:wp.array(dtype=int),angles:wp.array(dtype=wp.vec2),bound:wp.array(dtype=wp.vec3),
-         limit:float,high:wp.array(dtype=float)):
+         limit:float,high:wp.array(dtype=float),heel:float):
     i,k=wp.tid()
     t=faces[i]
     a=wp.vec3(x[t[0]]-center[k])
@@ -180,12 +179,12 @@ def scan(x:wp.array(dtype=wp.vec3d),faces:wp.array(dtype=wp.vec3i),
             # a coaxial semicircle of the reduced radius. No seam is skipped.
             h=half[k]
             if shape[k]==3:
-                root=wp.vec3(0.,0.,HEEL)
+                root=wp.vec3(0.,0.,heel)
                 if depth(u-root,v-root,w-root,h-root)>limit:
                     high[3]=1.
                 # Test the common interior including the re-entrant corner.
                 # Conservatively include the tiny rounded erosion at the seam.
-                inner=wp.vec3(h[0]-limit,SLIM,h[2]-HEEL-limit*.5)
+                inner=wp.vec3(h[0]-limit,SLIM,h[2]-heel-limit*.5)
                 mid=root+wp.vec3(0.,0.,limit*.5)
                 if depth(u-mid,v-mid,w-mid,inner)>0.:
                     high[3]=1.
@@ -208,7 +207,7 @@ def press(clock:wp.array(dtype=int),x:wp.array(dtype=wp.vec3d),v:wp.array(dtype=
           bound:wp.array(dtype=wp.vec3),mu:wp.array(dtype=float),radius:float,
           stiff:float,rho:float,zeta:float,dt:float,slip:wp.array2d(dtype=wp.vec3),
           force:wp.array(dtype=wp.vec3),moment:wp.array(dtype=wp.vec3),signal:wp.array2d(dtype=float),
-          high:wp.array(dtype=float),log:wp.array2d(dtype=wp.vec4),follow:wp.array2d(dtype=float)):
+          high:wp.array(dtype=float),log:wp.array2d(dtype=wp.vec4),follow:wp.array2d(dtype=float),heel:float):
     i,k=wp.tid()
     a=ids[i][0]
     b=ids[i][1]
@@ -229,7 +228,7 @@ def press(clock:wp.array(dtype=int),x:wp.array(dtype=wp.vec3d),v:wp.array(dtype=
         elif shape[k]==2:
             d,normal=rounded(local,half[k])
         else:
-            d,normal=stepped(local,half[k])
+            d,normal=stepped(local,half[k],heel)
         if d<radius:
             outward=about_z(about_y(normal,tilt[1]),tilt[0])
             omega=about_z(wp.vec3(0.,spin[k],0.),tilt[0])
