@@ -99,3 +99,31 @@ class Witness:
                    dish_pose=hexes(np.r_[self.center,self.normal]))
             if depth>.001 or error>.1:
                 mon.events.setdefault("contact_geometry",t)
+
+
+class Windows:
+    """Signed extrema of secant speeds over fixed physical intervals."""
+    def __init__(self,m,v,checks):
+        self.dt=m.opt.timestep
+        self.axes=[v.joint("b"+k).qpos for k in "lr"]
+        self.count=[round(h/self.dt) for h in (.001,.005)]
+        if any(abs(self.dt*x-h)>1.e-11 for x,h in zip(self.count,(.001,.005))):
+            raise ValueError("Invalid window clock")
+        self.buf=np.empty((self.count[-1]+1,2))
+        self.i=0
+        checks["window"]=self.out=dict(open_mm_s=np.zeros((2,2)),close_mm_s=np.zeros((2,2)),
+                                      count=[0,0])
+
+    def update(self,t,release):
+        if not -.010-1.e-10<=t-release<=.240+1.e-10:
+            return
+        self.buf[self.i%len(self.buf)]=self.axes[0][0],self.axes[1][0]
+        for j,n in enumerate(self.count):
+            if self.i>=n:
+                d=self.buf[self.i%len(self.buf)]-self.buf[(self.i-n)%len(self.buf)]
+                diff=d*1000./(self.dt*n)
+                self.out["count"][j]+=1
+                for key,direction in (("open_mm_s",1.),("close_mm_s",-1.)):
+                    row=self.out[key][j]
+                    np.maximum(row,direction*diff,out=row)
+        self.i+=1

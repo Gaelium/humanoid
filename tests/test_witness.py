@@ -78,3 +78,17 @@ class PlateBounds(unittest.TestCase):
             self.assertEqual(len(w["hits_um"]),4)
             self.assertAlmostEqual(w["hits_um"][0],-26000.34174,places=4)
             self.assertTrue(w["too_deep"])
+
+    def test_window_rates(self):
+        c=cases()[0]
+        _,m,v,*_=build(c)
+        y={}
+        w=witness.Windows(m,v,y)
+        for i in range(1001):
+            t=i*c["dt"]
+            v.joint("bl").qpos[0]=.012+.010*t
+            v.joint("br").qpos[0]=.015-.005*t
+            w.update(t,.010)
+        np.testing.assert_allclose(y["window"]["open_mm_s"],[[10.,0.]]*2)
+        np.testing.assert_allclose(y["window"]["close_mm_s"],[[0.,5.]]*2)
+        self.assertEqual(y["window"]["count"],[997,981])

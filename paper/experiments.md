@@ -4080,3 +4080,23 @@ in the legacy algorithm and any difference between contact and
 distance APIs. Run the tightest necessary setting through the
 dynamic checks at matched time steps before adoption. A solver
 change that passes these poses still needs validation under load.
+
+### F34i · 2026-12-12 · restart wet contact from rest
+
+At 1 nm, both versions passed the 150 registered poses, including
+both independent checks. Use this setting throughout the four
+F34f complete 42000 starts at 0.25, 0.125 and 0.0625 ms on
+3.3.7. Repeat the 0.25 ms quartet with 10 pm to check distance
+tolerance and with the newer 4.1.0 CPU engine at default and
+1 nm. The second environment uses CPU dynamics with a different
+linked MuJoCo and numerical stack. Keep timing, mass, firmware
+model, grip, backing and all task gates unchanged. Each trial
+includes the independent F34g contact check. Require identical
+original metrics on the F34g 1 nm case. Record signed extreme
+per-jaw displacement rates over 1 and 5 ms windows in addition
+to original single-step peaks. Compare all 24 results using F34f
+pair tolerances and the F34g geometry gates. Report any change
+in slip or gate under the solver change with the same prominence
+as agreement between time steps. Separate numerical flags from
+the physical test recommendation. Preserve the moving shoe as
+a comparator only.

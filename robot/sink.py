@@ -275,6 +275,10 @@ def solve(c,row,capture=None):
     if c.get("narrowphase"):
         from .witness import Witness
         observer=Witness(m,v,c,checks)
+    windows=None
+    if c.get("release_speed"):
+        from .witness import Windows
+        windows=Windows(m,v,checks)
     guides=mon.center_recorder(checks)
     trace=None
     if c.get("release_trace"):
@@ -407,6 +411,8 @@ def solve(c,row,capture=None):
         mj.mj_step(m,v)
         if observer:
             observer.observe(t,mon)
+        if windows:
+            windows.update(t+b.dt,when["release"])
         if guides:
             guides.observe(t)
         if trace:
