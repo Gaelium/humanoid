@@ -303,3 +303,92 @@ before the approach ends. Keep identical actuator and measurement assumptions.
 Primary comparison is no external wrench knowledge. If it passes development,
 evaluate 100 fresh seeded 20-approach resets on the selected drive, alternating
 nominal and stress observation. A pass only describes this marker model.
+
+## F4a · 2026-12-12, before free dish data
+
+R1 belt plant. One free, vertically staged disc starts on a source support.
+Test load and unload in separate resets from tray to open lower rack and
+back. Floor at 0, kitchen tray at 0.90 m, rack shelf at 0.31 m. Four tines
+at each location leave a 30 mm nominal slot. Close by contact, lift clear,
+traverse, descend, release into the other support and retreat. No weld,
+guide joint, coupling or state assignment to the dish after reset. Start
+with a 220 mm 250 g polymer test piece. Then vary diameter 180–270 mm,
+thickness 8–15 mm, mass to 0.9 kg, and contact friction from 0.15 to 0.65.
+Compare dry and wet proxies and open starts. Test the door and rack actions
+separately before sequencing them. No fragile physical items.
+
+Require actual center lift ≥130 mm, transport clear of supports, final
+center error ≤15 mm along the tines and ≤8 mm across, height within 6 mm
+of support and tilt ≤6 degrees. No loss of both opposing contacts for 50 ms
+during carry, grip drift ≤10 mm, or impact on placement above 0.12 m/s.
+Require separation by ≥80 mm and no residual finger contact after release,
+no sustained unintended collision, no joint or torque duty violation,
+≥30 mm filtered base margin and ≤30 mm longitudinal wheel slip. Reject
+out-of-workspace or overspeed commands. Count pregrasp failures. Record
+independent phases. Angle and edge gates are geometric proxies. Inspect
+slot interference and approach feasibility before tuning grasp force.
+Plan a side view including both elevations and a close-up of one rim,
+and show release and retreat at true speed.
+
+### F4b · 2026-12-12, rim collision after first development runs
+
+Initial palm contact appeared 460–525 ms into approach. Move the TCP from
+31 mm below to 19 mm above the top edge, using the lower 33 mm of each pad.
+Run this change alone, retaining the 900 mm starting tray. Then use an
+850 mm work surface to regain lift clearance on larger plates, and isolate
+rolling with two closer but nonbinding stops. Count over-travel on either
+side even if the plate ends up in the slot. Measure inbound speed on the
+last step before support contact for impact screening. Keep the 130 mm
+lift and 80 mm retreat gates. Repeat all friction/mass conditions.
+
+### F4c · 2026-12-12, modeling sensitivity
+
+The nominal cylinder against flat pads exhibited high-frequency angular
+velocities and millimeters of continuing motion while stationary, sometimes
+ejecting the plate. Treat these failures as unresolved with a suspected
+numerical component. Compare cylinder and a 48-sided convex hull of the
+same nominal disc, with and without MuJoCo's [multiple-contact collision
+detection](https://mujoco.readthedocs.io/en/3.3.7/XMLreference.html#option-flag-multiccd).
+Hold friction, force and mass fixed, test 0.5/1 ms and 0.25/0.60 kg at 0.30
+friction both ways. Track penetration indirectly via finger gap, worst angular
+speed and positional drift. Prefer physically distributed contact if stable,
+retain negative rows. No change to outcome gates. All tests use the lower
+tray. No attachment constraints on dishes.
+
+### F4d · 2026-12-12, distributed contact and wet grip envelope
+
+Both shapes passed all eight F4c cells with multi-contact enabled and none
+with it disabled. Use the true cylindrical proxy with multi-contact enabled,
+a 19 mm positive lip target, and an 850 mm transfer station. Repeat all
+18 mass/friction cases, add four plate sizes including 180 mm, stress the
+directional mismatch with ±3 mm across-slot placement. Repeat the lowest
+friction at half step. Score before adding any fixture. A pass does not
+demonstrate a curved ceramic rim. Check roll and contact chatter and flag
+large gap collapse separately. Register fresh held-out ranges afterward.
+
+### F4e · 2026-12-12, separate contact pass from handling reserve
+
+Before freezing the formal reruns, check ≥130 mm lift **before** the lateral
+leg, a contact-free crossing between supports, and continued seating with
+both fingers clear during the last 250 ms. Count a missing pad for 50 ms
+as grip loss. Report the minimum vertical center rise in the last 100 ms
+of the lift. Check inward finger reaction during transit. Report passes
+separately from cases with ≥1.30 static grip reserve under the assumed
+coefficient, force limit and mass, even if the motion succeeds. A 30%
+reserve allows 0.1 g acceleration and roughly 15% force loss, rounded up.
+Probe 0.08/0.12 friction, 26/36 N pad force, and 0.60/0.90 kg as an
+overload set. Repeat the wet grid with a fixed stop sized for 270 mm
+diameter. Compare residual roll and success to individually set stops.
+Report the first collision pair even on a transient touch. Score all
+formal F4a–e grids under the same tightened motion gates. Single-contact
+cases remain simulation sensitivity tests. No liquid model or guarantee
+against chipping. Show the median drift load and a matched contact failure.
+
+### R1.1 packaging correction · 2026-12-12
+
+A static review found 23 mm overlap between the R1 mast and its simplified
+counterweight. Parent collision filtering hid this. Move each weight axis
+43 mm aft, to x = −130 mm, leaving 20 mm nominal space to the mast.
+Preserve R1 results as historical. Use this geometry for all formal F4
+reruns. The single-arm screen still lumps the idle chain into the base.
+Require both arms and a packaging regression before release.

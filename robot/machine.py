@@ -99,6 +99,7 @@ class Build:
         self.d, self.dt, self.contact = design, dt, contact
         self.bodies, self.act, self.sensors = [], [], []
         self.equalities = []
+        self.assets, self.flags = "", ""
         self.start = {}
         self.names = []
         self.arms = []
@@ -107,7 +108,7 @@ class Build:
         return f"""<mujoco model="household">
   <compiler angle="radian" autolimits="true"/>
   <option timestep="{self.dt}" integrator="implicitfast" cone="elliptic"
-    impratio="8" iterations="35" tolerance="1e-9" gravity="0 0 -9.81"/>
+    impratio="8" iterations="35" tolerance="1e-9" gravity="0 0 -9.81">{self.flags}</option>
   <default>
     <geom solref="{self.contact} 1" solimp=".94 .99 .001" friction=".65 .003 .0005"
           rgba="{METAL}" condim="3"/>
@@ -119,7 +120,7 @@ class Build:
     <headlight ambient=".39 .4 .42" diffuse=".56 .56 .56" specular=".15 .15 .15"/>
     <map znear=".005" zfar="12" shadowscale="1.5"/>
   </visual>
-  <asset>
+  <asset>{self.assets}
     <texture type="skybox" builtin="gradient" rgb1=".18 .3 .42" rgb2=".75 .84 .89" width="256" height="1536"/>
     <texture type="2d" name="tile" builtin="checker" rgb1=".77 .8 .82"
       rgb2=".70 .74 .77" width="256" height="256"/>
