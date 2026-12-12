@@ -55,3 +55,41 @@ class DriveMeasurements(unittest.TestCase):
                 solve(dict(dt=step,transmission=mode,request=36.),row)
                 self.assertAlmostEqual(row["metrics"]["steady_mm_s"],36.896,delta=.03)
                 self.assertEqual(row["events"],["jaw_speed"] if mode=="tendon" and step>.00025 else [])
+
+    def test_fixed_dwell(self):
+        import numpy as np
+        from scripts.rack_times import timed,EXTRA
+        from scripts.jaw_law import test
+        from robot import counter,cycle,sink
+        for r,c in zip(test(),timed(),strict=True):
+            if c["model"]=="cycle":
+                a,b=(cycle.program(p) for p in (r,c))
+                self.assertAlmostEqual(b[1]-a[1],10*EXTRA)
+                self.assertLess(b[1],150)
+                for s,d in zip(a[0],b[0],strict=True):
+                    np.testing.assert_equal(s.path.values,d.path.values)
+                    dt=EXTRA if s.grip() else 0.
+                    self.assertAlmostEqual(d.release-s.release,dt)
+                    self.assertAlmostEqual(d.path.duration-s.path.duration,2*dt)
+            elif c["model"]=="stand":
+                a,b=stand.Stand(r),stand.Stand(c)
+                self.assertAlmostEqual(b.duration-a.duration,(1 if b.probe else 2)*EXTRA)
+                np.testing.assert_equal(a.post.values,b.post.values)
+                np.testing.assert_equal(a.pre.values,b.pre.values)
+            else:
+                module=counter if c["model"]=="counter" else sink
+                a,b=(module.trajectory(p)[0] for p in (r,c))
+                self.assertAlmostEqual(b.duration-a.duration,2*EXTRA)
+                np.testing.assert_equal(a.values,b.values)
+
+    def test_upper_probe_cap(self):
+        from scripts.rack_times import probes
+        b,m,v,xml,_=stand.build(probes()[-1])
+        self.assertEqual(b.arms[0][1],"b")
+        a=rack.Audit(b,v,{})
+        a.probe("b",.22)
+        for k in ("al","ar","bl","br"):
+            v.actuator(k).ctrl[0]=-36.
+        a.before()
+        self.assertAlmostEqual(v.actuator("al").ctrl[0],-36.)
+        self.assertAlmostEqual(v.actuator("bl").ctrl[0],-.22*rack.FSTALL)

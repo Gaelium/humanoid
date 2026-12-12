@@ -54,13 +54,14 @@ class Stand:
         self.close=2.32
         self.probe=c.get("probe_force",0.) if self.trigger else 0.
         self.sample_end=self.close+c.get("probe_s",.65)
-        self.start=2.90+(self.sample_end-self.close if self.probe else 0.)
+        self.wait=c.get("jaw_wait",0.)
+        self.start=2.90+(self.sample_end-self.close if self.probe else self.wait)
         self.enter=self.start+c.get("tilt_time",4.7)
         self.exit=self.enter+floor.STROKE.duration*self.tempo
         self.restore=self.exit+c.get("align_time",3.)
         self.upright=self.restore+self.enter-self.start
         self.release=self.upright+.5
-        self.duration=self.release+4.05+c.get("park_extra",0.)
+        self.duration=self.release+4.05+self.wait+c.get("park_extra",0.)
         # x, y, pitch, yaw, downward bias, base x, approach distance
         park=[floor.START,0,self.angle,0,0,self.base]
         held=[floor.START,0,self.operating,0,0,0.]
@@ -68,7 +69,7 @@ class Stand:
                        [self.start,*park,0.],[self.enter,*held,0.]])
         self.post=Path([[self.exit,floor.START,.046,self.operating,.33,c.get("down",0),0.,0.],
                         [self.restore,*held,0.],[self.upright,*park,0.],
-                        [self.release+.37,*park,0.],[self.release+1.85,*park,.09],
+                        [self.release+.37+self.wait,*park,0.],[self.release+1.85+self.wait,*park,.09],
                         [self.duration,*park,.09]])
 
     def pose(self,path,t):
@@ -143,7 +144,7 @@ class Stand:
             return "Line up"
         if t<self.release:
             return "Park"
-        return "Release" if t<self.release+.37 else "Retreat" if t<self.release+1.85 else "Settling"
+        return "Release" if t<self.release+.37+self.wait else "Retreat" if t<self.release+1.85+self.wait else "Settling"
 
     def command(self,t):
         if t<self.enter:
@@ -312,6 +313,11 @@ def solve(c,row,capture=None):
     shell=m.geom("shell").id
     retry=c.get("resample",False)
     guides=mon.center_recorder(checks)
+    if "probe_cap" in c:
+        if not s.probe or b.arms[0][1]!="b":
+            raise ValueError("Probe requires upper hand B")
+        checks.update(onset_s=None,onset_speed_mm_s=None,early_peak_s=None)
+        guides.audit.probe("b",c["probe_cap"])
     for i in range(round((s.duration+(.20 if retry else 0.))/b.dt)):
         if i>=round(s.duration/b.dt):
             break
@@ -420,12 +426,19 @@ def solve(c,row,capture=None):
         drag[0],drag[1]=(-loading*vx,-loading*vy) if on else (0.,0.)
         drag[5]=-c.get("steering",.12)*math.tanh(v.qvel[index+5]*12) if on else 0.
         if guides:
+            if "probe_cap" in c and t>=s.sample_end and t-b.dt<=s.sample_end:
+                guides.audit.probe("b",.79)
             guides.before()
         mj.mj_step(m,v)
         if guides:
             guides.observe(t)
         if s.probe and (c.get("probe_only") or c.get("fast_switch")):
             if t<s.sample_end:
+                if "probe_cap" in c:
+                    if trigger[0]>=.0001 and checks["onset_s"] is None:
+                        checks.update(onset_s=t+b.dt,onset_speed_mm_s=-1000*guides.audit.readers[0].previous)
+                    if trigger[0]>fast_early:
+                        checks["early_peak_s"]=t+b.dt
                 fast_early=max(fast_early,trigger[0])
             elif t>=s.release+.17:
                 fast_late=max(fast_late,trigger[0])

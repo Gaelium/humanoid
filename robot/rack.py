@@ -42,6 +42,7 @@ class Reading:
         self.f,self.g=[v.actuator(tag+k).force for k in "lr"]
         self.u,self.w=[v.actuator(tag+k).ctrl for k in "lr"]
         self.saved=None
+        self.ceiling=CAP
         self.previous=.5*float(self.a[0]+self.b[0])
         self.out=out
         self.sq=0.
@@ -55,7 +56,8 @@ class Reading:
     def before(self):
         # Keep the outer controller's held force signal, also on lost packets.
         left,right=self.saved=(float(self.u[0]),float(self.w[0]))
-        self.u[0]=self.w[0]=voltage(.5*(left+right),.5*float(self.a[0]+self.b[0]))
+        value=voltage(.5*(left+right),.5*float(self.a[0]+self.b[0]))
+        self.u[0]=self.w[0]=min(self.ceiling,max(-self.ceiling,value))
 
     def sample(self,t,dt):
         if self.saved is not None:
@@ -106,6 +108,11 @@ class Audit:
         if self.active:
             for r in self.readers:
                 r.before()
+
+    def probe(self,tag,cap):
+        if not self.active or not 0.<cap<=.79:
+            raise ValueError("Invalid probe voltage")
+        self.readers[list(self.data).index(tag)].ceiling=cap*FSTALL
 
     def observe(self,t):
         for r in self.readers:

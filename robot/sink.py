@@ -47,6 +47,8 @@ def trajectory(c):
         home=DIRTY+[0.,0.,.352]
         source=DIRTY+[*c.get("pickup",[0.,0.]),z]
         rows=[[0.,*home],[2.05,*source],[2.55,*source]]
+    wait=c.get("jaw_wait",0.)
+    rows[2][0]+=wait
     when={}
     def move(dt,target,name=None):
         if c.get("descent") and target[2]<rows[-1][3]:
@@ -74,9 +76,11 @@ def trajectory(c):
     move(3.2,[dest[0],dest[1],lift],"lower")
     move(2.,dest+[0,0,z])
     move(.19,dest+[0,0,z],"release")
-    move(.36,dest+[0,0,z])
+    move(.36+wait,dest+[0,0,z])
     move(1.42,dest+[0,0,z+.112])
     move(.50,dest+[0,0,z+.112])
+    if wait:
+        when['jaw_wait']=wait
     return Path(rows),when
 
 
@@ -217,7 +221,7 @@ def phase(t,when):
                       ("lower","Transfer"),("release","Place")):
         if t<when[key]:
             return label
-    return "Release" if t<when["release"]+.45 else "Retreat"
+    return "Release" if t<when["release"]+.45+when.get("jaw_wait",0.) else "Retreat"
 
 
 def range_image(sensor,m,v):

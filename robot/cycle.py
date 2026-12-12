@@ -101,6 +101,17 @@ def program(c):
     for s in plan:
         if c.get("descent"):
             slow_descent(s,DESIGNS[c["design"]].offset,c["descent"])
+        if s.grip() and c.get("jaw_wait"):
+            wait=c["jaw_wait"]
+            if not (s.path.t[-4]<s.release<s.path.t[-3]
+                    and np.array_equal(s.path.values[1],s.path.values[2])
+                    and np.array_equal(s.path.values[-4],s.path.values[-3])):
+                raise ValueError("Closing and opening must be stationary")
+            ticks=np.array(s.path.t)
+            ticks[2:]+=wait
+            ticks[-3:]+=wait
+            s.release+=wait
+            s.path=Path(np.column_stack((ticks,s.path.values)))
         s.start=now
         now+=s.path.duration
     return plan,now,source,finish,tray,rack
@@ -347,7 +358,7 @@ def solve(c,row,capture=None):
             phase=dict(dooropen="Open",doorclose="Close",rackout="Rack out",rackin="Rack in",
                        transfer="Transfer",transit="Reposition")[name]
             if active.grip() and u>active.release:
-                phase="Release" if u<active.release+.5 else "Retreat"
+                phase="Release" if u<active.release+.5+c.get('jaw_wait',0.) else "Retreat"
             cams=[camera((.53,-.1,.67),2.34,67,-24),camera(tcp,.60,130,-19)]
             capture.frame(m,v,t,dict(door=math.degrees(angle.qpos[0]),rack=1000*rack.qpos[0],
                          height=plate.xpos[2]*1000,contacts=len(held),x=tcp[0],y=tcp[1],z=tcp[2]),

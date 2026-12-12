@@ -3597,3 +3597,31 @@ a shared tendon with identical voltage applied at each coupled
 slider for 1.07, 12 and 36 N at 1, 0.5 and 0.25 ms. Require
 peak speed ≤40 mm/s and <1 mm/s change in steady speed. Record
 all 18 combinations. Test convergence separately in contact.
+
+### F32c · 2026-12-12 · separate approach time from contact force
+
+The first mop and stick with voltage limits respectively missed
+the pickup deadline and pressed the simulated trigger 2.011 mm
+before permission. The 32 to 4 mm plate closure alone takes
+at least 0.75 s per side at the voltage-limited free speed,
+versus 0.45 s available. Keep aperture, contact thresholds, paths,
+force, low-effort probing and all interlocks. Add 0.65 s at rest
+before motion on all non-probe grasps and 0.65 s for opening
+before withdrawal on every grasp. On the stick keep the existing
+2.50 s probe interval. Move grip measurement windows with the
+motion start. Keep the other guards timed relative to command
+issuance, including the 170 ms switch-off check. Repeat F32b's ten
+cases. Keep the 60 s sink and 150 s appliance limits.
+
+Test a low-voltage approach to the trigger separately. At 1.07 N
+requested, vary only the motor voltage ceiling of the upper hand
+during the probe, at 79%, 55%, 35% and 22%. Repeat the known-state
+31000, 31098, 41066, 41095 starts and the two camera starts from
+F32b. Stop at the full-force compression check. Log time and
+speed at 0.1 mm trigger travel, peak trigger travel and time, jaw
+loads, seating and final aperture change. Require every earlier
+gate including 1.8 mm early travel, 2.0 mm activation, 0.9–4.0 mm
+compression, speed and torque. Select an all-clear variant by the
+lowest observed maximum early travel then fastest permitted speed.
+If none passes, inspect seating versus travel before changing
+the arm. Test sensitivity at 0.5 and 0.25 ms. Keep all starts.

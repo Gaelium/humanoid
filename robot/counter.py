@@ -84,6 +84,7 @@ def trajectory(c):
     rows = [[0,*(home+[0,0,.08])],[1.,*home],[1.55,*home],[2.25,*(home-[0,0,comp])]]
     if c.get("instrument"):
         rows[0]=[0,first[0]-dx,first[1],TOP+c.get("height",HOME)+.080]
+    wait=c.get('jaw_wait',0.)
     start = 2.75
     rows.append([start,*rows[-1][1:]])
     for a,b in zip(xy,xy[1:]):
@@ -96,7 +97,11 @@ def trajectory(c):
     delay=c.get("approach",1.)-1.
     for values in rows[1:]:
         values[0]+=delay
-    return Path(rows),start+delay,finish+delay,release+delay
+    for values in rows[2:]:
+        values[0]+=wait
+    for values in rows[-3:]:
+        values[0]+=wait
+    return Path(rows),start+delay+wait,finish+delay+wait,release+delay+wait
 
 
 def build(c):
@@ -231,7 +236,8 @@ def solve(c,row,capture=None):
     tare = (b.d.palm_kg+2*(.044+.065)+.22)*9.81
     delay=c.get("approach",1.)-1.
     close = 1.05+delay
-    take=round(1.55+delay,6)
+    wait=c.get("jaw_wait",0.)
+    take=round(1.55+delay+wait,6)
     down=np.zeros(2)
     sample = round(.005/b.dt)
     frames = 0
@@ -267,7 +273,7 @@ def solve(c,row,capture=None):
                 targets.append(standby(c,STOW))
             servo.drive(targets,close=drive)
             if live and c["mode"]!="M":
-                lost=lost+.005 if 1.4+delay<=t<release and servo.sensor.contacts()<2 else 0.
+                lost=lost+.005 if 1.4+delay+wait<=t<release and servo.sensor.contacts()<2 else 0.
                 over=over+.005 if start<=t<finish and sensor.force>18. else 0.
                 if lost>=.060-1e-7 or over>=.050-1e-7 or servo.stale:
                     fault="timeout" if servo.stale else "grip_abort" if lost>.05 else "force_abort"
@@ -312,7 +318,7 @@ def solve(c,row,capture=None):
         tilt_peak = max(tilt_peak,tilt)
         # 15 mm assumed freeboard. No dynamics of the liquid.
         spill = max(spill,.03*math.sin(math.radians(tilt))-.015*math.cos(math.radians(tilt)))
-        if 1.42+delay<t<=take:
+        if 1.42+delay+wait<t<=take:
             relative = R.T@(tcp-plate.xpos)
             grasped |= len(held)==2
         shift = 0.
@@ -336,7 +342,7 @@ def solve(c,row,capture=None):
         if capture and t+1e-6>=frames/capture.fps:
             from .film import camera
             cams = [camera((.46,.16,.83),1.77,130,-42),camera(plate.xpos+[0,0,.065],.46,139,-16)]
-            phase = "Approach" if t<close else "Preload" if t<start else "Scrub" if t<finish else "Release" if t<release+.5 else "Retreat"
+            phase = "Approach" if t<close else "Preload" if t<start else "Scrub" if t<finish else "Release" if t<release+.5+wait else "Retreat"
             capture.frame(m,v,t,dict(force_N=force,estimate_N=sensor.force,
                   drift_mm=shift*1000,area=100*area.result()["area"],x=xy[0],y=xy[1],trim_mm=zcommand*1000),
                   cams,[("Normal load","force_N","N",13),("Wrist estimate","estimate_N","N",13),
