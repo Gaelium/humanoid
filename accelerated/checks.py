@@ -34,6 +34,26 @@ class NewtonCheck(unittest.TestCase):
         self.assertGreaterEqual(m["support_pairs"],35)
         self.assertLess(max(abs(d) for d in m["edge_mm"]),1.)
 
+    def test_face_clearance(self):
+        from robot.penetration import measure
+        import warp as wp
+        with wp.ScopedDevice("cpu"):
+            boxes=wp.array([[0.,0.,0.]],dtype=wp.vec3)
+            half=wp.array([[.5,.5,.5]],dtype=wp.vec3)
+            f=wp.array([[0,1,2]],dtype=wp.vec3i)
+            out=wp.zeros(1,dtype=float)
+            for points,target in [
+                    ([[-2,0,0],[1,2,0],[1,-2,0]],.5),
+                    ([[-1,-1,.51],[1,-1,.51],[0,1,.51]],-.01),
+                    ([[0,1,0],[1,0,0],[1,1,0]],0.),
+                    ([[0,1.1,0],[1.1,0,0],[1,1,0]],-.05),
+                    ([[0,.94,0],[.94,0,0],[1,1,0]],.03),
+                    ([[0,1,1],[1,1,0],[1,0,1]],-1/6)]:
+                x=wp.array(np.array(points,dtype=float),dtype=wp.vec3)
+                out.fill_(-10.)
+                wp.launch(measure,(1,1),inputs=[x,f,boxes,half,out])
+                np.testing.assert_allclose(out.numpy(),[target],atol=1.e-6)
+
 
 if __name__=="__main__":
     unittest.main()

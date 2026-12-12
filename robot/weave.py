@@ -163,6 +163,10 @@ class World:
         if boxes:
             self.centers=wp.array(np.asarray(boxes)[:,:3],dtype=wp.vec3)
             self.half=wp.array(np.asarray(boxes)[:,3:],dtype=wp.vec3)
+        self.scan=None
+        if c.get("inspect_faces"):
+            from .penetration import Scan
+            self.scan=Scan(self)
         self.reset()
 
     def reset(self):
@@ -171,6 +175,8 @@ class World:
             state.particle_qd.zero_()
             state.clear_forces()
         self.high.assign(np.array([0.]*7+[1.,1.,0.],np.float32))
+        if self.scan is not None:
+            self.scan.reset()
         if self.moving:
             self.moving.reset(self)
 
@@ -192,6 +198,8 @@ class World:
             if i==1 and arrays[0] is None:
                 continue
             wp.launch(capacity,len(arrays[0]),inputs=[*arrays,self.high,4+i])
+        if self.scan is not None:
+            self.scan.sample(b.particle_q)
         if self.boxes:
             contacts=self.solver.contacts
             wp.launch(support,(self.particle_count,len(self.boxes)),
@@ -235,10 +243,13 @@ class World:
             events.append("overflow")
         if h[8]<-.0005:
             events.append("support_penetration")
-        return dict(mass_g=1000*self.mass, strain=h[2],p95_strain=np.percentile(abs(self.sheet.strain(end)),95),
+        metrics=dict(mass_g=1000*self.mass, strain=h[2],p95_strain=np.percentile(abs(self.sheet.strain(end)),95),
                     speed_m_s=h[1],end_speed95_m_s=np.percentile(speed,95),
                     vertex_pairs=int(h[4]),face_pairs=(int(h[5]) if self.pairs and self.pairs[1][0] is not None else None),edge_pairs=int(h[6]),
                     closest_mm=h[7]*1000 if h[7]<1 else None,
                     support_mm=h[8]*1000 if self.boxes else None,
                     support_pairs=int(h[9]),vertices=self.particle_count,
-                    triangles=len(self.sheet.triangles),spacing_mm=self.h*1000),events
+                    triangles=len(self.sheet.triangles),spacing_mm=self.h*1000)
+        if self.scan is not None:
+            self.scan.score(metrics,events)
+        return metrics,events

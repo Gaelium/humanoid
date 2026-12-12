@@ -2178,3 +2178,23 @@ Exact metrics or a bounded discrepancy below 0.1 mm and 0.1 percentage
 point on peak strain are required for illustration of the original
 diagnosis. Report departures. These are repeat checks outside the
 matrix and profiling counts.
+
+### F19g · 2026-12-12 · table contact between vertices
+
+The F19f preview showed the tabletop occluding the edge stripe in two
+places. A 9 × 7 development check found 9.86 mm triangle intrusion.
+Add a separate separating-axis test on every step. For each triangle
+and rectangular support record the largest uniform six-plane inset of
+the support that still intersects the triangle. Negative values measure
+a separating gap in the box infinity norm. Reject a mid-surface more
+than 0.5 mm inside any support. This is an additional gate, distinct
+from agreement with the previous vertex query. Retain all other gates.
+Compare particle-only contact with analytic edge and face contact in
+the VBD pipeline at 20, 10 and 5 mm pitch, 1200 Hz and 12 iterations.
+Use the full and shortest slots, plus solid controls, and the 52.6 g
+prior. For 200 g bracket 10 and 5 mm pitch at both slot depths using
+a 5 mm search gap, 11 mm local exclusion and 160/224 capacity. Match
+the opening, solver settings and mass within each pair. Report early
+events, final intrusion, sag, strain and throughput. A pass of the
+mid-surface gate still needs a thickness margin and collision timing
+check for a real grasp.
