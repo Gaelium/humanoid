@@ -1,0 +1,2 @@
+{"common":{"model":"floor","tool":"stick","design":"belt","strategy":"drive","down":0.002,"linked":true,"spacing":0.42,"grip":0.85,"strict":true,"qualify":true},
+ "grid":{"tempo":[1.5,2,2.5],"swap":[false,true],"resistance":[10,15,20]}}

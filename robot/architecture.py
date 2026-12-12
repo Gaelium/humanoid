@@ -6,7 +6,7 @@ import numpy as np
 from scipy.spatial.transform import Rotation
 
 from .ledger import canonical, digest
-from .machine import AHA, TWIN, BOUNDS, inverse, rot
+from .machine import DESIGNS, TWIN, BOUNDS, inverse, rot
 from .path import Path
 
 # Scene coordinates relative to the parked base. Each segment is rest to rest.
@@ -99,16 +99,17 @@ def demand(case, side):
         for row in rows:
             row[2] = .12*side
         extra = extra*.5
-    if case["revision"] == "retimed":
+    if case["revision"] in ("retimed","costed"):
         for row in rows:
-            row[0] *= 1.25
+            row[0] *= 2 if case["revision"] == "costed" else 1.25
     return rows, active, np.array(extra,dtype=float), extra_moment, payload, mu, allowance, keyed
 
 
 def limits(case):
     name = case["design"]
-    d = AHA if name=="aha" else TWIN
+    d = DESIGNS.get(name, TWIN)
     qlim = BOUNDS.copy()
+    qlim[0,0] = d.zmin
     peak, rating, speed, stiffness = [np.array(x,dtype=float) for x in
                      (d.peak, d.continuous, d.velocity, d.stiffness)]
     play = np.array([.0005]+[d.play]*5)
@@ -178,19 +179,19 @@ def chain(d, architecture, pose, side, transverse=.265):
         elbow = root + d.link*np.array([math.cos(q[1]),math.sin(q[1]),0])
         pre = rot(q[1]+q[2],0)
         axes, origins, slides = [z,z,z],[root,root,elbow],[True,False,False]
-        masses, starts = [.88,.72],[1,2]
+        masses, starts = [d.upper_kg,d.fore_kg],[1,2]
     with warnings.catch_warnings():
         warnings.simplefilter("ignore", UserWarning)
         orientation = Rotation.from_matrix(pre.T@rotation).as_euler("ZYX")
     axes.extend([pre[:,2],(pre@rot(orientation[0],0))[:,1],rotation[:,0]])
     origins.extend([wrist]*3)
     slides.extend([False]*3)
-    masses.extend([.758])
+    masses.extend([d.palm_kg+.218])
     starts.append(5)
     coords = [(root+elbow)/2,(elbow+wrist)/2,wrist+.065*rotation[:,0]]
     if architecture != "serial":
         coords.append(root)
-        masses.append(1.1)
+        masses.append(d.lift_kg)
         starts.append(0)
     return (np.array(q+orientation.tolist()), margin, np.array(axes), np.array(origins),
             np.array(slides), np.array(coords), np.array(masses), starts, root)
@@ -250,6 +251,10 @@ def evaluate(case):
                 support[i,0] += -f[2]-mass*9.81
                 support[i,1:3] += point[:2]*(-f[2])+f[:2]*point[2]+mass*9.81*.015
                 support[i,3:] += f[:2]
+            if d.counter_kg:
+                efforts[0] += d.counter_kg*(9.81-acc[i,-1,2])
+                support[i,1] += (-.127+.015)*d.counter_kg*9.81
+                support[i,2] += side*d.shoulder*d.counter_kg*9.81
             demands.append(efforts)
             root_nm = np.linalg.norm(bending[:2])
             # Conservative directional clearance bound includes lost motion,

@@ -1,0 +1,13 @@
+{
+ "common":{"model":"floor","strategy":"drive","linked":true,"spacing":0.42,"strict":true,"qualify":true},
+ "grid":{"design":["belt","can"]},
+ "cases":[
+ {"tool":"stick","grip":0.85,"down":0.002,"tempo":1.5,"resistance":2},
+ {"tool":"stick","grip":0.85,"down":0.002,"tempo":1.5,"resistance":10},
+ {"tool":"stick","grip":0.85,"down":0.002,"tempo":1.5,"resistance":15},
+ {"tool":"stick","grip":0.85,"down":0.002,"tempo":1.5,"resistance":40},
+ {"tool":"swiffer","down":0.005,"tempo":2.5,"resistance":5,"lead":0.85,"advance":0.16,"swap":true,"rise":0},
+ {"tool":"swiffer","down":0.005,"tempo":2.5,"resistance":5,"lead":0.85,"advance":0.16,"swap":true,"rise":0.004},
+ {"tool":"swiffer","down":0.005,"tempo":1.5,"resistance":10,"swivel":2.6,"ramp":0.04,"assist":"spring-and-bevel"}
+ ]
+}

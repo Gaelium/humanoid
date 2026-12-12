@@ -1,0 +1,35 @@
+group,component,quantity,unit_usd,price_basis,availability,source
+arms,Damiao DM-J4340P-2EC 24 V CAN dual encoder 100028898,4,175.00,listed,stock not shown,https://www.seeedstudio.com/DM4340P-Actuator-p-6663.html
+arms,Waveshare ST3215 12 V SKU 22414 two per wrist axis and one per jaw pair,14,20.63,listed 4+ tier,variant stock unconfirmed,https://www.waveshare.com/st3215-servo.htm?sku=22414
+arms,365 mm pitch links from 30x30x2 mm aluminum square tube,4,8.00,estimate,local metal stock,https://www.onlinemetals.com/en/buy/aluminum-square-tube
+arms,Wrist gears timing belts pins and bearing pairs per hand,2,34.00,estimate,quote required,https://www.sdp-si.com/
+arms,6 mm aluminum joint plates and bearing support material hand drilled,1,58.00,estimate,local cut stock,https://www.onlinemetals.com/
+arms,Jaw racks pinions screw guides pads springs per pair,2,17.00,estimate,print and stock,https://www.mcmaster.com/
+lift,23HS30-5004D-B280 braked NEMA23 operated below rated current,2,40.90,listed,in stock warehouse surcharge pending,https://www.omc-stepperonline.com/nema-23-stepper-motor-2-0nm-283-22oz-in-with-24v-4-5w-electromagnetic-brake-23hs30-5004d-b280
+lift,HSR15 1500 mm two profiled rails and four blocks,1,107.90,listed,verify pack count listing inconsistent,https://www.vevor.com/linear-guide-rail-c_10531/15-1500mm-2-x-linear-guideway-rail-4-x-square-type-bearing-block-hgh-15ca-p_010407324347
+lift,15 mm 5M belt idlers clamps reduction and output per lift,2,28.00,estimate,quote required,https://www.sdp-si.com/
+lift,Independent carriage catch steel strip pawl and springs,2,16.00,estimate,shop fabricated,https://www.mcmaster.com/
+base,23HE30-2804S 2.8 A NEMA23 wheel drive,2,19.10,base plus US warehouse,in stock at check,https://www.omc-stepperonline.com/e-series-nema-23-bipolar-1-8deg-1-9nm-269oz-in-2-8a-3-2v-57x57x76mm-4-wires-23he30-2804s
+base,DM542T 18-50 V drivers for both lifts and wheels,4,24.26,listed plus US warehouse,in stock at check,https://www.omc-stepperonline.com/digital-stepper-driver-1-0-4-2a-20-50vdc-for-nema-17-23-24-stepper-motor-dm542t
+base,170 mm rubber wheels 4 to 1 reductions stub axles and bearings,2,34.00,estimate,stock sizes need fit check,https://www.mcmaster.com/
+base,Rear 100 mm caster and two low anti-tip skids,1,22.00,estimate,local supply,https://www.harborfreight.com/
+frame,2040 extrusion for base posts and ties 5.6 m,1,89.00,estimate,cut lengths need quote,https://www.tnutz.com/product/exm-2040/
+frame,Brackets fasteners T nuts inserts standoffs and guards,1,63.00,estimate,assorted,https://www.tnutz.com/
+frame,PETG 1 kg 1.75 mm,2,20.00,estimate,local filament,https://us.polymaker.com/
+power,ML12-12 AGM F2 batteries matched pair 12 V 12 Ah each,1,54.99,listed pair,location dependent,https://www.homedepot.com/p/327887659
+power,JAC0224-C 24 V 2 A external AGM charger,1,64.00,regular list,verify connector,https://www.batterystuff.com/battery-chargers/24-volt/schauer-chargers-24v-2-amp-smart-charger-jac0891-34.html
+power,Orion 24/12-25 adjustable ORI241225020 set to 12.0 V,1,69.00,2026 Q4 USD list,distribution stock unknown,https://latam.victronenergy.com/wp-content/uploads/2026/10/Pricelist-Victron-2026-Q4-USD-C.pdf
+power,5 V logic regulator regulated brake supply DC switching and transient clamps,1,28.00,estimate,selection pending,https://www.digikey.com/
+power,Wire mains-free harness covers chain cable lugs glands connectors and strain relief,1,68.00,estimate,quote required,https://www.digikey.com/
+safety,GCX3136 latching NC emergency stop on base and wired pendant,2,15.50,listed,verify stock,https://www.automationdirect.com/adc/shopping/catalog/pushbuttons_-z-_switches_-z-_indicators/emergency_stop_pushbuttons/gcx3136
+safety,24 V coil DC-rated contactor auxiliary feedback reset switch branch protection and disconnect,1,73.00,estimate,ratings require review,https://www.digikey.com/
+safety,Bumper strip switches redundant end limits and alarm,1,22.00,estimate,selection pending,https://www.digikey.com/
+control,ESP32-S3 Feather 5323 local motion and transport,1,17.50,listed,verify stock,https://www.adafruit.com/product/5323
+control,CAN TTL step level buffers local watchdog PCBs and connectors,1,32.00,estimate,selection pending,https://www.digikey.com/
+control,Magnetic encoder breakout and magnet at each wheel and lift output,4,5.00,estimate,commodity,https://www.adafruit.com/
+control,5 kg 4 wire load cell one per hand axial flexure,2,3.95,listed,verify stock,https://www.adafruit.com/product/4541
+control,NAU7802 bridge ADC one per hand,2,5.95,listed,verify stock,https://www.adafruit.com/product/4538
+control,Contact switches and pressure strips for two grippers,1,16.00,estimate,quote required,https://www.digikey.com/
+fixtures,Dock saddles passive mop spring removable stops and markings,1,21.00,estimate,printer plus stock,https://www.mcmaster.com/
+fixtures,Separate food and floor sleeves brush scrubber drip tray rack hooks edge bevel and folding mat,1,38.00,estimate,local supply,https://www.homedepot.com/
+lift,1.8 kg captive steel counterweight guard sheave and rated secondary cable per lift,2,22.00,estimate,local steel and hardware,https://www.mcmaster.com/

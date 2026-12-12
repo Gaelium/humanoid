@@ -1,0 +1,415 @@
+{
+  "common": {
+    "model": "repeat",
+    "design": "belt",
+    "mode": "E",
+    "cycles": 20,
+    "mass": 0.5,
+    "compensated": false,
+    "center": true,
+    "smooth": true,
+    "holdout": "F3b-1"
+  },
+  "cases": [
+    {
+      "seed": 561870,
+      "stress": false
+    },
+    {
+      "seed": 488269,
+      "stress": true
+    },
+    {
+      "seed": 167187,
+      "stress": false
+    },
+    {
+      "seed": 879562,
+      "stress": true
+    },
+    {
+      "seed": 187749,
+      "stress": false
+    },
+    {
+      "seed": 856806,
+      "stress": true
+    },
+    {
+      "seed": 506517,
+      "stress": false
+    },
+    {
+      "seed": 617988,
+      "stress": true
+    },
+    {
+      "seed": 420075,
+      "stress": false
+    },
+    {
+      "seed": 650429,
+      "stress": true
+    },
+    {
+      "seed": 105496,
+      "stress": false
+    },
+    {
+      "seed": 533442,
+      "stress": true
+    },
+    {
+      "seed": 316968,
+      "stress": false
+    },
+    {
+      "seed": 454596,
+      "stress": true
+    },
+    {
+      "seed": 117218,
+      "stress": false
+    },
+    {
+      "seed": 371236,
+      "stress": true
+    },
+    {
+      "seed": 703163,
+      "stress": false
+    },
+    {
+      "seed": 313048,
+      "stress": true
+    },
+    {
+      "seed": 561242,
+      "stress": false
+    },
+    {
+      "seed": 180045,
+      "stress": true
+    },
+    {
+      "seed": 705534,
+      "stress": false
+    },
+    {
+      "seed": 540679,
+      "stress": true
+    },
+    {
+      "seed": 531950,
+      "stress": false
+    },
+    {
+      "seed": 445336,
+      "stress": true
+    },
+    {
+      "seed": 174519,
+      "stress": false
+    },
+    {
+      "seed": 657024,
+      "stress": true
+    },
+    {
+      "seed": 606691,
+      "stress": false
+    },
+    {
+      "seed": 787213,
+      "stress": true
+    },
+    {
+      "seed": 899652,
+      "stress": false
+    },
+    {
+      "seed": 411795,
+      "stress": true
+    },
+    {
+      "seed": 176454,
+      "stress": false
+    },
+    {
+      "seed": 444778,
+      "stress": true
+    },
+    {
+      "seed": 812205,
+      "stress": false
+    },
+    {
+      "seed": 675603,
+      "stress": true
+    },
+    {
+      "seed": 153193,
+      "stress": false
+    },
+    {
+      "seed": 634739,
+      "stress": true
+    },
+    {
+      "seed": 267562,
+      "stress": false
+    },
+    {
+      "seed": 390560,
+      "stress": true
+    },
+    {
+      "seed": 137523,
+      "stress": false
+    },
+    {
+      "seed": 634946,
+      "stress": true
+    },
+    {
+      "seed": 178109,
+      "stress": false
+    },
+    {
+      "seed": 811877,
+      "stress": true
+    },
+    {
+      "seed": 823143,
+      "stress": false
+    },
+    {
+      "seed": 487453,
+      "stress": true
+    },
+    {
+      "seed": 475618,
+      "stress": false
+    },
+    {
+      "seed": 621632,
+      "stress": true
+    },
+    {
+      "seed": 685822,
+      "stress": false
+    },
+    {
+      "seed": 256366,
+      "stress": true
+    },
+    {
+      "seed": 629728,
+      "stress": false
+    },
+    {
+      "seed": 721321,
+      "stress": true
+    },
+    {
+      "seed": 769796,
+      "stress": false
+    },
+    {
+      "seed": 395362,
+      "stress": true
+    },
+    {
+      "seed": 577621,
+      "stress": false
+    },
+    {
+      "seed": 791509,
+      "stress": true
+    },
+    {
+      "seed": 234026,
+      "stress": false
+    },
+    {
+      "seed": 747758,
+      "stress": true
+    },
+    {
+      "seed": 716584,
+      "stress": false
+    },
+    {
+      "seed": 866536,
+      "stress": true
+    },
+    {
+      "seed": 486570,
+      "stress": false
+    },
+    {
+      "seed": 148193,
+      "stress": true
+    },
+    {
+      "seed": 109484,
+      "stress": false
+    },
+    {
+      "seed": 876365,
+      "stress": true
+    },
+    {
+      "seed": 783541,
+      "stress": false
+    },
+    {
+      "seed": 452497,
+      "stress": true
+    },
+    {
+      "seed": 380243,
+      "stress": false
+    },
+    {
+      "seed": 773841,
+      "stress": true
+    },
+    {
+      "seed": 117012,
+      "stress": false
+    },
+    {
+      "seed": 430318,
+      "stress": true
+    },
+    {
+      "seed": 202401,
+      "stress": false
+    },
+    {
+      "seed": 745480,
+      "stress": true
+    },
+    {
+      "seed": 440228,
+      "stress": false
+    },
+    {
+      "seed": 365998,
+      "stress": true
+    },
+    {
+      "seed": 697656,
+      "stress": false
+    },
+    {
+      "seed": 734603,
+      "stress": true
+    },
+    {
+      "seed": 334455,
+      "stress": false
+    },
+    {
+      "seed": 199919,
+      "stress": true
+    },
+    {
+      "seed": 203818,
+      "stress": false
+    },
+    {
+      "seed": 518863,
+      "stress": true
+    },
+    {
+      "seed": 818249,
+      "stress": false
+    },
+    {
+      "seed": 699255,
+      "stress": true
+    },
+    {
+      "seed": 897134,
+      "stress": false
+    },
+    {
+      "seed": 153825,
+      "stress": true
+    },
+    {
+      "seed": 508189,
+      "stress": false
+    },
+    {
+      "seed": 789216,
+      "stress": true
+    },
+    {
+      "seed": 205953,
+      "stress": false
+    },
+    {
+      "seed": 293272,
+      "stress": true
+    },
+    {
+      "seed": 492410,
+      "stress": false
+    },
+    {
+      "seed": 140795,
+      "stress": true
+    },
+    {
+      "seed": 193095,
+      "stress": false
+    },
+    {
+      "seed": 496023,
+      "stress": true
+    },
+    {
+      "seed": 734784,
+      "stress": false
+    },
+    {
+      "seed": 637265,
+      "stress": true
+    },
+    {
+      "seed": 794875,
+      "stress": false
+    },
+    {
+      "seed": 239279,
+      "stress": true
+    },
+    {
+      "seed": 462565,
+      "stress": false
+    },
+    {
+      "seed": 139091,
+      "stress": true
+    },
+    {
+      "seed": 489324,
+      "stress": false
+    },
+    {
+      "seed": 758144,
+      "stress": true
+    },
+    {
+      "seed": 261189,
+      "stress": false
+    },
+    {
+      "seed": 538808,
+      "stress": true
+    }
+  ]
+}

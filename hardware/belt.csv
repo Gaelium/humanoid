@@ -1,0 +1,7 @@
+group,component,quantity,unit_usd,price_basis,availability,source
+arms,23HE30-2804S horizontal motors,4,19.10,base plus US warehouse,in stock at check,https://www.omc-stepperonline.com/e-series-nema-23-bipolar-1-8deg-1-9nm-269oz-in-2-8a-3-2v-57x57x76mm-4-wires-23he30-2804s
+arms,DM542T step drives for horizontal motors,4,24.26,listed plus US warehouse,in stock at check,https://www.omc-stepperonline.com/digital-stepper-driver-1-0-4-2a-20-50vdc-for-nema-17-23-24-stepper-motor-dm542t
+arms,Two-stage HTD 3M pair of 15 mm belts two small alloy pulleys printed large pulleys,4,22.00,estimate,bulk online quote required,https://www.sdp-si.com/
+arms,Preloaded spindle and jackshaft with steel stock bearings collars and shims,4,21.00,estimate,shop assembly,https://www.mcmaster.com/
+arms,Output magnetic encoder breakout and magnet,4,6.00,estimate,commodity,https://www.adafruit.com/
+control,Extra step buffer and second local pulse processor,1,18.00,estimate,verify stock,https://www.adafruit.com/product/5323

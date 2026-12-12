@@ -40,12 +40,12 @@ def clean(value):
     return value
 
 
-def worker(job):
+def worker(job, package="robot"):
     directory, ctx, i, case, parent, capture_path = job
     with ledger.attempt(directory, ctx, i, case, parent) as row:
-        module = importlib.import_module(f".{case['model']}", "robot")
+        module = importlib.import_module(f".{case['model']}", package)
         if capture_path:
-            from .film import Capture
+            Capture = importlib.import_module(".film", package).Capture
             with Capture(capture_path, parent or row["id"], case, bool(parent)) as recorder:
                 module.solve(case, row, recorder)
         else:
@@ -121,15 +121,23 @@ def replay(args):
     config_file = directory / "configs" / (original["batch"] + ".json")
     if ledger.hash_file(config_file) != original["config_sha256"]:
         raise ValueError("Input digest mismatch")
-    ctx = ledger.context("replay-"+uuid.uuid4().hex[:8],
-                         json.loads(config_file.read_text())["settings"], ROOT/".local/replays")
-    if ctx["code_sha256"] != original["code_sha256"]:
-        print("Source changed. Original revision", original["revision"], flush=True)
-    with Budget().reserve(.1*GB, "optional" if args.capture else "bulk"):
+    config = json.loads(config_file.read_text())
+    if config["environment"]["lock"] != ledger.hash_file(ROOT/"requirements.lock"):
+        raise RuntimeError("Use the dependency lock at "+original["revision"])
+    with Budget().reserve(.12*GB, "optional" if args.capture else "bulk"):
+        package = "robot"
+        if ledger.code_hash() != original["code_sha256"]:
+            from .snapshot import snapshot
+            package = snapshot(original["revision"], original["code_sha256"])
+            print("Loaded verified sources from", original["revision"], flush=True)
+        name = "replay-"+uuid.uuid4().hex[:8]
+        store = ROOT/".local/replays"
+        ledger.atomic(store/"configs"/(name+".json"),config_file.read_text())
+        ctx = {k: original[k] for k in ("code_sha256","revision","environment","config_sha256")}
+        ctx["batch"] = name
         path = ROOT/".local/clips"/args.id if args.capture else None
-        result = worker((ROOT/".local/replays", ctx, original["case"], original["initial"],
-                         args.id, path))
-        ledger.pack(ROOT/".local/replays", ctx["batch"])
+        result = worker((store, ctx, original["case"], original["initial"], args.id, path), package)
+        ledger.pack(store, ctx["batch"])
         print(json.dumps(result, indent=2))
         for key in ("assets_sha256", "outcome", "events", "metrics"):
             if key == "metrics":

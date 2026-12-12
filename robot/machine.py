@@ -26,6 +26,12 @@ class Design:
     x0: float = 0.04
     track: float = .43
     wheel_radius: float = .085
+    upper_kg: float = .88
+    fore_kg: float = .72
+    palm_kg: float = .54
+    lift_kg: float = 1.1
+    counter_kg: float = 0.
+    zmin: float = .05
 
 
 # Design targets for the first motion screen. Not motor ratings.
@@ -37,7 +43,21 @@ TWIN = Design("twin", 43, .365, .18, 200, .0015, 36,
               (125, 16, 12, 5.5, 5.5, 4), (80, 7, 5, 2.5, 2.5, 1.5),
               (27000, 1050, 660, 195, 195, 120), (.38, 2.5, 3.0, 4, 4, 4),
               (520, 45, 22, 4, 4, 2.8), (3, .16, .12, .08, .08, .08))
-DESIGNS = {d.name: d for d in (AHA, TWIN)}
+# Costed variants. Ratings are derated design hypotheses, never stall values.
+# Mass includes counterweights. Center of the wrist pitch gear is in the hand.
+BELT = Design("belt", 50, .365, .18, 200, .0035, 36,
+              (106, 10.2, 10.2, 4, 5, 4), (74, 6.8, 6.8, 1.54, 2.30, 1.54),
+              (23000, 620, 520, 145, 185, 125), (.18, 1.8, 1.8, 2.75, 1.65, 2.75),
+              (740, 47, 24, 3.8, 4, 3.2), (5, .21, .18, .11, .12, .09),
+              wheel_peak=4.08, upper_kg=1.93, fore_kg=.70, palm_kg=.78,
+              lift_kg=2.18, counter_kg=1.8, zmin=.23)
+CAN = Design("can", 46, .365, .18, 200, .0015, 36,
+             (106, 16, 16, 4, 5, 4), (74, 8.1, 8.1, 1.54, 2.30, 1.54),
+             (23000, 1050, 660, 145, 185, 125), (.18, 2.5, 3., 2.75, 1.65, 2.75),
+             (680, 45, 22, 3.8, 4, 3.2), (5, .16, .12, .11, .12, .09),
+             wheel_peak=4.08, upper_kg=.99, fore_kg=.70, palm_kg=.78,
+             lift_kg=1.36, counter_kg=1.8, zmin=.23)
+DESIGNS = {d.name: d for d in (AHA, TWIN, BELT, CAN)}
 
 AXES = ("lift", "shoulder", "elbow", "yaw", "pitch", "roll")
 BOUNDS = np.array([[.05, 1.30], [-2.85, 2.85], [-2.94, 2.94],
@@ -123,7 +143,10 @@ class Build:
                         f'kv="{d.kd[i]}" forcerange="{-d.peak[i]} {d.peak[i]}"/>')
         inertia = (1.2, .08, .045, .009, .009, .006)[i]
         kind = "slide" if i == 0 else "hinge"
-        return (f'<joint name="{name}" type="{kind}" axis="{axis}" range="{vec(BOUNDS[i])}" '
+        bounds = BOUNDS[i].copy()
+        if i == 0:
+            bounds[0] = d.zmin
+        return (f'<joint name="{name}" type="{kind}" axis="{axis}" range="{vec(bounds)}" '
                 f'armature="{inertia}" frictionloss="{d.friction[i]}"/>')
 
     def arm(self, side, target, gap, pad=None):
@@ -140,17 +163,17 @@ class Build:
         arm = f"""
     <body name="{tag}carriage" pos="{d.x0} {side*d.shoulder} 0">
       {js[0]}
-      <geom name="{tag}block" type="box" size=".03 .04 .062" pos="-.042 0 0" mass="1.1" rgba="{DARK}"/>
+      <geom name="{tag}block" type="box" size=".03 .04 .062" pos="-.042 0 0" mass="{d.lift_kg}" rgba="{DARK}"/>
       <body name="{tag}upper">
         {js[1]}
-        <geom type="capsule" name="{tag}upper" fromto="0 0 0 {L} 0 0" size=".026" mass=".88" rgba="{paint}"/>
+        <geom type="capsule" name="{tag}upper" fromto="0 0 0 {L} 0 0" size=".026" mass="{d.upper_kg}" rgba="{paint}"/>
         <body name="{tag}fore" pos="{L} 0 0">
           {js[2]}
-          <geom type="capsule" name="{tag}fore" fromto="0 0 0 {L} 0 0" size=".023" mass=".72" rgba="{METAL}"/>
+          <geom type="capsule" name="{tag}fore" fromto="0 0 0 {L} 0 0" size=".023" mass="{d.fore_kg}" rgba="{METAL}"/>
           <body name="{tag}wrist" pos="{L} 0 0">
             {js[3]}{js[4]}{js[5]}
             <site name="{tag}cut" size=".003"/>
-            <geom type="box" name="{tag}palm" size=".032 .080 .028" pos=".031 0 0" mass=".54" rgba="{paint}"/>
+            <geom type="box" name="{tag}palm" size=".032 .080 .028" pos=".031 0 0" mass="{d.palm_kg}" rgba="{paint}"/>
             <site name="{tag}tcp" pos="{p} 0 0" size=".002"/>
 """
         for key, sign in zip("lr", [1, -1]):
@@ -168,7 +191,17 @@ class Build:
               {shape}
             </body>"""
         self.sensors.extend([f'<{typ} name="{tag}{typ}" site="{tag}cut"/>' for typ in ("force", "torque")])
-        return arm + "</body></body></body></body>"
+        arm += "</body></body></body></body>"
+        if d.counter_kg:
+            self.start[tag+"weight"] = 1.63-q[0]
+            arm += f"""
+        <body name="{tag}cw" pos="-.127 {side*d.shoulder} 0">
+          <joint name="{tag}weight" type="slide" axis="0 0 1" range=".32 1.41" damping="2"/>
+          <geom name="{tag}ballast" type="box" size=".018 .018 .09" mass="{d.counter_kg}" rgba="{DARK}"/>
+        </body>"""
+            self.equalities.append(f'<joint joint1="{tag}weight" joint2="{tag}lift" '
+                                   'polycoef="1.63 -1 0 0 0" solref=".004 1" solimp=".95 .99 .001"/>')
+        return arm
 
     @staticmethod
     def pad(tag, key, sign, p):
@@ -179,7 +212,7 @@ class Build:
     def base(self, targets, gap, pad=None, tire=.68):
         d = self.d
         # Split mass among wheels, frame and vertical rails. Inactive arm stowed as ballast.
-        weight = d.mass - (1.1+.88+.72+.54+2*(.044+.065))*len(targets) - 2*1.1 - 2.8
+        weight = d.mass - (d.lift_kg+d.counter_kg+d.upper_kg+d.fore_kg+d.palm_kg+2*(.044+.065))*len(targets) - 2*1.1 - 2.8
         wheels, rails = "", ""
         for sign, name in zip((1, -1), ("left", "right")):
             wheels += f"""
@@ -243,6 +276,7 @@ class Servo:
             np.tile(x, self.n) for x in (self.d.stiffness, self.d.kd,
                           self.d.velocity, self.d.peak, [.0005]+[self.d.play]*5)]
         self.qmin, self.qmax = np.tile(BOUNDS, (self.n, 1)).T
+        self.qmin[::6] = self.d.zmin
         self.reach = 1
         self.viol = 0
         self.slew = 0
@@ -274,6 +308,7 @@ class Servo:
         self.raw = np.clip(np.clip(goals, self.qmin, self.qmax), old-step, old+step)
         self.cmd = np.clip(self.cmd, self.raw-self.play/2, self.raw+self.play/2)
         bias = v.qfrc_bias[self.dof].copy()
+        bias[::6] -= d.counter_kg*9.81
         if feed is not None:
             bias += feed
         # Internal drive implements Kp(position) - Kv(velocity), equivalent bias in target.

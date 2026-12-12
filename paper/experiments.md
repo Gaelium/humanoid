@@ -250,3 +250,56 @@ cross stage would be a new machine. Retain that as a cost risk. Select a
 provisional architecture for contact tests using pass counts, packaging,
 bearing margins and availability. Keep ratings explicit and verify against
 a component-constrained revision later.
+
+## F2d · component-constrained design, 2026-12-12
+
+Compare four integrated DM4340P drives with four belt-reduced 23HE30-2804S
+steppers on the same two-lift architecture. Include mass of the steppers,
+output bearings, independent 1.8 kg counterweights, common low-cost wrists,
+slower lifts and smaller loaded wheel torque. Allow twice the F2a duration
+for all tasks. Hold geometry and task loads equal. Use the original nominal
+and adverse load, accuracy and derating criteria. Evaluate 18 paths on each
+option and actual F1 reference commands under both variants, including the
+15 N point, the 4 mm mop jam and steering without contact at the swivel
+stop. Report any wrist/drive saturation, over-speed or contact loss. The
+existing high-drag gate stays active. Pick the less costly set if repeatability
+and essential nominal task coverage are equivalent. The two-stepper travel
+and shaft-power assumptions need a loaded dynamometer before parts release.
+
+For directional repeatability run 20 alternating horizontal approaches on each
+variant with 0.5 kg at the hand, the assembled arm on its driven base and a
+±6 N transverse disturbance, followed by a static hold. Include homing
+offset, tracking, elastic shift, 2% band settling with 1 mm noise floor,
+post-settle drift, slew, RMS duty and reversal spread. Repeat without load
+to distinguish sag. Require <8 mm worst final position error at rack depth,
+<4 mm directional separation, <0.5 s settling and <1 mm drift over the last
+0.3 s. These are modeled, deterministic drive tests. Bench measure backlash
+and thermal behavior before relying on them.
+
+### F3a · 2026-12-12, loaded spread follow-up
+
+The first 20-approach condition stayed below 1 mm unloaded. With ±6 N and
+0.5 kg, both drives failed the 4 mm spread limit even with a known 85% wrench
+feedforward term. Separate a load-independent centering loop from that ideal
+feedforward. In E use a modeled 30 Hz relative wrist marker to rack measurement
+with one frame latency, 0.5 mm quantization and 0.35 mm per-axis Gaussian noise,
+or a stress observation with 10% dropout, 2 frames and 0.7 mm noise. Permit
+bounded correction only after motion, command no more than 18 mm per axis and
+reuse the same gates. Run 20 reversals per condition. Include home scatter
+and repeatability over fresh resets. This is a sensor model, not camera validation.
+
+For wrist duty on the belt variant vary hand order and tempo (1.5, 2, 2.5×)
+at 15 N with the same 850 and 430 mm stations. Repeat at 10 and 20 N.
+Keep hard contact, clearance, duty and speed gates. Do not infer that RMS
+converges to zero with slow motion.
+
+### F3b · 2026-12-12, after direct-correction instability
+
+F3a yielded 1/8 fully passing cases. The centering command arrived in
+30 Hz steps, causing requested speed spikes and late drift. Retain F3a.
+Test a timestamped estimate of the load error, 60 mm/s per-axis correction
+slew, and a freeze after 0.36 s of the 0.9 s hold. Start observing 0.2 s
+before the approach ends. Keep identical actuator and measurement assumptions.
+Primary comparison is no external wrench knowledge. If it passes development,
+evaluate 100 fresh seeded 20-approach resets on the selected drive, alternating
+nominal and stress observation. A pass only describes this marker model.

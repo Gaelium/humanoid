@@ -14,7 +14,7 @@ class MachineTest(unittest.TestCase):
                 b, m, v, _, target = prepare(dict(design=design, tool="stick",
                                                  strategy=strategy, linked=True))
                 self.assertEqual(m.joint("floating").type, mj.mjtJoint.mjJNT_FREE)
-                self.assertEqual(m.neq, len(b.arms))
+                self.assertEqual(m.neq, len(b.arms)*(1+int(bool(b.d.counter_kg))))
                 self.assertTrue(np.all(m.eq_type == mj.mjtEq.mjEQ_JOINT))
                 self.assertAlmostEqual(m.body_subtreemass[m.body("base").id], b.d.mass)
                 self.assertTrue(np.all(m.actuator_forcelimited | m.actuator_ctrllimited))

@@ -1,0 +1,2 @@
+{"common":{"model":"repeat","mode":"M","seed":49,"cycles":20},
+ "grid":{"design":["belt","can"],"mass":[0,0.5],"compensated":[false,true]}}
