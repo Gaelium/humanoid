@@ -105,6 +105,7 @@ class Build:
         self.centers = {}
         self.packed=design.name=="packed"
         self.remote=False
+        self.jaw_drive=None
         self.bridge=package.STEP if self.packed else 0.
         self.sweep=self.packed
         self.relief=False
@@ -159,6 +160,9 @@ class Build:
         if self.packed and self.bridge not in (package.STEP,package.HIGH):
             raise ValueError("Packed arm requires the raised beam")
         self.remote=c.get("remote_yaw",False)
+        self.jaw_drive=c.get("jaw_drive")
+        if self.jaw_drive not in (None,"audit"):
+            raise ValueError("Unrecognized jaw law")
         if self.remote and (not self.packed or self.bridge!=package.STEP):
             raise ValueError("Remote yaw requires the 120 mm beam")
         self.relief=c.get("palm_relief",False)

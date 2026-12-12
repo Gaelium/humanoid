@@ -1,0 +1,88 @@
+"""Rack and pinion metrology in SI. One motor drives two opposed sliders."""
+import math
+
+RADIUS=.010
+EFFICIENCY=.82
+RATED=10.*.0980665
+STALL=30.*.0980665
+NO_LOAD=math.pi/3./.222
+FREE=NO_LOAD*RADIUS
+TARGET=.040
+TRAVEL=.054
+
+
+def demands(u,velocity):
+    """Signed effort at the motor and idealized fraction of a DC motor curve."""
+    torque=u*RADIUS/EFFICIENCY
+    watts=torque*velocity/RADIUS
+    curve=abs(velocity)/FREE+abs(torque)/STALL if watts>0. else 0.
+    return torque,watts,curve
+
+
+class Reading:
+    def __init__(self,v,tag,out):
+        left,right=[v.joint(tag+k) for k in "lr"]
+        self.left,self.right=left.qpos,right.qpos
+        self.a,self.b=left.qvel,right.qvel
+        self.f,self.g=[v.actuator(tag+k).force for k in "lr"]
+        self.previous=.5*float(self.a[0]+self.b[0])
+        self.out=out
+        self.sq=0.
+        self.n=0
+        out.update(speed_mm_s=0.,speed_at_s=None,opening_mm_s=0.,closing_mm_s=0.,
+                   peak_Nm=0.,rms_Nm=0.,peak_W=0.,work_J=0.,curve=0.,outside_ms=0.,
+                   excess_ms=0.,free_ms=0.,driven_ms=0.,coast_ms=0.,path_mm=0.,
+                   min_mm=1.e4,max_mm=0.,asymmetry_mm=0.,first_curve_s=None,
+                   peak_effort_s=None,peak_rate_force_N=0.)
+
+    def sample(self,t,dt):
+        q=.5*float(self.left[0]+self.right[0])
+        v=.5*float(self.a[0]+self.b[0])
+        effort=float(self.f[0]+self.g[0])
+        # Applied efforts refer to the beginning of the completed step.
+        tau,power,load=demands(effort,self.previous)
+        self.previous=v
+        out=self.out
+        self.sq+=tau*tau
+        self.n+=1
+        out["rms_Nm"]=math.sqrt(self.sq/self.n)
+        if abs(tau)>out["peak_Nm"]:
+            out.update(peak_Nm=abs(tau),peak_effort_s=t)
+        out["work_J"]+=dt*max(0.,power)
+        out["peak_W"]=max(out["peak_W"],power)
+        out["curve"]=max(load,out["curve"])
+        if load>1.:
+            out["outside_ms"]+=dt*1000
+            if out["first_curve_s"] is None:
+                out["first_curve_s"]=t
+        out["path_mm"]+=abs(v)*dt*1000
+        out["min_mm"]=min(out["min_mm"],q*1000)
+        out["max_mm"]=max(out["max_mm"],q*1000)
+        out["asymmetry_mm"]=max(out["asymmetry_mm"],1000*abs(float(self.left[0]-self.right[0])))
+        out["opening_mm_s"]=max(out["opening_mm_s"],v*1000)
+        out["closing_mm_s"]=max(out["closing_mm_s"],-v*1000)
+        if abs(v)*1000>out["speed_mm_s"]:
+            out.update(speed_mm_s=1000*abs(v),speed_at_s=t+dt,peak_rate_force_N=effort)
+        if abs(v)>TARGET:
+            out["excess_ms"]+=dt*1000
+            out["driven_ms" if v*effort>0. else "coast_ms"]+=dt*1000
+        if abs(v)>FREE:
+            out["free_ms"]+=dt*1000
+
+
+class Audit:
+    def __init__(self,b,v,checks):
+        self.dt=b.dt
+        checks["jaw_drive"]=self.data={k:{} for _,k in b.arms}
+        self.readers=[Reading(v,k,g) for k,g in self.data.items()]
+
+    def observe(self,t):
+        for r in self.readers:
+            r.sample(t,self.dt)
+
+    def flags(self):
+        for name,key,bound in (("jaw_speed","speed_mm_s",TARGET*1000),("jaw_free","free_ms",0.),
+                               ("jaw_duty","rms_Nm",RATED),("jaw_power","curve",1.),
+                               ("jaw_stroke","max_mm",TRAVEL*1000)):
+            if max(x[key] for x in self.data.values())>bound:
+                yield name

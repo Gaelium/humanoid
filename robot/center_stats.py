@@ -5,6 +5,10 @@ import numpy as np
 
 class Recorder:
     def __init__(self,mon,checks):
+        self.audit=None
+        if mon.b.jaw_drive:
+            from .rack import Audit
+            self.audit=mon.audit=Audit(mon.b,mon.v,checks)
         self.v=mon.v
         self.dt=mon.b.dt
         self.events=mon.events
@@ -26,6 +30,8 @@ class Recorder:
             stats["probe"].append(q[0]*1000.)
 
     def observe(self,t):
+        if self.audit:
+            self.audit.observe(t)
         for index,q,qd,g,stats in self.parts:
             signed=q[0]*1000.
             offset=abs(q[0])

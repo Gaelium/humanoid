@@ -3540,3 +3540,29 @@ and all prior vetoes. Check matched pilot repeatability by
 event and metric. No extra independent starts from duplicates.
 Run the identical matrix with any F29c profile passing the
 registered full comparison. Keep every failure in the route table.
+
+## F32a · 2026-12-12 · measure jaw speed before sizing a rack
+
+R1.3 still has two identical force-limited motors constrained
+to the same jaw displacement. Their electrical speed is
+unbounded. Reuse the ten F30c full-width inputs with the
+271 mm valve path. Add measurement alone. Require exact agreement
+of simulation asset hashes and prior physics metrics with the
+corresponding F30d rows. Collect half-aperture and derivative
+every integration step using the mean of the two slide joints.
+Compute equivalent motor torque from the sum of both efforts,
+10 mm pitch radius and 82% assumed efficiency. Measure total
+motion, peak speed, time over 40 mm/s and over the ideal free
+speed, peak and RMS torque, time outside a linear DC effort-speed
+envelope, maximum positive mechanical power and peak engagement.
+
+Use the [nominal 12 V data](https://docs.waveshare.com/ST3215_Servo)
+as limits for a design screen. Require ≤40 mm/s per side,
+peak motor speed below 60° per 0.222 s, RMS torque ≤10 kgf cm
+and no positive motoring beyond a straight line between
+30 kgf cm stall and unloaded speed. Stall is only an endpoint
+for the diagnostic. It does not establish allowable pulse or
+continuous output. Check travel ≤54 mm per side for the shorter
+guide proposal. Retain the original 60 mm physical stop in the
+audit. Report stored elastic or externally driven motion separately.
+Any failure blocks promotion even if task contacts passed originally.

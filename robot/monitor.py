@@ -33,7 +33,7 @@ class Monitor:
     def center_recorder(self,checks):
         if self.clearance:
             checks["housing"]=self.clearance.result
-        if self.b.centers:
+        if self.b.centers or self.b.jaw_drive:
             from .center_stats import Recorder
             return Recorder(self,checks)
         return None
@@ -96,6 +96,9 @@ class Monitor:
         return pairs
 
     def finish(self,row,metrics):
+        if hasattr(self,"audit"):
+            for name in self.audit.flags():
+                self.flag(name,True)
         values = self.servo.metrics()
         self.flag("reach", values["reach_min_mm"] < 0 or values["limit_excess"]>.0001)
         self.flag("stop", values["hard_stop_excess"]>.002)
