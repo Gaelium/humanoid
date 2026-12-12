@@ -154,6 +154,10 @@ def solve(c,row,capture=None):
     acquired=None
     previous=stations[0].copy()
     stages={}
+    active=np.zeros_like(servo.rms)
+    normals=[]
+    wrench=np.zeros(6)
+    peak_load=0.
     for i in range(round(s.duration/b.dt)):
         t=i*b.dt
         if t+1e-7>=servo.next:
@@ -206,6 +210,14 @@ def solve(c,row,capture=None):
         if s.enter<=t<s.exit:
             u=(t-s.enter)/s.tempo
             count+=1
+            active+=np.square(v.actuator_force[servo.ids])
+            force=0.
+            for j,(a,g) in enumerate(v.contact.geom):
+                if (a in skids and g in ground) or (g in skids and a in ground):
+                    mj.mj_contactForce(m,v,j,wrench)
+                    force+=wrench[0]
+            normals.append(force)
+            peak_load=max(peak_load,math.hypot(drag[0],drag[1]))
             pressed+=int(button>=c.get("switch_on",.002))
             worst=max(worst,error)
             if u<2.6:
@@ -232,6 +244,10 @@ def solve(c,row,capture=None):
                  ("Head error","error_mm","mm",60),
                  ("Trigger travel","trigger","mm",None) if s.trigger else ("Pads touching","grip","",None)],s.phase(t))
             frames+=1
+    rms=np.sqrt(active/count).reshape(-1,6).max(axis=0)
+    active_ratio=rms/b.d.continuous
+    if c.get("continuous"):
+        mon.flag("stroke_duty",max(active_ratio)>1.)
     speed=max(servo.speed/servo.max_speed)
     if c.get("check_descent"):
         mon.flag("descent",max_descent>.12)
@@ -242,7 +258,9 @@ def solve(c,row,capture=None):
                      ("swivel_stop",swivel_peak>=1.2-math.radians(3)),
                      ("trigger",s.trigger and pressed/count<.99)):
         mon.flag(key,flag)
-    mon.finish(row,dict(ground_by_phase={k:a/b for k,(a,b) in stages.items()},acquired=grip,initial_mm=acquired*1000,loss_ms=lost*1000,
+    mon.finish(row,dict(active_rms=rms,active_duty=max(active_ratio),active_axes=active_ratio,
+                skid_normal_N=np.mean(normals),skid_peak_N=max(normals),peak_drag_N=peak_load,
+                ground_by_phase={k:a/b for k,(a,b) in stages.items()},acquired=grip,initial_mm=acquired*1000,loss_ms=lost*1000,
                 slip_mm=slip*1000,contact=contact/carried,path_mm=worst*1000,far_x=high,
                 reverse_mm=rev*1000,turn_deg=math.degrees(turn),end_mm=final_err*1000,
                 heading_error_deg=math.degrees(heading_error),swivel_deg=math.degrees(swivel_peak),

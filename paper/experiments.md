@@ -1039,3 +1039,18 @@ these new tests. Report initial, working and parked states separately.
 Show the first 15 N self-standing stick and the same mop before and
 after correcting contact with a 4.4 s alignment. Pick an additional
 head-edge failure from the next grid.
+
+### F10e · 2026-12-12, active duty and footage
+
+The full-sequence RMS can hide a repeated-stroke overload because it
+includes parking. Reintegrate all 14 stepstand and 40 moplevel cells.
+Compute per-axis RMS over the 6.7 × tempo seconds of the actual maneuver,
+and retain the full-cycle ratio as a separate result. Add an active
+duty gate to the new evaluation without altering the earlier results.
+Compare matched geometry, motion and other metrics before treating these
+as a correction. Record mean and peak normal from skid contacts and
+an observed maximum tangential load under the running-resistance model.
+Use the lower of the single-maneuver and sustained drag boundaries for
+further tests. Preserve the original 15 N self-standing stick, level
+mop before and after steering changes, and 5 N mop at the square edge
+versus the bevel. Keep no-rail and assisted labels distinct.
