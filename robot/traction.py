@@ -142,6 +142,11 @@ def readout(c,w,load,history,center,m,events):
 
 
 def solve(c,row,capture=None):
+    if c["task"]=="layer":
+        from .layer_test import solve as two_layers
+        return two_layers(c,row,capture)
+    if c["task"] not in ("gravity","pull","tilt"):
+        raise ValueError("Unknown material test")
     sheet=t.rectangle(c["mesh"],c["size"],c.get("diagonal","alternate"))
     x0=sheet.vertices+np.array([-.5*c["size"][0],-.5*c["size"][1],c["radius"]+c.get("drop",.00035)])
     geometry=[sheet.hash(),x0[0].tolist(),c.get("width"),c.get("direction")]

@@ -2361,3 +2361,10 @@ and friction sensitivity. No continuous collision guarantee. A
 penalty representation and finite step are subject to refinement.
 Test grip, loss and separation on both the Newton baseline and
 this independent shell with all limits identified.
+
+The registered CPU test initially dispatched to the single-sheet
+traction reader and raised ValueError on the layer task. Preserve
+that interruption in layercpu. Dispatch this task to the two-sheet
+solver and repeat the same input once in layerretry. The direct
+solver CPU development checks were separate. No GPU layer trials
+had begun at this correction.

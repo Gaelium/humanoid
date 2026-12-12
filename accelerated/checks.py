@@ -80,6 +80,14 @@ class ForceTests(unittest.TestCase):
                 self.assertLess(np.linalg.norm(f.sum(axis=0))/scale,2.e-6)
                 self.assertLess(np.linalg.norm(np.cross(x,f).sum(axis=0))/scale,2.e-6)
 
+    def test_layer_route(self):
+        from robot.traction import solve
+        from scripts.layer_trials import args
+        r={}
+        solve(dict(args(),mesh=[5,3],size=[.04,.02],device="cpu",duration=.03),r)
+        self.assertEqual(r["events"],[])
+        self.assertGreater(r["metrics"]["vf_N"],0.)
+
     def test_skew_edge_contact(self):
         import warp as wp
         from robot.self_touch import SelfTouch
