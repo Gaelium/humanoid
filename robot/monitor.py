@@ -17,6 +17,10 @@ class Monitor:
         self.slip = self.max_moment = self.max_force = 0
         self.margin = self.static = 1.
         self.events = {}
+        self.clearance=None
+        if b.sweep:
+            from .bridge import Sweep
+            self.clearance=Sweep(b,m,v)
         from .pad_shape import aliases
         self.pad_alias=aliases(m)
         self.pad = {m.geom(tag+k+"pad").id for _,tag in b.arms for k in "lr"}
@@ -27,6 +31,8 @@ class Monitor:
         self.t = 0.
 
     def center_recorder(self,checks):
+        if self.clearance:
+            checks["housing"]=self.clearance.result
         if self.b.centers:
             from .center_stats import Recorder
             return Recorder(self,checks)
@@ -56,6 +62,8 @@ class Monitor:
     def sample(self,t,delta,allowed):
         self.t,self.delta = t,delta
         self.servo.sense()
+        if self.clearance:
+            self.flag("housing",self.clearance.observe(t)<.005)
         self.loads += (self.support_loads()-self.loads)*min(1,delta/.05)
         left,right,rear = self.loads
         span = self.b.d.track

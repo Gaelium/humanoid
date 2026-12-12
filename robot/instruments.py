@@ -18,11 +18,21 @@ def tolerances(xml,seed,b):
             node = root.find(f".//body[@name='{tag}{name}']")
             rod = node.find("geom")
             end = b.d.link+r.uniform(-.00035,.00035)
-            rod.set("fromto",vec([0,0,0,end,0,0]))
+            z=b.bridge if name=="fore" else 0.
+            rod.set("fromto",vec([0,0,z,end,0,z]))
+            if z:
+                node.find(f"geom[@name='{tag}drop']").set("fromto",vec([end,0,0,end,0,z]))
             node.find("body").set("pos",vec([end,0,0]))
         for name in ("block","upper","fore","palm"):
-            part = root.find(f".//geom[@name='{tag}{name}']")
-            part.set("mass",str(float(part.get("mass"))*r.uniform(.98,1.02)))
+            # Apply the same manufacturing draw to all portions of a split
+            # link and keep subsequent joint and drive variations paired.
+            names=[name]
+            if b.bridge:
+                names+=dict(fore=["riser","drop"],palm=["spindle"]).get(name,[])
+            factor=r.uniform(.98,1.02)
+            for key in names:
+                part = root.find(f".//geom[@name='{tag}{key}']")
+                part.set("mass",str(float(part.get("mass"))*factor))
     for joint in root.findall(".//joint"):
         if joint.get("name") in b.names:
             joint.set("frictionloss",str(float(joint.get("frictionloss"))*r.uniform(.85,1.15)))

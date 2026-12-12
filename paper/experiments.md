@@ -3119,3 +3119,65 @@ No preinstalled tabs, pinch points or edge support. The arbitrary
 softening is a sensitivity check. It must not be used to certify
 unmeasured household materials. Report both arc directions,
 the projected widths at contact and near and far height profiles.
+
+### F24e · 2026-12-12 · can the free fold survive refinement?
+
+Use F24c fixed case 14, the first 15/30/15 mm pass with measured
+jaw rate, and F24d R8 case 0, the first such pass with the full
+working face. These are frozen controls, selected on the coarse
+mesh. Preserve the same material, full cycle and gate set. For
+each, double the rate at 10 mm pitch, order 2, and keep that
+96 kHz rate for 10 mm order 4 and 5 mm order 1 and order 2.
+The finer mesh puts movable nodes under the old pressure samples.
+Also test uniform forward and reverse diagonals at 10 mm, order 2,
+96 kHz. Track early patch displacement and force, actual speed,
+contact dwell, final projection and relative errors, latency and
+memory cost. Keep the screen blocked unless both finer coupled
+meshes reproduce the event-free state, ≤3 mm change in median
+and stationary displacement, ≤5 mm in p90, ≤2 percentage points
+of area and ≤20% change in peak jaw load. Keep the stricter
+alignment and speed requirement at every resolution. Report in
+a convergence table with every numerical issue.
+
+Film the first qualified locked and full-width settings and the
+58 N s/m full-width case 8 which almost passed. Use the F24b
+repeat gates, add agreement on overspeed and useful alignment,
+and preserve disagreements without swapping footage.
+
+## F28a · 2026-12-12 · the swept working housing
+
+F25e found a slider collision with the upper tool arm's own forearm
+on both mop routes and in both dishwasher directions. A fixed palm
+is the direct child of the forearm. The simulator can omit such
+intersections. Add a separate swept-clearance check for the housing
+from 29 mm past the wrist center to 63 mm, covering both the body
+and the moving block if present. This is identical material space for
+the old and revised working housings. The first 29 mm contains the
+intended rotary attachment. Do not count it as free space. Measure
+the minimum signed gap to the 23 mm radius forearm, and to riser
+and end supports if present, at the 200 Hz monitor rate. Require at
+least 5 mm for the observed guide travel plus 2 mm installation
+allowance. Preserve existing active collision checks and enable
+explicit contact on revised parent housing pairs. A failed
+geometric check rejects the attempt even without force response.
+For comparison continue measuring the old paths after interference.
+Such motion cannot demonstrate mechanical feasibility.
+
+Retain the center distances, TCP reference, link mass and normal
+lift limits. Place the forearm 120 mm higher than the two ends,
+allocate 70 and 90 g to 22 and 18 mm radius vertical end links,
+and replace the proximal rectangular housing by a 16 mm radius
+29 mm spindle of 75 g. The assumed axial attachment must be detailed
+and costed. Account for changed inertia and keep the old feedforward
+as a control. Static inspection showed a collision with the new
+drop at the old spare hand's upward pitch. Mirror only the stowed
+pitch and lower its grasp reference to 560 mm, including the valve
+waypoint. Do not change any tool or pickup point. Compare original
+and new arms at the 60 F25e inputs, with 680 N/m floating upper
+palm or fixed palm, R8 working surfaces. Keep F25e limits and
+the new gap on every test. Summarize per-branch outcomes and
+clearance position, stop force, duty, grip and contact pair.
+Require all 60 routes on a setting before a fresh common evaluation.
+Use downward parking as a separate control on the old layout
+for the first M counter, load, unload and wash starts. No start
+with a known overlap can be called qualified.

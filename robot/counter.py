@@ -5,6 +5,7 @@ from collections import deque
 
 import mujoco as mj
 import numpy as np
+from .bridge import standby
 
 from .ledger import digest
 from . import depth as imaging,register,instruments
@@ -105,7 +106,7 @@ def build(c):
         b.sample=c["seed"]
     aims=[(1,[*path.at(0)[0],0,0,0])]
     if c.get("both"):
-        aims.append((-1,STOW))
+        aims.append((-1,standby(c,STOW)))
         b.equalities.append('<joint joint1="bl" joint2="br" polycoef="0 1 0 0 0" solref=".003 1" solimp=".94 .99 .001"/>')
     b.configure_pad(c)
     b.base(aims,.064)
@@ -263,7 +264,7 @@ def solve(c,row,capture=None):
                 drive=instruments.Jaws(.032,1200.,10.,(drive,drive,None,None) if closed else ())
             targets=[[*xyz,0,0,0]]
             if c.get("both"):
-                targets.append(STOW)
+                targets.append(standby(c,STOW))
             servo.drive(targets,close=drive)
             if live and c["mode"]!="M":
                 lost=lost+.005 if 1.4+delay<=t<release and servo.sensor.contacts()<2 else 0.

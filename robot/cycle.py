@@ -4,6 +4,7 @@ import math
 
 import mujoco as mj
 import numpy as np
+from .bridge import standby
 
 from . import appliance as app, dish, instruments
 from .path import Path
@@ -119,7 +120,7 @@ def build(c):
     b.flags='<flag multiccd="enable"/>'
     relative=np.array([app.BASE,0,0,0,0,0])
     b.configure_pad(c)
-    b.base([(1,PARK-relative),(-1,plan[0].pose(0)-relative)],.064)
+    b.base([(1,standby(c,PARK)-relative),(-1,plan[0].pose(0)-relative)],.064)
     for tag in "ab":
         b.equalities.append(f'<joint joint1="{tag}l" joint2="{tag}r" polycoef="0 1 0 0 0" solref=".003 1" solimp=".94 .99 .001"/>')
     stop=c.get("stop",.014)
@@ -249,7 +250,7 @@ def solve(c,row,capture=None):
                 force=-min(1.,.15+(u-close)/.22)*b.d.squeeze
                 override=(None,None,force,force)
             drive=instruments.Jaws(.032,1200.,12.,override)
-            servo.drive([PARK,pose],app.BASE,close=drive)
+            servo.drive([standby(c,PARK),pose],app.BASE,close=drive)
             if touch:
                 watch=bool(active.grip()) and enter<=u<active.release
                 loss=loss+.005 if watch and touch.contacts("b")<2 else 0.

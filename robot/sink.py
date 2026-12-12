@@ -2,6 +2,7 @@
 import math
 
 import numpy as np
+from .bridge import standby
 import mujoco as mj
 
 from . import dish, instruments, depth, appliance_view
@@ -134,14 +135,15 @@ def valve_motion(c,when):
     push=[.318-.029+c.get("press",.011),.285,.684,0.,0.,0.]
     t=when["rinse"]
     end=when["drain"]
-    side=[.19,.285,.66,0.,-1.36,0.]
+    side=standby(c,[.19,.285,.66,0.,-1.36,0.])
+    stow=standby(c,PARK)
     before=[[t-3.5,*side]] if c.get("sidebar") else []
     after=[[end+3.1,*side]] if c.get("sidebar") else []
     delay=.85 if c.get("inspect") else 0.
     if after:
         after[0][0]+=delay
-    return Path([[0,*PARK],[t-4.8,*PARK],*before,[t-1.45,*pre],[t-.35,*push],
-                 [end+.03,*push],[end+1.05,*pre],*after,[end+4.4+delay,*PARK]])
+    return Path([[0,*stow],[t-4.8,*stow],*before,[t-1.45,*pre],[t-.35,*push],
+                 [end+.03,*push],[end+1.05,*pre],*after,[end+4.4+delay,*stow]])
 
 
 def build(c):
@@ -150,7 +152,7 @@ def build(c):
             c["seed"] if c.get("variation") else None)
     b.flags='<flag multiccd="enable"/>'
     b.configure_pad(c)
-    b.base([(1,PARK),(-1,[*path.at(0)[0],0.,0.,0.])],.064)
+    b.base([(1,standby(c,PARK)),(-1,[*path.at(0)[0],0.,0.,0.])],.064)
     for tag in "ab":
         b.equalities.append(f'<joint joint1="{tag}l" joint2="{tag}r" polycoef="0 1 0 0 0" solref=".003 1" solimp=".94 .99 .001"/>')
     xyz=DIRTY+[c.get("dx",0),c.get("dy",0),c["radius"]+.00025]
@@ -259,7 +261,7 @@ def solve(c,row,capture=None):
     sensor=None
     if live:
         command={k:c[k] for k in ("lip","cycles","tray_drop","top_gap","descent","inspect","sidebar")}
-        command.update({k:c[k] for k in ("rail_shift","rinse_shift") if k in c})
+        command.update({k:c[k] for k in ("rail_shift","rinse_shift","stow_down") if k in c})
         if c["mode"]=="A":
             sensor=depth.Synthetic(CAMERA,c["seed"],blind=c.get("blind",0))
             seen,errors=observe(sensor,m,v,DIRTY,drain_tray(command))
@@ -352,7 +354,7 @@ def solve(c,row,capture=None):
                 force=-min(1.,.15+(t-close)/.22)*b.d.squeeze
                 override=(None,None,force,force)
             drive=instruments.Jaws(.032,1200.,12.,override)
-            spare=stream.at(t)[0] if valve else PARK
+            spare=stream.at(t)[0] if valve else standby(c,PARK)
             servo.drive([spare,[*xyz,0,0,0]],close=drive)
             if contact:
                 lost=lost+.005 if start<=t<when["release"] and contact.contacts("b")<2 else 0.

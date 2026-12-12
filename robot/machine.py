@@ -100,6 +100,9 @@ class Build:
         self.sample = sample
         self.finger_friction = ".28"
         self.centers = {}
+        self.bridge=0.
+        self.sweep=False
+        self.pairs=[]
         self.bodies, self.act, self.sensors = [], [], []
         self.equalities = []
         self.assets, self.flags = "", ""
@@ -108,6 +111,7 @@ class Build:
         self.arms = []
 
     def xml(self):
+        contacts="<contact>"+"".join(self.pairs)+"</contact>\n  " if self.pairs else ""
         return f"""<mujoco model="household">
   <compiler angle="radian" autolimits="true"/>
   <option timestep="{self.dt}" integrator="implicitfast" cone="elliptic"
@@ -134,7 +138,7 @@ class Build:
     <geom name="floor" type="plane" size="12 12 .1" material="tile" friction=".05 .001 .0001"/>
     {''.join(self.bodies)}
   </worldbody>
-  <actuator>{''.join(self.act)}</actuator>
+  {contacts}<actuator>{''.join(self.act)}</actuator>
   <equality>{''.join(self.equalities)}</equality>
   <sensor>{''.join(self.sensors)}</sensor>
 </mujoco>"""
@@ -143,6 +147,8 @@ class Build:
         shape=c.get("shoe","box")
         self.finger_friction=c.get("slide_friction",".28")
         self.centers=c.get("center_guides",{})
+        self.bridge=c.get("bridge",0.)
+        self.sweep=bool(self.bridge or c.get("wrist_check"))
         for tag,g in self.centers.items():
             if tag not in ("a","b") or not (0.<g["stroke"]<=.004 and g["spring"]>0.
                     and g["drag"]>=0. and g["loss"]>=0.):
@@ -190,16 +196,21 @@ class Build:
         L, p = d.link, d.offset
         paint = GREEN if side == 1 else BLUE
         guide=self.centers.get(tag)
+        from .bridge import palm,fore
+        shaft=fore(tag,L,d.fore_kg,self.bridge,METAL)
+        core=palm(tag,d.palm_kg,self.bridge,guide,self.sweep,paint,METAL)
+        if self.bridge:
+            for piece in ("fore","riser","drop"):
+                self.pairs.append(f'<pair geom1="{tag}{piece}" geom2="{tag}palm" '
+                                  f'solref="{self.contact} 1" solimp=".94 .99 .001"/>')
         if guide:
             # The rail is part of the palm mass. Both opposed jaw slides ride on it.
-            core=f"""<geom type="box" name="{tag}palm" size=".026 .080 .028" pos=".025 0 0" mass="{d.palm_kg-.120}" rgba="{paint}"/>
+            core+=f"""
             <body name="{tag}sled">
               <joint name="{tag}center" type="slide" axis="0 1 0"
                      range="{-guide['stroke']} {guide['stroke']}" stiffness="{guide['spring']}"
                      damping="{guide['drag']}" frictionloss="{guide['loss']}" solreflimit=".003 1"/>
               <geom type="box" name="{tag}guide" size=".006 .075 .026" pos=".057 0 0" mass=".120" rgba="{METAL}"/>"""
-        else:
-            core=f'<geom type="box" name="{tag}palm" size=".032 .080 .028" pos=".031 0 0" mass="{d.palm_kg}" rgba="{paint}"/>'
         arm = f"""
     <body name="{tag}carriage" pos="{d.x0} {side*d.shoulder} 0">
       {js[0]}
@@ -209,7 +220,7 @@ class Build:
         <geom type="capsule" name="{tag}upper" fromto="0 0 0 {L} 0 0" size=".026" mass="{d.upper_kg}" rgba="{paint}"/>
         <body name="{tag}fore" pos="{L} 0 0">
           {js[2]}
-          <geom type="capsule" name="{tag}fore" fromto="0 0 0 {L} 0 0" size=".023" mass="{d.fore_kg}" rgba="{METAL}"/>
+          {shaft}
           <body name="{tag}wrist" pos="{L} 0 0">
             {js[3]}{js[4]}{js[5]}
             <site name="{tag}cut" size=".003"/>
