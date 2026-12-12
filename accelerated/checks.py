@@ -80,6 +80,16 @@ class ForceTests(unittest.TestCase):
                 self.assertLess(np.linalg.norm(f.sum(axis=0))/scale,2.e-6)
                 self.assertLess(np.linalg.norm(np.cross(x,f).sum(axis=0))/scale,2.e-6)
 
+    def test_free_lower_extension(self):
+        from robot.layer_test import geometry
+        from scripts.layer_trials import args
+        sheet,x,n=geometry(dict(args(),long=True))
+        self.assertAlmostEqual(np.ptp(x[:n,0]),.25)
+        self.assertAlmostEqual(np.ptp(x[n:,0]),.12)
+        self.assertAlmostEqual((x[:n,0].max()-x[n:,0].max()),.12)
+        np.testing.assert_allclose(sheet.strain(x),0.,atol=1.e-10)
+        self.assertAlmostEqual(sheet.area,.12*.08+.25*.10)
+
     def test_layer_route(self):
         from robot.traction import solve
         from scripts.layer_trials import args

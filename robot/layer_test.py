@@ -6,6 +6,7 @@ import warp as wp
 
 from .ledger import digest,canonical
 from .fingers import fabric
+from .textile import rectangle,Sheet
 from .shell import Shell,Operator
 from .traction import Load
 from .self_touch import SelfTouch
@@ -28,15 +29,50 @@ def accelerate(clock:wp.array(dtype=int),dt:float,ramp:float,target:float,n:int,
     force[i]+=wp.vec3(mass[i]*target*9.81*wp.min(1.,float(clock[0]+1)*dt/ramp),0.,0.)
 
 
+@wp.kernel
+def measure_bottom(x:wp.array(dtype=wp.vec3d),start:int,low:wp.array(dtype=float)):
+    wp.atomic_min(low,0,float(x[start+wp.tid()][2]))
+
+
 class Pull(Operator):
+    def __init__(self,start):
+        self.start=start
+        self.low=wp.zeros(1,dtype=float)
+
+    def reset(self,s):
+        self.low.fill_(1.)
+
     def before(self,s,i):
-        n=len(s.x)//2
-        wp.launch(accelerate,n,inputs=[s.clock,s.dt,s.c["ramp_s"],s.c["accel"],n,s.mass,s.force])
+        wp.launch(accelerate,len(s.x)-self.start,inputs=[s.clock,s.dt,s.c["ramp_s"],s.c["accel"],
+                  self.start,s.mass,s.force])
+
+    def after(self,s,i):
+        wp.launch(measure_bottom,len(s.x)-self.start,inputs=[s.x,self.start,self.low])
+
+    def score(self,s,m,events):
+        z=self.low.numpy()[0]-s.c["radius"]
+        m.update(upper_clearance_mm=1000*z)
+        if s.c.get("long") and z<0:
+            events.append("plane_touch")
+
+
+def geometry(c):
+    sheet,x,n=fabric(c)
+    if not c.get("long"):
+        return sheet,x,n
+    size=np.asarray(c["size"])+[.13,.02]
+    nx,ny=np.rint((np.array(c["mesh"])-1)*size/np.array(c["size"])).astype(int)+1
+    low=rectangle((nx,ny),size)
+    ix=len(low.vertices)
+    ref=np.vstack([low.vertices,sheet.vertices[n:]])
+    tri=np.vstack([low.triangles,sheet.triangles[len(sheet.triangles)//2:]+(ix-n)])
+    start=low.vertices+x[0]-.01*np.array([1.,1.,0.])
+    return Sheet(ref,tri),np.vstack([start,x[n:]]),ix
 
 
 def solve(c,row,capture=None):
     assert c["layers"]==2 and c["task"]=="layer"
-    sheet,x,n=fabric(c)
+    sheet,x,n=geometry(c)
     row["assets_sha256"]=digest(canonical([sheet.hash(),x[::n].tolist()]).encode())
     group=round(.01/c["dt"])
     steps=round(c["duration"]/c["dt"])
@@ -47,16 +83,17 @@ def solve(c,row,capture=None):
         s=Shell(c,sheet,x)
         table=Load(dict(c,task="pinch"),sheet)
         layers=SelfTouch(c,s)
-        s.prepare(60,[table,layers,Pull()])
+        s.prepare(60,[table,layers,Pull(n)])
         perf=dict(setup_s=time.perf_counter()-start)
-        cm=2*sheet.mass_fraction[:n]
+        bottom=sheet.mass_fraction[:n]/sheet.mass_fraction[:n].sum()
+        cm=sheet.mass_fraction[n:]/sheet.mass_fraction[n:].sum()
         tr=[]
         with timing(meter,perf):
             for j in range(steps//group):
                 for _ in range(group//60):
                     s.tick()
                 p=s.positions()-x
-                tr.append([(j+1)*group*s.dt,cm@p[n:,0],cm@p[:n,0],cm@p[n:,2],cm@p[:n,2]])
+                tr.append([(j+1)*group*s.dt,cm@p[n:,0],bottom@p[:n,0],cm@p[n:,2],bottom@p[:n,2]])
                 if j%5==4 and meter:
                     meter.check()
                 if s.high.numpy()[5]:

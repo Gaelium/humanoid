@@ -16,3 +16,7 @@ if __name__=="__main__":
                             replaces="layercpu"))
     save("layergrid",args(),small+[dict(mesh=[n*12+1,n*8+1],dt=1/(n*48000*sub),shift=offset,layer_mu=mu)
             for n in (1,2) for sub in (1,2) for offset in ([0.,0.],[.0027,.0013]) for mu in (.35,0.)])
+    save("layerdrag",args(),[dict(mesh=[n*12+1,n*8+1],dt=1/(n*48000*sub),
+                       shift=offset,layer_mu=0.,**option)
+             for n in (1,2) for sub in (1,2) for offset in ([0.,0.],[.0027,.0013])
+             for option in ({},{"long":True},{"friction":0.})])

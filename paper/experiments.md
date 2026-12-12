@@ -2368,3 +2368,20 @@ that interruption in layercpu. Dispatch this task to the two-sheet
 solver and repeat the same input once in layerretry. The direct
 solver CPU development checks were separate. No GPU layer trials
 had begun at this correction.
+
+### F23c · 2026-12-12 · isolate tabletop drag after sliding
+
+F23b achieved 9/9 on the assigned interlayer coefficient and 0/8
+on the zero coefficient control. A 99.18 mm slide takes most of
+the 120 mm specimen beyond its support. Test the same zero-friction
+conditions with the bottom piece extended by 120 mm in the direction
+of travel and 10 mm on the other three sides. Include the original
+length with the new instrumentation, and a second matched standard
+length with zero table friction. Record minimum height anywhere
+on the upper piece relative to the paper plane every integration
+step. Keep original 1 mm, clearance, strain and motion gates. For
+the longer support also require zero upper plane contact. If speed
+recovers when the support extends beyond travel or the exposed
+plane loses friction, retain F23b as a different boundary condition.
+No retroactive passes or change to household tests. Figure will
+separate three controls from the original interlayer test.
