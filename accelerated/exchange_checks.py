@@ -149,3 +149,26 @@ class ActionReaction(unittest.TestCase):
             np.savez(path,**buffers,sha256=sha)
             with self.assertRaisesRegex(ValueError,"digest"):
                 resume.Progress(ident,0,8,type("Arm",(),dict(n=buffers["journal"].shape[1])),folder)
+
+    def test_per_scalar_headroom_in_towel(self):
+        from robot import reduction
+        from robot.quadrature import samples
+        c=dict(defaults(),**trial("ab",2,task="towel"),device="cpu")
+        z,p,_=model.room.prepare(c)
+        piece,g,x,_=model.textile(z,2)
+        ids,_,_=samples(g,c["order"])
+        n=reduction.check_terms(g,c,len(ids),4)
+        self.assertTrue(np.all(g.edges[:,0]!=g.edges[:,1]))
+        self.assertGreater(n+3*len(g.edges)*c["ee"],reduction.MAX_TERMS)
+        self.assertLess(128*n*int(reduction.SCALE),1<<62)
+        for cap in (-1,0,1.5,10**6):
+            with self.assertRaises(ValueError):
+                reduction.check_terms(g,dict(c,ee=cap),len(ids),4)
+        with wp.ScopedDevice("cpu"):
+            cfg=link.parameters(c,piece,g)
+            s=Shell(cfg,g,x)
+            _,m,v,_=model.rigid(z,p)
+            arm=model.Interface(m,v,z,np.zeros(3))
+            arm.measure()
+            exchange=Exchange(cfg,s,arm)
+            self.assertEqual(exchange.memory.shape,(len(ids),4))

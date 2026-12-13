@@ -10290,3 +10290,20 @@ matching 2 mm R8 trial `towelwide` under the same checkpoint rule.
 This comparison decides whether edge capture justifies a complementary
 end. Require repeatable agreement in the two scales and the manual
 surface trial before changing hardware.
+
+#### G3c · Preserve the force bound on the refined towel
+
+`towelfine` stopped before the first solve. `towelwide` was reserved
+but never run. Keep the interruption and both input descriptions.
+`towelband` repeats the exact R2 case as a registered successor,
+`towelmate` the matched R8 case. No change to quadrature, time,
+contact, material or summation arithmetic. For 7,147 vertices,
+21,090 edges and 28,237 quadrature points the old global count
+was 11,327,439 terms. The limit concerns one scalar at one vertex.
+In each edge pair the four endpoints are distinct by construction
+and by the search predicate. At most one of its four contributions
+can address a particular scalar. This gives a conservative bound of
+3,228,879 terms. Retain the strict 2²³ term cap, 128 input norm
+guard, 2³² signed fixed-point scale and 64-bit accumulator. The
+maximum absolute integer sum remains below 2⁶². Keep failed guards
+as errors and check an oversized candidate count in the isolated suite.

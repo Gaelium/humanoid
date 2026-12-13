@@ -32,3 +32,5 @@ if __name__=="__main__":
     for name,cases in (("joinfilm",joined()),("loosefilm",native()),("towelfine",fine()),
                        ("towelwide",match()),("tipfilm",miss())):
         store(name,cases)
+    store("towelband",dict(fine(),replaces="towelfine"))
+    store("towelmate",match())

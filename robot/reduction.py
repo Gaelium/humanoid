@@ -11,12 +11,18 @@ MAX_TERMS=1<<23
 
 
 def check_terms(sheet,c,points=0,tips=0):
-    # Bound even the sum of every incident term assuming all contacts
-    # could address a single scalar in one integration step.
+    # Limit contributions to any one scalar in one integration step.
+    # An edge pair emits four vectors, each to a distinct vertex. Sheet
+    # rejects collapsed edges. search_edges excludes shared endpoints,
+    # so only one vector per candidate can ever reach the same scalar.
+    # Even 2**23 terms of magnitude 128 at scale 2**32 fit in 2**62.
     nv=len(sheet.vertices)
     ne=len(sheet.edges)
     nf=len(sheet.triangles)
-    terms=3*nf+4*ne+8*nv+4*ne*c.get("ee",48)+3*points*tips+nv
+    cap=int(c.get("ee",48))
+    if cap<=0 or cap!=c.get("ee",48) or points<0 or tips<0:
+        raise ValueError("Invalid contact population")
+    terms=3*nf+4*ne+8*nv+ne*cap+3*points*tips+nv
     if not 0<terms<MAX_TERMS:
         raise ValueError("Unbounded fixed-point accumulation")
     return terms
