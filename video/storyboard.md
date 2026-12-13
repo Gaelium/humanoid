@@ -1681,3 +1681,10 @@ Annotate the supported 36 mm handle and both pad shapes.
 Compare the command packet and force reversal on M and E.
 Keep 1.50 and 1.60 mm visible as separate reference lines.
 This comparison has three simulation clocks and one model.
+
+### F39r · same jaw on two solvers
+
+Show the equalized slides and both pins. Align native
+and reduced peak load, seat reaction and timing at the
+same commands. Separate the processor check from motion
+agreement. Call the standalone mechanism a simulation.

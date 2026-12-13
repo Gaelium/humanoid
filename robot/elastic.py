@@ -8,6 +8,7 @@ import warp as wp
 
 from .rack import EFFICIENCY, RATED, STALL, TARGET, TRAVEL, NO_LOAD
 from .series import LIMIT, CTRL, ENC, R, MOTORS, SPRINGS, Spec
+from .pin_law import CENTER,DAMPING,PITCH,Pin
 
 
 D=wp.float64
@@ -24,6 +25,44 @@ COUNT=wp.constant(D(ENC))
 SAMPLE=wp.constant(D(.005))
 
 
+def pin_constants(p):
+    # stiffness * orbit^2 / (2 * rack radius), then sin of each engagement angle
+    a,b=p.parts
+    return wp.vec4d(a.stiffness*a.radius**2/(2.*PITCH),b.stiffness*b.radius**2/(2.*PITCH),
+                    np.sin(a.angle),np.sin(b.angle))
+
+
+NOMINAL=wp.constant(pin_constants(CENTER))
+
+
+@wp.func
+def circular(parameters:wp.vec4d,theta:D,sliding:D):
+    y=wp.sin(theta)
+    base=parameters[0]*wp.max(ZERO,y-parameters[2])+parameters[1]*wp.max(ZERO,y-parameters[3])
+    return base*(wp.cos(theta)+sliding*y)
+
+
+@wp.func
+def target_arc(force:D):
+    # Match the fixed no-friction inverse, independent of the installed pins.
+    lower=D(0.)
+    upper=D(.003)
+    for j in range(48):
+        middle=(lower+upper)*D(.5)
+        if circular(NOMINAL,middle/RADIUS,ZERO)<force:
+            lower=middle
+        else:
+            upper=middle
+    return wp.where(force==ZERO,ZERO,(lower+upper)*D(.5))
+
+
+@wp.func
+def pin_force(constants:wp.vec4d,mu:D,stretch:D,rate:D):
+    friction=wp.where(rate==ZERO,ZERO,wp.copysign(mu,stretch*rate))
+    force=circular(constants,wp.abs(stretch)/RADIUS,friction)
+    return -wp.copysign(force,stretch)-D(DAMPING)*rate
+
+
 @wp.struct
 class Drive:
     enabled:int
@@ -34,6 +73,10 @@ class Drive:
     plant:wp.vec3d
     nonlinear:int
     stiffness:wp.vec3d
+    fitted:int
+    pins:wp.vec4d
+    resistance:D
+    use_nominal:int
     play:D
     drag:D
     gain:D
@@ -79,6 +122,8 @@ def shaft(d:Drive,i:int,step:int,dt:D,q:D,v:D,request:D):
         target=measured+TWO*u*RADIUS*RADIUS/(EFF*d.gain)
         if u!=ZERO:
             delta=d.play+wp.min(wp.abs(u)/lo,depth)+wp.max(ZERO,wp.abs(u)-lo*depth)/hi
+            if d.use_nominal==1:
+                delta=target_arc(wp.abs(u))
             target+=wp.copysign(delta,u)
         slew=wp.where(u>ZERO,d.slew[1],d.slew[0])
         if wp.abs(u)<D(1.2):
@@ -100,6 +145,10 @@ def shaft(d:Drive,i:int,step:int,dt:D,q:D,v:D,request:D):
     deflection=wp.max(ZERO,wp.abs(stretch)-d.play)
     elastic=lo*deflection+(hi-lo)*wp.max(ZERO,deflection-depth)
     push=-wp.copysign(elastic,stretch)-d.drag*(v-RADIUS*w)
+    if d.fitted==1:
+        push=pin_force(d.pins,d.resistance,stretch,v-RADIUS*w)
+        if wp.abs(stretch)>RADIUS*D(.5):
+            d.measure[i,11]=ONE
     load=-TWO*RADIUS*push
     motor=wp.clamp(d.state[i,4]-w*END/FREE,-CEILING,CEILING)
     loss=dry(d,motor,load,w)+wp.abs(load)*(ONE/EFF-ONE)
@@ -206,8 +255,14 @@ class Rack:
             if not d.every or abs(d.every*dt-.001)>1.e-10:
                 raise ValueError("Integration clock must divide the servo period")
             spec=Spec(**c["series"])
+            d.fitted=int(bool(spec.cartridge))
+            d.use_nominal=int(spec.pin_inverse)
             if spec.cartridge:
-                raise ValueError("The pin cartridge requires the matched Warp transmission")
+                if R!=PITCH:
+                    raise ValueError("Wrong pitch for pin transmission")
+                pin=Pin(spec.cartridge)
+                d.pins=pin_constants(pin)
+                d.resistance=pin.mu
             if spec.face:
                 raise ValueError("Moving face not modeled on this carriage")
             law=SPRINGS[spec.spring]
@@ -255,3 +310,5 @@ class Rack:
         for event,(key,threshold) in LIMITS.items():
             if event not in events and any(x[key]>threshold for x in readings):
                 events.append(event)
+        if self.data.fitted and any(x["deflection_mm"]>2.65 for x in readings) and "hard_stop" not in events:
+            events.append("hard_stop")

@@ -282,6 +282,9 @@ class Audit:
             yield "face_speed"
         if any(x.get("face_stop_ms") for x in self.data.values()):
             yield "face_stop"
+        if any(r.cartridge is not None for r in self.readers) and max(
+                x["deflection_mm"] for x in self.data.values())>2.65:
+            yield "hard_stop"
         for name,key,bound in (("jaw_speed","speed_mm_s",TARGET*1000),
                                ("slider_speed","slider_mm_s",TARGET*1000),
                                ("jaw_duty","rms_Nm",RATED),("jaw_power","curve",1.),

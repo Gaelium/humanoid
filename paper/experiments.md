@@ -7188,3 +7188,38 @@ between adjacent rates. Trace any disagreement before
 drawing conclusions about fit. The 16 kHz check refines
 the integrator while keeping the control clocks fixed.
 Even identical decisions do not establish measured accuracy.
+
+### F39r · 2026-12-13 UTC · transfer the pin law into Warp
+
+Run the same symmetric stop with the native and reduced
+cloth drive. Match F39o at the two light and two heavy
+loads for both 8 and 48 kHz, both slots and motor models.
+Use all 32 ideal controls, the 32 nominal 22.5 µm no-drag
+pins, the 32 with the same gap and 0.10 sliding friction
+and both reversed fits with ±5% rates from F39q. Keep the
+Early inverse and 100 µm scale. Include separate nominal
+inverse cases for codes 397 and 413, which disagreed at
+the two clocks. These 162 cases run first on CPU Warp
+and then CUDA. Compare every native result with F39o
+where identical inputs exist. Use the same explicit
+feedback delays and the original 0.70 s opening. Do not
+adjust the contact stop or force based on the answers.
+
+Compute two pin torques directly in the cloth shaft update,
+including the friction direction and relative damping. Use
+a fixed center inverse when requested. Test this expression
+separately at rest, during loading and unloading, both signs,
+on the two tracks and across the knee. Compare the recorded
+absolute peak force against direct evaluation of every
+recorded reduced state, with 0.00001 N tolerance. Require
+the same native passive-force check as F39o. Keep the
+existing F36q model-agreement and drive gates and F39o
+load, travel and force gates. Require 0.5 mm maximum
+trajectory discrepancy and 10 ms first and last touch
+agreement, even for acceptable final positions. Report
+model mismatch separately from overload and mean force
+error. Pair CPU and GPU responses and check actual CUDA
+event time, memory, stability and measured utilization.
+This scalar stop is a portability test, unsuitable for
+estimating broad GPU throughput. Preserve CPU fallback.
+A matched rigid stop cannot establish cloth traction.

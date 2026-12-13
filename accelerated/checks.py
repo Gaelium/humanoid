@@ -6,6 +6,7 @@ import numpy as np
 from robot.ledger import ROOT,environment
 from robot.run import expand
 from robot import drop,textile
+from accelerated.pin_checks import Port as PinTransfer
 
 
 class RailIsolation(unittest.TestCase):
