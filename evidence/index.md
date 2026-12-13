@@ -681,3 +681,12 @@ and measurements. Check takes 0 to 4 at 2.10, 3.20, 1.60,
 `python -m scripts.inspect_grips rackfilm`. Each continuous
 take lasts 5.6 s and has its own ID. Film repeats add no
 independent trials.
+
+### Side-by-side edit · development only
+
+[Five pairings](../video/paired.md) · [source time and file hashes](paired.json).
+Rebuild using `python -m scripts.paired_cut` with rackfilm
+0–4 and loadedfilm 0–3. Plate reach observations have a
+0.25 s offset. Spot checks on the edited clock at 8.20,
+18.80, 29.40, 40.55, 52.80 and 58.00 s. The full takes
+are retained. No camera interpolation and no new runs.

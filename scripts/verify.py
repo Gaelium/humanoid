@@ -265,6 +265,9 @@ def verify(media=False, tracked=False):
     if (root/"cloth_cut.json").exists() and included(root/"cloth_cut.json"):
         from scripts.cloth_cut import verify as verify_cloth_cut
         verify_cloth_cut(json.loads((root/"cloth_cut.json").read_text()),media)
+    if (root/"paired.json").exists() and included(root/"paired.json"):
+        from scripts.paired_cut import verify as verify_paired
+        verify_paired(json.loads((root/"paired.json").read_text()),media)
     if (root/"brief.json").exists() and included(root/"brief.json"):
         cut=json.loads((root/"brief.json").read_text())
         assert cut["frames"]==round(cut["seconds"]*cut["fps"])

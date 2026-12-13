@@ -643,3 +643,12 @@ Test mesh and material sensitivity and the unassisted two-hand
 transfer before extrapolating to garments.
 
 [F36b and c](../evidence/bite.md).
+
+### Visual supplement
+
+[Paired recorded examples](../video/paired.md) show local
+acquisition, the different motor outcomes and two assisted
+plate motions. Pair by source time and retain timestamps
+for the shifted unload. The original wash includes a known
+bad force direction. Reference the numerical audit alongside
+these selected examples. No independent trial weight.

@@ -712,3 +712,14 @@ margin even without guide force. Show a dimensioned horizontal
 hand, the relative rim target, commanded overlap and the actual
 gap bracket above the plate. Reserve two views for matched
 counterexamples at the same observed location.
+
+#### Paired rough cut · 61.80 s
+
+[Timeline and original IDs](paired.md). Silent at 20 fps
+and real time, including release. Use the chapter cards for
+draft narration. The dish comparisons are excerpts and the
+two unload clocks align the different clearance observations.
+The five panels were checked in playback with the 8.20,
+18.80, 29.40, 40.55 and 52.80 s overlays. Keep this version
+as the coarse model. Follow with refinement and physical
+evidence before using examples as a qualification reel.

@@ -213,6 +213,15 @@ recordings with `python -m scripts.inspect_slots verify`. The
 [original manifests](evidence/slotfilm.json) refer to locally streamed
 camera views at 1/5×. Replays have their own overlay and digest.
 
+The [paired edit](video/paired.md) uses two synchronized views to
+compare landing position, motor response, contact width, scrub
+force and wrist reach. With the nine original recordings and
+traces present, run `python -m scripts.paired_cut`. It writes
+`.local/paired.mp4` and a compact edit list. Its 61.8 s of
+selected simulated comparisons include the original wash fault.
+Keep the two [model](evidence/wet.md) and [speed](evidence/bite.md)
+checks nearby when interpreting the frames.
+
 The [support audit](evidence/faces.md), [held-out marker errors](evidence/markers.md)
 and [independent Warp force tests](evidence/coupons.md) separate
 numerical agreement from physical transfer. Follow the

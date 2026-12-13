@@ -1060,3 +1060,22 @@ During verification three concurrent CPU groups stopped with exit
 In reachrack case 33 the 155 mm hand still fails the gap screen
 on the second unload at 1.618–1.620 mm. Include 159 mm and
 retain this case before considering any hand selection.
+
+## M37e supplement · 2026-12-13 UTC
+
+[Side-by-side reel](video/paired.md) built from nine original
+recordings. 1,236 decoded frames, 20 fps, 61.8 s, local
+`.local/paired.mp4`. Source and edit time checks plus visual
+inspection of all five pairs and closing card. Running
+totals remain 21,644 attempts. CPU checks now include the
+paired clock and coordinated rim target cases. The 21 isolated
+checks remain unchanged. 36 additional rim comparisons and
+32 wash release trials underway. The five combined jobs
+were reduced to fewer worker groups after exit 143. Every
+previously finished case was preserved.
+
+Storage 8.344 GB, peak 8.344 GB, projected 10.603 GB, normal
+room 71.656 GB, soft room 91.656 GB, drive free 307.07 GB.
+.local 7.704 GB, .venv 0.456 GB, evidence 0.113 GB,
+Git 0.057 GB. No cleanup. The next 56 GPU inset trials
+reserve 2.052 GB.

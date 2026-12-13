@@ -1,0 +1,200 @@
+{
+  "file": ".local/paired.mp4",
+  "fps": 20,
+  "frames": 1236,
+  "seconds": 61.8,
+  "card_s": 5,
+  "items": [
+    {
+      "title": "Where should the fingers land?",
+      "detail": "On a bare table the same stepped fingers close near the edge and at the center. Watch how much cloth follows the lift.",
+      "kind": "pinch",
+      "cut_s": [
+        5.0,
+        10.6
+      ],
+      "views": [
+        {
+          "caption": "1 mm inside the edge",
+          "source_s": [
+            0.0,
+            5.6
+          ],
+          "id": "rackfilm-0000-84e2e98c",
+          "file": ".local/clips/rackfilm-0000.mp4",
+          "trace": ".local/clips/rackfilm-0000.csv",
+          "sha256": "b763c46ab2d8337888f257c5ab791d1293c576523fb193c554f3d843c2f4941d",
+          "trace_sha256": "4865022e97d1ef37fc0f843f2c454ebfbeda857dc22861ad6c2dffcf266bc3ba",
+          "outcome": "fail"
+        },
+        {
+          "caption": "Center",
+          "source_s": [
+            0.0,
+            5.6
+          ],
+          "id": "rackfilm-0001-e30220ec",
+          "file": ".local/clips/rackfilm-0001.mp4",
+          "trace": ".local/clips/rackfilm-0001.csv",
+          "sha256": "d8be4a9ce2e0764c26a14c3066496af39ce487b8278b01852f5e540eaafb30cc",
+          "trace_sha256": "e4705633034774e9bbfb9bce197a4ae9f212cf55e43809a6b0983d39431f5309",
+          "outcome": "pass"
+        }
+      ]
+    },
+    {
+      "title": "The same command, two motors",
+      "detail": "Two free layers. The full-width fingers release an empty pinch on M1. On M6 they lift the upper piece. The motor models are estimates.",
+      "kind": "layers",
+      "cut_s": [
+        15.6,
+        21.2
+      ],
+      "views": [
+        {
+          "caption": "Full width   /   M1",
+          "source_s": [
+            0.0,
+            5.6
+          ],
+          "id": "rackfilm-0002-cf531bc6",
+          "file": ".local/clips/rackfilm-0002.mp4",
+          "trace": ".local/clips/rackfilm-0002.csv",
+          "sha256": "be86b2fe985d7526de7106636dddcecca651bfaa917c0ce3081b08d0b5270977",
+          "trace_sha256": "d6d01199ed8595778379858167c4434a3b254f577e4ee1e64bd26e5b2dd5be11",
+          "outcome": "fail"
+        },
+        {
+          "caption": "Full width   /   M6",
+          "source_s": [
+            0.0,
+            5.6
+          ],
+          "id": "rackfilm-0003-8baf50f1",
+          "file": ".local/clips/rackfilm-0003.mp4",
+          "trace": ".local/clips/rackfilm-0003.csv",
+          "sha256": "7ef95299748d580b2e0b46dceb022d7b26a64e35ffc156087c1654db6a83ab77",
+          "trace_sha256": "ebc41b12b1e8d81e31ca9f10eb8b1f5426229094a30b0bd4b9b92a4e30e175a6",
+          "outcome": "pass"
+        }
+      ]
+    },
+    {
+      "title": "Narrow the first contact",
+      "detail": "Keep M1 and the 104 mm rear pad. A shorter strip at the front helps a ridge form. Watch the red piece as the upper one falls back.",
+      "kind": "layers",
+      "cut_s": [
+        26.2,
+        31.8
+      ],
+      "views": [
+        {
+          "caption": "104 mm front   /   M1",
+          "source_s": [
+            0.0,
+            5.6
+          ],
+          "id": "rackfilm-0002-cf531bc6",
+          "file": ".local/clips/rackfilm-0002.mp4",
+          "trace": ".local/clips/rackfilm-0002.csv",
+          "sha256": "be86b2fe985d7526de7106636dddcecca651bfaa917c0ce3081b08d0b5270977",
+          "trace_sha256": "d6d01199ed8595778379858167c4434a3b254f577e4ee1e64bd26e5b2dd5be11",
+          "outcome": "fail"
+        },
+        {
+          "caption": "44 mm front   /   M1",
+          "source_s": [
+            0.0,
+            5.6
+          ],
+          "id": "rackfilm-0004-d76b2b52",
+          "file": ".local/clips/rackfilm-0004.mp4",
+          "trace": ".local/clips/rackfilm-0004.csv",
+          "sha256": "5ed77d25957b54052f820b4a44cd9214c01d4fe6365948a91bc1d10d571d947f",
+          "trace_sha256": "60ff70f32efe1c6a0e565ee35b0095629ed6512c0d5b24814b8ffe998f0e644c",
+          "outcome": "pass"
+        }
+      ]
+    },
+    {
+      "title": "A suspect force peak",
+      "detail": "Assisted wash. The original solver put a contact in the wrong direction on the left. The force spike needs a separate check.",
+      "kind": "wash",
+      "cut_s": [
+        36.8,
+        44.8
+      ],
+      "views": [
+        {
+          "caption": "Full width   /   M6",
+          "source_s": [
+            10.5,
+            18.5
+          ],
+          "id": "loadedfilm-0000-46f8e11d",
+          "file": ".local/clips/loadedfilm-0000.mp4",
+          "trace": ".local/clips/loadedfilm-0000.csv",
+          "sha256": "8e294aa112ded97a023136bc5a2e32ac30d37a61aef649836bf43e9ae28731ba",
+          "trace_sha256": "9abb00bc493774493dd2f894b76793ae12f1c62359f382bab1fbd3e4719f2956",
+          "outcome": "fail"
+        },
+        {
+          "caption": "Stepped   /   M6",
+          "source_s": [
+            10.5,
+            18.5
+          ],
+          "id": "loadedfilm-0001-5e083c3b",
+          "file": ".local/clips/loadedfilm-0001.mp4",
+          "trace": ".local/clips/loadedfilm-0001.csv",
+          "sha256": "26fd26e8cb9c7d063783e26f1ac26bbd0d69c265c6377aa782c1c96fb938430b",
+          "trace_sha256": "654965c066bc00e327702dfb13b9a05bc3cfd25f715a8858f3f7c5d56193ce6c",
+          "outcome": "pass"
+        }
+      ]
+    },
+    {
+      "title": "Four millimeters more reach",
+      "detail": "Watch the fingers open after the assisted unload. This start needs 2 mm of clearance. A later start still fails at 155 mm.",
+      "kind": "rack",
+      "cut_s": [
+        49.8,
+        56.8
+      ],
+      "views": [
+        {
+          "caption": "151 mm reach",
+          "source_s": [
+            66.65,
+            73.65
+          ],
+          "id": "loadedfilm-0002-e982686e",
+          "file": ".local/clips/loadedfilm-0002.mp4",
+          "trace": ".local/clips/loadedfilm-0002.csv",
+          "sha256": "85f7c1216ccaceb974bde7acef4a90c439dc235664e09ffb4c0e97c37fbcce8e",
+          "trace_sha256": "23bd5e44e639ecf520ef67a6b69352029ec3455592430ee53399046b1d4ee1c8",
+          "outcome": "fail"
+        },
+        {
+          "caption": "155 mm reach",
+          "source_s": [
+            66.4,
+            73.4
+          ],
+          "id": "loadedfilm-0003-e4846818",
+          "file": ".local/clips/loadedfilm-0003.mp4",
+          "trace": ".local/clips/loadedfilm-0003.csv",
+          "sha256": "507ec8dd680ee8b7ccedc3f1ba2ff34785ec465514baeb9792296a7df71f93c4",
+          "trace_sha256": "b4a33c6446b5e2c8383e7129b9e89b81805022ed71c92c8bc7f491eaaa4637ab",
+          "outcome": "pass"
+        }
+      ]
+    }
+  ],
+  "end": [
+    "What still needs testing",
+    "Selected paths show partial lifts and assisted dish motion. Edge pickup still fails. Check mesh sensitivity, real cloth, wet grip and loaded play before building.",
+    "Simulation   /   Development starts   /   No physical qualification"
+  ],
+  "sha256": "f73a7f86ef00e08bc244d67e68d16d413678d0b2541a5cbe533caad374ecc0d9"
+}
