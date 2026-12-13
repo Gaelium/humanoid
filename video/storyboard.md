@@ -590,3 +590,14 @@ We also repeated the failed grasp.” Three colored marks at
 the same position count as three runs. Use a new diagnostic
 recording for the first crossing and a close-up of the local
 mesh. Do not substitute the earlier successful clip.
+
+### F36a · what reaches the stop
+
+Earlier packfilm-0006-b1b726d1 at 3.90 s shows four grip
+contacts and 1.44 mm trigger travel during the original
+voltage probe. Check the source ID and label the drive change
+before the [bench figure](../evidence/figures/shaft.svg).
+Narrate “The slides agree within about a tenth of a millimeter.
+How much current would the motor actually draw?” Keep the
+two torque markers on screen. A guarded bench view will need
+the load, motor angle and slide position on one clock.

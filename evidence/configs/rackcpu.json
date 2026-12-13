@@ -1,0 +1,164 @@
+{
+  "batch": "rackcpu",
+  "code_sha256": "989de5457666717ab047b6295f4b43701801fc8a7badb6d9abf65352a9495aa9",
+  "environment": {
+    "lock": "07bb62f6399509f47c5cc4017c0b88ba29fd0ca89c6fbbd1b8933c1f3abf64fa",
+    "mujoco": "4.1.0",
+    "mujoco-core": "4.1.0",
+    "mujoco-warp": "4.1.0",
+    "newton": "1.9.0",
+    "numpy": "2.2.6",
+    "nvidia-ml-py": "13.620.70",
+    "platform": "x86_64",
+    "python": "3.12.16",
+    "scipy": "1.15.3",
+    "warp-lang": "1.20.1+cu12"
+  },
+  "grid_order": [],
+  "revision": "2e3f8abc9c17ce6b9b9cfb4d4889bf8ef3b376b2",
+  "schema": 3,
+  "settings": {
+    "cases": [
+      {
+        "dt": 0.00025,
+        "pulse": 2.3,
+        "series": {
+          "force": 31.5,
+          "opening": 0.021,
+          "plant": "m1",
+          "speed": 0.015,
+          "spring": "staged"
+        }
+      },
+      {
+        "dt": 0.00025,
+        "pulse": 2.3,
+        "series": {
+          "force": 31.5,
+          "opening": 0.021,
+          "plant": "m6",
+          "speed": 0.015,
+          "spring": "staged"
+        }
+      },
+      {
+        "dt": 0.00025,
+        "pulse": 20.0,
+        "series": {
+          "force": 31.5,
+          "opening": 0.021,
+          "plant": "m1",
+          "speed": 0.015,
+          "spring": "staged"
+        }
+      },
+      {
+        "dt": 0.00025,
+        "pulse": 20.0,
+        "series": {
+          "force": 31.5,
+          "opening": 0.021,
+          "plant": "m6",
+          "speed": 0.015,
+          "spring": "staged"
+        }
+      },
+      {
+        "dt": 0.000125,
+        "pulse": 2.3,
+        "series": {
+          "force": 31.5,
+          "opening": 0.021,
+          "plant": "m1",
+          "speed": 0.015,
+          "spring": "staged"
+        }
+      },
+      {
+        "dt": 0.000125,
+        "pulse": 2.3,
+        "series": {
+          "force": 31.5,
+          "opening": 0.021,
+          "plant": "m6",
+          "speed": 0.015,
+          "spring": "staged"
+        }
+      },
+      {
+        "dt": 0.000125,
+        "pulse": 20.0,
+        "series": {
+          "force": 31.5,
+          "opening": 0.021,
+          "plant": "m1",
+          "speed": 0.015,
+          "spring": "staged"
+        }
+      },
+      {
+        "dt": 0.000125,
+        "pulse": 20.0,
+        "series": {
+          "force": 31.5,
+          "opening": 0.021,
+          "plant": "m6",
+          "speed": 0.015,
+          "spring": "staged"
+        }
+      },
+      {
+        "dt": 2.0833333333333333e-05,
+        "pulse": 2.3,
+        "series": {
+          "force": 31.5,
+          "opening": 0.021,
+          "plant": "m1",
+          "speed": 0.015,
+          "spring": "staged"
+        }
+      },
+      {
+        "dt": 2.0833333333333333e-05,
+        "pulse": 2.3,
+        "series": {
+          "force": 31.5,
+          "opening": 0.021,
+          "plant": "m6",
+          "speed": 0.015,
+          "spring": "staged"
+        }
+      },
+      {
+        "dt": 2.0833333333333333e-05,
+        "pulse": 20.0,
+        "series": {
+          "force": 31.5,
+          "opening": 0.021,
+          "plant": "m1",
+          "speed": 0.015,
+          "spring": "staged"
+        }
+      },
+      {
+        "dt": 2.0833333333333333e-05,
+        "pulse": 20.0,
+        "series": {
+          "force": 31.5,
+          "opening": 0.021,
+          "plant": "m6",
+          "speed": 0.015,
+          "spring": "staged"
+        }
+      }
+    ],
+    "common": {
+      "backend": "Warp and native MuJoCo",
+      "design": "packed",
+      "device": "cpu",
+      "model": "axis_check",
+      "task": "shaft"
+    },
+    "runtime": "accelerated"
+  }
+}

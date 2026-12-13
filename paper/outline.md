@@ -582,3 +582,14 @@ claim follows from this interleaving. The only passing FP32
 attempt failed to repeat. None of the fixed-order runs passed
 all task checks. These two tests address numerical repeatability
 and simulated mechanical performance separately.
+
+### Transfer only the motion fidelity we tested
+
+[F36a](../evidence/shaft.md) places the same opposed slides,
+shaft, staged springs and load pulse in MuJoCo and Warp. All
+24 numerical motion screens passed. The maximum difference was
+0.1012 mm. Cross-step and cross-device differences are bounded
+using velocity maxima. A blocked M6 drive at 20 N differs
+by about 19% in RMS torque despite this motion agreement.
+Preserve both loads. Move to cloth using the same motor plant
+but qualify retention and force independently.

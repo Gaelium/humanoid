@@ -950,3 +950,28 @@ thermal samples. Storage 8.018 GB, peak 8.022 GB, projected
 drive free 307.42 GB. .local 7.393 GB, .venv 0.456 GB,
 evidence 0.104 GB, Git 0.051 GB. No cleanup. F36c's 24
 actuator timing motions reserve 2.051 GB.
+
+## M36a · common rack and spring dynamics · 2026-12-13 UTC
+
+[Cross-solver pulse and release](evidence/shaft.md). Native
+MuJoCo versus Warp passed all 12 matched pairs on each device.
+The 36 cross-device and step comparisons also passed. M6 at
+20 N differed appreciably in RMS torque. Retain the higher
+estimate for preliminary sizing. The 2.3 N request produces
+over 3 N seated force. The next step is cloth retention with
+the actual servo dynamics. Single-axis Warp CPU throughput
+exceeds that of a serial GPU kernel.
+
+Both faces passed their first 155 mm pilot and are now in the
+other tasks. The reachrack worker group restarted after an
+exit 143 with its interruption records. The local brush change
+passed the 24 complete paths. Refinement is underway. These
+are still assisted controls. No changes to household furniture.
+
+21,407 indexed attempts. 197 CPU and 21 isolated tests passed.
+Reviewed the [bench plot](evidence/figures/shaft.svg) and earlier
+packfilm 6 at 3.90 s against its trace. Peak and current storage
+8.025 GB, projected 10.443 GB, normal room 71.975 GB, soft
+room 91.975 GB, drive free 307.41 GB. .local 7.398 GB, .venv
+0.456 GB, evidence 0.105 GB, Git 0.052 GB. No cleanup. The
+next 24 actuator timing motions reserve 2.051 GB.

@@ -97,3 +97,24 @@ slide motion at both ends, contact, torque proxy and release timing
 against an inert switch and a retained unbreakable test disk.
 Never credit wet grip, impact safety or fabric retention from the
 standalone hub. No test here authorizes powering a mechanism.
+
+### The command understates grip on an elastic stop
+
+[Axis comparison](../evidence/shaft.md). At 48 kHz the M1
+2.3 N pulse equilibrates at 3.154 N on the native bench
+and 3.457 N with the projected rack model. M6 yields 3.087
+and 3.360 N. Use the reaction in the cloth calculation.
+At 20 N the M6 torque RMS is 0.421 N m versus 0.340 N m.
+The corresponding heating estimates based on squared torque
+would differ by a factor of about 1.53 at equal motor constant
+and coil resistance. Compare both estimates and retain the
+larger in thermal planning. Measure current, position at
+the slide and motor, and the external reaction together.
+
+A low-cost discriminator is a single spring stop with a scale.
+Repeat at the same starting gap and approach direction.
+A 2.3 N request that supports about 315 to 352 g equivalent
+load instead of the nominal 235 g would already affect a weak
+contact. This predicts a range on the simulated stop only.
+The slow test cannot recover torque ripple or friction at
+reversal. Use the guarded drive test for those measurements.

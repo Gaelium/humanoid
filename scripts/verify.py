@@ -191,6 +191,7 @@ def verify(media=False, tracked=False):
                          ("wash","endclassic endlib libstep"),
                          ("loaded","loadedhand"),
                          ("repeat","sumrepeat"),
+                         ("shaft","rackcpu rackcuda"),
                          ("unified","unifiedstick unifiedlevel unifiedbevel unifiedpad unifiedload unifiedunload unifiedsink"),
                          ("series","seriesprobe seriesrate seriesstep seriesarm seriesopen openstep seriesface"),
                          ("rack","packten packfourteen jawfree jawcurrent jawtime jawplan jawtouch jawrefine jawclock jawslow jawwork rimrate rimlight rimstep rimbound"),
@@ -241,6 +242,12 @@ def verify(media=False, tracked=False):
         rows,triples=results(completed(INPUTS))
         check_table("repeat",rows)
         check_table("repeat_sets",triples)
+    if (root/"shaft.csv").exists() and included(root/"shaft.csv"):
+        from scripts.shaft_report import results,INPUTS
+        rows,checks=results(completed(INPUTS))
+        assert len(checks)==36
+        check_table("shaft",rows)
+        check_table("shaft_checks",checks)
     if (root/"cloth_cut.json").exists() and included(root/"cloth_cut.json"):
         from scripts.cloth_cut import verify as verify_cloth_cut
         verify_cloth_cut(json.loads((root/"cloth_cut.json").read_text()),media)

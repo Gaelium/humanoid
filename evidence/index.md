@@ -617,3 +617,13 @@ pairs, their comparisons with the four earlier recordings and
 the summary. See spreadfilm-0001-b733ead5 at 5.40 s for the
 earlier case 3 gather. All 24 new-to-film comparisons fell
 outside tolerance. Keep those recordings on their original IDs.
+
+### F36a · blocked rack
+
+[Trajectory, torque and speed figure](shaft.md),
+[24 paired solver observations](shaft.csv) and
+[36 time-step and device differences](shaft_checks.csv).
+Rebuild with `python -m scripts.shaft_report`. The bench
+has no cloth or arm. See the earlier packfilm-0006-b1b726d1
+at 3.90 s for the location of the switch probe only.
+Current series-drive and spring-stop bench footage is missing.
