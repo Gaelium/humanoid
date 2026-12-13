@@ -34,6 +34,16 @@ def verify(media=False, tracked=False):
         if media:
             from scripts.end_kit import verify as verify_end
             verify_end()
+    early=ROOT/"hardware/cad/early.json"
+    if early.exists() and included(early):
+        from hardware.cad.early_audit import check as check_early
+        from scripts.early_fit_report import report as measured_early
+        for name in check_early(local=media)["sha256"]:
+            assert included(ROOT/name)
+        assert included(root/"early_fit.md") and (root/"early_fit.md").read_text()==measured_early()
+        if media:
+            from scripts.early_kit import verify as verify_early
+            verify_early()
     strip=ROOT/"hardware/cad/strip.json"
     if strip.exists() and included(strip):
         from hardware.cad.strip_audit import check as check_strip
@@ -344,6 +354,13 @@ def verify(media=False, tracked=False):
         for name,rows in zip(("midcloth","midcloth_pairs","midcloth_sites"),midcloth_report.results(cloth),strict=True):
             check_table(name,rows)
         assert (root/"midcloth.md").read_text()==midcloth_report.report(cloth)
+    if (root/"earlycloth.csv").exists() and included(root/"earlycloth.csv"):
+        from scripts import early_pick
+        observed=completed(early_pick.INPUTS)
+        check_table("earlycuda",early_pick.shaft(observed))
+        for name,rows in zip(("earlycloth","earlypairs","earlysites"),early_pick.results(observed),strict=True):
+            check_table(name,rows)
+        assert (root/"earlycloth.md").read_text()==early_pick.report(observed)
     if (root/"inertstop.csv").exists() and included(root/"inertstop.csv"):
         from scripts import shaft_energy
         stops=completed(shaft_energy.INPUTS)
@@ -389,6 +406,12 @@ def verify(media=False, tracked=False):
         for name,data in zip(("pingap","pininside"),gap_report.results(observed),strict=True):
             check_table(name,data)
         assert (root/"pingap.md").read_text()==gap_report.report(observed)
+    if (root/"ratewindow.csv").exists() and included(root/"ratewindow.csv"):
+        from scripts import rate_report
+        observed=completed(rate_report.INPUTS)
+        for name,data in zip(("ratewindow","ratecheck"),rate_report.results(observed),strict=True):
+            check_table(name,data)
+        assert (root/"ratewindow.md").read_text()==rate_report.report(observed)
     if (root/"common.csv").exists() and included(root/"common.csv"):
         from scripts import common_report
         observed=completed(common_report.INPUTS)

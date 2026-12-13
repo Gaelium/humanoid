@@ -511,3 +511,16 @@ and ideal spring explicit. [Observed spring stops](../evidence/pingap.md)
 reject the free gap at +5% secondary and the fitted seat
 with a nominal primary in one late slot. No mechanism or
 autonomy qualification.
+
+[Guided flat picks](../evidence/earlycloth.md) from a
+continuous table pass 8/8 alone and 8/8 over a second
+piece through release and retreat with prescribed palm
+motion. Sensor order agrees, mesh and pressure do not.
+[Cartridge fit](../evidence/early_fit.md) clears nine
+poses at the nominal revised stop. No interpretation as
+a gripper load rating, free pile handling or folded stack.
+
+[Finite coil intervals](../evidence/ratewindow.md) pass
+576/576 dry stop motions per seat rule including 216
+earlier trials per rule. This changes the selected
+assemblies, with no physical rate data or tool retest.

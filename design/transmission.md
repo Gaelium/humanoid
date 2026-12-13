@@ -334,3 +334,29 @@ The four-load pass leaves less than 1 µm to the assumed
 position error. The response between loads misses 173 of
 610 requests. A physical wrist needs a wider load margin
 and independent overload protection.
+
+### F41a · separate the two stops
+
+The [new assembly](../evidence/early_fit.md) clears the
+nine geometric checks. The 6.0344 mm half-window sets
+a nominal 0.270 rad limit. Match it to the 14.55 and
+17.90 mm pins, both new shoulders and all four 5.18 mm
+followers. Retain 0.20 mm under the lid. Neither a part
+from the old cartridge nor the modeled limit of 47.50 N
+per jaw is acceptable as load protection. Carry forward
+the 56.92 N uncertainty case. The central shaft occupies
+the desired axis for sensing. Check access, eccentricity,
+independent overload protection and assembly order before
+making any loaded recommendation.
+
+### F39z · measured rate intervals
+
+[The first rate rectangle](../evidence/ratewindow.md)
+allows a maximum measurement uncertainty of ±0.056 N/mm
+and ±0.4595 N/mm at the primary and secondary midpoints.
+Reduce each by the absolute displacement of the reading
+from the midpoint. Hold this rule for both polarities.
+Spring rates need separate repeated estimates over the
+loaded stroke, including fixture compliance and hysteresis.
+No stock yield has been measured. Keep nominal free play
+in the drawing as one reference within the wider rule.

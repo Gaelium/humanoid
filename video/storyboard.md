@@ -1887,3 +1887,37 @@ only for the same marked A condition. Cut to the
 remaining slot B miss. The common motion panel still
 uses an ideal spring. The new force tests use physical
 pin geometry in simulation.
+
+### F41a · the earlier second engagement
+
+Overlay the two stop windows and the revised secondary
+take-up in an end view. Show the nominal 0.270 rad stop,
+the second follower just entering compression, the outer
+wall and axial lid clearance. Show the rejected combinations
+as numerical sections only. Keep the original kit available.
+No powered or spring-loaded footage.
+
+For [the checked revision](../evidence/early_fit.md),
+show the 0.4320 mm nominal secondary reserve alongside
+the 47.50 N reaction. Color the 36 N ceiling separately.
+Pair [the lift comparison](../evidence/earlycloth.md)
+with the count of surviving load sites. Keep the flat
+two-piece setup and the 44 mm tip label visible. A small
+center displacement of the lower layer can coexist with
+a change in which points carry load in the top layer.
+
+For [F39z](../evidence/figures/ratewindow.svg), identify
+the three pairs selected by static extrema, then add
+the new offsets at all nine rate pairs. Display
+21.927658 N as a 200 ms mean alongside the 22.071415 N
+instantaneous contact peak. Preserve the fitted seat in
+the next comparison.
+
+### F36y · two replays with the same nominal grip
+
+Place the stepped two-layer pressure histories side by
+side. Mark first divergence, source changes and the
+separate same-revision replay check. Show both the
+0.1 mN material tagging cutoff and the effective pressure
+threshold before comparing surviving patches. Label all
+cross-revision results explicitly.

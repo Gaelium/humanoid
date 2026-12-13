@@ -7774,3 +7774,75 @@ centering, contact losses and pair yield as physical
 questions. Propose a draw from the opposite side of
 the same intervals or an interior challenge only on
 a newly frozen test set.
+
+### F41a · 2026-12-13 UTC · the Early cartridge in the complete passive assembly
+
+The earlier F39f stock drum still accepts 0.30 rad.
+Keep it separate. Apply the existing F39g option 14 with
+stop at 0.270 rad (2.70 mm equivalent), 14.55 and 17.90 mm
+pin radii, first take-up 0.030 mm and second 1.195 mm.
+Use the B and D followers from F39m, 1.50 × 4.80 × 5.18 mm.
+Set the nominal spring pocket depth to the catalog free
+length plus 22.5 µm, centered within the unselected
+F39x range. Maintain positive restraint under the lid.
+Align the shoe axially between the plate at X = 88.7
+and the pocket floor at 94.0 mm. Check spring space with
+a free axial gap to the shoe when it is unloaded. Stop
+window dimensions must refer to the pin center sweep
+plus its radius. No angular scaling of the earlier part.
+
+In the exact 64 mm wrap assembly, test both twist signs
+at take-up of each pin and at the hard stops, plus neutral,
+both 0 and 54 mm jaw travel endpoints and both ±3.5 mm
+carrier extremes. Use at least seven poses and include
+both axial extremes of the shoe travel. Require the F39f
+single-solid, ≤0.001 mm³ overlap gate on all pairs.
+Check through a full twist sweep separately in the
+drum frame. Bound pin clearance to slot edges, minimum
+pin overlap through the shoes, side and end play,
+lip retention, separation between pockets, outer shell
+wall, axial floor and coil room. Keep the existing fit
+gates. Compare the nominal pin force at each requested
+travel to the direct transmission model. Include two
+virtual negative controls, the previous 0.30 rad limit
+with early springs and attempting to rotate past the
+new stops by 0.005 rad. Both must be rejected. Do not
+try these combinations physically.
+
+Compare the changed fixed mass to F39w. Export revision
+specific local STEP and STL geometry on passing, with
+non-overwrite checks and independent validation. Preserve
+the old fit models, measurements and evidence. Keep the
+assembly a passive model with dummy spring spaces and
+the dangerous overload identified in F39g unresolved.
+A passing model confers no strength, fatigue, dynamic,
+sensor, safe use or household qualification.
+
+### F36y · 2026-12-13 UTC · check the unchanged pressure rules again
+
+The F36v controls copied the physical inputs from F36l
+cases 7 and 18. Both matched assets, environment and
+decisions but differed in recorded trajectories on the
+later source. Original drift was 0.472705 and 10.236879 mm.
+The new runs gave 0.472685 and 10.541471 mm. Preserve the
+failure of exact agreement. The stepped contact kernel
+now reads width from an argument. There are also other
+source changes. No cause is established. Mark F36q
+spring contrasts across revisions as descriptive only.
+Within Early the solver is unchanged.
+
+Replay those two original IDs from their own verified
+snapshots. Record matched metrics or the error. Run
+all 28 F36l starts again on the exact source of Early
+and F36v. Also repeat dense cases 8 and 9 on this source.
+Preserve inherited commands and orders. No tuning.
+Require exact equality of stored initial data, asset
+hashes, events and measurements within each revision
+for each repeated pair. Compare to F36l using both the
+original numeric criteria and exact equality on every
+case. Report drift, reaction, tags, loaded point changes
+and acquisition. Repeat F36q spring contrasts on this
+common revision with the old results still visible.
+A failed exact replay on the same source means retain
+comparisons only as diagnostics. Keep the new controls
+out of all original task denominators.

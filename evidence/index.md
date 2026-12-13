@@ -1268,3 +1268,22 @@ mechanical result is credited to unassisted household use.
 [192 intermediate checks](pininside.csv), [plot](figures/pingap.svg)
 and [analysis](../scripts/gap_report.py). The two static
 selection groups share 108 motions per gap rule.
+
+### F36q and F41a · Early in contact and in the assembly
+
+[CUDA and CPU stops](earlycuda.csv) and [guided lifts](earlycloth.md)
+with [individual](earlycloth.csv), [paired](earlypairs.csv)
+and [material](earlysites.csv) records. [Plot](figures/early_pick.svg)
+and [analysis](../scripts/early_pick.py).
+
+[Updated drum](early_fit.md), [sections](figures/early_fit.svg),
+[solid checks and hashes](../hardware/cad/early.json),
+[fit guide](../hardware/cad/early.md) and [analysis](../scripts/early_fit_report.py).
+The two stop designs are incompatible. No physical builds.
+
+### F39z · rates on either side of nominal
+
+[Acceptance bands](ratewindow.md), [extrema](ratewindow.csv),
+[new stops](ratecheck.csv), [plot](figures/ratewindow.svg)
+and [analysis](../scripts/rate_report.py). 432 controls
+come from F39x. The 720 new results retain ten interruptions.

@@ -1991,3 +1991,39 @@ soft room 89.038 GB. Drive free 304.356 GB. .local 10.028 GB,
 cleanup. F40a reserves 0.054 GB, F39z 0.072 GB, next
 GPU batch 2.051 GB. Continue the incomplete cloth,
 plate and spring challenges from recorded attempts.
+
+## F36q, F39z and F41a · 2026-12-13 UTC
+
+[Early on CUDA](evidence/earlycloth.md) clears 48/48
+stops and 16/16 guided lifts with release. All eight
+single-factor pressure or mesh comparisons miss numeric
+agreement. Matched loaded sites account for 25.2% or
+49.5% of their union. Two F36v controls show measurement
+changes across source revisions. Keep the within-Early
+result independent. Recheck all 28 older lifts on the
+new source after the current work. Keep releases on a
+continuous surface separate from assisted folding.
+
+[Independent rate intervals](evidence/ratewindow.md)
+pass all 720 new motions plus 432 earlier controls. At
+20 N the nearest free mean reaches 21.92766 N and the
+peak exceeds 22 N. Keep both seats for the next check.
+[The Early fit](evidence/early_fit.md) clears nine poses.
+Two CAD builds and independent read-back checks agree.
+The [cold fit](hardware/cad/early.md) includes a local
+41-solid STEP reference and a drawing. Do not fit this
+spring to the earlier drum. Keep the $0.39 unpowered
+strip first. A 47.50 N nominal reaction at the revised
+stop still exceeds 36 N. No change to the $2,693.06
+pooled estimate or physical status.
+
+377 CPU and 34 isolated checks passed. Reviewed the two
+plots and the fit sheet. 37,328 indexed attempts including
+ten new interruptions.
+Actual 11.232 GB, peak 11.254 GB, projected 13.388 GB,
+68.768 GB normal and 88.768 GB soft room. Drive free
+304.082 GB. .local 10.280 GB, .venv 0.456 GB, evidence
+0.353 GB and Git 0.112 GB. No cleanup. The F36y batch
+reserves 2.051 GB and a single CUDA replay 2.120 GB.
+Continue F38z and F40a with the expanded housing while
+checking contact sensitivity and free cotton motion.

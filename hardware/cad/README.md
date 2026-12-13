@@ -89,3 +89,14 @@ measured parts and filled-in forms outside Git. Reconstruct the
 MuJoCo mass constants with `python -m hardware.cad.pad_source`.
 The base checks compare that output with the version stored
 alongside the simulation code.
+
+## Earlier second engagement
+
+Use the [Early assembly and limits](early.md) for F41a.
+The wrap, guides and slides carry over. Both slots, four
+followers and the stop apertures change. The [nine poses](../../evidence/early_fit.md)
+include contact with the two new stops. Preserve the old
+coupling unchanged. Local output goes to `.local/fit/early`.
+The empty [strip](strip.md) precedes any full fit.
+Regenerate `python -m scripts.early_fit_report` after
+checking the assembly. Keep the old and new drives isolated.

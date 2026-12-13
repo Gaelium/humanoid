@@ -30,3 +30,18 @@ class Sorting(unittest.TestCase):
             self.assertNotIn(c["shift_um"],cuts.trial.NEW_SHIFTS+cuts.trial.pin_phase.SHIFTS)
             self.assertEqual(c["jaw_tags"],"b")
             self.assertAlmostEqual(c["dt"],1./48000)
+
+    def test_measurable_bands(self):
+        from scripts.rate_report import bands
+        for got,target in zip(bands(),[(2.24,2.352,2.296,.056),(17.461,18.38,17.9205,.4595)],strict=True):
+            for value,ref in zip(got,target,strict=True):
+                self.assertAlmostEqual(value,ref)
+            a,b,c,h=got
+            self.assertAlmostEqual(c-h,a)
+            self.assertAlmostEqual(c+h,b)
+        for rule in cuts.EARLIER:
+            test={k for k,x in cuts.reserved(rule)}
+            self.assertTrue(test.isdisjoint(k for k,x in cuts.bounds(rule)))
+            for phase in (0,1):
+                rows=list(cuts.reserved(rule))[phase::2]
+                self.assertEqual(len({configuration(k)[1] for k,_ in rows}),9)

@@ -1233,3 +1233,30 @@ Neither static prediction nor identical late codes can
 exclude a dynamic miss. Use finite-width rate bands and
 additional stop offsets to probe sensitivity. Keep the
 physical selection yield unknown.
+
+### F36q and F41a · what a successful pick cannot validate
+
+In [16 Early cloth lifts](../evidence/earlycloth.md), changing
+the read slot preserves the decisions and all four numeric
+comparisons. Mesh refinement and denser pressure sampling
+each fail all four numeric comparisons. Sets of material
+points bearing load retain only 49.5% and 25.2% overlap
+respectively when pooled by comparison. Separate loss
+of contact correspondences from displacement on surviving
+points. Keep release and lower-piece motion in the table.
+
+[The revised stop](../evidence/early_fit.md) rejects both
+modeled overtravel controls. A shorter stop preserves
+nominal coil room but still admits 47.50 N per jaw. These
+two results involve different springs, end widths and
+test rigs. Neither validates force regulation in service.
+
+### F39z · a load interval with no exact rate matching
+
+[Dry stops](../evidence/ratewindow.md) accept all 576
+motions per seat rule in one finite rectangle. Tightening
+the seat improves 418 of 432 matched extreme selections
+but worsens 29 of 144 new comparisons. The errors retain
+a substantial dependence on the chosen offsets. Emphasize
+the 0.07234 N mean margin at 20 N, re-use of 432 motions
+across rules and unmeasured rate selection yield.

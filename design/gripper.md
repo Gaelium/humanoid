@@ -836,3 +836,26 @@ and report which cases are reused. Inexpensive stock is
 unverified for this fit. Keep the previous drum for
 comparison only. The new stops and followers require
 their own assembled geometry check.
+
+### F36q and F41a · separate the lift from the coupling
+
+[Early guided lifts](../evidence/earlycloth.md) pass all
+16 interventions with the full and 44 mm ends. The
+contact and pressure refinements disagree. Keep both
+controls when testing the 64 mm candidate. Report the
+change in the loaded regions and the off-hand layer
+motion along with the binary decision. A flat two-piece
+start is distinct from a mixed pile.
+
+[Geometric fit](../evidence/early_fit.md) includes the
+64 mm wrap with a different physical transmission model.
+The loaded runs retain their original assumptions. Keep
+force measurement and protection separate from the
+software estimate. Start with the [fit strip](../hardware/cad/strip.md).
+
+Use the [one-sided rate bands](../evidence/ratewindow.md)
+with the free seat in the next shifted-stop challenge.
+Keep the fitted seat as a control. A 20 N command in M1
+can leave less than 0.073 N of mean force allowance,
+and the instantaneous force peaks above 22 N. Do not
+infer continuous grip regulation from the four commands.
