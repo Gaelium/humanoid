@@ -358,6 +358,12 @@ def verify(media=False, tracked=False):
         check_table("twohands",hands)
         check_table("twohands_faces",crossings)
         assert (root/"twohands.md").read_text()==hands_report.report(tasks)
+    if (root/"footprint.csv").exists() and included(root/"footprint.csv"):
+        from scripts import footprint_report
+        observed=completed(footprint_report.INPUTS)
+        check_table("footprint",footprint_report.fits(observed))
+        check_table("footmotion",footprint_report.motions(observed))
+        assert (root/"footprint.md").read_text()==footprint_report.report(observed)
     if (root/"marker_load.csv").exists() and included(root/"marker_load.csv"):
         from scripts import marker_load_report
         observed=completed(marker_load_report.INPUTS)
@@ -377,6 +383,17 @@ def verify(media=False, tracked=False):
         check_table("spreadwait",w)
         check_table("waitfaces",faces)
         assert (root/"spreadwait.md").read_text()==settle_report.report(waits)
+    if (root/"tilt.csv").exists() and included(root/"tilt.csv"):
+        from scripts import tilt_report
+        observed=completed(tilt_report.INPUTS)
+        check_table("tilt",tilt_report.results(observed))
+        assert (root/"tilt.md").read_text()==tilt_report.report(observed)
+    if (root/"pinport.csv").exists() and included(root/"pinport.csv"):
+        from scripts import port_report
+        observed=completed(port_report.INPUTS)
+        check_table("pinport",port_report.ports(observed))
+        check_table("dryaxis",port_report.dry(observed))
+        assert (root/"pinport.md").read_text()==port_report.report(observed)
     if (root/"pinpair.csv").exists() and included(root/"pinpair.csv"):
         from scripts import pair_report
         pairs=completed(pair_report.INPUTS)

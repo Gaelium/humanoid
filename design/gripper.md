@@ -794,3 +794,23 @@ elastomer nose remains a control. Confirm skin removal
 and screw access on the [passive parts](../hardware/cad/end64.md).
 An actual cover, sealed retention, drive clearances and
 safe cleaning remain open.
+
+### Isolated slide at low load
+
+In [F39r–s](../evidence/pinport.md) the same final encoder
+count of 30 hides 0.274 N supported by a stationary slide
+in the reduced solver. The alternate finite-impedance rule
+reduces maximum force disagreement across 80 slot A cases
+from 0.332 to 0.068 N. Changing both slide and rotor reduces
+it further to 0.015 N. Keep the original and alternate
+slide in all decisions about a small pickup. A motor
+encoder alone cannot observe an individual friction loss.
+
+[The free guide test](../hardware/slide.md) is a way to
+falsify either assumption before an installed test. It
+uses only a captive, unpowered rail and a retained inert
+mass. Measure each guide under candidate mounting preload.
+Keep the strip first and distinguish a geometry failure
+from a failure of a force law. An individual guide cannot
+bound loaded rack friction, seal drag, drift during dish
+rotation or opening behavior with the actual motor.

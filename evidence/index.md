@@ -1233,3 +1233,22 @@ inputs. [Solid comparison](end64.md), [drawing](figures/end64.svg),
 Local fit archive `.local/fit/end64/end64-fit.zip` with
 SHA256 `f073876e41ea8997a5bed7f6366765f9b609aabe07f5e26a18b18de18bc177c1`.
 Measure a physical print before inferring installed inertia.
+
+### F26e · bounded starting positions
+
+[Selection and accuracy](footprint.md), [72 starting shapes](footprint.csv),
+[14 motion pairs](footmotion.csv), [sensitivity](figures/footprint.svg)
+and [rebuild](../scripts/footprint_report.py). Retains the original
+training split and [source conditions](cotton.md). One
+interrupted take. No measured coordinates in the archive.
+
+### F39r, s and y · slide load
+
+[Device pairs](pinport.csv), [friction variants](dryaxis.csv),
+[direct force checks](pinport.md), [comparison](figures/pinport.svg)
+and [analysis](../scripts/port_report.py).
+[Passive release calculations](tilt.md), [48 cases](tilt.csv),
+[figure](figures/tilt.svg), [rebuild](../scripts/tilt_report.py)
+and [private sheet](../hardware/slide.md).
+These are proposed measurements. Both MuJoCo versions
+use CPU in the incline comparison.

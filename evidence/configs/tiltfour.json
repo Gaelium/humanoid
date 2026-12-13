@@ -1,0 +1,224 @@
+{
+  "batch": "tiltfour",
+  "code_sha256": "fd6a60a38e8aca8c20f1103fbc5d7d0f8c9f6445e4bf477fc31d08d647b91286",
+  "environment": {
+    "lock": "07bb62f6399509f47c5cc4017c0b88ba29fd0ca89c6fbbd1b8933c1f3abf64fa",
+    "mujoco": "4.1.0",
+    "mujoco-core": "4.1.0",
+    "mujoco-warp": "4.1.0",
+    "newton": "1.9.0",
+    "numpy": "2.2.6",
+    "nvidia-ml-py": "13.620.70",
+    "platform": "x86_64",
+    "python": "3.12.16",
+    "scipy": "1.15.3",
+    "warp-lang": "1.20.1+cu12"
+  },
+  "grid_order": [],
+  "revision": "13dd8efc07c894ff914d47027edf0822b40a2efb",
+  "schema": 3,
+  "settings": {
+    "cases": [
+      {
+        "angle_deg": 0,
+        "direction": -1,
+        "dt": 0.000125,
+        "incline": 0,
+        "mass_g": 110.6773787,
+        "side": 0
+      },
+      {
+        "angle_deg": 0,
+        "direction": -1,
+        "dt": 2.0833333333333333e-05,
+        "incline": 0,
+        "mass_g": 110.6773787,
+        "side": 0
+      },
+      {
+        "angle_deg": -5,
+        "direction": -1,
+        "dt": 0.000125,
+        "incline": 5,
+        "mass_g": 110.6773787,
+        "side": 0
+      },
+      {
+        "angle_deg": -5,
+        "direction": -1,
+        "dt": 2.0833333333333333e-05,
+        "incline": 5,
+        "mass_g": 110.6773787,
+        "side": 0
+      },
+      {
+        "angle_deg": -10,
+        "direction": -1,
+        "dt": 0.000125,
+        "incline": 10,
+        "mass_g": 110.6773787,
+        "side": 0
+      },
+      {
+        "angle_deg": -10,
+        "direction": -1,
+        "dt": 2.0833333333333333e-05,
+        "incline": 10,
+        "mass_g": 110.6773787,
+        "side": 0
+      },
+      {
+        "angle_deg": 0,
+        "direction": 1,
+        "dt": 0.000125,
+        "incline": 0,
+        "mass_g": 110.6773787,
+        "side": 0
+      },
+      {
+        "angle_deg": 0,
+        "direction": 1,
+        "dt": 2.0833333333333333e-05,
+        "incline": 0,
+        "mass_g": 110.6773787,
+        "side": 0
+      },
+      {
+        "angle_deg": 5,
+        "direction": 1,
+        "dt": 0.000125,
+        "incline": 5,
+        "mass_g": 110.6773787,
+        "side": 0
+      },
+      {
+        "angle_deg": 5,
+        "direction": 1,
+        "dt": 2.0833333333333333e-05,
+        "incline": 5,
+        "mass_g": 110.6773787,
+        "side": 0
+      },
+      {
+        "angle_deg": 10,
+        "direction": 1,
+        "dt": 0.000125,
+        "incline": 10,
+        "mass_g": 110.6773787,
+        "side": 0
+      },
+      {
+        "angle_deg": 10,
+        "direction": 1,
+        "dt": 2.0833333333333333e-05,
+        "incline": 10,
+        "mass_g": 110.6773787,
+        "side": 0
+      },
+      {
+        "angle_deg": 0,
+        "direction": -1,
+        "dt": 0.000125,
+        "incline": 0,
+        "mass_g": 113.2597684,
+        "side": 1
+      },
+      {
+        "angle_deg": 0,
+        "direction": -1,
+        "dt": 2.0833333333333333e-05,
+        "incline": 0,
+        "mass_g": 113.2597684,
+        "side": 1
+      },
+      {
+        "angle_deg": -5,
+        "direction": -1,
+        "dt": 0.000125,
+        "incline": 5,
+        "mass_g": 113.2597684,
+        "side": 1
+      },
+      {
+        "angle_deg": -5,
+        "direction": -1,
+        "dt": 2.0833333333333333e-05,
+        "incline": 5,
+        "mass_g": 113.2597684,
+        "side": 1
+      },
+      {
+        "angle_deg": -10,
+        "direction": -1,
+        "dt": 0.000125,
+        "incline": 10,
+        "mass_g": 113.2597684,
+        "side": 1
+      },
+      {
+        "angle_deg": -10,
+        "direction": -1,
+        "dt": 2.0833333333333333e-05,
+        "incline": 10,
+        "mass_g": 113.2597684,
+        "side": 1
+      },
+      {
+        "angle_deg": 0,
+        "direction": 1,
+        "dt": 0.000125,
+        "incline": 0,
+        "mass_g": 113.2597684,
+        "side": 1
+      },
+      {
+        "angle_deg": 0,
+        "direction": 1,
+        "dt": 2.0833333333333333e-05,
+        "incline": 0,
+        "mass_g": 113.2597684,
+        "side": 1
+      },
+      {
+        "angle_deg": 5,
+        "direction": 1,
+        "dt": 0.000125,
+        "incline": 5,
+        "mass_g": 113.2597684,
+        "side": 1
+      },
+      {
+        "angle_deg": 5,
+        "direction": 1,
+        "dt": 2.0833333333333333e-05,
+        "incline": 5,
+        "mass_g": 113.2597684,
+        "side": 1
+      },
+      {
+        "angle_deg": 10,
+        "direction": 1,
+        "dt": 0.000125,
+        "incline": 10,
+        "mass_g": 113.2597684,
+        "side": 1
+      },
+      {
+        "angle_deg": 10,
+        "direction": 1,
+        "dt": 2.0833333333333333e-05,
+        "incline": 10,
+        "mass_g": 113.2597684,
+        "side": 1
+      }
+    ],
+    "common": {
+      "design": "packed155",
+      "device": "cpu",
+      "model": "tilt_slide",
+      "task": "slide"
+    },
+    "cpu_rigid": true,
+    "runtime": "accelerated"
+  }
+}

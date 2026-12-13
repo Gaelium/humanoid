@@ -491,3 +491,13 @@ pass overall. No fold, stack or integrated-hand credit.
 pairings. [F39w](../evidence/end64.md) checks two passive
 end solids with actual bracket relief. Counts and
 model-based mass alone cannot qualify either for use.
+
+[Free cotton](../evidence/footprint.md) recovers five numerical
+starts under a 2 mm uncertainty assumption. Mean paired
+accuracy misses the unchanged gate. Only 8.95% of point
+samples on the finest mesh are within 3 mm. No new
+qualification. [The paired drive](../evidence/pinport.md)
+misses every light request on the hard slide in Warp,
+and clears all 20 after the slot A slide intervention.
+[Passive predictions](../evidence/tilt.md) distinguish
+the models. Actual measurements are absent. Keep both.

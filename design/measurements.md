@@ -32,3 +32,9 @@ internal depth, rim, base and handle profile, full and drained mass.
 For commercial implements include handle sections, head offset and
 compressibility, wet grip, filled balance and dispenser position.
 Keep a single anonymous home group across all variants for splitting.
+
+The [unpowered slide protocol](../hardware/slide.md)
+has a local worksheet for actual moving mass, signed
+inclines, fiducial times and positions, with explicit
+uncertainty and interrupted releases. No measurements
+have been supplied. Keep all private observations local.

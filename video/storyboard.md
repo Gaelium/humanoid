@@ -1846,3 +1846,14 @@ two possible motions under gravity alone. Put the 0.25 s
 and 2.25 s fiducials on both traces. The level control
 comes first. Mark every graphic as a prediction. Reserve
 space for future local measurements only with authorization.
+
+### F26e, F39r–s and F39y · error and force
+
+Use [the four startup panels](../evidence/figures/footprint.svg)
+with a 2 mm point limit and a paired error counter that
+still moves the wrong way. No public marker footage.
+[Split the light load](../evidence/figures/pinport.svg)
+at count 30, showing the dry contribution and equal
+motor requests. Move to [the unpowered guide](../evidence/figures/tilt.svg).
+Show 0 versus 1.54 mm at 5°. Keep “predicted” on screen.
+No suggestion of a real prototype test.

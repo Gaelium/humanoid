@@ -1,0 +1,3208 @@
+{
+  "batch": "pincuda",
+  "code_sha256": "348d168ebdca4a0b5a73ba3f8a891f09f92b32cfba66750ccaac340004938763",
+  "environment": {
+    "lock": "07bb62f6399509f47c5cc4017c0b88ba29fd0ca89c6fbbd1b8933c1f3abf64fa",
+    "mujoco": "4.1.0",
+    "mujoco-core": "4.1.0",
+    "mujoco-warp": "4.1.0",
+    "newton": "1.9.0",
+    "numpy": "2.2.6",
+    "nvidia-ml-py": "13.620.70",
+    "platform": "x86_64",
+    "python": "3.12.16",
+    "scipy": "1.15.3",
+    "warp-lang": "1.20.1+cu12"
+  },
+  "grid_order": [],
+  "revision": "166c7a0fde3ad6d617603d0b23fc9f51911b90f6",
+  "schema": 3,
+  "settings": {
+    "cases": [
+      {
+        "dt": 0.000125,
+        "jaw_tags": "a",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 2.3,
+        "reference": 0,
+        "series": {
+          "force": 31.5,
+          "opening": 0.021,
+          "plant": "m1",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 16
+      },
+      {
+        "dt": 0.000125,
+        "jaw_tags": "a",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 1.07,
+        "reference": 0,
+        "series": {
+          "force": 31.5,
+          "opening": 0.021,
+          "plant": "m1",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 16
+      },
+      {
+        "dt": 0.000125,
+        "jaw_tags": "a",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 2.3,
+        "reference": 1,
+        "series": {
+          "force": 31.5,
+          "opening": 0.021,
+          "plant": "m6",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 17
+      },
+      {
+        "dt": 0.000125,
+        "jaw_tags": "a",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 1.07,
+        "reference": 1,
+        "series": {
+          "force": 31.5,
+          "opening": 0.021,
+          "plant": "m6",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 17
+      },
+      {
+        "dt": 0.000125,
+        "jaw_tags": "a",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 20.0,
+        "reference": 2,
+        "series": {
+          "force": 31.5,
+          "opening": 0.021,
+          "plant": "m1",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 18
+      },
+      {
+        "dt": 0.000125,
+        "jaw_tags": "a",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 31.5,
+        "reference": 2,
+        "series": {
+          "force": 31.5,
+          "opening": 0.021,
+          "plant": "m1",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 18
+      },
+      {
+        "dt": 0.000125,
+        "jaw_tags": "a",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 20.0,
+        "reference": 3,
+        "series": {
+          "force": 31.5,
+          "opening": 0.021,
+          "plant": "m6",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 19
+      },
+      {
+        "dt": 0.000125,
+        "jaw_tags": "a",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 31.5,
+        "reference": 3,
+        "series": {
+          "force": 31.5,
+          "opening": 0.021,
+          "plant": "m6",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 19
+      },
+      {
+        "dt": 0.000125,
+        "jaw_tags": "b",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 2.3,
+        "reference": 4,
+        "series": {
+          "force": 31.5,
+          "opening": 0.021,
+          "plant": "m1",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 28
+      },
+      {
+        "dt": 0.000125,
+        "jaw_tags": "b",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 1.07,
+        "reference": 4,
+        "series": {
+          "force": 31.5,
+          "opening": 0.021,
+          "plant": "m1",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 28
+      },
+      {
+        "dt": 0.000125,
+        "jaw_tags": "b",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 2.3,
+        "reference": 5,
+        "series": {
+          "force": 31.5,
+          "opening": 0.021,
+          "plant": "m6",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 29
+      },
+      {
+        "dt": 0.000125,
+        "jaw_tags": "b",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 1.07,
+        "reference": 5,
+        "series": {
+          "force": 31.5,
+          "opening": 0.021,
+          "plant": "m6",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 29
+      },
+      {
+        "dt": 0.000125,
+        "jaw_tags": "b",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 20.0,
+        "reference": 6,
+        "series": {
+          "force": 31.5,
+          "opening": 0.021,
+          "plant": "m1",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 30
+      },
+      {
+        "dt": 0.000125,
+        "jaw_tags": "b",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 31.5,
+        "reference": 6,
+        "series": {
+          "force": 31.5,
+          "opening": 0.021,
+          "plant": "m1",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 30
+      },
+      {
+        "dt": 0.000125,
+        "jaw_tags": "b",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 20.0,
+        "reference": 7,
+        "series": {
+          "force": 31.5,
+          "opening": 0.021,
+          "plant": "m6",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 31
+      },
+      {
+        "dt": 0.000125,
+        "jaw_tags": "b",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 31.5,
+        "reference": 7,
+        "series": {
+          "force": 31.5,
+          "opening": 0.021,
+          "plant": "m6",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 31
+      },
+      {
+        "dt": 2.0833333333333333e-05,
+        "jaw_tags": "a",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 2.3,
+        "reference": 8,
+        "series": {
+          "force": 31.5,
+          "opening": 0.021,
+          "plant": "m1",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 20
+      },
+      {
+        "dt": 2.0833333333333333e-05,
+        "jaw_tags": "a",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 1.07,
+        "reference": 8,
+        "series": {
+          "force": 31.5,
+          "opening": 0.021,
+          "plant": "m1",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 20
+      },
+      {
+        "dt": 2.0833333333333333e-05,
+        "jaw_tags": "a",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 2.3,
+        "reference": 9,
+        "series": {
+          "force": 31.5,
+          "opening": 0.021,
+          "plant": "m6",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 21
+      },
+      {
+        "dt": 2.0833333333333333e-05,
+        "jaw_tags": "a",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 1.07,
+        "reference": 9,
+        "series": {
+          "force": 31.5,
+          "opening": 0.021,
+          "plant": "m6",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 21
+      },
+      {
+        "dt": 2.0833333333333333e-05,
+        "jaw_tags": "a",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 20.0,
+        "reference": 10,
+        "series": {
+          "force": 31.5,
+          "opening": 0.021,
+          "plant": "m1",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 22
+      },
+      {
+        "dt": 2.0833333333333333e-05,
+        "jaw_tags": "a",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 31.5,
+        "reference": 10,
+        "series": {
+          "force": 31.5,
+          "opening": 0.021,
+          "plant": "m1",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 22
+      },
+      {
+        "dt": 2.0833333333333333e-05,
+        "jaw_tags": "a",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 20.0,
+        "reference": 11,
+        "series": {
+          "force": 31.5,
+          "opening": 0.021,
+          "plant": "m6",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 23
+      },
+      {
+        "dt": 2.0833333333333333e-05,
+        "jaw_tags": "a",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 31.5,
+        "reference": 11,
+        "series": {
+          "force": 31.5,
+          "opening": 0.021,
+          "plant": "m6",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 23
+      },
+      {
+        "dt": 2.0833333333333333e-05,
+        "jaw_tags": "b",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 2.3,
+        "reference": 12,
+        "series": {
+          "force": 31.5,
+          "opening": 0.021,
+          "plant": "m1",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 32
+      },
+      {
+        "dt": 2.0833333333333333e-05,
+        "jaw_tags": "b",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 1.07,
+        "reference": 12,
+        "series": {
+          "force": 31.5,
+          "opening": 0.021,
+          "plant": "m1",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 32
+      },
+      {
+        "dt": 2.0833333333333333e-05,
+        "jaw_tags": "b",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 2.3,
+        "reference": 13,
+        "series": {
+          "force": 31.5,
+          "opening": 0.021,
+          "plant": "m6",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 33
+      },
+      {
+        "dt": 2.0833333333333333e-05,
+        "jaw_tags": "b",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 1.07,
+        "reference": 13,
+        "series": {
+          "force": 31.5,
+          "opening": 0.021,
+          "plant": "m6",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 33
+      },
+      {
+        "dt": 2.0833333333333333e-05,
+        "jaw_tags": "b",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 20.0,
+        "reference": 14,
+        "series": {
+          "force": 31.5,
+          "opening": 0.021,
+          "plant": "m1",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 34
+      },
+      {
+        "dt": 2.0833333333333333e-05,
+        "jaw_tags": "b",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 31.5,
+        "reference": 14,
+        "series": {
+          "force": 31.5,
+          "opening": 0.021,
+          "plant": "m1",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 34
+      },
+      {
+        "dt": 2.0833333333333333e-05,
+        "jaw_tags": "b",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 20.0,
+        "reference": 15,
+        "series": {
+          "force": 31.5,
+          "opening": 0.021,
+          "plant": "m6",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 35
+      },
+      {
+        "dt": 2.0833333333333333e-05,
+        "jaw_tags": "b",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 31.5,
+        "reference": 15,
+        "series": {
+          "force": 31.5,
+          "opening": 0.021,
+          "plant": "m6",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 35
+      },
+      {
+        "dt": 0.000125,
+        "jaw_tags": "a",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 2.3,
+        "reference": 0,
+        "series": {
+          "cartridge": "center",
+          "force": 31.5,
+          "opening": 0.021,
+          "pin_inverse": false,
+          "plant": "m1",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 16
+      },
+      {
+        "dt": 0.000125,
+        "jaw_tags": "a",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 1.07,
+        "reference": 0,
+        "series": {
+          "cartridge": "center",
+          "force": 31.5,
+          "opening": 0.021,
+          "pin_inverse": false,
+          "plant": "m1",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 16
+      },
+      {
+        "dt": 0.000125,
+        "jaw_tags": "a",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 2.3,
+        "reference": 1,
+        "series": {
+          "cartridge": "center",
+          "force": 31.5,
+          "opening": 0.021,
+          "pin_inverse": false,
+          "plant": "m6",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 17
+      },
+      {
+        "dt": 0.000125,
+        "jaw_tags": "a",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 1.07,
+        "reference": 1,
+        "series": {
+          "cartridge": "center",
+          "force": 31.5,
+          "opening": 0.021,
+          "pin_inverse": false,
+          "plant": "m6",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 17
+      },
+      {
+        "dt": 0.000125,
+        "jaw_tags": "a",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 20.0,
+        "reference": 2,
+        "series": {
+          "cartridge": "center",
+          "force": 31.5,
+          "opening": 0.021,
+          "pin_inverse": false,
+          "plant": "m1",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 18
+      },
+      {
+        "dt": 0.000125,
+        "jaw_tags": "a",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 31.5,
+        "reference": 2,
+        "series": {
+          "cartridge": "center",
+          "force": 31.5,
+          "opening": 0.021,
+          "pin_inverse": false,
+          "plant": "m1",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 18
+      },
+      {
+        "dt": 0.000125,
+        "jaw_tags": "a",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 20.0,
+        "reference": 3,
+        "series": {
+          "cartridge": "center",
+          "force": 31.5,
+          "opening": 0.021,
+          "pin_inverse": false,
+          "plant": "m6",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 19
+      },
+      {
+        "dt": 0.000125,
+        "jaw_tags": "a",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 31.5,
+        "reference": 3,
+        "series": {
+          "cartridge": "center",
+          "force": 31.5,
+          "opening": 0.021,
+          "pin_inverse": false,
+          "plant": "m6",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 19
+      },
+      {
+        "dt": 0.000125,
+        "jaw_tags": "b",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 2.3,
+        "reference": 4,
+        "series": {
+          "cartridge": "center",
+          "force": 31.5,
+          "opening": 0.021,
+          "pin_inverse": false,
+          "plant": "m1",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 28
+      },
+      {
+        "dt": 0.000125,
+        "jaw_tags": "b",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 1.07,
+        "reference": 4,
+        "series": {
+          "cartridge": "center",
+          "force": 31.5,
+          "opening": 0.021,
+          "pin_inverse": false,
+          "plant": "m1",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 28
+      },
+      {
+        "dt": 0.000125,
+        "jaw_tags": "b",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 2.3,
+        "reference": 5,
+        "series": {
+          "cartridge": "center",
+          "force": 31.5,
+          "opening": 0.021,
+          "pin_inverse": false,
+          "plant": "m6",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 29
+      },
+      {
+        "dt": 0.000125,
+        "jaw_tags": "b",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 1.07,
+        "reference": 5,
+        "series": {
+          "cartridge": "center",
+          "force": 31.5,
+          "opening": 0.021,
+          "pin_inverse": false,
+          "plant": "m6",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 29
+      },
+      {
+        "dt": 0.000125,
+        "jaw_tags": "b",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 20.0,
+        "reference": 6,
+        "series": {
+          "cartridge": "center",
+          "force": 31.5,
+          "opening": 0.021,
+          "pin_inverse": false,
+          "plant": "m1",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 30
+      },
+      {
+        "dt": 0.000125,
+        "jaw_tags": "b",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 31.5,
+        "reference": 6,
+        "series": {
+          "cartridge": "center",
+          "force": 31.5,
+          "opening": 0.021,
+          "pin_inverse": false,
+          "plant": "m1",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 30
+      },
+      {
+        "dt": 0.000125,
+        "jaw_tags": "b",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 20.0,
+        "reference": 7,
+        "series": {
+          "cartridge": "center",
+          "force": 31.5,
+          "opening": 0.021,
+          "pin_inverse": false,
+          "plant": "m6",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 31
+      },
+      {
+        "dt": 0.000125,
+        "jaw_tags": "b",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 31.5,
+        "reference": 7,
+        "series": {
+          "cartridge": "center",
+          "force": 31.5,
+          "opening": 0.021,
+          "pin_inverse": false,
+          "plant": "m6",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 31
+      },
+      {
+        "dt": 2.0833333333333333e-05,
+        "jaw_tags": "a",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 2.3,
+        "reference": 8,
+        "series": {
+          "cartridge": "center",
+          "force": 31.5,
+          "opening": 0.021,
+          "pin_inverse": false,
+          "plant": "m1",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 20
+      },
+      {
+        "dt": 2.0833333333333333e-05,
+        "jaw_tags": "a",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 1.07,
+        "reference": 8,
+        "series": {
+          "cartridge": "center",
+          "force": 31.5,
+          "opening": 0.021,
+          "pin_inverse": false,
+          "plant": "m1",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 20
+      },
+      {
+        "dt": 2.0833333333333333e-05,
+        "jaw_tags": "a",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 2.3,
+        "reference": 9,
+        "series": {
+          "cartridge": "center",
+          "force": 31.5,
+          "opening": 0.021,
+          "pin_inverse": false,
+          "plant": "m6",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 21
+      },
+      {
+        "dt": 2.0833333333333333e-05,
+        "jaw_tags": "a",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 1.07,
+        "reference": 9,
+        "series": {
+          "cartridge": "center",
+          "force": 31.5,
+          "opening": 0.021,
+          "pin_inverse": false,
+          "plant": "m6",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 21
+      },
+      {
+        "dt": 2.0833333333333333e-05,
+        "jaw_tags": "a",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 20.0,
+        "reference": 10,
+        "series": {
+          "cartridge": "center",
+          "force": 31.5,
+          "opening": 0.021,
+          "pin_inverse": false,
+          "plant": "m1",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 22
+      },
+      {
+        "dt": 2.0833333333333333e-05,
+        "jaw_tags": "a",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 31.5,
+        "reference": 10,
+        "series": {
+          "cartridge": "center",
+          "force": 31.5,
+          "opening": 0.021,
+          "pin_inverse": false,
+          "plant": "m1",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 22
+      },
+      {
+        "dt": 2.0833333333333333e-05,
+        "jaw_tags": "a",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 20.0,
+        "reference": 11,
+        "series": {
+          "cartridge": "center",
+          "force": 31.5,
+          "opening": 0.021,
+          "pin_inverse": false,
+          "plant": "m6",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 23
+      },
+      {
+        "dt": 2.0833333333333333e-05,
+        "jaw_tags": "a",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 31.5,
+        "reference": 11,
+        "series": {
+          "cartridge": "center",
+          "force": 31.5,
+          "opening": 0.021,
+          "pin_inverse": false,
+          "plant": "m6",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 23
+      },
+      {
+        "dt": 2.0833333333333333e-05,
+        "jaw_tags": "b",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 2.3,
+        "reference": 12,
+        "series": {
+          "cartridge": "center",
+          "force": 31.5,
+          "opening": 0.021,
+          "pin_inverse": false,
+          "plant": "m1",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 32
+      },
+      {
+        "dt": 2.0833333333333333e-05,
+        "jaw_tags": "b",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 1.07,
+        "reference": 12,
+        "series": {
+          "cartridge": "center",
+          "force": 31.5,
+          "opening": 0.021,
+          "pin_inverse": false,
+          "plant": "m1",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 32
+      },
+      {
+        "dt": 2.0833333333333333e-05,
+        "jaw_tags": "b",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 2.3,
+        "reference": 13,
+        "series": {
+          "cartridge": "center",
+          "force": 31.5,
+          "opening": 0.021,
+          "pin_inverse": false,
+          "plant": "m6",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 33
+      },
+      {
+        "dt": 2.0833333333333333e-05,
+        "jaw_tags": "b",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 1.07,
+        "reference": 13,
+        "series": {
+          "cartridge": "center",
+          "force": 31.5,
+          "opening": 0.021,
+          "pin_inverse": false,
+          "plant": "m6",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 33
+      },
+      {
+        "dt": 2.0833333333333333e-05,
+        "jaw_tags": "b",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 20.0,
+        "reference": 14,
+        "series": {
+          "cartridge": "center",
+          "force": 31.5,
+          "opening": 0.021,
+          "pin_inverse": false,
+          "plant": "m1",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 34
+      },
+      {
+        "dt": 2.0833333333333333e-05,
+        "jaw_tags": "b",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 31.5,
+        "reference": 14,
+        "series": {
+          "cartridge": "center",
+          "force": 31.5,
+          "opening": 0.021,
+          "pin_inverse": false,
+          "plant": "m1",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 34
+      },
+      {
+        "dt": 2.0833333333333333e-05,
+        "jaw_tags": "b",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 20.0,
+        "reference": 15,
+        "series": {
+          "cartridge": "center",
+          "force": 31.5,
+          "opening": 0.021,
+          "pin_inverse": false,
+          "plant": "m6",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 35
+      },
+      {
+        "dt": 2.0833333333333333e-05,
+        "jaw_tags": "b",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 31.5,
+        "reference": 15,
+        "series": {
+          "cartridge": "center",
+          "force": 31.5,
+          "opening": 0.021,
+          "pin_inverse": false,
+          "plant": "m6",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 35
+      },
+      {
+        "dt": 0.000125,
+        "jaw_tags": "a",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 2.3,
+        "reference": 0,
+        "series": {
+          "cartridge": "drag",
+          "force": 31.5,
+          "opening": 0.021,
+          "pin_inverse": false,
+          "plant": "m1",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 16
+      },
+      {
+        "dt": 0.000125,
+        "jaw_tags": "a",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 1.07,
+        "reference": 0,
+        "series": {
+          "cartridge": "drag",
+          "force": 31.5,
+          "opening": 0.021,
+          "pin_inverse": false,
+          "plant": "m1",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 16
+      },
+      {
+        "dt": 0.000125,
+        "jaw_tags": "a",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 2.3,
+        "reference": 1,
+        "series": {
+          "cartridge": "drag",
+          "force": 31.5,
+          "opening": 0.021,
+          "pin_inverse": false,
+          "plant": "m6",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 17
+      },
+      {
+        "dt": 0.000125,
+        "jaw_tags": "a",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 1.07,
+        "reference": 1,
+        "series": {
+          "cartridge": "drag",
+          "force": 31.5,
+          "opening": 0.021,
+          "pin_inverse": false,
+          "plant": "m6",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 17
+      },
+      {
+        "dt": 0.000125,
+        "jaw_tags": "a",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 20.0,
+        "reference": 2,
+        "series": {
+          "cartridge": "drag",
+          "force": 31.5,
+          "opening": 0.021,
+          "pin_inverse": false,
+          "plant": "m1",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 18
+      },
+      {
+        "dt": 0.000125,
+        "jaw_tags": "a",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 31.5,
+        "reference": 2,
+        "series": {
+          "cartridge": "drag",
+          "force": 31.5,
+          "opening": 0.021,
+          "pin_inverse": false,
+          "plant": "m1",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 18
+      },
+      {
+        "dt": 0.000125,
+        "jaw_tags": "a",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 20.0,
+        "reference": 3,
+        "series": {
+          "cartridge": "drag",
+          "force": 31.5,
+          "opening": 0.021,
+          "pin_inverse": false,
+          "plant": "m6",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 19
+      },
+      {
+        "dt": 0.000125,
+        "jaw_tags": "a",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 31.5,
+        "reference": 3,
+        "series": {
+          "cartridge": "drag",
+          "force": 31.5,
+          "opening": 0.021,
+          "pin_inverse": false,
+          "plant": "m6",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 19
+      },
+      {
+        "dt": 0.000125,
+        "jaw_tags": "b",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 2.3,
+        "reference": 4,
+        "series": {
+          "cartridge": "drag",
+          "force": 31.5,
+          "opening": 0.021,
+          "pin_inverse": false,
+          "plant": "m1",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 28
+      },
+      {
+        "dt": 0.000125,
+        "jaw_tags": "b",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 1.07,
+        "reference": 4,
+        "series": {
+          "cartridge": "drag",
+          "force": 31.5,
+          "opening": 0.021,
+          "pin_inverse": false,
+          "plant": "m1",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 28
+      },
+      {
+        "dt": 0.000125,
+        "jaw_tags": "b",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 2.3,
+        "reference": 5,
+        "series": {
+          "cartridge": "drag",
+          "force": 31.5,
+          "opening": 0.021,
+          "pin_inverse": false,
+          "plant": "m6",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 29
+      },
+      {
+        "dt": 0.000125,
+        "jaw_tags": "b",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 1.07,
+        "reference": 5,
+        "series": {
+          "cartridge": "drag",
+          "force": 31.5,
+          "opening": 0.021,
+          "pin_inverse": false,
+          "plant": "m6",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 29
+      },
+      {
+        "dt": 0.000125,
+        "jaw_tags": "b",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 20.0,
+        "reference": 6,
+        "series": {
+          "cartridge": "drag",
+          "force": 31.5,
+          "opening": 0.021,
+          "pin_inverse": false,
+          "plant": "m1",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 30
+      },
+      {
+        "dt": 0.000125,
+        "jaw_tags": "b",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 31.5,
+        "reference": 6,
+        "series": {
+          "cartridge": "drag",
+          "force": 31.5,
+          "opening": 0.021,
+          "pin_inverse": false,
+          "plant": "m1",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 30
+      },
+      {
+        "dt": 0.000125,
+        "jaw_tags": "b",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 20.0,
+        "reference": 7,
+        "series": {
+          "cartridge": "drag",
+          "force": 31.5,
+          "opening": 0.021,
+          "pin_inverse": false,
+          "plant": "m6",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 31
+      },
+      {
+        "dt": 0.000125,
+        "jaw_tags": "b",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 31.5,
+        "reference": 7,
+        "series": {
+          "cartridge": "drag",
+          "force": 31.5,
+          "opening": 0.021,
+          "pin_inverse": false,
+          "plant": "m6",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 31
+      },
+      {
+        "dt": 2.0833333333333333e-05,
+        "jaw_tags": "a",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 2.3,
+        "reference": 8,
+        "series": {
+          "cartridge": "drag",
+          "force": 31.5,
+          "opening": 0.021,
+          "pin_inverse": false,
+          "plant": "m1",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 20
+      },
+      {
+        "dt": 2.0833333333333333e-05,
+        "jaw_tags": "a",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 1.07,
+        "reference": 8,
+        "series": {
+          "cartridge": "drag",
+          "force": 31.5,
+          "opening": 0.021,
+          "pin_inverse": false,
+          "plant": "m1",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 20
+      },
+      {
+        "dt": 2.0833333333333333e-05,
+        "jaw_tags": "a",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 2.3,
+        "reference": 9,
+        "series": {
+          "cartridge": "drag",
+          "force": 31.5,
+          "opening": 0.021,
+          "pin_inverse": false,
+          "plant": "m6",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 21
+      },
+      {
+        "dt": 2.0833333333333333e-05,
+        "jaw_tags": "a",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 1.07,
+        "reference": 9,
+        "series": {
+          "cartridge": "drag",
+          "force": 31.5,
+          "opening": 0.021,
+          "pin_inverse": false,
+          "plant": "m6",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 21
+      },
+      {
+        "dt": 2.0833333333333333e-05,
+        "jaw_tags": "a",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 20.0,
+        "reference": 10,
+        "series": {
+          "cartridge": "drag",
+          "force": 31.5,
+          "opening": 0.021,
+          "pin_inverse": false,
+          "plant": "m1",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 22
+      },
+      {
+        "dt": 2.0833333333333333e-05,
+        "jaw_tags": "a",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 31.5,
+        "reference": 10,
+        "series": {
+          "cartridge": "drag",
+          "force": 31.5,
+          "opening": 0.021,
+          "pin_inverse": false,
+          "plant": "m1",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 22
+      },
+      {
+        "dt": 2.0833333333333333e-05,
+        "jaw_tags": "a",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 20.0,
+        "reference": 11,
+        "series": {
+          "cartridge": "drag",
+          "force": 31.5,
+          "opening": 0.021,
+          "pin_inverse": false,
+          "plant": "m6",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 23
+      },
+      {
+        "dt": 2.0833333333333333e-05,
+        "jaw_tags": "a",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 31.5,
+        "reference": 11,
+        "series": {
+          "cartridge": "drag",
+          "force": 31.5,
+          "opening": 0.021,
+          "pin_inverse": false,
+          "plant": "m6",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 23
+      },
+      {
+        "dt": 2.0833333333333333e-05,
+        "jaw_tags": "b",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 2.3,
+        "reference": 12,
+        "series": {
+          "cartridge": "drag",
+          "force": 31.5,
+          "opening": 0.021,
+          "pin_inverse": false,
+          "plant": "m1",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 32
+      },
+      {
+        "dt": 2.0833333333333333e-05,
+        "jaw_tags": "b",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 1.07,
+        "reference": 12,
+        "series": {
+          "cartridge": "drag",
+          "force": 31.5,
+          "opening": 0.021,
+          "pin_inverse": false,
+          "plant": "m1",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 32
+      },
+      {
+        "dt": 2.0833333333333333e-05,
+        "jaw_tags": "b",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 2.3,
+        "reference": 13,
+        "series": {
+          "cartridge": "drag",
+          "force": 31.5,
+          "opening": 0.021,
+          "pin_inverse": false,
+          "plant": "m6",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 33
+      },
+      {
+        "dt": 2.0833333333333333e-05,
+        "jaw_tags": "b",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 1.07,
+        "reference": 13,
+        "series": {
+          "cartridge": "drag",
+          "force": 31.5,
+          "opening": 0.021,
+          "pin_inverse": false,
+          "plant": "m6",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 33
+      },
+      {
+        "dt": 2.0833333333333333e-05,
+        "jaw_tags": "b",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 20.0,
+        "reference": 14,
+        "series": {
+          "cartridge": "drag",
+          "force": 31.5,
+          "opening": 0.021,
+          "pin_inverse": false,
+          "plant": "m1",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 34
+      },
+      {
+        "dt": 2.0833333333333333e-05,
+        "jaw_tags": "b",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 31.5,
+        "reference": 14,
+        "series": {
+          "cartridge": "drag",
+          "force": 31.5,
+          "opening": 0.021,
+          "pin_inverse": false,
+          "plant": "m1",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 34
+      },
+      {
+        "dt": 2.0833333333333333e-05,
+        "jaw_tags": "b",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 20.0,
+        "reference": 15,
+        "series": {
+          "cartridge": "drag",
+          "force": 31.5,
+          "opening": 0.021,
+          "pin_inverse": false,
+          "plant": "m6",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 35
+      },
+      {
+        "dt": 2.0833333333333333e-05,
+        "jaw_tags": "b",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 31.5,
+        "reference": 15,
+        "series": {
+          "cartridge": "drag",
+          "force": 31.5,
+          "opening": 0.021,
+          "pin_inverse": false,
+          "plant": "m6",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 35
+      },
+      {
+        "dt": 0.000125,
+        "jaw_tags": "a",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 2.3,
+        "reference": 0,
+        "series": {
+          "cartridge": "opp_low",
+          "force": 31.5,
+          "opening": 0.021,
+          "pin_inverse": false,
+          "plant": "m1",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 16
+      },
+      {
+        "dt": 0.000125,
+        "jaw_tags": "a",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 1.07,
+        "reference": 0,
+        "series": {
+          "cartridge": "opp_low",
+          "force": 31.5,
+          "opening": 0.021,
+          "pin_inverse": false,
+          "plant": "m1",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 16
+      },
+      {
+        "dt": 0.000125,
+        "jaw_tags": "a",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 2.3,
+        "reference": 1,
+        "series": {
+          "cartridge": "opp_low",
+          "force": 31.5,
+          "opening": 0.021,
+          "pin_inverse": false,
+          "plant": "m6",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 17
+      },
+      {
+        "dt": 0.000125,
+        "jaw_tags": "a",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 1.07,
+        "reference": 1,
+        "series": {
+          "cartridge": "opp_low",
+          "force": 31.5,
+          "opening": 0.021,
+          "pin_inverse": false,
+          "plant": "m6",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 17
+      },
+      {
+        "dt": 0.000125,
+        "jaw_tags": "a",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 20.0,
+        "reference": 2,
+        "series": {
+          "cartridge": "opp_low",
+          "force": 31.5,
+          "opening": 0.021,
+          "pin_inverse": false,
+          "plant": "m1",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 18
+      },
+      {
+        "dt": 0.000125,
+        "jaw_tags": "a",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 31.5,
+        "reference": 2,
+        "series": {
+          "cartridge": "opp_low",
+          "force": 31.5,
+          "opening": 0.021,
+          "pin_inverse": false,
+          "plant": "m1",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 18
+      },
+      {
+        "dt": 0.000125,
+        "jaw_tags": "a",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 20.0,
+        "reference": 3,
+        "series": {
+          "cartridge": "opp_low",
+          "force": 31.5,
+          "opening": 0.021,
+          "pin_inverse": false,
+          "plant": "m6",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 19
+      },
+      {
+        "dt": 0.000125,
+        "jaw_tags": "a",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 31.5,
+        "reference": 3,
+        "series": {
+          "cartridge": "opp_low",
+          "force": 31.5,
+          "opening": 0.021,
+          "pin_inverse": false,
+          "plant": "m6",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 19
+      },
+      {
+        "dt": 0.000125,
+        "jaw_tags": "b",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 2.3,
+        "reference": 4,
+        "series": {
+          "cartridge": "opp_low",
+          "force": 31.5,
+          "opening": 0.021,
+          "pin_inverse": false,
+          "plant": "m1",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 28
+      },
+      {
+        "dt": 0.000125,
+        "jaw_tags": "b",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 1.07,
+        "reference": 4,
+        "series": {
+          "cartridge": "opp_low",
+          "force": 31.5,
+          "opening": 0.021,
+          "pin_inverse": false,
+          "plant": "m1",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 28
+      },
+      {
+        "dt": 0.000125,
+        "jaw_tags": "b",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 2.3,
+        "reference": 5,
+        "series": {
+          "cartridge": "opp_low",
+          "force": 31.5,
+          "opening": 0.021,
+          "pin_inverse": false,
+          "plant": "m6",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 29
+      },
+      {
+        "dt": 0.000125,
+        "jaw_tags": "b",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 1.07,
+        "reference": 5,
+        "series": {
+          "cartridge": "opp_low",
+          "force": 31.5,
+          "opening": 0.021,
+          "pin_inverse": false,
+          "plant": "m6",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 29
+      },
+      {
+        "dt": 0.000125,
+        "jaw_tags": "b",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 20.0,
+        "reference": 6,
+        "series": {
+          "cartridge": "opp_low",
+          "force": 31.5,
+          "opening": 0.021,
+          "pin_inverse": false,
+          "plant": "m1",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 30
+      },
+      {
+        "dt": 0.000125,
+        "jaw_tags": "b",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 31.5,
+        "reference": 6,
+        "series": {
+          "cartridge": "opp_low",
+          "force": 31.5,
+          "opening": 0.021,
+          "pin_inverse": false,
+          "plant": "m1",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 30
+      },
+      {
+        "dt": 0.000125,
+        "jaw_tags": "b",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 20.0,
+        "reference": 7,
+        "series": {
+          "cartridge": "opp_low",
+          "force": 31.5,
+          "opening": 0.021,
+          "pin_inverse": false,
+          "plant": "m6",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 31
+      },
+      {
+        "dt": 0.000125,
+        "jaw_tags": "b",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 31.5,
+        "reference": 7,
+        "series": {
+          "cartridge": "opp_low",
+          "force": 31.5,
+          "opening": 0.021,
+          "pin_inverse": false,
+          "plant": "m6",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 31
+      },
+      {
+        "dt": 2.0833333333333333e-05,
+        "jaw_tags": "a",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 2.3,
+        "reference": 8,
+        "series": {
+          "cartridge": "opp_low",
+          "force": 31.5,
+          "opening": 0.021,
+          "pin_inverse": false,
+          "plant": "m1",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 20
+      },
+      {
+        "dt": 2.0833333333333333e-05,
+        "jaw_tags": "a",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 1.07,
+        "reference": 8,
+        "series": {
+          "cartridge": "opp_low",
+          "force": 31.5,
+          "opening": 0.021,
+          "pin_inverse": false,
+          "plant": "m1",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 20
+      },
+      {
+        "dt": 2.0833333333333333e-05,
+        "jaw_tags": "a",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 2.3,
+        "reference": 9,
+        "series": {
+          "cartridge": "opp_low",
+          "force": 31.5,
+          "opening": 0.021,
+          "pin_inverse": false,
+          "plant": "m6",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 21
+      },
+      {
+        "dt": 2.0833333333333333e-05,
+        "jaw_tags": "a",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 1.07,
+        "reference": 9,
+        "series": {
+          "cartridge": "opp_low",
+          "force": 31.5,
+          "opening": 0.021,
+          "pin_inverse": false,
+          "plant": "m6",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 21
+      },
+      {
+        "dt": 2.0833333333333333e-05,
+        "jaw_tags": "a",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 20.0,
+        "reference": 10,
+        "series": {
+          "cartridge": "opp_low",
+          "force": 31.5,
+          "opening": 0.021,
+          "pin_inverse": false,
+          "plant": "m1",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 22
+      },
+      {
+        "dt": 2.0833333333333333e-05,
+        "jaw_tags": "a",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 31.5,
+        "reference": 10,
+        "series": {
+          "cartridge": "opp_low",
+          "force": 31.5,
+          "opening": 0.021,
+          "pin_inverse": false,
+          "plant": "m1",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 22
+      },
+      {
+        "dt": 2.0833333333333333e-05,
+        "jaw_tags": "a",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 20.0,
+        "reference": 11,
+        "series": {
+          "cartridge": "opp_low",
+          "force": 31.5,
+          "opening": 0.021,
+          "pin_inverse": false,
+          "plant": "m6",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 23
+      },
+      {
+        "dt": 2.0833333333333333e-05,
+        "jaw_tags": "a",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 31.5,
+        "reference": 11,
+        "series": {
+          "cartridge": "opp_low",
+          "force": 31.5,
+          "opening": 0.021,
+          "pin_inverse": false,
+          "plant": "m6",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 23
+      },
+      {
+        "dt": 2.0833333333333333e-05,
+        "jaw_tags": "b",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 2.3,
+        "reference": 12,
+        "series": {
+          "cartridge": "opp_low",
+          "force": 31.5,
+          "opening": 0.021,
+          "pin_inverse": false,
+          "plant": "m1",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 32
+      },
+      {
+        "dt": 2.0833333333333333e-05,
+        "jaw_tags": "b",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 1.07,
+        "reference": 12,
+        "series": {
+          "cartridge": "opp_low",
+          "force": 31.5,
+          "opening": 0.021,
+          "pin_inverse": false,
+          "plant": "m1",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 32
+      },
+      {
+        "dt": 2.0833333333333333e-05,
+        "jaw_tags": "b",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 2.3,
+        "reference": 13,
+        "series": {
+          "cartridge": "opp_low",
+          "force": 31.5,
+          "opening": 0.021,
+          "pin_inverse": false,
+          "plant": "m6",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 33
+      },
+      {
+        "dt": 2.0833333333333333e-05,
+        "jaw_tags": "b",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 1.07,
+        "reference": 13,
+        "series": {
+          "cartridge": "opp_low",
+          "force": 31.5,
+          "opening": 0.021,
+          "pin_inverse": false,
+          "plant": "m6",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 33
+      },
+      {
+        "dt": 2.0833333333333333e-05,
+        "jaw_tags": "b",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 20.0,
+        "reference": 14,
+        "series": {
+          "cartridge": "opp_low",
+          "force": 31.5,
+          "opening": 0.021,
+          "pin_inverse": false,
+          "plant": "m1",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 34
+      },
+      {
+        "dt": 2.0833333333333333e-05,
+        "jaw_tags": "b",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 31.5,
+        "reference": 14,
+        "series": {
+          "cartridge": "opp_low",
+          "force": 31.5,
+          "opening": 0.021,
+          "pin_inverse": false,
+          "plant": "m1",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 34
+      },
+      {
+        "dt": 2.0833333333333333e-05,
+        "jaw_tags": "b",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 20.0,
+        "reference": 15,
+        "series": {
+          "cartridge": "opp_low",
+          "force": 31.5,
+          "opening": 0.021,
+          "pin_inverse": false,
+          "plant": "m6",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 35
+      },
+      {
+        "dt": 2.0833333333333333e-05,
+        "jaw_tags": "b",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 31.5,
+        "reference": 15,
+        "series": {
+          "cartridge": "opp_low",
+          "force": 31.5,
+          "opening": 0.021,
+          "pin_inverse": false,
+          "plant": "m6",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 35
+      },
+      {
+        "dt": 0.000125,
+        "jaw_tags": "a",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 2.3,
+        "reference": 0,
+        "series": {
+          "cartridge": "opp_high",
+          "force": 31.5,
+          "opening": 0.021,
+          "pin_inverse": false,
+          "plant": "m1",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 16
+      },
+      {
+        "dt": 0.000125,
+        "jaw_tags": "a",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 1.07,
+        "reference": 0,
+        "series": {
+          "cartridge": "opp_high",
+          "force": 31.5,
+          "opening": 0.021,
+          "pin_inverse": false,
+          "plant": "m1",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 16
+      },
+      {
+        "dt": 0.000125,
+        "jaw_tags": "a",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 2.3,
+        "reference": 1,
+        "series": {
+          "cartridge": "opp_high",
+          "force": 31.5,
+          "opening": 0.021,
+          "pin_inverse": false,
+          "plant": "m6",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 17
+      },
+      {
+        "dt": 0.000125,
+        "jaw_tags": "a",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 1.07,
+        "reference": 1,
+        "series": {
+          "cartridge": "opp_high",
+          "force": 31.5,
+          "opening": 0.021,
+          "pin_inverse": false,
+          "plant": "m6",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 17
+      },
+      {
+        "dt": 0.000125,
+        "jaw_tags": "a",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 20.0,
+        "reference": 2,
+        "series": {
+          "cartridge": "opp_high",
+          "force": 31.5,
+          "opening": 0.021,
+          "pin_inverse": false,
+          "plant": "m1",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 18
+      },
+      {
+        "dt": 0.000125,
+        "jaw_tags": "a",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 31.5,
+        "reference": 2,
+        "series": {
+          "cartridge": "opp_high",
+          "force": 31.5,
+          "opening": 0.021,
+          "pin_inverse": false,
+          "plant": "m1",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 18
+      },
+      {
+        "dt": 0.000125,
+        "jaw_tags": "a",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 20.0,
+        "reference": 3,
+        "series": {
+          "cartridge": "opp_high",
+          "force": 31.5,
+          "opening": 0.021,
+          "pin_inverse": false,
+          "plant": "m6",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 19
+      },
+      {
+        "dt": 0.000125,
+        "jaw_tags": "a",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 31.5,
+        "reference": 3,
+        "series": {
+          "cartridge": "opp_high",
+          "force": 31.5,
+          "opening": 0.021,
+          "pin_inverse": false,
+          "plant": "m6",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 19
+      },
+      {
+        "dt": 0.000125,
+        "jaw_tags": "b",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 2.3,
+        "reference": 4,
+        "series": {
+          "cartridge": "opp_high",
+          "force": 31.5,
+          "opening": 0.021,
+          "pin_inverse": false,
+          "plant": "m1",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 28
+      },
+      {
+        "dt": 0.000125,
+        "jaw_tags": "b",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 1.07,
+        "reference": 4,
+        "series": {
+          "cartridge": "opp_high",
+          "force": 31.5,
+          "opening": 0.021,
+          "pin_inverse": false,
+          "plant": "m1",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 28
+      },
+      {
+        "dt": 0.000125,
+        "jaw_tags": "b",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 2.3,
+        "reference": 5,
+        "series": {
+          "cartridge": "opp_high",
+          "force": 31.5,
+          "opening": 0.021,
+          "pin_inverse": false,
+          "plant": "m6",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 29
+      },
+      {
+        "dt": 0.000125,
+        "jaw_tags": "b",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 1.07,
+        "reference": 5,
+        "series": {
+          "cartridge": "opp_high",
+          "force": 31.5,
+          "opening": 0.021,
+          "pin_inverse": false,
+          "plant": "m6",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 29
+      },
+      {
+        "dt": 0.000125,
+        "jaw_tags": "b",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 20.0,
+        "reference": 6,
+        "series": {
+          "cartridge": "opp_high",
+          "force": 31.5,
+          "opening": 0.021,
+          "pin_inverse": false,
+          "plant": "m1",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 30
+      },
+      {
+        "dt": 0.000125,
+        "jaw_tags": "b",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 31.5,
+        "reference": 6,
+        "series": {
+          "cartridge": "opp_high",
+          "force": 31.5,
+          "opening": 0.021,
+          "pin_inverse": false,
+          "plant": "m1",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 30
+      },
+      {
+        "dt": 0.000125,
+        "jaw_tags": "b",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 20.0,
+        "reference": 7,
+        "series": {
+          "cartridge": "opp_high",
+          "force": 31.5,
+          "opening": 0.021,
+          "pin_inverse": false,
+          "plant": "m6",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 31
+      },
+      {
+        "dt": 0.000125,
+        "jaw_tags": "b",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 31.5,
+        "reference": 7,
+        "series": {
+          "cartridge": "opp_high",
+          "force": 31.5,
+          "opening": 0.021,
+          "pin_inverse": false,
+          "plant": "m6",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 31
+      },
+      {
+        "dt": 2.0833333333333333e-05,
+        "jaw_tags": "a",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 2.3,
+        "reference": 8,
+        "series": {
+          "cartridge": "opp_high",
+          "force": 31.5,
+          "opening": 0.021,
+          "pin_inverse": false,
+          "plant": "m1",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 20
+      },
+      {
+        "dt": 2.0833333333333333e-05,
+        "jaw_tags": "a",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 1.07,
+        "reference": 8,
+        "series": {
+          "cartridge": "opp_high",
+          "force": 31.5,
+          "opening": 0.021,
+          "pin_inverse": false,
+          "plant": "m1",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 20
+      },
+      {
+        "dt": 2.0833333333333333e-05,
+        "jaw_tags": "a",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 2.3,
+        "reference": 9,
+        "series": {
+          "cartridge": "opp_high",
+          "force": 31.5,
+          "opening": 0.021,
+          "pin_inverse": false,
+          "plant": "m6",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 21
+      },
+      {
+        "dt": 2.0833333333333333e-05,
+        "jaw_tags": "a",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 1.07,
+        "reference": 9,
+        "series": {
+          "cartridge": "opp_high",
+          "force": 31.5,
+          "opening": 0.021,
+          "pin_inverse": false,
+          "plant": "m6",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 21
+      },
+      {
+        "dt": 2.0833333333333333e-05,
+        "jaw_tags": "a",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 20.0,
+        "reference": 10,
+        "series": {
+          "cartridge": "opp_high",
+          "force": 31.5,
+          "opening": 0.021,
+          "pin_inverse": false,
+          "plant": "m1",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 22
+      },
+      {
+        "dt": 2.0833333333333333e-05,
+        "jaw_tags": "a",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 31.5,
+        "reference": 10,
+        "series": {
+          "cartridge": "opp_high",
+          "force": 31.5,
+          "opening": 0.021,
+          "pin_inverse": false,
+          "plant": "m1",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 22
+      },
+      {
+        "dt": 2.0833333333333333e-05,
+        "jaw_tags": "a",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 20.0,
+        "reference": 11,
+        "series": {
+          "cartridge": "opp_high",
+          "force": 31.5,
+          "opening": 0.021,
+          "pin_inverse": false,
+          "plant": "m6",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 23
+      },
+      {
+        "dt": 2.0833333333333333e-05,
+        "jaw_tags": "a",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 31.5,
+        "reference": 11,
+        "series": {
+          "cartridge": "opp_high",
+          "force": 31.5,
+          "opening": 0.021,
+          "pin_inverse": false,
+          "plant": "m6",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 23
+      },
+      {
+        "dt": 2.0833333333333333e-05,
+        "jaw_tags": "b",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 2.3,
+        "reference": 12,
+        "series": {
+          "cartridge": "opp_high",
+          "force": 31.5,
+          "opening": 0.021,
+          "pin_inverse": false,
+          "plant": "m1",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 32
+      },
+      {
+        "dt": 2.0833333333333333e-05,
+        "jaw_tags": "b",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 1.07,
+        "reference": 12,
+        "series": {
+          "cartridge": "opp_high",
+          "force": 31.5,
+          "opening": 0.021,
+          "pin_inverse": false,
+          "plant": "m1",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 32
+      },
+      {
+        "dt": 2.0833333333333333e-05,
+        "jaw_tags": "b",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 2.3,
+        "reference": 13,
+        "series": {
+          "cartridge": "opp_high",
+          "force": 31.5,
+          "opening": 0.021,
+          "pin_inverse": false,
+          "plant": "m6",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 33
+      },
+      {
+        "dt": 2.0833333333333333e-05,
+        "jaw_tags": "b",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 1.07,
+        "reference": 13,
+        "series": {
+          "cartridge": "opp_high",
+          "force": 31.5,
+          "opening": 0.021,
+          "pin_inverse": false,
+          "plant": "m6",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 33
+      },
+      {
+        "dt": 2.0833333333333333e-05,
+        "jaw_tags": "b",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 20.0,
+        "reference": 14,
+        "series": {
+          "cartridge": "opp_high",
+          "force": 31.5,
+          "opening": 0.021,
+          "pin_inverse": false,
+          "plant": "m1",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 34
+      },
+      {
+        "dt": 2.0833333333333333e-05,
+        "jaw_tags": "b",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 31.5,
+        "reference": 14,
+        "series": {
+          "cartridge": "opp_high",
+          "force": 31.5,
+          "opening": 0.021,
+          "pin_inverse": false,
+          "plant": "m1",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 34
+      },
+      {
+        "dt": 2.0833333333333333e-05,
+        "jaw_tags": "b",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 20.0,
+        "reference": 15,
+        "series": {
+          "cartridge": "opp_high",
+          "force": 31.5,
+          "opening": 0.021,
+          "pin_inverse": false,
+          "plant": "m6",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 35
+      },
+      {
+        "dt": 2.0833333333333333e-05,
+        "jaw_tags": "b",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 31.5,
+        "reference": 15,
+        "series": {
+          "cartridge": "opp_high",
+          "force": 31.5,
+          "opening": 0.021,
+          "pin_inverse": false,
+          "plant": "m6",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 35
+      },
+      {
+        "dt": 0.000125,
+        "jaw_tags": "b",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 31.5,
+        "reference": 6,
+        "series": {
+          "cartridge": "hard",
+          "force": 31.5,
+          "opening": 0.021,
+          "pin_inverse": true,
+          "plant": "m1",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 30
+      },
+      {
+        "dt": 2.0833333333333333e-05,
+        "jaw_tags": "b",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 31.5,
+        "reference": 14,
+        "series": {
+          "cartridge": "hard",
+          "force": 31.5,
+          "opening": 0.021,
+          "pin_inverse": true,
+          "plant": "m1",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 34
+      }
+    ],
+    "common": {
+      "backend": "Warp and native MuJoCo",
+      "design": "packed155",
+      "device": "cuda:0",
+      "model": "pin_port",
+      "task": "shaft"
+    },
+    "runtime": "accelerated"
+  }
+}

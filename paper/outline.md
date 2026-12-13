@@ -1196,3 +1196,23 @@ cover shape, mass and housing changes. Both clear the
 modeled bracket. Unequal racks change the two slide
 masses by 2.58 g. Quantify the difference in motion
 using matched load and unload cycles.
+
+### Separating numerical survival from predictive accuracy
+
+[Bounded point observations](../evidence/footprint.md)
+recover all five aborted cotton starts. The same changes
+slightly worsen the mean paired free-marker error. A
+Gaussian constraint on the average over each patch can
+move its center marker by over 7 mm. Report all three
+findings and the optimizer cap. Measure the residual in
+the support frame before another material trial.
+
+[Low-force actuation](../evidence/pinport.md) reproduces
+all 162 decisions on both processors. Across 80 paired
+states the alternative slide rule clears all 20 light
+misses while an intervention on the rotor alone clears
+none. Include the signed balance at case 33 and the
+[passive gravity prediction](../evidence/tilt.md).
+These are correlated solvers. No force trace from an
+actual guide is available. Present scalar and parallel
+workload timing in separate columns.

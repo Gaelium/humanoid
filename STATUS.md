@@ -1922,3 +1922,41 @@ normal room 69.316 GB, soft room 89.316 GB. Drive free
 0.316 GB and Git 0.097 GB. No cleanup. The resumed plate
 comparison reserves 0.053 GB. The 162 CUDA shaft cases
 reserve 2.055 GB.
+
+## F26e, F39r, F39s and F39y · 2026-12-13 UTC
+
+[Allowing 2 mm at the starting points](evidence/footprint.md)
+recovers all 13 five-second GPU motions. Mean paired
+RMSE worsens by 0.003891 mm. Keep diagnostic use only.
+Rollout rate at 33 × 49 is 15,803 steps/s GPU versus
+181 on CPU. CUDA averages 98% sampled utilization, peaks
+at 72 °C with 35 software and zero hardware thermal
+samples. F26f tests the residual before any calibration.
+
+[The paired pin drive](evidence/pinport.md) gives the
+same 121/162 on CPU and GPU. CPU executes the scalar Warp
+loop 44 times faster. On GPU the sampled peak process use
+is 160 MiB and peak temperature 58 °C. All 40 reduced
+1.07 N cases miss. In the matched subset making only the
+slide compliant in the friction equation recovers all 20.
+Carry both slide endpoints to the 64 mm cloth trials.
+The [passive test](hardware/slide.md) predicts 0 versus
+1.54 mm at 5°. No measured slide motion. Keep the
+[fit strip](hardware/cad/strip.md) as the first print.
+
+F39x has 46/756 misses at free clearance. Finish the
+fitted sweep and compare the 192 interior cases. F38v
+and F38y now have complete vacuum series. F38z resumes
+after 32 completed transfers. The 64 mm hand is still
+an engineering candidate at an estimated $2,693.06.
+No product selection or powered test.
+
+34,605 indexed attempts including one interrupted GPU
+motion. Reviewed three figures. 369 CPU tests passed,
+34 isolated tests passed after an interrupted first
+invocation. Actual and peak 10.948 GB, projected
+13.123 GB, normal room 69.052 GB, soft room 89.052 GB.
+Drive free 304.371 GB. .local 10.025 GB, .venv 0.456 GB,
+evidence 0.335 GB and Git 0.101 GB. No cleanup. The next
+dense pressure batch reserves 2.051 GB. The active
+plate batch reserves 0.053 GB.
