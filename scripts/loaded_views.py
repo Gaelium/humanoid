@@ -19,8 +19,16 @@ RIM=(("reachrack",33,"Assisted unload / aim 24 mm / M6",(69.50,)),
      ("rimtarget",1,"Assisted unload / aim 28 mm / M6",(69.50,)))
 
 
+DRIFT=(("wirerack",3,"Assisted load / M6 / 4 kHz",(75.,80.50)),
+       ("wirefine",39,"Assisted load / M6 / 8 kHz",(75.,80.50)),
+       ("rimdrift",8,"Unload / M6 / ideal communication",(68.30,68.35,69.65)),
+       ("wirerack",35,"Unload / M6 / three buses",(68.30,68.35,69.65)))
+
+SETS={"loadedfilm":SHOTS,"targetfilm":RIM,"driftfilm":DRIFT}
+
+
 def prepare(c,title):
-    assert c["mode"] in ("E","A") and c["series"]["plant"]=="m6"
+    assert c["mode"] in ("M","E","A") and c["series"]["plant"]=="m6"
     return dict(c,drive_view=True,start_label=title)
 
 
@@ -30,12 +38,17 @@ def select(shots=SHOTS):
 
 
 def validate(views,lookup,media=False,batch="loadedfilm"):
-    shots={"loadedfilm":SHOTS,"targetfilm":RIM}[batch]
+    shots=SETS[batch]
     assert len(views)==len(shots)
     for i,(item,(name,idx,title,times)) in enumerate(zip(views,shots,strict=True)):
         a,b=lookup[item["id"]],lookup[item["source"]]
         assert (a["batch"],a["case"],b["batch"],b["case"])==(batch,i,name,idx)
-        assert b["mode"]==("A" if batch=="targetfilm" else "E")
+        expected={"loadedfilm":"E","targetfilm":"A","driftfilm":"M" if i<2 else "A"}
+        assert b["mode"]==expected[batch]
+        if batch=="driftfilm":
+            assert b["initial"]["matched_case"]==(111 if i<2 else 143)
+            assert b["events"]==(["slip"] if i in (1,2) else [])
+            assert times[0]-.05<b.get("event_s",{}).get("slip",times[0])<=times[0]
         assert exact_case(a)==prepare(exact_case(b),title)
         assert all(a[k]==b[k] for k in ("events","event_s","outcome","metrics","assets_sha256"))
         assert item["outcome"]==a["outcome"] and not item["replay"] and item["fps"]==20
@@ -64,7 +77,7 @@ def validate(views,lookup,media=False,batch="loadedfilm"):
 
 
 def inspect(batch="loadedfilm"):
-    shots={"loadedfilm":SHOTS,"targetfilm":RIM}[batch]
+    shots=SETS[batch]
     g=groups(" ".join(sorted({batch,*(q[0] for q in shots)})))
     views=[]
     for i,(name,idx,title,times) in enumerate(shots):
@@ -76,7 +89,11 @@ def inspect(batch="loadedfilm"):
 
 if __name__=="__main__":
     with Budget().reserve(3_000_000):
-        if sys.argv[1:]==["inspect"]:
+        if sys.argv[1:]==["drift","inspect"]:
+            inspect("driftfilm")
+        elif sys.argv[1:]==["drift"]:
+            store("driftfilm",select(DRIFT))
+        elif sys.argv[1:]==["inspect"]:
             inspect()
         elif sys.argv[1:]==["rim","inspect"]:
             inspect("targetfilm")

@@ -909,3 +909,19 @@ history and an earlier wrist.
 - Rechecked facefilm 0 at 5.35 s for the scene and grip
   location. It shows faceaudit 1 at 10 mm. No 5 mm stop
   footage. Show the time-resolved plot for that event.
+
+## F38h–i · 2026-12-13 UTC
+
+- [Delayed matrix](serial.md), [task margins](figures/serial.svg)
+  and [all 320 pairs](serial.csv) use `python -m scripts.serial_report`.
+  Each row includes unique IDs, original ID, ordinal, delay,
+  paired change and all drive flags. The 14 earlier three-bus
+  starts are reused once in the 240. The 80 finer M repeats
+  introduce one slip in wirefine 39 against wirerack 3.
+- [Plate drift](creep.md), [figure](figures/creep.svg)
+  and [45 contact comparisons](creep.csv) use
+  `python -m scripts.creep_report`. Rimdrift 8 and 11 are
+  the two failures. Each run records a 100 ms time series
+  and exact 5 ms peak. Rechecked the older passing full-face
+  view in targetfilm 1 at 69.50 s against the trace. Four
+  new drift recordings planned. Keep these separate.

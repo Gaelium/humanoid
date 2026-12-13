@@ -5973,3 +5973,16 @@ at each grid, leaves ≤8 mm drift and passes every gate.
 Do not pick a communication scheme by whichever contact
 trajectory happened to slip less. Continue investigating
 the mechanical grip when sensitivity persists.
+
+#### F38h–i footage · 2026-12-13 UTC
+
+Preserve all four members of the matched pairs that
+changed a slip flag. Use case 111 at both grids with
+wire timing, case 143 with the F38i observer on the original
+command and its F38h three-bus match. No camera result from
+these repeats enters the counts. Keep their original modes,
+all metrics, events, assets, simulated clocks and setup.
+Use the two views, in-frame drive measurements, real-time
+20 Hz render and trace. Require exact repeated outcomes,
+times and measurements and review the nearest frame at or
+after each lost retention flag plus the end of carry.

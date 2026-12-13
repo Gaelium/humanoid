@@ -165,6 +165,10 @@ def verify(media=False, tracked=False):
     if path.exists() and included(path):
         from scripts.loaded_views import validate
         validate(json.loads(path.read_text()),all_rows,media=media,batch="targetfilm")
+    path=root/"driftfilm.json"
+    if path.exists() and included(path):
+        from scripts.loaded_views import validate
+        validate(json.loads(path.read_text()),all_rows,media=media,batch="driftfilm")
     path=root/"facefilm.json"
     if path.exists() and included(path):
         from scripts.face_views import validate
@@ -263,6 +267,12 @@ def verify(media=False, tracked=False):
         rows,triples=results(completed(INPUTS))
         check_table("repeat",rows)
         check_table("repeat_sets",triples)
+    if (root/"creep.csv").exists() and included(root/"creep.csv"):
+        from scripts.creep_report import results,INPUTS
+        check_table("creep",results(completed(INPUTS)))
+    if (root/"serial.csv").exists() and included(root/"serial.csv"):
+        from scripts.serial_report import results,INPUTS
+        check_table("serial",results(completed(INPUTS)))
     if (root/"edge.csv").exists() and included(root/"edge.csv"):
         from scripts.edge_report import results,INPUTS
         events,intervals=results(completed(INPUTS))

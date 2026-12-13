@@ -895,3 +895,20 @@ potential in the membrane and bending terms
 and estimate work on each incident contact patch. The
 observation is insufficient to distinguish real local
 release from a numerical artifact.
+
+### F38h–i · a moving rim despite adequate drive margin
+
+The [three-bus comparison](../evidence/serial.md)
+recovers the previous unload failure and gives 240/240
+under the original 4 kHz grid with revised valve timing.
+At 8 kHz one known-state load slips 10.90 mm in 80 trials.
+All drive checks pass. Under the earlier commands, a
+[separate unload study](../evidence/creep.md) finds that
+the vertical component of pointwise integrated tangential
+motion follows vertical wrist drift within 0.221 mm at
+each trial's peak. Force-weighted path length continues
+to grow during seating, as net drift decreases. A result
+based on final pose alone would be misleading. Full width
+helps on this one setup. Test a longer bearing patch and
+loaded clearances and retain the alternative explanations
+of torsional contact, feedback phase and regularization.

@@ -349,3 +349,15 @@ on vertex 195 in both time resolutions of the same
 unassisted spread. The four repeats isolate a speed guard
 within numerical simulation. No completion, hand recovery
 or real fabric damage can be inferred.
+
+### F38h–i · 2026-12-13 UTC
+
+[Three-bus timing](../evidence/serial.md) passed 240/240
+assisted development commands across all modes at 4 kHz,
+then 79/80 M repeats at 8 kHz. Case 111 failed plate
+retention. [Unload contacts](../evidence/creep.md)
+give 43/45 on one reused setup with original timing,
+including two large real displacements within simulation.
+Qualification remains open at both steps. Sink cases
+still require a fixed brush and rail insert. Timing
+and wet material properties require measurements.

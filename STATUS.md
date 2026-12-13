@@ -1434,3 +1434,27 @@ normal room 70.285 GB, soft room 90.285 GB. Drive free
 0.177 GB, Git 0.038 GB. No cleanup. The two additional
 GPU region checks reserve 2.051 GB after the current
 cloth sequence.
+
+## F38h–i · 2026-12-13 UTC
+
+[Delayed commands](evidence/serial.md) pass 240/240
+assisted starts at 4 kHz. At 8 kHz one of 80 M commands
+fails wet plate retention at 10.90 mm even with all
+drive limits satisfied. [Unload observer](evidence/creep.md)
+finds two losses in 45 variants before bus delay. Both
+lose real tangential distance in simulation. The lowered
+offset misses the development target. Compare a larger
+load-bearing patch, retaining the narrow tip and full-width
+options. Keep the provisional hand unchanged. Reviewed
+both plots and targetfilm 1 at 69.50 s. Resume F38k
+after six interrupted cases. Resumed F38j after the tool
+workers stopped with 88 complete. The first full CAD build
+verified all 12 STLs, 41 assembly solids and the three
+poses. Check replication and the effect on motion.
+
+23,613 indexed attempts. 279 CPU and 29 isolated tests
+passed. Actual and peak 9.729 GB, projected 11.835 GB.
+Normal room 70.271 GB and soft room 90.271 GB. Drive
+free 305.645 GB. .local 9.034 GB, .venv 0.456 GB,
+evidence 0.180 GB and Git 0.039 GB. No cleanup.
+The next four paired recordings reserve 0.511 GB.

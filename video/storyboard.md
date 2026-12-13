@@ -1244,3 +1244,25 @@ load and unload at both integration rates. Mark the
 8 mm development target and 10 mm stop. Use the same
 vertical scale. Separate delayed feedback from any
 later change in physical grip geometry.
+
+### F38h and F38i · planned retention pairs
+
+Show assisted load 111 in M at 4 and 8 kHz. Stop at 75.00 s
+and revisit both at 80.50 s. Mark the 10 mm peak drift
+gate. Show assisted unload 143 in A before and after bus
+scheduling at 68.30, 68.35 and 69.65 s. Label these two
+conditions “ideal communication” and “three buses”.
+Stay on the placement and withdrawal. Include the original
+events even when drift reverses at the tray. Preserve
+the uninterrupted recordings and their 20 Hz traces.
+
+### F38h–i · available plots
+
+Use [the timing plot](../evidence/figures/serial.svg)
+and [the contact trace](../evidence/figures/creep.svg).
+Narration — “The plate ended up in place. On the way
+it moved more than a centimetre in the grip, then slid
+back as it seated.” Rechecked targetfilm 1 at 69.50 s
+for the older full-width reference. Both contacts are
+open and recorded peak drift is 1.19 mm. Use the new
+matched footage for the clock comparison.

@@ -502,3 +502,19 @@ conversion from the material. Resolve what the loaded
 interpolated region does before declaring a real snap.
 A vertex without direct contact can feel a force from
 the adjacent loaded midpoint.
+
+### F38h–i · width at the wet rim
+
+The [three-bus trials](../evidence/serial.md) leave
+one known-state plate load outside 10 mm at the finer
+step. The [unload observer](../evidence/creep.md) finds
+10.31 mm signed vertical contact travel on a different
+failed grip with the earlier bus model. All fifteen full
+M6 comparisons under these unload variations have less
+than 1.38 mm drift. Contact span drops with slip on the
+14 mm projection. Avoid simply shifting the wrist, which
+reduces clearance. Compare width in the loaded region,
+accounting for available tray depth and the ordinary
+surface requirement. Keep the narrow leading portion as
+a control. Retain 28 mm for comparison. Test both delays
+independently before assigning cause.
