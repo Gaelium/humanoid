@@ -674,3 +674,15 @@ The 44 mm nose itself carried zero impulse on all
 plate tangent. Identical dimensions now reach the
 cloth contact, signed distance, crossing monitor and
 video model. No revised-width acquisition result yet.
+
+### F38r · release a supported tool
+
+Keep the 36 N lower request and the 31.5 N ceiling. During
+the final stationary pause, ramp only upper demand down to
+24 N. Eight [paired traces](../evidence/parkload.md) give
+25.99–26.50 N of actual spring force immediately before the
+scheduled opening. The earlier command kept over 32 N.
+All 192 broader simulations retain at least 23.95 N on each
+upper contact to rounding. Check dimensions, trigger force
+and travel before accepting the command. Do not reduce grip
+while moving on the strength of a supported release.

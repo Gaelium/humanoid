@@ -351,6 +351,16 @@ def verify(media=False, tracked=False):
         observed=completed(marker_load_report.INPUTS)
         check_table("marker_load",marker_load_report.results(observed))
         assert (root/"marker_load.md").read_text()==marker_load_report.report(observed)
+    if (root/"parkload.csv").exists() and included(root/"parkload.csv"):
+        from scripts import park_report,switch_views,switch_cut
+        parked=completed(park_report.INPUTS)
+        parked_trials,parked_runs=park_report.results(parked)
+        check_table("parkload",parked_trials)
+        check_table("parkall",parked_runs)
+        assert (root/"parkload.md").read_text()==park_report.report(parked)
+        assert included(root/"switchfilm.json") and included(root/"switch_cut.json")
+        switch_views.inspect(parked,media=media)
+        switch_cut.verify(json.loads((root/"switch_cut.json").read_text()),media)
     if (root/"release_grid.csv").exists() and included(root/"release_grid.csv"):
         from scripts import release_grid
         grid=completed(release_grid.INPUTS)

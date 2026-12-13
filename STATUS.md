@@ -1737,3 +1737,24 @@ projected 12.454 GB, normal room 69.704 GB, soft room
 0.456 GB, evidence 0.235 GB, Git 0.066 GB. No cleanup.
 Reserve 2.051 GB for ten dense pressure runs and 0.052 GB
 for the next rigid screening set.
+
+## 2026-12-13 UTC · assisted release under lower final load
+
+[F38r](evidence/parkload.md) reduces only the supported upper
+request. The 24 N hold met all 192 ordinary and reserve
+checks with 1.402 mm worst switch travel. One pair worsened
+by 0.019 mm. Continue through the structured handle errors.
+[F38t](video/switch.md) preserves the 8 kHz diagnostic sample
+at −400 through +795 ms on both grips. Both uncut takes and
+the two close views reproduce their source results. Verified
+the 700-frame edit, both guard frames and the plot. The
+simulated trigger still needs a measured displacement curve.
+
+27,494 indexed attempts including 24 interruptions, 24 traces,
+192 broader checks and four illustrative recordings added here.
+342 CPU and 30 isolated tests passed. Actual and peak 10.322 GB,
+projected 12.476 GB, normal room 69.678 GB, soft room 89.678 GB.
+Drive free 305.018 GB. .local 9.529 GB, .venv 0.456 GB,
+evidence 0.243 GB, Git 0.069 GB. No cleanup. Reserve 2.051 GB
+for the next CUDA group and 0.063 GB for a stop regression.
+Pin bench analysis, plate width and cloth runs continue.

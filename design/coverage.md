@@ -441,3 +441,9 @@ pairs at the 10 mm projection. [F36u](../evidence/flatrule.md)
 checks static integration with no motion. Two of 17 rules
 clear all tested offsets. Repeat with dynamic cloth before
 ranking nose widths or grip strength.
+
+[F38r](../evidence/parkload.md) retains rail and heel assistance.
+The 24 N upper hold clears 64 M, 64 E and 64 A repeats with
+a 1.60 mm switch limit. [F38t](../video/switch.md) adds four
+illustrative repeats. Neither counts as a new home or a measured
+vacuum. Carry the switch dimensions as open uncertainties.

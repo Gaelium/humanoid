@@ -1641,3 +1641,11 @@ the handle. Show the tolerance table. Flag any failure
 before the closing hold at its actual time. An abort
 without a guard sample cannot illustrate normal release.
 Keep this a range study on a simulated switch.
+
+### F38t · recorded cut
+
+[Switch comparison](switch.md) runs for 35 s. At 16.7 s
+show 1.609 and 1.398 mm side by side. Use the intermediate
+sample for the decision. Both triggers finish at zero.
+The close views and both full takes reproduce their source
+metrics. Show the rail and heel at normal speed.

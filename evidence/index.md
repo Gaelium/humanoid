@@ -1141,3 +1141,13 @@ New heelspan 16 and 26 are the two retention failures.
 Compare the 10 mm version in 17 and 27 to their coarse-clock
 matches 1 and 11. Earlyrack supplies the 32 matching mechanical
 references with full and 14 mm pads. No new camera record.
+
+### F38r and t · supported release
+
+[Report](parkload.md), [pairs](parkload.csv), [regression](parkall.csv),
+[figure](figures/parkload.svg), [four takes](switchfilm.json),
+[cut](switch_cut.json), [shot log and replay](../video/switch.md)
+and [analysis](../scripts/park_report.py). Parkload 4 and 12
+supply E 196. Parkall 150 is the highest revised reading.
+Keep the 24 interrupted attempts apart from the 192 completed
+returns. All media remain local.

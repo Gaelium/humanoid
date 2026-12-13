@@ -1,0 +1,98 @@
+{
+  "close_frame": 220,
+  "context_s": [
+    [
+      33.65,
+      39.65
+    ],
+    [
+      40.9,
+      44.9
+    ]
+  ],
+  "end_card_frame": 600,
+  "extra_frames": 60,
+  "file": ".local/switch.mp4",
+  "fps": 20,
+  "frames": 700,
+  "guard_frame": 334,
+  "guard_s": 16.7,
+  "intro": [
+    "Release the vacuum switch",
+    "The stick is back at the rail. Watch the yellow switch under the upper hand. The lower hand keeps the same load. Both hands open on the original schedule.",
+    "Assisted return    /    E 196    /    MuJoCo at 8 kHz"
+  ],
+  "outro": [
+    "Test the grip before release",
+    "Both runs clear the operating check. Only the lighter hold clears the 1.60 mm development limit here. Both readings reach zero at the end.",
+    "Simulated switch and support    /    No household fit measurement"
+  ],
+  "resume_frame": 520,
+  "seconds": 35.0,
+  "sha256": "b595f92909f28f87fb872fe82c6a2f9e81f255cc2a13dd3579dcc7f8a3bab9b1",
+  "sources": [
+    {
+      "file": ".local/clips/switchfilm-0000.mp4",
+      "fps": 20,
+      "frames": 240,
+      "guard_frame": 114,
+      "guard_video_s": 5.7,
+      "id": "switchfilm-0000-a1f17d50",
+      "outcome": "pass",
+      "parked_N": 36,
+      "release_s": 40.06,
+      "renderer": "NVIDIA GeForce RTX 4070 Laptop GPU/PCIe/SSE2",
+      "replay": false,
+      "residual_mm": 1.609362,
+      "seconds": 12.0,
+      "sha256": "7cd4c6e08e015f372a5d35bff443141d2d488969bfa94c39993e1e12ac06bf22",
+      "slow": 10,
+      "source": "parkload-0004-80880359",
+      "trace": ".local/clips/switchfilm-0000.csv",
+      "trace_sha256": "cc00716d9776ca1cb387a07191e097879aea217eeb02bba7f3536572c27851dc",
+      "view": "detail"
+    },
+    {
+      "file": ".local/clips/switchfilm-0001.mp4",
+      "fps": 20,
+      "frames": 240,
+      "guard_frame": 114,
+      "guard_video_s": 5.7,
+      "id": "switchfilm-0001-c02c064d",
+      "outcome": "pass",
+      "parked_N": 24,
+      "release_s": 40.06,
+      "renderer": "NVIDIA GeForce RTX 4070 Laptop GPU/PCIe/SSE2",
+      "replay": false,
+      "residual_mm": 1.398456,
+      "seconds": 12.0,
+      "sha256": "f92d7184ba149467a840526c6b057c9431c40d46dcd3c05dbbaf4926c89b9e34",
+      "slow": 10,
+      "source": "parkload-0012-92ef9c68",
+      "trace": ".local/clips/switchfilm-0001.csv",
+      "trace_sha256": "0bb1c244416f3953276ee8e983925d2bca2579f27afabec6e0d1721c7bd70ee8",
+      "view": "detail"
+    },
+    {
+      "file": ".local/clips/switchfilm-0003.mp4",
+      "fps": 20,
+      "frames": 983,
+      "guard_frame": null,
+      "guard_video_s": null,
+      "id": "switchfilm-0003-772b10c9",
+      "outcome": "pass",
+      "parked_N": 24,
+      "release_s": 40.06,
+      "renderer": "NVIDIA GeForce RTX 4070 Laptop GPU/PCIe/SSE2",
+      "replay": false,
+      "residual_mm": 1.398456,
+      "seconds": 49.15,
+      "sha256": "5aab775b7d100adb882c6c5a9e00522c5b7164dea27fe4859e2bee0f0d76d33a",
+      "slow": 1,
+      "source": "parkload-0012-92ef9c68",
+      "trace": ".local/clips/switchfilm-0003.csv",
+      "trace_sha256": "3ae9cd06d8af57c679b33cad360bd5358041962c4c0892b689a01ea6a136132b",
+      "view": "full"
+    }
+  ]
+}

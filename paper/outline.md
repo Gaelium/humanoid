@@ -1092,3 +1092,15 @@ dynamic cost and effect on moving material. Keep this
 test separate from [shorter wet transfer tips](../evidence/heelspan.md).
 The shortest projection tested there stays within 8 mm in
 every run but misses agreement in two of eight clock pairs.
+
+### F38r and t · separate parked load from release timing
+
+Eight observed vacuum returns retained a 25 ms delay on the
+first opening request. Decreasing only the final parked upper
+request from 36 N to 24 N brought first sampled spring reversal
+forward from 195–197.5 to 182.5–185 ms. Peak switch travel at
+the guard fell from 1.609 to 1.402 mm. All 192 subsequent
+[assisted checks](../evidence/parkload.md) met the 1.60 mm
+limit. One paired result rose 0.019 mm. The maximum difference
+across the two rates was 0.070 mm. Reserve an independent
+hardware check of force, hysteresis and button geometry.
