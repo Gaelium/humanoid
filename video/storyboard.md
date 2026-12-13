@@ -1764,3 +1764,11 @@ Match the same camera on the two friction endpoints during
 both loose drops, edge and center folds and stack retreat.
 Keep transport from hiding acquisition failures. Label
 separate starts, guided wrists, mesh and dry law.
+
+### F39v · swap the rate pairing
+
+Display the 22 N limit and the three reactions at +25 µm.
+Show the same 23-count readout across the three. Pair one
+higher-rate spring with one lower-rate spring on each side
+in turn, labeling the measured rate assumption and new
+selected stop subset.

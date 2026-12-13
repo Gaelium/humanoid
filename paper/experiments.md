@@ -7427,3 +7427,29 @@ triangle penetration checks and repeat credible outcomes
 at higher resolution. No stack of two initially flat pieces
 counts toward a continuous fold-to-stack task. All motions
 use guided wrists on ordinary continuous support.
+
+### F39v · 2026-12-13 UTC · pair springs from opposite measured rate groups
+
+F39u #393 exceeds the 22 N operating boundary with both
+rates at +5%, the largest pin radii, earlier shoulders
+and 35 µm gaps. All three final codes are 23. Test a
+passive assembly change. Preserve all earlier configurations.
+Keep the measured gap rule, Early inverse, 100 µm scale,
+friction, commands and shifts. Use primary −5% with
+secondary +5%, then primary +5% with secondary −5%.
+No finer rate tolerance, added control or new spring.
+
+Within each rate pair reuse the centered F39t group of
+512, comprising 64 remaining error combinations for each
+of four requests and two motor models. Select both mean
+force extrema in each of the eight groups as in F39u.
+Test all 32 selected inputs over the same nine shifts,
+two clocks and three timing conditions (864 motions).
+Require unchanged repeated measurements after removing
+the 40 count observer, and all F39u limits without
+exception. Compare the minimum margin, clock and slot
+changes for each set of 16. If both sets pass, retain
+both for a broader check of intermediate spring rates
+and additional geometries. This is an endpoint screen.
+Slopes near nominal, coil supply and measurement cost
+remain open. Do not discard the original failed trial.
