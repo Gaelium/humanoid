@@ -7846,3 +7846,36 @@ common revision with the old results still visible.
 A failed exact replay on the same source means retain
 comparisons only as diagnostics. Keep the new controls
 out of all original task denominators.
+
+### F40b · 2026-12-13 UTC · carry the enlarged guard through the other chores
+
+Extend F38z beyond the plate trials without modifying
+an earlier scene, palm pose, gain, force target, drive,
+timing or tolerance. F41a changes modeled carrier mass
+by 0.1084 g. Keep the earlier fixed tensors here to match
+F38z and F40a. Repeat all 96 vacuum returns, 48 Swiffer
+and counter cases, 16 prepared washes and 39 additional
+switch cases from F38v and F38y. Add the missing 8 kHz
+tracking and registration controls for Swiffer, counter
+and wash (32). Expand the resulting 231 base motions
+with full wrap assembly masses, then masses plus the
+guard, then guard plus the unknown mass allowances.
+The original comparison uses the old estimate on the
+same inputs. This adds 725 motions in total.
+
+Keep the separate registered button panel including
+the 16 kHz cases. Use the same unassisted, assisted and
+limited-registration labels. Keep the original gates,
+8 mm grip drift where applicable, 36 N spring and
+40 mm/s jaw limits. Also check the prior 1.60 mm and
+36 mm/s vacuum reserves and the tighter 1.50 mm switch
+test. Check drift differences within 1 mm at 4 and
+8 kHz. Report the 16 kHz residual for each of the three
+worst switch settings. Report any new detection, support,
+transfer, pressure, stroke, coverage or release failure
+on its first appearance. No retries or interventions.
+Keep fixed implement washing as the assisted comparison.
+Retain failures even if a heavier guard later passes.
+Check identical geometry across mass changes and
+identical controller parameters at compilation. Verify
+the changed guide envelope in each task builder.

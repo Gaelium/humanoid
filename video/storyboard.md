@@ -1921,3 +1921,12 @@ separate same-revision replay check. Show both the
 0.1 mN material tagging cutoff and the effective pressure
 threshold before comparing surviving patches. Label all
 cross-revision results explicitly.
+
+### F40b · from the bare bracket to the full enclosure
+
+Show housing changes from the side, with the old guide
+edge, new leading edge and mass allowances labeled. Align
+the switch release, counter corner, floor transition
+and sink retreat on the original and revised motions.
+Compare wrist moments, grip and switch margins separately.
+Keep support and the stationary brush visible.
