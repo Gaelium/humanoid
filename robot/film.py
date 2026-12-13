@@ -121,6 +121,12 @@ class Capture:
             info += "    /    " + {"drive":"Two hands + base", "two":"Two hands", "one":"One hand"}[c["strategy"]]
             info += "    /    " + ("Linked jaws" if c.get("linked") else "Independent jaws")
         status = c.get("start_label", "Prepared start")
+        if c.get("model")=="home_transfer":
+            shape={"":"R8","ab":"R2","a":"R2 + R8"}.get(c.get("short_end",""),"pair")
+            info+=f"    /    {shape}"
+            if c.get("landing"):
+                info+="    /    "+("Wrist feedback" if c["landing"]=="wrist" else "Staged")
+            status="Empty hands  /  "+c["cell"].capitalize()+"  /  Known scene"
         if c.get("switch_view"):
             status=f"Rail and heel   /   {c['park_request']} N parked   /   8 kHz"
         elif "heel_gap" in c and c.get("rail"):

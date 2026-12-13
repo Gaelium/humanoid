@@ -9795,3 +9795,15 @@ both modes at half step (`landclock`) and on the same eight G5e
 varied M starts (`landrooms`). These are development comparisons.
 Measure peak and phase, duration of excess, slide and release.
 Neither a force limit for tableware nor a breakage model is known.
+
+### G5 recorded controls
+
+Re-execute three nominal spoon E cases in order (R8 scoop, R2 scoop,
+R2 stem), four R2 bowl E cases (deep along the wall, shallow, staged,
+wrist), the R2 wrist plate E and the failed varied-item M plate.
+Check identity of the complete program inputs, original events,
+states and scores. In the audited runs show maximum excess to date,
+not the 20 Hz sample peak. Include wrist unloading and applied common
+height correction in the local traces where available. None of these
+recordings contributes another start. Plot paired spoon drift and
+the range of peak support loads at each dish stage.

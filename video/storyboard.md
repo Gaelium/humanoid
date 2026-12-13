@@ -2466,3 +2466,10 @@ The 2,626 frames at 20 Hz are six complete attempts, each with a
 separate start. Hold on the 12.46 mm margin after the attempted
 shelf workaround. Overlay the support and arm geometry. Include the
 manual pair and its test cost with an untested label.
+
+G5 endfilm uses nine uncut repeats at 20 Hz. Compare R8 and R2
+on the scoop before showing the R2 handle. Interleave the E bowl
+reaches by depth and the two final descent policies with the same
+views. Leave the entire E plate contact on screen including any
+brief load exceedance. End with the M collision on the variant plate.
+The displayed excess is the peak of the 200 Hz audit as of each frame.

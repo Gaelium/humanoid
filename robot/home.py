@@ -222,8 +222,15 @@ def film(capture,task,t,values,phase):
         first=("Worktop load","load_N","N",18)
     values.update(phase=phase,article=task.k,stroke_mm=task.travel*1000,
                   item_x=task.item.xpos[0],item_y=task.item.xpos[1],item_z=task.item.xpos[2])
+    effort=("Wrist load","wrist_Nm","Nm",None)
+    if task.audit is not None:
+        values["excess_N"]=max(0.,values["load_N"]-9.81*d["dims"][3])
+        values["peak_excess_N"]=task.audit["peak_N"]
+        effort=("Peak excess","peak_excess_N","N",10)
+        if task.plan.c.get("landing"):
+            first=("Z trim","z_trim_mm","mm",None)
     capture.frame(task.m,task.v,t,values,cams,[first,("Grip drift","drift_mm","mm",8),
-                  ("Wrist load","wrist_Nm","Nm",None),("Tip margin","tip_mm","mm",-30)],phase)
+                  effort,("Tip margin","tip_mm","mm",-30)],phase)
 
 
 class Regulator:
@@ -305,6 +312,9 @@ def solve(c,row,capture=None):
         pairs=mon.sample(t,sample*dt,task.allowed)
         values=task.sample(t,sample*dt,phase,closed,pairs)
         if capture and t+1e-7>=frames/capture.fps:
+            if landing:
+                values["z_trim_mm"]=1000.*landing.offset*max(0.,min(1.,(landing.release+.60-t)/.60))
+                values["unloaded_N"]=landing.force
             film(capture,task,t,values,phase)
             frames+=1
     if pressure:

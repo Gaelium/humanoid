@@ -12,7 +12,8 @@ from robot.run import exact_case
 from scripts.challenges import store
 from scripts.cloth_report import groups
 
-INPUTS={"homefilm":"homeexec","trayfilm":"kitchen trayclear traytip","routefilm":"roomroute"}
+INPUTS={"homefilm":"homeexec","trayfilm":"kitchen trayclear traytip","routefilm":"roomroute",
+        "endfilm":"stowroute shortstow rimreach rimpath lipstart landseat landrooms"}
 
 
 def selected(name,g):
@@ -28,6 +29,13 @@ def selected(name,g):
         z=g["roomroute"]
         assert [z[i]["initial"]["task"] for i in (22,34,36)]==["block","cupboard","shelf"]
         return [z[i+j] for i in (22,34,36) for j in (0,60)]
+    if name=="endfilm":
+        # E comparison at the same stem and scoop, bowl and plate. Keep the novel plate failure.
+        spoon=[g[b][i] for b,i in (("stowroute",19),("shortstow",19),("rimreach",11))]
+        bowl=[g[b][i] for b,i in (("rimpath",15),("lipstart",7),("landseat",10),("landseat",11))]
+        assert all(r["mode"]=="E" and r["initial"]["task"]=="spoon" for r in spoon)
+        assert all(r["mode"]=="E" and r["initial"]["task"]=="bowl" for r in bowl)
+        return [*spoon,*bowl,g["landseat"][15],g["landrooms"][5]]
     raise ValueError(name)
 
 
