@@ -314,6 +314,16 @@ def verify(media=False, tracked=False):
         with path.open() as f:
             assert list(csv.DictReader(f))==[{k:str(v) if v is not None else "" for k,v in r.items()}
                                             for r in expected],name
+    if (root/"home.csv").exists() and included(root/"home.csv"):
+        from scripts import home_report,home_film
+        panels=completed(home_report.INPUTS)
+        tables=home_report.results(panels)
+        for name,rows in zip(home_report.TABLES,tables,strict=True):
+            check_table(name,rows)
+        assert (root/"home.md").read_text()==home_report.report(panels,tables)
+        for name,names in home_film.INPUTS.items():
+            if (root/(name+".json")).exists() and included(root/(name+".json")):
+                home_film.inspect(name,completed(names+" "+name),media)
     if (root/"houseguard.csv").exists() and included(root/"houseguard.csv"):
         from scripts import house_report
         panels=completed(house_report.INPUTS)

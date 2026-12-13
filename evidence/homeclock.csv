@@ -1,0 +1,16 @@
+task,lower,higher,flags_match,drift_change_mm,position_change_mm,yaw_error_change_deg,opening_change,pass_at_both,consistent
+cup,homeclock-0000-e80630e1,homeclock-0015-691d882e,True,0.0009,0.00525,0.00358,0.0,True,True
+mug,homeclock-0001-b82c435a,homeclock-0016-d45f1f8f,True,0.00594,0.01742,0.00135,0.0,True,True
+bowl,homeclock-0002-1f89c42d,homeclock-0017-513b8c4e,True,0.02881,0.01889,0.01333,0.0,False,True
+plate,homeclock-0003-a2fb7f27,homeclock-0018-c3717597,True,1.89018,2.69867,0.10808,0.0,False,False
+spoon,homeclock-0004-a30a5d4a,homeclock-0019-1af53aa5,True,0.02059,0.01228,0.00923,0.0,False,True
+block,homeclock-0005-ffb2ae31,homeclock-0020-0f5ea6a9,True,0.00098,0.0083,0.0016,0.0,True,True
+scrubber,homeclock-0006-ae2a3445,homeclock-0021-a90d9c56,True,0.01809,0.02585,0.00053,0.0,False,True
+drawer,homeclock-0007-30e8c531,homeclock-0022-e04400b5,True,0.00093,0.00118,0.0,0.00118,True,True
+cupboard,homeclock-0008-b2950fba,homeclock-0023-f0c9278d,True,0.00213,0.00256,0.00046,0.00046,True,True
+shelf,homeclock-0009-ceed27ca,homeclock-0024-e2fef88a,True,1e-05,0.00145,0.00053,0.0,True,True
+handoff,homeexec-0000-5b7911dc,homeexec-0001-a39dced6,True,0.00194,0.00466,5e-05,0.0,True,True
+bin,homeclock-0011-2b66f875,homeclock-0026-896730e1,True,0.00013,0.00189,3e-05,0.0,True,True
+sink,homeclock-0012-199a2b54,homeclock-0027-d71d5da9,True,0.00595,0.01046,0.0033,0.0,True,True
+rack,homeclock-0013-eac73d55,homeclock-0028-4e1227a1,True,0.00574,0.00665,0.00036,0.0,True,True
+palmbrush,homeclock-0014-627e3f57,homeclock-0029-19767667,True,0.00397,0.00308,0.00068,0.0,True,True
