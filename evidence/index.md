@@ -1342,3 +1342,9 @@ and the independent render check.
 comparisons](platemodes.csv), [15 rejected cycles](platefails.csv)
 and [figure](figures/plateguard.svg). Rebuild using the
 [report script](../scripts/clear_report.py).
+
+[Panel openings and timing](stitch.md) includes a
+[pattern view](figures/stitch.svg), [edge inventory](openings.csv),
+[seam probes](threadloads.csv) and [command checks](hemlift.csv).
+[Implementation](../robot/stitches.py) and
+[report](../scripts/stitch_report.py). CPU checks only.

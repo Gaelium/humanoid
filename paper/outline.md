@@ -1351,3 +1351,12 @@ preserve relative layer motion and score sleeves and
 legs individually. Geometry is deliberately simple.
 Synthetic stitched garments are distinct from measured
 cloth coupons and held-out real garments.
+
+#### Can a housing correction carry the original load?
+
+F40e–f separates a new clearance estimate from internal
+fit, bearing reactions and bracket compliance. Keep
+old motion and housing as separate controls. State the
+bracket thickness and measured or assumed stiffness
+with each clearance result. Report the same 36 N drive
+with two possible load locations and two support models.

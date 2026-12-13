@@ -8354,3 +8354,67 @@ Keep every other input and all F43b tests. A rejected
 reference consumes no GPU simulation and cannot count
 as a pickup failure. Compare 4 early cases on the
 reference and implementation paths before interpretation.
+
+### F40e · 2026-12-13 UTC · move clearance from the front to the rear
+
+F40a recorded the worst gap in A 155, allowance at
+4 kHz. A 1.8 mm trim cannot be applied to the original
+bracket. Its rack tab spans Z = −24.2 to −21.2 mm,
+with an opposing part 180° away. At the rounded
+original closest pose alone, two boxes to X = 108.4
+and 121.4 mm at half-heights 26.4 and 23.8 give
+2.595 and 2.557 mm respectively. These figures select
+a trial, never a transfer verdict.
+
+Keep all F41b.2 dimensions, components and kinematic
+limits except the two moving stem brackets. Retain full
+tab thickness, rack and countersinks over the drive to
+X = 104.4 mm. Ramp the outer surface to 22.8 at 107.4 mm,
+leaving 1.6 mm of the 3 mm tab through X = 121.4 mm.
+Keep both end pads unchanged and preserve reach. Add two
+0.6 mm shield blanks at ±26.4 in the rear, ±23.8 in
+front, ±82 mm wide with a connecting wall at X = 107.8
+to 108.4. Model density as 1.20 g/cm³ provisionally.
+Check neutral and the original eight moving poses, the
+uncut bracket with the new shield as a negative control,
+all solid overlaps above 0.001 mm³, minimum panel gap,
+moving mass and tensor. Require 0.35 mm nominal clearance
+to either shield, with 0.15 mm left under a 0.20 mm
+inward shift. Check the physical distances to a translated
+shield as well as the nominal subtraction. Verify unchanged
+drive and guide holes, one solid per component, STEP
+import and a second local rebuild. No assumptions about
+fasteners, stiffness or splash protection from a fit pass.
+Publish the dry fit even on failure, and preserve the
+earlier housing and fits. A later active transfer requires
+a cover and stem assessment before selection.
+
+### F40f · 2026-12-13 UTC · load paths through the thinner tab
+
+Compare both original and revised brackets from their
+own STEP solids. Use a linear small-strain isotropic
+tetrahedral model with an assumed 2,000 N/mm² modulus
+and Poisson ratio 0.35. Compare equal and opposite
+36 N transverse line-of-action loads through a defined
+drive contact and the shoe. Treat X = 130 and X = 155 mm
+as separate resultant locations. Compare full bearing
+land restraint with local restraints near the four
+fastener holes on X = 118.4 mm. Include a drive-only
+control. Keep the loads distributed over finite patches,
+use consistent units, check force, moment and work
+balance, and distinguish convergence of motion from
+singular peak stresses. Validate the solver on rigid
+motion and a constant strain field first. Use three
+or more mesh pitches and at least one refinement of
+the thin section. Require relative change ≤10% on the
+last displacement pair and absolute change ≤0.025 mm.
+Keep stress ranges as diagnostics without a coupon-based
+allowable. Require the inward 0.20 mm profile case to
+leave 0.15 mm static clearance and positive margin
+under modeled outward displacement. Use 0.10 mm relative
+drive deflection as a screen against one nominal slide
+count. Check load transfer before accepting a thinner
+section. Document the minimum elastic modulus suggested
+by linear scaling at unchanged Poisson ratio. These
+hypotheses do not qualify any particular material,
+fastener, impact, layer orientation, fatigue or wet use.

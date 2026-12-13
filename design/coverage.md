@@ -15,7 +15,7 @@ screens. Repeat with a validated drive before claiming execution.
 | Swiffer retrieve, clean, manage swivel, return, release | [F10](../evidence/stand.md) retrieve and park, 10 N level or 5 N with bevel, every square step failed | [Trim and countersteer](../evidence/registration.md) | [F13a](../evidence/flooreval.md) level 95/100, lower drag on bevel 100/100, [falls](../evidence/parking.md) | none |
 | Countertop pad pickup, pressure, edges, corners, avoid objects, no spill | [F5](../evidence/counter.md) 165 mm free pad and detour, known cup position, no fluid | [F15](../evidence/kitchen.md) 100/100 | 100/100 with a 1.7 s descent | none |
 | Dishwasher open, rack out, wet load, close | [F8](../evidence/appliance.md) docked, hand-fitted sleeve, one upright disc, closed door to closed door | [F16](../evidence/kitchen.md) 100/100 | 100/100, one extra image | none |
-| Dishwasher open, unload, safe placement, close | [F8](../evidence/appliance.md) closed door to V tray and closure, one disc with manual sleeve | [F16](../evidence/kitchen.md) 100/100 | 100/100 | none |
+| Dishwasher open, unload, safe placement, close | [F8](../evidence/appliance.md) closed door to V tray and closure, one disc with manual sleeve. [F40a](../evidence/plateguard.md) rejects the wider housing | [F16](../evidence/kitchen.md) 100/100 | 100/100 | none |
 | Sink wet grasp, wash, rinse, drain, place | [F9](../evidence/sink.md) loaded rails and valve, dry placement, coverage proxies, no water | [F17c](../evidence/kitchen.md) 99/100 | 99/100, overload on 38017 | none |
 | Acquire a loose sponge, handled sponge, dish wand or bottle brush, use and return | future, [implement comparison](roadmap.md) | pending | pending | none |
 | Two arms to grasp, reorient, scrub, rinse and drain plates, cups, mugs, bowls, utensils and cookware | future, score each family and all contact surfaces separately. The rail experiment is assisted | pending | pending | none |
@@ -23,9 +23,9 @@ screens. Repeat with a validated drive before claiming execution.
 | Vary sink geometry, counter height, rack and door configuration, object dimensions and layout | future, [held-out homes](roadmap.md) separated before tuning across chores | pending | pending | none |
 | Loose unmarked coupon, continuous surface | [F22](../evidence/grip.md) 6/16 single-layer shell, 4/16 paired-layer, solver disagreement and speed limits | pending | pending | none |
 | Unassisted half-fold, flat dry rectangle | [F24a–b](../evidence/free.md) 1 basic pass in 28 settings with guided palms, 0 with stricter alignment and loaded speed | pending | pending | none |
-| Towels spread, fold, release, retreat, stack | [F6](../evidence/fold.md) one flat half-fold at three meshes, [perpendicular fold](../evidence/panel.md) 0/46, [thirds](../evidence/thirds.md) 2/8 on a selected 35-node layout, no stack | pending | pending | none |
-| T-shirts spread, sleeves, folds, stack | pending | pending | pending | none |
-| Pants spread, align legs, folds, stack | pending | pending | pending | none |
+| Towels spread, fold, release, retreat, stack | [F6](../evidence/fold.md) one flat half-fold at three meshes, [perpendicular fold](../evidence/panel.md) 0/46, [thirds](../evidence/thirds.md) 2/8 on a selected 35-node layout. [Flat-sheet stack](../evidence/stackmotor.md) tested separately | pending | pending | none |
+| T-shirts spread, sleeves, folds, stack | [F43](../evidence/stitch.md) two-panel cut and open sleeves verified, task pending | pending | pending | none |
+| Pants spread, align legs, folds, stack | [F43](../evidence/stitch.md) connected cut, two ankles and waist verified, task pending | pending | pending | none |
 | Separate and spread crumpled articles and mixed piles | pending | pending | pending | none |
 | Home navigation, storage, transitions, snag avoidance | pending | pending | pending | none |
 | Communications, overload, lift fault and protective stop | [F7](../evidence/stop.md) delay and single-brake failures remain | [Host fault gate](../evidence/link.md) tested, no MCU timing | pending | none |

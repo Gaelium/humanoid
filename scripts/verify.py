@@ -437,6 +437,13 @@ def verify(media=False, tracked=False):
         profile_values=profile_report.results(plated)
         check_table("loadprofile",profile_values)
         assert (root/"loadprofile.md").read_text()==profile_report.report(plated)
+    if (root/"threadloads.csv").exists() and included(root/"threadloads.csv"):
+        from scripts import stitch_report
+        cuts=completed(stitch_report.INPUTS)
+        summaries=stitch_report.results(cuts)
+        for name,rows in zip(stitch_report.TABLES,summaries,strict=True):
+            check_table(name,rows)
+        assert (root/"stitch.md").read_text()==stitch_report.report(cuts,summaries)
     if (root/"plateguard.csv").exists() and included(root/"plateguard.csv"):
         from scripts import clear_report
         observed=completed(clear_report.INPUTS)

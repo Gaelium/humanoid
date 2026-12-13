@@ -2074,3 +2074,16 @@ effective 3 mm layers and uncalibrated seam strength.
 F43c begin with the rejected 155 mm/s request as a
 timing plot. Show actual simulation only after the
 109 mm/s revision passes the geometric checks.
+
+F40e–f superimpose the 24.2 mm original tab on the
+23.8 mm front housing, then separate the fixed rear lip
+from the lower front cover. Show the inside of the 1.6 mm
+neck and the retained screw seats. Render any deformation
+with the exaggeration factor and fixed regions visible.
+Keep the original bracket alongside the revised shape.
+Return to the plate witness only after checking stiffness.
+
+Use the [F43 panel view](../evidence/figures/stitch.svg)
+for the rejected command. The loose cut differs only
+in the presence of seam loads. Double the pitch detail
+in the drawing before introducing refinement results.

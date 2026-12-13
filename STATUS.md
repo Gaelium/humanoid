@@ -2191,3 +2191,27 @@ projected 13.911 GB, normal and soft room 68.360 and
 0.456 GB, evidence 0.379 GB and Git 0.122 GB. No cleanup.
 Reserve 0.052 GB for the 36 handlecap cycles and keep
 the F40b and F40c jobs and GPU captures in progress.
+
+## 2026-12-13 UTC · F43a–c cut panels and 200 Hz timing
+
+[Open boundaries and load probes](evidence/stitch.md)
+give four exposed ports for the tee and three for pants
+at 5 and 10 mm pitch. Eight isolated CPU cases with
+768 prescribed responses pass. An independent group
+of 60 live CPU steps confirms force transfer and center
+of mass motion. The first 16 commands fail descent
+before dynamics. At 2.0 s return all pass the reference
+screen. Retain both. GPU seam and handling tests
+pending after the running F35h and F36x batches.
+No physical garment credit. F40c is comparing three
+clocks. F40e and F40f cover and load work continues.
+
+37,654 indexed attempts. Nine pattern and gripper tests
+plus the isolated Warp CPU step test passed. Inspected
+the [pattern plot](evidence/figures/stitch.svg).
+Actual and peak 11.781 GB, projected 14.372 GB.
+Normal and soft room 68.219 and 88.219 GB, free
+303.470 GB. .local 10.775 GB, .venv 0.456 GB,
+evidence 0.387 GB and Git 0.128 GB. No cleanup.
+Reserve 0.320 GB per CAD build and 2.051 GB per
+non-capture accelerated batch, run sequentially.

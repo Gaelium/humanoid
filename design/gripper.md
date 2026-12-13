@@ -933,3 +933,14 @@ assembly. The peak jaw force comes much later at the
 door sleeve. Test a lower force
 cap after the return. Keep sensing and plate parameters
 fixed and retain this hardware as a negative control.
+
+### F43 · move to cut shapes without changing fingers
+
+The [openings and timing screen](../evidence/stitch.md)
+keeps 64 mm stepped ends over two nominal 3 mm layers.
+The pair spans the bottom of a tee or two trouser legs.
+Report upper and lower contact independently, with and
+without the seam. The 1.4 s return fails before motion.
+Only the 2.0 s request is eligible for a dynamics test.
+[Cut assumptions](garments.md) stay separate from
+whole-garment or mixed-pile handling.
