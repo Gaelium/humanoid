@@ -4765,3 +4765,19 @@ contact, and show the three mechanical conditions by tool.
 A persistent failure with the passive changes requires redesign
 or an experimentally justified reference change before increasing
 the controller scope. Preserve the original replays as controls.
+
+### F38a recordings · 2026-12-13 UTC
+
+Record the case with the largest request over the installed
+limit and the highest per-motor applied torque for the 60%
+vacuum share. Use wristlimit 10 and 17, B pitch and B roll
+respectively. Keep the active arm's close-up until release.
+At 20 fps show the largest request magnitude since the
+previous image, applied effort at the same 4 kHz sample,
+60% share of that demand and accumulated clipped time.
+Keep sign, speed, sample time and installed bound in the
+trace. Require the original MJCF digest, full scores, times,
+and events including the observation-only flags. Verify
+the peak in the trace and its frame against the original.
+The last fraction after the final image remains in the
+trial record. Count no independent evidence.

@@ -156,3 +156,35 @@ class Observer:
             windows=windows(request,a,v,axes,self.names,self.dt))
         for name,t in events(axes).items():
             mon.events.setdefault(name,t)
+
+
+class FilmWindow:
+    """Extract signed values at the largest absolute request since the last image."""
+    def __init__(self,audit,key):
+        if key not in ("bpitch","broll"):
+            raise ValueError("No upper hand angle selected")
+        self.audit=audit
+        self.key=key
+        self.j=audit.names.index(key)
+        self.index=0
+        self.clips=0
+
+    def read(self):
+        j=self.j
+        a=self.audit
+        u,c,q,v=a.data[:,self.index:a.n,j]
+        if not len(c):
+            raise ValueError("No new solves to display")
+        request=a.gain[j]*c+a.bias[j,0]*q+a.bias[j,1]*v
+        k=int(np.argmax(np.abs(request)))
+        self.clips+=int(np.count_nonzero(np.abs(request)-a.limit[j]>TOL))
+        t=(self.index+k)*a.dt
+        self.index=a.n
+        split=.6/(RATIOS[("yaw","pitch","roll").index(self.key[1:])]*EFFICIENCY)
+        values=dict(request=abs(request[k]),applied=abs(u[k]),installed=a.limit[j],
+                    signed_request=request[k],signed_effort=u[k],speed=v[k],sample_s=t,
+                    demand_60=abs(request[k])*split,clipped_ms=self.clips*a.dt*1000.)
+        label="B "+self.key[1:]
+        fields=[(label+" request","request","N m",a.limit[j]),("Applied","applied","N m",None),
+                ("60% estimate","demand_60","N m",2.),("Time clipped","clipped_ms","ms",.000001)]
+        return values,fields

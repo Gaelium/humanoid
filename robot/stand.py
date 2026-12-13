@@ -327,6 +327,10 @@ def solve(c,row,capture=None):
     if c.get("wrist_audit"):
         from .wrist_load import Observer
         audit=Observer(servo,s,round((s.duration+(.20 if retry else 0.))/b.dt))
+    window=None
+    if capture and c.get("wrist_view"):
+        from .wrist_load import FilmWindow
+        window=FilmWindow(audit,c["wrist_view"])
     for i in range(round((s.duration+(.20 if retry else 0.))/b.dt)):
         if i>=round(s.duration/b.dt):
             break
@@ -557,6 +561,13 @@ def solve(c,row,capture=None):
             stored=t>=s.upright and c.get("check_lean")
             if stored:
                 cams[1]=camera((floor.START+offsets[0]-.035,offsets[1],.043),.425,56,-40)
+            if window:
+                if t<s.release:
+                    cams[1]=camera(stations[0],.48,126,-14)
+                values,fields=window.read()
+                capture.frame(m,v,t,values,cams,fields,s.phase(t))
+                frames+=1
+                continue
             capture.frame(m,v,t,dict(slip_mm=slip*1000,wrist_Nm=mon.max_moment,
                         error_mm=error*1000,trigger=button*1000,grip=len(now),x=x,y=y,
                         mark_mm=math.hypot(x-floor.START-offsets[0],y-offsets[1])*1000,

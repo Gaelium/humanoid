@@ -5,7 +5,7 @@ import numpy as np
 
 from robot import stand,instruments
 from robot.rack import NO_LOAD,STALL
-from robot.wrist_load import Observer,axis,flow,longest
+from robot.wrist_load import Observer,axis,flow,longest,FilmWindow
 from scripts.wrist_trials import cases
 
 
@@ -31,6 +31,14 @@ class WristLimits(unittest.TestCase):
             mj.mj_step(m,v)
             obs.sample()
             np.testing.assert_allclose(v.actuator_velocity[servo.ids],before,atol=1.e-12)
+        window=FilmWindow(obs,"bpitch")
+        values,fields=window.read()
+        with self.assertRaises(ValueError):
+            window.read()
+        self.assertEqual(len(fields),4)
+        self.assertAlmostEqual(values["applied"],4.926726548)
+        self.assertGreater(values["request"],values["applied"])
+        self.assertAlmostEqual(values["demand_60"],.4*values["request"])
         checks={}
         mon=SimpleNamespace(events={})
         obs.finish(checks,mon)
@@ -42,6 +50,7 @@ class WristLimits(unittest.TestCase):
         self.assertAlmostEqual(peak["applied_Nm"],4.926726548)
         self.assertGreater(peak["requested_Nm"],5.)
         self.assertGreater(peak["clipped_ms"],0.)
+        self.assertEqual(peak["clipped_ms"],values["clipped_ms"])
         self.assertEqual(peak["first_s"],0.)
         self.assertLess(peak["reconstruction_Nm"],1.e-8)
         self.assertLessEqual(len(out["windows"]["peak"]["values"]),41)

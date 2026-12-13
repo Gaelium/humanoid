@@ -773,3 +773,13 @@ beside the simulated clip. At 35.05 s in packfilm 2 the older
 hand already withdraws. Rechecked its image and trace at 6.88 mm
 peak drift. Do not synchronize it to the new trace. Need a new
 continuous upper-wrist view of the parking command.
+
+### F38a two-camera plan · 2026-12-13 UTC
+
+Use wristlimit 10 (synthetic observations) at 34.70–35.60 s
+for pitch. Show wristlimit 17 (control) at 20.55–22.25 s for
+roll. Keep head, both hands and stand in the wide shot.
+Insert the upper jaw. Retain original speed. Label command
+and applied torque separately and mark the 60% motor share
+as a modeled demand. This is a simulated pass on the old
+task criteria and a failure on the new drive screen.
