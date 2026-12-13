@@ -7223,3 +7223,50 @@ event time, memory, stability and measured utilization.
 This scalar stop is a portability test, unsuitable for
 estimating broad GPU throughput. Preserve CPU fallback.
 A matched rigid stop cannot establish cloth traction.
+
+### F39s · 2026-12-13 UTC · distinguish slide friction from rotor friction
+
+In F39r CPU case 33 the two solvers both read 30 counts
+but the native result is 1.004 N and the reduced stop is
+0.750 N. The ideal control also misses at light load.
+The reduced solver applies a capped impulse capable of
+stopping the carriage outright. An isolated friction-loss
+constraint in [MuJoCo](https://mujoco.readthedocs.io/en/stable/modeling.html#friction)
+uses a velocity reference and finite impedance. The issue
+may therefore lie in the dry friction assumption before
+any contact or sensing error. Test that hypothesis on the
+same free-to-loaded stops. Keep the original reduced model
+as a separate endpoint. Neither endpoint is a measurement.
+
+For one uncoupled scalar degree of freedom with mass m,
+velocity v and smooth generalized force F, test whether
+the native friction force is the negative of 0.9 times
+(F + m b v), clipped at the configured dry limit. Here
+b is 2 divided by 0.95 and the time constant, 20 ms for
+the slides and 2 ms for the rotor. Read the impedance and
+time constants in the actual model, with the dynamic dry
+limit set on the rotor. Check against both slides and the
+rotor on every step to 0.00001 N per jaw on the symmetric
+free-axis bench only. Exclude coupling to wrist or contacts
+in that comparison. Report a failure of this scalar
+prediction separately. Account for passive damping in F.
+
+Replace only the slide rule, only the rotor rule and then
+both, without changing limit magnitudes, encoder, motor
+law, stop, regulator, timestep or force demands. For all
+three variants compare ideal, nominal center, nominal with
+drag, matched low and matched high. Take M1 and M6 in slot
+A, 8 and 48 kHz, at 1.07, 2.30, 20 and 31.5 N as in F39r,
+giving 240 new CPU runs. Add 16 original hard-rule controls
+on the center geometry covering all four requests. Require
+that every original metric and all events match on controls
+after removing only new observations, all native results
+match across variants and all F39r decisions remain visible.
+On the last 200 ms, separate the signed contributions from
+the pin, joint damping, dry force, stop and residual inertia.
+Report force, first and last contact and displacement error
+relative to native on every pair. Do not tune parameters to
+the stop. Use the two slide endpoints as a sensitivity test
+for actual pickup, and retain both failed and passing runs.
+Keep the real breakaway force and any driven sliding creep
+as physical tests before committing to a controller.

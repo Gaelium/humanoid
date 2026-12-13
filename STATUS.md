@@ -1782,3 +1782,23 @@ normal room 69.656 GB, soft room 89.656 GB. Drive free
 304.992 GB. .local 9.532 GB, .venv 0.456 GB, evidence 0.258 GB,
 Git 0.073 GB. No cleanup. Reserve 0.093 GB for 1,410 moving
 stops and 2.051 GB for the next eight CUDA motions.
+
+## 2026-12-13 UTC · rounded end caps on an uninterrupted surface
+
+[F35c](evidence/filletload.md) has four passes in 21 CUDA
+spread attempts. No detected face intrusion on 72 completed
+tip traces. Three finite velocity stops and three unsettled
+starts remain failed. Peak utilization 100%, weighted mean
+96.8%, 70 °C and 396 MiB process peak. Reviewed the drift
+plot against the matched controls and reconstructed the
+three rejected velocities. Retain the 12 mm drift limit.
+No roller qualified on both refinements. The free settling
+comparison continues. The ported pin law now has a separate
+native versus Warp check underway before cloth transfer.
+
+28,891 indexed attempts. 346 CPU and 32 isolated tests passed.
+Actual 10.445 GB, peak 10.449 GB, projected 14.694 GB, normal
+room 69.555 GB, soft room 89.555 GB. Drive free 304.888 GB.
+.local 9.617 GB, .venv 0.456 GB, evidence 0.268 GB, Git
+0.077 GB. No cleanup. Reserve 2.058 GB for the 256 friction
+comparisons and 0.051 GB for the resumed 16 switch starts.

@@ -1124,3 +1124,18 @@ Varying the pin radii and shoulder locations reintroduced
 25 misses. Ten persisted with a fourfold reduction of slide
 increment. Test whether fitting seat clearance to the measured
 contact onset helps at both sample clocks and read slots.
+
+### F35c and d · geometric interference versus grip drift
+
+A [spherical sweep at the axial ends](../evidence/filletload.md)
+removed detected cloth face intrusion in 18 completed
+two-hand motions. Only four attempts out of 21 passed.
+The 62 mm locked drum on drop 5 gave 8.94, 24.17 and
+11.66 mm drift across two pressure orders and a refined
+mesh. The same specimen can leave a flat final projection
+after losing contact. Separate acquisition and retention
+gates prevent a high area score from compensating for
+failed manipulation. Three solver stops were finite
+updates above 10 m/s with no direct hand force on the
+rejected node. A local force balance identifies the last
+update but cannot identify the original instability.

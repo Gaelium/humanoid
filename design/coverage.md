@@ -455,3 +455,9 @@ compares ±5% coil selection against ±10% without assuming
 a vendor tolerance. Passing at nominal geometry does not
 qualify an assembly. Check pin orbit, take-up and rate on
 the same coupon before integrated testing.
+
+[F35c](../evidence/filletload.md) adds 21 true-contact
+unassisted spreading attempts. Four pass, three stop on
+high speed and three miss the drop gate. No tip and drop
+pair passes both denser grids. These are locked drums and
+rounded pads. Powered gathering remains a separate result.

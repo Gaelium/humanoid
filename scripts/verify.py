@@ -351,6 +351,13 @@ def verify(media=False, tracked=False):
         observed=completed(marker_load_report.INPUTS)
         check_table("marker_load",marker_load_report.results(observed))
         assert (root/"marker_load.md").read_text()==marker_load_report.report(observed)
+    if (root/"filletload.csv").exists() and included(root/"filletload.csv"):
+        from scripts import fillet_report
+        rounded=completed(fillet_report.INPUTS)
+        samples,certificates=fillet_report.results(rounded)
+        check_table("filletload",samples)
+        check_table("fillet_tips",certificates)
+        assert (root/"filletload.md").read_text()==fillet_report.report(rounded)
     if (root/"pinbins.csv").exists() and included(root/"pinbins.csv"):
         from scripts import bin_report
         limits=completed(bin_report.INPUTS)

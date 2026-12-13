@@ -708,3 +708,16 @@ complexity to the controller. Keep the same timing, mass,
 stops and unsupported tool tests. The massless shoe and
 memoryless sliding law still need a physical reversal
 check and independent evaluation of the hard stop.
+
+### F35c · round transverse ends under actual material contact
+
+The [swept R8 and locked R9 surfaces](../evidence/filletload.md)
+have no detected mid-surface crossings in the 18 completed
+spread trajectories. Enlarging a rounded drum from 44 mm
+to 62 mm restores the 44 mm straight land. This passes
+coarse and fine on drop 5, yet pressure order four gives
+24.17 mm drift against a 12 mm limit. All 18 end at zero
+force, including lost cloth. Keep these as controls. A
+smooth shape alone cannot establish retention through a fold.
+Use the measured pressure sampling discrepancy in F36u
+and the stability check in F35e before selecting hardware.

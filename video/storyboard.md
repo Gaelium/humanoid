@@ -1688,3 +1688,21 @@ Show the equalized slides and both pins. Align native
 and reduced peak load, seat reaction and timing at the
 same commands. Separate the processor check from motion
 agreement. Call the standalone mechanism a simulation.
+
+### F35c · round the actual end
+
+Overlay the [measured comparison](../evidence/figures/filletload.svg).
+For the locked drum at 62 mm compare cases 4, 11 and 18.
+Mark the width lost at the round ends. Keep the three
+speed stops visible on the plot. The near-complete area
+in case 11 is compatible with a 24.17 mm drift failure.
+No new clip or independent physical footage for this set.
+
+### F39s · friction while nearly still
+
+Display the two opposed slides and the stop in cross section.
+On the same 1.07 N motion, show mean spring force, slide
+friction and actual stop force. Compare slide and shaft
+changes separately. Use the velocity trace to show why
+one stable encoder count can conceal a force difference.
+Identify both friction laws as model assumptions.

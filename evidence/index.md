@@ -1169,3 +1169,13 @@ The first 32 are exact repeats. Each new entry identifies an
 unsorted, selected and alternate scale record. Preserve
 the 100 µm external ruler alongside the actual controller
 scale. No inference about spring sorting yield or cost.
+
+### F35c and d · changing the axial ends
+
+[Result](filletload.md), [pairs](filletload.csv), [72 tip records](fillet_tips.csv),
+[plot](figures/filletload.svg) and [analysis](../scripts/fillet_report.py).
+The seven change sets at each grid retain all 21 attempts.
+Cases 6, 14 and 16 preserve the rejected velocities. Four
+completed cases meet all original gates. No profile clears
+both refinement tests on the required starts. The unrun
+fillet definition is the same comparison without observers.
