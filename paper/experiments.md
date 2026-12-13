@@ -9343,3 +9343,21 @@ error. For exchange require opposition in both hands during 90% of the
 last 150 ms before donor opening. Record stage data every 250 ms,
 aggregate contacts every 5 ms and drive dynamics every 250 µs.
 A single development case per action cannot estimate reliability.
+
+#### G1b · same hardware after eight nominal passes
+
+The idle hand hit the shelf cabinet and the yaw housing contacted
+the shelf above. Move the parked hand from 335 to 261 mm forward
+and grasp the jar lower. The wrist cases collided during a carton
+exchange. Move the donor to 14 mm below the top. Change the spoon
+contact from the stem to the scoop. After excessive counter loads
+and tilt on the flared dishes test shallow insertion (12.5 mm of
+the distal nose) at a 51 mm opening. Compare a single rim and two
+opposed rims. Keep both hands engaged on the latter. For the
+scrubber compare the failed fixed approach to a wrist-Z loop at
+100 Hz, 4.2 N target, ±12 mm trim and maximum 12 mm/s. Tare with
+the load in the air, including its mass. The dynamic sensor model
+inherits the counter study's white noise and quantization.
+Use the same scoring. These are development cases. Afterward repeat
+all 14 with the chosen variant and compare timestep sensitivity.
+Keep direct-path failures and any new interference visible.

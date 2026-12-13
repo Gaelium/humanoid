@@ -21,6 +21,15 @@ def rotate(theta,offset):
     return np.array([x*cos(theta)-y*sin(theta),x*sin(theta)+y*cos(theta)])
 
 
+def command_scene(c):
+    """Derive controller options without altering mass, shape or truth for scoring."""
+    return dict(c["room"],strategy=c.get("maneuver","direct"))
+
+
+def two_hands(d):
+    return d["item"]=="bin" or (d["item"] in ("bowl","plate") and d.get("strategy")=="opposed")
+
+
 def contact(d):
     k=d["item"]
     a,b,h,_=d["dims"]
@@ -58,6 +67,21 @@ def contact(d):
         width=.004
         above=.029+min(h,.006)
         force=4.
+    if d.get("strategy","direct")!="direct":
+        if k=="shelf":
+            above=max(.056,.355*h)
+        if k=="handoff":
+            above=h-.014
+        if k=="spoon":
+            grip=[.375*a,0.]
+            width=1.56*b
+            above=.0294
+        if k in ("plate","bowl"):
+            # Catch a shallow arc below the lip. Leave space for the curved inside wall.
+            grip=[0.,b/2.-.010]
+            above=h+.0165
+            width=.025
+            force=9. if two_hands(d) else 13.
     u,v=rotate(yaw,grip)
     return np.array([x+u,y+v,z+above,yaw,pitch,roll]),width,force,np.array(grip)
 
@@ -106,6 +130,8 @@ def targets(d):
     up=RAISE if k not in ("rack","sink") else d["lip"]+RAISE
     if k=="shelf":
         up=min(.065,max(.042,d["headroom"]-d["dims"][2]-.012))
+        if d.get("strategy","direct")!="direct":
+            up=min(.052,max(.042,d["headroom"]-.164-(pick[2]-d["z"])))
     poses=[]
     if k in FURNITURE:
         poses=[(1,pick),(1,put)]
@@ -119,10 +145,10 @@ def targets(d):
             center[0:3]=[x-.04,0.,center[2]+up]
             poses.extend(((tag,end),(tag,center)))
     else:
-        for sign in ([1,-1] if k=="bin" or k in ("pile","towel") else [1]):
+        for sign in ([1,-1] if two_hands(d) or k in ("pile","towel") else [1]):
             start=pick.copy()
             stop=put.copy()
-            if sign==-1 and k=="bin":
+            if sign==-1 and two_hands(d):
                 for p in (start,stop):
                     p[:2]-=2.*rotate(p[3],g)
             if k in ("pile","towel"):
@@ -170,7 +196,9 @@ class Program:
         self.grips=[]
         self.t=0.
         self.base=0.
-        self.effort=contact(c["room"])[2]
+        self.scene=command_scene(c)
+        self.effort=contact(self.scene)[2]
+        self.gap=gap(self.scene)
 
     def start(self,pair):
         self.poses=np.array(pair)
@@ -231,23 +259,23 @@ def moved(pose,x=0.,y=0.,z=0.):
 
 
 def make(c):
-    d=c["room"]
+    d=command_scene(c)
     k=d["item"]
     poses=targets(d)
     p=Program(c)
     touch=poses[0][1]
-    closed="ab" if k=="bin" else "a"
+    closed="ab" if two_hands(d) else "a"
     far=k in FURNITURE+("shelf","handoff")
     if k in SOFT:
         raise ValueError("Textile contacts require a deformable scene")
-    idle=np.array([.335,-.26,.96,0.,DOWN,0.])
+    idle=np.array([.335 if d["strategy"]=="direct" else .261,-.26,.96,0.,DOWN,0.])
     if far:
         start=moved(touch,x=-.132)
         if k=="handoff":
             idle=moved(poses[2][1],x=-.124,y=-.03)
     else:
         start=moved(poses[1][1],x=-.106,z=.051)
-        if k=="bin":
+        if two_hands(d):
             idle=moved(poses[5][1],x=-.106,z=.051)
     p.start((start,idle))
     p.add("Stand by",.4)

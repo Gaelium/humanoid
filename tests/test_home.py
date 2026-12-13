@@ -56,3 +56,15 @@ class HouseholdTest(unittest.TestCase):
         self.assertEqual(a["x"],b["x"])
         self.assertNotEqual(a["dims"],b["dims"])
         self.assertAlmostEqual(home.angle(2*np.pi-.1),np.degrees(.1))
+
+    def test_revisit_keeps_objects_and_hardware(self):
+        for c in home_trials.revisit():
+            old=layout.trial(c["task"])
+            self.assertEqual(old["room"],c["room"])
+            self.assertEqual(old["series"],c["series"])
+            p=motion.make(c)
+            self.assertTrue(p.check["feasible"])
+            if c["maneuver"]=="opposed":
+                self.assertEqual(len(motion.targets(p.scene)),8)
+                self.assertEqual(p.at(p.path.t[p.names.index("Transfer")])[-1],"ab")
+                self.assertAlmostEqual(p.gap,.051)

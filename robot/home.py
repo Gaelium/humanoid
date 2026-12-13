@@ -43,7 +43,7 @@ class Task:
         self.goal,self.turn=motion.destination(d)
         self.goal[0]+=self.offset
         self.joint=v.joint(prefix+"opening" if self.furniture else prefix+"object")
-        self.first_arm="ab" if self.k=="bin" else "a"
+        self.first_arm="ab" if motion.two_hands(plan.scene) else "a"
         self.last_arm="b" if self.k=="handoff" else self.first_arm
         self.grip=plan.path.t[plan.names.index("Grip")]
         self.take=plan.path.t[plan.names.index("Grip")+1]
@@ -195,6 +195,33 @@ def film(capture,task,t,values,phase):
                   ("Wrist load","wrist_Nm","Nm",None),("Tip margin","tip_mm","mm",None)],phase)
 
 
+class Regulator:
+    """Tare while carrying. Use only wrist Z readout to trim the working stroke."""
+    def __init__(self,c,plan):
+        from .counter import Pressure
+        self.sensor=Pressure(dict(c,feedback=True,target=4.2,gain=.0015))
+        i=plan.names.index("Press")
+        self.press=plan.path.t[i]
+        self.engage=plan.path.t[i+1]-.20
+        self.end=plan.path.t[plan.names.index("Place")]
+        self.tare=[]
+        self.samples=[]
+
+    def apply(self,t,phase,poses,reading):
+        if self.press-.2<=t<self.press:
+            self.tare.append(float(reading))
+        if t<self.press or t>self.end+.80:
+            return
+        if not self.samples:
+            self.sensor.next=self.press
+            self.zero=np.mean(self.tare)
+        self.sensor.sample(t,reading,self.zero,self.engage<=t<self.end)
+        command=self.sensor.z*min(1.,(self.end+.80-t)/.80)
+        poses[0,2]+=command
+        if t-self.press+1e-6>=.10*len(self.samples):
+            self.samples.append((t,reading,self.zero,self.sensor.force,command*1000.))
+
+
 def solve(c,row,capture=None):
     if c["mode"] not in ("M","E"):
         raise ValueError("Home reference programs require a known scene")
@@ -214,11 +241,14 @@ def solve(c,row,capture=None):
     sample=round(.005/dt)
     steps=round(plan.duration/dt)
     wrist=on_path(servo,c,steps,plan.phase)
-    opened=motion.gap(c["room"])*.5
+    opened=plan.gap*.5
+    pressure=Regulator(c,plan) if c.get("load_control") else None
     for i in range(steps):
         t=i*dt
         if t+1e-7>=servo.next:
             phase,poses,x,vel,closed=plan.at(round(t,7))
+            if pressure:
+                pressure.apply(t,phase,poses,mon.forces[0][2])
             forces=tuple(-plan.effort if s in closed else None for s in "aabb")
             servo.drive(poses,x,vel,close=instruments.Jaws(opened,force=forces))
         guides.before()
@@ -237,6 +267,8 @@ def solve(c,row,capture=None):
         if capture and t+1e-7>=frames/capture.fps:
             film(capture,task,t,values,phase)
             frames+=1
+    if pressure:
+        metrics["load_feedback"]=pressure.samples
     metrics.update(task.result(),final_sha256=state_hash(v))
     mon.events.update(task.failures)
     if getattr(servo,"stale",False):

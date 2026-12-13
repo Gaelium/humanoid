@@ -2286,3 +2286,9 @@ failure and a multi-action sequence without pose resets.
 Explain each blocked stage beside its denominator. Show
 a household modification only as a labeled assisted baseline.
 Use the result to choose a passive test or architecture change.
+
+For G1b pair the failed carton handoff with the raised donor.
+Show both grippers and the obstructing cases during approach.
+Freeze the evidence for the inter-arm collision before the shared
+contact and the subsequent fall. Show loaded distance for the
+scrubber and preserve the full 3D plate motion even on a near miss.
