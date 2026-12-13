@@ -1,0 +1,168 @@
+"""Whole-body floor travel. Distinguish unloaded access from cloth pickup."""
+import mujoco as mj
+import numpy as np
+
+from . import home,home_room,home_motion as motion,home_domain as domain,instruments
+from .home_transfer import faults,KEEP
+from .ledger import digest,canonical
+from .monitor import Monitor
+from .wrist_load import on_path
+
+
+def points(d):
+    """Aim the closing axis along the long direction of the sock proxy."""
+    x,y=motion.rotate(d["yaw"],[-d["dims"][0]*.5+.001,0.])
+    return np.array([d["x"]+x,d["y"]+y,d["dims"][2]+.029,
+                     d["yaw"],motion.DOWN,motion.DOWN])
+
+
+def travel(z):
+    d=z["room"]
+    p=motion.Program(z)
+    p.gap=.036
+    p.start(motion.stowed())
+    p.add("Stand by",.4)
+    p.add("Approach",1.98,base=d["drive"])
+    p.add("Park",.60)
+    pick=points(d)
+    p.add("Extend",2.91,{"a":motion.moved(pick,z=1.056-pick[2])})
+    p.add("Lower",10.75,{"a":motion.moved(pick,z=.123)})
+    p.add("Align",1.65,{"a":motion.moved(pick,z=.020)})
+    p.add("Descend",.48,{"a":pick})
+    p.add("Hover",.65)
+    p.add("Lift",1.18,{"a":motion.moved(pick,z=.068)})
+    p.add("Settle",.42)
+    return p.finish()
+
+
+def commands(c):
+    d=domain.layout.nominal("sock") if c["cell"]=="nominal" else domain.conditions(c)
+    if d["item"]!="sock" or c["mode"] not in ("M","E"):
+        raise ValueError("Use an M/E floor request")
+    settings=domain.program(c,d)
+    settings.update(design=c["design"],neutral=True,dt=c.get("dt",.00025))
+    log=[]
+    for step in domain.offsets(d):
+        z=dict(settings,room=domain.shift(d,step))
+        p=travel(z)
+        issues=faults(p)
+        log.append(dict(mm=step*1000,flags=issues))
+        if not issues:
+            break
+    return z,p,dict(executed=not issues,stops=log,room_sha256=digest(canonical(d).encode()),
+                    time_s=p.duration,program=p.check)
+
+
+def lowest(m,v,j):
+    a,b,h=m.geom_size[j]
+    x,y,z=abs(v.geom_xmat[j,6:])
+    if m.geom_type[j]==mj.mjtGeom.mjGEOM_CYLINDER:
+        return v.geom_xpos[j,2]-a*np.hypot(x,y)-b*z
+    if m.geom_type[j]!=mj.mjtGeom.mjGEOM_BOX:
+        raise ValueError("Unexpected pad geometry")
+    return v.geom_xpos[j,2]-a*x-b*y-h*z
+
+
+def chassis(m):
+    # Explicit distance queries include parent pairs that may lack automatic contacts.
+    return [(m.geom("a"+name).id,m.geom(other).id)
+            for name in ("block","upper","riser","fore","drop","yawcase","beltcase")
+            for other in ("lefttire","righttire","box","cross_tie","caster")
+            if any(m.geom(i).name==other for i in range(m.ngeom))]
+
+
+class Audit:
+    def __init__(self,m,v):
+        self.m,self.v=m,v
+        self.pairs=chassis(m)
+        self.gaps={}
+        self.minimum=[np.inf,None,None]
+        self.noses=[m.geom("a"+s+"pad").id for s in "lr"]
+        # The narrow nose is a separate collision volume on the stepped hand.
+        from .pad_shape import aliases
+        self.noses.extend(i for i,target in aliases(m).items() if target in self.noses)
+        self.lowest=1.
+        self.tcp=v.site("atcp").xpos
+        self.trace=[]
+        self.hold=[]
+
+    def sample(self,t,phase,goal,d):
+        m,v=self.m,self.v
+        if t+1.e-8>=len(self.trace)*.05:
+            self.trace.append([t,*self.tcp])
+        for i,j in self.pairs:
+            gap=mj.mj_geomDistance(m,v,i,j,.1,None)
+            if gap<self.gaps.get((i,j),.10):
+                self.gaps[i,j]=gap
+                if gap<self.minimum[0]:
+                    self.minimum=[gap,[m.geom(i).name,m.geom(j).name],t]
+        low=min(lowest(m,v,j) for j in self.noses)
+        self.lowest=min(self.lowest,low)
+        if phase=="Hover":
+            self.hold.append([t,low,*self.tcp,np.linalg.norm(self.tcp-goal[:3]),
+                              np.linalg.norm(self.tcp[:2]-goal[:2]),v.body("base").xpos[0]-d["drive"]])
+
+    def finish(self,mon):
+        gap,pair,t=self.minimum
+        h=np.array(self.hold)
+        last=h[h[:,0]>=h[-1,0]-.30]
+        miss=np.max(last[:,5])
+        dock=np.max(abs(last[:,7]))
+        mon.flag("deck",gap<.005)
+        mon.flag("plane",self.lowest<=0.)
+        mon.flag("approach",miss>.002)
+        mon.flag("park",dock>.015)
+        return dict(hover_mm=miss*1000,xy_mm=np.max(last[:,6])*1000,dock_mm=dock*1000,
+                    min_nose_mm=self.lowest*1000,hover_z_mm=np.mean(last[:,1])*1000,
+                    clearance_mm=gap*1000,closest_pair=pair,closest_s=t,
+                    clearance_by_surface_mm={k:1000*min([.10]+[dist for (_,j),dist in self.gaps.items()
+                                                          if self.m.geom(j).name==k])
+                                            for k in ("lefttire","box","cross_tie")},
+                    path_m=np.array(self.trace)[::4])
+
+
+def solve(c,row,capture=None):
+    z,p,info=commands(c)
+    if not info["executed"]:
+        row.update(assets_sha256=digest(canonical(z).encode()),metrics=info,cause="reference",
+                   outcome="fail",events=faults(p),event_s={k:0. for k in faults(p)})
+        return
+    d=z["room"]
+    b=home_room.mobile(z,p)
+    b.bodies.extend((home_room.room(d),home_room.furnishing(d)))
+    m,v,xml=b.create()
+    row["assets_sha256"]=digest(xml.encode())
+    servo=instruments.loop(b,m,v,z)
+    mon=Monitor(b,m,v,servo)
+    audit=Audit(m,v)
+    metrics=dict(initial_sha256=home.state_hash(v))
+    guides=mon.center_recorder(metrics)
+    dt=b.dt
+    sample=round(.005/dt)
+    steps=round(p.duration/dt)
+    wrist=on_path(servo,z,steps,p.phase)
+    for i in range(steps):
+        t=i*dt
+        if t+1e-7>=servo.next:
+            phase,poses,x,vel,_=p.at(round(t,7))
+            servo.drive(poses,x,vel,close=instruments.Jaws(.5*p.gap,force=(None,)*4))
+        guides.before()
+        wrist.drive.update(i)
+        mj.mj_step(m,v)
+        wrist.sample()
+        guides.observe(t)
+        if i%sample:
+            continue
+        if v.time<t or not np.isfinite(v.qpos).all():
+            row.update(outcome="fail",metrics=dict(info,instability_s=t),events=["solver"],
+                       event_s={"solver":t},cause="simulation")
+            return
+        mon.sample(t,sample*dt,set())
+        audit.sample(t,phase,poses[0],d)
+    if getattr(servo,"stale",False):
+        mon.flag("timeout",True)
+    extra=audit.finish(mon)
+    metrics.update(final_sha256=home.state_hash(v))
+    wrist.finish(metrics,mon)
+    mon.finish(row,metrics)
+    row["metrics"]={**info,**extra,**{k:v for k,v in row["metrics"].items() if k in KEEP}}

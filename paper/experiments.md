@@ -9558,3 +9558,22 @@ earlier divergence. A center result has only two spatial resolutions.
 A positive result here cannot validate a material or the physical hand.
 Use the physical sheet and surface before promoting either solution.
 Reserve 48 MB per batch in addition to the standard run budget.
+
+## G2d · Does the outboard carriage actually descend?
+
+Follow G2a endpoint gains and the G2c nominal tie with `flooraccess`.
+Deploy from one stowed state with both complete arms, on driven wheels.
+Run the nominal floor and development seeds 610420–610422 with familiar
+and shifted room plus item streams. Test both columns and M and E.
+Register every invalid pose as a failed access attempt. Face along the
+item's long axis, jaws open to 36 mm, at 1 mm in from the near end.
+No cloth forces in this test. Target the top plane of the uncompressed
+article, then raise the empty hand 68 mm. Preserve collision and drive
+gates. At 200 Hz add explicit nearest distances from carriage, arm and
+wrist housings to the chassis, including parent links, and analytic
+finger-to-floor distances. Require 5 mm chassis gap, strictly positive
+finger clearance and ≤2 mm worst 3-D TCP error over the last 300 ms of
+the 650 ms hover, and ≤15 mm longitudinal base error there. Inspect
+tracking, tipping and transient contact separately. Nominal aperture,
+load and detection are unproven until the fabric trial. These cases
+are development comparisons, excluded from generalization estimates.

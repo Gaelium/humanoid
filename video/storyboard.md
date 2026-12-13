@@ -2365,3 +2365,9 @@ Keep the real sheet dimensions and pad scale fixed. Zoom into the
 transition vertices, and compare simultaneous lift and lower-layer motion
 at fixed integration rates. Show a numerical rejection as an invalid
 attempt. Never splice a finer mesh onto a coarser successful lift.
+
+### G2d · Down to the floor
+
+Pair the stop-limited reference with the measured empty-hand descent.
+Label the 4 mm plane as a target. Put any tire clearance and tracking
+error on separate axes. Reserve pickup claims for the free-fabric scene.
