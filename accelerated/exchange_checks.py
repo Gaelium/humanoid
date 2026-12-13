@@ -75,3 +75,17 @@ class ActionReaction(unittest.TestCase):
                 hand.pose.assign(arm.packet)
                 hand.before(s,1)
                 self.assertTrue(hand.high.numpy()[0])
+
+    def test_movie_geometry(self):
+        from robot import coupled_film as cf
+        z,p,_=model.room.prepare(dict(defaults(),**trial("ab",4)))
+        _,m,v,_=model.rigid(z,p)
+        mj.mj_forward(m,v)
+        parts=cf.model_parts(m)
+        self.assertEqual(m.ngeom,len(parts))
+        for i,cloud in enumerate(cf.moving(parts,v)):
+            self.assertTrue(np.isfinite(cloud).all())
+            if m.geom_type[i]==int(mj.mjtGeom.mjGEOM_PLANE):
+                continue
+            mid=(cloud[:,:3].min(0)+cloud[:,:3].max(0))*.5
+            np.testing.assert_allclose(mid,v.geom_xpos[i],atol=1.e-6)

@@ -50,7 +50,7 @@ def parameters(c,piece,g):
                 density=float(piece.mass/g.area),ramp_s=.01)
 
 
-def run(c,z,p,info,piece,g,x,origin,meter,row):
+def run(c,z,p,info,piece,g,x,origin,meter,row,capture=None):
     start=time.perf_counter()
     b,m,v,xml=model.rigid(z,p)
     arm=model.Interface(m,v,z,origin)
@@ -73,6 +73,11 @@ def run(c,z,p,info,piece,g,x,origin,meter,row):
     activate=max(0,int((p.path.t[p.names.index("Descend")]-.16)/dt))
     start_clearance=100.
     perf=dict(setup_s=time.perf_counter()-start)
+    frames=0
+    if capture:
+        from .coupled_film import Gallery
+        gallery=Gallery(capture,s,task)
+        perf["renderer"]=capture.renderer
     clock=0
     peak=[]
 
@@ -110,7 +115,10 @@ def run(c,z,p,info,piece,g,x,origin,meter,row):
             elif s.high.numpy()[5]:
                 break
             pairs=mon.sample(t,sample*dt,task.allowed)
-            task.update(s,t,phase,pairs,active)
+            values=task.update(s,t,phase,pairs,active)
+            if capture and t+1.e-7>=frames/capture.fps:
+                gallery.show(t,phase,values)
+                frames+=1
             if active and i%(10*sample)==0:
                 peak.append([round(t,5),phase,*np.round(hand.normal,4),
                              *np.round(servo.gap()*1000.,4),round(task.peak*1000.,3)])
@@ -146,8 +154,6 @@ def run(c,z,p,info,piece,g,x,origin,meter,row):
 
 
 def solve(c,row,capture=None):
-    if capture is not None:
-        raise ValueError("Use the numeric hybrid trace until a shell view is registered")
     if c["task"] not in ("sock","towel") or c.get("cell")!="nominal":
         raise ValueError("This single-layer coupling needs an uninterrupted nominal support")
     z,p,info=room.prepare(c)
@@ -157,5 +163,5 @@ def solve(c,row,capture=None):
                    outcome="fail",events=events,event_s={k:0. for k in events})
         return
     piece,g,x,origin=model.textile(z,c["focus_mm"])
-    with device(c,1070+len(x)//4) as meter:
-        run(c,z,p,info,piece,g,x,origin,meter,row)
+    with device(c,1070+len(x)//4+(380 if capture else 0)) as meter:
+        run(c,z,p,info,piece,g,x,origin,meter,row,capture)

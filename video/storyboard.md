@@ -2514,3 +2514,9 @@ After static framing checks on the assembled G6 machine, use
 on the handover. The lower G5 dish view hid the rim behind a forearm.
 The fixed camera candidates were pose previews only. No preview is
 used for scoring or in the recordings.
+
+For the first two-way floor pickup, show the post, tires and arm
+through the long descent. A fixed second view at the cuff tracks
+the changing fabric. Use the least of the fingertip normal loads,
+peak point lift, percentage raised and wheel-load margin. Do not crop
+before release. Include a coarse contact miss with its mesh label.

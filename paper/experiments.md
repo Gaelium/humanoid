@@ -9951,3 +9951,16 @@ otherwise first executable shelf). Retain the first failed varied
 case even if already selected. Show contact, transfer, release and
 withdrawal at true time. Keep the continuous sequence separate from
 the montage. Compare every re-execution before using footage.
+
+### G3c presentation and repeatability
+
+Record one coupled floor attempt per end using the full program.
+Use the finer spacing if the same classification holds and drift
+agrees. If it does not, show both outcomes on the differing end.
+Use 20 Hz continuous frames with no interpolation or shape smoothing
+in the geometry. Keep the real shell vertices and triangles in the
+rigid world frame, including each step's actual joint and base states.
+Use full physics re-executions, test hashes, scores and events, and
+identify any discrepancy explicitly. The visualized middle surface
+has no extruded thickness. Color and surface normals are display aids.
+Material substrate and its physical transfer remain unmeasured.
