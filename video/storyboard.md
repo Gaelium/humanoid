@@ -1585,3 +1585,12 @@ Mark potential engagement separately from normal force
 actually transmitted at peak drift. Pair the two clocks
 and mark any unwanted contact. Use the earlier 14 mm
 profile as the control.
+
+### F36u · move the mesh without moving the finger
+
+Keep the finger section and pressure scale fixed. Step
+through offsets of the pressure samples. Put the integrated
+vertical and spurious sideways force under the drawing.
+Show the exact static target before the dynamic footage.
+Check peak errors over every tested yaw and offset. This
+is an integration test with an undeformed sheet.

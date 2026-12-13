@@ -6901,3 +6901,59 @@ testing. Prefer preserving the 44 mm central width, then
 more projection for the same width, then a smaller wider
 nose. A change also needs matched laundry and tool tests.
 No synthetic plate result establishes actual wet handling.
+
+### F36u · 2026-12-13 UTC · isolate pressure integration on a flat sheet
+
+F36h observed missed intersections. F36l observed different
+loaded sites on the same material lattice. Before increasing
+the number of command parameters, isolate the pressure law
+itself. Use the initial flat configuration of a 160 mm square
+with the same 1.5 mm contact radius and 50 MN/m³ normal
+stiffness as the CUDA grip. Hold the R8 nose stationary at
+a known indentation. Set both velocities, deformation and
+previous tangential history to zero. No unknown motion,
+feedback, cloth dynamics or table contact in this check.
+Score force on one finger independently. Use 44 and 104 mm
+widths in air with no heel engagement.
+
+For an indentation less than the contact radius, set h
+to the distance from the plane to the cylinder axis and
+a to the positive transverse edge of contact. Write
+R for the nose radius and c for the contact radius.
+The central strip integral per unit length and stiffness is
+2h [(R+c) asinh(a/h) − a] with a² = (R+c)² − h².
+At transverse point x, d = hypot(h,x) − R is positive.
+Each flat end beyond the strip adds an integrand
+h d / (R+d) [c asinh(b/d) − b], b² = c² − d².
+Integrate the latter on both sides by a 96-point
+Gauss rule. Check with 192 nodes and an independent
+two-dimensional integral. Invert the vertical resultant
+at 1.07, 2.30 and 4.50 N, then use the same indentation for
+all projected material lattices. Symmetry gives zero lateral
+force and a pressure centroid directly below the finger.
+
+Cross 5 and 10 mm elements, alternate and shifted diagonals,
+yaw 0, 22.5, 45 and −45°, both widths and three forces with
+17 surface rules. The existing shared-node rule uses orders
+1, 2, 3, 4 and 6. Extend it to 8 and 12. Also test one
+centroid or three symmetric points per subtriangle on
+orders 1, 2, 3, 4 and 6. For the latter use cyclic rotations
+of a barycentric triple on the incircle, varying its starting
+angle by a deterministic index. This preserves total area
+and integrates quadratics on each subtriangle. Check force,
+moment and reference area numerically. These are new
+integration sites only. Leave the inertial mesh unchanged.
+
+Each of the 1,632 static envelopes covers 128 offsets on
+a 16 × 8 lattice over two mesh pitches in the two sheet
+axes. Count every offset. Require nonzero support on every
+offset, vertical error ≤5%, lateral resultant ≤2% of target,
+and pressure centroid error ≤1 mm. No exclusions. Plot
+force ripple against site count, plus the phase dependence
+of the original and best alternatives. If no rule passes,
+rank by worst normalized error, then mean squared vertical
+error, then cost. Prefer the lowest site count among
+complete passes. For an affordable dynamic probe apply
+the same ranking separately at ≤24 sites per original
+rectangular cell. A static check does not solve crossings,
+self-contact, frictional history or actual cloth pickup.
