@@ -9729,3 +9729,21 @@ and all four M development strata. Compare to G4a and G5b. Report
 acquisition, carry, slip, rotation, release, base load and new collisions.
 No changes in object, success rule or support. Keep a novel confirmation
 set separate before any investment.
+
+## G5d · Approach the surface along its slope
+
+A G5c bowl trace shows 129 N summed support normal during descent,
+before closing. A vertical translation crosses the wall of a
+tilted article. Compare a 39 mm insertion parallel to that wall
+with the original vertical descent. Retract on the same axis after
+release. Hold all earlier commands from grip through placement.
+Pair both end types and a complementary A R2 / B R8 arrangement,
+nominal bowl and plate in M and E. Also repeat both spoon handle
+attempts in M and E at 4 and 8 kHz. Log peak support normal minus
+weight after 300 ms, before closure and overall, and cumulative
+time above 10 N excess at 200 Hz. Use 10 N as a diagnostic screen
+on unintended pressing, without changing G1 scoring. It is not
+a physical safety rating. Demand no new pass credit for a pressed
+article, no decision changes across the two spoon clocks and at
+most 1 mm difference in spoon drift and placement error. Keep all
+earlier runs including collisions in the comparison.

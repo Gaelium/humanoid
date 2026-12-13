@@ -45,3 +45,14 @@ def transfer(d,pair):
     center=pair[:,:2].mean(axis=0)
     offset=motion.rotate(pair[0,3]+pi/2,contact(d)[-1])
     pair[0,:2],pair[1,:2]=center+offset,center-offset
+
+def runway(targets):
+    from .machine import rot
+    out={}
+    if set(targets)!={"a","b"}:
+        raise ValueError("Use opposing jaws on the rim")
+    for tag,q in targets.items():
+        pose=q.copy()
+        pose[:3]-=.039*rot(*pose[3:])[:,0]
+        out[tag]=pose
+    return out

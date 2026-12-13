@@ -41,3 +41,18 @@ class Tilted(unittest.TestCase):
             a,b,_,_=d["dims"]
             self.assertLess(offset[0]+.032,a*.225)
             self.assertAlmostEqual(width,.60*b)
+
+    def test_runway(self):
+        from scripts.rim_entry import entry
+        c=next(k for k in expand(entry()) if k["along"])
+        z,p,i=transfer.commands(c)
+        self.assertTrue(i["executed"])
+        for phase,sign in (("Descend",1),("Clear lip",-1)):
+            j=p.names.index(phase)
+            a,b=p.path.values[j:j+2,1:].reshape(2,2,6)
+            for u,v in zip(a,b):
+                R=rot(*u[3:])
+                np.testing.assert_allclose(v[:3]-u[:3],sign*.039*R[:,0],atol=1.e-9)
+                self.assertAlmostEqual((v[:3]-u[:3])@R[:,1],0.)
+                np.testing.assert_allclose(u[3:],v[3:])
+        self.assertTrue(z["load_audit"])

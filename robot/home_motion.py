@@ -333,7 +333,11 @@ def unfold(p,poses,closed,far):
         p.add("Set height",1.74,{tag:moved(hand,z=approach[tag][2]-hand[2])
                                  for tag,hand in zip(closed,p.poses)})
         p.add("Align",2.81,approach)
-        p.add("Descend",1.50,{tag:poses[4*i][1] for i,tag in enumerate(closed)})
+        aim={tag:poses[4*i][1] for i,tag in enumerate(closed)}
+        if p.c.get("along"):
+            from .rim_path import runway
+            p.add("Set entry",1.48,runway(aim))
+        p.add("Descend",1.50,aim)
 
 
 def second_arm(c):
@@ -425,6 +429,9 @@ def make(c):
             p.add("Wipe",1.57,{"a":moved(touch,z=-.0006)},closed)
         p.add("Place",1.55,section(3),closed)
     p.add("Release",1.25)
+    if c.get("along"):
+        from .rim_path import runway
+        p.add("Clear lip",1.35,runway(section(3)))
     if k in FURNITURE:
         end={"a":moved(put,x=-.092*cos(put[3]),y=-.092*sin(put[3]))}
     elif k=="handoff":

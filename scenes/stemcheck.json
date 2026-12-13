@@ -1,0 +1,41 @@
+{
+  "common": {
+    "model": "home_transfer",
+    "design": "outboard155",
+    "repark": true,
+    "compact": true,
+    "low_return": true,
+    "swing": true,
+    "summary": true,
+    "align": true,
+    "load_audit": true
+  },
+  "grid": {
+    "routes": [
+      true
+    ],
+    "mode": [
+      "M",
+      "E"
+    ],
+    "task": [
+      "spoon"
+    ],
+    "cell": [
+      "nominal"
+    ],
+    "short_end": [
+      "",
+      "ab"
+    ],
+    "dt": [
+      0.00025,
+      0.000125
+    ]
+  },
+  "cases": [
+    {
+      "seed": 71203
+    }
+  ]
+}

@@ -65,6 +65,9 @@ class Task:
         self.max_pre=0.
         self.prev_wipe=None
         self.failures={}
+        self.audit=None
+        if plan.c.get("load_audit"):
+            self.audit=dict(before_N=0.,peak_N=0.,over_ms=0.,t_peak=None,phase=None)
 
     def contacts(self,pairs):
         pads=set()
@@ -80,6 +83,14 @@ class Task:
 
     def sample(self,t,dt,phase,closed,pairs):
         pads,load=self.contacts(pairs)
+        if self.audit is not None and t>=.30:
+            excess=max(0.,load-9.81*self.d["dims"][3])
+            if t<self.grip:
+                self.audit["before_N"]=max(self.audit["before_N"],excess)
+            if excess>self.audit["peak_N"]:
+                self.audit.update(peak_N=excess,t_peak=t,phase=phase)
+            if excess>10.:
+                self.audit["over_ms"]+=1000.*dt
         held="".join(tag for tag,ids in zip("ab",self.pad,strict=True) if ids<=pads)
         loc=self.item.xpos
         orient=self.item.xmat.reshape(3,3)
@@ -293,6 +304,8 @@ def solve(c,row,capture=None):
     if pressure:
         metrics["load_feedback"]=pressure.samples
     metrics.update(task.result(),final_sha256=state_hash(v))
+    if task.audit is not None:
+        metrics["support_audit"]=task.audit
     mon.events.update(task.failures)
     if getattr(servo,"stale",False):
         mon.flag("timeout",True)

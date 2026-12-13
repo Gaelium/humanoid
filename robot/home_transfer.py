@@ -40,6 +40,12 @@ def commands(c):
         if task not in ("bowl","plate","spoon"):
             raise ValueError("Use a tilted dish or a stem grip")
         settings["maneuver"]="stem" if task=="spoon" else "normal"
+    if c.get("along"):
+        if settings["maneuver"]!="normal":
+            raise ValueError("Tangential entry requires a tilted rim")
+        settings["along"]=True
+    if c.get("load_audit"):
+        settings["load_audit"]=True
     if c.get("short_end"):
         settings["short_end"]=c["short_end"]
     if c.get("low_return"):
@@ -73,6 +79,8 @@ def solve(c,row,capture=None):
     m=row["metrics"]
     if c.get("compact") and "drift_mm" in m:
         small={k:m[k] for k in KEEP if k in m}
+        if "support_audit" in m:
+            small["support_audit"]=m["support_audit"]
         if "jaw_drive" in m:
             small["jaw_mm_s"]=max(q["slider_mm_s"] for q in m["jaw_drive"].values())
         if m.get("housing") and c.get("summary"):

@@ -2436,3 +2436,9 @@ Show the vertical and opposed sloped approaches together. Keep
 the normal direction, real tilt, weakest finger and support state
 visible. On a spoon compare the scoop and shaft from the same start.
 Preserve failures at initial contact, on lift or at release.
+
+### G5d · Measure pressing before closure
+
+Mark the lip and the two 39 mm approach axes. Plot excess support
+load before Grip and through retreat. A low final placement error
+alone can hide a wheel lift or a dropped vessel.
