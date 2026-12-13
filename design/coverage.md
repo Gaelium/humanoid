@@ -308,3 +308,16 @@ motor mismatch and real voltage latency remain open.
 the earlier 36 matching controls once. Floors use longer
 motions. Keep serial timing, physical build and held-out
 ordinary home qualification separate.
+
+### F36g, F36j and F36k · 2026-12-13 UTC
+
+The [12 repeated lifts](../evidence/sites.md) add
+material-location evidence to 11 passing and one missed
+pickup. They are a subset of F36d. No change to its
+convergence conclusion. The [stop and read clocks](../evidence/knee.md)
+pass 27/36 native versus Warp comparisons on CPU for the
+original spring. Under regulation gates the prior and
+proposed springs pass 20/40 and 40/40 at 48 kHz. No task
+score follows from that fixture. F36l and F38j cover the
+shared hardware transfer. Keep unassisted folding and
+wet-object handling open.

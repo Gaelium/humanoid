@@ -612,6 +612,9 @@ class ForceTests(unittest.TestCase):
                     d.state.assign(state)
                     wp.launch(advance,2,inputs=[d,i,c["dt"]])
                     np.testing.assert_allclose(d.state.numpy()[:,4],[s.command for s in loops],atol=1.e-10)
+                    pending=[loop.command if s.pending is None else s.pending
+                             for loop,s in zip(loops,sensors,strict=True)]
+                    np.testing.assert_allclose(d.bus.numpy()[:,0],pending,rtol=0.,atol=1.e-10)
                 out={}
                 rack.score(out,[])
                 for s,r in zip(sensors,out["jaw_drive"]):

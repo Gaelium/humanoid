@@ -5589,3 +5589,52 @@ encoder origin. Report all counterexamples. If none passes
 the initial screen, investigate the worst error and force
 phase before proposing a new comparison. Do not suppress
 either curve or use physical units to imply a bench test.
+
+### F36l · 2026-12-13 UTC · transfer of the light spring
+
+F36k selects the 2.4 N/mm, 1.5 mm profile called Middle
+with 100 µm scale. First verify the F36j controls on CUDA.
+Transfer the eight selected 8 kHz and 40 selected 48 kHz
+stop commands to CUDA Warp with the native reference.
+Check every timing, position, force, release, calibration and
+drive gate from F36j and F36k, all CPU and GPU outcomes,
+and report absolute paired differences. Do not use timing
+agreement on the original spring as a prerequisite to test
+its replacement. Require agreement at both finer rates for
+the replacement at nominal, and zero missed shifted stops.
+
+For the 12 F36g 96 kHz lifts with material-site tracking,
+use the 155 mm package with 116.33 g slides and the shared
+clock, slot A. Include both the original and selected spring
+on every grid, then repeat with the selected spring in slot B
+at the medium contact setting, 28 free cloth pinches. The
+actual shaft moves both fingers. Keep the guided wrist load
+and 31.5 N effort limit, bare plane, unmarked cotton proxy,
+opening, pressure, pad damping, friction and solver settings.
+Use unchanged grip and F36d numerical comparisons, including
+both 2 mm patch agreement and the 12 mm single-lift limit.
+Report all regressions, initial loaded material and load
+redistribution. Do not use a stop pass to infer garment
+performance. Plot grip and drive behavior beside the older
+hardware. If a solver fails at the stop, keep cloth as a
+diagnostic with no clearance for a physical build.
+
+### F38j · 2026-12-13 UTC · general manipulation after spring change
+
+Under the exact F38h three-bus commands with the revised
+free-arm timing, change only the per-side spring and its
+matched inverse law to the F36k choice. Repeat all 240 at
+4 kHz and all 80 mechanical commands at 8 kHz. Use unchanged
+lip depths even for the marginal 220 mm disc to isolate the
+spring. The physical mass and external dimensions are held
+constant by assumption. Check all existing wrist, jaw, task
+and step criteria. Compare the same command by ordinal, rate,
+mode and previous outcome. Report new and cleared failures,
+plate drift, spring travel, force, shaft, tip and slide speed,
+tracking, duty and wrist margins. No cherry-picking by disc
+size or motion. A recommendation for this common spring
+requires the F36l stop check, no regressions across tasks
+and a feasible mounting. Retain the previous spring and any
+failed transfers as controls. Plot drift and spring margin
+by task, and replay the worst change with its matched prior
+when the physics permits. These remain assisted starts.

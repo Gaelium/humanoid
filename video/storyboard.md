@@ -1107,3 +1107,26 @@ with the changed pickup at matched plate heights. Frame
 check of targetfilm 1 at 69.50 s shows the full unload and
 a 1.19 mm release with no pad contact. This is an earlier
 28 mm setup for framing only.
+
+### F36l and F38j · one spring across tasks
+
+Hold the camera on the slide and show the 1.5 mm transition.
+Show the same bare lift under the two springs with exact
+read slots. Follow with the largest change in grip drift
+on a tool or plate. Show worst regressions and prior as
+matched plays. Mark the simulated compliant stop, the guided
+hand and the full assisted motion separately. Keep any pose
+timing edits for the next figure.
+
+### Checked F36g framing and F36k comparison
+
+The earlier rackfilm 1 at 3.20 s shows 80.67 mm rise and
+about 5.09 N per pad. Label 48 kHz reference. Cut to the
+96 kHz material map for case 40 with the new setup clearly
+identified. Narrate “The fingers held the cloth. Which bit
+moved depends on where we measured.” Use separate colors
+for initially compressed sites and the nearby square grid.
+Overlay the unchanged pass and convergence counts. Follow
+with the two force bands in the spring plot and identify
+the 1.10–1.30 s CPU stop window. Keep the physical bench
+view marked missing.

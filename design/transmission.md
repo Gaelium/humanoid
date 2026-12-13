@@ -118,3 +118,50 @@ load instead of the nominal 235 g would already affect a weak
 contact. This predicts a range on the simulated stop only.
 The slow test cannot recover torque ripple or friction at
 reversal. Use the guarded drive test for those measurements.
+
+## F36j–k · moving the engagement point
+
+Keep the profiles above as the Staged baseline. Test this new
+bilateral law for Middle against the same clock and geometry.
+
+```text
+s = max(0, |x| − 0.000045)
+P = 2400 s + 27600 max(0, s − 0.0015)
+F = −sign(x) P − 18 dx/dt
+```
+
+At the 10 mm pinion radius, the effective shaft stiffness
+is 0.48 N m/rad up to the 3.60 N transition, then 6 N m/rad.
+At a nominal 15 mm arm the small-angle rates of a single
+active path are 2.133 and 24.533 N/mm in parallel after
+2.25 mm plus 0.0675 mm play. Exact geometry and preload
+still need checks. Static travel includes one side of play.
+
+| Reaction on each jaw | Elastic travel | Relative angle | Pinion torque |
+|---|---:|---:|---:|
+| 1.07 N | 0.491 mm | 2.81° | 0.0214 N m |
+| 2.30 N | 1.003 mm | 5.75° | 0.0460 N m |
+| 3.60 N | 1.545 mm | 8.85° | 0.0720 N m |
+| 31.50 N | 2.475 mm | 14.18° | 0.6300 N m |
+| 36.00 N | 2.625 mm | 15.04° | 0.7200 N m |
+
+The 36 N extension leaves 0.375 mm within the modeled
+3 mm stop. Displacement at a constant peak load shortens
+available travel relative to Staged. A rigid hardshell
+needs a separate overload path for energy at a stop.
+Verify assembly tolerance and wind-up in both senses.
+The [stop comparison](../evidence/knee.md) supports the
+current 100 µm scale only at the tested load, stiffness
+and clearances. The selectivity of a real scale, and the
+cost of the hub and scale, remain open. Test the complete
+transmission before using it near dishes.
+
+A passive bench screen can use a single spring path and
+a lever with a known radius, indexed in both directions.
+At 15 mm the equivalent tangential loads at 2.3 and 3.6 N
+per jaw are approximately 3.07 and 4.80 N. Measure torque
+from the actual perpendicular lever distance and force.
+Reject early engagement, binding, failure to return through
+free play, or travel above 2.90 mm equivalent before buying
+the paired wrist motors. A passing unloaded template says
+nothing about powered control or repeated service.

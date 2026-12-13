@@ -814,3 +814,31 @@ fix. Probe plate travel before inferring a perception
 failure from a slip observed only in A. The comparison
 reuses matched starts and provides no new population
 success estimate.
+
+### F36g · location of apparent grip drift
+
+[Material tracking](../evidence/sites.md) reproduces 12
+selected CUDA lifts exactly. On the middle setting in
+two-layer case 40, the original vertex metric is 9.96 mm,
+an interpolated material neighborhood moves 8.18 mm and
+the larger loaded-site P90 in its pad frame is 0.18 mm.
+Restricting both coarse pressure orders to common loaded
+locations leaves only two samples per pad, with substantially
+different excursions. Sampling density and actual load
+redistribution each contribute to the comparison. All
+prior acceptance gates remain. The mechanism cannot be
+qualified by redefining a patch after observing failures.
+
+### F36j and F36k · coupling stiffness and read phase
+
+Nine of 36 reference [stop comparisons](../evidence/knee.md)
+disagree under the original low-force law. The force error
+at 2.3 N is also large in cases in which both solvers agree.
+An eight-way screen at 8 kHz selects a 3.60 N transition
+and the current modeled 100 µm encoder. At 48 kHz the
+selected spring passes 40/40 centered or shifted comparisons,
+versus 20/40 for the control. The price is 0.335 mm more
+static wind-up at 36 N. These deterministic checks concern
+a single symmetric stop on CPU. A common gripper still needs
+measured engagement, CUDA comparison, passive contact and
+bimanual motion evidence.

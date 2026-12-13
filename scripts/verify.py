@@ -259,6 +259,11 @@ def verify(media=False, tracked=False):
         rows,triples=results(completed(INPUTS))
         check_table("repeat",rows)
         check_table("repeat_sets",triples)
+    if (root/"knee.csv").exists() and included(root/"knee.csv"):
+        from scripts.knee_report import results,INPUTS
+        clocks,loads=results(completed(INPUTS))
+        check_table("knee_slots",clocks)
+        check_table("knee",loads)
     if (root/"shaft.csv").exists() and included(root/"shaft.csv"):
         from scripts.shaft_report import results,INPUTS
         rows,checks=results(completed(INPUTS))
@@ -287,6 +292,10 @@ def verify(media=False, tracked=False):
         rows,pairs=results(completed(INPUTS))
         check_table("withdraw",rows)
         check_table("withdraw_pairs",pairs)
+    if (root/"sites.csv").exists() and included(root/"sites.csv"):
+        from scripts.sites_report import results,INPUTS
+        for name,items in zip(("sites_load","sites","sites_pairs"),results(completed(INPUTS)),strict=True):
+            check_table(name,items)
     if (root/"mesh.csv").exists() and included(root/"mesh.csv"):
         from scripts.mesh_report import results,INPUTS
         rows,pairs=results(completed(INPUTS))

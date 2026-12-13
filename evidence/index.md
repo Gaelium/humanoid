@@ -850,3 +850,20 @@ outside the 48 finished starts. The vertical component at
 [targetfilm](targetfilm.json) 1 at 69.50 s is a checked
 assisted unload for the camera plan, with a different grip
 history and an earlier wrist.
+
+### F36g, F36j CPU and F36k · 2026-12-13 UTC
+
+* [Site motion](sites.md), [plot](figures/sites.svg),
+  [12 comparisons](sites.csv), [intersections](sites_pairs.csv)
+  and [earlier load history](sites_load.csv) via
+  `python -m scripts.sites_report`. patchcloth-0007-d02b9a43
+  compares two-layer pickup in the 10 mm Q4 mesh. The
+  [rackfilm](rackfilm.json) 1 hold at 3.20 s checks framing
+  of a different 48 kHz run and has no pressure map.
+* [Spring response](knee.md), [plot](figures/knee.svg),
+  [36 timings](knee_slots.csv) and [144 controls, profiles
+  and shifted stops](knee.csv) via `python -m scripts.knee_report`.
+  Slots 20 and 32 on CPU are nominal M1 in A and B at
+  48 kHz. Native and Warp forces at opposite register
+  boundaries disagree. The original spring is retained.
+  Physical angle and force footage remains open.

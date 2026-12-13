@@ -1,0 +1,67 @@
+id,case,grid,pad,passed,events,layers,slide_mm,n,path_mm,hold_N,initial_share,capped_share,loaded_ms
+rackmesh-0000-36580774,4,10 mm Q2,left,False,contact lift slide,1,70.957005,10,0.155815,0.0,0.0,0.184225,0.760417
+rackmesh-0000-36580774,4,10 mm Q2,right,False,contact lift slide,1,70.957005,10,0.018288,0.0,0.0,0.021622,0.34375
+rackmesh-0001-e93cbf8e,28,10 mm Q2,left,False,contact lift slide,2,,0,0.0,0.0,0.0,0.0,0.0
+rackmesh-0001-e93cbf8e,28,10 mm Q2,right,False,contact lift slide,2,,0,0.0,0.0,0.0,0.0,0.0
+rackmesh-0002-b65d7087,13,10 mm Q2,left,False,contact lift slide,1,,0,0.0,0.0,0.0,0.0,0.0
+rackmesh-0002-b65d7087,13,10 mm Q2,right,False,contact lift slide,1,,0,0.0,0.0,0.0,0.0,0.0
+rackmesh-0003-2472c5d6,16,10 mm Q2,left,True,,1,8.597123,31,0.718696,4.981707,1.0,0.000261,1270.0
+rackmesh-0003-2472c5d6,16,10 mm Q2,right,True,,1,8.597123,31,0.73143,4.982127,1.0,0.00026,1270.0
+rackmesh-0004-7026acc9,17,10 mm Q2,left,True,,1,8.550367,31,0.712162,4.990555,1.0,0.000268,1270.0
+rackmesh-0004-7026acc9,17,10 mm Q2,right,True,,1,8.550367,31,0.728059,4.99014,1.0,0.000269,1270.0
+rackmesh-0005-9822b9d2,22,10 mm Q2,left,True,,1,0.137391,5,0.555198,2.709616,1.0,0.00375,1270.0
+rackmesh-0005-9822b9d2,22,10 mm Q2,right,True,,1,0.137391,5,0.555232,2.709669,1.0,0.003781,1270.0
+rackmesh-0006-9baaf86f,37,10 mm Q2,left,False,contact lift slide,2,,0,0.0,0.0,0.0,0.0,0.0
+rackmesh-0006-9baaf86f,37,10 mm Q2,right,False,contact lift slide,2,,0,0.0,0.0,0.0,0.0,0.0
+rackmesh-0007-c2bb0f7e,38,10 mm Q2,left,True,,2,0.078497,11,0.310955,5.32197,1.0,0.007635,1270.0
+rackmesh-0007-c2bb0f7e,38,10 mm Q2,right,True,,2,0.078497,11,0.309289,5.323223,1.0,0.007711,1270.0
+rackmesh-0008-c8f8864c,40,10 mm Q2,left,True,,2,0.529558,21,0.194224,6.222034,0.992004,0.007936,1270.0
+rackmesh-0008-c8f8864c,40,10 mm Q2,right,True,,2,0.529558,21,0.194197,6.222058,0.992003,0.007932,1270.0
+rackmesh-0009-9e66e2c4,41,10 mm Q2,left,True,,2,0.528834,21,0.193684,6.219075,0.992005,0.008055,1270.0
+rackmesh-0009-9e66e2c4,41,10 mm Q2,right,True,,2,0.528834,21,0.193712,6.219107,0.992005,0.008057,1270.0
+rackmesh-0010-d87fa80e,46,10 mm Q2,left,True,,2,0.143006,5,0.602857,2.724068,1.0,0.00531,1270.0
+rackmesh-0010-d87fa80e,46,10 mm Q2,right,True,,2,0.143006,5,0.603088,2.724055,1.0,0.005322,1270.0
+rackmesh-0011-38bb512b,4,10 mm Q4,left,False,contact lift slide,1,,0,0.0,0.0,0.0,0.0,0.0
+rackmesh-0011-38bb512b,4,10 mm Q4,right,False,contact lift slide,1,,0,0.0,0.0,0.0,0.0,0.0
+rackmesh-0012-6062774e,28,10 mm Q4,left,False,contact lift slide,2,,0,0.0,0.0,0.0,0.0,0.0
+rackmesh-0012-6062774e,28,10 mm Q4,right,False,contact lift slide,2,,0,0.0,0.0,0.0,0.0,0.0
+rackmesh-0013-5fe9fd1f,13,10 mm Q4,left,False,contact lift slide,1,,0,0.0,0.0,0.0,0.0,0.0
+rackmesh-0013-5fe9fd1f,13,10 mm Q4,right,False,contact lift slide,1,,0,0.0,0.0,0.0,0.0,0.0
+rackmesh-0014-3fa78d79,16,10 mm Q4,left,True,,1,0.170466,5,0.915464,3.054916,1.0,0.000637,1270.0
+rackmesh-0014-3fa78d79,16,10 mm Q4,right,True,,1,0.170466,5,0.915467,3.054918,1.0,0.000637,1270.0
+rackmesh-0015-80bb3982,17,10 mm Q4,left,True,,1,0.173387,5,0.889282,3.080563,1.0,0.000349,1270.0
+rackmesh-0015-80bb3982,17,10 mm Q4,right,True,,1,0.173387,5,0.892535,3.080598,1.0,0.000348,1270.0
+rackmesh-0016-dfee2731,22,10 mm Q4,left,True,,1,0.164247,5,0.937976,2.527833,1.0,0.00662,1270.0
+rackmesh-0016-dfee2731,22,10 mm Q4,right,True,,1,0.164247,5,0.937956,2.527854,1.0,0.006621,1270.0
+rackmesh-0017-87c557e3,37,10 mm Q4,left,True,,2,0.123263,11,0.342652,3.026339,0.175992,0.042568,1270.0
+rackmesh-0017-87c557e3,37,10 mm Q4,right,True,,2,0.123263,11,0.342654,3.026339,0.175992,0.042583,1270.0
+rackmesh-0018-960f3840,38,10 mm Q4,left,True,,2,0.1186,11,0.343447,3.094221,0.174963,0.039687,1270.0
+rackmesh-0018-960f3840,38,10 mm Q4,right,True,,2,0.1186,11,0.343449,3.094219,0.174963,0.039703,1270.0
+rackmesh-0019-f54cbdc7,40,10 mm Q4,left,True,,2,9.962915,29,0.512989,4.75333,1.0,0.002128,1270.0
+rackmesh-0019-f54cbdc7,40,10 mm Q4,right,True,,2,9.962915,29,0.509606,4.754412,1.0,0.002364,1270.0
+rackmesh-0020-aee1129c,41,10 mm Q4,left,True,,2,9.97505,29,0.550121,4.516553,1.0,0.001475,1270.0
+rackmesh-0020-aee1129c,41,10 mm Q4,right,True,,2,9.97505,29,0.537588,4.516355,1.0,0.001578,1270.0
+rackmesh-0021-1efe365c,46,10 mm Q4,left,True,,2,0.181054,5,0.842374,2.7434,1.0,0.001679,1270.0
+rackmesh-0021-1efe365c,46,10 mm Q4,right,True,,2,0.181054,5,0.83976,2.743381,1.0,0.001616,1270.0
+rackmesh-0022-d950604c,4,5 mm Q2,left,False,jaw_speed slider_speed contact lift slide,1,,0,0.0,0.0,0.0,0.0,0.0
+rackmesh-0022-d950604c,4,5 mm Q2,right,False,jaw_speed slider_speed contact lift slide,1,,0,0.0,0.0,0.0,0.0,0.0
+rackmesh-0023-ec7f1b38,28,5 mm Q2,left,False,contact lift slide,2,,0,0.0,0.0,0.0,0.0,0.0
+rackmesh-0023-ec7f1b38,28,5 mm Q2,right,False,contact lift slide,2,,0,0.0,0.0,0.0,0.0,0.0
+rackmesh-0024-e9e5685a,13,5 mm Q2,left,False,contact lift slide,1,,0,0.0,0.0,0.0,0.0,0.0
+rackmesh-0024-e9e5685a,13,5 mm Q2,right,False,contact lift slide,1,,0,0.0,0.0,0.0,0.0,0.0
+rackmesh-0025-cb5b9056,16,5 mm Q2,left,True,,1,7.611842,115,0.109116,6.026902,0.998584,0.000664,1270.0
+rackmesh-0025-cb5b9056,16,5 mm Q2,right,True,,1,7.611842,115,0.110618,6.027227,0.998552,0.000666,1270.0
+rackmesh-0026-63e6f6db,17,5 mm Q2,left,True,,1,7.613228,115,0.109046,6.034448,0.998585,0.000667,1270.0
+rackmesh-0026-63e6f6db,17,5 mm Q2,right,True,,1,7.613228,115,0.110442,6.034795,0.998552,0.000671,1270.0
+rackmesh-0027-1e3ce20c,22,5 mm Q2,left,True,,1,6.379484,73,0.124204,3.653221,0.971806,0.08206,1270.0
+rackmesh-0027-1e3ce20c,22,5 mm Q2,right,True,,1,6.379484,73,0.124366,3.652051,0.972299,0.082103,1270.0
+rackmesh-0028-9d83dfca,37,5 mm Q2,left,True,,2,7.801841,197,0.046701,7.022758,1.0,0.0,1270.0
+rackmesh-0028-9d83dfca,37,5 mm Q2,right,True,,2,7.801841,197,0.046876,7.022745,1.0,0.0,1270.0
+rackmesh-0029-dc605726,38,5 mm Q2,left,True,,2,7.807062,197,0.046645,6.912016,1.0,0.0,1270.0
+rackmesh-0029-dc605726,38,5 mm Q2,right,True,,2,7.807062,197,0.04668,6.912044,1.0,0.0,1270.0
+rackmesh-0030-55b008bf,40,5 mm Q2,left,True,,2,7.670571,143,0.063321,6.834172,1.0,0.018959,1270.0
+rackmesh-0030-55b008bf,40,5 mm Q2,right,True,,2,7.670571,143,0.065375,6.834615,1.0,0.018328,1270.0
+rackmesh-0031-6eb6ee76,41,5 mm Q2,left,True,,2,7.68072,143,0.062623,6.657923,1.0,0.019668,1270.0
+rackmesh-0031-6eb6ee76,41,5 mm Q2,right,True,,2,7.68072,143,0.060938,6.657733,1.0,0.019975,1270.0
+rackmesh-0032-16e69d21,46,5 mm Q2,left,True,,2,9.188113,101,0.133644,5.177629,1.0,0.025087,1270.0
+rackmesh-0032-16e69d21,46,5 mm Q2,right,True,,2,9.188113,101,0.137287,5.17338,1.0,0.026057,1270.0

@@ -448,3 +448,24 @@ in [48 assisted cycles](../evidence/transfer.md). Keep both
 shapes in the comparison. Pair the worst 220 mm transfer
 with its known-center and control cases before selecting
 the tip. Do not count placement alone as retention.
+
+### 2026-12-13 · grip material and force regulation
+
+Use [material coordinates](../evidence/sites.md) to
+separate the motion of a wrinkle from migration at a
+loaded site. Only two sites per pad are shared across the
+coarse contact grids on case 40. A small weighted path
+can coincide with changes in which material carries load.
+Keep the visual patch metric and all current thresholds.
+Measure external cloth markings on a separate validation
+piece along with load distribution. Ordinary grasps must
+work without a marking or setup aid.
+
+The [spring comparison](../evidence/knee.md) moves secondary
+engagement from 1.65 to 3.60 N. Both force requests passed
+on both read slots and motor models over ±50 µm offsets
+with the 100 µm scale in the selected variant. Carry that
+mechanism, the same timing and its inverse calibration to
+fabric, dishes and tools. Keep the staged control and
+avoid specifying a finer scale before the cheaper option
+is tested under asymmetric load and real backlash.

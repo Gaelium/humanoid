@@ -1323,3 +1323,33 @@ passed. Actual and peak 9.070 GB, projected 13.330 GB.
 306.31 GB. .local 8.408 GB, .venv 0.456 GB, evidence
 0.156 GB and Git 0.032 GB. No cleanup. Next four CUDA
 films reserve 2.211 GB.
+
+## F36g, F36j CPU and F36k · 2026-12-13 UTC
+
+[Material maps](evidence/sites.md) confirm exact repeats
+of 12 lifts. Eight of 24 comparisons by pad have no shared
+initially loaded sample on common coordinates. Only two per
+side are shared for case 40 across the coarse pressure orders.
+Keep the previous no-convergence result. Checked rackfilm 1
+at 3.20 s, the site map and the spring plot. Utilization
+averaged 96.3%, peak 68 °C during the CUDA repeats.
+
+[Shared clock and spring](evidence/knee.md) tests give 27/36
+original CPU pairs in agreement. Under regulation gates the
+new 2.4 N/mm to 3.60 N profile with 100 µm feedback reaches
+40/40 on a shifted compliant stop versus 20/40 previously.
+Keep packed155 with both fingertips and the existing drive
+as the task reference. Transfer the alternative to CUDA,
+bare cloth and all 320 assisted motions in F36l and F38j.
+The new spring costs 0.335 mm of extra travel at 36 N.
+Packaging, scale, wet transfer and actual pad mechanics
+remain unresolved. F38h passes the 48 standard-step rack
+motions. The timing-dependent drift requires follow-up.
+Resumed washfine after a terminated session.
+
+23,106 indexed attempts. 267 CPU and 27 isolated tests
+passed. Actual and peak 9.170 GB, projected 11.537 GB.
+70.830 GB normal and 90.830 GB soft room, 306.216 GB free.
+.local 8.501 GB, .venv 0.456 GB, evidence 0.160 GB and
+Git 0.034 GB. No manual cleanup. Next CUDA rejection
+diagnostics reserve 2.051 GB.
