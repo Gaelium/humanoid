@@ -610,3 +610,14 @@ the pressure samples on that same face. Zoom in on the
 length scale. Label it as a diagnostic reconstruction with
 the neighboring sheet omitted. Pair the state hash check
 with the earlier full trajectory before any inference.
+
+### F37a · leave room behind the bite
+
+Use [the 12 lines per panel](../evidence/figures/stem.svg)
+to explain why an impact sensor alone can miss an inadequate
+margin. The six open markers reach below the 2 mm line.
+Narrate “Four millimeters of extra finger length gave the
+plate room to pass. The shorter contact face still let the
+rim move farther.” The added 29.33 g covers the two hands.
+Show the 151 and 155 mm views side by side once the original
+unload recordings pass their trace checks.

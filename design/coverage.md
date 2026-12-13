@@ -158,3 +158,13 @@ times with each summation scheme. 4/4 fixed-order triples and
 The reproducible trajectories still fail. These guided hand
 trajectories use the earlier low inertia and count neither as
 current motor tests nor as independent household trials.
+
+### Dishwasher unload margin
+
+[F37a](../evidence/stem.md) confirmed six near misses at
+151 mm wrist reach on the first development seed. Changing
+only the stem length with the associated mass and IK gives
+12/12 at 155 and 159 mm on that same seed. Both keep the
+sleeve and tray. Repeat on another unload and both loads,
+then refine and test the approach without aids. Geometry
+and duty remain unverified on the physical arm.

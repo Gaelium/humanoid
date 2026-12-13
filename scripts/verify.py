@@ -192,6 +192,7 @@ def verify(media=False, tracked=False):
                          ("loaded","loadedhand"),
                          ("repeat","sumrepeat"),
                          ("shaft","rackcpu rackcuda"),
+                         ("stem","stempilot"),
                          ("unified","unifiedstick unifiedlevel unifiedbevel unifiedpad unifiedload unifiedunload unifiedsink"),
                          ("series","seriesprobe seriesrate seriesstep seriesarm seriesopen openstep seriesface"),
                          ("rack","packten packfourteen jawfree jawcurrent jawtime jawplan jawtouch jawrefine jawclock jawslow jawwork rimrate rimlight rimstep rimbound"),
@@ -248,6 +249,9 @@ def verify(media=False, tracked=False):
         assert len(checks)==36
         check_table("shaft",rows)
         check_table("shaft_checks",checks)
+    if (root/"stem.csv").exists() and included(root/"stem.csv"):
+        from scripts.stem_report import observations,INPUTS
+        check_table("stem",observations(completed(INPUTS)))
     if (root/"cloth_cut.json").exists() and included(root/"cloth_cut.json"):
         from scripts.cloth_cut import verify as verify_cloth_cut
         verify_cloth_cut(json.loads((root/"cloth_cut.json").read_text()),media)

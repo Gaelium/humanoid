@@ -627,3 +627,13 @@ Rebuild with `python -m scripts.shaft_report`. The bench
 has no cloth or arm. See the earlier packfilm-0006-b1b726d1
 at 3.90 s for the location of the switch probe only.
 Current series-drive and spring-stop bench footage is missing.
+
+### F37a · rear guide clearance
+
+[Three reach settings and 36 motion checks](stem.md) with
+[all brackets and merged metrics](stem.csv). Regenerate with
+`python -m scripts.stem_report`. Each control verifies all
+prior outcomes and the logged point pair is recomputed in
+the guide frame. Keep the 14 interrupted attempts outside
+the matched table. F37e records stempilot 0 and 1, respectively
+at 69.65 and 69.40 s. The footage is still in production.

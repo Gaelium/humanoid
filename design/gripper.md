@@ -285,3 +285,17 @@ volume. On start 10 a contact candidate search may also be
 stale. Do not certify the bite from area or pressure samples.
 Inspect the time of the first entering face relative to the
 first sampled indentation limit and neighbor update.
+
+### Provisional reach of 155 mm
+
+The [gap study](../evidence/stem.md) extends the 24 mm stem
+to 28 mm while preserving 8 mm pad overlap. Add 7.33 g
+per slide and 0.0241 N m of horizontal static pitch moment
+per hand before payload. The rear guide and racks stay put.
+Check this new mass in the cloth carriage before ranking
+the hands. All 12 pilot motions at this reach cleared their
+gates. The stepped face showed up to 6.37 mm slip. Keep
+both variants until unassisted pinching is understood.
+The 32 mm stem remains an option if slip persists. In
+the full-width variant it also reduced the worst gap bound
+from 6.63 to 4.22 mm compared with the 28 mm stem.

@@ -593,3 +593,15 @@ using velocity maxima. A blocked M6 drive at 20 N differs
 by about 19% in RMS torque despite this motion agreement.
 Preserve both loads. Move to cloth using the same motor plant
 but qualify retention and force independently.
+
+### A 4 mm mechanical change
+
+[Clearance intervals](../evidence/stem.md) across 3,398,400
+transfer samples bound minimum plate-to-guide distance to
+within 9.322 µm for the computed poses. The shortest stem
+violated margin in six of twelve motions. Both extensions
+passed all twelve on the same selected unload. At the first
+passing reach the full-width contact remains preferable on
+rim slip alone. The next matrix tests whether that advantage
+survives other objects and directions. Do not interpret this
+numerical bound as manufacturing precision.

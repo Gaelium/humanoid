@@ -975,3 +975,27 @@ packfilm 6 at 3.90 s against its trace. Peak and current storage
 room 91.975 GB, drive free 307.41 GB. .local 7.398 GB, .venv
 0.456 GB, evidence 0.105 GB, Git 0.052 GB. No cleanup. The
 next 24 actuator timing motions reserve 2.051 GB.
+
+## M37a · longer fingers, same guide · 2026-12-13 UTC
+
+[Dishwasher pilot](evidence/stem.md). All 12 controls
+reproduced. The six clearance failures have under 2 mm
+upper bounds and zero measured guide force. Both longer
+versions passed all twelve. Test the 28 mm stem first,
+155 mm wrist reach, 29.33 g added over both hands.
+The stepped face still slipped by up to 6.37 mm. Continue
+the other unload, loads, tools and washes before selection.
+Keep the 32 mm stem as a control. The first two F37e
+captures match original metrics and event times. At 14.25 s
+the 173 repeat shows the 28.60 N peak with instantaneous
+forces already below 4 N. Recheck the 155 mm film on completion.
+
+21,457 indexed attempts. The pilot includes 14 interruptions.
+The 16 kHz wash group and extended tool sweep encountered
+exit 143 in parallel work. Resume with their original inputs.
+201 CPU and 21 isolated checks passed. Regenerated the
+[matched figure](evidence/figures/stem.svg). Storage 8.033 GB,
+peak 8.035 GB, projected 10.451 GB, normal room 71.967 GB,
+soft room 91.967 GB, drive free 307.40 GB. .local 7.405 GB,
+.venv 0.456 GB, evidence 0.106 GB, Git 0.053 GB. No cleanup.
+The next 24 actuator timing motions reserve 2.051 GB.
