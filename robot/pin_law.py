@@ -20,6 +20,21 @@ SORTED={"bin_low":(45.,.95,.10,0.),"bin_high":(0.,1.05,.10,0.),
         "opp_low":(0.,.95,.10,-1.),"opp_high":(45.,1.05,.10,1.)}
 
 
+def configuration(key):
+    """Rate, radius, shoulder and residual clearance can vary independently."""
+    if key in FITS or key in SORTED:
+        gap,scale,mu,radii,takeup=geometry(key)
+        return ((gap,gap),(scale,scale),mu,radii,takeup)
+    if not isinstance(key,str) or len(key)!=10 or key[:2]!="w_" or set(key[2:])-{"0","1"}:
+        raise ValueError("Unregistered pin assembly")
+    v=tuple(2*int(i)-1 for i in key[2:])
+    rate=tuple(1.+.05*x for x in v[:2])
+    radii=tuple(r+.00005*x for r,x in zip(RADII,v[2:4],strict=True))
+    takeup=(TOUCH[0]+v[4]*.000015,TOUCH[1]+v[5]*.000025)
+    gaps=tuple((5. if v[4+i]>0 else 40.)+5.*v[6+i] for i in range(2))
+    return gaps,rate,.10,radii,takeup
+
+
 def geometry(key):
     if key in FITS:
         gap,scale,mu=FITS[key]
@@ -57,9 +72,9 @@ class Track:
 
 class Pin:
     def __init__(self,key):
-        gap,scale,self.mu,radii,takeup=geometry(key)
+        gaps,rates,self.mu,radii,takeup=configuration(key)
         self.parts=tuple(Track(r,scale*k,asin(sin(z/PITCH)+1.e-6*gap/r))
-                         for r,k,z in zip(radii,RATES,takeup,strict=True))
+                         for r,k,z,gap,scale in zip(radii,RATES,takeup,gaps,rates,strict=True))
 
     def load(self,distance):
         theta=abs(distance)/PITCH

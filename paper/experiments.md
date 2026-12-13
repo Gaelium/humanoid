@@ -7270,3 +7270,35 @@ the stop. Use the two slide endpoints as a sensitivity test
 for actual pickup, and retain both failed and passing runs.
 Keep the real breakaway force and any driven sliding creep
 as physical tests before committing to a controller.
+
+### F39t · 2026-12-13 UTC · independent errors in an assembled pin pair
+
+With the clearance reversal in F39q, all 576 trials pass
+at the two signed endpoints. Break the correlation between
+rates, radii and take-up. Keep the Early command and 100 µm
+slide encoder used in earlier chores, 8 kHz slot A, nominal
+3 mm stop, both motor models and all four requests. Test
+a passive assembly rule based only on measured engagement.
+For an early shoulder fit the seat to 35–45 µm clearance.
+For a late shoulder use 0–10 µm. These correspond to 40
+and 5 µm nominal targets with ±5 µm achieved error.
+This is an assumed tolerance at the measured free length,
+with no claim about practicability. Disallow preload.
+
+Vary rate by ±5%, pin radius by ±50 µm, take-up by ±15 µm
+at the primary and ±25 µm at the secondary. Independently
+choose every sign on both stages, including the residual
+gap sign after the fitted target is chosen. This gives
+256 mechanical configurations at 0.10 sliding friction.
+Run all eight load and motor combinations for each,
+2,048 new motions. Include the two F39q exact reversed
+corners in these 256 and require 16 corresponding repeats
+with identical model hashes and all measured stop quantities.
+Retain the F39o passive check and all operating gates.
+Plot force error by signed rate pair and request. Record
+the worst admissible error margin and fit condition on
+each pulse. Count any failure against the assembly screen.
+Do not extrapolate from the centered stop to arbitrary
+encoder phases, mixed sliding coefficients or dimensions
+inside the tested intervals. Use the observed extremes
+for the next sensitivity test before proposing a fit.

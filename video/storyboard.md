@@ -1706,3 +1706,11 @@ friction and actual stop force. Compare slide and shaft
 changes separately. Use the velocity trace to show why
 one stable encoder count can conceal a force difference.
 Identify both friction laws as model assumptions.
+
+### F39t · remove correlation between the two tracks
+
+Place the two engagement markers on separate rulers.
+Distinguish a 5 or 40 µm seat target from the late or
+early shoulder that chooses it. Plot the four load bands
+across all eight independent error signs. Keep the ±5 µm
+fit requirement visible beside the passive test strip.

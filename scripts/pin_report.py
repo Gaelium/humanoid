@@ -2,7 +2,7 @@
 import numpy as np
 
 from robot.storage import Budget
-from robot.pin_law import FITS,geometry
+from robot.pin_law import FITS,geometry,configuration
 from scripts import pin_trials,pin_bins
 from scripts.cloth_report import E,style,groups,save,plt,COLORS,write_table,sources
 from scripts.drive_sample import low,high
@@ -18,7 +18,10 @@ def observe(r):
     t=c["pulse"]
     s=c["series"]
     key=s.get("cartridge")
-    gap,rate,mu,radii,touch=geometry(key) if key else (None,None,None,None,None)
+    if key and key.startswith("w_"):
+        gap,rate,mu,radii,touch=configuration(key)
+    else:
+        gap,rate,mu,radii,touch=geometry(key) if key else (None,None,None,None,None)
     load_err=a["seat_N"]/t-1.
     tol=.20 if t<10. else .10
     release=2.85 if t==1.07 else 1.30

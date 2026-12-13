@@ -51,3 +51,30 @@ class PinLaw(unittest.TestCase):
         for bad in (dict(cartridge="center",spring="middle"),dict(cartridge="other",spring="early"),
                     dict(pin_inverse=True,spring="early")):
             self.assertRaises(ValueError,Spec,plant='m1',**bad)
+
+    def test_independent_errors_and_matched_endpoints(self):
+        from scripts.pin_window import cases as window
+        from robot.pin_law import Pin,configuration
+        data=list(window())
+        self.assertEqual(len(data),2048)
+        keys={r["series"]["cartridge"] for r in data}
+        self.assertEqual(len(keys),256)
+        self.assertEqual(len({configuration(k) for k in keys}),256)
+        for key,reference in [("w_00001100","opp_low"),("w_11110011","opp_high")]:
+            self.assertEqual(configuration(key),configuration(reference))
+            self.assertEqual(Pin(key).parts,Pin(reference).parts)
+        for key in ("w_0001110x","w_1010","x_00000000",None):
+            self.assertRaises(ValueError,configuration,key)
+        for key in keys:
+            gap,rate,mu,radii,takeup=configuration(key)
+            for x,y in zip(gap,takeup,strict=True):
+                self.assertTrue(x in (0.,10.,35.,45.))
+            marks=np.array([int(v) for v in key[2:]])*2-1
+            p=Pin(key)
+            signed=np.zeros((1,11))
+            signed[0,:2]=np.array(gap)/22.5-1.
+            signed[0,4:6]=.5*marks[:2]
+            signed[0,6:10]=marks[2:6]
+            q=Seated(dict(next(cases()),fit="clear45"),signed)
+            for mm in (.095,1.2,2.3):
+                self.assertAlmostEqual(p.load(.001*mm),q.reaction(mm)[0],places=11)
