@@ -1101,3 +1101,22 @@ a different slide mass and clock. No current close-up yet.
 are the selected primary and secondary contacts. Compare
 records 6 and 101 with the earlier block shape. No physical
 measurement. The checked archive and CAD binaries stay local.
+
+### F38o · transfer and plate support
+
+[192 transfers](early.csv), [64 rim records](early_rim.csv),
+[findings](early.md), [plot](figures/early.svg) and
+[analysis](../scripts/early_report.py). Earlyrack 2, 48
+and 50 isolate the time step and face comparison. At
+76.915 s inspect case 50. Use driftfilm 1 at 75.00 s only
+for the [earlier staged M6 failure](driftfilm.json).
+The clip matches wirefine 39. The Early trace does not have
+a camera yet.
+
+### F39n · force onset
+
+[24 seat envelopes](seats.csv), [results](seats.md),
+[figure](figures/seats.svg) and [source](../scripts/seat_slack_report.py).
+Compare cellscale 7 to seats 0, then seats 3–5 and 21–23.
+Plot endpoints and sign assignments remain in the source
+records. Physical seating measurements remain open.

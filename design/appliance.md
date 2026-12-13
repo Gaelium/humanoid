@@ -85,3 +85,16 @@ step and compare pickup depths before changing the pad or
 assigning the episode to pose estimation. These are assisted
 lower-rack trials with a sleeve, saddle and staged upright
 disc. Keep bare wet dishes and varied racks open.
+
+## Early across chores
+
+[Early transfer](../evidence/early.md) leaves 63/64 assisted
+loads and unloads inside the operating gates. Only 59/64 meet
+8 mm drift. All five misses occur during loading on the
+220 mm plate. The full-width face stays below 1.18 mm in
+32/32 simulated transfers. At 28 mm above the rim, the 44 mm
+wide centered nose ends 6 mm above the tangent in the nominal
+pose. Verify actual contact forces over the route. The heel
+supports the entire observed normal force at peak drift in
+all five misses. Preserve these measurements when testing
+a change in the load-bearing area.

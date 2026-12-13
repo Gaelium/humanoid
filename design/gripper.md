@@ -644,3 +644,13 @@ An unloaded slide can tip even at nominal dimensions.
 one block size. Measure both with the passive coupon,
 including motion in both directions, before relying on
 the spring model for a low-force cloth pinch.
+
+[One spring across the rigid motions](../evidence/early.md)
+passes 191/192 on the non-stick assisted set. The full-width
+contact controls the plate better. The narrow tip sits above
+the nominal wet contact band. Keep the center narrow for
+cloth testing and assess the outboard bearing surface under
+both time steps. Peak grip load leaves just 0.071 N to
+the spring limit on unload. The [seat study](../evidence/seats.md)
+rules out a claim of force accuracy between the four test
+loads even with a measured fit.

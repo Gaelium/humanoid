@@ -297,6 +297,18 @@ def verify(media=False, tracked=False):
                 rows=report.results(data)
             check_table(name,rows)
             assert (root/(name+".md")).read_text()==report.report(data)
+    if (root/"early.csv").exists() and included(root/"early.csv"):
+        from scripts import early_report
+        transfer=completed(early_report.INPUTS)
+        motions,rims=early_report.results(transfer)
+        check_table("early",motions)
+        check_table("early_rim",rims)
+        assert (root/"early.md").read_text()==early_report.report(transfer)
+    if (root/"seats.csv").exists() and included(root/"seats.csv"):
+        from scripts import seat_slack_report
+        observed=completed(seat_slack_report.INPUTS)
+        check_table("seats",seat_slack_report.results(observed))
+        assert (root/"seats.md").read_text()==seat_slack_report.report(observed)
     if (root/"follower.csv").exists() and included(root/"follower.csv"):
         from scripts import follower_report
         fit_data=completed(follower_report.INPUTS)

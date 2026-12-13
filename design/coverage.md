@@ -428,3 +428,10 @@ each straight channel. Of 54 compatible shape pairs, four
 survive ±15 µm error. Two-axis wedging and force onset
 remain unqualified. Use the [passive strip](../hardware/cad/strip.md)
 for a first physical fit check with no stored energy.
+
+[F38o](../evidence/early.md) adds 192 non-stick motions
+with Early, including 32 stationary-implement sink routes.
+Keep these separate from handheld bimanual washing and
+unseen-home tests. [F39n](../evidence/seats.md) finds no
+continuous-load pass across 24 seat assumptions. The
+stationary fit does not qualify a torque or force limit.

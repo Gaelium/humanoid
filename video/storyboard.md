@@ -1563,3 +1563,15 @@ preload. Mark the discontinuity at contact. Hold both
 the four-load and continuous-request counts on screen.
 The later physical shot needs a displacement indicator
 and load cell in both directions with a supported part.
+
+F38o pairing for the [three traces](../evidence/figures/early.svg)
+starts at the grasp. Compare the 76.915 s peak on earlyrack
+50 with 2 and 48. A trace shows drift falling again at
+placement. Earlier driftfilm 1, 75.00 s, shows 10.01 mm,
+two contacts and 12.42 mm modeled clearance with a different
+motor and spring. Keep those labels separate.
+
+F39n [fit sweep](../evidence/figures/seats.svg) shows
+why four calibration weights can miss force error between
+them. Do not imply a powered trial. We still need footage
+of the unpowered fit check.

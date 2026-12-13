@@ -321,3 +321,16 @@ seat mismatch still reaches ±45 µm along the track. Treat
 the shoulder engagement and the beginning of transmitted
 force as two measurements. Preserve the original fit CAD
 and postpone any powered build.
+
+### F39n · measure the coil inside the seat
+
+[Observed model sensitivity](../evidence/seats.md) to a
+short seat reaches a 2.64 N equivalent load step at the
+second pin with ±100 µm assumed free length error. Reject
+an uncontrolled seat. Try the fitted range 0–45 µm free
+of preload on both sides. Require actual measured onset
+in each direction, shim access and remaining wall stock.
+The four-load pass leaves less than 1 µm to the assumed
+position error. The response between loads misses 173 of
+610 requests. A physical wrist needs a wider load margin
+and independent overload protection.

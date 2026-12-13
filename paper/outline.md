@@ -1072,3 +1072,13 @@ assumed part error. The 45 µm free-length mismatch still
 exceeds the nominal primary take-up allowance. Compare
 true force onset and sustained response separately before
 interpreting the bench strip.
+
+[Common spring transfer](../evidence/early.md) clears
+two additional operating failures relative to Middle
+but leaves one assisted load above 10 mm. All five 8 mm
+misses are on the same plate start with narrow tips.
+Contact area during carry and time-step sensitivity remain
+a joint test. Matching springs to seats restores four
+loads in a [static sensitivity analysis](../evidence/seats.md)
+without restoring force accuracy across the ramp.
+Retain the four loads as a diagnostic only.

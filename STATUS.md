@@ -1692,3 +1692,25 @@ facefilm 1 at 8.50 s against trace and hash. Two crossings and
 free 305.075 GB. .local 9.508 GB, .venv 0.456 GB, evidence
 0.223 GB and Git 0.061 GB. No cleanup. Allow 0.053 GB for
 the seat screen and 2.051 GB for the next cloth batch.
+
+### 2026-12-13 UTC · F38o and F39n · contact and force
+
+[Early in six assisted motions](evidence/early.md) passes
+191/192 operating gates, 187/192 with the tighter rack
+target. Move beyond the 14 mm projection. Check the
+supporting area outside the cloth contact and repeat at
+both rates. [Static seat fit](evidence/seats.md) recovers
+four test loads across all modeled signs at 0–45 µm residual.
+No fit passes the ramp. The staged transmission remains
+provisional. No actuator or human-contact qualification.
+Vacuum preload, shorter heels and GPU cloth work continue.
+
+25,568 indexed attempts with twelve interruptions in this
+milestone. 331 CPU and 29 isolated tests passed. Reviewed
+both figures and driftfilm 1 at 75.00 s against trace and
+hash, 10.01 mm drift with two contacts. Actual and peak
+10.277 GB, projected 12.434 GB. Normal room 69.723 GB,
+soft room 89.723 GB. Drive free 305.067 GB. .local 9.509 GB,
+.venv 0.456 GB, evidence 0.226 GB and Git 0.061 GB.
+No cleanup. Next 48 rigid cases reserve 0.052 GB and
+eight new GPU cloth cases reserve 2.051 GB.
