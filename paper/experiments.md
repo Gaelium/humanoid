@@ -6079,3 +6079,45 @@ the ideal-motion trials as sensitivity evidence. Plot
 travel margin against compression reserve and calibrated
 tolerance. These are analytical development trials with
 no credit for manufacturing accuracy, wear or impact.
+
+### F39h · 2026-12-13 UTC · calibrate across the earlier pickup
+
+F39g 14 has 128/128 geometric passes with the same pins,
+an earlier follower and 2.70 mm stop. It retains 64/128
+passing corners with the nine calibration readings. The
+2.7 and 3.1 N travel bands overlap by 24.15 µm. A 30 N/mm
+spring moves only 13.33 µm between those loads, less than
+the combined ±15 µm reading errors even before load error.
+Do not change precision, force, stroke or reliability gates.
+
+On exactly the five 128/128 geometric passes (9, 13, 14,
+16 and 17), keep the original F39b knots, move only the
+3.1 N reading to 4.4 N or remove it. These fifteen analytical
+trials use the same assumptions, force laws and both
+directions. A 1.6 N span after the moved knot leaves
+roughly 12 µm even after 0.20 N of combined load error
+at a high rate of 33 N/mm and 30 µm position error.
+Require every initial metric to repeat on controls after
+removing new outputs. Repeat the original 25 µm criterion
+and pointwise tests with 0, 12.5 and 50 µm additional error.
+Rank first by the F39g hardware rule. For that layout
+prefer lower worst-case force error over a development
+ramp. Break ties in favor of fewer reference points.
+
+Use the interval envelope with ±25 µm extra error on
+1.07, then 1.1 through 31.5 N at 0.05 N spacing. Include
+2.3, 20 and 31.5 N exactly. Report the largest absolute
+and fractional errors, their loads, peak force and number
+of sampled commands outside the F39b relative bands. For
+this descriptive sweep retain 20% through 2.30 N, 10%
+from 20 N, and interpolate the fractional tolerance linearly
+between them. Verify monotonicity of the extreme response
+curves. Piecewise interpolation is convex between knots,
+so evaluating both same-sign measurement errors at each
+enclosing pair bounds the displacement. The four official
+loads, ordering, stop and 36 N limit remain mandatory.
+Report intermediate misses separately and withhold any
+full-range claim if even one remains. Keep the full ramp
+out of dynamic qualification until checked with realistic
+sensing and actual drive feedback. Plot envelopes, required
+precision and stop reserves for Middle and Early.

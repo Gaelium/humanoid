@@ -96,15 +96,19 @@ def limits(cell):
     return tuple(np.column_stack([cell.inverse(f) for f in loads]) for loads in (floor,ceil))
 
 
-def evaluate(c):
+def evaluate(c,reference=None):
     g=Physical(c,combinations())
     nominal=Physical(c,np.zeros((1,7)))
     issues,result=hardware(g)
     basic,base=hardware(nominal)
-    lo,hi=measured(g,-1.),measured(g,1.)
+    if reference is None:
+        lo,hi=measured(g,-1.),measured(g,1.)
+        a,b=map(interpolate,(lo,hi))
+    else:
+        lo,hi=reference.readings(g)
+        a,b=reference.interpolate(lo,hi,STOPS)
     errors=np.minimum.reduce([np.min(lo[:,1:]-hi[:,:-1],axis=1),lo[:,0],
                               c["stop"]-STOP_TOL-hi[:,-1]])
-    a,b=map(interpolate,(lo,hi))
     left,right=limits(g)
     assert np.all(a<b)
     slack=np.minimum(a-left,right-b)
@@ -119,7 +123,8 @@ def evaluate(c):
     ideal=np.array([1000.*law(c).travel(t) for t in STOPS])
     forces=np.column_stack([g.reaction(x) for x in ideal])
     uncal=((left<=ideal)&(ideal<=right)).all(axis=1)
-    return dict(result,nominal=base,nominal_fail=[k for k,v in basic.items() if v[0]],
+    extra={} if reference is None else reference.sweep(g,lo,hi)
+    return dict(result,**extra,nominal=base,nominal_fail=[k for k,v in basic.items() if v[0]],
                 gaps_mm=nominal.gap[0],radii_mm=radii(c),
                 uncalibrated=(uncal&~mechanical).sum(),uncal_force=uncal.sum(),
                 uncal_min_N=forces.min(axis=0),uncal_max_N=forces.max(axis=0),

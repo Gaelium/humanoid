@@ -45,3 +45,30 @@ class SpringVariants(TestCase):
         self.assertGreater(by_name["middle"].travel(31.5),by_name["gap"].travel(31.5))
         with self.assertRaises(ValueError):
             f.radii(dict(cases()[0],profile="unknown"))
+
+class ScaleTests(TestCase):
+    def test_original_interpolation_equivalence(self):
+        from robot.cell_scale import Reference,REQUESTS
+        from robot.run import clean
+        c=cases()[14]
+        m=f.evaluate(c,Reference("original"))
+        ramp=m.pop("ramp")
+        self.assertEqual(len(REQUESTS),610)
+        self.assertEqual(clean(f.evaluate(c)),clean(m))
+        self.assertLess(min(ramp["spacing_um"]),0.)
+
+    def test_indexed_ramp(self):
+        from robot.cell_scale import Reference,REQUESTS
+        c=cases()[14]
+        g=f.Physical(c,hub_cell.combinations())
+        ref=Reference("wide")
+        low,high=ref.readings(g)
+        table=ref.sweep(g,low,high)["ramp"]
+        self.assertTrue(set(hub_cell.STOPS).issubset(set(REQUESTS)))
+        for q in (1.07,2.3,2.8,4.4,10.,20.,31.5):
+            a=np.array([np.interp(q,ref.knots,s) for s in low])
+            b=np.array([np.interp(q,ref.knots,s) for s in high])
+            np.testing.assert_allclose(table["envelope_N"][list(REQUESTS).index(q)],
+                                       [min(g.reaction(a-.025)),max(g.reaction(b+.025))])
+        with self.assertRaises(AssertionError):
+            ref.interpolate(low,high,[.4])

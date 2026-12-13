@@ -1312,3 +1312,11 @@ gives up stored energy. A free edge accelerates past the
 simulation limit on both time grids.” Stop the sequence
 there. Mark 5 ms of simulated time and retain the 20 ms
 disagreement. A recorded physical release is still missing.
+
+### F39h · resolving the spring with a scale
+
+Show two load markers 0.4 N apart. At the stiff rate the
+mechanism moves 13 µm while the assumed reading can move
+15 µm either way. Move the test weights farther apart and
+show remaining error between the four scored loads. Match
+the new 2.70 or 2.80 mm hard stop to the same cartridge.
