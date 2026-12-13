@@ -1575,3 +1575,13 @@ F39n [fit sweep](../evidence/figures/seats.svg) shows
 why four calibration weights can miss force error between
 them. Do not imply a powered trial. We still need footage
 of the unpowered fit check.
+
+### F38s · the missing support
+
+Frame the gripper on the top edge of the upright plate.
+Draw the tangent, center of the block and the three
+nose widths at a common scale. Keep the 104 mm heel visible.
+Mark potential engagement separately from normal force
+actually transmitted at peak drift. Pair the two clocks
+and mark any unwanted contact. Use the earlier 14 mm
+profile as the control.

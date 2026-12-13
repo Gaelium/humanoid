@@ -6866,3 +6866,38 @@ nonnegative residual covering all three assumed lengths
 and four test loads. Do not treat a plausible fit as a
 continuous-range force controller or assume rapid contact
 is benign.
+
+### F38s · 2026-12-13 UTC · bearing area with one fixed fingertip
+
+F38o found no strip or round end force at peak drift on
+the five assisted loads above 8 mm. With the grip center
+28 mm above the tangent, the 44 mm nose ends 6 mm above
+the plate. F38p case 16 still exceeds 10 mm with the
+12 mm projection. Use its parent F38o 14 mm profile and
+the full rounded face as matched controls. Hold nominal
+mass, 155 mm palm, central reach, R8 nose, 28 mm offset,
+24 mm vertical immersion and all other commands fixed.
+The F38p 10 mm result is pending and remains in the study.
+
+Compare one heel ending 8.5 mm behind the tip with the
+same 44 mm central width, and two 14 mm projections with
+a 64 or 80 mm central width. The latter extend 4 and
+12 mm below the tangent at nominal aim. Preserve the
+104 mm heel. Vary only the specified width or length in
+a branch. Keep the two-piece mass split by volume with
+65 g total. Test each on 8 M transfers at 4 and 8 kHz
+as in F38p, giving 48 new motions. Check mesh and contact
+bounds against both widths. Recreate the original 44 mm
+profile through the same path before accepting a change.
+
+Score every motion. Retain F38p thresholds including
+all drive and collision limits, ≥2 mm guide clearance,
+≤8 mm drift and ≤1 mm difference between clocks. Plot
+the paired difference, integrated tangential displacement
+and share of summed normal force carried beyond the heel
+at peak drift. Count contacts disappearing after lift.
+Check surface area and core mass assumptions before cloth
+testing. Prefer preserving the 44 mm central width, then
+more projection for the same width, then a smaller wider
+nose. A change also needs matched laundry and tool tests.
+No synthetic plate result establishes actual wet handling.

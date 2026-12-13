@@ -179,6 +179,8 @@ class Build:
             if self.wrist_clock.wire and c.get("jaw_drive")!="series":
                 raise ValueError("Serial comparison requires shaft hands")
         shape=c.get("shoe","box")
+        if "strip_span" in c and shape!="stepped":
+            raise ValueError("A separate nose width requires the stepped profile")
         self.narrowphase=c.get("narrowphase")
         self.depth_check=c.get("depth_check",False)
         if self.narrowphase and c["model"]!="sink" and self.narrowphase not in ("tight","strict"):
@@ -219,12 +221,13 @@ class Build:
             return
         from .pad_shape import mesh_asset,pair
         if shape=="stepped":
-            from .pad_shape import stepped,STRIP,STEP
+            from .pad_shape import stepped,STRIP,STEP,strip_width
             if "shoe_span" in c:
                 raise ValueError("The step uses the registered shoulder and strip widths")
             cut=c.get("cutback",STEP)
-            self.assets+=mesh_asset("round",STRIP,True,cut)
-            self.pad=lambda *args:stepped(*args,ORANGE,cut)
+            width=strip_width(c.get("strip_span",STRIP))
+            self.assets+=mesh_asset("round",width,True,cut)
+            self.pad=lambda *args:stepped(*args,ORANGE,cut,width)
             return
         if shape in ("round_pair","flat_pair"):
             rounded=shape=="round_pair"

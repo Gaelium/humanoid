@@ -108,13 +108,20 @@ def pair(tag,key,sign,p,curved,color,span=.104):
     return vis+flat+end
 
 
-def stepped(tag,key,sign,p,color,step=STEP):
+def strip_width(value):
+    if not .020<=value<2.*HALF[2]:
+        raise ValueError("A stepped strip must fit inside the broad heel")
+    return value
+
+
+def stepped(tag,key,sign,p,color,step=STEP,width=STRIP):
     """Two bearing widths. A narrow distal semicircle and a full-width rear block."""
     step_length(step)
+    strip_width(width)
     stem=tag+key
     y=HALF[1]*sign
     wide=(2.*HALF[0]-step)*2.*HALF[1]*2.*HALF[2]
-    narrow=((step-RADIUS)*2.*RADIUS+.5*np.pi*RADIUS**2)*STRIP
+    narrow=((step-RADIUS)*2.*RADIUS+.5*np.pi*RADIUS**2)*width
     heel=.065*wide/(wide+narrow)
     props='condim="4" friction=".85 .004 .0001"'
     base=(f'<geom type="box" name="{stem}pad" pos="{p-.5*step} {y} 0" '
@@ -125,7 +132,7 @@ def stepped(tag,key,sign,p,color,step=STEP):
     half=(step-RADIUS)*.5
     x=p+HALF[0]-RADIUS
     stripe=(f'<geom type="box" name="{stem}strip" pos="{x-half} {y} 0" '
-            f'size="{half} .008 {STRIP*.5}" {spec}/>')
+            f'size="{half} .008 {width*.5}" {spec}/>')
     nose=(f'<geom type="cylinder" name="{stem}nose" pos="{x} {y} 0" '
-          f'size=".008 {STRIP*.5}" {spec}/>')
+          f'size=".008 {width*.5}" {spec}/>')
     return base+skin+stripe+nose
