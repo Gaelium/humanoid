@@ -783,3 +783,12 @@ Insert the upper jaw. Retain original speed. Label command
 and applied torque separately and mark the 60% motor share
 as a modeled demand. This is a simulated pass on the old
 task criteria and a failure on the new drive screen.
+
+### F38c · 2026-12-13 UTC
+
+Draw three motor-output angles to scale with the excluded
+band near a complete turn. Mark the pitch calibration offset
+and the quarter-turn cloth posture. Match the same mop return
+and vacuum turn across gear choices. Label altered return
+pressure wherever used. Show the lowest single-turn margin
+and a motion that clips if present.

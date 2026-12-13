@@ -4,7 +4,11 @@ import numpy as np
 
 from .rack import NO_LOAD,RATED,STALL
 
+TEETH={"stock":((40,40),(40,24),(39,39)),
+       "pair":((40,40),(44,20),(44,34)),
+       "three":((44,36),(44,20),(44,34))}
 RATIOS=np.array([1.,5./3.,1.])
+TRAVEL=np.pi-.05
 EFFICIENCY=.90
 PEAK=2.
 ALLOW=.79
@@ -16,15 +20,34 @@ AUDIT_FLAGS=("wrist_clamp","wrist_equal","wrist_split")
 class Plant:
     model:str
     losses:bool
+    gears:str|None=None
 
     def __post_init__(self):
         if self.model not in ("m1","m6") or type(self.losses) is not bool:
             raise ValueError("Expected fitted wrist plant and explicit loss flag")
 
+        if self.gears is not None and (self.gears not in TEETH or not self.losses):
+            raise ValueError("Gearing study requires a known transmission with passive losses")
+
+    @property
+    def ratio(self):
+        if self.gears is None:
+            return RATIOS
+        return np.array([a/b for a,b in TEETH[self.gears]])
+
+    @property
+    def home(self):
+        return np.array([0.,.40 if self.gears in ("pair","three") else 0.,0.])
+
+    def bounds(self,index,old):
+        span=TRAVEL/self.ratio[index]
+        home=self.home[index]
+        return np.array([max(old[0],home-span),min(old[1],home+span)])
+
     def passive(self,index,original):
         from .pendulum import MODELS
         p=MODELS[self.model]
-        r=RATIOS[index]
+        r=self.ratio[index]
         inertia=2*p.inertia*r*r
         if not self.losses:
             return inertia,original,0.
@@ -117,6 +140,7 @@ class Observer:
     def __init__(self,servo,station,count):
         self.s=servo
         self.station=station
+        self.plant=Plant(**station.c["wrist_plant"]) if "wrist_plant" in station.c else None
         m=servo.m
         ids=servo.ids.reshape(-1,6)[:,3:].ravel()
         self.ids=ids
@@ -142,11 +166,20 @@ class Observer:
     def finish(self,checks,mon):
         a,c,q,v=self.data[:,:self.n]
         request=self.gain*c+self.bias[:,0]*q+self.bias[:,1]*v
-        ratios=np.tile(RATIOS,2)
+        ratios=np.tile(RATIOS if self.plant is None else self.plant.ratio,2)
         axes={}
         for j,k in enumerate(self.names):
             axes[k]=axis(a[:,j],request[:,j],v[:,j],self.limit[j],ratios[j],self.dt,self.station.phase)
-            if "wrist_plant" in self.station.c:
+            if self.plant and self.plant.gears:
+                home=self.plant.home[j%3]
+                z=axes[k]
+                z["home_rad"]=home
+                motor=ratios[j]*np.stack([q[:,j]-home,c[:,j]-home])
+                z["position_room_rad"],z["command_room_rad"]=TRAVEL-np.max(np.abs(motor),axis=1)
+                bad=np.flatnonzero((np.abs(motor)>TRAVEL+1.e-8).any(axis=0))
+                if len(bad):
+                    mon.events["motor_travel"]=min(bad[0]*self.dt,mon.events.get("motor_travel",np.inf))
+            if self.plant:
                 idx=np.flatnonzero(np.abs(request[:,j])-self.limit[j]>TOL)
                 times=idx*self.dt
                 parked=(times>=self.station.restore)&(times<self.station.release)

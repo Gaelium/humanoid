@@ -115,7 +115,7 @@ def box(tag,volume,mass,color,offset=0.,alias=None):
             f'size="{vec(.5*volume.size)}" mass="{mass}" rgba="{color}"/>')
 
 
-def structure(tag,length,joints,guide,paint,metal,height=STEP,remote=False,carrier=.120):
+def structure(tag,length,joints,guide,paint,metal,height=STEP,remote=False,carrier=.120,gears=None):
     """Seven motor envelopes. Fork pitches around the local Y axis and roll is downstream."""
     from .machine import vec
     volumes={b.name:b for b in cases(height==HIGH,remote)}
@@ -129,9 +129,13 @@ def structure(tag,length,joints,guide,paint,metal,height=STEP,remote=False,carri
     head=(f'<body name="{tag}turret" pos="{length} 0 0">{joints[3]}'
           f'<site name="{tag}cut" size=".003"/>')
     head+=box(tag,volumes["yoke"],.031,metal)
+    wheel,pinion=.021,.013
+    if gears:
+        from .wrist_load import TEETH
+        wheel,pinion=(.0005*(n+2) for n in TEETH[gears][1])
     for suffix,sign in (("l",1),("r",-1)):
         head+=box(tag,volumes["pitch"+suffix],.078,paint)
-        for name,z,r,m in [("gear",0.,.021,.016),("pinion",.032,.013,.008)]:
+        for name,z,r,m in [("gear",0.,wheel,.016),("pinion",.032,pinion,.008)]:
             pts=vec([0.,.018*sign,z,0.,.025*sign,z])
             head+=(f'<geom type="cylinder" name="{tag}{name}{suffix}" fromto="{pts}" '
                    f'size="{r}" mass="{m}" rgba="{metal}"/>')

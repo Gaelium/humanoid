@@ -4781,3 +4781,58 @@ and events including the observation-only flags. Verify
 the peak in the trace and its frame against the original.
 The last fraction after the final image remains in the
 trial record. Count no independent evidence.
+
+## F38c · 2026-12-13 UTC · trade torque for travel
+
+The F38b passive transfer increased peak pitch demand to
+5.647 N m and upper pitch clipping to 1.173 s. Keep both
+fitted plants with drag and the 12 F38b reference starts.
+Compare three transmissions on each. Use the heavier 60%
+motor to size the joint clip at 2 N m times reduction times
+0.90 divided by 0.60, then the same 0.95–1 production
+draw. This changes the yaw and roll cap at the original ratio.
+Use a capped stock ratio as the direct control. Keep each
+controller gain, mounting mass, jaw and outer velocity command.
+Retain F38a electrical checks on demand and achieved effort.
+This is a gear screen with an ideal position loop. Test the
+sampled drive separately.
+
+| Name | Yaw | Pitch | Roll |
+|---|---:|---:|---:|
+| stock | 40/40 | 40/24 | 39/39 |
+| pair | 40/40 | 44/20 | 44/34 |
+| three | 44/36 | 44/20 | 44/34 |
+
+Use external module 1 hypotheses at 40, 32 and 39 mm
+nominal center distances with a direct remote yaw belt.
+Update modeled pitch gear and pinion radii including a
+1 mm addendum. Leave the other enclosed gear spaces at
+the original gross envelope for this control comparison.
+Mass is held by assumption. Actual fit, stiffness, tooth
+forces and printed tolerances require independent CAD checks.
+Use one motor turn with 0.05 rad margin each end, intersected
+with existing travel. Index the new 44/20 pitch pair at
+0.40 rad joint angle to cover the negative floor-tool
+pitch and the positive quarter-turn required for cloth.
+Keep all other centers at zero. Count any motor position
+or target outside that margin as a failure. Keep every
+other task and motor gate, including the 60% voltage bound
+even if torque no longer clips.
+
+With each transmission also change the 8 mop park references
+by subtracting 3 mm from the existing +1.5 mm return term.
+This asks for 3 mm total steady downward bias instead of
+6 mm once the realignment term vanishes. Keep the 4.5 mm
+bias during tilt out, let go at the original time and keep
+all active stroke forces. This is a fixed pressure command
+comparison, independent of perception. Include missing floor
+contact or failed parking in the results. Total 60 changes.
+Plot peak per-motor effort, voltage fraction, position margin
+and slip against the original 12 with paired passive losses.
+Evaluate the reduced pressure with the vacuum tests reused.
+Prefer no duty, travel, force or task failures, then the
+fewest changed axes and the largest minimum margin. Reject
+any candidate that loses the quarter-turn cloth and door
+postures. Recheck candidates on control and autonomous
+disturbances, then verify gearing, authority and thermal duty
+before changing the costed hardware.

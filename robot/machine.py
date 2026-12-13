@@ -232,8 +232,13 @@ class Build:
         d = self.d
         self.names.append(name)
         self.start[name] = q
+        peak=d.peak[i]
+        geared=i>=3 and self.wrist_plant and self.wrist_plant.gears
+        if geared:
+            from .wrist_load import PEAK,EFFICIENCY
+            peak=PEAK*EFFICIENCY*self.wrist_plant.ratio[i-3]/.6
         self.act.append(f'<position name="{name}" joint="{name}" kp="{d.stiffness[i]}" '
-                        f'kv="{d.kd[i]}" forcerange="{-d.peak[i]} {d.peak[i]}"/>')
+                        f'kv="{d.kd[i]}" forcerange="{-peak} {peak}"/>')
         inertia = (1.2, .08, .045, .009, .009, .006)[i]
         dry,loss=d.friction[i],""
         if self.wrist_plant and i>=3:
@@ -244,6 +249,10 @@ class Build:
         bounds = BOUNDS[i].copy()
         if i == 0:
             bounds[0] = d.zmin
+        if geared:
+            bounds=self.wrist_plant.bounds(i-3,bounds)
+            if not bounds[0]<=q<=bounds[1]:
+                raise ValueError(f"Reset {name} is outside geared travel")
         return (f'<joint name="{name}" type="{kind}" axis="{axis}" range="{vec(bounds)}" '
                 f'armature="{inertia}" frictionloss="{dry}"{loss}/>')
 
@@ -262,7 +271,8 @@ class Build:
         from .bridge import palm,fore
         if self.packed:
             carrier=.115 if self.jaw_series else .120
-            shaft,head,core=package.structure(tag,L,js,guide,paint,METAL,self.bridge,self.remote,carrier)
+            shaft,head,core=package.structure(tag,L,js,guide,paint,METAL,self.bridge,self.remote,carrier,
+                                              self.wrist_plant.gears if self.wrist_plant else None)
         else:
             head=f"""<body name="{tag}wrist" pos="{L} 0 0">
             {js[3]}{js[4]}{js[5]}
@@ -434,6 +444,8 @@ class Servo:
         self.nominal_saturated=0
         self.qmin, self.qmax = np.tile(BOUNDS, (self.n, 1)).T
         self.qmin[::6] = self.d.zmin
+        if build.wrist_plant and build.wrist_plant.gears:
+            self.qmin,self.qmax=m.jnt_range[self.jids].T.copy()
         self.reach = 1
         self.viol = 0
         self.slew = 0
