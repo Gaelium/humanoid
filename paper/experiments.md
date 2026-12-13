@@ -6202,3 +6202,59 @@ from regulator effects. Check physical force transfer and
 other tasks under the same spring before promotion. This is
 a development screen with an assumed trigger and parking
 support. Hold actual vacuum claims for physical measurements.
+
+### F38o · 2026-12-13 UTC · a single Early spring across chores
+
+F38m chose Early at 24 mm/s for stick opening. In parallel
+with F38n, use the same spring for every other motion,
+preserving the original opening command of 21 mm/s. Compare
+the identical non-stick starts in F38h and F38j. Keep the
+original 4 kHz trials in M, E and A, with 8 kHz repeats
+of M. This yields 64 Swiffer, 32 counter, 64 transfers and
+32 sink motions. Preserve both tested motors, the 155 mm
+palm, full pad and 14 mm stepped pad. Retain the original
+dish, tool and switch assumptions, guide and drive limits
+including the 36 N and 40 mm/s gates. No reclassification
+of untested arrangements.
+
+For the route into the dishwasher and back enable only
+the F38i contact observer at the original ratio of 8.
+Check the onset of loss with the already recorded span of
+contacts transmitting over 0.05 N on each side at 100 ms
+intervals. Report the smaller vertical span at the first
+recorded point, the mean for the first 0.5 s, drift by
+that time, drift at the maximum and the corresponding rim
+forces. Check the integral of contact displacement and
+guide clearance. Plot paired deltas, changed flags and
+limiting drive margins for every task. Apply the 8 mm
+development target to the rack study. Retain any other
+failure separately. A transfer recommendation also needs
+the same spring on laundry without a prepared point.
+
+### F38p · 2026-12-13 UTC · increase the wet load-bearing surface
+
+On F38j starts 110, 111 and 134 the 14 mm projection lost
+retention at 8 kHz. The two rates changed the score despite
+identical timing. Compare two shorter projections (12 mm and
+10 mm) to both the 14 mm and the full-width face from F38o.
+Keep the same tip reach, 44 mm nose width, 104 mm heel and
+8 mm nose radius for the stepped versions. Use the same mass
+allowance of 65 g per pad with shape-dependent inertia for
+this isolation screen. Additional heel volume would require
+a corresponding adjustment to the core or a mass retest.
+
+Use all eight stepped M starts from loads 23000/23001 and
+unloads 24000/24001 across both motors at 4 and 8 kHz, with
+the F38o carry observer. This makes 32 new trials. Retain
+the 240 mm diameter cases because the 10 mm projection
+touched behind the grip in earlier work. Preserve the
+28 mm aim and every F38o gate. Apply a paired 1 mm drift
+change limit between rates, plus 8 mm development drift,
+2 mm minimum guide clearance, no unintended contacts and
+all drive gates. Require all starts at both rates before
+extending a new geometry. Prefer the longest projection
+that passes to retain access at the cloth. Keep the full
+face as an alternative and review cloth performance for
+any change. Show support and drift at the start and end
+of carry. This screen cannot establish wet friction,
+retention of actual dishware or safe operation.

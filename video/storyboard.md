@@ -1352,3 +1352,13 @@ show the 1.60 mm reserve beside the 1.80 mm guard and
 2.00 mm switch turn-on point. Label the assumed trigger
 and mechanical parking support. Show a paired release
 where the guard changes. Keep the closing probe visible.
+
+### F38o–p · the wet contact before sliding
+
+Show the same plate and both fingertips with a scale
+across the shoulder. Mark the first half second of support,
+then the span as drift peaks. Put the two smaller projections
+beside 14 mm and full width. Keep the 240 mm dish collision
+and both unloads on screen if a narrow tip fails. Label
+all rack and sink starts assisted. Preserve the difference
+between simulated normal force and measured wet friction.

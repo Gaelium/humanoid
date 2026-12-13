@@ -52,3 +52,22 @@ class PairedInputs(TestCase):
         self.assertEqual(broad.choose(g),("early",.024))
         g["pressmargin"][0]["metrics"]["jaw_drive"]["b"]["speed_mm_s"]=36.01
         self.assertIsNone(broad.choose(g))
+
+    def test_common_hardware(self):
+        from scripts.early_transfer import cohorts,projections
+        from scripts.press_broad import cases,PAIRS
+        for setting in PAIRS:
+            g=cohorts(setting)
+            out=sum(g.values(),[])
+            main=[r for r in out if r["dt"]==.00025]+list(cases(setting))
+            self.assertEqual(len(main),240)
+            self.assertEqual(sorted(r["matched_case"] for r in main),list(range(240)))
+            self.assertEqual({c["series"]["spring"] for c in main},{setting[0]})
+            self.assertEqual(len([c for c in out if c["dt"]==.000125]),48)
+            stock={(c["matched_case"],c["dt"]):c for c in g["earlyrack"]}
+            alt=list(projections(setting))
+            self.assertEqual(len(alt),32)
+            for c in alt:
+                self.assertEqual(c["mode"],"M")
+                self.assertEqual(dict(c,cutback=.014),stock[c["matched_case"],c["dt"]])
+            self.assertEqual({c["radius"] for c in alt},{.11,.12})
