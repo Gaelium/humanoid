@@ -22,6 +22,18 @@ def verify(media=False, tracked=False):
         from hardware.cad.audit import check as check_cold_fit
         for name in check_cold_fit()["sha256"]:
             assert included(ROOT/name)
+    end=ROOT/"hardware/cad/pad64.json"
+    if end.exists() and included(end):
+        from hardware.cad.pad_check import check as check_end
+        from hardware.cad.pad_source import source as end_source
+        for name in check_end(local=media)["sha256"]:
+            assert included(ROOT/name)
+        assert (ROOT/"robot/pad_data.py").read_text()==end_source()
+        from scripts.end_report import report as measured_ends
+        assert included(root/"end64.md") and (root/"end64.md").read_text()==measured_ends()
+        if media:
+            from scripts.end_kit import verify as verify_end
+            verify_end()
     strip=ROOT/"hardware/cad/strip.json"
     if strip.exists() and included(strip):
         from hardware.cad.strip_audit import check as check_strip
@@ -358,6 +370,18 @@ def verify(media=False, tracked=False):
         check_table("filletload",samples)
         check_table("fillet_tips",certificates)
         assert (root/"filletload.md").read_text()==fillet_report.report(rounded)
+    if (root/"spreadwait.csv").exists() and included(root/"spreadwait.csv"):
+        from scripts import settle_report
+        waits=completed(settle_report.INPUTS)
+        w,faces=settle_report.results(waits)
+        check_table("spreadwait",w)
+        check_table("waitfaces",faces)
+        assert (root/"spreadwait.md").read_text()==settle_report.report(waits)
+    if (root/"pinpair.csv").exists() and included(root/"pinpair.csv"):
+        from scripts import pair_report
+        pairs=completed(pair_report.INPUTS)
+        check_table("pinpair",pair_report.results(pairs))
+        assert (root/"pinpair.md").read_text()==pair_report.report(pairs)
     if (root/"switches.csv").exists() and included(root/"switches.csv"):
         from scripts import switch_report
         marks=completed(switch_report.INPUTS)

@@ -23,6 +23,38 @@ class SpreadTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             preparation(dict(drop_wait=-1.))
 
+    def test_powered_wait_uses_original_drop_and_observes_late_touch(self):
+        from scripts.drum_transfer import inputs as moved
+        from scripts.settle_trials import cases
+        from unittest.mock import patch
+        from types import SimpleNamespace
+        z=list(moved())
+        self.assertEqual(len(z),8)
+        for a,b in zip(z[::2],z[1::2],strict=True):
+            self.assertEqual(b,dict(a,friction_model="slide"))
+            self.assertEqual(a["friction_model"],"hard")
+            self.assertEqual(a["gripper"],"fixed")
+            self.assertTrue(check(a)["feasible"])
+            c=list(cases())[a["wait_case"]]
+            t=np.arange(0.,duration(a),.005)
+            np.testing.assert_array_equal(request(c,t),request(a,t))
+        c=z[0]
+        sheet,x,_=fabric(c)
+        a=Spreading(c,sheet,x,start(sheet,c))
+        a.original=a.drop=dict(coverage=.6,height_mm=18.,hem_span_mm=210.,end_speed95_m_s=.02,raster=0.)
+        a.speeds=[.03]*101
+        m=dict(projection=.99)
+        readings=np.zeros((301,4))
+        readings[299,2]=.002
+        readings[300,0]=.4
+        hand=SimpleNamespace(signals=SimpleNamespace(numpy=lambda:readings))
+        with patch("robot.spread.Score.result"):
+            a.result(SimpleNamespace(dt=.01),hand,m,[])
+        self.assertEqual((m["drop_contact_N"],m["wait_contact_N"],m["wait_samples"]),(0.,.002,100))
+        tests=[]
+        a.finish(x,m,tests)
+        self.assertEqual([name for name,bad in tests if bad],["wait_touch"])
+
     def test_drop_and_motion(self):
         cases=list(inputs())
         self.assertEqual(len(cases),12)

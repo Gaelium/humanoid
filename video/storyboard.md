@@ -1811,3 +1811,11 @@ Indicate the 3 s drop, locked cylinders and the changed
 pressure. Add a separate powered comparison with identical
 material starts. Reject any take whose event history or
 digest disagrees and retain it as a repeat attempt.
+
+F35e shows [speed and actual contact](../evidence/figures/spreadwait.svg).
+The 104 mm rounded face achieves almost full area while
+sliding over 42 mm on the fine mesh. The locked grip
+on drop 1 passes both. Annotate pressure disagreement.
+F39v uses [the same physical stop](../evidence/figures/pinpair.svg)
+and F39w [the section drawing](../evidence/figures/end64.svg).
+No physical prototype or completed garment claim.

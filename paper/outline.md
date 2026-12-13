@@ -1180,3 +1180,19 @@ and 22.106 N while the same final 40 sampled positions
 round to 23 counts. The timing change crosses the 22 N
 limit. The silent observer samples every 5 ms and cannot
 isolate the earlier discrete feedback difference.
+
+The [settled spread](../evidence/spreadwait.md) improves
+the count from zero to three on eight guided paths. Only
+one tip and drop combination passes both numerical settings.
+Peak pressure differs by 45.49 kPa. A full-width pad
+still reports intrusion despite nearly complete final
+coverage. Keep acquisition, contact and deformation scores.
+
+[Crossed rate errors](../evidence/pinpair.md) recover
+the missed stop at the same pin geometry under both
+assignments. The centered subset changes with rates.
+[The 64 mm CAD revision](../evidence/end64.md) separates
+cover shape, mass and housing changes. Both clear the
+modeled bracket. Unequal racks change the two slide
+masses by 2.58 g. Quantify the difference in motion
+using matched load and unload cycles.

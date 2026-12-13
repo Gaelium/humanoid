@@ -1878,3 +1878,47 @@ soft room 89.479 GB. Drive free 304.805 GB. .local 9.634 GB,
 .venv 0.456 GB, evidence 0.310 GB, Git 0.092 GB. No
 cleanup. F39v reserves 0.076 GB, F39w 0.180 GB and
 the next GPU batch 2.051 GB.
+
+## F35e, F39v and F39w · 2026-12-13 UTC
+
+[Another second of settling](evidence/spreadwait.md)
+brings guided spread from 0/8 to 3/8. Locked cylinders
+on one free drop pass both resolutions. Drift changes
+4.309 mm and pressure 45.49 kPa. The second drop fails
+both on slip. The 104 mm R8 end penetrates on both.
+No contact convergence. F35h adds a witness over the
+extra second and tests the powered pair. CUDA averaged
+97.1% sampled device use, peaking at 70 °C with 22
+software and zero hardware thermal samples. Guard wait
+1.3 s. Keep current guards. No driver change.
+
+[Opposite rates](evidence/pinpair.md) pass all 864 shifted
+stops, including 108 repeats of earlier combinations.
+Retain both pairings for intermediate rates and larger
+seat errors. [The two 64 mm ends](evidence/end64.md)
+clear four static CAD poses each. The 1 mm wrap option
+uses 47.89 g core, 13.11 g cover and 4 g for attachment
+per end. Use its actual moments and larger housing in
+the load screen. Extra 75 g on the carrier and 10 g per
+slide remain assumptions. The updated hand allocation
+uses 340 g of the original 2 kg spool budget. Economy
+estimate $2,693.06 with pooled shipping, $193.06 over.
+
+[Unpowered fit kit](hardware/cad/end64.md) at
+`.local/fit/end64/end64-fit.zip` verified. The smaller
+[strip](hardware/cad/strip.md) remains the first passive
+check. Do not power or load these fit pieces. The
+geometric assembly still uses the earlier cassette.
+F38v has finished 48 tools, 16 sink and 16 registered
+dishwasher trials. Wait for all vacuum returns and
+compare paired drift, speed and loads before promoting.
+
+33,899 indexed attempts including two additional interrupted
+CUDA attempts. Both CAD builds matched exactly. Reviewed
+the new plots and fit sheet. 358 CPU and 34 isolated tests
+passed. Actual and peak 10.684 GB, projected 12.890 GB,
+normal room 69.316 GB, soft room 89.316 GB. Drive free
+304.641 GB. .local 9.785 GB, .venv 0.456 GB, evidence
+0.316 GB and Git 0.097 GB. No cleanup. The resumed plate
+comparison reserves 0.053 GB. The 162 CUDA shaft cases
+reserve 2.055 GB.

@@ -56,3 +56,36 @@ Start with the [passive strip](strip.md) before making a drum. Its
 old shoe shape and the longer one at the earlier spring engagement.
 The four channels are a separate test. The original F39f assembly and
 record remain unchanged.
+
+## F39w · 64 mm stepped ends
+
+![End sections](../../evidence/figures/end64.svg)
+
+The [fit study](../../evidence/end64.md) keeps the same bracket,
+heel, screw path and R8 envelope. It evaluates a solid compliant
+end and an R7 printed core with 1 mm cover. Use the
+[unpowered kit guide](end64.md) and inspect the countersink
+and remaining wall before any investment in the hand. The
+original [Middle cassette](fit.json) remains in the cold
+assembly. These dimensions do not implement the complete
+Early mechanism.
+
+After the F39f rebuild above, run the following from the root.
+
+```sh
+source scripts/env.sh
+.local/cad/bin/python -m hardware.cad.pad64
+python -m hardware.cad.pad_check
+python -m scripts.end_report
+python -m scripts.end_kit
+```
+
+The generated archive is `.local/fit/end64/end64-fit.zip`. The
+script reads the original bracket mesh, four new STEP and STL
+pairs and the [geometry record](pad64.json). STEP header times
+use a common reference date. A second CAD build uses a temporary
+directory to compare with the archived measurement. Keep any
+measured parts and filled-in forms outside Git. Reconstruct the
+MuJoCo mass constants with `python -m hardware.cad.pad_source`.
+The base checks compare that output with the version stored
+alongside the simulation code.

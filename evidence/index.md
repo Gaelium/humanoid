@@ -1214,3 +1214,22 @@ mark pairs and the eight reference pairs are repeats.
 [Stop offsets](pinphase.md), [432 trials and codes](pinphase.csv),
 [figure](figures/pinphase.svg) and [analysis](../scripts/stop_phase_report.py).
 Includes 16 replay checks of the centered grid.
+
+### F35e · longer settling before free spreading
+
+[Result](spreadwait.md), [all eight motions](spreadwait.csv),
+[32 tip checks](waitfaces.csv), [figure](figures/spreadwait.svg)
+and [analysis](../scripts/settle_report.py). Two interrupted
+attempts remain indexed. Trials 2, 3 and 7 are selected
+for replay. Preserve the earlier fine-grid solver stop.
+
+### F39v/w · paired springs and two end solids
+
+[864 stops](pinpair.csv), [paired reactions](pinpair.md),
+[figure](figures/pinpair.svg) and [analysis](../scripts/pair_report.py).
+Includes 32 centered checks and 108 overlapping pinphase
+inputs. [Solid comparison](end64.md), [drawing](figures/end64.svg),
+[part manifest](../hardware/cad/pad64.json) and [rebuild](../scripts/end_kit.py).
+Local fit archive `.local/fit/end64/end64-fit.zip` with
+SHA256 `f073876e41ea8997a5bed7f6366765f9b609aabe07f5e26a18b18de18bc177c1`.
+Measure a physical print before inferring installed inertia.

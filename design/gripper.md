@@ -771,3 +771,26 @@ on phase. The later read fails #393 despite the same
 40 recorded codes. Test passive rate pairing before
 increasing resolution. Bench sensing must resolve actual
 force over the whole stroke, especially at reversal.
+
+### Keep a locked cylinder comparison
+
+After 3 s passive settling on [loose cloth](../evidence/spreadwait.md),
+the same 44 mm fixed cylinders work across two grids on
+one drop. Repeat both drops on M1 at equal opening before
+deciding whether a compliant insert can preserve this
+advantage on an ordinary table. Direct slides, friction
+1.10 and 950 N/m support differ from the 64 mm plate
+candidate. The large pressure change requires a physical
+contact trace. A failed lift can still leave broad final
+coverage. Keep both plots.
+
+[Opposing rate errors](../evidence/pinpair.md) reduce
+the missed 20 N point to 20.426 N or 21.473 N depending
+on assignment. Test the intervals between those values by
+changing actual geometry and spring rates. Do not interpolate
+a pass. [F39w](../evidence/end64.md) advances the R7
+core with a 1 mm wrap to F38z. The 2 mm face with solid
+elastomer nose remains a control. Confirm skin removal
+and screw access on the [passive parts](../hardware/cad/end64.md).
+An actual cover, sealed retention, drive clearances and
+safe cleaning remain open.

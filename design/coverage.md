@@ -482,3 +482,12 @@ leaves just 0.0333 mm. Keep 1.50 mm separate. No claim on
 an upright, hose or the user's actual handle.
 [F39u](../evidence/pinphase.md) fails one shifted 20 N stop.
 Neither sensor timing nor regulation is qualified in hardware.
+
+[F35e](../evidence/spreadwait.md) spreads one unmarked
+free drop with locked cylinders in two guided grid tests.
+The other drop exceeds slip on both. Three of eight runs
+pass overall. No fold, stack or integrated-hand credit.
+[F39v](../evidence/pinpair.md) adds two selected spring
+pairings. [F39w](../evidence/end64.md) checks two passive
+end solids with actual bracket relief. Counts and
+model-based mass alone cannot qualify either for use.
