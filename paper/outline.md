@@ -1376,3 +1376,18 @@ and separate deformation of an anchored patch from
 finger-relative tangential motion in F35i. The three
 filmed repeats reproduce full metric maps and state
 digests. Exclude those repeats from performance counts.
+
+### F36x and F43a · distinguish motion and numerical checks
+
+[Hand pair figure](../evidence/figures/widepair.svg).
+A single plate-compatible contact package retains both
+center folds through transport at 10 mm, but the straight
+laydown misses median shape error and height even if the
+previous stationary-half rule is replaced by reflection.
+All loose spreads register triangle entry, confounding
+the mechanical interpretation. Flat stacks alone pass.
+Retain every path in F36z. The [seam comparison](../evidence/stitchcuda.md)
+uses duplicate pattern hashes and prescribed extensions.
+Worst CPU to GPU difference 0.000068 N/m, 0.399 and
+0.826 s summed response time respectively. These short
+checks do not predict whole-cloth throughput.

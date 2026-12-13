@@ -959,3 +959,18 @@ Keep the cylinders as a baseline. First measure where
 the patch moves relative to each finger in F35i and
 test the original shared stepped contact on these
 same drops. No new hardware selection or furniture.
+
+### F36x · asymmetric margins across chores
+
+[One powered pair](../evidence/widepair.md) with
+nominal center pins and Early passes four of four
+flat stack motions under both slide models. The
+centered pickup has under 0.4 mm of lift-shift reserve.
+The edge pickup leaves about 1.5 mm of placement
+reserve. Each of the first six edge or loose starts
+has a hold, carry or displacement miss. Keep the
+36 mm opening and compare end width, vertical support,
+friction and preload before changing the fold policy.
+The four center lifts retain contact, with shape
+errors after return. Keep all 14 cases for refinement
+on the same work surface.

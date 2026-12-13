@@ -2242,3 +2242,27 @@ Thermal guard recorded 1.4 s wait on drumload.
 Resume interrupted workers from their pinned sources.
 Reserve 2.051 GB for each sequential GPU comparison,
 0.280 GB per structural solve and 0.053 GB for shieldrack.
+
+## 2026-12-13 UTC · F36x and F43a two-hand gates
+
+[Two-hand comparison](evidence/widepair.md) at 10 mm
+pitch. Four of 14 complete, all stacking separate flat
+sheets. Four center lifts retain the cloth but miss
+placement. The wide end loses both flat edge folds
+before transport. [Seam forces](evidence/stitchcuda.md)
+pass on CPU and CUDA. Worst difference 0.000068 N/m.
+Running corrected F43c panel handling. F36z repeats
+every motion on a finer mesh. F44a separates width,
+support, friction and downward loading. Both are
+registered. F40j thin-section and web alternatives
+continue against the original two direct solves.
+F40b–d and rack rolling still need completion.
+
+37,689 indexed attempts including one F36x interruption.
+The 11 width and reference tests and three matched
+record checks passed. Actual and peak 12.095 GB, projected
+14.926 GB. Normal and soft room 67.905 and 87.905 GB.
+Free 303.147 GB. .local 11.074 GB, .venv 0.456 GB,
+evidence 0.398 GB, Git 0.131 GB. No cleanup. Reserve
+2.051 GB per sequential GPU batch, 0.280 GB per
+independent elasticity solve and 0.053 GB for shieldrack.

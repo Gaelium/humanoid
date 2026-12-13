@@ -583,3 +583,14 @@ released. One 12.100 mm lift shift against 12 mm.
 E and A on the driven assembly, single-layer selection,
 post-spread fold, stacking and tool transfer are open.
 Three independent guided recordings are repeat evidence.
+
+### Dry sheets and seam checks · F36x and F43a
+
+[Two-hand tests](../evidence/widepair.md) on the
+64 mm powered end at 10 mm pitch. Unassisted M passes
+0/2 edge folds, 0/4 loose spreads, 4/4 stacks of
+separate flat sheets and 0/4 center folds. No E or A
+credit. [Matched CPU and CUDA forces](../evidence/stitchcuda.md)
+pass all 768 prescribed conditions on each backend.
+An unloaded seam calculation cannot count as acquisition,
+separation, garment handling or a material measurement.

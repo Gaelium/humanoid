@@ -481,6 +481,17 @@ def verify(media=False, tracked=False):
         assert view["pdf_sha256"]==kit["files"][0]["sha256"]
         assert view["pixels"]==1200**2 and 0<view["changed_class"]<=view["changed"]<=view["pixels"]
         assert 0<view["max_change"]<=255 and view["renderer"]=="pdftoppm version 22.02.0"
+    if (root/"widepair.csv").exists() and included(root/"widepair.csv"):
+        from scripts import paired_end
+        observed=completed(paired_end.INPUTS)
+        for key,rows in zip(paired_end.TABLES,paired_end.results(observed),strict=True):
+            check_table(key,rows)
+        assert included(root/"widepair.md") and (root/"widepair.md").read_text()==paired_end.report(observed)
+    if (root/"stitchcuda.csv").exists() and included(root/"stitchcuda.csv"):
+        from scripts import stitch_pair
+        observed=completed(stitch_pair.INPUTS)
+        check_table("stitchcuda",stitch_pair.compare(observed))
+        assert included(root/"stitchcuda.md") and (root/"stitchcuda.md").read_text()==stitch_pair.report(observed)
     if (root/"waitfilm.json").exists() and included(root/"waitfilm.json"):
         from scripts import drum_report,drop_cut
         observed=completed(drum_report.INPUTS)

@@ -2143,3 +2143,13 @@ Show ridge height and the fraction of time both jaws
 are loaded. Keep 44 and 64 mm observation bands labeled.
 Mark grid and clock on every comparison, and keep
 numerical failures in the final comparison chart.
+
+F36x and F43a · The [gate chart](../evidence/figures/widepair.svg)
+separates opposing force, lift displacement, transport,
+withdrawal, face checks, speed and final result. Pair
+center stack case 6 and edge case 8 with their original
+flat start labels. Show the 12 mm shift and 15 mm center
+targets on separate axes. Keep the older guided and
+motorized stack footage labeled as earlier configurations.
+Use the [force check](../evidence/stitchcuda.md) as a
+calculation insert before the first dynamic panel shot.

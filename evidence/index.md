@@ -1361,3 +1361,18 @@ and F40g–h rack protocols have frozen inputs. F40e
 [CAD record](../hardware/cad/relief.json) preserves
 the tapered stem, all nine poses, mass properties and
 the local STEP digest. Stiffness evaluation continues.
+
+### F36x · shared 64 mm contact package
+
+[Analysis](widepair.md) · [motion rows](widepair.csv) ·
+[contact audit](widecontacts.csv) · [gate chart](figures/widepair.svg).
+Four flat stacks pass. All folds and loose spreads miss
+one or more gates. One interruption. The seven matched
+hypotheses have two slide friction settings each.
+
+### F43a · matched tensile seams on both devices
+
+[CPU–GPU comparison](stitchcuda.md) ·
+[responses by pair](stitchcuda.csv). Eight GPU cases
+reproduce the individual CPU input patterns within the
+prescribed response limits. Each case has 96 loads.
