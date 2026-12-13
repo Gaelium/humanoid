@@ -40,7 +40,7 @@ def commands(c):
     if d["item"]!="sock" or c["mode"] not in ("M","E"):
         raise ValueError("Use an M/E floor request")
     settings=domain.program(c,d)
-    settings.update(design=c["design"],neutral=True,dt=c.get("dt",.00025))
+    settings.update(design=c["design"],neutral=True,dt=c.get("dt",.00025),low_return=c.get("low_return",False))
     log=[]
     for step in domain.offsets(d):
         z=dict(settings,room=domain.shift(d,step))
@@ -71,11 +71,26 @@ def chassis(m):
             if any(m.geom(i).name==other for i in range(m.ngeom))]
 
 
+def aligned_gap(m,v,i,j):
+    """Separation of axis-aligned boxes in a common chassis frame."""
+    R=v.geom_xmat[j].reshape(3,3)
+    offset=R.T@(v.geom_xpos[i]-v.geom_xpos[j])
+    delta=np.abs(offset)-m.geom_size[i]-m.geom_size[j]
+    return np.linalg.norm(np.maximum(delta,0.))+min(0.,max(delta))
+
+
 class Audit:
     def __init__(self,m,v):
         self.m,self.v=m,v
         self.pairs=chassis(m)
         self.gaps={}
+        # Both slides translate along the local Z axis without rotation.
+        self.same_frame={(i,j) for i,j in self.pairs if m.geom(i).name=="ablock" and
+                         m.geom(j).name in ("box","cross_tie")}
+        self.slide=v.joint("aweight").qpos
+        self.return_limit=m.joint("aweight").range
+        self.stroke_clearance=np.inf
+        self.return_peak=0.
         self.minimum=[np.inf,None,None]
         self.noses=[m.geom("a"+s+"pad").id for s in "lr"]
         # The narrow nose is a separate collision volume on the stepped hand.
@@ -91,11 +106,15 @@ class Audit:
         if t+1.e-8>=len(self.trace)*.05:
             self.trace.append([t,*self.tcp])
         for i,j in self.pairs:
-            gap=mj.mj_geomDistance(m,v,i,j,.1,None)
+            gap=(aligned_gap(m,v,i,j) if (i,j) in self.same_frame else
+                 mj.mj_geomDistance(m,v,i,j,.1,None))
             if gap<self.gaps.get((i,j),.10):
                 self.gaps[i,j]=gap
                 if gap<self.minimum[0]:
                     self.minimum=[gap,[m.geom(i).name,m.geom(j).name],t]
+        self.return_peak=max(self.return_peak,self.slide[0])
+        self.stroke_clearance=min(self.stroke_clearance,
+                                  self.return_limit[1]-self.slide[0],self.slide[0]-self.return_limit[0])
         low=min(lowest(m,v,j) for j in self.noses)
         self.lowest=min(self.lowest,low)
         if phase=="Hover":
@@ -109,12 +128,14 @@ class Audit:
         miss=np.max(last[:,5])
         dock=np.max(abs(last[:,7]))
         mon.flag("deck",gap<.005)
+        mon.flag("counter_stop",self.stroke_clearance<.005)
         mon.flag("plane",self.lowest<=0.)
         mon.flag("approach",miss>.002)
         mon.flag("park",dock>.015)
         return dict(hover_mm=miss*1000,xy_mm=np.max(last[:,6])*1000,dock_mm=dock*1000,
                     min_nose_mm=self.lowest*1000,hover_z_mm=np.mean(last[:,1])*1000,
                     clearance_mm=gap*1000,closest_pair=pair,closest_s=t,
+                    return_peak_mm=self.return_peak*1000,return_gap_mm=self.stroke_clearance*1000,
                     clearance_by_surface_mm={k:1000*min([.10]+[dist for (_,j),dist in self.gaps.items()
                                                           if self.m.geom(j).name==k])
                                             for k in ("lefttire","box","cross_tie")},

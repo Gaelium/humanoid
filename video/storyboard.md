@@ -2371,3 +2371,9 @@ attempt. Never splice a finer mesh onto a coarser successful lift.
 Pair the stop-limited reference with the measured empty-hand descent.
 Label the 4 mm plane as a target. Put any tire clearance and tracking
 error on separate axes. Reserve pickup claims for the free-fabric scene.
+
+### G2e · Show both sides of the lift
+
+Trace the coupled return and nose height through the same approach,
+with the upper stop and target height marked. Distinguish an erroneous
+distance reading from a jam or a measured physical collision.

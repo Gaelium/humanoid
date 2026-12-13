@@ -133,6 +133,7 @@ class Build:
         self.start = {}
         self.names = []
         self.arms = []
+        self.low_return=False
 
     def xml(self):
         tendons="<tendon>"+"".join(self.tendons)+"</tendon>\n  " if self.tendons else ""
@@ -169,6 +170,9 @@ class Build:
 </mujoco>"""
 
     def configure_pad(self,c):
+        self.low_return=c.get("low_return",False)
+        if self.low_return and self.d.name!="outboard155":
+            raise ValueError("The lower ballast path requires the outboard columns")
         if "shield" in c:
             from .shield import validate as cover
             self.shield=cover(c)
@@ -384,14 +388,16 @@ class Build:
             arm+="</body></body>"
         arm += "</body></body></body></body>"
         if d.counter_kg:
-            self.start[tag+"weight"] = 1.63-q[0]
+            # Move the return attachment down only on the extended posts.
+            length,travel=(1.44,".13 1.28") if self.low_return else (1.63,".32 1.41")
+            self.start[tag+"weight"] = length-q[0]
             arm += f"""
         <body name="{tag}cw" pos="-.127 {side*d.shoulder} 0">
-          <joint name="{tag}weight" type="slide" axis="0 0 1" range=".32 1.41" damping="2"/>
+          <joint name="{tag}weight" type="slide" axis="0 0 1" range="{travel}" damping="2"/>
           <geom name="{tag}ballast" type="box" size=".018 .018 .09" mass="{d.counter_kg}" rgba="{DARK}"/>
         </body>"""
             self.equalities.append(f'<joint joint1="{tag}weight" joint2="{tag}lift" '
-                                   'polycoef="1.63 -1 0 0 0" solref=".004 1" solimp=".95 .99 .001"/>')
+                                   f'polycoef="{length} -1 0 0 0" solref=".004 1" solimp=".95 .99 .001"/>')
         return arm
 
     @staticmethod

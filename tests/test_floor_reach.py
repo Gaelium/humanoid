@@ -38,3 +38,32 @@ class Descent(unittest.TestCase):
             self.assertAlmostEqual(e["wall"]+e["drive"],d["wall"]+d["drive"])
             self.assertAlmostEqual(g[2]-.029,d["dims"][2])
             np.testing.assert_allclose(g[1:],old[1:])
+
+    def test_counter_envelope(self):
+        from scripts.floor_trials import lower
+        for case in expand(lower())[::7]:
+            z,p,_=reach.commands(case)
+            b=reach.home_room.mobile(z,p)
+            m,v,_=b.create()
+            a=reach.Audit(m,v)
+            length=1.44 if case["low_return"] else 1.63
+            self.assertAlmostEqual(a.slide[0]+v.joint("alift").qpos[0],length)
+            low,high=a.return_limit
+            self.assertEqual(len(a.same_frame),2)
+            for q in np.linspace(.17,1.30,8):
+                v.joint("alift").qpos[0]=q
+                v.joint("aweight").qpos[0]=length-q
+                mj.mj_forward(m,v)
+                for i,j in a.same_frame:
+                    np.testing.assert_allclose(v.geom_xmat[i],v.geom_xmat[j],atol=1.e-12)
+                    limit=.015 if m.geom(j).name=="box" else .013
+                    distance=reach.aligned_gap(m,v,i,j)
+                    self.assertGreaterEqual(distance+1.e-9,limit)
+                    if q==.17:
+                        self.assertAlmostEqual(distance,limit)
+                if case["low_return"]:
+                    self.assertLessEqual(a.slide[0]+.0099,high)
+                    self.assertGreaterEqual(a.slide[0]-.0099,low)
+                    self.assertGreater(reach.lowest(m,v,m.geom("aballast").id),.049)
+                elif q==.17:
+                    self.assertGreater(a.slide[0],high)

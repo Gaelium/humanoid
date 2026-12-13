@@ -9577,3 +9577,18 @@ the 650 ms hover, and ≤15 mm longitudinal base error there. Inspect
 tracking, tipping and transient contact separately. Nominal aperture,
 load and detection are unproven until the fabric trial. These cases
 are development comparisons, excluded from generalization estimates.
+
+## G2e · Cable return and the floor clearance witness
+
+All 14 G2d outboard descents missed the approach. The coupled 1.63 m
+sum and 1.41 m upper return stop imply a 220 mm carriage floor, about
+32 mm too high. A query of the parallel carriage and deck boxes also
+returned zero despite known lateral separation. Retain these raw runs.
+In `floorreturn` repeat the same 14 conditions with the old coupling
+and the proposed 1.44 m sum, 130–1280 mm guides. In both arms of the
+comparison use exact aligned-box distances for carriage to deck and
+tie in the chassis frame, unchanged MuJoCo distance elsewhere. Add a
+5 mm minimum return-stop margin, measuring the actual slide trajectory.
+Compare end trajectories with G2d. Test the new coupling only with the
+±235 mm columns. No lift, motor, controller, load or floor scoring
+changes. Any gain is an unloaded access result.
