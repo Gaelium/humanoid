@@ -1,9 +1,22 @@
 import unittest
 from robot import cycle
-from scripts.rim_targets import trials,LEVELS
+from scripts.rim_targets import trials,LEVELS,choose,regression,INPUTS
 
 
 class Target(unittest.TestCase):
+    def test_select_common_reference_and_recheck_both_loads(self):
+        from scripts.cloth_report import groups
+        g=groups(INPUTS)
+        self.assertEqual(choose(g),("packed155",.028))
+        rows=list(regression(g))
+        self.assertEqual([r["matched_case"] for r in rows],list(range(108,144)))
+        self.assertTrue(all(r["lip"]==.028 and r["design"]=="packed155" for r in rows))
+        self.assertEqual(sum(r["task"]=="load" for r in rows),24)
+        self.assertEqual(sum(r["task"]=="unload" for r in rows),12)
+        # One lost clearance changes the whole selection, including other modes.
+        g["rimtarget"][1]["metrics"]["guide_sweep"]["lower_mm"]=1.9999
+        self.assertEqual(choose(g),("packed159",.028))
+
     def test_second_unload(self):
         rows=list(trials())
         self.assertEqual(len(rows),36)
