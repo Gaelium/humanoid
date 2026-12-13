@@ -663,3 +663,13 @@ On the next few samples the dish can push back again.”
 Mark the triangle in case 173 at the boundary of observation.
 A 20 fps recording cannot resolve a 0.25 ms contact. Still
 need fresh captures from the scoped solver through withdrawal.
+
+#### F37h · separate a light reading from a withdrawn hand
+
+Use the original F37e wash view and the 155 mm comparison
+chart. Scrub a force trace starting 50 ms before open. Mark
+the first low-load reading, later touches, the 20 ms dwell,
+both 2 mm margins and actual retreat. Label selected numerical
+replays separately. Keep load, jaw speed and plate seating
+in the frame. Capture a new release if a mount changes the
+conclusion.

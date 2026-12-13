@@ -4593,3 +4593,53 @@ of adjacent successful samples on each side for subsequent
 pose perturbations. Check surface friction, wrinkles, alignment
 and refinement before using the result for folds. This screen
 cannot qualify a particular home, article or acquisition method.
+
+### F37h · 2026-12-13 UTC · plate release through withdrawal
+
+The scoped F37f model unloaded briefly and recontacted in every
+motion. Case 173 on the older 151 mm hand was still touching at
+200 ms. Use F37g reachsink cases corresponding to 156–159 and
+172–175. These include both motors and faces at 155 mm, reference
+commands on seed 42000 and control disturbances on seed 42001.
+Keep the full motion, all wash gates and 4 kHz native 4.1.0 with
+local rail contacts. Run a 2 by 2 comparison per case (32 trials).
+Vary the staged spring damping from 18 to 64 N s/m. Compare a
+solid shoe with one on an 80 N/mm compression stage. Preserve the
+65 g face allocation and the F34e face travel and speed checks.
+F34e's moving face exceeded speed in a different solver. Count
+every stop and excess here too. This is a diagnostic before
+considering a compliant mount in the cloth model.
+
+Keep the original 250 ms support statistics. From 50 ms before
+opening to trajectory end also record per-pad contact every
+integration step. Define a contact as load ≥0.05 N on either pad.
+Track the first and uninterrupted unloading, return count, loaded
+duration, maximum subsequent force and impulse of that force.
+Report durations to unloaded for 5 ms, 20 ms and continuously
+through retreat. Measure the separation of every pad, strip
+and nose by projecting their support onto the plate axis
+against the two flat faces. Take the smallest bound and require
+opposite sides before withdrawal. A negative bound is inconclusive.
+Retain the first sustained 2 mm clearance, minimum after withdrawal
+begins and peak force on the return path. Reject any load on
+withdrawal, absence of 20 ms sustained unloading or failure
+to establish 2 mm margin at least 20 ms before withdrawal and
+through its start. This margin allows the F37a position allowance
+plus four 200 Hz control periods of quiet as a development screen.
+No claim of a physical threshold. Compare the first 200 ms
+summary to the independently recorded original exactly. The
+unchanged repeats must match F37g assets, old metrics, flags
+and event times after removing only new fields. Plot return
+impulse, peak, clearance and face rate by configuration.
+
+Select a passive change only if all original and withdrawal tests
+pass and it reduces worst later impulse and peak without increasing
+the worst slip by over 1 mm or worst slide or face rate by over
+2 mm/s. Rank by worst impulse, peak and fixed face in that order.
+Refine the retained configuration by doubling rates twice on
+156–159 and the worst later force across 172–175. Require F34f
+including its original first clearance check, also ≤5 ms changes
+in sustained clearance and ≤20% or 1 N changes in later peak.
+Use the larger of the two side loads for impulse. Count samples
+at or above 0.05 N after the first light reading, as for returns.
+Keep the force estimate separate from work or material damage.

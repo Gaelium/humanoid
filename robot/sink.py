@@ -337,6 +337,12 @@ def motion(c,row,capture,b,m,v,xml,path,when):
     if c.get("measure_rim"):
         from .rim import Support
         support=Support(m,v,c,checks,target)
+    withdrawal=None
+    if c.get("withdrawal"):
+        from .withdraw import Withdrawal
+        if support is None or not directions:
+            raise ValueError("Withdrawal requires the complete wet contact checks")
+        withdrawal=Withdrawal(support,when["release"],path.t[-3],path.duration)
     allowed={(p,item) for p in pads}
     valve=c.get("valve",False)
     flow_samples=rinse_samples=0
@@ -435,6 +441,8 @@ def motion(c,row,capture,b,m,v,xml,path,when):
             trace.observe(t,when["release"])
         if support:
             support.observe(t,when)
+        if withdrawal:
+            withdrawal.observe(i)
         if corridor and when["lift"]<t<when["lower"]:
             x,_,z=plate_geom.xpos
             axis=plate.xmat.reshape(3,3)[:,1] if c.get("narrowphase")=="polygon" else plate_geom.xmat.reshape(3,3)[:,2]
@@ -595,6 +603,8 @@ def motion(c,row,capture,b,m,v,xml,path,when):
     ratio=2*b.d.squeeze*c["mu"]/(c["mass"]*9.81)
     if support:
         support.finish(mon)
+    if withdrawal:
+        withdrawal.finish(mon,checks)
     brush,covered=seen.score()
     for k,flag in (("acquire",not grip),("lift",lift<.13),("wash",min(brush)<.75),
                    ("rinse",covered<.8),("drain",peak_drain>.02),("impact",not landed or impact>.12),
