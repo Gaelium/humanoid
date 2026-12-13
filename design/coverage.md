@@ -265,3 +265,12 @@ including 8/8 at center and 0/8 at the edge. Ten geometry
 failures stay in the denominator. The aligned two-piece
 starts are prepared. The free cloth, bare plane and guided
 wrist do not cover arbitrary piles or whole-arm execution.
+
+### F38f · 2026-12-13 UTC
+
+[Assisted wash with a sampled drive](../evidence/valve.md).
+The original free arm approach exceeded voltage in two of
+eight per mode. Earlier departure gave 8/8 in M, 8/8 in E
+and 8/8 in A, plus 8/8 at half step in M. Prepared disc
+and guided station. Transfer, exposure and release only.
+Cleaning, varied homes and handheld implements stay open.

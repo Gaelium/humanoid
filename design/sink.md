@@ -118,3 +118,15 @@ again and one side was loaded at the last observation. Extend
 the force and clearance logs through withdrawal. Cross-check
 actual separation using opposing load cells and calibrated
 gaps before assigning a physical meaning to chatter.
+
+### Lead time for the free arm
+
+Start the pitch rotation 250 ms earlier on this [assisted
+wash](../evidence/valve.md). Preserve the disc motion, button
+press and brush geometry. It reduces the highest quantized
+drive request to 72% while retaining the 5 ms held command.
+In the revised runs a released pad can still touch again
+with up to 5.75 N. Verify the actual hand has cleared the
+dish before a handoff. These are the same two disc scenarios
+and a fixed valve pose. For handheld washing and upper-rack
+transfer plan new motions and check both wrists throughout.

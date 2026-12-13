@@ -1001,3 +1001,15 @@ for 26 mm of remaining straight contact, then the widened
 62 mm option. Keep unassisted drop orientation and motion
 identical. Show any changes in pressure, retention and
 release even if a collision flag disappears.
+
+### F38f · Recorded
+
+[NVIDIA EGL originals](../evidence/tapfilm.json).
+CPU physics and known state throughout. Cut the first
+approach at 31.50 s, then align on the valve press to show
+the longer second approach and stop at 31.30 s. Keep the
+button in frame at 34.70 s and show the drain tray. Narrate
+that the hand reaching for the valve ran out of speed with
+the original timing. Show 18/24 and 24/24 beside the 79%
+limit, and label the fixed wash rails. The sensor trace
+contains the highest request in each 50 ms frame interval.

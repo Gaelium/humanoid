@@ -404,3 +404,17 @@ geometry failures at 21 mm. Do not prescribe a precise table
 position. Test locations 5 mm apart around plausible insets
 and independently measure the material between pressure
 samples. Keep the 155 mm hand for now.
+
+### Axial ends and a check on the plate task
+
+The staged hand retained the two assisted discs for the
+[earlier approach](../evidence/valve.md) with both the full
+face and the narrow stepped variant. The 44 mm contact strip
+leaves an abrupt end in the direction of spread. In F35c
+retain the same overall nose and roller envelopes, then
+restore straight contact length by increasing width where
+there is room. Check against the original flat caps. Films
+use inscribed facets and dynamics use the ball sweep.
+F36h separately corrects the region tested near the inside
+step. Prior [placement](../evidence/inset.md) counts remain
+as measured with the old check.

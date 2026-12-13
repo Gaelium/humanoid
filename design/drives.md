@@ -132,3 +132,14 @@ battery demand. A continuous RMS below 0.9 A can conceal
 bursts over rating. Measure controller cutback, temperature,
 gear settling, mismatch and bus timing with paired motors.
 Keep power available for the other axes and stop circuit.
+
+### Valve approach
+
+[Valve timing](../evidence/valve.md) reveals a speed limit
+on the unloaded A wrist. Six of 24 early commands exceeded
+the voltage ceiling despite more than 2.57 N m of estimated
+minimum joint reserve. Keep the revised 2.30 s approach,
+including the local timing check with both motor buses.
+Recheck if a wand or sponge adds inertia or prevents using
+this approach. A software cap cannot prove usable motor
+speed, current margin or thermal duty.

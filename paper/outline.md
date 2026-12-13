@@ -752,3 +752,18 @@ preserved outcomes, but changing inset by 10 mm reversed
 the passing aperture. Resolve a possible interaction with
 mesh registration separately. A successful central pinch
 does not locate either corner for a controlled fold.
+
+### F38f · Timing beside a loaded arm
+
+The assisting arm used more voltage while reaching for a
+valve than during the press. F38e reported 18/24 complete
+assisted washes with 24/24 task motions. The first command
+requested up to 79.8% against a 79% ceiling. A 250 ms
+advance chosen on known scenes lowered the maximum to 72%
+and gave [24/24](../evidence/valve.md) including 16 E and
+A repeats. The same 8 M starts passed with half the step.
+Disc drift changed by at most 0.006 mm at fixed step. Keep
+wet recontact, transmission validation and independently
+timed feedback as live risks. Do not count the same two
+scenes as different homes or identify cleaning from
+exposure.

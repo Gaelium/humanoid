@@ -795,3 +795,19 @@ was repeated. The original [rackfilm](rackfilm.json) case 4 at
 3.15 s shows the earlier 109 g slide on two pieces. Its matched
 case 12 uses a 116.333 g slide. New position-specific footage
 awaits the triangle check.
+
+### F38f · 2026-12-13 UTC
+
+[Rotation during wash](valve.md), [64 trials](valve.csv),
+[figure](figures/valve.svg) from `python -m scripts.valve_report`.
+Include F38e drivesink once across analyses.
+[Two full washes](tapfilm.json), [settings](configs/tapfilm.json),
+[records](runs/tapfilm.0000.jsonl) and
+`python -m scripts.valve_views inspect`.
+At 31.50 s tapfilm-0000-adb3710c displays requested 79.8%,
+held 79% and 30 ms accumulated clipping. At 31.30 s
+tapfilm-0001-712668e3 shows 72%, held 72% and zero clip.
+The original peaks occurred at 31.455 and 31.275 s.
+Both 55.15 s NVIDIA renders match the dynamics of case 158
+on the isolated CPU solver. Keep the clip ending in failure
+even though the dish reaches its tray.

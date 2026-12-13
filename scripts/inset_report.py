@@ -188,9 +188,11 @@ failures the largest sampled compression was {peak("jaw_indent_mm",contacts):.3f
 mm. With a 1.5 mm cloth radius the separate midsurface
 intrusion gate is 2.0 mm of compression at a sampled point.
 A continuous triangle test can still fail between samples.
-The stepped root includes a conservative check. Audit the
-first offending triangle independently and change surface
-resolution before changing the drive.
+The original stepped-root check omitted a thin region at
+the inside corner. See [F36h](../paper/experiments.md) and
+the [revised guard](../robot/inside_corner.py). These are
+the original flags. Potential extra failures remain open
+until the revised tests and independent triangle audit.
 
 Maximum lower-layer rise {peak("rise_mm",low):.3f} mm and center motion
 {peak("drift_mm",low):.3f} mm. The dwell measures material above 25 mm

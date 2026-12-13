@@ -1,8 +1,18 @@
-# Project status · 2026-12-12 UTC
+# Project status
 
-Start with [the specification](Household_Robot_Codex.md). Fresh checkout at
-c2e448b, verified origin Gaelium/humanoid and live default branch main.
-No pre-existing experiments or hardware. Latest milestone below.
+Read [the specification](Household_Robot_Codex.md) first.
+The last entry contains the latest results and next experiment.
+The [requirements table](design/coverage.md) includes the
+ordinary-home roadmap. Only simulation and analysis so far.
+The provisional Twin uses two arms, a linked jaw with staged
+compliance and a shared broad heel with a narrower tip.
+Tool geometry, loaded drive response, fabric contact, safety
+and delivered cost require further evidence.
+
+## Starting point · 2026-12-12 UTC
+
+Fresh checkout at c2e448b, verified origin Gaelium/humanoid
+and live default branch main. No pre-existing experiments or hardware.
 
 ## Workbench
 
@@ -1233,3 +1243,27 @@ The 5 ms drive trials and F35b contact checks continue.
 71.064 GB and soft room 91.064 GB. Drive free 306.47 GB.
 .local 8.258 GB, .venv 0.456 GB, evidence 0.137 GB, Git
 0.068 GB. No cleanup. Next 40 placements reserve 2.052 GB.
+
+## M38f · 2026-12-13 UTC
+
+[Assisted valve timing](evidence/valve.md) moved 18/24
+complete simulated washes to 24/24 with the 250 ms advance
+and 8/8 at half step in M. Verified the figure and both
+[55.15 s recordings](evidence/tapfilm.json) against the
+original failed and passing runs. The 79.8% request exceeds
+the 79% cap. Keep the 72% revised command. The plate reaches
+the tray in both. F38e tool and rack transfer and F38g
+packet timing remain independent. No handheld wash claim.
+
+Amended the [placement note](evidence/inset.md) for the
+previously omitted region at the inside step. Registered
+F36h for the new check and F36i for two staged drives on
+cloth. The F35c convex ends matched 194 independent triangle
+checks. The F35b fine full-width start stopped at 5.36 s.
+Diagnose excessive speed separately from nonfinite values.
+
+22,618 indexed attempts. 259 CPU and 25 isolated tests passed.
+8.966 GB actual, 8.971 peak, 11.120 projected, 71.034 GB
+normal and 91.034 GB soft space remaining. Drive free 306.43 GB.
+.local 8.277 GB, .venv 0.456 GB, evidence 0.145 GB and Git
+0.070 GB. No cleanup. Next patch audit reserves 2.051 GB.

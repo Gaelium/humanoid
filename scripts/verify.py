@@ -298,6 +298,9 @@ def verify(media=False, tracked=False):
     if (root/"pwm.csv").exists() and included(root/"pwm.csv"):
         from scripts.pwm_report import results,INPUTS
         check_table("pwm",results(completed(INPUTS)))
+    if (root/"valve.csv").exists() and included(root/"valve.csv"):
+        from scripts.valve_report import results,INPUTS
+        check_table("valve",results(completed(INPUTS)))
     if (root/"cotton.csv").exists() and included(root/"cotton.csv"):
         from scripts.cotton_report import results,paired,INPUTS
         data=completed(INPUTS)

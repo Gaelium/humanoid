@@ -1,0 +1,34 @@
+[
+  {
+    "file": ".local/clips/tapfilm-0000.mp4",
+    "fps": 20,
+    "frames": 1103,
+    "id": "tapfilm-0000-adb3710c",
+    "inspect_s": 31.5,
+    "outcome": "fail",
+    "renderer": "NVIDIA GeForce RTX 4070 Laptop GPU/PCIe/SSE2",
+    "replay": false,
+    "seconds": 55.15,
+    "sha256": "00378d12c8998c2804b1da00d9dc3d5d8941e1a6ac24d34c24681b94efb7b1c7",
+    "slow": 1,
+    "source": "drivesink-0002-8660b352",
+    "trace": ".local/clips/tapfilm-0000.csv",
+    "trace_sha256": "6b4fddbcfa0db631c6f4573ceeb119ea57cb3a2b71b3d6800202dc5e29aa8587"
+  },
+  {
+    "file": ".local/clips/tapfilm-0001.mp4",
+    "fps": 20,
+    "frames": 1103,
+    "id": "tapfilm-0001-712668e3",
+    "inspect_s": 31.3,
+    "outcome": "pass",
+    "renderer": "NVIDIA GeForce RTX 4070 Laptop GPU/PCIe/SSE2",
+    "replay": false,
+    "seconds": 55.15,
+    "sha256": "5a46152a908d58d99dd7c6b45a334d955b0652503bd8a66f1e8645ba8384893c",
+    "slow": 1,
+    "source": "valvelead-0010-c5e0457b",
+    "trace": ".local/clips/tapfilm-0001.csv",
+    "trace_sha256": "436ab9f6005c0a0d06bf4a9845c7666c841989a88ddd726b41231d46c735146b"
+  }
+]
