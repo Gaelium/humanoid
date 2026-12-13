@@ -59,6 +59,25 @@ class CheckpointTest(unittest.TestCase):
             source_digest(files,{"blob1":blobs["blob1"]})
 
 class ArchiveTest(unittest.TestCase):
+    def test_round_trip_a_published_snapshot_against_terminal_row(self):
+        from unittest.mock import patch
+        from scripts import pause_state as pause
+
+        key=dict(revision="a"*40,config_sha256="b"*64,assets_sha256="c"*64,case=2)
+        token=digest(canonical(key).encode())
+        source=dict(key,id="probe-0002-1234abcd",outcome="interrupted")
+        completed=dict(key,id="probe-0002-1234ffff",outcome="fail")
+        state=dict(file="flex-"+token+".npz",steps=400,source=source["id"])
+        with patch.object(pause,"records",return_value=[source,completed]):
+            saved=pause.associate(state)
+            self.assertEqual(saved["completed"],completed["id"])
+            self.assertEqual(pause.associate(saved),saved)
+            for name,value in (("batch","other"),("case",1),("revision","d"*40),("completed",None)):
+                altered=dict(saved,**{name:value})
+                self.assertNotEqual(pause.associate(altered),altered)
+            with self.assertRaises(ValueError):
+                pause.associate(dict(saved,file="flex-"+"a"*64+".npz"))
+
     def test_snapshot_copy_keeps_its_own_file_and_checks_internal_digest(self):
         import json
         from pathlib import Path
@@ -152,3 +171,19 @@ class PlaybackTest(unittest.TestCase):
                     watch.local_video(item,False)
                 with self.assertRaises(ValueError):
                     watch.local_video(dict(item,file="../external.mp4"),False)
+
+    def test_guide_scores_load_and_keeps_denominators(self):
+        from scripts import watch_checkpoint as watch
+
+        scores=watch.transfer_summary()
+        self.assertIn("869 / 1,500",scores)
+        self.assertEqual(scores.count("94 / 375"),2)
+        shots=[x for x in watch.entries() if x[0]=="unseen"]
+        self.assertEqual(len(shots),9)
+        self.assertEqual(sum(x[-1] for x in shots),5)
+        _,_,_,text,row,credit=shots[6]
+        self.assertEqual(row["outcome"],"pass")
+        self.assertFalse(credit)
+        self.assertIn("10.485 N",text)
+        self.assertIn("12.245 s",text)
+        self.assertIn("6.57 s",shots[3][3])

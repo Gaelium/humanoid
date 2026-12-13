@@ -255,3 +255,15 @@ using target and lower motion, loaded time and the actual separation.
 Changing radius again on these data alone has low value. Keep ordinary
 dishes, tools and release as regressions. The registered turnover
 motion is a future comparison only.
+
+### Checkpoint 01 · Basis for an independent architecture review
+
+Freeze this period at `codex-checkpoint-01`. Codex resumes only when
+the owner requests it. The [handoff](../ENGINEERING_HANDOFF.md) lists
+the provisional hardware and established requirements. Compare other
+designs by [paired external requests](../BENCHMARKS.md#compare-a-proposed-architecture)
+and [tests that could reverse a decision](../OPEN_QUESTIONS.md).
+The first unresolved design split is between a different approach
+from the mobile base and a change to the arm and wrist envelope.
+Preserve tested controls and new code histories independently.
+See [recovery and selective integration](../RESUME.md).

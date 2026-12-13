@@ -81,7 +81,9 @@ def associate(state):
         paused=json.loads((E/"paused.json").read_text())
         if row["case"] not in paused[name]["remaining"]:
             raise ValueError("Incomplete state is absent from the pause inventory")
-    return dict(**state,batch=name,case=row["case"],config_sha256=row["config_sha256"],
+    # During verification state already has the saved linkage. Recompute and
+    # replace it from the ledger so the caller can compare with the saved row.
+    return dict(state,batch=name,case=row["case"],config_sha256=row["config_sha256"],
                 revision=row["revision"],completed=same[0]["id"] if same else None)
 
 

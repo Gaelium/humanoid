@@ -808,3 +808,14 @@ cannot be combined with G8 perception or G9 recovery rates.
 Known target positions, estimated materials and planned overlaps make
 these contact tests less difficult than work in a real home. They
 cannot justify a production gripper.
+
+### Checkpoint 01 · How to read qualification status
+
+| Evidence | What remains required |
+|---|---|
+| [Matched G7 requests](../BENCHMARKS.md#published-scores-at-the-checkpoint) | Reproduce before comparing. New homes and objects must stay unseen until the next transfer test. Distinguish exact geometry, delayed execution and autonomous observation. |
+| [Contact, timing and force controls](../BENCHMARKS.md#material-and-compute-controls) | Resolve differences against measurements before accepting hardware. Treat predicted and observed contacts separately. |
+| [Current platform and price](../ENGINEERING_HANDOFF.md) | Demonstrate complete chores at acceptable delivered cost. Preserve generality, report assists, obtain separate authorization for physical work and meet independent protection requirements. |
+
+These entries close a simulation checkpoint only. No requirement has
+been waived by an illustrative success.

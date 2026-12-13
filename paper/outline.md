@@ -1686,3 +1686,17 @@ the initial layer separations. This is a contact-finding hypothesis
 for future measurement. Empty air between the pads during an upward
 move or an untouched lower sheet cannot establish singulation.
 No household reliability estimate or physical force rating follows.
+
+### Checkpoint 01 · Interpretation at the pause
+
+The clearest transfer loss concerns access in changed rooms. It
+persists with exact article and fixture state. The tests do not
+isolate base approach, the arm package or their interaction. Vision
+and time-of-observation experiments expose additional losses on
+reused development scenes. They do not supply an autonomous score
+on the held-out rooms. Clothing trials show model-dependent acquisition
+and unsuccessful separation even on a deliberately flat overlap.
+The design is provisional, the camera scenario exceeds the target
+and no powered hardware has been tested. Link [the frozen inventory](../evidence/checkpoint_01.json),
+[protocol and uncertainty](../BENCHMARKS.md) and [alternative hypotheses](../OPEN_QUESTIONS.md).
+Keep unpublished manuscript text and original recordings local.

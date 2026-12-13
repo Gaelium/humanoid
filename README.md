@@ -4,6 +4,25 @@ Design study for one mobile, two-handed household robot around USD 2,500.
 The name is the repository name. The machine must handle separate household
 tools. Physical compatibility, cost and reliability are open questions.
 
+**Checkpoint `codex-checkpoint-01`, 13 December 2026.** Development
+is paused at the owner's request. Preserve the tag and full history.
+No robot has been built or physically qualified. The right-post camera
+design is provisionally priced at $2,777.56 before a possible data relay.
+
+| If you want to… | Start here |
+|---|---|
+| Inspect the current robot, costs, capabilities and requirements | [Engineering handoff](ENGINEERING_HANDOFF.md) |
+| Reproduce the results or compare a redesign on the same requests | [Benchmarks](BENCHMARKS.md) |
+| Install dependencies and regenerate footage, CAD or reference data | [Local artifacts](LOCAL_ARTIFACTS.md) |
+| Reconsider the design and challenge its assumptions | [Open questions](OPEN_QUESTIONS.md) |
+| Restore this baseline and evaluate an independent line of work | [Resume instructions](RESUME.md) |
+
+Run `python -m scripts.watch_checkpoint` after setup and open
+`.local/checkpoint-01.html`. On the source laptop it links to 23
+selected movies. On a clean installation it lists the sources,
+replay commands and [available figures](evidence/index.md).
+Original recordings, private inputs and working drafts stay local.
+
 Read [the brief](Household_Robot_Codex.md) and [current status](STATUS.md) first.
 See the [household roadmap](design/roadmap.md), [requirements](design/coverage.md),
 [test plan](paper/experiments.md), [AhaRobot reconstruction](design/baseline.md),

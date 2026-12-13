@@ -1,7 +1,15 @@
 # Project status
 
 Read [the specification](Household_Robot_Codex.md) first.
-The last entry contains the latest results and next experiment.
+
+**Paused on 13 December 2026 at `codex-checkpoint-01`.**
+Start at [the checkpoint](#checkpoint-01), then read [RESUME](RESUME.md)
+for recovery and verification commands. The [engineering handoff](ENGINEERING_HANDOFF.md)
+distinguishes requirements from current choices. [Benchmarks](BENCHMARKS.md),
+[local dependencies](LOCAL_ARTIFACTS.md) and [open questions](OPEN_QUESTIONS.md)
+support independent work. Earlier “next” entries are historical.
+The owner will manage any alternative clone and branch.
+
 The [requirements table](design/coverage.md) includes the
 ordinary-home roadmap. Only simulation and analysis so far.
 The provisional Twin uses two arms, a linked jaw with staged
@@ -2759,3 +2767,54 @@ checks passed in the working tree.
 Disk free 297.002 GB. Local files 17.119, evidence 0.487, Git 0.193,
 venv 0.456 GB. No cleanup. Allow up to 1.8 GB for final verification.
 The only next activity in this session is the owner-directed handoff.
+
+## Checkpoint 01
+
+**13 December 2026, owner-directed pause.** The verified baseline is
+the annotated Git tag `codex-checkpoint-01`. Consult the
+[engineering handoff](ENGINEERING_HANDOFF.md), [benchmarks](BENCHMARKS.md),
+[installation and artifacts](LOCAL_ARTIFACTS.md), [open questions](OPEN_QUESTIONS.md)
+and [resume instructions](RESUME.md). No hardware has been operated
+or purchased. The provisional design with the right-post camera
+mount totals $2,777.56 before a possible data relay.
+
+- [G7](evidence/unseen.md), published in `e5df93b`, closed 3,000
+  primary runs over 1,500 paired rigid requests. M completed 872,
+  delayed E 869, both using known geometry. E completed 681/750 on
+  familiar room types and 188/750 on changed rooms. No path or a
+  predicted clash accounts for 535 of the latter's 562 misses.
+  Check the entire path of both arms before selecting a new envelope.
+- [Perception](evidence/sides.md) completed 60/75 with inferred near
+  sides on reused starts. [Parked reobservation](evidence/park_watch.md)
+  completed nine disturbed or static starts, seven within the measured
+  planning allowance. These counts cannot substitute for autonomy in G7.
+- [Contact study](evidence/coupled.md), published in `10e0f3c`, closed
+  the last outstanding pile runs. Zero of four coupled and neither
+  of the two native pile attempts achieved separation. R2 towel success
+  remains sensitive to local resolution. No decision to buy, print or
+  power the proposed hardware.
+- [Archive](evidence/checkpoint_01.json) contains 51,606 ledger entries
+  in 1,140 shards across 631 configurations. All source revisions are
+  reachable. Eight original numeric states were copied and verified.
+  Every started case has a terminal result or preserved successor.
+  [26 unattempted configurations](evidence/paused.json) contain 446
+  requests. The G3e fold is among them. No scheduler, project worker,
+  pending result or GPU compute allocation was left running.
+- Verification included 570 native and 49 isolated tests, Git
+  connectivity, dependency checks, historical replays, a CUDA result
+  check, regeneration of G7 from a clean export, and the complete media
+  audit. The [offline guide](LOCAL_ARTIFACTS.md#viewing-and-regenerating-footage)
+  links 23 films with 19,779 decoded frames. An export reads the Git
+  history of this checkout. No independent clone or branch was created.
+
+After the numeric archive, 18.298 GB sampled usage and peak, 61.702
+normal and 81.702 soft room. Disk free 297.001 GB. Local files 17.119,
+evidence 0.487, Git 0.194 and venv 0.456 GB. No cleanup. Final clean
+export verification reserves up to 1.8 GB. No experimental allocation
+is scheduled after the checkpoint. Count any future independent checkout
+in the same overall budget.
+
+**Stop here.** The owner will manage independent development separately.
+When explicitly asked to resume, reproduce this tag first. Evaluate
+the other line against it, preserve both original histories and import
+only separately reviewed, tested changes.

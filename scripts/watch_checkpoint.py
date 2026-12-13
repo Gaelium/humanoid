@@ -22,6 +22,8 @@ h3{font-size:21px} p{margin:.25rem 0 .9rem;max-width:75ch} .group{color:#13675e;
 nav{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0} a{color:#00685e;text-underline-offset:3px}
 nav a{padding:.45em .8em;background:#163748;color:white;border-radius:4px;text-decoration:none}
 a:hover,a:focus{background:#ffedb6;color:#112f3d}
+.scores{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0 10px}.scores>div{padding:10px 15px;background:#dfede8;color:#14534b;flex:1 0 140px}
+.scores>div:last-child{background:#163748;color:white}.scores strong{display:block;font-size:22px;font-variant-numeric:tabular-nums}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(425px,100%),1fr));gap:20px}
 article{background:#fff;overflow:hidden;border:1px solid #d8e4e1;border-radius:6px}
 section{scroll-margin-top:15px}video{display:block;width:100%;aspect-ratio:16/9;background:#102836}
@@ -42,6 +44,49 @@ def manifest(name):
     return json.loads((E/(name+".json")).read_text())
 
 
+def transfer_note(row,score):
+    if row["mode"]!="E" or not score["ran"] or score["stage"]!=row["stage"]:
+        raise ValueError("Recording and published transfer result disagree")
+    stage=score["stage"]
+    if stage=="load":
+        text=(f"The transfer finished. At {float(row['t_peak']):.3f} s during {row['phase'].lower()}, "
+              f"support load reached {float(row['peak_N']):.3f} N over weight. The limit is 10 N.")
+    elif stage=="predicted":
+        text=("Predicted interference. "+
+              {"homesone-0302-004ce36b":"Watch the belt case meet the overhead cabinet at 6.57 s.",
+               "homesone-0307-1ac2d9ff":"The pad strikes neighboring clutter at 14.395 s."}.get(
+                   row["run"],"Check the first contact pair in the record."))
+    elif row["task"] in ("scrubber","palmbrush"):
+        text=f"The loaded stroke was {float(row['stroke_mm']):.1f} mm. The gate requires 120 mm."
+    else:
+        text="All registered gates met."
+        if not score["four"]:
+            text+=" This motion misses the stricter 4 mm threshold."
+    gap=float(row["screen_mm"])
+    return text+f" Screened gap {gap:.2f} mm. Seed {row['seed']}."
+
+
+def transfer_summary():
+    counts={}
+    for row in rows(E):
+        if row["mode"]!="E":
+            continue
+        item=counts.setdefault(row["cell"],[0,0])
+        item[0]+=classify(row)["credited"]
+        item[1]+=1
+    cells={"same":"Familiar","item":"New item","room":"New room","both":"Both new"}
+    if set(counts)!=set(cells) or any(v[1]!=375 for v in counts.values()):
+        raise ValueError("Incomplete G7 set")
+    totals=[sum(col) for col in zip(*counts.values(),strict=True)]
+    counts["all"]=totals
+    cells["all"]="Total"
+    body="".join(f'<div>{title}<strong>{counts[k][0]:,} / {counts[k][1]:,}</strong></div>'
+                 for k,title in cells.items())
+    return ('<div class="scores">'+body+'</div>'
+            '<p>All delayed-control requests, including refusals. The route screen tops out at 4 mm. '
+            'Nine selected films follow. <a href="../evidence/figures/unseen.svg">Compare all 15 actions</a>.</p>')
+
+
 def entries():
     def chosen(group,study,title,note,ident=None,credit=None):
         payload=manifest(study)
@@ -60,10 +105,9 @@ def entries():
         for index,item in enumerate(manifest("unseenfilm")):
             row=indexed[item["source"]]
             score=classify(row)
-            status="All registered gates met." if score["credited"] else "First exclusion — "+score["stage"].replace("_"," ")+"."
             label={"scrubber":"Rigid sponge","palmbrush":"Handled brush","bin":"Two-hand bin"}.get(row["task"],row["task"].title())
             cells={"item":"changed item","room":"changed room","both":"both changed","same":"familiar range"}
-            note=status+f" Seed {row['seed']}. Predicted clearance {float(row['screen_mm']):.1f} mm."
+            note=transfer_note(row,score)
             yield chosen("unseen","unseenfilm",label+" · "+cells[row["cell"]],note,index,bool(score["credited"]))
     for i in (1,2):
         yield chosen("sensing","sidefilm","Plate · "+("target alone" if i==1 else "with near sides"),
@@ -98,7 +142,7 @@ def local_video(item,strict):
             raise ValueError("Unexpected run ID")
         base=LOCAL/"clips"/ident
         replay=base.with_suffix(".mp4")
-        if replay.is_file() and base.with_suffix(".json").is_file():
+        if replay.is_file() and base.with_suffix(".json").is_file() and base.with_suffix(".csv").is_file():
             data=json.loads(base.with_suffix(".json").read_text())
             trace=base.with_suffix(".csv")
             if (data["replay"] and data["id"]==ident and data["frames"]==item["frames"] and
@@ -116,9 +160,11 @@ def card(entry,strict):
     command=f"{runner} replay {ident} --capture" if ident else ""
     seconds=item["frames"]/item["fps"]
     origin="Replay" if replay else "Original" if ident else "Edited reel"
+    if not src:
+        origin="Original unavailable" if ident else "Edit unavailable"
     status="" if credit is None else (' · <span class="good">Pass</span>' if credit else ' · <span class="bad">Miss</span>')
     if src:
-        player=f'<video preload="metadata" controls playsinline src="{escape(src)}"></video>'
+        player=f'<video aria-label="{escape(title)}" preload="metadata" controls playsinline src="{escape(src)}"></video>'
         download=f'<a href="{escape(src)}">Open movie</a> · '
     else:
         player='<div class="missing">Original stays on the source laptop. '+(
@@ -126,7 +172,7 @@ def card(entry,strict):
         download=""
     sources=f'<small>{escape(ident)} ← {escape(item["source"])}</small>' if ident else ""
     replay_line=f'<details><summary>Regenerate as replay</summary><code>{escape(command)}</code></details>' if command else ""
-    return f"""<article>{player}<div class="copy">
+    return f"""<article id="{escape(ident or study)}">{player}<div class="copy">
 <p class="meta">{origin} · {seconds:.2f} s · {item['fps']} Hz{status}</p>
 <h3>{escape(title)}</h3><p>{escape(note)}</p>
 {download}<a href="../evidence/{study}.json">Manifest</a><br>{sources}{replay_line}</div></article>"""
@@ -141,13 +187,18 @@ def render(strict=False):
           '<p>Selected motions, including failures. Every trial uses synthetic objects. The selected films do not estimate success rates. See the <a href="../BENCHMARKS.md">protocol and denominators</a>.</p>',
           '<nav>']
     used=[g for g in GROUPS if any(item[0]==g[0] for item in library)]
-    if strict and len(used)!=len(GROUPS):
-        raise ValueError("Missing checkpoint manifests")
+    if strict:
+        sizes=tuple(sum(entry[0]==k for entry in library) for k,_,_ in GROUPS)
+        if sizes!=(4,9,4,6):
+            raise ValueError(f"Expected all 23 checkpoint entries, got {sizes}")
     for key,title,note in used:
         page.append(f'<a href="#{key}">{escape(title)}</a>')
     page.append('</nav>')
     for key,title,note in used:
-        page.append(f'<section id="{key}"><h2>{escape(title)}</h2><p>{escape(note)}</p><div class="grid">')
+        page.append(f'<section id="{key}"><h2>{escape(title)}</h2><p>{escape(note)}</p>')
+        if key=="unseen":
+            page.append(transfer_summary())
+        page.append('<div class="grid">')
         page.extend(card(item,strict) for item in library if item[0]==key)
         page.append('</div></section>')
     page.append('<p><a href="#top">Back to top</a> · <a href="../evidence/index.md">Evidence index</a></p></main></body></html>')
@@ -163,4 +214,4 @@ if __name__=="__main__":
             raise ValueError("Existing file is outside this generator")
         body=render(args.originals)
         atomic(OUT,body)
-        print(OUT.relative_to(ROOT),body.count("<video "),"movies available,",body.count("<article>"),"entries")
+        print(OUT.relative_to(ROOT),body.count("<video "),"movies available,",body.count("<article "),"entries")

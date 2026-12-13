@@ -2778,3 +2778,17 @@ Overlay the R2 towel’s 11.34 mm outcome at 2 mm as a **data point**.
 There is no recording of that refined towel pass here. Keep the
 three-article 2 mm data and failed native controls in the table.
 The current shots establish neither a full fold nor safe operation.
+
+### Checkpoint 01 · Viewing order
+
+Build the [offline guide](../LOCAL_ARTIFACTS.md#viewing-and-regenerating-footage)
+with `python -m scripts.watch_checkpoint`. The 23 entries include
+20 uncut recordings and three edited reels. Begin with the drawer,
+block and cup. Follow with changed-room contact, side estimation,
+the moving cup and the matched laundry controls. End with the
+[G7 denominators](../evidence/unseen.md), cost uncertainty and what
+still needs a physical test. All shots here are simulation. Edits
+reuse some takes. The 19,779 decoded frames measure viewing material
+and never increase the number of trials. No footage of physical use,
+an autonomous unfamiliar home or a complete unassisted wash and fold
+is available.

@@ -220,3 +220,25 @@ marginal capability or risk reduction. Do not give up general-purpose
 functionality solely to meet a threshold. Keep the roadmap, coverage,
 paper, evidence map and film plan current. Track progress by unfamiliar
 household work on the complete machine.
+
+## Amendment of 2026-12-13 · owner-directed pause and independent handoff
+
+Stop this development period at the verified `codex-checkpoint-01`
+tag. The checkpoint includes the completed rigid transfer benchmark,
+preserved tests, source history, hardware, results and replay procedures.
+The [handoff](ENGINEERING_HANDOFF.md), [comparison guide](BENCHMARKS.md),
+[installation notes](LOCAL_ARTIFACTS.md), [open questions](OPEN_QUESTIONS.md)
+and [resume instructions](RESUME.md) distinguish current evidence from
+proposals. Preserve local numeric checkpoints and original recordings
+without uploading them.
+
+The owner is responsible for a separate clone and development branch.
+Codex is paused during independent development. Do not create that
+branch or clone, start new experiments or schedule automatic work on
+the owner's behalf during this pause. When explicitly asked to resume
+Codex development, first reproduce the tagged baseline. Treat another
+development line as a reference for independent review, reproduction
+and selective integration. Preserve both histories and the ability
+to run their controllers. Existing engineering objectives, local
+storage and privacy limits, verified Git destination and restrictions
+on physical work continue to apply.

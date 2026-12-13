@@ -1563,3 +1563,20 @@ mast strike on four previously passing horizontal tasks.
   are local. The source table includes superseded and interrupted
   records with their own IDs. Keep the first four `flexpickup` records
   separate because of the diagnosed torsional contact discrepancy.
+
+## Checkpoint 01 · 13 December 2026
+
+[Ledger and snapshot inventory](checkpoint_01.json).
+631 configurations, 1,140 shards and 51,606 records, including 784
+interruptions. The ledger digest covers frozen inputs, attempt shards
+and the pause inventory. The annotated Git tag also binds the source,
+analyses and manifests. The numeric arrays and movies remain local.
+Run `python -m scripts.pause_state --idle` on the tagged baseline.
+On the original laptop append `--local` for the saved state bytes.
+
+[Benchmark procedures](../BENCHMARKS.md) define distinct scientific
+denominators. [Local artifacts](../LOCAL_ARTIFACTS.md) lists setup,
+datasets, exports, originals, verified replay examples and differences
+between raw files and published references. The [storyboard](../video/storyboard.md)
+links shots to actions and failure times. Use the [handoff](../ENGINEERING_HANDOFF.md)
+and [resume instructions](../RESUME.md) for the next comparison.
