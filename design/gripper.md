@@ -922,3 +922,14 @@ speed increases by 10.53 mm/s from widening and is only
 cloth sites make contact in spite of matched starts.
 Do not compensate by raising clamp force. Check paired
 hands and real contact print width before locking the end.
+
+### F40a · the two grips need different remedies
+
+In the [assisted unload](../evidence/plateguard.md)
+the housing approaches the rim at the front, low edge.
+With the allowance, A 155 leaves just 0.381 mm at
+4 kHz. Verify a local relief of at least 1.62 mm on the
+assembly. The peak jaw force comes much later at the
+door sleeve. Test a lower force
+cap after the return. Keep sensing and plate parameters
+fixed and retain this hardware as a negative control.

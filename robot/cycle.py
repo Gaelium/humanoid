@@ -170,6 +170,10 @@ def solve(c,row,capture=None):
     if c.get("jaw_wait"):
         observed["jaw_schedule"]={}
     guides=mon.center_recorder(observed)
+    handle=None
+    if "handle_cap" in c:
+        from .door_grip import Handle
+        handle=Handle(c,mon.audit,observed)
     if center:
         plan,duration=reference(c)
         if c["mode"]=="A":
@@ -318,6 +322,9 @@ def solve(c,row,capture=None):
             override=()
             if active.grip() and close<=u<active.release:
                 force=-min(1.,.15+(u-close)/.22)*b.d.squeeze
+                if handle and name=="doorclose":
+                    handle.begin(v,t)
+                    force=handle.apply(name,force)
                 override=(None,None,force,force)
             drive=instruments.Jaws(.032,1200.,12.,override)
             servo.drive([standby(c,PARK),pose],app.BASE,close=drive)
@@ -335,6 +342,8 @@ def solve(c,row,capture=None):
         incoming=abs(v.joint("plate").qvel[2])
         if guides:
             guides.before()
+        if handle:
+            handle.record(name,t)
         if observer:
             observer.before()
         if wrist and wrist.drive:

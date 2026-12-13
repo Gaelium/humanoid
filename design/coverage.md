@@ -565,3 +565,10 @@ Two initially registered free layers stay an assisted
 initial condition for separation. F41d adds a digital
 readout pattern test only. Independent tab drift, loss of
 a channel and printed contrast remain open engineering risks.
+
+F40a [rack, sleeve and V supports](../evidence/plateguard.md).
+Both housing models across both returns give eight of
+eight M unload pairs, three of eight E and three of
+eight A. Loading passes all eight in each mode. All
+are assisted. No credit for direct dishwasher pickup,
+other racks or objects, unrestricted homes or a wash.

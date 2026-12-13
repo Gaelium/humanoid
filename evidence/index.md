@@ -1336,3 +1336,9 @@ runs, nine controls, 34 comparisons and 102 tagged sets.
 [Printed targets](read_pattern.md) gives all 60 optical
 conditions, phase traces, fitted response, source hashes
 and the independent render check.
+
+[Housing transfer](plateguard.md) gives the
+[128 assisted cycles](plateguard.csv), [64 matched M/E/A
+comparisons](platemodes.csv), [15 rejected cycles](platefails.csv)
+and [figure](figures/plateguard.svg). Rebuild using the
+[report script](../scripts/clear_report.py).

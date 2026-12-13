@@ -8187,3 +8187,42 @@ Preserve a repeatable artifact with the calibration
 target, scale check, print settings, dimensions and
 both faces. No experiment with an actual emitter,
 ink, motor or spring has been carried out.
+
+### F40d · 2026-12-13 UTC · separate the handle from the plate
+
+F40a identifies the maximum spring force on hand B
+in the closing handle grasp in 128/128 cycles. Four
+overloads occur at 240 mm unload, M1 with added mass,
+on starts 150 and 154. None begin on the plate.
+Keep these two starts, the original reserve and
+hardware, and collect the entire cycle without resets.
+Change the commanded force ceiling on B only in the
+final closing grip, leaving the 36 N ramp before
+saturation, every other stage and every servo gain
+unchanged. Compare the original 31.5 N internal cap
+with 30 N and 28 N ceilings. Use 4, 8 and 16 kHz,
+original count feedback and the three-segment bus.
+Include the Early ideal cartridge and the center pin
+cartridge, with the original linear inverse and
+0.1 mm slide readings. This is a 36-cycle comparison.
+The uncapped command runs retain the regulator cap.
+Keep the original guard, collect F40c pose probes and
+do not apply their output to the trajectory.
+
+Log peak spring loads for each stage, latch state,
+counts above 36 N, first excursions and a 5 ms trace
+from 1.20 to 1.65 s after the final handle closing
+command. Require identical XML and identical original
+observations with F40a at 4 and 8 kHz under the original
+drive. For each cap compare the pre-handle state digest
+to its control at each clock and cartridge. Check actual
+force rather than inferring it from the cap. Keep the
+36 N limit on both hands, 40 mm/s slide and shaft,
+2.65 mm pin hard stop, speed and RMS gates, bilateral
+grip, controlled panel speed, handle drift, final
+latching, drift and clock agreement as in F40a.
+Report any remaining clearance rejection even if the
+handle grip passes. Prefer the largest tested cap that
+eliminates overloads and retains the complete handle
+task across all clocks and drives. No extrapolation
+to a naked handle or to other dishwasher geometries.

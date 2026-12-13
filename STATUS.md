@@ -2168,3 +2168,26 @@ evidence 0.375 GB and Git 0.122 GB. No cleanup.
 Reserve 0.113 GB for 117 switch and 288 floor-tool
 tests, 2.170 GB for three GPU captures. Finish F40
 before reducing plate grip load or trimming the cover.
+
+## 2026-12-13 UTC · F40a and the F40d handle comparison
+
+[Plate and door audit](evidence/plateguard.md) rebuilt
+the 16 E and A assisted starts over four builds at two
+rates. 113/128 pass including 16 reused controls.
+13/128 lose the plate margin, all with positive distance.
+4/128 exceed 36 N. Two overlap. All 128 spring peaks
+belong to the closing handle before panel movement.
+At 240 mm unloading, M1 with the mass allowance reaches
+36.029 N. Test the final handle cap independently of
+plate force on both ideal and pin cartridges at three
+rates. The 0.381 mm worst distance leaves a deficit
+larger than the full 1 mm F40c trim. Keep that test
+and measure internal clearance to a deeper front relief.
+
+37,630 indexed attempts including 21 F40a interruptions.
+32 focused tests passed. Actual and peak 11.640 GB,
+projected 13.911 GB, normal and soft room 68.360 and
+88.360 GB. Free 303.614 GB. .local 10.648 GB, .venv
+0.456 GB, evidence 0.379 GB and Git 0.122 GB. No cleanup.
+Reserve 0.052 GB for the 36 handlecap cycles and keep
+the F40b and F40c jobs and GPU captures in progress.

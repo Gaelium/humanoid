@@ -434,8 +434,16 @@ def verify(media=False, tracked=False):
     if (root/"loadprofile.csv").exists() and included(root/"loadprofile.csv"):
         from scripts import profile_report
         plated=completed(profile_report.INPUTS)
-        check_table("loadprofile",profile_report.results(plated))
+        profile_values=profile_report.results(plated)
+        check_table("loadprofile",profile_values)
         assert (root/"loadprofile.md").read_text()==profile_report.report(plated)
+    if (root/"plateguard.csv").exists() and included(root/"plateguard.csv"):
+        from scripts import clear_report
+        observed=completed(clear_report.INPUTS)
+        details=clear_report.results(observed,profile_values)
+        for name,rows in zip(clear_report.TABLES,details,strict=True):
+            check_table(name,rows)
+        assert (root/"plateguard.md").read_text()==clear_report.report(observed,details)
     if boards.exists() and included(boards):
         from scripts import opposed_report
         for name,rows in zip(opposed_report.TABLES,opposed_report.results(),strict=True):

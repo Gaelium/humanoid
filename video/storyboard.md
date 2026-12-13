@@ -2038,3 +2038,16 @@ then show the physical scale marks on the local card.
 Call out 620 of 720 angles above threshold with one
 reader obscured. Caption both as simulated, leave
 physical shots pending.
+
+F40d pause at plate placement, keep a visible elapsed
+clock through the return, then magnify spring force
+while the fingers close on the door sleeve. Pair the
+unmodified and reduced command at the same start.
+Mark the plate clearance independently. Reject any
+edit that implies release and the peak are simultaneous.
+
+F40a lead with the [three levels of evidence](../evidence/figures/plateguard.svg).
+Select A 154 with mass allowance at 4 kHz for the two
+separate rejections. The red spring flag on the result
+screen is logged later than the peak. Locate the shot
+by the peak at 118.903 s.

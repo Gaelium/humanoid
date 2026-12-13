@@ -1328,3 +1328,15 @@ likewise separates ideal kinematics, sampled target and
 file fidelity from measured performance. Disclose the
 one-tab and obscured-channel falsifiers alongside the
 nominal 1,200 dpi cases.
+
+#### Why a full cycle matters
+
+[Matched trajectories](../evidence/plateguard.md)
+show two failure times within the same unloading motion.
+All 13 distance misses occur near 69.5 s with no guide
+load. Four spring overloads peak near 118.9 s on a
+different object. Keep stage-level limits, timing and
+paired separation of mechanism, tracking and synthetic
+depth. Report the two simultaneous rejections as two
+cycles with both issues. A successful plate carry cannot
+certify door closure.
