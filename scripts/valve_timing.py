@@ -42,6 +42,6 @@ if __name__=="__main__":
         from scripts.cloth_report import groups
         t=choose(groups("valvelead")["valvelead"])
         print("Selected lead",t)
-        register("valvecheck",repeats(t))
+        register("tapcheck",repeats(t))
     else:
         register("valvelead",trials())

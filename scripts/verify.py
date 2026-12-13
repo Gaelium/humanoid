@@ -165,7 +165,7 @@ def verify(media=False, tracked=False):
     if path.exists() and included(path):
         from scripts.loaded_views import validate
         validate(json.loads(path.read_text()),all_rows,media=media,batch="targetfilm")
-    path=root/"valvefilm.json"
+    path=root/"tapfilm.json"
     if path.exists() and included(path):
         from scripts.valve_views import validate
         validate(json.loads(path.read_text()),all_rows,media=media)

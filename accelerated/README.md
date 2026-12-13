@@ -183,8 +183,8 @@ Omit `--nvidia` with `python -m robot.run batch … --capture`
 for software EGL on a host without NVIDIA access.
 
 For a registered `cpu_rigid` batch using MuJoCo 4.1.0 use
-`bash scripts/egl-run.sh --isolated valvefilm --workers 2`.
+`bash scripts/egl-run.sh --isolated tapfilm --workers 2`.
 This selects the isolated interpreter and retains the GPU
 guards. For CPU fallback run `source scripts/gpu-env.sh`
-then `"$GPU_PYTHON" -m robot.run batch valvefilm --workers 2 --capture`.
+then `"$GPU_PYTHON" -m robot.run batch tapfilm --workers 2 --capture`.
 The original film index validates monitored graphics.

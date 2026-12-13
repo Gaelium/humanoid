@@ -60,7 +60,7 @@ def validate(views,lookup,media=False):
                r["outcome"] in ("pass","fail")),key=lambda r:r["case"]) for name in INPUTS.split()}
     for i,(item,b) in enumerate(zip(views,select(controls),strict=True)):
         a=lookup[item["id"]]
-        assert (a["batch"],a["case"],item["source"])==("valvefilm",i,b["id"])
+        assert (a["batch"],a["case"],item["source"])==("tapfilm",i,b["id"])
         assert exact_case(a)==take(b) and "MuJoCo-4.1.0" in a["environment"]==b["environment"]
         for k in ("events","event_s","interventions","retries","outcome","metrics","assets_sha256"):
             assert a[k]==b[k],(k,a["id"])
@@ -78,14 +78,14 @@ def validate(views,lookup,media=False):
 
 
 def inspect():
-    g=groups(INPUTS+" valvefilm")
+    g=groups(INPUTS+" tapfilm")
     items=[]
     for i,b in enumerate(select(g)):
-        meta=json.loads((ROOT/f".local/clips/valvefilm-{i:04d}.json").read_text())
+        meta=json.loads((ROOT/f".local/clips/tapfilm-{i:04d}.json").read_text())
         t=b["metrics"]["wrist_pwm"]["axes"]["apitch"]["peak_s"]
         items.append(dict(meta,source=b["id"],outcome=b["outcome"],inspect_s=math.ceil(20*t-1.e-7)/20))
     validate(items,{r["id"]:r for rows in g.values() for r in rows},True)
-    atomic(ROOT/"evidence/valvefilm.json",json.dumps(items,sort_keys=True,indent=2)+"\n")
+    atomic(ROOT/"evidence/tapfilm.json",json.dumps(items,sort_keys=True,indent=2)+"\n")
 
 
 if __name__=="__main__":
@@ -93,4 +93,4 @@ if __name__=="__main__":
         if sys.argv[1:]==["inspect"]:
             inspect()
         else:
-            register("valvefilm",[take(r) for r in select(groups(INPUTS))])
+            register("tapfilm",[take(r) for r in select(groups(INPUTS))])
