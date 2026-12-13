@@ -2520,3 +2520,7 @@ through the long descent. A fixed second view at the cuff tracks
 the changing fabric. Use the least of the fingertip normal loads,
 peak point lift, percentage raised and wheel-load margin. Do not crop
 before release. Include a coarse contact miss with its mesh label.
+
+For G6e show the paired reference and execution scores on the same
+development scenes. Keep an execution-only failure visible if one
+appears. In G3c include both exchange periods on the score panel.

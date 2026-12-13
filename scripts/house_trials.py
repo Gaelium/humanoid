@@ -23,6 +23,10 @@ def suite(nominal):
     return dict(common={},cases=[robot(c) for c in expand(s)])
 
 
+def variations():
+    return dict(common={},cases=[dict(c,mode="E") for c in suite(False)["cases"]])
+
+
 def chained():
     return dict(common=dict(tray_raise=.028,low_return=True,swing=True,neutral=True,short_end="ab"),
                 cases=[dict(c,design="outboard155") for c in sequence()])
@@ -32,3 +36,4 @@ if __name__=="__main__":
     store("twinhome",suite(True))
     store("twinrooms",suite(False))
     store("twintray",chained())
+    store("twincontrol",variations())

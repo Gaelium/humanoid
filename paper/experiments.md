@@ -9964,3 +9964,21 @@ Use full physics re-executions, test hashes, scores and events, and
 identify any discrepancy explicitly. The visualized middle surface
 has no extruded thickness. Color and surface normals are display aids.
 Material substrate and its physical transfer remain unmeasured.
+
+### G6e · Transfer of reference commands to delayed control
+
+Score `twincontrol` at the same 60 G6d development starts, switching
+only M to E. No route changes based on execution. Require identical
+stops, program duration and feasibility at each pair. Count shared
+failures and improvements as well as control losses, including any
+load exclusions. Compare both on all requests and on commandable
+starts. Keep completion, unplanned contact and tipping separate.
+This conditional test is a regression on inspected starts. Preserve
+unseen seeds for a frozen controller.
+
+### G3c time-step extension
+
+The first coupled R8 lifted, unlike the coarse flex. Include the
+same 125 µs time check on R8 (`sockround`) as on R2 at 2 mm nominal
+local spacing before using this difference in an architecture decision.
+Keep the original motion, material, timing, scoring and exclusions.
