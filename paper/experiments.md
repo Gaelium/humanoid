@@ -7486,3 +7486,18 @@ Use the wrap for the first mass sensitivity if it clears
 these tests. Keep measured finished mass, bond life,
 assembly access, wear and deflection as bench checks.
 Provide unpowered fit parts only. No powered operation.
+
+### F38y · 2026-12-13 UTC · registered release on the shared hand
+
+In F38x the 36 mm, −0.4 mm mark error, +20 mm button,
+1,200 N/m stepped A case (#26) left 0.0333 mm to 1.60.
+Repeat all 32 stepped A corners with the wider 64 mm end.
+Change only strip width. Keep the same uniform 65 g pad
+as F38v. Add slot-matched M 194 and E 198 at the original
+two clocks for the worst A physical start. Refine all
+three modes there at 16 kHz. This adds 39 new motions.
+Retain every F38u/x gate, including sensor aborts, hold
+and contact. Compare mark signs, all original clock pairs
+and the worst A timing contrast. Report 1.50 separately.
+Compare the CAD mass distribution in a separate experiment
+to distinguish geometry from inertia.

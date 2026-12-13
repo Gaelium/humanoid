@@ -1787,3 +1787,9 @@ negative-offset E comparison from that positive-offset A case.
 For [F39u](../evidence/figures/pinphase.svg) label the red
 circle as the delayed 22.106 N measurement, and the 23 count
 trace as 5 ms simulated position samples.
+
+### F38y · same registered vacuum, wider finger
+
+Replay the positive-offset A corner at 4, 8 and 16 kHz.
+Show the two supported requests and first spring reversal.
+Mark original and extra thresholds on the same travel axis.
