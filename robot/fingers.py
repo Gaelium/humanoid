@@ -43,9 +43,9 @@ def tips(c):
                 from .pad_shape import step_length
                 return NarrowEnd(*shape,cutback=step_length(c["cutback"]))
             return Tip(*shape)
-        if arch=="round":
+        if arch in ("round","fillet"):
             from .pad_shape import half_span
-            return Tip("round",(.008,half_span(c.get("shoe_span",.104)),.029),0.,c.get("face_mu",.85),c.get("nose_N_m",stiff))
+            return Tip(arch,(.008,half_span(c.get("shoe_span",.104)),.029),0.,c.get("face_mu",.85),c.get("nose_N_m",stiff))
         if arch=="pinch":
             return Tip("box",(.005,sole,.012),0.,high,soft)
         if arch=="toe":
@@ -54,6 +54,11 @@ def tips(c):
         if arch in ("fixed","roller"):
             r=c.get("roll_r",.009)
             return Tip("roller",(r,sole,r),0.,high,soft,arch=="roller")
+        if arch=="capsule":
+            r=c.get("roll_r",.009)
+            if not .0005<r<sole<=.052:
+                raise ValueError("Capsule needs a straight contact strip and a valid radius")
+            return Tip("capsule",(r,sole,r),0.,high,soft)
         raise ValueError(arch)
     arch=c["gripper"]
     names={"sweep":("toe","roller"),"rake":("toe","pinch"),"anchor":("broad","roller")}.get(arch,(arch,arch))
@@ -180,6 +185,10 @@ def tilt(tip):
 
 def distance(x,pose,tip):
     local=(x-pose[:3])@(matrix(pose)@tilt(tip))
+    if tip.body in ("fillet","capsule"):
+        r=tip.half[0]
+        core=np.array(tip.half)-r
+        return np.linalg.norm(local-np.clip(local,-core,core),axis=1)-r
     if tip.body=="roller":
         d=np.column_stack([np.linalg.norm(local[:,[0,2]],axis=1)-tip.half[0],
                            abs(local[:,1])-tip.half[1]])

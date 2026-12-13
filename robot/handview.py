@@ -39,6 +39,10 @@ def bodies(poses,tips):
             shapes.append(triangles(points@matrix(p).T+p[:3],f,PAD))
         elif tip.body=="roller":
             shapes.extend(wheel(p,tip))
+        elif tip.body in ("fillet","capsule"):
+            from .pad_shape import swept_mesh
+            v,f=swept_mesh(tip.half)
+            shapes.append(triangles(v@matrix(p).T+p[:3],f,PAD))
         else:
             shapes.append(block((*p[:3],*tip.half),(.23,.31,.45),matrix(p)@tilt(tip)))
     return shapes

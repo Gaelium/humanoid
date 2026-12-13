@@ -8,6 +8,7 @@ from .traction import friction
 from .penetration import depth
 from .inside_corner import inside_corner
 from .pad_shape import STRIP
+from .self_touch import bary
 
 
 SLIM=wp.constant(STRIP*.5)
@@ -154,6 +155,52 @@ def crosses_drum(a:wp.vec3,b:wp.vec3,c:wp.vec3,h:wp.vec3):
     return False
 
 
+@wp.func
+def swept(p:wp.vec3,h:wp.vec3):
+    core=h-wp.vec3(h[0])
+    spoke=p-wp.min(wp.max(p,-core),core)
+    return wp.length(spoke)-h[0],wp.normalize(spoke)
+
+
+@wp.func
+def capsule_hit(a:wp.vec3,b:wp.vec3,c:wp.vec3,r:float,y:float):
+    if crosses_drum(a,b,c,wp.vec3(r,y,r)):
+        return True
+    for i in range(2):
+        center=wp.vec3(0.,wp.where(i==0,-y,y),0.)
+        q=bary(center,a,b,c)
+        p=q[0]*a+q[1]*b+q[2]*c
+        if wp.length_sq(p-center)<r*r:
+            return True
+    return False
+
+
+@wp.func
+def vertical(p:wp.vec3,y:float):
+    return wp.vec3(p[0],p[2],p[1]-y)
+
+
+@wp.func
+def crosses_swept(a:wp.vec3,b:wp.vec3,c:wp.vec3,h:wp.vec3,limit:float):
+    # The erosion decreases only the ball radius. The planar core
+    # stays fixed. Two horizontal capsules include all four corners.
+    r=h[0]-limit
+    y=h[1]-h[0]
+    z=h[2]-h[0]
+    if z==0.:
+        return capsule_hit(a,b,c,r,y)
+    if depth(a,b,c,wp.vec3(r,y,z))>0.:
+        return True
+    for i in range(2):
+        offset=wp.vec3(0.,0.,wp.where(i==0,-z,z))
+        if capsule_hit(a-offset,b-offset,c-offset,r,y):
+            return True
+        side=wp.where(i==0,-y,y)
+        if crosses_drum(vertical(a,side),vertical(b,side),vertical(c,side),wp.vec3(r,z,r)):
+            return True
+    return False
+
+
 @wp.kernel
 def scan(x:wp.array(dtype=wp.vec3d),faces:wp.array(dtype=wp.vec3i),
          center:wp.array(dtype=wp.vec3d),half:wp.array(dtype=wp.vec3),
@@ -179,6 +226,8 @@ def scan(x:wp.array(dtype=wp.vec3d),faces:wp.array(dtype=wp.vec3i),
         elif shape[k]==1:
             if crosses_drum(u,v,w,half[k]-wp.vec3(limit)):
                 entered=True
+        elif shape[k]==4:
+            entered=crosses_swept(u,v,w,half[k],limit)
         else:
             # Erosion by limit leaves a shorter rectangular part, joined to
             # a coaxial semicircle of the reduced radius. No seam is skipped.
@@ -239,6 +288,8 @@ def press(clock:wp.array(dtype=int),x:wp.array(dtype=wp.vec3d),v:wp.array(dtype=
             d,normal=drum(local,half[k])
         elif shape[k]==2:
             d,normal=rounded(local,half[k])
+        elif shape[k]==4:
+            d,normal=swept(local,half[k])
         else:
             d,normal=stepped(local,half[k],heel)
         if d<radius:

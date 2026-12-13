@@ -5319,3 +5319,38 @@ calculated bus budget against [the protocol](https://docs.waveshare.com/Servo_Co
 and [ST register map](https://docs.waveshare.com/Memory_Map_Explanation/ST_Servo_Memory_Map_Explanation).
 A transmission budget excludes sensor update time, wiring
 errors, jitter, load imbalance and driver bandwidth.
+
+### F35c · 2026-12-13 UTC · round the transverse edges
+
+In F35b the first narrow R8 and both locked rollers entered
+the cloth near the flat end cap at local y ≈ 21.5 mm.
+Refitting more frequently left those entries, while order
+four introduced a different crossing near the end of the
+broad pad. On the original drops and known-state trajectories
+replace the rolled nose by a ball swept over a rectangle.
+For a locked roller use a ball swept along a line. Use R8
+and R9 respectively. Preserve overall dimensions, nominal
+mass, normal law, axial response, material and friction.
+The rear edge of the R8 pad is also rounded. Report the
+loss of full-width engagement. This removes geometric
+corners but concentrates the load. On the three 44 mm
+starts, add 16 or 18 mm width to restore the straight
+contact length as a second variant. Keep the 104 mm wide
+start inside its envelope with no wider alternative.
+
+Test seven variants with two-step search at 48 kHz and
+orders 2 and 4, then 96 kHz and 5 mm mesh at order 2 as
+in F35b, 21 new simulations. Keep all starts and all gates.
+Check the analytic distance against separate triangle
+intersections of the core, edge cylinders and spherical
+corners, and verify the pressure samples and CPU bracket.
+Compare flags, pressure, first event, drift, two-hand
+retention, spread, end force and clearance against F35b's
+same-resolution, same-refit controls. Plot by variant, with
+the straight contact length and the width visible. Require
+success at both denser settings and on both drops before
+advancing a roller. The R8 and roller have different
+stiffnesses. Compare only within their own families. A
+different pose after pickup may change spreading as well.
+This is a hardware exploration prior to integrating the
+staged drive or checking the tool and plate constraints.

@@ -1,4 +1,5 @@
 """Common rigid envelope of each general-purpose finger, dimensions in metres."""
+from functools import lru_cache
 import numpy as np
 
 HALF=np.array([.029,.008,.052])
@@ -6,6 +7,27 @@ RADIUS=.008
 SEGMENTS=32
 STEP=.018
 STRIP=.044
+
+
+@lru_cache(maxsize=16)
+def swept_mesh(half):
+    """Inscribed film mesh of a ball swept over a central YZ rectangle or line."""
+    from scipy.spatial import ConvexHull
+    radius=half[0]
+    core=np.array(half)-radius
+    if radius<=0 or core[1]<=0 or core[2]<0:
+        raise ValueError("Inconsistent swept shape")
+    phi,theta=np.meshgrid(np.linspace(0.,.5*np.pi,17),np.linspace(0.,.5*np.pi,17))
+    patch=radius*np.stack([np.cos(theta)*np.cos(phi),np.cos(theta)*np.sin(phi),
+                          np.sin(theta)],axis=-1).reshape(-1,3)
+    signs=2*np.indices((2,2,2)).reshape(3,-1).T-1
+    vertices=np.unique(np.round(((patch+core)*signs[:,None]).reshape(-1,3),14),axis=0)
+    hull=ConvexHull(vertices)
+    faces=hull.simplices.copy()
+    a,b,c=vertices[faces].transpose(1,0,2)
+    flip=np.einsum("ij,ij->i",np.cross(b-a,c-a),a)<0.
+    faces[flip]=faces[flip,::-1]
+    return vertices,faces
 
 
 def profile(shape):

@@ -74,7 +74,7 @@ def palms(c,q):
         raise ValueError("Wrist projection for symmetric shoes only")
     out=np.zeros((len(q),2,6))
     # An 18 mm wheel lies just past the main face for this provisional mount.
-    mount=.029+claws[0].half[2] if claws[0].body=="roller" else 0.
+    mount=.029+claws[0].half[2] if claws[0].body in ("roller","capsule") else 0.
     for i in range(2):
         out[:,i,:3]=q[:,2*i:2*i+2,:3].mean(axis=1)+[.54,0.,.82+mount]
     out[:,:,4:]=np.pi/2

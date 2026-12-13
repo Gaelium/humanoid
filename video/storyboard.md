@@ -992,3 +992,12 @@ Compare the same turn with ideal, delayed and slow links.
 Highlight the point of least effort reserve and first failed
 gate. Show the two schedules with separate jaw links and one
 shared jaw link. Label every packet duration an estimate.
+
+### F35c · the outside ends of a grip
+
+Overlay the section of the 44 mm drum and its spherical
+alternative at the first intrusion in F35b. Draw a ruler
+for 26 mm of remaining straight contact, then the widened
+62 mm option. Keep unassisted drop orientation and motion
+identical. Show any changes in pressure, retention and
+release even if a collision flag disappears.

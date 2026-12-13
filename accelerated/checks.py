@@ -375,6 +375,56 @@ class ForceTests(unittest.TestCase):
                 self.assertGreater(abs(check["lower_mm"]-.5),1.e-5)
                 self.assertEqual(flag,check["lower_mm"]>.5,t)
 
+    def test_swept_edges_against_supporting_planes(self):
+        import warp as wp
+        from robot.sole import swept,scan
+        from robot import face_check
+        from robot.section_depth import depth_range,slack
+
+        @wp.kernel
+        def pressure_points(x:wp.array(dtype=wp.vec3d),h:wp.array(dtype=wp.vec3),
+                            out:wp.array(dtype=wp.vec4)):
+            i=wp.tid()
+            d,n=swept(wp.vec3(x[i]),h[0])
+            out[i]=wp.vec4(d,n[0],n[1],n[2])
+
+        rng=np.random.default_rng(953)
+        with wp.ScopedDevice("cpu"):
+            for kind,half in [("fillet",(8.,22.,29.)),("capsule",(9.,22.,9.))]:
+                radius=half[0]
+                core=np.array(half)-radius
+                points=rng.normal(size=(96,3))
+                # Sample the planes, cylinders and spherical corners.
+                points[::3,1]=0.
+                points[1::4,2]=0.
+                unit=points/np.linalg.norm(points,axis=1)[:,None]
+                origin=np.sign(points)*core+unit*(radius+rng.uniform(-2.,1.,(96,1)))
+                x=origin[:,None]+rng.uniform(-1.4,1.4,(96,3,3))
+                x=np.concatenate([x,[[[-24.,0.,0.],[24.,48.,0.],[24.,-48.,0.]]]])
+                n=len(x)
+                p=wp.array(x.reshape(-1,3)*.001,dtype=wp.vec3d)
+                faces=wp.array(np.arange(3*n).reshape(-1,3),dtype=wp.vec3i)
+                center=wp.zeros(1,dtype=wp.vec3d)
+                h=wp.array([np.array(half)*.001],dtype=wp.vec3)
+                angle=wp.zeros(1,dtype=wp.vec2)
+                shape=wp.array([4],dtype=int)
+                hi=wp.zeros(4,dtype=float)
+                trace=face_check.allocate(n,1)
+                wp.launch(scan,(n,1),inputs=[p,faces,center,h,shape,angle,h,.0005,hi,.007,trace])
+                hit=trace.first.numpy().ravel()>0
+                self.assertTrue(hit.any() and not hit.all())
+                out=wp.zeros(3*n,dtype=wp.vec4)
+                wp.launch(pressure_points,3*n,inputs=[p,h,out])
+                mass=out.numpy().astype(float)
+                loc=x.reshape(-1,3)
+                np.testing.assert_allclose(mass[:,0]*1000.,-slack(loc,half,kind),atol=6.e-6)
+                on=loc-mass[:,1:]*mass[:,0:1]*1000.
+                np.testing.assert_allclose(slack(on,half,kind),0.,atol=6.e-6)
+                for t,flag in zip(x,hit):
+                    check=depth_range(t,half,kind,2)
+                    self.assertGreater(abs(check["lower_mm"]-.5),1.e-5)
+                    self.assertEqual(flag,check["lower_mm"]>.5,t)
+
     def test_two_active_racks(self):
         import warp as wp
         from scripts.two_drives import make

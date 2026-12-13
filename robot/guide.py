@@ -142,7 +142,7 @@ class Guided(Operator):
         self.tips=tips(c) if claws is None else claws
         count=len(self.tips)
         if c.get("face_trace"):
-            if any(t.body not in ("round","roller","stepped") for t in self.tips):
+            if any(t.body not in ("round","roller","stepped","fillet","capsule") for t in self.tips):
                 raise ValueError("Unsupported first crossing geometry")
             self.trace=face_check.allocate(len(s.faces),count)
         else:
@@ -165,7 +165,8 @@ class Guided(Operator):
         self.drive=wp.array([int(t.drive) for t in self.tips],dtype=int)
         self.angle=wp.array([[a,t.angle] for a,t in zip(yaw,self.tips)],dtype=wp.vec2)
         self.half=wp.array([t.half for t in self.tips],dtype=wp.vec3)
-        self.shape=wp.array([{"box":0,"roller":1,"round":2,"stepped":3}[t.body] for t in self.tips],dtype=int)
+        ids={"box":0,"roller":1,"round":2,"stepped":3,"fillet":4,"capsule":4}
+        self.shape=wp.array([ids[t.body] for t in self.tips],dtype=int)
         support=np.asarray([t.support for t in self.tips])
         self.rack=elastic.Rack(c,self.initial,support,self.yaw)
         self.hull=wp.array(support,dtype=wp.vec3)

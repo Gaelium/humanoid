@@ -7,6 +7,10 @@ def slack(points,half,kind):
     """Minimum half-space slack. Positive inside. Valid for a flat end or a drum."""
     x,y,z=np.asarray(points,dtype=float).T
     r,length,high=half
+    if kind in ("fillet","capsule"):
+        core=np.asarray(half)-r
+        points=np.asarray(points,dtype=float)
+        return r-np.linalg.norm(points-np.clip(points,-core,core),axis=-1)
     if kind not in ("roller","round"):
         raise ValueError("Only convex round fingers have a certificate")
     dz=np.minimum(z+high-r,0.) if kind=="round" else z
@@ -32,7 +36,10 @@ def depth_range(triangle,half,kind,order,tol=1.e-5):
     low=values[pos]
     bary=samples[pos]
     x,y,z=tri.T
-    planes=[length-y,length+y,r-x,r+x,r+z-center,high-z if kind=="round" else r-z]
+    if kind in ("fillet","capsule"):
+        planes=[length-y,length+y,r-x,r+x,high+z,high-z]
+    else:
+        planes=[length-y,length+y,r-x,r+x,r+z-center,high-z if kind=="round" else r-z]
     for turn in range(50):
         A=np.column_stack((-np.array(planes),np.ones(len(planes))))
         result=linprog([0.,0.,0.,-1.],A_ub=A,b_ub=np.zeros(len(planes)),A_eq=[[1.,1.,1.,0.]],
@@ -57,6 +64,12 @@ def depth_range(triangle,half,kind,order,tol=1.e-5):
         if high_depth-low<=tol:
             return dict(lower_mm=low-1.e-8,upper_mm=high_depth+1.e-8,steps=turn+1,
                         sampled_mm=values[pos],barycentric=bary,local_mm=bary@tri)
+        if kind in ("fillet","capsule"):
+            core=np.asarray(half)-r
+            normal=local-np.clip(local,-core,core)
+            normal/=np.linalg.norm(normal)
+            planes.append(r+np.abs(normal)@core-tri@normal)
+            continue
         u=local[0]
         v=local[2]-center
         if kind=="round":
@@ -65,4 +78,4 @@ def depth_range(triangle,half,kind,order,tol=1.e-5):
         if n<1.e-12:
             raise ArithmeticError("No separating tangent")
         planes.append(r-(u*x+v*(z-center))/n)
-    raise ArithmeticError("Unresolved cylinder intrusion")
+    raise ArithmeticError("Unresolved fingertip intrusion")
