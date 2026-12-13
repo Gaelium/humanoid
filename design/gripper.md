@@ -1001,3 +1001,21 @@ Prioritize a passive low-load differential measurement
 over another motor selection. Measure a single joint
 before estimating the combined opening error of two
 moving shoes. Do not cancel predicted travel in software.
+
+### F43c · adapting to seams and free layers
+
+On an uninterrupted table the common end can lift both
+ankle regions and let go at the 48 mm inset. Neither
+the cut shape nor the hands can lift the whole piece
+clear in this local movement. The single successful
+case carries only about a third of the material above
+the 25 mm threshold. No 1 mm inset meets the opposing
+contact condition. The [matched comparison](../evidence/cutlift.md)
+suggests two independent changes to test. The free
+panel grip peaks above 40 mm/s during early lift. Try
+a physical slide damper and compare a different spring
+reaction. The sewn tee needs a seam extension check
+and a check on span relative to the side seam before
+changing downward force. Keep the identical hand for
+tools and washing. A change in slide loss must also
+go through those contacts.

@@ -1394,3 +1394,14 @@ preserve each of the original 96 histories to 90 ms.
 Both documented 32 kHz replays match assets, outcome,
 events and metrics. The unpowered assembly archive
 and sparse fields are local only.
+
+### F43c · bottom rejection and sewn-panel lift
+
+[16 paired starts](cutlift.md) · [All target and device
+metrics](cutlift.csv) · [Per-hand contacts and speed](cutsides.csv).
+The 16 earlier planning rejections remain separate.
+The corrected motion runs all 16, with one pass. The
+sewn tee exceeds the modeled seam extension while
+the loose controls exceed slide speed or tracked
+motion. All 1 mm inset cases lose contact. F43d
+registers 20 further cases and six capture controls.

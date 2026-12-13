@@ -608,3 +608,15 @@ These [elastic screens](../evidence/elastic.md) and
 [releases](../evidence/decay.md) do not add a completed
 household task. Keep assisted and freestanding trials
 separate. A readout at the slide cannot certify a grip.
+
+### F43c · aligned two-panel lift
+
+[Free table, 16 simulated starts](../evidence/cutlift.md).
+Separate the two sewn cuts (one full local lift and
+return out of eight) and two loose controls (four
+upper-panel lifts with bottom rejection out of eight,
+zero passes including tracking and speed). No full
+extraction, finished garment fold, mixed pile, household
+scale, physical seam or autonomous credit. F43d checks
+the selected starts at 5 mm, higher pressure coverage,
+shifted diagonals and changed seam response.

@@ -2192,3 +2192,20 @@ bounded end separately. Retain the first limit crossing
 even if the door subsequently shuts. Show the same
 case at both integration rates. Label the assumed
 supports, unverified torque transfer and assisted rack.
+
+**F43c–d** Show the same two hands on the bare table
+at 1 and 48 mm inset. Pair the sewn tee with the free
+charts, then repeat on pants. Mark the 40 mm/s limit,
+material motion and the lift remaining on the bottom
+panel. Never cut at peak rise. Let the hand release and
+withdraw. Keep source cases 0, 8, 9, 10, 11 and 15 with
+the original flags. Add mesh and pressure checks before
+giving the nominal pass any design weight.
+
+**F43c readout** Use [the four 48 mm trajectories](../evidence/figures/cutlift.svg)
+with a common hold window. Align peak speed markers
+with lift onset, then show which portion remained in
+contact with the table. Pair the two speed peaks at
+46.75 and 58.13 mm/s with the lower approach motion
+misses at 16.15 and 15.42 mm. Keep the 10 mm pitch
+and idealized start explicit. Raw motion is local.

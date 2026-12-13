@@ -306,6 +306,13 @@ def verify(media=False, tracked=False):
         with path.open() as f:
             assert list(csv.DictReader(f))==[{k:str(v) if v is not None else "" for k,v in r.items()}
                                             for r in expected],name
+    if (root/"cutlift.csv").exists() and included(root/"cutlift.csv"):
+        from scripts import cut_report
+        inputs=completed(cut_report.INPUTS)
+        tables=cut_report.results(inputs)
+        for name,rows in zip(cut_report.TABLES,tables,strict=True):
+            check_table(name,rows)
+        assert (root/"cutlift.md").read_text()==cut_report.report(inputs,tables)
     if (root/"elastic.csv").exists() and included(root/"elastic.csv"):
         from scripts import elastic_report
         tables=elastic_report.results(local=media)

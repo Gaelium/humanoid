@@ -2300,3 +2300,35 @@ projected 14.578 GB, normal and soft room 67.741 and
 0.456 GB, evidence 0.407 GB, Git 0.132 GB and scenes
 0.022 GB. No cleanup. Reserve 0.053 GB per 80-case
 native study and 2.051 GB per sequential GPU batch.
+
+## 2026-12-13 UTC · F43c, F43d and F40n setup
+
+[Cut panels on bare table](evidence/cutlift.md).
+Six local lifts of 16, four within 12 mm tracking,
+one complete local return on sewn pants. No full
+extraction or qualified fold. No 1 mm inset works.
+At 48 mm the loose upper layer separates in four
+cases. All miss speed or material motion. F43d has
+20 numerical and seam comparisons plus six capture
+cases staged. Test physical slide resistance and
+continued folding next. Keep original F35i and F44a
+contact probes in sequence. RTX 4070 sampled 88.6%
+mean, 66 °C peak, 232 MiB peak process usage and
+1.7 s of pacing across 16 runs. 39 software thermal
+samples, no hardware ones.
+
+F40n active with 80 matched reinforced plate cases.
+Twelve new unactuated coordinates carry the original
+tip mass. Compiled inertia, passive response,
+mirroring, enclosing volume and both forced contacts
+pass. Fifteen rigid and 11 garment checks passed.
+F40g rack queries finished. Next match their stages
+and clocks, keeping the 0.50 mm rolling hypothesis
+separate. F40b–d and F40h work continues.
+
+37,897 indexed attempts. Actual and peak 12.267 GB,
+projected 14.583 GB. Normal and soft room 67.733 and
+87.733 GB. Free 303.132 GB. .local 11.229 GB, .venv
+0.456 GB, evidence 0.412 GB and Git 0.133 GB. No
+cleanup. Reserve 2.051 GB per GPU sweep, 2.291 GB
+for cutfilm and 0.053 GB per native study.

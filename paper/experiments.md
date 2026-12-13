@@ -8906,3 +8906,51 @@ credit a completion that requires an unstable clock.
 If the isolated test is stable but the assembly is
 not, estimate the coupled frequencies and test the
 discretization before altering the stiffness.
+
+### F43d · 2026-12-13 UTC · does the deeper bite survive refinement?
+
+Keep all 16 F43c outcomes. Refine the only four
+starts with both deep (48 mm) and high (6 mm)
+contact. These include the single pass, the 1.582 mm
+seam extension and the two loose cuts with slide
+overspeed. Keep the 1.5 mm extension gate and
+the 40 mm/s hardware limit. Execute the following
+separate comparisons at the original 10 mm pitch
+and Q2 pressure unless stated otherwise.
+
+- Change only the clock from 48 to 96 kHz. Compare
+  each of these four cases with the same 96 kHz
+  clock at 5 mm. Keep refit interval five steps.
+  The interval in seconds changes with the clock.
+- Shift the diagonal on both charts at 48 kHz.
+  Separately raise pressure integration to Q3 on
+  the original 48 kHz triangulation.
+- Change the stitched cases alone to the two prior
+  line stiffness endpoints, 40 and 160 kN/m² with
+  the same 40 µs loss constant. This is a mechanical
+  uncertainty comparison. Keep the free gap as before.
+  Retain the loose controls without spurious springs.
+
+Score every trial under the original checks even
+if the final decision is unchanged. For convergence
+require both motion checks, identical event sets,
+no numerical flags, tracking displacements and
+minimum left/right crests within 2 mm, both dwell
+and carry fractions within 0.05, raised mass fraction
+within 0.05, lower displacement within 2 mm,
+maximum drive and slide speeds within 2 mm/s,
+peak contact loads within the greater of 20% and
+0.5 N, projection within 0.02, and peak seam extension
+within 0.25 mm when present. Use the upper panel
+alone for separation and both for a sewn item,
+with the same lower panel guard throughout.
+Keep seam behavior, numerical defects and mechanical
+failure separate. A crest above the table cannot grade
+complete extraction if the remainder still touches.
+Select footage of F43c in registered order 0, 8, 9,
+10, 11, 15. This covers initial loss, both connected
+outcomes and both loose speed events plus a lower
+contact-height slip. Require matching histories,
+contact decisions and endpoint hashes. Hold the
+same camera and geometry for the four paired 6 mm
+cases except for framing to the article.

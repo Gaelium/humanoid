@@ -1413,3 +1413,18 @@ corner takes 125.25 ms at the chosen clocks. Compare the
 exact transient, steady position, free decay and the
 next arm-level tasks separately. Keep assumed support
 and damping visible in every figure.
+
+### F43c · local lift on two cut panels
+
+Cross [shape, stitching, approach height and inset](../evidence/cutlift.md)
+with two powered hands on a bare table. Six target
+lifts, four within the material displacement limit,
+one passing local return. Two of the six are sewn.
+Four are top-only pickups on loose pairs that leave
+the lower piece essentially stationary. All four miss
+a drive or tracking limit. Discuss the weak inference
+from a hand clear of material at the end, which all
+16 cases achieve. The one pass has the whole hem up
+and a portion of the rest still down. Include the
+separate seam and speed failures. F43d tests the
+model before any change to gripper selection.
