@@ -125,10 +125,18 @@ def replace_interrupted(directory,settings):
         prior["grid"]={k:grid[k] for k in config["grid_order"]}
     if expand(settings)!=expand(prior):
         raise ValueError("Replacement cases differ")
-    interrupted=list(ledger.records(directory,name))
-    if not interrupted or any(r["outcome"]!="interrupted" for r in interrupted):
+    if prior.get("replaces") or any((directory/"pending"/name).glob("*.json")):
+        raise ValueError("Original batch must be packed and have no predecessor")
+    rows=list(ledger.records(directory,name))
+    done=[r["case"] for r in rows if r["outcome"]!="interrupted"]
+    if done and settings.get("retain")!=sorted(set(done)):
+        raise ValueError("Explicitly retain every completed case")
+    if len(done)!=len(set(done)) or not done and settings.get("retain"):
+        raise ValueError("Conflicting completed cases")
+    parents={r["case"]:r["id"] for r in rows if r["case"] not in done}
+    if not parents:
         raise ValueError("Only interrupted batches can be replaced")
-    return {r["case"]:r["id"] for r in interrupted}
+    return parents
 
 
 def successor(directory,name):
@@ -179,6 +187,10 @@ def batch(args):
             old = ledger.pack(directory, name)
             done = {r["case"] for r in old if r["outcome"] != "interrupted"}
             retries = replace_interrupted(directory,settings) if not args.dev and "replaces" in settings else {}
+            if "retain" in settings and not args.dev:
+                if "replaces" not in settings or done.intersection(settings["retain"]):
+                    raise ValueError("Invalid retained cases")
+                done.update(settings["retain"])
             retries.update({r["case"]: r["id"] for r in old if r["outcome"] == "interrupted"})
             jobs = [(directory, ctx, i, c, retries.get(i),
                     work/"clips"/f"{name}-{i:04d}" if args.capture else None)
@@ -224,6 +236,9 @@ def replay(args):
         raise ValueError("Unknown ID. Run from a checkout containing the evidence.")
     if original["outcome"]=="interrupted":
         new=successor(directory,original["batch"])
+        successor_settings=json.loads((directory/"configs"/(new+".json")).read_text())["settings"]
+        if original["case"] in successor_settings.get("retain",[]):
+            new=original["batch"]
         replacement = next((row for row in ledger.records(directory,new)
                             if row["case"]==original["case"] and row["outcome"]!="interrupted"),None)
         if replacement is None:

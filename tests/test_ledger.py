@@ -105,3 +105,7 @@ class LedgerTest(unittest.TestCase):
             pack(root,"old")
             with self.assertRaises(ValueError):
                 replace_interrupted(root,new)
+            self.assertEqual(replace_interrupted(root,dict(new,retain=[1])),{0:failed["id"]})
+            for wrong in ([0],[1,1],[1,2]):
+                with self.assertRaises(ValueError):
+                    replace_interrupted(root,dict(new,retain=wrong))

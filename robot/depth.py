@@ -62,7 +62,10 @@ class Synthetic:
         n = image.size
         distance = np.empty(n)
         scratch = np.empty(n,np.int32)
-        mj.mj_multiRay(m,v,self.origin,self.vec.ravel(),None,1,-1,scratch,distance,n,3.2)
+        # MuJoCo 4.1 accepts an optional output buffer for surface normals.
+        # Pass no buffer. Keep the same origins, ray ordering and cutoff.
+        extra=(None,) if mj.mj_version()>=4001000 else ()
+        mj.mj_multiRay(m,v,self.origin,self.vec.ravel(),None,1,-1,scratch,distance,*extra,n,3.2)
         depth = distance*self.cos
         good = (depth>.28)&(depth<3.)&(self.rng.random(n)>self.drop)
         z = depth[good]

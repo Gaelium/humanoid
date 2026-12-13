@@ -4360,3 +4360,14 @@ Plot the number of inconsistent directions, peak and 5 ms brush
 loads, slider rates, drift and first versus last release. Retain
 any aborted trials. These remain development starts. A hardware
 claim needs the same numerical refinement and physical data.
+
+#### F37c continuity · 2026-12-13 UTC
+
+The original 4.1.0 batch finished cases 0–7. Case 8 stopped in
+the first vision observation with a binding TypeError. Preserve
+the eight results and the interruption. Use `wetray` to run
+only 8–23 with the same inputs. Pass an empty normal buffer
+argument to the newer ray function. Check against a 1 m plane
+in each runtime and the existing noisy tool test. Leave all
+gates intact. This revises the recorder and software interface
+only.

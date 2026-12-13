@@ -10,6 +10,14 @@ from robot.ledger import ROOT
 
 
 class DepthTest(unittest.TestCase):
+    def test_plane_range_across_bindings(self):
+        m=mj.MjModel.from_xml_string('<mujoco><worldbody><geom type="box" size=".1 2 2" pos="1.1 0 1"/></worldbody></mujoco>')
+        v=mj.MjData(m)
+        mj.mj_forward(m,v)
+        camera=depth.Camera((0.,0.,1.),(1.,0.,1.),5,5,5.)
+        sensor=depth.Synthetic(camera,19,drop=0,shift=0,rotation=0,noise=0)
+        np.testing.assert_array_equal(sensor.read(m,v),np.full((5,5),1000,np.uint16))
+
     def test_units_and_basis(self):
         cam=depth.Camera((2.,1.,1.),(1.,1.,1.),5,5,5.)
         z=np.zeros((5,5),np.uint16)

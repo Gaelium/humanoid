@@ -14,3 +14,5 @@ def matrix(classic):
 if __name__=="__main__":
     store("wetclassic",matrix(True))
     store("wetlib",dict(matrix(False),runtime="accelerated",cpu_rigid=True))
+    store("wetray",dict(matrix(False),runtime="accelerated",cpu_rigid=True,
+                        replaces="wetlib",retain=list(range(8))))
