@@ -2339,3 +2339,8 @@ Show the paired open hands at a common start across G2b.
 Separate failure to supply a feasible program from the loss
 of a grasp during a feasible attempt. Keep the deployment
 and all motions preceding contact in each original.
+
+For G2c draw both elbow paths around the same vertical post.
+Show the wheel envelope when discussing the outboard option.
+Pair all claims of improvement with lost actions on the same
+scenes. Keep the geometric and dynamic panels separate.

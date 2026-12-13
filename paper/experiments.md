@@ -9511,3 +9511,23 @@ the two alternative X offsets from G2a. Never use outcomes in
 standoff selection. A start rejected before dynamics counts as
 an incomplete request. Keep that rate independent of the
 conditional execution score.
+
+#### G2c · move the horizontal deployment away from the mast
+
+In G2b the common horizontal approach on drawer, cupboard,
+shelf and carton hits the vertical post with the upper arm.
+Move the rotation request to X = 274 mm, 34 mm outside the
+shoulder center. Keep the same folded start. Compare the
+original arms with the G2a outboard variant at ±235 mm,
+lower limit 170 mm, extending each post down 105 mm.
+Include a 526 mm fixed cross tie, 0.68 kg including fittings,
+and 0.13 kg extra per post. Keep all other links, masses,
+contacts and controller timing fixed. Use the same full-hand
+assembly with the CAD mass correction. Probe all 15 nominal
+cases in M and E and one independent development set per task
+across the four home and object strata, M only, seed 610420.
+The end state and stage thresholds are unchanged. Check for a
+lost nominal capability before considering outboard hardware.
+Inspect floor travel independently of this rigid table series.
+Aperture misses still attempt contact if the commanded poses
+are feasible. Keep infeasible poses in the denominator.

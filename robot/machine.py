@@ -67,6 +67,10 @@ for _mm in (4,8):
     DESIGNS[_name]=replace(PACKED,name=_name,offset=package.REACH+.001*_mm,stem_extra=.001*_mm,
                            mass=PACKED.mass+4*package.added_mass(.001*_mm))
 
+# G2. Same wrist, deck and wheel centers. Two extended posts and one cross tie.
+DESIGNS["outboard155"]=replace(DESIGNS["packed155"],name="outboard155",shoulder=.235,
+                                zmin=.170,mass=DESIGNS["packed155"].mass+.94)
+
 AXES = ("lift", "shoulder", "elbow", "yaw", "pitch", "roll")
 BOUNDS = np.array([[.05, 1.30], [-2.85, 2.85], [-2.94, 2.94],
                    [-3.11, 3.11], [-1.83, 1.83], [-3.11, 3.11]])
@@ -393,6 +397,9 @@ class Build:
         weight = d.mass - (d.lift_kg+d.counter_kg+d.upper_kg+d.fore_kg+d.palm_kg+2*(.044+.065))*len(targets) - 2*1.1 - 2.8
         weight-=2*package.added_mass(d.stem_extra)*len(targets)
         wheels, rails = "", ""
+        outboard=d.name=="outboard155"
+        if outboard:
+            weight-=.94
         for sign, name in zip((1, -1), ("left", "right")):
             wheels += f"""
         <body name="{name}" pos=".16 {sign*d.track/2} {d.wheel_radius}">
@@ -404,9 +411,14 @@ class Build:
         </body>"""
             self.act.append(f'<velocity name="{name}" joint="{name}" kv="3.8" '
                             f'forcerange="{-d.wheel_peak} {d.wheel_peak}"/>')
+            if outboard:
+                rails+=f'<geom type="box" name="{name}mast" pos="{d.x0-.105} {sign*d.shoulder} .7325" size=".027 .026 .6325" mass="1.53" rgba="{BLUE}"/>'
+                continue
             rails += f"""
         <geom type="box" name="{name}mast" pos="{d.x0-.105} {sign*d.shoulder} .785"
           size=".027 .026 .58" mass="1.4" rgba="{BLUE}"/>"""
+        if outboard:
+            rails+=f'<geom name="cross_tie" type="box" size=".020 .263 .010" pos="-.065 0 .205" mass=".68" rgba="{METAL}"/>'
         arms = "".join(self.arm(side, target, gap, pad) for side, target in targets)
         self.bodies.append(f"""
       <body name="base">

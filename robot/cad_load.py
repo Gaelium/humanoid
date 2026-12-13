@@ -12,7 +12,7 @@ BOUND=((87.2,-82.,-26.),(121.4,82.,26.))
 
 def validate(c):
     key=c["build_mass"]
-    if (key not in LEVELS or c["design"]!="packed155" or c.get("shoe")!="stepped" or
+    if (key not in LEVELS or c["design"] not in ("packed155","outboard155") or c.get("shoe")!="stepped" or
             c.get("strip_span")!=.064 or c.get("cutback")!=.014 or c.get("jaw_drive")!="series"
             or c["series"].get("face") or set(c.get("center_guides",()))!={"b"}):
         raise ValueError("Mass study requires one 155 mm packed pair, rigid 64 mm tips and a floating B")

@@ -288,6 +288,8 @@ def unfold(p,poses,closed,far):
         for i,(tag,v) in enumerate(goal.items()):
             # Keep the vertical swing outside the counter footprint.
             hand=np.array([.226,(1.-2*i)*.274,1.013,0.,0.,v[5]])
+            if p.c.get("swing"):
+                hand[:2]=[.274,(1.-2*i)*(p.d.shoulder+.034)]
             rotate_at[tag]=hand
         p.add("Unfold",2.13,rotate_at)
         p.add("Set height",1.75,{tag:moved(q,z=goal[tag][2]-q[2]) for tag,q in rotate_at.items()})

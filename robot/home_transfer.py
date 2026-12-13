@@ -33,7 +33,7 @@ def commands(c):
         raise ValueError("Use a rigid action and a known scene")
     room=nominal(task) if c["cell"]=="nominal" else domain.conditions(c)
     settings=domain.program(c,room)
-    settings.update(neutral=True,dt=c.get("dt",.00025))
+    settings.update(neutral=True,dt=c.get("dt",.00025),swing=c.get("swing",False))
     if "design" in c:
         settings.update(design=c["design"])
     opts=domain.offsets(room) if c["repark"] else (0.,)

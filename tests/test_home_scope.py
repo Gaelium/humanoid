@@ -97,3 +97,21 @@ class HomeScopeTest(unittest.TestCase):
         self.assertIn("axis_lift",r["events"])
         self.assertEqual(len(r["metrics"]["stops"]),3)
         self.assertFalse(r["metrics"]["executed"])
+
+    def test_outboard_mass_map_and_swing(self):
+        from robot import home_transfer
+        masses=[]
+        for design in ("packed155","outboard155"):
+            c=dict(mode="M",seed=71203,cell="nominal",task="shelf",swing=True,design=design,repark=True)
+            z,p,log=home_transfer.commands(c)
+            b,m,v,_,_=home_room.build(z,p)
+            masses.append(m.body_subtreemass[m.body("base").id])
+            self.assertTrue(log["executed"])
+            self.assertEqual(v.ncon,3)
+            self.assertAlmostEqual(m.geom("leftmast").pos[1],b.d.shoulder)
+            self.assertAlmostEqual(m.joint("alift").range[0],b.d.zmin)
+            if design=="outboard155":
+                self.assertAlmostEqual(m.geom("cross_tie").size[1],.263)
+            t=p.path.t[p.names.index("Unfold")+1]
+            self.assertAlmostEqual(p.at(t)[1][0,0],.274+z["room"]["drive"])
+        self.assertAlmostEqual(masses[1]-masses[0],.94)
