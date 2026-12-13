@@ -1189,3 +1189,10 @@ on each flank. Keep nominal backlash and the measured
 clearance bound distinct. Show the rejected tight fit beside
 the running coupon and label the fabrication error as an
 assumption.
+
+### F39e · sample versus bound
+
+Mark the measured minimum and conservative lower bound at
+both angular resolutions. Identify any clearance rejected
+by a loose bound. Keep the original 0.10 mm coupon for the
+first fit drawing.

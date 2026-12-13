@@ -5850,3 +5850,28 @@ with an independent polygon collision test before exporting
 solids. Plot minimum clearance and maximum opening lost to
 play. This geometry comparison omits bearing deflection,
 surface wear, tooth strength and lead error.
+
+### F39e · 2026-12-13 UTC · are the clearance bounds too loose?
+
+F39d case 18 misses the one-way limit by 0.53 µm even
+though every sampled gap plus 30 µm remains below it.
+Case 25 has a positive sampled running gap yet its
+continuous bound is negative. Keep case 28 as the frozen
+fit coupon. Repeat just these three geometries at 5,760
+phases per pitch with the same expansion proof and the
+same reference shape. Check the sampled extrema only
+tighten and the continuous bounds contract. Preserve the
+original classification as well as any changed decisions.
+
+Independently validate the nominal case 28 profile in
+CAD with 720 rigid transforms over one pitch at the two
+ends and midpoint of travel. Use rack and pinion polygons
+from the exact export, including the mating upper teeth.
+Check the signed placement at zero, a positive half-gap
+and a 0.10 mm phase offset outside the nominal running
+interval in both directions. Require zero intersections
+at nominal and contact overlap at excessive offsets. This
+tests orientation and end support. Use F39d and F39e for
+the continuous bound, not the sampled collision count.
+Account separately for hub play and downstream tooth
+play when testing reversal and measured force.

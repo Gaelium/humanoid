@@ -72,12 +72,12 @@ def end_clearance(error):
     return room,reserve
 
 
-@lru_cache(maxsize=8)
-def trace(play,segments):
+@lru_cache(maxsize=2)
+def trace(play,segments,offset_index=0.):
     # Columns for each phase store extrema of clearance to either rack flank.
     # Six neighboring tooth centers are sufficient. All further sectors lie
     # outside the downward cone where the tip could enter either rack.
-    q=np.arange(PHASES)*pi/PHASES
+    q=(np.arange(PHASES)+offset_index)*pi/PHASES
     active=np.arange(-3,3)
     offset=q[:,None]+active[None,:]*pi
     theta=offset[:,:,None]/R
@@ -88,14 +88,14 @@ def trace(play,segments):
     return u,w
 
 
-def clearance(play,segments,center,thickness):
+def clearance(play,segments,center,thickness,offset_index=0.):
     """Smallest two signed gaps at each phase for the polygonal tooth.
 
     At heights between root and tip the open valley is an interval bounded
     by two straight lines. On a clipped gear segment each constraint is affine.
     Therefore check each polygon vertex and each crossing of the tip plane.
     """
-    u,w=trace(play,segments)
+    u,w=trace(play,segments,offset_index)
     tip=-9.-center
     root=11.25+center+w.min()
     assert root>0. and tip<-ROOT
@@ -122,16 +122,21 @@ def check(c):
     n=c["segments"]
     e=c["error_mm"]
     room,end=end_clearance(e)
-    dq=pi/(2.*PHASES)
+    nsets=c.get("refine",1)
+    dq=pi/(2.*PHASES*nsets)
     dz=TIP*dq/R
     dy=dz+dq
     # The lower bound covers every phase. A horizontal contact witness at
     # a sampled phase remains a witness if the rack tip recedes by dz.
     # Erode vertically before using that bound on the maximum one-way play.
-    tight,_=clearance(b,n,-e,e)
-    loose,_=clearance(b,n,e,-e)
-    lower,root=clearance(b,n,-e-dz,e+dy)
-    upper,_=clearance(b,n,e+dz,-e-dy)
+    data=np.empty((4,nsets*PHASES,2))
+    root=10.
+    for j in range(nsets):
+        for i,(radial,side) in enumerate(((-e,e),(e,-e),(-e-dz,e+dy),(e+dz,-e-dy))):
+            sample,distance=clearance(b,n,radial,side,j/nsets)
+            data[i,j::nsets]=sample
+            root=min(root,distance)
+    tight,loose,lower,upper=data
     assert np.all(lower<=tight+1.e-9) and np.all(upper>=loose-1.e-9)
     assert np.all(np.isfinite(upper))
     # The previous 45 µm refers to the pitch coordinate on one side.
@@ -140,9 +145,9 @@ def check(c):
     return dict(sample_min_um=1000*tight.min(),sample_max_um=1000*loose.max(),
                 min_um=1000*lower.min(),max_um=1000*upper.max(),combined_um=1000*combined,
                 left_um=1000*lower[:,0].min(),right_um=1000*lower[:,1].min(),
-                phase_mm=i*pi/PHASES,flank=int(j),root_mm=root,rail_end_mm=room,
-                engagement_mm=end,travel_mm=STROKE,phases=PHASES,
-                tight_um=1000*tight[::15].min(axis=1),loose_um=1000*loose[::15].max(axis=1))
+                phase_mm=i*pi/(PHASES*nsets),flank=int(j),root_mm=root,rail_end_mm=room,
+                engagement_mm=end,travel_mm=STROKE,phases=PHASES*nsets,
+                tight_um=1000*tight[::15*nsets].min(axis=1),loose_um=1000*loose[::15*nsets].max(axis=1))
 
 
 def solve(c,row,capture=None):

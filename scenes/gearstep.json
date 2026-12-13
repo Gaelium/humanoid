@@ -1,0 +1,41 @@
+{
+  "common": {},
+  "cases": [
+    {
+      "model": "tooth",
+      "task": "mesh",
+      "design": "packed155",
+      "mode": "M",
+      "seed": 0,
+      "play_mm": 0.02,
+      "segments": 48,
+      "error_mm": 0.0,
+      "refine": 8,
+      "prior": 18
+    },
+    {
+      "model": "tooth",
+      "task": "mesh",
+      "design": "packed155",
+      "mode": "M",
+      "seed": 0,
+      "play_mm": 0.06,
+      "segments": 48,
+      "error_mm": 0.02,
+      "refine": 8,
+      "prior": 25
+    },
+    {
+      "model": "tooth",
+      "task": "mesh",
+      "design": "packed155",
+      "mode": "M",
+      "seed": 0,
+      "play_mm": 0.1,
+      "segments": 48,
+      "error_mm": 0.02,
+      "refine": 8,
+      "prior": 28
+    }
+  ]
+}
