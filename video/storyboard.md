@@ -1437,3 +1437,14 @@ time between sensing contact and stopping, including
 the earlier hard limit. No footage of powered hardware.
 Show the additional dimensions and price before any
 recommendation.
+
+### F39i–j · sensor decision ready
+
+Use [the pressure figure](../evidence/figures/padsense.svg).
+Narration — “The sensor sees the effect of where a plate
+touches the hand. At the edge, a 36 newton grip can bend
+this bar as much as about 82 newtons at its calibration
+point.” Scale the lever arm and keep the static approximation
+on screen. The 4 kHz load in driftfilm 0 at 77.00 s
+has 8.25 mm drift on two pads. Use it only as context for
+the wet grasp. It has no bar installed.

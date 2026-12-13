@@ -1,0 +1,7 @@
+group,component,quantity,unit_usd,price_basis,availability,source
+5kg,4541 bar 75 mm 5 kg,4,3.95,listed,ordering shown verify at checkout,https://www.adafruit.com/product/4541
+10kg,4542 bar 75 mm 10 kg,4,3.95,listed,ordering shown verify at checkout,https://www.adafruit.com/product/4542
+conversion,4538 dedicated NAU7802 per pad,4,5.95,listed,ordering shown verify at checkout,https://www.adafruit.com/product/4538
+conversion,2717 TCA9548A switch per hand,2,6.95,listed,ordering shown verify at checkout,https://www.adafruit.com/product/2717
+mount,Two load plates and spacers per pad,4,5.00,estimate,unquoted custom fit,https://www.mcmaster.com/
+mount,Cable anchors shielding connectors and moisture protection per palm,2,6.00,estimate,unverified sealing,https://www.digikey.com/

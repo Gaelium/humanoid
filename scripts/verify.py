@@ -296,6 +296,13 @@ def verify(media=False, tracked=False):
         check_table("earlyfit",geometry)
         check_table("cellscale",knots)
         assert (root/"cell.md").read_text()==report(data)
+    if (root/"padsense.csv").exists() and included(root/"padsense.csv"):
+        from scripts.pad_report import results,report,INPUTS
+        data=completed(INPUTS)
+        sensors,stops=results(data)
+        check_table("padsense",sensors)
+        check_table("loadstop",stops)
+        assert (root/"padsense.md").read_text()==report(data)
     if (root/"seat.csv").exists() and included(root/"seat.csv"):
         from scripts.seat_report import results,report,INPUTS
         data=completed(INPUTS)

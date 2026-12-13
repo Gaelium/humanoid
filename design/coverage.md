@@ -398,3 +398,11 @@ for an independently checked contact law and measured drag.
 | Free top-down acquisition | [12/20 single layer](../evidence/band.md) in F36f | No registered position passes the full neighborhood of starts |
 | Separate the top piece | [15/20 double layer](../evidence/band.md) | Aligned flat layers. Five geometry failures. No pile claim |
 | Compare simulated material against physical motion | [14/28 complete](../evidence/startup.md) on one prior public training motion | 14 velocity stops. Marker error around 14 mm. Local contact unvalidated |
+
+### F39i–j · gripping loads
+
+| Requirement | Evidence | Remaining gap |
+|---|---|---|
+| Measure pressure on tools and delicate dishes | [26/96 direct-force envelopes](../evidence/padsense.md) clear the static ramp alone | No bar passes size, capacity and environment gates |
+| Limit loads locally on a blocked grip | [38/120 delay envelopes](../evidence/loadstop.csv) remain below task and operating ceilings | Prescribed motion and zero braking distance. Need mechanical load limitation and power-loss testing |
+| Keep cost near target | [Four bars and electronics](../hardware/pad_sense.csv) would add $92.34 including estimated mounts | Reject this option. Retain the previous $193 gap |

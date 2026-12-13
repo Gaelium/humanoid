@@ -994,3 +994,17 @@ Report both motor assumptions per layer and avoid
 interpreting a periodic response near the mesh pitch as
 evidence of a physical distance preference. The sparse
 marker and pickup checks address different hypotheses.
+
+### F39i–j · a measurement can reduce one error and introduce another
+
+[The pad measurement](../evidence/padsense.md) eliminates
+the encoder interpolation error in the ideal-regulator
+calculation. At the assumed warm 10 kg response, 33/610
+commands remain outside limits compared with 172/610 for
+travel estimation. These envelopes use different uncertainty
+sources. Eccentric application leaves only a 1.20 ratio
+of rated to equivalent load at the high operating limit.
+The package also misses depth by 5.7 mm. Keep the adverse
+mounting result next to the sensitivity comparison. Test
+mechanical force limitation, inertia and local stop timing
+independently before any safety or reliability claim.

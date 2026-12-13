@@ -265,3 +265,25 @@ central magnet with a large angular error cannot certify
 intermediate loads. Investigate direct load measurement,
 off-axis rejection and failure detection on the same bench.
 Keep the drive interlocks and the grip force limit local.
+
+### F39i–j · direct normal force and stopping distance
+
+[Direct sensing](../evidence/padsense.md) helps on the
+ideal dry bench. A warm 10 kg bar misses 33/610 requests
+at the stepped pad under an assumed 0.5% residual response
+to other loads. A blocked approach at 15 mm/s reaches the
+36 N ceiling in 5.805 ms in the worst supported case after
+a 31.5 N threshold. Both statements assume ideal control
+outside the modeled errors and delay. A physical delay
+or inertial peak could be worse. Do not count a slower
+electronic monitor as a mechanical overload release.
+
+Retain the axial cells and the output position requirement.
+Reject the [four additional bars](../hardware/pad_sense.csv).
+They add a projected $92.34, 5.7 mm thickness and unsupported
+moments. The 20 kg listing has a conflicting 1–10 kg drawing.
+Compare a passive torque release with the tolerance needed
+to transmit normal loads, and a thin flexure arrangement.
+Measure off-center and shear errors before using any
+force value in the control loop. Power cuts still require
+positive support of the object or controlled unloading.

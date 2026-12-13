@@ -1025,3 +1025,15 @@ are new. The prior 22 mm cases in rackinset at 41, 61
 and 120 mm supply 12 controls. Every event remains in
 the table. F36o–q are pending. The [closer spread view](../video/contact.md)
 is separate, with two crossings at 8.25 s of facefilm 0.
+
+### F39i–j · direct grip sensing
+
+[Measurement and stopping distances](padsense.md), [96 sensor
+envelopes](padsense.csv), [120 delay envelopes](loadstop.csv)
+and [analysis](../scripts/pad_report.py). Padbridge uses the
+projected pad corners from F39c. Compare to cellscale 7.
+Loadstop holds earlyfit 14 with all 128 tolerance corners.
+Each test has its own row including any loss of the elastic
+bound at the stop. [Itemized rejected option](../hardware/pad_sense.csv).
+No test here actuates hardware. The wet-load footage in
+driftfilm 0 at 77.00 s is only a task context shot.

@@ -1573,3 +1573,32 @@ Normal room 69.937 GB and soft room 89.937 GB. Drive free
 0.201 GB, Git 0.055 GB. No cleanup. Continue F38n–p under
 the existing storage reservations. The next 28 GPU trials
 reserve 2.051 GB. No hardware run or system change.
+
+## F39i–j · 2026-12-13 UTC
+
+[Direct sensing](evidence/padsense.md) with one bar behind
+each pad fails fit by 5.7 mm and adds $92.34. Keep the
+lower previous estimate of $2,693.06 with unresolved
+sensing. Even the 10 kg option misses 33/610 load targets
+on the warm high-shear condition. The [blocked-grip
+calculation](evidence/loadstop.csv) has 38/120 combinations
+under both upper limits. Investigate a mechanical force
+release and a thinner load path. Keep the unloaded coupon
+first. No safety qualification or powered hardware.
+
+The F36i GPU results now include one guided direct fold,
+zero of twelve spreads and seven of twelve stacks. Test
+the registered F36r timing and F36s center refinement.
+F36l cloth work continues. F38n 192/192 ordinary passes
+but only 191 meet the reserve. E 196 at 8 kHz reaches
+1.609362 mm. Finish F38q and F38o–p, plus marker force
+diagnostics at the start of the measured motion.
+
+24,547 indexed attempts. 304 CPU and 29 isolated tests
+passed. Reviewed the pressure figure and driftfilm 0 at
+77.00 s, two pads and 8.25 mm drift. Actual and peak
+10.148 GB, projected 12.353 GB. Normal room 69.852 GB
+and soft room 89.852 GB. Drive free 305.205 GB. .local
+9.408 GB, .venv 0.456 GB, evidence 0.206 GB, Git 0.055 GB.
+No cleanup. Next 64 rigid transfers reserve 0.052 GB
+and the next 21 GPU attempts 2.051 GB.
