@@ -15,6 +15,8 @@ links the motor and paired slides. The 155 mm hand retains
 a broad heel and a narrower fingertip for comparison. See
 [staged pickup](evidence/inset.md), [cloth contact](evidence/intrusion.md),
 [drive timing](evidence/wire.md) and [assisted rinse](evidence/valve.md).
+[Plate motion on the rack](evidence/outbound.md) also changes
+the [required cover clearance](evidence/covercheck.md).
 The latest cloth runs still show significant drift and contact sensitivity.
 The [original assembly](hardware/cad/README.md) and [revised tab](hardware/fea/README.md)
 have local, unpowered fit models. The [remote contact response](evidence/decay.md)

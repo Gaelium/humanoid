@@ -1405,3 +1405,8 @@ sewn tee exceeds the modeled seam extension while
 the loose controls exceed slide speed or tracked
 motion. All 1 mm inset cases lose contact. F43d
 registers 20 further cases and six capture controls.
+
+[F40c](covercheck.md) checks five front profiles on 48 completed
+plate paths. [F40g](outbound.md) separates rack, plate and camera
+motion through the outbound leg. Sensitivity to the unmeasured rolling
+law remains too large to close clearance from commanded pose.

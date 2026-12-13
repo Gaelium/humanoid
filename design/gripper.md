@@ -1019,3 +1019,15 @@ and a check on span relative to the side seam before
 changing downward force. Keep the identical hand for
 tools and washing. A change in slide loss must also
 go through those contacts.
+
+### Clearance at pickup · F40c and F40g
+
+Keep front relief separate from acquisition error. The primary
+1 mm reduction misses five of 48 times on the original trajectories.
+The 1.2 mm trim still misses twice. See the [bounded distances](../evidence/covercheck.md).
+Check the split cover under interaction and with the actual compliance.
+Even its passing poses need a rate-stable plate location. The
+[relative plate motion](../evidence/outbound.md) calls for the same
+withdrawal trajectory across contact laws. Keep sensing and clearance
+corrections separate. A retuned offset that follows one simulated
+clock would hide a possible stop interaction.

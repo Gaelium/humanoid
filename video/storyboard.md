@@ -2219,3 +2219,12 @@ and one wrong-pocket interference. Show the same
 both shoulders. Label minimum required tension as a
 lower bound on the entire fastener set. Show the side
 clearances and grams per slide before any grip score.
+
+F40c,g result · Start with the original cover on a moving plate.
+Use the [bounds plot](../evidence/figures/covercheck.svg) at start
+155, then freeze all four traces at the
+[plate observation](../evidence/figures/outbound.svg).
+Label the earliest separation above 1 mm at 36.25 s after first stop.
+Keep the half-millimeter rolling length visibly marked as assumed.
+Finish before the hand arrives. The fitted geometry and cause of
+rolling need separate tests.

@@ -620,3 +620,8 @@ extraction, finished garment fold, mixed pile, household
 scale, physical seam or autonomous credit. F43d checks
 the selected starts at 5 mm, higher pressure coverage,
 shifted diagonals and changed seam response.
+
+F40c/g · [Clearance](../evidence/covercheck.md) and [rolling](../evidence/outbound.md)
+remain open. Assisted plate returns, lower rack and a single dishwasher
+geometry. Five primary trim misses. All 24 shorter prefixes end before
+the hand reaches the plate. No count toward general home qualification.

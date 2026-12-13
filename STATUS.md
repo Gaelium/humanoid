@@ -2332,3 +2332,28 @@ projected 14.583 GB. Normal and soft room 67.733 and
 0.456 GB, evidence 0.412 GB and Git 0.133 GB. No
 cleanup. Reserve 2.051 GB per GPU sweep, 2.291 GB
 for cutfilm and 0.053 GB per native study.
+
+## 2026-12-13 UTC · F40c and F40g, F45 seat protocol
+
+[Cover](evidence/covercheck.md) and [plate](evidence/outbound.md)
+complete. 32/32 unmodified controls reproduce the original
+results. A 1 mm trim clears 43/48 passages at sampled poses,
+while 29/48 pass all original gates. No detected hand housing
+contact. Plate X varies 24.47 mm across clocks. Only the largest
+unmeasured rolling length keeps all three within 1 mm. Retain
+the split cover comparison. Prescribe rack motion separately
+before adjusting the wrist. Eight focused report and observer
+tests and five flexible assembly tests pass.
+
+A 0.20 mm unseated slot limits the interpretation of the
+F40l–n support study. Added F45a,b to compare the original
+span and a longer bearing with both seated. All F40n starts
+get a third clock after the first disagreement. Continue
+the cloth lifts and ordinary-surface transfers alongside.
+
+37,985 indexed attempts including 16 additional interruptions.
+Actual and peak 12.302 GB, projected 15.046 GB, normal and soft
+room 67.698 and 87.698 GB. Free 302.929 GB. .local 11.258 GB,
+.venv 0.456 GB, evidence 0.416 GB, Git 0.134 GB. No cleanup.
+Reserve 2.051 GB per GPU sweep, 0.053 GB per native study,
+0.480 GB for seated solids and 0.120 GB for their local kit.

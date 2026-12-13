@@ -1428,3 +1428,12 @@ from a hand clear of material at the end, which all
 and a portion of the rest still down. Include the
 separate seam and speed failures. F43d tests the
 model before any change to gripper selection.
+
+F40c,g · Use the [clearance minima](../evidence/covercheck.md) to
+show why a single worst saved pose does not suffice. Split the
+[pickup observation](../evidence/outbound.md) into actual basket
+travel, motion relative to the basket and sensing residual. Report
+the 24.47 mm spread under the original law and 0.183 mm under the
+largest hypothetical rolling length. Neither is a measured plate
+property. Include the original 29/48 complete passes separately
+from the successful shorter prefixes.

@@ -306,6 +306,15 @@ def verify(media=False, tracked=False):
         with path.open() as f:
             assert list(csv.DictReader(f))==[{k:str(v) if v is not None else "" for k,v in r.items()}
                                             for r in expected],name
+    for first in ("covercheck","outbound"):
+        if (root/(first+".csv")).exists() and included(root/(first+".csv")):
+            from scripts import cover_report,roll_report
+            module=cover_report if first=="covercheck" else roll_report
+            inputs=completed(module.INPUTS)
+            tables=module.results(inputs)
+            for name,rows in zip(module.TABLES,tables,strict=True):
+                check_table(name,rows)
+            assert (root/(first+".md")).read_text()==module.report(inputs,tables)
     if (root/"cutlift.csv").exists() and included(root/"cutlift.csv"):
         from scripts import cut_report
         inputs=completed(cut_report.INPUTS)

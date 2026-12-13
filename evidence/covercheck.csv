@@ -1,0 +1,49 @@
+id,start,mode,motor,diameter_mm,level,khz,prior,slip_mm,spring_N,slider_mm_s,shaft_mm_s,contact_N,adjusted_x_mm,adjusted_y_mm,error_mm,latched,seated,passed,band,events
+covercheck-0000-24570671,139,E,M6,220,guard,4,plateguard-0066-77f8dadc,0.607945,34.655039,22.843382,25.692036,0.0,-8.735203,-0.281917,0.0,True,True,True,True,
+covercheck-0001-3195282d,139,E,M6,220,guard,8,plateguard-0067-909a6809,1.46522,34.664803,21.83536,25.710057,0.0,-1.330536,-0.282997,0.0,True,True,False,False,guide_clearance gap_margin
+covercheck-0002-56cbd5b5,139,E,M6,220,guard,16,,0.625146,34.638263,21.540446,25.720571,0.0,15.735119,-0.282329,0.0,True,True,True,True,
+covercheck-0003-b2ca5d6d,139,E,M6,220,margin,4,plateguard-0068-bb988873,0.608399,34.454,24.969237,25.685883,0.0,10.561593,-0.280856,0.0,True,True,True,True,
+covercheck-0004-c2184878,139,E,M6,220,margin,8,plateguard-0069-be1ec917,0.568607,34.469957,24.552394,25.718991,0.0,-2.632227,-0.281754,0.0,True,True,True,True,
+covercheck-0005-37595374,139,E,M6,220,margin,16,,0.721004,34.475315,24.045103,25.724902,0.0,14.56286,-0.279954,0.0,True,True,True,True,
+covercheck-0006-bc67b0fd,138,E,M1,220,guard,4,plateguard-0059-aa197030,0.684239,35.770428,23.552935,25.754311,0.0,14.580933,-0.282695,0.0,True,True,True,True,
+covercheck-0007-f7ef342c,138,E,M1,220,guard,8,plateguard-0060-b68ba270,0.587973,35.779977,23.129364,25.777823,0.0,15.988467,-0.282745,0.0,True,True,True,True,
+covercheck-0008-307d5791,138,E,M1,220,guard,16,,0.762822,35.784492,22.177981,25.778338,0.0,15.334384,-0.281883,0.0,True,True,True,True,
+covercheck-0009-15d763d4,138,E,M1,220,margin,4,plateguard-0061-8f8ef441,0.748391,35.768113,26.534766,25.797164,0.0,13.576871,-0.281904,0.0,True,True,True,True,
+covercheck-0010-30f62cde,138,E,M1,220,margin,8,plateguard-0062-d60abb51,0.726783,35.784655,24.998848,25.819011,0.0,15.106456,-0.281208,0.0,True,True,True,True,
+covercheck-0011-595937bc,138,E,M1,220,margin,16,,0.623815,35.788529,25.058816,25.825051,0.0,15.980382,-0.282501,0.0,True,True,True,True,
+covercheck-0012-f0361834,142,A,M1,220,guard,4,plateguard-0073-46e5909b,0.692758,35.778606,23.552935,25.754344,0.0,13.945961,0.317528,0.87376,True,True,True,True,
+covercheck-0013-93d092ea,142,A,M1,220,guard,8,plateguard-0074-24c9a6b6,0.574831,35.77981,23.129364,25.777205,0.0,16.32461,0.279465,0.655036,True,True,True,True,
+covercheck-0014-64f2577b,142,A,M1,220,guard,16,,0.748059,35.78976,22.024575,25.788259,0.0,15.550352,0.324716,0.643897,True,True,True,True,
+covercheck-0015-8ffcc368,142,A,M1,220,margin,4,plateguard-0075-b5e159ff,0.772356,35.776234,26.534766,25.797168,0.0,13.817939,0.240398,0.575251,True,True,True,True,
+covercheck-0016-5b8ab167,142,A,M1,220,margin,8,plateguard-0076-e62f6bf1,0.698987,35.787962,24.998848,25.818981,0.0,15.490991,0.31313,0.707888,True,True,True,True,
+covercheck-0017-8c7b64c0,142,A,M1,220,margin,16,,0.614023,35.778271,25.058816,25.815438,0.0,16.757305,0.311594,0.978038,True,True,True,True,
+covercheck-0018-f2c0e333,143,A,M6,220,guard,4,plateguard-0080-b6d548a4,0.634962,34.653301,22.843382,25.69203,0.0,-9.637277,0.392572,1.126354,True,True,True,True,
+covercheck-0019-a5226263,143,A,M6,220,guard,8,plateguard-0081-47201516,1.408106,34.656331,21.944182,25.710577,0.0,-1.195415,0.296731,0.595267,True,True,False,False,guide_clearance gap_margin
+covercheck-0020-f3cb57d3,143,A,M6,220,guard,16,,0.763751,34.656163,21.495558,25.721385,0.0,16.374231,0.30143,0.865585,True,True,True,True,
+covercheck-0021-663a1d6d,143,A,M6,220,margin,4,plateguard-0082-c034fa38,0.608492,34.466897,24.969237,25.685883,0.0,10.446592,0.210725,0.504854,True,True,True,True,
+covercheck-0022-3bd60691,143,A,M6,220,margin,8,plateguard-0083-65de711c,0.566604,34.470679,24.552394,25.718991,0.0,-1.36059,0.4373,1.460855,True,True,True,True,
+covercheck-0023-4446fd22,143,A,M6,220,margin,16,,0.762443,34.468849,24.045103,25.724902,0.0,13.649378,0.268164,1.065308,True,True,True,True,
+covercheck-0024-fb6c8057,150,E,M1,240,guard,4,plateguard-0087-4ebbf9b8,1.014011,35.871723,22.788333,25.863295,0.0,-7.700322,-2.921704,0.0,True,True,False,False,guide_clearance gap_margin
+covercheck-0025-c6a1affc,150,E,M1,240,guard,8,plateguard-0088-ff366db2,1.01455,35.885771,22.593349,25.87569,0.0,-7.800895,-2.921754,0.0,True,True,False,False,guide_clearance gap_margin
+covercheck-0026-4a91bb9e,150,E,M1,240,guard,16,,0.758169,35.901784,22.577272,25.896942,0.0,3.716117,-2.922093,0.0,True,True,True,True,
+covercheck-0027-d4c88131,150,E,M1,240,margin,4,plateguard-0089-c26d13a9,0.897492,36.025157,23.417504,25.847428,0.0,-8.716214,-2.921378,0.0,True,True,False,False,spring_force
+covercheck-0028-dbea231d,150,E,M1,240,margin,8,plateguard-0090-83c80770,0.972377,36.028576,23.429544,25.846562,0.0,-8.102012,-2.92168,0.0,True,True,False,False,spring_force
+covercheck-0029-777224ac,150,E,M1,240,margin,16,,1.086947,36.026925,23.438591,25.868454,0.0,-7.544931,-2.921974,0.0,True,True,False,False,guide_clearance gap_margin spring_force
+covercheck-0030-a8a9fc0a,151,E,M6,240,guard,4,plateguard-0094-e3d1c57c,1.003002,34.732354,22.056262,25.705009,0.0,-7.78259,-2.921815,0.0,True,True,False,False,guide_clearance gap_margin
+covercheck-0031-d1600f97,151,E,M6,240,guard,8,plateguard-0095-785ff892,0.549101,34.745512,21.810922,25.740818,0.0,-5.266711,-2.921823,0.0,True,True,True,True,
+covercheck-0032-67328135,151,E,M6,240,guard,16,,0.96949,34.747562,21.619314,25.731645,0.0,-8.535951,-2.922055,0.0,True,True,True,True,
+covercheck-0033-521bc1c6,151,E,M6,240,margin,4,plateguard-0096-77880d55,1.045665,34.541778,22.57971,25.685944,0.0,-7.77316,-2.922062,0.0,True,True,False,False,guide_clearance gap_margin
+covercheck-0034-21de2435,151,E,M6,240,margin,8,plateguard-0097-6c4e9077,0.852858,34.553393,22.581693,25.698299,0.0,-9.204607,-2.921706,0.0,True,True,True,True,
+covercheck-0035-da6f995a,151,E,M6,240,margin,16,,0.7854,34.540987,22.577496,25.704286,0.0,-9.639508,-2.921981,0.0,True,True,True,True,
+covercheck-0036-484bdd9f,154,A,M1,240,guard,4,plateguard-0101-d87e78e0,1.269699,35.86523,22.788333,25.863322,0.0,-11.554708,-2.661319,3.863171,True,True,False,False,guide_clearance gap_margin
+covercheck-0037-8ff87279,154,A,M1,240,guard,8,plateguard-0102-6571f57c,1.24106,35.880028,22.593349,25.891286,0.0,-11.5791,-2.665997,3.786852,True,True,False,False,guide_clearance gap_margin
+covercheck-0038-36a1a891,154,A,M1,240,guard,16,,0.693732,35.880394,22.577272,25.884741,0.0,-0.287935,-2.482983,4.028058,True,True,True,True,
+covercheck-0039-8d883a06,154,A,M1,240,margin,4,plateguard-0103-7e0a6359,1.113988,36.018594,23.418015,25.810446,0.0,-12.717293,-2.571327,4.016362,True,True,False,False,guide_clearance gap_margin spring_force
+covercheck-0040-d2079746,154,A,M1,240,margin,8,plateguard-0104-cf700929,1.175873,36.01678,23.432565,25.846535,0.0,-12.054391,-2.555485,3.969307,True,True,False,False,guide_clearance gap_margin spring_force
+covercheck-0041-bdcbadb6,154,A,M1,240,margin,16,,1.309379,36.031442,23.437597,25.868446,0.0,-10.988954,-2.498923,3.469909,True,True,False,False,guide_clearance gap_margin spring_force
+covercheck-0042-419bba80,155,A,M6,240,guard,4,plateguard-0108-b69b72dd,1.13123,34.741761,22.056262,25.705009,0.0,-10.727996,-2.525572,2.97194,True,True,False,False,guide_clearance gap_margin
+covercheck-0043-d336df17,155,A,M6,240,guard,8,plateguard-0109-00d8e157,0.653981,34.747485,21.810922,25.740818,0.0,-9.463253,-2.575718,4.21079,True,True,True,True,
+covercheck-0044-8c130116,155,A,M6,240,guard,16,,1.139981,34.740939,21.619314,25.731645,0.0,-12.448799,-2.622416,3.924304,True,True,False,False,guide_clearance gap_margin
+covercheck-0045-bb1daac2,155,A,M6,240,margin,4,plateguard-0110-0bc9a23f,1.246174,34.555649,22.571199,25.685944,0.0,-11.852808,-2.55304,4.096305,True,True,False,False,guide_clearance gap_margin
+covercheck-0046-68aecc74,155,A,M6,240,margin,8,plateguard-0111-4c831914,1.058203,34.564382,22.577845,25.698299,0.0,-13.391395,-2.622416,4.197471,True,True,False,False,guide_clearance gap_margin
+covercheck-0047-2318c90d,155,A,M6,240,margin,16,,0.98312,34.540276,22.574766,25.704286,0.0,-13.758515,-2.677576,4.126251,True,True,False,False,guide_clearance gap_margin
