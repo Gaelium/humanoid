@@ -795,3 +795,16 @@ for measuring transfer. Do not pool the different experiments.
 
 No G7 scene used autonomy, cloth, an assist or a retry. The score
 cannot be combined with G8 perception or G9 recovery rates.
+
+### G3b–d · Laundry on uninterrupted household surfaces
+
+| Requirement | Moving robot, known state | Gap to qualification |
+|---|---|---|
+| Floor sock | [Coupled R2 and R8](../evidence/coupled.md) passed six mesh and exchange variants. Corrected coarse flex missed both | Real seams, tubular layers, pile yarn, wrinkles, actual floor friction, perception and varied placement |
+| Table towel | Both arms, coupled 3/4. Refined R2 crossed from 12.30 mm drift to 11.34 under a 12 mm limit. Native singles failed | Robustness to measured force, compression, slip, weight, width, recovery, transfer and alignment |
+| Mixed pile | Neither end separated the top sheet on either coupled mesh. Both 25 mm native pile attempts also failed. Lower displacement alone would conceal these misses | Settled height, intermediate folds, post-grip identity, self-contact, other layers and surface variation |
+| Spreading, folding, release and stacking | Release is scored on every pickup. Earlier guided folds, stacking controls and fixture trials remain separate | A complete mobile sequence on ordinary laundry. G3e is registered and unrun |
+
+Known target positions, estimated materials and planned overlaps make
+these contact tests less difficult than work in a real home. They
+cannot justify a production gripper.

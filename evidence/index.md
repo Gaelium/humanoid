@@ -1548,3 +1548,18 @@ mast strike on four previously passing horizontal tasks.
   Six raw passes, five credited. The nine recordings add no trials.
   The new-room results identify access problems. They do not isolate
   a mechanism limit, estimate autonomy or establish physical safety.
+
+- [G3b–d · Coupled mobile pickup](coupled.md) and [figure](figures/coupled.svg).
+  [Trial measurements and exact replay commands](coupled.csv),
+  [eight mesh or exchange pairs](coupled_pairs.csv), [six complete recordings](contactfilm.json),
+  [matched timecodes](../video/storyboard.md). Generate with
+  `python -m scripts.coupled_report`. `flexplane-0001-99c53212` versus
+  `socklocal-0001-bbc63113` is a cross-model R2 floor comparison.
+  At the same 4 mm shell pitch `towelink-0000-f277c78b` passes,
+  `towelink-0001-098ddda4` slips. The R2 decision reverses in
+  `towelband-0000-b2a2a6e9`. The R2 and R8 pile cases
+  `pilelift-0000-acd8cae3` and `pilelift-0001-2214c8c0` collide between
+  pads at 11.44 s. Both fail again at refined pitch. Original files
+  are local. The source table includes superseded and interrupted
+  records with their own IDs. Keep the first four `flexpickup` records
+  separate because of the diagnosed torsional contact discrepancy.

@@ -2753,3 +2753,28 @@ End on [all 15 actions](../evidence/figures/unseen.svg) and 869/1,500 E.
 Explain that 5/9 in this selection is editorial. The different cups
 are independent draws. We still lack a matched redesign, new-house
 autonomy and physical footage.
+
+### G3b–d · Six uncut simulation comparisons
+
+[Originals and source IDs](../evidence/contactfilm.json).
+20 Hz, 1×, 2,506 frames, 125.30 seconds total when played singly.
+Use the two matched originals in each row side by side, synchronized
+from the first frame. Show both the entire machine and the close view.
+The paths below are in `.local/clips/`. Label all as M, known pose,
+simulated forces. Time marks identify the first recorded phase frame
+or the logged simulation event time.
+
+| Pair | Full time per take | Visible question and data |
+|---|---|---|
+| `loosefilm-0000.mp4` and `joinfilm-0000.mp4` | 0–26.75 s | R2 on a floor sock. Grip at 19.00. The native pair collides at 20.285. Lift at 20.60. Hold at 21.80. Release at 23.30. Native 25 mm misses, 2 mm local coupled shell passes. Solver, contact law and resolution all change. |
+| `joinmesh-0001.mp4` and `tipmesh-0000.mp4` | 0–17.95 s | Same 4 mm towel. Both hands lift at 11.80. Hold at 13.00. R8 drift 7.08 mm. R2 drift 12.30 mm exceeds the limit. Release at 14.55, withdraw at 16.15. The aggregate drift flag is emitted at the end. |
+| `pileview-0000.mp4` and `pileview-0001.mp4` | 0–17.95 s | R2 then R8. Three independent layers. Pads meet at 11.44 before lift at 11.80. Show no top lift at 13.00. Keep opening at 14.55 and withdrawal at 16.15. Both fail. |
+
+Narration — “A sheet comes up, but the same motion loses the edge
+when two more articles are underneath. The lower layers sit still
+because the fingers miss the top one. We need to measure where the
+soft surface actually is.” Follow with [all scored outcomes](../evidence/figures/coupled.svg).
+Overlay the R2 towel’s 11.34 mm outcome at 2 mm as a **data point**.
+There is no recording of that refined towel pass here. Keep the
+three-article 2 mm data and failed native controls in the table.
+The current shots establish neither a full fold nor safe operation.

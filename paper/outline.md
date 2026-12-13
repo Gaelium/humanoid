@@ -1662,3 +1662,27 @@ the 200 Hz sampling limitation. Revisit the envelope and collision
 checks before attributing the main losses to sensing or to the
 actuators. The public set is now available for reproducible comparison.
 Use fresh scenes for further tests of transfer.
+
+### G3b–d · Single-item pickup and layer identity
+
+[Results](../evidence/coupled.md), [comparison](../evidence/figures/coupled.svg)
+and [eight paired changes](../evidence/coupled_pairs.csv). The mobile
+robot reacted to simulated fabric forces. Four corrected coarse native
+single-item controls failed. The model with fine shell contact passed
+9/10 single-sheet variants. The coupled system changes integrator,
+contact law and rigid engine in addition to mesh. Within the shell
+model seven of eight mesh and clock comparisons met pickup agreement,
+including two pairs of failures. Only four met both force thresholds.
+A 0.965 mm change in tracked patch motion reversed the R2 towel
+decision. The sampled peak changed by 14.2%.
+
+Both ends failed to separate the top sheet on the registered
+three-body pile at both local pitches. Both corrected 25 mm native
+pile runs also failed after completing the full 71,720 rigid steps.
+The opposing pads met with
+sampled top loads below 0.05 N. The trajectory assumes a nominal
+level before settling. The height margin is small relative to
+the initial layer separations. This is a contact-finding hypothesis
+for future measurement. Empty air between the pads during an upward
+move or an untouched lower sheet cannot establish singulation.
+No household reliability estimate or physical force rating follows.

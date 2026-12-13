@@ -2728,3 +2728,34 @@ Native 563 and isolated 49 checks passed.
 0.487, venv 0.456 and Git 0.188 GB. No cleanup. Allow up to 3.5 GB
 for isolated GPU verification and 1.8 GB for the final clean source
 export. Finish the active textile comparisons and checkpoint only.
+
+## 2026-12-13 UTC · G3b–d, complete moving-arm textile comparisons
+
+[Twenty primary contact attempts](evidence/coupled.md),
+[eight paired changes](evidence/coupled_pairs.csv), six matched
+[continuous recordings](evidence/contactfilm.json), 2,506 frames.
+Four earlier native single-item records with the original contact
+dimensions and all 31 interruptions are preserved separately.
+
+Both corrected native pile cases reached 71,720 steps. Together with
+the corrected single sheets the native outcome was 0/6. The coupled
+shell gave 9/10 single-sheet variants and 0/4 pile variants. Both
+ends met pad to pad at 11.44 s in the pile views. A change from
+4 mm to 2 mm local spacing reversed R2 towel credit at the 12 mm
+patch limit. Only four of the eight pairs meet both 10% force
+criteria. Neither model warrants physical sizing. Test settled
+height and first contact, then validate acquisition and wrong-layer
+motion on an authorized passive sample before changing ends.
+
+Across 14 primary coupled trials, 66,346 samples averaged 83.5%
+board utilization. Peak temperature was 73 °C, peak process allocation
+198 MiB and guard waits 124.8 s. The driver reported 3,233 software and
+zero hardware thermal samples. Device speed is workload-specific.
+All active batches finished. Verification saw no outstanding attempts,
+GPU compute clients or project locks. The 570 native and 49 isolated
+checks passed in the working tree.
+
+18.297 GB sampled usage and peak, 61.703 normal and 81.703 soft room.
+Disk free 297.002 GB. Local files 17.119, evidence 0.487, Git 0.193,
+venv 0.456 GB. No cleanup. Allow up to 1.8 GB for final verification.
+The only next activity in this session is the owner-directed handoff.

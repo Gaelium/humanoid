@@ -1,0 +1,58 @@
+{
+  "batch": "towelfine",
+  "code_sha256": "8f6486b1ecd385774595eb0d4f8dc183a624aa01643b263bb5a158018e7e1517",
+  "environment": {
+    "lock": "07bb62f6399509f47c5cc4017c0b88ba29fd0ca89c6fbbd1b8933c1f3abf64fa",
+    "mujoco": "4.1.0",
+    "mujoco-core": "4.1.0",
+    "mujoco-warp": "4.1.0",
+    "newton": "1.9.0",
+    "numpy": "2.2.6",
+    "nvidia-ml-py": "13.620.70",
+    "platform": "x86_64",
+    "python": "3.12.16",
+    "scipy": "1.15.3",
+    "warp-lang": "1.20.1+cu12"
+  },
+  "grid_order": [],
+  "revision": "e2f34df64a0d53d46b7efbac4972072ff4d832ff",
+  "schema": 3,
+  "settings": {
+    "cases": [
+      {
+        "dt": 0.00025,
+        "focus_mm": 2,
+        "short_end": "ab",
+        "substeps": 60,
+        "task": "towel"
+      }
+    ],
+    "common": {
+      "accumulation": "fixed",
+      "bend": 4e-05,
+      "cell": "nominal",
+      "checkpoints": true,
+      "compression": 0.00085,
+      "damping": 0.35,
+      "design": "outboard155",
+      "device": "cuda:0",
+      "ee": 128,
+      "face_mu": 0.78,
+      "friction": 0.36,
+      "inspect_faces": true,
+      "layer_mu": 0.35,
+      "mode": "M",
+      "model": "hybrid_pick",
+      "modulus": 1800.0,
+      "order": 2,
+      "pitch": 0.025,
+      "refit": 10,
+      "seed": 71203,
+      "self_collision": true,
+      "skin": 0.0006,
+      "stiffness": 50000000.0,
+      "vf": 128
+    },
+    "runtime": "accelerated"
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "batch": "loosefilm",
+  "code_sha256": "8f6486b1ecd385774595eb0d4f8dc183a624aa01643b263bb5a158018e7e1517",
+  "environment": {
+    "lock": "2dc477df532886c63efe9698d10e840c9a8512123063e69a06f7919c71590c9c",
+    "mujoco": "3.3.7",
+    "numpy": "2.2.6",
+    "platform": "x86_64",
+    "python": "3.10.12"
+  },
+  "grid_order": [],
+  "revision": "e2f34df64a0d53d46b7efbac4972072ff4d832ff",
+  "schema": 3,
+  "settings": {
+    "cases": [
+      {
+        "cell": "nominal",
+        "compression": 0.00085,
+        "design": "outboard155",
+        "mode": "M",
+        "model": "laundry_contact",
+        "pitch": 0.025,
+        "seed": 71203,
+        "short_end": "ab",
+        "task": "sock"
+      }
+    ],
+    "common": {}
+  }
+}

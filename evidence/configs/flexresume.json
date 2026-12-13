@@ -1,0 +1,46 @@
+{
+  "batch": "flexresume",
+  "code_sha256": "63fb62d95d29d878fb848a1e222d2fff4303a4363a884a719bff2ef6032e2075",
+  "environment": {
+    "lock": "2dc477df532886c63efe9698d10e840c9a8512123063e69a06f7919c71590c9c",
+    "mujoco": "3.3.7",
+    "numpy": "2.2.6",
+    "platform": "x86_64",
+    "python": "3.10.12"
+  },
+  "grid_order": [
+    "task",
+    "short_end"
+  ],
+  "revision": "dc5115beda376eda4eb0f312d4f575b6cf6c04e8",
+  "schema": 3,
+  "settings": {
+    "common": {
+      "cell": "nominal",
+      "compression": 0.00085,
+      "design": "outboard155",
+      "mode": "M",
+      "model": "laundry_contact",
+      "pitch": 0.025,
+      "seed": 71203
+    },
+    "grid": {
+      "short_end": [
+        "",
+        "ab"
+      ],
+      "task": [
+        "sock",
+        "towel",
+        "pile"
+      ]
+    },
+    "replaces": "flexpickup",
+    "retain": [
+      0,
+      1,
+      2,
+      3
+    ]
+  }
+}

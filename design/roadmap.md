@@ -243,3 +243,15 @@ with sustained collision. A commanded reference alone is insufficient.
 3. Test perception and recovery on feasible commands separately. Hold
    out new rooms and object families before another transfer claim.
    No new campaign starts during the requested pause.
+
+### G3b–d · Validate the first contact before selecting a hand
+
+On the [simulated mobile machine](../evidence/coupled.md), the coupled
+model admits both single-sheet floor grasps, yet the same motions on a
+three-piece stack fail acquisition at both resolutions. Measure the
+settled surface height and compressibility in the passive comparison.
+Separate a height miss, insufficient opposition and a multi-layer grasp
+using target and lower motion, loaded time and the actual separation.
+Changing radius again on these data alone has low value. Keep ordinary
+dishes, tools and release as regressions. The registered turnover
+motion is a future comparison only.

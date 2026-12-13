@@ -64,6 +64,15 @@ worked on all nine repeated starts. Two spoon plans exceeded the
 one-second computation allowance. See the [paired edit](evidence/retry_cut.json)
 and [uncut cup and spoon](evidence/parkview.json).
 
+**Can it separate laundry?** [Simulated moving arms](evidence/coupled.md)
+lifted and released flat single articles in 9/10 coupled model variants.
+Neither end got the top article off a three-layer stack at either
+resolution. The narrow end’s towel result reverses with refinement.
+Inspect the [paired results](evidence/coupled_pairs.csv),
+[plot](evidence/figures/coupled.svg) and [six originals](evidence/contactfilm.json).
+Each contact test supplies the target location. The separate
+[passive kit](hardware/surface.md) is a proposed physical check.
+
 **Current hand** — A [two-stage elastic coupling](design/transmission.md)
 links the motor and paired slides. The 155 mm hand retains
 a broad heel and a narrower fingertip for comparison. See
