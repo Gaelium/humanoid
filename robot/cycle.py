@@ -239,7 +239,17 @@ def solve(c,row,capture=None):
     loss=peak_loss=0.
     down_axes=servo.dof[::6]
     checked=set()
+    from .wrist_load import on_path
+    steps=round((max(151.,duration) if center else duration)/b.dt)
+    def phase_at(t):
+        stage=next(p for p in reversed(plan) if t+1.e-7>=p.start)
+        if stage.grip() and t>stage.start+stage.release:
+            return stage.name+" retreat"
+        return stage.name
+    wrist=on_path(servo,c,steps,phase_at)
     def extra():
+        if wrist and wrist.n:
+            wrist.finish(observed,mon)
         if sweep is not None:
             out=sweep.result()
             observed["guide_sweep"]=out
@@ -247,7 +257,7 @@ def solve(c,row,capture=None):
                 mon.events.setdefault(event,out.get("closest_s",mon.t))
         return dict(**observed,descent=descent,max_descent_mps=max(descent.values(),default=0.),
                     touch_loss_ms=peak_loss*1000) if c.get("check_descent") else {}
-    for i in range(round((max(151.,duration) if center else duration)/b.dt)):
+    for i in range(steps):
         if i>=round(duration/b.dt):
             break
         t=i*b.dt
@@ -315,7 +325,11 @@ def solve(c,row,capture=None):
             guides.before()
         if observer:
             observer.before()
+        if wrist and wrist.drive:
+            wrist.drive.update(i)
         mj.mj_step(m,v)
+        if wrist:
+            wrist.sample()
         if sweep is not None and transfer:
             sweep.record(t)
         if observer:

@@ -900,3 +900,13 @@ two allowable curves between them. Report initial strain
 and early speed over 50 ms. Contrast the actual driving
 motion using aggregate speed only. Do not redistribute
 the archive or animate measured tracks.
+
+### F38e matched transfers
+
+Show the same hand, transmission and sampled electronics
+across a turn, far scrub, lower-rack transfer and assisted
+wash. Label previous controls as footage of the earlier
+revision. Use a matrix of task and drive checks and overlay
+the worst current proxy and angular margin. Reserve a
+continuous shot for the first failed hardware transfer by
+matched index, or the smallest positive effort reserve.

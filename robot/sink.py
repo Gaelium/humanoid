@@ -399,7 +399,10 @@ def motion(c,row,capture,b,m,v,xml,path,when):
                     mj.mj_contactForce(m,v,j,wrench)
                     forces[shoes[other]]+=wrench[0]
         return forces
-    for i in range(round(path.duration/b.dt)):
+    from .wrist_load import on_path
+    steps=round(path.duration/b.dt)
+    wrist=on_path(servo,c,steps,lambda t:phase(t,when))
+    for i in range(steps):
         t=i*b.dt
         if t+1e-7>=servo.next:
             xyz=path.at(t)[0]
@@ -419,6 +422,8 @@ def motion(c,row,capture,b,m,v,xml,path,when):
                 max_miss=max(max_miss,lost_button)
                 if servo.stale or max(lost,lost_button,late_button)>=.060-1e-8:
                     reason="timeout" if servo.stale else "grip_abort" if lost>.05 else "valve_abort"
+                    if wrist and wrist.n:
+                        wrist.finish(checks,mon)
                     row.update(outcome="fail",cause="control",events=[reason],event_s={reason:t},
                         metrics=dict(**checks,**servo.metrics(),duration_s=t,stage=phase(t,when),
                         prior_flags=mon.events,grip_loss_ms=max_loss*1000,valve_loss_ms=max_miss*1000))
@@ -428,7 +433,11 @@ def motion(c,row,capture,b,m,v,xml,path,when):
             guides.before()
         if observer:
             observer.before()
+        if wrist and wrist.drive:
+            wrist.drive.update(i)
         mj.mj_step(m,v)
+        if wrist:
+            wrist.sample()
         if observer:
             observer.observe(t,mon)
         if directions is not None:
@@ -605,6 +614,8 @@ def motion(c,row,capture,b,m,v,xml,path,when):
         support.finish(mon)
     if withdrawal:
         withdrawal.finish(mon,checks)
+    if wrist:
+        wrist.finish(checks,mon)
     brush,covered=seen.score()
     for k,flag in (("acquire",not grip),("lift",lift<.13),("wash",min(brush)<.75),
                    ("rinse",covered<.8),("drain",peak_drain>.02),("impact",not landed or impact>.12),

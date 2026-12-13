@@ -190,7 +190,7 @@ class Observer:
                 bad=np.flatnonzero((np.abs(motor)>TRAVEL+1.e-8).any(axis=0))
                 if len(bad):
                     mon.events["motor_travel"]=min(bad[0]*self.dt,mon.events.get("motor_travel",np.inf))
-            if self.plant:
+            if self.plant and hasattr(self.station,"restore"):
                 idx=np.flatnonzero(np.abs(request[:,j])-self.limit[j]>TOL)
                 times=idx*self.dt
                 parked=(times>=self.station.restore)&(times<self.station.release)
@@ -200,6 +200,14 @@ class Observer:
             windows=windows(request,a,v,axes,self.names,self.dt))
         for name,t in events(axes).items():
             mon.events.setdefault(name,t)
+
+
+def on_path(servo,c,steps,phase):
+    """Same inner loop as the floor rig, with the live kitchen phase function."""
+    if not c.get("wrist_audit"):
+        return None
+    from types import SimpleNamespace
+    return Observer(servo,SimpleNamespace(c=c,phase=phase),steps)
 
 
 class FilmWindow:

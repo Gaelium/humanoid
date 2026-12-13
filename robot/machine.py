@@ -169,9 +169,11 @@ class Build:
             self.wrist_plant=Plant(**c["wrist_plant"])
         if "wrist_clock" in c:
             from .wrist_drive import Clock
-            if (not self.wrist_plant or not self.wrist_plant.gears or c["model"]!="stand" or
+            if (not self.wrist_plant or not self.wrist_plant.gears or
+                    c["model"] not in ("stand","counter","cycle","sink") or
+                    (c["model"]=="counter" and not c.get("both")) or
                     not c.get("wrist_audit") or c.get("wrist_view")):
-                raise ValueError("Voltage trials require a geared, instrumented stand")
+                raise ValueError("Voltage trials require two geared and monitored wrists")
             self.wrist_clock=Clock(**c["wrist_clock"])
             self.wrist_clock.ticks(self.dt,self.d.rate)
         shape=c.get("shoe","box")

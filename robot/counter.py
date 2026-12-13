@@ -252,6 +252,11 @@ def solve(c,row,capture=None):
     wrench = np.zeros(6)
     old = plate.xpos[:2].copy()
     steps = round(path.duration/b.dt)
+    from .wrist_load import on_path
+    def phase_at(t):
+        return ("Approach" if t<close else "Preload" if t<start else "Scrub" if t<finish
+                else "Release" if t<release+.5+wait else "Retreat")
+    wrist=on_path(servo,c,steps,phase_at)
     clear = pad_clear = .30
     touched = None
     backing = m.geom("backing").id
@@ -281,13 +286,19 @@ def solve(c,row,capture=None):
                 over=over+.005 if start<=t<finish and sensor.force>18. else 0.
                 if lost>=.060-1e-7 or over>=.050-1e-7 or servo.stale:
                     fault="timeout" if servo.stale else "grip_abort" if lost>.05 else "force_abort"
+                    if wrist and wrist.n:
+                        wrist.finish(metadata,mon)
                     row.update(metrics=dict(**metadata,**servo.metrics(),force_N=sensor.force,travel_s=t,
                                            prior_flags=mon.events),events=[fault],event_s={fault:t},
                                cause="control",outcome="fail")
                     return
         if guides:
             guides.before()
+        if wrist and wrist.drive:
+            wrist.drive.update(i)
         mj.mj_step(m,v)
+        if wrist:
+            wrist.sample()
         if guides:
             guides.observe(t)
         if c.get("check_descent"):
@@ -346,13 +357,15 @@ def solve(c,row,capture=None):
         if capture and t+1e-6>=frames/capture.fps:
             from .film import camera
             cams = [camera((.46,.16,.83),1.77,130,-42),camera(plate.xpos+[0,0,.065],.46,139,-16)]
-            phase = "Approach" if t<close else "Preload" if t<start else "Scrub" if t<finish else "Release" if t<release+.5+wait else "Retreat"
+            phase=phase_at(t)
             capture.frame(m,v,t,dict(force_N=force,estimate_N=sensor.force,
                   drift_mm=shift*1000,area=100*area.result()["area"],x=xy[0],y=xy[1],trim_mm=zcommand*1000),
                   cams,[("Normal load","force_N","N",13),("Wrist estimate","estimate_N","N",13),
                         ("Grip drift","drift_mm","mm",10),("Scrubbed","area","%",None)],phase)
             frames += 1
     coverage = area.result(mug_start)
+    if wrist:
+        wrist.finish(metadata,mon)
     if c.get("check_descent"):
         metadata.update(approach_mps=down[0],work_descent_mps=down[1])
         mon.flag("descent",max(down)>.12)

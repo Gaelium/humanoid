@@ -5056,3 +5056,39 @@ The result can diagnose startup artifacts. It cannot validate
 a different fabric or repair the historical scores. If the
 initialization passes, apply these same two starts to the
 previous 65 × 97 leader as a final convergence check.
+
+## F38e · 2026-12-13 UTC · cross-task transfer
+
+Use the passing F38d 5 ms count-based drive with the same
+44/36 yaw, 44/20 pitch, 44/34 roll and passive estimates on
+all 240 earlier 155 mm development motions. Retain the two
+faces, both motor fits, prepared starts, original seeds and
+M, E, A modes. Keep the same controller gains and motor
+envelopes. Include all sensing failures. Retain the original
+spring and rigid backing so wrist effects are isolated.
+Use the 1.40 stroke clock for all floor motion. Reuse the
+36 selected 4 kHz starts exactly from F38d. Run the other
+108 floor and 24 scrub references under CPU MuJoCo 3.3.7.
+Do not change the scrub routes or feedback. Check 24 loads
+and 24 unloads at the F37i 28 mm rim goal with CPU 3.3.7.
+Repeat all 24 F37g assisted sink cycles using CPU 4.1.0,
+the same rail solver and signed center observers. Preserve
+the independent runtime lock. Total 204 new motions.
+Check every starting configuration can compile. If the new
+gear travel excludes a reset, report it as a geometric
+failure first. No silent replacement of failed starts.
+
+Use all prior task, drive, support, clearance and contact
+checks. Record every requested and achieved effort at the
+same integration rate internally. Retain per-axis peaks,
+time to limit, current proxy, shaft and command travel, 5 ms
+demand windows, slip, pressure, tip and ground contact in
+the compact measurements. Compare outcomes against the
+matched 155 mm baseline under the earlier gates and report
+new gate failures separately. Split results by mechanism
+and mode. Plot minimum drive reserve, peak demand, thermal
+proxy, duty and grip change by task. Neither the floor nor
+kitchen study is a fresh holdout. Investigate any failure
+on the same input using a known-state reference before moving
+to additional autonomy. Preserve full independence between
+assisted starts and the ordinary table tests.
