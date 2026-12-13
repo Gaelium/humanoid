@@ -798,3 +798,19 @@ reads, without assuming synchronous feedback. Fresh encoders
 at the commanded rates and electrical integrity remain
 bench questions. Delay comparison on the remaining 226
 motions and 80 refined M starts is in progress.
+
+### F38e · drive changes transfer unevenly across tasks
+
+[Matched assisted trials](../evidence/transfer.md) fell
+from 240/240 to 233/240 with a sampled finite wrist and a
+slower floor stroke. The 239 task passes and 234 wrist
+passes differ. Six empty-wrist valve approaches exceed
+the voltage budget and one stepped grip drifts 10.037 mm
+while the plate reaches its tray. Counts by evaluation are
+78/80 M, 78/80 E and 77/80 A. Floor timing changed alongside
+the wrist, precluding attribution to the actuator alone.
+Retain that first result when showing the subsequent valve
+fix. Probe plate travel before inferring a perception
+failure from a slip observed only in A. The comparison
+reuses matched starts and provides no new population
+success estimate.

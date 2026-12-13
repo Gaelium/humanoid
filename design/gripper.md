@@ -439,3 +439,12 @@ motion reached 12.804 mm and failed. The monitored 90th
 percentile follows nearby material in the hand frame during
 lift. Compare against actual force-bearing patches before
 interpreting that displacement as interface slip.
+
+### F38e · hold under a sampled wrist
+
+Both finger shapes pass all 168 prepared tool and scrub
+starts. Only the stepped M6 exceeds the 10 mm plate limit
+in [48 assisted cycles](../evidence/transfer.md). Keep both
+shapes in the comparison. Pair the worst 220 mm transfer
+with its known-center and control cases before selecting
+the tip. Do not count placement alone as retention.

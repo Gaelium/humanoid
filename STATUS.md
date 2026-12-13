@@ -1297,3 +1297,29 @@ projected 11.191 GB. 70.963 GB normal and 90.963 GB soft room.
 Drive free 306.35 GB. .local 8.383 GB, .venv 0.456 GB,
 evidence 0.151 GB and Git 0.030 GB. No manual cleanup.
 Next four CUDA films reserve 2.211 GB.
+
+## F38e · 2026-12-13 UTC · sampled drive transfer
+
+[233/240 matched assisted starts](evidence/transfer.md) pass
+jointly. M and E each reach 78/80, A 77/80. The six empty
+wrist voltage flags have a separate F38f fix. Case 143
+exceeds the 10 mm drift criterion by 0.036905 mm and still
+places the 220 mm disc. Continue the timed motion comparison
+and check projection and timestep sensitivity. The closest
+stick turn leaves 0.0597 N m modeled reserve. Keep both
+fingertips on packed155. No unassisted qualification.
+Confirmed the earlier targetfilm 1 unload at 69.50 s and
+rebuilt the transfer plot. All 12 incomplete driverack
+attempts are archived.
+
+The F36j light seat still needs force regulation. The F36k
+CPU screen selected 2.4 N/mm up to 1.5 mm at 100 µm scale
+for a finer stop-shift test. Material grid checks and
+selected spread recordings continue on CUDA.
+
+22,914 indexed attempts. 264 CPU and 27 isolated tests
+passed. Actual and peak 9.070 GB, projected 13.330 GB.
+70.930 GB normal and 90.930 GB soft room. Drive free
+306.31 GB. .local 8.408 GB, .venv 0.456 GB, evidence
+0.156 GB and Git 0.032 GB. No cleanup. Next four CUDA
+films reserve 2.211 GB.

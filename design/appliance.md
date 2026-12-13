@@ -70,3 +70,18 @@ See [all outcomes](../evidence/appliance.md). In the three recordings
 the door grip was present from reset. The two passing recordings are
 from the earlier 19 mm pinch, nominal drag and a flat tray. The V tray
 result uses the later runs. The camera trials are not counted again.
+
+### Grip travel during unload
+
+With the [sampled drives](../evidence/transfer.md) the
+stepped M6 hand and 220 mm disc reach 10.036905 mm in
+A, exceeding the 10 mm limit. The plate reaches its V tray.
+Vertical travel accounts for 9.620103 mm in plate coordinates
+at 68.350 s. The corresponding M and E reach 2.667 and 9.017
+mm. All pass the wrist checks. The highest passing load
+stroke has just 0.155 mm of margin on drift. Track accumulated
+sliding, jaw direction and time under load, repeat at a finer
+step and compare pickup depths before changing the pad or
+assigning the episode to pose estimation. These are assisted
+lower-rack trials with a sleeve, saddle and staged upright
+disc. Keep bare wet dishes and varied racks open.

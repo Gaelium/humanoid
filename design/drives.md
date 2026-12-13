@@ -157,3 +157,22 @@ bridge. The modeled margin in the vacuum turn is only
 motions. Test response, heat, cable length, stale reads,
 brownout behavior and clock jitter on the loaded hand before
 free operation. No UART or device was opened for these tests.
+
+### F38e · transfer of the sampled drive
+
+[240 paired starts](../evidence/transfer.md) set two limiting
+conditions. Require the proposed 155 mm wrist to reverse in
+a floor turn with only 0.0597 N m modeled reserve, and avoid
+clipping even in an unloaded valve turn. The latter failed
+six times at the initial timing. Retain F38f's earlier
+free-arm approach. Neither a larger jaw nor a higher wrist
+current limit follows from that result. Peak absolute current
+summed across wrist motors was 9.378 A. Converting this to
+pack current or driver temperature requires PWM, regeneration,
+quiescent loads, wiring drops and a measured duty cycle.
+
+For the next jaw test preserve the 36 N per-side design case.
+A 35.77 N spring peak leaves little allowance for uncertainty.
+Check travel and play with the lower-force laundry stage as
+well. Cross-check any replacement on the wet plate, whose
+drift approaches its limit even when the drive passes.

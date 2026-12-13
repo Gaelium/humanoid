@@ -293,3 +293,18 @@ stick vacuum and Swiffer, and a prepared counter. Wrist
 and jaw reads use separate slots. Keep the 14 selected
 results for F38h. Physical encoder freshness, independent
 motor mismatch and real voltage latency remain open.
+
+### F38e · 2026-12-13 UTC
+
+| Assisted task | M | E | A | Remaining boundary |
+|---|---:|---:|---:|---|
+| Stand stick and two Swiffer floors | 48/48 | 48/48 | 48/48 | User tools, stand-free starts, cleaning and wear |
+| Counter | 8/8 | 8/8 | 8/8 | Soil, spills, loose objects and arbitrary implements |
+| Load | 8/8 | 8/8 | 8/8 | 9.845 mm drift near limit |
+| Unload | 8/8 | 8/8 | 7/8 | Stepped M6 exceeds 10 mm, still placed |
+| Wash | 6/8 | 6/8 | 6/8 | Voltage cap, corrected separately in F38f |
+
+[Shared hardware transfer](../evidence/transfer.md) includes
+the earlier 36 matching controls once. Floors use longer
+motions. Keep serial timing, physical build and held-out
+ordinary home qualification separate.

@@ -837,3 +837,16 @@ this comparison. The closest selected wrist margin is
 wiretime-0048-0843eef2 at 24.707 s. A dedicated render of
 the delayed wrist remains open. Do not substitute the
 [earlier wrist](wristfilm.json) as evidence of latency.
+
+### F38e · 2026-12-13 UTC
+
+[All tasks](transfer.md), [240 paired rows](transfer.csv),
+[task figure](figures/transfer.svg). Rebuild via
+`python -m scripts.transfer_report`. Count 36 previous 4 kHz
+trials once. Retain all 12 interrupted driverack attempts
+outside the 48 finished starts. The vertical component at
+68.350 s comes from driverack-0035-185124e6. Capture the
+10.037 mm crossing alongside its changed pickup. Earlier
+[targetfilm](targetfilm.json) 1 at 69.50 s is a checked
+assisted unload for the camera plan, with a different grip
+history and an earlier wrist.

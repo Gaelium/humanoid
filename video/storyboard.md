@@ -1095,3 +1095,15 @@ slot, with the measured slide register and distance past the
 secondary spring's knee. Add a close-up of the near-2.85 mm
 transition at the stop. Identify CPU Warp and CPU MuJoCo
 separately. Mark the alternate sensor as an assumption.
+
+### F38e · assisted tasks under load
+
+Show 239 passing task scores and 234 passing drive scores
+over 240 starts. Narrate “The wrist ran out of voltage
+on an empty turn. The plate reached the tray and still
+slipped too far.” Overlay the actual first crossing at
+68.280 s on the pending driverack 35 recording. Pair it
+with the changed pickup at matched plate heights. Frame
+check of targetfilm 1 at 69.50 s shows the full unload and
+a 1.19 mm release with no pad contact. This is an earlier
+28 mm setup for framing only.
