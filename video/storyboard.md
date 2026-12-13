@@ -1376,3 +1376,14 @@ Narration — “Nearly the same motor movement opens the hand
 by different amounts. Some travel goes into unloading
 the spring. The delayed release leaves the button pressed.”
 Still need the paired switch close-ups with the same clock.
+
+### F36o–q · isolating a mesh change
+
+Fix the camera and hand above a marked distance from a
+free edge. Superimpose the simulated triangles, flip their
+diagonals and retain the same scale, material point and
+hand pose. Plot grip travel for 81 and 91 mm under each
+phase and keep any lost patch blank. Repeat the 86 mm
+miss on the finer mesh. Then compare the two springs in
+a seated test and on free cloth with both jaw clock slots.
+Label demonstration only, bare table and known state.

@@ -43,7 +43,7 @@ class Sheet:
 
 
 def rectangle(shape,size,diagonal="alternate"):
-    """Row-major. Coordinates increase along each material axis."""
+    """Row-major. Shifted flips both diagonals of the alternating pattern."""
     nx,ny=shape
     l,w=size
     if min(nx,ny)<2 or min(l,w)<=0:
@@ -55,9 +55,10 @@ def rectangle(shape,size,diagonal="alternate"):
     for i in range(nx-1):
         for j in range(ny-1):
             k=i*ny+j
-            if diagonal=="forward" or (diagonal=="alternate" and (i+j)%2==0):
+            if (diagonal=="forward" or
+                (diagonal in ("alternate","shifted") and (i+j)%2==int(diagonal=="shifted"))):
                 faces.extend([(k,k+ny,k+ny+1),(k,k+ny+1,k+1)])
-            elif diagonal in ("alternate","reverse"):
+            elif diagonal in ("alternate","shifted","reverse"):
                 faces.extend([(k,k+ny,k+1),(k+ny,k+ny+1,k+1)])
             else:
                 raise ValueError("Unknown diagonal")

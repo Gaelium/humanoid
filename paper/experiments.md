@@ -6258,3 +6258,72 @@ face as an alternative and review cloth performance for
 any change. Show support and drift at the start and end
 of carry. This screen cannot establish wet friction,
 retention of actual dishware or safe operation.
+
+### F36o · 2026-12-13 UTC · phase of the triangle diagonals
+
+In F36f the 81 and 101 mm insets have under 0.2 mm reported
+travel, while 91 and 111 have over 11 mm in every case.
+Missed single-sheet lifts occur at 66 and 86 mm but none at
+56 and 76. The mesh repeats its diagonal pattern every
+20 mm. Test the effect of changing the discrete triangulation
+at the exact same physical point. Keep vertex locations,
+size, total mass, free edges, hand motion, distribution of
+pressure points, clock, hardware, layer alignment and surface
+unchanged. Reverse all alternating diagonals. This changes
+connectivity, quadrature weights, individual lumped masses,
+contact stencils, hinge directions and strain sampling
+together. It cannot distinguish those mechanisms by itself.
+
+Run the M1 22 mm opening with one and two sheets at 56,
+61, 66, 71, 76, 81, 86, 91, 101 and 111 mm for both phases,
+40 new 48 kHz attempts. Repeat F36e/f controls at the same
+mesh with observer-only first triangle and material tracking.
+Require exact agreement for the common measurements, events
+and geometry hashes. Keep solver stops. Compare pre-lift
+ridge, dwell, mass, flags, initial patch, legacy displacement,
+common material sites, lower drift and release. At a position
+with no patch report missing drift. Keep a zero mass miss.
+The 2 mm agreement criterion applies to paired nonempty
+legacy patches as in F36d. Report per-sheet paired differences
+and the effect on the 20 mm contrast between 81/101 and
+91/111. Keep candidates blocked for physical transfer if the
+decision changes or drift disagrees. Plot both phases at
+identical positions. No motion or article selection from
+this study.
+
+### F36p · 2026-12-13 UTC · four starts on two pitches and both phases
+
+Keep the F36o single layer at 76, 81, 86 and 91 mm for
+the lowest and highest drift groups, a shorter free edge
+and the lost grip. At a single 96 kHz step compare each
+triangulation on 10 mm order two, 10 mm order four and
+5 mm order two, 24 attempts. Compare to F36o for the
+10 mm rate change. Report the same gates, pressure and
+motion extrema. Use patches initialized at the same
+material coordinates and common sites as secondary
+measurements. Hold a position unless the grip is valid
+on both meshes and both phase choices, passes every gate,
+the change in lifted fraction stays within two points,
+slide stays within 2 mm, and peak grip and support force
+change by at most 20 percent between matched phases,
+steps and grids. Retain original numerical and task
+flags separately. Further test material parameters,
+orientation and free shape before crediting a grasp.
+
+### F36q · 2026-12-13 UTC · Early across native and Warp CUDA
+
+Test all 48 F36m CPU stops with the same Warp kernels
+on CUDA and the same native integrator. Keep contact
+commands, acquisition clock, 100 µm output scale and
+the original shifts. Check all F36m limits and report
+paired discrepancies from the CPU and F36l Middle.
+Carry Early into the 16 Middle lifts in F36l. Keep the
+21 mm/s opening for cloth. Use exactly the same mesh,
+pressure, mass, motion, servo slots and drive commands
+as that comparison. These 16 tests do not add repeats
+to the Staged or Middle denominators. Apply the F36l
+grip and stop requirements unchanged. Plot retained
+mass, force and displacement against the other springs,
+including all failed starts. Keep all claims limited to
+the ideal drive and guide until a physical spring and
+load sensor are qualified.
