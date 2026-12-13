@@ -6369,3 +6369,60 @@ contact and friction under the same slow lift. Do not
 retime the score or accept a later pinch. Plot the gap
 at common physical times beside the observed lift and
 peak speed.
+
+### F36s · 2026-12-13 UTC · repeatable center stack
+
+The original 36 mm center start in F36i passes on both
+motors at 48 kHz and fails direct at 43.39 mm/s. The two
+powered versions show ≤7.22 mm patch drift and ≤0.29 mm
+center displacement. These are two initially separate flat
+160 × 280 mm pieces on a bare plane, 190 mm between centers.
+They have neither been folded nor separated from a pile.
+
+Reuse the exact F36i motor inputs at indices 19 and 20.
+Run the Staged drive on the original local clock at 96 kHz
+with 10 mm order two and four and 5 mm order two. Then use
+the shared three-bus clock on Staged and on Early, each at
+the original setting and all three of the finer combinations.
+This is 22 new powered attempts. Preserve the wrist motion,
+material, preload, support, torque limits, complete stack
+score and all F31b agreement criteria. Include the F36b
+drive gates and require ≤36 mm/s for the motor and slide
+as additional reserve before transfer. Report changes per
+motor separately for clock, spring, rate, pressure and
+mesh. Plot minimum floor clearance, overlap and patch travel
+with speed and invalid geometry flags. Hold the result if
+any paired comparison disagrees. Even agreement would need
+a variation screen and finite arm tracking test.
+
+Capture new recordings for twohands 18, 19 and 20 through
+retreat at 20 Hz with the side contact view, full path,
+both forces and lower piece offset. Check trace digests
+and measurements along with outcomes and all events. Keep
+every repeat distinct from the scored set and mark any
+differences. Preserve the direct speed failure.
+
+### F38q · 2026-12-13 UTC · release on the other motor
+
+The 8 kHz E start 196 under Early 24 has 1.609362 mm
+post-handoff travel in F38n, a miss against the 1.60 mm
+reserve. The same ordinal at 4 kHz has 1.515636 mm.
+Do not change either clearance or guard. Complete the
+whole regression before selecting any follow-up speed.
+
+Trace E commands 196–199 including both motors and both
+faces at the two rates under Early 24, 25 and 26 mm/s.
+Keep 25 ms command lag, the same actuator and clock
+limits and every F38m gate. This is 24 traces with eight
+observer-only controls. Verify exact agreement after
+removing only the trace, then compare onset, shaft, rack,
+center displacement, residual spring reaction and button
+at the guard. Plot the paired grid shifts. Test all new
+ordinary and reserve flags including peak axis speeds.
+A fully passing F38q setting must leave at least 0.10 mm
+extra room below 1.60 mm on these four E starts and use
+at most 36 mm/s on both shafts and slides. Choose the
+slower qualifying new speed and repeat F38n on all 192
+cases. Otherwise investigate command onset and regulator
+timing. Keep F38n as its own failure. No controller or
+hardware claim from simulated release timing.

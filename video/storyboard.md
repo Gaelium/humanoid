@@ -1409,3 +1409,20 @@ The accompanying historical spread at 8.25 s of facefilm
 0 has two crossing fingers and 14.01 mm pickup drift.
 Use it only for the round-finger failure. The 61–66 mm
 stepped comparison still needs paired footage.
+
+### F36s · center transfer
+
+Frame both free articles and the near hand from the
+initial descent through 14.78 s. Show center crossing,
+the minimum height during transport, placement and release.
+Cut together aligned views of twohands 18–20 with the
+peak slide speed and recorded outcome on each. The two
+articles begin separate and flat. Keep the stack label
+distinct from folding completed garments.
+
+### F38q · the outlying release
+
+Mark E 196 on both grids, using the full M1 pad. Compare
+actual motion at the guard alongside E 199. Keep the new
+1.60 mm miss visible even if a new speed clears it. Show
+the maximum across all seeds separately.
