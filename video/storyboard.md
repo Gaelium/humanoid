@@ -1545,3 +1545,11 @@ Mark tolerance assumptions and the incompatible gauge. A
 dry print test without pins under load is the missing shot.
 Show any jam and the as-built dimensions before working
 with a spring.
+
+F39m has two usable inserts. Start with the gap in the
+[strip section](../evidence/figures/strip.svg), then hold
+on the [gold cells](../evidence/figures/follower.svg).
+Read 15 µm as an assumed part allowance. The secondary
+contact on its own permits more. Show the intended cap
+lift of 0.15 mm on the reject piece separately from the
+unmeasured spring seat. Keep this labeled CAD.

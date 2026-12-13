@@ -1670,3 +1670,25 @@ soft room 89.735 GB. Drive free 305.086 GB. .local 9.506 GB,
 .venv 0.456 GB, evidence 0.220 GB, Git 0.060 GB. No cleanup.
 Reserve 0.250 GB for local CAD and 2.051 GB for eight GPU
 cases.
+
+### 2026-12-13 UTC · F39m · check loose parts before the drive
+
+[18/180 track envelopes](evidence/follower.md) clear the
+geometric checks. Four pairs survive ±15 µm, none survive
+±25 µm. Keep the 1.50 × 4.80 × 5.18 mm trial block in the
+[passive kit](hardware/cad/strip.md). No physical print or
+load qualification. On the two selected tracks check ±45 µm
+seat errors and measure the onset of force before a complete
+hand. The wet plate still moves too far on one of the 64
+Early rack routes. Shorter tips, vacuum unloading and GPU
+cloth drops continue. No change to the assisted baselines.
+
+25,340 indexed attempts. 326 CPU and 29 isolated tests passed.
+Eight STEP and STL parts rebuilt, 36 sampled poses plus controls
+checked, A4 drawing and tolerance figure reviewed. Rechecked
+facefilm 1 at 8.50 s against trace and hash. Two crossings and
+8.56 mm pickup drift. Actual and peak 10.272 GB, projected
+12.429 GB. Normal room 69.728 GB, soft room 89.728 GB. Drive
+free 305.075 GB. .local 9.508 GB, .venv 0.456 GB, evidence
+0.223 GB and Git 0.061 GB. No cleanup. Allow 0.053 GB for
+the seat screen and 2.051 GB for the next cloth batch.

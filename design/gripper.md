@@ -638,3 +638,9 @@ left sites on the 5 mm comparison lattice. Test contact
 sampling and mesh phase as separate causes. Do not discard
 the old 12 mm threshold or use an apparent two-layer
 success as evidence of a controlled grasp on a garment.
+
+An unloaded slide can tip even at nominal dimensions.
+[Two longer followers](../evidence/follower.md) share
+one block size. Measure both with the passive coupon,
+including motion in both directions, before relying on
+the spring model for a low-force cloth pinch.

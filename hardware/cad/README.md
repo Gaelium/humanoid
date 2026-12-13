@@ -48,3 +48,11 @@ Keep-outs are present only in the assembly. They include the servos, horn and sc
 6. Check a full slow hand sweep with no spring load. Verify there is no contact at the web, end seals, tab, rack and motor corners throughout the common ±3.5 mm float. Stop on binding, worn edges, lift-off or a lost retainer. Record actual end margins and reversal error before planning any load test.
 
 The [access test](access.py) uses 35 clear tool cylinders against parts present at those steps. It omits the screw bodies, installers' hands and several retaining features. [Results and open checks](../../evidence/fit.md) include the assembly failures, tolerance and mass limits. [Hand cost](../hand-cost.md) supersedes the original jaw allowance for this study.
+
+## F39m · a smaller fit test
+
+Start with the [passive strip](strip.md) before making a drum. Its
+[dimensioned drawing](../../evidence/figures/strip.svg) compares the
+old shoe shape and the longer one at the earlier spring engagement.
+The four channels are a separate test. The original F39f assembly and
+record remain unchanged.

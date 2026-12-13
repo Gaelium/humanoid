@@ -308,3 +308,16 @@ a local load path, a smaller approach velocity and force
 margin before choosing a clutch. Bench measurement needs
 support under the object, both directions and eccentric
 pad load. The modeled forces give no human exposure limit.
+
+### F39m · follower orientation
+
+A 1 × 4.8 × 4.88 mm shoe can turn in the 5.30 mm closed
+depth. A 1.5 × 4.8 × 5.18 mm shoe stops the two planar turns
+with 70 and 90 µm minimum total sliding gaps at the selected
+±15 µm part allowance. Use the 1.80 and 2.15 mm inner lips
+in the next Early geometry. [Screen](../evidence/follower.md)
+and [free fit kit](../hardware/cad/strip.md). The spring
+seat mismatch still reaches ±45 µm along the track. Treat
+the shoulder engagement and the beginning of transmitted
+force as two measurements. Preserve the original fit CAD
+and postpone any powered build.

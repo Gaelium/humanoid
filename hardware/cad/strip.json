@@ -1,0 +1,829 @@
+{
+  "cadquery": "2.6.1",
+  "checks": [
+    {
+      "channel": {
+        "center": 6.0,
+        "end": 15.043649934525028,
+        "free": 12.5,
+        "head": 1.5436499345250294,
+        "id": "follower-0006-76357007",
+        "inner": 1.8,
+        "label": "A",
+        "length": 4.88,
+        "outer": 1.7,
+        "radius": 14.55,
+        "solid": 4.6,
+        "thickness": 1.0,
+        "track": 0
+      },
+      "depth_control_mm3": {
+        "depth_flush": 0,
+        "depth_reject": 2.1,
+        "depth_short": 0
+      },
+      "poses": [
+        {
+          "checked": 9,
+          "pin_mm": [
+            -3.9510079327114425,
+            5.453286625490863
+          ],
+          "radians": -0.275,
+          "shoe_mm": [
+            -5.951007932711443,
+            2.043649934525029
+          ]
+        },
+        {
+          "checked": 9,
+          "pin_mm": [
+            -3.8809424038224933,
+            5.4728665421237075
+          ],
+          "radians": -0.27,
+          "shoe_mm": [
+            -5.880942403822493,
+            2.043649934525029
+          ]
+        },
+        {
+          "checked": 9,
+          "pin_mm": [
+            -1.7345897158023125,
+            5.896234752274824
+          ],
+          "radians": -0.1195,
+          "shoe_mm": [
+            -3.7345897158023122,
+            2.043649934525029
+          ]
+        },
+        {
+          "checked": 9,
+          "pin_mm": [
+            -0.043649934525029466,
+            5.999934525049106
+          ],
+          "radians": -0.003,
+          "shoe_mm": [
+            -2.043649934525029,
+            2.043649934525029
+          ]
+        },
+        {
+          "checked": 9,
+          "pin_mm": [
+            0.0,
+            6.0
+          ],
+          "radians": 0.0,
+          "shoe_mm": [
+            -2.043649934525029,
+            2.043649934525029
+          ]
+        },
+        {
+          "checked": 9,
+          "pin_mm": [
+            0.043649934525029466,
+            5.999934525049106
+          ],
+          "radians": 0.003,
+          "shoe_mm": [
+            -2.043649934525029,
+            2.043649934525029
+          ]
+        },
+        {
+          "checked": 9,
+          "pin_mm": [
+            1.7345897158023125,
+            5.896234752274824
+          ],
+          "radians": 0.1195,
+          "shoe_mm": [
+            -2.043649934525029,
+            3.7345897158023122
+          ]
+        },
+        {
+          "checked": 9,
+          "pin_mm": [
+            3.8809424038224933,
+            5.4728665421237075
+          ],
+          "radians": 0.27,
+          "shoe_mm": [
+            -2.043649934525029,
+            5.880942403822493
+          ]
+        },
+        {
+          "checked": 9,
+          "pin_mm": [
+            3.9510079327114425,
+            5.453286625490863
+          ],
+          "radians": 0.275,
+          "shoe_mm": [
+            -2.043649934525029,
+            5.951007932711443
+          ]
+        }
+      ],
+      "width_control_mm3": 1.1475,
+      "witnesses_mm3": [
+        0,
+        0.204,
+        0,
+        0.204
+      ]
+    },
+    {
+      "channel": {
+        "center": 16.0,
+        "end": 15.543649934525028,
+        "free": 12.5,
+        "head": 1.5436499345250294,
+        "id": "follower-0081-bced0f9b",
+        "inner": 1.8,
+        "label": "B",
+        "length": 5.18,
+        "outer": 1.7,
+        "radius": 14.55,
+        "solid": 4.6,
+        "thickness": 1.5,
+        "track": 0
+      },
+      "depth_control_mm3": {
+        "depth_flush": 0,
+        "depth_reject": 2.1,
+        "depth_short": 0
+      },
+      "poses": [
+        {
+          "checked": 9,
+          "pin_mm": [
+            -3.9510079327114425,
+            15.453286625490863
+          ],
+          "radians": -0.275,
+          "shoe_mm": [
+            -6.201007932711443,
+            2.293649934525029
+          ]
+        },
+        {
+          "checked": 9,
+          "pin_mm": [
+            -3.8809424038224933,
+            15.472866542123707
+          ],
+          "radians": -0.27,
+          "shoe_mm": [
+            -6.130942403822493,
+            2.293649934525029
+          ]
+        },
+        {
+          "checked": 9,
+          "pin_mm": [
+            -1.7345897158023125,
+            15.896234752274825
+          ],
+          "radians": -0.1195,
+          "shoe_mm": [
+            -3.9845897158023122,
+            2.293649934525029
+          ]
+        },
+        {
+          "checked": 9,
+          "pin_mm": [
+            -0.043649934525029466,
+            15.999934525049106
+          ],
+          "radians": -0.003,
+          "shoe_mm": [
+            -2.293649934525029,
+            2.293649934525029
+          ]
+        },
+        {
+          "checked": 9,
+          "pin_mm": [
+            0.0,
+            16.0
+          ],
+          "radians": 0.0,
+          "shoe_mm": [
+            -2.293649934525029,
+            2.293649934525029
+          ]
+        },
+        {
+          "checked": 9,
+          "pin_mm": [
+            0.043649934525029466,
+            15.999934525049106
+          ],
+          "radians": 0.003,
+          "shoe_mm": [
+            -2.293649934525029,
+            2.293649934525029
+          ]
+        },
+        {
+          "checked": 9,
+          "pin_mm": [
+            1.7345897158023125,
+            15.896234752274825
+          ],
+          "radians": 0.1195,
+          "shoe_mm": [
+            -2.293649934525029,
+            3.9845897158023122
+          ]
+        },
+        {
+          "checked": 9,
+          "pin_mm": [
+            3.8809424038224933,
+            15.472866542123707
+          ],
+          "radians": 0.27,
+          "shoe_mm": [
+            -2.293649934525029,
+            6.130942403822493
+          ]
+        },
+        {
+          "checked": 9,
+          "pin_mm": [
+            3.9510079327114425,
+            15.453286625490863
+          ],
+          "radians": 0.275,
+          "shoe_mm": [
+            -2.293649934525029,
+            6.201007932711443
+          ]
+        }
+      ],
+      "width_control_mm3": 1.1475,
+      "witnesses_mm3": [
+        0,
+        0.204,
+        0,
+        0.204
+      ]
+    },
+    {
+      "channel": {
+        "center": 26.0,
+        "end": 12.63396260569494,
+        "free": 8.0,
+        "head": 3.633962605694941,
+        "id": "follower-0101-6e100b04",
+        "inner": 2.25,
+        "label": "C",
+        "length": 4.88,
+        "outer": 1.7,
+        "radius": 17.9,
+        "solid": 4.95,
+        "thickness": 1.0,
+        "track": 1
+      },
+      "depth_control_mm3": {
+        "depth_flush": 0,
+        "depth_reject": 2.1,
+        "depth_short": 0
+      },
+      "poses": [
+        {
+          "checked": 9,
+          "pin_mm": [
+            -4.86069017151442,
+            25.32741103754546
+          ],
+          "radians": -0.275,
+          "shoe_mm": [
+            -6.86069017151442,
+            4.133962605694941
+          ]
+        },
+        {
+          "checked": 9,
+          "pin_mm": [
+            -4.7744927167300775,
+            25.351499044949442
+          ],
+          "radians": -0.27,
+          "shoe_mm": [
+            -6.7744927167300775,
+            4.133962605694941
+          ]
+        },
+        {
+          "checked": 9,
+          "pin_mm": [
+            -2.133962605694941,
+            25.872343784585524
+          ],
+          "radians": -0.1195,
+          "shoe_mm": [
+            -4.133962605694941,
+            4.133962605694941
+          ]
+        },
+        {
+          "checked": 9,
+          "pin_mm": [
+            -0.05369991945003624,
+            25.999919450060414
+          ],
+          "radians": -0.003,
+          "shoe_mm": [
+            -4.133962605694941,
+            4.133962605694941
+          ]
+        },
+        {
+          "checked": 9,
+          "pin_mm": [
+            0.0,
+            26.0
+          ],
+          "radians": 0.0,
+          "shoe_mm": [
+            -4.133962605694941,
+            4.133962605694941
+          ]
+        },
+        {
+          "checked": 9,
+          "pin_mm": [
+            0.05369991945003624,
+            25.999919450060414
+          ],
+          "radians": 0.003,
+          "shoe_mm": [
+            -4.133962605694941,
+            4.133962605694941
+          ]
+        },
+        {
+          "checked": 9,
+          "pin_mm": [
+            2.133962605694941,
+            25.872343784585524
+          ],
+          "radians": 0.1195,
+          "shoe_mm": [
+            -4.133962605694941,
+            4.133962605694941
+          ]
+        },
+        {
+          "checked": 9,
+          "pin_mm": [
+            4.7744927167300775,
+            25.351499044949442
+          ],
+          "radians": 0.27,
+          "shoe_mm": [
+            -4.133962605694941,
+            6.7744927167300775
+          ]
+        },
+        {
+          "checked": 9,
+          "pin_mm": [
+            4.86069017151442,
+            25.32741103754546
+          ],
+          "radians": 0.275,
+          "shoe_mm": [
+            -4.133962605694941,
+            6.86069017151442
+          ]
+        }
+      ],
+      "width_control_mm3": 1.1475,
+      "witnesses_mm3": [
+        0,
+        0.204,
+        0,
+        0.204
+      ]
+    },
+    {
+      "channel": {
+        "center": 36.0,
+        "end": 13.13396260569494,
+        "free": 8.0,
+        "head": 3.633962605694941,
+        "id": "follower-0171-0640c8b7",
+        "inner": 2.15,
+        "label": "D",
+        "length": 5.18,
+        "outer": 1.7,
+        "radius": 17.9,
+        "solid": 4.95,
+        "thickness": 1.5,
+        "track": 1
+      },
+      "depth_control_mm3": {
+        "depth_flush": 0,
+        "depth_reject": 2.1,
+        "depth_short": 0
+      },
+      "poses": [
+        {
+          "checked": 9,
+          "pin_mm": [
+            -4.86069017151442,
+            35.32741103754546
+          ],
+          "radians": -0.275,
+          "shoe_mm": [
+            -7.11069017151442,
+            4.383962605694941
+          ]
+        },
+        {
+          "checked": 9,
+          "pin_mm": [
+            -4.7744927167300775,
+            35.35149904494944
+          ],
+          "radians": -0.27,
+          "shoe_mm": [
+            -7.0244927167300775,
+            4.383962605694941
+          ]
+        },
+        {
+          "checked": 9,
+          "pin_mm": [
+            -2.133962605694941,
+            35.872343784585524
+          ],
+          "radians": -0.1195,
+          "shoe_mm": [
+            -4.383962605694941,
+            4.383962605694941
+          ]
+        },
+        {
+          "checked": 9,
+          "pin_mm": [
+            -0.05369991945003624,
+            35.99991945006041
+          ],
+          "radians": -0.003,
+          "shoe_mm": [
+            -4.383962605694941,
+            4.383962605694941
+          ]
+        },
+        {
+          "checked": 9,
+          "pin_mm": [
+            0.0,
+            36.0
+          ],
+          "radians": 0.0,
+          "shoe_mm": [
+            -4.383962605694941,
+            4.383962605694941
+          ]
+        },
+        {
+          "checked": 9,
+          "pin_mm": [
+            0.05369991945003624,
+            35.99991945006041
+          ],
+          "radians": 0.003,
+          "shoe_mm": [
+            -4.383962605694941,
+            4.383962605694941
+          ]
+        },
+        {
+          "checked": 9,
+          "pin_mm": [
+            2.133962605694941,
+            35.872343784585524
+          ],
+          "radians": 0.1195,
+          "shoe_mm": [
+            -4.383962605694941,
+            4.383962605694941
+          ]
+        },
+        {
+          "checked": 9,
+          "pin_mm": [
+            4.7744927167300775,
+            35.35149904494944
+          ],
+          "radians": 0.27,
+          "shoe_mm": [
+            -4.383962605694941,
+            7.0244927167300775
+          ]
+        },
+        {
+          "checked": 9,
+          "pin_mm": [
+            4.86069017151442,
+            35.32741103754546
+          ],
+          "radians": 0.275,
+          "shoe_mm": [
+            -4.383962605694941,
+            7.11069017151442
+          ]
+        }
+      ],
+      "width_control_mm3": 1.1475,
+      "witnesses_mm3": [
+        0,
+        0.204,
+        0,
+        0.204
+      ]
+    }
+  ],
+  "command": ".local/cad/bin/python -m hardware.cad.follower",
+  "inputs": {
+    "hardware/cad/follower.py": "ef058c4e442eadf66144b29a6558500655e2e8144c7dee54e93d7a60497f33a0",
+    "hardware/cad/inspect_fit.py": "a19e36bc0da8f7b8e91fc8ecddd95fcbe96ce4d9e58e53dea62bef30e3c8c1bc",
+    "hardware/cad/stl_check.py": "2a46fdc71695a797ce5309fa30c1cd61bfd5c19fa58c38b6bfd50e4e5fc39974",
+    "hardware/cad/strip_spec.py": "eae03c96caa21b027c0a632e13327635d4560c80a3a59262b4fc889679dbbff0",
+    "robot/follower_fit.py": "7b298593aaa48d7398d61a9ca1b3bd1b2a5d698557d3d60def2b0cea73d0a367",
+    "scenes/follower.json": "a1b332fd572bc85a15633d753a75023f87d25b3775e698e86ca91fddb70cad4a",
+    "scripts/follower_trials.py": "b81bc1c096580789908ba26467b142da020cf0a472f366839a3a1f403957063e"
+  },
+  "parts": {
+    "cap": {
+      "bound_error_mm": 0.0,
+      "bounds_mm": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          40.0,
+          42.0,
+          2.0
+        ]
+      ],
+      "euler": 2,
+      "facets": 16,
+      "print_axes": "XYZ",
+      "relative_error": 0.0,
+      "solid_mm3": 3356.0,
+      "step": {
+        "bytes": 19211,
+        "file": ".local/fit/follower/cap.step",
+        "sha256": "6ccb8941148b16daa8c57ec1952c1c401cacec661703a873a7a0445b62f2a498"
+      },
+      "stl": {
+        "bytes": 884,
+        "file": ".local/fit/follower/cap.stl",
+        "sha256": "008d899c0386b47f6c45b189914449445dba349e1c114460b054759b3f248be8"
+      },
+      "vertices": 10,
+      "volume_mm3": 3356.0
+    },
+    "depth_flush": {
+      "bound_error_mm": 0.0,
+      "bounds_mm": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          4.0,
+          3.5,
+          5.3
+        ]
+      ],
+      "euler": 2,
+      "facets": 12,
+      "print_axes": "XYZ",
+      "relative_error": 4e-08,
+      "solid_mm3": 74.2,
+      "step": {
+        "bytes": 15403,
+        "file": ".local/fit/follower/depth_flush.step",
+        "sha256": "0a3c6599e39fb703ad5491c9be1e97441e65983d8c9c88ad9833667d1f2422c6"
+      },
+      "stl": {
+        "bytes": 684,
+        "file": ".local/fit/follower/depth_flush.stl",
+        "sha256": "e37ba1a0275348f73db65813b93870257ed0d7ceb4804264a50f2720c41dbe5d"
+      },
+      "vertices": 8,
+      "volume_mm3": 74.200003
+    },
+    "depth_reject": {
+      "bound_error_mm": 0.0,
+      "bounds_mm": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          4.0,
+          3.5,
+          5.45
+        ]
+      ],
+      "euler": 2,
+      "facets": 12,
+      "print_axes": "XYZ",
+      "relative_error": 4e-08,
+      "solid_mm3": 76.3,
+      "step": {
+        "bytes": 15416,
+        "file": ".local/fit/follower/depth_reject.step",
+        "sha256": "4aebe3983a3d85d2fead7138f28360e0fb2d246d9f7846c9a70bf5f7d756313d"
+      },
+      "stl": {
+        "bytes": 684,
+        "file": ".local/fit/follower/depth_reject.stl",
+        "sha256": "2cf8f70ca8365f6678e33cd5ef9085ac16dffab7f3946beca02d80f785ba8b39"
+      },
+      "vertices": 8,
+      "volume_mm3": 76.299997
+    },
+    "depth_short": {
+      "bound_error_mm": 0.0,
+      "bounds_mm": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          4.0,
+          3.5,
+          5.18
+        ]
+      ],
+      "euler": 2,
+      "facets": 12,
+      "print_axes": "XYZ",
+      "relative_error": 3e-08,
+      "solid_mm3": 72.52,
+      "step": {
+        "bytes": 15416,
+        "file": ".local/fit/follower/depth_short.step",
+        "sha256": "444c490f1298b1d9b6506feb3788c09faa6fe16424e37441923493884987c5c9"
+      },
+      "stl": {
+        "bytes": 684,
+        "file": ".local/fit/follower/depth_short.stl",
+        "sha256": "e383c184566a513737a77e7b18ae7ea2a21c4f344cd9c429316b4373d5d276bc"
+      },
+      "vertices": 8,
+      "volume_mm3": 72.519998
+    },
+    "long_shoe": {
+      "bound_error_mm": 0.0,
+      "bounds_mm": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          5.18,
+          4.8,
+          1.5
+        ]
+      ],
+      "euler": 2,
+      "facets": 12,
+      "print_axes": "ZYX",
+      "relative_error": 0.0,
+      "solid_mm3": 37.296,
+      "step": {
+        "bytes": 15429,
+        "file": ".local/fit/follower/long_shoe.step",
+        "sha256": "1c032eb40e8f547b3a46685137f9eece6f4e5b06b74af1650ce5424dc2f00b29"
+      },
+      "stl": {
+        "bytes": 684,
+        "file": ".local/fit/follower/long_shoe.stl",
+        "sha256": "8e52c1df18d0ff0c007e165a02f775ff928c017b5bb73e94b26c303525435394"
+      },
+      "vertices": 8,
+      "volume_mm3": 37.296
+    },
+    "old_shoe": {
+      "bound_error_mm": 0.0,
+      "bounds_mm": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          4.88,
+          4.8,
+          1.0
+        ]
+      ],
+      "euler": 2,
+      "facets": 12,
+      "print_axes": "ZYX",
+      "relative_error": 4e-08,
+      "solid_mm3": 23.424,
+      "step": {
+        "bytes": 15416,
+        "file": ".local/fit/follower/old_shoe.step",
+        "sha256": "6b571f303bff0de862a65540dc044ec5a5d4b0ada6cb5634790c75121d9ba289"
+      },
+      "stl": {
+        "bytes": 684,
+        "file": ".local/fit/follower/old_shoe.stl",
+        "sha256": "a8c9d6288cf162079d17e59e41ea5ec5f155e0c6b59680d845b166909a4b1a36"
+      },
+      "vertices": 8,
+      "volume_mm3": 23.424001
+    },
+    "strip": {
+      "bound_error_mm": 0.0,
+      "bounds_mm": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          40.0,
+          42.0,
+          7.0
+        ]
+      ],
+      "euler": 2,
+      "facets": 224,
+      "print_axes": "XYZ",
+      "relative_error": 3e-08,
+      "solid_mm3": 8761.98533,
+      "step": {
+        "bytes": 208272,
+        "file": ".local/fit/follower/strip.step",
+        "sha256": "23f3f64e5010e5c411663204b572ba463d83c78e38ac7d19e15b023ce24b89cd"
+      },
+      "stl": {
+        "bytes": 11284,
+        "file": ".local/fit/follower/strip.stl",
+        "sha256": "262f2f82bf913f5c10963993c3efa38571dc87721b7f0f6cf2a27515ebd99051"
+      },
+      "vertices": 114,
+      "volume_mm3": 8761.985041
+    },
+    "wide_reject": {
+      "bound_error_mm": 0.0,
+      "bounds_mm": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          5.18,
+          5.05,
+          1.5
+        ]
+      ],
+      "euler": 2,
+      "facets": 12,
+      "print_axes": "ZYX",
+      "relative_error": 0.0,
+      "solid_mm3": 39.2385,
+      "step": {
+        "bytes": 15442,
+        "file": ".local/fit/follower/wide_reject.step",
+        "sha256": "c88f2f982d79415b4a111206aa9f3af3ff6f601c98b33ba7952bc3b7621747f9"
+      },
+      "stl": {
+        "bytes": 684,
+        "file": ".local/fit/follower/wide_reject.stl",
+        "sha256": "d4dd3c9a3f57d0760369bd359126f803e785d8b62cf8846b788bd813c5d64864"
+      },
+      "vertices": 8,
+      "volume_mm3": 39.2385
+    }
+  }
+}

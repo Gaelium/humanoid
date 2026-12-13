@@ -422,3 +422,9 @@ new slide mass and serial timing. All twelve Middle grid
 pairs disagree on some criterion. [F39k–l](../evidence/shaft_energy.md)
 leave load limitation and holding after an interruption
 open. No actuator, force monitor or overload device qualified.
+
+[F39m](../evidence/follower.md) covers shoe retention in
+each straight channel. Of 54 compatible shape pairs, four
+survive ±15 µm error. Two-axis wedging and force onset
+remain unqualified. Use the [passive strip](../hardware/cad/strip.md)
+for a first physical fit check with no stored energy.

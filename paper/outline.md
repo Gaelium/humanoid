@@ -1064,3 +1064,11 @@ rules select disjoint left-pad material sets even when
 compared on the same reference lattice. Near-grip motion
 can exceed drift at initially loaded sites by more than
 10 mm. Retain both tests and withhold transfer claims.
+
+[Follower orientation](../evidence/follower.md) is a
+necessary hardware check independent of the servo model.
+A shared longer shoe blocks two planar turns at ±15 µm
+assumed part error. The 45 µm free-length mismatch still
+exceeds the nominal primary take-up allowance. Compare
+true force onset and sustained response separately before
+interpreting the bench strip.

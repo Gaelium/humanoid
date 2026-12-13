@@ -1091,3 +1091,13 @@ patchcloth observations. Midcloth 4 and 5 are the changed
 acquisition. Midcloth 7, 18 and 27 test the stepped two-layer
 grip on three grids. The earlier rackfilm 4 at 3.20 s shows
 a different slide mass and clock. No current close-up yet.
+
+### F39m · retained sliding contacts
+
+[Results](follower.md), [180 rows](follower.csv),
+[tolerance plot](figures/follower.svg), [dimensioned strip](figures/strip.svg),
+[CAD measurements](../hardware/cad/strip.json) and
+[kit instructions](../hardware/cad/strip.md). Records 81 and 171
+are the selected primary and secondary contacts. Compare
+records 6 and 101 with the earlier block shape. No physical
+measurement. The checked archive and CAD binaries stay local.

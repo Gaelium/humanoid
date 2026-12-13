@@ -22,6 +22,14 @@ def verify(media=False, tracked=False):
         from hardware.cad.audit import check as check_cold_fit
         for name in check_cold_fit()["sha256"]:
             assert included(ROOT/name)
+    strip=ROOT/"hardware/cad/strip.json"
+    if strip.exists() and included(strip):
+        from hardware.cad.strip_audit import check as check_strip
+        for name in check_strip(local=media)["inputs"]:
+            assert included(ROOT/name)
+        if media:
+            from scripts.strip_kit import verify as verify_kit
+            verify_kit()
     all_rows = {}
     total = 0
     retired={}
@@ -289,6 +297,11 @@ def verify(media=False, tracked=False):
                 rows=report.results(data)
             check_table(name,rows)
             assert (root/(name+".md")).read_text()==report.report(data)
+    if (root/"follower.csv").exists() and included(root/"follower.csv"):
+        from scripts import follower_report
+        fit_data=completed(follower_report.INPUTS)
+        check_table("follower",follower_report.results(fit_data))
+        assert (root/"follower.md").read_text()==follower_report.report(fit_data)
     if (root/"midcloth.csv").exists() and included(root/"midcloth.csv"):
         from scripts import midcloth_report
         cloth=completed(midcloth_report.INPUTS)
