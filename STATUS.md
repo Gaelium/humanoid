@@ -1183,3 +1183,29 @@ three intermediate mesh stops before drawing conclusions.
 .local 8.134 GB, .venv 0.456 GB, evidence 0.130 GB and Git
 0.064 GB. No cleanup. The next twelve patch observations
 reserve 2.051 GB.
+
+## M38d, M26a–b and M37i footage · 2026-12-13 UTC
+
+[Held voltage](evidence/pwm.md) passed 84/84 paired development
+starts. Retain 155 mm, 44/36 yaw, 44/20 pitch, 44/34 roll and
+1.40 stroke time. At the proposed 5 ms clock, least joint
+reserve at 4 kHz is 0.0597 N m. Check the narrow margin with
+actual paired gearing and a timed bus. The larger motor can
+spend 5.58 s above 0.9 A. These are armature estimates only.
+Replaying the 204 remaining transfers with this model.
+
+[Measured cotton](evidence/cotton.md) passed 3/15 movements
+after parameter selection on a separate prefix. Intermediate
+33 × 49 refinements stopped, including both favored settings.
+Classify speed separately and vary only interior initialization
+next. CUDA delivered 23,354 steps/s against 601 CPU on the
+matched wider search. Two [assisted unload films](evidence/targetfilm.json)
+recorded on NVIDIA EGL after two interruptions. Verified both
+plots, release at 69.50 s in both traces and the completed
+retreat with the revised command.
+
+22,495 indexed attempts. 243 CPU and 22 isolated tests passed.
+8.839 GB used and peak, projected 12.995 GB, 71.161 GB normal
+and 91.161 GB soft space remaining. Drive free 306.56 GB.
+.local 8.166 GB, .venv 0.456 GB, evidence 0.134 GB and Git
+0.067 GB. No cleanup. Next face audit reserves 2.051 GB.

@@ -378,3 +378,15 @@ worst drift increase, case 114, and keep a representative
 220 mm plate for the narrowest unload, case 153. Treat the
 minimum 5.389 mm gap as sampled clearance under the original
 drive only. Test varied curved dishes and height estimates.
+
+### F26a–b · cloth used for screening
+
+[Marker transfer](../evidence/cotton.md) improved all three
+common A3 hanger RMS errors relative to the VBD fits, yet
+all three miss at least one absolute or relative gate.
+Fast A2 shaking remains above 42 mm RMS in both setups.
+The 33 × 49 early stops and the failure of every localized
+40 mm bias pull to reach the measurement band rule out using
+these runs to size a grip by millimetres. Check starting
+strain between measured points. Preserve the ordinary-table
+runs on their original material for matched comparisons.

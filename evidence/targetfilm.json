@@ -1,0 +1,38 @@
+[
+  {
+    "file": ".local/clips/targetfilm-0000.mp4",
+    "fps": 20,
+    "frames": 2726,
+    "id": "targetfilm-0000-d95d5bd9",
+    "inspect_s": [
+      69.5
+    ],
+    "outcome": "fail",
+    "renderer": "NVIDIA GeForce RTX 4070 Laptop GPU/PCIe/SSE2",
+    "replay": false,
+    "seconds": 136.3,
+    "sha256": "3df1bd407b3775b512b7941dc6aa24e23889343d7a5bf12a35baecdd233b1963",
+    "slow": 1,
+    "source": "reachrack-0033-5d6e073a",
+    "trace": ".local/clips/targetfilm-0000.csv",
+    "trace_sha256": "11206d600a2b322b1dcb8ae64dd0c1b7b787bab5d96ffd10a7459e04cd4da4e1"
+  },
+  {
+    "file": ".local/clips/targetfilm-0001.mp4",
+    "fps": 20,
+    "frames": 2726,
+    "id": "targetfilm-0001-632529ca",
+    "inspect_s": [
+      69.5
+    ],
+    "outcome": "pass",
+    "renderer": "NVIDIA GeForce RTX 4070 Laptop GPU/PCIe/SSE2",
+    "replay": false,
+    "seconds": 136.3,
+    "sha256": "f2b818880f442d44c6af775a2585deb11c0d43245e5bd3ad9e0836ea55946c10",
+    "slow": 1,
+    "source": "rimtarget-0001-9fdb9d24",
+    "trace": ".local/clips/targetfilm-0001.csv",
+    "trace_sha256": "d0c87a38e0fa5fc196d58d7ff8321d028ea7d39da0e4f3ce85a0cb43e22811b5"
+  }
+]

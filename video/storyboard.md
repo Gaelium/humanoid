@@ -910,3 +910,16 @@ revision. Use a matrix of task and drive checks and overlay
 the worst current proxy and angular margin. Reserve a
 continuous shot for the first failed hardware transfer by
 matched index, or the smallest positive effort reserve.
+
+### F37i recorded and F38d/F26 measured
+
+Use [targetfilm](../evidence/targetfilm.json) 0/1 side by side
+at 1×, 69.50–72.00 s through retreat. The first loses clearance
+without a visible collision. Hold the 1.62 and 5.39 mm running
+bounds. Take shot 1 to 135.00 s for the closed door. Keep the
+assisted and simulated labels. Each film is a continuous NVIDIA
+render with CPU dynamics. The earlier two attempts stopped.
+Use the [5 ms current plot](../evidence/figures/pwm.svg) and
+[cotton marker errors](../evidence/figures/cotton.svg) as
+separate inserts. Never narrate these as hardware readings
+or evidence of measured cloth pressure.

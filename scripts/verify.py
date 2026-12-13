@@ -76,7 +76,9 @@ def verify(media=False, tracked=False):
         if included(shard):
             logged_ids.extend(json.loads(line)["id"] for line in shard.read_text().splitlines())
     assert len(logged_ids)==len(all_rows) and set(logged_ids)==set(all_rows)
-    for revision in {r["revision"] for r in all_rows.values()}:
+    revisions={r["revision"] for r in all_rows.values()}
+    revisions.update(r["graphics"]["revision"] for r in all_rows.values() if "graphics" in r)
+    for revision in revisions:
         subprocess.run(["git", "cat-file", "-e", revision+"^{commit}"], check=True)
     if (root/"floor.csv").exists():
         with (root/"floor.csv").open() as f:
@@ -286,6 +288,16 @@ def verify(media=False, tracked=False):
     if (root/"plant.csv").exists() and included(root/"plant.csv"):
         from scripts.plant_report import results,INPUTS
         check_table("plant",results(completed(INPUTS)))
+    if (root/"pwm.csv").exists() and included(root/"pwm.csv"):
+        from scripts.pwm_report import results,INPUTS
+        check_table("pwm",results(completed(INPUTS)))
+    if (root/"cotton.csv").exists() and included(root/"cotton.csv"):
+        from scripts.cotton_report import results,paired,INPUTS
+        data=completed(INPUTS)
+        pulls,rows=results(data)
+        check_table("biaspull",pulls)
+        check_table("cotton",rows)
+        check_table("cotton_pairs",paired(data))
     if (root/"rim.csv").exists() and included(root/"rim.csv"):
         from scripts.rim_report import results,INPUTS
         rows,pairs=results(completed(INPUTS))

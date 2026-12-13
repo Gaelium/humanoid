@@ -42,6 +42,11 @@ def validate(views,lookup,media=False,batch="loadedfilm"):
         assert item["frames"]==round(item["seconds"]*20)
         assert abs(item["seconds"]-a["metrics"]["duration_s"])<=.051
         assert item["inspect_s"]==list(times)
+        if "graphics" in a:
+            graphics=a["graphics"]
+            assert graphics["samples"]==item["frames"] and graphics["peak_process_mib"]>0
+            assert "NVIDIA" in graphics["renderer"]==item["renderer"]
+            assert graphics["min_free_mib"]>=1280. and graphics["peak_temperature_c"]<85
         if media:
             for k,tag in (("file","sha256"),("trace","trace_sha256")):
                 assert hash_file(ROOT/item[k])==item[tag]

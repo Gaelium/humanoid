@@ -1,0 +1,57 @@
+{
+  "batch": "hangbase",
+  "code_sha256": "4b3c0fa2aa9416d380944ac9e8eddf31b3215b6223ddae868d36cb00caa7ffb1",
+  "environment": {
+    "lock": "07bb62f6399509f47c5cc4017c0b88ba29fd0ca89c6fbbd1b8933c1f3abf64fa",
+    "mujoco": "4.1.0",
+    "mujoco-core": "4.1.0",
+    "mujoco-warp": "4.1.0",
+    "newton": "1.9.0",
+    "numpy": "2.2.6",
+    "nvidia-ml-py": "13.620.70",
+    "platform": "x86_64",
+    "python": "3.12.16",
+    "scipy": "1.15.3",
+    "warp-lang": "1.20.1+cu12"
+  },
+  "grid_order": [],
+  "revision": "80ac78ae71e718ad88cc41590691ce7bd8b090c8",
+  "schema": 3,
+  "settings": {
+    "cases": [
+      {
+        "air": 0.0,
+        "bend": 4e-05,
+        "pressure": 0.75
+      }
+    ],
+    "common": {
+      "bend": 4e-05,
+      "damping": 0.35,
+      "density": 0.3046,
+      "design": "belt",
+      "device": "cuda:0",
+      "dt": 4.1666666666666665e-05,
+      "frames": 600,
+      "layer_mu": 0.35,
+      "mesh": [
+        17,
+        25
+      ],
+      "model": "driven_sheet",
+      "modulus": 1800.0,
+      "radius": 0.0015,
+      "refit": 5,
+      "self_collision": true,
+      "size": [
+        0.283,
+        0.4125
+      ],
+      "skin": 0.0025,
+      "stiffness": 50000000.0,
+      "task": "free-hanging",
+      "trial": "cotton_A3_shake_slow_hanger"
+    },
+    "runtime": "accelerated"
+  }
+}

@@ -114,3 +114,21 @@ joint play and real current control before assigning a
 mechanical margin. The direct unloaded test at just one
 speed is insufficient. Test at both vacuum turn and mop
 speed with a load cell on each drive path.
+
+### F38d · feedback clock
+
+[Held PWM](../evidence/pwm.md) reproduced all 12 control
+outcomes at the integration clock. At 5 ms with quantization
+all 36 M/E/A checks passed. The least joint reserve at 4 kHz
+is 0.0597 N m at 23.87 s of the vacuum turn. The greatest
+peak difference after halving the integration step is 0.0702
+N m across the known-state cases. Those occur on different
+trials. Record the actual shaft position, phase delay, voltage
+and current in both directions before relying on this reserve.
+
+Allow for at least 1.805 A at one armature and a modeled
+9.378 A absolute simultaneous sum at 5 ms. Neither predicts
+battery demand. A continuous RMS below 0.9 A can conceal
+bursts over rating. Measure controller cutback, temperature,
+gear settling, mismatch and bus timing with paired motors.
+Keep power available for the other axes and stop circuit.

@@ -246,3 +246,13 @@ motor fits. No contact with the guide. Manual sleeve, V tray,
 initially upright disc and a closed door. No handheld
 cleaning or upper rack here. Recheck the coupled wrist
 changes before carrying these results to another hand.
+
+### F38d and F26a–b · 2026-12-13 UTC
+
+Assisted floor stands only. The [5 ms wrist](../evidence/pwm.md)
+passed 12/12 per mode. This preserves the heel and passive
+support. The [free marker test](../evidence/cotton.md) passed
+3/15 driven movements and beat rigid motion in 12/15. Driving
+the measured corners does not exercise pickup or retention.
+Keep ordinary worktop results separate until grip pressure,
+cloth contact and material response have independent evidence.

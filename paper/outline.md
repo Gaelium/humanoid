@@ -725,3 +725,20 @@ change in measured center correction. Added reach also
 changed the correction after the rack pull. Report the
 2.631 mm worst slip increase beside the minimum gap gain.
 Carry 155 mm to the next revision and retest off-axis dishes.
+
+### F38d and F26a–b · 2026-12-13 UTC
+
+[Voltage loop](../evidence/pwm.md). Show the equivalent
+pair assumption, sample intervals and estimated armature peaks
+beside joint loads. Isolate integration step, quantization
+and outer-loop delay. All 84 assisted starts passed. Report
+the narrowest reserve of 0.0597 N m at the proposed 5 ms
+controller and 4 kHz integration clock.
+
+[Cotton](../evidence/cotton.md). The shell beat the initial
+rigid motion on 12 of 15 new movements, cleared three and
+missed all three common VBD controls despite lower RMS.
+Report the failed intermediate mesh, localized pull error
+and incomplete measured track beside the CUDA comparison.
+No strong self-contact in these transfers. The driven marker
+forces do not qualify an ordinary grip.

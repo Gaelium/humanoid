@@ -766,3 +766,22 @@ The controls include twelve 155 mm holds from stempilot.
 See 153 for the minimum gap, 114 for the largest slip increase.
 The 4 kHz sample is verified against stored witness points.
 The two A repeats are recording for an independent video check.
+
+### F38d, F26a–b and F37i film · 2026-12-13 UTC
+
+[84 voltage comparisons](pwm.md), [data](pwm.csv) and
+[figure](figures/pwm.svg) from `python -m scripts.pwm_report`.
+See pwmsense-0004-ece5714c at 23.87 s for minimum reserve.
+[Cotton fit and transfer](cotton.md), [traction](biaspull.csv),
+[solver runs](cotton.csv), [paired errors](cotton_pairs.csv)
+and [figure](figures/cotton.svg) from `python -m scripts.cotton_report`.
+The comparison includes both inadequate search controls.
+
+[Assisted target footage](targetfilm.json), [starts](configs/targetfilm.json)
+and [attempts](runs/targetfilm.0000.jsonl) from
+`python -m scripts.loaded_views rim inspect`. Two interrupted
+renders retained. Completed targetfilm-0000-d95d5bd9 and
+targetfilm-0001-632529ca reproduce the 24 and 28 mm unloads.
+Release at 69.50 s shows the sampled minimum bound 1.62 vs
+5.39 mm with zero pads touching. Use the denser [record](rim.md)
+for scoring. Both original clips are 136.30 s at 20 fps.

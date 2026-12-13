@@ -1,0 +1,4 @@
+trial,shell,vbd1,vbd2,rigid_mm,shell_mm,vbd1_mm,vbd2_mm
+cotton_A3_shake_fast_hanger,hangtest-0000-1ee36702,motioncheck-0000-02c1c193,motioncheck-0003-02c054e0,51.06028,32.573818,70.447547,67.003818
+cotton_A3_twist_fast_hanger,hangtest-0001-e54903a2,motioncheck-0001-29cf9764,motioncheck-0004-e67e6bbe,26.963414,15.392672,28.248022,26.703777
+cotton_A3_twist_slow_hanger,hangtest-0002-c829f388,motioncheck-0002-d710eb26,motioncheck-0005-aa95eeb1,11.084504,12.60828,17.040269,16.319031
