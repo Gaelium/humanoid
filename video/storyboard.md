@@ -1266,3 +1266,12 @@ back as it seated.” Rechecked targetfilm 1 at 69.50 s
 for the older full-width reference. Both contacts are
 open and recorded peak drift is 1.19 mm. Use the new
 matched footage for the clock comparison.
+
+### F38l and F36m · where the spring travel goes
+
+Show the same returned vacuum with the trigger and the
+two jaw commands. Use the 2.5 ms traces to mark the first
+opening request and travel after 170 ms for the old, long
+and earlier engagement gaps. Show the 1.8 and 2 mm guards
+even when the action looked complete. Distinguish a faster
+command from the same speed with a shorter spring stroke.

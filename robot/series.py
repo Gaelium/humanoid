@@ -41,7 +41,7 @@ class Coupling:
 SPRINGS=dict(stiff=Coupling(40000.,40000.),linear=Coupling(15000.,15000.),
              staged=Coupling(1500.,30000.),damped=Coupling(1500.,30000.,drag=64.),
              long=Coupling(1500.,30000.,dead=.0017),middle=Coupling(2400.,30000.,dead=.0015),
-             firm=Coupling(3000.,30000.))
+             firm=Coupling(3000.,30000.),early=Coupling(2400.,30000.,dead=.00115))
 
 
 @dataclass(frozen=True)

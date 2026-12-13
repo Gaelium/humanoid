@@ -18,6 +18,16 @@ class Knee(unittest.TestCase):
         with self.assertRaises(ValueError):
             Spec("m1","middle",scale_um=50)
 
+    def test_earlier_secondary_contact(self):
+        from scripts.release_return import sticks,stops
+        a,b=SPRINGS["middle"],SPRINGS["early"]
+        for f in (1.07,2.30,-2.30):
+            self.assertEqual(a.travel(f),b.travel(f))
+        self.assertAlmostEqual(b.travel(31.5)*1000,2.153333333)
+        self.assertAlmostEqual(a.travel(31.5)*1000,2.475)
+        self.assertEqual(len(list(stops())),48)
+        self.assertEqual(len(list(sticks())),48)
+
     def test_registered_selection(self):
         results=[]
         for c in sweep():

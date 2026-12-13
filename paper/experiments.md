@@ -5986,3 +5986,53 @@ Use the two views, in-frame drive measurements, real-time
 20 Hz render and trace. Require exact repeated outcomes,
 times and measurements and review the nearest frame at or
 after each lost retention flag plus the end of carry.
+
+### F38l and F36m · 2026-12-13 UTC · late release on the stick
+
+While F38j runs, the first E return at ordinal 184 shows
+1.970 mm late travel against 1.435 mm in the matched F38h
+control. F38j 199 reaches 2.064 mm. Preserve the same 1.8 mm
+all-step and 2.0 mm sampled limits beginning 170 ms after
+the nominal release. Test the hypothesis that the larger
+working deflection delays release. Keep the weak probe and
+spring damping fixed. At 31.5 N an ideal Staged coupling
+extends 2.140 mm and Middle 2.475 mm. Test one earlier
+secondary engagement in Middle at 1.15 mm instead of
+1.50 mm. This gives 2.1533 mm at load while preserving
+light-load stiffness and travel at 1.07 and 2.3 N.
+The hardware implication is a different gap to the
+second follower. Check stock-spring fit separately.
+Also test a command-only change of opening slew from
+21 to 24 mm/s on Middle. At 145 ms net opening the extra
+0.435 mm can cover the predicted deflection difference.
+This is a hypothesis. Do not change the servo clock, lower
+hand dwell, path, trigger threshold or any motion limits.
+
+For F36m run the earlier-engagement law, 100 µm output
+scale, through all eight F36k 8 kHz commands and the
+40 offsets at 48 kHz using Warp CPU and native MuJoCo.
+Measure all existing stop, force, correlation and speed
+gates. Check exact matching against F36k by initial
+command. For F38l use matched cases 183, 187, 191 and
+195, 199, 203 covering two failing stick starts under
+M, E and A with the stepped M6. At 4 and 8 kHz run all
+three spring laws with 21 mm/s opening plus Middle at
+24 mm/s. Carry the F38h shared schedule. Keep the same
+body, hardware inertia and jaw friction. This makes 48
+trials. Observe the first 240 ms of release with the
+existing F34d probe every 2.5 ms. Confirm earlier exact
+scores, events and assets on the two 4 kHz controls
+after removing only the trace. Compare button travel at
+the guard, command onset, change in shaft position, time
+to unload and residual spring deflection with all peak
+motion and safety gates. Plot each release. A candidate
+for expanded testing must pass every case, limit both
+early and late trigger travel to at most 1.60 mm and
+preserve every other gate including the 40 mm/s slider
+speed. Prefer retaining 21 mm/s when the mechanical
+candidate passes this and the stop controls. If neither
+has margin, inspect release timing before any wider
+screen. Even if a candidate passes, retest all chores
+including the high-load and retrieved-tool regressions.
+No material, sensor, price or new-home claim from this
+development set.
