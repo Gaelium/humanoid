@@ -10,8 +10,15 @@ See the [household roadmap](design/roadmap.md), [requirements](design/coverage.m
 [measurement sheet](design/measurements.md), [research outline](paper/outline.md),
 [evidence index](evidence/index.md) and [storyboard](video/storyboard.md).
 
-**Next milestone.** The [general manipulation benchmark](design/household.md)
-compares whole-machine attempts, unfamiliar objects and different homes.
+**Whole-machine benchmark.** The [first 15 rigid actions](evidence/home.md)
+include 11 nominal passes with delayed encoders. In one 53.54 s
+simulation the robot opens a drawer, retrieves a loose block with its
+other hand and reorients a cup. The plate, bowl, spoon and rectangular
+sponge remain failures. The [stage chart](evidence/figures/home.svg)
+shows each outcome. These are development scenes with known targets.
+The [generalization plan](design/household.md) separates unfamiliar
+items, environments and their combination. To replay the uninterrupted
+kitchen case after setup, run `python -m robot.run replay traytip-0002-ebe9bd5d`.
 
 **Current hand** — A [two-stage elastic coupling](design/transmission.md)
 links the motor and paired slides. The 155 mm hand retains

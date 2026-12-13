@@ -8,7 +8,7 @@ from robot.storage import Budget
 from scripts.cloth_report import groups,write_table,sources,style,save,E,plt
 
 INPUTS="homepilot homerevisit homeclock homeexec kitchen trayclear traytip"
-TABLES=("home","homeclock","kitchen")
+TABLES=("home","homeclock","homechain")
 RIGID=INPUTS.split()[:4]
 STAGES={"Dock":{"park","disturb"},"Acquire":{"acquire"},"Carry":{"lift","slip","pair","shared"},
         "End state":{"place","open","stable","reorient","work"},"Release":{"release"}}
@@ -269,7 +269,7 @@ def report(g,tables):
         "It is unsuitable for powered use.","",
         "## Reproduction","",
         "Use [initial conditions and event records](home.csv), [paired clocks](homeclock.csv) "
-        "and [continuous stages](kitchen.csv). Source IDs and exact replay commands are in the run shards. "
+        "and [continuous stages](homechain.csv). Source IDs and exact replay commands are in the run shards. "
         "From the repository root with the pinned CPU environment active, run the following.","",
         "```sh",f"python -m robot.run replay {z[2]['id']}", "python -m scripts.home_report",
         "python -m unittest discover -s tests -p test_home.py","```","",

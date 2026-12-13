@@ -1058,3 +1058,14 @@ handle. Repeat both mark errors with exact reference motion,
 execution and synthetic registration. Do not transfer these
 results to the seated extension. This check uses the preceding
 rigid assembly and fixed housing.
+
+## G1 · whole-robot checks before another part change
+
+The [rigid task comparison](../evidence/home.md) gives the
+current mechanism a control role. Realistic clearance around
+the complete wrist changed drawer retrieval and handoff.
+Avoid reducing finger thickness to fix a wrist or path problem.
+The failures warrant a passive comparison on the straight
+spoon, rounded flare and flat fabric. Check the same parts on
+a graspable cup and tool handle for regressions. A successful
+grasp on a prepared fixture remains assisted.

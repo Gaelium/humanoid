@@ -76,3 +76,24 @@ over target. Do not add another mechanism without an estimated system
 price and measured gain in non-assisted tasks or reduction in risk.
 Keep the [dry fit kit](../hardware/seat.md) separate from the earlier prototype
 priority. No powered or wet trials and no purchases are authorized.
+
+## First integrated decision
+
+[G1a–f](../evidence/home.md) exercises the complete robot on
+15 rigid actions. Ceiling, rail and inter-arm interference changed
+the result even when the hand could hold the object. Retain
+full collision shapes in position selection. Move unused arms out
+of the way, preserve hand separation during rotation, then test
+how often those approaches fit new homes. Check base standoff
+and height before concluding that links need to be longer.
+The 11 nominal E passes include no estimate of generalization.
+
+Keep the current broad hand for controls. A spoon escapes the
+rounded contacts, opposed cases interfere on a bowl and a
+plate escapes during rotation. A narrower complementary contact
+or a passive edge support deserves a low-cost comparison against
+the shared geometry. The pressure-controlled brush succeeds
+while the rigid sponge misses its loaded distance. Preserve
+the ordinary brush and other readily available cleaning tools
+as a design option. All of these comparisons used the current
+cost scenario with no newly costed wrist mechanism.

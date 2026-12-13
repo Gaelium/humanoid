@@ -1427,3 +1427,17 @@ goal misses at negative offset. F40p targets that family.
 G1 registration · See [whole-machine criteria](../design/household.md).
 No transfer result yet. Preserve detailed experimental controls
 and distinguish component, guided and full-machine attempts.
+
+[G1a–f · integrated rigid manipulation](home.md) ·
+[Stage chart](figures/home.svg), [69 isolated actions](home.csv),
+[15 rate pairs](homeclock.csv), [12 continuous sequences](homechain.csv).
+One complete mobile dual arm. Eleven nominal tasks pass at both
+rates and with encoder control. Bowl, plate, spoon and rectangular
+sponge fail. Three full-sequence grasp heights tried. The last
+four runs pass with no resets. The geometry of the next home,
+perception and physical transfer remain open.
+
+[All fifteen encoder takes](homefilm.json) · 5,104 original
+frames with full synchronized traces and display rate. The reserved
+[kitchen study](kitchen.csv) and new [sequence stages](homechain.csv)
+are separate. The clips and full time series remain local.

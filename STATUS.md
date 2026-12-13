@@ -2416,3 +2416,47 @@ study. Defer further pressure refinement. The outstanding issue
 is whether such an alternative changes the machine's useful tasks.
 Prioritize floor access, independent rigid object handling, ordinary
 fabric contact, recovery and unseen layout transfer now.
+
+## 2026-12-13 UTC · G1a–f, whole-machine development
+
+Use [G1 results](evidence/home.md) and the [stage chart](evidence/figures/home.svg)
+for the current decision. The same 155 mm hands open, release and
+retreat normally on the successful tests. Eleven of 15 nominal rigid
+actions pass M at 4 and 8 kHz and E at 4 kHz. The bowl, plate, spoon
+and rectangular sponge fail. Plate drift changes 1.89 mm across
+rates. The retail-envelope palm brush reaches 214 mm of loaded
+work in E. Its stiffness, dimensions and dry grip require measurement.
+Retain the prior $2,736.10 readout scenario as provisional. No
+change to purchased parts and no physical trials.
+
+A 53.54 s uninterrupted kitchen test opens a drawer with A,
+retrieves its loose block with B and then reorients a cup with A.
+The first two commands hit the side rail in all eight runs. The
+63 mm grip leaves 6.6 mm assembled guide clearance. All four final
+runs pass with identical state hashes across both action boundaries
+within each run. Maximum terminal errors 2.62 mm on the block and
+3.13 mm on the cup. `python -m robot.run replay traytip-0002-ebe9bd5d`
+matches assets, outcome, events and all metrics. 475 CPU and 37
+isolated tests pass. The homefilm-0004 spoon failure reproduces
+the complete metrics before release of the full local gallery.
+
+Next compare exact poses in new homes and on new objects,
+measure transfer after standoff changes, screen floor reach,
+add sensed recovery and test a cheap unpowered hand discriminator.
+Keep contact simulations distinct from the reach study. Continue
+frozen jobs from the earlier priority including unassisted CUDA
+fabric controls. No new component sweep is scheduled.
+
+Actual 12.508 GB, peak 12.512 GB and projected 15.716 GB.
+Normal room 67.492 GB and soft room 87.492 GB. Disk free
+302.61 GB. .local 11.432 GB, .venv 0.456 GB, evidence 0.429 GB,
+Git 0.152 GB. No cleanup. Incomplete footage retained locally.
+Reserve 0.59 GB for six long takes, 0.27 GB for 7,200 geometry
+screens and 2.051 GB for a CUDA study.
+
+The gallery of 15 E runs matches its source physics and metrics,
+5,104 local frames in total. Verification caught a name collision
+with the older 1,800-row kitchen CSV. Restored the original
+from the verified remote reference with identical blob hash
+0287792d471bf362a98b26a67bb74da6c769be7d and gave the 36
+new stage rows a separate [file](evidence/homechain.csv).

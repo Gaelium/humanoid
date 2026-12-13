@@ -6,10 +6,11 @@ separate from bare tools. A stop, rescue or partial sequence is incomplete.
 
 ## Whole-machine benchmark first
 
-The [common benchmark](household.md) is the next decision point.
-The new rows below require a common robot in different homes,
-including held-out objects and layouts. Each is currently open.
-The detailed legacy table follows. Keep all its scope limits.
+The [common benchmark](household.md) uses the same robot across
+households. The [G1 reference and control cases](../evidence/home.md)
+give initial evidence on supported and unsupported actions. Every
+held-out qualification below is open. Keep the scope limits of the
+legacy studies and the requirement for physical verification.
 
 | Family | Evidence required on the whole machine | Transfer qualification |
 |---|---|---|
@@ -26,6 +27,15 @@ The detailed legacy table follows. Keep all its scope limits.
 | Floor tools | Retrieve, actuate, push, reverse, turn, return and release | New storage, transition and resistance |
 | Sink and racks | Manipulate inside the real boundary, clear neighbors and withdraw | Basin, rim, faucet, upper and lower basket variations |
 | Navigation and recovery | Collision-free approach to reachable working position, detect and recover disturbances | Unfamiliar layout and displaced or lost object |
+
+| G1 development question | Observed with the same 155 mm hands | Decision |
+|---|---|---|
+| Tableware and flat items | Cup, mug and block pass. Bowl, plate and spoon fail | Preserve handle clearance, test under-edge acquisition |
+| Household implements | Retail-envelope palm brush passes. Rectangular sponge misses work under load | Check bristle force and handle shape before claiming transfer |
+| Confined work | Cabinet, drawer, shelf, basin and basket cases pass | Vary height, overhang, lip, neighbors, direction and clutter |
+| Coordinated work | Carton exchange and bin pass. Opposed curved rims fail | Protect the transfer corridor between wrist drives |
+| Continuous execution | [12 full attempts](../evidence/homechain.csv) at three block-grasp heights, two modes, two rates. The last four pass | Treat the 6.6 mm rail clearance as vulnerable to size and pose error |
+| Remaining scope | No G1 free textile, full vacuum/Swiffer, autonomous search or unseen-room score in this set | Require transfer and recovery separately |
 
 The comparison must account for its complete denominator at every
 stage. A kinematic opportunity does not advance the physical column.

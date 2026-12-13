@@ -2320,3 +2320,10 @@ gallery. Six continuous takes in all. Include the 90 mm rail,
 underside of the guide and resulting smaller tip contact.
 Describe the additional experiment as a decision made after
 observing G1e.
+
+The 53.54 s kitchen sequence now succeeds in both feedback modes
+at both rates. Preserve 35, 48 and 63 mm grasp heights in order.
+Keep the complete E pass, its earlier rail strike and the four
+single-action misses. Show the [stage chart](../evidence/figures/home.svg)
+before discussing untested rooms. Do not count rendered repeats
+as independent trials.

@@ -1,10 +1,12 @@
 # Household manipulation across homes
 
-**Current decision, 2026-12-13.** The next major result is one
-mobile robot attempting unrelated household tasks under a common
-hardware specification. Preserve the running studies. Hold new
-detail work pending an architecture decision. See the
-[benchmark](household.md) and its transfer and prototype gates.
+**Current decision, 2026-12-13.** The [first integrated cases](../evidence/home.md)
+support retaining the base and dual arms as a comparator. They
+expose contact limits on thin and curved objects. Check floor
+access, the effect of standoff and the transfer loss to unfamiliar
+object and home families before committing to fabrication. Preserve
+ongoing studies. Use the [benchmark](household.md) and its transfer
+and passive prototype criteria to choose the next hand.
 
 1. Integrate mobility, posture, force-limited acquisition, reorientation,
    placement, withdrawal and safe failure handling in the same simulator.

@@ -1464,3 +1464,17 @@ which mechanical change improves the greatest number of unrelated
 jobs per additional dollar. Preserve detailed earlier experiments
 as supporting evidence and record any discrepancy with the
 integrated demonstration.
+
+## G1 · Integrated evidence
+
+[The first integrated set](../evidence/home.md) includes 69
+single-action simulations and 12 multi-action attempts. Use
+the [stage chart](../evidence/figures/home.svg) for the final
+15 paired tasks. Keep 11/15 distinct nominal actions separate
+from the three rates or modes of observation and from a new-home
+success probability. Show the four persistent misses, sensitivity
+of the plate result, donor interference and the rail strike that
+propagates into the later cup job. Give the 12 kitchen attempts
+their own table. Include all three decision points before
+interpreting the final four passes. Test transfer in a fresh
+factorial set with separate unfamiliar items and layouts.

@@ -61,7 +61,7 @@ Arm A opens the drawer and retreats. Arm B reaches inside and brings the block t
 
 ## Reproduction
 
-Use [initial conditions and event records](home.csv), [paired clocks](homeclock.csv) and [continuous stages](kitchen.csv). Source IDs and exact replay commands are in the run shards. From the repository root with the pinned CPU environment active, run the following.
+Use [initial conditions and event records](home.csv), [paired clocks](homeclock.csv) and [continuous stages](homechain.csv). Source IDs and exact replay commands are in the run shards. From the repository root with the pinned CPU environment active, run the following.
 
 ```sh
 python -m robot.run replay traytip-0002-ebe9bd5d
