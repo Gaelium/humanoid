@@ -1,0 +1,38 @@
+[
+  {
+    "command": "python -m robot.run replay wirefine-0038-b959f5d6",
+    "file": ".local/replays/runs/replay-4cc233b4.0000.jsonl",
+    "id": "replay-4cc233b4-0038-cd8b0d5e",
+    "outcome": "pass",
+    "parent": "wirefine-0038-b959f5d6",
+    "score": "b766503dc3ca74ead29ccb1a382b72f560e326b772f2d054031cc91c77062c08",
+    "sha256": "2e365998ca509c4ea99d3e23726b0e92e5c9cd8021bb332ec6f3597d1a7100fc"
+  },
+  {
+    "command": "python -m robot.run replay midfine-0038-6fecebd8",
+    "file": ".local/replays/runs/replay-e4735c31.0000.jsonl",
+    "id": "replay-e4735c31-0038-e637f44d",
+    "outcome": "fail",
+    "parent": "midfine-0038-6fecebd8",
+    "score": "abf76e7af4680bd4a2b774d321569ffd7de867de6b088bcc45948fe41426b757",
+    "sha256": "cb2ce5c0b0405c6dd5299d9d28018250bd4261c903e35cc7d1f7e956bcab6f93"
+  },
+  {
+    "command": "python -m robot.run replay wiretools-0128-25836ff4",
+    "file": ".local/replays/runs/replay-c15eeaef.0000.jsonl",
+    "id": "replay-c15eeaef-0128-64e63513",
+    "outcome": "pass",
+    "parent": "wiretools-0128-25836ff4",
+    "score": "a819f8c551380ccc003c751efc771529103021b58d2f352b6b647547c67e3676",
+    "sha256": "526ac41bd3cda0102685eb8f188d97fec1d5526802b982cf6931aae7c83e575c"
+  },
+  {
+    "command": "python -m robot.run replay midtools-0142-44ec49df",
+    "file": ".local/replays/runs/replay-41c84065.0000.jsonl",
+    "id": "replay-41c84065-0142-dc0584d8",
+    "outcome": "fail",
+    "parent": "midtools-0142-44ec49df",
+    "score": "c6be8fd2e27611d112311b826a1a0881a0a2b33b6f33d7af7f3f5b5723ff4fef",
+    "sha256": "9124f3bf4f66429376c7ad97e36d0c80bf1ce3d52c2261cda719830381a7e853"
+  }
+]

@@ -554,3 +554,21 @@ still excludes intermediate force control and the stop
 cannot prevent overload. Preserve the original spring in
 comparisons. Compare direct load measurement at the pads
 with the indirect path through motor travel.
+
+### F38j–m · reserve travel at handoff
+
+Changing the drive spring to fix weak closure can delay
+release. In [the traced E 199 return](../evidence/trigger.md),
+at 24 mm/s the two springs give almost identical travel
+at the shaft. Less stored flex in Early leaves 0.872 mm
+of opening per rack by the guard, up from 0.684 mm with
+Middle. This removes 0.294 mm of simulated button travel.
+Retest Early across both motors, pads and the full task
+set before considering any part change. Keep the earlier
+2.70 mm limit and the measurement problem visible.
+
+[Wet drift](../evidence/clock.md) can exceed 10 mm even
+at the immediate command and the same spring. Do not tune
+communication timing to pass contact tests. Increase the
+broad support behind the narrow tip. Retain the full pad
+and both diameters as mechanical clearance controls.

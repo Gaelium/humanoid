@@ -275,6 +275,20 @@ def verify(media=False, tracked=False):
     if (root/"creep.csv").exists() and included(root/"creep.csv"):
         from scripts.creep_report import results,INPUTS
         check_table("creep",results(completed(INPUTS)))
+    if (root/"middle.csv").exists() and included(root/"middle.csv"):
+        from scripts import clock_report,trigger_report,middle_report
+        data=completed(middle_report.INPUTS)
+        check_table("middle",middle_report.results(data))
+        middle_report.replay(data,media)
+        for report,name in ((clock_report,"clock"),(trigger_report,"trigger")):
+            data=completed(report.INPUTS)
+            if name=="clock":
+                rows,pairs=report.results(data)
+                check_table("clock_pairs",pairs)
+            else:
+                rows=report.results(data)
+            check_table(name,rows)
+            assert (root/(name+".md")).read_text()==report.report(data)
     if (root/"earlyfit.csv").exists() and included(root/"earlyfit.csv"):
         from scripts.cell_report import results,report,INPUTS
         data=completed(INPUTS)

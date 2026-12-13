@@ -382,3 +382,11 @@ for an independently checked contact law and measured drag.
 | Lift one layer without a prepared point | [4, 7 and 10 of ten](../evidence/shoulder.md) across three settings | Five confirmed crossings on the original mesh. No robust lift claim |
 | Apply a light force and a working grip | [48/48 Middle CUDA and 48/48 Early CPU](../evidence/seat.md) | Simulated fixture, 2.3 and 20 N |
 | Fit the faster return | [2.70 mm travel stop and spaced references](../evidence/cell.md) | Four static loads pass. 172/610 intermediate requests outside band. Peak stop load exceeds 36 N |
+
+### F38j–m · shared hand under identical commands
+
+| Requirement | Evidence | Limitation |
+|---|---|---|
+| Return the assisted stick with timely release | [66/96 with Middle](../evidence/middle.md), [12/12 on the selected Early subset](../evidence/trigger.md) | Two seeds, stepped M6 in the subset. Test both pads and both motors |
+| Load and unload wet dishes | [Three drift failures at 8 kHz](../evidence/middle.md), [three more in the timing test](../evidence/clock.md) | Assisted 220 mm disc. Redo wet support and entry |
+| Swiffer, counter and sink regression | [128/128 Middle](../evidence/middle.md) across 4 and 8 kHz | Prepared starts and modeled pressure. No unassisted cleaning or soiling result |

@@ -956,3 +956,21 @@ cannot order both readings after early pickup. Moving
 a weight restores the four test loads but misses part
 of the force ramp. Include command-by-command error and
 the contaminated sensor path in the limitations.
+
+### F38j–m · force regulation and release can conflict
+
+The [paired regression](../evidence/middle.md) shows that
+a spring which recovers light regulation can depress the
+vacuum trigger too long in 30/96 trials. The [release
+traces](../evidence/trigger.md) identify a mechanism.
+Two nearly identical shaft excursions can deliver different
+rack travel if stored displacement differs. Advancing the
+second spring and adding 3 mm/s of opening at the same
+25 ms delayed onset restores a small simulated margin.
+Test transfer without moving the guard.
+
+Report [the 17.14 mm delay interaction](../evidence/clock.md)
+on the wet load separately. A difference of differences
+over one grip does not identify a real favorable latency.
+Preserve the stepped geometry regression for any hand
+recommended on the basis of cloth regulation.

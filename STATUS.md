@@ -1521,3 +1521,27 @@ Normal room 70.054 GB and soft room 90.054 GB. Drive free
 305.418 GB. .local 9.232 GB, .venv 0.456 GB, evidence
 0.191 GB, Git 0.046 GB. Next 24 pressure cases reserve
 0.051 GB. F36n needs 2.051 GB for 30 GPU trials.
+
+## F38j–m · 2026-12-13 UTC
+
+[320 paired Middle drives](evidence/middle.md). Four exact
+replays reproduced the largest regressions and controls.
+[No robust clock change](evidence/clock.md) on the wet rim.
+[Traced stick releases](evidence/trigger.md) narrow the
+choice to the ideal Early spring with 24 mm/s opening for
+the stick. It peaks at 1.514 mm in the 12-run screen.
+The sensor and geometry issues in F39g–h remain open.
+Complete F38n–p under the same spring including two
+shorter projections at the wet rim. GPU F36f scored 27/40.
+None of 61, 71 or 81 mm qualifies across the required
+neighbors. Investigate F36i two-hand losses and F36n
+mesh checks before new body or fixture decisions.
+
+24,263 indexed attempts. 295 CPU and 29 isolated tests
+passed. Reviewed trigger, speed, timing and spring plots
+and driftfilm 1 at 77.00 s with 10.904 mm drift.
+Actual and peak 10.053 GB, projected 12.211 GB. Normal
+room 69.947 GB and soft room 89.947 GB. Drive free
+305.310 GB. .local 9.330 GB, .venv 0.456 GB, evidence
+0.198 GB, Git 0.048 GB. No cleanup. Next 96 rigid
+trials reserve 0.053 GB. F36i continues under 2.051 GB.

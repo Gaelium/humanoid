@@ -1362,3 +1362,17 @@ beside 14 mm and full width. Keep the 240 mm dish collision
 and both unloads on screen if a narrow tip fails. Label
 all rack and sink starts assisted. Preserve the difference
 between simulated normal force and measured wet friction.
+
+### F38j–m · release comparison ready for editing
+
+Use the [paired regression](../evidence/figures/middle.svg)
+and [delay effects](../evidence/figures/clock.svg).
+At 77.00 s driftfilm 1 shows two pads touching and
+10.90 mm accumulated drift. Keep this labeled Staged,
+8 kHz. For the vacuum move from the [six release
+traces](../evidence/figures/trigger.svg) to [speed
+limits](../evidence/figures/trigger_speed.svg).
+Narration — “Nearly the same motor movement opens the hand
+by different amounts. Some travel goes into unloading
+the spring. The delayed release leaves the button pressed.”
+Still need the paired switch close-ups with the same clock.

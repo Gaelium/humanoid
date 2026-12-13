@@ -985,3 +985,22 @@ Earlyfit 9 anchors hubcell 22 and hubcal 7. Earlyfit 14 and
 cellscale 7 pair the 2.70 mm stop with wider test spacing.
 The intermediate ramp misses remain even where individual
 gate results pass. No physical data or powered motion here.
+
+### F38j–m · change the spring, retain the task
+
+[320 pairs](middle.csv), [results and sources](middle.md),
+[four exact replay checks](middle_repeat.json) and
+[analysis](../scripts/middle_report.py). F38j uses
+midtools, midrack and midwash at 4 kHz. Midfine and
+midfinewash match the M subset at 8 kHz. Match by
+original index. Keep all 23 interruptions.
+[Rimclocks](clock.md) covers [16 wet transfers](clock.csv)
+and [four delay contrasts](clock_pairs.csv) from
+[the timing analysis](../scripts/clock_report.py).
+Driftfilm 1 at 77.00 s is its Staged delayed load control.
+[Lastpress and pressmargin](trigger.md) contain
+[72 observations](trigger.csv), [travel](figures/trigger.svg)
+and [opening speeds](figures/trigger_speed.svg) from
+[matched release traces](../scripts/trigger_report.py).
+Lastpress 34, 40, 46 and pressmargin 16, 22 share E 199
+at 8 kHz. Retain six timing and two margin interruptions.
