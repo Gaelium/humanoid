@@ -9234,3 +9234,71 @@ contact and sewn controls before considering any installation.
 If neither advances, isolate release timing and contact geometry
 without raising the allowable speed. Plot both layers, slide
 and drive peaks and extra tracking error.
+
+### G1 · 2026-12-13 UTC · whole-machine opportunities and execution
+
+Freeze one architecture family before optimizing another component.
+Use a common fixture-free household benchmark. Start with the F40b
+rigid 155 mm paired-wrist machine, linked opposing 64 mm steps,
+spring drives, enclosure and both lifts on a free rolling base.
+No hidden hand extensions, fixed chassis, object welds, object
+controls or pose resets. Begin open and empty. Use accurate layout
+and reference geometry first. Keep prior assisted chore controls.
+Compare the estimated AhaRobot kinematics on the same end poses.
+Keep payload, friction, collision and sensing uncertainty explicit.
+
+Include a floor sock, mixed pile, thin table towel, plate, cup,
+mug, bowl, flat utensil, small item, handheld scrub implement,
+drawer, cupboard, shelf retrieval, handoff, large two-hand load,
+standalone tool operation and return, sink and dishwasher rack.
+Vary support height and depth, aisle, wall and adjacent obstruction,
+object dimensions, yaw, nominal mass and friction. First use one
+development home and targeted alternative arrangements for debugging.
+Before transfer, freeze generator and controller. Keep distinct
+home and item seed streams and separate novel-shape and room
+families. Score familiar repeats, novel item only, novel layout
+only and both new. Previously exposed starts are development
+cases. Use 100 fresh starts per family for geometry screening.
+Report uncertainty on the exact screen. Reaching a target is
+insufficient for a dynamic result. Reserve fresh groups after
+tuning. Require at least 100 previously unseen complete physical
+simulations per task before an initial qualification claim.
+
+Compare standoff, support approach and actual lift travel with
+tool center, finger and base envelopes. Account for the full
+tip length in a floor reach upper bound. Keep impossible
+requests as reference failures, record the first cause and try
+a feasible alternate for any uncertain bound. Use 200 Hz inverse
+kinematics on all waypoint blends and geared joint ranges. Make
+commands velocity feasible before diagnosing manipulation. Keep
+the dynamic effort, wrist, shaft and base limits in F40b. Measure
+all three wheel loads, unintended contacts, grip drift, wrist
+torque, arm duty, measured reorientation, pickup and drop height,
+release, retreat, elapsed time and object motion. Keep collision
+contacts longer than 20 ms, cumulative wheel slip above 30 mm,
+support margin below 30 mm and solver or actuator flags as misses.
+Use the earlier 4 kHz rigid implementation at the serial timing grid,
+then repeat representative successes and failures at 8 kHz.
+Compare events, task state, grasp drift within 1 mm and final
+rigid placement within 5 mm or two degrees. Hold unresolved
+cases out of any claim of repeatable execution.
+
+For ground-truth M use actual start geometry and a prescribed
+feasible path. E uses bounded delayed encoder feedback. A must
+estimate target pose from synthetic measurements. Keep any map,
+label or category priors visible. Do not replace a missed detection
+with ground truth. Test a displaced object and an intentionally
+blocked route. Report initial success apart from a bounded
+re-observation and retry. A stop, a forced release, reset or
+manual intervention remains a failure. Do not conflate local
+staging or a cloth-only control with whole-robot execution.
+
+The next major demonstration should include differing tasks,
+real contact or failure and a complete moving chassis. Save
+original continuous attempts from start through stop, including
+the hard cases. Try multiple actions in one uncut simulation
+with the same robot and room. Score each action and the whole
+sequence independently. Use a plot of stage coverage, terminal
+error and first failure by category. Use the resulting failure
+map to choose the lowest-cost architecture change or physical
+test with the largest plausible cross-task gain.

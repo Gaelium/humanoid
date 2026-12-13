@@ -4,6 +4,35 @@ Success means the whole sequence within an explicit envelope, without
 intervention and with evidence for each stage. Keep adapter-assisted starts
 separate from bare tools. A stop, rescue or partial sequence is incomplete.
 
+## Whole-machine benchmark first
+
+The [common benchmark](household.md) is the next decision point.
+The new rows below require a common robot in different homes,
+including held-out objects and layouts. Each is currently open.
+The detailed legacy table follows. Keep all its scope limits.
+
+| Family | Evidence required on the whole machine | Transfer qualification |
+|---|---|---|
+| Floor sock | Mobile approach, acquire flush fabric, lift and release | Floors, walls, sizes and pose |
+| Mixed clothing | Acquire exactly one free article, spread and release | New articles, layer order, crumple and textiles |
+| Thin towel | Pick a thin edge from a flat table, carry, fold and stack | Pitch and material convergence, new supports |
+| Plates, cups, mugs and bowls | Independent retention, commanded reorientation, placement and withdrawal per family | New sizes, shape, friction, clutter and wet condition |
+| Flat utensils and small items | Empty start, acquire, transport and place | Different thicknesses, directions and shapes |
+| Cleaning implements | Ordinary scrubber or brush acquisition, contact, controlled use and return | Tool family, surface and obstacle changes |
+| Drawers and cupboards | Grasp, travel with slide or hinge, release and withdraw | Offset, handle shape, resistance and neighboring panels |
+| Shelf retrieval | Reach into a bounded cavity and remove a supported object | Height, depth, clearance and occlusion |
+| Handoff | Donor lift, receiver acquisition, donor release, continued carry and setdown | Pose, shape, load and friction |
+| Two-arm load | Both contacts carry one large or flexible object, place and clear | Size, compliance, center of mass and confinement |
+| Floor tools | Retrieve, actuate, push, reverse, turn, return and release | New storage, transition and resistance |
+| Sink and racks | Manipulate inside the real boundary, clear neighbors and withdraw | Basin, rim, faucet, upper and lower basket variations |
+| Navigation and recovery | Collision-free approach to reachable working position, detect and recover disturbances | Unfamiliar layout and displaced or lost object |
+
+The comparison must account for its complete denominator at every
+stage. A kinematic opportunity does not advance the physical column.
+Qualifying trials must repeat after any material redesign.
+
+## Chore evidence to date
+
 **Qualification hold.** [Motor measurements](../evidence/package.md)
 on ten R1.3 motions reject the shared assumption of unbounded
 jaw speed. Treat the earlier rigid-object counts as model-specific

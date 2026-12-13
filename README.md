@@ -10,6 +10,9 @@ See the [household roadmap](design/roadmap.md), [requirements](design/coverage.m
 [measurement sheet](design/measurements.md), [research outline](paper/outline.md),
 [evidence index](evidence/index.md) and [storyboard](video/storyboard.md).
 
+**Next milestone.** The [general manipulation benchmark](design/household.md)
+compares whole-machine attempts, unfamiliar objects and different homes.
+
 **Current hand** — A [two-stage elastic coupling](design/transmission.md)
 links the motor and paired slides. The 155 mm hand retains
 a broad heel and a narrower fingertip for comparison. See

@@ -1453,3 +1453,14 @@ drift differs at most 0.0653 mm across 456 pairs. A separate
 switch criterion fails four times in limited registration.
 Separate tool drift from early and late switch travel. No
 reliability statement from the correlated repeats.
+
+## Central comparison · one machine across homes
+
+Organize the next paper section around [whole-machine transfer](../design/household.md).
+Separate task opportunity from physical execution, observation
+and recovery. Publish passed and failed starts side by side.
+Stratify by household, object, assistance and controller. Ask
+which mechanical change improves the greatest number of unrelated
+jobs per additional dollar. Preserve detailed earlier experiments
+as supporting evidence and record any discrepancy with the
+integrated demonstration.

@@ -1,0 +1,78 @@
+# One robot, unfamiliar homes
+
+The unit of progress is a complete, unsupported action by the same
+machine after an object, room or both change. Chores exercise these
+actions. Keep the assisted chore records as separate comparisons.
+
+## Architecture under test
+
+Start with the Twin platform, differential base, two independently
+lifted planar arms, 365 mm links, three wrist axes, remote yaw,
+geared wrists, 155 mm reach to the jaw plane and the 104 mm heel
+with 64 mm tip. Include both arms and their mass even on one-handed
+tasks. Retain the staged linked slides and housing mass. All motion
+starts from open empty hands and a free chassis unless a partial
+test says otherwise. Keep ordinary household objects free, with
+hinges and slides only where the furniture supplies them.
+
+Use the [original architecture comparison](baseline.md) for context.
+The estimated AhaRobot derivative is a comparator. Common target
+frames must be used for reach comparisons. Do not imply replication
+of its actual controller, performance or cost. Preserve the earlier
+alternatives and consider a new wrist, complementary fingers, an
+exchange mechanism, a lower lift, different base or arm layout when
+a specific integrated failure motivates them.
+
+## Transfer and qualification
+
+Record continuous attempts from a mobile approach to withdrawal or
+a declared stop. Vary aisle depth, target support, obstacle and wall
+positions, stable geometry, target placement, angles, size, mass and
+friction. Distinguish a table or shelf in normal use from inserted
+pickup aids and deliberately aligned starts. For cloth, keep
+ordinary uninterrupted supports. Distinguish a solver diagnostic
+with guided fingers from a full two-way coupled arm and grasp.
+
+Partition development starts, same-distribution repeats, novel
+objects in familiar homes, familiar objects in novel homes, and
+both novel together. Freeze ranges, IDs and seeds before opening a
+held-out set. A tuned case can only be used as a regression.
+Use at least 100 fresh starts per task for initial qualification.
+Report denominator, uncertainty and exclusions. Smaller pilots,
+analytical bounds and geometry screens guide priorities.
+
+Keep each mode separate.
+
+- M uses accurate scene state and the best available feasible
+  reference under simulated loads. Count infeasible commands
+  separately and keep their attempts in the denominator.
+- E tracks the same request with execution, sensor and timing
+  limits. Report lost contact, slip, clearances, saturation and
+  drive, stability and recovery margins.
+- A estimates state from inputs it could actually receive.
+  Log occlusion, drift and detection failures. Keep known-object
+  fits, synthetic sensing and limited registration explicit.
+
+Use three transfer gaps for each stage. Compare fresh familiar starts
+to the new item, new room and combined tests. Include unseen objects
+that exceed the aperture, workspace or corridor. Require zero manual
+interventions on a complete task. A safe stop is useful evidence and
+remains a task failure. Avoid counting a press, visible contact or
+placement after a drop as an uninterrupted success.
+
+## Decision to start detailed work
+
+Before a new component sweep, record a demonstrated failure, the
+choice its result could change and the least expensive integrated
+or passive discriminator. Continue only for a high-value unresolved
+decision or a necessary safety check. Use approximately 35% of the
+effort on integration, 25% on dexterity, 20% on cloth and physical
+validation, 10% on navigation and generalization and 10% on detailed
+optimization. These guide priorities, not quotas.
+
+Preserve the [$2,500 target and cost assumptions](../Household_Robot_Codex.md).
+The $2,736.10 scenario with optical readout is provisional and already
+over target. Do not add another mechanism without an estimated system
+price and measured gain in non-assisted tasks or reduction in risk.
+Keep the [dry fit kit](../hardware/seat.md) separate from the earlier prototype
+priority. No powered or wet trials and no purchases are authorized.

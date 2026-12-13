@@ -2402,3 +2402,17 @@ room 67.665 and 87.665 GB. Free 302.907 GB. .local 11.282 GB,
 .venv 0.456 GB, evidence 0.420 GB, Git 0.139 GB. No cleanup.
 Reserve 0.053 GB per native study, 0.240 GB per support solve
 and 2.051 GB per GPU sweep.
+
+## 2026-12-13 UTC · strategic update, whole-robot priority
+
+Read the general-purpose amendment to the brief. Next major
+milestone is the integrated G1 [household benchmark](design/household.md)
+and continuous demonstrations. Keep the live GPU cloth and CPU
+plate, switch and jaw runs. Hold additional component batches,
+including the registered F35j and F43e tests, unless a whole-machine
+failure justifies them. The 16 local F45c response archives are
+complete in .local/fit/joint. Preserve the 248-case equilibrium
+study. Defer further pressure refinement. The outstanding issue
+is whether such an alternative changes the machine's useful tasks.
+Prioritize floor access, independent rigid object handling, ordinary
+fabric contact, recovery and unseen layout transfer now.

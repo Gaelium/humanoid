@@ -1423,3 +1423,7 @@ on a blank log. No measurements supplied.
 task table](household.csv), [clock residuals](houseclock.csv)
 and [switch detail](switch16.csv). The extra 1.50 mm switch
 goal misses at negative offset. F40p targets that family.
+
+G1 registration · See [whole-machine criteria](../design/household.md).
+No transfer result yet. Preserve detailed experimental controls
+and distinguish component, guided and full-machine attempts.

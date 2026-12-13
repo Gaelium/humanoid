@@ -2271,3 +2271,18 @@ open-layer garment starts with the same reference and added
 output drag. Quantify loads and total dissipated work. Do not
 show the hypothetical part as installed. Keep the sewn garment,
 lower layer and full release in the score.
+
+## G1 · continuous whole-robot demonstrations
+
+Begin wide on the entire machine, empty hands, ordinary
+home geometry and route. Hold the same simulation clock
+through the approach, acquire, move or operate, release,
+withdrawal and any recovery. Use a synchronized close view
+for jaw contact and preserve the floor and obstacles in
+the wide view. Label the input mode, hidden aids and start
+type. Keep the original uncut clips with telemetry. Include
+different object families, a confined-space attempt, one
+failure and a multi-action sequence without pose resets.
+Explain each blocked stage beside its denominator. Show
+a household modification only as a labeled assisted baseline.
+Use the result to choose a passive test or architecture change.

@@ -160,3 +160,63 @@ including upper-rack loading of cups and bowls. Test varied sinks,
 counter heights, dishwasher configurations, object dimensions and
 home layouts. Include previously unseen environments in held-out
 qualification. Maintain the roadmap and requirements table.
+
+## Amendment of 2026-12-13 · general-purpose household robotics
+
+The primary objective is adaptable manipulation in unfamiliar ordinary
+homes. Each chore is a benchmark of that broader capability. This
+amendment changes priority immediately. Preserve all prior evidence,
+software, experiments and designs. Allow live runs to finish. Hold
+further component optimization until an integrated failure warrants it.
+Keep the architectural freedom, Git permissions, storage and safety
+boundaries above. There is no authorization to buy or operate hardware.
+
+The next major milestone is a quantitative **whole-robot demonstration**
+using the same best-supported mobile robot on substantially different
+tasks. Show uninterrupted simulation footage including failures, contact,
+release, retreat and recovery. Report mechanical opportunity, control
+execution and perception separately. Keep all attempts and show where
+arm, hand, base, navigation, sensing and control limit the integrated
+system. Use the results to decide which architecture changes merit work.
+
+Maintain a versioned, reproducible general manipulation benchmark.
+Include floor sock pickup, separation from mixed piles, flat table towel
+pickup, grasp and reorientation of plates, cups, mugs and bowls, flat
+utensil and small object pickup, household cleaning implements, drawers
+and cupboards, shelf retrieval, handoffs, cooperative large and
+deformable payloads, tool retrieval through operation and return, and
+manipulation inside sinks and dishwasher racks. Vary object dimensions,
+orientation, materials, friction, clutter, furniture and home geometry.
+Reserve unseen objects and home layouts. Measure transfer to both
+separately and together. A reach check, a contact trial, a complete
+sequence and a physical result are distinct. Continue the other task
+requirements, the earlier assisted baselines and the ordinary-home
+washing roadmap.
+
+At each architecture review revisit the mobile base, routes, positioning,
+arm strength, workspace, coordination, wrist approach, hand interchange
+or complementary fingers, perception, tactile and force feedback,
+confined spaces and failure recovery. For a detailed component study
+identify the observed task failure, which architecture decision could
+change, and whether an integrated trial or cheap physical experiment
+would decide it sooner. Defer low-value refinements. Keep necessary
+structural, electrical and safety checks. As guidance, aim for about
+35% integrated work, 25% dexterity, 20% cloth and physical tests, 10%
+navigation and generalization and 10% detailed components.
+
+For cloth, seek 1–2 mm local spacing at manipulation contacts when
+practical. Test adaptive refinement, through-face contact, measured
+material properties, bending, wrinkles, self-collision, inter-layer
+friction and separation with solver and hybrid alternatives. Use the
+RTX 4070 within its monitored limits. Seek convergence and physical
+comparison before adapting hardware to a computed contact.
+
+Bring forward reversible passive finger, gripper and wrist trials.
+Provide printable CAD, assembly guidance, costs, measurements and
+rejection criteria. Prioritize inexpensive evidence that distinguishes
+architectures. Keep USD 2,500 as a target. Modest justified overage
+is acceptable. Show actual costs, estimated costs, missing costs and
+marginal capability or risk reduction. Do not give up general-purpose
+functionality solely to meet a threshold. Keep the roadmap, coverage,
+paper, evidence map and film plan current. Track progress by unfamiliar
+household work on the complete machine.

@@ -1,7 +1,26 @@
 # Household manipulation across homes
 
-**Current decision.** Keep the ordinary-surface hand, cloth convergence
-and packaged-arm trials running. The [requirements table](coverage.md)
+**Current decision, 2026-12-13.** The next major result is one
+mobile robot attempting unrelated household tasks under a common
+hardware specification. Preserve the running studies. Hold new
+detail work pending an architecture decision. See the
+[benchmark](household.md) and its transfer and prototype gates.
+
+1. Integrate mobility, posture, force-limited acquisition, reorientation,
+   placement, withdrawal and safe failure handling in the same simulator.
+   Keep efforts and actual contact visible. Film full attempts.
+2. Measure transfer to unseen object variants and home geometries,
+   including their combination. Compare exact state, execution and
+   partial sensing. Identify the first failed stage on each trial.
+3. Use the same physical envelope on free deformables. Refine contacts
+   to 1–2 mm where practical and compare to inexpensive material and
+   acquisition measurements. Preserve existing assisted controls.
+4. Compare the most consequential architecture change on matched
+   starts before refining brackets, spring fits or readouts. Keep a
+   practical cost comparison and reassess after each demonstration.
+
+**Existing wash program.** Retain the ordinary-surface gripper,
+cloth convergence and packaged-arm experiments. The [requirements table](coverage.md)
 records what each platform has actually demonstrated. A station that
 works at one measured pose is useful evidence for that particular
 motion. It provides no success estimate in a new kitchen.
