@@ -4319,3 +4319,12 @@ reaction magnitudes, time-step claims or safety credit from
 the perturbation grid. Tabulate both sides, signed offsets and
 angles. Plot the worst cosine and separate the abnormal force
 from the historical 20 Hz or 1 ms displayed signals.
+
+### F37b observation-rate correction · 2026-12-13 UTC
+
+The existing brush display at 20 Hz does not publish the force
+maximum. Source inspection shows a 200 Hz load monitor, a
+rolling 5 ms mean and direct integration-step peaks. The
+1 ms logger records jaw motion. Keep the registered directions,
+distances and limits. Report the 200 Hz and 5 ms brush observations
+separately against the original 0.125 ms event.

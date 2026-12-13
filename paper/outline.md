@@ -532,3 +532,17 @@ the time step was halved. Four filmed repeats failed numerical
 agreement, motivating controlled changes to summation order
 before ranking the mechanics. The new tests compare feedback
 timing and shaft response separately.
+
+### F34f–i and F37b · two different contact failures
+
+The [pose perturbation study](../evidence/contact.md) reconstructed
+a 26.000342 mm pad contact for which 0.000245 mm translation
+sufficed to separate the bodies. The resulting 30.24 kN readout
+cannot size the hand. The 1 nm 3.3.7 solver passed both saved pad
+grids yet created a reversed normal at a sprung rail. Depth at that
+brush pose matched the analytic value. The offending contact carried
+13.18 N in a 28.49 N spike. One newer CPU stack cleared the selected
+native pose tests. Translation checks, normal checks and step
+refinement remain independent. The right response to an invalid
+force is to repeat the physical trajectory with verified contacts.
+Do not erase the event or reduce the nominal load margin.

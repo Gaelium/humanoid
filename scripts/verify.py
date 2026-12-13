@@ -181,6 +181,7 @@ def verify(media=False, tracked=False):
                          ("layer","layerretry layergrid layerdrag"),
                          ("placement","bareplace barerate barestep placefilm"),
                          ("spread","wrinkle wrinklecpu benddrop spreadgrip spreadstep spreadfilm"),
+                         ("contact","washrelease contactcheck poseclassic posenewer contactstep contactlib brushcheck railclassic raillib contactnew"),
                          ("unified","unifiedstick unifiedlevel unifiedbevel unifiedpad unifiedload unifiedunload unifiedsink"),
                          ("series","seriesprobe seriesrate seriesstep seriesarm seriesopen openstep seriesface"),
                          ("rack","packten packfourteen jawfree jawcurrent jawtime jawplan jawtouch jawrefine jawclock jawslow jawwork rimrate rimlight rimstep rimbound"),

@@ -1,0 +1,88 @@
+{
+  "batch": "brushcheck",
+  "code_sha256": "0d3d74cd051c90b2336dc4ff17790ea9488991d2756b6d0ff485fd45b590850f",
+  "environment": {
+    "lock": "2dc477df532886c63efe9698d10e840c9a8512123063e69a06f7919c71590c9c",
+    "mujoco": "3.3.7",
+    "numpy": "2.2.6",
+    "platform": "x86_64",
+    "python": "3.10.12"
+  },
+  "grid_order": [],
+  "revision": "d01872e4ccdd6840194df34df74c164d78cc3ffb",
+  "schema": 3,
+  "settings": {
+    "cases": [
+      {
+        "bridge": 0.12,
+        "brush_record": true,
+        "center_guides": {
+          "b": {
+            "dead": 0.002,
+            "drag": 8.0,
+            "helper": 24000.0,
+            "loss": 0.08,
+            "spring": 680.0,
+            "stroke": 0.003
+          }
+        },
+        "check_brush": true,
+        "contact_record": true,
+        "cycles": 2,
+        "depth_check": true,
+        "descent": 0.1,
+        "design": "packed",
+        "drag": 0.2466954,
+        "dt": 0.000125,
+        "dx": -0.0023792,
+        "dy": 0.0008098,
+        "gap": 0.0041107,
+        "inspect": true,
+        "instrument": true,
+        "jaw_drive": "series",
+        "jaw_wait": 2.0,
+        "lip": 0.032,
+        "mass": 0.25,
+        "measure_rim": true,
+        "mode": "M",
+        "model": "sink",
+        "mu": 0.2493376,
+        "narrowphase": "tight",
+        "origin_batch": "rimgate",
+        "origin_case": 0,
+        "palm_relief": true,
+        "radius": 0.11,
+        "rail_shift": 0.028,
+        "release_speed": true,
+        "release_trace": true,
+        "remote_yaw": true,
+        "rinse_shift": 0.017,
+        "seed": 42000,
+        "series": {
+          "face": 0.0,
+          "force": 31.5,
+          "opening": 0.021,
+          "plant": "m6",
+          "speed": 0.015,
+          "spring": "staged"
+        },
+        "shoe": "round_pair",
+        "sidebar": true,
+        "slider_scale": 0.4830589,
+        "spring": 692.0217029,
+        "start_label": "Single disc, brush insert and two V trays, valve off",
+        "station_check": true,
+        "stow_down": true,
+        "task": "sink",
+        "thickness": 0.01,
+        "top_gap": 0.038,
+        "tray_drop": 0.032,
+        "valve": true,
+        "valve_pre": 0.271,
+        "variation": true,
+        "wrist_check": true
+      }
+    ],
+    "common": {}
+  }
+}

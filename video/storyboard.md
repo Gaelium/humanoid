@@ -530,3 +530,17 @@ the smaller span and height range. The filmed pass disagrees with
 [the original failure](../evidence/spread.md). Retain this
 disagreement in narration. Follow with 0–3 as four separate runs,
 each 14.8 s at 1×, never a single uninterrupted take.
+
+### F34g and F37b · when a force reading is wrong
+
+Use armfilm-0005-42517608 at 13.5–15.5 s only to identify the
+two sprung brushes. Label this earlier belt model as a different
+run. Its 14.50 s frame shows 2.29 and 1.79 N, matching the trace.
+Cut to the [static grid](../evidence/figures/contact.svg) with
+the original right pad and brush IDs. “A quarter of a micrometre
+should have separated the plate from the pad. The model reported
+26 millimetres. On the brush it got the depth right but sent
+one contact backwards.” Show the recorded negative rail load,
+28.49 N at 14.502 s, beside the 2.77 N 200 Hz peak. This
+0.125 ms event cannot be resolved by a 20 fps video. Leave
+the microsecond contact as a measured diagram. No hardware claim.

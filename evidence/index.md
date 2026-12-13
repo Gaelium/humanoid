@@ -568,3 +568,19 @@ without a lateral pull. Compare 10 with spreadstep 6, 13 and 20.
 The filmed repeats 0–3 match inputs 2, 3, 10 and 4 respectively.
 Use spreadfilm-0003-2fefa351 at 5.40 and 14.50 s with both IDs
 and the change in verdict visible. All four fail replay agreement.
+
+## F34f–i and F37b · rigid contact geometry
+
+[Contact study](contact.md) · [76 scored runs](contact.csv) ·
+[angular and depth checks](figures/contact.svg). Run
+`python -m scripts.contact_report`. The source table includes
+six early wash interruptions and one interrupted library change.
+Compare washrelease 2 with contactcheck 0 and the first
+poseclassic and posenewer grids at 50.9565 s. Contactcheck
+3 supplies the left pose. Both static grids use frozen
+coordinates. Contactstep 2 repeats contactcheck 1. The
+[second brush recorder](configs/brushcheck.json) repeats
+contactstep 5. Compare railclassic 1 against raillib 1 at zero
+offset for the brush geometry. The rail force comes from
+brushcheck-0000-839462d4 at 14.502 s. The earlier reference
+film armfilm-0005-42517608 at 14.50 s shows the arrangement only.

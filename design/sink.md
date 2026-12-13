@@ -71,3 +71,15 @@ python -m scripts.sink_report
 
 The direct approach is an intentional regression case. At the side
 approach the left hand first clears the basin, then pitches forward.
+
+## Contact limits in simulation
+
+A [frozen-pose check](../evidence/contact.md) found both an
+impossible pad penetration and a reversed brush normal on
+3.3.7. Require independently bounded distance and a consistent
+direction for all claimed wet-contact loads. Keep integration-step
+peaks. A 5 ms moving average can be far lower. Check the second
+CPU engine on the complete motion with the same command clocks
+and then refine the time step. Continue to treat the sprung
+rails as an assisted baseline. The [roadmap](roadmap.md)
+also requires unassisted handheld washing in unfamiliar sinks.

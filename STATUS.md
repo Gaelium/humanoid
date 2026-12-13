@@ -847,3 +847,30 @@ Storage and peak 7.733 GB, projected 9.942 GB, normal room
 72.267 GB, soft room 92.267 GB, drive free 307.71 GB.
 .local 7.125 GB, .venv 0.456 GB, evidence 0.094 GB, Git 0.045 GB.
 No cleanup. Next 12 shaft comparisons reserve 2.051 GB.
+
+## M34f–i and M37b · two contact defects · 2026-12-13 UTC
+
+[Exact pose and dynamic checks](evidence/contact.md). The
+30.24 kN reading is invalid. A reported 26 mm overlap on
+3.3.7 was separable by 0.000245 mm translation. A 1 nm
+tolerance removed that defect on two selected pad grids but
+reversed one of three simultaneous normals in a later brush
+test. Both depth readings and the distance API can agree in
+that case. The 4.1.0 CPU solver passed both native pose grids.
+Check full signed endpoint motion in F34k before any switch.
+
+F37a tests longer stems with the mass accounted for. First
+bounds confirm less than 2 mm clearance at 151 mm reach.
+The 155 and 159 mm stems must finish both face comparisons
+before selecting a candidate. F34j resumed 38 unfinished cases
+after exit 143, preserving 202 finished and 15 interrupted.
+F35a continues on CUDA. Keep the two environments distinct.
+
+21,048 indexed attempts. 184 CPU and 19 isolated checks passed.
+Rebuilt the [contact plot](evidence/figures/contact.svg). Checked
+armfilm 5 at 14.50 s against the force trace. The shot identifies
+the assisted fixture only. No recording resolves the 0.125 ms
+event. Storage and peak 7.831 GB, projected 10.091 GB, normal
+room 72.169 GB, soft room 92.169 GB, drive free 307.61 GB.
+.local 7.219 GB, .venv 0.456 GB, evidence 0.098 GB, Git 0.046 GB.
+No cleanup. Next 12 device cases reserve 2.051 GB.

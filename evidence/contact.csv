@@ -1,0 +1,77 @@
+id,batch,case,outcome,events,backend,mode,source,method,dt_us,check,held_pairs,geometric_errors,distance_errors,max_error_um,max_over_um,reversed,max_pose_delta_pm,depth_watch_mm,depth_violation_mm,slip_mm,pad_peak_N,shaft_mm_s,slider_mm_s,brush_peak,placed
+washrelease-0000-4540fdf5,washrelease,0,pass,,CPython-3.10.12/MuJoCo-3.3.7,M,,original,250.0,wash,,,,,,,,,,1.902364,34.507196,25.49343,30.92941,3.895507,True
+washrelease-0001-909ed213,washrelease,1,pass,,CPython-3.10.12/MuJoCo-3.3.7,M,,original,250.0,wash,,,,,,,,,,1.885708,34.247373,25.341844,30.004959,3.825951,True
+washrelease-0002-8f4fe030,washrelease,2,fail,slider_speed,CPython-3.10.12/MuJoCo-3.3.7,M,,original,250.0,wash,,,,,,,,,,4.742122,30240.645144,25.500203,125.93818,3.568036,True
+washrelease-0003-6b0f0e18,washrelease,3,pass,,CPython-3.10.12/MuJoCo-3.3.7,M,,original,250.0,wash,,,,,,,,,,4.726981,34.044383,25.387486,34.022963,3.706405,True
+washrelease-0004-3623f621,washrelease,4,pass,,CPython-3.10.12/MuJoCo-3.3.7,M,,original,125.0,wash,,,,,,,,,,1.804316,34.460465,25.545711,20.193585,3.779643,True
+washrelease-0005-fc1e8800,washrelease,5,pass,,CPython-3.10.12/MuJoCo-3.3.7,M,,original,125.0,wash,,,,,,,,,,1.80174,34.228893,25.395143,20.71654,3.826781,True
+washrelease-0006-2226b81b,washrelease,6,fail,slider_speed,CPython-3.10.12/MuJoCo-3.3.7,M,,original,125.0,wash,,,,,,,,,,4.641383,26340.273608,25.61878,81.006685,3.686588,True
+washrelease-0007-34fc45ae,washrelease,7,pass,,CPython-3.10.12/MuJoCo-3.3.7,M,,original,125.0,wash,,,,,,,,,,4.613749,33.919352,25.464343,20.708338,3.806647,True
+washrelease-0008-eadcc2c3,washrelease,8,fail,slider_speed,CPython-3.10.12/MuJoCo-3.3.7,M,,original,62.5,wash,,,,,,,,,,1.786064,27802.754692,25.602875,47.764473,3.785373,True
+washrelease-0009-a718264e,washrelease,9,pass,,CPython-3.10.12/MuJoCo-3.3.7,M,,original,62.5,wash,,,,,,,,,,1.774076,34.247353,25.3967,20.702802,3.731751,True
+washrelease-0010-1d853b49,washrelease,10,pass,,CPython-3.10.12/MuJoCo-3.3.7,M,,original,62.5,wash,,,,,,,,,,4.586591,34.559268,25.584146,20.201304,3.641451,True
+washrelease-0011-b9bf2727,washrelease,11,pass,,CPython-3.10.12/MuJoCo-3.3.7,M,,original,62.5,wash,,,,,,,,,,4.565741,33.921137,25.489234,20.715541,3.734904,True
+contactcheck-0000-5675ede6,contactcheck,0,fail,contact_geometry slider_speed,CPython-3.10.12/MuJoCo-3.3.7,M,,original,250.0,wash,,,,,,,,26.000342,26.000097,4.742122,30240.645144,25.500203,125.93818,3.568036,True
+contactcheck-0001-5c819b99,contactcheck,1,pass,,CPython-3.10.12/MuJoCo-3.3.7,M,,tight,250.0,wash,,,,,,,,0.0,0.0,9.09475,34.600596,25.559638,20.169565,3.670698,True
+contactcheck-0002-439e61a0,contactcheck,2,fail,contact_geometry slip grip support collision tilt corridor placement measured_retention wash rinse impact slider_speed spring_force,CPython-3.10.12/MuJoCo-3.3.7,M,,single,250.0,wash,,,,,,,,1.015278,0.0,852.11348,43.40704,25.453062,20.212677,7.691761,False
+contactcheck-0003-319392f0,contactcheck,3,fail,contact_geometry,CPython-3.10.12/MuJoCo-3.3.7,M,,legacy,250.0,wash,,,,,,,,0.72647,0.64188,3.117268,46.693111,25.542894,23.021938,3.67409,True
+contactcheck-0004-5abee843,contactcheck,4,fail,slip,CPython-3.10.12/MuJoCo-3.3.7,M,,polygon,250.0,wash,,,,,,,,0.0,0.0,10.942248,34.578836,25.563208,33.83434,3.739141,True
+poseclassic-0000-61263ab4,poseclassic,0,fail,too_deep unreliable,CPython-3.10.12/MuJoCo-3.3.7,M,contactcheck-0000-5675ede6,original,,pad,75,3,8,26001.879779,26000.11665,,0.0,,,,,,,,
+poseclassic-0001-32d09224,poseclassic,1,pass,,CPython-3.10.12/MuJoCo-3.3.7,M,contactcheck-0000-5675ede6,tight,,pad,75,0,0,0.0,0.0,,0.0,,,,,,,,
+poseclassic-0002-bc79341b,poseclassic,2,pass,,CPython-3.10.12/MuJoCo-3.3.7,M,contactcheck-0000-5675ede6,strict,,pad,75,0,0,0.0,0.0,,0.0,,,,,,,,
+poseclassic-0003-a91b315c,poseclassic,3,fail,too_deep unreliable,CPython-3.10.12/MuJoCo-3.3.7,M,contactcheck-0000-5675ede6,single,,pad,75,3,8,26001.879779,26000.11665,,0.0,,,,,,,,
+poseclassic-0004-3484f0a0,poseclassic,4,fail,unreliable,CPython-3.10.12/MuJoCo-3.3.7,M,contactcheck-0000-5675ede6,legacy,,pad,75,0,75,18241.757116,0.0,,0.0,,,,,,,,
+poseclassic-0005-539dbc34,poseclassic,5,pass,,CPython-3.10.12/MuJoCo-3.3.7,M,contactcheck-0000-5675ede6,polygon,,pad,75,0,0,8.786129,0.0,,0.0,,,,,,,,
+poseclassic-0006-7ff4e761,poseclassic,6,pass,,CPython-3.10.12/MuJoCo-3.3.7,M,contactcheck-0003-319392f0,original,,pad,75,0,0,0.495069,0.0,,0.0,,,,,,,,
+poseclassic-0007-cfb3b9c6,poseclassic,7,pass,,CPython-3.10.12/MuJoCo-3.3.7,M,contactcheck-0003-319392f0,tight,,pad,75,0,0,0.0,0.0,,0.0,,,,,,,,
+poseclassic-0008-8eddfe29,poseclassic,8,pass,,CPython-3.10.12/MuJoCo-3.3.7,M,contactcheck-0003-319392f0,strict,,pad,75,0,0,0.0,0.0,,0.0,,,,,,,,
+poseclassic-0009-e8047418,poseclassic,9,pass,,CPython-3.10.12/MuJoCo-3.3.7,M,contactcheck-0003-319392f0,single,,pad,75,0,0,0.495069,0.0,,0.0,,,,,,,,
+poseclassic-0010-384470b4,poseclassic,10,fail,too_deep unreliable,CPython-3.10.12/MuJoCo-3.3.7,M,contactcheck-0003-319392f0,legacy,,pad,75,14,75,18629.550456,659.828862,,0.0,,,,,,,,
+poseclassic-0011-d55b35da,poseclassic,11,pass,,CPython-3.10.12/MuJoCo-3.3.7,M,contactcheck-0003-319392f0,polygon,,pad,75,0,0,5.691041,0.0,,0.0,,,,,,,,
+posenewer-0000-2ad4a9b0,posenewer,0,pass,,CPython-3.12.16/MuJoCo-4.1.0/Warp-1.20.1+cu12/Newton-1.9.0,M,contactcheck-0000-5675ede6,original,,pad,75,0,0,0.456895,0.0,,0.000111,,,,,,,,
+posenewer-0001-ce864249,posenewer,1,pass,,CPython-3.12.16/MuJoCo-4.1.0/Warp-1.20.1+cu12/Newton-1.9.0,M,contactcheck-0000-5675ede6,tight,,pad,75,0,0,0.0,0.0,,0.000111,,,,,,,,
+posenewer-0002-8a184fb6,posenewer,2,pass,,CPython-3.12.16/MuJoCo-4.1.0/Warp-1.20.1+cu12/Newton-1.9.0,M,contactcheck-0000-5675ede6,strict,,pad,75,0,0,0.0,0.0,,0.000111,,,,,,,,
+posenewer-0003-daa9b020,posenewer,3,pass,,CPython-3.12.16/MuJoCo-4.1.0/Warp-1.20.1+cu12/Newton-1.9.0,M,contactcheck-0000-5675ede6,single,,pad,75,0,0,0.456895,0.0,,0.000111,,,,,,,,
+posenewer-0004-ac50f9b4,posenewer,4,fail,unreliable,CPython-3.12.16/MuJoCo-4.1.0/Warp-1.20.1+cu12/Newton-1.9.0,M,contactcheck-0000-5675ede6,legacy,,pad,75,0,75,18241.757116,0.0,,0.000111,,,,,,,,
+posenewer-0005-11cb1177,posenewer,5,pass,,CPython-3.12.16/MuJoCo-4.1.0/Warp-1.20.1+cu12/Newton-1.9.0,M,contactcheck-0000-5675ede6,polygon,,pad,75,0,0,0.000112,0.0,,0.000111,,,,,,,,
+posenewer-0006-6ee45d72,posenewer,6,pass,,CPython-3.12.16/MuJoCo-4.1.0/Warp-1.20.1+cu12/Newton-1.9.0,M,contactcheck-0003-319392f0,original,,pad,75,0,0,0.0,0.0,,0.000111,,,,,,,,
+posenewer-0007-80c3073d,posenewer,7,pass,,CPython-3.12.16/MuJoCo-4.1.0/Warp-1.20.1+cu12/Newton-1.9.0,M,contactcheck-0003-319392f0,tight,,pad,75,0,0,0.0,0.0,,0.000111,,,,,,,,
+posenewer-0008-30f31b59,posenewer,8,pass,,CPython-3.12.16/MuJoCo-4.1.0/Warp-1.20.1+cu12/Newton-1.9.0,M,contactcheck-0003-319392f0,strict,,pad,75,0,0,0.0,0.0,,0.000111,,,,,,,,
+posenewer-0009-253c772c,posenewer,9,pass,,CPython-3.12.16/MuJoCo-4.1.0/Warp-1.20.1+cu12/Newton-1.9.0,M,contactcheck-0003-319392f0,single,,pad,75,0,0,0.0,0.0,,0.000111,,,,,,,,
+posenewer-0010-28b4e3e0,posenewer,10,fail,too_deep unreliable,CPython-3.12.16/MuJoCo-4.1.0/Warp-1.20.1+cu12/Newton-1.9.0,M,contactcheck-0003-319392f0,legacy,,pad,75,14,75,18629.550456,659.828862,,0.000111,,,,,,,,
+posenewer-0011-f870db01,posenewer,11,pass,,CPython-3.12.16/MuJoCo-4.1.0/Warp-1.20.1+cu12/Newton-1.9.0,M,contactcheck-0003-319392f0,polygon,,pad,75,0,0,0.000112,0.0,,0.000111,,,,,,,,
+contactstep-0000-0aa32ddc,contactstep,0,pass,,CPython-3.10.12/MuJoCo-3.3.7,M,,tight,250.0,wash,,,,,,,,0.0,0.0,2.402272,34.848261,25.46826,30.3884,3.875109,True
+contactstep-0001-1e7ac1be,contactstep,1,pass,,CPython-3.10.12/MuJoCo-3.3.7,M,,tight,250.0,wash,,,,,,,,0.0,0.0,2.403462,34.486555,25.404681,31.495538,3.900516,True
+contactstep-0002-5720a1ba,contactstep,2,pass,,CPython-3.10.12/MuJoCo-3.3.7,M,,tight,250.0,wash,,,,,,,,0.0,0.0,9.09475,34.600596,25.559638,20.169565,3.670698,True
+contactstep-0003-5d15257e,contactstep,3,pass,,CPython-3.10.12/MuJoCo-3.3.7,M,,tight,250.0,wash,,,,,,,,0.0,0.0,9.158759,33.909933,25.44488,20.703735,3.594994,True
+contactstep-0004-8d9f752d,contactstep,4,pass,,CPython-3.10.12/MuJoCo-3.3.7,M,,tight,125.0,wash,,,,,,,,0.0,0.0,2.17567,34.870272,25.513336,20.180602,3.819361,True
+contactstep-0005-997f66e8,contactstep,5,fail,brush_peak,CPython-3.10.12/MuJoCo-3.3.7,M,,tight,125.0,wash,,,,,,,,0.0,0.0,2.174281,34.451898,25.461086,20.719283,28.488011,True
+contactstep-0006-5e4aa167,contactstep,6,pass,,CPython-3.10.12/MuJoCo-3.3.7,M,,tight,125.0,wash,,,,,,,,0.0,0.0,3.536741,34.625478,25.58893,20.173766,3.85728,True
+contactstep-0007-d7977987,contactstep,7,pass,,CPython-3.10.12/MuJoCo-3.3.7,M,,tight,125.0,wash,,,,,,,,0.0,0.0,7.805505,33.969274,25.508452,20.716733,3.455399,True
+contactstep-0008-44038aec,contactstep,8,fail,brush_peak,CPython-3.10.12/MuJoCo-3.3.7,M,,tight,62.5,wash,,,,,,,,0.0,0.0,1.971984,34.88126,25.547981,20.189987,23.884796,True
+contactstep-0009-ada1ba66,contactstep,9,pass,,CPython-3.10.12/MuJoCo-3.3.7,M,,tight,62.5,wash,,,,,,,,0.0,0.0,1.982075,34.460597,25.465181,20.71834,13.444102,True
+contactstep-0010-7e4218a5,contactstep,10,fail,brush_peak,CPython-3.10.12/MuJoCo-3.3.7,M,,tight,62.5,wash,,,,,,,,0.0,0.0,2.85174,34.568085,25.612538,20.175183,33.694713,True
+contactstep-0011-a98c70e7,contactstep,11,pass,,CPython-3.10.12/MuJoCo-3.3.7,M,,tight,62.5,wash,,,,,,,,0.0,0.0,7.859783,33.909316,25.523041,20.718737,3.782866,True
+contactstep-0012-b35f6bb0,contactstep,12,pass,,CPython-3.10.12/MuJoCo-3.3.7,M,,strict,250.0,wash,,,,,,,,0.0,0.0,2.443731,34.474935,25.483276,30.526531,3.807973,True
+contactstep-0013-da5b6ca8,contactstep,13,pass,,CPython-3.10.12/MuJoCo-3.3.7,M,,strict,250.0,wash,,,,,,,,0.0,0.0,2.440063,34.144301,25.413232,29.706192,3.811931,True
+contactstep-0014-dc082ecf,contactstep,14,fail,slip,CPython-3.10.12/MuJoCo-3.3.7,M,,strict,250.0,wash,,,,,,,,0.0,0.0,11.41594,34.230358,25.594188,29.499115,3.690268,True
+contactstep-0015-cd519c35,contactstep,15,fail,slip,CPython-3.10.12/MuJoCo-3.3.7,M,,strict,250.0,wash,,,,,,,,0.0,0.0,11.389384,33.665129,25.403511,27.016682,3.805014,True
+contactlib-0000-3cbc2155,contactlib,0,pass,,CPython-3.12.16/MuJoCo-4.1.0/Warp-1.20.1+cu12/Newton-1.9.0,M,,original,250.0,wash,,,,,,,,0.0,0.0,1.763194,34.331618,25.525479,20.180915,3.455061,True
+contactlib-0001-3e37d020,contactlib,1,pass,,CPython-3.12.16/MuJoCo-4.1.0/Warp-1.20.1+cu12/Newton-1.9.0,M,,original,250.0,wash,,,,,,,,0.0,0.0,1.772736,34.005072,25.440444,20.710937,3.456017,True
+contactlib-0002-bc9296fb,contactlib,2,pass,,CPython-3.12.16/MuJoCo-4.1.0/Warp-1.20.1+cu12/Newton-1.9.0,M,,original,250.0,wash,,,,,,,,0.0,0.0,3.284293,33.989422,25.573604,20.168624,3.367024,True
+contactlib-0003-bf4453b8,contactlib,3,pass,,CPython-3.12.16/MuJoCo-4.1.0/Warp-1.20.1+cu12/Newton-1.9.0,M,,original,250.0,wash,,,,,,,,0.0,0.0,3.276663,33.368845,25.441518,20.713239,3.397752,True
+contactlib-0004-8a260225,contactlib,4,pass,,CPython-3.12.16/MuJoCo-4.1.0/Warp-1.20.1+cu12/Newton-1.9.0,M,,tight,250.0,wash,,,,,,,,0.0,0.0,1.763649,34.33162,25.525824,20.178209,3.455098,True
+contactlib-0005-067d79a9,contactlib,5,pass,,CPython-3.12.16/MuJoCo-4.1.0/Warp-1.20.1+cu12/Newton-1.9.0,M,,tight,250.0,wash,,,,,,,,0.0,0.0,1.772649,34.00507,25.446216,20.707753,3.455727,True
+contactlib-0006-fb8006d9,contactlib,6,pass,,CPython-3.12.16/MuJoCo-4.1.0/Warp-1.20.1+cu12/Newton-1.9.0,M,,tight,250.0,wash,,,,,,,,0.0,0.0,3.27694,33.989422,25.575892,20.171124,3.492572,True
+contactlib-0007-95ed3a02,contactlib,7,pass,,CPython-3.12.16/MuJoCo-4.1.0/Warp-1.20.1+cu12/Newton-1.9.0,M,,tight,250.0,wash,,,,,,,,0.0,0.0,3.276674,33.368845,25.442245,20.721653,3.397752,True
+brushcheck-0000-839462d4,brushcheck,0,fail,brush_peak,CPython-3.10.12/MuJoCo-3.3.7,M,,tight,125.0,wash,,,,,,,,0.0,0.0,2.174281,34.451898,25.461086,20.719283,28.488011,True
+railclassic-0000-3fbf10be,railclassic,0,pass,,CPython-3.10.12/MuJoCo-3.3.7,M,brushcheck-0000-839462d4,original,,rail,150,0,0,,,0,,,,,,,,,
+railclassic-0001-8a3a2221,railclassic,1,fail,reversed angle,CPython-3.10.12/MuJoCo-3.3.7,M,brushcheck-0000-839462d4,tight,,rail,150,1,0,,,1,,,,,,,,,
+railclassic-0002-7881a495,railclassic,2,pass,,CPython-3.10.12/MuJoCo-3.3.7,M,brushcheck-0000-839462d4,strict,,rail,150,0,0,,,0,,,,,,,,,
+railclassic-0003-2413e539,railclassic,3,pass,,CPython-3.10.12/MuJoCo-3.3.7,M,brushcheck-0000-839462d4,single,,rail,150,0,0,,,0,,,,,,,,,
+railclassic-0004-8e3e3b61,railclassic,4,pass,,CPython-3.10.12/MuJoCo-3.3.7,M,brushcheck-0000-839462d4,legacy,,rail,150,0,150,,,0,,,,,,,,,
+raillib-0000-eafac476,raillib,0,pass,,CPython-3.12.16/MuJoCo-4.1.0/Warp-1.20.1+cu12/Newton-1.9.0,M,brushcheck-0000-839462d4,original,,rail,150,0,0,,,0,,,,,,,,,
+raillib-0001-e7b2b370,raillib,1,pass,,CPython-3.12.16/MuJoCo-4.1.0/Warp-1.20.1+cu12/Newton-1.9.0,M,brushcheck-0000-839462d4,tight,,rail,150,0,0,,,0,,,,,,,,,
+raillib-0002-64c0404d,raillib,2,pass,,CPython-3.12.16/MuJoCo-4.1.0/Warp-1.20.1+cu12/Newton-1.9.0,M,brushcheck-0000-839462d4,strict,,rail,150,0,0,,,0,,,,,,,,,
+raillib-0003-13d61647,raillib,3,pass,,CPython-3.12.16/MuJoCo-4.1.0/Warp-1.20.1+cu12/Newton-1.9.0,M,brushcheck-0000-839462d4,single,,rail,150,0,0,,,0,,,,,,,,,
+raillib-0004-c7b3502a,raillib,4,pass,,CPython-3.12.16/MuJoCo-4.1.0/Warp-1.20.1+cu12/Newton-1.9.0,M,brushcheck-0000-839462d4,legacy,,rail,150,0,150,,,0,,,,,,,,,
