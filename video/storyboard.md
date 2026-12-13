@@ -1649,3 +1649,12 @@ show 1.609 and 1.398 mm side by side. Use the intermediate
 sample for the decision. Both triggers finish at zero.
 The close views and both full takes reproduce their source
 metrics. Show the rail and heel at normal speed.
+
+### F39p · sort the springs
+
+Draw both coil rates, gap, arm and shoulder tolerances on
+one section. Show a ruler sliding under one jaw by 50 µm.
+Pair 100 and 25 µm readouts on the same stop. Overlay mean
+reaction and its permitted band for each request. Mark each
+group by motor model. Keep the simulated selection separate
+from real supplier yield.

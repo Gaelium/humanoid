@@ -60,8 +60,8 @@ class Spec:
 
     def __post_init__(self):
         if self.cartridge is not None or self.pin_inverse:
-            from .pin_law import FITS
-            if self.cartridge not in FITS or self.spring!="early":
+            from .pin_law import FITS,SORTED
+            if (self.cartridge not in FITS and self.cartridge not in SORTED) or self.spring!="early":
                 raise ValueError("Pin transfer requires a registered Early cartridge")
         if self.scale_um not in (25,100):
             raise ValueError("Unregistered slide encoder")

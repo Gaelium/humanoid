@@ -13,6 +13,22 @@ FITS={"zero":(0.,1.,0.),"center":(22.5,1.,0.),"clear":(45.,1.,0.),
       "drag":(22.5,1.,.10),"soft":(45.,.9,.10),"hard":(0.,1.1,.10)}
 
 
+# Extra signed screens for F39p. gap, rate ratio, friction and geometry sign.
+# A positive sign is a larger pin orbit with earlier take-up on both tracks.
+SORTED={"bin_low":(45.,.95,.10,0.),"bin_high":(0.,1.05,.10,0.),
+        "dim_low":(45.,.95,.10,-1.),"dim_high":(0.,1.05,.10,1.)}
+
+
+def geometry(key):
+    if key in FITS:
+        gap,scale,mu=FITS[key]
+        return gap,scale,mu,RADII,TOUCH
+    gap,scale,mu,sgn=SORTED[key]
+    radii=tuple(r+sgn*.00005 for r in RADII)
+    takeup=(TOUCH[0]-sgn*.000015,TOUCH[1]-sgn*.000025)
+    return gap,scale,mu,radii,takeup
+
+
 @dataclass(frozen=True)
 class Track:
     radius:float
@@ -40,9 +56,9 @@ class Track:
 
 class Pin:
     def __init__(self,key):
-        gap,scale,self.mu=FITS[key]
+        gap,scale,self.mu,radii,takeup=geometry(key)
         self.parts=tuple(Track(r,scale*k,asin(sin(z/PITCH)+1.e-6*gap/r))
-                         for r,k,z in zip(RADII,RATES,TOUCH,strict=True))
+                         for r,k,z in zip(radii,RATES,takeup,strict=True))
 
     def load(self,distance):
         theta=abs(distance)/PITCH

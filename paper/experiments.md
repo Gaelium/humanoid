@@ -7095,3 +7095,45 @@ before the 250 ms hold from those at opening. A paired
 missing observation cannot count as a release pass.
 On a miss test the corresponding known-state reference
 with the same physical settings before assigning a cause.
+
+### F39p · 2026-12-13 UTC · bin coils before adding feedback
+
+The 15 failed moving stops in F39o were confined to the two
+±10% coil pairs. At 31.5 N, one replacement inverse caused
+four new underloads on M6. Keep the simple controller for
+a mechanical comparison. Try selecting the two springs to
+within ±5% of each nominal rate, with no new sensors.
+This is an acceptance interval to test. Availability, yield
+and the cost of sorting are unknown. Hold the residual
+fitted seat gap to 0–45 µm. Use the previous slow stop
+experiment and all gates. Test six signed cases, each
+at coefficient 0.10, with both coils at the same rate
+extreme. Use 45 µm clearance at the low extreme and zero
+at the high one.
+
+1. Original ±10% rate, nominal pins and shoulders.
+2. Selected ±5% rate, nominal pins and shoulders.
+3. Selected ±5% rate with both radii low by 0.05 mm,
+   and primary and secondary shoulders later by 15 and
+   25 µm for the low extreme. Reverse all three changes
+   on the high extreme.
+
+Cross the two F39o command laws, the original 100 µm slide
+scale and the previous 25 µm alternative. Translate the stop
+by 0, ±25 and ±50 µm under both scales without telling the
+controller. These points include repeated encoder phases on
+the finer scale. Use both motor responses, read slot A and the
+same four loads at 8 kHz. This gives 960 starts. First match
+the 32 original control records with no shift and 100 µm
+scales under the unsorted cases. Plot seat force errors by
+load, selection, motor and slide scale, including peak loads,
+stroke and the previous limits. Declare a screen success
+only if every case passes both extremes across all five
+stations, requests and motors. Keep the two inverses and
+scales separate. Compare a fixed subset at 48 kHz in slot B
+before promoting any one setting. If a remaining discrepancy
+is larger than 10% above 10 N or 20% below 10 N, first
+measure the effective force versus deflection on the actual
+assembly or change the transmission. Do not assume matched
+coil rates can eliminate position error. A pair of signed
+corners is insufficient to bound independent tolerances.
