@@ -6762,3 +6762,57 @@ excludes transient overshoot, hysteresis, force imbalance,
 re-engagement, slip heating and drop risk. No purchased
 component is implied. An empty interval rules that location
 out even with immediate braking.
+
+### F39m · 2026-12-13 UTC · follower retention without a spring
+
+The F39f shoe measures 1.00 × 4.80 × 4.88 mm along
+the channel, across it and through the plate respectively.
+The 4.90 mm slot is nearly as wide as the first diagonal.
+The 5.30 mm space from the plate to the floor exceeds the
+second diagonal. Test the shoe independently, with no
+spring, applied torque or servo. Retain the old CAD. Use
+the F39g Early 14 channel centers and shoulder positions.
+Model both signs of travel by reflection. Do not mix
+Early gaps and the Middle travel limits.
+
+Compare 1.00, 1.25 and 1.50 mm thickness, 4.88 or 5.18 mm
+axial length and three inner neck offsets for each track.
+Use 1.70, 1.80 and 1.90 for primary and 2.05, 2.15 and
+2.25 mm for secondary. Increase the nominal pocket end
+distance by the additional shoe thickness to preserve
+space for the free spring. Keep the 1.70 mm outer neck
+and original radial width. Assume ±0.05 mm error in pin
+track radius, ±0.005 mm pin radius and one of 0, 15, 25,
+50 and 100 µm independent symmetric errors on the shoulder
+and end locations, both necks, slot width and closed depth,
+shoe thickness, width and axial length. Evaluate all 2,048
+sign assignments per combination, including duplicates at
+zero allowance. This is 180 deterministic envelopes.
+
+Require ≥40 µm total sliding clearance on both axes, at
+least 0.10 mm overlap at each lip even with a shoe against
+the opposite wall, ≥0.05 mm swept pin clearance through
+0.275 rad, a radial outer wall of at least 1 mm, positive
+clearance to the solid spring stack and the F39g engagement
+bounds of ±0.015 and ±0.025 mm equivalent input travel.
+A rectangular shoe must be unable to turn fully sideways
+in either straight section when the cap is present.
+Use its diagonal to test each plane independently. Report
+the first wall contact angles, any surviving spring seat
+length mismatch and the smallest margins. This necessary
+rigid check excludes several-axis binding, actual wire
+dimensions, friction, axial cap holes, assembly sequence
+and wear. No force or endurance credit.
+
+Plot retained tolerance versus dimensions. Among track
+pairs with a common shoe choose the largest shared tolerance,
+then the least added thickness, then the larger minimum
+of pin and lip margins, then the smaller change from the
+old offsets. Deliver a dimensioned unpowered fit strip with
+the original and selected channels side by side. Include
+both nominal shoes, a gauge for closed depth and a
+positive interference control. Test CAD validity, slot
+widths, fit at both signs of travel, interference, STEP
+round trip and STL topology. Keep binaries local and
+the generator, dimensions and hashes under version control.
+No publication of a powered component.

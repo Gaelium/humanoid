@@ -1535,3 +1535,13 @@ Keep rackfilm 4 at 3.20 s as the old M1 48 kHz take. It
 shows 86.71 mm rise and 6.26 N per finger on the display.
 It cannot stand for the 96 kHz longer-hand test. Need the
 current motion and a labeled view of the disjoint contacts.
+
+### F39m · will the spring follower stay upright?
+
+Show the plate-to-floor distance and both rotating diagonals
+at the same scale. Compare each lip with the shoe against
+the other wall. Pair the old channel with the selected one.
+Mark tolerance assumptions and the incompatible gauge. A
+dry print test without pins under load is the missing shot.
+Show any jam and the as-built dimensions before working
+with a spring.
