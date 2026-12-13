@@ -1570,3 +1570,11 @@ misses started with wrist strikes on omitted walls. Test the effect of
 adding side surfaces from the same observation. State that a grip alert
 may arrive after contact and misses a sliding mug. Report the 10 N
 screen separately from raw execution and include motion refusals.
+
+### Reactive acquisition under object motion
+
+G9 compares a stale frame, one scheduled refresh and conditional
+reacquisition with a single reference using the new physical pose.
+Enumerate early and late motion, first-attempt misses, warned and
+unwarned mistakes, unsafe first attempts, final clearance and time.
+Keep the initial plan, full retreat and second attempt continuous.

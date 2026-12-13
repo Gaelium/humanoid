@@ -10341,3 +10341,71 @@ requests separately. Require identical end states wherever wrist
 feedback is inactive. On the two rim tasks check if regulator changes
 alter any decision. Show a paired force plot including the threshold.
 None of the development shots contributes to a held-out estimate.
+
+## G9 · What happens if the object moves after the camera frame?
+
+Development trial, 2026-12-13. In G8 the aperture identified three
+empty grips disguised by bilateral contact. Warnings had no control
+authority. Test whether a measured early stop plus withdrawal and
+one new observation can recover an empty grasp. Repeat on a small
+block, a spoon and a cup on the ordinary flat counter. The same
+outboard mobile base, both arms, R2 ends, onboard camera, stow,
+measurement, drive and contact models are present in every run.
+No fixed socket, prepared landing point or virtual hold.
+
+**Disturbance.** During a common 3.5 s wait apply a horizontal force
+at the free object's center of mass in world −Y for 120 ms, starting
+at 0.42 or 2.23 s. Force equals the actual mass times 8.6 m/s².
+Retain no-force controls. This magnitude aims to move the grasp point
+past the closing envelope. It represents a bump, not an estimate
+of the distribution of household disturbances. Log actual shift, tilt
+and speed. No position or velocity reset. Reference and controller
+start from the same initial object, robot, noise seed and disturbance
+command. The requested placement offset is relative to the physical
+pose after this wait, fixed through any subsequent retry. Preserve
+the original 8 mm disturbance test from that point to the first grip.
+
+**Five policies.** Use the post-bump state for a single M plan and a
+single E plan. The third policy, A, plans once from the frame at t=0.
+The fourth, A with another look, uses the frame at 1.75 s. This
+observation can miss late motion. The last policy uses the first
+frame and permits one extra look and attempt only on measured grip
+failure. No shift time, direction, force, contacting body identity,
+scoring geometry or other privileged signal enters A. The sensor
+moves with the base. It reports in the calibrated chassis frame.
+The second observation reuses mounting error and independent pixel
+noise. E and A have the original command lag and loss plus 20 ms
+of readout delay. M retains the known-scene reference loop.
+
+**Recovery.** Compare delayed aperture to the nominal object width
+at grasp. Stop closing if below width by more than the larger of
+4 mm and 7%, or if the final 120 ms fail the original local contact
+or opening tests. Check before any lift. Reverse the jaw command
+through the same delayed drive, hold the pre-lift pose for 1.6 s
+and reverse the empty approach, including base travel. Return to
+stow, wait 0.6 s and take the next frame. Allow one additional grasp.
+Keep control, drive and mechanical history continuous. A second
+warning terminates with an empty retreat. The flags are a simulated
+policy experiment. They do not constitute a safety system.
+
+Use the original motion and force criteria, including the spoon's
+10 N excess threshold, across the full attempt. Preserve any physical
+collision, stroke, load or stability failure. A failed first pickup
+can earn recovery credit only with no such violation and no more
+than 8 mm induced motion or 12° target tilt. Require supported rest
+at the retry decision. Keep any refused action in the denominator.
+Require 60 mm release clearance, final pose within 25 mm of the
+fixed destination, ≤8 mm slip, no interventions, at most two grasps
+and ≤80 s of simulation time. Report first-try and final outcomes,
+contact, stop times, commanded and measured minimum opening, retreat,
+retries and controller history separately. Measure planning wall
+time outside the physics clock. A simulated pause for computation
+does not qualify real-time planning or a safe physical retry.
+
+Start with `bumpblock` covering an early disturbance and all five
+policies. Preserve any failed policy. Expand to all three objects,
+both timings and no disturbance. Plot elapsed time and object motion
+by policy, label each warning, failed retreat and pass, and compare
+against known-scene control. If a failed empty close exposes a
+mechanical problem, document it before any change. Use new starts
+to test transfer.

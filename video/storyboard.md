@@ -2622,3 +2622,14 @@ The displayed passive grip check used local sensors without additional
 readout latency. Add a timing comparison for G8e. If outcomes differ,
 include the first changed motion and the grip warning, separately from
 actual contact and before any recovery trials.
+
+### G9 · The workpiece moves
+
+Start the continuous simulator view before the first image. Show
+the free object moving, the first close, a failed purchase, the full
+empty retreat and any new approach at native speed. Keep a clock,
+right-post view identifier, gap and sensor label visible. Include
+the first no-retry miss, first recovery if successful, first failed
+recovery and first early versus late pair for the same object.
+Show end position and elapsed time even after a refusal. Include a
+known-scene control. Identify the disturbance as an applied test load.
