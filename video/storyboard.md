@@ -1612,3 +1612,15 @@ simulation. Use a separate title before the static plot.
 For [F38p](../evidence/figures/heelspan.svg) compare the
 load and unload failures on the 12 mm projection to
 the two clock mismatches at 10 mm. No physical film.
+
+### F38t · vacuum trigger in the stand
+
+Open with the whole assisted E motion and an inset of the
+upper grip. Preserve two uncut versions separately. During
+a second matched take approach along the tip axis to see
+the gap with the yellow trigger. Show the board and both
+arms in the second view. Keep the 36 and 24 N parked
+requests labeled. Pause at +170 ms and compare travel.
+Show continued withdrawal, no intervention, E timing and
+the supported parking fixture. The switch is a simulated
+proxy and not an electrical safety test.

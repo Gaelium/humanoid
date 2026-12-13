@@ -6989,3 +6989,25 @@ trials even on loss of lift or numerical rejection.
 Plot drift and lift changes by material and integration
 grid and report measured cost separately for both.
 This is a development check on unmarked flat cloth.
+
+### F38t · 2026-12-13 UTC · show parked release at the guard
+
+Record the highest residual of the eight observation-only
+F38r controls. Use the matching contact-preserving command
+chosen by F38r on that exact E start. Preserve the original
+CPU physics, full 8 kHz and both monitors. Retain two
+complete, uninterrupted 20 fps takes. Separately for each
+condition record 200 fps from −400 ms inclusive to +800 ms
+exclusive relative to planned release, presented at 20 fps.
+This gives a view of the upper grip at 1/10 speed.
+The switch and hand are subject to occlusion. Compare
+measured switch travel to the full-motion result at the
+first step of the +170 ms guard. Commands and geometry are
+at the start of each step and travel at the end. Display
+the relative time of that step and use the same 1.60 mm
+development margin. Verify source and recorded assets,
+all original metrics, events, clock and encoded timestamps
+as well as the outgoing positive request and peak switch
+residual. Review camera framing and both guard frames
+before citing a clip. These are repeats for illustration,
+excluded from independent success counts.

@@ -331,6 +331,11 @@ def solve(c,row,capture=None):
     if c.get("wrist_audit"):
         from .wrist_load import Observer
         audit=Observer(servo,s,round((s.duration+(.20 if retry else 0.))/b.dt))
+    close_view=capture is not None and c.get("switch_view")=="detail"
+    if close_view:
+        from .park_view import draw,relative
+        if not trace or not hold or c["slow"]!=10:
+            raise ValueError("Missing release measurements")
     window=None
     if capture and c.get("wrist_view"):
         from .wrist_load import FilmWindow
@@ -461,6 +466,10 @@ def solve(c,row,capture=None):
             hold.observe(t,s.release)
         if trace:
             trace.observe(t,s.release)
+        if close_view:
+            stamp=relative(i,s.release,b.dt)
+            if stamp is not None:
+                draw(capture,m,v,t,stamp,b.dt,trigger[0],trace.reader,c["park_request"])
         if s.probe and (c.get("probe_only") or c.get("fast_switch")):
             if t<s.sample_end:
                 if "probe_cap" in c or b.jaw_series:
@@ -565,11 +574,13 @@ def solve(c,row,capture=None):
             mon.flag("release",bool(now) or min(np.linalg.norm(local,axis=1))<.07)
             error=math.hypot(x-floor.START-offsets[0],y-offsets[1])
             mon.flag("park",error>.030 or abs(heading-offsets[2])>math.radians(10) or abs(tilt[0]-s.angle)>.04)
-        if capture and t+1e-7>=frames/capture.fps:
+        if capture and not close_view and t+1e-7>=frames/capture.fps:
             from .film import camera
             cams=[camera((.49,0,.58),2.26,121,-21),camera(stations[0],.48,126,-14)]
             stored=t>=s.upright and c.get("check_lean")
-            if stored:
+            if c.get("switch_view")=="full":
+                cams[1]=camera(v.geom("trigger").xpos,.39,171.,-9.)
+            elif stored:
                 cams[1]=camera((floor.START+offsets[0]-.035,offsets[1],.043),.425,56,-40)
             if window:
                 if t<s.release:
