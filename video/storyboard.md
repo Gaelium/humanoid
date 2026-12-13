@@ -1477,3 +1477,14 @@ limits. Keep this reserve miss separate from packfilm 5
 at 2.90 s, a live simulated early press on an older hand
 (2.01 mm on the overlay and trace). Need the matched handoff
 shot at 40.06–40.30 s for the current comparison.
+
+### F26d and e · what happens at a marker
+
+Use a plot of the fastest estimated first step at a newly
+released observation and on the other free cloth. Pair it
+with actual maximum speed and first rejection step. Mark
+the finest grid and the 10 m/s guard. Then show how changing
+the assumed observation width alters reaction, strain and
+position error. Identify the training prefix and assumptions.
+Use aggregate magnitudes only. No redistribution of the
+tracked motion, no claim of a robot grasp or material fit.

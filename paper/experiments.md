@@ -6600,3 +6600,49 @@ every hold measurement. Repeat any marginal finding
 across parameter uncertainties before a physical test.
 These are assisted development runs with a simulated
 trigger. Do not use them to qualify household use.
+
+### F26e · 2026-12-13 UTC · sensitivity to marker footprint
+
+The fastest free node of each of nine reconstructed F26d fits
+is one of the ten released nodes. At 65 × 97 it reaches
+4.538 m/s in a first-step estimate while other free nodes
+reach only 0.006 m/s. The original trajectory fails shortly
+afterward. Continue using the same frame zero from the
+A3 slow training motion. Change only the positional constraint
+during reconstruction. Keep both driven corners exact. Never
+apply these constraints during the free motion.
+
+Compare a point observation and a Gaussian patch with a 9 mm
+standard deviation in the reference cloth plane, truncated at
+22.5 mm. Weight by lumped material area. Use the mean
+displacement from the bilinear interpolation in each patch to
+preserve the initial correspondence, including at the boundary.
+Do not force a patch centroid to coincide with its edge node.
+Use three coordinate limits of r divided by √3, with r in
+0, 0.25, 1 and 2 mm. These are assumed spatial uncertainties,
+not published measurement errors. The point with r = 0 is
+the original F26d fit. Compare 7 changes × 9 inputs (63 CPU
+fits). Preserve the optimizer cap, energy, orientation, mass,
+force balance and speed gates. An observation is inconsistent
+if either driven point moves over 1 µm or any weighted shift
+exceeds r by over 1 µm. Report the largest individual marker
+shift separately, including for patch averages. Plot maximum
+proposed speed, strain, actual marker shift and load by method.
+Keep every failed fit. Treat the iteration cap as unresolved
+convergence.
+
+For a dynamic test require all nine new fits to be valid and
+each marker to remain within 2.001 mm. Require the worst
+free-speed estimate and worst peak strain over the nine inputs
+to improve against the exact fit. Among eligible settings,
+minimize worst predicted free speed, then worst peak strain,
+then r and patch size. Retain a point control at the same
+positive r for a patch winner where eligible. For each selected
+setting run the previous 13 five-second GPU starts (eight
+from the two main grids, four time refinements and one fine
+mesh) and repeat the central 33 × 49 setting 3 at 48 kHz
+on CPU. Compare startup hashes to the CPU estimates and use
+the unchanged guards and motion error from F26c. Require
+all 13 motions without guards, no worse mean error on paired
+complete motions and stable loads before further calibration.
+No held-out motion or material change here.

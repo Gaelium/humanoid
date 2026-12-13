@@ -81,7 +81,12 @@ def prepare(sheet,start,ids,c):
     original=np.linalg.norm(grad[free],axis=1).max()
     iterations=0
     status=None
-    if mode=="fit":
+    extra={}
+    if mode=="patch":
+        from .marker_patch import Footprints
+        observations=Footprints(sheet,ids,c["sigma_mm"],c["bound_mm"])
+        x,iterations,status,extra=observations.fit(model,start)
+    elif mode=="fit":
         from scipy.optimize import minimize
         def objective(z):
             x[free]=z.reshape(-1,3)
@@ -105,6 +110,8 @@ def prepare(sheet,start,ids,c):
                 hinge_mJ=1000*last[1],initial_N=original,residual_N=residual,
                 anchor_um=1.e6*error,projection=alignment,adjacent=opposition,
                 shift_mm=1000*np.linalg.norm(x-start,axis=1).max())
-    checks["valid"]=bool(final<=initial+1.e-11 and error<=1.e-6 and alignment>0 and opposition>0
+    checks.update(extra)
+    matched=extra.get("observed_ok",error<=1.e-6)
+    checks["valid"]=bool(final<=initial+1.e-11 and matched and alignment>0 and opposition>0
                          and np.isfinite(x).all() and status in (None,0,1))
     return x,checks
