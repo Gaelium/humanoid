@@ -89,6 +89,9 @@ def solve(c,row,capture=None):
         except pose.Unseen as exc:
             refuse(["range_"+str(exc)],"observation")
             return
+        if c.get("sense_sides"):
+            from .side_view import include
+            d=include(cam,image,d)
         info.update(observation=obs,estimate=d)
     elif mode in ("E","M") and not c.get("static_pose"):
         d=world
@@ -108,6 +111,9 @@ def solve(c,row,capture=None):
     if mode=="A":
         # Scoring begins only once the path is selected.
         info.update(error=pose_score(world,d))
+        if c.get("sense_sides"):
+            from .side_view import score
+            info.update(walls=score(world,d))
     path["model_sha256"]=path.pop("room_sha256")
     info.update(path)
     if not path["executed"]:

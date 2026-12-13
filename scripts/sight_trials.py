@@ -13,6 +13,14 @@ def sight(static=False):
                 cases=[{k:v for k,v in c.items() if k not in ("mode","model")} for c in deployments()])
 
 
+def sides():
+    s=sight()
+    s["grid"]["mode"]=["A"]
+    s["common"]["sense_sides"]=True
+    return s
+
+
 if __name__=="__main__":
     store("eyefit",sight(True))
     store("sightmove",sight())
+    store("sidescan",sides())

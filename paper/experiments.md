@@ -10232,3 +10232,36 @@ contacts and clock. Check the 25 mm restart under both solvers.
 The same full-size check with CG passed in 13.550 s. To run Newton
 again prepend `FLEX_METHOD=Newton` to the full-size check. The cap
 test applies to both methods on every native step.
+
+### G8d · Side clearance from the same frame
+
+Five of nine A-only losses versus known-scene E in G8c first
+contacted a side return with a wrist housing. The commanded aperture
+check on the plate would have warned only after contact with the wall.
+Before adding cameras, actuators or a new wrist, test whether one
+existing frame can veto a collision or select a better arm or path.
+Use only the development starts. No access to G7 outcomes.
+
+In `sidescan` run the same 75 A motions from the same right camera.
+Keep the fitted target, phase library, actuator limits, gripper,
+initial poses, noise and thresholds fixed. Find lateral planes by
+voting for a vertical face ahead of the estimated work surface,
+checking span on two axes and looking for an exposed top cap or
+farther observations. For a censored top, model occupancy up to
+1.65 m. Extend the face 6 mm inwards, at least 14 mm towards the
+base and to the estimated rear. Preserve the observed world position
+under a change of stop. This local rule assumes roughly perpendicular
+walls. A missing feature or a single clearance sample does not prove
+safety. Pass a detected side into the existing high-approach rule
+and screen motions against the fitted faces. Keep the no-overlap
+veto and all motion and force limits. No online correction or retry.
+
+The development camera fits found 28/30 near walls and zero in
+the other 45 during implementation. Both misses share a spoon layout.
+Verify the realized count and inferred volumes in the registered runs.
+Report missed faces, spurious faces, signed edge errors, contacts,
+changed commands, accepted versus refused, gains and regressions on
+identical poses and grip alerts. Retain all errors including any
+wall missed despite success. Do not credit simply avoiding a command.
+Recheck the same approach on an independently locked cohort before
+claiming transfer.

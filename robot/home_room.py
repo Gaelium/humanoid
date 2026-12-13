@@ -55,7 +55,12 @@ def room(d):
         pieces.append(block(f"partition{sign}",(wall-.175,y,1.),(.175,.019,1.),".68 .74 .72 1"))
         pieces.append(block(f"edge{sign}",((wall-.35)/2.-.6,y,.105),
                             ((wall-.35)/2.+.6,.019,.105),EDGE))
-    if d.get("skirt"):
+    if d.get("observed_sides"):
+        for j,w in enumerate(d["observed_sides"]):
+            a,b,h=w["start"],w["end"],w["height"]*.5
+            y=w["sign"]*(w["clear"]+.028)
+            pieces.append(block(f"observed_side{j}",((a+b)*.5,y,h),((b-a)*.5,.028,h),FOREST))
+    elif d.get("skirt"):
         near=d["drive"]+d["front"]-.156
         far=wall-.35
         pieces.append(block("side_return",((near+far)*.5,d["skirt"]*.5*d["aisle"],.545),

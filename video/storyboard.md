@@ -2570,3 +2570,14 @@ Show the full simulation clock in any selected original from the coupled
 model. Never concatenate footage across an interruption. Record which
 source was recovered, and compare any newly filmed whole run with it
 before using the footage.
+
+### G8d · Which side of the cupboard?
+
+Show the first matched wrist-to-wall miss in G8c and the original
+G8d continuation from the same initial pose if it moves. Include the
+first two-hand bin change and first new loss if present. Show the
+depth image, inferred left and right wall bounds and any unobserved
+side. A veto is a separate decision, with no invented motion.
+Link the 10 full G8b–c originals in five simultaneous pairs. Preserve
+elapsed time through the longer member and display the shorter member's
+end. Depth, gap, alert, grip drift and close-up views use separate labels.
