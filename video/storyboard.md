@@ -1730,3 +1730,13 @@ mark is only read by the synthetic registration path.
 Then show the same two signs on A, with the sensed pose,
 actual switch coordinate and any route refusal separately.
 Count repeated settings only once when stating coverage.
+
+### F38v · one fixed end for wet and dry work
+
+After showing the actual rim contact area, keep one
+14 × 64 mm footprint on all motion labels. Cut between
+the dishwasher, sink, two existing floor tools and the
+counter. Identify supports, any changed outcome, minimum
+clearance and worst load. Keep new hand footage separate
+from the earlier width. Do not present the stationary
+sink implement as handheld washing.

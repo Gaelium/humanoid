@@ -7326,3 +7326,34 @@ no measured release. Do not impute zero. Keep the same
 1.60 mm and 36 mm/s reserve and 1.50 mm extra margin.
 The added sensor is synthetic with known bounds, and
 the station is still assisted. No held-out qualification.
+
+### F38v · 2026-12-13 UTC · the same 64 mm end across chores
+
+F38s returns 7/8 qualifying pairs at 8.5 × 44 mm and 8/8
+each at 14 × 64 and 14 × 80 mm. Advance the narrower of
+the qualifying noses under the declared ordering. Keep
+the 155 mm palm, 104 mm heel, fixed R8 end, 14 mm projection,
+65 g pad and the existing drive schedule. Use the original
+uniform density approximation at this stage. The separate
+mass check assumes a 1 mm wrap over the two long sides and
+the leading arc, 4 g hardware centered 14 mm toward the
+heel, and a core filling enough volume for 65 g. Assess the
+resulting center shift separately. No stiffness, grip or
+cleanability inference from assumed construction.
+
+Test every stepped input in F38o and F38r with only the
+central width changed. Reuse all 16 identical M dishwasher
+motions. Add 16 E and A dishwasher cycles, 16 assisted
+washes, 48 counter and mop runs, and 96 assisted vacuum
+returns. Score every original criterion. Retain the 8 mm
+drift, 2 mm guide and 1 mm clock gates for plates where
+measured, 1.60 mm and 36 mm/s vacuum gates and all original
+wrist, pressure, load and base checks. Confirm that the
+expanded grip actually reaches the build and collision
+paths. Compare matched M, E and A to both the previous
+14 × 44 and the full control. Report cycle and load
+failures separately. Clock agreement is only testable
+where both rates exist. A failure in a prepared scene
+remains a failure. This is a shared development hand,
+not a new grip for each chore. Keep the basic handle
+and stationary wash assumptions explicit.
