@@ -112,6 +112,7 @@ class Build:
         self.remote=False
         self.jaw_drive=self.jaw_clock=self.jaw_series=None
         self.wrist_plant=None
+        self.wrist_clock=None
         self.narrowphase=None
         self.depth_check=False
         self.bridge=package.STEP if self.packed else 0.
@@ -166,6 +167,13 @@ class Build:
             if not self.packed:
                 raise ValueError("Paired wrist belongs to the packaged arm")
             self.wrist_plant=Plant(**c["wrist_plant"])
+        if "wrist_clock" in c:
+            from .wrist_drive import Clock
+            if (not self.wrist_plant or not self.wrist_plant.gears or c["model"]!="stand" or
+                    not c.get("wrist_audit") or c.get("wrist_view")):
+                raise ValueError("Voltage trials require a geared, instrumented stand")
+            self.wrist_clock=Clock(**c["wrist_clock"])
+            self.wrist_clock.ticks(self.dt,self.d.rate)
         shape=c.get("shoe","box")
         self.narrowphase=c.get("narrowphase")
         self.depth_check=c.get("depth_check",False)
@@ -399,11 +407,14 @@ class Build:
         if self.sample is not None:
             from .instruments import tolerances
             xml = tolerances(xml,self.sample,self)
+        if self.wrist_clock:
+            from .wrist_drive import install
+            xml=install(xml,self)
         m = mj.MjModel.from_xml_string(xml)
         v = mj.MjData(m)
         for name, q in self.start.items():
             v.joint(name).qpos[0] = q
-            if name in self.names:
+            if name in self.names and not (self.wrist_clock and name in self.wrist_tuning):
                 v.actuator(name).ctrl[0] = q
         mj.mj_forward(m, v)
         return m, v, xml
@@ -426,6 +437,13 @@ class Servo:
         self.fingers = np.array([m.actuator(t+k).id for _, t in build.arms for k in "lr"])
         self.gap_q = m.jnt_qposadr[m.actuator_trnid[self.fingers, 0]]
         self.cmd = v.qpos[self.q].copy()
+        self.wrist_clock=build.wrist_clock
+        if self.wrist_clock:
+            self.wrist_index=np.arange(len(self.ids)).reshape(-1,6)[:,3:].ravel()
+            self.wrist_ids=self.ids[self.wrist_index]
+            self.wrist_tuning=build.wrist_tuning
+            self.wrist_target=self.cmd[self.wrist_index].copy()
+            self.wrist_ratio=np.tile(build.wrist_plant.ratio,self.n)
         self.raw = self.cmd.copy()
         self.next = 0
         self.wheel = np.array([m.actuator(n).id for n in ("left", "right")])
@@ -484,9 +502,13 @@ class Servo:
         if feed is not None:
             bias += feed
         # Internal drive implements Kp(position) - Kv(velocity), equivalent bias in target.
-        v.ctrl[self.ids] = self.cmd + (bias + self.kd*((self.raw-old)*d.rate))/self.kp
+        proposal = self.cmd + (bias + self.kd*((self.raw-old)*d.rate))/self.kp
         if errors is not None:
-            v.ctrl[self.ids] -= errors
+            proposal -= errors
+        if self.wrist_clock:
+            self.wrist_target=proposal[self.wrist_index]
+            proposal[self.wrist_index]=v.ctrl[self.wrist_ids]
+        v.ctrl[self.ids]=proposal
         if hasattr(close,"feedback"):
             close=close.feedback(self.gap())
         v.ctrl[self.fingers] = -d.squeeze if close is None else close

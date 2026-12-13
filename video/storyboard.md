@@ -864,3 +864,11 @@ Show all four 1.20 clips in a small table against their
 1.40 repeats. Their entire overloads are shorter than a
 20 fps frame. Use peak-hold data from each 4 kHz solve.
 No visible jerk is required to count a failed drive.
+
+### F38d sampled-drive view
+
+Pair the 1 and 5 ms wrist updates over a common 200 Hz
+command. Caption the peak estimate through the turn and
+a short clip or reversal if present. Use the full motion
+table and current estimate as context. Never present a
+calculated current as a sensor reading.

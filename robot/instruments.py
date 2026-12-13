@@ -108,6 +108,8 @@ class Sensors:
         self.wq = servo.m.jnt_qposadr[servo.m.actuator_trnid[servo.wheel,0]]
         r = np.random.default_rng([seed,9001])
         self.res = np.tile([.1/4096,*([math.tau/4096]*3),.6*math.tau/4096,math.tau/4096],servo.n)
+        if servo.wrist_clock:
+            self.res[servo.wrist_index]=math.tau/4096/servo.wrist_ratio
         self.zero = r.uniform(-1.,1.,len(servo.q))*np.tile([.00030,.0008,.0008,.001,.001,.001],servo.n)
         self.scale = servo.d.wheel_radius*r.uniform(.997,1.003,2)
         from .pad_shape import aliases
@@ -168,6 +170,8 @@ class Instrumented(Servo):
         super().drive(targets,base_x,base_vel,close,gravity=gravity(self.d,enc),
                       wheel_obs=self.sensor.odometry(),**kw)
         proposal = self.v.ctrl.copy()
+        if self.wrist_clock:
+            proposal[self.wrist_ids]=self.wrist_target
         if self.previous is None:
             self.previous = proposal.copy()
             self.regulator = close if isinstance(close,Jaws) else None
@@ -186,7 +190,14 @@ class Instrumented(Servo):
                 self.previous,self.regulator = nxt
                 self.age = self.delay
         # Apply encoder quantization in the inner position loop only.
-        self.v.ctrl[:] = self.previous
+        if self.wrist_clock:
+            residual[self.wrist_index]=0.
+            self.wrist_target=self.previous[self.wrist_ids]
+            frame=self.previous.copy()
+            frame[self.wrist_ids]=self.v.ctrl[self.wrist_ids]
+            self.v.ctrl[:]=frame
+        else:
+            self.v.ctrl[:] = self.previous
         self.v.ctrl[self.ids] -= residual
         if self.regulator is not None:
             self.v.ctrl[self.fingers] = self.regulator.feedback(self.sensor.gap())

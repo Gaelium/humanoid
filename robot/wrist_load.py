@@ -149,13 +149,18 @@ class Observer:
         self.names=[m.actuator(i).name for i in ids]
         self.dt=m.opt.timestep
         if (len(ids)!=6 or not np.all(m.actuator_gainprm[ids,0]>0.)
-                or np.any(m.actuator_ctrllimited[ids]) or np.any(m.actuator_biasprm[ids,0])):
+                or (not servo.wrist_clock and np.any(m.actuator_ctrllimited[ids]))
+                or np.any(m.actuator_biasprm[ids,0])):
             raise ValueError("Expected two sets of position servos")
         self.gain=m.actuator_gainprm[ids,0]
         self.bias=m.actuator_biasprm[ids,1:3]
         self.limit=m.actuator_forcerange[ids,1]
         self.n=0
         self.data=np.empty((4,count,len(ids)))
+        self.drive=None
+        if servo.wrist_clock:
+            from .wrist_drive import Drive
+            self.drive=Drive(self,count)
 
     def sample(self):
         # During implicitfast the actuator length, velocity, and force fields
@@ -163,11 +168,15 @@ class Observer:
         v=self.s.v
         for j,field in enumerate((v.actuator_force,v.ctrl,v.actuator_length,v.actuator_velocity)):
             self.data[j,self.n]=field[self.ids]
+        if self.drive:
+            self.drive.record(self.n)
+            self.data[1,self.n]=self.drive.goal
         self.n+=1
 
     def finish(self,checks,mon):
         a,c,q,v=self.data[:,:self.n]
-        request=self.gain*c+self.bias[:,0]*q+self.bias[:,1]*v
+        request=(self.drive.finish(a,q,v,checks,mon) if self.drive else
+                 self.gain*c+self.bias[:,0]*q+self.bias[:,1]*v)
         ratios=np.tile(RATIOS if self.plant is None else self.plant.ratio,2)
         axes={}
         for j,k in enumerate(self.names):

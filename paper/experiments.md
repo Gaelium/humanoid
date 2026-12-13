@@ -4943,3 +4943,63 @@ active duty and turn time. Prefer 1.40 for a single common
 setting only if all 36 pass. Otherwise keep the failing
 examples and test yaw gearing separately. No change to the
 controller or limits in this comparison.
+
+## F38d · 2026-12-13 UTC · sampled wrist voltage
+
+A position loop that can change joint effort every simulation
+step can mask timing and quantization failures. Test whether
+the F38c 44/36, 44/20, 44/34 pair on 155 mm hands remains
+usable with a held motor voltage. Use its 1.40 clock on
+the 12 matched M references. Include this comparison even
+if the current E/A group fails. Keep the 200 Hz outer loop,
+the actual joint limits, the passive estimates, the assumed
+60% share, 0.9 efficiency and the same production draws.
+No change to initial placement, gearing, grip or friction.
+
+1. Hold a new voltage each 250 µs with exact feedback.
+   Compensate for armature back EMF and check against the
+   original implicit actuator. Use a signed PWM fraction
+   bounded at 0.79, no rounding in this control.
+2. Hold for 1 ms with exact feedback and voltage.
+3. Hold for 1 ms with shaft positions and targets at
+   4096 counts per turn, measured shaft velocity quantized
+   at 0.732 rpm and PWM to 0.001. Repeat at 5 ms to
+   align with the existing command cadence. Count centered
+   positions at the indexed gear zero. Treat this as a
+   local drive model, with no assumed means to deliver
+   a 1 kHz loop over a shared serial bus.
+
+The joint stall gain is the production-scaled pulse clip
+times the 12 V stall rating divided by the 2 N m pulse bound.
+For signed held duty d the solved request is that gain times
+(d − r ω / ω_free). It is clipped by the installed joint
+bound. The local command is proportional position error minus
+velocity feedback, divided by that gain, plus measured
+r ω / ω_free. Thus back EMF remains live between samples.
+Account for feedback offsets once in the inner loop. No
+position in radians may reach a voltage actuator as a duty.
+Check reconstruction, phase and elapsed limits at every
+solve. Save the worst signed three-channel window and per-axis
+summary instead of long traces.
+
+Require the full F38c gates, no unrounded drive beyond
+the available command (half an output count allowed on
+rounded PWM), no installed torque clip, no position or
+target travel breach and per-motor RMS ≤0.9 A. Use a
+linear current proxy of 2.7 A times the absolute shaft
+torque fraction of the installed stall value. Include an
+upper coincident two-arm sum for the 12 wrist servos using
+the 60/40 split. Report peak current and excursion time.
+These are estimates of torque-producing current. Idle,
+electronics, voltage sag, braking, actual winding resistance
+and paired load balance remain separate. Preserve oversight
+of motion and drive separately. Show peak commanded voltage,
+saturation duration, current and grip by task and rate.
+A perfect electrical control must recover original outcomes,
+peak effort within 0.05 N m and slip within 0.5 mm before
+interpreting quantization. Select the slowest passing rounded
+loop. Repeat on E and A, then M at 8 kHz with the same
+inner and outer periods before accepting the change.
+If neither passes, isolate velocity measurement and command
+smoothing on the limiting phase before retuning gains. No
+physical controller or thermal rating is inferred.

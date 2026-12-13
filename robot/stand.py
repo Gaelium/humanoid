@@ -444,6 +444,8 @@ def solve(c,row,capture=None):
             if "probe_cap" in c and t>=s.sample_end and t-b.dt<=s.sample_end:
                 guides.audit.probe("b",.79)
             guides.before()
+        if audit and audit.drive:
+            audit.drive.update(i)
         mj.mj_step(m,v)
         if audit:
             audit.sample()
