@@ -7,6 +7,22 @@ from scripts.spread_trials import inputs,settings
 
 
 class SpreadTests(unittest.TestCase):
+    def test_additional_wait_preserves_all_target_frames(self):
+        from scripts.settle_trials import cases
+        from scripts.face_trials import cases as controls
+        from robot.spread import preparation
+        starts=list(controls())
+        self.assertEqual(len(list(cases())),8)
+        for trial in cases():
+            c=starts[trial["face_case"]]
+            self.assertAlmostEqual(duration(trial)-duration(c),1.)
+            self.assertAlmostEqual(preparation(trial)-preparation(c),1.)
+            t=np.arange(0.,duration(c),.005)
+            np.testing.assert_allclose(request(c,t),request(trial,t+1.),rtol=0.,atol=1.e-12)
+            np.testing.assert_array_equal(request(trial,0.),request(trial,3.))
+        with self.assertRaises(ValueError):
+            preparation(dict(drop_wait=-1.))
+
     def test_drop_and_motion(self):
         cases=list(inputs())
         self.assertEqual(len(cases),12)

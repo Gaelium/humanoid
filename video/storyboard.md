@@ -1051,3 +1051,11 @@ finger past the limit. Show the order-four roller and later
 5 mm mesh through release. Keep drift above 12 mm visible
 even when the cloth finishes nearly flat. Label different
 drops and distinguish pickup from carry.
+
+### F35e · planned pause after the drop
+
+Show 2.00 and 3.00 s before either hand moves down. Plot
+cloth speed through the added second and draw the old
+0.05 m/s limit. Compare the same finger, mesh and starting
+shape. Use full runs to score. Do not reclassify the
+earlier starts after a delayed pass.

@@ -58,7 +58,7 @@ class Gallery:
             self.capture.composite(images,wall,vals,fields,c["carry"].title()+"  /  "+phase)
             return
         transfer="Spread" if c["model"]=="spread" else "Fold"
-        phase=("Free drop" if wall<2. and t<0. else "Approach" if t<.68 else "Gather" if t<1.87 else "Lift" if t<3.05 else
+        phase=("Free drop" if wall<2.+c.get("drop_wait",0.) and t<0. else "Approach" if t<.68 else "Gather" if t<1.87 else "Lift" if t<3.05 else
                "Span" if t<w["start"] else transfer if t<w["down"] else "Lower" if t<w["release"]
                else "Let go" if t<w["retreat"] else "Withdraw")
         loads=self.signals.reshape(-1,2,2).min(axis=2).mean(axis=0)

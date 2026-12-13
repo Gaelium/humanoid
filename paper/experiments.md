@@ -5494,3 +5494,30 @@ by the stored trajectory digest. Check the first displayed
 event is within one frame after the measured crossing.
 Report any mismatch. The rendered frames are at 20 Hz and
 cannot independently resolve a microscopic incursion.
+
+### F35e · 2026-12-13 UTC · residual drop motion
+
+F35b fine cases 13 and 15 measured 0.054620 m/s at the
+2 s drop checkpoint, exceeding the existing 0.050 m/s
+95th percentile speed criterion. In 15 this was the only
+failed gate. Keep the original failure. Test exactly one
+second longer in free fall and rest above the same table,
+with the same cloth, orientation, gravity, friction, finger
+poses and 1.8 s approach. No additional drop, rescaling of
+velocity or constraint on the object. Record the original
+2 s state, then apply every existing input gate at 3 s.
+Log 95th percentile speed at 10 ms intervals between the
+two, with the maximum over the last 100 ms. Keep a separate
+persistence indicator requiring the final 100 ms to meet
+the limit. Do not change legacy scores.
+
+Use all four F35b drops and fingers at order four 48 kHz
+10 mm and at order two 96 kHz 5 mm. Eight new starts. Check
+the shifted reference, identical initial assets and common
+drop state against each finished original. Record stops
+including the velocity diagnosis, strain, geometry, pickup,
+carry, coverage and release. Plot speed, drift, local pressure,
+terminal spread and failures against the two original grids.
+Require both arm contacts and all gates, including stable
+input at both resolutions, before treating one improvement as
+evidence for a gripper. Keep the signed observer on each run.

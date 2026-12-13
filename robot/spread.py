@@ -10,9 +10,16 @@ from . import loose
 PREP=3.80
 
 
+def preparation(c):
+    extra=c.get("drop_wait",0.)
+    if extra not in (0.,1.):
+        raise ValueError("Use the registered free-drop time")
+    return PREP+extra
+
+
 def request(c,t):
-    """A 2 s free drop and 1.8 s descent precede the ordinary pickup."""
-    u=np.asarray(t,dtype=float)-PREP
+    """An unpinned drop followed by a 1.8 s descent precedes the ordinary pickup."""
+    u=np.asarray(t,dtype=float)-preparation(c)
     w=times(c)
     v=dict(c,splay=0.,exit_offset=-c["size"][0]+c["inset"],height=.068)
     q=fold_request(v,u)
@@ -26,7 +33,7 @@ def request(c,t):
 
 
 def duration(c):
-    return times(c)["duration"]+PREP
+    return times(c)["duration"]+preparation(c)
 
 
 def trajectory(c,dt):
@@ -50,15 +57,24 @@ def widths(x,ny):
 class Spreading(Score):
     def __init__(self,c,sheet,flat,x):
         super().__init__(c,sheet,flat)
-        self.time["prep"]=PREP
+        self.time["prep"]=preparation(c)
         self.initial=abs(sheet.strain(x)).max()
         self.history=[]
         self.drop=None
+        self.original=None
+        self.speeds=[]
 
     def observe(self,t,x,p,s):
-        u=t-PREP
+        u=t-self.time["prep"]
         self.sample(u,x,p)
-        if abs(t-2.)<1.e-7:
+        until=self.time["prep"]-1.8
+        if self.c.get("drop_wait") and 2.-1.e-7<=t<=until+1.e-7:
+            v=s.v.numpy()
+            self.speeds.append(np.percentile(np.linalg.norm(v,axis=1),95))
+            if abs(t-2.)<1.e-7:
+                self.original=loose.state(x,self.sheet,self.c,v)
+                self.original["corners_mm"]=widths(x,self.ny)
+        if abs(t-until)<1.e-7:
             self.drop=loose.state(x,self.sheet,self.c,s.v.numpy())
             self.drop["corners_mm"]=widths(x,self.ny)
         if round(t*100)%25==0 or any(abs(u-self.time[k])<1.e-7 for k in ("crest","down","duration")):
@@ -69,6 +85,11 @@ class Spreading(Score):
     def result(self,s,hand,m,events):
         before=hand.signals.numpy()[:round(2./s.dt)]
         m.update(drop_contact_N=before.max(),initial_strain=self.initial,drop=self.drop,spread_history=self.history)
+        if self.c.get("drop_wait"):
+            assert len(self.speeds)==101 and self.original is not None
+            recent=max(self.speeds[-11:])
+            m.update(original_drop=self.original,checkpoints_m_s=self.speeds,
+                     last_100ms_m_s=recent,persistent_rest=bool(recent<=.05))
         super().result(s,hand,m,events)
 
     def finish(self,x,m,tests):
