@@ -361,3 +361,16 @@ including two large real displacements within simulation.
 Qualification remains open at both steps. Sink cases
 still require a fixed brush and rail insert. Timing
 and wet material properties require measurements.
+
+### F39f · unpowered article
+
+| Requirement | Evidence | Outstanding |
+|---|---|---|
+| Same hand for tools, fabric and dishes | [36, 0 and 108 mm modeled apertures](../evidence/fit.md), two pad options | No build or powered rating, repeat collision loads and all chore regressions |
+| No forced furniture changes | [CAD](../hardware/cad/README.md) uses two slides on the hand | Fixture-free laundry, sink and tool testing still required |
+| Complete machine near $2,500 | [Revised price ledger](../hardware/hand-cost.md) from $2,693 with pooled delivery | Unpriced sensor relocation and $193 shortfall even on unverified guide stock |
+
+F35g records two more rejected simulation repeats in
+[the same edge spread](../evidence/region.md). Keep
+the velocity limit and hold physical release qualification
+for an independently checked contact law and measured drag.

@@ -5998,7 +5998,7 @@ working deflection delays release. Keep the weak probe and
 spring damping fixed. At 31.5 N an ideal Staged coupling
 extends 2.140 mm and Middle 2.475 mm. Test one earlier
 secondary engagement in Middle at 1.15 mm instead of
-1.50 mm. This gives 2.1533 mm at load while preserving
+1.50 mm. This gives 2.153 mm at load while preserving
 light-load stiffness and travel at 1.07 and 2.3 N.
 The hardware implication is a different gap to the
 second follower. Check stock-spring fit separately.
@@ -6036,3 +6036,46 @@ screen. Even if a candidate passes, retest all chores
 including the high-load and retrieved-tool regressions.
 No material, sensor, price or new-home claim from this
 development set.
+
+### F39g · 2026-12-13 UTC · earlier engagement at a physical stop
+
+F38l changes the ideal spring only. The 17.90 mm pin
+moves about 0.62 mm farther into the second pocket for
+a 0.35 mm change at the 10 mm pitch circle. The
+[F39f fit](../evidence/fit.md) has 0.463 mm adverse
+compression reserve with the original gap. Test whether
+an early follower can fit without contacting solid coils.
+
+Anchor on the F39f hardware and F39b calibration. Compare
+the current Middle, the same radii with only the secondary
+gap changed to 1.195 mm equivalent travel and Early with
+the two radii re-matched by the F39a rule to 2.3 and
+36 N. For each use each of three secondary spring lengths
+from F39a and hard-stop travels of 3.00, 2.80 and 2.70 mm.
+Hold the 12.5 mm primary and M wire. These are 27 layouts.
+Test nominal and all 128 F39a corners in each. Keep the
+old control, all force limits, calibration knots, bearing
+and 80% compression criteria. Verify Middle at the original
+gap against F39a–b. Keep the smaller F39f shell radius of
+25.37 mm and its channel, 1 mm external web, 10.4 mm
+center bore, 1.00 mm shoe, retention necks and full slider
+travel. Require at least 1 mm of bore web. Add a ±0.05 mm
+equivalent stop-position allowance. Require at least 0.10 mm
+remaining travel at 36 N before the earliest stop, positive
+coil clearance and feasible pin sweep at the latest stop.
+Check for overlap of the drive and follower features at
+the new radii. Compute the largest reaction if driven all
+the way to the adverse stop separately. A travel stop
+cannot enforce a force limit after contact.
+
+For physical screening, demand all geometric corners, an
+ordered calibration and the four held-out F39b loads even
+with 25 µm extra travel error. Also report 0 and 50 µm
+and the uncalibrated comparison. Among Early passes prefer
+the same springs and pin radii, then maximize the smaller of
+travel and coil reserves, then remaining calibrated error
+budget. On failure, report the limiting feature and retain
+the ideal-motion trials as sensitivity evidence. Plot
+travel margin against compression reserve and calibrated
+tolerance. These are analytical development trials with
+no credit for manufacturing accuracy, wear or impact.

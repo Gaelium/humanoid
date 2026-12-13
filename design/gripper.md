@@ -518,3 +518,21 @@ accounting for available tray depth and the ordinary
 surface requirement. Keep the narrow leading portion as
 a control. Retain 28 mm for comparison. Test both delays
 independently before assigning cause.
+
+### F39f · physical envelope
+
+The [first opposed-slide CAD](../hardware/cad/README.md)
+retains the two 155 mm ends and the 108 mm aperture. The
+recessed case fits three modeled poses. A narrow lateral
+follower gap and added weight remain open. The [new cost
+estimate](../hardware/hand-cost.md) exceeds target even with
+low-cost guides. Keep tool, fabric and wet-load trials coupled
+to both candidate pads. Test the wider package around racks
+and tables before assigning any motion result to these parts.
+
+During [F35g](../evidence/region.md) all three local extrema
+are on the round surface at tip 3 on both grids. A single
+sample's center remains outside the hand as the effective
+contact thickness compresses by more than a millimetre.
+Measure the loading and unloading curve of the actual tip
+with fabric at the edge before transferring those forces.

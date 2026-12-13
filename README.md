@@ -16,8 +16,10 @@ a broad heel and a narrower fingertip for comparison. See
 [staged pickup](evidence/inset.md), [cloth contact](evidence/intrusion.md),
 [drive timing](evidence/wire.md) and [assisted rinse](evidence/valve.md).
 The latest cloth runs still show significant drift and contact sensitivity.
-The cost estimate omits the new spring hub and sensors. Mechanical
-qualification and compatibility with real tools remain open.
+The [unpowered CAD assembly](hardware/cad/README.md) adds load paths,
+clearances and local printable fit models. The [revised cost](hardware/hand-cost.md)
+is at least $193 above target in these scenarios. The final sensor layout,
+mechanical qualification and compatibility with real tools remain open.
 
 ## Local setup
 

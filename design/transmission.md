@@ -226,3 +226,22 @@ with spring deflection. Test that distinction dynamically,
 especially on a free jaw reversing onto cloth. Measure
 position on both sides of the compliant element and load
 at each fingertip for the first restrained tests.
+
+### F39f · fit release
+
+Use the [passive model and assembly order](../hardware/cad/README.md)
+for the first geometric checks. The yoke now has the 0.8 mm
+relief required by the rotating plate and pins. Keep the
+[old collision and mass record](../evidence/fit.md). The
+two limit pins and two spring pins share the same 3 mm
+diameter. Measure the follower clearance and reversal
+motion on a single unpowered coupon first. Shoulder
+retention, spring alignment, punch-through, water exclusion
+and roller alignment need physical checks.
+
+Use [the replacement ledger](../hardware/hand-cost.md)
+for a complete price scenario. A two-stage lubricated hub
+is worth pursuing only if its precision and contamination
+risks survive a comparison with a simpler transmission.
+Measure position before and after the spring. A removable
+dry sleeve cannot substitute for sealing the drive.

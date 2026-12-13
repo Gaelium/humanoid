@@ -925,3 +925,37 @@ history and an earlier wrist.
   and exact 5 ms peak. Rechecked the older passing full-face
   view in targetfilm 1 at 69.50 s against the trace. Four
   new drift recordings planned. Keep these separate.
+
+### F39f · assembled hand
+
+[Fit report](fit.md), [assembly sequence](../hardware/cad/README.md),
+[hashed geometry and per-pose intersections](../hardware/cad/fit.json),
+[section](figures/hand_sections.svg) and [exploded view](figures/hand_exploded.svg).
+Rebuild the drawings from [the projection code](../hardware/cad/drawing.py).
+See [cost update](../hardware/hand-cost.md), [increments](../hardware/jaws.csv)
+and [the additive comparison](../scripts/hand_cost.py). Static engineering
+checks only. Scope excludes powered service, actual preload, commercial
+sourcing guarantees and physical task success.
+
+### F38h–i · driftfilm
+
+[Four recordings with hashes, times, source IDs and traces](driftfilm.json).
+Use [the matched selection](../scripts/loaded_views.py). Runs
+driftfilm-0000-1424082a and driftfilm-0001-035e8ce3 match
+wirerack 3 and wirefine 39 (75.00 and 80.50 s). The finer
+run reports slip at 74.985 s. Runs driftfilm-0002-04df8503
+and driftfilm-0003-8417fa75 match rimdrift 8 and wirerack 35
+(68.30, 68.35 and 69.65 s). The ideal-communication run
+reports slip at 68.280 s. The selected repeats match every
+source metric. They add no independent attempts to the
+[retention comparison](serial.md).
+
+### F35g · edge unload under the round tip
+
+[Energy and work](region.md), [incident samples](region_hits.csv),
+[ten intervals](region_work.csv), [GPU and elastic peaks](region.csv)
+and [generator](../scripts/region_report.py). Both edgeseats
+traces reproduce edgework 0 and 1 through the same failed
+update. The reconstruction covers the states before rejection,
+starting after the first shear sample. No velocity or
+deformation claim outside that neighborhood.

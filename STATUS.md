@@ -1458,3 +1458,36 @@ Normal room 70.271 GB and soft room 90.271 GB. Drive
 free 305.645 GB. .local 9.034 GB, .venv 0.456 GB,
 evidence 0.180 GB and Git 0.039 GB. No cleanup.
 The next four paired recordings reserve 0.511 GB.
+
+## F39f, F35g and paired wet-transfer recordings · 2026-12-13 UTC
+
+[Cold hand fit](evidence/fit.md) replicated from source after
+one interrupted rebuild. The three interference-free revised
+poses, all 12 STL hashes and 41 STEP solids repeated. Verify
+the 50 µm follower clearance on an unpowered sample. Added
+known mass is about 21 g stepped or 41 g full within
+the retained palm assumption. The [updated ledger](hardware/hand-cost.md)
+puts the least expensive untested complete configuration at
+$2,693.06. Investigate simpler guides and drive sharing,
+keeping safety hardware. Continue F39g against the ideal
+early-release spring. A smaller gap could bind at full
+travel. F38j rack and sink primary passes coexist with
+30 stick trigger misses. Finish the finer rerun and
+compare the F38l motion traces. No architecture promotion.
+
+The [edge diagnostic](evidence/region.md) repeats two finite
+speed stops and reconstructs incident forces within 1 mN.
+Model contact storage falls by 216–231 µJ in the final 5 ms.
+Test normal and shear unloading. Reviewed the regenerated
+plot and both CAD views. [driftfilm](evidence/driftfilm.json)
+matches four original trials including both failures.
+Reviewed 75.00, 80.50, 68.30, 68.35 and 69.65 s across
+the two pairs.
+
+23,619 indexed attempts. 285 CPU and 29 isolated tests
+passed. Actual and peak 9.937 GB, projected 14.092 GB.
+Normal room 70.063 GB and soft room 90.063 GB. Drive free
+305.431 GB. .local 9.230 GB, .venv 0.456 GB, evidence
+0.186 GB, Git 0.045 GB. No cleanup. The next 27
+cartridge cases reserve 0.051 GB and the 48 stick trials
+0.052 GB. GPU work continues with 2.051 GB per batch.

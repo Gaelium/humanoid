@@ -56,6 +56,7 @@ def make():
     lines = ["# One-build cost · 2026-12-12 USD", "",
              "Planning estimates for US delivery. No purchases, binding quotes or stock reservations.",
              "The belt build with added spring brakes is the working choice. CAN replaces all four horizontal drives.",
+             "These figures retain the first jaw allowance. See [F39f hand costs](hand-cost.md) before using these totals.",
              "", "| Cost | Belt with US stock | Same belt design, pooled import | CAN |","|---|---:|---:|---:|"]
     for key in belt:
         label = {"estimated_lines":"Of subtotal, estimated lines","high":"Adverse estimate"}.get(key,key.title())

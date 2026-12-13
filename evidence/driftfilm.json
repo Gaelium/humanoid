@@ -1,0 +1,80 @@
+[
+  {
+    "file": ".local/clips/driftfilm-0000.mp4",
+    "fps": 20,
+    "frames": 2675,
+    "id": "driftfilm-0000-1424082a",
+    "inspect_s": [
+      75.0,
+      80.5
+    ],
+    "outcome": "pass",
+    "renderer": "NVIDIA GeForce RTX 4070 Laptop GPU/PCIe/SSE2",
+    "replay": false,
+    "seconds": 133.75,
+    "sha256": "3d9691b4ff4337c76a1db4a227f9e60ebc75c28755c465bdf251c3c39d4d3583",
+    "slow": 1,
+    "source": "wirerack-0003-fed53383",
+    "trace": ".local/clips/driftfilm-0000.csv",
+    "trace_sha256": "bd478ca66e8a9e5b85e58c8eaa801c49b812f1e53b92e87b2c443125a66da7f1"
+  },
+  {
+    "file": ".local/clips/driftfilm-0001.mp4",
+    "fps": 20,
+    "frames": 2675,
+    "id": "driftfilm-0001-035e8ce3",
+    "inspect_s": [
+      75.0,
+      80.5
+    ],
+    "outcome": "fail",
+    "renderer": "NVIDIA GeForce RTX 4070 Laptop GPU/PCIe/SSE2",
+    "replay": false,
+    "seconds": 133.75,
+    "sha256": "668a8cd914ac6d598220ddce0ef549395387e47c644bb8e0cd3cd9327547e0e2",
+    "slow": 1,
+    "source": "wirefine-0039-483385a2",
+    "trace": ".local/clips/driftfilm-0001.csv",
+    "trace_sha256": "de5c2e70a80ea2aee610ee7f6a801edb22b23a0a5e41ec6f773f8dee6fa4a190"
+  },
+  {
+    "file": ".local/clips/driftfilm-0002.mp4",
+    "fps": 20,
+    "frames": 2727,
+    "id": "driftfilm-0002-04df8503",
+    "inspect_s": [
+      68.3,
+      68.35,
+      69.65
+    ],
+    "outcome": "fail",
+    "renderer": "NVIDIA GeForce RTX 4070 Laptop GPU/PCIe/SSE2",
+    "replay": false,
+    "seconds": 136.35,
+    "sha256": "195d953a484829d438180c1ffe59cfb1925af14b0082708314d7a283827f1ed3",
+    "slow": 1,
+    "source": "rimdrift-0008-12b80e29",
+    "trace": ".local/clips/driftfilm-0002.csv",
+    "trace_sha256": "cea5f391b7e2a981f0d8cb0b1b76ccc2528543bf9c83f15c2c07311cf2909dd1"
+  },
+  {
+    "file": ".local/clips/driftfilm-0003.mp4",
+    "fps": 20,
+    "frames": 2729,
+    "id": "driftfilm-0003-8417fa75",
+    "inspect_s": [
+      68.3,
+      68.35,
+      69.65
+    ],
+    "outcome": "pass",
+    "renderer": "NVIDIA GeForce RTX 4070 Laptop GPU/PCIe/SSE2",
+    "replay": false,
+    "seconds": 136.45,
+    "sha256": "1962a6da8c79e57731687a8a852a71adc99a7b5e3cf97b79e8411d1d1d9163e1",
+    "slow": 1,
+    "source": "wirerack-0035-465478fa",
+    "trace": ".local/clips/driftfilm-0003.csv",
+    "trace_sha256": "881a74a992b16120623bc3986353cf5187b688c4a804164d641a106a303b1165"
+  }
+]

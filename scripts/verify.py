@@ -17,6 +17,11 @@ def verify(media=False, tracked=False):
     def included(path):
         return (not tracked) or str(path.relative_to(ROOT)) in staged
     root = ROOT/"evidence"
+    fit=ROOT/"hardware/cad/fit.json"
+    if fit.exists() and included(fit):
+        from hardware.cad.audit import check as check_cold_fit
+        for name in check_cold_fit()["sha256"]:
+            assert included(ROOT/name)
     all_rows = {}
     total = 0
     retired={}
@@ -270,6 +275,12 @@ def verify(media=False, tracked=False):
     if (root/"creep.csv").exists() and included(root/"creep.csv"):
         from scripts.creep_report import results,INPUTS
         check_table("creep",results(completed(INPUTS)))
+    if (root/"region.csv").exists() and included(root/"region.csv"):
+        from scripts.region_report import results,INPUTS
+        energy,intervals,hits=results(completed(INPUTS))
+        check_table("region",energy)
+        check_table("region_work",intervals)
+        check_table("region_hits",hits)
     if (root/"serial.csv").exists() and included(root/"serial.csv"):
         from scripts.serial_report import results,INPUTS
         check_table("serial",results(completed(INPUTS)))

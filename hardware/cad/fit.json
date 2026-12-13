@@ -1,0 +1,2825 @@
+{
+  "access": [
+    {
+      "action": "input 7.0 0.0",
+      "against": 7
+    },
+    {
+      "action": "input -7.0 0.0",
+      "against": 7
+    },
+    {
+      "action": "input 0.0 7.0",
+      "against": 7
+    },
+    {
+      "action": "input 0.0 -7.0",
+      "against": 7
+    },
+    {
+      "action": "input 0.0 0.0",
+      "against": 7
+    },
+    {
+      "action": "spine -71.0 -4.0",
+      "against": 3
+    },
+    {
+      "action": "spine -71.0 4.0",
+      "against": 3
+    },
+    {
+      "action": "spine 71.0 -4.0",
+      "against": 3
+    },
+    {
+      "action": "spine 71.0 4.0",
+      "against": 3
+    },
+    {
+      "action": "rail 0 -15.0",
+      "against": 5
+    },
+    {
+      "action": "rail 0 5.0",
+      "against": 5
+    },
+    {
+      "action": "rail 0 25.0",
+      "against": 5
+    },
+    {
+      "action": "rail 0 45.0",
+      "against": 5
+    },
+    {
+      "action": "rail 0 65.0",
+      "against": 5
+    },
+    {
+      "action": "rail 1 -15.0",
+      "against": 5
+    },
+    {
+      "action": "rail 1 5.0",
+      "against": 5
+    },
+    {
+      "action": "rail 1 25.0",
+      "against": 5
+    },
+    {
+      "action": "rail 1 45.0",
+      "against": 5
+    },
+    {
+      "action": "rail 1 65.0",
+      "against": 5
+    },
+    {
+      "action": "block 0 -10.0 -18.0",
+      "against": 11
+    },
+    {
+      "action": "block 0 -10.0 -3.0",
+      "against": 11
+    },
+    {
+      "action": "block 0 6.0 -18.0",
+      "against": 11
+    },
+    {
+      "action": "block 0 6.0 -3.0",
+      "against": 11
+    },
+    {
+      "action": "rack 0 -8.0",
+      "against": 11
+    },
+    {
+      "action": "rack 0 11.0",
+      "against": 11
+    },
+    {
+      "action": "sleeve 0 -11.0",
+      "against": 13
+    },
+    {
+      "action": "sleeve 0 11.0",
+      "against": 13
+    },
+    {
+      "action": "block 1 -10.0 -18.0",
+      "against": 11
+    },
+    {
+      "action": "block 1 -10.0 -3.0",
+      "against": 11
+    },
+    {
+      "action": "block 1 6.0 -18.0",
+      "against": 11
+    },
+    {
+      "action": "block 1 6.0 -3.0",
+      "against": 11
+    },
+    {
+      "action": "rack 1 -8.0",
+      "against": 11
+    },
+    {
+      "action": "rack 1 11.0",
+      "against": 11
+    },
+    {
+      "action": "sleeve 1 -11.0",
+      "against": 13
+    },
+    {
+      "action": "sleeve 1 11.0",
+      "against": 13
+    }
+  ],
+  "cadquery": "2.6.1",
+  "clearance_mm": {
+    "arm_to_motor": 0.388,
+    "axle_to_bore": 1.1,
+    "axle_to_head": 0.6,
+    "axle_to_rails": 3.0,
+    "bearing_to_spine": 0.65,
+    "between_ear_heads": 2.0,
+    "bracket_separation": 0.24,
+    "bracket_web": 4.6,
+    "carrier_end_margin": 4.0,
+    "channel_0_bore_web": 1.798068,
+    "channel_0_compressed_reserve": 3.643831,
+    "channel_0_drive_edge": 5.45,
+    "channel_0_minimum_coil_reserve": 3.607305,
+    "channel_0_outer_web": 2.669529,
+    "channel_0_pin_to_floor": 0.300146,
+    "channel_0_pin_to_outer_lip": 0.2,
+    "channel_0_pin_to_throat": 0.208381,
+    "channel_0_shoe_lip_inner": 0.6,
+    "channel_0_shoe_lip_outer": 0.7,
+    "channel_0_slide_face": 1.750146,
+    "channel_1_bore_web": 5.625099,
+    "channel_1_compressed_reserve": 0.514749,
+    "channel_1_drive_edge": 2.1,
+    "channel_1_minimum_coil_reserve": 0.463318,
+    "channel_1_outer_web": 1.084081,
+    "channel_1_pin_to_floor": 0.150523,
+    "channel_1_pin_to_outer_lip": 0.2,
+    "channel_1_pin_to_throat": 0.18852,
+    "channel_1_shoe_lip_inner": 0.15,
+    "channel_1_shoe_lip_outer": 0.7,
+    "channel_1_slide_face": 1.600523,
+    "drive_center_web": 1.95,
+    "drive_to_housing": 0.4,
+    "drive_to_housing_side": 1.4,
+    "ear_head_to_rail_plane": 0.15,
+    "guide_end": 2.55,
+    "guide_to_tab": 0.7,
+    "horn_to_front": 0.4,
+    "horn_to_wall": 0.5,
+    "pin_tip": 0.16,
+    "pin_to_plate": 0.2,
+    "rack_to_drum": 0.35,
+    "rack_to_spine": 1.0,
+    "rail_screw_end": 1.0,
+    "rail_screw_shank": 0.25,
+    "rail_under_head": 3.0,
+    "roll_side": 1.288,
+    "roll_to_crossbar": 1.7,
+    "seal_to_seal": 1.0,
+    "shoe_to_back": 0.26,
+    "shoe_to_floor": 0.16,
+    "shoe_to_wall": 0.05,
+    "sleeve_to_tab": 0.2,
+    "sleeve_web": 1.35,
+    "spring_to_drum": 0.3,
+    "spring_to_lid": 0.4,
+    "spring_to_wall": 0.15,
+    "stop_inside": 0.44072,
+    "stop_outside": 0.3,
+    "stop_to_bore": 3.9,
+    "stop_to_channel": 5.576156,
+    "stop_to_edge": 5.470238
+  },
+  "passed": true,
+  "phase_hash": "7fda0c5b6a58345238729a93c88c939a7a8d164557e821904b73eabb9cd74982",
+  "poses": [
+    {
+      "float_mm": 0.0,
+      "half_gap_mm": 18.0,
+      "intersection_calls": 99,
+      "overlap_mm3": [],
+      "pairs": 820,
+      "parts": {
+        "0_block": {
+          "bounds_mm": [
+            [
+              110.4,
+              -4.45,
+              -20.5
+            ],
+            [
+              118.4,
+              36.45,
+              -0.5
+            ]
+          ],
+          "group": "0_",
+          "kind": "keepout",
+          "mass_g": 26.0,
+          "volume_mm3": 4754.2071
+        },
+        "0_core": {
+          "bounds_mm": [
+            [
+              126.0,
+              20.0,
+              -52.0
+            ],
+            [
+              176.0,
+              34.0,
+              52.0
+            ]
+          ],
+          "group": "0_",
+          "kind": "custom",
+          "mass_g": 33.36178,
+          "volume_mm3": 64157.2651
+        },
+        "0_rack": {
+          "bounds_mm": [
+            [
+              95.9,
+              -33.73185,
+              -21.2
+            ],
+            [
+              103.4,
+              38.52478,
+              -9.0
+            ]
+          ],
+          "group": "0_",
+          "kind": "custom",
+          "mass_g": 8.41955,
+          "volume_mm3": 5971.3143
+        },
+        "0_rail": {
+          "bounds_mm": [
+            [
+              108.4,
+              -25.0,
+              -15.0
+            ],
+            [
+              114.9,
+              75.0,
+              -6.0
+            ]
+          ],
+          "group": "fixed",
+          "kind": "stock",
+          "mass_g": 38.0,
+          "volume_mm3": 5210.8822
+        },
+        "0_skin": {
+          "bounds_mm": [
+            [
+              126.0,
+              18.0,
+              -52.0
+            ],
+            [
+              184.0,
+              34.0,
+              52.0
+            ]
+          ],
+          "group": "0_",
+          "kind": "custom",
+          "mass_g": 15.79577,
+          "volume_mm3": 14103.3625
+        },
+        "0_stem": {
+          "bounds_mm": [
+            [
+              96.1,
+              4.0,
+              -24.2
+            ],
+            [
+              134.0,
+              35.0,
+              19.0
+            ]
+          ],
+          "group": "0_",
+          "kind": "custom",
+          "mass_g": 11.25783,
+          "volume_mm3": 9078.8915
+        },
+        "1_block": {
+          "bounds_mm": [
+            [
+              110.4,
+              -36.45,
+              0.5
+            ],
+            [
+              118.4,
+              4.45,
+              20.5
+            ]
+          ],
+          "group": "1_",
+          "kind": "keepout",
+          "mass_g": 26.0,
+          "volume_mm3": 4754.2071
+        },
+        "1_core": {
+          "bounds_mm": [
+            [
+              126.0,
+              -34.0,
+              -52.0
+            ],
+            [
+              176.0,
+              -20.0,
+              52.0
+            ]
+          ],
+          "group": "1_",
+          "kind": "custom",
+          "mass_g": 33.36178,
+          "volume_mm3": 64157.2651
+        },
+        "1_rack": {
+          "bounds_mm": [
+            [
+              95.9,
+              -38.31593,
+              9.0
+            ],
+            [
+              103.4,
+              55.93185,
+              21.2
+            ]
+          ],
+          "group": "1_",
+          "kind": "custom",
+          "mass_g": 11.00194,
+          "volume_mm3": 7802.7964
+        },
+        "1_rail": {
+          "bounds_mm": [
+            [
+              108.4,
+              -75.0,
+              6.0
+            ],
+            [
+              114.9,
+              25.0,
+              15.0
+            ]
+          ],
+          "group": "fixed",
+          "kind": "stock",
+          "mass_g": 38.0,
+          "volume_mm3": 5210.8822
+        },
+        "1_skin": {
+          "bounds_mm": [
+            [
+              126.0,
+              -34.0,
+              -52.0
+            ],
+            [
+              184.0,
+              -18.0,
+              52.0
+            ]
+          ],
+          "group": "1_",
+          "kind": "custom",
+          "mass_g": 15.79577,
+          "volume_mm3": 14103.3625
+        },
+        "1_stem": {
+          "bounds_mm": [
+            [
+              96.1,
+              -35.0,
+              -19.0
+            ],
+            [
+              134.0,
+              -4.0,
+              24.2
+            ]
+          ],
+          "group": "1_",
+          "kind": "custom",
+          "mass_g": 11.25783,
+          "volume_mm3": 9078.8915
+        },
+        "axle": {
+          "bounds_mm": [
+            [
+              91.8,
+              7.1,
+              -4.0
+            ],
+            [
+              108.35,
+              15.1,
+              4.0
+            ]
+          ],
+          "group": "fixed",
+          "kind": "keepout",
+          "mass_g": 3.85399,
+          "volume_mm3": 490.954
+        },
+        "bearing_0": {
+          "bounds_mm": [
+            [
+              95.55,
+              5.1,
+              -6.0
+            ],
+            [
+              99.55,
+              17.1,
+              6.0
+            ]
+          ],
+          "group": "fixed",
+          "kind": "stock",
+          "mass_g": null,
+          "volume_mm3": 339.292
+        },
+        "bearing_1": {
+          "bounds_mm": [
+            [
+              99.75,
+              5.1,
+              -6.0
+            ],
+            [
+              103.75,
+              17.1,
+              6.0
+            ]
+          ],
+          "group": "fixed",
+          "kind": "stock",
+          "mass_g": null,
+          "volume_mm3": 339.292
+        },
+        "drive_pin_0": {
+          "bounds_mm": [
+            [
+              87.2,
+              -4.87846,
+              -2.94105
+            ],
+            [
+              93.84,
+              -1.87846,
+              0.05895
+            ]
+          ],
+          "group": "fixed",
+          "kind": "stock",
+          "mass_g": 0.36844,
+          "volume_mm3": 46.9354
+        },
+        "drive_pin_1": {
+          "bounds_mm": [
+            [
+              87.2,
+              27.41199,
+              0.27283
+            ],
+            [
+              93.84,
+              30.41199,
+              3.27283
+            ]
+          ],
+          "group": "fixed",
+          "kind": "stock",
+          "mass_g": 0.36844,
+          "volume_mm3": 46.9354
+        },
+        "drive_pin_2": {
+          "bounds_mm": [
+            [
+              87.2,
+              7.9163,
+              15.41642
+            ],
+            [
+              93.84,
+              10.9163,
+              18.41642
+            ]
+          ],
+          "group": "fixed",
+          "kind": "stock",
+          "mass_g": 0.36844,
+          "volume_mm3": 46.9354
+        },
+        "drive_pin_3": {
+          "bounds_mm": [
+            [
+              87.2,
+              11.2837,
+              -18.41642
+            ],
+            [
+              93.84,
+              14.2837,
+              -15.41642
+            ]
+          ],
+          "group": "fixed",
+          "kind": "stock",
+          "mass_g": 0.36844,
+          "volume_mm3": 46.9354
+        },
+        "drive_plate": {
+          "bounds_mm": [
+            [
+              87.2,
+              -14.27,
+              -25.37
+            ],
+            [
+              88.7,
+              36.47,
+              25.37
+            ]
+          ],
+          "group": "fixed",
+          "kind": "custom",
+          "mass_g": 6.25446,
+          "volume_mm3": 2316.4681
+        },
+        "drum_pinion": {
+          "bounds_mm": [
+            [
+              88.9,
+              -14.27,
+              -25.37
+            ],
+            [
+              103.75,
+              36.47,
+              25.37
+            ]
+          ],
+          "group": "fixed",
+          "kind": "custom",
+          "mass_g": 16.67219,
+          "volume_mm3": 11824.2514
+        },
+        "horn_head_0": {
+          "bounds_mm": [
+            [
+              88.7,
+              7.50671,
+              4.06558
+            ],
+            [
+              91.2,
+              13.30671,
+              9.86558
+            ]
+          ],
+          "group": "fixed",
+          "kind": "keepout",
+          "mass_g": null,
+          "volume_mm3": 66.052
+        },
+        "horn_head_1": {
+          "bounds_mm": [
+            [
+              88.7,
+              8.89329,
+              -9.86558
+            ],
+            [
+              91.2,
+              14.69329,
+              -4.06558
+            ]
+          ],
+          "group": "fixed",
+          "kind": "keepout",
+          "mass_g": null,
+          "volume_mm3": 66.052
+        },
+        "horn_head_2": {
+          "bounds_mm": [
+            [
+              88.7,
+              1.23442,
+              -3.59329
+            ],
+            [
+              91.2,
+              7.03442,
+              2.20671
+            ]
+          ],
+          "group": "fixed",
+          "kind": "keepout",
+          "mass_g": null,
+          "volume_mm3": 66.052
+        },
+        "horn_head_3": {
+          "bounds_mm": [
+            [
+              88.7,
+              15.16558,
+              -2.20671
+            ],
+            [
+              91.2,
+              20.96558,
+              3.59329
+            ]
+          ],
+          "group": "fixed",
+          "kind": "keepout",
+          "mass_g": null,
+          "volume_mm3": 66.052
+        },
+        "inner_shim": {
+          "bounds_mm": [
+            [
+              99.55,
+              7.3,
+              -3.8
+            ],
+            [
+              99.75,
+              14.9,
+              3.8
+            ]
+          ],
+          "group": "fixed",
+          "kind": "stock",
+          "mass_g": 0.02683,
+          "volume_mm3": 3.4181
+        },
+        "jaw_servo": {
+          "bounds_mm": [
+            [
+              49.4,
+              -24.012,
+              -12.362
+            ],
+            [
+              85.1,
+              21.212,
+              12.362
+            ]
+          ],
+          "group": "fixed",
+          "kind": "keepout",
+          "mass_g": 55.0,
+          "volume_mm3": 39916.8189
+        },
+        "outer_shim": {
+          "bounds_mm": [
+            [
+              99.55,
+              5.15,
+              -5.95
+            ],
+            [
+              99.75,
+              17.05,
+              5.95
+            ]
+          ],
+          "group": "fixed",
+          "kind": "stock",
+          "mass_g": 0.03344,
+          "volume_mm3": 4.26
+        },
+        "output_horn": {
+          "bounds_mm": [
+            [
+              85.1,
+              1.5,
+              -9.6
+            ],
+            [
+              87.2,
+              20.7,
+              9.6
+            ]
+          ],
+          "group": "fixed",
+          "kind": "keepout",
+          "mass_g": null,
+          "volume_mm3": 608.0113
+        },
+        "roll_servo_0": {
+          "bounds_mm": [
+            [
+              49.0,
+              28.8,
+              -12.4
+            ],
+            [
+              87.0,
+              74.2,
+              12.4
+            ]
+          ],
+          "group": "wrist",
+          "kind": "keepout",
+          "mass_g": 55.0,
+          "volume_mm3": 42784.96
+        },
+        "roll_servo_1": {
+          "bounds_mm": [
+            [
+              49.0,
+              -74.2,
+              -12.4
+            ],
+            [
+              87.0,
+              -28.8,
+              12.4
+            ]
+          ],
+          "group": "wrist",
+          "kind": "keepout",
+          "mass_g": 55.0,
+          "volume_mm3": 42784.96
+        },
+        "shoe_0_neg": {
+          "bounds_mm": [
+            [
+              88.96,
+              -5.056,
+              -6.3282
+            ],
+            [
+              93.84,
+              -0.15433,
+              -4.26379
+            ]
+          ],
+          "group": "fixed",
+          "kind": "custom",
+          "mass_g": 0.03303,
+          "volume_mm3": 23.424
+        },
+        "shoe_0_pos": {
+          "bounds_mm": [
+            [
+              88.96,
+              -6.40327,
+              -0.55346
+            ],
+            [
+              93.84,
+              -1.5016,
+              1.51096
+            ]
+          ],
+          "group": "fixed",
+          "kind": "custom",
+          "mass_g": 0.03303,
+          "volume_mm3": 23.424
+        },
+        "shoe_1_neg": {
+          "bounds_mm": [
+            [
+              88.96,
+              27.16128,
+              -1.59551
+            ],
+            [
+              93.84,
+              32.06295,
+              0.46891
+            ]
+          ],
+          "group": "fixed",
+          "kind": "custom",
+          "mass_g": 0.03303,
+          "volume_mm3": 23.424
+        },
+        "shoe_1_pos": {
+          "bounds_mm": [
+            [
+              88.96,
+              25.00079,
+              7.66493
+            ],
+            [
+              93.84,
+              29.90246,
+              9.72934
+            ]
+          ],
+          "group": "fixed",
+          "kind": "custom",
+          "mass_g": 0.03303,
+          "volume_mm3": 23.424
+        },
+        "spine": {
+          "bounds_mm": [
+            [
+              104.4,
+              -75.0,
+              -17.0
+            ],
+            [
+              108.4,
+              75.0,
+              17.0
+            ]
+          ],
+          "group": "fixed",
+          "kind": "custom",
+          "mass_g": 53.37373,
+          "volume_mm3": 19768.0482
+        },
+        "spring_0_neg": {
+          "bounds_mm": [
+            [
+              89.1,
+              -4.73141,
+              -18.47858
+            ],
+            [
+              93.7,
+              2.58832,
+              -5.26035
+            ]
+          ],
+          "group": "fixed",
+          "kind": "keepout",
+          "mass_g": null,
+          "volume_mm3": 207.7378
+        },
+        "spring_0_pos": {
+          "bounds_mm": [
+            [
+              89.1,
+              -8.72728,
+              0.44311
+            ],
+            [
+              93.7,
+              -1.82618,
+              11.867
+            ]
+          ],
+          "group": "fixed",
+          "kind": "keepout",
+          "mass_g": null,
+          "volume_mm3": 177.1168
+        },
+        "spring_1_neg": {
+          "bounds_mm": [
+            [
+              89.1,
+              27.48587,
+              -9.36357
+            ],
+            [
+              93.7,
+              33.78319,
+              -0.52766
+            ]
+          ],
+          "group": "fixed",
+          "kind": "keepout",
+          "mass_g": null,
+          "volume_mm3": 132.9522
+        },
+        "spring_1_pos": {
+          "bounds_mm": [
+            [
+              89.1,
+              23.28056,
+              8.66149
+            ],
+            [
+              93.7,
+              29.57787,
+              17.4974
+            ]
+          ],
+          "group": "fixed",
+          "kind": "keepout",
+          "mass_g": null,
+          "volume_mm3": 132.9522
+        },
+        "yoke": {
+          "bounds_mm": [
+            [
+              61.0,
+              -75.0,
+              -17.1
+            ],
+            [
+              104.4,
+              75.0,
+              17.1
+            ]
+          ],
+          "group": "fixed",
+          "kind": "custom",
+          "mass_g": 23.31296,
+          "volume_mm3": 18800.7705
+        }
+      },
+      "prior_overlap_mm3": [
+        [
+          "drive_plate",
+          "yoke",
+          67.489152
+        ],
+        [
+          "drive_pin_2",
+          "yoke",
+          1.633465
+        ],
+        [
+          "drive_pin_3",
+          "yoke",
+          1.633465
+        ]
+      ],
+      "step": true,
+      "twist_rad": -0.13
+    },
+    {
+      "float_mm": 3.5,
+      "half_gap_mm": 0.0,
+      "intersection_calls": 104,
+      "overlap_mm3": [],
+      "pairs": 820,
+      "parts": {
+        "0_block": {
+          "bounds_mm": [
+            [
+              110.4,
+              -18.95,
+              -20.5
+            ],
+            [
+              118.4,
+              21.95,
+              -0.5
+            ]
+          ],
+          "group": "0_",
+          "kind": "keepout",
+          "mass_g": 26.0,
+          "volume_mm3": 4754.2071
+        },
+        "0_core": {
+          "bounds_mm": [
+            [
+              126.0,
+              5.5,
+              -52.0
+            ],
+            [
+              176.0,
+              19.5,
+              52.0
+            ]
+          ],
+          "group": "0_",
+          "kind": "custom",
+          "mass_g": 35.98258,
+          "volume_mm3": 69197.2651
+        },
+        "0_rack": {
+          "bounds_mm": [
+            [
+              95.9,
+              -48.23185,
+              -21.2
+            ],
+            [
+              103.4,
+              24.02478,
+              -9.0
+            ]
+          ],
+          "group": "0_",
+          "kind": "custom",
+          "mass_g": 8.41955,
+          "volume_mm3": 5971.3143
+        },
+        "0_rail": {
+          "bounds_mm": [
+            [
+              108.4,
+              -21.5,
+              -15.0
+            ],
+            [
+              114.9,
+              78.5,
+              -6.0
+            ]
+          ],
+          "group": "fixed",
+          "kind": "stock",
+          "mass_g": 38.0,
+          "volume_mm3": 5210.8822
+        },
+        "0_skin": {
+          "bounds_mm": [
+            [
+              126.0,
+              3.5,
+              -52.0
+            ],
+            [
+              184.0,
+              19.5,
+              52.0
+            ]
+          ],
+          "group": "0_",
+          "kind": "custom",
+          "mass_g": 23.35785,
+          "volume_mm3": 20855.2204
+        },
+        "0_stem": {
+          "bounds_mm": [
+            [
+              96.1,
+              -10.5,
+              -24.2
+            ],
+            [
+              134.0,
+              20.5,
+              19.0
+            ]
+          ],
+          "group": "0_",
+          "kind": "custom",
+          "mass_g": 11.25783,
+          "volume_mm3": 9078.8915
+        },
+        "1_block": {
+          "bounds_mm": [
+            [
+              110.4,
+              -14.95,
+              0.5
+            ],
+            [
+              118.4,
+              25.95,
+              20.5
+            ]
+          ],
+          "group": "1_",
+          "kind": "keepout",
+          "mass_g": 26.0,
+          "volume_mm3": 4754.2071
+        },
+        "1_core": {
+          "bounds_mm": [
+            [
+              126.0,
+              -12.5,
+              -52.0
+            ],
+            [
+              176.0,
+              1.5,
+              52.0
+            ]
+          ],
+          "group": "1_",
+          "kind": "custom",
+          "mass_g": 35.98258,
+          "volume_mm3": 69197.2651
+        },
+        "1_rack": {
+          "bounds_mm": [
+            [
+              95.9,
+              -16.81593,
+              9.0
+            ],
+            [
+              103.4,
+              77.43185,
+              21.2
+            ]
+          ],
+          "group": "1_",
+          "kind": "custom",
+          "mass_g": 11.00194,
+          "volume_mm3": 7802.7964
+        },
+        "1_rail": {
+          "bounds_mm": [
+            [
+              108.4,
+              -71.5,
+              6.0
+            ],
+            [
+              114.9,
+              28.5,
+              15.0
+            ]
+          ],
+          "group": "fixed",
+          "kind": "stock",
+          "mass_g": 38.0,
+          "volume_mm3": 5210.8822
+        },
+        "1_skin": {
+          "bounds_mm": [
+            [
+              126.0,
+              -12.5,
+              -52.0
+            ],
+            [
+              184.0,
+              3.5,
+              52.0
+            ]
+          ],
+          "group": "1_",
+          "kind": "custom",
+          "mass_g": 23.35785,
+          "volume_mm3": 20855.2204
+        },
+        "1_stem": {
+          "bounds_mm": [
+            [
+              96.1,
+              -13.5,
+              -19.0
+            ],
+            [
+              134.0,
+              17.5,
+              24.2
+            ]
+          ],
+          "group": "1_",
+          "kind": "custom",
+          "mass_g": 11.25783,
+          "volume_mm3": 9078.8915
+        },
+        "axle": {
+          "bounds_mm": [
+            [
+              91.8,
+              10.6,
+              -4.0
+            ],
+            [
+              108.35,
+              18.6,
+              4.0
+            ]
+          ],
+          "group": "fixed",
+          "kind": "keepout",
+          "mass_g": 3.85399,
+          "volume_mm3": 490.954
+        },
+        "bearing_0": {
+          "bounds_mm": [
+            [
+              95.55,
+              8.6,
+              -6.0
+            ],
+            [
+              99.55,
+              20.6,
+              6.0
+            ]
+          ],
+          "group": "fixed",
+          "kind": "stock",
+          "mass_g": null,
+          "volume_mm3": 339.292
+        },
+        "bearing_1": {
+          "bounds_mm": [
+            [
+              99.75,
+              8.6,
+              -6.0
+            ],
+            [
+              103.75,
+              20.6,
+              6.0
+            ]
+          ],
+          "group": "fixed",
+          "kind": "stock",
+          "mass_g": null,
+          "volume_mm3": 339.292
+        },
+        "drive_pin_0": {
+          "bounds_mm": [
+            [
+              87.2,
+              8.80018,
+              12.40015
+            ],
+            [
+              93.84,
+              11.80018,
+              15.40015
+            ]
+          ],
+          "group": "fixed",
+          "kind": "stock",
+          "mass_g": 0.36844,
+          "volume_mm3": 46.9354
+        },
+        "drive_pin_1": {
+          "bounds_mm": [
+            [
+              87.2,
+              18.38981,
+              -18.60052
+            ],
+            [
+              93.84,
+              21.38981,
+              -15.60052
+            ]
+          ],
+          "group": "fixed",
+          "kind": "stock",
+          "mass_g": 0.36844,
+          "volume_mm3": 46.9354
+        },
+        "drive_pin_2": {
+          "bounds_mm": [
+            [
+              87.2,
+              29.34072,
+              3.52384
+            ],
+            [
+              93.84,
+              32.34072,
+              6.52384
+            ]
+          ],
+          "group": "fixed",
+          "kind": "stock",
+          "mass_g": 0.36844,
+          "volume_mm3": 46.9354
+        },
+        "drive_pin_3": {
+          "bounds_mm": [
+            [
+              87.2,
+              -3.14072,
+              -6.52384
+            ],
+            [
+              93.84,
+              -0.14072,
+              -3.52384
+            ]
+          ],
+          "group": "fixed",
+          "kind": "stock",
+          "mass_g": 0.36844,
+          "volume_mm3": 46.9354
+        },
+        "drive_plate": {
+          "bounds_mm": [
+            [
+              87.2,
+              -10.77,
+              -25.37
+            ],
+            [
+              88.7,
+              39.97,
+              25.37
+            ]
+          ],
+          "group": "fixed",
+          "kind": "custom",
+          "mass_g": 6.25446,
+          "volume_mm3": 2316.4681
+        },
+        "drum_pinion": {
+          "bounds_mm": [
+            [
+              88.9,
+              -10.77,
+              -25.37
+            ],
+            [
+              103.75,
+              39.97,
+              25.37
+            ]
+          ],
+          "group": "fixed",
+          "kind": "custom",
+          "mass_g": 16.67219,
+          "volume_mm3": 11824.2514
+        },
+        "horn_head_0": {
+          "bounds_mm": [
+            [
+              88.7,
+              18.38736,
+              -0.83136
+            ],
+            [
+              91.2,
+              24.18736,
+              4.96864
+            ]
+          ],
+          "group": "fixed",
+          "kind": "keepout",
+          "mass_g": null,
+          "volume_mm3": 66.052
+        },
+        "horn_head_1": {
+          "bounds_mm": [
+            [
+              88.7,
+              5.01264,
+              -4.96864
+            ],
+            [
+              91.2,
+              10.81264,
+              0.83136
+            ]
+          ],
+          "group": "fixed",
+          "kind": "keepout",
+          "mass_g": null,
+          "volume_mm3": 66.052
+        },
+        "horn_head_2": {
+          "bounds_mm": [
+            [
+              88.7,
+              9.63136,
+              3.78736
+            ],
+            [
+              91.2,
+              15.43136,
+              9.58736
+            ]
+          ],
+          "group": "fixed",
+          "kind": "keepout",
+          "mass_g": null,
+          "volume_mm3": 66.052
+        },
+        "horn_head_3": {
+          "bounds_mm": [
+            [
+              88.7,
+              13.76864,
+              -9.58736
+            ],
+            [
+              91.2,
+              19.56864,
+              -3.78736
+            ]
+          ],
+          "group": "fixed",
+          "kind": "keepout",
+          "mass_g": null,
+          "volume_mm3": 66.052
+        },
+        "inner_shim": {
+          "bounds_mm": [
+            [
+              99.55,
+              10.8,
+              -3.8
+            ],
+            [
+              99.75,
+              18.4,
+              3.8
+            ]
+          ],
+          "group": "fixed",
+          "kind": "stock",
+          "mass_g": 0.02683,
+          "volume_mm3": 3.4181
+        },
+        "jaw_servo": {
+          "bounds_mm": [
+            [
+              49.4,
+              -20.512,
+              -12.362
+            ],
+            [
+              85.1,
+              24.712,
+              12.362
+            ]
+          ],
+          "group": "fixed",
+          "kind": "keepout",
+          "mass_g": 55.0,
+          "volume_mm3": 39916.8189
+        },
+        "outer_shim": {
+          "bounds_mm": [
+            [
+              99.55,
+              8.65,
+              -5.95
+            ],
+            [
+              99.75,
+              20.55,
+              5.95
+            ]
+          ],
+          "group": "fixed",
+          "kind": "stock",
+          "mass_g": 0.03344,
+          "volume_mm3": 4.26
+        },
+        "output_horn": {
+          "bounds_mm": [
+            [
+              85.1,
+              5.0,
+              -9.6
+            ],
+            [
+              87.2,
+              24.2,
+              9.6
+            ]
+          ],
+          "group": "fixed",
+          "kind": "keepout",
+          "mass_g": null,
+          "volume_mm3": 608.0113
+        },
+        "roll_servo_0": {
+          "bounds_mm": [
+            [
+              49.0,
+              28.8,
+              -12.4
+            ],
+            [
+              87.0,
+              74.2,
+              12.4
+            ]
+          ],
+          "group": "wrist",
+          "kind": "keepout",
+          "mass_g": 55.0,
+          "volume_mm3": 42784.96
+        },
+        "roll_servo_1": {
+          "bounds_mm": [
+            [
+              49.0,
+              -74.2,
+              -12.4
+            ],
+            [
+              87.0,
+              -28.8,
+              12.4
+            ]
+          ],
+          "group": "wrist",
+          "kind": "keepout",
+          "mass_g": 55.0,
+          "volume_mm3": 42784.96
+        },
+        "shoe_0_neg": {
+          "bounds_mm": [
+            [
+              88.96,
+              7.80018,
+              12.15
+            ],
+            [
+              93.84,
+              8.80018,
+              16.95
+            ]
+          ],
+          "group": "fixed",
+          "kind": "custom",
+          "mass_g": 0.03303,
+          "volume_mm3": 23.424
+        },
+        "shoe_0_pos": {
+          "bounds_mm": [
+            [
+              88.96,
+              16.14365,
+              12.15
+            ],
+            [
+              93.84,
+              17.14365,
+              16.95
+            ]
+          ],
+          "group": "fixed",
+          "kind": "custom",
+          "mass_g": 0.03303,
+          "volume_mm3": 23.424
+        },
+        "shoe_1_neg": {
+          "bounds_mm": [
+            [
+              88.96,
+              9.34544,
+              -20.3
+            ],
+            [
+              93.84,
+              10.34544,
+              -15.5
+            ]
+          ],
+          "group": "fixed",
+          "kind": "custom",
+          "mass_g": 0.03303,
+          "volume_mm3": 23.424
+        },
+        "shoe_1_pos": {
+          "bounds_mm": [
+            [
+              88.96,
+              21.38981,
+              -20.3
+            ],
+            [
+              93.84,
+              22.38981,
+              -15.5
+            ]
+          ],
+          "group": "fixed",
+          "kind": "custom",
+          "mass_g": 0.03303,
+          "volume_mm3": 23.424
+        },
+        "spine": {
+          "bounds_mm": [
+            [
+              104.4,
+              -71.5,
+              -17.0
+            ],
+            [
+              108.4,
+              78.5,
+              17.0
+            ]
+          ],
+          "group": "fixed",
+          "kind": "custom",
+          "mass_g": 53.37373,
+          "volume_mm3": 19768.0482
+        },
+        "spring_0_neg": {
+          "bounds_mm": [
+            [
+              89.1,
+              -0.44365,
+              12.25
+            ],
+            [
+              93.7,
+              7.80018,
+              16.85
+            ]
+          ],
+          "group": "fixed",
+          "kind": "keepout",
+          "mass_g": null,
+          "volume_mm3": 137.0044
+        },
+        "spring_0_pos": {
+          "bounds_mm": [
+            [
+              89.1,
+              17.14365,
+              12.25
+            ],
+            [
+              93.7,
+              29.64365,
+              16.85
+            ]
+          ],
+          "group": "fixed",
+          "kind": "keepout",
+          "mass_g": null,
+          "volume_mm3": 207.7378
+        },
+        "spring_1_neg": {
+          "bounds_mm": [
+            [
+              89.1,
+              1.34544,
+              -20.2
+            ],
+            [
+              93.7,
+              9.34544,
+              -15.6
+            ]
+          ],
+          "group": "fixed",
+          "kind": "keepout",
+          "mass_g": null,
+          "volume_mm3": 132.9522
+        },
+        "spring_1_pos": {
+          "bounds_mm": [
+            [
+              89.1,
+              22.38981,
+              -20.2
+            ],
+            [
+              93.7,
+              27.85456,
+              -15.6
+            ]
+          ],
+          "group": "fixed",
+          "kind": "keepout",
+          "mass_g": null,
+          "volume_mm3": 90.8188
+        },
+        "yoke": {
+          "bounds_mm": [
+            [
+              61.0,
+              -71.5,
+              -17.1
+            ],
+            [
+              104.4,
+              78.5,
+              17.1
+            ]
+          ],
+          "group": "fixed",
+          "kind": "custom",
+          "mass_g": 23.31296,
+          "volume_mm3": 18800.7705
+        }
+      },
+      "prior_overlap_mm3": [
+        [
+          "drive_plate",
+          "yoke",
+          68.16839
+        ],
+        [
+          "drive_pin_0",
+          "yoke",
+          1.174603
+        ],
+        [
+          "drive_pin_1",
+          "yoke",
+          1.413089
+        ]
+      ],
+      "step": false,
+      "twist_rad": 0.3
+    },
+    {
+      "float_mm": -3.5,
+      "half_gap_mm": 54.0,
+      "intersection_calls": 88,
+      "overlap_mm3": [],
+      "pairs": 820,
+      "parts": {
+        "0_block": {
+          "bounds_mm": [
+            [
+              110.4,
+              28.05,
+              -20.5
+            ],
+            [
+              118.4,
+              68.95,
+              -0.5
+            ]
+          ],
+          "group": "0_",
+          "kind": "keepout",
+          "mass_g": 26.0,
+          "volume_mm3": 4754.2071
+        },
+        "0_core": {
+          "bounds_mm": [
+            [
+              126.0,
+              52.5,
+              -52.0
+            ],
+            [
+              176.0,
+              66.5,
+              52.0
+            ]
+          ],
+          "group": "0_",
+          "kind": "custom",
+          "mass_g": 35.98258,
+          "volume_mm3": 69197.2651
+        },
+        "0_rack": {
+          "bounds_mm": [
+            [
+              95.9,
+              -1.23185,
+              -21.2
+            ],
+            [
+              103.4,
+              71.02478,
+              -9.0
+            ]
+          ],
+          "group": "0_",
+          "kind": "custom",
+          "mass_g": 8.41955,
+          "volume_mm3": 5971.3143
+        },
+        "0_rail": {
+          "bounds_mm": [
+            [
+              108.4,
+              -28.5,
+              -15.0
+            ],
+            [
+              114.9,
+              71.5,
+              -6.0
+            ]
+          ],
+          "group": "fixed",
+          "kind": "stock",
+          "mass_g": 38.0,
+          "volume_mm3": 5210.8822
+        },
+        "0_skin": {
+          "bounds_mm": [
+            [
+              126.0,
+              50.5,
+              -52.0
+            ],
+            [
+              184.0,
+              66.5,
+              52.0
+            ]
+          ],
+          "group": "0_",
+          "kind": "custom",
+          "mass_g": 23.35785,
+          "volume_mm3": 20855.2204
+        },
+        "0_stem": {
+          "bounds_mm": [
+            [
+              96.1,
+              36.5,
+              -24.2
+            ],
+            [
+              134.0,
+              67.5,
+              19.0
+            ]
+          ],
+          "group": "0_",
+          "kind": "custom",
+          "mass_g": 11.25783,
+          "volume_mm3": 9078.8915
+        },
+        "1_block": {
+          "bounds_mm": [
+            [
+              110.4,
+              -75.95,
+              0.5
+            ],
+            [
+              118.4,
+              -35.05,
+              20.5
+            ]
+          ],
+          "group": "1_",
+          "kind": "keepout",
+          "mass_g": 26.0,
+          "volume_mm3": 4754.2071
+        },
+        "1_core": {
+          "bounds_mm": [
+            [
+              126.0,
+              -73.5,
+              -52.0
+            ],
+            [
+              176.0,
+              -59.5,
+              52.0
+            ]
+          ],
+          "group": "1_",
+          "kind": "custom",
+          "mass_g": 35.98258,
+          "volume_mm3": 69197.2651
+        },
+        "1_rack": {
+          "bounds_mm": [
+            [
+              95.9,
+              -77.81593,
+              9.0
+            ],
+            [
+              103.4,
+              16.43185,
+              21.2
+            ]
+          ],
+          "group": "1_",
+          "kind": "custom",
+          "mass_g": 11.00194,
+          "volume_mm3": 7802.7964
+        },
+        "1_rail": {
+          "bounds_mm": [
+            [
+              108.4,
+              -78.5,
+              6.0
+            ],
+            [
+              114.9,
+              21.5,
+              15.0
+            ]
+          ],
+          "group": "fixed",
+          "kind": "stock",
+          "mass_g": 38.0,
+          "volume_mm3": 5210.8822
+        },
+        "1_skin": {
+          "bounds_mm": [
+            [
+              126.0,
+              -73.5,
+              -52.0
+            ],
+            [
+              184.0,
+              -57.5,
+              52.0
+            ]
+          ],
+          "group": "1_",
+          "kind": "custom",
+          "mass_g": 23.35785,
+          "volume_mm3": 20855.2204
+        },
+        "1_stem": {
+          "bounds_mm": [
+            [
+              96.1,
+              -74.5,
+              -19.0
+            ],
+            [
+              134.0,
+              -43.5,
+              24.2
+            ]
+          ],
+          "group": "1_",
+          "kind": "custom",
+          "mass_g": 11.25783,
+          "volume_mm3": 9078.8915
+        },
+        "axle": {
+          "bounds_mm": [
+            [
+              91.8,
+              3.6,
+              -4.0
+            ],
+            [
+              108.35,
+              11.6,
+              4.0
+            ]
+          ],
+          "group": "fixed",
+          "kind": "keepout",
+          "mass_g": 3.85399,
+          "volume_mm3": 490.954
+        },
+        "bearing_0": {
+          "bounds_mm": [
+            [
+              95.55,
+              1.6,
+              -6.0
+            ],
+            [
+              99.55,
+              13.6,
+              6.0
+            ]
+          ],
+          "group": "fixed",
+          "kind": "stock",
+          "mass_g": null,
+          "volume_mm3": 339.292
+        },
+        "bearing_1": {
+          "bounds_mm": [
+            [
+              99.75,
+              1.6,
+              -6.0
+            ],
+            [
+              103.75,
+              13.6,
+              6.0
+            ]
+          ],
+          "group": "fixed",
+          "kind": "stock",
+          "mass_g": null,
+          "volume_mm3": 339.292
+        },
+        "drive_pin_0": {
+          "bounds_mm": [
+            [
+              87.2,
+              19.5706,
+              3.99958
+            ],
+            [
+              93.84,
+              22.5706,
+              6.99958
+            ]
+          ],
+          "group": "fixed",
+          "kind": "stock",
+          "mass_g": 0.36844,
+          "volume_mm3": 46.9354
+        },
+        "drive_pin_1": {
+          "bounds_mm": [
+            [
+              87.2,
+              -10.47208,
+              -8.2658
+            ],
+            [
+              93.84,
+              -7.47208,
+              -5.2658
+            ]
+          ],
+          "group": "fixed",
+          "kind": "stock",
+          "mass_g": 0.36844,
+          "volume_mm3": 46.9354
+        },
+        "drive_pin_2": {
+          "bounds_mm": [
+            [
+              87.2,
+              12.52562,
+              -17.23885
+            ],
+            [
+              93.84,
+              15.52562,
+              -14.23885
+            ]
+          ],
+          "group": "fixed",
+          "kind": "stock",
+          "mass_g": 0.36844,
+          "volume_mm3": 46.9354
+        },
+        "drive_pin_3": {
+          "bounds_mm": [
+            [
+              87.2,
+              -0.32562,
+              14.23885
+            ],
+            [
+              93.84,
+              2.67438,
+              17.23885
+            ]
+          ],
+          "group": "fixed",
+          "kind": "stock",
+          "mass_g": 0.36844,
+          "volume_mm3": 46.9354
+        },
+        "drive_plate": {
+          "bounds_mm": [
+            [
+              87.2,
+              -17.77,
+              -25.37
+            ],
+            [
+              88.7,
+              32.97,
+              25.37
+            ]
+          ],
+          "group": "fixed",
+          "kind": "custom",
+          "mass_g": 6.25446,
+          "volume_mm3": 2316.4681
+        },
+        "drum_pinion": {
+          "bounds_mm": [
+            [
+              88.9,
+              -17.77,
+              -25.37
+            ],
+            [
+              103.75,
+              32.97,
+              25.37
+            ]
+          ],
+          "group": "fixed",
+          "kind": "custom",
+          "mass_g": 16.67219,
+          "volume_mm3": 11824.2514
+        },
+        "horn_head_0": {
+          "bounds_mm": [
+            [
+              88.7,
+              7.34584,
+              -9.3807
+            ],
+            [
+              91.2,
+              13.14584,
+              -3.5807
+            ]
+          ],
+          "group": "fixed",
+          "kind": "keepout",
+          "mass_g": null,
+          "volume_mm3": 66.052
+        },
+        "horn_head_1": {
+          "bounds_mm": [
+            [
+              88.7,
+              2.05416,
+              3.5807
+            ],
+            [
+              91.2,
+              7.85416,
+              9.3807
+            ]
+          ],
+          "group": "fixed",
+          "kind": "keepout",
+          "mass_g": null,
+          "volume_mm3": 66.052
+        },
+        "horn_head_2": {
+          "bounds_mm": [
+            [
+              88.7,
+              11.1807,
+              -0.25416
+            ],
+            [
+              91.2,
+              16.9807,
+              5.54584
+            ]
+          ],
+          "group": "fixed",
+          "kind": "keepout",
+          "mass_g": null,
+          "volume_mm3": 66.052
+        },
+        "horn_head_3": {
+          "bounds_mm": [
+            [
+              88.7,
+              -1.7807,
+              -5.54584
+            ],
+            [
+              91.2,
+              4.0193,
+              0.25416
+            ]
+          ],
+          "group": "fixed",
+          "kind": "keepout",
+          "mass_g": null,
+          "volume_mm3": 66.052
+        },
+        "inner_shim": {
+          "bounds_mm": [
+            [
+              99.55,
+              3.8,
+              -3.8
+            ],
+            [
+              99.75,
+              11.4,
+              3.8
+            ]
+          ],
+          "group": "fixed",
+          "kind": "stock",
+          "mass_g": 0.02683,
+          "volume_mm3": 3.4181
+        },
+        "jaw_servo": {
+          "bounds_mm": [
+            [
+              49.4,
+              -27.512,
+              -12.362
+            ],
+            [
+              85.1,
+              17.712,
+              12.362
+            ]
+          ],
+          "group": "fixed",
+          "kind": "keepout",
+          "mass_g": 55.0,
+          "volume_mm3": 39916.8189
+        },
+        "outer_shim": {
+          "bounds_mm": [
+            [
+              99.55,
+              1.65,
+              -5.95
+            ],
+            [
+              99.75,
+              13.55,
+              5.95
+            ]
+          ],
+          "group": "fixed",
+          "kind": "stock",
+          "mass_g": 0.03344,
+          "volume_mm3": 4.26
+        },
+        "output_horn": {
+          "bounds_mm": [
+            [
+              85.1,
+              -2.0,
+              -9.6
+            ],
+            [
+              87.2,
+              17.2,
+              9.6
+            ]
+          ],
+          "group": "fixed",
+          "kind": "keepout",
+          "mass_g": null,
+          "volume_mm3": 608.0113
+        },
+        "roll_servo_0": {
+          "bounds_mm": [
+            [
+              49.0,
+              28.8,
+              -12.4
+            ],
+            [
+              87.0,
+              74.2,
+              12.4
+            ]
+          ],
+          "group": "wrist",
+          "kind": "keepout",
+          "mass_g": 55.0,
+          "volume_mm3": 42784.96
+        },
+        "roll_servo_1": {
+          "bounds_mm": [
+            [
+              49.0,
+              -74.2,
+              -12.4
+            ],
+            [
+              87.0,
+              -28.8,
+              12.4
+            ]
+          ],
+          "group": "wrist",
+          "kind": "keepout",
+          "mass_g": 55.0,
+          "volume_mm3": 42784.96
+        },
+        "shoe_0_neg": {
+          "bounds_mm": [
+            [
+              88.96,
+              15.37465,
+              8.9044
+            ],
+            [
+              93.84,
+              19.71861,
+              12.72369
+            ]
+          ],
+          "group": "fixed",
+          "kind": "custom",
+          "mass_g": 0.03303,
+          "volume_mm3": 23.424
+        },
+        "shoe_0_pos": {
+          "bounds_mm": [
+            [
+              88.96,
+              20.67019,
+              2.45686
+            ],
+            [
+              93.84,
+              25.01415,
+              6.27615
+            ]
+          ],
+          "group": "fixed",
+          "kind": "custom",
+          "mass_g": 0.03303,
+          "volume_mm3": 23.424
+        },
+        "shoe_1_neg": {
+          "bounds_mm": [
+            [
+              88.96,
+              -13.03126,
+              -7.63734
+            ],
+            [
+              93.84,
+              -8.68729,
+              -3.81805
+            ]
+          ],
+          "group": "fixed",
+          "kind": "custom",
+          "mass_g": 0.03303,
+          "volume_mm3": 23.424
+        },
+        "shoe_1_pos": {
+          "bounds_mm": [
+            [
+              88.96,
+              -5.38678,
+              -16.9448
+            ],
+            [
+              93.84,
+              -1.04282,
+              -13.12551
+            ]
+          ],
+          "group": "fixed",
+          "kind": "custom",
+          "mass_g": 0.03303,
+          "volume_mm3": 23.424
+        },
+        "spine": {
+          "bounds_mm": [
+            [
+              104.4,
+              -78.5,
+              -17.0
+            ],
+            [
+              108.4,
+              71.5,
+              17.0
+            ]
+          ],
+          "group": "fixed",
+          "kind": "custom",
+          "mass_g": 53.37373,
+          "volume_mm3": 19768.0482
+        },
+        "spring_0_neg": {
+          "bounds_mm": [
+            [
+              89.1,
+              7.51827,
+              9.74063
+            ],
+            [
+              93.7,
+              19.00665,
+              22.31977
+            ]
+          ],
+          "group": "fixed",
+          "kind": "keepout",
+          "mass_g": null,
+          "volume_mm3": 207.7378
+        },
+        "spring_0_pos": {
+          "bounds_mm": [
+            [
+              89.1,
+              21.38216,
+              -3.85021
+            ],
+            [
+              93.7,
+              30.16918,
+              5.43992
+            ]
+          ],
+          "group": "fixed",
+          "kind": "keepout",
+          "mass_g": null,
+          "volume_mm3": 137.0044
+        },
+        "spring_1_neg": {
+          "bounds_mm": [
+            [
+              89.1,
+              -16.42242,
+              -6.80111
+            ],
+            [
+              93.7,
+              -9.39926,
+              0.34144
+            ]
+          ],
+          "group": "fixed",
+          "kind": "keepout",
+          "mass_g": null,
+          "volume_mm3": 90.8188
+        },
+        "spring_1_pos": {
+          "bounds_mm": [
+            [
+              89.1,
+              -4.67481,
+              -23.06345
+            ],
+            [
+              93.7,
+              3.95745,
+              -13.96175
+            ]
+          ],
+          "group": "fixed",
+          "kind": "keepout",
+          "mass_g": null,
+          "volume_mm3": 132.9522
+        },
+        "yoke": {
+          "bounds_mm": [
+            [
+              61.0,
+              -78.5,
+              -17.1
+            ],
+            [
+              104.4,
+              71.5,
+              17.1
+            ]
+          ],
+          "group": "fixed",
+          "kind": "custom",
+          "mass_g": 23.31296,
+          "volume_mm3": 18800.7705
+        }
+      },
+      "prior_overlap_mm3": [
+        [
+          "drive_plate",
+          "yoke",
+          65.195465
+        ],
+        [
+          "drive_pin_2",
+          "yoke",
+          2.780308
+        ],
+        [
+          "drive_pin_3",
+          "yoke",
+          2.780308
+        ]
+      ],
+      "step": false,
+      "twist_rad": -0.3
+    }
+  ],
+  "recess": true,
+  "replay": ".local/cad/bin/python -m hardware.cad.build",
+  "sha256": {
+    "hardware/cad/access.py": "8fe170f7e7ed28c1e35872f860c8067bd3338222b09c745a1f803c96a39d89bd",
+    "hardware/cad/build.py": "52a249f87ba8392a0a330ff8652c368522ab9308eee83684556c294837464f4e",
+    "hardware/cad/clearance.py": "270e936be459a05800736d68c2bd04c82da155c0f85e5c62da124b267afb6c34",
+    "hardware/cad/inspect_fit.py": "a19e36bc0da8f7b8e91fc8ecddd95fcbe96ce4d9e58e53dea62bef30e3c8c1bc",
+    "hardware/cad/parts.py": "02d8ce94fbf2c167e0baaf9a311c155af0a44188ea517166810b92e063821680",
+    "hardware/cad/rack_check.json": "69638ef9aa1a1da2c2981a53580bc608b65665f0e8077052b2007b3b60838110",
+    "hardware/cad/rack_check.py": "661e38c915f6db063404df89b2145c3a0f2ca6bfc96bfbaa529d042194945dfb",
+    "hardware/cad/requirements.lock": "6c49748b000a68a5ac9803149708fc41a0017f325655345a7a064ba4d7b4c7c1",
+    "hardware/cad/servo.json": "951ac976635ee6800f4f1c548f980066ddba73b15d336a735830634e1eda39cb",
+    "hardware/cad/stl_check.py": "2a46fdc71695a797ce5309fa30c1cd61bfd5c19fa58c38b6bfd50e4e5fc39974",
+    "robot/hub_cell.py": "58358b37c05df2f744f715ba5404472bbf8516e2161f115fa7f783fec00a58a7",
+    "robot/jaw_guide.py": "7fda2f8bae9eb779dc33cc01564ba082270a6a27c60483ac990dfe81b9d62e30",
+    "robot/tooth.py": "0928b6cfb0916e92bf567290784f60c70d1153356284ff67527a13e6f5c6023b"
+  },
+  "step": {
+    "bytes": 4609854,
+    "file": ".local/fit/cold/hand.step",
+    "sha256": "4d04901ab1622a80d98b3dc118ba714eaee12be00af34962ed389c8e4c09177e",
+    "solids": 41
+  },
+  "stl": {
+    "0_rack": {
+      "bound_error_mm": 1e-06,
+      "bounds_mm": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          7.5,
+          72.25663,
+          12.2
+        ]
+      ],
+      "bytes": 91084,
+      "copies": 1,
+      "euler": 2,
+      "facets": 1820,
+      "file": ".local/fit/cold/0_rack.stl",
+      "relative_error": 1.55e-06,
+      "sha256": "707773925216f3250feaa2252b43c22ae69fc80aedceb83a233cb654c2ac5012",
+      "vertices": 912,
+      "volume_mm3": 5971.323607
+    },
+    "0_stem": {
+      "bound_error_mm": 0.0,
+      "bounds_mm": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          37.9,
+          31.0,
+          43.2
+        ]
+      ],
+      "bytes": 723584,
+      "copies": 2,
+      "euler": -10,
+      "facets": 14470,
+      "file": ".local/fit/cold/0_stem.stl",
+      "relative_error": 1.892e-05,
+      "sha256": "817b6f9ae796e4afb5ca676043263c45c9b78fb3f46ea3bb8249567509bc2b20",
+      "vertices": 7225,
+      "volume_mm3": 9079.063272
+    },
+    "1_rack": {
+      "bound_error_mm": 0.0,
+      "bounds_mm": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          7.5,
+          94.24778,
+          12.2
+        ]
+      ],
+      "bytes": 96684,
+      "copies": 1,
+      "euler": 2,
+      "facets": 1932,
+      "file": ".local/fit/cold/1_rack.stl",
+      "relative_error": 1.19e-06,
+      "sha256": "acf288a260f12db5663851a8da07a96360a48908566ac2f19eadec3efe00dfda",
+      "vertices": 968,
+      "volume_mm3": 7802.805656
+    },
+    "drive_plate": {
+      "bound_error_mm": 0.00199,
+      "bounds_mm": [
+        [
+          0.0,
+          0.0005,
+          0.00199
+        ],
+        [
+          1.5,
+          50.7395,
+          50.74
+        ]
+      ],
+      "bytes": 422084,
+      "copies": 1,
+      "euler": -16,
+      "facets": 8440,
+      "file": ".local/fit/cold/drive_plate.stl",
+      "relative_error": 0.00011001,
+      "sha256": "d9e1fcdbff50394d3c3dcc03aa8e113645678f15fde967796e073d9309466baf",
+      "vertices": 4204,
+      "volume_mm3": 2316.213274
+    },
+    "drum_pinion": {
+      "bound_error_mm": 0.00199,
+      "bounds_mm": [
+        [
+          0.0,
+          0.0005,
+          0.00199
+        ],
+        [
+          14.85,
+          50.7395,
+          50.74
+        ]
+      ],
+      "bytes": 620684,
+      "copies": 1,
+      "euler": 0,
+      "facets": 12412,
+      "file": ".local/fit/cold/drum_pinion.stl",
+      "relative_error": 8.149e-05,
+      "sha256": "0e8f8acd5ac2b7300aaf9935c2bbed7e99e2244dd8a7dcd7b036f5fe136136d1",
+      "vertices": 6206,
+      "volume_mm3": 11823.287929
+    },
+    "full_core": {
+      "bound_error_mm": 0.0,
+      "bounds_mm": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          50.0,
+          14.0,
+          104.0
+        ]
+      ],
+      "bytes": 199884,
+      "copies": 2,
+      "euler": -2,
+      "facets": 3996,
+      "file": ".local/fit/cold/full_core.stl",
+      "relative_error": 5.9e-07,
+      "sha256": "80d2124bba17be8a7f99996ddd57f6f9f8e7a97ad700fc2cea2216e7b76bc543",
+      "vertices": 1996,
+      "volume_mm3": 69197.305599
+    },
+    "full_skin": {
+      "bound_error_mm": 0.0,
+      "bounds_mm": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          58.0,
+          16.0,
+          104.0
+        ]
+      ],
+      "bytes": 18684,
+      "copies": 2,
+      "euler": 2,
+      "facets": 372,
+      "file": ".local/fit/cold/full_skin.stl",
+      "relative_error": 0.00010179,
+      "sha256": "0eaa8ee33963ed670553f046a7be937d9d53ce385921e6be4d675a20eec4e2fe",
+      "vertices": 188,
+      "volume_mm3": 20853.09758
+    },
+    "shoe": {
+      "bound_error_mm": 0.0,
+      "bounds_mm": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          4.88,
+          1.0,
+          4.8
+        ]
+      ],
+      "bytes": 684,
+      "copies": 4,
+      "euler": 2,
+      "facets": 12,
+      "file": ".local/fit/cold/shoe.stl",
+      "relative_error": 4e-08,
+      "sha256": "e1f7ea6d30a3da4182d0fd61510bf420c3b57fb65109680e548086db67c02166",
+      "vertices": 8,
+      "volume_mm3": 23.424001
+    },
+    "spine": {
+      "bound_error_mm": 0.0,
+      "bounds_mm": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          4.0,
+          150.0,
+          34.0
+        ]
+      ],
+      "bytes": 687684,
+      "copies": 1,
+      "euler": -28,
+      "facets": 13752,
+      "file": ".local/fit/cold/spine.stl",
+      "relative_error": 6.49e-06,
+      "sha256": "04d9fd7666e526741cae57eeeacc96ee10a0d7f13a9cdbdb1ed52a845c727ae5",
+      "vertices": 6848,
+      "volume_mm3": 19768.176578
+    },
+    "step_core": {
+      "bound_error_mm": 0.0,
+      "bounds_mm": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          50.0,
+          14.0,
+          104.0
+        ]
+      ],
+      "bytes": 200684,
+      "copies": 2,
+      "euler": -2,
+      "facets": 4012,
+      "file": ".local/fit/cold/step_core.stl",
+      "relative_error": 6.3e-07,
+      "sha256": "731ee532ef462d150c504a9b2f5e9819b81f36974e5a2ab2dddbec4c5b0a628a",
+      "vertices": 2004,
+      "volume_mm3": 64157.305599
+    },
+    "step_skin": {
+      "bound_error_mm": 0.0,
+      "bounds_mm": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          58.0,
+          16.0,
+          104.0
+        ]
+      ],
+      "bytes": 19484,
+      "copies": 2,
+      "euler": 2,
+      "facets": 388,
+      "file": ".local/fit/cold/step_skin.stl",
+      "relative_error": 6.368e-05,
+      "sha256": "56e4e11fceee98a3512e71bc0f3c4462279b533f09bc63c402951157b03065f3",
+      "vertices": 196,
+      "volume_mm3": 14102.464361
+    },
+    "yoke": {
+      "bound_error_mm": 0.0,
+      "bounds_mm": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          43.4,
+          150.0,
+          34.2
+        ]
+      ],
+      "bytes": 152884,
+      "copies": 1,
+      "euler": 0,
+      "facets": 3056,
+      "file": ".local/fit/cold/yoke.stl",
+      "relative_error": 2.08e-06,
+      "sha256": "418d225be97931d4b7770ef43a7daadfe8d97dbe857275b51515debb4ff33f8c",
+      "vertices": 1528,
+      "volume_mm3": 18800.809531
+    }
+  },
+  "threshold_mm3": 0.001
+}

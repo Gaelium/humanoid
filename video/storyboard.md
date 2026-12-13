@@ -1275,3 +1275,40 @@ opening request and travel after 170 ms for the old, long
 and earlier engagement gaps. Show the 1.8 and 2 mm guards
 even when the action looked complete. Distinguish a faster
 command from the same speed with a shorter spring stroke.
+
+### F39f · available geometry
+
+Show the [section](../evidence/figures/hand_sections.svg)
+at the 36 mm gap before the [exploded view](../evidence/figures/hand_exploded.svg).
+Narration — “The plate and two pins hit the motor cradle.
+With a recess they clear the model, but the spring follower
+has just fifty microns of room on each side.” Label unpowered
+CAD and flag the missing coupon and measurement shots.
+
+### F38h–i · recorded retention pairs
+
+The [four original recordings](../evidence/driftfilm.json)
+are complete, with matching source scores. Verified the
+load pair at 75.00 and 80.50 s and the unload pair at
+68.30, 68.35 and 69.65 s. Both failures show two pad
+contacts as drift crosses the threshold. The final check
+on each pair shows both jaws clear of the plate. Keep
+the 4 kHz and 8 kHz M captions distinct from the A pair.
+These are selected assisted trials in simulation.
+
+### F39g · when a faster release risks coil contact
+
+Zoom into the secondary spring with the 3 mm stop.
+Overlay the two follower gaps at the same angle. Add
+the adverse position, remaining compression to solid
+and 36 N travel marker at each candidate stop. Label
+all dimensions inferred geometry. No powered shot.
+
+### F35g · available energy history
+
+Use [the measured curves](../evidence/figures/region.svg).
+Narration — “As the fingers unload, the modeled contact
+gives up stored energy. A free edge accelerates past the
+simulation limit on both time grids.” Stop the sequence
+there. Mark 5 ms of simulated time and retain the 20 ms
+disagreement. A recorded physical release is still missing.

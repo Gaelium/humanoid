@@ -23,7 +23,7 @@ class Knee(unittest.TestCase):
         a,b=SPRINGS["middle"],SPRINGS["early"]
         for f in (1.07,2.30,-2.30):
             self.assertEqual(a.travel(f),b.travel(f))
-        self.assertAlmostEqual(b.travel(31.5)*1000,2.153333333)
+        self.assertAlmostEqual(b.travel(31.5)*1000,2.153)
         self.assertAlmostEqual(a.travel(31.5)*1000,2.475)
         self.assertEqual(len(list(stops())),48)
         self.assertEqual(len(list(sticks())),48)

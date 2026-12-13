@@ -912,3 +912,28 @@ based on final pose alone would be misleading. Full width
 helps on this one setup. Test a longer bearing patch and
 loaded clearances and retain the alternative explanations
 of torsional contact, feedback phase and regularization.
+
+### F39f · geometric feasibility and cost of a shared hand
+
+Use the [cross section](../evidence/figures/hand_sections.svg)
+and [exploded model](../evidence/figures/hand_exploded.svg)
+beside [the ledger](../hardware/hand-cost.md). The nominal
+packaging model missed three solid collisions in every
+pose of the detailed CAD. A recess removes all nine but
+leaves a follower clearance of only 50 µm per side. Exact
+geometry also adds mass and drives the best current
+delivered estimate from $2,491 to $2,693. The inexpensive
+guide alternative has no verified moment rating. Test
+the motion constraints and investigate lower-cost designs
+before retaining this configuration.
+
+### F35g · local energy at separation
+
+The [energy trace](../evidence/region.md) opposes a simple
+explanation by injection of energy at the contact. The
+change in contact storage plus relative work is negative
+in each of ten intervals, yet the edge still exceeds the
+velocity guard. At 20 ms even the sign of total work on
+the four material samples differs between grids. Include
+the failure and compare independent contact models and
+a measured load cycle before using rebound as evidence.

@@ -1,0 +1,14 @@
+group,component,quantity,unit_usd,price_basis,availability,source
+guides,MP-LR9-100 rail 100 mm and MGN9H carriage,4,32.95,listed,delivery in 2 to 3 weeks per seller,https://abra-electronics.com/3d-printers-en/linear-movement/linear-rails/mgn/mp-lr9-100.html
+bearings,MR126 ZZ 6 x 12 x 4 mm VXB 1112-6512,4,9.99,listed,confirm pack stock and load,https://vxb.com/products/mr126-zz-ball-bearing-double-shielded-bore-di
+springs,LCM055B 05 M 12.5 mm primary,4,4.00,estimate,minimum and price unknown,https://www.leespring.com/sites/default/files/2021-02/compression-springs-lee-spring-us.pdf#page=128
+springs,LCM080B 02 M 8 mm secondary,4,4.00,estimate,minimum and price unknown,https://www.leespring.com/sites/default/files/2021-02/compression-springs-lee-spring-us.pdf#page=129
+hardware,Spine and driver plate blanks per palm,2,6.00,estimate,cut stock and local finishing needed,https://www.onlinemetals.com/
+hardware,Axle dowels spacers retainers rail and skin screws per palm,2,7.00,estimate,shoulder and retention open,https://www.mcmaster.com/
+hardware,Drum rack and shoe fabrication per hand,2,18.00,estimate,no tolerance or shop quote,https://www.xometry.com/
+hardware,Captive float end stops centering springs and sealing per palm,2,8.00,estimate,layout open,https://www.mcmaster.com/
+hardware,Cast grip material per hand,2,5.00,estimate,cure bond and wet service open,https://www.smooth-on.com/
+sensing,AS5048A-HTSP-500 cost reference bare IC,2,8.30,listed,layout blocked by axle calibration open,https://www.digikey.com/en/products/detail/ams-osram-usa-inc/as5048a-htsp-500/3188615
+sensing,Two magnet board cable and mounting kits,1,12.00,estimate,routing and sealing open,https://www.digikey.com/
+economy,100 mm MGN9H with carriage lot threshold 4,4,14.94,listed 4+ tier,seller shows more than ten inspect fit preload and drag,https://www.ebay.com/itm/397972466757
+bulk,MR126ZZ 6 x 12 x 4 mm pack of ten,1,6.99,listed,seller shows more than ten verify price and rating,https://www.ebay.com/itm/265863214286
