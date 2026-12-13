@@ -2153,3 +2153,15 @@ targets on separate axes. Keep the older guided and
 motorized stack footage labeled as earlier configurations.
 Use the [force check](../evidence/stitchcuda.md) as a
 calculation insert before the first dynamic panel shot.
+
+F40k · Separate the old, relieved and internally built
+up tabs. The green addition is at the bearing side.
+Label the 0.35 mm bearing gap separately from the
+0.40 mm shield gap and show the passive fit record.
+
+F40l · Use a short side and end view of the 130 mm
+seat. Mark the 155 mm contact and off-center challenge.
+Keep the displacement at the drive, contact deflection
+and angular response distinct. Plot force removal on
+the same time axis as the ring-down. Show any unstable
+sample rates before transferring compliance to the hand.

@@ -8705,3 +8705,117 @@ under both losses and finer meshes before changing
 the shared end. Grade these paired design comparisons
 as development only. No geometry or pressure choice
 here establishes compatibility with a wet rim.
+
+### F40k · 2026-12-13 UTC · assemble the lowest-mass reinforcement
+
+The F40j tab alone adds 0.170 g to the taper and saves
+0.577 g relative to the uncut slide. It already meets
+the dual-restraint load and change screens over the
+0.64 and 0.58 mm meshes. The two alternatives are heavier
+whatever their final response. Keep all results.
+Use `tab` unchanged in both mirrored positions. Rebuild
+the F40e 65-body hand and test every body pair at the
+same nine poses and static limits. Repeat minimum
+shield clearance nominally and 0.20 mm inward. Include
+explicit measurements of each added pad of stock to
+the associated bearing block, rack and rail, and
+check mass conservation across both slides. Export
+a normalized STEP assembly and local inspection kit.
+No motion, support strength or water qualification.
+
+The first F40j access script extended a 3.04 mm
+radius tool to X = 118.3 through its conical seat and
+into the carriage. That reported 0.02697 mm³ overlap
+with new stock for two holes. A shank, cone and access
+tool with their actual separate extents are now checked
+on all candidates at unchanged tolerances. No stock
+was removed to fit the erroneous access path.
+
+### F40l · 2026-12-13 UTC · load-dependent compliance at the shoe
+
+F40j's selected tab estimates 0.090 mm under 36 N at
+the drive but −0.720 mm at the virtual X = 155 mm load,
+with the four screw restraints. The shoe motion could
+affect gripping. Build a small-displacement compliance on
+the 0.64 and 0.58 mm meshes. Keep the same 2 GPa and
+Poisson ratio, tooth area and two boundary hypotheses.
+Repeat a uniform scale check at the two nominal moduli
+reported for [printed PETG coupons](https://wiki.polymaker.com/polymaker-products/more-about-our-products/documents/technical-data-sheets/petg-pet/polylite-tm-petg)
+as an indication of sensitivity. Actual printed stiffness,
+orthotropy and layer bonding are unmeasured.
+
+Use three work-conjugate coordinates of an assumed rigid
+shoe at X = 130, Y = 5, Z = 0 relative to the drive.
+Use Y translation, 25 mm times rotation about Z, and
+−25 mm times rotation about X. Keep the opposite shoe
+as a rotation of the first about X. Use the original
+seat patch for three distributions with unit resultant.
+Match (X,Z) in mm of (130,0), (155,0) and (130,25).
+Subtract the drive load from the first and subtract
+the first seat distribution from the second and third
+to generate two pure moments. Identify the 3 × 3
+static compliance by virtual work. Require symmetry
+to 0.000001 mm/N, positive definiteness, static force
+and moment residuals no greater than F40f, and signed
+field agreement to 0.000001 mm for both original
+responses. Check the predicted displacement for forces
+at X = 130, 155 and 176 mm at Z = 0, ±25 and ±52 mm.
+Report any response beyond 1 mm as a warning relative
+to a 2 mm clearance, without extending a strength claim.
+Compare the final two matrices and directional responses
+within 10% and changes in predicted displacement within
+0.025 mm. Do not assume a point contact can impose the
+required tension on a nonbonded seat.
+
+Represent the three coupled coordinates with
+[MuJoCo fixed tendons](https://mujoco.readthedocs.io/en/3.3.7/XMLreference.html#tendon-fixed).
+Use an explicit rigid shoe with the full CAD mass,
+center and tensor. Check the free dynamics on a rigidly
+supported base first. Compare a slow force ramp and
+hold, rapid removal and free settling to 50 ms, with
+gravity off and with no actuator on the shoe. Check
+both mirrored hands, both mounting limits, 4, 8, 16
+and 32 kHz, provisional modal damping ratios 0.05
+and 0.20, loads of 10 and 36 N at X = 155 mm plus
+a 10 N eccentric check at X = 176 and Z = 25 mm.
+Require the compiled generalized mass, elastic and
+viscous response to reproduce analytical targets
+within 0.01%, all final hold translation components
+within 0.01 mm and release within 0.01 mm.
+Record overshoot, decay, maximum angle and first
+instability. Stop each synthetic test above 10 mm
+generalized travel, nonfinite state or any engine
+warning. Compare peak motion within 5% and 0.025 mm
+between consecutive clocks. This evaluates passive
+joint representation only. No arm-level use before
+kinematic and integration checks. Compare with a
+rigid baseline in each subsequent repair study.
+
+F40l implementation detail before the dynamic cases.
+Apply a work-conjugate generalized load in the linear
+joint coordinates. Use a 20 ms raised-cosine rise,
+20 ms hold, removal in one clock tick, then 50 ms
+unforced. Use the last 5 ms of each plateau for
+the position checks. Include the peak generalized
+motion and the peak displacement at the force point.
+Record a 4 kHz release window plus a sparse full
+trace. Force signs are mirrored with the jaw. This
+probe is distinct from a nonlinear contact solve.
+
+F40l independent diagnostic. Compare the recorded
+transient against an exact modal solution of the
+linearized forced oscillator at the same physical
+sample times. Keep the nonlinear MuJoCo kinematics.
+Report peak time-series error over the removal
+window as a sensitivity reading only. Keep the
+static, release and clock gates unchanged.
+
+F40l geometric qualification. The registered X = 176,
+|Z| = 52 mm combination lies outside the projecting
+64 mm nose. Keep it as a virtual extrapolation only.
+Add X = 169 mm at the same five Z offsets for the
+104 mm heel. At X = 176 use both 25 mm offsets on
+the physical span. In the 36 N screening table report
+changes and maxima for real and virtual points separately.
+A shoe-travel warning does not itself establish that the
+housing contacts a plate.
