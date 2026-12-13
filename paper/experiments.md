@@ -9430,3 +9430,17 @@ excluded from sample counts. Require a match on input, generated scene
 bytes, all event times, metrics and final state. Check the renderer,
 thermal and memory limits, complete frame counts, timestamps and both
 SHA-256 digests. Keep videos and sampled paths private.
+
+#### G1f · respect the assembled guide envelope
+
+The first raised command still produced a rail strike. In an
+independent posed copy the underside of the assembled guide
+stands 33.6 mm above the hand center, versus 49 mm for the
+early rail. A target center at 48 mm above the tray floor
+would geometrically overlap its 90 mm side by 8.4 mm. Select
+63 mm to leave 6.6 mm reference clearance. The 52 mm block
+then has only 18 mm tip overlap. Test this once at both rates
+and modes, holding the entire scene and target placements fixed.
+Require the same gates as G1d. Before recording the sequence
+gallery add the two 4 kHz runs to the four G1d–e originals,
+including all misses.

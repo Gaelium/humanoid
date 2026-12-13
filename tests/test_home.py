@@ -107,3 +107,29 @@ class HouseholdTest(unittest.TestCase):
         p=motion.make(c)
         self.assertTrue(p.check["feasible"])
         self.assertIn("Clear donor",p.names)
+
+    def test_installed_clearance_in_drawer(self):
+        import mujoco as mj
+        from robot import home_sequence as kitchen
+        for raised,margin in ((.013,-.0084),(.028,.0066)):
+            c=dict(kitchen.scenario(),tray_raise=raised)
+            b,m,v,xml,actions=kitchen.build(c)
+            p=actions[1].plan
+            t=p.path.t[p.names.index("Grip")]
+            phase,poses,x,_,_=p.at(t)
+            # Independent geometric diagnostic. Dynamic trials never write these states.
+            v.qpos[0]=x
+            v.joint("opening").qpos[0]=.15357
+            v.joint("small_object").qpos[0]-=.15357
+            for i,(side,tag) in enumerate(b.arms):
+                q,_=inverse(b.d,side,poses[i],x)
+                for name,value in zip(b.names[i*6:i*6+6],q,strict=True):
+                    v.joint(name).qpos[0]=value
+            mj.mj_forward(m,v)
+            def extent(name,sign):
+                g=v.geom(name)
+                return g.xpos[2]+sign*(np.abs(g.xmat[6:])@m.geom(name).size)
+            gap=extent("bguide",-1)-extent("side_rail-1",1)
+            self.assertAlmostEqual(gap,margin,places=6)
+            if margin>0:
+                self.assertEqual(v.ncon,3)

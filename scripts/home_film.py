@@ -12,7 +12,7 @@ from robot.run import exact_case
 from scripts.challenges import store
 from scripts.cloth_report import groups
 
-INPUTS={"homefilm":"homeexec","trayfilm":"kitchen trayclear"}
+INPUTS={"homefilm":"homeexec","trayfilm":"kitchen trayclear traytip"}
 
 
 def selected(name,g):
@@ -22,7 +22,7 @@ def selected(name,g):
         assert all(r["mode"]=="E" for r in z)
         return z
     if name=="trayfilm":
-        return [g[k][i] for i in (2,0) for k in ("kitchen","trayclear")]
+        return [g[k][i] for i in (2,0) for k in ("kitchen","trayclear","traytip")]
     raise ValueError(name)
 
 

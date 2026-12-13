@@ -56,3 +56,4 @@ if __name__=="__main__":
     store("homeexec",dict(common={},cases=list(controls())))
     store("kitchen",dict(common={},cases=sequence()))
     store("trayclear",dict(common={"tray_raise":.013},cases=sequence()))
+    store("traytip",dict(common={"tray_raise":.028},cases=sequence()))

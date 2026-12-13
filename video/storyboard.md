@@ -2314,3 +2314,9 @@ in place. The long sequence pairs E before and after, then M before
 and after. Only the summary may cut between excerpts. Keep the
 originals, full telemetry, display rate, intervention count and
 reproduction instructions in the evidence index.
+
+Add the 28 mm raise to each pair before release of the kitchen
+gallery. Six continuous takes in all. Include the 90 mm rail,
+underside of the guide and resulting smaller tip contact.
+Describe the additional experiment as a decision made after
+observing G1e.
