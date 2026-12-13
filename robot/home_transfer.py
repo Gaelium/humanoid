@@ -44,6 +44,10 @@ def commands(c):
         if settings["maneuver"]!="normal":
             raise ValueError("Tangential entry requires a tilted rim")
         settings["along"]=True
+    if c.get("shallow"):
+        if not c.get("along"):
+            raise ValueError("Use the same wall alignment during a shallow approach")
+        settings["shallow"]=True
     if c.get("load_audit"):
         settings["load_audit"]=True
     if c.get("short_end"):

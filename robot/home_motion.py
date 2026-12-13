@@ -24,6 +24,8 @@ def rotate(theta,offset):
 def command_scene(c):
     """Derive controller options without altering mass, shape or truth for scoring."""
     d=dict(c["room"],strategy=c.get("maneuver","direct"))
+    if c.get("shallow"):
+        d["shallow"]=True
     if c.get("fit"):
         d["fit"]=True
         # A circular article can be acquired at any azimuth. Its orientation
@@ -110,7 +112,7 @@ def contact(d):
 
 def gap(d):
     if d.get("strategy")=="normal":
-        return .018
+        return .026 if d.get("shallow") else .018
     k=d["item"]
     width=contact(d)[1]
     return min(.104,width+(.026 if k!="handoff" else .034))

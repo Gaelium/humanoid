@@ -2442,3 +2442,15 @@ Preserve failures at initial contact, on lift or at release.
 Mark the lip and the two 39 mm approach axes. Plot excess support
 load before Grip and through retreat. A low final placement error
 alone can hide a wheel lift or a dropped vessel.
+
+### G5e · Where the first pressure comes from
+
+Label the ideal open-grip geometry as a clearance diagnostic. Mark
+the broad shoulder, narrow strip and the interfering facets. Pair
+that view with actual contact forces from the fully driven approach.
+
+### G5e proof
+
+Pair the previously blocked shoulder with the 10 mm insertion.
+If static overlap disappears but dynamic contact still displaces
+the article, keep both findings visible.

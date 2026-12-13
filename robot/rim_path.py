@@ -18,10 +18,16 @@ def contact(d):
     # The surface of the right circular frustum in the room model
     # lies along an axis pitched by tilt away from the vertical.
     depth=.026 if k=="bowl" else min(.012,.48*h)
+    inset=0.
+    if d.get("shallow"):
+        # Keep the 104 mm heel above the lip. The curved inner wall
+        # needs extra space on the inside at +-32 mm lateral position.
+        depth=min(.010,.42*h)
+        inset=.003
     back=.029-depth
-    g=np.array([0.,r-.004+back*sin(tilt)])
+    g=np.array([0.,r-.004+back*sin(tilt)-inset*cos(tilt)])
     xy=motion.rotate(d["yaw"],g)+[d["x"],d["y"]]
-    first=np.array([*xy,d["z"]+h+back*cos(tilt),d["yaw"]-pi/2,pi/2-tilt,-pi/2])
+    first=np.array([*xy,d["z"]+h+back*cos(tilt)+inset*sin(tilt),d["yaw"]-pi/2,pi/2-tilt,-pi/2])
     return first,.008,6.,g
 
 

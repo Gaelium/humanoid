@@ -9747,3 +9747,30 @@ a physical safety rating. Demand no new pass credit for a pressed
 article, no decision changes across the two spoon clocks and at
 most 1 mm difference in spoon drift and placement error. Keep all
 earlier runs including collisions in the comparison.
+
+## G5e · Find the interference before modifying a finger
+
+G5d still shows more than 100 N excess pressing during bowl entry.
+Use the exact analytic reference pose at the beginning of Grip,
+with ideal joint centers and the intended open aperture. Inspect
+contacts with the nominal, undisturbed vessel. This static geometry
+query cannot count as a performance attempt. Identify which part of
+each finger overlaps which facet. Compare the projected shoulder
+and strip chord at the actual depth. Prefer a shallower insertion,
+radial offset and gap that avoid interference at the wide shoulder
+if a useful opposing contact span remains. Repeat the paired
+integrated program before any change to clearance hardware.
+
+### G5e integrated follow-up
+
+With an open 18 mm gap the ideal pose already has 3.56 mm of
+penetration on each side of the nominal bowl against the broad
+heel. The ideal plate has no such overlap. Keep tangential insertion
+and use only the first 10 mm of a 14 mm projection (42% of height
+if smaller). Shift 3 mm inward along the closing axis for the arc
+of the inner face. Use a 26 mm entry gap. Verify the open pose against
+the stationary nominal dish in `scripts.lip_trials.witness` and repeat
+all nominal G5d pairs plus the two symmetric end choices on G5c's
+development rooms. Leave tip force, robot pose, timing, aperture at
+reset, object and pass thresholds unchanged. Continue to apply the
+10 N excess screen to candidate selection.

@@ -56,3 +56,11 @@ class Tilted(unittest.TestCase):
                 self.assertAlmostEqual((v[:3]-u[:3])@R[:,1],0.)
                 np.testing.assert_allclose(u[3:],v[3:])
         self.assertTrue(z["load_audit"])
+
+    def test_shoulder(self):
+        from scripts.lip_trials import witness,lip
+        for j in (0,1):
+            c=expand(lip(True))[j]
+            old=witness(dict(c,shallow=False))
+            self.assertGreater(old["arpad wall2"],3.5)
+            self.assertEqual(witness(c),{})
