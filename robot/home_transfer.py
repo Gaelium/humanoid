@@ -42,6 +42,10 @@ def commands(c):
         if not c.get("clearance"):
             raise ValueError("Need the clearance planner for the carriage profile")
         settings["carrier"]=True
+    if c.get("upward"):
+        if not c.get("carrier") or task!="handoff":
+            raise ValueError("Use the angled handover with an upward donor release")
+        settings["upward"]=True
     if c.get("trim_force"):
         if not c.get("align") or task not in ("plate","bowl"):
             raise ValueError("Force selection requires a known two-sided grip")

@@ -455,9 +455,19 @@ def make(c):
         p.add("Receive",1.35,{"b":receive},"a")
         p.add("Share",1.82,grip="ab")
         p.add("Yield",1.36,grip="b")
-        p.add("Separate",1.44,{"a":back(meet,.11)},"b")
+        if c.get("upward"):
+            # Lift the open donor off the carton before the wrist sweeps
+            # toward the receiver's upper transmission.
+            rise=max(0.,min(.072,1.294-meet[2]))
+            p.add("Separate",1.44,{"a":moved(meet,z=rise)},"b")
+        else:
+            p.add("Separate",1.44,{"a":back(meet,.11)},"b")
         if c.get("high_exit"):
-            p.add("Clear donor",1.64,{"a":donor_clear(start,height) if tight else moved(start,z=RAISE+.024)},"b")
+            away=donor_clear(start,height) if tight else moved(start,z=RAISE+.024)
+            if c.get("upward"):
+                away=away.copy()
+                away[2]=meet[2]+rise
+            p.add("Clear donor",1.64,{"a":away},"b")
             p.add("Transfer",2.0,{"b":moved(other,z=height)},"b")
         else:
             p.add("Transfer",2.0,{"b":moved(other,z=RAISE),"a":start},"b")

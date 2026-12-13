@@ -9920,3 +9920,34 @@ kernel. Its area-density ratio was a NumPy scalar. Convert the same
 ratio to a Python float and retain the interruption. `sockpair` is the
 registered successor with identical inputs. A full 60-step cloth and
 one-step rigid CPU exchange then completed without a solver event.
+
+## G6d · Single-platform demonstration from common stow
+
+Freeze `scripts.house_trials.robot`. Keep both outboard posts, the
+1.44 m counterweight sum, R2 on both hands, remote yaw, finite series
+jaw drives and the same unloaded joint start. Use G4 routes, G5 stem,
+G6a bins, G6b handoff, rack and shelf options and G6c dish force.
+G6b cases 13 and 15 put the unloaded donor through the receiving
+arm's belt case on horizontal separation. Lift the open donor up
+to 72 mm, stopping 6 mm before the upper limit. Leave the same
+meeting and final positions. Do not change the sponge representation.
+
+Rerun all 15 nominal requests in M and E (`twinhome`), and all 60
+varied development requests in M (`twinrooms`). Keep the G1 gates
+and include every task. Report the separate audited count excluding
+plate, bowl and utensil support excess above 10 N. Preserve all
+attempts including planner refusals. Pair on actual world hash.
+Show changes by task and cell, with press exclusions and lost routes.
+Known scene state throughout. No inference about fresh homes.
+In `twintray` run the G1 drawer, loose block and cup consecutively
+in the same world from common stow at 4 and 8 kHz in both modes.
+Verify every final and next initial state hash at the action boundaries.
+Report each hand and whole-sequence outcome. No resets or retries.
+
+Register as recordings the entire 4 kHz E sequence, all 15 nominal
+E actions, four varied M starts (first combined plate, combined rack,
+combined handover and familiar-article new-room shelf if executable,
+otherwise first executable shelf). Retain the first failed varied
+case even if already selected. Show contact, transfer, release and
+withdrawal at true time. Keep the continuous sequence separate from
+the montage. Compare every re-execution before using footage.

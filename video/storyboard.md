@@ -2497,3 +2497,13 @@ Show the cuff region, actual coupled jaw load, release, wheel margin
 and the repeated miss if there is one. Keep the proxy materials,
 differing shapes and resolution changes labeled. Retain the CPU
 flex failure even if the finer result passes.
+
+G6d opens on both arms folded, ground and drawer visible. Once
+rolling starts, keep the full machine alongside the active grasp.
+For two-hand dishes move the detail camera high enough to see both
+sides of the rim. On the shelf show the gap to the upper case.
+For a handoff show the carton and both wrists at separation. Keep
+the original 62.86 s three-action attempt continuous even on failure.
+The separate reel may cut between labeled starts. Include the sponge
+and the combined plate alongside successful attempts. Separate clips
+of guided cloth or assisted machines cannot stand in for this robot.
