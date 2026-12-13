@@ -55,6 +55,10 @@ def solve(c,row,capture=None):
         world.prepare(60,operators)
         np.testing.assert_allclose(hand.poses()[:,:3],hand.initial,atol=1e-7)
         score=Score(c,sheet,x,n)
+        witness=None
+        if c.get("patch_audit"):
+            from .patch_audit import Hold
+            witness=Hold(score)
         perf=dict(setup_s=time.perf_counter()-start)
         if capture:
             from .handview import Gallery
@@ -73,6 +77,8 @@ def solve(c,row,capture=None):
                 if world.high.numpy()[5] or hand.peak.numpy()[10]:
                     break
                 score.sample((j+1)*.01,q,pose)
+                if witness:
+                    witness.capture(j+1,q,pose)
                 peak=max(peak,np.max(abs(sheet.strain(q))))
                 edge=max(edge,(np.abs(q[:,:2])/[.5,.4]).max())
                 if meter and j%5==4:
@@ -90,6 +96,8 @@ def solve(c,row,capture=None):
         if not {"clock","solver","carriage"}.intersection(events):
             scores=hand.signals.numpy()
             score.result(scores,hand.peak.numpy(),metrics,events)
+            if witness:
+                metrics["material_patch"]=witness.finish(sheet,hand)
             metrics.pop("residual_J",None)
             metrics.update(command_peak=hand.rate,edge_strain=peak,board_extent=edge)
         numerical=set(events)-{"slide","contact","lift","second","release","settle","off_table","lower_bite"}
