@@ -1930,3 +1930,22 @@ the switch release, counter corner, floor transition
 and sink retreat on the original and revised motions.
 Compare wrist moments, grip and switch margins separately.
 Keep support and the stationary brush visible.
+
+For [the hanger diagnostic](../evidence/figures/residual.svg)
+use the stacked errors and a common zero-time marker.
+Leave tracks and measured motion images local. The
+[pressure comparison](../evidence/figures/densepick.svg)
+shows left contact in flat sheet coordinates. The large
+color changes include points absent from the other grip.
+Only the matching pressure study refers to 62,713 sites
+per layer. Keep any folding footage separately labeled.
+
+### F26g · curvature as a physical hypothesis
+
+Use an original schematic of a smooth shallow wave
+with its sign reversed. Keep the same two supports and
+membrane. Compare zero, positive and negative reference
+angle using aggregate RMS and perpendicular offset on
+the same axes. Identify the measured source and retain
+the warning that a first loaded shape does not directly
+measure unloaded curl. Do not show source trajectories.

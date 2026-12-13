@@ -7879,3 +7879,58 @@ Retain failures even if a heavier guard later passes.
 Check identical geometry across mass changes and
 identical controller parameters at compilation. Verify
 the changed guide envelope in each task builder.
+
+### F26g · 2026-12-13 UTC · sensitivity to initial curvature
+
+The F26f normal offset alone exceeds half the original
+mean squared error across four grids. Gravity and the
+unknown grasp boundary can affect the initial shape.
+As a diagnostic, test retaining a smooth component of
+that shape as a stress-free bending reference. This is
+an inferred prior from a loaded observation, with no
+measurement of natural curvature. Keep membrane rest
+lengths, bending coefficient, supports, forces, air,
+contact, integration and the initialized states unchanged.
+Do not prescribe another marker or use later data to
+estimate this reference. Never export the trajectories
+or the reconstructed geometry.
+
+Use only the original first 3 × 4 marker field of the
+same F26f five-second training prefix. Interpolate the
+positions over normalized material coordinates using
+tensor-product natural cubic splines. Measure the signed
+dihedral at each interior edge using the same ordering
+as F23. Compare a flat bending reference, the interpolated
+angles and their negatives. Place the new rest angle
+inside the bending torque only. Keep the viscous moment
+unchanged. Reject degenerate faces, reorientation or
+initial rest dihedrals above 0.35 rad. Stay on the
+original signed angle branch. Treat a jump through the
+branch boundary as an invalid result. Test rigid
+invariance, zero correction on a plane, force and moment
+balance and agreement with independent energy differences.
+Require <2 µN absolute force error and <2 µN m moment
+residual on the small prescribed sheet. Check equilibrium
+of bending alone when the posed and rest shapes coincide.
+
+Use integer accumulation for repeatability. Include
+weight in the force count, with the added hinge terms.
+Run the three conditions at setting 3 on 17 × 25 at
+24 kHz, 33 × 49 at 48 and 96 kHz, and 65 × 97 at
+96 kHz on CUDA. Repeat all three on the first CPU grid.
+Repeat the first three CUDA trials exactly on the same
+revision. Require all inputs, saved states, measurements,
+events and decisions identical within each CUDA repeat.
+Match original F26f assets and unshifted results for
+all flat controls. Require the same flags and at most
+0.25 mm RMSE change from floating accumulation for
+these controls. Report that difference separately.
+Keep every F26f measurement and quality criterion,
+including the 0.0001 mm² decomposition tolerance and
+all failed runs. A positive result requires every
+positive-reference run to pass, improve unshifted RMSE
+by ≥1 mm over the corresponding flat control, reduce
+normal bias and beat the opposite reference on every
+grid. No inference on new motions. No re-ranking
+material settings. Continue using a flat reference for
+ordinary laundry until physical evidence supports a change.
