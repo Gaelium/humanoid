@@ -9387,3 +9387,27 @@ measurement. Count contact outside the grip as interference.
 Apply the same 120 mm loaded wiping and return test. Run all 15
 at 4 and 8 kHz with the same close, effort and endpoint criteria.
 Keep convergence on terminal task metrics separate from overall pass.
+
+#### G1d · three actions, one room and one robot
+
+The donor housing conflict now appears during the receiver's
+departure. Keep the donor high, separate laterally before sending
+the receiving arm away and repeat the carton at both rates. Test
+all 15 nominal actions in E using the same commands, bounded
+encoder and wheel errors, packet loss and delays. Ground-truth
+scenes still supply the target frames.
+
+Also test a new continuous interaction. Roll up to a kitchen
+drawer, pull with A, open and withdraw, clear the handle and
+descend into the drawer with B for a small block. Place the block
+on the worktop, then use A to move and rotate a free cup. Use the
+predicted drawer travel only for block targeting. Keep the same
+physics data, wheel state, contacts, actuators, controller queues,
+audit, support surfaces and free objects from start to finish.
+Check hand-object stages for each action and all hardware gates
+for the full run. Restrict block displacement relative to drawer
+to 8 mm during pull. Require the other article to stay within
+8 mm at each action boundary, and drawer still ≥120 mm open
+after the third. Record hashes on both sides of each boundary and
+require exact state continuity. Test M and E at both step sizes.
+The entire sequence must pass for a demonstration success.

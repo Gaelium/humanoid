@@ -30,7 +30,28 @@ def clock_cases():
             yield revised(task,dt=dt)
 
 
+def selected(task,mode="M",dt=.00025):
+    c=revised(task,mode,dt)
+    if task=="handoff":
+        c["high_exit"]=True
+    return c
+
+
+def controls():
+    for dt in (.00025,.000125):
+        yield selected("handoff",dt=dt)
+    for k in layout.FULL:
+        yield selected(k,"E")
+
+
+def sequence():
+    from robot.home_sequence import scenario
+    return [scenario(mode,dt) for mode in ("M","E") for dt in (.00025,.000125)]
+
+
 if __name__=="__main__":
     store("homepilot",dict(common={},cases=pilot()))
     store("homerevisit",dict(common={},cases=list(revisit())))
     store("homeclock",dict(common={},cases=list(clock_cases())))
+    store("homeexec",dict(common={},cases=list(controls())))
+    store("kitchen",dict(common={},cases=sequence()))

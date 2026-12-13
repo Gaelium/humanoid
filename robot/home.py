@@ -45,7 +45,7 @@ class Task:
         self.goal,self.turn=motion.destination(d)
         self.goal[0]+=self.offset
         self.joint=v.joint(prefix+"opening" if self.furniture else prefix+"object")
-        self.first_arm="ab" if motion.two_hands(plan.scene) else "a"
+        self.first_arm="ab" if motion.two_hands(plan.scene) else getattr(plan,"primary","a")
         self.last_arm="b" if self.k=="handoff" else self.first_arm
         self.grip=plan.path.t[plan.names.index("Grip")]
         self.take=plan.path.t[plan.names.index("Grip")+1]
@@ -227,6 +227,9 @@ class Regulator:
 def solve(c,row,capture=None):
     if c["mode"] not in ("M","E"):
         raise ValueError("Home reference programs require a known scene")
+    if c.get("sequence"):
+        from .home_sequence import run
+        return run(c,row,capture)
     b,m,v,xml,plan=home_room.build(c)
     row["assets_sha256"]=digest(xml.encode())
     if not plan.check["feasible"]:

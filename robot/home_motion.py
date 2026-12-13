@@ -323,7 +323,11 @@ def make(c):
         p.add("Share",1.82,grip="ab")
         p.add("Yield",1.36,grip="b")
         p.add("Separate",1.44,{"a":moved(meet,x=-.11)},"b")
-        p.add("Transfer",2.0,{"b":moved(other,z=RAISE),"a":start},"b")
+        if c.get("high_exit"):
+            p.add("Clear donor",1.64,{"a":moved(start,z=RAISE+.024)},"b")
+            p.add("Transfer",2.0,{"b":moved(other,z=RAISE)},"b")
+        else:
+            p.add("Transfer",2.0,{"b":moved(other,z=RAISE),"a":start},"b")
         p.add("Place",1.58,{"b":other},"b")
     else:
         def section(n):

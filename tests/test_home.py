@@ -87,3 +87,23 @@ class HouseholdTest(unittest.TestCase):
             if c["task"]=="palmbrush":
                 self.assertAlmostEqual(m.body_subtreemass[m.body("article").id],.118)
                 self.assertEqual(m.body_rootid[m.body("tuft5").id],m.body("article").id)
+
+    def test_continuous_kitchen(self):
+        from robot import home_sequence as kitchen
+        for c in home_trials.sequence()[:2]:
+            b,m,v,xml,actions=kitchen.build(c)
+            self.assertEqual(v.ncon,3)
+            self.assertEqual(m.nq,45)  # one body with a slide and two free articles
+            self.assertEqual([a.item for a in actions],["drawer","block","cup"])
+            self.assertAlmostEqual(actions[1].plan.scene["x"]+.156+c["room"]["drive"],
+                                   v.body("small_article").xpos[0])
+            for a in actions:
+                self.assertTrue(a.plan.check["feasible"])
+            for a,b in zip(actions,actions[1:]):
+                self.assertEqual(a.end,b.start)
+                np.testing.assert_array_equal(a.plan.path.values[-1],b.plan.path.values[0])
+            self.assertGreater(actions[-1].end,50.)
+        c=home_trials.selected("handoff")
+        p=motion.make(c)
+        self.assertTrue(p.check["feasible"])
+        self.assertIn("Clear donor",p.names)

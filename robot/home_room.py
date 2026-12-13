@@ -234,9 +234,7 @@ def article(d):
     return origin+"".join(parts).replace("<geom ",law)+"</body>"
 
 
-def build(c,plan=None):
-    if plan is None:
-        plan=motion.make(c)
+def mobile(c,plan):
     d=c["room"]
     b=Build(DESIGNS[c["design"]],c["dt"])
     b.configure_pad(c)
@@ -246,6 +244,14 @@ def build(c,plan=None):
         b.equalities.append(f'<joint joint1="{tag}l" joint2="{tag}r" polycoef="0 1 0 0 0" '
                             'solref=".003 1" solimp=".94 .99 .001"/>')
     b.flags='<flag multiccd="enable"/>'
+    return b
+
+
+def build(c,plan=None):
+    if plan is None:
+        plan=motion.make(c)
+    d=c["room"]
+    b=mobile(c,plan)
     b.bodies.extend((room(d),furnishing(d),article(d)))
     m,v,xml=b.create()
     return b,m,v,xml,plan

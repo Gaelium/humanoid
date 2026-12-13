@@ -2296,3 +2296,10 @@ scrubber and preserve the full 3D plate motion even on a near miss.
 For G1c show both rims throughout yaw, the brush contact patch during
 the loaded stroke and the donor and receiver during exchange. Keep
 each object in view at withdrawal and flag tip margins below 30 mm.
+
+G1d opens on the full kitchen cabinet with a free cup on top.
+Keep the complete wide take from empty arms through the rollout,
+drawer pull, hidden block becoming accessible, transfer to the
+counter and cup rotation. Follow each article in the synchronized
+detail view. Do not cut between actions or conceal a miss. Show
+action number, measured lift or drawer travel, drift and base margin.
