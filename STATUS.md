@@ -1851,3 +1851,30 @@ soft room 89.503 GB. Drive free 304.835 GB. .local 9.632 GB,
 cleanup. Each of the next two rigid batches reserves under
 0.053 GB. The next CUDA batch reserves 2.051 GB. Interrupted
 settling and sink runs resume from remaining cases.
+
+## F38u, w, x and F39u · 2026-12-13 UTC
+
+[Assisted stick returns](evidence/switches.md) meet the
+1.60 mm and 36 mm/s checks on all 144 complete attempts.
+The mark changes the estimated pose in every A pair. Nine
+A starts miss 1.50 mm, all with a −0.4 mm diameter error.
+A 202 at 4 kHz leaves 0.0333 mm to the 1.60 mm limit.
+Retest that physical switch with the 64 mm end. Forty
+pairs under M and E repeat exactly because these modes
+bypass registration. Real tool geometry remains open.
+
+[Shifting a fitted stop](evidence/pinphase.md) under
+the rated 20 N request reverses one decision. At +25 µm
+slot B exceeds 22 N by 0.106 N. Reject the full ±5% pair
+rule. Try opposite rate groups without changing control.
+The final 40 positions give the same 23 counts in the
+three matched cases. Earlier motion can still differ.
+
+33,025 indexed attempts, including 432 stop checks, 144
+returns and 13 interrupted returns. Reviewed both plots.
+354 CPU and 34 isolated tests passed. Actual and peak
+10.521 GB, projected 12.979 GB, normal room 69.479 GB,
+soft room 89.479 GB. Drive free 304.805 GB. .local 9.634 GB,
+.venv 0.456 GB, evidence 0.310 GB, Git 0.092 GB. No
+cleanup. F39v reserves 0.076 GB, F39w 0.180 GB and
+the next GPU batch 2.051 GB.

@@ -1165,3 +1165,18 @@ minimum 0.080 N mean force margin over 2,048 centered stop
 trials. This result conditions on a narrow measured shoulder
 gap, one friction value and one clock. Check a shifted stop
 at the extremes before extrapolating to the contact sequence.
+
+[Diameter marking](../evidence/switches.md) changes the
+observed pose in 32/32 paired A starts. The same perturbation
+is inactive under M and E. Treat 40 pairs as repeats. All
+144 assisted returns clear the original gates, but 9/64
+A returns exceed 1.50 mm. Each of those nine underestimates
+diameter. A marking change alone shifts guarded travel by
+up to 0.1712 mm in these paired simulations.
+
+[Stop offset](../evidence/pinphase.md) exposes a counterexample
+to the centered margin. One 20 N case gives 21.928, 21.975
+and 22.106 N while the same final 40 sampled positions
+round to 23 counts. The timing change crosses the 22 N
+limit. The silent observer samples every 5 ms and cannot
+isolate the earlier discrete feedback difference.

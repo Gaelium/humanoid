@@ -1772,3 +1772,18 @@ Show the same 23-count readout across the three. Pair one
 higher-rate spring with one lower-rate spring on each side
 in turn, labeling the measured rate assumption and new
 selected stop subset.
+
+### F39w · what is inside the 64 mm end
+
+Cut through both end shapes at the center and through a
+screw. Show the recess, solid end and concentric cover.
+Annotate the measured CAD volume per layer and assumed
+density. Place a center-of-mass dot on each and separate
+these drawings from actual assembly evidence.
+
+F38x result insert uses [the pose comparison](../evidence/figures/switches.svg).
+Freeze at the 1.566713 mm A maximum. Separate the earlier
+negative-offset E comparison from that positive-offset A case.
+For [F39u](../evidence/figures/pinphase.svg) label the red
+circle as the delayed 22.106 N measurement, and the 23 count
+trace as 5 ms simulated position samples.

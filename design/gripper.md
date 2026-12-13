@@ -754,3 +754,20 @@ changes on both pins at one centered stop after fit selection.
 The 35–45 and 0–10 µm seat intervals assume measurement
 and adjustment after assembly. Include play, actual breakaway
 and wear before using this result to specify a build.
+
+### Two narrow margins
+
+[Holding the parked handle](../evidence/switches.md)
+requires both hands through a timed release. The known
+reference has already reversed the spring by 152.5 ms.
+With execution error the first reversal is at 182.5 ms
+on that same corner. Keep the final supported hold and
+repeat the worst A button with the shared end. Retain
+the earlier 44 mm tip as a reference. No recommendation
+to alter the household tool or attach a biased label.
+
+[The shifted stop](../evidence/pinphase.md) also depends
+on phase. The later read fails #393 despite the same
+40 recorded codes. Test passive rate pairing before
+increasing resolution. Bench sensing must resolve actual
+force over the whole stroke, especially at reversal.

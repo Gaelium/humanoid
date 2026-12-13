@@ -7453,3 +7453,36 @@ both for a broader check of intermediate spring rates
 and additional geometries. This is an endpoint screen.
 Slopes near nominal, coil supply and measurement cost
 remain open. Do not discard the original failed trial.
+
+### F39w · 2026-12-13 UTC · make the wider end fit the real bracket
+
+F38s checked a 1 mm wrap on a filled envelope. The earlier
+F39f fit model had a 2 mm inner face, solid rounded strip
+and two relieved mounting screws. These have different
+mass distributions. Freeze F39f. Compare two 64 mm ends
+at the same outer geometry, R8 and 14 mm projection.
+Extend the F39f pad to ±32 mm. Also form a 1 mm continuous
+U-shaped cover with a concentric R7 printed core. Retain
+the bracket clearance and the original screw centers and
+provide a rear relief in the wrap. Intersect each pair
+in the previous three assembled poses, using a stepped
+end in every pose, plus the aligned reference at zero
+gap. Keep the F39f maximum 0.001 mm³ common volume,
+single solids, independent STL volume, topology and STEP
+read-back tests. Use the existing passive support for the
+fit check. Its original Middle spring geometry still
+needs a separate change to match Early.
+
+For both concepts fix 65 g per complete end including 4 g
+for the two pad fasteners. Represent each fastener by 2 g
+at the hole center halfway through the modeled screw path.
+Use the F38s densities, now accounting for actual holes,
+recess and arc. Reject solid fractions outside (0,1].
+Do not derive part stiffness or friction from mass.
+Report the implied density, moment tensor and center,
+and the contribution of the bracket, asymmetric racks,
+guide blocks and remaining fixed solids with known mass.
+Use the wrap for the first mass sensitivity if it clears
+these tests. Keep measured finished mass, bond life,
+assembly access, wear and deflection as bench checks.
+Provide unpowered fit parts only. No powered operation.

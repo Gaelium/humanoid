@@ -1202,3 +1202,15 @@ face and 14 × 44 mm comparison reuse earlyrack.
 [force bands](figures/pinwindow.svg) and
 [analysis](../scripts/window_report.py). Includes 16 repeat
 checks of pinmatch. Both reports link to source attempts.
+
+### F38u/w/x and F39u · marking and sampling
+
+[Assisted release](switches.md), [144 returns](switches.csv),
+[three comparisons](figures/switches.svg) and
+[analysis](../scripts/switch_report.py). Includes eight M/E
+and five A interruptions in the ledger only. The 32 E
+mark pairs and the eight reference pairs are repeats.
+
+[Stop offsets](pinphase.md), [432 trials and codes](pinphase.csv),
+[figure](figures/pinphase.svg) and [analysis](../scripts/stop_phase_report.py).
+Includes 16 replay checks of the centered grid.

@@ -473,3 +473,12 @@ wet plate and guide. No sponge, live water or novel rack
 credit. [F39t](../evidence/pinwindow.md) adds two-track
 tolerances at one stop, one clock and one friction value.
 Neither result advances unassisted garment qualification.
+
+[F38u/w/x](../evidence/switches.md) covers one assisted stick
+station and two pad shapes, including 64 completed synthetic
+registration cases. Forty known-pose pairs are exact repeats.
+Travel meets 1.60 mm in all 144 runs. The worst A case
+leaves just 0.0333 mm. Keep 1.50 mm separate. No claim on
+an upright, hose or the user's actual handle.
+[F39u](../evidence/pinphase.md) fails one shifted 20 N stop.
+Neither sensor timing nor regulation is qualified in hardware.

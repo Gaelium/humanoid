@@ -358,6 +358,16 @@ def verify(media=False, tracked=False):
         check_table("filletload",samples)
         check_table("fillet_tips",certificates)
         assert (root/"filletload.md").read_text()==fillet_report.report(rounded)
+    if (root/"switches.csv").exists() and included(root/"switches.csv"):
+        from scripts import switch_report
+        marks=completed(switch_report.INPUTS)
+        check_table("switches",switch_report.results(marks))
+        assert (root/"switches.md").read_text()==switch_report.report(marks)
+    if (root/"pinphase.csv").exists() and included(root/"pinphase.csv"):
+        from scripts import stop_phase_report
+        phases=completed(stop_phase_report.INPUTS)
+        check_table("pinphase",stop_phase_report.results(phases))
+        assert (root/"pinphase.md").read_text()==stop_phase_report.report(phases)
     if (root/"pinwindow.csv").exists() and included(root/"pinwindow.csv"):
         from scripts import window_report
         window=completed(window_report.INPUTS)
