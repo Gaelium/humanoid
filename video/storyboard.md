@@ -892,3 +892,11 @@ At the 155 mm reach every sampled minimum increased at least
 3.206 mm, even though slip increased 2.631 mm in one trial.
 The rim command alone keeps the earlier center correction.
 Label 48 development motions, two diameters, assisted lower rack.
+
+### F26c startup
+
+Show a schematic of sparse measured marker centers and
+two allowable curves between them. Report initial strain
+and early speed over 50 ms. Contrast the actual driving
+motion using aggregate speed only. Do not redistribute
+the archive or animate measured tracks.

@@ -5003,3 +5003,56 @@ inner and outer periods before accepting the change.
 If neither passes, isolate velocity measurement and command
 smoothing on the limiting phase before retuning gains. No
 physical controller or thermal rating is inferred.
+
+### F26c · 2026-12-13 UTC · initial reconstruction and speed abort
+
+Sixteen F26a fits and three refinements stopped. The legacy
+solver flag called "nonfinite" can also denote a speed above
+10 m/s. Keep every stop. Before changing the material or
+revisiting the held-out set, inspect the original calculated
+and measured starting state on A3 slow hanger shake only.
+The driven markers stayed below 0.194 m/s on the 600 training
+intervals, but the original simulated maximum was 9.2 m/s.
+Bilinear interpolation cannot represent out-of-plane slack
+between measured markers. On the 17 × 25 grid it gives
+local edge strains down to −6.32%. Test the hypothesis that
+the burst comes from excess elastic energy at initialization.
+
+Instrument the original force solver to distinguish a speed
+abort, nonfinite arithmetic and accumulation overflow and
+log the first step and peak through 50 ms. Limit this new
+classification to the new tests. Preserve every F26a gate,
+including 10 m/s, 4.5 mm search margin and fixed dimensions.
+First repeat four hypotheses on the measured five-second
+training prefix. Use settings 3, 7, 11 and 15 of the wide
+search on 17 × 25 at 24 kHz, 33 × 49 at 48 kHz, and the
+latter at 96 kHz. These cover both good slow-shake fits,
+a stiffer bend and a directional fit. Retain the contact
+search and membrane damping. Compare the existing bilinear
+initial condition against a mesh fitted to the first frame
+alone. Use paired CPU controls on the 33 × 49, 48 kHz
+configuration for setting 3.
+
+For the fitted start minimize discrete membrane plus hinge
+energy at fixed first-frame marker centers, beginning at
+the same interpolation. No fitting of rest lengths, forces,
+later coordinates, material coefficients or measurement gates.
+Use deterministic L-BFGS with at most 1500 iterations,
+report final energy, convergence and unconstrained force.
+Accept a reconstructed start for this diagnostic only if
+every marker stays within 1 µm, the total elastic energy
+does not increase, the opposing normals do not fold through
+each other at rest, and the entire grid remains ordered in
+projection onto the initial marker plane. Count optimizer
+limits, projection failures and aborted trajectories. A free
+shape between sparse markers is unobserved. Keep a fixed
+0.5 s score exclusion and report whole-prefix diagnostics.
+The two driver points are the only driven nodes in motion.
+Inspect initial energy, free-node speed, strain, self-contact
+and search range, free-marker RMS and tail, driven-frame
+reaction, timing and first solver failure. Plot maximum
+speed and error against both initialization and resolution.
+The result can diagnose startup artifacts. It cannot validate
+a different fabric or repair the historical scores. If the
+initialization passes, apply these same two starts to the
+previous 65 × 97 leader as a final convergence check.

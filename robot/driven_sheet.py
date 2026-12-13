@@ -50,8 +50,27 @@ def marker_indices(shape,layout):
     return np.arange(np.prod(shape),dtype=np.int32).reshape(shape)[::stride[0],::stride[1]].copy()
 
 
+@wp.kernel
+def diagnose(tick:wp.array(dtype=int),dt:float,v:wp.array(dtype=wp.vec3),
+             force:wp.array(dtype=wp.vec3),mass:wp.array(dtype=float),
+             first:wp.array(dtype=int),peak:wp.array(dtype=float),guard:float,last:int):
+    i=wp.tid()
+    step=tick[0]
+    predicted=v[i]+(dt/mass[i])*force[i]
+    if not wp.isfinite(predicted):
+        wp.atomic_min(first,1,step)
+    else:
+        speed=wp.length(predicted)
+        if speed>=guard:
+            wp.atomic_min(first,0,step)
+        if float(step)*dt<.05 and not (i==0 or i==last):
+            wp.atomic_max(peak,0,speed)
+        if i==0 or i==last:
+            wp.atomic_max(peak,1,speed)
+
+
 class Boundary(Operator):
-    def __init__(self,ends,ids,sub,group):
+    def __init__(self,ends,ids,sub,group,initial_check=False):
         self.group=group
         self.ends=wp.array(ends,dtype=wp.vec3d)
         self.sub=sub
@@ -60,14 +79,24 @@ class Boundary(Operator):
         self.out=wp.zeros((len(ends)-1,ids.size),dtype=wp.vec3d)
         self.total=wp.zeros((len(ends)-1,2),dtype=wp.vec3)
         self.high=wp.zeros(2,dtype=float)
+        self.initial_check=initial_check
+        if initial_check:
+            self.first=wp.zeros(2,dtype=int)
+            self.peak=wp.zeros(2,dtype=float)
 
     def reset(self,s):
         for a in (self.out,self.total,self.high):
             a.zero_()
+        if self.initial_check:
+            self.first.fill_(2147483647)
+            self.peak.zero_()
 
     def before(self,s,i):
         wp.launch(external,len(s.x),inputs=[s.clock,self.ends,self.sub,self.last,s.dt,
                   s.x,s.v,s.force,s.mass,self.high,self.total])
+        if self.initial_check:
+            wp.launch(diagnose,len(s.x),inputs=[s.clock,s.dt,s.v,s.force,s.mass,
+                      self.first,self.peak,s.c.get("safety_speed",10.),self.last])
 
     def after(self,s,i):
         if (i+1)%self.group==0:
@@ -95,10 +124,16 @@ def solve(c,row,capture=None):
     ids=marker_indices(shape,values.shape[1:3])
     sheet=rectangle(shape,c["size"],c.get("diagonal","alternate"))
     initial=resample(values[0],shape).reshape(-1,3)
-    row["assets_sha256"]=digest((raw+sheet.hash()).encode())
     setup=time.perf_counter()
+    check=None
+    signature=raw+sheet.hash()
+    if "initial_state" in c:
+        from .initial_sheet import prepare
+        initial,check=prepare(sheet,initial,ids,c)
+        signature+=digest(initial.astype("<f8").tobytes())
+    row["assets_sha256"]=digest(signature.encode())
     with device(c,650+len(initial)//5) as meter:
-        boundary=Boundary(values[:,0,[0,-1]],ids,sub,group)
+        boundary=Boundary(values[:,0,[0,-1]],ids,sub,group,check is not None)
         world=Shell(c,sheet,initial)
         ops=[]
         if c["self_collision"]:
@@ -119,6 +154,23 @@ def solve(c,row,capture=None):
                         break
         m,events=world.scores()
         count=world.clock.numpy()[0]
+        if check is not None:
+            speed,nan=[None if k==2147483647 else int(k) for k in boundary.first.numpy()]
+            early,driver=boundary.peak.numpy()
+            check.update(speed_step=speed,nonfinite_step=nan,early_m_s=early,
+                         measured_drive_m_s=np.linalg.norm(np.diff(values[:,0,[0,-1]],axis=0),
+                                                          axis=2).max()*120,
+                         driver_m_s=driver,overflow=bool(world.high.numpy()[6]))
+            if not check["valid"]:
+                events.append("initial_shape")
+            if speed is not None:
+                events.append("initial_speed" if speed*c["dt"]<.05 else "excess_speed")
+            if "solver" in events and nan is None and speed is not None:
+                # The historic generic solver flag also represents a velocity stop.
+                m.pop("nonfinite",None)
+            if nan is not None:
+                events.append("nonfinite")
+            m["startup"]=check
         perf.update(steps_s=count/perf["wall_s"],sim_s_per_s=count*c["dt"]/perf["wall_s"])
         m.update(total_intervals=len(source)-1,unused_intervals=len(source)-1-length,
                  duration_s=count*c["dt"],initial_strain=abs(sheet.strain(initial)).max())
@@ -126,7 +178,8 @@ def solve(c,row,capture=None):
             events.append("clock")
         pred=boundary.out.numpy()
         if not np.isfinite(pred).all():
-            events.append("nonfinite")
+            if "nonfinite" not in events:
+                events.append("nonfinite")
         elif not {"clock","solver"}.intersection(events):
             stats,extra=score(values,pred)
             m.update(stats)

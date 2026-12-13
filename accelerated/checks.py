@@ -96,6 +96,26 @@ class NewtonCheck(unittest.TestCase):
 
 
 class ForceTests(unittest.TestCase):
+    def test_startup_guard_reason(self):
+        import warp as wp
+        from robot.driven_sheet import diagnose
+        with wp.ScopedDevice("cpu"):
+            clock=wp.array(np.array([7],dtype=np.int32),dtype=int)
+            force=wp.array([[1.,0.,0.],[11.,0.,0.],[0.,0.,0.]],dtype=wp.vec3)
+            vel=wp.zeros(3,dtype=wp.vec3)
+            mass=wp.full(3,value=.001,dtype=float)
+            first=wp.full(2,value=9999,dtype=int)
+            high=wp.zeros(2,dtype=float)
+            def trial():
+                wp.launch(diagnose,3,inputs=[clock,.001,vel,force,mass,first,high,10.,2])
+            trial()
+            np.testing.assert_array_equal(first.numpy(),[7,9999])
+            np.testing.assert_allclose(high.numpy(),[11.,1.],atol=1.e-5)
+            clock.fill_(9)
+            vel.assign(np.array([[0.,0.,0.],[0.,0.,0.],[np.nan,0.,0.]],np.float32))
+            trial()
+            np.testing.assert_array_equal(first.numpy(),[7,9])
+
     def test_stop_pulse(self):
         from robot.axis_check import solve,compare
         from scripts.cloth_shaft import bench
