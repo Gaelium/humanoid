@@ -859,3 +859,20 @@ Keep the fitted seat as a control. A 20 N command in M1
 can leave less than 0.073 N of mean force allowance,
 and the instantaneous force peaks above 22 N. Do not
 infer continuous grip regulation from the four commands.
+
+### F26f and F36v · release the right diagnostic
+
+[Decomposing error](../evidence/residual.md) on the measured
+training prefix places over half the squared deviation in
+the persistent horizontal offset perpendicular to the
+support. Check release from a curved initial form and
+corner support conditions. Keep every unshifted score.
+
+[Matching dense pressure positions](../evidence/densepick.md)
+is insufficient. On one two-layer grip only 77 of 897
+tagged material positions coincide at the left jaw. A
+nearby vertex measurement misses much of the moving
+cloth. Keep acquisition, retention, site correspondence
+and fold geometry as separate quantities. Repeat on the
+same solver revision. Do not increase clamping force on
+the basis of a single displacement score.

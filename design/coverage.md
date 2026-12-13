@@ -524,3 +524,11 @@ a gripper load rating, free pile handling or folded stack.
 576/576 dry stop motions per seat rule including 216
 earlier trials per rule. This changes the selected
 assemblies, with no physical rate data or tool retest.
+
+[Measured motion](../evidence/residual.md) passes individual
+training checks with large persistent offsets. Keep F26e's
+paired miss. [Dense pressure](../evidence/densepick.md) gives
+eight individual dense pickups and two repeats, with no
+qualifying mesh pairs and two changes across source versions.
+The four mesh comparisons use the same kernel. Fold quality
+is evaluated separately.

@@ -1287,3 +1287,16 @@ The two stop designs are incompatible. No physical builds.
 [new stops](ratecheck.csv), [plot](figures/ratewindow.svg)
 and [analysis](../scripts/rate_report.py). 432 controls
 come from F39x. The 720 new results retain ten interruptions.
+
+### F26f and F36v · position and pressure
+
+[Motion error](residual.md), [components](residual.csv),
+[diagnostic offsets](residualshift.csv), [marker chords](residualchord.csv),
+[plot](figures/residual.svg) and [analysis](../scripts/residual_report.py).
+Source trajectories stay local.
+
+[Dense grips](densepick.md), [lifts](densepick.csv),
+[contrasts](densepairs.csv), [tagged sets](densesites.csv),
+[plot](figures/densepick.svg) and [analysis](../scripts/dense_report.py).
+The two prior control measurements change across source revisions.
+All four dense mesh contrasts use one source and miss agreement.

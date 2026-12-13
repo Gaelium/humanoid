@@ -354,6 +354,18 @@ def verify(media=False, tracked=False):
         for name,rows in zip(("midcloth","midcloth_pairs","midcloth_sites"),midcloth_report.results(cloth),strict=True):
             check_table(name,rows)
         assert (root/"midcloth.md").read_text()==midcloth_report.report(cloth)
+    if (root/"residual.csv").exists() and included(root/"residual.csv"):
+        from scripts import residual_report
+        motion=completed(residual_report.INPUTS)
+        for name,rows in zip(("residual","residualshift","residualchord"),residual_report.results(motion),strict=True):
+            check_table(name,rows)
+        assert (root/"residual.md").read_text()==residual_report.report(motion)
+    if (root/"densepick.csv").exists() and included(root/"densepick.csv"):
+        from scripts import dense_report
+        picks=completed(dense_report.INPUTS)
+        for name,rows in zip(("densepick","densepairs","densesites"),dense_report.results(picks),strict=True):
+            check_table(name,rows)
+        assert (root/"densepick.md").read_text()==dense_report.report(picks)
     if (root/"earlycloth.csv").exists() and included(root/"earlycloth.csv"):
         from scripts import early_pick
         observed=completed(early_pick.INPUTS)

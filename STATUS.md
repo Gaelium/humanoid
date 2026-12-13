@@ -2027,3 +2027,41 @@ Actual 11.232 GB, peak 11.254 GB, projected 13.388 GB,
 reserves 2.051 GB and a single CUDA replay 2.120 GB.
 Continue F38z and F40a with the expanded housing while
 checking contact sensitivity and free cotton motion.
+
+## F26f, F36v and F40b plan · 2026-12-13 UTC
+
+[On the measured cotton prefix](evidence/residual.md)
+the persistent component perpendicular to the hanger
+alone contributes 51.53–51.97% of squared position
+error across four mesh and clock combinations. The
+shift test never changes the score. Check a curved
+reference, the flat control and the opposite sign on
+the same data. Preserve the held-out failures.
+
+[Dense lifts](evidence/densepick.md) keep the same
+62,713 pressure sites per layer at both node pitches.
+Eight passes, zero of four numerically agreeing mesh
+pairs. The original two comparison starts pass again
+but differ across sources. Recheck on one frozen
+revision before attributing the change to springs.
+This comparison concerns pickups and release only.
+It cannot qualify folding. Keep the 64 mm wrap as
+a candidate pending cloth and contact evidence.
+
+All 80 F38z transfers completed. F40a and F40b extend
+the guard and weight study to tracking, registration
+and other supported tasks. The first straight center
+folds moved the far half and retained a high crease.
+Continue with the alternative path and monitor both
+original and orientation-specific failures.
+
+37,348 indexed attempts including two additional
+interruptions. Inspected both new figures. Actual
+11.327 GB, peak 11.330 GB, projected 13.483 GB,
+68.673 GB normal and 88.673 GB soft room. Drive free
+303.982 GB. .local 10.365 GB, .venv 0.456 GB, evidence
+0.357 GB and Git 0.115 GB. No cleanup. F26g CPU and
+CUDA each reserve 2.051 GB. F40b tool batch 0.058 GB.
+
+385 CPU and 36 isolated tests passed. Nine dedicated
+checks passed on both stacks.

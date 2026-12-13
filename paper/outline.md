@@ -1260,3 +1260,20 @@ but worsens 29 of 144 new comparisons. The errors retain
 a substantial dependence on the chosen offsets. Emphasize
 the 0.07234 N mean margin at 20 N, re-use of 432 motions
 across rules and unmeasured rate selection yield.
+
+### F26f and F36v · separating measurements from mechanism
+
+[The offset perpendicular to the hanger](../evidence/residual.md)
+alone exceeds half of the position MSE across four settings
+of mesh and clock. Centered trajectory comparisons can
+hide this. Plot timing as a diagnostic with all accuracy
+scores at zero offset. Maintain the original held-out
+results. Use a separate physical check of resting shape.
+
+Pressure refinement to 62,713 sites per layer still yields
+[no agreeing mesh pair](../evidence/densepick.md). Plot the
+tagged site sets for the two-piece stepped grip, including
+the 820 unshared locations on the left finger. Note the
+per-site tagging threshold in pressure units. Across
+sources neither unchanged trajectory repeats exactly.
+Keep the two issues separate and audit F36y.
