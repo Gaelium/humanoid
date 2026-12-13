@@ -102,5 +102,9 @@ class Record(Operator):
 def operators(c,world,table,contact,hand):
     if not c.get("observe_rejection"):
         return [table,contact,hand],None
-    trace=Record(world)
+    if "watch_vertex" in c:
+        from .watch_vertex import Watch
+        trace=Watch(world)
+    else:
+        trace=Record(world)
     return trace.stages(table,contact,hand),trace

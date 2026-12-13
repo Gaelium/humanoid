@@ -1173,3 +1173,10 @@ the block and its nearest end seal. Compare available travel,
 moment reserve and distance to the pad. Label rated parts
 as catalog references only. Follow with a same-start
 collision replay when the added volume reaches simulation.
+
+### F35f · a cloth edge at the velocity guard
+
+Show the 5 mm material lattice and mark the same boundary
+point in both integrations. Plot the measured kinetic work
+before each attempted update. Mark the last step proposed,
+then stop. Do not animate a rejected state as a real lift.

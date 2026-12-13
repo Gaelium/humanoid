@@ -96,6 +96,44 @@ class NewtonCheck(unittest.TestCase):
 
 
 class ForceTests(unittest.TestCase):
+    def test_local_work_proposal(self):
+        import warp as wp
+        from robot.watch_vertex import Watch
+        from robot.shell import Shell
+        from robot.fingers import fabric
+        from robot.work_trace import summary
+        c=expand(json.loads((ROOT/"scenes/edgework.json").read_text()))[0]
+        with wp.ScopedDevice("cpu"):
+            sheet,x,n=fabric(c)
+            world=Shell(c,sheet,x)
+            watch=Watch(world)
+            watch.reset(world)
+            world.clock=wp.array(np.array([watch.start],np.int32),dtype=int)
+            vel=np.zeros((n,3),np.float32)
+            vel[195,1]=.25
+            world.v.assign(vel)
+            watch.before(world,0)
+            self.assertEqual(watch.stamp.numpy()[0],watch.start)
+            self.assertEqual(watch.stamp.numpy()[1],-1)
+            self.assertAlmostEqual(watch.speed.numpy()[1,0,1],.25)
+            self.assertEqual(len(watch.ids),len(set(watch.ids.numpy())))
+            # Apply constant 20 m/s² to the observed vertex on a fixed reference patch.
+            ids=watch.ids.numpy()
+            mass=world.mass.numpy()[ids]
+            n=round(.51/c["dt"])
+            fields=np.zeros((n,4,3))
+            fields[:,1,2]=20.*mass[0]
+            path=np.zeros((n+1,len(ids),3))
+            path[:,0,2]=np.arange(n+1)*(20.*c["dt"])
+            p=sheet.vertices[ids]
+            out=summary(ids,p,watch.tri,watch.hinges,mass,0,c["dt"],path,
+                        np.broadcast_to(p,(n,*p.shape)),fields)
+            self.assertAlmostEqual(out["window"]["residual_uJ"],0.,places=7)
+            self.assertAlmostEqual(out["window"]["min_area"],1.)
+            self.assertAlmostEqual(out["first"][-1]["t_s"],.5-c["dt"])
+            self.assertEqual(out["window"]["force_N"][3],0.)
+
+
     def test_startup_guard_reason(self):
         import warp as wp
         from robot.driven_sheet import diagnose

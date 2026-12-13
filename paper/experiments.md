@@ -5771,3 +5771,35 @@ generic substitute. Retain the lowest rail plus block mass
 among all static and dimensional passes for CAD. Report
 whether the original clearance survives and compare against
 the existing moving mass before a full-robot regression.
+
+### F35f · 2026-12-13 UTC · trace kinetic work into a stopped edge
+
+Both time resolutions in F35d first reject vertex 195.
+A single force sample at the stop cannot establish where
+the energy originated. Repeat the identical two starts
+with read-only buffers for that vertex and all material
+points of its incident triangles and hinges. Preserve the
+first rejection at the original speed guard. Require every
+F35d metric and trace hash to be unchanged when removing
+the new observation. Retain any disagreement. Use the last
+0.56 s ending at 5.36 s, including every step up to and
+including the first proposed velocity above the guard.
+
+Integrate the work of the internal material with drag,
+plane and gravity, cloth self-contact, and hand using the
+average of the incoming and proposed velocities times the
+step. The final update is a proposal only. Check their
+sum against change of kinetic energy with tolerance
+0.005 µJ plus 0.1% of absolute component work. Follow peak
+speeds in the surrounding points and compare their energy
+with the single vertex. Report the first 1, 2, 5, 8 and
+10 m/s proposals, peak load by component, last direct
+hand force, residual, minimum incident triangle area ratio
+and maximum local unsigned dihedral. Summarize the final
+0.1, 0.5, 1, 5, 20, 100 and 500 ms. Save a compact plot
+of speed, kinetic energy and work along with the earlier
+first rejection. Discard no records. Keep the observation
+in device memory only during the run. A positive component
+of local work may transfer energy from other cloth. It
+does not prove global numerical energy gain. Retain the
+timing difference when comparing potential sources.
