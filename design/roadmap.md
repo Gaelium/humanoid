@@ -184,3 +184,14 @@ end pose and sensing separate.
    alternate base pose, different hands, moving clutter or feedback.
    Retain earlier dish, vacuum, dry mop and cloth cycles as regressions.
    Never infer end-to-end chore success from a single manipulation.
+
+### G8 · One frame to an action
+
+Use the [right-post camera](../hardware/view.md) provisionally. It
+keeps the existing hand and reaches every required grasp region while
+stowed on this set. Cost and viewpoint for a moving base still matter.
+Resolve the [five side strikes](../evidence/sight.md) with the existing
+range data first. Test the same view under shifted layouts and occlusion.
+Retain separate stop, reacquisition and recovery budgets. A closing
+jaw can activate both strips, and a load can slide through a sensed
+grasp. Establish which faults the robot can detect in time to act.

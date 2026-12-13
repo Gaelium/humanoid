@@ -47,7 +47,7 @@ def panel(g):
     f.text(.05,.925,"Where the robot blocks its own view",size=18,weight="bold")
     f.text(.05,.87,"Simulated optical depth from stow   /   Fixed color scale   /   Dark pixels have no return",size=11)
     cm=plt.get_cmap("viridis").copy()
-    cm.set_bad("#172832")
+    cm.set_bad("#081d2b")
     for j,view in enumerate(h.EYES):
         for i,(name,cell) in enumerate(tasks):
             r=next(r for r in g["onboard"] if r["metrics"]["view"]==view and
@@ -58,7 +58,7 @@ def panel(g):
             assert digest(img.tobytes())==r["metrics"]["image_sha256"]
             ax=axes[i,j]
             array=np.ma.masked_equal(img.astype(float),0)*.001
-            im=ax.imshow(array,interpolation="nearest",cmap=cm,vmin=.28,vmax=1.63)
+            im=ax.imshow(array,interpolation="nearest",cmap=cm,vmin=.28,vmax=1.90)
             # Mark the hidden projection on the score panel only. Never modify the input.
             ids=h.labels(m,v,sensor,True)
             expected=([m.geom("stem").id] if name=="spoon" else

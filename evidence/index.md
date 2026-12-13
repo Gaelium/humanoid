@@ -1487,3 +1487,13 @@ mast strike on four previously passing horizontal tasks.
 - [G6f · Free implements](wipe.md) compares the original work gate
   to [full-rate forces](wipe.csv) and [pad sensitivity](figures/wipe.svg).
   The [scale protocol](../hardware/dry-pad.md) has no physical data yet.
+
+- [G8a · Camera placement](onboard.md) includes [225 viewpoints](onboard.csv),
+  [measured depth pixels](figures/onboard.svg) and [mount envelope](figures/view_mount.svg).
+  [G8b–c · One observation to withdrawal](sight.md) includes
+  [75 estimates](poses.csv), [225 motions or refusals](sight.csv),
+  [contact and pose comparison](figures/sight.svg), [ten continuous
+  originals](sightfilm.json) and [paired edit](sight_cut.json).
+  Rebuild with `scripts.view_report`, `scripts.sight_report` and
+  `scripts.sight_cut`. See [timestamps](../video/storyboard.md).
+  Grip alerts shadow the action. No camera or sensor has physical data.

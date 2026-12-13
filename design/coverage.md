@@ -744,3 +744,12 @@ sink contacts cannot establish wet performance or physical safety.
 at each depth, 8/10 brush after the return check. All 40 agree at
 both sampling rates. The material assumption controls the sponge
 decision. Retain the unmodified benchmark until the [passive check](../hardware/dry-pad.md).
+
+### G8 · Sensing on the outboard robot
+
+| Requirement | Development evidence | Remaining test |
+|---|---|---|
+| Accessible view | [Right and center](../evidence/onboard.md) 75/75 from stow, left 69/75 | Moving arms, reverse asymmetry, wet or transparent surfaces |
+| Estimate an unseen pose | [73/75](../evidence/poses.csv) estimates within limits given category. Two large jar-height errors | Occluded shelf tops, clutter, actual calibration |
+| Execute from the estimate | [54/75](../evidence/sight.md) including 40/60 varied. M and E each 63/75 | Find missed walls, avoid wrist contact, identify incipient slip, recover from motion |
+| Diagnose contact | Opening plus delayed strip flags caught all six target-contact misses in A. A sliding mug went undetected | Safe stop in time, retries, independent transfer test, grip force validation |

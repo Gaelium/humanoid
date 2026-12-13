@@ -168,3 +168,14 @@ Novel alcoves supplement the existing single-return and open layouts.
 A shelf or rack clearance problem is counted even if the arm refuses
 to move. This first locked set tests motion from known target state.
 Do not use it for training and then call it held out.
+
+#### Separating local pose estimation from workspace observation
+
+[The stowed range camera](../evidence/onboard.md) sometimes sees
+the target well enough for grasp planning but leaves the arm without
+a safe route. Score the [same starts](../evidence/sight.md) for
+position, clearance, contact and complete withdrawal. Test whether
+fitting planes beside the robot can reduce side strikes. Track changes
+to the deployed arm and stop. Count a veto as incomplete. Preserve
+the baseline warning-only run before changing feedback or adding
+retry. None of G8a–c uses the locked G7 actions for training or test.

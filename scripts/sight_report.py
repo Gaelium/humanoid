@@ -142,7 +142,7 @@ def panel(fits,rows):
     style()
     f,(a,b)=plt.subplots(1,2,figsize=(12.4,7.7),gridspec_kw={"width_ratios":[1.,1.07]})
     f.subplots_adjust(left=.148,right=.955,top=.774,bottom=.17,wspace=.29)
-    f.text(.045,.92,"From a single depth frame to physical contact",size=18,weight="bold")
+    f.text(.045,.92,"From a single depth frame to simulated contact",size=18,weight="bold")
     f.text(.045,.864,"Same machine and initial state   /   Fifteen actions   /   One nominal and four varied scenes per action   /   Simulation",size=11)
     y=np.arange(len(layout.FULL))
     a.set_title("Pose errors at stow",loc="left",pad=13)
@@ -150,8 +150,11 @@ def panel(fits,rows):
     for j,task in enumerate(layout.FULL):
         part=subset(fits,task=task)
         for i,(k,title,marker,color) in enumerate([
-            ("xy_mm","Horizontal","o","#14685f"),("dz_mm","Height","x","#bb512c")]):
-            a.scatter([abs(v[k]) for v in part],np.full(len(part),j+.15*(2*i-1)),
+            ("xy_mm","Horizontal","o","#14685f"),("dz_mm","Support","x","#bb512c"),
+            ("height_error_mm","Item height","^","#514a93")]):
+            if i==2 and task in layout.FURNITURE:
+                continue
+            a.scatter([abs(v[k]) for v in part],np.full(len(part),j+.24*(i-1)),
                       color=color,s=30,alpha=.76,marker=marker,label=title if not j else None)
     a.set_yticks(y,map(label,layout.FULL))
     a.set_xlabel("Absolute error in mm, linear to 5 mm")
@@ -176,7 +179,8 @@ def panel(fits,rows):
         ax.grid(axis="y",visible=False)
         for h in y[:-1]:
             ax.axhline(h+.5,color="#d5dadd",lw=.5)
-    a.legend(ncol=2,loc="lower left",frameon=False,bbox_to_anchor=(-.035,-.235),fontsize=9)
+    a.legend(ncol=3,loc="lower left",frameon=False,bbox_to_anchor=(-.075,-.235),fontsize=9,
+             handlelength=1.,columnspacing=1.2)
     b.legend(ncol=3,loc="lower left",frameon=False,bbox_to_anchor=(-.10,-.235),fontsize=9,
              handlelength=1.,columnspacing=1.3)
     save(f,"sight")
@@ -213,12 +217,12 @@ def pose_section(fits):
              ("Mug yaw modulo 180°, °",errors("angle_deg",mugs),"Reported")):
         out.append(f"| {title} | {len(vals)} | {np.median(vals):.2f} | {max(vals):.2f} | {threshold} |")
     out+=["",f"**{count(fits,'meets')}/75 pose estimates pass.** Circular fits can "
-          "leave handles ambiguous. The mug error uses the prior orientation. Detecting "
-          "which side a handle is on remains open. Both shelf errors below are signed "
-          "relative to the support plane. See the [individual fits](poses.csv).",""]
+          "leave handles ambiguous. Visible protrusions can set the mug axis. Otherwise the estimate is zero. Detecting "
+          "which side a handle is on remains open. The shelf cases underestimate jar height "
+          "despite accurate estimates of the support plane. See the [individual fits](poses.csv).",""]
     for v in fits:
         if not v["meets"]:
-            out.append(f"- {label(v['task'])} · {v['cell']} · {v['dz_mm']:+.2f} mm. Replay "
+            out.append(f"- {label(v['task'])} · {v['cell']} · {v['height_error_mm']:+.2f} mm jar height. Replay "
                        f"`python -m robot.run replay {v['run']}`.")
     return out
 
@@ -275,6 +279,33 @@ def report(g,fits,rows):
         gap="—" if gap is None else f"{gap:.2f}"
         out.append(f"| {label(seen['task'])} | {seen['cell']} | {'pass' if exact['accepted'] else 'miss'} | "
                    f"{gap} | {status.strip()} | `{seen['run']}` |")
+    losses=[v for u,v in pairs(rows) if u["accepted"] and not v["accepted"]]
+    sides=[v for v in losses if "side_return" in v["contact"]]
+    assert len(losses)==9 and len(sides)==5
+    assert sorted(r["task"] for r in sides)==["bin","bin","cupboard","cupboard","plate"]
+    mug,=subset(losses,task="mug")
+    bowl,=subset(losses,task="bowl")
+    assert not mug["warning"] and not bowl["warning"]
+    out+=["","## Which changes could recover the nine lost actions?","",
+          "Five wrist housings hit a side return despite good target estimates. Both cupboard "
+          "requests used arm A, where E had switched to B. The bin and plate lost the high "
+          "approach. All five plans assumed an open work area. Test whether the same depth "
+          "frame can supply the missing wall geometry before changing the wrist.","",
+          f"The mug drifted {mug['drift_mm']:.2f} mm against an 8 mm limit with a "
+          f"{mug['sensor_gap_mm']:.1f} mm grip. The bowl completed placement but reached "
+          f"{bowl['peak_N']:.2f} N excess load. A finger presence signal cannot distinguish "
+          "either problem. The other losses were a rack refusal and a palm brush carrier "
+          "strike on the handle. The rigid sponge also misses every known-geometry wipe. "
+          "Test [real pad compliance](../hardware/dry-pad.md) before judging that motion.","",
+          "| Control | Frames lost / sent | Longest gap, ms | Passes at 4 mm screened gap |",
+          "|---|---:|---:|---:|"]
+    for k in ("E","A"):
+        t=subset(rows,mode=k,executed=1)
+        out.append(f"| {k} | {count(t,'frames_lost'):,} / {count(t,'frames_sent'):,} | "
+                   f"{max(v['longest_gap_ms'] for v in t):.1f} | {count(subset(t,screen_mm=4.))}/75 |")
+    out+=["","The command gap excludes the fixed delay. All five side strikes had "
+          "4 mm predicted clearance, the screen maximum. A larger threshold cannot "
+          "protect against a missing obstacle."]
     return "\n".join(out+contact_section(g,rows))+"\n"
 
 
@@ -292,7 +323,11 @@ def contact_section(g,rows):
     out+=["","A pair can retain an item that slides, hits clutter, carries too much "
           "load or misses its destination. Binary strips also lack object identity. "
           "The comparison above concerns target contact only. Inspect each warning, "
-          "missed contact and false assurance separately.",""]
+          "missed contact and false assurance separately.","",
+          "During three of the six target contact failures, the plate and both bin cases, "
+          "the strips indicated a continuous purchase. The zero opening flags all three. "
+          "The five side impacts already happened before the contact check. Earlier "
+          "monitoring and a controlled stop are still needed.",""]
     for r in rows:
         if r["warning"] is None or not (r["retention_miss"] or r["warning"] or not r["sensor_clear"] or not r["free"]):
             continue
@@ -309,7 +344,10 @@ def contact_section(g,rows):
           f"{frames:,} frames in total. Record the first eligible A examples and executable E "
           "counterparts in source order within each category. Select failures with measured "
           "target contact. A refusal has no footage. All program inputs, events and metrics "
-          f"are checked against the sources. Replay `python -m robot.run replay {originals[0]['id']}`. "
+          "are checked against the sources. The [paired edit](sight_cut.json) shows all "
+          "ten time series and the starting depth frames. Peak drift in the cut is sampled "
+          "at video rate. Use the 200 Hz records for decisions. "
+          f"Replay `python -m robot.run replay {originals[0]['id']}`. "
           "Rebuild these tables and figure using `python -m scripts.sight_report`. The source "
           "pass column below precedes any additional excess-load exclusions.","",*sources(g)]
     return out

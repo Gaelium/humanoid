@@ -2583,3 +2583,33 @@ Actual and peak 13.068 GB, projected 15.271. Normal and soft room
 66.932 and 86.932 GB. Free 302.288 GB. .local 11.940, evidence
 0.465, .venv 0.456 and Git 0.167 GB. No cleanup. Allow 0.068 GB
 per 600-start rigid block and 2.051 GB for each accelerated study.
+
+## 2026-12-13 UTC · G8a–c observation to complete motion
+
+Keep the 232 g [right-post camera](hardware/view.md) on the G6
+outboard machine provisionally. Both it and center have 75/75 usable
+[stowed views](evidence/onboard.md), left 69. Allow $2,777.56 with
+the existing camera, or $2,919.06 if an unverified separate relay
+proves necessary. Both are estimates. Camera model, connectivity,
+real calibration and mobile operation remain unqualified.
+
+[One range frame](evidence/sight.md) gives 73/75 target estimates
+within tolerance and 54/75 complete actions. Known-scene mechanical
+and delayed modes each give 63. Replay `sightmove-0179-e4c73564`
+for the plate striking a wall, `sightmove-0172-e66f4d28` for undetected
+mug slip. The aperture check would have caught three false indications
+of a secure grip but too late to prevent the wall strikes. No retry.
+The 150.95 s [paired sequence](evidence/sight_cut.json) runs five
+comparisons at 1× from ten verified originals (4,744 frames). Local
+`.local/sight.mp4` verified at 1920 × 1080 after correcting encoder
+padding. The first proof is preserved outside the public manifest.
+
+Next compare side geometry from the same image before changing
+actuation. G7 on fresh known-scene draws remains locked. The native
+and reciprocal textile trials, drive and rack work continue separately.
+No physical trials, purchases or global changes. Native 531 checks
+and isolated 43 checks passed. Storage actual and peak 13.319 GB,
+projected 15.841. Normal and soft room 66.681 and 86.681 GB. Free
+302.020 GB. .local 12.178, evidence 0.473, .venv 0.456 and Git 0.171 GB.
+No cleanup. Allow 0.068 GB per 600 rigid, 0.17 GB per six native flex,
+2.051 GB per accelerated run and 0.34 GB per edit.

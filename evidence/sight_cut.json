@@ -1,0 +1,258 @@
+{
+  "closing": [
+    "What one frame missed",
+    "The robot completed 54 of 75 requests from depth and 63 with known geometry. Five of the nine losses involved side walls. Grip readings missed a slipping mug.",
+    "Development scenes   /   No retries   /   No physical qualification"
+  ],
+  "closing_frames": 140,
+  "file": ".local/sight.mp4",
+  "fps": 20,
+  "frames": 3019,
+  "segments": [
+    {
+      "chapter": 1,
+      "clips": [
+        {
+          "accepted": 1,
+          "complete": true,
+          "frames": 390,
+          "id": "sightfilm-0000-b3dc6a69",
+          "input": "A",
+          "sha256": "c54d13ee35010300e6f08f895facdac2ba2411a386a687a38c4437ae6724872b",
+          "source": "sightmove-0150-828693c9",
+          "touch": {
+            "clear": true,
+            "flag_carry": false,
+            "flag_grip": false,
+            "gap_mm": 70.2,
+            "grip": 1.0,
+            "present": 1.0
+          },
+          "trace_sha256": "eddfd627705c8db720a35bbdb1462d87304e264f8ac53204bf5dc2bf1f31f533"
+        },
+        {
+          "accepted": 1,
+          "complete": true,
+          "frames": 390,
+          "id": "sightfilm-0001-2cff0e24",
+          "input": "E",
+          "sha256": "e27240208ec53b493b84de5d2f878bddfce1087dbd2e1aadb941070d66421cff",
+          "source": "sightmove-0075-d0c6fdfd",
+          "touch": {
+            "clear": true,
+            "flag_carry": false,
+            "flag_grip": false,
+            "gap_mm": 69.0,
+            "grip": 1.0,
+            "present": 1.0
+          },
+          "trace_sha256": "4846c56d723288bbeae7bbf83797a8a7da35229577d9af5788b60113ab185347"
+        }
+      ],
+      "description": "One frame locates the cup. Both runs use the same delayed feedback and execute at their original speed.",
+      "frames": 390,
+      "image_sha256": "bd65ae508b1eb81e2a9d2ef2d37bf38c6b33ab5707c6274ecd1d652eaec89af6",
+      "intro": 100,
+      "motion_at": 100,
+      "slate_at": 0,
+      "title": "Turn a cup"
+    },
+    {
+      "chapter": 2,
+      "clips": [
+        {
+          "accepted": 1,
+          "complete": true,
+          "frames": 394,
+          "id": "sightfilm-0002-344f1099",
+          "input": "A",
+          "sha256": "a08038b883120f8d9d8273ae9380b539dc73cf33e964d3a33429e199ff5799cf",
+          "source": "sightmove-0165-7660e191",
+          "touch": {
+            "clear": true,
+            "flag_carry": false,
+            "flag_grip": false,
+            "gap_mm": 70.4,
+            "grip": 1.0,
+            "present": 1.0
+          },
+          "trace_sha256": "4cc8e38afe022e7210dbbea9b895b3d46b5a97d8f97e94f1c4a4d631010fcb71"
+        },
+        {
+          "accepted": 1,
+          "complete": true,
+          "frames": 396,
+          "id": "sightfilm-0003-dbc4fb0e",
+          "input": "E",
+          "sha256": "cebc4a94e83099c2d28e3a4de6a7a6d5273af293302993e5a11babdab7c20d4a",
+          "source": "sightmove-0090-e65653b1",
+          "touch": {
+            "clear": true,
+            "flag_carry": false,
+            "flag_grip": false,
+            "gap_mm": 69.0,
+            "grip": 1.0,
+            "present": 1.0
+          },
+          "trace_sha256": "da5c5a09fbaec34870017043aee58a0192d4155abd5e655c44f545dd0f85f6a5"
+        }
+      ],
+      "description": "The second cup changes size and location in a familiar layout. Both approaches work.",
+      "frames": 396,
+      "image_sha256": "f3446981c4c9e5e474f6c1ae984347bbcc14b37864f01818f55065e5aa01eea2",
+      "intro": 100,
+      "motion_at": 590,
+      "slate_at": 490,
+      "title": "A different starting position"
+    },
+    {
+      "chapter": 3,
+      "clips": [
+        {
+          "accepted": 0,
+          "complete": true,
+          "frames": 390,
+          "id": "sightfilm-0004-474799a1",
+          "input": "A",
+          "sha256": "d7bbdce3b046d20a6c0d867e07c584912d80892732d579ba9ef4fecc6b09e768",
+          "source": "sightmove-0172-e66f4d28",
+          "touch": {
+            "clear": true,
+            "flag_carry": false,
+            "flag_grip": false,
+            "gap_mm": 96.4,
+            "grip": 1.0,
+            "present": 0.986034
+          },
+          "trace_sha256": "e55198a127fba0f5940ec4ec7b58ffd8fb765f6a290c1162d7c08f863bcc9efd"
+        },
+        {
+          "accepted": 1,
+          "complete": true,
+          "frames": 390,
+          "id": "sightfilm-0005-ef8a3adc",
+          "input": "E",
+          "sha256": "bdc467afd1ee8c81a2cae53d9853a47eeee6daa2f45798fa86f4400ab5774cee",
+          "source": "sightmove-0097-34ec3476",
+          "touch": {
+            "clear": true,
+            "flag_carry": false,
+            "flag_grip": false,
+            "gap_mm": 96.0,
+            "grip": 1.0,
+            "present": 1.0
+          },
+          "trace_sha256": "38879a2d102c46b03341058e36c8a5ed06ed197f6049c467588b32a942769ee5"
+        }
+      ],
+      "description": "Both runs report contact. In the left view the mug slips more than 12 mm despite a normal grip reading.",
+      "frames": 390,
+      "image_sha256": "8aaf5ec732f117a35af7128509fdddb50f4153e8864607c7a9cdf0d1cc824e7c",
+      "intro": 100,
+      "motion_at": 1086,
+      "slate_at": 986,
+      "title": "The grasp that slipped"
+    },
+    {
+      "chapter": 4,
+      "clips": [
+        {
+          "accepted": 0,
+          "complete": true,
+          "frames": 564,
+          "id": "sightfilm-0006-04caf77c",
+          "input": "A",
+          "sha256": "1dc8349e2b8045b75deb882467ab3a5d7981d9bfb91171cb854eec4142cba39e",
+          "source": "sightmove-0179-e4c73564",
+          "touch": {
+            "clear": true,
+            "flag_carry": false,
+            "flag_grip": true,
+            "gap_mm": 0.0,
+            "grip": 1.0,
+            "present": 1.0
+          },
+          "trace_sha256": "0e32f60e470e8e8b73d3e62d47cc1719220a5ac58d3aff04bfac14899ad0d0fb"
+        },
+        {
+          "accepted": 1,
+          "complete": true,
+          "frames": 576,
+          "id": "sightfilm-0007-4612e778",
+          "input": "E",
+          "sha256": "eec018dc2f6cd502dc9c2f1ed465b40b59e1a397cd521fbc15827537de239bb0",
+          "source": "sightmove-0104-946a9cf8",
+          "touch": {
+            "clear": true,
+            "flag_carry": false,
+            "flag_grip": false,
+            "gap_mm": 13.4,
+            "grip": 1.0,
+            "present": 1.0
+          },
+          "trace_sha256": "93306e6b017cb1e8c3a7476a76fa6355b902917b321b8b3edff7abf91c656c8b"
+        }
+      ],
+      "description": "The depth fit misses a side wall. The wrist hits it before reaching the plate. This is a simulated failure.",
+      "frames": 576,
+      "image_sha256": "c834f859e84ff05fac54ecf52f9768bf1f197526d5f9b93ba2328a4ae75b0116",
+      "intro": 100,
+      "motion_at": 1576,
+      "slate_at": 1476,
+      "title": "A wall in the path"
+    },
+    {
+      "chapter": 5,
+      "clips": [
+        {
+          "accepted": 1,
+          "complete": true,
+          "frames": 627,
+          "id": "sightfilm-0008-0c195957",
+          "input": "A",
+          "sha256": "14fcacae7fc0e8835a9639d16dcbea82456b6a81860b5d4ae0b567e17ac5d9bf",
+          "source": "sightmove-0160-2ecb2435",
+          "touch": {
+            "clear": true,
+            "flag_carry": false,
+            "flag_grip": false,
+            "gap_mm": 52.0,
+            "grip": 1.0,
+            "present": 1.0
+          },
+          "trace_sha256": "eb652fdc2dc046d3dc035d418c039bbd40bb9a7f3e78fd5f4885518c5c3fefd2"
+        },
+        {
+          "accepted": 1,
+          "complete": true,
+          "frames": 627,
+          "id": "sightfilm-0009-e9099dcb",
+          "input": "E",
+          "sha256": "2b65d15e0257b452ff7baa59bf4a3bfa16f8637cb83f7ec0dffb1294c2666b13",
+          "source": "sightmove-0085-b94eccaf",
+          "touch": {
+            "clear": true,
+            "flag_carry": false,
+            "flag_grip": false,
+            "gap_mm": 52.0,
+            "grip": 1.0,
+            "present": 1.0
+          },
+          "trace_sha256": "8484e8c1ab68794af65c63e3ea3d10d18122bb44bd3872a10c76b6b1dab572fd"
+        }
+      ],
+      "description": "Follow the load from the first arm to the second. The donor must release and leave room for the other wrist.",
+      "frames": 627,
+      "image_sha256": "ac8df5f20d2f053b67cef5ac6e7841040730e33714add62302ec1e3a48a4252d",
+      "intro": 100,
+      "motion_at": 2252,
+      "slate_at": 2152,
+      "title": "Passing a carton"
+    }
+  ],
+  "sha256": "c81b981f62e2bb0a19ddfd0ff3aeb4c69cea607cfed8946ea3581a51bb33ce01",
+  "size": [
+    1920,
+    1080
+  ]
+}

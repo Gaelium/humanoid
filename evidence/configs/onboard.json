@@ -1,0 +1,70 @@
+{
+  "batch": "onboard",
+  "code_sha256": "d574f490b4ad988c7ee718f507200e53e3f6d06344859e305cf0dc4d3f741311",
+  "environment": {
+    "lock": "2dc477df532886c63efe9698d10e840c9a8512123063e69a06f7919c71590c9c",
+    "mujoco": "3.3.7",
+    "numpy": "2.2.6",
+    "platform": "x86_64",
+    "python": "3.10.12"
+  },
+  "grid_order": [
+    "camera_mount",
+    "task"
+  ],
+  "revision": "0031fbf4889500192d432a5997ec12df86b24c6b",
+  "schema": 3,
+  "settings": {
+    "cases": [
+      {
+        "cell": "nominal",
+        "seed": 71203
+      },
+      {
+        "cell": "same",
+        "seed": 610420
+      },
+      {
+        "cell": "item",
+        "seed": 610420
+      },
+      {
+        "cell": "room",
+        "seed": 610420
+      },
+      {
+        "cell": "both",
+        "seed": 610420
+      }
+    ],
+    "common": {
+      "design": "outboard155",
+      "mode": "A",
+      "model": "home_view"
+    },
+    "grid": {
+      "camera_mount": [
+        "left",
+        "center",
+        "right"
+      ],
+      "task": [
+        "cup",
+        "mug",
+        "bowl",
+        "plate",
+        "spoon",
+        "block",
+        "scrubber",
+        "drawer",
+        "cupboard",
+        "shelf",
+        "handoff",
+        "bin",
+        "sink",
+        "rack",
+        "palmbrush"
+      ]
+    }
+  }
+}

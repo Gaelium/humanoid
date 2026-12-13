@@ -24,6 +24,16 @@ for the plate. These are known-scene development tests.
 The [generalization plan](design/household.md) separates unfamiliar
 items, environments, their combination and perception.
 
+**Can the robot see enough to act?** With a [right-post depth camera](evidence/onboard.md)
+the same robot completes [54 of 75 requests](evidence/sight.md)
+from one noisy observation. With known geometry it completes 63.
+Five of the nine additional misses start with a wrist hitting a
+side wall. Inspect the [ten originals](evidence/sightfilm.json)
+and [side-by-side edit](evidence/sight_cut.json), or run
+`python -m robot.run replay sightmove-0179-e4c73564` for the plate.
+These are synthetic opaque objects of known categories in development
+scenes. The [camera and host costs](hardware/view.md) remain provisional.
+
 **Current hand** — A [two-stage elastic coupling](design/transmission.md)
 links the motor and paired slides. The 155 mm hand retains
 a broad heel and a narrower fingertip for comparison. See

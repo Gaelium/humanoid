@@ -1561,3 +1561,12 @@ left-to-right access bias, friction and shape priors, calibration
 noise and counterfactual robot-hidden rays. Compare the added camera
 mass in M, E and A. Review false positive grip indications before
 relying on strip-based recovery. Keep a separate transfer estimate.
+
+[G8a](../evidence/onboard.md) gave 69/75 usable left views and
+75/75 center and right. [G8b–c](../evidence/sight.md) gave 73/75
+within the pose limits but 54 complete actions from a known category
+and one observation. Both known-geometry modes gave 63. Five additional
+misses started with wrist strikes on omitted walls. Test the effect of
+adding side surfaces from the same observation. State that a grip alert
+may arrive after contact and misses a sliding mug. Report the 10 N
+screen separately from raw execution and include motion refusals.

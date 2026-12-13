@@ -2591,3 +2591,23 @@ solver clock. Distinguish local edge lift from a full pickup.
 Include `tipfilm` beside the successful two-hand towel run.
 Report the 12 mm slip threshold and sampled peak together. A small
 threshold difference must not be depicted as a dropped towel.
+
+### G8a–c · What one frame missed
+
+[Ten originals](../evidence/sightfilm.json) and [paired 1× edit](../evidence/sight_cut.json).
+Local `.local/sight.mp4`. Each chapter opens with 5 s of simulated
+depth. Start the paired movement at the times below. A and E share
+delay and the same physical start. No retries. The main and contact
+views run to the end. An end card takes the place of the shorter shot.
+
+| Time, s | Shot | Narration |
+|---:|---|---|
+| 5.00 | Nominal cup | One noisy frame can be enough to turn the cup. |
+| 29.50 | Changed start | Both hands follow the same limits as the first attempt. |
+| 54.30 | Mug | The hand still detects contact while the mug slides. |
+| 78.80 | Plate | The wrist hits a wall before grip feedback can help. |
+| 112.60 | Handoff | Watch the second hand take the carton and the first withdraw. |
+| 143.95 | Results | The depth-guided robot completed 54 of 75 requests. Five additional misses involved side walls. |
+
+Report the sampled video drift separately from the 200 Hz decision.
+Need the paired wall treatment, an actual stop and a controlled retry.

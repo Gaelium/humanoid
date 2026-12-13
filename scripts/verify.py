@@ -330,7 +330,9 @@ def verify(media=False, tracked=False):
         for name,rows in zip(sight_report.TABLES,tables,strict=True):
             check_table(name,rows)
         assert (root/"sight.md").read_text()==sight_report.report(panels,*tables)
-        assert included(root/"sightfilm.json")
+        assert included(root/"sightfilm.json") and included(root/"sight_cut.json")
+        from scripts import sight_cut
+        sight_cut.verify(json.loads((root/"sight_cut.json").read_text()),media)
     if (root/"onboard.csv").exists() and included(root/"onboard.csv"):
         from scripts import view_report,view_cost
         panels=completed(view_report.INPUTS)
