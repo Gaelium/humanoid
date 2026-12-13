@@ -3,10 +3,30 @@ import numpy as np
 
 from robot.withdraw import bounds,contact,assess,stable,Withdrawal
 from robot.normal_load import Clearance
-from scripts.withdraw_trials import STARTS,HARDWARE,controls
+from scripts.withdraw_trials import STARTS,HARDWARE,controls,screening,choose,refine
 
 
 class Release(unittest.TestCase):
+    def test_screen_does_not_exchange_speed_or_slip_for_load(self):
+        from scripts.cloth_report import groups
+        rows=groups("letgo")["letgo"]
+        table=screening(rows)
+        self.assertEqual([h["passed"] for h in table],[8,8,5,6])
+        self.assertEqual(choose(table),1)
+        self.assertEqual(table[1]["impulse"],.098923)
+        # Even perfect scores cannot waive the independent slip and speed rules.
+        table[3]["passed"]=8
+        self.assertEqual(choose(table),1)
+        table[3]["slip"]=4.
+        self.assertEqual(choose(table),1)
+        table[1]["peak"]=table[0]["peak"]
+        self.assertEqual(choose(table),0)
+        refined=list(refine(rows))
+        self.assertEqual(len(refined),10)
+        self.assertEqual([c["matched_case"] for c in refined[::2]],[156,157,158,159,175])
+        self.assertTrue(all(c["series"]["spring"]=="damped" for c in refined))
+        self.assertEqual([c["dt"] for c in refined],[1/8000,1/16000]*5)
+
     def test_two_faces(self):
         delta=np.array([.015,.016,-.016,-.017])
         box=np.array([True,False,True,False])
