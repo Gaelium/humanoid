@@ -8,15 +8,15 @@ from .relief_data import MOMENTS
 
 
 def validate(c):
-    if c.get("build_mass") not in ("guard","margin") or c["shield"] not in ("split","profile","fitted"):
+    if c.get("build_mass") not in ("guard","margin") or c["shield"] not in ("split","profile","fitted","backed"):
         raise ValueError("A paired guide and full old enclosure are required")
     if c.get("cover_probe"):
         raise ValueError("Do not apply the old single-box observer to the new housing")
     return c["shield"]
 
 
-def component(key):
-    d=MOMENTS[key]
+def component(key,data=MOMENTS):
+    d=data[key]
     return d["g"],np.array(d["mm"]),np.array(d["g_mm2"])
 
 
@@ -28,16 +28,16 @@ def change(node,parts):
     cad.inertia(node,cad.combine(parts))
 
 
-def weights(wrist,tag,level):
+def weights(wrist,tag,level,data=MOMENTS):
     margin=level=="margin"
     for i,key in enumerate("lr"):
-        parts=[component("slide"+str(i))]
+        parts=[component("slide"+str(i),data)]
         if margin:
             parts.append(cad.box(10.,[124.,8.*(1-2*i),0.],[8.,6.,15.]))
         change(wrist.find(f".//body[@name='{tag}{key}finger']"),parts)
     ratio=float(wrist.find(f"geom[@name='{tag}palm']").get("mass"))/.365
     hand,drive=cad.stationary(level,ratio)
-    drive[0]=component("fixed")
+    drive[0]=component("fixed",data)
     if tag=="b":
         change(wrist.find("body[@name='bsled']"),drive)
     else:
@@ -51,6 +51,9 @@ def install(xml,level,profile):
         wrist=root.find(f".//body[@name='{tag}wrist']")
         if profile=="fitted":
             weights(wrist,tag,level)
+        if profile=="backed":
+            from .backed_data import MOMENTS as reinforced
+            weights(wrist,tag,level,reinforced)
         name="bguide" if tag=="b" else "acarrier"
         holder=wrist.find("body[@name='bsled']") if tag=="b" else wrist
         old=holder.find(f"geom[@name='{name}']")

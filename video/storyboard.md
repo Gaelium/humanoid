@@ -2184,3 +2184,11 @@ next to the same 36 N line of action. Cut to the
 maximum across clocks and loads. Label 24 missed mount
 checks, 32 missed whole shoes at 50 ms and 0 at 200 ms.
 No measured stiffness, strength or real actuator footage.
+
+**F40n** Use the unaltered rigid and flexing paths side
+by side. Align the command to take the rim. Mark force
+at the jaw, center deflection and the peak over the
+bounded end separately. Retain the first limit crossing
+even if the door subsequently shuts. Show the same
+case at both integration rates. Label the assumed
+supports, unverified torque transfer and assisted rack.

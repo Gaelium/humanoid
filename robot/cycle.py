@@ -168,6 +168,10 @@ def solve(c,row,capture=None):
     center=c.get("inspect",False)
     vision=None
     observed={}
+    flex=None
+    if b.flexible:
+        from .shoe_joint import Record
+        flex=Record(b,m,v,observed)
     if c.get("jaw_wait"):
         observed["jaw_schedule"]={}
     guides=mon.center_recorder(observed)
@@ -262,6 +266,8 @@ def solve(c,row,capture=None):
         return stage.name
     wrist=on_path(servo,c,steps,phase_at)
     def extra():
+        if flex:
+            flex.flush(mon.events)
         if wrist and wrist.n:
             wrist.finish(observed,mon)
         if sweep is not None:
@@ -359,6 +365,11 @@ def solve(c,row,capture=None):
         if wrist and wrist.drive:
             wrist.drive.update(i)
         mj.mj_step(m,v)
+        if flex and not flex.observe(name,t,mon.events):
+            flex.flush(mon.events)
+            row.update(outcome="fail",cause="simulation",events=list(mon.events),event_s=mon.events,
+                       metrics=dict(instability_s=t,stage=name,stages=states,shoe_flex=observed["shoe_flex"]))
+            return
         if wrist:
             wrist.sample()
         if sweep is not None and transfer:

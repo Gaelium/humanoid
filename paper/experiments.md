@@ -8847,3 +8847,62 @@ warning, change in peak and discrepancy with the short
 case. Zero gravity, modal damping and a hard support
 are assumptions. Treat a longer hold as a diagnostic.
 Do not extend robot commands to make the check pass.
+
+### F40n · 2026-12-13 UTC · let the contact move relative to the slide
+
+Carry the selected F40k masses, split cover and unchanged
+64 × 14 mm end into all eight F38z plate starts at both
+4 and 8 kHz. Use M, the full control path from the
+closed appliance through door and basket return,
+the known starting state, the original remote wrist,
+actual geared drives and unmodified wet contact rules.
+This includes the existing rack and handle aids. It is
+a mechanical development comparison. Keep the old
+guard runs for context. Do not change the hand path
+or tactile policy as the contact moves.
+
+Run a rigid reinforced assembly and four load-dependent
+variants per start. Compare full land and local clamp
+compliance at 5% and 20% modal damping. Use the same
+independent three-mode F40l spring on each of the four
+ends. Remove each CAD tip mass, first moment and inertia
+from its slide, then return the same tip as a child
+carrying all four visual and collision primitives.
+Match total mass, center and tensor in the unstrained
+position. Keep all actuator and slide friction values.
+Retain the stem on the slide. Allow the carrier and
+end to collide under separation loss. Their original
+parent-child filter no longer applies. Retain ordinary
+parent filtering between the slotted heel and the
+stem inside it. Check both handed transforms, energy
+and generalized response in the complete compiled model
+before starting, including a driven-contact unit test.
+
+Save peak rotation, contact-point displacement at
+X = 155 mm, bounded Y error over the entire shoe,
+spring energy, independent generalized contact force
+and moment extremes per phase and jaw. Compare exact
+two-hinge kinematics with their linear projection.
+Bound the support of the heel and nose with X ranges
+126–170 and 170–184, half widths 52 and 32 along Z,
+and local Y between 0 and 16 mm. Use all eight
+corners per box, including corners outside the round.
+Compute the axial gap to X = 121.4 as a conservative
+diagnostic. Flag extrapolation above 36 N or 1 mm
+without calling it structural failure. Reject nonlinear
+Y correction above 0.025 mm, a contact with the cover,
+a solver warning or nonfinite state. Stop a run above
+10 mm generalized travel. Keep transient flags as
+well as all earlier cycle gates. A small gap bound
+alone does not prove contact.
+
+Compare 4 and 8 kHz first, then 16 kHz on disagreements.
+Check identical events, both outcomes, peak shoe travel
+within 5% and 0.025 mm, plate housing clearance and
+final center offsets within 2 mm, peak spring force
+within 1 N and corresponding clock-stable rigid cases.
+Report successes and agreement separately. Do not
+credit a completion that requires an unstable clock.
+If the isolated test is stable but the assembly is
+not, estimate the coupled frequencies and test the
+discretization before altering the stiffness.
