@@ -34,7 +34,7 @@ def cpu_rigid(settings,cases):
     if not settings.get("cpu_rigid"):
         return False
     if any(c.get("device","cpu")!="cpu" or c.get("model") not in
-            ("endcheck","sink","counter","cycle","stand","pin_bench") for c in cases):
+            ("endcheck","sink","counter","cycle","stand","pin_bench","tilt_slide") for c in cases):
         raise ValueError("Only native CPU scenes may enter the rigid worker pool")
     return True
 

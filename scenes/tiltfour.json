@@ -1,0 +1,204 @@
+{
+  "common": {
+    "model": "tilt_slide",
+    "task": "slide",
+    "design": "packed155",
+    "device": "cpu"
+  },
+  "cases": [
+    {
+      "side": 0,
+      "mass_g": 110.6773787,
+      "incline": 0,
+      "direction": -1,
+      "angle_deg": 0,
+      "dt": 0.000125
+    },
+    {
+      "side": 0,
+      "mass_g": 110.6773787,
+      "incline": 0,
+      "direction": -1,
+      "angle_deg": 0,
+      "dt": 2.0833333333333333e-05
+    },
+    {
+      "side": 0,
+      "mass_g": 110.6773787,
+      "incline": 5,
+      "direction": -1,
+      "angle_deg": -5,
+      "dt": 0.000125
+    },
+    {
+      "side": 0,
+      "mass_g": 110.6773787,
+      "incline": 5,
+      "direction": -1,
+      "angle_deg": -5,
+      "dt": 2.0833333333333333e-05
+    },
+    {
+      "side": 0,
+      "mass_g": 110.6773787,
+      "incline": 10,
+      "direction": -1,
+      "angle_deg": -10,
+      "dt": 0.000125
+    },
+    {
+      "side": 0,
+      "mass_g": 110.6773787,
+      "incline": 10,
+      "direction": -1,
+      "angle_deg": -10,
+      "dt": 2.0833333333333333e-05
+    },
+    {
+      "side": 0,
+      "mass_g": 110.6773787,
+      "incline": 0,
+      "direction": 1,
+      "angle_deg": 0,
+      "dt": 0.000125
+    },
+    {
+      "side": 0,
+      "mass_g": 110.6773787,
+      "incline": 0,
+      "direction": 1,
+      "angle_deg": 0,
+      "dt": 2.0833333333333333e-05
+    },
+    {
+      "side": 0,
+      "mass_g": 110.6773787,
+      "incline": 5,
+      "direction": 1,
+      "angle_deg": 5,
+      "dt": 0.000125
+    },
+    {
+      "side": 0,
+      "mass_g": 110.6773787,
+      "incline": 5,
+      "direction": 1,
+      "angle_deg": 5,
+      "dt": 2.0833333333333333e-05
+    },
+    {
+      "side": 0,
+      "mass_g": 110.6773787,
+      "incline": 10,
+      "direction": 1,
+      "angle_deg": 10,
+      "dt": 0.000125
+    },
+    {
+      "side": 0,
+      "mass_g": 110.6773787,
+      "incline": 10,
+      "direction": 1,
+      "angle_deg": 10,
+      "dt": 2.0833333333333333e-05
+    },
+    {
+      "side": 1,
+      "mass_g": 113.2597684,
+      "incline": 0,
+      "direction": -1,
+      "angle_deg": 0,
+      "dt": 0.000125
+    },
+    {
+      "side": 1,
+      "mass_g": 113.2597684,
+      "incline": 0,
+      "direction": -1,
+      "angle_deg": 0,
+      "dt": 2.0833333333333333e-05
+    },
+    {
+      "side": 1,
+      "mass_g": 113.2597684,
+      "incline": 5,
+      "direction": -1,
+      "angle_deg": -5,
+      "dt": 0.000125
+    },
+    {
+      "side": 1,
+      "mass_g": 113.2597684,
+      "incline": 5,
+      "direction": -1,
+      "angle_deg": -5,
+      "dt": 2.0833333333333333e-05
+    },
+    {
+      "side": 1,
+      "mass_g": 113.2597684,
+      "incline": 10,
+      "direction": -1,
+      "angle_deg": -10,
+      "dt": 0.000125
+    },
+    {
+      "side": 1,
+      "mass_g": 113.2597684,
+      "incline": 10,
+      "direction": -1,
+      "angle_deg": -10,
+      "dt": 2.0833333333333333e-05
+    },
+    {
+      "side": 1,
+      "mass_g": 113.2597684,
+      "incline": 0,
+      "direction": 1,
+      "angle_deg": 0,
+      "dt": 0.000125
+    },
+    {
+      "side": 1,
+      "mass_g": 113.2597684,
+      "incline": 0,
+      "direction": 1,
+      "angle_deg": 0,
+      "dt": 2.0833333333333333e-05
+    },
+    {
+      "side": 1,
+      "mass_g": 113.2597684,
+      "incline": 5,
+      "direction": 1,
+      "angle_deg": 5,
+      "dt": 0.000125
+    },
+    {
+      "side": 1,
+      "mass_g": 113.2597684,
+      "incline": 5,
+      "direction": 1,
+      "angle_deg": 5,
+      "dt": 2.0833333333333333e-05
+    },
+    {
+      "side": 1,
+      "mass_g": 113.2597684,
+      "incline": 10,
+      "direction": 1,
+      "angle_deg": 10,
+      "dt": 0.000125
+    },
+    {
+      "side": 1,
+      "mass_g": 113.2597684,
+      "incline": 10,
+      "direction": 1,
+      "angle_deg": 10,
+      "dt": 2.0833333333333333e-05
+    }
+  ],
+  "runtime": "accelerated",
+  "cpu_rigid": true
+}

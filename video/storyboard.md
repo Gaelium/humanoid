@@ -1838,3 +1838,11 @@ stop at that request. Mark the sign and phase of any miss.
 Keep the count of shared simulations visible. Follow with
 the intermediate builds at the new stop phases. Label as
 simulated selection, no supplier tolerance or bench result.
+
+### F39y · the slide viewed from the side
+
+Use a calculated slope diagram and a 1 mm scale to show the
+two possible motions under gravity alone. Put the 0.25 s
+and 2.25 s fiducials on both traces. The level control
+comes first. Mark every graphic as a prediction. Reserve
+space for future local measurements only with authorization.

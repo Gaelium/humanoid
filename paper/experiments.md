@@ -7667,3 +7667,43 @@ for that rule passes. A miss rules out that assembly
 rule with the current regulator. Do not choose a new
 limit using the same data. Inspect unresolved static
 and dynamic sensitivity before costing an adjustment.
+
+### F39y · 2026-12-13 UTC · design a passive slide falsification
+
+F39s isolates the change to how the slide handles forces
+below 0.28 N. Ask whether the two equations predict
+measurably different displacement on an unpowered
+isolated slide. No robot, spring, cable, powered drive,
+cloth or fixture force on the moving mass. Incline a
+captive guide with its own hard stops, on a rigid base.
+Use the assembled moving masses from F39w without
+putting loads on printed fit pieces. Consider equivalent
+inert masses and a straight horizontal level check.
+
+For the design calculation compare 0°, 5° and 10° in
+both guide directions. Score travel from 0.25 to 2.25 s
+after a release from rest. Include accelerations from
+the start in simulation. Use constant gravity 9.81 m/s²,
+18 N s/m damping, 0.28 N dry limit and F39s nominal
+constants. Compare both scalar update rules at 8 and
+48 kHz, the exact continuous limit and isolated native
+MuJoCo. Do not fit those constants. Require the native
+time trace to agree with the soft update within 0.01 mm
+and net motions to be within 0.01 mm of the continuous
+limits. Compare two moving masses. Emit compact reference
+predictions. This is a calculated test design.
+
+For future physical data predefine five independent
+releases per direction and angle. Use simultaneous
+reference marks, interval bounds on mass, actual tilt,
+time and displacement, explicit rejected and stopped
+attempts and local files only. Report all readings.
+Require the entire input range below 0.28 N for both
+model predictions. Compare signed displacement intervals.
+Reject a model on a condition when all five observed
+intervals exclude it in the same direction. Never count
+a stopped, incomplete or ambiguous series as a fit.
+Dropping a predicted endpoint cannot validate the other.
+Reject a level series that excludes zero before interpreting
+inclines. Test analysis on synthetic data separately.
+No actual release, order or motor operation is authorized.
