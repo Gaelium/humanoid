@@ -9,13 +9,15 @@ from robot.ledger import ROOT
 from robot.pad_shape import swept_mesh
 from robot.run import expand
 from robot.section_depth import depth_range
-from scripts.fillet_trials import cases,controls
+from scripts.fillet_trials import cases,controls,instrumented
 
 
 class SweptTip(unittest.TestCase):
     def test_trajectory_and_clearance(self):
         rows=list(cases())
         self.assertEqual(expand(json.loads((ROOT/"scenes/fillet.json").read_text())),rows)
+        self.assertEqual(expand(json.loads((ROOT/"scenes/filletload.json").read_text())),instrumented())
+        self.assertEqual(instrumented(),[dict(c,observe_rejection=True) for c in rows])
         refs=list(controls())
         self.assertEqual(len(rows),21)
         for c in rows:

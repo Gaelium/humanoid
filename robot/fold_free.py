@@ -41,7 +41,9 @@ def execute(c,row,capture,sheet,x,n,score,mask,duration,motion):
             return
         floor=Load(dict(c,task="pinch"),sheet)
         contact=SelfTouch(c,world)
-        world.prepare(60,[floor,contact,hand])
+        from .rejection import operators
+        sequence,prediction=operators(c,world,floor,contact,hand)
+        world.prepare(60,sequence)
         perf=dict(setup_s=time.perf_counter()-start)
         if capture:
             from .fold_view import Gallery
@@ -67,6 +69,8 @@ def execute(c,row,capture,sheet,x,n,score,mask,duration,motion):
                 if meter and j%5==4:
                     meter.check()
         m,events=world.scores()
+        if prediction:
+            prediction.finish(world,m,events)
         count=world.clock.numpy()[0]
         perf.update(steps_s=count/perf["wall_s"],sim_s_per_s=count*c["dt"]/perf["wall_s"])
         m.update(reference=mask,duration_s=count*c["dt"])

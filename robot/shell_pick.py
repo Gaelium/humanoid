@@ -49,7 +49,8 @@ def solve(c,row,capture=None):
         row["assets_sha256"]=digest(canonical(geometry).encode())
         table=Load(c,sheet)
         contact=SelfTouch(c,world)
-        operators=[table,contact,hand]
+        from . import rejection
+        operators,prediction=rejection.operators(c,world,table,contact,hand)
         if c.get("layers",1)==2:
             operators.append(Upper(n))
         world.prepare(60,operators)
@@ -84,6 +85,8 @@ def solve(c,row,capture=None):
                 if meter and j%5==4:
                     meter.check()
         metrics,events=world.scores()
+        if prediction:
+            prediction.finish(world,metrics,events)
         count=world.clock.numpy()[0]
         perf.update(steps_s=count/perf["wall_s"],sim_s_per_s=count*c["dt"]/perf["wall_s"])
         if count!=steps:

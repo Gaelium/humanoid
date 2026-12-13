@@ -12,6 +12,24 @@ from scripts.wire_trials import trials,CASES,CONTROLS,modify
 
 
 class WireSchedule(unittest.TestCase):
+    def test_unmodified_transfer_commands_and_steps(self):
+        from scripts.wire_transfer import starts,batches
+        from scripts.drive_transfer import bases,command
+        d=starts("three",.25)
+        for i,c in bases().items():
+            target=modify(command(c),"three")
+            if c["model"]=="sink":
+                target["valve_lead"]=.25
+            self.assertEqual(d[i],target)
+        a=batches("three",.25)
+        base=[c for rows in a.values() for c in rows if c["dt"]==.00025]
+        fine=[c for rows in a.values() for c in rows if c["dt"]==.000125]
+        self.assertEqual(sorted([c["wrist_case"] for c in base]+list(CASES)),list(range(240)))
+        self.assertEqual(len(fine),80)
+        for c in fine:
+            self.assertEqual(c["mode"],"M")
+            self.assertEqual(dict(c,dt=.00025),d[c["wrist_case"]])
+
     def test_bits_and_slots(self):
         self.assertEqual(wire_time(6,4),dict(read_us=1080,write_us=260,total_us=1340))
         self.assertEqual(wire_time(12,4,True)["total_us"],1840)

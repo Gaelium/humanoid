@@ -1013,3 +1013,21 @@ that the hand reaching for the valve ran out of speed with
 the original timing. Show 18/24 and 24/24 beside the 79%
 limit, and label the fixed wash rails. The sensor trace
 contains the highest request in each 50 ms frame interval.
+
+### F35d · planned numerical stop
+
+Use the last accepted 10 ms sample and a separate graphic
+at the first rejected integration step with incoming speed
+and force contributions. Label diagnostic replays by ID.
+Never depict motion beyond the numerical stop. Show the
+halved-step outcome beside the original and keep the
+hardware comparison conditional on complete motions.
+
+### F38h · planned clock comparison
+
+Animate a timing diagram from encoder read to held command
+using the recorded packet phases. Contrast the most changed
+M margin on the two grids and show any failure on its own
+rather than merging it into the other six tasks. Use the
+existing valve and rim clips only as setup illustrations.
+Show the simulated schedule as a wiring hypothesis.

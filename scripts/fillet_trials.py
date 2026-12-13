@@ -20,5 +20,10 @@ def cases():
                 yield dict(new,span=.062)
 
 
+def instrumented():
+    return [dict(c,observe_rejection=True) for c in cases()]
+
+
 if __name__=="__main__":
     save("fillet",{},list(cases()))
+    save("filletload",{},instrumented())

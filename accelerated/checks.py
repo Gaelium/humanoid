@@ -425,6 +425,41 @@ class ForceTests(unittest.TestCase):
                     self.assertGreater(abs(check["lower_mm"]-.5),1.e-5)
                     self.assertEqual(flag,check["lower_mm"]>.5,t)
 
+    def test_first_rejected_motion(self):
+        import warp as wp
+        from robot.rejection import operators
+        from robot.shell import Shell
+        from robot.fingers import fabric
+        from robot.guide import Guided
+        from robot.traction import Load
+        from robot.self_touch import SelfTouch
+        from scripts.grip_shells import setup
+        with wp.ScopedDevice("cpu"):
+            for fixed in ("fixed","float"):
+                for limit in (.0001,10.):
+                    c=dict(setup(),observe_rejection=True,accumulation=fixed,
+                           gripper="fillet",device="cpu",safety_speed=limit)
+                    sheet,x,n=fabric(c)
+                    world=Shell(c,sheet,x)
+                    hand=Guided(c,world,n)
+                    ops,record=operators(c,world,Load(c,sheet),SelfTouch(c,world),hand)
+                    world.prepare(2,ops)
+                    world.tick()
+                    m,flags=world.scores()
+                    record.finish(world,m,flags)
+                    r=m["prediction"]
+                    self.assertIsNone(r["nonfinite_step"])
+                    self.assertNotIn("nonfinite",m)
+                    self.assertEqual("solver" in flags,limit<1.)
+                    self.assertEqual(r["step"],0 if limit<1. else 1)
+                    if limit<1.:
+                        self.assertTrue(r["velocity_rejected"])
+                        self.assertEqual(r["speed_step"],0)
+                        self.assertEqual(r["vertex"],0)
+                    force=sum(r[k] for k in ("internal_N","table_gravity_N","self_N","hand_N"))
+                    np.testing.assert_allclose(r["prior_m_s"]+force*c["dt"]*1.e6/r["mass_mg"],
+                                               r["proposed_m_s"],atol=1.e-9)
+
     def test_two_active_racks(self):
         import warp as wp
         from scripts.two_drives import make

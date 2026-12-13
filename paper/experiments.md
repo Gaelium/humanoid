@@ -5354,3 +5354,71 @@ stiffnesses. Compare only within their own families. A
 different pose after pickup may change spreading as well.
 This is a hardware exploration prior to integrating the
 staged drive or checking the tool and plate constraints.
+
+### F35d · 2026-12-13 UTC · first rejected velocity
+
+The first F35b 5 mm trial stopped in the interval ending at
+5.36 s. The historic field `nonfinite` can represent either
+a rejected speed or nonfinite arithmetic. The 10 m/s guard,
+10 ms observation interval, previous state hashes and every
+gate remain fixed. On the original command recover the first
+rejected proposed update at each vertex and the maximum
+finite attempted speed up to that step. Preserve the actual
+pre-integration position and velocity. Separate resultant
+forces from internal material and air, plane with gravity,
+self-contact and hand, by differencing the four successive
+force arrays. Use the first offending step with lowest
+material ID for ties. If none fails, report the highest
+finite speed with the same tie rule. The force components
+measure the proposed velocity increment only. A large load
+need not identify the source of the instability.
+
+Repeat each F35b solver stop on the identical input. Check
+that proposed speed times are within the last observed block
+and the earlier full position hashes and recorded scores and
+events match. Keep the historical flag in the originals and
+label a speed-only stop explicitly in the new rows. Halve
+the step on those same starts, keep 5 mm and order two.
+Keep the same refit count. Report pressure penetration,
+slip and jaw speed when the motion finishes. If a trial
+still stops, compare peak force components and identify the
+next refinement before using it to rank contact surfaces.
+
+Also include this observation on the pending F35c family.
+A rejected update precludes motion success even when finite.
+Only detect causes. No velocity replacement, softening,
+interruption of the running F35b batch or changed scoring.
+
+Use `filletload` for these 21 F35c+D measurements. It adds
+only `observe_rejection` to each frozen `fillet` request.
+Do not count both definitions as trials.
+
+### F38h · 2026-12-13 UTC · transfer under serial timing
+
+Use the first qualifying F38g scheme in the declared order.
+Reproduce all 240 F38e inputs with this transport schedule
+on both wrists and both jaw motors. Adopt only the F38f
+earlier valve motion on the 24 sink starts. Reuse the 14
+identical known-state commands from F38g. Complete the
+remaining 154 stand or counter motions, 48 dishwasher cycles
+and 24 washes at 4 kHz. Repeat all 80 M starts at 8 kHz.
+In both grids retain the wrist and feedback phases in
+microseconds, the original speed and voltage guards and all
+task criteria. Use native MuJoCo 3.3.7 and the isolated
+4.1.0 sink with selective rail contacts. Retain the 5 ms,
+1 ms and execution-level clocks. Keep real packet latency,
+motor update rate and voltage loss as bench questions.
+
+Pair the 240 standard-step outcomes with the zero-latency
+F38e and revised F38f commands, then all 80 M refinements
+with their delayed 4 kHz originals. Report changed flags,
+first affected task, peak shaft and slide speed differences,
+wrist effort, voltage limits, grip drift, sustained duty,
+wet support and load, return contact and rim clearance.
+Keep task and drive outcomes separate. Plot the weakest
+margins per task and timing condition. Require all gates
+under each grid before retaining the schedule for further
+development. If delayed feedback is limiting, isolate one
+clock at a time on the same M input before redesign. No
+changes to gains or contact models in this comparison.
+Reused seeds and E/A overlays cannot establish reliability.

@@ -22,7 +22,8 @@ def diagnostics(r):
     signals=p["axes"]
     assert set(axes)==set(signals)=={a+b for a in "ab" for b in ("yaw","pitch","roll")}
     assert p["steps"]==obs["steps"] and p["every"]==round(cfg["period"]/c["dt"])
-    assert p["count"]==(p["steps"]+p["every"]-1)//p["every"]
+    delay=round(m.get("wrist_bus",{}).get("apply_us",0)*1.e-6/c["dt"])
+    assert p["count"]==(p["steps"]+p["every"]-1-delay)//p["every"]
     for k,v in signals.items():
         axis=axes[k]
         assert abs(axis["limit_Nm"]-3*v["scale"]*axis["ratio"])<5.e-6
