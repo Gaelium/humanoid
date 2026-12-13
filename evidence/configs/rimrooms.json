@@ -1,0 +1,60 @@
+{
+  "batch": "rimrooms",
+  "code_sha256": "57059a03819486637a34c230cd02c9889e595af14440cdecd3e1131f6be7ea29",
+  "environment": {
+    "lock": "2dc477df532886c63efe9698d10e840c9a8512123063e69a06f7919c71590c9c",
+    "mujoco": "3.3.7",
+    "numpy": "2.2.6",
+    "platform": "x86_64",
+    "python": "3.10.12"
+  },
+  "grid_order": [
+    "routes",
+    "mode",
+    "task",
+    "cell",
+    "short_end"
+  ],
+  "revision": "c8f90f3b873c3d53ac4ce1e80e033db78d0f7330",
+  "schema": 3,
+  "settings": {
+    "cases": [
+      {
+        "seed": 610420
+      }
+    ],
+    "common": {
+      "align": true,
+      "compact": true,
+      "design": "outboard155",
+      "low_return": true,
+      "model": "home_transfer",
+      "repark": true,
+      "summary": true,
+      "swing": true
+    },
+    "grid": {
+      "cell": [
+        "same",
+        "item",
+        "room",
+        "both"
+      ],
+      "mode": [
+        "M"
+      ],
+      "routes": [
+        true
+      ],
+      "short_end": [
+        "",
+        "ab"
+      ],
+      "task": [
+        "bowl",
+        "plate",
+        "spoon"
+      ]
+    }
+  }
+}

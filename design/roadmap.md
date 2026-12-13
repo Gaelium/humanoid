@@ -154,3 +154,11 @@ controls, including the [passive bench pair](../hardware/surface.md).
 Check overhead entry, transfer between the hands and controlled
 setdown on the complete machine before another hand study. Use
 separate held-out homes once policies are fixed.
+
+### Priority after the G5 utensil and dish trials
+
+Test the shared R2 hand at constrained heights and around canisters.
+Separate housing interference, palm depth, aperture and under-load
+errors. A good endpoint after a heavy contact does not qualify a plate.
+Select routes before the untouched starts. Keep the straight-handle
+grasp for the benchmark. Preserve the original scoop as a bench control.

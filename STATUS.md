@@ -2529,3 +2529,22 @@ room 67.237 and 87.237 GB. Free 302.338 GB. .local 11.649,
 evidence 0.457, .venv 0.456 and Git 0.162 GB. No cleanup.
 Reserve 0.054 GB per 120 control attempts and 2.051 GB per
 accelerated study. CAD exports, clips and raw traces stay local.
+
+## 2026-12-13 UTC · G5c–f
+
+[Contact and setdown](evidence/entry.md) uses the same two R2 arms
+and outboard frame at the provisional $2,766.01 cost. Both modes
+pass the nominal spoon handle and bowl including the added screen
+in the audited controls. Nominal plate E exceeds the screen during
+closure. Only 2/8 R2 varied wrist dish requests meet both tests.
+Replay `rimreach-0011-31caa279`. All 4,080 frames of nine recordings
+checked against the source runs. One bowl view has partial arm occlusion.
+Native 507 and isolated 37 checks passed. Next finish the G6 confined
+approaches and compare guide clearance to the assembled geometry.
+The 1 mm edge pilot finished, with the matched 2 mm clock pending.
+No physical tests, purchases, component selection or system updates.
+
+Storage actual and peak 12.782 GB, projected 15.191. Normal and soft
+room 67.218 and 87.218 GB, free 302.315. .local 11.665, evidence
+0.458, .venv 0.456 and Git 0.163 GB. No cleanup. Allow 0.054 GB for
+120 rigid attempts, 2.051 GB for a GPU run and keep exports local.

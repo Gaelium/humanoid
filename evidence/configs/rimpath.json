@@ -1,0 +1,64 @@
+{
+  "batch": "rimpath",
+  "code_sha256": "8fdc5887a37017ec7639736b1fd34e61cf06f126c54f9be5286172b0d49959a3",
+  "environment": {
+    "lock": "2dc477df532886c63efe9698d10e840c9a8512123063e69a06f7919c71590c9c",
+    "mujoco": "3.3.7",
+    "numpy": "2.2.6",
+    "platform": "x86_64",
+    "python": "3.10.12"
+  },
+  "grid_order": [
+    "routes",
+    "mode",
+    "task",
+    "cell",
+    "short_end",
+    "along"
+  ],
+  "revision": "e11de025a1b82234a2822ea5c46b4662371f2619",
+  "schema": 3,
+  "settings": {
+    "cases": [
+      {
+        "seed": 71203
+      }
+    ],
+    "common": {
+      "align": true,
+      "compact": true,
+      "design": "outboard155",
+      "load_audit": true,
+      "low_return": true,
+      "model": "home_transfer",
+      "repark": true,
+      "summary": true,
+      "swing": true
+    },
+    "grid": {
+      "along": [
+        false,
+        true
+      ],
+      "cell": [
+        "nominal"
+      ],
+      "mode": [
+        "M",
+        "E"
+      ],
+      "routes": [
+        true
+      ],
+      "short_end": [
+        "",
+        "ab",
+        "a"
+      ],
+      "task": [
+        "bowl",
+        "plate"
+      ]
+    }
+  }
+}

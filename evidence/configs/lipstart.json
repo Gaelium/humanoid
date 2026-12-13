@@ -1,0 +1,61 @@
+{
+  "batch": "lipstart",
+  "code_sha256": "1e3f468d7dd2e2e6df64eca889a27105606e16d6741cddda5ceaf80f0e64d9ac",
+  "environment": {
+    "lock": "2dc477df532886c63efe9698d10e840c9a8512123063e69a06f7919c71590c9c",
+    "mujoco": "3.3.7",
+    "numpy": "2.2.6",
+    "platform": "x86_64",
+    "python": "3.10.12"
+  },
+  "grid_order": [
+    "routes",
+    "mode",
+    "task",
+    "cell",
+    "short_end"
+  ],
+  "revision": "7f70643ec420535893dc2b7e3bef700872518d28",
+  "schema": 3,
+  "settings": {
+    "cases": [
+      {
+        "seed": 71203
+      }
+    ],
+    "common": {
+      "align": true,
+      "along": true,
+      "compact": true,
+      "design": "outboard155",
+      "load_audit": true,
+      "low_return": true,
+      "model": "home_transfer",
+      "repark": true,
+      "shallow": true,
+      "summary": true,
+      "swing": true
+    },
+    "grid": {
+      "cell": [
+        "nominal"
+      ],
+      "mode": [
+        "M",
+        "E"
+      ],
+      "routes": [
+        true
+      ],
+      "short_end": [
+        "",
+        "ab",
+        "a"
+      ],
+      "task": [
+        "bowl",
+        "plate"
+      ]
+    }
+  }
+}

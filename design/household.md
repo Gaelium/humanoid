@@ -134,3 +134,14 @@ reference. Its sampled clearance still missed four collisions. Protect
 the route of the wrist housing as well as the fingertips. Check the
 overhead shelf early in withdrawal, the parking stop and the sweep of
 the inactive arm. Preserve end goals when exploiting tolerance.
+
+### Contact selection after G5f
+
+Choose the straight part of a thin utensil first. Keep normal-to-wall
+opposition with shallow insertion on free bowls. Use a staged final
+descent. The 3 N wrist loop reduced indicated unloading error but
+left the overall peak unchanged on every nominal pair. The strongest
+remaining plate load occurs before lift. Recheck acquisition separately.
+Four of eight shifted R2 dish requests could not even be commanded.
+Use the complete housing and the stowed approach when testing reach.
+The [results](../evidence/entry.md) retain every unsuccessful reset.

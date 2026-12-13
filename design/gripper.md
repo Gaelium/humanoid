@@ -1080,3 +1080,12 @@ before changing the rubber. Repeat on both dishes, real tool shapes
 and textile contact. Keep interchange provisional until tests justify
 the coupling, added mass and cost. The [manual guide](../hardware/surface.md)
 checks five object conditions on ordinary surfaces without powered motion.
+
+## Seating and support loads
+
+R2 on the stem now passes both clocks and all development utensil
+starts. The nominal bowl passes the excess-load screen in M and E,
+while the plate passes only in M. A mixed R2/R8 installation failed
+to relieve the original seating problem. Keep both symmetric ends
+as controls. The [evidence](../evidence/entry.md) supports changing
+the grasp pose and standoff before the next material study.

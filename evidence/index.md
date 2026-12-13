@@ -1467,3 +1467,8 @@ mast strike on four previously passing horizontal tasks.
   [six replays](routefilm.json), [manual pair](../hardware/surface.md)
   and [A4 guide](figures/surface_pair.svg). The 60 repeated requests
   are development cases. No passive trial has been performed.
+
+- [G5c–f · Utensil and rim contact](entry.md) tracks 148 selected
+  comparisons and nine exact re-executions. [Plot](figures/entry.svg),
+  [all rows](entry.csv), [recordings](endfilm.json). Both initial
+  contact and transfer of weight can exclude a nominal placement.

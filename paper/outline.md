@@ -1511,3 +1511,13 @@ unexpected collisions, shelf failures and residual nominal spoon slip.
 Keep repeated starts, footage and nominal regressions separate from
 independent trials. Describe the unpowered test with a prespecified
 non-regression requirement for the other objects.
+
+### Acquisition and unloading
+
+Use [G5c–f](../evidence/entry.md) to show that handle vs scoop,
+heel entry depth and touchdown can dominate the end design. Include
+G5d's high load despite one task pass, all original scores and the
+additional 10 N exclusion. Compare staged descent to the force loop
+using the last indicated unloading error and independent peaks. Count
+time refinements as numerical checks. Discuss the 200 Hz peak limit,
+four infeasible dish references and lack of physical validation.

@@ -1,0 +1,65 @@
+{
+  "batch": "landseat",
+  "code_sha256": "b871a12268885b8634c9130a56410350eed0de8d7feb7a9ee2c13ce85302a87c",
+  "environment": {
+    "lock": "2dc477df532886c63efe9698d10e840c9a8512123063e69a06f7919c71590c9c",
+    "mujoco": "3.3.7",
+    "numpy": "2.2.6",
+    "platform": "x86_64",
+    "python": "3.10.12"
+  },
+  "grid_order": [
+    "routes",
+    "mode",
+    "task",
+    "cell",
+    "short_end",
+    "landing"
+  ],
+  "revision": "462d7023b492350565c9d58018f1643a7476aa77",
+  "schema": 3,
+  "settings": {
+    "cases": [
+      {
+        "seed": 71203
+      }
+    ],
+    "common": {
+      "align": true,
+      "along": true,
+      "compact": true,
+      "design": "outboard155",
+      "load_audit": true,
+      "low_return": true,
+      "model": "home_transfer",
+      "repark": true,
+      "shallow": true,
+      "summary": true,
+      "swing": true
+    },
+    "grid": {
+      "cell": [
+        "nominal"
+      ],
+      "landing": [
+        "staged",
+        "wrist"
+      ],
+      "mode": [
+        "M",
+        "E"
+      ],
+      "routes": [
+        true
+      ],
+      "short_end": [
+        "",
+        "ab"
+      ],
+      "task": [
+        "bowl",
+        "plate"
+      ]
+    }
+  }
+}

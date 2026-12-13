@@ -2478,3 +2478,10 @@ G6a should show the upper housing and the free object together.
 Compare the shelf slide, transfer between angled palms and rack
 exit to the original failures. Show the unchanged target in the
 work frame. Include any plate loss after limiting the wrist angle.
+
+The [G5 manifest](../evidence/endfilm.json) covers 4,080 frames
+or 204.00 s. In `endfilm-0002` at 13.80 s the spoon is free of
+the table at 83.32 mm. Use `0006` at 19.90 s for the combined
+wrist trim, then `0007` through closure at 11.07 s for the load
+exclusion. The sightline to the bowl is partly blocked by the
+second arm. Add an overhead or axial insert in the next release.

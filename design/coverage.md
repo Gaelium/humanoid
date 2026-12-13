@@ -715,3 +715,15 @@ and all rigid tasks repeated after the cable change.
 
 These are [development pairs](../evidence/routes.md). Four cells per
 task on the same seed cannot measure generalization.
+
+### G5c–f · Purchase, carry and support force
+
+| Action | Best current evidence on the R2 ends | Open |
+|---|---|---|
+| Pick flat spoon | Straight handle passes M and E at both physics steps and four varied M requests | Other sizes, flat forks, release on cluttered supports and physical traction |
+| Reorient bowl | Nominal M and E pass with shallow grip and staged release | Changed rooms and proximity to limits |
+| Reorient plate | Nominal M passes, E excluded by 15 ms over the 10 N screen | Acquisition load, wide guide and slope near the surface |
+
+The [rim and handle report](../evidence/entry.md) separates the full
+motion score from the load exclusion. Empty floor, shelf, table and
+sink contacts cannot establish wet performance or physical safety.
