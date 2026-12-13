@@ -155,7 +155,7 @@ def verify(media=False, tracked=False):
     if path.exists() and included(path):
         from scripts.loaded_views import validate
         validate(json.loads(path.read_text()),all_rows,media=media)
-    for name,count in [("pinchfilm",4),("edgefilm",6),("barefilm",5),("placefilm",3),
+    for name,count in [("pinchfilm",4),("edgefilm",6),("rackfilm",5),("barefilm",5),("placefilm",3),
                        ("spreadfilm",4),("stackfilm",5)]:
         path=root/(name+".json")
         if not (path.exists() and included(path)):
@@ -193,6 +193,7 @@ def verify(media=False, tracked=False):
                          ("repeat","sumrepeat"),
                          ("shaft","rackcpu rackcuda"),
                          ("stem","stempilot"),
+                         ("wet","wetclassic wetlib wetray wetsingle wetlocal wetfine"),
                          ("unified","unifiedstick unifiedlevel unifiedbevel unifiedpad unifiedload unifiedunload unifiedsink"),
                          ("series","seriesprobe seriesrate seriesstep seriesarm seriesopen openstep seriesface"),
                          ("rack","packten packfourteen jawfree jawcurrent jawtime jawplan jawtouch jawrefine jawclock jawslow jawwork rimrate rimlight rimstep rimbound"),
@@ -252,6 +253,11 @@ def verify(media=False, tracked=False):
     if (root/"stem.csv").exists() and included(root/"stem.csv"):
         from scripts.stem_report import observations,INPUTS
         check_table("stem",observations(completed(INPUTS)))
+    if (root/"wet.csv").exists() and included(root/"wet.csv"):
+        from scripts.wet_report import results,INPUTS
+        rows,pairs=results(completed(INPUTS))
+        check_table("wet",rows)
+        check_table("wet_pairs",pairs)
     if (root/"cloth_cut.json").exists() and included(root/"cloth_cut.json"):
         from scripts.cloth_cut import verify as verify_cloth_cut
         verify_cloth_cut(json.loads((root/"cloth_cut.json").read_text()),media)

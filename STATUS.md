@@ -999,3 +999,31 @@ peak 8.035 GB, projected 10.451 GB, normal room 71.967 GB,
 soft room 91.967 GB, drive free 307.40 GB. .local 7.405 GB,
 .venv 0.456 GB, evidence 0.106 GB, Git 0.053 GB. No cleanup.
 The next 24 actuator timing motions reserve 2.051 GB.
+
+## M37f · live wash contacts · 2026-12-13 UTC
+
+[Wash force and release](evidence/wet.md). Twelve exact
+3.3.7 controls include a reversed 12.93 N contact. In 4.1.0
+the 24 paths passed 5 with multiple contacts throughout,
+zero with a global single contact and 24 when restricting
+the change to brush and plate. Reproduce with the scoped
+serial CPU model. The two 150-pose grids match the single
+contact exactly. All 24 releases showed renewed pad load, up to
+5.89 N. One was still loaded at 200 ms. The signed endpoint
+is stable to 0.010 mm but only 5/8 step comparisons agree.
+Extend sensing to withdrawal before inferring release quality.
+These remain fixture-assisted development cases. Rechecked
+the original 175 repeat, 52.10 s and the [plot](evidence/figures/wet.svg).
+
+21,560 indexed attempts. Includes a camera binding interruption
+and four lost worker attempts. The reachrack group stopped again
+at exit 143. Resume the remainder after another worker finishes.
+Keep fewer groups live. Matched actual rigid model and guided
+slide masses at 155 mm in tests. An isolated test exposed an
+omitted design on the bare bench. Restore the original 109 g
+there and test both masses on the two physics implementations.
+204 CPU and 21 isolated checks passed. Storage 8.142 GB,
+peak 8.145 GB, projected 10.508 GB, normal room 71.858 GB,
+soft room 91.858 GB, drive free 307.28 GB. .local 7.508 GB,
+.venv 0.456 GB, evidence 0.110 GB, Git 0.054 GB. No cleanup.
+Next five cloth recordings reserve 2.251 GB.

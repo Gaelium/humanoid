@@ -13,6 +13,14 @@ from robot.witness import Witness
 
 
 class TestNormals(unittest.TestCase):
+    def test_loaded_on_last_sample(self):
+        stats={}
+        x=Clearance(stats)
+        for t,f in ((0,1.),(5,.04),(6,0.),(7,.05),(8,2.)):
+            x.observe(t,[f,0.],.001)
+        self.assertEqual(stats["recontact"],dict(first_ms=5,clear_ms=None,returns=1,
+                                                  maximum_N=2.,loaded_ms=2.,last_sample_ms=8))
+
     def test_repeated_touch(self):
         stats={}
         x=Clearance(stats)

@@ -168,3 +168,12 @@ only the stem length with the associated mass and IK gives
 sleeve and tray. Repeat on another unload and both loads,
 then refine and test the approach without aids. Geometry
 and duty remain unverified on the physical arm.
+
+### Assisted wash release remains unresolved
+
+[F37c–f](../evidence/wet.md) retains both tray aids and the fixed
+brush. Local contact changes yield 24/24 path passes with no
+observed direction faults and 5/8 adjacent integration checks.
+Every first clearance is followed by new load. These are
+matched development starts. Keep handheld washing, varied
+kitchens and unassisted transfer separate and open.

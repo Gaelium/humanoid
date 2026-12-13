@@ -6,7 +6,7 @@ import mujoco as mj
 import numpy as np
 import warp as wp
 
-from .elastic import Rack,Drive,D,shaft,paired,LIMITS
+from .elastic import Rack,Drive,D,shaft,paired,LIMITS,moving_mass
 from .ledger import digest
 from .series import Reading,hub,Spec,R
 from .weave import device,timing
@@ -15,7 +15,6 @@ START=.012
 SEAT=.003
 K=30000.
 B=80.
-MASS=.109
 DURATION=2.
 
 
@@ -31,7 +30,7 @@ def builder(c):
     for k,sign in (("bl",1),("br",-1)):
         b.act.append(f'<motor name="{k}" joint="{k}" gear="0"/>')
         slides.append(f'<body><joint name="{k}" type="slide" axis="0 {sign} 0" damping="18" '
-                      f'frictionloss=".28"/><inertial mass="{MASS}" pos="0 0 0" '
+                      f'frictionloss=".28"/><inertial mass="{moving_mass(c)}" pos="0 0 0" '
                       'diaginertia=".0001 .0001 .0001"/></body>')
         b.start[k]=START
     xml=(f'<mujoco><compiler angle="radian"/><option timestep="{b.dt}" gravity="0 0 0" integrator="implicitfast"/>'
@@ -66,7 +65,7 @@ def native(c,pulse):
 
 
 @wp.kernel
-def bench(rack:Drive,dt:D,pulse:wp.array(dtype=D),samples:wp.array2d(dtype=D)):
+def bench(rack:Drive,dt:D,mass:float,pulse:wp.array(dtype=D),samples:wp.array2d(dtype=D)):
     q=D(START)
     v=float(0.)
     for j in range(pulse.shape[0]):
@@ -79,7 +78,7 @@ def bench(rack:Drive,dt:D,pulse:wp.array(dtype=D),samples:wp.array2d(dtype=D)):
         samples[j,3]=D(R)*rack.state[0,1]
         samples[j,4]=f
         force=shaft(rack,0,j,dt,q,D(v),pulse[j])
-        common,opening=paired(rack,0,float(dt),MASS,0.,2.*v,wp.vec3(),wp.vec3(),float(force+f))
+        common,opening=paired(rack,0,float(dt),mass,0.,2.*v,wp.vec3(),wp.vec3(),float(force+f))
         v=opening
         q+=dt*D(v)
 
@@ -121,7 +120,7 @@ def solve(c,row,capture=None):
         rack=Rack(c,coords,np.zeros((2,3)),np.zeros(2))
         values=wp.array(pulse,dtype=D)
         trace=wp.zeros((len(pulse),5),dtype=D)
-        args=[rack.data,c["dt"],values,trace]
+        args=[rack.data,c["dt"],rack.mass,values,trace]
         wp.launch(bench,1,inputs=args)
         wp.synchronize_device()
         rack.reset()

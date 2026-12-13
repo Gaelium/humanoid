@@ -651,3 +651,15 @@ through lift and release. Mark guided motion, simulation, selected
 starts, motor, jaw gap and lift timing on all frames. Future
 shots should include the closest failed neighbor to a working
 inset. A zero drift reading with no acquired patch stays blank.
+
+#### F37c–f · watch the contact after release
+
+Use the [six panels](../evidence/figures/wet.svg) alongside
+F37e's original assisted simulated wash. At 14.25 s label
+the solver and distinguish current brush force and peak so
+far. At 52.10 s transition to the force table. Narration
+suggestion — “The first light reading looks like release.
+On the next few samples the dish can push back again.”
+Mark the triangle in case 173 at the boundary of observation.
+A 20 fps recording cannot resolve a 0.25 ms contact. Still
+need fresh captures from the scoped solver through withdrawal.

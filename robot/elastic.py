@@ -156,6 +156,13 @@ LIMITS={"jaw_speed":("speed_mm_s",1000*TARGET),"slider_speed":("slider_mm_s",100
         "rotor_stop":("outside",0.),"float_stop":("float_mm",3.)}
 
 
+def moving_mass(c):
+    # The standalone bench without a robot uses the original 24 mm stem.
+    from .machine import DESIGNS
+    from .package import slide_mass
+    return slide_mass(DESIGNS[c.get("design","packed")])
+
+
 class Rack:
     def __init__(self,c,initial,support,yaw):
         self.data=d=Drive()
@@ -165,10 +172,8 @@ class Rack:
         self.initial=np.zeros((count,5))
         self.mass=c.get("mass",.109)
         if active:
-            from .machine import DESIGNS
-            from .package import slide_mass
-            self.mass=slide_mass(DESIGNS[c["design"]])
-            if c.get("reflected_kg",0.) or abs(c.get("mass",self.mass)-self.mass)>1.e-12:
+            self.mass=moving_mass(c)
+            if c.get("reflected_kg",0.) or not np.isclose(c.get("mass",self.mass),self.mass,rtol=0.,atol=1.e-12):
                 raise ValueError("Series transmission requires the mass of the configured slides")
             dt=c["dt"]
             d.every=round(.001/dt)

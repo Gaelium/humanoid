@@ -637,3 +637,16 @@ prior outcomes and the logged point pair is recomputed in
 the guide frame. Keep the 14 interrupted attempts outside
 the matched table. F37e records stempilot 0 and 1, respectively
 at 69.65 and 69.40 s. The footage is still in production.
+
+### F37c, F37d and F37f · wash contact model
+
+[Report](wet.md), [figure](figures/wet.svg), [92 full-path
+attempts including early stops](wet.csv), [eight refinements](wet_pairs.csv).
+Rebuild via `python -m scripts.wet_report`. Match 12 previous
+paths in wetclassic. Wetlib 0–7 and wetray 8–23 form one set.
+Use railrim 0–3 and raillocal 0–1 as the two 150-pose controls.
+Wetsingle 0–23 and wetlocal 0–23 compare global with local
+suppression of extra contacts. Wetfine 0–7 retest wetlocal
+0–3 at two higher rates. Five interruptions remain outside
+the tables. Retain F37e 14.25 s and 52.10 s as an illustration
+of the original behavior only. No film of the rail change yet.

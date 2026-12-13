@@ -605,3 +605,21 @@ passing reach the full-width contact remains preferable on
 rim slip alone. The next matrix tests whether that advantage
 survives other objects and directions. Do not interpret this
 numerical bound as manufacturing precision.
+
+### Where the brush contact changes the wash verdict
+
+On the assisted disc, the multi-contact solver at 4.1.0
+produced 39,742 oblique brush contacts over 24 paths with
+a minimum direction cosine of 0.570. Restricting the change
+to two brush pairs preserved plate retention and removed
+all observed direction flags. The global change lost every
+plate grasp. In the scoped condition all 24 met the existing
+criteria, yet every first unloading was followed by a later
+contact. Endpoint shift stayed below 0.01 mm while release
+timing failed three of eight adjacent refinements. All eight
+comparisons used signed endpoints. Retest sustained
+separation and measured compliance before drawing conclusions
+about safe release. No soil, water or handheld implement was
+modeled.
+
+[F37c, d, f tables and plot](../evidence/wet.md).

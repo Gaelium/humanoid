@@ -101,3 +101,20 @@ fronto-parallel target at 1000 mm across the test image.
 Depth, noise and dropout remain the only observation input.
 Retain the established CPU baseline and test each version
 against the same contacts before selecting one.
+
+### Brush directions and first clearance
+
+The [paired contact test](../evidence/wet.md) kept the native
+multiple contacts between pad and dish. A scoped single brush
+contact on each rail gave 24/24 at 4 kHz, compared with 5/24
+original paths on the same 4.1.0 build and 0/24 with global
+single contact. Confirm the actual pair dispatch when using
+this CPU model. Other runtimes need their own check.
+
+Treat the first 0.05 N crossing as an unloaded sample only.
+In every scoped case both pads fell below that threshold and
+at least one regained it. In case 173 the force reached 5.07 N
+again and one side was loaded at the last observation. Extend
+the force and clearance logs through withdrawal. Cross-check
+actual separation using opposing load cells and calibrated
+gaps before assigning a physical meaning to chatter.

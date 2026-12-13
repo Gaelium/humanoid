@@ -112,6 +112,12 @@ class ForceTests(unittest.TestCase):
             self.assertEqual(len(data["position_mm"]),200)
             self.assertEqual(compare(data,data,0.),[])
             self.assertEqual(compare(data,dict(data,last_ms=None),1.),["last_ms","position"])
+        extended={}
+        solve(dict(c,design="packed155"),extended)
+        self.assertNotEqual(row["assets_sha256"],extended["assets_sha256"])
+        self.assertEqual(extended["events"],[])
+        for tag in ("native","warp"):
+            self.assertNotEqual(m[tag]["slide_peak"],extended["metrics"][tag]["slide_peak"])
 
     def test_fixed_workload(self):
         import warp as wp
