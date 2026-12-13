@@ -10213,3 +10213,22 @@ Run `FLEX_NATIVE_25=1 python -m unittest discover -s tests -p test_laundry_conta
 for the 340-vertex check. The routine test uses a smaller pile.
 Restore at step 60 and compare step 100 to an uninterrupted trajectory.
 The native checkpoint reserve includes two 30 MB copies per solver.
+
+#### Time limit of the coarse check
+
+The updated full-size 25 mm restart test matched in 159.795 s for
+100 steps plus the last 40 repeated on the shared laptop. The direct
+solver cannot finish a 71,720-step contact trial at this rate within
+an ordinary development day. Use sparse conjugate gradients for the
+two corrected pile trials. A short free-settling check hit 35 and 200
+iterations under these caps. At a cap of 800, the peak over 150 steps
+was 376 and the elapsed time was 8.97 s. Keep the same 10⁻⁹ tolerance.
+Record actual step counts, observed maximum iterations across all
+integration steps and any cap hits as a numerical exclusion. Retain
+the default Newton solver for the other four. These are model checks.
+Do not compare speed without reporting the different solver, size,
+contacts and clock. Check the 25 mm restart under both solvers.
+
+The same full-size check with CG passed in 13.550 s. To run Newton
+again prepend `FLEX_METHOD=Newton` to the full-size check. The cap
+test applies to both methods on every native step.

@@ -220,6 +220,10 @@ def solve(c,row,capture=None):
         guides.before()
         wrist.drive.update(i)
         mj.mj_step(m,v)
+        iterations=int(max(v.solver_niter))
+        task.iterations=max(task.iterations,iterations)
+        if iterations>=m.opt.iterations:
+            mon.events.setdefault("iteration_cap",round(t,6))
         wrist.sample()
         guides.observe(t)
         if checkpoint and (i+1)%400==0 and i+1<steps and not any(v.warning.number):
@@ -239,6 +243,7 @@ def solve(c,row,capture=None):
     if getattr(servo,"stale",False):
         mon.flag("timeout",True)
     extra=task.finish()
+    extra.update(native_solver=mj.mjtSolver(m.opt.solver).name,max_iterations=m.opt.iterations)
     metrics.update(final_sha256=home.state_hash(v))
     wrist.finish(metrics,mon)
     mon.finish(row,metrics)
@@ -246,5 +251,5 @@ def solve(c,row,capture=None):
     row["performance"]=dict(steps_s=steps/wall,wall_s=wall,sim_s_per_s=p.duration/wall)
     if checkpoint:
         row["performance"]["checkpoint"]=checkpoint.report()
-    if set(row["events"])&{"strain","penetration"}:
+    if set(row["events"])&{"strain","penetration","iteration_cap"}:
         row["cause"]="simulation"

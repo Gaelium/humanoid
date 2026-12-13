@@ -160,6 +160,8 @@ def build(c,z,p):
     # condim=4 support can create history-dependent torsion rows in the
     # sparse element Jacobian. Retain both sliding directions and friction.
     xml=xml.replace('condim="4"','condim="3"')
+    if c["task"]=="pile" and c.get("pile_solver","CG")=="CG":
+        xml=xml.replace('iterations="35"', 'solver="CG" iterations="800"')
     m,v,xml=b.create(xml)
     assert not np.any(m.geom_condim>3)
     assert m.nflex==len(articles)

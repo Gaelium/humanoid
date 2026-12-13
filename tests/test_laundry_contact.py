@@ -54,7 +54,7 @@ class ClothContact(unittest.TestCase):
         pitch=.025 if os.environ.get("FLEX_NATIVE_25")=="1" else .090
 
         def segment(path,stop):
-            c=dict(expand(coupling())[4],pitch=pitch)
+            c=dict(expand(coupling())[4],pitch=pitch,pile_solver=os.environ.get("FLEX_METHOD","CG"))
             z,p,_=lc.room.prepare(c)
             b,m,v,xml=lc.room.build(c,z,p)
             servo=lc.instruments.loop(b,m,v,z)
