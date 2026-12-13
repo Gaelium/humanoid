@@ -1,0 +1,81 @@
+{
+  "patterns": [
+    {
+      "dpi": 600,
+      "n": 1200,
+      "pixels_sha256": "ae21aee62b734f209e76d42469f9f2efe33af00ce6e4973bed34cc6ac0570bb1"
+    },
+    {
+      "dpi": 600,
+      "n": 1200,
+      "pixels_sha256": "ae21aee62b734f209e76d42469f9f2efe33af00ce6e4973bed34cc6ac0570bb1"
+    },
+    {
+      "dpi": 1200,
+      "n": 2400,
+      "pixels_sha256": "08bcfcc8930feb54cbe9c7accb4f461681dfa83836811ad2dbc2b5771b4ad9e2"
+    },
+    {
+      "dpi": 1200,
+      "n": 2400,
+      "pixels_sha256": "08bcfcc8930feb54cbe9c7accb4f461681dfa83836811ad2dbc2b5771b4ad9e2"
+    }
+  ],
+  "files": [
+    {
+      "path": ".local/fit/boards/print-check.pdf",
+      "sha256": "51a632c52259d22532cfb092379a8159cee6ea306fd32fdc683ae7b1868dfb71",
+      "bytes": 144657
+    },
+    {
+      "path": ".local/fit/boards/ring-600.png",
+      "sha256": "e2d9cc35d5ce85a6de3521ad91a5b35f7c6e3b2254b9d633a26cd9c4b64cf993",
+      "bytes": 22992
+    },
+    {
+      "path": ".local/fit/boards/ring-1200.png",
+      "sha256": "b449768d336022a2b9f43abef492cc33c54ef3bf891371d23ba1aa0c073332b2",
+      "bytes": 59016
+    },
+    {
+      "path": ".local/fit/boards/opposed.step",
+      "sha256": "1d35f1bc2fa878d06f8446ba8295bd3c7072b4cc014375c3c88dcf2ccf8da580",
+      "bytes": 12228887
+    },
+    {
+      "path": ".local/fit/optical/shoulder.step",
+      "sha256": "ba538fd5182d6a670631ab57898cddcf4ce0a2005ec7f7ea03644fb8ecb769f2",
+      "bytes": 42440
+    },
+    {
+      "path": ".local/fit/optical/shoulder.stl",
+      "sha256": "57182a6cd8459d6fd0825c46bce913f9bf289fcf7f35b575276172250807568a",
+      "bytes": 492884
+    },
+    {
+      "path": "hardware/cad/readers.md",
+      "sha256": "e680f86ee2b115fc357e28710a13cb1ec6a2cda34b5827de93b5d123dbd6ad2b",
+      "bytes": 4228
+    },
+    {
+      "path": "evidence/opposed.md",
+      "sha256": "851bfc071fcfa372da5615ef18f7a181c2d10d3565435cac1f14b96347839500",
+      "bytes": 6774
+    },
+    {
+      "path": "evidence/figures/opposed.svg",
+      "sha256": "79b603e286c1e42f66a9eea5df2322c2be76088f5b96b62b7fcccc40e3505b70",
+      "bytes": 171459
+    },
+    {
+      "path": ".local/fit/boards/reader-fit.zip",
+      "sha256": "877b21a0314d3e3d309757deb2bbc05ee9949d9d8d050ab9192cfd2179fa837e",
+      "bytes": 2345495
+    }
+  ],
+  "source": {
+    "scripts/print_cards.py": "954d57e992ce3652b1dc32841ed860d6bf754605817cb759d5be39393ec0d435",
+    "scripts/track_pattern.py": "6618d3fd17291fc8dcd2c84706e64fa4da825a3e730d538ecd07ae65e30227dd",
+    "scripts/opposed_model.py": "a498ba059ae4f524aeb6b9987f3b90cd59308ea53f0f15b8b668c8235f754e28"
+  }
+}

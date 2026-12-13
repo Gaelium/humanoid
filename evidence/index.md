@@ -1330,3 +1330,9 @@ revised fits](../hardware/cad/readers.md) with
 [runouts](optical_sweep.csv), [wrap control](optical_wrap.csv),
 [bounds](optical_budget.csv), [analysis](../scripts/opposed_model.py)
 and [cost](../hardware/readout.md). No measured optical data.
+
+[Wide-end acquisition](widecloth.md) links 17 new GPU
+runs, nine controls, 34 comparisons and 102 tagged sets.
+[Printed targets](read_pattern.md) gives all 60 optical
+conditions, phase traces, fitted response, source hashes
+and the independent render check.

@@ -558,3 +558,10 @@ are independent of task performance. The proposed
 readout lacks measured contrast, timing and load
 calibration. [Budget](../hardware/readout.md) remains
 above target before prototype instrumentation.
+
+F36w supports retaining the 64 mm end in single-hand
+simulation. All seven cloth mesh comparisons fail agreement.
+Two initially registered free layers stay an assisted
+initial condition for separation. F41d adds a digital
+readout pattern test only. Independent tab drift, loss of
+a channel and printed contrast remain open engineering risks.

@@ -912,3 +912,13 @@ meet the development score. Starting with two flat pieces
 avoids the next lift of an already folded item. Keep
 that acquisition, sheet separation and control under load
 as open requirements.
+
+### F36w · keep two end widths in the comparison
+
+[All 17 tests](../evidence/widecloth.md) passed the
+flat pickup screen with the 64 mm ends. At one start the
+speed increases by 10.53 mm/s from widening and is only
+0.42 mm/s below reserve. Mesh refinement changes which
+cloth sites make contact in spite of matched starts.
+Do not compensate by raising clamp force. Check paired
+hands and real contact print width before locking the end.

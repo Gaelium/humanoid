@@ -2145,3 +2145,26 @@ room 68.449 and 88.449 GB. Drive free 303.752 GB.
 .local 10.569 GB, .venv 0.456 GB, evidence 0.370 GB
 and Git 0.121 GB. No cleanup. The 48 F40c transfers
 reserve 0.052 GB. Allow 0.080 GB for F41d.
+
+## 2026-12-13 UTC · F36w and F41d
+
+[64 mm pickup](evidence/widecloth.md) at the table
+passes 17/17 on the RTX 4070. Four of four pin-friction
+comparisons agree. Zero of seven mesh pairs agree.
+Keep both end widths, do not claim convergence and
+continue the paired hand tests. Mean device use 95.0%,
+peak 69 °C and process peak 360 MiB. [Reader targets](evidence/read_pattern.md)
+retain the 1,200 dpi hypothesis. A 25 µm one-tab shift
+fails and a lost channel can keep plausible amplitude.
+No powered assembly. Test redundancy and common mounting
+next. Two byte-identical local kit builds with a PDF
+viewer raster discrepancy retained.
+
+37,497 indexed attempts. 403 native and 36 isolated
+CPU tests passed. Actual and peak 11.633 GB, projected
+13.846 GB. Normal and soft room 68.367 and 88.367 GB.
+Free 303.666 GB. Local assets 10.646 GB, .venv 0.456 GB,
+evidence 0.375 GB and Git 0.122 GB. No cleanup.
+Reserve 0.113 GB for 117 switch and 288 floor-tool
+tests, 2.170 GB for three GPU captures. Finish F40
+before reducing plate grip load or trimming the cover.

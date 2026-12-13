@@ -1315,3 +1315,16 @@ overhang show the roles of indexing and mount geometry.
 Keep numerical samples distinct from general worst-case
 bounds. Treat the short timing allowance, sealing
 problem and extra sensing cost as unresolved.
+
+#### Material identity and sensor placement
+
+[Width controls](../evidence/widecloth.md) distinguish
+physical geometry from refinement of both object and
+contact discretization. At one opening the common
+pressure spacing recovers no common tagged sites.
+All eight changes from ideal spring to pin remain within
+the comparison bounds. [Printed sensing](../evidence/read_pattern.md)
+likewise separates ideal kinematics, sampled target and
+file fidelity from measured performance. Disclose the
+one-tab and obscured-channel falsifiers alongside the
+nominal 1,200 dpi cases.

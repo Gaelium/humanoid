@@ -380,3 +380,17 @@ in both directions separately. The estimate cannot
 replace passive containment or a direct normal-load
 measurement. No robot controller is using this sensor.
 [Full cost impact](../hardware/readout.md) is adverse.
+
+### F41d · provisional target selection
+
+[The printed pattern screen](../evidence/read_pattern.md)
+rejects simple stripes and the 600 dpi halftone. A
+1,200 dpi screen survives nine nominal and decenter
+settings under assumed optics, but fails three shifted
+board tests. Keep the tabs mechanically linked where
+possible, calibrate only after assembly, test drift and
+check each channel. Combined amplitude accepts most
+samples of a simulated obscured reader. Never rely on
+a paper target for load limiting. The [passive kit
+generator](../scripts/print_cards.py) is for visual
+registration checks only.

@@ -440,6 +440,26 @@ def verify(media=False, tracked=False):
         from scripts import opposed_report
         for name,rows in zip(opposed_report.TABLES,opposed_report.results(),strict=True):
             check_table(name,rows)
+    if (root/"widecloth.csv").exists() and included(root/"widecloth.csv"):
+        from scripts import wide_report
+        observed=completed(wide_report.INPUTS)
+        for key,rows in zip(wide_report.TABLES,wide_report.results(observed),strict=True):
+            check_table(key,rows)
+        assert (root/"widecloth.md").read_text()==wide_report.report(observed)
+    if (root/"reader_cards.json").exists() and included(root/"reader_cards.json"):
+        from scripts import print_cards,print_report
+        kit=json.loads(print_cards.DATA.read_text())
+        print_cards.verify(kit,local=media)
+        assert all(included(ROOT/name) for name in kit["source"])
+        tables=print_report.track.results()
+        print_report.verify(tables)
+        for key,rows in zip(print_report.TABLES,tables,strict=True):
+            check_table(key,rows)
+        assert included(print_report.RASTER)
+        view=json.loads(print_report.RASTER.read_text())
+        assert view["pdf_sha256"]==kit["files"][0]["sha256"]
+        assert view["pixels"]==1200**2 and 0<view["changed_class"]<=view["changed"]<=view["pixels"]
+        assert 0<view["max_change"]<=255 and view["renderer"]=="pdftoppm version 22.02.0"
     if (root/"stackmotor.json").exists() and included(root/"stackmotor.json"):
         from scripts import stack_records
         shots=completed(stack_records.INPUTS)

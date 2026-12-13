@@ -2029,3 +2029,12 @@ from hypothetical samples, its error over a full
 turn and an obscured channel that still produces
 a phase. Label the simulated intensity assumption
 and the outstanding near-infrared measurement.
+
+F36w use [the paired points](../evidence/figures/widecloth.svg)
+with pressure spacing fixed and no overlapping tagged
+left contacts in the 36 mm single layer comparison.
+F41d magnify the [two simulated traces](../evidence/figures/read_pattern.svg),
+then show the physical scale marks on the local card.
+Call out 620 of 720 angles above threshold with one
+reader obscured. Caption both as simulated, leave
+physical shots pending.

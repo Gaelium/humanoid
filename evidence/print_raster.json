@@ -1,0 +1,25 @@
+{
+  "pdf_sha256": "51a632c52259d22532cfb092379a8159cee6ea306fd32fdc683ae7b1868dfb71",
+  "renderer": "pdftoppm version 22.02.0",
+  "command": [
+    "pdftoppm",
+    "-f",
+    "1",
+    "-singlefile",
+    "-gray",
+    "-r",
+    "600",
+    "-x",
+    "450",
+    "-y",
+    "1350",
+    "-W",
+    "1200",
+    "-H",
+    "1200"
+  ],
+  "pixels": 1440000,
+  "changed": 178397,
+  "changed_class": 69772,
+  "max_change": 249
+}
