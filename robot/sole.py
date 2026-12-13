@@ -2,6 +2,7 @@
 from typing import Any
 import warp as wp
 from . import reduction
+from . import face_check
 
 from .traction import friction
 from .penetration import depth
@@ -156,7 +157,7 @@ def crosses_drum(a:wp.vec3,b:wp.vec3,c:wp.vec3,h:wp.vec3):
 def scan(x:wp.array(dtype=wp.vec3d),faces:wp.array(dtype=wp.vec3i),
          center:wp.array(dtype=wp.vec3d),half:wp.array(dtype=wp.vec3),
          shape:wp.array(dtype=int),angles:wp.array(dtype=wp.vec2),bound:wp.array(dtype=wp.vec3),
-         limit:float,high:wp.array(dtype=float),heel:float):
+         limit:float,high:wp.array(dtype=float),heel:float,trace:face_check.Buffer):
     i,k=wp.tid()
     t=faces[i]
     a=wp.vec3(x[t[0]]-center[k])
@@ -168,14 +169,15 @@ def scan(x:wp.array(dtype=wp.vec3d),faces:wp.array(dtype=wp.vec3i),
         u=about_y(about_z(a,-tilt[0]),-tilt[1])
         v=about_y(about_z(b,-tilt[0]),-tilt[1])
         w=about_y(about_z(c,-tilt[0]),-tilt[1])
+        entered=bool(False)
         if shape[k]==0:
             inset=depth(u,v,w,half[k])
             wp.atomic_max(high,2,inset)
             if inset>limit:
-                high[3]=1.
+                entered=True
         elif shape[k]==1:
             if crosses_drum(u,v,w,half[k]-wp.vec3(limit)):
-                high[3]=1.
+                entered=True
         else:
             # Erosion by limit leaves a shorter rectangular part, joined to
             # a coaxial semicircle of the reduced radius. No seam is skipped.
@@ -183,21 +185,24 @@ def scan(x:wp.array(dtype=wp.vec3d),faces:wp.array(dtype=wp.vec3i),
             if shape[k]==3:
                 root=wp.vec3(0.,0.,heel)
                 if depth(u-root,v-root,w-root,h-root)>limit:
-                    high[3]=1.
+                    entered=True
                 # Test the common interior including the re-entrant corner.
                 # Conservatively include the tiny rounded erosion at the seam.
                 inner=wp.vec3(h[0]-limit,SLIM,h[2]-heel-limit*.5)
                 mid=root+wp.vec3(0.,0.,limit*.5)
                 if depth(u-mid,v-mid,w-mid,inner)>0.:
-                    high[3]=1.
+                    entered=True
                 h=wp.vec3(h[0],SLIM,h[2])
             nose=wp.vec3(0.,0.,h[0]-h[2])
             shift=wp.vec3(0.,0.,.5*(h[0]-limit))
             stem=wp.vec3(h[0]-limit,h[1]-limit,h[2]-.5*(h[0]+limit))
             if depth(u-shift,v-shift,w-shift,stem)>0.:
-                high[3]=1.
+                entered=True
             elif crosses_drum(u-nose,v-nose,w-nose,h-wp.vec3(limit)):
-                high[3]=1.
+                entered=True
+        if entered:
+            high[3]=1.
+            face_check.store(trace,i,k,u,v,w)
 
 
 @wp.kernel
@@ -210,7 +215,7 @@ def press(clock:wp.array(dtype=int),x:wp.array(dtype=wp.vec3d),v:wp.array(dtype=
           stiff:float,rho:float,zeta:float,dt:float,slip:wp.array2d(dtype=wp.vec3),
           force:wp.array(dtype=Any),moment:wp.array(dtype=Any),signal:wp.array2d(dtype=Any),
           high:wp.array(dtype=float),log:wp.array2d(dtype=Any),follow:wp.array2d(dtype=float),heel:float,
-          fault:wp.array(dtype=float),phase_delay:float):
+          fault:wp.array(dtype=float),phase_delay:float,trace:face_check.Buffer):
     i,k=wp.tid()
     a=ids[i][0]
     b=ids[i][1]
@@ -246,6 +251,8 @@ def press(clock:wp.array(dtype=int),x:wp.array(dtype=wp.vec3d),v:wp.array(dtype=
             reduction.add(moment,k,-(wp.cross(p,load)),fault)
             reduction.level(signal,clock[0],k+(a//n)*center.shape[0],wp.length(load))
             wp.atomic_max(high,0,radius-d)
+            if trace.first.shape[0]>0 and radius-d>radius+.0005:
+                wp.atomic_min(trace.deep,k,clock[0])
             fn=wp.max(0.,wp.dot(outward,load))
             wp.atomic_max(high,1,fn/area[i])
             # Load-weighted material speed in the moving surface frame.

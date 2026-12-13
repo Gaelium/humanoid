@@ -250,6 +250,7 @@ class ForceTests(unittest.TestCase):
     def test_cylinder_clipping(self):
         import warp as wp
         from robot.sole import scan
+        from robot import face_check
         with wp.ScopedDevice("cpu"):
             z=wp.zeros(1,dtype=wp.vec3d)
             box=wp.array([[1.,1.,1.]],dtype=wp.vec3)
@@ -267,12 +268,22 @@ class ForceTests(unittest.TestCase):
                     ([[-2,1.1,-2],[2,1.1,-2],[0,1.1,2]],0.)]:
                 x=wp.array(p,dtype=wp.vec3d)
                 hi.zero_()
-                wp.launch(scan,(1,1),inputs=[x,faces,z,box,shape,angle,box,.0005,hi,.009])
+                trace=face_check.allocate(1,1)
+                wp.launch(scan,(1,1),inputs=[x,faces,z,box,shape,angle,box,.0005,hi,.009,trace])
                 self.assertEqual(hi.numpy()[3],target,p)
+                self.assertEqual(trace.first.numpy()[0,0],int(target))
+                if target:
+                    np.testing.assert_allclose(trace.triangle.numpy()[0,0],p,atol=1.e-6)
+                    trace.step.fill_(8)
+                    wp.launch(scan,(1,1),inputs=[x,faces,z,box,shape,angle,box,.0005,hi,.009,trace])
+                    self.assertEqual(trace.first.numpy()[0,0],1)
+                    face_check.reset(trace)
+                    self.assertEqual(trace.first.numpy()[0,0],0)
 
     def test_stepped_clearance(self):
         import warp as wp
         from robot.sole import scan
+        from robot import face_check
         with wp.ScopedDevice("cpu"):
             center=wp.zeros(1,dtype=wp.vec3d)
             h=wp.array([[.008,.052,.029]],dtype=wp.vec3)
@@ -284,7 +295,7 @@ class ForceTests(unittest.TestCase):
                              (.040,-.014,0.),(.040,-.009,1.),(.051,0.,1.),(.054,.002,0.)]:
                 p=wp.array([[-.010,y,z],[.010,y,z],[.011,y+.0001,z+.0001]],dtype=wp.vec3d)
                 hi.zero_()
-                wp.launch(scan,(1,1),inputs=[p,faces,center,h,shape,angle,h,.0005,hi,.009])
+                wp.launch(scan,(1,1),inputs=[p,faces,center,h,shape,angle,h,.0005,hi,.009,face_check.allocate()])
                 self.assertEqual(hi.numpy()[3],flag,(y,z))
 
     def test_reaction_and_jaw_gaps(self):

@@ -601,3 +601,12 @@ Narrate “The slides agree within about a tenth of a millimeter.
 How much current would the motor actually draw?” Keep the
 two torque markers on screen. A guarded bench view will need
 the load, motor angle and slide position on one clock.
+
+### F35b · a surface that the forces missed
+
+Show the first saved triangle in the local jaw frame and
+the pressure samples on that same face. Zoom in on the
+0.5 mm contour. Identify the source, jaw, time and local
+length scale. Label it as a diagnostic reconstruction with
+the neighboring sheet omitted. Pair the state hash check
+with the earlier full trajectory before any inference.

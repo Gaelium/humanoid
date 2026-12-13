@@ -4496,3 +4496,37 @@ grip ratio, slip, spring effort, speed, wrist duty, tip
 margin and times across these matched contexts. Keep
 interrupted attempts and all early aborts. Refine before
 accepting the changed mass or choosing hardware.
+
+### F35b · 2026-12-13 UTC · triangle or pressure sample
+
+On start 4 the recorded maximum indentation is 1.72 mm,
+below the 2 mm sample threshold, yet the combined gate fired.
+For each of the four fixed F35a starts keep the same 0.5 mm
+eroded-volume test at every step. Save the first violating
+triangle at each tip in the fingertip frame, with time, ID
+and face count. Break simultaneous ties by lowest triangle
+index. Separately observe the first quadrature penetration
+beyond thickness radius plus 0.5 mm. Keep the original flag.
+Check the recovered triangle on the CPU. Compute the maximum
+inward distance on that face over barycentric coordinates.
+Use a feasible point and an enclosing set of tangent planes
+to bracket it within 0.000011 mm in the recorded local frame.
+At the threshold label any ambiguous classification as such.
+Compare the maximum at the actual triangle quadrature sites.
+A face crossing with no corresponding sample demonstrates
+a spatial coverage limitation, even on a plausible render.
+
+Register four instrumented repeats (sumrepeat 1, 3, 5, 7),
+then the same with neighbor search every two steps instead
+of five, then order 4 at that search rate and finally a
+5 mm mesh at order 2, 96 kHz, refit two. The last comparison
+jointly changes the time step and mesh and keeps nominal
+pressure sample spacing at 2.5 mm. All 16 use signed reduction.
+Require exact hashes, prior scores after removing only the
+new fields and identical flags on the four repeats. Plot
+drift, crossing count and first-event intrusion bracket,
+contact sample maximum, pressure and travel between refits.
+Preserve the previous numerical, speed and task limits.
+The independent calculation checks the recorded local inputs,
+without extending precision to the physical surface.
+Continue past a failed pickup and retain numerical stops.

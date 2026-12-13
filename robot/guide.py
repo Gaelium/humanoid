@@ -2,7 +2,7 @@
 import numpy as np
 from typing import Any
 import warp as wp
-from . import reduction, elastic
+from . import reduction, elastic, face_check
 from .shell import Operator
 from .sole import press,scan,about_z
 from .quadrature import samples
@@ -141,6 +141,12 @@ class Guided(Operator):
         self.n=n
         self.tips=tips(c) if claws is None else claws
         count=len(self.tips)
+        if c.get("face_trace"):
+            if any(t.body not in ("round","roller") for t in self.tips):
+                raise ValueError("First crossings are restricted to convex rounded ends")
+            self.trace=face_check.allocate(len(s.faces),count)
+        else:
+            self.trace=face_check.allocate()
         if yaw is None:
             yaw=np.zeros(count)
         if count%2 or len(yaw)!=count or not np.allclose(yaw[::2],yaw[1::2]):
@@ -196,6 +202,7 @@ class Guided(Operator):
         self.follow=wp.zeros((len(ids),count),dtype=float)
 
     def reset(self,s):
+        face_check.reset(self.trace)
         self.rack.reset()
         self.center.assign(self.initial)
         for x in (self.vel,self.spin,self.rotation,self.force,self.moment,self.peak,self.high,self.signals,self.slip,self.log,self.follow,self.journal,self.energy):
@@ -203,12 +210,13 @@ class Guided(Operator):
 
     def before(self,s,i):
         c=self.c
+        self.trace.step=s.clock
         wp.launch(scan,(len(s.faces),len(self.tips)),inputs=[s.x,s.faces,self.center,self.half,
-                  self.shape,self.angle,self.bound,.0005,self.high,self.heel])
+                  self.shape,self.angle,self.bound,.0005,self.high,self.heel,self.trace])
         wp.launch(press,(len(self.ids),len(self.tips)),inputs=[s.clock,s.x,s.v,s.force,self.n,self.ids,self.weights,
                   self.area,self.center,self.vel,self.spin,self.half,self.shape,self.angle,self.bound,self.mu,
                   c["radius"],c.get("rubber",c["stiffness"]),c["density"],c["damping"],s.dt,self.slip,
-                  self.force,self.moment,self.signals,self.high,self.log,self.follow,self.heel,s.high,self.phase_delay])
+                  self.force,self.moment,self.signals,self.high,self.log,self.follow,self.heel,s.high,self.phase_delay,self.trace])
 
     def after(self,s,i):
         wp.launch(advance,len(self.tips)//2,inputs=[s.clock,s.dt,self.refs,self.rates,self.effort,self.center,
@@ -238,6 +246,10 @@ class Guided(Operator):
         peak=self.peak.numpy()
         if high[3] or high[0]>self.c["radius"]+.0005:
             events.append("face_into_hand")
+        if self.c.get("face_trace"):
+            checks=face_check.results(self.trace,self.tips,s.dt,self.c.get("order",2))
+            m.update(crossings=checks)
+            assert bool(high[3])==any(c["faces"]>0 for c in checks)
         if high[4]>self.c.get("stop",.0005)+.0005 or high[5]>.0005:
             events.append("rigid_overlap")
         if peak[10] or not np.isfinite(high).all():
