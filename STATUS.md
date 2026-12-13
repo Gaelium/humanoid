@@ -1802,3 +1802,24 @@ room 69.555 GB, soft room 89.555 GB. Drive free 304.888 GB.
 .local 9.617 GB, .venv 0.456 GB, evidence 0.268 GB, Git
 0.077 GB. No cleanup. Reserve 2.058 GB for the 256 friction
 comparisons and 0.051 GB for the resumed 16 switch starts.
+
+## 2026-12-13 UTC · passive gap compensation
+
+[F39q](evidence/pinmatch.md) has 576/576 passes when the
+early pin has the larger gap and the late pin the smaller
+gap. Reversing the assignment caused 45 misses. Reuse
+384 results without re-counting. All 66 exact observation
+controls matched. The two end gaps assume exact fitting.
+Next check ±5 µm achieved errors independently on both
+tracks and keep the friction alternatives separate.
+
+30,301 indexed attempts. Added 1,410 stop records. Reviewed
+the paired plot. 346 CPU and 34 isolated tests passed.
+All four pin law tests passed after adding the independent
+grid. Actual 10.462 GB, peak 10.464 GB, projected 14.784 GB,
+normal room 69.538 GB, soft room 89.538 GB. Drive free
+304.868 GB. .local 9.627 GB, .venv 0.456 GB, evidence
+0.274 GB, Git 0.078 GB. No cleanup. Reserve 0.112 GB for
+the 2,048 signed trials. The next 13 CUDA runs reserve
+2.051 GB. Two interrupted CPU and GPU studies have resumed
+at the first incomplete cases.

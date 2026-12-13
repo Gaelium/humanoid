@@ -721,3 +721,17 @@ force, including lost cloth. Keep these as controls. A
 smooth shape alone cannot establish retention through a fold.
 Use the measured pressure sampling discrepancy in F36u
 and the stability check in F35e before selecting hardware.
+
+### F39q · fit the seat to the pin
+
+Give the earlier pin a longer empty approach and the later pin
+a shorter one. The [signed check](../evidence/pinmatch.md)
+reduces 45 misses to zero on 576 pairs. This uses a radial
+seat clearance of 0 or 45 µm on each assembly. Direct pin
+contact and onset of spring load are separate positions.
+Keeping the original 100 µm slide scale and Early command
+leaves 0.091 N least room. Each of four scale and inverse
+combinations passes all 144 tested movements at this fit.
+Check a finite seat allowance and independent coil errors
+before seeking a tolerance quote. Retain a separate physical
+check for breakaway friction and impact.

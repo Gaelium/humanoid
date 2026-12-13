@@ -1714,3 +1714,11 @@ Distinguish a 5 or 40 µm seat target from the late or
 early shoulder that chooses it. Plot the four load bands
 across all eight independent error signs. Keep the ±5 µm
 fit requirement visible beside the passive test strip.
+
+### F39q · clearance result
+
+In the [paired figure](../evidence/figures/pinmatch.svg)
+each interval covers 96 starts. Show both sides. The low
+side also has two failures with the adverse assignment.
+Both clear when the seat gap pairing reverses. Add the
+correlated error assumption before the F39t section.

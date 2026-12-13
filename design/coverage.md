@@ -461,3 +461,8 @@ unassisted spreading attempts. Four pass, three stop on
 high speed and three miss the drop gate. No tip and drop
 pair passes both denser grids. These are locked drums and
 rounded pads. Powered gathering remains a separate result.
+
+[F39q](../evidence/pinmatch.md) clears 576 matched and 576
+nominal-pin motions. The adverse geometry and gap have
+45 misses. Exact matching requires independent error and
+friction checks. The bench has no wrist, real cloth or plate.

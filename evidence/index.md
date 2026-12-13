@@ -1179,3 +1179,13 @@ Cases 6, 14 and 16 preserve the rejected velocities. Four
 completed cases meet all original gates. No profile clears
 both refinement tests on the required starts. The unrun
 fillet definition is the same comparison without observers.
+
+### F39q · passive gap compensation
+
+[Results](pinmatch.md), [1,728 aligned cases](pinmatch.csv),
+[66 checks](pin_controls.csv), [plot](figures/pinmatch.svg)
+and [analysis](../scripts/match_report.py). Reuse 384
+pinbins records. Pinmatch contributes 1,344 new grid
+entries and the 66 exact observation controls. Its first
+two cases repeat pinbench 397 and 413, including the
+clock-dependent decision. No change to earlier scores.

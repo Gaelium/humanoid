@@ -1139,3 +1139,14 @@ failed manipulation. Three solver stops were finite
 updates above 10 m/s with no direct hand force on the
 rejected node. A local force balance identifies the last
 update but cannot identify the original instability.
+
+### F39q · signed errors need a matched gap
+
+[Reversing which pin sees extra clearance](../evidence/pinmatch.md)
+eliminated 45 observed mean force misses on the adverse pair.
+All 576 cases with the reversed fit passed across motor laws,
+two slide scales, three stop positions, two command inverses
+and three timing settings. The largest change in mean force
+across clocks was 0.279 N on that pair. This comparison assumes
+an exactly fitted gap on each side and correlates rate with
+geometry. It motivates an independent tolerance screen.

@@ -358,6 +358,13 @@ def verify(media=False, tracked=False):
         check_table("filletload",samples)
         check_table("fillet_tips",certificates)
         assert (root/"filletload.md").read_text()==fillet_report.report(rounded)
+    if (root/"pinmatch.csv").exists() and included(root/"pinmatch.csv"):
+        from scripts import match_report
+        matched=completed(match_report.INPUTS)
+        rows,repeats=match_report.results(matched)
+        check_table("pinmatch",rows)
+        check_table("pin_controls",repeats)
+        assert (root/"pinmatch.md").read_text()==match_report.report(matched)
     if (root/"pinbins.csv").exists() and included(root/"pinbins.csv"):
         from scripts import bin_report
         limits=completed(bin_report.INPUTS)
