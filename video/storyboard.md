@@ -1467,3 +1467,13 @@ same E start at both integration rates and keep the 25 ms
 command lag visible. Use a plot pending an original live shot.
 Identify the support and assumed switch. A smaller parked load
 only helps if it keeps the switch on and both pads engaged.
+
+### F38n and q · timed failure
+
+Use the [paired dots](../evidence/figures/release_grid.svg).
+The coarse clock leaves 1.516 mm on E 196. The finer clock
+leaves 1.609 mm. Both end at zero. All 192 reach the ordinary
+limits. Keep this reserve miss separate from packfilm 5
+at 2.90 s, a live simulated early press on an older hand
+(2.01 mm on the overlay and trace). Need the matched handoff
+shot at 40.06–40.30 s for the current comparison.

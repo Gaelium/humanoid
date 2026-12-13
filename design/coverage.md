@@ -406,3 +406,8 @@ for an independently checked contact law and measured drag.
 | Measure pressure on tools and delicate dishes | [26/96 direct-force envelopes](../evidence/padsense.md) clear the static ramp alone | No bar passes size, capacity and environment gates |
 | Limit loads locally on a blocked grip | [38/120 delay envelopes](../evidence/loadstop.csv) remain below task and operating ceilings | Prescribed motion and zero braking distance. Need mechanical load limitation and power-loss testing |
 | Keep cost near target | [Four bars and electronics](../hardware/pad_sense.csv) would add $92.34 including estimated mounts | Reject this option. Retain the previous $193 gap |
+
+[F38n and q](../evidence/release_grid.md) cover 192 assisted
+returns and 24 release traces. All pass the operating criteria.
+191/192 pass the F38n reserve and neither faster setting clears
+all eight F38q gates. No gain in unassisted acquisition coverage.

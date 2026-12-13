@@ -289,6 +289,13 @@ def verify(media=False, tracked=False):
                 rows=report.results(data)
             check_table(name,rows)
             assert (root/(name+".md")).read_text()==report.report(data)
+    if (root/"release_grid.csv").exists() and included(root/"release_grid.csv"):
+        from scripts import release_grid
+        grid=completed(release_grid.INPUTS)
+        broad,edge=release_grid.results(grid)
+        check_table("release_grid",broad)
+        check_table("release_edge",edge)
+        assert (root/"release_grid.md").read_text()==release_grid.report(grid)
     if (root/"earlyfit.csv").exists() and included(root/"earlyfit.csv"):
         from scripts.cell_report import results,report,INPUTS
         data=completed(INPUTS)

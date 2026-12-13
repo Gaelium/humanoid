@@ -1037,3 +1037,15 @@ Each test has its own row including any loss of the elastic
 bound at the stop. [Itemized rejected option](../hardware/pad_sense.csv).
 No test here actuates hardware. The wet-load footage in
 driftfilm 0 at 77.00 s is only a task context shot.
+
+### F38n and q · the switch on return
+
+[Grid comparison](release_grid.md) links the
+[192 complete returns](release_grid.csv), [24 traces](release_edge.csv),
+[figure](figures/release_grid.svg), 20 earlier interrupted attempts
+and [analysis](../scripts/release_grid.py). Every trace and every
+prior match has an ID. Pressbroad 148 is the one reserve miss.
+Pressedge 4, 12 and 20 isolate E 196 at 8 kHz. Pressedge 22
+is worse at 26 mm/s. The faster rates fail F38q. The earlier
+[packfilm](packfilm.json) shot at 2.90 s is a different hand
+and an early press. Keep the later-release shot open.

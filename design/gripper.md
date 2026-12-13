@@ -589,3 +589,16 @@ shows that the reconstructed shape can concentrate strain.
 A finger moving over a single node and a point constraint
 at a marker both require load-resolution checks. Keep
 contact, patch displacement and mass gates separate.
+
+### F38n and q · keep the lower hand loaded
+
+[The assisted returns](../evidence/release_grid.md) clear the
+ordinary limits but leave insufficient room for switch variation.
+Rate alone does not resolve the release. At 26 mm/s on 41095
+the two M1 pad shapes both cross 1.50 mm at 8 kHz after
+clearing it at 4 kHz. Do not increase drive speed again on
+this evidence. During the final stationary dwell, keep one
+hand fully loaded and ease just the second spring. Verify
+surface loads and continued activation until release.
+A measured switch curve, mounting clearance and return delay
+on the household vacuum are prerequisites to transfer.

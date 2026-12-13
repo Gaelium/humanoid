@@ -1602,3 +1602,24 @@ and soft room 89.852 GB. Drive free 305.205 GB. .local
 9.408 GB, .venv 0.456 GB, evidence 0.206 GB, Git 0.055 GB.
 No cleanup. Next 64 rigid transfers reserve 0.052 GB
 and the next 21 GPU attempts 2.051 GB.
+
+### 2026-12-13 UTC · F38n and q · fixed-lag vacuum return
+
+[All 192 returns and 24 repeated traces](evidence/release_grid.md)
+clear the operating gates. One reserve miss on E 196 at
+8 kHz. Neither 25 nor 26 mm/s earns another regression.
+Retain Early 24 for assisted stick handling and test 24 and
+18 N parked demands before the same release. The lower hand
+and the actual 25 ms command lag stay. Early on the other
+tools, GPU cloth and cotton starting loads continue. No
+design qualification or permission for powered work.
+
+24,783 indexed attempts including 20 preserved interruptions
+from pressbroad. 309 CPU and 29 isolated tests passed.
+Reviewed the paired figure and the older packfilm 5 at
+2.90 s, trace and overlay 2.01 mm, switch failed early.
+Actual and peak 10.159 GB, projected 12.314 GB. Normal
+room 69.841 GB and soft room 89.841 GB. Drive free
+305.196 GB. .local 9.416 GB, .venv 0.456 GB, evidence
+0.209 GB, Git 0.056 GB. No cleanup. Next 64 rigid transfers
+reserve 0.052 GB and the next 21 GPU runs 2.051 GB.

@@ -1008,3 +1008,15 @@ The package also misses depth by 5.7 mm. Keep the adverse
 mounting result next to the sensitivity comparison. Test
 mechanical force limitation, inertia and local stop timing
 independently before any safety or reliability claim.
+
+### F38n and q · sensitivity at two timesteps
+
+[Twenty pairs with and without a trace](../evidence/release_grid.md)
+agree exactly at fixed step. The same physical model with
+two integration steps changes the inferred available room
+at the switch. All 192 assisted returns meet the ordinary
+limits. E 196 misses the development target at 8 kHz by
+0.009 mm, despite nearly identical mean rack displacement
+at both rates. Two faster settings fail a stricter test.
+Measure response under reduced parked load. The modeling
+uncertainty is large relative to the residual.
