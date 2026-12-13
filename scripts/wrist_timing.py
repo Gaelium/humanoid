@@ -35,7 +35,9 @@ def challenge(factor):
 
 if __name__=="__main__":
     import sys
-    if sys.argv[1:]==["select"]:
+    if sys.argv[1:]==["slower"]:
+        store("wristslow",dict(common={},cases=list(challenge(1.4))))
+    elif sys.argv[1:]==["select"]:
         from scripts.cloth_report import groups
         factor=choose(groups("wristtime")["wristtime"])
         print(factor)

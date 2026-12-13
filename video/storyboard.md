@@ -857,3 +857,10 @@ in both and the end of plate withdrawal. Keep the early
 door and rack interaction. Caption the rim guard, contact
 state, and sample rate of the displayed minimum. The changed
 view is a repeat with new logging.
+
+### F38c sensing follow-up
+
+Show all four 1.20 clips in a small table against their
+1.40 repeats. Their entire overloads are shorter than a
+20 fps frame. Use peak-hold data from each 4 kHz solve.
+No visible jerk is required to count a failed drive.

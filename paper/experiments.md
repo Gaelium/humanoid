@@ -4930,3 +4930,16 @@ asset digests, events, times and metrics to feature either
 motion. Compare the running 200 Hz video readout with its
 own trace and the 4 kHz bound with the original analysis.
 Do not infer the minimum from a 20 Hz image.
+
+### F38c sensing follow-up · 2026-12-13 UTC
+
+At 1.20 times the active duration the floor motion itself
+passes 36/36. Adding the drive checks leaves four M1 lower
+yaw clips lasting 4.5–5.75 ms on stick vacuum turns in E and
+A. Repeat the same 24 observed motions with the 1.40 factor
+already screened on M, all modes, hands, gears, poses and
+checks unchanged. Compare per-hand actual and requested yaw,
+active duty and turn time. Prefer 1.40 for a single common
+setting only if all 36 pass. Otherwise keep the failing
+examples and test yaw gearing separately. No change to the
+controller or limits in this comparison.
