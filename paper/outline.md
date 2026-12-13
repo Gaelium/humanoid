@@ -1307,3 +1307,11 @@ agree within tolerance but neither matches the original
 full measured history. The guided case matches completely
 and fails the speed gate. Do not count repeats as extra
 task coverage.
+
+[Opposed sensor design](../evidence/opposed.md) directly
+observes the twist between driven faces in an ideal
+optical model. The 12-period alias and the 3.49 µm PCB
+overhang show the roles of indexing and mount geometry.
+Keep numerical samples distinct from general worst-case
+bounds. Treat the short timing allowance, sealing
+problem and extra sensing cost as unresolved.

@@ -2114,3 +2114,34 @@ metadata. Actual and peak 11.547 GB, projected 13.943 GB.
 0.368 GB and Git 0.120 GB. No cleanup. Reuse the tool
 batch's 0.058 GB reservation when resuming. Reserve
 2.051 GB each for F42b and F42c.
+
+## Opposed sensing and housing follow-up · F41b–c and F40c
+
+The [revised reader assembly](hardware/cad/readers.md)
+rebuilds byte-identically at 63 solids. The first
+board has four 0.00349 mm overhangs. The revised bodies
+leave ≥0.60 mm edge margin but the rear board is
+just 0.10 mm inside the upper palm boundary.
+[Idealized readout](evidence/opposed.md) leaves only
+3.75 µm in one moving case. Test printed contrast,
+mounting and motion separately. No closed-loop credit.
+[Complete conditional estimate](hardware/readout.md)
+is $2,736.10 for the pooled economy version, up $43.04
+delivered from the obstructed encoder assumption.
+
+The F40a sweep has exposed separate geometry and
+spring misses under tracking errors. E index 150 with
+added mass reaches 36.025 and 36.029 N against 36 N.
+The new F40c diagnostic preserves those decisions
+while bounding three possible front heights at 4,
+8 and 16 kHz. Keep the load limit under every geometry.
+No modification to the reference transfer.
+
+37,480 indexed attempts. Nine observer and five readout
+tests passed in each environment. Inspected both figures
+and checked the assembly import. Actual 11.551 GB,
+peak 11.560 GB, projected 13.764 GB. Normal and soft
+room 68.449 and 88.449 GB. Drive free 303.752 GB.
+.local 10.569 GB, .venv 0.456 GB, evidence 0.370 GB
+and Git 0.121 GB. No cleanup. The 48 F40c transfers
+reserve 0.052 GB. Allow 0.080 GB for F41d.

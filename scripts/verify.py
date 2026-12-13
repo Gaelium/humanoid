@@ -44,6 +44,13 @@ def verify(media=False, tracked=False):
         if media:
             from scripts.early_kit import verify as verify_early
             verify_early()
+    boards=ROOT/"hardware/cad/boards.json"
+    if boards.exists() and included(boards):
+        from hardware.cad.optical_audit import check as check_boards
+        for name in check_boards(local=media)["sha256"]:
+            assert included(ROOT/name)
+        from scripts.optical_cost import tables as readout_prices
+        assert included(ROOT/"hardware/readout.md") and readout_prices() in (ROOT/"hardware/readout.md").read_text()
     strip=ROOT/"hardware/cad/strip.json"
     if strip.exists() and included(strip):
         from hardware.cad.strip_audit import check as check_strip
@@ -429,6 +436,10 @@ def verify(media=False, tracked=False):
         plated=completed(profile_report.INPUTS)
         check_table("loadprofile",profile_report.results(plated))
         assert (root/"loadprofile.md").read_text()==profile_report.report(plated)
+    if boards.exists() and included(boards):
+        from scripts import opposed_report
+        for name,rows in zip(opposed_report.TABLES,opposed_report.results(),strict=True):
+            check_table(name,rows)
     if (root/"stackmotor.json").exists() and included(root/"stackmotor.json"):
         from scripts import stack_records
         shots=completed(stack_records.INPUTS)

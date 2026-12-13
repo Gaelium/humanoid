@@ -360,3 +360,23 @@ Spring rates need separate repeated estimates over the
 loaded stroke, including fixture compliance and hysteresis.
 No stock yield has been measured. Keep nominal free play
 in the drawing as one reference within the wider rule.
+
+### F41b–c · read spring twist across the obstruction
+
+Keep the [first reader boards](../hardware/cad/optical.json)
+as failures. The [revised supports](../hardware/cad/readers.md)
+pass nine poses and leave at least 0.60 mm around
+the sensor bodies. The upper board is just 0.10 mm
+inside the palm envelope. Packaging, wiring, rotating
+film retention and splash protection are open.
+
+At the chosen ten periods, the [simulated optical
+budget](../evidence/opposed.md) depends on cancellation
+between opposite sides, a measured zero and synchronous
+acquisition. Preserve the separate motor angle reading.
+Reject an invalid channel, a missed update or a bad zero
+before estimating spring force. Calibrate stroke to load
+in both directions separately. The estimate cannot
+replace passive containment or a direct normal-load
+measurement. No robot controller is using this sensor.
+[Full cost impact](../hardware/readout.md) is adverse.

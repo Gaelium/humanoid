@@ -8142,3 +8142,48 @@ Require separate explicit geometry tests after this
 diagnostic, including fit and interaction with the rack.
 Do not speed up the reference or shrink any required
 part to pass.
+
+### F41d · 2026-12-13 UTC · can a paper pattern carry the signal?
+
+This is an optical sampling model. No near-infrared
+response measurements are available. Keep the two
+10-period tracks and reader positions from F41b.2.
+Compare a continuous sinusoidal intensity reference,
+600 and 1,200 dpi ordered black/white halftones and
+a 600 dpi binary square-wave rejection control. Draw
+a 10–90% radiance target inside the annulus and assume
+10% outside. Preserve the physical 19.8 and 22.8 mm
+radii. Use a two-dimensional Gaussian footprint with
+standard deviation 0.50 mm as a hypothesis. Test
+0.40, 0.50 and 0.60 mm separately. No inference about
+spot size or gain from appearance.
+
+Calibrate each of 12 idealized channels on one
+360° sweep at 0.5° intervals at 0.50 mm spot width.
+Use one affine projection per face removing constant
+channel bias and fitting the fundamental sine and
+cosine. Preserve the fitted coefficients at every
+test. Include the 0.035 mm midpoint displacement
+of the nominal emitter and detector. Test held-out
+angles at the midpoint of the calibration grid.
+Record peak and RMS phase-derived error at R10
+on each face, range of gains, minimum contrast and
+the sum of both absolute peaks. Sample 12-bit readings
+with nominal 1,536 counts at peak. Compare centered,
+opposed 50 µm bearing shifts, and an independent
+50 µm label offset rotating with each disc. Add a
+25 µm tangential shift at one board as an
+uncalibrated mounting error and a single obscured
+channel. Keep the contrast failure. Flag residual
+errors after a loss even if amplitude remains high.
+
+Require both the sampled sum and that sum plus the
+F41c fast temporal contribution within 25 µm, no
+contrast below half nominal and no clipping. Keep
+a separate 0.5% per-channel additive error bound.
+Require room for that bound too before design transfer.
+Never pool the fault injections with good starts.
+Preserve a repeatable artifact with the calibration
+target, scale check, print settings, dimensions and
+both faces. No experiment with an actual emitter,
+ink, motor or spring has been carried out.

@@ -1,0 +1,7 @@
+group,component,quantity,unit_usd,price_basis,availability,source
+sensing,VCNT2020 reflective SMD qty 25 for 24 positions,25,0.49480,listed,32769 shown confirm cut tape,https://www.digikey.com/en/products/detail/vishay-semiconductor-opto-division/VCNT2020/7560297
+sensing,STM32G431CBT6 separate local reader controller,2,7.04,listed,1882 shown verify pin and ADC availability,https://www.digikey.com/en/products/detail/stmicroelectronics/STM32G431CBT6/10231567
+sensing,Sensor boards and host PCB per hand,2,6.00,estimate,panel layout and board quote open,https://jlcpcb.com/
+sensing,Analog front ends references and protected logic interface per hand,2,9.00,estimate,sampling and isolation not validated,https://www.digikey.com/
+sensing,Local leads connectors securing tabs and optical baffles per hand,2,4.00,estimate,strain relief open,https://www.digikey.com/
+sensing,Matched printed films for two plates per hand,2,2.00,estimate,adhesive and near infrared response unverified,https://www.avery.com/

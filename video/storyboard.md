@@ -2019,3 +2019,13 @@ housing at X = 97.4 mm. Show how the worst sample
 moves. Keep the failed full-size housing and its
 original outcome visible. Mark the changed cover
 as a geometry calculation until explicitly modeled.
+
+### F41d · what the reader sees
+
+Zoom into one ordered halftone track at 600 and
+1,200 dpi. Overlay the three assumed optical footprints
+at the same scale. Show a measured angle recovered
+from hypothetical samples, its error over a full
+turn and an obscured channel that still produces
+a phase. Label the simulated intensity assumption
+and the outstanding near-infrared measurement.

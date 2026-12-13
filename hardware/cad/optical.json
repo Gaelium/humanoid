@@ -1,0 +1,734 @@
+{
+  "bodies": {
+    "fixed": {
+      "g": 239.3801605,
+      "g_mm2": [
+        [
+          306975.0697181,
+          -1525.9427691,
+          -5.7920631
+        ],
+        [
+          -1525.9427691,
+          108113.7821111,
+          19825.0884276
+        ],
+        [
+          -5.7920631,
+          19825.0884276,
+          364194.532146
+        ]
+      ],
+      "mm": [
+        94.9150523,
+        1.1131522,
+        -0.0059612
+      ]
+    },
+    "slide0": {
+      "g": 110.6773787,
+      "g_mm2": [
+        [
+          73287.3697243,
+          -13376.2027795,
+          -12473.0989095
+        ],
+        [
+          -13376.2027795,
+          116835.7927627,
+          -4313.9599851
+        ],
+        [
+          -12473.0989095,
+          -4313.9599851,
+          73059.0316151
+        ]
+      ],
+      "mm": [
+        136.1662549,
+        3.6792933,
+        -4.3450029
+      ]
+    },
+    "slide1": {
+      "g": 113.2597684,
+      "g_mm2": [
+        [
+          85000.8761144,
+          19578.0043542,
+          13511.2210379
+        ],
+        [
+          19578.0043542,
+          120560.7051562,
+          -6227.2856052
+        ],
+        [
+          13511.2210379,
+          -6227.2856052,
+          87801.7171229
+        ]
+      ],
+      "mm": [
+        135.3336627,
+        -2.1447726,
+        4.6018669
+      ]
+    },
+    "tip0": {
+      "g": 65.0,
+      "g_mm2": [
+        [
+          53561.701049,
+          -185.976336,
+          -0.0
+        ],
+        [
+          -185.976336,
+          68261.2697191,
+          -0.0
+        ],
+        [
+          -0.0,
+          -0.0,
+          17629.5901637
+        ]
+      ],
+      "mm": [
+        151.8290654,
+        7.868442,
+        -0.0
+      ]
+    },
+    "tip1": {
+      "g": 65.0,
+      "g_mm2": [
+        [
+          53561.701049,
+          185.976336,
+          0.0
+        ],
+        [
+          185.976336,
+          68261.2697191,
+          -0.0
+        ],
+        [
+          0.0,
+          -0.0,
+          17629.5901637
+        ]
+      ],
+      "mm": [
+        151.8290654,
+        -7.868442,
+        -0.0
+      ]
+    },
+    "unknown": [
+      "horn_head_0",
+      "horn_head_1",
+      "horn_head_2",
+      "horn_head_3",
+      "spring_0_pos",
+      "spring_0_neg",
+      "spring_1_pos",
+      "spring_1_neg",
+      "bearing_0",
+      "bearing_1",
+      "output_horn"
+    ]
+  },
+  "cadquery": "2.6.1",
+  "dimensions": {
+    "drive_plate": {
+      "bounds_mm": [
+        [
+          87.2,
+          -14.27,
+          -25.37
+        ],
+        [
+          88.7,
+          36.47,
+          25.37
+        ]
+      ],
+      "group": "fixed",
+      "kind": "custom",
+      "mass_g": 6.93848,
+      "volume_mm3": 2569.8061
+    },
+    "input_label": {
+      "bounds_mm": [
+        [
+          87.1,
+          -11.7,
+          -22.8
+        ],
+        [
+          87.2,
+          33.9,
+          22.8
+        ]
+      ],
+      "group": "fixed",
+      "kind": "custom",
+      "mass_g": 0.05621,
+      "volume_mm3": 40.1496
+    },
+    "input_pcb_0": {
+      "bounds_mm": [
+        [
+          84.7,
+          4.1,
+          17.6
+        ],
+        [
+          85.7,
+          18.1,
+          22.9
+        ]
+      ],
+      "group": "fixed",
+      "kind": "keepout",
+      "mass_g": 0.13727,
+      "volume_mm3": 74.2
+    },
+    "input_pcb_1": {
+      "bounds_mm": [
+        [
+          84.7,
+          4.1,
+          -22.9
+        ],
+        [
+          85.7,
+          18.1,
+          -17.6
+        ]
+      ],
+      "group": "fixed",
+      "kind": "keepout",
+      "mass_g": 0.13727,
+      "volume_mm3": 74.2
+    },
+    "input_reader_0_0": {
+      "bounds_mm": [
+        [
+          85.7,
+          14.09792,
+          19.59651
+        ],
+        [
+          86.6,
+          16.95912,
+          22.07258
+        ]
+      ],
+      "group": "fixed",
+      "kind": "keepout",
+      "mass_g": 0.02,
+      "volume_mm3": 4.5
+    },
+    "input_reader_0_1": {
+      "bounds_mm": [
+        [
+          85.7,
+          9.85,
+          20.3
+        ],
+        [
+          86.6,
+          12.35,
+          22.3
+        ]
+      ],
+      "group": "fixed",
+      "kind": "keepout",
+      "mass_g": 0.02,
+      "volume_mm3": 4.5
+    },
+    "input_reader_0_2": {
+      "bounds_mm": [
+        [
+          85.7,
+          5.24088,
+          19.59651
+        ],
+        [
+          86.6,
+          8.10208,
+          22.07258
+        ]
+      ],
+      "group": "fixed",
+      "kind": "keepout",
+      "mass_g": 0.02,
+      "volume_mm3": 4.5
+    },
+    "input_reader_1_0": {
+      "bounds_mm": [
+        [
+          85.7,
+          5.24088,
+          -22.07258
+        ],
+        [
+          86.6,
+          8.10208,
+          -19.59651
+        ]
+      ],
+      "group": "fixed",
+      "kind": "keepout",
+      "mass_g": 0.02,
+      "volume_mm3": 4.5
+    },
+    "input_reader_1_1": {
+      "bounds_mm": [
+        [
+          85.7,
+          9.85,
+          -22.3
+        ],
+        [
+          86.6,
+          12.35,
+          -20.3
+        ]
+      ],
+      "group": "fixed",
+      "kind": "keepout",
+      "mass_g": 0.02,
+      "volume_mm3": 4.5
+    },
+    "input_reader_1_2": {
+      "bounds_mm": [
+        [
+          85.7,
+          14.09792,
+          -22.07258
+        ],
+        [
+          86.6,
+          16.95912,
+          -19.59651
+        ]
+      ],
+      "group": "fixed",
+      "kind": "keepout",
+      "mass_g": 0.02,
+      "volume_mm3": 4.5
+    },
+    "input_tab_0": {
+      "bounds_mm": [
+        [
+          81.0,
+          4.1,
+          17.1
+        ],
+        [
+          84.7,
+          18.1,
+          19.6
+        ]
+      ],
+      "group": "fixed",
+      "kind": "keepout",
+      "mass_g": 0.16058,
+      "volume_mm3": 129.5
+    },
+    "input_tab_1": {
+      "bounds_mm": [
+        [
+          81.0,
+          4.1,
+          -19.6
+        ],
+        [
+          84.7,
+          18.1,
+          -17.1
+        ]
+      ],
+      "group": "fixed",
+      "kind": "keepout",
+      "mass_g": 0.16058,
+      "volume_mm3": 129.5
+    },
+    "output_horn": {
+      "bounds_mm": [
+        [
+          85.1,
+          1.5,
+          -9.6
+        ],
+        [
+          87.2,
+          20.7,
+          9.6
+        ]
+      ],
+      "group": "fixed",
+      "kind": "keepout",
+      "mass_g": null,
+      "volume_mm3": 608.0113
+    },
+    "output_label": {
+      "bounds_mm": [
+        [
+          95.55,
+          -11.7,
+          -22.8
+        ],
+        [
+          95.65,
+          33.9,
+          22.8
+        ]
+      ],
+      "group": "fixed",
+      "kind": "custom",
+      "mass_g": 0.05621,
+      "volume_mm3": 40.1496
+    },
+    "output_pcb_0": {
+      "bounds_mm": [
+        [
+          97.05,
+          30.7,
+          -7.4
+        ],
+        [
+          98.05,
+          44.4,
+          7.4
+        ]
+      ],
+      "group": "fixed",
+      "kind": "keepout",
+      "mass_g": 0.37511,
+      "volume_mm3": 202.76
+    },
+    "output_pcb_1": {
+      "bounds_mm": [
+        [
+          97.05,
+          -22.2,
+          -7.4
+        ],
+        [
+          98.05,
+          -8.5,
+          7.4
+        ]
+      ],
+      "group": "fixed",
+      "kind": "keepout",
+      "mass_g": 0.37511,
+      "volume_mm3": 202.76
+    },
+    "output_post_0": {
+      "bounds_mm": [
+        [
+          98.05,
+          38.4,
+          -4.0
+        ],
+        [
+          104.4,
+          44.4,
+          4.0
+        ]
+      ],
+      "group": "fixed",
+      "kind": "keepout",
+      "mass_g": 0.37795,
+      "volume_mm3": 304.8
+    },
+    "output_post_1": {
+      "bounds_mm": [
+        [
+          98.05,
+          -22.2,
+          -4.0
+        ],
+        [
+          104.4,
+          -16.2,
+          4.0
+        ]
+      ],
+      "group": "fixed",
+      "kind": "keepout",
+      "mass_g": 0.37795,
+      "volume_mm3": 304.8
+    },
+    "output_reader_0_0": {
+      "bounds_mm": [
+        [
+          96.15,
+          30.69651,
+          -5.85912
+        ],
+        [
+          97.05,
+          33.17258,
+          -2.99792
+        ]
+      ],
+      "group": "fixed",
+      "kind": "keepout",
+      "mass_g": 0.02,
+      "volume_mm3": 4.5
+    },
+    "output_reader_0_1": {
+      "bounds_mm": [
+        [
+          96.15,
+          31.4,
+          -1.25
+        ],
+        [
+          97.05,
+          33.4,
+          1.25
+        ]
+      ],
+      "group": "fixed",
+      "kind": "keepout",
+      "mass_g": 0.02,
+      "volume_mm3": 4.5
+    },
+    "output_reader_0_2": {
+      "bounds_mm": [
+        [
+          96.15,
+          30.69651,
+          2.99792
+        ],
+        [
+          97.05,
+          33.17258,
+          5.85912
+        ]
+      ],
+      "group": "fixed",
+      "kind": "keepout",
+      "mass_g": 0.02,
+      "volume_mm3": 4.5
+    },
+    "output_reader_1_0": {
+      "bounds_mm": [
+        [
+          96.15,
+          -10.97258,
+          2.99792
+        ],
+        [
+          97.05,
+          -8.49651,
+          5.85912
+        ]
+      ],
+      "group": "fixed",
+      "kind": "keepout",
+      "mass_g": 0.02,
+      "volume_mm3": 4.5
+    },
+    "output_reader_1_1": {
+      "bounds_mm": [
+        [
+          96.15,
+          -11.2,
+          -1.25
+        ],
+        [
+          97.05,
+          -9.2,
+          1.25
+        ]
+      ],
+      "group": "fixed",
+      "kind": "keepout",
+      "mass_g": 0.02,
+      "volume_mm3": 4.5
+    },
+    "output_reader_1_2": {
+      "bounds_mm": [
+        [
+          96.15,
+          -10.97258,
+          -5.85912
+        ],
+        [
+          97.05,
+          -8.49651,
+          -2.99792
+        ]
+      ],
+      "group": "fixed",
+      "kind": "keepout",
+      "mass_g": 0.02,
+      "volume_mm3": 4.5
+    }
+  },
+  "files": {
+    "assembly": {
+      "bytes": 12228887,
+      "path": ".local/fit/optical/opposed.step",
+      "sha256": "3eedaa36c3a59e495f76c15d1f02e06f5d14604859a9ba72b6bbdfb7a15dffc8"
+    },
+    "plate": {
+      "base": [
+        87.2,
+        -25.37,
+        -25.37
+      ],
+      "check": {
+        "bound_error_mm": 0.0015,
+        "bounds_mm": [
+          [
+            0.0,
+            0.00037,
+            0.0015
+          ],
+          [
+            1.5,
+            50.73962,
+            50.74
+          ]
+        ],
+        "euler": -16,
+        "facets": 9856,
+        "relative_error": 7.939e-05,
+        "vertices": 4912,
+        "volume_mm3": 2569.602121
+      },
+      "step": {
+        "bytes": 42440,
+        "path": ".local/fit/optical/shoulder.step",
+        "sha256": "ba538fd5182d6a670631ab57898cddcf4ce0a2005ec7f7ea03644fb8ecb769f2"
+      },
+      "stl": {
+        "bytes": 492884,
+        "path": ".local/fit/optical/shoulder.stl",
+        "sha256": "57182a6cd8459d6fd0825c46bce913f9bf289fcf7f35b575276172250807568a"
+      }
+    }
+  },
+  "negative": {
+    "input": 0.40000000000006253,
+    "new_contact_mm2": 401.49554112863854,
+    "old_contact_mm2": 220.57122020846415,
+    "output": 0.3999999999999204
+  },
+  "passed": true,
+  "poses": [
+    {
+      "axial": 0.0,
+      "float_mm": 0.0,
+      "half_gap_mm": 0.0,
+      "intersection_calls": 145,
+      "overlap_mm3": [],
+      "pairs": 1953,
+      "twist_rad": 0.0
+    },
+    {
+      "axial": -1.0,
+      "float_mm": 0.0,
+      "half_gap_mm": 18.0,
+      "intersection_calls": 140,
+      "overlap_mm3": [],
+      "pairs": 1953,
+      "twist_rad": -0.003
+    },
+    {
+      "axial": 1.0,
+      "float_mm": 0.0,
+      "half_gap_mm": 18.0,
+      "intersection_calls": 140,
+      "overlap_mm3": [],
+      "pairs": 1953,
+      "twist_rad": 0.003
+    },
+    {
+      "axial": 1.0,
+      "float_mm": 0.0,
+      "half_gap_mm": 18.0,
+      "intersection_calls": 140,
+      "overlap_mm3": [],
+      "pairs": 1953,
+      "twist_rad": -0.1195
+    },
+    {
+      "axial": -1.0,
+      "float_mm": 0.0,
+      "half_gap_mm": 18.0,
+      "intersection_calls": 140,
+      "overlap_mm3": [],
+      "pairs": 1953,
+      "twist_rad": 0.1195
+    },
+    {
+      "axial": -1.0,
+      "float_mm": 3.5,
+      "half_gap_mm": 0.0,
+      "intersection_calls": 145,
+      "overlap_mm3": [],
+      "pairs": 1953,
+      "twist_rad": 0.27
+    },
+    {
+      "axial": 1.0,
+      "float_mm": -3.5,
+      "half_gap_mm": 54.0,
+      "intersection_calls": 122,
+      "overlap_mm3": [],
+      "pairs": 1953,
+      "twist_rad": -0.27
+    },
+    {
+      "axial": -1.0,
+      "float_mm": -3.5,
+      "half_gap_mm": 54.0,
+      "intersection_calls": 122,
+      "overlap_mm3": [],
+      "pairs": 1953,
+      "twist_rad": 0.27
+    },
+    {
+      "axial": 1.0,
+      "float_mm": 3.5,
+      "half_gap_mm": 0.0,
+      "intersection_calls": 145,
+      "overlap_mm3": [],
+      "pairs": 1953,
+      "twist_rad": -0.27
+    }
+  ],
+  "prior_fixed_g": 236.2419131,
+  "sha256": {
+    "hardware/cad/early.json": "03a9137af2568e696c1770078428730d5ca587a6e967e2aac41dd753a5116d5c",
+    "hardware/cad/early_layout.py": "5fdecc78c9e53eed539b6f45a4362524f0e0e77d6d756e5f7e450b9f7b2d4a86",
+    "hardware/cad/early_model.py": "73cbb75bf4c67d505821e9733a15dd4f0746099877d75195fcd10a79585bc3ec",
+    "hardware/cad/inspect_fit.py": "a19e36bc0da8f7b8e91fc8ecddd95fcbe96ce4d9e58e53dea62bef30e3c8c1bc",
+    "hardware/cad/optical_fit.py": "085ce58ef6c56b4a9bba4e00fbe2a95054f015654c38cc33df352ecb758b1279",
+    "hardware/cad/pad64.json": "7d3e3b7bdbfd50e7618c4f091a3b42e7c27b871aabe641e3cc9de753fb7c973a",
+    "hardware/cad/pad64.py": "3bee51b4091f3bece5c781d72b9877bfd22302cb5e6ade1281458a70179b2f58",
+    "hardware/cad/parts.py": "02d8ce94fbf2c167e0baaf9a311c155af0a44188ea517166810b92e063821680",
+    "hardware/cad/requirements.lock": "6c49748b000a68a5ac9803149708fc41a0017f325655345a7a064ba4d7b4c7c1",
+    "hardware/cad/stl_check.py": "2a46fdc71695a797ce5309fa30c1cd61bfd5c19fa58c38b6bfd50e4e5fc39974",
+    "hardware/cad/strip.json": "5da4390ce3010a84b9eaaea4fc9f4e27442bffb320c88cf87801fa1dd4895b36",
+    "hardware/cad/strip_spec.py": "eae03c96caa21b027c0a632e13327635d4560c80a3a59262b4fc889679dbbff0",
+    "robot/cad_load.py": "6b5948cb2a8896d43f56ba5b9bda00f927861d78eced4c3cd86370bc9503c028",
+    "robot/follower_fit.py": "7b298593aaa48d7398d61a9ca1b3bd1b2a5d698557d3d60def2b0cea73d0a367",
+    "robot/hub_cell.py": "58358b37c05df2f744f715ba5404472bbf8516e2161f115fa7f783fec00a58a7",
+    "robot/jaw_guide.py": "7fda2f8bae9eb779dc33cc01564ba082270a6a27c60483ac990dfe81b9d62e30",
+    "robot/package.py": "15ef101aab44abf5b73199fb1a6461211d3806a96757c0ff571c50d7e354d045",
+    "robot/tooth.py": "0928b6cfb0916e92bf567290784f60c70d1153356284ff67527a13e6f5c6023b",
+    "scripts/follower_trials.py": "b81bc1c096580789908ba26467b142da020cf0a472f366839a3a1f403957063e"
+  },
+  "threshold_mm3": 0.001
+}

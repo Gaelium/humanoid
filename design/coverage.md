@@ -551,3 +551,10 @@ matches all three nominal decisions. This is one
 preparation, two free sheets and a prescribed path.
 Both sheet-to-sheet center distance and lower-sheet
 motion are available. Continuous fold to stack is open.
+
+[F41b.2–c](../evidence/opposed.md) adds a spatial check
+and an analytical diagnostic for the drivetrain. Both
+are independent of task performance. The proposed
+readout lacks measured contrast, timing and load
+calibration. [Budget](../hardware/readout.md) remains
+above target before prototype instrumentation.

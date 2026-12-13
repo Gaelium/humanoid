@@ -1323,3 +1323,10 @@ recordings of earlier inputs. The [edit list and checksums](stackmotor.json)
 link to original media and traces on the recording computer.
 The [cut](../scripts/motor_cut.py) includes the complete speed failure
 and both powered placements. [Report](../scripts/stack_records.py).
+
+[Opposed readings](opposed.md) connects the [first and
+revised fits](../hardware/cad/readers.md) with
+[layout](figures/opposed.svg), [predicted errors](figures/opposed_error.svg),
+[runouts](optical_sweep.csv), [wrap control](optical_wrap.csv),
+[bounds](optical_budget.csv), [analysis](../scripts/opposed_model.py)
+and [cost](../hardware/readout.md). No measured optical data.
