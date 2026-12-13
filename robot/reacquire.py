@@ -289,8 +289,9 @@ class Session:
             trial["minimum_mm"]=min(trial["minimum_mm"],gap*1000.)
         for i in range(g.close):
             self.step(reverse(p,(g.close-i)/RATE),p.gap)
-        for i in range(120):
-            self.step(stand("Check again" if self.attempt==1 else "Stopped"))
+        retry=self.attempt==1 and self.c["policy"]=="recover"
+        for _ in range(120):
+            self.step(stand("Check again" if retry else "Stopped"))
         separation=home.norm(self.v.site(g.arm+"tcp").xpos-start)
         speed=home.norm(self.v.joint("object").qvel[:3])
         trial.update(unwind_s=(self.i-t0)/RATE,withdrawal_mm=separation*1000.,
@@ -300,19 +301,21 @@ class Session:
         if self.stats["max_pre_mm"]>8. or self.stats["tilt_pre_deg"]>12.:
             self.fail("moved_during_retry")
 
-    def execute(self,p,decision):
+    def execute(self,p,decision,from_tick=0):
         self.attempt+=1
         self.stats["executed"]=True
         self.notice=None
-        task=home.Task(self.mon,self.reference,p,start=self.i/RATE)
+        task=home.Task(self.mon,self.reference,p,start=(self.i-from_tick)/RATE)
         task.offset=decision["stop_m"]
         guard=Guard(p)
         self.attempt_gap_arm=guard.arm
         j=0 if guard.arm=="a" else 2
         trial=dict(number=self.attempt,start_sha256=home.state_hash(self.v),start_s=self.i/RATE,
                    minimum_mm=1.e3,before_mm=1000.*(self.item.xpos-self.measured),completed=False)
+        if from_tick:
+            trial["resume_s"]=from_tick/RATE
         self.stats["attempts"].append(trial)
-        for tick in range(round(RATE*p.duration)):
+        for tick in range(from_tick,round(RATE*p.duration)):
             move=p.at(tick/RATE)
             if tick==guard.close:
                 self.before=False
@@ -324,7 +327,7 @@ class Session:
                 trial["minimum_mm"]=min(trial["minimum_mm"],gap*1000.)
                 if packet is not None:
                     guard.read(tick,packet)
-                if guard.warned is not None and self.c["policy"]=="recover":
+                if guard.warned is not None and self.c["policy"] in ("recover","park"):
                     self.notice=guard.reason
                     trial.update(guard=guard.report(),stop_s=self.i/RATE,
                                  before_exit_sha256=home.state_hash(self.v))

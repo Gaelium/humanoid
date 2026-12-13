@@ -2662,3 +2662,12 @@ first numerically eligible R2 and R8 runs. Mark any extra force on
 the cloth or bottom towel. Show lift through release and settling.
 A retained edge only counts for the acquisition test. Omit no
 negative outcomes from the chart, even when footage is unavailable.
+
+### G9b · Look from where the base actually stops
+
+Pair the first early cup conflict with the new parked check. Show the
+second image time after base travel, with the arms still tucked and
+the camera on the right post. Keep the motion through release or
+withdrawal uncut. Include the first regression or range refusal,
+and show place error and minimum support margin together. Indicate
+any planning budget overruns. This is a simulated timing comparison.

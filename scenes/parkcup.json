@@ -1,0 +1,26 @@
+{
+  "common": {},
+  "cases": [
+    {
+      "seed": 71203,
+      "mode": "A",
+      "model": "park_watch",
+      "camera_mount": "right",
+      "static_pose": false,
+      "sense_sides": true,
+      "design": "outboard155",
+      "repark": true,
+      "compact": true,
+      "low_return": true,
+      "swing": true,
+      "summary": true,
+      "routes": true,
+      "task": "cup",
+      "cell": "nominal",
+      "short_end": "ab",
+      "policy": "park",
+      "pulse": "early",
+      "feedback_ms": 20
+    }
+  ]
+}

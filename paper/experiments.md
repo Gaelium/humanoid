@@ -10459,3 +10459,35 @@ using G3c's convergence tests. Show all four outcomes and the first
 eligible R2 and R8 originals, reporting a rejection separately from
 a mechanical loss. Reserve the manual unpowered test as the physical
 decision. No ranking by appearance.
+
+## G9b · Check from the parked base before lowering the hand
+
+2026-12-13. In G9 the cup lost wheel support reserve before the
+first close. A delayed aperture check cannot prevent this. Test
+the existing camera in a moving frame before paying for a wrist
+camera or changing the end. Keep the 9 G9 conditions, times, full
+dynamics and force screens. Pair to M, E and all 3 A policies by
+initial and disturbed state. This is development only.
+
+Use the first view for an approach to the original stop with
+retracted arms. At the end of Park take a range image, register it
+using the commanded base displacement and fixed calibration only,
+hold position for 1.0 s of simulation and fit the article again.
+Plan from the second observation with that stop fixed. The initial
+hand poses and base speed at the join must match to roundoff.
+Reject missing fits, impossible joins or predicted collisions and
+count them as failures. Run through pickup and release with the
+same guard. A warning reopens and withdraws once to stow. Stop
+there and count the aborted transfer as a failure. Keep the same
+25 mm terminal error, 8 mm pre-grip displacement and 10 N spoon
+excess gates. The normal force and support screens remain scoring
+signals only. No changes to the arm, controller delay or wheel model.
+
+First run the early cup. Proceed to all nine before selecting a
+method. Compare initial and revised pose errors, reference hashes,
+observed timing, planning wall time versus the simulated hold,
+placement, warnings, peak excess, slider speed and support margin.
+Plot all three moving-view pairs including the still controls.
+A late disturbance after the parked image remains untested by
+this protocol. Follow with new starts including direction and timing
+changes. No claim of safe motion or real-time control.

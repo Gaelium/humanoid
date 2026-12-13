@@ -131,6 +131,8 @@ def choose(settings,d,faults):
     trials=[]
     best=None
     for opt,extra in paths(settings,d):
+        if d.get("fixed_stop") and opt["shift"]:
+            continue
         z=dict(settings,room=domain.shift(d,opt["shift"]),primary=opt["primary"],fit=opt["fit"])
         z.update(extra)
         p=motion.make(z)

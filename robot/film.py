@@ -86,7 +86,7 @@ class Capture:
         if "resistance" in c:
             typ += f"    /    {c['resistance']:g} N"
         mode = {"M": "REFERENCE", "E": "CONTROL", "A": "AUTONOMY"}[c["mode"]]
-        if c.get("model") in ("home_percept","reacquire") and c["mode"]=="A":
+        if c.get("model") in ("home_percept","reacquire","park_watch") and c["mode"]=="A":
             mode="DEPTH-GUIDED"
         origin = "REPLAY" if self.replay else "LIVE RECORDING"
         draw.text((18, 10), typ, font=title, fill=WHITE)
@@ -138,6 +138,9 @@ class Capture:
                 info+="    /    "+("Wrist feedback" if c["landing"]=="wrist" else "Staged")
             state="Depth estimate" if c["mode"]=="A" else "Known scene"
             status="Empty hands  /  "+c["cell"].capitalize()+"  /  "+state
+        if c.get("model")=="park_watch":
+            info+="   /   R2"
+            status="Right camera   /   Parked check   /   "+c["pulse"].title()
         if c.get("model")=="reacquire":
             info+="   /   R2"
             key=dict(known="Known pose",stale="Initial view",look="New view",recover="Retry on miss")
