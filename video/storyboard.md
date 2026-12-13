@@ -1633,3 +1633,11 @@ and after introducing the pin law. Show true stop load,
 spring reaction and copied encoder values separately.
 Cut to all four load ranges and both clocks. Call this
 a simulated bench and retain overload or early stops.
+
+### F38u · a different vacuum
+
+After the F38r guard shot, draw the four unknowns on
+the handle. Show the tolerance table. Flag any failure
+before the closing hold at its actual time. An abort
+without a guard sample cannot illustrate normal release.
+Keep this a range study on a simulated switch.

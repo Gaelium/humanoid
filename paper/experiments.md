@@ -7066,3 +7066,32 @@ gap and inverse. Withhold a physical controller choice
 if behavior changes with the clock or assembly.
 Separate motion of the free jaw from accurate loaded
 force and from the static force calculation.
+
+### F38u · 2026-12-13 UTC · trigger corners on the parked tool
+
+The supported 24 N parking command passed 192/192 at the
+F38r development margins. Keep the E start with the
+largest residual for the full pad on M1 and the matching
+stepped M1 start, 196 and 198. Retain 24 N on the upper
+hand during the final supported hold, the same 0.15 s
+ramp and all earlier delays. Use the original handle and
+switch assumptions at their bounds. Cross 28 and 36 mm
+diameter, ±0.4 mm error in marked diameter, ±20 mm
+button offset and 1,200 or 1,700 N/m switch spring rate.
+Test all 16 sign combinations at both 4 and 8 kHz on
+each start, 64 trials. Do not change wheel resistance,
+pose errors, tilt, measured starting station or sleeve.
+These are parameter probes at one prepared parking rail.
+No physical measurements or held-out qualification.
+
+Require all F38r gates including verified hold until
+release, activation, no residual over 1.60 mm, peak axis
+speed ≤36 mm/s, the original force limits and completion
+without recovery. Preserve earlier aborts. Log the first
+event time, observed switch at the guard, pressure and
+position extremes plus all attempts to resample. Plot
+the error by diameter and marking error. Separate failures
+before the 250 ms hold from those at opening. A paired
+missing observation cannot count as a release pass.
+On a miss test the corresponding known-state reference
+with the same physical settings before assigning a cause.
