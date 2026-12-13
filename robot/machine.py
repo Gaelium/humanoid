@@ -412,6 +412,15 @@ class Servo:
         self.kp, self.kd, self.max_speed, self.limit, self.play = [
             np.tile(x, self.n) for x in (self.d.stiffness, self.d.kd,
                           self.d.velocity, self.d.peak, [.0005]+[self.d.play]*5)]
+        # Compare to each installed actuator after manufacturing variation.
+        # Keep the original nominal count available for matched historical audits.
+        self.nominal_limit=self.limit
+        pairs=m.actuator_forcerange[self.ids]
+        if (not np.all(m.actuator_forcelimited[self.ids]) or np.any(pairs[:,1]<=0.)
+                or not np.allclose(-pairs[:,0],pairs[:,1],atol=1.e-12,rtol=0.)):
+            raise ValueError("Expected bounded symmetric joint efforts")
+        self.limit=pairs[:,1].copy()
+        self.nominal_saturated=0
         self.qmin, self.qmax = np.tile(BOUNDS, (self.n, 1)).T
         self.qmin[::6] = self.d.zmin
         self.reach = 1
@@ -472,6 +481,7 @@ class Servo:
         self.peak = np.maximum(self.peak, t)
         self.speed = np.maximum(self.speed, abs(self.v.qvel[self.dof]))
         self.rms += t*t
+        self.nominal_saturated += int(np.any(t >= self.nominal_limit*.999))
         self.saturated += int(np.any(t >= self.limit*.999))
         q = self.v.qpos[self.q]
         self.actual_limit = max(self.actual_limit, float(np.max(np.maximum(self.qmin-q, q-self.qmax))))

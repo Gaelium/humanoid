@@ -323,6 +323,10 @@ def solve(c,row,capture=None):
         checks.update(onset_s=None,onset_speed_mm_s=None,early_peak_s=None)
         if "probe_cap" in c:
             guides.audit.probe("b",c["probe_cap"])
+    audit=None
+    if c.get("wrist_audit"):
+        from .wrist_load import Observer
+        audit=Observer(servo,s,round((s.duration+(.20 if retry else 0.))/b.dt))
     for i in range(round((s.duration+(.20 if retry else 0.))/b.dt)):
         if i>=round(s.duration/b.dt):
             break
@@ -437,6 +441,8 @@ def solve(c,row,capture=None):
                 guides.audit.probe("b",.79)
             guides.before()
         mj.mj_step(m,v)
+        if audit:
+            audit.sample()
         if guides:
             guides.observe(t)
         if trace:
@@ -605,6 +611,8 @@ def solve(c,row,capture=None):
         mon.flag(key,flag)
     if support:
         checks.update(shaft=support.results())
+    if audit:
+        audit.finish(checks,mon)
     mon.finish(row,dict(**checks,active_rms=rms,active_duty=max(active_ratio),active_axes=active_ratio,
                 skid_normal_N=np.mean(normals),skid_peak_N=max(normals),peak_drag_N=peak_load,
                 ground_by_phase={k:a/b for k,(a,b) in stages.items()},acquired=grip,initial_mm=acquired*1000,loss_ms=lost*1000,

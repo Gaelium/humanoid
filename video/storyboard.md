@@ -734,3 +734,12 @@ Label the 155 mm measured bound on that case separately.
 Need a second unload clip with the same camera cue, a
 trace for mop wrist effort and a 4.1.0 release excerpt.
 The 8.01 mm reading belongs to the earlier start.
+
+#### F38a · watch the local cap
+
+Use an instrumented mop reversal. Lay the two compiled
+pitch limits over raw position-loop requests and measured
+output, synchronizing the hand camera by simulated seconds.
+Mark the old 200 Hz nominal counter separately. Repeat on
+high-load vacuum yaw and roll. Save a full-rate window
+beside the normal-speed sequence. No user tool claim.

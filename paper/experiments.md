@@ -4671,3 +4671,55 @@ minimum clearance and lower worst slip. If the unchanged
 other 12 unloads and 24 loads before any recommendation.
 Revisit the return path on a failure. This two-level constant
 rim target is a reference command, independent of contact history.
+
+## F38a · 2026-12-13 UTC · did the simulated wrist hit its limit?
+
+F37g level mop cases 48, 57 and 59 report 4.926727 N m
+and zero saturated fraction. Rebuilding the model shows
+4.926726548 N m available on B and 4.832351124 on A.
+The original counter used the nominal 5 N m for both.
+Preserve every legacy record. Change future 200 Hz scoring
+to use each joint's actual compiled force range. Report
+the old counter alongside it in this diagnostic. Rebuild
+the compiled bound for all F37g motions separately. An
+axis maximum combines both arms and catches only sampled
+frames. Label matching either cap a candidate unless it
+exceeds the lower one unambiguously or a full-rate record
+confirms. A quiet sample cannot rule out a pulse.
+
+Re-run all 12 starts each on the 13.45 N vacuum (reachtools
+24–35) and the 6.57 N level mop (48–59), 4 kHz, 155 mm,
+both faces, M1/M6 and M/E/A. Require identical assets,
+commands, flags and prior scores after removing only the
+new observer, restoring the old counter and filtering the
+new audit events. Keep all failures. At each step on all
+six wrist axes combine the applied torque and velocity at
+that solve. Reconstruct the unclipped position actuator
+demand from compiled gain, bias, length and velocity.
+Compare clipped demand to measured effort to 1e−8 N m.
+Record maximum excess, hit duration, longest excursion and
+the associated time and task phase. Plot the first and
+worst episodes with the sampled and full-rate limits.
+A task can pass through saturation. Treat any real excess
+as a drive design failure in this screen.
+
+Pair two estimated 12 V servos per axis. Use 1, 5/3, 1
+reductions and 90% transmission efficiency, the [R1
+hypotheses](../design/drives.md) with an explicit 10% loss
+also on yaw and roll. At 50% and 60% worst share,
+compute conservative shaft torque as joint torque times
+share divided by reduction and efficiency. Use this also
+under braking as an upper estimate. Compare simultaneous
+signed torque over 2.942 N m plus shaft speed over 4.717
+rad/s in absolute value to 1 and to a 0.79 duty allowance.
+Check free speed, ≤2 N m per motor under either sign and
+≤0.981 N m RMS separately. Use the exact constants already
+in robot.rack. Apply both load shares to actual effort and
+report the same checks on requested effort. Require no
+violation of the conservative 0.79, peak, speed or RMS
+screens to recommend the pair. Distinguish voltage demand,
+braking and positive shaft work. This idealized DC bound
+alone cannot identify electrical current, friction or
+heating. Retain the perturbed mechanical gates. Measure
+the effect of reflected inertia separately before selecting
+a ratio or controller.
