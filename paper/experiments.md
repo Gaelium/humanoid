@@ -7137,3 +7137,35 @@ measure the effective force versus deflection on the actual
 assembly or change the transmission. Do not assume matched
 coil rates can eliminate position error. A pair of signed
 corners is insufficient to bound independent tolerances.
+
+### F39q · 2026-12-13 UTC · match cavity clearance to take-up
+
+The ±5% rate group with nominal geometry passed 320/320 in
+F39p. Moving the radii and shoulders by their assumed errors
+brought back 25 misses. Instead of always pairing early
+engagement with zero clearance, match a late assembly with
+zero fitted clearance and an early one with 45 µm. This
+inverts the pairing at unchanged ±5% rate, arm and take-up
+errors. Keep the same friction and force limits. Test this
+passive matching principle before changing the control law.
+The two endpoints assume exact sorting, so a pass would
+require another test of achievable residual intervals.
+
+Use three contrasts at 0 and ±50 µm stop displacement. Use
+both motors, four requests, two inverses, 100 and 25 µm
+slide scales, 8 and 48 kHz on slot A and 48 kHz on slot B.
+Reuse the A 8 kHz starts with ±5% and with the adverse
+radii and shoulders from F39p. Add the reversed fit on all
+three grids, 1,344 new stops in total. Prepend the two
+B replays from F39o (397 and 413) and 64 controls at the
+central stop on the adverse geometry in A at 8 kHz.
+Require identical earlier model hashes, indicators and
+measurements after omitting only the new encoder trace.
+Store all 40 slide counts at the configured resolution in
+the observation window beside the older 100 µm diagnostic.
+Hold all F39o thresholds. Compare matched errors, first and
+last touch, drive limits and decisions. Report separately
+any effect of step size and bus slot. No choice without
+success at both endpoints across all 144 conditions per
+scale and inverse for that fit. No assumption of accuracy
+between selected points or of manufacturable seat matching.

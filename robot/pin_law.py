@@ -16,7 +16,8 @@ FITS={"zero":(0.,1.,0.),"center":(22.5,1.,0.),"clear":(45.,1.,0.),
 # Extra signed screens for F39p. gap, rate ratio, friction and geometry sign.
 # A positive sign is a larger pin orbit with earlier take-up on both tracks.
 SORTED={"bin_low":(45.,.95,.10,0.),"bin_high":(0.,1.05,.10,0.),
-        "dim_low":(45.,.95,.10,-1.),"dim_high":(0.,1.05,.10,1.)}
+        "dim_low":(45.,.95,.10,-1.),"dim_high":(0.,1.05,.10,1.),
+        "opp_low":(0.,.95,.10,-1.),"opp_high":(45.,1.05,.10,1.)}
 
 
 def geometry(key):

@@ -1658,3 +1658,10 @@ Pair 100 and 25 µm readouts on the same stop. Overlay mean
 reaction and its permitted band for each request. Mark each
 group by motor model. Keep the simulated selection separate
 from real supplier yield.
+
+### F39q · pair the shoulder and the seat
+
+Keep the same early and late pins. Exchange the end gaps in
+the diagram. Compare the new force interval for each motion.
+At F39o 397 and 413 show the 40 encoder readings and the
+34.65 N upper edge at both integration rates.

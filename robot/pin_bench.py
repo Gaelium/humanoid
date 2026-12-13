@@ -73,6 +73,10 @@ def solve(c,row,capture=None):
            series_N=-force[segment,3].mean(),extension_mm=1000.*pos[segment].mean(),
            codes=np.unique(codes).astype(int),changes=np.count_nonzero(np.diff(codes)),
            track=np.column_stack([samples*dt,1000.*pos[samples],-force[samples,3],q[samples,4]]))
+    if c.get("count_trace"):
+        # The legacy codes field always measures against the same 100 µm ruler.
+        increment=c["series"]["scale_um"]
+        m["count_trace"]=dict(um=increment,codes=np.rint((1.e6/increment)*readings).astype(int))
     row.update(assets_sha256=asset,metrics=m,outcome="fail" if flags else "pass",
                cause="simulation" if "transmission" in flags else "control" if "regulation" in flags
                else "mechanical" if flags else "none",events=flags)
