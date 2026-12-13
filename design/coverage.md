@@ -256,3 +256,12 @@ support. The [free marker test](../evidence/cotton.md) passed
 the measured corners does not exercise pickup or retention.
 Keep ordinary worktop results separate until grip pressure,
 cloth contact and material response have independent evidence.
+
+### F36e · 2026-12-13 UTC
+
+[Unassisted pickup and separation](../evidence/inset.md)
+on an ordinary support passed 28/56 starts at known poses,
+including 8/8 at center and 0/8 at the edge. Ten geometry
+failures stay in the denominator. The aligned two-piece
+starts are prepared. The free cloth, bare plane and guided
+wrist do not cover arbitrary piles or whole-arm execution.

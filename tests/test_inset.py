@@ -7,6 +7,25 @@ from scripts.stem_trials import cases as unload
 
 
 class Inset(unittest.TestCase):
+    def test_intermediate_grid(self):
+        from scripts.inset_band import cases,DIST
+        a=list(cases())
+        self.assertEqual(len(a),40)
+        self.assertEqual({(c["inset_mm"],c["layers"],c["series"]["plant"]) for c in a},
+                         {(d,n,m) for d in DIST for n in (1,2) for m in ("m1","m6")})
+        for c in a:
+            self.assertAlmostEqual(c["center"][0]+.12,.001*c["inset_mm"])
+            self.assertEqual(c["opening"],.022)
+
+    def test_interval_is_not_a_center_point(self):
+        from scripts.inset_report import DIST,passing
+        rows=[dict(opening_mm=22,inset_mm=d,passed=d in (21,61,120)) for d in DIST]
+        self.assertEqual(passing(rows,22),(61,[],[21,61,120]))
+        rows[DIST.index(41)]["passed"]=True
+        self.assertEqual(passing(rows,22),(41,[61],[21,41,61,120]))
+        rows.append(dict(opening_mm=22,inset_mm=61,passed=False))
+        self.assertEqual(passing(rows,22),(120,[],[21,41,120]))
+
     def test_moving_mass(self):
         for c in list(unload())[:6]:
             b,m,*_=cycle.build(c)

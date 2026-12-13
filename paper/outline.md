@@ -742,3 +742,13 @@ Report the failed intermediate mesh, localized pull error
 and incomplete measured track beside the CUDA comparison.
 No strong self-contact in these transfers. The driven marker
 forces do not qualify an ordinary grip.
+
+### F36e · 2026-12-13 UTC
+
+[Placement](../evidence/inset.md). Keep the missed pickups,
+four isolated drift flags and ten geometry flags visible
+beside the raised mass. The 16 matches to the older hand
+preserved outcomes, but changing inset by 10 mm reversed
+the passing aperture. Resolve a possible interaction with
+mesh registration separately. A successful central pinch
+does not locate either corner for a controlled fold.

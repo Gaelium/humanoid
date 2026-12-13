@@ -1209,3 +1209,27 @@ retreat with the revised command.
 and 91.161 GB soft space remaining. Drive free 306.56 GB.
 .local 8.166 GB, .venv 0.456 GB, evidence 0.134 GB and Git
 0.067 GB. No cleanup. Next face audit reserves 2.051 GB.
+
+## M36e · 2026-12-13 UTC
+
+[Placement and grip](evidence/inset.md). The 155 mm candidate
+matched the earlier edge and center flags in 16/16 pairs.
+Retain the 14 mm shoulder for contact screening. The stepped
+nose passed 28/56 starts in total. No opening and placement
+had qualifying samples on both sides. Keep every failure.
+One attempt interrupted, resumed. Check the ten first M1
+geometry and comparison triangles, denser contact, and 22 mm
+intermediate positions before using a placement in a fold.
+Verified the plot and earlier rackfilm 4 at 3.15 s.
+
+The first F26c CPU pair identifies a speed guard at step 233.
+Reconstructing unobserved material from the first frame let
+the 33 × 49 case finish with RMS 14.161 mm. The fit reached
+its iteration limit. CUDA controls and fine mesh pending.
+The 5 ms drive trials and F35b contact checks continue.
+
+22,552 indexed attempts. 249 CPU and 22 isolated tests passed.
+8.936 GB used and peak, projected 11.091 GB, normal room
+71.064 GB and soft room 91.064 GB. Drive free 306.47 GB.
+.local 8.258 GB, .venv 0.456 GB, evidence 0.137 GB, Git
+0.068 GB. No cleanup. Next 40 placements reserve 2.052 GB.

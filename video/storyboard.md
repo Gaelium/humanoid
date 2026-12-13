@@ -932,3 +932,22 @@ pressure sites, the shoulder, and the point of greatest
 certified intrusion. Distinguish a conservative warning
 from a verified crossing. Pair with the opposite aperture
 at the same site, then the denser surface and time check.
+
+### F36f · what happens between the sampled grips
+
+Put the 22 mm opening over a true-scale rest-coordinate ruler
+with pass or failure at every tested inset. Compare adjacent
+5 mm shifts and both layer counts. Preserve the bare tabletop
+and unmarked surface labels. Use this as a placement study
+only. The fold needs its own motion and release check.
+
+### F36e · edit for position
+
+Show the [inset chart](../evidence/figures/inset.svg) after
+rackfilm-0004-d76b2b52 at 3.15 s. Label the moving mass change.
+The source clip holds the upper piece at 86.71 mm ridge height
+with zero instantaneous lower rise. Use the initial grip
+and 5.6 s release together. In the next insert, focus on the
+21 and 31 mm columns. Both apertures raised substantial mass.
+Only one at each inset cleared all the checks. Keep the
+geometry misses visible. Await closer views of the new tip.

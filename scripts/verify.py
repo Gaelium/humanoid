@@ -272,6 +272,9 @@ def verify(media=False, tracked=False):
     if (root/"bite.csv").exists() and included(root/"bite.csv"):
         from scripts.bite_report import results,INPUTS
         check_table("bite",results(completed(INPUTS)))
+    if (root/"inset.csv").exists() and included(root/"inset.csv"):
+        from scripts.inset_report import observations,INPUTS
+        check_table("inset",observations(completed(INPUTS)))
     if (root/"reach.csv").exists() and included(root/"reach.csv"):
         from scripts.reach_report import results,INPUTS
         check_table("reach",results(completed(INPUTS)))

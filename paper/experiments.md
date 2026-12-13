@@ -5126,3 +5126,28 @@ a closed-form corner and a crossing between samples. Plot
 first event vs phase, intrusion beside sampled depth and
 result by refinement. Never clear a run because one triangle
 was overestimated. Retain all stops.
+
+### F36f · 2026-12-13 UTC · inset interval and mesh alignment
+
+The 22 mm opening passed all four starts at 61 and 120 mm,
+with no neighbors sufficient to identify a placement for
+pose testing. Keep the registered hand, movement and F36e
+checks unaltered. Add 51, 71, 81, 91, 101 and 111 mm. Use
+the same mesh phase relative to the material as 61 mm.
+Treat 51 through 111 mm as a development grid. Include
+56, 66, 76 and 86 mm for intermediate positions shifted
+half a mesh step. Run M1, M6 and both layer counts at all
+ten new positions, 40 attempts. Reuse 41, 61 and 120 exactly.
+Do not introduce an opening or parameter retry.
+
+A potential reference must pass on the tested point and at
+±10 mm for all four starts. Among 61, 71 and 81 require both
+±5 mm probes as well. Choose the smallest passing among
+these three for any perturbation study. If none qualifies,
+keep only the measured samples and diagnose first. Record
+both drive and task flags, drift, contact and retained mass,
+finger geometry, ridge, lower piece motion. Include all
+stops in the matrix. A shift of grip position also changes
+the real free length. Test a different mesh and orientation
+before attributing a change to discretization alone. A center
+grasp for separation need not be a workable fold path.

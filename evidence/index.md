@@ -785,3 +785,13 @@ targetfilm-0001-632529ca reproduce the 24 and 28 mm unloads.
 Release at 69.50 s shows the sampled minimum bound 1.62 vs
 5.39 mm with zero pads touching. Use the denser [record](rim.md)
 for scoring. Both original clips are 136.30 s at 20 fps.
+
+### F36e · 2026-12-13 UTC
+
+[Placement screen](inset.md), [56 incl. 16 pairs](inset.csv)
+and [figure](figures/inset.svg) from `python -m scripts.inset_report`.
+Compare rackinset 24–31 with 32–39. One interrupted simulation
+was repeated. The original [rackfilm](rackfilm.json) case 4 at
+3.15 s shows the earlier 109 g slide on two pieces. Its matched
+case 12 uses a 116.333 g slide. New position-specific footage
+awaits the triangle check.

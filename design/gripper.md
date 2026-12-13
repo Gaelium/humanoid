@@ -390,3 +390,17 @@ The 33 × 49 early stops and the failure of every localized
 these runs to size a grip by millimetres. Check starting
 strain between measured points. Preserve the ordinary-table
 runs on their original material for matched comparisons.
+
+### F36e · aperture depends on the position
+
+The [inset study](../evidence/inset.md) gives no site with
+passing neighbors on either side for both layer counts
+and both motor descriptions at a single aperture. Increasing
+slide mass to 116.333 g preserved all 16 edge and center
+statuses. A 22 mm opening retained both layer counts at 21 mm
+from the free edge and failed every geometry check at 31 mm.
+A 36 mm opening did the reverse, with two drift and two
+geometry failures at 21 mm. Do not prescribe a precise table
+position. Test locations 5 mm apart around plausible insets
+and independently measure the material between pressure
+samples. Keep the 155 mm hand for now.
