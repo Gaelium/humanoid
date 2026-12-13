@@ -265,6 +265,11 @@ def verify(media=False, tracked=False):
     if (root/"reach.csv").exists() and included(root/"reach.csv"):
         from scripts.reach_report import results,INPUTS
         check_table("reach",results(completed(INPUTS)))
+    if (root/"wrist.csv").exists() and included(root/"wrist.csv"):
+        from scripts.wrist_report import observations,screening,INPUTS
+        data=completed(INPUTS)
+        check_table("wrist",observations(data))
+        check_table("wrist_bounds",screening(data))
     if (root/"cloth_cut.json").exists() and included(root/"cloth_cut.json"):
         from scripts.cloth_cut import verify as verify_cloth_cut
         verify_cloth_cut(json.loads((root/"cloth_cut.json").read_text()),media)

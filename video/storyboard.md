@@ -760,3 +760,16 @@ known-state commands. Follow the first wrist saturation with
 its physical location in the return. Keep the screen for two
 motor load shares separate from the task pass. Mark the public
 motor fit as a transfer assumption.
+
+### F38a · checked plot, 2026-12-13 UTC
+
+Open with the [two torque windows](../evidence/figures/wrist.svg).
+At 34.755 s in wristlimit 2 the upper wrist first runs out
+of effort. At 35.055 s in wristlimit 10 the peak is 5.335 N m.
+Narration — “The mop reached its stand. Its upper wrist asked
+for more torque than the joint could deliver. Returning the
+tool was the hard part.” Show the equal and 60% sharing screens
+beside the simulated clip. At 35.05 s in packfilm 2 the older
+hand already withdraws. Rechecked its image and trace at 6.88 mm
+peak drift. Do not synchronize it to the new trace. Need a new
+continuous upper-wrist view of the parking command.

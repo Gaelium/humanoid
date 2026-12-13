@@ -327,3 +327,13 @@ working candidate uses the same stem mass in the cloth
 calculation, with 14 mm of cutback and a 44 mm leading
 strip. The 104 mm heel remains essential for tool support.
 Retain both nose geometries and the 159 mm control.
+
+### F38a · wrist implications
+
+Keep the 155 mm stepped end provisional. All 36 selected
+floor runs reproduced the old task measurements. Twenty-four
+mop returns demanded excess torque on the upper hand. The
+vacuum exceeded the per-motor pulse screen with unequal load
+sharing. Check the [wrist](../evidence/wrist.md) under actual
+gear inertia before crediting grip or tool compatibility.
+Changing only the cloth contact strip cannot fix these loads.

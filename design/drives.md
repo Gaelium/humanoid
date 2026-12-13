@@ -66,3 +66,27 @@ dropping a plate safely or actual camera precision.
 R1.1 adds the [spring-applied retention concept](stops.md) after the
 unpowered swing and coast tests. The original $2,481 number excludes it.
 The [current one-build estimate](../hardware/BOM.md) includes it.
+
+## R1.4 · wrist load review, 2026-12-13 UTC
+
+[Measured simulation limits](../evidence/wrist.md). With the 155 mm
+hand all 24 selected mop motions clip the pitch drive on the
+upper hand as it parks. Requested torque peaks at 5.335 N m
+versus an installed 4.927 N m. The 12 stick vacuum motions
+stay below the joint cap. During the turn, a 60% motor share
+would require up to 2.301 N m for roll at the assumed 90%
+transmission efficiency. The heaviest motor can carry at most
+52.16% of that peak under the 2 N m screen. All 36 pass the
+electrical envelope under equal sharing. Eight transition
+mop motions also exceed a voltage fraction of 0.79 on upper
+yaw at 19.24 s with uneven sharing. None exceeds 1.
+
+This is sufficient to withhold a paired-drive recommendation.
+Retain the bench test in [pendulum](pendulum.md). Prioritize
+the 5/3 pitch path and direct roll. Measure the torque split
+over both senses of approach with one representative load.
+A single unloaded positioning test cannot resolve this.
+Compare the paired armature and drag first, then change the
+ratio or torque path. Check the travel budget before increasing
+a reduction. Minimize sustained downforce on return while
+maintaining floor contact and trigger behavior.

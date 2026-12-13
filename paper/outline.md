@@ -674,3 +674,17 @@ model, all 24 wash motions passed, with recontacts as high as
 validates the drive.
 
 [F37g results](../evidence/reach.md).
+
+### 2026-12-13 · F38a, task pass versus command feasibility
+
+[Figure](../evidence/figures/wrist.svg) and [drive audit](../evidence/wrist.md).
+Every one of 36 matched trajectories reproduced its historical
+task measurements. Correcting a counter for installed actuator
+limits and examining 38.92 million axis samples revealed 24
+clipped trajectories during mop return. The high-resistance
+vacuum group stayed below the simulated torque limit but
+would require near-equal sharing on the two roll motors.
+Separate the torque-speed envelope and share assumptions from
+the actual solver clamp. Demonstrate the inertia transfer
+before choosing a physical wrist. Keep the 24 ceiling matches
+and 216 unobserved intervals in the historical table.

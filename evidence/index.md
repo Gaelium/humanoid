@@ -702,3 +702,23 @@ and 24 reachsink paths. Earlier loadedhand IDs supply the
 All 36 interruptions are logged separately. Case 153
 reverses a previous pass. Check the drive peaks with
 higher-rate simultaneous samples and the release in 175.
+
+## F38a · 2026-12-13 UTC · paired wrist authority
+
+Rebuild with `python -m scripts.wrist_report`. [Analysis](wrist.md),
+[figure](figures/wrist.svg), [240 rebuilt limits](wrist_bounds.csv)
+and [216 joint rows](wrist.csv). [Level and stick](runs/wristlimit.0000.jsonl)
+repeat reachtools 48–59 and 24–35. [Transition](runs/wristbevel.0000.jsonl)
+repeats 72–83. All are 155 mm references by ID. The two plot
+windows are wristlimit 2 and 10. Use the source's retained
+4 kHz request and effort. The earlier [mop film](packfilm.json)
+2 at 35.05 s shows retreat on the 151 mm hand. Keep it separate.
+
+Two additional development screens have selected the next comparisons.
+[Release controls](configs/letgo.json) with records [1](runs/letgo.0000.jsonl)
+and [2](runs/letgo.0001.jsonl) yield rigid pads, 64 N s/m damping
+via `python -m scripts.withdraw_trials select`. [Rim controls](configs/rimtarget.json)
+and [1](runs/rimtarget.0000.jsonl), [2](runs/rimtarget.0001.jsonl),
+[3](runs/rimtarget.0002.jsonl) select 155 mm and 28 mm via
+`python -m scripts.rim_targets select`. See F37h and i for gates.
+Refinement and regression remain open.

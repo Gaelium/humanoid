@@ -212,8 +212,8 @@ def report(g):
             "through withdrawal on the new reach before changing the drive.","",
             "The longer hand helps many near misses but still leaves the",
             "guide too close on the second unload. Test 159 mm separately",
-            "from changing rim height. Also check the nearly saturated pitch",
-            "on the mop using simultaneous rates and moments. The stepped",
+            "from changing rim height. The [wrist audit](wrist.md) confirmed",
+            "that the upper pitch drive clips on both mop routes. The stepped",
             "profile retains a narrow front for cloth and a broad heel.",
             "Test loaded cloth with the same moving mass and both motors.","",
             "Reproduce with `python -m scripts.reach_report`.","",*sources(g)]

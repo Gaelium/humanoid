@@ -1103,3 +1103,32 @@ exited 143 and resumed from their retained attempts. Storage
 .local 7.705 GB, .venv 0.456 GB, evidence 0.114 GB,
 Git 0.057 GB. No cleanup. Next GPU inset trials reserve
 2.052 GB.
+
+## M38a · wrist authority · 2026-12-13 UTC
+
+[Rebuilt limits and full-rate drive replays](evidence/wrist.md).
+The nominal saturation count missed 24 ceiling matches in
+240 historical motions on 155 mm hands. Corrected the future
+counter and exactly recovered prior measurements in 36/36
+replays. All 24 mop runs clipped upper pitch on return, up
+to 496.25 ms. The vacuum needs as much as 2.301 N m on a
+60% roll share. Zero of 36 cleared every drive check under
+both assumed load splits. Keep both hands and the 155 mm
+step provisional. Test the paired motor inertia and drag next.
+Regenerated the [plot](evidence/figures/wrist.svg) and
+verified packfilm 2 at 35.05 s. It shows the old retreat.
+
+F37h selected increased damping on a rigid backing for the
+finer steps (27/32 including alternatives). F37i recovered
+the missed unload with a 28 mm target (36/36, five earlier
+attempts interrupted). Repeat on both loads and the other
+unload. The GPU refinement and the fine release group each
+resumed after exit 143. The first 5 mm cloth edge also
+exceeded speed. Retain every interruption.
+
+22,017 indexed attempts. 221 CPU and 21 isolated checks
+passed. Storage 8.361 GB, peak 8.361 GB, projected 10.564 GB,
+normal room 71.639 GB, soft room 91.639 GB, drive free
+307.06 GB. .local 7.709 GB, .venv 0.456 GB, evidence 0.119 GB,
+Git 0.061 GB. No cleanup. Next two wrist recordings reserve
+0.131 GB. GPU inset trials reserve 2.052 GB.

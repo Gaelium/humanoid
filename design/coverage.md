@@ -199,3 +199,14 @@ the hand. No held-out expansion. The 155 mm stepped face
 is the next hardware candidate. Clearances, slip, opening
 loads, motor pairing and actual household implements remain
 open before selecting the build.
+
+### F38a · 2026-12-13 UTC
+
+[Wrist limits](../evidence/wrist.md). Same prepared floor
+starts on the 155 mm hand as F37g, with 12 M, 12 E and 12 A.
+The 36 task passes include 24 mop returns with actual motor
+effort clipping in the simulator. Every trajectory fails
+at least one 60% sharing check on applied or requested torque
+and speed. Six-axis wrist authority, torque division, current,
+travel, thermal capacity and sensing remain unqualified.
+Keep the 216 unobserved paths separate from the dense test.
