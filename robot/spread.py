@@ -90,6 +90,13 @@ class Spreading(Score):
             recent=max(self.speeds[-11:])
             m.update(original_drop=self.original,checkpoints_m_s=self.speeds,
                      last_100ms_m_s=recent,persistent_rest=bool(recent<=.05))
+        if self.c.get("observe_wait"):
+            if self.c.get("drop_wait")!=1.:
+                raise ValueError("The additional witness covers 2 through 3 seconds")
+            contact=hand.signals.numpy()[round(2./s.dt):round(3./s.dt)]
+            if len(contact)!=round(1./s.dt) or not np.isfinite(contact).all():
+                raise ValueError("Incomplete extended drop trace")
+            m.update(wait_contact_N=contact.max(),wait_samples=len(contact))
         super().result(s,hand,m,events)
 
     def finish(self,x,m,tests):
@@ -101,6 +108,8 @@ class Spreading(Score):
                  start_flags=loose.check(self.drop,c))
         tests.extend([("input",bool(m["start_flags"])),("initial",self.initial>=.05),
                       ("early_touch",m["drop_contact_N"]>.001)])
+        if c.get("observe_wait"):
+            tests.append(("wait_touch",m["wait_contact_N"]>.001))
         if not c.get("hover"):
             tests.extend([("covered",m["projection"]<.90),("gain",delta<20.),
                           ("span",min(m["hem_span_mm"],m["far_span_mm"])<900*c["size"][1]),

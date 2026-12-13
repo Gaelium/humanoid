@@ -7549,3 +7549,32 @@ after model compilation, and that each step changes only
 intended parameters. Keep the original marker cases and
 the physical pin and gear test separate. All 11 CAD
 solids without mass estimates remain unverified.
+
+### F35h · 2026-12-13 UTC · put the locked cylinders on a powered hand
+
+F35e cases 3 and 7 are the only matched pair to pass on
+both meshes. Both use the same freely dropped cotton proxy,
+seed 55010, start 1 with 44 mm wide stationary cylinders
+of 9 mm radius, axial damping 88 N·s/m and 950 N/m tip
+support. On locked cylinders #2 and #6 at start 5 fail
+the 12 mm slip gate. Preserve both pairs. Compare them
+on M1 with the 155 mm palm, original 116.33 g slide,
+nominal Early center pins and slots A and B. Use both
+slide friction hypotheses, eight new motions. Require
+a feasible 200 Hz check before running the actual grip.
+
+F35e checks for early hand contact during the first 2 s,
+then records speed through 3 s while the reference stays
+aloft. In F35h add a separate observation over the entire
+additional second, applying the same 0.001 N early-touch
+limit. Keep timing, width, friction, starting poses and
+all previous gates. Check the same projection, lift,
+drift, pressure, strain, release and retreat. Require
+the full mechanical gates and persistence at both grid
+settings and both friction hypotheses. Separate changes
+in trajectory, geometry or power from convergence. This
+is a specialist contact option, without dish or tool
+qualification. For F35e capture original guided #2, #3
+and #7 in that order, illustrating the other drop miss,
+the shared success and its resolution repeat. Verify
+outcome, state digest and event agreement independently.

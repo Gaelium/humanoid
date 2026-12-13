@@ -1801,3 +1801,13 @@ old edge at 106 mm and new edge at 121.4 mm. Give measured
 distance bounds over the entire sampled motion. Compare
 #37 spring peaks at both clocks in a separate panel.
 Keep added mass as a labeled sensitivity.
+
+### F35h · opening after an unrestrained drop
+
+Show F35e #2 then #3 at the same scale. Hold a 12 mm
+reference by the material patch, not at the wrist. Repeat
+#3 with the #7 grid. Use original time through release.
+Indicate the 3 s drop, locked cylinders and the changed
+pressure. Add a separate powered comparison with identical
+material starts. Reject any take whose event history or
+digest disagrees and retain it as a repeat attempt.
