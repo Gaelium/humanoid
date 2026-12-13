@@ -36,6 +36,18 @@ def commands(c):
     settings.update(neutral=True,dt=c.get("dt",.00025),swing=c.get("swing",False))
     if "design" in c:
         settings.update(design=c["design"])
+    if c.get("band"):
+        if task not in ("scrubber","palmbrush"):
+            raise ValueError("Wipe audit needs a handheld cleaning implement")
+        settings["band"]=True
+        if c.get("sponge_k"):
+            if task!="scrubber" or not 600.<=c["sponge_k"]<=6000.:
+                raise ValueError("Use a stated sponge compliance")
+            settings["sponge_k"]=c["sponge_k"]
+        if "press_depth" in c:
+            if not 0.<=c["press_depth"]<=.0025:
+                raise ValueError("Keep enough height to protect the surface from the fingers")
+            settings["press_depth"]=c["press_depth"]
     if c.get("clearance"):
         settings["clearance"]=True
     if c.get("carrier"):
@@ -101,6 +113,8 @@ def solve(c,row,capture=None):
     m=row["metrics"]
     if c.get("compact") and "drift_mm" in m:
         small={k:m[k] for k in KEEP if k in m}
+        if "band" in m:
+            small["band"]=m["band"]
         if "landing" in m:
             small["landing"]=m["landing"]
         if "support_audit" in m:

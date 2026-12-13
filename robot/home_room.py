@@ -228,6 +228,9 @@ def article(d):
         parts=[inertia(m,(.026,0.,.5*h),(a,b,h)),
                block("stem",(0.,0.,h*.5),(.40*a,b*.30,h*.50),STEEL),
                geom("scoop","ellipsoid",(a*.375,0.,.8*h),(.15*a,.78*b,.8*h),STEEL)]
+    elif k=="scrubber" and d.get("sponge_k"):
+        from .work_pad import parts as tiles
+        parts=tiles(d)
     elif k=="scrubber":
         parts=[block("sponge",(0.,0.,h*.58),(.5*a,.5*b,.42*h),GOLD,mass=m*.8),
                block("scour",(0.,0.,h*.08),(.5*a,.5*b,.08*h),FOREST,mass=m*.2)]
@@ -263,6 +266,8 @@ def build(c,plan=None):
         plan=motion.make(c)
     d=c["room"]
     b=mobile(c,plan)
+    if c.get("sponge_k"):
+        d=dict(d,sponge_k=c["sponge_k"])
     b.bodies.extend((room(d),furnishing(d),article(d)))
     m,v,xml=b.create()
     return b,m,v,xml,plan

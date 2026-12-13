@@ -296,6 +296,10 @@ def solve(c,row,capture=None):
     wrist=on_path(servo,c,steps,plan.phase)
     opened=plan.gap*.5
     pressure=Regulator(c,plan) if c.get("load_control") else None
+    band=None
+    if c.get("band"):
+        from .work_pad import Band
+        band=Band(task,dt)
     landing=None
     if c.get("landing"):
         from .landing import Landing
@@ -314,6 +318,8 @@ def solve(c,row,capture=None):
         wrist.drive.update(i)
         mj.mj_step(m,v)
         wrist.sample()
+        if band and phase=="Wipe":
+            band.observe()
         guides.observe(t)
         if i%sample:
             continue
@@ -329,6 +335,8 @@ def solve(c,row,capture=None):
                 values["unloaded_N"]=landing.force
             film(capture,task,t,values,phase)
             frames+=1
+    if band:
+        metrics["band"]=band.audit()
     if pressure:
         metrics["load_feedback"]=pressure.samples
     metrics.update(task.result(),final_sha256=state_hash(v))

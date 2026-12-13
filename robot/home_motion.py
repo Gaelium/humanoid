@@ -481,10 +481,11 @@ def make(c):
             from .clearance import raise_outside
             raise_outside(p,section,closed)
         if k in ("scrubber","palmbrush"):
-            p.add("Press",1.6,{"a":moved(touch,z=-.0006)},closed)
+            press=-c.get("press_depth",.0006)
+            p.add("Press",1.6,{"a":moved(touch,z=press)},closed)
             stroke=-.109 if d.get("fit") and touch[0]>.56 else .109
-            p.add("Wipe",1.57,{"a":moved(touch,x=stroke,z=-.0006)},closed)
-            p.add("Wipe",1.57,{"a":moved(touch,z=-.0006)},closed)
+            p.add("Wipe",1.57,{"a":moved(touch,x=stroke,z=press)},closed)
+            p.add("Wipe",1.57,{"a":moved(touch,z=press)},closed)
         if c.get("landing"):
             pre={k:moved(v,z=.008) for k,v in section(3).items()}
             near={k:moved(v,z=.0015) for k,v in section(3).items()}

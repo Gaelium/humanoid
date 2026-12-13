@@ -2524,3 +2524,7 @@ before release. Include a coarse contact miss with its mesh label.
 For G6e show the paired reference and execution scores on the same
 development scenes. Keep an execution-only failure visible if one
 appears. In G3c include both exchange periods on the score panel.
+
+For G6f, pair the same free sponge wipe with the handled brush.
+Show travel inside the force window at 200 Hz and 4 kHz, peak
+and contact loss. Label dry spring assumptions and preserve failures.

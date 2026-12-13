@@ -9982,3 +9982,25 @@ The first coupled R8 lifted, unlike the coarse flex. Include the
 same 125 µs time check on R8 (`sockround`) as on R2 at 2 mm nominal
 local spacing before using this difference in an architecture decision.
 Keep the original motion, material, timing, scoring and exclusions.
+
+### G6f. Counter work with a free implement
+
+The rigid dry sponge missed the work gate in both modes while a handled
+palm brush travelled over 200 mm. Before changing a wrist or expecting
+success with a bare sponge, compare compliance and the measurement rate.
+Freeze `wipeload` on the same nominal and four development starts per
+implement and mode. Compare rigid, nine independent normal springs under
+a rigid carrier (2.2 N/mm total, 60% critical damping, bottom 20% of mass,
+60% pad travel) at the same 0.6 mm press, then 1.8 mm on the same spring
+model. This last command supplies roughly 4 N in the static idealization.
+Keep mass, envelope, controller and two 109 mm strokes. Keep the unchanged
+palm brush as a commercially available geometry control.
+
+Retain the old 200 Hz score and measure both sections of Wipe every
+250 µs. Count x travel only over adjacent samples with bilateral handle
+contact and 2–18 N work contact. Demand ≥120 mm and ≤30 N peak at
+**both** rates plus the full acquire, release, clearance and actuator
+gates. Report contact loss, time above 30 N and peak pad compression.
+Do not generalize from assumed dry springs to wet foam, brush bristles,
+cleanliness or surface damage. If the decision turns on compliance, first
+measure household implements on a scale before redesigning the wrist.
