@@ -5218,3 +5218,40 @@ Older simulations retain their original replay sources.
 Check against the independent clipped-polygon bound on
 random triangles away from threshold, both signs and the
 two analytic examples.
+
+### F38f · 2026-12-13 UTC · valve wrist voltage
+
+The first assisted sink transfer on seed 42000 reached a
+0.798 rounded demand with M1 during the free arm approach.
+It clipped to 0.79 for up to 30 ms. The periodic input
+is a development failure even if wash and release finish.
+The peak falls inside the 2.05 s free pitch rotation
+from 1.36 rad to zero before the valve. The A-side drive
+operates the valve, B retains the wet disc. Use the same
+commands and limits except the time at which A departs
+standby. Advance departure and the final side waypoint
+by 0.10 or 0.25 s. This lengthens only the rotation segment.
+Hold the push, hand release, drain and all dish targets
+and times fixed. Widen the button-load observation window
+to include the earlier approach. Preserve the camera veto,
+gear, loss estimates, 5 ms feedback, voltage and load guards.
+
+Rerun both face types, both motors and two sinks from
+drivesink under M for each new schedule (16 at 4 kHz).
+Both scenes use the same rail furniture. Only the disc,
+contact conditions and variation differ. Do not claim
+distinct homes. If all eight per schedule meet every existing
+gate, prefer the least added lead whose maximum rounded
+PWM ≤0.75. If neither reaches that design reserve, retain
+the complete pass with the lower maximum command but leave
+the reserve outstanding. If neither passes, diagnose first.
+Apply that schedule to the 16 matching E and A starts at
+4 kHz and repeat the eight M motions at 8 kHz. Check the
+same 200 Hz command period and drive update at both steps.
+Record all failures and compare control phase, timing, PWM,
+shaft effort, peak current, valve contact, slip, wash, rinse
+and brush loads. Plot identical starts, the cap and the
+effects on release. Retain every prior event. Check the
+order of valve and plate movements before accepting this
+as a feasible command change rather than increased drive
+capacity.

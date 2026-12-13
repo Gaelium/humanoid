@@ -141,12 +141,15 @@ def valve_motion(c,when):
     end=when["drain"]
     side=standby(c,[.19,.285,.66,0.,-1.36,0.])
     stow=standby(c,PARK)
-    before=[[t-3.5,*side]] if c.get("sidebar") else []
+    lead=c.get("valve_lead",0.)
+    if lead and (not c.get("sidebar") or not 0.<lead<t-4.8):
+        raise ValueError("Valve lead requires an earlier feasible side waypoint")
+    before=[[t-3.5-lead,*side]] if c.get("sidebar") else []
     after=[[end+3.1,*side]] if c.get("sidebar") else []
     delay=.85 if c.get("inspect") else 0.
     if after:
         after[0][0]+=delay
-    return Path([[0,*stow],[t-4.8,*stow],*before,[t-1.45,*pre],[t-.35,*push],
+    return Path([[0,*stow],[t-4.8-lead,*stow],*before,[t-1.45,*pre],[t-.35,*push],
                  [end+.03,*push],[end+1.05,*pre],*after,[end+4.4+delay,*stow]])
 
 
@@ -302,7 +305,8 @@ def motion(c,row,capture,b,m,v,xml,path,when):
     sensor=None
     if live:
         command={k:c[k] for k in ("lip","cycles","tray_drop","top_gap","descent","inspect","sidebar")}
-        command.update({k:c[k] for k in ("rail_shift","rinse_shift","stow_down","valve_pre","jaw_wait") if k in c})
+        command.update({k:c[k] for k in ("rail_shift","rinse_shift","stow_down","valve_pre","jaw_wait",
+                                          "valve_lead") if k in c})
         if c["mode"]=="A":
             sensor=depth.Synthetic(CAMERA,c["seed"],blind=c.get("blind",0))
             seen,errors=observe(sensor,m,v,DIRTY,drain_tray(command))
@@ -478,7 +482,7 @@ def motion(c,row,capture,b,m,v,xml,path,when):
             if t>=when["drain"]+1.:
                 late_press=max(late_press,press)
             button_load=0.
-            if when["rinse"]-4.8<=t<=when["drain"]+4.4:
+            if when["rinse"]-4.8-c.get("valve_lead",0.)<=t<=when["drain"]+4.4:
                 for j,(a,g) in enumerate(v.contact.geom):
                     if button in (a,g):
                         mj.mj_contactForce(m,v,j,wrench)
@@ -573,7 +577,7 @@ def motion(c,row,capture,b,m,v,xml,path,when):
             if valve:
                 for fan in fans:
                     fan.rgba[3]=.22 if open_flow else 0.
-            control=valve and when["rinse"]-4.5<t<when["drain"]+1.3
+            control=valve and when["rinse"]-4.5-c.get("valve_lead",0.)<t<when["drain"]+1.3
             inset=camera([.284,.26,.678],.50,305,-12) if control else camera(xyz,.62,179,-34)
             cams=[camera((.485,0,.835),1.98,129,-30),inset]
             labels=[("Front rail","front","N",15),("Back rail","rear","N",15)]

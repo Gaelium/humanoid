@@ -967,3 +967,12 @@ Include a cross section at the root showing offsets of 0.25
 and 0.40 mm in two directions. Show the earlier missed region,
 the independent depth bounds and any changed outcomes. An
 old score stays labeled with the original collision scan.
+
+### F38f · idle time before the rinse
+
+Show A rotating to the valve while B holds the disc, just
+before rinse. Keep the dish timeline aligned across both
+runs, with the time before the button push and motor demand
+visible. Mark the 0.79 ceiling and show the last valve release
+and placement. Label the rails, fitted motor and water proxy.
+Keep the original clipped simulation in the comparison.
