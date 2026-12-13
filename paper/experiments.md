@@ -4391,3 +4391,23 @@ and plot the trade against direction faults. Treat early stops
 as failures and unavailable metrics separately. Retain the
 auxiliary-rail classification. This diagnostic cannot establish
 a handheld cleaning result.
+
+### F37e · 2026-12-13 UTC · continuous approach to the limits
+
+Record the full F34j E-mode wash on 42001, M6, with the
+28.60 N brush event and a slide overrun. Pair with its
+stepped-face counterpart (173 and 175). Use stempilot 0
+and 1 for the smallest F34j gap on 24000 and its 4 mm
+extension. Keep all starts and flags and the exact MJCF.
+Only the view, labels, recorder and display fields change.
+Require identical scores, flags, event times, complete
+metrics and asset hashes. These four recordings repeat
+chosen tests without adding reliability trials. If a recording
+disagrees retain the new result separately.
+
+At 20 fps show the running 4 kHz brush and right-hand slide
+peaks and the 200 Hz minimum gap bound during the transfer.
+Compare the trace endpoints with the ledger. Inspect the front
+face at 14.25 and 52.10 s of each wash and 69.65 and 69.40 s
+of the unloads. Keep any interrupted take. Include both the
+full task and detail view, simulation mode, ID, time and speed.

@@ -408,10 +408,19 @@ def solve(c,row,capture=None):
             if active.grip() and u>active.release:
                 phase="Release" if u<active.release+.5+c.get('jaw_wait',0.) else "Retreat"
             cams=[camera((.53,-.1,.67),2.34,67,-24),camera(tcp,.60,130,-19)]
-            capture.frame(m,v,t,dict(door=math.degrees(angle.qpos[0]),rack=1000*rack.qpos[0],
-                         height=plate.xpos[2]*1000,contacts=len(held),x=tcp[0],y=tcp[1],z=tcp[2]),
-                         cams,[("Door angle","door","deg",None),("Rack travel","rack","mm",None),
-                               ("Plate height","height","mm",None),("Pads touching","contacts","",None)],phase)
+            values=dict(door=math.degrees(angle.qpos[0]),rack=1000*rack.qpos[0],
+                        height=plate.xpos[2]*1000,contacts=len(held),x=tcp[0],y=tcp[1],z=tcp[2])
+            labels=[("Door angle","door","deg",None),("Rack travel","rack","mm",None),
+                    ("Plate height","height","mm",None),("Pads touching","contacts","",None)]
+            if c.get("drive_view"):
+                values.update(slip=slip*1000,slider=observed["jaw_drive"]["b"]["slider_mm_s"],
+                              bound=observed["rim"]["bound_mm"])
+                if transfer:
+                    cams[1]=camera(tcp,.405,136,-13)
+                if observed["rim"]["bound_s"] is not None:
+                    labels=[("Min bound","bound","mm",-2),("Peak slide","slider","mm/s",40),
+                            ("Plate drift","slip","mm",10),labels[3]]
+            capture.frame(m,v,t,values,cams,labels,phase)
             frames+=1
     final=finish+[app.STROKE-rack.qpos[0] if load else 0.,0,radius]
     delta=abs(plate.xpos-final)

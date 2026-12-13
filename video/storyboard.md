@@ -556,3 +556,14 @@ fingers keep touching the plate?” The shot predates the loaded
 jaw. Show the next continuous trace with an inset of both jaw
 forces on the same clock. A 20 Hz frame cannot establish the
 last contact. Keep handheld washing in the future-work sequence.
+
+### F37e · show a peak without hiding the approach
+
+Open with the two assisted control trials of F34j wash 173
+and 175. At 14.25 s compare peak force from the physics loop.
+At 52.10 s compare slide speed as the plate lands. Retain the
+yellow warning after the event. Then pair the 151 and 155 mm
+unload views as the arm withdraws. Freeze at 69.65 and
+69.40 s and label the 200 Hz clearance bound separately
+from the tighter per-step bracket. Keep original continuous
+runs. The assisted rails and sleeve must be visible.

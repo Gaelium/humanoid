@@ -552,9 +552,16 @@ def solve(c,row,capture=None):
             labels=[("Front rail","front","N",15),("Back rail","rear","N",15)]
             if control:
                 labels=[("Valve travel","valve_mm","mm",None),("Rinse open","open","",None)]
-            capture.frame(m,v,t,dict(open=int(open_flow),valve_mm=joints.qpos[0]*1000 if valve else 0.,front=forces[0],rear=forces[1],wash=min(brush)*100,
-                          rinse=covered*100,slip=slip*1000,x=xyz[0],y=xyz[1],z=xyz[2]),
-                    cams,[*labels,("Brush proxy","wash","%",None),("Rinse proxy","rinse","%",None)],stage.capitalize())
+            values=dict(open=int(open_flow),valve_mm=joints.qpos[0]*1000 if valve else 0.,
+                        front=forces[0],rear=forces[1],wash=min(brush)*100,rinse=covered*100,
+                        slip=slip*1000,x=xyz[0],y=xyz[1],z=xyz[2])
+            labels.extend([("Brush proxy","wash","%",None),("Rinse proxy","rinse","%",None)])
+            if c.get("drive_view"):
+                values.update(slider=checks["jaw_drive"]["b"]["slider_mm_s"],
+                              brush_max=max(np.max(peaks),np.max(fast)))
+                labels=[("Peak rail","brush_max","N",15),("Peak slide","slider","mm/s",40),
+                        ("Plate drift","slip","mm",10),labels[-1]]
+            capture.frame(m,v,t,values,cams,labels,stage.capitalize())
             frame+=1
     if corridor:
         checks.update(corridor_mm=1000*np.asarray(margins),low_ticks=ticks)
