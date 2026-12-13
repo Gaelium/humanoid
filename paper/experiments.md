@@ -6173,3 +6173,32 @@ Use the chosen opening only during positive stick grip
 demand to isolate the trigger change. Keep previous
 positive drive rates for other tasks unless separately
 tested. No change to the original criteria or holdouts.
+
+### F38n · 2026-12-13 UTC · stick regression at two grids
+
+F38l left the E 199 button displaced by 1.811 and 1.809 mm
+on two revised laws at 8 kHz. F38m tests larger slew
+on the same six approaches. For a choice that clears
+F38m, run all 96 assisted stick cases from F38j at
+4 and 8 kHz in M, E and A, both motor models and both
+pads. Only the spring family, its inverse, and the
+positive opening rate for stick handling may change from
+F38h. Preserve all seeds and failure flags on the controls.
+Use the 12 traced F38m starts for the selected setting as
+paired checks. The new repeats omit the observer. Require
+identical events, metrics and assets after removing only the
+trace. Keep all 192 starts as the new regression denominator.
+
+Report both fast and sampled button travel before contact and
+after release, margin to 1.60 mm and to the original 1.80 mm,
+tip and base drift, park error, floor contact, duty, wrist
+and motion limits. Graph maxima by seed at both rates.
+Keep any observed late press even if the button later returns.
+Require every original gate plus the F38m grip and 36 mm/s
+reserve thresholds for the full set. No relaxation if a
+different motor or pad exposes a failure. On a miss separate
+the first positive demand time, motion clock and deflection
+from regulator effects. Check physical force transfer and
+other tasks under the same spring before promotion. This is
+a development screen with an assumed trigger and parking
+support. Hold actual vacuum claims for physical measurements.

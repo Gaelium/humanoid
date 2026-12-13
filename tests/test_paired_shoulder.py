@@ -24,3 +24,31 @@ class PairedInputs(TestCase):
             self.assertAlmostEqual(b["series"]["opening"],a["series"]["opening"]+.003)
             self.assertEqual(a["series"]["spring"],b["series"]["spring"])
             self.assertTrue(b["fast_switch"] and b["release_trace"])
+
+    def test_stick_sets_and_reserve(self):
+        from scripts import press_broad as broad
+        from scripts.wire_transfer import starts
+        old=starts("three",.25)
+        for setting in broad.PAIRS:
+            trials=list(broad.cases(setting))
+            self.assertEqual(len(trials),96)
+            self.assertEqual(len({c["matched_case"] for c in trials}),96)
+            self.assertEqual({c["mode"] for c in trials},{"M","E","A"})
+            for c in trials:
+                self.assertEqual(c["tool"],"stick")
+                a=old[c["matched_case"]]
+                self.assertEqual(c,dict(a,series=dict(a["series"],spring=setting[0],opening=setting[1])))
+        with self.assertRaises(ValueError):
+            list(broad.cases(None))
+        g=dict(lastpress=[],pressmargin=[])
+        for name,rows in (("lastpress",release_return.sticks()),("pressmargin",trigger_margin.cases())):
+            for c in rows:
+                z=dict(speed_mm_s=31.,slider_mm_s=28.)
+                m=dict(early_fast_mm=1.,early_mm=.9,late_fast_mm=1.78 if name=="lastpress" else 1.55,
+                       late_mm=1.5,jaw_drive=dict(a=z,b=z))
+                g[name].append(dict(initial=c,metrics=m,events=[]))
+        self.assertEqual(broad.choose(g),("middle",.027))
+        g["pressmargin"][6]["metrics"]["late_fast_mm"]=1.600001
+        self.assertEqual(broad.choose(g),("early",.024))
+        g["pressmargin"][0]["metrics"]["jaw_drive"]["b"]["speed_mm_s"]=36.01
+        self.assertIsNone(broad.choose(g))

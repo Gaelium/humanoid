@@ -1343,3 +1343,12 @@ Between them, a small change in travel can add over half
 the requested force.” Keep these labeled analytical and
 simulated. Checked driftfilm 1 at 80.50 s for the previous
 transfer segment. Use its 10.90 mm value even after release.
+
+### F38n · across the stick set
+
+Mark the full position range for each seed on two strips,
+one per physics rate. Match M with its E and A starts and
+show the 1.60 mm reserve beside the 1.80 mm guard and
+2.00 mm switch turn-on point. Label the assumed trigger
+and mechanical parking support. Show a paired release
+where the guard changes. Keep the closing probe visible.
