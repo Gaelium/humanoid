@@ -1448,3 +1448,12 @@ point.” Scale the lever arm and keep the static approximation
 on screen. The 4 kHz load in driftfilm 0 at 77.00 s
 has 8.25 mm drift on two pads. Use it only as context for
 the wet grasp. It has no bar installed.
+
+### F26d · removing a temporary marker constraint
+
+Show separate marks for two driven supports, ten released
+observation points and unconstrained nodes. Mark the most
+loaded free point and its force and mass. Compare both
+initial states at fixed material parameters. Display only
+a diagram and aggregate errors. Preserve the original
+step-2 speed failure and the 10 m/s velocity limit.

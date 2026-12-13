@@ -111,6 +111,15 @@ def probes(points,shape,y=.108,width=.36):
 ARCHIVE_SHA256="8fa9684e75535d13816b9e1eb6496ac9dd6b428df03a6697b5ca9e0018488942"
 
 
+def marker_indices(shape,layout):
+    stride=[]
+    for n,m in zip(shape,layout):
+        if n<m or m<2 or (n-1)%(m-1):
+            raise ValueError("Marker nodes must coincide")
+        stride.append((n-1)//(m-1))
+    return np.arange(np.prod(shape),dtype=np.int32).reshape(shape)[::stride[0],::stride[1]].copy()
+
+
 def markers(trial):
     path=ROOT/".local/data/mocap.zip"
     if not path.is_file() or hash_file(path)!=ARCHIVE_SHA256:

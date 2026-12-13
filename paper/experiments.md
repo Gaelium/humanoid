@@ -6521,3 +6521,41 @@ load bypass and independent overload protection require
 separate checks. Plot speed and reaction against delay.
 Hold hardware transfer on any hard-stop or limit violation.
 The calculation is for an unpowered bench design.
+
+### F26d · 2026-12-13 UTC · loads at the first free step
+
+In F26c the 65 × 97 exact-marker fit reduced total stored
+energy but increased local strain and stopped at step 2.
+All optimizer residuals reported there excluded the ten
+markers released at startup. Use the exact frame-zero
+solutions from F26c to isolate this omission. Reconstruct
+the first 16 hanginit inputs covering settings 3, 7, 11
+and 15 on both pitches with each starting method. Include
+both initfine inputs for setting 3. Use the same SciPy,
+NumPy and one BLAS thread as F26c. These are eighteen
+independent CPU field calculations. Require identical
+frame-zero asset digests, optimizer checks and constraints.
+Use hanginit 16–23 as rate controls. Keep all original
+dynamic aborts in the denominator.
+
+Compute the elastic gradient independently of the Warp
+code plus nodal weight. Compare force, lumped mass,
+acceleration and first-step speed from rest at previously
+constrained marker nodes and the other free nodes. Exclude
+the two driven positions. Include the unsigned reactions
+there before motion. Report largest local strain, node
+category and distance to a released marker. Check net
+elastic force and moment equilibrium to 1 µN and 1 µN m,
+and that supports and all free nodes exhaust the mesh.
+Plot speed versus proposal with the first reported
+rejection time. Keep the 10 m/s gate as a bound only
+on the first proposal in this diagnostic. Initial velocity,
+damping, self-contact and driver feedback are excluded.
+A small initial speed cannot certify later integration.
+
+If load is concentrated on the released markers, compare
+a finite spatial support for each observation and bounded
+uncertainty in its center on this training prefix. Test
+changes to geometry before changing stiffness or damping.
+Keep all other measured motions closed until the condition
+is understood.

@@ -6,7 +6,7 @@ import warp as wp
 from .ledger import digest
 from .motion_test import score
 from .shell import Operator,Shell
-from .textile import markers,rectangle,resample
+from .textile import markers,rectangle,resample,marker_indices
 from .weave import device,timing
 
 
@@ -39,15 +39,6 @@ def observe(clock:wp.array(dtype=int),sub:int,x:wp.array(dtype=wp.vec3d),
     if (clock[0]+1)%sub==0:
         k=wp.tid()
         history[clock[0]//sub,k]=x[nodes[k]]
-
-
-def marker_indices(shape,layout):
-    stride=[]
-    for n,m in zip(shape,layout):
-        if n<m or m<2 or (n-1)%(m-1):
-            raise ValueError("Marker nodes must coincide")
-        stride.append((n-1)//(m-1))
-    return np.arange(np.prod(shape),dtype=np.int32).reshape(shape)[::stride[0],::stride[1]].copy()
 
 
 @wp.kernel
