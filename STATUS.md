@@ -1545,3 +1545,31 @@ room 69.947 GB and soft room 89.947 GB. Drive free
 305.310 GB. .local 9.330 GB, .venv 0.456 GB, evidence
 0.198 GB, Git 0.048 GB. No cleanup. Next 96 rigid
 trials reserve 0.053 GB. F36i continues under 2.051 GB.
+
+## F26c and F36f · 2026-12-13 UTC
+
+No selected acquisition point. [27/40 new grips](evidence/band.md)
+on an unmodified plane. Nine face crossings and four complete
+losses after contact. Repeat at the same positions with
+reversed diagonal phase and matched pitches in F36o–p.
+Test the Early stop and cloth on CUDA in F36q. In F36i the
+original half fold passes only on direct closure. Both powered
+hands lose the edge. All twelve loose spreading references
+miss. Check the timing of both hands and run F36r without
+moving the wrist commands. Stack tests are in progress.
+
+For the [published cotton motion](evidence/startup.md)
+14/28 trajectories finish. All 14 stops exceed speed
+in the first 50 ms, including the finest fitted mesh.
+Measure reaction at previously constrained marker nodes.
+Avoid inferring local pose accuracy from this coarse fit.
+Rebuilt both figures. Reviewed facefilm 0 at 8.25 s with
+two geometry flags and 14.01 mm drift.
+
+24,331 indexed attempts. 299 CPU and 29 isolated tests
+passed. Actual and peak 10.063 GB, projected 12.221 GB.
+Normal room 69.937 GB and soft room 89.937 GB. Drive free
+305.294 GB. .local 9.330 GB, .venv 0.456 GB, evidence
+0.201 GB, Git 0.055 GB. No cleanup. Continue F38n–p under
+the existing storage reservations. The next 28 GPU trials
+reserve 2.051 GB. No hardware run or system change.

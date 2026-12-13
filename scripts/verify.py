@@ -359,6 +359,18 @@ def verify(media=False, tracked=False):
     if (root/"inset.csv").exists() and included(root/"inset.csv"):
         from scripts.inset_report import observations,INPUTS
         check_table("inset",observations(completed(INPUTS)))
+    if (root/"startup.csv").exists() and included(root/"startup.csv"):
+        from scripts.startup_report import results,report,INPUTS
+        data=completed(INPUTS)
+        check_table("startup",results(data))
+        assert (root/"startup.md").read_text()==report(data)
+    if (root/"band.csv").exists() and included(root/"band.csv"):
+        from scripts.band_report import results,report,INPUTS
+        data=completed(INPUTS)
+        rows,choices=results(data)
+        check_table("band",rows)
+        check_table("band_neighbors",choices)
+        assert (root/"band.md").read_text()==report(data)
     if (root/"reach.csv").exists() and included(root/"reach.csv"):
         from scripts.reach_report import results,INPUTS
         check_table("reach",results(completed(INPUTS)))

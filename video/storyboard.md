@@ -1396,3 +1396,16 @@ then the 1.87 s lift command. Overlay the minimum force
 on both pads and show where the front edge leaves them.
 Preserve the low-speed and faster-command failures for
 comparison, including the 36 and 40 mm/s limits.
+
+### F26c and F36f · panels ready
+
+Use the [speed and strain panels](../evidence/figures/startup.svg)
+and [placement matrix](../evidence/figures/band.svg).
+Narration — “Fitting the initial cloth shape reduces total
+energy, but concentrates strain. A successful pinch on
+one grid can vanish just five millimetres away.” Keep
+the driving corners and local contacts distinguished.
+The accompanying historical spread at 8.25 s of facefilm
+0 has two crossing fingers and 14.01 mm pickup drift.
+Use it only for the round-finger failure. The 61–66 mm
+stepped comparison still needs paired footage.

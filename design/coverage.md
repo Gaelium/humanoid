@@ -390,3 +390,11 @@ for an independently checked contact law and measured drag.
 | Return the assisted stick with timely release | [66/96 with Middle](../evidence/middle.md), [12/12 on the selected Early subset](../evidence/trigger.md) | Two seeds, stepped M6 in the subset. Test both pads and both motors |
 | Load and unload wet dishes | [Three drift failures at 8 kHz](../evidence/middle.md), [three more in the timing test](../evidence/clock.md) | Assisted 220 mm disc. Redo wet support and entry |
 | Swiffer, counter and sink regression | [128/128 Middle](../evidence/middle.md) across 4 and 8 kHz | Prepared starts and modeled pressure. No unassisted cleaning or soiling result |
+
+### F26c and F36f · cloth evidence on unmodified surfaces
+
+| Requirement | Evidence | Remaining gap |
+|---|---|---|
+| Free top-down acquisition | [12/20 single layer](../evidence/band.md) in F36f | No registered position passes the full neighborhood of starts |
+| Separate the top piece | [15/20 double layer](../evidence/band.md) | Aligned flat layers. Five geometry failures. No pile claim |
+| Compare simulated material against physical motion | [14/28 complete](../evidence/startup.md) on one prior public training motion | 14 velocity stops. Marker error around 14 mm. Local contact unvalidated |

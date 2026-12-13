@@ -1004,3 +1004,24 @@ and [opening speeds](figures/trigger_speed.svg) from
 [matched release traces](../scripts/trigger_report.py).
 Lastpress 34, 40, 46 and pressmargin 16, 22 share E 199
 at 8 kHz. Retain six timing and two margin interruptions.
+
+### F26c · controlled motion with measured cotton
+
+[Motion and reconstruction](startup.md), [28 cases](startup.csv),
+[comparison panels](figures/startup.svg) and [analysis](../scripts/startup_report.py).
+Hanginit 0–7, 8–15 and 16–23 pair settings 3, 7, 11
+and 15 from hangwide at three mesh and time combinations.
+Initcpu 0–1 pair with hanginit 8–9. Initfine 0–1 use the
+same parameter choice at the highest spatial resolution.
+All use the previously selected prefix and [local reference
+archive](cotton.md). No new held-out observations.
+
+### F36f · position on an uninterrupted surface
+
+[All positions](band.md), [52 scored observations](band.csv),
+[registered neighborhoods](band_neighbors.csv), [figure](figures/band.svg)
+and [analysis](../scripts/band_report.py). Rackband 0–39
+are new. The prior 22 mm cases in rackinset at 41, 61
+and 120 mm supply 12 controls. Every event remains in
+the table. F36o–q are pending. The [closer spread view](../video/contact.md)
+is separate, with two crossings at 8.25 s of facefilm 0.

@@ -572,3 +572,20 @@ at the immediate command and the same spring. Do not tune
 communication timing to pass contact tests. Increase the
 broad support behind the narrow tip. Retain the full pad
 and both diameters as mechanical clearance controls.
+
+### F36f · failures between successful placements
+
+[27 of 40 additional CUDA placements](../evidence/band.md)
+pass on an unbroken surface. A hand which feels material
+on both sides before lift can still lose the pinch. Four
+starts have a ridge below 6 mm and no patch left to track.
+Alternating low and high displacement on the 10 mm grid
+calls for a change in the mesh at fixed physical locations.
+Use the phase and pitch controls before changing the hand
+based on those positions. Keep the unrestricted table.
+
+The [measured motion comparison](../evidence/startup.md)
+shows that the reconstructed shape can concentrate strain.
+A finger moving over a single node and a point constraint
+at a marker both require load-resolution checks. Keep
+contact, patch displacement and mass gates separate.

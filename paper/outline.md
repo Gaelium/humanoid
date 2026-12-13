@@ -974,3 +974,23 @@ on the wet load separately. A difference of differences
 over one grip does not identify a real favorable latency.
 Preserve the stepped geometry regression for any hand
 recommended on the basis of cloth regulation.
+
+### F26c and F36f · local and aggregate material errors
+
+Reconstruction on the measured cotton [training prefix](../evidence/startup.md)
+reduced elastic energy but increased peak strain on all
+grids. All 14 early stops in the new records are finite
+velocity violations. The finest fitted shape failed
+despite a total initial energy of 8.38 mJ versus 155.91 mJ
+for interpolation. Test the previously constrained marker
+reactions, their effective mass and the support area of the
+measurement. A lower summed error alone cannot validate
+the initial condition.
+
+In [the flat-table series](../evidence/band.md), the 40
+new starts passed 27 times. A 5 mm shift can coincide
+with losing the entire pinch after bilateral preload.
+Report both motor assumptions per layer and avoid
+interpreting a periodic response near the mesh pitch as
+evidence of a physical distance preference. The sparse
+marker and pickup checks address different hypotheses.

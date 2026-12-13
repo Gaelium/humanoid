@@ -10,44 +10,46 @@ DIST=sorted(OFFSETS)
 WIDTH=(36,22)
 
 
+def observation(r,old):
+    c,m=r["initial"],r["metrics"]
+    w=round(1000*c["opening"])
+    d=c["inset_mm"]
+    j=m["jaw_drive"][0]
+    a=m["at_lift"]
+    both=c["layers"]==2
+    assert c["design"]=="packed155" and c["series"] and m["slide_mass_g"]==116.333333
+    assert c["speed_gate"] and c["cutback"]==.014 and c["gripper"]=="stepped"
+    assert c["center"]==[(d-120)/1000.,0] and a["time_s"]==1.87
+    assert (r["outcome"]=="pass")== (not r["events"])
+    src=None
+    if d in (1,120):
+        src=old[c["matched_case"]]
+        assert src["initial"]==dict({k:v for k,v in c.items() if k not in
+                                ("inset_mm","matched_case","observe_gather")},design="packed")
+        assert r["assets_sha256"]==src["assets_sha256"]
+    return dict(id=r["id"],case=r["case"],inset_mm=d,opening_mm=w,layers=c["layers"],
+        plant=c["series"]["plant"].upper(),passed=not r["events"],events=" ".join(r["events"]),
+        raised_pct=100*m["mass_fraction"],held_pct=100*m["held_fraction"],hold_min_mm=m["hold_min_mm"],
+        slide_mm=m["slide_mm"],patch_size=m["patch_size"],rise_mm=m["lower_mm"][0] if both else None,
+        drift_mm=m["lower_mm"][1] if both else None,bottom_N=m.get("lower_dwell_N"),
+        ridge_mm=a["ridge_mm"],gap_mm=a["gap_mm"],under_mm=a["underside_mm"],
+        early_contact_pct=100*a["both_fraction"],jaw_indent_mm=m["jaw_indent_mm"],
+        pressure_kPa=m["pressure_kPa"],peak_N=m["peak_jaw_N"],release_mm=m["release_mm"],
+        slide_mass_g=m["slide_mass_g"],float_mm=j["float_mm"],shaft_mm_s=j["speed_mm_s"],
+        slider_mm_s=j["slider_mm_s"],max_mm_s=m["jaw_m_s"]*1000.,peak_Nm=j["peak_Nm"],
+        rms_Nm=j["rms_Nm"],motor_limit_ms=j["limited_ms"],spring_N=j["peak_N"],
+        reference=src["id"] if src else None,
+        same_flags=src["events"]==r["events"] if src else None,
+        delta_mass_pt=100*(m["mass_fraction"]-src["metrics"]["mass_fraction"]) if src else None,
+        delta_slide_mm=(m["slide_mm"]-src["metrics"]["slide_mm"] if src and
+            None not in (m["slide_mm"],src["metrics"]["slide_mm"]) else None),**perf(r))
+
+
 def observations(g):
     old=g["rackpick"]
     starts=g["rackinset"]
     assert len(old)==48 and len(starts)==56
-    rows=[]
-    for r in starts:
-        c,m=r["initial"],r["metrics"]
-        w=round(1000*c["opening"])
-        d=c["inset_mm"]
-        j=m["jaw_drive"][0]
-        a=m["at_lift"]
-        both=c["layers"]==2
-        assert c["design"]=="packed155" and c["series"] and m["slide_mass_g"]==116.333333
-        assert c["speed_gate"] and c["cutback"]==.014 and c["gripper"]=="stepped"
-        assert c["center"]==[(d-120)/1000.,0] and a["time_s"]==1.87
-        assert (r["outcome"]=="pass")== (not r["events"])
-        src=None
-        if d in (1,120):
-            src=old[c["matched_case"]]
-            assert src["initial"]==dict({k:v for k,v in c.items() if k not in
-                                    ("inset_mm","matched_case","observe_gather")},design="packed")
-            assert r["assets_sha256"]==src["assets_sha256"]
-        rows.append(dict(id=r["id"],case=r["case"],inset_mm=d,opening_mm=w,layers=c["layers"],
-            plant=c["series"]["plant"].upper(),passed=not r["events"],events=" ".join(r["events"]),
-            raised_pct=100*m["mass_fraction"],held_pct=100*m["held_fraction"],hold_min_mm=m["hold_min_mm"],
-            slide_mm=m["slide_mm"],patch_size=m["patch_size"],rise_mm=m["lower_mm"][0] if both else None,
-            drift_mm=m["lower_mm"][1] if both else None,bottom_N=m.get("lower_dwell_N"),
-            ridge_mm=a["ridge_mm"],gap_mm=a["gap_mm"],under_mm=a["underside_mm"],
-            early_contact_pct=100*a["both_fraction"],jaw_indent_mm=m["jaw_indent_mm"],
-            pressure_kPa=m["pressure_kPa"],peak_N=m["peak_jaw_N"],release_mm=m["release_mm"],
-            slide_mass_g=m["slide_mass_g"],float_mm=j["float_mm"],shaft_mm_s=j["speed_mm_s"],
-            slider_mm_s=j["slider_mm_s"],max_mm_s=m["jaw_m_s"]*1000.,peak_Nm=j["peak_Nm"],
-            rms_Nm=j["rms_Nm"],motor_limit_ms=j["limited_ms"],spring_N=j["peak_N"],
-            reference=src["id"] if src else None,
-            same_flags=src["events"]==r["events"] if src else None,
-            delta_mass_pt=100*(m["mass_fraction"]-src["metrics"]["mass_fraction"]) if src else None,
-            delta_slide_mm=(m["slide_mm"]-src["metrics"]["slide_mm"] if src and
-                None not in (m["slide_mm"],src["metrics"]["slide_mm"]) else None),**perf(r)))
+    rows=[observation(r,old) for r in starts]
     assert {(r["opening_mm"],r["inset_mm"],r["layers"],r["plant"]) for r in rows}=={
         (w,d,n,p) for w in WIDTH for d in DIST for n in (1,2) for p in ("M1","M6")}
     return rows

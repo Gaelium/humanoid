@@ -1,0 +1,92 @@
+{
+  "batch": "initcpu",
+  "code_sha256": "8425fc06aa5d448cffc7e761b05d2a4a0a015ef8c22859d996449545af909ad5",
+  "environment": {
+    "lock": "07bb62f6399509f47c5cc4017c0b88ba29fd0ca89c6fbbd1b8933c1f3abf64fa",
+    "mujoco": "4.1.0",
+    "mujoco-core": "4.1.0",
+    "mujoco-warp": "4.1.0",
+    "newton": "1.9.0",
+    "numpy": "2.2.6",
+    "nvidia-ml-py": "13.620.70",
+    "platform": "x86_64",
+    "python": "3.12.16",
+    "scipy": "1.15.3",
+    "warp-lang": "1.20.1+cu12"
+  },
+  "grid_order": [],
+  "revision": "044a7b23dbb9a1d25547c597302b9b11b72b0fa7",
+  "schema": 3,
+  "settings": {
+    "cases": [
+      {
+        "air": 1.0,
+        "bend": 4e-05,
+        "damping": 0.35,
+        "density": 0.3046,
+        "design": "belt",
+        "device": "cpu",
+        "dt": 2.0833333333333333e-05,
+        "frames": 600,
+        "initial_state": "bilinear",
+        "layer_mu": 0.35,
+        "mesh": [
+          33,
+          49
+        ],
+        "mode": "M",
+        "model": "driven_sheet",
+        "modulus": 1800.0,
+        "pressure": 0.0,
+        "radius": 0.0015,
+        "refit": 5,
+        "seed": 0,
+        "self_collision": true,
+        "setting": 3,
+        "size": [
+          0.283,
+          0.4125
+        ],
+        "skin": 0.0045,
+        "stiffness": 50000000.0,
+        "task": "free-hanging",
+        "trial": "cotton_A3_shake_slow_hanger"
+      },
+      {
+        "air": 1.0,
+        "bend": 4e-05,
+        "damping": 0.35,
+        "density": 0.3046,
+        "design": "belt",
+        "device": "cpu",
+        "dt": 2.0833333333333333e-05,
+        "frames": 600,
+        "initial_state": "fit",
+        "layer_mu": 0.35,
+        "mesh": [
+          33,
+          49
+        ],
+        "mode": "M",
+        "model": "driven_sheet",
+        "modulus": 1800.0,
+        "pressure": 0.0,
+        "radius": 0.0015,
+        "refit": 5,
+        "seed": 0,
+        "self_collision": true,
+        "setting": 3,
+        "size": [
+          0.283,
+          0.4125
+        ],
+        "skin": 0.0045,
+        "stiffness": 50000000.0,
+        "task": "free-hanging",
+        "trial": "cotton_A3_shake_slow_hanger"
+      }
+    ],
+    "common": {},
+    "runtime": "accelerated"
+  }
+}
