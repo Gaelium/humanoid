@@ -1,0 +1,2042 @@
+{
+  "common": {
+    "model": "home_transfer",
+    "design": "outboard155",
+    "low_return": true,
+    "swing": true,
+    "short_end": "ab",
+    "repark": true,
+    "compact": true,
+    "summary": true,
+    "routes": true,
+    "cohort": "unseen1"
+  },
+  "grid": {
+    "mode": [
+      "M",
+      "E"
+    ]
+  },
+  "cases": [
+    {
+      "task": "cup",
+      "cell": "same",
+      "seed": 12421000
+    },
+    {
+      "task": "cup",
+      "cell": "item",
+      "seed": 12421001
+    },
+    {
+      "task": "cup",
+      "cell": "room",
+      "seed": 12421002
+    },
+    {
+      "task": "cup",
+      "cell": "both",
+      "seed": 12421003
+    },
+    {
+      "task": "mug",
+      "cell": "same",
+      "seed": 12421004
+    },
+    {
+      "task": "mug",
+      "cell": "item",
+      "seed": 12421005
+    },
+    {
+      "task": "mug",
+      "cell": "room",
+      "seed": 12421006
+    },
+    {
+      "task": "mug",
+      "cell": "both",
+      "seed": 12421007
+    },
+    {
+      "task": "bowl",
+      "align": true,
+      "along": true,
+      "shallow": true,
+      "load_audit": true,
+      "landing": "wrist",
+      "clearance": true,
+      "carrier": true,
+      "trim_force": true,
+      "cell": "same",
+      "seed": 12421008
+    },
+    {
+      "task": "bowl",
+      "align": true,
+      "along": true,
+      "shallow": true,
+      "load_audit": true,
+      "landing": "wrist",
+      "clearance": true,
+      "carrier": true,
+      "trim_force": true,
+      "cell": "item",
+      "seed": 12421009
+    },
+    {
+      "task": "bowl",
+      "align": true,
+      "along": true,
+      "shallow": true,
+      "load_audit": true,
+      "landing": "wrist",
+      "clearance": true,
+      "carrier": true,
+      "trim_force": true,
+      "cell": "room",
+      "seed": 12421010
+    },
+    {
+      "task": "bowl",
+      "align": true,
+      "along": true,
+      "shallow": true,
+      "load_audit": true,
+      "landing": "wrist",
+      "clearance": true,
+      "carrier": true,
+      "trim_force": true,
+      "cell": "both",
+      "seed": 12421011
+    },
+    {
+      "task": "plate",
+      "align": true,
+      "along": true,
+      "shallow": true,
+      "load_audit": true,
+      "landing": "wrist",
+      "clearance": true,
+      "carrier": true,
+      "trim_force": true,
+      "cell": "same",
+      "seed": 12421012
+    },
+    {
+      "task": "plate",
+      "align": true,
+      "along": true,
+      "shallow": true,
+      "load_audit": true,
+      "landing": "wrist",
+      "clearance": true,
+      "carrier": true,
+      "trim_force": true,
+      "cell": "item",
+      "seed": 12421013
+    },
+    {
+      "task": "plate",
+      "align": true,
+      "along": true,
+      "shallow": true,
+      "load_audit": true,
+      "landing": "wrist",
+      "clearance": true,
+      "carrier": true,
+      "trim_force": true,
+      "cell": "room",
+      "seed": 12421014
+    },
+    {
+      "task": "plate",
+      "align": true,
+      "along": true,
+      "shallow": true,
+      "load_audit": true,
+      "landing": "wrist",
+      "clearance": true,
+      "carrier": true,
+      "trim_force": true,
+      "cell": "both",
+      "seed": 12421015
+    },
+    {
+      "task": "spoon",
+      "align": true,
+      "load_audit": true,
+      "cell": "same",
+      "seed": 12421016
+    },
+    {
+      "task": "spoon",
+      "align": true,
+      "load_audit": true,
+      "cell": "item",
+      "seed": 12421017
+    },
+    {
+      "task": "spoon",
+      "align": true,
+      "load_audit": true,
+      "cell": "room",
+      "seed": 12421018
+    },
+    {
+      "task": "spoon",
+      "align": true,
+      "load_audit": true,
+      "cell": "both",
+      "seed": 12421019
+    },
+    {
+      "task": "block",
+      "cell": "same",
+      "seed": 12421020
+    },
+    {
+      "task": "block",
+      "cell": "item",
+      "seed": 12421021
+    },
+    {
+      "task": "block",
+      "cell": "room",
+      "seed": 12421022
+    },
+    {
+      "task": "block",
+      "cell": "both",
+      "seed": 12421023
+    },
+    {
+      "task": "scrubber",
+      "cell": "same",
+      "seed": 12421024
+    },
+    {
+      "task": "scrubber",
+      "cell": "item",
+      "seed": 12421025
+    },
+    {
+      "task": "scrubber",
+      "cell": "room",
+      "seed": 12421026
+    },
+    {
+      "task": "scrubber",
+      "cell": "both",
+      "seed": 12421027
+    },
+    {
+      "task": "drawer",
+      "cell": "same",
+      "seed": 12421028
+    },
+    {
+      "task": "drawer",
+      "cell": "item",
+      "seed": 12421029
+    },
+    {
+      "task": "drawer",
+      "cell": "room",
+      "seed": 12421030
+    },
+    {
+      "task": "drawer",
+      "cell": "both",
+      "seed": 12421031
+    },
+    {
+      "task": "cupboard",
+      "cell": "same",
+      "seed": 12421032
+    },
+    {
+      "task": "cupboard",
+      "cell": "item",
+      "seed": 12421033
+    },
+    {
+      "task": "cupboard",
+      "cell": "room",
+      "seed": 12421034
+    },
+    {
+      "task": "cupboard",
+      "cell": "both",
+      "seed": 12421035
+    },
+    {
+      "task": "shelf",
+      "clearance": true,
+      "carrier": true,
+      "cell": "same",
+      "seed": 12421036
+    },
+    {
+      "task": "shelf",
+      "clearance": true,
+      "carrier": true,
+      "cell": "item",
+      "seed": 12421037
+    },
+    {
+      "task": "shelf",
+      "clearance": true,
+      "carrier": true,
+      "cell": "room",
+      "seed": 12421038
+    },
+    {
+      "task": "shelf",
+      "clearance": true,
+      "carrier": true,
+      "cell": "both",
+      "seed": 12421039
+    },
+    {
+      "task": "handoff",
+      "clearance": true,
+      "carrier": true,
+      "upward": true,
+      "cell": "same",
+      "seed": 12421040
+    },
+    {
+      "task": "handoff",
+      "clearance": true,
+      "carrier": true,
+      "upward": true,
+      "cell": "item",
+      "seed": 12421041
+    },
+    {
+      "task": "handoff",
+      "clearance": true,
+      "carrier": true,
+      "upward": true,
+      "cell": "room",
+      "seed": 12421042
+    },
+    {
+      "task": "handoff",
+      "clearance": true,
+      "carrier": true,
+      "upward": true,
+      "cell": "both",
+      "seed": 12421043
+    },
+    {
+      "task": "bin",
+      "clearance": true,
+      "cell": "same",
+      "seed": 12421044
+    },
+    {
+      "task": "bin",
+      "clearance": true,
+      "cell": "item",
+      "seed": 12421045
+    },
+    {
+      "task": "bin",
+      "clearance": true,
+      "cell": "room",
+      "seed": 12421046
+    },
+    {
+      "task": "bin",
+      "clearance": true,
+      "cell": "both",
+      "seed": 12421047
+    },
+    {
+      "task": "sink",
+      "cell": "same",
+      "seed": 12421048
+    },
+    {
+      "task": "sink",
+      "cell": "item",
+      "seed": 12421049
+    },
+    {
+      "task": "sink",
+      "cell": "room",
+      "seed": 12421050
+    },
+    {
+      "task": "sink",
+      "cell": "both",
+      "seed": 12421051
+    },
+    {
+      "task": "rack",
+      "clearance": true,
+      "carrier": true,
+      "cell": "same",
+      "seed": 12421052
+    },
+    {
+      "task": "rack",
+      "clearance": true,
+      "carrier": true,
+      "cell": "item",
+      "seed": 12421053
+    },
+    {
+      "task": "rack",
+      "clearance": true,
+      "carrier": true,
+      "cell": "room",
+      "seed": 12421054
+    },
+    {
+      "task": "rack",
+      "clearance": true,
+      "carrier": true,
+      "cell": "both",
+      "seed": 12421055
+    },
+    {
+      "task": "palmbrush",
+      "cell": "same",
+      "seed": 12421056
+    },
+    {
+      "task": "palmbrush",
+      "cell": "item",
+      "seed": 12421057
+    },
+    {
+      "task": "palmbrush",
+      "cell": "room",
+      "seed": 12421058
+    },
+    {
+      "task": "palmbrush",
+      "cell": "both",
+      "seed": 12421059
+    },
+    {
+      "task": "cup",
+      "cell": "same",
+      "seed": 12421100
+    },
+    {
+      "task": "cup",
+      "cell": "item",
+      "seed": 12421101
+    },
+    {
+      "task": "cup",
+      "cell": "room",
+      "seed": 12421102
+    },
+    {
+      "task": "cup",
+      "cell": "both",
+      "seed": 12421103
+    },
+    {
+      "task": "mug",
+      "cell": "same",
+      "seed": 12421104
+    },
+    {
+      "task": "mug",
+      "cell": "item",
+      "seed": 12421105
+    },
+    {
+      "task": "mug",
+      "cell": "room",
+      "seed": 12421106
+    },
+    {
+      "task": "mug",
+      "cell": "both",
+      "seed": 12421107
+    },
+    {
+      "task": "bowl",
+      "align": true,
+      "along": true,
+      "shallow": true,
+      "load_audit": true,
+      "landing": "wrist",
+      "clearance": true,
+      "carrier": true,
+      "trim_force": true,
+      "cell": "same",
+      "seed": 12421108
+    },
+    {
+      "task": "bowl",
+      "align": true,
+      "along": true,
+      "shallow": true,
+      "load_audit": true,
+      "landing": "wrist",
+      "clearance": true,
+      "carrier": true,
+      "trim_force": true,
+      "cell": "item",
+      "seed": 12421109
+    },
+    {
+      "task": "bowl",
+      "align": true,
+      "along": true,
+      "shallow": true,
+      "load_audit": true,
+      "landing": "wrist",
+      "clearance": true,
+      "carrier": true,
+      "trim_force": true,
+      "cell": "room",
+      "seed": 12421110
+    },
+    {
+      "task": "bowl",
+      "align": true,
+      "along": true,
+      "shallow": true,
+      "load_audit": true,
+      "landing": "wrist",
+      "clearance": true,
+      "carrier": true,
+      "trim_force": true,
+      "cell": "both",
+      "seed": 12421111
+    },
+    {
+      "task": "plate",
+      "align": true,
+      "along": true,
+      "shallow": true,
+      "load_audit": true,
+      "landing": "wrist",
+      "clearance": true,
+      "carrier": true,
+      "trim_force": true,
+      "cell": "same",
+      "seed": 12421112
+    },
+    {
+      "task": "plate",
+      "align": true,
+      "along": true,
+      "shallow": true,
+      "load_audit": true,
+      "landing": "wrist",
+      "clearance": true,
+      "carrier": true,
+      "trim_force": true,
+      "cell": "item",
+      "seed": 12421113
+    },
+    {
+      "task": "plate",
+      "align": true,
+      "along": true,
+      "shallow": true,
+      "load_audit": true,
+      "landing": "wrist",
+      "clearance": true,
+      "carrier": true,
+      "trim_force": true,
+      "cell": "room",
+      "seed": 12421114
+    },
+    {
+      "task": "plate",
+      "align": true,
+      "along": true,
+      "shallow": true,
+      "load_audit": true,
+      "landing": "wrist",
+      "clearance": true,
+      "carrier": true,
+      "trim_force": true,
+      "cell": "both",
+      "seed": 12421115
+    },
+    {
+      "task": "spoon",
+      "align": true,
+      "load_audit": true,
+      "cell": "same",
+      "seed": 12421116
+    },
+    {
+      "task": "spoon",
+      "align": true,
+      "load_audit": true,
+      "cell": "item",
+      "seed": 12421117
+    },
+    {
+      "task": "spoon",
+      "align": true,
+      "load_audit": true,
+      "cell": "room",
+      "seed": 12421118
+    },
+    {
+      "task": "spoon",
+      "align": true,
+      "load_audit": true,
+      "cell": "both",
+      "seed": 12421119
+    },
+    {
+      "task": "block",
+      "cell": "same",
+      "seed": 12421120
+    },
+    {
+      "task": "block",
+      "cell": "item",
+      "seed": 12421121
+    },
+    {
+      "task": "block",
+      "cell": "room",
+      "seed": 12421122
+    },
+    {
+      "task": "block",
+      "cell": "both",
+      "seed": 12421123
+    },
+    {
+      "task": "scrubber",
+      "cell": "same",
+      "seed": 12421124
+    },
+    {
+      "task": "scrubber",
+      "cell": "item",
+      "seed": 12421125
+    },
+    {
+      "task": "scrubber",
+      "cell": "room",
+      "seed": 12421126
+    },
+    {
+      "task": "scrubber",
+      "cell": "both",
+      "seed": 12421127
+    },
+    {
+      "task": "drawer",
+      "cell": "same",
+      "seed": 12421128
+    },
+    {
+      "task": "drawer",
+      "cell": "item",
+      "seed": 12421129
+    },
+    {
+      "task": "drawer",
+      "cell": "room",
+      "seed": 12421130
+    },
+    {
+      "task": "drawer",
+      "cell": "both",
+      "seed": 12421131
+    },
+    {
+      "task": "cupboard",
+      "cell": "same",
+      "seed": 12421132
+    },
+    {
+      "task": "cupboard",
+      "cell": "item",
+      "seed": 12421133
+    },
+    {
+      "task": "cupboard",
+      "cell": "room",
+      "seed": 12421134
+    },
+    {
+      "task": "cupboard",
+      "cell": "both",
+      "seed": 12421135
+    },
+    {
+      "task": "shelf",
+      "clearance": true,
+      "carrier": true,
+      "cell": "same",
+      "seed": 12421136
+    },
+    {
+      "task": "shelf",
+      "clearance": true,
+      "carrier": true,
+      "cell": "item",
+      "seed": 12421137
+    },
+    {
+      "task": "shelf",
+      "clearance": true,
+      "carrier": true,
+      "cell": "room",
+      "seed": 12421138
+    },
+    {
+      "task": "shelf",
+      "clearance": true,
+      "carrier": true,
+      "cell": "both",
+      "seed": 12421139
+    },
+    {
+      "task": "handoff",
+      "clearance": true,
+      "carrier": true,
+      "upward": true,
+      "cell": "same",
+      "seed": 12421140
+    },
+    {
+      "task": "handoff",
+      "clearance": true,
+      "carrier": true,
+      "upward": true,
+      "cell": "item",
+      "seed": 12421141
+    },
+    {
+      "task": "handoff",
+      "clearance": true,
+      "carrier": true,
+      "upward": true,
+      "cell": "room",
+      "seed": 12421142
+    },
+    {
+      "task": "handoff",
+      "clearance": true,
+      "carrier": true,
+      "upward": true,
+      "cell": "both",
+      "seed": 12421143
+    },
+    {
+      "task": "bin",
+      "clearance": true,
+      "cell": "same",
+      "seed": 12421144
+    },
+    {
+      "task": "bin",
+      "clearance": true,
+      "cell": "item",
+      "seed": 12421145
+    },
+    {
+      "task": "bin",
+      "clearance": true,
+      "cell": "room",
+      "seed": 12421146
+    },
+    {
+      "task": "bin",
+      "clearance": true,
+      "cell": "both",
+      "seed": 12421147
+    },
+    {
+      "task": "sink",
+      "cell": "same",
+      "seed": 12421148
+    },
+    {
+      "task": "sink",
+      "cell": "item",
+      "seed": 12421149
+    },
+    {
+      "task": "sink",
+      "cell": "room",
+      "seed": 12421150
+    },
+    {
+      "task": "sink",
+      "cell": "both",
+      "seed": 12421151
+    },
+    {
+      "task": "rack",
+      "clearance": true,
+      "carrier": true,
+      "cell": "same",
+      "seed": 12421152
+    },
+    {
+      "task": "rack",
+      "clearance": true,
+      "carrier": true,
+      "cell": "item",
+      "seed": 12421153
+    },
+    {
+      "task": "rack",
+      "clearance": true,
+      "carrier": true,
+      "cell": "room",
+      "seed": 12421154
+    },
+    {
+      "task": "rack",
+      "clearance": true,
+      "carrier": true,
+      "cell": "both",
+      "seed": 12421155
+    },
+    {
+      "task": "palmbrush",
+      "cell": "same",
+      "seed": 12421156
+    },
+    {
+      "task": "palmbrush",
+      "cell": "item",
+      "seed": 12421157
+    },
+    {
+      "task": "palmbrush",
+      "cell": "room",
+      "seed": 12421158
+    },
+    {
+      "task": "palmbrush",
+      "cell": "both",
+      "seed": 12421159
+    },
+    {
+      "task": "cup",
+      "cell": "same",
+      "seed": 12421200
+    },
+    {
+      "task": "cup",
+      "cell": "item",
+      "seed": 12421201
+    },
+    {
+      "task": "cup",
+      "cell": "room",
+      "seed": 12421202
+    },
+    {
+      "task": "cup",
+      "cell": "both",
+      "seed": 12421203
+    },
+    {
+      "task": "mug",
+      "cell": "same",
+      "seed": 12421204
+    },
+    {
+      "task": "mug",
+      "cell": "item",
+      "seed": 12421205
+    },
+    {
+      "task": "mug",
+      "cell": "room",
+      "seed": 12421206
+    },
+    {
+      "task": "mug",
+      "cell": "both",
+      "seed": 12421207
+    },
+    {
+      "task": "bowl",
+      "align": true,
+      "along": true,
+      "shallow": true,
+      "load_audit": true,
+      "landing": "wrist",
+      "clearance": true,
+      "carrier": true,
+      "trim_force": true,
+      "cell": "same",
+      "seed": 12421208
+    },
+    {
+      "task": "bowl",
+      "align": true,
+      "along": true,
+      "shallow": true,
+      "load_audit": true,
+      "landing": "wrist",
+      "clearance": true,
+      "carrier": true,
+      "trim_force": true,
+      "cell": "item",
+      "seed": 12421209
+    },
+    {
+      "task": "bowl",
+      "align": true,
+      "along": true,
+      "shallow": true,
+      "load_audit": true,
+      "landing": "wrist",
+      "clearance": true,
+      "carrier": true,
+      "trim_force": true,
+      "cell": "room",
+      "seed": 12421210
+    },
+    {
+      "task": "bowl",
+      "align": true,
+      "along": true,
+      "shallow": true,
+      "load_audit": true,
+      "landing": "wrist",
+      "clearance": true,
+      "carrier": true,
+      "trim_force": true,
+      "cell": "both",
+      "seed": 12421211
+    },
+    {
+      "task": "plate",
+      "align": true,
+      "along": true,
+      "shallow": true,
+      "load_audit": true,
+      "landing": "wrist",
+      "clearance": true,
+      "carrier": true,
+      "trim_force": true,
+      "cell": "same",
+      "seed": 12421212
+    },
+    {
+      "task": "plate",
+      "align": true,
+      "along": true,
+      "shallow": true,
+      "load_audit": true,
+      "landing": "wrist",
+      "clearance": true,
+      "carrier": true,
+      "trim_force": true,
+      "cell": "item",
+      "seed": 12421213
+    },
+    {
+      "task": "plate",
+      "align": true,
+      "along": true,
+      "shallow": true,
+      "load_audit": true,
+      "landing": "wrist",
+      "clearance": true,
+      "carrier": true,
+      "trim_force": true,
+      "cell": "room",
+      "seed": 12421214
+    },
+    {
+      "task": "plate",
+      "align": true,
+      "along": true,
+      "shallow": true,
+      "load_audit": true,
+      "landing": "wrist",
+      "clearance": true,
+      "carrier": true,
+      "trim_force": true,
+      "cell": "both",
+      "seed": 12421215
+    },
+    {
+      "task": "spoon",
+      "align": true,
+      "load_audit": true,
+      "cell": "same",
+      "seed": 12421216
+    },
+    {
+      "task": "spoon",
+      "align": true,
+      "load_audit": true,
+      "cell": "item",
+      "seed": 12421217
+    },
+    {
+      "task": "spoon",
+      "align": true,
+      "load_audit": true,
+      "cell": "room",
+      "seed": 12421218
+    },
+    {
+      "task": "spoon",
+      "align": true,
+      "load_audit": true,
+      "cell": "both",
+      "seed": 12421219
+    },
+    {
+      "task": "block",
+      "cell": "same",
+      "seed": 12421220
+    },
+    {
+      "task": "block",
+      "cell": "item",
+      "seed": 12421221
+    },
+    {
+      "task": "block",
+      "cell": "room",
+      "seed": 12421222
+    },
+    {
+      "task": "block",
+      "cell": "both",
+      "seed": 12421223
+    },
+    {
+      "task": "scrubber",
+      "cell": "same",
+      "seed": 12421224
+    },
+    {
+      "task": "scrubber",
+      "cell": "item",
+      "seed": 12421225
+    },
+    {
+      "task": "scrubber",
+      "cell": "room",
+      "seed": 12421226
+    },
+    {
+      "task": "scrubber",
+      "cell": "both",
+      "seed": 12421227
+    },
+    {
+      "task": "drawer",
+      "cell": "same",
+      "seed": 12421228
+    },
+    {
+      "task": "drawer",
+      "cell": "item",
+      "seed": 12421229
+    },
+    {
+      "task": "drawer",
+      "cell": "room",
+      "seed": 12421230
+    },
+    {
+      "task": "drawer",
+      "cell": "both",
+      "seed": 12421231
+    },
+    {
+      "task": "cupboard",
+      "cell": "same",
+      "seed": 12421232
+    },
+    {
+      "task": "cupboard",
+      "cell": "item",
+      "seed": 12421233
+    },
+    {
+      "task": "cupboard",
+      "cell": "room",
+      "seed": 12421234
+    },
+    {
+      "task": "cupboard",
+      "cell": "both",
+      "seed": 12421235
+    },
+    {
+      "task": "shelf",
+      "clearance": true,
+      "carrier": true,
+      "cell": "same",
+      "seed": 12421236
+    },
+    {
+      "task": "shelf",
+      "clearance": true,
+      "carrier": true,
+      "cell": "item",
+      "seed": 12421237
+    },
+    {
+      "task": "shelf",
+      "clearance": true,
+      "carrier": true,
+      "cell": "room",
+      "seed": 12421238
+    },
+    {
+      "task": "shelf",
+      "clearance": true,
+      "carrier": true,
+      "cell": "both",
+      "seed": 12421239
+    },
+    {
+      "task": "handoff",
+      "clearance": true,
+      "carrier": true,
+      "upward": true,
+      "cell": "same",
+      "seed": 12421240
+    },
+    {
+      "task": "handoff",
+      "clearance": true,
+      "carrier": true,
+      "upward": true,
+      "cell": "item",
+      "seed": 12421241
+    },
+    {
+      "task": "handoff",
+      "clearance": true,
+      "carrier": true,
+      "upward": true,
+      "cell": "room",
+      "seed": 12421242
+    },
+    {
+      "task": "handoff",
+      "clearance": true,
+      "carrier": true,
+      "upward": true,
+      "cell": "both",
+      "seed": 12421243
+    },
+    {
+      "task": "bin",
+      "clearance": true,
+      "cell": "same",
+      "seed": 12421244
+    },
+    {
+      "task": "bin",
+      "clearance": true,
+      "cell": "item",
+      "seed": 12421245
+    },
+    {
+      "task": "bin",
+      "clearance": true,
+      "cell": "room",
+      "seed": 12421246
+    },
+    {
+      "task": "bin",
+      "clearance": true,
+      "cell": "both",
+      "seed": 12421247
+    },
+    {
+      "task": "sink",
+      "cell": "same",
+      "seed": 12421248
+    },
+    {
+      "task": "sink",
+      "cell": "item",
+      "seed": 12421249
+    },
+    {
+      "task": "sink",
+      "cell": "room",
+      "seed": 12421250
+    },
+    {
+      "task": "sink",
+      "cell": "both",
+      "seed": 12421251
+    },
+    {
+      "task": "rack",
+      "clearance": true,
+      "carrier": true,
+      "cell": "same",
+      "seed": 12421252
+    },
+    {
+      "task": "rack",
+      "clearance": true,
+      "carrier": true,
+      "cell": "item",
+      "seed": 12421253
+    },
+    {
+      "task": "rack",
+      "clearance": true,
+      "carrier": true,
+      "cell": "room",
+      "seed": 12421254
+    },
+    {
+      "task": "rack",
+      "clearance": true,
+      "carrier": true,
+      "cell": "both",
+      "seed": 12421255
+    },
+    {
+      "task": "palmbrush",
+      "cell": "same",
+      "seed": 12421256
+    },
+    {
+      "task": "palmbrush",
+      "cell": "item",
+      "seed": 12421257
+    },
+    {
+      "task": "palmbrush",
+      "cell": "room",
+      "seed": 12421258
+    },
+    {
+      "task": "palmbrush",
+      "cell": "both",
+      "seed": 12421259
+    },
+    {
+      "task": "cup",
+      "cell": "same",
+      "seed": 12421300
+    },
+    {
+      "task": "cup",
+      "cell": "item",
+      "seed": 12421301
+    },
+    {
+      "task": "cup",
+      "cell": "room",
+      "seed": 12421302
+    },
+    {
+      "task": "cup",
+      "cell": "both",
+      "seed": 12421303
+    },
+    {
+      "task": "mug",
+      "cell": "same",
+      "seed": 12421304
+    },
+    {
+      "task": "mug",
+      "cell": "item",
+      "seed": 12421305
+    },
+    {
+      "task": "mug",
+      "cell": "room",
+      "seed": 12421306
+    },
+    {
+      "task": "mug",
+      "cell": "both",
+      "seed": 12421307
+    },
+    {
+      "task": "bowl",
+      "align": true,
+      "along": true,
+      "shallow": true,
+      "load_audit": true,
+      "landing": "wrist",
+      "clearance": true,
+      "carrier": true,
+      "trim_force": true,
+      "cell": "same",
+      "seed": 12421308
+    },
+    {
+      "task": "bowl",
+      "align": true,
+      "along": true,
+      "shallow": true,
+      "load_audit": true,
+      "landing": "wrist",
+      "clearance": true,
+      "carrier": true,
+      "trim_force": true,
+      "cell": "item",
+      "seed": 12421309
+    },
+    {
+      "task": "bowl",
+      "align": true,
+      "along": true,
+      "shallow": true,
+      "load_audit": true,
+      "landing": "wrist",
+      "clearance": true,
+      "carrier": true,
+      "trim_force": true,
+      "cell": "room",
+      "seed": 12421310
+    },
+    {
+      "task": "bowl",
+      "align": true,
+      "along": true,
+      "shallow": true,
+      "load_audit": true,
+      "landing": "wrist",
+      "clearance": true,
+      "carrier": true,
+      "trim_force": true,
+      "cell": "both",
+      "seed": 12421311
+    },
+    {
+      "task": "plate",
+      "align": true,
+      "along": true,
+      "shallow": true,
+      "load_audit": true,
+      "landing": "wrist",
+      "clearance": true,
+      "carrier": true,
+      "trim_force": true,
+      "cell": "same",
+      "seed": 12421312
+    },
+    {
+      "task": "plate",
+      "align": true,
+      "along": true,
+      "shallow": true,
+      "load_audit": true,
+      "landing": "wrist",
+      "clearance": true,
+      "carrier": true,
+      "trim_force": true,
+      "cell": "item",
+      "seed": 12421313
+    },
+    {
+      "task": "plate",
+      "align": true,
+      "along": true,
+      "shallow": true,
+      "load_audit": true,
+      "landing": "wrist",
+      "clearance": true,
+      "carrier": true,
+      "trim_force": true,
+      "cell": "room",
+      "seed": 12421314
+    },
+    {
+      "task": "plate",
+      "align": true,
+      "along": true,
+      "shallow": true,
+      "load_audit": true,
+      "landing": "wrist",
+      "clearance": true,
+      "carrier": true,
+      "trim_force": true,
+      "cell": "both",
+      "seed": 12421315
+    },
+    {
+      "task": "spoon",
+      "align": true,
+      "load_audit": true,
+      "cell": "same",
+      "seed": 12421316
+    },
+    {
+      "task": "spoon",
+      "align": true,
+      "load_audit": true,
+      "cell": "item",
+      "seed": 12421317
+    },
+    {
+      "task": "spoon",
+      "align": true,
+      "load_audit": true,
+      "cell": "room",
+      "seed": 12421318
+    },
+    {
+      "task": "spoon",
+      "align": true,
+      "load_audit": true,
+      "cell": "both",
+      "seed": 12421319
+    },
+    {
+      "task": "block",
+      "cell": "same",
+      "seed": 12421320
+    },
+    {
+      "task": "block",
+      "cell": "item",
+      "seed": 12421321
+    },
+    {
+      "task": "block",
+      "cell": "room",
+      "seed": 12421322
+    },
+    {
+      "task": "block",
+      "cell": "both",
+      "seed": 12421323
+    },
+    {
+      "task": "scrubber",
+      "cell": "same",
+      "seed": 12421324
+    },
+    {
+      "task": "scrubber",
+      "cell": "item",
+      "seed": 12421325
+    },
+    {
+      "task": "scrubber",
+      "cell": "room",
+      "seed": 12421326
+    },
+    {
+      "task": "scrubber",
+      "cell": "both",
+      "seed": 12421327
+    },
+    {
+      "task": "drawer",
+      "cell": "same",
+      "seed": 12421328
+    },
+    {
+      "task": "drawer",
+      "cell": "item",
+      "seed": 12421329
+    },
+    {
+      "task": "drawer",
+      "cell": "room",
+      "seed": 12421330
+    },
+    {
+      "task": "drawer",
+      "cell": "both",
+      "seed": 12421331
+    },
+    {
+      "task": "cupboard",
+      "cell": "same",
+      "seed": 12421332
+    },
+    {
+      "task": "cupboard",
+      "cell": "item",
+      "seed": 12421333
+    },
+    {
+      "task": "cupboard",
+      "cell": "room",
+      "seed": 12421334
+    },
+    {
+      "task": "cupboard",
+      "cell": "both",
+      "seed": 12421335
+    },
+    {
+      "task": "shelf",
+      "clearance": true,
+      "carrier": true,
+      "cell": "same",
+      "seed": 12421336
+    },
+    {
+      "task": "shelf",
+      "clearance": true,
+      "carrier": true,
+      "cell": "item",
+      "seed": 12421337
+    },
+    {
+      "task": "shelf",
+      "clearance": true,
+      "carrier": true,
+      "cell": "room",
+      "seed": 12421338
+    },
+    {
+      "task": "shelf",
+      "clearance": true,
+      "carrier": true,
+      "cell": "both",
+      "seed": 12421339
+    },
+    {
+      "task": "handoff",
+      "clearance": true,
+      "carrier": true,
+      "upward": true,
+      "cell": "same",
+      "seed": 12421340
+    },
+    {
+      "task": "handoff",
+      "clearance": true,
+      "carrier": true,
+      "upward": true,
+      "cell": "item",
+      "seed": 12421341
+    },
+    {
+      "task": "handoff",
+      "clearance": true,
+      "carrier": true,
+      "upward": true,
+      "cell": "room",
+      "seed": 12421342
+    },
+    {
+      "task": "handoff",
+      "clearance": true,
+      "carrier": true,
+      "upward": true,
+      "cell": "both",
+      "seed": 12421343
+    },
+    {
+      "task": "bin",
+      "clearance": true,
+      "cell": "same",
+      "seed": 12421344
+    },
+    {
+      "task": "bin",
+      "clearance": true,
+      "cell": "item",
+      "seed": 12421345
+    },
+    {
+      "task": "bin",
+      "clearance": true,
+      "cell": "room",
+      "seed": 12421346
+    },
+    {
+      "task": "bin",
+      "clearance": true,
+      "cell": "both",
+      "seed": 12421347
+    },
+    {
+      "task": "sink",
+      "cell": "same",
+      "seed": 12421348
+    },
+    {
+      "task": "sink",
+      "cell": "item",
+      "seed": 12421349
+    },
+    {
+      "task": "sink",
+      "cell": "room",
+      "seed": 12421350
+    },
+    {
+      "task": "sink",
+      "cell": "both",
+      "seed": 12421351
+    },
+    {
+      "task": "rack",
+      "clearance": true,
+      "carrier": true,
+      "cell": "same",
+      "seed": 12421352
+    },
+    {
+      "task": "rack",
+      "clearance": true,
+      "carrier": true,
+      "cell": "item",
+      "seed": 12421353
+    },
+    {
+      "task": "rack",
+      "clearance": true,
+      "carrier": true,
+      "cell": "room",
+      "seed": 12421354
+    },
+    {
+      "task": "rack",
+      "clearance": true,
+      "carrier": true,
+      "cell": "both",
+      "seed": 12421355
+    },
+    {
+      "task": "palmbrush",
+      "cell": "same",
+      "seed": 12421356
+    },
+    {
+      "task": "palmbrush",
+      "cell": "item",
+      "seed": 12421357
+    },
+    {
+      "task": "palmbrush",
+      "cell": "room",
+      "seed": 12421358
+    },
+    {
+      "task": "palmbrush",
+      "cell": "both",
+      "seed": 12421359
+    },
+    {
+      "task": "cup",
+      "cell": "same",
+      "seed": 12421400
+    },
+    {
+      "task": "cup",
+      "cell": "item",
+      "seed": 12421401
+    },
+    {
+      "task": "cup",
+      "cell": "room",
+      "seed": 12421402
+    },
+    {
+      "task": "cup",
+      "cell": "both",
+      "seed": 12421403
+    },
+    {
+      "task": "mug",
+      "cell": "same",
+      "seed": 12421404
+    },
+    {
+      "task": "mug",
+      "cell": "item",
+      "seed": 12421405
+    },
+    {
+      "task": "mug",
+      "cell": "room",
+      "seed": 12421406
+    },
+    {
+      "task": "mug",
+      "cell": "both",
+      "seed": 12421407
+    },
+    {
+      "task": "bowl",
+      "align": true,
+      "along": true,
+      "shallow": true,
+      "load_audit": true,
+      "landing": "wrist",
+      "clearance": true,
+      "carrier": true,
+      "trim_force": true,
+      "cell": "same",
+      "seed": 12421408
+    },
+    {
+      "task": "bowl",
+      "align": true,
+      "along": true,
+      "shallow": true,
+      "load_audit": true,
+      "landing": "wrist",
+      "clearance": true,
+      "carrier": true,
+      "trim_force": true,
+      "cell": "item",
+      "seed": 12421409
+    },
+    {
+      "task": "bowl",
+      "align": true,
+      "along": true,
+      "shallow": true,
+      "load_audit": true,
+      "landing": "wrist",
+      "clearance": true,
+      "carrier": true,
+      "trim_force": true,
+      "cell": "room",
+      "seed": 12421410
+    },
+    {
+      "task": "bowl",
+      "align": true,
+      "along": true,
+      "shallow": true,
+      "load_audit": true,
+      "landing": "wrist",
+      "clearance": true,
+      "carrier": true,
+      "trim_force": true,
+      "cell": "both",
+      "seed": 12421411
+    },
+    {
+      "task": "plate",
+      "align": true,
+      "along": true,
+      "shallow": true,
+      "load_audit": true,
+      "landing": "wrist",
+      "clearance": true,
+      "carrier": true,
+      "trim_force": true,
+      "cell": "same",
+      "seed": 12421412
+    },
+    {
+      "task": "plate",
+      "align": true,
+      "along": true,
+      "shallow": true,
+      "load_audit": true,
+      "landing": "wrist",
+      "clearance": true,
+      "carrier": true,
+      "trim_force": true,
+      "cell": "item",
+      "seed": 12421413
+    },
+    {
+      "task": "plate",
+      "align": true,
+      "along": true,
+      "shallow": true,
+      "load_audit": true,
+      "landing": "wrist",
+      "clearance": true,
+      "carrier": true,
+      "trim_force": true,
+      "cell": "room",
+      "seed": 12421414
+    },
+    {
+      "task": "plate",
+      "align": true,
+      "along": true,
+      "shallow": true,
+      "load_audit": true,
+      "landing": "wrist",
+      "clearance": true,
+      "carrier": true,
+      "trim_force": true,
+      "cell": "both",
+      "seed": 12421415
+    },
+    {
+      "task": "spoon",
+      "align": true,
+      "load_audit": true,
+      "cell": "same",
+      "seed": 12421416
+    },
+    {
+      "task": "spoon",
+      "align": true,
+      "load_audit": true,
+      "cell": "item",
+      "seed": 12421417
+    },
+    {
+      "task": "spoon",
+      "align": true,
+      "load_audit": true,
+      "cell": "room",
+      "seed": 12421418
+    },
+    {
+      "task": "spoon",
+      "align": true,
+      "load_audit": true,
+      "cell": "both",
+      "seed": 12421419
+    },
+    {
+      "task": "block",
+      "cell": "same",
+      "seed": 12421420
+    },
+    {
+      "task": "block",
+      "cell": "item",
+      "seed": 12421421
+    },
+    {
+      "task": "block",
+      "cell": "room",
+      "seed": 12421422
+    },
+    {
+      "task": "block",
+      "cell": "both",
+      "seed": 12421423
+    },
+    {
+      "task": "scrubber",
+      "cell": "same",
+      "seed": 12421424
+    },
+    {
+      "task": "scrubber",
+      "cell": "item",
+      "seed": 12421425
+    },
+    {
+      "task": "scrubber",
+      "cell": "room",
+      "seed": 12421426
+    },
+    {
+      "task": "scrubber",
+      "cell": "both",
+      "seed": 12421427
+    },
+    {
+      "task": "drawer",
+      "cell": "same",
+      "seed": 12421428
+    },
+    {
+      "task": "drawer",
+      "cell": "item",
+      "seed": 12421429
+    },
+    {
+      "task": "drawer",
+      "cell": "room",
+      "seed": 12421430
+    },
+    {
+      "task": "drawer",
+      "cell": "both",
+      "seed": 12421431
+    },
+    {
+      "task": "cupboard",
+      "cell": "same",
+      "seed": 12421432
+    },
+    {
+      "task": "cupboard",
+      "cell": "item",
+      "seed": 12421433
+    },
+    {
+      "task": "cupboard",
+      "cell": "room",
+      "seed": 12421434
+    },
+    {
+      "task": "cupboard",
+      "cell": "both",
+      "seed": 12421435
+    },
+    {
+      "task": "shelf",
+      "clearance": true,
+      "carrier": true,
+      "cell": "same",
+      "seed": 12421436
+    },
+    {
+      "task": "shelf",
+      "clearance": true,
+      "carrier": true,
+      "cell": "item",
+      "seed": 12421437
+    },
+    {
+      "task": "shelf",
+      "clearance": true,
+      "carrier": true,
+      "cell": "room",
+      "seed": 12421438
+    },
+    {
+      "task": "shelf",
+      "clearance": true,
+      "carrier": true,
+      "cell": "both",
+      "seed": 12421439
+    },
+    {
+      "task": "handoff",
+      "clearance": true,
+      "carrier": true,
+      "upward": true,
+      "cell": "same",
+      "seed": 12421440
+    },
+    {
+      "task": "handoff",
+      "clearance": true,
+      "carrier": true,
+      "upward": true,
+      "cell": "item",
+      "seed": 12421441
+    },
+    {
+      "task": "handoff",
+      "clearance": true,
+      "carrier": true,
+      "upward": true,
+      "cell": "room",
+      "seed": 12421442
+    },
+    {
+      "task": "handoff",
+      "clearance": true,
+      "carrier": true,
+      "upward": true,
+      "cell": "both",
+      "seed": 12421443
+    },
+    {
+      "task": "bin",
+      "clearance": true,
+      "cell": "same",
+      "seed": 12421444
+    },
+    {
+      "task": "bin",
+      "clearance": true,
+      "cell": "item",
+      "seed": 12421445
+    },
+    {
+      "task": "bin",
+      "clearance": true,
+      "cell": "room",
+      "seed": 12421446
+    },
+    {
+      "task": "bin",
+      "clearance": true,
+      "cell": "both",
+      "seed": 12421447
+    },
+    {
+      "task": "sink",
+      "cell": "same",
+      "seed": 12421448
+    },
+    {
+      "task": "sink",
+      "cell": "item",
+      "seed": 12421449
+    },
+    {
+      "task": "sink",
+      "cell": "room",
+      "seed": 12421450
+    },
+    {
+      "task": "sink",
+      "cell": "both",
+      "seed": 12421451
+    },
+    {
+      "task": "rack",
+      "clearance": true,
+      "carrier": true,
+      "cell": "same",
+      "seed": 12421452
+    },
+    {
+      "task": "rack",
+      "clearance": true,
+      "carrier": true,
+      "cell": "item",
+      "seed": 12421453
+    },
+    {
+      "task": "rack",
+      "clearance": true,
+      "carrier": true,
+      "cell": "room",
+      "seed": 12421454
+    },
+    {
+      "task": "rack",
+      "clearance": true,
+      "carrier": true,
+      "cell": "both",
+      "seed": 12421455
+    },
+    {
+      "task": "palmbrush",
+      "cell": "same",
+      "seed": 12421456
+    },
+    {
+      "task": "palmbrush",
+      "cell": "item",
+      "seed": 12421457
+    },
+    {
+      "task": "palmbrush",
+      "cell": "room",
+      "seed": 12421458
+    },
+    {
+      "task": "palmbrush",
+      "cell": "both",
+      "seed": 12421459
+    }
+  ]
+}

@@ -2543,3 +2543,10 @@ The [G6f figure](../evidence/figures/wipe.svg) goes after the rigid
 sponge and brush shots. Show 4 kHz pressure loss and the reversal
 under assumed compliance. Point out the missed return in the changed
 room. Neither of the simulated tool models establishes soil removal.
+
+For G7 show the new four-cell splits and human-readable load,
+clearance and execution exclusions. Record the first qualifying
+success and failure in each shifted cell and the paired controller
+differences per the protocol. Keep titles explicit about known
+state and unseen geometry. Mark a refusal with a labeled scene and
+the reason the robot stopped.

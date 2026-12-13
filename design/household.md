@@ -158,3 +158,13 @@ different arm. The current base can advance to alternative stops. It
 still needs lateral repositioning, yaw, local mapping and approach
 selection in novel homes. The drawer sequence exercises successive
 manipulations in one world. All single-action starts reset independently.
+
+#### Locked G7 transfer set
+
+The [G7 protocol](../paper/experiments.md) fixes independent article
+and room IDs and 25 unique starts per task in each cell. The 100
+starts per task are shared across reference and delayed control.
+Novel alcoves supplement the existing single-return and open layouts.
+A shelf or rack clearance problem is counted even if the arm refuses
+to move. This first locked set tests motion from known target state.
+Do not use it for training and then call it held out.

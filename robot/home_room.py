@@ -60,6 +60,15 @@ def room(d):
         far=wall-.35
         pieces.append(block("side_return",((near+far)*.5,d["skirt"]*.5*d["aisle"],.545),
                             ((far-near)*.5,.021,.545),FOREST))
+    if d.get("other_return"):
+        h=.5*d["other_return"]
+        pieces.append(block("opposite_return",((near+far)*.5,-d["skirt"]*.5*d["aisle"],h),
+                            ((far-near)*.5,.021,h),FOREST))
+    if d.get("overhang"):
+        depth=d["overhang"]*.5
+        width=min(.65,d["aisle"]*.5-.030)
+        pieces.append(block("upper_unit",(wall-depth,0.,d["z"]+d["under"]+.198),
+                            (depth,width,.198),CREAM))
     return "".join(pieces)
 
 
@@ -162,12 +171,14 @@ def vessel(d):
     variant=d.get("shape")=="variant"
     if variant:
         lower=(.58 if k=="bowl" else .80 if k=="plate" else .87)*r
+    if "base_fraction" in d:
+        lower=d["base_fraction"]*r
     rise=h-.004
     tilt=np.arctan2(r-lower,rise)
     length=np.hypot(r-lower,rise)
     parts=[cylinder("foot",(0.,0.,.002),lower,.004,CREAM),
            inertia(m,(0.,0.,h*(.32 if k=="plate" else .44)),(a,b,h))]
-    n=16
+    n=d.get("facets",16)
     for i in range(n):
         angle=2*pi*i/n
         radius=(r+lower-lip)*.5
@@ -243,7 +254,7 @@ def article(d):
         parts=[block("toy",(0.,0.,.5*h),(.5*a,.5*b,.5*h),BERRY,mass=m)]
     else:
         raise ValueError(k)
-    # Object friction has priority over the fixed household surface.
+    # Object friction takes precedence over pads. The support has priority two.
     law=f'<geom priority="1" friction="{d["mu"]} .003 .0001" condim="4" '
     return origin+"".join(parts).replace("<geom ",law)+"</body>"
 

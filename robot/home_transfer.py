@@ -103,6 +103,13 @@ def commands(c):
 
 def solve(c,row,capture=None):
     cmd,p,record=commands(c)
+    if c.get("cohort"):
+        from .home_holdout import audit
+        record["preflight"]=audit(domain.conditions(c),cmd,p)
+        if record["executed"]:
+            recipe=[p.names,p.grips,float(p.gap),float(p.effort),list(map(float,p.path.t)),
+                    np.asarray(p.path.values,dtype=float).tolist()]
+            record["path_sha256"]=digest(canonical(recipe).encode())
     if not record["executed"]:
         # Don't instantiate or silently clip an invalid reset pose.
         events=sorted(set(f for trial in record["stops"] for f in trial["flags"]))
@@ -113,6 +120,10 @@ def solve(c,row,capture=None):
     m=row["metrics"]
     if c.get("compact") and "drift_mm" in m:
         small={k:m[k] for k in KEEP if k in m}
+        if c.get("cohort"):
+            small.update({k:m[k] for k in ("delay_ms","frames_sent","frames_lost","longest_gap_ms",
+                                           "encoder_rms","encoder_peak","limit_excess","hard_stop_excess",
+                                           "static_mm","program") if k in m})
         if "band" in m:
             small["band"]=m["band"]
         if "landing" in m:

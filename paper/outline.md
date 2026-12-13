@@ -1543,3 +1543,12 @@ Include [G6f](../evidence/wipe.md) as an example of model sensitivity.
 Two rates agree in all 40 decisions. Dry compliance reverses all ten
 sponge misses at unchanged press. Neither a new controller nor a better
 grip has been demonstrated by changing the simulated tool.
+
+### Unfamiliar rigid work
+
+Report 25 independent draws in each of four strata per action and
+two control replays per scene. Show exact pairing, timing and unsafe
+counterfactuals. Use transfer gaps against new familiar draws. Include
+a task × condition heatmap and per-action uncertainty. Distinguish
+unknown pose from unseen geometry with known pose. Report action
+scores separately from longer sequences and autonomy.

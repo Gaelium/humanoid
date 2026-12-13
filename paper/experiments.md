@@ -10004,3 +10004,67 @@ gates. Report contact loss, time above 30 N and peak pad compression.
 Do not generalize from assumed dry springs to wet foam, brush bristles,
 cleanliness or surface damage. If the decision turns on compliance, first
 measure household implements on a scale before redesigning the wrist.
+
+## G7 · First rigid transfer evaluation
+
+Freeze `scripts.transfer_set` and `robot.home_holdout` before opening
+the first block. Use exactly the G6 approach, both R2 hands, outboard
+posts, same stow, drive model, wrist and all fifteen action programs.
+In particular retain the rigid sponge. No answer-dependent controller
+choice or early stopping. `homesone` through `homesfive` each contain
+five draws per action per stratum and two modes. Total 100 requests
+per task, 1,500 unique target scenes, 3,000 attempts. Held-out from
+trajectory development. This is a simulation test of individual rigid
+actions under exact scene knowledge. Do not use it to qualify a full
+chore, sensing, other platform variants or cloth.
+
+Use seed 12,420,000 + 100 × draw + 4 × action index + cell index in
+`home_layout.FULL` and `home_domain.CELLS` order. Draw 0–24. Article
+seed is room seed + 700,000 with independent shape, layout and execution
+streams. No action or cell shares a seed. Pair M and E within a request.
+Check room, reference pose knots including phase times and grip commands,
+chosen stop and execution eligibility. Retain sensor latency, packet loss,
+peak encoder tracking errors and stop margin. Report both all-request and
+commandable performance. Controller differences include feedback-driven
+motion changes. M is a reference for a specific policy. A failure need
+not be a fundamental mechanism limit.
+
+Use the registered G2 bounds for new familiar samples. The four cells
+are familiar object and room, changed object, changed room, both. Changed
+objects use the shifted dimensions (scale 1.13–1.29 and aspect .78–.90),
+material (.22–.39 friction), mass, angle and handedness. For vessels add
+12 or 20 wall facets, a sampled base-to-rim ratio of .66–.745 for bowls,
+.815–.88 for plates or .774–.846 for drinking vessels. Use the supplied
+slope with the same wrist tilt limit. For the brush use 1.55–3.35 N/mm.
+For other objects these are new dimensions and starts within known
+primitive families. Changed rooms have both side returns, jitter fixed
+canisters by up to 8 mm per axis and add .217–.349 m deep overhead
+units above open counters, sink and rack. Leave .323–.548 m vertical
+room, at least .375 m above the wet-area support. Shelf recesses get
+at least 1.10 m aisle width for the actual cabinet. No cabinetry is a
+pickup aid. Tire, work surface and grasp friction have separate roles.
+
+Check the initial geometric margins and the actual pre-step contacts
+without resampling. Flag negative construction margins or article
+penetration greater than .01 mm. Preserve invalid scenes as uncredited
+and report separately. Robot overlap is a robot failure. Keep original
+events, 200 Hz 10 N excess support screen on bowl, plate and spoon,
+the original approach and release gates including 60 mm withdrawal,
+and report every predicted overlap separately. Never send an unsafe
+simulated path to hardware. Credit only valid, collision-free starts
+that pass the registered action and load gates. Count refusals as
+incomplete. Report negative predicted gaps as an additional safety exclusion.
+No interventions or retries. Also report sensitivity to
+requiring 4 mm screened clearance. Use 95% Wilson intervals per action
+and stratum for descriptive uncertainty. Report equal-weight rates,
+item, room and combined percentage-point gaps from new familiar
+draws, paired gains and losses, worst loads, sensor behavior, narrowest
+margins, and observed causes. The mixtures are designed, not estimates
+of prevalence. Inspect all 100 per task before choosing revisions.
+Any retune requires fresh seeds for further transfer claims.
+
+The predetermined recording selection uses the first executed
+E success and failure (if present) in each of item, room and both
+in block and case order, first E-only loss and first E-only gain,
+then the first completed two-hand move. Deduplicate without replacement.
+Always show the complete recording and aggregate results separately.

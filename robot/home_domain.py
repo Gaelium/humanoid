@@ -87,6 +87,11 @@ def offsets(d):
 
 
 def conditions(c):
+    if "cohort" in c:
+        if c["cohort"]!="unseen1":
+            raise ValueError("Unknown transfer test")
+        from .home_holdout import unseen
+        return unseen(c["task"],c["seed"],c["cell"])
     return generate(c["task"],c["seed"],c["cell"])
 
 

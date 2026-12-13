@@ -14,6 +14,7 @@ def contact(d):
     base_fraction=(.64 if k=="bowl" else .84)
     if d.get("shape")=="variant":
         base_fraction=.58 if k=="bowl" else .80
+    base_fraction=d.get("base_fraction",base_fraction)
     tilt=atan2(r*(1.-base_fraction),h-.004)
     if d.get("clearance"):
         # The guide is 150 mm wide. Inclining it by the entire slope
