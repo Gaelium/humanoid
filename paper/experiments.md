@@ -4284,3 +4284,38 @@ Require all gates and the integration-sample margin for a
 candidate. Prefer the shortest passing option per face. If one
 passes, repeat it on the other unload, two loads and other tasks,
 then refine timing before promotion. No changes to the furniture.
+
+## F37b · 2026-12-13 UTC · direction at a sprung brush
+
+F34j brushcheck reproduces a 28.488011 N peak at 14.502 s.
+Reconstructing the rail and plate from the saved position reveals
+one contact normal opposite to the two others on the negative
+rail. It carried 13.183737 N. Verify contact generation independently
+of dynamics. Do not subtract the outlier from a solved motion.
+
+Use the existing 15 signed translations along the plate axis and
+five local rotations from F34h, including zero. Move the dish
+first, then rotate about its local x. At each of 75 poses inspect
+both rails for native original, 1 nm, 10 pm, single contact and
+legacy settings on both CPU engines. Keep the actual cylinder
+and capsules and the exact position signature. Include an
+independent distance calculation from the capsule centerline
+to the capped cylinder. Minimize over the entire segment,
+subtract capsule radius and use the axis from the closest
+segment point toward the cylinder as the reference normal.
+Account for either order of solver geometry IDs. For each pair
+also check the returned normal against the radial direction
+from the segment to its reported contact point.
+
+For this shallow region reject a reversed contact, cosine below
+0.99 against either direction, missed overlap or spurious contact
+beyond 10 µm, or maximum penetration depth differing from
+the analytic value by over 10 µm when contact is reported.
+Keep diagnostic distance API errors above 10 µm separate.
+Require the analytic segment-to-cylinder distance to be positive
+and the first pose to reproduce the witnessed directions, count
+and depths at 1 nm solver tolerance on 3.3.7. No dynamics,
+reaction magnitudes, time-step claims or safety credit from
+the perturbation grid. Tabulate both sides, signed offsets and
+angles. Plot the worst cosine and separate the abnormal force
+from the historical 20 Hz or 1 ms displayed signals.

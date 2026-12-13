@@ -1,0 +1,232 @@
+{
+  "common": {
+    "model": "brush_contact",
+    "source": "brushcheck-0000-839462d4",
+    "task": "rail",
+    "design": "packed",
+    "scene": {
+      "bridge": 0.12,
+      "brush_record": true,
+      "center_guides": {
+        "b": {
+          "dead": 0.002,
+          "drag": 8.0,
+          "helper": 24000.0,
+          "loss": 0.08,
+          "spring": 680.0,
+          "stroke": 0.003
+        }
+      },
+      "check_brush": true,
+      "contact_record": true,
+      "cycles": 2,
+      "depth_check": true,
+      "descent": 0.1,
+      "design": "packed",
+      "drag": 0.2466954,
+      "dt": 0.000125,
+      "dx": -0.0023792,
+      "dy": 0.0008098,
+      "gap": 0.0041107,
+      "inspect": true,
+      "instrument": true,
+      "jaw_drive": "series",
+      "jaw_wait": 2.0,
+      "lip": 0.032,
+      "mass": 0.25,
+      "measure_rim": true,
+      "mode": "M",
+      "model": "sink",
+      "mu": 0.2493376,
+      "narrowphase": "tight",
+      "origin_batch": "rimgate",
+      "origin_case": 0,
+      "palm_relief": true,
+      "radius": 0.11,
+      "rail_shift": 0.028,
+      "release_speed": true,
+      "release_trace": true,
+      "remote_yaw": true,
+      "rinse_shift": 0.017,
+      "seed": 42000,
+      "series": {
+        "face": 0.0,
+        "force": 31.5,
+        "opening": 0.021,
+        "plant": "m6",
+        "speed": 0.015,
+        "spring": "staged"
+      },
+      "shoe": "round_pair",
+      "sidebar": true,
+      "slider_scale": 0.4830589,
+      "spring": 692.0217029,
+      "start_label": "Single disc, brush insert and two V trays, valve off",
+      "station_check": true,
+      "stow_down": true,
+      "task": "sink",
+      "thickness": 0.01,
+      "top_gap": 0.038,
+      "tray_drop": 0.032,
+      "valve": true,
+      "valve_pre": 0.271,
+      "variation": true,
+      "wrist_check": true
+    },
+    "event": {
+      "hits": [
+        {
+          "bound_um": -16.445526,
+          "depth_um": 8.662352,
+          "force_N": 2.914886,
+          "normal": [
+            0.0,
+            -1.0,
+            0.000844
+          ],
+          "point": [
+            0.792155,
+            0.005353,
+            0.780011
+          ],
+          "rail": "rail1",
+          "t": 14.502
+        },
+        {
+          "bound_um": -16.445526,
+          "depth_um": 8.662352,
+          "force_N": 0.0,
+          "normal": [
+            0.001,
+            -0.999998,
+            0.001523
+          ],
+          "point": [
+            0.595715,
+            0.005321,
+            0.78002
+          ],
+          "rail": "rail1",
+          "t": 14.502
+        },
+        {
+          "bound_um": -8.76102,
+          "depth_um": 0.361041,
+          "force_N": 11.134473,
+          "normal": [
+            0.0,
+            1.0,
+            -0.000515
+          ],
+          "point": [
+            0.595735,
+            -0.004707,
+            0.779993
+          ],
+          "rail": "rail-1",
+          "t": 14.502
+        },
+        {
+          "bound_um": -8.76102,
+          "depth_um": 0.361041,
+          "force_N": 13.183737,
+          "normal": [
+            -0.001,
+            -0.999999,
+            -0.000599
+          ],
+          "point": [
+            0.596044,
+            -0.004706,
+            0.780006
+          ],
+          "rail": "rail-1",
+          "t": 14.502
+        },
+        {
+          "bound_um": -8.76102,
+          "depth_um": 0.361041,
+          "force_N": 4.169801,
+          "normal": [
+            -0.001,
+            0.999999,
+            0.000165
+          ],
+          "point": [
+            0.79215,
+            -0.004674,
+            0.780002
+          ],
+          "rail": "rail-1",
+          "t": 14.502
+        }
+      ],
+      "peak_N": 28.488011,
+      "q": [
+        "-0x1.6a0a5c79d63cdp-21",
+        "-0x1.09d8cc47b8760p-24",
+        "-0x1.49743d1d2842ap-17",
+        "0x1.ffffffffda3f6p-1",
+        "-0x1.23110b438a9c1p-19",
+        "0x1.6cb586abf3ad8p-18",
+        "-0x1.5269c4018a643p-22",
+        "0x1.9a5e172090963p-23",
+        "-0x1.83b1597f3eb0bp-18",
+        "0x1.6a4efdf905686p-1",
+        "0x1.8856fa77bf44bp+0",
+        "-0x1.681496122a33ep+1",
+        "0x1.47d238a01aa75p+0",
+        "0x1.5c28352249a4fp+0",
+        "0x1.b5b5a4865e209p-30",
+        "0x1.999a0314616dfp+1",
+        "0x1.0624e324fc7fdp-5",
+        "0x1.0624e31e5e82dp-5",
+        "0x1.d83ec8f5c65a1p-1",
+        "0x1.f219ff4a68a7cp-1",
+        "-0x1.9fd748d82d685p-2",
+        "0x1.8138e7fddce33p+0",
+        "-0x1.192d9c3e3eb29p+0",
+        "0x1.56e3971bb91fdp-10",
+        "-0x1.6030cf44c16e7p-11",
+        "-0x1.5722ac3412ef2p-11",
+        "0x1.18631908b97f7p-2",
+        "0x1.4386ae727563bp-8",
+        "0x1.43d483ac9aecbp-8",
+        "0x1.5073c1c081a45p-1",
+        "0x1.afabf4e117b83p-9",
+        "0x1.5b78b7d07bc1cp-9",
+        "0x0.0p+0",
+        "0x1.634bf0ee06c82p-1",
+        "0x1.7876219a961f1p-12",
+        "0x1.a8ba0a8e2c167p-1",
+        "0x1.fffaa550f600dp-1",
+        "-0x1.65e27f5dbccf8p-12",
+        "0x1.27ebd46eed70ep-7",
+        "0x1.4fc6acc54d222p-13"
+      ],
+      "t": 14.502
+    }
+  },
+  "cases": [
+    {
+      "algorithm": "original",
+      "require_exact": false
+    },
+    {
+      "algorithm": "tight",
+      "require_exact": true
+    },
+    {
+      "algorithm": "strict",
+      "require_exact": false
+    },
+    {
+      "algorithm": "single",
+      "require_exact": false
+    },
+    {
+      "algorithm": "legacy",
+      "require_exact": false
+    }
+  ]
+}
