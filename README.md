@@ -33,6 +33,11 @@ and [side-by-side edit](evidence/sight_cut.json), or run
 `python -m robot.run replay sightmove-0179-e4c73564` for the plate.
 These are synthetic opaque objects of known categories in development
 scenes. The [camera and host costs](hardware/view.md) remain provisional.
+[Including near walls](evidence/sides.md) from the same image
+recovers all five wrist strikes, raises the score to 60 of 75 and
+adds one new refusal on a previously successful mug. The 20 ms
+delay in these runs affects motor commands. The diagnostic grip
+check reads local strips and opening without a transport delay.
 
 **Current hand** — A [two-stage elastic coupling](design/transmission.md)
 links the motor and paired slides. The 155 mm hand retains

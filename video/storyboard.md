@@ -2633,3 +2633,23 @@ the first no-retry miss, first recovery if successful, first failed
 recovery and first early versus late pair for the same object.
 Show end position and elapsed time even after a refusal. Include a
 known-scene control. Identify the disturbance as an applied test load.
+
+### G8d · Recorded room pairs
+
+[Seven originals](../evidence/sidefilm.json) at 1×, 20 Hz. First
+sampled grip and release in seconds from the start of each source.
+
+| Original | Action | First collision, s | Grip, s | Release, s |
+|---|---|---:|---:|---:|
+| sidefilm-0000 | Mug before the veto | — | 9.05 | 16.10 |
+| sidefilm-0001 | Plate before | 6.070 | 13.70 | 23.45 |
+| sidefilm-0002 | Plate with side | — | 14.30 | 24.05 |
+| sidefilm-0003 | Cupboard before | 10.755 | 13.90 | 19.25 |
+| sidefilm-0004 | Cupboard with side | — | 14.65 | 20.05 |
+| sidefilm-0005 | Bin before | 6.135 | 11.30 | 18.35 |
+| sidefilm-0006 | Bin with side | — | 11.50 | 18.55 |
+
+Pair the arm swap at the cupboard with the unchanged two-handed
+bin hardware. Show the [depth and panel sections](../evidence/figures/sides.svg)
+before explaining the mug veto. No movement in the vetoed case.
+Keep the failed actions in the denominator.

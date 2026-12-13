@@ -195,3 +195,11 @@ range data first. Test the same view under shifted layouts and occlusion.
 Retain separate stop, reacquisition and recovery budgets. A closing
 jaw can activate both strips, and a load can slide through a sensed
 grasp. Establish which faults the robot can detect in time to act.
+
+The [G8d side comparison](../evidence/sides.md) supports keeping
+arm selection and high approaches in the shared motion library.
+The two missed spoon walls and an unnecessary veto favor additional
+coverage of hidden boundaries. Check before motion and use another
+view if needed. Verify delayed local feedback and recovery in G8e–9
+before crediting autonomy. Keep the room and item results from
+the fixed G7 program as a reference, without changing those inputs.

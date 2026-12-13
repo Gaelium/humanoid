@@ -323,6 +323,14 @@ def verify(media=False, tracked=False):
         with path.open() as f:
             assert list(csv.DictReader(f))==[{k:str(v) if v is not None else "" for k,v in r.items()}
                                             for r in expected],name
+    if (root/"sides.csv").exists() and included(root/"sides.csv"):
+        from scripts import side_report,home_film
+        panels=completed(side_report.INPUTS+" sidefilm")
+        rows=side_report.results(panels)
+        check_table("sides",rows)
+        assert included(root/"sidefilm.json")
+        clips=home_film.inspect("sidefilm",panels,media)
+        assert (root/"sides.md").read_text()==side_report.report(panels,rows,clips)
     if (root/"sight.csv").exists() and included(root/"sight.csv"):
         from scripts import sight_report
         panels=completed(sight_report.INPUTS)

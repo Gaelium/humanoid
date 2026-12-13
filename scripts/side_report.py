@@ -1,10 +1,8 @@
 """G8d. Paired comparison with the same category and range map, with or without side planes."""
-from collections import Counter
-
 import numpy as np
 
 from robot.storage import Budget
-from scripts.cloth_report import E,groups,write_table,style,plt,save,sources,COLORS
+from scripts.cloth_report import E,groups,write_table,style,plt,save,sources
 from scripts.home_report import label
 from scripts.sight_report import by_scene,detail
 
@@ -156,8 +154,8 @@ def report(g,rows,clips):
     add("**60/75 complete actions with side planes, 54/75 without.** "
         "All five wrist strikes became passes. Another two gains came from the bowl and rack. "
         "One previously successful mug motion was refused. These are the same development scenes "
-        "used to construct the side detector. The camera, estimates of the target, feedback and "
-        "unchanged robot are identical. No motion retry or intervention.")
+        "used to construct the side detector. Both trials use the same robot, camera, target "
+        "estimates and feedback. No retries or intervention.")
     add()
     add("![Visible and missing sides](figures/sides.svg)")
     add()
@@ -176,7 +174,8 @@ def report(g,rows,clips):
     add("Keep every refusal in the denominator. Each pass includes the original contact, "
         "retention, motion, release, withdrawal, stability and task gates including the 10 N "
         "excess load screen where applicable. A strike counts first recorded interference with "
-        "a side panel. Binary grip or carry alerts remain passive. See [all 75 pairs](sides.csv).")
+        "a side panel. The 20 ms delay applies to motor commands. Grip and carry alerts use "
+        "local values and remain passive. See [all 75 pairs](sides.csv).")
     add()
     found=[r for r in rows if r["found"]]
     present=[r for r in rows if r["present"]]
@@ -186,7 +185,7 @@ def report(g,rows,clips):
     add()
     add(f"Found {len(found)} of {len(present)} near returns and {t(rows,'spurious')} spurious faces. "
         "All 45 open scenes kept their original motion. Both misses concern the spoon, where "
-        "clipping leaves only a small patch. Both motions pass by chance with respect to that omission.")
+        "clipping leaves only a small patch. Both motions passed despite the missing surface.")
     add()
     add("| Fitted surfaces | N | Raw front error, mm | Raw inner distance error, mm | Raw top error, mm | Largest uncovered inward extent, mm |")
     add("|---|---:|---:|---:|---:|---:|")

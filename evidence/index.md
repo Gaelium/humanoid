@@ -1497,3 +1497,10 @@ mast strike on four previously passing horizontal tasks.
   Rebuild with `scripts.view_report`, `scripts.sight_report` and
   `scripts.sight_cut`. See [timestamps](../video/storyboard.md).
   Grip alerts shadow the action. No camera or sensor has physical data.
+
+- [G8d · Same image, different approaches](sides.md) pairs
+  [75 decisions](sides.csv) with [visible and missed faces](figures/sides.svg)
+  and [seven continuous originals](sidefilm.json). See `scripts.side_report`
+  and [phase times](../video/storyboard.md). The 20 ms command delay
+  in G8c–d excludes readout latency. The original local-contact results
+  remain available for the independent G8e latency test.

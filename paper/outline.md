@@ -1578,3 +1578,12 @@ reacquisition with a single reference using the new physical pose.
 Enumerate early and late motion, first-attempt misses, warned and
 unwarned mistakes, unsafe first attempts, final clearance and time.
 Keep the initial plan, full retreat and second attempt continuous.
+
+### G8d · Acting on the inferred side surface
+
+[The same image](../evidence/sides.md) gave 60/75 when the planner
+used side faces. Seven gains and one regression. All 45 scenes with
+no near side retained identical trajectories. Include the conservative
+veto and both undetected panels. Distinguish 20 ms command latency
+from the absence of readout latency in G8c and G8d. The G8e control
+adds the intended 20 ms delay to hand and landing readings.

@@ -2613,3 +2613,30 @@ projected 15.841. Normal and soft room 66.681 and 86.681 GB. Free
 302.020 GB. .local 12.178, evidence 0.473, .venv 0.456 and Git 0.171 GB.
 No cleanup. Allow 0.068 GB per 600 rigid, 0.17 GB per six native flex,
 2.051 GB per accelerated run and 0.34 GB per edit.
+
+## 2026-12-13 UTC · G8d · Infer sides before moving
+
+Use the right camera with [near side estimates](evidence/sides.md)
+in development. Same hardware, tasks, observations and cost. The
+change takes depth-guided execution from 54 to 60 of 75, including
+46/60 varied. All 5 wrist impacts became completed motions, plus
+one bowl and one rack recovery. One mug regressed when unseen height
+forced a veto. There were two missed walls on spoon starts. Eleven
+total refusals are incomplete. Replay `sidescan-0049-d496cd94` for the
+other arm on the cupboard and `sidescan-0021-6b72eaa2` for the veto.
+[Seven originals](evidence/sidefilm.json) and 3,326 frames checked.
+
+Correction to G8c–d. The 20 ms delay affected commands. The flags
+read local strips and opening directly, as did the vertical control
+with wrist sensors. G8e adds an independent 20 ms readout channel.
+G9 tests a force-driven object shift and one full withdrawal and
+retry. Keep the G7 transfer test unchanged. Continue the coupled
+textile, native flex and earlier mechanical trials. The 2 mm region
+changes the R2 towel's drift decision. Avoid a geometry change before
+checking that discrepancy. No purchases or physical trials.
+
+Native 539, isolated 44 passed. Measured and peak 13.520 GB,
+projected 16.097. Normal room 66.480 GB, soft room 86.480 GB.
+Free 301.814 GB. .local 12.374, evidence 0.476, .venv 0.456 and
+Git 0.173 GB. No cleanup. Allow 0.068 GB for 600 rigid attempts,
+2.051 GB per accelerated trial and 0.63 GB for seven EGL originals.
