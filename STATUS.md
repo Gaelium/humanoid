@@ -1079,3 +1079,27 @@ room 71.656 GB, soft room 91.656 GB, drive free 307.07 GB.
 .local 7.704 GB, .venv 0.456 GB, evidence 0.113 GB,
 Git 0.057 GB. No cleanup. The next 56 GPU inset trials
 reserve 2.052 GB.
+
+## M37g · 155 mm regression · 2026-12-13 UTC
+
+[240 paired measurements](evidence/reach.md). Use the stepped
+155 mm reach for development with both motors. It keeps all
+twelve unloads but slips up to 6.37 mm. The full width slips
+up to 1.19 mm but fails one guide margin. Eight previous
+unloads recover and one regresses. 168/168 tools and counter,
+24/24 loads, 23/24 unloads on 3.3.7. All 24 local brush
+paths on 4.1.0 pass the previous gates. The later contact on
+175 reached 13.72 N. The sampled pitch peak reaches 4.927 N m
+on the mop. Check paired motor rate and torque at every
+integration step before relying on this margin. Review the
+[figure](evidence/figures/reach.svg) against 52.80 s of the
+paired edit. This is one seen setup with assists.
+
+21,908 indexed attempts, including 36 new interruptions.
+212 CPU and 21 isolated checks passed. Rackmesh and rimtarget
+exited 143 and resumed from their retained attempts. Storage
+8.346 GB, peak 8.346 GB, projected 10.448 GB, normal room
+71.654 GB, soft room 91.654 GB, drive free 307.07 GB.
+.local 7.705 GB, .venv 0.456 GB, evidence 0.114 GB,
+Git 0.057 GB. No cleanup. Next GPU inset trials reserve
+2.052 GB.

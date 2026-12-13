@@ -723,3 +723,14 @@ The five panels were checked in playback with the 8.20,
 18.80, 29.40, 40.55 and 52.80 s overlays. Keep this version
 as the coarse model. Follow with refinement and physical
 evidence before using examples as a qualification reel.
+
+#### F37g · do the longer stems help every time?
+
+At 52.80 s on the [paired edit](paired.md) cut to the
+[matched changes](../evidence/figures/reach.svg).
+Eight unloads recovered, one regressed. Zoom the cross
+at −1.79 mm. Keep the clearance axis in difference units.
+Label the 155 mm measured bound on that case separately.
+Need a second unload clip with the same camera cue, a
+trace for mop wrist effort and a 4.1.0 release excerpt.
+The 8.01 mm reading belongs to the earlier start.

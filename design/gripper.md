@@ -314,3 +314,16 @@ the drive. Add an individual axial pad speed diagnostic to
 the opening and rotor checks. Do not approach an edge by
 presupposing overhang. Require actual layer separation and
 margin after retreat.
+
+### Keep the stepped 155 mm candidate in the next comparisons
+
+[The wider matrix](../evidence/reach.md) leaves 12/12
+stepped unloads, 11/12 full width. The worst stepped
+unload slip was 6.37 mm versus 1.19 mm full width.
+The wear surface and slope of real rims remain unknown.
+A stronger hand could increase the peak rebound. Retest
+spring and pad dynamics before adding squeeze. The new
+working candidate uses the same stem mass in the cloth
+calculation, with 14 mm of cutback and a 44 mm leading
+strip. The 104 mm heel remains essential for tool support.
+Retain both nose geometries and the 159 mm control.

@@ -652,3 +652,25 @@ plate motions. Pair by source time and retain timestamps
 for the shifted unload. The original wash includes a known
 bad force direction. Reference the numerical audit alongside
 these selected examples. No independent trial weight.
+
+### The stem changes where the minimum occurs
+
+Increasing reach from 151 to 155 mm recovered every previously
+failed unload and lost one previously passing start. The 200 Hz
+bound changed by −1.79 to +7.87 mm despite the same extension.
+At the new failure the integration-step geometric bracket was
+1.618–1.620 mm. No force was detected at that guide. The
+stepped face passed both unloads in all twelve combinations
+but reached 6.37 mm grip displacement. The full face reached
+1.19 mm. The working compromise for further tests is the
+stepped 155 mm hand. Preserve the broad control.
+
+The 168 floor and counter motions and 24 loading paths passed
+their existing gates in 3.3.7. Peak sampled wrist pitch effort
+was 4.927 N m on a level mop path. The 5 N m assumed limit
+leaves little unmodeled capacity. In the separate 4.1.0 brush
+model, all 24 wash motions passed, with recontacts as high as
+13.72 N. Neither this contact result nor a peak torque estimate
+validates the drive.
+
+[F37g results](../evidence/reach.md).

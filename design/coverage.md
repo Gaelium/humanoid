@@ -187,3 +187,15 @@ The lower piece rises by at most 3.30 mm. Timing changes
 recover one full-width center, zero edges. Score as partial
 mechanical acquisition. The wrist is guided. Stepped insets,
 a two-hand handoff and mesh convergence remain open.
+
+### Working reach for the hand
+
+[Matched starts](../evidence/reach.md) on 3.3.7 with the
+155 mm wrist pass 96/96 stick, 48/48 swivel mop, 24/24
+counter, 24/24 dishwasher load and 23/24 unload. Include
+12 reused first unloads. With local brush contact on 4.1.0,
+24/24 assisted wash motions pass but every plate recontacts
+the hand. No held-out expansion. The 155 mm stepped face
+is the next hardware candidate. Clearances, slip, opening
+loads, motor pairing and actual household implements remain
+open before selecting the build.

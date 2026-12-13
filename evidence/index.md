@@ -690,3 +690,15 @@ Rebuild using `python -m scripts.paired_cut` with rackfilm
 0.25 s offset. Spot checks on the edited clock at 8.20,
 18.80, 29.40, 40.55, 52.80 and 58.00 s. The full takes
 are retained. No camera interpolation and no new runs.
+
+### F37g · cross-task check after the reach change
+
+[Matched outcomes](reach.md) · [source and control IDs](reach.csv)
+· [nine comparisons](figures/reach.svg). Rebuild with
+`python -m scripts.reach_report`. The 240 rows use the
+155 mm subset of stempilot, all 168 reachtools, 36 reachrack
+and 24 reachsink paths. Earlier loadedhand IDs supply the
+3.3.7 controls. Wetlocal IDs supply 4.1.0 wash controls.
+All 36 interruptions are logged separately. Case 153
+reverses a previous pass. Check the drive peaks with
+higher-rate simultaneous samples and the release in 175.

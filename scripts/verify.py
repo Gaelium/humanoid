@@ -262,6 +262,9 @@ def verify(media=False, tracked=False):
     if (root/"bite.csv").exists() and included(root/"bite.csv"):
         from scripts.bite_report import results,INPUTS
         check_table("bite",results(completed(INPUTS)))
+    if (root/"reach.csv").exists() and included(root/"reach.csv"):
+        from scripts.reach_report import results,INPUTS
+        check_table("reach",results(completed(INPUTS)))
     if (root/"cloth_cut.json").exists() and included(root/"cloth_cut.json"):
         from scripts.cloth_cut import verify as verify_cloth_cut
         verify_cloth_cut(json.loads((root/"cloth_cut.json").read_text()),media)
