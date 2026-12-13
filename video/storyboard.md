@@ -703,3 +703,12 @@ Narration — “Give it more time and one center grip comes
 back. At the edge, the fingers can touch both sides of a
 ridge that slips away.” Overlay the [speed and timing plot](../evidence/figures/bite.svg).
 Require finer mesh counterexamples beside any later success.
+
+#### F37i · the second appliance start
+
+Keep F37e's successful longer stem next to the second
+unload's 1.620 mm near miss. The contact flag means inadequate
+margin even without guide force. Show a dimensioned horizontal
+hand, the relative rim target, commanded overlap and the actual
+gap bracket above the plate. Reserve two views for matched
+counterexamples at the same observed location.

@@ -4643,3 +4643,31 @@ in sustained clearance and ≤20% or 1 N changes in later peak.
 Use the larger of the two side loads for impulse. Count samples
 at or above 0.05 N after the first light reading, as for returns.
 Keep the force estimate separate from work or material damage.
+
+### F37i · 2026-12-13 UTC · finger reach versus rim target
+
+The 155 mm full-width M6 guide still comes within 1.620 mm on
+case 153 of the previous load matrix. The dishwasher hand stays
+horizontal through transfer. Its rear pad extends 52 mm down
+from the TCP, 28 mm below the ideal rim when targeting 24 mm
+above that rim. A 28 mm target reduces this ideal overlap to
+24 mm. The moving guide extends 26 mm downward. The plate is
+curved, so evaluate the actual transfer over each integration
+step. An observed pose can differ from the reference.
+
+Use all twelve second unloads of F37g at 155 mm, 24 mm target,
+4 kHz as controls. Change reach to 159 mm, target to 28 mm or
+both. Include 36 new motions in all modes, full and stepped
+faces, same camera, motors, mass model and assisted setup.
+Test the unchanged pose with added reach separately. Retain
+every failure and F37g criterion. Require the same 2 mm dense
+bound with ≤10 µm uncertainty in addition to the task gates.
+Plot lowest gap against slip and support by motor, mode,
+face, target and reach. Record the plate center correction,
+closest instant, clock and thermal duty. Prefer the lightest
+version meeting all gates with both motors, then the larger
+minimum clearance and lower worst slip. If the unchanged
+155 mm target fails, repeat any selected change on the
+other 12 unloads and 24 loads before any recommendation.
+Revisit the return path on a failure. This two-level constant
+rim target is a reference command, independent of contact history.
