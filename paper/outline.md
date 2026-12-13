@@ -1595,3 +1595,16 @@ three independent dissimilar shapes. Report the change from isolated
 pickup, top contact versus force on the other layers, induced motion,
 arm load, mesh sensitivity and any numerical flags. The simulated
 materials require the passive tests before hardware selection.
+
+### G9 · Recovery after external motion
+
+[Paired pulse study](../evidence/recovery.md) and [parked second view](../evidence/park_watch.md).
+Separate changes in perception and sensing time from changes in
+mechanics. M and E completed all nine post-load requests on the
+open counter. Conditional reobservation recovered four of six
+depth-guided misses, cost about 21–22 extra seconds per retry,
+and failed both displaced cups. The support-margin violation preceded
+closing. Observing after the drive avoided those events on the same
+starts. Include planning compute overruns and static controls in the
+result. Disturbances after parking or on unfamiliar surfaces could
+reverse the decision.

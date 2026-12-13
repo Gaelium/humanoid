@@ -2682,3 +2682,25 @@ keep the recorded motion data and mark the missing original. Show
 the literal cross sections after release, including any rebound
 or near edge left on the wrong side. Keep the larger assisted
 fixture experiments in a separate chapter.
+
+### G9 · Recorded simulation, 1×, 20 Hz
+
+[Edit decisions](../evidence/retry_cut.json) for local `.local/retry.mp4`,
+3,143 frames. Paired motion is uncut. Shorter recordings end on a
+clearly marked slate. Detail views show the local jaw gap. Source
+identifiers match [the original files](../evidence/retryfilm.json).
+
+| Time in edit | Source pair | Narration |
+|---:|---|---|
+| 0–5 s | Opening | The object is free to move. The same lateral test load is applied in each run. |
+| 5–49.65 s | retryfilm 4 and 5 | The block moved after the second scheduled image. A warning sends the robot all the way back for one new observation. |
+| 54.65–100 s | retryfilm 6 and 7 | The spoon exposes an empty close. Show the entire retreat and the new pickup. |
+| 105–149.15 s | retryfilm 9 and 10 | Watch the support warning on the right at 116.97 s. The close command only starts at 117.53 s. A good final position cannot erase the earlier failure. |
+| 149.15–157.15 s | Summary | Report all nine outcomes for each observation condition. |
+
+Cut after this comparison to [parkview 0](../evidence/parkview.json)
+in full. Second frame 6.48 s, finish 24.00 s. The cup keeps 82.2 mm
+of support reserve. Parkview 1 shows the spoon from 0 to 24.41 s.
+Mention its 1.34 s processing cost and simulated one-second allowance.
+All times within clips follow simulation time. No camera delivers
+measured data from a physical home.

@@ -2640,3 +2640,31 @@ projected 16.097. Normal room 66.480 GB, soft room 86.480 GB.
 Free 301.814 GB. .local 12.374, evidence 0.476, .venv 0.456 and
 Git 0.173 GB. No cleanup. Allow 0.068 GB for 600 rigid attempts,
 2.051 GB per accelerated trial and 0.63 GB for seven EGL originals.
+
+## 2026-12-13 UTC · G9 · Reobserve before reaching
+
+The best development candidate now uses the existing right camera at
+stow and once more after parking. See [moving objects](evidence/recovery.md)
+and [observing after travel](evidence/park_watch.md). Across nine
+matched starts M and E both completed nine. With depth A completed
+3/9 from the first frame, 6/9 with a second at 1.75 s and 7/9 after
+six conditional retries. Both cup retries exceeded the support and
+slide speed limits. A second frame at the parked base led to 9/9
+in simulation, but two spoon plans overran the modeled one second
+allowance. The perturbations all precede motion. The starts repeat,
+no blind trial or safety claim. Recheck timing and later disturbances
+before adopting the procedure. No new camera or powered test.
+
+Twelve continuous G9 originals, 7,274 frames. Two more at the parked
+stop, 969 frames. [Matched cut](evidence/retry_cut.json) runs 157.15 s.
+Native 546 and isolated 49 checks passed. Usage and peak 13.663 GB,
+projected 16.110. Normal room 66.337 GB, soft room 86.337 GB. Disk
+free 301.654 GB. .local 12.511, evidence 0.479, .venv 0.456 and
+Git 0.175 GB. No cleanup. Allow 0.068 GB per remaining rigid block,
+2.051 GB per accelerated job and 0.71 GB for the G7 recording set.
+
+Checkpoint in preparation at the owner's request. Prioritize G7, G8e,
+G3c–d and existing runs. The G3e fold implementation has passed path
+and scoring checks. The GPU cases are registered and intentionally
+unstarted. Preserve them for later. Leave the project paused after
+the handoff and final verification.

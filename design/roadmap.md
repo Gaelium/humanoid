@@ -203,3 +203,13 @@ coverage of hidden boundaries. Check before motion and use another
 view if needed. Verify delayed local feedback and recovery in G8e–9
 before crediting autonomy. Keep the room and item results from
 the fixed G7 program as a reference, without changing those inputs.
+
+### G9 · Move observation closer to the action
+
+Keep the same camera as a development candidate. The [parked view](../evidence/park_watch.md)
+recovered the two disturbed cup motions that crossed a support limit
+before a delayed grip warning could help. An empty-grasp warning
+still has value for the block and spoon. Evaluate earlier contact
+sensing, stopping distance and actual processing delays before
+combining the policies. Use fresh perturbations after the last
+image as a disproof test. No real actuator operation is authorized.

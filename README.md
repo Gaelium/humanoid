@@ -39,6 +39,13 @@ adds one new refusal on a previously successful mug. The 20 ms
 delay in these runs affects motor commands. The diagnostic grip
 check reads local strips and opening without a transport delay.
 
+**If the object moves**, [one withdrawal and retry](evidence/recovery.md)
+recovered the block and spoon, but the hand descended onto the cup
+before it detected an empty grip. [Checking after parking](evidence/park_watch.md)
+worked on all nine repeated starts. Two spoon plans exceeded the
+one-second computation allowance. See the [paired edit](evidence/retry_cut.json)
+and [uncut cup and spoon](evidence/parkview.json).
+
 **Current hand** — A [two-stage elastic coupling](design/transmission.md)
 links the motor and paired slides. The 155 mm hand retains
 a broad heel and a narrower fingertip for comparison. See

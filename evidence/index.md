@@ -1504,3 +1504,15 @@ mast strike on four previously passing horizontal tasks.
   and [phase times](../video/storyboard.md). The 20 ms command delay
   in G8c–d excludes readout latency. The original local-contact results
   remain available for the independent G8e latency test.
+
+- [G9 · Disturbance and retry](recovery.md) includes [45 motions](recovery.csv),
+  [51 grasp attempts](recovery_openings.csv), [timeline](figures/recovery.svg),
+  [12 originals](retryfilm.json) and [paired edit](retry_cut.json).
+  See `scripts.recovery_report` and `scripts.retry_cut`. Retain
+  `bumpseek-0029-c071635c` as a failed cup despite its low final error.
+- [G9b · Observe from the stopped base](park_watch.md) gives
+  [nine pairs](park_watch.csv), [position and timing](figures/park_watch.svg)
+  and [two originals](parkview.json). See `scripts.park_watch_report`,
+  `parkcup-0000-4acb6df0` and [timecodes](../video/storyboard.md).
+  The same camera provided both observations. Two computation times
+  exceeded the modeled delay.

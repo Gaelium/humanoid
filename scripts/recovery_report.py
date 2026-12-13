@@ -66,7 +66,10 @@ def detail(r):
     assert m["time_s"]<=80 and m["clock_hz"]==200
     if h!="M":
         assert m["delay_ms"]==m["feedback_ms"]==20
-    if actions:
+    if actions and h=="park":
+        assert len(actions)==1 and m["matched_join"]
+        assert actions[0]["start_s"]==round(m["park_s"]+m["hold_s"],6)
+    elif actions:
         assert actions[0]["start_sha256"]==m["post_sha256"]
         assert actions[0]["start_s"]==3.5
     if len(actions)==2:
@@ -101,7 +104,7 @@ def openings(r):
     m=r["metrics"]
     for a,p in zip(m["attempts"],m["plans"]):
         g=a["guard"]
-        warning=None if g["warning_s"] is None else round(a["start_s"]+g["warning_s"],6)
+        warning=None if g["warning_s"] is None else round(a["start_s"]+g["warning_s"]-a.get("resume_s",0.),6)
         if a.get("stop_s"):
             assert abs(a["stop_s"]-warning-.005)<1e-6
         yield dict(run=r["id"],number=a["number"],arm=g["arm"],start_s=a["start_s"],close_s=a["grip_s"],
@@ -249,7 +252,7 @@ def report(g,rows,grasps,clips):
                   "Neither the state checks nor these simulated sensors authorize use",
                   "around people or fragile objects. No household reliability estimate.","",
                   "## Audit and replay","",
-                  "[All requests](recovery.csv) · [All closures](openings.csv) ·",
+                  "[All requests](recovery.csv) · [All closures](recovery_openings.csv) ·",
                   "[Source movies](retryfilm.json) · [Predeclared comparison](../paper/experiments.md)",
                   "","The open command is a width. Closing uses a force request, so",
                   "the minimum gap is a measured outcome. Plant opening and the delayed",
@@ -272,6 +275,6 @@ if __name__=="__main__":
         g=groups(INPUTS+" retryfilm")
         rows,grasps=results(g)
         write_table(E/"recovery.csv",rows)
-        write_table(E/"openings.csv",grasps)
+        write_table(E/"recovery_openings.csv",grasps)
         panel(rows,grasps)
         (E/"recovery.md").write_text(report(g,rows,grasps,inspect("retryfilm",g)))

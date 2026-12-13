@@ -763,3 +763,14 @@ coverage of two-sided alcoves or the moving camera during a grasp.
 In G8c–d the local grip check and vertical wrist correction read the
 simulated sensors immediately. Compare extra sensor delay in G8e.
 G9 adds a post-image disturbance and a single active reacquisition.
+
+### G9 · Movement after the first observation
+
+| Development scope | Measured | Open |
+|---|---|---|
+| Free block, spoon, cup, applied lateral pulse or still | [M 9/9 and E 9/9](../evidence/recovery.md), A one view 3/9, timed second 6/9, conditional retry 7/9 | Both disturbed cups exceeded support and jaw speed gates. Failed closures can bring pads into contact. |
+| Second depth frame from parked chassis | [A 9/9 motion](../evidence/park_watch.md), 7/9 within the one-second processing allowance | Motion after parking, lost visibility, actual end-to-end latency and physical stop tests |
+
+No assistance, category supplied, known nominal open counter, identical
+initial observations across A. Keep the tested G7 architecture frozen
+for measuring transfer. Do not pool the different experiments.

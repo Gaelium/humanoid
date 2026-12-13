@@ -1,0 +1,63 @@
+{
+  "batch": "parkview",
+  "code_sha256": "b2dfa0e28ac93dd5d245f79f3c0242d8d1fe722423b9c94e360eb92fcad83f54",
+  "environment": {
+    "lock": "2dc477df532886c63efe9698d10e840c9a8512123063e69a06f7919c71590c9c",
+    "mujoco": "3.3.7",
+    "numpy": "2.2.6",
+    "platform": "x86_64",
+    "python": "3.10.12"
+  },
+  "grid_order": [],
+  "revision": "610378becca5c2bb797ffe3d56ad1b9147a8d11e",
+  "schema": 3,
+  "settings": {
+    "cases": [
+      {
+        "camera_mount": "right",
+        "cell": "nominal",
+        "compact": true,
+        "design": "outboard155",
+        "feedback_ms": 20,
+        "low_return": true,
+        "mode": "A",
+        "model": "park_watch",
+        "policy": "park",
+        "pulse": "early",
+        "repark": true,
+        "routes": true,
+        "seed": 71203,
+        "sense_sides": true,
+        "short_end": "ab",
+        "static_pose": false,
+        "summary": true,
+        "swing": true,
+        "task": "cup"
+      },
+      {
+        "align": true,
+        "camera_mount": "right",
+        "cell": "nominal",
+        "compact": true,
+        "design": "outboard155",
+        "feedback_ms": 20,
+        "load_audit": true,
+        "low_return": true,
+        "mode": "A",
+        "model": "park_watch",
+        "policy": "park",
+        "pulse": "early",
+        "repark": true,
+        "routes": true,
+        "seed": 71203,
+        "sense_sides": true,
+        "short_end": "ab",
+        "static_pose": false,
+        "summary": true,
+        "swing": true,
+        "task": "spoon"
+      }
+    ],
+    "common": {}
+  }
+}

@@ -323,6 +323,24 @@ def verify(media=False, tracked=False):
         with path.open() as f:
             assert list(csv.DictReader(f))==[{k:str(v) if v is not None else "" for k,v in r.items()}
                                             for r in expected],name
+    if (root/"park_watch.csv").exists() and included(root/"park_watch.csv"):
+        from scripts import park_watch_report,home_film
+        panels=completed(park_watch_report.INPUTS+" parkview")
+        rows=park_watch_report.results(panels)
+        check_table("park_watch",rows)
+        assert included(root/"parkview.json")
+        clips=home_film.inspect("parkview",panels,media)
+        assert (root/"park_watch.md").read_text()==park_watch_report.report(panels,rows,clips)
+    if (root/"recovery.csv").exists() and included(root/"recovery.csv"):
+        from scripts import home_film,recovery_report,retry_cut
+        panels=completed(recovery_report.INPUTS+" retryfilm")
+        rows,grasps=recovery_report.results(panels)
+        check_table("recovery",rows)
+        check_table("recovery_openings",grasps)
+        assert included(root/"retryfilm.json") and included(root/"retry_cut.json")
+        clips=home_film.inspect("retryfilm",panels,media)
+        assert (root/"recovery.md").read_text()==recovery_report.report(panels,rows,grasps,clips)
+        retry_cut.verify(json.loads((root/"retry_cut.json").read_text()),media)
     if (root/"sides.csv").exists() and included(root/"sides.csv"):
         from scripts import side_report,home_film
         panels=completed(side_report.INPUTS+" sidefilm")

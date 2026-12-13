@@ -1,0 +1,160 @@
+{
+  "closing": [
+    "What the grip check can recover",
+    "Across nine development starts the robot passed three with one view, six with a timed view and seven with a conditional retry. The known-scene controller passed nine.",
+    "Both cup retries failed the support and jaw speed checks. Check the path before descending. No physical trials."
+  ],
+  "closing_frames": 160,
+  "file": ".local/retry.mp4",
+  "fps": 20,
+  "frames": 3143,
+  "segments": [
+    {
+      "at": 0,
+      "clips": [
+        {
+          "accepted": 0,
+          "alarm_s": 13.715,
+          "complete": true,
+          "final_error_mm": 162.70343,
+          "frames": 462,
+          "id": "retryfilm-0004-d99e7dd7",
+          "initial": "4314bd1906280127cd38b089445e878feec21c343d40ac8c950615ed26e9a9e7",
+          "policy": "look",
+          "post": "025180e56ec225a1509bad8f3c82f29988c6e5d03eb2cbb6d7b3bb90624eb22f",
+          "second_s": 1.75,
+          "sha256": "c09928e7e92cb5554f7e17409e3836abdf663ada753fdcad0a55b8f7b5b2b493",
+          "simulated_s": 23.1,
+          "source": "bumpseek-0003-31ade1c6",
+          "stop_s": null,
+          "support_alert_s": null,
+          "trace_sha256": "d178fb7c6d89dbd975d25f085522c9ffda40af4f7d6ce03904c32fc30356619b"
+        },
+        {
+          "accepted": 1,
+          "alarm_s": 13.715,
+          "complete": true,
+          "final_error_mm": 1.357853,
+          "frames": 893,
+          "id": "retryfilm-0005-c0c195e0",
+          "initial": "4314bd1906280127cd38b089445e878feec21c343d40ac8c950615ed26e9a9e7",
+          "policy": "recover",
+          "post": "025180e56ec225a1509bad8f3c82f29988c6e5d03eb2cbb6d7b3bb90624eb22f",
+          "second_s": 25.05,
+          "sha256": "844cc91ede1d4ef23aae7631ebe0bb2e77ab4418cadc3835e5051264532e9afd",
+          "simulated_s": 44.65,
+          "source": "bumpseek-0004-8bfed797",
+          "stop_s": 13.72,
+          "support_alert_s": null,
+          "trace_sha256": "e4905cd27a2a2dc9f54bab221ccfb9f01c7242f86e69124e05abb88e5abab9bc"
+        }
+      ],
+      "description": "The timed check is too early. On the right, the jaws reopen before lift. The robot backs away and takes a new depth image.",
+      "frames": 893,
+      "from_frame": 100,
+      "task": "block",
+      "title": "A bump after the second image",
+      "when": "late"
+    },
+    {
+      "at": 993,
+      "clips": [
+        {
+          "accepted": 0,
+          "alarm_s": 14.025,
+          "complete": true,
+          "final_error_mm": 151.251446,
+          "frames": 469,
+          "id": "retryfilm-0006-e687a994",
+          "initial": "9aecc0d20f1dc953e58dd40ab4693479643f11efc95636eec9fe3f1a104a2025",
+          "policy": "stale",
+          "post": "18bd092c9109092c139f9005b7de263253e4265db27445d0174a5bb11aec7f01",
+          "second_s": null,
+          "sha256": "b0fe025aea5574e28ae3ff8d117ea88d25d498d4e12a6c42cb36157787e8a62c",
+          "simulated_s": 23.41,
+          "source": "bumpseek-0017-88e5adc7",
+          "stop_s": null,
+          "support_alert_s": null,
+          "trace_sha256": "7ecfa9eed8babd0f4f48dfa0ff3090575ca78eea2dfa85c55673c23157aa5f1f"
+        },
+        {
+          "accepted": 1,
+          "alarm_s": 14.025,
+          "complete": true,
+          "final_error_mm": 0.387747,
+          "frames": 907,
+          "id": "retryfilm-0007-2c4294a6",
+          "initial": "9aecc0d20f1dc953e58dd40ab4693479643f11efc95636eec9fe3f1a104a2025",
+          "policy": "recover",
+          "post": "18bd092c9109092c139f9005b7de263253e4265db27445d0174a5bb11aec7f01",
+          "second_s": 25.67,
+          "sha256": "d6e6df924904962442df7959336b77437b4fd179c3dc885f1caa14d02bc5c1d0",
+          "simulated_s": 45.34,
+          "source": "bumpseek-0019-64f72431",
+          "stop_s": 14.03,
+          "support_alert_s": null,
+          "trace_sha256": "d0c781a18788364023b907369d543597cee478b0df981036ad7cdb66ff89f727"
+        }
+      ],
+      "description": "Both runs start with the same commands. On the right, a narrow opening on the active hand triggers a retry.",
+      "frames": 907,
+      "from_frame": 1093,
+      "task": "spoon",
+      "title": "Recovering a flat utensil",
+      "when": "late"
+    },
+    {
+      "at": 2000,
+      "clips": [
+        {
+          "accepted": 1,
+          "alarm_s": null,
+          "complete": true,
+          "final_error_mm": 2.614776,
+          "frames": 460,
+          "id": "retryfilm-0009-56aa6813",
+          "initial": "4314bd1906280127cd38b089445e878feec21c343d40ac8c950615ed26e9a9e7",
+          "policy": "look",
+          "post": "0ebcae1baa81a8b254028c41a3cdced808228de031e9912d94e8aa2da8081678",
+          "second_s": 1.75,
+          "sha256": "1e157b575ccd8457a6294474069a48d44501cc2e7b924934554ad23be0f70b4d",
+          "simulated_s": 23.0,
+          "source": "bumpseek-0028-4ecb808d",
+          "stop_s": null,
+          "support_alert_s": null,
+          "trace_sha256": "dab6f8f67bfd77bf45c8f52153d40a3cc5d778a8920ac29ff058fd60b537bc8f"
+        },
+        {
+          "accepted": 0,
+          "alarm_s": 13.375,
+          "complete": true,
+          "final_error_mm": 2.182042,
+          "frames": 883,
+          "id": "retryfilm-0010-a18d8232",
+          "initial": "4314bd1906280127cd38b089445e878feec21c343d40ac8c950615ed26e9a9e7",
+          "policy": "recover",
+          "post": "0ebcae1baa81a8b254028c41a3cdced808228de031e9912d94e8aa2da8081678",
+          "second_s": 24.61,
+          "sha256": "72906465d0574a666a05302a507806baf79fa3f08a022639a4bc9929430f8a9a",
+          "simulated_s": 44.11,
+          "source": "bumpseek-0029-c071635c",
+          "stop_s": 13.38,
+          "support_alert_s": 11.97,
+          "trace_sha256": "e9e662af71e0d43b3a3d03007fd4e6a273684d0ea58076c71229dc225111972d"
+        }
+      ],
+      "description": "This time a planned second look works. On the right, the wrist descends onto the cup before a grip check can act. The retry cannot erase that failure.",
+      "frames": 883,
+      "from_frame": 2100,
+      "task": "cup",
+      "title": "The rim is in the way",
+      "when": "early"
+    }
+  ],
+  "sha256": "f5847ae0f4663e5cd8b7411bf1906b1b5e8d2f4c23b1137f9f8bbd1fa8a9f05d",
+  "size": [
+    1920,
+    1080
+  ],
+  "slate_frames": 100
+}

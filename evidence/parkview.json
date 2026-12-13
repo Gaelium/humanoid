@@ -1,0 +1,40 @@
+[
+  {
+    "file": ".local/clips/parkview-0000.mp4",
+    "final_state": "457f501269be84d19e01754a666ad024c663e139116868eb5d790dfbe47603fe",
+    "fps": 20,
+    "frames": 480,
+    "id": "parkview-0000-c349bd42",
+    "input_mode": "A",
+    "outcome": "pass",
+    "renderer": "NVIDIA GeForce RTX 4070 Laptop GPU/PCIe/SSE2",
+    "replay": false,
+    "seconds": 24.0,
+    "sha256": "6a7abd891ac76df2f17fe6a0f3fed63fc594a5b2464dd69c8f4a6f790eb7cb1d",
+    "slow": 1,
+    "source": "parkcup-0000-4acb6df0",
+    "task": "cup",
+    "trace": ".local/clips/parkview-0000.csv",
+    "trace_sha256": "ed859c6050c79c882bd7125ddaeaf35140f489b62113c1122373514dbe945a9f",
+    "version": "610378becca5c2bb797ffe3d56ad1b9147a8d11e"
+  },
+  {
+    "file": ".local/clips/parkview-0001.mp4",
+    "final_state": "19211047fec2aba1adbab0b71b196d8c4e695de22b50a16c9a807da14464c3db",
+    "fps": 20,
+    "frames": 489,
+    "id": "parkview-0001-c829b92e",
+    "input_mode": "A",
+    "outcome": "pass",
+    "renderer": "NVIDIA GeForce RTX 4070 Laptop GPU/PCIe/SSE2",
+    "replay": false,
+    "seconds": 24.45,
+    "sha256": "3df81e88d8ad33633e6b1affe6b9298ec63a406662df0954443d67381b74b71b",
+    "slow": 1,
+    "source": "parkrest-0003-5d939935",
+    "task": "spoon",
+    "trace": ".local/clips/parkview-0001.csv",
+    "trace_sha256": "70f4eb4cb7a5d94d9ff40c7c36ff53ec1bc959f562b9c2da5adebe89151629ce",
+    "version": "610378becca5c2bb797ffe3d56ad1b9147a8d11e"
+  }
+]
