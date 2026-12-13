@@ -1552,3 +1552,12 @@ counterfactuals. Use transfer gaps against new familiar draws. Include
 a task × condition heatmap and per-action uncertainty. Distinguish
 unknown pose from unseen geometry with known pose. Report action
 scores separately from longer sequences and autonomy.
+
+### Onboard range and execution
+
+Pair visibility, coordinate and motion gates on 75 development scenes.
+Report unseen surfaces separately from self-occlusion. State the
+left-to-right access bias, friction and shape priors, calibration
+noise and counterfactual robot-hidden rays. Compare the added camera
+mass in M, E and A. Review false positive grip indications before
+relying on strip-based recovery. Keep a separate transfer estimate.

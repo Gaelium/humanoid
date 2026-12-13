@@ -158,3 +158,183 @@ def bars(camera,image):
     plane=min(p for n,p in planes)
     keep=(x>plane-.105)&(x<plane-.040)&(y>-.16)&(y<.363)&(z>.47)&(z<1.21)
     return plane,clusters(cloud[keep])
+
+
+ROUND=("cup","mug","bowl","plate","palmbrush","rack","sink","shelf")
+LONG=("spoon","scrubber","block","bin","handoff")
+
+
+def stem(p):
+    xy=p[:,:2]
+    covariance=np.cov(xy.T)
+    _,vec=np.linalg.eigh(covariance)
+    x,y=vec[:,1]
+    angle=(atan2(y,x)+pi/2)%pi-pi/2
+    # The wide end is the bowl. Estimate the shaft axis on the narrow middle.
+    for _ in range(2):
+        local=xy@rot(angle)
+        lo,hi=np.percentile(local[:,0],[.35,99.65])
+        region=(local[:,0]>lo+.06*(hi-lo))&(local[:,0]<lo+.55*(hi-lo))
+        if region.sum()<15:
+            raise Unseen("stem")
+        q=local[region]
+        dy=np.polyfit(q[:,0]-q[:,0].mean(),q[:,1],1)[0]
+        angle+=atan2(dy,1.)
+    local=xy@rot(angle)
+    lo,hi=np.percentile(local[:,0],[.35,99.65])
+    a=(hi-lo)/.925
+    q=local[local[:,0]<lo+.55*(hi-lo),1]
+    left,right=np.percentile(q,[1,99])
+    width=(right-left)/.6
+    center=np.array([lo+.4*a,.5*(left+right)])@rot(angle).T
+    return center,(a,width,.005),angle
+
+
+def circular(k,p,table):
+    high=np.percentile(p[:,2],99.2)
+    rim=p[p[:,2]>high-.0045]
+    h=high-table-.0008
+    if k=="shelf":
+        rim=p[(p[:,2]<high-.005)&(p[:,2]>table+.013)]
+    elif k=="palmbrush":
+        rim=p[(p[:,2]>high-.027)&(p[:,2]<high-.006)]
+    xy,r,loss=fit_circle(rim)
+    if loss>.005:
+        raise Unseen("rim_residual")
+    theta=0.
+    if k in ("plate","bowl"):
+        # Outer radius and wall centerline height for a flared, 8 mm thick rim.
+        slope=atan2(r*(.16 if k=="plate" else .36),max(.006,h-.004))
+        r+=.004+.0015*sin(slope)
+        h-=.004*sin(slope)
+    if k in ("cup","sink","rack","mug"):
+        r+=.002
+    if k=="mug":
+        xy0=p[:,:2]-xy
+        handle=xy0[np.linalg.norm(xy0,axis=1)>r+.017]
+        if len(handle)>=12:
+            x,y=handle.mean(axis=0)
+            theta=(atan2(y,x)+pi/2)%pi-pi/2
+    if k=="palmbrush":
+        r+=.001
+    return xy,(2*r,2*r,h),theta
+
+
+def article(s):
+    k=s.task
+    nominal=np.array(layout.DIMS[k][:3])
+    candidates=[]
+    for p in pieces(s):
+        footprint=np.ptp(p[:,:2],axis=0)
+        if (footprint.max()>max(.315,1.55*nominal.max()) or
+            len(p)<24 or footprint.min()<.008 or np.ptp(p[:,2])<.001):
+            continue
+        high=np.percentile(p[:,2],99.2)
+        try:
+            if k=="spoon":
+                center,dims,theta=stem(p)
+            elif k in ROUND:
+                if footprint.max()>1.72*nominal[0] and k!="mug":
+                    continue
+                center,dims,theta=circular(k,p,s.table)
+            else:
+                center,size,theta=rectangle(p[p[:,2]>high-.005])
+                dims=(*size,high-s.table-.0012)
+        except Unseen:
+            continue
+        ratio=np.array(dims)/nominal
+        # Limit impossible object sizes. A size prior is weaker on a partially hidden jar.
+        low=[.75,.58,.54 if k=="shelf" else .68]
+        if np.any(ratio<low) or np.any(ratio>[1.49,1.46,1.16]):
+            continue
+        x,y=center
+        if not (.47<x<1.43 and -.31<y<.34 and abs(theta)<.77):
+            continue
+        # A familiar shape plus a broad instruction to work on the near half of the surface.
+        lateral=0. if k=="bin" else .1
+        rank=abs(y-lateral)+.42*(x-s.front)+.27*np.sum(np.abs(np.log(ratio)))
+        if k in ("cup","mug","palmbrush","rack","sink","shelf"):
+            # Avoid a distractor whose aspect does not fit the requested shape.
+            rank+=abs(np.log(ratio[0]*ratio[2]))*.35
+        candidates.append((rank,center,dims,theta,len(p)))
+    if not candidates:
+        raise Unseen("no_object")
+    candidates.sort(key=lambda x:x[0])
+    return candidates[0][1:],len(candidates)
+
+
+def handle(k,camera,image):
+    plane,candidates=bars(camera,image)
+    i=1 if k=="drawer" else 2
+    for p in candidates:
+        extents=np.ptp(p,axis=0)
+        if len(p)<40 or not (.083<extents[i]<.23 and .015<extents[3-i]<.048):
+            continue
+        lo,hi=np.percentile(p[:,i],[.5,99.5])
+        mid=.5*(lo+hi)
+        q=p[abs(p[:,i]-mid)<.04]
+        try:
+            center,r,loss=fit_circle(q[:,[0,3-i,i]])
+        except Unseen:
+            continue
+        if not .008<r<.019 or loss>.0025:
+            continue
+        length=hi-lo-2*r
+        y,z=(mid,center[1]) if i==1 else (center[1],mid)
+        dims=(2*r,length,2*r) if i==1 else (2*r,2*r,length)
+        return center[0],y,z,dims,plane,len(q)
+    raise Unseen("no_bar")
+
+
+def obstacles(s,xy):
+    # Fit other standing objects on the worktop, including the raised draining board.
+    x,y,z=s.cloud.T
+    floor=s.table+s.lip
+    good=(z>floor+.035)&(z<floor+.163)&(x>s.front+.025)&(x<s.back-.021)&(abs(y)<.39)
+    if s.lip:
+        good&=y<xy[1]-.18
+    out=[]
+    for p in clusters(s.cloud[good]):
+        lo,hi=np.percentile(p,[.5,99.5],axis=0)
+        if (.106<hi[2]-floor<.142 and np.all((.037<hi[:2]-lo[:2])&(hi[:2]-lo[:2]<.082))):
+            delta=.5*(lo[:2]+hi[:2])-xy
+            if np.linalg.norm(delta)>.072:
+                out.append([*delta,s.lip])
+    return out
+
+
+def estimate(k,camera,image):
+    """No simulator callbacks, per-scene metadata, generator seeds or instance labels."""
+    d=layout.nominal(k)
+    d.update(room_id="depth",item_id="category",mu=.50,material="assumed",neighbors=[],
+             shape="standard",skirt=0,layout="observed")
+    if k in layout.FURNITURE:
+        x,y,z,dims,plane,n=handle(k,camera,image)
+        front=x-.225
+        back=x+.46
+        theta=0.
+        report=dict(pixels=n,facade_m=plane,candidates=1)
+    else:
+        s=worktop(k,camera,image)
+        (xy,dims,theta,n),alternatives=article(s)
+        x,y=xy
+        z=s.table
+        front=s.front
+        back=s.back
+        d["neighbors"]=obstacles(s,xy)
+        d["clutter"]=len(d["neighbors"])
+        if s.lip:
+            d["lip"]=s.lip
+        if k=="shelf":
+            near=s.cloud
+            planes=peaks(near[(near[:,2]>z+.155)&(near[:,2]<z+.42),2])
+            if planes:
+                d["headroom"]=max(dims[2]+.001,planes[0][1]-z-.032)
+        report=dict(pixels=n,plane_pixels=s.deck_count,candidates=alternatives)
+    if not .43<z<1.33 or not .35<front<x-.095 or back<=x+.06:
+        raise Unseen("layout")
+    # Pick a stop in the measured chassis frame. No approach distance is supplied.
+    drive=float(np.clip(front-.333,.07,.53))
+    d.update(x=x-drive,y=y,z=z,yaw=theta,drive=drive,front=front-drive,wall=back-drive,
+             dims=[*dims,d["dims"][3]])
+    return d,report

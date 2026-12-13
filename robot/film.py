@@ -86,6 +86,8 @@ class Capture:
         if "resistance" in c:
             typ += f"    /    {c['resistance']:g} N"
         mode = {"M": "REFERENCE", "E": "CONTROL", "A": "AUTONOMY"}[c["mode"]]
+        if c.get("model")=="home_percept" and c["mode"]=="A":
+            mode="DEPTH-GUIDED"
         origin = "REPLAY" if self.replay else "LIVE RECORDING"
         draw.text((18, 10), typ, font=title, fill=WHITE)
         speed=f"1/{c['slow']}×" if c.get("slow",1)>1 else "1×"
@@ -125,12 +127,13 @@ class Capture:
             name="R2" if c["short_end"] else "R8"
             info+=f"   /   {name}   /   {c['focus_mm']} mm shell"
             status="Free fabric  /  Coupled motion  /  Known pose"
-        if c.get("model")=="home_transfer":
+        if c.get("model") in ("home_transfer","home_percept"):
             shape={"":"R8","ab":"R2","a":"R2 + R8"}.get(c.get("short_end",""),"pair")
             info+=f"    /    {shape}"
             if c.get("landing"):
                 info+="    /    "+("Wrist feedback" if c["landing"]=="wrist" else "Staged")
-            status="Empty hands  /  "+c["cell"].capitalize()+"  /  Known scene"
+            state="Depth estimate" if c["mode"]=="A" else "Known scene"
+            status="Empty hands  /  "+c["cell"].capitalize()+"  /  "+state
         if c.get("switch_view"):
             status=f"Rail and heel   /   {c['park_request']} N parked   /   8 kHz"
         elif "heel_gap" in c and c.get("rail"):

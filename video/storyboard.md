@@ -2556,3 +2556,9 @@ Use a common depth scale and mark all ground-truth label overlays as
 scoring only. Show which side loses part of the target and include a
 miss or the weakest observation. Carry one wall-mounted and one thin
 target through the subsequent execution test.
+
+G8b–c show the measured image at rest before the continuous action.
+Visually separate depth-guided and known-scene control. Include a
+pose estimate within tolerance that fails on contact if one occurs.
+Display contact warnings as observations during the unmodified motion.
+Show any failed grip at full speed before discussing recovery.

@@ -272,13 +272,17 @@ class Regulator:
             self.samples.append((t,reading,self.zero,self.sensor.force,command*1000.))
 
 
-def solve(c,row,capture=None):
-    if c["mode"] not in ("M","E"):
+def solve(c,row,capture=None,*,world=None):
+    if c["mode"] not in ("M","E") and not (c["mode"]=="A" and world is not None):
         raise ValueError("Home reference programs require a known scene")
     if c.get("sequence"):
         from .home_sequence import run
         return run(c,row,capture)
-    b,m,v,xml,plan=home_room.build(c)
+    if world is None:
+        b,m,v,xml,plan=home_room.build(c)
+    else:
+        plan=motion.make(c)
+        b,m,v,xml,plan=home_room.build(dict(c,room=world),plan)
     row["assets_sha256"]=digest(xml.encode())
     if not plan.check["feasible"]:
         row.update(outcome="fail",metrics={"program":plan.check},events=["reference"],
@@ -286,7 +290,14 @@ def solve(c,row,capture=None):
         return
     servo=instruments.loop(b,m,v,c)
     mon=Monitor(b,m,v,servo)
-    task=Task(mon,c["room"],plan)
+    task=Task(mon,c["room"] if world is None else world,plan)
+    touch=None
+    if world is not None:
+        # Score placement in the physical world. Track docking at the requested stop.
+        task.offset=c["room"]["drive"]
+        if c["mode"] in ("E","A"):
+            from .home_percept import ContactCheck
+            touch=ContactCheck(plan)
     metrics={"program":plan.check,"initial_sha256":state_hash(v)}
     guides=mon.center_recorder(metrics)
     frames=0
@@ -328,6 +339,8 @@ def solve(c,row,capture=None):
                        event_s={"solver":t},cause="simulation")
             return
         pairs=mon.sample(t,sample*dt,task.allowed)
+        if touch:
+            touch.sample(t,phase,closed,servo.sensor)
         values=task.sample(t,sample*dt,phase,closed,pairs)
         if capture and t+1e-7>=frames/capture.fps:
             if landing:
@@ -335,6 +348,8 @@ def solve(c,row,capture=None):
                 values["unloaded_N"]=landing.force
             film(capture,task,t,values,phase)
             frames+=1
+    if touch:
+        metrics["touch"]=touch.report()
     if band:
         metrics["band"]=band.audit()
     if pressure:

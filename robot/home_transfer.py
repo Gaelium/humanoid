@@ -32,7 +32,17 @@ def commands(c):
     if task not in FULL or c["mode"] not in ("M","E"):
         raise ValueError("Use a rigid action and a known scene")
     room=nominal(task) if c["cell"]=="nominal" else domain.conditions(c)
+    return plan_in_room(c,room)
+
+
+def plan_in_room(c,room):
+    """The reference search can also operate on an independently observed world model."""
+    task=c["task"]
+    if room["item"]!=task or task not in FULL:
+        raise ValueError("Requested item differs from scene")
     settings=domain.program(c,room)
+    if "camera_mount" in c:
+        settings.update(camera_mount=c["camera_mount"])
     settings.update(neutral=True,dt=c.get("dt",.00025),swing=c.get("swing",False))
     if "design" in c:
         settings.update(design=c["design"])
@@ -117,13 +127,19 @@ def solve(c,row,capture=None):
                    events=events,event_s={k:0. for k in events},cause="reference",outcome="fail")
         return
     home.solve(cmd,row,capture)
+    summarize(c,row,record)
+
+
+def summarize(c,row,record):
     m=row["metrics"]
     if c.get("compact") and "drift_mm" in m:
         small={k:m[k] for k in KEEP if k in m}
-        if c.get("cohort"):
+        if c.get("cohort") or c.get("camera_mount"):
             small.update({k:m[k] for k in ("delay_ms","frames_sent","frames_lost","longest_gap_ms",
                                            "encoder_rms","encoder_peak","limit_excess","hard_stop_excess",
                                            "static_mm","program") if k in m})
+        if "touch" in m:
+            small["touch"]=m["touch"]
         if "band" in m:
             small["band"]=m["band"]
         if "landing" in m:

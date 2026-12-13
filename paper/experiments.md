@@ -10101,3 +10101,58 @@ pixel count then lower median occlusion. Never provide renderer labels,
 noise parameters tied to an episode or hidden pixels to the estimator.
 Keep target and support estimates, commandability and actual execution
 as separate stages. No dynamic tuning on G7 starts.
+
+### G8b–c · From pixels to contact on the same robot
+
+Both center and right mounts show enough sampled surface in all
+75 static views. The right mount saves 265 g. Use it in all three
+motion modes. The 75 scenes used while developing the estimator are
+regression inputs. No tuning to G7. Repeat the locked G8 pipeline on
+separate unseen starts after debugging.
+
+Give the estimator a requested task category, calibrated camera and
+one uint16 depth frame only. Supply a broad forward work region and
+nominal category priors. Estimate support levels or cabinet facade,
+cluster higher returns, fit boxes, utensil axis, walls and handle
+sections. Select a stop relative to the observed front. Infer clutter
+from approximate standing cylinders. Assume standard proportions when
+unseen, nominal category mass and friction .50. No appearance model,
+camera localization across rooms, identification among arbitrary
+duplicates, real transparency or unseen obstruction guarantees.
+Calibrate from fixed synthetic intrinsics and extrinsics only. Use
+the supplied mounted sensor origin before any movement.
+
+In `eyefit` repeat all 75 right images and check their digests. In
+the initial base frame require ≤10 mm horizontal position error,
+≤5 mm support or opening center height error, ≤5 mm external width
+error (bar diameter for doors and drawers), ≤6 mm target height
+error for free objects. Also require ≤6° axis error modulo 180° on
+rectangular objects, utensil and bin. Measure apparent rotation of
+handled vessels separately. The circular grip test does not require
+identification of an occluded mug handle. These are development
+thresholds. Keep errors out of the controller. Include fits that miss
+these thresholds in the subsequent motion tests.
+
+In `sightmove` repeat the 75 same starts, first M and E with exact
+scene data, then A with the estimated scene. Start from identical
+models, masses, stow and initial-state hashes. Generate paths from
+the supplied or estimated scene before evaluating against state.
+Give E and A the same delayed sensor model, including wrist readings
+and binary contact strips. Require all previous task and load gates.
+Abstain if the target fit is unavailable, no reference fits limits
+or every selectable motion has predicted overlap. Count abstentions
+in the denominator. Record warnings if the gap on the last 120 ms
+before lift or pull has median below 2 mm, if both pads are sensed
+for under 90% of that period, or during less than 90% of carry.
+Track release separately. Warnings do not alter this motion. Compare
+to actual grasp and retention, including false assurances when touch
+comes from a different object. A closed-loop self-check and recovery
+remain separate deliverables. No autonomy qualification yet.
+
+Show per-task counts, pose and motion disagreement, the transition
+from nominal to varied, planning and control losses and gains, and
+contact, interference and motion errors. Select the first executable
+nominal depth transfer, first successful and failed depth-guided
+contact with varied geometry, first aperture or carry warning, first
+successful handoff, and first mismatch with E. Include paired E
+when executable. Preserve uncut originals and deduplicate starts.
