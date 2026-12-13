@@ -2087,3 +2087,17 @@ Use the [F43 panel view](../evidence/figures/stitch.svg)
 for the rejected command. The loose cut differs only
 in the presence of seam loads. Double the pitch detail
 in the drawing before introducing refinement results.
+
+F40g run three synchronized time traces from the closed
+door to the depth update. Show basket position relative
+to commanded stroke and plate displacement relative
+to the moving floor. Split the frame at the first
+sample with 1 mm difference. Preserve rolling-stop
+timestamps, friction assumptions and the original A
+observation. This sequence stops before grasp.
+
+For F40f, keep the original and tapered tab on the
+same scale at both mount extremes. Include the 0.64 and
+0.58 mm sensitivity points. Mark 100 µm at the drive,
+distinguish motion at the cover, and label any enlarged
+deformations explicitly.

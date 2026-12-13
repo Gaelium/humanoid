@@ -6,7 +6,7 @@ import mujoco as mj
 import numpy as np
 from .bridge import standby
 
-from . import appliance as app, dish, instruments
+from . import appliance as app, dish, instruments, rack_observation
 from .path import Path
 from .ledger import digest
 from .machine import Build,DESIGNS,vec
@@ -151,7 +151,7 @@ def build(c):
       <body name="dish" pos="{vec(xyz)}">
         <freejoint name="plate"/>
         <geom name="ceramic" type="cylinder" size="{r} {c['thickness']/2}" euler="1.5707963268 0 0"
-           mass="{c['mass']}" priority="3" condim="4" friction="{c['mu']} .002 .0001" rgba=".94 .73 .4 1"/>
+           mass="{c['mass']}" priority="3" {rack_observation.law(c)} friction="{c['mu']} .002 {rack_observation.resistance(c)}" rgba=".94 .73 .4 1"/>
       </body>""")
     m,v,xml=b.create()
     v.qpos[0]=app.BASE
@@ -162,6 +162,7 @@ def build(c):
 def solve(c,row,capture=None):
     b,m,v,xml,plan,duration,source,finish=build(c)
     row["assets_sha256"]=digest(xml.encode())
+    probe=rack_observation.Record(c,m,v,source) if "outbound" in c else None
     servo=instruments.loop(b,m,v,c,home=app.BASE)
     mon=Monitor(b,m,v,servo)
     center=c.get("inspect",False)
@@ -276,6 +277,9 @@ def solve(c,row,capture=None):
             break
         t=i*b.dt
         if pos+1<len(plan) and t+1e-7>=plan[pos+1].start:
+            if probe and active.name=="rackout":
+                probe.complete(t,states,mon.events,row)
+                return
             pos+=1
             active=plan[pos]
             tool=targets.get(active.name)
@@ -292,6 +296,8 @@ def solve(c,row,capture=None):
             from .rack import schedule
             observed["jaw_schedule"][name]=schedule(c,close,enter,active.release,
                                                     active.path.t[-3],active.start)
+        if probe:
+            probe.sample(i,t)
         if center and tool is not None and name not in checked and u>=active.path.duration-.24-1e-7:
             checked.add(name)
             if vision:
@@ -317,6 +323,8 @@ def solve(c,row,capture=None):
                 plan[pos+1:]=revised[pos+1:]
                 observed.update(reference_radius=size,correction_mm=delta*1000,
                                 center_error_mm=np.linalg.norm(plate.xpos[:2]-source[:2]-delta)*1000)
+                if probe:
+                    probe.finish(i,t,observed,states,mon.events,row)
         if t+1e-7>=servo.next:
             pose=active.pose(u)
             override=()

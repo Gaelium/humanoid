@@ -8418,3 +8418,70 @@ section. Document the minimum elastic modulus suggested
 by linear scaling at unchanged Poisson ratio. These
 hypotheses do not qualify any particular material,
 fastener, impact, layer orientation, fatigue or wet use.
+
+### F40g · 2026-12-13 UTC · isolate the plate state before transfer
+
+At E 139 with housing, the F40c state-based rack
+correction changes from −8.735 to −1.331 to +15.735 mm
+in X across 4, 8 and 16 kHz. The plate is about to be
+picked up. Test the complete motion from rest through
+the original observation at rack withdrawal. Freeze the trace at the original check time and let
+the last 240 ms of the rack stage run for exact final
+stage comparisons. Exit before the next transit. This is a truncated diagnostic
+and cannot earn a completed manipulation pass.
+
+Use E and A on 139 and 143, guard, all three rates,
+the original oscillating door and moving basket, full
+two-arm dynamics, and the same reference path.
+The original plate has higher contact priority and
+four-dimensional friction. Verify the active dimensions
+in the actual contacts. [MuJoCo contact model](https://mujoco.readthedocs.io/en/3.3.7/computation/index.html)
+separates torsion at dimension four and rolling at six.
+Repeat with dimension six and assumed rolling lengths
+0, 0.10 and 0.50 mm on the plate. Include a zero-input
+control to detect the combined change of adding
+directions and the solver's observed positive friction
+floor (0.010 mm on a stationary deck test).
+Use the existing tangential and torsional settings.
+The nonzero values are assumptions, not measurements.
+Use no supplemental rack, pin or grasp fixture.
+
+Decompose final X adjustment into rack translation
+error, plate position relative to its deck and the
+depth contribution. Keep observed and underlying plate
+pose separate on A. Record deck-relative speed and
+the tangential velocity estimate using cylinder radius
+and absolute angular velocity. Label the latter as
+a proxy when tilted. Record deck and rolling-stop
+contacts, active dimension and coefficient as available.
+Check the decomposition to 0.01 mm and require original
+XML, corrections and stage results against F40c at
+each matching rate under the four-dimensional law.
+Retain states at 50 ms intervals before 30 s and at
+10 ms through the end snapshot. Find the first sampled
+time the deck-relative locations differ by 1 mm or
+more and identify whether the rate pairs separate
+before or after basket motion. Retain the 1 mm
+criterion for the final underlying position across
+clocks. Report the range over laws without choosing
+rolling friction by which one helps the robot.
+Determine whether any change needs measured rolling
+or impact behavior on the user's rack before further
+optimization. No result here can change the F40a
+or F40c verdicts.
+
+### F40f refinement · 2026-12-13 UTC
+
+At 0.8 mm both brackets move >10% more at the drive
+than at 1.1 mm with the far load and screw restraints.
+Keep all original pairs and settings. Extend both
+solid meshes to 0.64 and 0.58 mm with the same
+element type, loading, tolerances and 60,000 node limit.
+Apply the two displacement change thresholds to both
+drive travel and the norm in the outer band on each
+load separately. Report any unresolved outputs, including
+sensitivity to the area selected by the fastener mask.
+Treat 2 GPa as an estimate. Test alternative load paths
+if the bracket would depend on rigid clamping. Archive
+compressed fields locally and preserve numeric responses,
+fingerprints and regeneration commands in Git.
