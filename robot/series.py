@@ -39,7 +39,9 @@ class Coupling:
 
 
 SPRINGS=dict(stiff=Coupling(40000.,40000.),linear=Coupling(15000.,15000.),
-             staged=Coupling(1500.,30000.),damped=Coupling(1500.,30000.,drag=64.))
+             staged=Coupling(1500.,30000.),damped=Coupling(1500.,30000.,drag=64.),
+             long=Coupling(1500.,30000.,dead=.0017),middle=Coupling(2400.,30000.,dead=.0015),
+             firm=Coupling(3000.,30000.))
 
 
 @dataclass(frozen=True)
@@ -52,8 +54,11 @@ class Spec:
     force:float=31.5
     opening:float|None=None
     face:float=0.
+    scale_um:int=100
 
     def __post_init__(self):
+        if self.scale_um not in (25,100):
+            raise ValueError("Unregistered slide encoder")
         if self.plant not in MOTORS or self.spring not in SPRINGS or not (
                 0.<self.kp<=100. and 0.<self.touch<=self.speed<=TARGET and 0.<self.force<=36.):
             raise ValueError("Invalid series actuator")
@@ -106,7 +111,8 @@ class Regulator:
 
     def request(self,force,left,right):
         s=self.s
-        q=(round(1.e4*left)+round(1.e4*right))*.00005
+        scale=1.e6/s.scale_um
+        q=(round(scale*left)+round(scale*right))*(.5/scale)
         u=max(-s.force,min(s.force,force))
         target=q+self.law.travel(u)+2*u*R**2/(EFFICIENCY*s.kp)
         rate=s.opening if s.opening and u>0. else s.speed

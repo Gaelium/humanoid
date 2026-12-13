@@ -582,6 +582,44 @@ class ForceTests(unittest.TestCase):
                     with self.assertRaises(ValueError):
                         Guided(dict(c,**conflict),s,n)
 
+    def test_delayed_pair_holds_previous_command(self):
+        import warp as wp
+        from robot.elastic import Drive,Rack,shaft,D
+        from robot.series import Spec,Regulator,R
+        from robot.bus_time import JawPoll
+        from scripts.jaw_slots import cases
+
+        @wp.kernel
+        def advance(rack:Drive,clock:int,dt:D):
+            i=wp.tid()
+            f=shaft(rack,i,clock,dt,D(.012),D(0.),D(-20.))
+
+        with wp.ScopedDevice("cpu"):
+            for k in (0,4,8):
+                c=dict(cases()[k],jaw_wire="three",jaw_tags="ab",design="packed155")
+                coords=np.array([[-.012,.09,0.],[.012,.09,0.],[-.012,-.09,0.],[.012,-.09,0.]])
+                rack=Rack(c,coords,np.zeros((4,3)),np.zeros(4))
+                d=rack.data
+                loops=[Regulator(Spec(**c["series"]),.012/R) for _ in range(2)]
+                sensors=[JawPoll("three",c["dt"],tag,{}) for tag in ("a","b")]
+                for i in range(12*d.every):
+                    state=d.state.numpy().copy()
+                    for j,(servo,sensor) in enumerate(zip(loops,sensors)):
+                        state[j,0]=1.2+((i%5)-2)*.008
+                        if i%(5*d.every)==0:
+                            servo.request(-20.,.012,.012)
+                        sensor.update(i,servo,state[j,0])
+                    d.state.assign(state)
+                    wp.launch(advance,2,inputs=[d,i,c["dt"]])
+                    np.testing.assert_allclose(d.state.numpy()[:,4],[s.command for s in loops],atol=1.e-10)
+                out={}
+                rack.score(out,[])
+                for s,r in zip(sensors,out["jaw_drive"]):
+                    for key,num in s.note.items():
+                        self.assertAlmostEqual(num,r["bus"][key],places=9)
+                rack.reset()
+                self.assertFalse(d.bus.numpy().any())
+
     def test_transmission_inertia_is_differential(self):
         import warp as wp
         from robot.guide import Guided

@@ -5548,3 +5548,44 @@ between clocks separately. Retain any disagreement at 4 kHz,
 require both finer rates within bounds before transferring
 the clock. Single-thread serial response is a numerical
 cross-check only. Keep throughput claims for parallel cloth.
+
+### F36k · 2026-12-13 UTC · light force at the spring transition
+
+F36j on CPU disagrees on nine light-load seats. At 48 kHz
+slot A M1 gives 4.617 N in MuJoCo and 3.401 N in Warp at
+2.3 N requested. Both read and write counters match. A slide
+held below 2.85 mm rounds down to 2.8 mm on the 100 µm
+sensor while a position just above it rounds to 2.9 mm.
+At 30 N/mm on the stop, the separating reaction at rest is
+4.5 N. Compare observed count changes with motion, and
+separate a stiffer second stage from sensor resolution.
+
+On the same 155 mm hand retain the weak 1.5 N/mm spring to
+1.1 mm as the control. Try extending that stage to 1.7 mm,
+using 2.4 N/mm to 1.5 mm, and 3.0 N/mm to 1.1 mm.
+Keep 30 N/mm above each knee, total drag, play and control
+gain. Keep the measured coordinate separate from the shaft
+count. Cross 100 and 25 µm counts. The finer reading is an
+idealized alternate sensor with unpriced mounting and accuracy.
+At 8 kHz under the shared clock use both read slots, motors
+and forces, 64 measured comparisons with native and Warp on
+CPU. Each uses the staged-law inverse appropriate for the
+tested spring. Check the eight original dynamics and flags
+after removing the new seat summaries. Preserve the F36j
+agreement gates. Log during the 1.10–1.30 s settled window,
+including slide position, quantized reading, deflection,
+motion past the knee and reaction extrema.
+
+The candidate must meet the paired agreement gates, all
+drive limits and mean reaction within 20% at 2.3 N, 10% at
+20 N, in both solvers and both slots. The elastic stroke at
+36 N must fit 2.90 mm with no rate term, leaving at least
+0.10 mm to the stop. Take the coarser sensor where it passes,
+then the smallest worst relative error, then shortest 36 N
+travel. No selection if any gate remains open. At 48 kHz
+test the chosen mechanism and control at nominal gap and at
+±0.025 and ±0.05 mm stop shifts per side. Keep the absolute
+encoder origin. Report all counterexamples. If none passes
+the initial screen, investigate the worst error and force
+phase before proposing a new comparison. Do not suppress
+either curve or use physical units to imply a bench test.

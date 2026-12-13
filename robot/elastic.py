@@ -37,6 +37,7 @@ class Drive:
     play:D
     drag:D
     gain:D
+    scale:D
     force:D
     slew:wp.vec3d
     state:wp.array2d(dtype=D)
@@ -72,8 +73,8 @@ def shaft(d:Drive,i:int,step:int,dt:D,q:D,v:D,request:D):
     hi=d.stiffness[1]
     depth=d.stiffness[2]
     if step%(5*d.every)==0:
-        # 0.1 mm slide scales, same position at the two equalized racks.
-        measured=wp.rint(q*D(10000.))/D(10000.)
+        # The two equalized racks share a position in this reduced model.
+        measured=wp.rint(q*d.scale)/d.scale
         u=wp.clamp(request,-d.force,d.force)
         target=measured+TWO*u*RADIUS*RADIUS/(EFF*d.gain)
         if u!=ZERO:
@@ -215,6 +216,7 @@ class Rack:
             d.play=law.play
             d.drag=law.drag
             d.gain=spec.kp
+            d.scale=1.e6/spec.scale_um
             d.force=spec.force
             d.slew=wp.vec3d(spec.speed,spec.opening or spec.speed,spec.touch)
             axes=np.stack((np.cos(yaw[::2]),np.sin(yaw[::2]),np.zeros(count)),axis=1)

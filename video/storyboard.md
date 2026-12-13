@@ -1087,3 +1087,11 @@ jaw slot at the same real time. Label the shared 750 µs
 write instant, previous held PWM and the 5 ms target. Use
 a schematic cross-section with status labeled simulation.
 Separate jaw clock timing from the wrist timing study.
+
+### F36k · light-load response
+
+Plot actual reaction against requested force for each read
+slot, with the measured slide register and distance past the
+secondary spring's knee. Add a close-up of the near-2.85 mm
+transition at the stop. Identify CPU Warp and CPU MuJoCo
+separately. Mark the alternate sensor as an assumption.
