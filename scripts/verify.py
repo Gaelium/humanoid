@@ -51,6 +51,12 @@ def verify(media=False, tracked=False):
             assert included(ROOT/name)
         from scripts.optical_cost import tables as readout_prices
         assert included(ROOT/"hardware/readout.md") and readout_prices() in (ROOT/"hardware/readout.md").read_text()
+    shield=ROOT/"hardware/cad/relief.json"
+    if shield.exists() and included(shield):
+        from hardware.cad import relief_check
+        for name in relief_check.check(local=media)["sha256"]:
+            assert included(ROOT/name)
+        assert (ROOT/"robot/relief_data.py").read_text()==relief_check.source()
     strip=ROOT/"hardware/cad/strip.json"
     if strip.exists() and included(strip):
         from hardware.cad.strip_audit import check as check_strip
@@ -475,6 +481,13 @@ def verify(media=False, tracked=False):
         assert view["pdf_sha256"]==kit["files"][0]["sha256"]
         assert view["pixels"]==1200**2 and 0<view["changed_class"]<=view["changed"]<=view["pixels"]
         assert 0<view["max_change"]<=255 and view["renderer"]=="pdftoppm version 22.02.0"
+    if (root/"waitfilm.json").exists() and included(root/"waitfilm.json"):
+        from scripts import drum_report,drop_cut
+        observed=completed(drum_report.INPUTS)
+        cut=json.loads(drop_cut.END.read_text())
+        drop_cut.check(cut,observed,media)
+        check_table("drumload",drum_report.results(observed))
+        assert included(root/"drumload.md") and (root/"drumload.md").read_text()==drum_report.report(observed,cut)
     if (root/"stackmotor.json").exists() and included(root/"stackmotor.json"):
         from scripts import stack_records
         shots=completed(stack_records.INPUTS)

@@ -1360,3 +1360,19 @@ old motion and housing as separate controls. State the
 bracket thickness and measured or assumed stiffness
 with each clearance result. Report the same 36 N drive
 with two possible load locations and two support models.
+
+### F35h · final area can hide a grip failure
+
+[Matched transfers from free drops](../evidence/drumload.md)
+preserve all 101 pre-approach speed readings per paired
+start. Seven of eight powered cases clear the gates,
+with one of two starts surviving both discretizations
+and both slide-friction assumptions. Start 5 at 5 mm
+has projected area >99.98% under either loss model,
+yet lift displacement crosses 12 mm. The 10 mm and
+5 mm settings change pressure order and timestep too.
+Report them as sensitivity, keep physical friction open
+and separate deformation of an anchored patch from
+finger-relative tangential motion in F35i. The three
+filmed repeats reproduce full metric maps and state
+digests. Exclude those repeats from performance counts.

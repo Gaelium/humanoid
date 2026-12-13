@@ -2215,3 +2215,30 @@ Normal and soft room 68.219 and 88.219 GB, free
 evidence 0.387 GB and Git 0.128 GB. No cleanup.
 Reserve 0.320 GB per CAD build and 2.051 GB per
 non-capture accelerated batch, run sequentially.
+
+## 2026-12-13 UTC · F35h free-drop transfer
+
+[Powered comparison](evidence/drumload.md) and
+[67.4 s guided control cut](evidence/waitfilm.json).
+One of two starts clears both meshes and slide loss
+models. Seven of eight powered runs pass. Retain the
+12.100 mm miss. All three recorded state digests and
+full measurement maps match. F35i registers a separate
+material-motion probe and the general 64 mm tip on
+these starts. F40e repeats the cold CAD fit. F40f
+refines load estimates. F40g and F40h now have
+frozen inputs for rack rolling and active covers.
+The 72 return cycles include partition and mass
+controls. Preserve F40b–d and the garment queue.
+
+37,666 indexed attempts. Thirteen drop tests plus
+29 different shield, plate, fit and solver checks
+passed. Actual and peak 11.858 GB, projected 14.409 GB,
+normal and soft room 68.142 and 88.142 GB, free
+303.388 GB. .local 10.843 GB, .venv 0.456 GB,
+evidence 0.393 GB and Git 0.130 GB. No cleanup.
+The first resized cut stays local as a rejected output.
+Thermal guard recorded 1.4 s wait on drumload.
+Resume interrupted workers from their pinned sources.
+Reserve 2.051 GB for each sequential GPU comparison,
+0.280 GB per structural solve and 0.053 GB for shieldrack.

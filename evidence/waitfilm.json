@@ -1,0 +1,122 @@
+{
+  "file": ".local/free-drop.mp4",
+  "clips": [
+    {
+      "file": ".local/clips/waitfilm-0000.mp4",
+      "fps": 20,
+      "frames": 316,
+      "id": "waitfilm-0000-3f56b985",
+      "renderer": "NVIDIA GeForce RTX 4070 Laptop GPU/PCIe/SSE2",
+      "replay": false,
+      "seconds": 15.8,
+      "sha256": "2add439a078ad1e8ecd6d3a2399eed08481d2788b9e77a83107a1e73e02e1177",
+      "slow": 1,
+      "trace": ".local/clips/waitfilm-0000.csv",
+      "trace_sha256": "903fa988ab572c1c42a01ddd7155b7d11d577e602d3a618d89f7e60582688d5a",
+      "cut_s": [
+        5.0,
+        20.8
+      ],
+      "outcome": "fail",
+      "flags": [
+        "slide"
+      ],
+      "source": "spreadwait-0002-5d26dc08",
+      "state_equal": true,
+      "metrics_equal": true,
+      "solver_equal": false,
+      "start": 5,
+      "mesh_mm": 10,
+      "lift_shift_mm": 14.159369,
+      "projection": 0.999864,
+      "gain_pp": 42.080646,
+      "retreat_mm": 121.039007
+    },
+    {
+      "file": ".local/clips/waitfilm-0001.mp4",
+      "fps": 20,
+      "frames": 316,
+      "id": "waitfilm-0001-d89b7485",
+      "renderer": "NVIDIA GeForce RTX 4070 Laptop GPU/PCIe/SSE2",
+      "replay": false,
+      "seconds": 15.8,
+      "sha256": "4d68c5f28ed90a9b773a841f8f0b0c13e82d86b00f311efa6093e80463a0ae34",
+      "slow": 1,
+      "trace": ".local/clips/waitfilm-0001.csv",
+      "trace_sha256": "be715452515adcc2e2b9a354ec868a2c4e87b297795eaa27b4143e8cfab4d08d",
+      "cut_s": [
+        25.8,
+        41.6
+      ],
+      "outcome": "pass",
+      "flags": [],
+      "source": "spreadwait-0003-a0296e48",
+      "state_equal": true,
+      "metrics_equal": true,
+      "solver_equal": false,
+      "start": 1,
+      "mesh_mm": 10,
+      "lift_shift_mm": 9.880581,
+      "projection": 0.999939,
+      "gain_pp": 42.11785,
+      "retreat_mm": 121.081273
+    },
+    {
+      "file": ".local/clips/waitfilm-0002.mp4",
+      "fps": 20,
+      "frames": 316,
+      "id": "waitfilm-0002-8c361dea",
+      "renderer": "NVIDIA GeForce RTX 4070 Laptop GPU/PCIe/SSE2",
+      "replay": false,
+      "seconds": 15.8,
+      "sha256": "6f5790745885b58e9807fa554618322915973f51fe065759aad1ddd39399f0d7",
+      "slow": 1,
+      "trace": ".local/clips/waitfilm-0002.csv",
+      "trace_sha256": "8fddb888139b7686e939a47e2d2592c1fbef7e9bede66effe1fa6b1be1f372c8",
+      "cut_s": [
+        46.6,
+        62.4
+      ],
+      "outcome": "pass",
+      "flags": [],
+      "source": "spreadwait-0007-a91401a9",
+      "state_equal": true,
+      "metrics_equal": true,
+      "solver_equal": false,
+      "start": 1,
+      "mesh_mm": 5,
+      "lift_shift_mm": 5.571839,
+      "projection": 0.999938,
+      "gain_pp": 43.948739,
+      "retreat_mm": 121.012422
+    }
+  ],
+  "frames": 1348,
+  "fps": 20,
+  "seconds": 67.4,
+  "size": [
+    1280,
+    816
+  ],
+  "card_s": 5,
+  "cards": [
+    [
+      "A flat finish hides grip movement",
+      "Start 5. Two pairs of locked cylinders approach after a free drop. The cloth moves 14.16 mm relative to one hand during lift, above the 12 mm limit."
+    ],
+    [
+      "A second free drop",
+      "Start 1. The same 240 × 320 mm sheet lands in a different shape. Watch the hem spread and the forces fall to zero after release."
+    ],
+    [
+      "A finer sheet and a faster solver clock",
+      "Start 1 again. Halve mesh pitch and timestep. This pass repeats the outcome, while the measured lift displacement changes."
+    ]
+  ],
+  "end": [
+    "One start passed at both settings",
+    "The guided hands use known wrist trajectories. Separate tests with motor-driven jaws passed seven of eight attempts. Start 5 still depends on contact assumptions.",
+    "Unbroken table   /   Small cotton proxy   /   No physical test"
+  ],
+  "sha256": "20af5d22504bff2158dc3856fee17814b09c0e9951d43ec8930184ce0dc6f1f2"
+}

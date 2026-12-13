@@ -1348,3 +1348,16 @@ and [figure](figures/plateguard.svg). Rebuild using the
 [seam probes](threadloads.csv) and [command checks](hemlift.csv).
 [Implementation](../robot/stitches.py) and
 [report](../scripts/stitch_report.py). CPU checks only.
+
+### F35h · locked cylinders, paired drops and recorded controls
+
+[Analysis and attempt links](drumload.md) ·
+[powered table](drumload.csv) · [paired chart](figures/drumload.svg)
+· [footage hashes and cut list](waitfilm.json).
+Seven of eight scored motor cases, one interrupted.
+All three guided recordings match original states
+and events. The independent F35i lift sensor comparison
+and F40g–h rack protocols have frozen inputs. F40e
+[CAD record](../hardware/cad/relief.json) preserves
+the tapered stem, all nine poses, mass properties and
+the local STEP digest. Stiffness evaluation continues.

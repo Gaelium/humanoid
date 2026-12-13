@@ -2114,3 +2114,19 @@ closest encounter during unload. Outline both boxes,
 identify which determines the minimum, distinguish
 2 mm margin loss from measured contact, and leave the
 final door-closing attempt on the timeline.
+
+### F35h · recorded sequence
+
+[67.4 s edit list](../evidence/waitfilm.json) and
+[comparison](../evidence/drumload.md) for local
+`.local/free-drop.mp4`. First take from 5.0–20.8 s,
+second 25.8–41.6 s, third 46.6–62.4 s. Keep the
+opening lift miss visible. Call out 14.16 mm above
+the lift limit despite final coverage. Display both
+10 and 5 mm pitches, projected area and the pickup
+check. All three clips show guided fingers. State
+the powered result separately on the final card.
+The cut contains all 948 original frames plus 400
+card frames. The first encode was resized by FFmpeg
+at 808 px height and rejected. The second uses native
+1,280 × 816 with a 96 px measurement strip.

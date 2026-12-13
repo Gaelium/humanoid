@@ -944,3 +944,18 @@ without the seam. The 1.4 s return fails before motion.
 Only the 2.0 s request is eligible for a dynamics test.
 [Cut assumptions](garments.md) stay separate from
 whole-garment or mixed-pile handling.
+
+### F35h · conditional specialist grip after a free drop
+
+[Locked cylinders](../evidence/drumload.md) retain
+the original pair of independently moving powered hands
+on the uninterrupted surface. Changing from the guided
+model to the motor can move lift displacement in either
+direction. At start 5 it moves from 14.16 to 5.74–7.02 mm
+on the coarse sheet and from 15.53 to 11.82–12.10 mm
+on the finer one. A 0.28 mm model difference crosses
+the 12 mm threshold even with full force retention.
+Keep the cylinders as a baseline. First measure where
+the patch moves relative to each finger in F35i and
+test the original shared stepped contact on these
+same drops. No new hardware selection or furniture.

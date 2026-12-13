@@ -572,3 +572,14 @@ eight M unload pairs, three of eight E and three of
 eight A. Loading passes all eight in each mode. All
 are assisted. No credit for direct dishwasher pickup,
 other racks or objects, unrestricted homes or a wash.
+
+### Free-drop pickup and spread · F35h
+
+[Two drops on the unbroken surface](../evidence/drumload.md)
+with four locked cylinders and known wrist paths. M
+passes 7/8, one of two starts across the complete matrix.
+Early contact 0 N, continuous force through carry, all
+released. One 12.100 mm lift shift against 12 mm.
+E and A on the driven assembly, single-layer selection,
+post-spread fold, stacking and tool transfer are open.
+Three independent guided recordings are repeat evidence.
