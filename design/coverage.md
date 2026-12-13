@@ -274,3 +274,22 @@ eight per mode. Earlier departure gave 8/8 in M, 8/8 in E
 and 8/8 in A, plus 8/8 at half step in M. Prepared disc
 and guided station. Transfer, exposure and release only.
 Cleaning, varied homes and handheld implements stay open.
+
+### F35b · 2026-12-13 UTC
+
+[Unassisted spread](../evidence/intrusion.md) with known
+drops and guided hands. All 16 failed at least one gate.
+One numerical stop. The final roller failed only the input
+settle check. Preserve both drop conditions. The fixed
+accumulator let the first four repeats reproduce all scores.
+No claim for flat-to-folded execution on the same article.
+
+### F38g · 2026-12-13 UTC
+
+[Transport comparison](../evidence/wire.md) passed 88/88
+known-state starts including four controls. The original
+delayed comparison covers prepared stand motions for the
+stick vacuum and Swiffer, and a prepared counter. Wrist
+and jaw reads use separate slots. Keep the 14 selected
+results for F38h. Physical encoder freshness, independent
+motor mismatch and real voltage latency remain open.

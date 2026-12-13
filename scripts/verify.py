@@ -301,6 +301,17 @@ def verify(media=False, tracked=False):
     if (root/"valve.csv").exists() and included(root/"valve.csv"):
         from scripts.valve_report import results,INPUTS
         check_table("valve",results(completed(INPUTS)))
+    if (root/"transfer.csv").exists() and included(root/"transfer.csv"):
+        from scripts.transfer_report import results,INPUTS
+        check_table("transfer",results(completed(INPUTS)))
+    if (root/"wire.csv").exists() and included(root/"wire.csv"):
+        from scripts.wire_report import results,INPUTS
+        check_table("wire",results(completed(INPUTS)))
+    if (root/"intrusion.csv").exists() and included(root/"intrusion.csv"):
+        from scripts.intrusion_report import results,INPUTS
+        rows,hits=results(completed(INPUTS))
+        check_table("intrusion",rows)
+        check_table("intrusion_tips",hits)
     if (root/"cotton.csv").exists() and included(root/"cotton.csv"):
         from scripts.cotton_report import results,paired,INPUTS
         data=completed(INPUTS)

@@ -1267,3 +1267,33 @@ Diagnose excessive speed separately from nonfinite values.
 normal and 91.034 GB soft space remaining. Drive free 306.43 GB.
 .local 8.277 GB, .venv 0.456 GB, evidence 0.145 GB and Git
 0.070 GB. No cleanup. Next patch audit reserves 2.051 GB.
+
+## M35b and M38g · 2026-12-13 UTC
+
+[Full contact audit](evidence/intrusion.md). No passes in
+16 loose spreads. The independent calculation confirmed
+7/7 first entries, several invisible at the pressure sites.
+The 5 mm roller on drop one failed only the input speed
+gate. The other fine roller drifted 12.804 mm even with
+99.98% final coverage. Verified the edge plot and the
+earlier spreadfilm 1 setup at 8.20 s. New signed films,
+a velocity stop check, a 1 s longer wait and fully rounded
+ends are registered. Continue the common material check
+and held-marker transfer on the RTX. The contact runs
+averaged 96.5% GPU utilization with a 69 °C peak.
+
+[Transport clocks](evidence/wire.md) passed 88/88 including
+four exact controls. All 132 new F38e tool starts passed.
+Verify delayed commands on all other motions. F38e unload
+143 exceeds the 10 mm drift limit. Diagnose plate travel,
+projection and sensitivity before attributing it to vision.
+Two more F38e unloads pending. Resumed the interrupted CPU
+batches and preserved pending records. The new comparison
+does not validate electrical timing.
+
+22,854 indexed attempts. 263 CPU and 26 isolated tests plus
+the later four spread checks passed. Actual and peak 9.037 GB,
+projected 11.191 GB. 70.963 GB normal and 90.963 GB soft room.
+Drive free 306.35 GB. .local 8.383 GB, .venv 0.456 GB,
+evidence 0.151 GB and Git 0.030 GB. No manual cleanup.
+Next four CUDA films reserve 2.211 GB.

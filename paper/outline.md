@@ -767,3 +767,34 @@ wet recontact, transmission validation and independently
 timed feedback as live risks. Do not count the same two
 scenes as different homes or identify cleaning from
 exposure.
+
+### F35b · penetration between pressure sites
+
+All four original signed spreads reproduced their sampled
+positions and scores. Refit every two steps kept the same
+position digests. One stale search flag cleared. In three
+of the four originals a first fingertip entry occurred on a
+triangle whose pressure samples lay entirely outside the
+finger. Independent bounds confirmed all seven observed
+first crossings over the [16 starts](../evidence/intrusion.md).
+The orders and grids reverse which finger crosses. Both
+denser roller pickups fail drift at order four. The fine
+order-two roller on one drop passes every gate except the
+input speed. Exclude no failures. Test a later checkpoint,
+retaining the same motion, and repeat with rounded ends.
+The depth bracket is a numerical property of the recovered
+triangle. Six digits in the report imply no metrology claim.
+
+### F38g · time to exchange feedback
+
+In [88 assisted trials](../evidence/wire.md) every command
+met the modeled task and drive gates. Four zero-delay
+controls matched all earlier scores. Under the three-bus
+schedule the peak change of grip drift on 14 matched M
+trials was below 0.009 mm. The estimated turn reserve is
+0.0629 N m and the jaw drive reaches its 79% software cap.
+The six-motor wrist schedule budgets wire time from individual
+reads, without assuming synchronous feedback. Fresh encoders
+at the commanded rates and electrical integrity remain
+bench questions. Delay comparison on the remaining 226
+motions and 80 refined M starts is in progress.

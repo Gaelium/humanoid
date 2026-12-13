@@ -143,3 +143,17 @@ including the local timing check with both motor buses.
 Recheck if a wand or sponge adds inertia or prevents using
 this approach. A software cap cannot prove usable motor
 speed, current margin or thermal duty.
+
+### Wire timing for the next build model
+
+Use [three independent serial buses](../evidence/wire.md)
+as a trial configuration with a local timer. Give each
+six-motor wrist 2 ms from start of polls to applied command
+every 5 ms. Group two jaw motors separately at 1 ms. A reads
+at zero, B at 250 µs and both apply at 750 µs. Use measured
+turnaround and sensor latency before specifying the actual
+bridge. The modeled margin in the vacuum turn is only
+0.0629 N m. The jaw regulator reaches 79% even on passing
+motions. Test response, heat, cable length, stale reads,
+brownout behavior and clock jitter on the loaded hand before
+free operation. No UART or device was opened for these tests.

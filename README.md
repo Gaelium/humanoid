@@ -11,11 +11,13 @@ See the [household roadmap](design/roadmap.md), [requirements](design/coverage.m
 [evidence index](evidence/index.md) and [storyboard](video/storyboard.md).
 
 **Current hand** — A [two-stage elastic coupling](design/transmission.md)
-links the motor and paired slides. [Loaded motions](evidence/series.md)
-exposed late switch release and step-sensitive wet contact. Finer rigid
-tests and independent [ordinary-surface cloth tests](design/gripper.md)
-continue. The current hardware estimate omits the new hub and sensors.
-Mechanical qualification, cost and compatibility with real tools remain open.
+links the motor and paired slides. The 155 mm hand retains
+a broad heel and a narrower fingertip for comparison. See
+[staged pickup](evidence/inset.md), [cloth contact](evidence/intrusion.md),
+[drive timing](evidence/wire.md) and [assisted rinse](evidence/valve.md).
+The latest cloth runs still show significant drift and contact sensitivity.
+The cost estimate omits the new spring hub and sensors. Mechanical
+qualification and compatibility with real tools remain open.
 
 ## Local setup
 

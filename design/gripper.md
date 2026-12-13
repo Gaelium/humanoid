@@ -418,3 +418,24 @@ use inscribed facets and dynamics use the ball sweep.
 F36h separately corrects the region tested near the inside
 step. Prior [placement](../evidence/inset.md) counts remain
 as measured with the old check.
+
+### F35b · measuring the cap
+
+In [16 trials](../evidence/intrusion.md) the 44 mm R8 and
+the two locked drums first entered near an axial end. All
+seven traced first incursions in completed simulations were
+independently confirmed. The pressure grid alone can miss
+an entire event. Preserve the eroded solid and actual loaded
+sample tests on every new shape. Use the straight engagement
+length, lifting drift and pressure as separate criteria.
+The fine drum on drop one passed the grip gates but its
+input was moving at 2 s. Keep a fixed free-settling extension
+as a separate comparison before attributing its advantage
+to a drum. Qualify the staged drive separately.
+
+The 5 mm drop-five drum result is a warning for scoring.
+It had 99.98% coverage and zero final force, while pickup
+motion reached 12.804 mm and failed. The monitored 90th
+percentile follows nearby material in the hand frame during
+lift. Compare against actual force-bearing patches before
+interpreting that displacement as interface slip.

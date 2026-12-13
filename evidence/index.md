@@ -811,3 +811,29 @@ The original peaks occurred at 31.455 and 31.275 s.
 Both 55.15 s NVIDIA renders match the dynamics of case 158
 on the isolated CPU solver. Keep the clip ending in failure
 even though the dish reaches its tray.
+
+### F35b · 2026-12-13 UTC
+
+[Spreading and end caps](intrusion.md), [16 starts](intrusion.csv),
+[60 tip observations](intrusion_tips.csv), [figure](figures/intrusion.svg).
+Rebuild via `python -m scripts.intrusion_report`. Case
+faceaudit-0001, tip 2, face 6 gives the edge in the inset.
+The figure shows the last two triangle vertices joined by
+a segment. Face labels count unique triangle and tip pairs.
+[Earlier spread recording](spreadfilm.json) spreadfilm-0001-b733ead5
+at 8.20 s illustrates the original setup with 2.12 and 2.81 N
+displayed. Different summation and trajectory. It cannot show
+the exact 8.207146 s entry. Signed recordings registered in
+[facefilm](../scenes/facefilm.json).
+
+### F38g · 2026-12-13 UTC
+
+[Bus clocks](wire.md), [88 starts](wire.csv) and
+[comparison](figures/wire.svg) from `python -m scripts.wire_report`.
+The four unchanged controls include counter case 98 from
+[drivetools](configs/drivetools.json). That 132-trial
+batch belongs to F38e. Count only the matched originals for
+this comparison. The closest selected wrist margin is
+wiretime-0048-0843eef2 at 24.707 s. A dedicated render of
+the delayed wrist remains open. Do not substitute the
+[earlier wrist](wristfilm.json) as evidence of latency.

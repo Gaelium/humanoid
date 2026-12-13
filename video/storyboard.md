@@ -1059,3 +1059,23 @@ cloth speed through the added second and draw the old
 0.05 m/s limit. Compare the same finger, mesh and starting
 shape. Use full runs to score. Do not reclassify the
 earlier starts after a delayed pass.
+
+### F35b · verified graphic
+
+Use the [pressure and edge plot](../evidence/figures/intrusion.svg)
+on the first R8 entry. The outer two circles on the edge
+are quadrature sites. The green peak locates the independent
+bound. Cut to both denser roller trials and show 12.17 and
+13.94 mm against 12 mm. Leave the speed and input guards
+visible on cases 12, 13 and 15. Earlier spreadfilm 1 at 8.20 s
+is for setup only. Signed originals pending.
+
+### F38g · measured phases
+
+Use the [comparison](../evidence/figures/wire.svg) for the
+timing hypothesis. Six wrist read slots last 250 µs each.
+All wrist outputs update at 2 ms. Draw the smaller jaw
+sequence below it. Both 200 Hz wrist commands and 1 kHz jaw
+commands are held. Quote 14/14 on the three-bus M test,
+then show the 0.0629 N m reserve and the need for loaded
+timing checks. A UART trace remains a missing physical shot.
