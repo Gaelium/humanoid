@@ -16,6 +16,9 @@ def trial(tip,mm,ratio=60,task="sock"):
 
 if __name__=="__main__":
     save("socklink",defaults(),[trial(tip,4) for tip in ("","ab")])
+    from scripts.challenges import store
+    store("sockpair",dict(runtime="accelerated",common=defaults(),replaces="socklink",
+                          cases=[trial(tip,4) for tip in ("","ab")]))
     save("socklocal",defaults(),[trial(tip,2) for tip in ("","ab")])
     save("sockclock",defaults(),[trial("ab",2,30)])
     save("towelink",defaults(),[trial(tip,4,task="towel") for tip in ("","ab")])

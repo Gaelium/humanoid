@@ -9914,3 +9914,9 @@ and the robot tests have different materials, motion and controls.
   inferences for >10% changes. Show peak and sustained lift, not
   just touch. Use measured CPU/GPU times with checks and host stepping
   included. Do not treat the speed as a standalone solver benchmark.
+
+The first `socklink` initialization stopped at the planar contact
+kernel. Its area-density ratio was a NumPy scalar. Convert the same
+ratio to a Python float and retain the interruption. `sockpair` is the
+registered successor with identical inputs. A full 60-step cloth and
+one-step rigid CPU exchange then completed without a solver event.

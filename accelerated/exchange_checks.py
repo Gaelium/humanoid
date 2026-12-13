@@ -38,6 +38,7 @@ class ActionReaction(unittest.TestCase):
             for h in (4,2):
                 piece,g,x,_=model.textile(z,h)
                 a=link.parameters(dict(defaults(),**trial("ab",h)),piece,g)
+                self.assertIs(type(a["density"]),float)
                 self.assertAlmostEqual(g.area*a["density"],piece.mass)
                 np.testing.assert_allclose(np.ptp(x[:,0]),piece.size[0],atol=1.e-10)
                 self.assertLess(np.max(abs(g.strain(x))),1.e-10)

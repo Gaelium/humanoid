@@ -47,7 +47,7 @@ def parameters(c,piece,g):
     if sub%c["refit"] or abs(sub/dt-round(sub/dt))>1.e-6:
         raise ValueError("Need exact cloth steps per rigid exchange and per search refresh")
     return dict(c,task="pinch",dt=dt/sub,radius=.5*piece.thickness,
-                density=piece.mass/g.area,ramp_s=.01)
+                density=float(piece.mass/g.area),ramp_s=.01)
 
 
 def run(c,z,p,info,piece,g,x,origin,meter,row):
