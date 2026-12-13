@@ -12,7 +12,7 @@ from robot.run import exact_case
 from scripts.challenges import store
 from scripts.cloth_report import groups
 
-INPUTS={"homefilm":"homeexec","trayfilm":"kitchen trayclear traytip"}
+INPUTS={"homefilm":"homeexec","trayfilm":"kitchen trayclear traytip","routefilm":"roomroute"}
 
 
 def selected(name,g):
@@ -23,6 +23,11 @@ def selected(name,g):
         return z
     if name=="trayfilm":
         return [g[k][i] for i in (2,0) for k in ("kitchen","trayclear","traytip")]
+    if name=="routefilm":
+        # First paired executable block and cupboard recoveries, first shelf conflict.
+        z=g["roomroute"]
+        assert [z[i]["initial"]["task"] for i in (22,34,36)]==["block","cupboard","shelf"]
+        return [z[i+j] for i in (22,34,36) for j in (0,60)]
     raise ValueError(name)
 
 
@@ -41,7 +46,7 @@ def inspect(name,g,media=False,write=False):
         else:
             item=json.loads(directory.read_text())[i]
         m=r["metrics"]
-        t=m["duration_s"] if "actions" in m else m["program"]["time_s"]
+        t=m["duration_s"] if "actions" in m else m["time_s"] if "time_s" in m else m["program"]["time_s"]
         n=math.ceil(20*t-1e-6)
         assert item["id"]==r["id"] and item["fps"]==20 and not item["replay"]
         assert item["frames"]==n==perf["samples"] and item["seconds"]==n/20.

@@ -9668,3 +9668,12 @@ capability before considering a permanent switch. Reconfirm with
 the original tool tasks, free fabric and the physical bench before
 freezing a hand. The 15 tasks × 2 nominal modes and 60 development
 M cases are paired regressions. Preserve all failures.
+
+### G4a recording selection
+
+In `routefilm` record both reference programs from the first
+paired executable block recovery (22), the first paired executable
+cupboard recovery (34) and the first shelf obstruction (36).
+Use 20 Hz offscreen cameras and the unchanged CPU solver. Require
+exact scene, event, metric and final-state matches. No clips for
+failed preflight requests with no dynamics.

@@ -2414,3 +2414,9 @@ Match a spoon pickup and the first lost or persistent general grasp
 against the R8 control. Label the changing CAD mass and simulated
 rigid contact. Retain the entire approach, closing motion and
 release including any falling, sliding or residual contact.
+
+### G4a recorded pairs
+
+Show block 22, cupboard 34 and shelf 36, each before and after
+the route change. The fixed shelf opening and new tip event
+remain in the cut. Keep all six originals local.

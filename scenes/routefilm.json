@@ -1,0 +1,89 @@
+{
+  "common": {},
+  "cases": [
+    {
+      "seed": 610420,
+      "mode": "M",
+      "compact": true,
+      "design": "outboard155",
+      "low_return": true,
+      "model": "home_transfer",
+      "repark": true,
+      "summary": true,
+      "swing": true,
+      "routes": false,
+      "task": "block",
+      "cell": "room"
+    },
+    {
+      "seed": 610420,
+      "mode": "M",
+      "compact": true,
+      "design": "outboard155",
+      "low_return": true,
+      "model": "home_transfer",
+      "repark": true,
+      "summary": true,
+      "swing": true,
+      "routes": true,
+      "task": "block",
+      "cell": "room"
+    },
+    {
+      "seed": 610420,
+      "mode": "M",
+      "compact": true,
+      "design": "outboard155",
+      "low_return": true,
+      "model": "home_transfer",
+      "repark": true,
+      "summary": true,
+      "swing": true,
+      "routes": false,
+      "task": "cupboard",
+      "cell": "room"
+    },
+    {
+      "seed": 610420,
+      "mode": "M",
+      "compact": true,
+      "design": "outboard155",
+      "low_return": true,
+      "model": "home_transfer",
+      "repark": true,
+      "summary": true,
+      "swing": true,
+      "routes": true,
+      "task": "cupboard",
+      "cell": "room"
+    },
+    {
+      "seed": 610420,
+      "mode": "M",
+      "compact": true,
+      "design": "outboard155",
+      "low_return": true,
+      "model": "home_transfer",
+      "repark": true,
+      "summary": true,
+      "swing": true,
+      "routes": false,
+      "task": "shelf",
+      "cell": "same"
+    },
+    {
+      "seed": 610420,
+      "mode": "M",
+      "compact": true,
+      "design": "outboard155",
+      "low_return": true,
+      "model": "home_transfer",
+      "repark": true,
+      "summary": true,
+      "swing": true,
+      "routes": true,
+      "task": "shelf",
+      "cell": "same"
+    }
+  ]
+}
