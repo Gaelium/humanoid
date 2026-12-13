@@ -1819,3 +1819,12 @@ on drop 1 passes both. Annotate pressure disagreement.
 F39v uses [the same physical stop](../evidence/figures/pinpair.svg)
 and F39w [the section drawing](../evidence/figures/end64.svg).
 No physical prototype or completed garment claim.
+
+### F26f · what does a 14 mm miss look like?
+
+Diagram an unlabeled 3 × 4 marker grid, distinguish two
+driven corners and ten free markers. Plot unshifted
+errors by row with mean offset, amplitude and residual
+covariance contributions. Disclose the cropped ±200 ms
+diagnostic in a separate frame. No source tracks or
+point-by-point replay of the physical recording.

@@ -7578,3 +7578,46 @@ qualification. For F35e capture original guided #2, #3
 and #7 in that order, illustrating the other drop miss,
 the shared success and its resolution repeat. Verify
 outcome, state digest and event agreement independently.
+
+### F26f · 2026-12-13 UTC · diagnose motion error without changing material
+
+After F26e the selected 2 mm point bound clears the startup
+guards but the mean RMS error increases on matched completions
+by 0.003891 mm. Keep this negative result. Use the existing
+five-second training prefix only, without changing supports,
+trajectory, timing, solver, initial reconstruction, material,
+observer points or 0.5 s exclusion. There is no further fit
+to the material. Audit residuals at setting 3 across all
+four F26e grids, the other three 33 × 49 48 kHz settings,
+and one CPU repeat of setting 3 at 17 × 25 24 kHz. Use
+the original gates. Compare with uninstrumented F26e values
+including all failed returns. Allow CPU and GPU floating
+differences and disclose them. Never add measured tracks
+to version control or public recordings.
+
+Subtract the same translation and yaw of the initial
+marker field used in the rigid baseline. Express both
+motions in the moving horizontal support frame, parallel,
+perpendicular and up. Preserve all ten free markers, and
+all 541 scored timestamps. For each point and axis split
+mean squared error into squared difference of means,
+squared difference of standard deviations and twice
+the product of standard deviations less twice covariance.
+The last term can reflect timing or shape errors. Require
+closure to the original MSE within 0.0001 mm². Report
+unshifted errors and the three row totals in all cases.
+Check chord lengths between neighboring measured markers
+against the nominal grid rest distances at frame zero
+and later. Chords cannot give the full membrane strain.
+
+As a diagnostic only, compare centered motion in the
+common 493-frame interior after shifting prediction by
+integer offsets from −24 to +24 frames (±200 ms). Keep
+the scoring window fixed on the measurements. Compare
+the best centered error with the unshifted value on the
+same window. A positive shift means sampling a later
+prediction. This cannot repair the score. Label a term
+dominant only if it exceeds half the original squared
+error and keeps that classification on all four grids.
+Use the split to choose a separate physical test. Do
+not train on another motion during this diagnosis.

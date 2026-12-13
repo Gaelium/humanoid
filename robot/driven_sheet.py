@@ -174,6 +174,9 @@ def solve(c,row,capture=None):
         elif not {"clock","solver"}.intersection(events):
             stats,extra=score(values,pred)
             m.update(stats)
+            if c.get("decompose"):
+                from .marker_error import analyze
+                m.update(residual=analyze(values,pred,c["size"],stats["rmse_mm"]))
             events.extend(extra)
         row.update(metrics=m,performance=perf,events=events,
                    outcome="fail" if events else "pass",cause="simulation" if events else "none")
