@@ -6,6 +6,7 @@ supplies a finite Cartesian wrist response. Positive shaft motion opens the hand
 import numpy as np
 import warp as wp
 
+from . import shaft_drag
 from .rack import EFFICIENCY, RATED, STALL, TARGET, TRAVEL, NO_LOAD
 from .series import LIMIT, CTRL, ENC, R, MOTORS, SPRINGS, Spec
 from .pin_law import CENTER,DAMPING,PITCH,Pin
@@ -79,6 +80,8 @@ class Drive:
     use_nominal:int
     soft_slide:int
     soft_rotor:int
+    passive:int
+    curve:wp.array(dtype=wp.vec2)
     play:D
     drag:D
     gain:D
@@ -202,6 +205,24 @@ def brake(v:float,step:float,damping:float,loss:float):
 
 
 @wp.func
+def damped(y:float,step:float,curve:wp.array(dtype=wp.vec2)):
+    # For each segment invert s + step*F(s) exactly, holding F above the final knot.
+    target=wp.abs(y)
+    force=curve[6][1]
+    speed=wp.max(0.,target-step*force)
+    for i in range(6):
+        lo=curve[i]
+        hi=curve[i+1]
+        a=lo[0]+step*lo[1]
+        b=hi[0]+step*hi[1]
+        if target>=a and target<=b:
+            f=(target-a)/(b-a)
+            speed=lo[0]+f*(hi[0]-lo[0])
+            force=lo[1]+f*(hi[1]-lo[1])
+    return wp.copysign(speed,y),force
+
+
+@wp.func
 def paired(d:Drive,pair:int,dt:float,mass:float,palm_v:float,
            rate:float,avg:wp.vec3,net:wp.vec3,opposed:float):
     # Equal rack travel with finite rail drag. 120 g floating carrier.
@@ -214,6 +235,13 @@ def paired(d:Drive,pair:int,dt:float,mass:float,palm_v:float,
         v=.5*rate
         drag=.90*(opposed+(mass*decay-18.)*v)
         opening=(v+(dt/mass)*(opposed-wp.clamp(drag,-.28,.28)))/(1.+18.*dt/mass)
+    if d.passive!=0:
+        opening,resist=damped(opening,dt/(mass+18.*dt),d.curve)
+        watts=TWO*D(wp.abs(opening))*D(resist)
+        d.measure[pair,14]=wp.max(d.measure[pair,14],D(resist))
+        d.measure[pair,15]=wp.max(d.measure[pair,15],watts)
+        d.measure[pair,16]+=watts*D(dt)
+        d.measure[pair,17]+=D(wp.abs(opening))*D(dt)/(D(6.283185307179586)*RADIUS)
     d.measure[pair,13]=wp.max(d.measure[pair,13],D(wp.abs(opening)))
     return common,opening
 
@@ -304,7 +332,10 @@ class Rack:
             self.initial[:,2]=q
             self.initial[:,3]=np.rint(q/(R*ENC))
         d.state=wp.array(self.initial,dtype=D)
-        d.measure=wp.zeros((count,len(LABELS)),dtype=D)
+        curve=shaft_drag.table(c)
+        d.passive=int(len(curve)>1)
+        d.curve=wp.array(curve.astype(np.float32),dtype=wp.vec2)
+        d.measure=wp.zeros((count,len(LABELS)+d.passive*len(shaft_drag.NAMES)),dtype=D)
 
     def reset(self):
         self.data.state.assign(self.initial)
@@ -317,7 +348,13 @@ class Rack:
         values=self.data.measure.numpy().copy()
         values[:,4]=np.sqrt(values[:,4]/np.maximum(1.e-12,values[:,10]))
         values[:,[0,1,7,8,9,12,13]]*=1000.
-        readings=[dict(zip(LABELS,r,strict=True)) for r in values]
+        readings=[dict(zip(LABELS,r[:len(LABELS)],strict=True)) for r in values]
+        if self.data.passive:
+            dampers=[shaft_drag.reading(r[len(LABELS):],a["slider_mm_s"])
+                     for r,a in zip(values,readings,strict=True)]
+            m.update(output_drag=dampers)
+            if any(a["peak_rpm"]>50. for a in dampers):
+                events.append("damper_speed")
         if self.wire:
             for out,stats,phase in zip(readings,self.data.bus.numpy(),self.phases,strict=True):
                 out["bus"]=dict(read_us=phase[0],apply_us=phase[1],reads=int(stats[1]),

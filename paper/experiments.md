@@ -9193,3 +9193,44 @@ number of strict passes, number clear of all penetration
 flags, worst lift motion and lower peak shaft speed,
 in that order. Retain all failures, and show width and
 compliance separately in the comparison.
+
+### F43e · 2026-12-13 UTC · passive output drag during unloading
+
+Use F43c cases 8–11, with a 48 mm inset, a 6 mm approach
+height, the 64 mm step, unchanged M1 drive and open table.
+Keep both garments, both layer conditions and both hard and
+regularized slide friction. Compare no added drag and two
+bidirectional damper curves for each, 24 complete trajectories.
+Reproduce the four original hard-friction cases under the new
+code. Preserve all contact and seam limits and the complete
+return. No fabric constraint, sensors, actuation cap or higher
+grip friction. The first four judge any implementation shift.
+
+Apply the [catalog drag model](../hardware/drag.md) at the
+10 mm output pinion, independent of the motor and upstream
+compliance. Interpolate opposing force against the new
+velocity inside the dissipative step. Use nonnegative,
+monotone piecewise linear forces, continuous through zero.
+At 20 rpm verify 1.0 N per slide for 201 and 1.5 N for
+301. Test both directions including zero and saturation,
+moment balance, positive dissipated work and numerical
+agreement with a separate scalar solve to 0.000001 m/s.
+Preserve the original hard and regularized updates with
+zero damping. Mass, coupling and sealing are unchanged
+assumptions. Report peak damper torque, power, work,
+revolutions and speed on both jaws. Above 50 rpm is out of
+model. Do not cap physical velocity. Count overspeed.
+
+Require all previous local acquisition, dwell, separation,
+seam, numerical, travel and release checks. Compare individual
+profiles with and without the added resistance at identical
+settings. Record new failures even if the overspeed disappears.
+Inspect drive and slide 40 mm/s limits separately. A candidate
+must remove both loose-layer misses at both friction laws
+and introduce no new failure on either connected garment to
+advance. If both advance, try the lower torque first. Require
+repeat at 96 kHz, lower and upper torque, and across available
+contact and sewn controls before considering any installation.
+If neither advances, isolate release timing and contact geometry
+without raising the allowable speed. Plot both layers, slide
+and drive peaks and extra tracking error.

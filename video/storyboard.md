@@ -2264,3 +2264,10 @@ a magnified triangle at the 64 mm edge. Overlay the
 the matching heel, support and rounded-end changes
 using both free drops. Keep all simulated failure
 labels visible through withdrawal.
+
+F43e plan · At two seconds into acquisition overlay the
+40 mm/s line and separate motor from slide. Compare the two
+open-layer garment starts with the same reference and added
+output drag. Quantify loads and total dissipated work. Do not
+show the hypothetical part as installed. Keep the sewn garment,
+lower layer and full release in the score.
