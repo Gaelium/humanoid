@@ -2653,3 +2653,12 @@ Pair the arm swap at the cupboard with the unchanged two-handed
 bin hardware. Show the [depth and panel sections](../evidence/figures/sides.svg)
 before explaining the mug veto. No movement in the vetoed case.
 Keep the failed actions in the denominator.
+
+### G3d · Leave the lower garments on the table
+
+Show a still of the three initial articles and label color by
+material. Hold the same full-machine and cuff close-up views for
+first numerically eligible R2 and R8 runs. Mark any extra force on
+the cloth or bottom towel. Show lift through release and settling.
+A retained edge only counts for the acquisition test. Omit no
+negative outcomes from the chart, even when footage is unavailable.

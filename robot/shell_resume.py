@@ -60,7 +60,7 @@ def buffers(s):
     # Every exchange refits both trees at substep zero. Origins, bounds, candidate
     # lists and the per-step force and wrench accumulators are rebuilt from x.
     return dict(x=s.x,v=s.v,clock=s.clock,high=s.high,plane=load.slip,plane_high=load.high,
-                cloth=contact.slip,cloth_high=contact.high,finger=hand.memory,finger_high=hand.high)
+                cloth=contact.slip,peers=contact.peers,cloth_high=contact.high,finger=hand.memory,finger_high=hand.high)
 
 
 SCALARS=("width slip second other_lift other_drag indent strain peak high_force iterations "

@@ -92,7 +92,7 @@ def rounded_sum(v:wp.vec3):
 def couple(x:wp.array(dtype=wp.vec3d),v:wp.array(dtype=wp.vec3),f:wp.array(dtype=wp.vec3l),
            points:wp.array(dtype=wp.vec3i),weights:wp.array(dtype=wp.vec3),area:wp.array(dtype=float),
            packet:wp.array2d(dtype=wp.vec3d),shape:wp.array(dtype=int),time:float,dt:float,
-           law:wp.vec4,mu:float,history:wp.array2d(dtype=wp.vec3),
+           law:wp.vec4,mu:float,materials:wp.array(dtype=wp.vec3),history:wp.array2d(dtype=wp.vec3),
            out:wp.array2d(dtype=wp.vec3d),high:wp.array(dtype=float),fault:wp.array(dtype=float)):
     i,k=wp.tid()
     tri=points[i]
@@ -104,12 +104,19 @@ def couple(x:wp.array(dtype=wp.vec3d),v:wp.array(dtype=wp.vec3),f:wp.array(dtype
     slip=wp.vec3()
     if wp.length_sq(p)<.071*.071:
         d,u=shape_distance(local_point(packet,k,p,time),shape[k])
-        if d<law[0]:
+        radius=law[0]
+        rho=law[1]
+        target=True
+        if materials.shape[0]>1:
+            radius=materials[a][0]
+            rho=materials[a][1]
+            target=materials[a][2]==0.
+        if d<radius:
             n=to_world(packet,k,u)
             n=wp.normalize(n+time*wp.cross(wp.vec3(packet[k,5]),n))
             speed=wp.vec3(packet[k,4])+wp.cross(wp.vec3(packet[k,5]),p)
             relative=w[0]*v[a]+w[1]*v[b]+w[2]*v[c]-speed
-            load,h=friction(n,relative,law[0]-d,law[1]*area[i],law[2]*area[i],law[3],mu,dt,history[i,k])
+            load,h=friction(n,relative,radius-d,rho*area[i],law[2]*area[i],law[3],mu,dt,history[i,k])
             slip=h
             reduction.add(f,a,w[0]*load,fault)
             if w[1]>0.:
@@ -120,8 +127,13 @@ def couple(x:wp.array(dtype=wp.vec3d),v:wp.array(dtype=wp.vec3),f:wp.array(dtype
             fn=wp.max(0.,wp.dot(n,load))
             wp.atomic_add(out,k,0,rounded_sum(-load))
             wp.atomic_add(out,k,1,rounded_sum(-wp.cross(p,load)))
-            wp.atomic_add(out,k,2,rounded_sum(wp.vec3(fn,0.,0.)))
-            wp.atomic_max(high,1,law[0]-d)
+            contact=wp.vec3(fn,0.,0.)
+            if not target:
+                contact=wp.vec3(0.,fn,0.)
+            wp.atomic_add(out,k,2,rounded_sum(contact))
+            wp.atomic_max(high,1,radius-d)
+            if d<0.:
+                high[3]=1.
             wp.atomic_max(high,2,fn/area[i])
     history[i,k]=slip
 
@@ -148,8 +160,9 @@ class Exchange(Operator):
         self.output=wp.zeros((n,3),dtype=wp.vec3d)
         self.shape=wp.array(arm.profile,dtype=int)
         self.memory=wp.zeros((len(ids),n),dtype=wp.vec3)
-        self.high=wp.zeros(3,dtype=float)
+        self.high=wp.zeros(4,dtype=float)
         self.normal=np.zeros(n)
+        self.other=np.zeros(n)
         self.reset(s)
 
     def reset(self,s):
@@ -157,6 +170,7 @@ class Exchange(Operator):
             field.zero_()
         self.pose.assign(self.arm.packet)
         self.normal.fill(0.)
+        self.other.fill(0.)
         self.max_force=self.max_torque=self.max_angle=self.max_step=0.
 
     def before(self,s,i):
@@ -166,7 +180,7 @@ class Exchange(Operator):
         wp.launch(check_faces,(len(s.faces),self.arm.n),inputs=[
             s.x,s.faces,self.pose,self.shape,t,self.high])
         wp.launch(couple,(len(self.ids),self.arm.n),inputs=[
-            s.x,s.v,s.force,self.ids,self.weights,self.area,self.pose,self.shape,t,s.dt,self.law,self.mu,
+            s.x,s.v,s.force,self.ids,self.weights,self.area,self.pose,self.shape,t,s.dt,self.law,self.mu,s.material,
             self.memory,self.output,self.high,s.high])
 
     def step(self,s,replay=None):
@@ -186,14 +200,15 @@ class Exchange(Operator):
         self.max_force=max(self.max_force,np.linalg.norm(load[:,0],axis=1).max())
         self.max_torque=max(self.max_torque,np.linalg.norm(load[:,1],axis=1).max())
         self.normal[:]=result[:,2,0]
+        self.other[:]=result[:,2,1]
         self.arm.apply(load)
         return True
 
     def score(self,s,m,events):
-        entered,indent,stress=self.high.numpy()
+        entered,indent,stress,inside=self.high.numpy()
         if entered:
             events.append("face_into_hand")
-        if indent>self.radius:
+        if indent>self.radius or inside:
             events.append("finger_penetration")
         if self.max_angle>.01 or self.max_step>.0005:
             events.append("coupling_step")

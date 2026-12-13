@@ -1587,3 +1587,11 @@ no near side retained identical trajectories. Include the conservative
 veto and both undetected panels. Distinguish 20 ms command latency
 from the absence of readout latency in G8c and G8d. The G8e control
 adds the intended 20 ms delay to hand and landing readings.
+
+### G3d · Identity of the lifted textile
+
+Compare the two current ends at two resolutions on one stack of
+three independent dissimilar shapes. Report the change from isolated
+pickup, top contact versus force on the other layers, induced motion,
+arm load, mesh sensitivity and any numerical flags. The simulated
+materials require the passive tests before hardware selection.

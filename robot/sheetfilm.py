@@ -209,9 +209,20 @@ class Studio:
         mesh=self.world.sheet
         cloth=[]
         layers=self.world.c.get("layers",1)
-        for j,group in enumerate(np.split(mesh.triangles,layers)):
-            color=TEXTILE if j+1==layers else (.75,.23,.17)
-            cloth.append(triangles(x,group,color,mesh.vertices))
+        if "strata" in self.world.c:
+            # The independent articles have different shapes and triangle counts.
+            bound=np.cumsum([n for n,_,_ in self.world.c["strata"]])
+            colors=[(.62,.21,.12),(.16,.30,.73),TEXTILE]
+            owners=np.searchsorted(bound,mesh.triangles,side="right")
+            if not np.all(owners==owners[:,0:1]) or len(bound)!=len(colors):
+                raise ValueError("Invalid layered rendering groups")
+            for j,color in enumerate(colors):
+                group=mesh.triangles[owners[:,0]==j]
+                cloth.append(triangles(x,group,color,mesh.vertices))
+        else:
+            for j,group in enumerate(np.split(mesh.triangles,layers)):
+                color=TEXTILE if j+1==layers else (.75,.23,.17)
+                cloth.append(triangles(x,group,color,mesh.vertices))
         data=np.concatenate([*self.fixed,*bodies,*cloth])
         if not np.isfinite(data).all():
             raise RuntimeError("Non-finite display geometry")

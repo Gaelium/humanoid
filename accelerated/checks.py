@@ -10,6 +10,7 @@ from accelerated.pin_checks import Port as PinTransfer
 from accelerated.rest_checks import CurveCheck
 from accelerated.garment_checks import GarmentCheck
 from accelerated.exchange_checks import ActionReaction
+from accelerated.layer_checks import Layers
 
 
 class RailIsolation(unittest.TestCase):

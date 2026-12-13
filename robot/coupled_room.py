@@ -1,5 +1,6 @@
 """Project G3 free textile programs onto an external force interface in world axes."""
 import math
+from dataclasses import dataclass
 import numpy as np
 import mujoco as mj
 
@@ -19,14 +20,20 @@ def rigid(z,p):
     return b,m,v,xml
 
 
-def pattern(piece,focus):
+def pattern(piece,focus,window=None):
     # Match the full G3b outline. Only the material grid is rounded up,
     # then it is mapped back onto the original, unsmoothed dimensions.
     L,W=piece.size
     n,m=math.ceil(L/.004),math.ceil(W/.004)
     whole=(.004*n,.004*m)
-    g=contact_sheet(dict(size=whole,mesh=(1+n,1+m),center=(-.5*whole[0]+.001,0.),
-                         focus_mm=focus,window_mm=(38,45 if piece.kind=="sock" else 135)))
+    contact=(-.5*whole[0]+.001,0.)
+    if window is not None:
+        # Project the same world-space cuff pinch into each material chart.
+        co,si=math.cos(piece.yaw),math.sin(piece.yaw)
+        dx,dy=np.subtract(window,piece.center)
+        contact=((co*dx+si*dy)*whole[0]/L,(co*dy-si*dx)*whole[1]/W)
+    g=contact_sheet(dict(size=whole,mesh=(1+n,1+m),center=contact,
+                         focus_mm=focus,window_mm=(38,45 if window is not None or piece.kind=="sock" else 135)))
     pts=g.vertices.copy()
     x,y,_=pts.T
     x*=L/whole[0]
@@ -52,6 +59,46 @@ def textile(z,focus):
     # Shell stays in world orientation with a local origin for precision.
     origin=np.array([piece.center[0]+d["drive"],piece.center[1],d["z"]])
     return piece,g,start,origin
+
+
+@dataclass
+class Stack:
+    mass:float
+    thickness:float
+    height:float
+    layers:list
+    strata:list
+
+
+def pile(z,focus):
+    d=z["room"]
+    parts=room.pieces(d)
+    if [a.kind for a in parts]!=["towel","cloth","sock"]:
+        raise ValueError("Expected three independent patterns")
+    aim=room.touch(d,z["grasp"],z["compression"])[z["grasp"][0]][:2]
+    sheets=[pattern(a,focus,aim) for a in parts]
+    vertices=[]
+    faces=[]
+    poses=[]
+    strata=[]
+    offset=0
+    for j,(a,g) in enumerate(zip(parts,sheets,strict=True)):
+        # Parallel disjoint rest charts preserve in-plane derivatives. There
+        # are no hinges or triangles connecting separate laundry articles.
+        vertices.append(g.vertices+[0.,0.,j*.25])
+        faces.append(g.triangles+offset)
+        offset+=len(g.vertices)
+        co,si=math.cos(a.yaw),math.sin(a.yaw)
+        x=g.vertices@np.array([[co,si,0.],[-si,co,0.],[0.,0.,1.]])
+        x[:,:2]+=np.subtract(a.center,parts[-1].center)
+        x[:,2]=a.height+.5*a.thickness+.00035
+        poses.append(x)
+        strata.append((len(g.vertices),.5*a.thickness,float(a.mass/g.area)))
+    joined=Sheet(np.vstack(vertices),np.vstack(faces))
+    origin=np.array([parts[-1].center[0]+d["drive"],parts[-1].center[1],d["z"]])
+    stack=Stack(sum(a.mass for a in parts),max(a.thickness for a in parts),parts[-1].height,
+                [a.__dict__.copy() for a in parts],strata)
+    return stack,joined,np.vstack(poses),origin,sheets
 
 
 class Interface:

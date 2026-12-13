@@ -33,7 +33,7 @@ def friction(normal:wp.vec3,relative:wp.vec3,indent:float,mass:float,kn:float,
 @wp.kernel
 def planar(clock:wp.array(dtype=int),dt:float,ramp:float,angle:float,g:float,
            x:wp.array(dtype=wp.vec3d),v:wp.array(dtype=wp.vec3),mass:wp.array(dtype=float),
-           load:wp.array(dtype=wp.vec3),force:wp.array(dtype=Any),
+           load:wp.array(dtype=wp.vec3),force:wp.array(dtype=Any),mat:wp.array(dtype=wp.vec3),stiffness:float,
            radius:float,kn_m:float,zeta:float,mu:float,slip:wp.array(dtype=wp.vec3),result:wp.array(dtype=float),fault:wp.array(dtype=float)):
     i=wp.tid()
     a=wp.min(1.,float(clock[0]+1)*dt/ramp)
@@ -41,12 +41,19 @@ def planar(clock:wp.array(dtype=int),dt:float,ramp:float,angle:float,g:float,
     weight=mass[i]*g*wp.vec3(wp.sin(alpha),0.,-wp.cos(alpha))
     f=reduction.read(force,i)+weight+a*a*(3.-2.*a)*load[i]
     if radius>0.:
-        d=radius-float(x[i][2])
+        height=radius
+        k=kn_m
+        if mat.shape[0]>1:
+            height=mat[i][0]
+            k=stiffness/mat[i][1]
+        d=height-float(x[i][2])
         if d>0.:
-            touch,history=friction(wp.vec3(0.,0.,1.),v[i],d,mass[i],kn_m*mass[i],zeta,mu,dt,slip[i])
+            touch,history=friction(wp.vec3(0.,0.,1.),v[i],d,mass[i],k*mass[i],zeta,mu,dt,slip[i])
             f+=touch
             slip[i]=history
             wp.atomic_max(result,0,d)
+            if mat.shape[0]>1:
+                wp.atomic_max(result,2,d-height)
             wp.atomic_max(result,1,wp.length(touch))
         else:
             slip[i]=wp.vec3()
@@ -65,7 +72,7 @@ class Load(Operator):
             forces=c["load"]*self.weights[:,None]*axis
         self.load=wp.array(forces,dtype=wp.vec3)
         self.slip=wp.zeros_like(self.load)
-        self.high=wp.zeros(2,dtype=float)
+        self.high=wp.zeros(3,dtype=float)
 
     def reset(self,shell):
         self.slip.zero_()
@@ -74,14 +81,14 @@ class Load(Operator):
     def before(self,s,i):
         c=self.c
         wp.launch(planar,len(self.load),inputs=[s.clock,s.dt,c["ramp_s"],self.angle,
-             0. if c["task"]=="pull" else 9.81,s.x,s.v,s.mass,self.load,s.force,
+             0. if c["task"]=="pull" else 9.81,s.x,s.v,s.mass,self.load,s.force,s.material,c["stiffness"],
              c["radius"] if c["task"] in ("tilt","pinch") else 0.,c["stiffness"]/c["density"],
              c["damping"],c["friction"],self.slip,self.high,s.high])
 
     def score(self,s,m,events):
         hi=self.high.numpy()
         m.update(peak_point_N=hi[1],plane_indent_mm=1000*hi[0])
-        if hi[0]>self.c["radius"]+.0005:
+        if hi[0]>self.c["radius"]+.0005 or hi[2]>.0005:
             events.append("support_penetration")
         if self.c["task"]=="tilt" and not hi[1]:
             events.append("no_contact")

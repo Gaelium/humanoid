@@ -76,8 +76,13 @@ class Gallery:
         world.boxes=[]
         self.renderer=Studio(recorder,world)
         self.parts=model_parts(task.mon.m)
-        self.sock=task.z["task"]=="sock"
+        self.sock=task.z["task"] in ("sock","pile")
         self.aim=task.origin+[-.5*task.z["room"]["dims"][0]+.016,0.,.045]
+        if task.z["task"]=="pile":
+            from .laundry_room import pieces
+            cuff=pieces(task.z["room"])[-1]
+            u=-.5*cuff.size[0]+.016
+            self.aim=task.origin+[u*np.cos(cuff.yaw),u*np.sin(cuff.yaw),.05]
 
     def show(self,t,phase,stats):
         v=self.task.mon.v

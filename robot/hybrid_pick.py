@@ -16,8 +16,8 @@ from .weave import device,timing
 
 
 class Witness(trial.Pickup):
-    def __init__(self,mon,z,p,g,x,origin,hand):
-        super().__init__(mon,z,p,[g],x+origin)
+    def __init__(self,mon,z,p,g,x,origin,hand,facets=None):
+        super().__init__(mon,z,p,facets if facets is not None else [g],x+origin)
         self.hand=hand
         self.allowed=set()
         self.origin=origin
@@ -26,6 +26,9 @@ class Witness(trial.Pickup):
 
     def loads(self,pairs):
         self.forces[0]=self.hand.normal
+        if len(self.facets)>1:
+            self.forces[1]=self.hand.other
+            self.peak_other=max(self.peak_other,self.forces[1].max())
         self.high_force=max(self.high_force,self.hand.normal.max())
         return self.forces
 
@@ -46,11 +49,14 @@ def parameters(c,piece,g):
     dt=c.get("dt",.00025)
     if sub%c["refit"] or abs(sub/dt-round(sub/dt))>1.e-6:
         raise ValueError("Need exact cloth steps per rigid exchange and per search refresh")
-    return dict(c,task="pinch",dt=dt/sub,radius=.5*piece.thickness,
+    config=dict(c,task="pinch",dt=dt/sub,radius=.5*piece.thickness,
                 density=float(piece.mass/g.area),ramp_s=.01)
+    if isinstance(piece,model.Stack):
+        config.update(strata=piece.strata)
+    return config
 
 
-def run(c,z,p,info,piece,g,x,origin,meter,row,capture=None):
+def run(c,z,p,info,piece,g,x,origin,meter,row,capture=None,facets=None):
     start=time.perf_counter()
     b,m,v,xml=model.rigid(z,p)
     arm=model.Interface(m,v,z,origin)
@@ -63,7 +69,7 @@ def run(c,z,p,info,piece,g,x,origin,meter,row,capture=None):
                                             config,arm.keys,arm.profile.tolist()]).encode())
     servo=instruments.loop(b,m,v,z)
     mon=Monitor(b,m,v,servo)
-    task=Witness(mon,z,p,g,x,origin,hand)
+    task=Witness(mon,z,p,g,x,origin,hand,facets)
     metrics=dict(initial_sha256=home.state_hash(v))
     guides=mon.center_recorder(metrics)
     dt=b.dt
@@ -116,7 +122,7 @@ def run(c,z,p,info,piece,g,x,origin,meter,row,capture=None):
             if not active:
                 a=arm.measure()
                 dz=a[:,0,2]-np.abs(a[:,1:4,2])@np.array([.008,.052,.029])
-                start_clearance=min(start_clearance,np.min(dz)-piece.thickness-.00035)
+                start_clearance=min(start_clearance,np.min(dz)-(piece.thickness+piece.height)-.00035)
             elif s.high.numpy()[5]:
                 break
             pairs=mon.sample(t,sample*dt,task.allowed)
@@ -132,6 +138,8 @@ def run(c,z,p,info,piece,g,x,origin,meter,row,capture=None):
             if active and i%(10*sample)==0:
                 peak.append([round(t,5),phase,*np.round(hand.normal,4),
                              *np.round(servo.gap()*1000.,4),round(task.peak*1000.,3)])
+                if facets is not None:
+                    peak[-1].extend(np.round(hand.other,4))
             if progress and active and i%(50*sample)==0:
                 progress.save(i,s,task,peak)
             if meter and i%(10*sample)==0:
@@ -144,6 +152,9 @@ def run(c,z,p,info,piece,g,x,origin,meter,row,capture=None):
     record=dict(**info,shell=shell,mesh_sha256=g.hash(),area_m2=g.area,density=config["density"],
                 rigid_s=dt,shell_s=config["dt"],steps=measured,activation_s=activate*dt,
                 airborne_min_mm=start_clearance*1000.,jaw_trace=peak)
+    if facets is not None:
+        record.update(layers=piece.layers,strata=piece.strata,
+                      sheet_sha256=[a.hash() for a in facets])
     if measured!=clock or clock!=(steps-activate)*c["substeps"]:
         row.update(outcome="fail",metrics=dict(**record,instability_s=t),events=["solver","clock",*faults],
                    event_s={k:t for k in ("solver","clock",*faults)},cause="simulation",performance=perf)
@@ -168,14 +179,19 @@ def run(c,z,p,info,piece,g,x,origin,meter,row,capture=None):
 
 
 def solve(c,row,capture=None):
-    if c["task"] not in ("sock","towel") or c.get("cell")!="nominal":
-        raise ValueError("This single-layer coupling needs an uninterrupted nominal support")
+    if c["task"] not in ("sock","towel","pile") or c.get("cell")!="nominal":
+        raise ValueError("The coupled experiment needs an uninterrupted nominal support")
     z,p,info=room.prepare(c)
     if not info["executed"]:
         events=info["stops"][-1]["flags"]
         row.update(assets_sha256=digest(canonical(z).encode()),metrics=info,cause="reference",
                    outcome="fail",events=events,event_s={k:0. for k in events})
         return
-    piece,g,x,origin=model.textile(z,c["focus_mm"])
-    with device(c,1070+len(x)//4+(380 if capture else 0)) as meter:
-        run(c,z,p,info,piece,g,x,origin,meter,row,capture)
+    facets=None
+    if c["task"]=="pile":
+        piece,g,x,origin,facets=model.pile(z,c["focus_mm"])
+    else:
+        piece,g,x,origin=model.textile(z,c["focus_mm"])
+    estimate=1070+len(x)//4
+    with device(c,estimate+(380 if capture else 0)) as meter:
+        run(c,z,p,info,piece,g,x,origin,meter,row,capture,facets)

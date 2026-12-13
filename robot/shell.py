@@ -105,7 +105,25 @@ class Shell:
         if self.fixed:
             reduction.check_terms(sheet,c)
         self.force=wp.zeros(len(x),dtype=wp.vec3l if self.fixed else wp.vec3)
-        self.mass=wp.array(c["density"]*sheet.area*sheet.mass_fraction,dtype=float)
+        # Rows carry contact radius, areal density and material index.
+        # The final piece is the target (index 0). A single sentinel
+        # preserves the original homogeneous path for earlier fixtures.
+        material=np.zeros((1,3),dtype=np.float32)
+        mass=c["density"]*sheet.area*sheet.mass_fraction
+        if "strata" in c:
+            strata=c["strata"]
+            if (len(strata)<2 or sum(k for k,_,_ in strata)!=len(x) or
+                any(k<3 or k!=int(k) or not 0.<r<=c["radius"] or not rho>0. for k,r,rho in strata)):
+                raise ValueError("Missing or inconsistent layer definition")
+            material=np.concatenate([np.tile([r,rho,len(strata)-1-j],(k,1))
+                         for j,(k,r,rho) in enumerate(strata)])
+            if not np.isfinite(material).all() or np.any(np.ptp(material[sheet.triangles,2],axis=1)):
+                raise ValueError("Face spans different textiles")
+            mass=material[:,1]*sheet.area*sheet.mass_fraction
+            if abs(mass.sum()-c["density"]*sheet.area)>1.e-8:
+                raise ValueError("Check individual piece masses")
+        self.material=wp.array(material,dtype=wp.vec3)
+        self.mass=wp.array(mass,dtype=float)
         inv,area=membrane(sheet)
         idx,weight=hinges(sheet)
         self.faces=wp.array(sheet.triangles,dtype=wp.vec3i)

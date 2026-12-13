@@ -10409,3 +10409,53 @@ by policy, label each warning, failed retreat and pass, and compare
 against known-scene control. If a failed empty close exposes a
 mechanical problem, document it before any change. Use new starts
 to test transfer.
+
+## G3d · Can the moving jaw leave the lower textiles behind?
+
+2026-12-13 UTC. G3c's single-sheet hand tests cannot establish
+singulation. The R2 edge drift also changed its decision at 2 mm.
+Test whether the current general-purpose R2 or broad R8 works on
+the G3b pile, keeping the base, drive, limit checks, estimated
+friction, stiffness, free article outlines, relative heights and
+motions. No shaped fixtures, prepared ridge, kinematic hold,
+adhesion or fixed nodes. Known cuff location. No perception score.
+Three initially flat separated layers are far easier than crumpled
+laundry. The upper shape is a single sheet representing a collapsed
+sock. The input materials remain estimates.
+
+Run `pilelift` then `pileband`, R2 and R8 at 4 mm and with 2 mm
+local refinement around the target cuff and its footprint projected
+onto each lower piece. Use the registered 240 kHz cloth integrator,
+4 kHz two-way exchange, 200 Hz monitor, ten-step search refresh and
+order-two surface contact for each trial. Limit to this paired test
+before deciding whether to investigate another hand or first change
+the approach. If the registered safety guards fire, retain the run
+as a numerical failure. Restart only from the authenticated prefix
+and compare post-resume histories when possible.
+
+Use a 38.7 g towel, 21.5 g skew cloth and 25.8 g sock, thicknesses
+3, 2 and 4 mm. The three rest charts share no edges or elements.
+Separate charts along the rest Z axis for neighbor exclusion. Include
+every layer in support, self, interlayer and jaw reactions. Use the
+sum of local radii for vertex–face and interior edge contact. The
+closest facet on each side is selected by penetration, with a
+deterministic tie break and tangential history cleared on an article
+change. Scale normal force by local area using the actual areal
+mass. Separate top from non-target jaw loads before the rigid update.
+Check loaded-plane force, the known pair of touching sheets and the
+identity and reaction sum of a loaded layer on CPU. Common estimated
+elastic law and friction across the three layers limit transfer.
+
+Use G3b–c gates including 40 mm sustained height and 5% of top
+area raised, 90% contact during acquisition, lift and hold, ≤12 mm
+slip, no ≥0.05 N simultaneous lower-layer purchase during hold, no
+8 mm lift or 10 mm center drag on either lower article, release,
+retreat, settling, full-machine gates and solver checks. Keep the
+stricter absolute indentation bound from the thinnest layer. Count
+a penetration beyond 50% of either local pair thickness, search
+overflow or stale contacts as numerical failure. Compare top lift,
+area, slip, lower interaction and peak load at both resolutions,
+using G3c's convergence tests. Show all four outcomes and the first
+eligible R2 and R8 originals, reporting a rejection separately from
+a mechanical loss. Reserve the manual unpowered test as the physical
+decision. No ranking by appearance.
