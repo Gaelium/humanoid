@@ -8226,3 +8226,57 @@ handle grip passes. Prefer the largest tested cap that
 eliminates overloads and retains the complete handle
 task across all clocks and drives. No extrapolation
 to a naked handle or to other dishwasher geometries.
+
+### F43a · 2026-12-13 UTC · cut patterns and seam mechanics before garment handling
+
+The earlier rectangles remain evidence for their original
+tasks. Add two small symmetric two-panel patterns in their
+own series. They represent a T-shirt and pants with open
+sleeve mouths, neck, hem or waist and leg openings. Use
+flat material coordinates in X and Y. On each item two
+independent meshes share the same outline. Sew selected
+edges only. Allow free relative motion elsewhere with
+face and edge self contact. Both panels have mass, bending
+and membrane elasticity. No node constraints or world
+attachments. Leave seam allowance, ribbing, waist elastic,
+stitch tear, printed details, buttons and fabric variation
+for separate questions. These are controlled proxies.
+
+Use metres in simulation. The tee spans 320 × 400 mm
+including sleeves, body width 240, sleeves over the
+last 100 mm and a 100 × 30 neck cutout. Sew shoulders,
+underarms and sides. The pants span 400 × 280 mm with
+a 40 × 260 cutout between the legs. Sew the inner crotch
+and both outer seams. Orient hem and feet at negative X.
+Test regular mesh pitch 10 and 5 mm and both alternating
+diagonal phases. Preserve two independent panels with
+no stitches as a control. Record planar area, boundary
+length by feature, closed and open segments, connected
+components and exposed ports. Require unchanged physical
+dimensions and area under refinement and a reproducible
+identity for the cut and seam topology.
+
+Use massless tensile links integrated with the panel
+forces. For each boundary node the tributary length is
+half each incident sewn segment. Set free length to the
+effective interlayer distance (3 mm for the original
+cotton proxy). Use 80 kN/m² distributed stiffness and
+40 µs damping time, with 40 and 160 kN/m² sensitivity
+cases. These are declared hypotheses. No compression
+and no load inside the slack interval. Apply equal and
+opposite forces along the link. No special collision
+exclusions. Require zero load at rest, zero resultant
+and torque, nonpositive damping power and agreement with
+the potential gradient away from slack. At uniform
+0.25 mm extension verify total 20 N/m of sewn line,
+invariant to pitch up to numerical rounding. Retain the
+same checks at 0.5 and 1 mm and the two rate endpoints.
+Check the actual Warp kernel, isolated CPU and CUDA,
+including fixed reductions. Require relative force error
+below 0.0001, residual force below 0.00001 N and moment
+below 0.000001 N m. Keep an overstretch flag above
+1.5 mm extra length, half the effective layer spacing.
+It rejects a simulation screen. It does not measure
+failure strength of a real seam. Keep the cleared metric
+separate from pressure, interlayer penetration and task
+acquisition. Check the limit itself with a 2 mm control.

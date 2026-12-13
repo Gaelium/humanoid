@@ -1340,3 +1340,14 @@ paired separation of mechanism, tracking and synthetic
 depth. Report the two simultaneous rejections as two
 cycles with both issues. A successful plate carry cannot
 certify door closure.
+
+#### From rectangles to connected garments
+
+F43a separates controlled pattern cuts, two-sided shells
+and tensile seam behavior from the manipulator. Compare
+the same material points in the presence and absence of
+seams. Report top and underside transport separately,
+preserve relative layer motion and score sleeves and
+legs individually. Geometry is deliberately simple.
+Synthetic stitched garments are distinct from measured
+cloth coupons and held-out real garments.

@@ -2051,3 +2051,13 @@ Select A 154 with mass allowance at 4 kHz for the two
 separate rejections. The red spring flag on the result
 screen is logged later than the peak. Locate the shot
 by the peak at 118.903 s.
+
+### F43a · a tee and two trouser legs
+
+Show the upper panel slightly exploded in a static pattern
+diagram. Mark sewn edges and open ports with different
+lines. Switch to contact simulation only after labeling
+the material, pitches and effective thickness. Show both
+panels, drooping underneath, held material locations and
+the final underlayer after the hands leave. Keep the
+unstitched control in the same frame of reference.
