@@ -2460,3 +2460,30 @@ with the older 1,800-row kitchen CSV. Restored the original
 from the verified remote reference with identical blob hash
 0287792d471bf362a98b26a67bb74da6c769be7d and gave the 36
 new stage rows a separate [file](evidence/homechain.csv).
+
+## 2026-12-13 UTC · G1 footage, G2a and G2b
+
+[Kitchen sequence originals](evidence/trayfilm.json) agree on
+input, output, physics metrics and final state. Verified all
+6,426 original frames and the [2,477-frame cut](evidence/home_cut.json).
+The complete E success begins at 12.50 s in .local/household.mp4.
+The uncut trial is .local/clips/trayfilm-0002.mp4.
+G1 is nominal development evidence.
+
+[G2a](evidence/homescope.md) evaluated 7,200 fresh endpoint
+requests including three textile families. Parking choice
+adds 762 opportunities. The current arms cannot touch the
+flat sock. A [provisional outboard design](hardware/access.md)
+adds $29.91 and 309 net opportunities, without clearance,
+force or safety qualification. The original design remains
+the control. G2b found mast contact on all four horizontal
+deployments from identical stow. 7/15 passed in M and E.
+Fifteen targeted geometry and motion tests pass. Next check
+G2c complete deployments on both machines, novel households,
+tire clearances and cloth contact. Earlier jobs remain active.
+
+Actual and peak 12.639 GB. Projected 15.002 GB. Normal and soft
+room 67.361 and 87.361 GB. Free 302.473 GB. .local 11.542 GB,
+.venv 0.456 GB, evidence 0.447 GB, Git 0.154 GB. No cleanup.
+Reserve 0.055 GB per 120 control attempts and 2.051 GB for a
+GPU study. Films, raw results and CAD exports remain local.

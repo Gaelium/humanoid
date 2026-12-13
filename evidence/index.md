@@ -1441,3 +1441,17 @@ perception and physical transfer remain open.
 frames with full synchronized traces and display rate. The reserved
 [kitchen study](kitchen.csv) and new [sequence stages](homechain.csv)
 are separate. The clips and full time series remain local.
+
+[G1 full-kitchen gallery](trayfilm.json) · 6,426 original
+frames in six takes including four failures. [Local rough
+cut and source selection](home_cut.json) keeps the full E
+success, earlier interference and single-action regressions.
+Private exports stay outside Git.
+
+[G2a 7,200 endpoint tests](homescope.md) · [Paired counts
+and intervals](homescope.csv), [figure](figures/homescope.svg)
+and [marginal cost](../hardware/access.md). G2b
+[shared stow inputs](configs/neutralpose.json) and
+all 30 attempts in [part 1](runs/neutralpose.0000.jsonl)
+and [part 2](runs/neutralpose.0001.jsonl) find a
+mast strike on four previously passing horizontal tasks.

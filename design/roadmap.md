@@ -123,3 +123,10 @@ as found. Track any prepared pose, human setup, added rail, sleeve,
 custom holder, adapter or dedicated insert separately. Preserve the
 original fixture-based experiments as controls. Where an aid helps,
 give its paired completion gain, extra setup, lost access and cost.
+
+G2a makes [floor access](../hardware/access.md) a whole-body
+requirement. Compare a lower outboard travel envelope with a
+new route around the wheels. Check nominal tasks first, then
+new rooms and object families. Retain the original arrangement
+for controls. The common stow trial G2b makes elbow deployment
+part of the required approach.

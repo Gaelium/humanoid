@@ -116,3 +116,8 @@ existing vacuum's consumables. Replacement intervals, electricity and battery li
 are unknown pending endurance tests. Optional extra camera and certified safety
 equipment have no quote. Safety functions for the proposed supervised prototype
 remain in the base subtotal. No consumer deployment is assumed.
+
+See [G2 floor reach](access.md) for the three architecture
+changes against the provisional full reader scenario. The
+outboard alternative adds $29.91 in estimated frame and loom
+cost if it reuses the current drive and rail system.

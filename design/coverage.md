@@ -677,3 +677,17 @@ enclosure changes. Four extra switch misses. One tool family,
 the same counter and an assisted fixed sink implement do not
 cover unseen homes. Preserve the separate future handheld wash
 and direct dishwasher transfer qualification.
+
+### G2a and G2b · common geometry and a common stowed state
+
+[7,200 endpoint requests](../evidence/homescope.md) exercise
+18 tasks in matched item and room families. These include only
+geometric requests for the three textile tasks. The 230 mm
+minimum lift cannot reach a flat sock on a level floor. There
+are 762 rigid or fabric requests rescued by parking choice and
+309 net additional endpoint opportunities with outboard columns.
+The later [opening control](../evidence/configs/neutralpose.json)
+gives 7 of 15 nominal successes in each of M and E. The upper
+arm hits the mast on four horizontal approaches after removal
+of the per-task starting pose. Preserve this failure in the
+transfer study. Qualification remains open.

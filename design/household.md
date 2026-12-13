@@ -97,3 +97,15 @@ while the rigid sponge misses its loaded distance. Preserve
 the ordinary brush and other readily available cleaning tools
 as a design option. All of these comparisons used the current
 cost scenario with no newly costed wrist mechanism.
+
+## Access and transfer
+
+The [endpoint screen](../evidence/homescope.md) favors changes
+in base standoff first. Its broad reach bound excludes a flat
+floor sock on the current machine. A useful next architecture
+has to preserve higher work and avoid the deck and tires while
+getting lower. Compare the [outboard option](../hardware/access.md)
+under contact. A static upper bound and a set of kinematically
+possible poses give different evidence. Keep the whole-arm
+deployment and the same 92 mm starting opening across tasks.
+The initial common deployment hits the mast on four programs.

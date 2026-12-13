@@ -1478,3 +1478,15 @@ propagates into the later cup job. Give the 12 kitchen attempts
 their own table. Include all three decision points before
 interpreting the final four passes. Test transfer in a fresh
 factorial set with separate unfamiliar items and layouts.
+
+## G2 · generalization before refinement
+
+[Common endpoint panel](../evidence/figures/homescope.svg)
+with [paired changes](../evidence/homescope.csv). Use Wilson
+intervals within the 100 plan indices per task and cell. Distinguish
+the floor bound from the sampled upper-arm opportunities. The
+best parked current geometry accepts 6,305 of 7,200, versus
+5,654 for the AhaRobot reconstruction. Outboard accepts 6,614
+but loses 89 prior opportunities. The next question is physical
+execution under a common folded start. The first stow loses
+four of eleven nominal passes in each mode to mast interference.

@@ -2344,3 +2344,16 @@ For G2c draw both elbow paths around the same vertical post.
 Show the wheel envelope when discussing the outboard option.
 Pair all claims of improvement with lost actions on the same
 scenes. Keep the geometric and dynamic panels separate.
+
+### G1 evidence edit and G2a panel
+
+[Edit list](../evidence/home_cut.json). Local
+`.local/household.mp4`, 2,477 frames at 20 fps. Opening card,
+rail strike at 5.00 s, complete uncut E kitchen pass from
+12.50 to 66.05 s, handoff at 66.05 s, basin at 78.35 s,
+brush at 87.35 s, sponge at 94.10 s, bowl at 100.85 s,
+plate at 105.35 s and spoon at 112.10 s. The edited excerpts
+have visible labels. Preserve the [six matched kitchen
+originals](../evidence/trayfilm.json). Use the [transfer
+panel](../evidence/figures/homescope.svg) to explain why
+a known kitchen at one height remains a development result.

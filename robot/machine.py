@@ -177,7 +177,16 @@ class Build:
             self.flexible=support(c)
         if "build_mass" in c:
             from .cad_load import validate
-            self.build_mass=validate(c)
+            # The fitted hand has its own revision. Column changes must not
+            # invalidate the immutable geometry and moment certification.
+            hand=c["design"]
+            if hand=="outboard155":
+                original=DESIGNS["packed155"]
+                if (self.d!=DESIGNS[hand] or self.d.offset!=original.offset or
+                        self.d.stem_extra!=original.stem_extra or self.d.palm_kg!=original.palm_kg):
+                    raise ValueError("Fitted hand does not match the packed155 CAD")
+                hand=original.name
+            self.build_mass=validate(dict(c,design=hand))
         if "wrist_plant" in c:
             from .wrist_load import Plant
             if not self.packed:
