@@ -5151,3 +5151,70 @@ stops in the matrix. A shift of grip position also changes
 the real free length. Test a different mesh and orientation
 before attributing a change to discretization alone. A center
 grasp for separation need not be a workable fold path.
+
+### F36i · 2026-12-13 UTC · from an isolated bite to two powered hands
+
+Test transfer from the 155 mm slide to five bimanual motions.
+Use a 240 × 320 mm flat half fold at the original 1 mm inset,
+two opposite loose drops for spreading at ±78 mm hand spacing
+from center, and 160 × 280 mm two-piece stacking with both
+center and leading-edge paths. These paths predate F36e.
+Keep the old edge as a failure control. Select no successful
+inset from that study for folding. Use the depthcloth inputs
+1, 3, 5, 15 and 17, the same unmodified horizontal surface,
+14 mm cutback, 44 mm strip and no grasp linkage.
+
+Set both openings to 36 or 22 mm. Hold 116.333 g per slide,
+0.78 grip friction, 88 N s/m axial reference damping, 48 kHz
+with order two on 10 mm mesh, fixed reduction, five steps
+between refits and the same reference motion including
+48 mm release. Compare a direct guide with 40 g reflected
+differential inertia to the 120 g carrier and two M1 or
+two M6 staged spring drives. There are two drives, one
+per hand. No inertia is counted twice. The comparison
+changes both the drive and carrier constraints. Thirty
+runs, each with the wrist path checked at 200 Hz against
+155 mm inverse kinematics, including 44/36, 44/20 and
+44/34 travel. Command feasibility alone cannot establish
+arm accuracy, housing clearance, tool or plate performance.
+
+Keep every original task gate and every F36b drive limit
+on each hand. Record interventions, first geometry events,
+lift and bilateral contact, retention, drift, release,
+registration, coverage, edge alignment, travel and motor
+constraints. Preserve invalid starts and solver stops. Require
+both motor hypotheses to pass a path before recommending a
+powered grip. Require resolution checks and paired rigid arm
+motion before treating a guided path as transferable. Plot
+the five tasks by aperture and drive with flags, peak slide
+speed and minimum held contact. Separate plate storage
+from cloth stacking. Do not aggregate passes on different
+article preparations into a full chore estimate.
+
+#### F36h implementation amendment · 2026-12-13 UTC before powered or shoulder repeats
+
+An analytic test failed on the initial GPU scan. For a root
+at z0 and t = 0.5 mm, the supplementary box actually started
+at z0 + t, leaving a blind spot. The simple offsets 0.4 mm
+inside each material direction have distance √2 × 0.4 mm
+from the exposed corner, yet the previous guard returned
+zero. At 0.25 mm in both directions it should remain clear.
+The old upper face check also reaches to the top of the
+backing. Preserve that conservative test. The previous
+explanation of an overestimate at the shoulder was wrong.
+
+Retain the same force solver. Add an independent test in
+both inside corners at every step. Intersect the face with
+the box of remaining x travel and offsets 0 to t along
+both axes, using the clipped triangle edges and the box
+edges through the triangle. Check the squared distance at
+their endpoints. Count the new region in the same intrusion
+gate. The original score remains in the old ledger. Trace
+the legacy crossing count and earliest time alongside the
+new status on stepped observer runs. Preserve new failures
+in assessments of reproducibility. Apply the correction to
+the upcoming shoulder, material, inset and two-hand tests.
+Older simulations retain their original replay sources.
+Check against the independent clipped-polygon bound on
+random triangles away from threshold, both signs and the
+two analytic examples.

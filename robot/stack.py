@@ -39,7 +39,7 @@ def request(c,t):
     lower=blend(t,w["crest"],w["down"])
     release=blend(t,w["release"],w["release"]+1.22)
     leave=blend(t,w["retreat"],w["retreat"]+1.50)
-    gap=.036*(1.-pinch)+.0008*(pinch-release)+c["release_gap"]*release
+    gap=c.get("opening",.036)*(1.-pinch)+.0008*(pinch-release)+c["release_gap"]*release
     effort=blend(t,1.55,1.75)-blend(t,w["release"]-.05,w["release"]+.04)
     spin=c.get("spin",5.)*(blend(t,.64,.84)-blend(t,1.52,1.71))
     shift=(move-.5)*c["spacing"]+pick+(lower-move)*lateral

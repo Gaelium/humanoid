@@ -6,6 +6,7 @@ from . import face_check
 
 from .traction import friction
 from .penetration import depth
+from .inside_corner import inside_corner
 from .pad_shape import STRIP
 
 
@@ -186,8 +187,8 @@ def scan(x:wp.array(dtype=wp.vec3d),faces:wp.array(dtype=wp.vec3i),
                 root=wp.vec3(0.,0.,heel)
                 if depth(u-root,v-root,w-root,h-root)>limit:
                     entered=True
-                # Test the common interior including the re-entrant corner.
-                # Conservatively include the tiny rounded erosion at the seam.
+                # Preserve the legacy upper extension. Its low plane starts
+                # one limit above the root, leaving a corner to test below.
                 inner=wp.vec3(h[0]-limit,SLIM,h[2]-heel-limit*.5)
                 mid=root+wp.vec3(0.,0.,limit*.5)
                 if depth(u-mid,v-mid,w-mid,inner)>0.:
@@ -200,9 +201,12 @@ def scan(x:wp.array(dtype=wp.vec3d),faces:wp.array(dtype=wp.vec3i),
                 entered=True
             elif crosses_drum(u-nose,v-nose,w-nose,h-wp.vec3(limit)):
                 entered=True
+        prior=entered
+        if shape[k]==3 and not entered:
+            entered=inside_corner(u,v,w,half[k][0],SLIM,2.*heel-half[k][2],limit)
         if entered:
             high[3]=1.
-            face_check.store(trace,i,k,u,v,w)
+            face_check.store(trace,i,k,u,v,w,prior)
 
 
 @wp.kernel

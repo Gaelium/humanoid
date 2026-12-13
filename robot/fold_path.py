@@ -104,6 +104,11 @@ def check_path(c,q,dt):
     joints=np.array(joints)
     limits=BOUNDS.copy()
     limits[0,0]=design.zmin
+    if "check_gears" in c:
+        from .wrist_load import Plant
+        gears=Plant("m1",True,c["check_gears"])
+        for index in range(3):
+            limits[3+index]=gears.bounds(index,limits[3+index])
     slack=np.min(np.minimum(joints-limits[:,0],limits[:,1]-joints),axis=(0,1))
     ratio=np.max(abs(np.diff(joints,axis=1)/dt)/np.asarray(design.velocity),axis=(0,1))
     clearance=np.min(pose[:,0,1]-pose[:,1,1])-2*max(.052,tips(c)[0].half[1])

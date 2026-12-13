@@ -951,3 +951,19 @@ and 5.6 s release together. In the next insert, focus on the
 21 and 31 mm columns. Both apertures raised substantial mass.
 Only one at each inset cleared all the checks. Keep the
 geometry misses visible. Await closer views of the new tip.
+
+### F36i · two driven hands
+
+Compare the same ordinary table, drop orientation and hand
+paths with direct slides and two shaft drives. Show both
+ends of the contact through release, then the final overlap.
+Include the edge failure control, number of hands with
+contact, slider speed and motor flags. Label the guided
+wrist assumption and separate this from full arm dynamics.
+
+### F36h correction
+
+Include a cross section at the root showing offsets of 0.25
+and 0.40 mm in two directions. Show the earlier missed region,
+the independent depth bounds and any changed outcomes. An
+old score stays labeled with the original collision scan.

@@ -323,6 +323,81 @@ class ForceTests(unittest.TestCase):
                 hi.zero_()
                 wp.launch(scan,(1,1),inputs=[p,faces,center,h,shape,angle,h,.0005,hi,.009,face_check.allocate()])
                 self.assertEqual(hi.numpy()[3],flag,(y,z))
+            from robot.fingers import tips
+            tip=tips(dict(gripper="stepped",cutback=.014))[0]
+            for depth in (.25,.4):
+                hi.zero_()
+                trace=face_check.allocate(1,1)
+                t=np.array([[0.,22.-depth,-15.+depth],[1.,22.,-15.+depth],[0.,22.-depth,-15.]])
+                p=wp.array(t*.001,dtype=wp.vec3d)
+                wp.launch(scan,(1,1),inputs=[p,faces,center,h,shape,angle,h,.0005,hi,.007,trace])
+                self.assertEqual(hi.numpy()[3],float(depth>.3))
+                actual=face_check.results(trace,[tip],1/48000,2)[0]
+                self.assertEqual(actual["legacy_faces"],0)
+                if depth<.3:
+                    self.assertEqual(actual["faces"],0)
+                    continue
+                self.assertEqual(actual["faces"],1)
+                self.assertAlmostEqual(actual["lower_mm"],depth*np.sqrt(2),delta=.00001)
+
+    def test_stepped_face_vs_independent_depth(self):
+        import warp as wp
+        from robot.sole import scan
+        from robot import face_check
+        from robot.shoulder_depth import shoulder_range
+        rng=np.random.default_rng(520)
+        triangles=[]
+        for s in (-1.,1.):
+            for _ in range(55):
+                origin=np.array([rng.uniform(-8.,8.),21.7*s,-14.7])
+                triangles.append(origin+rng.uniform(-1.,1.,size=(3,3))*[1.2,.45,.45])
+            # No edge inside the region. Check the clipped interior too.
+            triangles.append([[5.,s*19.,-18.],[5.,s*27.,-18.],[5.,s*22.,-9.]])
+        x=np.array(triangles)*.001
+        with wp.ScopedDevice("cpu"):
+            n=len(x)
+            p=wp.array(x.reshape(-1,3),dtype=wp.vec3d)
+            faces=wp.array(np.arange(3*n).reshape(-1,3),dtype=wp.vec3i)
+            center=wp.zeros(1,dtype=wp.vec3d)
+            h=wp.array([[.008,.052,.029]],dtype=wp.vec3)
+            angle=wp.zeros(1,dtype=wp.vec2)
+            shape=wp.array([3],dtype=int)
+            hi=wp.zeros(4,dtype=float)
+            trace=face_check.allocate(n,1)
+            wp.launch(scan,(n,1),inputs=[p,faces,center,h,shape,angle,h,.0005,hi,.007,trace])
+            hit=trace.first.numpy().ravel()>0
+            old=trace.legacy.numpy().ravel()>0
+            self.assertTrue(np.all(hit[old]))
+            self.assertTrue(np.any(hit & ~old))
+            self.assertTrue(np.any(~hit))
+            for t,flag in zip(triangles,hit):
+                check=shoulder_range(t,(8.,52.,29.),22.,14.,2)
+                self.assertGreater(abs(check["lower_mm"]-.5),1.e-5)
+                self.assertEqual(flag,check["lower_mm"]>.5,t)
+
+    def test_two_active_racks(self):
+        import warp as wp
+        from scripts.two_drives import make
+        from robot import stack
+        from robot.fingers import tips
+        from robot.fold_path import velocity
+        from robot.guide import Guided
+        from robot.shell import Shell
+        with wp.ScopedDevice("cpu"):
+            c=make(15,.022,"m1")
+            sheet,x,n=stack.objects(c)
+            s=Shell(c,sheet,x)
+            q=stack.request(c,np.arange(121)*c["dt"])
+            q[:,2:,0]+=[.0005,-.0005]
+            hand=Guided(c,s,n,command=(q,velocity(q,c["dt"])),claws=tips(c)*2)
+            s.prepare(1,[hand])
+            hand.reset(s)
+            state=hand.rack.data.state.numpy()
+            np.testing.assert_allclose(state[:,2],[.011,.0105])
+            hand.before(s,0)
+            hand.after(s,0)
+            self.assertTrue(np.all(hand.rack.data.measure.numpy()[:,10]>0.))
+            self.assertEqual(hand.trace.first.shape,(len(s.faces),4))
 
     def test_reaction_and_jaw_gaps(self):
         import warp as wp
