@@ -25,7 +25,7 @@ def compare(a,b):
     m,n=a["metrics"],b["metrics"]
     delta=lambda k:abs(m[k]-n[k])
     same=a["events"]==b["events"]
-    if a["batch"] in ("spreadfilm","stackfilm"):
+    if a["batch"] in ("spreadfilm","stackfilm","stackmotor"):
         drift=max(abs(x-y) for x,y in zip(m["tracking_mm"],n["tracking_mm"],strict=True))
         out=dict(same_flags=same,exact=m==n,drift_mm=drift,jaw_N=delta("peak_jaw_N"))
         if a["batch"]=="spreadfilm":

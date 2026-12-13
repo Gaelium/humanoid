@@ -429,6 +429,19 @@ def verify(media=False, tracked=False):
         plated=completed(profile_report.INPUTS)
         check_table("loadprofile",profile_report.results(plated))
         assert (root/"loadprofile.md").read_text()==profile_report.report(plated)
+    if (root/"stackmotor.json").exists() and included(root/"stackmotor.json"):
+        from scripts import stack_records
+        shots=completed(stack_records.INPUTS)
+        cut=json.loads((root/"stackmotor.json").read_text())
+        if media:
+            stack_records.check(cut,shots,True)
+        assert included(root/"stackmotor.md") and (root/"stackmotor.md").read_text()==stack_records.report(shots,cut)
+    if (root/"gatheredge.csv").exists() and included(root/"gatheredge.csv"):
+        from scripts import gather_report
+        edges=completed(gather_report.INPUTS)
+        for name,rows in zip(gather_report.TABLES,gather_report.results(edges),strict=True):
+            check_table(name,rows)
+        assert included(root/"gatheredge.md") and (root/"gatheredge.md").read_text()==gather_report.report(edges)
     if (root/"midfold.csv").exists() and included(root/"midfold.csv"):
         from scripts import crease_report
         folded=completed(crease_report.INPUTS)

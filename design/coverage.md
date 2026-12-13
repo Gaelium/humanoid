@@ -542,3 +542,12 @@ criteria. No stacking or garment credit.
 assisted M dishwasher transfers in five mechanical
 variants. They reuse the same 16 starts. Keep E and A
 qualification open on the larger housing.
+
+[F36r edge gather](../evidence/gatheredge.md) gives
+six gross passes and no powered transfer through the
+strict alignment and speed tests. All 21 start on the
+uninterrupted table. The [F36s recording set](../evidence/stackmotor.md)
+matches all three nominal decisions. This is one
+preparation, two free sheets and a prescribed path.
+Both sheet-to-sheet center distance and lower-sheet
+motion are available. Continuous fold to stack is open.

@@ -8085,3 +8085,18 @@ peak aperture speed, interference and signed hem errors.
 Use F36r's original and stricter outcomes. Do not pool
 springs or clocks. Preserve the earlier source drift and
 check exact-source replays separately.
+
+### F41b.2 · fit the rotated packages on the board
+
+All nine F41b poses clear the volume check but the
+axis-aligned bounds of four angled output readers
+overhang their boards by 0.00349 mm. Retain this
+attempt as a packaging failure. Extend only the
+pinion-facing edge of both output boards by 0.8 mm,
+keeping optical centers, fasteners' reserved spaces
+and supports unchanged. Require ≥0.5 mm between each
+chip body and every in-plane board edge, repeat all
+nine intersections and both deliberately invalid
+label tests, and recheck the assembly after STEP
+export. This leaves routing and land pattern open.
+Rebuild the corrected model twice.

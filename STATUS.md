@@ -2084,3 +2084,33 @@ Actual and peak 11.420 GB, projected 15.684 GB, 68.580 GB
 normal and 88.580 GB soft room. Drive free 303.890 GB.
 .local 10.453 GB, .venv 0.456 GB, evidence 0.362 GB and
 Git 0.116 GB. No cleanup. Reserve 2.051 GB for F42a.
+
+## Free edges and recorded stacking · F36r and F36s
+
+[No powered edge transfer](evidence/gatheredge.md)
+cleared the tighter placement requirement. Six of 21
+clear the original tests. At 18 mm/s both Early drives
+carry the cloth to positive X offsets of 28–31 mm.
+Shorten the transfer and cross bus with spring timing
+on one source in F42b and F42c. Keep earlier mismatches.
+[Three stacking recordings](evidence/stackmotor.md)
+confirm two nominal passes, one speed miss and two
+trace changes. Reviewed the local 64.4 s cut at
+`.local/center-stack.mp4`. The start uses separate
+flat sheets. The convergence test is pending.
+
+F40a has an 8 kHz E unload with a 1.3395–1.3477 mm
+guide gap. Preserve that miss. Check the volume of the
+closest housing corner without changing any arm pose.
+F41b.2 moves the board edge after four body overhangs.
+Require repeat CAD, optical signal tests and a cost
+revision before any change to the modeled controller.
+
+37,480 indexed attempts. Ten dedicated tests passed on
+each stack. Inspected the plot and complete recording
+metadata. Actual and peak 11.547 GB, projected 13.943 GB.
+68.453 GB normal and 88.453 GB soft room. Drive free
+303.754 GB. .local 10.568 GB, .venv 0.456 GB, evidence
+0.368 GB and Git 0.120 GB. No cleanup. Reuse the tool
+batch's 0.058 GB reservation when resuming. Reserve
+2.051 GB each for F42b and F42c.

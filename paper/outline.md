@@ -1291,3 +1291,19 @@ paired paths. Present the raw negative readings
 alongside computed upper and lower bounds at each
 integrator step. Avoid pooling motion repeats across
 mass assumptions as independent episodes.
+
+[Grip through a loose-edge transfer](../evidence/gatheredge.md)
+separates initial contact from load through the lift. At
+18 mm/s both variants first touch within 2 ms on M1.
+Only one lifts. Pair the bus and spring in F42c. Show
+both plateaus of post-transfer offset and the four late
+face crossings. Report six gross passes and no acceptance
+under the paired requirement. Include the failed
+cross-revision controls.
+
+[Center stacking](../evidence/stackmotor.md) is a second
+check of the release score. The two powered recordings
+agree within tolerance but neither matches the original
+full measured history. The guided case matches completely
+and fails the speed gate. Do not count repeats as extra
+task coverage.

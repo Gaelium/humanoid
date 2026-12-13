@@ -894,3 +894,21 @@ slide leaves only 0.83 mm beyond the test threshold
 in one commanded transfer. Budget any new sensor
 housing against that same volume, then recheck full
 trajectories with the new tensors and errors.
+
+### Timing of edge pickup and release
+
+In [F36r](../evidence/gatheredge.md), the Staged spring
+on its local clock misses all ten powered edge pickups.
+Early on the three-bus schedule lifts all ten. At 18 mm/s
+both sets first touch at about 1.50 s but only Early holds
+through transport. The change includes timing. Cross the
+two clocks and springs. Keep the 18 mm/s pair for placement
+tests. Neither meets the 15 mm median threshold. Preserve
+four deep face flags even where their first measured
+crossings exceed 0.5 mm by less than a micron.
+
+[Both powered stacking recordings](../evidence/stackmotor.md)
+meet the development score. Starting with two flat pieces
+avoids the next lift of an already folded item. Keep
+that acquisition, sheet separation and control under load
+as open requirements.

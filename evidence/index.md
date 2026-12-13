@@ -1311,3 +1311,15 @@ Both give zero completed folds.
 [per-run intervals and raw readings](loadprofile.csv),
 [figure](figures/loadprofile.svg) and [tensor and trajectory checks](../scripts/profile_report.py).
 All 16 interruptions remain in the attempt ledger.
+
+[Free edge timing](gatheredge.md) includes [outcomes](gatheredge.csv),
+[50 ms observations](gatherwindows.csv), [deep contacts](gatherfaces.csv),
+[control comparison](gathercontrols.csv), [figure](figures/gatheredge.svg)
+and [analysis](../scripts/gather_report.py). Do not merge Early
+with Staged or treat the change as an isolated spring effect.
+
+[Three center stacking films](stackmotor.md) are independent
+recordings of earlier inputs. The [edit list and checksums](stackmotor.json)
+link to original media and traces on the recording computer.
+The [cut](../scripts/motor_cut.py) includes the complete speed failure
+and both powered placements. [Report](../scripts/stack_records.py).

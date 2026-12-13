@@ -1993,3 +1993,19 @@ For F42c put both timings on the same time axis. Show
 the fold with spring and clock labels visible at all
 times. Check the recorded state equality with and
 without logging before using a rate contrast.
+
+Show the inner edge of an angled front reader under
+magnification. The first 1.7 mm allowance misses by
+3.49 µm. The replacement extends that edge by 0.8 mm.
+Keep pad, solder, routing and sealing checks separate.
+
+### Available cut · F36s
+
+The [edit list](../evidence/stackmotor.json) keeps 14.8 s
+of each recording after a 5 s card. Watch the speed
+failure at 5.0–19.8 s and the powered attempts at
+24.8–39.6 and 44.6–59.4 s. The 10 Hz strip shows
+the latest saved receiver reading. Use the 6.2 s
+carry and 14.6 s withdrawal from M1 for stills.
+Follow this with the [free-edge comparison](../evidence/gatheredge.md)
+to show how much a change of grasp position matters.
