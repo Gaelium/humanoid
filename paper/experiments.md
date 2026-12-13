@@ -4836,3 +4836,64 @@ any candidate that loses the quarter-turn cloth and door
 postures. Recheck candidates on control and autonomous
 disturbances, then verify gearing, authority and thermal duty
 before changing the costed hardware.
+
+### F36g · 2026-12-13 UTC · contact or nearby material
+
+In F36d case 40 the held patch changes from 21 to 29 to
+143 vertices across the 96 kHz settings. Its peak drift
+changes from 0.53 to 9.96 to 7.67 mm. The maximum of the
+two previously logged load-weighted tangential paths stays
+below 0.52 mm. Add a retrospective table of those paths and
+the share of normal load carried at initially loaded sites.
+These tests use different observables. Do not change the gates.
+
+Repeat cases 16, 22, 37 and 40 in each 96 kHz setting, 12
+trials. They cover both opening sizes, both layer counts,
+a failed control, the disputed bite and a large displacement
+change. Use actual free faces and existing forces. Identify
+upper-piece points on a 2.5 mm material grid by interpolating
+within each solver triangle. At 2.08 s mark distances below
+radius plus 2 mm and separately reconstruct the actual vertex
+selection. Count loaded sites using the existing normal force
+threshold of 0.1 mN anywhere within the open interval 2.06 to
+2.10 s. Compare common loaded sites only at locations shared
+by both quadratures. Report the Jaccard overlap and counts
+by pad, also the common proximity set. Where both lack data
+report empty, without inferring retention.
+
+At 100 Hz from 2.08 to 3.35 s record the peak P90 change in
+position relative to the hand midpoint and to each moving
+pad for its loaded material. Save sparse IDs and individual
+maximum excursions rounded to µm for identifying differences
+on a shared set. Distinguish the P90 of individual maxima
+from the peak of simultaneous P90. Report normal-force
+weighted sliding, pad separation change and upper material
+motion. Require original asset and event identity and exact
+legacy metrics after removing only this observation. Compare
+the reconstructed vertex score within 1 µm. Preserve the
+F36d gate including 2 mm drift. Add no incompatible threshold
+by substituting a different quantity. Plot the initial
+neighborhood and loaded locations in rest coordinates, with
+the common-set displacement shown alongside.
+
+### F38c follow-up · 2026-12-13 UTC · yaw ratio
+
+A 44/36 yaw cleared four M vacuum turns. Keeping yaw direct
+with both other changes still clipped the lower yaw in all
+four. The larger yaw ratio also reached 0.7985 of the bus
+in two level-mop starts against the 0.79 gate. Reducing
+return pressure failed ground contact. Preserve the original
+6 mm bias and the unchanged vacuum. Test 42/38 and 43/37
+on both arms, retaining the 44/20 pitch and 44/34 roll, same
+24 known-state starts in total. Keep all limits and plot all
+yaw alternatives at 6 mm. Compare simultaneously measured
+angular velocity, shaft effort, clipping and remaining travel.
+Prefer a common ratio with every task and drive screen met,
+then the lower maximum demand fraction and the greater
+travel reserve. Check all three poses together, including
+the transition group. This follow-up was planned after
+seeing the vacuum and partial level-mop results. If no
+ratio qualifies, separate the roles of the two arms and
+check the time scaling of active commands before considering
+increased motor power. No change to the observed-state or
+autonomy tests without requalification.

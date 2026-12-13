@@ -5,7 +5,7 @@ from robot.machine import AXES
 from robot.stand import build
 from robot.instruments import loop
 from robot.wrist_load import Observer,Plant,TRAVEL,TEETH
-from scripts.wrist_gears import trials
+from scripts.wrist_gears import trials,intermediate
 
 
 class Transmission(unittest.TestCase):
@@ -17,7 +17,7 @@ class Transmission(unittest.TestCase):
             self.assertEqual(tuple(sum(q) for q in teeth),(80,64,78))
         with self.assertRaises(ValueError):
             Plant("m1",False,"pair")
-        for c in rows:
+        for c in rows+list(intermediate()):
             b,m,v,_,s=build(c)
             plant=b.wrist_plant
             servo=loop(b,m,v,c)
@@ -39,6 +39,18 @@ class Transmission(unittest.TestCase):
                     self.assertGreaterEqual(peak,2.85*ratio)
             self.assertAlmostEqual(m.geom("bgearl").size[0],.021 if plant.gears=="stock" else .023)
             self.assertAlmostEqual(m.geom("bpinionl").size[0],.013 if plant.gears=="stock" else .011)
+
+    def test_intermediate_yaw_only(self):
+        refs=[r for r in trials() if r["wrist_plant"]["gears"]=="pair" and r.get("park_down",0.)>=0.]
+        expanded=list(intermediate())
+        self.assertEqual(len(expanded),24)
+        for i,row in enumerate(expanded):
+            prior=refs[i//2]
+            expected=("mid","near")[i%2]
+            self.assertEqual(row,dict(prior,wrist_plant=dict(prior["wrist_plant"],gears=expected)))
+            plant=Plant(**row["wrist_plant"])
+            self.assertAlmostEqual(plant.ratio[0],(42/38,43/37)[i%2])
+            np.testing.assert_array_equal(plant.home,[0.,.40,0.])
 
     def test_measured_and_target_margin(self):
         import mujoco as mj

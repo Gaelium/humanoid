@@ -792,3 +792,29 @@ and the quarter-turn cloth posture. Match the same mop return
 and vacuum turn across gear choices. Label altered return
 pressure wherever used. Show the lowest single-turn margin
 and a motion that clips if present.
+
+### F23d and F26 · 2026-12-13 UTC · material validation
+
+Begin with the sample dimensions and 4.903 N force, show
+the grip width assumption and compare warp, weft and bias.
+For the dynamic test show aggregate error versus the rigid
+predictor on the measured A3 slow shake. Separate calibration
+and the unseen motions by hanger, hands and size. Include
+the stale-search control and label every numerical stop.
+Keep the licensed source trajectories local.
+
+### F36g · 2026-12-13 UTC · what was sliding?
+
+Place the same material coordinates beneath each of the
+three solver variants. Mark nearby points in gray and points
+that carried force on each finger in distinct colors. Pair
+the view with the jaw-relative motion and original P90.
+Keep the labels for retrospective and repeated measurements.
+Use the continuous 48 kHz grip view as separate context.
+
+### F38c yaw follow-up · 2026-12-13 UTC
+
+Put the vacuum turn and upper mop yaw on a single chart
+against gear ratio. Annotate the 2 N m limit and assumed
+0.79 bus fraction. Show the 3 mm park reference separately
+where floor contact fell below 98%.

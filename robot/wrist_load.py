@@ -6,6 +6,8 @@ from .rack import NO_LOAD,RATED,STALL
 
 TEETH={"stock":((40,40),(40,24),(39,39)),
        "pair":((40,40),(44,20),(44,34)),
+       "mid":((42,38),(44,20),(44,34)),
+       "near":((43,37),(44,20),(44,34)),
        "three":((44,36),(44,20),(44,34))}
 RATIOS=np.array([1.,5./3.,1.])
 TRAVEL=np.pi-.05
@@ -37,7 +39,7 @@ class Plant:
 
     @property
     def home(self):
-        return np.array([0.,.40 if self.gears in ("pair","three") else 0.,0.])
+        return np.array([0.,.40 if self.gears not in (None,"stock") else 0.,0.])
 
     def bounds(self,index,old):
         span=TRAVEL/self.ratio[index]
