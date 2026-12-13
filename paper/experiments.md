@@ -7169,3 +7169,22 @@ any effect of step size and bus slot. No choice without
 success at both endpoints across all 144 conditions per
 scale and inverse for that fit. No assumption of accuracy
 between selected points or of manufacturable seat matching.
+
+### F38w · 2026-12-13 UTC · reference check near the switch margin
+
+All 64 F38u trials meet the registered reserve. Two E 198
+trials have less than 0.10 mm additional release margin.
+Keep both signs of the marking error on the 36 mm handle
+with −20 mm button offset and 1,200 N/m switch stiffness.
+Fix the 24 N upper demand and every other setting, including
+the timer. Compare E 196 and 198 with their matched M 192
+and 194 references. Test both full and stepped faces at
+4, 8 and 16 kHz. Reuse all eight covered E settings.
+This adds 16 motions. Keep the original scores and report
+1.50 mm separately. Check per-tick hold until the lower
+and upper close commands change, actual positive request
+time, first force reversal, guard travel and difference
+between adjacent rates. Trace any disagreement before
+drawing conclusions about fit. The 16 kHz check refines
+the integrator while keeping the control clocks fixed.
+Even identical decisions do not establish measured accuracy.

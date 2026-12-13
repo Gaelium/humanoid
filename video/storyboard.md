@@ -1674,3 +1674,10 @@ the new low readings on M6. Show cases 397 and 413 on
 the same scale, then the [selection table](../evidence/pinbins.md).
 Use the 20 N request to illustrate residual error even at
 25 µm. These are instrument traces from the simulated stop.
+
+### F38w · reference command at the largest handle
+
+Annotate the supported 36 mm handle and both pad shapes.
+Compare the command packet and force reversal on M and E.
+Keep 1.50 and 1.60 mm visible as separate reference lines.
+This comparison has three simulation clocks and one model.
