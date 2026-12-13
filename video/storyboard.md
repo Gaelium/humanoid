@@ -2491,3 +2491,9 @@ location. Show any recovered handoffs including the transfer of custody,
 then the plate from both sides during closure. Keep the 10 N alert
 visible for the whole attempt once crossed. A struck canister remains
 a failure even with good final placement.
+
+G3c places the moving-arm traces beside the G3a guided edge test.
+Show the cuff region, actual coupled jaw load, release, wheel margin
+and the repeated miss if there is one. Keep the proxy materials,
+differing shapes and resolution changes labeled. Retain the CPU
+flex failure even if the finer result passes.

@@ -9866,3 +9866,51 @@ loads, support excess and lost grip. This equal-load approximation has
 no physical rating. Check room identity and chosen paths. Plot the
 paired gains and regressions with each prior intervention visible.
 Keep results separate from unseen tests.
+
+## 2026-12-13 · G3c · Does the free finger still gather under arm load?
+
+Both coarse free sock and both table towel G3b attempts lose the
+fabric. The empty jaws meet during the attempted lift. G3a's guided
+ends hold a separate sheet across the local mesh changes. Neither
+experiment resolves the combined question. Preserve the exact G3b
+arm, drive, wrist, base, support and motions. Use an isolated MuJoCo
+4.1 rigid world with no internal cloth, coupled to the Warp shell
+each 250 µs. Use a 240 kHz cloth integrator and compare 125 µs
+exchange on R2. Use 4 mm background on the full pattern and refine a
+material strip at the cuff to nominal 2 mm. Map the grid to the same
+tapered, collapsed outline. Use exact input mass divided by meshed
+area. This gives a heavy sock surrogate and a much lighter towel.
+These are unmeasured homogeneous proxies. No hollow sock, loop pile,
+seams, fiber extraction or air film. The isolated reference cloth
+and the robot tests have different materials, motion and controls.
+
+- `socklink` compares R8 and R2 at 4 mm. `socklocal` repeats both
+  with refinement. `sockclock` checks the R2 finer mesh at half rigid
+  step. `towelink` compares both full two-hand pickups at 4 mm after
+  validating the interface. Record attempts including no lift.
+- Sample positions and linear and angular velocities of the actual
+  slides before each step. Advance shell forces against the predicted
+  rigid twist. Apply the opposing average force and moment at the
+  original body point before completing the same arm step. The two
+  integrators do not iterate to implicit equilibrium. Compare force,
+  torque and rigid generalized power on an isolated patch first.
+  Accumulate edge and face quadrature at order 2 with contact memory.
+  Repeat broad phase every 10 substeps. Monitor max indentation,
+  time step, face entries, force range, strain and self collision.
+- Hold a free flat initial state above support until 160 ms before
+  the last 20 mm approach. Simulate the robot from reset. Invalidate
+  if early clearance is under 5 mm, per-step centroid motion exceeds
+  0.5 mm, rotation exceeds .01 rad, power residual exceeds 0.1 µW,
+  cloth leaves the plane region or collision checks fail. Model sheet
+  contact with active fingers and the plane only. Retain geometric
+  limits on extrapolation to unmodeled surfaces. Hardware compliance
+  outside the rigid model and missing links in the cloth collision
+  model require independent checks.
+- Same lift, contact duration, area, drift, release, support, robot
+  collision and retreat gates as G3b. Use normal force from each
+  exchange at the 200 Hz observation. Require agreement in decision,
+  ≤5 mm difference in sustained height and patch drift and ≤5 percentage
+  points in held area. Inspect force separately, rejecting sizing
+  inferences for >10% changes. Show peak and sustained lift, not
+  just touch. Use measured CPU/GPU times with checks and host stepping
+  included. Do not treat the speed as a standalone solver benchmark.

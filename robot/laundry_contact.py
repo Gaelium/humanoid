@@ -12,13 +12,15 @@ from .wrist_load import on_path
 
 
 class Pickup:
-    def __init__(self,mon,z,p):
+    def __init__(self,mon,z,p,sheets=None,xyz=None):
         m,v=mon.m,mon.v
         self.mon,self.p,self.z=mon,p,z
-        self.x=v.flexvert_xpos
+        self.external=sheets is not None
+        self.x=xyz if self.external else v.flexvert_xpos
         self.ref=self.x.copy()
         self.last=self.x.copy()
-        self.ends=list(m.flex_vertadr)+[len(self.x)]
+        self.ends=(list(np.cumsum([0]+[len(a.vertices) for a in sheets])) if self.external
+                   else list(m.flex_vertadr)+[len(self.x)])
         self.top=slice(*self.ends[-2:])
         self.patches={}
         self.servo=z["grasp"]
@@ -27,7 +29,7 @@ class Pickup:
         self.wheel=room.wheel_space.Envelope(mon.b.d)
         self.width=.1
         self.tcp=[v.site(h+"tcp").xpos for h in self.servo]
-        self.facets=[piece.footprint(z["pitch"]) for piece in room.pieces(z["room"])]
+        self.facets=sheets if self.external else [piece.footprint(z["pitch"]) for piece in room.pieces(z["room"])]
         assert [len(a.vertices) for a in self.facets]==list(np.diff(self.ends))
         assert np.allclose(self.ref[self.top,2],self.ref[-1,2])
         self.at_hold=None
@@ -88,7 +90,8 @@ class Pickup:
             self.width=min(self.width,self.wheel.actual(v,self.servo))
             self.mon.flag("wheel_width",self.width<.005)
         self.iterations=max(self.iterations,max(v.solver_niter))
-        self.strain=max(self.strain,np.max(abs(v.flexedge_length/m.flexedge_length0-1.)))
+        if not self.external:
+            self.strain=max(self.strain,np.max(abs(v.flexedge_length/m.flexedge_length0-1.)))
         self.min_z=min(self.min_z,self.x[:,2].min()-z["room"]["z"])
         motion=np.linalg.norm(self.x-self.last,axis=1)/.005
         self.peak_speed=max(self.peak_speed,max(motion))
