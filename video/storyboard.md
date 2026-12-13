@@ -1040,3 +1040,14 @@ and actual engaged height. Keep the 10 mm line on the plot.
 Pair with M and E on the same plate. Label any changed solver
 parameter on screen and reserve the term hardware improvement
 for changes tested under unchanged numerical settings.
+
+### F35b · timing of a hidden crossing
+
+On a new signed-sum recording, hold the first frame after
+8.207 s on the 44 mm R8 and the first frame after 8.473 s
+on the locked roller. Pair it with the independent depth
+graphic. A mark means a particular triangle has entered a
+finger past the limit. Show the order-four roller and later
+5 mm mesh through release. Keep drift above 12 mm visible
+even when the cloth finishes nearly flat. Label different
+drops and distinguish pickup from carry.

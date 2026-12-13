@@ -5475,3 +5475,22 @@ with actual delayed commands before retaining it. If the
 target change costs clearance, test further projection of the
 heel with its mass and other tool effects. Keep all earlier
 plate and guide regressions visible.
+
+#### F35b recordings · 2026-12-13 UTC
+
+Record the first two axial-cap examples on drop one with
+the 44 mm R8 and locked roller (1, 3), the same locked
+roller at order four (11) and the first completed fine
+locked-roller trial (14, drop five). Display running pickup
+patch drift at 100 Hz, first crossing count accumulated
+over unique triangle and finger pairs at the integration
+clock, peak sampled indentation and the shorter of the two
+projected hem spans. Record both hand loads, first crossing
+time and carry drift in the trace. Use an oblique contact
+camera to reveal the flat axial end. Repeat with fixed
+accumulation and require identical assets, original metrics,
+events and hashes at every 10 ms observation as represented
+by the stored trajectory digest. Check the first displayed
+event is within one frame after the measured crossing.
+Report any mismatch. The rendered frames are at 20 Hz and
+cannot independently resolve a microscopic incursion.

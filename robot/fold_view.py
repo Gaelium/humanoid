@@ -32,6 +32,8 @@ class Gallery:
         p=self.hand.poses()
         center=p[2:4,:3].mean(axis=0)
         views=[camera([0.,0.,.068],-116,37,.49),camera(center,-95,11,.135)]
+        if c.get("face_view"):
+            views[1]=camera(center,-39,8,.090)
         images=self.renderer.render(x,views,bodies(p,self.hand.tips),.55)
         clock=round(t/self.world.dt)
         w=score.time
@@ -63,6 +65,16 @@ class Gallery:
         extra,labels=edges(x,score.ny,c["model"]=="spread")
         vals=dict(first=loads[0],second=loads[1],**extra)
         fields=[("Far pair, min","first","N",None),("Near pair, min","second","N",None),*labels]
+        if c.get("face_view"):
+            first=self.hand.trace.first.numpy()
+            high=self.hand.high.numpy()
+            marks=first[first>0]
+            vals.update(pick_mm=max(score.drift),carry_mm=max(score.transfer),
+                        entered=len(marks),indent_mm=1000.*high[0],
+                        first_ms=(min(marks)-1)*1000.*self.world.dt if len(marks) else -1.)
+            fields=[("Pickup drift","pick_mm","mm",12.),("Face crossings","entered","",0.),
+                    ("Peak indent","indent_mm","mm",2.),labels[1]]
+            phase+=f"  /  order {c['order']}"
         if c.get("hover"):
             phase="Hover control"
         self.capture.composite(images,wall,vals,fields,c["gripper"].title()+"  /  "+phase)
