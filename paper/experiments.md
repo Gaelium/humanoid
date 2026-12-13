@@ -9038,3 +9038,83 @@ including all rigid and same-start controls. Keep the
 first two rates in the decision. Report 1 mm slip
 agreement in addition to the existing criteria.
 No retuning between clocks.
+
+### F45c · 2026-12-13 UTC · let the core leave the seat
+
+Freeze the two short and long F45b shapes, support axes
+and assembly mass models. Replace F40l's signed traction
+over an ideal rigidly attached region with compression-only
+contact and tension confined to the pilot bores. Preserve
+the rigid core for now. Use small-strain stem elasticity
+at the F40k constants, same clamp options and same rack
+force location. Compare normal force at X = 130, 155,
+170 and 184 mm on center. Add Z = ±25 and ±52 at X = 155
+and ±32 at 184. Report the curved-tip inputs as projected
+wrenches. Use the right jaw's coordinates and +Y toward
+the support with equal rack reaction at X = 99.65, Z = −21.2.
+Use 10 N and 36 N cases, independent unloaded reference,
+all dry and quasistatic. No lateral traction, seal,
+core or fastener flex beyond the springs specified here.
+
+Use uniform nominal quadrature on the common plane,
+excluding access bores and all core holes. Distribute
+samples with nonnegative linear shape functions on
+the contact triangles. Refine the pressure partition
+over both continuous strips. Use 2, 4 and 8 cells along
+X for the short support, 4, 8 and 16 for long. Use
+1, 2 and 4 across the lower strip, 2, 4 and 8 across
+the upper strip. Average tractions in each occupied
+cell. Include empty cells only in accounting. Use
+area-weighted forces on the modeled straight barrel
+of each pilot with first moments corrected to the axis.
+No distributed tensile pressure on the flat seat.
+Keep the drive and barrel resultants at their nominal
+locations. Use the same first-order tetrahedra as F40k
+with nominal pitches 1.10, 0.80, 0.64 and 0.58 mm.
+Preserve failure data if a fine solution exceeds local
+memory limits. Do not infer contact from appearance.
+
+Condense normal compliance with a sparse direct solve per
+clamp and mesh. Use an independent equilibrium and work
+check and an exact symmetric rigid-foundation test.
+Use linear compression stiffness 500 N/mm³ over the area
+of a patch as an order-of-magnitude E/h screen. Use 5000
+N/mm per tensile anchor as an assumed effective stiffness
+including seat and thread. Vary each tenfold softer and
+compare a nominal zero pre-extension with an assumed
+0.020 mm interference at the anchors. Report all eight
+combinations. No suggested preload or material rating.
+Solve for the nonnegative compression and tension forces
+that minimize complementary energy at prescribed total
+force and two moments. Include the prescribed drive load
+in the potential. Use an independent constrained solve
+on the coarsest mesh at the central load.
+
+Check free residuals under 0.000001 N, moments under
+0.0001 N mm, relative work error under 1e−6, symmetry
+error under 1e−7 mm/N, solid volume error under 1.2%,
+loaded patch area error under 1%, no missed quadrature
+area without reporting, signed gap violation under 1e−6 mm
+and negative force under 1e−6 N. Compare the effective
+change from zero force, peak mean gap, sum and largest
+individual anchor tension and highest mean pressure.
+Check normal force balance at the screw and strip moment
+arms against the F45a lower bound. A motion above 1 mm or
+rotation above 0.02 rad leaves the small-displacement
+screen. Compare against 0.10 mm for seating or datum
+loss and report clamp sensitivity. Keep the 36 N force
+as a simulation input only.
+
+For the nominal 36 N central case require differences
+of at most 0.025 mm and 10% in relative loaded motion,
+at most 0.025 mm in peak opening and at most max(1 N,
+10%) in total spring tension at the two finest meshes
+and the two finest contact grids. Use the finer value
+as denominator. Treat pressure peaks as discretization
+diagnostics. Track the four extremal starts separately.
+Reject a change that gains moment arm at the cost of
+higher central tension or increased relative displacement
+beyond the numerical tolerance. Retain unresolved outcomes
+for a finer grid or direct dry measurement. Plot loaded
+travel, gaps and tension against bearing length and clamp.
+Keep F40n separate from this unilateral interface result.

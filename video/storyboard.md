@@ -2228,3 +2228,12 @@ Label the earliest separation above 1 mm at 36.25 s after first stop.
 Keep the half-millimeter rolling length visibly marked as assumed.
 Finish before the hand arrives. The fitted geometry and cause of
 rolling need separate tests.
+
+F45c plan · Overlay the nominal central X load on the
+two seat maps. Show pressure on each strip and separate
+anchor tension arrows. Animate no guessed extrapolation
+between measured states. Plot gap and datum travel over
+mesh refinements. Label the screen as a dry rigid-core
+calculation with assumed joint springs. Hold an empty
+frame for a magnified view of the real seat during
+a passive fit test.
