@@ -289,6 +289,18 @@ def verify(media=False, tracked=False):
                 rows=report.results(data)
             check_table(name,rows)
             assert (root/(name+".md")).read_text()==report.report(data)
+    if (root/"twohands.csv").exists() and included(root/"twohands.csv"):
+        from scripts import hands_report
+        tasks=completed(hands_report.INPUTS)
+        hands,crossings=hands_report.results(tasks)
+        check_table("twohands",hands)
+        check_table("twohands_faces",crossings)
+        assert (root/"twohands.md").read_text()==hands_report.report(tasks)
+    if (root/"marker_load.csv").exists() and included(root/"marker_load.csv"):
+        from scripts import marker_load_report
+        observed=completed(marker_load_report.INPUTS)
+        check_table("marker_load",marker_load_report.results(observed))
+        assert (root/"marker_load.md").read_text()==marker_load_report.report(observed)
     if (root/"release_grid.csv").exists() and included(root/"release_grid.csv"):
         from scripts import release_grid
         grid=completed(release_grid.INPUTS)

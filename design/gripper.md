@@ -602,3 +602,25 @@ hand fully loaded and ease just the second spring. Verify
 surface loads and continued activation until release.
 A measured switch curve, mounting clearance and return delay
 on the household vacuum are prerequisites to transfer.
+
+### F36i · keep a powered center grasp in the comparison
+
+[Thirty CUDA starts](../evidence/twohands.md) leave the
+stepped 155 mm hand as a center-grasp candidate on one
+material. It stacks two separate flat articles from the
+middle on both tested motors, at both 22 and 36 mm.
+The leading-edge alternative works only at 36 mm with
+little room to the 15 mm center gate. The same powered
+drive cannot retain the flat edge for a half fold or
+finish either loose spread. At 1.60 s the 36 mm opening
+has closed to about 13.3 mm compared with 3.45 mm under
+the direct guide. Keep the constrained approach, investigate
+when the wrinkle enters the grip and test the center as
+a way of starting an inverted V on a flat household
+surface. Preserve the old edge motion, actual cloth ordering
+and stationary-half requirements in the record.
+
+[Frame-zero loads](../evidence/marker_load.md) on a separate
+hanging sample are sensitive to point constraints. No
+mechanical limit follows from a single uncalibrated cloth
+model. Keep both motion and physical material checks open.

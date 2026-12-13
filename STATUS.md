@@ -1623,3 +1623,26 @@ room 69.841 GB and soft room 89.841 GB. Drive free
 305.196 GB. .local 9.416 GB, .venv 0.456 GB, evidence
 0.209 GB, Git 0.056 GB. No cleanup. Next 64 rigid transfers
 reserve 0.052 GB and the next 21 GPU runs 2.051 GB.
+
+### 2026-12-13 UTC · F26d and F36i · where the grip survives
+
+[Two guided hands](evidence/twohands.md) pass all four
+powered center stack starts, 2/4 powered edge stacks, no
+powered half fold or spread. Keep faster closure and center
+capture as separate experiments. No full routine credit.
+[Initial gradients](evidence/marker_load.md) localize the
+largest free acceleration to released markers on 9/9 fits.
+F26e selected 2 mm bounded point displacement for checks
+against measured motion. Static fits and the vacuum hold
+test are waiting for their dynamic comparisons. Early
+transfer, GPU cloth and mechanical development continue.
+
+24,831 indexed attempts. 313 CPU and 29 isolated tests
+passed. Reviewed both plots and the older facefilm 0 at
+7.00 s, trace and overlay 14.01 mm pickup drift. GPU peak
+63 °C for twohands, 73 software and zero hardware thermal
+samples. Actual and peak 10.176 GB, projected 14.384 GB.
+Normal room 69.824 GB, soft room 89.824 GB, drive free
+305.175 GB. .local 9.426 GB, .venv 0.456 GB, evidence
+0.212 GB, Git 0.059 GB. No cleanup. Next 21 GPU attempts
+reserve 2.051 GB, 32 rigid trials 0.051 GB.

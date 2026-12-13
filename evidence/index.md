@@ -1049,3 +1049,24 @@ Pressedge 4, 12 and 20 isolate E 196 at 8 kHz. Pressedge 22
 is worse at 26 mm/s. The faster rates fail F38q. The earlier
 [packfilm](packfilm.json) shot at 2.90 s is a different hand
 and an early press. Keep the later-release shot open.
+
+### F26d · release of tracked cloth
+
+[Initial field](marker_load.md) connects all 18 markerload
+reconstructions, 18 starts from hanginit and initfine and
+eight clock controls by ID in [the table](marker_load.csv).
+[Plot](figures/marker_load.svg) and [source](../scripts/marker_load_report.py).
+Every fit concentrates acceleration at a released marker.
+Eight original motions and five clock controls stop even
+though all first-step estimates are below the velocity gate.
+This is the training prefix. Keep measured coordinates local.
+
+### F36i · five bimanual starts
+
+[Two hands](twohands.md), [30 original CUDA attempts](twohands.csv),
+[120 geometry checks](twohands_faces.csv), [plot](figures/twohands.svg)
+and [analysis](../scripts/hands_report.py). Twohands 0–5 are half
+folds, 6–17 loose drops, 18–23 center stacks and 24–29 edge stacks.
+Twohands 7 loses its grip despite high final coverage. All four
+powered center stacks pass here. Stackmotor will repeat 18–20
+live with the same actuator comparison. No direct F36i take yet.

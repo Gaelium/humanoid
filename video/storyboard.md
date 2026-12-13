@@ -1488,3 +1488,15 @@ the assumed observation width alters reaction, strain and
 position error. Identify the training prefix and assumptions.
 Use aggregate magnitudes only. No redistribution of the
 tracked motion, no claim of a robot grasp or material fit.
+
+### F26d and F36i · two ways to get the wrong answer
+
+Use [marker load](../evidence/figures/marker_load.svg) to
+compare a small estimated initial step with a later abort.
+Then show [the two-hand grid](../evidence/figures/twohands.svg).
+Twohands 7 finishes almost flat but one side slips away.
+Do not substitute facefilm 0 for that take. It is an older
+round pad. At 7.00 s it already has 14.01 mm pickup drift,
+with a later face crossing. The powered center stack still
+needs live repeats of 18–20 and mesh refinement. Distinguish
+two pieces initially side by side from separating a pile.

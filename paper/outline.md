@@ -1020,3 +1020,25 @@ limits. E 196 misses the development target at 8 kHz by
 at both rates. Two faster settings fail a stricter test.
 Measure response under reduced parked load. The modeling
 uncertainty is large relative to the residual.
+
+### F26d · initial-marker reactions
+
+[Elastic gradients and measured motion](../evidence/marker_load.md)
+show that optimizing energy while enforcing point positions
+leaves large reactions where constraints are removed. On
+the 65 × 97 fit the fastest such node would reach 4.538 m/s
+in one step. The original dynamic guard stops on step 2 at
+12.927 m/s. Energy, worst strain, first-step estimate and
+dynamic rejection are different observables.
+
+### F36i · two guided hands
+
+[Both powered alternatives](../evidence/twohands.md)
+stack two initially separated flat pieces at two center
+openings, yet both fail the flat half fold and two loose
+spreads. One loose spread reaches 99.92% coverage while
+the weaker grip retains bilateral contact for only 30.74%
+of carry. The guide and drive differ in inertia and
+constraints. Avoid attributing transfer loss to a motor
+constant. Keep time-resolved contact, grip drift, speed
+and final registration as separate requirements.
