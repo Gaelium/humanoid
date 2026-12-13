@@ -7976,3 +7976,90 @@ then the smaller maximum median pair error. Otherwise
 assess post-release height and shape recovery before
 proposing another intervention. No physical force or
 laundry qualification from this development case.
+
+### F41b · 2026-12-13 UTC · read both faces around the dead axle
+
+Attempt to measure twist where the springs act, without
+requiring a centered magnet, a slide estimate or motion to
+initialize at an end stop. Preserve F41a and all its fit
+results. Test an alternate uniform rear shoulder extended
+to radius 23.3 mm through the original 1 mm recess depth.
+Keep the front lip. On each free end face reserve a
+0.10 mm optical annulus from 19.8 to 22.8 mm. The code
+is ten sinusoidal periods, indexed in the common YZ frame.
+A relative angle is unique over ±0.270 rad, with a
+separate check on the phase margin.
+
+Place three VCNT2020 keepouts on 21.3 mm at −12°, 0°
+and +12° around each of two opposite diameters. The
+input reads at +Z and −Z and the output at +Y and −Y.
+Use a 0.5 mm optical gap, allow 0.1 mm solder under the
+0.8 mm package. Include boards, standoffs, the jaw
+motor and both roll motor boxes. Use full carriage
+travel in the front board clearance argument. Test
+all nine F41a poses with the 64 mm wrap. Retain the
+0.001 mm³ solid intersection limit. Check the housing
+union from F38z and moving float. Intersect one
+deliberately shifted reader with each label as rejection
+controls. Independently try the original shoulder with
+the same label and record unsupported area. Inspect
+the neutral STEP file after export and repeat the build.
+Account for additional mass and cost in the hand budget.
+Cable bends, fastening, optical response, seals and
+strength remain open. No powered or physical test.
+
+### F41c · 2026-12-13 UTC · torsion readout before control
+
+Compare one and two opposed triplets per rotating face.
+Compute phase by three-component projection with equal
+spacing in code angle. Average opposing complex readings
+before evaluating phase. Work in one stationary axis
+convention. Compare the faces directly and wrap into a
+single period. Sweep relative displacement across both
+F41a stops at 25 µm intervals and common angle across
+one full turn. Report maximum absolute displacement
+error in µm at a 10 mm gear radius, calibration residual
+budgets and unambiguous range. Use the prior ±25 µm
+screen for four dry setpoints only. Use worst-case
+absolute error addition as well as sampled runs.
+
+Evaluate zero error, reversing 25, 50 and 100 µm lateral
+center offsets on the two faces, differential optical
+signal residuals up to 2% of AC amplitude and finite
+ADC resolution. Verify a 12-period ambiguity control.
+At 36 mm/s each way, include delay, inter-channel skew
+and a missed update. State how much remains available for
+elastic deformation and phase registration. Keep the
+chip datasheet timings separate from assumed electronics.
+A single silently aliased reading, loss of signal
+or a maximum error above the allowance prevents
+qualification in that condition. Investigate printed
+tracks with explicit aperture and calibration perturbations
+separately before any control change.
+
+### F42b · 2026-12-13 UTC · where does the loose edge land?
+
+On the partially completed F36r screen cases 13 and 14
+both carry through a half fold within 36 mm/s. Their
+mean near edges end at X = 147.05 and 145.20 mm
+compared with 116.85 and 116.86 mm at the far edge.
+Both miss 15 mm median pairing. Freeze the 18 mm/s Early
+condition for diagnosis. F36r remains a separate study
+over all 21 settings. Keep every F36r result.
+
+Repeat both F36r controls and back up the wrist targets
+by 16, 32 and 48 mm before opening, relative to the
+108 mm approach endpoint. Retain the original wrist
+blend, 18 mm retreat during opening, actuator command,
+spring, pose, timing, 44 mm grip and all scoring. Verify
+reach and speed of the original and three shorter moves
+at 200 Hz. Require the same measured samples through
+the lift within each drive on this source. Check prior
+control equality separately. Test the signed X offset
+as well as placement. Require an original pass on both
+M1 and M6, ≤36 mm/s on shaft and slides and the same
+15/30/15 mm thresholds as F36r. Report residual ridge
+height, projection and face failures even with alignment.
+Prioritize a pair with the lowest worst median mismatch,
+breaking ties by smaller wrist change. Run a numerical
+and contact sensitivity check before broader transfer.

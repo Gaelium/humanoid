@@ -1967,3 +1967,24 @@ and mark the 2.8345 mm lower bound. Distinguish
 the three inconsistent raw readings from the
 closest verified sample. Use the paired charts
 until a matched replay has been checked.
+
+### F41b–c · measuring the spring, both faces
+
+Cut through the gear along X and mark the blocked
+magnet position. Lift the two printed tracks off their
+faces, show the 0.5 mm air gaps and the opposed sensors.
+Animate the two measured phases on the unit circle.
+Sweep from one limit to the other. Show a wrap failure
+with too many periods and move the shaft sideways on
+both single and opposed readouts. Mark the difference
+between predicted resolution and verified accuracy.
+Label the STEP and signals as proposed and simulated.
+
+### F42b · where the hem lands
+
+Trace X on the leading and resting edges. Freeze at
+opening and mark the 108, 92, 76 and 60 mm paths.
+Pair the original release with the closest two-drive
+case. Include side views, final ordering, mesh size,
+residual height and the narrower 44 mm contact strip.
+Keep the stricter transfer target on screen.
