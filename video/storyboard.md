@@ -2308,3 +2308,9 @@ Compare G1d and G1e from identical camera positions. Keep the wide
 camera fixed and use a steeper synchronized view into the drawer.
 Display the action number through each transition. Save a continuous
 run per input and verify every telemetry timestamp and state digest.
+
+G1 E gallery includes every rigid action in order with failures
+in place. The long sequence pairs E before and after, then M before
+and after. Only the summary may cut between excerpts. Keep the
+originals, full telemetry, display rate, intervention count and
+reproduction instructions in the evidence index.

@@ -9422,3 +9422,11 @@ targets. Check the same four sequence cases. No scene edits,
 helpers, pose snapshots or object position resets during execution.
 Preserve successes and failures in the footage and verify pose
 hashes and metrics against the originals.
+
+Film all fifteen G1d E controls in their original order. Include the
+four matched kitchen takes at 4 kHz, before and after the 13 mm grasp
+change with both M and E. These are repeated simulations for display,
+excluded from sample counts. Require a match on input, generated scene
+bytes, all event times, metrics and final state. Check the renderer,
+thermal and memory limits, complete frame counts, timestamps and both
+SHA-256 digests. Keep videos and sampled paths private.

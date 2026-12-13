@@ -1,0 +1,76 @@
+"""Uncut complete attempts. The selection covers every nominal rigid action."""
+import csv
+import json
+import math
+import sys
+
+import numpy as np
+
+from robot import home_layout as layout
+from robot.ledger import ROOT,atomic,hash_file
+from robot.run import exact_case
+from scripts.challenges import store
+from scripts.cloth_report import groups
+
+INPUTS={"homefilm":"homeexec","trayfilm":"kitchen trayclear"}
+
+
+def selected(name,g):
+    if name=="homefilm":
+        z=g["homeexec"][2:]
+        assert tuple(r["initial"]["task"] for r in z)==layout.FULL
+        assert all(r["mode"]=="E" for r in z)
+        return z
+    if name=="trayfilm":
+        return [g[k][i] for i in (2,0) for k in ("kitchen","trayclear")]
+    raise ValueError(name)
+
+
+def inspect(name,g,media=False,write=False):
+    items=[]
+    directory=ROOT/"evidence"/(name+".json")
+    for i,(src,r) in enumerate(zip(selected(name,g),g[name],strict=True)):
+        assert exact_case(r)==exact_case(src)
+        for key in ("assets_sha256","metrics","events","event_s","outcome","retries"):
+            assert r[key]==src[key],(r["id"],key)
+        perf=r["graphics"]
+        assert "NVIDIA" in perf["renderer"] and perf["peak_process_mib"]>0.
+        assert perf["peak_temperature_c"]<85 and perf["min_free_mib"]>=1280.
+        if write:
+            item=json.loads((ROOT/f".local/clips/{name}-{i:04d}.json").read_text())
+        else:
+            item=json.loads(directory.read_text())[i]
+        m=r["metrics"]
+        t=m["duration_s"] if "actions" in m else m["program"]["time_s"]
+        n=math.ceil(20*t-1e-6)
+        assert item["id"]==r["id"] and item["fps"]==20 and not item["replay"]
+        assert item["frames"]==n==perf["samples"] and item["seconds"]==n/20.
+        assert item["renderer"]==perf["renderer"]
+        more=dict(source=src["id"],outcome=r["outcome"],version=r["revision"],
+                  input_mode=r["mode"],task=r["initial"]["task"],final_state=m["final_sha256"])
+        if not write:
+            for k,value in more.items():
+                assert item[k]==value
+        if media or write:
+            for k in ("file","trace"):
+                assert hash_file(ROOT/item[k])==item["sha256" if k=="file" else k+"_sha256"]
+            with (ROOT/item["trace"]).open() as f:
+                rows=list(csv.DictReader(f))
+            np.testing.assert_allclose([float(a["t"]) for a in rows],np.arange(n)/20.,rtol=0.,atol=1e-8)
+            items_seen=list(dict.fromkeys(a["article"] for a in rows))
+            expected=[a["item"] for a in m["actions"]] if "actions" in m else [r["initial"]["task"]]
+            assert items_seen==expected
+            assert all("phase" in a and a["phase"] for a in rows)
+        items.append(dict(item,**more))
+    if write:
+        atomic(directory,json.dumps(items,indent=2,sort_keys=True)+"\n")
+    return items
+
+
+if __name__=="__main__":
+    name=sys.argv[1]
+    if "--verify" in sys.argv:
+        z=inspect(name,groups(INPUTS[name]+" "+name),True,True)
+        print(len(z),sum(r["frames"] for r in z),"verified original frames")
+    else:
+        store(name,dict(common={},cases=[exact_case(r) for r in selected(name,groups(INPUTS[name]))]))
