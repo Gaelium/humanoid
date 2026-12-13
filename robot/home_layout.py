@@ -5,7 +5,8 @@ DISHES=("cup","mug","bowl","plate")
 FURNITURE=("drawer","cupboard")
 SOFT=("sock","towel","pile")
 RIGID=(*DISHES,"spoon","block","scrubber",*FURNITURE,"shelf","handoff","bin","sink","rack")
-ALL=(*RIGID,*SOFT)
+FULL=(*RIGID,"palmbrush")
+ALL=(*RIGID,*SOFT,"palmbrush")
 # Box dimensions are full extents. Round items use the outside diameter.
 DIMS={"cup":(.069,.069,.113,.145),"mug":(.077,.077,.095,.265),
       "bowl":(.174,.174,.066,.32),"plate":(.210,.210,.025,.38),
@@ -15,7 +16,7 @@ DIMS={"cup":(.069,.069,.113,.145),"mug":(.077,.077,.095,.265),
       "handoff":(.062,.052,.268,.235),"bin":(.166,.326,.092,.415),
       "sink":(.068,.068,.100,.13),"rack":(.064,.064,.109,.165),
       "sock":(.205,.083,.004,.026),"towel":(.240,.320,.003,.026),
-      "pile":(.274,.342,.035,.086)}
+      "pile":(.274,.342,.035,.086),"palmbrush":(.0635,.0635,.1016,.118)}
 
 
 def machine():
@@ -48,7 +49,7 @@ def nominal(task):
         height=0.
     if task in SOFT:
         x,y,pitch=.54,0.,0.
-    if task in ("spoon","handoff","scrubber","plate","bowl"):
+    if task in ("spoon","handoff","scrubber","plate","bowl","palmbrush"):
         pitch=0.
     return dict(item=task,dims=list(DIMS[task]),x=x,y=y,z=height,yaw=pitch,mu=.63,
                 drive=.31,front=.333,wall=1.005,aisle=1.78,clutter=0,
@@ -73,7 +74,7 @@ def draw(task,room_seed,item_seed,novel_room=False,novel_item=False):
     a,b,c,m=DIMS[task]
     scale=item.uniform(1.13,1.29) if novel_item else item.uniform(.94,1.065)
     aspect=item.uniform(.78,.90) if novel_item else item.uniform(.96,1.05)
-    if task in DISHES+("sink","rack","shelf"):
+    if task in DISHES+("sink","rack","shelf","palmbrush"):
         b=a
     else:
         b*=aspect

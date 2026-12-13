@@ -177,6 +177,25 @@ def vessel(d):
     return parts
 
 
+def brush(d):
+    """Retail envelope with a dry handle and seven independently sliding bristle bundles."""
+    a,_,h,m=d["dims"]
+    parts=[cylinder("stock",(0.,0.,.346*h),.48*a,.12*h,MINT,mass=.17*m),
+           cylinder("neck",(0.,0.,.50*h),.36*a,.19*h,CREAM,mass=.14*m),
+           cylinder("grip",(0.,0.,.777*h),.50*a,.365*h,DARK,mass=.46*m),
+           cylinder("button",(0.,0.,.98*h),.30*a,.04*h,BERRY,mass=.09*m)]
+    for i in range(7):
+        angle=pi*i/3
+        r=.344*a if i else 0.
+        xy=r*np.array([cos(angle),sin(angle)])
+        stiffness=d.get("brush_k",2450.)/7.
+        joint=(f'<joint name="flex{i}" type="slide" axis="0 0 1" range="-.001 .012" '
+               f'stiffness="{stiffness}" damping="1.35"/>')
+        tile=cylinder("bristle"+str(i),(0.,0.,.143*h),.149*a,.286*h,CREAM,mass=.02*m)
+        parts.append(f'<body name="tuft{i}" pos="{vec([*xy,0.])}">'+joint+tile+'</body>')
+    return parts
+
+
 def article(d):
     k=d["item"]
     if k in FURNITURE:
@@ -187,6 +206,8 @@ def article(d):
     origin=f'<body name="article" pos="{vec([x,y,z+start])}" euler="0 0 {d["yaw"]}"><freejoint name="object"/>'
     if k in (*motion.DISHES,"rack","sink"):
         parts=vessel(d)
+    elif k=="palmbrush":
+        parts=brush(d)
     elif k=="bin":
         parts=[inertia(m,(0.,0.,h*.44),(a,b,h)),block("bottom",(0.,0.,.004),(.5*a,.5*b,.004),MINT)]
         for i in (-1,1):

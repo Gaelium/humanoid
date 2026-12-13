@@ -2292,3 +2292,7 @@ Show both grippers and the obstructing cases during approach.
 Freeze the evidence for the inter-arm collision before the shared
 contact and the subsequent fall. Show loaded distance for the
 scrubber and preserve the full 3D plate motion even on a near miss.
+
+For G1c show both rims throughout yaw, the brush contact patch during
+the loaded stroke and the donor and receiver during exchange. Keep
+each object in view at withdrawal and flag tip margins below 30 mm.

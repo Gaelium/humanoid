@@ -9361,3 +9361,29 @@ inherits the counter study's white noise and quantization.
 Use the same scoring. These are development cases. Afterward repeat
 all 14 with the chosen variant and compare timestep sensitivity.
 Keep direct-path failures and any new interference visible.
+
+#### G1c · preserve separation, compare clocks and ordinary tools
+
+The first two-hand plate rotation followed two straight chords. At
+mid-turn this shortens a 190 mm span by 10.25 mm. Carry via a
+common center with rotating grasp offsets. On the bowl allow
+168 mm center spacing so the 160 mm cases start apart. Keep the
+same article and scores. After the lower yaw case struck the higher
+pad, put the top of the carton 9 mm below donor pad center and the
+lower grasp at 56 mm. Move up 5.5 mm on the rigid sponge to give the
+fingers room and reduce load integrator gain from 1.5 to 0.24 mm/s/N
+after oscillation. Retain the fixed and first feedback results.
+
+Add an ordinary palm brush pickup, operation and return to the 14
+existing cases. Use the OXO 36481 nominal 101.6 × 63.5 mm retail
+envelope from [Staples](https://www.staples.com/oxo-good-grips-multicolor-soap-brush-36481/product_683572)
+and [Everything Kitchens](https://www.everythingkitchens.com/oxo-soap-dispensing-palm-brush.html).
+Start at 118 g after a [retailer listing](https://www.canadiantire.ca/en/pdp/oxo-refillable-no-mess-soap-dispensing-palm-cleaning-brush-2425938p.html)
+of 0.26 lb assembled. These are listings, not measurements. Model a
+straight rubber-like grip, seven independent normal sliders, total
+2,450 N/m stiffness and 9.45 N s/m damping as assumptions. The true
+profile, contents, drag, bristle bending and stiffness require
+measurement. Count contact outside the grip as interference.
+Apply the same 120 mm loaded wiping and return test. Run all 15
+at 4 and 8 kHz with the same close, effort and endpoint criteria.
+Keep convergence on terminal task metrics separate from overall pass.

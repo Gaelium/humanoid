@@ -68,3 +68,22 @@ class HouseholdTest(unittest.TestCase):
                 self.assertEqual(len(motion.targets(p.scene)),8)
                 self.assertEqual(p.at(p.path.t[p.names.index("Transfer")])[-1],"ab")
                 self.assertAlmostEqual(p.gap,.051)
+
+    def test_arc_holds_span_at_the_turn(self):
+        lengths=[]
+        for method in ("opposed","arc"):
+            p=motion.make(dict(layout.trial("plate"),maneuver=method))
+            i=p.names.index("Transfer")
+            lengths.append([np.linalg.norm(np.diff(p.at(t)[1][:,:2],axis=0))
+                            for t in np.linspace(*p.path.t[i:i+2],51)])
+        self.assertGreater(np.ptp(lengths[0]),.010)
+        self.assertLess(np.ptp(lengths[1]),1e-10)
+        for c in home_trials.clock_cases():
+            if c["dt"]==.000125 and c["task"]!="palmbrush":
+                continue
+            _,m,v,xml,p=home_room.build(c)
+            self.assertTrue(p.check["feasible"])
+            self.assertEqual(v.ncon,3)
+            if c["task"]=="palmbrush":
+                self.assertAlmostEqual(m.body_subtreemass[m.body("article").id],.118)
+                self.assertEqual(m.body_rootid[m.body("tuft5").id],m.body("article").id)

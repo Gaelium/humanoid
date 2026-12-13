@@ -16,6 +16,21 @@ def revisit():
             yield dict(layout.trial(task),maneuver=method,load_control=task=="scrubber")
 
 
+def revised(task,mode="M",dt=.00025):
+    c=layout.trial(task,mode)
+    c.update(maneuver="arc",dt=dt,load_control=task in ("scrubber","palmbrush"))
+    if task=="scrubber":
+        c["gain"]=.00024
+    return c
+
+
+def clock_cases():
+    for dt in (.00025,.000125):
+        for task in layout.FULL:
+            yield revised(task,dt=dt)
+
+
 if __name__=="__main__":
     store("homepilot",dict(common={},cases=pilot()))
     store("homerevisit",dict(common={},cases=list(revisit())))
+    store("homeclock",dict(common={},cases=list(clock_cases())))

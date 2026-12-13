@@ -31,8 +31,10 @@ class Task:
         self.m,self.v=m,v=mon.m,mon.v
         self.item=v.body(body)
         self.furniture=self.k in FURNITURE
-        self.object=set(map(int,np.flatnonzero(m.geom_bodyid==m.body(body).id)))
+        self.object=set(map(int,np.flatnonzero(m.body_rootid[m.geom_bodyid]==m.body(body).id)))
         self.handle={m.geom(prefix+"bar").id} if self.furniture else self.object
+        if self.k=="palmbrush":
+            self.handle={m.geom(prefix+"grip").id}
         self.support={i for i in range(m.ngeom) if m.geom(i).name in
                       {prefix+s for s in ("surface","draining_board","basin")}}
         self.allowed={(i,j) for i in mon.pad for j in self.handle}
@@ -163,7 +165,7 @@ class Task:
             gate("lift",self.clear_time>=.05-1e-6,self.release)
             if k=="handoff":
                 gate("shared",self.overlap>=.135-1e-6,self.share)
-            if k=="scrubber":
+            if k in ("scrubber","palmbrush"):
                 gate("work",self.travel>=.12 and self.peak<=30.,self.release)
             if k in DISHES:
                 gate("reorient",yaw<=10.)
@@ -192,14 +194,14 @@ def film(capture,task,t,values,phase):
     if task.furniture:
         first=("Opening","opening","mm" if task.k=="drawer" else "deg",None)
     capture.frame(task.m,task.v,t,values,cams,[first,("Grip drift","drift_mm","mm",8),
-                  ("Wrist load","wrist_Nm","Nm",None),("Tip margin","tip_mm","mm",None)],phase)
+                  ("Wrist load","wrist_Nm","Nm",None),("Tip margin","tip_mm","mm",-30)],phase)
 
 
 class Regulator:
     """Tare while carrying. Use only wrist Z readout to trim the working stroke."""
     def __init__(self,c,plan):
         from .counter import Pressure
-        self.sensor=Pressure(dict(c,feedback=True,target=4.2,gain=.0015))
+        self.sensor=Pressure(dict(c,feedback=True,target=4.2,gain=c.get("gain",.0015)))
         i=plan.names.index("Press")
         self.press=plan.path.t[i]
         self.engage=plan.path.t[i+1]-.20

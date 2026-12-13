@@ -27,7 +27,7 @@ def command_scene(c):
 
 
 def two_hands(d):
-    return d["item"]=="bin" or (d["item"] in ("bowl","plate") and d.get("strategy")=="opposed")
+    return d["item"]=="bin" or (d["item"] in ("bowl","plate") and d.get("strategy") in ("opposed","arc"))
 
 
 def contact(d):
@@ -71,7 +71,9 @@ def contact(d):
         if k=="shelf":
             above=max(.056,.355*h)
         if k=="handoff":
-            above=h-.014
+            above=h+.009 if d["strategy"]=="arc" else h-.014
+        if k=="scrubber" and d["strategy"]=="arc":
+            above=.036
         if k=="spoon":
             grip=[.375*a,0.]
             width=1.56*b
@@ -79,6 +81,8 @@ def contact(d):
         if k in ("plate","bowl"):
             # Catch a shallow arc below the lip. Leave space for the curved inside wall.
             grip=[0.,b/2.-.010]
+            if d["strategy"]=="arc":
+                grip[1]=max(.084,grip[1])
             above=h+.0165
             width=.025
             force=9. if two_hands(d) else 13.
@@ -106,7 +110,7 @@ def destination(d):
         return np.array([x-.176,y,z]),0.
     if k in ("sink","rack"):
         return np.array([x,y-.313,z+d["lip"]]),0.
-    if k=="scrubber":
+    if k in ("scrubber","palmbrush"):
         return np.array([x,y,z]),0.
     if k=="handoff":
         return np.array([x,-y,z]),0.
@@ -140,7 +144,7 @@ def targets(d):
             end=pick.copy()
             end[1]=y
             if sign<0:
-                end[2]=d["z"]+.067
+                end[2]=d["z"]+(.056 if d.get("strategy")=="arc" else .067)
             center=end.copy()
             center[0:3]=[x-.04,0.,center[2]+up]
             poses.extend(((tag,end),(tag,center)))
@@ -225,11 +229,22 @@ class Program:
         self.names.append(name)
         self.grips.append(grip)
 
+    def sample(self,t):
+        values,vel=self.path.at(t)
+        if (self.scene["strategy"]=="arc" and self.scene["item"] in ("plate","bowl")
+            and self.phase(t)=="Transfer"):
+            # Rotate the two grasp offsets about one transported center.
+            pair=values[1:].reshape(2,6)
+            center=pair[:,:2].mean(axis=0)
+            offset=rotate(pair[0,3],contact(self.scene)[-1])
+            pair[0,:2],pair[1,:2]=center+offset,center-offset
+        return values,vel
+
     def finish(self):
         self.path=Path(self.rows)
         self.duration=self.t
         t=np.arange(round(self.t*200)+1)*.005
-        poses=np.stack([self.path.at(i)[0][1:] for i in t]).reshape(-1,2,6)
+        poses=np.stack([self.sample(i)[0][1:] for i in t]).reshape(-1,2,6)
         q,r=project(poses,self.d)
         low,high=limits(self.c).T
         margin=np.minimum(q-low,high-q)
@@ -242,7 +257,7 @@ class Program:
         return self
 
     def at(self,t):
-        values,vel=self.path.at(t)
+        values,vel=self.sample(t)
         i=min(len(self.names)-1,bisect_right(self.path.t,t)-1)
         poses=values[1:].reshape(2,6)
         poses[:,0]+=values[0]
@@ -315,7 +330,7 @@ def make(c):
             return {tag:poses[4*i+n][1] for i,tag in enumerate(closed)}
         p.add("Lift",1.55,section(1),closed)
         p.add("Transfer",2.27,section(2),closed)
-        if k=="scrubber":
+        if k in ("scrubber","palmbrush"):
             p.add("Press",1.6,{"a":moved(touch,z=-.0006)},closed)
             p.add("Wipe",1.57,{"a":moved(touch,x=.109,z=-.0006)},closed)
             p.add("Wipe",1.57,{"a":moved(touch,z=-.0006)},closed)
