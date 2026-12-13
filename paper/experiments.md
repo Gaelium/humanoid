@@ -7737,3 +7737,40 @@ positive clearance separately from the modeling threshold.
 Compare to M from F38z on the corresponding start only
 after all complete. Retain previous endpoints. Do not
 change the carrying pose to earn a pass.
+
+### F39z · 2026-12-13 UTC · finite intervals for selecting springs
+
+In F39x both free and fitted misses require a +5% secondary.
+Exact opposite rates in the fitted case survive the selected
+motions but are impractical as a sorting rule. Try a primary
+at nominal through +5% paired with a secondary at −5% through
+nominal. A measured acceptance interval, including errors,
+must lie wholly inside its bin. Keep the fitted and free
+gap ranges with all other F39x errors and controller settings.
+
+Rank 6,561 cases per gap rule, three levels on all eight
+inputs, by the same predicted per-jaw load at all four
+commands. Use both extrema at every motor, request, rate,
+slot and phase as in F39x, 432 selections per gap rule.
+Reuse all exact F39x inputs. Freeze 18 additional assemblies
+per rule. For each primary / secondary combination include
+two balanced three-level schedules on the remaining six
+dimensions. Exercise both motors and all loads, 48 kHz
+slot B, offsets cycling through −43.75, −18.75, 18.75
+and 43.75 µm, split evenly between signs for each rate
+pair. Compare each directly with the other gap rule.
+Keep duplicate inputs identified in all counts. Require
+all F39x gates, no changes to the clocks or commands and
+no inference of continuous parameter coverage. Prefer
+the free gap only if all sampled motions meet the gates.
+The free gap already requires 0 to 45 µm residual cavity
+clearance. It does not imply uncontrolled stock length.
+
+These are measured-rate bins for a possible build. Do
+not infer availability of matched parts. Compute the
+largest permissible measurement error at the center of
+each rate band. Preserve actual rate spread, hysteresis,
+centering, contact losses and pair yield as physical
+questions. Propose a draw from the opposite side of
+the same intervals or an interior challenge only on
+a newly frozen test set.

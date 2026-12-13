@@ -1866,3 +1866,12 @@ to scale. Mark 2 mm as the required modeled margin.
 Compare M, E and A at the two rates. Mark any physical
 overlap separately from reserve loss. This is an assisted
 rack and a known plate family.
+
+### F39z · two windows for sorting coils
+
+Show primary and secondary rate on separate axes. Mark
+the finite rectangle and the diagonal that required an
+exact match. Put selections from the static prediction
+and points at unused stop offsets in different symbols.
+Show the worst force room at each command. A rate window
+is a design calculation. Do not show measured parts.
