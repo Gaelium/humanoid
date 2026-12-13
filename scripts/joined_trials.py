@@ -34,3 +34,5 @@ if __name__=="__main__":
         store(name,cases)
     store("towelband",dict(fine(),replaces="towelfine"))
     store("towelmate",match())
+    store("joinmesh",dict(joined(),replaces="joinfilm",retain=[0]))
+    store("tipmesh",miss())

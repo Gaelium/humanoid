@@ -38,6 +38,18 @@ def model_parts(m):
         shade=np.asarray(m.geom_rgba[i,:3],float)**1.7
         if kind==kinds.mjGEOM_PLANE:
             mesh=block((0.,0.,-.02,2.6,2.6,.02),(.41,.40,.34))
+        elif kind==kinds.mjGEOM_MESH:
+            # MuJoCo compiles scale and centering into the asset. Faces index
+            # its own vertices. The compiled geom transform supplies world pose.
+            idx=int(m.geom_dataid[i])
+            if not 0<=idx<m.nmesh:
+                raise ValueError("Missing compiled mesh")
+            v,f=m.mesh_vertadr[idx],m.mesh_faceadr[idx]
+            xyz=m.mesh_vert[v:v+m.mesh_vertnum[idx]]
+            faces=m.mesh_face[f:f+m.mesh_facenum[idx]]
+            if not len(faces) or faces.min()<0 or faces.max()>=len(xyz):
+                raise ValueError("Inconsistent compiled mesh")
+            mesh=triangles(xyz,faces,shade)
         elif kind==kinds.mjGEOM_BOX:
             mesh=block((0.,0.,0.,a,b,c),shade)
         elif kind in (kinds.mjGEOM_CAPSULE,kinds.mjGEOM_CYLINDER,kinds.mjGEOM_SPHERE):

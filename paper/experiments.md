@@ -10307,3 +10307,15 @@ can address a particular scalar. This gives a conservative bound of
 guard, 2³² signed fixed-point scale and 64-bit accumulator. The
 maximum absolute integer sum remains below 2⁶². Keep failed guards
 as errors and check an oversized candidate count in the isolated suite.
+
+### G3c · Render the compiled broad ends
+
+The R2 sock film completed. The R8 towel failed before its first
+frame because the rendering code only handled rigid primitives.
+Retain the original records and exactly the same simulation inputs.
+Use `joinmesh` for case 1 only, retaining `joinfilm` case 0, and
+`tipmesh` for the planned `tipfilm` scene that had yet to start.
+Draw the compiled vertices, faces and current geometry transforms.
+Compare world vertices with MuJoCo in a regression test before
+recording. Check the per-frame phase order and full motion digests
+against the uncaptured source attempts as before.

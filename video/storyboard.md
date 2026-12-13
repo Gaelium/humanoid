@@ -2611,3 +2611,8 @@ views run to the end. An end card takes the place of the shorter shot.
 
 Report the sampled video drift separately from the 200 Hz decision.
 Need the paired wall treatment, an actual stop and a controlled retry.
+
+The first R8 towel recording stopped before any frame. Preserve
+the R2 sock original and its full matched clock. Use `joinmesh` and
+`tipmesh` for the two uncut towel recordings after verifying the
+broad fingertip mesh. Never substitute a cut around this error.

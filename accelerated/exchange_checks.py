@@ -90,6 +90,26 @@ class ActionReaction(unittest.TestCase):
             mid=(cloud[:,:3].min(0)+cloud[:,:3].max(0))*.5
             np.testing.assert_allclose(mid,v.geom_xpos[i],atol=1.e-6)
 
+    def test_movie_broad_ends(self):
+        from robot import coupled_film as cf
+        cfg=dict(defaults(),**trial("",4,task="towel"))
+        z,p,_=model.room.prepare(cfg)
+        _,m,v,_=model.rigid(z,p)
+        mj.mj_forward(m,v)
+        ids=np.flatnonzero(m.geom_type==int(mj.mjtGeom.mjGEOM_MESH))
+        self.assertGreaterEqual(len(ids),4)
+        frames=list(cf.moving(cf.model_parts(m),v))
+        for i in ids:
+            # Every world vertex must match MuJoCo's end geometry once.
+            idx=m.geom_dataid[i]
+            k=m.mesh_vertadr[idx]
+            xyz=m.mesh_vert[k:k+m.mesh_vertnum[idx]].astype(float)
+            pos=xyz@v.geom_xmat[i].reshape(3,3).T+v.geom_xpos[i]
+            cloud=frames[i][:,:3]
+            self.assertEqual(len(cloud),3*m.mesh_facenum[idx])
+            np.testing.assert_allclose(np.unique(cloud,axis=0),np.unique(pos.astype(np.float32),axis=0),
+                                       rtol=0.,atol=1.e-6)
+
     def test_resume_equal_after_nonzero_force(self):
         from tempfile import TemporaryDirectory
         from robot import shell_resume as resume

@@ -14,7 +14,7 @@ from scripts.cloth_report import groups
 
 INPUTS={"homefilm":"homeexec","trayfilm":"kitchen trayclear traytip","routefilm":"roomroute",
         "endfilm":"stowroute shortstow rimreach rimpath lipstart landseat landrooms",
-        "twinfilm":"twintray twinhome twinrooms","sightfilm":"sightmove"}
+        "twinfilm":"twintray twinhome twinrooms","sightfilm":"sightmove","sidefilm":"sightmove sidescan"}
 
 
 def selected(name,g):
@@ -51,6 +51,9 @@ def selected(name,g):
         if miss not in extras:
             extras.append(miss)
         return [kitchen,*core,*extras]
+    if name=="sidefilm":
+        from scripts.side_report import selected as sides
+        return sides(g)
     if name=="sightfilm":
         from scripts.sight_report import selected as sight
         return sight(g["sightmove"])
