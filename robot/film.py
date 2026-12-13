@@ -115,6 +115,8 @@ class Capture:
         info = c["design"].upper()
         if "mesh" in c and "device" in c:
             info=f"{c.get('backend','Newton VBD')}   /   {c['device']}   /   {c['mesh'][0]} × {c['mesh'][1]}   /   {1/c['dt']:.0f} Hz"
+        if c.get("model")=="garment":
+            info=f"Warp   /   {c['device']}   /   {c['pitch']} mm   /   {1/c['dt']/1000:.0f} kHz"
         if "strategy" in c:
             info += "    /    " + {"drive":"Two hands + base", "two":"Two hands", "one":"One hand"}[c["strategy"]]
             info += "    /    " + ("Linked jaws" if c.get("linked") else "Independent jaws")

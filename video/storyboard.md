@@ -2061,3 +2061,16 @@ the material, pitches and effective thickness. Show both
 panels, drooping underneath, held material locations and
 the final underlayer after the hands leave. Keep the
 unstitched control in the same frame of reference.
+
+F43b use a three-quarter view and an orthogonal low
+inset, distinguishing both faces and the open hem.
+Show all four contact channels and seam extension.
+Hold at 3.05 s and step through withdrawal without
+cuts. Pair loose and connected starts at the same
+locations and command. Include any false lift where
+only one panel rises. Label the 10 mm pitch, two
+effective 3 mm layers and uncalibrated seam strength.
+
+F43c begin with the rejected 155 mm/s request as a
+timing plot. Show actual simulation only after the
+109 mm/s revision passes the geometric checks.

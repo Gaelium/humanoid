@@ -8,6 +8,7 @@ from robot.run import expand
 from robot import drop,textile
 from accelerated.pin_checks import Port as PinTransfer
 from accelerated.rest_checks import CurveCheck
+from accelerated.garment_checks import GarmentCheck
 
 
 class RailIsolation(unittest.TestCase):

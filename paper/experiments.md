@@ -8280,3 +8280,77 @@ It rejects a simulation screen. It does not measure
 failure strength of a real seam. Keep the cleared metric
 separate from pressure, interlayer penetration and task
 acquisition. Check the limit itself with a 2 mm control.
+
+### F43b · 2026-12-13 UTC · acquire two free panels or a connected item?
+
+Use the two F43a cuts and their unjoined controls with
+the F36x two-hand rig, 64 mm end, M1 Early center pin,
+hard sliding rule, bus slots A/B, 155 mm hand and
+reference positions. Start flat with the lower surface
+0.35 mm above the uninterrupted plane. No fixtures,
+attachments, object recognition or intervening resets.
+Model both panels under gravity even when one is
+intended to stay behind. Preserve the nominal F36x
+material and numerical guards. Track interlayer and
+finger intrusion in all cases.
+
+Use a 36 mm approach, 1 or 48 mm inset, lateral centers
+at ±88 mm for the tee and ±90 mm for the pants. Include
+the ±82 mm housing in the commanded lateral check.
+Compare a nominal contact surface at 6 mm (two effective
+thicknesses) and 3 mm (single-thickness command). Keep
+1.8 N preload by nominal tip spring response. Include
+both seam conditions at both heights. Register all
+16 combinations with 10 mm pitch, Q2 pressure, 48 kHz,
+even if a device or trajectory gate rejects them. The
+hands lift together to 68 mm, hold at least 0.30 s and
+return to the same planar location before opening and
+retreat. Kinematics require 200 Hz reach, gear angles,
+joint rate, jaw rate and approach speed as in F36r.
+This is a guided mechanical test only.
+
+Require ≥0.05 N on all four contacts for ≥90% of each
+hand's dwell (3.05–3.35 s) and carry (3.35 s through
+50 ms before opening) with no carry gap ≥60 ms. Require
+two material neighborhoods at 2.08 s, 90th percentile
+relative motion ≤12 mm through 3.35 s. On connected
+items require ≥40 mm crest in each lateral half of each
+panel throughout dwell and ≥5% mass above a 25 mm rise
+on each panel. Also report the lower 10th percentile
+height of the leading edge on each side, side-specific
+seam heights, fraction of each hem clear and whole
+article clearance. Two crests cannot establish complete
+extraction. Use both panels' per-step force magnitudes
+on sewn items and score direct top contact on separated
+ones. On the latter apply the same lift criteria only
+to the upper panel. Demand less than 0.05 N on any lower
+channel during dwell and lower material peak rise under
+8 mm and horizontal center displacement under 10 mm
+over the full trajectory. Preserve these metrics in
+both conditions.
+
+Require less than or equal to 1 mN per contact for the
+last half second, at least 80 mm withdrawal, final 95th
+percentile material speed ≤0.05 m/s and the original
+velocity, contact, strain, solver, seam and drive limits.
+Sample geometry at 100 Hz. Require all vertices inside
+±300 × ±400 mm. Compare final projected area at 0.5 and
+0.25 mm pixel size relative to the initially flat union
+and reject disagreement above 0.01. Keep the entire
+motion digest and individual flags. A loose control
+means two matching cuts, not a mixed pile of garments.
+Preserve all outcomes. Test pressure, time, pitch and
+seam rates separately before design transfer.
+
+### F43c · 2026-12-13 UTC · return speed correction
+
+At 200 Hz F43b fails before dynamics on every case. Its
+58 mm descent uses only half of a 1.4 s motion interval,
+peaking at 155.34 mm/s against the existing 120 mm/s
+limit. Retain all 16 planned scenarios in garmentlift.
+Use 2.0 s in garmentslow, for a predicted 108.74 mm/s.
+Shift opening and retreat with the end of the return.
+Keep every other input and all F43b tests. A rejected
+reference consumes no GPU simulation and cannot count
+as a pickup failure. Compare 4 early cases on the
+reference and implementation paths before interpretation.

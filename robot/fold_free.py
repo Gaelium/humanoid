@@ -23,7 +23,7 @@ def solve(c,row,capture=None):
     execute(c,row,capture,sheet,x,n,Score(c,sheet,x),check(c),times(c)["duration"],plan)
 
 
-def execute(c,row,capture,sheet,x,n,score,mask,duration,motion):
+def execute(c,row,capture,sheet,x,n,score,mask,duration,motion,*,panel=None):
     """Every stage shares the live solver, contact state and all integrator clocks."""
     group=round(.01/c["dt"])
     steps=round(duration/c["dt"])
@@ -35,6 +35,8 @@ def execute(c,row,capture,sheet,x,n,score,mask,duration,motion):
         world.boxes=[(0.,0.,-.020,.30,.40,.020)]
         hand=Guided(c,world,n,command=motion(c),claws=tips(c)*2)
         geometry=[sheet.hash(),world.boxes,[t.__dict__ for t in hand.tips],digest(x.astype("<f8").tobytes())]
+        if panel is not None:
+            geometry.append(panel.assembly_key())
         row["assets_sha256"]=digest(canonical(geometry).encode())
         if not mask["feasible"]:
             row.update(metrics=mask,events=["reference"],outcome="fail",cause="planning")
@@ -43,10 +45,16 @@ def execute(c,row,capture,sheet,x,n,score,mask,duration,motion):
         contact=SelfTouch(c,world)
         from .rejection import operators
         sequence,prediction=operators(c,world,floor,contact,hand)
+        if panel is not None and c["sewn"]:
+            from .stitches import Seams
+            sequence.insert(0,Seams(c,panel.pattern,world,hand))
         world.prepare(60,sequence)
         perf=dict(setup_s=time.perf_counter()-start)
         if capture:
-            from .fold_view import Gallery
+            if panel is None:
+                from .fold_view import Gallery
+            else:
+                from .garment_view import Gallery
             gallery=Gallery(capture,world,hand)
             perf["renderer"]=capture.renderer
         track=sha256() if c.get("trace_digest") else None
