@@ -20,7 +20,14 @@ def sides():
     return s
 
 
+def lagged():
+    from robot.run import expand
+    return dict(common=dict(feedback_ms=20),cases=[
+        c for s in (sight(),sides()) for c in expand(s) if c["mode"] in ("E","A")])
+
+
 if __name__=="__main__":
     store("eyefit",sight(True))
     store("sightmove",sight())
     store("sidescan",sides())
+    store("readback",lagged())

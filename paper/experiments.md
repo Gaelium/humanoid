@@ -10319,3 +10319,25 @@ Draw the compiled vertices, faces and current geometry transforms.
 Compare world vertices with MuJoCo in a regression test before
 recording. Check the per-frame phase order and full motion digests
 against the uncaptured source attempts as before.
+
+### G8e · Separate delayed actuation and delayed observation
+
+2026-12-13 UTC protocol correction. In G8c and G8d the 20 ms queue and
+packet losses affected motor commands. Both local contact flags and
+the vertical force controller read current instrument values. This
+differs from the specified delayed readings. Keep G8c and G8d and
+all movies. Clarify the report and test the missing condition directly.
+
+Run `readback` over 75 E and 75 A from G8c and 75 A from G8d, including
+every refusal. Insert a second 20 ms channel for the local strip and
+opening samples and for wrist normal force readings used at landing.
+Buffer four samples at 200 Hz. Keep the inner encoder and jaw loops
+local, the existing command queue, packet loss, all scene inputs,
+estimated pose, planned commands, touchdown regulator, loads and task
+criteria unchanged. No regrasp. Compare delayed alerts with physical
+contact in the original 120 ms, carry and separation windows. Report
+missed alarms, false alarms and effects on drift, force and completed
+requests separately. Require identical end states wherever wrist
+feedback is inactive. On the two rim tasks check if regulator changes
+alter any decision. Show a paired force plot including the threshold.
+None of the development shots contributes to a held-out estimate.

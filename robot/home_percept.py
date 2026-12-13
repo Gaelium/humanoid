@@ -108,6 +108,10 @@ def solve(c,row,capture=None):
         return
     cmd,p,path=policy(c,d)
     cmd["seed"]=c["seed"]
+    if "feedback_ms" in c:
+        if mode not in ("E","A"):
+            raise ValueError("Use instrumented observations")
+        cmd["feedback_ms"]=c["feedback_ms"]
     if mode=="A":
         # Scoring begins only once the path is selected.
         info.update(error=pose_score(world,d))

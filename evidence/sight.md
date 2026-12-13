@@ -93,7 +93,7 @@ The command gap excludes the fixed delay. All five side strikes had 4 mm predict
 
 ## Did the fingers notice?
 
-Using delayed binary contact strips and opening feedback, issue a shadow warning at grip or carry. Score against actual target contact by the commanded pair on each required hand for at least 90% of the final 120 ms of grip and at least 90% of carry. A release warning means any sensed contact in the final 300 ms. These signals did not change the motion.
+The command channel has delay and loss. The local observer samples the binary strips and opening directly, without transport delay. This deviates from the intended delayed observation. Use those local signals for a shadow warning at grip or carry. Score against actual target contact by the commanded pair on each required hand for at least 90% of the final 120 ms of grip and at least 90% of carry. A release warning means any sensed contact in the final 300 ms. These signals did not change the motion.
 
 | Mode | Ran | Contact misses | Warned | Caught | False alarms | Missed | Release warning | False clear |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|

@@ -2616,3 +2616,9 @@ The first R8 towel recording stopped before any frame. Preserve
 the R2 sock original and its full matched clock. Use `joinmesh` and
 `tipmesh` for the two uncut towel recordings after verifying the
 broad fingertip mesh. Never substitute a cut around this error.
+
+In the G8 edit delayed feedback means the motor command queue.
+The displayed passive grip check used local sensors without additional
+readout latency. Add a timing comparison for G8e. If outcomes differ,
+include the first changed motion and the grip warning, separately from
+actual contact and before any recovery trials.

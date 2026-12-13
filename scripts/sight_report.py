@@ -311,7 +311,9 @@ def report(g,fits,rows):
 
 def contact_section(g,rows):
     out=["","## Did the fingers notice?","",
-         "Using delayed binary contact strips and opening feedback, issue a shadow "
+         "The command channel has delay and loss. The local observer samples the binary "
+         "strips and opening directly, without transport delay. This deviates from the "
+         "intended delayed observation. Use those local signals for a shadow "
          "warning at grip or carry. Score against actual target contact by the "
          "commanded pair on each required hand for at least 90% of the final 120 ms "
          "of grip and at least 90% of carry. A release warning means any sensed "

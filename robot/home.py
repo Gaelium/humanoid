@@ -311,6 +311,12 @@ def solve(c,row,capture=None,*,world=None):
     if c.get("band"):
         from .work_pad import Band
         band=Band(task,dt)
+    link=None
+    if "feedback_ms" in c:
+        from .sensor_link import Link
+        if not touch or b.d.rate!=200.:
+            raise ValueError("Delayed readings require instrumented motion at 200 Hz")
+        link=Link(c["feedback_ms"])
     landing=None
     if c.get("landing"):
         from .landing import Landing
@@ -321,8 +327,13 @@ def solve(c,row,capture=None,*,world=None):
             phase,poses,x,vel,closed=plan.at(round(t,7))
             if pressure:
                 pressure.apply(t,phase,poses,mon.forces[0][2])
+            if link:
+                normals=link.normals(t,mon.forces)
             if landing:
-                landing.apply(t,poses,[a[2] for a in mon.forces])
+                if not link:
+                    normals=[a[2] for a in mon.forces]
+                if normals is not None:
+                    landing.apply(t,poses,normals)
             forces=tuple(-plan.effort if s in closed else None for s in "aabb")
             servo.drive(poses,x,vel,close=instruments.Jaws(opened,force=forces))
         guides.before()
@@ -340,7 +351,9 @@ def solve(c,row,capture=None,*,world=None):
             return
         pairs=mon.sample(t,sample*dt,task.allowed)
         if touch:
-            touch.sample(t,phase,closed,servo.sensor)
+            frame=link.grip(t,servo.sensor) if link else servo.sensor
+            if frame is not None:
+                touch.sample(t,phase,closed,frame)
         values=task.sample(t,sample*dt,phase,closed,pairs)
         if capture and t+1e-7>=frames/capture.fps:
             if landing:
@@ -350,6 +363,8 @@ def solve(c,row,capture=None,*,world=None):
             frames+=1
     if touch:
         metrics["touch"]=touch.report()
+        if link:
+            metrics["touch"].update(link.report())
     if band:
         metrics["band"]=band.audit()
     if pressure:
