@@ -751,3 +751,12 @@ Identify the loaded arm from the full-rate replay before
 labeling the wrist. Caption the selected trace with the
 phase and signed torque. The registered route moves across
 a floor change even if the peak occurs at the stand.
+
+### F38b · 2026-12-13 UTC · what the wrist must accelerate
+
+Use three aligned marks per case for the original wrist, paired
+rotor inertia and paired inertia with drag. Show only matched
+known-state commands. Follow the first wrist saturation with
+its physical location in the return. Keep the screen for two
+motor load shares separate from the task pass. Mark the public
+motor fit as a transfer assumption.

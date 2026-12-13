@@ -1,4 +1,5 @@
-"""Integration-rate effort and DC envelope checks. This module observes, never controls."""
+"""Paired wrist inertia hypotheses and integration-rate effort and DC envelope checks."""
+from dataclasses import dataclass
 import numpy as np
 
 from .rack import NO_LOAD,RATED,STALL
@@ -9,6 +10,25 @@ PEAK=2.
 ALLOW=.79
 TOL=1.e-8
 AUDIT_FLAGS=("wrist_clamp","wrist_equal","wrist_split")
+
+
+@dataclass(frozen=True)
+class Plant:
+    model:str
+    losses:bool
+
+    def __post_init__(self):
+        if self.model not in ("m1","m6") or type(self.losses) is not bool:
+            raise ValueError("Expected fitted wrist plant and explicit loss flag")
+
+    def passive(self,index,original):
+        from .pendulum import MODELS
+        p=MODELS[self.model]
+        r=RATIOS[index]
+        inertia=2*p.inertia*r*r
+        if not self.losses:
+            return inertia,original,0.
+        return inertia,2*r*p.friction,2*r*r*p.viscous
 
 
 def longest(mask):
@@ -126,6 +146,11 @@ class Observer:
         axes={}
         for j,k in enumerate(self.names):
             axes[k]=axis(a[:,j],request[:,j],v[:,j],self.limit[j],ratios[j],self.dt,self.station.phase)
+            if "wrist_plant" in self.station.c:
+                idx=np.flatnonzero(np.abs(request[:,j])-self.limit[j]>TOL)
+                times=idx*self.dt
+                parked=(times>=self.station.restore)&(times<self.station.release)
+                axes[k]["park_clipped_ms"]=parked.sum()*self.dt*1000.
         checks["wrist_audit"]=dict(axes=axes,dt_us=1.e6*self.dt,steps=self.n,
             nominal_fraction=self.s.nominal_saturated/max(self.s.samples,1),
             windows=windows(request,a,v,axes,self.names,self.dt))

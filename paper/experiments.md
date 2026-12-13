@@ -4735,3 +4735,33 @@ load. Repeat the same F38a test on all twelve cases at
 the 4.58 N transition group from the two groups above and
 show it on the same figure. Do not generalize this targeted
 follow-up to the other 216 motions.
+
+## F38b · 2026-12-13 UTC · paired gearbox inertia and drag
+
+Before changing wrist control, repeat the twelve known-state
+motions from F38a (24–27, 48–51, 72–75). This includes both
+jaw motor fits and both faces, same perturbed robot, controller
+and assets except wrist drive parameters. Use the same shaft
+fit on the six wrist drives as on the jaw in each run. Replace
+the per-axis reflected inertia with 2 J r² for two motors and
+reduction r, preserving the explicit link and hardware masses.
+In a second block also replace the assumed dry drag with
+2 r times the bench-fit baseline, retaining the manufacturing
+scale, and add mechanical viscous drag of 2 r² times the
+fitted viscous coefficient. Leave velocity feedback unchanged.
+The M6 value in this test is a lower bound on internal dry drag.
+Use no fitted motor-current or load-dependent friction term in
+this block. The fit comes from a different unit and only bounds
+sensitivity. Leave the nominal position loop in place to isolate
+passive changes before testing realizable motor authority.
+
+Run these 24 changes at 4 kHz and retain F38a's drive and task
+gates. Check all six installed inertias and loss values, identical
+gain, effort clips, joint bounds and matched asset differences.
+Tabulate task outcomes separately from the drive screens. Show
+worst slip, active duty, torque excess, parking time at limit,
+individual demand, base tip reserve, trigger, return and lost
+contact, and show the three mechanical conditions by tool.
+A persistent failure with the passive changes requires redesign
+or an experimentally justified reference change before increasing
+the controller scope. Preserve the original replays as controls.

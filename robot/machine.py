@@ -111,6 +111,7 @@ class Build:
         self.packed=design.name=="packed" or design.stem_extra>0.
         self.remote=False
         self.jaw_drive=self.jaw_clock=self.jaw_series=None
+        self.wrist_plant=None
         self.narrowphase=None
         self.depth_check=False
         self.bridge=package.STEP if self.packed else 0.
@@ -160,6 +161,11 @@ class Build:
 </mujoco>"""
 
     def configure_pad(self,c):
+        if "wrist_plant" in c:
+            from .wrist_load import Plant
+            if not self.packed:
+                raise ValueError("Paired wrist belongs to the packaged arm")
+            self.wrist_plant=Plant(**c["wrist_plant"])
         shape=c.get("shoe","box")
         self.narrowphase=c.get("narrowphase")
         self.depth_check=c.get("depth_check",False)
@@ -229,12 +235,17 @@ class Build:
         self.act.append(f'<position name="{name}" joint="{name}" kp="{d.stiffness[i]}" '
                         f'kv="{d.kd[i]}" forcerange="{-d.peak[i]} {d.peak[i]}"/>')
         inertia = (1.2, .08, .045, .009, .009, .006)[i]
+        dry,loss=d.friction[i],""
+        if self.wrist_plant and i>=3:
+            inertia,dry,viscous=self.wrist_plant.passive(i-3,dry)
+            if viscous:
+                loss=f' damping="{viscous}"'
         kind = "slide" if i == 0 else "hinge"
         bounds = BOUNDS[i].copy()
         if i == 0:
             bounds[0] = d.zmin
         return (f'<joint name="{name}" type="{kind}" axis="{axis}" range="{vec(bounds)}" '
-                f'armature="{inertia}" frictionloss="{d.friction[i]}"/>')
+                f'armature="{inertia}" frictionloss="{dry}"{loss}/>')
 
     def arm(self, side, target, gap, pad=None):
         d = self.d
