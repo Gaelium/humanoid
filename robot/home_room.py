@@ -55,6 +55,11 @@ def room(d):
         pieces.append(block(f"partition{sign}",(wall-.175,y,1.),(.175,.019,1.),".68 .74 .72 1"))
         pieces.append(block(f"edge{sign}",((wall-.35)/2.-.6,y,.105),
                             ((wall-.35)/2.+.6,.019,.105),EDGE))
+    if d.get("skirt"):
+        near=d["drive"]+d["front"]-.156
+        far=wall-.35
+        pieces.append(block("side_return",((near+far)*.5,d["skirt"]*.5*d["aisle"],.545),
+                            ((far-near)*.5,.021,.545),FOREST))
     return "".join(pieces)
 
 
@@ -116,7 +121,8 @@ def furnishing(d):
                     parts.append(rod(f"tine{j}_{l}",(u,y+j*.094,z),(u+.015,y+j*.092,z+r+.018),.004,STEEL))
     if d["clutter"]:
         for j in range(d["clutter"]):
-            parts.append(cylinder(f"neighbor{j}",(x+.086+.074*j,y+.113,z+.062),.029,.124,
+            u,v,level=d["neighbors"][j] if "neighbors" in d else (.086+.074*j,.113,0.)
+            parts.append(cylinder(f"neighbor{j}",(x+u,y+v,z+level+.062),.029,.124,
                                   GOLD if not j else BERRY))
     support=f'<geom priority="2" friction="{d["floor_mu"]} .003 .0001" condim="4" '
     return "".join(parts).replace("<geom ",support)
@@ -153,6 +159,9 @@ def vessel(d):
     r=a*.5
     lip=.008 if k in ("bowl","plate") else .004
     lower=(.64 if k=="bowl" else .84 if k=="plate" else 1.)*r
+    variant=d.get("shape")=="variant"
+    if variant:
+        lower=(.58 if k=="bowl" else .80 if k=="plate" else .87)*r
     rise=h-.004
     tilt=np.arctan2(r-lower,rise)
     length=np.hypot(r-lower,rise)
@@ -172,6 +181,8 @@ def vessel(d):
     if k=="mug":
         # An ordinary D handle on the +X side, separate from the rim.
         chain=[(r,0.,h*.18),(r+.035,0.,h*.24),(r+.043,0.,h*.62),(r+.035,0.,h*.79),(r,0.,h*.80)]
+        if variant:
+            chain=[(-x,y,z) for x,y,z in chain]
         for i,(p,q) in enumerate(zip(chain,chain[1:])):
             parts.append(rod("handle"+str(i),p,q,.006,BERRY))
     return parts

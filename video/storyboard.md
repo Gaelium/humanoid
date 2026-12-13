@@ -2327,3 +2327,10 @@ Keep the complete E pass, its earlier rail strike and the four
 single-action misses. Show the [stage chart](../evidence/figures/home.svg)
 before discussing untested rooms. Do not count rendered repeats
 as independent trials.
+
+G2a overlays the actual 230 mm lower lift bound on a 4 mm sock.
+Show the 23.1 mm generous tip bound and the separate carriage
+conflict with the deck. Compare endpoint reach across new items
+and rooms with base approach changed but all furniture fixed.
+Label these diagrams and counts as geometry only, distinct from
+the continuous G1 sequences.

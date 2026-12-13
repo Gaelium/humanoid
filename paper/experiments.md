@@ -9444,3 +9444,56 @@ and modes, holding the entire scene and target placements fixed.
 Require the same gates as G1d. Before recording the sequence
 gallery add the two 4 kHz runs to the four G1d–e originals,
 including all misses.
+
+### G2a · 2026-12-13 UTC · unfamiliar homes, endpoint comparison
+
+Anchor the comparison on the [common actions](../evidence/home.md)
+and three fabric contact requests. Freeze 100 seed indices
+810410–810509 per each of 18 tasks. Give each index four exposures
+from the same underlying room and item streams. The four cells use
+the training-like ranges, a new item family, a new room family or
+both. This is a distribution shift in geometry and friction.
+None of these specific starts were used to design G1. Reserve
+different seeds for actual contact tests. The same seed links
+cells, so use within-index differences. Compute 95% Wilson
+intervals per task and cell. Report paired gains and losses.
+Keep each case, including negative margins and blocked starts.
+
+The unfamiliar object scales horizontal length 1.13–1.29,
+changes aspect to 0.78–0.90 and sets jaw friction to 0.22–0.39,
+versus 0.94–1.065, 0.96–1.05 and 0.48–0.85 in the familiar
+family. Non-furniture yaw spans 0.28–0.55 rad either way
+versus ±0.21. Alternate vessel walls taper and the mug handle
+changes side. The unfamiliar room increases setback and changes
+support height, adds a side return, narrows the aisle and varies
+clutter. Keep enough initial support independent of the item
+draw. Use the exact procedural input generators and scene
+digest. Materials, clutter and furniture collisions which
+do not affect a test endpoint are for the subsequent contact
+study. Include a human-readable mapping to all case records.
+
+Compare the [AhaRobot reconstruction](../design/baseline.md),
+the fitted Twin, the same Twin with a 290 mm minimum lift to
+clear the base, a fixed 115 mm lower wrist using that limit,
+outboard shoulders at ±235 mm with a 170 mm minimum lift, and
+405 mm instead of 365 mm links. The last three are geometric
+alternatives without a mass or stiffness claim. Use identical
+task frames and ignore speed and contact in this screen. At the
+nominal height limit and on a level base, bound the deepest tip
+by the radius to the corners including full jaw travel, center
+slide and even the heel width at the nose. Separately count
+every failed end frame, including clearance of 2 mm per side
+on aperture with each architecture's declared opening. Use the
+same outward inverse branch throughout. Register the clear Twin
+outcome in the ledger. Every variant has its own complete flags.
+
+Compare the designated parking pose with three stops in order.
+First try the original. Next use the forward room available
+to 277 mm minimum base-center standoff, capped at 122 mm of
+advance, with a separate handle allowance and a floor cap of
+128 mm. Last try 70 mm farther back. Preserve the world scene
+by changing drive length and local coordinates together. If none
+work report the reasons at the stop with fewest failed limit
+classes. Report advisory case-to-case and upper shelf clearance
+separately. This screen cannot establish collision-free ingress,
+mobility, fabric interaction, dynamics or end-to-end success.
