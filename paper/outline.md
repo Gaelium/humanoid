@@ -1445,3 +1445,11 @@ at least 189 N in the short joint, although the wider seat
 admits compression-only balance. Treat this as geometry.
 Contrast the corresponding elastic opening calculation
 with pilot loads and restraint uncertainty.
+
+F40b · Add [non-plate comparisons](../evidence/houseguard.md)
+beside the plate clearance study. Include computed inertia
+and the envelope explicitly. Matched 4 and 8 kHz grip
+drift differs at most 0.0653 mm across 456 pairs. A separate
+switch criterion fails four times in limited registration.
+Separate tool drift from early and late switch travel. No
+reliability statement from the correlated repeats.

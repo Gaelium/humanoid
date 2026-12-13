@@ -34,9 +34,9 @@ def inertia(m,name,expected):
     return error
 
 
-def compiled(case,prior):
+def compiled(case,prior,build=cycle.build):
     key=case["build_mass"]
-    _,m,_,xml,*_=cycle.build(case)
+    _,m,_,xml,*_=build(case)
     for name in ("actuator_gainprm","actuator_biasprm","actuator_ctrlrange","actuator_forcerange",
                  "jnt_range","dof_frictionloss","dof_damping","geom_friction","geom_quat",
                  "geom_contype","geom_conaffinity","geom_solref","geom_solimp","geom_bodyid",

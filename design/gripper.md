@@ -1045,3 +1045,16 @@ at the probe center falls by 189 N. Pilot centers are inside
 the pressure hull. Physical load distribution can still require
 tension. Keep closure, bending, side load and sealing open.
 A short shoe control cannot use the long bracket.
+
+### Cross-check the assembly mass · F40b
+
+At the current masses, the 64 mm end retains the earlier
+simulated stick, mop, counter and assisted wash outcomes.
+[Household results](../evidence/houseguard.md) keep the
+vacuum release margin distinct from the ordinary task gate.
+Four of 156 registered switch observations exceed the more
+demanding 1.50 mm. All are at −20 mm offset with a 36 mm
+handle. Repeat both mark errors with exact reference motion,
+execution and synthetic registration. Do not transfer these
+results to the seated extension. This check uses the preceding
+rigid assembly and fixed housing.

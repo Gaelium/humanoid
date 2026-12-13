@@ -2250,3 +2250,10 @@ the switch. Compare the two diameter labels on the same
 return. Show the early contact, requested hold, quiet return
 and all three clock results. Keep the earlier +20 mm case
 in view. A tool label remains an installation aid.
+
+F40b result · Keep the earlier labeled synthetic vacuum
+return clip. Add the [housing comparison](../evidence/figures/houseguard.svg)
+as a separate result card, no claim of new footage. Trace
+the bevel at 7.299 mm and the four switch misses. Label
+ordinary limits, optional reserve and the stationary brush.
+Show the plate miss next to the preserved counter coverage.

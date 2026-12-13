@@ -1417,3 +1417,9 @@ fit guide](../hardware/seat.md) and [sheet](figures/seat_inspection.svg).
 Local `.local/fit/seated/seat-kit.zip` includes two STEP assemblies,
 six native solids with mesh copies and three reseatings per sample
 on a blank log. No measurements supplied.
+
+[Household mass controls](houseguard.md) · F40b compares
+725 new trajectories to 199 earlier references. [Mode and
+task table](household.csv), [clock residuals](houseclock.csv)
+and [switch detail](switch16.csv). The extra 1.50 mm switch
+goal misses at negative offset. F40p targets that family.

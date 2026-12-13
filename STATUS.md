@@ -2378,3 +2378,27 @@ soft room 67.674 and 87.674 GB. Free 302.905 GB. .local 11.276 GB,
 .venv 0.456 GB, evidence 0.418 GB and Git 0.139 GB. No cleanup.
 Reserve 0.240 GB per condensed support, 2.051 GB per GPU
 study and 0.053 GB per native simulation sweep.
+
+## 2026-12-13 UTC · F40b non-plate mass controls
+
+[Four build profiles](evidence/houseguard.md) retain the
+ordinary vacuum, Swiffer, counter and supported wash results.
+All 456 matched 4 and 8 kHz slip differences within 0.0653 mm.
+Four extra switch target misses in the 36 mm family with a
+negative offset. F40p adds a matched 56-run control with
+both marks. Full 96-model sink compilation checked separately
+under 4.1.0. Three additional pairing tests pass. Keep
+the original plate limitations and assisted labels.
+
+F45c joint test in progress. The F35i observer confirms all
+eight unchanged drop repeats including the 12.10 mm failure.
+The first stepped repetitions fail contact checks. Review
+penetration and original material retention across both
+meshes before changing the hardware.
+
+38,796 indexed attempts including 86 additional interruptions.
+Actual and peak 12.335 GB, projected 14.832 GB, normal and soft
+room 67.665 and 87.665 GB. Free 302.907 GB. .local 11.282 GB,
+.venv 0.456 GB, evidence 0.420 GB, Git 0.139 GB. No cleanup.
+Reserve 0.053 GB per native study, 0.240 GB per support solve
+and 2.051 GB per GPU sweep.

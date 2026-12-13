@@ -631,3 +631,10 @@ digital fit with unchanged grip faces and no new home fixtures.
 An unpowered [inspection plan](../hardware/seat.md) precedes
 fastener, mounting, moisture and dynamic closure. Neither plate
 returns nor fabric transfers earn extra credit from equilibrium.
+
+F40b · [Non-plate regression](../evidence/houseguard.md)
+preserves all ordinary modeled task outcomes under mass and
+enclosure changes. Four extra switch misses. One tool family,
+the same counter and an assisted fixed sink implement do not
+cover unseen homes. Preserve the separate future handheld wash
+and direct dishwasher transfer qualification.
