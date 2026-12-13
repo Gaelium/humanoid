@@ -77,7 +77,11 @@ def tips(c):
 
 
 def fabric(c):
-    sheet=rectangle(c["mesh"],c["size"],c.get("diagonal","alternate"))
+    if "focus_mm" in c:
+        from .microgrid import contact_sheet
+        sheet=contact_sheet(c)
+    else:
+        sheet=rectangle(c["mesh"],c["size"],c.get("diagonal","alternate"))
     n=len(sheet.vertices)
     rest=[]
     tri=[]

@@ -1,0 +1,390 @@
+{
+  "runtime": "accelerated",
+  "common": {},
+  "cases": [
+    {
+      "model": "shell_pick",
+      "task": "pinch",
+      "mode": "M",
+      "seed": 0,
+      "design": "packed155",
+      "device": "cuda:0",
+      "mesh": [
+        61,
+        46
+      ],
+      "size": [
+        0.24,
+        0.18
+      ],
+      "focus_mm": 4,
+      "window_mm": [
+        38,
+        40
+      ],
+      "density": 0.3046,
+      "modulus": 1800.0,
+      "bend": 4e-05,
+      "friction": 0.35,
+      "radius": 0.0015,
+      "pressure": 0.75,
+      "self_collision": true,
+      "inspect_faces": true,
+      "layers": 1,
+      "dt": 4.166666666666667e-06,
+      "center": [
+        -0.119,
+        0.0
+      ],
+      "axial_damping": 88.0,
+      "face_mu": 0.78,
+      "layer_mu": 0.35,
+      "gripper": "stepped",
+      "cutback": 0.014,
+      "strip_span": 0.064,
+      "opening": 0.036,
+      "series": {
+        "plant": "m1",
+        "spring": "early",
+        "speed": 0.015,
+        "opening": 0.021,
+        "force": 31.5
+      },
+      "jaw_wire": "three",
+      "jaw_tags": "a",
+      "speed_gate": true,
+      "speed_trace": true,
+      "observe_gather": true,
+      "ramp_s": 0.5,
+      "skin": 0.0006,
+      "refit": 10,
+      "order": 2,
+      "accumulation": "fixed",
+      "damping": 0.35,
+      "stiffness": 50000000.0,
+      "ee": 96,
+      "vf": 128,
+      "start_label": "Flat unmarked cotton proxy / ordinary continuous surface"
+    },
+    {
+      "model": "shell_pick",
+      "task": "pinch",
+      "mode": "M",
+      "seed": 0,
+      "design": "packed155",
+      "device": "cuda:0",
+      "mesh": [
+        61,
+        46
+      ],
+      "size": [
+        0.24,
+        0.18
+      ],
+      "focus_mm": 2,
+      "window_mm": [
+        38,
+        40
+      ],
+      "density": 0.3046,
+      "modulus": 1800.0,
+      "bend": 4e-05,
+      "friction": 0.35,
+      "radius": 0.0015,
+      "pressure": 0.75,
+      "self_collision": true,
+      "inspect_faces": true,
+      "layers": 1,
+      "dt": 4.166666666666667e-06,
+      "center": [
+        -0.119,
+        0.0
+      ],
+      "axial_damping": 88.0,
+      "face_mu": 0.78,
+      "layer_mu": 0.35,
+      "gripper": "stepped",
+      "cutback": 0.014,
+      "strip_span": 0.064,
+      "opening": 0.036,
+      "series": {
+        "plant": "m1",
+        "spring": "early",
+        "speed": 0.015,
+        "opening": 0.021,
+        "force": 31.5
+      },
+      "jaw_wire": "three",
+      "jaw_tags": "a",
+      "speed_gate": true,
+      "speed_trace": true,
+      "observe_gather": true,
+      "ramp_s": 0.5,
+      "skin": 0.0006,
+      "refit": 10,
+      "order": 2,
+      "accumulation": "fixed",
+      "damping": 0.35,
+      "stiffness": 50000000.0,
+      "ee": 96,
+      "vf": 128,
+      "start_label": "Flat unmarked cotton proxy / ordinary continuous surface"
+    },
+    {
+      "model": "shell_pick",
+      "task": "pinch",
+      "mode": "M",
+      "seed": 0,
+      "design": "packed155",
+      "device": "cuda:0",
+      "mesh": [
+        61,
+        46
+      ],
+      "size": [
+        0.24,
+        0.18
+      ],
+      "focus_mm": 4,
+      "window_mm": [
+        38,
+        40
+      ],
+      "density": 0.3046,
+      "modulus": 1800.0,
+      "bend": 4e-05,
+      "friction": 0.35,
+      "radius": 0.0015,
+      "pressure": 0.75,
+      "self_collision": true,
+      "inspect_faces": true,
+      "layers": 2,
+      "dt": 4.166666666666667e-06,
+      "center": [
+        0.0,
+        0.0
+      ],
+      "axial_damping": 88.0,
+      "face_mu": 0.78,
+      "layer_mu": 0.35,
+      "gripper": "stepped",
+      "cutback": 0.014,
+      "strip_span": 0.064,
+      "opening": 0.036,
+      "series": {
+        "plant": "m1",
+        "spring": "early",
+        "speed": 0.015,
+        "opening": 0.021,
+        "force": 31.5
+      },
+      "jaw_wire": "three",
+      "jaw_tags": "a",
+      "speed_gate": true,
+      "speed_trace": true,
+      "observe_gather": true,
+      "ramp_s": 0.5,
+      "skin": 0.0006,
+      "refit": 10,
+      "order": 2,
+      "accumulation": "fixed",
+      "damping": 0.35,
+      "stiffness": 50000000.0,
+      "ee": 68,
+      "vf": 128,
+      "start_label": "Flat unmarked cotton proxy / ordinary continuous surface"
+    },
+    {
+      "model": "shell_pick",
+      "task": "pinch",
+      "mode": "M",
+      "seed": 0,
+      "design": "packed155",
+      "device": "cuda:0",
+      "mesh": [
+        61,
+        46
+      ],
+      "size": [
+        0.24,
+        0.18
+      ],
+      "focus_mm": 2,
+      "window_mm": [
+        38,
+        40
+      ],
+      "density": 0.3046,
+      "modulus": 1800.0,
+      "bend": 4e-05,
+      "friction": 0.35,
+      "radius": 0.0015,
+      "pressure": 0.75,
+      "self_collision": true,
+      "inspect_faces": true,
+      "layers": 2,
+      "dt": 4.166666666666667e-06,
+      "center": [
+        0.0,
+        0.0
+      ],
+      "axial_damping": 88.0,
+      "face_mu": 0.78,
+      "layer_mu": 0.35,
+      "gripper": "stepped",
+      "cutback": 0.014,
+      "strip_span": 0.064,
+      "opening": 0.036,
+      "series": {
+        "plant": "m1",
+        "spring": "early",
+        "speed": 0.015,
+        "opening": 0.021,
+        "force": 31.5
+      },
+      "jaw_wire": "three",
+      "jaw_tags": "a",
+      "speed_gate": true,
+      "speed_trace": true,
+      "observe_gather": true,
+      "ramp_s": 0.5,
+      "skin": 0.0006,
+      "refit": 10,
+      "order": 2,
+      "accumulation": "fixed",
+      "damping": 0.35,
+      "stiffness": 50000000.0,
+      "ee": 68,
+      "vf": 128,
+      "start_label": "Flat unmarked cotton proxy / ordinary continuous surface"
+    },
+    {
+      "model": "shell_pick",
+      "task": "pinch",
+      "mode": "M",
+      "seed": 0,
+      "design": "packed155",
+      "device": "cuda:0",
+      "mesh": [
+        61,
+        46
+      ],
+      "size": [
+        0.24,
+        0.18
+      ],
+      "focus_mm": 1,
+      "window_mm": [
+        38,
+        40
+      ],
+      "density": 0.3046,
+      "modulus": 1800.0,
+      "bend": 4e-05,
+      "friction": 0.35,
+      "radius": 0.0015,
+      "pressure": 0.75,
+      "self_collision": true,
+      "inspect_faces": true,
+      "layers": 1,
+      "dt": 1.3020833333333333e-06,
+      "center": [
+        -0.119,
+        0.0
+      ],
+      "axial_damping": 88.0,
+      "face_mu": 0.78,
+      "layer_mu": 0.35,
+      "gripper": "stepped",
+      "cutback": 0.014,
+      "strip_span": 0.064,
+      "opening": 0.036,
+      "series": {
+        "plant": "m1",
+        "spring": "early",
+        "speed": 0.015,
+        "opening": 0.021,
+        "force": 31.5
+      },
+      "jaw_wire": "three",
+      "jaw_tags": "a",
+      "speed_gate": true,
+      "speed_trace": true,
+      "observe_gather": true,
+      "ramp_s": 0.5,
+      "skin": 0.0006,
+      "refit": 10,
+      "order": 2,
+      "accumulation": "fixed",
+      "damping": 0.35,
+      "stiffness": 50000000.0,
+      "ee": 96,
+      "vf": 128,
+      "start_label": "Flat unmarked cotton proxy / ordinary continuous surface"
+    },
+    {
+      "model": "shell_pick",
+      "task": "pinch",
+      "mode": "M",
+      "seed": 0,
+      "design": "packed155",
+      "device": "cuda:0",
+      "mesh": [
+        61,
+        46
+      ],
+      "size": [
+        0.24,
+        0.18
+      ],
+      "focus_mm": 2,
+      "window_mm": [
+        38,
+        40
+      ],
+      "density": 0.3046,
+      "modulus": 1800.0,
+      "bend": 4e-05,
+      "friction": 0.35,
+      "radius": 0.0015,
+      "pressure": 0.75,
+      "self_collision": true,
+      "inspect_faces": true,
+      "layers": 1,
+      "dt": 1.3020833333333333e-06,
+      "center": [
+        -0.119,
+        0.0
+      ],
+      "axial_damping": 88.0,
+      "face_mu": 0.78,
+      "layer_mu": 0.35,
+      "gripper": "stepped",
+      "cutback": 0.014,
+      "strip_span": 0.064,
+      "opening": 0.036,
+      "series": {
+        "plant": "m1",
+        "spring": "early",
+        "speed": 0.015,
+        "opening": 0.021,
+        "force": 31.5
+      },
+      "jaw_wire": "three",
+      "jaw_tags": "a",
+      "speed_gate": true,
+      "speed_trace": true,
+      "observe_gather": true,
+      "ramp_s": 0.5,
+      "skin": 0.0006,
+      "refit": 10,
+      "order": 2,
+      "accumulation": "fixed",
+      "damping": 0.35,
+      "stiffness": 50000000.0,
+      "ee": 96,
+      "vf": 128,
+      "start_label": "Flat unmarked cotton proxy / ordinary continuous surface"
+    }
+  ]
+}

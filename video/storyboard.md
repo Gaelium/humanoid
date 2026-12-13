@@ -2357,3 +2357,11 @@ have visible labels. Preserve the [six matched kitchen
 originals](../evidence/trayfilm.json). Use the [transfer
 panel](../evidence/figures/homescope.svg) to explain why
 a known kitchen at one height remains a development result.
+
+### G3a · Which grasp survives a finer mesh?
+
+Keep the real sheet dimensions and pad scale fixed. Zoom into the
+76 × 80 mm refinement window on the ordinary table, show the shared
+transition vertices, and compare simultaneous lift and lower-layer motion
+at fixed integration rates. Show a numerical rejection as an invalid
+attempt. Never splice a finer mesh onto a coarser successful lift.

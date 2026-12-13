@@ -85,6 +85,11 @@ def solve(c,row,capture=None):
                 if meter and j%5==4:
                     meter.check()
         metrics,events=world.scores()
+        if "focus_mm" in c:
+            layers=len(x)//n
+            metrics["local_grid"]=dict(n_per_layer=n,faces_per_layer=len(sheet.triangles)//layers,
+                                       pitch_mm=c["focus_mm"],area_m2=sheet.area/layers,
+                                       rest_sha256=sheet.hash())
         if prediction:
             prediction.finish(world,metrics,events)
         count=world.clock.numpy()[0]

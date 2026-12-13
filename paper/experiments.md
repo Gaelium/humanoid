@@ -9531,3 +9531,30 @@ lost nominal capability before considering outboard hardware.
 Inspect floor travel independently of this rigid table series.
 Aperture misses still attempt contact if the commanded poses
 are feasible. Keep infeasible poses in the denominator.
+
+## G3a · Can the ordinary-surface pickup result withstand contact refinement?
+
+F36d lost classifications between 10 and 5 mm. Before choosing a
+hardware change for floor pickup or two-layer separation, hold the
+155 mm hand, 64 mm stepped strip, spring, finite drive, serial timing,
+pressure, approach, full 240 × 180 mm free sheet and isotropic cotton
+proxy fixed. In `micropick`, run a single-layer near-edge pinch and
+a two-layer center pinch at 4 and locally 2 mm with 240 kHz integration.
+Also compare 2 and locally 1 mm near the edge at 768 kHz. This separates
+time resolution from mesh resolution at 2 mm. The 76 × 80 mm material
+window intersects the free boundary in the edge case. A static quadtree
+adds an 8 mm transition band at 1 mm. Use shared nodes, consistent winding,
+area lumping and order-2 surface quadrature including edge midpoints.
+This is local h-refinement, without state transfer or moving remeshing.
+Retain face and edge self contact with a 0.6 mm search skin refit every
+ten steps. Reject buffer overflow, stale searches or solver violations.
+
+Score the full approach, nip, hold and release against the existing pinch
+gates including lower layer contact and movement. Declare only local
+agreement if valid paired runs agree on pass/fail and differ by at most
+5 mm in minimum peak lift, five percentage points in raised area and
+5 mm in patch drift. Inspect pre-lift contact and ridge height for
+earlier divergence. A center result has only two spatial resolutions.
+A positive result here cannot validate a material or the physical hand.
+Use the physical sheet and surface before promoting either solution.
+Reserve 48 MB per batch in addition to the standard run budget.
