@@ -867,3 +867,19 @@ history and an earlier wrist.
   48 kHz. Native and Warp forces at opposite register
   boundaries disagree. The original spring is retained.
   Physical angle and force footage remains open.
+
+### F39a–b and F35b footage · 2026-12-13 UTC
+
+* [Component model](hub.md), [36 layouts](hub.csv),
+  [calibration](hub_calibration.csv) and [figure](figures/hub.svg)
+  via `python -m scripts.hub_report`. Use case 22 of hubcell
+  and case 7 of hubcal for the common spring. Initial
+  selection uses all 36 rows and every nominal pass enters
+  the 128-corner calibration check. These are calculations.
+* [Four real-time captures](facefilm.json) and [84.20 s cut](contact_cut.json)
+  via `python -m scripts.face_views inspect` and
+  `python -m scripts.cloth_contact_cut`. The [edit list](../video/contact.md)
+  gives every source and inspection time. Checked each
+  first visible crossing or drift flag and the output at
+  33.30 and 81.20 s. The recordings exactly reproduce
+  faceaudit 1, 3, 11 and 14. No additional scored starts.

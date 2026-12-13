@@ -165,6 +165,10 @@ def verify(media=False, tracked=False):
     if path.exists() and included(path):
         from scripts.loaded_views import validate
         validate(json.loads(path.read_text()),all_rows,media=media,batch="targetfilm")
+    path=root/"facefilm.json"
+    if path.exists() and included(path):
+        from scripts.face_views import validate
+        validate(json.loads(path.read_text()),all_rows,media=media)
     path=root/"tapfilm.json"
     if path.exists() and included(path):
         from scripts.valve_views import validate
@@ -259,6 +263,11 @@ def verify(media=False, tracked=False):
         rows,triples=results(completed(INPUTS))
         check_table("repeat",rows)
         check_table("repeat_sets",triples)
+    if (root/"hub.csv").exists() and included(root/"hub.csv"):
+        from scripts.hub_report import results,INPUTS
+        designs,calibration=results(completed(INPUTS))
+        check_table("hub",designs)
+        check_table("hub_calibration",calibration)
     if (root/"knee.csv").exists() and included(root/"knee.csv"):
         from scripts.knee_report import results,INPUTS
         clocks,loads=results(completed(INPUTS))
@@ -341,6 +350,9 @@ def verify(media=False, tracked=False):
     if (root/"cloth_cut.json").exists() and included(root/"cloth_cut.json"):
         from scripts.cloth_cut import verify as verify_cloth_cut
         verify_cloth_cut(json.loads((root/"cloth_cut.json").read_text()),media)
+    if (root/"contact_cut.json").exists() and included(root/"contact_cut.json"):
+        from scripts.cloth_contact_cut import verify as verify_contact
+        verify_contact(json.loads((root/"contact_cut.json").read_text()),media)
     if (root/"paired.json").exists() and included(root/"paired.json"):
         from scripts.paired_cut import verify as verify_paired
         verify_paired(json.loads((root/"paired.json").read_text()),media)

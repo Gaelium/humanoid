@@ -1353,3 +1353,33 @@ passed. Actual and peak 9.170 GB, projected 11.537 GB.
 .local 8.501 GB, .venv 0.456 GB, evidence 0.160 GB and
 Git 0.034 GB. No manual cleanup. Next CUDA rejection
 diagnostics reserve 2.051 GB.
+
+## F39a–b and F35b footage · 2026-12-13 UTC
+
+[Hub screen](evidence/hub.md) selects case 22 for fit
+tests only. The 14.55 and 17.90 mm arms support four
+opposed stock springs in two stages. Calibration takes
+the static calculation from 74 to 128 of 128 combinations
+through ±25 µm residual travel error. None meets all
+force gates at ±50 µm. Check mounting, reversal, sensing
+and direct load measurement before recommending hardware.
+This does not close the cost shortfall. Next, model the
+actual cartridge, guide and passive test fixture.
+
+[Four original recordings and the cut](video/contact.md)
+show two crossings and two drift-only failures. Original
+metrics exactly reproduced. Checked frames, trace clocks,
+end card and all 1,684 decoded frames. Reviewed the spring
+figure. Continue the CUDA signed stop diagnosis and hanging
+sheet comparison. F38h currently passes 240/240 assisted
+starts at 4 kHz and eight sink cases at 8 kHz. Remaining
+step checks are open. A separate known-state plate transfer
+at 8 kHz drifts 10.98 mm. Keep the earlier failures.
+Resume the three interrupted F38j wash workers.
+
+23,154 indexed attempts. 271 CPU and 27 isolated tests
+passed. Actual and peak 9.287 GB, projected 11.441 GB.
+70.713 GB normal and 90.713 GB soft room. Drive free
+306.093 GB. .local 8.612 GB, .venv 0.456 GB, evidence
+0.165 GB and Git 0.036 GB. No cleanup. The next 24
+CUDA hanging starts reserve 2.051 GB.

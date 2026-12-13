@@ -469,3 +469,17 @@ mechanism, the same timing and its inverse calibration to
 fabric, dishes and tools. Keep the staged control and
 avoid specifying a finer scale before the cheaper option
 is tested under asymmetric load and real backlash.
+
+### F39 · measure the cartridge separately
+
+At a 1.07 N probe the [bounded static calibration](../evidence/hub.md)
+allows only 25.78 µm additional error at a 10 mm pitch radius.
+Treat relative motion as a measurement requirement. A finer
+code alone does not establish that accuracy. Retain the
+current hand as a control and validate the relative spring
+angle and tracking on a restrained assembly first.
+
+The [continuous spread comparison](../video/contact.md)
+shows different limits at the contact grid settings. Keep
+the physical tip decision open through the signed penetration
+and settled-start checks.

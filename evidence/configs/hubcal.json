@@ -1,0 +1,115 @@
+{
+  "batch": "hubcal",
+  "code_sha256": "df1e5a13937028f77a3607720106e56e6b76b63b9d4f97dbdbba40d2e58f39a1",
+  "environment": {
+    "lock": "2dc477df532886c63efe9698d10e840c9a8512123063e69a06f7919c71590c9c",
+    "mujoco": "3.3.7",
+    "numpy": "2.2.6",
+    "platform": "x86_64",
+    "python": "3.10.12"
+  },
+  "grid_order": [],
+  "revision": "a39445b4796d797b2207545124cdd1781397edfa",
+  "schema": 3,
+  "settings": {
+    "cases": [
+      {
+        "control": 0,
+        "design": "packed155",
+        "first": "055B04",
+        "method": "linear",
+        "mode": "M",
+        "model": "hub_calibration",
+        "second": "080B01",
+        "seed": 0,
+        "task": "coupling",
+        "wire": "M"
+      },
+      {
+        "control": 1,
+        "design": "packed155",
+        "first": "055B04",
+        "method": "linear",
+        "mode": "M",
+        "model": "hub_calibration",
+        "second": "080B02",
+        "seed": 0,
+        "task": "coupling",
+        "wire": "M"
+      },
+      {
+        "control": 3,
+        "design": "packed155",
+        "first": "055B05",
+        "method": "linear",
+        "mode": "M",
+        "model": "hub_calibration",
+        "second": "080B01",
+        "seed": 0,
+        "task": "coupling",
+        "wire": "M"
+      },
+      {
+        "control": 4,
+        "design": "packed155",
+        "first": "055B05",
+        "method": "linear",
+        "mode": "M",
+        "model": "hub_calibration",
+        "second": "080B02",
+        "seed": 0,
+        "task": "coupling",
+        "wire": "M"
+      },
+      {
+        "control": 18,
+        "design": "packed155",
+        "first": "055B04",
+        "method": "matched",
+        "mode": "M",
+        "model": "hub_calibration",
+        "second": "080B01",
+        "seed": 0,
+        "task": "coupling",
+        "wire": "M"
+      },
+      {
+        "control": 19,
+        "design": "packed155",
+        "first": "055B04",
+        "method": "matched",
+        "mode": "M",
+        "model": "hub_calibration",
+        "second": "080B02",
+        "seed": 0,
+        "task": "coupling",
+        "wire": "M"
+      },
+      {
+        "control": 21,
+        "design": "packed155",
+        "first": "055B05",
+        "method": "matched",
+        "mode": "M",
+        "model": "hub_calibration",
+        "second": "080B01",
+        "seed": 0,
+        "task": "coupling",
+        "wire": "M"
+      },
+      {
+        "control": 22,
+        "design": "packed155",
+        "first": "055B05",
+        "method": "matched",
+        "mode": "M",
+        "model": "hub_calibration",
+        "second": "080B02",
+        "seed": 0,
+        "task": "coupling",
+        "wire": "M"
+      }
+    ],
+    "common": {}
+  }
+}

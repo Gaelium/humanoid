@@ -842,3 +842,25 @@ static wind-up at 36 N. These deterministic checks concern
 a single symmetric stop on CPU. A common gripper still needs
 measured engagement, CUDA comparison, passive contact and
 bimanual motion evidence.
+
+### F39 · tolerance and calibration in a candidate hand
+
+[Static cartridge calculation](../evidence/hub.md) gives
+eight nominal layouts in 36. None passes all 128 tolerance
+and friction combinations at fixed travel. With individual
+calibration of rising and falling loads, two layouts clear
+every corner including ±25 µm travel error. The best
+case loses that result at ±50 µm, despite the same 31.5 N
+request staying below 36 N. Reaction precision at 1.07 and
+20 N is then the limiting property. Subsequent tests must
+separate scale linearity, actual tracking, placement of the
+springs and torque lost to the transmission.
+
+### F35b · motion evidence
+
+All four selected [recorded spreads](../video/contact.md)
+reproduce the underlying failure measurements. Increasing
+contact sampling and refresh together removes the observed
+crossing on one matched roller command. Drift still exceeds
+the existing gate. Keep both changes and the original 16
+starts in the discussion of simulation error.

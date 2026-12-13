@@ -165,3 +165,38 @@ Reject early engagement, binding, failure to return through
 free play, or travel above 2.90 mm equivalent before buying
 the paired wrist motors. A passing unloaded template says
 nothing about powered control or repeated service.
+
+### F39a–b · estimating the two-spring cartridge
+
+The [component screen](../evidence/hub.md) selects two round
+pins, one at 14.55 mm and one at 17.90 mm. Each drives a flat
+follower against one of two opposed compression springs.
+Closed direction and opening direction each use separate
+springs. The peripheral channels rotate with the output.
+A loaded pin slides radially against each follower by up to
+r(1 − cos θ). Capture a loose plunger on both sides of the
+engagement point. Verify the fit before considering use.
+
+Restrained static calibration improves the best layout
+from 74/128 to 128/128 corners through ±25 µm extra travel
+error but 0/128 at ±50 µm. This envelope is smaller than
+the combined scale and motor uncertainties under simple
+rounding. At a 10 mm radius the 25.78 µm limit is about
+0.148° relative. A tighter sensor requires characterization
+at each rotation, temperature and load. This is a different
+test from the two forces on the idealized F36k stop.
+
+A candidate for sensing the output is the [AS5048A](https://www.infineon.com/part/AS5048A).
+Its 14-bit code corresponds to 3.83 µm at the pitch radius.
+The [system specification](https://www.mouser.com/datasheet/2/588/asset_pdf_25493108-3418798.pdf#page=9)
+lists 0.06° output noise and up to ±0.8° nonlinearity even
+at optimum placement at 25 °C. These correspond to roughly
+10 and 140 µm. Propagation is about 100 µs. Require a mapped
+residual over the full motor sweep and both load directions.
+The assumed dead axle obstructs a central rotating magnet.
+Do not credit this part with adequate accuracy or a fit.
+Compare direct load sensing and a translation scale. A
+[single bare IC](https://www.digikey.com/en/products/detail/ams-osram-usa-inc/as5048a-htsp-500/3188615)
+was listed at $8.30 on 2026-12-13 UTC, excluding magnet,
+board and installation. The existing machine total lacks
+the complete calibrated jaw.

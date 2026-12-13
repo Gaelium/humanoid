@@ -1147,3 +1147,20 @@ external gauge travel from commanded motion. Overlay the
 four withheld force checks on the measured calibration
 intervals with shaded uncertainty and a visible 36 N cap.
 Do not present the virtual gauge as a physical load cell.
+
+### F35b · recorded spread and contact failures
+
+[84.20 s rough cut](contact.md) from four complete 14.80 s
+originals. At 13.25 and 33.30 s inspect the crossing count.
+At 51.05 and 70.85 s inspect pickup displacement. The latter
+two have no signed face crossing. Checked both source traces
+and the selected output. Keep pressure sampling and search
+refresh changes visible. The 96 kHz recording also changes
+drop and mesh. Coverage near one can accompany failed grip.
+
+### F39 · missing cartridge shot
+
+Use the computed torque card for now. Show the 25.78 µm
+limit next to the sensor increments. Reserve the physical
+section for an open, restrained, unpowered check. Show both
+directions of the plunger stroke and an external load dial.

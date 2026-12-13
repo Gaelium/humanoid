@@ -1,0 +1,95 @@
+{
+  "file": ".local/contact.mp4",
+  "card_s": 5,
+  "fps": 20,
+  "items": [
+    {
+      "title": "The cloth crossed the fingers",
+      "note": "Round tips lift a loose drop from a bare table. At 8.25 s the counter shows a crossing. The pickup has also drifted 14 mm.",
+      "source_s": [
+        0.0,
+        14.8
+      ],
+      "cut_s": [
+        5.0,
+        19.8
+      ],
+      "check_s": 13.25,
+      "id": "facefilm-0000-3a8e8801",
+      "source": "faceaudit-0001-95536d22",
+      "file": ".local/clips/facefilm-0000.mp4",
+      "sha256": "a5e560efa5ec8ecdc2efc5059055a71e00e669360c2560d45488ce3c87fc58bf",
+      "trace": ".local/clips/facefilm-0000.csv",
+      "trace_sha256": "aaa27145ef67045eb4a1f11bff6d30137869a08f0b2ca07b4649ba566a894121",
+      "outcome": "fail"
+    },
+    {
+      "title": "A steadier lift still fails",
+      "note": "Locked rollers use the same start. Pickup drift stays below 12 mm. Watch the crossing count at 8.50 s during spreading.",
+      "source_s": [
+        0.0,
+        14.8
+      ],
+      "cut_s": [
+        24.8,
+        39.6
+      ],
+      "check_s": 33.3,
+      "id": "facefilm-0001-ad95e3f4",
+      "source": "faceaudit-0003-3442bcda",
+      "file": ".local/clips/facefilm-0001.mp4",
+      "sha256": "a49877e39668a8029db03d3641965366d9ea36d209606daa4d9d1ffb320a3dea",
+      "trace": ".local/clips/facefilm-0001.csv",
+      "trace_sha256": "9f4c88e706e524539cd74fe0cfcd6c113813ae5172699cab23385eddab3af080",
+      "outcome": "fail"
+    },
+    {
+      "title": "More pressure samples",
+      "note": "Same rollers and drop. Denser contact samples and a faster search refresh avoid the recorded crossing. Pickup drift passes 12 mm at 6.45 s.",
+      "source_s": [
+        0.0,
+        14.8
+      ],
+      "cut_s": [
+        44.6,
+        59.4
+      ],
+      "check_s": 51.050000000000004,
+      "id": "facefilm-0002-b1c8cea6",
+      "source": "faceaudit-0011-2e8362dc",
+      "file": ".local/clips/facefilm-0002.mp4",
+      "sha256": "b9542e3b125bb95843e9fb8e603ee396e1893ed7176a400c9b4826064f23dffa",
+      "trace": ".local/clips/facefilm-0002.csv",
+      "trace_sha256": "89cd4be51498338280a0106747b58bacd84c1e08ba9846c4cffad8726381235e",
+      "outcome": "fail"
+    },
+    {
+      "title": "The final shape looks flat",
+      "note": "A different drop on a finer mesh. Coverage reaches 99.98%, but the grip drifts 12.80 mm during pickup. The same 12 mm limit applies.",
+      "source_s": [
+        0.0,
+        14.8
+      ],
+      "cut_s": [
+        64.4,
+        79.2
+      ],
+      "check_s": 70.85000000000001,
+      "id": "facefilm-0003-749a63e4",
+      "source": "faceaudit-0014-dba75e1b",
+      "file": ".local/clips/facefilm-0003.mp4",
+      "sha256": "5eca317d70d81622285964197f3b8ddbd9bebab19d2c5312d925753a0a91cabd",
+      "trace": ".local/clips/facefilm-0003.csv",
+      "trace_sha256": "de28c7a448ff826fb27d0f1239c23eb181cdf5bf7c812dd4252568ac48e676ce",
+      "outcome": "fail"
+    }
+  ],
+  "end": [
+    "Two failure modes",
+    "All 16 selected tests missed a gate. Keep penetration and grip motion separate. Repeat with rounded ends and a better-settled start.",
+    "Simulation   /   Guided hands   /   Development trials   /   No physical test"
+  ],
+  "frames": 1684,
+  "seconds": 84.2,
+  "sha256": "c9a05923b49b7c796d210317c9815655664145306a56fa15e3267224859a9476"
+}

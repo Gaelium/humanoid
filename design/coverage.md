@@ -321,3 +321,14 @@ proposed springs pass 20/40 and 40/40 at 48 kHz. No task
 score follows from that fixture. F36l and F38j cover the
 shared hardware transfer. Keep unassisted folding and
 wet-object handling open.
+
+### F39a–b and F35b films · 2026-12-13 UTC
+
+[Calculated spring package](../evidence/hub.md) passes 8/36
+nominal layouts and two of those eight after tolerance
+checks and static calibration with ±25 µm added uncertainty.
+None can guarantee force at ±50 µm. Mounting and measurement
+remain open. [Four continuous spreads](../video/contact.md)
+reproduce the selected failures in F35b, with no change to
+its zero of 16. These are unassisted surfaces under imposed
+hand trajectories, outside full robot qualification.
