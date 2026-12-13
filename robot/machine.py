@@ -134,6 +134,7 @@ class Build:
         self.names = []
         self.arms = []
         self.low_return=False
+        self.short_end=""
 
     def xml(self):
         tendons="<tendon>"+"".join(self.tendons)+"</tendon>\n  " if self.tendons else ""
@@ -170,6 +171,8 @@ class Build:
 </mujoco>"""
 
     def configure_pad(self,c):
+        from .short_end import selected
+        self.short_end=selected(c)
         self.low_return=c.get("low_return",False)
         if self.low_return and self.d.name!="outboard155":
             raise ValueError("The lower ballast path requires the outboard columns")
@@ -364,7 +367,11 @@ class Build:
                 signal='gear="0" ' if self.jaw_series else ''
                 self.act.append(f'<motor name="{name}" joint="{name}" {signal}ctrllimited="true" '
                                 f'ctrlrange="{-d.squeeze} {d.squeeze}"/>')
-            shape = (pad or self.pad)(tag, key, sign, p)
+            if tag in self.short_end:
+                from .short_end import solids
+                shape=solids(tag,key,sign,p,ORANGE)
+            else:
+                shape = (pad or self.pad)(tag, key, sign, p)
             if self.jaw_series:
                 shape=self.jaw_series.mounted(name,sign,shape)
             x0,half=(str(package.STEM),".012") if self.packed else (".079",".021")
@@ -459,6 +466,9 @@ class Build:
         if self.build_mass:
             from .cad_load import install as fit_mass
             xml=fit_mass(xml,self.build_mass)
+            if self.short_end:
+                from .short_end import inertias
+                xml=inertias(xml,self.short_end)
             if self.shield:
                 from .shield import install as fit_shield
                 xml=fit_shield(xml,self.build_mass,self.shield)

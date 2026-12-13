@@ -9636,3 +9636,35 @@ this screen. Never substitute it for full dynamics. Keep every event
 threshold, actual support, grip, destination and control score fixed.
 Report paired gains, losses, timing, execution starts and distinct
 new failure modes. Only a later disjoint series can test transfer.
+
+## G5a · Can a smaller working radius get beneath a spoon side?
+
+A 5 mm high spoon repeatedly escaped the 8 mm radius terminal
+surface in G1 and G2. This could require an interchangeable end,
+a complementary hand or a new grasp. Compare an R2, 4 mm thick
+terminal on the same 64 mm wide footprint and a 16 mm thick R8
+terminal. Preserve their inner grasp plane, 58 mm reach from the
+back of the pad, 104 mm heel, 14 mm projection, mounts and 1 mm
+skin. Keep the same material density and update inertias. Validate
+the dry CAD and generate a guided, hand-operated pair for a
+passive test before committing to either. Do not buy, print, fit
+or operate equipment. Separate the fit mock from powered hardware.
+Compare acquisition, held movement and release of a thin utensil,
+two layers and a cup. Any apparent gain that loses ordinary tool or
+vessel retention needs a complementary or replaceable design.
+
+## G5b · Can thin ends recover the spoon without losing general work?
+
+In `shortstow` and `shortrooms` compare G5a R2 pairs on both hands
+with G4a `stowroute` and the planned half of `roomroute`. Preserve
+commands, planning law, contact coefficients, cable, clock and score.
+The screen sees the new collision geometry and may choose a new route.
+Record any such changes. Preserve the entire rear block and replace the
+last 14 mm with an analytically rounded 4 mm wide terminal, including
+the revised rigid CAD mass and tensor. The moving tip is 59.31536 g
+instead of 65 g. No compliant core model. Require gains on the
+unmodified thin spoon or dishes and no regression of general
+capability before considering a permanent switch. Reconfirm with
+the original tool tasks, free fabric and the physical bench before
+freezing a hand. The 15 tasks × 2 nominal modes and 60 development
+M cases are paired regressions. Preserve all failures.

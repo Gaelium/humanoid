@@ -2400,3 +2400,17 @@ case number in the M development pairs. If there is no loss, show
 the first persistent obstruction. Hold the camera and world fixed.
 Label the 4 mm static preview and the 200 Hz contact monitor separately.
 Show the complete selected motion including the retreat.
+
+### G5a · Spoon height and fingertip radius
+
+Superimpose the 5 mm object height on the 8 and 2 mm end radii
+in the drawing. Show the unpowered sliding mock-up separately
+from the installed CAD. Follow with a matched ordinary-surface
+trial and both gains and losses on general-purpose work.
+
+### G5b · Generality costs of a thinner end
+
+Match a spoon pickup and the first lost or persistent general grasp
+against the R8 control. Label the changing CAD mass and simulated
+rigid contact. Retain the entire approach, closing motion and
+release including any falling, sliding or residual contact.

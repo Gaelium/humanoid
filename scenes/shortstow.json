@@ -1,0 +1,46 @@
+{
+  "common": {
+    "model": "home_transfer",
+    "design": "outboard155",
+    "repark": true,
+    "compact": true,
+    "low_return": true,
+    "swing": true,
+    "summary": true,
+    "short_end": "ab"
+  },
+  "grid": {
+    "routes": [
+      true
+    ],
+    "mode": [
+      "M",
+      "E"
+    ],
+    "task": [
+      "cup",
+      "mug",
+      "bowl",
+      "plate",
+      "spoon",
+      "block",
+      "scrubber",
+      "drawer",
+      "cupboard",
+      "shelf",
+      "handoff",
+      "bin",
+      "sink",
+      "rack",
+      "palmbrush"
+    ],
+    "cell": [
+      "nominal"
+    ]
+  },
+  "cases": [
+    {
+      "seed": 71203
+    }
+  ]
+}

@@ -1,0 +1,602 @@
+{
+  "cadquery": "2.6.1",
+  "sha256": {
+    "hardware/cad/inspect_fit.py": "a19e36bc0da8f7b8e91fc8ecddd95fcbe96ce4d9e58e53dea62bef30e3c8c1bc",
+    "hardware/cad/pad64.py": "3bee51b4091f3bece5c781d72b9877bfd22302cb5e6ade1281458a70179b2f58",
+    "hardware/cad/parts.py": "02d8ce94fbf2c167e0baaf9a311c155af0a44188ea517166810b92e063821680",
+    "hardware/cad/stl_check.py": "2a46fdc71695a797ce5309fa30c1cd61bfd5c19fa58c38b6bfd50e4e5fc39974",
+    "hardware/cad/surface_pair.py": "ac39534142307638d2bb852fcccbb0ac579ed30943c95aa486e359b33bddbca5"
+  },
+  "variants": {
+    "2": {
+      "bodies": {
+        "fixed": {
+          "g": 236.133488,
+          "g_mm2": [
+            [
+              304634.1010521,
+              -1590.417416,
+              -3.323102
+            ],
+            [
+              -1590.417416,
+              107445.0031694,
+              19818.0847898
+            ],
+            [
+              -3.323102,
+              19818.0847898,
+              362199.4146413
+            ]
+          ],
+          "mm": [
+            94.9420218,
+            0.9758399,
+            -0.0030316
+          ]
+        },
+        "slide0": {
+          "g": 104.9927387,
+          "g_mm2": [
+            [
+              71287.2343108,
+              -11487.4390449,
+              -11407.4112069
+            ],
+            [
+              -11487.4390449,
+              105100.7377754,
+              -4113.3445248
+            ],
+            [
+              -11407.4112069,
+              -4113.3445248,
+              62605.4765083
+            ]
+          ],
+          "mm": [
+            133.9501974,
+            3.262121,
+            -4.5802551
+          ]
+        },
+        "slide1": {
+          "g": 107.5751284,
+          "g_mm2": [
+            [
+              82831.9434966,
+              17269.6254264,
+              12360.9930519
+            ],
+            [
+              17269.6254264,
+              108412.3519003,
+              -5972.8080215
+            ],
+            [
+              12360.9930519,
+              -5972.8080215,
+              76793.2963408
+            ]
+          ],
+          "mm": [
+            133.1268056,
+            -1.6565253,
+            4.8450454
+          ]
+        },
+        "tip0": {
+          "g": 59.31536,
+          "g_mm2": [
+            [
+              51953.4451253,
+              366.3907901,
+              -0.0
+            ],
+            [
+              366.3907901,
+              62701.1029985,
+              -0.0
+            ],
+            [
+              -0.0,
+              -0.0,
+              13516.5402549
+            ]
+          ],
+          "mm": [
+            149.4075593,
+            7.5314928,
+            -0.0
+          ]
+        },
+        "tip1": {
+          "g": 59.31536,
+          "g_mm2": [
+            [
+              51953.4451253,
+              -366.3907901,
+              0.0
+            ],
+            [
+              -366.3907901,
+              62701.1029985,
+              -0.0
+            ],
+            [
+              0.0,
+              -0.0,
+              13516.5402549
+            ]
+          ],
+          "mm": [
+            149.4075593,
+            -7.5314928,
+            0.0
+          ]
+        },
+        "unknown": [
+          "horn_head_0",
+          "horn_head_1",
+          "horn_head_2",
+          "horn_head_3",
+          "spring_0_pos",
+          "spring_0_neg",
+          "spring_1_pos",
+          "spring_1_neg",
+          "bearing_0",
+          "bearing_1",
+          "output_horn"
+        ]
+      },
+      "files": {
+        "core": {
+          "base": [
+            126.0,
+            1.0,
+            -52.0
+          ],
+          "check": {
+            "bound_error_mm": 0.00011,
+            "bounds_mm": [
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                56.99989,
+                14.0,
+                104.0
+              ]
+            ],
+            "euler": -2,
+            "facets": 5088,
+            "relative_error": 2.8e-07,
+            "vertices": 2542,
+            "volume_mm3": 61067.587474
+          },
+          "step": {
+            "bytes": 56921,
+            "path": ".local/fit/surface/mounted_R2_core.step",
+            "sha256": "0b6ba1bfb950a4c3b325d35fc5d207cfc04ac92b9f6fbf4ef155181da8f19fe8"
+          },
+          "stl": {
+            "bytes": 254484,
+            "path": ".local/fit/surface/mounted_R2_core.stl",
+            "sha256": "9d930c6479e116d41143c03e1ab4662bc96f96455c03c851e2d7c0f8de0b2f1b"
+          }
+        },
+        "manual": {
+          "base": [
+            -52.0,
+            1.0,
+            -5.773159728050814e-15
+          ],
+          "check": {
+            "bound_error_mm": 0.00011,
+            "bounds_mm": [
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                104.0,
+                14.0,
+                82.99989
+              ]
+            ],
+            "euler": -2,
+            "facets": 2132,
+            "relative_error": 1.22e-06,
+            "vertices": 1064,
+            "volume_mm3": 101299.528541
+          },
+          "step": {
+            "bytes": 37796,
+            "path": ".local/fit/surface/manual_R2.step",
+            "sha256": "96248a41df956788b779b6ace31294a50bf4f2e5d80005bb64007e85edd304c5"
+          },
+          "stl": {
+            "bytes": 106684,
+            "path": ".local/fit/surface/manual_R2.stl",
+            "sha256": "b8054596003a8502eefe30c27be9d1dee8e0a9a0e500bcd87dab9220a98cdccd"
+          }
+        },
+        "skin": {
+          "base": [
+            126.0,
+            0.0,
+            -52.0
+          ],
+          "check": {
+            "bound_error_mm": 0.00023,
+            "bounds_mm": [
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                57.99977,
+                16.0,
+                104.0
+              ]
+            ],
+            "euler": -2,
+            "facets": 924,
+            "relative_error": 3.75e-06,
+            "vertices": 460,
+            "volume_mm3": 12002.667857
+          },
+          "step": {
+            "bytes": 81908,
+            "path": ".local/fit/surface/mounted_R2_skin.step",
+            "sha256": "788e5e71ba9e279e6463983cd7ac3a0119f20d31dc886902d41b8a9492fa6b26"
+          },
+          "stl": {
+            "bytes": 46284,
+            "path": ".local/fit/surface/mounted_R2_skin.stl",
+            "sha256": "66323132a11b561c0704f12ba09cfa80204543689d3af08d537d445b3526c0d9"
+          }
+        }
+      },
+      "guide_mm": [
+        0.25,
+        0.25,
+        0.25
+      ],
+      "manual_cc": 101.299405,
+      "poses": [
+        {
+          "float_mm": 0.0,
+          "half_gap_mm": 0.0,
+          "intersection_calls": 105,
+          "overlap_mm3": [],
+          "pairs": 820,
+          "twist_rad": 0.0
+        },
+        {
+          "float_mm": 0.0,
+          "half_gap_mm": 18.0,
+          "intersection_calls": 99,
+          "overlap_mm3": [],
+          "pairs": 820,
+          "twist_rad": -0.13
+        },
+        {
+          "float_mm": 3.5,
+          "half_gap_mm": 0.0,
+          "intersection_calls": 104,
+          "overlap_mm3": [],
+          "pairs": 820,
+          "twist_rad": 0.3
+        },
+        {
+          "float_mm": -3.5,
+          "half_gap_mm": 54.0,
+          "intersection_calls": 88,
+          "overlap_mm3": [],
+          "pairs": 820,
+          "twist_rad": -0.3
+        }
+      ]
+    },
+    "8": {
+      "bodies": {
+        "fixed": {
+          "g": 236.133488,
+          "g_mm2": [
+            [
+              304634.1010521,
+              -1590.417416,
+              -3.323102
+            ],
+            [
+              -1590.417416,
+              107445.0031694,
+              19818.0847898
+            ],
+            [
+              -3.323102,
+              19818.0847898,
+              362199.4146413
+            ]
+          ],
+          "mm": [
+            94.9420218,
+            0.9758399,
+            -0.0030316
+          ]
+        },
+        "slide0": {
+          "g": 110.6773787,
+          "g_mm2": [
+            [
+              73287.3697243,
+              -13376.2027795,
+              -12473.0989095
+            ],
+            [
+              -13376.2027795,
+              116835.7927627,
+              -4313.9599851
+            ],
+            [
+              -12473.0989095,
+              -4313.9599851,
+              73059.0316151
+            ]
+          ],
+          "mm": [
+            136.1662549,
+            3.6792933,
+            -4.3450029
+          ]
+        },
+        "slide1": {
+          "g": 113.2597684,
+          "g_mm2": [
+            [
+              85000.8761144,
+              19578.0043542,
+              13511.2210379
+            ],
+            [
+              19578.0043542,
+              120560.7051562,
+              -6227.2856052
+            ],
+            [
+              13511.2210379,
+              -6227.2856052,
+              87801.7171229
+            ]
+          ],
+          "mm": [
+            135.3336627,
+            -2.1447726,
+            4.6018669
+          ]
+        },
+        "tip0": {
+          "g": 65.0,
+          "g_mm2": [
+            [
+              53561.701049,
+              -185.976336,
+              -0.0
+            ],
+            [
+              -185.976336,
+              68261.2697191,
+              -0.0
+            ],
+            [
+              -0.0,
+              -0.0,
+              17629.5901637
+            ]
+          ],
+          "mm": [
+            151.8290654,
+            7.868442,
+            -0.0
+          ]
+        },
+        "tip1": {
+          "g": 65.0,
+          "g_mm2": [
+            [
+              53561.701049,
+              185.976336,
+              0.0
+            ],
+            [
+              185.976336,
+              68261.2697191,
+              -0.0
+            ],
+            [
+              0.0,
+              -0.0,
+              17629.5901637
+            ]
+          ],
+          "mm": [
+            151.8290654,
+            -7.868442,
+            -0.0
+          ]
+        },
+        "unknown": [
+          "horn_head_0",
+          "horn_head_1",
+          "horn_head_2",
+          "horn_head_3",
+          "spring_0_pos",
+          "spring_0_neg",
+          "spring_1_pos",
+          "spring_1_neg",
+          "bearing_0",
+          "bearing_1",
+          "output_horn"
+        ]
+      },
+      "files": {
+        "core": {
+          "base": [
+            126.0,
+            1.0,
+            -52.0
+          ],
+          "check": {
+            "bound_error_mm": 0.00078,
+            "bounds_mm": [
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                56.99922,
+                14.0,
+                104.0
+              ]
+            ],
+            "euler": -2,
+            "facets": 5088,
+            "relative_error": 9.88e-06,
+            "vertices": 2542,
+            "volume_mm3": 71060.354181
+          },
+          "step": {
+            "bytes": 57497,
+            "path": ".local/fit/surface/mounted_R8_core.step",
+            "sha256": "53bffc37adf8f0111b9338ee215f86d87745be387efede85ad8effff99416218"
+          },
+          "stl": {
+            "bytes": 254484,
+            "path": ".local/fit/surface/mounted_R8_core.stl",
+            "sha256": "48bfaf405a80ff1e4495b13906f6b0398d0b9e2037cc2ec1a7ada63dd7a9aaf5"
+          }
+        },
+        "manual": {
+          "base": [
+            -52.0,
+            1.0,
+            -5.773159728050814e-15
+          ],
+          "check": {
+            "bound_error_mm": 0.00079,
+            "bounds_mm": [
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                104.0,
+                14.0,
+                82.99921
+              ]
+            ],
+            "euler": -2,
+            "facets": 2132,
+            "relative_error": 5.37e-06,
+            "vertices": 1064,
+            "volume_mm3": 111292.294131
+          },
+          "step": {
+            "bytes": 38361,
+            "path": ".local/fit/surface/manual_R8.step",
+            "sha256": "0a1d0d7cc365cd43637a3b3d7422c9d49196f038efad32799ae173f4f7555a61"
+          },
+          "stl": {
+            "bytes": 106684,
+            "path": ".local/fit/surface/manual_R8.stl",
+            "sha256": "d42688baa6e0f8143814bf4f7880f10f9d8a879b6e806711bc000c0932c55e1f"
+          }
+        },
+        "skin": {
+          "base": [
+            126.0,
+            0.0,
+            -52.0
+          ],
+          "check": {
+            "bound_error_mm": 0.0009,
+            "bounds_mm": [
+              [
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                57.9991,
+                16.0,
+                104.0
+              ]
+            ],
+            "euler": 2,
+            "facets": 908,
+            "relative_error": 2.025e-05,
+            "vertices": 456,
+            "volume_mm3": 11112.859396
+          },
+          "step": {
+            "bytes": 74622,
+            "path": ".local/fit/surface/mounted_R8_skin.step",
+            "sha256": "9b696b3a18d576edc9cef3b883d2c90553778420f71e2cb019e5f7a9e3454dae"
+          },
+          "stl": {
+            "bytes": 45484,
+            "path": ".local/fit/surface/mounted_R8_skin.stl",
+            "sha256": "3e9448aa7ff44e7d95799a4b5e2fd13ddbf1415d9b9ef082a09fff2995a3a457"
+          }
+        }
+      },
+      "guide_mm": [
+        0.25,
+        0.25,
+        0.25
+      ],
+      "manual_cc": 111.292891,
+      "poses": [
+        {
+          "float_mm": 0.0,
+          "half_gap_mm": 0.0,
+          "intersection_calls": 105,
+          "overlap_mm3": [],
+          "pairs": 820,
+          "twist_rad": 0.0
+        },
+        {
+          "float_mm": 0.0,
+          "half_gap_mm": 18.0,
+          "intersection_calls": 99,
+          "overlap_mm3": [],
+          "pairs": 820,
+          "twist_rad": -0.13
+        },
+        {
+          "float_mm": 3.5,
+          "half_gap_mm": 0.0,
+          "intersection_calls": 104,
+          "overlap_mm3": [],
+          "pairs": 820,
+          "twist_rad": 0.3
+        },
+        {
+          "float_mm": -3.5,
+          "half_gap_mm": 54.0,
+          "intersection_calls": 88,
+          "overlap_mm3": [],
+          "pairs": 820,
+          "twist_rad": -0.3
+        }
+      ]
+    }
+  }
+}
