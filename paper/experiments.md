@@ -4920,3 +4920,13 @@ sampled controller. If pressure or slip fails, localize the
 phase with the same known state before considering a local
 change to the time law. This is a timing study on selected
 starts, with 24 new reference runs.
+
+### F37i recordings · 2026-12-13 UTC
+
+Repeat the only failed 155 mm control, case 153, and its
+matched 28 mm target using A with the original 4 kHz step.
+The render is the only change to the solver. Require equal
+asset digests, events, times and metrics to feature either
+motion. Compare the running 200 Hz video readout with its
+own trace and the 4 kHz bound with the original analysis.
+Do not infer the minimum from a 20 Hz image.

@@ -848,3 +848,12 @@ Mark the bevel overshoot at 19.05 s and the stick turn at
 20.85 s on different rows. Label clock changes to the stroke.
 Leave the approach and reset in real time. Add a cut only
 after showing counts including reduced-pressure failures.
+
+### F37i difference of one target
+
+Use two continuous assisted unloads with camera-based A,
+the first at 24 mm and the second at 28 mm. Inspect 69.50 s
+in both and the end of plate withdrawal. Keep the early
+door and rack interaction. Caption the rim guard, contact
+state, and sample rate of the displayed minimum. The changed
+view is a repeat with new logging.
