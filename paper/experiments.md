@@ -6692,3 +6692,73 @@ motors to clear a setting before a finer repeat. An
 alternate placement never replaces an original failure.
 If the cloth stays held but the hems separate, investigate
 the physical laydown and edge contact before perception.
+
+### F39k · 2026-12-13 UTC · where the rotating energy goes
+
+F39j imposed zero velocity immediately after the selected
+delay. Preserve those results. Test the first compression
+peak of the Early cartridge against a fixed load. Start
+at the F39j trigger or at the end of its prescribed-speed
+5.125 ms delay. Use perfect sensing or the earlier warm
+10 kg error case as a sensitivity, both 2.3 and 31.5 N
+thresholds, all four original speeds, and the same 128
+tolerance corners. Log any required drive torque already
+above the available envelope during that forced approach.
+Keep those trials as conditional impacts. Do not claim
+the powered approach could maintain speed there.
+
+Compare the M1 and M6 reflected motor models in three
+conditions after the delay. Test zero electrical torque
+(coast), a zero effort command retaining speed-dependent
+electrical damping and an ideal opposing 1.2 N m brake.
+Include mechanical drag, the existing 0.82 transmission
+efficiency and the 18 N s/m parallel damper. Include the
+rotating mass of a hypothetical disconnect output in the
+two disconnected cases only. In this optimistic branch
+remove the whole motor inertia, drive, motor friction and
+mesh dissipation. Compare 10 and 50 micro kg m² downstream.
+The F39f drive plate and four pins total under 8 g inside
+25.37 mm. This bounds their combined inertia under
+5.2 micro kg m². Additional fasteners and release parts
+are unknown. No mechanism or trip delay is implied. The
+two lags apply to these cases as well. This gives 256
+conditional impact tests, each on two time grids.
+
+Integrate one positive compression stroke, stopping at
+the first velocity zero or the earliest possible stop
+at 2.65 mm. Include inertia and peak elastic plus viscous
+reaction per jaw. Report maximum travel, lag, remaining
+kinetic energy at impact, compression time, actuator
+work, elastic work and dissipation. A hard hit has no
+bounded peak force. Keep task and 36 N limits unchanged.
+Compare 100 and 50 µs for the motor, 2 and 1 µs for the
+free plate. Require identical per-corner limit decisions,
+≤0.02 N and ≤2 µm change in peak reaction and maximum
+position respectively and ≤10 µJ energy error against a
+separate analytic spring integral. Report any unresolved
+numerics. Plot limits by speed and stopping mode. Keep
+the physical release open until construction, reaction
+under recoil, unloading, holding and fault behavior can
+be measured. These are internal machine load constraints
+only. No force here is a human exposure criterion.
+
+### F39l · 2026-12-13 UTC · can an overload release pass the normal load
+
+Before packaging a disconnect, derive the static setting
+window at the cartridge input. Use a 10 mm pitch radius,
+two equally loaded jaws and a 36 N per-side internal
+ceiling. Put the unknown loss either upstream (1.00 to
+the pad), half downstream (0.91) or all downstream
+(0.82) to separate sensor location from actuator demand.
+These are bracketing assumptions. Account separately for
+both a 31.5 N request and its allowed low end, 28.35 N.
+Also test 20 N. Use relative breakaway uncertainty 0,
+1, 2, 5 and 10 percent. This is 45 static intervals.
+Require the least available grip at the lower trip threshold
+and no over-limit spring reaction at the higher threshold.
+Plot the available width and maximum fractional tolerance.
+The release must work in both directions. This screen
+excludes transient overshoot, hysteresis, force imbalance,
+re-engagement, slip heating and drop risk. No purchased
+component is implied. An empty interval rules that location
+out even with immediate braking.

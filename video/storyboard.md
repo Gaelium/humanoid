@@ -1512,3 +1512,15 @@ hem error and receiver travel. Label the alternate target
 orientation explicitly and retain the old stationary
 half result. Start with the profile plot. Capture a
 matched live pair only after a contact and speed review.
+
+### F39k and l · rotation after a blocked grip
+
+Start with the original constant-speed stop. Show the
+energy left in the rotating shaft at the delay, then
+plot first compression peaks for coasting, electrical
+damping, ideal brake and detached plate at matched speeds.
+Hatch any physical stop with no finite force prediction.
+Follow with the torque settings that can transmit and
+limit force together. Mark idealized separation and
+unknown breakaway variation. No hardware shot and no
+claim of personnel protection.
