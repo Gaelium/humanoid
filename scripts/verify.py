@@ -351,6 +351,16 @@ def verify(media=False, tracked=False):
         observed=completed(marker_load_report.INPUTS)
         check_table("marker_load",marker_load_report.results(observed))
         assert (root/"marker_load.md").read_text()==marker_load_report.report(observed)
+    if (root/"pinbins.csv").exists() and included(root/"pinbins.csv"):
+        from scripts import bin_report
+        limits=completed(bin_report.INPUTS)
+        check_table("pinbins",bin_report.results(limits))
+        assert (root/"pinbins.md").read_text()==bin_report.report(limits)
+    if (root/"pinbench.csv").exists() and included(root/"pinbench.csv"):
+        from scripts import pin_report
+        moving=completed(pin_report.INPUTS)
+        check_table("pinbench",pin_report.results(moving))
+        assert (root/"pinbench.md").read_text()==pin_report.report(moving)
     if (root/"parkload.csv").exists() and included(root/"parkload.csv"):
         from scripts import park_report,switch_views,switch_cut
         parked=completed(park_report.INPUTS)

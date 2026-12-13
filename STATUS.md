@@ -1758,3 +1758,27 @@ Drive free 305.018 GB. .local 9.529 GB, .venv 0.456 GB,
 evidence 0.243 GB, Git 0.069 GB. No cleanup. Reserve 2.051 GB
 for the next CUDA group and 0.063 GB for a stop regression.
 Pin bench analysis, plate width and cloth runs continue.
+
+## 2026-12-13 UTC · moving pin and coil transmission
+
+[F39o](evidence/pinbench.md) leaves 15 regulation misses in
+416 approaches. All sixteen matched original controls reproduce
+the native measurements. One of 208 decision pairs changes
+at 48 kHz. [F39p](evidence/pinbins.md) adds 960 rate, stop,
+encoder and pin cases, with 32 exact controls. All selected
+coils pass at nominal pin geometry. Introducing geometric
+errors brings back 25 failures. Keep the two inverse laws
+as controls and test passive clearance matching at both
+rates and read slots. The ideal pressure and torque models
+do not include a measured physical shoe.
+
+28,870 indexed attempts. 345 CPU and 30 isolated tests passed.
+Reviewed both plots. Also corrected the independent triangle
+check to use the actual stepped pad width. All five geometry
+tests passed including a new 64/80 mm witness. No change to
+the solver or 44 mm results. Plate, switch and cloth tests
+continue. Actual and peak 10.344 GB, projected 12.590 GB,
+normal room 69.656 GB, soft room 89.656 GB. Drive free
+304.992 GB. .local 9.532 GB, .venv 0.456 GB, evidence 0.258 GB,
+Git 0.073 GB. No cleanup. Reserve 0.093 GB for 1,410 moving
+stops and 2.051 GB for the next eight CUDA motions.

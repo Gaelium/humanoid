@@ -24,7 +24,7 @@ def bounds(r):
             half=np.asarray(tip.half)*1000.
             np.testing.assert_allclose(a["half_mm"],half,rtol=0.,atol=1.e-6)
             if tip.body=="stepped":
-                check=shoulder_range(a["triangle_mm"],half,500.*STRIP,
+                check=shoulder_range(a["triangle_mm"],half,500.*getattr(tip,"strip_span",STRIP),
                                      1000.*getattr(tip,"cutback",STEP),c["order"])
             else:
                 check=depth_range(a["triangle_mm"],half,tip.body,c["order"])

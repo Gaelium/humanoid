@@ -1665,3 +1665,12 @@ Keep the same early and late pins. Exchange the end gaps in
 the diagram. Compare the new force interval for each motion.
 At F39o 397 and 413 show the 40 encoder readings and the
 34.65 N upper edge at both integration rates.
+
+### F39o–p · figure choices
+
+[Pin reaction](../evidence/figures/pinbench.svg) shows the
+direction of error at 31.5 N. Pair hard high readings with
+the new low readings on M6. Show cases 397 and 413 on
+the same scale, then the [selection table](../evidence/pinbins.md).
+Use the 20 N request to illustrate residual error even at
+25 µm. These are instrument traces from the simulated stop.

@@ -447,3 +447,11 @@ The 24 N upper hold clears 64 M, 64 E and 64 A repeats with
 a 1.60 mm switch limit. [F38t](../video/switch.md) adds four
 illustrative repeats. Neither counts as a new home or a measured
 vacuum. Carry the switch dimensions as open uncertainties.
+
+[F39o](../evidence/pinbench.md) separates moving contact
+and opening from accurate force. All 416 make and break
+contact. Fifteen fail regulation. [F39p](../evidence/pinbins.md)
+compares ±5% coil selection against ±10% without assuming
+a vendor tolerance. Passing at nominal geometry does not
+qualify an assembly. Check pin orbit, take-up and rate on
+the same coupon before integrated testing.

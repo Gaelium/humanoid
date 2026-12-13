@@ -1151,3 +1151,21 @@ and [analysis](../scripts/park_report.py). Parkload 4 and 12
 supply E 196. Parkall 150 is the highest revised reading.
 Keep the 24 interrupted attempts apart from the 192 completed
 returns. All media remain local.
+
+### F39o · actual pin orbit on a simulated stop
+
+[Report](pinbench.md), [416 cases](pinbench.csv),
+[figure](figures/pinbench.svg), [calculation](../scripts/pin_report.py),
+[bench](../robot/pin_bench.py) and [checks](../tests/test_pin_law.py).
+Compare pinbench 397 with 413 at 8 and 48 kHz on M1 slot B.
+The first keeps a 19 count position and the second an 18.
+Each finishes with a released jaw. No physical validation.
+
+### F39p · spring selection and shifted stops
+
+[Results](pinbins.md), [960 rows](pinbins.csv),
+[force intervals](figures/pinbins.svg) and [paired analysis](../scripts/bin_report.py).
+The first 32 are exact repeats. Each new entry identifies an
+unsorted, selected and alternate scale record. Preserve
+the 100 µm external ruler alongside the actual controller
+scale. No inference about spring sorting yield or cost.

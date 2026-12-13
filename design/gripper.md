@@ -686,3 +686,25 @@ All 192 broader simulations retain at least 23.95 N on each
 upper contact to rounding. Check dimensions, trigger force
 and travel before accepting the command. Do not reduce grip
 while moving on the strength of a supported release.
+
+### F39o–p · install the nonlinear cartridge in a moving jaw
+
+The [native moving stop](../evidence/pinbench.md) reaches
+and releases at every request. Only 180/192 paired pin
+conditions pass both controller laws. A nominal circular
+inverse moves four soft M6 cases below the force band,
+even while recovering five high M1 readings. At the hard
+end one count of slide position changes the decision
+between clocks. The stored counts cannot certify grip
+or serve as proof of overload protection.
+
+[Sorting both coils](../evidence/pinbins.md) to ±5% gives
+320/320 under signed rate and seat errors alone. With
+±0.05 mm radial changes and 15/25 µm take-up changes
+25 of 320 miss. Both encoders and both command laws
+miss the target on the hard end. Investigate matching
+the fitted clearance to engagement error before adding
+complexity to the controller. Keep the same timing, mass,
+stops and unsupported tool tests. The massless shoe and
+memoryless sliding law still need a physical reversal
+check and independent evaluation of the hard stop.

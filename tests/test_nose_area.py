@@ -60,3 +60,19 @@ class NoseArea(unittest.TestCase):
             np.testing.assert_allclose(distance(witness,pose,t),[.002,0.],atol=1.e-10)
         with self.assertRaises(ValueError):
             tips(dict(gripper="round",strip_span=.064))
+
+    def test_audit_uses_actual_width(self):
+        from scripts.face_bounds import bounds
+        from robot.shoulder_depth import shoulder_range
+        half=[8.,52.,29.]
+        for mm in (64.,80.):
+            c=dict(gripper="stepped",cutback=.014,strip_span=mm*.001,order=2,dt=.000125)
+            y=mm*.5-1.
+            tri=[[0.,y,-20.],[1.,y,-21.],[0.,y+.5,-20.]]
+            p=shoulder_range(tri,half,mm*.5,14.,2)
+            self.assertTrue(p["lower_mm"]>.99)
+            hit=dict(tip=0,kind="stepped",half_mm=half,triangle_mm=tri,step=8,cross_ms=1.,faces=1,**p)
+            clear=dict(tip=1,kind="stepped",faces=0)
+            rows=bounds(dict(initial=c,events=["face_into_hand"],id="test",case=0,
+                             metrics=dict(crossings=[hit,clear])))
+            self.assertEqual([x["decision"] for x in rows],["inside","none"])

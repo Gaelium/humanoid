@@ -1104,3 +1104,23 @@ the guard fell from 1.609 to 1.402 mm. All 192 subsequent
 limit. One paired result rose 0.019 mm. The maximum difference
 across the two rates was 0.070 mm. Reserve an independent
 hardware check of force, hysteresis and button geometry.
+
+### F39o and p · dynamic transfer of the spring model
+
+At 27.81 million integration steps the passive generalized
+forces in the native model agreed within 3.6 × 10⁻¹⁴ N
+per jaw with the independent virtual-work calculation.
+The [simulated stop](../evidence/pinbench.md) then exposed
+15 force misses among 416 runs despite every jaw approaching
+and reopening. Replacing the original inverse with a nominal
+circular model traded five corrected overshoots for four
+new undershoots. A step change flipped one outcome with
+a one-count slide difference. The precision check addresses
+implementation, leaving the model itself unvalidated.
+
+In [960 additional stops](../evidence/pinbins.md), signed
+rate sorting at the same pin geometry corrected all 49 misses.
+Varying the pin radii and shoulder locations reintroduced
+25 misses. Ten persisted with a fourfold reduction of slide
+increment. Test whether fitting seat clearance to the measured
+contact onset helps at both sample clocks and read slots.
