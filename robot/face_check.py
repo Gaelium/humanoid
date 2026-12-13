@@ -53,7 +53,12 @@ def results(a,tips,dt,order):
             step=first[i,k]-1
             h=np.asarray(tip.half,dtype=float)*1000.
             tri=triangles[i,k]
-            d=depth_range(tri,h,tip.body,order)
+            if tip.body=="stepped":
+                from .pad_shape import STRIP,STEP
+                from .shoulder_depth import shoulder_range
+                d=shoulder_range(tri,h,500.*STRIP,1000.*getattr(tip,"cutback",STEP),order)
+            else:
+                d=depth_range(tri,h,tip.body,order)
             item.update(face=int(i),step=int(step),cross_ms=step*dt*1000.,
                         triangle_mm=tri,half_mm=h,**d)
         events.append(item)

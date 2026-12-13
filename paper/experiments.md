@@ -5092,3 +5092,37 @@ kitchen study is a fresh holdout. Investigate any failure
 on the same input using a known-state reference before moving
 to additional autonomy. Preserve full independence between
 assisted starts and the ordinary table tests.
+
+### F36h · 2026-12-13 UTC · collision at the shoulder
+
+The 21, 31, 41 and 61 mm partial F36e starts show a geometry
+failure at either aperture despite no sampled midpoint coming
+within the 0.5 mm intrusion limit. A conservative test at the
+inside corner covers a slightly larger volume. Separate true
+geometry events from that approximation. Keep every original
+gate, including the conservative one. Repeat M1 starts 24, 26,
+32, 34, 36, 38, 44, 46, 52 and 54. These pairs keep layer
+count and position fixed and reverse aperture. Include ten
+48 kHz repeats, then order 4 at fixed mesh and time, then
+5 mm mesh, order 2 and 96 kHz. Keep refit every five steps.
+The last contrast changes both resolution and time step.
+Require exact initial assets, flags and prior metrics on the
+observer-only ten after removing just the new crossing field.
+
+Record the first flagged cloth triangle per finger. Give
+the event time, number of distinct faces, first time any
+pressure sample crosses, a point realizing the independent
+lower bound and the deepest regular sample on the recorded
+triangle. Treat a lower bound over 0.5 mm as confirmed and an
+upper bound at most 0.5 mm as an overestimate for that first
+triangle only. Otherwise label unresolved. Bracket positive
+depth to within 0.000011 mm in the stored float frame. Use
+an inscribed rounded end and split the wider portion into two
+regions at the midplane. Above the root the distance to the
+exposed inside corner is convex on either side. Clip to the
+remaining planar constraints, then bound this distance at
+the resulting vertices. Check against direct point values,
+a closed-form corner and a crossing between samples. Plot
+first event vs phase, intrusion beside sampled depth and
+result by refinement. Never clear a run because one triangle
+was overestimated. Retain all stops.

@@ -23,3 +23,4 @@ def cases():
 if __name__=="__main__":
     save("hanginit",{},list(cases()))
     save("initcpu",{},list(inputs(3,GRIDS[1],"cpu")))
+    save("initfine",{},list(inputs(3,(65,97,96000))))

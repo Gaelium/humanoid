@@ -142,8 +142,8 @@ class Guided(Operator):
         self.tips=tips(c) if claws is None else claws
         count=len(self.tips)
         if c.get("face_trace"):
-            if any(t.body not in ("round","roller") for t in self.tips):
-                raise ValueError("First crossings are restricted to convex rounded ends")
+            if any(t.body not in ("round","roller","stepped") for t in self.tips):
+                raise ValueError("Unsupported first crossing geometry")
             self.trace=face_check.allocate(len(s.faces),count)
         else:
             self.trace=face_check.allocate()

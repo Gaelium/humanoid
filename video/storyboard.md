@@ -923,3 +923,12 @@ Use the [5 ms current plot](../evidence/figures/pwm.svg) and
 [cotton marker errors](../evidence/figures/cotton.svg) as
 separate inserts. Never narrate these as hardware readings
 or evidence of measured cloth pressure.
+
+### F36h shoulder check
+
+Freeze the earliest verified penetration in an M1 inset
+repeat. Show the triangle in local millimetres, the actual
+pressure sites, the shoulder, and the point of greatest
+certified intrusion. Distinguish a conservative warning
+from a verified crossing. Pair with the opposite aperture
+at the same site, then the denser surface and time check.
