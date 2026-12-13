@@ -631,3 +631,12 @@ article's maximum rise and the fingertip load on separate
 axes. A grip above the surface must keep holding through
 the dwell, release and withdraw. Retain missing slide values
 as empty acquisitions.
+
+### F36b contact comparison · camera picks
+
+Use the top and side views of rackfilm 0–4. Inspect approach
+at 1.60 s, initial lift at 2.10 s, hold at 3.20 s and
+release at 4.45 s. Pair the M1 and M6 full-width trials at
+the same two-layer center. Keep their failed takes and the
+stepped control. Indicate that wrists are guided, each
+article starts flat and the motors are simulation hypotheses.

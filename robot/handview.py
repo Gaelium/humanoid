@@ -73,4 +73,8 @@ class Gallery:
         fields=[("Left, 50 ms","left","N",None),("Right, 50 ms","right","N",None),
                 ("Top rise","rise","mm",None),("Lower rise","lower","mm",8) if c.get("layers",1)>1
                 else ("Peak strain","strain","%",25)]
-        self.capture.composite(images,t,vals,fields,c["gripper"].title()+"  /  "+phase)
+        heading=c["gripper"].title()
+        if "series" in c:
+            heading+=f"   /   {c['series']['plant'].upper()}   /   {c['layers']} layer"+("s" if c["layers"]>1 else "")
+            vals.update(aperture_mm=1000*(p[1,0]-p[0,0]-sum(tip.support[0] for tip in self.hand.tips)))
+        self.capture.composite(images,t,vals,fields,heading+"  /  "+phase)

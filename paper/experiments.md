@@ -4555,3 +4555,14 @@ signals. Failed controls cannot qualify. Plot hold, lower
 motion, peak effort and slip including every resolution.
 If no choice qualifies, preserve timing and contact diagnostics
 as development screens and proceed to solve the discrepancy.
+
+#### F36b recordings · 2026-12-13 UTC
+
+Select the stepped M1 edge failure, center single, full-width
+double-layer center M1/M6 disagreement and stepped double-layer
+M1 center (4, 16, 37, 38, 40). All start at 36 mm. Use the
+existing rendering and inspection pathway. Record the plant,
+layer count and actual gap in the trace. Require identical
+assets, prior flags and task metrics for exact reproduction.
+Retain mismatches and the original secondary F24 tolerances.
+These five repeats have no independent reliability weight.
