@@ -119,6 +119,16 @@ def solve(c,row,capture=None):
     if capture is not None or c["algorithm"] not in (*MODES,"single_tight"):
         raise ValueError("Static pose comparison only")
     _,m,v,xml,*_=sink.build(dict(c["scene"],narrowphase=c["algorithm"]))
+    if c.get("rail_only"):
+        from .rail_mode import scope
+        with scope(m) as info:
+            grid(c,row,m,v,xml)
+        row["metrics"].update(info)
+    else:
+        grid(c,row,m,v,xml)
+
+
+def grid(c,row,m,v,xml):
     q=real(c["event"]["q"])
     v.qpos[:]=q
     mj.mj_forward(m,v)

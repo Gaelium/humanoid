@@ -263,7 +263,17 @@ def observe(sensor,m,v,source,other,radius=None):
 
 
 def solve(c,row,capture=None):
-    b,m,v,xml,path,when=build(c)
+    setup=build(c)
+    if c.get("rail_only"):
+        from .rail_mode import scope
+        with scope(setup[1]) as info:
+            motion(c,row,capture,*setup)
+        row["metrics"].update(info)
+    else:
+        motion(c,row,capture,*setup)
+
+
+def motion(c,row,capture,b,m,v,xml,path,when):
     row["assets_sha256"]=digest(xml.encode())
     servo=instruments.loop(b,m,v,c)
     mon=Monitor(b,m,v,servo)

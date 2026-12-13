@@ -4411,3 +4411,28 @@ Compare the trace endpoints with the ledger. Inspect the front
 face at 14.25 and 52.10 s of each wash and 69.65 and 69.40 s
 of the unloads. Keep any interrupted take. Include both the
 full task and detail view, simulation mode, ID, time and speed.
+
+### F37f · 2026-12-13 UTC · localize the rail change
+
+A global single contact solved both F37d rim grids but failed
+all 24 motions. Test the same 4.1.0 narrow phase with multiple
+contacts disabled for exactly the rail1–ceramic and rail-1–ceramic
+pairs. Leave all other geometry and physics settings alone.
+Use the public collision table in the serial worker only.
+Check both shape names and types. Restore the prior entry on
+normal and exceptional return. Verify that the same model
+outside the scope and a second model inside it retain their
+original contacts, including the pad contact patches.
+
+Start with F37d's two 75-pose grids. Both rail pairs must match
+the single-contact data exactly and meet F37b's direction and
+depth limits. Then retain all 24 loaded motions at 0.25 ms,
+1 nm and 100 iterations and meet F37c criteria. Record dispatch
+counts to both rails. Report early aborts separately and reject a
+completed scrub that reached neither rail. Compare the coupled
+load, slip, clearance and recontact to the multi-contact and
+single-contact cases. Preserve the same selection order and
+inference rules. Refine the four seed 42000 reference motions
+from 4 to 8 to 16 kHz with signed endpoints and the F34f limits
+if successful. Keep the original first-unload criterion for
+comparison. No hardware inference from the contact substitution.

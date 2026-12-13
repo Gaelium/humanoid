@@ -8,6 +8,46 @@ from robot.run import expand
 from robot import drop,textile
 
 
+class RailIsolation(unittest.TestCase):
+    def test_selected_pairs_and_unwind(self):
+        import mujoco as mj
+        from robot import sink
+        from robot.rail_mode import scope
+        from robot.contact_test import real
+        c=expand(json.loads((ROOT/"scenes/railrim.json").read_text()))[0]
+        def setup(setting):
+            _,m,v,*_=sink.build(dict(c["scene"],narrowphase=setting))
+            v.qpos[:]=real(c["event"]["q"])
+            return m,v
+        def contacts(m,v):
+            mj.mj_forward(m,v)
+            out=[[],[]]
+            for z in v.contact:
+                names={m.geom(i).name for i in z.geom}
+                key=int("ceramic" in names and bool({"rail1","rail-1"}&names))
+                out[key].append((tuple(z.geom),tuple(z.frame),tuple(z.pos),z.dist))
+            return out
+        m,v=setup("tight")
+        full=contacts(m,v)
+        other=setup("tight")
+        single=contacts(*setup("single_tight"))
+        self.assertNotEqual(full[1],single[1])
+        self.assertTrue(full[0])
+        with self.assertRaisesRegex(RuntimeError,"forced exit"):
+            with scope(m) as info:
+                mixed=contacts(m,v)
+                self.assertEqual(mixed,[full[0],single[1]])
+                self.assertEqual(contacts(*other),full)
+                with self.assertRaises(RuntimeError),scope(m):
+                    pass
+                raise RuntimeError("forced exit")
+        self.assertGreater(sum(info["rail_calls"]),0)
+        self.assertEqual(contacts(m,v),full)
+        with scope(m):
+            self.assertEqual(contacts(m,v),mixed)
+        self.assertEqual(contacts(m,v),full)
+
+
 class NewtonCheck(unittest.TestCase):
     def test_ballistic_start(self):
         plan=json.loads((ROOT/"scenes/vbdcpu.json").read_text())
