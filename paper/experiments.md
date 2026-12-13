@@ -9118,3 +9118,28 @@ beyond the numerical tolerance. Retain unresolved outcomes
 for a finer grid or direct dry measurement. Plot loaded
 travel, gaps and tension against bearing length and clamp.
 Keep F40n separate from this unilateral interface result.
+
+### F40p · 2026-12-13 UTC · refine the new release misses
+
+F40b found four excursions above the extra 1.50 mm limit.
+Keep the 1.60 mm reserve unchanged. Use identical starts from
+the A mark panel at 36 mm diameter, −20 mm offset and 1,200 N/m
+button, both ±0.40 mm mark errors, all four mass profiles. Add
+16 kHz to those 16 earlier observations. Move the corresponding
+M and E controls to the same offset for both marks at all
+three clocks. Keep all other settings fixed. This adds 56 new
+runs. The original +20 mm comparison remains separate.
+
+Retain all earlier task, drive and button checks, including
+36 mm/s for the vacuum reserve and 1 mm slip agreement between
+adjacent clocks. Compare every repeat even if a lower rate
+fails the extra check. Show early and late peaks, event
+times, hold and activation, final button position and
+registration residual. Use the larger early or late peak
+including the rapid trace. Compare changes from each mark's
+matched M and E run. Test whether the label enters the
+unobserved paths by looking for identical measurements
+under the two marks. A 16 kHz result inside the extra
+band with a slower miss does not clear the feature. Distinguish
+waveform sensitivity from a mechanical miss. Show each offset
+and build on one figure without a new parameter search.

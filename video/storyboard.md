@@ -2244,3 +2244,9 @@ Overlay the [equilibrium limits](../evidence/figures/seated.svg)
 and the 4 mm couple. Show the mismatched pocket only as a CAD
 intersection. Leave a place for daylight under a real loose
 shoe. Keep model and unpowered specimen labeled separately.
+
+F40p plan · Mark 36 mm across the stick and −20 mm on
+the switch. Compare the two diameter labels on the same
+return. Show the early contact, requested hold, quiet return
+and all three clock results. Keep the earlier +20 mm case
+in view. A tool label remains an installation aid.
