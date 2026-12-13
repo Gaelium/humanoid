@@ -65,3 +65,39 @@ class Tracking(unittest.TestCase):
             self.assertEqual(p["pad"]["sites"].tolist(),[[48*SIDE+36,2000]])
             self.assertAlmostEqual(p["mid"]["peak_mm"],1.)
             self.assertAlmostEqual(z["separation_mm"],2.)
+
+    def test_dense_loaded_sites(self):
+        from robot.patch_audit import dense_sites
+        from scripts.dense_trials import cases
+        trials=list(cases())
+        self.assertEqual(len(trials),10)
+        for c in trials[-2:]:
+            sheet,x,n=fabric(c)
+            ids,w,a=samples(sheet,c["order"])
+            weights=w.astype(np.float32)
+            u=ids[:,0]>=n
+            label,ix,t=dense_sites(sheet.vertices,ids,weights,n,u)
+            self.assertEqual(len(label),289*217)
+            np.testing.assert_array_equal(label,np.arange(len(label)))
+            exact=np.array(np.unravel_index(label,(289,217))).T/1200.
+            np.testing.assert_allclose(cartesian(sheet.vertices[-n:],ix,t)[:,:2],exact,atol=3.e-8)
+            if c["order"]==6:
+                continue
+            def wrapped(arr):
+                return SimpleNamespace(numpy=lambda:arr)
+            score=Score(c,sheet,x,n)
+            h=Hold(score)
+            active=np.zeros((len(ids),2))
+            active[np.flatnonzero(u)[::7000],1]=1.
+            hand=SimpleNamespace(ids=wrapped(ids),weights=wrapped(weights),follow=wrapped(active),area=wrapped(a))
+            pose=np.zeros((2,7))
+            pose[:,6]=1.
+            pose[:,2]=score.tips[0].half[2]+x[-1,2]
+            for j in range(START,END+1):
+                score.sample(j*.01,x,pose)
+                h.capture(j,x,pose)
+            d=h.finish(sheet,hand)
+            self.assertEqual(d["loaded"][0]["pad"]["count"],0)
+            self.assertEqual(d["loaded"][1]["pad"]["count"],9)
+            self.assertAlmostEqual(d["spacing_mm"],5./6.)
+            self.assertGreater(d["tag_min_Pa"],0.)

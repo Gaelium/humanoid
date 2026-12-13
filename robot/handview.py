@@ -33,7 +33,7 @@ def bodies(poses,tips):
                 mid=p[:3]+matrix(p)[:,2]*.5*step
                 x,y,z=tip.half
                 shapes.append(block((*mid,x,y,z-.5*step),PAD,matrix(p)))
-            v,f=solid("round",STRIP if short else 2.*tip.half[1],short,step)
+            v,f=solid("round",getattr(tip,"strip_span",STRIP) if short else 2.*tip.half[1],short,step)
             # Wrist coordinates map to the down pointing palm with pitch and roll pi/2.
             points=v[:,[1,2,0]]*[1.,-1.,-1.]
             shapes.append(triangles(points@matrix(p).T+p[:3],f,PAD))

@@ -1594,3 +1594,12 @@ vertical and spurious sideways force under the drawing.
 Show the exact static target before the dynamic footage.
 Check peak errors over every tested yaw and offset. This
 is an integration test with an undeformed sheet.
+
+### F36v · repeated press and lift
+
+Follow the stationary pressure result with the two-layer
+stepped pickup from F36l. Show the dense run at the same
+clock. Keep near sites and sites carrying the initial
+load in separate colors. The fingertip spans and both
+heights need the same scale on each mesh. Preserve failed
+separation or drift along with visible lift.

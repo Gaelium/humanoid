@@ -51,7 +51,27 @@ def excursion(index,relative,sparse=True):
     return result
 
 
-def audit(c,score,cloth,pads,loaded):
+def dense_sites(vertices,ids,w,n,mask):
+    """Index tagged sites on the 5/6 mm grid and interpolate from actual stencils."""
+    stencils=ids[mask]
+    weights=w[mask]
+    points=cartesian(vertices,stencils,weights)
+    scaled=points[:,:2]*1200.
+    xy=np.rint(scaled).astype(int)
+    # The GPU stores barycentric weights as floats, including 1/12.
+    if not np.allclose(scaled,xy,atol=4.e-5,rtol=0.) or np.any(xy<0) or np.any(xy>=[289,217]):
+        raise ValueError("Expected sites on the 5/6 mm material grid")
+    label=xy[:,0]*217+xy[:,1]
+    perm=np.argsort(label)
+    if len(np.unique(label))!=len(label):
+        raise ValueError("Repeated dense site on one layer")
+    local=stencils-(len(vertices)-n)
+    if np.any(local<0) or np.any(local>=n):
+        raise ValueError("Tagged a different layer")
+    return label[perm],local[perm],weights[perm]
+
+
+def audit(c,score,cloth,pads,loaded,dense=None):
     sheet=rectangle(c["mesh"],c["size"],c.get("diagonal","alternate"))
     n=len(sheet.vertices)
     if cloth.shape!=(END-START+1,n,3) or pads.shape!=(END-START+1,2,7):
@@ -75,15 +95,22 @@ def audit(c,score,cloth,pads,loaded):
     grid=excursion(subset,track(subset)-center[:,None])
     out=[]
     for j,tip in enumerate(score.tips):
-        active=np.sort(loaded[j])
-        if len(np.unique(active))!=len(active) or np.any(active<0) or np.any(active>=POINTS):
-            raise ValueError("Bad loaded material index")
-        points=track(active)
+        if dense is None:
+            active=np.sort(loaded[j])
+            if len(np.unique(active))!=len(active) or np.any(active<0) or np.any(active>=POINTS):
+                raise ValueError("Bad loaded material index")
+            points=track(active)
+            nearby=int(near[active].sum())
+        else:
+            active,stencils,weights=dense[j]
+            points=cartesian(cloth,stencils,weights)
+            distances=np.stack([distance(points[0],p,tip) for p,tip in zip(pads[0],score.tips,strict=True)])
+            nearby=int(np.sum(distances.min(axis=0)<c["radius"]+.002))
         rotations=np.stack([matrix(p)@tilt(tip) for p in pads[:,j]])
         relative=np.einsum("tpj,tjk->tpk",points-pads[:,j,None,:3],rotations)
         pad=excursion(active,relative)
         mid=excursion(active,points-center[:,None])
-        out.append(dict(pad=pad,mid=mid,nearby=int(near[active].sum())))
+        out.append(dict(pad=pad,mid=mid,nearby=nearby))
     separation=pads[:,1,:3]-pads[:,0,:3]
     return dict(legacy=v,near=grid,loaded=out,frames=len(pads),
                 spacing_mm=2.5*order/c["order"],separation_mm=1000*np.linalg.norm(
@@ -113,6 +140,16 @@ class Hold:
         upper=ids[:,0]>=base
         if not np.all((ids>=base)==upper[:,None]):
             raise ValueError("Mixed layers in pressure samples")
+        if self.score.c.get("dense_sites"):
+            c=self.score.c
+            if (tuple(c["mesh"]),c["order"]) not in (((25,19),12),((49,37),6)):
+                raise ValueError("Unexpected pitch for dense hold")
+            dense=[dense_sites(sheet.vertices,ids,w,self.score.n,upper&(flags[:,j]>.5)) for j in range(2)]
+            d=audit(c,self.score,np.array(self.x),np.array(self.pads),None,dense)
+            d.update(material_grid=[289,217],reference_grid=[97,73])
+            a=hand.area.numpy()[upper]
+            d.update(tag_min_Pa=.0001/float(a.max()),tag_max_Pa=.0001/float(a.min()))
+            return d
         sites=keys(cartesian(sheet.vertices,ids[upper],w[upper]))
         selected=[sites[flags[upper,j]>.5] for j in range(2)]
         return audit(self.score.c,self.score,np.array(self.x),np.array(self.pads),selected)

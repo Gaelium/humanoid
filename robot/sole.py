@@ -7,11 +7,7 @@ from . import face_check
 from .traction import friction
 from .penetration import depth
 from .inside_corner import inside_corner
-from .pad_shape import STRIP
 from .self_touch import bary
-
-
-SLIM=wp.constant(STRIP*.5)
 
 
 @wp.func
@@ -78,12 +74,12 @@ def rounded(p:wp.vec3,h:wp.vec3):
 
 
 @wp.func
-def stepped(p:wp.vec3,h:wp.vec3,heel:float):
+def stepped(p:wp.vec3,h:wp.vec3,heel:float,slim:float):
     shift=wp.vec3(0.,0.,heel)
     db,nb=box(p-shift,h-shift)
-    ds,ns=rounded(p,wp.vec3(h[0],SLIM,h[2]))
+    ds,ns=rounded(p,wp.vec3(h[0],slim,h[2]))
     if db<0. and ds<0.:
-        toward=wp.vec3(0.,sgn(p[1])*SLIM-p[1],2.*heel-h[2]-p[2])
+        toward=wp.vec3(0.,sgn(p[1])*slim-p[1],2.*heel-h[2]-p[2])
         inner=-wp.length(toward)
         dx=wp.abs(p[0])-h[0]
         dy=wp.abs(p[1])-h[1]
@@ -205,7 +201,7 @@ def crosses_swept(a:wp.vec3,b:wp.vec3,c:wp.vec3,h:wp.vec3,limit:float):
 def scan(x:wp.array(dtype=wp.vec3d),faces:wp.array(dtype=wp.vec3i),
          center:wp.array(dtype=wp.vec3d),half:wp.array(dtype=wp.vec3),
          shape:wp.array(dtype=int),angles:wp.array(dtype=wp.vec2),bound:wp.array(dtype=wp.vec3),
-         limit:float,high:wp.array(dtype=float),heel:float,trace:face_check.Buffer):
+         limit:float,high:wp.array(dtype=float),heel:float,slim:float,trace:face_check.Buffer):
     i,k=wp.tid()
     t=faces[i]
     a=wp.vec3(x[t[0]]-center[k])
@@ -238,11 +234,11 @@ def scan(x:wp.array(dtype=wp.vec3d),faces:wp.array(dtype=wp.vec3i),
                     entered=True
                 # Preserve the legacy upper extension. Its low plane starts
                 # one limit above the root, leaving a corner to test below.
-                inner=wp.vec3(h[0]-limit,SLIM,h[2]-heel-limit*.5)
+                inner=wp.vec3(h[0]-limit,slim,h[2]-heel-limit*.5)
                 mid=root+wp.vec3(0.,0.,limit*.5)
                 if depth(u-mid,v-mid,w-mid,inner)>0.:
                     entered=True
-                h=wp.vec3(h[0],SLIM,h[2])
+                h=wp.vec3(h[0],slim,h[2])
             nose=wp.vec3(0.,0.,h[0]-h[2])
             shift=wp.vec3(0.,0.,.5*(h[0]-limit))
             stem=wp.vec3(h[0]-limit,h[1]-limit,h[2]-.5*(h[0]+limit))
@@ -252,7 +248,7 @@ def scan(x:wp.array(dtype=wp.vec3d),faces:wp.array(dtype=wp.vec3i),
                 entered=True
         prior=entered
         if shape[k]==3 and not entered:
-            entered=inside_corner(u,v,w,half[k][0],SLIM,2.*heel-half[k][2],limit)
+            entered=inside_corner(u,v,w,half[k][0],slim,2.*heel-half[k][2],limit)
         if entered:
             high[3]=1.
             face_check.store(trace,i,k,u,v,w,prior)
@@ -267,7 +263,7 @@ def press(clock:wp.array(dtype=int),x:wp.array(dtype=wp.vec3d),v:wp.array(dtype=
           bound:wp.array(dtype=wp.vec3),mu:wp.array(dtype=float),radius:float,
           stiff:float,rho:float,zeta:float,dt:float,slip:wp.array2d(dtype=wp.vec3),
           force:wp.array(dtype=Any),moment:wp.array(dtype=Any),signal:wp.array2d(dtype=Any),
-          high:wp.array(dtype=float),log:wp.array2d(dtype=Any),follow:wp.array2d(dtype=float),heel:float,
+          high:wp.array(dtype=float),log:wp.array2d(dtype=Any),follow:wp.array2d(dtype=float),heel:float,slim:float,
           fault:wp.array(dtype=float),phase_delay:float,trace:face_check.Buffer):
     i,k=wp.tid()
     a=ids[i][0]
@@ -291,7 +287,7 @@ def press(clock:wp.array(dtype=int),x:wp.array(dtype=wp.vec3d),v:wp.array(dtype=
         elif shape[k]==4:
             d,normal=swept(local,half[k])
         else:
-            d,normal=stepped(local,half[k],heel)
+            d,normal=stepped(local,half[k],heel,slim)
         if d<radius:
             outward=about_z(about_y(normal,tilt[1]),tilt[0])
             omega=about_z(wp.vec3(0.,spin[k],0.),tilt[0])

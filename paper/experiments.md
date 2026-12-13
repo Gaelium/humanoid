@@ -6957,3 +6957,35 @@ complete passes. For an affordable dynamic probe apply
 the same ranking separately at ≤24 sites per original
 rectangular cell. A static check does not solve crossings,
 self-contact, frictional history or actual cloth pickup.
+
+### F36v · 2026-12-13 UTC · dense pressure in actual contact
+
+F36u selects the order-12 shared rule across both pitches
+and order four under the 24-site budget. A 5 mm mesh at
+order six has the same 0.8333 mm site spacing as a 10 mm
+mesh at order twelve. Test that pair on every Middle A
+start from F36l. Hold the M1 drive, grip geometry, complete
+closure and release schedule, 96 kHz time integration,
+pressure law, material parameters, collision detection and
+control limits fixed. Compare each against the original
+10 mm orders two and four and 5 mm order two. This adds
+eight dense CUDA pickups. First repeat the 10 mm two-layer
+stepped cases 7 and 18 with the original orders on the
+same device. Require identical assets, states where
+recorded, measurements and flags for these two controls.
+Report any discrepancy before interpreting new differences.
+
+For dense contacts retain the F36l 2.5 mm near-site audit
+and original node drift gate. Identify actually loaded
+sites on a separate common 0.8333 mm material grid.
+Keep the per-site 0.1 mN tagging threshold and report
+both initial site sets. Count repeated material positions
+at the two pressures only where they really coincide.
+Report the effective pressure cut associated with the
+tagging threshold as sampling area falls. This diagnostic
+must not replace the task criteria. Use F36d cross-grid
+agreement without changing thresholds. Report all ten
+trials even on loss of lift or numerical rejection.
+Plot drift and lift changes by material and integration
+grid and report measured cost separately for both.
+This is a development check on unmarked flat cloth.

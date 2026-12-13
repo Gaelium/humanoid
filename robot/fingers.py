@@ -27,7 +27,14 @@ class NarrowEnd(Tip):
     cutback: float=.018
 
 
+@dataclass(frozen=True)
+class VariableStrip(NarrowEnd):
+    strip_span: float=.044
+
+
 def tips(c):
+    if "strip_span" in c and c["gripper"]!="stepped":
+        raise ValueError("A separate span only applies to the stepped fingertip")
     high=c.get("pad_mu",1.10)
     soft=c.get("flex_N_m",950.)
     stiff=c.get("rigid_N_m",6500.)
@@ -39,6 +46,10 @@ def tips(c):
             if "shoe_span" in c:
                 raise ValueError("Use the registered stepped profile")
             shape=("stepped",(.008,.052,.029),0.,c.get("face_mu",.85),c.get("nose_N_m",stiff))
+            if "strip_span" in c:
+                from .pad_shape import strip_width,step_length,STEP
+                return VariableStrip(*shape,cutback=step_length(c.get("cutback",STEP)),
+                                     strip_span=strip_width(c["strip_span"]))
             if "cutback" in c:
                 from .pad_shape import step_length
                 return NarrowEnd(*shape,cutback=step_length(c["cutback"]))
@@ -209,7 +220,7 @@ def distance(x,pose,tip):
         # face can be the inside corner at the root of the narrow part.
         step=getattr(tip,"cutback",STEP)
         back=abs(local-[0.,0.,.5*step])-[xh,yh,zh-.5*step]
-        d[:,1]=abs(local[:,1])-.5*STRIP
+        d[:,1]=abs(local[:,1])-.5*getattr(tip,"strip_span",STRIP)
         combined=np.minimum(signed(d),signed(back))
         corner=np.column_stack([back[:,0],back[:,1],d[:,2],
                                 -np.hypot(d[:,1],local[:,2]+zh-step)])

@@ -376,13 +376,13 @@ class ForceTests(unittest.TestCase):
                 x=wp.array(p,dtype=wp.vec3d)
                 hi.zero_()
                 trace=face_check.allocate(1,1)
-                wp.launch(scan,(1,1),inputs=[x,faces,z,box,shape,angle,box,.0005,hi,.009,trace])
+                wp.launch(scan,(1,1),inputs=[x,faces,z,box,shape,angle,box,.0005,hi,.009,.022,trace])
                 self.assertEqual(hi.numpy()[3],target,p)
                 self.assertEqual(trace.first.numpy()[0,0],int(target))
                 if target:
                     np.testing.assert_allclose(trace.triangle.numpy()[0,0],p,atol=1.e-6)
                     trace.step.fill_(8)
-                    wp.launch(scan,(1,1),inputs=[x,faces,z,box,shape,angle,box,.0005,hi,.009,trace])
+                    wp.launch(scan,(1,1),inputs=[x,faces,z,box,shape,angle,box,.0005,hi,.009,.022,trace])
                     self.assertEqual(trace.first.numpy()[0,0],1)
                     face_check.reset(trace)
                     self.assertEqual(trace.first.numpy()[0,0],0)
@@ -402,7 +402,7 @@ class ForceTests(unittest.TestCase):
                              (.040,-.014,0.),(.040,-.009,1.),(.051,0.,1.),(.054,.002,0.)]:
                 p=wp.array([[-.010,y,z],[.010,y,z],[.011,y+.0001,z+.0001]],dtype=wp.vec3d)
                 hi.zero_()
-                wp.launch(scan,(1,1),inputs=[p,faces,center,h,shape,angle,h,.0005,hi,.009,face_check.allocate()])
+                wp.launch(scan,(1,1),inputs=[p,faces,center,h,shape,angle,h,.0005,hi,.009,.022,face_check.allocate()])
                 self.assertEqual(hi.numpy()[3],flag,(y,z))
             from robot.fingers import tips
             tip=tips(dict(gripper="stepped",cutback=.014))[0]
@@ -411,7 +411,7 @@ class ForceTests(unittest.TestCase):
                 trace=face_check.allocate(1,1)
                 t=np.array([[0.,22.-depth,-15.+depth],[1.,22.,-15.+depth],[0.,22.-depth,-15.]])
                 p=wp.array(t*.001,dtype=wp.vec3d)
-                wp.launch(scan,(1,1),inputs=[p,faces,center,h,shape,angle,h,.0005,hi,.007,trace])
+                wp.launch(scan,(1,1),inputs=[p,faces,center,h,shape,angle,h,.0005,hi,.007,.022,trace])
                 self.assertEqual(hi.numpy()[3],float(depth>.3))
                 actual=face_check.results(trace,[tip],1/48000,2)[0]
                 self.assertEqual(actual["legacy_faces"],0)
@@ -420,6 +420,31 @@ class ForceTests(unittest.TestCase):
                     continue
                 self.assertEqual(actual["faces"],1)
                 self.assertAlmostEqual(actual["lower_mm"],depth*np.sqrt(2),delta=.00001)
+
+    def test_stepped_width_at_wet_rim(self):
+        import warp as wp
+        from robot.sole import scan
+        from robot import face_check
+        from robot.fingers import tips
+        with wp.ScopedDevice("cpu"):
+            center=wp.zeros(1,dtype=wp.vec3d)
+            h=wp.array([[.008,.052,.029]],dtype=wp.vec3)
+            angle=wp.zeros(1,dtype=wp.vec2)
+            shape=wp.array([3],dtype=int)
+            faces=wp.array([[0,1,2]],dtype=wp.vec3i)
+            hi=wp.zeros(4,dtype=float)
+            for span in (.044,.064,.080):
+                tip=tips(dict(gripper="stepped",cutback=.014,strip_span=span))[0]
+                for y in (.028,.036,.041):
+                    p=wp.array([[-.010,y,-.020],[.010,y,-.020],[.0,y+.0002,-.020]],dtype=wp.vec3d)
+                    hi.zero_()
+                    trace=face_check.allocate(1,1)
+                    wp.launch(scan,(1,1),inputs=[p,faces,center,h,shape,angle,h,.0005,hi,.007,span/2.,trace])
+                    self.assertEqual(hi.numpy()[3],int(y<span*.5))
+                    obs=face_check.results(trace,[tip],1./96000.,4)[0]
+                    if y<span*.5:
+                        self.assertAlmostEqual(obs["half_strip_mm"],500.*span)
+                        self.assertGreater(obs["lower_mm"],.5)
 
     def test_stepped_face_vs_independent_depth(self):
         import warp as wp
@@ -445,7 +470,7 @@ class ForceTests(unittest.TestCase):
             shape=wp.array([3],dtype=int)
             hi=wp.zeros(4,dtype=float)
             trace=face_check.allocate(n,1)
-            wp.launch(scan,(n,1),inputs=[p,faces,center,h,shape,angle,h,.0005,hi,.007,trace])
+            wp.launch(scan,(n,1),inputs=[p,faces,center,h,shape,angle,h,.0005,hi,.007,.022,trace])
             hit=trace.first.numpy().ravel()>0
             old=trace.legacy.numpy().ravel()>0
             self.assertTrue(np.all(hit[old]))
@@ -491,7 +516,7 @@ class ForceTests(unittest.TestCase):
                 shape=wp.array([4],dtype=int)
                 hi=wp.zeros(4,dtype=float)
                 trace=face_check.allocate(n,1)
-                wp.launch(scan,(n,1),inputs=[p,faces,center,h,shape,angle,h,.0005,hi,.007,trace])
+                wp.launch(scan,(n,1),inputs=[p,faces,center,h,shape,angle,h,.0005,hi,.007,.022,trace])
                 hit=trace.first.numpy().ravel()>0
                 self.assertTrue(hit.any() and not hit.all())
                 out=wp.zeros(3*n,dtype=wp.vec4)

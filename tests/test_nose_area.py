@@ -47,3 +47,16 @@ class NoseArea(unittest.TestCase):
                 build(dict(reference()[0],strip_span=w))
         with self.assertRaises(ValueError):
             build(dict(reference()[0],shoe="round_pair",strip_span=.044))
+
+    def test_shared_cloth_dimensions(self):
+        from robot.fingers import tips,distance
+        pose=np.array([0.,0.,0.,0.,0.,0.,1.])
+        for length,width in SHAPES:
+            t=tips(dict(gripper="stepped",cutback=length,strip_span=width))[0]
+            v,_=solid("round",width,True,length)
+            p=v[:,[1,2,0]]*[1.,-1.,-1.]
+            np.testing.assert_allclose(distance(p,pose,t),0.,atol=1.e-9)
+            witness=np.array([[0.,.5*width+.002,-.029],[0.,.5*width+.002,-.029+length]])
+            np.testing.assert_allclose(distance(witness,pose,t),[.002,0.],atol=1.e-10)
+        with self.assertRaises(ValueError):
+            tips(dict(gripper="round",strip_span=.064))
