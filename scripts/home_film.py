@@ -12,12 +12,16 @@ from robot.run import exact_case
 from scripts.challenges import store
 from scripts.cloth_report import groups
 
-INPUTS={"homefilm":"homeexec","trayfilm":"kitchen trayclear traytip","routefilm":"roomroute",
+INPUTS={"retryfilm":"bumpblock bumpseek",
+        "homefilm":"homeexec","trayfilm":"kitchen trayclear traytip","routefilm":"roomroute",
         "endfilm":"stowroute shortstow rimreach rimpath lipstart landseat landrooms",
         "twinfilm":"twintray twinhome twinrooms","sightfilm":"sightmove","sidefilm":"sightmove sidescan"}
 
 
 def selected(name,g):
+    if name=="retryfilm":
+        from scripts.recovery_report import selected as retry
+        return retry(g)
     if name=="homefilm":
         z=g["homeexec"][2:]
         assert tuple(r["initial"]["task"] for r in z)==layout.FULL
