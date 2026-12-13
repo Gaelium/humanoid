@@ -273,3 +273,15 @@ face reduces the guide clearance bound. Its narrower end
 cannot be recommended on slider speed alone. Measure 155
 and 159 mm wrist-to-grasp options before freezing the wrist.
 These contact surfaces still require food and floor isolation.
+
+### Deterministic contact accumulation
+
+[F35a](../evidence/repeat.md) recovers identical sampled paths
+on the RTX 4070 Laptop for the four previous spread starts with
+64-bit fixed-point force sums. Preserve this baseline for
+mechanical changes. The locked cylinder on start 4 stays at
+8.56 mm patch motion but a triangle enters the eroded finger
+volume. On start 10 a contact candidate search may also be
+stale. Do not certify the bite from area or pressure samples.
+Inspect the time of the first entering face relative to the
+first sampled indentation limit and neighbor update.

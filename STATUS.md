@@ -926,3 +926,27 @@ plot](evidence/figures/loaded.svg) and earlier packfilm 4 at
 drive free 307.43 GB. .local 7.386 GB, .venv 0.456 GB,
 evidence 0.102 GB, Git 0.049 GB. No cleanup. Next 15 CUDA
 stack refinements reserve 2.051 GB.
+
+## M35a · repeatability on loose cloth · 2026-12-13 UTC
+
+[Four captured-start repeats](evidence/repeat.md). All four
+fixed-point triples matched on the complete 100 Hz trace and
+scores, against zero FP32 triples. The fixed trajectories
+still failed. First inspect the crossing in the locked
+cylinder case that passed drift. Reduce search interval in
+case 10. Use the assisted tests as controls only. The shaft
+comparison passed 12/12 on each device. F36b continues with
+27 finished after exit 143. The longer stem pilot resumed
+with 35 of 36 finished. Both use their frozen snapshots.
+F37f local brush contacts reproduced both static grids.
+
+21,383 indexed attempts. 195 CPU and 21 isolated tests passed.
+Regenerated the [repeat plot](evidence/figures/repeat.svg).
+Checked spreadfilm 1 at 5.40 s against its own trace.
+93.4% average device utilization on the repeats. Peak 62 °C
+and 296 MiB process allocation, 66 software and zero hardware
+thermal samples. Storage 8.018 GB, peak 8.022 GB, projected
+10.381 GB, normal room 71.982 GB, soft room 91.982 GB,
+drive free 307.42 GB. .local 7.393 GB, .venv 0.456 GB,
+evidence 0.104 GB, Git 0.051 GB. No cleanup. F36c's 24
+actuator timing motions reserve 2.051 GB.

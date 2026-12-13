@@ -570,3 +570,15 @@ wash starts and loses four rack returns. This reversal of
 task ranking motivates a mass-accounted stem test before
 further precision tuning. We report descriptive paired counts
 because repetitions of each environment share the same seed.
+
+### Does force summation affect conclusions about the fingertip?
+
+[F35a](../evidence/repeat.md) reproduces all sampled motion,
+flags and scores on four of four triples after accumulating
+integer contributions. FP32 accumulation reproduces zero
+triples on the same starts. Median throughput was 10,262 and
+10,187 steps/s respectively under concurrent jobs. No speed
+claim follows from this interleaving. The only passing FP32
+attempt failed to repeat. None of the fixed-order runs passed
+all task checks. These two tests address numerical repeatability
+and simulated mechanical performance separately.

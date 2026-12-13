@@ -607,3 +607,13 @@ reaction on the carrier does not certify a 2 mm margin.
 The earlier reference packfilm-0004-dfd77a70 at 57.45 s
 shows the unload setup. The four F37e recordings use the
 current series drive and separate IDs.
+
+### F35a · paired device repetitions
+
+[Reproduction plot and task failures](repeat.md) with
+[the 24 trajectories](repeat.csv) and [eight triples](repeat_sets.csv).
+`python -m scripts.repeat_report` recomputes all three within-set
+pairs, their comparisons with the four earlier recordings and
+the summary. See spreadfilm-0001-b733ead5 at 5.40 s for the
+earlier case 3 gather. All 24 new-to-film comparisons fell
+outside tolerance. Keep those recordings on their original IDs.

@@ -577,3 +577,16 @@ position. Label it as an earlier assisted reference. Narrate
 “Both hands finished with 114 passes. Four sink problems
 disappeared, but four more plates came too close to the back
 of the gripper.” Use F37e for the actual matched hardware.
+
+### F35a · the same command three times
+
+Rechecked spreadfilm-0001-b733ead5 at 5.40 s, the filmed R8
+case 3 gather. Its rounded load channels read 3.85 N and
+4.16 N and the edge mismatch reads 239.66 mm. Label the
+recording as an earlier run. Cut to the [distinct path
+counts](../evidence/figures/repeat.svg). Narrate “We could
+repeat the trajectory once we changed how we added forces.
+We also repeated the failed grasp.” Three colored marks at
+the same position count as three runs. Use a new diagnostic
+recording for the first crossing and a close-up of the local
+mesh. Do not substitute the earlier successful clip.

@@ -190,6 +190,7 @@ def verify(media=False, tracked=False):
                          ("contact","washrelease contactcheck poseclassic posenewer contactstep contactlib brushcheck railclassic raillib contactnew"),
                          ("wash","endclassic endlib libstep"),
                          ("loaded","loadedhand"),
+                         ("repeat","sumrepeat"),
                          ("unified","unifiedstick unifiedlevel unifiedbevel unifiedpad unifiedload unifiedunload unifiedsink"),
                          ("series","seriesprobe seriesrate seriesstep seriesarm seriesopen openstep seriesface"),
                          ("rack","packten packfourteen jawfree jawcurrent jawtime jawplan jawtouch jawrefine jawclock jawslow jawwork rimrate rimlight rimstep rimbound"),
@@ -235,6 +236,11 @@ def verify(media=False, tracked=False):
         assert len(comparisons)==400
         check_table("loaded",rows)
         check_table("loaded_pairs",comparisons)
+    if (root/"repeat.csv").exists() and included(root/"repeat.csv"):
+        from scripts.repeat_report import results,INPUTS
+        rows,triples=results(completed(INPUTS))
+        check_table("repeat",rows)
+        check_table("repeat_sets",triples)
     if (root/"cloth_cut.json").exists() and included(root/"cloth_cut.json"):
         from scripts.cloth_cut import verify as verify_cloth_cut
         verify_cloth_cut(json.loads((root/"cloth_cut.json").read_text()),media)

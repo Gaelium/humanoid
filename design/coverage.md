@@ -149,3 +149,12 @@ wash failures for four unload failures. Open issues include
 margin behind the dish, contact solver direction, actual
 motor duty and friction. The autonomy starts reuse the same
 synthetic room geometry. No unseen-home credit.
+
+### Reproduction of loose cloth contact
+
+[Four loose starts](../evidence/repeat.md), each repeated three
+times with each summation scheme. 4/4 fixed-order triples and
+0/4 FP32 triples reproduced the recorded states and all scores.
+The reproducible trajectories still fail. These guided hand
+trajectories use the earlier low inertia and count neither as
+current motor tests nor as independent household trials.
