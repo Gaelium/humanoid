@@ -7501,3 +7501,51 @@ and contact. Compare mark signs, all original clock pairs
 and the worst A timing contrast. Report 1.50 separately.
 Compare the CAD mass distribution in a separate experiment
 to distinguish geometry from inertia.
+
+### F38z · 2026-12-13 UTC · measured CAD moments in motion
+
+F39w clears fit at four poses for both candidate ends.
+The F38s 14 × 64 mm motion with the largest spring load
+was #37, 0.146 N below the limit. The smallest plate
+distance bound was 8.934 mm (#19) with the old guide.
+Take all 16 matched M records through five changes. Keep
+contact shapes, commands and controller unchanged except
+for the explicit housing enlargement. Work in the
+wrist frame with no hand mass retune in the feedforward.
+Compare the two rates on every hardware variant.
+
+1. Use the solid rounded end and two point masses from
+   F39w with the original uniform rectangular stem.
+2. Substitute the 1 mm wrap and inner R7 core. Both pads
+   include the two 2 g attachment allowances within 65 g.
+3. On the wrap, replace both ideal moving fingers by
+   the unequal block, rack, bracket, core, skin and
+   attachment tensors. Replace the modeled carrier by
+   the known-mass CAD parts using their pose at zero
+   displacement. Keep the separate rotor by subtracting
+   its mass and tensor at X = 97 mm. Move the 55 g jaw
+   motor out of the old palm estimate. Retain the same
+   manufacturing draw on the remaining 200 g structure
+   and the 110 g roll pair. No angular motion of internal
+   solid mass distributions except the original rotor.
+4. Increase the old X = 88–106 mm guide envelope to
+   87.2–121.4 mm to cover the plate and bracket clamp.
+   Allow ±82 mm laterally for rack and bearing travel.
+   Keep ±26 mm height and the existing stem out to X =
+   134 mm. All external collision, wrist clearance and
+   per-tick wet plate distance checks remain enabled.
+   This conservative guard fills free space between
+   parts. Inspect any failure against actual geometry.
+5. Keep the guard and add a sensitivity allowance of
+   75 g at X = 100 mm on the carrier and 10 g per slide
+   at X = 124 mm for omitted parts. These values are
+   assumptions and do not certify the total build mass.
+
+Use the same 8 mm drift, 2 mm minimum distance, 1 mm
+clock agreement and drive limits as F38s for all 80
+motions. Log all original events, finger and wrist loads,
+clearance and peak spring force. Verify mass and inertia
+after model compilation, and that each step changes only
+intended parameters. Keep the original marker cases and
+the physical pin and gear test separate. All 11 CAD
+solids without mass estimates remain unverified.

@@ -107,6 +107,7 @@ class Build:
         self.d, self.dt, self.contact = design, dt, contact
         self.sample = sample
         self.finger_friction = ".28"
+        self.build_mass=None
         self.centers = {}
         self.packed=design.name=="packed" or design.stem_extra>0.
         self.remote=False
@@ -162,6 +163,9 @@ class Build:
 </mujoco>"""
 
     def configure_pad(self,c):
+        if "build_mass" in c:
+            from .cad_load import validate
+            self.build_mass=validate(c)
         if "wrist_plant" in c:
             from .wrist_load import Plant
             if not self.packed:
@@ -417,6 +421,9 @@ class Build:
         if self.wrist_clock:
             from .wrist_drive import install
             xml=install(xml,self)
+        if self.build_mass:
+            from .cad_load import install as fit_mass
+            xml=fit_mass(xml,self.build_mass)
         m = mj.MjModel.from_xml_string(xml)
         v = mj.MjData(m)
         for name, q in self.start.items():

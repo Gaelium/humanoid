@@ -1793,3 +1793,11 @@ trace as 5 ms simulated position samples.
 Replay the positive-offset A corner at 4, 8 and 16 kHz.
 Show the two supported requests and first spring reversal.
 Mark original and extra thresholds on the same travel axis.
+
+### F38z · the guide and the closest plate
+
+Show the #19 transfer in wrist coordinates. Overlay the
+old edge at 106 mm and new edge at 121.4 mm. Give measured
+distance bounds over the entire sampled motion. Compare
+#37 spring peaks at both clocks in a separate panel.
+Keep added mass as a labeled sensitivity.
