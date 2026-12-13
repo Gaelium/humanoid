@@ -7357,3 +7357,25 @@ where both rates exist. A failure in a prepared scene
 remains a failure. This is a shared development hand,
 not a new grip for each chore. Keep the basic handle
 and stationary wash assumptions explicit.
+
+### F39u · 2026-12-13 UTC · sensitivity near an encoder boundary
+
+Every one of the F39t cases passed at the central stop in
+slot A and 8 kHz. For each request and motor choose the
+lowest and highest mean stop force across the 256 error
+combinations, taking the first in case order for ties.
+Keep these 16 assemblies paired with their original
+request, 100 µm slide scale and Early inverse. Shift the
+stop from −50 to 50 µm in 12.5 µm steps. This traverses
+one nominal scale pitch without informing the controller.
+
+Test these 144 conditions in A at 8 and 48 kHz and B at
+48 kHz, 432 motions. Include all 16 covered A 8 kHz records
+with the 40-sample encoder trace. Check all earlier assets,
+metrics and flags after removing that observer. Keep every
+F39o criterion. Plot reaction error by shift and count
+any changes in reported slide code or pass status under
+clock and slot changes. Require all levels to pass before
+a proposed assembly can advance. This is an adversarial
+subset selected from central reactions only. It cannot
+bound the other combinations away from the centered stop.

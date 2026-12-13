@@ -1740,3 +1740,10 @@ counter. Identify supports, any changed outcome, minimum
 clearance and worst load. Keep new hand footage separate
 from the earlier width. Do not present the stationary
 sink implement as handheld washing.
+
+### F39u · track a count transition
+
+Slide a marker through one measured pitch. Align mean
+reaction, the permitted band and the last 40 measured
+codes for the contact with least margin. Note that the
+remaining assemblies have only been screened at center.
