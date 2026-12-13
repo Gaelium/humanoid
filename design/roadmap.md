@@ -145,3 +145,12 @@ part of the required approach.
    tool operation and new-room evaluation. Revisit post placement
    if the nominal recovered capabilities regress or if the guard
    or captive counterweight cannot fit.
+
+### Route and hand decision after G4 and G5b
+
+Keep outboard arms with the lower return. Test R2 across the same
+room motions and full tool cycles. Retain R8 and a mixed hand as
+controls, including the [passive bench pair](../hardware/surface.md).
+Check overhead entry, transfer between the hands and controlled
+setdown on the complete machine before another hand study. Use
+separate held-out homes once policies are fixed.

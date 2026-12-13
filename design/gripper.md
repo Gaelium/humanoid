@@ -1069,3 +1069,14 @@ The failures warrant a passive comparison on the straight
 spoon, rounded flare and flat fabric. Check the same parts on
 a graspable cup and tool handle for regressions. A successful
 grasp on a prepared fixture remains assisted.
+
+## G5a–b · One change at the end
+
+The [comparison](../evidence/routes.md) keeps the 64 mm width,
+104 mm heel and carriage datum. Reducing the end radius to 2 mm
+and thickness to 4 mm improved two shifted spoon requests. The
+nominal spoon slipped 10.69 mm. Try grasping the straight handle
+before changing the rubber. Repeat on both dishes, real tool shapes
+and textile contact. Keep interchange provisional until tests justify
+the coupling, added mass and cost. The [manual guide](../hardware/surface.md)
+checks five object conditions on ordinary surfaces without powered motion.

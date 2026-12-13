@@ -1501,3 +1501,13 @@ Describe the counterweight stop missed by endpoint IK, the
 aligned-box query correction and the full-width wheel check.
 Separate 7/7 M and 5/7 E floor access from textile acquisition.
 Keep this pilot separate from later held-out transfer estimates.
+
+### Whole-robot routes and the cost of a shared hand
+
+Use [G4 and G5a–b](../evidence/routes.md) for an ordered comparison
+on the same 60 starts. Report the eight gains from route choice
+and two additional spoons after replacing both ends. Explain the four
+unexpected collisions, shelf failures and residual nominal spoon slip.
+Keep repeated starts, footage and nominal regressions separate from
+independent trials. Describe the unpowered test with a prespecified
+non-regression requirement for the other objects.

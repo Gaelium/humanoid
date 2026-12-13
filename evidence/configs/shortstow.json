@@ -1,0 +1,65 @@
+{
+  "batch": "shortstow",
+  "code_sha256": "e6c9ffba4a034a10a0034f22e7ca587664b7331670fe57cbf37b0ce5b72d21d8",
+  "environment": {
+    "lock": "2dc477df532886c63efe9698d10e840c9a8512123063e69a06f7919c71590c9c",
+    "mujoco": "3.3.7",
+    "numpy": "2.2.6",
+    "platform": "x86_64",
+    "python": "3.10.12"
+  },
+  "grid_order": [
+    "routes",
+    "mode",
+    "task",
+    "cell"
+  ],
+  "revision": "2694864c2914baaf29c649df47bef95e47efc3d6",
+  "schema": 3,
+  "settings": {
+    "cases": [
+      {
+        "seed": 71203
+      }
+    ],
+    "common": {
+      "compact": true,
+      "design": "outboard155",
+      "low_return": true,
+      "model": "home_transfer",
+      "repark": true,
+      "short_end": "ab",
+      "summary": true,
+      "swing": true
+    },
+    "grid": {
+      "cell": [
+        "nominal"
+      ],
+      "mode": [
+        "M",
+        "E"
+      ],
+      "routes": [
+        true
+      ],
+      "task": [
+        "cup",
+        "mug",
+        "bowl",
+        "plate",
+        "spoon",
+        "block",
+        "scrubber",
+        "drawer",
+        "cupboard",
+        "shelf",
+        "handoff",
+        "bin",
+        "sink",
+        "rack",
+        "palmbrush"
+      ]
+    }
+  }
+}

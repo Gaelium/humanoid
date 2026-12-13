@@ -22,6 +22,15 @@ def verify(media=False, tracked=False):
         from hardware.cad.audit import check as check_cold_fit
         for name in check_cold_fit()["sha256"]:
             assert included(ROOT/name)
+    surface=ROOT/"hardware/cad/surface.json"
+    if surface.exists() and included(surface):
+        from hardware.cad import surface_check
+        for name in surface_check.check(local=media)["sha256"]:
+            assert included(ROOT/name)
+        assert surface_check.source()==(ROOT/"robot/surface_data.py").read_text()
+        if media:
+            from scripts.surface_kit import verify as verify_surface
+            verify_surface()
     end=ROOT/"hardware/cad/pad64.json"
     if end.exists() and included(end):
         from hardware.cad.pad_check import check as check_end
@@ -314,6 +323,13 @@ def verify(media=False, tracked=False):
         with path.open() as f:
             assert list(csv.DictReader(f))==[{k:str(v) if v is not None else "" for k,v in r.items()}
                                             for r in expected],name
+    if (root/"routes.csv").exists() and included(root/"routes.csv"):
+        from scripts import route_report
+        panels=completed(route_report.INPUTS)
+        rows=route_report.results(panels)
+        check_table("routes",rows)
+        assert (root/"routes.md").read_text()==route_report.report(panels,rows)
+        assert included(root/"routefilm.json")
     if (root/"deployment.csv").exists() and included(root/"deployment.csv"):
         from scripts import deploy_report
         panels=completed(deploy_report.INPUTS)

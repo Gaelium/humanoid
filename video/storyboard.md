@@ -2459,3 +2459,10 @@ For G5f keep placement through release and withdrawal in frame.
 Show wrist-derived offset and measured support excess separately.
 Use the full attempt for both staged and wrist examples. Flag any
 load exclusion even when the object remains exactly on target.
+
+G4 recordings are now indexed in [routefilm](../evidence/routefilm.json).
+Show the two block and cupboard outcomes, then both shelf failures.
+The 2,626 frames at 20 Hz are six complete attempts, each with a
+separate start. Hold on the 12.46 mm margin after the attempted
+shelf workaround. Overlay the support and arm geometry. Include the
+manual pair and its test cost with an untested label.

@@ -704,3 +704,14 @@ The [controlled comparison](../evidence/deployment.md) also retains
 the failed return range and fixed arm controls. Use the outboard
 candidate for the mixed benchmark, with an original-column control
 and all rigid tasks repeated after the cable change.
+
+### G4 and G5a–b · Shared robot in varied rooms
+
+| Requirement | Observation | Still needed |
+|---|---|---|
+| Clutter, furniture and approach | Route choice gains eight of 60 requests at fixed hardware | Remove overhead strikes, new rooms and sensor input |
+| Small article and shared hand | Two more spoons with R2, no losses in 60 paired requests | Test the stem and retain dish, tool and soft-object checks |
+| Low-cost physical falsification | [Manual kit](../hardware/surface.md), $22.02 estimated | Authorization, stiffness check and object-level measurements |
+
+These are [development pairs](../evidence/routes.md). Four cells per
+task on the same seed cannot measure generalization.

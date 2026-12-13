@@ -123,3 +123,14 @@ worktops and in cabinets, address approach height and obstacle
 clearance before changing actuators. Keep room failures in the
 denominator, including those due to saturated rotation or reach.
 Do not confuse a known target with vision or independent navigation.
+
+### G4 route choice
+
+With both arms installed and a single common empty start, selecting a
+parking offset, hand and grip along the article raised 24 to 32 passes
+in the [same 60 development requests](../evidence/routes.md). A 2 mm
+end radius added two spoon cases. Retain the chooser as a known-scene
+reference. Its sampled clearance still missed four collisions. Protect
+the route of the wrist housing as well as the fingertips. Check the
+overhead shelf early in withdrawal, the parking stop and the sweep of
+the inactive arm. Preserve end goals when exploiting tolerance.

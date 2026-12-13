@@ -2511,3 +2511,21 @@ soft room 67.267 and 87.267 GB, free 302.376 GB. Biggest categories
 .local 11.628, .venv 0.456, evidence 0.452 and Git 0.158 GB. No
 cleanup. A 120-case rigid batch reserves 0.054 GB, six accelerated
 cloth attempts 2.051 GB. Raw video and CAD stay local.
+
+## 2026-12-13 UTC · G4 and G5a–b
+
+[Routes and fingertips](evidence/routes.md) gain 8 then 2 in the
+same 60 requests, reaching 34/60 in M. Nominal M and E both retain
+11/15. Replay `roomroute-0094-a8beaaba`. Six uncut replays match,
+including two shelf failures. The [unpowered kit](hardware/surface.md)
+is generated locally and untested. $22.02 is a planning estimate.
+No purchase or physical motion. Native 504 and isolated 37 tests
+passed for this milestone. Next compare rim approach, load during
+release, spoon slip and confined-space entry before fresh homes.
+The two cloth scales and earlier mechanical runs continue.
+
+Actual and peak 12.763 GB, projected 15.222. Normal and soft
+room 67.237 and 87.237 GB. Free 302.338 GB. .local 11.649,
+evidence 0.457, .venv 0.456 and Git 0.162 GB. No cleanup.
+Reserve 0.054 GB per 120 control attempts and 2.051 GB per
+accelerated study. CAD exports, clips and raw traces stay local.

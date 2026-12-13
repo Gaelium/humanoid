@@ -1,0 +1,103 @@
+{
+  "batch": "routefilm",
+  "code_sha256": "e6c9ffba4a034a10a0034f22e7ca587664b7331670fe57cbf37b0ce5b72d21d8",
+  "environment": {
+    "lock": "2dc477df532886c63efe9698d10e840c9a8512123063e69a06f7919c71590c9c",
+    "mujoco": "3.3.7",
+    "numpy": "2.2.6",
+    "platform": "x86_64",
+    "python": "3.10.12"
+  },
+  "grid_order": [],
+  "revision": "6dc68df3bbc239793ab14d0a7cdab6a7af25e6cc",
+  "schema": 3,
+  "settings": {
+    "cases": [
+      {
+        "cell": "room",
+        "compact": true,
+        "design": "outboard155",
+        "low_return": true,
+        "mode": "M",
+        "model": "home_transfer",
+        "repark": true,
+        "routes": false,
+        "seed": 610420,
+        "summary": true,
+        "swing": true,
+        "task": "block"
+      },
+      {
+        "cell": "room",
+        "compact": true,
+        "design": "outboard155",
+        "low_return": true,
+        "mode": "M",
+        "model": "home_transfer",
+        "repark": true,
+        "routes": true,
+        "seed": 610420,
+        "summary": true,
+        "swing": true,
+        "task": "block"
+      },
+      {
+        "cell": "room",
+        "compact": true,
+        "design": "outboard155",
+        "low_return": true,
+        "mode": "M",
+        "model": "home_transfer",
+        "repark": true,
+        "routes": false,
+        "seed": 610420,
+        "summary": true,
+        "swing": true,
+        "task": "cupboard"
+      },
+      {
+        "cell": "room",
+        "compact": true,
+        "design": "outboard155",
+        "low_return": true,
+        "mode": "M",
+        "model": "home_transfer",
+        "repark": true,
+        "routes": true,
+        "seed": 610420,
+        "summary": true,
+        "swing": true,
+        "task": "cupboard"
+      },
+      {
+        "cell": "same",
+        "compact": true,
+        "design": "outboard155",
+        "low_return": true,
+        "mode": "M",
+        "model": "home_transfer",
+        "repark": true,
+        "routes": false,
+        "seed": 610420,
+        "summary": true,
+        "swing": true,
+        "task": "shelf"
+      },
+      {
+        "cell": "same",
+        "compact": true,
+        "design": "outboard155",
+        "low_return": true,
+        "mode": "M",
+        "model": "home_transfer",
+        "repark": true,
+        "routes": true,
+        "seed": 610420,
+        "summary": true,
+        "swing": true,
+        "task": "shelf"
+      }
+    ],
+    "common": {}
+  }
+}

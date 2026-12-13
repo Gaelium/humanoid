@@ -1461,3 +1461,9 @@ mast strike on four previously passing horizontal tasks.
   wheel-aware arm choice. [Rigid actions](deployment.csv),
   [floor access](floordescent.csv) and [comparison](figures/deployment.svg).
   Six batches, 294 scored trials across development scenes.
+
+- [G4 and G5a–b · Route choice and shared ends](routes.md).
+  [Paired comparison](figures/routes.svg), [outcomes](routes.csv),
+  [six replays](routefilm.json), [manual pair](../hardware/surface.md)
+  and [A4 guide](figures/surface_pair.svg). The 60 repeated requests
+  are development cases. No passive trial has been performed.
