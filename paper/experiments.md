@@ -10491,3 +10491,47 @@ Plot all three moving-view pairs including the still controls.
 A late disturbance after the parked image remains untested by
 this protocol. Follow with new starts including direction and timing
 changes. No claim of safe motion or real-time control.
+
+## G3e · Can the common mobile robot actually fold a towel?
+
+2026-12-13 UTC. The G3c R8 pair held a raised edge at both
+resolutions. The R2 pair straddled the drift threshold. A held
+edge is insufficient for a useful fold. Attempt one complete
+ordinary-table half fold, empty stow through release and retreat,
+on the G8 robot including its right camera mass. Use the same
+240 × 320 mm, 26 g G3c towel, first with R8, then with R2.
+Compare 4 mm background to 2 mm local discretization on each.
+If a commanded path is invalid, log a refusal. If a solver gate
+fails, keep the attempt and distinguish the numerical outcome.
+No fixtures, scripted cloth motion, assistance or perception.
+Use the G3c/G3d material prior, two-way exchange, startup, thermal
+and storage rules. Physical material calibration remains missing.
+
+Keep both closed hands through the original lift and 350 ms hold,
+then move in four smooth stages over the centerline. Approach the
+far edge with vertical jaws, release at a nominal 10 mm above the
+grasp height and open to 36 mm. Keep the base parked. Withdraw
+at least 80 mm. The motion deliberately avoids an extra wrist turn
+to test what the present wrists can accomplish. Use the same
+force, joint, drive, stability, collision, pickup and release
+screens over the entire motion. During transport additionally
+require both sides of both grips loaded ≥0.05 N for ≥90% of
+the interval and no continuous miss ≥60 ms at 200 Hz. Record
+transport patch drift separately from the 12 mm initial slip
+gate because the material must turn.
+
+Apply the F24a placement tests. Use the common 4 mm grid nodes
+on both meshes to eliminate weighting by local refinement.
+Require ≥85% of the near half across center, ≥85% above its
+material mate, median and p90 mismatch ≤45 and ≤80 mm, far-half
+median drift ≤45 mm, projected union 43–62% of rest area and
+<1 percentage point raster discrepancy at 0.50 versus 0.25 mm.
+Record the tighter 15 / 30 / 15 mm useful alignment test even
+on failures. Report footprint, retained force, both outer hems,
+crest and crease cross sections. Plot the material positions
+through pickup, turnover, opening and settling. A geometrically
+successful drape cannot override a failed acquisition or unstable
+integration. G3e does not establish handling of full-size towels
+or a complete laundry chore. Use these results to choose between
+a turn of the wrist, a second purchase and a different hand.
+Defer any tip optimization pending a physical test.

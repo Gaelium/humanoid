@@ -2671,3 +2671,14 @@ the camera on the right post. Keep the motion through release or
 withdrawal uncut. Include the first regression or range refusal,
 and show place error and minimum support margin together. Indicate
 any planning budget overruns. This is a simulated timing comparison.
+
+### G3e · A moving edge is only the beginning
+
+Hold a wide view from empty arms through the entire bimanual fold
+and withdrawal. Show the four fingers and both hems in the detail
+view. Label the 240 × 320 mm cloth, reference input and mesh. Pair
+the first numerically complete R8 case with R2. If rendering fails,
+keep the recorded motion data and mark the missing original. Show
+the literal cross sections after release, including any rebound
+or near edge left on the wrong side. Keep the larger assisted
+fixture experiments in a separate chapter.

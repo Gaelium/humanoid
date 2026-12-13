@@ -72,10 +72,14 @@ ARRAYS=("x","last","before","post","forces")
 def pickup_state(task):
     values={k:getattr(task,k) for k in SCALARS}
     values["patches"]=task.patches
+    if hasattr(task,"turn"):
+        values["turn"]=task.turn.state
     return values
 
 
 def restore_pickup(task,record,arrays):
+    if hasattr(task,"turn"):
+        task.turn.state=record["turn"]
     for name in SCALARS:
         setattr(task,name,record[name])
     for name in ARRAYS:

@@ -23,6 +23,9 @@ class Witness(trial.Pickup):
         self.origin=origin
         self.forces=np.zeros((2,len(hand.normal)))
         self.outside=False
+        if z.get("half_fold"):
+            from .towel_turn import Record
+            self.turn=Record(self)
 
     def loads(self,pairs):
         self.forces[0]=self.hand.normal
@@ -41,7 +44,10 @@ class Witness(trial.Pickup):
             upper=d["drive"]+d["wall"]
             self.outside|=bool(self.x[:,0].min()<lower or self.x[:,0].max()>upper
                                or abs(self.x[:,1]).max()>.5*d["aisle"])
-        return self.sample(t,phase,pairs)
+        sample=self.sample(t,phase,pairs)
+        if hasattr(self,"turn"):
+            self.turn.sample(self,t,phase)
+        return sample
 
 
 def parameters(c,piece,g):
@@ -167,6 +173,8 @@ def run(c,z,p,info,piece,g,x,origin,meter,row,capture=None,facets=None):
         mon.flag("timeout",True)
     task.indent=max(shell.get("jaw_indent_mm",0.),shell.get("plane_indent_mm",0.))*.001
     extra=task.finish()
+    if hasattr(task,"turn"):
+        extra["fold"]=task.turn.finish(task,extra)
     metrics.update(final_sha256=home.state_hash(v))
     wrist.finish(metrics,mon)
     for name in faults:

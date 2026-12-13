@@ -112,6 +112,10 @@ def request(z):
     p.add("Grip",1.60,grip=arms)
     p.add("Lift",1.18,offset(.068),arms)
     p.add("Hold",.35,grip=arms)
+    if z.get("half_fold"):
+        from .towel_turn import extend
+        extend(p,z,goal)
+        return p.finish()
     p.add("Lower cloth",1.18,offset(.006),arms)
     p.add("Release",1.60)
     p.add("Withdraw",1.25,offset(.092))
@@ -126,6 +130,10 @@ def prepare(c):
         raise ValueError("Use M or E for an ordinary textile scene")
     z.update(design=c["design"],neutral=True,low_return=True,dt=c.get("dt",.00025),
              compression=c["compression"],pitch=c["pitch"],short_end=c.get("short_end",""))
+    if c.get("half_fold"):
+        if c["model"]!="hybrid_pick" or c["cell"]!="nominal" or c["task"]!="towel":
+            raise ValueError("Use a coupled towel trial")
+        z.update(half_fold=True,camera_mount="right")
     if not 0.<=z["compression"]<=.002:
         raise ValueError("Excessive downward displacement")
     if d["item"]=="sock":
