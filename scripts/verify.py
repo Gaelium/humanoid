@@ -27,7 +27,7 @@ def verify(media=False, tracked=False):
                 old=settings["replaces"]
                 assert old not in retired and included(root/"configs"/(old+".json"))
                 parents=replace_interrupted(root,json.loads((ROOT/"scenes"/p.name).read_text()))
-                retired[old]=p.stem
+                retired[old]=settings.get("retain",[])
                 first={}
                 for r in records(root,p.stem):
                     first.setdefault(r["case"],r["parent"])
@@ -64,9 +64,11 @@ def verify(media=False, tracked=False):
                 assert r["metrics"]
                 assert (r["outcome"]=="pass") == (len(r["events"])==0), r["id"]
         if path.stem in retired:
-            assert not finished and retired[path.stem] not in retired
+            assert finished==Counter(retired[path.stem])
         else:
-            assert finished == Counter(range(len(cases))), path
+            assert finished+Counter(obj["settings"].get("retain",[]))==Counter(range(len(cases))), path
+            if "retain" in obj["settings"]:
+                assert obj["settings"]["replaces"] in retired
         total += len(rows)
         print(path.stem, len(rows), dict(Counter(r["outcome"] for r in rows)))
     logged_ids = []
@@ -182,6 +184,7 @@ def verify(media=False, tracked=False):
                          ("placement","bareplace barerate barestep placefilm"),
                          ("spread","wrinkle wrinklecpu benddrop spreadgrip spreadstep spreadfilm"),
                          ("contact","washrelease contactcheck poseclassic posenewer contactstep contactlib brushcheck railclassic raillib contactnew"),
+                         ("wash","endclassic endlib libstep"),
                          ("unified","unifiedstick unifiedlevel unifiedbevel unifiedpad unifiedload unifiedunload unifiedsink"),
                          ("series","seriesprobe seriesrate seriesstep seriesarm seriesopen openstep seriesface"),
                          ("rack","packten packfourteen jawfree jawcurrent jawtime jawplan jawtouch jawrefine jawclock jawslow jawwork rimrate rimlight rimstep rimbound"),
@@ -205,6 +208,18 @@ def verify(media=False, tracked=False):
                 for key,value in cell.items():
                     if key in r["metrics"] and isinstance(r["metrics"][key],(float,int)) and not isinstance(r["metrics"][key],bool):
                         assert float(value)==float(r["metrics"][key]),(r["id"],key)
+    if (root/"wash.csv").exists() and included(root/"wash.csv"):
+        from scripts.wash_report import collect,INPUTS
+        g={k:sorted((r for r in all_rows.values() if r["batch"]==k and r["outcome"] in ("pass","fail")),
+                    key=lambda r:r["case"]) for k in INPUTS.split()}
+        observations,_,pairs=collect(g)
+        assert len(pairs)==86
+        for name,expected in (("wash",observations),("wash_pairs",pairs)):
+            path=root/(name+".csv")
+            assert included(path)
+            with path.open() as f:
+                assert list(csv.DictReader(f))==[{k:str(v) if v is not None else "" for k,v in r.items()}
+                                                for r in expected],name
     if (root/"cloth_cut.json").exists() and included(root/"cloth_cut.json"):
         from scripts.cloth_cut import verify as verify_cloth_cut
         verify_cloth_cut(json.loads((root/"cloth_cut.json").read_text()),media)

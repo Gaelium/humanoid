@@ -874,3 +874,27 @@ event. Storage and peak 7.831 GB, projected 10.091 GB, normal
 room 72.169 GB, soft room 92.169 GB, drive free 307.61 GB.
 .local 7.219 GB, .venv 0.456 GB, evidence 0.098 GB, Git 0.046 GB.
 No cleanup. Next 12 device cases reserve 2.051 GB.
+
+## M34k · signed dish endpoints · 2026-12-13 UTC
+
+[Paired releases](evidence/wash.md). All 38 historical results
+reproduced. In the newer CPU solver 24 selected paths met the
+prior task gates. Only 8/16 adjacent steps agreed on all metrics.
+First clearance can move by 11.5 ms with at most 0.025 mm change
+of signed final position. New brush direction checks already
+question some of these passes. Keep the force gate and measure
+recontact. Do not switch the main environment.
+
+F37c case 8 interrupted in a changed depth binding. A one-meter
+plane test passed in both versions. Continued with 8–23 in
+wetray. Retain 0–7 in wetlib. F37a resumed after two process
+terminations during this milestone. No results discarded.
+F35a continues on the RTX 4070. No hardware actions.
+
+21,102 indexed attempts. 191 CPU and 19 isolated tests passed.
+Regenerated the [time-step plot](evidence/figures/wash.svg)
+and checked armfilm 5 at 47.50 s against its original trace.
+Storage and peak 7.838 GB, projected 9.990 GB, normal room
+72.162 GB, soft room 92.162 GB, drive free 307.60 GB.
+.local 7.221 GB, .venv 0.456 GB, evidence 0.100 GB, Git
+0.048 GB. No cleanup. Next device pulse tests reserve 2.051 GB.

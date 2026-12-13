@@ -544,3 +544,15 @@ one contact backwards.” Show the recorded negative rail load,
 28.49 N at 14.502 s, beside the 2.77 N 200 Hz peak. This
 0.125 ms event cannot be resolved by a 20 fps video. Leave
 the microsecond contact as a measured diagram. No hardware claim.
+
+### F34k · a good landing can hide a poor release
+
+Use armfilm-0005-42517608 at 47.50 s for the original assisted
+transfer. Confirmed 2.212 mm slip on the trace with both brush
+loads zero. Cut to the [time-step plot](../evidence/figures/wash.svg)
+and explicitly reset the case label to F34k simulation. Narrate
+“We measured almost the same landing spot. How long did the
+fingers keep touching the plate?” The shot predates the loaded
+jaw. Show the next continuous trace with an inset of both jaw
+forces on the same clock. A 20 Hz frame cannot establish the
+last contact. Keep handheld washing in the future-work sequence.

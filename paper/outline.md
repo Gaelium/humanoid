@@ -546,3 +546,15 @@ native pose tests. Translation checks, normal checks and step
 refinement remain independent. The right response to an invalid
 force is to repeat the physical trajectory with verified contacts.
 Do not erase the event or reduce the nominal load margin.
+
+### Endpoint recovery and wash convergence
+
+[F34k](../evidence/wash.md) recovers signed tray positions
+after 38 exact prior-score repeats. A 24/24 screen of four
+4.1.0 trajectories at two tolerances and three steps has only
+8/16 agreement between adjacent steps. All eight disagreements
+involve release timing alone. On 3.3.7 the corresponding rate
+is 2/16 with several types of disagreement. Report solver
+versions separately. Neither establishes hardware repeatability.
+Use integration-step contact direction and later recontact in
+F37c to interpret how the reported endpoint is reached.

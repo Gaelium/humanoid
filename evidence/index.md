@@ -584,3 +584,14 @@ contactstep 5. Compare railclassic 1 against raillib 1 at zero
 offset for the brush geometry. The rail force comes from
 brushcheck-0000-839462d4 at 14.502 s. The earlier reference
 film armfilm-0005-42517608 at 14.50 s shows the arrangement only.
+
+### F34k · signed plate placement
+
+[Release plot and inventory](wash.md) with
+[54 runs](wash.csv) and [86 paired comparisons](wash_pairs.csv).
+Each original or signed-repeat ID resolves to a frozen replay.
+Regenerate using `python -m scripts.wash_report`. The full
+audit recomputes the original score digests and both CSVs.
+F34k recovers 38 historical endpoints and adds 16 refinements.
+See armfilm-0005-42517608 at 47.50 s for earlier placement
+geometry only. No film currently resolves the sub-ms contact.

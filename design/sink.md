@@ -83,3 +83,21 @@ CPU engine on the complete motion with the same command clocks
 and then refine the time step. Continue to treat the sprung
 rails as an assisted baseline. The [roadmap](roadmap.md)
 also requires unassisted handheld washing in unfamiliar sinks.
+
+## Signed endpoints and a second binding
+
+The [54 release checks](../evidence/wash.md) reproduce all 38
+historical scores with signed coordinates. Using the default
+4.1.0 settings the 8 to 16 kHz comparison passes all four
+pairs. At 1 nm it passes one. In those three disagreements
+the final centers moved at most 0.003 mm while the first
+unloaded reading moved up to 10.56 ms. Keep both first and
+sustained clearance and sample load at the physics rate.
+Do not size a release damper from unconverged loads.
+
+The 4.1.0 multi-ray interface requires a normal output buffer
+argument. Leave it empty. Both pinned versions must see a
+fronto-parallel target at 1000 mm across the test image.
+Depth, noise and dropout remain the only observation input.
+Retain the established CPU baseline and test each version
+against the same contacts before selecting one.
