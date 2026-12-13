@@ -1,0 +1,49 @@
+{
+  "common": {},
+  "cases": [
+    {
+      "seed": 71203,
+      "mode": "A",
+      "camera_mount": "right",
+      "cell": "nominal",
+      "compact": true,
+      "design": "outboard155",
+      "feedback_ms": 20,
+      "low_return": true,
+      "model": "park_watch",
+      "policy": "park",
+      "pulse": "early",
+      "repark": true,
+      "routes": true,
+      "sense_sides": true,
+      "short_end": "ab",
+      "static_pose": false,
+      "summary": true,
+      "swing": true,
+      "task": "cup"
+    },
+    {
+      "seed": 71203,
+      "mode": "A",
+      "align": true,
+      "camera_mount": "right",
+      "cell": "nominal",
+      "compact": true,
+      "design": "outboard155",
+      "feedback_ms": 20,
+      "load_audit": true,
+      "low_return": true,
+      "model": "park_watch",
+      "policy": "park",
+      "pulse": "early",
+      "repark": true,
+      "routes": true,
+      "sense_sides": true,
+      "short_end": "ab",
+      "static_pose": false,
+      "summary": true,
+      "swing": true,
+      "task": "spoon"
+    }
+  ]
+}

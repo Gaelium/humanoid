@@ -12,13 +12,23 @@ from robot.run import exact_case
 from scripts.challenges import store
 from scripts.cloth_report import groups
 
-INPUTS={"retryfilm":"bumpblock bumpseek",
+INPUTS={"parkview":"parkcup parkrest",
+        "unseenfilm":"homesone homestwo homesthree homesfour homesfive",
+        "retryfilm":"bumpblock bumpseek",
         "homefilm":"homeexec","trayfilm":"kitchen trayclear traytip","routefilm":"roomroute",
         "endfilm":"stowroute shortstow rimreach rimpath lipstart landseat landrooms",
         "twinfilm":"twintray twinhome twinrooms","sightfilm":"sightmove","sidefilm":"sightmove sidescan"}
 
 
 def selected(name,g):
+    if name=="unseenfilm":
+        from scripts.held_report import selected as unseen
+        return unseen(g)
+    if name=="parkview":
+        pilot,=g["parkcup"]
+        z=g["parkrest"]
+        longest=max(z,key=lambda r:r["performance"]["parked_depth_s"]+r["performance"]["route_s"][-1])
+        return [pilot,longest]
     if name=="retryfilm":
         from scripts.recovery_report import selected as retry
         return retry(g)
