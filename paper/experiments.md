@@ -6327,3 +6327,45 @@ mass, force and displacement against the other springs,
 including all failed starts. Keep all claims limited to
 the ideal drive and guide until a physical spring and
 load sensor are qualified.
+
+### F36r · 2026-12-13 UTC · arrive at the nip before the lift
+
+In F36i the 36 mm full fold has an actual gap at 1.60 s of
+3.45 mm for the local drive and 13.32 and 13.23 mm for M1
+and M6. All four fingers contact around 1.26 s for direct
+and 1.60 s for the spring drives. At the end of the hold
+only direct has lifted material. F36c found little benefit
+to a 1.4 s dwell or a gentler approach on single-edge starts.
+The original reference has 17.6 mm per rack in one second,
+a 33 mm/s quintic peak, but the command limiter allows just
+15 mm/s above 1.2 N. Diagnose whether changing this alone
+can establish contact sooner within the original motion,
+before redesigning the tip or extending the reference time.
+
+Take twohands 0, 1 and 2 unchanged and add a passive
+instrument at selected times from 1.2 to 2.40 s. Require
+the original sampled-state digest, events, common metrics
+and assets on all three repeats. For the two Staged drives
+add 18, 21, 24 and 27 mm/s closing limits. Also test each
+of 15, 18, 21, 24 and 27 mm/s on the Early spring with
+the registered three-bus jaw timing, both M1 and M6.
+Keep the 4.5 mm/s touch and 21 mm/s opening caps, shared
+mass, preload, pressure, 88 N s/m reference damper, gap,
+lift and release. This is 21 free half folds involving
+no hand attachments or fixture. The change to Early includes
+a clock change. Compare limits within each family.
+
+Measure real gap, minimum tip load over 50 ms on each hand,
+contact time, local ridge, material under the jaw, height,
+held fraction, patch motion, folding and withdrawal against
+the original gates. Include the actual motion and overload
+checks for each motor. Require both versions of the motor
+to pass at a limit including ≤36 mm/s peak shaft and
+slide for reserve and ≤15/30/15 mm median, tail and
+stationary alignment for transfer. Preserve faster failures
+and rank any qualifying limits by increasing speed. If
+neither family clears the grip, examine local geometry,
+contact and friction under the same slow lift. Do not
+retime the score or accept a later pinch. Plot the gap
+at common physical times beside the observed lift and
+peak speed.

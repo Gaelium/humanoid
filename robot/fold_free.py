@@ -51,6 +51,10 @@ def execute(c,row,capture,sheet,x,n,score,mask,duration,motion):
             perf["renderer"]=capture.renderer
         track=sha256() if c.get("trace_digest") else None
         observations=0
+        gather=None
+        if c.get("gather_probe"):
+            from .fold_gather import Gather
+            gather=Gather(c,score)
         with timing(meter,perf):
             for j in range(steps//group):
                 if capture and j%5==0:
@@ -66,6 +70,8 @@ def execute(c,row,capture,sheet,x,n,score,mask,duration,motion):
                     track.update(pose.astype("<f8",copy=False).tobytes())
                     observations+=1
                 score.observe((j+1)*.01,q,pose,world)
+                if gather is not None:
+                    gather.observe(j+1,q,pose)
                 if meter and j%5==4:
                     meter.check()
         m,events=world.scores()
@@ -80,5 +86,7 @@ def execute(c,row,capture,sheet,x,n,score,mask,duration,motion):
             events.append("clock")
         if not {"clock","solver","carriage"}.intersection(events):
             score.result(world,hand,m,events)
+            if gather is not None:
+                m["gather"]=gather.record(hand.signals.numpy())
         row.update(metrics=m,performance=perf,events=events,outcome="fail" if events else "pass",
                    cause="simulation" if NUMERICAL.intersection(events) else "mechanical" if events else "none")

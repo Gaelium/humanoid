@@ -1387,3 +1387,12 @@ phase and keep any lost patch blank. Repeat the 86 mm
 miss on the finer mesh. Then compare the two springs in
 a seated test and on free cloth with both jaw clock slots.
 Label demonstration only, bare table and known state.
+
+### F36r · closing on the edge
+
+Lock the end view of the near hand at 1.60 s. Mark the
+measured gap at the pad centers on direct, M1 and M6,
+then the 1.87 s lift command. Overlay the minimum force
+on both pads and show where the front edge leaves them.
+Preserve the low-speed and faster-command failures for
+comparison, including the 36 and 40 mm/s limits.
