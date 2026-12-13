@@ -20,6 +20,7 @@ FLAGS=("wrist_voltage","wrist_current","wrist_encoder")
 class Clock:
     period:float
     feedback:str
+    wire:str|None=None
 
     def ticks(self,step,rate):
         n=round(self.period/step)
@@ -27,6 +28,11 @@ class Clock:
         if (self.feedback not in ("exact","counts") or n<1 or outer%n or
                 abs(n*step-self.period)>1.e-10 or abs(outer*step*rate-1.)>1.e-9):
             raise ValueError("Wrist period must fit the integration and outer clocks")
+        if self.wire is not None:
+            from .bus_time import plan
+            if self.period!=.005 or self.feedback!="counts":
+                raise ValueError("Serial trials use the rounded 5 ms drive")
+            plan(self.wire,step)
         return n
 
 
@@ -90,10 +96,19 @@ class Drive:
                 not np.all(s.m.actuator_ctrllimited[self.ids]) or
                 not np.allclose(s.m.actuator_ctrlrange[self.ids],[-ALLOW,ALLOW])):
             raise ValueError("Inconsistent held-voltage actuators")
+        self.poll=None
+        if self.clock.wire is not None:
+            from .bus_time import Poll
+            self.poll=Poll(self)
+        self.delay=self.poll.delay if self.poll else 0
 
     def update(self,i):
-        if i%self.every:
-            return
+        if self.poll:
+            self.poll.update(i)
+        elif i%self.every==0:
+            self.instant()
+
+    def instant(self):
         s=self.s
         q=s.v.qpos[self.angle]+self.offset
         rate=s.v.qvel[self.speed]
@@ -102,14 +117,17 @@ class Drive:
             goal=self.home+levels((goal-self.home)*self.r,COUNT)/self.r
             q=self.home+levels((q-self.home)*self.r,COUNT)/self.r
             rate=levels(rate*self.r,RATE)/self.r
+        self.apply(goal,q,rate)
+
+    def apply(self,goal,q,rate):
         self.goal=goal.copy()
         self.raw=(self.kp*(goal-q)-self.kd*rate-self.drag*rate)/self.gain
         cmd=levels(self.raw,PWM) if self.quantized else self.raw
-        s.v.ctrl[self.ids]=np.clip(cmd,-ALLOW,ALLOW)
+        self.s.v.ctrl[self.ids]=np.clip(cmd,-ALLOW,ALLOW)
         self.used+=1
 
     def record(self,i):
-        if self.used!=i//self.every+1:
+        if self.used!=(i-self.delay)//self.every+1:
             raise ArithmeticError("Wrist clock lost an update")
         self.data[0,i]=self.s.v.ctrl[self.ids]
         self.data[1,i]=self.raw
@@ -121,8 +139,10 @@ class Drive:
         intended=levels(raw,PWM) if self.quantized else raw
         expected=np.clip(intended,-ALLOW,ALLOW)
         if (not np.allclose(expected,held,rtol=0.,atol=1.e-11) or
-                np.any(np.diff(held,axis=0)[np.arange(1,n)%self.every!=0])):
+                np.any(np.diff(held,axis=0)[np.arange(1,n)%self.every!=self.delay])):
             raise ArithmeticError("Incorrect PWM hold")
+        if self.poll:
+            checks["wrist_bus"]=self.poll.note(n)
         request=self.gain*held+self.drag*v
         amps=current(a,self.gain)
         # Count motor-shaft readings before wrapping. The encoder has one turn.

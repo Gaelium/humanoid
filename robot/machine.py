@@ -176,6 +176,8 @@ class Build:
                 raise ValueError("Voltage trials require two geared and monitored wrists")
             self.wrist_clock=Clock(**c["wrist_clock"])
             self.wrist_clock.ticks(self.dt,self.d.rate)
+            if self.wrist_clock.wire and c.get("jaw_drive")!="series":
+                raise ValueError("Serial comparison requires shaft hands")
         shape=c.get("shoe","box")
         self.narrowphase=c.get("narrowphase")
         self.depth_check=c.get("depth_check",False)

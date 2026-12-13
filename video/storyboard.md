@@ -983,3 +983,12 @@ Case 158 uses the stepped hand and the fitted M1 shaft law.
 Show both complete washes. Use the same timeline across
 valve approach, labeled peaks by preceding frame interval,
 and report cap duration independently from the 20 fps video.
+
+### F38g · why a clock alone is insufficient
+
+Show a five millisecond strip for six wrist reads and a
+group write, with five one millisecond jaw cycles below.
+Compare the same turn with ideal, delayed and slow links.
+Highlight the point of least effort reserve and first failed
+gate. Show the two schedules with separate jaw links and one
+shared jaw link. Label every packet duration an estimate.

@@ -114,9 +114,12 @@ class Regulator:
         self.goal=round(self.demand/(R*ENC))
         self.demand+=min(delta,max(-delta,target-self.demand))
 
-    def voltage(self,theta):
+    def duty(self,theta):
         error=self.goal-round(theta/ENC)
-        self.command=min(CTRL,max(-CTRL,.001*STALL*round(self.s.kp*error*ENC*1000/STALL)))
+        return min(CTRL,max(-CTRL,.001*STALL*round(self.s.kp*error*ENC*1000/STALL)))
+
+    def voltage(self,theta):
+        self.command=self.duty(theta)
         return self.command
 
 
@@ -143,6 +146,11 @@ class Reading:
         if any(m.actuator(tag+k).gear[0] for k in "lr"):
             raise ValueError("Command signal cannot drive slides directly")
         self.loop=Regulator(b.jaw_series,self.theta[0])
+        self.poll=None
+        wire=getattr(getattr(b,"wrist_clock",None),"wire",None)
+        if wire:
+            from .bus_time import JawPoll
+            self.poll=JawPoll(wire,self.dt,tag,out)
         self.previous=.5*(self.u[0]+self.w[0])
         self.gain=m.actuator(name).gainprm[0]
         self.tick=0
@@ -158,7 +166,9 @@ class Reading:
         loop=self.loop
         if self.tick%(5*self.every)==0:
             loop.request(.5*(self.a[0]+self.c[0]),self.q[0],self.p[0])
-        if self.tick%self.every==0:
+        if self.poll:
+            self.out["samples"]+=int(self.poll.update(self.tick,loop,self.theta[0]))
+        elif self.tick%self.every==0:
             loop.voltage(self.theta[0])
             self.out["samples"]+=1
         # A delayed arm packet may carry a previous voltage. Overwrite at every step.

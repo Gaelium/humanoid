@@ -5269,3 +5269,53 @@ records. Require every original metric, event, intervention,
 asset digest and result to match. CPU 4.1.0 with offscreen
 NVIDIA rendering and frame guards, two workers maximum.
 Retain any failed takes.
+
+### F38g · 2026-12-13 UTC · serial traffic and delay
+
+The held-input model acquired feedback and applied its command
+in the same step. Test an implementable schedule hypothesis
+on the live rigid simulation. No electrical interface is used.
+Assume two independent 1 Mbit/s TTL buses with six wrist
+servos each. Read position and speed individually, then send
+one synchronous duty write. Use 250 µs slots and a final
+500 µs slot for compute, transmit and response of the bridge.
+In each cycle, retain the 200 Hz target at the beginning.
+Read each pair consecutively at the start of its two slots.
+Average the two quantized shaft readings in a common sign
+convention. Apply all commands at +2.0 ms and hold through
+the next write. Angle offsets and equivalent pair losses stay
+as in F38e. This isolates sample age and command delay,
+without modeling two independent rotors yet. Poll yaw, pitch,
+roll in order. Assess a second order with yaw last. Stress
+with 500 µs read slots, original order and +3.5 ms application.
+
+Jaws retain the original 5 ms local reference and 1 ms inner
+clock. Test two separate jaw buses, +0.50 ms from encoder read
+to applied PWM. Also test sharing one extra bus with A read
+at 0, B at +0.25 ms, joint application at +0.75 ms in every
+1 ms cycle. Use two dedicated slower jaw buses with +0.75 ms
+each under stress. All start from zero voltage. Verify achieved
+timing and continuous holds. Record packet bounds with and
+without optional synchronous feedback. No assumption that the
+stock firmware actually provides fresh readings at this rate.
+
+Four zero-delay plumbing checks on stepped M1 starts 26, 50,
+74, 98 must match the original controls exactly after removing
+bus diagnostics. Then for all F38d M starts at 5 ms plus
+counter 98 and 99 run six arms of the comparison. Isolate
+wrist-only delay and jaw-only delay, then test four buses,
+three buses, four with yaw last, and the slower four buses.
+Eighty-eight starts including controls. Keep every F38e
+gate and report task and drive flags separately. Preserve
+every attempt, including aborts. Plot per-schedule outcomes,
+shaft and slide speeds, requested voltage, instantaneous effort
+reserve, contact and drift. Select a schedule only if all
+14 nominal tests pass. Prefer three buses, then four with
+yaw first, then four with yaw last. Keep the stress results
+separate. Compare E/A, wet motion with F38f clock, rack
+release and timestep sensitivity before adopting any change.
+Use the same authority and delays on both wrists. Verify the
+calculated bus budget against [the protocol](https://docs.waveshare.com/Servo_Communication_Protocol)
+and [ST register map](https://docs.waveshare.com/Memory_Map_Explanation/ST_Servo_Memory_Map_Explanation).
+A transmission budget excludes sensor update time, wiring
+errors, jitter, load imbalance and driver bandwidth.
