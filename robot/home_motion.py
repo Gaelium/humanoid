@@ -35,6 +35,14 @@ def command_scene(c):
     if c.get("clearance"):
         from .clearance import configure
         configure(d)
+        if c.get("carrier"):
+            d["carrier"]=True
+        if "azimuth" in c:
+            d["yaw"]=c["azimuth"]
+        if c.get("steep"):
+            d["steep"]=True
+    if c.get("trim_force"):
+        d["trim_force"]=True
     return d
 
 
@@ -112,7 +120,11 @@ def contact(d):
     if d.get("clearance"):
         from .clearance import shallow_grip,rack_height
         if k=="rack":
-            above=rack_height(d)
+            if d.get("carrier"):
+                from .clearance import rack_side
+                above,pitch,grip=rack_side(d)
+            else:
+                above=rack_height(d)
         if k in ("handoff","shelf"):
             grip[0]=shallow_grip(d)
             if k=="shelf":
@@ -481,7 +493,8 @@ def make(c):
     elif k=="handoff":
         end={"b":back(other,.114)}
     elif k=="rack" and tight:
-        end={"a":moved(poses[3][1],x=-.11)}
+        from .clearance import approach
+        end={"a":approach(poses[3][1],.11) if d.get("carrier") else moved(poses[3][1],x=-.11)}
     elif k=="shelf":
         end={"a":moved(poses[3][1],x=-.107)}
     else:

@@ -38,6 +38,14 @@ def commands(c):
         settings.update(design=c["design"])
     if c.get("clearance"):
         settings["clearance"]=True
+    if c.get("carrier"):
+        if not c.get("clearance"):
+            raise ValueError("Need the clearance planner for the carriage profile")
+        settings["carrier"]=True
+    if c.get("trim_force"):
+        if not c.get("align") or task not in ("plate","bowl"):
+            raise ValueError("Force selection requires a known two-sided grip")
+        settings["trim_force"]=True
     if c.get("align"):
         if task not in ("bowl","plate","spoon"):
             raise ValueError("Use a tilted dish or a stem grip")

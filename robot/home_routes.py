@@ -104,15 +104,41 @@ def options(d):
                 yield dict(shift=delta,primary=arm,fit=altered)
 
 
+def paths(settings,d):
+    # Try the original vertical program on the rack before the
+    # inclined approach. On a circular lip, test a short set of grip
+    # directions against the fixed shifts and the actual room.
+    if settings.get("carrier"):
+        if d["item"]=="rack":
+            for opt in options(d):
+                yield opt,{"clearance":False}
+            for opt in options(d):
+                if not opt["fit"]:
+                    for steep,a in ((True,0.),(False,0.),(False,-.785),(False,.785)):
+                        yield opt,dict(azimuth=a,steep=steep)
+            return
+        if d["item"] in ("bowl","plate"):
+            for opt in options(d):
+                for azimuth in (-motion.TURN*.5,0.,motion.TURN*.5,-motion.TURN):
+                    yield opt,{"azimuth":azimuth}
+            return
+    for opt in options(d):
+        yield opt,{}
+
+
 def choose(settings,d,faults):
     screen=None
     trials=[]
     best=None
-    for opt in options(d):
+    for opt,extra in paths(settings,d):
         z=dict(settings,room=domain.shift(d,opt["shift"]),primary=opt["primary"],fit=opt["fit"])
+        z.update(extra)
         p=motion.make(z)
         issues=faults(p)
         history=dict(mm=opt["shift"]*1000,arm=opt["primary"],fit=opt["fit"],flags=issues)
+        if settings.get("carrier"):
+            history.update(extra)
+            history.update(path="confined" if z["clearance"] else "vertical")
         trials.append(history)
         if issues:
             continue

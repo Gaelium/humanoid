@@ -19,9 +19,10 @@ def approach(pose,back):
 
 
 def shallow_grip(d):
-    # The carrier extends to within 49 mm behind the center of the pads.
-    # Leave 9 mm for the driven frame at the near side of a large part.
-    return min(0.,.040-.5*d["dims"][0])
+    # G6a assumed 49 mm. The actual carriage with the elastic drive
+    # extends to 33.6 mm from the TCP. Keep 6.6 mm for tracking.
+    limit=.027 if d.get("carrier") else .040
+    return min(0.,limit-.5*d["dims"][0])
 
 
 def lift(d,pick,up):
@@ -57,6 +58,15 @@ def align_over(p,approach):
         lifted[tag]=moved(v,z=max(0.,level-v[2]))
     p.add("Align above",2.81,lifted)
     p.add("Lower in place",1.96,approach)
+
+
+def rack_side(d):
+    # Incline the wrist with the heel below a 155 mm wrist. Place
+    # the TCP 30 mm toward the base. A sideward approach keeps the
+    # expanded drive outside the cup during descent and release.
+    if d.get("steep"):
+        return .064,.935,[-.031,0.]
+    return .073,.56,[-.030,0.]
 
 
 def rack_height(d):

@@ -9832,3 +9832,37 @@ from vertical for low guide clearance. Neither world heading nor the
 goal changes. Use the same 6 N force and wrist landing. Count a miss
 caused by loss of slope alignment. Resolve results before changing arm
 geometry or prioritizing a new component.
+
+### G6b–c · The driven carrier and grasp direction
+
+All four G6a rack attempts collided. G6a assumed 49 mm of unobstructed
+depth behind the tool center, using the nominal guide. Direct projection
+of the assembled series drive gives 33.6 mm in both hands. The affected
+tall handoff boxes and large jar require a 6.6 mm allowance. Keep the
+offset in the article frame for both sender and receiver. This is a
+command correction on identical hardware. Record a regression test
+against the actual collision volumes.
+
+Before dynamics on the shifted rack, checking the center approach
+at .56 rad pitch exposed a 20.6 mm gear conflict. Rotating 45° in
+plan exposed 17.1 mm carrier interference with a tine. Include both
+conflicts in the logged geometry options when needed. A steeper .935 rad
+approach at 64 mm grip height and 31 mm setback retained 4 mm nominal
+high stop allowance and removed the guide overlap on the shorter
+vessel. These static probes used the same development draws. Prefer
+the original G4 vertical path when clear. Otherwise try four angled
+options and keep the best clearance as before. For a circular dish
+try opposing hands at −.33, 0, .33 and −.66 rad in plan. Keep yaw change
+and world targets fixed. Fold no outcomes into the chooser.
+
+Compare M and E on five nominal actions plus 20 M room requests to
+G6a (`homecarrier` and `roomcarrier`). Keep G6a for bins. No changes
+to gates, no manual retry. The E G6a plate still pressed above the
+10 N screen during closure. On dishes test a single lower force command
+(`homeforce` and `roomforce`). Use 1.6 × weight at 10.7 m/s² divided
+by four contacts and estimated friction, clipped to 4.5–6 N per face.
+Use known mass and friction for this reference test. Record endpoint
+loads, support excess and lost grip. This equal-load approximation has
+no physical rating. Check room identity and chosen paths. Plot the
+paired gains and regressions with each prior intervention visible.
+Keep results separate from unseen tests.

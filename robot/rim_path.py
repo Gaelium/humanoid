@@ -32,7 +32,12 @@ def contact(d):
     g=np.array([0.,r-.004+back*sin(tilt)-inset*cos(tilt)])
     xy=motion.rotate(d["yaw"],g)+[d["x"],d["y"]]
     first=np.array([*xy,d["z"]+h+back*cos(tilt)+inset*sin(tilt),d["yaw"]-pi/2,pi/2-tilt,-pi/2])
-    return first,.008,6.,g
+    force=6.
+    if d.get("trim_force"):
+        # Four faces, 1.6 times dynamic weight at 10.7 m/s². This
+        # assumes symmetric load sharing and the reference friction.
+        force=max(4.5,min(6.,1.6*d["dims"][3]*10.7/(4.*d["mu"])))
+    return first,.008,force,g
 
 
 def targets(d):

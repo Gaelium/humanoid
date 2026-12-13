@@ -2485,3 +2485,9 @@ the table at 83.32 mm. Use `0006` at 19.90 s for the combined
 wrist trim, then `0007` through closure at 11.07 s for the load
 exclusion. The sightline to the bowl is partly blocked by the
 second arm. Add an overhead or axial insert in the next release.
+
+For G6b–c retain the failed low rack entry and the actual carrier
+location. Show any recovered handoffs including the transfer of custody,
+then the plate from both sides during closure. Keep the 10 N alert
+visible for the whole attempt once crossed. A struck canister remains
+a failure even with good final placement.
