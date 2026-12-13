@@ -814,3 +814,25 @@ Keep the strip first and distinguish a geometry failure
 from a failure of a force law. An individual guide cannot
 bound loaded rack friction, seal drag, drift during dish
 rotation or opening behavior with the actual motor.
+
+### Preserve the 64 mm candidate and the full pad
+
+[The same geometry](../evidence/common.md) meets 192 targets
+with the ideal Early coupling. Its full-width control also
+meets 192. On the wet sink run maximum relative drift is
+5.780 versus 3.108 mm with the full control. On a counter
+it is 3.231 versus 4.521 mm. Confirm the 64 mm choice on
+cloth and with installed drive loads. The largest release
+travel on paired markings improves on the wider tip, but
+eight of the 32 individual readings get worse. Never
+infer the button position on the user's tool from these
+assumed corner cases.
+
+[Late force error](../evidence/pingap.md) persists one
+step beyond a tighter seat rule. All free-gap errors
+involve a +5% secondary. Try finite bins with stronger
+primary and softer secondary, keep the same control,
+and report which cases are reused. Inexpensive stock is
+unverified for this fit. Keep the previous drum for
+comparison only. The new stops and followers require
+their own assembled geometry check.

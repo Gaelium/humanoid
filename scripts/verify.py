@@ -383,6 +383,18 @@ def verify(media=False, tracked=False):
         check_table("spreadwait",w)
         check_table("waitfaces",faces)
         assert (root/"spreadwait.md").read_text()==settle_report.report(waits)
+    if (root/"pingap.csv").exists() and included(root/"pingap.csv"):
+        from scripts import gap_report
+        observed=completed(gap_report.INPUTS)
+        for name,data in zip(("pingap","pininside"),gap_report.results(observed),strict=True):
+            check_table(name,data)
+        assert (root/"pingap.md").read_text()==gap_report.report(observed)
+    if (root/"common.csv").exists() and included(root/"common.csv"):
+        from scripts import common_report
+        observed=completed(common_report.INPUTS)
+        check_table("common",common_report.results(observed))
+        check_table("wideswitch",common_report.switches(observed))
+        assert (root/"common.md").read_text()==common_report.report(observed)
     if (root/"tilt.csv").exists() and included(root/"tilt.csv"):
         from scripts import tilt_report
         observed=completed(tilt_report.INPUTS)

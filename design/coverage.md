@@ -501,3 +501,13 @@ misses every light request on the hard slide in Warp,
 and clears all 20 after the slot A slide intervention.
 [Passive predictions](../evidence/tilt.md) distinguish
 the models. Actual measurements are absent. Keep both.
+
+[Common 64 mm tip](../evidence/common.md) clears 80/80 M,
+56/56 E, 56/56 limited A assisted trials and 72/72 paired
+drift checks. Both clock rates cover all modes on stick
+returns and M elsewhere. All 39 additional switch cases
+are below 1.50 mm. Keep assistance, limited object range
+and ideal spring explicit. [Observed spring stops](../evidence/pingap.md)
+reject the free gap at +5% secondary and the fitted seat
+with a nominal primary in one late slot. No mechanism or
+autonomy qualification.

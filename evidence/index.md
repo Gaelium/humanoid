@@ -1252,3 +1252,19 @@ and [analysis](../scripts/port_report.py).
 and [private sheet](../hardware/slide.md).
 These are proposed measurements. Both MuJoCo versions
 use CPU in the incline comparison.
+
+### F38v and y · shared end
+
+[Comparison](common.md), [576 matched records](common.csv),
+[39 marked switches](wideswitch.csv), [figure](figures/common.svg)
+and [audit](../scripts/common_report.py). The 64 mm series
+includes 16 previous M plate runs. The 176 additional
+cycles have ten interrupted attempts. No prepared
+mechanical result is credited to unassisted household use.
+
+### F39x · seat and rate intervals
+
+[Stop decisions](pingap.md), [1,512 motions](pingap.csv),
+[192 intermediate checks](pininside.csv), [plot](figures/pingap.svg)
+and [analysis](../scripts/gap_report.py). The two static
+selection groups share 108 motions per gap rule.

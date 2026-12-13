@@ -1875,3 +1875,15 @@ exact match. Put selections from the static prediction
 and points at unused stop offsets in different symbols.
 Show the worst force room at each command. A rate window
 is a design calculation. Do not show measured parts.
+
+### F38v, F38y and F39x · geometry and the drive
+
+Use [the common hand figure](../evidence/figures/common.svg).
+Show the 220 mm plate drift with the narrow tip, then
+align the wider tip at exactly the same start. Preserve
+the earlier switch trace and update 1.567 to 1.414 mm
+only for the same marked A condition. Cut to the
+[20 N force plot](../evidence/figures/pingap.svg) and the
+remaining slot B miss. The common motion panel still
+uses an ideal spring. The new force tests use physical
+pin geometry in simulation.

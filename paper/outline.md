@@ -1216,3 +1216,20 @@ none. Include the signed balance at case 33 and the
 These are correlated solvers. No force trace from an
 actual guide is available. Present scalar and parallel
 workload timing in separate columns.
+
+### Common hand and limits of passive matching
+
+The assisted [seven motions](../evidence/common.md)
+reach the same 192/192 on the 64 mm step and full pad,
+187/192 on the narrower step. Compare minimum plate
+distances of 8.934, 5.746 and 4.224 mm across M, E and
+A before reporting the 80, 56 and 56 passes. Only
+0.0645 N remains on the tightest spring. Preserve the
+registered switch contrasts and the 16 reused transfers.
+
+In [the rate sweep](../evidence/pingap.md) matching
+the seat converts 46 misses to one on 756 motions.
+Neither static prediction nor identical late codes can
+exclude a dynamic miss. Use finite-width rate bands and
+additional stop offsets to probe sensitivity. Keep the
+physical selection yield unknown.

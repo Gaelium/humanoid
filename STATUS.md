@@ -1960,3 +1960,34 @@ Drive free 304.371 GB. .local 10.025 GB, .venv 0.456 GB,
 evidence 0.335 GB and Git 0.101 GB. No cleanup. The next
 dense pressure batch reserves 2.051 GB. The active
 plate batch reserves 0.053 GB.
+
+## F38v, F38y and F39x · 2026-12-13 UTC
+
+[The 64 mm tip](evidence/common.md) clears 192/192 on
+seven assisted motions. The full control also clears
+192, the 44 mm end 187. All use synthetic prepared scenes. M, E and limited A have minimum
+plate distances 8.934, 5.746 and 4.224 mm. The weakest
+spring margin is 0.0645 N. All 39 registered switch
+checks and timing repeats clear 1.50 mm. Repeat with
+actual moments and a larger housing. F38z is running.
+F40a adds E and A to the guard study.
+
+[Spring selection](evidence/pingap.md) leaves 46/756
+misses with a free 0–45 µm gap, 1/756 with the looser
+fitted seat. The balanced fitted subset passes 432/432
+including 108 shared cases. All 192 interior tests pass.
+Keep the 20 N misses. Test a stronger primary and softer
+secondary over finite rate intervals. No measured guide,
+spring selection yield or delivered-cost improvement.
+Keep the $0.39 unpowered strip first.
+
+36,534 indexed attempts including six interrupted rack
+and four interrupted sink attempts. Reviewed both plots.
+373 CPU and 34 isolated tests passed. Also checked both
+new geometry tests on the isolated stack. Actual and
+peak 10.962 GB, projected 13.190 GB, normal room 69.038 GB,
+soft room 89.038 GB. Drive free 304.356 GB. .local 10.028 GB,
+.venv 0.456 GB, evidence 0.343 GB and Git 0.104 GB. No
+cleanup. F40a reserves 0.054 GB, F39z 0.072 GB, next
+GPU batch 2.051 GB. Continue the incomplete cloth,
+plate and spring challenges from recorded attempts.
