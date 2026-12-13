@@ -1,0 +1,66 @@
+{
+  "batch": "floorwheel",
+  "code_sha256": "957e3316725a0271e32980959999491a83adca7c5c594dd9aeb04562d3079874",
+  "environment": {
+    "lock": "2dc477df532886c63efe9698d10e840c9a8512123063e69a06f7919c71590c9c",
+    "mujoco": "3.3.7",
+    "numpy": "2.2.6",
+    "platform": "x86_64",
+    "python": "3.10.12"
+  },
+  "grid_order": [
+    "mode",
+    "allocate"
+  ],
+  "revision": "7965d96969a0003b9a9b7fe02917ffa7b0ed474e",
+  "schema": 3,
+  "settings": {
+    "cases": [
+      {
+        "cell": "nominal",
+        "seed": 71203
+      },
+      {
+        "cell": "same",
+        "seed": 610420
+      },
+      {
+        "cell": "same",
+        "seed": 610421
+      },
+      {
+        "cell": "same",
+        "seed": 610422
+      },
+      {
+        "cell": "both",
+        "seed": 610420
+      },
+      {
+        "cell": "both",
+        "seed": 610421
+      },
+      {
+        "cell": "both",
+        "seed": 610422
+      }
+    ],
+    "common": {
+      "design": "outboard155",
+      "low_return": true,
+      "model": "floor_reach",
+      "task": "sock",
+      "width": true
+    },
+    "grid": {
+      "allocate": [
+        false,
+        true
+      ],
+      "mode": [
+        "M",
+        "E"
+      ]
+    }
+  }
+}

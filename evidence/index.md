@@ -1455,3 +1455,9 @@ and [marginal cost](../hardware/access.md). G2b
 all 30 attempts in [part 1](runs/neutralpose.0000.jsonl)
 and [part 2](runs/neutralpose.0001.jsonl) find a
 mast strike on four previously passing horizontal tasks.
+
+- [G2b–f · Common stow, transfer pilot and low reach](deployment.md)
+  compares two complete robots, the counterweight change and
+  wheel-aware arm choice. [Rigid actions](deployment.csv),
+  [floor access](floordescent.csv) and [comparison](figures/deployment.svg).
+  Six batches, 294 scored trials across development scenes.

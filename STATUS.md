@@ -2487,3 +2487,27 @@ room 67.361 and 87.361 GB. Free 302.473 GB. .local 11.542 GB,
 .venv 0.456 GB, evidence 0.447 GB, Git 0.154 GB. No cleanup.
 Reserve 0.055 GB per 120 control attempts and 2.051 GB for a
 GPU study. Films, raw results and CAD exports remain local.
+
+## 2026-12-13 UTC · G2c–f deployment, complete
+
+Start with [G2 deployment](evidence/deployment.md). The corrected
+swing restores 11/15 in each mode on both frames. The varied rigid
+pilot gives 24/60 original and 23/60 outboard in M. In the floor
+test, keep the wider posts with the 1,440 mm counterweight sum
+and arm and base choice as the provisional candidate at $2,766.01.
+It passes unloaded access 7/7 M and 5/7 E. The two E misses, tire
+width, guide retention and costs are open. The original $2,736.10
+variant cannot descend to the sock. No cloth or physical success
+is implied. G2d clearance flags have a documented query defect.
+G2e compares corrected controls with identical end-state hashes.
+Replay `floorwheel-0007-fc8d380d` matched. Native 489 and isolated
+37 checks passed. No purchases, actuation or system changes.
+
+Next, retain staged runs, test geometry-aware routes and two-way
+contact before optimizing the hand. `micropick` is running on the
+4070. Keep the physical check and held-out work separate.
+Storage actual and peak 12.733 GB, projected 15.041, normal and
+soft room 67.267 and 87.267 GB, free 302.376 GB. Biggest categories
+.local 11.628, .venv 0.456, evidence 0.452 and Git 0.158 GB. No
+cleanup. A 120-case rigid batch reserves 0.054 GB, six accelerated
+cloth attempts 2.051 GB. Raw video and CAD stay local.

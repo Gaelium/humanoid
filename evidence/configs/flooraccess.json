@@ -1,0 +1,63 @@
+{
+  "batch": "flooraccess",
+  "code_sha256": "68a83befac212c85df447666deecfebadae41a3b7f9d85eba30b98cdb177e701",
+  "environment": {
+    "lock": "2dc477df532886c63efe9698d10e840c9a8512123063e69a06f7919c71590c9c",
+    "mujoco": "3.3.7",
+    "numpy": "2.2.6",
+    "platform": "x86_64",
+    "python": "3.10.12"
+  },
+  "grid_order": [
+    "design",
+    "mode"
+  ],
+  "revision": "023b30d2d095cec3b62d2915c5de2104cfbf4725",
+  "schema": 3,
+  "settings": {
+    "cases": [
+      {
+        "cell": "nominal",
+        "seed": 71203
+      },
+      {
+        "cell": "same",
+        "seed": 610420
+      },
+      {
+        "cell": "same",
+        "seed": 610421
+      },
+      {
+        "cell": "same",
+        "seed": 610422
+      },
+      {
+        "cell": "both",
+        "seed": 610420
+      },
+      {
+        "cell": "both",
+        "seed": 610421
+      },
+      {
+        "cell": "both",
+        "seed": 610422
+      }
+    ],
+    "common": {
+      "model": "floor_reach",
+      "task": "sock"
+    },
+    "grid": {
+      "design": [
+        "packed155",
+        "outboard155"
+      ],
+      "mode": [
+        "M",
+        "E"
+      ]
+    }
+  }
+}

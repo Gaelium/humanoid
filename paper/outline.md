@@ -1490,3 +1490,14 @@ best parked current geometry accepts 6,305 of 7,200, versus
 but loses 89 prior opportunities. The next question is physical
 execution under a common folded start. The first stow loses
 four of eleven nominal passes in each mode to mast interference.
+
+### G2b–f · Coupled constraints in common deployment
+
+[Paired data and figure](../evidence/deployment.md) connect
+the post collision to 7→11 nominal completions per mode, then
+separate the original and outboard columns over 60 development
+pairs. Report changed room outcomes and all infeasible requests.
+Describe the counterweight stop missed by endpoint IK, the
+aligned-box query correction and the full-width wheel check.
+Separate 7/7 M and 5/7 E floor access from textile acquisition.
+Keep this pilot separate from later held-out transfer estimates.

@@ -1,0 +1,62 @@
+{
+  "batch": "openswing",
+  "code_sha256": "662524da2e7e819fe648ab26a3eaea4ead02bd4ffd7604b090ee60cfa14c5c44",
+  "environment": {
+    "lock": "2dc477df532886c63efe9698d10e840c9a8512123063e69a06f7919c71590c9c",
+    "mujoco": "3.3.7",
+    "numpy": "2.2.6",
+    "platform": "x86_64",
+    "python": "3.10.12"
+  },
+  "grid_order": [
+    "design",
+    "mode",
+    "task",
+    "cell"
+  ],
+  "revision": "072a81122a8b86f27c67c62b08ef292d2859e0f9",
+  "schema": 3,
+  "settings": {
+    "cases": [
+      {
+        "seed": 71203
+      }
+    ],
+    "common": {
+      "compact": true,
+      "model": "home_transfer",
+      "repark": true,
+      "swing": true
+    },
+    "grid": {
+      "cell": [
+        "nominal"
+      ],
+      "design": [
+        "packed155",
+        "outboard155"
+      ],
+      "mode": [
+        "M",
+        "E"
+      ],
+      "task": [
+        "cup",
+        "mug",
+        "bowl",
+        "plate",
+        "spoon",
+        "block",
+        "scrubber",
+        "drawer",
+        "cupboard",
+        "shelf",
+        "handoff",
+        "bin",
+        "sink",
+        "rack",
+        "palmbrush"
+      ]
+    }
+  }
+}

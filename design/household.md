@@ -109,3 +109,17 @@ under contact. A static upper bound and a set of kinematically
 possible poses give different evidence. Keep the whole-arm
 deployment and the same 92 mm starting opening across tasks.
 The initial common deployment hits the mast on four programs.
+
+## Whole-body review after G2
+
+Move the swing forward of the vertical posts before rotating.
+The [G2 pilot](../evidence/deployment.md) recovered four lost
+approaches. Changing the posts alone recovered no new rigid task
+in this pilot. It cost one drawer release and opens a path to
+floor contact only with a revised return. Use the outboard frame,
+lowered return and wheel-aware arm choice provisionally. Preserve
+the original frame and identical hands as controls. On varied
+worktops and in cabinets, address approach height and obstacle
+clearance before changing actuators. Keep room failures in the
+denominator, including those due to saturated rotation or reach.
+Do not confuse a known target with vision or independent navigation.

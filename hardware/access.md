@@ -51,3 +51,27 @@ clearance across the swept mounting envelope, measured end-stop
 reserve, bearing and belt load verification and independent
 holding protection before a build decision. No reduction of
 existing electrical, load or human-contact restrictions.
+
+## Return travel correction after G2
+
+The original 1,630 mm sum of carriage and weight centers gave an
+effective lower limit of 220 mm even after moving the columns.
+Use a 1,440 mm sum on the outboard prototype only. With the lift
+at 170–1,300 mm the 1.8 kg weight travels between 1,270 and 140 mm
+on a 130–1,280 mm range. Half-height is 90 mm. The weight bottom
+can approach 50 mm above a level floor. Its top reaches 1,360 mm.
+Recheck pulley and stop packaging. The ballast reaches below the
+bottom of the 100 mm high mast at full lift. It needs a captive
+guide and cover throughout the stroke. The 190 mm routing change
+uses the existing stock allowance assuming attachment adjustment
+before cutting. Guard and retention costs remain unresolved.
+
+The [paired access tests](../evidence/deployment.md) include a
+54 mm tire width assumption and a hub sticking out 71 mm from
+the wheel plane. The 7.76 mm minimum selected gap is a simulation
+bound on the upper arm in these scenes. Before sizing any layout,
+check a full-scale wheel, 52 mm diameter arm mock-up, deck and
+counterweight sweep with nonpowered gauges. Reject a 5 mm gap
+that closes anywhere under plausible mounting tolerance, cable
+movement or wheel deformation. Do not suspend actual ballast.
+The estimated $2,766.01 system remains conditional.

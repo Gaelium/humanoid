@@ -2383,3 +2383,12 @@ distance reading from a jam or a measured physical collision.
 Keep the room and target fixed in world coordinates. Compare near-wheel
 clearance from the same camera when the left or right arm descends.
 Distinguish the cylindrical envelope from the rolling contact model.
+
+### G2 cut notes
+
+Use the [paired plot](../evidence/figures/deployment.svg) after
+the continuous kitchen take. The width check changes 6/7 M to
+5/7 before selection raises it to 7/7. E remains 5/7. Show the
+still-missed 2.95 mm placement against a 2 mm target. These are
+unloaded positioning results. Keep the G2d distance correction
+visible if using its original run labels.

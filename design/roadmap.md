@@ -130,3 +130,18 @@ new route around the wheels. Check nominal tasks first, then
 new rooms and object families. Retain the original arrangement
 for controls. The common stow trial G2b makes elbow deployment
 part of the required approach.
+
+### Follow-up after the G2 floor and room pilots
+
+1. Use [deployment evidence](../evidence/deployment.md) for a
+   clearance-aware reference policy. Retest horizontal, rim,
+   handoff, cleaning and confined-space actions on the lowered
+   return, with matched original hardware and independent seeds.
+2. Carry floor approaches through two-way deformable contact.
+   Compare coarse integrated outcomes with the G3 GPU runs and
+   the passive bench on the same material. Distinguish approach
+   accuracy, acquisition, separation and holding.
+3. Keep the same frame for observations, failed-grasp recovery,
+   tool operation and new-room evaluation. Revisit post placement
+   if the nominal recovered capabilities regress or if the guard
+   or captive counterweight cannot fit.

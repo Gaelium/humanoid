@@ -691,3 +691,16 @@ gives 7 of 15 nominal successes in each of M and E. The upper
 arm hits the mast on four horizontal approaches after removal
 of the per-task starting pose. Preserve this failure in the
 transfer study. Qualification remains open.
+
+### G2c–f · Common deployment and floor control
+
+| Request | Reference | Execution | Qualification gap |
+|---|---|---|---|
+| 15 nominal household tasks from one arm pose | 11/15 on both columns | 11/15 on both | Sponge work, spoon, bowl and plate |
+| Varied rooms and objects | 24/60 original, 23/60 outboard | Open | Single development seed, 12 reference failures per robot |
+| Empty hand at a flat sock | 7/7 selected approaches | 5/7 selected | Two positioning misses, no fabric contact, no physical result |
+
+The [controlled comparison](../evidence/deployment.md) also retains
+the failed return range and fixed arm controls. Use the outboard
+candidate for the mixed benchmark, with an original-column control
+and all rigid tasks repeated after the cable change.

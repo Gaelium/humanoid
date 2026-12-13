@@ -314,6 +314,13 @@ def verify(media=False, tracked=False):
         with path.open() as f:
             assert list(csv.DictReader(f))==[{k:str(v) if v is not None else "" for k,v in r.items()}
                                             for r in expected],name
+    if (root/"deployment.csv").exists() and included(root/"deployment.csv"):
+        from scripts import deploy_report
+        panels=completed(deploy_report.INPUTS)
+        tables=deploy_report.results(panels)
+        for name,rows in zip(deploy_report.TABLES,tables,strict=True):
+            check_table(name,rows)
+        assert (root/"deployment.md").read_text()==deploy_report.report(panels,tables)
     if (root/"homescope.csv").exists() and included(root/"homescope.csv"):
         from scripts import home_scope_report
         inputs=completed("homescope")["homescope"]
