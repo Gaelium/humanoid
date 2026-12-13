@@ -4469,3 +4469,30 @@ Isolate time at preload by directly comparing dwell versus
 slow closure. The original versus either longer motion also
 changes the opening clock. Repeat promising conditions on M6
 and finer meshes before a hardware conclusion.
+
+### F37g · 2026-12-13 UTC · carry stem changes across tasks
+
+Once all 36 F37a cases are packed, accept the shortest
+candidate per face only if it passes all six positions in
+that face's matrix. Require all task and motor gates, at
+least 2 mm lower bound over sampled transfer motion and
+at most 10 µm uncertainty in the distance calculation.
+Confirm the controls reproduce prior outcomes and numbers
+before accepting the contacts. Leave the 24000 start as a
+development screen.
+
+Test both choices at both 23000–23001 loads and at the
+second 24001 unload with the same three observation modes,
+both motors and the dense bound (36). Complete the remaining
+168 floor and counter motions on 3.3.7. Match these to
+F34j at identical settings. Run the 24 wash trials against
+the separate F37f 4.1.0 local-rail control once all 24 have
+passed. Retain the diagnostic checks and compute signed
+positions. If the control falls short re-examine its
+discrepancy before any recommendation. No mixing of engine
+settings in the totals. Reject a start on any original flag
+or failed new diagnostic. Plot the change in minimum gap,
+grip ratio, slip, spring effort, speed, wrist duty, tip
+margin and times across these matched contexts. Keep
+interrupted attempts and all early aborts. Refine before
+accepting the changed mass or choosing hardware.
