@@ -1,0 +1,310 @@
+"""Empty-hand reference programs and joint checks for the G1 household tasks."""
+from bisect import bisect_right
+from math import pi,cos,sin,ceil
+
+import numpy as np
+
+from .machine import DESIGNS,BOUNDS
+from .home_layout import DISHES,FURNITURE,SOFT
+from .wrist_load import Plant
+from .path import Path
+
+DOWN=pi/2.
+TURN=.66
+PULL=.156
+ANGLE=.56
+RAISE=.084
+
+
+def rotate(theta,offset):
+    x,y=offset
+    return np.array([x*cos(theta)-y*sin(theta),x*sin(theta)+y*cos(theta)])
+
+
+def contact(d):
+    k=d["item"]
+    a,b,h,_=d["dims"]
+    x,y,z=d["x"],d["y"],d["z"]
+    yaw=d["yaw"]
+    # End pose, object width at contact, squeeze per jaw, grip offset in object frame.
+    above=max(.0305,h-.018)
+    width,force=b,9.
+    grip=[0.,0.]
+    pitch,roll=DOWN,0.
+    if k in ("plate","bowl"):
+        width=.009
+        grip=[0.,b/2.-.004]
+        force=13.
+    if k in ("spoon","scrubber","block"):
+        above=.0305 if k!="block" else .035
+        force=5. if k!="scrubber" else 7.
+    if k in ("drawer","cupboard"):
+        above=0.
+        pitch=0.
+        roll=DOWN if k=="drawer" else 0.
+        width=a
+        force=12.
+    if k=="shelf":
+        above=.55*h
+        pitch=0.
+    if k=="handoff":
+        above=h-.069
+        pitch=0.
+    if k=="bin":
+        width=.011
+        force=11.
+        grip=[0.,.5*b-.0055]
+    if k in SOFT:
+        width=.004
+        above=.029+min(h,.006)
+        force=4.
+    u,v=rotate(yaw,grip)
+    return np.array([x+u,y+v,z+above,yaw,pitch,roll]),width,force,np.array(grip)
+
+
+def gap(d):
+    k=d["item"]
+    width=contact(d)[1]
+    return min(.104,width+(.026 if k!="handoff" else .034))
+
+
+def destination(d):
+    x,y,z=d["x"],d["y"],d["z"]
+    k=d["item"]
+    if k=="drawer":
+        return np.array([x-PULL,y,z]),0.
+    if k=="cupboard":
+        center=np.array([x+.064,y-.312])
+        return np.r_[center+rotate(ANGLE,[-.064,.312]),z],ANGLE
+    if k=="bin":
+        return np.array([x-.085,y,z]),0.
+    if k=="shelf":
+        return np.array([x-.176,y,z]),0.
+    if k in ("sink","rack"):
+        return np.array([x,y-.313,z+d["lip"]]),0.
+    if k=="scrubber":
+        return np.array([x,y,z]),0.
+    if k=="handoff":
+        return np.array([x,-y,z]),0.
+    if k in ("bowl","plate"):
+        return np.array([x,y-.202,z]),TURN
+    return np.array([x-.026,y-.149,z]),TURN if k in DISHES else 0.
+
+
+def targets(d):
+    """Identify the required waypoints independently of any time allocation."""
+    k=d["item"]
+    pick,_,_,g=contact(d)
+    point,theta=destination(d)
+    put=pick.copy()
+    if k in FURNITURE:
+        put[:3]=point
+    else:
+        put[:2]=point[:2]+rotate(theta+d["yaw"],g)
+        put[2]+=point[2]-d["z"]
+    put[3]+=theta
+    up=RAISE if k not in ("rack","sink") else d["lip"]+RAISE
+    if k=="shelf":
+        up=min(.065,max(.042,d["headroom"]-d["dims"][2]-.012))
+    poses=[]
+    if k in FURNITURE:
+        poses=[(1,pick),(1,put)]
+    elif k=="handoff":
+        for tag,y,x,sign in ((1,d["y"],d["x"],1),(-1,-d["y"],d["x"],-1)):
+            end=pick.copy()
+            end[1]=y
+            if sign<0:
+                end[2]=d["z"]+.067
+            center=end.copy()
+            center[0:3]=[x-.04,0.,center[2]+up]
+            poses.extend(((tag,end),(tag,center)))
+    else:
+        for sign in ([1,-1] if k=="bin" or k in ("pile","towel") else [1]):
+            start=pick.copy()
+            stop=put.copy()
+            if sign==-1 and k=="bin":
+                for p in (start,stop):
+                    p[:2]-=2.*rotate(p[3],g)
+            if k in ("pile","towel"):
+                start[1]=stop[1]=d["y"]+sign*.09
+            u=start.copy()
+            v=stop.copy()
+            u[2]+=up
+            v[2]=u[2]
+            poses.extend(((sign,start),(sign,u),(sign,v),(sign,stop)))
+    return poses
+
+
+def project(poses,design):
+    """Vectorized elbow-out IK. Each row is local to the driven base."""
+    a=poses[:,:,3]
+    dx=design.offset*np.cos(poses[:,:,4])
+    x=poses[:,:,0]-design.x0-dx*np.cos(a)
+    y=poses[:,:,1]-np.array([1.,-1.])*design.shoulder-dx*np.sin(a)
+    r=np.hypot(x,y)
+    alpha=np.arccos(np.minimum(1.,r/(2.*design.link)))*np.array([1.,-1.])
+    shoulder=np.arctan2(y,x)+alpha
+    yaw=(a-shoulder+2.*alpha+pi)%(2.*pi)-pi
+    z=poses[:,:,2]+design.offset*np.sin(poses[:,:,4])
+    q=np.stack((z,shoulder,-2.*alpha,yaw,poses[:,:,4],poses[:,:,5]),axis=-1)
+    return q,np.minimum(r,2.*design.link-r)
+
+
+def limits(c):
+    bounds=BOUNDS.copy()
+    bounds[0,0]=DESIGNS[c["design"]].zmin
+    if "wrist_plant" in c:
+        plant=Plant(**c["wrist_plant"])
+        for j in range(3):
+            bounds[j+3]=plant.bounds(j,bounds[j+3])
+    return bounds
+
+
+class Program:
+    """Rest-to-rest joint-speed retiming. Each row names a scored phase."""
+    def __init__(self,c):
+        self.c=c
+        self.d=DESIGNS[c["design"]]
+        self.rows=[]
+        self.names=[]
+        self.grips=[]
+        self.t=0.
+        self.base=0.
+        self.effort=contact(c["room"])[2]
+
+    def start(self,pair):
+        self.poses=np.array(pair)
+        self.rows.append([0.,0.,*self.poses.ravel()])
+
+    def add(self,name,seconds,change=None,grip="",base=None):
+        target=self.poses.copy()
+        for tag,values in (change or {}).items():
+            target["ab".index(tag)]=values
+        if base is None:
+            base=self.base
+        if not np.array_equal(self.poses,target):
+            x=np.linspace(0.,1.,101)[:,None,None]
+            phase=x**3*(10-15*x+6*x*x)
+            samples=self.poses+phase*(target-self.poses)
+            joints,_=project(samples,self.d)
+            ratio=np.abs(np.diff(joints,axis=0))/np.asarray(self.d.velocity)*100.
+            if ratio.max()<10.:
+                seconds=max(seconds,ratio.max()*1.15)
+        seconds=max(seconds,1.875*abs(base-self.base)/.31)
+        self.t=round(self.t+ceil(100.*seconds)/100.,5)
+        self.poses,self.base=target,base
+        self.rows.append([self.t,base,*target.ravel()])
+        self.names.append(name)
+        self.grips.append(grip)
+
+    def finish(self):
+        self.path=Path(self.rows)
+        self.duration=self.t
+        t=np.arange(round(self.t*200)+1)*.005
+        poses=np.stack([self.path.at(i)[0][1:] for i in t]).reshape(-1,2,6)
+        q,r=project(poses,self.d)
+        low,high=limits(self.c).T
+        margin=np.minimum(q-low,high-q)
+        speed=np.max(np.abs(np.diff(q,axis=0))/self.d.velocity*200.,axis=(0,1))
+        ai=np.unravel_index(margin.argmin(),margin.shape)
+        self.check=dict(reach_mm=1000.*r.min(),axis_margin=np.min(margin,axis=(0,1)),
+                        worst_axis=int(ai[-1]),worst_s=t[ai[0]],ratios=speed,
+                        speed_ratio=speed.max(),time_s=self.t,
+                        feasible=bool(r.min()>=0. and margin.min()>=0. and speed.max()<=1.001))
+        return self
+
+    def at(self,t):
+        values,vel=self.path.at(t)
+        i=min(len(self.names)-1,bisect_right(self.path.t,t)-1)
+        poses=values[1:].reshape(2,6)
+        poses[:,0]+=values[0]
+        return self.names[i],poses,values[0],vel[0],self.grips[i]
+
+    def phase(self,t):
+        return self.names[min(len(self.names)-1,bisect_right(self.path.t,t)-1)]
+
+
+def moved(pose,x=0.,y=0.,z=0.):
+    p=pose.copy()
+    p[:3]+=[x,y,z]
+    return p
+
+
+def make(c):
+    d=c["room"]
+    k=d["item"]
+    poses=targets(d)
+    p=Program(c)
+    touch=poses[0][1]
+    closed="ab" if k=="bin" else "a"
+    far=k in FURNITURE+("shelf","handoff")
+    if k in SOFT:
+        raise ValueError("Textile contacts require a deformable scene")
+    idle=np.array([.335,-.26,.96,0.,DOWN,0.])
+    if far:
+        start=moved(touch,x=-.132)
+        if k=="handoff":
+            idle=moved(poses[2][1],x=-.124,y=-.03)
+    else:
+        start=moved(poses[1][1],x=-.106,z=.051)
+        if k=="bin":
+            idle=moved(poses[5][1],x=-.106,z=.051)
+    p.start((start,idle))
+    p.add("Stand by",.4)
+    p.add("Approach",1.98,base=d["drive"])
+    p.add("Park",.60)
+    if far:
+        p.add("Enter",1.5,{"a":touch})
+    else:
+        p.add("Align",1.25,{tag:poses[4*i+1][1] for i,tag in enumerate(closed)})
+        p.add("Descend",1.50,{tag:poses[4*i][1] for i,tag in enumerate(closed)})
+    p.add("Grip",1.70,grip=closed)
+    if k in FURNITURE:
+        put=poses[1][1]
+        if k=="drawer":
+            p.add("Pull",2.12,{"a":put},closed)
+        else:
+            # Interpolate about the hinge with short chords. Later programs can
+            # use a single continuously differentiable angle trajectory.
+            hinge=touch[:2]+[.064,-.312]
+            for angle in np.linspace(0.,ANGLE,9)[1:]:
+                pt=touch.copy()
+                pt[:2]=hinge+rotate(angle,[-.064,.312])
+                pt[3]=angle
+                p.add("Pull",.46,{"a":pt},closed)
+    elif k=="handoff":
+        _,meet,other,receive=[q for _,q in poses]
+        p.add("Lift",1.55,{"a":moved(touch,z=RAISE)},"a")
+        p.add("Present",1.90,{"a":meet,"b":moved(receive,x=-.118)},"a")
+        p.add("Receive",1.35,{"b":receive},"a")
+        p.add("Share",1.82,grip="ab")
+        p.add("Yield",1.36,grip="b")
+        p.add("Separate",1.44,{"a":moved(meet,x=-.11)},"b")
+        p.add("Transfer",2.0,{"b":moved(other,z=RAISE),"a":start},"b")
+        p.add("Place",1.58,{"b":other},"b")
+    else:
+        def section(n):
+            return {tag:poses[4*i+n][1] for i,tag in enumerate(closed)}
+        p.add("Lift",1.55,section(1),closed)
+        p.add("Transfer",2.27,section(2),closed)
+        if k=="scrubber":
+            p.add("Press",1.6,{"a":moved(touch,z=-.0006)},closed)
+            p.add("Wipe",1.57,{"a":moved(touch,x=.109,z=-.0006)},closed)
+            p.add("Wipe",1.57,{"a":moved(touch,z=-.0006)},closed)
+        p.add("Place",1.55,section(3),closed)
+    p.add("Release",1.25)
+    if k in FURNITURE:
+        end={"a":moved(put,x=-.092*cos(put[3]),y=-.092*sin(put[3]))}
+    elif k=="handoff":
+        end={"b":moved(other,x=-.114)}
+    elif k=="shelf":
+        end={"a":moved(poses[3][1],x=-.107)}
+    else:
+        end={t:moved(poses[4*i+3][1],z=.095) for i,t in enumerate(closed)}
+    # The cupboard hinge leaves the wrist near its yaw limit. Supply the
+    # X retreat with rolling base travel, preserving the same world path.
+    off=.072 if k=="cupboard" else 0.
+    end["a"]=moved(end.get("a",p.poses[0]),x=off)
+    p.add("Withdraw",1.68,end,base=p.base-off)
+    p.add("Settle",.47)
+    return p.finish()

@@ -9302,3 +9302,44 @@ sequence independently. Use a plot of stage coverage, terminal
 error and first failure by category. Use the resulting failure
 map to choose the lowest-cost architecture change or physical
 test with the largest plausible cross-task gain.
+
+#### G1a · 2026-12-13 UTC · development endpoints
+
+Use the rigid common machine above. Include a straight, traction-limited
+approach and a stationary manipulation phase. Require the base at the
+first grasp within 15 mm and 2° of the work pose. All objects start
+supported, empty hands at least 60 mm from the intended contact.
+For movable articles require ≥40 mm rise, opposing pad contact for
+at least 90% of the scored carry, ≤8 mm grip drift in the grasp frame,
+no unsupported rise achieved by impact, and no other hand furniture
+contact. Score a 30° or larger commanded change in heading on dishes
+to within 10°. Require setdown within 25 mm, final tilt ≤12°, final
+speed ≤50 mm/s and hand withdrawal by 60 mm or more from release
+with no pad contact in the last 0.3 s. Require clear shelf, basin or
+basket extraction. A handoff requires simultaneous opposition before
+donor release and a receiver-only carry. The bin needs both arms
+throughout transfer. Keep the edges of all furniture active.
+
+On the drawer require ≥120 mm open travel and on a cupboard ≥24°
+opening retained after release. Require paired grasp and ≤8 mm
+drift through at least 90% of the pull. For a free scrubber require
+pickup, deliberate motion on the work surface for ≥120 mm under
+2–18 N normal contact, then return and empty retreat. Flag peaks over
+30 N during scrubbing. Interpret loaded contact as an operation
+proxy. Use the separate full prior vacuum/Swiffer sequences as
+controls and retest the common machine on household implements.
+These are development thresholds for the present objects and clearances.
+Retain whole-body failures even if the object reaches its target.
+A floor reach upper bound includes a fully open slide and all tip
+corners. Keep comparisons to cloth dynamic trials separate.
+
+In `homepilot` use one nominal case for each of 14 rigid actions.
+Use friction between the article and worktop independently of jaw
+friction. Set the acquisition window to the last 120 ms of closing
+and score at least 90% opposed samples. Limit movement before closing
+to 8 mm. Require at least 50 ms above 40 mm with opposition and no
+support and 250 ms of the final 300 ms with support. Use 3D position
+error. For exchange require opposition in both hands during 90% of the
+last 150 ms before donor opening. Record stage data every 250 ms,
+aggregate contacts every 5 ms and drive dynamics every 250 µs.
+A single development case per action cannot estimate reliability.

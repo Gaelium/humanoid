@@ -1,0 +1,1083 @@
+{
+  "common": {},
+  "cases": [
+    {
+      "design": "packed155",
+      "dt": 0.00025,
+      "both": true,
+      "bridge": 0.12,
+      "build_mass": "guard",
+      "shoe": "stepped",
+      "cutback": 0.014,
+      "strip_span": 0.064,
+      "jaw_drive": "series",
+      "remote_yaw": true,
+      "palm_relief": true,
+      "series": {
+        "plant": "m1",
+        "spring": "early",
+        "force": 31.5,
+        "opening": 0.021,
+        "speed": 0.015
+      },
+      "center_guides": {
+        "b": {
+          "dead": 0.002,
+          "drag": 8.0,
+          "helper": 24000.0,
+          "loss": 0.08,
+          "spring": 680.0,
+          "stroke": 0.003
+        }
+      },
+      "wrist_check": true,
+      "wrist_plant": {
+        "gears": "three",
+        "losses": true,
+        "model": "m1"
+      },
+      "wrist_audit": true,
+      "wrist_clock": {
+        "feedback": "counts",
+        "period": 0.005,
+        "wire": "three"
+      },
+      "instrument": true,
+      "depth_check": true,
+      "linked": true,
+      "model": "home",
+      "task": "cup",
+      "mode": "M",
+      "seed": 71203,
+      "room": {
+        "item": "cup",
+        "dims": [
+          0.069,
+          0.069,
+          0.113,
+          0.145
+        ],
+        "x": 0.528,
+        "y": 0.163,
+        "z": 0.783,
+        "yaw": 0.14,
+        "mu": 0.63,
+        "drive": 0.31,
+        "front": 0.333,
+        "wall": 1.005,
+        "aisle": 1.78,
+        "clutter": 0,
+        "lip": 0.078,
+        "headroom": 0.273,
+        "pull": 0.37,
+        "tire": 0.68,
+        "floor_mu": 0.36,
+        "room_id": "studio",
+        "item_id": "reference",
+        "material": "dry"
+      },
+      "start_label": "Empty hands  /  ordinary supports  /  simulated home"
+    },
+    {
+      "design": "packed155",
+      "dt": 0.00025,
+      "both": true,
+      "bridge": 0.12,
+      "build_mass": "guard",
+      "shoe": "stepped",
+      "cutback": 0.014,
+      "strip_span": 0.064,
+      "jaw_drive": "series",
+      "remote_yaw": true,
+      "palm_relief": true,
+      "series": {
+        "plant": "m1",
+        "spring": "early",
+        "force": 31.5,
+        "opening": 0.021,
+        "speed": 0.015
+      },
+      "center_guides": {
+        "b": {
+          "dead": 0.002,
+          "drag": 8.0,
+          "helper": 24000.0,
+          "loss": 0.08,
+          "spring": 680.0,
+          "stroke": 0.003
+        }
+      },
+      "wrist_check": true,
+      "wrist_plant": {
+        "gears": "three",
+        "losses": true,
+        "model": "m1"
+      },
+      "wrist_audit": true,
+      "wrist_clock": {
+        "feedback": "counts",
+        "period": 0.005,
+        "wire": "three"
+      },
+      "instrument": true,
+      "depth_check": true,
+      "linked": true,
+      "model": "home",
+      "task": "mug",
+      "mode": "M",
+      "seed": 71203,
+      "room": {
+        "item": "mug",
+        "dims": [
+          0.077,
+          0.077,
+          0.095,
+          0.265
+        ],
+        "x": 0.528,
+        "y": 0.163,
+        "z": 0.783,
+        "yaw": 0.14,
+        "mu": 0.63,
+        "drive": 0.31,
+        "front": 0.333,
+        "wall": 1.005,
+        "aisle": 1.78,
+        "clutter": 0,
+        "lip": 0.078,
+        "headroom": 0.273,
+        "pull": 0.37,
+        "tire": 0.68,
+        "floor_mu": 0.36,
+        "room_id": "studio",
+        "item_id": "reference",
+        "material": "dry"
+      },
+      "start_label": "Empty hands  /  ordinary supports  /  simulated home"
+    },
+    {
+      "design": "packed155",
+      "dt": 0.00025,
+      "both": true,
+      "bridge": 0.12,
+      "build_mass": "guard",
+      "shoe": "stepped",
+      "cutback": 0.014,
+      "strip_span": 0.064,
+      "jaw_drive": "series",
+      "remote_yaw": true,
+      "palm_relief": true,
+      "series": {
+        "plant": "m1",
+        "spring": "early",
+        "force": 31.5,
+        "opening": 0.021,
+        "speed": 0.015
+      },
+      "center_guides": {
+        "b": {
+          "dead": 0.002,
+          "drag": 8.0,
+          "helper": 24000.0,
+          "loss": 0.08,
+          "spring": 680.0,
+          "stroke": 0.003
+        }
+      },
+      "wrist_check": true,
+      "wrist_plant": {
+        "gears": "three",
+        "losses": true,
+        "model": "m1"
+      },
+      "wrist_audit": true,
+      "wrist_clock": {
+        "feedback": "counts",
+        "period": 0.005,
+        "wire": "three"
+      },
+      "instrument": true,
+      "depth_check": true,
+      "linked": true,
+      "model": "home",
+      "task": "bowl",
+      "mode": "M",
+      "seed": 71203,
+      "room": {
+        "item": "bowl",
+        "dims": [
+          0.174,
+          0.174,
+          0.066,
+          0.32
+        ],
+        "x": 0.528,
+        "y": 0.163,
+        "z": 0.783,
+        "yaw": 0.0,
+        "mu": 0.63,
+        "drive": 0.31,
+        "front": 0.333,
+        "wall": 1.005,
+        "aisle": 1.78,
+        "clutter": 0,
+        "lip": 0.078,
+        "headroom": 0.273,
+        "pull": 0.37,
+        "tire": 0.68,
+        "floor_mu": 0.36,
+        "room_id": "studio",
+        "item_id": "reference",
+        "material": "dry"
+      },
+      "start_label": "Empty hands  /  ordinary supports  /  simulated home"
+    },
+    {
+      "design": "packed155",
+      "dt": 0.00025,
+      "both": true,
+      "bridge": 0.12,
+      "build_mass": "guard",
+      "shoe": "stepped",
+      "cutback": 0.014,
+      "strip_span": 0.064,
+      "jaw_drive": "series",
+      "remote_yaw": true,
+      "palm_relief": true,
+      "series": {
+        "plant": "m1",
+        "spring": "early",
+        "force": 31.5,
+        "opening": 0.021,
+        "speed": 0.015
+      },
+      "center_guides": {
+        "b": {
+          "dead": 0.002,
+          "drag": 8.0,
+          "helper": 24000.0,
+          "loss": 0.08,
+          "spring": 680.0,
+          "stroke": 0.003
+        }
+      },
+      "wrist_check": true,
+      "wrist_plant": {
+        "gears": "three",
+        "losses": true,
+        "model": "m1"
+      },
+      "wrist_audit": true,
+      "wrist_clock": {
+        "feedback": "counts",
+        "period": 0.005,
+        "wire": "three"
+      },
+      "instrument": true,
+      "depth_check": true,
+      "linked": true,
+      "model": "home",
+      "task": "plate",
+      "mode": "M",
+      "seed": 71203,
+      "room": {
+        "item": "plate",
+        "dims": [
+          0.21,
+          0.21,
+          0.025,
+          0.38
+        ],
+        "x": 0.528,
+        "y": 0.163,
+        "z": 0.783,
+        "yaw": 0.0,
+        "mu": 0.63,
+        "drive": 0.31,
+        "front": 0.333,
+        "wall": 1.005,
+        "aisle": 1.78,
+        "clutter": 0,
+        "lip": 0.078,
+        "headroom": 0.273,
+        "pull": 0.37,
+        "tire": 0.68,
+        "floor_mu": 0.36,
+        "room_id": "studio",
+        "item_id": "reference",
+        "material": "dry"
+      },
+      "start_label": "Empty hands  /  ordinary supports  /  simulated home"
+    },
+    {
+      "design": "packed155",
+      "dt": 0.00025,
+      "both": true,
+      "bridge": 0.12,
+      "build_mass": "guard",
+      "shoe": "stepped",
+      "cutback": 0.014,
+      "strip_span": 0.064,
+      "jaw_drive": "series",
+      "remote_yaw": true,
+      "palm_relief": true,
+      "series": {
+        "plant": "m1",
+        "spring": "early",
+        "force": 31.5,
+        "opening": 0.021,
+        "speed": 0.015
+      },
+      "center_guides": {
+        "b": {
+          "dead": 0.002,
+          "drag": 8.0,
+          "helper": 24000.0,
+          "loss": 0.08,
+          "spring": 680.0,
+          "stroke": 0.003
+        }
+      },
+      "wrist_check": true,
+      "wrist_plant": {
+        "gears": "three",
+        "losses": true,
+        "model": "m1"
+      },
+      "wrist_audit": true,
+      "wrist_clock": {
+        "feedback": "counts",
+        "period": 0.005,
+        "wire": "three"
+      },
+      "instrument": true,
+      "depth_check": true,
+      "linked": true,
+      "model": "home",
+      "task": "spoon",
+      "mode": "M",
+      "seed": 71203,
+      "room": {
+        "item": "spoon",
+        "dims": [
+          0.175,
+          0.021,
+          0.005,
+          0.04
+        ],
+        "x": 0.528,
+        "y": 0.163,
+        "z": 0.783,
+        "yaw": 0.0,
+        "mu": 0.63,
+        "drive": 0.31,
+        "front": 0.333,
+        "wall": 1.005,
+        "aisle": 1.78,
+        "clutter": 0,
+        "lip": 0.078,
+        "headroom": 0.273,
+        "pull": 0.37,
+        "tire": 0.68,
+        "floor_mu": 0.36,
+        "room_id": "studio",
+        "item_id": "reference",
+        "material": "dry"
+      },
+      "start_label": "Empty hands  /  ordinary supports  /  simulated home"
+    },
+    {
+      "design": "packed155",
+      "dt": 0.00025,
+      "both": true,
+      "bridge": 0.12,
+      "build_mass": "guard",
+      "shoe": "stepped",
+      "cutback": 0.014,
+      "strip_span": 0.064,
+      "jaw_drive": "series",
+      "remote_yaw": true,
+      "palm_relief": true,
+      "series": {
+        "plant": "m1",
+        "spring": "early",
+        "force": 31.5,
+        "opening": 0.021,
+        "speed": 0.015
+      },
+      "center_guides": {
+        "b": {
+          "dead": 0.002,
+          "drag": 8.0,
+          "helper": 24000.0,
+          "loss": 0.08,
+          "spring": 680.0,
+          "stroke": 0.003
+        }
+      },
+      "wrist_check": true,
+      "wrist_plant": {
+        "gears": "three",
+        "losses": true,
+        "model": "m1"
+      },
+      "wrist_audit": true,
+      "wrist_clock": {
+        "feedback": "counts",
+        "period": 0.005,
+        "wire": "three"
+      },
+      "instrument": true,
+      "depth_check": true,
+      "linked": true,
+      "model": "home",
+      "task": "block",
+      "mode": "M",
+      "seed": 71203,
+      "room": {
+        "item": "block",
+        "dims": [
+          0.043,
+          0.034,
+          0.052,
+          0.07
+        ],
+        "x": 0.528,
+        "y": 0.163,
+        "z": 0.783,
+        "yaw": 0.14,
+        "mu": 0.63,
+        "drive": 0.31,
+        "front": 0.333,
+        "wall": 1.005,
+        "aisle": 1.78,
+        "clutter": 0,
+        "lip": 0.078,
+        "headroom": 0.273,
+        "pull": 0.37,
+        "tire": 0.68,
+        "floor_mu": 0.36,
+        "room_id": "studio",
+        "item_id": "reference",
+        "material": "dry"
+      },
+      "start_label": "Empty hands  /  ordinary supports  /  simulated home"
+    },
+    {
+      "design": "packed155",
+      "dt": 0.00025,
+      "both": true,
+      "bridge": 0.12,
+      "build_mass": "guard",
+      "shoe": "stepped",
+      "cutback": 0.014,
+      "strip_span": 0.064,
+      "jaw_drive": "series",
+      "remote_yaw": true,
+      "palm_relief": true,
+      "series": {
+        "plant": "m1",
+        "spring": "early",
+        "force": 31.5,
+        "opening": 0.021,
+        "speed": 0.015
+      },
+      "center_guides": {
+        "b": {
+          "dead": 0.002,
+          "drag": 8.0,
+          "helper": 24000.0,
+          "loss": 0.08,
+          "spring": 680.0,
+          "stroke": 0.003
+        }
+      },
+      "wrist_check": true,
+      "wrist_plant": {
+        "gears": "three",
+        "losses": true,
+        "model": "m1"
+      },
+      "wrist_audit": true,
+      "wrist_clock": {
+        "feedback": "counts",
+        "period": 0.005,
+        "wire": "three"
+      },
+      "instrument": true,
+      "depth_check": true,
+      "linked": true,
+      "model": "home",
+      "task": "scrubber",
+      "mode": "M",
+      "seed": 71203,
+      "room": {
+        "item": "scrubber",
+        "dims": [
+          0.085,
+          0.053,
+          0.042,
+          0.048
+        ],
+        "x": 0.528,
+        "y": 0.163,
+        "z": 0.783,
+        "yaw": 0.0,
+        "mu": 0.63,
+        "drive": 0.31,
+        "front": 0.333,
+        "wall": 1.005,
+        "aisle": 1.78,
+        "clutter": 0,
+        "lip": 0.078,
+        "headroom": 0.273,
+        "pull": 0.37,
+        "tire": 0.68,
+        "floor_mu": 0.36,
+        "room_id": "studio",
+        "item_id": "reference",
+        "material": "dry"
+      },
+      "start_label": "Empty hands  /  ordinary supports  /  simulated home"
+    },
+    {
+      "design": "packed155",
+      "dt": 0.00025,
+      "both": true,
+      "bridge": 0.12,
+      "build_mass": "guard",
+      "shoe": "stepped",
+      "cutback": 0.014,
+      "strip_span": 0.064,
+      "jaw_drive": "series",
+      "remote_yaw": true,
+      "palm_relief": true,
+      "series": {
+        "plant": "m1",
+        "spring": "early",
+        "force": 31.5,
+        "opening": 0.021,
+        "speed": 0.015
+      },
+      "center_guides": {
+        "b": {
+          "dead": 0.002,
+          "drag": 8.0,
+          "helper": 24000.0,
+          "loss": 0.08,
+          "spring": 680.0,
+          "stroke": 0.003
+        }
+      },
+      "wrist_check": true,
+      "wrist_plant": {
+        "gears": "three",
+        "losses": true,
+        "model": "m1"
+      },
+      "wrist_audit": true,
+      "wrist_clock": {
+        "feedback": "counts",
+        "period": 0.005,
+        "wire": "three"
+      },
+      "instrument": true,
+      "depth_check": true,
+      "linked": true,
+      "model": "home",
+      "task": "drawer",
+      "mode": "M",
+      "seed": 71203,
+      "room": {
+        "item": "drawer",
+        "dims": [
+          0.026,
+          0.128,
+          0.026,
+          1.8
+        ],
+        "x": 0.592,
+        "y": 0.145,
+        "z": 0.846,
+        "yaw": 0.0,
+        "mu": 0.63,
+        "drive": 0.31,
+        "front": 0.333,
+        "wall": 1.005,
+        "aisle": 1.78,
+        "clutter": 0,
+        "lip": 0.078,
+        "headroom": 0.273,
+        "pull": 3.2,
+        "tire": 0.68,
+        "floor_mu": 0.36,
+        "room_id": "studio",
+        "item_id": "reference",
+        "material": "dry"
+      },
+      "start_label": "Empty hands  /  ordinary supports  /  simulated home"
+    },
+    {
+      "design": "packed155",
+      "dt": 0.00025,
+      "both": true,
+      "bridge": 0.12,
+      "build_mass": "guard",
+      "shoe": "stepped",
+      "cutback": 0.014,
+      "strip_span": 0.064,
+      "jaw_drive": "series",
+      "remote_yaw": true,
+      "palm_relief": true,
+      "series": {
+        "plant": "m1",
+        "spring": "early",
+        "force": 31.5,
+        "opening": 0.021,
+        "speed": 0.015
+      },
+      "center_guides": {
+        "b": {
+          "dead": 0.002,
+          "drag": 8.0,
+          "helper": 24000.0,
+          "loss": 0.08,
+          "spring": 680.0,
+          "stroke": 0.003
+        }
+      },
+      "wrist_check": true,
+      "wrist_plant": {
+        "gears": "three",
+        "losses": true,
+        "model": "m1"
+      },
+      "wrist_audit": true,
+      "wrist_clock": {
+        "feedback": "counts",
+        "period": 0.005,
+        "wire": "three"
+      },
+      "instrument": true,
+      "depth_check": true,
+      "linked": true,
+      "model": "home",
+      "task": "cupboard",
+      "mode": "M",
+      "seed": 71203,
+      "room": {
+        "item": "cupboard",
+        "dims": [
+          0.025,
+          0.025,
+          0.13,
+          2.4
+        ],
+        "x": 0.592,
+        "y": 0.145,
+        "z": 0.846,
+        "yaw": 0.0,
+        "mu": 0.63,
+        "drive": 0.31,
+        "front": 0.333,
+        "wall": 1.005,
+        "aisle": 1.78,
+        "clutter": 0,
+        "lip": 0.078,
+        "headroom": 0.273,
+        "pull": 0.37,
+        "tire": 0.68,
+        "floor_mu": 0.36,
+        "room_id": "studio",
+        "item_id": "reference",
+        "material": "dry"
+      },
+      "start_label": "Empty hands  /  ordinary supports  /  simulated home"
+    },
+    {
+      "design": "packed155",
+      "dt": 0.00025,
+      "both": true,
+      "bridge": 0.12,
+      "build_mass": "guard",
+      "shoe": "stepped",
+      "cutback": 0.014,
+      "strip_span": 0.064,
+      "jaw_drive": "series",
+      "remote_yaw": true,
+      "palm_relief": true,
+      "series": {
+        "plant": "m1",
+        "spring": "early",
+        "force": 31.5,
+        "opening": 0.021,
+        "speed": 0.015
+      },
+      "center_guides": {
+        "b": {
+          "dead": 0.002,
+          "drag": 8.0,
+          "helper": 24000.0,
+          "loss": 0.08,
+          "spring": 680.0,
+          "stroke": 0.003
+        }
+      },
+      "wrist_check": true,
+      "wrist_plant": {
+        "gears": "three",
+        "losses": true,
+        "model": "m1"
+      },
+      "wrist_audit": true,
+      "wrist_clock": {
+        "feedback": "counts",
+        "period": 0.005,
+        "wire": "three"
+      },
+      "instrument": true,
+      "depth_check": true,
+      "linked": true,
+      "model": "home",
+      "task": "shelf",
+      "mode": "M",
+      "seed": 71203,
+      "room": {
+        "item": "shelf",
+        "dims": [
+          0.063,
+          0.063,
+          0.148,
+          0.22
+        ],
+        "x": 0.606,
+        "y": 0.163,
+        "z": 1.04,
+        "yaw": 0.0,
+        "mu": 0.63,
+        "drive": 0.31,
+        "front": 0.333,
+        "wall": 1.005,
+        "aisle": 1.78,
+        "clutter": 0,
+        "lip": 0.078,
+        "headroom": 0.273,
+        "pull": 0.37,
+        "tire": 0.68,
+        "floor_mu": 0.36,
+        "room_id": "studio",
+        "item_id": "reference",
+        "material": "dry"
+      },
+      "start_label": "Empty hands  /  ordinary supports  /  simulated home"
+    },
+    {
+      "design": "packed155",
+      "dt": 0.00025,
+      "both": true,
+      "bridge": 0.12,
+      "build_mass": "guard",
+      "shoe": "stepped",
+      "cutback": 0.014,
+      "strip_span": 0.064,
+      "jaw_drive": "series",
+      "remote_yaw": true,
+      "palm_relief": true,
+      "series": {
+        "plant": "m1",
+        "spring": "early",
+        "force": 31.5,
+        "opening": 0.021,
+        "speed": 0.015
+      },
+      "center_guides": {
+        "b": {
+          "dead": 0.002,
+          "drag": 8.0,
+          "helper": 24000.0,
+          "loss": 0.08,
+          "spring": 680.0,
+          "stroke": 0.003
+        }
+      },
+      "wrist_check": true,
+      "wrist_plant": {
+        "gears": "three",
+        "losses": true,
+        "model": "m1"
+      },
+      "wrist_audit": true,
+      "wrist_clock": {
+        "feedback": "counts",
+        "period": 0.005,
+        "wire": "three"
+      },
+      "instrument": true,
+      "depth_check": true,
+      "linked": true,
+      "model": "home",
+      "task": "handoff",
+      "mode": "M",
+      "seed": 71203,
+      "room": {
+        "item": "handoff",
+        "dims": [
+          0.062,
+          0.052,
+          0.268,
+          0.235
+        ],
+        "x": 0.528,
+        "y": 0.163,
+        "z": 0.783,
+        "yaw": 0.0,
+        "mu": 0.63,
+        "drive": 0.31,
+        "front": 0.333,
+        "wall": 1.005,
+        "aisle": 1.78,
+        "clutter": 0,
+        "lip": 0.078,
+        "headroom": 0.273,
+        "pull": 0.37,
+        "tire": 0.68,
+        "floor_mu": 0.36,
+        "room_id": "studio",
+        "item_id": "reference",
+        "material": "dry"
+      },
+      "start_label": "Empty hands  /  ordinary supports  /  simulated home"
+    },
+    {
+      "design": "packed155",
+      "dt": 0.00025,
+      "both": true,
+      "bridge": 0.12,
+      "build_mass": "guard",
+      "shoe": "stepped",
+      "cutback": 0.014,
+      "strip_span": 0.064,
+      "jaw_drive": "series",
+      "remote_yaw": true,
+      "palm_relief": true,
+      "series": {
+        "plant": "m1",
+        "spring": "early",
+        "force": 31.5,
+        "opening": 0.021,
+        "speed": 0.015
+      },
+      "center_guides": {
+        "b": {
+          "dead": 0.002,
+          "drag": 8.0,
+          "helper": 24000.0,
+          "loss": 0.08,
+          "spring": 680.0,
+          "stroke": 0.003
+        }
+      },
+      "wrist_check": true,
+      "wrist_plant": {
+        "gears": "three",
+        "losses": true,
+        "model": "m1"
+      },
+      "wrist_audit": true,
+      "wrist_clock": {
+        "feedback": "counts",
+        "period": 0.005,
+        "wire": "three"
+      },
+      "instrument": true,
+      "depth_check": true,
+      "linked": true,
+      "model": "home",
+      "task": "bin",
+      "mode": "M",
+      "seed": 71203,
+      "room": {
+        "item": "bin",
+        "dims": [
+          0.166,
+          0.326,
+          0.092,
+          0.415
+        ],
+        "x": 0.528,
+        "y": 0.0,
+        "z": 0.783,
+        "yaw": 0.0,
+        "mu": 0.63,
+        "drive": 0.31,
+        "front": 0.333,
+        "wall": 1.005,
+        "aisle": 1.78,
+        "clutter": 0,
+        "lip": 0.078,
+        "headroom": 0.273,
+        "pull": 0.37,
+        "tire": 0.68,
+        "floor_mu": 0.36,
+        "room_id": "studio",
+        "item_id": "reference",
+        "material": "dry"
+      },
+      "start_label": "Empty hands  /  ordinary supports  /  simulated home"
+    },
+    {
+      "design": "packed155",
+      "dt": 0.00025,
+      "both": true,
+      "bridge": 0.12,
+      "build_mass": "guard",
+      "shoe": "stepped",
+      "cutback": 0.014,
+      "strip_span": 0.064,
+      "jaw_drive": "series",
+      "remote_yaw": true,
+      "palm_relief": true,
+      "series": {
+        "plant": "m1",
+        "spring": "early",
+        "force": 31.5,
+        "opening": 0.021,
+        "speed": 0.015
+      },
+      "center_guides": {
+        "b": {
+          "dead": 0.002,
+          "drag": 8.0,
+          "helper": 24000.0,
+          "loss": 0.08,
+          "spring": 680.0,
+          "stroke": 0.003
+        }
+      },
+      "wrist_check": true,
+      "wrist_plant": {
+        "gears": "three",
+        "losses": true,
+        "model": "m1"
+      },
+      "wrist_audit": true,
+      "wrist_clock": {
+        "feedback": "counts",
+        "period": 0.005,
+        "wire": "three"
+      },
+      "instrument": true,
+      "depth_check": true,
+      "linked": true,
+      "model": "home",
+      "task": "sink",
+      "mode": "M",
+      "seed": 71203,
+      "room": {
+        "item": "sink",
+        "dims": [
+          0.068,
+          0.068,
+          0.1,
+          0.13
+        ],
+        "x": 0.542,
+        "y": 0.163,
+        "z": 0.733,
+        "yaw": 0.0,
+        "mu": 0.63,
+        "drive": 0.31,
+        "front": 0.333,
+        "wall": 1.005,
+        "aisle": 1.78,
+        "clutter": 0,
+        "lip": 0.145,
+        "headroom": 0.273,
+        "pull": 0.37,
+        "tire": 0.68,
+        "floor_mu": 0.36,
+        "room_id": "studio",
+        "item_id": "reference",
+        "material": "dry"
+      },
+      "start_label": "Empty hands  /  ordinary supports  /  simulated home"
+    },
+    {
+      "design": "packed155",
+      "dt": 0.00025,
+      "both": true,
+      "bridge": 0.12,
+      "build_mass": "guard",
+      "shoe": "stepped",
+      "cutback": 0.014,
+      "strip_span": 0.064,
+      "jaw_drive": "series",
+      "remote_yaw": true,
+      "palm_relief": true,
+      "series": {
+        "plant": "m1",
+        "spring": "early",
+        "force": 31.5,
+        "opening": 0.021,
+        "speed": 0.015
+      },
+      "center_guides": {
+        "b": {
+          "dead": 0.002,
+          "drag": 8.0,
+          "helper": 24000.0,
+          "loss": 0.08,
+          "spring": 680.0,
+          "stroke": 0.003
+        }
+      },
+      "wrist_check": true,
+      "wrist_plant": {
+        "gears": "three",
+        "losses": true,
+        "model": "m1"
+      },
+      "wrist_audit": true,
+      "wrist_clock": {
+        "feedback": "counts",
+        "period": 0.005,
+        "wire": "three"
+      },
+      "instrument": true,
+      "depth_check": true,
+      "linked": true,
+      "model": "home",
+      "task": "rack",
+      "mode": "M",
+      "seed": 71203,
+      "room": {
+        "item": "rack",
+        "dims": [
+          0.064,
+          0.064,
+          0.109,
+          0.165
+        ],
+        "x": 0.542,
+        "y": 0.163,
+        "z": 0.697,
+        "yaw": 0.0,
+        "mu": 0.63,
+        "drive": 0.31,
+        "front": 0.333,
+        "wall": 1.005,
+        "aisle": 1.78,
+        "clutter": 0,
+        "lip": 0.078,
+        "headroom": 0.273,
+        "pull": 0.37,
+        "tire": 0.68,
+        "floor_mu": 0.36,
+        "room_id": "studio",
+        "item_id": "reference",
+        "material": "dry"
+      },
+      "start_label": "Empty hands  /  ordinary supports  /  simulated home"
+    }
+  ]
+}

@@ -1,0 +1,245 @@
+"""Run whole-machine household programs with passive loads and external scoring."""
+from math import acos,atan2,cos,degrees,sin
+
+import mujoco as mj
+import numpy as np
+
+from . import home_motion as motion,home_room,instruments
+from .home_layout import DISHES,FURNITURE
+from .ledger import digest
+from .monitor import Monitor
+from .wrist_load import on_path
+
+
+def angle(error):
+    return abs(degrees(atan2(sin(error),cos(error))))
+
+
+def norm(x):
+    return np.linalg.norm(x)
+
+
+def state_hash(v):
+    return digest(np.concatenate(([v.time],v.qpos,v.qvel,v.act)).astype("<f8").tobytes())
+
+
+class Task:
+    """Read-only scorer. Position errors refer to body origins, drift to the moving item."""
+    def __init__(self,mon,d,plan,body="article",prefix="",start=0.):
+        self.mon,self.d,self.plan,self.start=mon,d,plan,start
+        self.k=d["item"]
+        self.m,self.v=m,v=mon.m,mon.v
+        self.item=v.body(body)
+        self.furniture=self.k in FURNITURE
+        self.object=set(map(int,np.flatnonzero(m.geom_bodyid==m.body(body).id)))
+        self.handle={m.geom(prefix+"bar").id} if self.furniture else self.object
+        self.support={i for i in range(m.ngeom) if m.geom(i).name in
+                      {prefix+s for s in ("surface","draining_board","basin")}}
+        self.allowed={(i,j) for i in mon.pad for j in self.handle}
+        self.pad=[{m.geom(tag+s+"pad").id for s in "lr"} for tag in "ab"]
+        self.tcp=[v.site(t+"tcp").xpos for t in "ab"]
+        self.offset=d["drive"]
+        self.origin=self.item.xpos.copy()
+        self.goal,self.turn=motion.destination(d)
+        self.goal[0]+=self.offset
+        self.joint=v.joint(prefix+"opening" if self.furniture else prefix+"object")
+        self.first_arm="ab" if self.k=="bin" else "a"
+        self.last_arm="b" if self.k=="handoff" else self.first_arm
+        self.grip=plan.path.t[plan.names.index("Grip")]
+        self.take=plan.path.t[plan.names.index("Grip")+1]
+        self.release=plan.path.t[plan.names.index("Release")]
+        self.share=plan.path.t[plan.names.index("Yield")] if "Yield" in plan.names else None
+        self.dock=self.dock_angle=self.slip=self.lift=self.tilt=0.
+        self.docked=False
+        self.travel=self.overlap=self.acquire=self.clear_time=self.peak=self.carry=self.good=0.
+        self.terminal_free=True
+        self.frame={}
+        self.retreat={}
+        self.first_loss=None
+        self.trace=[]
+        self.stop=plan.duration
+        self.wrench=np.zeros(6)
+        self.final_contact=0.
+        self.max_pre=0.
+        self.prev_wipe=None
+        self.failures={}
+
+    def contacts(self,pairs):
+        pads=set()
+        force=0.
+        for j,(a,g) in enumerate(pairs):
+            if a in self.mon.pad and g in self.handle:
+                pads.add(a)
+            if ((a in self.object and g in self.support) or
+                (g in self.object and a in self.support)):
+                mj.mj_contactForce(self.m,self.v,j,self.wrench)
+                force+=max(0.,self.wrench[0])
+        return pads,force
+
+    def sample(self,t,dt,phase,closed,pairs):
+        pads,load=self.contacts(pairs)
+        held="".join(tag for tag,ids in zip("ab",self.pad,strict=True) if ids<=pads)
+        loc=self.item.xpos
+        orient=self.item.xmat.reshape(3,3)
+        tilt=degrees(acos(np.clip(orient[2,2],-1.,1.)))
+        self.tilt=max(self.tilt,tilt)
+        height=loc[2]-self.origin[2]
+        self.lift=max(self.lift,height)
+        if t<self.grip:
+            self.max_pre=max(self.max_pre,norm(loc-self.origin))
+        elif not self.docked:
+            base=self.v.body("base")
+            self.dock=norm(base.xpos[:2]-[self.offset,0.])
+            self.dock_angle=angle(atan2(base.xmat[3],base.xmat[0]))
+            self.docked=True
+        if self.take-.12001<=t<self.take-1e-6 and all(s in held for s in self.first_arm):
+            self.acquire+=dt
+        if self.share is not None and self.share-.15-1e-6<=t<self.share-1e-6 and held=="ab":
+            self.overlap+=dt
+        drift=0.
+        if self.take-1e-6<=t<self.release-1e-6:
+            need=closed if phase!="Share" else "a"
+            if not need:
+                raise ValueError("Unscored carry")
+            engaged=all(s in held for s in need)
+            self.good+=dt*engaged
+            self.carry+=dt
+            if not engaged and self.first_loss is None:
+                self.first_loss=(round(t,5),phase,held)
+            for s in need:
+                here=(self.tcp["ab".index(s)]-loc)@orient
+                drift=max(drift,norm(here-self.frame.setdefault(s,here)))
+            self.slip=max(self.slip,drift)
+            if engaged and height>=.04 and not load:
+                self.clear_time+=dt
+            if phase=="Wipe":
+                self.peak=max(self.peak,load)
+                if engaged and 2.<=load<=18.:
+                    if self.prev_wipe is not None:
+                        self.travel+=abs(loc[0]-self.prev_wipe)
+                    self.prev_wipe=loc[0]
+                else:
+                    self.prev_wipe=None
+        if phase=="Release" and not self.retreat:
+            for tag in self.last_arm:
+                self.retreat[tag]=self.tcp["ab".index(tag)].copy()
+        if t>=self.stop-.30001:
+            self.terminal_free&=not bool(pads)
+            if load>.05:
+                self.final_contact+=dt
+        if t+1e-7>=len(self.trace)*.25:
+            self.trace.append([round(t,3),phase,held,*np.round(1000*loc,2),
+                               round(1000*drift,2),round(load,2)])
+        return dict(lift_mm=height*1e3,drift_mm=drift*1e3,load_N=load,opening=self.opening(),
+                    wrist_Nm=max(norm(x) for x in self.mon.moments),tip_mm=self.mon.margin*1e3)
+
+    def opening(self):
+        if not self.furniture:
+            return 0.
+        q=self.joint.qpos[0]
+        return q*1e3 if self.k=="drawer" else degrees(q)
+
+    def result(self):
+        k=self.k
+        loc=self.item.xpos
+        rot=self.item.xmat
+        yaw=angle(atan2(rot[3],rot[0])-self.d["yaw"]-self.turn)
+        tilt=degrees(acos(np.clip(rot[8],-1.,1.)))
+        error=norm(loc-self.goal)
+        speed=norm(self.joint.qvel[:3])
+        retreat=min((norm(self.tcp["ab".index(s)]-x) for s,x in self.retreat.items()),default=0.)
+        fraction=self.good/max(.001,self.carry)
+        def gate(name,passed,at=None):
+            if not passed:
+                self.failures[name]=round(self.start+(self.stop if at is None else at),5)
+        gate("park",self.docked and self.dock<=.015 and self.dock_angle<=2.,self.grip)
+        gate("disturb",self.max_pre<=.008,self.grip)
+        gate("acquire",self.acquire>=.108-1e-6,self.take)
+        gate("pair",fraction>=.90,self.release)
+        gate("slip",self.slip<=.008,self.release)
+        if self.furniture:
+            gate("open",self.opening()>=(120. if k=="drawer" else 24.))
+        else:
+            gate("lift",self.clear_time>=.05-1e-6,self.release)
+            if k=="handoff":
+                gate("shared",self.overlap>=.135-1e-6,self.share)
+            if k=="scrubber":
+                gate("work",self.travel>=.12 and self.peak<=30.,self.release)
+            if k in DISHES:
+                gate("reorient",yaw<=10.)
+            gate("place",error<=.025)
+            gate("stable",tilt<=12. and speed<=.05 and self.final_contact>=.25-1e-6)
+        gate("release",self.terminal_free and retreat>=.06)
+        return dict(dock_mm=self.dock*1e3,dock_deg=self.dock_angle,prior_mm=self.max_pre*1e3,
+                    acquired_ms=self.acquire*1e3,carry_fraction=fraction,carry_s=self.carry,
+                    full_grasp_s=self.good,first_loss=self.first_loss,overlap_ms=self.overlap*1e3,
+                    rise_mm=self.lift*1e3,clear_s=self.clear_time,drift_mm=self.slip*1e3,
+                    open_result=self.opening(),stroke_mm=self.travel*1e3,peak_scrub_N=self.peak,
+                    tilt_deg=tilt,peak_tilt_deg=self.tilt,heading_deg=yaw,end_mm=1e3*error,
+                    xyz_mm=1e3*loc,speed_m_s=speed,supported_s=self.final_contact,
+                    free=self.terminal_free,retreat_mm=retreat*1e3,trace=self.trace)
+
+
+def film(capture,task,t,values,phase):
+    from .film import camera
+    d=task.d
+    focus=task.item.xpos.copy()
+    focus[2]+=0. if task.furniture else .46*d["dims"][2]
+    near=task.k in ("sink","rack","bin","handoff")
+    cams=[camera((d["drive"]*.65+.295,0.,.735),2.28,58,-19),
+          camera(focus,.69 if near else .475,49,-34 if task.k!="shelf" else -10)]
+    first=("Lift","lift_mm","mm",None)
+    if task.furniture:
+        first=("Opening","opening","mm" if task.k=="drawer" else "deg",None)
+    capture.frame(task.m,task.v,t,values,cams,[first,("Grip drift","drift_mm","mm",8),
+                  ("Wrist load","wrist_Nm","Nm",None),("Tip margin","tip_mm","mm",None)],phase)
+
+
+def solve(c,row,capture=None):
+    if c["mode"] not in ("M","E"):
+        raise ValueError("Home reference programs require a known scene")
+    b,m,v,xml,plan=home_room.build(c)
+    row["assets_sha256"]=digest(xml.encode())
+    if not plan.check["feasible"]:
+        row.update(outcome="fail",metrics={"program":plan.check},events=["reference"],
+                   event_s={"reference":0.},cause="reference")
+        return
+    servo=instruments.loop(b,m,v,c)
+    mon=Monitor(b,m,v,servo)
+    task=Task(mon,c["room"],plan)
+    metrics={"program":plan.check,"initial_sha256":state_hash(v)}
+    guides=mon.center_recorder(metrics)
+    frames=0
+    dt=b.dt
+    sample=round(.005/dt)
+    steps=round(plan.duration/dt)
+    wrist=on_path(servo,c,steps,plan.phase)
+    opened=motion.gap(c["room"])*.5
+    for i in range(steps):
+        t=i*dt
+        if t+1e-7>=servo.next:
+            phase,poses,x,vel,closed=plan.at(round(t,7))
+            forces=tuple(-plan.effort if s in closed else None for s in "aabb")
+            servo.drive(poses,x,vel,close=instruments.Jaws(opened,force=forces))
+        guides.before()
+        wrist.drive.update(i)
+        mj.mj_step(m,v)
+        wrist.sample()
+        guides.observe(t)
+        if i%sample:
+            continue
+        if v.time<t or not np.isfinite(v.qpos).all():
+            row.update(outcome="fail",metrics={"instability_s":t},events=["solver"],
+                       event_s={"solver":t},cause="simulation")
+            return
+        pairs=mon.sample(t,sample*dt,task.allowed)
+        values=task.sample(t,sample*dt,phase,closed,pairs)
+        if capture and t+1e-7>=frames/capture.fps:
+            film(capture,task,t,values,phase)
+            frames+=1
+    metrics.update(task.result(),final_sha256=state_hash(v))
+    mon.events.update(task.failures)
+    if getattr(servo,"stale",False):
+        mon.flag("timeout",True)
+    wrist.finish(metrics,mon)
+    mon.finish(row,metrics)
