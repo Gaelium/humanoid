@@ -151,6 +151,10 @@ def verify(media=False, tracked=False):
     if path.exists() and included(path):
         from scripts.package_views import validate
         validate(json.loads(path.read_text()),all_rows,media=media)
+    path=root/"wristfilm.json"
+    if path.exists() and included(path):
+        from scripts.wrist_views import validate
+        validate(json.loads(path.read_text()),all_rows,media=media)
     path=root/"loadedfilm.json"
     if path.exists() and included(path):
         from scripts.loaded_views import validate
@@ -265,6 +269,16 @@ def verify(media=False, tracked=False):
     if (root/"reach.csv").exists() and included(root/"reach.csv"):
         from scripts.reach_report import results,INPUTS
         check_table("reach",results(completed(INPUTS)))
+    if (root/"withdraw.csv").exists() and included(root/"withdraw.csv"):
+        from scripts.withdraw_report import results,INPUTS
+        rows,pairs=results(completed(INPUTS))
+        check_table("withdraw",rows)
+        check_table("withdraw_pairs",pairs)
+    if (root/"mesh.csv").exists() and included(root/"mesh.csv"):
+        from scripts.mesh_report import results,INPUTS
+        rows,pairs=results(completed(INPUTS))
+        check_table("mesh",rows)
+        check_table("mesh_pairs",pairs)
     if (root/"wrist.csv").exists() and included(root/"wrist.csv"):
         from scripts.wrist_report import observations,screening,INPUTS
         data=completed(INPUTS)

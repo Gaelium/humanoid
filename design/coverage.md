@@ -210,3 +210,16 @@ at least one 60% sharing check on applied or requested torque
 and speed. Six-axis wrist authority, torque division, current,
 travel, thermal capacity and sensing remain unqualified.
 Keep the 216 unobserved paths separate from the dense test.
+
+### F36d and F37h · 2026-12-13 UTC
+
+[Unassisted acquisition](../evidence/mesh.md) in the guided
+wrist test passed at every resolution on 7/11 selected
+ordinary-surface starts. Zero cleared all adjacent comparisons.
+Motion of the load patch and closing forces remain uncertain.
+[Assisted sink withdrawal](../evidence/withdraw.md) at
+4 kHz passed 27/32 overall, 32/32 for unloaded withdrawal.
+The rigid, more damped variant passed 10/10 finer trials.
+Only 4/10 comparisons meet all numerical gates. Dish breakage,
+residue removal, a moving second hand and shorter dwell are
+unverified.

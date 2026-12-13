@@ -688,3 +688,16 @@ Separate the torque-speed envelope and share assumptions from
 the actual solver clamp. Demonstrate the inertia transfer
 before choosing a physical wrist. Keep the 24 ceiling matches
 and 216 unobserved intervals in the historical table.
+
+### F36d and F37h · 2026-12-13 UTC
+
+Compare [material and load sensitivity](../evidence/mesh.md)
+with [assisted release](../evidence/withdraw.md). Holding a
+piece or withdrawing unloaded can be robust under a change in
+integration rate while the force estimate changes materially.
+A pressure sample change alone flipped a full-width two-piece
+start. Seven of eleven cloth cases passed at every setting.
+No case met all numerical criteria. Only four of ten plate
+refinement comparisons agreed on the extended criteria.
+Separate development examples, model validation and held-out
+performance. Quantify patch selection in rest coordinates next.

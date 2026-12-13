@@ -337,3 +337,23 @@ vacuum exceeded the per-motor pulse screen with unequal load
 sharing. Check the [wrist](../evidence/wrist.md) under actual
 gear inertia before crediting grip or tool compatibility.
 Changing only the cloth contact strip cannot fix these loads.
+
+### Load and material sensitivity · F36d and F37h
+
+Keep the 44 mm nose and rigid backing as working candidates.
+A [changing material patch](../evidence/mesh.md) can move the
+estimated drift by almost 10 mm even when the instantaneous
+force remains concentrated on the initial contact material.
+Track the same rest locations on both sides before altering
+the toe. Test distance to a free hem at equal slide mass.
+Never credit the two-piece runs as an unseen laundry pile.
+
+The [plate release comparison](../evidence/withdraw.md)
+rules out treating the speed of the shaft as the speed of
+an independently suspended pad. The moving shoe failed five
+times on speed even with a compliant drive. Keep flexibility
+in the surface and shaft coupling for now. A simulated
+increase in damping to 64 N s/m reduced the largest return
+impulse 30% at 4 kHz. Measure spring force, hand opening and
+the supported unbreakable disc together. The predicted peak
+is too dependent on integration rate to select a damper.

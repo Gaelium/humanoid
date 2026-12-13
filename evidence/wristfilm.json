@@ -1,0 +1,32 @@
+[
+  {
+    "axis": "bpitch",
+    "file": ".local/clips/wristfilm-0000.mp4",
+    "fps": 20,
+    "frames": 914,
+    "id": "wristfilm-0000-1f9c05e5",
+    "inspect_s": 35.1,
+    "outcome": "fail",
+    "replay": false,
+    "seconds": 45.7,
+    "sha256": "eb8c0737582e86c9a4a9e770cd6fb54db65b434fc4cb7415b3e6fc50528742d0",
+    "source": "wristlimit-0010-4c4e9a73",
+    "trace": ".local/clips/wristfilm-0000.csv",
+    "trace_sha256": "44e5b7ba5825216eb06869af88709c086356c7df7c2e690f8a9065035caed0ea"
+  },
+  {
+    "axis": "broll",
+    "file": ".local/clips/wristfilm-0001.mp4",
+    "fps": 20,
+    "frames": 875,
+    "id": "wristfilm-0001-3416f6f8",
+    "inspect_s": 21.35,
+    "outcome": "fail",
+    "replay": false,
+    "seconds": 43.75,
+    "sha256": "c9950f3298065d6d4122d9f915cfb3bfa5d5df836a96fb2b80f6d2f6544f1f9d",
+    "source": "wristlimit-0017-253c3767",
+    "trace": ".local/clips/wristfilm-0001.csv",
+    "trace_sha256": "0265795259f4a35111696174fe008422d2ae069ba01c469983cfe27a284676b2"
+  }
+]

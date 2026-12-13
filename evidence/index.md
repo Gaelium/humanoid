@@ -722,3 +722,22 @@ and [1](runs/rimtarget.0000.jsonl), [2](runs/rimtarget.0001.jsonl),
 [3](runs/rimtarget.0002.jsonl) select 155 mm and 28 mm via
 `python -m scripts.rim_targets select`. See F37h and i for gates.
 Refinement and regression remain open.
+
+### F36d, F37h and F38a footage · 2026-12-13 UTC
+
+* [Cloth resolution](mesh.md) uses `scripts.mesh_report`,
+  [all 44 paths](mesh.csv) and [comparisons](mesh_pairs.csv).
+  Use cases 37 and 40 for changed outcomes and patch motion.
+  The edge overspeed is case 4. A view distinguishing loaded
+  material from the nearby mesh is outstanding.
+* [Plate withdrawal](withdraw.md) uses `scripts.withdraw_report`,
+  [all 42 motions](withdraw.csv) and [refinement](withdraw_pairs.csv).
+  Case 175 shows the change in peak force. No substep
+  inference from video. The reports link the attempts.
+* [Wrist recordings](wristfilm.json) · [configuration](configs/wristfilm.json)
+  and [records](runs/wristfilm.0000.jsonl). Rebuild the manifest
+  via `python -m scripts.wrist_views inspect`. The continuous
+  simulated mop A and vacuum E match the original F38a tests
+  10 and 17 at integration rate. See 35.10 and 21.35 s,
+  respectively. Local .mp4 and .csv files use the manifest
+  names and checksums. Both have failed drive checks.

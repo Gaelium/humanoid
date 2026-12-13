@@ -818,3 +818,25 @@ Put the vacuum turn and upper mop yaw on a single chart
 against gear ratio. Annotate the 2 N m limit and assumed
 0.79 bus fraction. Show the 3 mm park reference separately
 where floor contact fell below 98%.
+
+### Recorded clips and limits · F38a, F36d and F37h
+
+Two continuous new [wrist recordings](../evidence/wristfilm.json)
+at 20 fps. Use `wristfilm-0000` 0–45.70 s, simulated A with
+stand, freeze 35.10 s on return to show 5.335 N m requested
+against 4.927 N m applied at upper pitch. Use `wristfilm-0001`
+0–43.75 s, simulated E with stand, freeze 21.35 s for roll.
+The combined wrist delivers 3.451 N m while the larger
+estimated motor would need 2.301 N m at 60% sharing.
+Both checked against the adjacent trace and integration
+summary. The open-hands footer describes the start.
+No viewer can infer the load split visually.
+
+Show [leaving the plate](../evidence/figures/withdraw.svg)
+with the 2360 ms wait intact in timing. The compressed spring
+can accelerate the moving shoe above 40 mm/s. For the
+[cloth panel](../evidence/figures/mesh.svg) use 37 and 40.
+Narration · “Changing how we sample the pads can make the
+same motion pick up the towel. We need to follow the same
+threads as well as the same command.” Keep full acquisition
+close-ups with matched markers on the missing list.

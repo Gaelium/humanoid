@@ -1132,3 +1132,26 @@ normal room 71.639 GB, soft room 91.639 GB, drive free
 307.06 GB. .local 7.709 GB, .venv 0.456 GB, evidence 0.119 GB,
 Git 0.061 GB. No cleanup. Next two wrist recordings reserve
 0.131 GB. GPU inset trials reserve 2.052 GB.
+
+## M36d and M37h · refinement · 2026-12-13 UTC
+
+[Cloth](evidence/mesh.md) passed seven of eleven selected
+starts at all four settings. No start passed the full numerical
+comparison. The 33 new GPU runs averaged 96.0% device use and
+reached 69 °C, with no numerical flags and five interruptions.
+Next compare the same material between changing contact patches.
+Retain [rigid backing](evidence/withdraw.md) for now. 42/42
+supported plate withdrawals cleared their load checks, 37/42
+passed overall and only 4/10 refinement pairs agreed. Seven
+earlier attempts were interrupted. Both regenerated figures
+and the two F38a [wrist recordings](evidence/wristfilm.json)
+were inspected. Keep their failed drive checks visible.
+
+22,074 indexed attempts. 228 CPU and 21 isolated tests passed.
+8.609 GB used and peak, projected 10.710 GB, normal room
+71.391 GB, soft room 91.391 GB, drive free 306.80 GB.
+.local 7.951 GB, .venv 0.456 GB, evidence 0.125 GB and Git
+0.062 GB. No cleanup. Marker transfer and wrist follow-up
+in progress. The next 56 grip offsets reserve 2.052 GB.
+The additional 36 rim regressions passed. Verify the paired
+clearance changes and record the split next.
