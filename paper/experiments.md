@@ -5947,3 +5947,29 @@ update. Preserve all failures, plot energy histories and
 compare both integration rates. This local region is an
 open system. It cannot establish whole-sheet conservation
 or validate a contact model without physical measurements.
+
+### F38k · 2026-12-13 UTC · which delay matters for the wet rim?
+
+F38h changes load 111 from 8.25 to 10.90 mm drift on the
+finer mechanical step. F38i loses unload 135 when changing
+the step even before the wire model. Use both exact 220 mm
+M starts with the stepped 155 mm jaw, M6, 28 mm offset
+and the Staged spring. Keep contact, torque, temperature,
+motion and tracking limits unchanged. Test 4 and 8 kHz
+with neither communication delay, wrist only, shared jaw
+pair only, and both. Add one new diagnostic setting with
+zero wrist delay and the same 0/250 µs reads and 750 µs
+write as the three-bus schedule. All 16 starts include
+the F38i carry observer at the original impedance. Check
+every available matched control and both 4 kHz zero-delay
+cases against F38e with instrumentation removed. Test all
+four phases of each pair independently. Report displacement
+on the original gate and at the contacts, closure load,
+support span, friction saturation, clearance and all
+existing drive and grip failures. Graph differences within
+each step and the interaction between delays. Regard timing
+as a robust improvement only if it improves both motions
+at each grid, leaves ≤8 mm drift and passes every gate.
+Do not pick a communication scheme by whichever contact
+trajectory happened to slip less. Continue investigating
+the mechanical grip when sensitivity persists.

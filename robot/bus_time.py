@@ -59,6 +59,10 @@ SCHEDULES={"loop":Schedule(0,0),"wrist":Schedule(250,0),"jaw":Schedule(0,500),
 
 
 def plan(name,dt):
+    if name=="shared_only":
+        # F38k removes only the wrist slots. Keep earlier selection sets frozen.
+        s=SCHEDULES["three"]
+        return Schedule(0,s.jaw_lag,s.shared).check(dt)
     if name not in SCHEDULES:
         raise ValueError("Unknown bus schedule")
     return SCHEDULES[name].check(dt)

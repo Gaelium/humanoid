@@ -1236,3 +1236,11 @@ boundary point would have reached ten metres per second.
 The hand had already lost contact there. The answer depends
 on whether we look back one tenth of a millisecond or
 five.” No simulated continuation after that stop.
+
+### F38k · wrist versus shared jaw delay
+
+Draw the four timing conditions as a square for each
+load and unload at both integration rates. Mark the
+8 mm development target and 10 mm stop. Use the same
+vertical scale. Separate delayed feedback from any
+later change in physical grip geometry.

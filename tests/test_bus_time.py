@@ -12,6 +12,23 @@ from scripts.wire_trials import trials,CASES,CONTROLS,modify
 
 
 class WireSchedule(unittest.TestCase):
+    def test_independent_shared_jaw_delay(self):
+        from scripts.rim_clocks import cases
+        c=list(cases())
+        self.assertEqual(len(c),16)
+        self.assertNotIn("shared_only",SCHEDULES)
+        for dt in (.00025,.000125):
+            a=plan("shared_only",dt)
+            b=plan("three",dt)
+            self.assertEqual([a.jaw(j) for j in "ab"],[b.jaw(j) for j in "ab"])
+            self.assertEqual(a.apply,0)
+            self.assertEqual(b.apply,2000)
+            for i in (111,135):
+                rows=[x for x in c if x["matched_case"]==i and x["dt"]==dt]
+                self.assertEqual(len(rows),4)
+                for row in rows:
+                    self.assertEqual(modify(row,"loop"),rows[0])
+
     def test_unmodified_transfer_commands_and_steps(self):
         from scripts.wire_transfer import starts,batches
         from scripts.drive_transfer import bases,command
