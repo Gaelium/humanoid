@@ -169,13 +169,17 @@ class Exchange(Operator):
             s.x,s.v,s.force,self.ids,self.weights,self.area,self.pose,self.shape,t,s.dt,self.law,self.mu,
             self.memory,self.output,self.high,s.high])
 
-    def step(self,s):
+    def step(self,s,replay=None):
         pose=self.arm.measure()
         self.pose.assign(pose)
         self.max_step=max(self.max_step,self.dt*np.linalg.norm(pose[:,4],axis=1).max())
         self.max_angle=max(self.max_angle,self.dt*np.linalg.norm(pose[:,5],axis=1).max())
-        s.tick()
-        result=self.output.numpy()/self.period
+        if replay is None:
+            s.tick()
+            result=self.output.numpy()/self.period
+        else:
+            result=replay
+        self.reduced=result
         if not np.isfinite(result).all():
             return False
         load=np.ascontiguousarray(result[:,:2])

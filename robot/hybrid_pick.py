@@ -80,6 +80,11 @@ def run(c,z,p,info,piece,g,x,origin,meter,row,capture=None):
         perf["renderer"]=capture.renderer
     clock=0
     peak=[]
+    progress=None
+    if c.get("checkpoints") and not capture and not row["batch"].startswith("replay-"):
+        from .shell_resume import Progress
+        progress=Progress(row,activate,steps,arm)
+        perf["checkpoint"]=progress.report()
 
     with timing(meter,perf):
         for i in range(steps):
@@ -95,7 +100,7 @@ def run(c,z,p,info,piece,g,x,origin,meter,row,capture=None):
                 # Complete the position/velocity stages before observing the sliding
                 # fingers. Average shell reactions across the current rigid step.
                 mj.mj_step1(m,v)
-                if not hand.step(s):
+                if not (progress.step(i,s,hand) if progress else hand.step(s)):
                     break
                 mj.mj_step2(m,v)
                 arm.release()
@@ -115,6 +120,11 @@ def run(c,z,p,info,piece,g,x,origin,meter,row,capture=None):
             elif s.high.numpy()[5]:
                 break
             pairs=mon.sample(t,sample*dt,task.allowed)
+            if progress and progress.again(i):
+                progress.recover(i,s,task,peak)
+                if meter and i%(10*sample)==0:
+                    meter.check()
+                continue
             values=task.update(s,t,phase,pairs,active)
             if capture and t+1.e-7>=frames/capture.fps:
                 gallery.show(t,phase,values)
@@ -122,10 +132,14 @@ def run(c,z,p,info,piece,g,x,origin,meter,row,capture=None):
             if active and i%(10*sample)==0:
                 peak.append([round(t,5),phase,*np.round(hand.normal,4),
                              *np.round(servo.gap()*1000.,4),round(task.peak*1000.,3)])
+            if progress and active and i%(50*sample)==0:
+                progress.save(i,s,task,peak)
             if meter and i%(10*sample)==0:
                 meter.check()
     measured=int(s.clock.numpy()[0])
-    perf.update(steps_s=measured/perf["wall_s"],sim_s_per_s=v.time/perf["wall_s"])
+    rewound=progress.rewind if progress else 0
+    perf.update(steps_s=(measured-rewound*c["substeps"])/perf["wall_s"],
+                sim_s_per_s=(v.time-rewound*dt)/perf["wall_s"])
     shell,faults=s.scores()
     record=dict(**info,shell=shell,mesh_sha256=g.hash(),area_m2=g.area,density=config["density"],
                 rigid_s=dt,shell_s=config["dt"],steps=measured,activation_s=activate*dt,

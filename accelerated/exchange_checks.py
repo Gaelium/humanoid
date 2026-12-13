@@ -89,3 +89,63 @@ class ActionReaction(unittest.TestCase):
                 continue
             mid=(cloud[:,:3].min(0)+cloud[:,:3].max(0))*.5
             np.testing.assert_allclose(mid,v.geom_xpos[i],atol=1.e-6)
+
+    def test_resume_equal_after_nonzero_force(self):
+        from tempfile import TemporaryDirectory
+        from robot import shell_resume as resume
+        from robot import home
+        from robot.traction import Load
+        from robot.self_touch import SelfTouch
+        from robot.instruments import loop
+        from robot.monitor import Monitor
+
+        c=dict(defaults(),**trial("",4,10),device="cpu")
+        z,p,_=model.room.prepare(c)
+        piece,g,x,_=model.textile(z,4)
+        a=link.parameters(c,piece,g)
+        ident=dict(id="prefix",revision="test",config_sha256="config",assets_sha256="asset",case=1)
+
+        def check(path,stop,write):
+            b,m,v,_=model.rigid(z,p)
+            arm=model.Interface(m,v,z,np.zeros(3))
+            arm.origin=arm.measure()[0,0].copy()-[.0,.0,.03295]
+            arm.measure()
+            s=Shell(a,g,x)
+            hand=Exchange(a,s,arm)
+            s.prepare(c["substeps"],[Load(a,g),SelfTouch(a,s),hand])
+            state=resume.Progress(ident,0,8,arm,path)
+            mon=Monitor(b,m,v,loop(b,m,v,z))
+            witness=link.Witness(mon,z,p,g,x,arm.origin,hand)
+            witness.before=witness.x.copy()
+            witness.patches_at_lift()
+            trace=[]
+            for i in range(stop):
+                mj.mj_step1(m,v)
+                self.assertTrue(state.step(i,s,hand))
+                mj.mj_step2(m,v)
+                arm.release()
+                if state.again(i):
+                    state.recover(i,s,witness,trace)
+                    continue
+                witness.update(s,i*.005,"Stand by",[],True)
+                trace.append([i,*hand.normal])
+                if i==2 and write:
+                    state.save(i,s,witness,trace)
+            return (state.rewind,home.state_hash(v),resume.signature({k:v.numpy() for k,v in
+                    resume.buffers(s).items()}),trace,witness.last,hand.max_force,witness.patches[0][0])
+
+        with TemporaryDirectory() as folder,wp.ScopedDevice("cpu"):
+            full=check(folder,8,True)
+            repeat=check(folder,8,False)
+            self.assertEqual((full[0],repeat[0]),(0,3))
+            self.assertGreater(full[5],.01)
+            self.assertEqual(full[1:4],repeat[1:4])
+            np.testing.assert_array_equal(full[4],repeat[4])
+            self.assertEqual(full[5],repeat[5])
+            np.testing.assert_array_equal(full[6],repeat[6])
+            path=next(resume.Path(folder).glob("*.npz"))
+            buffers,sha=resume.unpack(path)
+            buffers["journal"][0,0,0,0]+=.01
+            np.savez(path,**buffers,sha256=sha)
+            with self.assertRaisesRegex(ValueError,"digest"):
+                resume.Progress(ident,0,8,type("Arm",(),dict(n=buffers["journal"].shape[1])),folder)
