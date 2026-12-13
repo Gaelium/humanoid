@@ -621,3 +621,13 @@ plate room to pass. The shorter contact face still let the
 rim move farther.” The added 29.33 g covers the two hands.
 Show the 151 and 155 mm views side by side once the original
 unload recordings pass their trace checks.
+
+### F36b–d · empty closure versus lifting one layer
+
+Draw the finger gap and first raised ridge together at lift.
+Use F36b 4, 16 and 40 as fixed examples, then compare their
+refinements even if the outcome changes. Show the lower
+article's maximum rise and the fingertip load on separate
+axes. A grip above the surface must keep holding through
+the dwell, release and withdraw. Retain missing slide values
+as empty acquisitions.

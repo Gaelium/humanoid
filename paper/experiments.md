@@ -4530,3 +4530,28 @@ Preserve the previous numerical, speed and task limits.
 The independent calculation checks the recorded local inputs,
 without extending precision to the physical surface.
 Continue past a failed pickup and retain numerical stops.
+
+### F36d · 2026-12-13 UTC · refinement before accepting a center bite
+
+The F36b samples include a failed full-width center grasp
+and a successful stepped one at 36 mm. The two motor models
+disagree on the two-layer full-width center. Keep counterexamples.
+The free coupons measure 240 by 180 mm. Repeat the
+following original F36b ordinals with their original motor and
+109 g slides. Use 4 and 28 for failures at the edge. Use
+13, 16, 17, 22, 37, 38, 40, 41 and 46 for center and two
+opening widths, including 46 regardless of its outcome.
+Use 96 kHz at order 2 on the same 10 mm mesh, then order 4,
+then 5 mm at order 2. There are 33 new attempts. Keep all
+stops, gate events and physical inputs. Compare each adjacent
+step independently. Require identical pass and event sets,
+≤5 mm change in held height, ≤5 percentage points in raised
+mass and bilateral hold, ≤2 mm change of patch drift, lower
+lift and lower center motion, ≤2 mm/s change in peak slide
+speed and ≤20% or 0.5 N on each peak drive effort. If one
+patch is absent the drift comparison fails. If both are
+absent report the missing acquisition and compare the other
+signals. Failed controls cannot qualify. Plot hold, lower
+motion, peak effort and slip including every resolution.
+If no choice qualifies, preserve timing and contact diagnostics
+as development screens and proceed to solve the discrepancy.
