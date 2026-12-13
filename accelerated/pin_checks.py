@@ -47,3 +47,33 @@ class Port(unittest.TestCase):
                 self.assertNotIn("regulation",m["native_flags"])
                 self.assertIn("seat_N",m["agreement_flags"])
                 self.assertEqual(r["outcome"],"fail")
+
+    def test_friction_ablation(self):
+        from scripts.dry_trials import cases as dry
+        data=list(dry())
+        self.assertEqual(len(data),256)
+        for i in (1,33,113,193):
+            r={}
+            c=data[i]
+            self.assertEqual(c["port_case"],33)
+            solve(dict(COMMON,**c,device="cpu"),r)
+            m=r["metrics"]
+            f=m["friction"]
+            self.assertLess(max(f["max_error_nN"]),1.e4)
+            self.assertEqual(f["slide"],i in (33,193))
+            self.assertEqual(f["rotor"],i in (113,193))
+            for key in ("native","warp"):
+                v=f[key]
+                self.assertAlmostEqual(v["seat_N"],m[key]["seat_N"])
+                self.assertAlmostEqual(v["pin_N"]+v["seat_N"]+v["drag_N"]+v["damping_N"],v["residual_N"])
+            if f["slide"]:
+                self.assertAlmostEqual(f["warp"]["seat_N"],f["native"]["seat_N"],delta=.003)
+            else:
+                self.assertGreater(f["warp"]["drag_N"],.26)
+                self.assertEqual(f["warp"]["fixed_fraction"],1.)
+                self.assertIn("regulation",m["warp_flags"])
+
+    def test_reject_dry_rule(self):
+        from robot.elastic import Rack
+        with self.assertRaises(ValueError):
+            Rack(dict(friction_model="guessed"),np.zeros((2,3)),np.zeros((2,3)),np.zeros(2))

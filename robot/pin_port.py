@@ -11,7 +11,7 @@ from .elastic import Rack,D,LIMITS
 from .weave import device,timing
 
 
-def peak(c,x):
+def force_trace(c,x):
     """From pre-step states. Same signs as the two slides in virtual work."""
     s=Spec(**c["series"])
     stretch=x[:,0]-x[:,2]
@@ -29,8 +29,7 @@ def peak(c,x):
         dx=np.maximum(0.,abs(stretch)-p.play)
         elastic=p.k*dx+(p.high-p.k)*np.maximum(0.,dx-p.dead)
         damping=p.drag
-    effort=-np.copysign(elastic,stretch)-damping*rate
-    return float(np.max(abs(effort)))
+    return -np.copysign(elastic,stretch)-damping*rate
 
 
 def flags(c,tr,drive):
@@ -63,7 +62,11 @@ def observe(c,signal,release):
 
 def solve(c,row,capture=None):
     inputs,release=pulse(c)
-    guard=Transmission(len(inputs))
+    if "friction_model" in c:
+        from .pin_friction import FrictionMeter
+        guard=FrictionMeter(len(inputs))
+    else:
+        guard=Transmission(len(inputs))
     start=time.perf_counter()
     ref,ma,asset=test.native(c,inputs,guard)
     perf=dict(native_s=time.perf_counter()-start)
@@ -92,17 +95,24 @@ def solve(c,row,capture=None):
     pos=1000.*abs(act[:,0]-ref[:,0])
     agreement=test.compare(a,b,pos.max(),test.seat(c))
     passive=guard.trace[:,4].max()
-    reduced=abs(peak(c,act)-mb["peak_N"])
+    effort=force_trace(c,act)
+    reduced=abs(float(np.max(abs(effort)))-mb["peak_N"])
     if max(passive,reduced)>1.e-5 or not np.isfinite([passive,reduced]).all():
         agreement.append("transmission")
     af=list(flags(c,a,ma))
     bf=list(flags(c,b,mb))
     assert set(events)<=set(bf)
+    if "friction_model" in c:
+        losses=guard.summarize(c,release,ref,act,effort)
+        if max(losses["max_error_nN"])>1.e4:
+            agreement.append("dry_prediction")
     combined=list(dict.fromkeys(agreement+af+bf))
     m=dict(native=a,warp=b,native_drive=ma,warp_drive=mb,native_flags=af,warp_flags=bf,
            agreement_flags=agreement,peak_error_nN=passive*1.e9,warp_error_nN=reduced*1.e9,
            position_mm=pos.max(),at_ms=pos.argmax()*c["dt"]*1000.,observations=len(inputs),release_s=release,
            seat=dict(native=observe(c,ref,release),warp=observe(c,act,release)))
+    if "friction_model" in c:
+        m["friction"]=losses
     row.update(metrics=m,performance=perf,assets_sha256=asset,events=combined,
                outcome="fail" if combined else "pass",cause="simulation" if agreement or af!=bf else
                "control" if "regulation" in combined else "mechanical" if combined else "none")

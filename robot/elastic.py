@@ -77,6 +77,8 @@ class Drive:
     pins:wp.vec4d
     resistance:D
     use_nominal:int
+    soft_slide:int
+    soft_rotor:int
     play:D
     drag:D
     gain:D
@@ -154,6 +156,10 @@ def shaft(d:Drive,i:int,step:int,dt:D,q:D,v:D,request:D):
     loss=dry(d,motor,load,w)+wp.abs(load)*(ONE/EFF-ONE)
     momentum=d.plant[0]*w+dt*(motor+load)
     speed=wp.copysign(wp.max(ZERO,wp.abs(momentum)-dt*loss),momentum)/(d.plant[0]+d.plant[2]*dt)
+    if d.soft_rotor==1:
+        decay=TWO/(D(.95)*D(.002))
+        drag=D(.90)*(motor+load+(decay*d.plant[0]-d.plant[2])*w)
+        speed=(momentum-dt*wp.clamp(drag,-loss,loss))/(d.plant[0]+d.plant[2]*dt)
     d.state[i,0]=theta+dt*speed
     d.state[i,1]=speed
     d.measure[i,0]=wp.max(d.measure[i,0],wp.abs(speed)*RADIUS)
@@ -203,6 +209,11 @@ def paired(d:Drive,pair:int,dt:float,mass:float,palm_v:float,
     common=avg+step*net
     common[0]=palm_v+brake(common[0]-palm_v,step,8.,.08)
     opening=brake(.5*rate+(dt/mass)*opposed,dt/mass,18.,.28)
+    if d.soft_slide==1:
+        decay=2./(.95*.020)
+        v=.5*rate
+        drag=.90*(opposed+(mass*decay-18.)*v)
+        opening=(v+(dt/mass)*(opposed-wp.clamp(drag,-.28,.28)))/(1.+18.*dt/mass)
     d.measure[pair,13]=wp.max(d.measure[pair,13],D(wp.abs(opening)))
     return common,opening
 
@@ -222,12 +233,19 @@ def moving_mass(c):
     return slide_mass(DESIGNS[c.get("design","packed")])
 
 
+FRICTION={"hard":(0,0),"slide":(1,0),"rotor":(0,1),"both":(1,1)}
+
+
 class Rack:
     def __init__(self,c,initial,support,yaw):
         self.data=d=Drive()
         count=len(yaw)//2
         active="series" in c
         d.enabled=int(active)
+        loss=c.get("friction_model","hard")
+        if loss not in FRICTION or (not active and loss!="hard"):
+            raise ValueError("Unknown dry friction experiment or no series drive")
+        d.soft_slide,d.soft_rotor=FRICTION[loss]
         self.initial=np.zeros((count,5))
         self.mass=c.get("mass",.109)
         self.wire=c.get("jaw_wire")
