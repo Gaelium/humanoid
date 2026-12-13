@@ -1,0 +1,47 @@
+"""Align radial, opposed jaws with the actual frustum normals of the vessel."""
+from math import atan2,cos,pi,sin
+import numpy as np
+
+from . import home_motion as motion
+
+
+def contact(d):
+    k=d["item"]
+    if k not in ("plate","bowl"):
+        raise ValueError("Tilted approach requires a rim")
+    width,_,h,_=d["dims"]
+    r=width*.5
+    base_fraction=(.64 if k=="bowl" else .84)
+    if d.get("shape")=="variant":
+        base_fraction=.58 if k=="bowl" else .80
+    tilt=atan2(r*(1.-base_fraction),h-.004)
+    # The surface of the right circular frustum in the room model
+    # lies along an axis pitched by tilt away from the vertical.
+    depth=.026 if k=="bowl" else min(.012,.48*h)
+    back=.029-depth
+    g=np.array([0.,r-.004+back*sin(tilt)])
+    xy=motion.rotate(d["yaw"],g)+[d["x"],d["y"]]
+    first=np.array([*xy,d["z"]+h+back*cos(tilt),d["yaw"]-pi/2,pi/2-tilt,-pi/2])
+    return first,.008,6.,g
+
+
+def targets(d):
+    first,_,_,g=contact(d)
+    drop,turn=motion.destination(d)
+    poses=[]
+    for sign in (1,-1):
+        entry=first.copy()
+        entry[3]=d["yaw"]-sign*pi/2
+        entry[:2]=[d["x"],d["y"]]+sign*motion.rotate(d["yaw"],g)
+        end=entry.copy()
+        end[:2]=drop[:2]+sign*motion.rotate(d["yaw"]+turn,g)
+        end[3]+=turn
+        poses.extend((sign,p) for p in (entry,motion.moved(entry,z=motion.RAISE),
+                                        motion.moved(end,z=motion.RAISE),end))
+    return poses
+
+
+def transfer(d,pair):
+    center=pair[:,:2].mean(axis=0)
+    offset=motion.rotate(pair[0,3]+pi/2,contact(d)[-1])
+    pair[0,:2],pair[1,:2]=center+offset,center-offset

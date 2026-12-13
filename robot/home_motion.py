@@ -34,11 +34,14 @@ def command_scene(c):
 
 
 def two_hands(d):
-    return d["item"]=="bin" or (d["item"] in ("bowl","plate") and d.get("strategy") in ("opposed","arc"))
+    return d["item"]=="bin" or (d["item"] in ("bowl","plate") and d.get("strategy") in ("opposed","arc","normal"))
 
 
 def contact(d):
     k=d["item"]
+    if d.get("strategy")=="normal":
+        from .rim_path import contact as rim_contact
+        return rim_contact(d)
     a,b,h,_=d["dims"]
     x,y,z=d["x"],d["y"],d["z"]
     yaw=d["yaw"]
@@ -82,8 +85,9 @@ def contact(d):
         if k=="scrubber" and d["strategy"]=="arc":
             above=.036
         if k=="spoon":
-            grip=[.375*a,0.]
-            width=1.56*b
+            shaft=d["strategy"]=="stem"
+            grip=[(-.05 if shaft else .375)*a,0.]
+            width=(.60 if shaft else 1.56)*b
             above=.0294
         if k in ("plate","bowl"):
             # Catch a shallow arc below the lip. Leave space for the curved inside wall.
@@ -105,6 +109,8 @@ def contact(d):
 
 
 def gap(d):
+    if d.get("strategy")=="normal":
+        return .018
     k=d["item"]
     width=contact(d)[1]
     return min(.104,width+(.026 if k!="handoff" else .034))
@@ -136,6 +142,9 @@ def destination(d):
 def targets(d):
     """Identify the required waypoints independently of any time allocation."""
     k=d["item"]
+    if d.get("strategy")=="normal":
+        from .rim_path import targets as rim_targets
+        return rim_targets(d)
     pick,_,_,g=contact(d)
     point,theta=destination(d)
     put=pick.copy()
@@ -251,6 +260,9 @@ class Program:
 
     def sample(self,t):
         values,vel=self.path.at(t)
+        if self.scene["strategy"]=="normal" and self.phase(t)=="Transfer":
+            from .rim_path import transfer
+            transfer(self.scene,values[1:].reshape(2,6))
         if (self.scene["strategy"]=="arc" and self.scene["item"] in ("plate","bowl")
             and self.phase(t)=="Transfer"):
             # Rotate the two grasp offsets about one transported center.

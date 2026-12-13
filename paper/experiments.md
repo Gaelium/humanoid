@@ -9712,3 +9712,20 @@ edge strain and no gross penetration. Preserve the 5 mm full
 wheel guard, normal machine gates and actual upper and lower
 grasp forces. Run a time-step or mesh check before accepting
 a change in outcome.
+
+## G5c · Use the wrist before commissioning another end
+
+The four vertical rim attempts per dish and nominal cases remain
+unreliable with both available profiles. The R2 grasp moves the spoon
+but slides 10.7 mm in the nominal M scene. Before adding a mechanism,
+use the same G4 robot and controller. Align both closing axes to the
+actual wall normals. Aim a 6 N reference 26 mm along the bowl wall
+or min(12 mm, 48% of height) along the plate wall, with 18 mm initial
+opening. Preserve the two grip locations relative to a single rotating
+payload. For spoons choose the straight handle, 5% of overall length
+toward the end opposite the scoop, above the same surface. Freeze
+`rimreach` and `rimrooms` with both end sets, 3 tasks, nominal M and E
+and all four M development strata. Compare to G4a and G5b. Report
+acquisition, carry, slip, rotation, release, base load and new collisions.
+No changes in object, success rule or support. Keep a novel confirmation
+set separate before any investment.

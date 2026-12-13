@@ -2429,3 +2429,10 @@ second layer separately. Show the lifted object through release
 or the empty return after a miss. Put the coarse coupling pitch
 on the image or accompanying caption. Never present a guided
 high-resolution shell as the fabric from this run.
+
+### G5c · Tilt the wrists to the rim
+
+Show the vertical and opposed sloped approaches together. Keep
+the normal direction, real tilt, weakest finger and support state
+visible. On a spoon compare the scoop and shaft from the same start.
+Preserve failures at initial contact, on lift or at release.
