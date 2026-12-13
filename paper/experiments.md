@@ -6646,3 +6646,49 @@ the unchanged guards and motion error from F26c. Require
 all 13 motions without guards, no worse mean error on paired
 complete motions and stable loads before further calibration.
 No held-out motion or material change here.
+
+### F36t · 2026-12-13 UTC · form the crease from the center
+
+F36i retains center stacks on the powered hands but misses
+every powered edge half fold. Start at the midline of the
+same 240 × 320 mm sheet on the same horizontal surface,
+grasp a ridge and raise it until the hems can touch. Lay
+the ridge toward the far side. No pins, slits, helpers,
+touch decisions or hand-linked cloth. Hold the same 155 mm
+hand, stepped pad, 36 and 22 mm openings, both Staged
+drives, direct guide, 48 kHz step, order two, fixed
+accumulation, 10 mm base mesh and 48 mm release. Reuse
+the six edge starts in twohands 0–5. This is a change to
+the grasp site and reference, not an isolated pad test.
+
+Keep the same approach, closure, 68 mm lift and 3.05–3.35 s
+dwell. Keep the hands at ±104 mm. From 3.8 to 5.4 s raise
+the center to 140 mm above the pickup level. Hold 0.4 s,
+then lower to 108 mm by 6.8 s. During the following three
+seconds move it 108 mm toward the far side and lower to
+14 mm with either a straight trajectory or a quarter
+ellipse. Release at 9.96 s and retreat vertically. Use
+quintic timing and screen reach, speed and bounds at
+200 Hz before GPU motion. Compare 2 paths × 2 openings
+× 3 drives. No outcome exclusions. Measure contacts,
+retention, marked material slip, timing of first hem
+recontact, matching of hems in flight, registration and
+release. Observe only. Show paired gaps through placement
+and the fraction of the grip retained by each side.
+
+Keep all original F36i flags including displacement of
+the supposedly stationary half. A center crease can turn
+both halves over. Report an additional free-placement
+test for the intended orientation, independently of the
+old score. Keep every gate except the old stationary-half
+displacement for this second score. Also require a median
+paired error ≤15 mm, p90 and hem p90 ≤30 mm, ≥85% of
+paired points with the near half at least 1.5 mm above
+the far half, final height range ≤20 mm and median error
+≤15 mm for the far half reflected to x' = 120 mm − x
+with unchanged y. Require both hems at least 5 mm above
+the table together during the high pause. Require both
+motors to clear a setting before a finer repeat. An
+alternate placement never replaces an original failure.
+If the cloth stays held but the hems separate, investigate
+the physical laydown and edge contact before perception.

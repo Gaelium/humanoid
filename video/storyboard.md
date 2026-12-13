@@ -1500,3 +1500,15 @@ round pad. At 7.00 s it already has 14.01 mm pickup drift,
 with a later face crossing. The powered center stack still
 needs live repeats of 18–20 and mesh refinement. Distinguish
 two pieces initially side by side from separating a pile.
+
+### F36t · from the middle
+
+Frame the hanging sheet in profile with the two hems
+identified in the chart. Show the unchanged flat input,
+center ridge, clear hems, first ground contact and the
+laid crease after both hands leave. Compare a straight
+and an arcing placement. Overlay weaker contact fraction,
+hem error and receiver travel. Label the alternate target
+orientation explicitly and retain the old stationary
+half result. Start with the profile plot. Capture a
+matched live pair only after a contact and speed review.
