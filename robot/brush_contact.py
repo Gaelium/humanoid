@@ -97,6 +97,13 @@ def measure(m,v,name):
 
 def original(m,v,source):
     plate=m.geom("ceramic").id
+    if "capsule" in source:
+        # Live observer stores just the least aligned contact.
+        rail=m.geom(source["geom"]).id
+        return any(plate in z.geom and rail in z.geom and
+                   abs(-1.e6*z.dist-source["depth_um"])<=1.e-6 and
+                   np.max(abs(oriented(z,rail)-source["normal"]))<=1.e-6 and
+                   np.max(abs(z.pos-source["point"]))<=1.e-6 for z in v.contact)
     raw=[]
     for z in v.contact:
         for k in RAILS:
@@ -109,7 +116,7 @@ def original(m,v,source):
 
 
 def solve(c,row,capture=None):
-    if capture is not None or c["algorithm"] not in MODES:
+    if capture is not None or c["algorithm"] not in (*MODES,"single_tight"):
         raise ValueError("Static pose comparison only")
     _,m,v,xml,*_=sink.build(dict(c["scene"],narrowphase=c["algorithm"]))
     q=real(c["event"]["q"])

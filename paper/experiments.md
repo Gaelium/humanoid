@@ -4371,3 +4371,23 @@ argument to the newer ray function. Check against a 1 m plane
 in each runtime and the existing noisy tool test. Leave all
 gates intact. This revises the recorder and software interface
 only.
+
+### F37d · 2026-12-13 UTC · rim contacts and manifold size
+
+The worst saved poses from wetlib 0, 1 and 6 show oblique
+normals near the rim even though depth API and analytic gap
+agree. Exploratory single contacts aligned with the geometry.
+Register both 1 nm contact modes on wetlib 0 and 6, the first
+unloaded and first positively loaded oblique direction in case
+order. Apply F37b's static perturbations and require the exact
+worst contact on the original manifold. Also compare all 24
+matched F37c motions on 4.1.0 at 1 nm and 0.25 ms, disabling
+the optional multiple contact calculation globally. This can
+change the gripper patch as well as the brush. Require all
+prior gates, particularly retention, slip and valid directions,
+before recommending a mode. Compare raw and 5 ms peak load,
+slip, slider speed, time of final release, grip and placement
+and plot the trade against direction faults. Treat early stops
+as failures and unavailable metrics separately. Retain the
+auxiliary-rail classification. This diagnostic cannot establish
+a handheld cleaning result.

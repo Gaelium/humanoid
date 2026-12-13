@@ -7,6 +7,15 @@ from robot.brush_contact import nearest_segment,reference,oriented,radial
 
 
 class BrushDirection(unittest.TestCase):
+    def test_single_tight_only_changes_manifold(self):
+        from robot import witness
+        b=SimpleNamespace(flags="")
+        witness.configure(b,"single_tight")
+        self.assertEqual(b.flags,'<flag multiccd="disable"/>')
+        xml='<option timestep="0.00025"/>'
+        self.assertEqual(witness.options(xml,"single_tight"),witness.options(xml,"tight"))
+        self.assertIn('ccd_tolerance="1e-9"',witness.options(xml,"single_tight"))
+
     def test_interior_and_cap(self):
         p=np.array([.016,0.,.017995])
         axis=np.array([1.,0.,0.])
