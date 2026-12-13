@@ -5912,3 +5912,38 @@ Preserve failed versions and measurements locally. Use
 the measured CAD bounds to plan rigid collisions. Report
 the mass difference and remaining fixture and sensor cost
 before changing the platform recommendation.
+
+### F35g · 2026-12-13 UTC · energy at the loaded edge
+
+F35f found positive hand work on a single vertex over
+the final 5 ms and negative work over 500 ms. One vertex
+can receive energy through a triangle or an interpolated
+contact. Repeat just the two edgework starts, without
+changing contact, step, initial condition, observation or
+score. On the GPU observe all pressure samples incident on
+point 195, all four tips and the same neighborhood between
+5.325 s and 5.360 s. Check every prior metric and hash for
+exact replay. Exclude the rejected update from the new work
+integrals. Preserve earlier totals including the proposal.
+
+Reconstruct pressure and friction outside the device from
+the exact relative sample coordinates, velocities and shear
+histories. Compare to the applied hand load at this vertex.
+Require maximum discrepancy ≤1 mN before interpreting
+work. Compute the normal potential of each contact and
+the quadratic estimate for stored tangential displacement.
+Report the peak overlap including cloth thickness and the
+minimum signed distance of the mid-surface samples. Record
+which tip and sample reached each extreme and what part
+of the tip was loaded. Use the material law to compute
+elastic energy of every incident triangle and hinge,
+including peak stretch, shear and bend. Compare kinetic,
+elastic and contact energy. Give signed work on all
+incident samples, direct work on point 195, work from
+tip translation, and contact work relative to each tip
+plus the change in contact potential. Report these for
+0.1, 0.5, 1, 5 and 20 ms ending at the final accepted
+update. Preserve all failures, plot energy histories and
+compare both integration rates. This local region is an
+open system. It cannot establish whole-sheet conservation
+or validate a contact model without physical measurements.

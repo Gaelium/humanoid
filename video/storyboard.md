@@ -1217,3 +1217,11 @@ Show the 45 µm limit, then the 108 µm bound. Keep the
 CAD result separate. Verified the original missed grip
 at 3.20 s in rackfilm 0 against the zero-force trace.
 This is the earlier simulation, before the fit changes.
+
+### F35g · the contact region
+
+Separate the pinched sampling region from the rest of
+the garment. Overlay the stored contact and membrane
+energy with the motion measured on the same material
+patch. The final energy observation excludes the rejected
+update. Keep the F35f proposal on a separate frame.
