@@ -7707,3 +7707,33 @@ Dropping a predicted endpoint cannot validate the other.
 Reject a level series that excludes zero before interpreting
 inclines. Test analysis on synthetic data separately.
 No actual release, order or motor operation is authorized.
+
+### F40a · 2026-12-13 UTC · transfer the wet housing to tracking and sensing
+
+The 64 mm end gives 1.21 mm maximum drift on all 32 F38v
+rack cases. The 4 kHz E return 150 leaves about 0.064 N
+of drive headroom. The minimum A distance at 154 is only
+4.224 mm, below the worst M distance of 8.934 mm. F38z
+also extends the actual guard 15.4 mm. A change of housing
+can invalidate an otherwise successful manipulation.
+
+Freeze the 16 E and A load and unload states at 4 kHz
+in F38v. Repeat without any hardware change at 8 kHz.
+Then use assembly moments alone, the same moments with
+the actual conservative housing, and the housing plus the
+F38z unknown mass allowances, each at both 4 and 8 kHz.
+This adds 112 motions to the 16 original controls. Keep
+registration, limits, object state, shoe, motor, gains
+and assistance unchanged. Require no original flags, no
+new retries or interventions, 8 mm drift, 2 mm modeled
+distance over the full plate trajectory, at most 1 mm
+drift disagreement within each clock pair, 36 N spring,
+40 mm/s shaft and slide limits and the original wrist,
+contact, pressure and base checks. Keep false detections
+and aborts, including those without a completed carry.
+Report the first failing component of each comparison
+including isolated loss of the guard margin. Show actual
+positive clearance separately from the modeling threshold.
+Compare to M from F38z on the corresponding start only
+after all complete. Retain previous endpoints. Do not
+change the carrying pose to earn a pass.

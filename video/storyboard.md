@@ -1857,3 +1857,12 @@ at count 30, showing the dry contribution and equal
 motor requests. Move to [the unpowered guide](../evidence/figures/tilt.svg).
 Show 0 versus 1.54 mm at 5°. Keep “predicted” on screen.
 No suggestion of a real prototype test.
+
+### F40a · the back of the hand matters
+
+Show a plate side view at the closest approach to the
+carrier, with the old end plane and the new housing drawn
+to scale. Mark 2 mm as the required modeled margin.
+Compare M, E and A at the two rates. Mark any physical
+overlap separately from reserve loss. This is an assisted
+rack and a known plate family.
