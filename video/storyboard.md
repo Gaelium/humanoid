@@ -1426,3 +1426,14 @@ Mark E 196 on both grids, using the full M1 pad. Compare
 actual motion at the guard alongside E 199. Keep the new
 1.60 mm miss visible even if a new speed clears it. Show
 the maximum across all seeds separately.
+
+### F39i–j · is the pressure actually known?
+
+Show a schematic bar across the pad with the contact at
+center and at an extreme. Label normal force, bending
+lever and load cells as estimates. Put the measured-travel
+and direct pressure bands on the same axis. Mark the
+time between sensing contact and stopping, including
+the earlier hard limit. No footage of powered hardware.
+Show the additional dimensions and price before any
+recommendation.

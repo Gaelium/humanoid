@@ -6426,3 +6426,98 @@ slower qualifying new speed and repeat F38n on all 192
 cases. Otherwise investigate command onset and regulator
 timing. Keep F38n as its own failure. No controller or
 hardware claim from simulated release timing.
+
+### F39i · 2026-12-13 UTC · measure the load at each pad
+
+The 2.70 mm Early stop and wide calibration from cellscale 7
+left errors at 172 of 610 requested loads. Compare indirect
+estimation to one additional four-wire load cell behind
+each pad. Reserve the existing axial pickup and slide scales.
+A single cell on one of the two moving pads could miss a
+one-sided contact. Assume a completely closed local loop
+with one bridge per pad. This calculation gives a necessary
+error budget for regulation, with no dynamic benefit assumed.
+Repeat F39h on all 610 points from 1.07 through 31.5 N.
+Use its interpolated fractional tolerance and the 36 N
+upper gate. Count failures on the ramp and on the four
+original commands separately. No credit for an average
+over pads. Do not extend the assumed specifications to
+a 20 kg cell with conflicting documentation.
+
+Compare nominal 5 kg and 10 kg cells, a full and a
+stepped pad, tangential ratio 0 and 0.78, four service
+cases and three residual cross sensitivities. There are
+96 deterministic load envelopes. Use the limits from
+the [10 kg product drawing](https://cdn-shop.adafruit.com/product-files/4542/C14641+C14642+C14643+datasheet.png)
+as a planning hypothesis for both. Sum absolute 0.03%
+full-scale nonlinearity, hysteresis and repeatability,
+plus 0.05% corner error. Keep 0.02 N added reference and
+0.01 N electronics error as development targets. Simulate
+fresh horizontal calibration at rest. Then add residual
+mass, attitude and acceleration errors of 2 g, one degree
+and 0.25 m/s² for a 65 g supported face. For warm service
+add three minutes of creep (0.05% full scale) and 5 °C
+change at 0.30% and 0.03% full scale per 10 °C for zero
+and sensitivity. For a lost compensation estimate keep
+those warm errors and allow the full projected weight
+and 1 m/s². Treat electronic drift at actual temperature,
+contamination, bond loads and shock as unverified.
+
+Take an ideal symmetric load plate centered at X=151,
+Z=0 mm. Put the 75 mm bar along Z with a bridge center
+11.85 mm behind contact, including 2 mm skin, 3 mm facing
+and 0.5 mm stand-off. Bound resultant moments over all
+F39c pad corners and every tangent in the stated disk.
+The nominal applied end is 27 mm from the bridge center.
+Use the greater of direct load and absolute primary
+bending divided by this lever as a utilization proxy.
+Check nominal rated capacity and the vendor's suggested
+factor of two on the 36 N gate and on the earlier 56.92 N
+spring load. Include transverse bending and torsion in
+the record. There is no published rating for these loads.
+Compare ideal rejection with 0.5% and 2% residual response
+to transverse force plus moment components referred to
+the same 27 mm lever. Include primary moment deviation
+from the calibrated loading point. Use sign combinations
+and the disk support function for worst-case error.
+
+Plot static true force intervals against the encoder
+baseline, component error contributions and load factors.
+Require all points in bounds, a 2× single-axis rating
+reserve, a fit inside the existing 16 mm pad with a
+second 3 mm plate and 0.5 mm clearance, and verified
+multiaxis and wet service ratings for promotion. Report
+which requirements fail, mass and price impact, and
+the smallest bench test before committing to this layout.
+
+### F39j · 2026-12-13 UTC · pressure rise during a blocked approach
+
+Estimate closing distance from first contact until local
+stop on the same 128 physical Early 14 spring variants.
+Pin the rack, allow the motor to continue at a constant
+equivalent shaft speed and stop instantly at the end of
+the modeled delay. Retain the positive 18 N s/m damping
+term during compression. Account for the largest loss of
+force reading from F39i across all corners on the warm
+10 kg stepped pad with 0.5% residual coupling. Compare
+perfect reading and the 5 kg alternative under identical
+conditions. Include 2.30 and 31.5 N trigger levels, 4.5,
+15, 24 and 36 mm/s motion and five delays. Use 1 ms as
+a hypothetical local stop, 3.125 ms for one 320 SPS period,
+5.125 ms with control overhead, 14.5 ms for four periods
+plus 2 ms and 27 ms to represent long latency. These are
+sensitivity points. The data sheet specifies four cycles
+for a fresh conversion. The filter response in continuous
+operation remains to be measured. This is 120 envelopes.
+
+Report static deflection, trigger and peak reaction,
+latest acceptable delay at 36 N, the lower task ceiling
+and compression margin to the first possible hard stop.
+Stop counting elastic force at the limit and flag hard
+contact as unbounded. Report loss of monitoring separately.
+No delay can be promoted from this screen alone. Current,
+inertia, controller lag, friction, power interruption,
+load bypass and independent overload protection require
+separate checks. Plot speed and reaction against delay.
+Hold hardware transfer on any hard-stop or limit violation.
+The calculation is for an unpowered bench design.
