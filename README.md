@@ -38,6 +38,10 @@ recovers all five wrist strikes, raises the score to 60 of 75 and
 adds one new refusal on a previously successful mug. The 20 ms
 delay in these runs affects motor commands. The diagnostic grip
 check reads local strips and opening without a transport delay.
+[Delaying hand and wrist observations](evidence/readback.md) left all
+225 decisions unchanged. Peak reaction increased by up to 5.467 N.
+[Older appliance and cloth tests](evidence/earlier.md) are scored
+separately, including the three-rate plate comparison.
 
 **If the object moves**, [one withdrawal and retry](evidence/recovery.md)
 recovered the block and spoon, but the hand descended onto the cup

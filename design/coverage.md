@@ -774,3 +774,12 @@ G9 adds a post-image disturbance and a single active reacquisition.
 No assistance, category supplied, known nominal open counter, identical
 initial observations across A. Keep the tested G7 architecture frozen
 for measuring transfer. Do not pool the different experiments.
+
+### G8e and prior studies · Timing, material and assistance
+
+| Requirement | Result | Remaining qualification |
+|---|---|---|
+| Readout latency | [20 ms sensor delay](../evidence/readback.md) preserved all 225 decisions but changed every wrist-regulated final state. A bowl gained 5.467 N peak excess | Physical delay distribution, peak load at higher sampling, slip and independent contact stop |
+| Appliance hand | [Assisted cycles](../evidence/earlier.md) passed 32/40 at 16 kHz. Eight of 40 survived all three-rate checks | Measured load, travel and cover clearance. Keep supports and guides in the assistance label |
+| Laundry stages | [Three of eight active stacks](../evidence/earlier.md). Hover outcome separate. Two successful guided half folds | Same mobile robot from pickup to withdrawal on ordinary garments. Manual placement and guided fixtures remain separate |
+| Floor tools | 56/56 marked 36 mm assisted returns at one switch offset | Actual unmarked implements, cord or hose, acquisition, full use and return without fixture |

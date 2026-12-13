@@ -213,3 +213,14 @@ still has value for the block and spoon. Evaluate earlier contact
 sensing, stopping distance and actual processing delays before
 combining the policies. Use fresh perturbations after the last
 image as a disproof test. No real actuator operation is authorized.
+
+### Timing and unfinished earlier work
+
+[G8e](../evidence/readback.md) preserves pass counts while increasing
+one peak by 5.467 N. Prioritize a local force and motion check under
+disturbance before assuming a delayed policy protects tableware.
+The [three-rate comparison](../evidence/earlier.md) rules out treating
+a higher cycle score alone as convergence. Keep all registered,
+unattempted inputs in the [pause inventory](../evidence/paused.json).
+Resume one only if it informs a whole-machine decision or necessary
+safety test.

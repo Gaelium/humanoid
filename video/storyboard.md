@@ -2704,3 +2704,20 @@ of support reserve. Parkview 1 shows the spoon from 0 to 24.41 s.
 Mention its 1.34 s processing cost and simulated one-second allowance.
 All times within clips follow simulation time. No camera delivers
 measured data from a physical home.
+
+### The score stays the same while the reaction changes
+
+Insert a six-second **simulation data** graphic after the G8d
+comparison. Use the [wrist load plot](../evidence/figures/readback.svg).
+Highlight the room bowl in the first column, 3.406 → 8.872 N, 200 Hz
+samples. The delay adds four samples on the return path. The drive
+queue is 20 ms in both cases. Cite `sightmove-0100-845d1c01` and
+`readback-0025-498e4967`. No dedicated G8e clip. Existing G8d
+recordings use the earlier read schedule.
+
+For the prior-studies appendix show the [clock pairs](../evidence/end_clocks.csv)
+and [separate screens](../evidence/figures/earlier.svg) as graphics.
+Use eight original starts × five variants on the plate slide and label
+the rail and handle aids. On the cloth slide show 3/8 active stacks,
+with the no-contact hover outside the denominator. No original movie
+of that active stack panel is claimed.

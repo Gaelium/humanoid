@@ -1,0 +1,143 @@
+{
+  "batch": "restcpu",
+  "code_sha256": "2cf523db4b0a2c560d3cc82b8523195ccbd9192721dc4c7fd881c4f0c0333852",
+  "environment": {
+    "lock": "07bb62f6399509f47c5cc4017c0b88ba29fd0ca89c6fbbd1b8933c1f3abf64fa",
+    "mujoco": "4.1.0",
+    "mujoco-core": "4.1.0",
+    "mujoco-warp": "4.1.0",
+    "newton": "1.9.0",
+    "numpy": "2.2.6",
+    "nvidia-ml-py": "13.620.70",
+    "platform": "x86_64",
+    "python": "3.12.16",
+    "scipy": "1.15.3",
+    "warp-lang": "1.20.1+cu12"
+  },
+  "grid_order": [],
+  "revision": "f569763c07689dc3459060232a502f0ec5646d33",
+  "schema": 3,
+  "settings": {
+    "cases": [
+      {
+        "accumulation": "fixed",
+        "air": 1.0,
+        "bend": 4e-05,
+        "bound_mm": 2,
+        "damping": 0.35,
+        "decompose": true,
+        "density": 0.3046,
+        "design": "belt",
+        "device": "cpu",
+        "dt": 4.1666666666666665e-05,
+        "frames": 600,
+        "initial_state": "patch",
+        "layer_mu": 0.35,
+        "mesh": [
+          17,
+          25
+        ],
+        "mode": "M",
+        "model": "driven_sheet",
+        "modulus": 1800.0,
+        "parent_case": 0,
+        "pressure": 0.0,
+        "radius": 0.0015,
+        "refit": 5,
+        "rest_sign": 0,
+        "seed": 0,
+        "self_collision": true,
+        "setting": 3,
+        "sigma_mm": 0,
+        "size": [
+          0.283,
+          0.4125
+        ],
+        "skin": 0.0045,
+        "stiffness": 50000000.0,
+        "task": "free-hanging",
+        "trial": "cotton_A3_shake_slow_hanger"
+      },
+      {
+        "accumulation": "fixed",
+        "air": 1.0,
+        "bend": 4e-05,
+        "bound_mm": 2,
+        "damping": 0.35,
+        "decompose": true,
+        "density": 0.3046,
+        "design": "belt",
+        "device": "cpu",
+        "dt": 4.1666666666666665e-05,
+        "frames": 600,
+        "initial_state": "patch",
+        "layer_mu": 0.35,
+        "mesh": [
+          17,
+          25
+        ],
+        "mode": "M",
+        "model": "driven_sheet",
+        "modulus": 1800.0,
+        "parent_case": 0,
+        "pressure": 0.0,
+        "radius": 0.0015,
+        "refit": 5,
+        "rest_sign": 1,
+        "seed": 0,
+        "self_collision": true,
+        "setting": 3,
+        "sigma_mm": 0,
+        "size": [
+          0.283,
+          0.4125
+        ],
+        "skin": 0.0045,
+        "stiffness": 50000000.0,
+        "task": "free-hanging",
+        "trial": "cotton_A3_shake_slow_hanger"
+      },
+      {
+        "accumulation": "fixed",
+        "air": 1.0,
+        "bend": 4e-05,
+        "bound_mm": 2,
+        "damping": 0.35,
+        "decompose": true,
+        "density": 0.3046,
+        "design": "belt",
+        "device": "cpu",
+        "dt": 4.1666666666666665e-05,
+        "frames": 600,
+        "initial_state": "patch",
+        "layer_mu": 0.35,
+        "mesh": [
+          17,
+          25
+        ],
+        "mode": "M",
+        "model": "driven_sheet",
+        "modulus": 1800.0,
+        "parent_case": 0,
+        "pressure": 0.0,
+        "radius": 0.0015,
+        "refit": 5,
+        "rest_sign": -1,
+        "seed": 0,
+        "self_collision": true,
+        "setting": 3,
+        "sigma_mm": 0,
+        "size": [
+          0.283,
+          0.4125
+        ],
+        "skin": 0.0045,
+        "stiffness": 50000000.0,
+        "task": "free-hanging",
+        "trial": "cotton_A3_shake_slow_hanger"
+      }
+    ],
+    "common": {},
+    "runtime": "accelerated"
+  }
+}

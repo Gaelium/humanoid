@@ -2668,3 +2668,33 @@ G3c–d and existing runs. The G3e fold implementation has passed path
 and scoring checks. The GPU cases are registered and intentionally
 unstarted. Preserve them for later. Leave the project paused after
 the handoff and final verification.
+
+## 2026-12-13 UTC · G8e and remaining earlier development records
+
+[Delayed readout](evidence/readback.md) retains 63/75 known E,
+54/75 one-frame A and 60/75 with sides under the full scoring
+gates. All 24 wrist-regulated motions ended differently at a
+20 ms return delay. Peak excess on `readback-0025-498e4967`
+rose to 8.872 N. Keep the physical response question open.
+[Earlier studies](evidence/earlier.md) include all 368 completed
+requests and 102 interruptions. The 4, 8 and 16 kHz assisted
+plate comparison closes with only 8/40 meeting all agreement
+and success criteria with the rigid control. All 96 compliant
+records crossed an extrapolation flag. No new physical rating.
+
+Recorded 26 previously registered configurations with no attempts
+(446 inputs) in [the pause inventory](evidence/paused.json). This
+protects their frozen histories and exact indices without scoring them.
+Tests passed 551 native and 49 isolated. Rehearsed installation from
+a tracked export of 694761a with the existing Git objects, a new venv,
+GPU dependencies and CAD. Native checks, isolated CPU solver checks,
+the published audit (47,803 records, 193 documents), exact watchdog,
+failed cup and v4 CPU replays passed. The surface-kit ZIP regenerated
+byte for byte. The fresh test used no other checkout or branch.
+
+16.804 GB current, sampled peak 16.806, projected 19.143, 63.196 normal
+and 83.196 soft room. Drive free 298.507 GB. Local files 15.647 GB,
+evidence 0.483, native environment 0.456, Git 0.176. No cleanup.
+Next reserve 0.068 GB for the last G7 block and up to 0.71 GB
+for the predetermined selection. Continue outstanding cloth runs,
+analysis and pause preparations only.

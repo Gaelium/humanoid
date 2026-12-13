@@ -1608,3 +1608,29 @@ closing. Observing after the drive avoided those events on the same
 starts. Include planning compute overruns and static controls in the
 result. Disturbances after parking or on unfamiliar surfaces could
 reverse the decision.
+
+### G8e · Sensor transport and reaction loads
+
+In the [timing correction](../evidence/readback.md), we delayed
+hand and wrist observations by four control samples. We retained the
+command path, losses, prior estimates and abort rules. Acceptance
+changed on 0/225 comparisons. All 24 motions using wrist regulation
+ended at different states. A bowl reached 8.872 N above supported
+weight in place of 3.406 N. A sliding object remained undetected
+in the one-frame group. Changing read timing therefore affects the
+measured load reserve even with the same task count. Detection
+windows alone cannot establish a protective response.
+
+### Prior studies · Assisted plate cycles and free textile stages
+
+The [remaining development records](../evidence/earlier.md) extend
+the assisted wet plate test to 16 kHz. Across eight starts and five
+end variants, 28, 32 and 32 of 40 met the original cycle criteria at
+4, 8 and 16 kHz respectively. Only eight combinations met the
+additional pairwise agreement and rigid reference checks throughout.
+All 96 flexible records exceeded at least one extrapolation flag.
+The measurements do not establish end strength. In the guided cloth
+work, both half folds completed, yet the crease intervention failed
+the stationary-half gate 16/16 and only 3/8 active stacks passed.
+Keep the no-contact hover and the assisted stick return outside any
+claim of unaided household operation.

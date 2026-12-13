@@ -1516,3 +1516,18 @@ mast strike on four previously passing horizontal tasks.
   `parkcup-0000-4acb6df0` and [timecodes](../video/storyboard.md).
   The same camera provided both observations. Two computation times
   exceeded the modeled delay.
+
+- [G8e · Delayed hand and wrist observations](readback.md) matches all
+  [225 requests](readback.csv) to G8, with [alarm counts](readback_alerts.csv)
+  and [support loads](figures/readback.svg). See `scripts.readback_report`.
+  Pair `sightmove-0100-845d1c01` with `readback-0025-498e4967`.
+  Only the latter has the added 20 ms read delay. No new movie.
+- [Previously running experiments](earlier.md) closes [368 cases](earlier.csv)
+  with [14 separate screens](figures/earlier.svg). See `scripts.earlier_report`,
+  [120 paired clock comparisons](end_clocks.csv) and the raw shards at the
+  end of the report. Preserve the 102 interrupted attempts and separate
+  the passing hover control from three successful active stacks.
+- [Unstarted or incomplete inputs](paused.json) have no credit.
+  `python -m scripts.paused` checks the digest, prior records and every
+  missing index. `python -m scripts.history_audit` checks the registered
+  source trees and dependency locks in the full Git history.

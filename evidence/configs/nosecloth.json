@@ -1,0 +1,222 @@
+{
+  "batch": "nosecloth",
+  "code_sha256": "edafb84e3c327a1a44dc7ad96fc5d155dec0143b81cd67b37cc43b5c59f6adc2",
+  "environment": {
+    "lock": "07bb62f6399509f47c5cc4017c0b88ba29fd0ca89c6fbbd1b8933c1f3abf64fa",
+    "mujoco": "4.1.0",
+    "mujoco-core": "4.1.0",
+    "mujoco-warp": "4.1.0",
+    "newton": "1.9.0",
+    "numpy": "2.2.6",
+    "nvidia-ml-py": "13.620.70",
+    "platform": "x86_64",
+    "python": "3.12.16",
+    "scipy": "1.15.3",
+    "warp-lang": "1.20.1+cu12"
+  },
+  "grid_order": [],
+  "revision": "4f01250035092a4a6304c6d7646a7e8ad024c9b6",
+  "schema": 3,
+  "settings": {
+    "cases": [
+      {
+        "center": [
+          0.0,
+          0.0
+        ],
+        "gripper": "broad",
+        "layers": 1
+      },
+      {
+        "center": [
+          0.0,
+          0.0
+        ],
+        "gripper": "round",
+        "layers": 1
+      },
+      {
+        "center": [
+          0.0,
+          0.0
+        ],
+        "gripper": "fixed",
+        "layers": 1
+      },
+      {
+        "center": [
+          0.0,
+          0.0
+        ],
+        "gripper": "roller",
+        "layers": 1
+      },
+      {
+        "center": [
+          0.0,
+          0.0
+        ],
+        "gripper": "round",
+        "layers": 1,
+        "nose_N_m": 950.0
+      },
+      {
+        "center": [
+          -0.119,
+          0.0
+        ],
+        "gripper": "broad",
+        "layers": 1
+      },
+      {
+        "center": [
+          -0.119,
+          0.0
+        ],
+        "gripper": "round",
+        "layers": 1
+      },
+      {
+        "center": [
+          -0.119,
+          0.0
+        ],
+        "gripper": "fixed",
+        "layers": 1
+      },
+      {
+        "center": [
+          -0.119,
+          0.0
+        ],
+        "gripper": "roller",
+        "layers": 1
+      },
+      {
+        "center": [
+          -0.119,
+          0.0
+        ],
+        "gripper": "round",
+        "layers": 1,
+        "nose_N_m": 950.0
+      },
+      {
+        "center": [
+          0.0,
+          0.0
+        ],
+        "gripper": "broad",
+        "layers": 2
+      },
+      {
+        "center": [
+          0.0,
+          0.0
+        ],
+        "gripper": "round",
+        "layers": 2
+      },
+      {
+        "center": [
+          0.0,
+          0.0
+        ],
+        "gripper": "fixed",
+        "layers": 2
+      },
+      {
+        "center": [
+          0.0,
+          0.0
+        ],
+        "gripper": "roller",
+        "layers": 2
+      },
+      {
+        "center": [
+          0.0,
+          0.0
+        ],
+        "gripper": "round",
+        "layers": 2,
+        "nose_N_m": 950.0
+      },
+      {
+        "center": [
+          -0.119,
+          0.0
+        ],
+        "gripper": "broad",
+        "layers": 2
+      },
+      {
+        "center": [
+          -0.119,
+          0.0
+        ],
+        "gripper": "round",
+        "layers": 2
+      },
+      {
+        "center": [
+          -0.119,
+          0.0
+        ],
+        "gripper": "fixed",
+        "layers": 2
+      },
+      {
+        "center": [
+          -0.119,
+          0.0
+        ],
+        "gripper": "roller",
+        "layers": 2
+      },
+      {
+        "center": [
+          -0.119,
+          0.0
+        ],
+        "gripper": "round",
+        "layers": 2,
+        "nose_N_m": 950.0
+      }
+    ],
+    "common": {
+      "backend": "Warp shell",
+      "bend": 4e-05,
+      "damping": 0.35,
+      "density": 0.3046,
+      "design": "belt",
+      "device": "cuda:0",
+      "dt": 2.0833333333333333e-05,
+      "friction": 0.35,
+      "inspect_faces": true,
+      "layer_mu": 0.35,
+      "layers": 1,
+      "mesh": [
+        25,
+        19
+      ],
+      "model": "shell_pick",
+      "modulus": 1800.0,
+      "order": 2,
+      "pressure": 0.75,
+      "radius": 0.0015,
+      "ramp_s": 0.5,
+      "refit": 5,
+      "self_collision": true,
+      "size": [
+        0.24,
+        0.18
+      ],
+      "skin": 0.0018,
+      "start_label": "Unbroken surface  /  Unmarked cotton proxy",
+      "stiffness": 50000000.0,
+      "task": "pinch"
+    },
+    "runtime": "accelerated"
+  }
+}

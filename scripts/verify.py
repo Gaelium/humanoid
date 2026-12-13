@@ -93,6 +93,9 @@ def verify(media=False, tracked=False):
             verify_kit()
     all_rows = {}
     total = 0
+    paused_path=root/"paused.json"
+    paused=json.loads(paused_path.read_text()) if included(paused_path) and paused_path.exists() else {}
+    open_batches=set()
     retired={}
     for p in (root/"configs").glob("*.json"):
         if included(p):
@@ -139,12 +142,18 @@ def verify(media=False, tracked=False):
                 assert (r["outcome"]=="pass") == (len(r["events"])==0), r["id"]
         if path.stem in retired:
             assert finished==Counter(retired[path.stem])
+        elif path.stem in paused:
+            from scripts.paused import require
+            require(paused[path.stem],sha,inputs,rows)
+            open_batches.add(path.stem)
+            print("Explicitly unscored requests",path.stem,len(paused[path.stem]["remaining"]))
         else:
             assert finished+Counter(obj["settings"].get("retain",[]))==Counter(range(len(cases))), path
             if "retain" in obj["settings"]:
                 assert obj["settings"]["replaces"] in retired
         total += len(rows)
         print(path.stem, len(rows), dict(Counter(r["outcome"] for r in rows)))
+    assert open_batches==set(paused), "Pause record missing a configuration or pointing to a retired batch"
     logged_ids = []
     for shard in sorted((root/"runs").glob("*.jsonl")):
         if included(shard):
@@ -323,6 +332,21 @@ def verify(media=False, tracked=False):
         with path.open() as f:
             assert list(csv.DictReader(f))==[{k:str(v) if v is not None else "" for k,v in r.items()}
                                             for r in expected],name
+    if (root/"readback.csv").exists() and included(root/"readback.csv"):
+        from scripts import readback_report
+        panels=completed(readback_report.INPUTS)
+        rows=readback_report.results(panels)
+        flags=readback_report.counts(rows)
+        check_table("readback",rows)
+        check_table("readback_alerts",flags)
+        assert (root/"readback.md").read_text()==readback_report.report(panels,rows,flags)
+    if (root/"earlier.csv").exists() and included(root/"earlier.csv"):
+        from scripts import earlier_report
+        legacy=completed(earlier_report.INPUTS)
+        rows=earlier_report.results(legacy)
+        check_table("earlier",rows)
+        check_table("end_clocks",earlier_report.frequency(legacy))
+        assert (root/"earlier.md").read_text()==earlier_report.report(legacy,rows)
     if (root/"park_watch.csv").exists() and included(root/"park_watch.csv"):
         from scripts import park_watch_report,home_film
         panels=completed(park_watch_report.INPUTS+" parkview")
