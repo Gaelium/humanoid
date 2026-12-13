@@ -7379,3 +7379,51 @@ clock and slot changes. Require all levels to pass before
 a proposed assembly can advance. This is an adversarial
 subset selected from central reactions only. It cannot
 bound the other combinations away from the centered stop.
+
+### F36w · 2026-12-13 UTC · acquisition with the plate-compatible end
+
+F38s selected a 64 mm wide end with 14 mm projection.
+Before attributing any improvement to the transmission,
+change only the end width on F36q Early A cases 0, 1,
+3, 4, 6, 10, 12, 13 and 15. These are every stepped
+A case. Use the uninterrupted table with a flat, unmarked
+240 × 180 mm proxy under one unladen hand. The cloth
+has no preformed grasp point. Keep one layer with 36
+and 22 mm openings and two layers with 36 mm opening.
+Compare the original 10 mm Q2, 10 mm Q4 and 5 mm Q2
+at 96 kHz. Report acquisition, held mass, lower layer
+displacement, slip, loading, speed, separation, release
+and retreat where the script observes them. Keep every
+existing F36l gate, including the F36d paired numerical
+test. Report the width contrast apart from refinement.
+
+For both 36 mm openings at both Q2 pitches, retain this
+same controller and use the F39r nominal center pin pair.
+Compare the original hard dry impulse to the F39s slide
+rule only, with the same rotor friction and force limits.
+There are nine width transfers and eight additional fitted
+runs. Keep any disagreement as physical uncertainty even
+if one rule is closer to a native rigid stop. Require both
+rules and both grids to agree before recommending that
+contact for hardware. A physical rail test remains necessary.
+
+### F36x · 2026-12-13 UTC · actual folding, spread and stack with one package
+
+Apply the F36w Early M1 center pin pair, 36 mm opening,
+64 mm strip and both dry endpoints to the original F36i
+half fold, both unrestrained drops, center and leading
+stack paths (cases 1, 7, 13, 19, 25) and the two F36t
+center lifts (1 and 7). Use both hands with the shared
+three-device schedule and jaw slots A and B. This changes
+multiple features together. Compare only the friction
+endpoints causally here. No opening, travel, shape, cloth
+or timing retune. Check every request at 200 Hz before
+running the 14 contact simulations. Keep the original
+trajectory, motion, grasp, speed, strain, layer, release
+and retreat checks per family. Show failed acquisition
+separately from transport, shape and release failures.
+Keep initial drop failures visible. Use all available
+triangle penetration checks and repeat credible outcomes
+at higher resolution. No stack of two initially flat pieces
+counts toward a continuous fold-to-stack task. All motions
+use guided wrists on ordinary continuous support.

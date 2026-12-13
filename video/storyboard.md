@@ -1754,3 +1754,13 @@ disagreement and label the 0.146 N spring margin on the
 64 mm candidate. For [F39t](../evidence/figures/pinwindow.svg)
 zoom the light band and mark the 5 µm seat assumption. Keep
 the adjusted stops separate from motion footage.
+
+### F36w–x · one hand shape for a plate and a cloth
+
+Move from the F38s end-width cross section to the 44 and
+64 mm ends on a free, initially flat two-layer specimen.
+Show lower layer excursion and the measured grip interval.
+Match the same camera on the two friction endpoints during
+both loose drops, edge and center folds and stack retreat.
+Keep transport from hiding acquisition failures. Label
+separate starts, guided wrists, mesh and dry law.
