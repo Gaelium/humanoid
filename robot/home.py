@@ -213,6 +213,18 @@ def film(capture,task,t,values,phase):
         distance,azimuth,elevation=.54,109,-56
     if task.k in ("drawer","cupboard"):
         distance,azimuth,elevation=.56,38,-10
+    current=task.plan.c.get("low_return") and task.plan.c.get("short_end")=="ab"
+    if current:
+        # Keep the wrist drive out of the line of sight during a rim grasp.
+        if task.k in ("plate","bowl"):
+            distance,azimuth,elevation=.625,146,-64
+            behind=d["wall"]-d["x"]
+            if behind<.25:
+                azimuth=126
+        if task.k=="spoon":
+            distance,azimuth,elevation=.38,116,-49
+        if task.k=="handoff":
+            distance,azimuth,elevation=.78,99,-27
     cams=[camera((d["drive"]*.65+.245,0.,.685),2.43,57,-15),
           camera(focus,distance,azimuth,elevation)]
     first=("Lift","lift_mm","mm",None)

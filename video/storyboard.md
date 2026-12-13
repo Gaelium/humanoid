@@ -2507,3 +2507,10 @@ the original 62.86 s three-action attempt continuous even on failure.
 The separate reel may cut between labeled starts. Include the sponge
 and the combined plate alongside successful attempts. Separate clips
 of guided cloth or assisted machines cannot stand in for this robot.
+
+After static framing checks on the assembled G6 machine, use
+146° / −64° on dishes with room behind, moving the azimuth to
+126° near the wall. Use 116° / −49° on the spoon and 99° / −27°
+on the handover. The lower G5 dish view hid the rim behind a forearm.
+The fixed camera candidates were pose previews only. No preview is
+used for scoring or in the recordings.

@@ -13,7 +13,8 @@ from scripts.challenges import store
 from scripts.cloth_report import groups
 
 INPUTS={"homefilm":"homeexec","trayfilm":"kitchen trayclear traytip","routefilm":"roomroute",
-        "endfilm":"stowroute shortstow rimreach rimpath lipstart landseat landrooms"}
+        "endfilm":"stowroute shortstow rimreach rimpath lipstart landseat landrooms",
+        "twinfilm":"twintray twinhome twinrooms"}
 
 
 def selected(name,g):
@@ -36,6 +37,20 @@ def selected(name,g):
         assert all(r["mode"]=="E" and r["initial"]["task"]=="spoon" for r in spoon)
         assert all(r["mode"]=="E" and r["initial"]["task"]=="bowl" for r in bowl)
         return [*spoon,*bowl,g["landseat"][15],g["landrooms"][5]]
+    if name=="twinfilm":
+        kitchen=g["twintray"][2]
+        assert kitchen["mode"]=="E" and kitchen["initial"]["dt"]==.00025
+        core=[s for s in g["twinhome"] if s["mode"]=="E"]
+        assert tuple(s["initial"]["task"] for s in core)==layout.FULL
+        changes=g["twinrooms"]
+        def varied(task,cell):
+            same=[s for s in changes if s["initial"]["task"]==task and s["metrics"]["executed"]]
+            return next((s for s in same if s["initial"]["cell"]==cell),same[0])
+        extras=[varied("plate","both"),varied("rack","both"),varied("handoff","both"),varied("shelf","room")]
+        miss=next(s for s in changes if s["events"] and s["metrics"]["executed"])
+        if miss not in extras:
+            extras.append(miss)
+        return [kitchen,*core,*extras]
     raise ValueError(name)
 
 
