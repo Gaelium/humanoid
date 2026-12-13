@@ -16,10 +16,12 @@ a broad heel and a narrower fingertip for comparison. See
 [staged pickup](evidence/inset.md), [cloth contact](evidence/intrusion.md),
 [drive timing](evidence/wire.md) and [assisted rinse](evidence/valve.md).
 The latest cloth runs still show significant drift and contact sensitivity.
-The [unpowered CAD assembly](hardware/cad/README.md) adds load paths,
-clearances and local printable fit models. The [revised cost](hardware/hand-cost.md)
-is at least $193 above target in these scenarios. The final sensor layout,
-mechanical qualification and compatibility with real tools remain open.
+The [original assembly](hardware/cad/README.md) and [revised tab](hardware/fea/README.md)
+have local, unpowered fit models. The [remote contact response](evidence/decay.md)
+can exceed the deflection at the drive. The [hand comparison](hardware/hand-cost.md)
+exceeds target by at least $193.06. With the [provisional optical readout](hardware/readout.md)
+the lowest scenario reaches $2,736.10, $236.10 over target.
+Sensor performance, durability and real tool compatibility remain open.
 
 ## Local setup
 

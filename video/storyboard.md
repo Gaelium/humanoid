@@ -2173,3 +2173,14 @@ largest motion across the actual shoe. Mark the last
 0.01 mm crossing, required 5 ms observation and
 independent oscillator prediction. Keep the short
 failure visible. Label this a synthetic load release.
+
+**F40e–m result** Start at the [changed tab](../evidence/figures/tab_inspection.svg).
+Compare the 234 mm³ interference, cut and internal stock
+on one scale. Hold the 0.35 mm bearing callout. Show
+[drive and shoe travel](../evidence/figures/elastic.svg)
+next to the same 36 N line of action. Cut to the
+[release trace](../evidence/figures/decay.svg) for
+`seatdecay-0031-5383e8f8`. The duration panel is the
+maximum across clocks and loads. Label 24 missed mount
+checks, 32 missed whole shoes at 50 ms and 0 at 200 ms.
+No measured stiffness, strength or real actuator footage.

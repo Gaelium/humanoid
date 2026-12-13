@@ -1376,3 +1376,21 @@ hypotheses have two slide friction settings each.
 [responses by pair](stitchcuda.csv). Eight GPU cases
 reproduce the individual CPU input patterns within the
 prescribed response limits. Each case has 96 loads.
+
+### F40e–m · support compliance at the shoe
+
+[CAD, clearance and elastic response](elastic.md) ·
+[loads](elastic.csv) · [mesh changes](tab_change.csv) ·
+[regional contributions](tab_work.csv) · [reordering](tab_order.csv) ·
+[inspection and reproduction](../hardware/fea/README.md).
+Four repetitions with independent ordering accompany
+24 primary meshes. All 30 final motion comparisons meet
+both change limits. Keep the peak stress unresolved.
+
+[Static and dynamic shoe response](decay.md) ·
+[directions](seat_static.csv) · [matched releases](seat_release.csv) ·
+[clock effects](seat_rate.csv). The 96 extended trials
+preserve each of the original 96 histories to 90 ms.
+Both documented 32 kHz replays match assets, outcome,
+events and metrics. The unpowered assembly archive
+and sparse fields are local only.

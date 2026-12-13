@@ -594,3 +594,17 @@ credit. [Matched CPU and CUDA forces](../evidence/stitchcuda.md)
 pass all 768 prescribed conditions on each backend.
 An unloaded seam calculation cannot count as acquisition,
 separation, garment handling or a material measurement.
+
+### F40e–m · transmission and contact motion
+
+| Requirement | Development result | Remaining decision |
+|---|---|---|
+| Cover, guide and access | Nine poses, 2,080 pairs per pose, 0.20 mm inward gap, 0.35 mm to block | Passive [fit check](../hardware/fea/README.md) across travel |
+| ≤0.10 mm at drive, positive modeled gap | Taper misses, inner buildup passes under both restraints | Resolve tension transfer, preload and strength |
+| Motion at remote contact | Up to 2.539 mm at screened physical points at 36 N with screw restraints | Measure low-load slope and test plate transfer |
+| Decay within 0.01 mm | 72/96 at 50 ms in generalized lengths, 64/96 over the shoe, all within 200 ms | Identify actual damping at the contact |
+
+These [elastic screens](../evidence/elastic.md) and
+[releases](../evidence/decay.md) do not add a completed
+household task. Keep assisted and freestanding trials
+separate. A readout at the slide cannot certify a grip.

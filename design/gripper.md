@@ -974,3 +974,30 @@ friction and preload before changing the fold policy.
 The four center lifts retain contact, with shape
 errors after return. Keep all 14 cases for refinement
 on the same work surface.
+
+### F40e–m · measure the shoe as well as the transmission
+
+Select the 0.35 mm inner tab buildup for the next
+unpowered comparison. The [reinforced assembly](../hardware/fea/README.md)
+keeps the split profile and original 64 mm shoes.
+Mass assigned to the fixed guide is 248.115 g, with
+110.100 and 112.682 g moving including the two 65 g
+shoes. Keep the full moving tensors. The mass delta
+on each slide from the uncut state is −0.577 g.
+The simulation includes separate wrist, rotor and
+margin terms. Seals, wiring and mounting features
+remain provisional. No budget savings claimed.
+
+The [load comparison](../evidence/elastic.md) separates
+0.090 mm of drive travel from up to 0.810 mm including
+the remote reaction. The heavier 3 mm web cuts this
+to 0.526 mm or 0.506 mm with both changes. Its new
+envelope must clear the other hand and the plate before
+it can replace the tab. Test the lightest partial fix
+first, with [support compliance](../evidence/decay.md)
+and the same wrist path. The two assumed mount
+conditions cannot model an opening screw joint.
+Prioritize a passive low-load differential measurement
+over another motor selection. Measure a single joint
+before estimating the combined opening error of two
+moving shoes. Do not cancel predicted travel in software.

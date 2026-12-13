@@ -57,6 +57,15 @@ def verify(media=False, tracked=False):
         for name in relief_check.check(local=media)["sha256"]:
             assert included(ROOT/name)
         assert (ROOT/"robot/relief_data.py").read_text()==relief_check.source()
+    backed=ROOT/"hardware/cad/backed.json"
+    if backed.exists() and included(backed):
+        from hardware.cad import backed_check
+        for name in backed_check.check(local=media)["sha256"]:
+            assert included(ROOT/name)
+        assert (ROOT/"robot/backed_data.py").read_text()==backed_check.source()
+        if media:
+            from scripts.backed_kit import verify as verify_tab
+            verify_tab()
     strip=ROOT/"hardware/cad/strip.json"
     if strip.exists() and included(strip):
         from hardware.cad.strip_audit import check as check_strip
@@ -297,6 +306,19 @@ def verify(media=False, tracked=False):
         with path.open() as f:
             assert list(csv.DictReader(f))==[{k:str(v) if v is not None else "" for k,v in r.items()}
                                             for r in expected],name
+    if (root/"elastic.csv").exists() and included(root/"elastic.csv"):
+        from scripts import elastic_report
+        tables=elastic_report.results(local=media)
+        for name,rows in zip(elastic_report.TABLES,tables,strict=True):
+            check_table(name,rows)
+        assert (root/"elastic.md").read_text()==elastic_report.report(tables)
+    if (root/"seat_static.csv").exists() and included(root/"seat_static.csv"):
+        from scripts import decay_report
+        release=completed(decay_report.INPUTS)
+        tables=decay_report.results(release,local=media)
+        for name,rows in zip(decay_report.TABLES,tables,strict=True):
+            check_table(name,rows)
+        assert (root/"decay.md").read_text()==decay_report.report(release,tables)
     if (root/"wash.csv").exists() and included(root/"wash.csv"):
         from scripts.wash_report import collect,INPUTS
         observations,_,pairs=collect(completed(INPUTS))

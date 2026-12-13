@@ -2266,3 +2266,37 @@ Free 303.147 GB. .local 11.074 GB, .venv 0.456 GB,
 evidence 0.398 GB, Git 0.131 GB. No cleanup. Reserve
 2.051 GB per sequential GPU batch, 0.280 GB per
 independent elasticity solve and 0.053 GB for shieldrack.
+
+## 2026-12-13 UTC · F40e–m bracket, support and release
+
+[Fit and bench sheet](hardware/fea/README.md) ·
+[Elasticity](evidence/elastic.md) · [Dynamic response](evidence/decay.md).
+Adopt the 0.35 mm inner reinforcement for the next
+comparison only. Nominal moving masses including 65 g
+shoes are 110.10 and 112.68 g. All nine passive poses
+clear. In the screw restraint model 36 N moves the drive
+0.090 mm but the center contact 0.810 mm. Stress and
+joint closure are unresolved. At 50 ms the generalized
+motion criterion misses 24 of 96 and the entire shoe
+misses 32. All settle within 200 ms, with no change to
+the original record. The 2.32 MB inspection archive
+repeats byte for byte. Replayed both recorded 32 kHz
+local-support releases with exact agreement.
+
+Next apply these extremes to the same eight M plate
+grips with both integration rates, before changing a controller.
+Keep the rigid reinforcement as the paired baseline.
+F40b–d and F40g–h compare the guide enclosure on the
+other tasks. F43c is complete and awaits the paired
+report. F35i is running on the RTX 4070. Preserve the
+fine mesh and grip geometry comparisons. Estimated total
+with the readout starts at $2,736.10 with material and
+delivery assumptions. No physical qualification.
+
+37,881 indexed attempts. All 444 CPU and 37 isolated
+environment checks passed. Actual and peak 12.259 GB,
+projected 14.578 GB, normal and soft room 67.741 and
+87.741 GB. Free 302.977 GB. .local 11.227 GB, .venv
+0.456 GB, evidence 0.407 GB, Git 0.132 GB and scenes
+0.022 GB. No cleanup. Reserve 0.053 GB per 80-case
+native study and 2.051 GB per sequential GPU batch.

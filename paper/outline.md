@@ -1391,3 +1391,25 @@ uses duplicate pattern hashes and prescribed extensions.
 Worst CPU to GPU difference 0.000068 N/m, 0.399 and
 0.826 s summed response time respectively. These short
 checks do not predict whole-cloth throughput.
+
+### F40e–m · where compliance matters
+
+Introduce the geometric interference control before
+the [finite element comparison](../evidence/elastic.md).
+The taper loses 0.747 g per side but misses the working
+drive limit by 8.6 µm at the local supports. Reinforcing
+the inner surface costs 0.170 g and restores that motion
+margin. Explain the work split and dual restraint masks.
+State the maximum stress drift separately from the 30/30
+passing final displacement comparisons. The effective
+load at X = 155 requires opposing nodal reactions far
+larger than the external force. Joint closure is unknown.
+
+Follow with the [isolated shoe](../evidence/decay.md).
+As the metric moves from generalized lengths to the
+whole end, 24 short misses become 32. The long-window
+repeat preserves every earlier observation. The slowest
+corner takes 125.25 ms at the chosen clocks. Compare the
+exact transient, steady position, free decay and the
+next arm-level tasks separately. Keep assumed support
+and damping visible in every figure.
