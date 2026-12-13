@@ -1722,3 +1722,11 @@ each interval covers 96 starts. Show both sides. The low
 side also has two failures with the adverse assignment.
 Both clear when the seat gap pairing reverses. Add the
 correlated error assumption before the F39t section.
+
+### F38x · where the mark enters the test
+
+Show the paired identical E traces first. The diameter
+mark is only read by the synthetic registration path.
+Then show the same two signs on A, with the sensed pose,
+actual switch coordinate and any route refusal separately.
+Count repeated settings only once when stating coverage.

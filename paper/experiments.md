@@ -7302,3 +7302,27 @@ Do not extrapolate from the centered stop to arbitrary
 encoder phases, mixed sliding coefficients or dimensions
 inside the tested intervals. Use the observed extremes
 for the next sensitivity test before proposing a fit.
+
+### F38x · 2026-12-13 UTC · apply the marking error to registration
+
+The F38u and w marker signs have identical assets, events
+and metrics in all matched M and E pairs. Code inspection
+shows the known diameter enters the station detector only
+in mode A. Preserve both signs and every outcome. Count
+32 distinct E settings in F38u and eight distinct added
+motions in F38w. Use them as exact repeat checks. The
+marking error has not yet been varied in an active path.
+
+Now apply all 64 F38u cases to the matching synthetic
+registration starts A 200 and 202. Verify that only the
+mode and three identity fields change. Read the estimated
+pose, any gate, resample or retry, fast and sampled switch
+motion, maximum speed and all hold and transfer checks.
+Compare mark pairs at fixed physical dimensions to each
+other and to E, retaining the full precision simulation
+states when available. Count identical dynamic responses
+explicitly. A detector abort is an incomplete task with
+no measured release. Do not impute zero. Keep the same
+1.60 mm and 36 mm/s reserve and 1.50 mm extra margin.
+The added sensor is synthetic with known bounds, and
+the station is still assisted. No held-out qualification.
