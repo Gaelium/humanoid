@@ -1150,3 +1150,18 @@ and three timing settings. The largest change in mean force
 across clocks was 0.279 N on that pair. This comparison assumes
 an exactly fitted gap on each side and correlates rate with
 geometry. It motivates an independent tolerance screen.
+
+[End width](../evidence/nosearea.md) changed the location of
+plate support. At the modeled offset neither 44 mm projection
+loaded the end at sampled contacts. The 64 mm end took
+62.0–64.2% of impulse and reduced worst drift from 10.919 to
+0.668 mm at fixed projection. Both larger ends cleared all
+eight pairs. This comparison fixes mass and uses a uniform
+density model. A thin cover and fasteners shift the predicted
+center 0.509 mm toward the palm on the 64 mm pad.
+
+[Independent fit errors](../evidence/pinwindow.md) left a
+minimum 0.080 N mean force margin over 2,048 centered stop
+trials. This result conditions on a narrow measured shoulder
+gap, one friction value and one clock. Check a shifted stop
+at the extremes before extrapolating to the contact sequence.

@@ -1189,3 +1189,16 @@ pinbins records. Pinmatch contributes 1,344 new grid
 entries and the 66 exact observation controls. Its first
 two cases repeat pinbench 397 and 413, including the
 clock-dependent decision. No change to earlier scores.
+
+### F38s and F39t · wet rim reach and independent track errors
+
+[Contact and motion](nosearea.md), [route pairs](nosearea.csv),
+[pad budget](nosemass.csv), [figure](figures/nosearea.svg)
+and [analysis](../scripts/area_report.py). New attempts
+include 48 complete motions and 39 interruptions. The full
+face and 14 × 44 mm comparison reuse earlyrack.
+
+[Track errors](pinwindow.md), [2,048 stops](pinwindow.csv),
+[force bands](figures/pinwindow.svg) and
+[analysis](../scripts/window_report.py). Includes 16 repeat
+checks of pinmatch. Both reports link to source attempts.

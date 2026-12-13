@@ -466,3 +466,10 @@ rounded pads. Powered gathering remains a separate result.
 nominal-pin motions. The adverse geometry and gap have
 45 misses. Exact matching requires independent error and
 friction checks. The bench has no wrist, real cloth or plate.
+
+[F38s](../evidence/nosearea.md) adds M transfers only.
+The 64 mm end clears eight clock pairs on a prescribed
+wet plate and guide. No sponge, live water or novel rack
+credit. [F39t](../evidence/pinwindow.md) adds two-track
+tolerances at one stop, one clock and one friction value.
+Neither result advances unassisted garment qualification.

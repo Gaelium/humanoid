@@ -358,6 +358,17 @@ def verify(media=False, tracked=False):
         check_table("filletload",samples)
         check_table("fillet_tips",certificates)
         assert (root/"filletload.md").read_text()==fillet_report.report(rounded)
+    if (root/"pinwindow.csv").exists() and included(root/"pinwindow.csv"):
+        from scripts import window_report
+        window=completed(window_report.INPUTS)
+        check_table("pinwindow",window_report.results(window))
+        assert (root/"pinwindow.md").read_text()==window_report.report(window)
+    if (root/"nosearea.csv").exists() and included(root/"nosearea.csv"):
+        from scripts import area_report
+        plate_area=completed(area_report.INPUTS)
+        check_table("nosearea",area_report.results(plate_area))
+        check_table("nosemass",area_report.masses())
+        assert (root/"nosearea.md").read_text()==area_report.report(plate_area)
     if (root/"pinmatch.csv").exists() and included(root/"pinmatch.csv"):
         from scripts import match_report
         matched=completed(match_report.INPUTS)

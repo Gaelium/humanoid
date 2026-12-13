@@ -1823,3 +1823,31 @@ normal room 69.538 GB, soft room 89.538 GB. Drive free
 the 2,048 signed trials. The next 13 CUDA runs reserve
 2.051 GB. Two interrupted CPU and GPU studies have resumed
 at the first incomplete cases.
+
+## F38s and F39t · 2026-12-13
+
+Advance the 14 × 64 mm R8 end on the 104 mm heel to
+[shared-hand trials](evidence/nosearea.md). Its worst wet
+plate drift is 0.668 mm across eight paired M routes with
+a 28 mm offset. The end now carries at least 60% at peak.
+The 14 × 80 mm end also passes. The 8.5 × 44 mm one misses
+one paired agreement gate. Neither wider option has cleared
+the other tasks. Only 0.146 N modeled spring room on the
+64 mm return. Retest with the estimated mass distribution.
+
+[Independent signed track errors](evidence/pinwindow.md)
+pass all 2,048 centered stop checks with 0.080 N minimum
+mean force margin. Test the extremes across a full pitch,
+then the dependence on breakaway friction. The seat fit
+requires a measured clearance within 5 µm. Unverified in
+hardware. Keep passive printed fit checks first.
+
+32,436 indexed attempts including 39 interrupted plate runs,
+48 new plate scores and 2,048 stops. Reviewed both plots.
+351 CPU and 34 isolated tests passed. Actual and peak
+10.497 GB, projected 12.763 GB, normal room 69.503 GB,
+soft room 89.503 GB. Drive free 304.835 GB. .local 9.632 GB,
+.venv 0.456 GB, evidence 0.297 GB and Git 0.084 GB. No
+cleanup. Each of the next two rigid batches reserves under
+0.053 GB. The next CUDA batch reserves 2.051 GB. Interrupted
+settling and sink runs resume from remaining cases.

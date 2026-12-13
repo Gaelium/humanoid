@@ -735,3 +735,22 @@ combinations passes all 144 tested movements at this fit.
 Check a finite seat allowance and independent coil errors
 before seeking a tolerance quote. Retain a separate physical
 check for breakaway friction and impact.
+
+### Widen the plate contact and check both seat errors
+
+At 28 mm offset the 44 mm end stops short of the nominal
+tangent. Preserve the 14 mm projection for cloth and extend
+the end by 10 mm on both sides. [F38s](../evidence/nosearea.md)
+recovers all eight wet plate checks while retaining 8.934 mm
+minimum guide clearance. Use the smaller of the two passing
+widths to reduce the area that can catch an unwanted layer.
+The latter advantage is a hypothesis. Test it on fabric.
+The illustrative 65 g budget leaves 47.52 g for a PETG core
+after covering and attachment. Check its center and inertia
+and repeat the worst spring loading.
+
+[F39t](../evidence/pinwindow.md) tolerates independent signed
+changes on both pins at one centered stop after fit selection.
+The 35–45 and 0–10 µm seat intervals assume measurement
+and adjustment after assembly. Include play, actual breakaway
+and wear before using this result to specify a build.

@@ -1747,3 +1747,10 @@ Slide a marker through one measured pitch. Align mean
 reaction, the permitted band and the last 40 measured
 codes for the contact with least margin. Note that the
 remaining assemblies have only been screened at center.
+
+F38s result insert uses [the end load plot](../evidence/figures/nosearea.svg)
+beside a scaled 28 mm tangent line. Show the 8.5 mm clock
+disagreement and label the 0.146 N spring margin on the
+64 mm candidate. For [F39t](../evidence/figures/pinwindow.svg)
+zoom the light band and mark the 5 µm seat assumption. Keep
+the adjusted stops separate from motion footage.
