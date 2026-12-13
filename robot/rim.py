@@ -162,6 +162,10 @@ class Support:
             raise ValueError("Unsupported plate recorder clock")
         checks["support"]=self.out=dict(release=[],first_clear_ms=None,peak=None,slider_mm_s=0.,
                                         first_seat_ms=None,peak_pad_N=0.,peak_seat_N=0.)
+        self.recontact=None
+        if c.get("direction_check"):
+            from .normal_load import Clearance
+            self.recontact=Clearance(checks)
 
     def observe(self,t,when):
         release=when["release"]
@@ -192,6 +196,8 @@ class Support:
             self.history.append(force)
         if window:
             ms=(t-release)*1000.
+            if self.recontact is not None:
+                self.recontact.observe(ms,force,self.dt)
             rec["peak_seat_N"]=max(rec["peak_seat_N"],tray)
             if tray>.05 and rec["first_seat_ms"] is None:
                 rec["first_seat_ms"]=ms

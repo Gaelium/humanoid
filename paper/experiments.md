@@ -4328,3 +4328,35 @@ rolling 5 ms mean and direct integration-step peaks. The
 1 ms logger records jaw motion. Keep the registered directions,
 distances and limits. Report the 200 Hz and 5 ms brush observations
 separately against the original 0.125 ms event.
+
+### F37c · 2026-12-13 UTC · live direction checks across wash routes
+
+Contactstep 5 and loadedhand 173 both show one rail with a
+reversed direction among three contacts. Attach a read-only
+observer to every active rail and dish-pad pair. Use the vector
+from the capsule centerline to the contact point for all brush
+pairs. For contacts whose midpoint is at least 1 mm inside
+the plate rim and within 1 mm of either flat face, also require
+the correct plate-normal direction. Count off-face and near-edge
+contacts explicitly. They cannot clear that second check. Reject
+any available direction cosine below 0.99, count negative
+projections separately and retain the least aligned contact
+with forces and geometry. Keep the existing pose, load, geometry,
+20 Hz video, 200 Hz control, slider, voltage, grip, brush and
+placement criteria. No outlier removal. In the 250 ms release
+window record both the original first sample below 0.05 N per
+side and the first permanently clear sample through its end.
+Report recontact count and peak at any later touch. Keep first
+clear as the F34f gate.
+
+Repeat the 12 seed 42001 cases of F34j in 3.3.7 with this
+instrumentation. Require bit-identical assets and prior metrics
+after removing only new fields. Also run all 24 washes across
+both seeds, M1 and M6, both fingertips and all three modes at
+0.25 ms, 1 nm in the native 4.1.0 CPU environment. Check the
+same dishes, assisted rails and full route. Match each to F34j
+by its exact case, preserving the loaded reference and software.
+Plot the number of inconsistent directions, peak and 5 ms brush
+loads, slider rates, drift and first versus last release. Retain
+any aborted trials. These remain development starts. A hardware
+claim needs the same numerical refinement and physical data.

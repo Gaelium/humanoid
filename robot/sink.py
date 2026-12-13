@@ -273,6 +273,12 @@ def solve(c,row,capture=None):
     if c.get("narrowphase"):
         from .witness import Witness
         observer=Witness(m,v,c,checks)
+    directions=None
+    if c.get("direction_check"):
+        if not (observer and c.get("check_brush") and c.get("measure_rim")):
+            raise ValueError("Missing wet contact observers")
+        from .normal_load import Directions
+        directions=Directions(m,v,observer,checks)
     windows=None
     if c.get("release_speed"):
         from .witness import Windows
@@ -409,6 +415,8 @@ def solve(c,row,capture=None):
         mj.mj_step(m,v)
         if observer:
             observer.observe(t,mon)
+        if directions is not None:
+            directions.observe(t,mon)
         if windows:
             windows.update(t+b.dt,when["release"])
         if guides:
@@ -583,7 +591,7 @@ def solve(c,row,capture=None):
                brush_sampled_N=peaks,brush_peak_s=peak_t,slip_s=slip_at,slip_vector_mm=slip_pose*1000,brush_contact=contact_samples/max(1,wet),
                pressure_fraction=level_samples/max(1,wet),drain_mps=peak_drain,descent_mps=peak_descent,unintended=first_other,
                duration_s=path.duration,cell_count=len(seen.cells)))
-    if "contact_geometry" in mon.events:
+    if "contact_geometry" in mon.events or "wrong_normal" in mon.events:
         row["cause"]="simulation"
 
 
