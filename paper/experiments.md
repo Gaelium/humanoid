@@ -9497,3 +9497,17 @@ work report the reasons at the stop with fewest failed limit
 classes. Report advisory case-to-case and upper shelf clearance
 separately. This screen cannot establish collision-free ingress,
 mobility, fabric interaction, dynamics or end-to-end success.
+
+#### G2b · same stowed pose in every room
+
+Remove the per-task starting posture. Open both empty jaws to
+92 mm. Use identical joint positions, base and orientation at time
+zero. Travel before unfolding, with manual task selection and
+accurate initial target frames. Separate all 15 nominal tasks
+under M and E. Keep G1 load, contact and scoring. Record 200 Hz
+joint limits, velocity feasibility and joint-indexed reasons for
+stopping. Choose the designated stop and only if infeasible try
+the two alternative X offsets from G2a. Never use outcomes in
+standoff selection. A start rejected before dynamics counts as
+an incomplete request. Keep that rate independent of the
+conditional execution score.

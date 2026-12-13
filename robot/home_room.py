@@ -250,7 +250,7 @@ def mobile(c,plan):
     b=Build(DESIGNS[c["design"]],c["dt"])
     b.configure_pad(c)
     b.base([(side,p) for side,p in zip((1,-1),plan.path.values[0,1:].reshape(2,6),strict=True)],
-           plan.gap,tire=d["tire"])
+           .092 if c.get("neutral") else plan.gap,tire=d["tire"])
     for tag in "ab":
         b.equalities.append(f'<joint joint1="{tag}l" joint2="{tag}r" polycoef="0 1 0 0 0" '
                             'solref=".003 1" solimp=".94 .99 .001"/>')

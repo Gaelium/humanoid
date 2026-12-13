@@ -71,3 +71,29 @@ class HomeScopeTest(unittest.TestCase):
                     if r["fixed"]:
                         self.assertEqual(r["shift_mm"],0.)
                 self.assertEqual(row["outcome"]=="pass",fields["clear"]["any_stop"])
+
+    def test_identical_robot_state_before_deployment(self):
+        from robot import home_transfer
+        template=None
+        for k in l.FULL:
+            z,p,record=home_transfer.commands(dict(mode="M",task=k,cell="nominal",seed=71203,repark=True))
+            self.assertTrue(record["executed"])
+            self.assertEqual(len(record["stops"]),1)
+            _,m,v,_,_=home_room.build(z,p)
+            self.assertEqual(v.ncon,3)
+            q=v.qpos[:30].copy()
+            if template is None:
+                template=q
+            np.testing.assert_array_equal(template,q)
+            for tag in "ab":
+                for jaw in "lr":
+                    self.assertAlmostEqual(v.joint(tag+jaw).qpos[0],.046)
+
+    def test_infeasible_reference_retained(self):
+        from robot import home_transfer
+        r={}
+        home_transfer.solve(dict(mode="M",cell="both",task="sink",seed=334,repark=True),r)
+        self.assertEqual(r["outcome"],"fail")
+        self.assertIn("axis_lift",r["events"])
+        self.assertEqual(len(r["metrics"]["stops"]),3)
+        self.assertFalse(r["metrics"]["executed"])

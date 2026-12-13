@@ -2334,3 +2334,8 @@ conflict with the deck. Compare endpoint reach across new items
 and rooms with base approach changed but all furniture fixed.
 Label these diagrams and counts as geometry only, distinct from
 the continuous G1 sequences.
+
+Show the paired open hands at a common start across G2b.
+Separate failure to supply a feasible program from the loss
+of a grasp during a feasible attempt. Keep the deployment
+and all motions preceding contact in each original.

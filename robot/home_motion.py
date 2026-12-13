@@ -273,6 +273,35 @@ def moved(pose,x=0.,y=0.,z=0.):
     return p
 
 
+def stowed():
+    return np.array([[.208,sign*.274,1.056,0.,DOWN,0.] for sign in (1,-1)])
+
+
+def unfold(p,poses,closed,far):
+    """Open from an invariant pose. Turn the empty hand on the near side first."""
+    k=p.scene["item"]
+    if far:
+        goal={"a":poses[0][1]}
+        if k=="handoff":
+            goal["b"]=poses[2][1]
+        rotate_at={}
+        for i,(tag,v) in enumerate(goal.items()):
+            # Keep the vertical swing outside the counter footprint.
+            hand=np.array([.226,(1.-2*i)*.274,1.013,0.,0.,v[5]])
+            rotate_at[tag]=hand
+        p.add("Unfold",2.13,rotate_at)
+        p.add("Set height",1.75,{tag:moved(q,z=goal[tag][2]-q[2]) for tag,q in rotate_at.items()})
+        align={tag:moved(v,x=-.124) for tag,v in goal.items()}
+        p.add("Align",2.02,align)
+        p.add("Enter",1.65,{"a":goal["a"]})
+    else:
+        approach={tag:poses[4*i+1][1] for i,tag in enumerate(closed)}
+        p.add("Set height",1.74,{tag:moved(hand,z=approach[tag][2]-hand[2])
+                                 for tag,hand in zip(closed,p.poses)})
+        p.add("Align",2.81,approach)
+        p.add("Descend",1.50,{tag:poses[4*i][1] for i,tag in enumerate(closed)})
+
+
 def make(c):
     d=command_scene(c)
     k=d["item"]
@@ -292,11 +321,13 @@ def make(c):
         start=moved(poses[1][1],x=-.106,z=.051)
         if two_hands(d):
             idle=moved(poses[5][1],x=-.106,z=.051)
-    p.start((start,idle))
+    p.start(stowed() if c.get("neutral") else (start,idle))
     p.add("Stand by",.4)
     p.add("Approach",1.98,base=d["drive"])
     p.add("Park",.60)
-    if far:
+    if c.get("neutral"):
+        unfold(p,poses,closed,far)
+    elif far:
         p.add("Enter",1.5,{"a":touch})
     else:
         p.add("Align",1.25,{tag:poses[4*i+1][1] for i,tag in enumerate(closed)})

@@ -1,0 +1,78 @@
+"""Generate independent, mobile household trials from compact frozen inputs."""
+import numpy as np
+
+from . import home,home_motion as motion,home_domain as domain
+from .ledger import canonical,digest
+from .home_layout import nominal,FULL
+
+
+KEEP=("dock_mm dock_deg prior_mm acquired_ms carry_fraction first_loss drift_mm overlap_ms "
+      "clear_s rise_mm open_result stroke_mm peak_scrub_N end_mm heading_deg tilt_deg free "
+      "retreat_mm speed_m_s reach_min_mm duty_ratio wrist_Nm wrist_N tip_mm wheel_slip_mm "
+      "interference initial_sha256 final_sha256 reference_speed_ratio housing_margin_mm "
+      "deepest saturated_fraction peak_tilt_deg supported_s xyz_mm").split()
+
+
+def faults(p):
+    z=p.check
+    events=[]
+    if z["reach_mm"]<0:
+        events.append("reach")
+    for k,v in zip(("lift","shoulder","elbow","yaw","pitch","roll"),z["axis_margin"],strict=True):
+        if v<0:
+            events.append("axis_"+k)
+    if z["speed_ratio"]>1.001:
+        events.append("speed")
+    assert (not events)==z["feasible"]
+    return events
+
+
+def commands(c):
+    task=c["task"]
+    if task not in FULL or c["mode"] not in ("M","E"):
+        raise ValueError("Use a rigid action and a known scene")
+    room=nominal(task) if c["cell"]=="nominal" else domain.conditions(c)
+    settings=domain.program(c,room)
+    settings.update(neutral=True,dt=c.get("dt",.00025))
+    if "design" in c:
+        settings.update(design=c["design"])
+    opts=domain.offsets(room) if c["repark"] else (0.,)
+    log=[]
+    for move in opts:
+        shifted=domain.shift(room,move)
+        z=dict(settings,room=shifted)
+        program=motion.make(z)
+        failures=faults(program)
+        log.append(dict(mm=move*1000,flags=failures))
+        if not failures:
+            break
+    return z,program,dict(stops=log,room_sha256=digest(canonical(room).encode()),
+                          time_s=program.duration,executed=not failures)
+
+
+def solve(c,row,capture=None):
+    cmd,p,record=commands(c)
+    if not record["executed"]:
+        # Don't instantiate or silently clip an invalid reset pose.
+        events=sorted(set(f for trial in record["stops"] for f in trial["flags"]))
+        row.update(assets_sha256=digest(canonical(cmd).encode()),metrics=dict(**record,program=p.check),
+                   events=events,event_s={k:0. for k in events},cause="reference",outcome="fail")
+        return
+    home.solve(cmd,row,capture)
+    m=row["metrics"]
+    if c.get("compact") and "drift_mm" in m:
+        small={k:m[k] for k in KEEP if k in m}
+        if "jaw_drive" in m:
+            small["jaw_mm_s"]=max(q["slider_mm_s"] for q in m["jaw_drive"].values())
+        if "housing" in m:
+            small["housing"]=m["housing"]
+        # Keep one sample before and after each first event. The exact
+        # command law, initial conditions and end state remain replayable.
+        times=np.array([a[0] for a in m["trace"]])
+        indices={0,len(times)-1}
+        for when in row["event_s"].values():
+            j=int(np.searchsorted(times,when))
+            indices.update(i for i in (j-1,j) if 0<=i<len(times))
+        small["samples"]=[m["trace"][i] for i in sorted(indices)]
+        row["metrics"]=small
+    row["metrics"].update(record)
