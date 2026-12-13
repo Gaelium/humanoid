@@ -70,7 +70,7 @@ def analyze(values,pred,size,expected):
     truth=relative(reference[60:])
     inferred=relative(np.asarray(pred[59:],dtype=float))
     u=components(truth,inferred)
-    terms=u.mean(axis=0).sum(axis=(0,1))
+    terms=u.mean(axis=0).sum(axis=0)
     row_ids=np.nonzero(mask)[0]
     rows=[u[row_ids==i].sum(axis=(0,1))/np.count_nonzero(row_ids==i) for i in range(nr)]
     per_axis=u.mean(axis=0)
