@@ -840,3 +840,11 @@ Narration · “Changing how we sample the pads can make the
 same motion pick up the towel. We need to follow the same
 threads as well as the same command.” Keep full acquisition
 close-ups with matched markers on the missing list.
+
+### F38c time comparison
+
+Place the upper and lower motors on the same time axis.
+Mark the bevel overshoot at 19.05 s and the stick turn at
+20.85 s on different rows. Label clock changes to the stroke.
+Leave the approach and reset in real time. Add a cut only
+after showing counts including reduced-pressure failures.

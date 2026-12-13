@@ -4897,3 +4897,26 @@ ratio qualifies, separate the roles of the two arms and
 check the time scaling of active commands before considering
 increased motor power. No change to the observed-state or
 autonomy tests without requalification.
+
+### F38c timing · 2026-12-13 UTC · fixed turn references
+
+Lower A yaw at the stick turn needs 44/36 in four starts.
+Upper B yaw on the bevel mop reaches 0.891 of the supply
+at 19.05 s, stroke time 3.78, with that reduction. This is
+the turn itself. All four ratios with increased pitch and roll
+exceed 0.79 on the bevel. Preserve both identical wrists, the
+full return bias and the fixed shape. Test slower floor strokes
+with the same 44/36, 44/20, 44/34 wrist. Multiply the active
+stroke clock by 1.20 and 1.40 over its original 2.0 stick and
+2.5 mop values. Pressure, approach, reset and retreat retain
+their own clocks. Use all 12 M motions at each factor.
+The comparison uses no sensor conditionals. Measure clipping,
+voltage and speed with simultaneous motor demand, slip, tip
+margin, contact, active duty, reset and time to completion.
+Keep all previous checks. Show A and B yaw separately.
+Choose the shortest common passing time factor, then test
+all 24 E and A cases at that factor before selecting a
+sampled controller. If pressure or slip fails, localize the
+phase with the same known state before considering a local
+change to the time law. This is a timing study on selected
+starts, with 24 new reference runs.
