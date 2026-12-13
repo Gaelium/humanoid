@@ -416,3 +416,9 @@ all eight F38q gates. No gain in unassisted acquisition coverage.
 |---|---|---|
 | Transfer a powered grip to two hands | [Half fold, spread, stack](../evidence/twohands.md) on bare cloth | 0/4 powered half folds, 0/8 powered spreads, 4/4 powered center stacks, 2/4 powered edge stacks. Need grid, drive, housing and hardware transfer |
 | Identify large initial loads in measured cotton | [18 CPU reconstructions](../evidence/marker_load.md) match all starting hashes | All nine fits concentrate load at a released observation. Test uncertainty before calibration |
+
+[F36l](../evidence/midcloth.md) adds 28 free pickups with
+new slide mass and serial timing. All twelve Middle grid
+pairs disagree on some criterion. [F39k–l](../evidence/shaft_energy.md)
+leave load limitation and holding after an interruption
+open. No actuator, force monitor or overload device qualified.

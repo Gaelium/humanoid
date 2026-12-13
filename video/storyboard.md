@@ -1524,3 +1524,14 @@ Follow with the torque settings that can transmit and
 limit force together. Mark idealized separation and
 unknown breakaway variation. No hardware shot and no
 claim of personnel protection.
+
+### Results for F39k–l and F36l
+
+Use [the impulse comparison](../evidence/figures/shaft_energy.svg)
+to show a promising 35.98 N immediate result and a 39.90 N
+delayed one on the same ideal brake. Both miss the 34.65 N
+task ceiling. Then show [the material sets](../evidence/figures/midcloth.svg).
+Keep rackfilm 4 at 3.20 s as the old M1 48 kHz take. It
+shows 86.71 mm rise and 6.26 N per finger on the display.
+It cannot stand for the 96 kHz longer-hand test. Need the
+current motion and a labeled view of the disjoint contacts.

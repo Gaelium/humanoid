@@ -10,7 +10,7 @@ DELAYS=("Original","Dwell","Slow")
 TIMES=((0.,0.,0.),(0.,1.4,.65),(1.4,0.,.65))
 
 
-def entry(r,source):
+def entry(r,source,design="packed"):
     c=r["initial"]
     m=r["metrics"]
     drive=c.get("series")
@@ -20,7 +20,7 @@ def entry(r,source):
     at=m.get("at_lift",{})
     pre=at.get("mean_contact_N",(None,None))
     k=TIMES.index(tuple(delay[q] for q in ("gather","pause","opening"))) if delay else 0
-    assert c["accumulation"]=="fixed" and c["speed_gate"] and c["design"]=="packed"
+    assert c["accumulation"]=="fixed" and c["speed_gate"] and c["design"]==design
     if delay:
         assert c["observe_gather"] and abs(at["time_s"]-1.87-sum(TIMES[k][:2]))<1.e-6
         assert {key:v for key,v in c.items() if key not in

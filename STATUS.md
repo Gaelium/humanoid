@@ -1646,3 +1646,27 @@ Normal room 69.824 GB, soft room 89.824 GB, drive free
 305.175 GB. .local 9.426 GB, .venv 0.456 GB, evidence
 0.212 GB, Git 0.059 GB. No cleanup. Next 21 GPU attempts
 reserve 2.051 GB, 32 rigid trials 0.051 GB.
+
+### 2026-12-13 UTC · F39k–l and F36l · force and retention
+
+[65/256 conditional impacts](evidence/shaft_energy.md)
+clear both force limits. 55 reach the hard stop. The
+largest two-clock energy check error is 0.091 µJ or less.
+No full-load passive trip window with 18% downstream
+loss. Measure force and transmission before committing
+to the disconnect. [Middle pinch](evidence/midcloth.md)
+passes 14/14 on M1 with no numerical agreement across
+12 grid pairs. Preserve the near and loaded site
+measurements. Next check actual follower clearances
+and test both cloth contact sampling and center folds.
+Vacuum, dish regression, CPU marker and GPU drop studies
+continue. No change to physical permissions.
+
+25,160 indexed attempts. 321 CPU and 29 isolated tests
+passed. Reviewed both figures and rackfilm 4 at 3.20 s,
+86.71 mm top rise and 6.26 N per finger. Actual and peak
+10.265 GB, projected 14.473 GB. Normal room 69.735 GB and
+soft room 89.735 GB. Drive free 305.086 GB. .local 9.506 GB,
+.venv 0.456 GB, evidence 0.220 GB, Git 0.060 GB. No cleanup.
+Reserve 0.250 GB for local CAD and 2.051 GB for eight GPU
+cases.

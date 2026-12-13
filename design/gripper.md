@@ -624,3 +624,17 @@ and stationary-half requirements in the record.
 hanging sample are sensitive to point constraints. No
 mechanical limit follows from a single uncalibrated cloth
 model. Keep both motion and physical material checks open.
+
+### F36l · separate retention and rearrangement
+
+[Middle on the longer slides](../evidence/midcloth.md)
+acquires 14/14 starts on one motor. Neither the prior nor
+the longer arrangement agrees across contact refinement.
+A 10.24 mm drift on the stepped two-layer sample concerns
+nearby vertices. Initially loaded points move only 0.15 mm
+on the left pad in that run. Changing quadrature brings
+the drift under 0.5 mm but replaces all initially loaded
+left sites on the 5 mm comparison lattice. Test contact
+sampling and mesh phase as separate causes. Do not discard
+the old 12 mm threshold or use an apparent two-layer
+success as evidence of a controlled grasp on a garment.

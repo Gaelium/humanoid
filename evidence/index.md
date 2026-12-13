@@ -1070,3 +1070,24 @@ folds, 6–17 loose drops, 18–23 center stacks and 24–29 edge stacks.
 Twohands 7 loses its grip despite high final coverage. All four
 powered center stacks pass here. Stackmotor will repeat 18–20
 live with the same actuator comparison. No direct F36i take yet.
+
+### F39k–l · shaft energy and static torque window
+
+[Blocked pair](shaft_energy.md), [256 impacts](inertstop.csv),
+[45 intervals](triplimit.csv), [figure](figures/shaft_energy.svg)
+and [source](../scripts/shaft_energy.py). Inertstop 40–47
+and 232–239 show 15 mm/s, 31.5 N with perfect immediate
+and delayed warm triggers. Fifty-five impact envelopes hit
+the mechanical stop. Stored motor energy after an ideal
+disconnect is outside the model. No physical brake shot.
+
+### F36l · do the pressure locations agree?
+
+[Longer-hand transfer](midcloth.md),
+[40 measurements](midcloth.csv), [64 pairs](midcloth_pairs.csv),
+[192 site comparisons](midcloth_sites.csv), [figure](figures/midcloth.svg)
+and [source](../scripts/midcloth_report.py). Reuse the twelve
+patchcloth observations. Midcloth 4 and 5 are the changed
+acquisition. Midcloth 7, 18 and 27 test the stepped two-layer
+grip on three grids. The earlier rackfilm 4 at 3.20 s shows
+a different slide mass and clock. No current close-up yet.

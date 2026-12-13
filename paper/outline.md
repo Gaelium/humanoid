@@ -1042,3 +1042,25 @@ of carry. The guide and drive differ in inertia and
 constraints. Avoid attributing transfer loss to a motor
 constant. Keep time-resolved contact, grip drift, speed
 and final registration as separate requirements.
+
+### F39k–l · uncertainty after a stop request
+
+[Comparing first compression peaks](../evidence/shaft_energy.md)
+shows a static window and an energy constraint. Only 65/256
+impact conditions meet the two force gates on all 128
+tolerance corners. Fifty-five reach a mechanical stop and
+lack a bounded peak force. Further experiments must separate
+trip error and delay, inertia downstream of the interrupt
+and bidirectional torque variation. Conditional impacts
+include forced approaches beyond the modeled torque envelope.
+
+### F36l · motion of initially loaded sites
+
+[Acquisition under a new spring](../evidence/midcloth.md)
+changes one of twelve matched outcomes. The configuration
+that clears all 14 individual checks fails all twelve
+between-grid tests. At one stepped contact the two pressure
+rules select disjoint left-pad material sets even when
+compared on the same reference lattice. Near-grip motion
+can exceed drift at initially loaded sites by more than
+10 mm. Retain both tests and withhold transfer claims.

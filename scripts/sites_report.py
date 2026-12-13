@@ -31,7 +31,7 @@ def domain(d,step):
     return {i for i in d if (i//SIDE)%step==0 and (i%SIDE)%step==0}
 
 
-def compare(a,b,kind):
+def compare(a,b,kind,levels=None):
     x,y=[r["metrics"]["material_patch"] for r in (a,b)]
     step=1 if kind=="near" else round(max(x["spacing_mm"],y["spacing_mm"])/2.5)
     u,v=unpack(x,kind),unpack(y,kind)
@@ -41,8 +41,9 @@ def compare(a,b,kind):
     def bound(d):
         return float(np.percentile([d[i] for i in sorted(common)],90))/1000 if common else None
     before,after=bound(u),bound(v)
+    first,second=levels if levels is not None else (a["case"]//len(SELECTED),b["case"]//len(SELECTED))
     return dict(first=a["id"],second=b["id"],case=a["initial"]["matched_case"],
-                grid_1=GRID[a["case"]//len(SELECTED)],grid_2=GRID[b["case"]//len(SELECTED)],
+                grid_1=GRID[first],grid_2=GRID[second],
                 kind=kind,step_mm=step*2.5,n_1=len(left),n_2=len(right),
                 shared=len(common),union=len(either),jaccard=len(common)/len(either) if either else None,
                 p90_1_mm=before,p90_2_mm=after,

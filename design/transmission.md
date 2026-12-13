@@ -287,3 +287,24 @@ to transmit normal loads, and a thin flexure arrangement.
 Measure off-center and shear errors before using any
 force value in the control loop. Power cuts still require
 positive support of the object or controlled unloading.
+
+### F39k–l · stored rotation
+
+[One blocked compression](../evidence/shaft_energy.md) can
+exceed the spring and task limits even with instant sensing.
+At 31.5 N and 15 mm/s the largest perfect-sensor M1 coast
+peak is 40.76 N. Even an ideal full opposing brake gives
+35.98 N and misses the 34.65 N task ceiling. Breaking the
+connection removes motor inertia only in a model. A real
+disconnect must retain the object, avoid uncontrolled
+motor travel and handle reversal and re-engagement.
+
+At 0.82 efficiency after a torque limiter there is no static
+setting that provides 31.5 N per pad while limiting internal
+load to 36 N. The low end of the allowed load still needs
+±2.02% breakaway repeatability or better. Measure input
+and output separately on an unpowered coupon. Evaluate
+a local load path, a smaller approach velocity and force
+margin before choosing a clutch. Bench measurement needs
+support under the object, both directions and eccentric
+pad load. The modeled forces give no human exposure limit.

@@ -289,6 +289,19 @@ def verify(media=False, tracked=False):
                 rows=report.results(data)
             check_table(name,rows)
             assert (root/(name+".md")).read_text()==report.report(data)
+    if (root/"midcloth.csv").exists() and included(root/"midcloth.csv"):
+        from scripts import midcloth_report
+        cloth=completed(midcloth_report.INPUTS)
+        for name,rows in zip(("midcloth","midcloth_pairs","midcloth_sites"),midcloth_report.results(cloth),strict=True):
+            check_table(name,rows)
+        assert (root/"midcloth.md").read_text()==midcloth_report.report(cloth)
+    if (root/"inertstop.csv").exists() and included(root/"inertstop.csv"):
+        from scripts import shaft_energy
+        stops=completed(shaft_energy.INPUTS)
+        impacts,limits=shaft_energy.results(stops)
+        check_table("inertstop",impacts)
+        check_table("triplimit",limits)
+        assert (root/"shaft_energy.md").read_text()==shaft_energy.report(stops)
     if (root/"twohands.csv").exists() and included(root/"twohands.csv"):
         from scripts import hands_report
         tasks=completed(hands_report.INPUTS)
