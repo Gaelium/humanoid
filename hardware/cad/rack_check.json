@@ -1,0 +1,222 @@
+{
+  "asset": "7fda0c5b6a58345238729a93c88c939a7a8d164557e821904b73eabb9cd74982",
+  "cad_lock": "6c49748b000a68a5ac9803149708fc41a0017f325655345a7a064ba4d7b4c7c1",
+  "id": "toothfit-0028-ff5911ce",
+  "implementation": "661e38c915f6db063404df89b2145c3a0f2ca6bfc96bfbaa529d042194945dfb",
+  "numpy": "2.2.6",
+  "phases": 720,
+  "replay": ".local/cad/bin/python -m hardware.cad.rack_check",
+  "shapely": "2.1.2",
+  "tests": [
+    {
+      "checks": 721,
+      "intersections": 0,
+      "offset_mm": 0.0,
+      "side": 1,
+      "start_mm": 0.0
+    },
+    {
+      "checks": 721,
+      "intersections": 0,
+      "offset_mm": 0.025,
+      "side": 1,
+      "start_mm": 0.0
+    },
+    {
+      "checks": 721,
+      "intersections": 0,
+      "offset_mm": -0.025,
+      "side": 1,
+      "start_mm": 0.0
+    },
+    {
+      "checks": 721,
+      "intersections": 721,
+      "offset_mm": 0.1,
+      "side": 1,
+      "start_mm": 0.0
+    },
+    {
+      "checks": 721,
+      "intersections": 721,
+      "offset_mm": -0.1,
+      "side": 1,
+      "start_mm": 0.0
+    },
+    {
+      "checks": 721,
+      "intersections": 0,
+      "offset_mm": 0.0,
+      "side": -1,
+      "start_mm": 0.0
+    },
+    {
+      "checks": 721,
+      "intersections": 0,
+      "offset_mm": 0.025,
+      "side": -1,
+      "start_mm": 0.0
+    },
+    {
+      "checks": 721,
+      "intersections": 0,
+      "offset_mm": -0.025,
+      "side": -1,
+      "start_mm": 0.0
+    },
+    {
+      "checks": 721,
+      "intersections": 721,
+      "offset_mm": 0.1,
+      "side": -1,
+      "start_mm": 0.0
+    },
+    {
+      "checks": 721,
+      "intersections": 721,
+      "offset_mm": -0.1,
+      "side": -1,
+      "start_mm": 0.0
+    },
+    {
+      "checks": 721,
+      "intersections": 0,
+      "offset_mm": 0.0,
+      "side": 1,
+      "start_mm": 25.4292037
+    },
+    {
+      "checks": 721,
+      "intersections": 0,
+      "offset_mm": 0.025,
+      "side": 1,
+      "start_mm": 25.4292037
+    },
+    {
+      "checks": 721,
+      "intersections": 0,
+      "offset_mm": -0.025,
+      "side": 1,
+      "start_mm": 25.4292037
+    },
+    {
+      "checks": 721,
+      "intersections": 721,
+      "offset_mm": 0.1,
+      "side": 1,
+      "start_mm": 25.4292037
+    },
+    {
+      "checks": 721,
+      "intersections": 721,
+      "offset_mm": -0.1,
+      "side": 1,
+      "start_mm": 25.4292037
+    },
+    {
+      "checks": 721,
+      "intersections": 0,
+      "offset_mm": 0.0,
+      "side": -1,
+      "start_mm": 25.4292037
+    },
+    {
+      "checks": 721,
+      "intersections": 0,
+      "offset_mm": 0.025,
+      "side": -1,
+      "start_mm": 25.4292037
+    },
+    {
+      "checks": 721,
+      "intersections": 0,
+      "offset_mm": -0.025,
+      "side": -1,
+      "start_mm": 25.4292037
+    },
+    {
+      "checks": 721,
+      "intersections": 721,
+      "offset_mm": 0.1,
+      "side": -1,
+      "start_mm": 25.4292037
+    },
+    {
+      "checks": 721,
+      "intersections": 721,
+      "offset_mm": -0.1,
+      "side": -1,
+      "start_mm": 25.4292037
+    },
+    {
+      "checks": 721,
+      "intersections": 0,
+      "offset_mm": 0.0,
+      "side": 1,
+      "start_mm": 50.8584073
+    },
+    {
+      "checks": 721,
+      "intersections": 0,
+      "offset_mm": 0.025,
+      "side": 1,
+      "start_mm": 50.8584073
+    },
+    {
+      "checks": 721,
+      "intersections": 0,
+      "offset_mm": -0.025,
+      "side": 1,
+      "start_mm": 50.8584073
+    },
+    {
+      "checks": 721,
+      "intersections": 721,
+      "offset_mm": 0.1,
+      "side": 1,
+      "start_mm": 50.8584073
+    },
+    {
+      "checks": 721,
+      "intersections": 721,
+      "offset_mm": -0.1,
+      "side": 1,
+      "start_mm": 50.8584073
+    },
+    {
+      "checks": 721,
+      "intersections": 0,
+      "offset_mm": 0.0,
+      "side": -1,
+      "start_mm": 50.8584073
+    },
+    {
+      "checks": 721,
+      "intersections": 0,
+      "offset_mm": 0.025,
+      "side": -1,
+      "start_mm": 50.8584073
+    },
+    {
+      "checks": 721,
+      "intersections": 0,
+      "offset_mm": -0.025,
+      "side": -1,
+      "start_mm": 50.8584073
+    },
+    {
+      "checks": 721,
+      "intersections": 721,
+      "offset_mm": 0.1,
+      "side": -1,
+      "start_mm": 50.8584073
+    },
+    {
+      "checks": 721,
+      "intersections": 721,
+      "offset_mm": -0.1,
+      "side": -1,
+      "start_mm": 50.8584073
+    }
+  ]
+}

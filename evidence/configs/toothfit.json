@@ -1,0 +1,379 @@
+{
+  "batch": "toothfit",
+  "code_sha256": "6a72e976aa8b24b531b343cb255e9cf03a10460b068264e50619a6c9a649845c",
+  "environment": {
+    "lock": "2dc477df532886c63efe9698d10e840c9a8512123063e69a06f7919c71590c9c",
+    "mujoco": "3.3.7",
+    "numpy": "2.2.6",
+    "platform": "x86_64",
+    "python": "3.10.12"
+  },
+  "grid_order": [],
+  "revision": "964f1cd2e66329b15f1f92a979fc8217e64f93d6",
+  "schema": 3,
+  "settings": {
+    "cases": [
+      {
+        "design": "packed155",
+        "error_mm": 0.0,
+        "mode": "M",
+        "model": "tooth",
+        "play_mm": 0.02,
+        "seed": 0,
+        "segments": 12,
+        "task": "mesh"
+      },
+      {
+        "design": "packed155",
+        "error_mm": 0.02,
+        "mode": "M",
+        "model": "tooth",
+        "play_mm": 0.02,
+        "seed": 0,
+        "segments": 12,
+        "task": "mesh"
+      },
+      {
+        "design": "packed155",
+        "error_mm": 0.1,
+        "mode": "M",
+        "model": "tooth",
+        "play_mm": 0.02,
+        "seed": 0,
+        "segments": 12,
+        "task": "mesh"
+      },
+      {
+        "design": "packed155",
+        "error_mm": 0.0,
+        "mode": "M",
+        "model": "tooth",
+        "play_mm": 0.03,
+        "seed": 0,
+        "segments": 12,
+        "task": "mesh"
+      },
+      {
+        "design": "packed155",
+        "error_mm": 0.02,
+        "mode": "M",
+        "model": "tooth",
+        "play_mm": 0.03,
+        "seed": 0,
+        "segments": 12,
+        "task": "mesh"
+      },
+      {
+        "design": "packed155",
+        "error_mm": 0.1,
+        "mode": "M",
+        "model": "tooth",
+        "play_mm": 0.03,
+        "seed": 0,
+        "segments": 12,
+        "task": "mesh"
+      },
+      {
+        "design": "packed155",
+        "error_mm": 0.0,
+        "mode": "M",
+        "model": "tooth",
+        "play_mm": 0.06,
+        "seed": 0,
+        "segments": 12,
+        "task": "mesh"
+      },
+      {
+        "design": "packed155",
+        "error_mm": 0.02,
+        "mode": "M",
+        "model": "tooth",
+        "play_mm": 0.06,
+        "seed": 0,
+        "segments": 12,
+        "task": "mesh"
+      },
+      {
+        "design": "packed155",
+        "error_mm": 0.1,
+        "mode": "M",
+        "model": "tooth",
+        "play_mm": 0.06,
+        "seed": 0,
+        "segments": 12,
+        "task": "mesh"
+      },
+      {
+        "design": "packed155",
+        "error_mm": 0.0,
+        "mode": "M",
+        "model": "tooth",
+        "play_mm": 0.1,
+        "seed": 0,
+        "segments": 12,
+        "task": "mesh"
+      },
+      {
+        "design": "packed155",
+        "error_mm": 0.02,
+        "mode": "M",
+        "model": "tooth",
+        "play_mm": 0.1,
+        "seed": 0,
+        "segments": 12,
+        "task": "mesh"
+      },
+      {
+        "design": "packed155",
+        "error_mm": 0.1,
+        "mode": "M",
+        "model": "tooth",
+        "play_mm": 0.1,
+        "seed": 0,
+        "segments": 12,
+        "task": "mesh"
+      },
+      {
+        "design": "packed155",
+        "error_mm": 0.0,
+        "mode": "M",
+        "model": "tooth",
+        "play_mm": 0.2,
+        "seed": 0,
+        "segments": 12,
+        "task": "mesh"
+      },
+      {
+        "design": "packed155",
+        "error_mm": 0.02,
+        "mode": "M",
+        "model": "tooth",
+        "play_mm": 0.2,
+        "seed": 0,
+        "segments": 12,
+        "task": "mesh"
+      },
+      {
+        "design": "packed155",
+        "error_mm": 0.1,
+        "mode": "M",
+        "model": "tooth",
+        "play_mm": 0.2,
+        "seed": 0,
+        "segments": 12,
+        "task": "mesh"
+      },
+      {
+        "design": "packed155",
+        "error_mm": 0.0,
+        "mode": "M",
+        "model": "tooth",
+        "play_mm": 0.32,
+        "seed": 0,
+        "segments": 12,
+        "task": "mesh"
+      },
+      {
+        "design": "packed155",
+        "error_mm": 0.02,
+        "mode": "M",
+        "model": "tooth",
+        "play_mm": 0.32,
+        "seed": 0,
+        "segments": 12,
+        "task": "mesh"
+      },
+      {
+        "design": "packed155",
+        "error_mm": 0.1,
+        "mode": "M",
+        "model": "tooth",
+        "play_mm": 0.32,
+        "seed": 0,
+        "segments": 12,
+        "task": "mesh"
+      },
+      {
+        "design": "packed155",
+        "error_mm": 0.0,
+        "mode": "M",
+        "model": "tooth",
+        "play_mm": 0.02,
+        "seed": 0,
+        "segments": 48,
+        "task": "mesh"
+      },
+      {
+        "design": "packed155",
+        "error_mm": 0.02,
+        "mode": "M",
+        "model": "tooth",
+        "play_mm": 0.02,
+        "seed": 0,
+        "segments": 48,
+        "task": "mesh"
+      },
+      {
+        "design": "packed155",
+        "error_mm": 0.1,
+        "mode": "M",
+        "model": "tooth",
+        "play_mm": 0.02,
+        "seed": 0,
+        "segments": 48,
+        "task": "mesh"
+      },
+      {
+        "design": "packed155",
+        "error_mm": 0.0,
+        "mode": "M",
+        "model": "tooth",
+        "play_mm": 0.03,
+        "seed": 0,
+        "segments": 48,
+        "task": "mesh"
+      },
+      {
+        "design": "packed155",
+        "error_mm": 0.02,
+        "mode": "M",
+        "model": "tooth",
+        "play_mm": 0.03,
+        "seed": 0,
+        "segments": 48,
+        "task": "mesh"
+      },
+      {
+        "design": "packed155",
+        "error_mm": 0.1,
+        "mode": "M",
+        "model": "tooth",
+        "play_mm": 0.03,
+        "seed": 0,
+        "segments": 48,
+        "task": "mesh"
+      },
+      {
+        "design": "packed155",
+        "error_mm": 0.0,
+        "mode": "M",
+        "model": "tooth",
+        "play_mm": 0.06,
+        "seed": 0,
+        "segments": 48,
+        "task": "mesh"
+      },
+      {
+        "design": "packed155",
+        "error_mm": 0.02,
+        "mode": "M",
+        "model": "tooth",
+        "play_mm": 0.06,
+        "seed": 0,
+        "segments": 48,
+        "task": "mesh"
+      },
+      {
+        "design": "packed155",
+        "error_mm": 0.1,
+        "mode": "M",
+        "model": "tooth",
+        "play_mm": 0.06,
+        "seed": 0,
+        "segments": 48,
+        "task": "mesh"
+      },
+      {
+        "design": "packed155",
+        "error_mm": 0.0,
+        "mode": "M",
+        "model": "tooth",
+        "play_mm": 0.1,
+        "seed": 0,
+        "segments": 48,
+        "task": "mesh"
+      },
+      {
+        "design": "packed155",
+        "error_mm": 0.02,
+        "mode": "M",
+        "model": "tooth",
+        "play_mm": 0.1,
+        "seed": 0,
+        "segments": 48,
+        "task": "mesh"
+      },
+      {
+        "design": "packed155",
+        "error_mm": 0.1,
+        "mode": "M",
+        "model": "tooth",
+        "play_mm": 0.1,
+        "seed": 0,
+        "segments": 48,
+        "task": "mesh"
+      },
+      {
+        "design": "packed155",
+        "error_mm": 0.0,
+        "mode": "M",
+        "model": "tooth",
+        "play_mm": 0.2,
+        "seed": 0,
+        "segments": 48,
+        "task": "mesh"
+      },
+      {
+        "design": "packed155",
+        "error_mm": 0.02,
+        "mode": "M",
+        "model": "tooth",
+        "play_mm": 0.2,
+        "seed": 0,
+        "segments": 48,
+        "task": "mesh"
+      },
+      {
+        "design": "packed155",
+        "error_mm": 0.1,
+        "mode": "M",
+        "model": "tooth",
+        "play_mm": 0.2,
+        "seed": 0,
+        "segments": 48,
+        "task": "mesh"
+      },
+      {
+        "design": "packed155",
+        "error_mm": 0.0,
+        "mode": "M",
+        "model": "tooth",
+        "play_mm": 0.32,
+        "seed": 0,
+        "segments": 48,
+        "task": "mesh"
+      },
+      {
+        "design": "packed155",
+        "error_mm": 0.02,
+        "mode": "M",
+        "model": "tooth",
+        "play_mm": 0.32,
+        "seed": 0,
+        "segments": 48,
+        "task": "mesh"
+      },
+      {
+        "design": "packed155",
+        "error_mm": 0.1,
+        "mode": "M",
+        "model": "tooth",
+        "play_mm": 0.32,
+        "seed": 0,
+        "segments": 48,
+        "task": "mesh"
+      }
+    ],
+    "common": {}
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "batch": "gearstep",
+  "code_sha256": "765909aba24e0526b9d3fac75046241556633f42deeb58a1683797eb79682548",
+  "environment": {
+    "lock": "2dc477df532886c63efe9698d10e840c9a8512123063e69a06f7919c71590c9c",
+    "mujoco": "3.3.7",
+    "numpy": "2.2.6",
+    "platform": "x86_64",
+    "python": "3.10.12"
+  },
+  "grid_order": [],
+  "revision": "945f28f60fd3b91150b070c94414ac86e59ea15c",
+  "schema": 3,
+  "settings": {
+    "cases": [
+      {
+        "design": "packed155",
+        "error_mm": 0.0,
+        "mode": "M",
+        "model": "tooth",
+        "play_mm": 0.02,
+        "prior": 18,
+        "refine": 8,
+        "seed": 0,
+        "segments": 48,
+        "task": "mesh"
+      },
+      {
+        "design": "packed155",
+        "error_mm": 0.02,
+        "mode": "M",
+        "model": "tooth",
+        "play_mm": 0.06,
+        "prior": 25,
+        "refine": 8,
+        "seed": 0,
+        "segments": 48,
+        "task": "mesh"
+      },
+      {
+        "design": "packed155",
+        "error_mm": 0.02,
+        "mode": "M",
+        "model": "tooth",
+        "play_mm": 0.1,
+        "prior": 28,
+        "refine": 8,
+        "seed": 0,
+        "segments": 48,
+        "task": "mesh"
+      }
+    ],
+    "common": {}
+  }
+}

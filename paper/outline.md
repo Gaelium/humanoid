@@ -864,3 +864,18 @@ contact sampling and refresh together removes the observed
 crossing on one matched roller command. Drift still exceeds
 the existing gate. Keep both changes and the original 16
 starts in the discussion of simulation error.
+
+### F39c–e · where does the angle go?
+
+The [slide and mesh calculation](../evidence/gear.md)
+predicts a 2.31 combined margin for two 9H blocks with
+a 4.6 mm web. Only one of eight guide sizes meets both
+fit and load criteria. The 100 µm rack coupon fits the
+specified ±20 µm error box, yet permits more than twice
+the prior 45 µm aggregate one-way play. Refining phase
+sampling recovers an ideal 20 µm gap at zero error.
+These results support instrumenting the spring separately
+from the output slide. Repeat reversal under a real load
+and measure the play distribution before inferring force
+from angle. The calculated static margin omits shock,
+seal drag and compliance.

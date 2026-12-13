@@ -5875,3 +5875,40 @@ tests orientation and end support. Use F39d and F39e for
 the continuous bound, not the sampled collision count.
 Account separately for hub play and downstream tooth
 play when testing reversal and measured force.
+
+### F39f · 2026-12-13 UTC · first CAD of the revised jaw
+
+Use the selected F39a–b cartridge, long 9 mm guide format
+from F39c and conservative 0.10 mm F39d rack coupon. Treat
+the later F39e classification separately. Model both front
+pads at the existing x = 155 mm center, original rear face
+and reach. Include the input disk, two pins, follower pockets,
+free-to-compressed spring envelopes, passive stop clearance,
+output pinion, axle, bearing seats, two profiled rails and
+blocks, rack connection, opposing fingers and servo keep-outs.
+Use the larger measured motor envelope with the STEP horn
+axis offset. Reserve the first release for **unpowered fit**.
+Do not claim torque capacity from STL export.
+
+Check independent polygon intersection before extrusion.
+Test both signs through ±0.30 rad in the active channel
+and compute the adverse bound on the throat edge and coil
+stroke. Check axial stacks, slots, plate edges, cross-screw
+access, and sleeve fit separately. Check actual solids at
+one assembled mid-gap on the stepped hand. Also move the
+brackets and racks through the closed and fully open states
+and inspect both end floats. The angular drive and guide
+are separate subassemblies. An envelope is acceptable only
+when explicitly labeled, its space is reserved and it
+does not count as a manufactured part. Report interferent
+solid volumes, unresolved face clearances and excluded
+pairs. A positive overlap above 0.001 mm³ outside a
+declared sliding or fastened interface rejects that model.
+Require nondegenerate watertight CAD parts, millimetric
+scale, positive assembly clearances except at mating
+faces and positive web around spring seats. Validate at
+least one exported printable piece by reading it back.
+Preserve failed versions and measurements locally. Use
+the measured CAD bounds to plan rigid collisions. Report
+the mass difference and remaining fixture and sensor cost
+before changing the platform recommendation.

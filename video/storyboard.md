@@ -1196,3 +1196,24 @@ Mark the measured minimum and conservative lower bound at
 both angular resolutions. Identify any clearance rejected
 by a loose bound. Keep the original 0.10 mm coupon for the
 first fit drawing.
+
+### F39f · fit model
+
+Show the actual pinion geometry and both opposed racks,
+then the pocket section and the two staggered rails. Compare
+the full and stepped pad with the same mounting holes.
+Label the pins, springs, bearings and servo as fit envelopes
+where appropriate. Show the assembled 36 mm gap before
+the exploded assembly and reserve the physical check for a
+future restrained prototype.
+
+### F39c–e · measured result for the graphics
+
+Use [the two-panel figure](../evidence/figures/gear.svg).
+Narration — “A longer bearing takes the moment but needs
+a new bracket. A tight gear could work at perfect centers.
+Even the smaller assumed errors consume our position budget.”
+Show the 45 µm limit, then the 108 µm bound. Keep the
+CAD result separate. Verified the original missed grip
+at 3.20 s in rackfilm 0 against the zero-force trace.
+This is the earlier simulation, before the fit changes.

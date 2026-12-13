@@ -483,3 +483,12 @@ The [continuous spread comparison](../video/contact.md)
 shows different limits at the contact grid settings. Keep
 the physical tip decision open through the signed penetration
 and settled-start checks.
+
+### F39c–e · allow for tooth clearance
+
+Use the long 9 mm guide and the 0.10 mm rack coupon in
+the unpowered fit model. See the [drive calculations](transmission.md)
+and [results](../evidence/gear.md). Confirm the front
+bracket, water cover and full tool clearance. Keep the
+old control model as the reference pending dynamic tests
+with the measured mesh and pad travel.

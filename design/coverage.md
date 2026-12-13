@@ -332,3 +332,12 @@ remain open. [Four continuous spreads](../video/contact.md)
 reproduce the selected failures in F35b, with no change to
 its zero of 16. These are unassisted surfaces under imposed
 hand trajectories, outside full robot qualification.
+
+### F39c–e · 2026-12-13 UTC
+
+[Guide and mesh](../evidence/gear.md) pass 6/48 slide
+screens and 0/36 initial joint clearance and play screens.
+A finer certificate recovers one ideal tooth pair and
+running clearance on one tighter pair with assumed
+fabrication errors. None with those errors yet meets both
+gates. These component checks do not qualify a chore.

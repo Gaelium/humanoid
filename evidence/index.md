@@ -883,3 +883,16 @@ history and an earlier wrist.
   first visible crossing or drift flag and the output at
   33.30 and 81.20 s. The recordings exactly reproduce
   faceaudit 1, 3, 11 and 14. No additional scored starts.
+
+## F39c–e · guide load and gear clearance, 2026-12-13 UTC
+
+- [Report](gear.md), [figure](figures/gear.svg), [48 guide
+  screens](jawguide.csv) and [36 + 3 mesh checks](toothfit.csv).
+  Run `python -m scripts.gear_report`. Focus on jawguide 20,
+  toothfit 18, 25 and 28, then gearstep 0–2. The tables give
+  all IDs. The [independent 21,630 intersections](../hardware/cad/rack_check.json)
+  use identical tooth coordinates and a separate geometry
+  engine. The [three checks](../scripts/gear_refine.py)
+  refine earlier settings and are excluded from selection.
+- No mechanical footage. Reviewed rackfilm 0 at 3.20 s,
+  where the earlier hand exits with neither side loaded.

@@ -200,3 +200,29 @@ Compare direct load sensing and a translation scale. A
 was listed at $8.30 on 2026-12-13 UTC, excluding magnet,
 board and installation. The existing machine total lacks
 the complete calibrated jaw.
+
+## F39c–e · from the cartridge to the fingertips
+
+Keep two independent 100 mm rails under a common output.
+The [slide screen](../evidence/gear.md) eliminates the
+short 9 mm carriage at 36 N. The long 9H meets the static
+screen at 2.306 with a shorter web and a mass allowance of
+128 g for two guides including blocks. This is below a
+factor of three. Limit impact and measure loaded twist
+before accepting the change. For the first fit, the
+center of the shaft is 11.10 mm off the wrist axis,
+the rack midplane at x = 99.65 mm. Use a module 1 pinion
+with twenty teeth. See [clearances](../evidence/toothfit.csv)
+and [planar check](../hardware/cad/rack_check.json).
+
+The first cartridge estimates travel between the motor
+and the drum. After that, each output rack can have a
+different angular contact point. With assumed 20 µm
+center and flank errors, the chosen fit has up to
+78.03 µm of downstream clearance each way. A ruler on
+the motor cannot tell which face is carrying load.
+An output scale sees jaw travel but mixes mesh take-up
+with spring deflection. Test that distinction dynamically,
+especially on a free jaw reversing onto cloth. Measure
+position on both sides of the compliant element and load
+at each fingertip for the first restrained tests.

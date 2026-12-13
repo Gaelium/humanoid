@@ -1383,3 +1383,30 @@ passed. Actual and peak 9.287 GB, projected 11.441 GB.
 306.093 GB. .local 8.612 GB, .venv 0.456 GB, evidence
 0.165 GB and Git 0.036 GB. No cleanup. The next 24
 CUDA hanging starts reserve 2.051 GB.
+
+## F39c–e · 2026-12-13 UTC
+
+[Slide and gear results](evidence/gear.md) select the
+MGN9H format with a shorter web for fit only. It passes
+the regular static load screen but misses the threefold
+impact test. Initial mesh checks pass 0/36. Refinement
+recovers one exact fit and the running margin on the
+60 µm mesh at ±20 µm assumed fabrication errors.
+Leave the 100 µm coupon in the first assembly and test
+up to 108.03 µm one-way play including the hub. Check
+the direct force path. Keep the task hand unchanged.
+F39f found a motor support collision, now clear at
+three poses after a 0.8 mm recess. Next, verify pockets,
+access and exported parts, then test the larger bounds
+on all motions. F38j wash passed 24/24. Resume the
+interrupted finer repeats. CUDA continues the cloth
+edge diagnosis. Reviewed rackfilm 0 at 3.20 s and
+the regenerated guide plot.
+
+23,241 indexed attempts. 275 CPU and 28 isolated tests
+passed after an interrupted suite. Actual and peak
+9.617 GB, projected 11.719 GB. Normal room 70.383 GB,
+soft room 90.383 GB, drive free 305.760 GB. .local
+8.932 GB, .venv 0.456 GB, evidence 0.172 GB and Git
+0.037 GB. No cleanup. Next eight sink repeats reserve
+0.051 GB. Reserve 0.25 GB for the fit exports.

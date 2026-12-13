@@ -263,6 +263,11 @@ def verify(media=False, tracked=False):
         rows,triples=results(completed(INPUTS))
         check_table("repeat",rows)
         check_table("repeat_sets",triples)
+    if (root/"jawguide.csv").exists() and included(root/"jawguide.csv"):
+        from scripts.gear_report import results,INPUTS
+        slides,teeth=results(completed(INPUTS))
+        check_table("jawguide",slides)
+        check_table("toothfit",teeth)
     if (root/"hub.csv").exists() and included(root/"hub.csv"):
         from scripts.hub_report import results,INPUTS
         designs,calibration=results(completed(INPUTS))
