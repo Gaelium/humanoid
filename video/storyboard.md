@@ -2237,3 +2237,10 @@ mesh refinements. Label the screen as a dry rigid-core
 calculation with assumed joint springs. Hold an empty
 frame for a magnified view of the real seat during
 a passive fit test.
+
+F45a,b · The [bearing map](../evidence/figures/seat_inspection.svg)
+shows the material available for pressure. Mark X = 155.
+Overlay the [equilibrium limits](../evidence/figures/seated.svg)
+and the 4 mm couple. Show the mismatched pocket only as a CAD
+intersection. Leave a place for daylight under a real loose
+shoe. Keep model and unpowered specimen labeled separately.

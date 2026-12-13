@@ -66,6 +66,14 @@ def verify(media=False, tracked=False):
         if media:
             from scripts.backed_kit import verify as verify_tab
             verify_tab()
+    seated=ROOT/"hardware/cad/seated.json"
+    if seated.exists() and included(seated):
+        from hardware.cad import seated_check
+        for name in seated_check.check(local=media)["code"]:
+            assert included(ROOT/name)
+        if media:
+            from scripts.seat_kit import verify as verify_seat
+            verify_seat()
     strip=ROOT/"hardware/cad/strip.json"
     if strip.exists() and included(strip):
         from hardware.cad.strip_audit import check as check_strip
@@ -306,6 +314,12 @@ def verify(media=False, tracked=False):
         with path.open() as f:
             assert list(csv.DictReader(f))==[{k:str(v) if v is not None else "" for k,v in r.items()}
                                             for r in expected],name
+    if (root/"seated.csv").exists() and included(root/"seated.csv"):
+        from scripts import seated_report
+        tables=seated_report.results()
+        for name,rows in zip(seated_report.TABLES,tables,strict=True):
+            check_table(name,rows)
+        assert (root/"seated.md").read_text()==seated_report.report(tables)
     for first in ("covercheck","outbound"):
         if (root/(first+".csv")).exists() and included(root/(first+".csv")):
             from scripts import cover_report,roll_report

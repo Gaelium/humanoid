@@ -1410,3 +1410,10 @@ registers 20 further cases and six capture controls.
 plate paths. [F40g](outbound.md) separates rack, plate and camera
 motion through the outbound leg. Sensitivity to the unmeasured rolling
 law remains too large to close clearance from commanded pose.
+
+[F45a,b](seated.md) · 248 equilibrium solutions with dual and
+lever checks, two seated ends, 18 full assembly poses. [Dry
+fit guide](../hardware/seat.md) and [sheet](figures/seat_inspection.svg).
+Local `.local/fit/seated/seat-kit.zip` includes two STEP assemblies,
+six native solids with mesh copies and three reseatings per sample
+on a blank log. No measurements supplied.

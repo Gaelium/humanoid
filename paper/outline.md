@@ -1437,3 +1437,11 @@ the 24.47 mm spread under the original law and 0.183 mm under the
 largest hypothetical rolling length. Neither is a measured plate
 property. Include the original 29/48 complete passes separately
 from the successful shorter prefixes.
+
+F45a,b · Compare the real [footprints](../evidence/figures/seat_inspection.svg)
+and force and moment balance. Show the [lower bounds](../evidence/seated.md)
+with unilateral core contact. At X = 155 mm, 36 N requires
+at least 189 N in the short joint, although the wider seat
+admits compression-only balance. Treat this as geometry.
+Contrast the corresponding elastic opening calculation
+with pilot loads and restraint uncertainty.

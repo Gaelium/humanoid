@@ -2357,3 +2357,24 @@ room 67.698 and 87.698 GB. Free 302.929 GB. .local 11.258 GB,
 .venv 0.456 GB, evidence 0.416 GB, Git 0.134 GB. No cleanup.
 Reserve 2.051 GB per GPU sweep, 0.053 GB per native study,
 0.480 GB for seated solids and 0.120 GB for their local kit.
+
+## 2026-12-13 UTC · F45a,b contact and passive fit
+
+[Seated end](evidence/seated.md) and [fit guide](hardware/seat.md)
+complete. Both assemblies pass nine poses. The older unfastened
+gap is real in CAD. The 38 mm support adds 4.07 g per slide
+and shortens the 36 N worst lower bound on total tension from
+450 to 50.83 N. It leaves the 64 mm nose and the heel unchanged.
+Allow another $0.80–4 per robot for the extra fasteners as a
+sensitivity, excluding sealing and machining. F45c repeats the
+comparison with elastic anchors and opening patches. Six focused
+balance and interface tests pass. The first loaded mesh still
+exceeds the planned 0.10 mm displacement threshold, so no build
+selection follows. Keep the paired cloth and plate studies active.
+
+37,985 indexed robot attempts plus the static calculations.
+Actual and peak 12.326 GB, projected 14.823 GB. Normal and
+soft room 67.674 and 87.674 GB. Free 302.905 GB. .local 11.276 GB,
+.venv 0.456 GB, evidence 0.418 GB and Git 0.139 GB. No cleanup.
+Reserve 0.240 GB per condensed support, 2.051 GB per GPU
+study and 0.053 GB per native simulation sweep.

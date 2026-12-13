@@ -1031,3 +1031,17 @@ Even its passing poses need a rate-stable plate location. The
 withdrawal trajectory across contact laws. Keep sensing and clearance
 corrections separate. A retuned offset that follows one simulated
 clock would hide a possible stop interaction.
+
+### Put load into the shoe · F45
+
+The earlier tab response prescribes the seated position, although
+the original unfastened core has 0.20 mm of free space along the
+slide. Keep that geometry as a control. Compare the
+[seated parts](../hardware/seat.md) without moving the cloth
+or dish surface. The 38 mm bearing gains 833.6 mm² of nominal
+support over the 8 mm version at a cost of four additional grams
+per slide. Under a 36 N wrench the [tension bound](../evidence/seated.md)
+at the probe center falls by 189 N. Pilot centers are inside
+the pressure hull. Physical load distribution can still require
+tension. Keep closure, bending, side load and sealing open.
+A short shoe control cannot use the long bracket.

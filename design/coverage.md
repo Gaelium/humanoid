@@ -625,3 +625,9 @@ F40c/g · [Clearance](../evidence/covercheck.md) and [rolling](../evidence/outbo
 remain open. Assisted plate returns, lower rack and a single dishwasher
 geometry. Five primary trim misses. All 24 shorter prefixes end before
 the hand reaches the plate. No count toward general home qualification.
+
+F45a,b · Both [flat seats](../evidence/seated.md) pass nominal
+digital fit with unchanged grip faces and no new home fixtures.
+An unpowered [inspection plan](../hardware/seat.md) precedes
+fastener, mounting, moisture and dynamic closure. Neither plate
+returns nor fabric transfers earn extra credit from equilibrium.

@@ -20,7 +20,9 @@ the [required cover clearance](evidence/covercheck.md).
 The latest cloth runs still show significant drift and contact sensitivity.
 The [original assembly](hardware/cad/README.md) and [revised tab](hardware/fea/README.md)
 have local, unpowered fit models. The [remote contact response](evidence/decay.md)
-can exceed the deflection at the drive. The [hand comparison](hardware/hand-cost.md)
+can exceed the deflection at the drive. The [seat test](hardware/seat.md)
+covers two removable ends with matching [force bounds](evidence/seated.md).
+The [hand comparison](hardware/hand-cost.md)
 exceeds target by at least $193.06. With the [provisional optical readout](hardware/readout.md)
 the lowest scenario reaches $2,736.10, $236.10 over target.
 Sensor performance, durability and real tool compatibility remain open.
