@@ -225,6 +225,8 @@ def solve(c,row,capture=None):
         if not (c.get("check_descent") and patch and patch.bound and c.get("rim_clearance")):
             raise ValueError("The full sweep requires the original checks")
         from .rim_clearance import Sweep,flags
+        if b.shield:
+            from .shield import Sweep
         sweep=Sweep(m,v,ceramic,round(max(151.,duration)/b.dt)+1)
     creep=None
     if "carry_ratio" in c:

@@ -108,6 +108,7 @@ class Build:
         self.sample = sample
         self.finger_friction = ".28"
         self.build_mass=None
+        self.shield=None
         self.centers = {}
         self.packed=design.name=="packed" or design.stem_extra>0.
         self.remote=False
@@ -163,6 +164,9 @@ class Build:
 </mujoco>"""
 
     def configure_pad(self,c):
+        if "shield" in c:
+            from .shield import validate as cover
+            self.shield=cover(c)
         if "build_mass" in c:
             from .cad_load import validate
             self.build_mass=validate(c)
@@ -424,6 +428,9 @@ class Build:
         if self.build_mass:
             from .cad_load import install as fit_mass
             xml=fit_mass(xml,self.build_mass)
+            if self.shield:
+                from .shield import install as fit_shield
+                xml=fit_shield(xml,self.build_mass,self.shield)
         m = mj.MjModel.from_xml_string(xml)
         v = mj.MjData(m)
         for name, q in self.start.items():

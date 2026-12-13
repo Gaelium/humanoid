@@ -67,6 +67,8 @@ class Sweep:
                 shafts.extend(BLOCKS)
                 if tag not in b.centers:
                     distal.append("carrier")
+                if getattr(b,"shield",None):
+                    distal.append("front")
                 if b.remote:
                     shafts.append("beltcase")
                 if b.bridge==HIGH or b.remote:

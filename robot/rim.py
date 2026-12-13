@@ -40,10 +40,16 @@ class Patch:
         record.update(normal_peak_N=self.limit_N,normal_impulse_Ns=self.impulse,
                       motion=self.trace,peak_at_s=None,displacement_mm=None,span_at_peak_mm=None)
 
+    def panels(self):
+        rear=self.m.geom("bguide").id
+        front=mj.mj_name2id(self.m,mj.mjtObj.mjOBJ_GEOM,"bfront")
+        self.guides=(rear,) if front<0 else (rear,front)
+        return rear
+
     def guard(self,audit=None):
-        self.guide=self.m.geom("bguide").id
+        self.guide=self.panels()
         if (self.m.geom_type[self.article]!=mj.mjtGeom.mjGEOM_CYLINDER or
-                self.m.geom_type[self.guide]!=mj.mjtGeom.mjGEOM_BOX):
+                any(self.m.geom_type[g]!=mj.mjtGeom.mjGEOM_BOX for g in self.guides)):
             raise ValueError("Unsupported guide or plate")
         self.series=next((r for r in audit.readers if r.dof==self.m.joint("binput").dofadr[0]),None) if audit else None
         self.witness=np.zeros(6)
@@ -53,12 +59,14 @@ class Patch:
 
     def watch(self,t,dt):
         contact=self.v.contact
-        if not self.bound or self.guide not in contact.geom:
+        if not self.bound:
+            return
+        if self.guide not in contact.geom and (len(self.guides)==1 or self.guides[1] not in contact.geom):
             return
         rec=self.record
         total=0.
         for i,(a,b) in enumerate(contact.geom):
-            if not ((a==self.article and b==self.guide) or (a==self.guide and b==self.article)):
+            if not ((a==self.article and b in self.guides) or (a in self.guides and b==self.article)):
                 continue
             mj.mj_contactForce(self.m,self.v,i,self.wrench)
             total+=self.wrench[0]
@@ -73,23 +81,27 @@ class Patch:
         """Contact and closest distance in the full transfer, including withdrawal."""
         rec=self.record
         if "drive" not in rec:
-            self.guide=self.m.geom("bguide").id
+            self.guide=self.panels()
             self.opening=[self.v.joint(k).qpos for k in ("bl","br")]
             self.drives=[self.v.actuator(k).force for k in ("bl","br")]
             rec.update(drive=[],guide_mm=150.,guide_s=None,guide_N=0.,guide_ms=0.)
-        gap=1000*mj.mj_geomDistance(self.m,self.v,self.article,self.guide,.15,
-                                   self.witness if self.bound else None)
+        gap=float("inf")
+        bound=float("inf")
+        for g in self.guides:
+            value=1000*mj.mj_geomDistance(self.m,self.v,self.article,g,.15,
+                                          self.witness if self.bound else None)
+            gap=min(gap,value)
+            if self.bound:
+                mat=self.v.geom_xmat[g].reshape(3,3).T
+                delta=mat@(self.v.geom_xpos[self.article]-self.v.geom_xpos[g])
+                axis=mat@self.v.geom_xmat[self.article].reshape(3,3)[:,2]
+                radius,height,_=self.m.geom_size[self.article]
+                guess=mat@(self.witness[:3]-self.witness[3:]) if value<150. else np.zeros(3)
+                bound=min(bound,projected(delta,axis,self.m.geom_size[g],radius,height,guess))
         if gap<rec["guide_mm"]:
             rec.update(guide_mm=gap,guide_s=t)
-        if self.bound:
-            mat=self.v.geom_xmat[self.guide].reshape(3,3).T
-            delta=mat@(self.v.geom_xpos[self.article]-self.v.geom_xpos[self.guide])
-            axis=mat@self.v.geom_xmat[self.article].reshape(3,3)[:,2]
-            radius,height,_=self.m.geom_size[self.article]
-            guess=mat@(self.witness[:3]-self.witness[3:]) if gap<150. else np.zeros(3)
-            bound=projected(delta,axis,self.m.geom_size[self.guide],radius,height,guess)
-            if bound*1000<rec["bound_mm"]:
-                rec.update(bound_mm=bound*1000,bound_s=t)
+        if self.bound and bound*1000<rec["bound_mm"]:
+            rec.update(bound_mm=bound*1000,bound_s=t)
         save=round(t/dt)%20==0
         if gap<=0. or save:
             reaction=0.
@@ -97,10 +109,10 @@ class Patch:
             for i,(a,b) in enumerate(self.v.contact.geom):
                 if a==self.article:
                     a,b=b,a
-                if b!=self.article or (a not in self.ids and a!=self.guide):
+                if b!=self.article or (a not in self.ids and a not in self.guides):
                     continue
                 mj.mj_contactForce(self.m,self.v,i,self.wrench)
-                if a==self.guide:
+                if a in self.guides:
                     reaction+=self.wrench[0]
                 else:
                     force[self.ids[a][0]]+=self.wrench[0]

@@ -2108,3 +2108,9 @@ the same 12 mm threshold on the original pair measure.
 Keep fixed-finger tangent motion and patch shape change
 on separate curves. A clean final projection cannot
 overrule a missed grip gate.
+
+F40h · Pair the original and shielded wrist near the
+closest encounter during unload. Outline both boxes,
+identify which determines the minimum, distinguish
+2 mm margin loss from measured contact, and leave the
+final door-closing attempt on the timeline.

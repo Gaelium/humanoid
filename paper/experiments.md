@@ -8524,3 +8524,42 @@ measurement. Include time histories and results of
 all attempts even when acquisition or pressure fails.
 Require both starts at both resolutions and friction
 endpoints before advancing a shared-end claim.
+
+### F40h · 2026-12-13 UTC · loaded shield through the entire return cycle
+
+Use the eight assisted E and A rack returns from F40c across
+4, 8 and 16 kHz. Start with the guard mass, then repeat
+with the existing per-hand 75 g and per-slide 10 g allowances.
+Compare against each F40c original. Introduce the new cold-fit
+stem, board and shield inertias with both 64 × 14 mm tips
+and all previous control, gear, perception and load thresholds.
+Use the discrete boxes on both hands as active collision
+geometry. Enclose X = 87.2–108.4 at ±26.4 mm and X =
+108.4–121.4 at ±23.8 mm, both at ±82 in Y. Test the
+same final door command as F40a, leaving F40d separate.
+
+To isolate mass and geometry, for the matched 139, 143, 151
+and 155 returns at all three rates include both a partition
+of the old 26 mm shell with old guard inertias and the new
+shell with those exact same inertias. This adds 24 cycles
+to 48 physical envelope cases. Same actuator and contact
+solver settings as before. Keep both panels collidable
+even on the parked hand. Check assembled masses and full
+tensors, transform separation on both hands and model
+reaction to synthetic contact on each half before running.
+Record interruptions and all sparse or incomplete results.
+
+Require all original cycle gates including ≥2 mm gap
+and no guide contact. Evaluate both box distances on
+every transfer step and bound their minimum within 0.01 mm.
+Compare every split control's plate pose, torque, events
+and closest approach against F40c before attributing effects
+to shape. Record changes from the geometry partition, even
+without active contact. On the split profile also estimate
+the minimum after growing both half-heights by 0.20 mm on
+the same discrete path. Require ≥2 mm there too before a
+tolerance claim. That diagnostic excludes resulting motion,
+loaded shield deflection, interior openings and fasteners.
+Report occupancy and clearance independently of F40f
+structural qualification and F40g rack dynamics.
+No validation credit for a favorable clock alone.
