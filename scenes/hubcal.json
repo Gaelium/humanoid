@@ -1,0 +1,101 @@
+{
+  "common": {},
+  "cases": [
+    {
+      "design": "packed155",
+      "first": "055B04",
+      "method": "linear",
+      "mode": "M",
+      "model": "hub_calibration",
+      "second": "080B01",
+      "seed": 0,
+      "task": "coupling",
+      "wire": "M",
+      "control": 0
+    },
+    {
+      "design": "packed155",
+      "first": "055B04",
+      "method": "linear",
+      "mode": "M",
+      "model": "hub_calibration",
+      "second": "080B02",
+      "seed": 0,
+      "task": "coupling",
+      "wire": "M",
+      "control": 1
+    },
+    {
+      "design": "packed155",
+      "first": "055B05",
+      "method": "linear",
+      "mode": "M",
+      "model": "hub_calibration",
+      "second": "080B01",
+      "seed": 0,
+      "task": "coupling",
+      "wire": "M",
+      "control": 3
+    },
+    {
+      "design": "packed155",
+      "first": "055B05",
+      "method": "linear",
+      "mode": "M",
+      "model": "hub_calibration",
+      "second": "080B02",
+      "seed": 0,
+      "task": "coupling",
+      "wire": "M",
+      "control": 4
+    },
+    {
+      "design": "packed155",
+      "first": "055B04",
+      "method": "matched",
+      "mode": "M",
+      "model": "hub_calibration",
+      "second": "080B01",
+      "seed": 0,
+      "task": "coupling",
+      "wire": "M",
+      "control": 18
+    },
+    {
+      "design": "packed155",
+      "first": "055B04",
+      "method": "matched",
+      "mode": "M",
+      "model": "hub_calibration",
+      "second": "080B02",
+      "seed": 0,
+      "task": "coupling",
+      "wire": "M",
+      "control": 19
+    },
+    {
+      "design": "packed155",
+      "first": "055B05",
+      "method": "matched",
+      "mode": "M",
+      "model": "hub_calibration",
+      "second": "080B01",
+      "seed": 0,
+      "task": "coupling",
+      "wire": "M",
+      "control": 21
+    },
+    {
+      "design": "packed155",
+      "first": "055B05",
+      "method": "matched",
+      "mode": "M",
+      "model": "hub_calibration",
+      "second": "080B02",
+      "seed": 0,
+      "task": "coupling",
+      "wire": "M",
+      "control": 22
+    }
+  ]
+}

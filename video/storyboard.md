@@ -1139,3 +1139,11 @@ the second spring engages. Overlay the actual sine travel,
 moment arm and remaining distance to coil contact. Indicate
 the frame of the floating slide. Identify this as calculated
 geometry, with the restrained bench image still missing.
+
+### F39b · what a calibration can buy
+
+Show both direction sweeps and their mean. Distinguish
+external gauge travel from commanded motion. Overlay the
+four withheld force checks on the measured calibration
+intervals with shaded uncertainty and a visible 36 N cap.
+Do not present the virtual gauge as a physical load cell.

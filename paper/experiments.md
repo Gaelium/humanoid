@@ -5690,3 +5690,40 @@ any corner fails. Plot nominal response, tolerance extrema,
 stroke and relative rotation against the ideal target.
 Physical acceptance still requires the restrained passive
 test and a separate loaded mechanism.
+
+### F39b · 2026-12-13 UTC · calibration and usable resolution
+
+F39a leaves 74/128 passing corners even on the best nominal
+cartridge. Eight of its 31.5 N commands exceed 36 N. Compare
+all eight nominal passes with the same 128 combinations.
+Keep the F39a force, size, bearing and travel gates unchanged.
+For each assembly model a restrained static calibration in
+both load directions. Use a torque reference equivalent to
+0.8, 1.6, 2.7, 3.1, 6, 14, 24, 30 and 32 N per jaw on the
+pinion. Record corresponding relative travel with load rising
+and falling. Take the mean at each calibration point, then
+linearly interpolate on load. The four score loads remain
+out of the calibration set. Keep the same curve for both
+friction directions. The calibration itself uses an idealized
+torque reference and is bounded by the 3 mm stop.
+
+Use mean calibration under exact readings and also test
+±0.10 N equivalent load uncertainty and ±0.015 mm measured
+travel uncertainty. Use the same error bounds on each
+calibration point. Interpolation is convex, so check low and
+high errors across both enclosing points. Verify possible
+ordering of the measured knots and monotonicity of the
+reaction on both strokes. For each bound add execution
+errors of zero, ±0.0125 mm, ±0.025 mm and ±0.050 mm. These
+total travel uncertainties are cases for physical testing.
+They do not include every potential motor tracking error.
+Report the maximum symmetric execution error that still
+permits all four held force tolerances and cap. A layout
+that already fails the other gates cannot qualify. Preserve
+uncalibrated controls and report counts under matched loads.
+Choose from the survivors at the largest passing error
+allowance, then maximize the worst permitted symmetric error,
+then minimize radial envelope and input travel. Plot the
+smallest load margin against these errors. Continue the
+fit trial as provisional when actuator accuracy or mounting
+cannot be verified.
