@@ -79,6 +79,10 @@ def audit(tracked=True):
         env[runtime]+=1
     if not filenames:
         raise ValueError("No experiment inputs found")
+    reachable=set(git("rev-list","HEAD").decode("ascii").splitlines())
+    missing=set(expected)-reachable
+    if missing:
+        raise ValueError(f"Unreachable source revisions from this checkout: {sorted(missing)}")
     trees={revision:tree(revision) for revision in sorted(expected)}
     hashes=dict(read_blobs(set(v for entries in trees.values() for v in entries.values())))
     for revision,entries in trees.items():

@@ -34,7 +34,7 @@ def breakdown(rows, tax=D(".08"), shipping=D(125)):
     return by_group
 
 
-def make():
+def make(target=H/"BOM.md"):
     standard = read("parts.csv")
     extra = read("belt.csv")
     assert "DM-J4340P" in standard[0]["component"]
@@ -96,8 +96,12 @@ def make():
               "existing vacuum's consumables. Replacement intervals, electricity and battery life",
               "are unknown pending endurance tests. Optional extra camera and certified safety",
               "equipment have no quote. Safety functions for the proposed supervised prototype",
-              "remain in the base subtotal. No consumer deployment is assumed.",""]
-    (H/"BOM.md").write_text("\n".join(lines))
+              "remain in the base subtotal. No consumer deployment is assumed.","",
+              "See [G2 floor reach](access.md) for the three architecture",
+              "changes against the provisional full reader scenario. The",
+              "outboard alternative adds $29.91 in estimated frame and loom",
+              "cost if it reuses the current drive and rail system.",""]
+    target.write_text("\n".join(lines))
     print("Belt",usd(belt["total"]),"Pooled",usd(pooled["total"]),"CAN",usd(can["total"]))
 
 

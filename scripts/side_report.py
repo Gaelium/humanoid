@@ -242,10 +242,15 @@ def report(g,rows,clips):
 
 
 if __name__=="__main__":
+    import argparse
     from scripts.home_film import inspect
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--records-only",action="store_true",
+                        help="Verify the tracked manifest without opening the original local films")
+    args=parser.parse_args()
     with Budget().reserve(24_000_000):
         g=groups(INPUTS+" sidefilm")
-        clips=inspect("sidefilm",g,True)
+        clips=inspect("sidefilm",g,not args.records_only)
         rows=results(g)
         write_table(E/"sides.csv",rows)
         panel(g,rows)
