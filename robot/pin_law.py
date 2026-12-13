@@ -1,0 +1,83 @@
+"""F39o. Instantaneous circular pin transmission, SI throughout."""
+from dataclasses import dataclass
+from functools import lru_cache
+from math import sin,cos,asin,copysign
+
+PITCH=.010
+RADII=(.01455,.01790)
+TOUCH=(.000030,.001195)
+RATES=(2240.,18380.)
+DAMPING=18.
+# Cavity clearance after fitting the spring (µm), rate scale and sliding friction.
+FITS={"zero":(0.,1.,0.),"center":(22.5,1.,0.),"clear":(45.,1.,0.),
+      "drag":(22.5,1.,.10),"soft":(45.,.9,.10),"hard":(0.,1.1,.10)}
+
+
+@dataclass(frozen=True)
+class Track:
+    radius:float
+    stiffness:float
+    angle:float
+
+    @property
+    def takeup(self):
+        return PITCH*self.angle
+
+    @property
+    def linear(self):
+        return self.stiffness*(self.radius/PITCH)**2
+
+    def secant(self,theta,arm):
+        # (sin(theta)-sin(angle))/(theta-angle), including both endpoints.
+        h=.5*(theta-self.angle)
+        sinc=1. if h==0. else sin(h)/h
+        return self.linear*arm*cos(.5*(theta+self.angle))*sinc
+
+    def torque(self,theta,arm):
+        compression=self.radius*max(0.,sin(theta)-sin(self.angle))
+        return self.stiffness*compression*self.radius*arm
+
+
+class Pin:
+    def __init__(self,key):
+        gap,scale,self.mu=FITS[key]
+        self.parts=tuple(Track(r,scale*k,asin(sin(z/PITCH)+1.e-6*gap/r))
+                         for r,k,z in zip(RADII,RATES,TOUCH,strict=True))
+
+    def load(self,distance):
+        theta=abs(distance)/PITCH
+        return sum(p.torque(theta,cos(theta)) for p in self.parts)/ (2.*PITCH)
+
+    @lru_cache(maxsize=256)
+    def travel(self,force):
+        # This instance must always be the same nominal controller.
+        if force==0.:
+            return 0.
+        lo,hi=0.,.003
+        if abs(force)>self.load(hi):
+            raise ValueError("Unbracketed static force")
+        for _ in range(48):
+            mid=(lo+hi)*.5
+            if self.load(mid)<abs(force):
+                lo=mid
+            else:
+                hi=mid
+        return copysign(.5*(lo+hi),force)
+
+    def apply(self,stretch,rate,stiffness,first,second):
+        theta=abs(stretch)/PITCH
+        if theta>.5:
+            raise ArithmeticError("Drive beyond the usable pin arc")
+        # Sliding resistance opposes increasing or decreasing spring energy.
+        arm=cos(theta)
+        if rate:
+            arm+=copysign(self.mu,stretch*rate)*sin(theta)
+        a,b=self.parts
+        stiffness[first]=a.secant(theta,arm)
+        stiffness[second]=b.secant(theta,arm)
+        # Direct virtual-work estimate is independent of the secants in MuJoCo.
+        per_slide=(a.torque(theta,arm)+b.torque(theta,arm))/(2.*PITCH)
+        return -copysign(per_slide,stretch)-DAMPING*rate
+
+
+CENTER=Pin("center")

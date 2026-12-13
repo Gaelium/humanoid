@@ -43,7 +43,7 @@ def builder(c):
     return b,xml
 
 
-def native(c,pulse):
+def native(c,pulse,check=None):
     b,xml=builder(c)
     m=mj.MjModel.from_xml_string(xml)
     np.testing.assert_allclose(m.joint("binput").range,[-.35,5.4],atol=1.e-12,rtol=0.)
@@ -58,6 +58,8 @@ def native(c,pulse):
     signal=np.empty((len(pulse),5))
     loads=[v.joint(k).qfrc_applied for k in ("bl","br")]
     dt=b.dt
+    if check is not None:
+        check.bind(m,v,reader)
     limit=seat(c)
     for j,u in enumerate(pulse):
         q=reader.q[0]
@@ -67,6 +69,8 @@ def native(c,pulse):
         reader.before()
         signal[j]=q,reader.u[0],R*reader.theta[0],R*reader.omega[0],f
         mj.mj_step(m,v)
+        if check is not None:
+            check.observe(j)
         reader.sample(j*dt,dt)
     return signal,out,digest(xml.encode())
 
@@ -90,14 +94,14 @@ def bench(rack:Drive,dt:D,mass:float,pulse:wp.array(dtype=D),samples:wp.array2d(
         q+=dt*D(v)
 
 
-def reduce_trace(trace,dt):
+def reduce_trace(trace,dt,release=1.30):
     if not np.isfinite(trace).all():
         raise ValueError("Nonfinite velocity, position or force")
     hits=np.flatnonzero(trace[:,4]>0.)
     current=lambda a,b:trace[round(a/dt):round(b/dt)]
     return dict(touch_ms=hits[0]*dt*1000 if len(hits) else None,
                 last_ms=hits[-1]*dt*1000 if len(hits) else None,
-                seat_N=current(1.1,1.3)[:,4].mean(),max_N=trace[:,4].max(),
+                seat_N=current(release-.20,release)[:,4].mean(),max_N=trace[:,4].max(),
                 final_mm=trace[-1,0]*1000,close_mm=trace[:,0].min()*1000,
                 shaft_peak=abs(trace[:,3]).max()*1000,slide_peak=abs(trace[:,1]).max()*1000,
                 position_mm=trace[::round(.01/dt),0]*1000)

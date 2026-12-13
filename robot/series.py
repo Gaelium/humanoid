@@ -55,8 +55,14 @@ class Spec:
     opening:float|None=None
     face:float=0.
     scale_um:int=100
+    cartridge:str|None=None
+    pin_inverse:bool=False
 
     def __post_init__(self):
+        if self.cartridge is not None or self.pin_inverse:
+            from .pin_law import FITS
+            if self.cartridge not in FITS or self.spring!="early":
+                raise ValueError("Pin transfer requires a registered Early cartridge")
         if self.scale_um not in (25,100):
             raise ValueError("Unregistered slide encoder")
         if self.plant not in MOTORS or self.spring not in SPRINGS or not (
@@ -85,8 +91,14 @@ def hub(b,tag,gap):
     b.act.append(f'<general name="{name}" joint="{name}" gainprm="1" biastype="affine" '
                  f'biasprm="0 0 {-STALL/NO_LOAD}" ctrllimited="true" ctrlrange="{-CTRL} {CTRL}" '
                  f'forcelimited="true" forcerange="{-LIMIT} {LIMIT}"/>')
-    for key,k,q,drag in (("primary",law.k,law.play,law.drag),
-                         ("secondary",law.high-law.k,law.dead+law.play,0.)):
+    tracks=(("primary",law.k,law.play,law.drag),
+            ("secondary",law.high-law.k,law.dead+law.play,0.))
+    if s.cartridge:
+        from .pin_law import Pin,DAMPING
+        a,secondary=Pin(s.cartridge).parts
+        tracks=(("primary",a.linear*.5,a.takeup,DAMPING),
+                ("secondary",secondary.linear*.5,secondary.takeup,0.))
+    for key,k,q,drag in tracks:
         if not k:
             continue
         b.tendons.append(f'<fixed name="{tag}{key}" stiffness="{2*k}" damping="{2*drag}" '
@@ -105,6 +117,9 @@ class Regulator:
     def __init__(self,s,theta):
         self.s=s
         self.law=SPRINGS[s.spring]
+        if s.pin_inverse:
+            from .pin_law import CENTER
+            self.law=CENTER
         self.demand=theta*R
         self.goal=round(theta/ENC)
         self.command=0.
@@ -152,6 +167,11 @@ class Reading:
         if any(m.actuator(tag+k).gear[0] for k in "lr"):
             raise ValueError("Command signal cannot drive slides directly")
         self.loop=Regulator(b.jaw_series,self.theta[0])
+        self.cartridge=None
+        if b.jaw_series.cartridge:
+            from .pin_law import Pin
+            self.cartridge=Pin(b.jaw_series.cartridge)
+            self.parts=(m.tendon_stiffness,m.tendon(tag+"primary").id,m.tendon(tag+"secondary").id)
         self.poll=None
         wire=getattr(getattr(b,"wrist_clock",None),"wire",None)
         if wire:
@@ -181,7 +201,10 @@ class Reading:
         self.act.ctrl[0]=loop.command
         self.v=self.omega[0]
         stretch=.5*(self.q[0]+self.p[0])-R*self.theta[0]
-        self.force=loop.law.effort(stretch,self.previous-R*self.v)
+        if self.cartridge is not None:
+            self.force=self.cartridge.apply(stretch,self.previous-R*self.v,*self.parts)
+        else:
+            self.force=loop.law.effort(stretch,self.previous-R*self.v)
         load=-2*R*self.force
         effort=self.gain*(loop.command-self.v*STALL/NO_LOAD)
         effort=min(LIMIT*self.gain,max(-LIMIT*self.gain,effort))

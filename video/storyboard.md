@@ -1624,3 +1624,12 @@ requests labeled. Pause at +170 ms and compare travel.
 Show continued withdrawal, no intervention, E timing and
 the supported parking fixture. The switch is a simulated
 proxy and not an electrical safety test.
+
+### F39o · what the spring actually asks of the shaft
+
+Follow the dimensioned pin sweep with one free close,
+touch, hold and reversal. Use the same commands before
+and after introducing the pin law. Show true stop load,
+spring reaction and copied encoder values separately.
+Cut to all four load ranges and both clocks. Call this
+a simulated bench and retain overload or early stops.

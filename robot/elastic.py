@@ -206,6 +206,8 @@ class Rack:
             if not d.every or abs(d.every*dt-.001)>1.e-10:
                 raise ValueError("Integration clock must divide the servo period")
             spec=Spec(**c["series"])
+            if spec.cartridge:
+                raise ValueError("The pin cartridge requires the matched Warp transmission")
             if spec.face:
                 raise ValueError("Moving face not modeled on this carriage")
             law=SPRINGS[spec.spring]
