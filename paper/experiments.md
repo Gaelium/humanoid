@@ -5803,3 +5803,50 @@ in device memory only during the run. A positive component
 of local work may transfer energy from other cloth. It
 does not prove global numerical energy gain. Retain the
 timing difference when comparing potential sources.
+
+### F39d · 2026-12-13 UTC · rack travel, interference and play
+
+Before printing the hub, test the actual 20-tooth pinion
+and finite racks through all phases. Use a module 1 spur
+profile with 20° reference pressure angle, 10 mm pitch radius,
+11 mm tip, 8.75 mm root, symmetric involute flanks, radial
+extensions from the base circle and 1.25 mm rack dedendum.
+These are design dimensions for a fabricated part. Reference
+[spur gears](https://khkgears.net/pdf/2025/spur-gears.pdf#page=32)
+and [racks](https://khkgears.net/pdf/2023/gear-rack.pdf#page=6)
+provide commercial comparison geometry. Omit root blends
+for this first interference check.
+
+Split 0.02, 0.03, 0.06, 0.10, 0.20 and 0.32 mm total pitch
+backlash equally between rack and pinion. Use 12 and 48
+straight segments per involute flank. At each geometry
+check nominal, ±0.020 mm and ±0.100 mm center distance and
+combined horizontal flank error. These are assumed error
+budgets. Apply the same error magnitude in each coordinate
+at once, in both adverse directions. Thirty-six cases.
+Test only rigid, dry, initially centered gear contact.
+For each case measure the smallest positive and negative
+horizontal travel before interference at 720 phases per
+pitch. Include intersections of polygon edges with the
+rack tip line. Certify intermediate phases by expanding
+the rack horizontally and vertically by bounds on the
+relative rigid displacement to the nearest sample. Report
+root clearance, end engagement, collision, lost motion,
+and sensitivity to polygon resolution. Require both
+racks within ±75 mm and continuous tooth coverage through
+54 mm per side. For a nonbinding fit use a positive lower
+clearance bound. For reproducing the current series model,
+add the nominal 30 µm hub play to the worst one-way mesh
+play and require ≤45 µm. A bounded gap above this threshold
+is a reason to rerun the transmission with measured play.
+Keep fit and force fidelity separate.
+
+Use the lowest backlash with certified running clearance
+at the intermediate fabrication bound on the finer profile
+for the interference prototype. If unavailable, retain
+only the closest nominal profile for a fit gauge. Freeze
+the profile in the parametric CAD. Cross-check the shape
+with an independent polygon collision test before exporting
+solids. Plot minimum clearance and maximum opening lost to
+play. This geometry comparison omits bearing deflection,
+surface wear, tooth strength and lead error.

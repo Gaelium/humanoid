@@ -1180,3 +1180,12 @@ Show the 5 mm material lattice and mark the same boundary
 point in both integrations. Plot the measured kinetic work
 before each attempted update. Mark the last step proposed,
 then stop. Do not animate a rejected state as a real lift.
+
+### F39d · gear mesh
+
+Look down the pinion axis at the two racks with a single
+pitch marked. At the worst sampled phase shade the space
+on each flank. Keep nominal backlash and the measured
+clearance bound distinct. Show the rejected tight fit beside
+the running coupon and label the fabrication error as an
+assumption.

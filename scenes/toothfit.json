@@ -1,0 +1,365 @@
+{
+  "common": {},
+  "cases": [
+    {
+      "model": "tooth",
+      "task": "mesh",
+      "design": "packed155",
+      "mode": "M",
+      "seed": 0,
+      "play_mm": 0.02,
+      "segments": 12,
+      "error_mm": 0.0
+    },
+    {
+      "model": "tooth",
+      "task": "mesh",
+      "design": "packed155",
+      "mode": "M",
+      "seed": 0,
+      "play_mm": 0.02,
+      "segments": 12,
+      "error_mm": 0.02
+    },
+    {
+      "model": "tooth",
+      "task": "mesh",
+      "design": "packed155",
+      "mode": "M",
+      "seed": 0,
+      "play_mm": 0.02,
+      "segments": 12,
+      "error_mm": 0.1
+    },
+    {
+      "model": "tooth",
+      "task": "mesh",
+      "design": "packed155",
+      "mode": "M",
+      "seed": 0,
+      "play_mm": 0.03,
+      "segments": 12,
+      "error_mm": 0.0
+    },
+    {
+      "model": "tooth",
+      "task": "mesh",
+      "design": "packed155",
+      "mode": "M",
+      "seed": 0,
+      "play_mm": 0.03,
+      "segments": 12,
+      "error_mm": 0.02
+    },
+    {
+      "model": "tooth",
+      "task": "mesh",
+      "design": "packed155",
+      "mode": "M",
+      "seed": 0,
+      "play_mm": 0.03,
+      "segments": 12,
+      "error_mm": 0.1
+    },
+    {
+      "model": "tooth",
+      "task": "mesh",
+      "design": "packed155",
+      "mode": "M",
+      "seed": 0,
+      "play_mm": 0.06,
+      "segments": 12,
+      "error_mm": 0.0
+    },
+    {
+      "model": "tooth",
+      "task": "mesh",
+      "design": "packed155",
+      "mode": "M",
+      "seed": 0,
+      "play_mm": 0.06,
+      "segments": 12,
+      "error_mm": 0.02
+    },
+    {
+      "model": "tooth",
+      "task": "mesh",
+      "design": "packed155",
+      "mode": "M",
+      "seed": 0,
+      "play_mm": 0.06,
+      "segments": 12,
+      "error_mm": 0.1
+    },
+    {
+      "model": "tooth",
+      "task": "mesh",
+      "design": "packed155",
+      "mode": "M",
+      "seed": 0,
+      "play_mm": 0.1,
+      "segments": 12,
+      "error_mm": 0.0
+    },
+    {
+      "model": "tooth",
+      "task": "mesh",
+      "design": "packed155",
+      "mode": "M",
+      "seed": 0,
+      "play_mm": 0.1,
+      "segments": 12,
+      "error_mm": 0.02
+    },
+    {
+      "model": "tooth",
+      "task": "mesh",
+      "design": "packed155",
+      "mode": "M",
+      "seed": 0,
+      "play_mm": 0.1,
+      "segments": 12,
+      "error_mm": 0.1
+    },
+    {
+      "model": "tooth",
+      "task": "mesh",
+      "design": "packed155",
+      "mode": "M",
+      "seed": 0,
+      "play_mm": 0.2,
+      "segments": 12,
+      "error_mm": 0.0
+    },
+    {
+      "model": "tooth",
+      "task": "mesh",
+      "design": "packed155",
+      "mode": "M",
+      "seed": 0,
+      "play_mm": 0.2,
+      "segments": 12,
+      "error_mm": 0.02
+    },
+    {
+      "model": "tooth",
+      "task": "mesh",
+      "design": "packed155",
+      "mode": "M",
+      "seed": 0,
+      "play_mm": 0.2,
+      "segments": 12,
+      "error_mm": 0.1
+    },
+    {
+      "model": "tooth",
+      "task": "mesh",
+      "design": "packed155",
+      "mode": "M",
+      "seed": 0,
+      "play_mm": 0.32,
+      "segments": 12,
+      "error_mm": 0.0
+    },
+    {
+      "model": "tooth",
+      "task": "mesh",
+      "design": "packed155",
+      "mode": "M",
+      "seed": 0,
+      "play_mm": 0.32,
+      "segments": 12,
+      "error_mm": 0.02
+    },
+    {
+      "model": "tooth",
+      "task": "mesh",
+      "design": "packed155",
+      "mode": "M",
+      "seed": 0,
+      "play_mm": 0.32,
+      "segments": 12,
+      "error_mm": 0.1
+    },
+    {
+      "model": "tooth",
+      "task": "mesh",
+      "design": "packed155",
+      "mode": "M",
+      "seed": 0,
+      "play_mm": 0.02,
+      "segments": 48,
+      "error_mm": 0.0
+    },
+    {
+      "model": "tooth",
+      "task": "mesh",
+      "design": "packed155",
+      "mode": "M",
+      "seed": 0,
+      "play_mm": 0.02,
+      "segments": 48,
+      "error_mm": 0.02
+    },
+    {
+      "model": "tooth",
+      "task": "mesh",
+      "design": "packed155",
+      "mode": "M",
+      "seed": 0,
+      "play_mm": 0.02,
+      "segments": 48,
+      "error_mm": 0.1
+    },
+    {
+      "model": "tooth",
+      "task": "mesh",
+      "design": "packed155",
+      "mode": "M",
+      "seed": 0,
+      "play_mm": 0.03,
+      "segments": 48,
+      "error_mm": 0.0
+    },
+    {
+      "model": "tooth",
+      "task": "mesh",
+      "design": "packed155",
+      "mode": "M",
+      "seed": 0,
+      "play_mm": 0.03,
+      "segments": 48,
+      "error_mm": 0.02
+    },
+    {
+      "model": "tooth",
+      "task": "mesh",
+      "design": "packed155",
+      "mode": "M",
+      "seed": 0,
+      "play_mm": 0.03,
+      "segments": 48,
+      "error_mm": 0.1
+    },
+    {
+      "model": "tooth",
+      "task": "mesh",
+      "design": "packed155",
+      "mode": "M",
+      "seed": 0,
+      "play_mm": 0.06,
+      "segments": 48,
+      "error_mm": 0.0
+    },
+    {
+      "model": "tooth",
+      "task": "mesh",
+      "design": "packed155",
+      "mode": "M",
+      "seed": 0,
+      "play_mm": 0.06,
+      "segments": 48,
+      "error_mm": 0.02
+    },
+    {
+      "model": "tooth",
+      "task": "mesh",
+      "design": "packed155",
+      "mode": "M",
+      "seed": 0,
+      "play_mm": 0.06,
+      "segments": 48,
+      "error_mm": 0.1
+    },
+    {
+      "model": "tooth",
+      "task": "mesh",
+      "design": "packed155",
+      "mode": "M",
+      "seed": 0,
+      "play_mm": 0.1,
+      "segments": 48,
+      "error_mm": 0.0
+    },
+    {
+      "model": "tooth",
+      "task": "mesh",
+      "design": "packed155",
+      "mode": "M",
+      "seed": 0,
+      "play_mm": 0.1,
+      "segments": 48,
+      "error_mm": 0.02
+    },
+    {
+      "model": "tooth",
+      "task": "mesh",
+      "design": "packed155",
+      "mode": "M",
+      "seed": 0,
+      "play_mm": 0.1,
+      "segments": 48,
+      "error_mm": 0.1
+    },
+    {
+      "model": "tooth",
+      "task": "mesh",
+      "design": "packed155",
+      "mode": "M",
+      "seed": 0,
+      "play_mm": 0.2,
+      "segments": 48,
+      "error_mm": 0.0
+    },
+    {
+      "model": "tooth",
+      "task": "mesh",
+      "design": "packed155",
+      "mode": "M",
+      "seed": 0,
+      "play_mm": 0.2,
+      "segments": 48,
+      "error_mm": 0.02
+    },
+    {
+      "model": "tooth",
+      "task": "mesh",
+      "design": "packed155",
+      "mode": "M",
+      "seed": 0,
+      "play_mm": 0.2,
+      "segments": 48,
+      "error_mm": 0.1
+    },
+    {
+      "model": "tooth",
+      "task": "mesh",
+      "design": "packed155",
+      "mode": "M",
+      "seed": 0,
+      "play_mm": 0.32,
+      "segments": 48,
+      "error_mm": 0.0
+    },
+    {
+      "model": "tooth",
+      "task": "mesh",
+      "design": "packed155",
+      "mode": "M",
+      "seed": 0,
+      "play_mm": 0.32,
+      "segments": 48,
+      "error_mm": 0.02
+    },
+    {
+      "model": "tooth",
+      "task": "mesh",
+      "design": "packed155",
+      "mode": "M",
+      "seed": 0,
+      "play_mm": 0.32,
+      "segments": 48,
+      "error_mm": 0.1
+    }
+  ]
+}
