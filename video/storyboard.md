@@ -2130,3 +2130,16 @@ The cut contains all 948 original frames plus 400
 card frames. The first encode was resized by FFmpeg
 at 808 px height and rejected. The second uses native
 1,280 × 816 with a 96 px measurement strip.
+
+F40i–j · Show a section through the relieved tab and web.
+Highlight the drive, bridge, screw region and shoe stem.
+Separate their contributions to drive motion from total
+work. Show added material on the inside and any new
+front projection. State that supports are idealized.
+
+F36z and F44a · Keep the failed edge lift beside one
+stack pickup. Freeze both at 1.60 s, 1.87 s and 2.40 s.
+Show ridge height and the fraction of time both jaws
+are loaded. Keep 44 and 64 mm observation bands labeled.
+Mark grid and clock on every comparison, and keep
+numerical failures in the final comparison chart.

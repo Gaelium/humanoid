@@ -1,0 +1,195 @@
+{
+  "cases": {
+    "both": {
+      "added_mm3": 1172.4644257,
+      "added_overlap_bore_mm3": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "added_to_block_mm": 0.35,
+      "base": [
+        96.1,
+        -14.0,
+        -24.200000000000003
+      ],
+      "check": {
+        "bound_error_mm": 0.0,
+        "bounds_mm": [
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            37.9,
+            31.0,
+            43.2
+          ]
+        ],
+        "euler": -10,
+        "facets": 18916,
+        "relative_error": 1.688e-05,
+        "vertices": 9448,
+        "volume_mm3": 9648.818788
+      },
+      "delta_old_g": 0.7065079,
+      "delta_taper_g": 1.4538559,
+      "step": {
+        "bytes": 147027,
+        "path": ".local/fit/stiffen/both.step",
+        "sha256": "86a3ae4b73f4c279b1cd56d374290e17fff1f0e830bca4174ef05e40e22b5ce8"
+      },
+      "stl": {
+        "bytes": 945884,
+        "path": ".local/fit/stiffen/both.stl",
+        "sha256": "aa481a6cad04854378308193bfcf2120bbab2eea184b0614eaced34c698f5d08"
+      },
+      "to_spine_rack_rail_mm": [
+        3.85,
+        0.5,
+        5.85
+      ]
+    },
+    "tab": {
+      "added_mm3": 137.025,
+      "added_overlap_bore_mm3": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "added_to_block_mm": 0.35,
+      "base": [
+        96.1,
+        -14.0,
+        -24.200000000000003
+      ],
+      "check": {
+        "bound_error_mm": 0.0,
+        "bounds_mm": [
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            37.9,
+            31.0,
+            43.2
+          ]
+        ],
+        "euler": -10,
+        "facets": 16438,
+        "relative_error": 1.47e-05,
+        "vertices": 8209,
+        "volume_mm3": 8613.343116
+      },
+      "delta_old_g": -0.577437,
+      "delta_taper_g": 0.169911,
+      "step": {
+        "bytes": 121611,
+        "path": ".local/fit/stiffen/tab.step",
+        "sha256": "ef2ddc87cafd956d5cef2751d8427ddf93facc182b2a02e5c2cd7bdaaa7aefa4"
+      },
+      "stl": {
+        "bytes": 821984,
+        "path": ".local/fit/stiffen/tab.stl",
+        "sha256": "30cdd31fd01cb9f5e7dd848a42495c3c549524d4522da91a3f52e0a74d24e6f4"
+      },
+      "to_spine_rack_rail_mm": [
+        3.85,
+        0.5,
+        5.85
+      ]
+    },
+    "web": {
+      "added_mm3": 1035.4394257,
+      "added_overlap_bore_mm3": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "added_to_block_mm": 3.0,
+      "base": [
+        96.1,
+        -14.0,
+        -24.200000000000003
+      ],
+      "check": {
+        "bound_error_mm": 0.0,
+        "bounds_mm": [
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            37.9,
+            31.0,
+            43.2
+          ]
+        ],
+        "euler": -10,
+        "facets": 18908,
+        "relative_error": 1.712e-05,
+        "vertices": 9444,
+        "volume_mm3": 9511.793834
+      },
+      "delta_old_g": 0.5365969,
+      "delta_taper_g": 1.2839449,
+      "step": {
+        "bytes": 140598,
+        "path": ".local/fit/stiffen/web.step",
+        "sha256": "f2e0eff5f976e32c0c8b234cffc5a3f19da1c4cb7c3a967a9eda231f8d146223"
+      },
+      "stl": {
+        "bytes": 945484,
+        "path": ".local/fit/stiffen/web.stl",
+        "sha256": "6658f04660934e1d6bf42ffd1e1f1cd9d02807ce335bc35a674e9065e2c0b0cf"
+      },
+      "to_spine_rack_rail_mm": [
+        13.0,
+        18.0,
+        6.5
+      ]
+    }
+  },
+  "sha256": {
+    "hardware/cad/relief.json": "85a603d4564dce98ce700aee460e5f24564f069c33f4c953647fbdf32588bd5d",
+    "hardware/cad/stiffen.py": "8c9406d687ddc1ed9c6da857f96624d1c5d4e7dbc118fa7dbd9b0aa168269859"
+  },
+  "version": "2.6.1"
+}

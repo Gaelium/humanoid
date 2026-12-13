@@ -8563,3 +8563,145 @@ loaded shield deflection, interior openings and fasteners.
 Report occupancy and clearance independently of F40f
 structural qualification and F40g rack dynamics.
 No validation credit for a favorable clock alone.
+
+### F40i · 2026-12-13 UTC · where to reinforce the bracket
+
+At 0.64 mm the relieved part deflects about 109 µm with
+full reach and the four local restraints, the original
+about 96 µm. Before adding stock, post-process the
+unmodified F40f fields. Partition by element centroid
+into the end of the rack tab (X < 104.4), the relieved
+bridge (104.4 to 118.4), web (118.4 to 121.4) and shoe
+stem (remaining X). At fixed support, use the drive-only
+solution as a virtual load. Sum ε_drive · σ_working
+times element volume divided by the 36 N virtual force
+to reconstruct displacement at the drive. Require
+agreement to 0.001 mm including sign. Report both that
+decomposition and the directly computed work fractions.
+Retain negative terms. This estimates sensitivity to
+local modulus at fixed geometry. It does not predict
+the effect of adding a rib or changing the support.
+Check both solids, both support conditions and every
+completed mesh. Select any new geometry tests based
+on the dominant contribution, moving clearances and
+the opportunity to remove the dependency on local
+rigidity. Keep the 0.10 mm screen.
+
+### F40j · 2026-12-13 UTC · add stock inside the gripper
+
+At the 0.64 mm mesh the four-restraint F40e bracket
+gives approximately 7, 43, 55 and 3 µm contributions
+to drive movement in the four F40i bands. Full bearing
+land restraint changes the web contribution from 55
+to 18 µm. Keep the external shield, pad and carriage
+locations. Examine a two-factor set with the F40e
+taper as control.
+
+- Add 0.35 mm to the inner surface of the tab, from
+  X = 103.9 to 118.4 mm. Preserve the full-depth
+  countersinks and the existing taper. Require at least
+  0.30 mm separation from the modeled bearing block.
+- Extend the front of the web by 3 mm to X = 124.4 mm
+  over Y = −14 to 17 and Z = −21.2 to −0.12 mm.
+  Carry 3.05 mm radius straight access holes forward
+  from all four prior recessed seats. Keep the seat
+  depths and screw lengths. Check the pad and the
+  opposite slide at minimum opening. This surface
+  lies past the shield and would need a new collision
+  envelope for the moving stem on both arms.
+- Combine the two changes. Account for each new
+  volume at 1.24 g/cm³. Screen the separate designs
+  on their STEP solids. Verify all nine assembled
+  poses for any selected design before another
+  arm-level trial. Require no solid overlaps above
+  0.001 mm³, no loss of the previous 0.35/0.15 mm
+  cover gates, no loss of access to the original bores,
+  and no more than 10 g of extra moving stock per
+  slide relative to the old assembly.
+
+Use the F40f mesh, 36 N loads, support and motion limits.
+Screen the three new cases at 1.1, 0.8, 0.64 and 0.58 mm.
+For the denser variants allow up to 80,000 nodes.
+Prefer the least added stock which meets both joint
+restraints at both finest resolutions, the same ≤10%
+and 0.025 mm change screens and positive modeled gap
+under the 0.20 mm inward condition. Preserve the shoe
+motion, strain and stress diagnostics. If none meets the
+criteria, report the best remaining candidate for higher
+fidelity testing only. Defer allowable stress and stiffness
+claims pending representative loaded assemblies.
+
+Use [PyMetis](https://documen.tician.de/pymetis/functionality.html)
+to order the free nodes by nested dissection before
+direct factorization. This changes only the order of the
+unknowns. Compare original and reordered results at
+0.80 and 0.64 mm for both prior solids with the same
+force, moment, patch and energy checks. Require every
+displacement field within 0.000001 mm and equal fixture
+and geometry hashes. Retain the earlier results. Record
+time, storage and resident memory for both methods.
+If a finer original solve is interrupted, the validated
+ordering may serve as the independent repeat.
+
+### F36z · 2026-12-13 UTC · refine every two-hand transfer
+
+Keep all 14 F36x motions including the two edge losses,
+both loose starts, both stacks and the center pickups.
+Run the same M1 controller at both friction endpoints
+with 5 mm nominal mesh instead of 10 mm and 96 kHz
+instead of 48. Keep pressure order two and refit interval
+five. This changes the physical time between refits.
+Check that identical wrist requests pass at 200 Hz. Use
+the unchanged full mechanical, geometry and scoring rules.
+Check both speed maxima within 2 mm/s, lift heights and
+tracked displacement within 2 mm, peak closing and
+downward loads within 0.5 N or 20% of the original
+(whichever is larger), hold and carry fractions within
+0.05 and resulting overlap or projection within 0.02.
+For each task also compare reported median fold error
+or center error within 2 mm. Require identical event
+sets, no numerical rejection and both motion passes
+for agreement credit. Preserve every mismatch. Use
+only mesh-consistent results for claims beyond a
+single configuration. Repeated passes on initially
+flat sheets cannot qualify an already folded stack.
+
+### F44a · 2026-12-13 UTC · which hand properties matter at the edge?
+
+The first two F36x folds show contact near 1.61 s
+then no opposing force over the hold interval. This is
+before the long wrist sweep. At 1 mm inset one finger
+begins beyond the hem. Keep that hard start, 36 mm
+opening, powered Early M1 with nominal center pin,
+three-bus timing, dry hard slide endpoint, 15 mm/s
+close and identical 240 × 320 mm, 10 mm grid, 48 kHz
+and Q2 pressure. Hold all lateral targets, fold and
+release unchanged. Run the full two-level comparison
+on both matched hands, 16 unassisted starts.
+
+- End width 44 or 64 mm, with 14 mm projection.
+- Vertical support 6,500 or 950 N/m. Apply the model's
+  standard damping for each. This is series compliance
+  of a supported end, distinct from soft contact skin.
+- Assumed dry coefficient 0.78 or 1.10 for the finger
+  against fabric and table. Keep cloth-table friction.
+- Static approach command 1.8 or 2.62 N per finger.
+  The latter approximately preserves 1.8 N per 44 mm
+  across 64 mm. Preload divided by the support rate
+  changes the vertical request. Measure realized forces.
+
+Capture gap, edge rise and local ridge at both hands,
+opposing force over 50 ms and the original carry, slip,
+placement, 36 mm/s reserve and numerical checks. Use
+actual contact width for the observation band. Count
+successful lift and transport separately. Retain early
+rejections. Compare the wide stiff low-force, low-μ
+control to F36x #0 including all previous metrics.
+Rank complete passes first, then full transport without
+numerical or drive-speed failures and within the 12 mm
+lift threshold. Break ties by smaller median fold error,
+then lower peak vertical force. Repeat promising shapes
+under both losses and finer meshes before changing
+the shared end. Grade these paired design comparisons
+as development only. No geometry or pressure choice
+here establishes compatibility with a wet rim.

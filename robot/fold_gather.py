@@ -13,6 +13,7 @@ class Gather:
                 or c["layers"]!=1 or c.get("hover") or c.get("yaw")):
             raise ValueError("Need two opposed stepped hands on a flat sheet")
         self.ny=c["mesh"][1]
+        self.band=c.get("strip_span",STRIP)
         self.step=round(.01/c["dt"])
         if abs(self.step*c["dt"]-.01)>1.e-10:
             raise ValueError("Clock must divide the sampling interval")
@@ -30,7 +31,7 @@ class Gather:
             a,b=pose[i:i+2,:3]
             y=(a[1]+b[1])*.5
             x0,x1=a[0],b[0]
-            span=np.abs(x[:,1]-y)<=.5*STRIP
+            span=np.abs(x[:,1]-y)<=.5*self.band
             selected=np.flatnonzero(span&(x[:,0]>=x0)&(x[:,0]<=x1))
             # The near material edge can lie outside the band after a loss.
             edge=x[:self.ny][span[:self.ny]]
