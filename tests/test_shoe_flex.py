@@ -51,3 +51,21 @@ class LoadSupport(TestCase):
         solved+=.05*(response[2:]-response[:-2])/(w*1.e-6)+np.diff(response,2)/(w*1.e-6)**2
         keep=np.abs(ts[1:-1]-.04)>3.e-6
         self.assertLess(np.max(abs(solved[keep]-force[1:-1][keep])),.00001)
+
+    def test_after_release(self):
+        from scripts.ring_decay import extended
+        self.assertEqual(len(extended()),96)
+        a=s.envelope()
+        self.assertEqual(a.shape,(8,3))
+        np.testing.assert_allclose(a[-1],[1.,54./25.,32./25.])
+        t=np.arange(41,241)*.001
+        u=np.zeros((len(t),3))
+        u[47,2]=.008
+        obs=s.settle(t,u,s.point(130.,0.))
+        self.assertAlmostEqual(obs["general"]["settled_ms"],1.)
+        self.assertAlmostEqual(obs["shoe"]["short_mm"],.008*52./25.)
+        self.assertAlmostEqual(obs["shoe"]["settled_ms"],49.)
+        u[-6,0]=.011
+        self.assertIsNone(s.settle(t,u,s.point(130.,0.))["general"]["settled_ms"])
+        with self.assertRaises(ValueError):
+            s.solve(dict(extended()[0],decay=-1),{})

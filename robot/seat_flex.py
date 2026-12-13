@@ -15,6 +15,8 @@ CLOCKS=(4000,8000,16000,32000)
 CASES=((155.,0.,10.),(155.,0.,36.),(176.,25.,10.))
 END=.090
 RELEASE=.040
+EXTENDED=.240
+EXTREMA=((126.,52.),(170.,52.),(170.,32.),(184.,32.))
 
 
 def cross(a):
@@ -132,6 +134,29 @@ def ramp(t):
     return 0. if t>=RELEASE-1.e-10 else .5-.5*cos(pi*min(1.,t/.020))
 
 
+def envelope():
+    """Max of first-order |Y| over the two projected shoe rectangles."""
+    return np.array([point(x,j*z) for x,z in EXTREMA for j in (-1.,1.)])
+
+
+def settle(times,u,target):
+    """Last departure and confirmation delay for three different observables."""
+    elapsed=times-RELEASE
+    result={}
+    for key,a in zip(("general","point","shoe"),
+                     (u,(u@target)[:,None],u@envelope().T),strict=True):
+        y=np.max(abs(a),axis=1)
+        bad=np.flatnonzero(y>.01)
+        first=1+bad[-1] if len(bad) else 0
+        known=first<len(times) and times[first]+.005<=times[-1]+1.e-10
+        result[key]=dict(settled_ms=1000.*elapsed[first] if known else None,
+                         last_over_ms=1000.*elapsed[bad[-1]] if len(bad) else None,
+                         peak_mm=np.max(y),short_mm=np.max(y[(elapsed>=.045-1.e-10)&
+                                                            (elapsed<=.050+1.e-10)]),
+                         residual_mm=np.max(y[times>=times[-1]-.005-1.e-10]))
+    return result
+
+
 def solve(c,row,capture=None):
     from .seat_data import FLEX
     side=c["side"]
@@ -149,7 +174,11 @@ def solve(c,row,capture=None):
     target=point(x,z)
     expected=C@target*F
     load=target*F*SCALE
-    n=round(END*hz)
+    extend=c.get("decay",False)
+    if not isinstance(extend,bool):
+        raise ValueError("Unexpected duration selector")
+    n=round((EXTENDED if extend else END)*hz)
+    free=[]
     trace=[]
     events={}
     if max(err)>1.e-4:
@@ -176,19 +205,27 @@ def solve(c,row,capture=None):
             hold.append(np.max(abs(u-expected)))
         if time>RELEASE+1.e-10:
             release.append(abs(point_mm))
-        if time>=END-.005-1.e-10:
+            if extend:
+                free.append(u)
+        if END-.005-1.e-10<=time<=END+1.e-10:
             final.append(np.max(abs(u)))
         if (i+1)%(hz//4000 if .039-1.e-10<=time<=.046+1.e-10 else hz//1000)==0:
             trace.append([time,*u,point_mm])
     if "seat_instability" not in events:
         if max(hold)>.01:
             events["seat_static"]=RELEASE
-        if max(final)>.01:
+        if max(final)>.01 and not extend:
             events["seat_ring"]=END
     metrics=dict(matrix_ppm=1.e6*np.array(err),mode_hz=ref.omega/(2.*pi),
                  expected_mm=expected,target_mm=target@expected,peak_point_mm=tip,
                  peak_general_mm=peak,peak_angle_deg=np.rad2deg(angle),time_s=time,
                  hold_error_mm=max(hold,default=None),residual_mm=max(final,default=None),
                  release_peak_mm=max(release,default=None),trace=trace)
+    if extend and "seat_instability" not in events:
+        decay=settle(np.arange(n-len(free)+1,n+1)/hz,np.stack(free),target)
+        metrics.update(decay=decay,short_ring=max(final)>.01)
+        for key,record in decay.items():
+            if record["settled_ms"] is None:
+                events["ring_"+key]=EXTENDED
     row.update(metrics=metrics,events=list(events),event_s=events,outcome="fail" if events else "pass",
                cause="simulation" if events else "none")

@@ -2165,3 +2165,11 @@ Keep the displacement at the drive, contact deflection
 and angular response distinct. Plot force removal on
 the same time axis as the ring-down. Show any unstable
 sample rates before transferring compliance to the hand.
+
+**F40m** Freeze the 50 ms readout on a failing
+release. Expand to 200 ms on the same clock and scale,
+with separate traces for generalized motion and the
+largest motion across the actual shoe. Mark the last
+0.01 mm crossing, required 5 ms observation and
+independent oscillator prediction. Keep the short
+failure visible. Label this a synthetic load release.

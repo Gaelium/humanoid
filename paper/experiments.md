@@ -8819,3 +8819,31 @@ the physical span. In the 36 N screening table report
 changes and maxima for real and virtual points separately.
 A shoe-travel warning does not itself establish that the
 housing contacts a plate.
+
+### F40m · 2026-12-13 UTC · settle the released shoe
+
+F40l had 24 short-window misses, all at 5% damping
+on the screw supports. Extend each matched run from
+50 to 200 ms after removal. Reproduce the 90 ms
+prefix, same asset and clock including all three
+original tests. Keep the original 50 ms result.
+Check generalized lengths, the force point and the
+first-order Y motion at every extreme of the physical
+shoe projection separately. Bound the whole shoe by
+the eight (X, Z) corner combinations at 126 and 170 mm
+with ±52 mm, and at 170 and 184 mm with ±32 mm.
+This covers the rounded end including its axial tip.
+Evaluate each clock tick. Define settling as the first
+sample following the last excursion above 0.01 mm
+with at least five more milliseconds observed.
+A still unresolved trace fails. Compare the full
+shoe time with an analytical, linear 128 kHz history.
+Require agreement within one slowest mode period
+to transfer a predicted dwell from that linear model.
+Also compare the last two MuJoCo clocks at that
+tolerance. Check phase error against the short trace,
+which includes the rapid drop. Keep any late residual,
+warning, change in peak and discrepancy with the short
+case. Zero gravity, modal damping and a hard support
+are assumptions. Treat a longer hold as a diagnostic.
+Do not extend robot commands to make the check pass.

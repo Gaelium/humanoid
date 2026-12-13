@@ -1,0 +1,586 @@
+{
+  "assembly": {
+    "bytes": 12286810,
+    "path": ".local/fit/backed/backed.step",
+    "sha256": "48665d9747ca74ebe82310a1d5cbffa72535ab812d8698d23324c9356a1c70e8"
+  },
+  "bodies": {
+    "fixed": {
+      "g": 248.1146565,
+      "g_mm2": [
+        [
+          331960.6877321,
+          -1436.8352119,
+          -6.2752357
+        ],
+        [
+          -1436.8352119,
+          115166.9528323,
+          19825.1415502
+        ],
+        [
+          -6.2752357,
+          19825.1415502,
+          385281.4339658
+        ]
+      ],
+      "mm": [
+        95.2536472,
+        1.0759252,
+        -0.0057513
+      ]
+    },
+    "slide0": {
+      "g": 110.0999417,
+      "g_mm2": [
+        [
+          73016.5077004,
+          -13343.9542823,
+          -12222.0266788
+        ],
+        [
+          -13343.9542823,
+          116325.3349472,
+          -4284.5473015
+        ],
+        [
+          -12222.0266788,
+          -4284.5473015,
+          72735.4895264
+        ]
+      ],
+      "mm": [
+        136.279464,
+        3.6926121,
+        -4.2405728
+      ]
+    },
+    "slide1": {
+      "g": 112.6823314,
+      "g_mm2": [
+        [
+          84739.0975542,
+          19565.4700687,
+          13272.8945384
+        ],
+        [
+          19565.4700687,
+          120076.6652949,
+          -6215.7601887
+        ],
+        [
+          13272.8945384,
+          -6215.7601887,
+          87501.8240444
+        ]
+      ],
+      "mm": [
+        135.4400108,
+        -2.1499225,
+        4.5011465
+      ]
+    },
+    "tip0": {
+      "g": 65.0,
+      "g_mm2": [
+        [
+          53561.701049,
+          -185.976336,
+          -0.0
+        ],
+        [
+          -185.976336,
+          68261.2697191,
+          -0.0
+        ],
+        [
+          -0.0,
+          -0.0,
+          17629.5901637
+        ]
+      ],
+      "mm": [
+        151.8290654,
+        7.868442,
+        -0.0
+      ]
+    },
+    "tip1": {
+      "g": 65.0,
+      "g_mm2": [
+        [
+          53561.701049,
+          185.976336,
+          0.0
+        ],
+        [
+          185.976336,
+          68261.2697191,
+          -0.0
+        ],
+        [
+          0.0,
+          -0.0,
+          17629.5901637
+        ]
+      ],
+      "mm": [
+        151.8290654,
+        -7.868442,
+        -0.0
+      ]
+    },
+    "unknown": [
+      "horn_head_0",
+      "horn_head_1",
+      "horn_head_2",
+      "horn_head_3",
+      "spring_0_pos",
+      "spring_0_neg",
+      "spring_1_pos",
+      "spring_1_neg",
+      "bearing_0",
+      "bearing_1",
+      "output_horn"
+    ]
+  },
+  "passed": true,
+  "poses": [
+    {
+      "added_mm": [
+        {
+          "block": 0.35,
+          "rack": 0.5,
+          "rail": 5.85
+        },
+        {
+          "block": 0.35,
+          "rack": 0.5,
+          "rail": 5.85
+        }
+      ],
+      "axial": 0.0,
+      "float_mm": 0.0,
+      "half_gap_mm": 0.0,
+      "intersection_calls": 151,
+      "inward": [
+        {
+          "checks": 5,
+          "mm": 0.2,
+          "nearest": "0_stem"
+        },
+        {
+          "checks": 5,
+          "mm": 0.2,
+          "nearest": "1_stem"
+        }
+      ],
+      "nominal": [
+        {
+          "checks": 5,
+          "mm": 0.4,
+          "nearest": "0_stem"
+        },
+        {
+          "checks": 5,
+          "mm": 0.4,
+          "nearest": "1_stem"
+        }
+      ],
+      "overlap_mm3": [],
+      "pairs": 2080,
+      "twist_rad": 0.0
+    },
+    {
+      "added_mm": [
+        {
+          "block": 0.35,
+          "rack": 0.5,
+          "rail": 5.85
+        },
+        {
+          "block": 0.35,
+          "rack": 0.5,
+          "rail": 5.85
+        }
+      ],
+      "axial": -1.0,
+      "float_mm": 0.0,
+      "half_gap_mm": 18.0,
+      "intersection_calls": 146,
+      "inward": [
+        {
+          "checks": 5,
+          "mm": 0.2,
+          "nearest": "0_stem"
+        },
+        {
+          "checks": 5,
+          "mm": 0.2,
+          "nearest": "1_stem"
+        }
+      ],
+      "nominal": [
+        {
+          "checks": 5,
+          "mm": 0.4,
+          "nearest": "0_stem"
+        },
+        {
+          "checks": 5,
+          "mm": 0.4,
+          "nearest": "1_stem"
+        }
+      ],
+      "overlap_mm3": [],
+      "pairs": 2080,
+      "twist_rad": -0.003
+    },
+    {
+      "added_mm": [
+        {
+          "block": 0.35,
+          "rack": 0.5,
+          "rail": 5.85
+        },
+        {
+          "block": 0.35,
+          "rack": 0.5,
+          "rail": 5.85
+        }
+      ],
+      "axial": 1.0,
+      "float_mm": 0.0,
+      "half_gap_mm": 18.0,
+      "intersection_calls": 146,
+      "inward": [
+        {
+          "checks": 5,
+          "mm": 0.2,
+          "nearest": "0_stem"
+        },
+        {
+          "checks": 5,
+          "mm": 0.2,
+          "nearest": "1_stem"
+        }
+      ],
+      "nominal": [
+        {
+          "checks": 5,
+          "mm": 0.4,
+          "nearest": "0_stem"
+        },
+        {
+          "checks": 5,
+          "mm": 0.4,
+          "nearest": "1_stem"
+        }
+      ],
+      "overlap_mm3": [],
+      "pairs": 2080,
+      "twist_rad": 0.003
+    },
+    {
+      "added_mm": [
+        {
+          "block": 0.35,
+          "rack": 0.5,
+          "rail": 5.85
+        },
+        {
+          "block": 0.35,
+          "rack": 0.5,
+          "rail": 5.85
+        }
+      ],
+      "axial": 1.0,
+      "float_mm": 0.0,
+      "half_gap_mm": 18.0,
+      "intersection_calls": 146,
+      "inward": [
+        {
+          "checks": 5,
+          "mm": 0.2,
+          "nearest": "0_stem"
+        },
+        {
+          "checks": 5,
+          "mm": 0.2,
+          "nearest": "1_stem"
+        }
+      ],
+      "nominal": [
+        {
+          "checks": 5,
+          "mm": 0.4,
+          "nearest": "0_stem"
+        },
+        {
+          "checks": 5,
+          "mm": 0.4,
+          "nearest": "1_stem"
+        }
+      ],
+      "overlap_mm3": [],
+      "pairs": 2080,
+      "twist_rad": -0.1195
+    },
+    {
+      "added_mm": [
+        {
+          "block": 0.35,
+          "rack": 0.5,
+          "rail": 5.85
+        },
+        {
+          "block": 0.35,
+          "rack": 0.5,
+          "rail": 5.85
+        }
+      ],
+      "axial": -1.0,
+      "float_mm": 0.0,
+      "half_gap_mm": 18.0,
+      "intersection_calls": 146,
+      "inward": [
+        {
+          "checks": 5,
+          "mm": 0.2,
+          "nearest": "0_stem"
+        },
+        {
+          "checks": 5,
+          "mm": 0.2,
+          "nearest": "1_stem"
+        }
+      ],
+      "nominal": [
+        {
+          "checks": 5,
+          "mm": 0.4,
+          "nearest": "0_stem"
+        },
+        {
+          "checks": 5,
+          "mm": 0.4,
+          "nearest": "1_stem"
+        }
+      ],
+      "overlap_mm3": [],
+      "pairs": 2080,
+      "twist_rad": 0.1195
+    },
+    {
+      "added_mm": [
+        {
+          "block": 0.35,
+          "rack": 0.5,
+          "rail": 5.85
+        },
+        {
+          "block": 0.35,
+          "rack": 0.5,
+          "rail": 5.85
+        }
+      ],
+      "axial": -1.0,
+      "float_mm": 3.5,
+      "half_gap_mm": 0.0,
+      "intersection_calls": 151,
+      "inward": [
+        {
+          "checks": 5,
+          "mm": 0.2,
+          "nearest": "0_stem"
+        },
+        {
+          "checks": 5,
+          "mm": 0.2,
+          "nearest": "1_stem"
+        }
+      ],
+      "nominal": [
+        {
+          "checks": 5,
+          "mm": 0.4,
+          "nearest": "0_stem"
+        },
+        {
+          "checks": 5,
+          "mm": 0.4,
+          "nearest": "1_stem"
+        }
+      ],
+      "overlap_mm3": [],
+      "pairs": 2080,
+      "twist_rad": 0.27
+    },
+    {
+      "added_mm": [
+        {
+          "block": 0.35,
+          "rack": 0.5,
+          "rail": 5.85
+        },
+        {
+          "block": 0.35,
+          "rack": 0.5,
+          "rail": 5.85
+        }
+      ],
+      "axial": 1.0,
+      "float_mm": -3.5,
+      "half_gap_mm": 54.0,
+      "intersection_calls": 128,
+      "inward": [
+        {
+          "checks": 6,
+          "mm": 0.2,
+          "nearest": "0_stem"
+        },
+        {
+          "checks": 5,
+          "mm": 0.2,
+          "nearest": "1_stem"
+        }
+      ],
+      "nominal": [
+        {
+          "checks": 6,
+          "mm": 0.4,
+          "nearest": "0_stem"
+        },
+        {
+          "checks": 5,
+          "mm": 0.4,
+          "nearest": "1_stem"
+        }
+      ],
+      "overlap_mm3": [],
+      "pairs": 2080,
+      "twist_rad": -0.27
+    },
+    {
+      "added_mm": [
+        {
+          "block": 0.35,
+          "rack": 0.5,
+          "rail": 5.85
+        },
+        {
+          "block": 0.35,
+          "rack": 0.5,
+          "rail": 5.85
+        }
+      ],
+      "axial": -1.0,
+      "float_mm": -3.5,
+      "half_gap_mm": 54.0,
+      "intersection_calls": 128,
+      "inward": [
+        {
+          "checks": 6,
+          "mm": 0.2,
+          "nearest": "0_stem"
+        },
+        {
+          "checks": 5,
+          "mm": 0.2,
+          "nearest": "1_stem"
+        }
+      ],
+      "nominal": [
+        {
+          "checks": 6,
+          "mm": 0.4,
+          "nearest": "0_stem"
+        },
+        {
+          "checks": 5,
+          "mm": 0.4,
+          "nearest": "1_stem"
+        }
+      ],
+      "overlap_mm3": [],
+      "pairs": 2080,
+      "twist_rad": 0.27
+    },
+    {
+      "added_mm": [
+        {
+          "block": 0.35,
+          "rack": 0.5,
+          "rail": 5.85
+        },
+        {
+          "block": 0.35,
+          "rack": 0.5,
+          "rail": 5.85
+        }
+      ],
+      "axial": 1.0,
+      "float_mm": 3.5,
+      "half_gap_mm": 0.0,
+      "intersection_calls": 151,
+      "inward": [
+        {
+          "checks": 5,
+          "mm": 0.2,
+          "nearest": "0_stem"
+        },
+        {
+          "checks": 5,
+          "mm": 0.2,
+          "nearest": "1_stem"
+        }
+      ],
+      "nominal": [
+        {
+          "checks": 5,
+          "mm": 0.4,
+          "nearest": "0_stem"
+        },
+        {
+          "checks": 5,
+          "mm": 0.4,
+          "nearest": "1_stem"
+        }
+      ],
+      "overlap_mm3": [],
+      "pairs": 2080,
+      "twist_rad": -0.27
+    }
+  ],
+  "sha256": {
+    "hardware/cad/backed.py": "6090176bcb911c35fec64684221285ef7ac7a0a8cee4d81392f563bdd64a91bd",
+    "hardware/cad/board_fit.py": "db1b42eb627acf05a736cb9519afbb5255c4552d5133aa9112742bdfc0ecf4ef",
+    "hardware/cad/boards.json": "dfbaa31af9d4f211de30c4fbf29f5575dd6d4040fb4a67cbae16a9c48311e329",
+    "hardware/cad/early.json": "03a9137af2568e696c1770078428730d5ca587a6e967e2aac41dd753a5116d5c",
+    "hardware/cad/early_layout.py": "5fdecc78c9e53eed539b6f45a4362524f0e0e77d6d756e5f7e450b9f7b2d4a86",
+    "hardware/cad/early_model.py": "73cbb75bf4c67d505821e9733a15dd4f0746099877d75195fcd10a79585bc3ec",
+    "hardware/cad/inspect_fit.py": "a19e36bc0da8f7b8e91fc8ecddd95fcbe96ce4d9e58e53dea62bef30e3c8c1bc",
+    "hardware/cad/optical.json": "ec3566c4b2ffe4edb1cc7812157fed6da00f4807764d137756b40f73b153166e",
+    "hardware/cad/optical_fit.py": "085ce58ef6c56b4a9bba4e00fbe2a95054f015654c38cc33df352ecb758b1279",
+    "hardware/cad/pad64.json": "7d3e3b7bdbfd50e7618c4f091a3b42e7c27b871aabe641e3cc9de753fb7c973a",
+    "hardware/cad/pad64.py": "3bee51b4091f3bece5c781d72b9877bfd22302cb5e6ade1281458a70179b2f58",
+    "hardware/cad/parts.py": "02d8ce94fbf2c167e0baaf9a311c155af0a44188ea517166810b92e063821680",
+    "hardware/cad/relief.json": "85a603d4564dce98ce700aee460e5f24564f069c33f4c953647fbdf32588bd5d",
+    "hardware/cad/relief.py": "204eb8ed51b2ca3b3f1eb4acccd779e3d64ece286cd4b54fba7ded6fc7478415",
+    "hardware/cad/relief_check.py": "399463c1e7b4c833e91229911eade24228d6b0a8b14556e2d70bdf92ed05ff7b",
+    "hardware/cad/requirements.lock": "6c49748b000a68a5ac9803149708fc41a0017f325655345a7a064ba4d7b4c7c1",
+    "hardware/cad/stiffen.json": "515d406ba5599e64223de36a4af02baba20a1e19450139d53da590cec670b7e5",
+    "hardware/cad/stiffen.py": "8c9406d687ddc1ed9c6da857f96624d1c5d4e7dbc118fa7dbd9b0aa168269859",
+    "hardware/cad/stl_check.py": "2a46fdc71695a797ce5309fa30c1cd61bfd5c19fa58c38b6bfd50e4e5fc39974",
+    "hardware/cad/strip.json": "5da4390ce3010a84b9eaaea4fc9f4e27442bffb320c88cf87801fa1dd4895b36",
+    "hardware/cad/strip_spec.py": "eae03c96caa21b027c0a632e13327635d4560c80a3a59262b4fc889679dbbff0",
+    "robot/cad_load.py": "6b5948cb2a8896d43f56ba5b9bda00f927861d78eced4c3cd86370bc9503c028",
+    "robot/follower_fit.py": "7b298593aaa48d7398d61a9ca1b3bd1b2a5d698557d3d60def2b0cea73d0a367",
+    "robot/hub_cell.py": "58358b37c05df2f744f715ba5404472bbf8516e2161f115fa7f783fec00a58a7",
+    "robot/jaw_guide.py": "7fda2f8bae9eb779dc33cc01564ba082270a6a27c60483ac990dfe81b9d62e30",
+    "robot/package.py": "15ef101aab44abf5b73199fb1a6461211d3806a96757c0ff571c50d7e354d045",
+    "robot/tooth.py": "0928b6cfb0916e92bf567290784f60c70d1153356284ff67527a13e6f5c6023b",
+    "scripts/follower_trials.py": "b81bc1c096580789908ba26467b142da020cf0a472f366839a3a1f403957063e"
+  },
+  "version": "2.6.1"
+}
