@@ -1,0 +1,53 @@
+{
+  "common": {
+    "model": "home_view",
+    "mode": "A",
+    "design": "outboard155"
+  },
+  "grid": {
+    "camera_mount": [
+      "left",
+      "center",
+      "right"
+    ],
+    "task": [
+      "cup",
+      "mug",
+      "bowl",
+      "plate",
+      "spoon",
+      "block",
+      "scrubber",
+      "drawer",
+      "cupboard",
+      "shelf",
+      "handoff",
+      "bin",
+      "sink",
+      "rack",
+      "palmbrush"
+    ]
+  },
+  "cases": [
+    {
+      "seed": 71203,
+      "cell": "nominal"
+    },
+    {
+      "seed": 610420,
+      "cell": "same"
+    },
+    {
+      "seed": 610420,
+      "cell": "item"
+    },
+    {
+      "seed": 610420,
+      "cell": "room"
+    },
+    {
+      "seed": 610420,
+      "cell": "both"
+    }
+  ]
+}

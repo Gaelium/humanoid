@@ -2550,3 +2550,9 @@ success and failure in each shifted cell and the paired controller
 differences per the protocol. Keep titles explicit about known
 state and unseen geometry. Mark a refusal with a labeled scene and
 the reason the robot stopped.
+
+In G8a show the actual range images in stow, preserving dropped rays.
+Use a common depth scale and mark all ground-truth label overlays as
+scoring only. Show which side loses part of the target and include a
+miss or the weakest observation. Carry one wall-mounted and one thin
+target through the subsequent execution test.

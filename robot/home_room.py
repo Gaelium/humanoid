@@ -265,6 +265,13 @@ def mobile(c,plan):
     b.configure_pad(c)
     b.base([(side,p) for side,p in zip((1,-1),plan.path.values[0,1:].reshape(2,6),strict=True)],
            .092 if c.get("neutral") else plan.gap,tire=d["tire"])
+    if c.get("camera_mount"):
+        from .home_view import mount
+        if c["design"]!="outboard155":
+            raise ValueError("Onboard mounts use the outboard posts")
+        body=b.bodies[-1]
+        assert body.endswith("</body>")
+        b.bodies[-1]=body[:-7]+mount(c["camera_mount"])+"</body>"
     for tag in "ab":
         b.equalities.append(f'<joint joint1="{tag}l" joint2="{tag}r" polycoef="0 1 0 0 0" '
                             'solref=".003 1" solimp=".94 .99 .001"/>')

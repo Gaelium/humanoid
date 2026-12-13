@@ -10068,3 +10068,36 @@ E success and failure (if present) in each of item, room and both
 in block and case order, first E-only loss and first E-only gain,
 then the first completed two-hand move. Deduplicate without replacement.
 Always show the complete recording and aggregate results separately.
+
+## G8a · Onboard depth coverage from stow
+
+The known-scene trials give no information about occlusion by the
+deployed machine. Before estimating a grasp on the robot, mount the
+one supplied depth camera over each post in turn, then over the center.
+An open cupboard, a shelf cavity or the arm itself can hide frames
+or handles. A tie above both posts costs mass and parts. Prefer a
+single-post mount unless the center recovers at least two otherwise
+missing observations across the same starts.
+
+Run `onboard` on 75 reused development scenes at each of three
+mounts. Motion is disabled. Use the same calibrated 512 × 384 rays,
+1 mm depth coding, nominal focal length 375 pixels, 0.28–3 m range,
+5.5% random dropout, 1.5 mm per-axis origin and 0.7 mrad rotation
+error bounds, range-dependent noise and fixed stowed robot.
+Origins are x 2 mm, y ±235 or 0 mm, z 1,475 mm on the chassis.
+Look toward (.873, .074, .807) m. Install the 108 × 34 × 34 mm,
+116 g assumed package plus bracket, riser and optional top tie as
+colliding masses. Static exposure at reset cannot prove swept clearance
+or operation between lift extremes. No offboard or second camera.
+
+For scoring only, recast the calibrated noisy rays with and without the
+robot and measure lost coverage. Require ≥40 measured pixels spanning
+at least four pixels on each axis and ten on the longer axis. Count
+vessel walls, utensil stem, bar, jar body, brush grip, bin long sides
+or whole object for the remaining shapes. Report zero-view failures,
+weak views and occlusion fractions. A static hit has no motion or
+autonomy credit. Break mount ties by larger 10th percentile target
+pixel count then lower median occlusion. Never provide renderer labels,
+noise parameters tied to an episode or hidden pixels to the estimator.
+Keep target and support estimates, commandability and actual execution
+as separate stages. No dynamic tuning on G7 starts.
