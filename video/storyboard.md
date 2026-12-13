@@ -2473,3 +2473,8 @@ reaches by depth and the two final descent policies with the same
 views. Leave the entire E plate contact on screen including any
 brief load exceedance. End with the M collision on the variant plate.
 The displayed excess is the peak of the 200 Hz audit as of each frame.
+
+G6a should show the upper housing and the free object together.
+Compare the shelf slide, transfer between angled palms and rack
+exit to the original failures. Show the unchanged target in the
+work frame. Include any plate loss after limiting the wrist angle.

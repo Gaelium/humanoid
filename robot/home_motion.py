@@ -32,6 +32,9 @@ def command_scene(c):
         # in the world and the requested change in heading remain unchanged.
         if d["item"] in ("cup","shelf","sink","rack","palmbrush"):
             d["yaw"]=0.
+    if c.get("clearance"):
+        from .clearance import configure
+        configure(d)
     return d
 
 
@@ -106,6 +109,14 @@ def contact(d):
             above=max(.041,min(above,1.30-.155-.009-z-lip-.069))
         if k=="block" and any(u<0 and v<-.1 for u,v,_ in d.get("neighbors",())):
             grip=[min(.023,.49*a),0.]
+    if d.get("clearance"):
+        from .clearance import shallow_grip,rack_height
+        if k=="rack":
+            above=rack_height(d)
+        if k in ("handoff","shelf"):
+            grip[0]=shallow_grip(d)
+            if k=="shelf":
+                above=.056
     u,v=rotate(yaw,grip)
     return np.array([x+u,y+v,z+above,yaw,pitch,roll]),width,force,np.array(grip)
 
@@ -167,6 +178,9 @@ def targets(d):
         up=min(.065,max(.042,d["headroom"]-d["dims"][2]-.012))
         if d.get("strategy","direct")!="direct":
             up=min(.052,max(.042,d["headroom"]-.164-(pick[2]-d["z"])))
+    if d.get("clearance"):
+        from .clearance import lift,meeting
+        up=lift(d,pick,up)
     poses=[]
     if k in FURNITURE:
         poses=[(1,pick),(1,put)]
@@ -178,6 +192,9 @@ def targets(d):
                 end[2]=d["z"]+(.056 if d.get("strategy")=="arc" else .067)
             center=end.copy()
             center[0:3]=[x-.04,0.,center[2]+up]
+            if d.get("clearance"):
+                end[:2]=meeting(d,x,y)
+                center[:2]=meeting(d,x-.04,0.)
             poses.extend(((tag,end),(tag,center)))
     else:
         for sign in ([1,-1] if two_hands(d) or k in ("pile","towel") else [1]):
@@ -328,13 +345,20 @@ def unfold(p,poses,closed,far):
         p.add("Unfold",2.13,rotate_at)
         p.add("Set height",1.75,{tag:moved(q,z=goal[tag][2]-q[2]) for tag,q in rotate_at.items()})
         align={tag:moved(v,x=-.124) for tag,v in goal.items()}
+        if p.c.get("clearance") and k=="handoff":
+            from .clearance import approach as step_back
+            align={tag:step_back(v,.124) for tag,v in goal.items()}
         p.add("Align",2.02,align)
         p.add("Enter",1.65,{"a":goal["a"]})
     else:
         approach={tag:poses[4*i+1][1] for i,tag in enumerate(closed)}
-        p.add("Set height",1.74,{tag:moved(hand,z=approach[tag][2]-hand[2])
-                                 for tag,hand in zip(closed,p.poses)})
-        p.add("Align",2.81,approach)
+        if p.c.get("clearance") and p.scene.get("skirt"):
+            from .clearance import align_over
+            align_over(p,approach)
+        else:
+            p.add("Set height",1.74,{tag:moved(hand,z=approach[tag][2]-hand[2])
+                                     for tag,hand in zip(closed,p.poses)})
+            p.add("Align",2.81,approach)
         aim={tag:poses[4*i][1] for i,tag in enumerate(closed)}
         if p.c.get("along"):
             from .rim_path import runway
@@ -369,6 +393,7 @@ def make(c):
     touch=poses[0][1]
     closed="ab" if two_hands(d) else "a"
     far=k in FURNITURE+("shelf","handoff")
+    tight=bool(c.get("clearance"))
     if k in SOFT:
         raise ValueError("Textile contacts require a deformable scene")
     idle=np.array([.335 if d["strategy"]=="direct" else .261,-.26,.96,0.,DOWN,0.])
@@ -407,15 +432,21 @@ def make(c):
                 p.add("Pull",.46,{"a":pt},closed)
     elif k=="handoff":
         _,meet,other,receive=[q for _,q in poses]
-        p.add("Lift",1.55,{"a":moved(touch,z=RAISE)},"a")
-        p.add("Present",1.90,{"a":meet,"b":moved(receive,x=-.118)},"a")
+        from .clearance import approach,donor_clear
+        height=meet[2]-touch[2] if tight else RAISE
+        if tight:
+            start=approach(touch,.132)
+        def back(point,distance):
+            return approach(point,distance) if tight else moved(point,x=-distance)
+        p.add("Lift",1.55,{"a":moved(touch,z=height)},"a")
+        p.add("Present",1.90,{"a":meet,"b":back(receive,.118)},"a")
         p.add("Receive",1.35,{"b":receive},"a")
         p.add("Share",1.82,grip="ab")
         p.add("Yield",1.36,grip="b")
-        p.add("Separate",1.44,{"a":moved(meet,x=-.11)},"b")
+        p.add("Separate",1.44,{"a":back(meet,.11)},"b")
         if c.get("high_exit"):
-            p.add("Clear donor",1.64,{"a":moved(start,z=RAISE+.024)},"b")
-            p.add("Transfer",2.0,{"b":moved(other,z=RAISE)},"b")
+            p.add("Clear donor",1.64,{"a":donor_clear(start,height) if tight else moved(start,z=RAISE+.024)},"b")
+            p.add("Transfer",2.0,{"b":moved(other,z=height)},"b")
         else:
             p.add("Transfer",2.0,{"b":moved(other,z=RAISE),"a":start},"b")
         p.add("Place",1.58,{"b":other},"b")
@@ -424,6 +455,9 @@ def make(c):
             return {tag:poses[4*i+n][1] for i,tag in enumerate(closed)}
         p.add("Lift",1.55,section(1),closed)
         p.add("Transfer",2.27,section(2),closed)
+        if tight and k=="shelf":
+            from .clearance import raise_outside
+            raise_outside(p,section,closed)
         if k in ("scrubber","palmbrush"):
             p.add("Press",1.6,{"a":moved(touch,z=-.0006)},closed)
             stroke=-.109 if d.get("fit") and touch[0]>.56 else .109
@@ -445,7 +479,9 @@ def make(c):
     if k in FURNITURE:
         end={"a":moved(put,x=-.092*cos(put[3]),y=-.092*sin(put[3]))}
     elif k=="handoff":
-        end={"b":moved(other,x=-.114)}
+        end={"b":back(other,.114)}
+    elif k=="rack" and tight:
+        end={"a":moved(poses[3][1],x=-.11)}
     elif k=="shelf":
         end={"a":moved(poses[3][1],x=-.107)}
     else:

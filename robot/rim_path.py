@@ -15,6 +15,10 @@ def contact(d):
     if d.get("shape")=="variant":
         base_fraction=.58 if k=="bowl" else .80
     tilt=atan2(r*(1.-base_fraction),h-.004)
+    if d.get("clearance"):
+        # The guide is 150 mm wide. Inclining it by the entire slope
+        # on a shallow plate can drive the lower corner into the table.
+        tilt=min(tilt,.775)
     # The surface of the right circular frustum in the room model
     # lies along an axis pitched by tilt away from the vertical.
     depth=.026 if k=="bowl" else min(.012,.48*h)
@@ -35,6 +39,7 @@ def targets(d):
     first,_,_,g=contact(d)
     drop,turn=motion.destination(d)
     poses=[]
+    height=.054 if d.get("clearance") else motion.RAISE
     for sign in (1,-1):
         entry=first.copy()
         entry[3]=d["yaw"]-sign*pi/2
@@ -42,8 +47,8 @@ def targets(d):
         end=entry.copy()
         end[:2]=drop[:2]+sign*motion.rotate(d["yaw"]+turn,g)
         end[3]+=turn
-        poses.extend((sign,p) for p in (entry,motion.moved(entry,z=motion.RAISE),
-                                        motion.moved(end,z=motion.RAISE),end))
+        poses.extend((sign,p) for p in (entry,motion.moved(entry,z=height),
+                                        motion.moved(end,z=height),end))
     return poses
 
 

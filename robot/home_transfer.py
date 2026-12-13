@@ -36,6 +36,8 @@ def commands(c):
     settings.update(neutral=True,dt=c.get("dt",.00025),swing=c.get("swing",False))
     if "design" in c:
         settings.update(design=c["design"])
+    if c.get("clearance"):
+        settings["clearance"]=True
     if c.get("align"):
         if task not in ("bowl","plate","spoon"):
             raise ValueError("Use a tilted dish or a stem grip")

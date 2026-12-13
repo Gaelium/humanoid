@@ -9807,3 +9807,28 @@ not the 20 Hz sample peak. Include wrist unloading and applied common
 height correction in the local traces where available. None of these
 recordings contributes another start. Plot paired spoon drift and
 the range of peak support loads at each dish stage.
+
+## 2026-12-13 · G6a · Which spaces admit the complete arm?
+
+Hold the outboard R2 machine, exact articles, support positions,
+transfer requirements and parking options fixed. Compare 12 nominal
+M/E and 24 varied M starts on six tasks. Use previous shortstow and
+shortrooms as controls, substituting G5f R2 wrist for dishes. Pair on
+world hash. Keep all collisions, inaccessible starts and regressions.
+Preserve original gates. Require ≤10 N peak excess for additional dish
+credit. Show paired changes by task and room with earliest blockage,
+arm, stop, stability, motion time and maximum load where audited.
+This comparison selects routes. It cannot separate every waypoint.
+
+Move the horizontal hand along its own approach on rotated handoffs
+and use 54 mm free lift. Slide a shelf jar forward after 6–14 mm lift
+depending on headroom. Still require the actual 40 mm free lift after
+clearing the opening. For high racks leave 5 mm nominal margin at
+the tines, adapt the grip height and exit forward along X after release.
+Raise the elbow during lateral movement near a side return. For circular
+dishes divide the .66 rad reorientation between grasp and release
+azimuths, use a 54 mm lift and limit the hand incline to .775 rad
+from vertical for low guide clearance. Neither world heading nor the
+goal changes. Use the same 6 N force and wrist landing. Count a miss
+caused by loss of slope alignment. Resolve results before changing arm
+geometry or prioritizing a new component.
