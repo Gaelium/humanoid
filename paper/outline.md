@@ -558,3 +558,15 @@ is 2/16 with several types of disagreement. Report solver
 versions separately. Neither establishes hardware repeatability.
 Use integration-step contact direction and later recontact in
 F37c to interpret how the reported endpoint is reached.
+
+### One hand across the existing assisted tasks
+
+[F34j](../evidence/loaded.md) crosses two pad shapes and two
+drive assumptions on 20 starts in three modes. Known state
+passed all 80. Execution error lost five pairs and simulated
+depth lost two more. The loss is concentrated in two paths.
+Both faces passed 114/120. The 14 mm shoulder recovers four
+wash starts and loses four rack returns. This reversal of
+task ranking motivates a mass-accounted stem test before
+further precision tuning. We report descriptive paired counts
+because repetitions of each environment share the same seed.

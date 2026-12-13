@@ -137,3 +137,15 @@ result concealed lost grips and excessive sliding. No configuration
 passed across resolutions. Use the two untouched controls separately.
 Real piles, mixed articles, arbitrary wrinkles and deformable
 household surfaces remain open.
+
+### One loaded hand across the assisted baselines
+
+[F34j](../evidence/loaded.md) tests one opposed rack, spring
+load and sampled voltage control on 20 starts. M passed 80/80,
+E passed 75/80 and A passed 73/80. All 144 floor, 24 counter
+and 24 dishwasher load screens passed. Unload passed 16/24 and
+assisted wash 20/24. Changing to a stepped face exchanges four
+wash failures for four unload failures. Open issues include
+margin behind the dish, contact solver direction, actual
+motor duty and friction. The autonomy starts reuse the same
+synthetic room geometry. No unseen-home credit.

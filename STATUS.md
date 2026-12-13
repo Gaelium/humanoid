@@ -898,3 +898,31 @@ Storage and peak 7.838 GB, projected 9.990 GB, normal room
 72.162 GB, soft room 92.162 GB, drive free 307.60 GB.
 .local 7.221 GB, .venv 0.456 GB, evidence 0.100 GB, Git
 0.048 GB. No cleanup. Next device pulse tests reserve 2.051 GB.
+
+## M34j · the hand under load · 2026-12-13 UTC
+
+[Assisted task matrix](evidence/loaded.md). Complete reference
+80/80, execution 75/80, depth 73/80. Both tip shapes finish
+at 114/120. A stepped shoulder recovers four washes and loses
+four unloads. Neither shape clears the matrix. Retain the
+151 mm design as a control and continue the longer stem tests.
+Peak spring load of 35.604 N leaves less than 0.4 N under
+the assumed 36 N ceiling. Keep real drive tests ahead of a
+purchase. No reliability credit from repeated starts.
+
+F37d's single-contact control failed all 24 dynamic checks
+despite passing two rim pose grids. Keep plate pad contacts
+distributed. F37e retained two interrupted capture headers
+after process exit 143, resuming the original selection.
+The device pulse trials finished. Free cloth with the actual
+drive equations is running on CUDA. F35a repeatability
+improved but no fixed-order start passed all task gates.
+
+21,357 indexed attempts including 15 interrupted in loadedhand.
+193 CPU and 19 isolated tests passed. Reviewed the [paired
+plot](evidence/figures/loaded.svg) and earlier packfilm 4 at
+57.45 s with its trace. Storage and peak 8.006 GB, projected
+10.420 GB, normal room 71.994 GB, soft room 91.994 GB,
+drive free 307.43 GB. .local 7.386 GB, .venv 0.456 GB,
+evidence 0.102 GB, Git 0.049 GB. No cleanup. Next 15 CUDA
+stack refinements reserve 2.051 GB.

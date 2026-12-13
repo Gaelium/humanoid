@@ -567,3 +567,13 @@ unload views as the arm withdraws. Freeze at 69.65 and
 69.40 s and label the 200 Hz clearance bound separately
 from the tighter per-step bracket. Keep original continuous
 runs. The assisted rails and sleeve must be visible.
+
+### F34j · two designs finish tied
+
+Show [the paired plot](../evidence/figures/loaded.svg) after
+the earlier unload view, packfilm-0004-dfd77a70 at 57.45 s.
+The trace confirms two touching pads and a 507.24 mm rack
+position. Label it as an earlier assisted reference. Narrate
+“Both hands finished with 114 passes. Four sink problems
+disappeared, but four more plates came too close to the back
+of the gripper.” Use F37e for the actual matched hardware.

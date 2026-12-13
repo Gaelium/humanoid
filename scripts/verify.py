@@ -151,6 +151,10 @@ def verify(media=False, tracked=False):
     if path.exists() and included(path):
         from scripts.package_views import validate
         validate(json.loads(path.read_text()),all_rows,media=media)
+    path=root/"loadedfilm.json"
+    if path.exists() and included(path):
+        from scripts.loaded_views import validate
+        validate(json.loads(path.read_text()),all_rows,media=media)
     for name,count in [("pinchfilm",4),("edgefilm",6),("barefilm",5),("placefilm",3),
                        ("spreadfilm",4),("stackfilm",5)]:
         path=root/(name+".json")
@@ -185,6 +189,7 @@ def verify(media=False, tracked=False):
                          ("spread","wrinkle wrinklecpu benddrop spreadgrip spreadstep spreadfilm"),
                          ("contact","washrelease contactcheck poseclassic posenewer contactstep contactlib brushcheck railclassic raillib contactnew"),
                          ("wash","endclassic endlib libstep"),
+                         ("loaded","loadedhand"),
                          ("unified","unifiedstick unifiedlevel unifiedbevel unifiedpad unifiedload unifiedunload unifiedsink"),
                          ("series","seriesprobe seriesrate seriesstep seriesarm seriesopen openstep seriesface"),
                          ("rack","packten packfourteen jawfree jawcurrent jawtime jawplan jawtouch jawrefine jawclock jawslow jawwork rimrate rimlight rimstep rimbound"),
@@ -208,18 +213,28 @@ def verify(media=False, tracked=False):
                 for key,value in cell.items():
                     if key in r["metrics"] and isinstance(r["metrics"][key],(float,int)) and not isinstance(r["metrics"][key],bool):
                         assert float(value)==float(r["metrics"][key]),(r["id"],key)
+    def completed(names):
+        return {k:sorted((r for r in all_rows.values() if r["batch"]==k and r["outcome"] in ("pass","fail")),
+                         key=lambda r:r["case"]) for k in names.split()}
+    def check_table(name,expected):
+        path=root/(name+".csv")
+        assert included(path)
+        with path.open() as f:
+            assert list(csv.DictReader(f))==[{k:str(v) if v is not None else "" for k,v in r.items()}
+                                            for r in expected],name
     if (root/"wash.csv").exists() and included(root/"wash.csv"):
         from scripts.wash_report import collect,INPUTS
-        g={k:sorted((r for r in all_rows.values() if r["batch"]==k and r["outcome"] in ("pass","fail")),
-                    key=lambda r:r["case"]) for k in INPUTS.split()}
-        observations,_,pairs=collect(g)
+        observations,_,pairs=collect(completed(INPUTS))
         assert len(pairs)==86
-        for name,expected in (("wash",observations),("wash_pairs",pairs)):
-            path=root/(name+".csv")
-            assert included(path)
-            with path.open() as f:
-                assert list(csv.DictReader(f))==[{k:str(v) if v is not None else "" for k,v in r.items()}
-                                                for r in expected],name
+        check_table("wash",observations)
+        check_table("wash_pairs",pairs)
+    if (root/"loaded.csv").exists() and included(root/"loaded.csv"):
+        from scripts.loaded_report import observations,paired
+        rows=observations(completed("loadedhand"))
+        comparisons=list(paired(rows,None))
+        assert len(comparisons)==400
+        check_table("loaded",rows)
+        check_table("loaded_pairs",comparisons)
     if (root/"cloth_cut.json").exists() and included(root/"cloth_cut.json"):
         from scripts.cloth_cut import verify as verify_cloth_cut
         verify_cloth_cut(json.loads((root/"cloth_cut.json").read_text()),media)

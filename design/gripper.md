@@ -261,3 +261,15 @@ contact region and measure whether one compact design preserves
 both tasks. Before choosing the depth, separate the starting
 state, contact resolution and shaft dynamics. None of these
 variants has demonstrated reliable spreading.
+
+### Reusing the contact drive on cleaning tools
+
+The [loaded regression](../evidence/loaded.md) keeps the rail
+and heel, calibrated counter and assisted kitchen setups. On
+the fixed 151 mm stem configuration the two faces each pass
+114/120. The shoulder recovers four sink motions and loses
+four unloads. In 20 of 24 matched rack transfers the stepped
+face reduces the guide clearance bound. Its narrower end
+cannot be recommended on slider speed alone. Measure 155
+and 159 mm wrist-to-grasp options before freezing the wrist.
+These contact surfaces still require food and floor isolation.

@@ -595,3 +595,15 @@ audit recomputes the original score digests and both CSVs.
 F34k recovers 38 historical endpoints and adds 16 refinements.
 See armfilm-0005-42517608 at 47.50 s for earlier placement
 geometry only. No film currently resolves the sub-ms contact.
+
+### F34j · loaded hand
+
+[240 completed starts and paired figure](loaded.md),
+[all scored metrics](loaded.csv) and [400 paired changes](loaded_pairs.csv).
+Use `python -m scripts.loaded_report` on all eight loadedhand
+shards. Fifteen interrupted attempts have separate ledger IDs.
+There was no retry within any of the 240 motions. Zero
+reaction on the carrier does not certify a 2 mm margin.
+The earlier reference packfilm-0004-dfd77a70 at 57.45 s
+shows the unload setup. The four F37e recordings use the
+current series drive and separate IDs.
