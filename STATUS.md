@@ -1027,3 +1027,36 @@ peak 8.145 GB, projected 10.508 GB, normal room 71.858 GB,
 soft room 91.858 GB, drive free 307.28 GB. .local 7.508 GB,
 .venv 0.456 GB, evidence 0.110 GB, Git 0.054 GB. No cleanup.
 Next five cloth recordings reserve 2.251 GB.
+
+## M36b–c and M37e · loaded grip and continuous takes · 2026-12-13 UTC
+
+[Loaded cloth pinches](evidence/bite.md). The shared rack
+clears 11/16 centers, including 8/8 stepped, and zero edges.
+Direct case 3 passes the gap check and exceeds 40 mm/s on
+one finger. Count 17/48 under historical limits and 16/48
+with the additional check. Each slower M1 route recovers one
+center. Neither saves the edge. Compare finer contact and
+integration in rackmesh, then 155 mm insets in rackinset.
+Each selection remains provisional. No fixture on the table.
+
+[Five GPU recordings](evidence/rackfilm.json) and [four CPU
+recordings](evidence/loadedfilm.json) reproduce exact measurements
+and events. Checked selected frames and traces on all nine.
+Unload 151 versus 155 mm reads 0.15 versus 8.01 mm at the
+two selected release instants. Check the full margins on the
+other load and unload paths. Wash release now has a registered
+comparison of stage damping and pad compression through retreat.
+
+21,644 indexed attempts. 208 CPU and 21 isolated checks passed.
+The 72 GPU pinches averaged 94.1% device utilization. Peaks
+61 °C, 31.8 W, 328 MiB process. 142 software, 0 hardware thermal
+samples. Storage 8.324 GB, peak 8.324 GB, projected 10.532 GB,
+normal room 71.676 GB, soft room 91.676 GB, drive free 307.10 GB.
+.local 7.686 GB, .venv 0.456 GB, evidence 0.112 GB, Git 0.056 GB.
+No cleanup. 33 refinements reserve 2.051 GB.
+
+During verification three concurrent CPU groups stopped with exit
+143. Each resumed in a shared runner with its original snapshot.
+In reachrack case 33 the 155 mm hand still fails the gap screen
+on the second unload at 1.618–1.620 mm. Include 159 mm and
+retain this case before considering any hand selection.

@@ -673,3 +673,33 @@ both 2 mm margins and actual retreat. Label selected numerical
 replays separately. Keep load, jaw speed and plate seating
 in the frame. Capture a new release if a mount changes the
 conclusion.
+
+#### F37e · continuous camera checks completed
+
+[Four original repeats](../evidence/loadedfilm.json) at 20 fps.
+All include approach, release and retreat. Use the 151 mm assisted
+wash M6 173 and 175 at 14.25 s for peak versus current force,
+then 52.10 s for release. Keep the 3.3.7 model label visible.
+Both paths use the old rails. The 151 mm and 155 mm unloads
+show 0.15 and 8.01 mm running bounds at 69.65 and 69.40 s.
+Those are readings on their own clocks. Show the 2 mm line
+and keep the side-by-side timing offset visible. Recordings
+remain local. All four reproduce their original metrics.
+
+#### F36b and F36c · a closed hand can be empty
+
+Use all [five recorded repeats](../evidence/rackfilm.json).
+They begin empty on a flat simulated table at a 36 mm opening,
+a known reference and 48 kHz physics. Every 20 fps take is
+5.6 s. Pair 0 and 1, edge against center. At 2.10 s the
+edge has just 0.75 mm of gap and a 2.44 mm high ridge. At
+3.20 s the center holds at 80.67 mm. Then compare 2 and 3,
+two layers with a broad face. Show the gap at 1.60 s and
+the top piece still aloft at 3.20 s only on M6. Pair 2
+and 4 on M1 to isolate the stepped nose. Take 4 clears at
+4.45 s with 1.68 mm peak lower rise. Keep the entire drop
+and retreat. The colored stripe is a render cue only.
+Narration — “Give it more time and one center grip comes
+back. At the edge, the fingers can touch both sides of a
+ridge that slips away.” Overlay the [speed and timing plot](../evidence/figures/bite.svg).
+Require finer mesh counterexamples beside any later success.

@@ -1,0 +1,299 @@
+{
+  "batch": "rackfilm",
+  "code_sha256": "2ab318cea8072bac1c50ba51d980989befb307415b6dcf43fd48f2c3174855eb",
+  "environment": {
+    "lock": "07bb62f6399509f47c5cc4017c0b88ba29fd0ca89c6fbbd1b8933c1f3abf64fa",
+    "mujoco": "4.1.0",
+    "mujoco-core": "4.1.0",
+    "mujoco-warp": "4.1.0",
+    "newton": "1.9.0",
+    "numpy": "2.2.6",
+    "nvidia-ml-py": "13.620.70",
+    "platform": "x86_64",
+    "python": "3.12.16",
+    "scipy": "1.15.3",
+    "warp-lang": "1.20.1+cu12"
+  },
+  "grid_order": [],
+  "revision": "2d862125a041a7e4afcdf120766d9738e34f1ee6",
+  "schema": 3,
+  "settings": {
+    "cases": [
+      {
+        "accumulation": "fixed",
+        "axial_damping": 58.0,
+        "backend": "Warp shell",
+        "bend": 4e-05,
+        "center": [
+          -0.119,
+          0.0
+        ],
+        "cutback": 0.014,
+        "damping": 0.35,
+        "density": 0.3046,
+        "design": "packed",
+        "device": "cuda:0",
+        "dt": 2.0833333333333333e-05,
+        "face_mu": 0.78,
+        "friction": 0.35,
+        "gripper": "stepped",
+        "inspect_faces": true,
+        "layer_mu": 0.35,
+        "layers": 1,
+        "mesh": [
+          25,
+          19
+        ],
+        "mode": "M",
+        "model": "shell_pick",
+        "modulus": 1800.0,
+        "opening": 0.036,
+        "order": 2,
+        "pressure": 0.75,
+        "radius": 0.0015,
+        "ramp_s": 0.5,
+        "refit": 5,
+        "repeat_of": "rackpick-0004-04ab44d4",
+        "seed": 0,
+        "self_collision": true,
+        "series": {
+          "force": 31.5,
+          "opening": 0.021,
+          "plant": "m1",
+          "speed": 0.015,
+          "spring": "staged"
+        },
+        "size": [
+          0.24,
+          0.18
+        ],
+        "skin": 0.0018,
+        "speed_gate": true,
+        "speed_trace": true,
+        "start_label": "Unbroken surface  /  Unmarked cotton proxy",
+        "stiffness": 50000000.0,
+        "task": "pinch"
+      },
+      {
+        "accumulation": "fixed",
+        "axial_damping": 58.0,
+        "backend": "Warp shell",
+        "bend": 4e-05,
+        "center": [
+          0.0,
+          0.0
+        ],
+        "cutback": 0.014,
+        "damping": 0.35,
+        "density": 0.3046,
+        "design": "packed",
+        "device": "cuda:0",
+        "dt": 2.0833333333333333e-05,
+        "face_mu": 0.78,
+        "friction": 0.35,
+        "gripper": "stepped",
+        "inspect_faces": true,
+        "layer_mu": 0.35,
+        "layers": 1,
+        "mesh": [
+          25,
+          19
+        ],
+        "mode": "M",
+        "model": "shell_pick",
+        "modulus": 1800.0,
+        "opening": 0.036,
+        "order": 2,
+        "pressure": 0.75,
+        "radius": 0.0015,
+        "ramp_s": 0.5,
+        "refit": 5,
+        "repeat_of": "rackpick-0016-131ae709",
+        "seed": 0,
+        "self_collision": true,
+        "series": {
+          "force": 31.5,
+          "opening": 0.021,
+          "plant": "m1",
+          "speed": 0.015,
+          "spring": "staged"
+        },
+        "size": [
+          0.24,
+          0.18
+        ],
+        "skin": 0.0018,
+        "speed_gate": true,
+        "speed_trace": true,
+        "start_label": "Unbroken surface  /  Unmarked cotton proxy",
+        "stiffness": 50000000.0,
+        "task": "pinch"
+      },
+      {
+        "accumulation": "fixed",
+        "axial_damping": 58.0,
+        "backend": "Warp shell",
+        "bend": 4e-05,
+        "center": [
+          0.0,
+          0.0
+        ],
+        "damping": 0.35,
+        "density": 0.3046,
+        "design": "packed",
+        "device": "cuda:0",
+        "dt": 2.0833333333333333e-05,
+        "face_mu": 0.78,
+        "friction": 0.35,
+        "gripper": "round",
+        "inspect_faces": true,
+        "layer_mu": 0.35,
+        "layers": 2,
+        "mesh": [
+          25,
+          19
+        ],
+        "mode": "M",
+        "model": "shell_pick",
+        "modulus": 1800.0,
+        "opening": 0.036,
+        "order": 2,
+        "pressure": 0.75,
+        "radius": 0.0015,
+        "ramp_s": 0.5,
+        "refit": 5,
+        "repeat_of": "rackpick-0037-f86be28e",
+        "seed": 0,
+        "self_collision": true,
+        "series": {
+          "force": 31.5,
+          "opening": 0.021,
+          "plant": "m1",
+          "speed": 0.015,
+          "spring": "staged"
+        },
+        "size": [
+          0.24,
+          0.18
+        ],
+        "skin": 0.0018,
+        "speed_gate": true,
+        "speed_trace": true,
+        "start_label": "Unbroken surface  /  Unmarked cotton proxy",
+        "stiffness": 50000000.0,
+        "task": "pinch"
+      },
+      {
+        "accumulation": "fixed",
+        "axial_damping": 58.0,
+        "backend": "Warp shell",
+        "bend": 4e-05,
+        "center": [
+          0.0,
+          0.0
+        ],
+        "damping": 0.35,
+        "density": 0.3046,
+        "design": "packed",
+        "device": "cuda:0",
+        "dt": 2.0833333333333333e-05,
+        "face_mu": 0.78,
+        "friction": 0.35,
+        "gripper": "round",
+        "inspect_faces": true,
+        "layer_mu": 0.35,
+        "layers": 2,
+        "mesh": [
+          25,
+          19
+        ],
+        "mode": "M",
+        "model": "shell_pick",
+        "modulus": 1800.0,
+        "opening": 0.036,
+        "order": 2,
+        "pressure": 0.75,
+        "radius": 0.0015,
+        "ramp_s": 0.5,
+        "refit": 5,
+        "repeat_of": "rackpick-0038-72eb9463",
+        "seed": 0,
+        "self_collision": true,
+        "series": {
+          "force": 31.5,
+          "opening": 0.021,
+          "plant": "m6",
+          "speed": 0.015,
+          "spring": "staged"
+        },
+        "size": [
+          0.24,
+          0.18
+        ],
+        "skin": 0.0018,
+        "speed_gate": true,
+        "speed_trace": true,
+        "start_label": "Unbroken surface  /  Unmarked cotton proxy",
+        "stiffness": 50000000.0,
+        "task": "pinch"
+      },
+      {
+        "accumulation": "fixed",
+        "axial_damping": 58.0,
+        "backend": "Warp shell",
+        "bend": 4e-05,
+        "center": [
+          0.0,
+          0.0
+        ],
+        "cutback": 0.014,
+        "damping": 0.35,
+        "density": 0.3046,
+        "design": "packed",
+        "device": "cuda:0",
+        "dt": 2.0833333333333333e-05,
+        "face_mu": 0.78,
+        "friction": 0.35,
+        "gripper": "stepped",
+        "inspect_faces": true,
+        "layer_mu": 0.35,
+        "layers": 2,
+        "mesh": [
+          25,
+          19
+        ],
+        "mode": "M",
+        "model": "shell_pick",
+        "modulus": 1800.0,
+        "opening": 0.036,
+        "order": 2,
+        "pressure": 0.75,
+        "radius": 0.0015,
+        "ramp_s": 0.5,
+        "refit": 5,
+        "repeat_of": "rackpick-0040-4cc87d7e",
+        "seed": 0,
+        "self_collision": true,
+        "series": {
+          "force": 31.5,
+          "opening": 0.021,
+          "plant": "m1",
+          "speed": 0.015,
+          "spring": "staged"
+        },
+        "size": [
+          0.24,
+          0.18
+        ],
+        "skin": 0.0018,
+        "speed_gate": true,
+        "speed_trace": true,
+        "start_label": "Unbroken surface  /  Unmarked cotton proxy",
+        "stiffness": 50000000.0,
+        "task": "pinch"
+      }
+    ],
+    "common": {},
+    "runtime": "accelerated"
+  }
+}

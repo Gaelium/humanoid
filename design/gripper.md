@@ -299,3 +299,18 @@ both variants until unassisted pinching is understood.
 The 32 mm stem remains an option if slip persists. In
 the full-width variant it also reduced the worst gap bound
 from 6.63 to 4.22 mm compared with the 28 mm stem.
+
+### Hold on a single ridge
+
+The [first loaded comparison](../evidence/bite.md) makes
+a 22 mm opening with a 44 mm forward strip worth testing.
+At the single-layer center the two simulated motor models
+both keep grip-point drift below 0.14 mm versus 8.56–8.60 mm
+at 36 mm. The narrower start reduces measured mean force
+to about 2.7 N. Retain 36 mm as a control. A 1 mm inset along
+the picking direction misses every motorized edge. Try both
+fingers on the material at measurable insets before revising
+the drive. Add an individual axial pad speed diagnostic to
+the opening and rotor checks. Do not approach an edge by
+presupposing overhang. Require actual layer separation and
+margin after retreat.

@@ -194,6 +194,7 @@ def verify(media=False, tracked=False):
                          ("shaft","rackcpu rackcuda"),
                          ("stem","stempilot"),
                          ("wet","wetclassic wetlib wetray wetsingle wetlocal wetfine"),
+                         ("bite","rackpick rackdelay"),
                          ("unified","unifiedstick unifiedlevel unifiedbevel unifiedpad unifiedload unifiedunload unifiedsink"),
                          ("series","seriesprobe seriesrate seriesstep seriesarm seriesopen openstep seriesface"),
                          ("rack","packten packfourteen jawfree jawcurrent jawtime jawplan jawtouch jawrefine jawclock jawslow jawwork rimrate rimlight rimstep rimbound"),
@@ -258,6 +259,9 @@ def verify(media=False, tracked=False):
         rows,pairs=results(completed(INPUTS))
         check_table("wet",rows)
         check_table("wet_pairs",pairs)
+    if (root/"bite.csv").exists() and included(root/"bite.csv"):
+        from scripts.bite_report import results,INPUTS
+        check_table("bite",results(completed(INPUTS)))
     if (root/"cloth_cut.json").exists() and included(root/"cloth_cut.json"):
         from scripts.cloth_cut import verify as verify_cloth_cut
         verify_cloth_cut(json.loads((root/"cloth_cut.json").read_text()),media)

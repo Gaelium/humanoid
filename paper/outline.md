@@ -623,3 +623,23 @@ about safe release. No soil, water or handheld implement was
 modeled.
 
 [F37c, d, f tables and plot](../evidence/wet.md).
+
+### Finite gripper dynamics alter acquisition
+
+On 240 by 180 mm pieces the two stepped drives together passed
+8/8 center picks and 0/8 edge picks. Full faces passed 3/8
+at center and 0/8 at the edge. At 36 mm with two layers the
+full face dropped the ridge on M1 yet retained it on M6.
+Both a 1.4 s dwell and a slower close recovered this center
+start. Neither recovered an edge. One edge comparator passed
+the differential opening gate with an individual speed of
+43.85 mm/s. A separate per-finger check rejects that example.
+
+About 46–54% of the mass cleared 25 mm in the successful
+stepped center holds. Mean pad force reached 6.22 N under a
+2.3 N command. These data describe a local pinch on a flat
+aligned sample. The cited videos reproduce the task scores.
+Test mesh and material sensitivity and the unassisted two-hand
+transfer before extrapolating to garments.
+
+[F36b and c](../evidence/bite.md).

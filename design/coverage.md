@@ -177,3 +177,13 @@ observed direction faults and 5/8 adjacent integration checks.
 Every first clearance is followed by new load. These are
 matched development starts. Keep handheld washing, varied
 kitchens and unassisted transfer separate and open.
+
+### Ordinary surface pickup under finite closing torque
+
+[Loaded pinches](../evidence/bite.md) retain 11/16 motorized
+center and 0/16 edge starts under the stricter finger check.
+The eight stepped centers pass on one and two aligned pieces.
+The lower piece rises by at most 3.30 mm. Timing changes
+recover one full-width center, zero edges. Score as partial
+mechanical acquisition. The wrist is guided. Stepped insets,
+a two-hand handoff and mesh convergence remain open.

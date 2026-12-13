@@ -650,3 +650,34 @@ suppression of extra contacts. Wetfine 0–7 retest wetlocal
 0–3 at two higher rates. Five interruptions remain outside
 the tables. Retain F37e 14.25 s and 52.10 s as an illustration
 of the original behavior only. No film of the rail change yet.
+
+### F37e · four assisted kitchen paths
+
+[Clips and hashes](loadedfilm.json) · [settings](configs/loadedfilm.json)
+· [records](runs/loadedfilm.0000.jsonl). Rebuild the index with
+`python -m scripts.loaded_views inspect`. All four takes repeat
+the original event times, assets and metrics on the 3.3.7 CPU
+solver. 0 and 1 cover loadedhand 173 and 175 for 56.25 s each,
+inspect 14.25 and 52.10 s. 2 and 3 cover stempilot 0 and 1
+for 136.40 and 136.35 s, inspect 69.65 and 69.40 s. Retain
+two interrupted attempts separately. See [contact](wet.md)
+and [clearance](stem.md) for inference limits.
+
+### F36b and F36c · guided fingers under load
+
+[Pinch and timing report](bite.md) · [72 runs](bite.csv)
+· [figure](figures/bite.svg). Rebuild with
+`python -m scripts.bite_report`. Rackpick 0–47 and rackdelay
+0–23. The eight instrumented repeats retain every historical
+metric. Keep the direct speed discrepancy on case 3. Monitor
+the lower piece during holding and distinguish missing patches
+from zero motion.
+
+[Five GPU takes and traces](rackfilm.json) · [records](runs/rackfilm.0000.jsonl)
+· [settings](configs/rackfilm.json). Ordered source ordinals
+4, 16, 37, 38 and 40. All five reproduce their source events
+and measurements. Check takes 0 to 4 at 2.10, 3.20, 1.60,
+3.20 and 4.45 s respectively. Regenerate the manifest via
+`python -m scripts.inspect_grips rackfilm`. Each continuous
+take lasts 5.6 s and has its own ID. Film repeats add no
+independent trials.

@@ -1,0 +1,68 @@
+[
+  {
+    "file": ".local/clips/loadedfilm-0000.mp4",
+    "fps": 20,
+    "frames": 1125,
+    "id": "loadedfilm-0000-46f8e11d",
+    "inspect_s": [
+      14.25,
+      52.1
+    ],
+    "outcome": "fail",
+    "replay": false,
+    "seconds": 56.25,
+    "sha256": "8e294aa112ded97a023136bc5a2e32ac30d37a61aef649836bf43e9ae28731ba",
+    "source": "loadedhand-0173-48ed8a25",
+    "trace": ".local/clips/loadedfilm-0000.csv",
+    "trace_sha256": "9abb00bc493774493dd2f894b76793ae12f1c62359f382bab1fbd3e4719f2956"
+  },
+  {
+    "file": ".local/clips/loadedfilm-0001.mp4",
+    "fps": 20,
+    "frames": 1125,
+    "id": "loadedfilm-0001-5e083c3b",
+    "inspect_s": [
+      14.25,
+      52.1
+    ],
+    "outcome": "pass",
+    "replay": false,
+    "seconds": 56.25,
+    "sha256": "26fd26e8cb9c7d063783e26f1ac26bbd0d69c265c6377aa782c1c96fb938430b",
+    "source": "loadedhand-0175-607f2fbd",
+    "trace": ".local/clips/loadedfilm-0001.csv",
+    "trace_sha256": "654965c066bc00e327702dfb13b9a05bc3cfd25f715a8858f3f7c5d56193ce6c"
+  },
+  {
+    "file": ".local/clips/loadedfilm-0002.mp4",
+    "fps": 20,
+    "frames": 2728,
+    "id": "loadedfilm-0002-e982686e",
+    "inspect_s": [
+      69.65
+    ],
+    "outcome": "fail",
+    "replay": false,
+    "seconds": 136.4,
+    "sha256": "85f7c1216ccaceb974bde7acef4a90c439dc235664e09ffb4c0e97c37fbcce8e",
+    "source": "stempilot-0000-63421e16",
+    "trace": ".local/clips/loadedfilm-0002.csv",
+    "trace_sha256": "23bd5e44e639ecf520ef67a6b69352029ec3455592430ee53399046b1d4ee1c8"
+  },
+  {
+    "file": ".local/clips/loadedfilm-0003.mp4",
+    "fps": 20,
+    "frames": 2727,
+    "id": "loadedfilm-0003-e4846818",
+    "inspect_s": [
+      69.4
+    ],
+    "outcome": "pass",
+    "replay": false,
+    "seconds": 136.35,
+    "sha256": "507ec8dd680ee8b7ccedc3f1ba2ff34785ec465514baeb9792296a7df71f93c4",
+    "source": "stempilot-0001-7a2945b2",
+    "trace": ".local/clips/loadedfilm-0003.csv",
+    "trace_sha256": "b4a33c6446b5e2c8383e7129b9e89b81805022ed71c92c8bc7f491eaaa4637ab"
+  }
+]
