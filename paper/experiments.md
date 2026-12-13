@@ -4723,3 +4723,15 @@ alone cannot identify electrical current, friction or
 heating. Retain the perturbed mechanical gates. Measure
 the effect of reflected inertia separately before selecting
 a ratio or controller.
+
+### F38a extension · 2026-12-13 UTC · both mop routes
+
+The 240 digest-checked model rebuilds recovered twelve
+additional matches on the 4 mm transition route, cases 72–83.
+Here the peak equals the lower of the two pitch limits, so
+the saved peak cannot identify which wrist reached that
+load. Repeat the same F38a test on all twelve cases at
+4 kHz. Use identical gates, assets and comparison, separate
+the 4.58 N transition group from the two groups above and
+show it on the same figure. Do not generalize this targeted
+follow-up to the other 216 motions.

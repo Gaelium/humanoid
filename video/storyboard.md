@@ -743,3 +743,11 @@ output, synchronizing the hand camera by simulated seconds.
 Mark the old 200 Hz nominal counter separately. Repeat on
 high-load vacuum yaw and roll. Save a full-rate window
 beside the normal-speed sequence. No user tool claim.
+
+### F38a supplement · 2026-12-13 UTC
+
+Add a separate transition-mop group to the drive figure.
+Identify the loaded arm from the full-rate replay before
+labeling the wrist. Caption the selected trace with the
+phase and signed torque. The registered route moves across
+a floor change even if the peak occurs at the stand.
