@@ -1,0 +1,485 @@
+{
+  "common": {},
+  "cases": [
+    {
+      "model": "jaw_guide",
+      "task": "bearing",
+      "design": "packed155",
+      "mode": "M",
+      "seed": 0,
+      "guide": "MGN7C",
+      "face": "full",
+      "tangent": 0.0
+    },
+    {
+      "model": "jaw_guide",
+      "task": "bearing",
+      "design": "packed155",
+      "mode": "M",
+      "seed": 0,
+      "guide": "MGN7C",
+      "face": "full",
+      "tangent": 0.35
+    },
+    {
+      "model": "jaw_guide",
+      "task": "bearing",
+      "design": "packed155",
+      "mode": "M",
+      "seed": 0,
+      "guide": "MGN7C",
+      "face": "full",
+      "tangent": 0.85
+    },
+    {
+      "model": "jaw_guide",
+      "task": "bearing",
+      "design": "packed155",
+      "mode": "M",
+      "seed": 0,
+      "guide": "MGN7C",
+      "face": "step",
+      "tangent": 0.0
+    },
+    {
+      "model": "jaw_guide",
+      "task": "bearing",
+      "design": "packed155",
+      "mode": "M",
+      "seed": 0,
+      "guide": "MGN7C",
+      "face": "step",
+      "tangent": 0.35
+    },
+    {
+      "model": "jaw_guide",
+      "task": "bearing",
+      "design": "packed155",
+      "mode": "M",
+      "seed": 0,
+      "guide": "MGN7C",
+      "face": "step",
+      "tangent": 0.85
+    },
+    {
+      "model": "jaw_guide",
+      "task": "bearing",
+      "design": "packed155",
+      "mode": "M",
+      "seed": 0,
+      "guide": "MGN7H",
+      "face": "full",
+      "tangent": 0.0
+    },
+    {
+      "model": "jaw_guide",
+      "task": "bearing",
+      "design": "packed155",
+      "mode": "M",
+      "seed": 0,
+      "guide": "MGN7H",
+      "face": "full",
+      "tangent": 0.35
+    },
+    {
+      "model": "jaw_guide",
+      "task": "bearing",
+      "design": "packed155",
+      "mode": "M",
+      "seed": 0,
+      "guide": "MGN7H",
+      "face": "full",
+      "tangent": 0.85
+    },
+    {
+      "model": "jaw_guide",
+      "task": "bearing",
+      "design": "packed155",
+      "mode": "M",
+      "seed": 0,
+      "guide": "MGN7H",
+      "face": "step",
+      "tangent": 0.0
+    },
+    {
+      "model": "jaw_guide",
+      "task": "bearing",
+      "design": "packed155",
+      "mode": "M",
+      "seed": 0,
+      "guide": "MGN7H",
+      "face": "step",
+      "tangent": 0.35
+    },
+    {
+      "model": "jaw_guide",
+      "task": "bearing",
+      "design": "packed155",
+      "mode": "M",
+      "seed": 0,
+      "guide": "MGN7H",
+      "face": "step",
+      "tangent": 0.85
+    },
+    {
+      "model": "jaw_guide",
+      "task": "bearing",
+      "design": "packed155",
+      "mode": "M",
+      "seed": 0,
+      "guide": "MGN9C",
+      "face": "full",
+      "tangent": 0.0
+    },
+    {
+      "model": "jaw_guide",
+      "task": "bearing",
+      "design": "packed155",
+      "mode": "M",
+      "seed": 0,
+      "guide": "MGN9C",
+      "face": "full",
+      "tangent": 0.35
+    },
+    {
+      "model": "jaw_guide",
+      "task": "bearing",
+      "design": "packed155",
+      "mode": "M",
+      "seed": 0,
+      "guide": "MGN9C",
+      "face": "full",
+      "tangent": 0.85
+    },
+    {
+      "model": "jaw_guide",
+      "task": "bearing",
+      "design": "packed155",
+      "mode": "M",
+      "seed": 0,
+      "guide": "MGN9C",
+      "face": "step",
+      "tangent": 0.0
+    },
+    {
+      "model": "jaw_guide",
+      "task": "bearing",
+      "design": "packed155",
+      "mode": "M",
+      "seed": 0,
+      "guide": "MGN9C",
+      "face": "step",
+      "tangent": 0.35
+    },
+    {
+      "model": "jaw_guide",
+      "task": "bearing",
+      "design": "packed155",
+      "mode": "M",
+      "seed": 0,
+      "guide": "MGN9C",
+      "face": "step",
+      "tangent": 0.85
+    },
+    {
+      "model": "jaw_guide",
+      "task": "bearing",
+      "design": "packed155",
+      "mode": "M",
+      "seed": 0,
+      "guide": "MGN9H",
+      "face": "full",
+      "tangent": 0.0
+    },
+    {
+      "model": "jaw_guide",
+      "task": "bearing",
+      "design": "packed155",
+      "mode": "M",
+      "seed": 0,
+      "guide": "MGN9H",
+      "face": "full",
+      "tangent": 0.35
+    },
+    {
+      "model": "jaw_guide",
+      "task": "bearing",
+      "design": "packed155",
+      "mode": "M",
+      "seed": 0,
+      "guide": "MGN9H",
+      "face": "full",
+      "tangent": 0.85
+    },
+    {
+      "model": "jaw_guide",
+      "task": "bearing",
+      "design": "packed155",
+      "mode": "M",
+      "seed": 0,
+      "guide": "MGN9H",
+      "face": "step",
+      "tangent": 0.0
+    },
+    {
+      "model": "jaw_guide",
+      "task": "bearing",
+      "design": "packed155",
+      "mode": "M",
+      "seed": 0,
+      "guide": "MGN9H",
+      "face": "step",
+      "tangent": 0.35
+    },
+    {
+      "model": "jaw_guide",
+      "task": "bearing",
+      "design": "packed155",
+      "mode": "M",
+      "seed": 0,
+      "guide": "MGN9H",
+      "face": "step",
+      "tangent": 0.85
+    },
+    {
+      "model": "jaw_guide",
+      "task": "bearing",
+      "design": "packed155",
+      "mode": "M",
+      "seed": 0,
+      "guide": "MGN12C",
+      "face": "full",
+      "tangent": 0.0
+    },
+    {
+      "model": "jaw_guide",
+      "task": "bearing",
+      "design": "packed155",
+      "mode": "M",
+      "seed": 0,
+      "guide": "MGN12C",
+      "face": "full",
+      "tangent": 0.35
+    },
+    {
+      "model": "jaw_guide",
+      "task": "bearing",
+      "design": "packed155",
+      "mode": "M",
+      "seed": 0,
+      "guide": "MGN12C",
+      "face": "full",
+      "tangent": 0.85
+    },
+    {
+      "model": "jaw_guide",
+      "task": "bearing",
+      "design": "packed155",
+      "mode": "M",
+      "seed": 0,
+      "guide": "MGN12C",
+      "face": "step",
+      "tangent": 0.0
+    },
+    {
+      "model": "jaw_guide",
+      "task": "bearing",
+      "design": "packed155",
+      "mode": "M",
+      "seed": 0,
+      "guide": "MGN12C",
+      "face": "step",
+      "tangent": 0.35
+    },
+    {
+      "model": "jaw_guide",
+      "task": "bearing",
+      "design": "packed155",
+      "mode": "M",
+      "seed": 0,
+      "guide": "MGN12C",
+      "face": "step",
+      "tangent": 0.85
+    },
+    {
+      "model": "jaw_guide",
+      "task": "bearing",
+      "design": "packed155",
+      "mode": "M",
+      "seed": 0,
+      "guide": "MGN12H",
+      "face": "full",
+      "tangent": 0.0
+    },
+    {
+      "model": "jaw_guide",
+      "task": "bearing",
+      "design": "packed155",
+      "mode": "M",
+      "seed": 0,
+      "guide": "MGN12H",
+      "face": "full",
+      "tangent": 0.35
+    },
+    {
+      "model": "jaw_guide",
+      "task": "bearing",
+      "design": "packed155",
+      "mode": "M",
+      "seed": 0,
+      "guide": "MGN12H",
+      "face": "full",
+      "tangent": 0.85
+    },
+    {
+      "model": "jaw_guide",
+      "task": "bearing",
+      "design": "packed155",
+      "mode": "M",
+      "seed": 0,
+      "guide": "MGN12H",
+      "face": "step",
+      "tangent": 0.0
+    },
+    {
+      "model": "jaw_guide",
+      "task": "bearing",
+      "design": "packed155",
+      "mode": "M",
+      "seed": 0,
+      "guide": "MGN12H",
+      "face": "step",
+      "tangent": 0.35
+    },
+    {
+      "model": "jaw_guide",
+      "task": "bearing",
+      "design": "packed155",
+      "mode": "M",
+      "seed": 0,
+      "guide": "MGN12H",
+      "face": "step",
+      "tangent": 0.85
+    },
+    {
+      "model": "jaw_guide",
+      "task": "bearing",
+      "design": "packed155",
+      "mode": "M",
+      "seed": 0,
+      "guide": "MGW7C",
+      "face": "full",
+      "tangent": 0.0
+    },
+    {
+      "model": "jaw_guide",
+      "task": "bearing",
+      "design": "packed155",
+      "mode": "M",
+      "seed": 0,
+      "guide": "MGW7C",
+      "face": "full",
+      "tangent": 0.35
+    },
+    {
+      "model": "jaw_guide",
+      "task": "bearing",
+      "design": "packed155",
+      "mode": "M",
+      "seed": 0,
+      "guide": "MGW7C",
+      "face": "full",
+      "tangent": 0.85
+    },
+    {
+      "model": "jaw_guide",
+      "task": "bearing",
+      "design": "packed155",
+      "mode": "M",
+      "seed": 0,
+      "guide": "MGW7C",
+      "face": "step",
+      "tangent": 0.0
+    },
+    {
+      "model": "jaw_guide",
+      "task": "bearing",
+      "design": "packed155",
+      "mode": "M",
+      "seed": 0,
+      "guide": "MGW7C",
+      "face": "step",
+      "tangent": 0.35
+    },
+    {
+      "model": "jaw_guide",
+      "task": "bearing",
+      "design": "packed155",
+      "mode": "M",
+      "seed": 0,
+      "guide": "MGW7C",
+      "face": "step",
+      "tangent": 0.85
+    },
+    {
+      "model": "jaw_guide",
+      "task": "bearing",
+      "design": "packed155",
+      "mode": "M",
+      "seed": 0,
+      "guide": "MGW7H",
+      "face": "full",
+      "tangent": 0.0
+    },
+    {
+      "model": "jaw_guide",
+      "task": "bearing",
+      "design": "packed155",
+      "mode": "M",
+      "seed": 0,
+      "guide": "MGW7H",
+      "face": "full",
+      "tangent": 0.35
+    },
+    {
+      "model": "jaw_guide",
+      "task": "bearing",
+      "design": "packed155",
+      "mode": "M",
+      "seed": 0,
+      "guide": "MGW7H",
+      "face": "full",
+      "tangent": 0.85
+    },
+    {
+      "model": "jaw_guide",
+      "task": "bearing",
+      "design": "packed155",
+      "mode": "M",
+      "seed": 0,
+      "guide": "MGW7H",
+      "face": "step",
+      "tangent": 0.0
+    },
+    {
+      "model": "jaw_guide",
+      "task": "bearing",
+      "design": "packed155",
+      "mode": "M",
+      "seed": 0,
+      "guide": "MGW7H",
+      "face": "step",
+      "tangent": 0.35
+    },
+    {
+      "model": "jaw_guide",
+      "task": "bearing",
+      "design": "packed155",
+      "mode": "M",
+      "seed": 0,
+      "guide": "MGW7H",
+      "face": "step",
+      "tangent": 0.85
+    }
+  ]
+}

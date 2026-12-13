@@ -1164,3 +1164,12 @@ Use the computed torque card for now. Show the 25.78 µm
 limit next to the sensor increments. Reserve the physical
 section for an open, restrained, unpowered check. Show both
 directions of the plunger stroke and an external load dial.
+
+### F39c · guide load and lost throat depth
+
+Use a side view of the changed guide at closed and maximum
+travel. Draw the plate normal and rack pressure line. Show
+the block and its nearest end seal. Compare available travel,
+moment reserve and distance to the pad. Label rated parts
+as catalog references only. Follow with a same-start
+collision replay when the added volume reaches simulation.

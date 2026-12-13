@@ -5727,3 +5727,47 @@ then minimize radial envelope and input travel. Plot the
 smallest load margin against these errors. Continue the
 fit trial as provisional when actuator accuracy or mounting
 cannot be verified.
+
+### F39c · 2026-12-13 UTC · the load on each slide
+
+A 36 N jaw with a contact 56 mm ahead of the rack applies
+about 2 N m to the slide. Check the full lever arm before
+relying on the 18 mm carrier box in the simulator. Compare
+MGN7, MGN9, MGN12 and MGW7 in standard and long blocks using
+the [HIWIN catalog, printed pp. 88–89](https://s3.amazonaws.com/www.motionusa.com/hiwin/2025/Linear-Guideway-Catalog-2025.pdf#page=91).
+Use two longitudinal rails staggered across the shaft. Each
+is 100 mm long under one block and sees a 54 mm moving
+stroke. Center each stroke on its own rail. Give blocks
+a 1 mm separation and end clearance of 1 mm or more.
+Leave 4 mm per outside edge for the rack connection in
+the 52 mm tall guide. Require at least 11 mm remaining
+to the pad rear at x = 126 mm for a front block check
+on the original stem. Also test a shorter web reserving
+4 mm. Use a 3 mm flange in front of each block and put the
+rail base at x = 108.4 mm, after the pinion and front plate.
+Check that the axle clears the rails and that both mount
+screw patterns and bearing support can be realized in CAD.
+
+At each rail style use both full and stepped 44 mm tip
+faces, and 0, 0.35 and 0.85 tangential-to-normal limits.
+This gives 48 calculated cases. Sweep both jaws across
+the maximum face rectangle and tip strip at 36 N.
+Include the rack mesh pressure force at 20°, x = 99.65 mm,
+opposite the jaw force. Allow the gear contact to act
+at either end of a ±3 mm interval along travel at its pitch
+height. Maximize the combined radial and moment use exactly
+over the continuous tangential disk by testing the signs
+of the terms in a normalized absolute sum. Test corners
+of each linear position interval. The combined ratio is a
+screening proxy. It is not a manufacturer life method.
+Normalize each transverse force by C0 and each moment by
+its catalog static rating. Require reciprocal margin ≥2
+under regular load and report a 3× impact comparison plus
+individual factors. Evaluate maximum block length including
+end seals. Exclude tip arcs, friction torque on the normal,
+impact, base acceleration, seals, preload, mounting error and
+unknown guide friction. Do not transfer a brand rating to a
+generic substitute. Retain the lowest rail plus block mass
+among all static and dimensional passes for CAD. Report
+whether the original clearance survives and compare against
+the existing moving mass before a full-robot regression.
