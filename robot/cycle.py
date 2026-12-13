@@ -218,6 +218,10 @@ def solve(c,row,capture=None):
             raise ValueError("The full sweep requires the original checks")
         from .rim_clearance import Sweep,flags
         sweep=Sweep(m,v,ceramic,round(max(151.,duration)/b.dt)+1)
+    creep=None
+    if "carry_ratio" in c:
+        from .rim_drift import Creep
+        creep=Creep(m,v,patch,c["carry_ratio"],observed)
     states={}
     peak_angle=peak_slide=impact=slip=0.
     acquired=False
@@ -272,6 +276,8 @@ def solve(c,row,capture=None):
         transfer=name=="transfer"
         close=active.path.t[1]+.05 if tool is not None else math.inf
         enter=active.path.t[2] if tool is not None else math.inf
+        if creep and transfer:
+            creep.adjust(t,u,enter,active.release)
         if tool is not None and c.get("jaw_wait") and name not in observed["jaw_schedule"]:
             from .rack import schedule
             observed["jaw_schedule"][name]=schedule(c,close,enter,active.release,
@@ -372,10 +378,14 @@ def solve(c,row,capture=None):
             if enter-.10<u<=enter+1e-7:
                 acquired |= len(held)==2
                 first_grasp=R.T@(tcp-plate.xpos)
+                if creep and transfer:
+                    creep.ready(tcp-plate.xpos)
             if enter+1e-7<u<active.release-1e-7:
                 mon.flag(name+"_grip",len(held)<2,.05 if transfer else .08)
                 if transfer:
                     drift=R.T@(tcp-plate.xpos)-first_grasp
+                    if creep:
+                        creep.sample(t,sample*b.dt,plate.xpos,R,tcp-plate.xpos,drift)
                     slip=max(slip,np.linalg.norm(drift))
                     if patch:
                         patch.sample(t,sample*b.dt,plate.xpos,R,drift)

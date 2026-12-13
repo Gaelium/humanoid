@@ -1031,3 +1031,12 @@ M margin on the two grids and show any failure on its own
 rather than merging it into the other six tasks. Use the
 existing valve and rim clips only as setup illustrations.
 Show the simulated schedule as a wiring hypothesis.
+
+### F38i · planned plate grip inspection
+
+Center the 220 mm stepped M6 unload at 68.35 s. Show the
+displacement in plate coordinates, tangential contact motion
+and actual engaged height. Keep the 10 mm line on the plot.
+Pair with M and E on the same plate. Label any changed solver
+parameter on screen and reserve the term hardware improvement
+for changes tested under unchanged numerical settings.

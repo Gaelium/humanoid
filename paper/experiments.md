@@ -5422,3 +5422,56 @@ development. If delayed feedback is limiting, isolate one
 clock at a time on the same M input before redesign. No
 changes to gains or contact models in this comparison.
 Reused seeds and E/A overlays cannot establish reliability.
+
+### F38i · 2026-12-13 UTC · plate drift during unload
+
+On F38e case 143 the norm of the relative displacement passed
+10 mm at 68.28 s. Peak displacement was 10.036905 mm at
+68.35 s with a vertical component of 9.620103 mm. The same
+stepped M6 motion under M and E gave 2.667 and 9.017 mm.
+Trace motion at the pad contacts separately from a relative
+wrist vector. At every 5 ms scored instant in loaded carry,
+use [body velocities](https://mujoco.readthedocs.io/en/3.3.7/APIreference/APIfunctions.html#mj-objectvelocity)
+at the contact points and subtract the plate velocity,
+subtracting the normal component. In the plate frame log
+normal-force weighted mean tangential velocity, integrate
+signed displacement and absolute path length separately.
+Track the share of normal impulse at ≥99% of the elliptic
+friction limit including torsion, and minimum contact span.
+Decompose vertical wrist drift into separation along world
+Z and the projection change due to disc orientation, using
+the initial and current wrist-to-center vectors. Keep the
+original Euclidean displacement gate.
+
+Use the first 220 mm unload, full M6, stepped M1 and stepped
+M6 in M/E/A, cases 133–135, 137–139, 141–143. Rotate only
+one factor per comparison. Keep the original F38e wrist and
+jaw clocks, original lip offset 28 mm, default ratio 8 of
+tangential to normal constraint impedance. Repeat with the
+observer, then halve the integration step. Verify identical
+observer-only outcomes, all prior metrics and geometry.
+At 4 kHz sweep this ratio to 4 and 16 during carry. Set
+the ratio just after the scored grasp sample, restore at
+the release command and check the hashes of qpos, qvel and
+control right before changing it. This affects all contacts
+during carry and cannot be a physical cure. Preserve the
+friction coefficients, damping and every original gate.
+[MuJoCo's contact model](https://mujoco.readthedocs.io/en/3.3.7/modeling.html#preventing-slip)
+permits slow drift with soft constraints. The
+[constraint assembly](https://github.com/google-deepmind/mujoco/blob/3.3.7/src/engine/engine_core_constraint.c#L1333)
+applies the ratio when evaluating the contact regularizer.
+Do not enable the post-step slip remover.
+
+Finally lower the reference from 28 to 26 mm at the original
+ratio and grid to increase engagement of the heel, without
+changing hardware or the guide. This can sacrifice clearance.
+Run 45 diagnostic cycles in all. Compare drift over time with
+vertical tangential displacement, support, span, solver
+sensitivity and dense guide bounds. Preserve the historical
+results. Require all gates including 2 mm clearance, with a
+development target ≤8 mm drift on the nine before considering
+26 mm for more tests. Check both dish sizes, load and unload,
+with actual delayed commands before retaining it. If the
+target change costs clearance, test further projection of the
+heel with its mass and other tool effects. Keep all earlier
+plate and guide regressions visible.
