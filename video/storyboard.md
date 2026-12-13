@@ -1553,3 +1553,13 @@ Read 15 µm as an assumed part allowance. The secondary
 contact on its own permits more. Show the intended cap
 lift of 0.15 mm on the reject piece separately from the
 unmeasured spring seat. Keep this labeled CAD.
+
+### F39n · first contact
+
+Follow the dry strip with two line drawings of the same
+shoe. In one the pin moves the block before spring force
+starts. In the other the block leaves the shoulder under
+preload. Mark the discontinuity at contact. Hold both
+the four-load and continuous-request counts on screen.
+The later physical shot needs a displacement indicator
+and load cell in both directions with a supported part.

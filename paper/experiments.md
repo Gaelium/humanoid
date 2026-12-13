@@ -6816,3 +6816,53 @@ widths, fit at both signs of travel, interference, STEP
 round trip and STL topology. Keep binaries local and
 the generator, dimensions and hashes under version control.
 No publication of a powered component.
+
+### F39n · 2026-12-13 UTC · shoulder contact and first transmitted force
+
+The F39m fit can clear the onset requirement at the pin yet
+leave the spring cavity ±45 µm off its intended length. Use
+the F39h Early case 7 (wide readings and 2.70 mm stop).
+Retain the 128 signed combinations of rate, radius, onset
+and sliding friction. For a known positive cavity error the
+shoe may move freely until it reaches the coil. For a
+negative error a coil presses the shoe against the shoulder
+before contact. Transfer the force to the pin only on
+contact. At exact contact bracket both sides of the jump.
+Allow a static load at the threshold in the inverse map.
+Assume rigid seats and no stored kinetic energy. Restrict
+this check to one direction with reflection symmetry.
+
+Test the previous zero-gap length and ±45 µm bare seats
+on each track. Add independent free spring length error
+of 0, ±50 or ±100 µm, keeping solid length unchanged.
+These are sensitivity ranges. No vendor length tolerance
+is implied. Repeat with measured residual gaps on each
+track in [−10, 10], [−20, 0], [0, 10], [0, 20], [10, 30],
+or [0, 45] µm. This assumes a selected length, fitted seat
+or shim can achieve the assigned gap after measuring the
+actual coil. Test all three free lengths on these fits
+as well. For a zero gap also include ±50 and ±100 µm
+length error with the seat refitted to zero. This makes
+24 envelopes with 2,048 corners each including duplicate
+signs. Use the earlier independent contact tolerances
+even if a given combination cannot be manufactured. Check
+motion and load only. Wall thickness and shim access
+require a separate drawing and no geometry credit.
+
+Preserve the F39g stroke, solid, fractional compression
+and bearing limits with the revised free length. Include
+the secondary pickup on either side of a force jump in
+the bearing check. Preserve monotone calibration order,
+four test forces, ±0.10 N reference, ±15 µm calibration
+position and ±25 µm use errors. For a load recommendation
+require all four and no misses on the 610 F39h ramp
+requests. Score the four separately for diagnostic use.
+Record preload step, onset shift, worst position reserve,
+force limits on the ramp and per-gate counts. Plot these
+against measured seat residual. Compare zero length and
+zero gap to F39h before interpreting any difference. For
+a first passive fit prefer no preload, then the widest
+nonnegative residual covering all three assumed lengths
+and four test loads. Do not treat a plausible fit as a
+continuous-range force controller or assume rapid contact
+is benign.
