@@ -8485,3 +8485,42 @@ Treat 2 GPa as an estimate. Test alternative load paths
 if the bracket would depend on rigid clamping. Archive
 compressed fields locally and preserve numeric responses,
 fingerprints and regeneration commands in Git.
+
+### F35i · 2026-12-13 UTC · explain lift displacement and test the common end
+
+F35h #7 has a 12.100016 mm 90th-percentile lift
+displacement on hand A. Both hands keep continuous
+contact while carrying and the full 2–3 s delay has
+zero grip force. Preserve the 12 mm gate on all runs.
+Repeat all eight F35h conditions unchanged except for
+a passive observer. Then repeat those conditions with
+the 64 × 14 mm shared stepped ends, μ = 0.78 and
+standard stepped support, keeping wrist timing, dropped
+sheet, friction endpoint, motor, projection, penetration,
+rest and release checks. Match the physical opening,
+not the center spacing. Cylinder contact uses μ = 1.10
+and 950 N/m, the stepped end 6,500 N/m. This compares
+complete contact packages. Screen trajectories at 200 Hz
+and retain rejected commands. Do not call this new
+validation data.
+
+For both hands, anchor the original material samples at
+2.08 s relative to descent end. At 100 Hz through 3.35 s
+reconstruct their 90th percentile shift in the original
+pair frame. Require agreement within 0.001 mm with the
+existing metric. Also record patch translation, residual
+after a best rigid fit, motion relative to the initially
+nearest finger, motion in its initial tangent plane, and
+how many initial samples stay within the original 2 mm
+skin allowance of the same finger. Estimate normals by
+centered finite differences of the tip distance and
+separate degenerate normals. Report consistency with
+the hold threshold and changes across mesh. A curved
+surface, local compression and rolling change these
+kinematic proxies. They cannot on their own prove
+sliding contact. Compare unchanged attempts' state,
+signals and decisions before interpreting the added
+measurement. Include time histories and results of
+all attempts even when acquisition or pressure fails.
+Require both starts at both resolutions and friction
+endpoints before advancing a shared-end claim.

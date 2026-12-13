@@ -13,7 +13,7 @@ from .weave import device,timing
 from .fold_path import check,plan,times
 from .fold_score import Score
 
-NUMERICAL={"self_penetration","face_into_hand","support_penetration","rigid_overlap",
+NUMERICAL={"patch_observer","self_penetration","face_into_hand","support_penetration","rigid_overlap",
            "clock","solver","carriage","overflow","stale","strain","raster","finger_penetration"}
 
 

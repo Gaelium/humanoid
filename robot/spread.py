@@ -63,10 +63,16 @@ class Spreading(Score):
         self.drop=None
         self.original=None
         self.speeds=[]
+        self.patch_probe=None
+        if c.get("lift_probe"):
+            from .lift_patch import Track
+            self.patch_probe=Track()
 
     def observe(self,t,x,p,s):
         u=t-self.time["prep"]
         self.sample(u,x,p)
+        if self.patch_probe:
+            self.patch_probe.sample(self,u,x,p)
         until=self.time["prep"]-1.8
         if self.c.get("drop_wait") and 2.-1.e-7<=t<=until+1.e-7:
             v=s.v.numpy()
@@ -98,6 +104,8 @@ class Spreading(Score):
                 raise ValueError("Incomplete extended drop trace")
             m.update(wait_contact_N=contact.max(),wait_samples=len(contact))
         super().result(s,hand,m,events)
+        if self.patch_probe:
+            self.patch_probe.finish(m,events)
 
     def finish(self,x,m,tests):
         ny=self.ny

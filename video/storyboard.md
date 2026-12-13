@@ -2101,3 +2101,10 @@ same scale at both mount extremes. Include the 0.64 and
 0.58 mm sensitivity points. Mark 100 µm at the drive,
 distinguish motion at the cover, and label any enlarged
 deformations explicitly.
+
+F35i · Freeze the two hands at pickup, then track the
+original nearby cloth points to the end of lift. Plot
+the same 12 mm threshold on the original pair measure.
+Keep fixed-finger tangent motion and patch shape change
+on separate curves. A clean final projection cannot
+overrule a missed grip gate.
