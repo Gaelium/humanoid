@@ -94,7 +94,7 @@ def media_source(row):
     return (row["parent"] if replay else row["id"]),replay
 
 
-def worker(job, package="robot"):
+def worker(job, package="robot",nvidia=False):
     directory, ctx, i, case, parent, capture_path = job
     if case.get("device")=="cuda:0":
         # Release unreachable graphs from the *previous* job before probing VRAM.
@@ -106,7 +106,16 @@ def worker(job, package="robot"):
             Capture = importlib.import_module(".film", package).Capture
             ident,replay=media_source(row)
             with Capture(capture_path,ident,case,replay) as recorder:
-                module.solve(case, row, recorder)
+                if nvidia:
+                    from .egl_guard import Render
+                    display=Render(recorder)
+                    try:
+                        module.solve(case,row,display)
+                        row["graphics"]=display.finish()
+                    finally:
+                        display.close()
+                else:
+                    module.solve(case, row, recorder)
         else:
             module.solve(case, row)
         converted=clean(row)
@@ -151,6 +160,9 @@ def batch(args):
     directory = ROOT / (".local/development" if args.dev else "evidence")
     settings = json.loads((ROOT/"scenes"/(name+".json")).read_text())
     accelerated = settings.get("runtime") == "accelerated"
+    graphics=getattr(args,"nvidia",False)
+    if graphics and (accelerated or not args.capture or args.workers>2):
+        raise ValueError("NVIDIA EGL requires classic capture with one or two workers")
     cases = expand(settings)
     isolated_cpu=cpu_rigid(settings,cases)
     if accelerated and not isolated_cpu and args.workers != 1:
@@ -173,6 +185,8 @@ def batch(args):
             name += "-" + uuid.uuid4().hex[:8]
         # Includes interrupted markers, packed shards and temp copies.
         size = .05*GB + 30_000*len(cases) + (.04*GB*len(cases) if args.capture else 0)
+        if graphics:
+            size+=.3*GB  # private EGL shader cache
         if accelerated and not isolated_cpu:
             size += 2*GB  # Warp JIT, driver cache, temporary module builds
         with budget.reserve(size, "optional" if args.capture else "bulk") as check:
@@ -201,7 +215,7 @@ def batch(args):
                 with concurrent.futures.ProcessPoolExecutor(args.workers,
                         mp_context=multiprocessing.get_context("fork")) as pool:
                     it = iter(jobs)
-                    active = {pool.submit(worker, job, package) for job in itertools.islice(it, args.workers)}
+                    active = {pool.submit(worker,job,package,graphics) for job in itertools.islice(it, args.workers)}
                     while active:
                         ready, active = concurrent.futures.wait(active, timeout=20,
                               return_when=concurrent.futures.FIRST_COMPLETED)
@@ -216,7 +230,7 @@ def batch(args):
                                 print(result["id"], result["outcome"], result["events"], flush=True)
                             job = next(it, None)
                             if job:
-                                active.add(pool.submit(worker, job, package))
+                                active.add(pool.submit(worker,job,package,graphics))
             finally:
                 rows = ledger.pack(directory, name)
             elapsed = time.monotonic()-start
@@ -287,6 +301,7 @@ if __name__ == "__main__":
     p.add_argument("--workers", type=int, default=1, choices=range(1, 33))
     p.add_argument("--capture", action="store_true")
     p.add_argument("--verbose", action="store_true")
+    p.add_argument("--nvidia",action="store_true",help="Monitor NVIDIA EGL for classic CPU captures")
     p.set_defaults(handle=batch)
     p = sub.add_parser("replay")
     p.add_argument("id")
