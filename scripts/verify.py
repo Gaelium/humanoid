@@ -323,6 +323,21 @@ def verify(media=False, tracked=False):
         with path.open() as f:
             assert list(csv.DictReader(f))==[{k:str(v) if v is not None else "" for k,v in r.items()}
                                             for r in expected],name
+    if (root/"sight.csv").exists() and included(root/"sight.csv"):
+        from scripts import sight_report
+        panels=completed(sight_report.INPUTS)
+        tables=sight_report.results(panels)
+        for name,rows in zip(sight_report.TABLES,tables,strict=True):
+            check_table(name,rows)
+        assert (root/"sight.md").read_text()==sight_report.report(panels,*tables)
+        assert included(root/"sightfilm.json")
+    if (root/"onboard.csv").exists() and included(root/"onboard.csv"):
+        from scripts import view_report,view_cost
+        panels=completed(view_report.INPUTS)
+        rows=view_report.results(panels)
+        check_table("onboard",rows)
+        assert (root/"onboard.md").read_text()==view_report.report(panels,rows)
+        assert view_cost.text() in (ROOT/"hardware"/"view.md").read_text()
     if (root/"wipe.csv").exists() and included(root/"wipe.csv"):
         from scripts import wipe_report
         panels=completed(wipe_report.INPUTS)
