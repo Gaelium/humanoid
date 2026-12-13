@@ -1603,3 +1603,12 @@ clock. Keep near sites and sites carrying the initial
 load in separate colors. The fingertip spans and both
 heights need the same scale on each mesh. Preserve failed
 separation or drift along with visible lift.
+
+Use [F36u panel B](../evidence/figures/flatrule.svg) to
+show loss of force at unchanged depth. At 2.80 s of
+rackfilm 4 read 82.14 mm top rise, no lower rise and
+6.25 N per finger. The clip comes from an earlier moving
+simulation. Use a separate title before the static plot.
+For [F38p](../evidence/figures/heelspan.svg) compare the
+load and unload failures on the 12 mm projection to
+the two clock mismatches at 10 mm. No physical film.

@@ -73,3 +73,13 @@ Recommend first hand testing a slotted piece of scrap board with a towel,
 a folding leaf and two padded spring clips. Film the side at the crease
 and measure the two edge mismatches after release. Move the fold at the
 planned slow speed. Reject the fixture if it works only with a fast flip.
+
+### Pressure samples on the moving grip
+
+At rest the support band can be smaller than the distance
+between pressure samples. [F36u](../evidence/flatrule.md)
+separates this error from dynamics, shear history, subject
+material and controller. Jointly refine the pressure grid
+and the material mesh before interpreting a changed lift.
+Retain coarse-grid crossings as evidence of the model
+limitation. The reference load law is still a proxy.

@@ -297,6 +297,18 @@ def verify(media=False, tracked=False):
                 rows=report.results(data)
             check_table(name,rows)
             assert (root/(name+".md")).read_text()==report.report(data)
+    if (root/"flatrule.csv").exists() and included(root/"flatrule.csv"):
+        from scripts import flat_report
+        static_data=completed(flat_report.INPUTS)
+        offsets,rules=flat_report.results(static_data)
+        check_table("flatrule",offsets)
+        check_table("flatrule_summary",rules)
+        assert (root/"flatrule.md").read_text()==flat_report.report(static_data)
+    if (root/"heelspan.csv").exists() and included(root/"heelspan.csv"):
+        from scripts import heel_report
+        pads=completed(heel_report.INPUTS)
+        check_table("heelspan",heel_report.results(pads))
+        assert (root/"heelspan.md").read_text()==heel_report.report(pads)
     if (root/"early.csv").exists() and included(root/"early.csv"):
         from scripts import early_report
         transfer=completed(early_report.INPUTS)

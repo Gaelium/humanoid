@@ -98,3 +98,10 @@ pose. Verify actual contact forces over the route. The heel
 supports the entire observed normal force at peak drift in
 all five misses. Preserve these measurements when testing
 a change in the load-bearing area.
+
+The [F38p 10 mm tip](../evidence/heelspan.md) misses
+the 1 mm repeatability screen in two of eight clock pairs,
+with peak drift below 3.13 mm at either rate. The 12 mm
+tip loses two transfers at the finer rate. Measure
+early and late contact alongside peak drift. Retain
+the full face, which cleared all eight clock pairs.

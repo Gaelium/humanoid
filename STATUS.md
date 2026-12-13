@@ -1714,3 +1714,26 @@ soft room 89.723 GB. Drive free 305.067 GB. .local 9.509 GB,
 .venv 0.456 GB, evidence 0.226 GB and Git 0.061 GB.
 No cleanup. Next 48 rigid cases reserve 0.052 GB and
 eight new GPU cloth cases reserve 2.051 GB.
+
+### 2026-12-13 UTC · F36u and F38p · pressure and motion
+
+[Static integration](evidence/flatrule.md) loses contact
+at 448/12,288 offsets with order two. Order twelve has
+zero losses and ≤2.95% worst vertical error. Repeat with
+moving fabric at the same 0.833 mm material spacing on
+two meshes. [Wet heel](evidence/heelspan.md) at 10 mm
+passes all 16 transfers but fails agreement twice. The
+12 mm projection slips on both a load and an unload.
+Keep the full control, 64 and 80 mm noses under study.
+No hardware commitment. Parked vacuum and GPU drops continue.
+
+27,250 indexed attempts. Added 1,632 static envelopes,
+32 transfers and 18 interrupted attempts. 339 CPU and 30
+isolated tests passed. Reviewed both plots. Rackfilm 4
+at 2.80 s matches the recorded trace, 82.14 mm upper
+rise and 0 mm lower rise. Actual 10.296 GB, peak 10.300 GB,
+projected 12.454 GB, normal room 69.704 GB, soft room
+89.704 GB. Drive free 305.046 GB. .local 9.515 GB, .venv
+0.456 GB, evidence 0.235 GB, Git 0.066 GB. No cleanup.
+Reserve 2.051 GB for ten dense pressure runs and 0.052 GB
+for the next rigid screening set.

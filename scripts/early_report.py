@@ -17,8 +17,8 @@ def rim(r):
     trace=np.array(d["motion"])
     assert trace.shape[1]==9 and np.allclose(np.diff(trace[:,0]),.1)
     first=trace[(trace[:,0]-a["start_s"]<=.5+1.e-8)]
-    assert len(first)==5 and 0.<=first[0,0]-a["start_s"]<=.1
-    assert 0.<=a["end_s"]-trace[-1,0]<=.1
+    assert len(first)==5 and 0.<=first[0,0]-a["start_s"]<=.1+1.e-10
+    assert 0.<=a["end_s"]-trace[-1,0]<=.1+1.e-10
     delta=np.array(d["displacement_mm"])
     # Compact fields and the scalar norm are independently rounded at 1 nm.
     assert abs(np.linalg.norm(delta)-m["slip_mm"])<=(np.sqrt(3.)+1.)*.5e-6

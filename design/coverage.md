@@ -435,3 +435,9 @@ Keep these separate from handheld bimanual washing and
 unseen-home tests. [F39n](../evidence/seats.md) finds no
 continuous-load pass across 24 seat assumptions. The
 stationary fit does not qualify a torque or force limit.
+
+[F38p](../evidence/heelspan.md) retains 6/8 matched clock
+pairs at the 10 mm projection. [F36u](../evidence/flatrule.md)
+checks static integration with no motion. Two of 17 rules
+clear all tested offsets. Repeat with dynamic cloth before
+ranking nose widths or grip strength.

@@ -1082,3 +1082,13 @@ a joint test. Matching springs to seats restores four
 loads in a [static sensitivity analysis](../evidence/seats.md)
 without restoring force accuracy across the ramp.
 Retain the four loads as a diagnostic only.
+
+[Static pressure integration](../evidence/flatrule.md)
+can explain complete loss of simulated support at fixed
+geometry. Of 17 rules, two pass all 12,288 offsets per
+rule. The lowest site count covering the whole screen is
+144 interior sites per rectangular element. Verify its
+dynamic cost and effect on moving material. Keep this
+test separate from [shorter wet transfer tips](../evidence/heelspan.md).
+The shortest projection tested there stays within 8 mm in
+every run but misses agreement in two of eight clock pairs.

@@ -1120,3 +1120,24 @@ a camera yet.
 Compare cellscale 7 to seats 0, then seats 3–5 and 21–23.
 Plot endpoints and sign assignments remain in the source
 records. Physical seating measurements remain open.
+
+### F36u · a force reference without motion
+
+[Pressure integration](flatrule.md), [1,632 envelopes](flatrule.csv),
+[17 rules](flatrule_summary.csv), [figure](figures/flatrule.svg),
+[solver](../robot/flat_pressure.py), [independent check](../tests/test_flat_pressure.py)
+and [analysis](../scripts/flat_report.py). Cases 108, 300 and 588
+use the same 104 mm nose and indentation. Sample indices 64–79
+at zero longitudinal offset supply panel B. The earlier moving
+pickup rackfilm 4 at 2.80 s shows 82.14 mm top rise at 48 kHz.
+Keep the [clip](rackfilm.json) separate from the static reference.
+New high-density pickup footage remains open.
+
+### F38p · heel length
+
+[Result](heelspan.md), [64 row comparison](heelspan.csv),
+[figure](figures/heelspan.svg) and [analysis](../scripts/heel_report.py).
+New heelspan 16 and 26 are the two retention failures.
+Compare the 10 mm version in 17 and 27 to their coarse-clock
+matches 1 and 11. Earlyrack supplies the 32 matching mechanical
+references with full and 14 mm pads. No new camera record.

@@ -654,3 +654,23 @@ both time steps. Peak grip load leaves just 0.071 N to
 the spring limit on unload. The [seat study](../evidence/seats.md)
 rules out a claim of force accuracy between the four test
 loads even with a measured fit.
+
+### F36u / F38p · changes in contact area
+
+The [pressure reference](../evidence/flatrule.md) gives a
+transverse band just 2.855 mm wide at 1.07 N on a 104 mm
+nose. It can miss a 5 mm lattice entirely. Even samples
+2.5 mm apart leave up to 40.9% vertical error in the matrix.
+Use order 12 on 10 mm triangles and order six on 5 mm
+triangles to check a common 0.833 mm spacing. Preserve
+the original slip and release gates, with separate
+reporting of initially loaded material.
+
+[Shortening the narrow part](../evidence/heelspan.md)
+to 10 mm clears 16/16 operating tests. Only six of the
+eight matched pairs meet the clock agreement test.
+The 44 mm nose itself carried zero impulse on all
+48 stepped transfers here. Check a width beyond the
+plate tangent. Identical dimensions now reach the
+cloth contact, signed distance, crossing monitor and
+video model. No revised-width acquisition result yet.
