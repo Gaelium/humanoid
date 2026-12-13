@@ -357,3 +357,24 @@ increase in damping to 64 N s/m reduced the largest return
 impulse 30% at 4 kHz. Measure spring force, hand opening and
 the supported unbreakable disc together. The predicted peak
 is too dependent on integration rate to select a damper.
+
+### F38b–c · retain clearance through a gear change
+
+Use [44/36, 44/20 and 44/34](../evidence/plant.md) for
+the next resistance checks, in yaw, pitch, roll order.
+The stick vacuum turn has only 0.0193 N m of yaw allowance
+on one lower hand. A heavier tip or changing hand placement
+requires another drive test on the same starts. Preserve
+the 155 mm layout and compare a full-width face with the
+stepped version. Do not spend that reserve on a separate
+roller drive without checking the arm and wrist loads.
+
+### F37i · save 4 mm of reach
+
+Keep the [155 mm hand](../evidence/rim.md) and aim 28 mm
+above the rigid rim. The goal change gained at least 3.206 mm
+of guide clearance on every start. Check centering on the
+worst drift increase, case 114, and keep a representative
+220 mm plate for the narrowest unload, case 153. Treat the
+minimum 5.389 mm gap as sampled clearance under the original
+drive only. Test varied curved dishes and height estimates.

@@ -741,3 +741,28 @@ Refinement and regression remain open.
   10 and 17 at integration rate. See 35.10 and 21.35 s,
   respectively. Local .mp4 and .csv files use the manifest
   names and checksums. Both have failed drive checks.
+
+### F38b and F38c · 2026-12-13 UTC
+
+[216 controls and changes](plant.csv) · [analysis and linked
+attempts](plant.md). Run `python -m scripts.plant_report`
+for the [plant comparison](figures/plant.svg) and
+[paired yaw chart](figures/turnload.svg). Trials include
+36 earlier controls, 24 passive changes, 60 initial gear
+and pressure changes, 24 intermediate ratios and 72 timing
+changes. Twenty-eight earlier interruptions are retained.
+Rows are keyed by F37g case, mode and exact attempt ID.
+Vacuum E case 30 shows the smallest drive reserve after
+lengthening the working stroke by 40%. [Wrist video](wristfilm.json)
+1 at 21.35 s shows the original 60% share estimate.
+The new timing and voltage-limited traces need their own
+shots. Retain the full table beside any successful clip.
+
+### F37i · 2026-12-13 UTC
+
+[Rim study](rim.md), [table](rim.csv), [differences](rim_pairs.csv)
+and [plot](figures/rim.svg) rebuilt by `python -m scripts.rim_report`.
+The controls include twelve 155 mm holds from stempilot.
+See 153 for the minimum gap, 114 for the largest slip increase.
+The 4 kHz sample is verified against stored witness points.
+The two A repeats are recording for an independent video check.

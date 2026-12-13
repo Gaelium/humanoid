@@ -159,6 +159,10 @@ def verify(media=False, tracked=False):
     if path.exists() and included(path):
         from scripts.loaded_views import validate
         validate(json.loads(path.read_text()),all_rows,media=media)
+    path=root/"targetfilm.json"
+    if path.exists() and included(path):
+        from scripts.loaded_views import validate
+        validate(json.loads(path.read_text()),all_rows,media=media,batch="targetfilm")
     for name,count in [("pinchfilm",4),("edgefilm",6),("rackfilm",5),("barefilm",5),("placefilm",3),
                        ("spreadfilm",4),("stackfilm",5)]:
         path=root/(name+".json")
@@ -279,6 +283,14 @@ def verify(media=False, tracked=False):
         rows,pairs=results(completed(INPUTS))
         check_table("mesh",rows)
         check_table("mesh_pairs",pairs)
+    if (root/"plant.csv").exists() and included(root/"plant.csv"):
+        from scripts.plant_report import results,INPUTS
+        check_table("plant",results(completed(INPUTS)))
+    if (root/"rim.csv").exists() and included(root/"rim.csv"):
+        from scripts.rim_report import results,INPUTS
+        rows,pairs=results(completed(INPUTS))
+        check_table("rim",rows)
+        check_table("rim_pairs",pairs)
     if (root/"wrist.csv").exists() and included(root/"wrist.csv"):
         from scripts.wrist_report import observations,screening,INPUTS
         data=completed(INPUTS)

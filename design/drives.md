@@ -90,3 +90,27 @@ Compare the paired armature and drag first, then change the
 ratio or torque path. Check the travel budget before increasing
 a reduction. Minimize sustained downforce on return while
 maintaining floor contact and trigger behavior.
+
+## F38b–c · what both wrists must deliver
+
+[Gear and timing data](../evidence/plant.md). Changing
+only motor inertia and passive drag raises worst upper pitch
+demand from the known-state reference to 5.647 N m and
+the longest total axis clip to 1.173 s. The working ratios
+are 44/36 yaw, 44/20 pitch and 44/34 roll, driven teeth first.
+The center distances are 40, 32 and 39 mm for module 1 gears.
+Index pitch at 0.40 rad and preserve ±(π − 0.05) rad at the
+motor. Confirm the positive quarter turn under load. Gear and
+pinion are represented explicitly for pitch. The enclosed
+yaw and roll packages still require a fit check at these sizes.
+
+Using 1.40 times the previous stroke duration clears the
+36 selected assisted stand checks. Vacuum A and E barely pass.
+On E case 30 the lower yaw requests 3.5379 N m against an
+installed limit of 3.5572 N m. Just 0.54% of joint capacity
+remains there. The ideal loop leaves 0.185 rad of motor
+command range across the selection. Include manufacturing,
+joint play and real current control before assigning a
+mechanical margin. The direct unloaded test at just one
+speed is insufficient. Test at both vacuum turn and mop
+speed with a load cell on each drive path.

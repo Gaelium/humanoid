@@ -1155,3 +1155,31 @@ were inspected. Keep their failed drive checks visible.
 in progress. The next 56 grip offsets reserve 2.052 GB.
 The additional 36 rim regressions passed. Verify the paired
 clearance changes and record the split next.
+
+## M38b–c and M37i · 2026-12-13 UTC
+
+[Drive choices](evidence/plant.md). Keep 155 mm provisional,
+44/36 yaw, 44/20 pitch and 44/34 roll. Lengthen the active
+stroke by 40%. All 36 assisted starts cleared the ideal loop.
+A 20% extension clipped four times in sensed vacuum turns.
+The 40% option has only 0.0193 N m joint reserve in one case.
+Ten gear and eighteen slower attempts were interrupted and
+resumed. Checked both plots and wristfilm 1 at 21.35 s.
+Next, held voltage with gear-specific sensing at 1 or 5 ms.
+The 4 kHz ideal control initially agrees within 0.004 N m.
+
+[Assisted lower rack](evidence/rim.md). The 28 mm target
+raised the minimum guide bound to 5.389 mm with no extra reach.
+24/24 loads and 24/24 unloads passed with the original wrist.
+The [rim chart](evidence/figures/rim.svg) includes each trial.
+Keep the same two household tasks separate from unassisted
+pickup. The paired movies, sampled drive and inset study are
+running. Marker results passed 3/15 transfers. Assess the
+three intermediate mesh stops before drawing conclusions.
+
+22,318 indexed attempts. 239 CPU and 21 isolated tests passed.
+8.799 GB used and peak, projected 11.032 GB, normal room
+71.201 GB, soft room 91.201 GB, drive free 306.61 GB.
+.local 8.134 GB, .venv 0.456 GB, evidence 0.130 GB and Git
+0.064 GB. No cleanup. The next twelve patch observations
+reserve 2.051 GB.

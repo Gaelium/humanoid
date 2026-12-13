@@ -223,3 +223,26 @@ The rigid, more damped variant passed 10/10 finer trials.
 Only 4/10 comparisons meet all numerical gates. Dish breakage,
 residue removal, a moving second hand and shorter dwell are
 unverified.
+
+### F38b–c · 2026-12-13 UTC
+
+[Paired motor and ratio change](../evidence/plant.md).
+The 155 mm hands and assumed stick vacuum, level mop and
+bevel mop finish the selected assisted stand motions with
+the 1.40 working stroke under the ideal internal servo.
+All three tools have 4/4 M, 4/4 E and 4/4 A here. The shorter
+1.20 stroke still clips in four vacuum turns. Rail and heel
+are required for these starts. Known-state part models,
+observed commands and autonomy remain split. The shared
+control and gearing have yet to transfer to the other tasks.
+No physical tool pressure, fold, plate or power claim follows.
+
+### F37i · 2026-12-13 UTC
+
+[Rim target](../evidence/rim.md). In the assisted lower-rack
+cycle a 155 mm reach and 28 mm offset passed 8/8 load and
+8/8 unload per mode across the two disc sizes, faces and
+motor fits. No contact with the guide. Manual sleeve, V tray,
+initially upright disc and a closed door. No handheld
+cleaning or upper rack here. Recheck the coupled wrist
+changes before carrying these results to another hand.

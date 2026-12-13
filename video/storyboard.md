@@ -872,3 +872,23 @@ command. Caption the peak estimate through the turn and
 a short clip or reversal if present. Use the full motion
 table and current estimate as context. Never present a
 calculated current as a sensor reading.
+
+### F38b and F38c findings
+
+[Yaw chart](../evidence/figures/turnload.svg), [216 rows](../evidence/plant.csv).
+Use `wristfilm-0001` at 21.35 s for the initial 2.301 N m
+motor estimate, rechecked beside the recorded 3.451 N m
+total request. Label this position-loop clip “Original
+wrist / simulated E / assisted rail”. Show 1.20 and 1.40
+counts next on a static card. “We slowed the working stroke
+by giving it more time. The vacuum turn still left just
+0.019 N m in the lower wrist.” The 1.40 motion, measured
+current and any controller failure need separate evidence.
+
+### F37i result card
+
+Pair [the minimum gap and the slip](../evidence/figures/rim.svg).
+At the 155 mm reach every sampled minimum increased at least
+3.206 mm, even though slip increased 2.631 mm in one trial.
+The rim command alone keeps the earlier center correction.
+Label 48 development motions, two diameters, assisted lower rack.

@@ -701,3 +701,27 @@ No case met all numerical criteria. Only four of ten plate
 refinement comparisons agreed on the extended criteria.
 Separate development examples, model validation and held-out
 performance. Quantify patch selection in rest coordinates next.
+
+### F38b–c · 2026-12-13 UTC
+
+A passive motor substitution increased parking saturation.
+Changing the three gear ratios restored torque but the
+upper yaw ran out of voltage on the bevel mop. A 20% longer
+stroke met every M gate on twelve starts. Four subsequent
+E or A vacuum turns clipped. With 40% more stroke time all
+36 cleared the development checks on a rail and heel.
+Show [the two yaw demands](../evidence/figures/turnload.svg)
+beside [all gate counts](../evidence/plant.md). Reusing the
+motor fit on both drives bounds a design choice. It cannot
+establish production variation. Test held voltage and the
+same assisted setup before moving to unseen layouts.
+
+### F37i · 2026-12-13 UTC
+
+Use the [assisted rim comparison](../evidence/rim.md) to
+separate a command change from added hand length. Moving
+the target improved all 48 sampled lower bounds with no
+change in measured center correction. Added reach also
+changed the correction after the rack pull. Report the
+2.631 mm worst slip increase beside the minimum gap gain.
+Carry 155 mm to the next revision and retest off-axis dishes.
