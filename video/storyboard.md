@@ -2581,3 +2581,13 @@ side. A veto is a separate decision, with no invented motion.
 Link the 10 full G8b–c originals in five simultaneous pairs. Preserve
 elapsed time through the longer member and display the shorter member's
 end. Depth, gap, alert, grip drift and close-up views use separate labels.
+
+For G3c pair the actual R2 floor descent, hold and release with
+the 25 mm native comparison. Show the two-hand R8 towel acquisition
+at full speed. Include contact, return, opening and retreat. State
+the 4 mm background, local cuff pitch, 200 Hz readout and the real
+solver clock. Distinguish local edge lift from a full pickup.
+
+Include `tipfilm` beside the successful two-hand towel run.
+Report the 12 mm slip threshold and sampled peak together. A small
+threshold difference must not be depicted as a dropped towel.

@@ -1,0 +1,38 @@
+{
+  "runtime": "accelerated",
+  "common": {
+    "model": "hybrid_pick",
+    "design": "outboard155",
+    "mode": "M",
+    "device": "cuda:0",
+    "cell": "nominal",
+    "seed": 71203,
+    "compression": 0.00085,
+    "pitch": 0.025,
+    "modulus": 1800.0,
+    "bend": 4e-05,
+    "friction": 0.36,
+    "layer_mu": 0.35,
+    "face_mu": 0.78,
+    "refit": 10,
+    "order": 2,
+    "self_collision": true,
+    "inspect_faces": true,
+    "skin": 0.0006,
+    "accumulation": "fixed",
+    "damping": 0.35,
+    "stiffness": 50000000.0,
+    "ee": 128,
+    "vf": 128,
+    "checkpoints": true
+  },
+  "cases": [
+    {
+      "task": "towel",
+      "short_end": "ab",
+      "focus_mm": 2,
+      "substeps": 60,
+      "dt": 0.00025
+    }
+  ]
+}

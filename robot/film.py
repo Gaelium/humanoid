@@ -123,6 +123,10 @@ class Capture:
             info += "    /    " + {"drive":"Two hands + base", "two":"Two hands", "one":"One hand"}[c["strategy"]]
             info += "    /    " + ("Linked jaws" if c.get("linked") else "Independent jaws")
         status = c.get("start_label", "Prepared start")
+        if c.get("model")=="laundry_contact":
+            name="R2" if c["short_end"] else "R8"
+            info+=f"   /   {name}   /   {c['pitch']*1000:g} mm flex"
+            status="Free fabric  /  Native MuJoCo  /  Known pose"
         if c.get("model")=="hybrid_pick":
             name="R2" if c["short_end"] else "R8"
             info+=f"   /   {name}   /   {c['focus_mm']} mm shell"

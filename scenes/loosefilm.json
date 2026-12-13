@@ -1,0 +1,16 @@
+{
+  "common": {},
+  "cases": [
+    {
+      "seed": 71203,
+      "mode": "M",
+      "model": "laundry_contact",
+      "design": "outboard155",
+      "cell": "nominal",
+      "compression": 0.00085,
+      "pitch": 0.025,
+      "task": "sock",
+      "short_end": "ab"
+    }
+  ]
+}

@@ -10265,3 +10265,28 @@ identical poses and grip alerts. Retain all errors including any
 wall missed despite success. Do not credit simply avoiding a command.
 Recheck the same approach on an independently locked cohort before
 claiming transfer.
+
+### G3c · Record the two scales and compare the same two-hand command
+
+Record `joinfilm` using the complete R2 sock at 2 mm and R8 towel
+at 4 mm. Confirm motion states and metrics against `socklocal` and
+`towelink`. Include the R2 25 mm native floor attempt from `flexplane`
+as `loosefilm`. Verify the common phase order and recording duration.
+Reject labeling as an exact reproduction if a digest differs. If
+numerical agreement fails, quantify it for each original and reclassify.
+Keep films local.
+
+Before extending from lift to folding, repeat the loaded R2 towel from
+`towelink` with a 2 mm near-edge band in `towelfine`. Apply the same
+paired criteria as G3c. Keep the 4 mm background, 250 µs exchange and
+240 kHz solver fixed. Record the peak and one-step reaction, force
+balance, area, clearance, wrist duty and failure flags. Permit the
+verified rigid prefix restart for this run only. A retained pinch
+still needs to transport the free edge under arm and fabric load.
+
+The completed R2 towel trial missed the drift limit by 0.302 mm,
+while R8 passed. Include this failure as `tipfilm` and run the
+matching 2 mm R8 trial `towelwide` under the same checkpoint rule.
+This comparison decides whether edge capture justifies a complementary
+end. Require repeatable agreement in the two scales and the manual
+surface trial before changing hardware.
