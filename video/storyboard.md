@@ -2377,3 +2377,9 @@ error on separate axes. Reserve pickup claims for the free-fabric scene.
 Trace the coupled return and nose height through the same approach,
 with the upper stop and target height marked. Distinguish an erroneous
 distance reading from a jam or a measured physical collision.
+
+### G2f · Which arm?
+
+Keep the room and target fixed in world coordinates. Compare near-wheel
+clearance from the same camera when the left or right arm descends.
+Distinguish the cylindrical envelope from the rolling contact model.

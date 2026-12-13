@@ -1,0 +1,49 @@
+{
+  "common": {
+    "model": "floor_reach",
+    "task": "sock",
+    "design": "outboard155",
+    "low_return": true,
+    "width": true
+  },
+  "grid": {
+    "mode": [
+      "M",
+      "E"
+    ],
+    "allocate": [
+      false,
+      true
+    ]
+  },
+  "cases": [
+    {
+      "cell": "nominal",
+      "seed": 71203
+    },
+    {
+      "cell": "same",
+      "seed": 610420
+    },
+    {
+      "cell": "same",
+      "seed": 610421
+    },
+    {
+      "cell": "same",
+      "seed": 610422
+    },
+    {
+      "cell": "both",
+      "seed": 610420
+    },
+    {
+      "cell": "both",
+      "seed": 610421
+    },
+    {
+      "cell": "both",
+      "seed": 610422
+    }
+  ]
+}

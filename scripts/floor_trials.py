@@ -17,6 +17,15 @@ def lower():
     return main
 
 
+def wheel():
+    main=lower()
+    main["common"].update(low_return=True,width=True)
+    main["grid"].pop("low_return")
+    main["grid"]["allocate"]=[False,True]
+    return main
+
+
 if __name__=="__main__":
     store("flooraccess",access())
     store("floorreturn",lower())
+    store("floorwheel",wheel())

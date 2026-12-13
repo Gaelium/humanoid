@@ -6,6 +6,8 @@ from . import home,home_room,home_motion as motion,home_domain as domain,instrum
 from .home_transfer import faults,KEEP
 from .ledger import digest,canonical
 from .monitor import Monitor
+from .wheel_space import Envelope,select
+from .machine import DESIGNS
 from .wrist_load import on_path
 
 
@@ -25,12 +27,13 @@ def travel(z):
     p.add("Approach",1.98,base=d["drive"])
     p.add("Park",.60)
     pick=points(d)
-    p.add("Extend",2.91,{"a":motion.moved(pick,z=1.056-pick[2])})
-    p.add("Lower",10.75,{"a":motion.moved(pick,z=.123)})
-    p.add("Align",1.65,{"a":motion.moved(pick,z=.020)})
-    p.add("Descend",.48,{"a":pick})
+    tag=z.get("primary","a")
+    p.add("Extend",2.91,{tag:motion.moved(pick,z=1.056-pick[2])})
+    p.add("Lower",10.75,{tag:motion.moved(pick,z=.123)})
+    p.add("Align",1.65,{tag:motion.moved(pick,z=.020)})
+    p.add("Descend",.48,{tag:pick})
     p.add("Hover",.65)
-    p.add("Lift",1.18,{"a":motion.moved(pick,z=.068)})
+    p.add("Lift",1.18,{tag:motion.moved(pick,z=.068)})
     p.add("Settle",.42)
     return p.finish()
 
@@ -42,11 +45,14 @@ def commands(c):
     settings=domain.program(c,d)
     settings.update(design=c["design"],neutral=True,dt=c.get("dt",.00025),low_return=c.get("low_return",False))
     log=[]
-    for step in domain.offsets(d):
-        z=dict(settings,room=domain.shift(d,step))
+    options=[(None,step,"a",None) for step in domain.offsets(d)]
+    if c.get("allocate"):
+        options=select(c["design"],points(d),domain.offsets(d))
+    for _,step,tag,estimated in options:
+        z=dict(settings,room=domain.shift(d,step),primary=tag)
         p=travel(z)
         issues=faults(p)
-        log.append(dict(mm=step*1000,flags=issues))
+        log.append(dict(mm=step*1000,flags=issues,arm=tag,predicted_mm=None if estimated is None else estimated*1000))
         if not issues:
             break
     return z,p,dict(executed=not issues,stops=log,room_sha256=digest(canonical(d).encode()),
@@ -63,9 +69,9 @@ def lowest(m,v,j):
     return v.geom_xpos[j,2]-a*x-b*y-h*z
 
 
-def chassis(m):
+def chassis(m,tag):
     # Explicit distance queries include parent pairs that may lack automatic contacts.
-    return [(m.geom("a"+name).id,m.geom(other).id)
+    return [(m.geom(tag+name).id,m.geom(other).id)
             for name in ("block","upper","riser","fore","drop","yawcase","beltcase")
             for other in ("lefttire","righttire","box","cross_tie","caster")
             if any(m.geom(i).name==other for i in range(m.ngeom))]
@@ -80,24 +86,25 @@ def aligned_gap(m,v,i,j):
 
 
 class Audit:
-    def __init__(self,m,v):
+    def __init__(self,m,v,tag="a",wheel=None):
+        self.tag,self.wheel,self.full_width=tag,wheel,.10
         self.m,self.v=m,v
-        self.pairs=chassis(m)
+        self.pairs=chassis(m,tag)
         self.gaps={}
         # Both slides translate along the local Z axis without rotation.
-        self.same_frame={(i,j) for i,j in self.pairs if m.geom(i).name=="ablock" and
+        self.same_frame={(i,j) for i,j in self.pairs if m.geom(i).name==tag+"block" and
                          m.geom(j).name in ("box","cross_tie")}
-        self.slide=v.joint("aweight").qpos
-        self.return_limit=m.joint("aweight").range
+        self.slide=v.joint(tag+"weight").qpos
+        self.return_limit=m.joint(tag+"weight").range
         self.stroke_clearance=np.inf
         self.return_peak=0.
         self.minimum=[np.inf,None,None]
-        self.noses=[m.geom("a"+s+"pad").id for s in "lr"]
+        self.noses=[m.geom(tag+s+"pad").id for s in "lr"]
         # The narrow nose is a separate collision volume on the stepped hand.
         from .pad_shape import aliases
         self.noses.extend(i for i,target in aliases(m).items() if target in self.noses)
         self.lowest=1.
-        self.tcp=v.site("atcp").xpos
+        self.tcp=v.site(tag+"tcp").xpos
         self.trace=[]
         self.hold=[]
 
@@ -105,6 +112,8 @@ class Audit:
         m,v=self.m,self.v
         if t+1.e-8>=len(self.trace)*.05:
             self.trace.append([t,*self.tcp])
+        if self.wheel is not None:
+            self.full_width=min(self.full_width,self.wheel.actual(v,self.tag))
         for i,j in self.pairs:
             gap=(aligned_gap(m,v,i,j) if (i,j) in self.same_frame else
                  mj.mj_geomDistance(m,v,i,j,.1,None))
@@ -129,16 +138,18 @@ class Audit:
         dock=np.max(abs(last[:,7]))
         mon.flag("deck",gap<.005)
         mon.flag("counter_stop",self.stroke_clearance<.005)
+        mon.flag("wheel_width",self.full_width<.005)
         mon.flag("plane",self.lowest<=0.)
         mon.flag("approach",miss>.002)
         mon.flag("park",dock>.015)
         return dict(hover_mm=miss*1000,xy_mm=np.max(last[:,6])*1000,dock_mm=dock*1000,
                     min_nose_mm=self.lowest*1000,hover_z_mm=np.mean(last[:,1])*1000,
-                    clearance_mm=gap*1000,closest_pair=pair,closest_s=t,
+                    clearance_mm=gap*1000,closest_pair=pair,closest_s=t,arm=self.tag,
+                    wheel_mm=self.full_width*1000 if self.wheel is not None else None,
                     return_peak_mm=self.return_peak*1000,return_gap_mm=self.stroke_clearance*1000,
                     clearance_by_surface_mm={k:1000*min([.10]+[dist for (_,j),dist in self.gaps.items()
                                                           if self.m.geom(j).name==k])
-                                            for k in ("lefttire","box","cross_tie")},
+                                            for k in ("lefttire","righttire","box","cross_tie")},
                     path_m=np.array(self.trace)[::4])
 
 
@@ -155,7 +166,7 @@ def solve(c,row,capture=None):
     row["assets_sha256"]=digest(xml.encode())
     servo=instruments.loop(b,m,v,z)
     mon=Monitor(b,m,v,servo)
-    audit=Audit(m,v)
+    audit=Audit(m,v,z["primary"],Envelope(DESIGNS[c["design"]]) if c.get("width") else None)
     metrics=dict(initial_sha256=home.state_hash(v))
     guides=mon.center_recorder(metrics)
     dt=b.dt
@@ -179,7 +190,7 @@ def solve(c,row,capture=None):
                        event_s={"solver":t},cause="simulation")
             return
         mon.sample(t,sample*dt,set())
-        audit.sample(t,phase,poses[0],d)
+        audit.sample(t,phase,poses["ab".index(z["primary"])],d)
     if getattr(servo,"stale",False):
         mon.flag("timeout",True)
     extra=audit.finish(mon)

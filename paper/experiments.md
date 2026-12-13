@@ -9592,3 +9592,19 @@ tie in the chassis frame, unchanged MuJoCo distance elsewhere. Add a
 Compare end trajectories with G2d. Test the new coupling only with the
 ±235 mm columns. No lift, motor, controller, load or floor scoring
 changes. Any gain is an unloaded access result.
+
+## G2f · Decide which arm to deploy before changing the base
+
+G2e leaves one E tire contact and an M clearance below 1 mm. Repeat
+the revised return with and without endpoint-based selection of arm A
+or B and three parking stops. Retain the original spherical traction
+contact. In both variants guard the descending arm against two finite
+cylinders, an assumed 170 × 54 mm tire and the modeled 138 × 54 mm
+hub 44 mm outboard of the wheel center. Bound distance to the upper-arm
+capsule at 200 Hz from 731 centerline points minus radius and half a
+sample spacing. Require at least 5 mm on the guard as well as prior gates.
+Rank requests with at least 10 mm reach margin first, then those giving
+at least 7 mm predicted gap, then clearance capped at 12 mm penalized by
+0.9 mm per 100 mm travel, then reach and arm A. Skip infeasible paths.
+Do not inspect simulated trials in selection. The width is an assumption
+to measure before fabrication. No motor, body or control tuning.

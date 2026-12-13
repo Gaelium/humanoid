@@ -67,3 +67,25 @@ class Descent(unittest.TestCase):
                     self.assertGreater(reach.lowest(m,v,m.geom("aballast").id),.049)
                 elif q==.17:
                     self.assertGreater(a.slide[0],high)
+
+    def test_guard_width_and_selection(self):
+        from scripts.floor_trials import wheel
+        cases=expand(wheel())
+        d=reach.DESIGNS["outboard155"]
+        w=reach.Envelope(d)
+        for sign in (1,-1):
+            # Segment passes over tire center and is parallel to X.
+            gap=w.gap([.16,sign*.215,.188],np.array([1.,0.,0.]),sign)
+            self.assertAlmostEqual(gap,-.00825)
+        z,p,info=reach.commands(cases[8])
+        self.assertTrue(info["executed"])
+        self.assertEqual(z["primary"],"b")
+        self.assertGreater(info["stops"][-1]["predicted_mm"],.007*1000.)
+        b=reach.home_room.mobile(z,p)
+        m,v,_=b.create()
+        i=p.names.index("Hover")
+        target=p.path.values[i,1:].reshape(1,2,6)
+        q,_=reach.motion.project(target,d)
+        v.qpos[m.jnt_qposadr[[m.joint(k).id for k in b.names]]]=q.ravel()
+        mj.mj_forward(m,v)
+        self.assertAlmostEqual(w.actual(v,"b")*1000,info["stops"][-1]["predicted_mm"],places=5)
