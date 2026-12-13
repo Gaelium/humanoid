@@ -240,7 +240,7 @@ def report(g,tables):
          "weights each task and each stratum equally. Each attempted robot is the G6 platform "
          "without the G8 camera. Both controllers receive exact geometry. The same mechanism, "
          "scene, planned knots, grip, duration and selected stops are checked inside each pair. "
-         "All initial poses are simulated, including in-range command checks. There are no "
+         "All initial poses are checked, including those with no feasible motion. There are no "
          "human assists or retries. These results cannot establish autonomous operation, "
          "whole-chore success or performance on a real household distribution.","",
          "### What changed","",
@@ -289,7 +289,7 @@ def report(g,tables):
     for v in (M,Econtrol):
         out.append(f"| {v['mode']} | {v['raw']}/{v['ran']} | {v['accepted']}/{v['ran']} | "
                    f"{v['eligible_pass']}/{v['valid_paths']} | {v['credited']}/{v['safe_start']} | "
-                   f"{v['four']}/{v['eligible_four']} |")
+                   f"{v['four']}/{v['safe_at_four']} |")
     out+=["",f"{Econtrol['negative_gap']} requests had negative predicted gaps, "
           f"{Econtrol['narrow']} had less than 4 mm. The number of requests lost under "
           f"delayed control is {M['only_here']}. The opposite change occurred on "
@@ -311,14 +311,14 @@ def report(g,tables):
           f"The greatest fixed delay was {e['delay_ms']:.1f} ms and the longest additional "
           f"interarrival gap was {e['longest_gap_ms']:.1f} ms. Tracking compares encoder "
           "readings with requested coordinates. The peak and largest per-run RMS over either "
-          "arm appear below. Error includes commanded motion. It is not encoder resolution.",
+          "arm appear below. Tracking error includes commanded motion and cannot measure encoder resolution.",
           "","| Axis | Units | Peak | Worst RMS |","|---|---|---:|---:|"]
     for k in AXES:
         scale,unit=(1000.,"mm") if k=="lift" else (180./np.pi,"°")
         out.append(f"| {k} | {unit} | {scale*e['peak_'+k]:.3f} | {scale*e['rms_'+k]:.3f} |")
     out+=["","### Recorded failure evidence","",
           "First observed action flags and first collision pairs among failed E requests. "
-          "A first flag is an observation, not a root cause. The attempt records retain "
+          "A first flag identifies an observed event. Attribution requires a matched control. The attempt records retain "
           "all flags, sampled locations, timestamps and replays.","",
           "| Flag or pair | Occurrences | Example |","|---|---:|---|"]
     failed=[v for v in records if v["mode"]=="E" and not v["credited"]]
@@ -336,7 +336,21 @@ def report(g,tables):
         out+=[f"The [original recordings](unseenfilm.json) contain {len(clips)} selected "
               f"attempts, {frames:,} frames. Choose the first eligible E cases in frozen block "
               "order, including misses, paired differences when present and the first completed "
-              f"bin move. Replay `python -m robot.run replay {clips[0]['id']}`.",""]
+              f"bin move. Replay `python -m robot.run replay {clips[0]['id']}`.","",
+              "### Uncut playback at 20 Hz","",
+              "Each take begins at zero and includes its full motion. Use the credit column "
+              "for G7. A clean raw action may still fail a clearance or support-load gate. "
+              "The recording is an independent reproduction and contributes no extra request.","",
+              "| Original | Source E | Action | Stratum | Seconds | Raw | G7 | First exclusion |",
+              "|---|---|---|---|---:|---|---|---|"]
+        for shot,src in zip(g["unseenfilm"],clips,strict=True):
+            score=detail(src)
+            assert src["mode"]=="E" and shot["initial"]==src["initial"] and score["executed"]
+            seconds=shot["graphics"]["samples"]/20
+            out.append(f"| `{shot['id']}` | `{src['id']}` | {label(score['task'])} | {score['cell']} | "
+                       f"{seconds:.2f} | {src['outcome']} | {'pass' if score['credited'] else 'fail'} | "
+                       f"{'—' if score['credited'] else score['stage']} |")
+        out+=[""]
     out+=["Regenerate with `python -m scripts.held_report`. Source counts use the raw logger "
           "outcomes before the stricter filters above.","",*sources(g)]
     return "\n".join(out)+"\n"
