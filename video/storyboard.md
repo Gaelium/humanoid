@@ -1457,3 +1457,13 @@ loaded free point and its force and mass. Compare both
 initial states at fixed material parameters. Display only
 a diagram and aggregate errors. Preserve the original
 step-2 speed failure and the 10 m/s velocity limit.
+
+### F38r · load before release
+
+Hold the upright handle in view and mark the fixed release
+instant. Align the upper close request, actual spring force,
+two pad loads and button position to that instant. Compare the
+same E start at both integration rates and keep the 25 ms
+command lag visible. Use a plot pending an original live shot.
+Identify the support and assumed switch. A smaller parked load
+only helps if it keeps the switch on and both pads engaged.

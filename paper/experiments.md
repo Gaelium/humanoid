@@ -6559,3 +6559,44 @@ uncertainty in its center on this training prefix. Test
 changes to geometry before changing stiffness or damping.
 Keep all other measured motions closed until the condition
 is understood.
+
+### F38r · 2026-12-13 UTC · unload a spring while parked
+
+F38q produced no eligible faster setting at E 196–199.
+The delayed first positive command arrives 25 ms after
+scheduled release on those starts, with the upper spring
+still loaded. Test whether removing some load on the
+upright tool during the final stationary pause helps. Keep
+the Early 24 drive law, all timing, opening, sensors,
+network, force cap, lower hand, switch gates and contacts.
+Change the upper request from 36 N to 24 or 18 N by a
+quintic ramp from −250 to −100 ms relative to release.
+Hold the lower request at 36 N. These are close commands.
+31.5 N is still the regulator ceiling. No early open packet.
+
+First replay the eight Early 24 E cases with observers
+alone. Require all original outcomes, assets and metrics
+unchanged after removing the added hold record. Pair the
+two smaller demands on the same starts (24 runs in all).
+Sample both upper contacts, trigger, spring and command at
+every integration tick in the final 250 ms before release.
+Require both pads over 0.05 N on the handle or button,
+trigger travel at least 2.00 mm and continuous close
+requests up to the last tick, in addition to all prior
+gates. The button threshold is a proxy for continued
+activation. Read the first positive demand, force reversal,
+button travel at the original guard and peak speeds.
+Plot residual button travel against held load and compare
+the two timesteps. No exclusions.
+
+Take the smallest change with all eight cases passing,
+including the 1.50 mm and 36 mm/s F38q selection limits,
+to a complete 192-case repeat of F38n with the same
+observers. Require every case at both rates to meet
+the F38n limits of 1.60 mm and 36 mm/s, the new hold
+checks and every original operating gate. Check all eight
+matched starts against the abbreviated run including
+every hold measurement. Repeat any marginal finding
+across parameter uncertainties before a physical test.
+These are assisted development runs with a simulated
+trigger. Do not use them to qualify household use.

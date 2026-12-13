@@ -313,6 +313,10 @@ def solve(c,row,capture=None):
     shell=m.geom("shell").id
     retry=c.get("resample",False)
     guides=mon.center_recorder(checks)
+    hold=None
+    if "park_request" in c:
+        from .park_hold import Hold,request
+        hold=Hold(mon,support,targets,trigger,checks,c)
     trace=None
     if c.get("release_trace"):
         from .series import Release
@@ -358,6 +362,8 @@ def solve(c,row,capture=None):
             if s.probe:
                 if s.close<=t<s.release:
                     top=s.probe if t<s.sample_end else min(1.,.05+(t-s.sample_end)/.25)*b.d.squeeze
+                    if hold:
+                        top=request(top,c["park_request"],s.release-t)
                     drive=np.array([-top,-top,drive,drive])
                 if s.release<=t<s.release+.18:
                     drive[2:]=-b.d.squeeze
@@ -451,6 +457,8 @@ def solve(c,row,capture=None):
             audit.sample()
         if guides:
             guides.observe(t)
+        if hold:
+            hold.observe(t,s.release)
         if trace:
             trace.observe(t,s.release)
         if s.probe and (c.get("probe_only") or c.get("fast_switch")):

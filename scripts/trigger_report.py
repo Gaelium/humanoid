@@ -10,7 +10,7 @@ LAWS=(*release_return.VARIANTS,("early",.024),("middle",.027))
 TITLES=("Staged 21","Middle 21","Early 21","Middle 24","Early 24","Middle 27")
 
 
-def test_trace(r):
+def test_trace(r,laws=LAWS):
     c,m=r["initial"],r["metrics"]
     trace=m["separation"]
     data=np.array(trace["series"])
@@ -29,10 +29,10 @@ def test_trace(r):
     before=data[4]
     check=data[72]
     assert check[0]==170.+tick and check[13]==m["late_fast_mm"]
-    assert (max(m["early_fast_mm"],m["late_fast_mm"])>1.8)==("switch_margin" in r["events"])
+    assert (max(m["early_fast_mm"],m["late_fast_mm"])>=1.8)==("switch_margin" in r["events"])
     assert (max(m["early_mm"],m["late_mm"])>=2.)==("switch_order" in r["events"])
     return dict(index=c["matched_case"],khz=round(1.e-3/c["dt"]),profile=c["series"]["spring"],
-        opening_mm_s=1000*c["series"]["opening"],condition=LAWS.index(press_broad.key(r)),
+        opening_mm_s=1000*c["series"]["opening"],condition=laws.index(press_broad.key(r)),
         request_ms=command,unloaded_ms=t[opening[0]]-tick if len(opening) else None,
         at_guard_ms=check[0],trigger_mm=check[13],early_mm=m["early_mm"],late_mm=m["late_mm"],
         shaft_change_mm=check[2]-before[2],shaft_at_mm=check[2],spring_at_N=check[8],
