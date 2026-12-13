@@ -2065,3 +2065,22 @@ CUDA each reserve 2.051 GB. F40b tool batch 0.058 GB.
 
 385 CPU and 36 isolated tests passed. Nine dedicated
 checks passed on both stacks.
+
+## Center release and housing checks · F36t and F38z
+
+[Midline pickup](evidence/midfold.md) retains all 12 through
+transport. Both placement scores finish at zero passes.
+On the two wider powered straight releases the hem gap
+grows 6.80–7.17 mm. Check one-sided opening, depth and
+reach in F42a. [Assisted plate transfers](evidence/loadprofile.md)
+all pass on M. The modeled housing costs ≥4.17 mm in the
+paired comparison. Added mass leaves as little as 0.8345 mm
+above the threshold. Continue F40a and F40b before accepting
+the envelope. No physical operations.
+
+37,456 indexed attempts with 16 more interruptions. Eight
+targeted tests passed on each stack. Inspected both plots.
+Actual and peak 11.420 GB, projected 15.684 GB, 68.580 GB
+normal and 88.580 GB soft room. Drive free 303.890 GB.
+.local 10.453 GB, .venv 0.456 GB, evidence 0.362 GB and
+Git 0.116 GB. No cleanup. Reserve 2.051 GB for F42a.

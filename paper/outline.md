@@ -1277,3 +1277,17 @@ the 820 unshared locations on the left finger. Note the
 per-site tagging threshold in pressure units. Across
 sources neither unchanged trajectory repeats exactly.
 Keep the two issues separate and audit F36y.
+
+[Center pickup](../evidence/midfold.md) retains
+contact on twelve starts. A synthetic perfect
+reflection moves the far half 60 mm. Report both
+the stationary and reflected criteria. Neither
+accepts any measured placement. Isolate opening
+motion as a separate cause of misalignment in F42a.
+
+[Plate approach](../evidence/loadprofile.md) separates
+the effect of mass from the guide volume with 16
+paired paths. Present the raw negative readings
+alongside computed upper and lower bounds at each
+integrator step. Avoid pooling motion repeats across
+mass assumptions as independent episodes.

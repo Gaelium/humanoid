@@ -6,6 +6,20 @@ from robot import crease,crease_release as motion,fold_path
 
 
 class Release(unittest.TestCase):
+    def test_exact_reflection_conflicts_with_stationary_half(self):
+        from scripts.crease_report import reflected
+
+        m = reflected()
+        self.assertAlmostEqual(m["stationary_mm"], 60.)
+        self.assertAlmostEqual(m["far_edge_mm"], 120.)
+        for k in ("fold_mm", "p90_mm", "reflected_mm", "hem_mm"):
+            self.assertAlmostEqual(m[k], 0.)
+        original = ["anchor"]
+        self.assertEqual(crease.alternative(dict(m, pause_min_mm=6.), original), [])
+        self.assertEqual(original, ["anchor"])
+        self.assertEqual(crease.alternative(dict(m, pause_min_mm=6.),
+                                           ["anchor", "slide"]), ["slide"])
+
     def test_control(self):
         rows=list(trial.cases())
         self.assertEqual(len(rows),16)

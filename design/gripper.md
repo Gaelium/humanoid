@@ -876,3 +876,21 @@ cloth. Keep acquisition, retention, site correspondence
 and fold geometry as separate quantities. Repeat on the
 same solver revision. Do not increase clamping force on
 the basis of a single displacement score.
+
+### What to change after contact
+
+In [F36t](../evidence/midfold.md) the two ends of
+the center grip stay loaded through transport, yet
+the paired hems move apart by another 6.8–7.2 mm on
+the two wide powered straight releases. Keep the
+fingers and change where they open before increasing
+pinch preload. Score residual height after retreat.
+
+[F38z](../evidence/loadprofile.md) gives a separate
+packaging constraint. Expanding the guide housing
+takes at least 4.17 mm from plate clearance. A
+75 g allowance on each carrier plus 10 g on each
+slide leaves only 0.83 mm beyond the test threshold
+in one commanded transfer. Budget any new sensor
+housing against that same volume, then recheck full
+trajectories with the new tensors and errors.

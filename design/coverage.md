@@ -532,3 +532,13 @@ eight individual dense pickups and two repeats, with no
 qualifying mesh pairs and two changes across source versions.
 The four mesh comparisons use the same kernel. Fold quality
 is evaluated separately.
+
+[F36t](../evidence/midfold.md) adds an unassisted
+center grasp, two-hand lift, placement and release
+on a flat proxy. All 12 retain both edges of the
+grip through transport. All 12 miss both placement
+criteria. No stacking or garment credit.
+[F38z](../evidence/loadprofile.md) adds 80 successful
+assisted M dishwasher transfers in five mechanical
+variants. They reuse the same 16 starts. Keep E and A
+qualification open on the larger housing.

@@ -1958,3 +1958,12 @@ back while opening, the closing force returning to zero
 and the residual stack height. Trace both hems through
 release and withdrawal. Keep the original stationary
 half rule and alternate placement results side by side.
+
+For F36t overlay the 11.56 → 18.73 mm
+M1 hem gap on the straight release. Include the
+24.23 mm ridge and the failed alternate score.
+For F38z inspect index 135 unload at 69.60525 s
+and mark the 2.8345 mm lower bound. Distinguish
+the three inconsistent raw readings from the
+closest verified sample. Use the paired charts
+until a matched replay has been checked.

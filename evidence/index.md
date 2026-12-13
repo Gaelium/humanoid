@@ -1300,3 +1300,14 @@ Source trajectories stay local.
 [plot](figures/densepick.svg) and [analysis](../scripts/dense_report.py).
 The two prior control measurements change across source revisions.
 All four dense mesh contrasts use one source and miss agreement.
+
+[Center pickup to release](midfold.md) includes the
+[paired outcomes](midfold.csv), [hem trajectories](midhems.csv),
+[contact readings](midfaces.csv), [figure](figures/midfold.svg)
+and [two placement scores](../scripts/crease_report.py).
+Both give zero completed folds.
+
+[Housing and inertia](loadprofile.md) includes
+[per-run intervals and raw readings](loadprofile.csv),
+[figure](figures/loadprofile.svg) and [tensor and trajectory checks](../scripts/profile_report.py).
+All 16 interruptions remain in the attempt ledger.

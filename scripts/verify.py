@@ -424,6 +424,17 @@ def verify(media=False, tracked=False):
         for name,data in zip(("ratewindow","ratecheck"),rate_report.results(observed),strict=True):
             check_table(name,data)
         assert (root/"ratewindow.md").read_text()==rate_report.report(observed)
+    if (root/"loadprofile.csv").exists() and included(root/"loadprofile.csv"):
+        from scripts import profile_report
+        plated=completed(profile_report.INPUTS)
+        check_table("loadprofile",profile_report.results(plated))
+        assert (root/"loadprofile.md").read_text()==profile_report.report(plated)
+    if (root/"midfold.csv").exists() and included(root/"midfold.csv"):
+        from scripts import crease_report
+        folded=completed(crease_report.INPUTS)
+        for name,rows in zip(("midfold","midfaces","midhems"),crease_report.results(folded),strict=True):
+            check_table(name,rows)
+        assert (root/"midfold.md").read_text()==crease_report.report(folded)
     if (root/"common.csv").exists() and included(root/"common.csv"):
         from scripts import common_report
         observed=completed(common_report.INPUTS)
