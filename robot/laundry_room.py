@@ -156,6 +156,11 @@ def build(c,z,p):
         b.bodies.append(piece.xml("layer"+str(i),c["pitch"],d))
     # Body support friction is prescribed for the floor and all counter pieces.
     xml=b.xml().replace('material="tile" friction=".05 ',f'material="tile" friction="{d["floor_mu"]} ')
+    # Native 3.3.7 flex elements use translational contact only. A mixed
+    # condim=4 support can create history-dependent torsion rows in the
+    # sparse element Jacobian. Retain both sliding directions and friction.
+    xml=xml.replace('condim="4"','condim="3"')
     m,v,xml=b.create(xml)
+    assert not np.any(m.geom_condim>3)
     assert m.nflex==len(articles)
     return b,m,v,xml

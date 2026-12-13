@@ -10156,3 +10156,60 @@ nominal depth transfer, first successful and failed depth-guided
 contact with varied geometry, first aperture or carry warning, first
 successful handoff, and first mismatch with E. Include paired E
 when executable. Preserve uncut originals and deduplicate starts.
+
+### G3b–c · Continuation after external interruptions
+
+Preserve every attempt. Both pile inputs lost three native solves each
+before completion. At full size the first 64 native steps on a loaded
+host took 18.44 s out of 71,720 steps requested per case. Register
+`flexresume` with unchanged inputs and gates, explicitly retaining
+the four finished cases from `flexpickup`. Save each pile solver at
+0.1 s control boundaries with integration state, warm start, last bias,
+jaw loss, delayed controller data, wrist traces and all observers. Check
+that a cold rebuild and restart yield identical states, contact counts
+and recorded values in short tests. Exclude gaps between sessions from
+compute time. Keep interrupted work beyond the last save separately.
+Any changed observations or unmatched reference hashes invalidate the
+corresponding restarted trial.
+
+For long new two-way shell attempts allow a checked checkpoint on a
+sampled exchange. Restore the particle, contact, task and time states
+only after a reduced-force replay through the actual robot reproduces
+its saved state. Record prefix length, source attempt and file digest.
+Compute throughput on new solver steps including any cost of reintegration.
+When filming or replaying a case, always start at simulation time zero.
+All checkpoints are local and specific to the frozen inputs and revision.
+Apply storage reservations to simultaneous saves.
+
+#### Native flex contact correction before continuing G3b
+
+A full-size restart at step 60 disproved the first continuation.
+The actual contacts, initial states and commanded inputs agreed exactly.
+After one step, 308 rows of the constraint reference acceleration and
+2,772 entries of its Jacobian differed. The affected rows were the
+fourth, rotational row of table contacts with a triangular element.
+The table cannot move and the vertices have only translational degrees
+of freedom. This row should be zero. The first post-restart position
+difference was 5.36 nm. State divergence was measurable forty steps later.
+See MuJoCo 3.3.7 [contact assembly](https://github.com/google-deepmind/mujoco/blob/3.3.7/src/engine/engine_core_constraint.c#L794-L841)
+and [sparse combination](https://github.com/google-deepmind/mujoco/blob/3.3.7/src/engine/engine_core_util.c#L480-L525).
+The sparse case stores the angular terms at the full system stride but
+combines a shorter chain. Restrict this observation to the actual native
+version, geometry and contact type. Do not generalize it to rigid contacts
+or Warp.
+
+Retain `flexpickup` as executed, including all four outcomes, with
+this caveat. Use three-dimensional point contact (normal plus the
+two sliding tangents) in the native textile scene. This also changes
+torsion for rigid fingertip contacts in that scene. Leave every other
+task unchanged. Rerun the four completed inputs in `flexplane` and
+use the corrected contact in the two replacement pile cases `flexresume`.
+Always report which contact model was used. Verify the integration hash,
+wrist history, observer values, contact count and fabric coordinates after
+a full-size forced restart before resuming. The replacement is a model
+revision, not a continuation from the incorrect numerical state.
+
+Run `FLEX_NATIVE_25=1 python -m unittest discover -s tests -p test_laundry_contact.py`
+for the 340-vertex check. The routine test uses a smaller pile.
+Restore at step 60 and compare step 100 to an uninterrupted trajectory.
+The native checkpoint reserve includes two 30 MB copies per solver.

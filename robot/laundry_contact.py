@@ -204,8 +204,14 @@ def solve(c,row,capture=None):
     steps=round(p.duration/dt)
     wrist=on_path(servo,z,steps,p.phase)
     frames=0
+    checkpoint=None
+    if (c["task"]=="pile" and c["mode"]=="M" and not capture and
+            not row["batch"].startswith("replay-") and c.get("dt",.00025)==.00025):
+        from .flex_resume import FlexState
+        checkpoint=FlexState(row,task,wrist,guides,metrics)
+    first=checkpoint.load() if checkpoint else 0
     start=time.perf_counter()
-    for i in range(steps):
+    for i in range(first,steps):
         t=i*dt
         if t+1e-7>=servo.next:
             phase,poses,x,vel,closed=p.at(round(t,7))
@@ -216,6 +222,8 @@ def solve(c,row,capture=None):
         mj.mj_step(m,v)
         wrist.sample()
         guides.observe(t)
+        if checkpoint and (i+1)%400==0 and i+1<steps and not any(v.warning.number):
+            checkpoint.save(i+1,checkpoint.elapsed+time.perf_counter()-start)
         if i%sample:
             continue
         if v.time<t or not np.isfinite(v.qpos).all() or any(v.warning.number):
@@ -227,7 +235,7 @@ def solve(c,row,capture=None):
         if capture and t+1.e-7>=frames/capture.fps:
             film(capture,t,task,values)
             frames+=1
-    wall=time.perf_counter()-start
+    wall=time.perf_counter()-start+(checkpoint.elapsed if checkpoint else 0.)
     if getattr(servo,"stale",False):
         mon.flag("timeout",True)
     extra=task.finish()
@@ -236,5 +244,7 @@ def solve(c,row,capture=None):
     mon.finish(row,metrics)
     row["metrics"]={**info,**extra,**{k:v for k,v in row["metrics"].items() if k in KEEP}}
     row["performance"]=dict(steps_s=steps/wall,wall_s=wall,sim_s_per_s=p.duration/wall)
+    if checkpoint:
+        row["performance"]["checkpoint"]=checkpoint.report()
     if set(row["events"])&{"strain","penetration"}:
         row["cause"]="simulation"

@@ -2562,3 +2562,11 @@ Visually separate depth-guided and known-scene control. Include a
 pose estimate within tolerance that fails on contact if one occurs.
 Display contact warnings as observations during the unmodified motion.
 Show any failed grip at full speed before discussing recovery.
+
+### Keeping long textile runs intact
+
+Use the completed metrics for the two native pile cases after recovery.
+Show the full simulation clock in any selected original from the coupled
+model. Never concatenate footage across an interruption. Record which
+source was recovered, and compare any newly filmed whole run with it
+before using the footage.

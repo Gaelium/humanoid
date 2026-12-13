@@ -1,0 +1,29 @@
+{
+  "common": {
+    "model": "laundry_contact",
+    "design": "outboard155",
+    "cell": "nominal",
+    "seed": 71203,
+    "compression": 0.00085,
+    "pitch": 0.025,
+    "mode": "M"
+  },
+  "grid": {
+    "task": [
+      "sock",
+      "towel",
+      "pile"
+    ],
+    "short_end": [
+      "",
+      "ab"
+    ]
+  },
+  "replaces": "flexpickup",
+  "retain": [
+    0,
+    1,
+    2,
+    3
+  ]
+}

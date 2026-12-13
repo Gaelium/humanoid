@@ -10,3 +10,7 @@ def coupling():
 
 if __name__=="__main__":
     store("flexpickup",coupling())
+    store("flexresume",dict(coupling(),replaces="flexpickup",retain=[0,1,2,3]))
+    same=coupling()
+    same["grid"]["task"]=["sock","towel"]
+    store("flexplane",same)

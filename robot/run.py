@@ -185,6 +185,9 @@ def batch(args):
             name += "-" + uuid.uuid4().hex[:8]
         # Includes interrupted markers, packed shards and temp copies.
         size = .05*GB + 30_000*len(cases) + (.04*GB*len(cases) if args.capture else 0)
+        # Native flex wrist histories grow to 24 MB each. Keep room for the
+        # previous state and atomic replacement per active three-layer solver.
+        size+=.060*GB*sum(c.get("model")=="laundry_contact" and c.get("task")=="pile" for c in cases)
         if graphics:
             size+=.3*GB  # private EGL shader cache
         if accelerated and not isolated_cpu:
