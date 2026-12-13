@@ -55,3 +55,4 @@ if __name__=="__main__":
     store("homeclock",dict(common={},cases=list(clock_cases())))
     store("homeexec",dict(common={},cases=list(controls())))
     store("kitchen",dict(common={},cases=sequence()))
+    store("trayclear",dict(common={"tray_raise":.013},cases=sequence()))

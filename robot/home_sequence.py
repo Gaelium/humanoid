@@ -94,6 +94,7 @@ def programs(c):
     one=Action(motion.make(c),"",motion.destination(d)[0])
     p=continue_from(one,d2,"b")
     grab=motion.contact(p.scene)[0]
+    grab[2]+=c.get("tray_raise",0.)
     target=np.array([.664,-.176,cup["z"]])
     put=grab.copy()
     put[:3]=target+[0.,0.,grab[2]-d2["z"]]

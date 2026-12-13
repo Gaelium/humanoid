@@ -188,11 +188,29 @@ def film(capture,task,t,values,phase):
     focus=task.item.xpos.copy()
     focus[2]+=0. if task.furniture else .46*d["dims"][2]
     near=task.k in ("sink","rack","bin","handoff")
-    cams=[camera((d["drive"]*.65+.295,0.,.735),2.28,58,-19),
-          camera(focus,.69 if near else .475,49,-34 if task.k!="shelf" else -10)]
+    distance=.68 if near else .475
+    azimuth,elevation=49,-34
+    if task.k=="shelf":
+        elevation=-9
+    if task.k in ("sink","rack"):
+        azimuth,elevation=60,-62
+    if task.k in ("plate","bowl"):
+        distance,azimuth,elevation=.74,49,-26
+    if task.k=="handoff":
+        distance,azimuth,elevation=.88,76,-9
+    if task.plan.c.get("sequence") and task.k=="block":
+        distance,azimuth,elevation=.54,109,-56
+    if task.k in ("drawer","cupboard"):
+        distance,azimuth,elevation=.56,38,-10
+    cams=[camera((d["drive"]*.65+.245,0.,.685),2.43,57,-15),
+          camera(focus,distance,azimuth,elevation)]
     first=("Lift","lift_mm","mm",None)
     if task.furniture:
         first=("Opening","opening","mm" if task.k=="drawer" else "deg",None)
+    if task.k in ("scrubber","palmbrush"):
+        first=("Worktop load","load_N","N",18)
+    values.update(phase=phase,article=task.k,stroke_mm=task.travel*1000,
+                  item_x=task.item.xpos[0],item_y=task.item.xpos[1],item_z=task.item.xpos[2])
     capture.frame(task.m,task.v,t,values,cams,[first,("Grip drift","drift_mm","mm",8),
                   ("Wrist load","wrist_Nm","Nm",None),("Tip margin","tip_mm","mm",-30)],phase)
 

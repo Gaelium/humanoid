@@ -2303,3 +2303,8 @@ drawer pull, hidden block becoming accessible, transfer to the
 counter and cup rotation. Follow each article in the synchronized
 detail view. Do not cut between actions or conceal a miss. Show
 action number, measured lift or drawer travel, drift and base margin.
+
+Compare G1d and G1e from identical camera positions. Keep the wide
+camera fixed and use a steeper synchronized view into the drawer.
+Display the action number through each transition. Save a continuous
+run per input and verify every telemetry timestamp and state digest.

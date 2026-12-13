@@ -9411,3 +9411,14 @@ to 8 mm during pull. Require the other article to stay within
 after the third. Record hashes on both sides of each boundary and
 require exact state continuity. Test M and E at both step sizes.
 The entire sequence must pass for a demonstration success.
+
+#### G1e · keep drawer entry clear
+
+The guide of the descending hand hits the side rail with both
+feedback modes. The target center is 35 mm above the tray floor.
+Raise the grasp and carry by 13 mm relative to the same 52 mm
+object, preserving all starts, materials, furniture and placement
+targets. Check the same four sequence cases. No scene edits,
+helpers, pose snapshots or object position resets during execution.
+Preserve successes and failures in the footage and verify pose
+hashes and metrics against the originals.
