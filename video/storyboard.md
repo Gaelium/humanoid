@@ -2392,3 +2392,11 @@ the continuous kitchen take. The width check changes 6/7 M to
 still-missed 2.95 mm placement against a 2 mm target. These are
 unloaded positioning results. Keep the G2d distance correction
 visible if using its original run labels.
+
+### G4a · Same obstacles, different routes
+
+Show one recovered obstruction and the first new failure by registered
+case number in the M development pairs. If there is no loss, show
+the first persistent obstruction. Hold the camera and world fixed.
+Label the 4 mm static preview and the 200 Hz contact monitor separately.
+Show the complete selected motion including the retreat.

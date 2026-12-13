@@ -23,7 +23,14 @@ def rotate(theta,offset):
 
 def command_scene(c):
     """Derive controller options without altering mass, shape or truth for scoring."""
-    return dict(c["room"],strategy=c.get("maneuver","direct"))
+    d=dict(c["room"],strategy=c.get("maneuver","direct"))
+    if c.get("fit"):
+        d["fit"]=True
+        # A circular article can be acquired at any azimuth. Its orientation
+        # in the world and the requested change in heading remain unchanged.
+        if d["item"] in ("cup","shelf","sink","rack","palmbrush"):
+            d["yaw"]=0.
+    return d
 
 
 def two_hands(d):
@@ -86,6 +93,13 @@ def contact(d):
             above=h+.0165
             width=.025
             force=9. if two_hands(d) else 13.
+    if d.get("fit"):
+        if k in ("cup","mug","sink","rack"):
+            lip=d["lip"] if k in ("sink","rack") else 0.
+            # Use more of the sidewall below the rim on high worktops.
+            above=max(.041,min(above,1.30-.155-.009-z-lip-.069))
+        if k=="block" and any(u<0 and v<-.1 for u,v,_ in d.get("neighbors",())):
+            grip=[min(.023,.49*a),0.]
     u,v=rotate(yaw,grip)
     return np.array([x+u,y+v,z+above,yaw,pitch,roll]),width,force,np.array(grip)
 
@@ -131,7 +145,13 @@ def targets(d):
         put[:2]=point[:2]+rotate(theta+d["yaw"],g)
         put[2]+=point[2]-d["z"]
     put[3]+=theta
+    if k=="block" and d.get("fit") and g[0]:
+        # Use 17 mm of the 25 mm placement tolerance to leave the neighbor clear.
+        put[0]+=.017
     up=RAISE if k not in ("rack","sink") else d["lip"]+RAISE
+    if d.get("fit") and k not in FURNITURE+("shelf","handoff"):
+        lip=d["lip"] if k in ("sink","rack") else 0.
+        up=min(up,max(.054,lip+.034,1.30-.155-.009-pick[2]))
     if k=="shelf":
         up=min(.065,max(.042,d["headroom"]-d["dims"][2]-.012))
         if d.get("strategy","direct")!="direct":
@@ -304,7 +324,26 @@ def unfold(p,poses,closed,far):
         p.add("Descend",1.50,{tag:poses[4*i][1] for i,tag in enumerate(closed)})
 
 
+def second_arm(c):
+    """Use B's own outward elbow from stow. No reflection of the scene."""
+    original=make(dict(c,primary="a"))
+    p=Program(c)
+    if not c.get("neutral") or two_hands(p.scene) or p.scene["item"] in ("handoff","scrubber","palmbrush"):
+        raise ValueError("Need an independent single-hand action")
+    p.primary="b"
+    p.start(stowed())
+    for i,(name,grip) in enumerate(zip(original.names,original.grips)):
+        t,base,*pose=original.rows[i+1]
+        target=np.array(pose[:6])
+        if name in ("Stand by","Approach","Park","Unfold","Set height"):
+            target[1]*=-1.
+        p.add(name,round(t-original.rows[i][0],5),{"b":target},grip.replace("a","b"),base)
+    return p.finish()
+
+
 def make(c):
+    if c.get("primary")=="b":
+        return second_arm(c)
     d=command_scene(c)
     k=d["item"]
     poses=targets(d)
@@ -369,7 +408,8 @@ def make(c):
         p.add("Transfer",2.27,section(2),closed)
         if k in ("scrubber","palmbrush"):
             p.add("Press",1.6,{"a":moved(touch,z=-.0006)},closed)
-            p.add("Wipe",1.57,{"a":moved(touch,x=.109,z=-.0006)},closed)
+            stroke=-.109 if d.get("fit") and touch[0]>.56 else .109
+            p.add("Wipe",1.57,{"a":moved(touch,x=stroke,z=-.0006)},closed)
             p.add("Wipe",1.57,{"a":moved(touch,z=-.0006)},closed)
         p.add("Place",1.55,section(3),closed)
     p.add("Release",1.25)
@@ -380,7 +420,8 @@ def make(c):
     elif k=="shelf":
         end={"a":moved(poses[3][1],x=-.107)}
     else:
-        end={t:moved(poses[4*i+3][1],z=.095) for i,t in enumerate(closed)}
+        retreat=.068 if d.get("fit") else .095
+        end={t:moved(poses[4*i+3][1],z=retreat) for i,t in enumerate(closed)}
     # The cupboard hinge leaves the wrist near its yaw limit. Supply the
     # X retreat with rolling base travel, preserving the same world path.
     off=.072 if k=="cupboard" else 0.

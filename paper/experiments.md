@@ -9608,3 +9608,31 @@ at least 7 mm predicted gap, then clearance capped at 12 mm penalized by
 0.9 mm per 100 mm travel, then reach and arm A. Skip infeasible paths.
 Do not inspect simulated trials in selection. The width is an assumption
 to measure before fabrication. No motor, body or control tuning.
+
+## G4a · Reroute the same robot in the same rooms
+
+The G2c pilot lost the shelf, drawer, cupboard and block to observed
+obstacles. Keep the outboard columns, lower counterweight return,
+92 mm empty stow, spring drive, actuator limits and monitoring.
+Repeat the 15 nominal actions in M and E with planning. Pair the
+60 M pilot requests of seed 610420 with and without planning on
+this one robot, including every previous failure. Isolate the effect
+of the return from G2c on the no-planning arm. These are development
+regressions. No new generalization claim.
+
+Try the original approach, alternative single arms for free objects
+and doors, then compatible sidewall grips, a pull stroke on deep
+counters, and a grasp offset on small blocks. Reduce vertical travel
+near the lift limit. Allow a 17 mm displacement within the unchanged
+25 mm placement tolerance for an obstructed block. Try original,
+closer and two more distant parking stops without moving the room.
+For each feasible program use a separate planning model with 4 mm
+static-obstacle margins, ideal seated jaw widths, ideal furniture
+opening and stage endpoints plus at most 75 ms between samples.
+Use the first clear sample set, otherwise the least intrusive feasible
+one. Record all tested paths. Free payload motion during carry,
+finger compression, tire drift and execution errors are absent from
+this screen. Never substitute it for full dynamics. Keep every event
+threshold, actual support, grip, destination and control score fixed.
+Report paired gains, losses, timing, execution starts and distinct
+new failure modes. Only a later disjoint series can test transfer.

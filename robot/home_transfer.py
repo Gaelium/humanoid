@@ -36,6 +36,11 @@ def commands(c):
     settings.update(neutral=True,dt=c.get("dt",.00025),swing=c.get("swing",False))
     if "design" in c:
         settings.update(design=c["design"])
+    if c.get("low_return"):
+        settings["low_return"]=True
+    if c.get("routes"):
+        from .home_routes import choose
+        return choose(settings,room,faults)
     opts=domain.offsets(room) if c["repark"] else (0.,)
     log=[]
     for move in opts:
@@ -64,7 +69,10 @@ def solve(c,row,capture=None):
         small={k:m[k] for k in KEEP if k in m}
         if "jaw_drive" in m:
             small["jaw_mm_s"]=max(q["slider_mm_s"] for q in m["jaw_drive"].values())
-        if "housing" in m:
+        if m.get("housing") and c.get("summary"):
+            key=min(m["housing"],key=lambda k:m["housing"][k]["mm"])
+            small["worst_housing"]=dict(pair=key,**m["housing"][key])
+        elif "housing" in m:
             small["housing"]=m["housing"]
         # Keep one sample before and after each first event. The exact
         # command law, initial conditions and end state remain replayable.
