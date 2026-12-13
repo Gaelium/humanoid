@@ -71,9 +71,12 @@ class WristClock(unittest.TestCase):
             self.assertEqual(len(checks["wrist_pwm"]["axes"]),6)
 
     def test_gate_and_clock_skip(self):
+        from robot.wrist_drive import DemandWindow
         c=apply(controls()[0],2)
         _,s,m,v,b=setup(c)
         s.wrist_target[0]+=1.
+        s.wrist_target[b.names.index("apitch")]+=1.
+        film=DemandWindow(b,"apitch")
         b.drive.update(0)
         self.assertEqual(v.ctrl[b.ids[0]],ALLOW)
         for _ in range(4):
@@ -82,5 +85,12 @@ class WristClock(unittest.TestCase):
         mon=SimpleNamespace(events={})
         b.finish({},mon)
         self.assertIn("wrist_voltage",mon.events)
+        window=film.read()
+        self.assertGreater(window["request_pct"],79.)
+        self.assertEqual(window["held_pct"],79.)
+        self.assertEqual(window["clip_ms"],1.)
+        self.assertEqual(window["peak_s"],0.)
+        with self.assertRaises(ArithmeticError):
+            film.read()
         with self.assertRaises(ArithmeticError):
             b.sample()

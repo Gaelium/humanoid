@@ -165,6 +165,10 @@ def verify(media=False, tracked=False):
     if path.exists() and included(path):
         from scripts.loaded_views import validate
         validate(json.loads(path.read_text()),all_rows,media=media,batch="targetfilm")
+    path=root/"valvefilm.json"
+    if path.exists() and included(path):
+        from scripts.valve_views import validate
+        validate(json.loads(path.read_text()),all_rows,media=media)
     for name,count in [("pinchfilm",4),("edgefilm",6),("rackfilm",5),("barefilm",5),("placefilm",3),
                        ("spreadfilm",4),("stackfilm",5)]:
         path=root/(name+".json")

@@ -976,3 +976,10 @@ runs, with the time before the button push and motor demand
 visible. Mark the 0.79 ceiling and show the last valve release
 and placement. Label the rails, fitted motor and water proxy.
 Keep the original clipped simulation in the comparison.
+
+### F38f selection
+
+Case 158 uses the stepped hand and the fitted M1 shaft law.
+Show both complete washes. Use the same timeline across
+valve approach, labeled peaks by preceding frame interval,
+and report cap duration independently from the 20 fps video.

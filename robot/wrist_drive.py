@@ -157,3 +157,27 @@ class Drive:
             mean_sum_A=both.mean(),amp_seconds=np.sum(both)*self.dt,
             clipping_steps=int(excess.any(axis=1).sum()))
         return request
+
+
+class DemandWindow:
+    """Maximum absolute voltage request since the previous frame, including this solve."""
+    def __init__(self,wrist,key):
+        if wrist is None or not wrist.drive or not wrist.drive.quantized or key!="apitch":
+            raise ValueError("Expected observed quantized A pitch")
+        self.wrist=wrist
+        self.j=wrist.names.index(key)
+        self.start=0
+        self.clipped=0
+
+    def read(self):
+        end=self.wrist.n
+        if end<=self.start:
+            raise ArithmeticError("Repeated empty frame")
+        values=self.wrist.drive.data[:,self.start:end,self.j]
+        ask=np.abs(levels(values[1],PWM))
+        i=int(np.argmax(ask))
+        t=(self.start+i)*self.wrist.dt
+        self.clipped+=int(np.count_nonzero(ask>ALLOW+1.e-10))
+        self.start=end
+        return dict(request_pct=100*ask[i],held_pct=100*abs(values[0,i]),peak_s=t,
+                    clip_ms=self.wrist.dt*self.clipped*1000.)

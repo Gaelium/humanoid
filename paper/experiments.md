@@ -5255,3 +5255,17 @@ effects on release. Retain every prior event. Check the
 order of valve and plate movements before accepting this
 as a feasible command change rather than increased drive
 capacity.
+
+#### F38f recordings · 2026-12-13 UTC
+
+Capture case 158, M1, stepped, known-state at the original
+and selected 4 kHz command. This is the candidate finger on
+the first failed valve condition. Each clip covers the full
+wash. Report maximum absolute quantized A pitch request since
+the preceding frame, actual held duty at that peak, cumulative
+clip time and button travel or slip. Check peak value, sample
+time and last accumulated clip time against the original
+records. Require every original metric, event, intervention,
+asset digest and result to match. CPU 4.1.0 with offscreen
+NVIDIA rendering and frame guards, two workers maximum.
+Retain any failed takes.

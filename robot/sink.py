@@ -406,6 +406,10 @@ def motion(c,row,capture,b,m,v,xml,path,when):
     from .wrist_load import on_path
     steps=round(path.duration/b.dt)
     wrist=on_path(servo,c,steps,lambda t:phase(t,when))
+    voltage=None
+    if capture and c.get("voltage_view"):
+        from .wrist_drive import DemandWindow
+        voltage=DemandWindow(wrist,c["voltage_view"])
     for i in range(steps):
         t=i*b.dt
         if t+1e-7>=servo.next:
@@ -592,6 +596,12 @@ def motion(c,row,capture,b,m,v,xml,path,when):
                               brush_max=max(np.max(peaks),np.max(fast)))
                 labels=[("Peak rail","brush_max","N",15),("Peak slide","slider","mm/s",40),
                         ("Plate drift","slip","mm",10),labels[-1]]
+            if voltage is not None:
+                values.update(voltage.read())
+                labels=[("A pitch request","request_pct","%",79),("Applied at peak","held_pct","%",79),
+                        ("Clipped total","clip_ms","ms",0),("Plate drift","slip","mm",10)]
+                if control:
+                    labels[-1]=("Valve travel","valve_mm","mm",None)
             capture.frame(m,v,t,values,cams,labels,stage.capitalize())
             frame+=1
     if corridor:

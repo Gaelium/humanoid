@@ -162,7 +162,7 @@ bash scripts/gpu-run.sh replay barefeed-0001-1df2e750
 python -m scripts.free_report
 ```
 
-### Monitored graphics with classic CPU physics
+### Monitored graphics with CPU rigid physics
 
 After both environments are installed, use
 `bash scripts/egl-run.sh targetfilm --workers 2` with GPU
@@ -174,10 +174,17 @@ pure Python NVML binding from the GPU lock. It checks the
 renderer string and process graphics allocation and uses the
 project's thermal and memory limits at frame boundaries.
 Require one visible NVIDIA board, one or two workers and
-a classic CPU batch with capture. Board metrics include
+a CPU rigid batch with capture. Board metrics include
 other clients such as simultaneous Warp cloth evaluation.
 A graphics allocation does not establish CUDA physics.
 The graphics record includes the active render revision.
 Solver, assets and inputs still use the batch snapshot.
 Omit `--nvidia` with `python -m robot.run batch … --capture`
 for software EGL on a host without NVIDIA access.
+
+For a registered `cpu_rigid` batch using MuJoCo 4.1.0 use
+`bash scripts/egl-run.sh --isolated valvefilm --workers 2`.
+This selects the isolated interpreter and retains the GPU
+guards. For CPU fallback run `source scripts/gpu-env.sh`
+then `"$GPU_PYTHON" -m robot.run batch valvefilm --workers 2 --capture`.
+The original film index validates monitored graphics.

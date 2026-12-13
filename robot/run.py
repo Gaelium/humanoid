@@ -161,10 +161,10 @@ def batch(args):
     settings = json.loads((ROOT/"scenes"/(name+".json")).read_text())
     accelerated = settings.get("runtime") == "accelerated"
     graphics=getattr(args,"nvidia",False)
-    if graphics and (accelerated or not args.capture or args.workers>2):
-        raise ValueError("NVIDIA EGL requires classic capture with one or two workers")
     cases = expand(settings)
     isolated_cpu=cpu_rigid(settings,cases)
+    if graphics and ((accelerated and not isolated_cpu) or not args.capture or args.workers>2):
+        raise ValueError("NVIDIA EGL requires CPU rigid capture with one or two workers")
     if accelerated and not isolated_cpu and args.workers != 1:
         raise ValueError("One device process per batch. Specify parallel worlds in the scene.")
     work = ROOT/".local"
@@ -301,7 +301,7 @@ if __name__ == "__main__":
     p.add_argument("--workers", type=int, default=1, choices=range(1, 33))
     p.add_argument("--capture", action="store_true")
     p.add_argument("--verbose", action="store_true")
-    p.add_argument("--nvidia",action="store_true",help="Monitor NVIDIA EGL for classic CPU captures")
+    p.add_argument("--nvidia",action="store_true",help="Monitor NVIDIA EGL for CPU rigid captures")
     p.set_defaults(handle=batch)
     p = sub.add_parser("replay")
     p.add_argument("id")
