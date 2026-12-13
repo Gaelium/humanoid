@@ -8063,3 +8063,25 @@ height, projection and face failures even with alignment.
 Prioritize a pair with the lowest worst median mismatch,
 breaking ties by smaller wrist change. Run a numerical
 and contact sensitivity check before broader transfer.
+
+### F42c · 2026-12-13 UTC · separate command timing and spring response
+
+The 21 F36r starts keep all earlier control events. Both
+powered controls change their sampled digests across source
+revisions. A successful edge lift on Early also changes
+the actuator bus. Resolve both issues before attribution.
+
+For one frozen revision repeat all three 36 mm F36i
+half folds. Add the passive F36r instrument to each on
+that same revision. Require identical initial assets,
+state digest, events and all pre-existing metrics before
+using it to diagnose the difference. In the powered cases
+form the full set of M1 and M6, 15 and 18 mm/s closing,
+Early and Staged, with the original local clock and
+the serialized three-bus jaw clock. This totals twenty
+starts counting shared controls once. Compare final
+height at the hold, first contact, paired contact time,
+peak aperture speed, interference and signed hem errors.
+Use F36r's original and stricter outcomes. Do not pool
+springs or clocks. Preserve the earlier source drift and
+check exact-source replays separately.

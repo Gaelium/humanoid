@@ -1988,3 +1988,8 @@ Pair the original release with the closest two-drive
 case. Include side views, final ordering, mesh size,
 residual height and the narrower 44 mm contact strip.
 Keep the stricter transfer target on screen.
+
+For F42c put both timings on the same time axis. Show
+the fold with spring and clock labels visible at all
+times. Check the recorded state equality with and
+without logging before using a rate contrast.
