@@ -1472,3 +1472,18 @@ mast strike on four previously passing horizontal tasks.
   comparisons and nine exact re-executions. [Plot](figures/entry.svg),
   [all rows](entry.csv), [recordings](endfilm.json). Both initial
   contact and transfer of weight can exclude a nominal placement.
+
+- [G3a · Local textile refinement](micro.md) pairs motion and load
+  at 4, 2 and 1 mm. [Device and mesh table](micro.csv) and
+  [matched differences](figures/micro.svg). Guided hands and two
+  idealized starts. The jaw load still depends on resolution.
+- [G6 · Whole-machine demonstration](twin.md) covers access, closure
+  and command transfer, including [every development request](twin.csv),
+  [paired chart](figures/twin.svg), [continuous kitchen states](kitchen_actions.csv),
+  [21 uncut originals](twinfilm.json) and the [short edit](twin_cut.json).
+  All use the outboard frame and both R2 ends. Originals and exports
+  stay on the laptop.
+
+- [G6f · Free implements](wipe.md) compares the original work gate
+  to [full-rate forces](wipe.csv) and [pad sensitivity](figures/wipe.svg).
+  The [scale protocol](../hardware/dry-pad.md) has no physical data yet.

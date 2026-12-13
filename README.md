@@ -10,15 +10,19 @@ See the [household roadmap](design/roadmap.md), [requirements](design/coverage.m
 [measurement sheet](design/measurements.md), [research outline](paper/outline.md),
 [evidence index](evidence/index.md) and [storyboard](video/storyboard.md).
 
-**Whole-machine benchmark.** The [first 15 rigid actions](evidence/home.md)
-include 11 nominal passes with delayed encoders. In one 53.54 s
-simulation the robot opens a drawer, retrieves a loose block with its
-other hand and reorients a cup. The plate, bowl, spoon and rectangular
-sponge remain failures. The [stage chart](evidence/figures/home.svg)
-shows each outcome. These are development scenes with known targets.
+**Whole-machine benchmark.** The [current robot](evidence/twin.md)
+passes 14 of 15 nominal actions and 49 of 60 varied starts with
+known poses in each control mode. The [paired figure](evidence/figures/twin.svg)
+shows the misses and the changes since the [first kitchen trials](evidence/home.md).
+One 62.86 s execution opens a drawer, removes a loose block with the
+other hand and turns a cup continuously. Separate trials include
+a plate striking clutter and the free sponge losing work contact.
+See the [originals](evidence/twinfilm.json) and [edit list](evidence/twin_cut.json).
+Media stay local. After setup run `python -m robot.run replay twintray-0002-471482f0`
+for the kitchen and `python -m robot.run replay twinrooms-0015-b6b149db`
+for the plate. These are known-scene development tests.
 The [generalization plan](design/household.md) separates unfamiliar
-items, environments and their combination. To replay the uninterrupted
-kitchen case after setup, run `python -m robot.run replay traytip-0002-ebe9bd5d`.
+items, environments, their combination and perception.
 
 **Current hand** — A [two-stage elastic coupling](design/transmission.md)
 links the motor and paired slides. The 155 mm hand retains
@@ -34,7 +38,11 @@ can exceed the deflection at the drive. The [seat test](hardware/seat.md)
 covers two removable ends with matching [force bounds](evidence/seated.md).
 The [hand comparison](hardware/hand-cost.md)
 exceeds target by at least $193.06. With the [provisional optical readout](hardware/readout.md)
-the lowest scenario reaches $2,736.10, $236.10 over target.
+the lowest scenario reaches $2,736.10. The [outboard frame](hardware/access.md)
+adds $29.91 for an estimated $2,766.01, $266.01 above target.
+The [passive hand pair](hardware/surface.md) is a separate $22.02 bench option.
+The [1 mm local textile study](evidence/micro.md) finds load sensitivity
+even when held height agrees.
 Sensor performance, durability and real tool compatibility remain open.
 
 ## Local setup

@@ -38,3 +38,8 @@ has a local worksheet for actual moving mass, signed
 inclines, fiducial times and positions, with explicit
 uncertainty and interrupted releases. No measurements
 have been supplied. Keep all private observations local.
+
+[First free-implement check](../hardware/dry-pad.md) gives load steps,
+repeatability and rejection criteria for dry sponge and palm brush.
+The [paired trials](../evidence/wipe.md) reverse the sponge work decision
+with the same hand command. Measure before optimizing the wrist.

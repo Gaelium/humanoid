@@ -162,3 +162,25 @@ Separate housing interference, palm depth, aperture and under-load
 errors. A good endpoint after a heavy contact does not qualify a plate.
 Select routes before the untouched starts. Keep the straight-handle
 grasp for the benchmark. Preserve the original scoop as a bench control.
+
+### Review after the continuous G6 kitchen run
+
+Keep the provisional outboard machine and same short tips for an
+untouched transfer test. The [current motions](../evidence/twin.md)
+gain 15/60 on earlier development starts with no additional hardware.
+Four spoon successes depend on sub-millimeter clearance. A control
+failure and a wrist clash can look identical in a task score. Keep
+commandability, predicted overlap, executed contact, support loads,
+end pose and sensing separate.
+
+1. Freeze article and room changes independently. Measure reach at
+   height, door clearance, lateral work around clutter, stops and
+   transfer across homes. Compare unseen cases with new familiar draws.
+2. Add local object sensing and disturbance recovery on the complete
+   machine. Include the cost of abstaining. Keep a reference replay.
+3. Compare the lack of reliable top-layer acquisition to the coupled
+   textile model and unpowered bench protocol. Require ordinary surfaces.
+4. At the next review use failed actions to choose between more workspace,
+   alternate base pose, different hands, moving clutter or feedback.
+   Retain earlier dish, vacuum, dry mop and cloth cycles as regressions.
+   Never infer end-to-end chore success from a single manipulation.

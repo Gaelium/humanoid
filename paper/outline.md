@@ -1521,3 +1521,25 @@ additional 10 N exclusion. Compare staged descent to the force loop
 using the last indicated unloading error and independent peaks. Count
 time refinements as numerical checks. Discuss the 200 Hz peak limit,
 four infeasible dish references and lack of physical validation.
+
+### Transfer of the common robot
+
+Present the [paired G6 data](../evidence/twin.md) by task and cell.
+Separate out-of-range programs, deliberately simulated interference
+and clearance-limited successes. Include unchanged score and changed
+failure mode on handoff. Report the kitchen boundary hashes, full
+duration and controller and time-step controls. None are independent
+replicates. Distinguish nominal, reused development and unseen starts.
+Discuss the free sponge model as a possible alternative explanation
+for apparent wrist-control failure.
+
+For [local refinement](../evidence/micro.md) report motion, force and
+time change separately. Resolution sufficient to preserve a threshold
+decision may be inadequate for drive sizing or damage estimates.
+Use the same-clock edge pair and the two-layer check. Defer transfer
+claims until reciprocal contact and measured textiles agree.
+
+Include [G6f](../evidence/wipe.md) as an example of model sensitivity.
+Two rates agree in all 40 decisions. Dry compliance reverses all ten
+sponge misses at unchanged press. Neither a new controller nor a better
+grip has been demonstrated by changing the simulated tool.

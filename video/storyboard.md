@@ -2528,3 +2528,18 @@ appears. In G3c include both exchange periods on the score panel.
 For G6f, pair the same free sponge wipe with the handled brush.
 Show travel inside the force window at 200 Hz and 4 kHz, peak
 and contact loss. Label dry spring assumptions and preserve failures.
+
+The G6 cut starts with the entire drawer–block–cup run. Keep the
+source clock and camera layouts. Contrast thin handle purchase,
+two-hand dish turning with and without clutter, carton exchange,
+sink and rack recovery, sponge and brush. Retain the failed runs
+at full length in the [source index](../evidence/twinfilm.json).
+The [timeline](../evidence/twin_cut.json) marks exact frame ranges.
+Use the [cloth comparison](../evidence/figures/micro.svg) as a
+methods insert. Two different meshes can lift almost equally high
+while predicting different hand loads.
+
+The [G6f figure](../evidence/figures/wipe.svg) goes after the rigid
+sponge and brush shots. Show 4 kHz pressure loss and the reversal
+under assumed compliance. Point out the missed return in the changed
+room. Neither of the simulated tool models establishes soil removal.

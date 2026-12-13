@@ -2548,3 +2548,38 @@ Storage actual and peak 12.782 GB, projected 15.191. Normal and soft
 room 67.218 and 87.218 GB, free 302.315. .local 11.665, evidence
 0.458, .venv 0.456 and Git 0.163 GB. No cleanup. Allow 0.054 GB for
 120 rigid attempts, 2.051 GB for a GPU run and keep exports local.
+
+## 2026-12-13 UTC · G6 integrated demonstration and G3a cloth check
+
+[One complete robot](evidence/twin.md), outboard lifts, low returns,
+remote wrists and two R2 ends. The provisional cost is $2,766.01
+including $29.91 for the wider posts. It passes 14/15 nominal
+requests and 49/60 on the reused development starts in each of M
+and E. Gains of 15 over the previous 34 leave two infeasible high
+shelves, three modeled overlaps, four missed rigid wipes, a handoff
+regression and one brush return miss. No autonomous credit. Four
+continuous kitchen repeats passed with matching state boundaries.
+Replay `twintray-0002-471482f0`, `twinrooms-0015-b6b149db` for
+clutter and `wipeload-0001-6a505cc8` for [pad compliance](evidence/wipe.md).
+All 21 originals match their motion records. Decoded 10,568 frames.
+Verified the 174.35 s local edit `.local/twin.mp4` and earlier G1
+cut against the source digests. Host interruptions are retained.
+
+The [same wipe](evidence/wipe.md) goes from 0/10 to 10/10 with
+an assumed compliant sponge at the same press. Keep the rigid failure
+and [measure the pad](hardware/dry-pad.md) before redesigning a wrist.
+The [local 1 mm textile study](evidence/micro.md) preserves edge lift
+but changes peak load by 11.2% versus 2 mm at the same clock. All six
+guided CUDA trials ran. Complete-body coupling and coarse CPU flex
+continue, as do earlier drive and rack comparisons. No physical
+validation, purchases, global installation or powered hardware use.
+Native 515 and isolated 41 checks passed. The faster native command
+`python -m scripts.check_cpu --workers 5` uses normal test discovery.
+
+Next freeze 25 starts per rigid action and cell on previously unused
+seeds. Score both modes, with sensing, safety refusal and recovery
+evaluated separately. Avoid tuning to the held-out outcomes.
+Actual and peak 13.068 GB, projected 15.271. Normal and soft room
+66.932 and 86.932 GB. Free 302.288 GB. .local 11.940, evidence
+0.465, .venv 0.456 and Git 0.167 GB. No cleanup. Allow 0.068 GB
+per 600-start rigid block and 2.051 GB for each accelerated study.

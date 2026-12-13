@@ -68,7 +68,11 @@ def footer(item):
 
 
 def verify(result,media=False):
-    files,spec=edit()
+    check(result,media,edit)
+
+
+def check(result,media,recipe):
+    files,spec=recipe()
     assert result==dict(spec,sha256=result["sha256"])
     if not media:
         return
@@ -82,21 +86,25 @@ def verify(result,media=False):
 
 
 def build():
-    files,edl=edit()
-    if INDEX.exists():
+    render(edit,INDEX,INTRO,OUTRO)
+
+
+def render(recipe,index,intro,outro):
+    files,edl=recipe()
+    if index.exists():
         raise FileExistsError("Published cut already exists. Preserve the source digests.")
-    dest=ROOT/OUT
+    dest=ROOT/edl["file"]
     if dest.exists():
         raise FileExistsError(dest)
     tmp=dest.with_suffix(".render.mp4")
     blank=Image.new("RGB",(SIZE[0],96),NAVY).tobytes()
     i=0
     reserve=Budget()
-    with reserve.reserve(175000000,"optional") as check:
+    with reserve.reserve(175000000,"optional") as still_allowed:
         with closing(ff.write_frames(str(tmp),DIMS,fps=FPS,quality=None,codec="libx264",
                      output_params=["-crf","18","-threads","3","-movflags","+faststart"])) as enc:
             enc.send(None)
-            first=card(*INTRO).tobytes()+blank
+            first=card(*intro).tobytes()+blank
             for _ in range(edl["opening"]*FPS):
                 enc.send(first)
                 i+=1
@@ -113,16 +121,16 @@ def build():
                         if j>=item["in_frame"]:
                             enc.send(raw+band)
                             i+=1
-                check()
-            last=card(*OUTRO).tobytes()+blank
+                still_allowed()
+            last=card(*outro).tobytes()+blank
             for _ in range(edl["closing"]*FPS):
                 enc.send(last)
                 i+=1
         assert i==edl["frames"]
         tmp.replace(dest)
         result=dict(edl,sha256=hash_file(dest))
-        verify(result,True)
-        atomic(INDEX,json.dumps(result,indent=2,sort_keys=True)+"\n")
+        check(result,True,recipe)
+        atomic(index,json.dumps(result,indent=2,sort_keys=True)+"\n")
         print(i,"frames,",i/FPS,"s,",dest.stat().st_size,"bytes")
 
 

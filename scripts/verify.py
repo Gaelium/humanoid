@@ -323,6 +323,27 @@ def verify(media=False, tracked=False):
         with path.open() as f:
             assert list(csv.DictReader(f))==[{k:str(v) if v is not None else "" for k,v in r.items()}
                                             for r in expected],name
+    if (root/"wipe.csv").exists() and included(root/"wipe.csv"):
+        from scripts import wipe_report
+        panels=completed(wipe_report.INPUTS)
+        rows=wipe_report.results(panels)
+        check_table("wipe",rows)
+        assert (root/"wipe.md").read_text()==wipe_report.report(panels,rows)
+    if (root/"twin.csv").exists() and included(root/"twin.csv"):
+        from scripts import twin_report,twin_cut
+        panels=completed(twin_report.INPUTS)
+        tables=twin_report.results(panels)
+        for name,rows in zip(twin_report.TABLES,tables,strict=True):
+            check_table(name,rows)
+        assert (root/"twin.md").read_text()==twin_report.report(panels,*tables)
+        assert included(root/"twinfilm.json") and included(root/"twin_cut.json")
+        twin_cut.verify(json.loads((root/"twin_cut.json").read_text()),media)
+    if (root/"micro.csv").exists() and included(root/"micro.csv"):
+        from scripts import micro_report
+        panels=completed(micro_report.INPUTS)
+        rows=micro_report.results(panels)
+        check_table("micro",rows)
+        assert (root/"micro.md").read_text()==micro_report.report(panels,rows)
     if (root/"entry.csv").exists() and included(root/"entry.csv"):
         from scripts import entry_report
         panels=completed(entry_report.INPUTS)

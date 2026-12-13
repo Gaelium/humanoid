@@ -1089,3 +1089,21 @@ while the plate passes only in M. A mixed R2/R8 installation failed
 to relieve the original seating problem. Keep both symmetric ends
 as controls. The [evidence](../evidence/entry.md) supports changing
 the grasp pose and standoff before the next material study.
+
+## Current whole-machine compromise
+
+Keep R2 on both sides for the next common start. With the assembled
+carrier envelope, grip offset, shallow contact and bounded closure
+effort, [14/15 nominal actions](../evidence/twin.md) pass in both
+modes. The spoon nose runs within 0.4 mm of the table. The estimated
+plate force leaves 0.63 N to the support screen in E. Either margin
+could disappear on the first physical fit. The [manual trials](../hardware/surface.md)
+can reject the design before a powered wrist build. Keep R8, the
+compliant variants and the roller as comparators. A quick coupling
+is still a mass, access and cost risk.
+
+A [local 1 mm study](../evidence/micro.md) found 11% change in edge
+peak force with only 0.05 mm change in held height at the same clock.
+Do not choose a transition radius, contact pressure or actuator size
+from the apparent mesh agreement in transport. Check the complete
+robot with reciprocal textile forces and a physical coupon.

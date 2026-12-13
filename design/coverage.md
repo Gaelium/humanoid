@@ -727,3 +727,20 @@ task on the same seed cannot measure generalization.
 The [rim and handle report](../evidence/entry.md) separates the full
 motion score from the load exclusion. Empty floor, shelf, table and
 sink contacts cannot establish wet performance or physical safety.
+
+## G6 demonstration gates
+
+| Requirement | Observed on the current platform | Remaining qualification |
+|---|---|---|
+| Continuous operation | A opens, B removes a block, A turns a cup without reset at 4 and 8 kHz in both modes | Other layouts, object motion, recovery and carried tool changes |
+| Same architecture across ordinary rigid actions | 14/15 nominal, 49/60 varied M and E with earlier load screen applied where instrumented | Holdouts, safe refusal, perception and time to recovery |
+| Two-hand access and exchange | Rim placement under load screen, cooperative bin and handoff on 3 of 4 varied handoffs | Canister, handoff slip, bin reach margin down to 0.55 mm |
+| Restricted workspaces | Two shelf refusals and a failed extraction in a changed rack | Shelf height, rear and vertical clearance, base heading, bidirectional transfer |
+| Cleaning | Brush passes nominally and in three variations. Rigid sponge fails both modes | Implement return, force rate, surface damage, wet cleaning |
+| Cloth discretization | 1 mm local edge and 2 mm stacked center, paired clock | Mobile reciprocal contact, measured load, true multilayer separation and fold |
+| Across homes | [Paired actions](../evidence/twin.md) and [numerical comparison](../evidence/micro.md) are development data | Fresh draws independent of controller tuning, separate M, E and observation scores |
+
+[G6f](../evidence/wipe.md) records 0/10 rigid, 10/10 assumed compliant
+at each depth, 8/10 brush after the return check. All 40 agree at
+both sampling rates. The material assumption controls the sponge
+decision. Retain the unmodified benchmark until the [passive check](../hardware/dry-pad.md).

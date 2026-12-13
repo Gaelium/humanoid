@@ -145,3 +145,16 @@ remaining plate load occurs before lift. Recheck acquisition separately.
 Four of eight shifted R2 dish requests could not even be commanded.
 Use the complete housing and the stowed approach when testing reach.
 The [results](../evidence/entry.md) retain every unsuccessful reset.
+
+### Current integrated reference
+
+[G6](../evidence/twin.md) retains the same platform with the 33.6 mm
+effective clearance to the drive, a vertical-first rack entry, staggered
+handoff withdrawal and dish effort estimated from known mass and friction.
+The canister overlap, shelf height and changed rack failures survive
+ideal sensing. A fourth group concerns force and contact continuity
+on a dry sponge. Measure material and sampled force before buying a
+different arm. The current base can advance to alternative stops. It
+still needs lateral repositioning, yaw, local mapping and approach
+selection in novel homes. The drawer sequence exercises successive
+manipulations in one world. All single-action starts reset independently.
