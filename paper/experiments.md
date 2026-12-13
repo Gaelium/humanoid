@@ -9774,3 +9774,24 @@ all nominal G5d pairs plus the two symmetric end choices on G5c's
 development rooms. Leave tip force, robot pose, timing, aperture at
 reset, object and pass thresholds unchanged. Continue to apply the
 10 N excess screen to candidate selection.
+
+### G5f · Set a fragile article down
+
+All twelve nominal shallow grasps passed the original score but
+pressed the support more than 10 N above the dish weight. Determine
+whether the same robot can place gently before considering new
+fingers. In `landseat` keep the G5e nominal objects, both symmetric
+ends and both modes. Stage a hover 8 mm high for 400 ms after
+approach, descend to 1.5 mm above the original target in 1.4 s
+and hold 880 ms. Cross with feedback off/on. Tare the combined
+vertical wrist signal in the last 250 ms of hover. Starting 500 ms
+before the end of descent, sample at 100 Hz with 0.21 N Gaussian
+noise and 0.1 N quantization. Use a 0.30 input weight, 3 N apparent
+unloading target and 0.4 mm/s per N gain, bounded to −1.8/+4 mm/s
+and −1.75/+2.5 mm. Fade correction over 600 ms as jaws open.
+Use support truth for scoring only. Preserve the 10 N diagnostic
+exclusion and all existing gates. Repeat the R2 feedback pair in
+both modes at half step (`landclock`) and on the same eight G5e
+varied M starts (`landrooms`). These are development comparisons.
+Measure peak and phase, duration of excess, slide and release.
+Neither a force limit for tableware nor a breakage model is known.

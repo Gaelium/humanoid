@@ -64,3 +64,26 @@ class Tilted(unittest.TestCase):
             old=witness(dict(c,shallow=False))
             self.assertGreater(old["arpad wall2"],3.5)
             self.assertEqual(witness(c),{})
+
+    def test_landing_uses_wrist(self):
+        from robot.landing import Landing
+        from scripts.landing_trials import placement
+        checks=[]
+        for c in expand(placement())[:2]:
+            z,p,i=transfer.commands(c)
+            law=Landing(z,p)
+            self.assertTrue(i["executed"])
+            for k in np.arange(law.begin,law.release+.6,.002):
+                w=2. if k<law.drop else -4.
+                poses=np.zeros((2,6))
+                law.apply(k,poses,[w,w])
+                self.assertAlmostEqual(poses[0,2],poses[1,2])
+                self.assertTrue(-.00175<=poses[0,2]<=.0025)
+            checks.append(law)
+        fixed,feedback=checks
+        self.assertEqual(fixed.zero,feedback.zero)
+        self.assertEqual(fixed.offset,0.)
+        self.assertGreater(feedback.offset,.002)
+        self.assertAlmostEqual(fixed.force,feedback.force)
+        self.assertAlmostEqual(feedback.force,12.,delta=.4)
+        self.assertEqual(len(feedback.log),28)

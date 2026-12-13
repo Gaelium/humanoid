@@ -429,7 +429,15 @@ def make(c):
             stroke=-.109 if d.get("fit") and touch[0]>.56 else .109
             p.add("Wipe",1.57,{"a":moved(touch,x=stroke,z=-.0006)},closed)
             p.add("Wipe",1.57,{"a":moved(touch,z=-.0006)},closed)
-        p.add("Place",1.55,section(3),closed)
+        if c.get("landing"):
+            pre={k:moved(v,z=.008) for k,v in section(3).items()}
+            near={k:moved(v,z=.0015) for k,v in section(3).items()}
+            p.add("Approach support",1.55,pre,closed)
+            p.add("Tare",.40,grip=closed)
+            p.add("Place",1.40,near,closed)
+            p.add("Land",.88,grip=closed)
+        else:
+            p.add("Place",1.55,section(3),closed)
     p.add("Release",1.25)
     if c.get("along"):
         from .rim_path import runway

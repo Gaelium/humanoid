@@ -2454,3 +2454,8 @@ that view with actual contact forces from the fully driven approach.
 Pair the previously blocked shoulder with the 10 mm insertion.
 If static overlap disappears but dynamic contact still displaces
 the article, keep both findings visible.
+
+For G5f keep placement through release and withdrawal in frame.
+Show wrist-derived offset and measured support excess separately.
+Use the full attempt for both staged and wrist examples. Flag any
+load exclusion even when the object remains exactly on target.

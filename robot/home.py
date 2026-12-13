@@ -277,12 +277,18 @@ def solve(c,row,capture=None):
     wrist=on_path(servo,c,steps,plan.phase)
     opened=plan.gap*.5
     pressure=Regulator(c,plan) if c.get("load_control") else None
+    landing=None
+    if c.get("landing"):
+        from .landing import Landing
+        landing=Landing(c,plan)
     for i in range(steps):
         t=i*dt
         if t+1e-7>=servo.next:
             phase,poses,x,vel,closed=plan.at(round(t,7))
             if pressure:
                 pressure.apply(t,phase,poses,mon.forces[0][2])
+            if landing:
+                landing.apply(t,poses,[a[2] for a in mon.forces])
             forces=tuple(-plan.effort if s in closed else None for s in "aabb")
             servo.drive(poses,x,vel,close=instruments.Jaws(opened,force=forces))
         guides.before()
@@ -306,6 +312,8 @@ def solve(c,row,capture=None):
     metrics.update(task.result(),final_sha256=state_hash(v))
     if task.audit is not None:
         metrics["support_audit"]=task.audit
+    if landing:
+        metrics["landing"]=dict(tare_N=np.mean(landing.zero),samples=landing.log)
     mon.events.update(task.failures)
     if getattr(servo,"stale",False):
         mon.flag("timeout",True)

@@ -50,6 +50,10 @@ def commands(c):
         settings["shallow"]=True
     if c.get("load_audit"):
         settings["load_audit"]=True
+    if c.get("landing"):
+        if not c.get("shallow") or c["landing"] not in ("staged","wrist"):
+            raise ValueError("Use a staged or feedback-assisted two-hand placement")
+        settings["landing"]=c["landing"]
     if c.get("short_end"):
         settings["short_end"]=c["short_end"]
     if c.get("low_return"):
@@ -83,6 +87,8 @@ def solve(c,row,capture=None):
     m=row["metrics"]
     if c.get("compact") and "drift_mm" in m:
         small={k:m[k] for k in KEEP if k in m}
+        if "landing" in m:
+            small["landing"]=m["landing"]
         if "support_audit" in m:
             small["support_audit"]=m["support_audit"]
         if "jaw_drive" in m:
