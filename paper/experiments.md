@@ -5638,3 +5638,55 @@ and a feasible mounting. Retain the previous spring and any
 failed transfers as controls. Plot drift and spring margin
 by task, and replay the worst change with its matched prior
 when the physics permits. These remain assisted starts.
+
+### F39a · 2026-12-13 UTC · spring and bearing package
+
+Translate the ideal F36k Middle profile into a proposed
+rotary coupling in the packed155 jaw. Compare the small-angle
+radius prediction with radii matched at exact 2.3 and 36 N
+input angles. Put one bidirectional spring channel above the
+shaft and one below. For each active direction one plunger
+works in each engaged channel. Keep a 10 mm pitch radius,
+bilateral spring stops, working clearance of 30 µm at the
+pitch radius after adjustment and a 1.545 mm equivalent
+secondary engagement. Model a round pin driving a flat
+translating follower, including sine displacement and cosine
+moment arm. For the loaded return also consider dry sliding
+of the pin on the follower. The torque arm at reversal must
+remain positive. This is a component calculation, without
+any evidence yet for print tolerance, backdriving or life.
+
+Use 4.60 mm nominal diameter springs from the manufacturer's
+[upper](https://www.leespring.com/sites/default/files/2021-02/compression-springs-lee-spring-us.pdf#page=128)
+and [lower](https://www.leespring.com/sites/default/files/2021-02/compression-springs-lee-spring-us.pdf#page=129)
+tables. Cross LCM055B 04, 05, 06 with LCM080B 01, 02, 03,
+both music wire and the 302 conversion, both radius methods.
+Round the radii to 0.05 mm. For each of 36 nominal layouts
+also check a tolerance set. Cross two rate signs on each
+channel (±10% assumed), ±0.05 mm radial locations, equivalent
+play 0.015 or 0.045 mm, secondary engagement 1.520 or 1.570
+mm and both signs of 0.10 assumed pin friction. This makes
+128 combinations per layout. Treat clearances as adjusted
+with the actual springs installed. Do not interpret the
+corners as a statistical yield or a bound on the interior.
+
+Keep force at the ideal F36k command extension within 20% at
+1.07 and 2.3 N, 10% at 20 and 31.5 N, with no 36 N overload
+on a 31.5 N command. Require 36 N at or before 2.90 mm. As
+exploratory design allowances, use at most 80% of catalog
+free-to-solid compression at 36 N and no coil contact at
+the modeled 3 mm stop. Screen a 4.9 mm channel, 3 mm pin,
+1 mm spring seat and 1.0 mm outer web inside a 25.4 mm
+swept radius in the 52 mm guide. Report maximum pin effort,
+residual radial force and overhung force on two 6 × 12 × 4 mm
+[MR126ZZ bearings](https://www.smbbearings.com/firebrick/ckeditor/plugins/upload/Uploads/Documents/bearingpdfs/MR126ZZ-miniature-bearing-6x12x4mm.pdf).
+Screen against half the cited static rating as an initial
+allowance. This omits rack imbalance and stress concentrations.
+Retain all misses. Among nominal passes prefer the most passing
+corners, then smaller worst fractional force error in that
+set of 128, then lower compression, then smaller radius.
+Use a provisional choice only for a packaging trial when
+any corner fails. Plot nominal response, tolerance extrema,
+stroke and relative rotation against the ideal target.
+Physical acceptance still requires the restrained passive
+test and a separate loaded mechanism.

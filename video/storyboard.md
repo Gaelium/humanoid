@@ -1130,3 +1130,12 @@ Overlay the unchanged pass and convergence counts. Follow
 with the two force bands in the spring plot and identify
 the 1.10–1.30 s CPU stop window. Keep the physical bench
 view marked missing.
+
+### F39a · inside the hand
+
+Cut from the force plot to a section normal to the output
+shaft. Mark the motor pin, sliding contacts and the gap before
+the second spring engages. Overlay the actual sine travel,
+moment arm and remaining distance to coil contact. Indicate
+the frame of the floating slide. Identify this as calculated
+geometry, with the restrained bench image still missing.
