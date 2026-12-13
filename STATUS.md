@@ -1491,3 +1491,33 @@ Normal room 70.063 GB and soft room 90.063 GB. Drive free
 0.186 GB, Git 0.045 GB. No cleanup. The next 27
 cartridge cases reserve 0.051 GB and the 48 stick trials
 0.052 GB. GPU work continues with 2.051 GB per batch.
+
+## F36h, F36j–m stop tests and F39g–h · 2026-12-13 UTC
+
+[Five verified cloth crossings](evidence/shoulder.md) at
+both the narrow strip and heel. All ten finer acquisitions
+pass, with changed timestep. Complete F36n at the same
+time resolution. Continue the registered inset, powered
+hand, lift and fillet tests. [The shared clock](evidence/seat.md)
+transfers Middle to CUDA in all 48 stop checks. Early
+passes 48 CPU checks. F39g rules out an earlier pickup
+using the existing drum. A [2.70 mm limit](evidence/cell.md)
+and revised calibration points restore four test loads,
+but 172 of 610 intermediate commands miss. Hold the
+mechanical choice pending direct sensing and load tests.
+
+F38j finished at 210/240 and 77/80 on the finer M subset.
+The finer misses are wet-dish slip cases 110, 111 and 134.
+Finish scoring the paired stick releases. Both F38l
+candidates exceed 1.60 mm on E 199. F38m adds 3 mm/s
+of opening speed with all original limits. Check response
+on the complete stick set before retaining any change.
+Reviewed three figures, verified driftfilm 1 at 80.50 s.
+No cleanup or equipment changes.
+
+23,824 indexed attempts. 293 CPU and 29 isolated tests
+passed. Actual and peak 9.946 GB, projected 12.049 GB.
+Normal room 70.054 GB and soft room 90.054 GB. Drive free
+305.418 GB. .local 9.232 GB, .venv 0.456 GB, evidence
+0.191 GB, Git 0.046 GB. Next 24 pressure cases reserve
+0.051 GB. F36n needs 2.051 GB for 30 GPU trials.

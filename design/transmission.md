@@ -245,3 +245,23 @@ is worth pursuing only if its precision and contamination
 risks survive a comparison with a simpler transmission.
 Measure position before and after the spring. A removable
 dry sleeve cannot substitute for sealing the drive.
+
+### F39g–h · advancing secondary engagement
+
+[Early 14 with wide calibration](../evidence/cell.md)
+retains 14.55 and 17.90 mm pins, changes secondary
+clearance to 2.133963 mm and stops at ±0.27 rad.
+Leave the F39f CAD at its original stops. Do not put
+a 2.134 mm gap into that drum with the old stop.
+The modeled worst compression would exceed available
+travel by 0.245 mm. With a shorter stop, peak modeled
+load before it can still reach 56.92 N per jaw. Need
+separate jam sensing and a force-limited load path.
+
+The ±25 µm budget is only justified at four static test
+loads, across both loading directions. A 2.7 N request
+can produce 4.22 N. A raw 100 µm displacement scale or a
+central magnet with a large angular error cannot certify
+intermediate loads. Investigate direct load measurement,
+off-axis rejection and failure detection on the same bench.
+Keep the drive interlocks and the grip force limit local.

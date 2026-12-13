@@ -536,3 +536,21 @@ sample's center remains outside the hand as the effective
 contact thickness compresses by more than a millimetre.
 Measure the loading and unloading curve of the actual tip
 with fabric at the edge before transferring those forces.
+
+### F36h, j, l and m · what the contact actually sees
+
+[Stepped tip](../evidence/shoulder.md) crossings are
+confirmed at both the ends of the strip and the sides
+of the heel. The changed pressure order loses one patch
+altogether. F36n separates spatial and time refinement.
+Keep both ends under scrutiny. Do not credit the ten
+fine successes as proof of acquisition or separation.
+
+The [seated load comparison](../evidence/seat.md) clears
+Middle at all 48 CUDA starts, while the original misses
+2.3 N regulation at all 18 settings on the GPU. Early
+passes the 48 CPU controls. The [physical error band](../evidence/cell.md)
+still excludes intermediate force control and the stop
+cannot prevent overload. Preserve the original spring in
+comparisons. Compare direct load measurement at the pads
+with the indirect path through motor travel.

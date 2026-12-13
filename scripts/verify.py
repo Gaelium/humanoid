@@ -275,6 +275,27 @@ def verify(media=False, tracked=False):
     if (root/"creep.csv").exists() and included(root/"creep.csv"):
         from scripts.creep_report import results,INPUTS
         check_table("creep",results(completed(INPUTS)))
+    if (root/"earlyfit.csv").exists() and included(root/"earlyfit.csv"):
+        from scripts.cell_report import results,report,INPUTS
+        data=completed(INPUTS)
+        geometry,knots=results(data)
+        check_table("earlyfit",geometry)
+        check_table("cellscale",knots)
+        assert (root/"cell.md").read_text()==report(data)
+    if (root/"seat.csv").exists() and included(root/"seat.csv"):
+        from scripts.seat_report import results,report,INPUTS
+        data=completed(INPUTS)
+        rows,pairs=results(data)
+        check_table("seat",rows)
+        check_table("seat_pairs",pairs)
+        assert (root/"seat.md").read_text()==report(data)
+    if (root/"shoulder.csv").exists() and included(root/"shoulder.csv"):
+        from scripts.shoulder_report import results,report,INPUTS
+        data=completed(INPUTS)
+        rows,tips=results(data)
+        check_table("shoulder",rows)
+        check_table("shoulder_tips",tips)
+        assert (root/"shoulder.md").read_text()==report(data)
     if (root/"region.csv").exists() and included(root/"region.csv"):
         from scripts.region_report import results,INPUTS
         energy,intervals,hits=results(completed(INPUTS))

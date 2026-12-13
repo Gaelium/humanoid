@@ -374,3 +374,11 @@ F35g records two more rejected simulation repeats in
 [the same edge spread](../evidence/region.md). Keep
 the velocity limit and hold physical release qualification
 for an independently checked contact law and measured drag.
+
+### F36 and F39 · development checks at the grip
+
+| Requirement | Evidence | Limitation |
+|---|---|---|
+| Lift one layer without a prepared point | [4, 7 and 10 of ten](../evidence/shoulder.md) across three settings | Five confirmed crossings on the original mesh. No robust lift claim |
+| Apply a light force and a working grip | [48/48 Middle CUDA and 48/48 Early CPU](../evidence/seat.md) | Simulated fixture, 2.3 and 20 N |
+| Fit the faster return | [2.70 mm travel stop and spaced references](../evidence/cell.md) | Four static loads pass. 172/610 intermediate requests outside band. Peak stop load exceeds 36 N |

@@ -959,3 +959,29 @@ traces reproduce edgework 0 and 1 through the same failed
 update. The reconstruction covers the states before rejection,
 starting after the first shear sample. No velocity or
 deformation claim outside that neighborhood.
+
+### F36h · ten matched stepped grips at three resolutions
+
+[First crossings and decisions](shoulder.md), [all starts](shoulder.csv),
+[sixty tip records](shoulder_tips.csv) and [analysis](../scripts/shoulder_report.py).
+Shoulder 0–9 repeat rackinset 24, 26, 32, 34, 36, 38, 44,
+46, 52 and 54. The next ten change sampling order and the
+final ten change mesh and clock. One interrupted attempt
+remains in the source. F36n is pending.
+
+### F36j, l and m · force at the stop
+
+[CPU–CUDA comparison](seat.md), [132 observations](seat.csv),
+[168 within-solver contrasts](seat_pairs.csv) and [analysis](../scripts/seat_report.py).
+Slotsgpu repeats slotscpu 0–35. Kneegear and earlystop
+each pair with the 48 selected Middle starts in kneeprobe
+and kneefine. Earlystop changes the spring on CPU.
+
+### F39g–h · shortening the mechanical stroke
+
+[Force envelopes](cell.md), [27 layouts](earlyfit.csv),
+[15 calibrations](cellscale.csv) and [analysis](../scripts/cell_report.py).
+Earlyfit 9 anchors hubcell 22 and hubcal 7. Earlyfit 14 and
+cellscale 7 pair the 2.70 mm stop with wider test spacing.
+The intermediate ramp misses remain even where individual
+gate results pass. No physical data or powered motion here.

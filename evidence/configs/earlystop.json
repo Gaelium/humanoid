@@ -1,0 +1,848 @@
+{
+  "batch": "earlystop",
+  "code_sha256": "5dddd9985c19e4ad1c55a8b3dca9ab4dcabdc2f1c14508aa5c8c8ad1ca558caf",
+  "environment": {
+    "lock": "07bb62f6399509f47c5cc4017c0b88ba29fd0ca89c6fbbd1b8933c1f3abf64fa",
+    "mujoco": "4.1.0",
+    "mujoco-core": "4.1.0",
+    "mujoco-warp": "4.1.0",
+    "newton": "1.9.0",
+    "numpy": "2.2.6",
+    "nvidia-ml-py": "13.620.70",
+    "platform": "x86_64",
+    "python": "3.12.16",
+    "scipy": "1.15.3",
+    "warp-lang": "1.20.1+cu12"
+  },
+  "grid_order": [],
+  "revision": "bb38cbd2502bb8729e080853afc77f1c67e236a0",
+  "schema": 3,
+  "settings": {
+    "cases": [
+      {
+        "dt": 0.000125,
+        "jaw_tags": "a",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 2.3,
+        "series": {
+          "force": 31.5,
+          "opening": 0.021,
+          "plant": "m1",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 16
+      },
+      {
+        "dt": 0.000125,
+        "jaw_tags": "a",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 2.3,
+        "series": {
+          "force": 31.5,
+          "opening": 0.021,
+          "plant": "m6",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 17
+      },
+      {
+        "dt": 0.000125,
+        "jaw_tags": "a",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 20.0,
+        "series": {
+          "force": 31.5,
+          "opening": 0.021,
+          "plant": "m1",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 18
+      },
+      {
+        "dt": 0.000125,
+        "jaw_tags": "a",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 20.0,
+        "series": {
+          "force": 31.5,
+          "opening": 0.021,
+          "plant": "m6",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 19
+      },
+      {
+        "dt": 0.000125,
+        "jaw_tags": "b",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 2.3,
+        "series": {
+          "force": 31.5,
+          "opening": 0.021,
+          "plant": "m1",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 28
+      },
+      {
+        "dt": 0.000125,
+        "jaw_tags": "b",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 2.3,
+        "series": {
+          "force": 31.5,
+          "opening": 0.021,
+          "plant": "m6",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 29
+      },
+      {
+        "dt": 0.000125,
+        "jaw_tags": "b",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 20.0,
+        "series": {
+          "force": 31.5,
+          "opening": 0.021,
+          "plant": "m1",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 30
+      },
+      {
+        "dt": 0.000125,
+        "jaw_tags": "b",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 20.0,
+        "series": {
+          "force": 31.5,
+          "opening": 0.021,
+          "plant": "m6",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 31
+      },
+      {
+        "dt": 2.0833333333333333e-05,
+        "jaw_tags": "a",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 2.3,
+        "series": {
+          "force": 31.5,
+          "opening": 0.021,
+          "plant": "m1",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 20
+      },
+      {
+        "dt": 2.0833333333333333e-05,
+        "jaw_tags": "a",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 2.3,
+        "series": {
+          "force": 31.5,
+          "opening": 0.021,
+          "plant": "m6",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 21
+      },
+      {
+        "dt": 2.0833333333333333e-05,
+        "jaw_tags": "a",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 20.0,
+        "series": {
+          "force": 31.5,
+          "opening": 0.021,
+          "plant": "m1",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 22
+      },
+      {
+        "dt": 2.0833333333333333e-05,
+        "jaw_tags": "a",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 20.0,
+        "series": {
+          "force": 31.5,
+          "opening": 0.021,
+          "plant": "m6",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 23
+      },
+      {
+        "dt": 2.0833333333333333e-05,
+        "jaw_tags": "b",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 2.3,
+        "series": {
+          "force": 31.5,
+          "opening": 0.021,
+          "plant": "m1",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 32
+      },
+      {
+        "dt": 2.0833333333333333e-05,
+        "jaw_tags": "b",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 2.3,
+        "series": {
+          "force": 31.5,
+          "opening": 0.021,
+          "plant": "m6",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 33
+      },
+      {
+        "dt": 2.0833333333333333e-05,
+        "jaw_tags": "b",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 20.0,
+        "series": {
+          "force": 31.5,
+          "opening": 0.021,
+          "plant": "m1",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 34
+      },
+      {
+        "dt": 2.0833333333333333e-05,
+        "jaw_tags": "b",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 20.0,
+        "series": {
+          "force": 31.5,
+          "opening": 0.021,
+          "plant": "m6",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 0,
+        "slot_case": 35
+      },
+      {
+        "dt": 2.0833333333333333e-05,
+        "jaw_tags": "a",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 2.3,
+        "series": {
+          "force": 31.5,
+          "opening": 0.021,
+          "plant": "m1",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": -25,
+        "slot_case": 20
+      },
+      {
+        "dt": 2.0833333333333333e-05,
+        "jaw_tags": "a",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 2.3,
+        "series": {
+          "force": 31.5,
+          "opening": 0.021,
+          "plant": "m6",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": -25,
+        "slot_case": 21
+      },
+      {
+        "dt": 2.0833333333333333e-05,
+        "jaw_tags": "a",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 20.0,
+        "series": {
+          "force": 31.5,
+          "opening": 0.021,
+          "plant": "m1",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": -25,
+        "slot_case": 22
+      },
+      {
+        "dt": 2.0833333333333333e-05,
+        "jaw_tags": "a",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 20.0,
+        "series": {
+          "force": 31.5,
+          "opening": 0.021,
+          "plant": "m6",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": -25,
+        "slot_case": 23
+      },
+      {
+        "dt": 2.0833333333333333e-05,
+        "jaw_tags": "b",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 2.3,
+        "series": {
+          "force": 31.5,
+          "opening": 0.021,
+          "plant": "m1",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": -25,
+        "slot_case": 32
+      },
+      {
+        "dt": 2.0833333333333333e-05,
+        "jaw_tags": "b",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 2.3,
+        "series": {
+          "force": 31.5,
+          "opening": 0.021,
+          "plant": "m6",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": -25,
+        "slot_case": 33
+      },
+      {
+        "dt": 2.0833333333333333e-05,
+        "jaw_tags": "b",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 20.0,
+        "series": {
+          "force": 31.5,
+          "opening": 0.021,
+          "plant": "m1",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": -25,
+        "slot_case": 34
+      },
+      {
+        "dt": 2.0833333333333333e-05,
+        "jaw_tags": "b",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 20.0,
+        "series": {
+          "force": 31.5,
+          "opening": 0.021,
+          "plant": "m6",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": -25,
+        "slot_case": 35
+      },
+      {
+        "dt": 2.0833333333333333e-05,
+        "jaw_tags": "a",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 2.3,
+        "series": {
+          "force": 31.5,
+          "opening": 0.021,
+          "plant": "m1",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 25,
+        "slot_case": 20
+      },
+      {
+        "dt": 2.0833333333333333e-05,
+        "jaw_tags": "a",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 2.3,
+        "series": {
+          "force": 31.5,
+          "opening": 0.021,
+          "plant": "m6",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 25,
+        "slot_case": 21
+      },
+      {
+        "dt": 2.0833333333333333e-05,
+        "jaw_tags": "a",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 20.0,
+        "series": {
+          "force": 31.5,
+          "opening": 0.021,
+          "plant": "m1",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 25,
+        "slot_case": 22
+      },
+      {
+        "dt": 2.0833333333333333e-05,
+        "jaw_tags": "a",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 20.0,
+        "series": {
+          "force": 31.5,
+          "opening": 0.021,
+          "plant": "m6",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 25,
+        "slot_case": 23
+      },
+      {
+        "dt": 2.0833333333333333e-05,
+        "jaw_tags": "b",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 2.3,
+        "series": {
+          "force": 31.5,
+          "opening": 0.021,
+          "plant": "m1",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 25,
+        "slot_case": 32
+      },
+      {
+        "dt": 2.0833333333333333e-05,
+        "jaw_tags": "b",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 2.3,
+        "series": {
+          "force": 31.5,
+          "opening": 0.021,
+          "plant": "m6",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 25,
+        "slot_case": 33
+      },
+      {
+        "dt": 2.0833333333333333e-05,
+        "jaw_tags": "b",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 20.0,
+        "series": {
+          "force": 31.5,
+          "opening": 0.021,
+          "plant": "m1",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 25,
+        "slot_case": 34
+      },
+      {
+        "dt": 2.0833333333333333e-05,
+        "jaw_tags": "b",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 20.0,
+        "series": {
+          "force": 31.5,
+          "opening": 0.021,
+          "plant": "m6",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 25,
+        "slot_case": 35
+      },
+      {
+        "dt": 2.0833333333333333e-05,
+        "jaw_tags": "a",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 2.3,
+        "series": {
+          "force": 31.5,
+          "opening": 0.021,
+          "plant": "m1",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": -50,
+        "slot_case": 20
+      },
+      {
+        "dt": 2.0833333333333333e-05,
+        "jaw_tags": "a",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 2.3,
+        "series": {
+          "force": 31.5,
+          "opening": 0.021,
+          "plant": "m6",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": -50,
+        "slot_case": 21
+      },
+      {
+        "dt": 2.0833333333333333e-05,
+        "jaw_tags": "a",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 20.0,
+        "series": {
+          "force": 31.5,
+          "opening": 0.021,
+          "plant": "m1",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": -50,
+        "slot_case": 22
+      },
+      {
+        "dt": 2.0833333333333333e-05,
+        "jaw_tags": "a",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 20.0,
+        "series": {
+          "force": 31.5,
+          "opening": 0.021,
+          "plant": "m6",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": -50,
+        "slot_case": 23
+      },
+      {
+        "dt": 2.0833333333333333e-05,
+        "jaw_tags": "b",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 2.3,
+        "series": {
+          "force": 31.5,
+          "opening": 0.021,
+          "plant": "m1",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": -50,
+        "slot_case": 32
+      },
+      {
+        "dt": 2.0833333333333333e-05,
+        "jaw_tags": "b",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 2.3,
+        "series": {
+          "force": 31.5,
+          "opening": 0.021,
+          "plant": "m6",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": -50,
+        "slot_case": 33
+      },
+      {
+        "dt": 2.0833333333333333e-05,
+        "jaw_tags": "b",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 20.0,
+        "series": {
+          "force": 31.5,
+          "opening": 0.021,
+          "plant": "m1",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": -50,
+        "slot_case": 34
+      },
+      {
+        "dt": 2.0833333333333333e-05,
+        "jaw_tags": "b",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 20.0,
+        "series": {
+          "force": 31.5,
+          "opening": 0.021,
+          "plant": "m6",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": -50,
+        "slot_case": 35
+      },
+      {
+        "dt": 2.0833333333333333e-05,
+        "jaw_tags": "a",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 2.3,
+        "series": {
+          "force": 31.5,
+          "opening": 0.021,
+          "plant": "m1",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 50,
+        "slot_case": 20
+      },
+      {
+        "dt": 2.0833333333333333e-05,
+        "jaw_tags": "a",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 2.3,
+        "series": {
+          "force": 31.5,
+          "opening": 0.021,
+          "plant": "m6",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 50,
+        "slot_case": 21
+      },
+      {
+        "dt": 2.0833333333333333e-05,
+        "jaw_tags": "a",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 20.0,
+        "series": {
+          "force": 31.5,
+          "opening": 0.021,
+          "plant": "m1",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 50,
+        "slot_case": 22
+      },
+      {
+        "dt": 2.0833333333333333e-05,
+        "jaw_tags": "a",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 20.0,
+        "series": {
+          "force": 31.5,
+          "opening": 0.021,
+          "plant": "m6",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 50,
+        "slot_case": 23
+      },
+      {
+        "dt": 2.0833333333333333e-05,
+        "jaw_tags": "b",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 2.3,
+        "series": {
+          "force": 31.5,
+          "opening": 0.021,
+          "plant": "m1",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 50,
+        "slot_case": 32
+      },
+      {
+        "dt": 2.0833333333333333e-05,
+        "jaw_tags": "b",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 2.3,
+        "series": {
+          "force": 31.5,
+          "opening": 0.021,
+          "plant": "m6",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 50,
+        "slot_case": 33
+      },
+      {
+        "dt": 2.0833333333333333e-05,
+        "jaw_tags": "b",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 20.0,
+        "series": {
+          "force": 31.5,
+          "opening": 0.021,
+          "plant": "m1",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 50,
+        "slot_case": 34
+      },
+      {
+        "dt": 2.0833333333333333e-05,
+        "jaw_tags": "b",
+        "jaw_wire": "three",
+        "observe_scale": true,
+        "pulse": 20.0,
+        "series": {
+          "force": 31.5,
+          "opening": 0.021,
+          "plant": "m6",
+          "scale_um": 100,
+          "speed": 0.015,
+          "spring": "early"
+        },
+        "shift_um": 50,
+        "slot_case": 35
+      }
+    ],
+    "common": {
+      "backend": "Warp and native MuJoCo",
+      "design": "packed155",
+      "device": "cpu",
+      "model": "axis_check",
+      "task": "shaft"
+    },
+    "runtime": "accelerated"
+  }
+}

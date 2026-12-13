@@ -6121,3 +6121,55 @@ full-range claim if even one remains. Keep the full ramp
 out of dynamic qualification until checked with realistic
 sensing and actual drive feedback. Plot envelopes, required
 precision and stop reserves for Middle and Early.
+
+### F36n · 2026-12-13 UTC · refine contact at fixed time resolution
+
+F36h scores 4/10, 7/10 and 10/10 in the three settings.
+Pair all ten original M1 perched pinch starts, unchanged
+cloth, drive and command. Use 96 kHz at 10 mm with both
+orders and 5 mm at order 4 for 30 additional trials. Use
+the ten F36h 5 mm order 2 results to complete the 2 × 2
+grid. Compare the two 10 mm settings against the same
+conditions at 48 kHz. Keep the inside-corner scan, whole
+triangle test and all drive and motion gates. Use identical
+face IDs and pressure coordinates only where the mesh and
+order are unchanged. Compare patch drift, raised fraction,
+ridge at lift, and second-layer movement within starts.
+Predeclare a development tolerance of 2 mm on paired
+displacements and 5 percentage points on lifted fraction.
+A missing patch, a changed flag, a failed gate or any
+larger discrepancy rejects a stable result for that start.
+Plot matched resolution changes in each variable. Recenter
+no outcomes. A ten-start result can justify extending the
+study, without establishing product reliability.
+
+### F38m · 2026-12-13 UTC · release reserve under a late positive demand
+
+At 4 kHz in F38l case 199, earlier engagement with 21 mm/s
+leaves 1.738 mm at the guard and Middle with 24 mm/s leaves
+1.762 mm. Neither meets 1.60 mm. The E and A starts first
+receive opening demand 25 ms after M. At that late onset
+the latest slider peak through 240 ms on these two runs
+is below 18 mm/s and the shaft peak at most 29.5 mm/s.
+The 25 ms delay is a feature of execution, keep it. F39h
+finds a geometric possibility at either spring setting.
+
+Test a further 3 mm/s opening slew on each of these two
+candidates. Use the F38l six cases at both rates for
+24 attempts with release traces. Keep the trajectory,
+limits, sensors, trigger geometry and lower-hand dwell.
+This buys at most 0.435 mm at the shaft after the
+delayed onsets. Plot both button and speed envelopes.
+Retain the 1.60 mm development threshold for both early
+and late switch travel. Also require all ordinary gates
+and at most 36 mm/s on either slider and the motor
+throughout the attempt for reserve. Prefer retaining
+the existing Middle cartridge if both configurations
+clear these requirements. Retest the choice on all 96
+stick cases at both rates before considering transfer,
+including M1 and full faces with other tools separately.
+Keep the same mechanical spring across every chore.
+Use the chosen opening only during positive stick grip
+demand to isolate the trigger change. Keep previous
+positive drive rates for other tasks unless separately
+tested. No change to the original criteria or holdouts.

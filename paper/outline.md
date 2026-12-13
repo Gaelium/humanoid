@@ -937,3 +937,22 @@ velocity guard. At 20 ms even the sign of total work on
 the four material samples differs between grids. Include
 the failure and compare independent contact models and
 a measured load cycle before using rebound as evidence.
+
+### F36h, j, l, m and F39g–h · resolving scale at both interfaces
+
+An [independent triangle test](../evidence/shoulder.md)
+confirms five intersections between pressure samples.
+Pressure order changes which lifts fail. The success of
+all ten finer lifts coincides with a halved time step.
+Report F36n before attributing the improvement to pitch.
+
+[Drive agreement](../evidence/seat.md) repeats the same
+nine discrepancies on both devices with the original
+spring. Revised ideal profiles pass the stop. However,
+[physical clearance and calibration](../evidence/cell.md)
+constrain this result. Under measured travel uncertainty
+assumed at ±15 µm, a pair of weights only 0.4 N apart
+cannot order both readings after early pickup. Moving
+a weight restores the four test loads but misses part
+of the force ramp. Include command-by-command error and
+the contaminated sensor path in the limitations.

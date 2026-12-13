@@ -1320,3 +1320,26 @@ mechanism moves 13 µm while the assumed reading can move
 15 µm either way. Move the test weights farther apart and
 show remaining error between the four scored loads. Match
 the new 2.70 or 2.80 mm hard stop to the same cartridge.
+
+### F36n and F38m · paired numerical and mechanical checks
+
+Use a four-cell diagram for mesh size versus contact
+sampling, with 96 kHz printed across the frame. Show the
+two fixed-mesh rate contrasts separately. On the stick,
+mark the first positive request at 0 and 25 ms and the
+common 170 ms button guard. Show a second speed scale to
+reveal the cost of a faster return. Keep both springs
+identified throughout.
+
+### F36 and F39 · available spring and surface panels
+
+Show [the first-face check](../evidence/figures/shoulder.svg)
+with three witnesses along the strip and two at the heel.
+Then show [the stop](../evidence/figures/seat.svg) and
+[the cartridge](../evidence/figures/cell.svg).
+Narration — “The ideal hand passes the new stop test.
+Four reference forces look good on the bench model too.
+Between them, a small change in travel can add over half
+the requested force.” Keep these labeled analytical and
+simulated. Checked driftfilm 1 at 80.50 s for the previous
+transfer segment. Use its 10.90 mm value even after release.
