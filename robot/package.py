@@ -97,6 +97,11 @@ def added_mass(extension):
     return .044*extension/.024
 
 
+def slide_mass(design):
+    """One pad and stem, including the physical length needed at this reach."""
+    return .065+.044+added_mass(design.stem_extra)
+
+
 def pitch_moment(extension=0.):
     """kg m about pitch at horizontal extension, excluding the yaw carriage."""
     return (.060*BACK*.5+.365*(BACK+DECK)*.5+.120*(DECK+FRONT)*.5+

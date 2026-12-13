@@ -640,3 +640,14 @@ release at 4.45 s. Pair the M1 and M6 full-width trials at
 the same two-layer center. Keep their failed takes and the
 stepped control. Indicate that wrists are guided, each
 article starts flat and the motors are simulation hypotheses.
+
+#### F36e · where the outer finger lands
+
+Use the F36b recorded failure and double-layer center comparison
+before the distance plot. Show a ruler under the unmodified cloth,
+the commanded center of the pinch and both pad footprints at
+first load. Keep the cloth edge, second layer and wrist visible
+through lift and release. Mark guided motion, simulation, selected
+starts, motor, jaw gap and lift timing on all frames. Future
+shots should include the closest failed neighbor to a working
+inset. A zero drift reading with no acquired patch stays blank.

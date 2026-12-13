@@ -65,7 +65,7 @@ def advance(clock:wp.array(dtype=int),dt:float,refs:wp.array2d(dtype=wp.vec3),
             ax=float_load+side*opening_force
         ay=cap(5500.*delta[1]+44.*diff[1],limit[1])
         az=cap(spring[k]*delta[2]+1.65*wp.sqrt(spring[k]*mass)*diff[2],limit[2])
-        # Gravity at the 109 g slider is compensated and included in the power demand.
+        # Slider gravity is compensated and included in the lift load.
         total=reduction.read(force,k)+about_z(wp.vec3(ax+side*repel,ay,az),yaw)
         contact=reduction.read(moment,k)
         clearance=float(centers[k][2])-half[k][2]
@@ -176,7 +176,7 @@ class Guided(Operator):
         self.bound=wp.array(bound,dtype=wp.vec3)
         self.spring=wp.array([t.kz for t in self.tips],dtype=float)
         self.mu=wp.array([t.mu for t in self.tips],dtype=float)
-        self.rig=wp.vec4(c.get("mass",.109),c.get("axial_N_m",3000.),c.get("axial_damping",31.),
+        self.rig=wp.vec4(self.rack.mass,c.get("axial_N_m",3000.),c.get("axial_damping",31.),
                           c.get("wheel_inertia",.000032))
         self.limit=wp.vec4(c.get("jaw_limit",8.),12.,5.,c.get("wheel_gain",.005))
         self.force=wp.zeros(count,dtype=s.force.dtype)

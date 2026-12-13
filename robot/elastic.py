@@ -163,9 +163,13 @@ class Rack:
         active="series" in c
         d.enabled=int(active)
         self.initial=np.zeros((count,5))
+        self.mass=c.get("mass",.109)
         if active:
-            if c.get("reflected_kg",0.) or c.get("mass",.109)!=.109:
-                raise ValueError("Series transmission requires its actual 109 g slides")
+            from .machine import DESIGNS
+            from .package import slide_mass
+            self.mass=slide_mass(DESIGNS[c["design"]])
+            if c.get("reflected_kg",0.) or abs(c.get("mass",self.mass)-self.mass)>1.e-12:
+                raise ValueError("Series transmission requires the mass of the configured slides")
             dt=c["dt"]
             d.every=round(.001/dt)
             if not d.every or abs(d.every*dt-.001)>1.e-10:
@@ -207,6 +211,8 @@ class Rack:
         values[:,[0,1,7,8,9,12,13]]*=1000.
         readings=[dict(zip(LABELS,r,strict=True)) for r in values]
         m.update(jaw_drive=readings)
+        if self.mass!=.109:
+            m.update(slide_mass_g=1000.*self.mass)
         for event,(key,threshold) in LIMITS.items():
             if event not in events and any(x[key]>threshold for x in readings):
                 events.append(event)

@@ -352,10 +352,11 @@ class ForceTests(unittest.TestCase):
         from scripts.grip_shells import setup
         from robot.series import Spec,Regulator,R
         with wp.ScopedDevice("cpu"):
-            for plant in ("m1","m6"):
+            for plant,design,kg in (("m1","packed",.109),("m6","packed",.109),
+                                     ("m1","packed155",.109+.044/6)):
                 drive=dict(plant=plant,spring="staged",speed=.015,opening=.021)
                 c=dict(setup(),mesh=[7,5],size=[.06,.04],duration=.02,gripper="round",
-                       series=drive,speed_trace=True)
+                       design=design,series=drive,speed_trace=True)
                 sheet,x,n=fabric(c)
                 s=Shell(c,sheet,x)
                 hand=Guided(c,s,n)
@@ -369,9 +370,10 @@ class ForceTests(unittest.TestCase):
                 hand.after(s,0)
                 v=hand.vel.numpy()
                 dt=c["dt"]
-                self.assertAlmostEqual(v[:,0].mean(),(2.-.08)*dt/(.338+8.*dt),places=8)
-                self.assertAlmostEqual(.5*(v[0,0]-v[1,0]),(1.-.28)*dt/(.109+18.*dt),places=8)
-                np.testing.assert_allclose(v[:,1],2.*dt,atol=1.e-9)
+                total=2.*kg+.12
+                self.assertAlmostEqual(v[:,0].mean(),(2.-.08)*dt/(total+8.*dt),places=8)
+                self.assertAlmostEqual(.5*(v[0,0]-v[1,0]),(1.-.28)*dt/(kg+18.*dt),places=8)
+                np.testing.assert_allclose(v[:,1],.676*dt/total,atol=1.e-9)
                 hand.reset(s)
                 self.assertFalse(z.measure.numpy().any())
                 np.testing.assert_allclose(hand.center.numpy(),initial)

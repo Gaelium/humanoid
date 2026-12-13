@@ -1,0 +1,1068 @@
+{
+  "runtime": "accelerated",
+  "common": {
+    "model": "shell_pick",
+    "task": "pinch",
+    "design": "packed155",
+    "device": "cuda:0",
+    "mesh": [
+      25,
+      19
+    ],
+    "size": [
+      0.24,
+      0.18
+    ],
+    "density": 0.3046,
+    "modulus": 1800.0,
+    "bend": 4e-05,
+    "friction": 0.35,
+    "radius": 0.0015,
+    "pressure": 0.75,
+    "self_collision": true,
+    "inspect_faces": true,
+    "layers": 1,
+    "dt": 2.0833333333333333e-05,
+    "start_label": "Unbroken surface  /  Unmarked cotton proxy",
+    "backend": "Warp shell",
+    "layer_mu": 0.35,
+    "stiffness": 50000000.0,
+    "damping": 0.35,
+    "order": 2,
+    "ramp_s": 0.5,
+    "refit": 5,
+    "skin": 0.0018,
+    "face_mu": 0.78,
+    "axial_damping": 58.0,
+    "speed_trace": true,
+    "speed_gate": true,
+    "accumulation": "fixed",
+    "observe_gather": true
+  },
+  "cases": [
+    {
+      "gripper": "stepped",
+      "center": [
+        -0.119,
+        0.0
+      ],
+      "layers": 1,
+      "opening": 0.036,
+      "cutback": 0.014,
+      "series": {
+        "plant": "m1",
+        "spring": "staged",
+        "speed": 0.015,
+        "opening": 0.021,
+        "force": 31.5
+      },
+      "inset_mm": 1,
+      "matched_case": 4
+    },
+    {
+      "gripper": "stepped",
+      "center": [
+        -0.119,
+        0.0
+      ],
+      "layers": 1,
+      "opening": 0.036,
+      "cutback": 0.014,
+      "series": {
+        "plant": "m6",
+        "spring": "staged",
+        "speed": 0.015,
+        "opening": 0.021,
+        "force": 31.5
+      },
+      "inset_mm": 1,
+      "matched_case": 5
+    },
+    {
+      "gripper": "stepped",
+      "center": [
+        -0.119,
+        0.0
+      ],
+      "layers": 1,
+      "opening": 0.022,
+      "cutback": 0.014,
+      "series": {
+        "plant": "m1",
+        "spring": "staged",
+        "speed": 0.015,
+        "opening": 0.021,
+        "force": 31.5
+      },
+      "inset_mm": 1,
+      "matched_case": 10
+    },
+    {
+      "gripper": "stepped",
+      "center": [
+        -0.119,
+        0.0
+      ],
+      "layers": 1,
+      "opening": 0.022,
+      "cutback": 0.014,
+      "series": {
+        "plant": "m6",
+        "spring": "staged",
+        "speed": 0.015,
+        "opening": 0.021,
+        "force": 31.5
+      },
+      "inset_mm": 1,
+      "matched_case": 11
+    },
+    {
+      "gripper": "stepped",
+      "center": [
+        -0.119,
+        0.0
+      ],
+      "layers": 2,
+      "opening": 0.036,
+      "cutback": 0.014,
+      "series": {
+        "plant": "m1",
+        "spring": "staged",
+        "speed": 0.015,
+        "opening": 0.021,
+        "force": 31.5
+      },
+      "inset_mm": 1,
+      "matched_case": 28
+    },
+    {
+      "gripper": "stepped",
+      "center": [
+        -0.119,
+        0.0
+      ],
+      "layers": 2,
+      "opening": 0.036,
+      "cutback": 0.014,
+      "series": {
+        "plant": "m6",
+        "spring": "staged",
+        "speed": 0.015,
+        "opening": 0.021,
+        "force": 31.5
+      },
+      "inset_mm": 1,
+      "matched_case": 29
+    },
+    {
+      "gripper": "stepped",
+      "center": [
+        -0.119,
+        0.0
+      ],
+      "layers": 2,
+      "opening": 0.022,
+      "cutback": 0.014,
+      "series": {
+        "plant": "m1",
+        "spring": "staged",
+        "speed": 0.015,
+        "opening": 0.021,
+        "force": 31.5
+      },
+      "inset_mm": 1,
+      "matched_case": 34
+    },
+    {
+      "gripper": "stepped",
+      "center": [
+        -0.119,
+        0.0
+      ],
+      "layers": 2,
+      "opening": 0.022,
+      "cutback": 0.014,
+      "series": {
+        "plant": "m6",
+        "spring": "staged",
+        "speed": 0.015,
+        "opening": 0.021,
+        "force": 31.5
+      },
+      "inset_mm": 1,
+      "matched_case": 35
+    },
+    {
+      "gripper": "stepped",
+      "center": [
+        0.0,
+        0.0
+      ],
+      "layers": 1,
+      "opening": 0.036,
+      "cutback": 0.014,
+      "series": {
+        "plant": "m1",
+        "spring": "staged",
+        "speed": 0.015,
+        "opening": 0.021,
+        "force": 31.5
+      },
+      "inset_mm": 120,
+      "matched_case": 16
+    },
+    {
+      "gripper": "stepped",
+      "center": [
+        0.0,
+        0.0
+      ],
+      "layers": 1,
+      "opening": 0.036,
+      "cutback": 0.014,
+      "series": {
+        "plant": "m6",
+        "spring": "staged",
+        "speed": 0.015,
+        "opening": 0.021,
+        "force": 31.5
+      },
+      "inset_mm": 120,
+      "matched_case": 17
+    },
+    {
+      "gripper": "stepped",
+      "center": [
+        0.0,
+        0.0
+      ],
+      "layers": 1,
+      "opening": 0.022,
+      "cutback": 0.014,
+      "series": {
+        "plant": "m1",
+        "spring": "staged",
+        "speed": 0.015,
+        "opening": 0.021,
+        "force": 31.5
+      },
+      "inset_mm": 120,
+      "matched_case": 22
+    },
+    {
+      "gripper": "stepped",
+      "center": [
+        0.0,
+        0.0
+      ],
+      "layers": 1,
+      "opening": 0.022,
+      "cutback": 0.014,
+      "series": {
+        "plant": "m6",
+        "spring": "staged",
+        "speed": 0.015,
+        "opening": 0.021,
+        "force": 31.5
+      },
+      "inset_mm": 120,
+      "matched_case": 23
+    },
+    {
+      "gripper": "stepped",
+      "center": [
+        0.0,
+        0.0
+      ],
+      "layers": 2,
+      "opening": 0.036,
+      "cutback": 0.014,
+      "series": {
+        "plant": "m1",
+        "spring": "staged",
+        "speed": 0.015,
+        "opening": 0.021,
+        "force": 31.5
+      },
+      "inset_mm": 120,
+      "matched_case": 40
+    },
+    {
+      "gripper": "stepped",
+      "center": [
+        0.0,
+        0.0
+      ],
+      "layers": 2,
+      "opening": 0.036,
+      "cutback": 0.014,
+      "series": {
+        "plant": "m6",
+        "spring": "staged",
+        "speed": 0.015,
+        "opening": 0.021,
+        "force": 31.5
+      },
+      "inset_mm": 120,
+      "matched_case": 41
+    },
+    {
+      "gripper": "stepped",
+      "center": [
+        0.0,
+        0.0
+      ],
+      "layers": 2,
+      "opening": 0.022,
+      "cutback": 0.014,
+      "series": {
+        "plant": "m1",
+        "spring": "staged",
+        "speed": 0.015,
+        "opening": 0.021,
+        "force": 31.5
+      },
+      "inset_mm": 120,
+      "matched_case": 46
+    },
+    {
+      "gripper": "stepped",
+      "center": [
+        0.0,
+        0.0
+      ],
+      "layers": 2,
+      "opening": 0.022,
+      "cutback": 0.014,
+      "series": {
+        "plant": "m6",
+        "spring": "staged",
+        "speed": 0.015,
+        "opening": 0.021,
+        "force": 31.5
+      },
+      "inset_mm": 120,
+      "matched_case": 47
+    },
+    {
+      "gripper": "stepped",
+      "center": [
+        -0.109,
+        0.0
+      ],
+      "layers": 1,
+      "opening": 0.036,
+      "cutback": 0.014,
+      "series": {
+        "plant": "m1",
+        "spring": "staged",
+        "speed": 0.015,
+        "opening": 0.021,
+        "force": 31.5
+      },
+      "inset_mm": 11
+    },
+    {
+      "gripper": "stepped",
+      "center": [
+        -0.109,
+        0.0
+      ],
+      "layers": 1,
+      "opening": 0.036,
+      "cutback": 0.014,
+      "series": {
+        "plant": "m6",
+        "spring": "staged",
+        "speed": 0.015,
+        "opening": 0.021,
+        "force": 31.5
+      },
+      "inset_mm": 11
+    },
+    {
+      "gripper": "stepped",
+      "center": [
+        -0.109,
+        0.0
+      ],
+      "layers": 1,
+      "opening": 0.022,
+      "cutback": 0.014,
+      "series": {
+        "plant": "m1",
+        "spring": "staged",
+        "speed": 0.015,
+        "opening": 0.021,
+        "force": 31.5
+      },
+      "inset_mm": 11
+    },
+    {
+      "gripper": "stepped",
+      "center": [
+        -0.109,
+        0.0
+      ],
+      "layers": 1,
+      "opening": 0.022,
+      "cutback": 0.014,
+      "series": {
+        "plant": "m6",
+        "spring": "staged",
+        "speed": 0.015,
+        "opening": 0.021,
+        "force": 31.5
+      },
+      "inset_mm": 11
+    },
+    {
+      "gripper": "stepped",
+      "center": [
+        -0.109,
+        0.0
+      ],
+      "layers": 2,
+      "opening": 0.036,
+      "cutback": 0.014,
+      "series": {
+        "plant": "m1",
+        "spring": "staged",
+        "speed": 0.015,
+        "opening": 0.021,
+        "force": 31.5
+      },
+      "inset_mm": 11
+    },
+    {
+      "gripper": "stepped",
+      "center": [
+        -0.109,
+        0.0
+      ],
+      "layers": 2,
+      "opening": 0.036,
+      "cutback": 0.014,
+      "series": {
+        "plant": "m6",
+        "spring": "staged",
+        "speed": 0.015,
+        "opening": 0.021,
+        "force": 31.5
+      },
+      "inset_mm": 11
+    },
+    {
+      "gripper": "stepped",
+      "center": [
+        -0.109,
+        0.0
+      ],
+      "layers": 2,
+      "opening": 0.022,
+      "cutback": 0.014,
+      "series": {
+        "plant": "m1",
+        "spring": "staged",
+        "speed": 0.015,
+        "opening": 0.021,
+        "force": 31.5
+      },
+      "inset_mm": 11
+    },
+    {
+      "gripper": "stepped",
+      "center": [
+        -0.109,
+        0.0
+      ],
+      "layers": 2,
+      "opening": 0.022,
+      "cutback": 0.014,
+      "series": {
+        "plant": "m6",
+        "spring": "staged",
+        "speed": 0.015,
+        "opening": 0.021,
+        "force": 31.5
+      },
+      "inset_mm": 11
+    },
+    {
+      "gripper": "stepped",
+      "center": [
+        -0.099,
+        0.0
+      ],
+      "layers": 1,
+      "opening": 0.036,
+      "cutback": 0.014,
+      "series": {
+        "plant": "m1",
+        "spring": "staged",
+        "speed": 0.015,
+        "opening": 0.021,
+        "force": 31.5
+      },
+      "inset_mm": 21
+    },
+    {
+      "gripper": "stepped",
+      "center": [
+        -0.099,
+        0.0
+      ],
+      "layers": 1,
+      "opening": 0.036,
+      "cutback": 0.014,
+      "series": {
+        "plant": "m6",
+        "spring": "staged",
+        "speed": 0.015,
+        "opening": 0.021,
+        "force": 31.5
+      },
+      "inset_mm": 21
+    },
+    {
+      "gripper": "stepped",
+      "center": [
+        -0.099,
+        0.0
+      ],
+      "layers": 1,
+      "opening": 0.022,
+      "cutback": 0.014,
+      "series": {
+        "plant": "m1",
+        "spring": "staged",
+        "speed": 0.015,
+        "opening": 0.021,
+        "force": 31.5
+      },
+      "inset_mm": 21
+    },
+    {
+      "gripper": "stepped",
+      "center": [
+        -0.099,
+        0.0
+      ],
+      "layers": 1,
+      "opening": 0.022,
+      "cutback": 0.014,
+      "series": {
+        "plant": "m6",
+        "spring": "staged",
+        "speed": 0.015,
+        "opening": 0.021,
+        "force": 31.5
+      },
+      "inset_mm": 21
+    },
+    {
+      "gripper": "stepped",
+      "center": [
+        -0.099,
+        0.0
+      ],
+      "layers": 2,
+      "opening": 0.036,
+      "cutback": 0.014,
+      "series": {
+        "plant": "m1",
+        "spring": "staged",
+        "speed": 0.015,
+        "opening": 0.021,
+        "force": 31.5
+      },
+      "inset_mm": 21
+    },
+    {
+      "gripper": "stepped",
+      "center": [
+        -0.099,
+        0.0
+      ],
+      "layers": 2,
+      "opening": 0.036,
+      "cutback": 0.014,
+      "series": {
+        "plant": "m6",
+        "spring": "staged",
+        "speed": 0.015,
+        "opening": 0.021,
+        "force": 31.5
+      },
+      "inset_mm": 21
+    },
+    {
+      "gripper": "stepped",
+      "center": [
+        -0.099,
+        0.0
+      ],
+      "layers": 2,
+      "opening": 0.022,
+      "cutback": 0.014,
+      "series": {
+        "plant": "m1",
+        "spring": "staged",
+        "speed": 0.015,
+        "opening": 0.021,
+        "force": 31.5
+      },
+      "inset_mm": 21
+    },
+    {
+      "gripper": "stepped",
+      "center": [
+        -0.099,
+        0.0
+      ],
+      "layers": 2,
+      "opening": 0.022,
+      "cutback": 0.014,
+      "series": {
+        "plant": "m6",
+        "spring": "staged",
+        "speed": 0.015,
+        "opening": 0.021,
+        "force": 31.5
+      },
+      "inset_mm": 21
+    },
+    {
+      "gripper": "stepped",
+      "center": [
+        -0.089,
+        0.0
+      ],
+      "layers": 1,
+      "opening": 0.036,
+      "cutback": 0.014,
+      "series": {
+        "plant": "m1",
+        "spring": "staged",
+        "speed": 0.015,
+        "opening": 0.021,
+        "force": 31.5
+      },
+      "inset_mm": 31
+    },
+    {
+      "gripper": "stepped",
+      "center": [
+        -0.089,
+        0.0
+      ],
+      "layers": 1,
+      "opening": 0.036,
+      "cutback": 0.014,
+      "series": {
+        "plant": "m6",
+        "spring": "staged",
+        "speed": 0.015,
+        "opening": 0.021,
+        "force": 31.5
+      },
+      "inset_mm": 31
+    },
+    {
+      "gripper": "stepped",
+      "center": [
+        -0.089,
+        0.0
+      ],
+      "layers": 1,
+      "opening": 0.022,
+      "cutback": 0.014,
+      "series": {
+        "plant": "m1",
+        "spring": "staged",
+        "speed": 0.015,
+        "opening": 0.021,
+        "force": 31.5
+      },
+      "inset_mm": 31
+    },
+    {
+      "gripper": "stepped",
+      "center": [
+        -0.089,
+        0.0
+      ],
+      "layers": 1,
+      "opening": 0.022,
+      "cutback": 0.014,
+      "series": {
+        "plant": "m6",
+        "spring": "staged",
+        "speed": 0.015,
+        "opening": 0.021,
+        "force": 31.5
+      },
+      "inset_mm": 31
+    },
+    {
+      "gripper": "stepped",
+      "center": [
+        -0.089,
+        0.0
+      ],
+      "layers": 2,
+      "opening": 0.036,
+      "cutback": 0.014,
+      "series": {
+        "plant": "m1",
+        "spring": "staged",
+        "speed": 0.015,
+        "opening": 0.021,
+        "force": 31.5
+      },
+      "inset_mm": 31
+    },
+    {
+      "gripper": "stepped",
+      "center": [
+        -0.089,
+        0.0
+      ],
+      "layers": 2,
+      "opening": 0.036,
+      "cutback": 0.014,
+      "series": {
+        "plant": "m6",
+        "spring": "staged",
+        "speed": 0.015,
+        "opening": 0.021,
+        "force": 31.5
+      },
+      "inset_mm": 31
+    },
+    {
+      "gripper": "stepped",
+      "center": [
+        -0.089,
+        0.0
+      ],
+      "layers": 2,
+      "opening": 0.022,
+      "cutback": 0.014,
+      "series": {
+        "plant": "m1",
+        "spring": "staged",
+        "speed": 0.015,
+        "opening": 0.021,
+        "force": 31.5
+      },
+      "inset_mm": 31
+    },
+    {
+      "gripper": "stepped",
+      "center": [
+        -0.089,
+        0.0
+      ],
+      "layers": 2,
+      "opening": 0.022,
+      "cutback": 0.014,
+      "series": {
+        "plant": "m6",
+        "spring": "staged",
+        "speed": 0.015,
+        "opening": 0.021,
+        "force": 31.5
+      },
+      "inset_mm": 31
+    },
+    {
+      "gripper": "stepped",
+      "center": [
+        -0.079,
+        0.0
+      ],
+      "layers": 1,
+      "opening": 0.036,
+      "cutback": 0.014,
+      "series": {
+        "plant": "m1",
+        "spring": "staged",
+        "speed": 0.015,
+        "opening": 0.021,
+        "force": 31.5
+      },
+      "inset_mm": 41
+    },
+    {
+      "gripper": "stepped",
+      "center": [
+        -0.079,
+        0.0
+      ],
+      "layers": 1,
+      "opening": 0.036,
+      "cutback": 0.014,
+      "series": {
+        "plant": "m6",
+        "spring": "staged",
+        "speed": 0.015,
+        "opening": 0.021,
+        "force": 31.5
+      },
+      "inset_mm": 41
+    },
+    {
+      "gripper": "stepped",
+      "center": [
+        -0.079,
+        0.0
+      ],
+      "layers": 1,
+      "opening": 0.022,
+      "cutback": 0.014,
+      "series": {
+        "plant": "m1",
+        "spring": "staged",
+        "speed": 0.015,
+        "opening": 0.021,
+        "force": 31.5
+      },
+      "inset_mm": 41
+    },
+    {
+      "gripper": "stepped",
+      "center": [
+        -0.079,
+        0.0
+      ],
+      "layers": 1,
+      "opening": 0.022,
+      "cutback": 0.014,
+      "series": {
+        "plant": "m6",
+        "spring": "staged",
+        "speed": 0.015,
+        "opening": 0.021,
+        "force": 31.5
+      },
+      "inset_mm": 41
+    },
+    {
+      "gripper": "stepped",
+      "center": [
+        -0.079,
+        0.0
+      ],
+      "layers": 2,
+      "opening": 0.036,
+      "cutback": 0.014,
+      "series": {
+        "plant": "m1",
+        "spring": "staged",
+        "speed": 0.015,
+        "opening": 0.021,
+        "force": 31.5
+      },
+      "inset_mm": 41
+    },
+    {
+      "gripper": "stepped",
+      "center": [
+        -0.079,
+        0.0
+      ],
+      "layers": 2,
+      "opening": 0.036,
+      "cutback": 0.014,
+      "series": {
+        "plant": "m6",
+        "spring": "staged",
+        "speed": 0.015,
+        "opening": 0.021,
+        "force": 31.5
+      },
+      "inset_mm": 41
+    },
+    {
+      "gripper": "stepped",
+      "center": [
+        -0.079,
+        0.0
+      ],
+      "layers": 2,
+      "opening": 0.022,
+      "cutback": 0.014,
+      "series": {
+        "plant": "m1",
+        "spring": "staged",
+        "speed": 0.015,
+        "opening": 0.021,
+        "force": 31.5
+      },
+      "inset_mm": 41
+    },
+    {
+      "gripper": "stepped",
+      "center": [
+        -0.079,
+        0.0
+      ],
+      "layers": 2,
+      "opening": 0.022,
+      "cutback": 0.014,
+      "series": {
+        "plant": "m6",
+        "spring": "staged",
+        "speed": 0.015,
+        "opening": 0.021,
+        "force": 31.5
+      },
+      "inset_mm": 41
+    },
+    {
+      "gripper": "stepped",
+      "center": [
+        -0.059,
+        0.0
+      ],
+      "layers": 1,
+      "opening": 0.036,
+      "cutback": 0.014,
+      "series": {
+        "plant": "m1",
+        "spring": "staged",
+        "speed": 0.015,
+        "opening": 0.021,
+        "force": 31.5
+      },
+      "inset_mm": 61
+    },
+    {
+      "gripper": "stepped",
+      "center": [
+        -0.059,
+        0.0
+      ],
+      "layers": 1,
+      "opening": 0.036,
+      "cutback": 0.014,
+      "series": {
+        "plant": "m6",
+        "spring": "staged",
+        "speed": 0.015,
+        "opening": 0.021,
+        "force": 31.5
+      },
+      "inset_mm": 61
+    },
+    {
+      "gripper": "stepped",
+      "center": [
+        -0.059,
+        0.0
+      ],
+      "layers": 1,
+      "opening": 0.022,
+      "cutback": 0.014,
+      "series": {
+        "plant": "m1",
+        "spring": "staged",
+        "speed": 0.015,
+        "opening": 0.021,
+        "force": 31.5
+      },
+      "inset_mm": 61
+    },
+    {
+      "gripper": "stepped",
+      "center": [
+        -0.059,
+        0.0
+      ],
+      "layers": 1,
+      "opening": 0.022,
+      "cutback": 0.014,
+      "series": {
+        "plant": "m6",
+        "spring": "staged",
+        "speed": 0.015,
+        "opening": 0.021,
+        "force": 31.5
+      },
+      "inset_mm": 61
+    },
+    {
+      "gripper": "stepped",
+      "center": [
+        -0.059,
+        0.0
+      ],
+      "layers": 2,
+      "opening": 0.036,
+      "cutback": 0.014,
+      "series": {
+        "plant": "m1",
+        "spring": "staged",
+        "speed": 0.015,
+        "opening": 0.021,
+        "force": 31.5
+      },
+      "inset_mm": 61
+    },
+    {
+      "gripper": "stepped",
+      "center": [
+        -0.059,
+        0.0
+      ],
+      "layers": 2,
+      "opening": 0.036,
+      "cutback": 0.014,
+      "series": {
+        "plant": "m6",
+        "spring": "staged",
+        "speed": 0.015,
+        "opening": 0.021,
+        "force": 31.5
+      },
+      "inset_mm": 61
+    },
+    {
+      "gripper": "stepped",
+      "center": [
+        -0.059,
+        0.0
+      ],
+      "layers": 2,
+      "opening": 0.022,
+      "cutback": 0.014,
+      "series": {
+        "plant": "m1",
+        "spring": "staged",
+        "speed": 0.015,
+        "opening": 0.021,
+        "force": 31.5
+      },
+      "inset_mm": 61
+    },
+    {
+      "gripper": "stepped",
+      "center": [
+        -0.059,
+        0.0
+      ],
+      "layers": 2,
+      "opening": 0.022,
+      "cutback": 0.014,
+      "series": {
+        "plant": "m6",
+        "spring": "staged",
+        "speed": 0.015,
+        "opening": 0.021,
+        "force": 31.5
+      },
+      "inset_mm": 61
+    }
+  ]
+}

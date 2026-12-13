@@ -4566,3 +4566,30 @@ layer count and actual gap in the trace. Require identical
 assets, prior flags and task metrics for exact reproduction.
 Retain mismatches and the original secondary F24 tolerances.
 These five repeats have no independent reliability weight.
+
+### F36e · 2026-12-13 UTC · interior starts on an unbroken table
+
+F36b showed zero motorized edge successes but eight stepped center
+successes. Estimate the smallest useful inset on a bare, flush
+240 by 180 mm piece. Use the stepped 14 mm shoulder with the new
+28 mm stem, 116.333 g per slide and the unchanged 120 g carrier.
+Derive slide mass from the same reach as the rigid model and test
+the integrated response. Use F36b's 48 kHz, refit five, 10 mm
+mesh, 0.78 face friction and 5.6 s motion to isolate this change.
+Match the eight motorized stepped edge and eight center starts
+from F36b (two openings, one or two layers, M1 or M6) with the
+extended slide. Add insets of 11, 21, 31, 41 and 61 mm to the
+1 mm and 120 mm starts for 56 attempts. Command the same
+approach, close and lift about the chosen position. Record
+pre-lift geometry throughout. Both pieces remain unconstrained.
+
+Retain the F36b gates and every stop. Plot pass and retained
+mass versus distance, lower piece drift, slide motion and
+pre-lift ridge. Report the lowest tested inset for which all
+larger insets pass in both layers and motors, per opening.
+Also report gaps in any apparent interval. Do not extrapolate
+between samples. Use only an interior point with at least 10 mm
+of adjacent successful samples on each side for subsequent
+pose perturbations. Check surface friction, wrinkles, alignment
+and refinement before using the result for folds. This screen
+cannot qualify a particular home, article or acquisition method.
