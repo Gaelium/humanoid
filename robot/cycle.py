@@ -213,6 +213,9 @@ def solve(c,row,capture=None):
         if c.get("rim_bound"):
             patch.guard(mon.audit if b.jaw_series else None)
     sweep=None
+    if c.get("cover_probe") and not (c.get("guide_sweep") and c.get("build_mass") in ("guard","margin")
+                                     and c.get("rim_clearance")==.002 and c["task"]=="unload"):
+        raise ValueError("Cover comparison requires the full unload trajectory")
     if c.get("guide_sweep"):
         if not (c.get("check_descent") and patch and patch.bound and c.get("rim_clearance")):
             raise ValueError("The full sweep requires the original checks")
@@ -257,6 +260,9 @@ def solve(c,row,capture=None):
         if sweep is not None:
             out=sweep.result()
             observed["guide_sweep"]=out
+            if c.get("cover_probe"):
+                from .cover_probe import evaluate
+                observed["cover_probe"]=evaluate(sweep,out,b.dt)
             for event in flags(out,c["rim_clearance"]):
                 mon.events.setdefault(event,out.get("closest_s",mon.t))
         return dict(**observed,descent=descent,max_descent_mps=max(descent.values(),default=0.),

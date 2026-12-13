@@ -8100,3 +8100,45 @@ nine intersections and both deliberately invalid
 label tests, and recheck the assembly after STEP
 export. This leaves routing and land pattern open.
 Rebuild the corrected model twice.
+
+### F40c · 2026-12-13 UTC · how much of the closest corner is necessary?
+
+Interim F40a E unload 139 at 8 kHz has a discrete
+minimum in 1.3395–1.3477 mm, below 2 mm, near 69.645 s.
+At 4 kHz the minimum is in 5.8038–5.8118 mm near
+69.420 s. At the reported 8 kHz pose alone, moving
+the front outer wall from 26 to 25 mm predicts
+2.327–2.335 mm using rounded measurements. A new
+minimum may occur elsewhere.
+
+Keep the original contact model, motion, absolute
+position checks, control errors, mass, E and A flags,
+2 mm threshold, safety and numerical gates. Collect
+the relative transform from every existing transfer
+sample. At completion test a rear enclosure from X =
+87.2 to 97.4 mm at 26 mm half-height and a front box
+from X = 97.4 to 121.4 mm with 24.8, 25.0 and 25.2 mm
+half-heights. Both span ±82 mm in Y. Reconstruct the
+26 mm box as a partition check. Preserve each lower and
+upper bound, normal, witness, nearest time and sample
+count. Bracket the minimum of each union to 10 µm.
+Choose **25.0 mm** as the primary diagnostic. Do not
+relabel the original task. No change to the individual
+finger stems or rim. Check all four profiles over the
+entire transfer, retaining a compact 10 ms transform
+trace from 68 through 71 s within transfer. A projection at
+the original nearest pose is insufficient.
+
+Use the same eight E and A unload states × guard and
+additional mass. Compare 4, 8 and 16 kHz. Repeat the
+first 32 controls from F40a on identical assets and
+require equality apart from the observer. Require the
+original paired slip test and independently check 1 mm
+between gap bounds across adjacent rates. Flag any
+interval straddling the limit as uncertain. Keep failure
+histories, including the full guard misses. No clearance
+credit for any bracket or seal outside the envelope.
+Require separate explicit geometry tests after this
+diagnostic, including fit and interaction with the rack.
+Do not speed up the reference or shrink any required
+part to pass.

@@ -2009,3 +2009,13 @@ the latest saved receiver reading. Use the 6.2 s
 carry and 14.6 s withdrawal from M1 for stills.
 Follow this with the [free-edge comparison](../evidence/gatheredge.md)
 to show how much a change of grasp position matters.
+
+### F40c · the front corner during unload
+
+Freeze E index 139 near 69.420 s at 4 kHz and
+69.645 s at 8 kHz. Draw the upper and lower bounds
+between the plate and the housing, then split the
+housing at X = 97.4 mm. Show how the worst sample
+moves. Keep the failed full-size housing and its
+original outcome visible. Mark the changed cover
+as a geometry calculation until explicitly modeled.
