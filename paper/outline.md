@@ -879,3 +879,19 @@ from the output slide. Repeat reversal under a real load
 and measure the play distribution before inferring force
 from angle. The calculated static margin omits shock,
 seal drag and compliance.
+
+### F35d and F35f · proposed edge speed
+
+On a failed 5 mm spread, both 96 and 192 kHz replays reached
+the 10 m/s guard at the same material index despite a 4.45 ms
+shift. The [energy plot](../evidence/edge.md) uses the four
+successive force stages on a 2.54 mg boundary vertex.
+At the proposed stop this one point accounts for about
+128 of 142–144 µJ of local kinetic energy. The last direct
+hand contribution is 130–146 µs earlier. Over the last
+5 ms its contribution is positive and over 500 ms negative.
+The sum indicates a local transfer problem. Determine
+potential in the membrane and bending terms
+and estimate work on each incident contact patch. The
+observation is insufficient to distinguish real local
+release from a numerical artifact.

@@ -263,6 +263,11 @@ def verify(media=False, tracked=False):
         rows,triples=results(completed(INPUTS))
         check_table("repeat",rows)
         check_table("repeat_sets",triples)
+    if (root/"edge.csv").exists() and included(root/"edge.csv"):
+        from scripts.edge_report import results,INPUTS
+        events,intervals=results(completed(INPUTS))
+        check_table("edge",events)
+        check_table("edge_bins",intervals)
     if (root/"jawguide.csv").exists() and included(root/"jawguide.csv"):
         from scripts.gear_report import results,INPUTS
         slides,teeth=results(completed(INPUTS))

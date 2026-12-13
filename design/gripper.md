@@ -492,3 +492,13 @@ and [results](../evidence/gear.md). Confirm the front
 bracket, water cover and full tool clearance. Keep the
 old control model as the reference pending dynamic tests
 with the measured mesh and pad travel.
+
+### F35d and F35f · the last contact near the hem
+
+Keep the 10 m/s guard on a loose spread. The [local work
+calculation](../evidence/edge.md) finds a large positive
+contribution from contact over 5 ms followed by fast
+conversion from the material. Resolve what the loaded
+interpolated region does before declaring a real snap.
+A vertex without direct contact can feel a force from
+the adjacent loaded midpoint.

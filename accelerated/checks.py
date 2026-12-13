@@ -96,6 +96,49 @@ class NewtonCheck(unittest.TestCase):
 
 
 class ForceTests(unittest.TestCase):
+    def test_region_reconstructs_pressure(self):
+        import warp as wp
+        from robot.edge_watch import Region
+        from robot.edge_energy import measure
+        from robot.shell import Shell
+        from robot.fingers import fabric,tips
+        from robot.guide import Guided
+        c=expand(json.loads((ROOT/"scenes/edgeseats.json").read_text()))[0]
+        with wp.ScopedDevice("cpu"):
+            sheet,_,n=fabric(c)
+            world=Shell(c,sheet,sheet.vertices)
+            cmd=(np.zeros((2,4,5)),np.zeros((2,4,3)))
+            hand=Guided(c,world,n,command=cmd,claws=tips(c)*2)
+            watch=Region(world,hand)
+            watch.reset(world)
+            world.clock=wp.zeros(1,dtype=int)
+            hand.reset(world)
+            pos=np.ones((4,3))
+            # Vertex 195 clears the pad. The neighboring midpoint is
+            # 2.5 mm closer, so it transmits a half-weight reaction.
+            pos[0]=sheet.vertices[195]-[.0115,0.,0.]
+            hand.center.assign(pos)
+            hand.before(world,0)
+            world.clock.fill_(watch.base)
+            watch.before(world,0)
+            a=watch.ids.numpy()
+            sel=watch.selection.numpy()
+            total=2400
+            def repeat(x):
+                return np.broadcast_to(x,(total,*x.shape)).astype(float)
+            sample=watch.parts.numpy()[watch.base-watch.start,3]
+            self.assertGreater(sample[0],.01)
+            d=measure(c,sheet.vertices[a],watch.tri,watch.hinges,world.mass.numpy()[a],
+                      sel,watch.coeff,hand.area.numpy()[sel],hand.mu.numpy(),hand.half.numpy(),
+                      repeat(watch.pos.numpy()[0]),repeat(watch.relative.numpy()[0]),
+                      repeat(watch.history.numpy()[0]),repeat(watch.tip.numpy()[0]),
+                      repeat(sheet.vertices[a]),repeat(np.zeros((len(a),3))),repeat(sample),np.arange(total))
+            self.assertTrue(d["valid"])
+            self.assertEqual(d["loaded_steps"],total-1)
+            self.assertAlmostEqual(d["maxima"][0]["overlap_mm"],.5,places=5)
+            self.assertEqual(d["maxima"][0]["weight"],.5)
+            self.assertAlmostEqual(d["windows"][-1]["relative_plus_change_uJ"],0.)
+
     def test_local_work_proposal(self):
         import warp as wp
         from robot.watch_vertex import Watch

@@ -896,3 +896,16 @@ history and an earlier wrist.
   refine earlier settings and are excluded from selection.
 - No mechanical footage. Reviewed rackfilm 0 at 3.20 s,
   where the earlier hand exits with neither side loaded.
+
+## F35d and F35f · 2026-12-13 UTC
+
+- [Stopped edge](edge.md), [plot](figures/edge.svg),
+  [events](edge.csv) and [work bins](edge_bins.csv).
+  Run `python -m scripts.edge_report`. Faceaudit 12,
+  rejectstep 0–1 and edgework 0–1 share the same asset
+  digest. Edgework preserves every earlier metric at both
+  resolutions. The work intervals include one rejected
+  proposal. This adds no spread successes.
+- Rechecked facefilm 0 at 5.35 s for the scene and grip
+  location. It shows faceaudit 1 at 10 mm. No 5 mm stop
+  footage. Show the time-resolved plot for that event.

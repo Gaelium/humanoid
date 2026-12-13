@@ -341,3 +341,11 @@ A finer certificate recovers one ideal tooth pair and
 running clearance on one tighter pair with assumed
 fabrication errors. None with those errors yet meets both
 gates. These component checks do not qualify a chore.
+
+### F35d and F35f · 2026-12-13 UTC
+
+[First rejected edge motion](../evidence/edge.md) occurred
+on vertex 195 in both time resolutions of the same
+unassisted spread. The four repeats isolate a speed guard
+within numerical simulation. No completion, hand recovery
+or real fabric damage can be inferred.

@@ -1225,3 +1225,14 @@ the garment. Overlay the stored contact and membrane
 energy with the motion measured on the same material
 patch. The final energy observation excludes the rejected
 update. Keep the F35f proposal on a separate frame.
+
+### F35d and F35f · available graphic
+
+[Energy history](../evidence/figures/edge.svg). Use a
+still of facefilm 0 at 5.35 s as the explicitly labeled
+10 mm comparison. Cut to the 5 mm plot with independent
+clocks zeroed at the rejected step. Narration — “One
+boundary point would have reached ten metres per second.
+The hand had already lost contact there. The answer depends
+on whether we look back one tenth of a millisecond or
+five.” No simulated continuation after that stop.

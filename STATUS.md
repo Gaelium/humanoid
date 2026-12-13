@@ -1410,3 +1410,27 @@ soft room 90.383 GB, drive free 305.760 GB. .local
 8.932 GB, .venv 0.456 GB, evidence 0.172 GB and Git
 0.037 GB. No cleanup. Next eight sink repeats reserve
 0.051 GB. Reserve 0.25 GB for the fit exports.
+
+## F35d and F35f · 2026-12-13 UTC
+
+[Edge diagnosis](evidence/edge.md) agrees at 96 and
+192 kHz on a finite proposed speed over 10 m/s at vertex
+195 during the failed spread. The earlier broad alarm
+included this case. The four replays supply no new
+spread starts. Direct hand work accounts for 123–133 µJ
+on the point in the final 5 ms, then none over the last
+0.1 ms. Test incident material and contact energy on
+the same starts in F35g. Verified the 10 mm comparison
+at 5.35 s in facefilm 0 and the regenerated edge plot.
+F38j has 48/48 standard rack and 8/8 finer sink passes.
+No change to the proposed task hand. F39f exported all
+12 fit parts and read 41 assembly solids. Complete the
+repeat, mass and cost check before a new motion screen.
+
+23,245 indexed attempts. 278 CPU and 29 isolated tests
+passed. Actual and peak 9.715 GB, projected 11.941 GB,
+normal room 70.285 GB, soft room 90.285 GB. Drive free
+305.658 GB. .local 9.024 GB, .venv 0.456 GB, evidence
+0.177 GB, Git 0.038 GB. No cleanup. The two additional
+GPU region checks reserve 2.051 GB after the current
+cloth sequence.
