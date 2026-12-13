@@ -9143,3 +9143,53 @@ under the two marks. A 16 kHz result inside the extra
 band with a slower miss does not clear the feature. Distinguish
 waveform sensitivity from a mechanical miss. Show each offset
 and build on one figure without a new parameter search.
+
+### F35j · 2026-12-13 UTC · what changes the first crossing?
+
+F35i repeated all original lift metrics. The first three
+64 mm stepped cases fail with a face at the nose perimeter
+5.211–5.218 seconds into the dropped-sheet test. Keep all
+of F35i as the control including its finer repeats. The
+two opposed free drops on the coarse mesh at hard friction
+are the primary starts. Retain their complete free motion
+through lift, spread, release, withdrawal and rest. Change
+only the contact package below. Keep the 200 Hz arm,
+velocity and clearance checks. Full carrier pose and arm
+tracking remain assumptions. Use the same one millimeter
+inset, 0.25 mm raster and unbroken table.
+
+1. Change the 6,500 N/m stepped support to the drum's
+   950 N/m, then independently change μ from 0.78 to 1.10,
+   then combine. Keep preload, width and cutback unchanged.
+   Softer support requires more vertical motion for the same
+   preload, so do not attribute this difference exclusively
+   to material response.
+2. On the 64 mm tip, remove the 104 mm heel and preserve
+   the 8 mm radius and square ends. Next round all perimeter
+   edges to 8 mm radius. Compare both profiles with the two
+   original stiffnesses at μ = 0.78. Add μ = 1.10 on the soft
+   fully rounded version. The two constant-width geometries
+   are isolation models. Their narrower heel has no credit
+   for ordinary dishes or tools.
+3. Restore a 64 mm straight cylindrical package with 8 mm
+   radius at 950 N/m and μ = 1.10, then round its ends. Match
+   the working end at the table. The prior 44 × 18 mm fixed
+   cylinder remains the successful development reference.
+   As a separate test change only strip width from 64 to
+   44 mm on the stiff step.
+
+Use both starts at each of 11 conditions. Require the F35i
+contact, lift, displacement, pressure, release, drive,
+stability and final span and coverage gates without
+retuning. Assess first contact timing, witnesses within
+1 mm of each end, face, triangle and sampled depths,
+initial patch retention and start-of-lift alignment.
+The crossing test is above 0.50 mm. Never infer a completed
+trajectory through a failed collision. The independent
+coarse fit screen can identify a next mechanism. Repeat
+the best fully passing hardware candidates on the fine
+mesh and soft friction law before any selection. Rank by
+number of strict passes, number clear of all penetration
+flags, worst lift motion and lower peak shaft speed,
+in that order. Retain all failures, and show width and
+compliance separately in the comparison.

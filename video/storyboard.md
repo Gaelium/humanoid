@@ -2257,3 +2257,10 @@ as a separate result card, no claim of new footage. Trace
 the bevel at 7.299 mm and the four switch misses. Label
 ordinary limits, optional reserve and the stationary brush.
 Show the plate miss next to the preserved counter coverage.
+
+F35j plan · At 5.21 s switch from the whole hand to
+a magnified triangle at the 64 mm edge. Overlay the
+0.5 mm threshold and the first witness time. Compare
+the matching heel, support and rounded-end changes
+using both free drops. Keep all simulated failure
+labels visible through withdrawal.
