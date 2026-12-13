@@ -7934,3 +7934,45 @@ normal bias and beat the opposite reference on every
 grid. No inference on new motions. No re-ranking
 material settings. Continue using a flat reference for
 ordinary laundry until physical evidence supports a change.
+
+### F42a · 2026-12-13 UTC · separate release drag from the center laydown
+
+On F36t line 36, M1 and M6 retain both sides throughout
+the carry. At 9.8 s the hem planar p90 is 11.56 and
+10.91 mm. After opening both exceed 17 mm, with the
+height range over 24 mm. Every other original drive and
+opening also fails. Keep those outcomes. Test the same
+two powered 36 mm line cases without a new fixture.
+A high free crest can persist after a clean opening.
+
+Cross three changes with both drives. First carry the
+midline to 108 or 120 mm from center. Second lower it
+to a commanded lift of 14 or 4 mm before release. This
+puts the bottom of each uncompressed pad nominally 17
+or 7 mm above the plane. Use the same quintic through
+6.8–9.8 s. Third translate each palm forward during
+the requested opening by zero or half the requested
+gap change, 23.6 mm from 9.96 through 11.18 s. This
+keeps the nominal trailing pad in place while the
+opposing pad clears. Measure the actual response with
+finite shaft speed. Do not constrain the fabric or
+increase preload. Maintain all F36t parameters otherwise.
+Preserve two exact command controls out of 16 motions.
+Check each reference at 200 Hz. Keep any rejected path
+in the denominator.
+
+Require the F36t controls to repeat their trace digest,
+source measurements and flags exactly. Report any
+mismatch before interpreting comparisons. Score every
+F36t criterion and the original anchored placement gate
+separately. Log hem gap, median paired deviation, layer
+order, crease position, vertical range, actual finger
+positions, gap and commanded versus actual trailing
+movement every 50 ms from 8.8 s. Include the planned
+end of carry, release and retreat samples and final rest.
+A recipe must clear the free placement rule on both
+drives before a refinement. Prefer fewer changed factors,
+then the smaller maximum median pair error. Otherwise
+assess post-release height and shape recovery before
+proposing another intervention. No physical force or
+laundry qualification from this development case.

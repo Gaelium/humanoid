@@ -1949,3 +1949,12 @@ angle using aggregate RMS and perpendicular offset on
 the same axes. Identify the measured source and retain
 the warning that a first loaded shape does not directly
 measure unloaded curl. Do not show source trajectories.
+
+### F42a · follow the trailing finger
+
+In a fixed side view draw the original 108 mm and
+extended 120 mm ridge targets. Show the pad that moves
+back while opening, the closing force returning to zero
+and the residual stack height. Trace both hems through
+release and withdrawal. Keep the original stationary
+half rule and alternate placement results side by side.
