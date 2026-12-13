@@ -28,6 +28,9 @@ SAMPLE=wp.constant(D(.005))
 class Drive:
     enabled:int
     every:int
+    read:wp.array(dtype=int)
+    apply:int
+    bus:wp.array2d(dtype=D)
     plant:wp.vec3d
     nonlinear:int
     stiffness:wp.vec3d
@@ -82,10 +85,16 @@ def shaft(d:Drive,i:int,step:int,dt:D,q:D,v:D,request:D):
         demand=d.state[i,2]
         d.state[i,3]=wp.rint(demand/(RADIUS*COUNT))
         d.state[i,2]=demand+wp.clamp(target-demand,-SAMPLE*slew,SAMPLE*slew)
-    if step%d.every==0:
+    phase=step%d.every
+    if phase==d.read[i]:
         error=d.state[i,3]-wp.rint(theta/COUNT)
         cmd=END/D(1000.)*wp.rint(d.gain*error*COUNT*D(1000.)/END)
-        d.state[i,4]=wp.clamp(cmd,-MAX_CTRL,MAX_CTRL)
+        d.bus[i,0]=wp.clamp(cmd,-MAX_CTRL,MAX_CTRL)
+        d.bus[i,1]+=ONE
+    if phase==d.apply:
+        d.state[i,4]=d.bus[i,0]
+        d.bus[i,2]+=ONE
+        d.bus[i,3]=wp.max(d.bus[i,3],wp.abs(d.state[i,4])/END)
     stretch=q-RADIUS*theta
     deflection=wp.max(ZERO,wp.abs(stretch)-d.play)
     elastic=lo*deflection+(hi-lo)*wp.max(ZERO,deflection-depth)
@@ -171,6 +180,22 @@ class Rack:
         d.enabled=int(active)
         self.initial=np.zeros((count,5))
         self.mass=c.get("mass",.109)
+        self.wire=c.get("jaw_wire")
+        reads=np.zeros(count,dtype=np.int32)
+        if self.wire:
+            from .bus_time import plan,ticks
+            if not active or count not in (1,2):
+                raise ValueError("Jaw serial timing requires one or two staged drives")
+            tags=c.get("jaw_tags","ab"[:count])
+            if tags not in (("a","b") if count==1 else ("ab",)):
+                raise ValueError("Assign a valid read slot for each jaw")
+            dt=c["dt"]
+            p=plan(self.wire,dt)
+            self.phases=[p.jaw(k) for k in tags]
+            reads[:]=[ticks(r,dt) for r,w in self.phases]
+            d.apply=ticks(p.jaw_lag,dt)
+        d.read=wp.array(reads,dtype=int)
+        d.bus=wp.zeros((count,4),dtype=D)
         if active:
             self.mass=moving_mass(c)
             if c.get("reflected_kg",0.) or not np.isclose(c.get("mass",self.mass),self.mass,rtol=0.,atol=1.e-12):
@@ -207,6 +232,7 @@ class Rack:
     def reset(self):
         self.data.state.assign(self.initial)
         self.data.measure.zero_()
+        self.data.bus.zero_()
 
     def score(self,m,events):
         if not self.data.enabled:
@@ -215,6 +241,10 @@ class Rack:
         values[:,4]=np.sqrt(values[:,4]/np.maximum(1.e-12,values[:,10]))
         values[:,[0,1,7,8,9,12,13]]*=1000.
         readings=[dict(zip(LABELS,r,strict=True)) for r in values]
+        if self.wire:
+            for out,stats,phase in zip(readings,self.data.bus.numpy(),self.phases,strict=True):
+                out["bus"]=dict(read_us=phase[0],apply_us=phase[1],reads=int(stats[1]),
+                                writes=int(stats[2]),peak_norm=stats[3])
         m.update(jaw_drive=readings)
         if self.mass!=.109:
             m.update(slide_mass_g=1000.*self.mass)

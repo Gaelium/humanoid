@@ -5521,3 +5521,30 @@ terminal spread and failures against the two original grids.
 Require both arm contacts and all gates, including stable
 input at both resolutions, before treating one improvement as
 evidence for a gripper. Keep the signed observer on each run.
+
+### F36j · 2026-12-13 UTC · sampled jaw over the shared link
+
+Carry the F38g jaw phase schedule to the staged shaft in the
+Warp cloth solver before relying on its driven grip. Preserve
+the zero-delay path as a control. Test both available read
+slots on one common wire. Read A at the start of each 1 ms
+window, B at 250 µs, and apply both pending commands at
+750 µs. Keep the previous effort until then. Use the existing
+5 ms demand generator and quantized shaft feedback. No real
+packets, independent motor delays or added wrist forces.
+Check read/write counts, pending duty, applied duty, maximum
+duty magnitude and reaction against the rigid implementation.
+
+Use the original two-second approach to a compliant stop at
+3 mm on the 155 mm hand with 116.33 g per side. Cross 2.3 N
+and 20 N, M1 and M6, 4, 8 and 48 kHz, then all three timing
+conditions, 36 CPU Warp and native simulations and 36 matching
+CUDA Warp and native ones. Score every comparison with the
+existing 10 ms contact and release tolerances, 0.5 mm maximum
+position difference, 2 mm/s peak speed differences and
+max(0.25 N, 10% of mean seated load) gate. Track independent
+drive flags. Compare loaded timing, force, speed and stroke
+between clocks separately. Retain any disagreement at 4 kHz,
+require both finer rates within bounds before transferring
+the clock. Single-thread serial response is a numerical
+cross-check only. Keep throughput claims for parallel cloth.

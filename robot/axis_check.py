@@ -48,7 +48,9 @@ def native(c,pulse):
         v.joint(key).qpos[0]=q
     mj.mj_forward(m,v)
     out={}
-    reader=Reading(b,v,"b",out)
+    if c.get("jaw_wire"):
+        b.wrist_clock=SimpleNamespace(wire=c["jaw_wire"])
+    reader=Reading(b,v,"b",out,c.get("jaw_tags"))
     signal=np.empty((len(pulse),5))
     loads=[v.joint(k).qfrc_applied for k in ("bl","br")]
     dt=b.dt

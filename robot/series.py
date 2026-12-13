@@ -124,7 +124,7 @@ class Regulator:
 
 
 class Reading:
-    def __init__(self,b,v,tag,out):
+    def __init__(self,b,v,tag,out,bus_tag=None):
         self.dt=b.dt
         self.every=round(.001/b.dt)
         if self.every<1 or abs(self.every*b.dt-.001)>1.e-10:
@@ -150,7 +150,7 @@ class Reading:
         wire=getattr(getattr(b,"wrist_clock",None),"wire",None)
         if wire:
             from .bus_time import JawPoll
-            self.poll=JawPoll(wire,self.dt,tag,out)
+            self.poll=JawPoll(wire,self.dt,bus_tag or tag,out)
         self.previous=.5*(self.u[0]+self.w[0])
         self.gain=m.actuator(name).gainprm[0]
         self.tick=0

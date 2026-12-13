@@ -1,0 +1,480 @@
+{
+  "runtime": "accelerated",
+  "common": {
+    "model": "axis_check",
+    "task": "shaft",
+    "design": "packed155",
+    "device": "cuda:0",
+    "backend": "Warp and native MuJoCo"
+  },
+  "cases": [
+    {
+      "dt": 0.00025,
+      "pulse": 2.3,
+      "series": {
+        "plant": "m1",
+        "spring": "staged",
+        "speed": 0.015,
+        "opening": 0.021,
+        "force": 31.5
+      },
+      "jaw_wire": "loop",
+      "jaw_tags": "a"
+    },
+    {
+      "dt": 0.00025,
+      "pulse": 2.3,
+      "series": {
+        "plant": "m6",
+        "spring": "staged",
+        "speed": 0.015,
+        "opening": 0.021,
+        "force": 31.5
+      },
+      "jaw_wire": "loop",
+      "jaw_tags": "a"
+    },
+    {
+      "dt": 0.00025,
+      "pulse": 20.0,
+      "series": {
+        "plant": "m1",
+        "spring": "staged",
+        "speed": 0.015,
+        "opening": 0.021,
+        "force": 31.5
+      },
+      "jaw_wire": "loop",
+      "jaw_tags": "a"
+    },
+    {
+      "dt": 0.00025,
+      "pulse": 20.0,
+      "series": {
+        "plant": "m6",
+        "spring": "staged",
+        "speed": 0.015,
+        "opening": 0.021,
+        "force": 31.5
+      },
+      "jaw_wire": "loop",
+      "jaw_tags": "a"
+    },
+    {
+      "dt": 0.000125,
+      "pulse": 2.3,
+      "series": {
+        "plant": "m1",
+        "spring": "staged",
+        "speed": 0.015,
+        "opening": 0.021,
+        "force": 31.5
+      },
+      "jaw_wire": "loop",
+      "jaw_tags": "a"
+    },
+    {
+      "dt": 0.000125,
+      "pulse": 2.3,
+      "series": {
+        "plant": "m6",
+        "spring": "staged",
+        "speed": 0.015,
+        "opening": 0.021,
+        "force": 31.5
+      },
+      "jaw_wire": "loop",
+      "jaw_tags": "a"
+    },
+    {
+      "dt": 0.000125,
+      "pulse": 20.0,
+      "series": {
+        "plant": "m1",
+        "spring": "staged",
+        "speed": 0.015,
+        "opening": 0.021,
+        "force": 31.5
+      },
+      "jaw_wire": "loop",
+      "jaw_tags": "a"
+    },
+    {
+      "dt": 0.000125,
+      "pulse": 20.0,
+      "series": {
+        "plant": "m6",
+        "spring": "staged",
+        "speed": 0.015,
+        "opening": 0.021,
+        "force": 31.5
+      },
+      "jaw_wire": "loop",
+      "jaw_tags": "a"
+    },
+    {
+      "dt": 2.0833333333333333e-05,
+      "pulse": 2.3,
+      "series": {
+        "plant": "m1",
+        "spring": "staged",
+        "speed": 0.015,
+        "opening": 0.021,
+        "force": 31.5
+      },
+      "jaw_wire": "loop",
+      "jaw_tags": "a"
+    },
+    {
+      "dt": 2.0833333333333333e-05,
+      "pulse": 2.3,
+      "series": {
+        "plant": "m6",
+        "spring": "staged",
+        "speed": 0.015,
+        "opening": 0.021,
+        "force": 31.5
+      },
+      "jaw_wire": "loop",
+      "jaw_tags": "a"
+    },
+    {
+      "dt": 2.0833333333333333e-05,
+      "pulse": 20.0,
+      "series": {
+        "plant": "m1",
+        "spring": "staged",
+        "speed": 0.015,
+        "opening": 0.021,
+        "force": 31.5
+      },
+      "jaw_wire": "loop",
+      "jaw_tags": "a"
+    },
+    {
+      "dt": 2.0833333333333333e-05,
+      "pulse": 20.0,
+      "series": {
+        "plant": "m6",
+        "spring": "staged",
+        "speed": 0.015,
+        "opening": 0.021,
+        "force": 31.5
+      },
+      "jaw_wire": "loop",
+      "jaw_tags": "a"
+    },
+    {
+      "dt": 0.00025,
+      "pulse": 2.3,
+      "series": {
+        "plant": "m1",
+        "spring": "staged",
+        "speed": 0.015,
+        "opening": 0.021,
+        "force": 31.5
+      },
+      "jaw_wire": "three",
+      "jaw_tags": "a"
+    },
+    {
+      "dt": 0.00025,
+      "pulse": 2.3,
+      "series": {
+        "plant": "m6",
+        "spring": "staged",
+        "speed": 0.015,
+        "opening": 0.021,
+        "force": 31.5
+      },
+      "jaw_wire": "three",
+      "jaw_tags": "a"
+    },
+    {
+      "dt": 0.00025,
+      "pulse": 20.0,
+      "series": {
+        "plant": "m1",
+        "spring": "staged",
+        "speed": 0.015,
+        "opening": 0.021,
+        "force": 31.5
+      },
+      "jaw_wire": "three",
+      "jaw_tags": "a"
+    },
+    {
+      "dt": 0.00025,
+      "pulse": 20.0,
+      "series": {
+        "plant": "m6",
+        "spring": "staged",
+        "speed": 0.015,
+        "opening": 0.021,
+        "force": 31.5
+      },
+      "jaw_wire": "three",
+      "jaw_tags": "a"
+    },
+    {
+      "dt": 0.000125,
+      "pulse": 2.3,
+      "series": {
+        "plant": "m1",
+        "spring": "staged",
+        "speed": 0.015,
+        "opening": 0.021,
+        "force": 31.5
+      },
+      "jaw_wire": "three",
+      "jaw_tags": "a"
+    },
+    {
+      "dt": 0.000125,
+      "pulse": 2.3,
+      "series": {
+        "plant": "m6",
+        "spring": "staged",
+        "speed": 0.015,
+        "opening": 0.021,
+        "force": 31.5
+      },
+      "jaw_wire": "three",
+      "jaw_tags": "a"
+    },
+    {
+      "dt": 0.000125,
+      "pulse": 20.0,
+      "series": {
+        "plant": "m1",
+        "spring": "staged",
+        "speed": 0.015,
+        "opening": 0.021,
+        "force": 31.5
+      },
+      "jaw_wire": "three",
+      "jaw_tags": "a"
+    },
+    {
+      "dt": 0.000125,
+      "pulse": 20.0,
+      "series": {
+        "plant": "m6",
+        "spring": "staged",
+        "speed": 0.015,
+        "opening": 0.021,
+        "force": 31.5
+      },
+      "jaw_wire": "three",
+      "jaw_tags": "a"
+    },
+    {
+      "dt": 2.0833333333333333e-05,
+      "pulse": 2.3,
+      "series": {
+        "plant": "m1",
+        "spring": "staged",
+        "speed": 0.015,
+        "opening": 0.021,
+        "force": 31.5
+      },
+      "jaw_wire": "three",
+      "jaw_tags": "a"
+    },
+    {
+      "dt": 2.0833333333333333e-05,
+      "pulse": 2.3,
+      "series": {
+        "plant": "m6",
+        "spring": "staged",
+        "speed": 0.015,
+        "opening": 0.021,
+        "force": 31.5
+      },
+      "jaw_wire": "three",
+      "jaw_tags": "a"
+    },
+    {
+      "dt": 2.0833333333333333e-05,
+      "pulse": 20.0,
+      "series": {
+        "plant": "m1",
+        "spring": "staged",
+        "speed": 0.015,
+        "opening": 0.021,
+        "force": 31.5
+      },
+      "jaw_wire": "three",
+      "jaw_tags": "a"
+    },
+    {
+      "dt": 2.0833333333333333e-05,
+      "pulse": 20.0,
+      "series": {
+        "plant": "m6",
+        "spring": "staged",
+        "speed": 0.015,
+        "opening": 0.021,
+        "force": 31.5
+      },
+      "jaw_wire": "three",
+      "jaw_tags": "a"
+    },
+    {
+      "dt": 0.00025,
+      "pulse": 2.3,
+      "series": {
+        "plant": "m1",
+        "spring": "staged",
+        "speed": 0.015,
+        "opening": 0.021,
+        "force": 31.5
+      },
+      "jaw_wire": "three",
+      "jaw_tags": "b"
+    },
+    {
+      "dt": 0.00025,
+      "pulse": 2.3,
+      "series": {
+        "plant": "m6",
+        "spring": "staged",
+        "speed": 0.015,
+        "opening": 0.021,
+        "force": 31.5
+      },
+      "jaw_wire": "three",
+      "jaw_tags": "b"
+    },
+    {
+      "dt": 0.00025,
+      "pulse": 20.0,
+      "series": {
+        "plant": "m1",
+        "spring": "staged",
+        "speed": 0.015,
+        "opening": 0.021,
+        "force": 31.5
+      },
+      "jaw_wire": "three",
+      "jaw_tags": "b"
+    },
+    {
+      "dt": 0.00025,
+      "pulse": 20.0,
+      "series": {
+        "plant": "m6",
+        "spring": "staged",
+        "speed": 0.015,
+        "opening": 0.021,
+        "force": 31.5
+      },
+      "jaw_wire": "three",
+      "jaw_tags": "b"
+    },
+    {
+      "dt": 0.000125,
+      "pulse": 2.3,
+      "series": {
+        "plant": "m1",
+        "spring": "staged",
+        "speed": 0.015,
+        "opening": 0.021,
+        "force": 31.5
+      },
+      "jaw_wire": "three",
+      "jaw_tags": "b"
+    },
+    {
+      "dt": 0.000125,
+      "pulse": 2.3,
+      "series": {
+        "plant": "m6",
+        "spring": "staged",
+        "speed": 0.015,
+        "opening": 0.021,
+        "force": 31.5
+      },
+      "jaw_wire": "three",
+      "jaw_tags": "b"
+    },
+    {
+      "dt": 0.000125,
+      "pulse": 20.0,
+      "series": {
+        "plant": "m1",
+        "spring": "staged",
+        "speed": 0.015,
+        "opening": 0.021,
+        "force": 31.5
+      },
+      "jaw_wire": "three",
+      "jaw_tags": "b"
+    },
+    {
+      "dt": 0.000125,
+      "pulse": 20.0,
+      "series": {
+        "plant": "m6",
+        "spring": "staged",
+        "speed": 0.015,
+        "opening": 0.021,
+        "force": 31.5
+      },
+      "jaw_wire": "three",
+      "jaw_tags": "b"
+    },
+    {
+      "dt": 2.0833333333333333e-05,
+      "pulse": 2.3,
+      "series": {
+        "plant": "m1",
+        "spring": "staged",
+        "speed": 0.015,
+        "opening": 0.021,
+        "force": 31.5
+      },
+      "jaw_wire": "three",
+      "jaw_tags": "b"
+    },
+    {
+      "dt": 2.0833333333333333e-05,
+      "pulse": 2.3,
+      "series": {
+        "plant": "m6",
+        "spring": "staged",
+        "speed": 0.015,
+        "opening": 0.021,
+        "force": 31.5
+      },
+      "jaw_wire": "three",
+      "jaw_tags": "b"
+    },
+    {
+      "dt": 2.0833333333333333e-05,
+      "pulse": 20.0,
+      "series": {
+        "plant": "m1",
+        "spring": "staged",
+        "speed": 0.015,
+        "opening": 0.021,
+        "force": 31.5
+      },
+      "jaw_wire": "three",
+      "jaw_tags": "b"
+    },
+    {
+      "dt": 2.0833333333333333e-05,
+      "pulse": 20.0,
+      "series": {
+        "plant": "m6",
+        "spring": "staged",
+        "speed": 0.015,
+        "opening": 0.021,
+        "force": 31.5
+      },
+      "jaw_wire": "three",
+      "jaw_tags": "b"
+    }
+  ]
+}

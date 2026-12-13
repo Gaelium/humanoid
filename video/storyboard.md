@@ -1079,3 +1079,11 @@ sequence below it. Both 200 Hz wrist commands and 1 kHz jaw
 commands are held. Quote 14/14 on the three-bus M test,
 then show the 0.0629 N m reserve and the need for loaded
 timing checks. A UART trace remains a missing physical shot.
+
+### F36j · planned driven jaw clock
+
+Plot blocked slider and shaft responses at opening for each
+jaw slot at the same real time. Label the shared 750 µs
+write instant, previous held PWM and the 5 ms target. Use
+a schematic cross-section with status labeled simulation.
+Separate jaw clock timing from the wrist timing study.
