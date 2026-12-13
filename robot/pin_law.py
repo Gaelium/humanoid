@@ -25,6 +25,21 @@ def configuration(key):
     if key in FITS or key in SORTED:
         gap,scale,mu,radii,takeup=geometry(key)
         return ((gap,gap),(scale,scale),mu,radii,takeup)
+    if isinstance(key,str) and len(key)==10 and key[:2] in ("t_","u_"):
+        if set(key[2:4])-set("01234") or set(key[4:])-set("012"):
+            raise ValueError("Invalid intermediate track")
+        errors=tuple(int(x)-2 for x in key[2:4])
+        if errors[0]*errors[1]>0:
+            raise ValueError("Coils must straddle nominal")
+        rate=tuple(1.+.025*x for x in errors)
+        v=tuple(int(i)-1 for i in key[4:])
+        radii=tuple(r+.00005*x for r,x in zip(RADII,v[:2],strict=True))
+        takeup=(TOUCH[0]+v[2]*.000015,TOUCH[1]+v[3]*.000025)
+        if key.startswith("t_"):
+            gaps=tuple(22.5*(1.+x) for x in v[4:])
+        else:
+            gaps=tuple(22.5-12.5*x+10.*z for x,z in zip(v[2:4],v[4:],strict=True))
+        return gaps,rate,.10,radii,takeup
     if not isinstance(key,str) or len(key)!=10 or key[:2]!="w_" or set(key[2:])-{"0","1"}:
         raise ValueError("Unregistered pin assembly")
     v=tuple(2*int(i)-1 for i in key[2:])

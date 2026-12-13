@@ -7621,3 +7621,49 @@ dominant only if it exceeds half the original squared
 error and keeps that classification on all four grids.
 Use the split to choose a separate physical test. Do
 not train on another motion during this diagnosis.
+
+### F39x · 2026-12-13 UTC · relaxed fit and intermediate coils
+
+Two opposite endpoint pairs tolerate the stop shifts in
+F39v. Check what happens between the endpoints. Keep the
+Early inverse, 100 µm slide scale, 0.10 friction and all
+F39u checks unchanged. For each track evaluate rate
+errors −5, −2.5, 0, 2.5 and 5 percent. Keep combinations
+with product of errors at most zero (17 pairs). Also
+evaluate the subset with equal and opposite errors
+(5 pairs including both nominal). Independently sample
+radius error −50, 0 and 50 µm and early, nominal and late
+take-up per track at the F39t limits (±15 or ±25 µm).
+Use three possible residual gaps per track. Compare
+
+- T, free gap from 0 to 45 µm with midpoint 22.5 µm.
+- U, fitted gap from 25 to 45 µm on an early shoulder,
+  12.5 to 32.5 µm on nominal and 0 to 20 µm on late.
+  Include each midpoint. Allow ±10 µm after sorting.
+
+Enumerate the 12,393 static geometries per gap rule.
+Estimate each jaw load at the unchanged nominal commanded
+travel for 1.07, 2.3, 20 and 31.5 N. No stiction, contact
+compliance, motor response or damping in this ranking.
+Select the lowest and highest predictions for each gap
+rule, rate subset and load. Break ties by lowest code.
+Run these predictions through native MuJoCo at both motors,
+nine 12.5 µm shifts over a full 100 µm pitch, A at 8 and
+48 kHz, B at 48 kHz. Run each unique input once and link
+the same records where subsets overlap. Compare predicted
+and actual loads and gate reversals. Differences between
+subsets may include geometry. A sampled pass cannot bound
+unselected cases or establish the yield of real coils.
+
+Challenge interiors separately on 12 new combinations
+per gap rule with both signs of ±2.5%, mixed inclinations,
+radius and gap levels, some nominal rates, and shifts of
+±6.25 and ±31.25 µm. Freeze the combinations before the
+first dynamic score. Use both motors, all loads, slot B
+at 48 kHz and pair the two gap rules. Prefer free gaps
+over post-fit matching, and the wider rate rule over
+equal opposite pairs, only if every selected movement
+for that rule passes. A miss rules out that assembly
+rule with the current regulator. Do not choose a new
+limit using the same data. Inspect unresolved static
+and dynamic sensitivity before costing an adjustment.

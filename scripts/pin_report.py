@@ -18,7 +18,7 @@ def observe(r):
     t=c["pulse"]
     s=c["series"]
     key=s.get("cartridge")
-    if key and key.startswith("w_"):
+    if key and key.startswith(("w_","t_","u_")):
         gap,rate,mu,radii,touch=configuration(key)
     else:
         gap,rate,mu,radii,touch=geometry(key) if key else (None,None,None,None,None)

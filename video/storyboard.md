@@ -1828,3 +1828,13 @@ errors by row with mean offset, amplitude and residual
 covariance contributions. Disclose the cropped ±200 ms
 diagnostic in a separate frame. No source tracks or
 point-by-point replay of the physical recording.
+
+### F39x · a practical tolerance check
+
+Show the two tracks, their independent shoulder offsets and
+the interval left for the spring seat. Overlay the minimum
+and maximum static predictions with every measured moving
+stop at that request. Mark the sign and phase of any miss.
+Keep the count of shared simulations visible. Follow with
+the intermediate builds at the new stop phases. Label as
+simulated selection, no supplier tolerance or bench result.
