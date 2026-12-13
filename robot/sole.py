@@ -209,7 +209,8 @@ def press(clock:wp.array(dtype=int),x:wp.array(dtype=wp.vec3d),v:wp.array(dtype=
           bound:wp.array(dtype=wp.vec3),mu:wp.array(dtype=float),radius:float,
           stiff:float,rho:float,zeta:float,dt:float,slip:wp.array2d(dtype=wp.vec3),
           force:wp.array(dtype=Any),moment:wp.array(dtype=Any),signal:wp.array2d(dtype=Any),
-          high:wp.array(dtype=float),log:wp.array2d(dtype=Any),follow:wp.array2d(dtype=float),heel:float,fault:wp.array(dtype=float)):
+          high:wp.array(dtype=float),log:wp.array2d(dtype=Any),follow:wp.array2d(dtype=float),heel:float,
+          fault:wp.array(dtype=float),phase_delay:float):
     i,k=wp.tid()
     a=ids[i][0]
     b=ids[i][1]
@@ -249,7 +250,7 @@ def press(clock:wp.array(dtype=int),x:wp.array(dtype=wp.vec3d),v:wp.array(dtype=
             wp.atomic_max(high,1,fn/area[i])
             # Load-weighted material speed in the moving surface frame.
             # Mark originally loaded quadrature locations without pinning them.
-            second=float(clock[0])*dt
+            second=float(clock[0])*dt-phase_delay
             if second>2.06 and second<2.10 and fn>1.e-4:
                 follow[i,k]=1.
             vt=wp.length(rel-wp.dot(rel,outward)*outward)

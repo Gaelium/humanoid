@@ -4436,3 +4436,36 @@ inference rules. Refine the four seed 42000 reference motions
 from 4 to 8 to 16 kHz with signed endpoints and the F34f limits
 if successful. Keep the original first-unload criterion for
 comparison. No hardware inference from the contact substitution.
+
+### F36c · 2026-12-13 UTC · actuator-limited reference timing
+
+F36b case 4 is still closing from 13 mm gap at 1.61 s,
+compared with 3.5 mm on the direct comparator at the same
+sample. Both lifted the leading ridge near 2 s. The first
+then lost it. Center cases 16–17 did retain the cloth. Use
+all eight M1 36 mm opening starts (full and stepped, center
+and edge, one and two layers). Record the original schedule,
+then add 1.4 s stationary dwell before lift, or extend the
+closing trajectory from 1.0 to 2.4 s without the extra dwell.
+For both slower trials extend reopening to 1.65 s. With
+17.6 mm requested motion per slide the quintic reference
+peak is 13.75 mm/s at close and 20 mm/s at release.
+Keep the command force, relative lift, hold and retreat
+motion unchanged, including all F36b gates. No trajectory
+feedback from the cloth. Paired slow routes each take 7.65 s.
+There are 24 trials including eight instrumented repeats.
+Retain failed grips. Compare the repeat score after removing
+only the pre-lift sample and require identical states in the
+recorded 5 Hz curve and identical event lists.
+
+Add gap, ridge height, underside and 50 ms bilateral force
+history summary at lift. Shift the original patch observation,
+contact and slip scoring, initial material labels, dwell, hold
+and final clearance together. A closed gap can still contain
+no cloth. Diagnose a lost gather separately from speed,
+excessive indentation and a double pick. Plot paired changes
+in held height and retention versus jaw speed and separation.
+Isolate time at preload by directly comparing dwell versus
+slow closure. The original versus either longer motion also
+changes the opening clock. Repeat promising conditions on M6
+and finer meshes before a hardware conclusion.

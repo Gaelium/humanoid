@@ -6,7 +6,7 @@ from . import reduction, elastic
 from .shell import Operator
 from .sole import press,scan,about_z
 from .quadrature import samples
-from .fingers import schedule,tips
+from .fingers import schedule,tips,Timing
 
 
 @wp.func
@@ -137,6 +137,7 @@ def advance(clock:wp.array(dtype=int),dt:float,refs:wp.array2d(dtype=wp.vec3),
 class Guided(Operator):
     def __init__(self,c,s,n,command=None,claws=None,yaw=None):
         self.c=c
+        self.phase_delay=Timing.plan(c).carry
         self.n=n
         self.tips=tips(c) if claws is None else claws
         count=len(self.tips)
@@ -207,7 +208,7 @@ class Guided(Operator):
         wp.launch(press,(len(self.ids),len(self.tips)),inputs=[s.clock,s.x,s.v,s.force,self.n,self.ids,self.weights,
                   self.area,self.center,self.vel,self.spin,self.half,self.shape,self.angle,self.bound,self.mu,
                   c["radius"],c.get("rubber",c["stiffness"]),c["density"],c["damping"],s.dt,self.slip,
-                  self.force,self.moment,self.signals,self.high,self.log,self.follow,self.heel,s.high])
+                  self.force,self.moment,self.signals,self.high,self.log,self.follow,self.heel,s.high,self.phase_delay])
 
     def after(self,s,i):
         wp.launch(advance,len(self.tips)//2,inputs=[s.clock,s.dt,self.refs,self.rates,self.effort,self.center,
@@ -223,9 +224,9 @@ class Guided(Operator):
     def score(self,s,m,events):
         if s.c.get("task")=="pinch":
             journal=self.log.numpy()
-            m.update(interface=interface(journal[:,-2:],s.dt))
+            m.update(interface=interface(journal[:,-2:],s.dt,self.phase_delay))
             if journal.shape[1]>2:
-                m.update(lower_interface=interface(journal[:,:-2],s.dt))
+                m.update(lower_interface=interface(journal[:,:-2],s.dt,self.phase_delay))
         if self.journal.shape[0]>1:
             j=self.journal.numpy()
             peak=np.max(abs(j),axis=0)
@@ -247,12 +248,12 @@ class Guided(Operator):
                  direct_plane_N=high[6],resultant_N=high[7],lift_drive_N=high[8],motor_abs_J=self.energy.numpy().sum(dtype=float),pair_speed_m_s=high[10])
 
 
-def interface(signals,dt):
+def interface(signals,dt,delay=0.):
     """Separate measured surface speed from rigid displacement of a neighborhood."""
     normal,motion,saturation,retained=signals.transpose(2,0,1).astype(float)
-    a=round(2.08/dt)
-    b=round(3.05/dt)
-    z=round(3.35/dt)
+    a=round((2.08+delay)/dt)
+    b=round((3.05+delay)/dt)
+    z=round((3.35+delay)/dt)
     force=normal[a:z]
     speed=motion[a:z]/np.maximum(force,1.e-12)
     include=force>=.05

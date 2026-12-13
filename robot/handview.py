@@ -58,8 +58,10 @@ class Gallery:
         center=p[:,:3].mean(axis=0)
         views=[camera([0.,0.,.032],-116,27,.23),camera(center,-90,8,.09)]
         images=self.renderer.render(x,views,bodies(p,self.hand.tips),.30)
-        phase=("Approach" if t<.52 else "Preload" if t<.68 else "Gather" if t<1.87 else
-               "Lift" if t<3.05 else "Hold" if t<3.42 else "Release" if t<4.42 else "Retreat")
+        held=t-score.delay.carry
+        phase=("Approach" if t<.52 else "Preload" if t<.68 else "Gather" if t<1.87+score.delay.gather
+               else "Pause" if held<1.87 else "Lift" if held<3.05 else "Hold" if held<3.42
+               else "Release" if t<4.42+score.delay.retreat else "Retreat")
         clock=round(t/self.world.dt)
         force=np.zeros(2)
         if clock:

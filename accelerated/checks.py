@@ -321,6 +321,18 @@ class ForceTests(unittest.TestCase):
                               "initial_load_fraction"),(2.,12.7,1270.,.375,.75)):
             np.testing.assert_allclose(out[key],[value,0.])
 
+    def test_interface_tracks_delayed_hold(self):
+        from robot.guide import interface
+        data=np.zeros((560,2,4))
+        data[208:335,:,0]=1.
+        data[208:335,:,1]=.003
+        data[305:335,:,3]=.75
+        a=interface(data,.01)
+        b=interface(np.pad(data,((140,65),(0,0),(0,0))),.01,1.4)
+        for key in a:
+            np.testing.assert_allclose(a[key],b[key],rtol=1.e-12)
+        np.testing.assert_allclose(b["initial_load_fraction"],.75)
+
     def test_sampled_rack_reacts_on_both_slides(self):
         import warp as wp
         from robot.guide import Guided

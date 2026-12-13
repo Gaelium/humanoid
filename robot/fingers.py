@@ -96,6 +96,34 @@ def blend(t,a,b):
     return u**3*(10.+u*(-15.+6*u))
 
 
+@dataclass(frozen=True)
+class Timing:
+    """Extra seconds in a pinch. Lift, hold and final settle keep their lengths."""
+    gather:float=0.
+    pause:float=0.
+    opening:float=0.
+
+    @property
+    def carry(self):
+        return round(self.gather+self.pause,8)
+
+    @property
+    def retreat(self):
+        return round(self.carry+self.opening,8)
+
+    @classmethod
+    def plan(cls,c):
+        extra=c.get("pinch_timing")
+        if extra is None:
+            return cls()
+        s=cls(**extra)
+        if (c["task"]!="pinch" or c["model"]!="shell_pick" or
+                any(not 0.<=v<=3. or abs(round(100*v)-100*v)>1.e-8 for v in extra.values())
+                or abs(c.get("duration",5.6)-5.6-s.retreat)>1.e-8):
+            raise ValueError("Pinch delays must keep the original scoring windows")
+        return s
+
+
 def trajectory(c,claws,t):
     """Positions of COM spring references, additional closing effort and driven spin."""
     dt=c["dt"]
@@ -103,20 +131,22 @@ def trajectory(c,claws,t):
     supply=c.get("preload",1.8)
     close=c.get("squeeze",2.3)
     approach=blend(t,.10,.52)
-    pinch=blend(t,.68,1.68)
-    effort=blend(t,1.55,1.75)
-    lift=blend(t,1.87,3.05)
-    release=blend(t,3.42,4.42)
-    leave=blend(t,4.48,5.12)
+    delay=Timing.plan(c)
+    held=t-delay.carry
+    pinch=blend(t,.68,1.68+delay.gather)
+    effort=blend(t-delay.gather,1.55,1.75)
+    lift=blend(held,1.87,3.05)
+    release=blend(held,3.42,4.42+delay.opening)
+    leave=blend(t-delay.retreat,4.48,5.12)
     gap=c.get("opening",.036)*(1.-pinch+release)+c.get("minimum",.0008)*(pinch-release)
-    spin=c.get("spin",5.0)*(blend(t,.64,.84)-blend(t,1.52,1.71))
-    spin-=c.get("backspin",0.)*(blend(t,3.42,3.52)-blend(t,3.69,3.79))
+    spin=c.get("spin",5.0)*(blend(t,.64,.84)-blend(t-delay.gather,1.52,1.71))
+    spin-=c.get("backspin",0.)*(blend(held,3.42,3.52)-blend(held,3.69,3.79))
     nominal=c["radius"]*2*c.get("layers",1)
     columns=[]
     for i,(tip,side) in enumerate(zip(claws,[-1,1])):
         anchor=origin[0]+side*(gap*.5+tip.support[0])
         height=nominal+tip.support[2]+(.020*(1.-approach)-supply/tip.kz*approach)*(1.-lift)+.068*lift+.034*leave
-        effort_command=side*close*(effort-blend(t,3.37,3.46))
+        effort_command=side*close*(effort-blend(held,3.37,3.46))
         omega=side*spin*int(tip.drive)
         columns.append(np.stack([anchor,np.full_like(t,origin[1]),height,effort_command,omega],axis=-1))
     return np.stack(columns,axis=1)
@@ -186,6 +216,8 @@ class Score:
         self.n=n
         self.tips=tips(c)
         self.c=c
+        self.delay=Timing.plan(c)
+        self.at_lift=None
         self.weight=sheet.mass_fraction[-n:]*c.get("layers",1)
         self.series=[]
         self.ref=None
@@ -216,7 +248,11 @@ class Score:
                        p[2]-tip.half[0]*np.linalg.norm(matrix(p)[2,[0,2]])-tip.half[1]*abs(matrix(p)[2,1])
                        for p,tip in zip(poses,self.tips))
         self.min_z=min(self.min_z,underside)
-        if t>=2.08-1e-7 and t<=3.35+1.e-7:
+        held=t-self.delay.carry
+        if abs(held-1.87)<1.e-7 and c.get("observe_gather"):
+            self.at_lift=dict(time_s=t,gap_mm=1000*gap,ridge_mm=1000*dz.max(),
+                              underside_mm=1000*underside)
+        if held>=2.08-1e-7 and held<=3.35+1.e-7:
             if self.patch is None:
                 self.patch=np.where(np.min(ds[:,-n:],axis=0)<c["radius"]+.002)[0]
             if len(self.patch):
@@ -224,7 +260,7 @@ class Score:
                 if self.ref is None:
                     self.ref=d
                 self.tracking=max(self.tracking,np.percentile(np.linalg.norm(d-self.ref,axis=1),90))
-        if 3.05-1e-7<=t<=3.35+1e-7:
+        if 3.05-1e-7<=held<=3.35+1e-7:
             self.window.append((dz.max(),raised))
         if len(x)>n:
             low=x[:-n]-self.initial[:-n]
@@ -239,10 +275,18 @@ class Score:
             return
         dt=self.c["dt"]
         clock=(1+np.arange(len(readings)))*dt
-        keep=(clock>=3.05-1.e-8)&(clock<3.35-1.e-8)
-        final=clock>5.12
+        held=clock-self.delay.carry
+        keep=(held>=3.05-1.e-8)&(held<3.35-1.e-8)
+        final=clock>round(5.12+self.delay.retreat,8)
         force=readings[:,-2:]
         both=np.min(force,axis=1)
+        if self.c.get("observe_gather"):
+            if self.at_lift is None:
+                raise ValueError("No pre-lift sample")
+            ready=(held>1.82+1.e-8)&(held<=1.87+1.e-8)
+            assert ready.sum()==round(.05/dt)
+            metrics.update(at_lift=dict(self.at_lift,both_fraction=np.mean(both[ready]>=.05),
+                           mean_contact_N=force[ready].mean(axis=0)))
         if not self.window or not final.any():
             raise ValueError("Missing scoring phase")
         view=np.asarray(self.series)
