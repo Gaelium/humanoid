@@ -9677,3 +9677,38 @@ cupboard recovery (34) and the first shelf obstruction (36).
 Use 20 Hz offscreen cameras and the unchanged CPU solver. Require
 exact scene, event, metric and final-state matches. No clips for
 failed preflight requests with no dynamics.
+
+## G3b · Does the moving robot acquire the fabric?
+
+G2f reaches a plane without load. Move to two-way native MuJoCo
+contact with free 2D flex elements and the same outboard robot,
+return path, elastic jaw drive and wheel model. Use a flat, tapered
+single-sheet representation of a collapsed sock on a continuous floor,
+a two-hand ordinary towel and an overlapping pile of towel, skewed
+cloth and sock. No pins, slots, attachments or scripted cloth
+movement. All layers start free and settle during the approach.
+Choose the top layer and near edge by known state. This is a
+prepared overlap, not a randomly crumpled pile. Keep any contact
+before closing. Record unplanned collisions, grasp acquisition,
+trajectory tracking, peak and minimum sustained lift, fraction
+raised, lower-layer transport and competing grasps, release and
+retreat. Count every drop.
+
+Use nominal M on both G5 ends first. The initial ≤25 mm nominal
+cell pitch is a CPU coupling check. Use self contact, 0.5 mm
+elastic thickness for bending, nominal D = 40 µN m, independent
+contact radii and compliant edge equalities. The effective tensile
+response depends on the time step and solver. Do not infer
+qualification from these meshes. Keep G3a and further GPU
+comparisons independent. Report step time, integration age,
+strain, indentation, force and solver warnings. Require pad
+contact on every commanded finger at ≥0.05 N for 90% of the
+last 120 ms of grip and 350 ms hold, ≥40 mm sustained maximum rise
+and ≥5% area raised 25 mm in hold. Demand hand-relative patch
+drift ≤12 mm, no competing ≥0.05 N grasp in hold, lower rise <8 mm
+and lower planar drift <10 mm. Require a clear opening and no
+terminal hand load, a 40 mm retreat, a settled article, ≤25%
+edge strain and no gross penetration. Preserve the 5 mm full
+wheel guard, normal machine gates and actual upper and lower
+grasp forces. Run a time-step or mesh check before accepting
+a change in outcome.

@@ -2420,3 +2420,12 @@ release including any falling, sliding or residual contact.
 Show block 22, cupboard 34 and shelf 36, each before and after
 the route change. The fixed shelf opening and new tip event
 remain in the cut. Keep all six originals local.
+
+### G3b · Count where acquisition fails
+
+Keep both arms, all wheels, unmarked surfaces and the entire
+free object in the wide view. Track the active grasp and any
+second layer separately. Show the lifted object through release
+or the empty return after a miss. Put the coarse coupling pitch
+on the image or accompanying caption. Never present a guided
+high-resolution shell as the fabric from this run.

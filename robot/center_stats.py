@@ -45,7 +45,7 @@ class Recorder:
             i=c.dist.argmin()
             val=-c.dist[i]*1000.
             if val>self.depth["mm"]:
-                self.depth.update(mm=val,pair=[self.v.model.geom(j).name for j in c.geom[i]],t=t)
+                self.depth.update(mm=val,pair=[self.v.model.geom(j).name if j>=0 else "fabric" for j in c.geom[i]],t=t)
                 if val>5.:
                     self.events.setdefault("deep_contact",t)
         if self.audit:
