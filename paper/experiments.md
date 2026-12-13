@@ -8954,3 +8954,87 @@ contact-height slip. Require matching histories,
 contact decisions and endpoint hashes. Hold the
 same camera and geometry for the four paired 6 mm
 cases except for framing to the article.
+
+### F45a · 2026-12-13 UTC · seat the core before transferring load
+
+The shelf on the F40k stem starts at Y = 5 mm. The shoe
+slot in the unfastened F39w wrap ends at 4.8. The 0.20 mm
+fit clearance carries no normal pressure until it closes.
+The F40l–n cases assume that it is already seated with no
+motion at the mount. Keep their results as a conditional
+comparison. Do not spend that clearance twice. Test
+whether a moment can be supported by the intended joint.
+Do not change either exterior contact surface.
+
+Consider only normal forces on the local +Y jaw. Assume
+a rigid core, flat seat with compression only and pilot
+centers capable of applying tensile force only. Minimize
+the total tensile force subject to force and moment
+balance about X and Z. Permit a compression resultant
+anywhere in the bounding rectangle from X = 126 to the
+end of the stem and Z = ±19. This optimistic relaxation
+includes voids and access grooves. Separately remove the
+bottom span inaccessible along the Y = 5 plane due to
+the 3.05 mm radius X access bore centered at Z = −18,
+Y = 6. Retain only material beyond its boundary.
+Compute at 10 and 36 N, X = 130, 155, 169, 176, 184,
+Z = 0, ±25 and ±52. Exclude the two 52 mm offsets
+beyond X = 170 from the physical span. Include the
+four physical extrema at X = 170, 184 and Z = ±52,
+±32 respectively. Include X = 126, Z = 0 and ±52.
+These are projections of a normal wrench. A rounded
+end also transmits other components. Solve equilibrium
+within 0.000001 N and 0.0001 N mm. Cross-check independent
+lever-arm lower bounds and zero moment. These are lower
+bounds on tension, never a suggested preload, torque
+or rating.
+
+Compare a seated version of the existing two-hole joint
+to a longer seat through X = 164, with additional pilots
+at X = 158. Both pairs use Z = ±11 mm. A worthwhile
+change must remove the need for tension under a 36 N
+central load at X = 155 mm and reduce the worst required
+total across physical probes by at least half. Also report
+the actual gap in the old assembly and how a 0.20 mm
+translation of each shoe would affect opening.
+
+### F45b · 2026-12-13 UTC · preserve the smooth outer face
+
+Keep the 0.35 mm F40k internal tab buildup and the outer
+profile. Compare the existing nominal F39w slot as an
+unseated control to two seated core alternatives. End
+the pocket at Y = 5 mm without translating the pad. Keep
+0.20 mm side and end relief in both. The short version
+retains the existing two centers. Extend the other stem
+to X = 164 over Y = 5–12.5, Z = ±19. The new pilots at
+158 have at least 6 mm modeled engagement available.
+Relieve the extension for straight access to both
+positive-Y carriage screws. Use the original wrap
+thickness and mass fractions and add 2 g per new
+fastener. Keep original carriage and shoe service paths.
+Use the original dimensions, panel and nine positions.
+Run a negative test with the short pocket on the longer
+support. Require detection of interference. Require every
+candidate solid valid, STEP and STL agreement, actual
+zero nominal seating gap, positive common face area,
+65 separate nominal parts and no overlaps over 0.001 mm³
+for every selected layout. Check loose X and Z clearances,
+pilot access, complete 64 mm projected tip and heel,
+mounting envelopes, nominal and inward cover gates and
+0.30 mm around the buildup as before. Reject additional
+mass over 10 g per slide relative to F40k. Keep the
+fasteners represented by their occupied paths and point
+mass only. No strength, preload or waterproofing credit.
+Export a passive local comparison kit with original
+source hashes. Retain a heavier web option as a separate
+path if the principal remaining response is root flex.
+
+#### F40n extension · 2026-12-13 UTC · repeat the full block
+
+At six completed 4 and 8 kHz records, start 110 has a
+1.30 mm slip disagreement for the two local clamps at
+5% damping. Activate 16 kHz for the entire panel,
+including all rigid and same-start controls. Keep the
+first two rates in the decision. Report 1 mm slip
+agreement in addition to the existing criteria.
+No retuning between clocks.

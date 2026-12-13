@@ -21,7 +21,15 @@ def cases():
                 yield dict(c,shield="backed",**form)
 
 
+def fast():
+    # Keep even the agreement controls, in original case order.
+    for c in cases():
+        if c["dt"]==1/8000:
+            yield dict(c,dt=1/16000)
+
+
 if __name__=="__main__":
     z=list(cases())
     assert len(z)==80
     store("shoecycle",dict(common={},cases=z))
+    store("shoefast",dict(common={},cases=list(fast())))

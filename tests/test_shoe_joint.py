@@ -26,6 +26,7 @@ class MountedEnd(TestCase):
     def test_profile(self):
         z=cases()
         self.assertEqual(len(z),80)
+        self.assertEqual(list(shoe_cycles.fast()),[dict(c,dt=1/16000) for c in z[1::2]])
         self.assertEqual(len({(c["matched_case"],c["dt"]) for c in z}),16)
         self.assertEqual(sum("flexible" in c for c in z),64)
         for c in z:

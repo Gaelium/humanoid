@@ -2209,3 +2209,13 @@ contact with the table. Pair the two speed peaks at
 46.75 and 58.13 mm/s with the lower approach motion
 misses at 16.15 and 15.42 mm. Keep the 10 mm pitch
 and idealized start explicit. Raw motion is local.
+
+**F45a–b** Section the 4.8 mm pocket face against the
+5 mm stem plane. Enlarge the 0.20 mm clearance with an
+explicit scale. Show why tightening could change the
+opening. Compare the short seated core, longer support
+and one wrong-pocket interference. Show the same
+36 N arrow at 155 mm, then move it to the end and
+both shoulders. Label minimum required tension as a
+lower bound on the entire fastener set. Show the side
+clearances and grams per slide before any grip score.
