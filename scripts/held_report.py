@@ -223,6 +223,58 @@ def percent(v):
     return f"{v['rate']:.1f} [{v['wilson_lo']:.1f}, {v['wilson_hi']:.1f}]"
 
 
+def access(records):
+    """Post-score counts. A brief unpermitted touch need not set the sustained event."""
+    for cell in CELLS:
+        rows=[r for r in records if r["mode"]=="E" and r["cell"]==cell]
+        running=[r for r in rows if r["executed"]]
+        impacts=[r for r in running if "collision" in r["flags"].split()]
+        missed=[r for r in impacts if not r["predicted"]]
+        overhead=[r for r in impacts if r["contact"].endswith(" upper_unit")]
+        yield dict(cell=cell,total=len(rows),credited=sum(r["credited"] for r in rows),
+                   refused=len(rows)-len(running),predicted=sum(r["predicted"] for r in running),
+                   collisions=len(impacts),missed=len(missed),
+                   at_cap=sum(r["eligible_four"] for r in missed),
+                   handoff=sum(r["task"]=="handoff" for r in missed),overhead=len(overhead),
+                   brief=[r["run"] for r in running if r["contact"] and r["credited"]])
+
+
+def access_report(records):
+    cells=list(access(records))
+    lines=["### Why room access comes first","",
+           "Exploratory breakdown after scoring, E only. Each row has 375 requests. "
+           "The first two exclusions are disjoint. The remaining columns describe events "
+           "during motion and overlap those exclusions. An overhead case has an upper "
+           "cabinet as the first observed interference and a collision event somewhere in "
+           "the motion. The two observations can occur at different times.","",
+           "| Stratum | No path | Negative gap | Collision event | Event with nonnegative gap | Overhead first |",
+           "|---|---:|---:|---:|---:|---:|"]
+    for row in cells:
+        lines.append("| {cell} | {refused} | {predicted} | {collisions} | {missed} | {overhead} |".format(**row))
+    def count(k,changed=None):
+        return sum(r[k] for r in cells if changed is None or (r["cell"] in ("room","both"))==changed)
+    brief=[name for r in cells for name in r["brief"]]
+    ids=", ".join(f"`{name}`" for name in brief)
+    lines+=["",f"Pooling the two original room strata gives {count('credited',False)}/750. With changed "
+            f"rooms it is {count('credited',True)}/750. Of the {750-count('credited',True)} misses there, "
+            f"{count('refused',True)+count('predicted',True)} were already excluded by command search or "
+            f"predicted interference. Of {count('collisions',True)} motions with a collision event in those "
+            f"rooms, {count('overhead',True)} first touched an overhead cabinet. The room shift changes "
+            "several variables at once. Isolate parking, approach height and packaging on matched starts "
+            "before blaming the arm length or changing the hand.","",
+            "The [route screen](../robot/home_routes.py) checks selected pairs at phase boundaries and "
+            "at most 75 ms apart. It caps clearance at 4 mm and omits robot-to-robot pairs. "
+            f"Of {count('missed')} collision events on motions with nonnegative gaps, {count('at_cap')} "
+            f"occurred even at the cap and {count('handoff')} were handoffs. A larger threshold alone "
+            "cannot protect both arms. Check both sweeps including the return and the carried object.","",
+            "The [monitor](../robot/monitor.py) records the first disallowed pair immediately but requires "
+            f"20 ms to raise the collision event. {len(brief)} credited E motions recorded a brief contact "
+            f"({ids}). Excluding every observed touch gives {count('credited')-len(brief)}/1,500. "
+            "This is a sensitivity check. The original score and all collision flags remain unchanged. "
+            "No result authorizes execution on hardware.",""]
+    return lines
+
+
 def report(g,tables):
     totals=tables["unseen"]
     records=[v for name in NAMES for v in tables[name]]
@@ -261,8 +313,8 @@ def report(g,tables):
     out+=["","### All requests by action","",
           "Wilson intervals describe the selected draws and do not include model error. "
           "The first two columns use 100 starts per action. The four E columns each use "
-          "25. Only M and only E count changes within a request. Safe-start percentages "
-          "below condition on an available command, valid support and no modeled conflict.",
+          "25. Only M and only E count changes within a request. Conditional counts "
+          "below require an available command, valid support and no modeled conflict.",
           "","| Action | M % and interval | E % and interval | Familiar | Item | Room | Both | Only M | Only E |",
           "|---|---|---|---:|---:|---:|---:|---:|---:|"]
     for k in FULL:
@@ -295,10 +347,12 @@ def report(g,tables):
           f"delayed control is {M['only_here']}. The opposite change occurred on "
           f"{Econtrol['only_here']}. This paired difference includes sensitivity to the "
           "specific contact trajectory. It does not prove a hardware or planning cause.",
-          "","### Loads and control","",
+          "",*access_report(records),"### Loads and control","",
           "Worst measurements over all motions and separately over credited motions. "
           "Hand load is at the wrist. Duty is the modeled demand divided by the modeled "
-          "allowance. The support column covers the audited actions only. Loads are sampled.",
+          "allowance. The support column covers the audited actions only. Loads are sampled. "
+          "Deliberately conflicting trajectories can produce extreme reactions and wheel slip. "
+          "These are failed simulated states and cannot be used as design loads.",
           "","| Mode | Scope | Reach, mm | Support margin, mm | Wheel slip, mm | Wrist, N | Wrist, N m | Duty | Dock, mm | Excess support, N |",
           "|---|---|---:|---:|---:|---:|---:|---:|---:|---:|"]
     for v in (M,Econtrol):
@@ -317,7 +371,7 @@ def report(g,tables):
         scale,unit=(1000.,"mm") if k=="lift" else (180./np.pi,"°")
         out.append(f"| {k} | {unit} | {scale*e['peak_'+k]:.3f} | {scale*e['rms_'+k]:.3f} |")
     out+=["","### Recorded failure evidence","",
-          "First observed action flags and first collision pairs among failed E requests. "
+          "First observed action flags and first disallowed contact pairs among failed E requests. "
           "A first flag identifies an observed event. Attribution requires a matched control. The attempt records retain "
           "all flags, sampled locations, timestamps and replays.","",
           "| Flag or pair | Occurrences | Example |","|---|---:|---|"]

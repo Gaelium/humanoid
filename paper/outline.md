@@ -1634,3 +1634,31 @@ work, both half folds completed, yet the crease intervention failed
 the stationary-half gate 16/16 and only 3/8 active stacks passed.
 Keep the no-contact hover and the assisted stick return outside any
 claim of unaided household operation.
+
+### G7 · Household transfer with the target state supplied
+
+[Paired transfer study](../evidence/unseen.md) and
+[figure](../evidence/figures/unseen.svg). Report 872/1,500 M and
+869/1,500 E on the frozen 15-action suite. The E interval is 55.4–60.4%
+under the descriptive Wilson calculation. In familiar, changed item,
+changed room and joint shifts E completed 345, 336, 94 and 94 out of
+375. With both shifts the difference from familiar is −66.9 percentage
+points. The strata have separate draws. The test weights chosen task
+families equally and does not estimate prevalence.
+
+The 73 missing paths and 462 negative predicted gaps all occur in the
+two room shifts. Of the remaining 965 E motions, 869 completed the
+action and load gates. Include failures when comparing designs. With a
+4 mm screen the count drops to 784 of the original 1,500. Overhead units
+appeared first on 261 of 468 changed-room motions with sustained
+collision. All 22 E collision events missed by the clearance threshold
+had a saturated 4 mm estimate. Nineteen were handoffs. The route screen
+omits robot-to-robot checks. An exploratory exclusion of even brief
+disallowed contact removes two credited cupboard actions.
+
+The net three-request M advantage masks five excess-load losses in E
+on two bowls and three plates, and two gains on the palm brush. Retain
+the 200 Hz sampling limitation. Revisit the envelope and collision
+checks before attributing the main losses to sensing or to the
+actuators. The public set is now available for reproducible comparison.
+Use fresh scenes for further tests of transfer.

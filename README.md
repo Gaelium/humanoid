@@ -10,7 +10,21 @@ See the [household roadmap](design/roadmap.md), [requirements](design/coverage.m
 [measurement sheet](design/measurements.md), [research outline](paper/outline.md),
 [evidence index](evidence/index.md) and [storyboard](video/storyboard.md).
 
-**Whole-machine benchmark.** The [current robot](evidence/twin.md)
+**Held-out household requests.** The same robot completed
+[869 of 1,500](evidence/unseen.md) with delayed control and 872 with
+reference feedback. Both modes had exact scene geometry. On new draws
+in familiar ranges it completed 345/375 with delay. Changing objects
+alone gave 336/375. Changing rooms gave 94/375, as did changing
+both. [Results by action](evidence/figures/unseen.svg) show how
+shelves, overhead cabinets and two-arm clearance constrain the machine.
+The [nine uncut recordings](evidence/unseenfilm.json) include a cup
+transfer and the same task hitting an upper cabinet. After setup use
+`python -m robot.run replay homesone-0301-af1d10a3` and
+`python -m robot.run replay homesone-0302-004ce36b`. The 3,000 runs
+tested individual rigid actions in synthetic scenes. Treat them as
+a public regression set for future work.
+
+**Development benchmark.** The [same mechanism](evidence/twin.md)
 passes 14 of 15 nominal actions and 49 of 60 varied starts with
 known poses in each control mode. The [paired figure](evidence/figures/twin.svg)
 shows the misses and the changes since the [first kitchen trials](evidence/home.md).

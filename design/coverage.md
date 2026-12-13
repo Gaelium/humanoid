@@ -783,3 +783,15 @@ for measuring transfer. Do not pool the different experiments.
 | Appliance hand | [Assisted cycles](../evidence/earlier.md) passed 32/40 at 16 kHz. Eight of 40 survived all three-rate checks | Measured load, travel and cover clearance. Keep supports and guides in the assistance label |
 | Laundry stages | [Three of eight active stacks](../evidence/earlier.md). Hover outcome separate. Two successful guided half folds | Same mobile robot from pickup to withdrawal on ordinary garments. Manual placement and guided fixtures remain separate |
 | Floor tools | 56/56 marked 36 mm assisted returns at one switch offset | Actual unmarked implements, cord or hose, acquisition, full use and return without fixture |
+
+### G7 · First transfer screen on the complete rigid machine
+
+| Requirement | Observed on 1,500 paired requests | Outstanding |
+|---|---|---|
+| Generalize across rooms and items | [Delayed control](../evidence/unseen.md) completed 345, 336, 94 and 94 out of 375 each on familiar, item, room and joint shifts. Reference total 872, delayed 869 | Fresh homes and item families, unseen from this decision onward. The four strata are independent synthetic draws |
+| Access shelves, sink, rack, furniture and worktops | In the two changed-room cells E completed 0/50 shelf, 1/50 basin and 5/50 rack extractions, 44/50 drawers and 40/50 cupboards | Alternate feasible base poses, housing clearance throughout motion, fitting cluttered boundaries and release |
+| Coordinate hands and protect contact | Of 22 E collision events on nonnegative screened gaps, 19 involved handoff trials. Two credited cupboard trials recorded shorter touches. Five additional load exclusions in E | Include self-collisions, brief contact, swept payload, independent stops and validated peak forces |
+| Manipulate cleaning tools | The unassisted rigid sponge completed 0/100. The palm brush completed 61/100 under the same mixture | Surface load and wipe coverage with measured wet commercial implements, acquisition, return and soil removal |
+
+No G7 scene used autonomy, cloth, an assist or a retry. The score
+cannot be combined with G8 perception or G9 recovery rates.

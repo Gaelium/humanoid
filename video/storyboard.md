@@ -2721,3 +2721,35 @@ Use eight original starts × five variants on the plate slide and label
 the rail and handle aids. On the cloth slide show 3/8 active stacks,
 with the no-contact hover outside the denominator. No original movie
 of that active stack panel is claimed.
+
+### G7 · Why a good-looking transfer can fail
+
+**Known geometry, E, simulation, 1×.** Keep all [nine originals](../evidence/unseenfilm.json)
+with [attempt IDs and scores](../evidence/unseen.md). Paths use
+`.local/clips/unseenfilm-NNNN.mp4`. The [selection rule](../paper/experiments.md)
+gives nine separate worlds in this order. Times start at zero on each
+clip. Display all 3,863 frames at 20 Hz when viewing the collection
+(193.15 s). The phase labels below use first recorded frames, with
+effect times from the simulation clock. Keep recorded repeats out
+of the 3,000-run score.
+
+| Take | Full length | What to watch |
+|---|---:|---|
+| 0000 | 20.55 s | Changed cup. Grip at 10.05, lift at 11.75, release at 17.15. Pass. |
+| 0001 | 24.55 s | Changed rigid sponge. Wipe starts at 16.45. Only 12.13 mm loaded against a 120 mm gate. Fail. |
+| 0002 | 19.75 s | Spoon in changed room. Release at 16.35. Pass with 0.40 mm screened clearance. Fails the 4 mm sensitivity rule. |
+| 0003 | 19.50 s | Cup in changed room. Belt case hits upper cabinet at 6.57. Support margin fails at 6.63. Keep the failed retreat visible. |
+| 0004 | 20.05 s | Cup with both changes. Lift at 11.30, release at 16.65. Pass. |
+| 0005 | 19.50 s | Mug with both changes. First pair is the left pad and neighboring clutter. Collision flag at 14.395. Fail. |
+| 0006 | 25.50 s | Familiar bowl. Overlay the 200 Hz load sample of 10.485 N at 12.245. The raw action passed. The registered 10 N gate failed. |
+| 0007 | 24.25 s | Familiar brush. Wipe starts at 16.15. Loaded stroke 197.85 mm. E passed where M failed placement. |
+| 0008 | 19.50 s | Two-hand bin. Both arms lift at 10.75 and release at 16.10. Pass. |
+
+Narration — “We gave the robot exact geometry. Changing the room
+cost much more than changing the article. Here the belt case meets
+the upper cabinet before the fingers close. In a different trial the
+bowl arrives, but the load was already over the line during pickup.”
+End on [all 15 actions](../evidence/figures/unseen.svg) and 869/1,500 E.
+Explain that 5/9 in this selection is editorial. The different cups
+are independent draws. We still lack a matched redesign, new-house
+autonomy and physical footage.

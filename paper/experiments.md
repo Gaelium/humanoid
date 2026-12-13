@@ -10535,3 +10535,23 @@ integration. G3e does not establish handling of full-size towels
 or a complete laundry chore. Use these results to choose between
 a turn of the wrist, a second purchase and a different hand.
 Defer any tip optimization pending a physical test.
+
+## G7 closeout · 13 December 2026 UTC
+
+The primary protocol above and all five source configurations are
+at `b3352b2b18d5489bda3f264fc9da125be9541c67`. All 3,000 terminal runs
+used that revision. Record 36 interrupted attempts separately, 18 in
+each of blocks two and three. Every requested case has a terminal
+result. A progress display exposed a raw aggregate from the second
+block before completion. No command, case, seed, stopping rule or
+selection criterion was changed. This was a frozen test with a visible
+progress measure, without full blinding. The analysis code was
+prepared during execution. A display-field mismatch for the 4 mm
+denominator was corrected after completion. It did not affect scoring.
+
+The breakdown by first interference, 20 ms event and any disallowed
+touch is exploratory. Keep the original gate, 4 mm sensitivity,
+measured load screen and all raw events. The first observed pair
+may precede or differ from the sustained contact. Match all recorded
+repeat inputs, physics, actions and traces separately from evaluation.
+These requests now form a public regression set.

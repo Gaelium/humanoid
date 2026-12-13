@@ -224,3 +224,22 @@ a higher cycle score alone as convergence. Keep all registered,
 unattempted inputs in the [pause inventory](../evidence/paused.json).
 Resume one only if it informs a whole-machine decision or necessary
 safety test.
+
+### G7 · Reconsider the working envelope before buying reach
+
+[Transfer results](../evidence/unseen.md) show 188/750 E completions
+with changed rooms versus 681/750 without that shift. In 535 of the 562
+misses the bounded search either had no reference or predicted a clash.
+An overhead unit appeared first in 261 of the 468 changed-room motions
+with sustained collision. A commanded reference alone is insufficient.
+
+1. Preserve G7. On selected public regressions, test valid parking
+   yaw and lateral displacement, lower approaches, simultaneous
+   two-arm clearance and escape routes. Count refusals.
+2. Compare against relocation or reduction of bulky wrist and lift
+   parts using the same effort, ordinary surfaces and cost accounting.
+   Include a compact Cartesian or different joint layout if the
+   feasible region remains small. Do not assume the base can strafe.
+3. Test perception and recovery on feasible commands separately. Hold
+   out new rooms and object families before another transfer claim.
+   No new campaign starts during the requested pause.

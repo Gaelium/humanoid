@@ -161,8 +161,9 @@ def verify(media=False, tracked=False):
     assert len(logged_ids)==len(all_rows) and set(logged_ids)==set(all_rows)
     revisions={r["revision"] for r in all_rows.values()}
     revisions.update(r["graphics"]["revision"] for r in all_rows.values() if "graphics" in r)
-    for revision in revisions:
-        subprocess.run(["git", "cat-file", "-e", revision+"^{commit}"], check=True)
+    # A local loose commit could pass cat-file yet disappear in a fresh full-history checkout.
+    reachable=set(subprocess.check_output(["git","rev-list","HEAD"],text=True).splitlines())
+    assert revisions<=reachable,sorted(revisions-reachable)
     if (root/"floor.csv").exists():
         with (root/"floor.csv").open() as f:
             cells = list(csv.DictReader(f))
@@ -332,6 +333,27 @@ def verify(media=False, tracked=False):
         with path.open() as f:
             assert list(csv.DictReader(f))==[{k:str(v) if v is not None else "" for k,v in r.items()}
                                             for r in expected],name
+    if (root/"unseen.csv").exists() and included(root/"unseen.csv"):
+        from scripts import compare_homes,held_report,home_film
+        panels=completed(held_report.INPUTS+" unseenfilm")
+        tables=held_report.results(panels)
+        for name,rows in tables.items():
+            check_table(name,rows)
+        assert included(root/"unseenfilm.json") and included(root/"unseen.md")
+        home_film.inspect("unseenfilm",panels,media)
+        assert (root/"unseen.md").read_text()==held_report.report(panels,tables)
+        portable=compare_homes.index(compare_homes.rows(root),baseline=True)
+        compare_homes.audit(portable,root/"unseen.csv")
+    if (root/"coupled.csv").exists() and included(root/"coupled.csv"):
+        from scripts import coupled_report,coupled_views
+        names=coupled_report.INPUTS+" "+coupled_report.EXTRA+" pileview"
+        panels=completed(names)
+        rows,pairs=coupled_report.results(panels)
+        check_table("coupled",rows)
+        check_table("coupled_pairs",pairs)
+        assert included(root/"contactfilm.json") and included(root/"coupled.md")
+        clips=coupled_views.inspect(media=media,stack=True)
+        assert (root/"coupled.md").read_text()==coupled_report.report(panels,rows,pairs,clips)
     if (root/"readback.csv").exists() and included(root/"readback.csv"):
         from scripts import readback_report
         panels=completed(readback_report.INPUTS)

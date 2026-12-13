@@ -1531,3 +1531,20 @@ mast strike on four previously passing horizontal tasks.
   `python -m scripts.paused` checks the digest, prior records and every
   missing index. `python -m scripts.history_audit` checks the registered
   source trees and dependency locks in the full Git history.
+
+- [G7 · Transfer with exact scene geometry](unseen.md) and [action-by-stratum figure](figures/unseen.svg).
+  [160 summaries](unseen.csv) include the aggregate rows, per-cell
+  counts, intervals and margins. The five detail files
+  [1](homesone.csv), [2](homestwo.csv), [3](homesthree.csv),
+  [4](homesfour.csv), [5](homesfive.csv) each have 600 unique
+  terminal results. The source table links every raw shard, including
+  36 interruptions. Recompute with `python -m scripts.held_report` and
+  independently join with `python -m scripts.compare_homes evidence`.
+  [Nine recordings](unseenfilm.json) and [timecodes](../video/storyboard.md)
+  include `homesone-0301-af1d10a3` (cup), `homesone-0302-004ce36b`
+  (overhead interference at 6.57 s) and `homesone-0308-51e5c2c9`
+  (10.485 N during gripping). Original files are local in
+  `.local/clips/unseenfilm-0000.mp4` through `unseenfilm-0008.mp4`.
+  Six raw passes, five credited. The nine recordings add no trials.
+  The new-room results identify access problems. They do not isolate
+  a mechanism limit, estimate autonomy or establish physical safety.

@@ -179,3 +179,20 @@ fitting planes beside the robot can reduce side strikes. Track changes
 to the deployed arm and stop. Count a veto as incomplete. Preserve
 the baseline warning-only run before changing feedback or adding
 retry. None of G8a–c uses the locked G7 actions for training or test.
+
+#### G7 outcome and next decision
+
+[All 1,500 requests](../evidence/unseen.md) now have paired M and E
+results. New objects in the familiar environment retained 336/375 E
+completions. Either shift containing new rooms retained only 94/375.
+The test changed clutter, overhead space, geometry and side returns
+together. The data locate a bottleneck without identifying one cause.
+
+For the next design review compare the same 3D task attempted from a
+different reachable base pose and from a different arm package. Use
+feasible paths from the same stow, both arms, furniture, carried object
+and release path. Include a post-approach observation only in a separate
+sensing comparison. Report both predicted and observed contacts. The
+current overhead and handoff problems occur even with known poses.
+Retain G7 as public regression data. A future transfer claim needs
+independent new examples.

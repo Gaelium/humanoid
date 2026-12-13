@@ -2698,3 +2698,33 @@ evidence 0.483, native environment 0.456, Git 0.176. No cleanup.
 Next reserve 0.068 GB for the last G7 block and up to 0.71 GB
 for the predetermined selection. Continue outstanding cloth runs,
 analysis and pause preparations only.
+
+## 2026-12-13 UTC · G7 closed, 3,000 primary attempts
+
+The [locked generalization test](evidence/unseen.md) used 1,500
+matched scenes, reference M 872/1,500 and delayed E 869/1,500.
+All cases have unique terminal results at b3352b2. The 36 interruptions
+are retained. A progress display showed a raw second-block aggregate.
+No policy, test or selection was adjusted. The [paper record](paper/experiments.md)
+separates the exploratory contact check and report correction.
+
+E completed 345/375 familiar, 336/375 changed item, 94/375 changed
+room, 94/375 both. Of 562 changed-room misses, 73 lacked a command and
+462 had a predicted clash. All 22 E collision events missed by the
+threshold survived the 4 mm screen, including 19 handoffs. Two credited
+cupboards had briefer disallowed touches. Prioritize moving the base,
+lowering the approach or changing the arm package under the same
+contacts and complete swept path. These tests used truth for geometry.
+Reserve new held-out examples for future claims.
+
+All nine [originals](evidence/unseenfilm.json) reproduced source
+metrics and events. Decoded 3,863 frames and preserved two interrupted
+takes. Five of the nine meet G7 gates. The bowl failed the added load
+check before lifting. All 160 comparison rows matched independently.
+Native 563 and isolated 49 checks passed.
+
+17.506 GB current and sampled peak, projected 19.926, normal room
+62.494, soft room 82.494, disk free 297.797. Local 16.332, evidence
+0.487, venv 0.456 and Git 0.188 GB. No cleanup. Allow up to 3.5 GB
+for isolated GPU verification and 1.8 GB for the final clean source
+export. Finish the active textile comparisons and checkpoint only.
