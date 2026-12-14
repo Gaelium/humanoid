@@ -1,0 +1,94 @@
+{
+ "attempts": 1800,
+ "batches": [
+  {
+   "args": {
+    "batch": "fxdev06",
+    "blocks": "0,1,2,3,4",
+    "cells": "",
+    "cohort": "",
+    "controller": "fable",
+    "limit": 0,
+    "modes": "M,E",
+    "options": "{}",
+    "tasks": "cup,mug,shelf,sink,rack,block,spoon,drawer,cupboard",
+    "workers": 12
+   },
+   "batch": "fxdev06",
+   "dirty": true,
+   "revision": "0db3004dc9689f8f8f0aa4af2199df5ce8d044ee",
+   "source_sha256": "dbe1f8ad673e29bc16d92315b5c9f8de260e63682db22f914ff9f721713ad486"
+  }
+ ],
+ "name": "fxdev06",
+ "note": "Development data: G7 requests were inspected while this code was written.",
+ "rooms_equal_frozen": 1800,
+ "summary": {
+  "E/all": {
+   "gain": 159,
+   "loss": 0,
+   "n": 900,
+   "new": 759,
+   "old": 600,
+   "wilson95": [
+    0.8181,
+    0.8656
+   ]
+  },
+  "E/changed": {
+   "gain": 157,
+   "loss": 0,
+   "n": 450,
+   "new": 309,
+   "old": 152,
+   "wilson95": [
+    0.6424,
+    0.7278
+   ]
+  },
+  "E/familiar": {
+   "gain": 2,
+   "loss": 0,
+   "n": 450,
+   "new": 450,
+   "old": 448,
+   "wilson95": [
+    0.9915,
+    1.0
+   ]
+  },
+  "M/all": {
+   "gain": 159,
+   "loss": 0,
+   "n": 900,
+   "new": 759,
+   "old": 600,
+   "wilson95": [
+    0.8181,
+    0.8656
+   ]
+  },
+  "M/changed": {
+   "gain": 157,
+   "loss": 0,
+   "n": 450,
+   "new": 309,
+   "old": 152,
+   "wilson95": [
+    0.6424,
+    0.7278
+   ]
+  },
+  "M/familiar": {
+   "gain": 2,
+   "loss": 0,
+   "n": 450,
+   "new": 450,
+   "old": 448,
+   "wilson95": [
+    0.9915,
+    1.0
+   ]
+  }
+ }
+}

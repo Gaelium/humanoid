@@ -1,0 +1,2846 @@
+{
+ "title": "Independent bill of materials of the Fable cost review",
+ "status": "Desk study of 2026-12-13. Nothing was bought, quoted or built. Every price is an estimate until a supplier quotation exists.",
+ "source_classes": {
+  "public_listing": "a price shown on a public page (the task's 'quotation from a public source'); url and date given; not a binding quotation, stock and shipping unverified",
+  "catalogue_estimate": "a class of standard part with a known price range; no specific page relied on, or a page for a comparable part",
+  "guess": "no drawing, no part number or no price point; engineering judgement"
+ },
+ "assumptions": {
+  "currency": "USD, December 2026",
+  "sales_tax_rate": 0.08,
+  "target_usd": 2500,
+  "rank_unknowns_on": "B",
+  "cuts_apply_to": "A",
+  "owner_supplied": [
+   "laptop with a discrete GPU (all planning and perception run on it)",
+   "one depth camera",
+   "household tools (vacuum, flat mop)",
+   "3D printer access",
+   "hand tools",
+   "assembly labour"
+  ],
+  "note": "low and high totals add the per-line bounds; they bracket the estimate and are not a confidence interval"
+ },
+ "checkpoint": {
+  "scenario": "pooled-import belt drive, economy hand guides, optical readout, outboard frame, right-post camera mount",
+  "scripts": [
+   "scripts/bom.py",
+   "scripts/hand_cost.py",
+   "scripts/optical_cost.py",
+   "scripts/view_cost.py"
+  ],
+  "sales_tax_rate": 0.08,
+  "freight_usd": 155.9,
+  "total_usd": "2777.56"
+ },
+ "configurations": {
+  "R": {
+   "title": "checkpoint bill, repriced",
+   "description": "The checkpoint's 58 lines at its quantities with independent prices, tax and this review's freight allowance. For comparison only; it is not a complete machine."
+  },
+  "A": {
+   "title": "one arm, first stage",
+   "description": "Cheapest credible machine: full base, one mast, lift, arm, wrist and hand, open-loop drives as the checkpoint specified, AGM battery, all missing mandatory lines."
+  },
+  "B": {
+   "title": "two arms, complete",
+   "description": "The machine the checkpoint intends, made complete: both arms, open-loop steppers with output encoders, AGM battery, all missing mandatory lines."
+  },
+  "C": {
+   "title": "two arms, CAN joints, lithium battery, second camera",
+   "description": "B with geared CAN actuators at shoulder and elbow, a lithium iron phosphate battery and a second depth camera."
+  }
+ },
+ "lines": [
+  {
+   "id": "c01",
+   "subsystem": "wrist and hand",
+   "line": "ST3215 12 V serial servo, two per wrist axis and one per jaw",
+   "checkpoint": {
+    "qty": 14,
+    "unit_usd": "20.63",
+    "basis": "listed 4+ tier",
+    "group": "arms",
+    "component": "Waveshare ST3215 12 V SKU 22414 two per wrist axis and one per jaw pair",
+    "source": "https://www.waveshare.com/st3215-servo.htm?sku=22414"
+   },
+   "unit_usd": {
+    "low": 20.63,
+    "expected": 26.0,
+    "high": 30.0
+   },
+   "source_class": "public_listing",
+   "url": "https://www.waveshare.com/st3215-servo.htm?sku=22414",
+   "checked": "2026-12-13 page fetched",
+   "note": "Checkpoint price confirmed: 21.99 single, 20.63 at four or more, duty unpaid, shipped from China. A US reseller lists 28.24 with tariffs included, so the landed expectation is higher than the ledger.",
+   "qty": {
+    "R": 14,
+    "A": 7,
+    "B": 14,
+    "C": 14
+   }
+  },
+  {
+   "id": "c02",
+   "subsystem": "arm structure",
+   "line": "365 mm arm links from 30 x 30 x 2 mm aluminium tube",
+   "checkpoint": {
+    "qty": 4,
+    "unit_usd": "8.00",
+    "basis": "estimate",
+    "group": "arms",
+    "component": "365 mm pitch links from 30x30x2 mm aluminum square tube",
+    "source": "https://www.onlinemetals.com/en/buy/aluminum-square-tube"
+   },
+   "unit_usd": {
+    "low": 8,
+    "expected": 12,
+    "high": 20
+   },
+   "source_class": "catalogue_estimate",
+   "url": null,
+   "checked": "",
+   "note": "Material is cheap; cut charges and minimum orders dominate. Plausible.",
+   "qty": {
+    "R": 4,
+    "A": 2,
+    "B": 4,
+    "C": 4
+   }
+  },
+  {
+   "id": "c03",
+   "subsystem": "wrist and hand",
+   "line": "Wrist gears, pins and bearing pairs, per hand",
+   "checkpoint": {
+    "qty": 2,
+    "unit_usd": "34.00",
+    "basis": "estimate",
+    "group": "arms",
+    "component": "Wrist gears timing belts pins and bearing pairs per hand",
+    "source": "https://www.sdp-si.com/"
+   },
+   "unit_usd": {
+    "low": 34,
+    "expected": 60,
+    "high": 130
+   },
+   "source_class": "guess",
+   "url": null,
+   "checked": "",
+   "note": "Low. Three module 1 gear pairs (44/36, 44/20, 44/34), shafts and at least six bearings per hand. 34 holds only with printed or the cheapest imported gears; catalogue metal gears are 6 to 15 each.",
+   "qty": {
+    "R": 2,
+    "A": 1,
+    "B": 2,
+    "C": 2
+   }
+  },
+  {
+   "id": "c04",
+   "subsystem": "arm structure",
+   "line": "6 mm aluminium joint plates and bearing supports",
+   "checkpoint": {
+    "qty": 1,
+    "unit_usd": "58.00",
+    "basis": "estimate",
+    "group": "arms",
+    "component": "6 mm aluminum joint plates and bearing support material hand drilled",
+    "source": "https://www.onlinemetals.com/"
+   },
+   "unit_usd": {
+    "low": 58,
+    "expected": 80,
+    "high": 160
+   },
+   "source_class": "catalogue_estimate",
+   "url": null,
+   "checked": "",
+   "note": "Low for four joints that each carry about 25 N m of tilting moment; hand drilling to bearing-seat accuracy is the real risk, not the metal.",
+   "qty": {
+    "R": 1,
+    "A": 0.5,
+    "B": 1,
+    "C": 1
+   }
+  },
+  {
+   "id": "c05",
+   "subsystem": "lift",
+   "line": "Braked NEMA 23 lift motor 23HS30-5004D-B280",
+   "checkpoint": {
+    "qty": 2,
+    "unit_usd": "40.90",
+    "basis": "listed",
+    "group": "lift",
+    "component": "23HS30-5004D-B280 braked NEMA23 operated below rated current",
+    "source": "https://www.omc-stepperonline.com/nema-23-stepper-motor-2-0nm-283-22oz-in-with-24v-4-5w-electromagnetic-brake-23hs30-5004d-b280"
+   },
+   "unit_usd": {
+    "low": 39.22,
+    "expected": 40.9,
+    "high": 50
+   },
+   "source_class": "public_listing",
+   "url": "https://www.omc-stepperonline.com/nema-23-stepper-motor-2-0nm-283-22oz-in-with-24v-4-5w-electromagnetic-brake-23hs30-5004d-b280",
+   "checked": "2026-12-13 search-result snippet",
+   "note": "Careful line: 40.90 single and 39.22 at five, 200 in stock in the search snippet (the page refuses automated fetches).",
+   "qty": {
+    "R": 2,
+    "A": 1,
+    "B": 2,
+    "C": 2
+   }
+  },
+  {
+   "id": "c06",
+   "subsystem": "lift",
+   "line": "15 mm profiled rail, 2 x 1500 mm with 4 blocks",
+   "checkpoint": {
+    "qty": 1,
+    "unit_usd": "107.90",
+    "basis": "listed",
+    "group": "lift",
+    "component": "HSR15 1500 mm two profiled rails and four blocks",
+    "source": "https://www.vevor.com/linear-guide-rail-c_10531/15-1500mm-2-x-linear-guideway-rail-4-x-square-type-bearing-block-hgh-15ca-p_010407324347"
+   },
+   "unit_usd": {
+    "low": 83,
+    "expected": 100,
+    "high": 125
+   },
+   "source_class": "public_listing",
+   "url": "https://www.newegg.com/p/34F-00KD-00014",
+   "checked": "2026-12-13 search-result snippet",
+   "note": "Careful line. Comparable 2-rail 4-block sets list at 83.22 and 87.99; the checkpoint's 107.90 is inside the range. HSR and HGR families do not interchange, and a 15 mm steel rail weighs about 1.45 kg/m, which the model omits.",
+   "qty": {
+    "R": 1,
+    "A": 1,
+    "B": 1,
+    "C": 1
+   }
+  },
+  {
+   "id": "c07",
+   "subsystem": "lift",
+   "line": "5M belt, idlers, clamps, 2:1 reduction and output, per lift",
+   "checkpoint": {
+    "qty": 2,
+    "unit_usd": "28.00",
+    "basis": "estimate",
+    "group": "lift",
+    "component": "15 mm 5M belt idlers clamps reduction and output per lift",
+    "source": "https://www.sdp-si.com/"
+   },
+   "unit_usd": {
+    "low": 28,
+    "expected": 50,
+    "high": 85
+   },
+   "source_class": "catalogue_estimate",
+   "url": null,
+   "checked": "",
+   "note": "Low. About 2.9 m of open belt, a 20 tooth drive pulley, two reduction pulleys with a closed belt, an idler and two clamps.",
+   "qty": {
+    "R": 2,
+    "A": 1,
+    "B": 2,
+    "C": 2
+   }
+  },
+  {
+   "id": "c08",
+   "subsystem": "lift",
+   "line": "Independent carriage catch (strip, pawl, springs), per lift",
+   "checkpoint": {
+    "qty": 2,
+    "unit_usd": "16.00",
+    "basis": "estimate",
+    "group": "lift",
+    "component": "Independent carriage catch steel strip pawl and springs",
+    "source": "https://www.mcmaster.com/"
+   },
+   "unit_usd": {
+    "low": 15,
+    "expected": 25,
+    "high": 50
+   },
+   "source_class": "guess",
+   "url": null,
+   "checked": "",
+   "note": "No mechanism drawing exists; the price is a placeholder for a safety function that must be tested by dropping the carriage.",
+   "qty": {
+    "R": 2,
+    "A": 1,
+    "B": 2,
+    "C": 2
+   }
+  },
+  {
+   "id": "c09",
+   "subsystem": "base",
+   "line": "23HE30-2804S open-loop NEMA 23 wheel motors",
+   "checkpoint": {
+    "qty": 2,
+    "unit_usd": "14.09",
+    "basis": "supplier direct five-unit price (pooled import)",
+    "group": "base",
+    "component": "23HE30-2804S 2.8 A NEMA23 wheel drive",
+    "source": "https://www.omc-stepperonline.com/e-series-nema-23-bipolar-1-8deg-1-9nm-269oz-in-2-8a-3-2v-57x57x76mm-4-wires-23he30-2804s"
+   },
+   "unit_usd": {
+    "low": 14.09,
+    "expected": 19.1,
+    "high": 26
+   },
+   "source_class": "public_listing",
+   "url": "https://www.omc-stepperonline.com/e-series-nema-23-bipolar-1-8deg-1-9nm-269oz-in-2-8a-3-2v-57x57x76mm-4-wires-23he30-2804s",
+   "checked": "2026-12-13 search-result snippet",
+   "note": "14.09 is the direct five-unit price and needs an import; 19.10 is the US-warehouse price. A three-pack listed at 42.27 supports the lower figure.",
+   "qty": {
+    "R": 2,
+    "A": 2,
+    "B": 2,
+    "C": 2
+   }
+  },
+  {
+   "id": "c10",
+   "subsystem": "base",
+   "line": "DM542T open-loop stepper drivers for lifts and wheels",
+   "checkpoint": {
+    "qty": 4,
+    "unit_usd": "19.02",
+    "basis": "supplier direct five-unit price (pooled import)",
+    "group": "base",
+    "component": "DM542T 18-50 V drivers for both lifts and wheels",
+    "source": "https://www.omc-stepperonline.com/digital-stepper-driver-1-0-4-2a-20-50vdc-for-nema-17-23-24-stepper-motor-dm542t"
+   },
+   "unit_usd": {
+    "low": 19.02,
+    "expected": 24.26,
+    "high": 32
+   },
+   "source_class": "public_listing",
+   "url": "https://www.omc-stepperonline.com/digital-stepper-driver-1-0-4-2a-20-50vdc-for-nema-17-23-24-stepper-motor-dm542t",
+   "checked": "2026-12-13 search-result snippet",
+   "note": "Listing class confirmed (a marketplace store lists 28.99). The driver has no torque or current output, so none of the simulated current-based contact detection can use it.",
+   "qty": {
+    "R": 4,
+    "A": 3,
+    "B": 4,
+    "C": 4
+   }
+  },
+  {
+   "id": "c11",
+   "subsystem": "base",
+   "line": "170 mm wheel, 4:1 reduction, stub axle and bearings, per side",
+   "checkpoint": {
+    "qty": 2,
+    "unit_usd": "34.00",
+    "basis": "estimate",
+    "group": "base",
+    "component": "170 mm rubber wheels 4 to 1 reductions stub axles and bearings",
+    "source": "https://www.mcmaster.com/"
+   },
+   "unit_usd": {
+    "low": 34,
+    "expected": 70,
+    "high": 130
+   },
+   "source_class": "catalogue_estimate",
+   "url": "https://zoro.com/service-caster-6-x-2-rubber-tread-on-cast-iron-keyed-drive-wheel-12-bore-scc-rss620-12-kw-2ss/i/G305442632",
+   "checked": "2026-12-13 search-result snippet",
+   "note": "Low. Plain 6 inch rubber wheels are 15 to 23, but a keyed drive wheel lists at 179; a hub adapter, a belt stage and two bearings per side do not fit in 34.",
+   "qty": {
+    "R": 2,
+    "A": 2,
+    "B": 2,
+    "C": 2
+   }
+  },
+  {
+   "id": "c12",
+   "subsystem": "base",
+   "line": "Rear caster and two anti-tip skids",
+   "checkpoint": {
+    "qty": 1,
+    "unit_usd": "22.00",
+    "basis": "estimate",
+    "group": "base",
+    "component": "Rear 100 mm caster and two low anti-tip skids",
+    "source": "https://www.harborfreight.com/"
+   },
+   "unit_usd": {
+    "low": 18,
+    "expected": 30,
+    "high": 60
+   },
+   "source_class": "catalogue_estimate",
+   "url": null,
+   "checked": "",
+   "note": "Plausible. The skids are in this line but not in the simulated model, whose tipping results use a three-point support.",
+   "qty": {
+    "R": 1,
+    "A": 1,
+    "B": 1,
+    "C": 1
+   }
+  },
+  {
+   "id": "c13",
+   "subsystem": "frame",
+   "line": "2040 extrusion, 5.6 m in cut lengths",
+   "checkpoint": {
+    "qty": 1,
+    "unit_usd": "89.00",
+    "basis": "estimate",
+    "group": "frame",
+    "component": "2040 extrusion for base posts and ties 5.6 m",
+    "source": "https://www.tnutz.com/product/exm-2040/"
+   },
+   "unit_usd": {
+    "low": 89,
+    "expected": 115,
+    "high": 170
+   },
+   "source_class": "catalogue_estimate",
+   "url": "https://www.rspsupply.com/p-696550-tslots-650046-aluminum-extrusion-per-inch-20mm-x-40mm-clear-must-order-cut-charge-per-piece.aspx",
+   "checked": "2026-12-13 search-result snippet",
+   "note": "Material alone agrees (0.35 per inch gives about 77 for 5.6 m); about ten cut charges and oversize parcels for the 1.3 m posts are not in the 89.",
+   "qty": {
+    "R": 1,
+    "A": 0.75,
+    "B": 1,
+    "C": 1
+   }
+  },
+  {
+   "id": "c14",
+   "subsystem": "frame",
+   "line": "Brackets, fasteners, T-nuts, inserts, standoffs and guards",
+   "checkpoint": {
+    "qty": 1,
+    "unit_usd": "63.00",
+    "basis": "estimate",
+    "group": "frame",
+    "component": "Brackets fasteners T nuts inserts standoffs and guards",
+    "source": "https://www.tnutz.com/"
+   },
+   "unit_usd": {
+    "low": 63,
+    "expected": 105,
+    "high": 200
+   },
+   "source_class": "catalogue_estimate",
+   "url": null,
+   "checked": "",
+   "note": "Low. About 40 brackets, 150 T-nuts and M3 to M6 screws in several lengths; assortments cost more than counted parts.",
+   "qty": {
+    "R": 1,
+    "A": 0.85,
+    "B": 1,
+    "C": 1
+   }
+  },
+  {
+   "id": "c15",
+   "subsystem": "frame",
+   "line": "PETG filament, 1 kg",
+   "checkpoint": {
+    "qty": 2,
+    "unit_usd": "20.00",
+    "basis": "estimate",
+    "group": "frame",
+    "component": "PETG 1 kg 1.75 mm",
+    "source": "https://us.polymaker.com/"
+   },
+   "unit_usd": {
+    "low": 14,
+    "expected": 20,
+    "high": 28
+   },
+   "source_class": "catalogue_estimate",
+   "url": null,
+   "checked": "",
+   "note": "Unit price fine. Two kilograms is short once covers, guards, pulleys and reprints are counted (see line n05).",
+   "qty": {
+    "R": 2,
+    "A": 2,
+    "B": 2,
+    "C": 2
+   }
+  },
+  {
+   "id": "c16",
+   "subsystem": "power",
+   "line": "Two 12 V 12 Ah AGM batteries",
+   "checkpoint": {
+    "qty": 1,
+    "unit_usd": "54.99",
+    "basis": "listed pair",
+    "group": "power",
+    "component": "ML12-12 AGM F2 batteries matched pair 12 V 12 Ah each",
+    "source": "https://www.homedepot.com/p/327887659"
+   },
+   "unit_usd": {
+    "low": 50,
+    "expected": 54.99,
+    "high": 65
+   },
+   "source_class": "public_listing",
+   "url": "https://homedepot.com/p/MIGHTY-MAX-BATTERY-ML12-12-12V-12AH-F2-SLA-AGM-DEEP-CYCLE-RECHARGEABLE-BATTERY-2-Pack-MAX3435087/323921405",
+   "checked": "2026-12-13 search-result snippet",
+   "note": "Careful line: 54.99 confirmed for the pair, 8.38 lb each. The energy is the problem, not the price (section 4.5).",
+   "qty": {
+    "R": 1,
+    "A": 1,
+    "B": 1,
+    "C": 0
+   }
+  },
+  {
+   "id": "c17",
+   "subsystem": "power",
+   "line": "24 V 2 A AGM charger",
+   "checkpoint": {
+    "qty": 1,
+    "unit_usd": "64.00",
+    "basis": "regular list",
+    "group": "power",
+    "component": "JAC0224-C 24 V 2 A external AGM charger",
+    "source": "https://www.batterystuff.com/battery-chargers/24-volt/schauer-chargers-24v-2-amp-smart-charger-jac0891-34.html"
+   },
+   "unit_usd": {
+    "low": 35,
+    "expected": 64,
+    "high": 70
+   },
+   "source_class": "public_listing",
+   "url": "https://www.batterystuff.com/battery-chargers/24-volt/schauer-chargers-24v-2-amp-smart-charger-jac0891-34.html",
+   "checked": "2026-12-12 by the checkpoint, not re-opened",
+   "note": "List price of a name-brand charger. A full recharge at 2 A takes about seven hours.",
+   "qty": {
+    "R": 1,
+    "A": 1,
+    "B": 1,
+    "C": 0
+   }
+  },
+  {
+   "id": "c18",
+   "subsystem": "power",
+   "line": "24 V to 12 V 25 A converter for the servo bus",
+   "checkpoint": {
+    "qty": 1,
+    "unit_usd": "69.00",
+    "basis": "2026 Q4 USD list",
+    "group": "power",
+    "component": "Orion 24/12-25 adjustable ORI241225020 set to 12.0 V",
+    "source": "https://latam.victronenergy.com/wp-content/uploads/2026/10/Pricelist-Victron-2026-Q4-USD-C.pdf"
+   },
+   "unit_usd": {
+    "low": 45,
+    "expected": 75,
+    "high": 95
+   },
+   "source_class": "public_listing",
+   "url": "https://latam.victronenergy.com/wp-content/uploads/2026/10/Pricelist-Victron-2026-Q4-USD-C.pdf",
+   "checked": "2026-12-12 by the checkpoint, not re-opened",
+   "note": "Careful choice of a name-brand part from a price list; street price and shipping add a little.",
+   "qty": {
+    "R": 1,
+    "A": 1,
+    "B": 1,
+    "C": 1
+   }
+  },
+  {
+   "id": "c19",
+   "subsystem": "power",
+   "line": "5 V logic regulator, brake supply, DC switching and transient clamps",
+   "checkpoint": {
+    "qty": 1,
+    "unit_usd": "28.00",
+    "basis": "estimate",
+    "group": "power",
+    "component": "5 V logic regulator regulated brake supply DC switching and transient clamps",
+    "source": "https://www.digikey.com/"
+   },
+   "unit_usd": {
+    "low": 25,
+    "expected": 40,
+    "high": 70
+   },
+   "source_class": "catalogue_estimate",
+   "url": null,
+   "checked": "",
+   "note": "Low once separate brake and logic rails each get protection.",
+   "qty": {
+    "R": 1,
+    "A": 1,
+    "B": 1,
+    "C": 1
+   }
+  },
+  {
+   "id": "c20",
+   "subsystem": "power",
+   "line": "Wire, harness covers, two cable chains, lugs, glands, connectors and strain relief",
+   "checkpoint": {
+    "qty": 1,
+    "unit_usd": "68.00",
+    "basis": "estimate",
+    "group": "power",
+    "component": "Wire mains-free harness covers chain cable lugs glands connectors and strain relief",
+    "source": "https://www.digikey.com/"
+   },
+   "unit_usd": {
+    "low": 85,
+    "expected": 140,
+    "high": 260
+   },
+   "source_class": "catalogue_estimate",
+   "url": null,
+   "checked": "",
+   "note": "Low, probably by half. 22 motors, 16 axes of feedback and two 1.1 m moving carriages need flex-rated cable, two chains and roughly 60 connector pairs.",
+   "qty": {
+    "R": 1,
+    "A": 0.7,
+    "B": 1,
+    "C": 1
+   }
+  },
+  {
+   "id": "c21",
+   "subsystem": "safety",
+   "line": "Latching emergency-stop button",
+   "checkpoint": {
+    "qty": 2,
+    "unit_usd": "15.50",
+    "basis": "listed",
+    "group": "safety",
+    "component": "GCX3136 latching NC emergency stop on base and wired pendant",
+    "source": "https://www.automationdirect.com/adc/shopping/catalog/pushbuttons_-z-_switches_-z-_indicators/emergency_stop_pushbuttons/gcx3136"
+   },
+   "unit_usd": {
+    "low": 15.5,
+    "expected": 15.5,
+    "high": 20
+   },
+   "source_class": "public_listing",
+   "url": "https://www.automationdirect.com/adc/shopping/catalog/pushbuttons_-z-_switches_-z-_indicators/emergency_stop_pushbuttons/gcx3136",
+   "checked": "2026-12-13 page fetched",
+   "note": "Careful line: 15.50, 469 available on the day checked.",
+   "qty": {
+    "R": 2,
+    "A": 2,
+    "B": 2,
+    "C": 2
+   }
+  },
+  {
+   "id": "c22",
+   "subsystem": "safety",
+   "line": "DC contactor with auxiliary contact, reset switch, branch protection and disconnect",
+   "checkpoint": {
+    "qty": 1,
+    "unit_usd": "73.00",
+    "basis": "estimate",
+    "group": "safety",
+    "component": "24 V coil DC-rated contactor auxiliary feedback reset switch branch protection and disconnect",
+    "source": "https://www.digikey.com/"
+   },
+   "unit_usd": {
+    "low": 55,
+    "expected": 85,
+    "high": 140
+   },
+   "source_class": "catalogue_estimate",
+   "url": null,
+   "checked": "",
+   "note": "Reasonable allowance; a contactor genuinely rated to break 30 A DC is the expensive item.",
+   "qty": {
+    "R": 1,
+    "A": 1,
+    "B": 1,
+    "C": 1
+   }
+  },
+  {
+   "id": "c23",
+   "subsystem": "safety",
+   "line": "Strip switches, redundant end limits and alarm",
+   "checkpoint": {
+    "qty": 1,
+    "unit_usd": "22.00",
+    "basis": "estimate",
+    "group": "safety",
+    "component": "Bumper strip switches redundant end limits and alarm",
+    "source": "https://www.digikey.com/"
+   },
+   "unit_usd": {
+    "low": 15,
+    "expected": 30,
+    "high": 60
+   },
+   "source_class": "catalogue_estimate",
+   "url": null,
+   "checked": "",
+   "note": "Covers the end limits and alarm. It does not buy the sprung skirt with 40 mm travel that the safety evidence needs (line n08).",
+   "qty": {
+    "R": 1,
+    "A": 1,
+    "B": 1,
+    "C": 1
+   }
+  },
+  {
+   "id": "c24",
+   "subsystem": "control",
+   "line": "ESP32-S3 controller board",
+   "checkpoint": {
+    "qty": 1,
+    "unit_usd": "17.50",
+    "basis": "listed",
+    "group": "control",
+    "component": "ESP32-S3 Feather 5323 local motion and transport",
+    "source": "https://www.adafruit.com/product/5323"
+   },
+   "unit_usd": {
+    "low": 15,
+    "expected": 17.5,
+    "high": 25
+   },
+   "source_class": "public_listing",
+   "url": "https://www.adafruit.com/product/5323",
+   "checked": "2026-12-12 by the checkpoint, not re-opened",
+   "note": "Careful line.",
+   "qty": {
+    "R": 1,
+    "A": 1,
+    "B": 1,
+    "C": 1
+   }
+  },
+  {
+   "id": "c25",
+   "subsystem": "control",
+   "line": "Level buffers, watchdog boards and connectors",
+   "checkpoint": {
+    "qty": 1,
+    "unit_usd": "32.00",
+    "basis": "estimate",
+    "group": "control",
+    "component": "CAN TTL step level buffers local watchdog PCBs and connectors",
+    "source": "https://www.digikey.com/"
+   },
+   "unit_usd": {
+    "low": 32,
+    "expected": 55,
+    "high": 110
+   },
+   "source_class": "catalogue_estimate",
+   "url": null,
+   "checked": "",
+   "note": "Low: custom boards come in minimum lots of five plus shipping.",
+   "qty": {
+    "R": 1,
+    "A": 1,
+    "B": 1,
+    "C": 1
+   }
+  },
+  {
+   "id": "c26",
+   "subsystem": "control",
+   "line": "Magnetic encoder and magnet at each wheel and lift output",
+   "checkpoint": {
+    "qty": 4,
+    "unit_usd": "5.00",
+    "basis": "estimate",
+    "group": "control",
+    "component": "Magnetic encoder breakout and magnet at each wheel and lift output",
+    "source": "https://www.adafruit.com/"
+   },
+   "unit_usd": {
+    "low": 4,
+    "expected": 7,
+    "high": 15
+   },
+   "source_class": "catalogue_estimate",
+   "url": null,
+   "checked": "",
+   "note": "Plausible commodity part; alignment hardware is the cost.",
+   "qty": {
+    "R": 4,
+    "A": 3,
+    "B": 4,
+    "C": 4
+   }
+  },
+  {
+   "id": "c27",
+   "subsystem": "control",
+   "line": "5 kg load cell, one per hand",
+   "checkpoint": {
+    "qty": 2,
+    "unit_usd": "3.95",
+    "basis": "listed",
+    "group": "control",
+    "component": "5 kg 4 wire load cell one per hand axial flexure",
+    "source": "https://www.adafruit.com/product/4541"
+   },
+   "unit_usd": {
+    "low": 3.95,
+    "expected": 3.95,
+    "high": 8
+   },
+   "source_class": "public_listing",
+   "url": "https://www.adafruit.com/product/4541",
+   "checked": "2026-12-12 by the checkpoint, not re-opened",
+   "note": "Careful line.",
+   "qty": {
+    "R": 2,
+    "A": 1,
+    "B": 2,
+    "C": 2
+   }
+  },
+  {
+   "id": "c28",
+   "subsystem": "control",
+   "line": "NAU7802 bridge converter, one per hand",
+   "checkpoint": {
+    "qty": 2,
+    "unit_usd": "5.95",
+    "basis": "listed",
+    "group": "control",
+    "component": "NAU7802 bridge ADC one per hand",
+    "source": "https://www.adafruit.com/product/4538"
+   },
+   "unit_usd": {
+    "low": 5.95,
+    "expected": 5.95,
+    "high": 8
+   },
+   "source_class": "public_listing",
+   "url": "https://www.adafruit.com/product/4538",
+   "checked": "2026-12-12 by the checkpoint, not re-opened",
+   "note": "Careful line.",
+   "qty": {
+    "R": 2,
+    "A": 1,
+    "B": 2,
+    "C": 2
+   }
+  },
+  {
+   "id": "c29",
+   "subsystem": "wrist and hand",
+   "line": "Contact switches and pressure strips for two grippers",
+   "checkpoint": {
+    "qty": 1,
+    "unit_usd": "16.00",
+    "basis": "estimate",
+    "group": "control",
+    "component": "Contact switches and pressure strips for two grippers",
+    "source": "https://www.digikey.com/"
+   },
+   "unit_usd": {
+    "low": 16,
+    "expected": 30,
+    "high": 60
+   },
+   "source_class": "catalogue_estimate",
+   "url": null,
+   "checked": "",
+   "note": "Placeholder. The safety evidence relies on these pad strips for its fastest detection (4 ms).",
+   "qty": {
+    "R": 1,
+    "A": 0.5,
+    "B": 1,
+    "C": 1
+   }
+  },
+  {
+   "id": "c30",
+   "subsystem": "fixtures",
+   "line": "Tool dock saddles, mop spring, stops and markings",
+   "checkpoint": {
+    "qty": 1,
+    "unit_usd": "21.00",
+    "basis": "estimate",
+    "group": "fixtures",
+    "component": "Dock saddles passive mop spring removable stops and markings",
+    "source": "https://www.mcmaster.com/"
+   },
+   "unit_usd": {
+    "low": 15,
+    "expected": 25,
+    "high": 60
+   },
+   "source_class": "guess",
+   "url": null,
+   "checked": "",
+   "note": "Guess; depends on the owner's actual tools.",
+   "qty": {
+    "R": 1,
+    "A": 1,
+    "B": 1,
+    "C": 1
+   }
+  },
+  {
+   "id": "c31",
+   "subsystem": "fixtures",
+   "line": "Hygiene sleeves, brush, scrubber, drip tray, hooks and folding mat",
+   "checkpoint": {
+    "qty": 1,
+    "unit_usd": "38.00",
+    "basis": "estimate",
+    "group": "fixtures",
+    "component": "Separate food and floor sleeves brush scrubber drip tray rack hooks edge bevel and folding mat",
+    "source": "https://www.homedepot.com/"
+   },
+   "unit_usd": {
+    "low": 30,
+    "expected": 45,
+    "high": 90
+   },
+   "source_class": "guess",
+   "url": null,
+   "checked": "",
+   "note": "Guess. These are assisted-condition fixtures and must be reported as such.",
+   "qty": {
+    "R": 1,
+    "A": 1,
+    "B": 1,
+    "C": 1
+   }
+  },
+  {
+   "id": "c32",
+   "subsystem": "lift",
+   "line": "1.8 kg counterweight, guard, sheave and secondary cable, per lift",
+   "checkpoint": {
+    "qty": 2,
+    "unit_usd": "22.00",
+    "basis": "estimate",
+    "group": "lift",
+    "component": "1.8 kg captive steel counterweight guard sheave and rated secondary cable per lift",
+    "source": "https://www.mcmaster.com/"
+   },
+   "unit_usd": {
+    "low": 22,
+    "expected": 30,
+    "high": 60
+   },
+   "source_class": "catalogue_estimate",
+   "url": null,
+   "checked": "",
+   "note": "Slightly low; the guard has to enclose 1.13 m of travel (see line n10).",
+   "qty": {
+    "R": 2,
+    "A": 1,
+    "B": 2,
+    "C": 2
+   }
+  },
+  {
+   "id": "c33",
+   "subsystem": "arm drives",
+   "line": "23HE30-2804S open-loop shoulder and elbow motors",
+   "checkpoint": {
+    "qty": 4,
+    "unit_usd": "14.09",
+    "basis": "supplier direct five-unit price (pooled import)",
+    "group": "arms",
+    "component": "23HE30-2804S horizontal motors",
+    "source": "https://www.omc-stepperonline.com/e-series-nema-23-bipolar-1-8deg-1-9nm-269oz-in-2-8a-3-2v-57x57x76mm-4-wires-23he30-2804s"
+   },
+   "unit_usd": {
+    "low": 14.09,
+    "expected": 19.1,
+    "high": 26
+   },
+   "source_class": "public_listing",
+   "url": "https://www.omc-stepperonline.com/e-series-nema-23-bipolar-1-8deg-1-9nm-269oz-in-2-8a-3-2v-57x57x76mm-4-wires-23he30-2804s",
+   "checked": "2026-12-13 search-result snippet",
+   "note": "As line c09.",
+   "qty": {
+    "R": 4,
+    "A": 2,
+    "B": 4,
+    "C": 0
+   }
+  },
+  {
+   "id": "c34",
+   "subsystem": "arm drives",
+   "line": "DM542T open-loop drivers for shoulder and elbow",
+   "checkpoint": {
+    "qty": 4,
+    "unit_usd": "19.02",
+    "basis": "supplier direct five-unit price (pooled import)",
+    "group": "arms",
+    "component": "DM542T step drives for horizontal motors",
+    "source": "https://www.omc-stepperonline.com/digital-stepper-driver-1-0-4-2a-20-50vdc-for-nema-17-23-24-stepper-motor-dm542t"
+   },
+   "unit_usd": {
+    "low": 19.02,
+    "expected": 24.26,
+    "high": 32
+   },
+   "source_class": "public_listing",
+   "url": "https://www.omc-stepperonline.com/digital-stepper-driver-1-0-4-2a-20-50vdc-for-nema-17-23-24-stepper-motor-dm542t",
+   "checked": "2026-12-13 search-result snippet",
+   "note": "As line c10.",
+   "qty": {
+    "R": 4,
+    "A": 2,
+    "B": 4,
+    "C": 0
+   }
+  },
+  {
+   "id": "c35",
+   "subsystem": "arm drives",
+   "line": "Two-stage 10:1 HTD 3M belt reduction, per joint",
+   "checkpoint": {
+    "qty": 4,
+    "unit_usd": "22.00",
+    "basis": "estimate",
+    "group": "arms",
+    "component": "Two-stage HTD 3M pair of 15 mm belts two small alloy pulleys printed large pulleys",
+    "source": "https://www.sdp-si.com/"
+   },
+   "unit_usd": {
+    "low": 22,
+    "expected": 38,
+    "high": 80
+   },
+   "source_class": "catalogue_estimate",
+   "url": "https://www.york-ind.com/buy-online/timing-belt-pulleys/3mm-htd-pitch-timing-belt-pulleys/timing-belt-pulley-3mm-htd-pitch-16-grooves-for-15mm-wide-belt-01875-bore-aluminum.html",
+   "checked": "2026-12-13 search-result snippet",
+   "note": "Low. A 15 mm wide 16 tooth pulley lists at 15.65 from an industrial source and about 4.90 in a budget ten-pack; two belts and two alloy pulleys per joint reach 22 only at the cheapest source. Printed 48 and 60 tooth pulleys are unproven at 10 N m.",
+   "qty": {
+    "R": 4,
+    "A": 2,
+    "B": 4,
+    "C": 0
+   }
+  },
+  {
+   "id": "c36",
+   "subsystem": "arm drives",
+   "line": "Preloaded spindle and jackshaft with bearings, collars and shims, per joint",
+   "checkpoint": {
+    "qty": 4,
+    "unit_usd": "21.00",
+    "basis": "estimate",
+    "group": "arms",
+    "component": "Preloaded spindle and jackshaft with steel stock bearings collars and shims",
+    "source": "https://www.mcmaster.com/"
+   },
+   "unit_usd": {
+    "low": 21,
+    "expected": 35,
+    "high": 70
+   },
+   "source_class": "guess",
+   "url": null,
+   "checked": "",
+   "note": "Low and undrawn. This is the bearing pair that carries the arm; it is needed with either drive.",
+   "qty": {
+    "R": 4,
+    "A": 2,
+    "B": 4,
+    "C": 4
+   }
+  },
+  {
+   "id": "c37",
+   "subsystem": "arm drives",
+   "line": "Output magnetic encoder and magnet, per joint",
+   "checkpoint": {
+    "qty": 4,
+    "unit_usd": "6.00",
+    "basis": "estimate",
+    "group": "arms",
+    "component": "Output magnetic encoder breakout and magnet",
+    "source": "https://www.adafruit.com/"
+   },
+   "unit_usd": {
+    "low": 4,
+    "expected": 7,
+    "high": 15
+   },
+   "source_class": "catalogue_estimate",
+   "url": null,
+   "checked": "",
+   "note": "Plausible.",
+   "qty": {
+    "R": 4,
+    "A": 2,
+    "B": 4,
+    "C": 0
+   }
+  },
+  {
+   "id": "c38",
+   "subsystem": "control",
+   "line": "Second pulse processor and step buffer",
+   "checkpoint": {
+    "qty": 1,
+    "unit_usd": "18.00",
+    "basis": "estimate",
+    "group": "control",
+    "component": "Extra step buffer and second local pulse processor",
+    "source": "https://www.adafruit.com/product/5323"
+   },
+   "unit_usd": {
+    "low": 17.5,
+    "expected": 20,
+    "high": 30
+   },
+   "source_class": "catalogue_estimate",
+   "url": null,
+   "checked": "",
+   "note": "Plausible.",
+   "qty": {
+    "R": 1,
+    "A": 1,
+    "B": 1,
+    "C": 0
+   }
+  },
+  {
+   "id": "c39",
+   "subsystem": "safety",
+   "line": "24 V holding electromagnet for the hold-open latches",
+   "checkpoint": {
+    "qty": 4,
+    "unit_usd": "6.59",
+    "basis": "listing family price",
+    "group": "safety",
+    "component": "Baomain BM-P25-20 DC 24 V holding electromagnet for manual release latches",
+    "source": "https://baomain.com/products/bm-p-25-20"
+   },
+   "unit_usd": {
+    "low": 6.59,
+    "expected": 8,
+    "high": 14
+   },
+   "source_class": "public_listing",
+   "url": "https://baomain.com/products/bm-p-25-20",
+   "checked": "2026-12-12 by the checkpoint, not re-opened",
+   "note": "Family listing price. Four magnets held on continuously are a standing electrical load.",
+   "qty": {
+    "R": 4,
+    "A": 3,
+    "B": 4,
+    "C": 4
+   }
+  },
+  {
+   "id": "c40",
+   "subsystem": "safety",
+   "line": "Spring-applied tyre brake shoe with lever, pad and switch, per wheel",
+   "checkpoint": {
+    "qty": 2,
+    "unit_usd": "7.00",
+    "basis": "estimate",
+    "group": "safety",
+    "component": "Spring applied tire shoe and arm with armature spring pad switch and pivot per wheel",
+    "source": "https://www.mcmaster.com/"
+   },
+   "unit_usd": {
+    "low": 7,
+    "expected": 18,
+    "high": 45
+   },
+   "source_class": "guess",
+   "url": null,
+   "checked": "",
+   "note": "Low for a shop-built mechanism; it is also the only parking brake, which the safety evidence shows is needed on a slope.",
+   "qty": {
+    "R": 2,
+    "A": 2,
+    "B": 2,
+    "C": 2
+   }
+  },
+  {
+   "id": "c41",
+   "subsystem": "safety",
+   "line": "Spring-applied pitch holding caliper, per wrist",
+   "checkpoint": {
+    "qty": 2,
+    "unit_usd": "9.00",
+    "basis": "estimate",
+    "group": "safety",
+    "component": "Pitch holding caliper with two friction faces spring armature position switch and pivot per wrist",
+    "source": "https://www.mcmaster.com/"
+   },
+   "unit_usd": {
+    "low": 9,
+    "expected": 18,
+    "high": 50
+   },
+   "source_class": "guess",
+   "url": null,
+   "checked": "",
+   "note": "Low and undrawn.",
+   "qty": {
+    "R": 2,
+    "A": 1,
+    "B": 2,
+    "C": 2
+   }
+  },
+  {
+   "id": "c42",
+   "subsystem": "wrist and hand",
+   "line": "Primary jaw spring",
+   "checkpoint": {
+    "qty": 4,
+    "unit_usd": "4.00",
+    "basis": "estimate",
+    "group": "springs",
+    "component": "LCM055B 05 M 12.5 mm primary",
+    "source": "https://www.leespring.com/sites/default/files/2021-02/compression-springs-lee-spring-us.pdf#page=128"
+   },
+   "unit_usd": {
+    "low": 3,
+    "expected": 6,
+    "high": 12
+   },
+   "source_class": "catalogue_estimate",
+   "url": null,
+   "checked": "",
+   "note": "Single catalogue springs usually cost more than 4 and carry a minimum order.",
+   "qty": {
+    "R": 4,
+    "A": 2,
+    "B": 4,
+    "C": 4
+   }
+  },
+  {
+   "id": "c43",
+   "subsystem": "wrist and hand",
+   "line": "Secondary jaw spring",
+   "checkpoint": {
+    "qty": 4,
+    "unit_usd": "4.00",
+    "basis": "estimate",
+    "group": "springs",
+    "component": "LCM080B 02 M 8 mm secondary",
+    "source": "https://www.leespring.com/sites/default/files/2021-02/compression-springs-lee-spring-us.pdf#page=129"
+   },
+   "unit_usd": {
+    "low": 3,
+    "expected": 6,
+    "high": 12
+   },
+   "source_class": "catalogue_estimate",
+   "url": null,
+   "checked": "",
+   "note": "As line c42.",
+   "qty": {
+    "R": 4,
+    "A": 2,
+    "B": 4,
+    "C": 4
+   }
+  },
+  {
+   "id": "c44",
+   "subsystem": "wrist and hand",
+   "line": "Spine and driver plate blanks, per palm",
+   "checkpoint": {
+    "qty": 2,
+    "unit_usd": "6.00",
+    "basis": "estimate",
+    "group": "hardware",
+    "component": "Spine and driver plate blanks per palm",
+    "source": "https://www.onlinemetals.com/"
+   },
+   "unit_usd": {
+    "low": 6,
+    "expected": 12,
+    "high": 30
+   },
+   "source_class": "catalogue_estimate",
+   "url": null,
+   "checked": "",
+   "note": "Plausible material price; finishing is not priced.",
+   "qty": {
+    "R": 2,
+    "A": 1,
+    "B": 2,
+    "C": 2
+   }
+  },
+  {
+   "id": "c45",
+   "subsystem": "wrist and hand",
+   "line": "Axle, dowels, spacers, retainers and screws, per palm",
+   "checkpoint": {
+    "qty": 2,
+    "unit_usd": "7.00",
+    "basis": "estimate",
+    "group": "hardware",
+    "component": "Axle dowels spacers retainers rail and skin screws per palm",
+    "source": "https://www.mcmaster.com/"
+   },
+   "unit_usd": {
+    "low": 7,
+    "expected": 10,
+    "high": 20
+   },
+   "source_class": "catalogue_estimate",
+   "url": null,
+   "checked": "",
+   "note": "Plausible.",
+   "qty": {
+    "R": 2,
+    "A": 1,
+    "B": 2,
+    "C": 2
+   }
+  },
+  {
+   "id": "c46",
+   "subsystem": "wrist and hand",
+   "line": "Drum, rack and shoe fabrication, per hand",
+   "checkpoint": {
+    "qty": 2,
+    "unit_usd": "18.00",
+    "basis": "estimate",
+    "group": "hardware",
+    "component": "Drum rack and shoe fabrication per hand",
+    "source": "https://www.xometry.com/"
+   },
+   "unit_usd": {
+    "low": 18,
+    "expected": 60,
+    "high": 150
+   },
+   "source_class": "guess",
+   "url": null,
+   "checked": "",
+   "note": "The most under-priced line. The design asks for a 0.05 mm follower gap and plus or minus 25 micrometre seats; 18 is a printed part, a machining service has minimum charges several times that.",
+   "qty": {
+    "R": 2,
+    "A": 1,
+    "B": 2,
+    "C": 2
+   }
+  },
+  {
+   "id": "c47",
+   "subsystem": "wrist and hand",
+   "line": "Float end stops, centring springs and sealing, per palm",
+   "checkpoint": {
+    "qty": 2,
+    "unit_usd": "8.00",
+    "basis": "estimate",
+    "group": "hardware",
+    "component": "Captive float end stops centering springs and sealing per palm",
+    "source": "https://www.mcmaster.com/"
+   },
+   "unit_usd": {
+    "low": 8,
+    "expected": 12,
+    "high": 25
+   },
+   "source_class": "guess",
+   "url": null,
+   "checked": "",
+   "note": "Layout open.",
+   "qty": {
+    "R": 2,
+    "A": 1,
+    "B": 2,
+    "C": 2
+   }
+  },
+  {
+   "id": "c48",
+   "subsystem": "wrist and hand",
+   "line": "Cast grip material, per hand",
+   "checkpoint": {
+    "qty": 2,
+    "unit_usd": "5.00",
+    "basis": "estimate",
+    "group": "hardware",
+    "component": "Cast grip material per hand",
+    "source": "https://www.smooth-on.com/"
+   },
+   "unit_usd": {
+    "low": 5,
+    "expected": 12,
+    "high": 20
+   },
+   "source_class": "catalogue_estimate",
+   "url": null,
+   "checked": "",
+   "note": "Retail packs of casting silicone are larger than 5 per hand.",
+   "qty": {
+    "R": 2,
+    "A": 1,
+    "B": 2,
+    "C": 2
+   }
+  },
+  {
+   "id": "c49",
+   "subsystem": "wrist and hand",
+   "line": "100 mm MGN9H rail with carriage",
+   "checkpoint": {
+    "qty": 4,
+    "unit_usd": "14.94",
+    "basis": "listed 4+ tier",
+    "group": "economy",
+    "component": "100 mm MGN9H with carriage lot threshold 4",
+    "source": "https://www.ebay.com/itm/397972466757"
+   },
+   "unit_usd": {
+    "low": 10,
+    "expected": 15,
+    "high": 33
+   },
+   "source_class": "public_listing",
+   "url": "https://www.ebay.com/itm/397972466757",
+   "checked": "2026-12-12 by the checkpoint, not re-opened",
+   "note": "Marketplace price at the four-unit tier; the distributor alternative in the same ledger is 32.95.",
+   "qty": {
+    "R": 4,
+    "A": 2,
+    "B": 4,
+    "C": 4
+   }
+  },
+  {
+   "id": "c50",
+   "subsystem": "wrist and hand",
+   "line": "MR126ZZ bearings, pack of ten",
+   "checkpoint": {
+    "qty": 1,
+    "unit_usd": "6.99",
+    "basis": "listed",
+    "group": "bulk",
+    "component": "MR126ZZ 6 x 12 x 4 mm pack of ten",
+    "source": "https://www.ebay.com/itm/265863214286"
+   },
+   "unit_usd": {
+    "low": 6,
+    "expected": 7,
+    "high": 10
+   },
+   "source_class": "public_listing",
+   "url": "https://www.ebay.com/itm/265863214286",
+   "checked": "2026-12-12 by the checkpoint, not re-opened",
+   "note": "Careful line.",
+   "qty": {
+    "R": 1,
+    "A": 1,
+    "B": 1,
+    "C": 1
+   }
+  },
+  {
+   "id": "c51",
+   "subsystem": "wrist and hand",
+   "line": "VCNT2020 reflective sensor",
+   "checkpoint": {
+    "qty": 25,
+    "unit_usd": "0.49480",
+    "basis": "listed",
+    "group": "sensing",
+    "component": "VCNT2020 reflective SMD qty 25 for 24 positions",
+    "source": "https://www.digikey.com/en/products/detail/vishay-semiconductor-opto-division/VCNT2020/7560297"
+   },
+   "unit_usd": {
+    "low": 0.45,
+    "expected": 0.4948,
+    "high": 0.7
+   },
+   "source_class": "public_listing",
+   "url": "https://www.digikey.com/en/products/detail/vishay-semiconductor-opto-division/VCNT2020/7560297",
+   "checked": "2026-12-12 by the checkpoint, not re-opened",
+   "note": "Careful line; distributor price break.",
+   "qty": {
+    "R": 25,
+    "A": 13,
+    "B": 25,
+    "C": 25
+   }
+  },
+  {
+   "id": "c52",
+   "subsystem": "wrist and hand",
+   "line": "STM32G431 reader controller, one per hand",
+   "checkpoint": {
+    "qty": 2,
+    "unit_usd": "7.04",
+    "basis": "listed",
+    "group": "sensing",
+    "component": "STM32G431CBT6 separate local reader controller",
+    "source": "https://www.digikey.com/en/products/detail/stmicroelectronics/STM32G431CBT6/10231567"
+   },
+   "unit_usd": {
+    "low": 6,
+    "expected": 7.04,
+    "high": 9
+   },
+   "source_class": "public_listing",
+   "url": "https://www.digikey.com/en/products/detail/stmicroelectronics/STM32G431CBT6/10231567",
+   "checked": "2026-12-12 by the checkpoint, not re-opened",
+   "note": "Careful line.",
+   "qty": {
+    "R": 2,
+    "A": 1,
+    "B": 2,
+    "C": 2
+   }
+  },
+  {
+   "id": "c53",
+   "subsystem": "wrist and hand",
+   "line": "Sensor boards and host board, per hand",
+   "checkpoint": {
+    "qty": 2,
+    "unit_usd": "6.00",
+    "basis": "estimate",
+    "group": "sensing",
+    "component": "Sensor boards and host PCB per hand",
+    "source": "https://jlcpcb.com/"
+   },
+   "unit_usd": {
+    "low": 6,
+    "expected": 15,
+    "high": 30
+   },
+   "source_class": "catalogue_estimate",
+   "url": null,
+   "checked": "",
+   "note": "Low for a minimum board lot with shipping.",
+   "qty": {
+    "R": 2,
+    "A": 1,
+    "B": 2,
+    "C": 2
+   }
+  },
+  {
+   "id": "c54",
+   "subsystem": "wrist and hand",
+   "line": "Analogue front end and protected interface, per hand",
+   "checkpoint": {
+    "qty": 2,
+    "unit_usd": "9.00",
+    "basis": "estimate",
+    "group": "sensing",
+    "component": "Analog front ends references and protected logic interface per hand",
+    "source": "https://www.digikey.com/"
+   },
+   "unit_usd": {
+    "low": 9,
+    "expected": 12,
+    "high": 20
+   },
+   "source_class": "catalogue_estimate",
+   "url": null,
+   "checked": "",
+   "note": "Plausible.",
+   "qty": {
+    "R": 2,
+    "A": 1,
+    "B": 2,
+    "C": 2
+   }
+  },
+  {
+   "id": "c55",
+   "subsystem": "wrist and hand",
+   "line": "Leads, connectors, tabs and optical baffles, per hand",
+   "checkpoint": {
+    "qty": 2,
+    "unit_usd": "4.00",
+    "basis": "estimate",
+    "group": "sensing",
+    "component": "Local leads connectors securing tabs and optical baffles per hand",
+    "source": "https://www.digikey.com/"
+   },
+   "unit_usd": {
+    "low": 4,
+    "expected": 6,
+    "high": 12
+   },
+   "source_class": "catalogue_estimate",
+   "url": null,
+   "checked": "",
+   "note": "Plausible.",
+   "qty": {
+    "R": 2,
+    "A": 1,
+    "B": 2,
+    "C": 2
+   }
+  },
+  {
+   "id": "c56",
+   "subsystem": "wrist and hand",
+   "line": "Printed readout films, per hand",
+   "checkpoint": {
+    "qty": 2,
+    "unit_usd": "2.00",
+    "basis": "estimate",
+    "group": "sensing",
+    "component": "Matched printed films for two plates per hand",
+    "source": "https://www.avery.com/"
+   },
+   "unit_usd": {
+    "low": 2,
+    "expected": 3,
+    "high": 6
+   },
+   "source_class": "guess",
+   "url": null,
+   "checked": "",
+   "note": "Near-infrared response of the print is unverified.",
+   "qty": {
+    "R": 2,
+    "A": 1,
+    "B": 2,
+    "C": 2
+   }
+  },
+  {
+   "id": "c57",
+   "subsystem": "frame",
+   "line": "Outboard frame: two 105 mm post extensions, 526 mm tie, fittings and loom",
+   "checkpoint": {
+    "qty": 1,
+    "unit_usd": "27.69714285714285714285714286",
+    "basis": "prorated estimate (scripts/view_cost.py base constant 29.91 with tax)",
+    "group": "derived",
+    "component": "Outboard frame: two 105 mm post extensions, 526 mm tie, fittings and loom",
+    "source": ""
+   },
+   "unit_usd": {
+    "low": 27.7,
+    "expected": 35,
+    "high": 50
+   },
+   "source_class": "catalogue_estimate",
+   "url": null,
+   "checked": "",
+   "note": "Prorated at the same extrusion rate; fine as an increment.",
+   "qty": {
+    "R": 1,
+    "A": 0.5,
+    "B": 1,
+    "C": 1
+   }
+  },
+  {
+   "id": "c58",
+   "subsystem": "sensing",
+   "line": "Right-post camera mount: 132 mm riser, printed seat, clamp and restraint",
+   "checkpoint": {
+    "qty": 1,
+    "unit_usd": "10.69785714285714285714285714",
+    "basis": "prorated estimate (scripts/view_cost.py)",
+    "group": "derived",
+    "component": "Right-post camera mount: 132 mm riser, printed seat, clamp and restraint",
+    "source": ""
+   },
+   "unit_usd": {
+    "low": 10.7,
+    "expected": 15,
+    "high": 30
+   },
+   "source_class": "catalogue_estimate",
+   "url": null,
+   "checked": "",
+   "note": "Mount only. The camera, its cable and the computer that reads it are not in the checkpoint total.",
+   "qty": {
+    "R": 1,
+    "A": 1,
+    "B": 1,
+    "C": 1
+   }
+  },
+  {
+   "id": "n01",
+   "subsystem": "arm drives",
+   "line": "Closed-loop NEMA 23 kit: 2.0 N m motor with encoder, CL57T driver and cables",
+   "checkpoint": null,
+   "unit_usd": {
+    "low": 81,
+    "expected": 88.46,
+    "high": 105
+   },
+   "source_class": "public_listing",
+   "url": "https://www.omc-stepperonline.com/ts-series-1-axis-2-0nm-283-28oz-in-nema-23-closed-loop-stepper-kit-w-2m-cable-1-clts20",
+   "checked": "2026-12-13 search-result snippet",
+   "note": "Option, in no total. Would replace a 23HE30 and a DM542T (43.36 together) on a wheel, shoulder or elbow axis: about 45 more per axis. Removes silent step loss and idles at reduced current; it still gives no torque signal.",
+   "qty": {
+    "R": 0,
+    "A": 0,
+    "B": 0,
+    "C": 0
+   }
+  },
+  {
+   "id": "n02",
+   "subsystem": "lift",
+   "line": "Closed-loop NEMA 23 with holding brake and driver, per lift",
+   "checkpoint": null,
+   "unit_usd": {
+    "low": 105,
+    "expected": 130,
+    "high": 170
+   },
+   "source_class": "guess",
+   "url": null,
+   "checked": "",
+   "note": "No price point found for the braked closed-loop pairing; bracketed from the braked motor (40.90), the closed-loop kit (88.46) and a separate driver (about 54). Option, in no total.",
+   "qty": {
+    "R": 0,
+    "A": 0,
+    "B": 0,
+    "C": 0
+   }
+  },
+  {
+   "id": "n03",
+   "subsystem": "arm drives",
+   "line": "Geared CAN joint actuator, 9 N m rated, 27 N m peak, dual encoder (DM-J4340 class)",
+   "checkpoint": null,
+   "unit_usd": {
+    "low": 175,
+    "expected": 205,
+    "high": 240
+   },
+   "source_class": "public_listing",
+   "url": "https://www.seeedstudio.com/DM4340P-Actuator-p-6663.html",
+   "checked": "2026-12-13 page fetched",
+   "note": "175 before shipping and duties on the page fetched; another US storefront lists 215. Replaces motor, driver, two-stage belt and output encoder at shoulder and elbow, gives a torque signal and removes about 0.9 kg per joint.",
+   "qty": {
+    "R": 0,
+    "A": 0,
+    "B": 0,
+    "C": 4
+   }
+  },
+  {
+   "id": "n04",
+   "subsystem": "control",
+   "line": "USB-CAN adapter, CAN wiring and termination",
+   "checkpoint": null,
+   "unit_usd": {
+    "low": 15,
+    "expected": 25,
+    "high": 45
+   },
+   "source_class": "catalogue_estimate",
+   "url": null,
+   "checked": "",
+   "note": "Needed only with CAN joints.",
+   "qty": {
+    "R": 0,
+    "A": 0,
+    "B": 0,
+    "C": 1
+   }
+  },
+  {
+   "id": "n05",
+   "subsystem": "frame",
+   "line": "Additional PETG for covers, guards, fenders, bumper carrier and reprints, 1 kg",
+   "checkpoint": null,
+   "unit_usd": {
+    "low": 14,
+    "expected": 20,
+    "high": 28
+   },
+   "source_class": "catalogue_estimate",
+   "url": null,
+   "checked": "",
+   "note": "The checkpoint's 2 kg covers the hands and brackets only.",
+   "qty": {
+    "R": 0,
+    "A": 2,
+    "B": 3,
+    "C": 3
+   }
+  },
+  {
+   "id": "n06",
+   "subsystem": "frame",
+   "line": "Deck plates and base panels (3 mm aluminium or equivalent, cut)",
+   "checkpoint": null,
+   "unit_usd": {
+    "low": 25,
+    "expected": 45,
+    "high": 90
+   },
+   "source_class": "catalogue_estimate",
+   "url": null,
+   "checked": "",
+   "note": "The bill has extrusion and brackets but nothing to mount batteries, drivers and motors on.",
+   "qty": {
+    "R": 0,
+    "A": 1,
+    "B": 1,
+    "C": 1
+   }
+  },
+  {
+   "id": "n07",
+   "subsystem": "frame",
+   "line": "Stiffer post section and brace in place of 2040, per mast",
+   "checkpoint": null,
+   "unit_usd": {
+    "low": 18,
+    "expected": 30,
+    "high": 55
+   },
+   "source_class": "catalogue_estimate",
+   "url": null,
+   "checked": "",
+   "note": "A 1.27 m 2040 post bends several millimetres at the hand under the arm's own moment (section 4.2).",
+   "qty": {
+    "R": 0,
+    "A": 1,
+    "B": 2,
+    "C": 2
+   }
+  },
+  {
+   "id": "n08",
+   "subsystem": "safety",
+   "line": "Sprung bumper skirt: carrier, springs, 40 mm travel, six switches, foam face",
+   "checkpoint": null,
+   "unit_usd": {
+    "low": 40,
+    "expected": 60,
+    "high": 120
+   },
+   "source_class": "guess",
+   "url": "https://vxb.com/products/10-pack-micro-limit-switch-kw12-3-with-roller-leve",
+   "checked": "2026-12-13 search-result snippet",
+   "note": "From fxsafety01 (class M). Shop-built; switches are 9 to 20 per ten. A commercial sensing edge was not priced by any public page I could read and would cost more.",
+   "qty": {
+    "R": 0,
+    "A": 1,
+    "B": 1,
+    "C": 1
+   }
+  },
+  {
+   "id": "n09",
+   "subsystem": "safety",
+   "line": "Soft arm covers: 15 to 20 mm foam with wipeable skin, per arm",
+   "checkpoint": null,
+   "unit_usd": {
+    "low": 12,
+    "expected": 20,
+    "high": 40
+   },
+   "source_class": "catalogue_estimate",
+   "url": "https://www.walmart.com/ip/15822908143",
+   "checked": "2026-12-13 search-result snippet",
+   "note": "From fxsafety01. A 20 mm foam sheet of 0.35 m2 lists at 25.49; skin and adhesive added.",
+   "qty": {
+    "R": 0,
+    "A": 1,
+    "B": 2,
+    "C": 2
+   }
+  },
+  {
+   "id": "n10",
+   "subsystem": "safety",
+   "line": "Carriage and counterweight guards over the full lift travel, per mast",
+   "checkpoint": null,
+   "unit_usd": {
+    "low": 15,
+    "expected": 25,
+    "high": 60
+   },
+   "source_class": "guess",
+   "url": null,
+   "checked": "",
+   "note": "From fxsafety01: closes the 6, 13, 15 and 17 mm gaps. Bellows or telescoping covers are the high case.",
+   "qty": {
+    "R": 0,
+    "A": 1,
+    "B": 2,
+    "C": 2
+   }
+  },
+  {
+   "id": "n11",
+   "subsystem": "safety",
+   "line": "Wheel fenders, caster cage and padded shoulder stops",
+   "checkpoint": null,
+   "unit_usd": {
+    "low": 12,
+    "expected": 20,
+    "high": 40
+   },
+   "source_class": "guess",
+   "url": null,
+   "checked": "",
+   "note": "From fxsafety01. Printed parts and pads.",
+   "qty": {
+    "R": 0,
+    "A": 1,
+    "B": 1,
+    "C": 1
+   }
+  },
+  {
+   "id": "n12",
+   "subsystem": "safety",
+   "line": "Remote stop: radio relay in series with the stop chain, with a mast-top button",
+   "checkpoint": null,
+   "unit_usd": {
+    "low": 15,
+    "expected": 35,
+    "high": 120
+   },
+   "source_class": "guess",
+   "url": null,
+   "checked": "",
+   "note": "From fxsafety01. A hobby radio relay is not a rated safety device; a rated wireless stop costs several hundred dollars and is the high case only in part.",
+   "qty": {
+    "R": 0,
+    "A": 1,
+    "B": 1,
+    "C": 1
+   }
+  },
+  {
+   "id": "n13",
+   "subsystem": "safety",
+   "line": "Four corner anti-tip skids on brackets with 5 mm floor clearance",
+   "checkpoint": null,
+   "unit_usd": {
+    "low": 8,
+    "expected": 15,
+    "high": 35
+   },
+   "source_class": "guess",
+   "url": null,
+   "checked": "",
+   "note": "Desk statics: rear corner skids raise the sideways force to tip the stowed robot from about 59 N to about 99 N. Not simulated.",
+   "qty": {
+    "R": 0,
+    "A": 1,
+    "B": 1,
+    "C": 1
+   }
+  },
+  {
+   "id": "n31",
+   "subsystem": "safety",
+   "line": "Ballast for the one-arm stage: about 8 kg of steel plate on the empty side of the deck",
+   "checkpoint": null,
+   "unit_usd": {
+    "low": 10,
+    "expected": 20,
+    "high": 45
+   },
+   "source_class": "guess",
+   "url": null,
+   "checked": "",
+   "note": "Desk statics: with one arm and no ballast the stowed robot tips sideways at about 21 N at the hand; with 8 kg on the empty side about 42 N, with rear corner skids as well about 79 N. Not simulated.",
+   "qty": {
+    "R": 0,
+    "A": 1,
+    "B": 0,
+    "C": 0
+   }
+  },
+  {
+   "id": "n14",
+   "subsystem": "power",
+   "line": "Fuse block, fuses, bus bars, battery leads and charge connector",
+   "checkpoint": null,
+   "unit_usd": {
+    "low": 20,
+    "expected": 35,
+    "high": 70
+   },
+   "source_class": "catalogue_estimate",
+   "url": null,
+   "checked": "",
+   "note": "Power distribution is only a phrase in two checkpoint lines.",
+   "qty": {
+    "R": 0,
+    "A": 1,
+    "B": 1,
+    "C": 1
+   }
+  },
+  {
+   "id": "n15",
+   "subsystem": "power",
+   "line": "24 V 25 Ah lithium iron phosphate battery with internal protection",
+   "checkpoint": null,
+   "unit_usd": {
+    "low": 190,
+    "expected": 230,
+    "high": 370
+   },
+   "source_class": "public_listing",
+   "url": "https://www.litime.com/collections/24v-batteries",
+   "checked": "2026-12-13 search-result snippet",
+   "note": "189.99 on promotion against 279.99 regular for a 24 V 25 Ah pack; a 24 V 20 Ah pack of another brand lists at 369.99. Replaces the AGM pair in C.",
+   "qty": {
+    "R": 0,
+    "A": 0,
+    "B": 0,
+    "C": 1
+   }
+  },
+  {
+   "id": "n16",
+   "subsystem": "power",
+   "line": "29.2 V 5 to 10 A lithium iron phosphate charger",
+   "checkpoint": null,
+   "unit_usd": {
+    "low": 30,
+    "expected": 55,
+    "high": 90
+   },
+   "source_class": "catalogue_estimate",
+   "url": null,
+   "checked": "",
+   "note": "No clean price point found; class estimate.",
+   "qty": {
+    "R": 0,
+    "A": 0,
+    "B": 0,
+    "C": 1
+   }
+  },
+  {
+   "id": "n17",
+   "subsystem": "sensing",
+   "line": "On-board relay computer for the camera: small single-board computer, storage, 5 V 5 A supply, case",
+   "checkpoint": null,
+   "unit_usd": {
+    "low": 95,
+    "expected": 115,
+    "high": 190
+   },
+   "source_class": "public_listing",
+   "url": "https://www.pishop.us/product/raspberry-pi-4-model-b-1gb/",
+   "checked": "2026-12-12 by the checkpoint, not re-opened",
+   "note": "The checkpoint's own conditional list (35 + 19.95 + 32.95 + 8 + 12). Without it the camera needs a cable to the laptop. Memory prices rose sharply in 2026; a board with more memory is the high case.",
+   "qty": {
+    "R": 0,
+    "A": 1,
+    "B": 1,
+    "C": 1
+   }
+  },
+  {
+   "id": "n18",
+   "subsystem": "sensing",
+   "line": "Camera, data and network cables with strain relief, calibration target",
+   "checkpoint": null,
+   "unit_usd": {
+    "low": 12,
+    "expected": 25,
+    "high": 50
+   },
+   "source_class": "catalogue_estimate",
+   "url": null,
+   "checked": "",
+   "note": "Not in the checkpoint.",
+   "qty": {
+    "R": 0,
+    "A": 1,
+    "B": 1,
+    "C": 1
+   }
+  },
+  {
+   "id": "n19",
+   "subsystem": "sensing",
+   "line": "Second depth camera for the hand or low view (stereo depth class)",
+   "checkpoint": null,
+   "unit_usd": {
+    "low": 240,
+    "expected": 269,
+    "high": 335
+   },
+   "source_class": "public_listing",
+   "url": "https://www.robotshop.com/products/orbbec-gemini-2-3d-camera",
+   "checked": "2026-12-13 search-result snippet",
+   "note": "240 before duties at one storefront, 269 with tariffs at another, 335 at a third. Only in C.",
+   "qty": {
+    "R": 0,
+    "A": 0,
+    "B": 0,
+    "C": 1
+   }
+  },
+  {
+   "id": "n20",
+   "subsystem": "sensing",
+   "line": "Mount, cable and restraint for the second camera",
+   "checkpoint": null,
+   "unit_usd": {
+    "low": 10,
+    "expected": 15,
+    "high": 30
+   },
+   "source_class": "catalogue_estimate",
+   "url": null,
+   "checked": "",
+   "note": "Only in C.",
+   "qty": {
+    "R": 0,
+    "A": 0,
+    "B": 0,
+    "C": 1
+   }
+  },
+  {
+   "id": "n21",
+   "subsystem": "control",
+   "line": "Inertial sensor for tilt and slope",
+   "checkpoint": null,
+   "unit_usd": {
+    "low": 6,
+    "expected": 12,
+    "high": 25
+   },
+   "source_class": "catalogue_estimate",
+   "url": null,
+   "checked": "",
+   "note": "Cheap direct signal for tipping and slope, not in the checkpoint.",
+   "qty": {
+    "R": 0,
+    "A": 1,
+    "B": 1,
+    "C": 1
+   }
+  },
+  {
+   "id": "n22",
+   "subsystem": "spares",
+   "line": "Spare ST3215 servo",
+   "checkpoint": null,
+   "unit_usd": {
+    "low": 20.63,
+    "expected": 26,
+    "high": 30
+   },
+   "source_class": "public_listing",
+   "url": "https://www.waveshare.com/st3215-servo.htm?sku=22414",
+   "checked": "2026-12-13 page fetched",
+   "note": "Nylon-case servos at their torque limit are consumables.",
+   "qty": {
+    "R": 0,
+    "A": 1,
+    "B": 2,
+    "C": 2
+   }
+  },
+  {
+   "id": "n23",
+   "subsystem": "spares",
+   "line": "Spare belts, pads, fuses and switches",
+   "checkpoint": null,
+   "unit_usd": {
+    "low": 20,
+    "expected": 35,
+    "high": 70
+   },
+   "source_class": "catalogue_estimate",
+   "url": null,
+   "checked": "",
+   "note": "The checkpoint lists these as optional separate expenses.",
+   "qty": {
+    "R": 0,
+    "A": 1,
+    "B": 1,
+    "C": 1
+   }
+  },
+  {
+   "id": "n24",
+   "subsystem": "allowance",
+   "line": "Assembly consumables: thread locker, grease, ferrules, heat shrink, solder, ties",
+   "checkpoint": null,
+   "unit_usd": {
+    "low": 20,
+    "expected": 35,
+    "high": 60
+   },
+   "source_class": "catalogue_estimate",
+   "url": null,
+   "checked": "",
+   "note": "Needed even with a full tool set.",
+   "qty": {
+    "R": 0,
+    "A": 1,
+    "B": 1,
+    "C": 1
+   }
+  },
+  {
+   "id": "n25",
+   "subsystem": "allowance",
+   "line": "First-build rework: reprints, wrong or damaged parts, second attempts at shop-built mechanisms",
+   "checkpoint": null,
+   "unit_usd": {
+    "low": 60,
+    "expected": 150,
+    "high": 350
+   },
+   "source_class": "guess",
+   "url": null,
+   "checked": "",
+   "note": "Judgement, roughly 5 % of merchandise for the one-arm stage.",
+   "qty": {
+    "R": 0,
+    "A": 1,
+    "B": 0,
+    "C": 0
+   }
+  },
+  {
+   "id": "n26",
+   "subsystem": "allowance",
+   "line": "First-build rework for the two-arm machine",
+   "checkpoint": null,
+   "unit_usd": {
+    "low": 80,
+    "expected": 200,
+    "high": 450
+   },
+   "source_class": "guess",
+   "url": null,
+   "checked": "",
+   "note": "Judgement, roughly 5 % of merchandise.",
+   "qty": {
+    "R": 0,
+    "A": 0,
+    "B": 1,
+    "C": 0
+   }
+  },
+  {
+   "id": "n27",
+   "subsystem": "allowance",
+   "line": "First-build rework for the two-arm machine with CAN joints",
+   "checkpoint": null,
+   "unit_usd": {
+    "low": 90,
+    "expected": 230,
+    "high": 500
+   },
+   "source_class": "guess",
+   "url": null,
+   "checked": "",
+   "note": "Judgement, roughly 5 % of merchandise.",
+   "qty": {
+    "R": 0,
+    "A": 0,
+    "B": 0,
+    "C": 1
+   }
+  },
+  {
+   "id": "n28",
+   "subsystem": "logistics",
+   "line": "Freight for about a dozen orders and duties not already in unit prices, one-arm stage",
+   "checkpoint": null,
+   "unit_usd": {
+    "low": 120,
+    "expected": 180,
+    "high": 320
+   },
+   "source_class": "guess",
+   "url": null,
+   "checked": "",
+   "note": "The checkpoint allows 125 to 156. Oversize posts, batteries and several small orders make that the low case.",
+   "qty": {
+    "R": 0,
+    "A": 1,
+    "B": 0,
+    "C": 0
+   }
+  },
+  {
+   "id": "n29",
+   "subsystem": "logistics",
+   "line": "Freight and duties not already in unit prices, two-arm machine",
+   "checkpoint": null,
+   "unit_usd": {
+    "low": 140,
+    "expected": 220,
+    "high": 380
+   },
+   "source_class": "guess",
+   "url": null,
+   "checked": "",
+   "note": "As n28.",
+   "qty": {
+    "R": 1,
+    "A": 0,
+    "B": 1,
+    "C": 0
+   }
+  },
+  {
+   "id": "n30",
+   "subsystem": "logistics",
+   "line": "Freight and duties not already in unit prices, two-arm machine with CAN joints",
+   "checkpoint": null,
+   "unit_usd": {
+    "low": 150,
+    "expected": 240,
+    "high": 420
+   },
+   "source_class": "guess",
+   "url": null,
+   "checked": "",
+   "note": "As n28, plus actuators shipped from abroad.",
+   "qty": {
+    "R": 0,
+    "A": 0,
+    "B": 0,
+    "C": 1
+   }
+  }
+ ],
+ "unknowns": [
+  {
+   "name": "Shoulder and elbow drive: belt-reduced stepper against geared CAN actuator, and its landed price",
+   "lines": [
+    "c33",
+    "c34",
+    "c35",
+    "c36",
+    "c37",
+    "n03",
+    "n04"
+   ],
+   "settled_by": "one joint built and loaded on a bench; a delivered quotation for four actuators"
+  },
+  {
+   "name": "First-build rework and shop-built safety mechanisms (catch, brake shoes, calipers, bumper)",
+   "lines": [
+    "n25",
+    "n26",
+    "n27",
+    "c08",
+    "c40",
+    "c41",
+    "n08",
+    "n10"
+   ],
+   "settled_by": "drawings and one prototype of each mechanism"
+  },
+  {
+   "name": "Precision hand: wrist gears and the drum, rack and readout parts",
+   "lines": [
+    "c03",
+    "c46",
+    "c53",
+    "c29"
+   ],
+   "settled_by": "a shop quotation at the drawn tolerances, or a simpler jaw that passes the same simulated tasks"
+  },
+  {
+   "name": "Freight, import duties and the tariff regime on servos and actuators",
+   "lines": [
+    "n28",
+    "n29",
+    "n30",
+    "c01",
+    "n22"
+   ],
+   "settled_by": "a consolidated delivered quotation; duty treatment at the time of order"
+  },
+  {
+   "name": "Wiring, connectors, fasteners and brackets (counted, not guessed)",
+   "lines": [
+    "c20",
+    "c14",
+    "c25",
+    "n14"
+   ],
+   "settled_by": "a wiring diagram and a fastener schedule from CAD"
+  },
+  {
+   "name": "Battery chemistry and charger",
+   "lines": [
+    "n15",
+    "n16",
+    "c16",
+    "c17"
+   ],
+   "settled_by": "a measured power draw over one chore"
+  },
+  {
+   "name": "Sensing and on-board computing beyond the owner's camera and laptop",
+   "lines": [
+    "n17",
+    "n18",
+    "n19",
+    "n20"
+   ],
+   "settled_by": "a camera-guided run (class A) showing whether one mast camera is enough"
+  }
+ ],
+ "cuts": [
+  {
+   "name": "Plain jaw without the spring stage and the optical readout",
+   "lines": [
+    "c42",
+    "c43",
+    "c47",
+    "c51",
+    "c52",
+    "c53",
+    "c54",
+    "c55",
+    "c56"
+   ],
+   "gives_up": "the simulated grip regulation (series spring, 31.5 N limit, readout) no longer describes the hand; force is limited by servo current alone"
+  },
+  {
+   "name": "No tool docks and no hygiene fixtures",
+   "lines": [
+    "c30",
+    "c31"
+   ],
+   "gives_up": "tools are taken from wherever they stand; every assisted-condition result of the checkpoint stops applying"
+  },
+  {
+   "name": "Camera on a cable to the laptop, no on-board computer",
+   "lines": [
+    "n17"
+   ],
+   "gives_up": "no camera-guided travel between rooms"
+  },
+  {
+   "name": "No spares and no rework allowance",
+   "lines": [
+    "n22",
+    "n23",
+    "n25"
+   ],
+   "gives_up": "the first failed servo or wrong part stops the project until a new order arrives; the money is usually spent anyway"
+  }
+ ],
+ "increments": [
+  {
+   "name": "Lithium iron phosphate battery and charger in place of the AGM pair",
+   "from": "B",
+   "to": "C",
+   "lines": [
+    "c16",
+    "c17",
+    "n15",
+    "n16"
+   ],
+   "why": "about four times the usable energy, 3 kg lighter, less voltage sag; first in priority"
+  },
+  {
+   "name": "Geared CAN actuators at shoulder and elbow in place of stepper, driver, two belt stages and output encoder",
+   "from": "B",
+   "to": "C",
+   "lines": [
+    "c33",
+    "c34",
+    "c35",
+    "c37",
+    "c38",
+    "n03",
+    "n04"
+   ],
+   "why": "the only drive here that reports torque, which the simulated contact detection assumes; removes four shop-built reductions and about 0.9 kg per joint"
+  },
+  {
+   "name": "Second depth camera with mount",
+   "from": "B",
+   "to": "C",
+   "lines": [
+    "n19",
+    "n20"
+   ],
+   "why": "a single mast camera is likely to be blocked by the arm and hand at the moment of grasp; the need is unproven because no class A run exists"
+  },
+  {
+   "name": "Larger rework and freight allowance that goes with the above",
+   "from": "B",
+   "to": "C",
+   "lines": [
+    "n26",
+    "n27",
+    "n29",
+    "n30"
+   ],
+   "why": "more imported value"
+  },
+  {
+   "name": "Second arm, lift, wrist and hand with their share of frame, wiring, guards, spares, rework and freight",
+   "from": "A",
+   "to": "B",
+   "lines": [
+    "c01",
+    "c02",
+    "c03",
+    "c04",
+    "c05",
+    "c07",
+    "c08",
+    "c10",
+    "c13",
+    "c14",
+    "c20",
+    "c26",
+    "c27",
+    "c28",
+    "c29",
+    "c32",
+    "c33",
+    "c34",
+    "c35",
+    "c36",
+    "c37",
+    "c39",
+    "c41",
+    "c42",
+    "c43",
+    "c44",
+    "c45",
+    "c46",
+    "c47",
+    "c48",
+    "c49",
+    "c51",
+    "c52",
+    "c53",
+    "c54",
+    "c55",
+    "c56",
+    "c57",
+    "n05",
+    "n07",
+    "n09",
+    "n10",
+    "n31",
+    "n22",
+    "n25",
+    "n26",
+    "n28",
+    "n29"
+   ],
+   "why": "everything that needs two hands"
+  }
+ ],
+ "sources": [
+  {
+   "url": "https://www.waveshare.com/st3215-servo.htm?sku=22414",
+   "checked": "2026-12-13 page fetched",
+   "finding": "ST3215 12 V: 21.99 single, 21.19, 20.79, 20.63 at higher quantities; 89 g; 30 kg cm stall, 2.7 A stall",
+   "used_for": "c01, n22"
+  },
+  {
+   "url": "https://www.robotshop.com/products/waveshare-30kg-serial-bus-servo-high-precision-torque-w-360-deg-encoder",
+   "checked": "2026-12-13 search-result snippet",
+   "finding": "same servo 28.24 with US tariffs included",
+   "used_for": "c01 expected price"
+  },
+  {
+   "url": "https://www.waveshare.com/st3235-servo.htm",
+   "checked": "2026-12-13 page fetched",
+   "finding": "ST3235 aluminium-case servo, same 30 kg cm stall: 41.99 single, 40.29 at four",
+   "used_for": "wrist alternatives, section 4.6"
+  },
+  {
+   "url": "https://openelab.com/products/feetech-sts3250-c001-ttl-servo",
+   "checked": "2026-12-13 search-result snippet",
+   "finding": "STS3250 12 V 50 kg cm stall (16 kg cm rated): 99.00 with duties included; 97 and 125 elsewhere, both out of stock",
+   "used_for": "wrist alternatives, section 4.6"
+  },
+  {
+   "url": "https://www.omc-stepperonline.com/ts-series-1-axis-2-0nm-283-28oz-in-nema-23-closed-loop-stepper-kit-w-2m-cable-1-clts20",
+   "checked": "2026-12-13 search-result snippet",
+   "finding": "closed-loop 2.0 N m NEMA 23 kit 88.46 single, 77.49 at 100; marketplace 81.00. Page refuses automated fetches",
+   "used_for": "n01"
+  },
+  {
+   "url": "https://www.omc-stepperonline.com/nema-23-stepper-motor-2-0nm-283-22oz-in-with-24v-4-5w-electromagnetic-brake-23hs30-5004d-b280",
+   "checked": "2026-12-13 search-result snippet",
+   "finding": "braked NEMA 23: 40.90 single, 39.22 at five, 200 in stock",
+   "used_for": "c05"
+  },
+  {
+   "url": "https://www.omc-stepperonline.com/3pcs-e-series-nema-23-bipolar-1-8deg-1-85nm-261-98oz-in-2-8a-57x57x76mm-4-wires-3-23he30-2804s",
+   "checked": "2026-12-13 search-result snippet",
+   "finding": "three 23HE30-2804S for 42.27",
+   "used_for": "c09, c33"
+  },
+  {
+   "url": "https://www.seeedstudio.com/DM4340P-Actuator-p-6663.html",
+   "checked": "2026-12-13 page fetched",
+   "finding": "DM4340P actuator 175.00, shipping and duties at checkout; 9 N m rated, 27 N m peak, about 375 g",
+   "used_for": "n03"
+  },
+  {
+   "url": "https://www.roboticscenter.ai/ko/store/product/damiao-dm-j4340-2ec",
+   "checked": "2026-12-13 search-result snippet",
+   "finding": "DM-J4340-2EC 24 V 215.00 in stock; DM-J4310-2EC 125 to 150",
+   "used_for": "n03 high, section 4.6"
+  },
+  {
+   "url": "https://www.newegg.com/p/34F-00KD-00014",
+   "checked": "2026-12-13 search-result snippet",
+   "finding": "15 mm rail set, 2 x 1500 mm and 4 blocks: 83.22; a marketplace set 87.99",
+   "used_for": "c06"
+  },
+  {
+   "url": "https://www.rspsupply.com/p-696550-tslots-650046-aluminum-extrusion-per-inch-20mm-x-40mm-clear-must-order-cut-charge-per-piece.aspx",
+   "checked": "2026-12-13 search-result snippet",
+   "finding": "20 x 40 mm T-slot 0.35 per inch plus a cut charge per piece; a 24 inch retail pair 35.69",
+   "used_for": "c13"
+  },
+  {
+   "url": "https://homedepot.com/p/MIGHTY-MAX-BATTERY-ML12-12-12V-12AH-F2-SLA-AGM-DEEP-CYCLE-RECHARGEABLE-BATTERY-2-Pack-MAX3435087/323921405",
+   "checked": "2026-12-13 search-result snippet",
+   "finding": "two 12 V 12 Ah AGM batteries 54.99; 8.38 lb each",
+   "used_for": "c16"
+  },
+  {
+   "url": "https://www.litime.com/collections/24v-batteries",
+   "checked": "2026-12-13 search-result snippet",
+   "finding": "24 V 25 Ah lithium iron phosphate pack 189.99 on promotion, 279.99 regular, 50 A continuous",
+   "used_for": "n15"
+  },
+  {
+   "url": "https://www.bioennopower.com/products/24v-20ah-lfp-battery-black-pvc-pack-charger",
+   "checked": "2026-12-13 search-result snippet",
+   "finding": "24 V 20 Ah pack 369.99, 409.99 with charger",
+   "used_for": "n15 high"
+  },
+  {
+   "url": "https://www.automationdirect.com/adc/shopping/catalog/pushbuttons_-z-_switches_-z-_indicators/emergency_stop_pushbuttons/gcx3136",
+   "checked": "2026-12-13 page fetched",
+   "finding": "GCX3136 emergency stop 15.50, 469 available",
+   "used_for": "c21"
+  },
+  {
+   "url": "https://www.york-ind.com/buy-online/timing-belt-pulleys/3mm-htd-pitch-timing-belt-pulleys/timing-belt-pulley-3mm-htd-pitch-16-grooves-for-15mm-wide-belt-01875-bore-aluminum.html",
+   "checked": "2026-12-13 search-result snippet",
+   "finding": "HTD 3M 16 tooth pulley for a 15 mm belt 15.65, seven week lead; a budget ten-pack 48.95",
+   "used_for": "c35"
+  },
+  {
+   "url": "https://zoro.com/service-caster-6-x-2-rubber-tread-on-cast-iron-keyed-drive-wheel-12-bore-scc-rss620-12-kw-2ss/i/G305442632",
+   "checked": "2026-12-13 search-result snippet",
+   "finding": "6 x 2 inch keyed rubber drive wheel 178.99; plain-bore 6 inch rubber wheels 15.19 and 22.89",
+   "used_for": "c11"
+  },
+  {
+   "url": "https://www.seeedstudio.com/Orbbec-Gemini-2-3D-Camera-p-6464.html",
+   "checked": "2026-12-13 search-result snippet",
+   "finding": "stereo depth camera 240.00 before duties; 269.00 with tariffs and 335.00 at other storefronts",
+   "used_for": "n19"
+  },
+  {
+   "url": "https://zoro.com/intel-realsense-depth-camera-d435i-82635d435idk5p/i/G2235971",
+   "checked": "2026-12-13 search-result snippet",
+   "finding": "another depth camera class 389.99; 489.00 elsewhere",
+   "used_for": "replacement value of the owner's camera"
+  },
+  {
+   "url": "https://engadget.com/2332116/raspberry-pi-5-price-increase",
+   "checked": "2026-12-13 search-result snippet",
+   "finding": "single-board computer prices in 2026: 8 GB board 175, 16 GB board 385, 2 GB board 77.50, 1 GB boards unchanged",
+   "used_for": "n17 high case"
+  },
+  {
+   "url": "https://www.cnx-software.com/2026/07/22/nvidia-increases-the-price-of-jetson-modules-and-devkits-by-up-to-101/",
+   "checked": "2026-12-13 search-result snippet",
+   "finding": "small GPU developer kit 399 after a July 2026 increase (249 at launch)",
+   "used_for": "on-board computing, section 3"
+  },
+  {
+   "url": "https://computingforgeeks.com/mini-pc-prices/",
+   "checked": "2026-12-13 search-result snippet",
+   "finding": "16 GB small x86 computers about 240 to 350 in 2026",
+   "used_for": "on-board computing, section 3"
+  },
+  {
+   "url": "https://vxb.com/products/10-pack-micro-limit-switch-kw12-3-with-roller-leve",
+   "checked": "2026-12-13 search-result snippet",
+   "finding": "ten roller-lever microswitches 19.99; other listings 8.95 to 17.99",
+   "used_for": "n08"
+  },
+  {
+   "url": "https://www.walmart.com/ip/15822908143",
+   "checked": "2026-12-13 search-result snippet",
+   "finding": "20 mm EVA foam sheet 13.9 x 39 inch 25.49",
+   "used_for": "n09"
+  },
+  {
+   "url": "https://www.thomsonreuters.com/en-us/help/onesource-global-trade/regulatory-insights/2025/april-7th---date-of-the-last-update-april-10th/us-bans-de-minimis-use-on-imports-from-china",
+   "checked": "2026-12-13 search-result snippet",
+   "finding": "duty-free treatment of low-value parcels from China ended in May 2025; reported rates on such parcels 30 to 54 %",
+   "used_for": "freight and duty lines, landed servo price"
+  }
+ ],
+ "totals": {
+  "R": {
+   "low": {
+    "merchandise": "2251.27",
+    "tax": "180.10",
+    "logistics": "140.00",
+    "total": "2571.37",
+    "of_which_rework": "0.00"
+   },
+   "expected": {
+    "merchandise": "3402.22",
+    "tax": "272.18",
+    "logistics": "220.00",
+    "total": "3894.40",
+    "of_which_rework": "0.00"
+   },
+   "high": {
+    "merchandise": "5845.50",
+    "tax": "467.64",
+    "logistics": "380.00",
+    "total": "6693.14",
+    "of_which_rework": "0.00"
+   },
+   "independent": {
+    "minus": "246.01",
+    "plus": "513.55"
+   },
+   "lines": 59,
+   "expected_by_source_class": {
+    "public_listing": "1242.22",
+    "catalogue_estimate": "1558.00",
+    "guess": "822.00"
+   }
+  },
+  "A": {
+   "low": {
+    "merchandise": "1964.09",
+    "tax": "157.13",
+    "logistics": "120.00",
+    "total": "2241.22",
+    "of_which_rework": "80.00"
+   },
+   "expected": {
+    "merchandise": "3051.46",
+    "tax": "244.12",
+    "logistics": "180.00",
+    "total": "3475.58",
+    "of_which_rework": "185.00"
+   },
+   "high": {
+    "merchandise": "5423.60",
+    "tax": "433.89",
+    "logistics": "320.00",
+    "total": "6177.49",
+    "of_which_rework": "410.00"
+   },
+   "independent": {
+    "minus": "204.83",
+    "plus": "444.02"
+   },
+   "lines": 77,
+   "expected_by_source_class": {
+    "public_listing": "988.46",
+    "catalogue_estimate": "1384.00",
+    "guess": "859.00"
+   }
+  },
+  "B": {
+   "low": {
+    "merchandise": "2777.53",
+    "tax": "222.20",
+    "logistics": "140.00",
+    "total": "3139.73",
+    "of_which_rework": "100.00"
+   },
+   "expected": {
+    "merchandise": "4296.22",
+    "tax": "343.70",
+    "logistics": "220.00",
+    "total": "4859.92",
+    "of_which_rework": "235.00"
+   },
+   "high": {
+    "merchandise": "7619.50",
+    "tax": "609.56",
+    "logistics": "380.00",
+    "total": "8609.06",
+    "of_which_rework": "510.00"
+   },
+   "independent": {
+    "minus": "286.86",
+    "plus": "612.27"
+   },
+   "lines": 76,
+   "expected_by_source_class": {
+    "public_listing": "1409.22",
+    "catalogue_estimate": "1905.00",
+    "guess": "1202.00"
+   }
+  },
+  "C": {
+   "low": {
+    "merchandise": "3633.59",
+    "tax": "290.69",
+    "logistics": "150.00",
+    "total": "4074.28",
+    "of_which_rework": "110.00"
+   },
+   "expected": {
+    "merchandise": "5247.79",
+    "tax": "419.82",
+    "logistics": "240.00",
+    "total": "5907.61",
+    "of_which_rework": "265.00"
+   },
+   "high": {
+    "merchandise": "8722.50",
+    "tax": "697.80",
+    "logistics": "420.00",
+    "total": "9840.30",
+    "of_which_rework": "560.00"
+   },
+   "independent": {
+    "minus": "322.36",
+    "plus": "641.48"
+   },
+   "lines": 75,
+   "expected_by_source_class": {
+    "public_listing": "2435.79",
+    "catalogue_estimate": "1800.00",
+    "guess": "1252.00"
+   }
+  }
+ }
+}

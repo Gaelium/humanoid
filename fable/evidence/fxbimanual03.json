@@ -1,0 +1,94 @@
+{
+ "attempts": 600,
+ "batches": [
+  {
+   "args": {
+    "batch": "fxbimanual03",
+    "blocks": "0,1,2,3,4",
+    "cells": "same,item,room,both",
+    "cohort": "",
+    "controller": "fable",
+    "limit": 0,
+    "modes": "M,E",
+    "options": "{}",
+    "tasks": "bowl,plate,bin",
+    "workers": 4
+   },
+   "batch": "fxbimanual03",
+   "dirty": true,
+   "revision": "0db3004dc9689f8f8f0aa4af2199df5ce8d044ee",
+   "source_sha256": "d537f871afcb31db52ffe9b64bb8f483139af58e0a0bdd0931e09742e6943d30"
+  }
+ ],
+ "name": "fxbimanual03",
+ "note": "Development data: G7 requests were inspected while this code was written.",
+ "rooms_equal_frozen": 600,
+ "summary": {
+  "E/all": {
+   "gain": 132,
+   "loss": 0,
+   "n": 300,
+   "new": 290,
+   "old": 158,
+   "wilson95": [
+    0.9397,
+    0.9818
+   ]
+  },
+  "E/changed": {
+   "gain": 127,
+   "loss": 0,
+   "n": 150,
+   "new": 140,
+   "old": 13,
+   "wilson95": [
+    0.8816,
+    0.9634
+   ]
+  },
+  "E/familiar": {
+   "gain": 5,
+   "loss": 0,
+   "n": 150,
+   "new": 150,
+   "old": 145,
+   "wilson95": [
+    0.975,
+    1.0
+   ]
+  },
+  "M/all": {
+   "gain": 126,
+   "loss": 0,
+   "n": 300,
+   "new": 289,
+   "old": 163,
+   "wilson95": [
+    0.9355,
+    0.9794
+   ]
+  },
+  "M/changed": {
+   "gain": 126,
+   "loss": 0,
+   "n": 150,
+   "new": 139,
+   "old": 13,
+   "wilson95": [
+    0.8735,
+    0.9586
+   ]
+  },
+  "M/familiar": {
+   "gain": 0,
+   "loss": 0,
+   "n": 150,
+   "new": 150,
+   "old": 150,
+   "wilson95": [
+    0.975,
+    1.0
+   ]
+  }
+ }
+}

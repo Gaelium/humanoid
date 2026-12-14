@@ -1,0 +1,1832 @@
+{
+ "evaluation": "M (mechanics in simulation, known state)",
+ "physical_result": false,
+ "certification": false,
+ "disclaimer": "Simulation only. Limits are design targets in the style of ISO/TS 15066 Annex A for adults; not a physical result, not a risk assessment, not a certification.",
+ "name": "fxsafety01",
+ "source_sha256": "7c5c7515b6e143820298aa0d0ed3e723190fadd911156febbb7e85e5bad0baf2",
+ "mujoco": "3.3.7",
+ "simulations": 611,
+ "errors": 0,
+ "batch_wall_s": 1212,
+ "worker_cpu_s": 2408,
+ "workers": 3,
+ "tables_rebuilt_from_raw_rows": true,
+ "simulation_source_sha256": null,
+ "batch_note": "606 runs in 907 s (wall time from the batch process start time and the raw table timestamps), then experiment 3 and the halving subset re-run twice (92 runs, 190 s and 115 s) after five slow-ramp sideways pulls and the arm-swing flag were added to the pull rig; two table builders were corrected after the first batch, so no single source hash covers every row; the simulation code of experiments 1, 2, 4 and 5 was not changed and the 39 halving rows re-ran bit-identical",
+ "limit_source": "ISO/TS 15066:2016 Annex A, Tables A.2 and A.3 (quoted from memory, spot-checked against secondary sources; adults; design target only)",
+ "assumptions": {
+  "time_step_s": 0.00025,
+  "integrator": "implicitfast (registered G7 model), 35 solver iterations, elliptic cone",
+  "probe": "flat plate, linear spring of the region stiffness, no damping, no plate mass; free probes are a point mass sliding without friction along the contact normal (region effective mass); clamped probes have a fixed backing; contact is frictionless along the plate",
+  "probe_contact": "MuJoCo narrowphase penetration of the robot's own collision geoms through inactive contacts (gap attribute); the spring force is applied in the same step (mj_step1, force, mj_step2); robot links, joints and covers are rigid; the only robot compliance is the drive (position gain, effort limit, back-drivable joint)",
+  "speeds": "speed fraction is of the modelled joint speed limit (lift 0.18 m/s, shoulder and elbow 1.8 rad/s); Fable programs use 0.8 of it; base maximum is the wheel command clip 0.595 m/s and the Fable base reference peaks at 0.31 m/s; the reference accelerates smoothly then cruises and keeps cruising into the contact (no collision reaction in experiment 1)",
+  "evaluation": "peak in the first 0.5 s of contact against the transient target (2 x quasi-static; 1 x for face and skull), mean 0.5..0.6 s after onset against the quasi-static target",
+  "pressure": "proxy only: force divided by the patch of the rigid robot feature pressed into a conforming flat surface by the probe deflection (flat face: its area; cylinder or sphere: chord of the indentation)",
+  "tyre_friction": 0.6,
+  "robot": "reference outboard155 machine, 51.05 kg, no payload in the hand"
+ },
+ "headline": {
+  "contact_groups": 47,
+  "contact_groups_failing_at_fable_speed": 28,
+  "contact_groups_failing_at_modelled_maximum": 37,
+  "hand_sweep_chest_clamped": {
+   "commanded_cruise": 1.44,
+   "contact_speed_m_s": 1.1899,
+   "peak_N": 236.08,
+   "sustained_N": 12.88,
+   "pressure_peak_N_cm2": 13.275,
+   "force_ratio": 0.84316,
+   "pressure_ratio": 0.055313,
+   "pass_force": true,
+   "pass_pressure": true,
+   "pass": true,
+   "first_part": "apalm",
+   "limit_transient_N": 280.0,
+   "limit_quasi_static_N": 140.0,
+   "estimated_limit_contact_speed_m_s": 1.4286
+  },
+  "hand_sweep_face_free": {
+   "commanded_cruise": 1.44,
+   "contact_speed_m_s": 1.1812,
+   "peak_N": 349.04,
+   "sustained_N": 0.41855,
+   "pressure_peak_N_cm2": 19.626,
+   "force_ratio": 5.3698,
+   "pressure_ratio": 0.17842,
+   "pass_force": false,
+   "pass_pressure": true,
+   "pass": false,
+   "first_part": "apalm",
+   "limit_transient_N": 65.0,
+   "limit_quasi_static_N": 65.0,
+   "estimated_limit_contact_speed_m_s": 0.21824
+  },
+  "hand_whip_chest_clamped": {
+   "commanded_cruise": 1.44,
+   "contact_speed_m_s": 1.8246,
+   "peak_N": 364.87,
+   "sustained_N": 13.368,
+   "pressure_peak_N_cm2": 20.516,
+   "force_ratio": 1.3031,
+   "pressure_ratio": 0.085485,
+   "pass_force": false,
+   "pass_pressure": true,
+   "pass": false,
+   "first_part": "apalm",
+   "limit_transient_N": 280.0,
+   "limit_quasi_static_N": 140.0,
+   "estimated_limit_contact_speed_m_s": 1.3905
+  },
+  "forearm_sweep_chest_clamped": {
+   "commanded_cruise": 1.44,
+   "contact_speed_m_s": 0.78831,
+   "peak_N": 248.82,
+   "sustained_N": 19.395,
+   "pressure_peak_N_cm2": 10.947,
+   "force_ratio": 0.88863,
+   "pressure_ratio": 0.045612,
+   "pass_force": true,
+   "pass_pressure": true,
+   "pass": true,
+   "first_part": "ayawcase",
+   "limit_transient_N": 280.0,
+   "limit_quasi_static_N": 140.0,
+   "estimated_limit_contact_speed_m_s": 0.89033
+  },
+  "fingertip_reach_hand_clamped": {
+   "commanded_cruise": 1.44,
+   "contact_speed_m_s": 0.44067,
+   "peak_N": 403.06,
+   "sustained_N": 62.934,
+   "pressure_peak_N_cm2": 157.44,
+   "force_ratio": 1.4395,
+   "pressure_ratio": 0.41433,
+   "pass_force": false,
+   "pass_pressure": true,
+   "pass": false,
+   "first_part": "alnose",
+   "limit_transient_N": 280.0,
+   "limit_quasi_static_N": 140.0,
+   "estimated_limit_contact_speed_m_s": 0.13675
+  },
+  "mast_pinch_hand": {
+   "commanded_cruise": 1.44,
+   "contact_speed_m_s": 0.37258,
+   "peak_N": 306.94,
+   "sustained_N": 19.236,
+   "pressure_peak_N_cm2": 27.401,
+   "force_ratio": 1.0962,
+   "pressure_ratio": 0.072108,
+   "pass_force": false,
+   "pass_pressure": true,
+   "pass": false,
+   "first_part": "aupper",
+   "limit_transient_N": 280.0,
+   "limit_quasi_static_N": 140.0,
+   "estimated_limit_contact_speed_m_s": 0.33741
+  },
+  "lift_down_upper_skull": {
+   "commanded_cruise": 0.144,
+   "contact_speed_m_s": 0.14374,
+   "peak_N": 204.03,
+   "sustained_N": 145.87,
+   "pressure_peak_N_cm2": 20.487,
+   "force_ratio": 1.5695,
+   "pressure_ratio": 0.18624,
+   "pass_force": false,
+   "pass_pressure": true,
+   "pass": false,
+   "first_part": "aupper",
+   "limit_transient_N": 130.0,
+   "limit_quasi_static_N": 130.0,
+   "estimated_limit_contact_speed_m_s": 0.0
+  },
+  "lift_down_tip_hand": {
+   "commanded_cruise": 0.144,
+   "contact_speed_m_s": 0.14389,
+   "peak_N": 160.08,
+   "sustained_N": 111.07,
+   "pressure_peak_N_cm2": 66.7,
+   "force_ratio": 0.79337,
+   "pressure_ratio": 0.25222,
+   "pass_force": true,
+   "pass_pressure": true,
+   "pass": true,
+   "first_part": "alnose",
+   "limit_transient_N": 280.0,
+   "limit_quasi_static_N": 140.0,
+   "estimated_limit_contact_speed_m_s": null
+  },
+  "lift_up_case_hand": {
+   "commanded_cruise": 0.144,
+   "contact_speed_m_s": 0.14395,
+   "peak_N": 148.7,
+   "sustained_N": 66.173,
+   "pressure_peak_N_cm2": 4.1305,
+   "force_ratio": 0.53106,
+   "pressure_ratio": 0.01087,
+   "pass_force": true,
+   "pass_pressure": true,
+   "pass": true,
+   "first_part": "ayawcase",
+   "limit_transient_N": 280.0,
+   "limit_quasi_static_N": 140.0,
+   "estimated_limit_contact_speed_m_s": null
+  },
+  "base_box_lower_leg_clamped": {
+   "commanded_cruise": 0.31,
+   "contact_speed_m_s": 0.31754,
+   "peak_N": 645.0,
+   "sustained_N": 104.12,
+   "pressure_peak_N_cm2": 6.45,
+   "force_ratio": 2.4808,
+   "pressure_ratio": 0.015357,
+   "pass_force": false,
+   "pass_pressure": true,
+   "pass": false,
+   "first_part": "box",
+   "limit_transient_N": 260.0,
+   "limit_quasi_static_N": 130.0,
+   "estimated_limit_contact_speed_m_s": 0.12119
+  },
+  "base_box_lower_leg_free": {
+   "commanded_cruise": 0.31,
+   "contact_speed_m_s": 0.3175,
+   "peak_N": 464.62,
+   "sustained_N": 0.0,
+   "pressure_peak_N_cm2": 4.6462,
+   "force_ratio": 1.787,
+   "pressure_ratio": 0.011062,
+   "pass_force": false,
+   "pass_pressure": true,
+   "pass": false,
+   "first_part": "box",
+   "limit_transient_N": 260.0,
+   "limit_quasi_static_N": 130.0,
+   "estimated_limit_contact_speed_m_s": 0.17677
+  },
+  "base_box_lower_leg_clamped_max": {
+   "commanded_cruise": 0.595,
+   "contact_speed_m_s": 0.58813,
+   "peak_N": 1149.5,
+   "sustained_N": 130.16,
+   "pressure_peak_N_cm2": 11.495,
+   "force_ratio": 4.4213,
+   "pressure_ratio": 0.02737,
+   "pass_force": false,
+   "pass_pressure": true,
+   "pass": false,
+   "first_part": "box",
+   "limit_transient_N": 260.0,
+   "limit_quasi_static_N": 130.0,
+   "estimated_limit_contact_speed_m_s": 0.12119
+  },
+  "jaw": [
+   {
+    "part": "jaw pads on a 16 mm finger at the pad faces",
+    "command_N": 9.0,
+    "fault": false,
+    "peak_N": 11.515,
+    "pressure_N_cm2": 1.6356,
+    "pass": true
+   },
+   {
+    "part": "jaw pads on a 16 mm finger at the pad faces",
+    "command_N": 22.0,
+    "fault": false,
+    "peak_N": 24.484,
+    "pressure_N_cm2": 3.4779,
+    "pass": true
+   },
+   {
+    "part": "jaw pads on a 16 mm finger at the pad faces",
+    "command_N": 31.5,
+    "fault": false,
+    "peak_N": 33.717,
+    "pressure_N_cm2": 4.7893,
+    "pass": true
+   },
+   {
+    "part": "jaw pads on a 16 mm finger at the pad faces",
+    "command_N": 36.0,
+    "fault": false,
+    "peak_N": 33.717,
+    "pressure_N_cm2": 4.7893,
+    "pass": true
+   },
+   {
+    "part": "jaw pads on a 16 mm finger at the pad faces",
+    "command_N": 36.0,
+    "fault": true,
+    "peak_N": 47.934,
+    "pressure_N_cm2": 6.8088,
+    "pass": true
+   },
+   {
+    "part": "jaw pads on a 16 mm finger at the fingertip noses (R2)",
+    "command_N": 9.0,
+    "fault": false,
+    "peak_N": 11.511,
+    "pressure_N_cm2": 46.817,
+    "pass": true
+   },
+   {
+    "part": "jaw pads on a 16 mm finger at the fingertip noses (R2)",
+    "command_N": 22.0,
+    "fault": false,
+    "peak_N": 24.519,
+    "pressure_N_cm2": 69.922,
+    "pass": true
+   },
+   {
+    "part": "jaw pads on a 16 mm finger at the fingertip noses (R2)",
+    "command_N": 31.5,
+    "fault": false,
+    "peak_N": 33.656,
+    "pressure_N_cm2": 83.314,
+    "pass": true
+   },
+   {
+    "part": "jaw pads on a 16 mm finger at the fingertip noses (R2)",
+    "command_N": 36.0,
+    "fault": false,
+    "peak_N": 33.656,
+    "pressure_N_cm2": 83.314,
+    "pass": true
+   },
+   {
+    "part": "jaw pads on a 16 mm finger at the fingertip noses (R2)",
+    "command_N": 36.0,
+    "fault": true,
+    "peak_N": 48.038,
+    "pressure_N_cm2": 102.34,
+    "pass": true
+   },
+   {
+    "part": "jaw pads on a 8 mm finger at the fingertip noses (R2)",
+    "command_N": 22.0,
+    "fault": false,
+    "peak_N": 24.556,
+    "pressure_N_cm2": 139.96,
+    "pass": true
+   },
+   {
+    "part": "jaw pads on a 8 mm finger at the fingertip noses (R2)",
+    "command_N": 36.0,
+    "fault": true,
+    "peak_N": 47.99,
+    "pressure_N_cm2": 204.55,
+    "pass": false
+   }
+  ],
+  "zones": {
+   "arm_contact_speed_bare_m_s": 0.044151,
+   "lift_speed_bare_m_s": 0.0,
+   "base_speed_bare_m_s": 0.027449,
+   "arm_contact_speed_bare_adult_torso_and_limbs_m_s": 0.13675,
+   "base_speed_bare_adult_leg_m_s": 0.12119,
+   "arm_contact_speed_with_cover_m_s": {
+    "10.0": 0.11949,
+    "30.0": 0.068003
+   },
+   "base_speed_with_bumper_m_s": {
+    "5.0": 0.03976,
+    "10.0": 0.032545,
+    "20.0": 0.030695
+   },
+   "reading": "lowest estimated passing contact speed over the tested parts, body regions and free or clamped probes; None means every tested speed passed; child and pet targets are not included except in the bumper rows that carry the abdomen region at half the adult target"
+  },
+  "pets": {
+   "ground_clearance_mm": 83.0,
+   "push": [
+    {
+     "body": "cat_across",
+     "speed": 0.31,
+     "outcome": "pushed ahead",
+     "mean_push_N": 3.3161
+    },
+    {
+     "body": "cat_across",
+     "speed": 0.595,
+     "outcome": "pushed ahead",
+     "mean_push_N": 5.7595
+    },
+    {
+     "body": "cat_wheel",
+     "speed": 0.31,
+     "outcome": "pushed ahead",
+     "mean_push_N": 32.028
+    },
+    {
+     "body": "cat_wheel",
+     "speed": 0.595,
+     "outcome": "under or wedged below the chassis",
+     "mean_push_N": 26.952
+    },
+    {
+     "body": "kitten_across",
+     "speed": 0.31,
+     "outcome": "under or wedged below the chassis",
+     "mean_push_N": 3.101
+    },
+    {
+     "body": "kitten_across",
+     "speed": 0.595,
+     "outcome": "under or wedged below the chassis",
+     "mean_push_N": 2.0593
+    },
+    {
+     "body": "toddler_across",
+     "speed": 0.31,
+     "outcome": "pushed ahead",
+     "mean_push_N": 7.7639
+    },
+    {
+     "body": "toddler_across",
+     "speed": 0.595,
+     "outcome": "pushed ahead",
+     "mean_push_N": 12.818
+    },
+    {
+     "body": "toddler_wheel",
+     "speed": 0.31,
+     "outcome": "pushed ahead",
+     "mean_push_N": 35.047
+    },
+    {
+     "body": "toddler_wheel",
+     "speed": 0.595,
+     "outcome": "under or wedged below the chassis",
+     "mean_push_N": 34.07
+    }
+   ],
+   "drive_over": [
+    {
+     "path": "wheel",
+     "diameter_mm": 12.0,
+     "speed": 0.31,
+     "outcome": "driven over",
+     "peak_crush_N": 436.78
+    },
+    {
+     "path": "wheel",
+     "diameter_mm": 12.0,
+     "speed": 0.595,
+     "outcome": "driven over",
+     "peak_crush_N": 604.96
+    },
+    {
+     "path": "wheel",
+     "diameter_mm": 24.0,
+     "speed": 0.31,
+     "outcome": "driven over",
+     "peak_crush_N": 506.03
+    },
+    {
+     "path": "wheel",
+     "diameter_mm": 24.0,
+     "speed": 0.595,
+     "outcome": "driven over",
+     "peak_crush_N": 785.85
+    },
+    {
+     "path": "wheel",
+     "diameter_mm": 40.0,
+     "speed": 0.31,
+     "outcome": "driven over",
+     "peak_crush_N": 474.95
+    },
+    {
+     "path": "wheel",
+     "diameter_mm": 40.0,
+     "speed": 0.595,
+     "outcome": "driven over",
+     "peak_crush_N": 805.61
+    },
+    {
+     "path": "wheel",
+     "diameter_mm": 60.0,
+     "speed": 0.31,
+     "outcome": "driven over",
+     "peak_crush_N": 379.75
+    },
+    {
+     "path": "wheel",
+     "diameter_mm": 60.0,
+     "speed": 0.595,
+     "outcome": "driven over",
+     "peak_crush_N": 723.39
+    },
+    {
+     "path": "caster",
+     "diameter_mm": 24.0,
+     "speed": 0.31,
+     "outcome": "driven over",
+     "peak_crush_N": 430.19
+    },
+    {
+     "path": "caster",
+     "diameter_mm": 24.0,
+     "speed": 0.595,
+     "outcome": "driven over",
+     "peak_crush_N": 671.58
+    },
+    {
+     "path": "caster",
+     "diameter_mm": 50.0,
+     "speed": 0.31,
+     "outcome": "blocked (robot stalls against it)",
+     "peak_crush_N": 420.01
+    },
+    {
+     "path": "caster",
+     "diameter_mm": 50.0,
+     "speed": 0.595,
+     "outcome": "driven over",
+     "peak_crush_N": 757.7
+    }
+   ],
+   "impact": [
+    {
+     "body": "cat",
+     "mode": "free",
+     "limit_transient_N": 110.0,
+     "peak_N_by_fraction": {
+      "0.1": 25.975,
+      "0.2": 36.713,
+      "0.35": 52.421,
+      "0.521": 70.171,
+      "0.75": 93.85,
+      "1.0": 116.26
+     },
+     "estimated_limit_contact_speed_m_s": 0.55164
+    },
+    {
+     "body": "toddler",
+     "mode": "free",
+     "limit_transient_N": 110.0,
+     "peak_N_by_fraction": {
+      "0.1": 64.162,
+      "0.2": 83.614,
+      "0.35": 111.97,
+      "0.521": 143.51,
+      "0.75": 185.29,
+      "1.0": 224.96
+     },
+     "estimated_limit_contact_speed_m_s": 0.0
+    },
+    {
+     "body": "small body against a wall",
+     "mode": "clamped",
+     "limit_transient_N": 110.0,
+     "peak_N_by_fraction": {
+      "0.1": 107.93,
+      "0.2": 141.63,
+      "0.35": 216.69,
+      "0.521": 300.57,
+      "0.75": 410.92,
+      "1.0": 515.37
+     },
+     "estimated_limit_contact_speed_m_s": 0.034316
+    }
+   ]
+  },
+  "stability": {
+   "static": [
+    {
+     "pose": "stowed",
+     "carriage_m": null,
+     "slope_deg": 0.0,
+     "downhill": [
+      1.0,
+      0.0
+     ],
+     "margin_min_mm": 103.99,
+     "tip_N": {
+      "forward": 77.307,
+      "backward": 98.159,
+      "left": 57.038,
+      "right": 57.048,
+      "down": 1700.8
+     },
+     "locked_stop_bound_m_s": 0.76261
+    },
+    {
+     "pose": "extended",
+     "carriage_m": 0.2,
+     "slope_deg": 0.0,
+     "downhill": [
+      1.0,
+      0.0
+     ],
+     "margin_min_mm": 107.7,
+     "tip_N": {
+      "forward": 342.92,
+      "backward": 536.8,
+      "left": 366.3,
+      "right": 311.92,
+      "down": 89.664
+     },
+     "locked_stop_bound_m_s": 0.70793
+    },
+    {
+     "pose": "extended",
+     "carriage_m": 0.8,
+     "slope_deg": 0.0,
+     "downhill": [
+      1.0,
+      0.0
+     ],
+     "margin_min_mm": 107.7,
+     "tip_N": {
+      "forward": 85.729,
+      "backward": 134.2,
+      "left": 91.575,
+      "right": 77.981,
+      "down": 89.664
+     },
+     "locked_stop_bound_m_s": 0.66709
+    },
+    {
+     "pose": "extended",
+     "carriage_m": 1.3,
+     "slope_deg": 0.0,
+     "downhill": [
+      1.0,
+      0.0
+     ],
+     "margin_min_mm": 107.7,
+     "tip_N": {
+      "forward": 52.757,
+      "backward": 82.584,
+      "left": 56.354,
+      "right": 47.988,
+      "down": 89.664
+     },
+     "locked_stop_bound_m_s": 0.63781
+    },
+    {
+     "pose": "stowed",
+     "carriage_m": null,
+     "slope_deg": 5.0,
+     "downhill": [
+      1.0,
+      0.0
+     ],
+     "margin_min_mm": 123.04,
+     "tip_N": {
+      "forward": 59.099,
+      "backward": 115.7,
+      "left": 67.23,
+      "right": 67.241,
+      "down": 1300.2
+     },
+     "locked_stop_bound_m_s": 0.58917
+    },
+    {
+     "pose": "extended",
+     "carriage_m": 0.2,
+     "slope_deg": 5.0,
+     "downhill": [
+      1.0,
+      0.0
+     ],
+     "margin_min_mm": 105.95,
+     "tip_N": {
+      "forward": 264.29,
+      "backward": 612.08,
+      "left": 409.84,
+      "right": 355.67,
+      "down": 69.104
+     },
+     "locked_stop_bound_m_s": 0.55147
+    },
+    {
+     "pose": "extended",
+     "carriage_m": 0.8,
+     "slope_deg": 5.0,
+     "downhill": [
+      1.0,
+      0.0
+     ],
+     "margin_min_mm": 101.77,
+     "tip_N": {
+      "forward": 63.466,
+      "backward": 155.63,
+      "left": 103.97,
+      "right": 90.432,
+      "down": 66.378
+     },
+     "locked_stop_bound_m_s": 0.49876
+    },
+    {
+     "pose": "extended",
+     "carriage_m": 1.3,
+     "slope_deg": 5.0,
+     "downhill": [
+      1.0,
+      0.0
+     ],
+     "margin_min_mm": 98.285,
+     "tip_N": {
+      "forward": 37.719,
+      "backward": 97.106,
+      "left": 64.761,
+      "right": 56.427,
+      "down": 64.107
+     },
+     "locked_stop_bound_m_s": 0.46029
+    }
+   ],
+   "pulls": [
+    {
+     "carriage_m": 0.2,
+     "force_N": 50.0,
+     "direction": "forward",
+     "slope_deg": 0.0,
+     "rise_s": 0.1,
+     "tipped": false,
+     "tilt_deg": 0.0018725,
+     "gives": [
+      "arm yields"
+     ],
+     "static_tip_force_N": 342.92,
+     "arm_swung": false,
+     "hand_speed_before_tilt_m_s": 0.10523
+    },
+    {
+     "carriage_m": 0.2,
+     "force_N": 50.0,
+     "direction": "left",
+     "slope_deg": 0.0,
+     "rise_s": 0.1,
+     "tipped": false,
+     "tilt_deg": 0.002544,
+     "gives": [
+      "arm yields"
+     ],
+     "static_tip_force_N": 366.3,
+     "arm_swung": true,
+     "hand_speed_before_tilt_m_s": 5.8116
+    },
+    {
+     "carriage_m": 0.2,
+     "force_N": 50.0,
+     "direction": "down",
+     "slope_deg": 0.0,
+     "rise_s": 0.1,
+     "tipped": false,
+     "tilt_deg": 0.0020954,
+     "gives": [
+      "wrist yields"
+     ],
+     "static_tip_force_N": 89.664,
+     "arm_swung": false,
+     "hand_speed_before_tilt_m_s": 0.17774
+    },
+    {
+     "carriage_m": 0.2,
+     "force_N": 50.0,
+     "direction": "forward",
+     "slope_deg": 5.0,
+     "rise_s": 0.1,
+     "tipped": false,
+     "tilt_deg": 0.0023376,
+     "gives": [
+      "base is dragged"
+     ],
+     "static_tip_force_N": 264.29,
+     "arm_swung": false,
+     "hand_speed_before_tilt_m_s": 0.70085
+    },
+    {
+     "carriage_m": 0.2,
+     "force_N": 100.0,
+     "direction": "forward",
+     "slope_deg": 0.0,
+     "rise_s": 0.1,
+     "tipped": false,
+     "tilt_deg": 0.0022999,
+     "gives": [
+      "base is dragged"
+     ],
+     "static_tip_force_N": 342.92,
+     "arm_swung": false,
+     "hand_speed_before_tilt_m_s": 1.3748
+    },
+    {
+     "carriage_m": 0.2,
+     "force_N": 100.0,
+     "direction": "left",
+     "slope_deg": 0.0,
+     "rise_s": 0.1,
+     "tipped": false,
+     "tilt_deg": 0.055313,
+     "gives": [
+      "base is dragged"
+     ],
+     "static_tip_force_N": 366.3,
+     "arm_swung": true,
+     "hand_speed_before_tilt_m_s": 8.9123
+    },
+    {
+     "carriage_m": 0.2,
+     "force_N": 100.0,
+     "direction": "down",
+     "slope_deg": 0.0,
+     "rise_s": 0.1,
+     "tipped": false,
+     "tilt_deg": 0.93522,
+     "gives": [
+      "wrist yields"
+     ],
+     "static_tip_force_N": 89.664,
+     "arm_swung": false,
+     "hand_speed_before_tilt_m_s": 0.9019
+    },
+    {
+     "carriage_m": 0.2,
+     "force_N": 100.0,
+     "direction": "forward",
+     "slope_deg": 5.0,
+     "rise_s": 0.1,
+     "tipped": false,
+     "tilt_deg": 0.036202,
+     "gives": [
+      "base is dragged"
+     ],
+     "static_tip_force_N": 264.29,
+     "arm_swung": true,
+     "hand_speed_before_tilt_m_s": 2.1504
+    },
+    {
+     "carriage_m": 0.2,
+     "force_N": 150.0,
+     "direction": "forward",
+     "slope_deg": 0.0,
+     "rise_s": 0.1,
+     "tipped": false,
+     "tilt_deg": 0.15976,
+     "gives": [
+      "base is dragged"
+     ],
+     "static_tip_force_N": 342.92,
+     "arm_swung": true,
+     "hand_speed_before_tilt_m_s": 2.298
+    },
+    {
+     "carriage_m": 0.2,
+     "force_N": 150.0,
+     "direction": "left",
+     "slope_deg": 0.0,
+     "rise_s": 0.1,
+     "tipped": false,
+     "tilt_deg": 0.11918,
+     "gives": [
+      "base is dragged"
+     ],
+     "static_tip_force_N": 366.3,
+     "arm_swung": true,
+     "hand_speed_before_tilt_m_s": 11.101
+    },
+    {
+     "carriage_m": 0.2,
+     "force_N": 150.0,
+     "direction": "down",
+     "slope_deg": 0.0,
+     "rise_s": 0.1,
+     "tipped": false,
+     "tilt_deg": 2.3068,
+     "gives": [
+      "wrist yields"
+     ],
+     "static_tip_force_N": 89.664,
+     "arm_swung": false,
+     "hand_speed_before_tilt_m_s": 1.2343
+    },
+    {
+     "carriage_m": 0.2,
+     "force_N": 150.0,
+     "direction": "forward",
+     "slope_deg": 5.0,
+     "rise_s": 0.1,
+     "tipped": false,
+     "tilt_deg": 0.81249,
+     "gives": [
+      "base is dragged",
+      "wrist yields"
+     ],
+     "static_tip_force_N": 264.29,
+     "arm_swung": true,
+     "hand_speed_before_tilt_m_s": 3.2922
+    },
+    {
+     "carriage_m": 0.8,
+     "force_N": 50.0,
+     "direction": "forward",
+     "slope_deg": 0.0,
+     "rise_s": 0.1,
+     "tipped": false,
+     "tilt_deg": 0.0023236,
+     "gives": [
+      "holds"
+     ],
+     "static_tip_force_N": 85.729,
+     "arm_swung": false,
+     "hand_speed_before_tilt_m_s": 0.11004
+    },
+    {
+     "carriage_m": 0.8,
+     "force_N": 50.0,
+     "direction": "left",
+     "slope_deg": 0.0,
+     "rise_s": 0.1,
+     "tipped": true,
+     "tilt_deg": 90.608,
+     "gives": [
+      "tips over",
+      "base is dragged",
+      "lift back-drives",
+      "wrist yields"
+     ],
+     "static_tip_force_N": 91.575,
+     "arm_swung": true,
+     "hand_speed_before_tilt_m_s": 5.8017
+    },
+    {
+     "carriage_m": 0.8,
+     "force_N": 50.0,
+     "direction": "down",
+     "slope_deg": 0.0,
+     "rise_s": 0.1,
+     "tipped": false,
+     "tilt_deg": 0.0020963,
+     "gives": [
+      "wrist yields"
+     ],
+     "static_tip_force_N": 89.664,
+     "arm_swung": false,
+     "hand_speed_before_tilt_m_s": 0.17774
+    },
+    {
+     "carriage_m": 0.8,
+     "force_N": 50.0,
+     "direction": "forward",
+     "slope_deg": 5.0,
+     "rise_s": 0.1,
+     "tipped": false,
+     "tilt_deg": 0.0035049,
+     "gives": [
+      "base is dragged"
+     ],
+     "static_tip_force_N": 63.466,
+     "arm_swung": false,
+     "hand_speed_before_tilt_m_s": 0.74703
+    },
+    {
+     "carriage_m": 0.8,
+     "force_N": 100.0,
+     "direction": "forward",
+     "slope_deg": 0.0,
+     "rise_s": 0.1,
+     "tipped": true,
+     "tilt_deg": 49.191,
+     "gives": [
+      "tips over",
+      "base is dragged",
+      "wrist yields"
+     ],
+     "static_tip_force_N": 85.729,
+     "arm_swung": false,
+     "hand_speed_before_tilt_m_s": 1.4281
+    },
+    {
+     "carriage_m": 0.8,
+     "force_N": 100.0,
+     "direction": "left",
+     "slope_deg": 0.0,
+     "rise_s": 0.1,
+     "tipped": true,
+     "tilt_deg": 90.713,
+     "gives": [
+      "tips over",
+      "base is dragged",
+      "wrist yields"
+     ],
+     "static_tip_force_N": 91.575,
+     "arm_swung": true,
+     "hand_speed_before_tilt_m_s": 8.9082
+    },
+    {
+     "carriage_m": 0.8,
+     "force_N": 100.0,
+     "direction": "down",
+     "slope_deg": 0.0,
+     "rise_s": 0.1,
+     "tipped": false,
+     "tilt_deg": 0.75934,
+     "gives": [
+      "lift back-drives",
+      "wrist yields"
+     ],
+     "static_tip_force_N": 89.664,
+     "arm_swung": false,
+     "hand_speed_before_tilt_m_s": 1.8954
+    },
+    {
+     "carriage_m": 0.8,
+     "force_N": 100.0,
+     "direction": "forward",
+     "slope_deg": 5.0,
+     "rise_s": 0.1,
+     "tipped": true,
+     "tilt_deg": 81.334,
+     "gives": [
+      "tips over",
+      "base is dragged",
+      "wrist yields"
+     ],
+     "static_tip_force_N": 63.466,
+     "arm_swung": false,
+     "hand_speed_before_tilt_m_s": 0.79078
+    },
+    {
+     "carriage_m": 0.8,
+     "force_N": 150.0,
+     "direction": "forward",
+     "slope_deg": 0.0,
+     "rise_s": 0.1,
+     "tipped": true,
+     "tilt_deg": 100.63,
+     "gives": [
+      "tips over",
+      "base is dragged",
+      "wrist yields"
+     ],
+     "static_tip_force_N": 85.729,
+     "arm_swung": false,
+     "hand_speed_before_tilt_m_s": 0.79881
+    },
+    {
+     "carriage_m": 0.8,
+     "force_N": 150.0,
+     "direction": "left",
+     "slope_deg": 0.0,
+     "rise_s": 0.1,
+     "tipped": true,
+     "tilt_deg": 90.595,
+     "gives": [
+      "tips over",
+      "base is dragged",
+      "wrist yields"
+     ],
+     "static_tip_force_N": 91.575,
+     "arm_swung": true,
+     "hand_speed_before_tilt_m_s": 11.08
+    },
+    {
+     "carriage_m": 0.8,
+     "force_N": 150.0,
+     "direction": "down",
+     "slope_deg": 0.0,
+     "rise_s": 0.1,
+     "tipped": false,
+     "tilt_deg": 7.0549,
+     "gives": [
+      "lift back-drives",
+      "wrist yields"
+     ],
+     "static_tip_force_N": 89.664,
+     "arm_swung": true,
+     "hand_speed_before_tilt_m_s": 2.2493
+    },
+    {
+     "carriage_m": 0.8,
+     "force_N": 150.0,
+     "direction": "forward",
+     "slope_deg": 5.0,
+     "rise_s": 0.1,
+     "tipped": true,
+     "tilt_deg": 100.05,
+     "gives": [
+      "tips over",
+      "base is dragged",
+      "wrist yields"
+     ],
+     "static_tip_force_N": 63.466,
+     "arm_swung": false,
+     "hand_speed_before_tilt_m_s": 0.81869
+    },
+    {
+     "carriage_m": 1.3,
+     "force_N": 50.0,
+     "direction": "forward",
+     "slope_deg": 0.0,
+     "rise_s": 0.1,
+     "tipped": false,
+     "tilt_deg": 0.0027002,
+     "gives": [
+      "holds"
+     ],
+     "static_tip_force_N": 52.757,
+     "arm_swung": false,
+     "hand_speed_before_tilt_m_s": 0.11467
+    },
+    {
+     "carriage_m": 1.3,
+     "force_N": 50.0,
+     "direction": "left",
+     "slope_deg": 0.0,
+     "rise_s": 0.1,
+     "tipped": true,
+     "tilt_deg": 90.116,
+     "gives": [
+      "tips over",
+      "base is dragged",
+      "wrist yields"
+     ],
+     "static_tip_force_N": 56.354,
+     "arm_swung": true,
+     "hand_speed_before_tilt_m_s": 5.7612
+    },
+    {
+     "carriage_m": 1.3,
+     "force_N": 50.0,
+     "direction": "down",
+     "slope_deg": 0.0,
+     "rise_s": 0.1,
+     "tipped": false,
+     "tilt_deg": 0.002099,
+     "gives": [
+      "wrist yields"
+     ],
+     "static_tip_force_N": 89.664,
+     "arm_swung": false,
+     "hand_speed_before_tilt_m_s": 0.17774
+    },
+    {
+     "carriage_m": 1.3,
+     "force_N": 50.0,
+     "direction": "forward",
+     "slope_deg": 5.0,
+     "rise_s": 0.1,
+     "tipped": true,
+     "tilt_deg": 61.629,
+     "gives": [
+      "tips over",
+      "base is dragged",
+      "wrist yields"
+     ],
+     "static_tip_force_N": 37.719,
+     "arm_swung": false,
+     "hand_speed_before_tilt_m_s": 0.41009
+    },
+    {
+     "carriage_m": 1.3,
+     "force_N": 100.0,
+     "direction": "forward",
+     "slope_deg": 0.0,
+     "rise_s": 0.1,
+     "tipped": true,
+     "tilt_deg": 97.23,
+     "gives": [
+      "tips over",
+      "base is dragged",
+      "wrist yields"
+     ],
+     "static_tip_force_N": 52.757,
+     "arm_swung": false,
+     "hand_speed_before_tilt_m_s": 0.59437
+    },
+    {
+     "carriage_m": 1.3,
+     "force_N": 100.0,
+     "direction": "left",
+     "slope_deg": 0.0,
+     "rise_s": 0.1,
+     "tipped": true,
+     "tilt_deg": 90.417,
+     "gives": [
+      "tips over",
+      "base is dragged",
+      "wrist yields"
+     ],
+     "static_tip_force_N": 56.354,
+     "arm_swung": true,
+     "hand_speed_before_tilt_m_s": 8.8604
+    },
+    {
+     "carriage_m": 1.3,
+     "force_N": 100.0,
+     "direction": "down",
+     "slope_deg": 0.0,
+     "rise_s": 0.1,
+     "tipped": false,
+     "tilt_deg": 1.4817,
+     "gives": [
+      "lift back-drives",
+      "wrist yields"
+     ],
+     "static_tip_force_N": 89.664,
+     "arm_swung": true,
+     "hand_speed_before_tilt_m_s": 2.4776
+    },
+    {
+     "carriage_m": 1.3,
+     "force_N": 100.0,
+     "direction": "forward",
+     "slope_deg": 5.0,
+     "rise_s": 0.1,
+     "tipped": true,
+     "tilt_deg": 98.29,
+     "gives": [
+      "tips over",
+      "base is dragged",
+      "wrist yields"
+     ],
+     "static_tip_force_N": 37.719,
+     "arm_swung": false,
+     "hand_speed_before_tilt_m_s": 0.65963
+    },
+    {
+     "carriage_m": 1.3,
+     "force_N": 150.0,
+     "direction": "forward",
+     "slope_deg": 0.0,
+     "rise_s": 0.1,
+     "tipped": true,
+     "tilt_deg": 98.24,
+     "gives": [
+      "tips over",
+      "base is dragged",
+      "wrist yields"
+     ],
+     "static_tip_force_N": 52.757,
+     "arm_swung": false,
+     "hand_speed_before_tilt_m_s": 0.78531
+    },
+    {
+     "carriage_m": 1.3,
+     "force_N": 150.0,
+     "direction": "left",
+     "slope_deg": 0.0,
+     "rise_s": 0.1,
+     "tipped": true,
+     "tilt_deg": 90.337,
+     "gives": [
+      "tips over",
+      "base is dragged",
+      "wrist yields"
+     ],
+     "static_tip_force_N": 56.354,
+     "arm_swung": true,
+     "hand_speed_before_tilt_m_s": 10.989
+    },
+    {
+     "carriage_m": 1.3,
+     "force_N": 150.0,
+     "direction": "down",
+     "slope_deg": 0.0,
+     "rise_s": 0.1,
+     "tipped": true,
+     "tilt_deg": 12.341,
+     "gives": [
+      "tips over",
+      "lift back-drives",
+      "wrist yields"
+     ],
+     "static_tip_force_N": 89.664,
+     "arm_swung": true,
+     "hand_speed_before_tilt_m_s": 2.3526
+    },
+    {
+     "carriage_m": 1.3,
+     "force_N": 150.0,
+     "direction": "forward",
+     "slope_deg": 5.0,
+     "rise_s": 0.1,
+     "tipped": true,
+     "tilt_deg": 98.364,
+     "gives": [
+      "tips over",
+      "base is dragged",
+      "wrist yields"
+     ],
+     "static_tip_force_N": 37.719,
+     "arm_swung": false,
+     "hand_speed_before_tilt_m_s": 0.81755
+    },
+    {
+     "carriage_m": 0.8,
+     "force_N": 30.0,
+     "direction": "left",
+     "slope_deg": 0.0,
+     "rise_s": 2.0,
+     "tipped": false,
+     "tilt_deg": 0.0019221,
+     "gives": [
+      "arm yields"
+     ],
+     "static_tip_force_N": 91.575,
+     "arm_swung": true,
+     "hand_speed_before_tilt_m_s": 2.5213
+    },
+    {
+     "carriage_m": 0.8,
+     "force_N": 50.0,
+     "direction": "left",
+     "slope_deg": 0.0,
+     "rise_s": 2.0,
+     "tipped": false,
+     "tilt_deg": 6.6627,
+     "gives": [
+      "base is dragged"
+     ],
+     "static_tip_force_N": 91.575,
+     "arm_swung": true,
+     "hand_speed_before_tilt_m_s": 3.1661
+    },
+    {
+     "carriage_m": 0.8,
+     "force_N": 100.0,
+     "direction": "left",
+     "slope_deg": 0.0,
+     "rise_s": 2.0,
+     "tipped": true,
+     "tilt_deg": 90.209,
+     "gives": [
+      "tips over",
+      "base is dragged",
+      "wrist yields"
+     ],
+     "static_tip_force_N": 91.575,
+     "arm_swung": true,
+     "hand_speed_before_tilt_m_s": 4.2477
+    },
+    {
+     "carriage_m": 1.3,
+     "force_N": 30.0,
+     "direction": "left",
+     "slope_deg": 0.0,
+     "rise_s": 2.0,
+     "tipped": false,
+     "tilt_deg": 7.8484,
+     "gives": [
+      "base is dragged"
+     ],
+     "static_tip_force_N": 56.354,
+     "arm_swung": true,
+     "hand_speed_before_tilt_m_s": 2.5211
+    },
+    {
+     "carriage_m": 1.3,
+     "force_N": 50.0,
+     "direction": "left",
+     "slope_deg": 0.0,
+     "rise_s": 2.0,
+     "tipped": true,
+     "tilt_deg": 90.255,
+     "gives": [
+      "tips over",
+      "base is dragged",
+      "wrist yields"
+     ],
+     "static_tip_force_N": 56.354,
+     "arm_swung": true,
+     "hand_speed_before_tilt_m_s": 3.1664
+    }
+   ],
+   "emergency_stop": [
+    {
+     "speed": 0.31,
+     "brake": "wheel drives at their torque limit",
+     "mu": 0.6,
+     "pose": "extended",
+     "stop_m": 0.031109,
+     "stop_s": 0.25,
+     "tilt_deg": 0.0023303,
+     "caster_lift_mm": 0.00029736,
+     "tipped": false
+    },
+    {
+     "speed": 0.31,
+     "brake": "wheel drives at their torque limit",
+     "mu": 0.8,
+     "pose": "extended",
+     "stop_m": 0.031109,
+     "stop_s": 0.25,
+     "tilt_deg": 0.0023303,
+     "caster_lift_mm": 0.00029736,
+     "tipped": false
+    },
+    {
+     "speed": 0.31,
+     "brake": "locked wheels (hypothetical brake)",
+     "mu": 0.6,
+     "pose": "extended",
+     "stop_m": 0.001486,
+     "stop_s": 0.05,
+     "tilt_deg": 0.51561,
+     "caster_lift_mm": 3.3139,
+     "tipped": false
+    },
+    {
+     "speed": 0.31,
+     "brake": "locked wheels (hypothetical brake)",
+     "mu": 0.8,
+     "pose": "extended",
+     "stop_m": -0.0016624,
+     "stop_s": 0.03,
+     "tilt_deg": 0.63567,
+     "caster_lift_mm": 4.09,
+     "tipped": false
+    },
+    {
+     "speed": 0.595,
+     "brake": "wheel drives at their torque limit",
+     "mu": 0.6,
+     "pose": "extended",
+     "stop_m": 0.10432,
+     "stop_s": 0.415,
+     "tilt_deg": 0.0024047,
+     "caster_lift_mm": 0.00073425,
+     "tipped": false
+    },
+    {
+     "speed": 0.595,
+     "brake": "wheel drives at their torque limit",
+     "mu": 0.8,
+     "pose": "extended",
+     "stop_m": 0.10432,
+     "stop_s": 0.415,
+     "tilt_deg": 0.0023799,
+     "caster_lift_mm": 0.00053345,
+     "tipped": false
+    },
+    {
+     "speed": 0.595,
+     "brake": "locked wheels (hypothetical brake)",
+     "mu": 0.6,
+     "pose": "extended",
+     "stop_m": 0.0037206,
+     "stop_s": 0.09,
+     "tilt_deg": 1.9328,
+     "caster_lift_mm": 12.481,
+     "tipped": false
+    },
+    {
+     "speed": 0.595,
+     "brake": "locked wheels (hypothetical brake)",
+     "mu": 0.8,
+     "pose": "extended",
+     "stop_m": -0.0071797,
+     "stop_s": 0.06,
+     "tilt_deg": 2.3701,
+     "caster_lift_mm": 15.312,
+     "tipped": false
+    },
+    {
+     "speed": 0.595,
+     "brake": "locked wheels (hypothetical brake)",
+     "mu": 0.8,
+     "pose": "stowed",
+     "stop_m": -0.0074071,
+     "stop_s": 0.05,
+     "tilt_deg": 1.9138,
+     "caster_lift_mm": 12.358,
+     "tipped": false
+    },
+    {
+     "speed": 0.595,
+     "brake": "wheel drives at their torque limit",
+     "mu": 0.6,
+     "pose": "extended",
+     "stop_m": 0.2314,
+     "stop_s": null,
+     "tilt_deg": 0.0024314,
+     "caster_lift_mm": 0.00072546,
+     "tipped": false
+    },
+    {
+     "speed": 0.595,
+     "brake": "locked wheels (hypothetical brake)",
+     "mu": 0.8,
+     "pose": "extended",
+     "stop_m": -0.00087862,
+     "stop_s": 0.06,
+     "tilt_deg": 4.0506,
+     "caster_lift_mm": 26.201,
+     "tipped": false
+    },
+    {
+     "speed": -0.595,
+     "brake": "locked wheels (hypothetical brake)",
+     "mu": 0.8,
+     "pose": "extended",
+     "stop_m": -0.068607,
+     "stop_s": 0.245,
+     "tilt_deg": 0.085418,
+     "caster_lift_mm": 0.058057,
+     "tipped": false
+    }
+   ]
+  },
+  "detection": [
+   {
+    "case": "hand_sweep chest clamped f=0.8",
+    "peak_N": 236.08,
+    "sustained_N": 12.88,
+    "first": "ashoulder.effort",
+    "latency_ms": 8.5,
+    "with_stop": {
+     "peak_N": 236.08,
+     "sustained_N": 0.0,
+     "contact_ms": 39.75,
+     "pass": true
+    }
+   },
+   {
+    "case": "hand_sweep chest free f=0.8",
+    "peak_N": 231.6,
+    "sustained_N": 11.724,
+    "first": "ashoulder.effort",
+    "latency_ms": 8.5,
+    "with_stop": {
+     "peak_N": 231.6,
+     "sustained_N": 0.0,
+     "contact_ms": 39.0,
+     "pass": true
+    }
+   },
+   {
+    "case": "hand_sweep chest clamped f=0.2",
+    "peak_N": 58.442,
+    "sustained_N": 12.646,
+    "first": "aelbow.effort",
+    "latency_ms": 4.25,
+    "with_stop": {
+     "peak_N": 58.442,
+     "sustained_N": 0.0,
+     "contact_ms": 33.5,
+     "pass": true
+    }
+   },
+   {
+    "case": "forearm_sweep chest clamped f=0.8",
+    "peak_N": 248.82,
+    "sustained_N": 19.395,
+    "first": "ashoulder.effort",
+    "latency_ms": 44.25,
+    "with_stop": {
+     "peak_N": 248.82,
+     "sustained_N": 0.0,
+     "contact_ms": 46.25,
+     "pass": true
+    }
+   },
+   {
+    "case": "forearm_sweep chest clamped f=0.2",
+    "peak_N": 157.85,
+    "sustained_N": 19.525,
+    "first": "ashoulder.effort",
+    "latency_ms": 7.5,
+    "with_stop": {
+     "peak_N": 68.622,
+     "sustained_N": 0.0,
+     "contact_ms": 38.5,
+     "pass": true
+    }
+   },
+   {
+    "case": "fingertip_reach chest clamped f=0.8",
+    "peak_N": 248.98,
+    "sustained_N": 53.974,
+    "first": "a.strip",
+    "latency_ms": 4.5,
+    "with_stop": {
+     "peak_N": 136.8,
+     "sustained_N": 0.0,
+     "contact_ms": 35.5,
+     "pass": true
+    }
+   },
+   {
+    "case": "mast_pinch hand clamped f=0.8",
+    "peak_N": 306.94,
+    "sustained_N": 19.236,
+    "first": "aelbow.follow",
+    "latency_ms": 41.5,
+    "with_stop": {
+     "peak_N": 306.94,
+     "sustained_N": 0.0,
+     "contact_ms": 68.25,
+     "pass": false
+    }
+   },
+   {
+    "case": "lift_down_tip hand clamped f=0.8",
+    "peak_N": 160.08,
+    "sustained_N": 111.07,
+    "first": "a.strip",
+    "latency_ms": 4.25,
+    "with_stop": {
+     "peak_N": 159.8,
+     "sustained_N": 0.0,
+     "contact_ms": 36.75,
+     "pass": true
+    }
+   },
+   {
+    "case": "lift_down_upper lower_arm clamped f=0.8",
+    "peak_N": 164.39,
+    "sustained_N": 146.14,
+    "first": "alift.follow",
+    "latency_ms": 479.0,
+    "with_stop": {
+     "peak_N": 164.39,
+     "sustained_N": 13.604,
+     "contact_ms": 514.75,
+     "pass": true
+    }
+   },
+   {
+    "case": "lift_up_case hand clamped f=0.8",
+    "peak_N": 148.7,
+    "sustained_N": 66.173,
+    "first": "alift.effort",
+    "latency_ms": 14.0,
+    "with_stop": {
+     "peak_N": 148.7,
+     "sustained_N": 0.0,
+     "contact_ms": 45.25,
+     "pass": true
+    }
+   },
+   {
+    "case": "base_box lower_leg clamped f=0.521",
+    "peak_N": 645.0,
+    "sustained_N": 104.12,
+    "first": "ashoulder.effort",
+    "latency_ms": 9.75,
+    "with_stop": {
+     "peak_N": 615.95,
+     "sustained_N": 0.0,
+     "contact_ms": 79.5,
+     "pass": false
+    }
+   },
+   {
+    "case": "base_box lower_leg free f=0.521",
+    "peak_N": 464.62,
+    "sustained_N": 0.0,
+    "first": "aelbow.effort",
+    "latency_ms": 9.75,
+    "with_stop": {
+     "peak_N": 463.19,
+     "sustained_N": 0.0,
+     "contact_ms": 60.5,
+     "pass": false
+    }
+   },
+   {
+    "case": "base_box lower_leg clamped f=0.2",
+    "peak_N": 260.84,
+    "sustained_N": 95.968,
+    "first": "ashoulder.effort",
+    "latency_ms": 12.5,
+    "with_stop": {
+     "peak_N": 239.74,
+     "sustained_N": 0.0,
+     "contact_ms": 74.75,
+     "pass": true
+    }
+   },
+   {
+    "case": "base_box abdomen free f=0.521",
+    "peak_N": 70.171,
+    "sustained_N": 17.662,
+    "first": "aelbow.effort",
+    "latency_ms": 29.5,
+    "with_stop": {
+     "peak_N": 70.171,
+     "sustained_N": 0.0,
+     "contact_ms": 228.5,
+     "pass": true
+    }
+   },
+   {
+    "case": "base_tire lower_leg clamped f=0.521",
+    "peak_N": 495.48,
+    "sustained_N": 57.084,
+    "first": "ashoulder.effort",
+    "latency_ms": 9.75,
+    "with_stop": {
+     "peak_N": 491.59,
+     "sustained_N": 0.0,
+     "contact_ms": 63.0,
+     "pass": false
+    }
+   }
+  ],
+  "power_loss": [
+   {
+    "part": "lift_down_upper",
+    "region": "skull",
+    "height_m": 0.05,
+    "brake_N": 0.0,
+    "impact_speed_m_s": 0.61982,
+    "peak_N": 750.5,
+    "limit_transient_N": 130.0,
+    "held": false,
+    "pass": false
+   },
+   {
+    "part": "lift_down_upper",
+    "region": "lower_arm",
+    "height_m": 0.05,
+    "brake_N": 0.0,
+    "impact_speed_m_s": 0.62137,
+    "peak_N": 405.41,
+    "limit_transient_N": 320.0,
+    "held": false,
+    "pass": false
+   },
+   {
+    "part": "lift_down_upper",
+    "region": "skull",
+    "height_m": 0.2,
+    "brake_N": 0.0,
+    "impact_speed_m_s": 1.2232,
+    "peak_N": 1437.0,
+    "limit_transient_N": 130.0,
+    "held": false,
+    "pass": false
+   },
+   {
+    "part": "lift_down_upper",
+    "region": "lower_arm",
+    "height_m": 0.2,
+    "brake_N": 0.0,
+    "impact_speed_m_s": 1.2254,
+    "peak_N": 762.78,
+    "limit_transient_N": 320.0,
+    "held": false,
+    "pass": false
+   },
+   {
+    "part": "lift_down_upper",
+    "region": "skull",
+    "height_m": 0.5,
+    "brake_N": 0.0,
+    "impact_speed_m_s": 1.9051,
+    "peak_N": 2206.3,
+    "limit_transient_N": 130.0,
+    "held": false,
+    "pass": false
+   },
+   {
+    "part": "lift_down_upper",
+    "region": "lower_arm",
+    "height_m": 0.5,
+    "brake_N": 0.0,
+    "impact_speed_m_s": 1.9092,
+    "peak_N": 1039.2,
+    "limit_transient_N": 320.0,
+    "held": false,
+    "pass": false
+   },
+   {
+    "part": "lift_down_upper",
+    "region": "skull",
+    "height_m": 1.0,
+    "brake_N": 0.0,
+    "impact_speed_m_s": 2.6506,
+    "peak_N": 3044.4,
+    "limit_transient_N": 130.0,
+    "held": false,
+    "pass": false
+   },
+   {
+    "part": "lift_down_upper",
+    "region": "lower_arm",
+    "height_m": 1.0,
+    "brake_N": 0.0,
+    "impact_speed_m_s": 2.6562,
+    "peak_N": 1025.0,
+    "limit_transient_N": 320.0,
+    "held": false,
+    "pass": false
+   },
+   {
+    "part": "lift_down_tip",
+    "region": "hand",
+    "height_m": 0.05,
+    "brake_N": 0.0,
+    "impact_speed_m_s": 0.62083,
+    "peak_N": 517.65,
+    "limit_transient_N": 280.0,
+    "held": false,
+    "pass": false
+   },
+   {
+    "part": "lift_down_tip",
+    "region": "hand",
+    "height_m": 0.2,
+    "brake_N": 0.0,
+    "impact_speed_m_s": 1.2246,
+    "peak_N": 900.79,
+    "limit_transient_N": 280.0,
+    "held": false,
+    "pass": false
+   },
+   {
+    "part": "lift_down_upper",
+    "region": "skull",
+    "height_m": 0.5,
+    "brake_N": 40.0,
+    "impact_speed_m_s": null,
+    "peak_N": 0.0,
+    "limit_transient_N": 130.0,
+    "held": true,
+    "pass": true
+   },
+   {
+    "part": "lift_down_upper",
+    "region": "skull",
+    "height_m": 0.5,
+    "brake_N": 80.0,
+    "impact_speed_m_s": null,
+    "peak_N": 0.0,
+    "limit_transient_N": 130.0,
+    "held": true,
+    "pass": true
+   }
+  ],
+  "added_mass_kg": 2.6,
+  "added_cost_usd": 250.0,
+  "checks": {
+   "time_step_halving_worst_relative_change": 0.1062,
+   "verdicts_changed_by_halving": 0,
+   "energy_model_ratio_range": [
+    1.0065,
+    1.2327
+   ],
+   "errors": 0,
+   "first_detection_latency_ms_range": [
+    4.25,
+    479.0
+   ]
+  }
+ },
+ "tables": [
+  "checks.json",
+  "contact.json",
+  "detection.json",
+  "headline.json",
+  "measures.json",
+  "pets.json",
+  "stability.json"
+ ],
+ "note": "Development simulation, deterministic; no physical test. Tables are written by python -m fable.safety under .local/fable/safety/."
+}
