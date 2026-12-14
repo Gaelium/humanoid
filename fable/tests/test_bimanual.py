@@ -235,7 +235,9 @@ class Touchdown(unittest.TestCase):
         class Plan:
             names = ["Grip", "Lift", "Tare", "Place", "Land", "Release", "Clear"]
             path = type("P", (), {"t": [0., 1., 2., 2.4, 3.8, 4.68, 5.93, 7.]})()
-        self.landing = sb.Landing(7, Plan(), down=.003)
+            effort = 9.
+        self.plan = Plan()
+        self.landing = sb.Landing(7, self.plan, down=.003)
         self.goals = np.zeros((2, 6))
 
     def run_until(self, t1, height, stiffness=8000., start=2.):
@@ -259,10 +261,13 @@ class Touchdown(unittest.TestCase):
         self.assertLess(out[0, 0], -.0012)
         self.assertGreater(out[0, 0], -.0020)
         self.assertAlmostEqual(self.landing.force, sb.Landing.TARGET, delta=1.2)
+        # The support is felt: the grip is eased before the jaws open.
+        self.assertEqual(self.plan.effort, sb.Landing.SOFT)
 
     def test_travel_is_limited_and_released_after_the_jaws_open(self):
         out = self.run_until(4.68, .0100)
         self.assertAlmostEqual(out[0, 0], -.003)
+        self.assertEqual(self.plan.effort, 9.)                                 # nothing felt: full grip
         out = self.run_until(5.3, .0100, start=4.68)
         self.assertAlmostEqual(out[0, 0], -.003)                               # kept while the jaws open
         out = self.run_until(5.95, .0100, start=5.3)
@@ -273,6 +278,9 @@ class Touchdown(unittest.TestCase):
         self.assertGreater(out[0, 0], 0.)
         self.assertLessEqual(out[0, 0], sb.Landing.UP)
         first = self.landing.log[:5]
+        self.assertLess(self.plan.effort, 9.)
+        self.landing(0., "x", self.goals, object(), Wrists())
+        self.assertEqual(self.plan.effort, 9.)                                 # second run starts with the full grip
         self.run_until(4.68, -.0010, start=0.)
         self.assertEqual(self.landing.log[:5], first)
 

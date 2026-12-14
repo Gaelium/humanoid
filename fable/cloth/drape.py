@@ -22,7 +22,10 @@ def disc_mesh(R2, h, R1=None, angle=0.):
     radius R2 centred at the origin.  Rings of vertices at pitch ~h are placed on r = R2 and, if
     given, on r = R1; lattice points closer than 0.5 h to a ring are dropped."""
     from scipy.spatial import Delaunay
-    n = int(math.ceil(R2 / h)) + 3
+    # index range large enough for the sheared (a, b) lattice to cover the whole circle
+    # (an earlier version used ceil(R2 / h) + 3 and left two caps |v| > 0.9 R2 without lattice
+    # points at 5 mm and 2.5 mm pitch, meshed by long slivers: see the notes)
+    n = int(math.ceil(2.4 * R2 / h)) + 4
     a, b = np.meshgrid(np.arange(-n, n + 1), np.arange(-n, n + 1), indexing="ij")
     px = (a + .5 * b).ravel() * h + .25 * h
     py = (b * math.sqrt(3.) / 2.).ravel() * h + .25 * h

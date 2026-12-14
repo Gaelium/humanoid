@@ -115,11 +115,18 @@ failures per 100 requests.
 | fxdev06 | **matched batch after the clearance correction**: seven single-arm tasks, drawer and cupboard, M and E, 1,800 attempts, one frozen source (`dbe1f8ad…`), 12 workers, 6,952 s wall on a loaded machine (source `fable/evidence/fxdev06.json`) | M and E identical: familiar 450/450, changed 309/450 (checkpoint 448 and 152); 159 gains, **0 losses**; **759 of 759 executed attempts credited**, 141 refusals per mode | first batch with no executed failure and no loss against the checkpoint. The E collision of sink 12422250 is gone. Refusals: shelf 50, sink 24, rack 17, spoon 16, mug 15, cup 12, block 7 (taxonomy in `FABLE_COMPARISON.md` 2.1). Planning 4.7 CPU-hours (planned median 0.8 s, worst 277 s; refused median 15.8 s, worst 507 s), simulation 17.9 CPU-hours |
 | fxbimanual03 | bowl, plate, bin (two-arm carries), M and E, 600 attempts, written and run by a parallel engineer from its own frozen source (`fable/evidence/fxbimanual03.json`) | M: familiar 150/150, changed 139/150. E: 150/150 and 140/150 (checkpoint 150 or 145, and 13); 126 and 132 gains, 0 losses | not credited: 9 refusals per mode; bowl both 12421411 (M and E) and 12420811 (M) executed and failed the slip or slider-speed gate |
 | fxhandoff03 | hand-to-hand transfer, M and E, 200 attempts, parallel engineer, own frozen source (`fable/evidence/fxhandoff03.json`) | 100/100 in M and in E (checkpoint 50/100 per mode); 50 gains, 0 losses | earlier: fxhandoff01 stopped at 89 of 100 (first version); fxhandoff02 200/200 before the exact-distance fix. Probes on 300 new-seed rooms of the same generator: one E collision before the fix (upper arm against a side return, planner believed 10 mm), one unresolved jaw slider-speed event in E (probe02 room 56422542), one refusal under a 340 mm wall cabinet |
-| fxwipe03 | scrubber and palm brush, M and E, 400 attempts, parallel engineer, own frozen source (`fable/evidence/fxwipe03.json`) | scrubber 100/100 per mode (checkpoint 0); palm brush M 98/100, E 99/100 (checkpoint 49–50 familiar, 10–11 changed); **3 losses** | losses: palm brush item 12420957 and 12421057 (M), 12421157 (E), deep-contact and slider-speed audits. Scrubber pass rests on slow regulated strokes inside the contact law of the rigid block (see `FABLE_COMPARISON.md` 2.4) |
+| fxwipe03 | scrubber and palm brush, M and E, 400 attempts, parallel engineer, own frozen source (`fable/evidence/fxwipe03.json`) | scrubber 100/100 per mode (checkpoint 0); palm brush M 98/100, E 99/100 (checkpoint 49–50 familiar, 10–11 changed); **3 losses** | losses: palm brush item 12420957 and 12421057 (M), 12421157 (E), deep-contact and slider-speed audits, traced by the engineer to a one-step cylinder–box collision artifact (reported penetration 65.46 mm = worktop thickness plus bristle height; gone under a 1 nm perturbation; not reproduced in 1.7 million random static poses; each request passes in the other mode). Scrubber pass rests on slow regulated strokes inside the contact law of the rigid block (see `FABLE_COMPARISON.md` 2.4) |
 | all fifteen tasks | fxdev06 + fxbimanual03 + fxhandoff03 + fxwipe03 (four sources) | **M 1,346/1,500, E 1,348/1,500 against 872 and 869**; changed rooms 598 and 599 of 750 against 187 and 188; 476 and 480 gains, 2 and 1 losses | development data; single-source repeat pending |
 | fxpilotctl01, fxpilotfab01 | crash checks of both controllers on the 75 pilot requests of the held-out generator, mode M | 75 rows and 0 errors each | completion deliberately not read (section 4a) |
 | fxhw-flatslim-01 | hardware screen under section 4d from the frozen source of fxdev06 | **stopped by me at 219 of 350; direction only** | variant defect: the slim hand kept its 164 mm carrier (section 4d). Corrected and repeated as fxhw-*-02 |
-| fxhw-{flatslim,flatfore,slimhand,flatmixed}-02 | hardware screens, corrected variants, source fxhwsrc02 (fxdev06 plus the corrected `hardware.py`) | running | |
+| fxhw-{flatslim,flatfore,slimhand,flatmixed}-02 | hardware screens, corrected variants, source fxhwsrc02 (fxdev06 plus the corrected `hardware.py`), plan only, 350 changed-room requests each | planned 259, 237, 213, 263 against 209 on the reference; 0 errors (`fable/evidence/fxhw02.json`) | section 4d; `flatmixed` selected |
+| fxtied01 | nine tasks, mode E, both lifts commanded identically, 900 attempts | 755/900 against 759 (fxdev06 E); 0 gains, 4 losses (3 refusals, 1 executed failure traced to the cylinder–box artifact) | section 4e; declared rule passed on clause one, not on clause two |
+| fxhwctl-flatmixed-01 | unchanged Codex controller on `flatmixed`, 15 tasks, M and E, 3,000 attempts | running | hardware-only cell of section 4d |
+| fxdish01 … 05 | dishwasher cycle without the door bracket (parallel engineer, own frozen sources, `fable/evidence/fxdish0N.json`) | 01: 80/80 complete cycles (20 seeds × load, unload × M, E); 02 control with bracket on the study body 40/40 (M); 03 wider variation 48/48; 04 no V insert 20/20 (M); 05 door-only extremes 6/12 | `FABLE_COMPARISON.md` 5a; 20 seeds per cell, not the checkpoint's 100; simple cycle-scene pads and wrists, not the G7 option set |
+| fxrecover01, 02 | plan-only admission screens for the recovery sets | 12 of 16 tuning and 33 of 36 evaluation requests admitted | refused requests are not in the recovery sets |
+| fxrecover03, 04, 05 | recovery tuning (72, 84, 24 sessions, seeds 930100…) | thresholds changed once after 03 and frozen; 04 exposed a defect of the stop reaction (stepped reference tripped the inherited speed event), fixed; 05 confirms | tuning data |
+| fxrecover06 | the nine G9 disturbance scenes, 63 sessions, class as labelled | Fable program under the five inherited policies equals the frozen Codex counts (9, 9, 3, 6, 7 of 9; 0 gains, 0 losses); monitored executor 9/9 with and without wrist force | development scenes, n = 9 |
+| fxrecover07 | recovery evaluation, declared first, run once, seeds 930500… never run before (same room generator as development), 320 sessions, class A | disturbed sessions with the right answer: open loop 22/112, monitored 92/112, with wrist force 94/112; silent failures 90, 0, 0; strict inherited credit 21, 37, 37; false alarms 0/23 | `FABLE_COMPARISON.md` 4.2; single-arm pick-and-place only, four disturbance kinds |
 
 Failure modes found and the change made for each (all on development data):
 
@@ -217,8 +224,10 @@ each claim and what it rests on.
 | Every executed plan is clear of the room | M, E | fxdev06 | 759/759 executed attempts without a collision event in either mode; earlier batches had one E collision caused by the clearance defects above |
 | Generalisation to unseen homes | — | — | **no result**; protocol 4a, machinery crash-checked only |
 | Autonomy from one depth frame | A | fxsightNN | running; no result reported |
-| Recovery after a disturbance | — | — | not started |
-| Hardware variants | M plan-only, then M, E | fxhw-* | running; earlier screens are direction only |
+| Failure detection and recovery after a disturbance | A; fresh seeds of the development room generator, run once | fxrecover07 | silent failures 0/112 against 90/112 open loop; right answer 92/112 against 22/112; strict credit 37/112 against 21/112; false alarms 0/23 |
+| Dishwasher door, rack and plate without the bracket fixture | M, E; development data | fxdish01, 03 | 80/80 and 48/48 complete cycles; limits located by fxdish05 |
+| One lift drive can carry both arms (nine tasks) | E; development data; kinematic only | fxtied01 | 755/900 against 759; one executed failure is a traced simulator artifact |
+| Hardware variants | M plan-only, then M, E | fxhw-*-02 | screen done: flat forearm with one slim and one broad hand plans 263 of 350 changed-room requests against 209; full dynamics running |
 | Contact safety | M | fxsafety01 | measured; measures simulated, not in the design (4b) |
 | Cloth | GPU solver gate | fxcloth01, 02 | gate not passed for free motion or a towel-scale fold (4c) |
 | Cost | desk study | — | no configuration near USD 2,500 (`FABLE_COST.md`) |
@@ -276,6 +285,32 @@ full and serves them to the inherited resolver at run time. The pilot
 Completion counts of both pilot runs were deliberately not read. The final
 set will use a seed origin at least 150,000 away from the pilot's, be
 generated once, and be committed before any controller runs on it.
+
+**Evaluation plan (declared 2026-12-14, before any evaluation scene is
+generated).**
+
+- *Two cohorts, generated in one step and committed before any controller
+  runs on either.* `fxhold01` (seed origin 53,400,000) carries the M and E
+  claim below. `fxhold02` (seed origin 53,650,000) is not run, replayed or
+  inspected until the autonomy and recovery work stops; it carries that claim
+  later. Both: 100 requests per task (20 per room family), 1,500 requests.
+- *Cells on `fxhold01`*, all from one frozen Fable source:
+  (a) unchanged Codex controller, reference machine, M and E;
+  (b) Fable planner, reference machine, M and E;
+  (c) Fable planner on each hardware variant the hardware study carries into
+  full dynamics, E; (d) unchanged Codex controller on the same variants, E;
+  (e) Fable planner with tied lifts, E, if the shared-carriage study passes
+  its reading rule.
+- *Primary endpoint:* paired difference in credited requests, (b) minus (a),
+  mode E, all fifteen tasks, with the registered credit rule; a refusal is a
+  failure. The scrubber is also reported separately. *Secondary:* per room
+  family, per task, mode M, and cells (c) to (e) against (a) and (b).
+- *Validity:* requests that the inherited preflight of cell (a) marks invalid
+  or that start in overlap are excluded from both sides and counted.
+- *Analysis:* as in section 0 (Wilson intervals, exact sign test, paired
+  bootstrap stratified by task and family).
+- *No second look:* nothing is rerun under changed code and reported as this
+  evaluation. After it is recorded, `fxhold01` is development data.
 
 Known properties of the generator that the reader should weigh (from its
 notes, none tuned): the lift-range admission uses the article mid-height
@@ -340,6 +375,49 @@ variant path, so fxdev06 remains the reference). Batches `fxhw-<variant>-02`.
 Partial direction-only reading of fxhw-flatslim-01 (flat forearm effective,
 hand only partly slim): planned 164 of 219 against 129 on the reference,
 35 gains (24 of them shelf), 0 losses.
+
+**Step 1 result (2026-12-14, batches `fxhw-<variant>-02`, one source
+`4f8a744e1f22…`, plan only, 350 changed-room requests each, 0 errors;
+summary in `fable/evidence/fxhw02.json`, tool `python -m fable.screen`).**
+A request counts when the planner finds a motion with positive clearance; the
+reference column is what fxdev06 planned, executed and was credited for.
+
+| task | requests | reference | `slimhand` | `flatfore` | `flatslim` | `flatmixed` |
+|---|---:|---:|---:|---:|---:|---:|
+| cup | 50 | 38 | 38 (+0, −0) | 38 (+0, −0) | 38 (+0, −0) | 38 (+0, −0) |
+| spoon | 50 | 34 | 35 (+1, −0) | 38 (+4, −0) | 39 (+5, −0) | 39 (+5, −0) |
+| rack | 50 | 33 | 34 (+1, −0) | 35 (+3, −1) | 31 (+2, −4) | 33 (+3, −3) |
+| block | 50 | 43 | 44 (+1, −0) | 46 (+3, −0) | 47 (+4, −0) | 47 (+4, −0) |
+| sink | 50 | 26 | 27 (+1, −0) | 28 (+2, −0) | 28 (+3, −1) | 29 (+3, −0) |
+| mug | 50 | 35 | 35 (+0, −0) | 35 (+0, −0) | 35 (+0, −0) | 35 (+0, −0) |
+| shelf | 50 | 0 | 0 (+0, −0) | 17 (+17, −0) | 41 (+41, −0) | 42 (+42, −0) |
+| **all** | 350 | 209 | 213 (+4, −0) | 237 (+29, −1) | 259 (+55, −5) | 263 (+57, −3) |
+
+Reading (screen only, not completion):
+
+- The two changes interact. The slim hand alone is worth 4 requests, the
+  flat forearm alone 29, both together 55–57. The shelf under an upper shelf
+  needs both: 0, 0, 17, 41–42.
+- The hypothesis is only partly right. Cup and mug do not move at all (12 and
+  15 refusals each in every variant): they are blocked at the canister beside
+  the goal (`neighbor1`–`acarrier`), which the canister diagnosis above showed
+  to be scene-limited. 87–91 of 350 requests stay refused on the best machine.
+- The slim second hand costs rack requests: the losses are carries into the
+  basket where the narrower palm or carrier of the slim hand now grazes the
+  basket rim (`basket_x-1`–`apalm`/`acarrier`; rack both 12420155, 12421255,
+  12421355, rack room 12421954, sink both 12422151). Keeping one broad hand
+  (`flatmixed`) recovers two of the five.
+- **Selection by the declared rule:** `flatmixed` has the most planned
+  requests (263), so it alone goes to full dynamics. `flatslim` is 4 behind,
+  inside any reasonable noise; the two-arm tasks are the open reason to
+  prefer one broad hand.
+
+**Step 3, first cell launched 2026-12-14 03:45: `fxhwctl-flatmixed-01`**, the
+unchanged Codex controller on `flatmixed`, all 15 tasks, M and E (3,000
+attempts). This cell executes only `fable/g7.py`, `control.py`, `hardware.py`
+and the inherited code; `hardware.py` is byte-identical with the screens'
+(sha256 `c3a67170…`). The two Fable cells follow from the integrated
+single source and must carry the same `hardware.py`.
 
 The earlier screens (fxscreen-*-01, -02) used mixed or superseded sources and
 are not evidence for this study. G7 remains development data; the hardware
@@ -408,6 +486,52 @@ use. Comparison: fxdev06 E, paired by request. Reading rule: the hypothesis
 "coverage is retained" stands if the tied machine loses at most 5 % of the
 requests fxdev06 completes in E and has no executed failure that fxdev06 does
 not have; otherwise the losses are listed by cause.
+
+**Step 2 result (`fxtied01`, 900 attempts, mode E, source `99af3e26a5ec…`,
+11,653 s wall on 6 workers, 0 errors).** Development data.
+
+| | independent lifts (`fxdev06` E) | tied lifts (`fxtied01`) | gains | losses |
+|---|---:|---:|---:|---:|
+| familiar rooms (450) | 450 | 449 | 0 | 1 |
+| changed rooms (450) | 309 | 306 | 0 | 3 |
+| all (900) | 759 | 755 | 0 | 4 |
+
+Every executed tied plan has lift difference 0.0 mm throughout. The parked
+hand was level instead of down in 19 of 756 executed plans (all 19 pass).
+84 of the 756 executed plans use another grasp, elbow branch or arm than the
+independent-lift plan of the same request. Planning median 1.4 s, maximum
+835 s.
+
+Losses, each inspected:
+
+| Request | Kind | Cause |
+|---|---|---|
+| rack both 12420355 | refusal | the parked arm, carried up with the working arm, has its upper arm against the draining board in every entry (`bupper`–`draining_board`) |
+| spoon room 12420918 | refusal | search ends at the entry stage (commonest blocking pair `alnose`–`surface`); not traced further |
+| block room 12422022 | refusal | search ends at the carry stage (commonest blocking pair `neighbor1`–`acarrier`, the canister); not traced further |
+| shelf same 12421636 | executed failure | **collision-routine artifact, not the tie**: at 16.735 s, while the first pad pushes the standing jar, the jar–shelf contact is reported for one step with 182.75 mm penetration and 50–325 kN; the jar leaves at 1.2 m/s, tips 38° in the hand and touches the jaw carrier. Same signature as shelf 12421836 in `fxdev05` M (section 3). The tied plan uses another elbow branch and grasp height here, so the pad arrives at another instant |
+
+*Reading against the declared rule.* Clause one is met: 4 of 759 requests
+lost (0.5 %, bound 5 %). Clause two is **not met as written**: there is one
+executed failure that `fxdev06` E does not have. Its traced cause is the
+simulator's cylinder–box routine, which cost the independent-lift machine a
+request in an earlier batch (`fxdev05` M), so I read the kinematic hypothesis as supported, and
+record that the rule as declared did not pass. What this shows: on these nine
+task families one lift drive can carry both arms at a cost of about 3 of 900
+requests. What it does not show: the structural, mass and cost effect of a
+shared carriage (not modelled), the two-arm families, or held-out rooms.
+
+*Two-arm families.* Their plans were not rerun tied. In the bimanual
+engineer's partial batch `fxbimanual05` (109 planned carries so far) 75 use
+zero lift difference throughout and the others up to 503 mm, so a tied
+bimanual planner is a real change, not a formality. Wiping, drawer and
+cupboard use one arm (drawer and cupboard: 100/100 each tied).
+
+*Consequence.* The held-out plan carries the tied machine as a secondary
+cell regardless (amendment made here, before any evaluation scene exists:
+the plan said "if the study passes its reading rule"; the one failing clause
+is a traced artifact). The single-lift machine becomes a costed alternative
+in `FABLE_COST.md` only after the two-arm families plan tied.
 
 ## 4b. Safety evidence fxsafety01 (class M only: rigid-body simulation, known state)
 

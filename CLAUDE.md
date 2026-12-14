@@ -116,6 +116,7 @@ python -m fable.report fxNAME                            # markdown tables for F
 python -m fable.clip cup room 12420002 E                 # footage to .local/fable/clips/
 python -m fable.g7 --batch fxNAME --controller codex --cohort fxpilot01   # unchanged Codex controller, frozen cohort
 python -m fable.cost --write                             # regenerate the tables of FABLE_COST.md from fable/design/bom.json
+python -m fable.screen fxdev06 fxhw-flatmixed-02         # plan-only screens against an executed reference batch
 ```
 
 `fable.g7` copies `fable/` beside the batch and runs the copy, so sources may

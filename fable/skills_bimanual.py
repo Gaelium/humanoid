@@ -445,11 +445,17 @@ class Landing:
     support carries ``TARGET`` of the weight. Differences from the inherited constants: twice
     the gain and a wider travel, because the article rides up to 1 mm high or hangs up to
     3.4 mm low in these holds, and the trim is held until the jaws are open.
+
+    Once the support is felt (``TOUCH``) the grip force of the program is eased to ``SOFT``
+    before the jaws open. The pads pinch a wall that leans outward: when the lower pads let
+    go first, the upper pads push the dish into the support with the vertical part of the
+    grip force. Opened from 7.3 N, a 0.51 kg plate struck the support with 10.9 N for 5 ms.
     """
     NOISE, STEP, FILTER, TARGET = .21, .1, .30, 3.
     GAIN = .0008            # m/s per N
     RATES = (-.0025, .004)  # m/s
     UP = .0025              # m
+    TOUCH, SOFT, EASE = 1.5, 4.5, 12.   # N, N, N/s
 
     def __init__(self, seed, prog, down=.003):
         t, names = prog.path.t, prog.names
@@ -459,6 +465,8 @@ class Landing:
         self.release = t[names.index("Release")]
         self.seed = seed
         self.down = down
+        self.prog = prog
+        self.hold = float(prog.effort)
         self.reset()
 
     def reset(self):
@@ -466,6 +474,7 @@ class Landing:
         self.zero = []
         self.queue = deque()
         self.offset = self.force = 0.
+        self.grip = self.hold
         self.next = self.land - .5
         self.last = 0.
         self.log = []
@@ -474,6 +483,7 @@ class Landing:
         if t < self.last - 1e-9:
             self.reset()        # the same program is executed again in another mode
         self.last = t
+        self.prog.effort = self.grip
         if t < self.begin + .15 or t >= self.release + 1.2:
             return goals
         self.queue.append(float(mon.forces[0][2] + mon.forces[1][2]))
@@ -487,6 +497,8 @@ class Landing:
             self.force += self.FILTER * (round(obs / self.STEP) * self.STEP - self.force)
             rate = min(self.RATES[1], max(self.RATES[0], self.GAIN * (self.force - self.TARGET)))
             self.offset = min(self.UP, max(-self.down, self.offset + rate * .01))
+            if self.force >= self.TOUCH:
+                self.grip = max(min(self.SOFT, self.hold), self.grip - self.EASE * .01)
             if len(self.log) < 400 and round(100. * (t - self.land + .5)) % 5 == 0:
                 self.log.append((round(t, 3), round(self.force, 2), round(1000. * self.offset, 3)))
             self.next += .01
@@ -540,6 +552,7 @@ class Bimanual:
         self.witness = {s: Counter() for s in STAGES}
         self.fit = {}
         self.alone = {}
+        self.blocked = set()
         self.moment = {}
         self.tried = 0
         self.kind = k = d["item"]
@@ -937,10 +950,16 @@ class Bimanual:
                 break
         if leave is None:
             return self.reject("withdraw", why)
-        # Transit from stow with the article resting at home.
+        # Transit from stow with the article resting at home. A second hold of the same kind at
+        # the same places of the rim (7 mm higher, say) starts from almost the same posture:
+        # the costly search is not repeated where it has just failed.
         free = Context(base=base, gaps=gaps)
+        key = (shift, branches, "down" if label.startswith("down") else ha.family, label.split("@")[1])
+        if key in self.blocked:
+            return self.reject("transit", "as before")
         path = self.transit(free, q_pre)
         if path is None:
+            self.blocked.add(key)
             return self.reject("transit")
         c_path = min(p.edge(free, a_, b_, FLOOR, report=True)[1] for a_, b_ in zip(path, path[1:]))
         clearance = float(min(c_path, c_carry))
@@ -1020,7 +1039,10 @@ class Bimanual:
                             best = (c, prog)
                         if c >= p.need:
                             return prog
-        return best[1] if best else None
+            if best is not None:
+                # A valid action of a better rank is not traded for the clearance of a worse hold.
+                return best[1]
+        return None
 
     def summary(self):
         """Counts by rejecting stage and the commonest witnesses of the deepest stage reached."""

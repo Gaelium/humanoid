@@ -85,6 +85,16 @@ class Drape(unittest.TestCase):
         x = np.concatenate((m.uv, np.zeros((m.n, 1))), 1)
         self.assertAlmostEqual(drape.drape_coefficient(x, m.tris, .09, .15), 1., delta=3e-3)
 
+    def test_disc_mesh_has_no_oversized_triangles(self):
+        # regression: the lattice once stopped short of the circle (caps meshed by long slivers)
+        for h in (.01, .005, .0025):
+            m = drape.disc_mesh(.15, h, .09)
+            tc = m.uv[m.tris].mean(1)
+            rad = np.linalg.norm(m.uv[m.tris] - tc[:, None], axis=2).max(1)
+            self.assertLess(rad.max(), 2.2 * np.median(rad), h)
+            self.assertLess(m.areas().max(), 2.5 * np.median(m.areas()), h)
+            self.assertLess(abs(m.areas().sum() / (math.pi * .15 ** 2) - 1.), 2e-3)
+
     def test_coefficient_of_known_shapes(self):
         m = drape.disc_mesh(.15, .01, .09)
         rad = np.hypot(m.uv[:, 0], m.uv[:, 1])

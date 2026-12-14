@@ -39,6 +39,9 @@ Detectors (thresholds in ``DEFAULTS``; false-alarm rates are measured, see the n
 Reactions: stop, open, retreat along the time reverse of the motion already executed, stand
 at the start pose (from which the camera saw the scene), observe, re-plan with the Fable
 planner in the newly estimated room, bounded retries; otherwise DECLARE failure and stop.
+An obstruction (track, bump) is answered by walking the command back to the point of the
+executed path nearest to the encoders before the retreat; in the transit (before ``Enter``)
+it is not tried again: the session declares ``obstructed``.
 
 Scoring (``Plant.finish``) reports three levels, never mixed:
     strict     the inherited G9 credit rule: no ``Monitor`` event over the whole session, no
@@ -124,6 +127,7 @@ DEFAULTS = dict(
     bump=8.,               # N; wrist force against its free-motion value before the grasp (tune: free max 3.6 N)
     bump_ticks=6,
     # --- reactions -----------------------------------------------------------------------
+    leave=200,             # ticks of retreat from an obstruction before tracking is acted on again
     open_hold=160,         # ticks standing with the jaws reopened before backing out (0.8 s)
     stand=120,             # ticks at the start pose before the next frame (inherited 0.6 s)
     retries=2,             # grasp or carry alarms answered with a new attempt
@@ -546,6 +550,7 @@ class Plant:
         return dict(claimed=bool(claimed), declared=declared, strict=strict, delivered=delivered, placed=placed,
                     strict_events=strict_events, monitor_events=monitor, session_events=session,
                     task_failures=failures, attempts=self.attempts, removed=self.removed,
+                    first_collision=list(getattr(self.mon, "first_pair", ())),   # scorer's record, for inspection only
                     robot_speed=speed, holding=bool(held), article_speed=float(np.linalg.norm(self.joint.qvel[:3])),
                     sim_s=self.i / RATE, final_sha256=state_hash(v), assets_sha256=self.assets,
                     reference=dict(x=self.reference["x"], y=self.reference["y"], yaw=self.reference["yaw"]),
@@ -728,9 +733,10 @@ class Executor:
         return prog, info
 
     # --- one attempt -----------------------------------------------------------------------------
-    def reverse(self, plan, t_from, phase="Back out", skip=None):
+    def reverse(self, plan, t_from, phase="Back out", skip=None, grace=0):
         """Time reverse of the executed motion from local time ``t_from`` to the start pose,
-        jaws open. ``skip`` = (t0, t1) is a dwell that is not replayed."""
+        jaws open. ``skip`` = (t0, t1) is a dwell that is not replayed. The tracking detector
+        is not acted on during the first ``grace`` ticks (the arm is leaving an obstacle)."""
         tick = round(t_from * RATE)
         while tick > 0:
             tick -= 1
@@ -738,7 +744,8 @@ class Executor:
             if skip and skip[0] <= t < skip[1]:
                 continue
             _, goals, base, vel, _ = plan.at(round(t, 7))
-            self.tick(phase, goals, base, -vel, opening=plan.gap)
+            self.tick(phase, goals, base, -vel, opening=plan.gap, watch=grace <= 0)
+            grace -= 1
 
     def nearest(self, plan, t, enc, back=3.):
         """Local time in [t - back, t] whose commanded joints are nearest to the encoders."""
@@ -900,10 +907,12 @@ class Executor:
                 self.pose = (goals, base, plan.gap)
                 self.track = Track(P, self.weights)
                 self.note("unload", local=t)
-            hold = 320 if self.policy == "retry" else P["open_hold"]
-            self.hold(hold, "Open after alarm", watch=False)
+            free = kind in ("track", "bump") and t < t_close       # jaws were open: nothing to release
+            if not free:
+                hold = 320 if self.policy == "retry" else P["open_hold"]
+                self.hold(hold, "Open after alarm", watch=False)
             skip = (t_close, t_take) if t >= t_close else None
-            self.reverse(plan, min(t, plan.duration), skip=skip)
+            self.reverse(plan, min(t, plan.duration), skip=skip, grace=P["leave"] if free else 0)
             self.hold(P["stand"], "Check again")
             plant.retreated(hand, arm)
             if transit:
@@ -1227,7 +1236,7 @@ def jobs_for(which, policies, kinds, per_task, options, params, batch, tasks=Non
 
 
 def key_of(r):
-    return (r["set"], r["index"], r["kind"], r["policy"], r["mode"])
+    return (r["set"], r["index"], r["kind"], r["policy"], r["mode"], r["source"])
 
 
 def load(batch):
@@ -1290,29 +1299,42 @@ def summarize(rows):
                  median_sim_s=float(np.median([r["sim_s"] for r in part if "sim_s" in r] or [0.])),
                  retries=sum(r.get("retries", 0) for r in part))
         cells[f"{policy}/{kind}"] = t
+    def pair_stats(both):
+        need = [(a, b) for a, b in both if not b["placed"]]       # control fails on the request
+        fine = [(a, b) for a, b in both if b["strict"]]            # control passes every gate
+        n = len(both)
+        return dict(
+            reaction_when_control_strict=rate(sum(bool(a["reacted"]) for a, _ in fine), len(fine)),
+            reaction_when_control_not_strict=rate(sum(bool(a["reacted"]) for a, b in both if not b["strict"]),
+                                                  n - len(fine)),
+            strict=sum(a["strict"] for a, _ in both), control_strict=len(fine),
+            strict_gain=sum(a["strict"] and not b["strict"] for a, b in both),
+            strict_loss=sum(b["strict"] and not a["strict"] for a, b in both),
+            n=n, control_placed=sum(b["placed"] for _, b in both),
+            placed=sum(a["placed"] for a, _ in both),
+            gain=sum(a["placed"] and not b["placed"] for a, b in both),
+            loss=sum(b["placed"] and not a["placed"] for a, b in both),
+            right=rate(sum(right(a) for a, _ in both), n), control_right=rate(sum(right(b) for _, b in both), n),
+            right_gain=sum(right(a) and not right(b) for a, b in both),
+            right_loss=sum(right(b) and not right(a) for a, b in both),
+            silent=rate(sum(outcome(a) == "silent" for a, _ in both), n),
+            control_silent=rate(sum(outcome(b) == "silent" for _, b in both), n),
+            declared=rate(sum(outcome(a) == "declared" for a, _ in both), n),
+            completed=rate(sum(outcome(a) == "completed" for a, _ in both), n),
+            reacted=rate(sum(bool(a["reacted"]) for a, _ in both), n),
+            detection_when_control_fails=rate(sum(bool(a["reacted"]) for a, _ in need), len(need)),
+            recovered_when_control_fails=rate(sum(a["placed"] for a, _ in need), len(need)),
+            added_s=float(np.median([a["sim_s"] - b["sim_s"] for a, b in both])),
+            added_s_when_reacted=float(np.median([a["sim_s"] - b["sim_s"] for a, b in both if a["reacted"]] or [0.])))
+
     paired = {}
     for policy in sorted({p for p, _ in groups} - {"stale"}):
-        for kind in sorted({k for _, k in groups}):
+        for kind in sorted({k for _, k in groups}) + ["disturbed"]:
             both = [(index[(s, i, k, policy)], index[(s, i, k, "stale")]) for (s, i, k, p) in index
-                    if p == policy and k == kind and (s, i, k, "stale") in index]
-            if not both:
-                continue
-            need = [(a, b) for a, b in both if not b["placed"]]       # control fails on the request
-            fine = [(a, b) for a, b in both if b["strict"]]            # control passes every gate
-            paired[f"{policy}/{kind}"] = dict(
-                reaction_when_control_strict=rate(sum(bool(a["reacted"]) for a, _ in fine), len(fine)),
-                reaction_when_control_not_strict=rate(sum(bool(a["reacted"]) for a, b in both if not b["strict"]),
-                                                      len(both) - len(fine)),
-                strict=sum(a["strict"] for a, _ in both), control_strict=len(fine),
-                strict_gain=sum(a["strict"] and not b["strict"] for a, b in both),
-                strict_loss=sum(b["strict"] and not a["strict"] for a, b in both),
-                n=len(both), control_placed=sum(b["placed"] for _, b in both),
-                placed=sum(a["placed"] for a, _ in both),
-                gain=sum(a["placed"] and not b["placed"] for a, b in both),
-                loss=sum(b["placed"] and not a["placed"] for a, b in both),
-                detection_when_control_fails=rate(sum(bool(a["reacted"]) for a, _ in need), len(need)),
-                recovered_when_control_fails=rate(sum(a["placed"] for a, _ in need), len(need)),
-                added_s=float(np.median([a["sim_s"] - b["sim_s"] for a, b in both])))
+                    if p == policy and (k == kind or (kind == "disturbed" and k not in ("none", "still")))
+                    and (s, i, k, "stale") in index]
+            if both:
+                paired[f"{policy}/{kind}"] = pair_stats(both)
     out = dict(cells=cells, paired=paired, copied_watchF=sum("copied_from" in r for r in rows))
     if any(r["set"] == "g9" for r in rows):
         out["g9"] = g9_table(rows)
@@ -1353,7 +1375,7 @@ def g9_table(rows):
     return table
 
 
-FIELDS = ("run", "set", "task", "cell", "seed", "kind", "policy_name", "mode", "claimed", "declared", "placed",
+FIELDS = ("run", "source", "set", "task", "cell", "seed", "kind", "policy_name", "mode", "claimed", "declared", "placed",
           "delivered", "strict", "outcome", "reacted", "alarms", "shadow", "retries", "looks", "sim_s",
           "strict_events", "shift_mm", "code", "copied_from")
 
@@ -1368,7 +1390,7 @@ def export(batch):
         for r in rows:
             pushes = [d for d in r.get("physical", {}).get("disturbances", ()) if d.get("why") == "push"]
             shift = "" if not pushes else f"{hypot(*pushes[-1]['shift_mm'][:2]):.1f}"
-            w.writerow(dict(run=r["run"], set=r["set"], task=r["task"], cell=r["cell"], seed=r["seed"], kind=r["kind"],
+            w.writerow(dict(run=r["run"], source=r["source"], set=r["set"], task=r["task"], cell=r["cell"], seed=r["seed"], kind=r["kind"],
                             policy_name=r["policy_name"], mode=r["mode"], claimed=int(r["claimed"]),
                             declared=r.get("declared") or "", placed=int(r["placed"]), delivered=int(r["delivered"]),
                             strict=int(r["strict"]), outcome=outcome(r), reacted=int(bool(r.get("reacted"))),
@@ -1385,7 +1407,9 @@ def export(batch):
                                        "event, every gate of the final attempt",
                                 delivered="every gate of the final attempt's inherited Task",
                                 placed="end state: within 25 mm, upright, at rest, supported, hand free"),
-                    note="Development data. Simulation only; no physical result.")
+                    note=("Held-out seeds of the inherited room generator (same room family); thresholds and code "
+                          "were fixed on other seeds. " if (config.get("args") or {}).get("set") == "eval" else
+                          "Development data. ") + "Simulation only; no physical result.")
     (EVIDENCE / f"{batch}.json").write_text(json.dumps(manifest, indent=1, sort_keys=True) + "\n")
     return summary
 
@@ -1406,7 +1430,10 @@ def report(batch):
     for key, t in summary["paired"].items():
         fa = t["reaction_when_control_strict"]
         lines.append(f"   reactions where control is strict {fa['k']}/{fa['n']} {fa['wilson95']}  strict "
-                     f"{t['strict']} vs control {t['control_strict']} (+{t['strict_gain']} -{t['strict_loss']})")
+                     f"{t['strict']} vs control {t['control_strict']} (+{t['strict_gain']} -{t['strict_loss']})  right "
+                     f"{t['right']['k']} {t['right']['wilson95']} vs control {t['control_right']['k']} "
+                     f"(+{t['right_gain']} -{t['right_loss']})  silent {t['silent']['k']} {t['silent']['wilson95']} vs "
+                     f"control {t['control_silent']['k']} {t['control_silent']['wilson95']}  declared {t['declared']['k']}")
         lines.append(f"paired {key:20s} n {t['n']:3d} control {t['control_placed']:3d} placed {t['placed']:3d} "
                      f"gain {t['gain']} loss {t['loss']} detect|fail {t['detection_when_control_fails']['k']}/"
                      f"{t['detection_when_control_fails']['n']} recover|fail {t['recovered_when_control_fails']['k']}/"
@@ -1469,7 +1496,7 @@ def main():
     done = set()
     if path.exists():
         done = {key_of(json.loads(line)) for line in path.read_text().splitlines()}
-    jobs = [j for j in jobs if (j[0]["set"], j[0]["index"], j[1], j[4], j[2]) not in done]
+    jobs = [j for j in jobs if (j[0]["set"], j[0]["index"], j[1], j[4], j[2], j[3]) not in done]
     if a.only_shadow:
         # Effort policy only where the watch session of this batch logged an effort alarm.
         logged = {(r["set"], r["index"], r["kind"]) for r in load(a.batch) if r["policy"] == "watch" and r.get("shadow")}

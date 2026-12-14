@@ -1,0 +1,4323 @@
+{
+ "args": {
+  "admit": "",
+  "batch": "fxrecover06",
+  "export": false,
+  "keep": 7,
+  "kinds": "none,push_wait,push_reach,removed,slick",
+  "limit": 0,
+  "only_shadow": false,
+  "options": "{}",
+  "params": "{}",
+  "per_task": 3,
+  "policies": "M,E,stale,look,retry,watch,watchF",
+  "report": false,
+  "screen": false,
+  "set": "g9",
+  "tasks": "",
+  "workers": 4
+ },
+ "dirty": true,
+ "levels": {
+  "delivered": "every gate of the final attempt's inherited Task",
+  "placed": "end state: within 25 mm, upright, at rest, supported, hand free",
+  "strict": "inherited G9 credit: no Monitor event in the whole session, no session event, every gate of the final attempt"
+ },
+ "name": "fxrecover06",
+ "note": "Development data. Simulation only; no physical result.",
+ "revision": "a5127326882e996faf2b72f5074c4923742a7b1f",
+ "sessions": 63,
+ "source_sha256": "f736740764e04935b15b08254b387b4f7e238a7658c800b5e9de4dda70a34bfc",
+ "summary": {
+  "cells": {
+   "E/early": {
+    "alarms": {},
+    "completed": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "declared": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "declared_reasons": {},
+    "delivered": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "errors": 0,
+    "median_sim_s": 20.56,
+    "n": 3,
+    "placed": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "plan_overruns": 0,
+    "reacted": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "retries": 0,
+    "right": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "silent": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "strict": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "strict_events": {},
+    "unsafe_stops": 0
+   },
+   "E/late": {
+    "alarms": {},
+    "completed": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "declared": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "declared_reasons": {},
+    "delivered": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "errors": 0,
+    "median_sim_s": 20.56,
+    "n": 3,
+    "placed": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "plan_overruns": 0,
+    "reacted": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "retries": 0,
+    "right": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "silent": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "strict": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "strict_events": {},
+    "unsafe_stops": 0
+   },
+   "E/still": {
+    "alarms": {},
+    "completed": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "declared": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "declared_reasons": {},
+    "delivered": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "errors": 0,
+    "median_sim_s": 20.56,
+    "n": 3,
+    "placed": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "plan_overruns": 0,
+    "reacted": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "retries": 0,
+    "right": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "silent": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "strict": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "strict_events": {},
+    "unsafe_stops": 0
+   },
+   "M/early": {
+    "alarms": {},
+    "completed": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "declared": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "declared_reasons": {},
+    "delivered": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "errors": 0,
+    "median_sim_s": 20.56,
+    "n": 3,
+    "placed": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "plan_overruns": 0,
+    "reacted": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "retries": 0,
+    "right": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "silent": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "strict": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "strict_events": {},
+    "unsafe_stops": 0
+   },
+   "M/late": {
+    "alarms": {},
+    "completed": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "declared": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "declared_reasons": {},
+    "delivered": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "errors": 0,
+    "median_sim_s": 20.56,
+    "n": 3,
+    "placed": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "plan_overruns": 0,
+    "reacted": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "retries": 0,
+    "right": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "silent": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "strict": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "strict_events": {},
+    "unsafe_stops": 0
+   },
+   "M/still": {
+    "alarms": {},
+    "completed": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "declared": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "declared_reasons": {},
+    "delivered": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "errors": 0,
+    "median_sim_s": 20.56,
+    "n": 3,
+    "placed": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "plan_overruns": 0,
+    "reacted": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "retries": 0,
+    "right": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "silent": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "strict": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "strict_events": {},
+    "unsafe_stops": 0
+   },
+   "look/early": {
+    "alarms": {},
+    "completed": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "declared": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "declared_reasons": {},
+    "delivered": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "errors": 0,
+    "median_sim_s": 20.55,
+    "n": 3,
+    "placed": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "plan_overruns": 0,
+    "reacted": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "retries": 0,
+    "right": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "silent": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "strict": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "strict_events": {},
+    "unsafe_stops": 0
+   },
+   "look/late": {
+    "alarms": {},
+    "completed": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "declared": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "declared_reasons": {},
+    "delivered": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "errors": 0,
+    "median_sim_s": 20.55,
+    "n": 3,
+    "placed": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "plan_overruns": 0,
+    "reacted": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "retries": 0,
+    "right": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "silent": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "strict": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "strict_events": {
+     "acquire": 3,
+     "collision": 3,
+     "lift": 3,
+     "pair": 3,
+     "place": 3,
+     "reorient": 1,
+     "slider_speed": 1,
+     "slip": 3,
+     "stable": 1,
+     "tip": 1,
+     "traction": 1,
+     "wrist_clamp": 1,
+     "wrist_split": 1
+    },
+    "unsafe_stops": 0
+   },
+   "look/still": {
+    "alarms": {},
+    "completed": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "declared": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "declared_reasons": {},
+    "delivered": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "errors": 0,
+    "median_sim_s": 20.55,
+    "n": 3,
+    "placed": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "plan_overruns": 0,
+    "reacted": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "retries": 0,
+    "right": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "silent": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "strict": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "strict_events": {},
+    "unsafe_stops": 0
+   },
+   "retry/early": {
+    "alarms": {
+     "grip/narrow": 3
+    },
+    "completed": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "declared": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "declared_reasons": {},
+    "delivered": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "errors": 0,
+    "median_sim_s": 36.995,
+    "n": 3,
+    "placed": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "plan_overruns": 0,
+    "reacted": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "retries": 3,
+    "right": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "silent": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "strict": {
+     "k": 2,
+     "n": 3,
+     "wilson95": [
+      0.208,
+      0.939
+     ]
+    },
+    "strict_events": {
+     "slider_speed": 1,
+     "tip": 1
+    },
+    "unsafe_stops": 0
+   },
+   "retry/late": {
+    "alarms": {
+     "grip/narrow": 3
+    },
+    "completed": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "declared": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "declared_reasons": {},
+    "delivered": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "errors": 0,
+    "median_sim_s": 36.995,
+    "n": 3,
+    "placed": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "plan_overruns": 0,
+    "reacted": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "retries": 3,
+    "right": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "silent": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "strict": {
+     "k": 2,
+     "n": 3,
+     "wilson95": [
+      0.208,
+      0.939
+     ]
+    },
+    "strict_events": {
+     "slider_speed": 1,
+     "tip": 1
+    },
+    "unsafe_stops": 0
+   },
+   "retry/still": {
+    "alarms": {},
+    "completed": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "declared": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "declared_reasons": {},
+    "delivered": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "errors": 0,
+    "median_sim_s": 20.55,
+    "n": 3,
+    "placed": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "plan_overruns": 0,
+    "reacted": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "retries": 0,
+    "right": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "silent": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "strict": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "strict_events": {},
+    "unsafe_stops": 0
+   },
+   "stale/early": {
+    "alarms": {},
+    "completed": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "declared": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "declared_reasons": {},
+    "delivered": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "errors": 0,
+    "median_sim_s": 20.55,
+    "n": 3,
+    "placed": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "plan_overruns": 0,
+    "reacted": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "retries": 0,
+    "right": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "silent": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "strict": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "strict_events": {
+     "acquire": 3,
+     "collision": 3,
+     "lift": 3,
+     "pair": 3,
+     "place": 3,
+     "reorient": 1,
+     "slider_speed": 1,
+     "slip": 3,
+     "stable": 1,
+     "tip": 1,
+     "traction": 1
+    },
+    "unsafe_stops": 0
+   },
+   "stale/late": {
+    "alarms": {},
+    "completed": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "declared": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "declared_reasons": {},
+    "delivered": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "errors": 0,
+    "median_sim_s": 20.55,
+    "n": 3,
+    "placed": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "plan_overruns": 0,
+    "reacted": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "retries": 0,
+    "right": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "silent": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "strict": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "strict_events": {
+     "acquire": 3,
+     "collision": 3,
+     "lift": 3,
+     "pair": 3,
+     "place": 3,
+     "reorient": 1,
+     "slider_speed": 1,
+     "slip": 3,
+     "stable": 1,
+     "tip": 1,
+     "traction": 1
+    },
+    "unsafe_stops": 0
+   },
+   "stale/still": {
+    "alarms": {},
+    "completed": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "declared": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "declared_reasons": {},
+    "delivered": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "errors": 0,
+    "median_sim_s": 20.55,
+    "n": 3,
+    "placed": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "plan_overruns": 0,
+    "reacted": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "retries": 0,
+    "right": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "silent": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "strict": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "strict_events": {},
+    "unsafe_stops": 0
+   },
+   "watch/early": {
+    "alarms": {},
+    "completed": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "declared": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "declared_reasons": {},
+    "delivered": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "errors": 0,
+    "median_sim_s": 29.8,
+    "n": 3,
+    "placed": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "plan_overruns": 0,
+    "reacted": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "retries": 3,
+    "right": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "silent": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "strict": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "strict_events": {},
+    "unsafe_stops": 0
+   },
+   "watch/late": {
+    "alarms": {},
+    "completed": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "declared": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "declared_reasons": {},
+    "delivered": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "errors": 0,
+    "median_sim_s": 29.8,
+    "n": 3,
+    "placed": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "plan_overruns": 0,
+    "reacted": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "retries": 3,
+    "right": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "silent": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "strict": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "strict_events": {},
+    "unsafe_stops": 0
+   },
+   "watch/still": {
+    "alarms": {},
+    "completed": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "declared": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "declared_reasons": {},
+    "delivered": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "errors": 0,
+    "median_sim_s": 20.95,
+    "n": 3,
+    "placed": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "plan_overruns": 0,
+    "reacted": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "retries": 0,
+    "right": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "silent": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "strict": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "strict_events": {},
+    "unsafe_stops": 0
+   },
+   "watchF/early": {
+    "alarms": {},
+    "completed": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "declared": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "declared_reasons": {},
+    "delivered": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "errors": 0,
+    "median_sim_s": 29.8,
+    "n": 3,
+    "placed": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "plan_overruns": 0,
+    "reacted": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "retries": 3,
+    "right": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "silent": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "strict": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "strict_events": {},
+    "unsafe_stops": 0
+   },
+   "watchF/late": {
+    "alarms": {},
+    "completed": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "declared": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "declared_reasons": {},
+    "delivered": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "errors": 0,
+    "median_sim_s": 29.8,
+    "n": 3,
+    "placed": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "plan_overruns": 0,
+    "reacted": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "retries": 3,
+    "right": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "silent": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "strict": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "strict_events": {},
+    "unsafe_stops": 0
+   },
+   "watchF/still": {
+    "alarms": {},
+    "completed": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "declared": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "declared_reasons": {},
+    "delivered": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "errors": 0,
+    "median_sim_s": 20.95,
+    "n": 3,
+    "placed": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "plan_overruns": 0,
+    "reacted": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "retries": 0,
+    "right": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "silent": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "strict": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "strict_events": {},
+    "unsafe_stops": 0
+   }
+  },
+  "copied_watchF": 0,
+  "g9": {
+   "E": {
+    "by_pulse": {
+     "early": "3/3",
+     "late": "3/3",
+     "still": "3/3"
+    },
+    "codex": 9,
+    "declared": 0,
+    "delivered": 9,
+    "gain": 0,
+    "loss": 0,
+    "median_sim_s": 20.56,
+    "n": 9,
+    "placed": 9,
+    "retries": 0,
+    "same_post": 9,
+    "same_start": 9,
+    "silent": 0,
+    "strict": 9,
+    "strict_wilson95": [
+     0.701,
+     1.0
+    ]
+   },
+   "M": {
+    "by_pulse": {
+     "early": "3/3",
+     "late": "3/3",
+     "still": "3/3"
+    },
+    "codex": 9,
+    "declared": 0,
+    "delivered": 9,
+    "gain": 0,
+    "loss": 0,
+    "median_sim_s": 20.56,
+    "n": 9,
+    "placed": 9,
+    "retries": 0,
+    "same_post": 9,
+    "same_start": 9,
+    "silent": 0,
+    "strict": 9,
+    "strict_wilson95": [
+     0.701,
+     1.0
+    ]
+   },
+   "look": {
+    "by_pulse": {
+     "early": "3/3",
+     "late": "0/3",
+     "still": "3/3"
+    },
+    "codex": 6,
+    "declared": 0,
+    "delivered": 6,
+    "gain": 0,
+    "loss": 0,
+    "median_sim_s": 20.55,
+    "n": 9,
+    "placed": 6,
+    "retries": 0,
+    "same_post": 9,
+    "same_start": 9,
+    "silent": 3,
+    "strict": 6,
+    "strict_wilson95": [
+     0.354,
+     0.879
+    ]
+   },
+   "retry": {
+    "by_pulse": {
+     "early": "2/3",
+     "late": "2/3",
+     "still": "3/3"
+    },
+    "codex": 7,
+    "declared": 0,
+    "delivered": 9,
+    "gain": 0,
+    "loss": 0,
+    "median_sim_s": 35.0,
+    "n": 9,
+    "placed": 9,
+    "retries": 6,
+    "same_post": 9,
+    "same_start": 9,
+    "silent": 0,
+    "strict": 7,
+    "strict_wilson95": [
+     0.453,
+     0.937
+    ]
+   },
+   "stale": {
+    "by_pulse": {
+     "early": "0/3",
+     "late": "0/3",
+     "still": "3/3"
+    },
+    "codex": 3,
+    "declared": 0,
+    "delivered": 3,
+    "gain": 0,
+    "loss": 0,
+    "median_sim_s": 20.55,
+    "n": 9,
+    "placed": 3,
+    "retries": 0,
+    "same_post": 9,
+    "same_start": 9,
+    "silent": 6,
+    "strict": 3,
+    "strict_wilson95": [
+     0.121,
+     0.646
+    ]
+   },
+   "watch": {
+    "by_pulse": {
+     "early": "3/3",
+     "late": "3/3",
+     "still": "3/3"
+    },
+    "declared": 0,
+    "delivered": 9,
+    "median_sim_s": 29.28,
+    "n": 9,
+    "placed": 9,
+    "retries": 6,
+    "silent": 0,
+    "strict": 9,
+    "strict_wilson95": [
+     0.701,
+     1.0
+    ]
+   },
+   "watchF": {
+    "by_pulse": {
+     "early": "3/3",
+     "late": "3/3",
+     "still": "3/3"
+    },
+    "declared": 0,
+    "delivered": 9,
+    "median_sim_s": 29.28,
+    "n": 9,
+    "placed": 9,
+    "retries": 6,
+    "silent": 0,
+    "strict": 9,
+    "strict_wilson95": [
+     0.701,
+     1.0
+    ]
+   }
+  },
+  "paired": {
+   "E/disturbed": {
+    "added_s": 0.00999999999999801,
+    "added_s_when_reacted": 0.0,
+    "completed": {
+     "k": 6,
+     "n": 6,
+     "wilson95": [
+      0.61,
+      1.0
+     ]
+    },
+    "control_placed": 0,
+    "control_right": {
+     "k": 0,
+     "n": 6,
+     "wilson95": [
+      0.0,
+      0.39
+     ]
+    },
+    "control_silent": {
+     "k": 6,
+     "n": 6,
+     "wilson95": [
+      0.61,
+      1.0
+     ]
+    },
+    "control_strict": 0,
+    "declared": {
+     "k": 0,
+     "n": 6,
+     "wilson95": [
+      0.0,
+      0.39
+     ]
+    },
+    "detection_when_control_fails": {
+     "k": 0,
+     "n": 6,
+     "wilson95": [
+      0.0,
+      0.39
+     ]
+    },
+    "gain": 6,
+    "loss": 0,
+    "n": 6,
+    "placed": 6,
+    "reacted": {
+     "k": 0,
+     "n": 6,
+     "wilson95": [
+      0.0,
+      0.39
+     ]
+    },
+    "reaction_when_control_not_strict": {
+     "k": 0,
+     "n": 6,
+     "wilson95": [
+      0.0,
+      0.39
+     ]
+    },
+    "reaction_when_control_strict": {
+     "k": 0,
+     "n": 0,
+     "wilson95": [
+      0.0,
+      0.0
+     ]
+    },
+    "recovered_when_control_fails": {
+     "k": 6,
+     "n": 6,
+     "wilson95": [
+      0.61,
+      1.0
+     ]
+    },
+    "right": {
+     "k": 6,
+     "n": 6,
+     "wilson95": [
+      0.61,
+      1.0
+     ]
+    },
+    "right_gain": 6,
+    "right_loss": 0,
+    "silent": {
+     "k": 0,
+     "n": 6,
+     "wilson95": [
+      0.0,
+      0.39
+     ]
+    },
+    "strict": 6,
+    "strict_gain": 6,
+    "strict_loss": 0
+   },
+   "E/early": {
+    "added_s": 0.00999999999999801,
+    "added_s_when_reacted": 0.0,
+    "completed": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "control_placed": 0,
+    "control_right": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "control_silent": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "control_strict": 0,
+    "declared": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "detection_when_control_fails": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "gain": 3,
+    "loss": 0,
+    "n": 3,
+    "placed": 3,
+    "reacted": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "reaction_when_control_not_strict": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "reaction_when_control_strict": {
+     "k": 0,
+     "n": 0,
+     "wilson95": [
+      0.0,
+      0.0
+     ]
+    },
+    "recovered_when_control_fails": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "right": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "right_gain": 3,
+    "right_loss": 0,
+    "silent": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "strict": 3,
+    "strict_gain": 3,
+    "strict_loss": 0
+   },
+   "E/late": {
+    "added_s": 0.00999999999999801,
+    "added_s_when_reacted": 0.0,
+    "completed": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "control_placed": 0,
+    "control_right": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "control_silent": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "control_strict": 0,
+    "declared": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "detection_when_control_fails": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "gain": 3,
+    "loss": 0,
+    "n": 3,
+    "placed": 3,
+    "reacted": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "reaction_when_control_not_strict": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "reaction_when_control_strict": {
+     "k": 0,
+     "n": 0,
+     "wilson95": [
+      0.0,
+      0.0
+     ]
+    },
+    "recovered_when_control_fails": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "right": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "right_gain": 3,
+    "right_loss": 0,
+    "silent": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "strict": 3,
+    "strict_gain": 3,
+    "strict_loss": 0
+   },
+   "E/still": {
+    "added_s": 0.00999999999999801,
+    "added_s_when_reacted": 0.0,
+    "completed": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "control_placed": 3,
+    "control_right": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "control_silent": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "control_strict": 3,
+    "declared": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "detection_when_control_fails": {
+     "k": 0,
+     "n": 0,
+     "wilson95": [
+      0.0,
+      0.0
+     ]
+    },
+    "gain": 0,
+    "loss": 0,
+    "n": 3,
+    "placed": 3,
+    "reacted": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "reaction_when_control_not_strict": {
+     "k": 0,
+     "n": 0,
+     "wilson95": [
+      0.0,
+      0.0
+     ]
+    },
+    "reaction_when_control_strict": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "recovered_when_control_fails": {
+     "k": 0,
+     "n": 0,
+     "wilson95": [
+      0.0,
+      0.0
+     ]
+    },
+    "right": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "right_gain": 0,
+    "right_loss": 0,
+    "silent": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "strict": 3,
+    "strict_gain": 0,
+    "strict_loss": 0
+   },
+   "M/disturbed": {
+    "added_s": 0.00999999999999801,
+    "added_s_when_reacted": 0.0,
+    "completed": {
+     "k": 6,
+     "n": 6,
+     "wilson95": [
+      0.61,
+      1.0
+     ]
+    },
+    "control_placed": 0,
+    "control_right": {
+     "k": 0,
+     "n": 6,
+     "wilson95": [
+      0.0,
+      0.39
+     ]
+    },
+    "control_silent": {
+     "k": 6,
+     "n": 6,
+     "wilson95": [
+      0.61,
+      1.0
+     ]
+    },
+    "control_strict": 0,
+    "declared": {
+     "k": 0,
+     "n": 6,
+     "wilson95": [
+      0.0,
+      0.39
+     ]
+    },
+    "detection_when_control_fails": {
+     "k": 0,
+     "n": 6,
+     "wilson95": [
+      0.0,
+      0.39
+     ]
+    },
+    "gain": 6,
+    "loss": 0,
+    "n": 6,
+    "placed": 6,
+    "reacted": {
+     "k": 0,
+     "n": 6,
+     "wilson95": [
+      0.0,
+      0.39
+     ]
+    },
+    "reaction_when_control_not_strict": {
+     "k": 0,
+     "n": 6,
+     "wilson95": [
+      0.0,
+      0.39
+     ]
+    },
+    "reaction_when_control_strict": {
+     "k": 0,
+     "n": 0,
+     "wilson95": [
+      0.0,
+      0.0
+     ]
+    },
+    "recovered_when_control_fails": {
+     "k": 6,
+     "n": 6,
+     "wilson95": [
+      0.61,
+      1.0
+     ]
+    },
+    "right": {
+     "k": 6,
+     "n": 6,
+     "wilson95": [
+      0.61,
+      1.0
+     ]
+    },
+    "right_gain": 6,
+    "right_loss": 0,
+    "silent": {
+     "k": 0,
+     "n": 6,
+     "wilson95": [
+      0.0,
+      0.39
+     ]
+    },
+    "strict": 6,
+    "strict_gain": 6,
+    "strict_loss": 0
+   },
+   "M/early": {
+    "added_s": 0.00999999999999801,
+    "added_s_when_reacted": 0.0,
+    "completed": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "control_placed": 0,
+    "control_right": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "control_silent": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "control_strict": 0,
+    "declared": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "detection_when_control_fails": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "gain": 3,
+    "loss": 0,
+    "n": 3,
+    "placed": 3,
+    "reacted": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "reaction_when_control_not_strict": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "reaction_when_control_strict": {
+     "k": 0,
+     "n": 0,
+     "wilson95": [
+      0.0,
+      0.0
+     ]
+    },
+    "recovered_when_control_fails": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "right": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "right_gain": 3,
+    "right_loss": 0,
+    "silent": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "strict": 3,
+    "strict_gain": 3,
+    "strict_loss": 0
+   },
+   "M/late": {
+    "added_s": 0.00999999999999801,
+    "added_s_when_reacted": 0.0,
+    "completed": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "control_placed": 0,
+    "control_right": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "control_silent": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "control_strict": 0,
+    "declared": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "detection_when_control_fails": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "gain": 3,
+    "loss": 0,
+    "n": 3,
+    "placed": 3,
+    "reacted": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "reaction_when_control_not_strict": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "reaction_when_control_strict": {
+     "k": 0,
+     "n": 0,
+     "wilson95": [
+      0.0,
+      0.0
+     ]
+    },
+    "recovered_when_control_fails": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "right": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "right_gain": 3,
+    "right_loss": 0,
+    "silent": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "strict": 3,
+    "strict_gain": 3,
+    "strict_loss": 0
+   },
+   "M/still": {
+    "added_s": 0.00999999999999801,
+    "added_s_when_reacted": 0.0,
+    "completed": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "control_placed": 3,
+    "control_right": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "control_silent": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "control_strict": 3,
+    "declared": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "detection_when_control_fails": {
+     "k": 0,
+     "n": 0,
+     "wilson95": [
+      0.0,
+      0.0
+     ]
+    },
+    "gain": 0,
+    "loss": 0,
+    "n": 3,
+    "placed": 3,
+    "reacted": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "reaction_when_control_not_strict": {
+     "k": 0,
+     "n": 0,
+     "wilson95": [
+      0.0,
+      0.0
+     ]
+    },
+    "reaction_when_control_strict": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "recovered_when_control_fails": {
+     "k": 0,
+     "n": 0,
+     "wilson95": [
+      0.0,
+      0.0
+     ]
+    },
+    "right": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "right_gain": 0,
+    "right_loss": 0,
+    "silent": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "strict": 3,
+    "strict_gain": 0,
+    "strict_loss": 0
+   },
+   "look/disturbed": {
+    "added_s": 0.0,
+    "added_s_when_reacted": 0.0,
+    "completed": {
+     "k": 3,
+     "n": 6,
+     "wilson95": [
+      0.188,
+      0.812
+     ]
+    },
+    "control_placed": 0,
+    "control_right": {
+     "k": 0,
+     "n": 6,
+     "wilson95": [
+      0.0,
+      0.39
+     ]
+    },
+    "control_silent": {
+     "k": 6,
+     "n": 6,
+     "wilson95": [
+      0.61,
+      1.0
+     ]
+    },
+    "control_strict": 0,
+    "declared": {
+     "k": 0,
+     "n": 6,
+     "wilson95": [
+      0.0,
+      0.39
+     ]
+    },
+    "detection_when_control_fails": {
+     "k": 0,
+     "n": 6,
+     "wilson95": [
+      0.0,
+      0.39
+     ]
+    },
+    "gain": 3,
+    "loss": 0,
+    "n": 6,
+    "placed": 3,
+    "reacted": {
+     "k": 0,
+     "n": 6,
+     "wilson95": [
+      0.0,
+      0.39
+     ]
+    },
+    "reaction_when_control_not_strict": {
+     "k": 0,
+     "n": 6,
+     "wilson95": [
+      0.0,
+      0.39
+     ]
+    },
+    "reaction_when_control_strict": {
+     "k": 0,
+     "n": 0,
+     "wilson95": [
+      0.0,
+      0.0
+     ]
+    },
+    "recovered_when_control_fails": {
+     "k": 3,
+     "n": 6,
+     "wilson95": [
+      0.188,
+      0.812
+     ]
+    },
+    "right": {
+     "k": 3,
+     "n": 6,
+     "wilson95": [
+      0.188,
+      0.812
+     ]
+    },
+    "right_gain": 3,
+    "right_loss": 0,
+    "silent": {
+     "k": 3,
+     "n": 6,
+     "wilson95": [
+      0.188,
+      0.812
+     ]
+    },
+    "strict": 3,
+    "strict_gain": 3,
+    "strict_loss": 0
+   },
+   "look/early": {
+    "added_s": 0.0,
+    "added_s_when_reacted": 0.0,
+    "completed": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "control_placed": 0,
+    "control_right": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "control_silent": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "control_strict": 0,
+    "declared": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "detection_when_control_fails": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "gain": 3,
+    "loss": 0,
+    "n": 3,
+    "placed": 3,
+    "reacted": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "reaction_when_control_not_strict": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "reaction_when_control_strict": {
+     "k": 0,
+     "n": 0,
+     "wilson95": [
+      0.0,
+      0.0
+     ]
+    },
+    "recovered_when_control_fails": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "right": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "right_gain": 3,
+    "right_loss": 0,
+    "silent": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "strict": 3,
+    "strict_gain": 3,
+    "strict_loss": 0
+   },
+   "look/late": {
+    "added_s": 0.0,
+    "added_s_when_reacted": 0.0,
+    "completed": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "control_placed": 0,
+    "control_right": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "control_silent": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "control_strict": 0,
+    "declared": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "detection_when_control_fails": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "gain": 0,
+    "loss": 0,
+    "n": 3,
+    "placed": 0,
+    "reacted": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "reaction_when_control_not_strict": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "reaction_when_control_strict": {
+     "k": 0,
+     "n": 0,
+     "wilson95": [
+      0.0,
+      0.0
+     ]
+    },
+    "recovered_when_control_fails": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "right": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "right_gain": 0,
+    "right_loss": 0,
+    "silent": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "strict": 0,
+    "strict_gain": 0,
+    "strict_loss": 0
+   },
+   "look/still": {
+    "added_s": 0.0,
+    "added_s_when_reacted": 0.0,
+    "completed": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "control_placed": 3,
+    "control_right": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "control_silent": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "control_strict": 3,
+    "declared": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "detection_when_control_fails": {
+     "k": 0,
+     "n": 0,
+     "wilson95": [
+      0.0,
+      0.0
+     ]
+    },
+    "gain": 0,
+    "loss": 0,
+    "n": 3,
+    "placed": 3,
+    "reacted": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "reaction_when_control_not_strict": {
+     "k": 0,
+     "n": 0,
+     "wilson95": [
+      0.0,
+      0.0
+     ]
+    },
+    "reaction_when_control_strict": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "recovered_when_control_fails": {
+     "k": 0,
+     "n": 0,
+     "wilson95": [
+      0.0,
+      0.0
+     ]
+    },
+    "right": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "right_gain": 0,
+    "right_loss": 0,
+    "silent": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "strict": 3,
+    "strict_gain": 0,
+    "strict_loss": 0
+   },
+   "retry/disturbed": {
+    "added_s": 16.444999999999997,
+    "added_s_when_reacted": 16.444999999999997,
+    "completed": {
+     "k": 6,
+     "n": 6,
+     "wilson95": [
+      0.61,
+      1.0
+     ]
+    },
+    "control_placed": 0,
+    "control_right": {
+     "k": 0,
+     "n": 6,
+     "wilson95": [
+      0.0,
+      0.39
+     ]
+    },
+    "control_silent": {
+     "k": 6,
+     "n": 6,
+     "wilson95": [
+      0.61,
+      1.0
+     ]
+    },
+    "control_strict": 0,
+    "declared": {
+     "k": 0,
+     "n": 6,
+     "wilson95": [
+      0.0,
+      0.39
+     ]
+    },
+    "detection_when_control_fails": {
+     "k": 6,
+     "n": 6,
+     "wilson95": [
+      0.61,
+      1.0
+     ]
+    },
+    "gain": 6,
+    "loss": 0,
+    "n": 6,
+    "placed": 6,
+    "reacted": {
+     "k": 6,
+     "n": 6,
+     "wilson95": [
+      0.61,
+      1.0
+     ]
+    },
+    "reaction_when_control_not_strict": {
+     "k": 6,
+     "n": 6,
+     "wilson95": [
+      0.61,
+      1.0
+     ]
+    },
+    "reaction_when_control_strict": {
+     "k": 0,
+     "n": 0,
+     "wilson95": [
+      0.0,
+      0.0
+     ]
+    },
+    "recovered_when_control_fails": {
+     "k": 6,
+     "n": 6,
+     "wilson95": [
+      0.61,
+      1.0
+     ]
+    },
+    "right": {
+     "k": 6,
+     "n": 6,
+     "wilson95": [
+      0.61,
+      1.0
+     ]
+    },
+    "right_gain": 6,
+    "right_loss": 0,
+    "silent": {
+     "k": 0,
+     "n": 6,
+     "wilson95": [
+      0.0,
+      0.39
+     ]
+    },
+    "strict": 4,
+    "strict_gain": 4,
+    "strict_loss": 0
+   },
+   "retry/early": {
+    "added_s": 16.444999999999997,
+    "added_s_when_reacted": 16.444999999999997,
+    "completed": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "control_placed": 0,
+    "control_right": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "control_silent": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "control_strict": 0,
+    "declared": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "detection_when_control_fails": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "gain": 3,
+    "loss": 0,
+    "n": 3,
+    "placed": 3,
+    "reacted": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "reaction_when_control_not_strict": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "reaction_when_control_strict": {
+     "k": 0,
+     "n": 0,
+     "wilson95": [
+      0.0,
+      0.0
+     ]
+    },
+    "recovered_when_control_fails": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "right": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "right_gain": 3,
+    "right_loss": 0,
+    "silent": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "strict": 2,
+    "strict_gain": 2,
+    "strict_loss": 0
+   },
+   "retry/late": {
+    "added_s": 16.444999999999997,
+    "added_s_when_reacted": 16.444999999999997,
+    "completed": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "control_placed": 0,
+    "control_right": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "control_silent": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "control_strict": 0,
+    "declared": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "detection_when_control_fails": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "gain": 3,
+    "loss": 0,
+    "n": 3,
+    "placed": 3,
+    "reacted": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "reaction_when_control_not_strict": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "reaction_when_control_strict": {
+     "k": 0,
+     "n": 0,
+     "wilson95": [
+      0.0,
+      0.0
+     ]
+    },
+    "recovered_when_control_fails": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "right": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "right_gain": 3,
+    "right_loss": 0,
+    "silent": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "strict": 2,
+    "strict_gain": 2,
+    "strict_loss": 0
+   },
+   "retry/still": {
+    "added_s": 0.0,
+    "added_s_when_reacted": 0.0,
+    "completed": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "control_placed": 3,
+    "control_right": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "control_silent": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "control_strict": 3,
+    "declared": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "detection_when_control_fails": {
+     "k": 0,
+     "n": 0,
+     "wilson95": [
+      0.0,
+      0.0
+     ]
+    },
+    "gain": 0,
+    "loss": 0,
+    "n": 3,
+    "placed": 3,
+    "reacted": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "reaction_when_control_not_strict": {
+     "k": 0,
+     "n": 0,
+     "wilson95": [
+      0.0,
+      0.0
+     ]
+    },
+    "reaction_when_control_strict": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "recovered_when_control_fails": {
+     "k": 0,
+     "n": 0,
+     "wilson95": [
+      0.0,
+      0.0
+     ]
+    },
+    "right": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "right_gain": 0,
+    "right_loss": 0,
+    "silent": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "strict": 3,
+    "strict_gain": 0,
+    "strict_loss": 0
+   },
+   "watch/disturbed": {
+    "added_s": 9.25,
+    "added_s_when_reacted": 9.25,
+    "completed": {
+     "k": 6,
+     "n": 6,
+     "wilson95": [
+      0.61,
+      1.0
+     ]
+    },
+    "control_placed": 0,
+    "control_right": {
+     "k": 0,
+     "n": 6,
+     "wilson95": [
+      0.0,
+      0.39
+     ]
+    },
+    "control_silent": {
+     "k": 6,
+     "n": 6,
+     "wilson95": [
+      0.61,
+      1.0
+     ]
+    },
+    "control_strict": 0,
+    "declared": {
+     "k": 0,
+     "n": 6,
+     "wilson95": [
+      0.0,
+      0.39
+     ]
+    },
+    "detection_when_control_fails": {
+     "k": 6,
+     "n": 6,
+     "wilson95": [
+      0.61,
+      1.0
+     ]
+    },
+    "gain": 6,
+    "loss": 0,
+    "n": 6,
+    "placed": 6,
+    "reacted": {
+     "k": 6,
+     "n": 6,
+     "wilson95": [
+      0.61,
+      1.0
+     ]
+    },
+    "reaction_when_control_not_strict": {
+     "k": 6,
+     "n": 6,
+     "wilson95": [
+      0.61,
+      1.0
+     ]
+    },
+    "reaction_when_control_strict": {
+     "k": 0,
+     "n": 0,
+     "wilson95": [
+      0.0,
+      0.0
+     ]
+    },
+    "recovered_when_control_fails": {
+     "k": 6,
+     "n": 6,
+     "wilson95": [
+      0.61,
+      1.0
+     ]
+    },
+    "right": {
+     "k": 6,
+     "n": 6,
+     "wilson95": [
+      0.61,
+      1.0
+     ]
+    },
+    "right_gain": 6,
+    "right_loss": 0,
+    "silent": {
+     "k": 0,
+     "n": 6,
+     "wilson95": [
+      0.0,
+      0.39
+     ]
+    },
+    "strict": 6,
+    "strict_gain": 6,
+    "strict_loss": 0
+   },
+   "watch/early": {
+    "added_s": 9.25,
+    "added_s_when_reacted": 9.25,
+    "completed": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "control_placed": 0,
+    "control_right": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "control_silent": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "control_strict": 0,
+    "declared": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "detection_when_control_fails": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "gain": 3,
+    "loss": 0,
+    "n": 3,
+    "placed": 3,
+    "reacted": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "reaction_when_control_not_strict": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "reaction_when_control_strict": {
+     "k": 0,
+     "n": 0,
+     "wilson95": [
+      0.0,
+      0.0
+     ]
+    },
+    "recovered_when_control_fails": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "right": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "right_gain": 3,
+    "right_loss": 0,
+    "silent": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "strict": 3,
+    "strict_gain": 3,
+    "strict_loss": 0
+   },
+   "watch/late": {
+    "added_s": 9.25,
+    "added_s_when_reacted": 9.25,
+    "completed": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "control_placed": 0,
+    "control_right": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "control_silent": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "control_strict": 0,
+    "declared": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "detection_when_control_fails": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "gain": 3,
+    "loss": 0,
+    "n": 3,
+    "placed": 3,
+    "reacted": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "reaction_when_control_not_strict": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "reaction_when_control_strict": {
+     "k": 0,
+     "n": 0,
+     "wilson95": [
+      0.0,
+      0.0
+     ]
+    },
+    "recovered_when_control_fails": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "right": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "right_gain": 3,
+    "right_loss": 0,
+    "silent": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "strict": 3,
+    "strict_gain": 3,
+    "strict_loss": 0
+   },
+   "watch/still": {
+    "added_s": 0.3999999999999986,
+    "added_s_when_reacted": 0.0,
+    "completed": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "control_placed": 3,
+    "control_right": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "control_silent": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "control_strict": 3,
+    "declared": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "detection_when_control_fails": {
+     "k": 0,
+     "n": 0,
+     "wilson95": [
+      0.0,
+      0.0
+     ]
+    },
+    "gain": 0,
+    "loss": 0,
+    "n": 3,
+    "placed": 3,
+    "reacted": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "reaction_when_control_not_strict": {
+     "k": 0,
+     "n": 0,
+     "wilson95": [
+      0.0,
+      0.0
+     ]
+    },
+    "reaction_when_control_strict": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "recovered_when_control_fails": {
+     "k": 0,
+     "n": 0,
+     "wilson95": [
+      0.0,
+      0.0
+     ]
+    },
+    "right": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "right_gain": 0,
+    "right_loss": 0,
+    "silent": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "strict": 3,
+    "strict_gain": 0,
+    "strict_loss": 0
+   },
+   "watchF/disturbed": {
+    "added_s": 9.25,
+    "added_s_when_reacted": 9.25,
+    "completed": {
+     "k": 6,
+     "n": 6,
+     "wilson95": [
+      0.61,
+      1.0
+     ]
+    },
+    "control_placed": 0,
+    "control_right": {
+     "k": 0,
+     "n": 6,
+     "wilson95": [
+      0.0,
+      0.39
+     ]
+    },
+    "control_silent": {
+     "k": 6,
+     "n": 6,
+     "wilson95": [
+      0.61,
+      1.0
+     ]
+    },
+    "control_strict": 0,
+    "declared": {
+     "k": 0,
+     "n": 6,
+     "wilson95": [
+      0.0,
+      0.39
+     ]
+    },
+    "detection_when_control_fails": {
+     "k": 6,
+     "n": 6,
+     "wilson95": [
+      0.61,
+      1.0
+     ]
+    },
+    "gain": 6,
+    "loss": 0,
+    "n": 6,
+    "placed": 6,
+    "reacted": {
+     "k": 6,
+     "n": 6,
+     "wilson95": [
+      0.61,
+      1.0
+     ]
+    },
+    "reaction_when_control_not_strict": {
+     "k": 6,
+     "n": 6,
+     "wilson95": [
+      0.61,
+      1.0
+     ]
+    },
+    "reaction_when_control_strict": {
+     "k": 0,
+     "n": 0,
+     "wilson95": [
+      0.0,
+      0.0
+     ]
+    },
+    "recovered_when_control_fails": {
+     "k": 6,
+     "n": 6,
+     "wilson95": [
+      0.61,
+      1.0
+     ]
+    },
+    "right": {
+     "k": 6,
+     "n": 6,
+     "wilson95": [
+      0.61,
+      1.0
+     ]
+    },
+    "right_gain": 6,
+    "right_loss": 0,
+    "silent": {
+     "k": 0,
+     "n": 6,
+     "wilson95": [
+      0.0,
+      0.39
+     ]
+    },
+    "strict": 6,
+    "strict_gain": 6,
+    "strict_loss": 0
+   },
+   "watchF/early": {
+    "added_s": 9.25,
+    "added_s_when_reacted": 9.25,
+    "completed": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "control_placed": 0,
+    "control_right": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "control_silent": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "control_strict": 0,
+    "declared": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "detection_when_control_fails": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "gain": 3,
+    "loss": 0,
+    "n": 3,
+    "placed": 3,
+    "reacted": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "reaction_when_control_not_strict": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "reaction_when_control_strict": {
+     "k": 0,
+     "n": 0,
+     "wilson95": [
+      0.0,
+      0.0
+     ]
+    },
+    "recovered_when_control_fails": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "right": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "right_gain": 3,
+    "right_loss": 0,
+    "silent": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "strict": 3,
+    "strict_gain": 3,
+    "strict_loss": 0
+   },
+   "watchF/late": {
+    "added_s": 9.25,
+    "added_s_when_reacted": 9.25,
+    "completed": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "control_placed": 0,
+    "control_right": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "control_silent": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "control_strict": 0,
+    "declared": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "detection_when_control_fails": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "gain": 3,
+    "loss": 0,
+    "n": 3,
+    "placed": 3,
+    "reacted": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "reaction_when_control_not_strict": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "reaction_when_control_strict": {
+     "k": 0,
+     "n": 0,
+     "wilson95": [
+      0.0,
+      0.0
+     ]
+    },
+    "recovered_when_control_fails": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "right": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "right_gain": 3,
+    "right_loss": 0,
+    "silent": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "strict": 3,
+    "strict_gain": 3,
+    "strict_loss": 0
+   },
+   "watchF/still": {
+    "added_s": 0.3999999999999986,
+    "added_s_when_reacted": 0.0,
+    "completed": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "control_placed": 3,
+    "control_right": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "control_silent": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "control_strict": 3,
+    "declared": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "detection_when_control_fails": {
+     "k": 0,
+     "n": 0,
+     "wilson95": [
+      0.0,
+      0.0
+     ]
+    },
+    "gain": 0,
+    "loss": 0,
+    "n": 3,
+    "placed": 3,
+    "reacted": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "reaction_when_control_not_strict": {
+     "k": 0,
+     "n": 0,
+     "wilson95": [
+      0.0,
+      0.0
+     ]
+    },
+    "reaction_when_control_strict": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "recovered_when_control_fails": {
+     "k": 0,
+     "n": 0,
+     "wilson95": [
+      0.0,
+      0.0
+     ]
+    },
+    "right": {
+     "k": 3,
+     "n": 3,
+     "wilson95": [
+      0.438,
+      1.0
+     ]
+    },
+    "right_gain": 0,
+    "right_loss": 0,
+    "silent": {
+     "k": 0,
+     "n": 3,
+     "wilson95": [
+      0.0,
+      0.562
+     ]
+    },
+    "strict": 3,
+    "strict_gain": 0,
+    "strict_loss": 0
+   }
+  }
+ },
+ "thresholds": {
+  "bump": 8.0,
+  "bump_ticks": 6,
+  "carry_gap": 0.0025,
+  "carry_ticks": 4,
+  "feedback_ms": 20,
+  "force_ticks": 16,
+  "keep": 0.45,
+  "leave": 200,
+  "look_hold": 80,
+  "narrow_abs": 0.004,
+  "narrow_rel": 0.07,
+  "open_hold": 160,
+  "plan_hold": 400,
+  "replans": 3,
+  "retries": 2,
+  "shift_xy": 0.01,
+  "shift_yaw": 0.14,
+  "shift_z": 0.006,
+  "squeeze_gain": 2.0,
+  "stand": 120,
+  "track": 0.012,
+  "track_base": 0.015,
+  "track_lag": 40,
+  "track_ticks": 6,
+  "weigh_floor": 0.12,
+  "weigh_min": 0.35,
+  "wide": 0.005,
+  "window": 24
+ }
+}

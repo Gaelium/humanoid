@@ -5,29 +5,74 @@ best design, what is running, and what comes next. Newest entries first.
 Numbers here are summaries; the protocols and full tables are in
 `FABLE_EXPERIMENTS.md` and `FABLE_COMPARISON.md`.
 
-## Current state (2026-12-13, midnight)
+## Current state (2026-12-14, 04:00)
 
 - **Branch** `fable-development`, started from `codex-checkpoint-01`
   (`0db3004`). No inherited file has been modified.
 - **Best design so far:** the unchanged checkpoint machine (`outboard155`)
-  driven by the Fable collision-aware planner (`fable/`). Hardware variants
-  (flat forearm, slim hand) are model edits under study; none is adopted.
+  driven by the Fable collision-aware planner (`fable/`). A flat forearm with
+  one slim and one broad hand is the selected hardware variant (plan-only
+  screen: 263 of 350 changed-room requests against 209); it is in full
+  dynamics now and is not adopted until those cells are read.
 - **Matched G7 regression, all fifteen tasks, E:** 1,348/1,500 against the
   checkpoint's 869; familiar rooms 749/750 (681), changed rooms 599/750
   (188); 480 gains, 1 loss. M: 1,346 against 872. Each task family from its
   own frozen source; a single-source repeat is pending. Tables in
   `FABLE_COMPARISON.md`.
-- **Evidence level:** simulation only, known scene geometry (M and E). The
-  first autonomy (A) batches are running; no physical (P) result exists.
-- **All G7 numbers are development results.** The fresh held-out generator
-  and matched control exist and are crash-checked; no held-out result exists.
+- **Autonomy (A), development data:** from one depth frame the unchanged
+  Fable planner completes 67/75 against the checkpoint's 54/75.
+- **Failure detection and recovery (A), fresh seeds, run once:** silent
+  failures 0/112 against 90/112 open loop; right answer 92/112 against
+  22/112; strict inherited credit 37/112 against 21/112; false alarms 0/23.
+- **Dishwasher service without the door bracket:** 80/80 complete cycles in
+  M and E on the checkpoint's variation set (20 seeds per cell).
+- **All G7 numbers are development results.** The fresh held-out plan is
+  declared (two cohorts, one reserved for autonomy); no held-out scene has
+  been generated and no held-out result exists.
+- **Evidence level:** simulation only; no physical (P) result exists.
 - **Cost:** no complete machine of this design is near USD 2,500
   (`FABLE_COST.md`; expected USD 4,860 for two arms, 3,476 for a one-arm first
-  stage; desk estimates, no quotation).
+  stage; desk estimates, no quotation). One lift drive for both arms costs 4
+  of 759 requests in simulation (kinematic only, not yet costed).
 - **Laundry:** unresolved. **Safety:** measured in simulation, measures not
   yet in the design.
 
 ## Log
+
+### 2026-12-14 (04:00) · Hardware screens, tied lifts, recovery, dishwasher door
+
+- **Hardware screens, corrected variants, one source** (`fxhw-*-02`, plan
+  only, 350 changed-room requests): reference 209, slim hands 213, flat
+  forearm 237, flat forearm with slim hands 259, flat forearm with one slim
+  and one broad hand 263. The two changes interact (shelf under an upper
+  shelf: 0, 0, 17, 41–42 of 50). Cup and mug do not move in any variant
+  (canister beside the goal). The declared rule selects the mixed-hand
+  variant; the unchanged Codex controller is running on it
+  (`fxhwctl-flatmixed-01`, 3,000 attempts).
+- **Tied lifts** (`fxtied01`, 900 attempts, E): 755 against 759, no gains,
+  4 losses: three refusals where the parked arm, carried up, is in the way,
+  and one executed failure that I traced to the cylinder–box collision
+  artifact (a 182.75 mm jar–shelf "penetration" for one step). The declared
+  rule passes on coverage and fails on the letter of "no new executed
+  failure"; recorded as such in `FABLE_EXPERIMENTS.md` 4e.
+- **Recovery** (engineer, `fable/recover.py`): on the checkpoint's nine
+  disturbance scenes the Fable program reproduces the checkpoint's counts
+  under its own five policies and the monitored executor reaches 9/9. On 112
+  fresh disturbed sessions it never claims a failed task as done (open loop:
+  90 times) and gives the right answer in 92. Strict credit only rises from
+  21 to 37 because the inherited rule never forgives an abort event.
+- **Dishwasher** (engineer, `fable/skills_dish.py`): the door is opened and
+  closed by its own rail with no bracket; the hardware change that makes it
+  possible is the lower lift stop the G7 body already has. 80/80 cycles; a
+  heavier door (weight torque above about 4.6–6.5 N m) or a 45 N latch
+  fails.
+- **Palm-brush losses** (engineer): the three G7 losses are the same
+  collision artifact (65 mm bristle–worktop penetration for one step).
+- **Held-out plan declared**: two disjoint cohorts frozen together, the
+  second untouched until the autonomy work stops; cells and primary endpoint
+  fixed before any scene exists.
+- New tool `python -m fable.screen` with a test; Fable tests 248 OK
+  (7 skipped: GPU only).
 
 ### 2026-12-14 (early) · All fifteen G7 tasks; variant defect; shared carriage
 
@@ -161,28 +206,25 @@ Numbers here are summaries; the protocols and full tables are in
 
 | Job | Purpose |
 |---|---|
-| fxhw-{flatslim,flatmixed,flatfore,slimhand}-02 | hardware screens, changed-room cells, corrected variants (the slim hand had kept its full-width carrier), one source |
-| fxtied01 | nine tasks in E with both lifts tied (shared-carriage hypothesis) |
-| parallel engineers | hand-to-hand transfer; scrubber and palm brush; planning from one depth frame (A); cloth solver round 2 (GPU); retrieve, operate and return a stick vacuum and a flat mop; monitored execution with recovery; dishwasher service without the door bracket |
+| fxhwctl-flatmixed-01 | unchanged Codex controller on the selected hardware variant, 15 tasks, M and E (hardware-only cell) |
+| parallel engineers | two-arm carries (fxbimanual05); planning from one depth frame, controlled group (fxsight04–06); cloth solver round 2 (GPU); stick vacuum and flat mop cycle (fxfloor02, 04) |
 
 ## Next steps (in order)
 
-1. Integrate the skill modules on the shared clearance query and run one
-   single-source 15-task batch in M and E.
-2. Hardware study to its declared end: best variant in full dynamics for both
-   controllers (controller-only, hardware-only, combined).
-3. Shared lift carriage: if the audit keeps at least 80 % of plans, plan with
-   tied lifts and re-run; then re-cost.
-4. Autonomy: results of the depth-frame batches; then monitored execution
-   with retreat, re-observation and re-planning on the checkpoint's
-   disturbance set and a larger one.
-5. Stop development, freeze the fresh held-out homes (new seed origin, five
-   room families, at least 100 requests per task), run both controllers once.
-6. Owner's chores on the integrated machine: vacuum and mop cycle, counter
-   scrubbing, dishwasher service, without fixtures where possible.
-7. Cloth: pass the solver gate with physical reference data before any
+1. When the two-arm engineer finishes: integrate the skill modules on the
+   shared clearance query, freeze one source, run all fifteen tasks in M and
+   E on the reference machine and on the selected variant (controller-only
+   and combined cells; the hardware-only cell is running).
+2. Read the autonomy group and the floor-tool and cloth reports; vet and
+   record them.
+3. Stop development; generate and commit the two held-out cohorts; run the
+   declared cells on the first once.
+4. Two-arm planning with tied lifts; then cost the single-lift machine.
+5. Counter side returns in the room estimate (largest remaining cause of
+   failure in autonomous runs); a look after release.
+6. Cloth: pass the solver gate with physical reference data before any
    robot-coupled fold is reported.
-8. Bring the safety measures and the structural findings into the costed
+7. Bring the safety measures and the structural findings into the costed
    design; planner time budget and fast refusal.
 
 ## Known gaps and risks
@@ -201,8 +243,12 @@ Numbers here are summaries; the protocols and full tables are in
 - Each skill family has so far been run from its own frozen source; the
   two-arm module still carries its own copy of the exact-distance query.
 - No configuration meets the cost target; no price is a quotation.
-- Laundry, autonomy, recovery and the owner's floor tools have no reportable
-  result yet.
+- Laundry and the owner's floor tools have no reportable result yet.
+- A single-step collision artifact of the simulator (cylinder against box)
+  costs about one request in several hundred and moves with any timing
+  change; it is counted as a failure wherever it occurs.
+- Recovery is shown for single-arm pick-and-place with four disturbance
+  kinds; wrong placements with normal jaw readings would go unnoticed.
 
 ## Storage
 

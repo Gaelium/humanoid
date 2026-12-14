@@ -433,6 +433,7 @@ def main():
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--options", default="{}", help='JSON; key "sight" holds the perception options')
+    ap.add_argument("--origin", default="", help="earlier batch whose frozen source this batch executes")
     ap.add_argument("--export", action="store_true", help="write fable/evidence/<batch>.csv and .json, do not run")
     ap.add_argument("--report", action="store_true", help="print the paired counts of a finished batch")
     a = ap.parse_args()
@@ -444,7 +445,7 @@ def main():
     out_dir = RUNS / a.batch
     out_dir.mkdir(parents=True, exist_ok=True)
     if not os.environ.get("FABLE_SOURCE"):
-        src, code = g7.freeze(out_dir)
+        src, code = g7.freeze(out_dir, a.origin or None)
         env = dict(os.environ, FABLE_ROOT=str(ROOT), FABLE_SOURCE=code)
         sys.exit(subprocess.call([sys.executable, "-c", BOOT, str(src), *sys.argv[1:]], env=env, cwd=ROOT))
     tasks, cells = (set(filter(None, x.split(","))) or None for x in (a.tasks, a.cells))

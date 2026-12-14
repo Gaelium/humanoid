@@ -373,6 +373,27 @@ class Bookkeeping(unittest.TestCase):
         lo, hi = s["cells"]["watch/push_wait"]["placed"]["wilson95"]
         self.assertTrue(lo < .75 < hi)
 
+    def test_false_alarms_are_reactions_where_the_control_passes_every_gate(self):
+        rows = []
+        for i in range(5):
+            rows.append(self.row(i, "none", "stale", True, i < 4))                      # control strict on 4
+            rows.append(self.row(i, "none", "watch", True, True, reacted=i in (0, 4)))  # reacts on 0 (false) and 4 (true)
+        p = recover.summarize(rows)["paired"]["watch/none"]
+        self.assertEqual((p["reaction_when_control_strict"]["k"], p["reaction_when_control_strict"]["n"]), (1, 4))
+        self.assertEqual((p["reaction_when_control_not_strict"]["k"], p["reaction_when_control_not_strict"]["n"]), (1, 1))
+        self.assertEqual((p["strict_gain"], p["strict_loss"]), (0, 1))
+
+    def test_effort_policy_reuses_watch_sessions_without_an_effort_alarm(self):
+        quiet = self.row(0, "push_reach", "watch", True, True, shadow=[], run="b-eval-000-push_reach-watch-A")
+        loud = self.row(1, "push_reach", "watch", False, False, shadow=[dict(kind="bump")], run="b-eval-001-push_reach-watch-A")
+        acted = self.row(1, "push_reach", "watchF", True, True, shadow=[], run="b-eval-001-push_reach-watchF-A")
+        rows = recover.with_effort([quiet, loud, acted])
+        made = [r for r in rows if r["policy"] == "watchF"]
+        self.assertEqual(len(made), 2)
+        self.assertEqual([r.get("copied_from") for r in made if r["index"] == 0], ["b-eval-000-push_reach-watch-A"])
+        with self.assertRaises(ValueError):
+            recover.with_effort([quiet, loud, dict(acted, index=2)])   # an effort alarm without its watchF session
+
 
 class RealPlant(unittest.TestCase):
     def test_plant_matches_the_frozen_start_and_delivers_only_delayed_signals(self):

@@ -109,6 +109,14 @@ class DoorStudy(unittest.TestCase):
         self.assertLess(clear[2].max(), .002)
 
 
+class CheckpointBody(unittest.TestCase):
+    def test_reference_is_refused_on_the_belt_body(self):
+        """No bracket-free attempt is made on the checkpoint's body: the planner refuses."""
+        ref = sd.Reference(dict(case(), extension=False))
+        self.assertFalse(ref.feasible)
+        self.assertIn("refused", ref.report)
+
+
 class ReferencePlan(unittest.TestCase):
     def test_door_stages_keep_five_millimetres(self):
         ref = reference()
@@ -242,6 +250,21 @@ class Batches(unittest.TestCase):
         self.assertEqual(dish_batch.partial(dict(event_s={"doorclose_drift": 110., "final": 120.}), windows),
                          full[:4])
         self.assertEqual(dish_batch.partial(dict(event_s={"dooropen_acquire": 1.5}), windows), [])
+
+    def test_edge_cases_change_one_door_parameter(self):
+        base = case()
+        cases = dish_batch.edge_cases()
+        self.assertEqual(len(cases), len(dish_batch.EDGE))
+        for c, change in zip(cases, dish_batch.EDGE):
+            differs = {k for k in c if k not in ("seed", "mode") and c[k] != base.get(k)}
+            self.assertEqual(differs, set(change))
+
+    def test_door_only_runs_ignore_the_plate_gate(self):
+        windows = [("dooropen", 0., 25.), ("doorclose", 25., 43.9)]
+        events = {"final": 43.9}
+        kept = {e: t for e, t in events.items() if e != "final"}
+        self.assertEqual(dish_batch.partial(dict(event_s=kept), windows), ["dooropen", "doorclose"])
+        self.assertEqual(dish_batch.partial(dict(event_s={"panel_rate": 30.}), windows), ["dooropen"])
 
     def test_wilson(self):
         self.assertEqual(dish_batch.wilson(20, 20), [.8389, 1.])

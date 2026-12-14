@@ -182,7 +182,18 @@ are now development data too.
   request, and the block mass is read from the scene.
 - **Palm brush.** The three losses (item 12420957 and 12421057 in M, 12421157
   in E) are executed attempts that trip the inherited deep-contact and
-  jaw-slider-speed audits in familiar rooms where the checkpoint passes.
+  jaw-slider-speed audits in familiar rooms where the checkpoint passes. Each
+  passes in the other mode, and stroke, end position and interference gates
+  are met. The engineer traced them to a **collision-routine artifact**: for
+  one step a bristle cylinder against the worktop box is reported with a
+  penetration equal to the worktop thickness plus the bristle height
+  (65.46 mm in the captured state; it disappears under a 1 nm perturbation).
+  The same routine produced the 180 mm spurious contact recorded for shelf
+  12421836 in `FABLE_EXPERIMENTS.md`. They stay uncredited here because the
+  scorer is unchanged; which requests are hit moves with any timing change.
+- **Known-scene inputs.** In M and E both controllers know the article's
+  mass and friction from the scene description. The scrubber stroke speed and
+  the pick-and-place squeeze use them; the autonomy runs (section 4) do not.
 
 ### 2.5 What the changed-room result rests on
 
@@ -195,18 +206,116 @@ are now development data too.
 | scrubber, palm brush | 100/100 | 11/100 | — |
 | **all** | **599/750** | **188/750** | |
 
-## 3. Hardware only and combined (pending)
+## 3. Hardware only and combined (screen done, full dynamics running)
 
 Protocol in `FABLE_EXPERIMENTS.md` section 4d: controllers {unchanged Codex,
-Fable} × hardware {reference, variant}, variants screened from the frozen
-source of `fxdev06`. No result is reported yet.
+Fable} × hardware {reference, variant}.
 
-## 4. Autonomy from deployable observations (A, pending)
+**Screen (plan only, not completion).** Fable planner, one frozen source,
+the 350 changed-room requests of the seven single-arm tasks. Variants change
+geometry only (joints, masses, actuators and scorer unchanged; no structural
+or cost analysis yet).
 
-The checkpoint's G8 set (75 requests, one depth frame from the stowed robot):
-M and E 63/75, A 54/75, 60/75 with inferred side planes. The Fable planner is
-being run on the same frames with the same estimator; no result is reported
-until the declared batch is complete and inspected.
+| Machine | Planned of 350 | Gains | Losses |
+|---|---:|---:|---:|
+| reference (planned = executed = credited in `fxdev06`) | 209 | | |
+| slim hands (pads 48 mm, palm 132 mm, carrier 136 mm) | 213 | 4 | 0 |
+| flat forearm (cases 106 mm above the hand axis instead of 154–158 mm) | 237 | 29 | 1 |
+| flat forearm and two slim hands | 259 | 55 | 5 |
+| flat forearm, one slim and one broad hand | **263** | 57 | 3 |
+
+- The forearm matters, the hand alone does not, and together they are worth
+  about twice the forearm: the shelf under an upper shelf goes 0, 0, 17,
+  41–42 of 50.
+- Cup and mug do not move in any variant; their refusals are at the canister
+  beside the goal, which is a property of the scene.
+- A slim second hand loses three to five rack and sink carries into the
+  basket; keeping one broad hand recovers two. This is the first evidence in
+  the project for complementary rather than symmetric hands, and it is weak
+  (4 requests, screen only).
+- By the declared rule the flat forearm with mixed hands goes to full
+  dynamics on all fifteen tasks with both controllers. Until those cells are
+  in, nothing here is a completion result.
+
+## 4. Autonomy, failure detection and recovery (A)
+
+### 4.1 One depth frame (G8 set, 75 requests; development data)
+
+The checkpoint's G8 set gives the robot one depth frame from the stowed pose:
+its results are M and E 63/75, A 54/75, and 60/75 with inferred side planes.
+First measurement with the Fable planner exactly as it is, on the same frames
+and the same inherited estimator (`fable/evidence/fxsight02.json`):
+
+| Class | Checkpoint | Fable planner, unchanged | Gains | Losses |
+|---|---:|---:|---:|---:|
+| M | 63/75 | 71/75 | 9 | 1 |
+| E | 63/75 | 70/75 | 9 | 2 |
+| A (one frame) | 54/75 | 67/75 | 13 | 0 |
+| A with inferred side planes | 60/75 | 69/75 | 10 | 1 |
+
+In changed rooms A goes from 12/30 to 22/30. The sight engineer then found
+that later batches mixed perception changes with other engineers' edits to
+shared modules, and is rerunning them as a controlled group; perception
+options beyond this first measurement are reported when that group is in.
+
+### 4.2 Monitored execution and recovery (`fable/recover.py`)
+
+A supervisor plays any single-arm pick-and-place program and reads only
+deployable signals: encoders, jaw opening, wheel odometry (through the
+inherited delay and quantisation), its own commands and depth frames through
+the inherited estimator. Optionally it reads the wrist force sensor. No true
+pose, contact list, monitor event or scorer state reaches it. It stops, walks
+the command back, opens, retreats, looks again, re-plans (at most two retries
+and three re-plans) or declares failure and stands still.
+
+**The checkpoint's nine G9 disturbance scenes** (`fxrecover06`, development
+data, n = 9 per row):
+
+| Policy | Checkpoint | Fable |
+|---|---:|---:|
+| known scene, M | 9/9 | 9/9 |
+| known scene, E | 9/9 | 9/9 |
+| A, frame taken before the push | 3/9 | 3/9 |
+| A, one later look | 6/9 | 6/9 |
+| A, inherited retry rule | 7/9 | 7/9 |
+| A, monitored executor | | 9/9 |
+| A, monitored executor with wrist force | | 9/9 |
+
+The Fable program under the checkpoint's own five policies reproduces its
+counts exactly (start and post-push state hashes equal the frozen rows in 45
+of 45 sessions), so the two extra sessions come from the supervisor (it looks
+again before the arm leaves), at 9.3 s extra on pushed sessions.
+
+**Larger set** (`fxrecover07`: declared before running, run once, seeds never
+run before, same room generator as development; 28 requests × 4 disturbances
+plus 28 undisturbed controls, every session also run open loop; class A):
+
+| 112 disturbed sessions | Open loop | Monitored | Monitored with wrist force |
+|---|---:|---:|---:|
+| Right answer (placed and claimed, or failure declared when the article was removed) | 22 | 92 | 94 |
+| **Silent failure** (claims done, article not placed) | 90 | **0** | **0** |
+| Wrong, but declared (stands still and reports failure) | 0 | 20 | 18 |
+| Strict inherited credit (every monitor event of the whole session counts) | 21 | 37 | 37 |
+
+- Detection where the open-loop run was wrong: 90/90. False alarms in
+  undisturbed sessions: 0/23 (upper bound near 14 %; thin).
+- Of the 62 disturbed sessions that could still be completed, 42 (44 with
+  wrist force) were completed after a reaction; the 28 removed-article
+  sessions are all correctly declared and can earn no strict credit.
+- Strict credit rises only from 21 to 37 because a recovery after a lost
+  carry always carries its abort event and usually a jaw-speed event; the
+  inherited rule never erases earlier events, and it is left unchanged.
+- Costs: +0.4 s on an undisturbed session, +9 s after a push while waiting,
+  +21 s for a slip recovery.
+- Largest remaining failure is perception, not reaction: on 5 of the 28
+  requests the plan fails even undisturbed (four times the upper arm hits a
+  counter side return that the one-frame room estimate does not contain).
+  The supervisor declares all five and recovers none.
+- Limits: single-arm pick-and-place (cup, mug, block, spoon); four
+  disturbance kinds chosen by the engineer, none a person, pet, moved
+  obstacle or actuator fault; requests the planner refuses were screened out
+  beforehand; no look after release, so a wrong placement with normal jaw
+  readings would be claimed as done.
 
 ## 5. Fresh held-out homes (pending)
 
@@ -214,6 +323,43 @@ Protocol in `FABLE_EXPERIMENTS.md` section 4a. The generator and the matched
 control exist and were crash-checked on a 75-request pilot whose completion
 counts were not read. The evaluation set will be generated once, after
 development stops, and both controllers run on identical scenes.
+
+## 5a. Owner's chores: dishwasher service without the door bracket
+
+The checkpoint's whole dishwasher cycle (open door, pull lower rack,
+transfer a plate, return rack, close door) passes 100/100 in M, E and A, but
+only with a rigid, manually installed rotating grip bracketed to the door
+(its own design note calls it "not a tested retrofit") and a V-shaped tray
+for the plate. Without the bracket its attempt hit the panel at 74.5°.
+
+Same inherited appliance model and gates, bracket removed (`extension:
+False`), door operated by its own rail (`fable/skills_dish.py`, evidence
+`fable/evidence/fxdish01..05.json`; development data):
+
+| Batch | Condition | Complete cycles, all gates |
+|---|---|---|
+| fxdish01 | no bracket, checkpoint's variation set (first 20 seeds each of load and unload) | load 20/20 (M), 20/20 (E); unload 20/20 (M), 20/20 (E). Frozen checkpoint rows with bracket on the same seeds: 80/80 |
+| fxdish02 | hardware-only control: unchanged Codex controller **with** bracket on the study body | 40/40 (M) |
+| fxdish03 | no bracket, wider variation declared first (spring, hinge friction, latch 6–16 N, rack friction, plate mass 0.2–0.8 kg and radius) | 48/48 (M and E) |
+| fxdish04 | no bracket and no V insert (plain pin tray) | 20/20 (M) |
+| fxdish05 | door stages only, one door parameter far outside the ranges | 6/12: fails for a door whose weight torque near horizontal exceeds about 4.6–6.5 N m and for a 45 N latch |
+
+- **Why the checkpoint needed the bracket:** on its `belt` body a pinch on
+  the rail is clear only to about 75–80° and penetrates by 17 mm at 85°
+  (upper arm against the chassis, lift stop at 0.23 m). The lower lift stop
+  (0.17 m) of the later G7 body is the hardware change that removes the
+  bracket; there the pinch is clear to 86° and the last 4° ride on the lower
+  pad of the open hand, with the base retreating about 0.19 m during the
+  swing.
+- **Cost of removing it:** tip margin 74 mm against 84–87 mm (gate 30 mm),
+  cycle 14 s longer (128–130 s of 150 s), typical peak wrist torque 4.1 N m
+  against 2.0–2.2 N m; peak wrist force lower (38 N against 48–51 N).
+- **Still assisted:** an upright pin tray stages one plate on the worktop;
+  the appliance stands at the model's fixed place; geometry is known exactly
+  (no A run); the cycle scenes use the simpler pads, jaws and wrist servos of
+  the checkpoint's cycle model, not the full G7 option set. A plate lying
+  flat on a bare worktop, several plates and the upper rack were not
+  attempted. 20 seeds per cell, so the Wilson lower bound per cell is 0.84.
 
 ## 6. Cost and buildability
 

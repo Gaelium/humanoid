@@ -1,0 +1,223 @@
+{
+ "cells": {
+  "load/M": {
+   "attempts": 10,
+   "checkpoint_same_seeds": {
+    "duration_s": {
+     "median": 113.585,
+     "worst": 113.615
+    },
+    "peak_panel_rps": {
+     "median": 0.245,
+     "worst": 0.245
+    },
+    "tip_mm": {
+     "median": 85.078,
+     "worst": 84.713
+    },
+    "wrist_N": {
+     "median": 24.705,
+     "worst": 48.109
+    },
+    "wrist_Nm": {
+     "median": 2.041,
+     "worst": 4.798
+    }
+   },
+   "complete": 10,
+   "door_only_attempts": 0,
+   "door_only_both_stages": 0,
+   "events": {},
+   "failures": [],
+   "metrics": {
+    "door_clearance_mm": {
+     "max": 7.63,
+     "min": 7.54
+    },
+    "duration_s": {
+     "median": 127.515,
+     "worst": 127.54
+    },
+    "duty_ratio": {
+     "median": 0.546,
+     "worst": 0.551
+    },
+    "max_descent_mps": {
+     "median": 0.096,
+     "worst": 0.096
+    },
+    "peak_panel_rps": {
+     "median": 0.265,
+     "worst": 0.28
+    },
+    "peak_rack_mps": {
+     "median": 0.193,
+     "worst": 0.193
+    },
+    "reach_min_mm": {
+     "median": 15.562,
+     "worst": 15.562
+    },
+    "tip_mm": {
+     "median": 77.412,
+     "worst": 74.421
+    },
+    "trim_mm": {
+     "max": 3.35,
+     "min": 2.48
+    },
+    "wrist_N": {
+     "median": 34.275,
+     "worst": 37.686
+    },
+    "wrist_Nm": {
+     "median": 4.159,
+     "worst": 4.394
+    }
+   },
+   "paired_with_checkpoint": {
+    "both": 10,
+    "frozen_only": 0,
+    "neither": 0,
+    "new_only": 0,
+    "unpaired": 0
+   },
+   "refused": 0,
+   "stages_completed_in_order": {
+    "doorclose": 10,
+    "dooropen": 10,
+    "rackin": 10,
+    "rackout": 10,
+    "transfer": 10
+   },
+   "wilson95": [
+    0.7225,
+    1.0
+   ]
+  },
+  "unload/M": {
+   "attempts": 10,
+   "checkpoint_same_seeds": {
+    "duration_s": {
+     "median": 116.32,
+     "worst": 116.41
+    },
+    "peak_panel_rps": {
+     "median": 0.245,
+     "worst": 0.245
+    },
+    "tip_mm": {
+     "median": 87.327,
+     "worst": 86.884
+    },
+    "wrist_N": {
+     "median": 32.503,
+     "worst": 48.977
+    },
+    "wrist_Nm": {
+     "median": 2.01,
+     "worst": 4.488
+    }
+   },
+   "complete": 10,
+   "door_only_attempts": 0,
+   "door_only_both_stages": 0,
+   "events": {},
+   "failures": [],
+   "metrics": {
+    "door_clearance_mm": {
+     "max": 7.62,
+     "min": 7.54
+    },
+    "duration_s": {
+     "median": 129.76,
+     "worst": 130.265
+    },
+    "duty_ratio": {
+     "median": 0.551,
+     "worst": 0.56
+    },
+    "max_descent_mps": {
+     "median": 0.096,
+     "worst": 0.096
+    },
+    "peak_panel_rps": {
+     "median": 0.264,
+     "worst": 0.28
+    },
+    "peak_rack_mps": {
+     "median": 0.193,
+     "worst": 0.193
+    },
+    "reach_min_mm": {
+     "median": 15.562,
+     "worst": 15.562
+    },
+    "tip_mm": {
+     "median": 78.248,
+     "worst": 74.329
+    },
+    "trim_mm": {
+     "max": 3.25,
+     "min": 2.53
+    },
+    "wrist_N": {
+     "median": 34.361,
+     "worst": 36.941
+    },
+    "wrist_Nm": {
+     "median": 4.133,
+     "worst": 4.42
+    }
+   },
+   "paired_with_checkpoint": {
+    "both": 10,
+    "frozen_only": 0,
+    "neither": 0,
+    "new_only": 0,
+    "unpaired": 0
+   },
+   "refused": 0,
+   "stages_completed_in_order": {
+    "doorclose": 10,
+    "dooropen": 10,
+    "rackin": 10,
+    "rackout": 10,
+    "transfer": 10
+   },
+   "wilson95": [
+    0.7225,
+    1.0
+   ]
+  }
+ },
+ "config": {
+  "args": {
+   "batch": "fxdish04",
+   "control": "",
+   "count": 10,
+   "modes": "M",
+   "options": "{\"saddle\": 0}",
+   "set": "check",
+   "tasks": "load,unload",
+   "workers": 4
+  },
+  "batch": "fxdish04",
+  "requests": 20,
+  "requests_sha256": "7047db64124b90f7b0e4a2a8107318d2c60d10f106fc24435494fad8cc7b21c4",
+  "revision": "a5127326882e996faf2b72f5074c4923742a7b1f",
+  "source_sha256": "0b3059cd3bd8a46b41d1c60797ec526a934f35ccb4410cee2e5c221231237ee3"
+ },
+ "limits": {
+  "door_end_deg": "within 3 of open, 1 of shut",
+  "drift_mm": "<= 15 (hand to rail centre while holding)",
+  "duration_s": "<= 150",
+  "housing_mm": ">= 5",
+  "max_descent_mps": "<= 0.12",
+  "peak_panel_rps": "<= 0.5",
+  "peak_rack_mps": "<= 0.25",
+  "tip_mm": ">= 30"
+ },
+ "name": "fxdish04",
+ "note": "Development data. Evidence class M or E as labelled; simulation only. 'complete' is a whole cycle passing every unchanged inherited gate; 'stages_completed_in_order' counts partial sequences. Checkpoint rows used the belt body with the manual door bracket."
+}

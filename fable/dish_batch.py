@@ -15,6 +15,9 @@ Request sets (all development data):
   checkpoint row of the same task, seed and mode (``evidence/runs/*check.000N.jsonl``), which was
   run on the belt body with the door bracket.
 * ``wide``: ``wide_cases``: a wider variation of the same model drawn from fixed seeds.
+* ``edge``: ``edge_cases``: one door parameter at a time far outside those ranges; run with
+  ``--control 'door:{"stages": ["dooropen", "doorclose"]}'`` these are door-only partial
+  sequences (the unchanged ``final`` gate then always reports the plate as not moved).
 
 ``--control bracket`` runs the unchanged inherited controller with the bracket on the hardware
 of this study (the hardware-only control). ``--options`` adds keys to every request (for
@@ -90,6 +93,20 @@ def wide_cases(count, first=31000):
     return out
 
 
+# One factor at a time away from loadcheck case 0 (spring 9.81, latch 9.63, hinge friction 0.65,
+# damping 2.2, panel 6 kg), far outside the declared ranges, to find where the door method breaks.
+EDGE = (dict(spring=7.0), dict(spring=6.0), dict(spring=5.0), dict(spring=11.0),
+        dict(latch=20.), dict(latch=30.), dict(latch=45.),
+        dict(hinge_drag=1.5), dict(hinge_drag=2.5),
+        dict(panel_kg=7.5), dict(panel_kg=9.0), dict(damping=6.0))
+
+
+def edge_cases(first=33000):
+    from robot.run import expand
+    base = dict(expand(json.loads((ROOT / "scenes" / "loadcheck.json").read_text()))[0])
+    return [dict(base, seed=first + i, mode=None, **change) for i, change in enumerate(EDGE)]
+
+
 def partial(row, windows):
     """Stages completed in order before the first failing event. An event named after a stage
     belongs to it; any other event belongs to the stage or transit running at its time."""
@@ -135,13 +152,16 @@ def attempt(job):
     out = dict(task=c["task"], seed=c["seed"], mode=mode, control=control or "free",
                outcome=row.get("outcome"), cause=row.get("cause"), events=row.get("events"),
                event_s=row.get("event_s"), error=row.get("error"),
-               completed=partial(row, windows) if row.get("events") != ["refused"] else [],
+               completed=partial(row if not control.startswith("door:") else
+                                 dict(event_s={e: t for e, t in (row.get("event_s") or {}).items() if e != "final"}),
+                                 windows) if row.get("events") != ["refused"] else [],
                metrics={k: m[k] for k in KEEP if k in m},
                stages={k: {x: v[x] for x in ("acquired", "placed", "error", "separation_mm") if x in v}
                        for k, v in stages.items()},
                fx=fx, wall_s=round(time.time() - t0, 1),
                request={k: c[k] for k in ("spring", "hinge_drag", "latch", "drag", "mu", "mass", "radius",
-                                          "thickness", "dx", "dy", "saddle", "design", "extension")
+                                          "thickness", "dx", "dy", "saddle", "design", "extension",
+                                          "panel_kg", "damping")
                         if k in c})
     return out
 
@@ -208,8 +228,11 @@ def report(batch):
                 for key, pick in (("tip_mm", min), ("wrist_Nm", max), ("wrist_N", max), ("peak_panel_rps", max),
                                   ("duration_s", max)):
                     base.setdefault(key, []).append(f["metrics"][key])
+            door_only = [r for r in part if r["control"].startswith("door:")]
             cells[f"{task}/{mode}"] = dict(
                 attempts=len(part), complete=len(ok), wilson95=wilson(len(ok), len(part)),
+                door_only_attempts=len(door_only),
+                door_only_both_stages=sum(r["completed"] == ["dooropen", "doorclose"] for r in door_only),
                 refused=sum(r["events"] == ["refused"] for r in part), events=events,
                 stages_completed_in_order=done, metrics=extreme, paired_with_checkpoint=pair,
                 checkpoint_same_seeds={k: dict(worst=round((min if k == "tip_mm" else max)(v), 3),
@@ -228,7 +251,7 @@ def report(batch):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--batch")
-    ap.add_argument("--set", default="check", choices=("check", "wide"))
+    ap.add_argument("--set", default="check", choices=("check", "wide", "edge"))
     ap.add_argument("--tasks", default="load,unload")
     ap.add_argument("--count", type=int, default=20)
     ap.add_argument("--modes", default="M,E")
@@ -251,7 +274,8 @@ def main():
         env = dict(os.environ, FABLE_ROOT=str(ROOT), FABLE_SOURCE=code)
         sys.exit(subprocess.call([sys.executable, "-c", BOOT, str(src), *sys.argv[1:]], env=env, cwd=ROOT))
     tasks = a.tasks.split(",")
-    cases = [c for c in (check_cases(a.count) if a.set == "check" else wide_cases(a.count)) if c["task"] in tasks]
+    cases = check_cases(a.count) if a.set == "check" else wide_cases(a.count) if a.set == "wide" else edge_cases()
+    cases = [c for c in cases if c["task"] in tasks]
     path = out_dir / "runs.jsonl"
     done = set()
     if path.exists():

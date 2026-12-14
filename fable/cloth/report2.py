@@ -18,7 +18,7 @@ import numpy as np
 OUT = os.path.join(".local", "fable", "cloth2")
 EVIDENCE = os.path.join("fable", "evidence", "fxcloth02.json")
 ROUND1 = dict(solver="Newton SolverVBD 'vbd-pot' (float32, 2 sweeps x 10 substeps)", release_lag_rel=1.40,
-              sliding_accel_over_coulomb=.18, towel_strain=[.016, .157], towel_wall_per_sim={"5.0": 15.3, "2.5": 116.7},
+              sliding_accel_over_coulomb=.18, towel_strain=[.016, .157], towel_wall_per_sim={"5": 15.3, "2.5": 116.7},
               four_layer_30kPa_crossings=35)
 
 
@@ -164,11 +164,11 @@ def g3():
                     continue
                 good = max(hold) < min(slip)
                 t = .5 * (max(hold) + min(slip))
-                thr["%s@%gmm,dt%gms" % (pair, pitch, dt * 1e3)] = dict(
+                thr["%s_%gmm_dt%gms" % (pair, pitch, dt * 1e3)] = dict(
                     mu_set=mu, max_hold=r3(max(hold)), min_slip=r3(min(slip)), threshold=r3(t), error=r3(t - mu),
                     monotone=good, largest_hold_creep_mm_per_s=r3(max(r["v_late"] for r in sel if not r["slipping"]) * 1e3))
                 ok = ok and good and abs(t - mu) <= .03
-    need = ["table@5mm,dt2ms", "cloth@5mm,dt2ms"]
+    need = ["table_5mm_dt2ms", "cloth_5mm_dt2ms"]
     res = "open" if any(k not in thr for k in need) else ("pass" if ok else "fail")
     g = dict(result=res, gate="slip threshold within 0.03 in tan(theta); 60 mm patch, 5 mm hex (2.5 mm also run)", thresholds=thr)
     sel = last(single, "pair", "mu_set", "tan", "dt", "pitch_mm")
@@ -287,7 +287,12 @@ def towel():
 
 
 def drape():
-    rs = last(rows("drape"), "fabric", "model", "pitch_mm", "seed", "self_contact", "shear_scale", "dt")
+    allrows = rows("drape")
+    # rows before the disc-mesh fix (no "meshfix" tag) are superseded: the lattice stopped short of
+    # the sample rim (14 of 3,330 vertices missing at 5 mm, 631 of 13,187 at 2.5 mm)
+    old = [r for r in allrows if r.get("tag") != "meshfix"]
+    rs = last([r for r in allrows if r.get("tag") == "meshfix"], "fabric", "model", "pitch_mm", "seed", "self_contact",
+              "shear_scale", "dt")
     if not rs:
         return None
     out = {}
@@ -301,7 +306,7 @@ def drape():
             err = np.array([r["predicted_dc"] - r["measured_dc"] for r in sel])
             within = int((np.abs(err) <= .05).sum())
             rho = spearman([r["measured_dc"] for r in sel], [r["predicted_dc"] for r in sel])
-            out["%s@%gmm" % (model, pitch)] = dict(
+            out["%s_%gmm" % (model, pitch)] = dict(
                 fabrics=len(sel), within_0p05=within, within_ci95=wilson(within, len(sel)),
                 mean_error=r3(float(err.mean())), mean_abs_error=r3(float(np.abs(err).mean())),
                 max_abs_error=r3(float(np.abs(err).max())), spearman=r3(rho),
@@ -312,13 +317,31 @@ def drape():
     seeds = {}
     for r in rs:
         if r["model"] == "ortho" and r.get("shear_scale", 1.) == 1.:
-            seeds.setdefault("%s@%gmm" % (r["fabric"], r["pitch_mm"]), {})[str(r["seed"])] = r3(r["predicted_dc"])
+            seeds.setdefault("%s_%gmm" % (r["fabric"], r["pitch_mm"]), {})[str(r["seed"])] = r3(r["predicted_dc"])
     seeds = {k: v for k, v in seeds.items() if len(v) > 1}
-    main = out.get("ortho@2.5mm") or out.get("ortho@5mm")
+    mesh = {}
+    for r in rs:
+        if r["model"] == "ortho" and r["seed"] == 0 and r.get("shear_scale", 1.) == 1.:
+            mesh.setdefault(r["fabric"], {})["%g" % r["pitch_mm"]] = r
+    conv = [dict(fabric=f, measured=v["5"]["measured_dc"], predicted_5mm=r3(v["5"]["predicted_dc"]),
+                 predicted_2p5mm=r3(v["2.5"]["predicted_dc"]),
+                 change=r3(v["2.5"]["predicted_dc"] - v["5"]["predicted_dc"]),
+                 error_2p5mm=r3(v["2.5"]["predicted_dc"] - v["2.5"]["measured_dc"]),
+                 folds=[v["5"]["folds"], v["2.5"]["folds"]], crossings_2p5mm=v["2.5"]["crossings"])
+            for f, v in sorted(mesh.items()) if "5" in v and "2.5" in v]
+    main = out.get("ortho_5mm")
     return dict(result=("pass" if main["passes"] else "fail") if main else "open",
                 gate="predicted Cusick drape coefficient within 0.05 of the measured mean for >= 2/3 of the fabrics and Spearman > 0.8; no parameter fitted",
                 source="Petrak et al. 2021, Materials 14(21) 6259, doi 10.3390/ma14216259, Tables 1-3 (typed from the publisher's web page, 2026-12-13)",
                 test="circular sample 300 mm on a 180 mm disc, as in the source", models=out, seed_scatter=seeds,
+                mesh_convergence=conv,
+                mesh_converged=bool(conv) and all(abs(c["change"]) <= .01 for c in conv),
+                not_converged_steps=[min(r["stats"]["not_converged"] for r in rs), max(r["stats"]["not_converged"] for r in rs)],
+                steps_per_run=int(np.median([r["steps"] for r in rs])),
+                peak_strain=[r3(min(r["peak_strain"] for r in rs)), r3(max(r["peak_strain"] for r in rs))],
+                superseded_rows_from_defective_mesh=[dict(fabric=r["fabric"], model=r["model"], pitch_mm=r["pitch_mm"],
+                                                          predicted=r3(r["predicted_dc"]), vertices=r["vertices"],
+                                                          audit_refused=bool(r["crossings"] >= 10 ** 6)) for r in old],
                 fold_counts_in_source=False, telemetry=telemetry(rs))
 
 

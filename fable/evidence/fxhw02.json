@@ -1,0 +1,640 @@
+{
+ "mode": "M",
+ "reference": "fxdev06",
+ "screens": {
+  "fxhw-flatfore-02": {
+   "blocked": [
+    [
+     "shelf",
+     "carry",
+     "('upper_shelf', 'afore')",
+     14
+    ],
+    [
+     "mug",
+     "carry",
+     "('neighbor1', 'acarrier')",
+     12
+    ],
+    [
+     "spoon",
+     "carry",
+     "('neighbor1', 'acarrier')",
+     8
+    ],
+    [
+     "cup",
+     "carry",
+     "('neighbor1', 'acarrier')",
+     6
+    ],
+    [
+     "rack",
+     "carry",
+     "('upper_unit', 'bfore')",
+     5
+    ],
+    [
+     "shelf",
+     "enter",
+     "('upper_shelf', 'afore')",
+     5
+    ],
+    [
+     "block",
+     "carry",
+     "('neighbor1', 'acarrier')",
+     4
+    ],
+    [
+     "sink",
+     "carry",
+     "('neighbor1', 'acarrier')",
+     3
+    ],
+    [
+     "spoon",
+     "carry",
+     "('neighbor1', 'alpad')",
+     3
+    ],
+    [
+     "cup",
+     "carry",
+     "('neighbor1', 'blpad')",
+     3
+    ],
+    [
+     "shelf",
+     "enter",
+     "('neighbor1', 'bpalm')",
+     3
+    ],
+    [
+     "sink",
+     "carry",
+     "('upper_unit', 'afore')",
+     3
+    ]
+   ],
+   "errors": 0,
+   "lost": [
+    [
+     "rack",
+     "room",
+     12421954,
+     "carry",
+     "('basket_x-1', 'acarrier')"
+    ]
+   ],
+   "options": {
+    "plan_only": true,
+    "variant": "flatfore"
+   },
+   "requests": 350,
+   "source_sha256": "4f8a744e1f2295cb59aa197c02a3131507a2b9aca6299335b1b096964e0868c7",
+   "tasks": {
+    "all": {
+     "gain": 29,
+     "loss": 1,
+     "n": 350,
+     "planned": 237,
+     "reference": 209
+    },
+    "block": {
+     "gain": 3,
+     "loss": 0,
+     "n": 50,
+     "planned": 46,
+     "reference": 43
+    },
+    "cup": {
+     "gain": 0,
+     "loss": 0,
+     "n": 50,
+     "planned": 38,
+     "reference": 38
+    },
+    "mug": {
+     "gain": 0,
+     "loss": 0,
+     "n": 50,
+     "planned": 35,
+     "reference": 35
+    },
+    "rack": {
+     "gain": 3,
+     "loss": 1,
+     "n": 50,
+     "planned": 35,
+     "reference": 33
+    },
+    "shelf": {
+     "gain": 17,
+     "loss": 0,
+     "n": 50,
+     "planned": 17,
+     "reference": 0
+    },
+    "sink": {
+     "gain": 2,
+     "loss": 0,
+     "n": 50,
+     "planned": 28,
+     "reference": 26
+    },
+    "spoon": {
+     "gain": 4,
+     "loss": 0,
+     "n": 50,
+     "planned": 38,
+     "reference": 34
+    }
+   }
+  },
+  "fxhw-flatmixed-02": {
+   "blocked": [
+    [
+     "mug",
+     "carry",
+     "('neighbor1', 'acarrier')",
+     14
+    ],
+    [
+     "spoon",
+     "carry",
+     "('neighbor1', 'acarrier')",
+     11
+    ],
+    [
+     "cup",
+     "carry",
+     "('neighbor1', 'acarrier')",
+     9
+    ],
+    [
+     "shelf",
+     "carry",
+     "('reach', 'ik')",
+     5
+    ],
+    [
+     "rack",
+     "carry",
+     "('upper_unit', 'ayoke')",
+     3
+    ],
+    [
+     "rack",
+     "carry",
+     "('neighbor1', 'apalm')",
+     3
+    ],
+    [
+     "block",
+     "carry",
+     "('neighbor1', 'acarrier')",
+     3
+    ],
+    [
+     "sink",
+     "carry",
+     "('upper_unit', 'bbeltcase')",
+     3
+    ],
+    [
+     "rack",
+     "carry",
+     "('upper_unit', 'abeltcase')",
+     2
+    ],
+    [
+     "shelf",
+     "carry",
+     "('upper_shelf', 'afore')",
+     2
+    ],
+    [
+     "rack",
+     "carry",
+     "('upper_unit', 'bfore')",
+     2
+    ],
+    [
+     "cup",
+     "carry",
+     "('neighbor1', 'blpad')",
+     2
+    ]
+   ],
+   "errors": 0,
+   "lost": [
+    [
+     "rack",
+     "both",
+     12421255,
+     "carry",
+     "('basket_x-1', 'acarrier')"
+    ],
+    [
+     "rack",
+     "both",
+     12421355,
+     "transit",
+     ""
+    ],
+    [
+     "rack",
+     "room",
+     12421954,
+     "carry",
+     "('basket_x-1', 'acarrier')"
+    ]
+   ],
+   "options": {
+    "plan_only": true,
+    "variant": "flatmixed"
+   },
+   "requests": 350,
+   "source_sha256": "4f8a744e1f2295cb59aa197c02a3131507a2b9aca6299335b1b096964e0868c7",
+   "tasks": {
+    "all": {
+     "gain": 57,
+     "loss": 3,
+     "n": 350,
+     "planned": 263,
+     "reference": 209
+    },
+    "block": {
+     "gain": 4,
+     "loss": 0,
+     "n": 50,
+     "planned": 47,
+     "reference": 43
+    },
+    "cup": {
+     "gain": 0,
+     "loss": 0,
+     "n": 50,
+     "planned": 38,
+     "reference": 38
+    },
+    "mug": {
+     "gain": 0,
+     "loss": 0,
+     "n": 50,
+     "planned": 35,
+     "reference": 35
+    },
+    "rack": {
+     "gain": 3,
+     "loss": 3,
+     "n": 50,
+     "planned": 33,
+     "reference": 33
+    },
+    "shelf": {
+     "gain": 42,
+     "loss": 0,
+     "n": 50,
+     "planned": 42,
+     "reference": 0
+    },
+    "sink": {
+     "gain": 3,
+     "loss": 0,
+     "n": 50,
+     "planned": 29,
+     "reference": 26
+    },
+    "spoon": {
+     "gain": 5,
+     "loss": 0,
+     "n": 50,
+     "planned": 39,
+     "reference": 34
+    }
+   }
+  },
+  "fxhw-flatslim-02": {
+   "blocked": [
+    [
+     "spoon",
+     "carry",
+     "('neighbor1', 'acarrier')",
+     10
+    ],
+    [
+     "mug",
+     "carry",
+     "('neighbor1', 'acarrier')",
+     8
+    ],
+    [
+     "cup",
+     "carry",
+     "('neighbor1', 'acarrier')",
+     7
+    ],
+    [
+     "mug",
+     "carry",
+     "('neighbor1', 'bguide')",
+     6
+    ],
+    [
+     "rack",
+     "carry",
+     "('upper_unit', 'bfore')",
+     5
+    ],
+    [
+     "shelf",
+     "carry",
+     "('reach', 'ik')",
+     5
+    ],
+    [
+     "rack",
+     "carry",
+     "('neighbor1', 'apalm')",
+     3
+    ],
+    [
+     "block",
+     "carry",
+     "('neighbor1', 'acarrier')",
+     3
+    ],
+    [
+     "sink",
+     "carry",
+     "('upper_unit', 'bbeltcase')",
+     3
+    ],
+    [
+     "sink",
+     "carry",
+     "('upper_unit', 'ayoke')",
+     2
+    ],
+    [
+     "sink",
+     "carry",
+     "('lip_x-1', 'apalm')",
+     2
+    ],
+    [
+     "shelf",
+     "carry",
+     "('upper_shelf', 'afore')",
+     2
+    ]
+   ],
+   "errors": 0,
+   "lost": [
+    [
+     "rack",
+     "both",
+     12420155,
+     "carry",
+     "('basket_x-1', 'apalm')"
+    ],
+    [
+     "rack",
+     "both",
+     12421255,
+     "carry",
+     "('basket_x-1', 'acarrier')"
+    ],
+    [
+     "rack",
+     "both",
+     12421355,
+     "transit",
+     ""
+    ],
+    [
+     "rack",
+     "room",
+     12421954,
+     "carry",
+     "('basket_x-1', 'acarrier')"
+    ],
+    [
+     "sink",
+     "both",
+     12422151,
+     "carry",
+     "('lip_x-1', 'bguide')"
+    ]
+   ],
+   "options": {
+    "plan_only": true,
+    "variant": "flatslim"
+   },
+   "requests": 350,
+   "source_sha256": "4f8a744e1f2295cb59aa197c02a3131507a2b9aca6299335b1b096964e0868c7",
+   "tasks": {
+    "all": {
+     "gain": 55,
+     "loss": 5,
+     "n": 350,
+     "planned": 259,
+     "reference": 209
+    },
+    "block": {
+     "gain": 4,
+     "loss": 0,
+     "n": 50,
+     "planned": 47,
+     "reference": 43
+    },
+    "cup": {
+     "gain": 0,
+     "loss": 0,
+     "n": 50,
+     "planned": 38,
+     "reference": 38
+    },
+    "mug": {
+     "gain": 0,
+     "loss": 0,
+     "n": 50,
+     "planned": 35,
+     "reference": 35
+    },
+    "rack": {
+     "gain": 2,
+     "loss": 4,
+     "n": 50,
+     "planned": 31,
+     "reference": 33
+    },
+    "shelf": {
+     "gain": 41,
+     "loss": 0,
+     "n": 50,
+     "planned": 41,
+     "reference": 0
+    },
+    "sink": {
+     "gain": 3,
+     "loss": 1,
+     "n": 50,
+     "planned": 28,
+     "reference": 26
+    },
+    "spoon": {
+     "gain": 5,
+     "loss": 0,
+     "n": 50,
+     "planned": 39,
+     "reference": 34
+    }
+   }
+  },
+  "fxhw-slimhand-02": {
+   "blocked": [
+    [
+     "shelf",
+     "enter",
+     "('upper_shelf', 'ayawcase')",
+     15
+    ],
+    [
+     "spoon",
+     "carry",
+     "('neighbor1', 'acarrier')",
+     11
+    ],
+    [
+     "mug",
+     "carry",
+     "('neighbor1', 'acarrier')",
+     11
+    ],
+    [
+     "cup",
+     "carry",
+     "('neighbor1', 'acarrier')",
+     10
+    ],
+    [
+     "sink",
+     "carry",
+     "('upper_unit', 'abeltcase')",
+     8
+    ],
+    [
+     "shelf",
+     "enter",
+     "('neighbor1', 'bpalm')",
+     8
+    ],
+    [
+     "shelf",
+     "enter",
+     "('upper_shelf', 'apalm')",
+     7
+    ],
+    [
+     "shelf",
+     "carry",
+     "('upper_shelf', 'abeltcase')",
+     7
+    ],
+    [
+     "rack",
+     "carry",
+     "('upper_unit', 'bbeltcase')",
+     6
+    ],
+    [
+     "block",
+     "carry",
+     "('neighbor1', 'acarrier')",
+     6
+    ],
+    [
+     "shelf",
+     "carry",
+     "('upper_shelf', 'ayawcase')",
+     5
+    ],
+    [
+     "shelf",
+     "enter",
+     "('upper_shelf', 'acarrier')",
+     5
+    ]
+   ],
+   "errors": 0,
+   "lost": [],
+   "options": {
+    "plan_only": true,
+    "variant": "slimhand"
+   },
+   "requests": 350,
+   "source_sha256": "4f8a744e1f2295cb59aa197c02a3131507a2b9aca6299335b1b096964e0868c7",
+   "tasks": {
+    "all": {
+     "gain": 4,
+     "loss": 0,
+     "n": 350,
+     "planned": 213,
+     "reference": 209
+    },
+    "block": {
+     "gain": 1,
+     "loss": 0,
+     "n": 50,
+     "planned": 44,
+     "reference": 43
+    },
+    "cup": {
+     "gain": 0,
+     "loss": 0,
+     "n": 50,
+     "planned": 38,
+     "reference": 38
+    },
+    "mug": {
+     "gain": 0,
+     "loss": 0,
+     "n": 50,
+     "planned": 35,
+     "reference": 35
+    },
+    "rack": {
+     "gain": 1,
+     "loss": 0,
+     "n": 50,
+     "planned": 34,
+     "reference": 33
+    },
+    "shelf": {
+     "gain": 0,
+     "loss": 0,
+     "n": 50,
+     "planned": 0,
+     "reference": 0
+    },
+    "sink": {
+     "gain": 1,
+     "loss": 0,
+     "n": 50,
+     "planned": 27,
+     "reference": 26
+    },
+    "spoon": {
+     "gain": 1,
+     "loss": 0,
+     "n": 50,
+     "planned": 35,
+     "reference": 34
+    }
+   }
+  }
+ }
+}

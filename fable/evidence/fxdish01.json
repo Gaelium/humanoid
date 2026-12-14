@@ -1,0 +1,405 @@
+{
+ "cells": {
+  "load/E": {
+   "attempts": 20,
+   "checkpoint_same_seeds": {
+    "duration_s": {
+     "median": 113.59,
+     "worst": 113.615
+    },
+    "peak_panel_rps": {
+     "median": 0.248,
+     "worst": 0.253
+    },
+    "tip_mm": {
+     "median": 84.637,
+     "worst": 84.121
+    },
+    "wrist_N": {
+     "median": 35.815,
+     "worst": 51.249
+    },
+    "wrist_Nm": {
+     "median": 2.21,
+     "worst": 4.846
+    }
+   },
+   "complete": 20,
+   "events": {},
+   "failures": [],
+   "metrics": {
+    "door_clearance_mm": {
+     "max": 7.63,
+     "min": 7.53
+    },
+    "duration_s": {
+     "median": 127.255,
+     "worst": 127.55
+    },
+    "duty_ratio": {
+     "median": 0.547,
+     "worst": 0.553
+    },
+    "max_descent_mps": {
+     "median": 0.098,
+     "worst": 0.101
+    },
+    "peak_panel_rps": {
+     "median": 0.262,
+     "worst": 0.279
+    },
+    "peak_rack_mps": {
+     "median": 0.195,
+     "worst": 0.196
+    },
+    "reach_min_mm": {
+     "median": 15.562,
+     "worst": 15.562
+    },
+    "tip_mm": {
+     "median": 81.131,
+     "worst": 74.548
+    },
+    "trim_mm": {
+     "max": 4.03,
+     "min": 2.78
+    },
+    "wrist_N": {
+     "median": 34.021,
+     "worst": 35.792
+    },
+    "wrist_Nm": {
+     "median": 4.098,
+     "worst": 4.306
+    }
+   },
+   "paired_with_checkpoint": {
+    "both": 20,
+    "frozen_only": 0,
+    "neither": 0,
+    "new_only": 0,
+    "unpaired": 0
+   },
+   "refused": 0,
+   "stages_completed_in_order": {
+    "doorclose": 20,
+    "dooropen": 20,
+    "rackin": 20,
+    "rackout": 20,
+    "transfer": 20
+   },
+   "wilson95": [
+    0.8389,
+    1.0
+   ]
+  },
+  "load/M": {
+   "attempts": 20,
+   "checkpoint_same_seeds": {
+    "duration_s": {
+     "median": 113.59,
+     "worst": 113.615
+    },
+    "peak_panel_rps": {
+     "median": 0.245,
+     "worst": 0.245
+    },
+    "tip_mm": {
+     "median": 85.01,
+     "worst": 84.62
+    },
+    "wrist_N": {
+     "median": 29.639,
+     "worst": 48.109
+    },
+    "wrist_Nm": {
+     "median": 2.022,
+     "worst": 4.798
+    }
+   },
+   "complete": 20,
+   "events": {},
+   "failures": [],
+   "metrics": {
+    "door_clearance_mm": {
+     "max": 7.63,
+     "min": 7.53
+    },
+    "duration_s": {
+     "median": 127.255,
+     "worst": 127.55
+    },
+    "duty_ratio": {
+     "median": 0.546,
+     "worst": 0.553
+    },
+    "max_descent_mps": {
+     "median": 0.096,
+     "worst": 0.096
+    },
+    "peak_panel_rps": {
+     "median": 0.261,
+     "worst": 0.285
+    },
+    "peak_rack_mps": {
+     "median": 0.193,
+     "worst": 0.193
+    },
+    "reach_min_mm": {
+     "median": 15.562,
+     "worst": 15.562
+    },
+    "tip_mm": {
+     "median": 77.393,
+     "worst": 74.421
+    },
+    "trim_mm": {
+     "max": 3.35,
+     "min": 2.48
+    },
+    "wrist_N": {
+     "median": 33.887,
+     "worst": 37.686
+    },
+    "wrist_Nm": {
+     "median": 4.136,
+     "worst": 4.394
+    }
+   },
+   "paired_with_checkpoint": {
+    "both": 20,
+    "frozen_only": 0,
+    "neither": 0,
+    "new_only": 0,
+    "unpaired": 0
+   },
+   "refused": 0,
+   "stages_completed_in_order": {
+    "doorclose": 20,
+    "dooropen": 20,
+    "rackin": 20,
+    "rackout": 20,
+    "transfer": 20
+   },
+   "wilson95": [
+    0.8389,
+    1.0
+   ]
+  },
+  "unload/E": {
+   "attempts": 20,
+   "checkpoint_same_seeds": {
+    "duration_s": {
+     "median": 116.33,
+     "worst": 116.42
+    },
+    "peak_panel_rps": {
+     "median": 0.248,
+     "worst": 0.254
+    },
+    "tip_mm": {
+     "median": 86.943,
+     "worst": 85.876
+    },
+    "wrist_N": {
+     "median": 33.91,
+     "worst": 46.55
+    },
+    "wrist_Nm": {
+     "median": 2.128,
+     "worst": 4.727
+    }
+   },
+   "complete": 20,
+   "events": {},
+   "failures": [],
+   "metrics": {
+    "door_clearance_mm": {
+     "max": 7.63,
+     "min": 7.54
+    },
+    "duration_s": {
+     "median": 129.8,
+     "worst": 130.335
+    },
+    "duty_ratio": {
+     "median": 0.552,
+     "worst": 0.56
+    },
+    "max_descent_mps": {
+     "median": 0.098,
+     "worst": 0.099
+    },
+    "peak_panel_rps": {
+     "median": 0.267,
+     "worst": 0.287
+    },
+    "peak_rack_mps": {
+     "median": 0.195,
+     "worst": 0.197
+    },
+    "reach_min_mm": {
+     "median": 15.562,
+     "worst": 15.562
+    },
+    "tip_mm": {
+     "median": 83.069,
+     "worst": 73.754
+    },
+    "trim_mm": {
+     "max": 4.14,
+     "min": 2.79
+    },
+    "wrist_N": {
+     "median": 33.514,
+     "worst": 36.12
+    },
+    "wrist_Nm": {
+     "median": 4.027,
+     "worst": 4.253
+    }
+   },
+   "paired_with_checkpoint": {
+    "both": 20,
+    "frozen_only": 0,
+    "neither": 0,
+    "new_only": 0,
+    "unpaired": 0
+   },
+   "refused": 0,
+   "stages_completed_in_order": {
+    "doorclose": 20,
+    "dooropen": 20,
+    "rackin": 20,
+    "rackout": 20,
+    "transfer": 20
+   },
+   "wilson95": [
+    0.8389,
+    1.0
+   ]
+  },
+  "unload/M": {
+   "attempts": 20,
+   "checkpoint_same_seeds": {
+    "duration_s": {
+     "median": 116.32,
+     "worst": 116.41
+    },
+    "peak_panel_rps": {
+     "median": 0.245,
+     "worst": 0.245
+    },
+    "tip_mm": {
+     "median": 87.31,
+     "worst": 86.884
+    },
+    "wrist_N": {
+     "median": 31.363,
+     "worst": 48.977
+    },
+    "wrist_Nm": {
+     "median": 2.029,
+     "worst": 4.488
+    }
+   },
+   "complete": 20,
+   "events": {},
+   "failures": [],
+   "metrics": {
+    "door_clearance_mm": {
+     "max": 7.63,
+     "min": 7.54
+    },
+    "duration_s": {
+     "median": 129.745,
+     "worst": 130.275
+    },
+    "duty_ratio": {
+     "median": 0.55,
+     "worst": 0.56
+    },
+    "max_descent_mps": {
+     "median": 0.096,
+     "worst": 0.096
+    },
+    "peak_panel_rps": {
+     "median": 0.266,
+     "worst": 0.284
+    },
+    "peak_rack_mps": {
+     "median": 0.192,
+     "worst": 0.193
+    },
+    "reach_min_mm": {
+     "median": 15.562,
+     "worst": 15.562
+    },
+    "tip_mm": {
+     "median": 78.465,
+     "worst": 74.021
+    },
+    "trim_mm": {
+     "max": 3.27,
+     "min": 2.53
+    },
+    "wrist_N": {
+     "median": 35.014,
+     "worst": 37.022
+    },
+    "wrist_Nm": {
+     "median": 4.133,
+     "worst": 4.42
+    }
+   },
+   "paired_with_checkpoint": {
+    "both": 20,
+    "frozen_only": 0,
+    "neither": 0,
+    "new_only": 0,
+    "unpaired": 0
+   },
+   "refused": 0,
+   "stages_completed_in_order": {
+    "doorclose": 20,
+    "dooropen": 20,
+    "rackin": 20,
+    "rackout": 20,
+    "transfer": 20
+   },
+   "wilson95": [
+    0.8389,
+    1.0
+   ]
+  }
+ },
+ "config": {
+  "args": {
+   "batch": "fxdish01",
+   "control": "",
+   "count": 20,
+   "modes": "M,E",
+   "options": "{}",
+   "set": "check",
+   "tasks": "load,unload",
+   "workers": 4
+  },
+  "batch": "fxdish01",
+  "requests": 40,
+  "requests_sha256": "e87c1d0333e0fb12f5a5ef67facd7ee54d20a030af0048bef69bb5acd94dd724",
+  "revision": "253ba902fc9a2f99800691d93b57289a23083ea7",
+  "source_sha256": "527be663956a9f01a39a3914a949a842c1d428b140c4868e7525e01ff62aa5d7"
+ },
+ "limits": {
+  "door_end_deg": "within 3 of open, 1 of shut",
+  "drift_mm": "<= 15 (hand to rail centre while holding)",
+  "duration_s": "<= 150",
+  "housing_mm": ">= 5",
+  "max_descent_mps": "<= 0.12",
+  "peak_panel_rps": "<= 0.5",
+  "peak_rack_mps": "<= 0.25",
+  "tip_mm": ">= 30"
+ },
+ "name": "fxdish01",
+ "note": "Development data. Evidence class M or E as labelled; simulation only. 'complete' is a whole cycle passing every unchanged inherited gate; 'stages_completed_in_order' counts partial sequences. Checkpoint rows used the belt body with the manual door bracket."
+}
