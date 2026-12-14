@@ -146,33 +146,48 @@ def g2(pinch=0.):
 
 def g3():
     rs = rows("friction")
-    out = {}
-    for pair, mu in (("table", .4), ("cloth", .5)):
-        s = [r for r in rs if r.get("summary") and r["pair"] == pair and abs(r["mu_set"] - mu) < 1e-9 and abs(r["dt"] - 2e-3) < 1e-9]
-        if s:
-            out[pair] = s[-1]
-    if len(out) < 2:
+    if not rs:
         return None, None
-    ok = all("threshold" in v and abs(v["error"]) <= .03 for v in out.values())
-    g = dict(result="pass" if ok else "fail", gate="slip threshold within 0.03 in tan(theta)",
-             thresholds={k: dict(mu_set=v["mu_set"], max_hold=r3(v["max_hold"]), min_slip=r3(v["min_slip"]),
-                                 threshold=r3(v.get("threshold")), error=r3(v.get("error"))) for k, v in out.items()})
-    # sliding acceleration: rows that stayed on the support (cloth: travel < 0.28 m)
-    slide = [r for r in last([r for r in rs if not r.get("summary")], "pair", "mu_set", "tan", "dt", "t_end")
-             if r["slipping"] and r["mu_set"] > 0. and (r["pair"] == "table" or r["travel_mm"] < 280.)]
-    off = [r for r in rs if not r.get("summary") and r["pair"] == "cloth" and r["mu_set"] > 0. and r["travel_mm"] >= 280.]
-    free = [r for r in rs if not r.get("summary") and r["mu_set"] == 0.]
+    single = [r for r in rs if not r.get("summary")]
+    for r in single:
+        r.setdefault("pitch_mm", 2.5)
+    # thresholds: per pair and pitch, from the last run of every angle (dt 2 ms unless stated)
+    thr, ok = {}, True
+    for pair, mu in (("table", .4), ("cloth", .5)):
+        for pitch in (5., 2.5):
+            for dt in (2e-3, 1e-3):
+                sel = last([r for r in single if r["pair"] == pair and abs(r["mu_set"] - mu) < 1e-9
+                            and abs(r["pitch_mm"] - pitch) < 1e-9 and abs(r["dt"] - dt) < 1e-9], "tan")
+                hold = [r["tan"] for r in sel if not r["slipping"]]
+                slip = [r["tan"] for r in sel if r["slipping"]]
+                if not hold or not slip:
+                    continue
+                good = max(hold) < min(slip)
+                t = .5 * (max(hold) + min(slip))
+                thr["%s@%gmm,dt%gms" % (pair, pitch, dt * 1e3)] = dict(
+                    mu_set=mu, max_hold=r3(max(hold)), min_slip=r3(min(slip)), threshold=r3(t), error=r3(t - mu),
+                    monotone=good, largest_hold_creep_mm_per_s=r3(max(r["v_late"] for r in sel if not r["slipping"]) * 1e3))
+                ok = ok and good and abs(t - mu) <= .03
+    need = ["table@5mm,dt2ms", "cloth@5mm,dt2ms"]
+    res = "open" if any(k not in thr for k in need) else ("pass" if ok else "fail")
+    g = dict(result=res, gate="slip threshold within 0.03 in tan(theta); 60 mm patch, 5 mm hex (2.5 mm also run)", thresholds=thr)
+    sel = last(single, "pair", "mu_set", "tan", "dt", "pitch_mm")
+    slide = [r for r in sel if r["slipping"] and r["mu_set"] > 0. and (r["pair"] == "table" or r["travel_mm"] < 280.)]
+    off = [r for r in single if r["pair"] == "cloth" and r["mu_set"] > 0. and r["travel_mm"] >= 280.]
+    free = [r for r in sel if r["mu_set"] == 0.]
     worst = max(abs(r["mu_eff"] - r["mu_set"]) for r in slide)
     worst_free = max(abs(r["accel"] / (9.81 * math.sin(math.atan(r["tan"]))) - 1.) for r in free) if free else None
     ok2 = worst <= .03 and worst_free is not None and worst_free <= .02
     g2_ = dict(result="pass" if ok2 else "fail", gate="mu_eff within 0.03 of the set value while sliding; frictionless slide within 2 % of g sin(theta)",
-               worst_mu_eff_error=r3(worst), frictionless_rel_error=r3(worst_free),
-               sliding=[dict(pair=r["pair"], tan=r3(r["tan"]), dt_ms=r["dt"] * 1e3, mu_eff=r3(r["mu_eff"]),
-                             accel_over_coulomb=r3(r["accel_ratio"]), travel_mm=r3(r["travel_mm"])) for r in slide],
-               excluded_ran_off_the_base=[dict(tan=r3(r["tan"]), travel_mm=r3(r["travel_mm"]), accel_over_coulomb=r3(r["accel_ratio"]))
-                                          for r in off],
-               round1_accel_over_coulomb=ROUND1["sliding_accel_over_coulomb"],
-               telemetry=telemetry([r for r in rs if not r.get("summary")]))
+               worst_mu_eff_error=r3(worst), frictionless_rel_error=r3(worst_free), sliding_runs=len(slide),
+               sliding=[dict(pair=r["pair"], pitch_mm=r["pitch_mm"], tan=r3(r["tan"]), dt_ms=r["dt"] * 1e3, mu_eff=r3(r["mu_eff"]),
+                             accel_over_coulomb=r3(r["accel_ratio"]), travel_mm=r3(r["travel_mm"]),
+                             not_converged_steps=r["stats"]["not_converged"]) for r in slide],
+               frictionless=[dict(pair=r["pair"], pitch_mm=r["pitch_mm"], tan=r3(r["tan"]),
+                                  accel_over_g_sin=r3(r["accel"] / (9.81 * math.sin(math.atan(r["tan"]))))) for r in free],
+               excluded_ran_off_the_base=[dict(pitch_mm=r["pitch_mm"], tan=r3(r["tan"]), travel_mm=r3(r["travel_mm"]),
+                                               accel_over_coulomb=r3(r["accel_ratio"])) for r in off],
+               round1_accel_over_coulomb=ROUND1["sliding_accel_over_coulomb"], telemetry=telemetry(single))
     return g, g2_
 
 
@@ -222,7 +237,7 @@ def towel():
     runs = []
     for r in rs:
         g = r["gate_G6"]
-        runs.append(dict(path=r["path"], pitch_mm=r["pitch_mm"], dt_ms=r["dt"] * 1e3, speed=r["speed"],
+        runs.append(dict(path=r["path"], a_mm=r["a"] * 1e3, pitch_mm=r["pitch_mm"], dt_ms=r["dt"] * 1e3, speed=r["speed"],
                          gate=g, crossings_exact_max=r["max_crossings"], crossings_raw_max=r.get("audit_raw_max"),
                          audits=len(r["audits"]), layered_probes=r["layered_probes"], order_violations=r["order_violations"],
                          peak_strain=r3(r["peak_strain_run"]), thrown_mm=r3(r["thrown_mm"]),
@@ -235,7 +250,8 @@ def towel():
                          newton_per_step=r3(r["newton_per_step"]), cg_per_newton=r3(r["cg_per_newton"]),
                          not_converged_steps=r["stats"]["not_converged"], steps=r["steps"],
                          ls_fail=r["stats"]["ls_fail"], kin_blocked=r["stats"]["kin_blocked"]))
-    slack = [r for r in runs if r["path"] == "slack"]
+    slack = [r for r in runs if r["path"] == "jhang" and abs(r["a_mm"] - 15.) < 1e-6]      # the declared gate runs
+    controls = [r for r in runs if r not in slack]
     ok = bool(slack) and all(r["gate"]["all"] for r in slack)
     have = {(r["pitch_mm"], r["speed"]) for r in slack}
     res = "pass" if ok else "fail"
@@ -245,15 +261,18 @@ def towel():
     conv = []
     for sp in sorted({r["speed"] for r in slack}):
         a, b, c = pick(5., 2., sp), pick(2.5, 2., sp), pick(5., 1., sp)
-        if a and b:
-            conv.append(dict(speed=sp, what="5 -> 2.5 mm", edge_mean_change_mm=r3(b["edge_mean_mm"] - a["edge_mean_mm"]),
-                             loop_height_change_mm=r3(b["loop_height_mm"] - a["loop_height_mm"])))
-        if a and c:
-            conv.append(dict(speed=sp, what="dt 2 -> 1 ms at 5 mm", edge_mean_change_mm=r3(c["edge_mean_mm"] - a["edge_mean_mm"]),
-                             loop_height_change_mm=r3(c["loop_height_mm"] - a["loop_height_mm"])))
+        for other, what in ((b, "5 -> 2.5 mm"), (c, "dt 2 -> 1 ms at 5 mm")):
+            if a and other:
+                conv.append(dict(speed=sp, what=what, edge_mean_mm=[a["edge_mean_mm"], other["edge_mean_mm"]],
+                                 edge_mean_change_mm=r3(other["edge_mean_mm"] - a["edge_mean_mm"]),
+                                 lower_half_drag_mm=[a["lower_half_drag_mm"], other["lower_half_drag_mm"]],
+                                 loop_height_mm=[a["loop_height_mm"], other["loop_height_mm"]],
+                                 peak_strain=[a["peak_strain"], other["peak_strain"]]))
     g6 = dict(result=res, gate="zero crossings; all layered probes alternate; peak strain < 2 %; not thrown (<= 5 mm); alignment reported",
-              slack_path_runs_passing="%d/%d" % (sum(r["gate"]["all"] for r in slack), len(slack)),
-              configurations=sorted(have), runs=runs, convergence=conv, round1_strain_range=ROUND1["towel_strain"],
+              gate_runs="path jhang (vertical hang), a = 15 mm, reach 1.5 mm",
+              gate_runs_passing="%d/%d" % (sum(r["gate"]["all"] for r in slack), len(slack)),
+              configurations=sorted(have), runs=slack, controls=controls, convergence=conv,
+              round1_strain_range=ROUND1["towel_strain"],
               telemetry=telemetry(rs))
     cost = {}
     for r in slack:
@@ -319,14 +338,27 @@ def pads():
     rs = last(rows("pads"), "pad", "pitch_mm", "load_N", "mu_pad", "dt")
     if not rs:
         return None
-    ok = all(r["threshold_over_coulomb"] is not None and abs(r["threshold_over_coulomb"] - 1.) <= .10 for r in rs)
+    runs, ok = [], True
+    for r in rs:
+        # threshold bracket from the stored levels: commanded force at the slipping level, measured
+        # force at the last holding level (the first formula used the force read after the strip
+        # had left the pads, i.e. zero, and returned 0.5 for the loaded cases)
+        eps2 = 2e-3
+        held = [l for l in r["levels"] if not l["speed"] > eps2]
+        slip = r["slip_at_fraction"]
+        thr = None
+        if slip is not None and held:
+            thr = .5 * (slip * r["N_coulomb"] + min(l["N"] for l in held)) / r["N_coulomb"]
+        ok = ok and thr is not None and abs(thr - 1.) <= .10
+        runs.append(dict(pad=r["pad"], face_mm=r["pad_face_mm"], pitch_mm=r["pitch_mm"], load_N=r["load_N"],
+                         weight_N=r3(r["weight_N"]), N_coulomb=r3(r["N_coulomb"]), last_hold_fraction=r3(r["last_hold_fraction"]),
+                         slip_at_fraction=r3(slip), threshold_over_coulomb=r3(thr),
+                         mu_eff=r3(.8 / thr) if thr else None, hold_slip_mm=r3(r["hold_slip_mm"]),
+                         lift_slip_mm=r3(r["lift_slip_mm"]),
+                         creep_while_holding_mm_per_s=r3([min(l["speed"] for l in held) * 1e3, max(l["speed"] for l in held) * 1e3]) if held else None,
+                         peak_strain=r3(r["peak_strain"]), wall_per_sim=r3(r["wall_per_sim"])))
     return dict(result="pass" if ok else "fail", gate="slip threshold within 10 % of (W + load) / (2 mu), mu_pad = 0.8",
-                runs=[dict(pad=r["pad"], face_mm=r["pad_face_mm"], pitch_mm=r["pitch_mm"], load_N=r["load_N"],
-                           weight_N=r3(r["weight_N"]), N_coulomb=r3(r["N_coulomb"]), last_hold_fraction=r3(r["last_hold_fraction"]),
-                           slip_at_fraction=r3(r["slip_at_fraction"]), threshold_over_coulomb=r3(r["threshold_over_coulomb"]),
-                           mu_eff=r3(r["mu_eff"]), hold_slip_mm=r3(r["hold_slip_mm"]), lift_slip_mm=r3(r["lift_slip_mm"]),
-                           peak_strain=r3(r["peak_strain"]), wall_per_sim=r3(r["wall_per_sim"])) for r in rs],
-                telemetry=telemetry(rs))
+                runs=runs, telemetry=telemetry(rs))
 
 
 def edge():

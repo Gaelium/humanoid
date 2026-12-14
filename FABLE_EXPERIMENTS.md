@@ -114,8 +114,12 @@ failures per 100 requests.
 | fxscreen-reference-03 | plan-only screen, reference hardware, corrected clearance query, 700 requests (1,463 s, 10 workers) | planned: familiar 350/350, changed 209/350 (fxdev05 executed 350 and 203) | the correction costs nothing in coverage: 12 plans gained, 6 lost (mug room 12420406 and 12422206, rack room 12420754, rack both 12422055, block both 12421923 had passed in fxdev05 on a path that was closer than the planner believed; spoon both 12421019 had failed). Per task, changed rooms, now/before: cup 38/38, spoon 34/29, block 43/44, mug 35/36, sink 26/23, shelf 0/0, rack 33/33. Planning time: planned requests median 0.9 s, 90th percentile 42 s, worst 340 s; refusals median 9.5 s, worst 391 s |
 | fxdev06 | **matched batch after the clearance correction**: seven single-arm tasks, drawer and cupboard, M and E, 1,800 attempts, one frozen source (`dbe1f8ad…`), 12 workers, 6,952 s wall on a loaded machine (source `fable/evidence/fxdev06.json`) | M and E identical: familiar 450/450, changed 309/450 (checkpoint 448 and 152); 159 gains, **0 losses**; **759 of 759 executed attempts credited**, 141 refusals per mode | first batch with no executed failure and no loss against the checkpoint. The E collision of sink 12422250 is gone. Refusals: shelf 50, sink 24, rack 17, spoon 16, mug 15, cup 12, block 7 (taxonomy in `FABLE_COMPARISON.md` 2.1). Planning 4.7 CPU-hours (planned median 0.8 s, worst 277 s; refused median 15.8 s, worst 507 s), simulation 17.9 CPU-hours |
 | fxbimanual03 | bowl, plate, bin (two-arm carries), M and E, 600 attempts, written and run by a parallel engineer from its own frozen source (`fable/evidence/fxbimanual03.json`) | M: familiar 150/150, changed 139/150. E: 150/150 and 140/150 (checkpoint 150 or 145, and 13); 126 and 132 gains, 0 losses | not credited: 9 refusals per mode; bowl both 12421411 (M and E) and 12420811 (M) executed and failed the slip or slider-speed gate |
+| fxhandoff03 | hand-to-hand transfer, M and E, 200 attempts, parallel engineer, own frozen source (`fable/evidence/fxhandoff03.json`) | 100/100 in M and in E (checkpoint 50/100 per mode); 50 gains, 0 losses | earlier: fxhandoff01 stopped at 89 of 100 (first version); fxhandoff02 200/200 before the exact-distance fix. Probes on 300 new-seed rooms of the same generator: one E collision before the fix (upper arm against a side return, planner believed 10 mm), one unresolved jaw slider-speed event in E (probe02 room 56422542), one refusal under a 340 mm wall cabinet |
+| fxwipe03 | scrubber and palm brush, M and E, 400 attempts, parallel engineer, own frozen source (`fable/evidence/fxwipe03.json`) | scrubber 100/100 per mode (checkpoint 0); palm brush M 98/100, E 99/100 (checkpoint 49–50 familiar, 10–11 changed); **3 losses** | losses: palm brush item 12420957 and 12421057 (M), 12421157 (E), deep-contact and slider-speed audits. Scrubber pass rests on slow regulated strokes inside the contact law of the rigid block (see `FABLE_COMPARISON.md` 2.4) |
+| all fifteen tasks | fxdev06 + fxbimanual03 + fxhandoff03 + fxwipe03 (four sources) | **M 1,346/1,500, E 1,348/1,500 against 872 and 869**; changed rooms 598 and 599 of 750 against 187 and 188; 476 and 480 gains, 2 and 1 losses | development data; single-source repeat pending |
 | fxpilotctl01, fxpilotfab01 | crash checks of both controllers on the 75 pilot requests of the held-out generator, mode M | 75 rows and 0 errors each | completion deliberately not read (section 4a) |
-| fxhw-{flatslim,flatfore,slimhand,flatmixed}-01 | hardware screens under section 4d from the frozen source of fxdev06 | running | |
+| fxhw-flatslim-01 | hardware screen under section 4d from the frozen source of fxdev06 | **stopped by me at 219 of 350; direction only** | variant defect: the slim hand kept its 164 mm carrier (section 4d). Corrected and repeated as fxhw-*-02 |
+| fxhw-{flatslim,flatfore,slimhand,flatmixed}-02 | hardware screens, corrected variants, source fxhwsrc02 (fxdev06 plus the corrected `hardware.py`) | running | |
 
 Failure modes found and the change made for each (all on development data):
 
@@ -207,7 +211,9 @@ each claim and what it rests on.
 |---|---|---|---|
 | The Fable planner on the unchanged machine completes more changed-room requests than the checkpoint and loses none (nine tasks) | M, E; development data | fxdev06 | 309/450 against 152/450 per mode, 0 losses |
 | Two-arm carries of bowl, plate and bin | M, E; development data | fxbimanual03 | changed rooms 139–140/150 against 13/150, 0 losses |
-| Hand-to-hand transfer, scrubber, palm brush | M, E; development data | fxhandoffNN, fxwipeNN | running |
+| Hand-to-hand transfer | M, E; development data | fxhandoff03 | 100/100 per mode against 50/100, 0 losses |
+| Scrubber and palm brush | M, E; development data | fxwipe03 | 198/200 (M), 199/200 (E) against 59 and 61; 3 losses (palm brush, familiar rooms) |
+| All fifteen G7 tasks on the unchanged machine | M, E; development data; four sources | the four batches above | E 1,348/1,500 against 869; changed rooms 599/750 against 188 |
 | Every executed plan is clear of the room | M, E | fxdev06 | 759/759 executed attempts without a collision event in either mode; earlier batches had one E collision caused by the clearance defects above |
 | Generalisation to unseen homes | — | — | **no result**; protocol 4a, machinery crash-checked only |
 | Autonomy from one depth frame | A | fxsightNN | running; no result reported |
@@ -318,6 +324,23 @@ this cell isolates the hardware).
 4. Report the four cells by task with gains and losses. One pass: no variant
    dimension is changed after step 3 is seen.
 
+*Defect found 2026-12-14 while the first screen ran (stopped by me at 219 of
+350 requests, direction only):* the slim-hand variants never narrowed the jaw
+carrier. The inherited builder rewrites the carrier from a CAD guard volume
+(34 × 164 × 52 mm) after the XML is generated, so the edit was overwritten
+and every "slim" result so far (fxscreen-*, the hardware-only smoke test,
+fxhw-flatslim-01) had slim pads and palm under a full-width carrier. The
+variant builder now edits the XML that is really compiled, and
+`fable/tests/test_hardware.py` asserts the compiled sizes of every variant.
+The slim carrier is defined as 136 mm (104 mm stroke plus two 16 mm pads;
+the earlier text said 132 mm, which cannot hold the stroke). The study source
+is therefore the frozen copy of fxdev06 with only `hardware.py` replaced
+(stored as `fxhwsrc02`; the reference machine does not execute that file's
+variant path, so fxdev06 remains the reference). Batches `fxhw-<variant>-02`.
+Partial direction-only reading of fxhw-flatslim-01 (flat forearm effective,
+hand only partly slim): planned 164 of 219 against 129 on the reference,
+35 gains (24 of them shelf), 0 losses.
+
 The earlier screens (fxscreen-*-01, -02) used mixed or superseded sources and
 are not evidence for this study. G7 remains development data; the hardware
 choice is tested again on the fresh held-out homes (section 4a).
@@ -348,6 +371,43 @@ heights: with the lifts tied, planning coverage is retained.
 Article contacts are ignored in step 1 (the article pose is not replayed), so
 step 1 can only overstate retention by cases where the idle arm would meet
 the carried article; step 2 checks everything.
+
+**Step 1 result (2026-12-14, 758 of the 759 plans of fxdev06 re-planned from
+the working tree and replayed; kinematic, class M, no dynamics).**
+
+| Idle-arm pose, lift tied to the working arm | Plans that stay 4 mm clear | Familiar | Changed |
+|---|---:|---:|---:|
+| inherited stow pose | 687 of 758 | 450 of 450 | 237 of 308 |
+| stow with the hand level instead of down | 631 | 426 | 205 |
+| narrow travel pose | 518 | 336 | 182 |
+| arm folded behind the shoulder | 0 (meets its own post) | 0 | 0 |
+| **any of the four** | **719 (94.9 %)** | **450** | **269 (87 %)** |
+
+Today's plans use a lift difference of 264 mm at the median and 598 mm at
+most, because the idle arm simply stays at the stow height. The 39 plans not
+retained are changed-room requests where the idle arm, lowered with the
+working arm, meets a side return or the worktop in every fixed pose tried;
+the planner was not allowed to choose the idle pose or another stop. The
+80 % rule is met, so step 2 (planning with tied lifts) is justified. Open
+before any recommendation: two-arm carries, hand-to-hand transfer and
+two-handed tools at different hand heights were not in this audit.
+
+**Step 2, declared 2026-12-14 before launch (batch `fxtied01`).** Planner
+option `tied` (`fable/world.py`, `fable/program.py`): an arm parked at its rest
+pose rides at the lift of the working arm, in every clearance query and in the
+executed program (both lift drives receive the same goal; the dynamic model,
+masses and scorer are unchanged, so the structural effect of a portal carriage
+is *not* modelled). The pick-and-place skill may park the idle hand level
+instead of down after a first search finds nothing with full clearance.
+Amendment to the declared step: the nine tasks that share one source (seven
+single-arm tasks, drawer, cupboard) are run directly in full dynamics, mode E
+only (900 attempts), instead of a 15-task plan-only screen first; M adds
+nothing here (M and E agreed on 900 of 900 requests in fxdev06) and the
+two-arm families are checked separately by the lift difference their plans
+use. Comparison: fxdev06 E, paired by request. Reading rule: the hypothesis
+"coverage is retained" stands if the tied machine loses at most 5 % of the
+requests fxdev06 completes in E and has no executed failure that fxdev06 does
+not have; otherwise the losses are listed by cause.
 
 ## 4b. Safety evidence fxsafety01 (class M only: rigid-body simulation, known state)
 

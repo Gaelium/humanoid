@@ -18,7 +18,12 @@ and with the lower half left alone (x_c >= L / 2) this is the disc |P - (L/2, 0)
   the lift term puts P outside the disc: the flap is a taut straight line whose horizontal
   tension can only come from dragging the lower half.  Round 1 called this a path-design fault.
 * "polar"  P = fold line + rho(theta) (cos theta, sin theta) with rho = r (1 - sigma sin theta).
-* "slack"  (default) the catenary ("gravity fold") path: the span from the peel point to the
+* "jhang"  (the path that worked, see the notes) the same three phases as "slack" below but the
+  lifted span hangs almost vertically: its horizontal extent is a tanh(s / a), saturating at
+  a (about 0.7 bending lengths, the size of the bend where the cloth leaves the table), instead
+  of the catenary's a asinh(s / a).  No horizontal tension is asked from the cloth, so the fold
+  loop is not rolled along the table.
+* "slack"  (first design, FAILED on the towel: its horizontal tension rolls the fold loop) the catenary path: the span from the peel point to the
   gripper is a catenary with horizontal tangent at the table and parameter a, i.e. horizontal
   tension H = w a per unit width, chosen well below the friction that holds the lower half
   (mu w L / 2).  Three phases:
@@ -57,26 +62,27 @@ class HalfFold:
             ang = math.pi * q
             rho = r * (1. - self.sigma * math.sin(ang))
             return (L / 2. + rho * math.cos(ang), self.z0 + rho * math.sin(ang) + (self.z_top - self.z0) * q, ang)
-        if self.kind != "slack":
+        if self.kind not in ("slack", "jhang"):
             raise ValueError(self.kind)
+        # horizontal extent of the lifted span: catenary (grows like a log) or saturating at a
+        ext = (lambda s: a * math.asinh(s / a)) if self.kind == "slack" else (lambda s: a * math.tanh(s / a))
         top = math.sqrt(r * r + a * a) - a
-        half = a * math.asinh(r / a)
+        half = ext(r)
         psi_top = math.atan2(r, a)
         # the three phases get raw-parameter shares proportional to rough lengths
         l1 = math.hypot(r - half, top)
-        l2 = 2. * half
+        l2 = max(2. * half, 1e-6)
         q1, q2 = l1 / (2. * l1 + l2), (l1 + l2) / (2. * l1 + l2)
         if q <= q1:
             s = r * q / q1
-            return (ell - s + a * math.asinh(s / a), self.z0 + math.sqrt(s * s + a * a) - a, math.atan2(s, a))
+            return (ell - s + ext(s), self.z0 + math.sqrt(s * s + a * a) - a, math.atan2(s, a))
         if q <= q2:
             f = (q - q1) / (q2 - q1)
             f = f * f * (3. - 2. * f)
             return (L / 2. + half * (1. - 2. * f), self.z0 + top + (self.z_top - self.z0) * f,
                     psi_top + (math.pi - 2. * psi_top) * f)
         s = r * (1. - q) / (1. - q2)
-        return (L - (ell - s + a * math.asinh(s / a)), self.z_top + math.sqrt(s * s + a * a) - a,
-                math.pi - math.atan2(s, a))
+        return (L - (ell - s + ext(s)), self.z_top + math.sqrt(s * s + a * a) - a, math.pi - math.atan2(s, a))
 
     def pose(self, u):
         """Inner band edge (x, z) and band angle at path fraction u (arc-length fraction)."""

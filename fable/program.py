@@ -64,6 +64,10 @@ class Program:
         self.primary = primary
         self.segments = []
         self.q = np.array(stow, dtype=float).reshape(2, 6)
+        # Shared lift carriage (hardware hypothesis): an arm parked at ``rest`` rides at the
+        # lift of the working arm, the same rule as ``fable.world.World.set``.
+        self.tie = bool(c.get("tied"))
+        self.rest = self.q.copy()
         self.base = 0.
         self.gap = .092
         self.effort = 9.
@@ -139,10 +143,19 @@ class Program:
         s = smooth(u)
         base = seg.base0 + s * (seg.base1 - seg.base0)
         vel = (seg.base1 - seg.base0) * smooth_rate(u) / h
-        return seg.name, seg.joints(s, self.arms, base), base, vel, seg.grip
+        q = seg.joints(s, self.arms, base)
+        if self.tie:
+            parked = np.array_equal(q[0], self.rest[0]), np.array_equal(q[1], self.rest[1])
+            if parked[0] != parked[1]:
+                follower = 0 if parked[0] else 1
+                q[follower, 0] = q[1 - follower, 0]
+        return seg.name, q, base, vel, seg.grip
 
     def recipe(self):
         """Canonical content for hashing the commanded motion."""
-        return [[s.name, s.grip, s.t0, s.t1, s.q0.tolist(), s.q1.tolist(), s.base0, s.base1,
+        rows = [[s.name, s.grip, s.t0, s.t1, s.q0.tolist(), s.q1.tolist(), s.base0, s.base1,
                  {k: [a.tolist(), b.tolist(), int(br)] for k, (a, b, br) in s.cart.items()}]
                 for s in self.segments]
+        if self.tie:
+            rows.append(["tied", self.rest.tolist()])
+        return rows

@@ -322,6 +322,32 @@ class Perception(unittest.TestCase):
         else:
             self.assertGreaterEqual(b[0], a[0] - .003)
 
+    def test_measured_margin_depends_on_the_kind_of_estimated_geometry(self):
+        table = perception.MEASURED
+        self.assertEqual(perception.margin_of(("neighbor1", "acarrier"), table), table["neighbor"])
+        self.assertEqual(perception.margin_of(("surface", "blpad"), table), table["support"])
+        self.assertEqual(perception.margin_of(("aupper", "basket_x-1"), table), table["support"])
+        self.assertEqual(perception.margin_of(("apalm", "back_wall"), table), table["wall"])
+        self.assertEqual(perception.margin_of(("apalm", "spout"), table), table["other"])
+        self.assertEqual(perception.margin_of(None, table), 0.)
+
+    def test_handle_side_is_taken_from_the_frame(self):
+        # The estimate carries the category's standard mug; the changed item has its handle on
+        # the other side at the same yaw. The frame decides which side the planning copy uses.
+        case = one("mug", "item")
+        c = sight.inherited(case, "A")
+        world = view.environment(c)
+        frame = sight.observe(c, world)
+        d, _ = sight.estimate("mug", frame["camera"], frame["image"])
+        fixed, counts = perception.resolve_handle(sight.brief(c), d, frame["camera"], frame["image"])
+        self.assertEqual(min(counts), 0)
+        self.assertGreater(max(counts), 30)
+        self.assertEqual(world["shape"], "variant")
+        side = world["yaw"] + np.pi                                           # scoring side: true handle side
+        gap = (fixed["yaw"] - side + np.pi) % (2. * np.pi) - np.pi
+        self.assertLess(abs(gap), .1)
+        self.assertEqual({k for k in d if d[k] != fixed[k]} - {"yaw"}, set())
+
 
 if __name__ == "__main__":
     unittest.main()

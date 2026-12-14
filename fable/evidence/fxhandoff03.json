@@ -1,0 +1,94 @@
+{
+ "attempts": 200,
+ "batches": [
+  {
+   "args": {
+    "batch": "fxhandoff03",
+    "blocks": "0,1,2,3,4",
+    "cells": "same,item,room,both",
+    "cohort": "",
+    "controller": "fable",
+    "limit": 0,
+    "modes": "M,E",
+    "options": "{}",
+    "tasks": "handoff",
+    "workers": 4
+   },
+   "batch": "fxhandoff03",
+   "dirty": true,
+   "revision": "0db3004dc9689f8f8f0aa4af2199df5ce8d044ee",
+   "source_sha256": "9902d341a6b2e23bdd60f09bd5038fadaa6fa736746d9925957b56645034d7f0"
+  }
+ ],
+ "name": "fxhandoff03",
+ "note": "Development data: G7 requests were inspected while this code was written.",
+ "rooms_equal_frozen": 200,
+ "summary": {
+  "E/all": {
+   "gain": 50,
+   "loss": 0,
+   "n": 100,
+   "new": 100,
+   "old": 50,
+   "wilson95": [
+    0.963,
+    1.0
+   ]
+  },
+  "E/changed": {
+   "gain": 38,
+   "loss": 0,
+   "n": 50,
+   "new": 50,
+   "old": 12,
+   "wilson95": [
+    0.9286,
+    1.0
+   ]
+  },
+  "E/familiar": {
+   "gain": 12,
+   "loss": 0,
+   "n": 50,
+   "new": 50,
+   "old": 38,
+   "wilson95": [
+    0.9286,
+    1.0
+   ]
+  },
+  "M/all": {
+   "gain": 50,
+   "loss": 0,
+   "n": 100,
+   "new": 100,
+   "old": 50,
+   "wilson95": [
+    0.963,
+    1.0
+   ]
+  },
+  "M/changed": {
+   "gain": 38,
+   "loss": 0,
+   "n": 50,
+   "new": 50,
+   "old": 12,
+   "wilson95": [
+    0.9286,
+    1.0
+   ]
+  },
+  "M/familiar": {
+   "gain": 12,
+   "loss": 0,
+   "n": 50,
+   "new": 50,
+   "old": 38,
+   "wilson95": [
+    0.9286,
+    1.0
+   ]
+  }
+ }
+}

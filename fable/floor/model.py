@@ -97,6 +97,9 @@ def tool_xml(q):
                    f'mass=".001" priority="2" friction="{q["mu_head"]} .0001 .0001" rgba="{DARK}"/>'
                    for i, (sx, sy) in enumerate([(1, 1), (-1, 1), (1, -1), (-1, -1)]))
     stations = "".join(f'<site name="hold{i}" pos="0 0 {h}" size=".002"/>' for i, h in enumerate(HANDS[q["tool"]]))
+    # Optional contact impedance of the tube (it has the higher priority, so it governs pad-tube
+    # contact). Absent: the machine default (.94 .99 .001), as everywhere else on the robot.
+    grip = f' solimp="{q["tube_solimp"]}"' if q.get("tube_solimp") else ""
     return f"""
       <body name="head" pos="{q['tool_x']} {q['wall_y'] - q['tool_d']} {NECK}">
         <freejoint name="floating"/>
@@ -108,7 +111,7 @@ def tool_xml(q):
             stiffness="{s['stiffness']}" damping="{s['damping']}" frictionloss=".015"/>
           <joint name="tilt" axis="0 1 0" range="-1.35 {q['stop']}" damping=".09" frictionloss=".04"/>
           <geom name="tube" type="capsule" size="{s['diameter'] / 2}" fromto="0 0 0 0 0 {POLE}"
-            mass="{s['pole']}" rgba="{METAL}" priority="3" condim="4" friction="{s['mu']} .004 .0001"/>
+            mass="{s['pole']}" rgba="{METAL}" priority="3" condim="4" friction="{s['mu']} .004 .0001"{grip}/>
           {stations}
         </body>
       </body>"""
@@ -179,12 +182,20 @@ def passive(q, seconds=8., dt=.001, tilt=None, record=None):
 
 
 def apply_drag(q, v, head, index, drag):
-    """Inherited running resistance: smooth opposing load, 72 % before the seam, 100 % on the rug."""
+    """Inherited running resistance: smooth opposing load, 72 % before the seam, 100 % on the rug.
+
+    The load does not depend on the head pressure, so it must stop when the head leaves the
+    floor. ``drag_gap`` is the height of the sole above the local surface up to which it acts:
+    1.5 mm by default (the same band that counts as "on the floor" in the score). The first
+    formal batches (fxfloor01, fxfloor02) ran with a 12 mm band above the rug height, which
+    kept dragging a head carried 8 mm high over the seam and flipped the 0.32 kg mop head about
+    its neck hinge (fxfloor01 mop rows)."""
     vx, vy = v.qvel[index:index + 2]
     x, _, z = head.xpos
     coef = .72 + .28 * min(1., max(0., .5 + (x - q["seam_x"]) / .08))
     load = q["resistance"] * coef / math.sqrt(vx * vx + vy * vy + .017 ** 2)
-    on = z < NECK + q["rise"] + .012
+    surface = q["rise"] if q["rise"] and x + shape(q)["hx"] > q["seam_x"] else 0.
+    on = z < NECK + surface + q.get("drag_gap", .0015)
     drag[0], drag[1] = (-load * vx, -load * vy) if on else (0., 0.)
     drag[5] = -q.get("steering", .12) * math.tanh(v.qvel[index + 5] * 12) if on else 0.
 

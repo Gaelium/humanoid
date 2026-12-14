@@ -506,6 +506,10 @@ RETREAT = .072        # hand travel after the release (60 mm is scored; 66 mm co
 REACH_SPEED = .40     # fraction of the joint speeds used by the free reach
 SUPPORTS = ("surface", "draining_board", "basin")
 STEP = .006
+FINER = (1, 4)        # path sampling densities tried before a steep joint step counts as a jump
+MOMENT = .30          # largest moment (N m) of a dish about the line between two hands on its near side
+FORCE_PER_MOMENT = 37.  # grip force (N per N m) of such a pair, never under the nominal force
+FORCE_MOST = 11.      # N, the force already used on bins
 
 
 def turned(vector, heading):
@@ -523,7 +527,7 @@ def article_pose(world, art, art0):
 class Bimanual:
     """Two-hand acquisition, rigid carry, reorientation and release of a walled article."""
 
-    def __init__(self, case, room, need=.008, margin=.012, seed=0, budget=1500, checks=70000, **tune):
+    def __init__(self, case, room, need=.008, margin=.012, seed=0, budget=1500, checks=140000, **tune):
         self.case = case
         self.room = d = room
         self.c = settings(case, room)
@@ -535,6 +539,8 @@ class Bimanual:
         self.log = Counter()
         self.witness = {s: Counter() for s in STAGES}
         self.fit = {}
+        self.alone = {}
+        self.moment = {}
         self.tried = 0
         self.kind = k = d["item"]
         point, theta = motion.destination(d)
@@ -623,48 +629,77 @@ class Bimanual:
             radius = r - .004
             alongs = (0.,)
             # The wall is a ring of flat panels. A hand that points down the wall is 104 mm wide
-            # and bridges three of them: it is put on the middle of one. A hand along the rim is
-            # put across the corner of two panels: the outer pad then meets the corner line and
-            # the inner pad both panels, as on a round bowl. On the middle of one flat panel the
-            # same hold pressed 12-panel bowls into the support with 9 to 10 N; across the corner
-            # 14 of 14 level carries stayed under 5.3 N with at most 1.5 mm of creep (mode M).
+            # and bridges three of them: it holds at any place of the ring (344 of 344 carries at
+            # arbitrary places in batch fxbimanual03), so the middle of a panel is tried first,
+            # then the corner and the quarter points: on a 12-panel plate in a corner of a counter
+            # the few headings both wrists can reach may lie between two panel middles.
+            # A hand along the rim is put across the corner of two panels: the outer pad then
+            # meets the corner line and the inner pad both panels, as on a round bowl. On the
+            # middle of one flat panel the same hold pressed 12-panel bowls into the support with
+            # 9 to 10 N; across the corner 14 of 14 level carries stayed under 5.3 N with at most
+            # 1.5 mm of creep (mode M).
             facet = 2. * pi / d.get("facets", 16)
         mid = .5 * (self.art0[3] + self.art1[3])
         out = []
         for name, beta, sigma in self.families():
             inset = 0. if k == "bin" else self.inset(r, beta)
-            phase = self.tune.get("phase", .5 if beta else 0.)
-            for along in alongs:
-                for azimuth, apart in self.spreads():
-                    pair = []
-                    family = f"{name}{1000 * along:+.0f}"
-                    ends = [azimuth, azimuth + apart]
-                    if facet and self.tune.get("snap", True):
-                        ends = [facet * (round(x / facet - phase) + phase) for x in ends]
-                    spread = np.degrees(ends[1] - ends[0])
-                    label = f"{family}@{np.degrees(ends[0]):.0f}" + ("" if apart == pi else f"/{spread:.0f}")
-                    for tag, az in zip("ab", ends):
-                        # Point the hand away from the robot at the middle of the carry.
-                        _, t, _, _ = wall_frame(az, tilt)
-                        sign = 1. if turned(t, mid)[0] >= 0. else -1.
-                        point = [radius * cos(az), radius * sin(az), h]
-                        if k == "bin":
-                            shift = sign * along if beta else along * (1 if tag == "a" else -1)
-                        else:
-                            # The wide pad reaches from 29 mm behind the TCP to 15 mm ahead of it:
-                            # put its middle, not the TCP, on the chosen heading.
-                            shift = .007 * sin(beta) * sign
-                        pair.append(self.variant(wall_holds(label + tag, point, az, tilt, sign * beta, sigma, shift,
-                                                            inset, self.width, family=family)))
-                    near = apart != pi
-                    if None in pair or any(label == z[0] for z in out) or (near and spread < 125.):
-                        continue
+            phases = (.5,) if beta else (0., .5, .25, .75)
+            if "phase" in self.tune:
+                phases = (self.tune["phase"],)
+            choices = [(x, y, z) for x in alongs for y in (phases if facet else (0.,)) for z in self.spreads()]
+            for along, phase, (azimuth, apart) in choices:
+                pair = []
+                family = f"{name}{1000 * along:+.0f}"
+                ends = [azimuth, azimuth + apart]
+                if facet and self.tune.get("snap", True):
+                    ends = [facet * (round(x / facet - phase) + phase) for x in ends]
+                spread = np.degrees(ends[1] - ends[0])
+                label = f"{family}@{np.degrees(ends[0]):.0f}" + ("" if apart == pi else f"/{spread:.0f}")
+                for tag, az in zip("ab", ends):
+                    # Point the hand away from the robot at the middle of the carry.
+                    _, t, _, _ = wall_frame(az, tilt)
+                    sign = 1. if turned(t, mid)[0] >= 0. else -1.
+                    point = [radius * cos(az), radius * sin(az), h]
                     if k == "bin":
-                        rank = (0 if name in ("down", "level") else 1) + (2 if along else 0)
+                        shift = sign * along if beta else along * (1 if tag == "a" else -1)
                     else:
-                        rank = (0 if name.startswith("down") else 2) + near
-                    out.append((label, pair[0], pair[1], rank))
+                        # The wide pad reaches from 29 mm behind the TCP to 15 mm ahead of it:
+                        # put its middle, not the TCP, on the chosen heading.
+                        shift = .007 * sin(beta) * sign
+                    pair.append(self.variant(wall_holds(label + tag, point, az, tilt, sign * beta, sigma, shift,
+                                                        inset, self.width, family=family)))
+                near = apart != pi
+                if None in pair or any(label == z[0] for z in out) or (near and spread < 125.):
+                    continue
+                if k == "bin":
+                    rank = (0 if name in ("down", "level") else 1) + (2 if along else 0)
+                else:
+                    rank = (0 if name.startswith("down") else 2) + near
+                    if near:
+                        # The dish hangs beside the line between the hands by r cos(spread / 2).
+                        moment = 9.81 * d["dims"][3] * r * cos(.5 * np.radians(spread))
+                        if moment > self.tune.get("moment", MOMENT):
+                            continue
+                        self.moment[label] = moment
+                out.append((label, pair[0], pair[1], rank))
+        # Inside a rank the widest near-side pairs come first (stable for all other pairs).
+        out.sort(key=lambda z: (z[3], self.moment.get(z[0], 0.)))
         return out
+
+    def effort(self, label):
+        """Grip force of both hands for a pair of holds.
+
+        Hands on opposed walls and level hands keep the nominal force (more made level holds
+        worse). Two hands that point down the wall on the near half of a dish must also hold
+        its moment about the line between them. Measured in mode M with 6 N: up to 0.26 N m
+        the dish drooped at most 3.9 degrees; a 0.79 kg plate with 0.27 N m drooped 5.3 degrees,
+        crept 7 mm and struck the support with 14 N at the release (1.0 degree and 1.9 mm with
+        10 N); a plate with 0.38 N m still drooped 3.8 degrees with 10 N. The force therefore
+        grows with the moment, and pairs over ``MOMENT`` are not used.
+        """
+        if self.kind == "bin" or not label.startswith("down"):
+            return self.force
+        return float(min(FORCE_MOST, max(self.force, FORCE_PER_MOMENT * self.moment.get(label, 0.))))
 
     def inset(self, r, beta=0.):
         """Offset of the hand centre toward the inside of a round vessel.
@@ -709,35 +744,50 @@ class Bimanual:
         for x in delta:
             x[3] = kin.wrap(x[3])
         travel = max(max(np.linalg.norm(x[:3]), .16 * np.abs(x[3:]).max()) for x in delta)
-        n = max(2, int(np.ceil(travel / STEP)))
-        s = np.linspace(0., 1., n + 1)[:, None]
-        out = np.empty((n + 1, 2, 6))
-        for i, tag in enumerate("ab"):
-            q, margin = kin.inverse(w.arms[tag], np.asarray(poses0[i], float) + s * delta[i], (base, 0., 0.),
-                                    branches[i])
-            if margin.min() < REACH:
-                return None, ("reach", tag)
-            out[:, i] = q
-        return self.joined(out)
+        for fine in FINER:
+            n = max(2, int(np.ceil(travel / STEP))) * fine
+            s = np.linspace(0., 1., n + 1)[:, None]
+            out = np.empty((n + 1, 2, 6))
+            for i, tag in enumerate("ab"):
+                q, margin = kin.inverse(w.arms[tag], np.asarray(poses0[i], float) + s * delta[i], (base, 0., 0.),
+                                        branches[i])
+                if margin.min() < REACH:
+                    return None, ("reach", tag)
+                out[:, i] = q
+            frames, why = self.joined(out)
+            if frames is not None:
+                break
+        return frames, why
 
     def rigid(self, rels, art0, art1, branches, base):
         """Joint frames of both hands keeping their holds while the article moves from art0 to art1."""
         w = self.w
         delta = np.asarray(art1, float) - np.asarray(art0, float)
         travel = max(np.linalg.norm(delta[:3]), .30 * abs(delta[3]))
-        n = max(2, int(np.ceil(travel / STEP)))
-        out = np.empty((n + 1, 2, 6))
-        for j, s in enumerate(np.linspace(0., 1., n + 1)):
-            art = art0 + s * delta
-            for i, tag in enumerate("ab"):
-                q, margin = kin.inverse(w.arms[tag], placed(rels[i], art), (base, 0., 0.), branches[i])
-                if margin < REACH:
-                    return None, ("reach", tag)
-                out[j, i] = q
-        return self.joined(out)
+        for fine in FINER:
+            n = max(2, int(np.ceil(travel / STEP))) * fine
+            out = np.empty((n + 1, 2, 6))
+            for j, s in enumerate(np.linspace(0., 1., n + 1)):
+                art = art0 + s * delta
+                for i, tag in enumerate("ab"):
+                    q, margin = kin.inverse(w.arms[tag], placed(rels[i], art), (base, 0., 0.), branches[i])
+                    if margin < REACH:
+                        return None, ("reach", tag)
+                    out[j, i] = q
+            frames, why = self.joined(out)
+            if frames is not None:
+                break
+        return frames, why
 
     @staticmethod
     def joined(q):
+        """Frames without a jump between neighbours, or (None, reason).
+
+        Within 10 mm of full reach the elbow turns 0.1 rad for 6 mm of hand travel: steep but
+        continuous. The callers therefore repeat the test on a path sampled ``FINER`` times
+        as densely before they call a step a jump of the inverse kinematics; the dense frames
+        are then the ones swept for clearance.
+        """
         step = np.abs(np.diff(q, axis=0) * WEIGHT).max() if len(q) > 1 else 0.
         if step > 4. * STEP + .02:
             return None, ("branch", "jump")
@@ -922,11 +972,15 @@ class Bimanual:
             path = p.connect(free, stow, goal, tags="ab", budget=250, need=need)
             if path is not None:
                 return path
-            # One arm at a time, either order.
+            # One arm at a time, either order. Pairs of holds share hands: the search for one
+            # arm alone is kept, so a hand that cannot get in is not searched for again.
             for first in (0, 1):
                 half = stow.copy()
                 half[first] = goal[first]
-                one = p.connect(free, stow, half, tags="ab"[first], budget=self.budget, need=need)
+                key = (round(free.base, 5), first, need, tuple(np.round(goal[first], 5)))
+                if key not in self.alone:
+                    self.alone[key] = p.connect(free, stow, half, tags="ab"[first], budget=self.budget, need=need)
+                one = self.alone[key]
                 if one is None:
                     continue
                 two = p.connect(free, half, goal, tags="ab"[1 - first], budget=self.budget, need=need)
@@ -985,11 +1039,11 @@ class Bimanual:
         # Both hands hold the article: score the action as the two-hand carry it is.
         prog.scene = dict(room, strategy="normal")
         prog.gap = self.gap
-        prog.effort = self.force
+        prog.effort = force = self.effort(z["label"])
         prog.screen = clearance
         br = z["branches"]
         prog.notes = dict(holds=z["label"], branches=list(br), shift_mm=1000. * z["shift"], route=z["route"],
-                          clearance_mm=1000. * clearance, force=self.force)
+                          clearance_mm=1000. * clearance, force=force)
         prog.add("Stand by", .4)
         prog.add("Approach", 1.98, base=room["drive"])
         prog.add("Park", .60)

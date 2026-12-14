@@ -12,10 +12,11 @@ Numbers here are summaries; the protocols and full tables are in
 - **Best design so far:** the unchanged checkpoint machine (`outboard155`)
   driven by the Fable collision-aware planner (`fable/`). Hardware variants
   (flat forearm, slim hand) are model edits under study; none is adopted.
-- **Matched G7 regression, twelve of fifteen tasks, E:** familiar rooms
-  600/600 (checkpoint 593), changed rooms 449/600 (checkpoint 165), no
-  request lost. M is the same within one request. The remaining three tasks
-  are running. Tables in `FABLE_COMPARISON.md`.
+- **Matched G7 regression, all fifteen tasks, E:** 1,348/1,500 against the
+  checkpoint's 869; familiar rooms 749/750 (681), changed rooms 599/750
+  (188); 480 gains, 1 loss. M: 1,346 against 872. Each task family from its
+  own frozen source; a single-source repeat is pending. Tables in
+  `FABLE_COMPARISON.md`.
 - **Evidence level:** simulation only, known scene geometry (M and E). The
   first autonomy (A) batches are running; no physical (P) result exists.
 - **All G7 numbers are development results.** The fresh held-out generator
@@ -27,6 +28,28 @@ Numbers here are summaries; the protocols and full tables are in
   yet in the design.
 
 ## Log
+
+### 2026-12-14 (early) · All fifteen G7 tasks; variant defect; shared carriage
+
+- **Hand-to-hand transfer** (fxhandoff03): 100/100 in M and E against 50/100.
+  **Scrubber and palm brush** (fxwipe03): scrubber 100/100 per mode against 0
+  (slow regulated strokes; a statement about the simulator's contact law),
+  palm brush 98–99/100 with the line's first three losses against the
+  checkpoint (familiar rooms, jaw audits).
+- **All fifteen tasks, unchanged machine and scorer:** E 1,348/1,500 against
+  869, changed rooms 599/750 against 188. Development data, four sources.
+- **Hardware variant defect found and fixed:** the slim hand never narrowed
+  its jaw carrier, because the inherited builder rewrites that part after the
+  XML is generated. Every earlier "slim" figure had a full-width carrier. The
+  builder now edits the compiled XML, `fable/tests/test_hardware.py` asserts
+  the compiled sizes, and the screens were restarted from one corrected
+  source.
+- **Shared lift carriage:** kinematic audit keeps 719 of 758 existing plans
+  (94.9 %) with the idle arm riding along in one of four fixed poses. The
+  planner now has a `tied` option; batch fxtied01 (nine tasks, E) is running.
+- **Footage:** thirteen continuous E recordings of changed-room and familiar
+  requests across seven task families under `.local/fable/clips/`.
+- First milestone pushed to `fable-development` (`253ba90`).
 
 ### 2026-12-13 (midnight) · First batch with no executed failure; two-arm carries; cost review
 
@@ -138,14 +161,14 @@ Numbers here are summaries; the protocols and full tables are in
 
 | Job | Purpose |
 |---|---|
-| fxhw-{flatslim,flatfore,slimhand,flatmixed}-01 | hardware screens, changed-room cells, source of fxdev06 |
-| shared-lift audit | kinematic lower bound for one carriage carrying both arms |
-| parallel engineers | hand-to-hand transfer; scrubber and palm brush; planning from one depth frame (A); cloth solver round 2 (GPU); retrieve, operate and return a stick vacuum and a flat mop |
+| fxhw-{flatslim,flatmixed,flatfore,slimhand}-02 | hardware screens, changed-room cells, corrected variants (the slim hand had kept its full-width carrier), one source |
+| fxtied01 | nine tasks in E with both lifts tied (shared-carriage hypothesis) |
+| parallel engineers | hand-to-hand transfer; scrubber and palm brush; planning from one depth frame (A); cloth solver round 2 (GPU); retrieve, operate and return a stick vacuum and a flat mop; monitored execution with recovery; dishwasher service without the door bracket |
 
 ## Next steps (in order)
 
-1. Finish the last three G7 tasks, integrate the skill modules on the shared
-   clearance query, and run one single-source 15-task batch in M and E.
+1. Integrate the skill modules on the shared clearance query and run one
+   single-source 15-task batch in M and E.
 2. Hardware study to its declared end: best variant in full dynamics for both
    controllers (controller-only, hardware-only, combined).
 3. Shared lift carriage: if the audit keeps at least 80 % of plans, plan with

@@ -185,7 +185,7 @@ Known gaps are listed in `FABLE_STATUS.md`.
 
 | Finding | Evidence | Consequence |
 |---|---|---|
-| The changed-room collapse is mostly motion generation, not hardware | same machine, same scorer, twelve tasks: changed rooms 449/600 against 165/600 in E with no request lost (fxdev06, fxbimanual03, development data) | hardware changes are judged only after planning |
+| The changed-room collapse is mostly motion generation, not hardware | same machine, same scorer, all fifteen tasks: changed rooms 599/750 against 188/750 in E, no changed-room request lost (development data, `FABLE_COMPARISON.md` section 2) | hardware changes are judged only after planning |
 | Parking before posing wastes the one long axis the machine has | all high-shelf refusals in familiar rooms removed by drive-in transit | base motion belongs inside manipulation plans |
 | One grasp per article | side, inclined and offset pinches solve canister and wall-unit cases | grasp families |
 | No alternative when the scripted path is predicted to clash | 924 of the 3,000 frozen baseline attempts end at the stage "predicted" (not credited) | search over grasps, branches, transits and carries; refuse only when all fail, and count refusals as failures |
@@ -213,8 +213,8 @@ are executed in the unchanged dynamics and scored by the unchanged gates.
 |---|---|---|
 | Drawer and cupboard (`fable/skills_furniture.py`) | the handle bar is pinched from several approach directions and hand headings; the pull follows the joint of the furniture model (line or arc) with the base as an extra axis; candidates ranked by a cost that keeps the wrist inside its torque and the machine inside its tip margin | 100/100 changed-room requests per mode (checkpoint 84/100) |
 | Two-arm carries: bowl, plate, bin (`fable/skills_bimanual.py`) | both hands pinch a wall of the article and carry it as one rigid body; hold pairs are enumerated (opposed walls, or two holds 125–150° apart on the near half of the rim; hand down the wall or level along the rim); both arms are solved from the article pose every 6 mm of the carry; dishes are set down on the two wrist force readings | 139–140/150 changed-room requests (checkpoint 13/150) |
-| Hand-to-hand transfer (`fable/skills_handoff.py`) | in progress | batch running |
-| Scrubber and palm brush (`fable/skills_wipe.py`) | in progress | batch running |
+| Hand-to-hand transfer (`fable/skills_handoff.py`) | level side pinches on two faces of the carton, 116 mm apart in height and a quarter or half turn apart in heading; meeting point, headings and base stop chosen by clearance; the second hand's approach is validated while the first holds; in narrow aisles the base stands back so both arms work stretched | 50/50 changed-room requests per mode (checkpoint 12/50) |
+| Scrubber and palm brush (`fable/skills_wipe.py`) | pinch chosen so that it closes along the stroke (carries the bristle drag by pad pressure); press regulated on the wrist force reading; scrubber strokes slow enough to stay in continuous contact; low pull-back before the rise under wall units | 100/100 changed-room requests per mode (checkpoint 10–11/100); the scrubber result is about the simulator's contact law |
 
 ## 6. Decision log
 

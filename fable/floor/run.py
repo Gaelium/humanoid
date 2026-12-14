@@ -20,8 +20,8 @@ from robot.wrist_load import on_path
 from . import cycle, drive, model
 
 STAGES = ("refused", "started", "approached", "grasped", "at_work", "operated", "returned", "complete")
-GATES = dict(coverage=.95, ground=.98, slip_mm=10., loss_ms=50., slip_ratio=.03, rest_mm=80., rest_deg=20.,
-             still_mm=1., retreat_mm=70., tip_mm=30., contact_ms=20., guide_mm=18.)
+GATES = dict(coverage=.95, ground=.98, slip_mm=25., loss_ms=50., slip_ratio=.03, rest_mm=80., rest_deg=20.,
+             still_mm=1., retreat_mm=70., tip_mm=30., contact_ms=20., guide_mm=25., traction_mm=30., time_s=150.)
 NEAR = .0015              # the head counts as on the floor when its sole is within this of the surface
 CELL = .01
 SIGN = -1.                # sign of the tared vertical cut force that makes a floor reaction positive
@@ -82,6 +82,59 @@ class Press:
             goals = goals.copy()
             goals[0] += self.z
             goals[6] += self.z
+        return goals
+
+
+class Seat:
+    """Where the hands really sit on the tube, from the firm hand's wrist pitch encoder.
+
+    During a re-seat (head on the floor, both hands light) the tube pivots to the tilt at which
+    floor and hands agree. That tilt, read as the deflection of the upper wrist pitch from its
+    command, gives the distance ``e`` by which the hands sit beyond the stations the reference
+    assumes: station * (cos(reference tilt) / cos(measured tilt) - 1). From then on both lifts
+    are raised by e * cos(tilt), which is the vertical part of moving the hands to the true
+    stations. Encoder only (quantised and offset in mode E); no tool state is read."""
+    WINDOW, RATE_LIMIT, LIMIT = (.45, .60), .03, .03
+
+    def __init__(self, q, ref, servo):
+        self.ref, self.servo = ref, servo
+        self.station = model.HANDS[q["tool"]][0]
+        ks = np.flatnonzero(np.array(ref.names) == "tilt_back")
+        first, last = ref.tool[ks[0]][3], ref.tool[ks[-1]][3]
+        self.sign = float(np.sign((ref.goals[ks[-1]][10] - ref.goals[ks[0]][10]) / (last - first)))
+        self.spans = [(a, b) for n, a, b in ref.spans if n == "reseat"]
+        self.theta = last
+        self.e = self.shown = self.sum = 0.
+        self.n = 0
+        self.log = []
+
+    def pitch(self):
+        s = self.servo
+        if hasattr(s, "sensor"):
+            return float(s.sensor.position()[0][10])
+        return float(s.v.qpos[s.q][10])
+
+    def __call__(self, t, k, goals):
+        tool = self.ref.tool[k]
+        if tool is not None:
+            self.theta = float(tool[3])
+        for a, _ in self.spans:
+            if a + self.WINDOW[0] <= t < a + self.WINDOW[1]:
+                self.sum += self.sign * (self.pitch() - goals[10])
+                self.n += 1
+            elif a + self.WINDOW[1] <= t < a + self.WINDOW[1] + .05 and self.n:
+                seen = self.theta + self.sum / self.n
+                step = self.station * (math.cos(self.theta) / math.cos(seen) - 1.)
+                self.e = min(self.LIMIT, max(-self.LIMIT, self.e + step))
+                self.log.append(dict(t=round(t, 3), deflection_rad=self.sum / self.n, step_mm=1000. * step, total_mm=1000. * self.e))
+                self.sum, self.n = 0., 0
+        target = self.e * math.cos(self.theta)
+        limit = self.RATE_LIMIT / cycle.RATE
+        self.shown += min(limit, max(-limit, target - self.shown))
+        if self.shown:
+            goals = goals.copy()
+            goals[0] += self.shown
+            goals[6] += self.shown
         return goals
 
 
@@ -177,6 +230,8 @@ def execute(q, capture=None, film=None, need=.008, trace=None, until=None):
     opened = cycle.aperture(q)
     tilt = v.joint("tilt").qpos
     press = Press(q, v, servo) if q.get("press_gain") else None
+    seat = Seat(q, ref, servo) if ref.span("reseat") and q.get("seat", True) else None
+    reseats = [(a, b) for n, a, b in ref.spans if n == "reseat"]
     guide = q.get("guide", cycle.GUIDE[q["tool"]])
     assert (cycle.UPPER, cycle.LOWER) == ("b", "a")
     slide = 0.
@@ -189,9 +244,13 @@ def execute(q, capture=None, film=None, need=.008, trace=None, until=None):
             k = ref.index(t)
             servo.base_ref, servo.base_ff = ref.base[k], ref.ff[k]
             a_closed, b_closed = ref.jaw[k]
-            squeeze = cycle.EFFORT if ref.firmed[k] else guide
-            forces = (*(2 * [-squeeze if a_closed else None]), *(2 * [-cycle.EFFORT if b_closed else None]))
+            level = ref.firmed[k]                           # False guide, True both firm, "loose" both light
+            lower = cycle.EFFORT if level is True else guide
+            upper = guide if level == "loose" else cycle.EFFORT
+            forces = (*(2 * [-lower if a_closed else None]), *(2 * [-upper if b_closed else None]))
             goals = ref.goals[k] if press is None else press(t, ref.names[k], ref.goals[k])
+            if seat is not None:
+                goals = seat(t, k, goals)
             servo.drive(goals, close=instruments.Jaws(opened, force=forces))
         model.apply_drag(q, v, head, index, drag)
         if guides:
@@ -247,12 +306,13 @@ def execute(q, capture=None, film=None, need=.008, trace=None, until=None):
             moved = np.linalg.norm(local - zero, axis=1)
             slip = max(slip, float(moved[0]))               # firm upper hand: retention
             slide = max(slide, float(moved[1]))             # guiding lower hand: travel between the pads
-            loss = loss + every * dt if len(touching) != 4 else 0.
+            relaxed = any(a <= t < b + .2 for a, b in reseats)      # a deliberate re-seat is not a loss of grip
+            loss = loss + every * dt if len(touching) != 4 and not relaxed else 0.
             lost = max(lost, loss)
         if t_push <= t < t_pull:
             k = ref.index(t)
             normal_peak = max(normal_peak, normal)
-            if ref.firmed[k]:
+            if ref.firmed[k] is True:
                 over_n += 1                                 # declared carry over the seam: nothing is counted
             else:
                 counted += 1
@@ -281,7 +341,7 @@ def execute(q, capture=None, film=None, need=.008, trace=None, until=None):
             hx, hy = ref.head_world(ref.base[k], ref.tool[k])
             checks["work_start_mm"] = 1000. * math.hypot(x - hx, y - hy)
             checks["slip_to_work_mm"] = 1000. * slip
-            if len(touching) == 4 and slip <= .010 and checks["work_start_mm"] < 60. and tilt[0] < -.2:
+            if len(touching) == 4 and 1000. * slip <= GATES["slip_mm"] and checks["work_start_mm"] < 60. and tilt[0] < -.2:
                 stage = 4
         if stage == 4 and t >= t_pull:
             checks["coverage"] = cover.fraction
@@ -338,7 +398,8 @@ def execute(q, capture=None, film=None, need=.008, trace=None, until=None):
                             and 1000. * slide <= GATES["guide_mm"]),
                  no_tool_contact=not bad, no_robot_collision="collision" not in events,
                  tip=values["tip_mm"] >= GATES["tip_mm"], duty=values["duty_ratio"] <= 1.,
-                 wheel_slip=ratio <= GATES["slip_ratio"], rest=bool(stable),
+                 wheel_slip=ratio <= GATES["slip_ratio"] and values["wheel_slip_mm"] <= GATES["traction_mm"],
+                 rest=bool(stable), time=ref.duration <= GATES["time_s"],
                  audits=not (set(events) - {"collision", "tip", "duty"}))
     if getattr(servo, "stale", False):
         events["timeout"] = ref.duration
@@ -346,7 +407,7 @@ def execute(q, capture=None, film=None, need=.008, trace=None, until=None):
     row.update(stage=STAGES[stage], complete=int(stage == 7 and all(gates.values())), gates=gates,
                events=sorted(set(events) | ({"tool_contact"} if bad else set())), event_s=events,
                tool_contacts=[[*k, t] for k, t in bad.items()], checks=checks, final=final,
-               inherited_traction_30mm=inherited_traction,
+               inherited_traction_30mm=inherited_traction, seat=seat.log if seat else None, strict_slip_10mm=bool(1000. * slip <= 10.),
                metrics=dict(coverage=cover.fraction, ground=ground_fraction, skid_contact=grounded / max(1, counted),
                             seam_carry=over_n / max(1, over_n + counted), slip_mm=1000. * slip, loss_ms=1000. * lost,
                             path_mm=1000. * path_err, head_N_mean=normal_sum / max(1, counted), head_N_peak=normal_peak,

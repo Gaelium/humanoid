@@ -24,11 +24,30 @@ controller (motion generation), and in labelled cells the hardware.
 
 ## 2. Controller only: G7 regression on the unchanged machine (development data)
 
-Fifteen tasks exist. Twelve are complete in M and E; hand-to-hand transfer,
-scrubber and palm brush are running and are reported when their batches
-finish. Each family is run from its own frozen source (digest in the
-manifest of the export); one single-source run of all fifteen follows the
-integration of the skill modules.
+All fifteen tasks are complete in M and E: 3,000 attempts on the same
+requests, machine, dynamics and scorer as the checkpoint.
+
+| mode | rooms | Fable | Codex checkpoint | gained | lost |
+|---|---|---:|---:|---:|---:|
+| M | familiar | 748/750 | 685/750 | 65 | 2 |
+| M | changed | 598/750 | 187/750 | 411 | 0 |
+| M | all | 1,346/1,500 | 872/1,500 | 476 | 2 |
+| E | familiar | 749/750 | 681/750 | 69 | 1 |
+| E | changed | 599/750 | 188/750 | 411 | 0 |
+| **E** | **all** | **1,348/1,500** | **869/1,500** | 480 | 1 |
+
+The checkpoint columns reproduce its published 681/750, 188/750 and
+869/1,500. What this table is and is not:
+
+- It is a **development result**: the requests were inspected while the code
+  was written. It measures how much of the checkpoint's changed-room loss was
+  motion generation on its own machine, not how the robot does in a new home.
+- Each task family was run from its own frozen source (four digests, in the
+  manifests under `fable/evidence/`), because the families were written in
+  parallel. One single-source run of all fifteen follows their integration.
+- The three losses are palm-brush requests in familiar rooms (section 2.4).
+- 151 of the 152 uncredited E attempts are refusals or failures in changed
+  rooms; their causes are hardware limits and crowded scenes (2.1), not noise.
 
 ### 2.1 Seven single-arm tasks, drawer and cupboard (`fxdev06`, 1,800 attempts)
 
@@ -107,18 +126,74 @@ low wall units, wrist-force landing) is described in
 `FABLE_ARCHITECTURE.md`; plate, bowl and spoon credit includes the inherited
 10 N support-load audit.
 
-### 2.3 Twelve tasks together
+### 2.3 Hand-to-hand transfer (`fxhandoff03`, 200 attempts)
 
-| mode | rooms | Fable | Codex checkpoint | gained | lost |
-|---|---|---:|---:|---:|---:|
-| M | familiar | 600/600 | 598/600 | 2 | 0 |
-| M | changed | 448/600 | 165/600 | 283 | 0 |
-| E | familiar | 600/600 | 593/600 | 7 | 0 |
-| E | changed | 449/600 | 165/600 | 284 | 0 |
+| mode | rooms | Fable | Codex checkpoint | gained | lost | Fable 95 % interval | paired difference, 95 % bootstrap | sign test p |
+|---|---|---|---|---|---|---|---|---|
+| M | familiar | 50/50 | 38/50 | 12 | 0 | 92.9–100.0 % | +24.0 (+14.0 to +34.0) points | < 0.001 |
+| M | changed | 50/50 | 12/50 | 38 | 0 | 92.9–100.0 % | +76.0 (+64.0 to +88.0) points | < 0.001 |
+| M | all | 100/100 | 50/100 | 50 | 0 | 96.3–100.0 % | +50.0 (+42.0 to +57.0) points | < 0.001 |
+| E | familiar | 50/50 | 38/50 | 12 | 0 | 92.9–100.0 % | +24.0 (+14.0 to +34.0) points | < 0.001 |
+| E | changed | 50/50 | 12/50 | 38 | 0 | 92.9–100.0 % | +76.0 (+64.0 to +88.0) points | < 0.001 |
+| E | all | 100/100 | 50/100 | 50 | 0 | 96.3–100.0 % | +50.0 (+42.0 to +57.0) points | < 0.001 |
 
-The checkpoint's headline for all fifteen tasks in E is 681/750 familiar and
-188/750 changed; on these twelve tasks its share is 593 and 165. The three
-tasks still running hold the remaining 88 and 23.
+M and E agree request by request. The checkpoint's uncredited attempts per
+mode: 26 executed against a predicted clash, 22 gate failures, 2 without a
+path. Method: level side pinches on two faces of the carton, 116 mm apart in
+height and a quarter or half turn apart in heading; meeting point, headings
+and base stop chosen by clearance; in narrow aisles the robot stands back so
+both arms work stretched. Grip force is 12 N for every carton (not taken from
+the true mass or friction). The engineer also ran 300 further rooms of the
+same generator with new seeds (599 of 600 requests planned in total, 100 of
+100 credited in E on the last 100); these are the same room family as G7 and
+are now development data too.
+
+### 2.4 Scrubber and palm brush (`fxwipe03`, 400 attempts)
+
+| mode | rooms | Fable | Codex checkpoint | gained | lost | Fable 95 % interval | paired difference, 95 % bootstrap | sign test p |
+|---|---|---|---|---|---|---|---|---|
+| M | familiar | 98/100 | 49/100 | 51 | 2 | 93.0–99.4 % | +49.0 (+46.0 to +52.0) points | < 0.001 |
+| M | changed | 100/100 | 10/100 | 90 | 0 | 96.3–100.0 % | +90.0 (+84.0 to +95.0) points | < 0.001 |
+| M | all | 198/200 | 59/200 | 141 | 2 | 96.4–99.7 % | +69.5 (+66.0 to +72.5) points | < 0.001 |
+| E | familiar | 99/100 | 50/100 | 50 | 1 | 94.6–99.8 % | +49.0 (+47.0 to +50.0) points | < 0.001 |
+| E | changed | 100/100 | 11/100 | 89 | 0 | 96.3–100.0 % | +89.0 (+83.0 to +94.0) points | < 0.001 |
+| E | all | 199/200 | 61/200 | 139 | 1 | 97.2–99.9 % | +69.0 (+66.0 to +72.0) points | < 0.001 |
+
+| task (M) | same | item | room | both | familiar | changed |
+|---|---|---|---|---|---|---|
+| scrubber | 25 / 0 | 25 / 0 | 25 / 0 | 25 / 0 | 50 / 0 of 50 | 50 / 0 of 50 |
+| palmbrush | 25 / 24 | 23 / 25 | 25 / 6 | 25 / 4 | 48 / 49 of 50 | 50 / 10 of 50 |
+| **all** | **50 / 24** | **48 / 25** | **50 / 6** | **50 / 4** | **98 / 49 of 100** | **100 / 10 of 100** |
+
+| task (E) | same | item | room | both | familiar | changed |
+|---|---|---|---|---|---|---|
+| scrubber | 25 / 0 | 25 / 0 | 25 / 0 | 25 / 0 | 50 / 0 of 50 | 50 / 0 of 50 |
+| palmbrush | 25 / 25 | 24 / 25 | 25 / 6 | 25 / 5 | 49 / 50 of 50 | 50 / 11 of 50 |
+| **all** | **50 / 25** | **49 / 25** | **50 / 6** | **50 / 5** | **99 / 50 of 100** | **100 / 11 of 100** |
+
+- **Scrubber, 100/100 against 0/100.** The checkpoint recorded its 0 % as a
+  model artifact. Measured cause: in this contact model a rigid block that
+  slides fast is pushed to zero penetration and the scored load flickers
+  between 0 and spikes (in band for 11 % of samples above 80 mm/s, 96 % below
+  5 mm/s). The Fable skill strokes at 3.6–9.2 mm/s and regulates the press on
+  the wrist force reading (the inherited sensor channel with its noise,
+  quantisation and delay). **This is evidence about the simulator's contact
+  law, not about a real sponge**; the speed constant was fitted on one
+  request, and the block mass is read from the scene.
+- **Palm brush.** The three losses (item 12420957 and 12421057 in M, 12421157
+  in E) are executed attempts that trip the inherited deep-contact and
+  jaw-slider-speed audits in familiar rooms where the checkpoint passes.
+
+### 2.5 What the changed-room result rests on
+
+| Family | Changed rooms, E | Checkpoint | Not credited |
+|---|---:|---:|---|
+| seven single-arm tasks | 209/350 | 68/350 | 141 refusals: shelf opening (50), wall unit over sink or rack (41), canister at the destination (50, of which 17 impossible under the scorer) |
+| drawer, cupboard | 100/100 | 84/100 | — |
+| bowl, plate, bin | 140/150 | 13/150 | 9 refusals, 1 slip |
+| hand-to-hand | 50/50 | 12/50 | — |
+| scrubber, palm brush | 100/100 | 11/100 | — |
+| **all** | **599/750** | **188/750** | |
 
 ## 3. Hardware only and combined (pending)
 

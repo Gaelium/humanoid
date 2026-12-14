@@ -29,8 +29,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 
 class FoldPath(unittest.TestCase):
     def test_slack_path_never_pulls_the_flap_taut(self):
-        for L, a in ((.5, .04), (.16, .02), (.5, .08)):
-            hf = foldpath.HalfFold(L, band=.01, kind="slack", a=a)
+        for L, a, kind in ((.5, .04, "slack"), (.16, .02, "slack"), (.5, .08, "slack"), (.5, .015, "jhang"),
+                           (.16, .01, "jhang")):
+            hf = foldpath.HalfFold(L, band=.01, kind=kind, a=a)
             u, p, slack = hf.profile(400)
             self.assertGreater(slack.min(), -1e-5)                 # chord from the fold line <= flap length (+ layer offset)
             self.assertGreater(slack.max(), .05 * hf.r)            # and real slack in the middle

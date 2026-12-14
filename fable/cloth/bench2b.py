@@ -228,7 +228,9 @@ def pads(pad="wide", pitch=.0025, dt=2e-3, fabric=material.COTTON, mu=.8, width=
             break
     # the last level that still held
     held = [l["frac"] for l in levels if not (l["speed"] > 2. * s.eps_v)]
-    N_slip = next((l["N"] for l in levels if l["frac"] == slip_at), float("nan"))
+    # normal force at the slipping level = the commanded limit (the force read after the strip
+    # has left the pads is zero and says nothing); at the last holding level = the measured force
+    N_slip = slip_at * Nc if slip_at is not None else float("nan")
     N_hold = min((l["N"] for l in levels if l["frac"] in held), default=float("nan"))
     thr = .5 * (N_slip + N_hold) if slip_at is not None and held else float("nan")
     return [dict(config="ipn", pad=pad, pad_face_mm=[fx * 1e3, fz * 1e3], pitch_mm=h * 1e3, dt=dt, mu_pad=mu,

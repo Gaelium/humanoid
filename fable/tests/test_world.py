@@ -142,5 +142,61 @@ class Band(unittest.TestCase):
         self.assertGreater(checked, 20)
 
 
+class Tied(unittest.TestCase):
+    """Shared lift carriage: a parked arm rides at the lift of the working arm."""
+
+    @classmethod
+    def setUpClass(cls):
+        from robot import home_domain as domain
+        from fable import g7
+        case = dict(next(c for c in g7.requests({"cup"}, {"same"}, [0])), mode="M")
+        cls.room = domain.conditions(case)
+        cls.free = world.World(world.settings(case, cls.room))
+        cls.tied = world.World(world.settings(dict(case, tied=True), cls.room))
+
+    def lifts(self, w):
+        return float(w.v.qpos[w.q["a"]][0]), float(w.v.qpos[w.q["b"]][0])
+
+    def test_default_machine_keeps_independent_lifts(self):
+        w = self.free
+        qa = w.stow["a"].copy()
+        qa[0] = .80
+        w.set(qa, None)
+        self.assertEqual(self.lifts(w), (.80, float(w.stow["b"][0])))
+
+    def test_parked_arm_follows_the_working_arm(self):
+        w = self.tied
+        qa = w.stow["a"].copy()
+        qa[0], qa[1] = .80, .9
+        w.set(qa, None)
+        self.assertEqual(self.lifts(w), (.80, .80))
+        w.set(qa, w.stow["b"])
+        self.assertEqual(self.lifts(w), (.80, .80))
+        # The counterweight of the follower moves with it.
+        self.assertAlmostEqual(float(w.v.qpos[w.weight_q["b"]]), w.weight_len - .80, places=12)
+        # Both parked, or both working: nothing is overridden.
+        w.set(None, None)
+        self.assertEqual(self.lifts(w), (float(w.stow["a"][0]), float(w.stow["b"][0])))
+        qb = w.stow["b"].copy()
+        qb[0], qb[1] = 1.0, -.9
+        w.set(qa, qb)
+        self.assertEqual(self.lifts(w), (.80, 1.0))
+
+    def test_program_commands_the_same_lift_to_both_drives(self):
+        from fable.program import Program
+        w = self.tied
+        stow = np.stack([w.stow["a"], w.stow["b"]])
+        for tied in (False, True):
+            c = dict(w.c, tied=tied)
+            prog = Program(c, w.arms, np.tile(w.b.d.velocity, (2, 1)), stow, primary="a")
+            goal = w.stow["a"].copy()
+            goal[0] = .85
+            prog.add("Reach", 1.2, joints={"a": goal})
+            prog.finish()
+            gap = max(abs(prog.at(t)[1][0, 0] - prog.at(t)[1][1, 0]) for t in np.linspace(0., prog.duration, 40))
+            self.assertAlmostEqual(gap, 0. if tied else w.stow["a"][0] - .85, places=9)
+            self.assertTrue(prog.check["feasible"])
+
+
 if __name__ == "__main__":
     unittest.main()

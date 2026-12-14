@@ -233,7 +233,8 @@ class PickPlace:
         self.w = World(self.c, margin)
         self.p = Planner(self.w, need=need, seed=seed)
         self.budget = budget
-        self.limit = checks
+        self.limit = self.checks = checks
+        self.idle = "stow"            # parked pose of the arm that is not working (shared-carriage study)
         self.log = Counter()
         self.witness = {s: Counter() for s in STAGES}
         self.fit = {}
@@ -404,7 +405,9 @@ class PickPlace:
         i = "ab".index(tag)
         base = d["drive"] + shift
         where = (base, 0., 0.)
-        other = w.stow["b" if tag == "a" else "a"]
+        idle = "b" if tag == "a" else "a"
+        w.rest[tag], w.rest[idle] = w.stow[tag], self.parked(idle)
+        other = w.rest[idle]
         lip = d["lip"] if d["item"] in ("sink", "rack") else 0.
         grip = g.tcp
         put = moved_grasp(grip, origin, goal, theta)
@@ -544,12 +547,49 @@ class PickPlace:
         return clearance, dict(tag=tag, branch=branch, shift=shift, grasp=g, pre=pre, grip=grip, legs=legs,
                                put=put, away=away, path=path, gap=gap, up=up, goal=goal, far=far, back=back)
 
+    def parked(self, tag):
+        """Pose of an arm that is not working: the inherited stow, or the same with the hand
+        level instead of down, which lets a shared carriage descend further over a worktop."""
+        q = self.w.stow[tag].copy()
+        if self.idle == "level":
+            q[4] = 0.
+        return q
+
+    def tuck_clear(self):
+        """The wrist move from stow to the level parked pose is clear where the robot starts."""
+        w, p = self.w, self.p
+        for tag in "ab":
+            i = "ab".index(tag)
+            for s in np.linspace(0., 1., 7)[1:]:
+                pair = np.stack([w.stow["a"], w.stow["b"]])
+                pair[i, 4] *= 1. - s
+                w.rest = {t: w.stow[t] for t in "ab"}
+                if not p.ok(Context(base=0.), pair, FLOOR):
+                    return False
+        return True
+
     def plan(self):
+        """Search with the idle arm in the inherited stow pose. On the shared-carriage hardware
+        hypothesis (``tied``) a second search parks the idle hand level when the first one
+        finds nothing with full clearance."""
+        self.idle = "stow"
+        prog = self.search()
+        if self.w.tied and (prog is None or prog.screen < self.p.need):
+            self.idle = "level"
+            if self.tuck_clear():
+                self.limit = self.p.calls + self.checks
+                other = self.search()
+                if other is not None and (prog is None or other.screen > prog.screen):
+                    prog = other
+        return prog
+
+    def search(self):
         d = self.room
         w, p = self.w, self.p
         origin = np.array([d["x"] + d["drive"], d["y"], d["z"]])
         goal0, theta = goal_pose(d)
         best = None
+        w.rest = {t: w.stow[t] for t in "ab"}
         stow = np.stack([w.stow["a"], w.stow["b"]])
         for shift in self.stops():
             if not p.ok(Context(base=d["drive"] + shift), stow, FLOOR):
@@ -593,6 +633,11 @@ class PickPlace:
                           lift_mm=1000. * z["up"], clearance_mm=1000. * clearance, drive_in_mm=1000. * back,
                           place_shift_mm=1000. * float(np.linalg.norm(z["goal"][:2] - goal_pose(d)[0][:2])))
         prog.add("Stand by", .4)
+        if self.idle != "stow":
+            idle = "b" if tag == "a" else "a"
+            prog.add("Tuck", .8, joints={idle: self.parked(idle)})
+            prog.rest["ab".index(idle)] = self.parked(idle)
+            prog.notes["idle"] = self.idle
         prog.add("Approach", 1.98, base=room["drive"] - back)
         if not back:
             prog.add("Park", .60)

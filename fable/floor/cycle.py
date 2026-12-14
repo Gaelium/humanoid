@@ -37,11 +37,25 @@ EFFORT = 30.              # jaw force of the firm (upper) hand (series drive rat
 # hand against the wrist pitch servo (about 0.26 N/mm at the head) instead of being clamped by
 # two stiff lifts (about 46 N/mm), so the head rests on the floor by its own weight.
 GUIDE = {"stick": 6., "swiffer": 4.}
-HOP = .025                # (development option "hop") the mop head raised once so its swivel recentres
-# Transport: the tool is carried with its head CARRY above the floor and both hands firm. Dragging
-# the head through the in-place turns scrubbed it sideways, loaded it to 126 N and pushed the tube
-# 11 mm through the firm hand before work began (development run stick_M_6).
-CARRY = .012
+# Transport. Stick: carried with its head CARRY above the floor and both hands firm; dragging the
+# head through the in-place turns scrubbed it sideways, loaded it to 126 N and pushed the tube
+# 11 mm through the firm hand before work began (development run stick_M_6). Mop (CARRY 0): the
+# head trails on the floor in the guiding grip; its nearly free, damped swivel lags every turn
+# (1.2 rad when carried in the air, development run swiffer_M_7), so the head is raised HOP for a
+# second before the first stroke and before it is leaned back, which lets the swivel recentre.
+CARRY = {"stick": .012, "swiffer": 0.}
+HOP = .025
+# After a carry the tube has crept a few millimetres through the firm hands (it hangs in them by
+# friction), so the hands sit lower on the tube than the reference assumes and the stiff lifts
+# would press the head into the floor (88 N and a wrist-voltage event while leaning it back,
+# development run stick_M_7). With the head set down, both hands relax to the guiding force for
+# RESEAT seconds: the tube slides to where floor and hands agree, as a person lets a broom settle.
+RESEAT = 1.5
+# Leaning the tool back upright shortens the vertical reach of a tube that crept by e through the
+# hands by e * (1 - cos(operate)): 3 mm for 18 mm. The stick is leaned back with the hands rising
+# RELIEF so the stiff lifts do not press it into the floor (84 N in development run stick_M_10);
+# a tube that did not creep is let go at most RELIEF above the floor.
+RELIEF = {"stick": .003, "swiffer": 0.}
 # A strut cannot push a rigid skid up a square edge (the push itself loads the skid), so on the way
 # onto the rug the head is carried over the seam: both hands firm, head CLEAR above the rug from
 # BEFORE ahead of the front skids to AFTER behind the rear skids. The way back is a step down.
@@ -120,6 +134,7 @@ class Reference:
     reaches: list = field(default_factory=list)
     firmed: list = field(default_factory=list)         # per tick: the guiding hand squeezes firmly
     carried: bool = False                              # segments appended now are transport (both hands firm)
+    loose: bool = False                                # segments appended now re-seat the tube (both hands light)
 
     # --- construction ----------------------------------------------------------------
     def start(self, pose, joints):
@@ -199,7 +214,8 @@ class Reference:
                     g = self.solve(cur, pose, last)
                 else:
                     g, cur = self.joints, (None if p0 is None else p0.copy())
-                firms.append((bool(getattr(self, "firm", False)) and cur is not None) or self.carried)
+                firms.append("loose" if self.loose else
+                             (bool(getattr(self, "firm", False)) and cur is not None) or self.carried)
                 self.firm = False
                 rows.append(g)
                 bases.append(pose)
@@ -292,8 +308,8 @@ def plan(q, rest, b, m):
     first = np.array([x0 + half - OVERRUN - (WORK_X - AXLE), q["patch_y"], 0.])
     drop = model.DOWN[tool]                      # inherited downward bias (now against the soft pitch axis)
     regulate = bool(q.get("press_gain"))        # optional wrist-force regulator of run.Press (off by default)
-    hop = bool(q.get("hop"))
-    up = -q.get("carry", CARRY)
+    up = -q.get("carry", CARRY[tool])
+    hop = bool(q.get("hop", not up))
     ref.marks.update(park=park, work=work, first=first, stroke=stroke, lean=lean, pivot=pivot[:2].copy(), heading=heading)
 
     ref.seg("settle", .5)
@@ -319,12 +335,18 @@ def plan(q, rest, b, m):
     ref.seg("leave_wall", 1., line=-BACK, hold=True)
     t1, d, t2 = tdt(ref.pose, first)
     lane = lanes(q)
-    ref.carried = True
-    ref.seg("pick_up", .8, tool=(WORK_X, 0., 0., operate, 0., up))
-    ref.seg("carry_turn", 1., turn=t1, hold=True).seg("carry_drive", 1., line=d, hold=True)
-    ref.seg("carry_face", 1., turn=t2, tool=(WORK_X, lane[0], 0., operate, 0., up))
-    ref.seg("set_down", .8, tool=(WORK_X, lane[0], 0., operate, 0., drop), seam=True)
-    ref.carried = False
+    if up:
+        ref.carried = True
+        ref.seg("pick_up", .8, tool=(WORK_X, 0., 0., operate, 0., up))
+        ref.seg("carry_turn", 1., turn=t1, hold=True).seg("carry_drive", 1., line=d, hold=True)
+        ref.seg("carry_face", 1., turn=t2, tool=(WORK_X, lane[0], 0., operate, 0., up))
+        ref.seg("set_down", .8, tool=(WORK_X, lane[0], 0., operate, 0., drop), seam=True)
+        ref.carried, ref.loose = False, True
+        ref.seg("reseat", RESEAT, hold=True, seam=True)
+        ref.loose = False
+    else:
+        ref.seg("carry_turn", 1., turn=t1, hold=True).seg("carry_drive", 1., line=d, hold=True, seam=True)
+        ref.seg("carry_face", 1., turn=t2, tool=(WORK_X, lane[0], 0., operate, 0., drop), seam=True)
     if hop:
         ref.seg("hop_up", .8, tool=(WORK_X, lane[0], 0., operate, 0., -HOP), seam=True)
         ref.seg("hop", 1., hold=True, seam=True)
@@ -335,16 +357,29 @@ def plan(q, rest, b, m):
         ref.seg("pull", 1., line=-stroke, hold=True, seam=True)
         ref.seg("shift", 1.5, tool=(WORK_X, nxt, 0., operate, 0., drop), seam=True)
     t1, d, t2 = tdt(ref.pose, clear)
-    ref.carried = True
-    ref.seg("pick_up", .8, tool=(WORK_X, 0., 0., operate, 0., up))
-    ref.seg("return_turn", 1., turn=t1, hold=True).seg("return_drive", 1., line=d, hold=True)
-    ref.seg("return_face", 1., turn=t2, hold=True)
-    ref.seg("to_wall", 1., line=BACK, hold=True)
-    ref.seg("set_down", .8, tool=(WORK_X, 0., 0., operate, 0., drop))
-    ref.carried = False
-    ref.seg("tilt_up", 4.7, line=WORK_X - PARK_X, tool=(PARK_X, 0., 0., lean - RELEASE, 0., 0.))
+    if up:
+        ref.carried = True
+        ref.seg("pick_up", .8, tool=(WORK_X, 0., 0., operate, 0., up))
+        ref.seg("return_turn", 1., turn=t1, hold=True).seg("return_drive", 1., line=d, hold=True)
+        ref.seg("return_face", 1., turn=t2, hold=True)
+        ref.seg("to_wall", 1., line=BACK, hold=True)
+        ref.seg("set_down", .8, tool=(WORK_X, 0., 0., operate, 0., drop))
+        ref.carried, ref.loose = False, True
+        ref.seg("reseat", RESEAT, hold=True)
+        ref.loose = False
+    else:
+        ref.seg("return_turn", 1., turn=t1, hold=True, seam=True).seg("return_drive", 1., line=d, hold=True)
+        ref.seg("return_face", 1., turn=t2, hold=True)
+    if hop:
+        ref.seg("hop_up", .8, tool=(WORK_X, 0., 0., operate, 0., -HOP))
+        ref.seg("to_wall", 1., line=BACK, hold=True)
+        ref.seg("hop_down", .8, tool=(WORK_X, 0., 0., operate, 0., drop))
+    elif not up:
+        ref.seg("to_wall", 1., line=BACK, hold=True)
+    relief = -q.get("relief", RELIEF[tool])
+    ref.seg("tilt_up", 4.7, line=WORK_X - PARK_X, tool=(PARK_X, 0., 0., lean - RELEASE, 0., relief))
     ref.seg("release", .6, closed=(False, False), hold=True)
-    ref.seg("withdraw", 1.2, tool=(PARK_X, 0., 0., lean - RELEASE, APPROACH, 0.))
+    ref.seg("withdraw", 1.2, tool=(PARK_X, 0., 0., lean - RELEASE, APPROACH, relief))
     ref.seg("retreat", 1., line=-STANDOFF, hold=True)
     ref.seg("watch", 5.)
     ref.finish()

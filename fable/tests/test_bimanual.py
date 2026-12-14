@@ -150,19 +150,38 @@ class Skill(unittest.TestCase):
         walls = [g for g in range(w.m.ngeom) if w.names[g].startswith("wall")]
         centre = w.obj_home[:2]
         panels = np.array([np.degrees(np.arctan2(*(w.v.geom_xpos[g][:2] - centre)[::-1])) for g in walls])
-        for label, ha, hb, rank in pairs:
+        self.assertTrue(pairs[0][0].startswith("down"))
+        for n, (label, ha, hb, rank) in enumerate(pairs):
             for hold in (ha, hb):
                 azimuth = np.degrees(np.arctan2(hold.normal[1], hold.normal[0]))
-                # Hands down the wall on the middle of a panel, hands along the rim across a corner.
-                part = 0. if label.startswith("down") else .5
-                self.assertAlmostEqual(azimuth / step - part, round(azimuth / step - part), places=6, msg=label)
                 room = azimuth + np.degrees(skill.art0[3])
-                off = np.abs((panels - room + 180.) % 360. - 180.).min()
-                self.assertAlmostEqual(off, part * step, places=4, msg=label)
+                off = np.abs((panels - room + 180.) % 360. - 180.).min() / step
+                if label.startswith("down"):
+                    # Hands down the wall: the middle of a panel first, then corners and quarter points.
+                    self.assertAlmostEqual(4. * off, round(4. * off), places=4, msg=label)
+                    if n == 0:
+                        self.assertAlmostEqual(off, 0., places=4, msg=label)
+                else:
+                    # Hands along the rim: across the corner of two panels.
+                    self.assertAlmostEqual(off, .5, places=4, msg=label)
             apart = np.degrees(np.arccos(np.clip(ha.normal[:2] @ hb.normal[:2] / np.linalg.norm(ha.normal[:2])
                                                  / np.linalg.norm(hb.normal[:2]), -1., 1.)))
             self.assertGreaterEqual(apart, 125. - 1e-6, label)
             self.assertEqual(rank % 2 == 1, "/" in label)
+            # Near-side pairs carry the moment of the dish: bounded, and held with more force as it grows.
+            self.assertEqual("/" in label, label in skill.moment)
+            force = skill.effort(label)
+            self.assertGreaterEqual(force, skill.force)
+            self.assertLessEqual(force, sb.FORCE_MOST)
+            if label in skill.moment:
+                self.assertLessEqual(skill.moment[label], sb.MOMENT)
+                mass, radius = skill.room["dims"][3], .5 * skill.room["dims"][0]
+                self.assertAlmostEqual(skill.moment[label], 9.81 * mass * radius * np.cos(np.radians(.5 * apart)), places=6)
+            if not label.startswith("down"):
+                self.assertEqual(force, skill.force)
+        near = [skill.moment[z[0]] for z in pairs if z[3] == 1]
+        self.assertEqual(near, sorted(near))
+        self.assertEqual([z[3] for z in pairs], sorted(z[3] for z in pairs))
 
     def test_exact_box_distance_on_the_planning_copy(self):
         skill = sb.make(*self.cases["plate"])

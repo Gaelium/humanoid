@@ -117,6 +117,42 @@ class Planning(unittest.TestCase):
         self.assertGreaterEqual(ref.span("watch")[1] - ref.span("watch")[0], 5.)
         self.assertLessEqual(ref.check["speed_ratio"], 1.001)
 
+    def test_seam_is_crossed_in_the_air_on_the_way_up_only(self):
+        ref, q = self.ref, self.q
+        hx = model.shape(q)["hx"]
+        ref.seam = "over"
+        lift, firm = ref.seam_lift(q["seam_x"])
+        self.assertAlmostEqual(lift, q["rise"] + cycle.CLEAR, places=6)       # clear of the rug above the edge
+        self.assertTrue(firm)
+        self.assertEqual(ref.seam_lift(q["seam_x"] - hx - cycle.BEFORE - cycle.RAMP - .06), (0., False))
+        far, firm = ref.seam_lift(q["seam_x"] + hx + cycle.AFTER + cycle.RAMP + .01)
+        self.assertAlmostEqual(far, q["rise"], places=6)                      # back on the rug
+        self.assertFalse(firm)
+        ref.seam = True
+        self.assertEqual(ref.seam_lift(q["seam_x"]), (.5 * q["rise"], False))  # inherited profile on the way down
+
+    def test_both_hands_firm_only_in_transport_and_over_the_seam(self):
+        ref = self.ref
+        self.assertEqual(len(ref.firmed), len(ref.goals))
+        level = lambda name: {f for f, n in zip(ref.firmed, ref.names) if n == name}
+        self.assertEqual(level("carry_turn"), {True})                        # the stick is carried
+        self.assertEqual(level("pull"), {False})
+        self.assertEqual(level("tilt_back"), {False})
+        self.assertEqual(level("push"), {True, False})                       # firm only across the seam
+        self.assertEqual(level("reseat"), {"loose"})                         # both hands light to re-seat
+
+    def test_mop_trails_on_the_floor_and_hops(self):
+        q = model.request(tool="swiffer", rise=.002)
+        rest = model.passive(q, 4.)
+        c, b, m, v, _ = model.build(q, rest)
+        ref = cycle.plan(q, rest, b, m)
+        names = [n for n, _, _ in ref.spans]
+        self.assertEqual(names.count("hop_up"), 2)
+        self.assertNotIn("pick_up", names)
+        self.assertEqual({f for f, n in zip(ref.firmed, ref.names) if n == "carry_turn"}, {False})
+        self.assertNotIn("reseat", names)
+        self.assertTrue(ref.check["feasible"])
+
     def test_base_reference_is_turns_and_lines(self):
         base = self.ref.base
         step = np.diff(base[:, :2], axis=0)
@@ -183,6 +219,23 @@ class Base(unittest.TestCase):
         self.assertTrue(issubclass(drive.FloorInstrumented, drive.FloorServo))
         from robot.instruments import Instrumented
         self.assertEqual(drive.FloorInstrumented.__mro__[1], Instrumented)
+
+
+class Drag(unittest.TestCase):
+    def test_running_resistance_stops_when_the_head_leaves_the_floor(self):
+        from types import SimpleNamespace
+        q = model.request(tool="swiffer")
+        v = SimpleNamespace(qvel=np.array([.2, 0., 0., 0., 0., 0.]))
+        drag = np.zeros(6)
+        head = SimpleNamespace(xpos=np.array([1., 0., model.NECK]))
+        model.apply_drag(q, v, head, 0, drag)
+        self.assertLess(drag[0], -.5 * q["resistance"] * .72)               # opposes the motion on the floor
+        head.xpos[2] = model.NECK + .004
+        model.apply_drag(q, v, head, 0, drag)
+        self.assertEqual(drag[0], 0.)                                       # carried: no load
+        head.xpos[:] = (q["seam_x"] + .2, 0., model.NECK + q["rise"] + .001)
+        model.apply_drag(q, v, head, 0, drag)
+        self.assertLess(drag[0], -.5 * q["resistance"])                     # on the rug: full load
 
 
 class Requests(unittest.TestCase):

@@ -12,6 +12,8 @@ Variants are design hypotheses for simulation. Nothing here has been built.
 """
 from xml.etree import ElementTree as ET
 
+import mujoco as mj
+
 from robot import home_room
 
 
@@ -56,8 +58,10 @@ def flat_forearm(doc, top=.106, thick=.024, half_width=.030):
         case.set("pos", _vec((-.010 - sx, 0., top + .017 - sz)))
 
 
-def slim_hand(doc, pad=.024, half_width=.066, tags="ab"):
-    """Pads 48 mm instead of 104 mm across, palm and carrier 132 mm instead of 164 mm wide."""
+def slim_hand(doc, pad=.024, half_width=.066, carrier=.068, tags="ab"):
+    """Pads 48 mm instead of 104 mm across, palm 132 mm instead of 160 mm wide, and the jaw
+    carrier 136 mm instead of 164 mm: the 104 mm stroke plus the two 16 mm pads, with no drive
+    overhang beside the jaws (the reference keeps 14 mm of rack and drum on each side)."""
     for tag in tags:
         for side in "lr":
             node = _geom(doc, tag + side + "pad")
@@ -75,7 +79,7 @@ def slim_hand(doc, pad=.024, half_width=.066, tags="ab"):
             if node is None:
                 continue
             sx, _, sz = map(float, node.get("size").split())
-            node.set("size", _vec((sx, half_width, sz)))
+            node.set("size", _vec((sx, half_width if part == "palm" else carrier, sz)))
 
 
 VARIANTS = {
@@ -97,8 +101,21 @@ def build(c, plan):
     if c.get("sponge_k"):
         d = dict(d, sponge_k=c["sponge_k"])
     b.bodies.extend((home_room.room(d), home_room.furnishing(d), home_room.article(d)))
-    doc = ET.fromstring(b.xml())
+    # The inherited ``create`` rewrites parts of the XML before it compiles (CAD guard volume
+    # of the jaw carrier, audited inertias, tolerances), so an edit of ``b.xml()`` can be
+    # overwritten: until 2026-12-14 the carrier of the slim hand silently kept its 164 mm.
+    # Edit the XML that is really compiled, then compile and initialise as the tail of
+    # ``robot.machine`` ``create`` does.
+    _, _, xml = b.create()
+    doc = ET.fromstring(xml)
     for edit in VARIANTS[name]:
         edit(doc)
-    m, v, xml = b.create(ET.tostring(doc, encoding="unicode"))
+    xml = ET.tostring(doc, encoding="unicode")
+    m = mj.MjModel.from_xml_string(xml)
+    v = mj.MjData(m)
+    for joint, q in b.start.items():
+        v.joint(joint).qpos[0] = q
+        if joint in b.names and not (b.wrist_clock and joint in b.wrist_tuning):
+            v.actuator(joint).ctrl[0] = q
+    mj.mj_forward(m, v)
     return b, m, v, xml, plan

@@ -33,7 +33,7 @@ def settings(case, room):
     z = domain.program(case, room)
     z.update(neutral=True, dt=case.get("dt", .00025), swing=True, design=case.get("design", "outboard155"),
              short_end="ab", low_return=True)
-    for key in ("load_audit", "camera_mount", "variant"):
+    for key in ("load_audit", "camera_mount", "variant", "tied"):
         if case.get(key):
             z[key] = case[key]
     return z
@@ -97,6 +97,10 @@ class World:
             self.obj_home = v.qpos[self.obj_q:self.obj_q + 7].copy()
         self.home = v.qpos.copy()
         self.stow = {t: v.qpos[self.q[t]].copy() for t in "ab"}
+        # Hardware hypothesis "shared lift carriage" (``tied``): see ``set``. ``rest`` is the
+        # pose of an arm that is not working; a skill may replace it by another parked pose.
+        self.tied = bool(c.get("tied"))
+        self.rest = {t: self.stow[t].copy() for t in "ab"}
         # Detection band on the planning copy only.
         m.geom_margin[:] = 0.
         m.geom_margin[self.robot] = margin
@@ -181,8 +185,17 @@ class World:
         i = self.base_q
         q[i:i + 3] = base[0], base[1], self.base_z
         q[i + 3:i + 7] = np.cos(.5 * base[2]), 0., 0., np.sin(.5 * base[2])
+        qa = self.rest["a"] if qa is None else qa
+        qb = self.rest["b"] if qb is None else qb
+        if self.tied:
+            # One carriage carries both shoulders: an arm parked at its rest pose rides at the
+            # lift of the arm that is working.
+            parked = np.array_equal(qa, self.rest["a"]), np.array_equal(qb, self.rest["b"])
+            if parked[0] and not parked[1]:
+                qa = np.r_[qb[0], qa[1:]]
+            elif parked[1] and not parked[0]:
+                qb = np.r_[qa[0], qb[1:]]
         for t, value, gap in (("a", qa, gaps[0]), ("b", qb, gaps[1])):
-            value = self.stow[t] if value is None else value
             q[self.q[t]] = value
             q[self.weight_q[t]] = self.weight_len - value[0]
             q[self.pad_q[t]] = .5 * gap

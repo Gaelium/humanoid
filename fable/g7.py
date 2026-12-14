@@ -105,6 +105,8 @@ def attempt(job):
     options = dict(options)
     if options.get("variant"):
         case = dict(case, variant=options.pop("variant"))
+    if options.get("tied"):
+        case = dict(case, tied=bool(options.pop("tied")))
     plan_only = options.pop("plan_only", False)
     os.environ.setdefault("OMP_NUM_THREADS", "1")
     from . import execute

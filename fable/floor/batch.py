@@ -27,7 +27,7 @@ RANGES = dict(
                 seam_x=(1.35, 1.60), patch_y=(-.20, .20), leg_dx=(-.10, .25), leg_gap=(.025, .040), mu=(.65, .87)),
     stick=dict(mu_head=(.10, .30), resistance=(1., 5.), rise=(.002, .006), diameter=(.028, .036),
                head_kg=(1.44, 1.66), pole_kg=(1.53, 1.77)),
-    swiffer=dict(mu_head=(.15, .45), resistance=(1., 4.), rise=(0., .003), diameter=(.020, .025),
+    swiffer=dict(mu_head=(.15, .45), resistance=(1., 4.), rise=(.002, .006), diameter=(.020, .025),
                  head_kg=(.30, .35), pole_kg=(.35, .42)),
 )
 
@@ -74,8 +74,18 @@ def freeze(out_dir):
     return g7.freeze(out_dir)
 
 
+def core_hash(folder):
+    """SHA-256 of the modules that decide a floor cycle (scene, base law, reference, scoring).
+
+    The batch-wide ``source_sha256`` covers all of ``fable/``, which other work changes."""
+    h = hashlib.sha256()
+    for name in ("model.py", "drive.py", "cycle.py", "run.py"):
+        h.update((Path(folder) / name).read_bytes())
+    return h.hexdigest()
+
+
 def summarize(batch):
-    from .run import wilson, STAGES
+    from .run import wilson, STAGES, GATES, NEAR
     path = ROOT / ".local" / "fable" / "runs" / batch
     rows = [json.loads(line) for line in (path / "runs.jsonl").read_text().splitlines()]
     config = json.loads((path / "config.json").read_text())
@@ -103,14 +113,22 @@ def summarize(batch):
                 worst=dict(coverage_min=worst("coverage", min), ground_min=worst("ground", min), slip_mm_max=worst("slip_mm", max),
                            path_mm_max=worst("path_mm", max), tip_mm_min=worst("tip_mm", min), wrist_Nm_max=worst("wrist_Nm", max),
                            duty_ratio_max=worst("duty_ratio", max), wheel_slip_mm_max=worst("wheel_slip_mm", max),
-                           slip_ratio_max=worst("slip_ratio", max), time_s_max=worst("time_s", max), time_s_min=worst("time_s", min)),
+                           slip_ratio_max=worst("slip_ratio", max), time_s_max=worst("time_s", max), time_s_min=worst("time_s", min),
+                           guide_slide_mm_max=worst("guide_slide_mm", max), head_N_peak_max=worst("head_N_peak", max),
+                           skid_contact_min=worst("skid_contact", min), seam_carry_max=worst("seam_carry", max)),
+                strict_slip_10mm=dict(complete_and_within_10mm=sum(1 for r in sel if r["complete"] and r.get("strict_slip_10mm")),
+                                      note="complete cycles whose firm-hand travel along the tube also stayed within the inherited 10 mm"),
+                wall_s_total=round(sum(r.get("wall_s", 0.) for r in sel), 0),
                 rest_mm_max=max((r["final"]["rest_mm"] for r in ran if "final" in r), default=None),
                 failures=[dict(seed=r["seed"], stage=r["stage"], events=r.get("events"), failed_gates=[k for k, ok in r.get("gates", {}).items() if not ok],
                                refusal=r.get("refusal"), tool_contacts=r.get("tool_contacts")) for r in sel if not r["complete"]])
     out = dict(batch=batch, evaluation="simulation only; M accurate scene state, E delayed lossy control with dead-reckoned base; no A, no P",
                machine="outboard155 integrated household robot (robot.home_layout.machine options)", fixtures=0,
                rest_state="tool leans against a plain wall, floppy neck (no free-standing stop)",
-               source_sha256=config.get("source_sha256"), args=config.get("args"), ranges=config.get("ranges"),
+               gates=dict(GATES), near_floor_m=NEAR,
+               source_sha256=config.get("source_sha256"),
+               floor_core_sha256=core_hash(path / "src" / "fable" / "floor") if (path / "src" / "fable" / "floor").is_dir() else None,
+               args=config.get("args"), ranges=config.get("ranges"),
                seeds=config.get("seeds"), cells=cells)
     target = ROOT / "fable" / "evidence" / f"{batch}.json"
     target.write_text(json.dumps(out, indent=1) + "\n")

@@ -5,8 +5,8 @@ Three independent options, all off by default (``fable.sight`` then hands the ba
 the planner):
 
 ``margin``   metres added to every clearance requirement against geometry that comes from the
-             estimate (fixed room and article of the planning copy). ``UNCERTAINTY`` holds the
-             estimate errors measured on the 75 development frames.
+             estimate (fixed room and article of the planning copy); ``"measured"`` uses the
+             per-kind table ``MEASURED`` of estimate errors on the 75 development frames.
 ``cloud``    the planned motion is also checked against the raw depth frame (``Field``):
              returns that the estimated model does not explain are obstacles, the space behind
              them is not free, and space outside the view is not free next to them. The check
@@ -34,6 +34,25 @@ from .world import GROUND, World
 # Estimate errors over the 75 development frames (fxsight02; |error|, mm): article position in
 # the plane <= 4.2, support height <= 1.1 (cupboard bar 4.8), width <= 4.5, see notes/sight.md.
 UNCERTAINTY = dict(xy=.0042, z=.0011, size=.0045)
+# Margin per kind of estimated geometry, the largest error of the quantity that places it on the
+# 75 development frames (option ``margin: "measured"``): support and rim heights 1.14 and 0.66 mm,
+# neighbour position 5.11 mm, back wall 3.05 mm, everything else the article position 4.21 mm.
+MEASURED = dict(support=.0012, neighbor=.0051, wall=.0031, other=.0042)
+SUPPORTS = ("surface", "draining_board", "basin", "lip_", "basket_", "tine", "wire")
+
+
+def margin_of(pair, table):
+    """Margin of a room-clearance witness (a pair of geom names) by the kind of estimated geometry."""
+    names = [n for n in (pair or ()) if isinstance(n, str)]
+    if not names:
+        return 0.
+    if any(n.startswith("neighbor") for n in names):
+        return table["neighbor"]
+    if any(n.startswith(SUPPORTS) for n in names):
+        return table["support"]
+    if "back_wall" in names:
+        return table["wall"]
+    return table["other"]
 # Declared category assumptions for quantities a depth frame cannot give.
 SLICK = .25           # lowest pad-to-article friction planned for (glazed, wet or plastic ware)
 HEAVY = 1.30          # mass relative to the nominal article scaled by its measured footprint
@@ -71,10 +90,12 @@ def unexplained_near_article(world, camera, image, radius=.12, slack=.005):
 
 
 def resolve_handle(case_for_planner, d, camera, image):
-    """The inherited estimator gives the mug's handle axis but not its side (yaw modulo pi).
+    """Handle side of the mug from the frame.
 
-    Both sides are compiled and the one that leaves fewer returns unexplained around the
-    article is kept. Uses the frame only. Returns the estimate and the two counts."""
+    The estimate carries the category's standard article, whose handle is on +X at the measured
+    yaw; a different mug can have it on the other side at the same yaw (the changed item of the
+    benchmark does). Both sides are compiled and the one that leaves fewer returns unexplained
+    around the article is kept. Uses the frame only. Returns the estimate and the two counts."""
     from .world import settings
     counts = []
     rooms = [d, dict(d, yaw=float(d["yaw"] + (np.pi if d["yaw"] <= 0. else -np.pi)))]
@@ -475,6 +496,14 @@ def attach(world, field=None, slack=.004, margin=0.):
     names = list(inspect.signature(World.clearance).parameters)[1:]
     calls = dict(n=0, field_s=0.)
     cap = world.margin
+    table = None
+    if margin == "measured":
+        margin = dict(MEASURED)
+    if isinstance(margin, dict):
+        # Per kind of geometry, chosen by the witness of the smallest room clearance. Approximate:
+        # a second pair of a kind with a larger margin can be up to (largest - own) nearer than
+        # reported.
+        table, margin = margin, max(margin.values())
     if margin:
         # Widen the detection band of the collider so that pairs between the old band and
         # band + margin are seen; the reported values stay capped at the old band.
@@ -491,7 +520,7 @@ def attach(world, field=None, slack=.004, margin=0.):
                 out = list(inner(*args, **kw))
             finally:
                 world.margin = cap
-            out[0] = min(cap, out[0] - margin)
+            out[0] = min(cap, out[0] - (margin if table is None else margin_of(out[-1], table)))
             out[1], out[2] = min(cap, out[1]), min(cap, out[2])
         else:
             out = list(inner(*args, **kw))
@@ -541,7 +570,7 @@ def plan(case_for_planner, d, options, camera, image, sight):
     if sight.get("handle") and room["item"] == "mug":
         room, counts = resolve_handle(case_for_planner, room, camera, image)
         note["handle"] = dict(unexplained=counts, flipped=bool(counts[1] < counts[0]))
-    margin = float(sight.get("margin") or 0.)
+    margin = sight.get("margin") or 0.
     use_cloud = bool(sight.get("cloud"))
     slack = float(sight.get("slack", .004))
     veto = float(sight.get("veto", slack + .0025))
