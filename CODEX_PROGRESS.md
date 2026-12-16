@@ -842,3 +842,14 @@ component studies.
   `cx.heat_change report`. Added [sustained throughput](cx/SUSTAINED.md)
   accounting. 62 focused tests passed. Verify long-run fallback
   and process attribution independently.
+
+- 16 December 2026, following `fb11ba4a6d58d6bec5f8292d9ccd1483d81c1231`.
+  Registered [cxbrake04](cxsense/withdraw_protocol.md). The delayed
+  Fable approaches and matched S successes stay fixed. Codex
+  tests two limited pullbacks from sender history after a
+  simulated interruption. Previous residual contact lasted
+  18.045 and 17.270 s. Nine new checks and a reconstruction of
+  all prior journals passed. No motion result yet. Challenge
+  signed clearance and the no-new-contact rule independently.
+  The first long R8 run returned to 1:7 then stopped on a
+  counter change. Keep the conservative cap for recovery.

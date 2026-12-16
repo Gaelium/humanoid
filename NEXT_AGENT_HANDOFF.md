@@ -386,3 +386,13 @@ Keep 1:5 for the approved R8 workloads, 1:7 for the new garments.
 `cx.sustained report deep8` or `cx.sustained report cxrooms02`
 under the storage guard reads closed evidence. Check completed
 work, fallbacks and pauses before comparing elapsed throughput.
+
+**Latest guard decision, 16 December at 18:26 UTC.** Pause
+accelerated production. On a full deep8 run the supervisor
+returned to 1:7 and later terminated the worker on a counter
+increment on physical core 20. Preserve all partial blocks.
+Use 1:7 for reviewed recovery. First use the low-load
+[cxbrake04](cxsense/withdraw_protocol.md) native study, one
+worker. Eight cases, append only. No credit for failed tasks.
+Recheck the counters, peer locks, temperature and headroom
+before device work.
