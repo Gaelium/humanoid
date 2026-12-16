@@ -1,0 +1,984 @@
+{
+  "batch": "cxmotion02",
+  "cases_sha256": "7591393ee046d01065997a0c93cc9c881c8e4de252f987fbc195d3b78093139d",
+  "checkpoint": "0db3004dc9689f8f8f0aa4af2199df5ce8d044ee",
+  "commit": "ef8b01da05bf205b0782e67c3f4604fb387a51ed",
+  "cpu_s": 31.8372,
+  "files_sha256": "f3b1984b5ca436cb3b1141d95196645fb4f60eec30f6fca03d34532c658f90f6",
+  "packages": {
+    "mujoco": "4.1.0",
+    "numpy": "2.2.6",
+    "scipy": "1.15.3"
+  },
+  "peak_kib": 519164,
+  "python": "3.12.16",
+  "results": {
+    "clipped": 0,
+    "front_gpu_ms": {
+      "maximum": 0.4639,
+      "median": 0.1608,
+      "p95": 0.215
+    },
+    "n": 763,
+    "phases": {
+      "drift": {
+        "Approach": {
+          "close": {
+            "M": {
+              "attributed": 0,
+              "changed": 0,
+              "passed": 0,
+              "unknown": 0
+            },
+            "Q": {
+              "attributed": 0,
+              "changed": 0,
+              "passed": 0,
+              "unknown": 0
+            },
+            "gains": 0,
+            "losses": 0,
+            "new_misses": 0,
+            "physical": 0,
+            "visible": 0
+          },
+          "frozen": {
+            "M": {
+              "alarms": 0,
+              "n": 16,
+              "pauses": 0,
+              "unknown": 0
+            },
+            "Q": {
+              "alarms": 0,
+              "n": 16,
+              "pauses": 0,
+              "unknown": 0
+            }
+          },
+          "gate": false,
+          "individual": {
+            "can": {
+              "M": {
+                "attributed": 3,
+                "changed": 16,
+                "passed": 0,
+                "unknown": 0
+              },
+              "Q": {
+                "attributed": 16,
+                "changed": 16,
+                "passed": 0,
+                "unknown": 0
+              },
+              "excluded": 0,
+              "gains": 13,
+              "losses": 0,
+              "new_misses": 0,
+              "physical": 16,
+              "visible": 16
+            },
+            "front": {
+              "M": {
+                "attributed": 3,
+                "changed": 16,
+                "passed": 0,
+                "unknown": 0
+              },
+              "Q": {
+                "attributed": 16,
+                "changed": 16,
+                "passed": 0,
+                "unknown": 0
+              },
+              "excluded": 0,
+              "gains": 13,
+              "losses": 0,
+              "new_misses": 0,
+              "physical": 16,
+              "visible": 16
+            },
+            "low": {
+              "M": {
+                "attributed": 2,
+                "changed": 15,
+                "passed": 1,
+                "unknown": 0
+              },
+              "Q": {
+                "attributed": 0,
+                "changed": 0,
+                "passed": 16,
+                "unknown": 0
+              },
+              "excluded": 0,
+              "gains": 0,
+              "losses": 2,
+              "new_misses": 15,
+              "physical": 16,
+              "visible": 10
+            },
+            "outer": {
+              "M": {
+                "attributed": 2,
+                "changed": 15,
+                "passed": 1,
+                "unknown": 0
+              },
+              "Q": {
+                "attributed": 10,
+                "changed": 10,
+                "passed": 6,
+                "unknown": 0
+              },
+              "excluded": 0,
+              "gains": 8,
+              "losses": 0,
+              "new_misses": 6,
+              "physical": 16,
+              "visible": 16
+            },
+            "removed": {
+              "M": {
+                "attributed": 3,
+                "changed": 16,
+                "passed": 0,
+                "unknown": 0
+              },
+              "Q": {
+                "attributed": 0,
+                "changed": 0,
+                "passed": 16,
+                "unknown": 0
+              },
+              "excluded": 0,
+              "gains": 0,
+              "losses": 3,
+              "new_misses": 16,
+              "physical": 16,
+              "visible": 16
+            },
+            "side": {
+              "M": {
+                "attributed": 3,
+                "changed": 16,
+                "passed": 0,
+                "unknown": 0
+              },
+              "Q": {
+                "attributed": 15,
+                "changed": 15,
+                "passed": 1,
+                "unknown": 0
+              },
+              "excluded": 0,
+              "gains": 12,
+              "losses": 0,
+              "new_misses": 1,
+              "physical": 16,
+              "visible": 15
+            }
+          },
+          "ordinary": {
+            "M": {
+              "alarms": 13,
+              "n": 16,
+              "pauses": 13,
+              "unknown": 0
+            },
+            "Q": {
+              "alarms": 0,
+              "n": 16,
+              "pauses": 0,
+              "unknown": 0
+            }
+          },
+          "outage": {
+            "alarms": 0,
+            "n": 16,
+            "pauses": 16,
+            "unknown": 16
+          },
+          "tall": {
+            "M": {
+              "attributed": 11,
+              "changed": 63,
+              "passed": 1,
+              "unknown": 0
+            },
+            "Q": {
+              "attributed": 57,
+              "changed": 57,
+              "passed": 7,
+              "unknown": 0
+            },
+            "excluded": 0,
+            "gains": 46,
+            "losses": 0,
+            "new_misses": 7,
+            "physical": 64,
+            "visible": 63
+          }
+        },
+        "Reach": {
+          "close": {
+            "M": {
+              "attributed": 9,
+              "changed": 9,
+              "passed": 0,
+              "unknown": 0
+            },
+            "Q": {
+              "attributed": 9,
+              "changed": 9,
+              "passed": 0,
+              "unknown": 0
+            },
+            "gains": 0,
+            "losses": 0,
+            "new_misses": 0,
+            "physical": 9,
+            "visible": 9
+          },
+          "frozen": {
+            "M": {
+              "alarms": 0,
+              "n": 16,
+              "pauses": 0,
+              "unknown": 0
+            },
+            "Q": {
+              "alarms": 0,
+              "n": 16,
+              "pauses": 0,
+              "unknown": 0
+            }
+          },
+          "gate": true,
+          "individual": {
+            "can": {
+              "M": {
+                "attributed": 11,
+                "changed": 12,
+                "passed": 0,
+                "unknown": 0
+              },
+              "Q": {
+                "attributed": 12,
+                "changed": 12,
+                "passed": 0,
+                "unknown": 0
+              },
+              "excluded": 4,
+              "gains": 1,
+              "losses": 0,
+              "new_misses": 0,
+              "physical": 12,
+              "visible": 12
+            },
+            "front": {
+              "M": {
+                "attributed": 15,
+                "changed": 16,
+                "passed": 0,
+                "unknown": 0
+              },
+              "Q": {
+                "attributed": 16,
+                "changed": 16,
+                "passed": 0,
+                "unknown": 0
+              },
+              "excluded": 0,
+              "gains": 1,
+              "losses": 0,
+              "new_misses": 0,
+              "physical": 16,
+              "visible": 16
+            },
+            "low": {
+              "M": {
+                "attributed": 13,
+                "changed": 14,
+                "passed": 2,
+                "unknown": 0
+              },
+              "Q": {
+                "attributed": 0,
+                "changed": 0,
+                "passed": 16,
+                "unknown": 0
+              },
+              "excluded": 0,
+              "gains": 0,
+              "losses": 13,
+              "new_misses": 14,
+              "physical": 16,
+              "visible": 15
+            },
+            "outer": {
+              "M": {
+                "attributed": 9,
+                "changed": 10,
+                "passed": 6,
+                "unknown": 0
+              },
+              "Q": {
+                "attributed": 12,
+                "changed": 12,
+                "passed": 4,
+                "unknown": 0
+              },
+              "excluded": 0,
+              "gains": 3,
+              "losses": 0,
+              "new_misses": 0,
+              "physical": 16,
+              "visible": 13
+            },
+            "removed": {
+              "M": {
+                "attributed": 11,
+                "changed": 12,
+                "passed": 0,
+                "unknown": 0
+              },
+              "Q": {
+                "attributed": 0,
+                "changed": 0,
+                "passed": 12,
+                "unknown": 0
+              },
+              "excluded": 4,
+              "gains": 0,
+              "losses": 11,
+              "new_misses": 12,
+              "physical": 12,
+              "visible": 12
+            },
+            "side": {
+              "M": {
+                "attributed": 15,
+                "changed": 16,
+                "passed": 0,
+                "unknown": 0
+              },
+              "Q": {
+                "attributed": 16,
+                "changed": 16,
+                "passed": 0,
+                "unknown": 0
+              },
+              "excluded": 0,
+              "gains": 1,
+              "losses": 0,
+              "new_misses": 0,
+              "physical": 16,
+              "visible": 16
+            }
+          },
+          "ordinary": {
+            "M": {
+              "alarms": 1,
+              "n": 16,
+              "pauses": 1,
+              "unknown": 0
+            },
+            "Q": {
+              "alarms": 0,
+              "n": 16,
+              "pauses": 0,
+              "unknown": 0
+            }
+          },
+          "outage": {
+            "alarms": 0,
+            "n": 16,
+            "pauses": 16,
+            "unknown": 16
+          },
+          "tall": {
+            "M": {
+              "attributed": 50,
+              "changed": 54,
+              "passed": 6,
+              "unknown": 0
+            },
+            "Q": {
+              "attributed": 56,
+              "changed": 56,
+              "passed": 4,
+              "unknown": 0
+            },
+            "excluded": 4,
+            "gains": 6,
+            "losses": 0,
+            "new_misses": 0,
+            "physical": 60,
+            "visible": 57
+          }
+        }
+      },
+      "nominal": {
+        "Approach": {
+          "close": {
+            "M": {
+              "attributed": 0,
+              "changed": 0,
+              "passed": 0,
+              "unknown": 0
+            },
+            "Q": {
+              "attributed": 0,
+              "changed": 0,
+              "passed": 0,
+              "unknown": 0
+            },
+            "gains": 0,
+            "losses": 0,
+            "new_misses": 0,
+            "physical": 0,
+            "visible": 0
+          },
+          "frozen": {
+            "M": {
+              "alarms": 0,
+              "n": 16,
+              "pauses": 0,
+              "unknown": 0
+            },
+            "Q": {
+              "alarms": 0,
+              "n": 16,
+              "pauses": 0,
+              "unknown": 0
+            }
+          },
+          "gate": false,
+          "individual": {
+            "can": {
+              "M": {
+                "attributed": 3,
+                "changed": 16,
+                "passed": 0,
+                "unknown": 0
+              },
+              "Q": {
+                "attributed": 16,
+                "changed": 16,
+                "passed": 0,
+                "unknown": 0
+              },
+              "excluded": 0,
+              "gains": 13,
+              "losses": 0,
+              "new_misses": 0,
+              "physical": 16,
+              "visible": 16
+            },
+            "front": {
+              "M": {
+                "attributed": 3,
+                "changed": 16,
+                "passed": 0,
+                "unknown": 0
+              },
+              "Q": {
+                "attributed": 16,
+                "changed": 16,
+                "passed": 0,
+                "unknown": 0
+              },
+              "excluded": 0,
+              "gains": 13,
+              "losses": 0,
+              "new_misses": 0,
+              "physical": 16,
+              "visible": 16
+            },
+            "low": {
+              "M": {
+                "attributed": 2,
+                "changed": 15,
+                "passed": 1,
+                "unknown": 0
+              },
+              "Q": {
+                "attributed": 0,
+                "changed": 0,
+                "passed": 16,
+                "unknown": 0
+              },
+              "excluded": 0,
+              "gains": 0,
+              "losses": 2,
+              "new_misses": 15,
+              "physical": 16,
+              "visible": 10
+            },
+            "outer": {
+              "M": {
+                "attributed": 2,
+                "changed": 15,
+                "passed": 1,
+                "unknown": 0
+              },
+              "Q": {
+                "attributed": 10,
+                "changed": 10,
+                "passed": 6,
+                "unknown": 0
+              },
+              "excluded": 0,
+              "gains": 8,
+              "losses": 0,
+              "new_misses": 6,
+              "physical": 16,
+              "visible": 16
+            },
+            "removed": {
+              "M": {
+                "attributed": 3,
+                "changed": 16,
+                "passed": 0,
+                "unknown": 0
+              },
+              "Q": {
+                "attributed": 0,
+                "changed": 0,
+                "passed": 16,
+                "unknown": 0
+              },
+              "excluded": 0,
+              "gains": 0,
+              "losses": 3,
+              "new_misses": 16,
+              "physical": 16,
+              "visible": 16
+            },
+            "side": {
+              "M": {
+                "attributed": 3,
+                "changed": 16,
+                "passed": 0,
+                "unknown": 0
+              },
+              "Q": {
+                "attributed": 15,
+                "changed": 15,
+                "passed": 1,
+                "unknown": 0
+              },
+              "excluded": 0,
+              "gains": 12,
+              "losses": 0,
+              "new_misses": 1,
+              "physical": 16,
+              "visible": 15
+            }
+          },
+          "ordinary": {
+            "M": {
+              "alarms": 47,
+              "bursts": 1,
+              "four_extra_ms": 200,
+              "longest": 47,
+              "n": 56,
+              "nominal_ms": 2800,
+              "one_extra_ms": 50,
+              "pauses": 47,
+              "unknown": 0
+            },
+            "Q": {
+              "alarms": 0,
+              "bursts": 0,
+              "four_extra_ms": 0,
+              "longest": 0,
+              "n": 56,
+              "nominal_ms": 2800,
+              "one_extra_ms": 0,
+              "pauses": 0,
+              "unknown": 0
+            }
+          },
+          "outage": {
+            "alarms": 0,
+            "n": 16,
+            "pauses": 16,
+            "unknown": 16
+          },
+          "tall": {
+            "M": {
+              "attributed": 11,
+              "changed": 63,
+              "passed": 1,
+              "unknown": 0
+            },
+            "Q": {
+              "attributed": 57,
+              "changed": 57,
+              "passed": 7,
+              "unknown": 0
+            },
+            "excluded": 0,
+            "gains": 46,
+            "losses": 0,
+            "new_misses": 7,
+            "physical": 64,
+            "visible": 63
+          }
+        },
+        "Reach": {
+          "close": {
+            "M": {
+              "attributed": 9,
+              "changed": 9,
+              "passed": 0,
+              "unknown": 0
+            },
+            "Q": {
+              "attributed": 9,
+              "changed": 9,
+              "passed": 0,
+              "unknown": 0
+            },
+            "gains": 0,
+            "losses": 0,
+            "new_misses": 0,
+            "physical": 9,
+            "visible": 9
+          },
+          "frozen": {
+            "M": {
+              "alarms": 0,
+              "n": 16,
+              "pauses": 0,
+              "unknown": 0
+            },
+            "Q": {
+              "alarms": 0,
+              "n": 16,
+              "pauses": 0,
+              "unknown": 0
+            }
+          },
+          "gate": true,
+          "individual": {
+            "can": {
+              "M": {
+                "attributed": 11,
+                "changed": 12,
+                "passed": 0,
+                "unknown": 0
+              },
+              "Q": {
+                "attributed": 12,
+                "changed": 12,
+                "passed": 0,
+                "unknown": 0
+              },
+              "excluded": 4,
+              "gains": 1,
+              "losses": 0,
+              "new_misses": 0,
+              "physical": 12,
+              "visible": 12
+            },
+            "front": {
+              "M": {
+                "attributed": 15,
+                "changed": 16,
+                "passed": 0,
+                "unknown": 0
+              },
+              "Q": {
+                "attributed": 16,
+                "changed": 16,
+                "passed": 0,
+                "unknown": 0
+              },
+              "excluded": 0,
+              "gains": 1,
+              "losses": 0,
+              "new_misses": 0,
+              "physical": 16,
+              "visible": 16
+            },
+            "low": {
+              "M": {
+                "attributed": 13,
+                "changed": 14,
+                "passed": 2,
+                "unknown": 0
+              },
+              "Q": {
+                "attributed": 0,
+                "changed": 0,
+                "passed": 16,
+                "unknown": 0
+              },
+              "excluded": 0,
+              "gains": 0,
+              "losses": 13,
+              "new_misses": 14,
+              "physical": 16,
+              "visible": 15
+            },
+            "outer": {
+              "M": {
+                "attributed": 9,
+                "changed": 10,
+                "passed": 6,
+                "unknown": 0
+              },
+              "Q": {
+                "attributed": 12,
+                "changed": 12,
+                "passed": 4,
+                "unknown": 0
+              },
+              "excluded": 0,
+              "gains": 3,
+              "losses": 0,
+              "new_misses": 0,
+              "physical": 16,
+              "visible": 13
+            },
+            "removed": {
+              "M": {
+                "attributed": 11,
+                "changed": 12,
+                "passed": 0,
+                "unknown": 0
+              },
+              "Q": {
+                "attributed": 0,
+                "changed": 0,
+                "passed": 12,
+                "unknown": 0
+              },
+              "excluded": 4,
+              "gains": 0,
+              "losses": 11,
+              "new_misses": 12,
+              "physical": 12,
+              "visible": 12
+            },
+            "side": {
+              "M": {
+                "attributed": 14,
+                "changed": 15,
+                "passed": 1,
+                "unknown": 0
+              },
+              "Q": {
+                "attributed": 16,
+                "changed": 16,
+                "passed": 0,
+                "unknown": 0
+              },
+              "excluded": 0,
+              "gains": 2,
+              "losses": 0,
+              "new_misses": 0,
+              "physical": 16,
+              "visible": 16
+            }
+          },
+          "ordinary": {
+            "M": {
+              "alarms": 7,
+              "bursts": 2,
+              "four_extra_ms": 400,
+              "longest": 6,
+              "n": 163,
+              "nominal_ms": 8150,
+              "one_extra_ms": 100,
+              "pauses": 8,
+              "unknown": 1
+            },
+            "Q": {
+              "alarms": 0,
+              "bursts": 1,
+              "four_extra_ms": 200,
+              "longest": 1,
+              "n": 163,
+              "nominal_ms": 8150,
+              "one_extra_ms": 50,
+              "pauses": 1,
+              "unknown": 1
+            }
+          },
+          "outage": {
+            "alarms": 0,
+            "n": 16,
+            "pauses": 16,
+            "unknown": 16
+          },
+          "tall": {
+            "M": {
+              "attributed": 49,
+              "changed": 53,
+              "passed": 7,
+              "unknown": 0
+            },
+            "Q": {
+              "attributed": 56,
+              "changed": 56,
+              "passed": 4,
+              "unknown": 0
+            },
+            "excluded": 4,
+            "gains": 7,
+            "losses": 0,
+            "new_misses": 0,
+            "physical": 60,
+            "visible": 57
+          }
+        }
+      }
+    },
+    "retain": false,
+    "valid": true,
+    "verified": {
+      "archive": [
+        32,
+        32
+      ],
+      "host": [
+        72,
+        72
+      ],
+      "same_projection": [
+        8,
+        8
+      ],
+      "same_scene": [
+        64,
+        64
+      ]
+    },
+    "wall_ms": {
+      "M": {
+        "maximum": 5042.6178,
+        "median": 9.4655,
+        "p95": 11.5749
+      },
+      "Q": {
+        "maximum": 8298.2985,
+        "median": 15.378,
+        "p95": 19.038
+      }
+    }
+  },
+  "rows_sha256": "10a234e4c1a2580a6455256f10ccb273a7d8bc09c9ce08d0d74c63d973c1751a",
+  "setup_s": 1.569,
+  "spec": {
+    "apparatus": {
+      "bytes": 7077896,
+      "device": {
+        "arch": 89,
+        "device": "NVIDIA GeForce RTX 4070 Laptop GPU",
+        "warp": "1.20.1"
+      },
+      "models": {
+        "can": "b7a79a2d7793945e9a7e0de03e5f1231d47fdaa62aaa9a438fddadc519e84b61",
+        "front": "689879665b52df6f9aa548ebf58483b87a80ca7be7ce1f2eacb8c1cbe761df8f",
+        "low": "27c897728b495ff2b3679ad978b5500f3b3479f9b839f67832d46dc93c1bced3",
+        "outer": "d0900499af3ff667a2801aece19c8350758f8ce43c2181b56f1a87ed3837c170",
+        "side": "0e39c54d0ab093b43444b5e003be3ac30a9a5b7194db2b423b7aff9e617155fe"
+      },
+      "robot": "d3ce036ac67248f68f797b8bbc7628a89fb5abed1e55c073f78504089ff3279a",
+      "smoke": {
+        "at_limit": [
+          0,
+          0
+        ],
+        "behind": [
+          225,
+          25
+        ],
+        "intrusion": [
+          225,
+          25
+        ],
+        "missing": [
+          4,
+          1
+        ],
+        "moving": [
+          225,
+          25
+        ],
+        "ordinary": [
+          0,
+          0
+        ],
+        "prior": [
+          0,
+          0
+        ],
+        "self": [
+          0,
+          0
+        ]
+      }
+    },
+    "depth_mm": 20,
+    "frames_sha256": "beb50ee7a59573920c3a61cdea7abb02cbac98d1be82e994e4662cd5b86dc66a",
+    "methods": [
+      "M",
+      "Q"
+    ],
+    "offsets": {
+      "can": [
+        0.0,
+        -0.21,
+        0.124
+      ],
+      "front": [
+        -0.09,
+        -0.21,
+        0.124
+      ],
+      "low": [
+        0.0,
+        -0.29,
+        0.016
+      ],
+      "outer": [
+        0.0,
+        -0.42,
+        0.124
+      ],
+      "side": [
+        0.0,
+        -0.29,
+        0.124
+      ]
+    },
+    "pixels": 6,
+    "profiles": [
+      "nominal",
+      "drift"
+    ],
+    "source": {
+      "frames": 561,
+      "motion": "d650a8a3c9f5274bc50a36771a30c694be7e759382cf45d138b42162a4f3ecbf",
+      "rows": "fcc5f25943aaabe87b3b8df78d850e011923e76ca80e9bde570dd86e072c00a7",
+      "seed": 610420,
+      "snapshot": "8ffe42705c8ae1549577cb7f95e10f1bbeda362cc2b21abf1c86b35021ecd508",
+      "source": "93fe29aebb3a0e43397500a82c044256aa4360be",
+      "tape": "b72dc7dfd40354619f9df888b66be4030d4d780ac5497429942154bf89a8760c",
+      "xml": "7493f230c889e0e800a2d7dc17d03a535d6119e02a1a4f63949ddeb9f27cafc2"
+    },
+    "tolerance_mm": 20,
+    "votes": 15
+  },
+  "start": "2026-12-16T03:24:13.785921+00:00",
+  "threads": {
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1"
+  },
+  "wall_s": 77.5339
+}

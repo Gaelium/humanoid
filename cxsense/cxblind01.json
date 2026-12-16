@@ -1,0 +1,704 @@
+{
+  "all": {
+    "methods": {
+      "C": {
+        "accepted": 16,
+        "assumed": 14,
+        "blocked": 0,
+        "both": 12,
+        "clear": 12,
+        "common_pairs": 5,
+        "extra": 0,
+        "proposed": 12,
+        "target": 2,
+        "wrong": 14
+      },
+      "S": {
+        "accepted": 16,
+        "assumed": 0,
+        "blocked": 1,
+        "both": 10,
+        "clear": 11,
+        "common_pairs": 5,
+        "extra": 0,
+        "proposed": 12,
+        "target": 8,
+        "wrong": 8
+      },
+      "U": {
+        "accepted": 2,
+        "assumed": 0,
+        "blocked": 0,
+        "both": 2,
+        "clear": 2,
+        "common_pairs": 0,
+        "extra": 0,
+        "proposed": 2,
+        "target": 2,
+        "wrong": 0
+      },
+      "U0": {
+        "accepted": 16,
+        "assumed": 0,
+        "blocked": 1,
+        "both": 10,
+        "clear": 11,
+        "common_pairs": 5,
+        "extra": 0,
+        "proposed": 12,
+        "target": 8,
+        "wrong": 8
+      },
+      "UT": {
+        "accepted": 2,
+        "assumed": 0,
+        "blocked": 0,
+        "both": 2,
+        "clear": 2,
+        "common_pairs": 0,
+        "extra": 14,
+        "proposed": 2,
+        "target": 2,
+        "wrong": 0
+      },
+      "UV": {
+        "accepted": 8,
+        "assumed": 0,
+        "blocked": 0,
+        "both": 6,
+        "clear": 6,
+        "common_pairs": 0,
+        "extra": 14,
+        "proposed": 6,
+        "target": 8,
+        "wrong": 0
+      }
+    },
+    "pairs": 8,
+    "qualifying_signs": 0,
+    "signs": 16,
+    "vs": {
+      "C": {
+        "changed": 10,
+        "gains": 0,
+        "losses": 6,
+        "new_blocked": 0
+      },
+      "UT": {
+        "changed": 4,
+        "gains": 4,
+        "losses": 0,
+        "new_blocked": 0
+      }
+    }
+  },
+  "casts": 32,
+  "cpu_cast_ms": 11282.550203,
+  "dynamics_trigger": false,
+  "gpu_cast_ms": 121.683594,
+  "hidden": {
+    "methods": {
+      "C": {
+        "accepted": 6,
+        "assumed": 6,
+        "blocked": 0,
+        "both": 4,
+        "clear": 4,
+        "common_pairs": 2,
+        "extra": 0,
+        "proposed": 4,
+        "target": 0,
+        "wrong": 6
+      },
+      "S": {
+        "accepted": 6,
+        "assumed": 0,
+        "blocked": 0,
+        "both": 4,
+        "clear": 4,
+        "common_pairs": 2,
+        "extra": 0,
+        "proposed": 4,
+        "target": 3,
+        "wrong": 3
+      },
+      "U": {
+        "accepted": 0,
+        "assumed": 0,
+        "blocked": 0,
+        "both": 0,
+        "clear": 0,
+        "common_pairs": 0,
+        "extra": 0,
+        "proposed": 0,
+        "target": 0,
+        "wrong": 0
+      },
+      "U0": {
+        "accepted": 6,
+        "assumed": 0,
+        "blocked": 0,
+        "both": 4,
+        "clear": 4,
+        "common_pairs": 2,
+        "extra": 0,
+        "proposed": 4,
+        "target": 3,
+        "wrong": 3
+      },
+      "UT": {
+        "accepted": 0,
+        "assumed": 0,
+        "blocked": 0,
+        "both": 0,
+        "clear": 0,
+        "common_pairs": 0,
+        "extra": 6,
+        "proposed": 0,
+        "target": 0,
+        "wrong": 0
+      },
+      "UV": {
+        "accepted": 3,
+        "assumed": 0,
+        "blocked": 0,
+        "both": 2,
+        "clear": 2,
+        "common_pairs": 0,
+        "extra": 6,
+        "proposed": 2,
+        "target": 3,
+        "wrong": 0
+      }
+    },
+    "pairs": 3,
+    "qualifying_signs": 0,
+    "signs": 6,
+    "vs": {
+      "C": {
+        "changed": 4,
+        "gains": 0,
+        "losses": 2,
+        "new_blocked": 0
+      },
+      "UT": {
+        "changed": 2,
+        "gains": 2,
+        "losses": 0,
+        "new_blocked": 0
+      }
+    }
+  },
+  "max_m": 6.363798377151397e-13,
+  "optical": [
+    {
+      "aliases": {
+        "L": false,
+        "R": false,
+        "R2": false
+      },
+      "hidden": false,
+      "id": "stock/table",
+      "left": {
+        "different": 0,
+        "hits": [
+          10,
+          0
+        ],
+        "max_m": 0.11711949167125568,
+        "occluded": false
+      },
+      "right": {
+        "different": 0,
+        "hits": [
+          30,
+          30
+        ],
+        "max_m": 0.12380595829768293,
+        "occluded": false
+      }
+    },
+    {
+      "aliases": {
+        "L": false,
+        "R": false,
+        "R2": false
+      },
+      "hidden": false,
+      "id": "stock/bench",
+      "left": {
+        "different": 0,
+        "hits": [
+          10,
+          105
+        ],
+        "max_m": 0.17011066180537693,
+        "occluded": false
+      },
+      "right": {
+        "different": 0,
+        "hits": [
+          9,
+          8
+        ],
+        "max_m": 0.17557461928204776,
+        "occluded": false
+      }
+    },
+    {
+      "aliases": {
+        "L": false,
+        "R": false,
+        "R2": false
+      },
+      "hidden": false,
+      "id": "stock/counter",
+      "left": {
+        "different": 0,
+        "hits": [
+          4,
+          122
+        ],
+        "max_m": 0.21004470283806365,
+        "occluded": false
+      },
+      "right": {
+        "different": 0,
+        "hits": [
+          6,
+          6
+        ],
+        "max_m": 0.20869614227623323,
+        "occluded": false
+      }
+    },
+    {
+      "aliases": {
+        "L": false,
+        "R": false,
+        "R2": false
+      },
+      "hidden": false,
+      "id": "stock/bar",
+      "left": {
+        "different": 0,
+        "hits": [
+          9,
+          129
+        ],
+        "max_m": 0.28413944666268853,
+        "occluded": false
+      },
+      "right": {
+        "different": 0,
+        "hits": [
+          7,
+          6
+        ],
+        "max_m": 0.0022265769446427885,
+        "occluded": false
+      }
+    },
+    {
+      "aliases": {
+        "L": false,
+        "R": false,
+        "R2": false
+      },
+      "hidden": false,
+      "id": "lower/table",
+      "left": {
+        "different": 0,
+        "hits": [
+          2,
+          0
+        ],
+        "max_m": 0.0029496524040228955,
+        "occluded": false
+      },
+      "right": {
+        "different": 0,
+        "hits": [
+          6,
+          8
+        ],
+        "max_m": 0.004273299171136502,
+        "occluded": false
+      }
+    },
+    {
+      "aliases": {
+        "L": false,
+        "R": true,
+        "R2": true
+      },
+      "hidden": true,
+      "id": "lower/bench",
+      "left": {
+        "different": 0,
+        "hits": [
+          2,
+          56
+        ],
+        "max_m": 0.1107099122252786,
+        "occluded": false
+      },
+      "right": {
+        "different": 0,
+        "hits": [
+          0,
+          0
+        ],
+        "max_m": 0.0,
+        "occluded": true
+      }
+    },
+    {
+      "aliases": {
+        "L": false,
+        "R": true,
+        "R2": true
+      },
+      "hidden": true,
+      "id": "lower/counter",
+      "left": {
+        "different": 0,
+        "hits": [
+          0,
+          68
+        ],
+        "max_m": 0.136374492502086,
+        "occluded": false
+      },
+      "right": {
+        "different": 0,
+        "hits": [
+          0,
+          0
+        ],
+        "max_m": 0.0,
+        "occluded": true
+      }
+    },
+    {
+      "aliases": {
+        "L": false,
+        "R": true,
+        "R2": true
+      },
+      "hidden": true,
+      "id": "lower/bar",
+      "left": {
+        "different": 0,
+        "hits": [
+          0,
+          55
+        ],
+        "max_m": 0.17726757161297557,
+        "occluded": false
+      },
+      "right": {
+        "different": 0,
+        "hits": [
+          0,
+          0
+        ],
+        "max_m": 0.0,
+        "occluded": true
+      }
+    }
+  ],
+  "profile": {
+    "lower": {
+      "methods": {
+        "C": {
+          "accepted": 8,
+          "assumed": 8,
+          "blocked": 0,
+          "both": 6,
+          "clear": 6,
+          "common_pairs": 3,
+          "extra": 0,
+          "proposed": 6,
+          "target": 0,
+          "wrong": 8
+        },
+        "S": {
+          "accepted": 8,
+          "assumed": 0,
+          "blocked": 0,
+          "both": 6,
+          "clear": 6,
+          "common_pairs": 3,
+          "extra": 0,
+          "proposed": 6,
+          "target": 4,
+          "wrong": 4
+        },
+        "U": {
+          "accepted": 0,
+          "assumed": 0,
+          "blocked": 0,
+          "both": 0,
+          "clear": 0,
+          "common_pairs": 0,
+          "extra": 0,
+          "proposed": 0,
+          "target": 0,
+          "wrong": 0
+        },
+        "U0": {
+          "accepted": 8,
+          "assumed": 0,
+          "blocked": 0,
+          "both": 6,
+          "clear": 6,
+          "common_pairs": 3,
+          "extra": 0,
+          "proposed": 6,
+          "target": 4,
+          "wrong": 4
+        },
+        "UT": {
+          "accepted": 0,
+          "assumed": 0,
+          "blocked": 0,
+          "both": 0,
+          "clear": 0,
+          "common_pairs": 0,
+          "extra": 8,
+          "proposed": 0,
+          "target": 0,
+          "wrong": 0
+        },
+        "UV": {
+          "accepted": 3,
+          "assumed": 0,
+          "blocked": 0,
+          "both": 2,
+          "clear": 2,
+          "common_pairs": 0,
+          "extra": 8,
+          "proposed": 2,
+          "target": 3,
+          "wrong": 0
+        }
+      },
+      "pairs": 4,
+      "qualifying_signs": 0,
+      "signs": 8,
+      "vs": {
+        "C": {
+          "changed": 6,
+          "gains": 0,
+          "losses": 4,
+          "new_blocked": 0
+        },
+        "UT": {
+          "changed": 2,
+          "gains": 2,
+          "losses": 0,
+          "new_blocked": 0
+        }
+      }
+    },
+    "stock": {
+      "methods": {
+        "C": {
+          "accepted": 8,
+          "assumed": 6,
+          "blocked": 0,
+          "both": 6,
+          "clear": 6,
+          "common_pairs": 2,
+          "extra": 0,
+          "proposed": 6,
+          "target": 2,
+          "wrong": 6
+        },
+        "S": {
+          "accepted": 8,
+          "assumed": 0,
+          "blocked": 1,
+          "both": 4,
+          "clear": 5,
+          "common_pairs": 2,
+          "extra": 0,
+          "proposed": 6,
+          "target": 4,
+          "wrong": 4
+        },
+        "U": {
+          "accepted": 2,
+          "assumed": 0,
+          "blocked": 0,
+          "both": 2,
+          "clear": 2,
+          "common_pairs": 0,
+          "extra": 0,
+          "proposed": 2,
+          "target": 2,
+          "wrong": 0
+        },
+        "U0": {
+          "accepted": 8,
+          "assumed": 0,
+          "blocked": 1,
+          "both": 4,
+          "clear": 5,
+          "common_pairs": 2,
+          "extra": 0,
+          "proposed": 6,
+          "target": 4,
+          "wrong": 4
+        },
+        "UT": {
+          "accepted": 2,
+          "assumed": 0,
+          "blocked": 0,
+          "both": 2,
+          "clear": 2,
+          "common_pairs": 0,
+          "extra": 6,
+          "proposed": 2,
+          "target": 2,
+          "wrong": 0
+        },
+        "UV": {
+          "accepted": 5,
+          "assumed": 0,
+          "blocked": 0,
+          "both": 4,
+          "clear": 4,
+          "common_pairs": 0,
+          "extra": 6,
+          "proposed": 4,
+          "target": 5,
+          "wrong": 0
+        }
+      },
+      "pairs": 4,
+      "qualifying_signs": 0,
+      "signs": 8,
+      "vs": {
+        "C": {
+          "changed": 4,
+          "gains": 0,
+          "losses": 2,
+          "new_blocked": 0
+        },
+        "UT": {
+          "changed": 2,
+          "gains": 2,
+          "losses": 0,
+          "new_blocked": 0
+        }
+      }
+    }
+  },
+  "render": {
+    "batch": "cxblind01pixels",
+    "cases_sha256": "d4388b6ff7fd381feca06266ff7b7268ad21177885c95f9daf10988cb61c62f3",
+    "checkpoint": "0db3004dc9689f8f8f0aa4af2199df5ce8d044ee",
+    "commit": "8633341a48540c6301f39c2fcc15ea10e0b7f0c2",
+    "cpu_s": 5.23145,
+    "files_sha256": "0c1f87026ed1cb475ecc15fa1e6fada97d92f3d203b26f564e69d3c37c0715ac",
+    "packages": {
+      "mujoco": "4.1.0",
+      "numpy": "2.2.6",
+      "scipy": "1.15.3"
+    },
+    "peak_kib": 476380,
+    "python": "3.12.16",
+    "rows_sha256": "6927122dc3bb432e053316efdd1b0890ccdc37ca60a8bb102697b63108f20543",
+    "spec": {
+      "cases": [
+        "stock/table",
+        "stock/bench",
+        "stock/counter",
+        "stock/bar",
+        "lower/table",
+        "lower/bench",
+        "lower/counter",
+        "lower/bar"
+      ],
+      "fable": "9824e719022a6a34198d291a9e92998af14a4aaa",
+      "methods": [
+        "S",
+        "U0",
+        "U",
+        "UT",
+        "UV",
+        "C"
+      ],
+      "signs": [
+        -18,
+        18
+      ],
+      "source": {
+        "arch": 89,
+        "device": "NVIDIA GeForce RTX 4070 Laptop GPU",
+        "warp": "1.20.1"
+      },
+      "tolerance_m": 1e-08
+    },
+    "start": "2026-12-16T03:36:55.078329+00:00",
+    "threads": {
+      "OMP_NUM_THREADS": "1",
+      "OPENBLAS_NUM_THREADS": "1"
+    },
+    "wall_s": 13.07428
+  },
+  "score": {
+    "batch": "cxblind01",
+    "cases_sha256": "d4388b6ff7fd381feca06266ff7b7268ad21177885c95f9daf10988cb61c62f3",
+    "checkpoint": "0db3004dc9689f8f8f0aa4af2199df5ce8d044ee",
+    "commit": "8633341a48540c6301f39c2fcc15ea10e0b7f0c2",
+    "cpu_s": 4.80754,
+    "files_sha256": "0c1f87026ed1cb475ecc15fa1e6fada97d92f3d203b26f564e69d3c37c0715ac",
+    "packages": {
+      "mujoco": "3.3.7",
+      "numpy": "2.2.6",
+      "scipy": "1.15.3"
+    },
+    "peak_kib": 267332,
+    "python": "3.10.12",
+    "rows_sha256": "2cf11a630326979c3f1e9c6f4779f1389a78648f4d8faf60563a711e1879e6f9",
+    "spec": {
+      "cases": [
+        "stock/table",
+        "stock/bench",
+        "stock/counter",
+        "stock/bar",
+        "lower/table",
+        "lower/bench",
+        "lower/counter",
+        "lower/bar"
+      ],
+      "fable": "9824e719022a6a34198d291a9e92998af14a4aaa",
+      "methods": [
+        "S",
+        "U0",
+        "U",
+        "UT",
+        "UV",
+        "C"
+      ],
+      "signs": [
+        -18,
+        18
+      ],
+      "source": {
+        "frozen": "ca4dc3fb79c4f66ba33afa1a969a90689f5bd2ac3f093628d7ceff5f8469ee48",
+        "images": "6927122dc3bb432e053316efdd1b0890ccdc37ca60a8bb102697b63108f20543"
+      },
+      "tolerance_m": 1e-08
+    },
+    "start": "2026-12-16T03:37:31.669901+00:00",
+    "threads": {
+      "OMP_NUM_THREADS": "1",
+      "OPENBLAS_NUM_THREADS": "1"
+    },
+    "wall_s": 6.3588
+  }
+}

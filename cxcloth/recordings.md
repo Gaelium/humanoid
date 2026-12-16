@@ -129,3 +129,24 @@ The two supervised invocations took 1.862 and 1.937 s. Both measured
 41.05 MiB peak graphics allocation, at least 7,195 MiB free, 45 °C
 peak GPU temperature, and CPU package peaks of 68 and 71 °C
 respectively. The inspected images and source geometry remain local.
+
+## First complete R2 Grip film · 16 December 2026 UTC
+
+The tight inspection view follows all 296 saved times from 0 to
+11.80 s, including the approach, closure, contact and failure to
+gather the top. Last sample held for one frame, total 11.84 s.
+The first export exposed a label/value ordering error, fixed with a
+two-frame overlay test at `af8a540`. A second was interrupted on
+CPU heat. Both remain separate. The next invocation completed using
+NVIDIA EGL, 48 °C peak GPU, 93 °C peak CPU, 41.05 MiB attributed,
+7,192 MiB minimum free and 44.523 s of supervisory holds.
+
+[Decoded stream and hashes](../cx/results/cxfilm01.json) bind the
+video and trace to the original numerical Grip record. [The
+decoder](../cx/film_audit.py) checked every 1280 × 720 RGB frame,
+the encoded rate, duration and every 40 ms trace timestamp with CUDA
+hidden. It took 1.05 s with a 68 °C package peak. Output remains
+local. Recheck with the installed GPU interpreter on one supervised
+CPU lane using `cx.cool cx.film_audit DIRECTORY_NAME`, passing the
+specific folder beneath `.local/cxcloth/views`. Each export has a new
+directory. No new dynamics, task credit or real-world evidence.

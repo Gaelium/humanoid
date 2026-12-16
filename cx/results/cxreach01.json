@@ -1,0 +1,663 @@
+{
+  "advance": {
+    "G": true,
+    "N": true
+  },
+  "attempts": 2,
+  "batch": "cxreach01",
+  "comparison": {
+    "NG": {
+      "cpu": {
+        "base": 39.37716461400001,
+        "family_mix95": [
+          0.9888869159282521,
+          0.9991344949414764
+        ],
+        "speedup": 0.9919703460928617,
+        "variant": 39.695909025000006
+      },
+      "faster": 6,
+      "median_complete_delta_s": -0.00017400100477971137,
+      "slower": [
+        12420052,
+        12420016,
+        12420022
+      ],
+      "wall": {
+        "base": 53.29490384701057,
+        "family_mix95": [
+          0.9523237199858834,
+          1.1075194524482426
+        ],
+        "speedup": 0.9835818101605168,
+        "variant": 54.18451550899772
+      }
+    },
+    "VG": {
+      "cpu": {
+        "base": 42.883011988999996,
+        "family_mix95": [
+          0.9984795737313004,
+          1.2567438524891772
+        ],
+        "speedup": 1.0802879450875602,
+        "variant": 39.695909025000006
+      },
+      "faster": 5,
+      "median_complete_delta_s": 0.0016793379909358919,
+      "slower": [
+        12420036,
+        12420048,
+        12420052,
+        12420016
+      ],
+      "wall": {
+        "base": 70.95249792403774,
+        "family_mix95": [
+          0.9800454749771621,
+          1.7714637354269631
+        ],
+        "speedup": 1.3094607796623297,
+        "variant": 54.18451550899772
+      }
+    },
+    "VN": {
+      "cpu": {
+        "base": 42.883011988999996,
+        "family_mix95": [
+          1.0011460831886294,
+          1.2604376622623445
+        ],
+        "speedup": 1.0890324991493554,
+        "variant": 39.37716461400001
+      },
+      "faster": 4,
+      "median_complete_delta_s": 0.00011626997729763389,
+      "slower": [
+        12420036,
+        12420048,
+        12420052,
+        12420020,
+        12420016
+      ],
+      "wall": {
+        "base": 70.95249792403774,
+        "family_mix95": [
+          0.8865861348567405,
+          1.764059675272558
+        ],
+        "speedup": 1.3313186215274055,
+        "variant": 53.29490384701057
+      }
+    }
+  },
+  "fable": "9824e719022a6a34198d291a9e92998af14a4aaa",
+  "prefer_gpu": false,
+  "results": {
+    "G-12420000": "6a69ce3ebdc9e3da6476b982dad6ff7d3e755e70c39767e8368ac065a72b3cab",
+    "G-12420004": "8b6ab159a52f54aaa514db0b79f48ab0d3054e0c655a7934189736a48f4cadb1",
+    "G-12420016": "1cd536e4aefa163a6f3c48f268d33ebc4a64a105f8f52dc6d5c5ac236e6d36bf",
+    "G-12420020": "2d6443613ad4418d14f167ddfe4640ec8a18cafc168926b48e619416ff4bd5eb",
+    "G-12420022": "549258eb0f787726f875630dff66c30d969a4c16e6e7320ef030d4b7e2753776",
+    "G-12420036": "e19cd2fabc6f2dff4410fe4a7f0cc131d7ead1b58f01ada4d0e88dcedf4f37be",
+    "G-12420048": "e10387f2c36225f7ea83f89fbd6e28e154d982e32b9c386e7da720a3fb62d648",
+    "G-12420052": "db2cec495d5529483811e72d1e69466611cef13a707115fbd806e04cc128a610",
+    "G-12420055": "c99639c40b58b8e877e98b00c9430a118a91ab735ac7ea0d310066d1a93110e3",
+    "N-12420000": "9cc8b11e2ff1adf2c1218b4f7d2213663ca8d48c401d1c9d09f9fbac6b6abce5",
+    "N-12420004": "baa2720ff01d0972e3aa1d31e52c2b803efe55d38fc3a48ec4fa229d944bd86c",
+    "N-12420016": "d5e08c646d7a06877caa43cf2555798f71524404897f3a0cb1920baddad12336",
+    "N-12420020": "52356f819e91da72d69d354f50a7e9200663f7fa132385bcaf7da2fbcc64bfcb",
+    "N-12420022": "0e59247e9df650ff888992ada575f2f8227ca770a900fd723b7e2cca389ac0ab",
+    "N-12420036": "89bb7f05d062d35e249d9cbc9cf2acaa1892acaa2fd1488b38076b80dabfd99f",
+    "N-12420048": "dd292a596001018c0e06e80f3afa0990aba322d6922432c6465216251450ac3e",
+    "N-12420052": "0a806716e179a74f756c8134907239697fc9d0f92febb5b81cd821ea0f01a9f1",
+    "N-12420055": "2afdb5150edd3892084f142747ec3ea156871da91444eab633849d00837d8fd2",
+    "V-12420000": "83f896827f4f47472dcab7cc3dfc8af2b6962902750faa355c1cbf3bd773422f",
+    "V-12420004": "3405b25ea9789d1078011805ce2f2ea5dbcb046e4217fe4781fcd92c927cda8e",
+    "V-12420016": "6e280ebcdba264774b8f72422e8280014ac38b2fd96f8411c4a7fe49adafd624",
+    "V-12420020": "ba4a7bf74d6df99b6dc3ee9acdcb72bddbf9d1a027ecb000152d01eba6259c68",
+    "V-12420022": "c487a70181c92de365475471e98b4eafffe5605c8ea308c0efaeabcdcb07420f",
+    "V-12420036": "e075d951b422c99ced05dab728bb5ba280978bfe22a1259b7c91fce43c7adcea",
+    "V-12420048": "810d82146370eef349623f9a1acd371239629701b0917539e406aa7d25b6228f",
+    "V-12420052": "76a49dea0d365feb47cade8eb91e1f919f9955637032c2797707b38720c054d3",
+    "V-12420055": "b6850c9e5e365be5c18506db9695df7aa84791609dd2aa99454a20188c388bb7"
+  },
+  "revisions": [
+    "8633341a48540c6301f39c2fcc15ea10e0b7f0c2"
+  ],
+  "rows": [
+    {
+      "G": {
+        "audit": {
+          "changed": 0,
+          "max_error": 0.0,
+          "packets": 0,
+          "skip_changed": 0,
+          "unsafe_skip": 0
+        },
+        "checks": 148,
+        "combined_cpu": 0.28545307200000014,
+        "cpu": 0.28545307200000014,
+        "peak_kib": 335544,
+        "screening": {
+          "requested": 1,
+          "wall_s": 0.0
+        },
+        "wall": 0.28596347899292596
+      },
+      "N": {
+        "audit": {
+          "changed": 0,
+          "max_error": 0.0,
+          "packets": 0,
+          "skip_changed": 0,
+          "unsafe_skip": 0
+        },
+        "checks": 148,
+        "combined_cpu": 0.28686312000000014,
+        "cpu": 0.28686312000000014,
+        "peak_kib": 335544,
+        "screening": {
+          "requested": 1,
+          "wall_s": 0.0
+        },
+        "wall": 0.2873419919924345
+      },
+      "V": {
+        "audit": {},
+        "checks": 148,
+        "combined_cpu": 0.297109314,
+        "cpu": 0.297109314,
+        "peak_kib": 335544,
+        "screening": {},
+        "wall": 0.2975764870061539
+      },
+      "calls": 213,
+      "changes": [],
+      "numeric": true,
+      "planned": true,
+      "program": "0b64e1badae47a3524aad4620680ea89f760d168462e9ffaf04d2ccddc9b16ed",
+      "seed": 12420000,
+      "task": "cup",
+      "tried": 1
+    },
+    {
+      "G": {
+        "audit": {
+          "changed": 0,
+          "max_error": 0.0,
+          "packets": 0,
+          "skip_changed": 0,
+          "unsafe_skip": 0
+        },
+        "checks": 140,
+        "combined_cpu": 0.28901841699999986,
+        "cpu": 0.28901841699999986,
+        "peak_kib": 335544,
+        "screening": {
+          "requested": 1,
+          "wall_s": 0.0
+        },
+        "wall": 0.28945754398591816
+      },
+      "N": {
+        "audit": {
+          "changed": 0,
+          "max_error": 0.0,
+          "packets": 0,
+          "skip_changed": 0,
+          "unsafe_skip": 0
+        },
+        "checks": 140,
+        "combined_cpu": 0.2890840290000001,
+        "cpu": 0.2890840290000001,
+        "peak_kib": 335544,
+        "screening": {
+          "requested": 1,
+          "wall_s": 0.0
+        },
+        "wall": 0.2895498920115642
+      },
+      "V": {
+        "audit": {},
+        "checks": 140,
+        "combined_cpu": 0.28950663099999985,
+        "cpu": 0.28950663099999985,
+        "peak_kib": 335544,
+        "screening": {},
+        "wall": 0.2900200540025253
+      },
+      "calls": 197,
+      "changes": [],
+      "numeric": true,
+      "planned": true,
+      "program": "1c71ea707a4989750e054a3a0b8b6dd4825e7aff37ab236a1eec9abd31d1b74a",
+      "seed": 12420004,
+      "task": "mug",
+      "tried": 1
+    },
+    {
+      "G": {
+        "audit": {
+          "changed": 0,
+          "max_error": 8.881784197001252e-16,
+          "packets": 2,
+          "skip_changed": 0,
+          "unsafe_skip": 0
+        },
+        "checks": 9912,
+        "combined_cpu": 4.855735698,
+        "cpu": 4.854693049,
+        "peak_kib": 335544,
+        "screening": {
+          "batches": 2,
+          "kernel_ms": 0.20873599499464035,
+          "predictions": 1024,
+          "requested": 650,
+          "screened": 646,
+          "service_cpu_s": 0.0010426490000001731,
+          "skipped": 269,
+          "wall_s": 0.0023677930294070393
+        },
+        "wall": 4.972868921002373
+      },
+      "N": {
+        "audit": {
+          "changed": 0,
+          "max_error": 0.0,
+          "packets": 0,
+          "skip_changed": 0,
+          "unsafe_skip": 0
+        },
+        "checks": 9912,
+        "combined_cpu": 4.82973488,
+        "cpu": 4.82973488,
+        "peak_kib": 335544,
+        "screening": {
+          "batches": 2,
+          "kernel_ms": 0.0,
+          "predictions": 1024,
+          "requested": 650,
+          "screened": 646,
+          "service_cpu_s": 0.0,
+          "skipped": 269,
+          "wall_s": 0.0020504069980233908
+        },
+        "wall": 5.531268455990357
+      },
+      "V": {
+        "audit": {},
+        "checks": 9912,
+        "combined_cpu": 4.844916587,
+        "cpu": 4.844916587,
+        "peak_kib": 335544,
+        "screening": {},
+        "wall": 4.8548119100159965
+      },
+      "calls": 28439,
+      "changes": [],
+      "numeric": true,
+      "planned": true,
+      "program": "c6e4109260c8645c50f0966bb71d35e0a9e10d05b164efd2fe073b599c6f292a",
+      "seed": 12420036,
+      "task": "shelf",
+      "tried": 650
+    },
+    {
+      "G": {
+        "audit": {
+          "changed": 0,
+          "max_error": 0.0,
+          "packets": 0,
+          "skip_changed": 0,
+          "unsafe_skip": 0
+        },
+        "checks": 198,
+        "combined_cpu": 0.3654692139999973,
+        "cpu": 0.3654692139999973,
+        "peak_kib": 335544,
+        "screening": {
+          "requested": 1,
+          "wall_s": 0.0
+        },
+        "wall": 0.3662493730080314
+      },
+      "N": {
+        "audit": {
+          "changed": 0,
+          "max_error": 0.0,
+          "packets": 0,
+          "skip_changed": 0,
+          "unsafe_skip": 0
+        },
+        "checks": 198,
+        "combined_cpu": 0.37273567799999796,
+        "cpu": 0.37273567799999796,
+        "peak_kib": 335544,
+        "screening": {
+          "requested": 1,
+          "wall_s": 0.0
+        },
+        "wall": 0.4276229440001771
+      },
+      "V": {
+        "audit": {},
+        "checks": 198,
+        "combined_cpu": 0.36357095500000014,
+        "cpu": 0.36357095500000014,
+        "peak_kib": 335544,
+        "screening": {},
+        "wall": 0.36440522299380973
+      },
+      "calls": 330,
+      "changes": [],
+      "numeric": true,
+      "planned": true,
+      "program": "150cfbb143993ad89e47a30a090f51f5a54bb7c90a32e00d1cca0a58067d6e2e",
+      "seed": 12420048,
+      "task": "sink",
+      "tried": 1
+    },
+    {
+      "G": {
+        "audit": {
+          "changed": 0,
+          "max_error": 0.0,
+          "packets": 0,
+          "skip_changed": 0,
+          "unsafe_skip": 0
+        },
+        "checks": 193,
+        "combined_cpu": 0.36617356400000034,
+        "cpu": 0.36617356400000034,
+        "peak_kib": 335544,
+        "screening": {
+          "requested": 1,
+          "wall_s": 0.0
+        },
+        "wall": 0.42034874702221714
+      },
+      "N": {
+        "audit": {
+          "changed": 0,
+          "max_error": 0.0,
+          "packets": 0,
+          "skip_changed": 0,
+          "unsafe_skip": 0
+        },
+        "checks": 193,
+        "combined_cpu": 0.3579932200000009,
+        "cpu": 0.3579932200000009,
+        "peak_kib": 335544,
+        "screening": {
+          "requested": 1,
+          "wall_s": 0.0
+        },
+        "wall": 0.3586920820234809
+      },
+      "V": {
+        "audit": {},
+        "checks": 193,
+        "combined_cpu": 0.356925234000002,
+        "cpu": 0.356925234000002,
+        "peak_kib": 335544,
+        "screening": {},
+        "wall": 0.35766654199687764
+      },
+      "calls": 254,
+      "changes": [],
+      "numeric": true,
+      "planned": true,
+      "program": "f46e3d1c48c4bf0515cfa89a67591d2065458fafe7820dc6c9506d35c1e31468",
+      "seed": 12420052,
+      "task": "rack",
+      "tried": 1
+    },
+    {
+      "G": {
+        "audit": {
+          "changed": 0,
+          "max_error": 0.0,
+          "packets": 0,
+          "skip_changed": 0,
+          "unsafe_skip": 0
+        },
+        "checks": 136,
+        "combined_cpu": 0.24347940999999906,
+        "cpu": 0.24347940999999906,
+        "peak_kib": 335544,
+        "screening": {
+          "requested": 1,
+          "wall_s": 0.0
+        },
+        "wall": 0.24403683899436146
+      },
+      "N": {
+        "audit": {
+          "changed": 0,
+          "max_error": 0.0,
+          "packets": 0,
+          "skip_changed": 0,
+          "unsafe_skip": 0
+        },
+        "checks": 136,
+        "combined_cpu": 0.2436592260000019,
+        "cpu": 0.2436592260000019,
+        "peak_kib": 335544,
+        "screening": {
+          "requested": 1,
+          "wall_s": 0.0
+        },
+        "wall": 0.24421083999914117
+      },
+      "V": {
+        "audit": {},
+        "checks": 136,
+        "combined_cpu": 0.2436708309999993,
+        "cpu": 0.2436708309999993,
+        "peak_kib": 335544,
+        "screening": {},
+        "wall": 0.24419218499679118
+      },
+      "calls": 189,
+      "changes": [],
+      "numeric": true,
+      "planned": true,
+      "program": "a61dffe4fe4757ad6d3ffe8248598626ded10fe20b503b8b520d507b454d7e41",
+      "seed": 12420020,
+      "task": "block",
+      "tried": 1
+    },
+    {
+      "G": {
+        "audit": {
+          "changed": 0,
+          "max_error": 0.0,
+          "packets": 0,
+          "skip_changed": 0,
+          "unsafe_skip": 0
+        },
+        "checks": 134,
+        "combined_cpu": 0.23727001600000008,
+        "cpu": 0.23727001600000008,
+        "peak_kib": 335544,
+        "screening": {
+          "requested": 1,
+          "wall_s": 0.0
+        },
+        "wall": 0.23777812600019388
+      },
+      "N": {
+        "audit": {
+          "changed": 0,
+          "max_error": 0.0,
+          "packets": 0,
+          "skip_changed": 0,
+          "unsafe_skip": 0
+        },
+        "checks": 134,
+        "combined_cpu": 0.23571920200000207,
+        "cpu": 0.23571920200000207,
+        "peak_kib": 335544,
+        "screening": {
+          "requested": 1,
+          "wall_s": 0.0
+        },
+        "wall": 0.23621505798655562
+      },
+      "V": {
+        "audit": {},
+        "checks": 134,
+        "combined_cpu": 0.23555479999999918,
+        "cpu": 0.23555479999999918,
+        "peak_kib": 335544,
+        "screening": {},
+        "wall": 0.236098788009258
+      },
+      "calls": 185,
+      "changes": [],
+      "numeric": true,
+      "planned": true,
+      "program": "21ad868cff8f7fec6b43975f4a8918ea4db7521957cfc2002c2ecb4e00216493",
+      "seed": 12420016,
+      "task": "spoon",
+      "tried": 1
+    },
+    {
+      "G": {
+        "audit": {
+          "changed": 0,
+          "max_error": 1.7763568394002505e-15,
+          "packets": 120,
+          "skip_changed": 0,
+          "unsafe_skip": 0
+        },
+        "checks": 4431,
+        "combined_cpu": 10.74181783,
+        "cpu": 10.680112034,
+        "peak_kib": 335544,
+        "screening": {
+          "batches": 120,
+          "kernel_ms": 10.042655965313315,
+          "predictions": 56156,
+          "requested": 56160,
+          "screened": 56156,
+          "service_cpu_s": 0.061705796000000035,
+          "skipped": 41078,
+          "wall_s": 0.1311687078268733
+        },
+        "wall": 16.433905401005177
+      },
+      "N": {
+        "audit": {
+          "changed": 0,
+          "max_error": 0.0,
+          "packets": 0,
+          "skip_changed": 0,
+          "unsafe_skip": 0
+        },
+        "checks": 4431,
+        "combined_cpu": 10.711398432,
+        "cpu": 10.711398432,
+        "peak_kib": 335544,
+        "screening": {
+          "batches": 120,
+          "kernel_ms": 0.0,
+          "predictions": 56156,
+          "requested": 56160,
+          "screened": 56156,
+          "service_cpu_s": 0.0,
+          "skipped": 41078,
+          "wall_s": 0.11646678295801394
+        },
+        "wall": 16.538420733995736
+      },
+      "V": {
+        "audit": {},
+        "checks": 4431,
+        "combined_cpu": 13.781146397999997,
+        "cpu": 13.781146397999997,
+        "peak_kib": 335544,
+        "screening": {},
+        "wall": 30.04908962600166
+      },
+      "calls": 14177,
+      "changes": [],
+      "numeric": true,
+      "planned": false,
+      "program": null,
+      "seed": 12420055,
+      "task": "rack",
+      "tried": 56160
+    },
+    {
+      "G": {
+        "audit": {
+          "changed": 0,
+          "max_error": 3.552713678800501e-15,
+          "packets": 105,
+          "skip_changed": 0,
+          "unsafe_skip": 0
+        },
+        "checks": 28158,
+        "combined_cpu": 22.311491804000006,
+        "cpu": 22.253523619000006,
+        "peak_kib": 335544,
+        "screening": {
+          "batches": 105,
+          "kernel_ms": 8.796448005363345,
+          "predictions": 5036,
+          "requested": 5040,
+          "screened": 5036,
+          "service_cpu_s": 0.05796818500000023,
+          "skipped": 2731,
+          "wall_s": 0.07354041887447238
+        },
+        "wall": 30.933907078986522
+      },
+      "N": {
+        "audit": {
+          "changed": 0,
+          "max_error": 0.0,
+          "packets": 0,
+          "skip_changed": 0,
+          "unsafe_skip": 0
+        },
+        "checks": 28158,
+        "combined_cpu": 22.049976827000002,
+        "cpu": 22.049976827000002,
+        "peak_kib": 335684,
+        "screening": {
+          "batches": 105,
+          "kernel_ms": 0.0,
+          "predictions": 5036,
+          "requested": 5040,
+          "screened": 5036,
+          "service_cpu_s": 0.0,
+          "skipped": 2731,
+          "wall_s": 0.04140178099623881
+        },
+        "wall": 29.381581849011127
+      },
+      "V": {
+        "audit": {},
+        "checks": 28158,
+        "combined_cpu": 22.470611238999993,
+        "cpu": 22.470611238999993,
+        "peak_kib": 335544,
+        "screening": {},
+        "wall": 34.25863710901467
+      },
+      "calls": 63633,
+      "changes": [],
+      "numeric": true,
+      "planned": false,
+      "program": null,
+      "seed": 12420022,
+      "task": "block",
+      "tried": 5040
+    }
+  ],
+  "starts": 28,
+  "valid": true
+}
