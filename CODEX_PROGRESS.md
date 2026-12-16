@@ -265,3 +265,15 @@ bounds tangential use from the failed pickups. Run
 `python -m unittest tests.test_cxsense_axis tests.test_cxcloth_shear`.
 No new task credit. Check endpoint errors, observation timing and
 changes in robot outcomes independently.
+
+## 2026-12-16 · guide sensitivity and optical execution controls
+
+`7c428731d5efb79aaec49f14ec7e7cd907a4d54e` checks the tandem guide
+after the single carriage lacked a verified load rating. The second
+guide adds about 131 g to one hand, still needs tight alignment and
+is deferred. Its cost is a separate sensitivity. Recheck guide fits
+with `python -m unittest tests.test_cx_tandem` and independent measured
+ratings. No new household trial. The [mug transfer protocol](cxsense/transfer_protocol.md)
+freezes eight requests using the Fable planner and Codex optical rules
+before reading the next optical scores. Check wrong acceptances as
+well as recoveries.
