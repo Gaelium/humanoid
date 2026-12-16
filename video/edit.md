@@ -88,3 +88,49 @@ No narration audio. Use the card text as draft narration.
 See [local paths and digests](../evidence/clips.json). Regenerate individual clips
 with `python -m robot.run replay ID --capture` from the project root. Replays carry
 a different overlay and checksum. Original and replay footage stay local.
+
+## Phase 2 · cxfilm01 · 16 December 2026 UTC
+
+Keep the two separate comparisons in full, including both negative
+outcomes. Leave the earlier reel unchanged. Local MP4 files are in
+`.local/cxfilms/cxfilm01-{mug,plate}/paired.mp4` under the development
+checkout. All four views are uncut simulation at normal speed. The
+[registered selection](storyboard.md) contains every change in credit
+between S and H on the [nine selected cases](../cxsense/cxview02.md).
+The common 7/9 result is shown in both clips.
+
+| Recording | Duration | Actual samples S / H | Review cue |
+|---|---:|---:|---|
+| [Mug manifest](cxfilm01-mug.json) | 18.80 s | 376 / 376 | S slips at release, 15.36 s. H earns credit. Several grasp inputs changed. |
+| [Plate manifest](cxfilm01-plate.json) | 28.05 s | 561 / 560 | H exceeds the 10 N support threshold during grip at 13.795 s. Both place the plate. The final 50 ms on H displays a marked end hold. |
+
+Charts show 20 Hz article height relative to each start. The numeric
+force, event and credit overlays use the original 200 Hz monitor,
+including its full-run peak. They summarize the whole trial even when
+shown over the beginning. An isolated failing sample establishes no
+precise impulse duration. H reuses the recorded R execution where its
+policy produced the same command. Replay of recorded states is separate
+from replanning or observation. Each model and tape is authenticated
+before loading. Reconstructed article positions differed from the
+recorded positions by at most 0.049 mm, within the 0.5 mm check.
+
+The [renderer](../cx/replay.py) uses a fixed world and close view for
+each side. The following examples assume the original local tapes and
+a Mesa software EGL installation. Use a fresh output directory for a
+render. Preserve the originals. Run each command separately through
+the project storage guard on a cool host with no other worker.
+
+```sh
+source scripts/env.sh
+export CUDA_VISIBLE_DEVICES="" LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe LP_NUM_THREADS=1
+export __EGL_VENDOR_LIBRARY_FILENAMES=/usr/share/glvnd/egl_vendor.d/50_mesa.json
+export EGL_PLATFORM=surfaceless PYOPENGL_PLATFORM=egl MUJOCO_GL=egl
+taskset -c 28 nice -n 15 python -m cx.cool cx.check_films
+taskset -c 28 nice -n 15 python -m cx.cool cx.replay mug --folder .local/review-films
+taskset -c 28 nice -n 15 python -m cx.cool cx.replay plate --folder .local/review-films
+```
+
+The [originals check](../cx/check_films.py) decodes every frame and
+requires the committed video and source digests. A different software
+renderer or codec may change the encoded bytes. It does not alter
+the trial outcome.

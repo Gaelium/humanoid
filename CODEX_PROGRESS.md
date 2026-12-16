@@ -201,3 +201,15 @@ model and require exact final-prefix rigid hashes before interpreting
 the path. No new Fable code or pickup credit. Reproduce with the
 isolated MuJoCo 4.1.0 environment. Disallow target edits and retain
 coupled tests for any new aiming recommendation.
+
+## 2026-12-16 · lower CPU load
+
+`7d9bcf26accec8ea7f1834595cdc28d91c27885a` introduces
+[a single-worker launcher](cx/cool.py) following a 100 °C CPU
+package reading during shared work. It adds a local advisory lock,
+checks for temperature every 50 ms and aborts at a sampled 94 °C.
+Run `python -m unittest tests.test_cx_cool tests.test_cx_thermal`.
+A 100 s observation without simulations had 984 samples, median 51 °C,
+maximum 71 °C and no added throttling time. The two-clip decode test
+peaked at 71 °C. Preserve cooling delays when reporting wall times.
+The cause of short spikes remains uncertain. No controller gains.

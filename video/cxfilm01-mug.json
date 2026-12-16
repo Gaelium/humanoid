@@ -1,0 +1,45 @@
+{
+  "batch": "cxfilm01",
+  "task": "mug",
+  "resolution": [
+    1440,
+    896
+  ],
+  "fps": 20,
+  "frames": 376,
+  "seconds": 18.8,
+  "renderer": "llvmpipe (LLVM 15.0.7, 256 bits)",
+  "simulation": true,
+  "speed": 1,
+  "cuts": 0,
+  "programmed_starts": true,
+  "interventions": 0,
+  "source_sha256": "5d77d6970394f57cd31e1242d3b8cc674cb66d47f64279987ec65ab3b2eca999",
+  "script_sha256": "7e8adcfa77021f82fd73bcf34496321e2eab7d6f2c5869fb82d6f9611bee2cf8",
+  "sha256": "2b8f189163faaa1647a86dd4e1f2a405dee06cc461bd1b4ecaaa747bbb1b8f68",
+  "wall_s": 267.0099596910004,
+  "channels": [
+    {
+      "run": "cxview02-sidescan-0022-S",
+      "recording": "5499de7d503430c95b8bd61e9e24a6fb9b70723f7b6cbadc7c3b6dae12d0b4e6",
+      "hold_frames": 0,
+      "frames": 376,
+      "max_body_difference_mm": 0.04802576008658772,
+      "final_state": "d0b0c4bbd49c888ca119f207d7b37bd9cb4bf9eb2567fc290330467e78ce9df8",
+      "reused_from": null,
+      "credit": 0,
+      "stage": "action"
+    },
+    {
+      "run": "cxview02-mug-both-H",
+      "recording": "4929412d33a88a6579109d5f56aa1e884f91c385f9e9f49d57700a1a894b592e",
+      "hold_frames": 0,
+      "frames": 376,
+      "max_body_difference_mm": 0.032134760217391325,
+      "final_state": "69e3c572978678cd8d8ce78c187daac6862e938788dcece1f265b193ed7a06b0",
+      "reused_from": "cxview02-mug-both-R",
+      "credit": 1,
+      "stage": "complete"
+    }
+  ]
+}

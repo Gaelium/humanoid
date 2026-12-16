@@ -1,0 +1,45 @@
+{
+  "batch": "cxfilm01",
+  "task": "plate",
+  "resolution": [
+    1440,
+    896
+  ],
+  "fps": 20,
+  "frames": 561,
+  "seconds": 28.05,
+  "renderer": "llvmpipe (LLVM 15.0.7, 256 bits)",
+  "simulation": true,
+  "speed": 1,
+  "cuts": 0,
+  "programmed_starts": true,
+  "interventions": 0,
+  "source_sha256": "5d77d6970394f57cd31e1242d3b8cc674cb66d47f64279987ec65ab3b2eca999",
+  "script_sha256": "7e8adcfa77021f82fd73bcf34496321e2eab7d6f2c5869fb82d6f9611bee2cf8",
+  "sha256": "f28c65c28daccb20141e4d1c6bbb95a77a4f4c8ebb1597ddadbda04fd0e33c15",
+  "wall_s": 439.21143758299877,
+  "channels": [
+    {
+      "run": "cxview02-sidescan-0029-S",
+      "recording": "b72dc7dfd40354619f9df888b66be4030d4d780ac5497429942154bf89a8760c",
+      "hold_frames": 0,
+      "frames": 561,
+      "max_body_difference_mm": 0.04358332071478065,
+      "final_state": "c208b7f29f5eeeaf5af0057d916d0da92cc92831832fa16bd8ffb079448723b7",
+      "reused_from": null,
+      "credit": 1,
+      "stage": "complete"
+    },
+    {
+      "run": "cxview02-plate-room-H",
+      "recording": "d035200e6b527aab5598275bdb21d07fe0f29cd0e490b24e479ee52b9d4fe5ac",
+      "hold_frames": 1,
+      "frames": 560,
+      "max_body_difference_mm": 0.043263824274024545,
+      "final_state": "cffa1a7aa121b87dde0a67d3c8088e084c55e0b1688919d65558d467dcb3a1d4",
+      "reused_from": "cxview02-plate-room-R",
+      "credit": 0,
+      "stage": "load"
+    }
+  ]
+}
