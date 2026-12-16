@@ -157,3 +157,27 @@ optics,mug,four layouts,target,higher,U,UT,48,38,38,0,0,65.741,88.27,65.741,88.2
 optics,mug,four layouts,target,higher,U0,U,48,21,38,21,4,30.701,57.725,65.741,88.27,35.417,20.833,50.0,exact layout bootstrap,cxangle02,development
 optics,mug,four layouts,target,higher,UT,UV,48,38,42,4,0,65.741,88.27,75.3,94.143,8.333,2.083,14.583,exact layout bootstrap,cxangle02,development
 optics,mug,four layouts,target,higher,S,U,48,8,38,34,4,8.696,29.578,65.741,88.27,62.5,54.167,70.833,exact layout bootstrap,cxangle02,development
+G7 placement,E,diagnostic all,clearance,higher,C flatmixed,J forward,6,2,4,2,0,9.677,70.001,29.999,90.323,33.333,-48.82,81.608,discordant proportions,cxcase02_diagnostic,development
+G7 placement,E,diagnostic all,collision,lower,C flatmixed,J forward,6,2,0,2,0,9.677,70.001,0.0,39.033,33.333,-48.82,81.608,discordant proportions,cxcase02_diagnostic,development
+G7 placement,E,diagnostic all,credit,higher,C flatmixed,J forward,6,2,4,2,0,9.677,70.001,29.999,90.323,33.333,-48.82,81.608,discordant proportions,cxcase02_diagnostic,development
+G7 placement,E,diagnostic all,no_touch,higher,C flatmixed,J forward,6,2,4,2,0,9.677,70.001,29.999,90.323,33.333,-48.82,81.608,discordant proportions,cxcase02_diagnostic,development
+G7 placement,E,diagnostic all,ran,higher,C flatmixed,J forward,6,6,6,0,0,60.967,100.0,60.967,100.0,0.0,-51.825,51.825,discordant proportions,cxcase02_diagnostic,development
+G7 placement,E,diagnostic all,touched,lower,C flatmixed,J forward,6,2,0,2,0,9.677,70.001,0.0,39.033,33.333,-48.82,81.608,discordant proportions,cxcase02_diagnostic,development
+G7 placement,E,diagnostic witness,clearance,higher,C flatmixed,J forward,2,0,2,2,0,0.0,65.762,34.238,100.0,100.0,-77.639,100.0,discordant proportions,cxcase02_diagnostic,development
+G7 placement,E,diagnostic witness,collision,lower,C flatmixed,J forward,2,2,0,2,0,34.238,100.0,0.0,65.762,100.0,-77.639,100.0,discordant proportions,cxcase02_diagnostic,development
+G7 placement,E,diagnostic witness,credit,higher,C flatmixed,J forward,2,0,2,2,0,0.0,65.762,34.238,100.0,100.0,-77.639,100.0,discordant proportions,cxcase02_diagnostic,development
+G7 placement,E,diagnostic witness,no_touch,higher,C flatmixed,J forward,2,0,2,2,0,0.0,65.762,34.238,100.0,100.0,-77.639,100.0,discordant proportions,cxcase02_diagnostic,development
+G7 placement,E,diagnostic witness,ran,higher,C flatmixed,J forward,2,2,2,0,0,34.238,100.0,34.238,100.0,0.0,-88.82,88.82,discordant proportions,cxcase02_diagnostic,development
+G7 placement,E,diagnostic witness,touched,lower,C flatmixed,J forward,2,2,0,2,0,34.238,100.0,0.0,65.762,100.0,-77.639,100.0,discordant proportions,cxcase02_diagnostic,development
+G7 placement,E,diagnostic other,clearance,higher,C flatmixed,J forward,2,0,0,0,0,0.0,65.762,0.0,65.762,0.0,-88.82,88.82,discordant proportions,cxcase02_diagnostic,development
+G7 placement,E,diagnostic other,collision,lower,C flatmixed,J forward,2,0,0,0,0,0.0,65.762,0.0,65.762,0.0,-88.82,88.82,discordant proportions,cxcase02_diagnostic,development
+G7 placement,E,diagnostic other,credit,higher,C flatmixed,J forward,2,0,0,0,0,0.0,65.762,0.0,65.762,0.0,-88.82,88.82,discordant proportions,cxcase02_diagnostic,development
+G7 placement,E,diagnostic other,no_touch,higher,C flatmixed,J forward,2,0,0,0,0,0.0,65.762,0.0,65.762,0.0,-88.82,88.82,discordant proportions,cxcase02_diagnostic,development
+G7 placement,E,diagnostic other,ran,higher,C flatmixed,J forward,2,2,2,0,0,34.238,100.0,34.238,100.0,0.0,-88.82,88.82,discordant proportions,cxcase02_diagnostic,development
+G7 placement,E,diagnostic other,touched,lower,C flatmixed,J forward,2,0,0,0,0,0.0,65.762,0.0,65.762,0.0,-88.82,88.82,discordant proportions,cxcase02_diagnostic,development
+G7 placement,E,diagnostic gain,clearance,higher,C flatmixed,J forward,2,2,2,0,0,34.238,100.0,34.238,100.0,0.0,-88.82,88.82,discordant proportions,cxcase02_diagnostic,development
+G7 placement,E,diagnostic gain,collision,lower,C flatmixed,J forward,2,0,0,0,0,0.0,65.762,0.0,65.762,0.0,-88.82,88.82,discordant proportions,cxcase02_diagnostic,development
+G7 placement,E,diagnostic gain,credit,higher,C flatmixed,J forward,2,2,2,0,0,34.238,100.0,34.238,100.0,0.0,-88.82,88.82,discordant proportions,cxcase02_diagnostic,development
+G7 placement,E,diagnostic gain,no_touch,higher,C flatmixed,J forward,2,2,2,0,0,34.238,100.0,34.238,100.0,0.0,-88.82,88.82,discordant proportions,cxcase02_diagnostic,development
+G7 placement,E,diagnostic gain,ran,higher,C flatmixed,J forward,2,2,2,0,0,34.238,100.0,34.238,100.0,0.0,-88.82,88.82,discordant proportions,cxcase02_diagnostic,development
+G7 placement,E,diagnostic gain,touched,lower,C flatmixed,J forward,2,0,0,0,0,0.0,65.762,0.0,65.762,0.0,-88.82,88.82,discordant proportions,cxcase02_diagnostic,development

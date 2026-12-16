@@ -1,0 +1,1117 @@
+{
+  "changes": {
+    "clearance": {
+      "gains": [
+        12420030,
+        12420042
+      ],
+      "losses": []
+    },
+    "collision": {
+      "gains": [],
+      "losses": [
+        12420030,
+        12420042
+      ]
+    },
+    "credit": {
+      "gains": [
+        12420030,
+        12420042
+      ],
+      "losses": []
+    },
+    "no_touch": {
+      "gains": [
+        12420030,
+        12420042
+      ],
+      "losses": []
+    },
+    "ran": {
+      "gains": [],
+      "losses": []
+    },
+    "touched": {
+      "gains": [],
+      "losses": [
+        12420030,
+        12420042
+      ]
+    }
+  },
+  "checkpoint": "0db3004dc9689f8f8f0aa4af2199df5ce8d044ee",
+  "comparisons": {
+    "all": {
+      "clearance": {
+        "delta": 0.3333333333333333,
+        "delta95": [
+          -0.48819841670986464,
+          0.8160794086981327
+        ],
+        "gains": 2,
+        "losses": 0,
+        "n": 6,
+        "new": 4,
+        "new95": [
+          0.2999933151383921,
+          0.9032285888942195
+        ],
+        "old": 2,
+        "old95": [
+          0.09677141110578051,
+          0.7000066848616079
+        ]
+      },
+      "collision": {
+        "delta": -0.3333333333333333,
+        "delta95": [
+          -0.8160794086981327,
+          0.48819841670986464
+        ],
+        "gains": 0,
+        "losses": 2,
+        "n": 6,
+        "new": 0,
+        "new95": [
+          0.0,
+          0.39033428790216523
+        ],
+        "old": 2,
+        "old95": [
+          0.09677141110578051,
+          0.7000066848616079
+        ]
+      },
+      "credit": {
+        "delta": 0.3333333333333333,
+        "delta95": [
+          -0.48819841670986464,
+          0.8160794086981327
+        ],
+        "gains": 2,
+        "losses": 0,
+        "n": 6,
+        "new": 4,
+        "new95": [
+          0.2999933151383921,
+          0.9032285888942195
+        ],
+        "old": 2,
+        "old95": [
+          0.09677141110578051,
+          0.7000066848616079
+        ]
+      },
+      "no_touch": {
+        "delta": 0.3333333333333333,
+        "delta95": [
+          -0.48819841670986464,
+          0.8160794086981327
+        ],
+        "gains": 2,
+        "losses": 0,
+        "n": 6,
+        "new": 4,
+        "new95": [
+          0.2999933151383921,
+          0.9032285888942195
+        ],
+        "old": 2,
+        "old95": [
+          0.09677141110578051,
+          0.7000066848616079
+        ]
+      },
+      "ran": {
+        "delta": 0.0,
+        "delta95": [
+          -0.5182537580005022,
+          0.5182537580005022
+        ],
+        "gains": 0,
+        "losses": 0,
+        "n": 6,
+        "new": 6,
+        "new95": [
+          0.6096657120978347,
+          1.0
+        ],
+        "old": 6,
+        "old95": [
+          0.6096657120978347,
+          1.0
+        ]
+      },
+      "touched": {
+        "delta": -0.3333333333333333,
+        "delta95": [
+          -0.8160794086981327,
+          0.48819841670986464
+        ],
+        "gains": 0,
+        "losses": 2,
+        "n": 6,
+        "new": 0,
+        "new95": [
+          0.0,
+          0.39033428790216523
+        ],
+        "old": 2,
+        "old95": [
+          0.09677141110578051,
+          0.7000066848616079
+        ]
+      }
+    },
+    "gain": {
+      "clearance": {
+        "delta": 0.0,
+        "delta95": [
+          -0.8881966011250106,
+          0.8881966011250106
+        ],
+        "gains": 0,
+        "losses": 0,
+        "n": 2,
+        "new": 2,
+        "new95": [
+          0.3423802275066532,
+          1.0
+        ],
+        "old": 2,
+        "old95": [
+          0.3423802275066532,
+          1.0
+        ]
+      },
+      "collision": {
+        "delta": 0.0,
+        "delta95": [
+          -0.8881966011250106,
+          0.8881966011250106
+        ],
+        "gains": 0,
+        "losses": 0,
+        "n": 2,
+        "new": 0,
+        "new95": [
+          0.0,
+          0.6576197724933468
+        ],
+        "old": 0,
+        "old95": [
+          0.0,
+          0.6576197724933468
+        ]
+      },
+      "credit": {
+        "delta": 0.0,
+        "delta95": [
+          -0.8881966011250106,
+          0.8881966011250106
+        ],
+        "gains": 0,
+        "losses": 0,
+        "n": 2,
+        "new": 2,
+        "new95": [
+          0.3423802275066532,
+          1.0
+        ],
+        "old": 2,
+        "old95": [
+          0.3423802275066532,
+          1.0
+        ]
+      },
+      "no_touch": {
+        "delta": 0.0,
+        "delta95": [
+          -0.8881966011250106,
+          0.8881966011250106
+        ],
+        "gains": 0,
+        "losses": 0,
+        "n": 2,
+        "new": 2,
+        "new95": [
+          0.3423802275066532,
+          1.0
+        ],
+        "old": 2,
+        "old95": [
+          0.3423802275066532,
+          1.0
+        ]
+      },
+      "ran": {
+        "delta": 0.0,
+        "delta95": [
+          -0.8881966011250106,
+          0.8881966011250106
+        ],
+        "gains": 0,
+        "losses": 0,
+        "n": 2,
+        "new": 2,
+        "new95": [
+          0.3423802275066532,
+          1.0
+        ],
+        "old": 2,
+        "old95": [
+          0.3423802275066532,
+          1.0
+        ]
+      },
+      "touched": {
+        "delta": 0.0,
+        "delta95": [
+          -0.8881966011250106,
+          0.8881966011250106
+        ],
+        "gains": 0,
+        "losses": 0,
+        "n": 2,
+        "new": 0,
+        "new95": [
+          0.0,
+          0.6576197724933468
+        ],
+        "old": 0,
+        "old95": [
+          0.0,
+          0.6576197724933468
+        ]
+      }
+    },
+    "other": {
+      "clearance": {
+        "delta": 0.0,
+        "delta95": [
+          -0.8881966011250106,
+          0.8881966011250106
+        ],
+        "gains": 0,
+        "losses": 0,
+        "n": 2,
+        "new": 0,
+        "new95": [
+          0.0,
+          0.6576197724933468
+        ],
+        "old": 0,
+        "old95": [
+          0.0,
+          0.6576197724933468
+        ]
+      },
+      "collision": {
+        "delta": 0.0,
+        "delta95": [
+          -0.8881966011250106,
+          0.8881966011250106
+        ],
+        "gains": 0,
+        "losses": 0,
+        "n": 2,
+        "new": 0,
+        "new95": [
+          0.0,
+          0.6576197724933468
+        ],
+        "old": 0,
+        "old95": [
+          0.0,
+          0.6576197724933468
+        ]
+      },
+      "credit": {
+        "delta": 0.0,
+        "delta95": [
+          -0.8881966011250106,
+          0.8881966011250106
+        ],
+        "gains": 0,
+        "losses": 0,
+        "n": 2,
+        "new": 0,
+        "new95": [
+          0.0,
+          0.6576197724933468
+        ],
+        "old": 0,
+        "old95": [
+          0.0,
+          0.6576197724933468
+        ]
+      },
+      "no_touch": {
+        "delta": 0.0,
+        "delta95": [
+          -0.8881966011250106,
+          0.8881966011250106
+        ],
+        "gains": 0,
+        "losses": 0,
+        "n": 2,
+        "new": 0,
+        "new95": [
+          0.0,
+          0.6576197724933468
+        ],
+        "old": 0,
+        "old95": [
+          0.0,
+          0.6576197724933468
+        ]
+      },
+      "ran": {
+        "delta": 0.0,
+        "delta95": [
+          -0.8881966011250106,
+          0.8881966011250106
+        ],
+        "gains": 0,
+        "losses": 0,
+        "n": 2,
+        "new": 2,
+        "new95": [
+          0.3423802275066532,
+          1.0
+        ],
+        "old": 2,
+        "old95": [
+          0.3423802275066532,
+          1.0
+        ]
+      },
+      "touched": {
+        "delta": 0.0,
+        "delta95": [
+          -0.8881966011250106,
+          0.8881966011250106
+        ],
+        "gains": 0,
+        "losses": 0,
+        "n": 2,
+        "new": 0,
+        "new95": [
+          0.0,
+          0.6576197724933468
+        ],
+        "old": 0,
+        "old95": [
+          0.0,
+          0.6576197724933468
+        ]
+      }
+    },
+    "witness": {
+      "clearance": {
+        "delta": 1.0,
+        "delta95": [
+          -0.7763932022500212,
+          1.0
+        ],
+        "gains": 2,
+        "losses": 0,
+        "n": 2,
+        "new": 2,
+        "new95": [
+          0.3423802275066532,
+          1.0
+        ],
+        "old": 0,
+        "old95": [
+          0.0,
+          0.6576197724933468
+        ]
+      },
+      "collision": {
+        "delta": -1.0,
+        "delta95": [
+          -1.0,
+          0.7763932022500212
+        ],
+        "gains": 0,
+        "losses": 2,
+        "n": 2,
+        "new": 0,
+        "new95": [
+          0.0,
+          0.6576197724933468
+        ],
+        "old": 2,
+        "old95": [
+          0.3423802275066532,
+          1.0
+        ]
+      },
+      "credit": {
+        "delta": 1.0,
+        "delta95": [
+          -0.7763932022500212,
+          1.0
+        ],
+        "gains": 2,
+        "losses": 0,
+        "n": 2,
+        "new": 2,
+        "new95": [
+          0.3423802275066532,
+          1.0
+        ],
+        "old": 0,
+        "old95": [
+          0.0,
+          0.6576197724933468
+        ]
+      },
+      "no_touch": {
+        "delta": 1.0,
+        "delta95": [
+          -0.7763932022500212,
+          1.0
+        ],
+        "gains": 2,
+        "losses": 0,
+        "n": 2,
+        "new": 2,
+        "new95": [
+          0.3423802275066532,
+          1.0
+        ],
+        "old": 0,
+        "old95": [
+          0.0,
+          0.6576197724933468
+        ]
+      },
+      "ran": {
+        "delta": 0.0,
+        "delta95": [
+          -0.8881966011250106,
+          0.8881966011250106
+        ],
+        "gains": 0,
+        "losses": 0,
+        "n": 2,
+        "new": 2,
+        "new95": [
+          0.3423802275066532,
+          1.0
+        ],
+        "old": 2,
+        "old95": [
+          0.3423802275066532,
+          1.0
+        ]
+      },
+      "touched": {
+        "delta": -1.0,
+        "delta95": [
+          -1.0,
+          0.7763932022500212
+        ],
+        "gains": 0,
+        "losses": 2,
+        "n": 2,
+        "new": 0,
+        "new95": [
+          0.0,
+          0.6576197724933468
+        ],
+        "old": 2,
+        "old95": [
+          0.3423802275066532,
+          1.0
+        ]
+      }
+    }
+  },
+  "completed": 12,
+  "completed_sha256": "a20825e927189c4d36f7f01b2e8de039cc92fcf956ecc5940f45400e44840c65",
+  "consider_larger_screen": false,
+  "costs": {
+    "C": {
+      "cpu": {
+        "max_s": 31.044554872,
+        "n": 6,
+        "p50_s": 23.996319051499995,
+        "p95_s": 29.96674868225,
+        "total_worker_hours": 0.037886608806111104
+      },
+      "peak_process_kib": 314476,
+      "worker_wall": {
+        "max_s": 57.190411354007665,
+        "n": 6,
+        "p50_s": 33.17162520850252,
+        "p95_s": 51.42486293825641,
+        "total_worker_hours": 0.05615167448277741
+      }
+    },
+    "J": {
+      "cpu": {
+        "max_s": 30.98376736,
+        "n": 6,
+        "p50_s": 23.878104362499997,
+        "p95_s": 29.892711036250006,
+        "total_worker_hours": 0.03762253641777778
+      },
+      "peak_process_kib": 294740,
+      "worker_wall": {
+        "max_s": 56.51722343498841,
+        "n": 6,
+        "p50_s": 36.976851928498945,
+        "p95_s": 53.13657869673625,
+        "total_worker_hours": 0.06298089357388056
+      }
+    }
+  },
+  "exact_C": {
+    "changed": {},
+    "counts": {
+      "assets": {
+        "compared": 6,
+        "matched": 6
+      },
+      "credit": {
+        "compared": 6,
+        "matched": 6
+      },
+      "event_s": {
+        "compared": 6,
+        "matched": 6
+      },
+      "events": {
+        "compared": 6,
+        "matched": 6
+      },
+      "passed": {
+        "compared": 6,
+        "matched": 6
+      },
+      "path": {
+        "compared": 6,
+        "matched": 6
+      },
+      "peak_N": {
+        "compared": 2,
+        "matched": 2
+      },
+      "ran": {
+        "compared": 6,
+        "matched": 6
+      },
+      "screen": {
+        "compared": 6,
+        "matched": 6
+      },
+      "stage": {
+        "compared": 6,
+        "matched": 6
+      }
+    },
+    "n": 6
+  },
+  "human_interventions": 0,
+  "manifest": {
+    "batch": "cxcase02",
+    "diagnostic": 12,
+    "fable": "9824e719022a6a34198d291a9e92998af14a4aaa",
+    "fable_subset": "ca4dc3fb79c4f66ba33afa1a969a90689f5bd2ac3f093628d7ceff5f8469ee48",
+    "gpu": false,
+    "jobs_sha256": "4affe57d67fc5f7ffbfbb80308078feb7d23a2eb026847ea37c828b5c5520c04",
+    "mujoco": "3.3.7",
+    "n": 270,
+    "numpy": "2.2.6",
+    "processor": "x86_64",
+    "python": "3.10.12",
+    "revision": "f5e4f315cfd328958459b258ff1595b470b15049",
+    "scipy": "1.15.3",
+    "source_sha256": "eccd94a672eefdd1aabf44e473e0d87977fc58f072fbc426a066c3a9b343d549",
+    "split": "development"
+  },
+  "matched": 6,
+  "methods": {
+    "C": {
+      "collision_events": 2,
+      "controller_wall": {
+        "max_s": 57.16,
+        "n": 6,
+        "p50_s": 33.144999999999996,
+        "p95_s": 51.394999999999996,
+        "total_worker_hours": 0.05609166666666667
+      },
+      "credit": 2,
+      "credited_contact_pairs": {},
+      "credited_touches": 0,
+      "executed": 6,
+      "n": 6,
+      "no_touch_credit": 2,
+      "over_ten": 0,
+      "path_below_four": 0,
+      "plan": {
+        "max_s": 0.7070298100006767,
+        "n": 6,
+        "p50_s": 0.2983607639907859,
+        "p95_s": 0.6386511392483953,
+        "total_worker_hours": 0.0005725738738854286
+      },
+      "planned_motion": {
+        "max_s": 32.75,
+        "n": 6,
+        "p50_s": 25.255,
+        "p95_s": 30.9675,
+        "total_worker_hours": 0.04136666666666667
+      },
+      "simulation": null,
+      "stages": {
+        "action": 2,
+        "complete": 2,
+        "predicted": 2
+      },
+      "touches": 2
+    },
+    "J": {
+      "collision_events": 0,
+      "controller_wall": {
+        "max_s": 56.49,
+        "n": 6,
+        "p50_s": 36.95,
+        "p95_s": 53.11,
+        "total_worker_hours": 0.06293611111111111
+      },
+      "credit": 4,
+      "credited_contact_pairs": {},
+      "credited_touches": 0,
+      "executed": 6,
+      "n": 6,
+      "no_touch_credit": 4,
+      "over_ten": 0,
+      "path_below_four": 0,
+      "plan": {
+        "max_s": 0.472086574009154,
+        "n": 6,
+        "p50_s": 0.19817451848939527,
+        "p95_s": 0.46819243675417965,
+        "total_worker_hours": 0.0004686847174970252
+      },
+      "planned_motion": {
+        "max_s": 33.17,
+        "n": 6,
+        "p50_s": 25.255,
+        "p95_s": 31.282500000000002,
+        "total_worker_hours": 0.04148333333333334
+      },
+      "simulation": null,
+      "stages": {
+        "action": 2,
+        "complete": 4
+      },
+      "touches": 0
+    }
+  },
+  "observations_sha256": {
+    "cxcase01": "5313714360c708dbdbd283f80e2ca2f923cf8ac60397d18e8ca037e6fd3644d0",
+    "evidence/homesfive.csv": "24bc40ac9f2827026de11780867945d3cf1a5c217fe3c7b73f7a4f1234d2d239",
+    "evidence/homesfour.csv": "4adec921ceb58fd97a3132f1e779978864a0ff7a272a5c2b2bc345ba4e1d697c",
+    "evidence/homesone.csv": "4c63a5cf88da76c97bdd13812019a1e7372bab147f6a78863efe738cec94c7bf",
+    "evidence/homesthree.csv": "545b673b01fbe47c02de27f71c4b6c126c7b6cfea1a3065ebcc89f71982b3b6c",
+    "evidence/homestwo.csv": "89dc3a0fb9cde6b159e5254f30dc3d45213e1e79d66a956ae0bf6723fefbe6ca",
+    "fxhwctl-flatmixed-01/runs.jsonl": "79bcd317f8adb0b1e12afb2cbf5848c69f6f4650aa9e377f4b72aaed27725ece"
+  },
+  "panel": "diagnostic",
+  "rows": [
+    {
+      "C": {
+        "clearance": false,
+        "collision": false,
+        "credit": false,
+        "no_touch": false,
+        "ran": true,
+        "touched": false
+      },
+      "J": {
+        "clearance": false,
+        "collision": false,
+        "credit": false,
+        "no_touch": false,
+        "ran": true,
+        "touched": false
+      },
+      "cell": "item",
+      "contacts": [
+        null,
+        null
+      ],
+      "events": [
+        [
+          "slider_speed"
+        ],
+        [
+          "slider_speed"
+        ]
+      ],
+      "group": "other",
+      "same_path": true,
+      "screen_pairs": [
+        null,
+        null
+      ],
+      "screens": [
+        4.0,
+        4.0
+      ],
+      "seed": 12420309,
+      "stages": [
+        "action",
+        "action"
+      ],
+      "task": "bowl"
+    },
+    {
+      "C": {
+        "clearance": true,
+        "collision": false,
+        "credit": true,
+        "no_touch": true,
+        "ran": true,
+        "touched": false
+      },
+      "J": {
+        "clearance": true,
+        "collision": false,
+        "credit": true,
+        "no_touch": true,
+        "ran": true,
+        "touched": false
+      },
+      "cell": "same",
+      "contacts": [
+        null,
+        null
+      ],
+      "events": [
+        [],
+        []
+      ],
+      "group": "gain",
+      "same_path": true,
+      "screen_pairs": [
+        null,
+        null
+      ],
+      "screens": [
+        4.0,
+        4.0
+      ],
+      "seed": 12420008,
+      "stages": [
+        "complete",
+        "complete"
+      ],
+      "task": "bowl"
+    },
+    {
+      "C": {
+        "clearance": true,
+        "collision": false,
+        "credit": true,
+        "no_touch": true,
+        "ran": true,
+        "touched": false
+      },
+      "J": {
+        "clearance": true,
+        "collision": false,
+        "credit": true,
+        "no_touch": true,
+        "ran": true,
+        "touched": false
+      },
+      "cell": "room",
+      "contacts": [
+        null,
+        null
+      ],
+      "events": [
+        [],
+        []
+      ],
+      "group": "gain",
+      "same_path": true,
+      "screen_pairs": [
+        null,
+        null
+      ],
+      "screens": [
+        4.0,
+        4.0
+      ],
+      "seed": 12420002,
+      "stages": [
+        "complete",
+        "complete"
+      ],
+      "task": "cup"
+    },
+    {
+      "C": {
+        "clearance": false,
+        "collision": true,
+        "credit": false,
+        "no_touch": false,
+        "ran": true,
+        "touched": true
+      },
+      "J": {
+        "clearance": true,
+        "collision": false,
+        "credit": true,
+        "no_touch": true,
+        "ran": true,
+        "touched": false
+      },
+      "cell": "room",
+      "contacts": [
+        [
+          "ayawcase",
+          "side_return"
+        ],
+        null
+      ],
+      "events": [
+        [
+          "collision"
+        ],
+        []
+      ],
+      "group": "witness",
+      "same_path": true,
+      "screen_pairs": [
+        [
+          "ayawcase",
+          "side_return"
+        ],
+        null
+      ],
+      "screens": [
+        -14.548953603302005,
+        4.0
+      ],
+      "seed": 12420030,
+      "stages": [
+        "predicted",
+        "complete"
+      ],
+      "task": "drawer"
+    },
+    {
+      "C": {
+        "clearance": false,
+        "collision": true,
+        "credit": false,
+        "no_touch": false,
+        "ran": true,
+        "touched": true
+      },
+      "J": {
+        "clearance": true,
+        "collision": false,
+        "credit": true,
+        "no_touch": true,
+        "ran": true,
+        "touched": false
+      },
+      "cell": "room",
+      "contacts": [
+        [
+          "byawcase",
+          "side_return"
+        ],
+        null
+      ],
+      "events": [
+        [
+          "collision"
+        ],
+        []
+      ],
+      "group": "witness",
+      "same_path": false,
+      "screen_pairs": [
+        [
+          "byawcase",
+          "side_return"
+        ],
+        null
+      ],
+      "screens": [
+        -9.842827915616226,
+        4.0
+      ],
+      "seed": 12420042,
+      "stages": [
+        "predicted",
+        "complete"
+      ],
+      "task": "handoff"
+    },
+    {
+      "C": {
+        "clearance": false,
+        "collision": false,
+        "credit": false,
+        "no_touch": false,
+        "ran": true,
+        "touched": false
+      },
+      "J": {
+        "clearance": false,
+        "collision": false,
+        "credit": false,
+        "no_touch": false,
+        "ran": true,
+        "touched": false
+      },
+      "cell": "item",
+      "contacts": [
+        null,
+        null
+      ],
+      "events": [
+        [
+          "work"
+        ],
+        [
+          "work"
+        ]
+      ],
+      "group": "other",
+      "same_path": true,
+      "screen_pairs": [
+        null,
+        null
+      ],
+      "screens": [
+        4.0,
+        4.0
+      ],
+      "seed": 12420257,
+      "stages": [
+        "action",
+        "action"
+      ],
+      "task": "palmbrush"
+    }
+  ],
+  "starts": 12,
+  "tasks": {
+    "bowl": {
+      "delta": 0.0,
+      "delta95": [
+        -0.8881966011250106,
+        0.8881966011250106
+      ],
+      "gains": 0,
+      "losses": 0,
+      "n": 2,
+      "new": 1,
+      "new95": [
+        0.09453120573423074,
+        0.9054687942657692
+      ],
+      "old": 1,
+      "old95": [
+        0.09453120573423074,
+        0.9054687942657692
+      ]
+    },
+    "cup": {
+      "delta": 0.0,
+      "delta95": [
+        -0.9875,
+        0.9875
+      ],
+      "gains": 0,
+      "losses": 0,
+      "n": 1,
+      "new": 1,
+      "new95": [
+        0.2065493143772375,
+        1.0
+      ],
+      "old": 1,
+      "old95": [
+        0.2065493143772375,
+        1.0
+      ]
+    },
+    "drawer": {
+      "delta": 1.0,
+      "delta95": [
+        -0.9750000000000001,
+        1.0
+      ],
+      "gains": 1,
+      "losses": 0,
+      "n": 1,
+      "new": 1,
+      "new95": [
+        0.2065493143772375,
+        1.0
+      ],
+      "old": 0,
+      "old95": [
+        0.0,
+        0.7934506856227626
+      ]
+    },
+    "handoff": {
+      "delta": 1.0,
+      "delta95": [
+        -0.9750000000000001,
+        1.0
+      ],
+      "gains": 1,
+      "losses": 0,
+      "n": 1,
+      "new": 1,
+      "new95": [
+        0.2065493143772375,
+        1.0
+      ],
+      "old": 0,
+      "old95": [
+        0.0,
+        0.7934506856227626
+      ]
+    },
+    "palmbrush": {
+      "delta": 0.0,
+      "delta95": [
+        -0.9875,
+        0.9875
+      ],
+      "gains": 0,
+      "losses": 0,
+      "n": 1,
+      "new": 0,
+      "new95": [
+        0.0,
+        0.7934506856227626
+      ],
+      "old": 0,
+      "old95": [
+        0.0,
+        0.7934506856227626
+      ]
+    }
+  },
+  "workers": [
+    1
+  ]
+}

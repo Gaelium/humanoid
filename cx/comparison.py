@@ -39,7 +39,7 @@ def record(benchmark, mode, group, metric, baseline, variant, r, evidence, inter
     a, b = wilson(old, n), wilson(new, n)
     if new-old != r["gains"]-r["losses"]:
         raise ValueError("Discordant counts disagree")
-    sign = -1 if metric == "silent" else 1
+    sign = -1 if metric in ("silent", "collision", "touched") else 1
     lo, hi = sorted(sign*x*100 for x in r["delta95"])
     return dict(benchmark=benchmark, mode=mode, group=group, metric=metric,
                 better="higher" if sign > 0 else "lower", control=baseline, candidate=variant,
@@ -128,12 +128,34 @@ def optics():
                      batch, "exact layout bootstrap")
 
 
+def placement():
+    """Check the overlapping pilot separately from any later full panel."""
+    from .forward import paired_scores, selected, GROUPS
+    for split, count in (("diagnostic", 6),):
+        name = "cxcase02_" + split
+        run = json.loads((ROOT/"cx/results"/(name+".json")).read_bytes())
+        pairs = run["rows"]
+        if (run["panel"] != split or run["matched"] != count or run["completed"] != 2*count
+                or run["exact_C"]["n"] != count or run["exact_C"]["changed"]
+                or len(pairs) != count or {r["seed"] for r in pairs} != set(selected()[:count])):
+            raise ValueError("Incomplete or changed placement control")
+        for key in ("all", *GROUPS):
+            subset = [r for r in pairs if key == "all" or r["group"] == key]
+            scores = paired_scores(subset)
+            if scores != run["comparisons"][key]:
+                raise ValueError("Placement scores disagree with paired observations")
+            for metric, stats in scores.items():
+                yield record("G7 placement", "E", split+" "+key, metric, "C flatmixed",
+                             "J forward", stats, name, "discordant proportions")
+
+
 def rows():
     yield from archive_rows()
     yield from camera_pilot()
     yield from diagnostics()
     yield from recovery_runs()
     yield from optics()
+    yield from placement()
 
 
 def generate():

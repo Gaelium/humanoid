@@ -30,9 +30,11 @@ Fable supplied the flat beam, slim A hand and broad B, the controller
 adapter and validation cases at
 `9824e719022a6a34198d291a9e92998af14a4aaa`.
 Codex changes only the local x of both yaw housings to 110 mm.
-The original audits of inertias and transmission are inherited
-without recalculating the consequences of moving a real motor.
-This is a rigid collision volume experiment. A verified build would
+The assigned component masses and drive limits are unchanged.
+Moving the 160 g proxy on a 700 g link should move its composite
+centroid by 38.17 mm and alter the simulated inertia. Compare
+compiled rigid bodies before attributing gains solely to geometry.
+No new physical transmission has been qualified. A verified build would
 need a pass-through beam, mass and inertia data, belt geometry,
 coupling stiffness, backlash, wiring and thermal clearance.
 [Separate drive placement tests](../hardware/cx_cost/harness.md)
@@ -98,3 +100,23 @@ python -m cx.cool cx.evaluate cxcase02 --full --observations "$CX_FABLE_DIR/.loc
 Verify historical agreement with the permitted development
 observations when available. A portable run without the optional
 last argument reports that check as incomplete and cannot advance.
+
+## Matched pilot
+
+[Twelve runs](results/cxcase02_diagnostic.json) from
+`f5e4f315cfd328958459b258ff1595b470b15049` reproduced all six C
+observations on all comparable fields, including the two available
+peak forces. Both housing contacts (drawer and handoff, opposite
+arms) disappeared and the two requests completed. The cup and one
+bowl retained credit. The other bowl and the palm brush still failed
+during the action. Credit with no interference rose from 2/6 to
+4/6, two gains, no losses. The descriptive paired interval on the
+change spans −48.8 to +81.6 points. Both controls executed all six.
+Median planning times were 0.298 s for C and 0.198 s for J,
+with the same 25.255 s median commanded duration. The guarded
+12-job run took 430.23 s including 155.76 s of cooling.
+
+These six selected pairs verify the harness. No new task credit
+outside this panel is inferred. The unaltered wider-panel protocol
+still applies. Real motor envelopes, pulley engagement and guard
+coverage are separate checks.

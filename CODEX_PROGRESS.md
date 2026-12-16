@@ -517,3 +517,25 @@ component studies.
   configurations without historical outcome selection. J is a
   Codex geometry experiment on the Fable design. Run the static
   audit before the motion pilot. All final inputs remain sealed.
+
+### 16 December 2026 UTC · R2 controls and overnight thermals
+
+- `17126401bd071ac76103a2f66709c4255c93eddf` completed the original
+  R2 [pickup control](cxcloth/results09.md). The first 33,482 reactions
+  and rigid failure match the checkpoint. Carry was 0/6,120 against
+  6,120/6,120 on the changed path. These are exchange counts in one
+  Codex scene. No Fable analogue or generalization claim. The
+  [new registration](cxcloth/protocol14.md) holds that path fixed
+  and changes only pressure sampling. Verify all three rules.
+  The [room audit](cxbench/cxrooms01.json) accepted all 240 static
+  pairs. Reproduce with `cxbench.audit` before public motion tests.
+- `355b65f1d1d50b4ff43f15f03401e272475efc40` compared remaining
+  package spikes after accounting affinity. See [probe commands and
+  limitations](cx/GPU.md). Five events from 4,840 covered samples
+  coincided with bursts from a multi-threaded host editor process.
+  Four of 96 samples with ≥2 lanes active for that process reached
+  85 °C, against one in 4,744 below that rate. No changed throttling
+  counters or new limits. Observers cost 1.32–1.53% of one lane.
+  These Codex measurements change no task score. Recheck after any
+  independent interruption. Keep raw IDs private and all workers
+  under the existing temperature and storage supervisors.

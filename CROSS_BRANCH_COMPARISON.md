@@ -299,6 +299,16 @@ gains. An additional 16 gains lack such a wall. J inherits the beam
 and hand changes. Codex moved the case, with no new motion credit
 on the basis of the [filter output](cx/results/cxcase01_full.json).
 
+In the subsequent [six-pair motion diagnostic](cx/results/cxcase02_diagnostic.json)
+C matched every comparable historical observation and J completed
+two additional requests with no interference. Credit was 2/6 to 4/6,
+two gains (drawer and handoff), zero losses, +33.3 points with a
+descriptive paired interval of −48.8 to +81.6. Median planning
+times were 0.298 and 0.198 s. The machine table lists each subset
+and the combined pilot. Count each request once. This comparison
+isolates two housing placements on C using the checkpoint controller.
+It does not establish a gain over the frozen Fable planner.
+
 The [original two-way replay](cxcloth/results/cxcloth09_nodes2_full_audit.json)
 failed exactly as archived. Both cells used 34,201 exchanges.
 The new path succeeded on the single matched development case.

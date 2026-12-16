@@ -35,6 +35,15 @@ class TableTests(unittest.TestCase):
         self.assertEqual((point["n"],point["gains"],point["losses"]),(9,1,1))
         self.assertEqual(point["gain_pp"],0.)
 
+    def test_placement_reports_selected_pairs_and_signs(self):
+        panel = {r["metric"]:r for r in rows() if r["benchmark"]=="G7 placement"
+                 and r["group"]=="diagnostic all"}
+        self.assertEqual(set(panel), {"ran", "credit", "collision", "touched", "clearance", "no_touch"})
+        for key, r in panel.items():
+            self.assertEqual(r["n"], 6)
+            self.assertEqual(r["better"], "lower" if key in ("collision", "touched") else "higher")
+            self.assertEqual((r["gains"], r["losses"]), (0 if key=="ran" else 2, 0))
+
     def test_targeted_recovery(self):
         observed = [r for r in rows() if r["benchmark"] == "recovery targeted"]
         index = {(r["group"],r["metric"]):(r["gains"],r["losses"],r["n"]) for r in observed}
