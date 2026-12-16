@@ -105,3 +105,14 @@ recovery,A,disturbed,placed,higher,Fable retry control,Fable watch,112,31,64,33,
 recovery,A,disturbed,right,higher,Fable retry control,Fable watch,112,58,92,34,0,42.627,60.826,74.022,88.132,30.357,23.214,37.5,request bootstrap within task,local observations,development
 recovery,A,disturbed,silent,lower,Fable retry control,Fable watch,112,39,0,39,0,26.635,44.015,0.0,3.316,34.821,25.893,43.75,request bootstrap within task,local observations,development
 recovery,A,disturbed,strict,higher,Fable retry control,Fable watch,112,28,37,9,0,17.9,33.758,25.015,42.182,8.036,4.464,12.5,request bootstrap within task,local observations,development
+G7 targeted,E,eight selected,credit,higher,A,C,8,5,5,3,3,30.574,86.316,30.574,86.316,0.0,-72.55,72.55,discordant proportions,cxcontrol01,development
+G7 targeted,E,eight selected,credit,higher,A,B,8,5,7,3,1,30.574,86.316,52.911,97.758,25.0,-50.948,78.991,discordant proportions,cxg701_diagnostic,development
+G7 targeted,M,eight selected,credit,higher,A,B,8,6,8,2,0,40.928,92.852,67.559,100.0,25.0,-39.967,69.42,discordant proportions,cxg701_diagnostic,development
+G7 targeted,E,eight selected,credit,higher,A,D,8,5,8,3,0,30.574,86.316,67.559,100.0,37.5,-35.578,79.148,discordant proportions,cxg701_diagnostic,development
+G7 targeted,M,eight selected,credit,higher,A,D,8,6,8,2,0,40.928,92.852,67.559,100.0,25.0,-39.967,69.42,discordant proportions,cxg701_diagnostic,development
+G7 targeted,E,eight selected,credit,higher,B,D,8,7,8,1,0,52.911,97.758,67.559,100.0,12.5,-42.018,57.545,discordant proportions,cxg701_diagnostic,development
+G7 targeted,M,eight selected,credit,higher,B,D,8,8,8,0,0,67.559,100.0,67.559,100.0,0.0,-42.175,42.175,discordant proportions,cxg701_diagnostic,development
+G7 targeted,E,eight selected,credit,higher,C,D,8,5,8,3,0,30.574,86.316,67.559,100.0,37.5,-35.578,79.148,discordant proportions,cxg701_diagnostic,development
+G7 targeted,M,eight selected,credit,higher,C,D,8,5,8,3,0,30.574,86.316,67.559,100.0,37.5,-35.578,79.148,discordant proportions,cxg701_diagnostic,development
+G7 targeted,E,eight selected,credit,higher,historical,B,8,7,7,0,0,52.911,97.758,52.911,97.758,0.0,-42.175,42.175,discordant proportions,cxg701_diagnostic,development
+G7 targeted,M,eight selected,credit,higher,historical,B,8,8,8,0,0,67.559,100.0,67.559,100.0,0.0,-42.175,42.175,discordant proportions,cxg701_diagnostic,development

@@ -6,7 +6,7 @@ Fable's largest improvement came in changed rooms. It gained **411 of
 750** delayed-control decisions there and lost none on the inspected G7
 panel. The four source snapshots used to run those tasks differ. Credit
 this improvement to Fable. A repeat with one committed implementation is
-pending. No Phase 2 household task gain is claimed yet.
+under way. The targeted checks appear below. No Phase 2 household task gain is claimed yet.
 
 [Machine-readable rows](CROSS_BRANCH_COMPARISON.csv) include task and
 condition splits, absolute Wilson 95% intervals, paired gains and losses
@@ -28,7 +28,7 @@ new simulations and physical measurements.
 | Complete household chores on integrated machine | unverified | unverified | unverified | — | — |
 | Planning latency, G7 | no matched timer | 1.53 s median, 79.16 s p95 historical | pending | — | — |
 | Physical feasibility | unqualified | unqualified | unqualified | — | — |
-| Estimated delivered cost, USD | 2,777.56 incomplete | 4,859.92 provisional | under review | — | incompatible |
+| Estimated delivered cost, USD | 2,777.56 incomplete | 4,859.92 provisional | 6,022.24 dry scenario | incompatible | incompatible |
 
 “Historical” means the score can be reconstructed from artifacts stored
 at the pinned Fable commit. The single-source controller must earn its
@@ -86,9 +86,9 @@ No interval resolves benchmark reuse, model bias or unfamiliar homes.
 | Configuration | Hardware | Controller | Evidence |
 |---|---|---|---|
 | A | outboard155 | original | checkpoint, original rows preserved |
-| B | outboard155 | 9824e71 default | pending single-source simulation |
+| B | outboard155 | 9824e71 default | targeted complete, full pending |
 | C | flatmixed | original | local hardware-only rows rescored |
-| D | flatmixed | 9824e71 default | pending |
+| D | flatmixed | 9824e71 default | targeted complete, full pending |
 | E | outboard155 | new Codex | pending |
 | F | best supported candidate | new Codex | pending selection |
 
@@ -105,3 +105,27 @@ loads and parallelism preclude a speedup calculation. The
 [cloth correction](cxcloth/README.md) tests two principal curvatures on
 nine fabrics at three pitches. Those are repeated numerical checks.
 Any hand choice still needs measured drape and dynamic validation.
+
+
+## Eight diagnostic requests, development only
+
+The same room and starting coordinates are used on each row. The
+[diagnostic report](cx/diagnostic.md) explains why these intentionally
+selected seeds cannot estimate the population effect. The CSV includes
+paired intervals and discordant cases in its own G7 targeted block.
+No result here contributes extra observations to the complete panel.
+
+| Configuration | M | E | E with no disallowed touch | E gains / losses vs A | Median plan seconds |
+|---|---:|---:|---:|---:|---:|
+| A | — | 5/8 | 3/8 | — | 0.375 |
+| B | 8/8 | 7/8 | 7/8 | 3 / 1 | 0.526 |
+| C | — | 5/8 | 5/8 | 3 / 3 | 0.403 |
+| D | 8/8 | 8/8 | 8/8 | 3 / 0 | 0.765 |
+
+All four configurations used different planning logic or simulation
+assets. The CPU scheduling load also varied across launches. Neither
+the times nor the sample justify a hardware selection. Under the
+[revised cost assumptions](hardware/cx_cost/README.md), the cheaper
+dry repeat with the owner's laptop still misses the target by $1,022.24.
+The protected 132 mm hand cannot enclose both existing roll drives in
+their current positions. A complete household cost is unknown.

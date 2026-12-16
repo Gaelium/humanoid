@@ -173,3 +173,27 @@ Thus C and D include inertia effects despite unchanged masses.
 Use a separate explicit-inertia control to isolate collision geometry.
 The A-side palm is 132 mm wide vs 160 mm originally. Repackaging and
 the yaw transmission still need engineering evidence.
+
+## Fresh dynamics · targeted stage
+
+[Eight public requests](cx/diagnostic.md) in cxcontrol01 and cxg701
+confirm 16/16 A and C delayed decision stages and 16/16 B gate outcomes
+against the four historical sources on the selected requests. B differs
+on both final states for the selected bowl. C reproduces the delayed
+yaw-case interference in all three selected losses. D clears all three.
+Retain B and D in the complete trial, including the palm brush regression
+in B. Eight deliberately selected cases support no population claim.
+Retain the original A controller, including its short-contact exceptions,
+and measure zero-touch sensitivity separately.
+
+## Delivered cost · independent desk review
+
+The [priced bill, references and tests](hardware/cx_cost/README.md)
+verify all 89 lines of the Fable file at the pin. The historical price
+reproduces exactly, but the dry lean repeat reaches $6,022.24 at assumed
+8% tax and $266 delivery. The optimistic alternatives still require
+scope, sourcing or architecture changes. The moving cable and protection
+estimates alone are $783.42 higher before tax. Hand packaging, mast stroke,
+converter voltage, braking, wet protection and deck space remain open.
+Reject treating $4,859.92 as a verified complete build. Keep the earlier
+cost cases separately reproducible for investigations of tradeoffs.

@@ -49,8 +49,21 @@ def record(benchmark, mode, group, metric, baseline, variant, r, evidence, inter
                 interval=interval, evidence=evidence, split="development")
 
 
+def diagnostics():
+    for path in ("cxcontrol01", "cxg701_diagnostic"):
+        observed = json.loads((ROOT/"cx/results"/(path+".json")).read_text())
+        for contrast, pairs in observed["contrasts"].items():
+            control, variant = contrast.split("->")
+            for group, values in pairs.items():
+                mode, group_label = group.split("/", 1)
+                if group_label == "all":
+                    yield record("G7 targeted", mode, "eight selected", "credit", control, variant,
+                                 values, path, "discordant proportions")
+
+
 def rows():
     yield from archive_rows()
+    yield from diagnostics()
 
 
 def generate():

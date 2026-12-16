@@ -12,7 +12,7 @@ class TableTests(unittest.TestCase):
 
     def test_identities_and_counts(self):
         panels = list(rows())
-        keys = [(r['benchmark'], r['mode'], r['candidate'], r['group'], r['metric']) for r in panels]
+        keys = [(r['benchmark'], r['mode'], r['control'], r['candidate'], r['group'], r['metric']) for r in panels]
         self.assertEqual(len(set(keys)), len(panels))
         for r in panels:
             self.assertLessEqual(r["losses"]+r["gains"], r["n"])
@@ -20,3 +20,11 @@ class TableTests(unittest.TestCase):
         silent, = [r for r in panels if r["metric"] == "silent" and r["candidate"] == "Fable watch"]
         self.assertEqual((silent["gains"],silent["losses"]), (39,0))
         self.assertGreater(silent["gain_lo_pp"], 0)
+
+
+    def test_regression_controls(self):
+        targeted = [r for r in rows() if r['benchmark']=='G7 targeted' and r['mode']=='E']
+        self.assertEqual({r['n'] for r in targeted}, {8})
+        index = {(r['control'],r['candidate']):(r['gains'],r['losses']) for r in targeted}
+        self.assertEqual(index, {("A","B"):(3,1), ("A","C"):(3,3), ("A","D"):(3,0),
+                                 ("B","D"):(1,0), ("C","D"):(3,0), ("historical","B"):(0,0)})

@@ -1,0 +1,133 @@
+id,ref,phase,group,item,qty,unit,usd,basis,source,assumption,checked_utc
+wrist,c01,repeat,hand,Waveshare ST3215 12 V RB-Wav-571,12,ea,28.34,price,https://www.robotshop.com/products/waveshare-30kg-serial-bus-servo-high-precision-torque-w-360-deg-encoder,Twelve in stock. US tariffs included. Two more in wrist_extra,2026-12-16
+wrist_extra,c01,repeat,hand,WAVE-22414 12 V shortage cover,2,ea,39.95,estimate,https://abra-electronics.com/electromechanical/motors/servo-motors/servo-motors-waveshare/wave-22414-30kg-cm12v-st3215-series-serial-bus-servo-high-precision-and-torque-360-degrees-magnetic-encoder.html,"Indexed USD asking price. Stock, cross-border charges and identical firmware unverified",2026-12-16
+links,c02,repeat,arm,365 mm link blanks in 30 × 30 × 2 mm tube,4,ea,12,carry,,Cut stock for both arms before machining,
+gears,c03,repeat,hand,Module 1 paired yaw pitch roll transmissions,2,set,90,estimate,,"Per wrist six pinions plus six wheels at assumed 5 each, shafts, belt and bearings 30. Tooth finish open",
+plates,c04,repeat,arm,6 mm aluminium joint plate blanks,1,lot,80,carry,,Bearing seat finishing separate,
+lift,c05,repeat,lift,23HS30-5004D-B280 24 V brake motor,2,ea,40.90,price,https://www.omc-stepperonline.com/nema-23-stepper-motor-2-0nm-283-22oz-in-with-24v-4-5w-electromagnetic-brake-23hs30-5004d-b280,Five shown in China. 5 A per phase. Included brake holding rating gives no dynamic stop result,2026-12-16
+rails,c06,repeat,lift,Two 15 mm profiled rails and four long blocks,1,set,150,estimate,https://www.vevor.com/linear-guide-rail-c_10531/15-1500mm-2-x-linear-guideway-rail-4-x-square-type-bearing-block-hgh-15ca-p_010407324347,"VEVOR 107.90 unavailable with conflicting HSR15 pack count. Allow substitution. Confirm 1.5 m stock, trim and mounting datums",2026-12-16
+lift_belt,c07,repeat,lift,"5M drive belt, clamps, idlers, 2 to 1 stage",2,set,50,carry,,One per lift. Verify pulley layout and residual travel,
+catch,c08,repeat,safety,Independent carriage arrestor with absorber,2,set,40,estimate,,"Per mast. Parts for fixed strip, pawl, springs, damping and mount. Energy rating unresolved",
+wheels,c09,repeat,base,23HE30-2804S 2.8 A wheel motor,2,ea,19.10,price,https://www.omc-stepperonline.com/e-series-nema-23-bipolar-1-8deg-1-9nm-269oz-in-2-8a-3-2v-57x57x76mm-4-wires-23he30-2804s,14.65 plus US warehouse 4.45. Six total of 16 shown. Combined tier discount excluded,2026-12-16
+drivers,c10,repeat,base,DM542T V4 wheel and lift drivers,4,ea,24.26,price,https://www.omc-stepperonline.com/digital-stepper-driver-1-0-4-2a-20-50vdc-for-nema-17-23-24-stepper-motor-dm542t,19.65 plus US warehouse 4.61. Eight total of 146 shown. Verify underdriven lifts,2026-12-16
+wheelsets,c11,repeat,base,"170 mm tire, bearings, axle and 4 to 1 drive",2,set,70,carry,,"Require matched hubs, runout and tread behavior. No supplier locked",
+caster,c12,repeat,base,Rear caster and fork,1,ea,22,estimate,,All skids in skids row,
+structure,c13,repeat,frame,80/20 20-2040 for chassis members,3280,mm,0.0220,price,https://8020.net/20-2040.html,5600 original less two 1160 posts. No stock reservation,2026-12-16
+cuts,c13,repeat,frame,20-2040 cut charge,8,cuts,3,price,https://8020.net/20-2040.html,Allow eight cuts outside tie and camera. Cut list provisional,2026-12-16
+brackets,c14,repeat,frame,"Corner hardware, inserts, fasteners and guard mounts",1,lot,105,carry,,About 40 brackets and 150 T-nuts plus M3 to M6 stock. Final schedule open,
+filament,c15,repeat,frame,PETG for brackets and palm housings,2,kg,20,carry,,Owner printer. Precision and loaded parts separate,
+agm,c16,repeat,power,Mighty Max ML12-12 F2 AGM pair,1,pair,55.99,price,https://www.homedepot.com/p/323921405,"24 V 12 Ah nominal series pair. Local stock, matching, terminal rating and delivery open",2026-12-16
+charger,c17,repeat,power,Schauer JAC0224-C 24 V 2 A,1,ea,64,price,https://www.batterystuff.com/battery-chargers/24-volt/schauer-chargers-24v-2-amp-smart-charger-jac0891-34.html,"Five shown at 54.95. Use regular list, separate protected charge connection",2026-12-16
+converter,c18,repeat,power,Victron Orion 24/12-25 adjustable non-isolated converter,1,ea,81,price,https://emarineinc.com/products/victron-energy-orion-dc-dc-converter-24-12-25a,ORI241225020 list. Discontinuation reported. Factory setting exceeds servo maximum,2026-12-16
+logic,c19,repeat,power,Protected logic supply and filters,1,set,18,estimate,,5 V and 3.3 V domains. Confirm motor noise immunity,
+brakesupply,c19,repeat,power,Regulated 24 V brake and relay supply,1,set,40,estimate,,"Battery range, dropout and monitored release remain open",
+switching,c19,repeat,power,Local brake switches and coil transient networks,6,channel,4,estimate,,Two lift brakes plus four hold-open coils. Thermal and release curves unverified,
+clamp,c19,repeat,power,"Servo overvoltage trip, inrush and regenerative energy handling",1,set,38,estimate,,Need fault and thermal sizing. Converter sinking capability unconfirmed,
+stepflex,c20,repeat,wiring,igus CF5-07-05-1 0.75 mm² moving motor cable,32,ft,2.26,price,https://www.automationdirect.com/adc/shopping/catalog/bulk_wire_-a-_cable/600v_control_cable/automation/cf5-07-05-1,"Four 8 ft lead runs, four working cores and protective conductor. Stock shown, 20 ft minimum",2026-12-16
+brakeflex,c20,repeat,wiring,igus CF5-07-05-1 brake and state wiring,20,ft,2.26,price,https://www.automationdirect.com/adc/shopping/catalog/bulk_wire_-a-_cable/600v_control_cable/automation/cf5-07-05-1,Two 10 ft runs to wrist calipers. Confirm state channels and fault isolation,2026-12-16
+handflex,c20,repeat,wiring,igus CF5-25-04-1 2.5 mm² moving hand supply,20,ft,5.12,price,https://www.automationdirect.com/adc/shopping/catalog/bulk_wire_-a-_cable/600v_control_cable/automation/cf5-25-04-1,Two 10 ft runs. 20 ft minimum. Stock shown. Routing open,2026-12-16
+signals,c20,repeat,wiring,igus CF211-02-04-02-1 four screened signal pairs,20,ft,7.23,price,https://www.automationdirect.com/adc/shopping/catalog/bulk_wire_-a-_cable/low_voltage_control_-a-_signal_cable/cf211-02-04-02-1,Two 10 ft runs. 20 ft minimum. Route and pair allocation pending. Stock shown,2026-12-16
+chain,c20,repeat,wiring,Moving cable carrier with mounts and separators,2,set,35,estimate,,Allow one per 1130 mm stroke. Bend clearance and torsion unverified,
+connectors,c20,repeat,wiring,Keyed low-voltage connector pairs with terminals,60,pair,1.2,estimate,,"Allow motor, sensor and service disconnects. High current terminals separate",
+fixed,c20,repeat,wiring,"Fixed loom, glands, covers and strain relief",1,lot,40,estimate,,"Stationary wheel, lift, sensor and interface leads",
+buttons,c21,repeat,safety,Fuji AR22VQR-12R stop head with 2 NC and 1 NO,2,ea,41.50,price,https://www.automationdirect.com/adc/shopping/catalog/pushbuttons_-z-_switches_-z-_indicators/emergency_stop_pushbuttons/ar22vqr-12r,Base and wired pendant. 93 shown. GCX3136 only has a single NC,2026-12-16
+disconnect,c22,repeat,safety,"Manual disconnect, reset, inhibit and feedback circuitry",1,set,39,estimate,,Separate from branch fuses and contactors,
+contactors,c22,repeat,safety,DC-rated isolation with auxiliary feedback,2,ea,150,estimate,https://www.radwell.com//Buy/ALBRIGHT/ALBRIGHT/SW80-375P,Two independently monitored elements assumed. SW80 family price proxy only. Verify DC interruption and contact weld diagnostics,2026-12-16
+relay,c22,repeat,safety,Dold LG5928-41-61-3 hardware safety logic allowance,1,ea,298,price,https://www.automationdirect.com/adc/shopping/catalog/safety/safety_relay_modules/e-stop_-z-_safety_gate_time_delay_relays/lg5928-41-61-3,Two immediate outputs as a price reference. No use of delayed output for hard trip. Final chain unqualified,2026-12-16
+limits,c23,repeat,safety,Lift end limits with independent backup at each end,8,ea,4,estimate,,"Two lifts, two ends, two switches per end. Trip geometry open",
+alarm,c23,repeat,safety,"Alarm, status indication and switch interface",1,set,14,estimate,,Bumper switches separate,
+controller,c24,repeat,control,Adafruit Feather ESP32-S3 5323,1,ea,17.50,price,https://www.adafruit.com/product/5323,"Single unit list. Pin count, worst-case timing and availability open",2026-12-16
+interfaces,c25,repeat,control,"Level shifting, watchdog, isolated transceivers and host PCB",1,lot,55,carry,,Three framed motor buses and local sensor transport assumed. Minimum PCB order open,
+wheel_enc,c26,repeat,control,Wheel and lift output magnetic encoder with magnet,4,set,7,carry,,"Validate post-transmission placement, alignment, redundancy and runout",
+load,c27,repeat,control,5 kg bridge load cell Adafruit 4541,2,ea,3.95,price,https://www.adafruit.com/product/4541,"75 × 12.7 × 12.7 mm. Fixture path, bandwidth, overload and stock open",2026-12-16
+bridge,c28,repeat,control,NAU7802 bridge ADC Adafruit 4538,2,ea,5.95,price,https://www.adafruit.com/product/4538,Fixed I2C address. Separate local buses assumed. Stock open,2026-12-16
+sense,c29,repeat,hand,Pad contact switches and pressure sensing strips,1,lot,30,carry,,"Coverage, latency and wet failure modes unverified",
+dock,c30,repeat,fixture,"Removable tool saddles, mop spring and markers",1,lot,25,carry,,Assisted baseline only,
+tools,c31,repeat,fixture,"Hygiene sleeves, brushes, scrubber, tray, hooks and mat",1,lot,45,carry,,Assisted fixtures included. No wet-use credit,
+counter,c32,repeat,lift,"Captive 1.8 kg mass, sheave and secondary retention",2,set,30,carry,,Per mast. Guard shell in lift_guards,
+arms,c33,repeat,arm,23HE30-2804S 2.8 A shoulder and elbow motor,4,ea,19.10,price,https://www.omc-stepperonline.com/e-series-nema-23-bipolar-1-8deg-1-9nm-269oz-in-2-8a-3-2v-57x57x76mm-4-wires-23he30-2804s,Same US price as wheels. Check 57 × 57 × 76 mm package,2026-12-16
+arm_drivers,c34,repeat,arm,DM542T V4 arm driver,4,ea,24.26,price,https://www.omc-stepperonline.com/digital-stepper-driver-1-0-4-2a-20-50vdc-for-nema-17-23-24-stepper-motor-dm542t,Same US price as drivers. No measured torque channel,2026-12-16
+reductions,c35,repeat,arm,Two-stage 10 to 1 HTD 3M reduction,4,set,38,carry,,"Two belts plus drive and driven pulleys. Verify tension, flanges, runout and backlash",
+spindles,c36,repeat,arm,"Output spindle, intermediate shaft, collars and bearing sets",4,set,35,carry,,Retain output support with any replacement actuator. Finishing separate,
+arm_enc,c37,repeat,arm,Magnetic arm output encoder and magnet,4,set,7,carry,,Following error only. Ensure actual output sensing,
+pulse,c38,repeat,control,Second local pulse controller and step buffers,1,set,20,carry,,Channel count and missed pulse feedback open,
+magnets,c39,repeat,safety,Baomain BM-P25-20 24 V hold-open coils,4,ea,8,estimate,https://baomain.com/products/bm-p-25-20,Family price 6.59 and 92 shown. Exact 24 V selection and duty open,2026-12-16
+wheel_brakes,c40,repeat,safety,"Spring-applied tire shoe, lever, facing and switch",2,set,18,carry,,Unqualified friction and release assumptions,
+pitch_brakes,c41,repeat,safety,"Spring-applied pitch brake, facing and switch",2,set,18,carry,,"Mechanism, fit and power-loss response unqualified",
+primary,c42,repeat,hand,Primary series springs,4,ea,6,carry,,"Characterize rate, hysteresis and breakaway",
+secondary,c43,repeat,hand,Secondary series springs,4,ea,6,carry,,Separate seating adjustment,
+blanks,c44,repeat,hand,Spine and slide-driving blanks,2,set,12,carry,,Machining charged separately,
+pins,c45,repeat,hand,"Axles, retainers, dowels and spacers",2,set,10,carry,,Per palm. Pin fits unquoted,
+shoe,c46,repeat,hand,"Drum, rack and shoe stock",2,set,18,estimate,,Materials only. Replace Fable fabrication allowance with separate time and inspection,
+seats,c47,repeat,hand,"Float stops, centering springs and dry seals",2,set,12,carry,,Gap control and adhesive aging open,
+pads,c48,repeat,hand,Cast grip material,2,set,12,carry,,Compound and pack size uncertain,
+guide,c49,repeat,hand,MGN9H block and 100 mm rail,4,set,15,carry,,Marketplace tier unconfirmed. No impact life credit,
+bearing,c50,repeat,hand,MR126ZZ ten-pack,1,pack,7,carry,,"Marketplace availability, preload and fit unverified",
+optical,c51,repeat,hand,VCNT2020 reflective sensor,25,ea,0.4948,estimate,https://www.digikey.com/en/products/detail/vishay-semiconductor-opto-division/VCNT2020/7560297,DigiKey indexed 25 tier. Twenty-four installed. Stock and optical match open,2026-12-16
+reader,c52,repeat,hand,STM32G431CBT6 local reader MCU,2,ea,7.04,estimate,https://www.digikey.com/en/products/detail/stmicroelectronics/STM32G431CBT6/10231567,Distributor indexed unit price. Conflicting availability. ADC and timing open,2026-12-16
+pcb,c53,repeat,hand,Sensor and host PCB set,2,set,15,carry,,Panel minimum and assembly yield unknown,
+analog,c54,repeat,hand,Optical analog front ends and protected interface,2,set,12,carry,,Noise floor under servo switching open,
+baffle,c55,repeat,hand,"Baffles, tabs, internal harness and sockets",2,set,6,carry,,Inside palm only,
+film,c56,repeat,hand,Matched readout films,2,set,3,carry,,Verify infrared target scale and registration,
+tie,c57,repeat,frame,20-2040 cross tie,526,mm,0.0220,price,https://8020.net/20-2040.html,Required outboard width. Post extensions consolidated in mast,2026-12-16
+tie_cut,c57,repeat,frame,20-2040 cut charge,1,cut,3,price,https://8020.net/20-2040.html,One cut member,2026-12-16
+tie_mount,c57,repeat,frame,Outboard tie plates and fasteners,1,lot,16,estimate,,Loom separately in fixed,
+riser,c58,repeat,view,20-2040 camera riser,132,mm,0.0220,price,https://8020.net/20-2040.html,Length provisional for ZED Mini,2026-12-16
+riser_cut,c58,repeat,view,20-2040 cut charge,1,cut,3,price,https://8020.net/20-2040.html,One cut member,2026-12-16
+clamp_view,c58,repeat,view,"Camera seat, screw set, clamp and restraint",1,set,10,estimate,,Repackage for actual mounting depth and USB bend,
+covers,n05,repeat,frame,"Extra PETG for guards, fenders and bumper carrier",3,kg,20,carry,,Successful build stock. Reprints separate,
+deck,n06,repeat,frame,Deck plates and mounting panels,1,set,45,carry,,3 mm aluminium cut stock. No electronics layout yet,
+mast,n07,repeat,frame,80/20 40-4040 mast stock,2530,mm,0.0441,price,https://8020.net/40-4040.html,Two 1265 mm masts. Replaces both original posts and extensions. Stroke margin unresolved,2026-12-16
+mast_cut,n07,repeat,frame,40-4040 cut charge,2,cut,3,price,https://8020.net/40-4040.html,Two cut members,2026-12-16
+braces,n07,repeat,frame,Mast foot braces and slot adapters,2,set,12,estimate,,"One per mast. Joint stiffness, rail support and fasteners unresolved",
+skirt,n08,repeat,safety,"Sprung bumper, foam and six switches",1,set,60,carry,,"40 mm stroke, stops and mounting. PETG in covers",
+foam,n09,repeat,safety,15 to 20 mm arm padding and wipeable skin,2,set,20,carry,,Coverage and increased collision envelope untested,
+lift_guards,n10,repeat,safety,Full travel lift and return guards,2,set,25,carry,,"Overlap, pinch gaps and catches open",
+fenders,n11,repeat,safety,"Fender hardware, caster cage and shoulder pads",1,lot,20,carry,,Printed material counted in covers,
+top,n12,repeat,safety,AR22VQR-12R mast stop head,1,ea,41.50,price,https://www.automationdirect.com/adc/shopping/catalog/pushbuttons_-z-_switches_-z-_indicators/emergency_stop_pushbuttons/ar22vqr-12r,Third of three heads. Hobby radio removed. Supervised pendant retained,2026-12-16
+pendant,n12,repeat,safety,"Stop housings, pendant lead and strain relief",1,lot,30,estimate,,No unrestricted travel with wired pendant,
+skids,n13,repeat,base,Four-corner skids and brackets,4,ea,5,estimate,,All four included once. 5 mm clearance provisional,
+fuses,n14,repeat,power,Covered fuse blocks and branch fuses,1,set,34,estimate,,"Coordinate branch ratings, interrupt capacity and fault paths",
+batterylead,n14,repeat,power,"Battery restraint, terminal covers, leads and bus bars",1,set,35,estimate,,"Mechanical containment, service isolation and venting unresolved",
+charge,n14,repeat,power,"Keyed charge inlet, protection and motion lockout",1,set,20,estimate,,Charger ships with clips. Connector solution unverified,
+cradle,n17,mobile,view,"Ventilated laptop cradle, retention, vibration and drip shield",1,set,55,estimate,,"Replaces Pi bridge. Laptop on own battery. Revalidate payload, cooling, view, tip and cable path",
+usb,n18,repeat,view,"USB 3 data leads, restraint and calibration target",1,set,25,carry,,Direct to owner RTX laptop. Tether reach or cradle position open,
+tilt,n21,repeat,control,Inertial tilt sensor,1,ea,12,carry,,Slope indication only,
+spare_servo,n22,spares,hand,WAVE-22414 replacement servo,2,ea,39.95,estimate,https://abra-electronics.com/electromechanical/motors/servo-motors/servo-motors-waveshare/wave-22414-30kg-cm12v-st3215-series-serial-bus-servo-high-precision-and-torque-360-degrees-magnetic-encoder.html,Use shortage allowance. Spare kit separate,2026-12-16
+spares,n23,spares,service,"Spare belts, pads, fuses and switches",1,lot,35,carry,,One initial kit. No service interval claimed,
+consumables,n24,repeat,service,"Solder, ferrules, grease, thread lock, ties and heat shrink",1,lot,35,carry,,One nominal build,
+rework,n26,prototype,service,"Wrong parts, reprints and damaged assemblies",1,lot,200,carry,,One prototype allowance. Development cycles may cost more,
+long_freight,n29,freight,shipping,Oversize rail and profile parcels,2,order,32,estimate,,"Contiguous US planning assumption. No address, quote or consolidation",
+parts_freight,n29,freight,shipping,Small component orders,8,order,10,estimate,,Separate ordinary shipments with some free delivery,
+motor_freight,n29,freight,shipping,Overseas and shortage parcel shipping,2,order,26,estimate,,Braked lifts and servo shortage shipment,
+import,n29,freight,shipping,Uncovered import and brokerage reserve,1,lot,60,estimate,,No extra tariff on RobotShop price. Other classifications and minimum charges unknown,
+pack_freight,n29,freight,shipping,Heavy battery order,1,order,18,estimate,,Local pickup might avoid charge,
+finish_arm,,repeat,shop,"Joint and rail datums, bearing seats and jackshafts",2,h,84,estimate,https://www.chem.iastate.edu/services/machineshop,Lot time optimistic. Assumes matched stock parts and shared setups,2026-12-16
+finish_hand,,repeat,shop,"Two hands with rack, seat and drum finishing",4,h,84,estimate,https://www.chem.iastate.edu/services/machineshop,Batch time optimistic. Blanks in shoe. Fixture setup must repeat,2026-12-16
+inspection,,repeat,shop,"Gap, runout and load datum inspection",2,h,84,estimate,https://www.chem.iastate.edu/services/machineshop,Outside metrology assumption. No warranted tolerance,2026-12-16
+shims,,repeat,hand,"Selective spacers, service screws and fitting materials",1,lot,15,estimate,,Includes provisional long seat fasteners. Revisit if thin shims cannot maintain clearance,
+enclosure,,repeat,power,"Electronics partitions, cooling, guard mesh and DIN rail",1,set,34,estimate,,"Deck panels separate. Verify component clearances, temperatures and service access",
+jigs,,prototype,service,First setup fixtures and destructive coupons,1,lot,60,estimate,,Unpowered checking fixtures and spare stock. No physical work,
+cam_setup,,prototype,shop,First toolpaths and workholding design,2,h,84,estimate,https://www.chem.iastate.edu/services/machineshop,Separate from repeat processing. External shop must confirm,2026-12-16
+mechanical_tools,,tools,service,"Assembly hand tools, crimper, drill accessories and torque tool",1,lot,155,estimate,,Allowance only if absent. No free machine shop assumed,
+bench_tools,,tools,service,"Soldering station, meter and basic scale",1,lot,105,estimate,,Allowance only if absent. Advanced instrumentation unpriced,
+prototype_freight,,prototype_shipping,shipping,Extra prototype parcels,2,order,14,estimate,,Rework and fixtures,
+owner_host,,supplied,view,Linux laptop with RTX 4070 Laptop GPU,1,ea,0,owner,,Already supplied. No onboard GPU purchase,
+owner_camera,,supplied,view,Stereolabs ZED Mini,1,ea,0,owner,,Requires compatible GPU host and USB 3,
+owner_tools,,supplied,fixture,Existing vacuum and Swiffer,1,set,0,owner,,Tooling adapters still funded,
+owner_print,,supplied,frame,Printer access,1,lot,0,owner,,Filament charged above,
+owner_labor,,supplied,service,Owner assembly labor,1,lot,0,owner,,No machining assumption,
+can,,option,arm,DM4340P 100028898 24 V integrated actuator,4,ea,175,price,https://www.seeedstudio.com/DM4340P-Actuator-p-6663.html,"Catalog only. Stock, duties, bearings and fit unresolved. Replace four arm drives",2026-12-16
+can_bus,,option,control,"CAN adapter, bus, connectors and termination",1,lot,25,estimate,,Match Fable n04 provisional class. Rework loom and keep output support,
+second_view,,option,view,Orbbec Gemini 335,1,ea,264,price,https://store.orbbec.com/products/gemini-335,"Sold out. Cable included. Excludes shipping, calibration and integration",2026-12-16
+second_mount,,option,view,Second view mount and restraint,1,set,15,estimate,,No additional cable assumed. Separate from installed camera,
+stock_tube,,option,frame,6061-T6 square tube 2 inch × 0.125 inch P/N 03-00141,10,ft,11.90,price,https://www.aircraftspruce.com/catalog/mepages/alumtubing-sq.php,"Two 5 ft blanks. Confirm length, freight and rail backing requirements",2026-12-16
+clearance,,option,power,Legacy ORI241225020 25 A at sale price,1,ea,68.85,price,https://emarineinc.com/products/victron-energy-orion-dc-dc-converter-24-12-25a,Discontinuation reported. Reduces current headroom. No repeat sourcing credit,2026-12-16
+pads_service,,maintenance,service,Replacement pads and sleeves,1,set,8,estimate,,Checkpoint 4 to 12 per replacement. Service interval unknown,
+wet,,open,hand,"Wet protection, drainage and cleanability",1,system,,unknown,,"No approved sealed actuators, electrical segregation or materials",
+mobile_stop,,open,safety,Independent untethered remote stop,1,system,,unknown,,A wired pendant limits work area. Do not credit radio stop,
+people,,open,safety,Contact and occupancy protection including stairs,1,system,,unknown,,"Hazard analysis, diagnostics, test equipment and any required safety sensing unpriced",
+faults,,open,safety,"Brake, catch, jaw retention and torque sensing redesign",1,system,,unknown,,Existing allowances cover hypotheses. Costs beyond a failed validation unknown,
+machining,,open,shop,"Additional finishing, fixtures and tolerance recovery",1,lot,,unknown,,"No completed drawings, inspection release, or shop quotation",
+battery_replacement,,open,service,"Battery, wear parts and energy over useful life",1,lot,,unknown,,"Duty, life, charge, consumables and maintenance intervals unmeasured",
+verification,,open,service,"Instrumentation, fault testing, independent review and certification",1,lot,,unknown,,No physical authorization. No compliance or deployment claim,

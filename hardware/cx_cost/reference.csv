@@ -1,0 +1,90 @@
+id,group,basis,checkpoint_qty,checkpoint_usd,R,A,B,C,low,expected,high
+c01,wrist and hand,public_listing,14,20.63,14,7,14,14,20.63,26.0,30.0
+c02,arm structure,catalogue_estimate,4,8.00,4,2,4,4,8,12,20
+c03,wrist and hand,guess,2,34.00,2,1,2,2,34,60,130
+c04,arm structure,catalogue_estimate,1,58.00,1,0.5,1,1,58,80,160
+c05,lift,public_listing,2,40.90,2,1,2,2,39.22,40.9,50
+c06,lift,public_listing,1,107.90,1,1,1,1,83,100,125
+c07,lift,catalogue_estimate,2,28.00,2,1,2,2,28,50,85
+c08,lift,guess,2,16.00,2,1,2,2,15,25,50
+c09,base,public_listing,2,14.09,2,2,2,2,14.09,19.1,26
+c10,base,public_listing,4,19.02,4,3,4,4,19.02,24.26,32
+c11,base,catalogue_estimate,2,34.00,2,2,2,2,34,70,130
+c12,base,catalogue_estimate,1,22.00,1,1,1,1,18,30,60
+c13,frame,catalogue_estimate,1,89.00,1,0.75,1,1,89,115,170
+c14,frame,catalogue_estimate,1,63.00,1,0.85,1,1,63,105,200
+c15,frame,catalogue_estimate,2,20.00,2,2,2,2,14,20,28
+c16,power,public_listing,1,54.99,1,1,1,0,50,54.99,65
+c17,power,public_listing,1,64.00,1,1,1,0,35,64,70
+c18,power,public_listing,1,69.00,1,1,1,1,45,75,95
+c19,power,catalogue_estimate,1,28.00,1,1,1,1,25,40,70
+c20,power,catalogue_estimate,1,68.00,1,0.7,1,1,85,140,260
+c21,safety,public_listing,2,15.50,2,2,2,2,15.5,15.5,20
+c22,safety,catalogue_estimate,1,73.00,1,1,1,1,55,85,140
+c23,safety,catalogue_estimate,1,22.00,1,1,1,1,15,30,60
+c24,control,public_listing,1,17.50,1,1,1,1,15,17.5,25
+c25,control,catalogue_estimate,1,32.00,1,1,1,1,32,55,110
+c26,control,catalogue_estimate,4,5.00,4,3,4,4,4,7,15
+c27,control,public_listing,2,3.95,2,1,2,2,3.95,3.95,8
+c28,control,public_listing,2,5.95,2,1,2,2,5.95,5.95,8
+c29,wrist and hand,catalogue_estimate,1,16.00,1,0.5,1,1,16,30,60
+c30,fixtures,guess,1,21.00,1,1,1,1,15,25,60
+c31,fixtures,guess,1,38.00,1,1,1,1,30,45,90
+c32,lift,catalogue_estimate,2,22.00,2,1,2,2,22,30,60
+c33,arm drives,public_listing,4,14.09,4,2,4,0,14.09,19.1,26
+c34,arm drives,public_listing,4,19.02,4,2,4,0,19.02,24.26,32
+c35,arm drives,catalogue_estimate,4,22.00,4,2,4,0,22,38,80
+c36,arm drives,guess,4,21.00,4,2,4,4,21,35,70
+c37,arm drives,catalogue_estimate,4,6.00,4,2,4,0,4,7,15
+c38,control,catalogue_estimate,1,18.00,1,1,1,0,17.5,20,30
+c39,safety,public_listing,4,6.59,4,3,4,4,6.59,8,14
+c40,safety,guess,2,7.00,2,2,2,2,7,18,45
+c41,safety,guess,2,9.00,2,1,2,2,9,18,50
+c42,wrist and hand,catalogue_estimate,4,4.00,4,2,4,4,3,6,12
+c43,wrist and hand,catalogue_estimate,4,4.00,4,2,4,4,3,6,12
+c44,wrist and hand,catalogue_estimate,2,6.00,2,1,2,2,6,12,30
+c45,wrist and hand,catalogue_estimate,2,7.00,2,1,2,2,7,10,20
+c46,wrist and hand,guess,2,18.00,2,1,2,2,18,60,150
+c47,wrist and hand,guess,2,8.00,2,1,2,2,8,12,25
+c48,wrist and hand,catalogue_estimate,2,5.00,2,1,2,2,5,12,20
+c49,wrist and hand,public_listing,4,14.94,4,2,4,4,10,15,33
+c50,wrist and hand,public_listing,1,6.99,1,1,1,1,6,7,10
+c51,wrist and hand,public_listing,25,0.49480,25,13,25,25,0.45,0.4948,0.7
+c52,wrist and hand,public_listing,2,7.04,2,1,2,2,6,7.04,9
+c53,wrist and hand,catalogue_estimate,2,6.00,2,1,2,2,6,15,30
+c54,wrist and hand,catalogue_estimate,2,9.00,2,1,2,2,9,12,20
+c55,wrist and hand,catalogue_estimate,2,4.00,2,1,2,2,4,6,12
+c56,wrist and hand,guess,2,2.00,2,1,2,2,2,3,6
+c57,frame,catalogue_estimate,1,27.69714285714285714285714286,1,0.5,1,1,27.7,35,50
+c58,sensing,catalogue_estimate,1,10.69785714285714285714285714,1,1,1,1,10.7,15,30
+n01,arm drives,public_listing,,,0,0,0,0,81,88.46,105
+n02,lift,guess,,,0,0,0,0,105,130,170
+n03,arm drives,public_listing,,,0,0,0,4,175,205,240
+n04,control,catalogue_estimate,,,0,0,0,1,15,25,45
+n05,frame,catalogue_estimate,,,0,2,3,3,14,20,28
+n06,frame,catalogue_estimate,,,0,1,1,1,25,45,90
+n07,frame,catalogue_estimate,,,0,1,2,2,18,30,55
+n08,safety,guess,,,0,1,1,1,40,60,120
+n09,safety,catalogue_estimate,,,0,1,2,2,12,20,40
+n10,safety,guess,,,0,1,2,2,15,25,60
+n11,safety,guess,,,0,1,1,1,12,20,40
+n12,safety,guess,,,0,1,1,1,15,35,120
+n13,safety,guess,,,0,1,1,1,8,15,35
+n31,safety,guess,,,0,1,0,0,10,20,45
+n14,power,catalogue_estimate,,,0,1,1,1,20,35,70
+n15,power,public_listing,,,0,0,0,1,190,230,370
+n16,power,catalogue_estimate,,,0,0,0,1,30,55,90
+n17,sensing,public_listing,,,0,1,1,1,95,115,190
+n18,sensing,catalogue_estimate,,,0,1,1,1,12,25,50
+n19,sensing,public_listing,,,0,0,0,1,240,269,335
+n20,sensing,catalogue_estimate,,,0,0,0,1,10,15,30
+n21,control,catalogue_estimate,,,0,1,1,1,6,12,25
+n22,spares,public_listing,,,0,1,2,2,20.63,26,30
+n23,spares,catalogue_estimate,,,0,1,1,1,20,35,70
+n24,allowance,catalogue_estimate,,,0,1,1,1,20,35,60
+n25,allowance,guess,,,0,1,0,0,60,150,350
+n26,allowance,guess,,,0,0,1,0,80,200,450
+n27,allowance,guess,,,0,0,0,1,90,230,500
+n28,logistics,guess,,,0,1,0,0,120,180,320
+n29,logistics,guess,,,1,0,1,0,140,220,380
+n30,logistics,guess,,,0,0,0,1,150,240,420

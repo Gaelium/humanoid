@@ -90,3 +90,14 @@ eight fabrics. Compare gradients to independent NumPy and Hessians to
 finite differences with `python -m unittest discover -s tests -p 'test_cxcloth*.py'`.
 22 tests passed. The pilot and boundary sensitivities remain separate.
 No change in robot task performance.
+
+## 2026-12-16 · one-frame action protocol
+
+`480932442cfe99ade92f6fa56311e5fc28017c57` registers
+[the matched camera action pilot](cxsense/action_protocol.md) to
+check the historical side-plane mug regression. Codex added an
+occlusion test and continuous state recording to Fable's planner and
+checkpoint simulator. The selected requests include a loaded plate and
+a known shelf refusal. Run `python -m cxsense.actions report` after the
+panel. A hidden direction may be inferred from geometry, but the angle
+remains uncertain. Check every load and contact before wider use.

@@ -1,0 +1,854 @@
+{
+  "checkpoint": "0db3004dc9689f8f8f0aa4af2199df5ce8d044ee",
+  "completed": 16,
+  "completed_sha256": "855d793d7f104f90c04497777e2d74e2e0932402c6eb20e30c86f38f00d2be6d",
+  "contrasts": {
+    "A->C": {
+      "E/all": {
+        "delta": 0.0,
+        "delta95": [
+          -0.7255047376624273,
+          0.7255047376624273
+        ],
+        "gains": 3,
+        "losses": 3,
+        "n": 8,
+        "new": 5,
+        "new95": [
+          0.3057423946026274,
+          0.8631557141764027
+        ],
+        "old": 5,
+        "old95": [
+          0.3057423946026274,
+          0.8631557141764027
+        ]
+      },
+      "E/cell/both": {
+        "delta": -1.0,
+        "delta95": [
+          -1.0,
+          0.7763932022500212
+        ],
+        "gains": 0,
+        "losses": 2,
+        "n": 2,
+        "new": 0,
+        "new95": [
+          0.0,
+          0.6576197724933468
+        ],
+        "old": 2,
+        "old95": [
+          0.3423802275066532,
+          1.0
+        ]
+      },
+      "E/cell/item": {
+        "delta": 0.3333333333333333,
+        "delta95": [
+          -0.7637364089643179,
+          0.9339810982694496
+        ],
+        "gains": 1,
+        "losses": 0,
+        "n": 3,
+        "new": 3,
+        "new95": [
+          0.4385029682449546,
+          1.0
+        ],
+        "old": 2,
+        "old95": [
+          0.20765960080204784,
+          0.9385080552796037
+        ]
+      },
+      "E/cell/room": {
+        "delta": 0.0,
+        "delta95": [
+          -0.9874606914351791,
+          0.9874606914351791
+        ],
+        "gains": 1,
+        "losses": 1,
+        "n": 2,
+        "new": 1,
+        "new95": [
+          0.09453120573423074,
+          0.9054687942657692
+        ],
+        "old": 1,
+        "old95": [
+          0.09453120573423074,
+          0.9054687942657692
+        ]
+      },
+      "E/cell/same": {
+        "delta": 1.0,
+        "delta95": [
+          -0.9750000000000001,
+          1.0
+        ],
+        "gains": 1,
+        "losses": 0,
+        "n": 1,
+        "new": 1,
+        "new95": [
+          0.2065493143772375,
+          1.0
+        ],
+        "old": 0,
+        "old95": [
+          0.0,
+          0.7934506856227626
+        ]
+      },
+      "E/changed": {
+        "delta": -0.5,
+        "delta95": [
+          -0.9937204876487471,
+          0.6955399704638247
+        ],
+        "gains": 1,
+        "losses": 3,
+        "n": 4,
+        "new": 1,
+        "new95": [
+          0.04558726080970059,
+          0.699358157417598
+        ],
+        "old": 3,
+        "old95": [
+          0.300641842582402,
+          0.9544127391902995
+        ]
+      },
+      "E/familiar": {
+        "delta": 0.5,
+        "delta95": [
+          -0.6185090554478224,
+          0.9528792079360333
+        ],
+        "gains": 2,
+        "losses": 0,
+        "n": 4,
+        "new": 4,
+        "new95": [
+          0.5101091635454028,
+          1.0
+        ],
+        "old": 2,
+        "old95": [
+          0.15003898915214955,
+          0.8499610108478505
+        ]
+      },
+      "E/familiar_item": {
+        "delta": 0.3333333333333333,
+        "delta95": [
+          -0.8679621965388992,
+          0.9916317012899132
+        ],
+        "gains": 2,
+        "losses": 1,
+        "n": 3,
+        "new": 2,
+        "new95": [
+          0.20765960080204784,
+          0.9385080552796037
+        ],
+        "old": 1,
+        "old95": [
+          0.06149194472039631,
+          0.7923403991979522
+        ]
+      },
+      "E/novel_item": {
+        "delta": -0.2,
+        "delta95": [
+          -0.8831534309586149,
+          0.727719709072466
+        ],
+        "gains": 1,
+        "losses": 2,
+        "n": 5,
+        "new": 3,
+        "new95": [
+          0.23072428127601302,
+          0.8823792257673521
+        ],
+        "old": 4,
+        "old95": [
+          0.3755346297625254,
+          0.9637758913675699
+        ]
+      },
+      "E/task/bowl": {
+        "delta": 1.0,
+        "delta95": [
+          -0.9750000000000001,
+          1.0
+        ],
+        "gains": 1,
+        "losses": 0,
+        "n": 1,
+        "new": 1,
+        "new95": [
+          0.2065493143772375,
+          1.0
+        ],
+        "old": 0,
+        "old95": [
+          0.0,
+          0.7934506856227626
+        ]
+      },
+      "E/task/cup": {
+        "delta": 0.5,
+        "delta95": [
+          -0.8819269468426002,
+          0.9937303457175896
+        ],
+        "gains": 1,
+        "losses": 0,
+        "n": 2,
+        "new": 2,
+        "new95": [
+          0.3423802275066532,
+          1.0
+        ],
+        "old": 1,
+        "old95": [
+          0.09453120573423074,
+          0.9054687942657692
+        ]
+      },
+      "E/task/cupboard": {
+        "delta": -1.0,
+        "delta95": [
+          -1.0,
+          0.7763932022500212
+        ],
+        "gains": 0,
+        "losses": 2,
+        "n": 2,
+        "new": 0,
+        "new95": [
+          0.0,
+          0.6576197724933468
+        ],
+        "old": 2,
+        "old95": [
+          0.3423802275066532,
+          1.0
+        ]
+      },
+      "E/task/drawer": {
+        "delta": -1.0,
+        "delta95": [
+          -1.0,
+          0.9750000000000001
+        ],
+        "gains": 0,
+        "losses": 1,
+        "n": 1,
+        "new": 0,
+        "new95": [
+          0.0,
+          0.7934506856227626
+        ],
+        "old": 1,
+        "old95": [
+          0.2065493143772375,
+          1.0
+        ]
+      },
+      "E/task/handoff": {
+        "delta": 1.0,
+        "delta95": [
+          -0.9750000000000001,
+          1.0
+        ],
+        "gains": 1,
+        "losses": 0,
+        "n": 1,
+        "new": 1,
+        "new95": [
+          0.2065493143772375,
+          1.0
+        ],
+        "old": 0,
+        "old95": [
+          0.0,
+          0.7934506856227626
+        ]
+      },
+      "E/task/palmbrush": {
+        "delta": 0.0,
+        "delta95": [
+          -0.9875,
+          0.9875
+        ],
+        "gains": 0,
+        "losses": 0,
+        "n": 1,
+        "new": 1,
+        "new95": [
+          0.2065493143772375,
+          1.0
+        ],
+        "old": 1,
+        "old95": [
+          0.2065493143772375,
+          1.0
+        ]
+      }
+    }
+  },
+  "costs": {
+    "A": {
+      "cpu": {
+        "max_s": 32.141683035999996,
+        "n": 8,
+        "p50_s": 16.421344556,
+        "p95_s": 31.463893676899996,
+        "total_worker_hours": 0.04495287316583333
+      },
+      "peak_process_kib": 216236,
+      "worker_wall": {
+        "max_s": 32.14345987699926,
+        "n": 8,
+        "p50_s": 16.42236916150432,
+        "p95_s": 31.46551090809953,
+        "total_worker_hours": 0.044955154128337095
+      }
+    },
+    "C": {
+      "cpu": {
+        "max_s": 31.977552303999992,
+        "n": 8,
+        "p50_s": 16.346252714500004,
+        "p95_s": 30.624310140649996,
+        "total_worker_hours": 0.044434794473888886
+      },
+      "peak_process_kib": 216236,
+      "worker_wall": {
+        "max_s": 31.97973224899033,
+        "n": 8,
+        "p50_s": 16.34716873150319,
+        "p95_s": 30.626489026195483,
+        "total_worker_hours": 0.04443739153444767
+      }
+    }
+  },
+  "human_interventions": 0,
+  "manifest": {
+    "batch": "cxcontrol01",
+    "diagnostic": 16,
+    "fable": "9824e719022a6a34198d291a9e92998af14a4aaa",
+    "fable_subset": "ca4dc3fb79c4f66ba33afa1a969a90689f5bd2ac3f093628d7ceff5f8469ee48",
+    "gpu": false,
+    "jobs_sha256": "7e1902ad50a67ddcb9bdf7e4194147c52b304ae79d4f7aaa501aa87e400ecdfe",
+    "mujoco": "3.3.7",
+    "n": 16,
+    "numpy": "2.2.6",
+    "processor": "x86_64",
+    "python": "3.10.12",
+    "revision": "4a02ae108f165380ff9f608938c2328e75c747b6",
+    "scipy": "1.15.3",
+    "source_sha256": "90e53bc2afdb11dcb019aebaf8ee8cb4a45b1f177b9702a4efd1f32502aaf699",
+    "split": "development"
+  },
+  "matched": 8,
+  "methods": {
+    "A": {
+      "E": {
+        "collision_events": 2,
+        "credit": 5,
+        "credited_contact_pairs": {
+          "bupper/opposite_return": 2
+        },
+        "credited_touches": 2,
+        "executed": 8,
+        "n": 8,
+        "no_touch_credit": 3,
+        "over_ten": 1,
+        "path_below_four": 2,
+        "plan": {
+          "max_s": 0.8506794789864216,
+          "n": 8,
+          "p50_s": 0.37485862350149546,
+          "p95_s": 0.7819849079416599,
+          "total_worker_hours": 0.0008949565422194105
+        },
+        "planned_motion": {
+          "max_s": 32.61,
+          "n": 8,
+          "p50_s": 22.494999999999997,
+          "p95_s": 30.110999999999997,
+          "total_worker_hours": 0.05226388888888888
+        },
+        "simulation": null,
+        "stages": {
+          "action": 1,
+          "complete": 5,
+          "load": 1,
+          "predicted": 1
+        },
+        "touches": 4
+      },
+      "exact": {
+        "changed": {},
+        "counts": {
+          "credit": {
+            "compared": 8,
+            "matched": 8
+          },
+          "end": {
+            "compared": 8,
+            "matched": 8
+          },
+          "passed": {
+            "compared": 8,
+            "matched": 8
+          },
+          "path": {
+            "compared": 8,
+            "matched": 8
+          },
+          "ran": {
+            "compared": 8,
+            "matched": 8
+          },
+          "stage": {
+            "compared": 8,
+            "matched": 8
+          },
+          "start": {
+            "compared": 8,
+            "matched": 8
+          }
+        },
+        "n": 8
+      },
+      "observations": [
+        {
+          "arm": "a",
+          "contact": null,
+          "duration": 25.47,
+          "events": [],
+          "mode": "E",
+          "peak_N": 10.484807499171744,
+          "plan_s": 0.1372847039892804,
+          "screen_mm": 4.0,
+          "screen_pair": null,
+          "seed": 12420008,
+          "stage": "load",
+          "task": "bowl"
+        },
+        {
+          "arm": "a",
+          "contact": null,
+          "duration": 20.52,
+          "events": [],
+          "mode": "E",
+          "peak_N": null,
+          "plan_s": 0.08793240401428193,
+          "screen_mm": 4.0,
+          "screen_pair": null,
+          "seed": 12420001,
+          "stage": "complete",
+          "task": "cup"
+        },
+        {
+          "arm": "a",
+          "contact": [
+            "abeltcase",
+            "upper_unit"
+          ],
+          "duration": 19.5,
+          "events": [
+            "collision",
+            "tip",
+            "traction",
+            "park",
+            "acquire",
+            "pair",
+            "slip",
+            "lift",
+            "reorient",
+            "place",
+            "release"
+          ],
+          "mode": "E",
+          "peak_N": null,
+          "plan_s": 0.8506794789864216,
+          "screen_mm": -30.015700000000237,
+          "screen_pair": [
+            "afore",
+            "upper_unit"
+          ],
+          "seed": 12420002,
+          "stage": "predicted",
+          "task": "cup"
+        },
+        {
+          "arm": "b",
+          "contact": [
+            "bupper",
+            "opposite_return"
+          ],
+          "duration": 22.33,
+          "events": [],
+          "mode": "E",
+          "peak_N": null,
+          "plan_s": 0.6247894169937354,
+          "screen_mm": 2.567256852130672,
+          "screen_pair": [
+            "bupper",
+            "opposite_return"
+          ],
+          "seed": 12420335,
+          "stage": "complete",
+          "task": "cupboard"
+        },
+        {
+          "arm": "b",
+          "contact": [
+            "bupper",
+            "opposite_return"
+          ],
+          "duration": 22.66,
+          "events": [],
+          "mode": "E",
+          "peak_N": null,
+          "plan_s": 0.6544092760013882,
+          "screen_mm": 0.07573538499270477,
+          "screen_pair": [
+            "bupper",
+            "opposite_return"
+          ],
+          "seed": 12421835,
+          "stage": "complete",
+          "task": "cupboard"
+        },
+        {
+          "arm": "a",
+          "contact": null,
+          "duration": 20.54,
+          "events": [],
+          "mode": "E",
+          "peak_N": null,
+          "plan_s": 0.35879004502203315,
+          "screen_mm": 4.0,
+          "screen_pair": null,
+          "seed": 12420030,
+          "stage": "complete",
+          "task": "drawer"
+        },
+        {
+          "arm": "a",
+          "contact": [
+            "bbeltcase",
+            "apalm"
+          ],
+          "duration": 32.61,
+          "events": [
+            "collision",
+            "slip",
+            "shared"
+          ],
+          "mode": "E",
+          "peak_N": null,
+          "plan_s": 0.39092720198095776,
+          "screen_mm": 3.999999999999955,
+          "screen_pair": [
+            "blpad",
+            "surface"
+          ],
+          "seed": 12420141,
+          "stage": "action",
+          "task": "handoff"
+        },
+        {
+          "arm": "a",
+          "contact": null,
+          "duration": 24.52,
+          "events": [],
+          "mode": "E",
+          "peak_N": null,
+          "plan_s": 0.1170310250017792,
+          "screen_mm": 4.0,
+          "screen_pair": null,
+          "seed": 12421157,
+          "stage": "complete",
+          "task": "palmbrush"
+        }
+      ]
+    },
+    "C": {
+      "E": {
+        "collision_events": 3,
+        "credit": 5,
+        "credited_contact_pairs": {},
+        "credited_touches": 0,
+        "executed": 8,
+        "n": 8,
+        "no_touch_credit": 5,
+        "over_ten": 0,
+        "path_below_four": 1,
+        "plan": {
+          "max_s": 0.6553072739916388,
+          "n": 8,
+          "p50_s": 0.4029518399911467,
+          "p95_s": 0.6485779482405633,
+          "total_worker_hours": 0.0008529387133118387
+        },
+        "planned_motion": {
+          "max_s": 32.61,
+          "n": 8,
+          "p50_s": 22.244999999999997,
+          "p95_s": 30.110999999999997,
+          "total_worker_hours": 0.05212499999999999
+        },
+        "simulation": null,
+        "stages": {
+          "complete": 5,
+          "predicted": 3
+        },
+        "touches": 3
+      },
+      "exact": {
+        "changed": {},
+        "counts": {
+          "assets": {
+            "compared": 8,
+            "matched": 8
+          },
+          "credit": {
+            "compared": 8,
+            "matched": 8
+          },
+          "event_s": {
+            "compared": 8,
+            "matched": 8
+          },
+          "events": {
+            "compared": 8,
+            "matched": 8
+          },
+          "passed": {
+            "compared": 8,
+            "matched": 8
+          },
+          "path": {
+            "compared": 8,
+            "matched": 8
+          },
+          "peak_N": {
+            "compared": 1,
+            "matched": 1
+          },
+          "ran": {
+            "compared": 8,
+            "matched": 8
+          },
+          "screen": {
+            "compared": 8,
+            "matched": 8
+          },
+          "stage": {
+            "compared": 8,
+            "matched": 8
+          }
+        },
+        "n": 8
+      },
+      "observations": [
+        {
+          "arm": "a",
+          "contact": null,
+          "duration": 25.47,
+          "events": [],
+          "mode": "E",
+          "peak_N": 8.568676159226925,
+          "plan_s": 0.14579430597950704,
+          "screen_mm": 4.0,
+          "screen_pair": null,
+          "seed": 12420008,
+          "stage": "complete",
+          "task": "bowl"
+        },
+        {
+          "arm": "a",
+          "contact": null,
+          "duration": 20.52,
+          "events": [],
+          "mode": "E",
+          "peak_N": null,
+          "plan_s": 0.09755143299116753,
+          "screen_mm": 4.0,
+          "screen_pair": null,
+          "seed": 12420001,
+          "stage": "complete",
+          "task": "cup"
+        },
+        {
+          "arm": "a",
+          "contact": null,
+          "duration": 19.5,
+          "events": [],
+          "mode": "E",
+          "peak_N": null,
+          "plan_s": 0.4071081839792896,
+          "screen_mm": 4.0,
+          "screen_pair": null,
+          "seed": 12420002,
+          "stage": "complete",
+          "task": "cup"
+        },
+        {
+          "arm": "a",
+          "contact": [
+            "ayawcase",
+            "side_return"
+          ],
+          "duration": 21.83,
+          "events": [
+            "collision",
+            "acquire",
+            "pair",
+            "slip",
+            "open",
+            "duty"
+          ],
+          "mode": "E",
+          "peak_N": null,
+          "plan_s": 0.6360806289885659,
+          "screen_mm": -13.411984602072074,
+          "screen_pair": [
+            "ayawcase",
+            "side_return"
+          ],
+          "seed": 12420335,
+          "stage": "predicted",
+          "task": "cupboard"
+        },
+        {
+          "arm": "b",
+          "contact": [
+            "byawcase",
+            "opposite_return"
+          ],
+          "duration": 22.66,
+          "events": [
+            "collision",
+            "guide_limit",
+            "acquire",
+            "pair",
+            "slip",
+            "open",
+            "wrist_voltage",
+            "wrist_clamp",
+            "wrist_equal",
+            "wrist_split",
+            "slider_speed",
+            "spring_stop",
+            "spring_force"
+          ],
+          "mode": "E",
+          "peak_N": null,
+          "plan_s": 0.6553072739916388,
+          "screen_mm": -22.557149999999996,
+          "screen_pair": [
+            "byawcase",
+            "opposite_return"
+          ],
+          "seed": 12421835,
+          "stage": "predicted",
+          "task": "cupboard"
+        },
+        {
+          "arm": "a",
+          "contact": [
+            "ayawcase",
+            "side_return"
+          ],
+          "duration": 20.54,
+          "events": [
+            "collision"
+          ],
+          "mode": "E",
+          "peak_N": null,
+          "plan_s": 0.6026615670125466,
+          "screen_mm": -14.548953603302005,
+          "screen_pair": [
+            "ayawcase",
+            "side_return"
+          ],
+          "seed": 12420030,
+          "stage": "predicted",
+          "task": "drawer"
+        },
+        {
+          "arm": "a",
+          "contact": null,
+          "duration": 32.61,
+          "events": [],
+          "mode": "E",
+          "peak_N": null,
+          "plan_s": 0.3987954960030038,
+          "screen_mm": 3.999999999999955,
+          "screen_pair": [
+            "blpad",
+            "surface"
+          ],
+          "seed": 12420141,
+          "stage": "complete",
+          "task": "handoff"
+        },
+        {
+          "arm": "a",
+          "contact": null,
+          "duration": 24.52,
+          "events": [],
+          "mode": "E",
+          "peak_N": null,
+          "plan_s": 0.12728047897689976,
+          "screen_mm": 4.0,
+          "screen_pair": null,
+          "seed": 12421157,
+          "stage": "complete",
+          "task": "palmbrush"
+        }
+      ]
+    }
+  },
+  "observations_sha256": {
+    "evidence/homesfive.csv": "24bc40ac9f2827026de11780867945d3cf1a5c217fe3c7b73f7a4f1234d2d239",
+    "evidence/homesfour.csv": "4adec921ceb58fd97a3132f1e779978864a0ff7a272a5c2b2bc345ba4e1d697c",
+    "evidence/homesone.csv": "4c63a5cf88da76c97bdd13812019a1e7372bab147f6a78863efe738cec94c7bf",
+    "evidence/homesthree.csv": "545b673b01fbe47c02de27f71c4b6c126c7b6cfea1a3065ebcc89f71982b3b6c",
+    "evidence/homestwo.csv": "89dc3a0fb9cde6b159e5254f30dc3d45213e1e79d66a956ae0bf6723fefbe6ca",
+    "fable/evidence/fxbimanual03.csv": "806006883d5fc7646bf131a7d924d53cfc619065fb6f0988387cb0fa58a2119c",
+    "fable/evidence/fxbimanual03.json": "e2aec19475905f92da5f92ab9a138eef239273eb0e012ecb120a33e06ea9f1fe",
+    "fable/evidence/fxdev06.csv": "4b2bdddfe0c5b687245fb228bc96fef176dd3f3d9f65bdb2308f5e30fc3f056c",
+    "fable/evidence/fxdev06.json": "093ff5ab95dfcce7d7b0cd54caea0da528fe2b05127c25dc14cf2a8e4925c784",
+    "fable/evidence/fxhandoff03.csv": "736e92c43485e1282f272e2fffab259aa00a68ea53e91592eee6e453abe390bc",
+    "fable/evidence/fxhandoff03.json": "d3264bbfca2195c1c6523c67d300733ad09446748aae98de75b91314b08f86c9",
+    "fable/evidence/fxwipe03.csv": "84e8b126f535b0d3e9c2254e4d956e75da35788f65a5be547f8ff13355a322ff",
+    "fable/evidence/fxwipe03.json": "306bf0ab4c32f57a8416eb4ee6057de1d3760fd942db27313a44b1bb8de279c0",
+    "fxbimanual03/runs.jsonl": "700a40519de3e8c70ba9670143debb4b0ee6e254a3e1f630406f1d3cc6b1964e",
+    "fxdev06/runs.jsonl": "85431e2fa3c09775ce0e3baac651e4dd25628aab61a583cd0c104de4d6e42e1b",
+    "fxhandoff03/runs.jsonl": "e20fc61f96c392b0f718649aec69dcee8c74b91bab14ce9bf8feec0ea8c27039",
+    "fxhwctl-flatmixed-01/runs.jsonl": "79bcd317f8adb0b1e12afb2cbf5848c69f6f4650aa9e377f4b72aaed27725ece",
+    "fxwipe03/runs.jsonl": "8a4de3a9d9dc6401272151603408115d1d1ebee3c2db7c83329b8d87ae0f579d"
+  },
+  "panel": "full",
+  "starts": 16,
+  "workers": [
+    2,
+    4
+  ]
+}

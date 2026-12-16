@@ -51,3 +51,11 @@ interrupted jobs. [Camera estimates](cxsense/cxview01.md) improve in
 one simulated motion profile but regress in ordinary light. Keep the
 single fixed camera control. [Independent equilibrium](cxcloth/protocol03.md)
 tests four material descriptions under a separate static solver.
+
+The [eight diagnostic requests](cx/diagnostic.md) include seven delayed
+B credits vs eight D and five each for A and C. Check the changed bowl
+load before declaring a trajectory match. Report the full panel separately.
+The [lean dry bill](hardware/cx_cost/README.md) reaches $6,022.24.
+Physical packaging and wet use remain open. Check actual CPU package
+temperature by sensor type. Zone numbers can vary. Spread CPU workers
+across core clusters on this laptop.
