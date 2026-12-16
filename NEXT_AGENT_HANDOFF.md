@@ -443,3 +443,14 @@ Finish the 300 public delayed rows under the independently
 qualified native launcher, then the 4-row [cxfast01](cx/FAST_ROOMS.md)
 check before any continuation to 56. Fast trials use 1:7
 and preserve every refusal, motion tape and control clock.
+
+[cxpace04](cx/ADAPTIVE.md) is an offline policy replay. Preserve
+the uninterrupted cxrooms02 job and its fixed post-spike 1:7
+fallback. The [design replay](cx/results/cxpace04_design.json)
+froze at 182 minutes. Use `python -B -m cx.adaptive_replay forward`
+only after 450 complete minutes on this launch. It reads the
+existing log and receipt and cannot alter any worker. Keep the
+actual 1:7 timings and every dropout in the room analysis.
+Do not apply any outcome to cxfast01, garment work or device
+pacing. Require live numerical and thermal verification before
+considering recovery on a subsequent native workload.

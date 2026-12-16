@@ -916,3 +916,16 @@ component studies.
   132 focused checks passed. The recovery hit 91 °C, so defer
   faster GPU trials. Prioritize the four R2 garment transfers,
   complete public rooms and dynamically verified planning.
+
+- 16 December 2026, following `a4f5759e900edf46e1ee444bf10c27c2d120e76f`.
+  A package spike at 20:34 UTC left the public-room job at
+  1:7 while later minute p95 values stayed at or below 63 °C.
+  Codex [cxpace04](cx/ADAPTIVE.md) reserves minutes 211–450
+  for a forward replay. On the 178-minute design prefix the
+  rule entered a faster stage on 123 of 133 fallback minutes,
+  with immediate demotion on both later hot minutes. Nine
+  synthetic checks passed. Only the rate decision was replayed.
+  There is no measured acceleration, scoring change or new
+  Fable controller result. Reproduce via `cx.adaptive_replay design`
+  with the registered ledger, then check the reserved interval.
+  Verify live work exposure separately before adoption.
