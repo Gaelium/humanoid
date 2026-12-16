@@ -50,3 +50,13 @@ distinguish residual force from material and mesh effects. Run
 No change in task performance. Keep the 35 yaw-case screen witnesses
 separate from measured collisions. Verify all housing changes on
 compiled geometry.
+
+## 2026-12-16 · optical profiles and controller isolation
+
+`79070e256471fe9194fa311af6ce79ecb47518d8` isolates 20 reviewed
+modules from the pinned Fable tree. Use `python -m cx.frozen` to verify
+their content in an ignored directory. [cxview01](cxsense/protocol.md)
+adds matched missing observations, motion and opposite views to the
+same virtual body. Run `python -m cxsense.study report` after the
+registered study. This measures perception only. Compare repeated
+exposures before attributing a gain to the second post.

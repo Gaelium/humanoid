@@ -1592,3 +1592,7 @@ links the material, numerical checks and local figure. Compare historical
 footage of `homesone-0301-af1d10a3` and nearby cases only through the
 existing [G7 report](unseen.md) until matched same-request replays exist.
 No new motion or footage in this rescoring milestone.
+
+[Compiled geometry and optional import check](../cx/results/cxmodel01.json)
+are reproduced with `python -m cx.inspect_model`. [cxcloth02](../cxcloth/results02.md)
+tests static stationarity, angle and energy sensitivities on archived states.

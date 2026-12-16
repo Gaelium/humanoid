@@ -157,3 +157,19 @@ stationary, empty-handed stops and retry costs separately.
   the target is only USD 140.08. The relay assumption, actual packaging,
   wet operation, assembly tolerances and protective provisions remain
   unresolved. Reprice the build before treating it as feasible.
+
+## Compiled geometry and isolation · 16 December 2026 UTC
+
+`python -m cx.inspect_model` reproduces the
+[compiled comparison](cx/results/cxmodel01.json) and the optional defect
+from the verified subset. The optional path fails with ImportError after
+a sentinel plan. The full Git tree also lacks the requested module. No
+repair was applied. Compilation of the changed-room cup (homesone index
+2) confirms identical stowed state and all body masses. Each 0.70 kg
+forearm's center of mass moves 38.17 mm back and 26.87 mm down. The
+two large principal moments change from 0.01119 and 0.01089 to 0.01683
+and 0.01679 kg m². MuJoCo recomputes them from the edited geometry.
+Thus C and D include inertia effects despite unchanged masses.
+Use a separate explicit-inertia control to isolate collision geometry.
+The A-side palm is 132 mm wide vs 160 mm originally. Repackaging and
+the yaw transmission still need engineering evidence.

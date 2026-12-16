@@ -114,3 +114,10 @@ environment and input hashes. The single CPU processes took 0.013 s and
 [registered commands](protocol.md#commands). Generate the local figure
 from the two sanitized files and the frozen summary with
 `python -m cxcloth.figure`. The image stays in `.local/cxcloth/`.
+
+## cxcloth02 · 16 December 2026 UTC
+
+[Static checks on the same drapes](results02.md) found that all twelve
+meet the free-node force tolerance. Irregular hinges carry over a
+quarter of the bending energy even at 2.5 mm. Neither a simple swing
+nor reflection explains the pinched mesh discrepancy.

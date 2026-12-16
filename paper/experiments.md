@@ -10613,3 +10613,13 @@ profiles. Report per-profile paired decisions, including refusals,
 bad accepted estimates, timings and the scene and target endpoints.
 Planned figure compares missed targets against accepted errors for the
 six estimators. No motion credit or camera purchase decision.
+
+### cxcontrol01, cxg701 and cxrecover01 · 16 December 2026 UTC
+
+[Controller protocol](../cx/PROTOCOL.md) fixes A and C checks, B and D
+mechanical and delayed development panels, and the admitted recovery
+requests. Distinguish targeted diagnostics from complete panels. Use
+identical original requests and preflight, report timing and paired
+regressions, keep interrupted starts and separate any future controller.
+The preliminary [compiled audit](../cx/results/cxmodel01.json) and
+missing optional feature probe are unscored.

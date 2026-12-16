@@ -1,0 +1,409 @@
+{
+  "batch": "cxcloth02",
+  "utc": "2026-12-16T00:55:44.967049+00:00",
+  "revision": "93da5f53096122d33fbe1e4823338cdd44025ed3",
+  "python": "3.10.12",
+  "numpy": "2.2.6",
+  "scipy": "1.15.3",
+  "fable_revision": "9824e719022a6a34198d291a9e92998af14a4aaa",
+  "fable_summary_sha256": "d37dc83736eaaea7d007d431d21cc4f711c3a82f084cec1a4341882cf776bff5",
+  "protocol_sha256": "c8b5f571981c21216f5d798d4d7afbc8e50ddfcd9dcda9c2eabd5aa7a4a39c40",
+  "fabrics_sha256": "4aab916d9dccaaf5fd7c1897dc9b4d549b2e0ebd0906235c9e5d16dd9a9ddc61",
+  "mode": "CPU numerical development",
+  "workers": 1,
+  "interventions": 0,
+  "prior_index_sha256": "6696b3600b79d9a3d1a29b5f0fbcaa742e7d867dfa59ea924ef6eaaa42239e0b",
+  "optional_states": {
+    "drape": [
+      {
+        "id": "cxcloth02-F1-p5",
+        "fabric": "F1",
+        "pitch_mm": 5,
+        "free_vertices": 2104,
+        "max_residual_m_s2": 0.04298233612891738,
+        "p95_residual_m_s2": 0.006959844378601975,
+        "peak_radius_mm": 150.0,
+        "derivative_disagreement_m_s2": 8.056755703198593e-08,
+        "gradient_verified": true,
+        "balanced": true,
+        "peak_principal_strain": 0.015613566537013401,
+        "energy_J": {
+          "stretch": 1.7562746419707474e-05,
+          "shear": 1.2308027815433457e-05,
+          "bend": 0.000397922264952621,
+          "gravity": -0.0015336523278547004
+        },
+        "clamp_share": 0.2436947183754462,
+        "irregular_share": 0.44668188400804093,
+        "irregular_count_share": 0.17494320025965596,
+        "bend_ratio_cx_fast": 1.107952854004391,
+        "bend_ratio_tensor_fast": 0.9469983103146848,
+        "bend_ratio_tensor_kes": 0.3597476408589657
+      },
+      {
+        "id": "cxcloth02-F2-p5",
+        "fabric": "F2",
+        "pitch_mm": 5,
+        "free_vertices": 2104,
+        "max_residual_m_s2": 0.042174847050469026,
+        "p95_residual_m_s2": 0.004577606288259837,
+        "peak_radius_mm": 150.0,
+        "derivative_disagreement_m_s2": 1.2651145298548343e-08,
+        "gradient_verified": true,
+        "balanced": true,
+        "peak_principal_strain": 0.023256714142168455,
+        "energy_J": {
+          "stretch": 9.775704981571394e-06,
+          "shear": 1.08904480164613e-05,
+          "bend": 0.00021713794582742032,
+          "gravity": -0.0009838496478960486
+        },
+        "clamp_share": 0.25084205550783506,
+        "irregular_share": 0.4731103538446283,
+        "irregular_count_share": 0.17494320025965596,
+        "bend_ratio_cx_fast": 1.0786338552666883,
+        "bend_ratio_tensor_fast": 0.9540588492340938,
+        "bend_ratio_tensor_kes": 0.33884274108748996
+      },
+      {
+        "id": "cxcloth02-F3-p5",
+        "fabric": "F3",
+        "pitch_mm": 5,
+        "free_vertices": 2104,
+        "max_residual_m_s2": 0.01963107748478692,
+        "p95_residual_m_s2": 0.002973996482588347,
+        "peak_radius_mm": 101.92840157364427,
+        "derivative_disagreement_m_s2": 2.5655544600964243e-08,
+        "gradient_verified": true,
+        "balanced": true,
+        "peak_principal_strain": 0.022696255237735885,
+        "energy_J": {
+          "stretch": 2.8409723009927134e-05,
+          "shear": 4.3595527037415804e-05,
+          "bend": 0.000762505069231443,
+          "gravity": -0.0033292212197280173
+        },
+        "clamp_share": 0.2696740144452389,
+        "irregular_share": 0.4758048576158427,
+        "irregular_count_share": 0.17494320025965596,
+        "bend_ratio_cx_fast": 1.0246123934836502,
+        "bend_ratio_tensor_fast": 1.0086257112903727,
+        "bend_ratio_tensor_kes": 0.3866211492822492
+      },
+      {
+        "id": "cxcloth02-F4-p5",
+        "fabric": "F4",
+        "pitch_mm": 5,
+        "free_vertices": 2104,
+        "max_residual_m_s2": 0.049251981202178975,
+        "p95_residual_m_s2": 0.0008265759193362548,
+        "peak_radius_mm": 150.0,
+        "derivative_disagreement_m_s2": 6.068675300038038e-08,
+        "gradient_verified": true,
+        "balanced": true,
+        "peak_principal_strain": 0.014778394737868572,
+        "energy_J": {
+          "stretch": 1.8318388111213496e-05,
+          "shear": 2.1349462841542343e-05,
+          "bend": 0.0004772394548491142,
+          "gravity": -0.001702666549820612
+        },
+        "clamp_share": 0.21430103728086602,
+        "irregular_share": 0.4009598113961,
+        "irregular_count_share": 0.17494320025965596,
+        "bend_ratio_cx_fast": 1.0815063636025013,
+        "bend_ratio_tensor_fast": 0.9391338408309484,
+        "bend_ratio_tensor_kes": 0.3943874828656961
+      },
+      {
+        "id": "cxcloth02-F5-p5",
+        "fabric": "F5",
+        "pitch_mm": 5,
+        "free_vertices": 2104,
+        "max_residual_m_s2": 0.03972652717642004,
+        "p95_residual_m_s2": 0.003176615750190504,
+        "peak_radius_mm": 150.0,
+        "derivative_disagreement_m_s2": 8.535900559077183e-08,
+        "gradient_verified": true,
+        "balanced": true,
+        "peak_principal_strain": 0.01849268528692749,
+        "energy_J": {
+          "stretch": 1.701229052001212e-05,
+          "shear": 2.3253259842867576e-05,
+          "bend": 0.0005082198466926747,
+          "gravity": -0.0019799862489289994
+        },
+        "clamp_share": 0.24215608435560915,
+        "irregular_share": 0.448138447827709,
+        "irregular_count_share": 0.17494320025965596,
+        "bend_ratio_cx_fast": 1.0090126298414073,
+        "bend_ratio_tensor_fast": 1.01277126865891,
+        "bend_ratio_tensor_kes": 0.38117873443047534
+      },
+      {
+        "id": "cxcloth02-F6-p5",
+        "fabric": "F6",
+        "pitch_mm": 5,
+        "free_vertices": 2104,
+        "max_residual_m_s2": 0.04895548175100606,
+        "p95_residual_m_s2": 0.0031995975303062817,
+        "peak_radius_mm": 150.0,
+        "derivative_disagreement_m_s2": 1.588358079117364e-08,
+        "gradient_verified": true,
+        "balanced": true,
+        "peak_principal_strain": 0.02039742333271999,
+        "energy_J": {
+          "stretch": 2.510013568499096e-05,
+          "shear": 3.7445588233469785e-05,
+          "bend": 0.000434433636002335,
+          "gravity": -0.0014955155755745487
+        },
+        "clamp_share": 0.2272073074876612,
+        "irregular_share": 0.4343777282245492,
+        "irregular_count_share": 0.17494320025965596,
+        "bend_ratio_cx_fast": 0.9972741156193614,
+        "bend_ratio_tensor_fast": 1.036334673632779,
+        "bend_ratio_tensor_kes": 2.1521378088588023
+      },
+      {
+        "id": "cxcloth02-F7-p5",
+        "fabric": "F7",
+        "pitch_mm": 5,
+        "free_vertices": 2104,
+        "max_residual_m_s2": 0.04608267976614681,
+        "p95_residual_m_s2": 0.002302350861644614,
+        "peak_radius_mm": 150.0,
+        "derivative_disagreement_m_s2": 6.412177721140213e-08,
+        "gradient_verified": true,
+        "balanced": true,
+        "peak_principal_strain": 0.01703257331489394,
+        "energy_J": {
+          "stretch": 2.346043840181097e-05,
+          "shear": 3.821367526246512e-05,
+          "bend": 0.0004829841318913488,
+          "gravity": -0.0016068412161511936
+        },
+        "clamp_share": 0.22405497693651516,
+        "irregular_share": 0.42926205739079054,
+        "irregular_count_share": 0.17494320025965596,
+        "bend_ratio_cx_fast": 1.023813132028998,
+        "bend_ratio_tensor_fast": 1.0018538478054673,
+        "bend_ratio_tensor_kes": 2.2599257210454446
+      },
+      {
+        "id": "cxcloth02-F8-p5",
+        "fabric": "F8",
+        "pitch_mm": 5,
+        "free_vertices": 2104,
+        "max_residual_m_s2": 0.04927654941304967,
+        "p95_residual_m_s2": 0.0021807932954923076,
+        "peak_radius_mm": 101.78601424759677,
+        "derivative_disagreement_m_s2": 6.704572828666302e-08,
+        "gradient_verified": true,
+        "balanced": true,
+        "peak_principal_strain": 0.017380472909034106,
+        "energy_J": {
+          "stretch": 3.461551747325173e-05,
+          "shear": 6.220559727933675e-05,
+          "bend": 0.0005847266911566294,
+          "gravity": -0.002046904590732604
+        },
+        "clamp_share": 0.25105022904117974,
+        "irregular_share": 0.44278550500541164,
+        "irregular_count_share": 0.17494320025965596,
+        "bend_ratio_cx_fast": 1.1746844679777992,
+        "bend_ratio_tensor_fast": 1.0116199898593912,
+        "bend_ratio_tensor_kes": 0.301107287292711
+      },
+      {
+        "id": "cxcloth02-F9-p5",
+        "fabric": "F9",
+        "pitch_mm": 5,
+        "free_vertices": 2104,
+        "max_residual_m_s2": 0.0444686151123676,
+        "p95_residual_m_s2": 0.0019092714089483387,
+        "peak_radius_mm": 150.0,
+        "derivative_disagreement_m_s2": 1.4969812083175362e-07,
+        "gradient_verified": true,
+        "balanced": true,
+        "peak_principal_strain": 0.01350137732490131,
+        "energy_J": {
+          "stretch": 3.763368466747112e-05,
+          "shear": 5.352665919816967e-05,
+          "bend": 0.0006324955904126122,
+          "gravity": -0.0024207966848445615
+        },
+        "clamp_share": 0.24513842914553244,
+        "irregular_share": 0.4530706304720908,
+        "irregular_count_share": 0.17494320025965596,
+        "bend_ratio_cx_fast": 1.3279929236015544,
+        "bend_ratio_tensor_fast": 1.2776316183078387,
+        "bend_ratio_tensor_kes": 0.5103018177423689
+      },
+      {
+        "id": "cxcloth02-F8-p2.5",
+        "fabric": "F8",
+        "pitch_mm": 2.5,
+        "free_vertices": 8386,
+        "max_residual_m_s2": 0.04888908930752615,
+        "p95_residual_m_s2": 0.0012484623399404034,
+        "peak_radius_mm": 150.0,
+        "derivative_disagreement_m_s2": 2.716014815709627e-07,
+        "gradient_verified": true,
+        "balanced": true,
+        "peak_principal_strain": 0.01641891535694895,
+        "energy_J": {
+          "stretch": 2.696084403512909e-05,
+          "shear": 5.373501087701345e-05,
+          "bend": 0.0004973276837008571,
+          "gravity": -0.0019775957979450243
+        },
+        "clamp_share": 0.14464765087090994,
+        "irregular_share": 0.3159091192139203,
+        "irregular_count_share": 0.08686031541680077,
+        "bend_ratio_cx_fast": 1.1857011365987686,
+        "bend_ratio_tensor_fast": 1.0529093563164234,
+        "bend_ratio_tensor_kes": 0.31664745447737447
+      },
+      {
+        "id": "cxcloth02-F5-p2.5",
+        "fabric": "F5",
+        "pitch_mm": 2.5,
+        "free_vertices": 8386,
+        "max_residual_m_s2": 0.049845149077457296,
+        "p95_residual_m_s2": 0.0018939246074839017,
+        "peak_radius_mm": 100.65546384471143,
+        "derivative_disagreement_m_s2": 1.1029329525112157e-07,
+        "gradient_verified": true,
+        "balanced": true,
+        "peak_principal_strain": 0.03256596489791097,
+        "energy_J": {
+          "stretch": 2.422781500866772e-05,
+          "shear": 5.325099109849414e-05,
+          "bend": 0.00047838988008618434,
+          "gravity": -0.0019446442529730702
+        },
+        "clamp_share": 0.12914497346456164,
+        "irregular_share": 0.2793330498750891,
+        "irregular_count_share": 0.08686031541680077,
+        "bend_ratio_cx_fast": 1.0090143312375193,
+        "bend_ratio_tensor_fast": 1.0114131172575451,
+        "bend_ratio_tensor_kes": 0.3806869213513558
+      },
+      {
+        "id": "cxcloth02-F1-p2.5",
+        "fabric": "F1",
+        "pitch_mm": 2.5,
+        "free_vertices": 8386,
+        "max_residual_m_s2": 0.04917450893402552,
+        "p95_residual_m_s2": 0.0003236978239837808,
+        "peak_radius_mm": 98.46589682593932,
+        "derivative_disagreement_m_s2": 7.509873170378424e-08,
+        "gradient_verified": true,
+        "balanced": true,
+        "peak_principal_strain": 0.024291861029119177,
+        "energy_J": {
+          "stretch": 1.3188736723288982e-05,
+          "shear": 2.454181637774755e-05,
+          "bend": 0.0003588547252468725,
+          "gravity": -0.0015170166169591107
+        },
+        "clamp_share": 0.14742775024439986,
+        "irregular_share": 0.26791958992866405,
+        "irregular_count_share": 0.08686031541680077,
+        "bend_ratio_cx_fast": 1.1082740772051516,
+        "bend_ratio_tensor_fast": 0.9388616619427409,
+        "bend_ratio_tensor_kes": 0.35555016521196475
+      }
+    ],
+    "hang": {
+      "G2_hang": {
+        "pitch_5_vs_2p5": {
+          "rms_mm": 0.030656360682108894,
+          "reflected_rms_mm": 0.03197198544694519,
+          "swing_rms_mm": 0.02365806644213498,
+          "swing_deg": -0.004804773973553864,
+          "halves_with_reflection": false,
+          "halves_with_swing": false
+        },
+        "pitch_10_vs_5": {
+          "rms_mm": 0.5658840158846581,
+          "reflected_rms_mm": 0.565895197264968,
+          "swing_rms_mm": 0.563263401045792,
+          "swing_deg": 0.013405934336871815,
+          "halves_with_reflection": false,
+          "halves_with_swing": false
+        },
+        "dt_2_vs_1_at_2p5": {
+          "rms_mm": 0.0003055476463956609,
+          "reflected_rms_mm": 0.007083473576564528,
+          "swing_rms_mm": 0.000305532167906072,
+          "swing_deg": 7.579373647529611e-07,
+          "halves_with_reflection": false,
+          "halves_with_swing": false
+        },
+        "dt_2_vs_1_at_5": {
+          "rms_mm": 0.6062663799753969,
+          "reflected_rms_mm": 0.606384405783369,
+          "swing_rms_mm": 0.6012482304322653,
+          "swing_deg": -0.01918392032527724,
+          "halves_with_reflection": false,
+          "halves_with_swing": false
+        },
+        "hex0_vs_hex90_at_2p5": {
+          "rms_mm": 0.021894068671641936,
+          "reflected_rms_mm": 0.02063105175720968,
+          "swing_rms_mm": 0.01524833332462736,
+          "swing_deg": -0.0038719394211514757,
+          "halves_with_reflection": false,
+          "halves_with_swing": false
+        }
+      },
+      "G2p_hang_pinched_100mm": {
+        "pitch_5_vs_2p5": {
+          "rms_mm": 15.822538494002465,
+          "reflected_rms_mm": 15.817008852316278,
+          "swing_rms_mm": 15.81377922297189,
+          "swing_deg": -0.12640187784988402,
+          "halves_with_reflection": false,
+          "halves_with_swing": false
+        },
+        "pitch_10_vs_5": {
+          "rms_mm": 12.821017540988802,
+          "reflected_rms_mm": 12.987174000470175,
+          "swing_rms_mm": 12.634197475587385,
+          "swing_deg": 0.5280317535677598,
+          "halves_with_reflection": false,
+          "halves_with_swing": false
+        },
+        "dt_2_vs_1_at_2p5": {
+          "rms_mm": 2.900856338117729,
+          "reflected_rms_mm": 2.8082043487628874,
+          "swing_rms_mm": 2.9004195418642933,
+          "swing_deg": 0.012038621228211642,
+          "halves_with_reflection": false,
+          "halves_with_swing": false
+        },
+        "dt_2_vs_1_at_5": {
+          "rms_mm": 16.473376021146528,
+          "reflected_rms_mm": 16.48601990920543,
+          "swing_rms_mm": 16.246547638331617,
+          "swing_deg": -0.6549178844023396,
+          "halves_with_reflection": false,
+          "halves_with_swing": false
+        },
+        "hex0_vs_hex90_at_2p5": {
+          "rms_mm": 1.861147393451704,
+          "reflected_rms_mm": 1.7054157431322972,
+          "swing_rms_mm": 1.1080449120112361,
+          "swing_deg": 0.3577254385831069,
+          "halves_with_reflection": false,
+          "halves_with_swing": false
+        }
+      }
+    }
+  },
+  "replay": "python -m cxcloth.balance --states \"$FX_CLOTH2_STATES\" --out .local/cxcloth/cxcloth02.json",
+  "wall_s": 1.3404348059848417,
+  "peak_kib": 128544
+}
