@@ -327,3 +327,18 @@ Codex used independent operating system entropy and no Fable evaluation
 material. Verify `python -m unittest tests.test_cx_reserve` with synthetic
 bytes. No cases generated and no performance measurement. Inspect the
 [protocol](cxbench/README.md) for leakage before any evaluation.
+
+## 2026-12-16 · paired timing and dynamic test registration
+
+`0343477dae191e16275dc3a84511c7b9cd976fdd` records
+[nine paired plans](cx/results/cxplan01_diagnostic.json).
+Against single-source Fable, V needed 43.09 vs 101.76 CPU seconds
+across seven historical completions and two historical refusals, 2.36×
+[1.96, 2.49] by family mix. Zero changed decisions or program digests.
+The two refusals contribute most of this difference. They took 14,177
+and 63,633 logical checks per controller, substantially more than the
+2,254 and 13,057 in the separate fxdev06 rows. Check the historical
+options before assuming identical implementations. Use
+`python -m cx.evaluate cxplan01` and [PLAN.md](cx/PLAN.md) to finish all
+14 pairs before selection. Registered [moving material](cxcloth/protocol08.md)
+and [four more plate trials](cxsense/plate_panel_protocol.md).

@@ -19,7 +19,8 @@ from . import thermal
 MODULES = ("cx.launch", "cx.replay", "cx.motion_check", "cxcloth.reaction", "cxcloth.shear",
            "cxcloth.site_replay", "cxcloth.strip_study", "cx.comparison", "cx.evaluate",
            "cxsense.ablate", "cxsense.angles", "cxsense.plate", "cxsense.axis", "cxsense.transfer",
-           "cxsense.plate_panel", "cx.check_films", "scripts.verify", "unittest",
+           "cxsense.plate_panel", "cxsense.refresh", "cx.check_films", "scripts.verify", "unittest",
+           "robot.run",
            "hardware.cx_cost.tandem", "hardware.cx_cost.tandem_web", "hardware.cx_cost.tandem_elastic")
 START, WARM, STOP, ABORT = 65., 70., 76., 94.
 INTERVAL = .05
@@ -122,6 +123,8 @@ def main():
         p.error("Use taskset to select a single available CPU")
     if args.module == "cx.launch" and any(a.startswith("--work") for a in args.args):
         p.error("Leave the launcher at one worker")
+    if args.module == "robot.run" and args.args != ["replay", "flexhost-0000-0860e7ca"]:
+        p.error("Only the pinned single-thread CPU control is registered")
     folder = thermal.ROOT/".local/cxjobs"
     (folder/"thermals").mkdir(exist_ok=True, parents=True)
     if folder.resolve() != folder:

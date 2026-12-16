@@ -770,3 +770,31 @@ combined shipping, owner fabrication and alternative designs. Justify
 industrial-grade hardware and outsourced processing against demonstrated
 requirements. Preserve safety, reliability and mechanical performance.
 No purchase, hardware operation or supplier commitment is authorized.
+
+# Follow-up amendment of 2026-12-15 · Mandatory GPU utilization
+
+The NVIDIA RTX 4070 Laptop GPU is an explicitly authorized and required computational resource for this project.
+
+I have observed that the current development session is running exclusively on a heavily thermally constrained CPU. Please address this immediately.
+
+1. Verify GPU accessibility using nvidia-smi and an actual CUDA computation.
+2. If sandbox restrictions prevent access, request the necessary execution permissions. Do not silently fall back to CPU-only development.
+3. Inspect existing CUDA, Warp, MuJoCo and GPU-accelerated simulation environments before installing additional dependencies.
+4. Prioritize GPU acceleration for:
+   - Parallel physics simulation and batched robot evaluation.
+   - Cloth mechanics, contact and deformation.
+   - Trajectory optimization and motion planning.
+   - Depth perception and camera simulation.
+   - Machine learning, inference and rendering.
+5. Investigate GPU-native implementations of computationally expensive CPU algorithms, including MuJoCo Warp and NVIDIA Warp where appropriate.
+6. Preserve existing CPU implementations as independent reference controls. Verify numerical agreement, physical fidelity and actual performance gains before adopting accelerated implementations.
+7. Maintain a shared GPU resource lock across development lines, approximately 1.3 GB of available VRAM, and mandatory termination of GPU workloads at 85°C.
+8. Monitor combined CPU and GPU thermal conditions. Optimize sustained computational throughput while avoiding excessive thermal cycling.
+
+Demonstrate actual GPU utilization through measured GPU activity, VRAM consumption, executed simulation workloads and benchmark timings. Merely detecting CUDA or allocating GPU memory is insufficient.
+
+If GPU access remains blocked, report the exact technical or permission issue and the specific action required from me to resolve it.
+
+Do not modify system drivers, kernel settings or global packages without authorization.
+
+GPU acceleration is a standing engineering requirement for this development phase. Continue using CPU execution where it is technically appropriate, while actively developing and utilizing GPU acceleration wherever it offers meaningful advantages.
