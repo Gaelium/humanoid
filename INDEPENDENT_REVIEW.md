@@ -221,3 +221,20 @@ silent failures and adds one adapted strict credit. One present item
 still fails to reach a correct outcome. Retain the monitor for a
 larger test with actual synchronized waiting. It increases simulated
 task time and has no demonstrated performance on the refused scenes.
+
+## Host confirmation and transfer checks
+
+Native fetch of origin/fable-development on 16 December 2026 UTC confirmed
+the complete source ID above. The checkpoint remains the merge base.
+The first 20 Codex commits reached GitHub at `93fe29a` with their
+original IDs, including the original source-hash registrations.
+
+The [optical comparison](cxsense/cxangle01.md) uses the earlier S fit
+as a control. Removing a sign ambiguity gave eight additional correct
+estimates on 48 new, disclosed development views. Direct stem evidence
+avoided wrong accepted angles but increased refusals. Some handle pixels
+remained in every view. This does not test full occlusion. Retain a
+single camera pending results under genuine occlusion, latency and
+integrated movement. The [4 kHz pile replays](cxcloth/results05.md)
+confirm the missing outboard load in both simulated controls before
+first pad collision. These studies add diagnostic evidence only.

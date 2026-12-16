@@ -139,3 +139,13 @@ finger load was logged before collision. Integrating over the actual
 contact band passes 432/432 static checks versus 220/432 for the
 original nodal rule. Inward aiming improves static edge access and
 remains unqualified for moving layers.
+
+## cxcloth05 · 16 December 2026 UTC
+
+[Exact rigid replay of both pilelift controls](results05.md) recovers
+no outboard top load in 5,698 exchanges per end. During closure the
+inboard nose overlaps a hypothetical level sock on every sampled tick,
+yet load is intermittent. The inboard finger travels over 18 mm and
+the monitored patch moves under 0.00165 mm between observations. Keep
+the original failures. Check the contact sampling and transient motion
+before recommending a changed aim.

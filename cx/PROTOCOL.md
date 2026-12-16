@@ -173,3 +173,10 @@ peaks may exceed the sampled maximum. Keep interrupted attempts. All
 time-sensitive comparisons must include pauses in the raw wall clock.
 The older [guard](thermal.py) remains for historical reproduction.
 Neither method changes the operating system or protects GPU work.
+
+The storage audit can briefly warm the processor before starting a
+worker. After acquiring the lock, require three consecutive readings
+at most 65 °C, 150 ms apart. Abort before creating the child if the
+host exceeds the 94 °C limit, a global pause is requested or there is
+no cool start within 90 seconds. This revision also enables the same
+supervisor for compact mechanical and textile analysis jobs.

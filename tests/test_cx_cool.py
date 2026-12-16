@@ -47,3 +47,17 @@ class LowerLoad(unittest.TestCase):
         self.assertEqual(notify.call_args_list,
                          [call(proc, signal.SIGTERM), call(proc, signal.SIGCONT)])
         self.assertIn(",98.0,abort,", stream.getvalue())
+
+    def test_preflight_waits_after_storage_scan(self):
+        marker = Mock()
+        marker.exists.return_value = False
+        with patch.object(cool.thermal,"read",side_effect=[64.,71.,64.,63.,65.]), \
+                patch.object(cool.time,"sleep") as rest:
+            self.assertEqual(cool.wait_for_start([], marker),65.)
+            self.assertEqual(rest.call_count,4)
+        with patch.object(cool.thermal,"read",return_value=95.):
+            with self.assertRaisesRegex(RuntimeError,"No worker started"):
+                cool.wait_for_start([], marker)
+        marker.exists.return_value = True
+        with self.assertRaisesRegex(RuntimeError, "Global pause"):
+            cool.wait_for_start([], marker)

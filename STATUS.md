@@ -2842,3 +2842,22 @@ to maximum. Local artifacts 18.276, independent checkout 2.538, evidence
 290.659 GB. No cleanup. Reserve 1 GB for initial numerical and replay
 checks. GPU conditions and host job visibility require a separate check
 before shared accelerator use.
+
+## 16 December 2026 UTC · return to the original checkout
+
+The first 20 commits through `93fe29a` are published on codex-development.
+A fresh fetch confirms Fable `9824e719022a6a34198d291a9e92998af14a4aaa`
+and the original common checkpoint. The restored branch passed all 120
+tracked Phase 2 tests. The two [continuous paired recordings](video/edit.md)
+remain local. [Camera and laundry checks](NEXT_AGENT_HANDOFF.md)
+do not qualify new hardware. The updated dry build estimate is $6,022.24
+before unresolved wet operation costs.
+
+Storage after restoration was 22.153 GB combined, 57.847 GB below normal
+and 77.847 GB below maximum. Host GPU check found 7,222 MiB free of
+8,188 MiB at 44 °C with no compute process. No GPU worker was launched.
+See [CPU precautions](cx/PROTOCOL.md). A temperature abort during the
+plate study preserved the first of eight records. The CPU package
+reached 100 °C one second after that worker was suspended. A subsequent
+short observation without running a simulation also saw 95 °C.
+Check the host and preserve interruptions when resuming.

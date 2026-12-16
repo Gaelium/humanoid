@@ -16,8 +16,9 @@ from uuid import uuid4
 
 from . import thermal
 
-MODULES = ("cx.launch", "cx.replay", "cx.motion_check", "cxcloth.reaction",
-           "cxsense.ablate", "cxsense.angles", "cxsense.plate", "cx.check_films", "scripts.verify", "unittest")
+MODULES = ("cx.launch", "cx.replay", "cx.motion_check", "cxcloth.reaction", "cxcloth.shear",
+           "cxsense.ablate", "cxsense.angles", "cxsense.plate", "cxsense.axis", "cx.check_films", "scripts.verify", "unittest",
+           "hardware.cx_cost.tandem", "hardware.cx_cost.tandem_web", "hardware.cx_cost.tandem_elastic")
 START, WARM, STOP, ABORT = 65., 70., 76., 94.
 INTERVAL = .05
 
@@ -94,6 +95,22 @@ def supervise(proc, sensors, stream):
     return proc.returncode
 
 
+def wait_for_start(paths, marker, deadline=90.):
+    """Require a cool, unpaused host after acquiring both the lease and CPU lock."""
+    t = time.monotonic()
+    stable = 0
+    while True:
+        if marker.exists():
+            raise RuntimeError("Global pause present")
+        temp = thermal.read(paths)
+        if temp >= ABORT or time.monotonic()-t > deadline:
+            raise RuntimeError(f"CPU package at {temp:.1f} C. No worker started")
+        stable = stable+1 if temp <= START else 0
+        if stable == 3:
+            return temp
+        time.sleep(.15)
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("module", choices=MODULES)
@@ -119,11 +136,7 @@ def main():
     signal.signal(signal.SIGHUP, interrupt)
     with (folder/"cpu.lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        if (folder/"pause").exists():
-            p.error("Global pause present")
-        initial = thermal.read(paths)
-        if initial > START:
-            p.error(f"CPU package at {initial:.1f} C. Wait until at most {START:.0f} C")
+        initial = wait_for_start(paths, folder/"pause")
         print(f"CPU {sorted(os.sched_getaffinity(0))}, start {initial:.1f} C, log {log.name}", flush=True, file=sys.stderr)
         with log.open("x", newline="") as out:
             proc = subprocess.Popen(cmd, cwd=thermal.ROOT, env=env, start_new_session=True, pass_fds=(lock.fileno(),))

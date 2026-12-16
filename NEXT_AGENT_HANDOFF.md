@@ -72,3 +72,20 @@ cannot fit the proposed narrow palm at current servo positions.
 [Pressure integration](cxcloth/results04.md) improves a static reference.
 [Static drape](cxcloth/results03.md) misses physical targets. Verify
 moving contact and measured geometry before choosing the hand.
+
+## Restored branch · 16 December 2026 UTC
+
+The original checkout now contains the active codex-development branch.
+The first 20 commits through `93fe29a` were pushed with their original
+IDs. The private copy under .local is an inactive backup. Use the
+[one-worker launcher](cx/PROTOCOL.md#lower-load-revision--0138-utc)
+at the active root, even for short runs. Check the CPU package by sensor
+type, inspect worker locks and guard storage. Keep temperature pauses
+in timing reports. Host GPU visibility was confirmed and CUDA validation
+is still pending. No other branch or tag needs a write.
+
+On the [48 mug orientations](cxsense/cxangle01.md), the opposite
+post recovered four targets over a second exposure from the first post.
+Investigate the shared body-fit refusals before changing sensors.
+[Exact rigid prefix replays](cxcloth/results05.md) found no resolved
+outboard contact. Retain both original failed acquisitions.

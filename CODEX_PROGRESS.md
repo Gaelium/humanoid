@@ -223,3 +223,19 @@ All 937 frames decode. The largest reconstruction difference is
 below 0.049 mm. The two cases exchange one credit each and add no
 independent trials. H's displayed plate failure is a 200 Hz score.
 Check the support reactions at the simulation timestep separately.
+
+## 2026-12-16 · isolated rate control and restored Git access
+
+`93fe29aebb3a0e43397500a82c044256aa4360be` freezes
+[the plate rate comparison](cxsense/plate_protocol.md). Fable supplies
+the bimanual planner, S and landing feedback. Codex separates motor
+slew during grip from approach, opening, landing and optical estimates
+and records all 20 phases of the 200 Hz load measurement. No new score
+at registration. Use `python -m unittest tests.test_cxsense_plate`
+and follow the protocol. Check all phases, wrist and pad loads.
+
+This tip and the 19 preceding commits were verified and published
+on codex-development. The public reference is the same checkpoint
+as main and the ancestor of the pinned Fable head. The restored branch
+passed 120 Phase 2 tests and the 150-row comparison check. Verify exact
+results after moving the local trial data to the restored checkout.
