@@ -253,3 +253,34 @@ recomputes the frozen CPU inverse, partitions the saved arrays, verifies
 all 360 output hashes and decisions and checks the two supervisor results.
 Next test early rejection inside ordinary planning with fixed commands,
 full scene construction and the original collision engine.
+
+## Planner, body interference and pile pickup · 16 December 2026 UTC
+
+The [integrated planner test](reach_results.md) agreed on all nine
+matched requests for the three methods, with 62,216 predictions
+per grouped method. CUDA was 0.890 s slower summed across those
+requests than native grouping. Retain the native implementation for
+small groups. Use the original native 3.3.7 scene and collision
+queries. Keep the separate CUDA path reproducible via
+[the registered service](REACH.md) and `bash cx/gpu.sh reach`.
+
+For higher throughput, [cxcase01](CASE.md) instead batches upright
+geometry over poses, walls and placements, with separate CPU and
+CUDA evaluations and validation at the safety thresholds. Its two
+registered labels are `case-witnesses` and `case-full`.
+[The tilt screen](../cxcloth/protocol13.md) uses label `edge`.
+A computed contact opportunity never overrides a measured collision.
+
+[The five coupled prefixes](../cxcloth/results09.md) use the original
+rigid clock and the Warp shell, including gravity, self contact and
+two-way coupling. Each includes 580,920 new shell steps over its full
+chain. Use the [per-cell launch rules](../cxcloth/protocol09.md).
+The films require a separate supervised invocation, for example
+`bash cx/gpu.sh cloth-view-nodes2-grip`. Verify the exact local
+folder with `cx.cool cx.film_audit FOLDER` under the modern host
+environment. The original Grip replay gave 296 H.264 frames at
+1280 × 720, 25 Hz. Keep the measured samples, videos and all
+intermediate files local. The two GPU camera checks are
+[foreground changes](../cxsense/cxmotion02.md) and
+[hidden handles](../cxsense/cxblind01.md). Neither qualifies an
+autonomous clearance veto or a camera purchase.

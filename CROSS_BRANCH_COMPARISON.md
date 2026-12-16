@@ -259,3 +259,24 @@ finishing the economical sensitivity is $4,924.98. The expected
 scenario is $124.51 below the preceding Phase 2 dry estimate.
 Unresolved packaging and wet protection prevent a comparable
 installed price or proof of budget compliance.
+
+### Additional matched controls · 16 December 2026 UTC
+
+The [planner comparison](cx/reach_results.md) preserves the frozen
+Fable decisions on nine public G7 requests. Relative to the preceding
+Codex cache, native batching reduced summed wall time by 17.657 s,
+CUDA batching by 16.767 s. The family-mix intervals include no
+speedup. No new task successes or generalization claim follow.
+[Camera version](cxsense/cxoptic01.md), [moving foreground](cxsense/cxmotion02.md)
+and [second view](cxsense/cxblind01.md) regressions remain separate
+from autonomous completion.
+
+The [machine-readable R2 comparison](cxcloth/results/cxcloth09_R2.csv)
+shows 0/24 versus 24/24 bilateral acquisition observations for the
+checkpoint and combined Codex change. Extra compression alone also
+gave 24/24, with collision and zero qualifying patches. Only the
+combined path gave a patch in 18 of 40 frames with no collision
+through first Lift. This is an engineering interaction on one pile.
+Fable has no comparable coupled run. Time samples do not supply
+a confidence interval. Full pickup credit is separate. See
+[force limits and costs](cxcloth/results09.md).

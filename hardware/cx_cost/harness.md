@@ -310,3 +310,39 @@ The CSV summary identifies inboard and outboard fixed ends with i and o.
 Each minimum is in millimetres. Unresolved counts sum interval and feature
 pairs by side, so a single path could flag several. Only rows without
 `same_as` contribute to the unique totals.
+
+### Elbow drive installation · cxloom03 · 16 December 2026 UTC
+
+**Reject both proposed placements as complete packages.** These passive
+checks use 26 authenticated plate and bin paths, including 18
+previously credited executions. The stored commands, bodies, article
+states and scores remain historical controls. The added envelopes
+never pushed a simulated article. Sampling a collision is sufficient
+to reject an unobstructed route. A nonpositive interval bound between
+samples alone is inconclusive.
+
+| Alternative | Direct overlap | On credited paths | Minimum interval bound, mm |
+|---|---:|---:|---:|
+| Above upper arm, motor against yaw case | 26/26 | 18/18 | −15.416 |
+| Below upper arm, guarded belt against room | 10/26 | 3/18 | −23.063 |
+| Below upper arm, guarded motor against room | 0/26 | 0/18 | +0.174 |
+| Portrait cradle against machine | 0/26 | 0/18 | +72.000 |
+| Portrait cradle against room | 0/26 | 0/18 | +227.646 |
+
+The arm check uses a vertical drive centered 200 mm along the upper
+arm, with the reduction extending to the 365 mm elbow. Inverting the
+package removes the sampled self collision but exposes the belt to
+side returns. A 0.174 mm nominal bound is insufficient evidence for
+manufacture, especially before assembly and deflection tolerances.
+A clear computer envelope still requires measured case size, cooling,
+cable service loops and USB 3 integrity. Keep the existing price
+categories and unknowns. These results do not justify an automatic
+upgrade to outsourced machining or a more expensive drive.
+
+The [machine table](cxloom03_motion.csv) and [room table](cxloom03_rooms.csv)
+contain all tested feature groups. On a host with the registered local
+tapes use the original native environment, `cx.cool` and the modules
+`hardware.cx_cost.loom_motion` and `hardware.cx_cost.loom_room`
+to stream the two CSVs. Compare against the preserved files without
+overwriting them. Keep the same paths for the next packaging screen,
+then check motion, loads and costs after a surviving redesign.

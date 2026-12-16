@@ -449,3 +449,42 @@ towel worlds cannot substitute for distinct states or actual chores.
 Use the registered [supervisors](cx/GPU.md) for all reproductions.
 No household credit, held-out result or purchase follows from these
 component studies.
+
+## 16 December 2026 UTC · From geometric proxies to whole decisions
+
+- `ef8b01da05bf205b0782e67c3f4604fb387a51ed` recorded
+  [staggered contact](cxcloth/results09.md). Inboard dropouts fell
+  from 2,894 to 12 of 4,978. Acquisition stayed at 0/24. Reproduce
+  with the registered nodes2 and stagger2 Grip jobs. The coupled
+  checkpoint is Codex, separate from Fable's drape solver.
+- `8633341a48540c6301f39c2fcc15ea10e0b7f0c2` preserved
+  [cross-version optics](cxsense/cxoptic01.md), the
+  [installation checks](hardware/cx_cost/harness.md) and a planner
+  service on private pipes. The 4.1 camera changed 24/40 grasp inputs
+  per estimator despite no first-view outcome changes. Retain 3.3.7
+  for comparisons. Check `hardware.cx_cost.loom_room` before pricing
+  an installed drive. Belt covers overlap 10/26 paths, three credited.
+- `99b7e7e850615862ad0bed00e9d5afb59efa90d0` measured Fable's
+  planner with Codex screening in [cxreach01](cx/reach_results.md).
+  Nine programs or refusals matched across all methods. Summed wall
+  was 70.952 s cached, 53.295 s grouped and 54.185 s CUDA.
+  Repeat `cx.reach_report` under the native guard. Test the remaining
+  five difficult requests. Independent foreground changes lost seven
+  tall warnings. The opposite view gave two clear proposals versus
+  four for the existing body grasp on six hidden signs. Preserve
+  the mask and defer purchasing. See [cxmotion02](cxsense/cxmotion02.md)
+  and [cxblind01](cxsense/cxblind01.md).
+- `daa810c4a98bd83fe5e920b713925e2de6705e90` froze
+  [public layout pairs](cxbench/development.md) and
+  [tilted entry](cxcloth/protocol13.md). The former tests the
+  checkpoint against Fable flatmixed under new geometry. The latter
+  probes a Codex contact alternative after downward squeezing. Both
+  registrations give zero execution credit. Use `cxbench.audit start`
+  and `bash cx/gpu.sh edge` on fresh guarded outputs.
+- `76b470d2d9cfcf4592cacc8333c3980ba2091bd3` isolates the
+  [R2 interaction](cxcloth/results09.md). The combined path produced
+  18/40 qualifying frames versus zero with each single change.
+  The pressure-only control also scored 24/24 despite collision.
+  Use `python -B -m cxcloth.panel 2`. Independently verify carry,
+  lower-layer recruitment, release and refinement. No Fable cloth
+  method or gripper change was used.

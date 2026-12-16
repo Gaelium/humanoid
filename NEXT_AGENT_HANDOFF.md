@@ -151,3 +151,19 @@ explicit resume under a single supervisor. The [cable price and
 collision review](hardware/cx_cost/harness.md) keeps the Fable total
 provisional. Include covered drives in room checks. Neither an upper
 motor nor the first lower belt clears the archived paths.
+
+## 16 December 2026 UTC · R2 and integrated search
+
+Review [the five merged measurements](cxcloth/results09.md) with
+`python -B -m cxcloth.panel 2`. The first collision-free gathered
+patch needs verification through the entire program. Keep the
+[R2/R8 gates](cxcloth/protocol09.md) and [tilt screen](cxcloth/protocol13.md)
+separate. Preserve every interrupted journal. Use the
+[operating instructions](cx/GPU.md) and unique output locations.
+
+For household progress, inspect [the planner timings](cx/reach_results.md)
+and [yaw housing screen](cx/CASE.md) before adding a drive variant.
+Both motor envelopes in [the installation audit](hardware/cx_cost/harness.md)
+failed. Keep the original optical version for comparisons.
+[Public development layouts](cxbench/development.md) are available
+for paired checks. Never open either final reservation to debug them.

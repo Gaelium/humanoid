@@ -331,3 +331,29 @@ and 0/44 on 4.1 concern constructed hardware poses, with one duplicate.
 The 90 separated or shallow cases agree. Keep separate engine controls
 and an independent analytic overlap check. No evidence here changes a
 frozen household score or closes the delivered cost.
+
+## Planner cost and placement follow-up · 16 December 2026 UTC
+
+Fable's frozen G7 at `9824e719022a6a34198d291a9e92998af14a4aaa`
+is the search control. Its route feasibility can cost minutes.
+[cxreach01](cx/reach_results.md) tests whether grouping and
+offloading the analytic feasibility check changes that search.
+Reproduce with the [fixed service](cx/REACH.md) and guarded
+`cx.reach_report`. All nine requests agreed through the commands
+or reason for refusal. Median or aggregate filter speed alone
+overstates the case for CUDA within a search. Grouped native took
+53.295 s against 54.185 s with the device. Wall intervals overlap
+parity and both depend on thermal history. Keep N for further
+investigation and G as a control. No new credit follows.
+
+For the housing claim in `fxhwctl-flatmixed-01`, the registered
+[cxcase01 procedure](cx/CASE.md) reselected all 35 reported yaw
+housing witnesses on the frozen C motion. The first 44,248 upright
+box pairs over five placements matched CPU and CUDA within
+6.67 × 10⁻¹⁶ m. Moving the complete box forward at fixed height
+eliminated all 35 sampled penetrations and yielded ≥4 mm for 33.
+This supports examining placement. The screen ignores other
+obstacles, self interference and transmission feasibility. Keep the
+primary move conditional on the complete gain and loss audit and
+the independently registered motion comparison. No hardware has
+been adopted.
