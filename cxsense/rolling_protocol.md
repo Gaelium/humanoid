@@ -81,3 +81,14 @@ Use `cxsense.rolling native` under the CPU guard. Run
 Read back via `cxsense.rolling report` with CUDA hidden under the
 modern CPU guard. Retain separate elapsed time, suspension and
 active timing estimates. No physical camera or purchase.
+
+### Source preflight correction
+
+The first native preflight at `b18c3602703f35a1b4e12e2e161ce9aa5146c01a`
+stopped before processing a frame. Its assertion incorrectly excluded
+the machine's independent wrist clock. The lift, shoulder and elbow
+axes run outside that clock. The replacement requires the installed
+clock, verifies all six drive names and rejects overlap with any
+clocked wrist ID. Retain the empty `cxwheel02native` attempt and
+write the new native journal under `cxwheel02bridge`. No trajectory,
+policy, threshold or score changed.

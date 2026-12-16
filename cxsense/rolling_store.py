@@ -13,7 +13,8 @@ from robot.ledger import canonical
 from . import overload, raygeometry, standstill, study
 
 BATCH = "cxwheel02"
-NATIVE = study.SCRATCH/(BATCH+"native")
+BRIDGE = BATCH+"bridge"
+NATIVE = study.SCRATCH/BRIDGE
 DEVICE = study.SCRATCH/BATCH
 PANEL = study.ROOT/"cxsense/cxwheel01.json"
 FILES = ("rolling_store.py","rolling.py","rolling_protocol.md","overload.py","standstill.py",
@@ -46,7 +47,7 @@ def schedule():
 def identity(*, renderer=None, native_digest=None):
     extras = [(study.ROOT/"cxsense"/p).resolve() for p in FILES]
     source = dict(exposures=8534, windows=8494, renderer=renderer, native=native_digest)
-    return study.identity(BATCH if renderer else BATCH+"native", source, extras)
+    return study.identity(BATCH if renderer else BRIDGE, source, extras)
 
 
 def setup(record):
@@ -71,6 +72,22 @@ def geometry(m):
     return dict(ids=ids, kinds=m.geom_type[ids], sizes=m.geom_size[ids])
 
 
+def arm_drives(s,m):
+    require(s.n==2 and s.wrist_clock and len(s.ids)==12, "Unexpected arm model")
+    axes = np.arange(12).reshape(2,6)[:,:3].ravel()
+    aids = s.ids[axes]
+    expected = [tag+axis for tag in ("a","b") for axis in ("lift","shoulder","elbow")]
+    require([m.actuator(i).name for i in aids]==expected
+            and [m.joint(i).name for i in s.jids[axes]]==expected
+            and not np.intersect1d(aids,s.wrist_ids).size, "Drive is on a different servo loop")
+    gain = m.actuator_gainprm[aids,0]
+    peak = m.actuator_forcerange[aids,1]
+    require(np.all(m.actuator_forcelimited[aids]) and np.array_equal(gain,s.kp[axes])
+            and np.array_equal(peak,s.limit[axes]) and np.all(m.actuator_gear[aids,0]==1.)
+            and np.array_equal(m.actuator_biasprm[aids,1],-gain), "Unexpected position drive")
+    return axes,aids,gain,peak
+
+
 def native(control):
     from cx.replay import unpack
     from . import wheels
@@ -87,14 +104,7 @@ def native(control):
     v = mj.MjData(m)
     s = machine.Servo(b,m,v)
     sensor = instruments.Sensors(s,record["seed"],0.)
-    require(s.n==2 and not s.wrist_clock, "Unexpected arm model")
-    axes = np.arange(12).reshape(2,6)[:,:3].ravel()
-    aids = s.ids[axes]
-    gain = m.actuator_gainprm[aids,0]
-    peak = m.actuator_forcerange[aids,1]
-    require(np.all(m.actuator_forcelimited[aids]) and np.array_equal(gain,s.kp[axes])
-            and np.array_equal(peak,s.limit[axes]) and np.all(m.actuator_gear[aids,0]==1.)
-            and np.array_equal(m.actuator_biasprm[aids,1],-gain), "Unexpected position drive")
+    axes,aids,gain,peak = arm_drives(s,m)
     geometry0 = geometry(m)
     ids = geometry0["ids"]
     count = len(z["t"])
@@ -143,7 +153,7 @@ def read_journal(path, batch, jobs):
 
 def prepared():
     controls = schedule()
-    meta, digest, rows = read_journal(NATIVE,BATCH+"native",controls)
+    meta, digest, rows = read_journal(NATIVE,BRIDGE,controls)
     old = meta["identity"]
     current = identity()
     require(all(old[k]==current[k] for k in ("files","spec","checkpoint","cases_sha256","threads"))

@@ -69,6 +69,18 @@ class MotionGate(unittest.TestCase):
         self.assertTrue(result["policies"]["P"]["advance"])
         self.assertFalse(result["policies"]["PLC"]["advance"])
 
+    def test_real_two_arm_clock_is_disjoint_from_lift_and_links(self):
+        from robot import home_view, machine
+        case = store.study.requests()[0]
+        b,m,v,_ = home_view.initial(case,home_view.environment(case))
+        servo = machine.Servo(b,m,v)
+        axes,ids,kp,limit = store.arm_drives(servo,m)
+        self.assertEqual(list(axes),[0,1,2,6,7,8])
+        self.assertTrue((kp>0).all() and (limit>0).all())
+        servo.wrist_ids[0] = ids[0]
+        with self.assertRaisesRegex(ValueError,"different servo loop"):
+            store.arm_drives(servo,m)
+
     def test_checked_optical_sampling(self):
         self.assertEqual(rolling.checkpoints(327),(0,163,326))
         with self.assertRaises(ValueError):

@@ -639,3 +639,14 @@ component studies.
   the per-tape motor and camera behavior during a slide. The new
   [lower-rate observer](cx/GPU.md) saw a 92 °C package sample
   without simulation. Preserve strict pacing and both abort limits.
+
+- `b18c3602703f35a1b4e12e2e161ce9aa5146c01a` published the
+  [long exposure results](cxsense/cxview06.md) and
+  [wheel results](cxsense/cxwheel01.md). The primary ray timing
+  ratio was 8.65× across 262 paired checks with identical depth
+  images. The 100 ms pair alone matched both checks on 1,310/1,310
+  groups. Codex then registered the [linked action test](cxsense/rolling_protocol.md).
+  Its native preflight had zero completed records due to an
+  incorrect clock assumption. Verify that all six selected
+  non-wrist servos remain separate from the serial wrist loop
+  with `tests.test_cxsense_rolling` in each environment.
