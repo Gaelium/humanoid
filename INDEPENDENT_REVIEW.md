@@ -395,3 +395,31 @@ for the pinions and servo proxies but [added three penetrations](cx/results/cxca
 Defer hardware selection. Reproduce the original screens and run
 [the complete union check](cx/CHANNEL.md). No broader motion or
 unseen-room success follows from this selected static result.
+
+### Different viewing directions and motion · 16 December UTC
+
+The Fable sight comparison at
+`9824e719022a6a34198d291a9e92998af14a4aaa` addresses estimated
+rooms and manipulation. It does not establish reliable registration
+on a reversing base. The [native optical study](cxsense/cxview03.md)
+and [accelerated check](cxsense/cxview04.md) use the public requests
+and compare methods on matched images. They give no new autonomous
+execution credit. With a single frame H scored 68/75 scenes under
+positive travel and turn in both runtimes. Reversing both signs
+left 1/75 in the original runtime and 2/75 in the modern one.
+Applying the same-post sequence check rejected 71/75 reverse
+requests explicitly. Retain the check as a control and investigate
+a second veto. Reproduce with the linked protocols. Adding another
+angle helped the stationary dusk comparison, with six incorrect
+accepted estimates remaining. Defer a hardware decision pending
+action-level results and optical validation.
+
+The [full single-arm planning comparison](cx/PLAN_RESULTS.md) held
+14 requests, controller limits, check counts and command hashes fixed
+against Fable `9824e719022a6a34198d291a9e92998af14a4aaa`. The
+Codex static-scene cache and vectorized inverse reduced CPU time
+2.32×. Wall increased on two of seven planned requests. A second
+five-request check rejected the extra grouped filter at only 3.46%
+further CPU reduction and worse total wall time. Advance V to paired
+dynamic evaluation. Timing and search identity do not establish
+dish, shelf or cupboard execution gains.

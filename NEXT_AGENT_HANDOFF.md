@@ -209,3 +209,26 @@ approach still used exact scene knowledge. [Paired camera views](cxsense/pairs_p
 registered. Preserve the 200 Hz controller and scoring clock.
 The initial native plate check reproduced all five force channels
 and the terminal fixed-input state exactly. No held-out cases used.
+
+[Paired camera controls](cxsense/cxview04.md) matched all 2,130
+modern CPU and CUDA depth frames but differed in part IDs on
+1,533 rays. Use accelerated unmasked depth only within the validated
+scope. Keep the original renderer for checkpoint reproduction.
+The second post helped static dusk estimates. Reversing with a
+negative turn escaped the temporal pause on two cupboard and two
+shelf requests. Do not infer purchase value or reliable moving-base
+perception from an optical score.
+
+Advance V alone from the [14-pair planning comparison](cx/PLAN_RESULTS.md).
+N missed both subsequent timing gates. Reproduce the selected
+panel at its recorded sources. Compare delayed commands, contact
+outcomes and final states before transferring V into an integrated
+policy. The wall time of a single failed mug search still reached
+78.232 s. Retain refusal handling and scene freshness checks.
+
+[Plate integration](cxsense/cxstep01.md) reproduced both native
+traces, including exact fixed-input terminal states. The original
+200 Hz monitor missed both finer-grid 10 N excursions at fast
+closure. Integrated excess did not stabilize even with fixed
+inputs. Inspect load duration and contact order. No new physical
+limit or retroactive score change.

@@ -1,0 +1,51 @@
+{
+  "episodes": [],
+  "excess": {},
+  "guard_sha256": "b22e99ecc9932f618ae09cbafdbb092b913520590ebac3356a20878b1323ad26",
+  "matched": 0,
+  "source": "whole processes",
+  "summary": {
+    "bursts": 0,
+    "complete": true,
+    "core_peak": {
+      "12": 78,
+      "44": 78,
+      "45": 78,
+      "46": 78,
+      "47": 78,
+      "8": 78
+    },
+    "counts": {
+      "base": {
+        "mixed": 1177,
+        "python": 1021,
+        "unassigned": 94
+      },
+      "base_state": {
+        "rest": 1126,
+        "run": 1166
+      },
+      "warm": {
+        "mixed": 7,
+        "python": 83,
+        "unassigned": 3
+      },
+      "warm_state": {
+        "rest": 19,
+        "run": 74
+      }
+    },
+    "critical": [],
+    "last_interval_s": 0.075,
+    "n": 2385,
+    "observer_cpu_pct": 1.354,
+    "peak": 79,
+    "peaks": {},
+    "seconds": 179.952,
+    "throttle_changes": {}
+  },
+  "ticks_per_s": 100,
+  "trace_sha256": "37fd64aec98e3cc0160218507d3161277cfd2782e7cdf36643fd1c309264be09",
+  "worker": 28,
+  "worker_core": 44
+}

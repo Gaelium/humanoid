@@ -36,6 +36,7 @@ class GPU(TestCase):
     def test_registered_stages(self):
         for suffix, mode in (("-smoke", "smoke"), ("", "run"), ("-resume", "resume")):
             self.assertEqual(device.TASKS["pair-rays"+suffix], ("cxsense.paircast", mode))
+            self.assertEqual(device.TASKS["still"+suffix], ("cxsense.still_study", mode))
         jobs = dict(device.cloth_tasks())
         self.assertEqual(len(jobs), 42)
         self.assertEqual(jobs["cloth-nodes2-pilot"],

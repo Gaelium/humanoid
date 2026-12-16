@@ -345,3 +345,37 @@ integrations retained that outcome, with one >2 mm difference in
 minimum height. These are linked numerical controls. Fable lacks
 a matched full-motion control here. No change to laundry task
 denominators or hardware selection.
+
+## Optical timing and coverage · 16 December UTC
+
+[Public native policies](cxsense/cxview03.csv) and [modern matched
+pairs](cxsense/cxview04.csv) separately measure estimated scenes.
+The second post on the temporal controller gained nine and lost
+one dusk scene in native 3.3.7, and gained eight and lost one
+in 4.1.0. Both runtimes recovered two nominal scenes with no
+losses and missed the reverse-motion gate. See [paired intervals
+and latencies](cxsense/cxview04.md). Both are new Codex image
+tests. Their denominators cannot be joined to controller passes
+or credited to the frozen Fable branch. The 21.50× measured
+speedup covers the primary ray operation only.
+
+## Single-arm planning time · 16 December UTC
+
+[Paired times and decisions](cx/results/cxplan01_full.json) cover
+seven successful plans and seven refusals. V compared with frozen
+Fable B on original hardware preserved all commands and decisions,
+with summed CPU 167.640 vs 389.160 s and elapsed 198.412 vs
+474.451 s. The wall ratio was 2.39× [1.98, 3.36]. Rack and spoon
+individual wall times regressed. A second [five-case check](cx/results/cxreach02.json)
+of N versus V saved 3.46% CPU but added 19.985 s elapsed. See
+[decisions and limitations](cx/PLAN_RESULTS.md). These are selected
+planning times. The checkpoint lacks a matched planning-only arm.
+
+The [plate grid diagnostic](cxsense/cxstep01.md) used identical
+frozen Fable execution settings on the right-image R plan. All
+closed-loop prefixes reached the acquisition gate. At 15 mm/s the
+200 Hz support monitor saw only the coarsest grid's excursions,
+while the solver recorded >10 N excess on all three grids. Slowing
+to 9 mm/s lowered the peaks on all six matched comparisons but the
+positive excess integral failed to converge. Keep all historical
+scores intact. Do not credit a prefix as a transfer.

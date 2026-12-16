@@ -473,3 +473,31 @@ Each local ID stays private. The published summary keeps tick deltas,
 group labels and lane numbers. Leave the editor and all other users'
 work unchanged. Give priority to longer supervised batches and avoid
 high-rate extra temperature polls or repeated directory walks.
+
+### Native optical control · 16 December UTC
+
+The three new [full pressure runs](../cxcloth/results14.md) completed
+without an abort. The highest package sample was 93 °C on the dense
+run at 06:02:54.820 UTC. The worker was paused, with its own core at
+60 °C, the supervisor's at 58 °C and GPU at 59 °C. Two samples
+reached 90 °C or higher. Neither watched throttle counter increased.
+There was no per-process probe at that instant, so the earlier editor
+association cannot identify the source of this particular event.
+
+A [new 180 s trace](results/cxthermal07.json) during the subsequent
+native [camera study](../cxsense/cxview03.md) collected 2,385 samples.
+The observer consumed 1.354% of one lane. The package peaked at
+79 °C, with no observed throttle increments across the cores.
+No qualifying burst occurred for process attribution. The full
+619.990 s camera run peaked at 88 °C and spent 283.870 s resting
+under the original limits. These pauses are part of measured
+throughput. The camera run and the high-load cloth run are different
+workloads. Maintain the fixed limits and the accounting placement.
+
+A separate three-minute trace spanning CPU planning, evaluation
+and a subsequent search began at 06:46 UTC. It peaked at 83 °C
+over 2,385 samples, with 1.139% observer CPU and zero changes in
+the sampled throttle counters. The trace crosses guard boundaries.
+Do not assign its samples to a single simulation job. No concurrent
+simulation, core binding change or system-level thermal change
+was made.

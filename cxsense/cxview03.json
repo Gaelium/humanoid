@@ -1,0 +1,3971 @@
+{
+  "batch": "cxview03",
+  "cases_sha256": "7591393ee046d01065997a0c93cc9c881c8e4de252f987fbc195d3b78093139d",
+  "checkpoint": "0db3004dc9689f8f8f0aa4af2199df5ce8d044ee",
+  "commit": "407abf0fc3fe34864f8f31c8af1ade8ecb6c9ad3",
+  "cpu_s": 333.766,
+  "files_sha256": "6ea6acd6565982fe08a7229c2fc532c987e94491a062e6367bd5707c3f887195",
+  "gates": {
+    "consider_static_action": true,
+    "failed_profiles": {
+      "T": [
+        "reverse"
+      ],
+      "TV": [
+        "reverse"
+      ]
+    },
+    "motion": {
+      "T": {
+        "nominal": 0,
+        "travel": {
+          "back_left": 75,
+          "moving": 75,
+          "reverse": 71,
+          "right_turn": 75
+        },
+        "vibration": 4
+      },
+      "TV": {
+        "nominal": 0,
+        "travel": {
+          "back_left": 75,
+          "moving": 75,
+          "reverse": 71,
+          "right_turn": 75
+        },
+        "vibration": 4
+      }
+    },
+    "second_camera_delta": {
+      "dusk": {
+        "scene": 8,
+        "wrong_target": -3
+      },
+      "nominal": {
+        "scene": 2,
+        "wrong_target": 0
+      }
+    },
+    "stationarity": false,
+    "wrong_glass": 0
+  },
+  "history_sha256": "f48152d89e055615d153d9db79a9321b49d296ffcfce332eeaaf7ce14d8d482d",
+  "max_rss_kib": 449708,
+  "packages": {
+    "mujoco": "3.3.7",
+    "numpy": "2.2.6",
+    "scipy": "1.15.3"
+  },
+  "python": "3.10.12",
+  "results": {
+    "back_left": {
+      "methods": {
+        "H": {
+          "motion_pause": 0,
+          "reference_missing": 0,
+          "refusals": 3,
+          "scene": 42,
+          "scene_wilson95": [
+            0.4475,
+            0.6667
+          ],
+          "seconds": {
+            "maximum": 0.0893,
+            "median": 0.0254,
+            "p95": 0.0505
+          },
+          "target": 42,
+          "target_wilson95": [
+            0.4475,
+            0.6667
+          ],
+          "wrong_scene": 30,
+          "wrong_target": 30
+        },
+        "R": {
+          "motion_pause": 0,
+          "reference_missing": 0,
+          "refusals": 6,
+          "scene": 41,
+          "scene_wilson95": [
+            0.4345,
+            0.6543
+          ],
+          "seconds": {
+            "maximum": 0.0868,
+            "median": 0.0259,
+            "p95": 0.0836
+          },
+          "target": 41,
+          "target_wilson95": [
+            0.4345,
+            0.6543
+          ],
+          "wrong_scene": 28,
+          "wrong_target": 28
+        },
+        "R0": {
+          "motion_pause": 0,
+          "reference_missing": 0,
+          "refusals": 6,
+          "scene": 18,
+          "scene_wilson95": [
+            0.1575,
+            0.3478
+          ],
+          "seconds": {
+            "maximum": 0.0818,
+            "median": 0.0204,
+            "p95": 0.0804
+          },
+          "target": 18,
+          "target_wilson95": [
+            0.1575,
+            0.3478
+          ],
+          "wrong_scene": 51,
+          "wrong_target": 51
+        },
+        "S": {
+          "motion_pause": 0,
+          "reference_missing": 0,
+          "refusals": 0,
+          "scene": 18,
+          "scene_wilson95": [
+            0.1575,
+            0.3478
+          ],
+          "seconds": {
+            "maximum": 0.0843,
+            "median": 0.0198,
+            "p95": 0.0766
+          },
+          "target": 18,
+          "target_wilson95": [
+            0.1575,
+            0.3478
+          ],
+          "wrong_scene": 57,
+          "wrong_target": 57
+        },
+        "T": {
+          "motion_pause": 75,
+          "reference_missing": 0,
+          "refusals": 75,
+          "scene": 0,
+          "scene_wilson95": [
+            0.0,
+            0.0487
+          ],
+          "seconds": {
+            "maximum": 0.0023,
+            "median": 0.0021,
+            "p95": 0.0022
+          },
+          "target": 0,
+          "target_wilson95": [
+            0.0,
+            0.0487
+          ],
+          "wrong_scene": 0,
+          "wrong_target": 0
+        },
+        "TV": {
+          "motion_pause": 75,
+          "reference_missing": 0,
+          "refusals": 75,
+          "scene": 0,
+          "scene_wilson95": [
+            0.0,
+            0.0487
+          ],
+          "seconds": {
+            "maximum": 0.0025,
+            "median": 0.0021,
+            "p95": 0.0023
+          },
+          "target": 0,
+          "target_wilson95": [
+            0.0,
+            0.0487
+          ],
+          "wrong_scene": 0,
+          "wrong_target": 0
+        },
+        "V": {
+          "motion_pause": 0,
+          "reference_missing": 0,
+          "refusals": 2,
+          "scene": 42,
+          "scene_wilson95": [
+            0.4475,
+            0.6667
+          ],
+          "seconds": {
+            "maximum": 0.1227,
+            "median": 0.0499,
+            "p95": 0.1112
+          },
+          "target": 42,
+          "target_wilson95": [
+            0.4475,
+            0.6667
+          ],
+          "wrong_scene": 31,
+          "wrong_target": 31
+        }
+      },
+      "n": 75,
+      "paired": {
+        "H->T": {
+          "scene": {
+            "delta_pp": -56.0,
+            "gains": 0,
+            "losses": 42,
+            "task_mix95_pp": [
+              -68.0,
+              -42.67
+            ]
+          },
+          "target": {
+            "delta_pp": -56.0,
+            "gains": 0,
+            "losses": 42,
+            "task_mix95_pp": [
+              -68.0,
+              -42.67
+            ]
+          }
+        },
+        "H->V": {
+          "scene": {
+            "delta_pp": 0.0,
+            "gains": 0,
+            "losses": 0,
+            "task_mix95_pp": [
+              0.0,
+              0.0
+            ]
+          },
+          "target": {
+            "delta_pp": 0.0,
+            "gains": 0,
+            "losses": 0,
+            "task_mix95_pp": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "R->H": {
+          "scene": {
+            "delta_pp": 1.33,
+            "gains": 1,
+            "losses": 0,
+            "task_mix95_pp": [
+              0.0,
+              4.0
+            ]
+          },
+          "target": {
+            "delta_pp": 1.33,
+            "gains": 1,
+            "losses": 0,
+            "task_mix95_pp": [
+              0.0,
+              4.0
+            ]
+          }
+        },
+        "R0->R": {
+          "scene": {
+            "delta_pp": 30.67,
+            "gains": 23,
+            "losses": 0,
+            "task_mix95_pp": [
+              17.33,
+              44.0
+            ]
+          },
+          "target": {
+            "delta_pp": 30.67,
+            "gains": 23,
+            "losses": 0,
+            "task_mix95_pp": [
+              17.33,
+              44.0
+            ]
+          }
+        },
+        "S->H": {
+          "scene": {
+            "delta_pp": 32.0,
+            "gains": 24,
+            "losses": 0,
+            "task_mix95_pp": [
+              18.67,
+              45.33
+            ]
+          },
+          "target": {
+            "delta_pp": 32.0,
+            "gains": 24,
+            "losses": 0,
+            "task_mix95_pp": [
+              18.67,
+              45.33
+            ]
+          }
+        },
+        "T->TV": {
+          "scene": {
+            "delta_pp": 0.0,
+            "gains": 0,
+            "losses": 0,
+            "task_mix95_pp": [
+              0.0,
+              0.0
+            ]
+          },
+          "target": {
+            "delta_pp": 0.0,
+            "gains": 0,
+            "losses": 0,
+            "task_mix95_pp": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "T->V": {
+          "scene": {
+            "delta_pp": 56.0,
+            "gains": 42,
+            "losses": 0,
+            "task_mix95_pp": [
+              42.67,
+              68.0
+            ]
+          },
+          "target": {
+            "delta_pp": 56.0,
+            "gains": 42,
+            "losses": 0,
+            "task_mix95_pp": [
+              42.67,
+              68.0
+            ]
+          }
+        },
+        "V->TV": {
+          "scene": {
+            "delta_pp": -56.0,
+            "gains": 0,
+            "losses": 42,
+            "task_mix95_pp": [
+              -68.0,
+              -42.67
+            ]
+          },
+          "target": {
+            "delta_pp": -56.0,
+            "gains": 0,
+            "losses": 42,
+            "task_mix95_pp": [
+              -68.0,
+              -42.67
+            ]
+          }
+        }
+      }
+    },
+    "drift": {
+      "methods": {
+        "H": {
+          "motion_pause": 0,
+          "reference_missing": 0,
+          "refusals": 3,
+          "scene": 70,
+          "scene_wilson95": [
+            0.8532,
+            0.9712
+          ],
+          "seconds": {
+            "maximum": 0.4863,
+            "median": 0.026,
+            "p95": 0.0385
+          },
+          "target": 72,
+          "target_wilson95": [
+            0.8889,
+            0.9863
+          ],
+          "wrong_scene": 2,
+          "wrong_target": 0
+        },
+        "L": {
+          "motion_pause": 0,
+          "reference_missing": 0,
+          "refusals": 14,
+          "scene": 51,
+          "scene_wilson95": [
+            0.5679,
+            0.7746
+          ],
+          "seconds": {
+            "maximum": 0.0319,
+            "median": 0.0227,
+            "p95": 0.0298
+          },
+          "target": 61,
+          "target_wilson95": [
+            0.7107,
+            0.8854
+          ],
+          "wrong_scene": 10,
+          "wrong_target": 0
+        },
+        "R": {
+          "motion_pause": 0,
+          "reference_missing": 0,
+          "refusals": 6,
+          "scene": 67,
+          "scene_wilson95": [
+            0.8034,
+            0.945
+          ],
+          "seconds": {
+            "maximum": 0.0319,
+            "median": 0.0241,
+            "p95": 0.0297
+          },
+          "target": 69,
+          "target_wilson95": [
+            0.8363,
+            0.9628
+          ],
+          "wrong_scene": 2,
+          "wrong_target": 0
+        },
+        "R0": {
+          "motion_pause": 0,
+          "reference_missing": 0,
+          "refusals": 7,
+          "scene": 66,
+          "scene_wilson95": [
+            0.7874,
+            0.9356
+          ],
+          "seconds": {
+            "maximum": 0.0304,
+            "median": 0.0195,
+            "p95": 0.0268
+          },
+          "target": 67,
+          "target_wilson95": [
+            0.8034,
+            0.945
+          ],
+          "wrong_scene": 2,
+          "wrong_target": 1
+        },
+        "RL": {
+          "motion_pause": 0,
+          "reference_missing": 0,
+          "refusals": 3,
+          "scene": 68,
+          "scene_wilson95": [
+            0.8197,
+            0.9541
+          ],
+          "seconds": {
+            "maximum": 0.0699,
+            "median": 0.0482,
+            "p95": 0.063
+          },
+          "target": 68,
+          "target_wilson95": [
+            0.8197,
+            0.9541
+          ],
+          "wrong_scene": 4,
+          "wrong_target": 4
+        },
+        "RR": {
+          "motion_pause": 0,
+          "reference_missing": 0,
+          "refusals": 5,
+          "scene": 66,
+          "scene_wilson95": [
+            0.7874,
+            0.9356
+          ],
+          "seconds": {
+            "maximum": 0.0659,
+            "median": 0.0487,
+            "p95": 0.0618
+          },
+          "target": 70,
+          "target_wilson95": [
+            0.8532,
+            0.9712
+          ],
+          "wrong_scene": 4,
+          "wrong_target": 0
+        },
+        "S": {
+          "motion_pause": 0,
+          "reference_missing": 0,
+          "refusals": 0,
+          "scene": 69,
+          "scene_wilson95": [
+            0.8363,
+            0.9628
+          ],
+          "seconds": {
+            "maximum": 0.0308,
+            "median": 0.0198,
+            "p95": 0.0261
+          },
+          "target": 70,
+          "target_wilson95": [
+            0.8532,
+            0.9712
+          ],
+          "wrong_scene": 6,
+          "wrong_target": 5
+        },
+        "T": {
+          "motion_pause": 0,
+          "reference_missing": 0,
+          "refusals": 3,
+          "scene": 70,
+          "scene_wilson95": [
+            0.8532,
+            0.9712
+          ],
+          "seconds": {
+            "maximum": 0.1197,
+            "median": 0.0532,
+            "p95": 0.1113
+          },
+          "target": 72,
+          "target_wilson95": [
+            0.8889,
+            0.9863
+          ],
+          "wrong_scene": 2,
+          "wrong_target": 0
+        },
+        "TV": {
+          "motion_pause": 0,
+          "reference_missing": 0,
+          "refusals": 2,
+          "scene": 73,
+          "scene_wilson95": [
+            0.9079,
+            0.9927
+          ],
+          "seconds": {
+            "maximum": 0.1592,
+            "median": 0.0841,
+            "p95": 0.1471
+          },
+          "target": 73,
+          "target_wilson95": [
+            0.9079,
+            0.9927
+          ],
+          "wrong_scene": 0,
+          "wrong_target": 0
+        },
+        "V": {
+          "motion_pause": 0,
+          "reference_missing": 0,
+          "refusals": 2,
+          "scene": 73,
+          "scene_wilson95": [
+            0.9079,
+            0.9927
+          ],
+          "seconds": {
+            "maximum": 0.1173,
+            "median": 0.0518,
+            "p95": 0.1078
+          },
+          "target": 73,
+          "target_wilson95": [
+            0.9079,
+            0.9927
+          ],
+          "wrong_scene": 0,
+          "wrong_target": 0
+        }
+      },
+      "n": 75,
+      "paired": {
+        "H->T": {
+          "scene": {
+            "delta_pp": 0.0,
+            "gains": 0,
+            "losses": 0,
+            "task_mix95_pp": [
+              0.0,
+              0.0
+            ]
+          },
+          "target": {
+            "delta_pp": 0.0,
+            "gains": 0,
+            "losses": 0,
+            "task_mix95_pp": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "H->V": {
+          "scene": {
+            "delta_pp": 4.0,
+            "gains": 3,
+            "losses": 0,
+            "task_mix95_pp": [
+              0.0,
+              10.67
+            ]
+          },
+          "target": {
+            "delta_pp": 1.33,
+            "gains": 1,
+            "losses": 0,
+            "task_mix95_pp": [
+              0.0,
+              4.0
+            ]
+          }
+        },
+        "R->H": {
+          "scene": {
+            "delta_pp": 4.0,
+            "gains": 3,
+            "losses": 0,
+            "task_mix95_pp": [
+              0.0,
+              12.0
+            ]
+          },
+          "target": {
+            "delta_pp": 4.0,
+            "gains": 3,
+            "losses": 0,
+            "task_mix95_pp": [
+              0.0,
+              12.0
+            ]
+          }
+        },
+        "R0->R": {
+          "scene": {
+            "delta_pp": 1.33,
+            "gains": 1,
+            "losses": 0,
+            "task_mix95_pp": [
+              0.0,
+              4.0
+            ]
+          },
+          "target": {
+            "delta_pp": 2.67,
+            "gains": 2,
+            "losses": 0,
+            "task_mix95_pp": [
+              0.0,
+              6.67
+            ]
+          }
+        },
+        "RL->V": {
+          "scene": {
+            "delta_pp": 6.67,
+            "gains": 5,
+            "losses": 0,
+            "task_mix95_pp": [
+              1.33,
+              13.33
+            ]
+          },
+          "target": {
+            "delta_pp": 6.67,
+            "gains": 5,
+            "losses": 0,
+            "task_mix95_pp": [
+              1.33,
+              13.33
+            ]
+          }
+        },
+        "RR->T": {
+          "scene": {
+            "delta_pp": 5.33,
+            "gains": 4,
+            "losses": 0,
+            "task_mix95_pp": [
+              0.0,
+              13.33
+            ]
+          },
+          "target": {
+            "delta_pp": 2.67,
+            "gains": 2,
+            "losses": 0,
+            "task_mix95_pp": [
+              0.0,
+              8.0
+            ]
+          }
+        },
+        "S->H": {
+          "scene": {
+            "delta_pp": 1.33,
+            "gains": 2,
+            "losses": 1,
+            "task_mix95_pp": [
+              -4.0,
+              8.0
+            ]
+          },
+          "target": {
+            "delta_pp": 2.67,
+            "gains": 3,
+            "losses": 1,
+            "task_mix95_pp": [
+              -2.67,
+              9.33
+            ]
+          }
+        },
+        "T->TV": {
+          "scene": {
+            "delta_pp": 4.0,
+            "gains": 3,
+            "losses": 0,
+            "task_mix95_pp": [
+              0.0,
+              10.67
+            ]
+          },
+          "target": {
+            "delta_pp": 1.33,
+            "gains": 1,
+            "losses": 0,
+            "task_mix95_pp": [
+              0.0,
+              4.0
+            ]
+          }
+        },
+        "T->V": {
+          "scene": {
+            "delta_pp": 4.0,
+            "gains": 3,
+            "losses": 0,
+            "task_mix95_pp": [
+              0.0,
+              10.67
+            ]
+          },
+          "target": {
+            "delta_pp": 1.33,
+            "gains": 1,
+            "losses": 0,
+            "task_mix95_pp": [
+              0.0,
+              4.0
+            ]
+          }
+        },
+        "V->TV": {
+          "scene": {
+            "delta_pp": 0.0,
+            "gains": 0,
+            "losses": 0,
+            "task_mix95_pp": [
+              0.0,
+              0.0
+            ]
+          },
+          "target": {
+            "delta_pp": 0.0,
+            "gains": 0,
+            "losses": 0,
+            "task_mix95_pp": [
+              0.0,
+              0.0
+            ]
+          }
+        }
+      }
+    },
+    "dusk": {
+      "methods": {
+        "H": {
+          "motion_pause": 0,
+          "reference_missing": 0,
+          "refusals": 46,
+          "scene": 21,
+          "scene_wilson95": [
+            0.191,
+            0.3904
+          ],
+          "seconds": {
+            "maximum": 0.0729,
+            "median": 0.0176,
+            "p95": 0.0273
+          },
+          "target": 22,
+          "target_wilson95": [
+            0.2024,
+            0.4044
+          ],
+          "wrong_scene": 8,
+          "wrong_target": 7
+        },
+        "L": {
+          "motion_pause": 0,
+          "reference_missing": 0,
+          "refusals": 46,
+          "scene": 18,
+          "scene_wilson95": [
+            0.1575,
+            0.3478
+          ],
+          "seconds": {
+            "maximum": 0.0383,
+            "median": 0.0152,
+            "p95": 0.0253
+          },
+          "target": 23,
+          "target_wilson95": [
+            0.2139,
+            0.4183
+          ],
+          "wrong_scene": 11,
+          "wrong_target": 6
+        },
+        "R": {
+          "motion_pause": 0,
+          "reference_missing": 0,
+          "refusals": 47,
+          "scene": 20,
+          "scene_wilson95": [
+            0.1798,
+            0.3763
+          ],
+          "seconds": {
+            "maximum": 0.0278,
+            "median": 0.0167,
+            "p95": 0.0242
+          },
+          "target": 21,
+          "target_wilson95": [
+            0.191,
+            0.3904
+          ],
+          "wrong_scene": 8,
+          "wrong_target": 7
+        },
+        "R0": {
+          "motion_pause": 0,
+          "reference_missing": 0,
+          "refusals": 49,
+          "scene": 20,
+          "scene_wilson95": [
+            0.1798,
+            0.3763
+          ],
+          "seconds": {
+            "maximum": 0.028,
+            "median": 0.0144,
+            "p95": 0.0233
+          },
+          "target": 21,
+          "target_wilson95": [
+            0.191,
+            0.3904
+          ],
+          "wrong_scene": 6,
+          "wrong_target": 5
+        },
+        "RL": {
+          "motion_pause": 0,
+          "reference_missing": 0,
+          "refusals": 31,
+          "scene": 40,
+          "scene_wilson95": [
+            0.4216,
+            0.6418
+          ],
+          "seconds": {
+            "maximum": 0.0443,
+            "median": 0.0307,
+            "p95": 0.0437
+          },
+          "target": 40,
+          "target_wilson95": [
+            0.4216,
+            0.6418
+          ],
+          "wrong_scene": 4,
+          "wrong_target": 4
+        },
+        "RR": {
+          "motion_pause": 0,
+          "reference_missing": 0,
+          "refusals": 31,
+          "scene": 33,
+          "scene_wilson95": [
+            0.3333,
+            0.5525
+          ],
+          "seconds": {
+            "maximum": 0.049,
+            "median": 0.0324,
+            "p95": 0.0429
+          },
+          "target": 38,
+          "target_wilson95": [
+            0.396,
+            0.6167
+          ],
+          "wrong_scene": 11,
+          "wrong_target": 6
+        },
+        "S": {
+          "motion_pause": 0,
+          "reference_missing": 0,
+          "refusals": 25,
+          "scene": 34,
+          "scene_wilson95": [
+            0.3457,
+            0.5655
+          ],
+          "seconds": {
+            "maximum": 0.0281,
+            "median": 0.0143,
+            "p95": 0.0222
+          },
+          "target": 41,
+          "target_wilson95": [
+            0.4345,
+            0.6543
+          ],
+          "wrong_scene": 16,
+          "wrong_target": 9
+        },
+        "T": {
+          "motion_pause": 0,
+          "reference_missing": 0,
+          "refusals": 37,
+          "scene": 27,
+          "scene_wilson95": [
+            0.2606,
+            0.473
+          ],
+          "seconds": {
+            "maximum": 5.0626,
+            "median": 0.037,
+            "p95": 0.0628
+          },
+          "target": 31,
+          "target_wilson95": [
+            0.3088,
+            0.5263
+          ],
+          "wrong_scene": 11,
+          "wrong_target": 7
+        },
+        "TV": {
+          "motion_pause": 0,
+          "reference_missing": 0,
+          "refusals": 34,
+          "scene": 35,
+          "scene_wilson95": [
+            0.3582,
+            0.5784
+          ],
+          "seconds": {
+            "maximum": 0.1278,
+            "median": 0.0518,
+            "p95": 0.1162
+          },
+          "target": 37,
+          "target_wilson95": [
+            0.3833,
+            0.604
+          ],
+          "wrong_scene": 6,
+          "wrong_target": 4
+        },
+        "V": {
+          "motion_pause": 0,
+          "reference_missing": 0,
+          "refusals": 37,
+          "scene": 32,
+          "scene_wilson95": [
+            0.321,
+            0.5395
+          ],
+          "seconds": {
+            "maximum": 0.5037,
+            "median": 0.0337,
+            "p95": 0.0759
+          },
+          "target": 32,
+          "target_wilson95": [
+            0.321,
+            0.5395
+          ],
+          "wrong_scene": 6,
+          "wrong_target": 6
+        }
+      },
+      "n": 75,
+      "paired": {
+        "H->T": {
+          "scene": {
+            "delta_pp": 8.0,
+            "gains": 11,
+            "losses": 5,
+            "task_mix95_pp": [
+              -6.67,
+              22.67
+            ]
+          },
+          "target": {
+            "delta_pp": 12.0,
+            "gains": 15,
+            "losses": 6,
+            "task_mix95_pp": [
+              -4.0,
+              28.0
+            ]
+          }
+        },
+        "H->V": {
+          "scene": {
+            "delta_pp": 14.67,
+            "gains": 12,
+            "losses": 1,
+            "task_mix95_pp": [
+              6.67,
+              22.67
+            ]
+          },
+          "target": {
+            "delta_pp": 13.33,
+            "gains": 12,
+            "losses": 2,
+            "task_mix95_pp": [
+              2.67,
+              22.67
+            ]
+          }
+        },
+        "R->H": {
+          "scene": {
+            "delta_pp": 1.33,
+            "gains": 1,
+            "losses": 0,
+            "task_mix95_pp": [
+              0.0,
+              4.0
+            ]
+          },
+          "target": {
+            "delta_pp": 1.33,
+            "gains": 1,
+            "losses": 0,
+            "task_mix95_pp": [
+              0.0,
+              4.0
+            ]
+          }
+        },
+        "R0->R": {
+          "scene": {
+            "delta_pp": 0.0,
+            "gains": 0,
+            "losses": 0,
+            "task_mix95_pp": [
+              0.0,
+              0.0
+            ]
+          },
+          "target": {
+            "delta_pp": 0.0,
+            "gains": 0,
+            "losses": 0,
+            "task_mix95_pp": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "RL->V": {
+          "scene": {
+            "delta_pp": -10.67,
+            "gains": 4,
+            "losses": 12,
+            "task_mix95_pp": [
+              -25.33,
+              2.67
+            ]
+          },
+          "target": {
+            "delta_pp": -10.67,
+            "gains": 4,
+            "losses": 12,
+            "task_mix95_pp": [
+              -25.33,
+              2.67
+            ]
+          }
+        },
+        "RR->T": {
+          "scene": {
+            "delta_pp": -8.0,
+            "gains": 1,
+            "losses": 7,
+            "task_mix95_pp": [
+              -16.0,
+              0.0
+            ]
+          },
+          "target": {
+            "delta_pp": -9.33,
+            "gains": 1,
+            "losses": 8,
+            "task_mix95_pp": [
+              -17.33,
+              -1.33
+            ]
+          }
+        },
+        "S->H": {
+          "scene": {
+            "delta_pp": -17.33,
+            "gains": 0,
+            "losses": 13,
+            "task_mix95_pp": [
+              -29.33,
+              -6.67
+            ]
+          },
+          "target": {
+            "delta_pp": -25.33,
+            "gains": 0,
+            "losses": 19,
+            "task_mix95_pp": [
+              -38.67,
+              -13.33
+            ]
+          }
+        },
+        "T->TV": {
+          "scene": {
+            "delta_pp": 10.67,
+            "gains": 9,
+            "losses": 1,
+            "task_mix95_pp": [
+              1.33,
+              21.33
+            ]
+          },
+          "target": {
+            "delta_pp": 8.0,
+            "gains": 7,
+            "losses": 1,
+            "task_mix95_pp": [
+              0.0,
+              16.0
+            ]
+          }
+        },
+        "T->V": {
+          "scene": {
+            "delta_pp": 6.67,
+            "gains": 14,
+            "losses": 9,
+            "task_mix95_pp": [
+              -9.33,
+              21.33
+            ]
+          },
+          "target": {
+            "delta_pp": 1.33,
+            "gains": 13,
+            "losses": 12,
+            "task_mix95_pp": [
+              -13.33,
+              14.67
+            ]
+          }
+        },
+        "V->TV": {
+          "scene": {
+            "delta_pp": 4.0,
+            "gains": 9,
+            "losses": 6,
+            "task_mix95_pp": [
+              -9.33,
+              18.67
+            ]
+          },
+          "target": {
+            "delta_pp": 6.67,
+            "gains": 11,
+            "losses": 6,
+            "task_mix95_pp": [
+              -8.0,
+              21.33
+            ]
+          }
+        }
+      }
+    },
+    "glare": {
+      "methods": {
+        "H": {
+          "motion_pause": 0,
+          "reference_missing": 0,
+          "refusals": 39,
+          "scene": 30,
+          "scene_wilson95": [
+            0.2966,
+            0.5131
+          ],
+          "seconds": {
+            "maximum": 0.4867,
+            "median": 0.023,
+            "p95": 0.0306
+          },
+          "target": 36,
+          "target_wilson95": [
+            0.3707,
+            0.5913
+          ],
+          "wrong_scene": 6,
+          "wrong_target": 0
+        },
+        "L": {
+          "motion_pause": 0,
+          "reference_missing": 0,
+          "refusals": 38,
+          "scene": 28,
+          "scene_wilson95": [
+            0.2726,
+            0.4865
+          ],
+          "seconds": {
+            "maximum": 0.033,
+            "median": 0.0202,
+            "p95": 0.027
+          },
+          "target": 32,
+          "target_wilson95": [
+            0.321,
+            0.5395
+          ],
+          "wrong_scene": 9,
+          "wrong_target": 5
+        },
+        "R": {
+          "motion_pause": 0,
+          "reference_missing": 0,
+          "refusals": 40,
+          "scene": 29,
+          "scene_wilson95": [
+            0.2846,
+            0.4998
+          ],
+          "seconds": {
+            "maximum": 0.03,
+            "median": 0.0215,
+            "p95": 0.0275
+          },
+          "target": 35,
+          "target_wilson95": [
+            0.3582,
+            0.5784
+          ],
+          "wrong_scene": 6,
+          "wrong_target": 0
+        },
+        "R0": {
+          "motion_pause": 0,
+          "reference_missing": 0,
+          "refusals": 40,
+          "scene": 29,
+          "scene_wilson95": [
+            0.2846,
+            0.4998
+          ],
+          "seconds": {
+            "maximum": 0.0284,
+            "median": 0.0172,
+            "p95": 0.0247
+          },
+          "target": 35,
+          "target_wilson95": [
+            0.3582,
+            0.5784
+          ],
+          "wrong_scene": 6,
+          "wrong_target": 0
+        },
+        "RL": {
+          "motion_pause": 0,
+          "reference_missing": 0,
+          "refusals": 28,
+          "scene": 39,
+          "scene_wilson95": [
+            0.4087,
+            0.6293
+          ],
+          "seconds": {
+            "maximum": 0.0612,
+            "median": 0.0416,
+            "p95": 0.0547
+          },
+          "target": 41,
+          "target_wilson95": [
+            0.4345,
+            0.6543
+          ],
+          "wrong_scene": 8,
+          "wrong_target": 6
+        },
+        "RR": {
+          "motion_pause": 0,
+          "reference_missing": 0,
+          "refusals": 38,
+          "scene": 32,
+          "scene_wilson95": [
+            0.321,
+            0.5395
+          ],
+          "seconds": {
+            "maximum": 0.0623,
+            "median": 0.0428,
+            "p95": 0.0581
+          },
+          "target": 36,
+          "target_wilson95": [
+            0.3707,
+            0.5913
+          ],
+          "wrong_scene": 5,
+          "wrong_target": 1
+        },
+        "S": {
+          "motion_pause": 0,
+          "reference_missing": 0,
+          "refusals": 9,
+          "scene": 46,
+          "scene_wilson95": [
+            0.5002,
+            0.7154
+          ],
+          "seconds": {
+            "maximum": 0.0294,
+            "median": 0.0189,
+            "p95": 0.0264
+          },
+          "target": 52,
+          "target_wilson95": [
+            0.5817,
+            0.7861
+          ],
+          "wrong_scene": 20,
+          "wrong_target": 14
+        },
+        "T": {
+          "motion_pause": 0,
+          "reference_missing": 0,
+          "refusals": 39,
+          "scene": 32,
+          "scene_wilson95": [
+            0.321,
+            0.5395
+          ],
+          "seconds": {
+            "maximum": 0.1198,
+            "median": 0.0474,
+            "p95": 0.0642
+          },
+          "target": 36,
+          "target_wilson95": [
+            0.3707,
+            0.5913
+          ],
+          "wrong_scene": 4,
+          "wrong_target": 0
+        },
+        "TV": {
+          "motion_pause": 0,
+          "reference_missing": 0,
+          "refusals": 33,
+          "scene": 40,
+          "scene_wilson95": [
+            0.4216,
+            0.6418
+          ],
+          "seconds": {
+            "maximum": 0.5515,
+            "median": 0.0798,
+            "p95": 0.1418
+          },
+          "target": 40,
+          "target_wilson95": [
+            0.4216,
+            0.6418
+          ],
+          "wrong_scene": 2,
+          "wrong_target": 2
+        },
+        "V": {
+          "motion_pause": 0,
+          "reference_missing": 0,
+          "refusals": 35,
+          "scene": 37,
+          "scene_wilson95": [
+            0.3833,
+            0.604
+          ],
+          "seconds": {
+            "maximum": 0.1197,
+            "median": 0.0457,
+            "p95": 0.1064
+          },
+          "target": 38,
+          "target_wilson95": [
+            0.396,
+            0.6167
+          ],
+          "wrong_scene": 3,
+          "wrong_target": 2
+        }
+      },
+      "n": 75,
+      "paired": {
+        "H->T": {
+          "scene": {
+            "delta_pp": 2.67,
+            "gains": 2,
+            "losses": 0,
+            "task_mix95_pp": [
+              0.0,
+              8.0
+            ]
+          },
+          "target": {
+            "delta_pp": 0.0,
+            "gains": 0,
+            "losses": 0,
+            "task_mix95_pp": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "H->V": {
+          "scene": {
+            "delta_pp": 9.33,
+            "gains": 8,
+            "losses": 1,
+            "task_mix95_pp": [
+              0.0,
+              18.67
+            ]
+          },
+          "target": {
+            "delta_pp": 2.67,
+            "gains": 6,
+            "losses": 4,
+            "task_mix95_pp": [
+              -10.67,
+              14.67
+            ]
+          }
+        },
+        "R->H": {
+          "scene": {
+            "delta_pp": 1.33,
+            "gains": 1,
+            "losses": 0,
+            "task_mix95_pp": [
+              0.0,
+              4.0
+            ]
+          },
+          "target": {
+            "delta_pp": 1.33,
+            "gains": 1,
+            "losses": 0,
+            "task_mix95_pp": [
+              0.0,
+              4.0
+            ]
+          }
+        },
+        "R0->R": {
+          "scene": {
+            "delta_pp": 0.0,
+            "gains": 0,
+            "losses": 0,
+            "task_mix95_pp": [
+              0.0,
+              0.0
+            ]
+          },
+          "target": {
+            "delta_pp": 0.0,
+            "gains": 0,
+            "losses": 0,
+            "task_mix95_pp": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "RL->V": {
+          "scene": {
+            "delta_pp": -2.67,
+            "gains": 5,
+            "losses": 7,
+            "task_mix95_pp": [
+              -13.33,
+              6.67
+            ]
+          },
+          "target": {
+            "delta_pp": -4.0,
+            "gains": 5,
+            "losses": 8,
+            "task_mix95_pp": [
+              -17.33,
+              6.67
+            ]
+          }
+        },
+        "RR->T": {
+          "scene": {
+            "delta_pp": 0.0,
+            "gains": 1,
+            "losses": 1,
+            "task_mix95_pp": [
+              -4.0,
+              4.0
+            ]
+          },
+          "target": {
+            "delta_pp": 0.0,
+            "gains": 1,
+            "losses": 1,
+            "task_mix95_pp": [
+              -4.0,
+              4.0
+            ]
+          }
+        },
+        "S->H": {
+          "scene": {
+            "delta_pp": -21.33,
+            "gains": 1,
+            "losses": 17,
+            "task_mix95_pp": [
+              -30.67,
+              -12.0
+            ]
+          },
+          "target": {
+            "delta_pp": -21.33,
+            "gains": 1,
+            "losses": 17,
+            "task_mix95_pp": [
+              -30.67,
+              -12.0
+            ]
+          }
+        },
+        "T->TV": {
+          "scene": {
+            "delta_pp": 10.67,
+            "gains": 10,
+            "losses": 2,
+            "task_mix95_pp": [
+              0.0,
+              21.33
+            ]
+          },
+          "target": {
+            "delta_pp": 5.33,
+            "gains": 8,
+            "losses": 4,
+            "task_mix95_pp": [
+              -8.0,
+              17.33
+            ]
+          }
+        },
+        "T->V": {
+          "scene": {
+            "delta_pp": 6.67,
+            "gains": 8,
+            "losses": 3,
+            "task_mix95_pp": [
+              -4.0,
+              18.67
+            ]
+          },
+          "target": {
+            "delta_pp": 2.67,
+            "gains": 6,
+            "losses": 4,
+            "task_mix95_pp": [
+              -10.67,
+              14.67
+            ]
+          }
+        },
+        "V->TV": {
+          "scene": {
+            "delta_pp": 4.0,
+            "gains": 3,
+            "losses": 0,
+            "task_mix95_pp": [
+              0.0,
+              8.0
+            ]
+          },
+          "target": {
+            "delta_pp": 2.67,
+            "gains": 2,
+            "losses": 0,
+            "task_mix95_pp": [
+              0.0,
+              6.67
+            ]
+          }
+        }
+      }
+    },
+    "glass": {
+      "methods": {
+        "H": {
+          "motion_pause": 0,
+          "reference_missing": 0,
+          "refusals": 35,
+          "scene": 0,
+          "scene_wilson95": [
+            0.0,
+            0.0989
+          ],
+          "seconds": {
+            "maximum": 0.031,
+            "median": 0.0212,
+            "p95": 0.0267
+          },
+          "target": 0,
+          "target_wilson95": [
+            0.0,
+            0.0989
+          ],
+          "wrong_scene": 0,
+          "wrong_target": 0
+        },
+        "L": {
+          "motion_pause": 0,
+          "reference_missing": 0,
+          "refusals": 35,
+          "scene": 0,
+          "scene_wilson95": [
+            0.0,
+            0.0989
+          ],
+          "seconds": {
+            "maximum": 0.029,
+            "median": 0.0197,
+            "p95": 0.0272
+          },
+          "target": 0,
+          "target_wilson95": [
+            0.0,
+            0.0989
+          ],
+          "wrong_scene": 0,
+          "wrong_target": 0
+        },
+        "R": {
+          "motion_pause": 0,
+          "reference_missing": 0,
+          "refusals": 35,
+          "scene": 0,
+          "scene_wilson95": [
+            0.0,
+            0.0989
+          ],
+          "seconds": {
+            "maximum": 0.0291,
+            "median": 0.0201,
+            "p95": 0.025
+          },
+          "target": 0,
+          "target_wilson95": [
+            0.0,
+            0.0989
+          ],
+          "wrong_scene": 0,
+          "wrong_target": 0
+        },
+        "R0": {
+          "motion_pause": 0,
+          "reference_missing": 0,
+          "refusals": 35,
+          "scene": 0,
+          "scene_wilson95": [
+            0.0,
+            0.0989
+          ],
+          "seconds": {
+            "maximum": 0.0288,
+            "median": 0.016,
+            "p95": 0.0221
+          },
+          "target": 0,
+          "target_wilson95": [
+            0.0,
+            0.0989
+          ],
+          "wrong_scene": 0,
+          "wrong_target": 0
+        },
+        "RL": {
+          "motion_pause": 0,
+          "reference_missing": 0,
+          "refusals": 34,
+          "scene": 0,
+          "scene_wilson95": [
+            0.0,
+            0.0989
+          ],
+          "seconds": {
+            "maximum": 0.0723,
+            "median": 0.0415,
+            "p95": 0.0593
+          },
+          "target": 0,
+          "target_wilson95": [
+            0.0,
+            0.0989
+          ],
+          "wrong_scene": 1,
+          "wrong_target": 1
+        },
+        "RR": {
+          "motion_pause": 0,
+          "reference_missing": 0,
+          "refusals": 35,
+          "scene": 0,
+          "scene_wilson95": [
+            0.0,
+            0.0989
+          ],
+          "seconds": {
+            "maximum": 0.0684,
+            "median": 0.0413,
+            "p95": 0.0596
+          },
+          "target": 0,
+          "target_wilson95": [
+            0.0,
+            0.0989
+          ],
+          "wrong_scene": 0,
+          "wrong_target": 0
+        },
+        "S": {
+          "motion_pause": 0,
+          "reference_missing": 0,
+          "refusals": 30,
+          "scene": 3,
+          "scene_wilson95": [
+            0.0296,
+            0.2238
+          ],
+          "seconds": {
+            "maximum": 0.0298,
+            "median": 0.0137,
+            "p95": 0.0236
+          },
+          "target": 3,
+          "target_wilson95": [
+            0.0296,
+            0.2238
+          ],
+          "wrong_scene": 2,
+          "wrong_target": 2
+        },
+        "T": {
+          "motion_pause": 0,
+          "reference_missing": 0,
+          "refusals": 35,
+          "scene": 0,
+          "scene_wilson95": [
+            0.0,
+            0.0989
+          ],
+          "seconds": {
+            "maximum": 0.0639,
+            "median": 0.0447,
+            "p95": 0.0544
+          },
+          "target": 0,
+          "target_wilson95": [
+            0.0,
+            0.0989
+          ],
+          "wrong_scene": 0,
+          "wrong_target": 0
+        },
+        "TV": {
+          "motion_pause": 0,
+          "reference_missing": 0,
+          "refusals": 35,
+          "scene": 0,
+          "scene_wilson95": [
+            0.0,
+            0.0989
+          ],
+          "seconds": {
+            "maximum": 0.1369,
+            "median": 0.0723,
+            "p95": 0.1352
+          },
+          "target": 0,
+          "target_wilson95": [
+            0.0,
+            0.0989
+          ],
+          "wrong_scene": 0,
+          "wrong_target": 0
+        },
+        "V": {
+          "motion_pause": 0,
+          "reference_missing": 0,
+          "refusals": 35,
+          "scene": 0,
+          "scene_wilson95": [
+            0.0,
+            0.0989
+          ],
+          "seconds": {
+            "maximum": 0.1122,
+            "median": 0.0422,
+            "p95": 0.1045
+          },
+          "target": 0,
+          "target_wilson95": [
+            0.0,
+            0.0989
+          ],
+          "wrong_scene": 0,
+          "wrong_target": 0
+        }
+      },
+      "n": 35,
+      "paired": {
+        "H->T": {
+          "scene": {
+            "delta_pp": 0.0,
+            "gains": 0,
+            "losses": 0,
+            "task_mix95_pp": [
+              0.0,
+              0.0
+            ]
+          },
+          "target": {
+            "delta_pp": 0.0,
+            "gains": 0,
+            "losses": 0,
+            "task_mix95_pp": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "H->V": {
+          "scene": {
+            "delta_pp": 0.0,
+            "gains": 0,
+            "losses": 0,
+            "task_mix95_pp": [
+              0.0,
+              0.0
+            ]
+          },
+          "target": {
+            "delta_pp": 0.0,
+            "gains": 0,
+            "losses": 0,
+            "task_mix95_pp": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "R->H": {
+          "scene": {
+            "delta_pp": 0.0,
+            "gains": 0,
+            "losses": 0,
+            "task_mix95_pp": [
+              0.0,
+              0.0
+            ]
+          },
+          "target": {
+            "delta_pp": 0.0,
+            "gains": 0,
+            "losses": 0,
+            "task_mix95_pp": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "R0->R": {
+          "scene": {
+            "delta_pp": 0.0,
+            "gains": 0,
+            "losses": 0,
+            "task_mix95_pp": [
+              0.0,
+              0.0
+            ]
+          },
+          "target": {
+            "delta_pp": 0.0,
+            "gains": 0,
+            "losses": 0,
+            "task_mix95_pp": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "RL->V": {
+          "scene": {
+            "delta_pp": 0.0,
+            "gains": 0,
+            "losses": 0,
+            "task_mix95_pp": [
+              0.0,
+              0.0
+            ]
+          },
+          "target": {
+            "delta_pp": 0.0,
+            "gains": 0,
+            "losses": 0,
+            "task_mix95_pp": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "RR->T": {
+          "scene": {
+            "delta_pp": 0.0,
+            "gains": 0,
+            "losses": 0,
+            "task_mix95_pp": [
+              0.0,
+              0.0
+            ]
+          },
+          "target": {
+            "delta_pp": 0.0,
+            "gains": 0,
+            "losses": 0,
+            "task_mix95_pp": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "S->H": {
+          "scene": {
+            "delta_pp": -8.57,
+            "gains": 0,
+            "losses": 3,
+            "task_mix95_pp": [
+              -25.71,
+              0.0
+            ]
+          },
+          "target": {
+            "delta_pp": -8.57,
+            "gains": 0,
+            "losses": 3,
+            "task_mix95_pp": [
+              -25.71,
+              0.0
+            ]
+          }
+        },
+        "T->TV": {
+          "scene": {
+            "delta_pp": 0.0,
+            "gains": 0,
+            "losses": 0,
+            "task_mix95_pp": [
+              0.0,
+              0.0
+            ]
+          },
+          "target": {
+            "delta_pp": 0.0,
+            "gains": 0,
+            "losses": 0,
+            "task_mix95_pp": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "T->V": {
+          "scene": {
+            "delta_pp": 0.0,
+            "gains": 0,
+            "losses": 0,
+            "task_mix95_pp": [
+              0.0,
+              0.0
+            ]
+          },
+          "target": {
+            "delta_pp": 0.0,
+            "gains": 0,
+            "losses": 0,
+            "task_mix95_pp": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "V->TV": {
+          "scene": {
+            "delta_pp": 0.0,
+            "gains": 0,
+            "losses": 0,
+            "task_mix95_pp": [
+              0.0,
+              0.0
+            ]
+          },
+          "target": {
+            "delta_pp": 0.0,
+            "gains": 0,
+            "losses": 0,
+            "task_mix95_pp": [
+              0.0,
+              0.0
+            ]
+          }
+        }
+      }
+    },
+    "moving": {
+      "methods": {
+        "H": {
+          "motion_pause": 0,
+          "reference_missing": 0,
+          "refusals": 3,
+          "scene": 68,
+          "scene_wilson95": [
+            0.8197,
+            0.9541
+          ],
+          "seconds": {
+            "maximum": 0.0902,
+            "median": 0.0258,
+            "p95": 0.0502
+          },
+          "target": 70,
+          "target_wilson95": [
+            0.8532,
+            0.9712
+          ],
+          "wrong_scene": 4,
+          "wrong_target": 2
+        },
+        "L": {
+          "motion_pause": 0,
+          "reference_missing": 0,
+          "refusals": 15,
+          "scene": 0,
+          "scene_wilson95": [
+            0.0,
+            0.0487
+          ],
+          "seconds": {
+            "maximum": 0.033,
+            "median": 0.0225,
+            "p95": 0.0294
+          },
+          "target": 0,
+          "target_wilson95": [
+            0.0,
+            0.0487
+          ],
+          "wrong_scene": 60,
+          "wrong_target": 60
+        },
+        "R": {
+          "motion_pause": 0,
+          "reference_missing": 0,
+          "refusals": 6,
+          "scene": 65,
+          "scene_wilson95": [
+            0.7717,
+            0.9259
+          ],
+          "seconds": {
+            "maximum": 0.0311,
+            "median": 0.0238,
+            "p95": 0.0288
+          },
+          "target": 67,
+          "target_wilson95": [
+            0.8034,
+            0.945
+          ],
+          "wrong_scene": 4,
+          "wrong_target": 2
+        },
+        "R0": {
+          "motion_pause": 0,
+          "reference_missing": 0,
+          "refusals": 6,
+          "scene": 48,
+          "scene_wilson95": [
+            0.527,
+            0.7394
+          ],
+          "seconds": {
+            "maximum": 0.0294,
+            "median": 0.0193,
+            "p95": 0.0262
+          },
+          "target": 49,
+          "target_wilson95": [
+            0.5405,
+            0.7512
+          ],
+          "wrong_scene": 21,
+          "wrong_target": 20
+        },
+        "RL": {
+          "motion_pause": 0,
+          "reference_missing": 0,
+          "refusals": 7,
+          "scene": 30,
+          "scene_wilson95": [
+            0.2966,
+            0.5131
+          ],
+          "seconds": {
+            "maximum": 0.0643,
+            "median": 0.047,
+            "p95": 0.0601
+          },
+          "target": 30,
+          "target_wilson95": [
+            0.2966,
+            0.5131
+          ],
+          "wrong_scene": 38,
+          "wrong_target": 38
+        },
+        "RR": {
+          "motion_pause": 0,
+          "reference_missing": 0,
+          "refusals": 12,
+          "scene": 14,
+          "scene_wilson95": [
+            0.1146,
+            0.2893
+          ],
+          "seconds": {
+            "maximum": 0.0722,
+            "median": 0.0481,
+            "p95": 0.0605
+          },
+          "target": 16,
+          "target_wilson95": [
+            0.1358,
+            0.3188
+          ],
+          "wrong_scene": 49,
+          "wrong_target": 47
+        },
+        "S": {
+          "motion_pause": 0,
+          "reference_missing": 0,
+          "refusals": 0,
+          "scene": 48,
+          "scene_wilson95": [
+            0.527,
+            0.7394
+          ],
+          "seconds": {
+            "maximum": 0.0306,
+            "median": 0.0197,
+            "p95": 0.0255
+          },
+          "target": 49,
+          "target_wilson95": [
+            0.5405,
+            0.7512
+          ],
+          "wrong_scene": 27,
+          "wrong_target": 26
+        },
+        "T": {
+          "motion_pause": 75,
+          "reference_missing": 0,
+          "refusals": 75,
+          "scene": 0,
+          "scene_wilson95": [
+            0.0,
+            0.0487
+          ],
+          "seconds": {
+            "maximum": 0.0024,
+            "median": 0.0021,
+            "p95": 0.0022
+          },
+          "target": 0,
+          "target_wilson95": [
+            0.0,
+            0.0487
+          ],
+          "wrong_scene": 0,
+          "wrong_target": 0
+        },
+        "TV": {
+          "motion_pause": 75,
+          "reference_missing": 0,
+          "refusals": 75,
+          "scene": 0,
+          "scene_wilson95": [
+            0.0,
+            0.0487
+          ],
+          "seconds": {
+            "maximum": 0.0024,
+            "median": 0.0021,
+            "p95": 0.0023
+          },
+          "target": 0,
+          "target_wilson95": [
+            0.0,
+            0.0487
+          ],
+          "wrong_scene": 0,
+          "wrong_target": 0
+        },
+        "V": {
+          "motion_pause": 0,
+          "reference_missing": 0,
+          "refusals": 2,
+          "scene": 71,
+          "scene_wilson95": [
+            0.8707,
+            0.9791
+          ],
+          "seconds": {
+            "maximum": 0.1154,
+            "median": 0.0491,
+            "p95": 0.0642
+          },
+          "target": 71,
+          "target_wilson95": [
+            0.8707,
+            0.9791
+          ],
+          "wrong_scene": 2,
+          "wrong_target": 2
+        }
+      },
+      "n": 75,
+      "paired": {
+        "H->T": {
+          "scene": {
+            "delta_pp": -90.67,
+            "gains": 0,
+            "losses": 68,
+            "task_mix95_pp": [
+              -97.33,
+              -81.33
+            ]
+          },
+          "target": {
+            "delta_pp": -93.33,
+            "gains": 0,
+            "losses": 70,
+            "task_mix95_pp": [
+              -100.0,
+              -85.33
+            ]
+          }
+        },
+        "H->V": {
+          "scene": {
+            "delta_pp": 4.0,
+            "gains": 3,
+            "losses": 0,
+            "task_mix95_pp": [
+              0.0,
+              10.67
+            ]
+          },
+          "target": {
+            "delta_pp": 1.33,
+            "gains": 1,
+            "losses": 0,
+            "task_mix95_pp": [
+              0.0,
+              4.0
+            ]
+          }
+        },
+        "R->H": {
+          "scene": {
+            "delta_pp": 4.0,
+            "gains": 3,
+            "losses": 0,
+            "task_mix95_pp": [
+              0.0,
+              12.0
+            ]
+          },
+          "target": {
+            "delta_pp": 4.0,
+            "gains": 3,
+            "losses": 0,
+            "task_mix95_pp": [
+              0.0,
+              12.0
+            ]
+          }
+        },
+        "R0->R": {
+          "scene": {
+            "delta_pp": 22.67,
+            "gains": 17,
+            "losses": 0,
+            "task_mix95_pp": [
+              10.67,
+              36.0
+            ]
+          },
+          "target": {
+            "delta_pp": 24.0,
+            "gains": 18,
+            "losses": 0,
+            "task_mix95_pp": [
+              12.0,
+              36.0
+            ]
+          }
+        },
+        "RL->V": {
+          "scene": {
+            "delta_pp": 54.67,
+            "gains": 41,
+            "losses": 0,
+            "task_mix95_pp": [
+              40.0,
+              68.0
+            ]
+          },
+          "target": {
+            "delta_pp": 54.67,
+            "gains": 41,
+            "losses": 0,
+            "task_mix95_pp": [
+              40.0,
+              68.0
+            ]
+          }
+        },
+        "RR->T": {
+          "scene": {
+            "delta_pp": -18.67,
+            "gains": 0,
+            "losses": 14,
+            "task_mix95_pp": [
+              -34.67,
+              -6.67
+            ]
+          },
+          "target": {
+            "delta_pp": -21.33,
+            "gains": 0,
+            "losses": 16,
+            "task_mix95_pp": [
+              -36.0,
+              -8.0
+            ]
+          }
+        },
+        "S->H": {
+          "scene": {
+            "delta_pp": 26.67,
+            "gains": 21,
+            "losses": 1,
+            "task_mix95_pp": [
+              13.33,
+              40.0
+            ]
+          },
+          "target": {
+            "delta_pp": 28.0,
+            "gains": 22,
+            "losses": 1,
+            "task_mix95_pp": [
+              14.67,
+              41.33
+            ]
+          }
+        },
+        "T->TV": {
+          "scene": {
+            "delta_pp": 0.0,
+            "gains": 0,
+            "losses": 0,
+            "task_mix95_pp": [
+              0.0,
+              0.0
+            ]
+          },
+          "target": {
+            "delta_pp": 0.0,
+            "gains": 0,
+            "losses": 0,
+            "task_mix95_pp": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "T->V": {
+          "scene": {
+            "delta_pp": 94.67,
+            "gains": 71,
+            "losses": 0,
+            "task_mix95_pp": [
+              86.67,
+              100.0
+            ]
+          },
+          "target": {
+            "delta_pp": 94.67,
+            "gains": 71,
+            "losses": 0,
+            "task_mix95_pp": [
+              86.67,
+              100.0
+            ]
+          }
+        },
+        "V->TV": {
+          "scene": {
+            "delta_pp": -94.67,
+            "gains": 0,
+            "losses": 71,
+            "task_mix95_pp": [
+              -100.0,
+              -86.67
+            ]
+          },
+          "target": {
+            "delta_pp": -94.67,
+            "gains": 0,
+            "losses": 71,
+            "task_mix95_pp": [
+              -100.0,
+              -86.67
+            ]
+          }
+        }
+      }
+    },
+    "nominal": {
+      "methods": {
+        "H": {
+          "motion_pause": 0,
+          "reference_missing": 0,
+          "refusals": 3,
+          "scene": 70,
+          "scene_wilson95": [
+            0.8532,
+            0.9712
+          ],
+          "seconds": {
+            "maximum": 0.4851,
+            "median": 0.0258,
+            "p95": 0.0531
+          },
+          "target": 72,
+          "target_wilson95": [
+            0.8889,
+            0.9863
+          ],
+          "wrong_scene": 2,
+          "wrong_target": 0
+        },
+        "L": {
+          "motion_pause": 0,
+          "reference_missing": 0,
+          "refusals": 16,
+          "scene": 51,
+          "scene_wilson95": [
+            0.5679,
+            0.7746
+          ],
+          "seconds": {
+            "maximum": 0.0317,
+            "median": 0.0223,
+            "p95": 0.0292
+          },
+          "target": 59,
+          "target_wilson95": [
+            0.6812,
+            0.8642
+          ],
+          "wrong_scene": 8,
+          "wrong_target": 0
+        },
+        "R": {
+          "motion_pause": 0,
+          "reference_missing": 0,
+          "refusals": 6,
+          "scene": 67,
+          "scene_wilson95": [
+            0.8034,
+            0.945
+          ],
+          "seconds": {
+            "maximum": 0.0316,
+            "median": 0.0236,
+            "p95": 0.0287
+          },
+          "target": 69,
+          "target_wilson95": [
+            0.8363,
+            0.9628
+          ],
+          "wrong_scene": 2,
+          "wrong_target": 0
+        },
+        "R0": {
+          "motion_pause": 0,
+          "reference_missing": 0,
+          "refusals": 6,
+          "scene": 65,
+          "scene_wilson95": [
+            0.7717,
+            0.9259
+          ],
+          "seconds": {
+            "maximum": 0.0301,
+            "median": 0.0193,
+            "p95": 0.0262
+          },
+          "target": 69,
+          "target_wilson95": [
+            0.8363,
+            0.9628
+          ],
+          "wrong_scene": 4,
+          "wrong_target": 0
+        },
+        "RL": {
+          "motion_pause": 0,
+          "reference_missing": 0,
+          "refusals": 4,
+          "scene": 66,
+          "scene_wilson95": [
+            0.7874,
+            0.9356
+          ],
+          "seconds": {
+            "maximum": 0.0732,
+            "median": 0.0484,
+            "p95": 0.0667
+          },
+          "target": 66,
+          "target_wilson95": [
+            0.7874,
+            0.9356
+          ],
+          "wrong_scene": 5,
+          "wrong_target": 5
+        },
+        "RR": {
+          "motion_pause": 0,
+          "reference_missing": 0,
+          "refusals": 4,
+          "scene": 67,
+          "scene_wilson95": [
+            0.8034,
+            0.945
+          ],
+          "seconds": {
+            "maximum": 0.0752,
+            "median": 0.0479,
+            "p95": 0.0595
+          },
+          "target": 71,
+          "target_wilson95": [
+            0.8707,
+            0.9791
+          ],
+          "wrong_scene": 4,
+          "wrong_target": 0
+        },
+        "S": {
+          "motion_pause": 0,
+          "reference_missing": 0,
+          "refusals": 0,
+          "scene": 69,
+          "scene_wilson95": [
+            0.8363,
+            0.9628
+          ],
+          "seconds": {
+            "maximum": 0.0307,
+            "median": 0.0196,
+            "p95": 0.0263
+          },
+          "target": 71,
+          "target_wilson95": [
+            0.8707,
+            0.9791
+          ],
+          "wrong_scene": 6,
+          "wrong_target": 4
+        },
+        "T": {
+          "motion_pause": 0,
+          "reference_missing": 0,
+          "refusals": 5,
+          "scene": 68,
+          "scene_wilson95": [
+            0.8197,
+            0.9541
+          ],
+          "seconds": {
+            "maximum": 0.1205,
+            "median": 0.052,
+            "p95": 0.077
+          },
+          "target": 70,
+          "target_wilson95": [
+            0.8532,
+            0.9712
+          ],
+          "wrong_scene": 2,
+          "wrong_target": 0
+        },
+        "TV": {
+          "motion_pause": 0,
+          "reference_missing": 0,
+          "refusals": 5,
+          "scene": 70,
+          "scene_wilson95": [
+            0.8532,
+            0.9712
+          ],
+          "seconds": {
+            "maximum": 0.1601,
+            "median": 0.0828,
+            "p95": 0.1477
+          },
+          "target": 70,
+          "target_wilson95": [
+            0.8532,
+            0.9712
+          ],
+          "wrong_scene": 0,
+          "wrong_target": 0
+        },
+        "V": {
+          "motion_pause": 0,
+          "reference_missing": 0,
+          "refusals": 3,
+          "scene": 72,
+          "scene_wilson95": [
+            0.8889,
+            0.9863
+          ],
+          "seconds": {
+            "maximum": 0.1161,
+            "median": 0.0505,
+            "p95": 0.1093
+          },
+          "target": 72,
+          "target_wilson95": [
+            0.8889,
+            0.9863
+          ],
+          "wrong_scene": 0,
+          "wrong_target": 0
+        }
+      },
+      "n": 75,
+      "paired": {
+        "H->T": {
+          "scene": {
+            "delta_pp": -2.67,
+            "gains": 0,
+            "losses": 2,
+            "task_mix95_pp": [
+              -8.0,
+              0.0
+            ]
+          },
+          "target": {
+            "delta_pp": -2.67,
+            "gains": 0,
+            "losses": 2,
+            "task_mix95_pp": [
+              -8.0,
+              0.0
+            ]
+          }
+        },
+        "H->V": {
+          "scene": {
+            "delta_pp": 2.67,
+            "gains": 2,
+            "losses": 0,
+            "task_mix95_pp": [
+              0.0,
+              8.0
+            ]
+          },
+          "target": {
+            "delta_pp": 0.0,
+            "gains": 0,
+            "losses": 0,
+            "task_mix95_pp": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "R->H": {
+          "scene": {
+            "delta_pp": 4.0,
+            "gains": 3,
+            "losses": 0,
+            "task_mix95_pp": [
+              0.0,
+              12.0
+            ]
+          },
+          "target": {
+            "delta_pp": 4.0,
+            "gains": 3,
+            "losses": 0,
+            "task_mix95_pp": [
+              0.0,
+              12.0
+            ]
+          }
+        },
+        "R0->R": {
+          "scene": {
+            "delta_pp": 2.67,
+            "gains": 2,
+            "losses": 0,
+            "task_mix95_pp": [
+              0.0,
+              8.0
+            ]
+          },
+          "target": {
+            "delta_pp": 0.0,
+            "gains": 0,
+            "losses": 0,
+            "task_mix95_pp": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "RL->V": {
+          "scene": {
+            "delta_pp": 8.0,
+            "gains": 7,
+            "losses": 1,
+            "task_mix95_pp": [
+              0.0,
+              16.0
+            ]
+          },
+          "target": {
+            "delta_pp": 8.0,
+            "gains": 7,
+            "losses": 1,
+            "task_mix95_pp": [
+              0.0,
+              16.0
+            ]
+          }
+        },
+        "RR->T": {
+          "scene": {
+            "delta_pp": 1.33,
+            "gains": 3,
+            "losses": 2,
+            "task_mix95_pp": [
+              -6.67,
+              9.33
+            ]
+          },
+          "target": {
+            "delta_pp": -1.33,
+            "gains": 1,
+            "losses": 2,
+            "task_mix95_pp": [
+              -8.0,
+              4.0
+            ]
+          }
+        },
+        "S->H": {
+          "scene": {
+            "delta_pp": 1.33,
+            "gains": 2,
+            "losses": 1,
+            "task_mix95_pp": [
+              -4.0,
+              8.0
+            ]
+          },
+          "target": {
+            "delta_pp": 1.33,
+            "gains": 2,
+            "losses": 1,
+            "task_mix95_pp": [
+              -4.0,
+              8.0
+            ]
+          }
+        },
+        "T->TV": {
+          "scene": {
+            "delta_pp": 2.67,
+            "gains": 2,
+            "losses": 0,
+            "task_mix95_pp": [
+              0.0,
+              8.0
+            ]
+          },
+          "target": {
+            "delta_pp": 0.0,
+            "gains": 0,
+            "losses": 0,
+            "task_mix95_pp": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "T->V": {
+          "scene": {
+            "delta_pp": 5.33,
+            "gains": 4,
+            "losses": 0,
+            "task_mix95_pp": [
+              0.0,
+              13.33
+            ]
+          },
+          "target": {
+            "delta_pp": 2.67,
+            "gains": 2,
+            "losses": 0,
+            "task_mix95_pp": [
+              0.0,
+              8.0
+            ]
+          }
+        },
+        "V->TV": {
+          "scene": {
+            "delta_pp": -2.67,
+            "gains": 0,
+            "losses": 2,
+            "task_mix95_pp": [
+              -8.0,
+              0.0
+            ]
+          },
+          "target": {
+            "delta_pp": -2.67,
+            "gains": 0,
+            "losses": 2,
+            "task_mix95_pp": [
+              -8.0,
+              0.0
+            ]
+          }
+        }
+      }
+    },
+    "reverse": {
+      "methods": {
+        "H": {
+          "motion_pause": 0,
+          "reference_missing": 0,
+          "refusals": 2,
+          "scene": 1,
+          "scene_wilson95": [
+            0.0024,
+            0.0717
+          ],
+          "seconds": {
+            "maximum": 0.0781,
+            "median": 0.0253,
+            "p95": 0.0382
+          },
+          "target": 1,
+          "target_wilson95": [
+            0.0024,
+            0.0717
+          ],
+          "wrong_scene": 72,
+          "wrong_target": 72
+        },
+        "R": {
+          "motion_pause": 0,
+          "reference_missing": 0,
+          "refusals": 5,
+          "scene": 1,
+          "scene_wilson95": [
+            0.0024,
+            0.0717
+          ],
+          "seconds": {
+            "maximum": 0.0901,
+            "median": 0.0257,
+            "p95": 0.0804
+          },
+          "target": 1,
+          "target_wilson95": [
+            0.0024,
+            0.0717
+          ],
+          "wrong_scene": 69,
+          "wrong_target": 69
+        },
+        "R0": {
+          "motion_pause": 0,
+          "reference_missing": 0,
+          "refusals": 5,
+          "scene": 14,
+          "scene_wilson95": [
+            0.1146,
+            0.2893
+          ],
+          "seconds": {
+            "maximum": 0.0891,
+            "median": 0.0203,
+            "p95": 0.0837
+          },
+          "target": 14,
+          "target_wilson95": [
+            0.1146,
+            0.2893
+          ],
+          "wrong_scene": 56,
+          "wrong_target": 56
+        },
+        "S": {
+          "motion_pause": 0,
+          "reference_missing": 0,
+          "refusals": 0,
+          "scene": 15,
+          "scene_wilson95": [
+            0.1251,
+            0.3041
+          ],
+          "seconds": {
+            "maximum": 0.0859,
+            "median": 0.0198,
+            "p95": 0.0787
+          },
+          "target": 15,
+          "target_wilson95": [
+            0.1251,
+            0.3041
+          ],
+          "wrong_scene": 60,
+          "wrong_target": 60
+        },
+        "T": {
+          "motion_pause": 71,
+          "reference_missing": 0,
+          "refusals": 73,
+          "scene": 1,
+          "scene_wilson95": [
+            0.0024,
+            0.0717
+          ],
+          "seconds": {
+            "maximum": 0.0674,
+            "median": 0.0021,
+            "p95": 0.0156
+          },
+          "target": 1,
+          "target_wilson95": [
+            0.0024,
+            0.0717
+          ],
+          "wrong_scene": 1,
+          "wrong_target": 1
+        },
+        "TV": {
+          "motion_pause": 71,
+          "reference_missing": 0,
+          "refusals": 73,
+          "scene": 1,
+          "scene_wilson95": [
+            0.0024,
+            0.0717
+          ],
+          "seconds": {
+            "maximum": 0.1597,
+            "median": 0.0021,
+            "p95": 0.0319
+          },
+          "target": 1,
+          "target_wilson95": [
+            0.0024,
+            0.0717
+          ],
+          "wrong_scene": 1,
+          "wrong_target": 1
+        },
+        "V": {
+          "motion_pause": 0,
+          "reference_missing": 0,
+          "refusals": 2,
+          "scene": 1,
+          "scene_wilson95": [
+            0.0024,
+            0.0717
+          ],
+          "seconds": {
+            "maximum": 0.1272,
+            "median": 0.0499,
+            "p95": 0.0762
+          },
+          "target": 1,
+          "target_wilson95": [
+            0.0024,
+            0.0717
+          ],
+          "wrong_scene": 72,
+          "wrong_target": 72
+        }
+      },
+      "n": 75,
+      "paired": {
+        "H->T": {
+          "scene": {
+            "delta_pp": 0.0,
+            "gains": 0,
+            "losses": 0,
+            "task_mix95_pp": [
+              0.0,
+              0.0
+            ]
+          },
+          "target": {
+            "delta_pp": 0.0,
+            "gains": 0,
+            "losses": 0,
+            "task_mix95_pp": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "H->V": {
+          "scene": {
+            "delta_pp": 0.0,
+            "gains": 0,
+            "losses": 0,
+            "task_mix95_pp": [
+              0.0,
+              0.0
+            ]
+          },
+          "target": {
+            "delta_pp": 0.0,
+            "gains": 0,
+            "losses": 0,
+            "task_mix95_pp": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "R->H": {
+          "scene": {
+            "delta_pp": 0.0,
+            "gains": 0,
+            "losses": 0,
+            "task_mix95_pp": [
+              0.0,
+              0.0
+            ]
+          },
+          "target": {
+            "delta_pp": 0.0,
+            "gains": 0,
+            "losses": 0,
+            "task_mix95_pp": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "R0->R": {
+          "scene": {
+            "delta_pp": -17.33,
+            "gains": 0,
+            "losses": 13,
+            "task_mix95_pp": [
+              -29.33,
+              -6.67
+            ]
+          },
+          "target": {
+            "delta_pp": -17.33,
+            "gains": 0,
+            "losses": 13,
+            "task_mix95_pp": [
+              -29.33,
+              -6.67
+            ]
+          }
+        },
+        "S->H": {
+          "scene": {
+            "delta_pp": -18.67,
+            "gains": 0,
+            "losses": 14,
+            "task_mix95_pp": [
+              -30.67,
+              -8.0
+            ]
+          },
+          "target": {
+            "delta_pp": -18.67,
+            "gains": 0,
+            "losses": 14,
+            "task_mix95_pp": [
+              -30.67,
+              -8.0
+            ]
+          }
+        },
+        "T->TV": {
+          "scene": {
+            "delta_pp": 0.0,
+            "gains": 0,
+            "losses": 0,
+            "task_mix95_pp": [
+              0.0,
+              0.0
+            ]
+          },
+          "target": {
+            "delta_pp": 0.0,
+            "gains": 0,
+            "losses": 0,
+            "task_mix95_pp": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "T->V": {
+          "scene": {
+            "delta_pp": 0.0,
+            "gains": 0,
+            "losses": 0,
+            "task_mix95_pp": [
+              0.0,
+              0.0
+            ]
+          },
+          "target": {
+            "delta_pp": 0.0,
+            "gains": 0,
+            "losses": 0,
+            "task_mix95_pp": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "V->TV": {
+          "scene": {
+            "delta_pp": 0.0,
+            "gains": 0,
+            "losses": 0,
+            "task_mix95_pp": [
+              0.0,
+              0.0
+            ]
+          },
+          "target": {
+            "delta_pp": 0.0,
+            "gains": 0,
+            "losses": 0,
+            "task_mix95_pp": [
+              0.0,
+              0.0
+            ]
+          }
+        }
+      }
+    },
+    "right_turn": {
+      "methods": {
+        "H": {
+          "motion_pause": 0,
+          "reference_missing": 0,
+          "refusals": 3,
+          "scene": 13,
+          "scene_wilson95": [
+            0.1042,
+            0.2743
+          ],
+          "seconds": {
+            "maximum": 0.0567,
+            "median": 0.0253,
+            "p95": 0.033
+          },
+          "target": 13,
+          "target_wilson95": [
+            0.1042,
+            0.2743
+          ],
+          "wrong_scene": 59,
+          "wrong_target": 59
+        },
+        "R": {
+          "motion_pause": 0,
+          "reference_missing": 0,
+          "refusals": 6,
+          "scene": 12,
+          "scene_wilson95": [
+            0.094,
+            0.2592
+          ],
+          "seconds": {
+            "maximum": 0.0941,
+            "median": 0.0263,
+            "p95": 0.0868
+          },
+          "target": 12,
+          "target_wilson95": [
+            0.094,
+            0.2592
+          ],
+          "wrong_scene": 57,
+          "wrong_target": 57
+        },
+        "R0": {
+          "motion_pause": 0,
+          "reference_missing": 0,
+          "refusals": 6,
+          "scene": 10,
+          "scene_wilson95": [
+            0.0741,
+            0.2283
+          ],
+          "seconds": {
+            "maximum": 0.0842,
+            "median": 0.0204,
+            "p95": 0.0785
+          },
+          "target": 10,
+          "target_wilson95": [
+            0.0741,
+            0.2283
+          ],
+          "wrong_scene": 59,
+          "wrong_target": 59
+        },
+        "S": {
+          "motion_pause": 0,
+          "reference_missing": 0,
+          "refusals": 0,
+          "scene": 10,
+          "scene_wilson95": [
+            0.0741,
+            0.2283
+          ],
+          "seconds": {
+            "maximum": 0.0776,
+            "median": 0.0194,
+            "p95": 0.0308
+          },
+          "target": 10,
+          "target_wilson95": [
+            0.0741,
+            0.2283
+          ],
+          "wrong_scene": 65,
+          "wrong_target": 65
+        },
+        "T": {
+          "motion_pause": 75,
+          "reference_missing": 0,
+          "refusals": 75,
+          "scene": 0,
+          "scene_wilson95": [
+            0.0,
+            0.0487
+          ],
+          "seconds": {
+            "maximum": 0.0024,
+            "median": 0.0021,
+            "p95": 0.0023
+          },
+          "target": 0,
+          "target_wilson95": [
+            0.0,
+            0.0487
+          ],
+          "wrong_scene": 0,
+          "wrong_target": 0
+        },
+        "TV": {
+          "motion_pause": 75,
+          "reference_missing": 0,
+          "refusals": 75,
+          "scene": 0,
+          "scene_wilson95": [
+            0.0,
+            0.0487
+          ],
+          "seconds": {
+            "maximum": 0.0024,
+            "median": 0.0021,
+            "p95": 0.0023
+          },
+          "target": 0,
+          "target_wilson95": [
+            0.0,
+            0.0487
+          ],
+          "wrong_scene": 0,
+          "wrong_target": 0
+        },
+        "V": {
+          "motion_pause": 0,
+          "reference_missing": 0,
+          "refusals": 5,
+          "scene": 12,
+          "scene_wilson95": [
+            0.094,
+            0.2592
+          ],
+          "seconds": {
+            "maximum": 0.523,
+            "median": 0.05,
+            "p95": 0.1082
+          },
+          "target": 12,
+          "target_wilson95": [
+            0.094,
+            0.2592
+          ],
+          "wrong_scene": 58,
+          "wrong_target": 58
+        }
+      },
+      "n": 75,
+      "paired": {
+        "H->T": {
+          "scene": {
+            "delta_pp": -17.33,
+            "gains": 0,
+            "losses": 13,
+            "task_mix95_pp": [
+              -22.67,
+              -12.0
+            ]
+          },
+          "target": {
+            "delta_pp": -17.33,
+            "gains": 0,
+            "losses": 13,
+            "task_mix95_pp": [
+              -22.67,
+              -12.0
+            ]
+          }
+        },
+        "H->V": {
+          "scene": {
+            "delta_pp": -1.33,
+            "gains": 0,
+            "losses": 1,
+            "task_mix95_pp": [
+              -4.0,
+              0.0
+            ]
+          },
+          "target": {
+            "delta_pp": -1.33,
+            "gains": 0,
+            "losses": 1,
+            "task_mix95_pp": [
+              -4.0,
+              0.0
+            ]
+          }
+        },
+        "R->H": {
+          "scene": {
+            "delta_pp": 1.33,
+            "gains": 1,
+            "losses": 0,
+            "task_mix95_pp": [
+              0.0,
+              4.0
+            ]
+          },
+          "target": {
+            "delta_pp": 1.33,
+            "gains": 1,
+            "losses": 0,
+            "task_mix95_pp": [
+              0.0,
+              4.0
+            ]
+          }
+        },
+        "R0->R": {
+          "scene": {
+            "delta_pp": 2.67,
+            "gains": 2,
+            "losses": 0,
+            "task_mix95_pp": [
+              0.0,
+              6.67
+            ]
+          },
+          "target": {
+            "delta_pp": 2.67,
+            "gains": 2,
+            "losses": 0,
+            "task_mix95_pp": [
+              0.0,
+              6.67
+            ]
+          }
+        },
+        "S->H": {
+          "scene": {
+            "delta_pp": 4.0,
+            "gains": 3,
+            "losses": 0,
+            "task_mix95_pp": [
+              0.0,
+              10.67
+            ]
+          },
+          "target": {
+            "delta_pp": 4.0,
+            "gains": 3,
+            "losses": 0,
+            "task_mix95_pp": [
+              0.0,
+              10.67
+            ]
+          }
+        },
+        "T->TV": {
+          "scene": {
+            "delta_pp": 0.0,
+            "gains": 0,
+            "losses": 0,
+            "task_mix95_pp": [
+              0.0,
+              0.0
+            ]
+          },
+          "target": {
+            "delta_pp": 0.0,
+            "gains": 0,
+            "losses": 0,
+            "task_mix95_pp": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "T->V": {
+          "scene": {
+            "delta_pp": 16.0,
+            "gains": 12,
+            "losses": 0,
+            "task_mix95_pp": [
+              10.67,
+              21.33
+            ]
+          },
+          "target": {
+            "delta_pp": 16.0,
+            "gains": 12,
+            "losses": 0,
+            "task_mix95_pp": [
+              10.67,
+              21.33
+            ]
+          }
+        },
+        "V->TV": {
+          "scene": {
+            "delta_pp": -16.0,
+            "gains": 0,
+            "losses": 12,
+            "task_mix95_pp": [
+              -21.33,
+              -10.67
+            ]
+          },
+          "target": {
+            "delta_pp": -16.0,
+            "gains": 0,
+            "losses": 12,
+            "task_mix95_pp": [
+              -21.33,
+              -10.67
+            ]
+          }
+        }
+      }
+    },
+    "vibration": {
+      "methods": {
+        "H": {
+          "motion_pause": 0,
+          "reference_missing": 0,
+          "refusals": 3,
+          "scene": 66,
+          "scene_wilson95": [
+            0.7874,
+            0.9356
+          ],
+          "seconds": {
+            "maximum": 0.0924,
+            "median": 0.0259,
+            "p95": 0.0501
+          },
+          "target": 70,
+          "target_wilson95": [
+            0.8532,
+            0.9712
+          ],
+          "wrong_scene": 6,
+          "wrong_target": 2
+        },
+        "R": {
+          "motion_pause": 0,
+          "reference_missing": 0,
+          "refusals": 6,
+          "scene": 63,
+          "scene_wilson95": [
+            0.7408,
+            0.906
+          ],
+          "seconds": {
+            "maximum": 0.0903,
+            "median": 0.0251,
+            "p95": 0.0871
+          },
+          "target": 67,
+          "target_wilson95": [
+            0.8034,
+            0.945
+          ],
+          "wrong_scene": 6,
+          "wrong_target": 2
+        },
+        "R0": {
+          "motion_pause": 0,
+          "reference_missing": 0,
+          "refusals": 6,
+          "scene": 65,
+          "scene_wilson95": [
+            0.7717,
+            0.9259
+          ],
+          "seconds": {
+            "maximum": 0.0828,
+            "median": 0.0199,
+            "p95": 0.0289
+          },
+          "target": 69,
+          "target_wilson95": [
+            0.8363,
+            0.9628
+          ],
+          "wrong_scene": 4,
+          "wrong_target": 0
+        },
+        "S": {
+          "motion_pause": 0,
+          "reference_missing": 0,
+          "refusals": 0,
+          "scene": 69,
+          "scene_wilson95": [
+            0.8363,
+            0.9628
+          ],
+          "seconds": {
+            "maximum": 5.0446,
+            "median": 0.02,
+            "p95": 0.0855
+          },
+          "target": 71,
+          "target_wilson95": [
+            0.8707,
+            0.9791
+          ],
+          "wrong_scene": 6,
+          "wrong_target": 4
+        },
+        "T": {
+          "motion_pause": 4,
+          "reference_missing": 0,
+          "refusals": 4,
+          "scene": 67,
+          "scene_wilson95": [
+            0.8034,
+            0.945
+          ],
+          "seconds": {
+            "maximum": 0.117,
+            "median": 0.05,
+            "p95": 0.0649
+          },
+          "target": 69,
+          "target_wilson95": [
+            0.8363,
+            0.9628
+          ],
+          "wrong_scene": 4,
+          "wrong_target": 2
+        },
+        "TV": {
+          "motion_pause": 4,
+          "reference_missing": 0,
+          "refusals": 4,
+          "scene": 69,
+          "scene_wilson95": [
+            0.8363,
+            0.9628
+          ],
+          "seconds": {
+            "maximum": 0.1574,
+            "median": 0.0845,
+            "p95": 0.1432
+          },
+          "target": 69,
+          "target_wilson95": [
+            0.8363,
+            0.9628
+          ],
+          "wrong_scene": 2,
+          "wrong_target": 2
+        },
+        "V": {
+          "motion_pause": 0,
+          "reference_missing": 0,
+          "refusals": 2,
+          "scene": 71,
+          "scene_wilson95": [
+            0.8707,
+            0.9791
+          ],
+          "seconds": {
+            "maximum": 0.5085,
+            "median": 0.0528,
+            "p95": 0.1156
+          },
+          "target": 71,
+          "target_wilson95": [
+            0.8707,
+            0.9791
+          ],
+          "wrong_scene": 2,
+          "wrong_target": 2
+        }
+      },
+      "n": 75,
+      "paired": {
+        "H->T": {
+          "scene": {
+            "delta_pp": 1.33,
+            "gains": 3,
+            "losses": 2,
+            "task_mix95_pp": [
+              -6.67,
+              9.33
+            ]
+          },
+          "target": {
+            "delta_pp": -1.33,
+            "gains": 1,
+            "losses": 2,
+            "task_mix95_pp": [
+              -8.0,
+              4.0
+            ]
+          }
+        },
+        "H->V": {
+          "scene": {
+            "delta_pp": 6.67,
+            "gains": 5,
+            "losses": 0,
+            "task_mix95_pp": [
+              0.0,
+              14.67
+            ]
+          },
+          "target": {
+            "delta_pp": 1.33,
+            "gains": 1,
+            "losses": 0,
+            "task_mix95_pp": [
+              0.0,
+              4.0
+            ]
+          }
+        },
+        "R->H": {
+          "scene": {
+            "delta_pp": 4.0,
+            "gains": 3,
+            "losses": 0,
+            "task_mix95_pp": [
+              0.0,
+              12.0
+            ]
+          },
+          "target": {
+            "delta_pp": 4.0,
+            "gains": 3,
+            "losses": 0,
+            "task_mix95_pp": [
+              0.0,
+              12.0
+            ]
+          }
+        },
+        "R0->R": {
+          "scene": {
+            "delta_pp": -2.67,
+            "gains": 0,
+            "losses": 2,
+            "task_mix95_pp": [
+              -8.0,
+              0.0
+            ]
+          },
+          "target": {
+            "delta_pp": -2.67,
+            "gains": 0,
+            "losses": 2,
+            "task_mix95_pp": [
+              -8.0,
+              0.0
+            ]
+          }
+        },
+        "S->H": {
+          "scene": {
+            "delta_pp": -4.0,
+            "gains": 2,
+            "losses": 5,
+            "task_mix95_pp": [
+              -13.33,
+              5.33
+            ]
+          },
+          "target": {
+            "delta_pp": -1.33,
+            "gains": 2,
+            "losses": 3,
+            "task_mix95_pp": [
+              -9.33,
+              6.67
+            ]
+          }
+        },
+        "T->TV": {
+          "scene": {
+            "delta_pp": 2.67,
+            "gains": 2,
+            "losses": 0,
+            "task_mix95_pp": [
+              0.0,
+              8.0
+            ]
+          },
+          "target": {
+            "delta_pp": 0.0,
+            "gains": 0,
+            "losses": 0,
+            "task_mix95_pp": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "T->V": {
+          "scene": {
+            "delta_pp": 5.33,
+            "gains": 4,
+            "losses": 0,
+            "task_mix95_pp": [
+              0.0,
+              13.33
+            ]
+          },
+          "target": {
+            "delta_pp": 2.67,
+            "gains": 2,
+            "losses": 0,
+            "task_mix95_pp": [
+              0.0,
+              8.0
+            ]
+          }
+        },
+        "V->TV": {
+          "scene": {
+            "delta_pp": -2.67,
+            "gains": 0,
+            "losses": 2,
+            "task_mix95_pp": [
+              -8.0,
+              0.0
+            ]
+          },
+          "target": {
+            "delta_pp": -2.67,
+            "gains": 0,
+            "losses": 2,
+            "task_mix95_pp": [
+              -8.0,
+              0.0
+            ]
+          }
+        }
+      }
+    }
+  },
+  "rows_sha256": "7fd56bb00780aa11ba84f73c390244ea8df88d31c532aed20eb990ca1939b25c",
+  "spec": {
+    "methods": {
+      "H": [
+        "R"
+      ],
+      "T": [
+        "R",
+        "R2"
+      ],
+      "TV": [
+        "R",
+        "R2",
+        "L"
+      ],
+      "V": [
+        "R",
+        "L"
+      ]
+    },
+    "motion": {
+      "back_left": [
+        -0.2,
+        10.0,
+        4.71238898038469
+      ],
+      "reverse": [
+        -0.2,
+        -10.0,
+        0.0
+      ],
+      "right_turn": [
+        0.2,
+        -10.0,
+        1.5707963267948966
+      ],
+      "vibration": [
+        0.0,
+        0.0,
+        1.5707963267948966
+      ]
+    },
+    "package": "pair",
+    "profiles": [
+      "nominal",
+      "dusk",
+      "drift",
+      "moving",
+      "glare",
+      "glass",
+      "reverse",
+      "right_turn",
+      "back_left",
+      "vibration"
+    ]
+  },
+  "start": "2026-12-16T06:09:05.210118+00:00",
+  "threads": {
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1"
+  },
+  "wall_s": 619.547
+}

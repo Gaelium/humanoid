@@ -583,3 +583,16 @@ component studies.
   and separation under uninterrupted two-way dynamics. The
   [grouped search follow-up](cx/REACH02.md) isolates five more
   of the Fable planner’s refusals for paired checks.
+
+- `407abf0fc3fe34864f8f31c8af1ade8ecb6c9ad3` verified the
+  [full R2 comparison](cxcloth/results14.md) across four pressure
+  rules. Original-site pickup changed from failure on the archived
+  path to 6,120/6,120 paired carry exchanges with changed aim and
+  compression. All three extra numerical controls passed the same
+  request. The coarsest height differed by 2.346 mm and one pad
+  impulse changed by 15.4%. Verify at R8 and with measured cloth.
+  No change to Fable's planner. The [grid experiment](cxsense/step_protocol.md)
+  instruments its original executor. The native R prefix and grip
+  replay matched exactly in `cxsense.steps check`. The [camera](cxsense/pairs_protocol.md)
+  and [ray](cxsense/paircast_protocol.md) protocols fix a paired
+  comparison with reversed motion and an explicit GPU parity gate.

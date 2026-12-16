@@ -1,0 +1,582 @@
+{
+  "changed": 0,
+  "checkpoint": "0db3004dc9689f8f8f0aa4af2199df5ce8d044ee",
+  "completed": 28,
+  "completed_sha256": "c307ce4a66092a4a0c76efa13d491f06239432dc8cc00a219cd5941b7cb04ff5",
+  "costs": {
+    "B": {
+      "cpu": {
+        "max_s": 114.55921523700005,
+        "n": 14,
+        "p50_s": 11.651139888999994,
+        "p95_s": 99.62423949365001,
+        "total_worker_hours": 0.10817934480833333
+      },
+      "peak_process_kib": 111896,
+      "worker_wall": {
+        "max_s": 150.51752863099682,
+        "n": 14,
+        "p50_s": 12.40143333200831,
+        "p95_s": 121.2554604424018,
+        "total_worker_hours": 0.13187161431416625
+      }
+    },
+    "V": {
+      "cpu": {
+        "max_s": 65.10101968099997,
+        "n": 14,
+        "p50_s": 5.578965942499995,
+        "p95_s": 37.45900554424996,
+        "total_worker_hours": 0.04665290275861109
+      },
+      "peak_process_kib": 111896,
+      "worker_wall": {
+        "max_s": 78.25131470200722,
+        "n": 14,
+        "p50_s": 6.0561624855181435,
+        "p95_s": 48.174602390249476,
+        "total_worker_hours": 0.05520148156974756
+      }
+    }
+  },
+  "cpu": {
+    "base": 389.16004088200003,
+    "family_mix95": [
+      1.871849736459168,
+      3.2447461255804906
+    ],
+    "speedup": 2.321408943827343,
+    "variant": 167.639588844
+  },
+  "eligible": true,
+  "faster": 14,
+  "human_interventions": 0,
+  "manifest": {
+    "batch": "cxplan01",
+    "diagnostic": 18,
+    "fable": "9824e719022a6a34198d291a9e92998af14a4aaa",
+    "fable_subset": "ca4dc3fb79c4f66ba33afa1a969a90689f5bd2ac3f093628d7ceff5f8469ee48",
+    "gpu": false,
+    "jobs_sha256": "31148fd554032c70bd86231e38faedea401f24ff3da741cf3328c68d331db78c",
+    "mujoco": "3.3.7",
+    "n": 28,
+    "numpy": "2.2.6",
+    "processor": "x86_64",
+    "python": "3.10.12",
+    "revision": "e1ed2c0e1716de1c3fe29a9c1bcb7c9da544f81a",
+    "scipy": "1.15.3",
+    "source_sha256": "95d23f34279eb3a7c5abf714683c1372a2d82c431af96b365e5dc3adb8c0a7d4",
+    "split": "development"
+  },
+  "median_complete_cpu_delta_s": -0.03373594800000035,
+  "n": 14,
+  "observations_sha256": {
+    "fable/evidence/fxdev06.csv": "4b2bdddfe0c5b687245fb228bc96fef176dd3f3d9f65bdb2308f5e30fc3f056c"
+  },
+  "pairs": [
+    {
+      "B": {
+        "calls": 213,
+        "checks": 213,
+        "cpu": 0.346416626,
+        "duration": 17.15,
+        "effort": 9.0,
+        "planned": true,
+        "program": "0b64e1badae47a3524aad4620680ea89f760d168462e9ffaf04d2ccddc9b16ed",
+        "screen": 0.012,
+        "wall": 0.3475057010073215
+      },
+      "V": {
+        "calls": 213,
+        "checks": 148,
+        "cpu": 0.287688432,
+        "duration": 17.15,
+        "effort": 9.0,
+        "planned": true,
+        "program": "0b64e1badae47a3524aad4620680ea89f760d168462e9ffaf04d2ccddc9b16ed",
+        "screen": 0.012,
+        "wall": 0.28866371800540946
+      },
+      "cache": {
+        "line_misses": 5,
+        "point_hits": 65,
+        "point_misses": 147
+      },
+      "changed": [],
+      "historical": "complete",
+      "room": "92ffaf78314ae8e4108d15bc1bbcd595e26cf00bb94ce80abc0f1019aadf6d10",
+      "seed": 12420000,
+      "task": "cup"
+    },
+    {
+      "B": {
+        "calls": 197,
+        "checks": 197,
+        "cpu": 0.32726398399999995,
+        "duration": 17.01,
+        "effort": 9.0,
+        "planned": true,
+        "program": "1c71ea707a4989750e054a3a0b8b6dd4825e7aff37ab236a1eec9abd31d1b74a",
+        "screen": 0.012,
+        "wall": 0.32844826602377
+      },
+      "V": {
+        "calls": 197,
+        "checks": 140,
+        "cpu": 0.31037482099999997,
+        "duration": 17.01,
+        "effort": 9.0,
+        "planned": true,
+        "program": "1c71ea707a4989750e054a3a0b8b6dd4825e7aff37ab236a1eec9abd31d1b74a",
+        "screen": 0.012,
+        "wall": 0.3115439479879569
+      },
+      "cache": {
+        "line_misses": 5,
+        "point_hits": 57,
+        "point_misses": 139
+      },
+      "changed": [],
+      "historical": "complete",
+      "room": "dabce5a9b4394250105a815b2e4ac20ebf6360655a48e158dd58bf52ecf65552",
+      "seed": 12420004,
+      "task": "mug"
+    },
+    {
+      "B": {
+        "calls": 28439,
+        "checks": 28439,
+        "cpu": 11.138840968999999,
+        "duration": 25.58,
+        "effort": 9.0,
+        "planned": true,
+        "program": "c6e4109260c8645c50f0966bb71d35e0a9e10d05b164efd2fe073b599c6f292a",
+        "screen": 0.012,
+        "wall": 11.279733739997027
+      },
+      "V": {
+        "calls": 28439,
+        "checks": 9912,
+        "cpu": 4.891946457000001,
+        "duration": 25.58,
+        "effort": 9.0,
+        "planned": true,
+        "program": "c6e4109260c8645c50f0966bb71d35e0a9e10d05b164efd2fe073b599c6f292a",
+        "screen": 0.012,
+        "wall": 5.418564936990151
+      },
+      "cache": {
+        "line_misses": 11,
+        "point_hits": 18527,
+        "point_misses": 9887
+      },
+      "changed": [],
+      "historical": "complete",
+      "room": "6e79c3bd054466277ebdeb1fa136f804fb4b9739be0c3bedfb2fc6176957389d",
+      "seed": 12420036,
+      "task": "shelf"
+    },
+    {
+      "B": {
+        "calls": 330,
+        "checks": 330,
+        "cpu": 0.4568544370000005,
+        "duration": 18.92,
+        "effort": 9.0,
+        "planned": true,
+        "program": "150cfbb143993ad89e47a30a090f51f5a54bb7c90a32e00d1cca0a58067d6e2e",
+        "screen": 0.012,
+        "wall": 0.4587606829882134
+      },
+      "V": {
+        "calls": 330,
+        "checks": 198,
+        "cpu": 0.36545569200000116,
+        "duration": 18.92,
+        "effort": 9.0,
+        "planned": true,
+        "program": "150cfbb143993ad89e47a30a090f51f5a54bb7c90a32e00d1cca0a58067d6e2e",
+        "screen": 0.012,
+        "wall": 0.36690813102177344
+      },
+      "cache": {
+        "line_misses": 5,
+        "point_hits": 132,
+        "point_misses": 197
+      },
+      "changed": [],
+      "historical": "complete",
+      "room": "71deef7592e136bc6805b7aaab4dea76aa047809300a129a8384b515bd25ec0a",
+      "seed": 12420048,
+      "task": "sink"
+    },
+    {
+      "B": {
+        "calls": 254,
+        "checks": 254,
+        "cpu": 0.40090017099999997,
+        "duration": 18.07,
+        "effort": 9.0,
+        "planned": true,
+        "program": "f46e3d1c48c4bf0515cfa89a67591d2065458fafe7820dc6c9506d35c1e31468",
+        "screen": 0.012,
+        "wall": 0.40241901800618507
+      },
+      "V": {
+        "calls": 254,
+        "checks": 193,
+        "cpu": 0.3671642229999996,
+        "duration": 18.07,
+        "effort": 9.0,
+        "planned": true,
+        "program": "f46e3d1c48c4bf0515cfa89a67591d2065458fafe7820dc6c9506d35c1e31468",
+        "screen": 0.012,
+        "wall": 0.4196053560008295
+      },
+      "cache": {
+        "line_misses": 5,
+        "point_hits": 61,
+        "point_misses": 192
+      },
+      "changed": [],
+      "historical": "complete",
+      "room": "0e930dbadda4fef46837fcbcefb794b382e16437dcd67a3a7454f010a7840731",
+      "seed": 12420052,
+      "task": "rack"
+    },
+    {
+      "B": {
+        "calls": 189,
+        "checks": 189,
+        "cpu": 0.2705577180000027,
+        "duration": 17.14,
+        "effort": 5.0,
+        "planned": true,
+        "program": "a61dffe4fe4757ad6d3ffe8248598626ded10fe20b503b8b520d507b454d7e41",
+        "screen": 0.012,
+        "wall": 0.2714908329944592
+      },
+      "V": {
+        "calls": 189,
+        "checks": 136,
+        "cpu": 0.2437059640000001,
+        "duration": 17.14,
+        "effort": 5.0,
+        "planned": true,
+        "program": "a61dffe4fe4757ad6d3ffe8248598626ded10fe20b503b8b520d507b454d7e41",
+        "screen": 0.012,
+        "wall": 0.2444734150194563
+      },
+      "cache": {
+        "line_misses": 5,
+        "point_hits": 53,
+        "point_misses": 135
+      },
+      "changed": [],
+      "historical": "complete",
+      "room": "0fd533adb4fe25544792665b4c340d209d3f1cfd80df964a9d499ae65ef2cc60",
+      "seed": 12420020,
+      "task": "block"
+    },
+    {
+      "B": {
+        "calls": 185,
+        "checks": 185,
+        "cpu": 0.2717378910000008,
+        "duration": 17.78,
+        "effort": 5.0,
+        "planned": true,
+        "program": "21ad868cff8f7fec6b43975f4a8918ea4db7521957cfc2002c2ecb4e00216493",
+        "screen": 0.012,
+        "wall": 0.3237476020003669
+      },
+      "V": {
+        "calls": 185,
+        "checks": 134,
+        "cpu": 0.24107528600000094,
+        "duration": 17.78,
+        "effort": 5.0,
+        "planned": true,
+        "program": "21ad868cff8f7fec6b43975f4a8918ea4db7521957cfc2002c2ecb4e00216493",
+        "screen": 0.012,
+        "wall": 0.6989068220136687
+      },
+      "cache": {
+        "line_misses": 5,
+        "point_hits": 51,
+        "point_misses": 133
+      },
+      "changed": [],
+      "historical": "complete",
+      "room": "b1e7fbb60bf54d61c80ca444b3bcf1b5b47c4421541a7045b953f1aaf7a604b2",
+      "seed": 12420016,
+      "task": "spoon"
+    },
+    {
+      "B": {
+        "calls": 14177,
+        "checks": 14177,
+        "cpu": 31.193763003,
+        "duration": null,
+        "effort": null,
+        "planned": false,
+        "program": null,
+        "screen": null,
+        "wall": 44.99174144299468
+      },
+      "V": {
+        "calls": 14177,
+        "checks": 4431,
+        "cpu": 13.820709095000005,
+        "duration": null,
+        "effort": null,
+        "planned": false,
+        "program": null,
+        "screen": null,
+        "wall": 14.836890509992372
+      },
+      "cache": {
+        "checks_reused_in_lines": 729,
+        "line_hits": 98,
+        "line_misses": 30,
+        "point_hits": 9017,
+        "point_misses": 4389
+      },
+      "changed": [],
+      "historical": "path",
+      "room": "5060611f20566978a835f505c81aef97fc52a992d0f4d2ef77199340202ee6b9",
+      "seed": 12420055,
+      "task": "rack"
+    },
+    {
+      "B": {
+        "calls": 63633,
+        "checks": 63633,
+        "cpu": 57.35072878,
+        "duration": null,
+        "effort": null,
+        "planned": false,
+        "program": null,
+        "screen": null,
+        "wall": 71.13605846601422
+      },
+      "V": {
+        "calls": 63633,
+        "checks": 28158,
+        "cpu": 22.560587293999987,
+        "duration": null,
+        "effort": null,
+        "planned": false,
+        "program": null,
+        "screen": null,
+        "wall": 31.965177459002007
+      },
+      "cache": {
+        "checks_reused_in_lines": 31269,
+        "line_hits": 2836,
+        "line_misses": 1681,
+        "offset_hits": 2078,
+        "point_hits": 4206,
+        "point_misses": 28136
+      },
+      "changed": [],
+      "historical": "path",
+      "room": "03db604d1af1f83e25c5742881a6fbd44ae68af7ad88347b006f7782a23a6481",
+      "seed": 12420022,
+      "task": "block"
+    },
+    {
+      "B": {
+        "calls": 67434,
+        "checks": 67434,
+        "cpu": 91.560765298,
+        "duration": null,
+        "effort": null,
+        "planned": false,
+        "program": null,
+        "screen": null,
+        "wall": 105.47734517100616
+      },
+      "V": {
+        "calls": 67434,
+        "checks": 19290,
+        "cpu": 20.805882138999998,
+        "duration": null,
+        "effort": null,
+        "planned": false,
+        "program": null,
+        "screen": null,
+        "wall": 21.893389586999547
+      },
+      "cache": {
+        "checks_reused_in_lines": 43244,
+        "line_hits": 16767,
+        "line_misses": 2310,
+        "offset_hits": 1873,
+        "point_hits": 4900,
+        "point_misses": 19242
+      },
+      "changed": [],
+      "historical": "path",
+      "room": "7f471eb02708bf6d246408372716d83f97c072fbdda5eb489691b92e5c600d79",
+      "seed": 12420102,
+      "task": "cup"
+    },
+    {
+      "B": {
+        "calls": 14576,
+        "checks": 14576,
+        "cpu": 21.009670909000008,
+        "duration": null,
+        "effort": null,
+        "planned": false,
+        "program": null,
+        "screen": null,
+        "wall": 22.902041199995438
+      },
+      "V": {
+        "calls": 14576,
+        "checks": 3773,
+        "cpu": 10.574084217999996,
+        "duration": null,
+        "effort": null,
+        "planned": false,
+        "program": null,
+        "screen": null,
+        "wall": 11.622590475977631
+      },
+      "cache": {
+        "point_hits": 10803,
+        "point_misses": 3737
+      },
+      "changed": [],
+      "historical": "path",
+      "room": "613952b116218b772b7359525c9d7bf96bb45755cd2c70786b773889b3b22f9d",
+      "seed": 12420038,
+      "task": "shelf"
+    },
+    {
+      "B": {
+        "calls": 22802,
+        "checks": 22802,
+        "cpu": 48.16013366499999,
+        "duration": null,
+        "effort": null,
+        "planned": false,
+        "program": null,
+        "screen": null,
+        "wall": 52.54121581601794
+      },
+      "V": {
+        "calls": 22802,
+        "checks": 11862,
+        "cpu": 21.852335187999984,
+        "duration": null,
+        "effort": null,
+        "planned": false,
+        "program": null,
+        "screen": null,
+        "wall": 25.449527071003104
+      },
+      "cache": {
+        "checks_reused_in_lines": 5462,
+        "line_hits": 2114,
+        "line_misses": 1731,
+        "point_hits": 5478,
+        "point_misses": 11814
+      },
+      "changed": [],
+      "historical": "path",
+      "room": "1c515f7b140d04b3ae1e7e4473d34320018dc27a25b45f6d43f5b434745c8d5a",
+      "seed": 12420051,
+      "task": "sink"
+    },
+    {
+      "B": {
+        "calls": 14069,
+        "checks": 14069,
+        "cpu": 12.132613513000024,
+        "duration": null,
+        "effort": null,
+        "planned": false,
+        "program": null,
+        "screen": null,
+        "wall": 13.49223296000855
+      },
+      "V": {
+        "calls": 14069,
+        "checks": 8655,
+        "cpu": 6.236804473999996,
+        "duration": null,
+        "effort": null,
+        "planned": false,
+        "program": null,
+        "screen": null,
+        "wall": 6.6643311489897314
+      },
+      "cache": {
+        "checks_reused_in_lines": 2736,
+        "line_hits": 222,
+        "line_misses": 420,
+        "offset_hits": 1381,
+        "point_hits": 2678,
+        "point_misses": 8638
+      },
+      "changed": [],
+      "historical": "path",
+      "room": "792d7c1aaa35ad901da6acf7e2ba8e3a2e59db86fb2f91cadc0fb5cd6cf455c2",
+      "seed": 12420219,
+      "task": "spoon"
+    },
+    {
+      "B": {
+        "calls": 92636,
+        "checks": 92636,
+        "cpu": 114.53979391799999,
+        "duration": null,
+        "effort": null,
+        "planned": false,
+        "program": null,
+        "screen": null,
+        "wall": 150.49807594000595
+      },
+      "V": {
+        "calls": 92636,
+        "checks": 55708,
+        "cpu": 65.08177556100003,
+        "duration": null,
+        "effort": null,
+        "planned": false,
+        "program": null,
+        "screen": null,
+        "wall": 78.2318912470073
+      },
+      "cache": {
+        "checks_reused_in_lines": 30183,
+        "line_hits": 2165,
+        "line_misses": 2911,
+        "point_hits": 6745,
+        "point_misses": 55106
+      },
+      "changed": [],
+      "historical": "path",
+      "room": "ac15d542cd576618e56b76ac16f615b4760bcad6a327d9c6dd2c016e1e38f142",
+      "seed": 12420006,
+      "task": "mug"
+    }
+  ],
+  "panel": "full",
+  "starts": 28,
+  "wall": {
+    "base": 474.4508168390603,
+    "family_mix95": [
+      1.975201921586779,
+      3.3625590254360045
+    ],
+    "speedup": 2.391234944066362,
+    "variant": 198.41246382601094
+  },
+  "workers": [
+    1
+  ]
+}

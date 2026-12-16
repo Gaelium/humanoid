@@ -1,0 +1,435 @@
+{
+  "advance": false,
+  "comparison": {
+    "B": {
+      "cpu": {
+        "base": 287.402977303,
+        "family_mix95": [
+          1.8215514985764942,
+          3.803772436256401
+        ],
+        "slower": [],
+        "speedup": 2.390246908089721,
+        "variant": 120.239869919
+      },
+      "wall": {
+        "base": 344.91091108703404,
+        "family_mix95": [
+          1.596630258146564,
+          3.809737966542019
+        ],
+        "slower": [],
+        "speedup": 2.1050814947180525,
+        "variant": 163.8468211099971
+      }
+    },
+    "V": {
+      "cpu": {
+        "base": 124.55088158000001,
+        "family_mix95": [
+          1.0058386274612197,
+          1.1195054877077224
+        ],
+        "slower": [],
+        "speedup": 1.035853429182052,
+        "variant": 120.239869919
+      },
+      "wall": {
+        "base": 143.8617295299773,
+        "family_mix95": [
+          0.7768953830059914,
+          1.0574638760563064
+        ],
+        "slower": [
+          12420102,
+          12420051,
+          12420006
+        ],
+        "speedup": 0.8780257593975351,
+        "variant": 163.8468211099971
+      }
+    }
+  },
+  "manifest": {
+    "batch": "cxreach02",
+    "cases": {
+      "12420006": {
+        "block": "homesone",
+        "cell": "room",
+        "cohort": "unseen1",
+        "compact": true,
+        "design": "outboard155",
+        "index": 6,
+        "low_return": true,
+        "model": "home_transfer",
+        "repark": true,
+        "routes": true,
+        "seed": 12420006,
+        "short_end": "ab",
+        "summary": true,
+        "swing": true,
+        "task": "mug"
+      },
+      "12420038": {
+        "block": "homesone",
+        "carrier": true,
+        "cell": "room",
+        "clearance": true,
+        "cohort": "unseen1",
+        "compact": true,
+        "design": "outboard155",
+        "index": 38,
+        "low_return": true,
+        "model": "home_transfer",
+        "repark": true,
+        "routes": true,
+        "seed": 12420038,
+        "short_end": "ab",
+        "summary": true,
+        "swing": true,
+        "task": "shelf"
+      },
+      "12420051": {
+        "block": "homesone",
+        "cell": "both",
+        "cohort": "unseen1",
+        "compact": true,
+        "design": "outboard155",
+        "index": 51,
+        "low_return": true,
+        "model": "home_transfer",
+        "repark": true,
+        "routes": true,
+        "seed": 12420051,
+        "short_end": "ab",
+        "summary": true,
+        "swing": true,
+        "task": "sink"
+      },
+      "12420102": {
+        "block": "homesone",
+        "cell": "room",
+        "cohort": "unseen1",
+        "compact": true,
+        "design": "outboard155",
+        "index": 62,
+        "low_return": true,
+        "model": "home_transfer",
+        "repark": true,
+        "routes": true,
+        "seed": 12420102,
+        "short_end": "ab",
+        "summary": true,
+        "swing": true,
+        "task": "cup"
+      },
+      "12420219": {
+        "align": true,
+        "block": "homesone",
+        "cell": "both",
+        "cohort": "unseen1",
+        "compact": true,
+        "design": "outboard155",
+        "index": 139,
+        "load_audit": true,
+        "low_return": true,
+        "model": "home_transfer",
+        "repark": true,
+        "routes": true,
+        "seed": 12420219,
+        "short_end": "ab",
+        "summary": true,
+        "swing": true,
+        "task": "spoon"
+      }
+    },
+    "controls": "c307ce4a66092a4a0c76efa13d491f06239432dc8cc00a219cd5941b7cb04ff5",
+    "fable": "9824e719022a6a34198d291a9e92998af14a4aaa",
+    "files": {
+      "cx/REACH.md": "f5a170d738b923210d9edda027821837fc35334dbff59a13fa08c79c03ac181a",
+      "cx/REACH02.md": "0b2531439b0d5e69d8c3d93cab290fc256d82d3915a99fa0aa04ea1472f0838a",
+      "cx/evaluate.py": "137ab218b6425e029813c878aa4c244beafef5bf565d95571791e61cde9f773b",
+      "cx/frozen.py": "0879174e2c87300299a87079ba98284266e7a3e477898a5b95c41b971650c351",
+      "cx/ik_panel.py": "dbcb785222157baa4be60ae2081d4eba32222b790fbb4ab16096832040c56275",
+      "cx/ik_warp.py": "655560d0e7323886d19419d156745103b06a164ba0d15d332a66d3a9a297f268",
+      "cx/launch.py": "d0a9aa91e7d28fc71d5f6550616c35379fb4ab151e5cd099e8536c9ee85586cd",
+      "cx/motion.py": "4d398d33039daf3517dd1beb344bca3849795796cf4ae3c6875889e250c2e594",
+      "cx/panel.py": "e791dc538f9ff705b4193bce5828f8d84feb1d6141e5babc88d15cd801e509b0",
+      "cx/plan_bench.py": "e0d1aacf79ae0c84860060fc070c39a994e240ba73b77c679bbaac40e3aeefe9",
+      "cx/reach.py": "38babff740e33e6de13c9c1603a457cf9465e5ccc5b23e1ce7fb406d67e5cbc2",
+      "cx/reach_bench.py": "72f5e69c2ff4260a250cf7efdd3c699a737c32a1fcdffc613296cc36c6477bd2",
+      "cx/reach_follow.py": "92f4ec7a1b1f567c3a6c47cef4d7c79ee15d22dd5dc1cd5c0012eb7782321dfd",
+      "cx/reach_launch.py": "d6c9fb15f3af9df8ebb33f66f6ec46b91e9d3ad263e6155ab98a70ff5a757a43",
+      "cx/reach_pipe.py": "006e40c27ccf4da13586f5745627aee53ac77b42ac187eb48d2c7e79793a595c",
+      "cx/reach_report.py": "b69359f5e22ea262706a151d3de9d2e10a3ca5208ae5cbfefb2c0f29a667bfc9",
+      "cx/reference.py": "c8448a7e41255613f052b1b00694d31b6443a05dd612cf46bb8cf12dad5426e5",
+      "cx/studies.py": "129c1a23649084e86f4ea295d56e9a9195b5b5b9eab250e2c6a1e28a746a79a9",
+      "cx/worker.py": "8354ead2a97f741cf28196abad9258c05a6e3b62242a402ae990a687b54be5f4",
+      "cxsense/loads.py": "26641b640054885a841531c7efc29d70b9b074786597f789c7bd661c20c68013",
+      "cxsense/tape.py": "531b95494bea0f7561ab3596ef2c88e44ad1f023b84b8209c2b664df33d0be31"
+    },
+    "manifest": "e1ed2c0e1716de1c3fe29a9c1bcb7c9da544f81a",
+    "mujoco": "3.3.7",
+    "numpy": "2.2.6",
+    "order": [
+      12420102,
+      12420038,
+      12420051,
+      12420219,
+      12420006
+    ],
+    "prior_sha256": "83b5ac9207c2f95fcdcbe36a65ab8a23087401ca5e9f7fd615b6c30635730096",
+    "python": "3.10.12",
+    "subset": "ca4dc3fb79c4f66ba33afa1a969a90689f5bd2ac3f093628d7ceff5f8469ee48"
+  },
+  "matched": 5,
+  "over_120_s": [],
+  "rows": [
+    {
+      "B": {
+        "calls": 67434,
+        "checks": 67434,
+        "cpu": 91.560765298,
+        "planned": false,
+        "program": null,
+        "wall": 105.47734517100616
+      },
+      "N": {
+        "calls": 67434,
+        "checks": 19290,
+        "cpu": 20.714215358,
+        "planned": false,
+        "program": null,
+        "wall": 23.028276805998757
+      },
+      "V": {
+        "calls": 67434,
+        "checks": 19290,
+        "cpu": 20.805882138999998,
+        "planned": false,
+        "program": null,
+        "wall": 21.893389586999547
+      },
+      "audit": {
+        "changed": 0,
+        "max_error": 0.0,
+        "packets": 0,
+        "skip_changed": 0,
+        "unsafe_skip": 0
+      },
+      "peak_kib": 157392,
+      "revision": "407abf0fc3fe34864f8f31c8af1ade8ecb6c9ad3",
+      "screening": {
+        "batches": 45,
+        "kernel_ms": 0.0,
+        "predictions": 17276,
+        "requested": 17280,
+        "screened": 17276,
+        "service_cpu_s": 0.0,
+        "skipped": 7160,
+        "wall_s": 0.04011734283994883
+      },
+      "seed": 12420102,
+      "sha256": "add964cd5f628f9e4c539d7a10cb7f67d1c2e6bbf9a7d93eb46b440cd641d4ac",
+      "task": "cup",
+      "tried": 17280
+    },
+    {
+      "B": {
+        "calls": 14576,
+        "checks": 14576,
+        "cpu": 21.009670909000008,
+        "planned": false,
+        "program": null,
+        "wall": 22.902041199995438
+      },
+      "N": {
+        "calls": 14576,
+        "checks": 3773,
+        "cpu": 8.907957600000003,
+        "planned": false,
+        "program": null,
+        "wall": 9.85136355998111
+      },
+      "V": {
+        "calls": 14576,
+        "checks": 3773,
+        "cpu": 10.574084217999996,
+        "planned": false,
+        "program": null,
+        "wall": 11.622590475977631
+      },
+      "audit": {
+        "changed": 0,
+        "max_error": 0.0,
+        "packets": 0,
+        "skip_changed": 0,
+        "unsafe_skip": 0
+      },
+      "peak_kib": 158416,
+      "revision": "407abf0fc3fe34864f8f31c8af1ade8ecb6c9ad3",
+      "screening": {
+        "batches": 95,
+        "kernel_ms": 0.0,
+        "predictions": 39596,
+        "requested": 39600,
+        "screened": 39596,
+        "service_cpu_s": 0.0,
+        "skipped": 23380,
+        "wall_s": 0.08492619794560596
+      },
+      "seed": 12420038,
+      "sha256": "b2403b8b17959a4fef43f1d14545b361503b749390c78807e5e3546af452f747",
+      "task": "shelf",
+      "tried": 39600
+    },
+    {
+      "B": {
+        "calls": 22802,
+        "checks": 22802,
+        "cpu": 48.16013366499999,
+        "planned": false,
+        "program": null,
+        "wall": 52.54121581601794
+      },
+      "N": {
+        "calls": 22802,
+        "checks": 11862,
+        "cpu": 19.763762154,
+        "planned": false,
+        "program": null,
+        "wall": 36.163944454019656
+      },
+      "V": {
+        "calls": 22802,
+        "checks": 11862,
+        "cpu": 21.852335187999984,
+        "planned": false,
+        "program": null,
+        "wall": 25.449527071003104
+      },
+      "audit": {
+        "changed": 0,
+        "max_error": 0.0,
+        "packets": 0,
+        "skip_changed": 0,
+        "unsafe_skip": 0
+      },
+      "peak_kib": 158416,
+      "revision": "407abf0fc3fe34864f8f31c8af1ade8ecb6c9ad3",
+      "screening": {
+        "batches": 100,
+        "kernel_ms": 0.0,
+        "predictions": 42716,
+        "requested": 42720,
+        "screened": 42716,
+        "service_cpu_s": 0.0,
+        "skipped": 27559,
+        "wall_s": 5.114746610983275
+      },
+      "seed": 12420051,
+      "sha256": "5e1ef64384e7424d3b2556a96c5e596a3415f4c1a3a6ccf20c70fb2a3647521c",
+      "task": "sink",
+      "tried": 42720
+    },
+    {
+      "B": {
+        "calls": 14069,
+        "checks": 14069,
+        "cpu": 12.132613513000024,
+        "planned": false,
+        "program": null,
+        "wall": 13.49223296000855
+      },
+      "N": {
+        "calls": 14069,
+        "checks": 8655,
+        "cpu": 6.1574937759999955,
+        "planned": false,
+        "program": null,
+        "wall": 6.279524104000302
+      },
+      "V": {
+        "calls": 14069,
+        "checks": 8655,
+        "cpu": 6.236804473999996,
+        "planned": false,
+        "program": null,
+        "wall": 6.6643311489897314
+      },
+      "audit": {
+        "changed": 0,
+        "max_error": 0.0,
+        "packets": 0,
+        "skip_changed": 0,
+        "unsafe_skip": 0
+      },
+      "peak_kib": 158416,
+      "revision": "407abf0fc3fe34864f8f31c8af1ade8ecb6c9ad3",
+      "screening": {
+        "batches": 70,
+        "kernel_ms": 0.0,
+        "predictions": 2516,
+        "requested": 2520,
+        "screened": 2516,
+        "service_cpu_s": 0.0,
+        "skipped": 1019,
+        "wall_s": 0.025209248036844656
+      },
+      "seed": 12420219,
+      "sha256": "1d123bed407aee55f1a6d57680a4c294864caf2cbee35cce269b6333f6d951f0",
+      "task": "spoon",
+      "tried": 2520
+    },
+    {
+      "B": {
+        "calls": 92636,
+        "checks": 92636,
+        "cpu": 114.53979391799999,
+        "planned": false,
+        "program": null,
+        "wall": 150.49807594000595
+      },
+      "N": {
+        "calls": 92636,
+        "checks": 55708,
+        "cpu": 64.696441031,
+        "planned": false,
+        "program": null,
+        "wall": 88.52371218599728
+      },
+      "V": {
+        "calls": 92636,
+        "checks": 55708,
+        "cpu": 65.08177556100003,
+        "planned": false,
+        "program": null,
+        "wall": 78.2318912470073
+      },
+      "audit": {
+        "changed": 0,
+        "max_error": 0.0,
+        "packets": 0,
+        "skip_changed": 0,
+        "unsafe_skip": 0
+      },
+      "peak_kib": 158672,
+      "revision": "407abf0fc3fe34864f8f31c8af1ade8ecb6c9ad3",
+      "screening": {
+        "batches": 4,
+        "kernel_ms": 0.0,
+        "predictions": 1852,
+        "requested": 1536,
+        "screened": 1532,
+        "service_cpu_s": 0.0,
+        "skipped": 193,
+        "wall_s": 0.004121608013520017
+      },
+      "seed": 12420006,
+      "sha256": "5bf25cec7287c1a5a2439ea60a55a7a3d63dcdcdd988dd680ca781bee0e0b7a2",
+      "task": "mug",
+      "tried": 1536
+    }
+  ],
+  "starts": 5
+}
