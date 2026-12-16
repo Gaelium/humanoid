@@ -95,3 +95,10 @@ cost baseline. Keep the $6,022.24 dry case for sensitivity. Reconcile
 overlaps, delivery, sourcing and fabrication under the
 [latest amendment](Household_Robot_Codex.md). Keep spares, reusable
 tools and development out of installed costs.
+
+The [guide-pair calculation](hardware/cx_cost/tandem.md) defers a
+second bearing block. It requires a tightly matched assembly and
+does not clear the full load screen under ordinary tolerance assumptions.
+Do not book it in a baseline. The [next mug trial](cxsense/transfer_protocol.md)
+fixes four missed-detection cases and four regression controls before
+reviewing the follow-up optical results.

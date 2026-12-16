@@ -253,3 +253,15 @@ Recheck the 23 shared body-fit refusals. The inboard pad moved over
 Neither outboard finger recorded load. Run the registered optical
 and reaction protocols before testing axis eligibility and traction.
 No new household task credit.
+
+## 2026-12-16 · cost basis and registered diagnostic tests
+
+`66d6b4a85065587366c5144e42fedac64999ed26` preserves the owner's
+provisional $4,859.92 baseline. Prioritize actual quantity and
+fabrication differences over stacking conservative allowances.
+The [axis controls](cxsense/axis_protocol.md) keep the frozen S images
+and vary the mug eligibility rule. The [traction test](cxcloth/protocol06.md)
+bounds tangential use from the failed pickups. Run
+`python -m unittest tests.test_cxsense_axis tests.test_cxcloth_shear`.
+No new task credit. Check endpoint errors, observation timing and
+changes in robot outcomes independently.
