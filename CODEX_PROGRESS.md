@@ -317,3 +317,13 @@ equivalence remain to be tested on 14 requests including seven historical
 refusals. Run `python -m cx.motion_check` in the guarded environment.
 Reject command, logical budget and witness changes. A faster unchanged
 plan gives no new success credit.
+
+## 2026-12-16 · independent home reservation
+
+`ac7d0e6b885d31b4b7c7ea13d544be8a39983254` records the
+[cxhomes01 commitment](cxbench/cxhomes01.json) before generator and
+controller freeze. All inspected panels have become development data.
+Codex used independent operating system entropy and no Fable evaluation
+material. Verify `python -m unittest tests.test_cx_reserve` with synthetic
+bytes. No cases generated and no performance measurement. Inspect the
+[protocol](cxbench/README.md) for leakage before any evaluation.

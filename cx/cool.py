@@ -17,8 +17,9 @@ from uuid import uuid4
 from . import thermal
 
 MODULES = ("cx.launch", "cx.replay", "cx.motion_check", "cxcloth.reaction", "cxcloth.shear",
-           "cxcloth.site_replay", "cx.comparison", "cx.evaluate",
-           "cxsense.ablate", "cxsense.angles", "cxsense.plate", "cxsense.axis", "cxsense.transfer", "cx.check_films", "scripts.verify", "unittest",
+           "cxcloth.site_replay", "cxcloth.strip_study", "cx.comparison", "cx.evaluate",
+           "cxsense.ablate", "cxsense.angles", "cxsense.plate", "cxsense.axis", "cxsense.transfer",
+           "cxsense.plate_panel", "cx.check_films", "scripts.verify", "unittest",
            "hardware.cx_cost.tandem", "hardware.cx_cost.tandem_web", "hardware.cx_cost.tandem_elastic")
 START, WARM, STOP, ABORT = 65., 70., 76., 94.
 INTERVAL = .05
