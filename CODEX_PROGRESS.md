@@ -715,3 +715,12 @@ component studies.
   No physics or Fable source changed. Re-test load timing on
   an independent observation window. Do not infer a success
   or cooling gain from a retrospective scheduling decision.
+
+- `a88705e37eeef3bd4667a27141875c788849b0a8` added background
+  checks. The [completed digital study](cxsense/cxwheel04.md)
+  retains all original Fable dynamics and Codex observation
+  controls. Detecting rapid loss of speed with the held drive
+  word gave two timely alerts and 0/18 false alerts. The 200 Hz
+  static proxy had two early and 18 false. No action credit
+  changes. Independently verify the 10 ms residual remote lead
+  on the bin using a delayed physical intervention in simulation.

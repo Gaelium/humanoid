@@ -302,3 +302,10 @@ sessions alone. Use host readiness, current throttle counters and
 the saved log before any continuation. The alarm study reached
 six complete records at the core 20 stop. Use the original
 identity, populated journal and an explicit `resume` only.
+
+[The full digital study](cxsense/cxwheel04.md) passed its
+development timing gate and finished at `a88705e`. Do not
+resume cxwheel04. The 10 ms nominal lead at the bin only
+qualifies a [simulated hold comparison](cxsense/response_protocol.md).
+The first transient contact came 425 ms before that alarm.
+Keep any stopped action at zero task credit.

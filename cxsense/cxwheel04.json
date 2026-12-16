@@ -1,0 +1,1360 @@
+{
+  "batch": "cxwheel04",
+  "cpu_s": 463.48303,
+  "elapsed_s": 4008.0272800000002,
+  "files_sha256": "71ae33484c5b891ff5116ad1405ebce5aaf4c89991de7568f87324c69b3a7ead",
+  "max_rss_kib": 250296,
+  "prior": {
+    "clock": "b1f3a74ae35a8d331180f2488afd9df017b9c13e593ab30831271bc757a62506",
+    "fable": "9824e719022a6a34198d291a9e92998af14a4aaa",
+    "revision": "19e6717102773ca8e3fad40c5caa53d89bca3da3",
+    "source": "ca4dc3fb79c4f66ba33afa1a969a90689f5bd2ac3f093628d7ceff5f8469ee48"
+  },
+  "records": [
+    {
+      "braked_axes_ms": {
+        "a elbow": null,
+        "a lift": 5860,
+        "a shoulder": null,
+        "b elbow": null,
+        "b lift": null,
+        "b shoulder": null
+      },
+      "contacts_ms": {
+        "confirmed": 5850,
+        "first": 5835,
+        "reported": 5830,
+        "sustained": 5835
+      },
+      "events_ms": {
+        "collision": 5830,
+        "tip": 6060,
+        "traction": 6665
+      },
+      "id": "plate/room/A",
+      "methods": {
+        "Braked": {
+          "alarm_ms": 5860,
+          "delay_ms": 30,
+          "lead_ms": {
+            "local": {
+              "tip": 195,
+              "traction": 800
+            },
+            "remote": {
+              "tip": 155,
+              "traction": 760
+            }
+          },
+          "outcome": "timely"
+        },
+        "Lift": {
+          "alarm_ms": 5860,
+          "delay_ms": 30,
+          "lead_ms": {
+            "local": {
+              "tip": 195,
+              "traction": 800
+            },
+            "remote": {
+              "tip": 155,
+              "traction": 760
+            }
+          },
+          "outcome": "timely"
+        },
+        "Proxy": {
+          "alarm_ms": 5125,
+          "delay_ms": -705,
+          "lead_ms": {
+            "local": {
+              "tip": 930,
+              "traction": 1535
+            },
+            "remote": {
+              "tip": 890,
+              "traction": 1495
+            }
+          },
+          "outcome": "early"
+        },
+        "Slow": {
+          "alarm_ms": 5860,
+          "delay_ms": 30,
+          "lead_ms": {
+            "local": {
+              "tip": 195,
+              "traction": 800
+            },
+            "remote": {
+              "tip": 155,
+              "traction": 760
+            }
+          },
+          "outcome": "timely"
+        },
+        "Word": {
+          "alarm_ms": 5140,
+          "delay_ms": -690,
+          "lead_ms": {
+            "local": {
+              "tip": 915,
+              "traction": 1520
+            },
+            "remote": {
+              "tip": 875,
+              "traction": 1480
+            }
+          },
+          "outcome": "early"
+        }
+      },
+      "original_sha256": "4d3c426136c5e94b50b1c80ae2e4fa3ae09a0e2c02173d589aab6dc283847020",
+      "samples": 5094,
+      "tape": "1adacac49a0ca70a49dea01a7cb03ab2d9281524aa95d7f6acf7e70b1060eaf1",
+      "words_sha256": "cb2c636bfaade99934b6ec3a2f36cc8e0906fdf7057a3586ddab9e3b66909e67"
+    },
+    {
+      "braked_axes_ms": {
+        "a elbow": null,
+        "a lift": null,
+        "a shoulder": null,
+        "b elbow": null,
+        "b lift": 6630,
+        "b shoulder": null
+      },
+      "contacts_ms": {
+        "confirmed": 6625,
+        "first": 6205,
+        "reported": 6605,
+        "sustained": 6610
+      },
+      "events_ms": {
+        "collision": 6605,
+        "tip": 6685,
+        "traction": 6875
+      },
+      "id": "bin/both/A",
+      "methods": {
+        "Braked": {
+          "alarm_ms": 6630,
+          "delay_ms": 25,
+          "lead_ms": {
+            "local": {
+              "tip": 50,
+              "traction": 240
+            },
+            "remote": {
+              "tip": 10,
+              "traction": 200
+            }
+          },
+          "outcome": "timely"
+        },
+        "Lift": {
+          "alarm_ms": 6630,
+          "delay_ms": 25,
+          "lead_ms": {
+            "local": {
+              "tip": 50,
+              "traction": 240
+            },
+            "remote": {
+              "tip": 10,
+              "traction": 200
+            }
+          },
+          "outcome": "timely"
+        },
+        "Proxy": {
+          "alarm_ms": 5200,
+          "delay_ms": -1405,
+          "lead_ms": {
+            "local": {
+              "tip": 1480,
+              "traction": 1670
+            },
+            "remote": {
+              "tip": 1440,
+              "traction": 1630
+            }
+          },
+          "outcome": "early"
+        },
+        "Slow": {
+          "alarm_ms": 6215,
+          "delay_ms": -390,
+          "lead_ms": {
+            "local": {
+              "tip": 465,
+              "traction": 655
+            },
+            "remote": {
+              "tip": 425,
+              "traction": 615
+            }
+          },
+          "outcome": "early"
+        },
+        "Word": {
+          "alarm_ms": 5200,
+          "delay_ms": -1405,
+          "lead_ms": {
+            "local": {
+              "tip": 1480,
+              "traction": 1670
+            },
+            "remote": {
+              "tip": 1440,
+              "traction": 1630
+            }
+          },
+          "outcome": "early"
+        }
+      },
+      "original_sha256": "40a65957fcc5f4bdc0f4dab2f007d9d0248955ed4aa6edc260dc704fa275aff0",
+      "samples": 4840,
+      "tape": "3134709ead53502a41bc8dac0ddb7f0cae586edb29697ce67dc71697dd765420",
+      "words_sha256": "6ed29cb7fd6bfd7797869070a236d74b654c047f413af9c35bd870221c542a1f"
+    },
+    {
+      "braked_axes_ms": {
+        "a elbow": null,
+        "a lift": null,
+        "a shoulder": null,
+        "b elbow": null,
+        "b lift": null,
+        "b shoulder": null
+      },
+      "contacts_ms": {
+        "confirmed": null,
+        "first": null,
+        "reported": null,
+        "sustained": null
+      },
+      "events_ms": {
+        "collision": null,
+        "tip": null,
+        "traction": null
+      },
+      "id": "mug/both/A",
+      "methods": {
+        "Braked": {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "lead_ms": {},
+          "outcome": "absent"
+        },
+        "Lift": {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "lead_ms": {},
+          "outcome": "absent"
+        },
+        "Proxy": {
+          "alarm_ms": 3345,
+          "delay_ms": null,
+          "lead_ms": {},
+          "outcome": "false"
+        },
+        "Slow": {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "lead_ms": {},
+          "outcome": "absent"
+        },
+        "Word": {
+          "alarm_ms": 3345,
+          "delay_ms": null,
+          "lead_ms": {},
+          "outcome": "false"
+        }
+      },
+      "original_sha256": "0b4897e09ec60f60924f7743bc732dbb6041664f641056b2a7f9745a6f2dbf80",
+      "samples": 3512,
+      "tape": "a6067836824e5b87207fcc566f522d2605533111e0af4737739016866a97902a",
+      "words_sha256": "8fc219e19ff0c17cca85c584121ff4fb80e0efc1a276fa0c8defe967c523ef90"
+    },
+    {
+      "braked_axes_ms": {
+        "a elbow": null,
+        "a lift": null,
+        "a shoulder": null,
+        "b elbow": null,
+        "b lift": null,
+        "b shoulder": null
+      },
+      "contacts_ms": {
+        "confirmed": null,
+        "first": null,
+        "reported": null,
+        "sustained": null
+      },
+      "events_ms": {
+        "collision": null,
+        "tip": null,
+        "traction": null
+      },
+      "id": "mug/both/R",
+      "methods": {
+        "Braked": {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "lead_ms": {},
+          "outcome": "absent"
+        },
+        "Lift": {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "lead_ms": {},
+          "outcome": "absent"
+        },
+        "Proxy": {
+          "alarm_ms": 2740,
+          "delay_ms": null,
+          "lead_ms": {},
+          "outcome": "false"
+        },
+        "Slow": {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "lead_ms": {},
+          "outcome": "absent"
+        },
+        "Word": {
+          "alarm_ms": 2740,
+          "delay_ms": null,
+          "lead_ms": {},
+          "outcome": "false"
+        }
+      },
+      "original_sha256": "3bb37004a504dd306fb97be1b859e58e359f383be6fed1900edff1e532c7aa6f",
+      "samples": 3752,
+      "tape": "4929412d33a88a6579109d5f56aa1e884f91c385f9e9f49d57700a1a894b592e",
+      "words_sha256": "7480e093207a83a220e4a807372d85f4424f0739ce67cf0aaf033a450a7bd79c"
+    },
+    {
+      "braked_axes_ms": {
+        "a elbow": null,
+        "a lift": null,
+        "a shoulder": null,
+        "b elbow": null,
+        "b lift": null,
+        "b shoulder": null
+      },
+      "contacts_ms": {
+        "confirmed": null,
+        "first": null,
+        "reported": null,
+        "sustained": null
+      },
+      "events_ms": {
+        "collision": null,
+        "tip": null,
+        "traction": null
+      },
+      "id": "mug/both/S",
+      "methods": {
+        "Braked": {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "lead_ms": {},
+          "outcome": "absent"
+        },
+        "Lift": {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "lead_ms": {},
+          "outcome": "absent"
+        },
+        "Proxy": {
+          "alarm_ms": 2740,
+          "delay_ms": null,
+          "lead_ms": {},
+          "outcome": "false"
+        },
+        "Slow": {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "lead_ms": {},
+          "outcome": "absent"
+        },
+        "Word": {
+          "alarm_ms": 2740,
+          "delay_ms": null,
+          "lead_ms": {},
+          "outcome": "false"
+        }
+      },
+      "original_sha256": "b7d69551ac3c6b03e3a1bd0c4677fafed7419e5a286cfe582997b8ad17da9096",
+      "samples": 3752,
+      "tape": "5499de7d503430c95b8bd61e9e24a6fb9b70723f7b6cbadc7c3b6dae12d0b4e6",
+      "words_sha256": "0ac1d9cc47ffe76d102fe9c557067fb3e6e6467e60508ae03b68560b51025501"
+    },
+    {
+      "braked_axes_ms": {
+        "a elbow": null,
+        "a lift": null,
+        "a shoulder": null,
+        "b elbow": null,
+        "b lift": null,
+        "b shoulder": null
+      },
+      "contacts_ms": {
+        "confirmed": null,
+        "first": null,
+        "reported": null,
+        "sustained": null
+      },
+      "events_ms": {
+        "collision": null,
+        "tip": null,
+        "traction": null
+      },
+      "id": "mug/nominal/A",
+      "methods": {
+        "Braked": {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "lead_ms": {},
+          "outcome": "absent"
+        },
+        "Lift": {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "lead_ms": {},
+          "outcome": "absent"
+        },
+        "Proxy": {
+          "alarm_ms": 3410,
+          "delay_ms": null,
+          "lead_ms": {},
+          "outcome": "false"
+        },
+        "Slow": {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "lead_ms": {},
+          "outcome": "absent"
+        },
+        "Word": {
+          "alarm_ms": 3410,
+          "delay_ms": null,
+          "lead_ms": {},
+          "outcome": "false"
+        }
+      },
+      "original_sha256": "e84a99920b1d73a434c6bf6cc3c0a8e20f3a838b9de7021d473a5731248d2343",
+      "samples": 3300,
+      "tape": "7f4795d10882898471fa2638448ee11800541b7a62982a791a8717eb45f8739a",
+      "words_sha256": "eb9a16e0f1801c9503c919ecb5380230dcde23fa85c90bb32fedf52bf247d068"
+    },
+    {
+      "braked_axes_ms": {
+        "a elbow": null,
+        "a lift": null,
+        "a shoulder": null,
+        "b elbow": null,
+        "b lift": null,
+        "b shoulder": null
+      },
+      "contacts_ms": {
+        "confirmed": null,
+        "first": null,
+        "reported": null,
+        "sustained": null
+      },
+      "events_ms": {
+        "collision": null,
+        "tip": null,
+        "traction": null
+      },
+      "id": "mug/nominal/H",
+      "methods": {
+        "Braked": {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "lead_ms": {},
+          "outcome": "absent"
+        },
+        "Lift": {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "lead_ms": {},
+          "outcome": "absent"
+        },
+        "Proxy": {
+          "alarm_ms": 3420,
+          "delay_ms": null,
+          "lead_ms": {},
+          "outcome": "false"
+        },
+        "Slow": {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "lead_ms": {},
+          "outcome": "absent"
+        },
+        "Word": {
+          "alarm_ms": 3420,
+          "delay_ms": null,
+          "lead_ms": {},
+          "outcome": "false"
+        }
+      },
+      "original_sha256": "783183095fbec8e5f40b5bae9142575c4bb685f0d318fa5ced01ffb883c043f2",
+      "samples": 3302,
+      "tape": "261be0c9c74a9a121adb74e3bcf7c2fd3f53ea8b12636eb3391317ee2c3d2db8",
+      "words_sha256": "c90f0d48b8b6f4d57e8e119c191b5cc57b19e1b30e5314c0d933b7dca8641771"
+    },
+    {
+      "braked_axes_ms": {
+        "a elbow": null,
+        "a lift": null,
+        "a shoulder": null,
+        "b elbow": null,
+        "b lift": null,
+        "b shoulder": null
+      },
+      "contacts_ms": {
+        "confirmed": null,
+        "first": null,
+        "reported": null,
+        "sustained": null
+      },
+      "events_ms": {
+        "collision": null,
+        "tip": null,
+        "traction": null
+      },
+      "id": "mug/same/A",
+      "methods": {
+        "Braked": {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "lead_ms": {},
+          "outcome": "absent"
+        },
+        "Lift": {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "lead_ms": {},
+          "outcome": "absent"
+        },
+        "Proxy": {
+          "alarm_ms": 4475,
+          "delay_ms": null,
+          "lead_ms": {},
+          "outcome": "false"
+        },
+        "Slow": {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "lead_ms": {},
+          "outcome": "absent"
+        },
+        "Word": {
+          "alarm_ms": 4490,
+          "delay_ms": null,
+          "lead_ms": {},
+          "outcome": "false"
+        }
+      },
+      "original_sha256": "0a13cf23eeec74c37119fe9686ae9b2110ccc8bb4ada18051b430277b18889c1",
+      "samples": 3650,
+      "tape": "772919c5f3e8a5b29b30442b3f87869db58d1bcf0a5bf51dfa2599aa2b5eda89",
+      "words_sha256": "c78cd300b8372dfdd2dd3bad3724c8ae11524627707656fffd3e39ab86723f1a"
+    },
+    {
+      "braked_axes_ms": {
+        "a elbow": null,
+        "a lift": null,
+        "a shoulder": null,
+        "b elbow": null,
+        "b lift": null,
+        "b shoulder": null
+      },
+      "contacts_ms": {
+        "confirmed": null,
+        "first": null,
+        "reported": null,
+        "sustained": null
+      },
+      "events_ms": {
+        "collision": null,
+        "tip": null,
+        "traction": null
+      },
+      "id": "mug/same/H",
+      "methods": {
+        "Braked": {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "lead_ms": {},
+          "outcome": "absent"
+        },
+        "Lift": {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "lead_ms": {},
+          "outcome": "absent"
+        },
+        "Proxy": {
+          "alarm_ms": 4475,
+          "delay_ms": null,
+          "lead_ms": {},
+          "outcome": "false"
+        },
+        "Slow": {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "lead_ms": {},
+          "outcome": "absent"
+        },
+        "Word": {
+          "alarm_ms": 4490,
+          "delay_ms": null,
+          "lead_ms": {},
+          "outcome": "false"
+        }
+      },
+      "original_sha256": "4a753392b788775ab018006554fb2944cfc7856fb270d89715a986c7b0a432e0",
+      "samples": 3650,
+      "tape": "ad708a47d9a4ee77b2d6681e09168ddef4c8d596eae63375f8902c0b2772278e",
+      "words_sha256": "47a88f42cc8b3dc1e1502ad14c2ee56a894b5551ca3ee595f8cfe5b5b3ab7c1d"
+    },
+    {
+      "braked_axes_ms": {
+        "a elbow": null,
+        "a lift": null,
+        "a shoulder": null,
+        "b elbow": null,
+        "b lift": null,
+        "b shoulder": null
+      },
+      "contacts_ms": {
+        "confirmed": null,
+        "first": null,
+        "reported": null,
+        "sustained": null
+      },
+      "events_ms": {
+        "collision": null,
+        "tip": null,
+        "traction": null
+      },
+      "id": "mug/item/A",
+      "methods": {
+        "Braked": {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "lead_ms": {},
+          "outcome": "absent"
+        },
+        "Lift": {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "lead_ms": {},
+          "outcome": "absent"
+        },
+        "Proxy": {
+          "alarm_ms": 4540,
+          "delay_ms": null,
+          "lead_ms": {},
+          "outcome": "false"
+        },
+        "Slow": {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "lead_ms": {},
+          "outcome": "absent"
+        },
+        "Word": {
+          "alarm_ms": 4540,
+          "delay_ms": null,
+          "lead_ms": {},
+          "outcome": "false"
+        }
+      },
+      "original_sha256": "57ef74fd0348e60969c8a3a8f4489f82a264befb18edc8e1c41f00cb52bd0e19",
+      "samples": 3694,
+      "tape": "b588d5e5436587b7b9b9a03417368bb9de35b8647c5a9f6ce7b98b201e98da24",
+      "words_sha256": "762f1c7708adcb71fcfa4f2570451e53337bda028847d5fe574d9e02e5f21d60"
+    },
+    {
+      "braked_axes_ms": {
+        "a elbow": null,
+        "a lift": null,
+        "a shoulder": null,
+        "b elbow": null,
+        "b lift": null,
+        "b shoulder": null
+      },
+      "contacts_ms": {
+        "confirmed": null,
+        "first": null,
+        "reported": null,
+        "sustained": null
+      },
+      "events_ms": {
+        "collision": null,
+        "tip": null,
+        "traction": null
+      },
+      "id": "mug/item/R",
+      "methods": {
+        "Braked": {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "lead_ms": {},
+          "outcome": "absent"
+        },
+        "Lift": {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "lead_ms": {},
+          "outcome": "absent"
+        },
+        "Proxy": {
+          "alarm_ms": 5110,
+          "delay_ms": null,
+          "lead_ms": {},
+          "outcome": "false"
+        },
+        "Slow": {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "lead_ms": {},
+          "outcome": "absent"
+        },
+        "Word": {
+          "alarm_ms": 5110,
+          "delay_ms": null,
+          "lead_ms": {},
+          "outcome": "false"
+        }
+      },
+      "original_sha256": "602f8638b080f48730ef0db1e7b35acb30d0b8b9bb010306b147abf86d4f2ec9",
+      "samples": 4040,
+      "tape": "5e192632fe0a3abc5799e7b5a33a6f5e6b62cdcec42a017e24bfd0225ac057f6",
+      "words_sha256": "bd8dbee44df571645f06f6bca0257b410eb9a3ca64c94140c5e1756f41fc33aa"
+    },
+    {
+      "braked_axes_ms": {
+        "a elbow": null,
+        "a lift": null,
+        "a shoulder": null,
+        "b elbow": null,
+        "b lift": null,
+        "b shoulder": null
+      },
+      "contacts_ms": {
+        "confirmed": null,
+        "first": null,
+        "reported": null,
+        "sustained": null
+      },
+      "events_ms": {
+        "collision": null,
+        "tip": null,
+        "traction": null
+      },
+      "id": "mug/room/A",
+      "methods": {
+        "Braked": {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "lead_ms": {},
+          "outcome": "absent"
+        },
+        "Lift": {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "lead_ms": {},
+          "outcome": "absent"
+        },
+        "Proxy": {
+          "alarm_ms": 3340,
+          "delay_ms": null,
+          "lead_ms": {},
+          "outcome": "false"
+        },
+        "Slow": {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "lead_ms": {},
+          "outcome": "absent"
+        },
+        "Word": {
+          "alarm_ms": 3340,
+          "delay_ms": null,
+          "lead_ms": {},
+          "outcome": "false"
+        }
+      },
+      "original_sha256": "d2c2c4db0db6b79888226ef07b5970039130e4147a02240ae5f6e4c83060ee8e",
+      "samples": 3514,
+      "tape": "8113f266cf01fed10431242c5e7175be31745ced52b68711a2d743c505b2fb60",
+      "words_sha256": "39c0239217d34188e3d5373aaeb71a3acd2faf0eea4acd2c525341a0589b3bcf"
+    },
+    {
+      "braked_axes_ms": {
+        "a elbow": null,
+        "a lift": null,
+        "a shoulder": null,
+        "b elbow": null,
+        "b lift": null,
+        "b shoulder": null
+      },
+      "contacts_ms": {
+        "confirmed": null,
+        "first": null,
+        "reported": null,
+        "sustained": null
+      },
+      "events_ms": {
+        "collision": null,
+        "tip": null,
+        "traction": null
+      },
+      "id": "mug/room/H",
+      "methods": {
+        "Braked": {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "lead_ms": {},
+          "outcome": "absent"
+        },
+        "Lift": {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "lead_ms": {},
+          "outcome": "absent"
+        },
+        "Proxy": {
+          "alarm_ms": 2740,
+          "delay_ms": null,
+          "lead_ms": {},
+          "outcome": "false"
+        },
+        "Slow": {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "lead_ms": {},
+          "outcome": "absent"
+        },
+        "Word": {
+          "alarm_ms": 2740,
+          "delay_ms": null,
+          "lead_ms": {},
+          "outcome": "false"
+        }
+      },
+      "original_sha256": "84b9e774c2008bdc1bc2ad2c2a094709cec6f00c13b96f5bb8e4ceb6ec301de0",
+      "samples": 3754,
+      "tape": "ac4d076dcdb1941d19bc2d6d6af0b73bc37fedb42fb318d3ab3c97b7e9ee1d83",
+      "words_sha256": "11c1cee0661129f5a30190b314cce42818594189ba33d99b7849d0b54930a3dc"
+    },
+    {
+      "braked_axes_ms": {
+        "a elbow": null,
+        "a lift": null,
+        "a shoulder": null,
+        "b elbow": null,
+        "b lift": null,
+        "b shoulder": null
+      },
+      "contacts_ms": {
+        "confirmed": null,
+        "first": null,
+        "reported": null,
+        "sustained": null
+      },
+      "events_ms": {
+        "collision": null,
+        "tip": null,
+        "traction": null
+      },
+      "id": "mug/room/S",
+      "methods": {
+        "Braked": {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "lead_ms": {},
+          "outcome": "absent"
+        },
+        "Lift": {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "lead_ms": {},
+          "outcome": "absent"
+        },
+        "Proxy": {
+          "alarm_ms": 2740,
+          "delay_ms": null,
+          "lead_ms": {},
+          "outcome": "false"
+        },
+        "Slow": {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "lead_ms": {},
+          "outcome": "absent"
+        },
+        "Word": {
+          "alarm_ms": 2740,
+          "delay_ms": null,
+          "lead_ms": {},
+          "outcome": "false"
+        }
+      },
+      "original_sha256": "e09eb174ba9c3675ca644a599f64c14eeecf56520c55de82b8c1695c1302b21f",
+      "samples": 3754,
+      "tape": "1c6f1e12872c87db4a0470826843b286795c61b2245c31772a1ad4dc313c951b",
+      "words_sha256": "52e4e5566c1ab809c05f24329ba448ec44b429c9ca804dd994552b62e2b01c44"
+    },
+    {
+      "braked_axes_ms": {
+        "a elbow": null,
+        "a lift": null,
+        "a shoulder": null,
+        "b elbow": null,
+        "b lift": null,
+        "b shoulder": null
+      },
+      "contacts_ms": {
+        "confirmed": null,
+        "first": null,
+        "reported": null,
+        "sustained": null
+      },
+      "events_ms": {
+        "collision": null,
+        "tip": null,
+        "traction": null
+      },
+      "id": "plate/room/R",
+      "methods": {
+        "Braked": {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "lead_ms": {},
+          "outcome": "absent"
+        },
+        "Lift": {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "lead_ms": {},
+          "outcome": "absent"
+        },
+        "Proxy": {
+          "alarm_ms": 4190,
+          "delay_ms": null,
+          "lead_ms": {},
+          "outcome": "false"
+        },
+        "Slow": {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "lead_ms": {},
+          "outcome": "absent"
+        },
+        "Word": {
+          "alarm_ms": 4190,
+          "delay_ms": null,
+          "lead_ms": {},
+          "outcome": "false"
+        }
+      },
+      "original_sha256": "6b84cf3c3a9a9d8f955ac3622affa35bdd3198189d73fa20fc30fdb031a32e3a",
+      "samples": 5600,
+      "tape": "d035200e6b527aab5598275bdb21d07fe0f29cd0e490b24e479ee52b9d4fe5ac",
+      "words_sha256": "93ecd248235ac7ed7c8cd6778a667d4880b628f6c1056bc7369ae776966054ff"
+    },
+    {
+      "braked_axes_ms": {
+        "a elbow": null,
+        "a lift": null,
+        "a shoulder": null,
+        "b elbow": null,
+        "b lift": null,
+        "b shoulder": null
+      },
+      "contacts_ms": {
+        "confirmed": null,
+        "first": null,
+        "reported": null,
+        "sustained": null
+      },
+      "events_ms": {
+        "collision": null,
+        "tip": null,
+        "traction": null
+      },
+      "id": "plate/room/S",
+      "methods": {
+        "Braked": {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "lead_ms": {},
+          "outcome": "absent"
+        },
+        "Lift": {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "lead_ms": {},
+          "outcome": "absent"
+        },
+        "Proxy": {
+          "alarm_ms": 4185,
+          "delay_ms": null,
+          "lead_ms": {},
+          "outcome": "false"
+        },
+        "Slow": {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "lead_ms": {},
+          "outcome": "absent"
+        },
+        "Word": {
+          "alarm_ms": 4185,
+          "delay_ms": null,
+          "lead_ms": {},
+          "outcome": "false"
+        }
+      },
+      "original_sha256": "805abfec902c5a4a125e1749790b6625124b8022f39a10b6e8b8526ceb0ca48c",
+      "samples": 5604,
+      "tape": "b72dc7dfd40354619f9df888b66be4030d4d780ac5497429942154bf89a8760c",
+      "words_sha256": "06521dc2dafedd1e919b7bdd26196f534ec01e6d2827f54152fd91236f9a1afd"
+    },
+    {
+      "braked_axes_ms": {
+        "a elbow": null,
+        "a lift": null,
+        "a shoulder": null,
+        "b elbow": null,
+        "b lift": null,
+        "b shoulder": null
+      },
+      "contacts_ms": {
+        "confirmed": null,
+        "first": null,
+        "reported": null,
+        "sustained": null
+      },
+      "events_ms": {
+        "collision": null,
+        "tip": null,
+        "traction": null
+      },
+      "id": "bin/both/R",
+      "methods": {
+        "Braked": {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "lead_ms": {},
+          "outcome": "absent"
+        },
+        "Lift": {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "lead_ms": {},
+          "outcome": "absent"
+        },
+        "Proxy": {
+          "alarm_ms": 4540,
+          "delay_ms": null,
+          "lead_ms": {},
+          "outcome": "false"
+        },
+        "Slow": {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "lead_ms": {},
+          "outcome": "absent"
+        },
+        "Word": {
+          "alarm_ms": 4555,
+          "delay_ms": null,
+          "lead_ms": {},
+          "outcome": "false"
+        }
+      },
+      "original_sha256": "61dd3e2f99ee7a9c93a9cd0097368b0bd9a39a402182d7ca3b910efd5cf0bba8",
+      "samples": 5856,
+      "tape": "13406db6a3c273ebf469f522270b08522eaa05b39a7ff5945b122f1683df174a",
+      "words_sha256": "5945dc13a1e05478b717ca59515210435d373b3ad0538674c515ee28f9abff92"
+    },
+    {
+      "braked_axes_ms": {
+        "a elbow": null,
+        "a lift": null,
+        "a shoulder": null,
+        "b elbow": null,
+        "b lift": null,
+        "b shoulder": null
+      },
+      "contacts_ms": {
+        "confirmed": null,
+        "first": null,
+        "reported": null,
+        "sustained": null
+      },
+      "events_ms": {
+        "collision": null,
+        "tip": null,
+        "traction": null
+      },
+      "id": "bin/both/S",
+      "methods": {
+        "Braked": {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "lead_ms": {},
+          "outcome": "absent"
+        },
+        "Lift": {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "lead_ms": {},
+          "outcome": "absent"
+        },
+        "Proxy": {
+          "alarm_ms": 4545,
+          "delay_ms": null,
+          "lead_ms": {},
+          "outcome": "false"
+        },
+        "Slow": {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "lead_ms": {},
+          "outcome": "absent"
+        },
+        "Word": {
+          "alarm_ms": 4560,
+          "delay_ms": null,
+          "lead_ms": {},
+          "outcome": "false"
+        }
+      },
+      "original_sha256": "58120836c3231ce13dc86b1f68c3c5de2c635104604f7fe97ef274bad47ab7e1",
+      "samples": 5856,
+      "tape": "9fb796ab2d8e7d93515d7491033f11448bce7abddaa73732fbed81aa36340c83",
+      "words_sha256": "88ef40ac3340d1d383054fc0ab8cfbec28cb5fa5b846a74a62a4b637c56561be"
+    },
+    {
+      "braked_axes_ms": {
+        "a elbow": null,
+        "a lift": null,
+        "a shoulder": null,
+        "b elbow": null,
+        "b lift": null,
+        "b shoulder": null
+      },
+      "contacts_ms": {
+        "confirmed": null,
+        "first": null,
+        "reported": null,
+        "sustained": null
+      },
+      "events_ms": {
+        "collision": null,
+        "tip": null,
+        "traction": null
+      },
+      "id": "bowl/nominal/A",
+      "methods": {
+        "Braked": {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "lead_ms": {},
+          "outcome": "absent"
+        },
+        "Lift": {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "lead_ms": {},
+          "outcome": "absent"
+        },
+        "Proxy": {
+          "alarm_ms": 3430,
+          "delay_ms": null,
+          "lead_ms": {},
+          "outcome": "false"
+        },
+        "Slow": {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "lead_ms": {},
+          "outcome": "absent"
+        },
+        "Word": {
+          "alarm_ms": 3430,
+          "delay_ms": null,
+          "lead_ms": {},
+          "outcome": "false"
+        }
+      },
+      "original_sha256": "7d3391933186b4e36cd46f6c2019700f1ccac1683b9916a1f94eedce4bc1b480",
+      "samples": 4364,
+      "tape": "00d8261c8ff2488aa9929c1f643d2075cce5e6ad18c7fc590f5dacc90bac0fa4",
+      "words_sha256": "84c8cfdb0f70f56061e49b89bff236b52799f63453885526cbcd31010a894ce5"
+    },
+    {
+      "braked_axes_ms": {
+        "a elbow": null,
+        "a lift": null,
+        "a shoulder": null,
+        "b elbow": null,
+        "b lift": null,
+        "b shoulder": null
+      },
+      "contacts_ms": {
+        "confirmed": null,
+        "first": null,
+        "reported": null,
+        "sustained": null
+      },
+      "events_ms": {
+        "collision": null,
+        "tip": null,
+        "traction": null
+      },
+      "id": "bowl/nominal/R",
+      "methods": {
+        "Braked": {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "lead_ms": {},
+          "outcome": "absent"
+        },
+        "Lift": {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "lead_ms": {},
+          "outcome": "absent"
+        },
+        "Proxy": {
+          "alarm_ms": 3425,
+          "delay_ms": null,
+          "lead_ms": {},
+          "outcome": "false"
+        },
+        "Slow": {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "lead_ms": {},
+          "outcome": "absent"
+        },
+        "Word": {
+          "alarm_ms": 3425,
+          "delay_ms": null,
+          "lead_ms": {},
+          "outcome": "false"
+        }
+      },
+      "original_sha256": "e0d9887b1dac045f8543e4fce07a41121f53dd0105f928bd3510b874e03fc57c",
+      "samples": 4366,
+      "tape": "2d0d0197c0a019bfc28ee8f1a7a4be04a9c6d5efe7edf21a8904446e9b1e66f5",
+      "words_sha256": "e77d57e4d4a17d9a3742dcfa62477027d042809fa780478ea62a7772268b71f8"
+    }
+  ],
+  "rows_sha256": "d5932447b654d7100935f0e2699f994156b1c6b717136c34179e342d627f31aa",
+  "source": "204e202259ae5223a5d2f8aa10a83536624a6a00",
+  "summary": {
+    "Braked": {
+      "budgets": {
+        "local": {
+          "advance": true,
+          "minimum_ms": 50
+        },
+        "remote": {
+          "advance": true,
+          "minimum_ms": 10
+        }
+      },
+      "counts": {
+        "absent": 18,
+        "timely": 2
+      },
+      "gains": 20,
+      "losses": 0
+    },
+    "Lift": {
+      "budgets": {
+        "local": {
+          "advance": true,
+          "minimum_ms": 50
+        },
+        "remote": {
+          "advance": true,
+          "minimum_ms": 10
+        }
+      },
+      "counts": {
+        "absent": 18,
+        "timely": 2
+      },
+      "gains": 20,
+      "losses": 0
+    },
+    "Proxy": {
+      "budgets": {
+        "local": {
+          "advance": false,
+          "minimum_ms": 930
+        },
+        "remote": {
+          "advance": false,
+          "minimum_ms": 890
+        }
+      },
+      "counts": {
+        "early": 2,
+        "false": 18
+      },
+      "gains": 0,
+      "losses": 0
+    },
+    "Slow": {
+      "budgets": {
+        "local": {
+          "advance": false,
+          "minimum_ms": 195
+        },
+        "remote": {
+          "advance": false,
+          "minimum_ms": 155
+        }
+      },
+      "counts": {
+        "absent": 18,
+        "early": 1,
+        "timely": 1
+      },
+      "gains": 19,
+      "losses": 0
+    },
+    "Word": {
+      "budgets": {
+        "local": {
+          "advance": false,
+          "minimum_ms": 915
+        },
+        "remote": {
+          "advance": false,
+          "minimum_ms": 875
+        }
+      },
+      "counts": {
+        "early": 2,
+        "false": 18
+      },
+      "gains": 0,
+      "losses": 0
+    }
+  }
+}

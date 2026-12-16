@@ -895,3 +895,17 @@ and a bounded prefix from the per-thread observer. Service
 start, finish and aggregate CPU nanoseconds are fixed local
 observations in the analysis. The second tests the scheduler
 decision on pre-existing inputs. No device is needed.
+
+The hour-long passive observer spanning the maintenance
+interruption and later analysis ended with the expected
+counter-change warning. Over 17,906 readings, cost 0.761% of
+one CPU. Observed increments on the first logical sibling of
+cores 4, 12, 16 and 20 were 7, 1, 6 and 12 for the entire
+hour. The two stops and a period without simulation are
+included. Do not classify the full trace as a stable baseline.
+The final fourteen digital readbacks used the updated supervisor
+for 3,023.92 s including 2,699.96 s suspended. All throttle
+counters remained stable during that job. Three 92 °C readings
+at 13:21:54 UTC occurred during requested rest. The busiest
+logical CPU was 10 and measured editor activity was small.
+Attribution for that short interval remains open.
