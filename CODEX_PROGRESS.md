@@ -570,3 +570,16 @@ component studies.
   public geometry, then inspect drive limits and scrubber work.
   The [cover protocol](cx/SHROUD.md) trims K's rear envelope
   without moving a shaft. Test against the declared L gate.
+
+- `a61f900a4dc82d6d80550abd991d3e6f98eb9fcb` closed the
+  [cover screen](cx/CASE02.md) at 32/35 recovered clearances with
+  no new penetrations. The gate required 33. Keep the stepped
+  alteration exploratory. A new packaging proposal needs independent
+  motions. The GPU screen reproduced the CPU classification in
+  17.73 versus 64.34 ms for 11 × 147,056 pairs. No new Fable source.
+  Reproduce through `bash cx/gpu.sh shroud` on a fresh checkout
+  after preflight. All [R2 pressure prefixes](cxcloth/results14.md)
+  also acquired 24/24. The coarse peak rose 15.1%. Compare hold
+  and separation under uninterrupted two-way dynamics. The
+  [grouped search follow-up](cx/REACH02.md) isolates five more
+  of the Fable planner’s refusals for paired checks.

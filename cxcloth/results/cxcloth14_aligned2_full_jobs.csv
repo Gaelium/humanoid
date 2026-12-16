@@ -1,0 +1,2 @@
+started_utc,job,run,checkpoint_blocks,prefix_end_tick_inclusive,restored_exchanges,new_saved_exchanges,worker_exit,elapsed_s,rest_s,cpu_peak_C,gpu_peak_C,activity_peak_pct,worker_peak_MiB,min_free_MiB,power_peak_W,telemetry_samples,max_interval_ms,start_sha256,telemetry_sha256
+2026-12-16T05:45:50.697433Z,cloth-q-aligned2-full-resume,10b71fd8bcbd4b83a3a656cbe7cc4589,172,71719,9682,24519,0,595.742,100.009,88,63,94,192,7272,55.5,11319,98.11,25bb57e9929f4bcf02b4f4ea09b126a27bb682b8e100e243cc1ca607ca6b83e4,a22c55c8a07e40fd55cc884ee2ea40fac7e1eeac7747490153158184becfacd1

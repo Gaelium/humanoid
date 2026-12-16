@@ -1,0 +1,2 @@
+started_utc,job,run,checkpoint_blocks,prefix_end_tick_inclusive,restored_exchanges,new_saved_exchanges,worker_exit,elapsed_s,rest_s,cpu_peak_C,gpu_peak_C,activity_peak_pct,worker_peak_MiB,min_free_MiB,power_peak_W,telemetry_samples,max_interval_ms,start_sha256,telemetry_sha256
+2026-12-16T05:35:17.446750Z,cloth-q-coarse2-full-resume,b0b5cae6113d4a69a12b4380af7979fc,172,71719,9682,24519,0,622.013,131.771,89,62,95,192,7272,55.27,11824,96.8,f8bdcb79e5005c724458c93535aa8119252a678780506148c9b339daf8edcda9,854dd7d0135d203520abaa2be51374b9fe188d414aa07e99dcf1f27473222ee6

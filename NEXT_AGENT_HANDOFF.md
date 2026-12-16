@@ -199,3 +199,13 @@ Retain the [thermal controls](cx/GPU.md). Both accounting children
 run on logical 22. The busiest logical lane, the hottest measured
 physical core and the source of a transient are distinct observations.
 Never act on incidental editor processes.
+
+The [full R2 sensitivity](cxcloth/results14.md) supports replicating
+the same five controls independently at R8. Check the changed
+impulse split even where peak forces look similar. The original
+approach still used exact scene knowledge. [Paired camera views](cxsense/pairs_protocol.md),
+[modern ray parity](cxsense/paircast_protocol.md) and
+[plate timestep refinement](cxsense/step_protocol.md) are separately
+registered. Preserve the 200 Hz controller and scoring clock.
+The initial native plate check reproduced all five force channels
+and the terminal fixed-input state exactly. No held-out cases used.

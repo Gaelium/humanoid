@@ -1,0 +1,40 @@
+{
+  "all_lower_peak_N": 0.0,
+  "archive_exact": false,
+  "archived_overlap": 33482,
+  "batch": "cxcloth14",
+  "blocks": 172,
+  "carry": {
+    "exchanges": 6120,
+    "lower_peak_N": 0.0,
+    "minimum_N": 1.25340462004145,
+    "paired": 6120,
+    "sample_paired": 306,
+    "samples": 306
+  },
+  "cell": "dense2",
+  "chain_sha256": "e36697dc7db18cf82c65a2a70cfc475dcee6b91e398d4deaf5c5e42a69445aa4",
+  "events": [],
+  "exchanges": 34201,
+  "first_hold": 51920,
+  "full_sha256": "bd3293e2dfa89af725a82b0ebc6fa89c40c2ad882fc63cbc526a46a193303737",
+  "grip_sha256": "3c2584482406d52f4b1c79f76bfd483f9c7cfa9d599f460cfee8536dee80e390",
+  "hold": {
+    "exchanges": 1400,
+    "lower_peak_N": 0.0,
+    "minimum_N": 2.075890319487856,
+    "paired": 1400,
+    "sample_paired": 70,
+    "samples": 70
+  },
+  "hold_mesh_checks": 7,
+  "hold_samples": 70,
+  "indent_limit_mm": 1.0,
+  "margin_mm": 5.751153964671609,
+  "outcome": "pass",
+  "reader_sha256": "d80ff40687b72888a04f16e1de3a9540ed5798ad3db929290eca633f8b5aeb51",
+  "scalar_faults": [],
+  "stage": "full",
+  "tail_beyond_reference": 719,
+  "tail_peak_N": 0.0
+}

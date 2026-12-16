@@ -24,10 +24,22 @@ def digest(data):
     return sha256(data).hexdigest()
 
 
+def design(cell):
+    """Reconstruct the registered radial aim offset without importing the simulator."""
+    which = cell[:-1]
+    if (which not in DESIGNS or cell[-1] not in "28" or
+            (cell[-1]=="8" and which in ("coarse","aligned","dense"))):
+        raise ValueError("Unknown pickup configuration")
+    rule,aim,depth = DESIGNS[which]
+    if which in ("aim","both"):
+        aim = int(cell[-1])+3.5
+    return rule,aim,depth
+
+
 def check(cell, batch, grip_bytes, full_bytes, audit, jobs):
     """No dependence on a mutable local journal, video, CUDA or household data."""
     grip,full = json.loads(grip_bytes),json.loads(full_bytes)
-    rule,aim,depth = DESIGNS[cell[:-1]]
+    rule,aim,depth = design(cell)
     z,p,m = full["cell"],full["progress"],full["metrics"]
     validate(batch==audit["batch"]==full["source"]["batch"] and z["cell"]==cell==audit["cell"]
              and z["inputs"]==dict(end=int(cell[-1]),rule=rule,aim_mm=aim,deeper_mm=depth)
@@ -72,6 +84,7 @@ def check(cell, batch, grip_bytes, full_bytes, audit, jobs):
 
 
 def read(cell):
+    design(cell)
     batch = "cxcloth14" if cell[:-1] in ("coarse","aligned","dense") else "cxcloth09"
     def path(suffix):
         return FOLDER/f"{batch}_{cell}_{suffix}"
@@ -104,5 +117,6 @@ def table(cells):
 
 if __name__=="__main__":
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("cells",nargs="+",choices=[tag+r for tag in DESIGNS for r in ("2","8")])
+    p.add_argument("cells",nargs="+",choices=[tag+r for tag in DESIGNS for r in ("2","8")
+                                              if r=="2" or tag not in ("coarse","aligned","dense")])
     print(table(p.parse_args().cells),end="")

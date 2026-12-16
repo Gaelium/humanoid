@@ -1,0 +1,2 @@
+started_utc,job,run,checkpoint_blocks,prefix_end_tick_inclusive,restored_exchanges,new_saved_exchanges,worker_exit,elapsed_s,rest_s,cpu_peak_C,gpu_peak_C,activity_peak_pct,worker_peak_MiB,min_free_MiB,power_peak_W,telemetry_samples,max_interval_ms,start_sha256,telemetry_sha256
+2026-12-16T05:55:47.698738Z,cloth-q-dense2-full-resume,1d1f741719d94088a9aafc1bf9eee363,172,71719,9682,24519,0,637.733,131.843,93,62,95,166,7298,55.34,12116,109.92,d48387172965d94eac57ae8981ab55ab240de9dfdfd4201610a7cc4c15bcd5eb,55e585ec306a86416e787de919664cb748c74ed523f1a560d4c53dd4632a120d

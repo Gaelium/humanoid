@@ -7,6 +7,16 @@ from cxcloth import pile_table as panel
 
 
 class PublishedPile(unittest.TestCase):
+    def test_aim_follows_radius_only_for_the_registered_cells(self):
+        for r in (2,8):
+            for family in ("aim","both"):
+                self.assertEqual(panel.design(family+str(r))[1], r+3.5)
+            for family in ("nodes","stagger","deep"):
+                self.assertEqual(panel.design(family+str(r))[1], 1.)
+        for bad in ("dense8","coarse8","aligned8","nodes9","stagger",""):
+            with self.assertRaises(ValueError):
+                panel.design(bad)
+
     def test_same_scene_ablation(self):
         data = panel.table(["nodes2","stagger2","aim2","deep2","both2"])
         self.assertEqual((panel.FOLDER/"cxcloth09_r2.csv").read_text(),data)
@@ -14,6 +24,19 @@ class PublishedPile(unittest.TestCase):
         self.assertEqual([int(r["acquisition_samples_24"]) for r in rows],[0,0,0,24,24])
         self.assertEqual([int(r["carry_paired_6120"]) for r in rows],[0,0,0,551,6120])
         self.assertEqual([r["outcome"] for r in rows],["fail"]*4+["pass"])
+
+    def test_same_motion_across_pressure_rules(self):
+        data = panel.table(["coarse2","both2","aligned2","dense2"])
+        self.assertEqual((panel.FOLDER/"cxcloth14_sensitivity.csv").read_text(), data)
+        rows = list(csv.DictReader(data.splitlines()))
+        self.assertEqual([int(r["sites"]) for r in rows], [41883,48153,48153,55713])
+        for row in rows:
+            self.assertEqual((row["outcome"],row["contact"],float(row["maximum_lower_N"])), ("pass","",0.))
+            self.assertEqual((row["carry_paired_6120"],row["hold_paired_1400"]), ("6120","1400"))
+        ref = float(rows[1]["hold_mm"])
+        self.assertGreater(abs(float(rows[0]["hold_mm"])-ref), 2.)
+        for row in rows[2:]:
+            self.assertLess(abs(float(row["hold_mm"])-ref), .02)
 
     def test_original_and_combined(self):
         data = list(csv.DictReader(panel.table(["nodes2","both2"]).splitlines()))

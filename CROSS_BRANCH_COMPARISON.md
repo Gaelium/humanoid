@@ -336,3 +336,12 @@ J retains the checkpoint planner. All 20 started and finished,
 including the failures. See [routes](cx/results/cxrooms02_diagnostic.csv).
 The shared public generator and small sample support development
 comparisons only.
+
+The [pressure comparison](cxcloth/results14.md) holds one R2
+motion and scene fixed. With original sites and hardware, changing
+the Codex aim and compression converted one failed placement to a
+full simulated pickup with 8.52 mm slip. Three alternative contact
+integrations retained that outcome, with one >2 mm difference in
+minimum height. These are linked numerical controls. Fable lacks
+a matched full-motion control here. No change to laundry task
+denominators or hardware selection.

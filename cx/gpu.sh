@@ -9,6 +9,7 @@ test "$(pwd -P)" = "$(git rev-parse --show-toplevel)"
 test "$#" -eq 1
 case "$1" in
     probe|ordered|parallel|depth-smoke|depth|depth-resume|ray-smoke|ray|ray-resume|ray-cross) allowance=.8 ;;
+    pair-rays-smoke|pair-rays|pair-rays-resume) allowance=.8 ;;
     rigid|wait-auto1|wait-block1|wait-block2|wait-auto2) allowance=2.2 ;;
     motion|motion-resume|ik|ik-smoke|visibility|visibility-resume|front-smoke|front|front-resume) allowance=.8 ;;
     reach-smoke|reach|reach-resume|blind|blind-resume) allowance=.8 ;;
