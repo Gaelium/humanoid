@@ -27,6 +27,7 @@ MODULES = ("cx.launch", "cx.replay", "cx.motion_check", "cxcloth.reaction", "cxc
            "hardware.cx_cost.loom_guard", "hardware.cx_cost.loom_motion", "cxcloth.gather",
            "cxsense.visibility", "cxcloth.coupled_audit", "hardware.cx_cost.loom_room", "cx.ik_report",
            "cxcloth.support", "hardware.cx_cost.rollup", "hardware.cx_cost.loom_reach", "cxsense.frontbench",
+           "cx.reach_report", "cxsense.blind",
            "hardware.cx_cost.tandem", "hardware.cx_cost.tandem_web", "hardware.cx_cost.tandem_elastic")
 START, WARM, STOP, ABORT = 65., 70., 76., 94.
 INTERVAL = .05
@@ -156,6 +157,8 @@ def main():
     if args.module == "cxsense.raycross" and args.args not in (["legacy"], ["report"]):
         p.error("Use cx.device for the modern crossover")
     if args.module == "cxsense.visibility" and args.args not in (["legacy"], ["report"], ["csv"]):
+        p.error("Use cx.device for paired optics")
+    if args.module == "cxsense.blind" and args.args not in (["score"], ["score-resume"], ["report"], ["csv"]):
         p.error("Use cx.device for paired optics")
     if args.module == "cxcloth.coupled_view" and args.args != ["check", "nodes2", "profile"]:
         p.error("Use cx.device for EGL rendering")

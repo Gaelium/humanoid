@@ -1,0 +1,1716 @@
+{
+  "batch": "cxoptic01",
+  "checks": {
+    "cleaned": 320,
+    "current": 80,
+    "eligible": true,
+    "endpoints": 80,
+    "first_S": 40,
+    "hashes": 80,
+    "original": 80,
+    "repeated_S": 40
+  },
+  "current": {
+    "commit": "9d4229c8c3c7c664e22cf8d9c35ac187960d4ce4",
+    "cpu_s": 18.1073,
+    "device": {
+      "arch": 89,
+      "device": "NVIDIA GeForce RTX 4070 Laptop GPU",
+      "warp": "1.20.1"
+    },
+    "peak_kib": 518996,
+    "python": "3.12.16",
+    "rows_sha256": "cbdd23cf57baf403423a5dfcf5485164445d078b28007a8a0fbb5ea655aaa11e",
+    "source": "9f2ccfb6102849569346ef02f4e8d1556503e25b306147182c26c904f0f48308",
+    "start": "2026-12-16T03:21:00.020702+00:00",
+    "versions": {
+      "mujoco": "4.1.0",
+      "numpy": "2.2.6",
+      "scipy": "1.15.3"
+    },
+    "wall_s": 67.54
+  },
+  "legacy": {
+    "commit": "9f50c0d0e11c519fb8663a80b597b7903a3cdd18",
+    "cpu_s": 4.7181,
+    "device": null,
+    "peak_kib": 165652,
+    "python": "3.10.12",
+    "rows_sha256": "bee81457bd6bd79759c878df09a21869ebcc96cba70daff7ce874cca9ad0589c",
+    "source": "9f2ccfb6102849569346ef02f4e8d1556503e25b306147182c26c904f0f48308",
+    "start": "2026-12-16T03:13:07.673539+00:00",
+    "versions": {
+      "mujoco": "3.3.7",
+      "numpy": "2.2.6",
+      "scipy": "1.15.3"
+    },
+    "wall_s": 5.964
+  },
+  "local_bytes": 94392560,
+  "optics": {
+    "R": {
+      "added": 0,
+      "lost": 133120,
+      "pixel_changes": {
+        "00-01": 3115073,
+        "00-10": 349735,
+        "00-11": 3179414,
+        "01-11": 349695,
+        "10-11": 3003867
+      },
+      "reassigned": 3767266,
+      "shared": 6056506
+    },
+    "R2": {
+      "added": 0,
+      "lost": 132304,
+      "pixel_changes": {
+        "00-01": 3113531,
+        "00-10": 349993,
+        "00-11": 3179099,
+        "01-11": 349966,
+        "10-11": 3004211
+      },
+      "reassigned": 3767190,
+      "shared": 6056488
+    }
+  },
+  "raw": {
+    "changed": 370663,
+    "different_article": 1,
+    "gained": 0,
+    "lost": 140880,
+    "outside": 229783,
+    "rays": 7864320
+  },
+  "results": {
+    "R": {
+      "R": {
+        "cells": {
+          "00": {
+            "accepted": 37,
+            "accepted_wilson95": [
+              0.8014,
+              0.9742
+            ],
+            "repeated_change": 0,
+            "repeated_unknown": 3,
+            "scene": 35,
+            "scene_wilson95": [
+              0.7389,
+              0.9454
+            ],
+            "target": 37,
+            "target_wilson95": [
+              0.8014,
+              0.9742
+            ],
+            "wrong_scene": 2,
+            "wrong_target": 0
+          },
+          "01": {
+            "accepted": 37,
+            "accepted_wilson95": [
+              0.8014,
+              0.9742
+            ],
+            "repeated_change": 0,
+            "repeated_unknown": 3,
+            "scene": 35,
+            "scene_wilson95": [
+              0.7389,
+              0.9454
+            ],
+            "target": 37,
+            "target_wilson95": [
+              0.8014,
+              0.9742
+            ],
+            "wrong_scene": 2,
+            "wrong_target": 0
+          },
+          "10": {
+            "accepted": 37,
+            "accepted_wilson95": [
+              0.8014,
+              0.9742
+            ],
+            "repeated_change": 0,
+            "repeated_unknown": 3,
+            "scene": 33,
+            "scene_wilson95": [
+              0.6805,
+              0.9125
+            ],
+            "target": 37,
+            "target_wilson95": [
+              0.8014,
+              0.9742
+            ],
+            "wrong_scene": 4,
+            "wrong_target": 0
+          },
+          "11": {
+            "accepted": 37,
+            "accepted_wilson95": [
+              0.8014,
+              0.9742
+            ],
+            "repeated_change": 0,
+            "repeated_unknown": 3,
+            "scene": 35,
+            "scene_wilson95": [
+              0.7389,
+              0.9454
+            ],
+            "target": 37,
+            "target_wilson95": [
+              0.8014,
+              0.9742
+            ],
+            "wrong_scene": 2,
+            "wrong_target": 0
+          }
+        },
+        "deltas": {
+          "00-01": {
+            "accepted": {
+              "gains": 0,
+              "losses": 0
+            },
+            "estimates": {
+              "both": 37,
+              "changed": 0,
+              "size_mm": [
+                {
+                  "maximum": 2.6402,
+                  "median": 0.2288,
+                  "p95": 2.2518
+                },
+                {
+                  "maximum": 3.4707,
+                  "median": 0.1582,
+                  "p95": 1.9311
+                },
+                {
+                  "maximum": 0.3992,
+                  "median": 0.0631,
+                  "p95": 0.3387
+                }
+              ],
+              "support_mm": {
+                "maximum": 0.3724,
+                "median": 0.0152,
+                "p95": 0.2577
+              },
+              "trigger": 25,
+              "xy_mm": {
+                "maximum": 1.7144,
+                "median": 0.2854,
+                "p95": 1.1899
+              },
+              "yaw_deg": {
+                "maximum": 2.1909,
+                "median": 0.0,
+                "p95": 0.8075
+              }
+            },
+            "scene": {
+              "gains": 0,
+              "losses": 0
+            },
+            "target": {
+              "gains": 0,
+              "losses": 0
+            }
+          },
+          "00-10": {
+            "accepted": {
+              "gains": 0,
+              "losses": 0
+            },
+            "estimates": {
+              "both": 37,
+              "changed": 0,
+              "size_mm": [
+                {
+                  "maximum": 0.0247,
+                  "median": 0.0018,
+                  "p95": 0.01
+                },
+                {
+                  "maximum": 0.0247,
+                  "median": 0.0013,
+                  "p95": 0.01
+                },
+                {
+                  "maximum": 0.0464,
+                  "median": 0.0052,
+                  "p95": 0.0257
+                }
+              ],
+              "support_mm": {
+                "maximum": 0.125,
+                "median": 0.0172,
+                "p95": 0.1222
+              },
+              "trigger": 7,
+              "xy_mm": {
+                "maximum": 0.2014,
+                "median": 0.0429,
+                "p95": 0.1938
+              },
+              "yaw_deg": {
+                "maximum": 0.0003,
+                "median": 0.0,
+                "p95": 0.0001
+              }
+            },
+            "scene": {
+              "gains": 0,
+              "losses": 2
+            },
+            "target": {
+              "gains": 0,
+              "losses": 0
+            }
+          },
+          "00-11": {
+            "accepted": {
+              "after": 37,
+              "after_wilson95": [
+                0.8014,
+                0.9742
+              ],
+              "before": 37,
+              "delta_pp": 0.0,
+              "gains": 0,
+              "losses": 0,
+              "n": 40,
+              "task_mix95_pp": [
+                0.0,
+                0.0
+              ]
+            },
+            "estimates": {
+              "both": 37,
+              "changed": 0,
+              "size_mm": [
+                {
+                  "maximum": 2.6399,
+                  "median": 0.2285,
+                  "p95": 2.2472
+                },
+                {
+                  "maximum": 3.4715,
+                  "median": 0.1584,
+                  "p95": 1.9314
+                },
+                {
+                  "maximum": 0.4193,
+                  "median": 0.0679,
+                  "p95": 0.3399
+                }
+              ],
+              "support_mm": {
+                "maximum": 0.3558,
+                "median": 0.0517,
+                "p95": 0.2658
+              },
+              "trigger": 24,
+              "xy_mm": {
+                "maximum": 1.6989,
+                "median": 0.2662,
+                "p95": 1.2236
+              },
+              "yaw_deg": {
+                "maximum": 2.1909,
+                "median": 0.0,
+                "p95": 0.8076
+              }
+            },
+            "scene": {
+              "after": 35,
+              "after_wilson95": [
+                0.7389,
+                0.9454
+              ],
+              "before": 35,
+              "delta_pp": 0.0,
+              "gains": 0,
+              "losses": 0,
+              "n": 40,
+              "task_mix95_pp": [
+                0.0,
+                0.0
+              ]
+            },
+            "target": {
+              "after": 37,
+              "after_wilson95": [
+                0.8014,
+                0.9742
+              ],
+              "before": 37,
+              "delta_pp": 0.0,
+              "gains": 0,
+              "losses": 0,
+              "n": 40,
+              "task_mix95_pp": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "01-11": {
+            "accepted": {
+              "gains": 0,
+              "losses": 0
+            },
+            "estimates": {
+              "both": 37,
+              "changed": 0,
+              "size_mm": [
+                {
+                  "maximum": 0.0149,
+                  "median": 0.0018,
+                  "p95": 0.0086
+                },
+                {
+                  "maximum": 0.0149,
+                  "median": 0.001,
+                  "p95": 0.0086
+                },
+                {
+                  "maximum": 0.0457,
+                  "median": 0.0031,
+                  "p95": 0.0202
+                }
+              ],
+              "support_mm": {
+                "maximum": 0.0576,
+                "median": 0.0109,
+                "p95": 0.0527
+              },
+              "trigger": 0,
+              "xy_mm": {
+                "maximum": 0.1108,
+                "median": 0.0288,
+                "p95": 0.1068
+              },
+              "yaw_deg": {
+                "maximum": 0.0003,
+                "median": 0.0,
+                "p95": 0.0001
+              }
+            },
+            "scene": {
+              "gains": 0,
+              "losses": 0
+            },
+            "target": {
+              "gains": 0,
+              "losses": 0
+            }
+          },
+          "10-11": {
+            "accepted": {
+              "gains": 0,
+              "losses": 0
+            },
+            "estimates": {
+              "both": 37,
+              "changed": 0,
+              "size_mm": [
+                {
+                  "maximum": 2.6392,
+                  "median": 0.228,
+                  "p95": 2.2548
+                },
+                {
+                  "maximum": 3.4703,
+                  "median": 0.1587,
+                  "p95": 1.9303
+                },
+                {
+                  "maximum": 0.4059,
+                  "median": 0.064,
+                  "p95": 0.3471
+                }
+              ],
+              "support_mm": {
+                "maximum": 0.3752,
+                "median": 0.0494,
+                "p95": 0.3173
+              },
+              "trigger": 25,
+              "xy_mm": {
+                "maximum": 1.7362,
+                "median": 0.2742,
+                "p95": 1.1592
+              },
+              "yaw_deg": {
+                "maximum": 2.1909,
+                "median": 0.0,
+                "p95": 0.8076
+              }
+            },
+            "scene": {
+              "gains": 2,
+              "losses": 0
+            },
+            "target": {
+              "gains": 0,
+              "losses": 0
+            }
+          }
+        },
+        "effects": {
+          "accepted": {
+            "geometry_pp": 0.0,
+            "interaction_pp": 0.0,
+            "noise_pp": 0.0,
+            "total_pp": 0.0
+          },
+          "scene": {
+            "geometry_pp": -2.5,
+            "interaction_pp": 5.0,
+            "noise_pp": 2.5,
+            "total_pp": 0.0
+          },
+          "target": {
+            "geometry_pp": 0.0,
+            "interaction_pp": 0.0,
+            "noise_pp": 0.0,
+            "total_pp": 0.0
+          }
+        },
+        "n": 40
+      },
+      "S": {
+        "cells": {
+          "00": {
+            "accepted": 40,
+            "accepted_wilson95": [
+              0.9124,
+              1.0
+            ],
+            "repeated_change": 0,
+            "repeated_unknown": 0,
+            "scene": 36,
+            "scene_wilson95": [
+              0.7695,
+              0.9604
+            ],
+            "target": 38,
+            "target_wilson95": [
+              0.835,
+              0.9862
+            ],
+            "wrong_scene": 4,
+            "wrong_target": 2
+          },
+          "01": {
+            "accepted": 40,
+            "accepted_wilson95": [
+              0.9124,
+              1.0
+            ],
+            "repeated_change": 0,
+            "repeated_unknown": 0,
+            "scene": 36,
+            "scene_wilson95": [
+              0.7695,
+              0.9604
+            ],
+            "target": 38,
+            "target_wilson95": [
+              0.835,
+              0.9862
+            ],
+            "wrong_scene": 4,
+            "wrong_target": 2
+          },
+          "10": {
+            "accepted": 40,
+            "accepted_wilson95": [
+              0.9124,
+              1.0
+            ],
+            "repeated_change": 0,
+            "repeated_unknown": 0,
+            "scene": 34,
+            "scene_wilson95": [
+              0.7093,
+              0.9294
+            ],
+            "target": 38,
+            "target_wilson95": [
+              0.835,
+              0.9862
+            ],
+            "wrong_scene": 6,
+            "wrong_target": 2
+          },
+          "11": {
+            "accepted": 40,
+            "accepted_wilson95": [
+              0.9124,
+              1.0
+            ],
+            "repeated_change": 0,
+            "repeated_unknown": 0,
+            "scene": 36,
+            "scene_wilson95": [
+              0.7695,
+              0.9604
+            ],
+            "target": 38,
+            "target_wilson95": [
+              0.835,
+              0.9862
+            ],
+            "wrong_scene": 4,
+            "wrong_target": 2
+          }
+        },
+        "deltas": {
+          "00-01": {
+            "accepted": {
+              "gains": 0,
+              "losses": 0
+            },
+            "estimates": {
+              "both": 40,
+              "changed": 0,
+              "size_mm": [
+                {
+                  "maximum": 2.4684,
+                  "median": 0.2209,
+                  "p95": 1.6361
+                },
+                {
+                  "maximum": 4.1104,
+                  "median": 0.1444,
+                  "p95": 1.6383
+                },
+                {
+                  "maximum": 0.3982,
+                  "median": 0.0653,
+                  "p95": 0.329
+                }
+              ],
+              "support_mm": {
+                "maximum": 0.0227,
+                "median": 0.0039,
+                "p95": 0.0146
+              },
+              "trigger": 23,
+              "xy_mm": {
+                "maximum": 1.7355,
+                "median": 0.2411,
+                "p95": 1.279
+              },
+              "yaw_deg": {
+                "maximum": 2.1891,
+                "median": 0.0,
+                "p95": 0.6214
+              }
+            },
+            "scene": {
+              "gains": 0,
+              "losses": 0
+            },
+            "target": {
+              "gains": 0,
+              "losses": 0
+            }
+          },
+          "00-10": {
+            "accepted": {
+              "gains": 0,
+              "losses": 0
+            },
+            "estimates": {
+              "both": 40,
+              "changed": 0,
+              "size_mm": [
+                {
+                  "maximum": 0.0187,
+                  "median": 0.0,
+                  "p95": 0.0015
+                },
+                {
+                  "maximum": 0.0187,
+                  "median": 0.0,
+                  "p95": 0.001
+                },
+                {
+                  "maximum": 0.0504,
+                  "median": 0.019,
+                  "p95": 0.0466
+                }
+              ],
+              "support_mm": {
+                "maximum": 0.049,
+                "median": 0.021,
+                "p95": 0.0466
+              },
+              "trigger": 0,
+              "xy_mm": {
+                "maximum": 0.0195,
+                "median": 0.0,
+                "p95": 0.0001
+              },
+              "yaw_deg": {
+                "maximum": 0.0,
+                "median": 0.0,
+                "p95": 0.0
+              }
+            },
+            "scene": {
+              "gains": 0,
+              "losses": 2
+            },
+            "target": {
+              "gains": 0,
+              "losses": 0
+            }
+          },
+          "00-11": {
+            "accepted": {
+              "after": 40,
+              "after_wilson95": [
+                0.9124,
+                1.0
+              ],
+              "before": 40,
+              "delta_pp": 0.0,
+              "gains": 0,
+              "losses": 0,
+              "n": 40,
+              "task_mix95_pp": [
+                0.0,
+                0.0
+              ]
+            },
+            "estimates": {
+              "both": 40,
+              "changed": 0,
+              "size_mm": [
+                {
+                  "maximum": 2.4684,
+                  "median": 0.2208,
+                  "p95": 1.6361
+                },
+                {
+                  "maximum": 4.1104,
+                  "median": 0.1444,
+                  "p95": 1.6383
+                },
+                {
+                  "maximum": 0.3844,
+                  "median": 0.0799,
+                  "p95": 0.3229
+                }
+              ],
+              "support_mm": {
+                "maximum": 0.0503,
+                "median": 0.0202,
+                "p95": 0.047
+              },
+              "trigger": 24,
+              "xy_mm": {
+                "maximum": 1.7355,
+                "median": 0.2411,
+                "p95": 1.2788
+              },
+              "yaw_deg": {
+                "maximum": 2.1891,
+                "median": 0.0,
+                "p95": 0.6214
+              }
+            },
+            "scene": {
+              "after": 36,
+              "after_wilson95": [
+                0.7695,
+                0.9604
+              ],
+              "before": 36,
+              "delta_pp": 0.0,
+              "gains": 0,
+              "losses": 0,
+              "n": 40,
+              "task_mix95_pp": [
+                0.0,
+                0.0
+              ]
+            },
+            "target": {
+              "after": 38,
+              "after_wilson95": [
+                0.835,
+                0.9862
+              ],
+              "before": 38,
+              "delta_pp": 0.0,
+              "gains": 0,
+              "losses": 0,
+              "n": 40,
+              "task_mix95_pp": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "01-11": {
+            "accepted": {
+              "gains": 0,
+              "losses": 0
+            },
+            "estimates": {
+              "both": 40,
+              "changed": 0,
+              "size_mm": [
+                {
+                  "maximum": 0.0123,
+                  "median": 0.0,
+                  "p95": 0.0018
+                },
+                {
+                  "maximum": 0.0935,
+                  "median": 0.0,
+                  "p95": 0.001
+                },
+                {
+                  "maximum": 0.0457,
+                  "median": 0.0203,
+                  "p95": 0.0413
+                }
+              ],
+              "support_mm": {
+                "maximum": 0.0457,
+                "median": 0.0215,
+                "p95": 0.0412
+              },
+              "trigger": 0,
+              "xy_mm": {
+                "maximum": 0.0976,
+                "median": 0.0,
+                "p95": 0.0002
+              },
+              "yaw_deg": {
+                "maximum": 0.2067,
+                "median": 0.0,
+                "p95": 0.0
+              }
+            },
+            "scene": {
+              "gains": 0,
+              "losses": 0
+            },
+            "target": {
+              "gains": 0,
+              "losses": 0
+            }
+          },
+          "10-11": {
+            "accepted": {
+              "gains": 0,
+              "losses": 0
+            },
+            "estimates": {
+              "both": 40,
+              "changed": 0,
+              "size_mm": [
+                {
+                  "maximum": 2.4684,
+                  "median": 0.2209,
+                  "p95": 1.6361
+                },
+                {
+                  "maximum": 4.1104,
+                  "median": 0.1444,
+                  "p95": 1.6383
+                },
+                {
+                  "maximum": 0.3958,
+                  "median": 0.063,
+                  "p95": 0.322
+                }
+              ],
+              "support_mm": {
+                "maximum": 0.0149,
+                "median": 0.0012,
+                "p95": 0.0117
+              },
+              "trigger": 23,
+              "xy_mm": {
+                "maximum": 1.7355,
+                "median": 0.2411,
+                "p95": 1.2788
+              },
+              "yaw_deg": {
+                "maximum": 2.1891,
+                "median": 0.0,
+                "p95": 0.6214
+              }
+            },
+            "scene": {
+              "gains": 2,
+              "losses": 0
+            },
+            "target": {
+              "gains": 0,
+              "losses": 0
+            }
+          }
+        },
+        "effects": {
+          "accepted": {
+            "geometry_pp": 0.0,
+            "interaction_pp": 0.0,
+            "noise_pp": 0.0,
+            "total_pp": 0.0
+          },
+          "scene": {
+            "geometry_pp": -2.5,
+            "interaction_pp": 5.0,
+            "noise_pp": 2.5,
+            "total_pp": 0.0
+          },
+          "target": {
+            "geometry_pp": 0.0,
+            "interaction_pp": 0.0,
+            "noise_pp": 0.0,
+            "total_pp": 0.0
+          }
+        },
+        "n": 40
+      }
+    },
+    "R2": {
+      "R": {
+        "cells": {
+          "00": {
+            "accepted": 37,
+            "accepted_wilson95": [
+              0.8014,
+              0.9742
+            ],
+            "repeated_change": 0,
+            "repeated_unknown": 3,
+            "scene": 35,
+            "scene_wilson95": [
+              0.7389,
+              0.9454
+            ],
+            "target": 37,
+            "target_wilson95": [
+              0.8014,
+              0.9742
+            ],
+            "wrong_scene": 2,
+            "wrong_target": 0
+          },
+          "01": {
+            "accepted": 37,
+            "accepted_wilson95": [
+              0.8014,
+              0.9742
+            ],
+            "repeated_change": 0,
+            "repeated_unknown": 3,
+            "scene": 33,
+            "scene_wilson95": [
+              0.6805,
+              0.9125
+            ],
+            "target": 37,
+            "target_wilson95": [
+              0.8014,
+              0.9742
+            ],
+            "wrong_scene": 4,
+            "wrong_target": 0
+          },
+          "10": {
+            "accepted": 37,
+            "accepted_wilson95": [
+              0.8014,
+              0.9742
+            ],
+            "repeated_change": 0,
+            "repeated_unknown": 3,
+            "scene": 35,
+            "scene_wilson95": [
+              0.7389,
+              0.9454
+            ],
+            "target": 37,
+            "target_wilson95": [
+              0.8014,
+              0.9742
+            ],
+            "wrong_scene": 2,
+            "wrong_target": 0
+          },
+          "11": {
+            "accepted": 37,
+            "accepted_wilson95": [
+              0.8014,
+              0.9742
+            ],
+            "repeated_change": 0,
+            "repeated_unknown": 3,
+            "scene": 33,
+            "scene_wilson95": [
+              0.6805,
+              0.9125
+            ],
+            "target": 37,
+            "target_wilson95": [
+              0.8014,
+              0.9742
+            ],
+            "wrong_scene": 4,
+            "wrong_target": 0
+          }
+        },
+        "deltas": {
+          "00-01": {
+            "accepted": {
+              "gains": 0,
+              "losses": 0
+            },
+            "estimates": {
+              "both": 37,
+              "changed": 0,
+              "size_mm": [
+                {
+                  "maximum": 3.1472,
+                  "median": 0.324,
+                  "p95": 1.8363
+                },
+                {
+                  "maximum": 2.5035,
+                  "median": 0.2481,
+                  "p95": 1.4606
+                },
+                {
+                  "maximum": 0.4228,
+                  "median": 0.0643,
+                  "p95": 0.3902
+                }
+              ],
+              "support_mm": {
+                "maximum": 0.1976,
+                "median": 0.0234,
+                "p95": 0.1172
+              },
+              "trigger": 25,
+              "xy_mm": {
+                "maximum": 1.161,
+                "median": 0.2609,
+                "p95": 0.8419
+              },
+              "yaw_deg": {
+                "maximum": 2.7128,
+                "median": 0.0,
+                "p95": 1.5397
+              }
+            },
+            "scene": {
+              "gains": 0,
+              "losses": 2
+            },
+            "target": {
+              "gains": 0,
+              "losses": 0
+            }
+          },
+          "00-10": {
+            "accepted": {
+              "gains": 0,
+              "losses": 0
+            },
+            "estimates": {
+              "both": 37,
+              "changed": 0,
+              "size_mm": [
+                {
+                  "maximum": 0.0422,
+                  "median": 0.0016,
+                  "p95": 0.0137
+                },
+                {
+                  "maximum": 0.0422,
+                  "median": 0.001,
+                  "p95": 0.0094
+                },
+                {
+                  "maximum": 0.0647,
+                  "median": 0.003,
+                  "p95": 0.0254
+                }
+              ],
+              "support_mm": {
+                "maximum": 0.1714,
+                "median": 0.0239,
+                "p95": 0.0874
+              },
+              "trigger": 2,
+              "xy_mm": {
+                "maximum": 0.229,
+                "median": 0.0443,
+                "p95": 0.1219
+              },
+              "yaw_deg": {
+                "maximum": 0.0011,
+                "median": 0.0,
+                "p95": 0.0001
+              }
+            },
+            "scene": {
+              "gains": 0,
+              "losses": 0
+            },
+            "target": {
+              "gains": 0,
+              "losses": 0
+            }
+          },
+          "00-11": {
+            "accepted": {
+              "after": 37,
+              "after_wilson95": [
+                0.8014,
+                0.9742
+              ],
+              "before": 37,
+              "delta_pp": 0.0,
+              "gains": 0,
+              "losses": 0,
+              "n": 40,
+              "task_mix95_pp": [
+                0.0,
+                0.0
+              ]
+            },
+            "estimates": {
+              "both": 37,
+              "changed": 0,
+              "size_mm": [
+                {
+                  "maximum": 3.1463,
+                  "median": 0.3286,
+                  "p95": 1.8391
+                },
+                {
+                  "maximum": 2.5047,
+                  "median": 0.2481,
+                  "p95": 1.4613
+                },
+                {
+                  "maximum": 0.426,
+                  "median": 0.0537,
+                  "p95": 0.3774
+                }
+              ],
+              "support_mm": {
+                "maximum": 0.2712,
+                "median": 0.0283,
+                "p95": 0.2349
+              },
+              "trigger": 27,
+              "xy_mm": {
+                "maximum": 1.1825,
+                "median": 0.2934,
+                "p95": 0.8569
+              },
+              "yaw_deg": {
+                "maximum": 2.7131,
+                "median": 0.0,
+                "p95": 1.5397
+              }
+            },
+            "scene": {
+              "after": 33,
+              "after_wilson95": [
+                0.6805,
+                0.9125
+              ],
+              "before": 35,
+              "delta_pp": -5.0,
+              "gains": 0,
+              "losses": 2,
+              "n": 40,
+              "task_mix95_pp": [
+                -15.0,
+                0.0
+              ]
+            },
+            "target": {
+              "after": 37,
+              "after_wilson95": [
+                0.8014,
+                0.9742
+              ],
+              "before": 37,
+              "delta_pp": 0.0,
+              "gains": 0,
+              "losses": 0,
+              "n": 40,
+              "task_mix95_pp": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "01-11": {
+            "accepted": {
+              "gains": 0,
+              "losses": 0
+            },
+            "estimates": {
+              "both": 37,
+              "changed": 0,
+              "size_mm": [
+                {
+                  "maximum": 0.0165,
+                  "median": 0.0014,
+                  "p95": 0.0087
+                },
+                {
+                  "maximum": 0.0165,
+                  "median": 0.001,
+                  "p95": 0.0076
+                },
+                {
+                  "maximum": 0.0457,
+                  "median": 0.0038,
+                  "p95": 0.0169
+                }
+              ],
+              "support_mm": {
+                "maximum": 0.1289,
+                "median": 0.0247,
+                "p95": 0.122
+              },
+              "trigger": 7,
+              "xy_mm": {
+                "maximum": 0.209,
+                "median": 0.0409,
+                "p95": 0.1948
+              },
+              "yaw_deg": {
+                "maximum": 0.0016,
+                "median": 0.0,
+                "p95": 0.0003
+              }
+            },
+            "scene": {
+              "gains": 0,
+              "losses": 0
+            },
+            "target": {
+              "gains": 0,
+              "losses": 0
+            }
+          },
+          "10-11": {
+            "accepted": {
+              "gains": 0,
+              "losses": 0
+            },
+            "estimates": {
+              "both": 37,
+              "changed": 0,
+              "size_mm": [
+                {
+                  "maximum": 3.1474,
+                  "median": 0.325,
+                  "p95": 1.8366
+                },
+                {
+                  "maximum": 2.5033,
+                  "median": 0.2481,
+                  "p95": 1.4602
+                },
+                {
+                  "maximum": 0.424,
+                  "median": 0.0656,
+                  "p95": 0.3874
+                }
+              ],
+              "support_mm": {
+                "maximum": 0.2436,
+                "median": 0.0247,
+                "p95": 0.1775
+              },
+              "trigger": 27,
+              "xy_mm": {
+                "maximum": 1.1448,
+                "median": 0.2497,
+                "p95": 0.8591
+              },
+              "yaw_deg": {
+                "maximum": 2.7131,
+                "median": 0.0,
+                "p95": 1.5394
+              }
+            },
+            "scene": {
+              "gains": 0,
+              "losses": 2
+            },
+            "target": {
+              "gains": 0,
+              "losses": 0
+            }
+          }
+        },
+        "effects": {
+          "accepted": {
+            "geometry_pp": 0.0,
+            "interaction_pp": 0.0,
+            "noise_pp": 0.0,
+            "total_pp": 0.0
+          },
+          "scene": {
+            "geometry_pp": 0.0,
+            "interaction_pp": 0.0,
+            "noise_pp": -5.0,
+            "total_pp": -5.0
+          },
+          "target": {
+            "geometry_pp": 0.0,
+            "interaction_pp": 0.0,
+            "noise_pp": 0.0,
+            "total_pp": 0.0
+          }
+        },
+        "n": 40
+      },
+      "S": {
+        "cells": {
+          "00": {
+            "accepted": 40,
+            "accepted_wilson95": [
+              0.9124,
+              1.0
+            ],
+            "repeated_change": 0,
+            "repeated_unknown": 0,
+            "scene": 36,
+            "scene_wilson95": [
+              0.7695,
+              0.9604
+            ],
+            "target": 38,
+            "target_wilson95": [
+              0.835,
+              0.9862
+            ],
+            "wrong_scene": 4,
+            "wrong_target": 2
+          },
+          "01": {
+            "accepted": 40,
+            "accepted_wilson95": [
+              0.9124,
+              1.0
+            ],
+            "repeated_change": 0,
+            "repeated_unknown": 0,
+            "scene": 34,
+            "scene_wilson95": [
+              0.7093,
+              0.9294
+            ],
+            "target": 38,
+            "target_wilson95": [
+              0.835,
+              0.9862
+            ],
+            "wrong_scene": 6,
+            "wrong_target": 2
+          },
+          "10": {
+            "accepted": 40,
+            "accepted_wilson95": [
+              0.9124,
+              1.0
+            ],
+            "repeated_change": 0,
+            "repeated_unknown": 0,
+            "scene": 36,
+            "scene_wilson95": [
+              0.7695,
+              0.9604
+            ],
+            "target": 38,
+            "target_wilson95": [
+              0.835,
+              0.9862
+            ],
+            "wrong_scene": 4,
+            "wrong_target": 2
+          },
+          "11": {
+            "accepted": 40,
+            "accepted_wilson95": [
+              0.9124,
+              1.0
+            ],
+            "repeated_change": 0,
+            "repeated_unknown": 0,
+            "scene": 34,
+            "scene_wilson95": [
+              0.7093,
+              0.9294
+            ],
+            "target": 38,
+            "target_wilson95": [
+              0.835,
+              0.9862
+            ],
+            "wrong_scene": 6,
+            "wrong_target": 2
+          }
+        },
+        "deltas": {
+          "00-01": {
+            "accepted": {
+              "gains": 0,
+              "losses": 0
+            },
+            "estimates": {
+              "both": 40,
+              "changed": 0,
+              "size_mm": [
+                {
+                  "maximum": 1.9766,
+                  "median": 0.3249,
+                  "p95": 1.493
+                },
+                {
+                  "maximum": 2.5921,
+                  "median": 0.2502,
+                  "p95": 1.5046
+                },
+                {
+                  "maximum": 0.5212,
+                  "median": 0.0706,
+                  "p95": 0.413
+                }
+              ],
+              "support_mm": {
+                "maximum": 0.0407,
+                "median": 0.0034,
+                "p95": 0.016
+              },
+              "trigger": 29,
+              "xy_mm": {
+                "maximum": 1.0417,
+                "median": 0.2605,
+                "p95": 0.8226
+              },
+              "yaw_deg": {
+                "maximum": 2.7096,
+                "median": 0.0,
+                "p95": 1.4841
+              }
+            },
+            "scene": {
+              "gains": 0,
+              "losses": 2
+            },
+            "target": {
+              "gains": 0,
+              "losses": 0
+            }
+          },
+          "00-10": {
+            "accepted": {
+              "gains": 0,
+              "losses": 0
+            },
+            "estimates": {
+              "both": 40,
+              "changed": 0,
+              "size_mm": [
+                {
+                  "maximum": 0.0061,
+                  "median": 0.0,
+                  "p95": 0.0014
+                },
+                {
+                  "maximum": 0.0012,
+                  "median": 0.0,
+                  "p95": 0.0008
+                },
+                {
+                  "maximum": 0.0464,
+                  "median": 0.0169,
+                  "p95": 0.0434
+                }
+              ],
+              "support_mm": {
+                "maximum": 0.0464,
+                "median": 0.0266,
+                "p95": 0.0434
+              },
+              "trigger": 0,
+              "xy_mm": {
+                "maximum": 0.0015,
+                "median": 0.0,
+                "p95": 0.0
+              },
+              "yaw_deg": {
+                "maximum": 0.0,
+                "median": 0.0,
+                "p95": 0.0
+              }
+            },
+            "scene": {
+              "gains": 0,
+              "losses": 0
+            },
+            "target": {
+              "gains": 0,
+              "losses": 0
+            }
+          },
+          "00-11": {
+            "accepted": {
+              "after": 40,
+              "after_wilson95": [
+                0.9124,
+                1.0
+              ],
+              "before": 40,
+              "delta_pp": 0.0,
+              "gains": 0,
+              "losses": 0,
+              "n": 40,
+              "task_mix95_pp": [
+                0.0,
+                0.0
+              ]
+            },
+            "estimates": {
+              "both": 40,
+              "changed": 0,
+              "size_mm": [
+                {
+                  "maximum": 1.9766,
+                  "median": 0.3248,
+                  "p95": 1.493
+                },
+                {
+                  "maximum": 2.5921,
+                  "median": 0.2502,
+                  "p95": 1.5046
+                },
+                {
+                  "maximum": 0.4826,
+                  "median": 0.0554,
+                  "p95": 0.4243
+                }
+              ],
+              "support_mm": {
+                "maximum": 0.0532,
+                "median": 0.0235,
+                "p95": 0.0465
+              },
+              "trigger": 29,
+              "xy_mm": {
+                "maximum": 1.0417,
+                "median": 0.2605,
+                "p95": 0.8226
+              },
+              "yaw_deg": {
+                "maximum": 2.7096,
+                "median": 0.0,
+                "p95": 1.4841
+              }
+            },
+            "scene": {
+              "after": 34,
+              "after_wilson95": [
+                0.7093,
+                0.9294
+              ],
+              "before": 36,
+              "delta_pp": -5.0,
+              "gains": 0,
+              "losses": 2,
+              "n": 40,
+              "task_mix95_pp": [
+                -15.0,
+                0.0
+              ]
+            },
+            "target": {
+              "after": 38,
+              "after_wilson95": [
+                0.835,
+                0.9862
+              ],
+              "before": 38,
+              "delta_pp": 0.0,
+              "gains": 0,
+              "losses": 0,
+              "n": 40,
+              "task_mix95_pp": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "01-11": {
+            "accepted": {
+              "gains": 0,
+              "losses": 0
+            },
+            "estimates": {
+              "both": 40,
+              "changed": 0,
+              "size_mm": [
+                {
+                  "maximum": 0.001,
+                  "median": 0.0,
+                  "p95": 0.0008
+                },
+                {
+                  "maximum": 0.001,
+                  "median": 0.0,
+                  "p95": 0.0008
+                },
+                {
+                  "maximum": 0.0461,
+                  "median": 0.016,
+                  "p95": 0.0419
+                }
+              ],
+              "support_mm": {
+                "maximum": 0.0461,
+                "median": 0.0202,
+                "p95": 0.0419
+              },
+              "trigger": 0,
+              "xy_mm": {
+                "maximum": 0.0,
+                "median": 0.0,
+                "p95": 0.0
+              },
+              "yaw_deg": {
+                "maximum": 0.0,
+                "median": 0.0,
+                "p95": 0.0
+              }
+            },
+            "scene": {
+              "gains": 0,
+              "losses": 0
+            },
+            "target": {
+              "gains": 0,
+              "losses": 0
+            }
+          },
+          "10-11": {
+            "accepted": {
+              "gains": 0,
+              "losses": 0
+            },
+            "estimates": {
+              "both": 40,
+              "changed": 0,
+              "size_mm": [
+                {
+                  "maximum": 1.9766,
+                  "median": 0.3249,
+                  "p95": 1.493
+                },
+                {
+                  "maximum": 2.5921,
+                  "median": 0.2502,
+                  "p95": 1.5046
+                },
+                {
+                  "maximum": 0.5168,
+                  "median": 0.0705,
+                  "p95": 0.4009
+                }
+              ],
+              "support_mm": {
+                "maximum": 0.0392,
+                "median": 0.0025,
+                "p95": 0.0133
+              },
+              "trigger": 29,
+              "xy_mm": {
+                "maximum": 1.0417,
+                "median": 0.2605,
+                "p95": 0.8226
+              },
+              "yaw_deg": {
+                "maximum": 2.7096,
+                "median": 0.0,
+                "p95": 1.4841
+              }
+            },
+            "scene": {
+              "gains": 0,
+              "losses": 2
+            },
+            "target": {
+              "gains": 0,
+              "losses": 0
+            }
+          }
+        },
+        "effects": {
+          "accepted": {
+            "geometry_pp": 0.0,
+            "interaction_pp": 0.0,
+            "noise_pp": 0.0,
+            "total_pp": 0.0
+          },
+          "scene": {
+            "geometry_pp": 0.0,
+            "interaction_pp": 0.0,
+            "noise_pp": -5.0,
+            "total_pp": -5.0
+          },
+          "target": {
+            "geometry_pp": 0.0,
+            "interaction_pp": 0.0,
+            "noise_pp": 0.0,
+            "total_pp": 0.0
+          }
+        },
+        "n": 40
+      }
+    }
+  },
+  "source": {
+    "archive": {
+      "batch": "cxrefresh01",
+      "commit": "63f79260c6049a597e1da9cb4d3248265ddfd0df",
+      "packages": {
+        "mujoco": "3.3.7",
+        "numpy": "2.2.6",
+        "scipy": "1.15.3"
+      },
+      "python": "3.10.12",
+      "raw_digest": "099a7d8caeeb2934d63262bc43df15d4ff59c59050bcce66fe21ca41a191f4cd",
+      "source": "0c8347bc65ac2b3e1be177ad2111ba53f0e61fe725c8259eb56b9260781a0cfe"
+    },
+    "commit": "a6c252bcae003f52e130a5f53edf540d1354ad5f",
+    "rays": "a14f5ccc83ea1d5f6ce56582e2288b9fafe4c4f8ba1ce98f719fbd713c8e15ca"
+  }
+}
