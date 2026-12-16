@@ -23,6 +23,7 @@ MODULES = ("cx.launch", "cx.replay", "cx.motion_check", "cxcloth.reaction", "cxc
            "robot.run", "cxsense.depthbench", "cx.rigid", "cxcloth.coupled_study",
            "hardware.cx_cost.harness_fit", "cxsense.raybench", "cx.device_report",
            "cxcloth.coupled_speed", "cxsense.raycross", "cxcloth.coupled_view", "hardware.cx_cost.harness",
+           "cxsense.motionbench",
            "hardware.cx_cost.tandem", "hardware.cx_cost.tandem_web", "hardware.cx_cost.tandem_elastic")
 START, WARM, STOP, ABORT = 65., 70., 76., 94.
 INTERVAL = .05
@@ -127,7 +128,8 @@ def main():
         p.error("Leave the launcher at one worker")
     if args.module == "robot.run" and args.args != ["replay", "flexhost-0000-0860e7ca"]:
         p.error("Only the pinned single-thread CPU control is registered")
-    if args.module in ("cxsense.depthbench", "cxsense.raybench") and args.args not in (["report"], ["csv"]):
+    if (args.module in ("cxsense.depthbench", "cxsense.raybench", "cxsense.motionbench")
+            and args.args not in (["report"], ["csv"])):
         p.error("Launch CUDA tests only through cx.device")
     if args.module == "cxcloth.coupled_study" and args.args not in (["--check"], ["--kernel-check"]):
         p.error("Launch cloth simulations only through cx.device")
