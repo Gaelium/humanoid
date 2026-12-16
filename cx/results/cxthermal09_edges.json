@@ -1,0 +1,90 @@
+{
+  "covered": 2892,
+  "events": [
+    {
+      "duration_ms": 251.1,
+      "editor_threads": [
+        {
+          "core": 42,
+          "last_cpu": 26,
+          "leader": true,
+          "moved": true,
+          "ticks": 5
+        },
+        {
+          "core": 8,
+          "last_cpu": 4,
+          "leader": false,
+          "moved": true,
+          "ticks": 1
+        },
+        {
+          "core": 41,
+          "last_cpu": 25,
+          "leader": false,
+          "moved": true,
+          "ticks": 2
+        },
+        {
+          "core": 4,
+          "last_cpu": 2,
+          "leader": false,
+          "moved": true,
+          "ticks": 1
+        },
+        {
+          "core": 20,
+          "last_cpu": 11,
+          "leader": false,
+          "moved": false,
+          "ticks": 1
+        },
+        {
+          "core": 46,
+          "last_cpu": 30,
+          "leader": false,
+          "moved": true,
+          "ticks": 1
+        }
+      ],
+      "editor_ticks": 23,
+      "elapsed_s": 310.1007,
+      "hottest_core_C": 51,
+      "observer_C": 86,
+      "peaks": [
+        {
+          "core": 44,
+          "cpu": 28,
+          "parts": [
+            0,
+            9,
+            0,
+            0
+          ],
+          "ticks": 9
+        }
+      ],
+      "surrounding": [
+        {
+          "action": "run",
+          "offset_ms": -50.7,
+          "package_C": 55.0
+        },
+        {
+          "action": "rest",
+          "offset_ms": 0.3,
+          "package_C": 86.0
+        }
+      ]
+    }
+  ],
+  "guard_sha256": "9c216ee0fabfe91ad5e2c8c95a6b839da588bfcb95af043d9f4ad97c05650524",
+  "parts": [
+    "user",
+    "nice",
+    "system",
+    "interrupt"
+  ],
+  "ticks_per_s": 100,
+  "trace_sha256": "77ba52853ed944bc6124f0b16643a32b3e4940b87e69a76e8bc949450322c910"
+}

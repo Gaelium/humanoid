@@ -650,3 +650,16 @@ component studies.
   incorrect clock assumption. Verify that all six selected
   non-wrist servos remain separate from the serial wrist loop
   with `tests.test_cxsense_rolling` in each environment.
+
+- `4972401309831da89c02c25f6b072961eb8baccc` verified six
+  non-wrist servos on both runtimes. [Linked action replay](cxsense/cxwheel02.md)
+  covered 8,534 frames. The new Codex arm latch reduced moving
+  misses from 21 to zero out of 952 on frozen and experimental
+  paths, adding 120 quiet holds after contact. Only two collisions
+  occurred and the bin alarm lagged the first tip flag by 15 ms.
+  Check all sample phases before testing any simulated response.
+  [R8](cxcloth/results09.md#r8-original-control--16-december-2026-utc)
+  reproduced all 9,682 original exchanges and still acquired 0/24.
+  Reproduce using the linked guards. The sustained CPU restriction
+  stays active. Sparse telemetry revealed a brief hot sample
+  between two GPU supervisor polls.

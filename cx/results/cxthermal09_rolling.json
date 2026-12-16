@@ -1,0 +1,122 @@
+{
+  "burst_intervals": 125,
+  "events": [
+    {
+      "action": "rest",
+      "burst": true,
+      "busiest": [
+        {
+          "core": 34,
+          "irq": 0,
+          "lane": 18,
+          "nice": 0,
+          "system": 0,
+          "ticks": 4,
+          "user": 4
+        },
+        {
+          "core": 28,
+          "irq": 0,
+          "lane": 14,
+          "nice": 0,
+          "system": 0,
+          "ticks": 4,
+          "user": 4
+        },
+        {
+          "core": 16,
+          "irq": 0,
+          "lane": 8,
+          "nice": 0,
+          "system": 0,
+          "ticks": 4,
+          "user": 4
+        },
+        {
+          "core": 4,
+          "irq": 0,
+          "lane": 2,
+          "nice": 0,
+          "system": 1,
+          "ticks": 4,
+          "user": 3
+        }
+      ],
+      "duration_ms": 251.9,
+      "editor_ticks": 36,
+      "guard_peak_C": 86.0,
+      "hot_samples": 1,
+      "leading": [
+        {
+          "label": "code",
+          "ticks": 36
+        },
+        {
+          "label": "codex",
+          "ticks": 2
+        },
+        {
+          "label": "python",
+          "ticks": 1
+        },
+        {
+          "label": "codex",
+          "ticks": 1
+        }
+      ],
+      "probe_C": 55,
+      "state_before": "run",
+      "threads": [
+        {
+          "core": 16,
+          "editor": true,
+          "label": "code",
+          "last_lane": 8,
+          "leader": true,
+          "moved": true,
+          "ticks": 9
+        },
+        {
+          "core": 20,
+          "editor": false,
+          "label": "codex",
+          "last_lane": 10,
+          "leader": false,
+          "moved": false,
+          "ticks": 2
+        },
+        {
+          "core": 28,
+          "editor": true,
+          "label": "code",
+          "last_lane": 14,
+          "leader": false,
+          "moved": true,
+          "ticks": 4
+        },
+        {
+          "core": 0,
+          "editor": true,
+          "label": "code",
+          "last_lane": 1,
+          "leader": false,
+          "moved": true,
+          "ticks": 4
+        }
+      ],
+      "worker_ticks": 1
+    }
+  ],
+  "guard_hot": 1,
+  "guard_peak_C": 86.0,
+  "guard_sha256": "9c216ee0fabfe91ad5e2c8c95a6b839da588bfcb95af043d9f4ad97c05650524",
+  "hot_during_burst": 1,
+  "hot_other": 0,
+  "linked_hot": 1,
+  "observer_cpu_pct": 0.596,
+  "observer_peak_C": 86,
+  "other_intervals": 2737,
+  "samples": 4788,
+  "ticks_per_s": 100,
+  "trace_sha256": "77ba52853ed944bc6124f0b16643a32b3e4940b87e69a76e8bc949450322c910"
+}

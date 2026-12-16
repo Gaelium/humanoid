@@ -1,0 +1,1044 @@
+{
+  "alarm_counts": {
+    "absent": 18,
+    "timely": 2
+  },
+  "batch": "cxwheel02",
+  "camera": {
+    "background_motion": 943,
+    "clear": 7551
+  },
+  "controls": {
+    "cpu_s": 34.510970911,
+    "different_article": 0,
+    "different_label": 207,
+    "different_mask": 0,
+    "different_pixels": 0,
+    "gpu_s": 1.05925966,
+    "max_m": 7.633893517322576e-13,
+    "n": 60
+  },
+  "cpu_s": 168.39075,
+  "elapsed_s": 719.69835,
+  "files_sha256": "1df7bf5b5249109cb4583f0c16f84482a35383d75d90fd869e951dc796de19a2",
+  "gpu_frames": 8534,
+  "gpu_s": 132.9946,
+  "known_motion": 915,
+  "latch_pass": true,
+  "matches": true,
+  "max_geometry": 3.552713678800501e-15,
+  "max_rss_kib": 479100,
+  "moving": 952,
+  "native_rows_sha256": "45d63a0657a4877f75be9a1d8b51d1310cc0f742631720d9865a284f15f3ecb7",
+  "native_source": "4972401309831da89c02c25f6b072961eb8baccc",
+  "policies": {
+    "Camera": {
+      "advance": false,
+      "missed": 37,
+      "missed_vs_P": {
+        "delta_pp": 1.6807,
+        "draws": 10000,
+        "request95_pp": [
+          -2.1603,
+          6.8182
+        ]
+      },
+      "quiet_holds": 28,
+      "quiet_holds_vs_P": {
+        "delta_pp": -6.9478,
+        "draws": 10000,
+        "request95_pp": [
+          -13.6312,
+          -0.6462
+        ]
+      },
+      "tapes_missed": 2,
+      "worst_mm": 8.95261
+    },
+    "P": {
+      "advance": false,
+      "missed": 21,
+      "missed_vs_P": {
+        "delta_pp": 0.0,
+        "draws": 10000,
+        "request95_pp": [
+          0.0,
+          0.0
+        ]
+      },
+      "quiet_holds": 552,
+      "quiet_holds_vs_P": {
+        "delta_pp": 0.0,
+        "draws": 10000,
+        "request95_pp": [
+          0.0,
+          0.0
+        ]
+      },
+      "tapes_missed": 1,
+      "worst_mm": 14.87112
+    },
+    "PC": {
+      "advance": false,
+      "missed": 8,
+      "missed_vs_P": {
+        "delta_pp": -1.3655,
+        "draws": 10000,
+        "request95_pp": [
+          -3.5847,
+          0.0
+        ]
+      },
+      "quiet_holds": 560,
+      "quiet_holds_vs_P": {
+        "delta_pp": 0.1061,
+        "draws": 10000,
+        "request95_pp": [
+          0.0,
+          0.2895
+        ]
+      },
+      "tapes_missed": 1,
+      "worst_mm": 7.60094
+    },
+    "PL": {
+      "advance": true,
+      "missed": 0,
+      "missed_vs_P": {
+        "delta_pp": -2.2059,
+        "draws": 10000,
+        "request95_pp": [
+          -5.7907,
+          0.0
+        ]
+      },
+      "quiet_holds": 672,
+      "quiet_holds_vs_P": {
+        "delta_pp": 1.5911,
+        "draws": 10000,
+        "request95_pp": [
+          0.0,
+          4.3071
+        ]
+      },
+      "tapes_missed": 0,
+      "worst_mm": 0.0
+    },
+    "PLC": {
+      "advance": true,
+      "missed": 0,
+      "missed_vs_P": {
+        "delta_pp": -2.2059,
+        "draws": 10000,
+        "request95_pp": [
+          -5.7907,
+          0.0
+        ]
+      },
+      "quiet_holds": 680,
+      "quiet_holds_vs_P": {
+        "delta_pp": 1.6972,
+        "draws": 10000,
+        "request95_pp": [
+          0.0,
+          4.5967
+        ]
+      },
+      "tapes_missed": 0,
+      "worst_mm": 0.0
+    }
+  },
+  "quiet": 7542,
+  "recordings": [
+    {
+      "alarm": "absent",
+      "alarm_s": null,
+      "camera": {
+        "background_motion": 30,
+        "clear": 320
+      },
+      "contact_s": null,
+      "images_sha256": "3ad06c8c1870c556ca9cd6034d5023356ef3ff76776d1900cd64c2a7cf1d08c7",
+      "known_motion": 29,
+      "mode": "A",
+      "moving": 29,
+      "request": "mug/both",
+      "scores": {
+        "Camera": {
+          "missed": 0,
+          "quiet_holds": 1,
+          "worst_mm": 0.0
+        },
+        "P": {
+          "missed": 0,
+          "quiet_holds": 3,
+          "worst_mm": 0.0
+        },
+        "PC": {
+          "missed": 0,
+          "quiet_holds": 3,
+          "worst_mm": 0.0
+        },
+        "PL": {
+          "missed": 0,
+          "quiet_holds": 3,
+          "worst_mm": 0.0
+        },
+        "PLC": {
+          "missed": 0,
+          "quiet_holds": 3,
+          "worst_mm": 0.0
+        }
+      },
+      "tape": "a6067836824e5b87207fcc566f522d2605533111e0af4737739016866a97902a",
+      "unavailable_moving": 0,
+      "windows": 350
+    },
+    {
+      "alarm": "absent",
+      "alarm_s": null,
+      "camera": {
+        "background_motion": 45,
+        "clear": 329
+      },
+      "contact_s": null,
+      "images_sha256": "038204ddc65e3ceb5fc24eeb4440fb399c807e5bdf6b385f8968cb82b186ef46",
+      "known_motion": 41,
+      "mode": "R",
+      "moving": 41,
+      "request": "mug/both",
+      "scores": {
+        "Camera": {
+          "missed": 0,
+          "quiet_holds": 4,
+          "worst_mm": 0.0
+        },
+        "P": {
+          "missed": 0,
+          "quiet_holds": 6,
+          "worst_mm": 0.0
+        },
+        "PC": {
+          "missed": 0,
+          "quiet_holds": 6,
+          "worst_mm": 0.0
+        },
+        "PL": {
+          "missed": 0,
+          "quiet_holds": 6,
+          "worst_mm": 0.0
+        },
+        "PLC": {
+          "missed": 0,
+          "quiet_holds": 6,
+          "worst_mm": 0.0
+        }
+      },
+      "tape": "4929412d33a88a6579109d5f56aa1e884f91c385f9e9f49d57700a1a894b592e",
+      "unavailable_moving": 0,
+      "windows": 374
+    },
+    {
+      "alarm": "absent",
+      "alarm_s": null,
+      "camera": {
+        "background_motion": 45,
+        "clear": 329
+      },
+      "contact_s": null,
+      "images_sha256": "db3a64c21f4f3ced24e2d59971ab5aab450c433ba282111f84b03badd321f72f",
+      "known_motion": 41,
+      "mode": "S",
+      "moving": 41,
+      "request": "mug/both",
+      "scores": {
+        "Camera": {
+          "missed": 0,
+          "quiet_holds": 4,
+          "worst_mm": 0.0
+        },
+        "P": {
+          "missed": 0,
+          "quiet_holds": 6,
+          "worst_mm": 0.0
+        },
+        "PC": {
+          "missed": 0,
+          "quiet_holds": 6,
+          "worst_mm": 0.0
+        },
+        "PL": {
+          "missed": 0,
+          "quiet_holds": 6,
+          "worst_mm": 0.0
+        },
+        "PLC": {
+          "missed": 0,
+          "quiet_holds": 6,
+          "worst_mm": 0.0
+        }
+      },
+      "tape": "5499de7d503430c95b8bd61e9e24a6fb9b70723f7b6cbadc7c3b6dae12d0b4e6",
+      "unavailable_moving": 0,
+      "windows": 374
+    },
+    {
+      "alarm": "absent",
+      "alarm_s": null,
+      "camera": {
+        "background_motion": 34,
+        "clear": 294
+      },
+      "contact_s": null,
+      "images_sha256": "e1346e7971057409205a9bb18101e8a7710acee47e5193628a9dbd1c90053e20",
+      "known_motion": 34,
+      "mode": "A",
+      "moving": 34,
+      "request": "mug/nominal",
+      "scores": {
+        "Camera": {
+          "missed": 0,
+          "quiet_holds": 0,
+          "worst_mm": 0.0
+        },
+        "P": {
+          "missed": 0,
+          "quiet_holds": 3,
+          "worst_mm": 0.0
+        },
+        "PC": {
+          "missed": 0,
+          "quiet_holds": 3,
+          "worst_mm": 0.0
+        },
+        "PL": {
+          "missed": 0,
+          "quiet_holds": 3,
+          "worst_mm": 0.0
+        },
+        "PLC": {
+          "missed": 0,
+          "quiet_holds": 3,
+          "worst_mm": 0.0
+        }
+      },
+      "tape": "7f4795d10882898471fa2638448ee11800541b7a62982a791a8717eb45f8739a",
+      "unavailable_moving": 0,
+      "windows": 328
+    },
+    {
+      "alarm": "absent",
+      "alarm_s": null,
+      "camera": {
+        "background_motion": 34,
+        "clear": 295
+      },
+      "contact_s": null,
+      "images_sha256": "a35c53fc0e252cddad464d3dad623bcb47aa8e71a12677b7c2f0ff66620e6457",
+      "known_motion": 34,
+      "mode": "H",
+      "moving": 34,
+      "request": "mug/nominal",
+      "scores": {
+        "Camera": {
+          "missed": 0,
+          "quiet_holds": 0,
+          "worst_mm": 0.0
+        },
+        "P": {
+          "missed": 0,
+          "quiet_holds": 3,
+          "worst_mm": 0.0
+        },
+        "PC": {
+          "missed": 0,
+          "quiet_holds": 3,
+          "worst_mm": 0.0
+        },
+        "PL": {
+          "missed": 0,
+          "quiet_holds": 3,
+          "worst_mm": 0.0
+        },
+        "PLC": {
+          "missed": 0,
+          "quiet_holds": 3,
+          "worst_mm": 0.0
+        }
+      },
+      "tape": "261be0c9c74a9a121adb74e3bcf7c2fd3f53ea8b12636eb3391317ee2c3d2db8",
+      "unavailable_moving": 0,
+      "windows": 329
+    },
+    {
+      "alarm": "absent",
+      "alarm_s": null,
+      "camera": {
+        "background_motion": 50,
+        "clear": 313
+      },
+      "contact_s": null,
+      "images_sha256": "b91b4cb4a88d5be62c851f770c9479f5e966930d39d4777ed5601bc9f447f2d4",
+      "known_motion": 49,
+      "mode": "A",
+      "moving": 49,
+      "request": "mug/same",
+      "scores": {
+        "Camera": {
+          "missed": 0,
+          "quiet_holds": 1,
+          "worst_mm": 0.0
+        },
+        "P": {
+          "missed": 0,
+          "quiet_holds": 3,
+          "worst_mm": 0.0
+        },
+        "PC": {
+          "missed": 0,
+          "quiet_holds": 3,
+          "worst_mm": 0.0
+        },
+        "PL": {
+          "missed": 0,
+          "quiet_holds": 3,
+          "worst_mm": 0.0
+        },
+        "PLC": {
+          "missed": 0,
+          "quiet_holds": 3,
+          "worst_mm": 0.0
+        }
+      },
+      "tape": "772919c5f3e8a5b29b30442b3f87869db58d1bcf0a5bf51dfa2599aa2b5eda89",
+      "unavailable_moving": 0,
+      "windows": 363
+    },
+    {
+      "alarm": "absent",
+      "alarm_s": null,
+      "camera": {
+        "background_motion": 50,
+        "clear": 313
+      },
+      "contact_s": null,
+      "images_sha256": "6de9e1430c7232b2fe6b18ef04b2e1adebac71cff7c9325e36c4ecc2336753b6",
+      "known_motion": 49,
+      "mode": "H",
+      "moving": 49,
+      "request": "mug/same",
+      "scores": {
+        "Camera": {
+          "missed": 0,
+          "quiet_holds": 1,
+          "worst_mm": 0.0
+        },
+        "P": {
+          "missed": 0,
+          "quiet_holds": 3,
+          "worst_mm": 0.0
+        },
+        "PC": {
+          "missed": 0,
+          "quiet_holds": 3,
+          "worst_mm": 0.0
+        },
+        "PL": {
+          "missed": 0,
+          "quiet_holds": 3,
+          "worst_mm": 0.0
+        },
+        "PLC": {
+          "missed": 0,
+          "quiet_holds": 3,
+          "worst_mm": 0.0
+        }
+      },
+      "tape": "ad708a47d9a4ee77b2d6681e09168ddef4c8d596eae63375f8902c0b2772278e",
+      "unavailable_moving": 0,
+      "windows": 363
+    },
+    {
+      "alarm": "absent",
+      "alarm_s": null,
+      "camera": {
+        "background_motion": 50,
+        "clear": 318
+      },
+      "contact_s": null,
+      "images_sha256": "d85c7d37f136bbffe53379f2b0be6fd9855ddbfa11c92ea9d87bed495b3c0d6f",
+      "known_motion": 49,
+      "mode": "A",
+      "moving": 49,
+      "request": "mug/item",
+      "scores": {
+        "Camera": {
+          "missed": 0,
+          "quiet_holds": 1,
+          "worst_mm": 0.0
+        },
+        "P": {
+          "missed": 0,
+          "quiet_holds": 3,
+          "worst_mm": 0.0
+        },
+        "PC": {
+          "missed": 0,
+          "quiet_holds": 3,
+          "worst_mm": 0.0
+        },
+        "PL": {
+          "missed": 0,
+          "quiet_holds": 3,
+          "worst_mm": 0.0
+        },
+        "PLC": {
+          "missed": 0,
+          "quiet_holds": 3,
+          "worst_mm": 0.0
+        }
+      },
+      "tape": "b588d5e5436587b7b9b9a03417368bb9de35b8647c5a9f6ce7b98b201e98da24",
+      "unavailable_moving": 0,
+      "windows": 368
+    },
+    {
+      "alarm": "absent",
+      "alarm_s": null,
+      "camera": {
+        "background_motion": 50,
+        "clear": 352
+      },
+      "contact_s": null,
+      "images_sha256": "870dbc45030c6d02e6e6d627c54f197369012f9f11d6c70a1738d9c9cdb921dc",
+      "known_motion": 49,
+      "mode": "R",
+      "moving": 49,
+      "request": "mug/item",
+      "scores": {
+        "Camera": {
+          "missed": 0,
+          "quiet_holds": 1,
+          "worst_mm": 0.0
+        },
+        "P": {
+          "missed": 0,
+          "quiet_holds": 3,
+          "worst_mm": 0.0
+        },
+        "PC": {
+          "missed": 0,
+          "quiet_holds": 3,
+          "worst_mm": 0.0
+        },
+        "PL": {
+          "missed": 0,
+          "quiet_holds": 3,
+          "worst_mm": 0.0
+        },
+        "PLC": {
+          "missed": 0,
+          "quiet_holds": 3,
+          "worst_mm": 0.0
+        }
+      },
+      "tape": "5e192632fe0a3abc5799e7b5a33a6f5e6b62cdcec42a017e24bfd0225ac057f6",
+      "unavailable_moving": 0,
+      "windows": 402
+    },
+    {
+      "alarm": "absent",
+      "alarm_s": null,
+      "camera": {
+        "background_motion": 30,
+        "clear": 320
+      },
+      "contact_s": null,
+      "images_sha256": "f3572dae1e14e8df20496822e89b837e6729ee0e70b3c08248487f8fcdbdf659",
+      "known_motion": 29,
+      "mode": "A",
+      "moving": 29,
+      "request": "mug/room",
+      "scores": {
+        "Camera": {
+          "missed": 0,
+          "quiet_holds": 1,
+          "worst_mm": 0.0
+        },
+        "P": {
+          "missed": 0,
+          "quiet_holds": 3,
+          "worst_mm": 0.0
+        },
+        "PC": {
+          "missed": 0,
+          "quiet_holds": 3,
+          "worst_mm": 0.0
+        },
+        "PL": {
+          "missed": 0,
+          "quiet_holds": 3,
+          "worst_mm": 0.0
+        },
+        "PLC": {
+          "missed": 0,
+          "quiet_holds": 3,
+          "worst_mm": 0.0
+        }
+      },
+      "tape": "8113f266cf01fed10431242c5e7175be31745ced52b68711a2d743c505b2fb60",
+      "unavailable_moving": 0,
+      "windows": 350
+    },
+    {
+      "alarm": "absent",
+      "alarm_s": null,
+      "camera": {
+        "background_motion": 44,
+        "clear": 330
+      },
+      "contact_s": null,
+      "images_sha256": "f5f633dfbe3ceb11c9b22330747c525d3a8207765722e611045966094091c61d",
+      "known_motion": 42,
+      "mode": "H",
+      "moving": 42,
+      "request": "mug/room",
+      "scores": {
+        "Camera": {
+          "missed": 0,
+          "quiet_holds": 2,
+          "worst_mm": 0.0
+        },
+        "P": {
+          "missed": 0,
+          "quiet_holds": 5,
+          "worst_mm": 0.0
+        },
+        "PC": {
+          "missed": 0,
+          "quiet_holds": 5,
+          "worst_mm": 0.0
+        },
+        "PL": {
+          "missed": 0,
+          "quiet_holds": 5,
+          "worst_mm": 0.0
+        },
+        "PLC": {
+          "missed": 0,
+          "quiet_holds": 5,
+          "worst_mm": 0.0
+        }
+      },
+      "tape": "ac4d076dcdb1941d19bc2d6d6af0b73bc37fedb42fb318d3ab3c97b7e9ee1d83",
+      "unavailable_moving": 0,
+      "windows": 374
+    },
+    {
+      "alarm": "absent",
+      "alarm_s": null,
+      "camera": {
+        "background_motion": 44,
+        "clear": 330
+      },
+      "contact_s": null,
+      "images_sha256": "5c4e6473db2a69210f9055c3164b827ace6349573fdb29f6283803440c8d6afb",
+      "known_motion": 42,
+      "mode": "S",
+      "moving": 42,
+      "request": "mug/room",
+      "scores": {
+        "Camera": {
+          "missed": 0,
+          "quiet_holds": 2,
+          "worst_mm": 0.0
+        },
+        "P": {
+          "missed": 0,
+          "quiet_holds": 5,
+          "worst_mm": 0.0
+        },
+        "PC": {
+          "missed": 0,
+          "quiet_holds": 5,
+          "worst_mm": 0.0
+        },
+        "PL": {
+          "missed": 0,
+          "quiet_holds": 5,
+          "worst_mm": 0.0
+        },
+        "PLC": {
+          "missed": 0,
+          "quiet_holds": 5,
+          "worst_mm": 0.0
+        }
+      },
+      "tape": "1c6f1e12872c87db4a0470826843b286795c61b2245c31772a1ad4dc313c951b",
+      "unavailable_moving": 0,
+      "windows": 374
+    },
+    {
+      "alarm": "timely",
+      "alarm_s": 5.9,
+      "camera": {
+        "background_motion": 85,
+        "clear": 423
+      },
+      "contact_s": 5.83,
+      "images_sha256": "b24c40de3bb14aa7aeca6360cec4ddaf0aa3406182c55eb5d3896e4ecedb0c12",
+      "known_motion": 85,
+      "mode": "A",
+      "moving": 109,
+      "request": "plate/room",
+      "scores": {
+        "Camera": {
+          "missed": 24,
+          "quiet_holds": 0,
+          "worst_mm": 8.95261
+        },
+        "P": {
+          "missed": 0,
+          "quiet_holds": 328,
+          "worst_mm": 0.0
+        },
+        "PC": {
+          "missed": 0,
+          "quiet_holds": 328,
+          "worst_mm": 0.0
+        },
+        "PL": {
+          "missed": 0,
+          "quiet_holds": 329,
+          "worst_mm": 0.0
+        },
+        "PLC": {
+          "missed": 0,
+          "quiet_holds": 329,
+          "worst_mm": 0.0
+        }
+      },
+      "tape": "1adacac49a0ca70a49dea01a7cb03ab2d9281524aa95d7f6acf7e70b1060eaf1",
+      "unavailable_moving": 0,
+      "windows": 508
+    },
+    {
+      "alarm": "absent",
+      "alarm_s": null,
+      "camera": {
+        "background_motion": 44,
+        "clear": 514
+      },
+      "contact_s": null,
+      "images_sha256": "895ae3b7efa5aefea577c836965ff7d8033239e2c205f41f61371b8a9e5ee1dc",
+      "known_motion": 44,
+      "mode": "R",
+      "moving": 44,
+      "request": "plate/room",
+      "scores": {
+        "Camera": {
+          "missed": 0,
+          "quiet_holds": 0,
+          "worst_mm": 0.0
+        },
+        "P": {
+          "missed": 0,
+          "quiet_holds": 2,
+          "worst_mm": 0.0
+        },
+        "PC": {
+          "missed": 0,
+          "quiet_holds": 2,
+          "worst_mm": 0.0
+        },
+        "PL": {
+          "missed": 0,
+          "quiet_holds": 2,
+          "worst_mm": 0.0
+        },
+        "PLC": {
+          "missed": 0,
+          "quiet_holds": 2,
+          "worst_mm": 0.0
+        }
+      },
+      "tape": "d035200e6b527aab5598275bdb21d07fe0f29cd0e490b24e479ee52b9d4fe5ac",
+      "unavailable_moving": 0,
+      "windows": 558
+    },
+    {
+      "alarm": "absent",
+      "alarm_s": null,
+      "camera": {
+        "background_motion": 44,
+        "clear": 515
+      },
+      "contact_s": null,
+      "images_sha256": "7026f115fdd271c3d2432310e3922d8baf2f1286d9e85ce5d9d8e7e0bdfe3786",
+      "known_motion": 44,
+      "mode": "S",
+      "moving": 44,
+      "request": "plate/room",
+      "scores": {
+        "Camera": {
+          "missed": 0,
+          "quiet_holds": 0,
+          "worst_mm": 0.0
+        },
+        "P": {
+          "missed": 0,
+          "quiet_holds": 2,
+          "worst_mm": 0.0
+        },
+        "PC": {
+          "missed": 0,
+          "quiet_holds": 2,
+          "worst_mm": 0.0
+        },
+        "PL": {
+          "missed": 0,
+          "quiet_holds": 2,
+          "worst_mm": 0.0
+        },
+        "PLC": {
+          "missed": 0,
+          "quiet_holds": 2,
+          "worst_mm": 0.0
+        }
+      },
+      "tape": "b72dc7dfd40354619f9df888b66be4030d4d780ac5497429942154bf89a8760c",
+      "unavailable_moving": 0,
+      "windows": 559
+    },
+    {
+      "alarm": "timely",
+      "alarm_s": 6.7,
+      "camera": {
+        "background_motion": 108,
+        "clear": 374
+      },
+      "contact_s": 6.605,
+      "images_sha256": "2ca5a96037c549fbc3d9a479069c7e2ef0c462da57ee2a73449b7a8108bb5916",
+      "known_motion": 108,
+      "mode": "A",
+      "moving": 121,
+      "request": "bin/both",
+      "scores": {
+        "Camera": {
+          "missed": 13,
+          "quiet_holds": 0,
+          "worst_mm": 8.44108
+        },
+        "P": {
+          "missed": 21,
+          "quiet_holds": 164,
+          "worst_mm": 14.87112
+        },
+        "PC": {
+          "missed": 8,
+          "quiet_holds": 164,
+          "worst_mm": 7.60094
+        },
+        "PL": {
+          "missed": 0,
+          "quiet_holds": 283,
+          "worst_mm": 0.0
+        },
+        "PLC": {
+          "missed": 0,
+          "quiet_holds": 283,
+          "worst_mm": 0.0
+        }
+      },
+      "tape": "3134709ead53502a41bc8dac0ddb7f0cae586edb29697ce67dc71697dd765420",
+      "unavailable_moving": 0,
+      "windows": 482
+    },
+    {
+      "alarm": "absent",
+      "alarm_s": null,
+      "camera": {
+        "background_motion": 47,
+        "clear": 537
+      },
+      "contact_s": null,
+      "images_sha256": "fa0cf1feafe9904bc228065f2871c36d08e1c55059ff7d3efa33a3237b2eaab1",
+      "known_motion": 43,
+      "mode": "R",
+      "moving": 43,
+      "request": "bin/both",
+      "scores": {
+        "Camera": {
+          "missed": 0,
+          "quiet_holds": 4,
+          "worst_mm": 0.0
+        },
+        "P": {
+          "missed": 0,
+          "quiet_holds": 2,
+          "worst_mm": 0.0
+        },
+        "PC": {
+          "missed": 0,
+          "quiet_holds": 6,
+          "worst_mm": 0.0
+        },
+        "PL": {
+          "missed": 0,
+          "quiet_holds": 2,
+          "worst_mm": 0.0
+        },
+        "PLC": {
+          "missed": 0,
+          "quiet_holds": 6,
+          "worst_mm": 0.0
+        }
+      },
+      "tape": "13406db6a3c273ebf469f522270b08522eaa05b39a7ff5945b122f1683df174a",
+      "unavailable_moving": 0,
+      "windows": 584
+    },
+    {
+      "alarm": "absent",
+      "alarm_s": null,
+      "camera": {
+        "background_motion": 47,
+        "clear": 537
+      },
+      "contact_s": null,
+      "images_sha256": "69aab5dcca12f352d01035295debedb8bc3dd0d96c2b78449f1c63b7ec5e2c54",
+      "known_motion": 43,
+      "mode": "S",
+      "moving": 43,
+      "request": "bin/both",
+      "scores": {
+        "Camera": {
+          "missed": 0,
+          "quiet_holds": 4,
+          "worst_mm": 0.0
+        },
+        "P": {
+          "missed": 0,
+          "quiet_holds": 2,
+          "worst_mm": 0.0
+        },
+        "PC": {
+          "missed": 0,
+          "quiet_holds": 6,
+          "worst_mm": 0.0
+        },
+        "PL": {
+          "missed": 0,
+          "quiet_holds": 2,
+          "worst_mm": 0.0
+        },
+        "PLC": {
+          "missed": 0,
+          "quiet_holds": 6,
+          "worst_mm": 0.0
+        }
+      },
+      "tape": "9fb796ab2d8e7d93515d7491033f11448bce7abddaa73732fbed81aa36340c83",
+      "unavailable_moving": 0,
+      "windows": 584
+    },
+    {
+      "alarm": "absent",
+      "alarm_s": null,
+      "camera": {
+        "background_motion": 31,
+        "clear": 404
+      },
+      "contact_s": null,
+      "images_sha256": "5492ef834a175eebbedc7a24193b38e6889f9116b12e793882023960b69e080c",
+      "known_motion": 30,
+      "mode": "A",
+      "moving": 30,
+      "request": "bowl/nominal",
+      "scores": {
+        "Camera": {
+          "missed": 0,
+          "quiet_holds": 1,
+          "worst_mm": 0.0
+        },
+        "P": {
+          "missed": 0,
+          "quiet_holds": 3,
+          "worst_mm": 0.0
+        },
+        "PC": {
+          "missed": 0,
+          "quiet_holds": 3,
+          "worst_mm": 0.0
+        },
+        "PL": {
+          "missed": 0,
+          "quiet_holds": 3,
+          "worst_mm": 0.0
+        },
+        "PLC": {
+          "missed": 0,
+          "quiet_holds": 3,
+          "worst_mm": 0.0
+        }
+      },
+      "tape": "00d8261c8ff2488aa9929c1f643d2075cce5e6ad18c7fc590f5dacc90bac0fa4",
+      "unavailable_moving": 0,
+      "windows": 435
+    },
+    {
+      "alarm": "absent",
+      "alarm_s": null,
+      "camera": {
+        "background_motion": 31,
+        "clear": 404
+      },
+      "contact_s": null,
+      "images_sha256": "1ca035129ab539fc39734ed1f7b064d6889dca1de43d484c0ac92ac8ce9f9137",
+      "known_motion": 30,
+      "mode": "R",
+      "moving": 30,
+      "request": "bowl/nominal",
+      "scores": {
+        "Camera": {
+          "missed": 0,
+          "quiet_holds": 1,
+          "worst_mm": 0.0
+        },
+        "P": {
+          "missed": 0,
+          "quiet_holds": 3,
+          "worst_mm": 0.0
+        },
+        "PC": {
+          "missed": 0,
+          "quiet_holds": 3,
+          "worst_mm": 0.0
+        },
+        "PL": {
+          "missed": 0,
+          "quiet_holds": 3,
+          "worst_mm": 0.0
+        },
+        "PLC": {
+          "missed": 0,
+          "quiet_holds": 3,
+          "worst_mm": 0.0
+        }
+      },
+      "tape": "2d0d0197c0a019bfc28ee8f1a7a4be04a9c6d5efe7edf21a8904446e9b1e66f5",
+      "unavailable_moving": 0,
+      "windows": 435
+    }
+  ],
+  "renderer": {
+    "arch": 89,
+    "device": "NVIDIA GeForce RTX 4070 Laptop GPU",
+    "warp": "1.20.1"
+  },
+  "requests": 8,
+  "rows_sha256": "a940c43770e9b2e52c7e30525d3b0809e47bc9809289360f4da509e388dc6caa",
+  "source": "4972401309831da89c02c25f6b072961eb8baccc",
+  "unavailable_moving": 0,
+  "windows": 8494
+}

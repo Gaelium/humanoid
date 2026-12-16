@@ -621,3 +621,52 @@ to the editor. Eight groups are a subset. To help distinguish
 unobserved userspace, worker and kernel contributions, the new
 sparse trace also splits scheduler counts into user, nice, system
 and interrupt ticks using the same read. Lane activity alone cannot establish its temperature.
+
+### Check both sides of a timestamp boundary · cxthermal09
+
+The [10-minute sparse camera observer](results/cxthermal09_span.json)
+used 0.572% of one lane at 2,400 samples. No supervisor readings
+reached 85 °C CPU. The subsequent 20-minute observer used 0.596%
+at 4,788 samples. Observed core throttle counters were unchanged.
+A targeted inventory of the same active editor identified 41
+threads, including 31 foreground pool threads. Its allowed CPU
+list covered 0–31. Do not change their scheduling.
+
+The [linked camera replay](results/cxthermal09_rolling.json)
+reached 86 °C CPU once. The fast supervisor sampled 55, 86 and
+61 °C over 103 ms. Worker and supervisor cores read 51 and
+49 °C at the high sample. One assignment to the slower process
+counters puts it in an interval with 36 editor ticks, one worker
+lane tick and a busiest-lane tie among 2, 8, 14 and 18. In that
+interval 15 of the 16 ticks on the tied lanes were user time.
+
+The [bracketing check](results/cxthermal09_edges.json) also
+shows an independent package sample of 86 °C only **0.3 ms**
+before the recorded supervisor timestamp. That reading belongs
+to the preceding interval, with 23 editor ticks. CPU 28 on core
+44 was busiest with nine nice ticks. All displayed core sensors
+were at most 51 °C. Both intervals pass the existing editor burst
+criterion. The difference is smaller than the supervisor's UTC
+timestamp resolution. Do not claim one hottest core, assume
+every tick belongs to a specific process, or assign the spike
+solely to the editor or worker. Of 125 burst intervals and 2,737
+others with editor counters in the first alignment, only one
+burst interval contained a high supervisor reading.
+
+Run `python -B -m cx.heat_edges "$probe" "$guard"` alongside
+`cx.heat_link` for independent high observer samples. The former
+includes all valid process intervals in guard coverage, without
+requiring an editor counter on each one. The latter counts high
+supervisor samples only within intervals containing that process.
+Both check unchanged throttle readings. A time boundary or brief
+pulse can give different peak observations even at similar
+cadences. These tools are for offline analysis only.
+
+An [independent 86 °C reading](results/cxthermal09_nodes8.json)
+during the original R8 pickup fell between 62 and 55 °C
+supervisor samples 52 ms apart. The preceding 250.4 ms contained
+58 ticks from the editor group. CPU 2 on core 4 was busiest with
+six user ticks and one system tick. The supervisor maximum was
+83 °C over the complete job. Include both observations. Neither
+probe provides a continuous upper bound. Keep the reduced-load
+work schedule and all original stops.

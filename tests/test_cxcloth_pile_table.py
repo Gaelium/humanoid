@@ -7,6 +7,25 @@ from cxcloth import pile_table as panel
 
 
 class PublishedPile(unittest.TestCase):
+    def test_radius8_original_feedback_and_guard(self):
+        def source(key):
+            return (panel.FOLDER/("cxcloth09_nodes8_"+key)).read_bytes()
+        data = json.loads(source("grip.json"))
+        audit = json.loads(source("audit.json"))
+        event, = csv.DictReader(source("jobs.csv").decode().splitlines())
+        self.assertEqual(audit["report_sha256"],panel.digest(source("grip.json")))
+        self.assertEqual(audit["run"],data["run"])
+        self.assertEqual(audit["run"],event["run"])
+        self.assertEqual(data["archive"]["ticks"],audit["exchanges"])
+        self.assertTrue(data["archive"]["exact"] and audit["verified_prefix"])
+        self.assertEqual(data["grip"]["preimpact"]["dropouts"],[2117,4978])
+        self.assertEqual((audit["exchanges"],audit["shell_steps"],audit["blocks"]),(9682,580920,49))
+        self.assertEqual((audit["acquired"],audit["acquisition_samples"]),(0,24))
+        self.assertEqual((int(event["worker_exit"]),int(event["new_saved_exchanges"])),(0,9682))
+        self.assertLess(float(event["gpu_peak_C"]),85.)
+        self.assertLess(float(event["cpu_peak_C"]),94.)
+        self.assertGreater(float(event["min_free_MiB"]),1300.)
+
     def test_aim_follows_radius_only_for_the_registered_cells(self):
         for r in (2,8):
             for family in ("aim","both"):

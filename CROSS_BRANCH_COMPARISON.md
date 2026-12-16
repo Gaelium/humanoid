@@ -397,3 +397,11 @@ experiment](cxsense/cxwheel01.md) missed 21 of 952 moving windows
 in recorded actions. Those windows overlap and belong to a
 different denominator. There is no Fable or checkpoint equivalent
 to the Codex temporal outputs. No new task credit.
+
+[Linked actions](cxsense/cxwheel02.md) used the same 20 physical
+tapes for every diagnostic. Camera plus wheels missed 8/952 moving
+windows versus 21 for wheels alone. The new arm latch plus wheels
+missed zero, with 120 more quiet holds. The bin flag came after
+the first simulated tipping event. These are recorded-state
+checks. No altered trajectory was scored. [The R8 reference](cxcloth/results09.md)
+reproduced the original contact failure.

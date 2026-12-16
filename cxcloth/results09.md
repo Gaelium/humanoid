@@ -434,3 +434,26 @@ largest vertex force discrepancy was under 0.121 µN. Follow the
 [fixed pressure sensitivity protocol](protocol14.md) before treating
 the pickup as robust to contact integration. A physical textile
 comparison and a complete garment task remain open.
+
+## R8 original control · 16 December 2026 UTC
+
+The [R8 native reference](results/cxcloth09_nodes8_grip.json)
+at `4972401309831da89c02c25f6b072961eb8baccc` matched every one
+of the 9,682 archived exchanges through first Lift. The separate
+[CPU audit](results/cxcloth09_nodes8_audit.json) verified 49
+blocks, 580,920 shell steps and 24 acquisition samples. It caught
+no bilateral acquisition. Mapped pad interference recurred at
+tick 45,778. Inboard pressure vanished on 2,117 of 4,978 samples,
+compared with 2,894 on R2. Integrated inboard load increased
+from 6.836 to 11.122 mN s. The opposing side still had zero
+pressure throughout. Do not credit retrieval or a hardware
+improvement. Assess the other cells on the same radius.
+
+Reproduce with `bash cx/gpu.sh cloth-block-nodes8-grip --paced`
+and the guarded modern `cxcloth.coupled_audit nodes8`.
+The [device log](results/cxcloth09_nodes8_jobs.csv) records
+1,198.668 s including 926.565 s suspended, 75% peak activity,
+166 MiB worker memory, 7,329 MiB minimum free and 48 °C GPU.
+The supervisor reached 83 °C CPU and the concurrent sparse
+observer recorded [86 °C](../cx/results/cxthermal09_nodes8.json)
+between supervisor samples. Both remained below the CPU abort.

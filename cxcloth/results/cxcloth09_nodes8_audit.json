@@ -1,0 +1,31 @@
+{
+  "revision": "4972401309831da89c02c25f6b072961eb8baccc",
+  "utc": "2026-12-16T09:15:26.559045+00:00",
+  "code_sha256": "a9c0602d3b8dd94d7132f23ccd81de93c67998b7f9bc77dd452485cbf73504a9",
+  "cell": "nodes8",
+  "run": "5d845d8f4138489ebcbf30502f61d069",
+  "report_sha256": "ef8896ca1e3980c5c8045e76ad84381c6d1b78cb77245d46956da4f0da730859",
+  "cxcloth05_sha256": "561b219dda47e73f4f0c840df56d420d45c1b05be8e682e73e8cfa1f1e54c327",
+  "historical_journal": {
+    "file_sha256": "cec19916ffb6651d317735fa88779b54e64858f47718a065e53605074ecb05a6",
+    "contents_sha256": "1f58893dfbd27704421da38c7cbdc48915bc7b642d6eb9bd683129d19eebad6e",
+    "key_sha256": "2bb0f4115a820414f2cb9e54a539e4ab1327c2432747fa4800982c752d76b74e"
+  },
+  "first_tick": 37519,
+  "last_tick": 47200,
+  "exchanges": 9682,
+  "shell_steps": 580920,
+  "blocks": 49,
+  "sha256": "17f9fd9013b80f9566a167e0652c8324fda5cfa328e4c54e0ec07f0f4c0dabde",
+  "reactions_sha256": "e9684a3a9d276a35a8edc0f66672e25c3911c51f3246aa3b26668c7704880df1",
+  "observer_rows": 450,
+  "observed": 485,
+  "frames": 296,
+  "coincident_snapshots": 13,
+  "acquisition_samples": 24,
+  "acquired": 0,
+  "verified_prefix": true,
+  "supervisor_exit_checked": false,
+  "elapsed_s": 6.339414315996692,
+  "cpu_s": 1.408210345
+}

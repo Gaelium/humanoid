@@ -444,3 +444,13 @@ They do not rescore fx results. Fable's recovery track monitor
 checks deviation from a commanded path. The upcoming overload
 test uses the applied servo input, output counts and drive rating.
 Evaluate its alarms independently of true monitor information.
+
+The [linked check](cxsense/cxwheel02.md) at
+`4972401309831da89c02c25f6b072961eb8baccc` retained the complete
+A and S action recordings derived from Fable's `9824e71` and
+paired Codex R and H alternatives. It assessed a local drive
+overload independently of Fable's plan-deviation monitor.
+The two alarms detected both simulated collisions, one too late
+for the first tip flag. Advance only to the [all-phase timing
+diagnostic](cxsense/clock_protocol.md). No comparable Fable
+measure at this observation boundary and no recovery credit.

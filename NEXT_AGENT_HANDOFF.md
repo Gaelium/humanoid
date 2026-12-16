@@ -251,3 +251,12 @@ before integrating a stop decision. No changed safety thresholds.
 Use a bounded host probe with `--groups --sparse` for longer
 supervised runs. Raw IDs stay local. A 92 °C sample with no
 simulation lacked the previously observed editor burst.
+
+[The drive latch](cxsense/cxwheel02.md) caught the observed
+sliding cases but was late relative to one tip event. Reproduce
+the full [clock diagnostic](cxsense/clock_protocol.md) without
+modifying the original servo. Use the [R8 control](cxcloth/results09.md)
+before changed pressure or motion settings. Preserve the
+[observer boundary check](cx/GPU.md#check-both-sides-of-a-timestamp-boundary--cxthermal09)
+when interpreting CPU spike timing. One independent peak fell
+entirely between the faster guard readings.
