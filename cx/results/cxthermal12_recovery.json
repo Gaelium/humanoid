@@ -1,0 +1,133 @@
+{
+  "burst": {
+    "editor_total_ms": 30210.0,
+    "ge76_intervals": 9,
+    "ge80_intervals": 1,
+    "hot_intervals": 0,
+    "leading_last_lanes": [
+      {
+        "core": 20,
+        "cpu": 10,
+        "ms": 2597.21
+      },
+      {
+        "core": 16,
+        "cpu": 8,
+        "ms": 1836.82
+      },
+      {
+        "core": 12,
+        "cpu": 6,
+        "ms": 1781.36
+      },
+      {
+        "core": 24,
+        "cpu": 12,
+        "ms": 1727.11
+      },
+      {
+        "core": 4,
+        "cpu": 2,
+        "ms": 1678.99
+      }
+    ],
+    "peak_C": 82.0,
+    "roles_ms": {
+      "compositor": 758.76,
+      "foreground pool": 23686.59,
+      "leader": 5527.43,
+      "other thread": 230.86
+    },
+    "sampled_intervals": 72,
+    "warm_editor_last_lanes": [
+      {
+        "core": 20,
+        "cpu": 10,
+        "ms": 512.19
+      },
+      {
+        "core": 8,
+        "cpu": 4,
+        "ms": 325.52
+      },
+      {
+        "core": 4,
+        "cpu": 3,
+        "ms": 269.83
+      },
+      {
+        "core": 24,
+        "cpu": 12,
+        "ms": 212.4
+      },
+      {
+        "core": 0,
+        "cpu": 0,
+        "ms": 201.22
+      }
+    ]
+  },
+  "burst_episodes": 63,
+  "events": [],
+  "guard_sha256": "9a2f8e07ad29437bf57b14a463022e4e380b157a54d57b0b5f00e2532ddaa0e6",
+  "hot_samples": 0,
+  "linked": 0,
+  "measured_intervals": 1790,
+  "median_gap_s": 5.83,
+  "median_ms": 201.141,
+  "ordinary": {
+    "editor_total_ms": 105930.0,
+    "ge76_intervals": 0,
+    "ge80_intervals": 0,
+    "hot_intervals": 0,
+    "leading_last_lanes": [
+      {
+        "core": 20,
+        "cpu": 10,
+        "ms": 20779.97
+      },
+      {
+        "core": 16,
+        "cpu": 8,
+        "ms": 19913.92
+      },
+      {
+        "core": 24,
+        "cpu": 12,
+        "ms": 12564.04
+      },
+      {
+        "core": 28,
+        "cpu": 14,
+        "ms": 10711.6
+      },
+      {
+        "core": 0,
+        "cpu": 0,
+        "ms": 4877.59
+      }
+    ],
+    "peak_C": 74.0,
+    "roles_ms": {
+      "compositor": 18991.55,
+      "foreground pool": 12393.44,
+      "leader": 68588.53,
+      "other thread": 5994.89
+    },
+    "sampled_intervals": 1718,
+    "warm_editor_last_lanes": []
+  },
+  "peak_C": 82.0,
+  "probe_cpu_pct": 0.763,
+  "samples": 2985,
+  "seconds": 600.157,
+  "split": [
+    "user",
+    "nice",
+    "system",
+    "interrupt"
+  ],
+  "throttle_change": 0,
+  "ticks_per_s": 100,
+  "trace_sha256": "c5ab0d85446bda7f61745880de339d65ad415470868c05a9e62cae2e9f940125"
+}

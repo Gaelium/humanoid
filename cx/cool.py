@@ -34,7 +34,8 @@ MODULES = ("cx.launch", "cx.replay", "cx.motion_check", "cxcloth.reaction", "cxc
            "cxsense.pairs", "cxsense.paircast", "cxsense.steps", "cxcloth.pad_clock",
            "cxsense.still_study", "cxsense.span", "cxsense.wheels", "cx.fast_rooms",
            "cxsense.rolling", "cxsense.clock_study", "cxsense.drive_study",
-           "cxsense.response_study", "cx.heat_runtime_report", "cx.heat_incident", "cxcloth.grip_compare")
+           "cxsense.response_study", "cx.heat_runtime_report", "cx.heat_incident", "cxcloth.grip_compare",
+           "cxcloth.run_records", "cxcloth.pile_table")
 START, WARM, STOP, ABORT = 65., 70., 76., 94.
 INTERVAL = .05
 

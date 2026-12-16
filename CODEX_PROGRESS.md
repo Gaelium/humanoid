@@ -695,3 +695,12 @@ component studies.
   rest, shutdown at the original thresholds, changed counters
   on either sibling, and a new 1:7 light schedule. Use the
   linked native reports and compare another idle period.
+
+- `eab9f49c7ffcfe6b92d5fce86f5dc668bf34f4b3` added the
+  stricter pacing and throttle checks, reproduced the alarm
+  timing failures and registered remote holds. The R8 original
+  [reached the end of the motion](cxcloth/results09.md#r8-unmodified-full-sequence--16-december-2026-utc)
+  from the previous 170 blocks with no changed input. A further
+  319 exchanges, zero gain in grip or task credit, exact match
+  over 33,482 shared exchanges. Next verify the deeper trajectories
+  through release. Run the light guards after the thermal review.

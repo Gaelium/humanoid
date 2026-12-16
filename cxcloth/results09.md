@@ -506,3 +506,36 @@ R8 pilots used 6,000.612 s, of which 4,635.046 were suspended.
 Peak GPU temperature 50 °C, activity 80%, worker memory 192 MiB,
 at least 7,329 MiB free. CPU package peak 84 °C in the guard.
 No interruption, purchase or task credit.
+
+### R8 unmodified full sequence · 16 December 2026 UTC
+
+[The original sites](results/cxcloth09_nodes8_full.json) reproduce
+the archived failure. The [independent reader](results/cxcloth09_nodes8_full_audit.json)
+matched the 33,482 shared exchanges exactly and verified the 719
+later exchanges. Neither pad maintained a paired 50 mN grip for
+any of the 6,120 carry or 1,400 hold intervals. The score retains
+the pad collision, acquisition, pairing, lift and slip failures.
+Measured slip in simulation was 67.47 mm. This is one failed
+motion on the original pile. Neither exchange count is a number
+of independent trials.
+
+[Both continuation attempts](results/cxcloth09_nodes8_full_jobs.csv)
+are part of this result. The first 24,200 additional exchanges were
+saved at `204e202259ae5223a5d2f8aa10a83536624a6a00` before a
+[thermal shutdown](../cx/GPU.md#strict-recovery-after-the-1208-stop--cxthermal12).
+The final 319 were added at `eab9f49c7ffcfe6b92d5fce86f5dc668bf34f4b3`
+with `bash cx/gpu.sh cloth-block-nodes8-full-resume --light`.
+The session verified all original inputs and the checkpoint
+chain. Peak CPU 82 °C, GPU 46 °C, activity 69%, worker memory
+166 MiB, minimum 7,330 MiB free during recovery. The measured GPU
+job took 361.394 s including 318.092 s of rest. Its independent
+CPU audit took 27.71 s, including 24.45 s of rest.
+
+Reproduce the numerical comparison with the guarded modern
+`cxcloth.carry nodes8` reader. With the complete private journal,
+run `cxcloth.run_records nodes8` to bind each continuation to its
+actual replay length, original guard readings and measurements.
+The [exporter](run_records.py) reads the next replay length for
+an interrupted attempt. It does not infer the saved checkpoint
+from a file timestamp. Check the public artifacts independently
+with `python -B -m cxcloth.pile_table nodes8`.

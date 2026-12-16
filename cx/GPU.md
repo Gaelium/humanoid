@@ -805,3 +805,11 @@ Use the guarded `cx.heat_incident RUNTIME.jsonl IDLE.jsonl`
 to reproduce the incident analysis from the original local
 traces and supervisor logs. Preserve the failed attempt alongside
 any continuation.
+
+[The R8 light recovery window](results/cxthermal12_recovery.json)
+provided 1,790 matched intervals. All nine ≥76 °C interval
+readings occurred in the 72 editor burst intervals. The other
+1,718 had none. Peak package 82 °C, GPU 46 °C, no throttle
+changes, observer CPU 0.763% of one lane for 600 s. This
+repeats an association at the lower rest threshold with no
+direct evidence for a specific process at 94 °C.

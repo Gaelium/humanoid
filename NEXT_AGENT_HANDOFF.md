@@ -289,3 +289,9 @@ editor's foreground pool is frequently active at earlier warm
 readings. Neither association proves the cause of all shutdowns.
 Watch all logical CPU throttle counters and prefer lower-load
 work if further events occur.
+
+[R8 nodes8](cxcloth/results09.md#r8-unmodified-full-sequence--16-december-2026-utc)
+is complete and independently checked. Do not resume it again.
+The original failure and all guard logs remain part of the record.
+For a new R8 terminal journal use the modern carry reader then
+`cxcloth.run_records CELL` and `cxcloth.pile_table CELL`.
