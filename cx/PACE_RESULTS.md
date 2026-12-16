@@ -37,3 +37,64 @@ hold and the eight-second lead from this control alone.
 This intentionally overcorrects if some of the time was
 already owed to other rests. Never use that calculation to
 reverse a failed promotion.
+
+## Native, 1:7 → 1:5
+
+**Do not promote from this series.** On the [registered score](results/cxpace01_cpu_04.json)
+the 1:7 cup control reached 85 °C just 0.256 s after a run
+decision, when CPU 28 was at 45 °C. Work and background
+effects cannot be separated at this resolution. The low worker
+reading alone cannot exempt that sample.
+
+| Setting | Timed drawer s | Timed cup s | Timed total s | Entire supervised runs s |
+|---|---:|---:|---:|---:|
+| 1:7 | 187.02 | 188.22 | 375.24 | 645.09 |
+| 1:5 | 81.85 | 99.24 | 181.08 | 641.26 |
+
+Both exact outcomes survived. The nominal 2.07× ratio includes
+an anticipated 88 °C pulse during drawer control at 15:51:56 UTC
+after 8.183 s rest. Removing the declared 68 s gives 1.70×.
+Subtracting an additional 60 s for the cup high as a separate
+diagnostic gives 1.37×. Neither is a new measured success.
+
+[All four complete traces](results/cxpace01_cpu_full_exposure.json)
+show the 15 s idle operation lasted 100.84 to 352.09 s.
+It included a separate 93 °C spike during the 1:5 drawer control
+period before solving. CPU 28 was 49 °C with 2.59 other CPUs
+busy, after 3.671 s of requested rest. Nine of 14 high samples
+on that launch followed ≥2 s of rest. The previously scored
+central 10 s of idle missed this event. Wall time from initial
+supervisor samples to exit differed by only 0.6% in aggregate.
+Keep the higher workload speed and the poor overall result
+separate. Use the [one registered replication](PACING_REPEAT.md)
+with a deadline and veto over the entire trace.
+
+A later partial check on a separate garment setup at 16:21:56.782
+UTC showed no ≥76 °C log entry in the predicted interval. The
+extra hold still ran from 16:21:48.516 through 16:22:02.823.
+Do not assume that every forecast recurs.
+
+## Device, 1:5 → 1:3
+
+**Reject 1:3 and keep 1:5.** Both loaded blocks still matched
+the reference. The [complete eight-run audit](results/cxpace01_cloth_full.json)
+shows 251.66 s vs 226.19 s in aggregate, an 11.3% gain for
+the faster schedule. The two outcomes diverged.
+
+| Block | 1:5 s | 1:3 s | Speedup | Package p95 °C at 1:3 | Worker / GPU peak °C at 1:3 |
+|---|---:|---:|---:|---:|---:|
+| deep8 | 126.70 | 140.36 | 0.90× | 59 | 61 / 46 |
+| both8 | 124.96 | 85.82 | 1.46× | 60 | 61 / 46 |
+
+On deep8 the package reached 85 °C in a runnable interval.
+The worker was at 48 °C, but those samples cannot determine the
+heat source. This triggered the full 60 s pause. Elapsed time
+rose 10.8%. Both the exposure and per-case timing gates failed.
+Including initialization, idle and shutdown for these two
+blocks gives 329.48 vs 288.97 s. Keep the failed promotion.
+Do not run 1:2 or 1:1 on this ladder.
+
+Use `cx.native_repeat device` to read and recheck the eight
+complete local traces. Test the accepted 1:5 setting on long
+R8 continuations with `--qualified`. Publish the resulting
+effective rate separately from these loaded replay numbers.

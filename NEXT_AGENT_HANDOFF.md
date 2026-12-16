@@ -358,3 +358,15 @@ The [four device observations](cx/PACE_RESULTS.md) qualify 1:5
 for further testing, with unchanged numerical outputs. No approval
 for a different mode follows from the device result. Use the
 next unmatched index only and keep all work/rest comparisons.
+
+The [first native timing comparison](cx/PACE_RESULTS.md) failed.
+Keep the older controls and use the single [replication](cx/PACING_REPEAT.md)
+for native review. The [two new public garment patterns](cxcloth/results15.md)
+now pass initial numerical checks. Grip alone is insufficient
+for credit. Keep the original R8 controls and all new pattern
+histories separate.
+
+The [complete device block](cx/PACE_RESULTS.md) rejected 1:3.
+Use the qualified 1:5 mode on R8 continuation. It includes
+an automatic return to 1:7 for the rest of a warm job.
+Executable scope for the new pattern panel remains 1:7.

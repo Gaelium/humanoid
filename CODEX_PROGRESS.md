@@ -802,3 +802,21 @@ component studies.
   No generalization claim. Check the CPU comparison separately
   and confirm longer-run rates before relying on them.
   Reproduce with `cx.pace_trial cloth` and the local receipts.
+
+- 16 December 2026, after `0a0a98a3835c49f64716af4de8154cc2b1cbe2f8`.
+  [Native pacing](cx/PACE_RESULTS.md) replayed the two Fable
+  B motions exactly but failed one thermal condition. The 2.07×
+  solve ratio fell to 1.006× over the whole comparison.
+  Use `cx.native_repeat prior` for the independent audit and
+  [cxpace02](cx/PACING_REPEAT.md) for one separate replication.
+  [cxcloth15](cxcloth/results15.md) introduces two new simulated
+  patterns with unchanged lower textiles. Four paths admissible
+  and four CPU contact checks passed. No pickup gain yet.
+  Reproduce with `bash cx/garment.sh check`. Verify full transfers
+  and the assumed geometry against actual measurements.
+
+  The [second Warp comparison](cx/PACE_RESULTS.md) retained
+  1:5. The next step was 11.3% faster overall but lost 10.8%
+  on deep8 and hit 85 °C in a runnable interval. Do not proceed
+  to 1:2 on this ladder. Verify `cx.native_repeat device`.
+  All 40 focused checks passed.

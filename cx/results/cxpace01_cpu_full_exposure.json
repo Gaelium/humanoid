@@ -1,0 +1,52 @@
+{
+  "batch": "cxpace01",
+  "full_exposure": [
+    {
+      "after_rest_s": 8.183,
+      "highs": 3,
+      "idle_s": 135.155,
+      "job_s": 327.112,
+      "off_at_peak": 0.835,
+      "peak_C": 88.0,
+      "phase": "work",
+      "resting_highs": 3,
+      "worker_at_peak_C": 46.0
+    },
+    {
+      "after_rest_s": 3.671,
+      "highs": 14,
+      "idle_s": 352.086,
+      "job_s": 437.383,
+      "off_at_peak": 2.593,
+      "peak_C": 93.0,
+      "phase": "idle",
+      "resting_highs": 9,
+      "worker_at_peak_C": 49.0
+    },
+    {
+      "after_rest_s": 0.104,
+      "highs": 0,
+      "idle_s": 100.841,
+      "job_s": 203.872,
+      "off_at_peak": 1.385,
+      "peak_C": 75.0,
+      "phase": "work",
+      "resting_highs": 0,
+      "worker_at_peak_C": 47.0
+    },
+    {
+      "after_rest_s": 0.256,
+      "highs": 1,
+      "idle_s": 125.081,
+      "job_s": 317.975,
+      "off_at_peak": 0.585,
+      "peak_C": 85.0,
+      "phase": "work",
+      "resting_highs": 0,
+      "worker_at_peak_C": 45.0
+    }
+  ],
+  "whole_run_veto": [
+    1
+  ]
+}
