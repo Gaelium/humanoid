@@ -704,3 +704,14 @@ component studies.
   319 exchanges, zero gain in grip or task credit, exact match
   over 33,482 shared exchanges. Next verify the deeper trajectories
   through release. Run the light guards after the thermal review.
+
+- `c5bcdf36dce8fdba985a4fb28259d6c7ea8d1186` preserved each
+  interrupted R8 continuation and the exact control failure.
+  The next light native replay retained six of 20 complete
+  actions when [core 20 throttled](cx/GPU.md#system-load-and-core-20--cxthermal13).
+  Codex added operating-system load checks upstream of both
+  guards. They would have held a separate two-second
+  interference interval and 3.02% of the earlier baseline.
+  No physics or Fable source changed. Re-test load timing on
+  an independent observation window. Do not infer a success
+  or cooling gain from a retrospective scheduling decision.

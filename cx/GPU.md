@@ -813,3 +813,85 @@ readings occurred in the 72 editor burst intervals. The other
 changes, observer CPU 0.763% of one lane for 600 s. This
 repeats an association at the lower rest threshold with no
 direct evidence for a specific process at 94 °C.
+
+### System load and core 20 · cxthermal13
+
+The first test of the additional throttle guard [ended on core 20](results/cxthermal13_service.json).
+Both sibling counters on logical CPUs 10 and 11 increased by two.
+Treat these as correlated observations. The guard assigned to CPU 28
+stopped the native process group. Of 799.35 seconds of wall time,
+705.28 were suspended. Six complete cxwheel04 rows remained in the
+journal including the original two. Keep the immutable readback
+protocol for every continuation.
+
+The last run interval ended at 12:46:24.588 UTC. System logs
+timestamped automatic APT maintenance 19 ms later. All 86 subsequent
+guard readings through 12:46:29.748 still requested suspension.
+63 reached 85 °C and nine reached 90 °C, with peak 93 °C. The
+counter check terminated the run before the 94 °C trip point
+appeared in the log.
+
+System accounting for the upgrade unit reported 117.48664 CPU
+seconds from 12:46:24.607 to 12:48:30.067, a 125.46 s interval.
+The process snapshot at 12:46:52 found the unattended upgrade on
+CPU 11 and a lower-priority update check on CPU 10. They had
+started around 12:46:25 and 12:46:41 respectively. The second
+process cannot explain the earlier trip. After the stop, the
+service had used 33.35 CPU seconds by 12:47:05. The standing
+PackageKit service had negligible CPU at that time.
+
+| Recorded interval | Scheduler coverage, s | Low-priority time on core 20, s | Same category on CPU 28, s |
+|---|---:|---:|---:|
+| Before maintenance | 124.82 | 0.00 | 16.14 |
+| Maintenance | 124.80 | 23.06 | 2.42 |
+| After maintenance | 124.82 | 1.80 | 0.17 |
+| Initial overlap with the guard, a subset of maintenance | 5.03 | 3.09 | 0.02 |
+
+The overlap includes 1.98 s on CPU 10 and 1.11 s on CPU 11.
+The scheduler time for a logical CPU includes other processes.
+Whole-service CPU time includes every priority and processor.
+Temporal evidence supports a connection to system maintenance.
+The selected thread counters missed the short-lived process mix
+at onset. They cannot prove which thread heated the core.
+The observer continued across this interruption. The paired
+file binds the exact prefix through the post-service window.
+
+A later **offline analysis** was stopped at 12:51:54 after
+0.10 s of active time in 2.02 s. Both siblings on physical cores
+12 and 20 changed by one and three respectively. Peak 93 °C.
+A browser and content processes started around that time. No
+browser content was examined. Simulations remained stopped.
+An 85 °C observation without a simulation and an earlier editor
+association already showed there was more than one kind of spike.
+Do not equate a correlated application with proof of the cause.
+
+### Additional scheduling checks
+
+The paced guards now defer launch for active daily package units.
+During execution they request 60 s of additional rest after
+maintenance activity. `--light` also observes host CPU time at
+most five times per second. It requires three seconds of quiet
+on startup. A single lane at 60% low-priority CPU, two intervals
+of total work at 1.75 logical CPUs, or one at 3.5 request three
+seconds of additional rest. The counters include project work.
+These are conservative scheduling choices for this laptop.
+No threshold can suppress a temperature or throttle shutdown.
+Only project workers receive signals.
+
+A [retrospective check](results/cxthermal13_background.json)
+on existing traces with different sampling times would have
+withheld all 2.00 s of the short analysis window, 50.77% of the
+service interval and 3.02% of a separate 1,789.22 s baseline.
+These are estimates of extra hold eligibility, overlapping other
+pauses. They cannot predict reduced heat or actual job latency.
+The service check complements the scheduler check because a
+new maintenance task may ramp up before crossing an activity
+threshold. Leave independent services and applications alone.
+
+Run `cx.heat_service RUNTIME.jsonl GUARD.csv` and
+`cx.heat_contention PRIOR.jsonl RUNTIME.jsonl` under
+`cx.cool --light`. The first reads one local supervisor log
+and a bounded prefix from the per-thread observer. Service
+start, finish and aggregate CPU nanoseconds are fixed local
+observations in the analysis. The second tests the scheduler
+decision on pre-existing inputs. No device is needed.

@@ -177,7 +177,7 @@ def prepare():
 
 
 def supervise(proc, nv, dev, paths, marker, out, *, rendering=False, lanes=None, paced=False, light=False,
-              counters=None):
+              counters=None, load=None):
     t0 = time.monotonic()
     cpu = cool.Control(t0)
     paced = paced or light
@@ -231,7 +231,8 @@ def supervise(proc, nv, dev, paths, marker, out, *, rendering=False, lanes=None,
                     counters.check(now)
                 cooling = r["temp"] >= 81 or (cooling and r["temp"] > 74)
                 pace_hold = pace.hold(dt, paused, value, maintenance=service.busy(now)) if pace else False
-                next_pause = cooling or change == "rest" or pace_hold
+                load_hold = load.hold(now) if load is not None else False
+                next_pause = cooling or change == "rest" or pace_hold or load_hold
                 if next_pause != paused:
                     thermal.notify(proc, signal.SIGSTOP if next_pause else signal.SIGCONT)
                     paused = next_pause
@@ -253,6 +254,7 @@ def supervise(proc, nv, dev, paths, marker, out, *, rendering=False, lanes=None,
             thermal.notify(proc, signal.SIGKILL)
             proc.wait(timeout=8)
         stats.update(samples=n, paced=paced, light=light, service_intervals=service.hits if pace else 0,
+                     busy_intervals=load.load.hits if load is not None else 0,
                      rest_s=round(elapsed_rest, 3), elapsed_s=round(time.monotonic()-t0, 3),
                      exit=proc.returncode)
         print("Device measurements", json.dumps(stats, sort_keys=True), flush=True, file=sys.stderr)
@@ -288,7 +290,10 @@ def main():
         dev = nv.nvmlDeviceGetHandleByIndex(0)
         sensors = thermal.sensors()
         lanes = core_watch.Lanes(guard_cpu, worker_cpu)
-        cool.wait_for_start(sensors, marker)
+        load = cool.quiet.Reader() if args.light else None
+        cool.wait_for_start(sensors, marker,load=load)
+        if args.paced or args.light:
+            cool.Maintenance.preflight()
         counters = core_watch.ThrottleWatch() if args.paced or args.light else None
         initial = read(nv, dev)
         guard(initial, True)
@@ -315,7 +320,7 @@ def main():
                                     env=env, cwd=ROOT, start_new_session=True,
                                     pass_fds=tuple(f.fileno() for f in locks))
             raise SystemExit(supervise(proc, nv, dev, sensors, marker, log, rendering=rendering,
-                                       lanes=lanes, paced=args.paced, light=args.light, counters=counters))
+                                       lanes=lanes, paced=args.paced, light=args.light, counters=counters, load=load))
 
 
 if __name__ == "__main__":

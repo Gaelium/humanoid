@@ -15,7 +15,7 @@ import time
 from pathlib import Path
 from uuid import uuid4
 
-from . import core_watch, thermal
+from . import core_watch, quiet, thermal
 
 MODULES = ("cx.launch", "cx.replay", "cx.motion_check", "cxcloth.reaction", "cxcloth.shear",
            "cxcloth.site_replay", "cxcloth.strip_study", "cx.comparison", "cx.evaluate",
@@ -35,7 +35,7 @@ MODULES = ("cx.launch", "cx.replay", "cx.motion_check", "cxcloth.reaction", "cxc
            "cxsense.still_study", "cxsense.span", "cxsense.wheels", "cx.fast_rooms",
            "cxsense.rolling", "cxsense.clock_study", "cxsense.drive_study",
            "cxsense.response_study", "cx.heat_runtime_report", "cx.heat_incident", "cxcloth.grip_compare",
-           "cxcloth.run_records", "cxcloth.pile_table")
+           "cxcloth.run_records", "cxcloth.pile_table", "cx.heat_service", "cx.heat_contention")
 START, WARM, STOP, ABORT = 65., 70., 76., 94.
 INTERVAL = .05
 
@@ -109,35 +109,57 @@ class Pace:
 
 
 class Maintenance:
-    """Read a service CPU counter at most four times per second. Never control it."""
-    path = Path("/sys/fs/cgroup/system.slice/packagekit.service/cpu.stat")
+    """Observe automatic updates without activating or controlling any host service."""
+    root = Path("/sys/fs/cgroup/system.slice")
+    path = root/"packagekit.service/cpu.stat"
+    transient = ("apt-daily","apt-daily-upgrade","apt-news","esm-cache")
 
     def __init__(self):
         self.next = 0.
         self.usage = None
         self.hits = 0
 
+    @classmethod
+    def running(cls):
+        active = []
+        for name in cls.transient:
+            path = cls.root/(name+".service")/"cgroup.events"
+            try:
+                data = dict(line.split() for line in path.read_text().splitlines())
+            except FileNotFoundError:
+                continue
+            if data.get("populated")=="1":
+                active.append(name)
+        return active
+
+    @classmethod
+    def preflight(cls):
+        active = cls.running()
+        if active:
+            raise RuntimeError(f"Defer worker during system maintenance {active}")
+
     def busy(self, now):
         if now < self.next:
             return False
         self.next = now+.25
+        active = self.running()
         try:
             record = dict(line.split() for line in self.path.read_text().splitlines())
             usage = int(record["usage_usec"])
         except (KeyError, OSError, ValueError):
             # Optional on hosts without this service. Temperature stops remain independent.
-            self.usage = None
-            return False
+            usage = None
         last,self.usage = self.usage,usage
-        if last is not None and usage-last>=5000:
+        if active or (last is not None and usage is not None and usage-last>=5000):
             self.hits += 1
             if self.hits==1:
-                print("Additional rest for package service CPU activity",file=sys.stderr,flush=True)
+                print("Additional rest for service activity",active or ["packagekit"],
+                      file=sys.stderr,flush=True)
             return True
         return False
 
 
-def supervise(proc, sensors, stream, *, paced=False, light=False, counters=None):
+def supervise(proc, sensors, stream, *, paced=False, light=False, counters=None, load=None):
     start = time.monotonic()
     c = Control(start)
     w = csv.writer(stream, lineterminator="\n")
@@ -155,10 +177,16 @@ def supervise(proc, sensors, stream, *, paced=False, light=False, counters=None)
             if last == "rest":
                 total_rest += dt
             action = c.update(now, temp)
+            counter_error = None
             if action != "abort" and counters is not None:
-                counters.check(now)
+                try:
+                    counters.check(now)
+                except (RuntimeError, OSError, ValueError) as exc:
+                    action,counter_error = "abort",exc
             if pace and action != "abort" and pace.hold(dt, last == "rest", temp,
                                                         maintenance=service.busy(now)):
+                action = "rest"
+            if load is not None and action != "abort" and load.hold(now):
                 action = "rest"
             if last != action and action != "abort":
                 thermal.notify(proc, signal.SIGSTOP if action == "rest" else signal.SIGCONT)
@@ -169,6 +197,8 @@ def supervise(proc, sensors, stream, *, paced=False, light=False, counters=None)
                 stream.flush()
                 record = now
             if action == "abort":
+                if counter_error is not None:
+                    raise counter_error
                 raise RuntimeError("CPU temperature abort. Inspect the local log before resuming")
             last = action
             try:
@@ -187,7 +217,7 @@ def supervise(proc, sensors, stream, *, paced=False, light=False, counters=None)
     return proc.returncode
 
 
-def wait_for_start(paths, marker, deadline=90.):
+def wait_for_start(paths, marker, deadline=90., *, load=None):
     """Require a cool, unpaused host after acquiring both the lease and CPU lock."""
     t = time.monotonic()
     stable = 0
@@ -197,7 +227,8 @@ def wait_for_start(paths, marker, deadline=90.):
         temp = thermal.read(paths)
         if temp >= ABORT or time.monotonic()-t > deadline:
             raise RuntimeError(f"CPU package at {temp:.1f} C. No worker started")
-        stable = stable+1 if temp <= START else 0
+        busy = load.hold(time.monotonic()) if load is not None else False
+        stable = stable+1 if temp <= START and not busy else 0
         if stable == 3:
             return temp
         time.sleep(.15)
@@ -258,7 +289,10 @@ def main():
     signal.signal(signal.SIGHUP, interrupt)
     with (folder/"cpu.lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        initial = wait_for_start(paths, folder/"pause")
+        load = quiet.Reader() if args.light else None
+        initial = wait_for_start(paths, folder/"pause",load=load)
+        if args.paced or args.light:
+            Maintenance.preflight()
         counters = core_watch.ThrottleWatch() if args.paced or args.light else None
         print(f"CPU {sorted(os.sched_getaffinity(0))}, start {initial:.1f} C, "
               f"paced {args.paced or args.light}, light {args.light}, log {log.name}",

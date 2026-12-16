@@ -1,0 +1,104 @@
+{
+  "elapsed_s": 125.46,
+  "end": "2026-12-16T12:48:30.067+00:00",
+  "guard": {
+    "ge85": 63,
+    "ge90": 9,
+    "last_s": 5.141,
+    "n": 86,
+    "peak_C": 93.0,
+    "prior_rest_ms": 19.0
+  },
+  "guard_sha256": "a093ff000f0d701031a31859a275ba389226d8b07486f143ffe881e02158ec7b",
+  "runtime_prefix_sha256": "fd65089ec96915b7da25da8a050f6da5ca3c79690b1073d468abc75ef1370b42",
+  "service": "apt-daily-upgrade",
+  "service_cpu_s": 117.48664,
+  "start": "2026-12-16T12:46:24.607+00:00",
+  "ticks_per_s": 100,
+  "windows": {
+    "after": {
+      "core20_nice_s": 1.8,
+      "core20_s": {
+        "irq": 0.02,
+        "system": 1.88,
+        "user": 18.72
+      },
+      "covered_s": 124.8206,
+      "editor_group_s": 59.84,
+      "intervals": 621,
+      "nice_by_cpu_s": {
+        "10": 1.77,
+        "11": 0.03,
+        "28": 0.17,
+        "6": 0.46,
+        "7": 0.0,
+        "8": 2.64,
+        "9": 0.01
+      },
+      "nice_s": 10.71
+    },
+    "before": {
+      "core20_nice_s": 0.0,
+      "core20_s": {
+        "irq": 0.0,
+        "system": 1.23,
+        "user": 17.87
+      },
+      "covered_s": 124.8216,
+      "editor_group_s": 56.43,
+      "intervals": 621,
+      "nice_by_cpu_s": {
+        "10": 0.0,
+        "11": 0.0,
+        "28": 16.14,
+        "6": 0.0,
+        "7": 0.0,
+        "8": 0.0,
+        "9": 0.0
+      },
+      "nice_s": 16.66
+    },
+    "during_guard": {
+      "core20_nice_s": 3.09,
+      "core20_s": {
+        "irq": 0.0,
+        "system": 0.15,
+        "user": 0.14
+      },
+      "covered_s": 5.0257,
+      "editor_group_s": 1.15,
+      "intervals": 25,
+      "nice_by_cpu_s": {
+        "10": 1.98,
+        "11": 1.11,
+        "28": 0.02,
+        "6": 0.01,
+        "7": 0.0,
+        "8": 0.15,
+        "9": 0.0
+      },
+      "nice_s": 3.33
+    },
+    "service": {
+      "core20_nice_s": 23.06,
+      "core20_s": {
+        "irq": 0.04,
+        "system": 4.37,
+        "user": 9.22
+      },
+      "covered_s": 124.7997,
+      "editor_group_s": 40.36,
+      "intervals": 621,
+      "nice_by_cpu_s": {
+        "10": 17.91,
+        "11": 5.15,
+        "28": 2.42,
+        "6": 4.93,
+        "7": 0.03,
+        "8": 17.21,
+        "9": 0.2
+      },
+      "nice_s": 92.74
+    }
+  }
+}

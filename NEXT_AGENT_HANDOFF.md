@@ -295,3 +295,10 @@ is complete and independently checked. Do not resume it again.
 The original failure and all guard logs remain part of the record.
 For a new R8 terminal journal use the modern carry reader then
 `cxcloth.run_records CELL` and `cxcloth.pile_table CELL`.
+
+The [additional host checks](cx/GPU.md#additional-scheduling-checks)
+are active under `--light`. Leave external maintenance and browser
+sessions alone. Use host readiness, current throttle counters and
+the saved log before any continuation. The alarm study reached
+six complete records at the core 20 stop. Use the original
+identity, populated journal and an explicit `resume` only.

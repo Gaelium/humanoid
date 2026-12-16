@@ -1,0 +1,57 @@
+{
+  "incident": {
+    "prefix_sha256": "3c0c68580427f2c88cf2b37629dffda9158ed6572bc932db586e30e60c4642b4",
+    "windows": {
+      "analysis_start": {
+        "first_held": true,
+        "first_trigger_ms": 127.81,
+        "held_fraction": 1.0,
+        "held_s": 2.0,
+        "intervals": 11,
+        "measured_s": 2.0,
+        "seconds": 2.0
+      },
+      "maintenance": {
+        "first_held": false,
+        "first_trigger_ms": 1886.82,
+        "held_fraction": 0.5077,
+        "held_s": 63.4745,
+        "intervals": 623,
+        "measured_s": 125.0234,
+        "seconds": 125.46
+      },
+      "pre_service": {
+        "first_held": false,
+        "first_trigger_ms": null,
+        "held_fraction": 0.0,
+        "held_s": 0.0,
+        "intervals": 623,
+        "measured_s": 125.0147,
+        "seconds": 125.46
+      },
+      "subsequent": {
+        "first_held": true,
+        "first_trigger_ms": 137.78,
+        "held_fraction": 0.50181,
+        "held_s": 28.9924,
+        "intervals": 288,
+        "measured_s": 57.7756,
+        "seconds": 58.0
+      }
+    }
+  },
+  "prior": {
+    "prefix_sha256": "1546ef885f6baa41eb5a56bdc3e10871f34b356716d6a039ff52adbdb77604d8",
+    "windows": {
+      "baseline": {
+        "first_held": false,
+        "first_trigger_ms": 21126.51,
+        "held_fraction": 0.03018,
+        "held_s": 54.0,
+        "intervals": 8903,
+        "measured_s": 1789.2241,
+        "seconds": 1795.8908
+      }
+    }
+  }
+}

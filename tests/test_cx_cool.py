@@ -27,7 +27,7 @@ class LowerLoad(unittest.TestCase):
         m.path.read_text.side_effect = [
             "usage_usec 1000", "usage_usec 5999", "usage_usec 10999",
             "usage_usec 4", FileNotFoundError(), "usage_usec 8000"]
-        with patch("sys.stderr",new=StringIO()):
+        with patch.object(cool.Maintenance,"running",return_value=[]), patch("sys.stderr",new=StringIO()):
             self.assertEqual([m.busy(t) for t in (1.,1.1,1.25,1.50,2.,3.,4.)],
                              [False,False,False,True,False,False,False])
         self.assertEqual(m.hits,1)
@@ -50,7 +50,8 @@ class LowerLoad(unittest.TestCase):
         proc.poll.side_effect = [None]*6+[0,0]
         proc.returncode = 0
         stream = StringIO()
-        with patch.object(cool.thermal, "read", side_effect=[60,76,70,70,73,65]), \
+        with patch.object(cool.Maintenance,"busy",return_value=False), \
+                patch.object(cool.thermal, "read", side_effect=[60,76,70,70,73,65]), \
                 patch.object(cool.thermal, "notify") as notify, \
                 patch.object(cool.time, "monotonic", side_effect=[0,.05,.1,.2,.25,.56,.61,.62]), \
                 patch("sys.stderr", new=StringIO()):
