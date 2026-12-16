@@ -280,3 +280,28 @@ through first Lift. This is an engineering interaction on one pile.
 Fable has no comparable coupled run. Time samples do not supply
 a confidence interval. Full pickup credit is separate. See
 [force limits and costs](cxcloth/results09.md).
+
+### Full pickup and placement · 16 December 2026 UTC
+
+The [full combined path](cxcloth/results/cxcloth09_both2_full.json)
+passed the inherited pile evaluator in M on the known 2 mm case.
+This is a single partially lifted article followed by release. It
+is neither laundry folding nor a complete chore. [Audit](cxcloth/results/cxcloth09_both2_audit.json)
+found 6,120/6,120 bilateral carry exchanges, 73.54 mm minimum hold
+height and zero lower load. No Fable equivalent exists on this
+stack and these exchanges are dependent.
+
+[The fixed-position study](cx/CASE02.md) uses the checkpoint
+controller and Fable's flatmixed collision bodies. Relative to C,
+J removed 35/35 sampled housing penetrations and achieved ≥4 mm on
+33. No new wall threshold loss among the 70 applicable historical
+gains. An additional 16 gains lack such a wall. J inherits the beam
+and hand changes. Codex moved the case, with no new motion credit
+on the basis of the [filter output](cx/results/cxcase01_full.json).
+
+The [original two-way replay](cxcloth/results/cxcloth09_nodes2_full_audit.json)
+failed exactly as archived. Both cells used 34,201 exchanges.
+The new path succeeded on the single matched development case.
+The full panel of [static room checks](cxbench/cxrooms01.json)
+accepted 240/240 unique requests on both bodies. That figure
+measures initial validity alone. It carries no task credit.

@@ -360,3 +360,21 @@ Group labels are limited, and no command lines or environments are
 read. Keep IDs and trace files private. The monitors observe only.
 They cannot authorize GPU or CPU work. On repeated thermal stops
 use lower-load checks and investigate before continuing simulations.
+
+### Check under sustained work
+
+In the next [original R2 continuation](results/cxthermal02.json),
+a ten-minute observer used 0.586% of a lane. All 40 observed
+accounting children (20 pairs, including reservation) stayed on
+logical 22. The shutdown scan fell outside the observation window.
+The guard recorded ≥85 °C during three of the 19 recurring pairs.
+Eleven additional hot samples fell outside their observed bounds.
+The highest observed package reading was 92 °C. The guard and
+worker core channels peaked at 59 and 66 °C. Short-lived threads,
+background scheduling, the thermal lag of other components and
+sampling skew remain possible contributors. There was no CPU
+abort. The worker rested 104.352 of 601.860 s, or 17.34%.
+Keep the accounting binding. Avoid attributing the full change
+in duty cycle to it because the path, contact rule and restart
+load also differed. Keep monitoring and retain all temperature
+limits and the separate GPU check.

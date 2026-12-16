@@ -74,6 +74,13 @@ for key, command in cloth_tasks():
         if not key.endswith("-resume"):
             view = key.replace("cloth-", "cloth-view-")
             TASKS[view] = ("cxcloth.coupled_view", "render", command[2], command[4], "--view", "tight")
+for cell in ("coarse2", "aligned2", "dense2"):
+    for stage in ("grip", "full"):
+        label = f"cloth-q-{cell}-{stage}"
+        command = ("cxcloth.quadrature", stage, cell)
+        if stage == "grip":
+            TASKS[label] = command
+        TASKS[label+"-resume"] = (*command,"--resume")
 for stage in ("auto1", "block1", "block2", "auto2"):
     TASKS["wait-"+stage] = ("cx.waitbench", stage)
 

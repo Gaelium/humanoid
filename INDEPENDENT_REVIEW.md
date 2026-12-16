@@ -357,3 +357,18 @@ obstacles, self interference and transmission feasibility. Keep the
 primary move conditional on the complete gain and loss audit and
 the independently registered motion comparison. No hardware has
 been adopted.
+
+## Flatmixed placement audit · completed screen
+
+Replayed the exact C selected screens for all 135 `fxhwctl-flatmixed-01`
+changes with the checkpoint controller and Fable
+`9824e719022a6a34198d291a9e92998af14a4aaa`.
+[The numerical evidence](cx/results/cxcase01_full.json) supports
+the attribution on 35/49 losses. Nine of the remaining 14 losses
+had an applicable return. None showed this overlap. Seventy of
+86 gains had applicable returns. The fixed move clears 4 mm on all
+79 and introduces no new side-wall penetration. The other 21 paths
+have no such wall. The source, procedure and controls are in
+[cxcase01](cx/CASE.md). Proceed to [the delayed execution check](cx/CASE02.md).
+Retain the complete original machines. Check other clearances and
+actual packaging before drawing hardware conclusions.

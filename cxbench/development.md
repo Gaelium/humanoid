@@ -56,3 +56,21 @@ taskset -c 28 nice -n 15 python -m cx.cool cxbench.audit report
 
 The final evaluation requires its own frozen complete generator,
 protocol, scoring and candidates as described in [the reservation](README.md).
+
+## Static results · 16 December 2026 UTC
+
+[All 240 rigid inputs](cxrooms01.json) were unique, valid and
+matched on the original and flatmixed models. No robot or article
+overlap was recorded. Minimum structural clearance was 19.99 mm.
+There were 120 open layouts, 60 corners, 30 galleys and 30 low
+returns. All 48 textile support checks had positive margins, with
+a 46.94 mm minimum. This approves the fixtures for
+[the independent motion panel](../cx/ROOMS.md) only. No movement,
+visibility or manipulation result was inferred.
+
+The first two compiled bodies per rigid request and the separate
+soft envelopes were measured under source `f5e4f31`. The supervisor
+observed 27.01 s elapsed, including 15.89 s suspended, and a CPU
+package peak of 90 °C. Re-reading the manifest and summaries took
+1.08 s, including 0.46 s of rests. The source and aggregate identities
+are recorded with the output. Individual records remain local.

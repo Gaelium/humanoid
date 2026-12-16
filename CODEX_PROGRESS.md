@@ -488,3 +488,32 @@ component studies.
   Use `python -B -m cxcloth.panel 2`. Independently verify carry,
   lower-layer recruitment, release and refinement. No Fable cloth
   method or gripper change was used.
+
+## 16 December 2026 UTC · Full laundry sequence and complementary hardware checks
+
+- `8bd4cd84f329bf83e5e07dd75c41ea8dd551e766` consolidated
+  [the grip comparison](cxcloth/results09.md), planner and packaging
+  results. No change to credit.
+- `1626fde0be8db9ec4764e81688b33aad2dd1002c` records one complete
+  R2 pile pickup in the checkpoint machine. Two-way Warp achieved
+  73.54 mm minimum height and 8.51 mm slip. All 6,120 carry
+  exchanges were loaded and no lower article took jaw load.
+  Check `cxcloth.carry both2` under the guarded modern host. No
+  physical or autonomous credit. Audit the baseline, contact rule
+  and depth errors. The independent [tilt screen](cxcloth/results13.md)
+  agreed across 3,333,663 CPU and CUDA comparisons. A single geometry
+  passed at most five of nine error probes. Keep it experimental.
+  [Host monitoring](cx/GPU.md) traced recurring heat to disk checks
+  and moved only those processes to CPU 22. Verify on loaded runs.
+- `0b47504dcc69dba6d573c9aed26f4bbbcef497f7` reproduced the 135
+  Fable C delayed screens. Across 147,056 pairs, the new CUDA
+  placement filter was 6.76× faster than the CPU reference.
+  Moving the intact yaw case to x 110 mm on the Fable beam cleared
+  ≥4 mm in 33/35 witnesses, with zero wall regressions on 70
+  applicable gains. [cxcase02](cx/CASE02.md) registers C against J
+  in dynamics. Check both motion and the unresolved beam overlap.
+- `f5e4f315cfd328958459b258ff1595b470b15049` registered
+  [cxrooms02](cx/ROOMS.md), 60 public scenes and five control
+  configurations without historical outcome selection. J is a
+  Codex geometry experiment on the Fable design. Run the static
+  audit before the motion pilot. All final inputs remain sealed.

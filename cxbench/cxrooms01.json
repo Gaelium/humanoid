@@ -1,0 +1,41 @@
+{
+  "batch": "cxrooms01",
+  "checkpoint": "0db3004dc9689f8f8f0aa4af2199df5ce8d044ee",
+  "contacts": {
+    "flatmixed": {
+      "overlaps": 0,
+      "peak_article_mm": 0.0,
+      "peak_robot_mm": 0.0
+    },
+    "original": {
+      "overlaps": 0,
+      "peak_article_mm": 0.0,
+      "peak_robot_mm": 0.0
+    }
+  },
+  "distribution": {
+    "corner": 60,
+    "galley": 30,
+    "low-return": 30,
+    "open": 120
+  },
+  "fable": "9824e719022a6a34198d291a9e92998af14a4aaa",
+  "files": {
+    "audit.py": "e6a74502ce6c5b5c7024b8ef9965dfeceb80802c577d891abae596a06687d4c7",
+    "development.md": "ffacc33771d326b889c2b81491b62f37f6b944fb87f2f68d7b674b6d1f6457f5",
+    "homes.py": "26b0f9ffcf4b790df3d963dbe5fd8de11a3c54529ae89b26dd81215dccf24678"
+  },
+  "flags": [],
+  "identities": "412b6838941d4553eee6597632d211f2fcb5ebcc8431ad7a668ddfcae4c42d9c",
+  "inputs": "6b089c7792d1c6b3013ad8a9067f9e725ca1f318051b26acc9a05d45b3e957e2",
+  "min_mm": 19.991795269956313,
+  "mujoco": "3.3.7",
+  "numpy": "2.2.6",
+  "scenes": 240,
+  "subset": "ca4dc3fb79c4f66ba33afa1a969a90689f5bd2ac3f093628d7ceff5f8469ee48",
+  "textile_envelopes": 48,
+  "textile_min_mm": 46.94321969762638,
+  "total": 240,
+  "valid": 240,
+  "wall_s": 25.713446199835744
+}

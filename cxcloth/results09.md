@@ -360,3 +360,24 @@ the failed deep closure. Recreate with `cloth-view-both2-full` and
 1280 × 720, 25 Hz clips decoded completely and matched their motion
 records. Do not infer whole-stack separation, folded laundry or a
 hardware choice from this partial lift on a supported garment.
+
+### Matched original controller and sites
+
+The [original full control](results/cxcloth09_nodes2_full.json)
+failed collision, acquisition, paired duty, lift and slip, exactly
+as in the archive. Minimum Hold height rounded to zero and recorded
+relative travel reached 67.47 mm. The article remained on the stack.
+The [independent reader](results/cxcloth09_nodes2_full_audit.json)
+checked the same 34,201 exchanges and 172 blocks. All **33,482**
+historical reactions matched byte for byte. Initial and final
+rigid hashes, event list, event times and interfering pair matched.
+No uncertainty interval is meaningful for this single matched stack.
+
+Use `bash cx/gpu.sh cloth-block-nodes2-full-resume` after Grip
+and `cxcloth.carry nodes2` under the CPU guard. The
+[continuation](results/cxcloth09_nodes2_full_jobs.csv)
+took 601.860 s including 104.352 s of rests. GPU peak 62 °C,
+CPU package 92 °C, at least 7,298 MiB free. Board activity peaked
+at 97%. No abort. The contact rules and the aiming and depth
+commands change together between nodes2 and both2. The next
+[quadrature test](protocol14.md) keeps the improved path fixed.

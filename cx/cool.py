@@ -28,7 +28,7 @@ MODULES = ("cx.launch", "cx.replay", "cx.motion_check", "cxcloth.reaction", "cxc
            "cxsense.visibility", "cxcloth.coupled_audit", "hardware.cx_cost.loom_room", "cx.ik_report",
            "cxcloth.support", "hardware.cx_cost.rollup", "hardware.cx_cost.loom_reach", "cxsense.frontbench",
            "cx.reach_report", "cxsense.blind", "cx.film_audit", "cx.case_panel", "cxbench.audit",
-           "cx.storage_lane", "cxcloth.carry",
+           "cx.storage_lane", "cxcloth.carry", "cxcloth.quadrature",
            "hardware.cx_cost.tandem", "hardware.cx_cost.tandem_web", "hardware.cx_cost.tandem_elastic")
 START, WARM, STOP, ABORT = 65., 70., 76., 94.
 INTERVAL = .05
@@ -155,6 +155,8 @@ def main():
         p.error("Launch cloth simulations only through cx.device")
     if args.module == "cxcloth.coupled_speed" and args.args != ["cpu"]:
         p.error("Use cx.device for CUDA contact benchmarks")
+    if args.module == "cxcloth.quadrature" and args.args[:1] not in (["check"], ["audit"]):
+        p.error("Use cx.device for coupled dynamics")
     if args.module == "cxsense.raycross" and args.args not in (["legacy"], ["report"]):
         p.error("Use cx.device for the modern crossover")
     if args.module == "cxsense.visibility" and args.args not in (["legacy"], ["report"], ["csv"]):

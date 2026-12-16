@@ -167,3 +167,20 @@ Both motor envelopes in [the installation audit](hardware/cx_cost/harness.md)
 failed. Keep the original optical version for comparisons.
 [Public development layouts](cxbench/development.md) are available
 for paired checks. Never open either final reservation to debug them.
+
+## Full pickup and fixed hardware study · 16 December 2026 UTC
+
+[The combined R2 path](cxcloth/results09.md) completed without a
+monitor event. The [reader](cxcloth/carry.py) independently checks
+the saved force stream, Grip linkage and seven Hold mesh snapshots.
+Look especially for sensitivity to contact integration and submillimeter
+errors. This trial knows the scene. Do not select a hand radius yet.
+
+Review [the full screen](cx/CASE02.md) and [public scenes](cx/ROOMS.md).
+Use `cx.launch` on the registered sources and the original native
+environment. J changes only the collision package placement of C.
+No implementation is build-ready. Keep thermal limits fixed.
+Use [the updated launch nesting](cx/GPU.md) including logical
+CPU 22 for storage accounting on this host. If thermal interruptions
+recur, pause high-load studies and inspect the local logs. All trace
+IDs, raw journals and footage remain private.
