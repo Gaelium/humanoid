@@ -10565,3 +10565,32 @@ check. Use the public measured fabric table and frozen fxcloth02 data,
 separating local geometry remeasurement from a new solve. The paired
 cylinder energy test isolates the proposed change in directional rigidity.
 This batch has no robot motion or household task credit.
+
+### cxarchive01 · independent rescore, 16 December 2026 UTC
+
+This is retrospective. Some supplied totals, partial rows and likely
+confounds were known before writing the checker. Read the checkpoint
+and 9824e719022a6a34198d291a9e92998af14a4aaa directly as Git objects.
+Rescore G7 (15 tasks × 4 cells × 25 draws, M and E separately) on
+the checkpoint and all rows of fxdev06, fxbimanual03, fxhandoff03 and
+fxwipe03. Require unique keys, original room hashes, matching source
+digests and all measured load gates. Independently check the committed
+fxrecover07 claim, placement and alarm outcomes on its full set.
+Keep the hardware-only cell, rejected free-heading screen and recovery
+retry comparison in an optional second analysis of locally preserved
+observations. Use only named development batches. Never execute local
+research code or read reserved evaluation data.
+
+Match all four G7 strata. Recompute the original gate, inspect initial
+state equality on jointly executed cases and separate hardware screen
+witnesses from simulated collisions. Refusal counts as failure. Preserve
+every error as a blocked audit. Report gains and losses, absolute Wilson
+95% intervals, and conservative paired differences using simultaneous
+97.5% exact binomial limits on the two discordant proportions. These are
+descriptive summaries conditional on the inspected development design.
+Display paired changes by task. No independent household sampling claim.
+Group the four recovery disturbances by each of 28 requests when
+resampling recovery differences. Distinguish an appropriate declaration
+on removal from physical placement and the adapted strict score. Keep
+the 28 undisturbed conditions separate. A replay of dynamics, including
+single-source validation, requires a separate record. No new motion here.

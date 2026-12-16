@@ -1,0 +1,290 @@
+{
+  "batch": "cxcloth01",
+  "utc": "2026-12-16T00:46:09.869326+00:00",
+  "revision": "1759738d8f5073a859bfa66a9890125ab901cbc8",
+  "python": "3.10.12",
+  "numpy": "2.2.6",
+  "scipy": "1.15.3",
+  "fable_revision": "9824e719022a6a34198d291a9e92998af14a4aaa",
+  "fable_summary_sha256": "d37dc83736eaaea7d007d431d21cc4f711c3a82f084cec1a4341882cf776bff5",
+  "protocol_sha256": "fef4706689de50f100bfeb7675081f59591e1e4d37d292362aba9b54000b6a40",
+  "fabrics_sha256": "4aab916d9dccaaf5fd7c1897dc9b4d549b2e0ebd0906235c9e5d16dd9a9ddc61",
+  "mode": "CPU numerical development",
+  "workers": 1,
+  "interventions": 0,
+  "optional_states": {
+    "sha256": {
+      "drape_F1_ortho_p5_s0": "75fb77fdfbf01e59331cb363bccd28f48ef73fb8360cc41a73b482e517551783",
+      "drape_F2_ortho_p5_s0": "b1b6e09cd254aaaa6b34b38e50296668f62c854637ca52d5472d807d444bc7b5",
+      "drape_F3_ortho_p5_s0": "3984b79c7a51023f49faf6ee4eec47ee514264189a7d0f0fec7f5d6f251a760f",
+      "drape_F4_ortho_p5_s0": "d4eeacb309a6f42a61587e0676c015f64419a9f2a07b5b8afdd7c3afdd1ee213",
+      "drape_F5_ortho_p5_s0": "7a5bd216c37aa928a28cfe6f9788c80daea9e532a9716f435dc734a597df0982",
+      "drape_F6_ortho_p5_s0": "67f25ce0e729bd788e72a20a779a2f8623fc54d0b283bf4063a43a2e6ee5c11e",
+      "drape_F7_ortho_p5_s0": "d04eb7feef60be8a52df1932194d1d12cef76cfdc194a2dc200b3d4addf9bedb",
+      "drape_F8_ortho_p5_s0": "c41a2068b77e181b7c42a4486de4741478eddf07f13b0bf188b72922f3550ca0",
+      "drape_F9_ortho_p5_s0": "69716a218ddc150bd52aac19f1f06b03f138ccb872273224c53ddd906f3bdb9b",
+      "drape_F8_ortho_p2.5_s0": "918e1f168fa1bc36cac70f42d19b34a141f9d58a864d0d017c3544e8f1c7f2cf",
+      "drape_F5_ortho_p2.5_s0": "60176e04718f50e5b8cc5e576106f30fdf546a25dc60299407dde38e1a83df3d",
+      "drape_F1_ortho_p2.5_s0": "4133acaf5fe5471fc98f421b5c66010d740b6728e755b918362377c0e9fc1e6b",
+      "hang_ipn_hex0_p5_dt2": "2481dcb0afdc788a8a812846beb4d0f0e720d6310e360c159320ea17a744b6d5",
+      "hang_ipn_hex0_p2.5_dt2": "189b1229f9a8d119d41fa37eeeab5536f432c5da977402a99aa4732a1383ba87",
+      "hang_ipn_hex0_p10_dt2": "fabc323d8d26c0bec80eb7a0b8aca2309c5122fc599a0b21410c014bb6d121b7",
+      "hang_ipn_hex0_p2.5_dt1": "2d975d12f4bcc1ec2874a8ee25944ea33a436e35adfa5192a9a68497cfbe0beb",
+      "hang_ipn_hex0_p5_dt1": "831b500efac9bfdf4dabd9d6cfb91f147f0b0208d666213d6fceeb6ff9aaea58",
+      "hang_ipn_hex90_p2.5_dt2": "ef162ca863651e0aa099a5862453b01c54a71a6b85024189d7fe7a15ffbec986",
+      "hang_ipn_hex0_p5_dt2_pinch100": "252caacc4267b8290c5f0d06af3017d8daefb8a24bf9b06552f21d59af0bb320",
+      "hang_ipn_hex0_p2.5_dt2_pinch100": "6e85a2774ab21ebaa1232c1a499c56a809982b6afaebb394967642cb703230a9",
+      "hang_ipn_hex0_p10_dt2_pinch100": "cb3e412a540611a06101fe9496eac29069f46450b62a26d2a0da1fa9e56a702e",
+      "hang_ipn_hex0_p2.5_dt1_pinch100": "d215cba3f55ba118787c3ba56288662e2406c37165f06778c424f21c78e2d7c9",
+      "hang_ipn_hex0_p5_dt1_pinch100": "fe730292319ae73e09925bb625e0aab9e8704e2deb62c4ce86348b3d6bc82c73",
+      "hang_ipn_hex90_p2.5_dt2_pinch100": "216673931e99c3b1e9b16f9657dd655d77b88f019d90ed12ddf96fc8bce415d4"
+    },
+    "drape": [
+      {
+        "id": "cxcloth01-remeasure-F1-p5",
+        "fabric": "F1",
+        "pitch_mm": 5,
+        "kd": 0.44644026810393156,
+        "difference": -5.9731896068448975e-05,
+        "agrees": true
+      },
+      {
+        "id": "cxcloth01-remeasure-F2-p5",
+        "fabric": "F2",
+        "pitch_mm": 5,
+        "kd": 0.3764180259786595,
+        "difference": 1.802597865946387e-05,
+        "agrees": true
+      },
+      {
+        "id": "cxcloth01-remeasure-F3-p5",
+        "fabric": "F3",
+        "pitch_mm": 5,
+        "kd": 0.3917675556684086,
+        "difference": 6.755566840860316e-05,
+        "agrees": true
+      },
+      {
+        "id": "cxcloth01-remeasure-F4-p5",
+        "fabric": "F4",
+        "pitch_mm": 5,
+        "kd": 0.5209241008291929,
+        "difference": -0.00017589917080707007,
+        "agrees": true
+      },
+      {
+        "id": "cxcloth01-remeasure-F5-p5",
+        "fabric": "F5",
+        "pitch_mm": 5,
+        "kd": 0.44992674623024176,
+        "difference": 2.67462302417365e-05,
+        "agrees": true
+      },
+      {
+        "id": "cxcloth01-remeasure-F6-p5",
+        "fabric": "F6",
+        "pitch_mm": 5,
+        "kd": 0.628774988670972,
+        "difference": -0.00012501132902797973,
+        "agrees": true
+      },
+      {
+        "id": "cxcloth01-remeasure-F7-p5",
+        "fabric": "F7",
+        "pitch_mm": 5,
+        "kd": 0.6468070484364412,
+        "difference": 7.04843644117048e-06,
+        "agrees": true
+      },
+      {
+        "id": "cxcloth01-remeasure-F8-p5",
+        "fabric": "F8",
+        "pitch_mm": 5,
+        "kd": 0.6843776063334455,
+        "difference": -2.2393666554543223e-05,
+        "agrees": true
+      },
+      {
+        "id": "cxcloth01-remeasure-F9-p5",
+        "fabric": "F9",
+        "pitch_mm": 5,
+        "kd": 0.670584281223167,
+        "difference": -1.5718776832929215e-05,
+        "agrees": true
+      },
+      {
+        "id": "cxcloth01-remeasure-F8-p2.5",
+        "fabric": "F8",
+        "pitch_mm": 2.5,
+        "kd": 0.614731561322179,
+        "difference": -6.843867782102553e-05,
+        "agrees": true
+      },
+      {
+        "id": "cxcloth01-remeasure-F5-p2.5",
+        "fabric": "F5",
+        "pitch_mm": 2.5,
+        "kd": 0.5000528259908883,
+        "difference": -4.717400911169456e-05,
+        "agrees": true
+      },
+      {
+        "id": "cxcloth01-remeasure-F1-p2.5",
+        "fabric": "F1",
+        "pitch_mm": 2.5,
+        "kd": 0.43093928869677495,
+        "difference": 3.9288696774941734e-05,
+        "agrees": true
+      }
+    ],
+    "hang": {
+      "G2_hang": {
+        "pitch_5_vs_2p5": {
+          "rms_mm": 0.030656360682108894,
+          "max_mm": 0.12432413532721527,
+          "rms_xz_mm": 0.0014887894508352857,
+          "rms_y_mm": 0.0306201887035765,
+          "rms_by_quarter_mm": [
+            0.0474875943078144,
+            0.02248613640106104,
+            0.022973931697187717,
+            0.022658162588901968
+          ],
+          "largest_rms_row_mm": 0,
+          "agrees": true
+        },
+        "pitch_10_vs_5": {
+          "rms_mm": 0.5658840158846581,
+          "max_mm": 4.0511404131137745,
+          "rms_xz_mm": 0.0032846357558582,
+          "rms_y_mm": 0.5658744830805674,
+          "rms_by_quarter_mm": [
+            1.1301372400337448,
+            0.14676027330488745,
+            0.08668577413760459,
+            0.07780025186285457
+          ],
+          "largest_rms_row_mm": 0,
+          "agrees": true
+        },
+        "dt_2_vs_1_at_2p5": {
+          "rms_mm": 0.0003055476463956609,
+          "max_mm": 0.001371081888481491,
+          "rms_xz_mm": 4.8863377559946725e-06,
+          "rms_y_mm": 0.0003055085725822799,
+          "rms_by_quarter_mm": [
+            0.00040054946455358846,
+            9.631591961831875e-05,
+            0.00016932622286313563,
+            0.0004094179833709833
+          ],
+          "largest_rms_row_mm": 50,
+          "agrees": true
+        },
+        "dt_2_vs_1_at_5": {
+          "rms_mm": 0.6062663799753969,
+          "max_mm": 4.278253182831932,
+          "rms_xz_mm": 0.001325192815838785,
+          "rms_y_mm": 0.6062649316532114,
+          "rms_by_quarter_mm": [
+            1.205260551964024,
+            0.17710649012886107,
+            0.10981314753257836,
+            0.09960354121733223
+          ],
+          "largest_rms_row_mm": 0,
+          "agrees": true
+        },
+        "hex0_vs_hex90_at_2p5": {
+          "rms_mm": 0.021894068671641936,
+          "max_mm": 0.04909249351017918,
+          "rms_xz_mm": 0.003977255064602336,
+          "rms_y_mm": 0.021529785998696503,
+          "rms_by_quarter_mm": [
+            0.0256660413712716,
+            0.022422686139820347,
+            0.019815831872089407,
+            0.019333115022358474
+          ],
+          "largest_rms_row_mm": 20,
+          "agrees": true
+        }
+      },
+      "G2p_hang_pinched_100mm": {
+        "pitch_5_vs_2p5": {
+          "rms_mm": 15.822538494002465,
+          "max_mm": 75.72026865259829,
+          "rms_xz_mm": 3.994261404753797,
+          "rms_y_mm": 15.310081653103095,
+          "rms_by_quarter_mm": [
+            4.114400070792806,
+            7.6466358399515935,
+            13.281362711046063,
+            26.537319295705423
+          ],
+          "largest_rms_row_mm": 400,
+          "agrees": true
+        },
+        "pitch_10_vs_5": {
+          "rms_mm": 12.821017540988802,
+          "max_mm": 43.86403914189977,
+          "rms_xz_mm": 5.831507953630545,
+          "rms_y_mm": 11.41805612935434,
+          "rms_by_quarter_mm": [
+            5.088845383941539,
+            8.624598645806998,
+            15.951104570007004,
+            17.03563180453858
+          ],
+          "largest_rms_row_mm": 400,
+          "agrees": true
+        },
+        "dt_2_vs_1_at_2p5": {
+          "rms_mm": 2.900856338117729,
+          "max_mm": 8.267675024348225,
+          "rms_xz_mm": 0.7616737971898077,
+          "rms_y_mm": 2.7990749402386963,
+          "rms_by_quarter_mm": [
+            3.733916192336628,
+            3.9080901276243942,
+            1.8816095275531035,
+            1.2597307561623297
+          ],
+          "largest_rms_row_mm": 120,
+          "agrees": true
+        },
+        "dt_2_vs_1_at_5": {
+          "rms_mm": 16.473376021146528,
+          "max_mm": 83.73173889499841,
+          "rms_xz_mm": 4.481885002477784,
+          "rms_y_mm": 15.851965946173683,
+          "rms_by_quarter_mm": [
+            1.912232802109455,
+            6.453769511049222,
+            13.740039215024646,
+            28.260625179151216
+          ],
+          "largest_rms_row_mm": 400,
+          "agrees": true
+        },
+        "hex0_vs_hex90_at_2p5": {
+          "rms_mm": 1.861147393451704,
+          "max_mm": 4.1039660426278495,
+          "rms_xz_mm": 0.571215127016959,
+          "rms_y_mm": 1.7713223588096754,
+          "rms_by_quarter_mm": [
+            1.9096967405364766,
+            1.6141665591370036,
+            1.67362338549527,
+            2.1634095322587896
+          ],
+          "largest_rms_row_mm": 400,
+          "agrees": true
+        }
+      }
+    }
+  },
+  "replay": "python -m cxcloth.audit --states \"$FX_CLOTH2_STATES\" --out .local/cxcloth/cxcloth01_local.json",
+  "wall_s": 0.35797741400892846,
+  "peak_kib": 142632
+}
