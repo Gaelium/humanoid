@@ -94,3 +94,79 @@ The phase is a short-term estimate. It has no authority over
 the temperature, throttle, load, memory or maintenance checks.
 The original sensor polling continues throughout. No host
 settings or other applications are touched.
+
+## Fifth window protocol · cxthermal15
+
+Target 15:21:56.102 UTC on 16 December, predicted from the same
+interval and origin. Test a single 30 s [observer](heat_birth.py)
+beginning 8 to 22 s before the prediction. It follows only new
+threads in the same uniquely selected process. Use no arguments,
+document content or thread labels. Keep the private raw trace
+and the matching cxbrake03 supervisor log on the host.
+The pilot cost 0.626% of one CPU for 30.182 s, 209 readings,
+two new threads, no missed reads and no counter changes.
+
+Read group CPU ticks, scheduler runtime, migration count, last
+processor and package temperature. Use the nearest endpoints
+to ±0.5 s around the prediction, plus the ±2 s thermal window.
+Check that the project guard was already in rest through the
+whole temperature window. Retain the additional 60 s rest for
+high temperatures and all earlier hard stops. Trigger no new
+work from the measurement. Classify the following separately.
+
+- Group CPU time at least 150 ms.
+- At least 100 ms of observed new-thread CPU time in total.
+- One new thread contributes ≥100 ms in at least two intervals
+  on the uniquely busiest logical CPU, with unchanged migration
+  counts and CPU at both ends of each contributing interval.
+  On first sighting only use lifetime CPU if no migration was
+  recorded. Reject attribution with a missed thread read or
+  if measured new time exceeds the group by over two ticks.
+- Package temperature ≥85 °C at least once in the ±2 s window.
+
+Use `cx.heat_birth_report` with local basenames after both finish.
+A thread can exit before the next sweep and exact time on its last
+lane can be missed. Short sampling intervals and a migration
+counter improve attribution. Neither measures power. The observer
+and guard are independent of the program under study. Do not
+act on host processes.
+
+### Fifth pulse result
+
+All four tests passed. The [linked record](results/cxthermal15_birth.json)
+has 202 samples in 30.225 s at 0.991% of one CPU with no missed
+reads or throttle increments. The guard requested suspension
+8.001 s before the prediction. Both readings reached 92 °C.
+The observer maximum was 1.5 ms before the prediction, inside
+the temporal resolution of the test. Median outside was 51 °C.
+It remained possible to hit the CPU shutdown threshold even with
+the project suspended.
+
+The parent process accounted for 320 ms in the 1.0114 s window.
+Four new threads accounted for 277.7 ms. One accumulated
+275.508 ms, with 12 migrations. Within nine intervals with
+unchanged migration counters, **202.629 ms ran on logical CPU
+10, physical core 20**. Total activity on that CPU was 32 ticks.
+This resolves much of the fourth observation's missing-thread
+problem in a new window. It supports a recurring background
+contribution. It does not measure thread power, establish a
+browser feature as the cause or exclude other sources.
+
+The [separate desktop interval](results/cxthermal15_desktop.json)
+in the same run lasted 90.061 s. It cost 0.751% of a lane and
+had no counter changes. Four of seven guard readings ≥85 °C came
+at least two seconds into a requested rest. Of the 29 census
+intervals, the editor was the largest measured process in all
+29, including 11 with a guard reading ≥76 °C. Its leading
+process changed CPU in nine of those 11. The busiest logical
+CPU across all processes in those intervals was 9 four times,
+8 and 10 three times each, and 22 once. CPU 28 never led in
+those 11 intervals. The census missed processes born and gone
+between sweeps, and the desktop was busy in cooler windows too.
+Do not infer a single causal process from rank.
+
+The eligible controls for these observations are different.
+Future pacing depends on the [matched timing study](PACING.md),
+which measures idle and workload effects separately. Recreate
+the second summary with `cx.heat_desktop` and the two local
+basenames for that census and the completed guard log.

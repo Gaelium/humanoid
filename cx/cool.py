@@ -36,7 +36,8 @@ MODULES = ("cx.launch", "cx.replay", "cx.motion_check", "cxcloth.reaction", "cxc
            "cxsense.rolling", "cxsense.clock_study", "cxsense.drive_study",
            "cxsense.response_study", "cx.heat_runtime_report", "cx.heat_incident", "cxcloth.grip_compare",
            "cxcloth.run_records", "cxcloth.pile_table", "cx.heat_service", "cx.heat_contention",
-           "cx.heat_focus_report", "cxsense.relief_study")
+           "cx.heat_focus_report", "cxsense.relief_study", "cx.heat_birth_report",
+           "cx.pace_work", "cx.pace_trial", "cx.heat_desktop")
 START, WARM, STOP, ABORT = 65., 70., 76., 94.
 INTERVAL = .05
 
@@ -160,7 +161,7 @@ class Maintenance:
         return False
 
 
-def supervise(proc, sensors, stream, *, paced=False, light=False, counters=None, load=None):
+def supervise(proc, sensors, stream, *, paced=False, light=False, counters=None, load=None, meter=None):
     start = time.monotonic()
     c = Control(start)
     w = csv.writer(stream, lineterminator="\n")
@@ -171,26 +172,33 @@ def supervise(proc, sensors, stream, *, paced=False, light=False, counters=None,
     service = Maintenance() if pace else None
     total_rest = 0.
     try:
+        if meter is not None and (not light or counters is None or load is None):
+            raise ValueError("Pacing experiments require all light-mode safeguards")
         while proc.poll() is None:
             temp = thermal.read(sensors)
+            worker = meter.temperature() if meter else 0.
             now = time.monotonic()
             dt = now-c.last
             if last == "rest":
                 total_rest += dt
-            action = c.update(now, temp)
+            action = c.update(now, max(temp,worker))
             counter_error = None
             if action != "abort" and counters is not None:
                 try:
                     counters.check(now)
                 except (RuntimeError, OSError, ValueError) as exc:
                     action,counter_error = "abort",exc
-            if pace and action != "abort" and pace.hold(dt, last == "rest", temp,
+            if meter:
+                pace.ratio = meter.ratio
+            if pace and action != "abort" and pace.hold(dt, last == "rest", max(temp,worker),
                                                         maintenance=service.busy(now)):
                 action = "rest"
             if load is not None and action != "abort" and load.hold(now):
                 action = "rest"
             if last != action and action != "abort":
                 thermal.notify(proc, signal.SIGSTOP if action == "rest" else signal.SIGCONT)
+            if meter and action != "abort":
+                meter.observe(now,temp,worker,last=="rest",load)
             # Retain high samples even when the worker was already suspended.
             if last != action or temp >= STOP or now-record >= 5.:
                 w.writerow([datetime.now(timezone.utc).isoformat(timespec="milliseconds"),
@@ -239,9 +247,19 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--paced", action="store_true", help="Additional 1:3 child work/rest limit")
     p.add_argument("--light", action="store_true", help="Stricter 1:7 pacing for low-load work")
+    p.add_argument("--ladder", action="store_true", help="Next adjacent pacing control only")
+    p.add_argument("--qualified", action="store_true", help="Use verified native room pacing")
     p.add_argument("module", choices=MODULES)
     p.add_argument("args", nargs=argparse.REMAINDER)
     args = p.parse_args()
+    if args.ladder != (args.module=="cx.pace_work") or (args.ladder and args.args!=["cpu"]):
+        p.error("Only the registered native timing worker accepts --ladder")
+    if args.qualified and (args.module!="cx.launch" or args.args[:1]!=["cxrooms02"]):
+        p.error("Qualified native pacing is specific to cxrooms02")
+    if args.qualified or args.ladder:
+        if args.light or args.paced:
+            p.error("Select one pacing mode")
+        args.light = True
     if len(os.sched_getaffinity(0)) != 1:
         p.error("Use taskset to select a single available CPU")
     if args.module == "cx.launch" and any(a.startswith("--work") for a in args.args):
@@ -292,6 +310,10 @@ def main():
     signal.signal(signal.SIGHUP, interrupt)
     with (folder/"cpu.lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        meter = None
+        if args.qualified or args.ladder:
+            from .pace_trial import Meter
+            meter = Meter("cpu",log,args.ladder)
         load = quiet.Reader(anchor=quiet.anchor_for(folder)) if args.light else None
         initial = wait_for_start(paths, folder/"pause",load=load)
         if args.paced or args.light:
@@ -301,9 +323,12 @@ def main():
               f"paced {args.paced or args.light}, light {args.light}, log {log.name}",
               flush=True, file=sys.stderr)
         with log.open("x", newline="") as out:
+            if meter:
+                meter.begin(env)
             proc = subprocess.Popen(cmd, cwd=thermal.ROOT, env=env, start_new_session=True, pass_fds=(lock.fileno(),))
-            raise SystemExit(supervise(proc, paths, out, paced=args.paced, light=args.light,
-                                       counters=counters, load=load))
+            status = supervise(proc, paths, out, paced=args.paced, light=args.light,
+                               counters=counters, load=load, meter=meter)
+        raise SystemExit(meter.finish(status) if meter else status)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,69 @@
+{
+  "guard": {
+    "logged_peak_C": 92.0,
+    "prior_rest_lead_s": 8.001,
+    "rest": true
+  },
+  "guard_sha256": "f89bfe1e9ccec2c218a46e6d52e4b0e7e689dac08f5a15432f0ff482a54f1b54",
+  "probe_sha256": "2942460e45daf6162f35090a7bde86a5bead5f2ea1ef7566f38c89dfd227b61b",
+  "profile": {
+    "accounting_usable": true,
+    "busiest_core": 20,
+    "busiest_cpu": 10,
+    "busiest_total_ticks": 32,
+    "created": 4,
+    "group_burst": true,
+    "group_ms": 320.0,
+    "high": true,
+    "hz": 100,
+    "leading_new": [
+      {
+        "moves": 12,
+        "ms": 275.508,
+        "stable": [
+          {
+            "core": 20,
+            "cpu": 10,
+            "ms": 202.629
+          }
+        ]
+      },
+      {
+        "moves": 2,
+        "ms": 0.755,
+        "stable": []
+      },
+      {
+        "moves": 2,
+        "ms": 0.722,
+        "stable": []
+      },
+      {
+        "moves": 1,
+        "ms": 0.714,
+        "stable": []
+      }
+    ],
+    "median_outside_C": 51.0,
+    "new_burst": true,
+    "new_ms": 277.7,
+    "observer_cpu_pct": 0.991,
+    "offset_s": -0.0015,
+    "peak_C": 92.0,
+    "peak_outside_C": 77.0,
+    "samples": 202,
+    "seconds": 30.225,
+    "stable_leader": true,
+    "stable_ms": 202.629,
+    "start_threads": 98,
+    "strongest_cpu": 10,
+    "strongest_intervals": 9,
+    "strongest_ms": 202.629,
+    "unread": 0,
+    "window_offsets_s": [
+      -0.5059,
+      0.5055
+    ]
+  },
+  "target": 1797434516.102
+}

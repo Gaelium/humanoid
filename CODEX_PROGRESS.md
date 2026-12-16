@@ -773,3 +773,13 @@ component studies.
   a bounded rest window to both supervisors. 34 tests passed.
   No Fable code, changes to settings or robot performance claims.
   Look for short-lived threads before naming the busy lane's owner.
+
+- 16 December 2026, following `c4f3c53553f5c9a8d5575c32256e9ba73f7cd5cc`.
+  [cxthermal15](cx/THERMAL_PERIOD.md#fifth-pulse-result) observed
+  92 °C after 8.001 s of requested rest. A new Firefox thread
+  had 202.629 ms on CPU 10 without observed migration in those
+  intervals. This supports a background component. Added the
+  [paired pacing controls](cx/PACING.md), including exact Fable B
+  motions, two loaded Warp cloth blocks and independent idle
+  measurements. 44 tests passed under the existing light guard.
+  No faster ratio qualified yet. Audit every adjacent step.

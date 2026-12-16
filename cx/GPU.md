@@ -959,3 +959,10 @@ The observed package peak was 89 °C on an otherwise quiet
 project. A temporary, additive [rest window](THERMAL_PERIOD.md#temporary-additional-rest)
 now covers both light guards. Join guard logs to observations
 before inferring what a worker was doing during any peak.
+
+[Matched timing controls](PACING.md) now separate native and
+device evidence for easing the 1:7 pacing restriction. The
+[fifth pulse](THERMAL_PERIOD.md#fifth-pulse-result) occurred
+during a long requested rest. No change in process priority,
+system configuration, shutdown limits or counter coverage.
+`--light` still selects the 1:7 schedule.

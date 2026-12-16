@@ -82,6 +82,7 @@ def cloth_tasks():
 
 
 TASKS.update(cloth_tasks())
+TASKS["cloth-pace"] = ("cx.pace_work","cloth")
 for key, command in cloth_tasks():
     if "--through" in command:
         TASKS[key.replace("cloth-", "cloth-block-")] = ("cx.cloth_wait", *command[1:])
@@ -177,7 +178,7 @@ def prepare():
 
 
 def supervise(proc, nv, dev, paths, marker, out, *, rendering=False, lanes=None, paced=False, light=False,
-              counters=None, load=None):
+              counters=None, load=None, meter=None):
     t0 = time.monotonic()
     cpu = cool.Control(t0)
     paced = paced or light
@@ -196,6 +197,8 @@ def supervise(proc, nv, dev, paths, marker, out, *, rendering=False, lanes=None,
     writer = csv.DictWriter(out, fields, lineterminator="\n")
     writer.writeheader()
     try:
+        if meter is not None and (not light or counters is None or lanes is None or load is None):
+            raise ValueError("Pacing experiments require all light-mode safeguards")
         while proc.poll() is None:
             r = read(nv, dev, proc.pid, rendering=rendering)
             value = thermal.read(paths)
@@ -230,8 +233,12 @@ def supervise(proc, nv, dev, paths, marker, out, *, rendering=False, lanes=None,
                 if counters is not None:
                     counters.check(now)
                 cooling = r["temp"] >= 81 or (cooling and r["temp"] > 74)
+                if meter:
+                    pace.ratio = meter.ratio
                 pace_hold = pace.hold(dt, paused, value, maintenance=service.busy(now)) if pace else False
                 load_hold = load.hold(now) if load is not None else False
+                if meter:
+                    meter.observe(now,value,lane["core_worker"],paused,load,r)
                 next_pause = cooling or change == "rest" or pace_hold or load_hold
                 if next_pause != paused:
                     thermal.notify(proc, signal.SIGSTOP if next_pause else signal.SIGCONT)
@@ -267,8 +274,18 @@ def main():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--paced", action="store_true", help="Additional 1:3 child work/rest limit")
     cli.add_argument("--light", action="store_true", help="Stricter 1:7 pacing for low-load work")
+    cli.add_argument("--ladder", action="store_true", help="Next adjacent cloth timing control only")
+    cli.add_argument("--qualified", action="store_true", help="Use verified cloth pacing")
     cli.add_argument("job", choices=TASKS)
     args = cli.parse_args()
+    if args.ladder != (args.job=="cloth-pace"):
+        cli.error("Only the registered cloth timing worker accepts --ladder")
+    if args.qualified and not (args.job.startswith("cloth-block-") and args.job.endswith("8-full-resume")):
+        cli.error("Qualified device pacing is specific to R8 continuation")
+    if args.qualified or args.ladder:
+        if args.light or args.paced:
+            cli.error("Select one pacing mode")
+        args.light = True
     folder = ROOT/".local/cxjobs"
     logs = folder/"device"
     if logs.resolve() != logs:
@@ -290,6 +307,10 @@ def main():
         dev = nv.nvmlDeviceGetHandleByIndex(0)
         sensors = thermal.sensors()
         lanes = core_watch.Lanes(guard_cpu, worker_cpu)
+        meter = None
+        if args.qualified or args.ladder:
+            from .pace_trial import Meter
+            meter = Meter("cloth",path,args.ladder)
         load = cool.quiet.Reader(anchor=cool.quiet.anchor_for(folder)) if args.light else None
         cool.wait_for_start(sensors, marker,load=load)
         if args.paced or args.light:
@@ -315,12 +336,16 @@ def main():
             env.update(MUJOCO_GL="egl" if rendering else "disable", TMPDIR=str(folder),
                        MUJOCO_LOG_FILE=str(folder/"MUJOCO_LOG.TXT"))
         with path.open("x") as log:
+            if meter:
+                meter.begin(env)
             proc = subprocess.Popen(["taskset", "-c", str(worker_cpu), "nice", "-n", "15",
                                      sys.executable, "-u", "-B", "-s", "-m", *TASKS[args.job]],
                                     env=env, cwd=ROOT, start_new_session=True,
                                     pass_fds=tuple(f.fileno() for f in locks))
-            raise SystemExit(supervise(proc, nv, dev, sensors, marker, log, rendering=rendering,
-                                       lanes=lanes, paced=args.paced, light=args.light, counters=counters, load=load))
+            status = supervise(proc, nv, dev, sensors, marker, log, rendering=rendering,
+                               lanes=lanes, paced=args.paced, light=args.light, counters=counters,
+                               load=load, meter=meter)
+        raise SystemExit(meter.finish(status) if meter else status)
 
 
 if __name__ == "__main__":

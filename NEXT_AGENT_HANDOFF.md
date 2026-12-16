@@ -340,3 +340,9 @@ was observed without a simulation. Keep both light guards active.
 The local marker only adds rests during the next 48 cycles.
 Its prediction can miss a pulse. Check the thermal log and
 every throttle stop independently.
+
+Follow [cxpace01](cx/PACING.md) for the two independent pacing
+experiments. The original 1:7 mode remains available. Inspect
+[fifth-pulse attribution](cx/THERMAL_PERIOD.md#fifth-pulse-result)
+before treating coincident package peaks as simulation heat.
+No host action is warranted by attribution alone.
