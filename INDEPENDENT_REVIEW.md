@@ -491,3 +491,13 @@ Bin transient contact persisted despite no sustained scorer
 flag. No task gain or comparison with Fable's session recovery.
 Keep both S motions. Test clearance independently on altered
 obstructions before any further simulated action.
+
+## R8 carry failure after early acquisition
+
+The [R8 continuation](cxcloth/results09.md#deeper-r8-grip-through-the-full-task--16-december-2026-utc)
+at `24c222c35e853715419ac2eb099f4386a8456d9e` is an independent
+Codex numerical test, with no matched Fable solver trajectory.
+All 24 early samples had paired pressure. None of the 1,400
+Hold exchanges did. Reject depth alone as evidence of pickup
+and keep the earlier combined R2 technique under test. This
+result does not resolve physical pinched hang or select hardware.

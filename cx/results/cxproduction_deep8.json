@@ -1,0 +1,108 @@
+{
+  "approval_sha256": "f65335a2dc8a17a52e301f9bae9c5641bafc3afbeab7bcf0f33273da829c5c61",
+  "elapsed_s": 7158.758,
+  "per_hour": 12330.128,
+  "runs": [
+    {
+      "activity_peak_pct": 66,
+      "cpu_peak_C": 89.0,
+      "elapsed_s": 4792.224,
+      "gpu_peak_C": 49,
+      "intervals": {
+        "fallback_minutes": 22,
+        "max_p95_C": 60.0,
+        "mean_other_cores": 0.811,
+        "minutes": 79,
+        "mixed_or_uncertain": 1,
+        "original_minutes": 56,
+        "possible_work_high_samples": 1,
+        "qualified_rest": 5,
+        "restore": {
+          "after_complete_minutes": 56,
+          "package_C": 85.0,
+          "worker_C": 48.0
+        },
+        "samples": 89542,
+        "suspended_high_samples": 3,
+        "worker_peak_C": 61.0
+      },
+      "kind": "qualified",
+      "launch": "c6312aef66d94fcab67d624a9a7a7b3d",
+      "log_sha256": "088a7dc4f411e0fee6653461038a8422f14c856a1b4bb268751f3560e6a95cd7",
+      "min_free_MiB": 7329,
+      "peak_worker_MiB": 166,
+      "requested_rest": 5,
+      "rest_s": 4176.417,
+      "restored": 9682,
+      "saved": 18800,
+      "telemetry_sha256": "b75546f1c925772766d7b2730207ebefd5099d0bee74daa5e869dd268f85431b",
+      "worker_exit": -9
+    },
+    {
+      "activity_peak_pct": 80,
+      "cpu_peak_C": 91.0,
+      "elapsed_s": 2366.534,
+      "fixed_review": {
+        "eligible_for_review": false,
+        "failed": [
+          "no_unassigned_high",
+          "package"
+        ],
+        "max_p95_C": 59.0,
+        "minutes": 39,
+        "phases": {
+          "recent": {
+            "gpu_peak_C": 46,
+            "high": 1,
+            "p95_C": 55.0,
+            "peak_C": 86.0,
+            "samples": 35794,
+            "seconds": 1896.696,
+            "warm": 82,
+            "worker_mean_C": 48.41,
+            "worker_peak_C": 60.0
+          },
+          "resting": {
+            "gpu_peak_C": 45,
+            "high": 1,
+            "p95_C": 54.0,
+            "peak_C": 89.0,
+            "samples": 4270,
+            "seconds": 225.863,
+            "warm": 8,
+            "worker_mean_C": 48.26,
+            "worker_peak_C": 52.0
+          },
+          "runnable": {
+            "gpu_peak_C": 48,
+            "high": 1,
+            "p95_C": 59.0,
+            "peak_C": 91.0,
+            "samples": 4606,
+            "seconds": 243.975,
+            "warm": 13,
+            "worker_mean_C": 48.43,
+            "worker_peak_C": 60.0
+          }
+        }
+      },
+      "gpu_peak_C": 48,
+      "intervals": null,
+      "kind": "recovery",
+      "launch": "49783df40cd641efab89804b09422370",
+      "log_sha256": "415ac7f157c6d501a4baa92896386d24d9d74a636bd9eb1d19f8fe7505e1a8aa",
+      "min_free_MiB": 7325,
+      "peak_worker_MiB": 166,
+      "requested_rest": 7,
+      "rest_s": 2122.559,
+      "restored": 28482,
+      "saved": 5719,
+      "telemetry_sha256": "1d2d3c5d83cca8673f1cdc00abd13477ec78b546a7c545e832ac378e168d9e9a",
+      "worker_exit": 0
+    }
+  ],
+  "study": "deep8",
+  "suspended_pct": 87.99,
+  "total": 24519,
+  "unit": "new exchange"
+}

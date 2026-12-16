@@ -905,3 +905,14 @@ component studies.
   mix. No controller changes. Check the native and GPU exposures
   separately with `cx.heat_change report BASENAME 6`. Review
   three additional blocks independently. No change to guards.
+
+- 16 December 2026, following `c85a0b488153f160462d7a4c78fba4c83237b3bb`.
+  [Deep R8](cxcloth/results09.md#deeper-r8-grip-through-the-full-task--16-december-2026-utc)
+  completed and independently verified at `24c222c`. Codex
+  acquisition rose 0 → 24/24, yet 862/6,120 paired carry exchanges
+  fell to zero through Hold. The pickup failed and slip increased
+  5.12 mm. Distinct from Fable's physical drape question. Recheck
+  `cxcloth.pile_table nodes8 deep8` and the 449-frame film receipt.
+  132 focused checks passed. The recovery hit 91 °C, so defer
+  faster GPU trials. Prioritize the four R2 garment transfers,
+  complete public rooms and dynamically verified planning.

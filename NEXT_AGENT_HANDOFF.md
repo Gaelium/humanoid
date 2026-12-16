@@ -434,3 +434,12 @@ in the five covered windows. The missing observation and
 nonperiodic core 20 throttle stop are separate. Keep the caps
 and preflight unchanged. Run `cx.heat_change report overnight N`
 on completed blocks under the light guard only.
+
+[Deeper R8](cxcloth/results09.md#deeper-r8-grip-through-the-full-task--16-december-2026-utc)
+is finished, including a continuous verified replay. No rerun.
+It missed the lift. Preserve the R2 combined motion for cxcloth15.
+The fixed device screen failed. Do not raise device pacing.
+Finish the 300 public delayed rows under the independently
+qualified native launcher, then the 4-row [cxfast01](cx/FAST_ROOMS.md)
+check before any continuation to 56. Fast trials use 1:7
+and preserve every refusal, motion tape and control clock.

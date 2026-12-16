@@ -77,3 +77,26 @@ class PublishedPile(unittest.TestCase):
                          (5,args[5][1:]),(5,[dict(args[5][0],gpu_peak_C=85),*args[5][1:]])):
             with self.assertRaises(ValueError):
                 panel.check(*args[:i],change,*args[i+1:])
+
+    def test_deep8_acquisition_is_not_carry(self):
+        path = panel.FOLDER
+        text = panel.table(["nodes8","deep8"])
+        self.assertEqual((path/"cxcloth09_r8_progress.csv").read_text(),text)
+        original,new = csv.DictReader(text.splitlines())
+        self.assertEqual([r["outcome"] for r in (original,new)],["fail","fail"])
+        self.assertEqual([int(r["acquisition_samples_24"]) for r in (original,new)],[0,24])
+        self.assertEqual([int(r["carry_paired_6120"]) for r in (original,new)],[0,862])
+        self.assertEqual(int(new["hold_paired_1400"]),0)
+        self.assertIn("collision",new["failures"])
+        self.assertGreater(float(new["slip_mm"]),float(original["slip_mm"]))
+        progress = json.loads((path.parents[1]/"cx/results/cxproduction_deep8.json").read_bytes())
+        jobs = list(csv.DictReader((path/"cxcloth09_deep8_full_jobs.csv").read_text().splitlines()))
+        self.assertEqual([r["telemetry_sha256"] for r in progress["runs"]],[r["telemetry_sha256"] for r in jobs])
+        self.assertEqual([r["worker_exit"] for r in progress["runs"]],[-9,0])
+        self.assertEqual([r["saved"] for r in progress["runs"]],[18800,5719])
+        self.assertEqual(progress["total"],34201-9682)
+        self.assertAlmostEqual(progress["elapsed_s"],sum(float(r["elapsed_s"]) for r in jobs))
+        last = progress["runs"][-1]
+        self.assertEqual((last["kind"],last["requested_rest"]),("recovery",7))
+        self.assertFalse(last["fixed_review"]["eligible_for_review"])
+        self.assertEqual(last["fixed_review"]["failed"],["no_unassigned_high","package"])

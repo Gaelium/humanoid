@@ -558,3 +558,58 @@ took 462.276 s including 418.268 s suspended. Peak activity was
 Peak CPU and GPU readings were 86 and 43 °C. The independent
 reader took 11.94 s with 10.47 s suspended and peaked at 67 °C.
 Keep the video local.
+
+### Deeper R8 grip through the full task · 16 December 2026 UTC
+
+**A firm initial grasp still lost the sock.** At the original
+1 mm aim, replacing the pressure sampling with Stagger12 and
+adding 0.25 mm depth gave 24/24 paired acquisition samples
+(480/480 exchange checks). The original R8 control had 0/24.
+In the [paired progression](results/cxcloth09_r8_progress.csv)
+the deeper motion retained bilateral pressure on 862/6,120
+carry exchanges and **0/1,400** during Hold. The original had
+zero in both stages. Neither pickup passed. Slip increased
+from 67.47 to 72.59 mm. The pads collided at 12.02 s. Peak
+lower-article contact load was zero, the scored raised fraction
+was zero and the response retained the pair, lift and slip
+failures. Pressure at the end of closure does not validate a
+portable grasp. Preserve the combined aim and compression R2
+motion for the [new patterns](results15.md).
+
+The [terminal record](results/cxcloth09_deep8_full.json) and
+[independent audit](results/cxcloth09_deep8_full_audit.json)
+reconcile 34,201 reactions, 2,052,060 Warp shell steps,
+172 blocks, all 70 hold samples and seven mesh checks.
+Minimum numerical coverage margin 10.18 mm. The stopped
+[launch](results/cxcloth09_deep8_full_jobs.csv) saved 18,800
+new exchanges beyond Grip. The recovery at
+`24c222c35e853715419ac2eb099f4386a8456d9e` restored 28,482
+and advanced 5,719 more. The result is one failed trial.
+The [continuation cost](../cx/results/cxproduction_deep8.json)
+includes both launches and replay, 7,158.758 s with 87.99%
+suspended, 12,330 new exchanges per supervised hour.
+
+The recovery ran 2,366.534 s under fixed 1:7. Peak GPU 48 °C,
+device activity 80%, worker allocation 166 MiB, minimum free
+7,325 MiB. The highest one-minute package p95 was 59 °C,
+but a runnable 91 °C sample and a second high within two
+seconds of requested rest failed the [screen](../cx/SUSTAINED.md).
+No counter changed in recovery. Defer the faster device
+experiment and retain the original light guard for new garments.
+No higher-rate claim follows from the restart.
+
+For reproduction use the registered R8 launcher on a fresh
+prefix and `cxcloth.carry deep8` under the modern CPU guard.
+Then check `cxcloth.run_records deep8`, `cx.sustained report deep8`
+and `cxcloth.pile_table nodes8 deep8` under the native guard.
+Never relaunch a completed cell.
+
+The [film receipt](results/cxcloth09_deep8_full_film.json)
+verifies 449 decoded 1280 × 720 frames at 25 fps. Replay
+runs continuously to the final 17.92 s sample and includes
+the missed lift. Render with `bash cx/gpu.sh cloth-view-deep8-full --light`.
+The RTX 4070 Laptop GPU replay took 399.51 s, 355.443 s
+suspended, 41.15 MiB allocated, minimum free 7,454 MiB, GPU
+peak 42 °C and package peak 80 °C. The independent 12.68 s
+CPU decode confirmed the exact trace and frame count.
+Keep the actual recording local.

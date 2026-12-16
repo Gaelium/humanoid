@@ -462,3 +462,13 @@ All interrupted A responses were 0/2. No matched checkpoint
 withdrawal or recovery-rate estimate. The [paired record](cxsense/cxbrake04.json)
 retains the brief bin contact despite loss of the sustained flag.
 The household table is unchanged.
+
+## Grip versus completed laundry motion · 16 December 2026 UTC
+
+The [R8 progression](cxcloth/results/cxcloth09_r8_progress.csv)
+gained all 24 acquisition samples and 862 of 6,120 carry
+exchanges. Both original and deeper R8 achieved 0/1 complete
+pickups and zero sustained Hold samples. The nominal combined
+R2 success is a different hand simulation on that same geometry.
+No Fable or physical counterpart. Keep the separate garment
+panel and all household denominators unchanged.
