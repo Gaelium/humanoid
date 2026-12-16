@@ -732,3 +732,12 @@ component studies.
   and register [cxbrake02](cxsense/response_protocol.md#execution-reader-correction--cxbrake02)
   with an unchanged hypothesis and eight original trials.
   Use `cxsense.response_study run` and `report` under the light guard.
+
+- `b206a9fa493d5f852d402603acaf8f855f33d8b6` corrected the
+  reader. The [eight matched response trials](cxsense/cxbrake02.md)
+  showed packet delivery after exactly 45 ms. Both Codex policies
+  removed two traction faults but solved neither task. Settle
+  reduced sampled impulses 74.65 and 149.69 N·s while adding
+  wrist faults to both. Preserve Fable S as the 2/2 successful
+  alternative and investigate earlier onset and selective response
+  on the failed A controls. Verify `cxsense.response_study report`.

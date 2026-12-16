@@ -314,3 +314,9 @@ Use [cxbrake02](cxsense/response_protocol.md#execution-reader-correction--cxbrak
 for the remote-response comparison. The earlier unscored
 cxbrake01 control exposed an interpretation error in the
 Fable pose-score field. Preserve it separately.
+
+Both [cxbrake02 policies](cxsense/cxbrake02.md) failed. Preserve
+the eight observations. Do not treat a remote alarm as a verified
+physical stop. Investigate wrist transients and first contact.
+The original S approach succeeded on these two cases. Prioritize
+sensing the obstruction first and never count a hold as task credit.

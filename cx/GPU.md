@@ -909,3 +909,19 @@ counters remained stable during that job. Three 92 °C readings
 at 13:21:54 UTC occurred during requested rest. The busiest
 logical CPU was 10 and measured editor activity was small.
 Attribution for that short interval remains open.
+
+An additional incident on 16 December provided an independent
+check. At 14:32:40.878 UTC, daily package maintenance began while
+robot simulations were off. The new preflight declined to start
+a comparison command. After the service finished at 14:33:09.330
+its recorded CPU time was 24.673444 s over 28.452 s elapsed.
+The host reported unattended upgrade activity on CPU 8 and an
+85 °C package reading near the end. The counter on CPU 10 had been
+109,599 during the earlier observer at 14:24:22. At 14:33:11
+CPUs 10 and 11 read 109,704, a change of 105 on the shared core
+20 counters. CPU 28 remained at zero. The code running until
+14:30:22 had checked all counters without change. This brackets
+substantial throttling without an active simulation. The counter
+gap is wider than the maintenance interval. It cannot isolate the
+contribution of the updater. The comparison ran after the service
+exited, with a 59 °C peak.

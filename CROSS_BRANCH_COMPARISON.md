@@ -412,3 +412,20 @@ without early collision. The original R8 controller reached 0/24.
 All are single nominal-pile controls. Sampling offsets are repeated
 readings of the same trajectories. Keep the Fable solver and
 physical textile assessment separate.
+
+## Motion monitoring and simulated stops · 16 December 2026 UTC
+
+On the same 20 development recordings, the [200 Hz digital
+observer](cxsense/cxwheel04.md) gained 20 correct classifications
+against the earlier Codex static comparison, including removal
+of 18 false alarms. Both contact trajectories informed the design.
+No comparison of this detector to a Fable detector is available.
+
+The [simulated response](cxsense/cxbrake02.md) used the original
+Fable action program and scorer. Both Codex responses retained
+0/2 task credits on the two A failures. The original S alternative
+was unchanged at 2/2. Both holds removed both traction flags.
+One response increased contact impulse on a plate and one added
+wrist faults on both actions. Neither advances. The controls,
+[new scores](cxsense/cxbrake02.json) and [decision times](cxsense/cxwheel04.json)
+are separate from the household completion table and held-out tests.
