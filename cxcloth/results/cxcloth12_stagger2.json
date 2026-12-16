@@ -1,0 +1,151 @@
+{
+  "batch": "cxcloth12",
+  "cell": "stagger2",
+  "revision": "9d4229c8c3c7c664e22cf8d9c35ac187960d4ce4",
+  "utc": "2026-12-16T03:20:51.489789+00:00",
+  "source_sha256": {
+    "support.py": "1e5ef2409e34c0dba999fa89756f0dc5e790af37b1dbb71a171ad4f7dd1409f3",
+    "protocol12.md": "52805fd1864144f3b8095c07da02f49940523027b3b0731a95c5c7559d147141",
+    "coupled_frames.py": "7ebb64ed76850c961bddd37fed8f6250aa4c3c1a7fdec0901450c14df6cff02c",
+    "shear.py": "b598e84276bece272737232255c74cad1c6b369908dded922a47ff09ff7e08aa"
+  },
+  "report_sha256": "b482889de920a3593497c96aab4916232fe4f64ee547a0dd6b292b728cfadd95",
+  "chain_sha256": "d308bbcbde119a97ed6480c9eba22f1338e33413653a0b205f667567dcb68730",
+  "reactions_sha256": "fca9b5da305c128e66e9b22c68b90b0730c39d8f6ba0ff001a4a1465c82aab79",
+  "original_control": false,
+  "interference_tick": 45779,
+  "mu": 0.78,
+  "yaw_rad": 0.13,
+  "top_sites": 10699,
+  "lower_sites": 37454,
+  "perturbation": 0.001,
+  "weight_N": 0.253098,
+  "acquisition_hits": 0,
+  "rounding_inconsistent": {
+    "exchanges": 0,
+    "per_pad": [
+      0,
+      0
+    ],
+    "first_tick": null
+  },
+  "adverse_inconsistent": {
+    "exchanges": 0,
+    "per_pad": [
+      0,
+      0
+    ],
+    "first_tick": null
+  },
+  "interpretable": true,
+  "grip": {
+    "exchanges": 6400,
+    "lower": 0,
+    "bilateral": 0,
+    "up_mNs": [
+      -14.745924695170105,
+      -14.6549561015783
+    ],
+    "into_mNs": [
+      -6.436723148107945,
+      -6.345705051058071
+    ],
+    "peak_up_N": [
+      -3.162382776155053e-06,
+      1.0578464485767793e-05
+    ],
+    "peak_opposed_N": [
+      -1.5811913880775265e-06,
+      1.5811913880775265e-06
+    ],
+    "upward_mN": {
+      "all": 0,
+      "bilateral": 0
+    },
+    "downward_mN": {
+      "all": 6182,
+      "bilateral": 0
+    },
+    "opposed_mN": {
+      "all": 0,
+      "bilateral": 0
+    },
+    "potential_weight": 0,
+    "upper_weight": 0,
+    "lower_weight": 0
+  },
+  "initial": {
+    "exchanges": 4978,
+    "lower": 0,
+    "bilateral": 0,
+    "up_mNs": [
+      -10.796487254472211,
+      -10.72749520925338
+    ],
+    "into_mNs": [
+      -8.437764966971153,
+      -8.368723418294246
+    ],
+    "peak_up_N": [
+      -3.162382776155053e-06,
+      1.0578464485767793e-05
+    ],
+    "peak_opposed_N": [
+      -1.5811913880775265e-06,
+      1.5811913880775265e-06
+    ],
+    "upward_mN": {
+      "all": 0,
+      "bilateral": 0
+    },
+    "downward_mN": {
+      "all": 4760,
+      "bilateral": 0
+    },
+    "opposed_mN": {
+      "all": 0,
+      "bilateral": 0
+    },
+    "potential_weight": 0,
+    "upper_weight": 0,
+    "lower_weight": 0
+  },
+  "late": {
+    "exchanges": 480,
+    "lower": 0,
+    "bilateral": 0,
+    "up_mNs": [
+      -1.3352156592093123,
+      -1.3277914375526012
+    ],
+    "into_mNs": [
+      0.6048073156189004,
+      0.6122315372756124
+    ],
+    "peak_up_N": [
+      -0.01111916089161784,
+      -0.011057313759393486
+    ],
+    "peak_opposed_N": [
+      -0.004702626900804291,
+      -0.0046439002788336995
+    ],
+    "upward_mN": {
+      "all": 0,
+      "bilateral": 0
+    },
+    "downward_mN": {
+      "all": 480,
+      "bilateral": 0
+    },
+    "opposed_mN": {
+      "all": 0,
+      "bilateral": 0
+    },
+    "potential_weight": 0,
+    "upper_weight": 0,
+    "lower_weight": 0
+  },
+  "elapsed_s": 1.4811497050104663,
+  "cpu_s": 1.317556909
+}

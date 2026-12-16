@@ -399,3 +399,53 @@ towel worlds cannot substitute for distinct states or actual chores.
   The new CUDA, sampling and guard implementations are Codex work.
   These studies use development simulations. No task gain is attributed
   to a numerical speedup.
+
+## 2026-12-16 · Reach, package clearance and real contact
+
+- `f1b006744a193b542a41dbf1e34809d76940daa6` localized 34,794
+  depth discrepancies in four ray sets to legacy 3.3.7 pruning.
+  [Reproduce cxray02](cxsense/cxray02.md). Keep every historical
+  optical control. Compare actual pose decisions next.
+- `68d26a3a89906791368084a00734e5960e5b9762` measured 24/24
+  hand-contact comparisons within tolerance and 228.78× warm speed.
+  Use `bash cx/gpu.sh cloth-kernel` after the CPU control. GPU startup
+  reduces the first-answer gain to 2.42×. The operator uses original
+  Codex cloth, independent of Fable's solver.
+- `99f4f4e880c23a81422681ab5a0d1c917b8917cb` froze process-local
+  CUDA waiting to address CPU heat. cxwait01 failed to retain its
+  requested flag. `eeb1d7a72c8e6f5dfec67865fe7e33c9dd7e09a3` held
+  the context through initialization. `b41dca15cc72dff7d7474d3377df9b6a6921ee39`
+  recorded [cxwait02](cx/WAIT.md). Blocking waits saved 54.45% CPU
+  at 20.54% higher latency. Recheck `python -m cx.wait_report`.
+  Keep this option for long contact trials and measure total throughput.
+- `ab177718fb1fe0ccc72c6b379489df0892ed8799` registered delayed
+  arm masking and odometry. `9f50c0d0e11c519fb8663a80b597b7903a3cdd18`
+  reported [cxmotion01](cxsense/cxmotion01.md). Masking cut ordinary
+  Reach warnings from 13 to 1 of 16, but each method warned on 13/16
+  ordinary Approach pairs. Retain the failure. Retest foreground
+  changes on physically separated examples with `bash cx/gpu.sh front`.
+- `49f2f28001a9badf699652578fabd9e7198bc3b0` priced routed leads
+  against Fable's provisional working estimate. Codex substitutions
+  reduce dry expected cost by $124.51. The packet is still incomplete.
+  `c6ed88a59243139cdf1f7e70f74ed767a6d71613` checked component
+  packaging. Upper motor interference on 26/26 archived motions and
+  lower belt interference on 10/26 rule out both unmodified proposals.
+  Reproduce `python -m hardware.cx_cost.loom_motion` and `loom_room`
+  with the local tapes. Check the output pulley and covered drive.
+- `af8a540720c6508db0671f552828b6704fad642d` authenticated 9,682
+  original R2 exchanges, up from the first 282. The final process was
+  interrupted after saving. In 32 open snapshots the top remained at
+  least 3.986 mm below the center plane. No acquisition. Recheck
+  `cxcloth.coupled_audit nodes2` and `cxcloth.gather nodes2` on
+  the 4.1 host. Inspect force direction and opposite contact next.
+- `9d4229c8c3c7c664e22cf8d9c35ac187960d4ce4` audited [cxik01](cx/GPU.md)
+  and added per-core thermal evidence, the force test and foreground
+  registration. Fable supplied the grasp generator and analytic CPU
+  inverse. Codex CUDA line minima matched 7,168 decisions and sped up
+  the grouped filter 27.43×, dropping to 6.92–7.78× per request.
+  `python -m cx.ik_report` verifies all repetitions. Test whole
+  searches and include setup and interprocess costs before adoption.
+
+Use the registered [supervisors](cx/GPU.md) for all reproductions.
+No household credit, held-out result or purchase follows from these
+component studies.

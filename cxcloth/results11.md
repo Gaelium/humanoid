@@ -10,8 +10,9 @@ worker was killed after saving. Retain the supervisor failure.
 | Prefix | Open frames | At least 4 mm opening | Occupied prism | Highest z, mm | Highest rise, mm | Center area, mm² | Raised area, mm² | Combined |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | [nodes2](results/cxcloth11_nodes2.json) | 32/40 | 28/40 | 32/40 | −3.986 | 0.00179 | 0 | 0 | 0/40 |
+| [stagger2](results/cxcloth11_stagger2.json) | 32/40 | 28/40 | 32/40 | −3.987 | 0.00085 | 0 | 0 | 0/40 |
 
-All 32 open observations contained part of the top within the plan
+In the original control, all 32 open observations contained part of the top within the plan
 footprint between the two noses. The highest of those points still
 lay 3.986 mm below their center plane. The largest rise from the
 9.56 s reference was below 0.002 mm. No clipped triangle reached
@@ -31,10 +32,21 @@ clearance below the center plane. A shorter transient, soft compressed
 edge or partial wrap below that plane remains possible. Frames share
 one trajectory. Use the [original acquisition score](results09.md)
 for success and the [registered commands](protocol11.md#controls-and-reproduction)
-for reproduction. The next comparison is the matched stagger12
+for reproduction. The second observation uses matched stagger12
 integration with unchanged geometry and commands.
 
 A [geometric estimate](engagement.md) distinguishes the 7 mm surface
 opening from the 11 or 23 mm separation between pressure centers at
 nominal outboard alignment. It suggests a conditional earlier-aim
 study if the paired pressure and depth changes fail to gather material.
+
+## Matched stagger12 check
+
+The [second area measurement](results/cxcloth11_stagger2.json)
+confirmed the same 32 occupied open samples and zero raised patches.
+At first Lift the inboard pad still exerted 11.13 mN on the top,
+while the outboard and lower reactions were zero and the opening
+was closed. Both [sampled geometry](results09.md) and [reaction
+direction](results12.md) remain consistent with sliding over a
+supported top. This check ran at `9d4229c` and took 1.87 s including
+0.20 s rest, with 75 °C peak CPU package temperature.

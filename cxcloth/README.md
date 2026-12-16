@@ -199,3 +199,11 @@ the cuff remained at least 3.986 mm below the center plane in all
 matched 9,682 archived reactions with zero passing acquisition samples.
 All three resumptions hit CPU thermal stops, including a stop after
 the final diagnostic was saved. The independent CPU data audit passed.
+
+## cxcloth12 · 16 December 2026 UTC
+
+[Stagger12 under full feedback](results09.md) cut complete inboard
+dropouts from 2,894 to 12 of 4,978 exchanges. [Signed loads](results12.md)
+show the added contact pressed the sock downward in all 480 final
+exchanges. The opposing pad missed and acquisition still failed.
+Test opposing engagement and lift separately from normal pressure.

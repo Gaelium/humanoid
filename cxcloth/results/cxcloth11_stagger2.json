@@ -1,0 +1,66 @@
+{
+  "batch": "cxcloth11",
+  "cell": "stagger2",
+  "revision": "9d4229c8c3c7c664e22cf8d9c35ac187960d4ce4",
+  "utc": "2026-12-16T03:20:45.054879+00:00",
+  "source_sha256": {
+    "gather.py": "5a004d5a288a1dd4e13f542132112d59b8e62c6d3d2d71331e3601af51e7cb39",
+    "coupled_frames.py": "7ebb64ed76850c961bddd37fed8f6250aa4c3c1a7fdec0901450c14df6cff02c",
+    "protocol11.md": "c58600a8c878c16260d3dfc461fcf9f5bddcc29a03bbd4ccf1c673735900de1f"
+  },
+  "input": {
+    "cell": "stagger2",
+    "stage": "grip",
+    "report_sha256": "b482889de920a3593497c96aab4916232fe4f64ee547a0dd6b292b728cfadd95",
+    "frames": 296,
+    "fps": 25,
+    "display_s": 11.84,
+    "final_sample_s": 11.8,
+    "geometry_and_statistics_sha256": "968e6a161b3dbbda007157cdea80c1fa708b404f886037cf747d70c5db97ed95",
+    "chain_sha256": "d308bbcbde119a97ed6480c9eba22f1338e33413653a0b205f667567dcb68730",
+    "reactions_sha256": "fca9b5da305c128e66e9b22c68b90b0730c39d8f6ba0ff001a4a1465c82aab79",
+    "matching_scores": true
+  },
+  "closure": {
+    "exchanges": 6400,
+    "bilateral_50mN": 0,
+    "acquired_fraction": 0.0,
+    "lower_peak_N": 0.0,
+    "interference_tick": 45779
+  },
+  "sampled": {
+    "grip_frames": 40,
+    "first_outboard_mN": null,
+    "outboard_mN": 0,
+    "first_bilateral_50mN": null,
+    "bilateral_50mN": 0,
+    "open": 32,
+    "nominal_clear": 28,
+    "occupied": 32,
+    "peak_z_mm": -3.9873765016124696,
+    "peak_rise_mm": 0.0008502251075345309,
+    "peak_center_mm2": 0.0,
+    "peak_raised_mm2": 0.0,
+    "peak_lower_N": 0.0,
+    "patch_ticks": [],
+    "combined_ticks": [],
+    "consecutive": 0,
+    "inspect": false,
+    "lift": {
+      "tick": 47200,
+      "gap_mm": -0.0019061597481471182,
+      "inboard_N": 0.011132658110000193,
+      "outboard_N": 0.0,
+      "lower_N": 0.0,
+      "prism_mm2": 0.0,
+      "center_mm2": 0.0,
+      "raised_mm2": 0.0,
+      "z_mm": null,
+      "rise_mm": null
+    }
+  },
+  "reference_tick": 38240,
+  "rows_sha256": "88380a6f51733dba0f17c4a82af9f2576beda40a44341fc699731396d314629a",
+  "elapsed_s": 1.6615072549902834,
+  "cpu_s": 1.44603211
+}

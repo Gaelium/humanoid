@@ -130,14 +130,24 @@ prevent unconditional substitution. The [direct depth comparison](cxsense/cxdept
 is a candidate when supplied exactly the same images.
 
 Read [cxcloth09](cxcloth/results09.md) before running another grip.
-The early pilot covered 282 pre-contact exchanges. The first continuation
-stopped at a 95 °C package sample after 15 completed blocks (0–14). The GPU
-peaked at 59 °C. Require the registered resume sequence and report
-loaded exchanges independently. Retain all partial logs. Audit the
-synthetic speed test separately from coupled pile motion.
+The R2 control matched all 9,682 reactions through first Lift. The
+parent stopped after saving. Preserve every invocation. The pressure
+variant also reached first Lift with no acquisition. Compare the
+[force bounds](cxcloth/protocol12.md) before changing finger placement.
+Follow the registered cell order. Preserve the 85 °C GPU stop, core
+throttle checks and cooling holds even during film generation.
 
 The [two-scene crossover](cxsense/cxray02.md) isolated candidate
 pruning in the 3.3.7 batch raycaster. Legacy without pruning and CPU
 and CUDA 4.1 agree on visible depth in these four casts. Preserve
 all original G8 comparisons. Evaluate the corrected camera under a
 new name with both controllers.
+
+The [CUDA inverse](cx/IK.md) matched all 7,168 signs. The next useful
+comparison is a complete request on 3.3.7 with CUDA used for batched
+reach rejection only. Verify all commands against V and B before
+acting on a plan. Continue cxplan01, cxrecover01 and cxg701 only with
+explicit resume under a single supervisor. The [cable price and
+collision review](hardware/cx_cost/harness.md) keeps the Fable total
+provisional. Include covered drives in room checks. Neither an upper
+motor nor the first lower belt clears the archived paths.

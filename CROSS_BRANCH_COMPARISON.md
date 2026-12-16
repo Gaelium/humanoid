@@ -234,3 +234,28 @@ Timing windows include thermal pauses. See [GPU controls](cx/GPU.md)
 and [ray study](cxsense/cxray01.md) for setup costs, sensitivity and
 numerical scope. These are Codex changes only. The CPU historical
 controller scores remain authoritative for matched task histories.
+
+### Scope of the latest component gains
+
+The [frozen Fable vector inverse and Codex CUDA inverse](cx/results/cxik01.json)
+agree on 4,994 reachable and 2,174 rejected lines. Median aggregate
+times were 23.335 and 0.851 ms respectively over eight warm repetitions
+on the same development panel. The grouped result is a 27.43× filter
+speedup. Each request independently gives 6.92–7.78×. Original checkpoint
+filter timing and net end-to-end gain are unknown. Setup took 485 ms
+on the first aggregate. No claims about independent rooms follow from
+the 7,168 correlated paths.
+
+The original 2 mm barrel [control](cxcloth/results09.md) matched the
+historical reactions through first Lift. No two-sided acquisition
+occurred in any of its 24 scoring samples. The [material test](cxcloth/results11.md)
+found no qualifying patch in 40 closure frames. Fable's alternative
+textile model lacks a comparable run here. Keep line checks, time
+samples and simulations separate from work completed in a home.
+
+[Inboard harness scenario](hardware/cx_cost/harness.md) costs
+$5,017.86 economical or $5,256.47 expected dry. Under owner hand
+finishing the economical sensitivity is $4,924.98. The expected
+scenario is $124.51 below the preceding Phase 2 dry estimate.
+Unresolved packaging and wet protection prevent a comparable
+installed price or proof of budget compliance.

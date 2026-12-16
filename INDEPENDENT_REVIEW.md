@@ -302,3 +302,32 @@ unpruned legacy control. Four sets of 64 individual legacy ray queries
 also match. All 280 earlier direct rechecks retained the same decision
 and reason despite the altered coverage. This supports a separate new
 optical control. It does not establish unchanged article pose or actions.
+
+## Reach checks and hardware packaging · 16 December 2026 UTC
+
+**Reachability.** Fable's inverse in `9824e719022a6a34198d291a9e92998af14a4aaa`
+already evaluates arrays. It makes no claim about our CUDA implementation.
+For the seven public single-arm families in fxdev06 the [cxik01
+protocol](cx/IK.md) expanded unfiltered grip and release proposals into
+135,152 joint solutions across both arms and branches. The vector control
+accepted 4,994/7,168 lines. The [independently checked CUDA
+implementation](cx/results/cxik01.json) matched every tested sign within the
+specified numeric tolerance. Repeat with the two frozen environments and
+`python -m cx.cool cx.ik_report` under the documented single CPU binding.
+Advance only to a planner comparison. The lines share a small number of
+rooms, the base orientation is fixed, and reach does not establish clearance.
+
+**Price and physical envelope.** The provisional Fable B estimate remains
+$4,859.92. The [installed cable audit](hardware/cx_cost/harness.md) uses
+an alternative frame and populated order sizes. It reduces the Phase 2 dry
+expected scenario by $124.51, leaving $5,256.47 before unresolved wet
+protection. Recheck `python -m hardware.cx_cost.rollup`. One proposed
+carrier clears 26 distinct archived trajectories under interpolation.
+A new driver shelf conflicts with a legal pose. A deep capsule–box
+counterexample also falsifies reliance on the original engine's reported
+positive distance for those parts. Run `hardware.cx_cost.harness_witness`
+under both native runtimes. The failures in 4/44 deep rows on 3.3.7
+and 0/44 on 4.1 concern constructed hardware poses, with one duplicate.
+The 90 separated or shallow cases agree. Keep separate engine controls
+and an independent analytic overlap check. No evidence here changes a
+frozen household score or closes the delivered cost.

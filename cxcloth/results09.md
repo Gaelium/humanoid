@@ -175,3 +175,60 @@ was 0.00341 mm or less. These observations favor intermittent
 sliding over an almost stationary top. The sampled unrefined
 region remained at least 22.26 mm clear. The [independent area
 test](results11.md) checks whether any cloth entered the pinch.
+
+## R2 matched pressure sites · 16 December 2026 UTC
+
+**Stagger12 passed the continuity gate under two-way feedback.
+The acquisition still failed.** The number of complete dropouts
+fell by 2,882 of 2,894, a 99.59% reduction against a required
+75%. Both runs recorded the same single collision event at 11.44 s
+and a positive 22.26 mm minimum sampled clearance to the unrefined
+region. The first mapped pad collision moved one tick later, from
+45,778 to 45,779. Neither run registered an outboard top or lower
+load in Grip. Both failed all 24 required acquisition observations.
+
+| R2 diagnostic | [Original nodes](results/cxcloth09_nodes2_grip.json) | [Stagger12](results/cxcloth09_stagger2_grip.json) |
+|---|---:|---:|
+| Complete inboard dropouts, first 4,978 ticks | 2,894 | 12 |
+| Inboard >1 mN, same interval | 1,808 | 4,764 |
+| Peak inboard normal, same interval, mN | 36.18 | 11.62 |
+| Inboard normal impulse, same interval, mN·s | 6.836 | 10.771 |
+| Inboard >1 mN, full 6,400 Grip ticks | 1,808 | 6,186 |
+| Inboard normal impulse in Grip, mN·s | 6.836 | 14.719 |
+| Matched probe impulse | 99.76% | 99.88% |
+| Matched adjacent intervals, ms | 415 | 1,540 |
+| Relative travel on these intervals, mm | 6.296 | 18.057 |
+| Outward median edge excursion, mm | 0.00353 | 0.000782 |
+| Bilateral ≥50 mN, final 480 ticks | 0 | 0 |
+
+The runs share identical input scene, article mesh, initial state
+and trajectory digests. Only the hand contact sites changed. Reaction
+reductions first differed at 10.203 s. Stagger12 yields a smaller
+peak normal force while resolving a larger impulse. Its inboard pad
+now exceeds 1 mN in all 1,422 ticks after the fixed comparison window.
+The additional measured relative travel includes many more loaded
+intervals. Comparing the two totals as a change in a single point's
+slip would be misleading. In the staggered run, 18.000 mm of the
+18.057 mm measured relative travel lay along closure. Neither the
+edge nor the body showed sustained movement by one thickness.
+
+The [shape](results11.md) and [signed force](results12.md)
+checks show why persistent loading is insufficient. The sampled cuff
+remained below the pinch and the top was still being pressed downward
+during the last 120 ms. Use stagger12 for the next paired aim and
+depth diagnostics. Preserve both original and modified controls.
+The result gives no credit for selecting a radius or transferring
+the hand to measured textiles. These time samples come from one
+matched development scene.
+
+The [first invocation](results/cxcloth09_stagger2_jobs.csv) at
+`9f50c0d` saved 42 blocks through tick 45,800 before a CPU thermal
+abort at 97 °C. A verified restart at `af8a540` restored 8,282
+exchanges, produced the remaining 1,400 and exited cleanly. The
+49-block chain covers 580,920 shell steps. In total, the supervisor
+measured 311.572 s including 75.231 s of rests, GPU peak 59 °C,
+192 MiB peak allocation and at least 7,044 MiB free. Startup, cache,
+resumptions and machine temperatures differed between runs. These
+are operating costs, with no matched speed claim. The jobs were
+`bash cx/gpu.sh cloth-block-stagger2-grip` and the same command with
+`-resume` after the stop, subject to the [original guards](protocol09.md).
