@@ -1,0 +1,124 @@
+{
+  "input_sha256": {
+    "pilot": "7442f73c41d903edbd9e2ee729881e130d15eafaf76f05cd084d354c20b6614f",
+    "primary": "cbedc36b7c03a87e5d3193235883736916ad584f54f2f32e2bba255392d3c6df"
+  },
+  "primary": {
+    "original": {
+      "within_0.05": 1,
+      "n": 9,
+      "wilson95": [
+        0.019890887638545695,
+        0.43499970557664625
+      ],
+      "mean_error": 0.1807182245663562,
+      "mae": 0.1807182245663562,
+      "rank_correlation": 0.8833333333333333,
+      "passes": false,
+      "qualified": 9
+    },
+    "corrected": {
+      "within_0.05": 0,
+      "n": 9,
+      "wilson95": [
+        0.0,
+        0.2991450484195325
+      ],
+      "mean_error": 0.18850063851751386,
+      "mae": 0.18850063851751386,
+      "rank_correlation": 0.9166666666666666,
+      "passes": false,
+      "qualified": 9
+    },
+    "tensor": {
+      "within_0.05": 0,
+      "n": 9,
+      "wilson95": [
+        0.0,
+        0.2991450484195325
+      ],
+      "mean_error": 0.1752722524465632,
+      "mae": 0.1752722524465632,
+      "rank_correlation": 0.9166666666666666,
+      "passes": false,
+      "qualified": 9
+    },
+    "kes": {
+      "n": 9,
+      "qualified": 8,
+      "within_0.05": 2,
+      "wilson95": [
+        0.06322510711784876,
+        0.5474110308930027
+      ],
+      "rank_correlation": null,
+      "mean_error": null,
+      "mae": null,
+      "passes": false
+    }
+  },
+  "contrasts": {
+    "original_to_corrected": {
+      "n": 9,
+      "gains": 0,
+      "losses": 1,
+      "net_fraction": -0.1111111111111111,
+      "paired_interval95": [
+        -0.3333333333333333,
+        0.0
+      ],
+      "mae_reduction": -0.007782413951157668,
+      "mae_reduction_interval95": [
+        -0.02324144109240527,
+        0.006870162346115416
+      ]
+    },
+    "corrected_to_tensor": {
+      "n": 9,
+      "gains": 0,
+      "losses": 0,
+      "net_fraction": 0.0,
+      "paired_interval95": [
+        0.0,
+        0.0
+      ],
+      "mae_reduction": 0.013228386070950674,
+      "mae_reduction_interval95": [
+        -0.0012078938242463038,
+        0.026343124078180884
+      ]
+    },
+    "tensor_to_kes": {
+      "n": 9,
+      "gains": 2,
+      "losses": 0,
+      "net_fraction": 0.2222222222222222,
+      "paired_interval95": [
+        0.0,
+        0.5555555555555556
+      ]
+    },
+    "original_to_kes": {
+      "n": 9,
+      "gains": 2,
+      "losses": 1,
+      "net_fraction": 0.1111111111111111,
+      "paired_interval95": [
+        -0.2222222222222222,
+        0.4444444444444444
+      ]
+    }
+  },
+  "original_minus_archived_Kd": {
+    "F1": 0.017913259458572584,
+    "F2": 0.029984009087038466,
+    "F3": 0.021907682281707863,
+    "F4": 0.04740969226007896,
+    "F5": 0.043899203541156784,
+    "F6": 0.031809928921911146,
+    "F7": 0.034607192196235315,
+    "F8": 0.023650062519251724,
+    "F9": -1.7009168747139647e-05
+  },
+  "mesh_minus_primary_Kd": {}
+}

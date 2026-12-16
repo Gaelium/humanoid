@@ -10643,3 +10643,12 @@ requests, including refusals and shared deterministic outcomes. Preserve
 20 Hz state recordings of executed trials locally for continuous replay.
 Compare directed grasp failures, contact events and the support gate
 before recommending a broader evaluation.
+
+### cxcloth04 · 16 December 2026 UTC
+
+[First cuff contact](../cxcloth/protocol04.md) compares the inherited
+lumped nodes to a clipped pressure integral on 432 controls per rule.
+Test access separately from integration accuracy and check recorded
+initial positions. Plot pressure and tilting error against pitch and
+aim. The proposed [passive test](../cxcloth/passive.md) has no measured
+samples. Do not interpret a numerical correction as a grasp.

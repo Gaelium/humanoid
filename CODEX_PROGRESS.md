@@ -124,3 +124,12 @@ Four tests check temperature selection, bounds, group isolation and
 failure handling. Run `python -m unittest tests.test_cx_thermal`.
 This scheduling change adds no trial credit. Check observed timing
 and wall clocks before interpreting plans with cooling pauses.
+
+## 2026-12-16 · perception regression
+
+`7c6384c4c608665d9161e5b2e49a0dcd263801bc` includes
+[36 camera decisions](cxsense/cxview02.md). Codex H matches frozen
+Fable S at 7/9 with one gain and one loss, vs 6/9 in the original S.
+Run `python -m cxsense.actions report`. Test handle inference and
+closure effort separately. The excess plate force occurred in grip.
+Do not infer a controller match from a path hash alone.
