@@ -451,3 +451,14 @@ the conditional inboard estimate decreases $34.41 economical
 and $81.19 expected. Installed cost, hardware capability and
 the common cost row are unchanged pending delivered pricing
 and qualification. No second freight or reserve allowance.
+
+## Remaining contact on the same two failures · 16 December 2026 UTC
+
+[PathBack](cxsense/cxbrake04.md) passed 2/2 simulated clearance
+checks against Stay 0/2 and LiftBack 1/2. Remaining impulse
+fell 51.6% and 69.0% versus Stay. Peak load unchanged.
+The matched frozen Fable S controls still finished 2/2.
+All interrupted A responses were 0/2. No matched checkpoint
+withdrawal or recovery-rate estimate. The [paired record](cxsense/cxbrake04.json)
+retains the brief bin contact despite loss of the sustained flag.
+The household table is unchanged.

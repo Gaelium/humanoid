@@ -481,3 +481,13 @@ support retaining the Fable allowance provisionally. The direct
 volume listing, delivered total, reporting age and motor delay
 remain open. Check the original SKU as one shipment before
 substituting C047. No order, new reserve or capability claim.
+
+The [subsequent withdrawal comparison](cxsense/cxbrake04.md)
+at `43a9433e97796e87ec350b01ad38f5efbe693f8c` reproduced
+both frozen S successes, including contact and force traces.
+On the same two failed A approaches the Codex PathBack policy
+met the clearance and load screen 2/2. Holding met it 0/2.
+Bin transient contact persisted despite no sustained scorer
+flag. No task gain or comparison with Fable's session recovery.
+Keep both S motions. Test clearance independently on altered
+obstructions before any further simulated action.

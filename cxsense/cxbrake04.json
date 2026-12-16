@@ -1,0 +1,719 @@
+{
+  "advance": {
+    "LiftBack": false,
+    "PathBack": true
+  },
+  "batch": "cxbrake04",
+  "cpu_s": 199.95409,
+  "elapsed_s": 1705.7906699999999,
+  "files_sha256": "3d5034e6adb6e3c204e065e3d7f70823cfdedd452c9c003b24692053f8b8c4b3",
+  "max_rss_kib": 416216,
+  "prior": {
+    "fable": "9824e719022a6a34198d291a9e92998af14a4aaa",
+    "proximal": "1cdc593f19fdbee21f7893e83870016a65e69c69509f356d2e01f0f60a419b09",
+    "source": "ca4dc3fb79c4f66ba33afa1a969a90689f5bd2ac3f093628d7ceff5f8469ee48"
+  },
+  "records": {
+    "bin/both/A/LiftBack": {
+      "alarm_ms": 6215,
+      "checked_frames": 126,
+      "clearance": {
+        "checked_samples": 3397,
+        "clear": false,
+        "final_mm": [
+          -7.929326824654415e-05
+        ],
+        "first_pairs": [
+          [
+            6,
+            56
+          ]
+        ],
+        "initial_mm": [
+          -0.09087993372644543
+        ],
+        "last_after_ms": 17980,
+        "minimum_mm": [
+          -8.924726679557238e-05
+        ],
+        "new_pairs": 0,
+        "valid": true
+      },
+      "contacts_ms": {
+        "confirmed": 7070,
+        "first": 6205,
+        "reported": 7050,
+        "sustained": 7055
+      },
+      "credited": 0,
+      "decision": {
+        "failed": [
+          "clear",
+          "remaining"
+        ],
+        "passed": false
+      },
+      "delivery_ms": 45,
+      "event_s": {
+        "acquire": 12.68,
+        "collision": 7.05,
+        "lift": 19.45,
+        "pair": 19.45,
+        "place": 24.2,
+        "release": 24.2
+      },
+      "events": [
+        "collision",
+        "acquire",
+        "pair",
+        "lift",
+        "place",
+        "release"
+      ],
+      "extra_sha256": "d2c6f77aa5cf6b65c569f4bfe5928461caacae99873bcb71d7b9d56f9b0db5f0",
+      "frames": 484,
+      "id": "bin/both/A/LiftBack",
+      "loads": {
+        "first_s": {
+          "contact_ms": 170,
+          "impulse_Ns": 4.08054037631138,
+          "peak_N": 163.02943241311246
+        },
+        "remaining": {
+          "contact_ms": 16815,
+          "impulse_Ns": 12.005194211997393,
+          "peak_N": 163.02943241311246
+        }
+      },
+      "matched_stay_ticks": 1303,
+      "matched_ticks": 1252,
+      "metrics": {
+        "acquired_ms": 0.0,
+        "duty_ratio": 0.5316984754093544,
+        "final_sha256": "0a9b30f4e541fd300a248e9216938c3b91c2b57a4ab81144d354db57613f5454",
+        "frames_lost": 138,
+        "initial_sha256": "ba302cc934884cce975c3509bd80fecaa442452d5eead4b7f2a936c9f9287b68",
+        "interference": [
+          "bupper",
+          "side_return"
+        ],
+        "reference_speed_ratio": 0.9999999999999885,
+        "tip_mm": 66.91858867946894,
+        "wheel_slip_mm": 0.10792835703059489,
+        "wrist_N": 34.73845346230327,
+        "wrist_Nm": 1.1219756204573075
+      },
+      "path": "72fc7b2ed29e3947f95ad3524fd4aae5dc5eac7ef488b0aabdff114000177c87",
+      "prior_tape_sha256": "3134709ead53502a41bc8dac0ddb7f0cae586edb29697ce67dc71697dd765420",
+      "samples": 4840,
+      "tape_sha256": "8661242c2219b331775a60eb1f6afa253f6e78787463267eb40dbb3c847b884e",
+      "trace_sha256": "26c9611b5a6707850dedffdce7d52ec053cce723d38b6d5cc6eabb16bd60da1d",
+      "withdrawal": {
+        "max_rate_fraction": 0.17448807004037825,
+        "offset_mm_mrad": [
+          8.0,
+          0.0,
+          0.0,
+          8.0,
+          0.0,
+          0.0
+        ],
+        "reason": "reversal"
+      }
+    },
+    "bin/both/A/PathBack": {
+      "alarm_ms": 6215,
+      "checked_frames": 126,
+      "clearance": {
+        "checked_samples": 3397,
+        "clear": true,
+        "final_mm": [
+          5.80366461592401
+        ],
+        "first_pairs": [
+          [
+            6,
+            56
+          ]
+        ],
+        "initial_mm": [
+          -0.09087993372644543
+        ],
+        "last_after_ms": 25,
+        "minimum_mm": [
+          5.612119113612934
+        ],
+        "new_pairs": 0,
+        "valid": true
+      },
+      "contacts_ms": {
+        "confirmed": null,
+        "first": 6205,
+        "reported": null,
+        "sustained": null
+      },
+      "credited": 0,
+      "decision": {
+        "failed": [],
+        "passed": true
+      },
+      "delivery_ms": 45,
+      "event_s": {
+        "acquire": 12.68,
+        "lift": 19.45,
+        "pair": 19.45,
+        "place": 24.2,
+        "release": 24.2
+      },
+      "events": [
+        "acquire",
+        "pair",
+        "lift",
+        "place",
+        "release"
+      ],
+      "extra_sha256": "d3a4da3561582f48a77e179755aa646dff8d2de5445b2d12ccb9417a0cf91ada",
+      "frames": 484,
+      "id": "bin/both/A/PathBack",
+      "loads": {
+        "first_s": {
+          "contact_ms": 25,
+          "impulse_Ns": 3.7210138535281305,
+          "peak_N": 163.02943241311246
+        },
+        "remaining": {
+          "contact_ms": 25,
+          "impulse_Ns": 3.7210138535281305,
+          "peak_N": 163.02943241311246
+        }
+      },
+      "matched_stay_ticks": 1303,
+      "matched_ticks": 1252,
+      "metrics": {
+        "acquired_ms": 0.0,
+        "duty_ratio": 0.5317003237078609,
+        "final_sha256": "6940abab907831b38dfc2fef363ca53a7786d53d31a9e07d59ec92d6ab1bea35",
+        "frames_lost": 138,
+        "initial_sha256": "ba302cc934884cce975c3509bd80fecaa442452d5eead4b7f2a936c9f9287b68",
+        "interference": [
+          "bupper",
+          "side_return"
+        ],
+        "reference_speed_ratio": 0.9999999999999885,
+        "tip_mm": 66.91858867946894,
+        "wheel_slip_mm": 0.10066794174808824,
+        "wrist_N": 34.73845346230327,
+        "wrist_Nm": 1.1219756204573075
+      },
+      "path": "72fc7b2ed29e3947f95ad3524fd4aae5dc5eac7ef488b0aabdff114000177c87",
+      "prior_tape_sha256": "3134709ead53502a41bc8dac0ddb7f0cae586edb29697ce67dc71697dd765420",
+      "samples": 4840,
+      "tape_sha256": "83e3c931b62ffa2f0ddf520ccf1370aeeca07fb90c93650a80495d0e555c8d4e",
+      "trace_sha256": "6fba56176fac6dc207af0045125e3eeb22374b29dd97776db0430d1efba42f2c",
+      "withdrawal": {
+        "max_rate_fraction": 0.17448807004037825,
+        "offset_mm_mrad": [
+          8.0,
+          21.753089118369296,
+          -21.878087892037268,
+          8.0,
+          -21.80575859395378,
+          32.55902257098097
+        ],
+        "reason": "reversal"
+      }
+    },
+    "bin/both/A/Stay": {
+      "alarm_ms": 6215,
+      "checked_frames": 126,
+      "clearance": {
+        "checked_samples": 3397,
+        "clear": false,
+        "final_mm": [
+          -7.977109593021448e-05
+        ],
+        "first_pairs": [
+          [
+            6,
+            56
+          ]
+        ],
+        "initial_mm": [
+          -0.09087993372644543
+        ],
+        "last_after_ms": 17980,
+        "minimum_mm": [
+          -8.931532254410901e-05
+        ],
+        "new_pairs": 0,
+        "valid": true
+      },
+      "contacts_ms": {
+        "confirmed": 6705,
+        "first": 6205,
+        "reported": 6685,
+        "sustained": 6690
+      },
+      "credited": 0,
+      "delivery_ms": 45,
+      "event_s": {
+        "acquire": 12.68,
+        "collision": 6.685,
+        "lift": 19.45,
+        "pair": 19.45,
+        "place": 24.2,
+        "release": 24.2
+      },
+      "events": [
+        "collision",
+        "acquire",
+        "pair",
+        "lift",
+        "place",
+        "release"
+      ],
+      "extra_sha256": "fcdd6aa5ed019d881a4a68c8d4af262bdbea14fce3d3328880f595397855709c",
+      "frames": 484,
+      "id": "bin/both/A/Stay",
+      "loads": {
+        "first_s": {
+          "contact_ms": 440,
+          "impulse_Ns": 4.054941283289577,
+          "peak_N": 163.02943241311246
+        },
+        "remaining": {
+          "contact_ms": 17270,
+          "impulse_Ns": 11.986729748508651,
+          "peak_N": 163.02943241311246
+        }
+      },
+      "matched_ticks": 1252,
+      "metrics": {
+        "acquired_ms": 0.0,
+        "duty_ratio": 0.5301793866262359,
+        "final_sha256": "f780950bf1c36f61d7e91f1ec713231816063837c6fd8c02c5720a51c7150e9c",
+        "frames_lost": 138,
+        "initial_sha256": "ba302cc934884cce975c3509bd80fecaa442452d5eead4b7f2a936c9f9287b68",
+        "interference": [
+          "bupper",
+          "side_return"
+        ],
+        "reference_speed_ratio": 0.9999999999999885,
+        "tip_mm": 66.91858867946894,
+        "wheel_slip_mm": 0.10792480271324813,
+        "wrist_N": 34.73845346230327,
+        "wrist_Nm": 1.1219756204573075
+      },
+      "path": "72fc7b2ed29e3947f95ad3524fd4aae5dc5eac7ef488b0aabdff114000177c87",
+      "prior_tape_sha256": "3134709ead53502a41bc8dac0ddb7f0cae586edb29697ce67dc71697dd765420",
+      "samples": 4840,
+      "tape_sha256": "d2920341a12703607382f53e7f97773cd0ea28179b46eb79be9e335542827bcd",
+      "trace_sha256": "27e20f3ce4c48001d7b664081f0900bd9442839b51d768a05009959bc3b52287",
+      "withdrawal": {
+        "max_rate_fraction": 0.0,
+        "offset_mm_mrad": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "reason": "zero"
+      }
+    },
+    "bin/both/S/PathBack": {
+      "alarm_ms": null,
+      "checked_frames": 586,
+      "clearance": null,
+      "contacts_ms": {
+        "confirmed": null,
+        "first": null,
+        "reported": null,
+        "sustained": null
+      },
+      "credited": 1,
+      "delivery_ms": null,
+      "event_s": {},
+      "events": [],
+      "extra_sha256": "7c7407459a4795afde5ac9659cc8b594e0825fae9a0ab6b91ccc706194f6582a",
+      "frames": 586,
+      "id": "bin/both/S/PathBack",
+      "loads": null,
+      "matched_ticks": 5856,
+      "metrics": {
+        "acquired_ms": 120.00000000000004,
+        "duty_ratio": 0.531994788380295,
+        "final_sha256": "9162ac299fd99c1079284e8e7fc20779bd4d70ed2c66cdc068f19c3a2fe0d2e0",
+        "frames_lost": 168,
+        "initial_sha256": "ba302cc934884cce975c3509bd80fecaa442452d5eead4b7f2a936c9f9287b68",
+        "interference": null,
+        "reference_speed_ratio": 0.749654333501764,
+        "tip_mm": 79.86803501817286,
+        "wheel_slip_mm": 0.11932590897562001,
+        "wrist_N": 17.548185049399592,
+        "wrist_Nm": 1.3938171968660253
+      },
+      "path": "5820a2817cbf03aaf1959da0fad02bb7c54ad04d358b50057101aa4a1633dce1",
+      "prior_tape_sha256": "9fb796ab2d8e7d93515d7491033f11448bce7abddaa73732fbed81aa36340c83",
+      "samples": 5856,
+      "tape_sha256": "9fb796ab2d8e7d93515d7491033f11448bce7abddaa73732fbed81aa36340c83",
+      "trace_sha256": "9e0eb2adbff5fc5dbe9de3125c482cf533f04113f95ae47639b64d25ca33255e",
+      "withdrawal": null
+    },
+    "plate/room/A/LiftBack": {
+      "alarm_ms": 5860,
+      "checked_frames": 119,
+      "clearance": {
+        "checked_samples": 3722,
+        "clear": true,
+        "final_mm": [
+          7.129042870999799
+        ],
+        "first_pairs": [
+          [
+            6,
+            29
+          ]
+        ],
+        "initial_mm": [
+          -0.038014473340470395
+        ],
+        "last_after_ms": 40,
+        "minimum_mm": [
+          7.126594470627533
+        ],
+        "new_pairs": 0,
+        "valid": true
+      },
+      "contacts_ms": {
+        "confirmed": 5850,
+        "first": 5835,
+        "reported": 5830,
+        "sustained": 5835
+      },
+      "credited": 0,
+      "decision": {
+        "failed": [],
+        "passed": true
+      },
+      "delivery_ms": 45,
+      "event_s": {
+        "acquire": 12.67,
+        "collision": 5.83,
+        "lift": 20.72,
+        "pair": 20.72,
+        "place": 25.47,
+        "release": 25.47,
+        "reorient": 25.47
+      },
+      "events": [
+        "collision",
+        "acquire",
+        "pair",
+        "lift",
+        "reorient",
+        "place",
+        "release"
+      ],
+      "extra_sha256": "223c866f27f82bc05059197d03bf27e6046bc690004ecb4ee2af19fb015e705b",
+      "frames": 510,
+      "id": "plate/room/A/LiftBack",
+      "loads": {
+        "first_s": {
+          "contact_ms": 70,
+          "impulse_Ns": 10.938775976271065,
+          "peak_N": 355.8741993643179
+        },
+        "remaining": {
+          "contact_ms": 70,
+          "impulse_Ns": 10.938775976271065,
+          "peak_N": 355.8741993643179
+        }
+      },
+      "matched_stay_ticks": 1232,
+      "matched_ticks": 1181,
+      "metrics": {
+        "acquired_ms": 0.0,
+        "duty_ratio": 0.5369560883752758,
+        "final_sha256": "ab754242c0e1102f47c631a8078d2d52f846d928d2822de5054c6aad2fb7f0af",
+        "frames_lost": 141,
+        "initial_sha256": "2ad3050678e2eba924963a627e69f11e0718e90f2e9c00c7d1def5854c385875",
+        "interference": [
+          "aupper",
+          "side_return"
+        ],
+        "reference_speed_ratio": 0.9999999999999885,
+        "tip_mm": 60.02056695872555,
+        "wheel_slip_mm": 0.14313750409954837,
+        "wrist_N": 57.167280953409495,
+        "wrist_Nm": 1.0483064833827616
+      },
+      "path": "1342c9c17188f612240c0342c5a74bdea4eeca257ff79098b1e38887c1b75858",
+      "prior_tape_sha256": "1adacac49a0ca70a49dea01a7cb03ab2d9281524aa95d7f6acf7e70b1060eaf1",
+      "samples": 5094,
+      "tape_sha256": "e2112a6ea7f71cfe8cc0d587ff6d7c4e877a2df95a85a6770fce9462fc471d6f",
+      "trace_sha256": "9f733f5ac3b199b5faec9b347bbb1ea07786fc6f3cbe6702cf7e6901b99f1363",
+      "withdrawal": {
+        "max_rate_fraction": 0.17448807004037825,
+        "offset_mm_mrad": [
+          8.0,
+          0.0,
+          0.0,
+          8.0,
+          0.0,
+          0.0
+        ],
+        "reason": "reversal"
+      }
+    },
+    "plate/room/A/PathBack": {
+      "alarm_ms": 5860,
+      "checked_frames": 119,
+      "clearance": {
+        "checked_samples": 3722,
+        "clear": true,
+        "final_mm": [
+          9.40593852539803
+        ],
+        "first_pairs": [
+          [
+            6,
+            29
+          ]
+        ],
+        "initial_mm": [
+          -0.038014473340470395
+        ],
+        "last_after_ms": 40,
+        "minimum_mm": [
+          9.296470934907274
+        ],
+        "new_pairs": 0,
+        "valid": true
+      },
+      "contacts_ms": {
+        "confirmed": 5850,
+        "first": 5835,
+        "reported": 5830,
+        "sustained": 5835
+      },
+      "credited": 0,
+      "decision": {
+        "failed": [],
+        "passed": true
+      },
+      "delivery_ms": 45,
+      "event_s": {
+        "acquire": 12.67,
+        "collision": 5.83,
+        "lift": 20.72,
+        "pair": 20.72,
+        "place": 25.47,
+        "release": 25.47,
+        "reorient": 25.47
+      },
+      "events": [
+        "collision",
+        "acquire",
+        "pair",
+        "lift",
+        "reorient",
+        "place",
+        "release"
+      ],
+      "extra_sha256": "6efd6ceb3c5b69a01e3735285d10e7b982ec34bed3ec3fcd384f377ddf959c5d",
+      "frames": 510,
+      "id": "plate/room/A/PathBack",
+      "loads": {
+        "first_s": {
+          "contact_ms": 70,
+          "impulse_Ns": 10.938775976271065,
+          "peak_N": 355.8741993643179
+        },
+        "remaining": {
+          "contact_ms": 70,
+          "impulse_Ns": 10.938775976271065,
+          "peak_N": 355.8741993643179
+        }
+      },
+      "matched_stay_ticks": 1232,
+      "matched_ticks": 1181,
+      "metrics": {
+        "acquired_ms": 0.0,
+        "duty_ratio": 0.536956391313193,
+        "final_sha256": "4b3b6164f14b51ae6ee43e4a33cc23762e1cb9a7bef1e88e0c425d28a00d9379",
+        "frames_lost": 141,
+        "initial_sha256": "2ad3050678e2eba924963a627e69f11e0718e90f2e9c00c7d1def5854c385875",
+        "interference": [
+          "aupper",
+          "side_return"
+        ],
+        "reference_speed_ratio": 0.9999999999999885,
+        "tip_mm": 60.02056695872555,
+        "wheel_slip_mm": 0.1509268607187741,
+        "wrist_N": 57.167280953409495,
+        "wrist_Nm": 1.0483064833827616
+      },
+      "path": "1342c9c17188f612240c0342c5a74bdea4eeca257ff79098b1e38887c1b75858",
+      "prior_tape_sha256": "1adacac49a0ca70a49dea01a7cb03ab2d9281524aa95d7f6acf7e70b1060eaf1",
+      "samples": 5094,
+      "tape_sha256": "e7990afb922b44fb97414a34a7aa2c205c5e4d99aaa2d976509cf08a895b916d",
+      "trace_sha256": "93bc6d2a1b86c038884ef10db222a779b3f4f85df04c386e0848c9a16ef3aa7d",
+      "withdrawal": {
+        "max_rate_fraction": 0.17448807004037825,
+        "offset_mm_mrad": [
+          8.0,
+          14.087421475935491,
+          -27.17179455293208,
+          8.0,
+          -23.816866515909243,
+          28.048526322471286
+        ],
+        "reason": "reversal"
+      }
+    },
+    "plate/room/A/Stay": {
+      "alarm_ms": 5860,
+      "checked_frames": 119,
+      "clearance": {
+        "checked_samples": 3722,
+        "clear": false,
+        "final_mm": [
+          -0.00010757503342284647
+        ],
+        "first_pairs": [
+          [
+            6,
+            29
+          ]
+        ],
+        "initial_mm": [
+          -0.038014473340470395
+        ],
+        "last_after_ms": 19605,
+        "minimum_mm": [
+          -0.00011595089382393509
+        ],
+        "new_pairs": 0,
+        "valid": true
+      },
+      "contacts_ms": {
+        "confirmed": 5850,
+        "first": 5835,
+        "reported": 5830,
+        "sustained": 5835
+      },
+      "credited": 0,
+      "delivery_ms": 45,
+      "event_s": {
+        "acquire": 12.67,
+        "collision": 5.83,
+        "lift": 20.72,
+        "pair": 20.72,
+        "place": 25.47,
+        "release": 25.47,
+        "reorient": 25.47
+      },
+      "events": [
+        "collision",
+        "acquire",
+        "pair",
+        "lift",
+        "reorient",
+        "place",
+        "release"
+      ],
+      "extra_sha256": "f9c3ca2641474898f19a2d0fa4ea79dc2240af52d1feae01780e5eb04d5e54be",
+      "frames": 510,
+      "id": "plate/room/A/Stay",
+      "loads": {
+        "first_s": {
+          "contact_ms": 70,
+          "impulse_Ns": 10.938775976271065,
+          "peak_N": 355.8741993643179
+        },
+        "remaining": {
+          "contact_ms": 18045,
+          "impulse_Ns": 22.610836288506967,
+          "peak_N": 355.8741993643179
+        }
+      },
+      "matched_ticks": 1181,
+      "metrics": {
+        "acquired_ms": 0.0,
+        "duty_ratio": 0.5326756909617701,
+        "final_sha256": "a186cb4e3de1492f6e294977369ca9a4cdc76b3bdd39ba35ff9a5b73cf093c87",
+        "frames_lost": 141,
+        "initial_sha256": "2ad3050678e2eba924963a627e69f11e0718e90f2e9c00c7d1def5854c385875",
+        "interference": [
+          "aupper",
+          "side_return"
+        ],
+        "reference_speed_ratio": 0.9999999999999885,
+        "tip_mm": 60.02056695872555,
+        "wheel_slip_mm": 0.14243454060424,
+        "wrist_N": 57.167280953409495,
+        "wrist_Nm": 1.0483064833827616
+      },
+      "path": "1342c9c17188f612240c0342c5a74bdea4eeca257ff79098b1e38887c1b75858",
+      "prior_tape_sha256": "1adacac49a0ca70a49dea01a7cb03ab2d9281524aa95d7f6acf7e70b1060eaf1",
+      "samples": 5094,
+      "tape_sha256": "053fa8d3f678ace37b68ed1a0d74a0875943b70691129471d85f426383e25444",
+      "trace_sha256": "e677aa03d34e5752f695b476b7ef030a94e8bed98e4524087d288bc87a23ecfe",
+      "withdrawal": {
+        "max_rate_fraction": 0.0,
+        "offset_mm_mrad": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "reason": "zero"
+      }
+    },
+    "plate/room/S/PathBack": {
+      "alarm_ms": null,
+      "checked_frames": 561,
+      "clearance": null,
+      "contacts_ms": {
+        "confirmed": null,
+        "first": null,
+        "reported": null,
+        "sustained": null
+      },
+      "credited": 1,
+      "delivery_ms": null,
+      "event_s": {},
+      "events": [],
+      "extra_sha256": "ff8a4e363757ffd53190144066e8d82219a97c68ba296de9f8d52ff8b7ec6227",
+      "frames": 561,
+      "id": "plate/room/S/PathBack",
+      "loads": null,
+      "matched_ticks": 5604,
+      "metrics": {
+        "acquired_ms": 120.00000000000004,
+        "duty_ratio": 0.5310404838201134,
+        "final_sha256": "c208b7f29f5eeeaf5af0057d916d0da92cc92831832fa16bd8ffb079448723b7",
+        "frames_lost": 160,
+        "initial_sha256": "2ad3050678e2eba924963a627e69f11e0718e90f2e9c00c7d1def5854c385875",
+        "interference": null,
+        "reference_speed_ratio": 0.7490141693011765,
+        "tip_mm": 82.32239943969073,
+        "wheel_slip_mm": 0.10230821171201121,
+        "wrist_N": 14.588708863606971,
+        "wrist_Nm": 1.585145680785727
+      },
+      "path": "fe46cb40f9f55eb50f705425a3346a61b94f18e6553e32224d2970624f9a5cc8",
+      "prior_tape_sha256": "b72dc7dfd40354619f9df888b66be4030d4d780ac5497429942154bf89a8760c",
+      "samples": 5604,
+      "tape_sha256": "b72dc7dfd40354619f9df888b66be4030d4d780ac5497429942154bf89a8760c",
+      "trace_sha256": "b1a1147c836e8894eb36090467698c1f4eea3f05094842c1d5e4c6b9681e4948",
+      "withdrawal": null
+    }
+  },
+  "rows_sha256": "edc9db104408836bfffb60726acc5da9984368d6e427f41784a6c53c063f8dc7",
+  "source": "43a9433e97796e87ec350b01ad38f5efbe693f8c"
+}

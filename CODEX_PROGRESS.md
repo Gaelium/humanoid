@@ -876,3 +876,13 @@ component studies.
   overnight observations. Reproduce with `cx.heat_work report`,
   `cx.heat_runtime_report` and `cx.sustained report`. 100 tests
   passed. Check recovery without censoring the stopped launch.
+
+- 16 December 2026, following `54766afc256ecb4e8d12cbf51457797b9accb80d`.
+  [cxbrake04](cxsense/cxbrake04.md) at `43a9433` left both
+  Fable S successes unchanged. Codex PathBack cleared both
+  interrupted approaches, reducing sampled contact from 18,045
+  to 70 ms and 17,270 to 25 ms. Initial impacts unchanged.
+  LiftBack failed on the bin. Both tasks still failed after
+  intervention. Recheck `cxsense.withdraw_study guard report`
+  and `tests.test_cxsense_withdraw_result`. Investigate false
+  interventions, reverse-path hazards and observable clearance.

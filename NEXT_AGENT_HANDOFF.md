@@ -414,3 +414,10 @@ A completed fixed-cap run can support a new trial under
 comparison separate. The supplemental clock has three six-hour
 blocks beginning 19:00 UTC, with the same controls and no new
 host-side configuration.
+
+[cxbrake04 results](cxsense/cxbrake04.md) support a simulation
+trial of PathBack on new obstructions. It prevented recontact on
+both registered failures. Peaks and original task failures remain.
+Reject lift-only reversal. Preserve A and S controls. The scored
+geometry is unavailable to the sender. Never infer permission
+to continue from the result.
