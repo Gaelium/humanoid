@@ -12,7 +12,7 @@ case "$1" in
     rigid|wait-auto1|wait-block1|wait-block2|wait-auto2) allowance=2.2 ;;
     motion|motion-resume|ik|ik-smoke|visibility|visibility-resume|front-smoke|front|front-resume) allowance=.8 ;;
     reach-smoke|reach|reach-resume|blind|blind-resume) allowance=.8 ;;
-    case-witnesses|case-full|channel|edge) allowance=.8 ;;
+    case-witnesses|case-full|channel|shroud|edge) allowance=.8 ;;
     cloth-*) allowance=3.5 ;;
     *) echo "Unknown GPU workload" >&2; exit 2 ;;
 esac

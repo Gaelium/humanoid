@@ -325,3 +325,14 @@ also separates acquisition from sustained contact. Depth alone
 acquired 24/24 but retained only 551/6,120 carry exchanges. All
 five share a single Codex scene. There is no equivalent Fable
 trial on this two-way setup.
+
+The [public-room pilot](cx/ROOMS.md) tested four new requests
+each on A, B, C, D and J, with respectively 1, 4, 1, 4 and 2
+touch-free credits. B over A and D over C each gained three and
+lost zero. The paired change interval spans −51.3 to +99.7 points.
+C over A gained the cup and lost the drawer. J over C regained
+the drawer, +25.0 points [−66.2,+84.8]. B and D use frozen Fable.
+J retains the checkpoint planner. All 20 started and finished,
+including the failures. See [routes](cx/results/cxrooms02_diagnostic.csv).
+The shared public generator and small sample support development
+comparisons only.

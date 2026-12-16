@@ -549,3 +549,14 @@ component studies.
   to resolve two nominal J packaging conflicts. The net stock
   increase over a square tube option is $4.10 at assumed cut sizes.
   Verify actual fit and measure any new wall losses independently.
+
+- `449c76e3e596a05482d7fe3ed81cc1be0ef03b21` [rejected K](cx/CASE02.md).
+  Against the same Fable C paths K cleared 30/35 witnesses but
+  added three overlaps versus J. CUDA matched all six unique
+  envelopes, 3.56× faster than CPU. See [replay](cx/CHANNEL.md).
+  The [R2 pickup controls](cxcloth/results09.md#full-r2-controls--16-december-2026-utc)
+  also completed. In this single Codex scene, depth alone acquired
+  24/24 and retained 551/6,120 bilateral carry exchanges, versus
+  6,120/6,120 with the additional inward aim. Only the combined
+  motion passed. Check long-duration contact and pressure sensitivity
+  before using acquisition as a recovery signal. No physical claims.

@@ -80,3 +80,36 @@ The launcher exports only the public fixture module and package marker
 from cxbench. Results are reproducible from the two committed Git
 histories and the installed original environment. Keep workloads
 bounded if temperature excursions recur.
+
+## Pilot observations · 16 December 2026 UTC
+
+[Audited summary](results/cxrooms02_diagnostic.json) and
+[route and cost records](results/cxrooms02_diagnostic.csv) cover
+20/20 scheduled runs. All initial states were valid, reset hashes
+matched, all plans executed, and there was no intervention.
+The same 20 runs are a prefix of the 300, never independent repeats.
+
+| Controller and hardware | Cup | Drawer | Sink | Scrubber | Credit | Median / max plan s |
+|---|---|---|---|---|---:|---:|
+| A | Neighbor hit, speed | Pass | Voltage, load split | Work | 1/4 | 0.462 / 1.139 |
+| B | Pass | Pass | Pass | Pass | 4/4 | 0.532 / 1.058 |
+| C | Pass | Housing gap | Voltage, load split | Work | 1/4 | 0.199 / 0.315 |
+| D | Pass | Pass | Pass | Pass | 4/4 | 0.442 / 0.726 |
+| J | Pass | Pass | Voltage, load split | Work | 2/4 | 0.123 / 0.314 |
+
+No credited trial reported interference. A hit the cup neighbor
+with its right pad on arm A. On the drawer, C tested two candidates
+and took arm B while J took the first candidate with arm A. Their
+motion hashes differ. Do not infer that repositioning one box clears
+an identical motion. The housing monitor compares shafts and hand
+volumes. Its event in C is separate from the earlier wall contacts.
+Motion-dependent effects and changed inertias require controls.
+
+The single supervised host worker took 553.69 s including 164.79 s
+suspended, peaking at 89 °C. Planning times include incidental
+cooling holds. Recreate the CSV after the normal panel audit with
+`python -B -m cx.room_routes diagnostic`. That reader checks the
+completed job digest, all keys, stages, events and planner records.
+Blank arm or candidate-count fields mean the controller did not
+export those annotations. The path hash refers to the program.
+Preserve every refusal in the full comparison.

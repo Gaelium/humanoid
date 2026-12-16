@@ -1,0 +1,891 @@
+{
+  "checkpoint": "0db3004dc9689f8f8f0aa4af2199df5ce8d044ee",
+  "completed": 20,
+  "completed_sha256": "304fca88a3d236d32e0d86b48e2397c862b7552d9c8671d966e067d4da3f82ff",
+  "contrasts": {
+    "A->B": {
+      "all": {
+        "families": 4,
+        "family_mix95": null,
+        "gains": [
+          [
+            "cup",
+            "same"
+          ],
+          [
+            "scrubber",
+            "both"
+          ],
+          [
+            "sink",
+            "item"
+          ]
+        ],
+        "losses": [],
+        "no_touch": {
+          "delta": 0.75,
+          "delta95": [
+            -0.5133998327437015,
+            0.9968602438243735
+          ],
+          "gains": 3,
+          "losses": 0,
+          "n": 4,
+          "new": 4,
+          "new95": [
+            0.5101091635454028,
+            1.0
+          ],
+          "old": 1,
+          "old95": [
+            0.04558726080970059,
+            0.699358157417598
+          ]
+        },
+        "paired": {
+          "delta": 0.75,
+          "delta95": [
+            -0.5133998327437015,
+            0.9968602438243735
+          ],
+          "gains": 3,
+          "losses": 0,
+          "n": 4,
+          "new": 4,
+          "new95": [
+            0.5101091635454028,
+            1.0
+          ],
+          "old": 1,
+          "old95": [
+            0.04558726080970059,
+            0.699358157417598
+          ]
+        }
+      }
+    },
+    "A->C": {
+      "all": {
+        "families": 4,
+        "family_mix95": null,
+        "gains": [
+          [
+            "cup",
+            "same"
+          ]
+        ],
+        "losses": [
+          [
+            "drawer",
+            "room"
+          ]
+        ],
+        "no_touch": {
+          "delta": 0.0,
+          "delta95": [
+            -0.8446302290562859,
+            0.8446302290562859
+          ],
+          "gains": 1,
+          "losses": 1,
+          "n": 4,
+          "new": 1,
+          "new95": [
+            0.04558726080970059,
+            0.699358157417598
+          ],
+          "old": 1,
+          "old95": [
+            0.04558726080970059,
+            0.699358157417598
+          ]
+        },
+        "paired": {
+          "delta": 0.0,
+          "delta95": [
+            -0.8446302290562859,
+            0.8446302290562859
+          ],
+          "gains": 1,
+          "losses": 1,
+          "n": 4,
+          "new": 1,
+          "new95": [
+            0.04558726080970059,
+            0.699358157417598
+          ],
+          "old": 1,
+          "old95": [
+            0.04558726080970059,
+            0.699358157417598
+          ]
+        }
+      }
+    },
+    "A->J": {
+      "all": {
+        "families": 4,
+        "family_mix95": null,
+        "gains": [
+          [
+            "cup",
+            "same"
+          ]
+        ],
+        "losses": [],
+        "no_touch": {
+          "delta": 0.25,
+          "delta95": [
+            -0.6624900913361628,
+            0.8477699852319124
+          ],
+          "gains": 1,
+          "losses": 0,
+          "n": 4,
+          "new": 2,
+          "new95": [
+            0.15003898915214955,
+            0.8499610108478505
+          ],
+          "old": 1,
+          "old95": [
+            0.04558726080970059,
+            0.699358157417598
+          ]
+        },
+        "paired": {
+          "delta": 0.25,
+          "delta95": [
+            -0.6624900913361628,
+            0.8477699852319124
+          ],
+          "gains": 1,
+          "losses": 0,
+          "n": 4,
+          "new": 2,
+          "new95": [
+            0.15003898915214955,
+            0.8499610108478505
+          ],
+          "old": 1,
+          "old95": [
+            0.04558726080970059,
+            0.699358157417598
+          ]
+        }
+      }
+    },
+    "B->D": {
+      "all": {
+        "families": 4,
+        "family_mix95": null,
+        "gains": [],
+        "losses": [],
+        "no_touch": {
+          "delta": 0.0,
+          "delta95": [
+            -0.6656298475117892,
+            0.6656298475117892
+          ],
+          "gains": 0,
+          "losses": 0,
+          "n": 4,
+          "new": 4,
+          "new95": [
+            0.5101091635454028,
+            1.0
+          ],
+          "old": 4,
+          "old95": [
+            0.5101091635454028,
+            1.0
+          ]
+        },
+        "paired": {
+          "delta": 0.0,
+          "delta95": [
+            -0.6656298475117892,
+            0.6656298475117892
+          ],
+          "gains": 0,
+          "losses": 0,
+          "n": 4,
+          "new": 4,
+          "new95": [
+            0.5101091635454028,
+            1.0
+          ],
+          "old": 4,
+          "old95": [
+            0.5101091635454028,
+            1.0
+          ]
+        }
+      }
+    },
+    "C->D": {
+      "all": {
+        "families": 4,
+        "family_mix95": null,
+        "gains": [
+          [
+            "drawer",
+            "room"
+          ],
+          [
+            "scrubber",
+            "both"
+          ],
+          [
+            "sink",
+            "item"
+          ]
+        ],
+        "losses": [],
+        "no_touch": {
+          "delta": 0.75,
+          "delta95": [
+            -0.5133998327437015,
+            0.9968602438243735
+          ],
+          "gains": 3,
+          "losses": 0,
+          "n": 4,
+          "new": 4,
+          "new95": [
+            0.5101091635454028,
+            1.0
+          ],
+          "old": 1,
+          "old95": [
+            0.04558726080970059,
+            0.699358157417598
+          ]
+        },
+        "paired": {
+          "delta": 0.75,
+          "delta95": [
+            -0.5133998327437015,
+            0.9968602438243735
+          ],
+          "gains": 3,
+          "losses": 0,
+          "n": 4,
+          "new": 4,
+          "new95": [
+            0.5101091635454028,
+            1.0
+          ],
+          "old": 1,
+          "old95": [
+            0.04558726080970059,
+            0.699358157417598
+          ]
+        }
+      }
+    },
+    "C->J": {
+      "all": {
+        "families": 4,
+        "family_mix95": null,
+        "gains": [
+          [
+            "drawer",
+            "room"
+          ]
+        ],
+        "losses": [],
+        "no_touch": {
+          "delta": 0.25,
+          "delta95": [
+            -0.6624900913361628,
+            0.8477699852319124
+          ],
+          "gains": 1,
+          "losses": 0,
+          "n": 4,
+          "new": 2,
+          "new95": [
+            0.15003898915214955,
+            0.8499610108478505
+          ],
+          "old": 1,
+          "old95": [
+            0.04558726080970059,
+            0.699358157417598
+          ]
+        },
+        "paired": {
+          "delta": 0.25,
+          "delta95": [
+            -0.6624900913361628,
+            0.8477699852319124
+          ],
+          "gains": 1,
+          "losses": 0,
+          "n": 4,
+          "new": 2,
+          "new95": [
+            0.15003898915214955,
+            0.8499610108478505
+          ],
+          "old": 1,
+          "old95": [
+            0.04558726080970059,
+            0.699358157417598
+          ]
+        }
+      }
+    }
+  },
+  "costs": {
+    "A": {
+      "cpu": {
+        "max_s": 22.331799863000015,
+        "n": 4,
+        "p50_s": 16.8524488065,
+        "p95_s": 21.54557012240001,
+        "total_worker_hours": 0.01920578662944445
+      },
+      "peak_process_kib": 281132,
+      "worker_wall": {
+        "max_s": 36.58469672201318,
+        "n": 4,
+        "p50_s": 19.527777554496424,
+        "p95_s": 34.06865664776123,
+        "total_worker_hours": 0.02623928176611015
+      }
+    },
+    "B": {
+      "cpu": {
+        "max_s": 45.05720560200001,
+        "n": 4,
+        "p50_s": 15.377877976999994,
+        "p95_s": 40.847557355099994,
+        "total_worker_hours": 0.02433633635777778
+      },
+      "peak_process_kib": 294504,
+      "worker_wall": {
+        "max_s": 53.89883214698057,
+        "n": 4,
+        "p50_s": 22.432064181994065,
+        "p95_s": 49.342299530182196,
+        "total_worker_hours": 0.03224871311193662
+      }
+    },
+    "C": {
+      "cpu": {
+        "max_s": 22.541891169999985,
+        "n": 4,
+        "p50_s": 17.068419300500004,
+        "p95_s": 21.733450859949986,
+        "total_worker_hours": 0.019563833189444442
+      },
+      "peak_process_kib": 294504,
+      "worker_wall": {
+        "max_s": 35.27108006400522,
+        "n": 4,
+        "p50_s": 29.250915069002076,
+        "p95_s": 34.57907848980394,
+        "total_worker_hours": 0.030463173787227585
+      }
+    },
+    "D": {
+      "cpu": {
+        "max_s": 46.18691120899999,
+        "n": 4,
+        "p50_s": 15.306370204999997,
+        "p95_s": 41.770015986799976,
+        "total_worker_hours": 0.024603820224444434
+      },
+      "peak_process_kib": 281132,
+      "worker_wall": {
+        "max_s": 68.19213909798418,
+        "n": 4,
+        "p50_s": 19.134080332005396,
+        "p95_s": 60.858266124188944,
+        "total_worker_hours": 0.033267022600832405
+      }
+    },
+    "J": {
+      "cpu": {
+        "max_s": 22.51869054399998,
+        "n": 4,
+        "p50_s": 17.196760876999992,
+        "p95_s": 21.72830703369998,
+        "total_worker_hours": 0.019434229361944437
+      },
+      "peak_process_kib": 281132,
+      "worker_wall": {
+        "max_s": 37.847897480998654,
+        "n": 4,
+        "p50_s": 26.617493402503897,
+        "p95_s": 36.65653034489951,
+        "total_worker_hours": 0.030985461014723922
+      }
+    }
+  },
+  "human_interventions": 0,
+  "manifest": {
+    "batch": "cxrooms02",
+    "diagnostic": 20,
+    "fable": "9824e719022a6a34198d291a9e92998af14a4aaa",
+    "fable_subset": "ca4dc3fb79c4f66ba33afa1a969a90689f5bd2ac3f093628d7ceff5f8469ee48",
+    "gpu": false,
+    "jobs_sha256": "96776bedc33ee17708ae76c9be1fcce40d9c690cd46826073c8ad82bd1e5dd38",
+    "mujoco": "3.3.7",
+    "n": 300,
+    "numpy": "2.2.6",
+    "processor": "x86_64",
+    "python": "3.10.12",
+    "revision": "449c76e3e596a05482d7fe3ed81cc1be0ef03b21",
+    "scipy": "1.15.3",
+    "source_sha256": "39b76dd49bcb83cb5c1c2d213acea03ab98c4afd80d26f9bdfe513c8a77901b2",
+    "split": "development"
+  },
+  "matched": 4,
+  "methods": {
+    "A": {
+      "collisions": 1,
+      "contact": 1,
+      "credit": 1,
+      "credited_contact": 0,
+      "failed_screens": 1,
+      "n": 4,
+      "over_120s": 0,
+      "plan": {
+        "max_s": 1.1389414049917832,
+        "n": 4,
+        "p50_s": 0.4620791274937801,
+        "p95_s": 1.0834260449933935,
+        "total_worker_hours": 0.0005918087824991542
+      },
+      "planned_duration": {
+        "max_s": 24.24,
+        "n": 4,
+        "p50_s": 21.265,
+        "p95_s": 23.979,
+        "total_worker_hours": 0.02396388888888889
+      },
+      "refusals": 0,
+      "resets_in_contact": 0,
+      "stage": {
+        "action": 2,
+        "complete": 1,
+        "predicted": 1
+      },
+      "valid": 4
+    },
+    "B": {
+      "collisions": 0,
+      "contact": 0,
+      "credit": 4,
+      "credited_contact": 0,
+      "failed_screens": 0,
+      "n": 4,
+      "over_120s": 0,
+      "plan": {
+        "max_s": 1.058,
+        "n": 4,
+        "p50_s": 0.5315,
+        "p95_s": 1.00595,
+        "total_worker_hours": 0.0006444444444444444
+      },
+      "planned_duration": {
+        "max_s": 50.16,
+        "n": 4,
+        "p50_s": 19.785,
+        "p95_s": 45.86699999999999,
+        "total_worker_hours": 0.02956388888888889
+      },
+      "refusals": 0,
+      "resets_in_contact": 0,
+      "stage": {
+        "complete": 4
+      },
+      "valid": 4
+    },
+    "C": {
+      "collisions": 0,
+      "contact": 0,
+      "credit": 1,
+      "credited_contact": 0,
+      "failed_screens": 0,
+      "n": 4,
+      "over_120s": 0,
+      "plan": {
+        "max_s": 0.31541524798376486,
+        "n": 4,
+        "p50_s": 0.198857905503246,
+        "p95_s": 0.30251771233597535,
+        "total_worker_hours": 0.0002206951047183894
+      },
+      "planned_duration": {
+        "max_s": 24.24,
+        "n": 4,
+        "p50_s": 21.744999999999997,
+        "p95_s": 23.979,
+        "total_worker_hours": 0.024230555555555554
+      },
+      "refusals": 0,
+      "resets_in_contact": 0,
+      "stage": {
+        "action": 3,
+        "complete": 1
+      },
+      "valid": 4
+    },
+    "D": {
+      "collisions": 0,
+      "contact": 0,
+      "credit": 4,
+      "credited_contact": 0,
+      "failed_screens": 0,
+      "n": 4,
+      "over_120s": 0,
+      "plan": {
+        "max_s": 0.726,
+        "n": 4,
+        "p50_s": 0.44200000000000006,
+        "p95_s": 0.7003499999999999,
+        "total_worker_hours": 0.0005016666666666666
+      },
+      "planned_duration": {
+        "max_s": 50.16,
+        "n": 4,
+        "p50_s": 19.785,
+        "p95_s": 45.86699999999999,
+        "total_worker_hours": 0.02956388888888889
+      },
+      "refusals": 0,
+      "resets_in_contact": 0,
+      "stage": {
+        "complete": 4
+      },
+      "valid": 4
+    },
+    "J": {
+      "collisions": 0,
+      "contact": 0,
+      "credit": 2,
+      "credited_contact": 0,
+      "failed_screens": 0,
+      "n": 4,
+      "over_120s": 0,
+      "plan": {
+        "max_s": 0.31368465701234527,
+        "n": 4,
+        "p50_s": 0.12347173350281082,
+        "p95_s": 0.2914025494101224,
+        "total_worker_hours": 0.00017702250444724793
+      },
+      "planned_duration": {
+        "max_s": 24.24,
+        "n": 4,
+        "p50_s": 21.265,
+        "p95_s": 23.979,
+        "total_worker_hours": 0.02396388888888889
+      },
+      "refusals": 0,
+      "resets_in_contact": 0,
+      "stage": {
+        "action": 2,
+        "complete": 2
+      },
+      "valid": 4
+    }
+  },
+  "observations": [
+    {
+      "cell": "same",
+      "contact": [
+        "arpad",
+        "neighbor0"
+      ],
+      "duration": 19.5,
+      "events": [
+        "collision",
+        "slider_speed"
+      ],
+      "layout": "open",
+      "method": "A",
+      "plan_s": 1.1389414049917832,
+      "public_block": 0,
+      "screen_mm": -9.262435286807719,
+      "stage": "predicted",
+      "task": "cup"
+    },
+    {
+      "cell": "room",
+      "contact": null,
+      "duration": 20.03,
+      "events": [],
+      "layout": "corner",
+      "method": "A",
+      "plan_s": 0.06741195701761171,
+      "public_block": 3,
+      "screen_mm": 4.0,
+      "stage": "complete",
+      "task": "drawer"
+    },
+    {
+      "cell": "both",
+      "contact": null,
+      "duration": 24.24,
+      "events": [
+        "work"
+      ],
+      "layout": "low-return",
+      "method": "A",
+      "plan_s": 0.7688390050025191,
+      "public_block": 2,
+      "screen_mm": 4.0,
+      "stage": "action",
+      "task": "scrubber"
+    },
+    {
+      "cell": "item",
+      "contact": null,
+      "duration": 22.5,
+      "events": [
+        "wrist_voltage",
+        "wrist_split"
+      ],
+      "layout": "open",
+      "method": "A",
+      "plan_s": 0.1553192499850411,
+      "public_block": 0,
+      "screen_mm": 4.0,
+      "stage": "action",
+      "task": "sink"
+    },
+    {
+      "cell": "same",
+      "contact": null,
+      "duration": 16.7,
+      "events": [],
+      "layout": "open",
+      "method": "B",
+      "plan_s": 0.352,
+      "public_block": 0,
+      "screen_mm": 12.0,
+      "stage": "complete",
+      "task": "cup"
+    },
+    {
+      "cell": "room",
+      "contact": null,
+      "duration": 18.03,
+      "events": [],
+      "layout": "corner",
+      "method": "B",
+      "plan_s": 0.199,
+      "public_block": 3,
+      "screen_mm": 12.0,
+      "stage": "complete",
+      "task": "drawer"
+    },
+    {
+      "cell": "both",
+      "contact": null,
+      "duration": 50.16,
+      "events": [],
+      "layout": "low-return",
+      "method": "B",
+      "plan_s": 0.711,
+      "public_block": 2,
+      "screen_mm": 12.0,
+      "stage": "complete",
+      "task": "scrubber"
+    },
+    {
+      "cell": "item",
+      "contact": null,
+      "duration": 21.54,
+      "events": [],
+      "layout": "open",
+      "method": "B",
+      "plan_s": 1.058,
+      "public_block": 0,
+      "screen_mm": 12.0,
+      "stage": "complete",
+      "task": "sink"
+    },
+    {
+      "cell": "same",
+      "contact": null,
+      "duration": 19.5,
+      "events": [],
+      "layout": "open",
+      "method": "C",
+      "plan_s": 0.08137131799594499,
+      "public_block": 0,
+      "screen_mm": 4.0,
+      "stage": "complete",
+      "task": "cup"
+    },
+    {
+      "cell": "room",
+      "contact": null,
+      "duration": 20.99,
+      "events": [
+        "housing"
+      ],
+      "layout": "corner",
+      "method": "C",
+      "plan_s": 0.16828413400799036,
+      "public_block": 3,
+      "screen_mm": 4.0,
+      "stage": "action",
+      "task": "drawer"
+    },
+    {
+      "cell": "both",
+      "contact": null,
+      "duration": 24.24,
+      "events": [
+        "work"
+      ],
+      "layout": "low-return",
+      "method": "C",
+      "plan_s": 0.31541524798376486,
+      "public_block": 2,
+      "screen_mm": 4.0,
+      "stage": "action",
+      "task": "scrubber"
+    },
+    {
+      "cell": "item",
+      "contact": null,
+      "duration": 22.5,
+      "events": [
+        "wrist_voltage",
+        "wrist_split"
+      ],
+      "layout": "open",
+      "method": "C",
+      "plan_s": 0.22943167699850164,
+      "public_block": 0,
+      "screen_mm": 4.0,
+      "stage": "action",
+      "task": "sink"
+    },
+    {
+      "cell": "same",
+      "contact": null,
+      "duration": 16.7,
+      "events": [],
+      "layout": "open",
+      "method": "D",
+      "plan_s": 0.329,
+      "public_block": 0,
+      "screen_mm": 12.0,
+      "stage": "complete",
+      "task": "cup"
+    },
+    {
+      "cell": "room",
+      "contact": null,
+      "duration": 18.03,
+      "events": [],
+      "layout": "corner",
+      "method": "D",
+      "plan_s": 0.196,
+      "public_block": 3,
+      "screen_mm": 12.0,
+      "stage": "complete",
+      "task": "drawer"
+    },
+    {
+      "cell": "both",
+      "contact": null,
+      "duration": 50.16,
+      "events": [],
+      "layout": "low-return",
+      "method": "D",
+      "plan_s": 0.726,
+      "public_block": 2,
+      "screen_mm": 12.0,
+      "stage": "complete",
+      "task": "scrubber"
+    },
+    {
+      "cell": "item",
+      "contact": null,
+      "duration": 21.54,
+      "events": [],
+      "layout": "open",
+      "method": "D",
+      "plan_s": 0.555,
+      "public_block": 0,
+      "screen_mm": 12.0,
+      "stage": "complete",
+      "task": "sink"
+    },
+    {
+      "cell": "same",
+      "contact": null,
+      "duration": 19.5,
+      "events": [],
+      "layout": "open",
+      "method": "J",
+      "plan_s": 0.08180619400809519,
+      "public_block": 0,
+      "screen_mm": 4.0,
+      "stage": "complete",
+      "task": "cup"
+    },
+    {
+      "cell": "room",
+      "contact": null,
+      "duration": 20.03,
+      "events": [],
+      "layout": "corner",
+      "method": "J",
+      "plan_s": 0.07665289199212566,
+      "public_block": 3,
+      "screen_mm": 4.0,
+      "stage": "complete",
+      "task": "drawer"
+    },
+    {
+      "cell": "both",
+      "contact": null,
+      "duration": 24.24,
+      "events": [
+        "work"
+      ],
+      "layout": "low-return",
+      "method": "J",
+      "plan_s": 0.31368465701234527,
+      "public_block": 2,
+      "screen_mm": 4.0,
+      "stage": "action",
+      "task": "scrubber"
+    },
+    {
+      "cell": "item",
+      "contact": null,
+      "duration": 22.5,
+      "events": [
+        "wrist_voltage",
+        "wrist_split"
+      ],
+      "layout": "open",
+      "method": "J",
+      "plan_s": 0.16513727299752645,
+      "public_block": 0,
+      "screen_mm": 4.0,
+      "stage": "action",
+      "task": "sink"
+    }
+  ],
+  "observations_sha256": {
+    "scenes": "85742dc7624c021e7e0547e82d989d19fe040f60ef808d9a2fee5451a2d4e57f"
+  },
+  "panel": "diagnostic",
+  "starts": 20,
+  "workers": [
+    1
+  ]
+}

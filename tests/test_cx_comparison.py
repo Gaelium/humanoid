@@ -61,3 +61,19 @@ class TableTests(unittest.TestCase):
         self.assertEqual(pairs["B", "U"], (23, 0))
         self.assertEqual(pairs["U0", "U"], (21, 4))
         self.assertEqual(pairs["UT", "UV"], (4, 0))
+
+    def test_public_room_routes(self):
+        import csv
+        from cx.comparison import ROOT
+        data = [r for r in rows() if r["benchmark"]=="Public rooms" and r["group"]=="diagnostic all"]
+        self.assertEqual(len(data),12)
+        self.assertEqual({r["n"] for r in data},{4})
+        self.assertEqual({r["candidate_count"] for r in data if r["candidate"] in "BD"},{4})
+        with (ROOT/"cx/results/cxrooms02_diagnostic.csv").open() as f:
+            routes = list(csv.DictReader(f))
+        self.assertEqual(len(routes),20)
+        actual = {tag:sum(int(d["credit"]) for d in routes if d["configuration"]==tag) for tag in "ABCDJ"}
+        self.assertEqual(actual,dict(A=1,B=4,C=1,D=4,J=2))
+        drawer = {r["configuration"]:r for r in routes if r["task"]=="drawer"}
+        self.assertEqual([drawer[k]["arm"] for k in "CJ"],["b","a"])
+        self.assertNotEqual(drawer["C"]["path_sha256"],drawer["J"]["path_sha256"])

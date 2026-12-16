@@ -372,3 +372,26 @@ have no such wall. The source, procedure and controls are in
 [cxcase01](cx/CASE.md). Proceed to [the delayed execution check](cx/CASE02.md).
 Retain the complete original machines. Check other clearances and
 actual packaging before drawing hardware conclusions.
+
+### C motion agreement and a packaging rejection
+
+The read-only `fxhwctl-flatmixed-01` observations and Fable
+`9824e719022a6a34198d291a9e92998af14a4aaa` are the references.
+Follow [cxcase02](cx/CASE02.md) for both native commands. The
+[diagnostic](cx/results/cxcase02_diagnostic.json) reproduced the
+six selected C task outcomes, screens, paths, event times, body
+assets and all available peak forces. The moved J box recovered
+two requests without a pilot regression. Count this as evidence
+for Fable's site-specific housing diagnosis. The [compiled
+inertia analysis](cx/results/cxcase03_model.json) additionally
+shows a 38.17 mm centroid shift and lower principal inertias.
+Route choice and physical response can change.
+
+Reject the simplistic conclusion that one placement solves every
+case. On the same full development screens, checking the beam
+and belt as well as the yaw case exposed one residual J beam
+penetration. A nominal K mechanical alternative restored room
+for the pinions and servo proxies but [added three penetrations](cx/results/cxcase03_full.json).
+Defer hardware selection. Reproduce the original screens and run
+[the complete union check](cx/CHANNEL.md). No broader motion or
+unseen-room success follows from this selected static result.

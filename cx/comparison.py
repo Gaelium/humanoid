@@ -7,7 +7,7 @@ import json
 import numpy as np
 
 from .reference import ROOT
-from .stats import wilson
+from .stats import paired, wilson
 
 REPORT = ROOT / "CROSS_BRANCH_COMPARISON.md"
 CSV = REPORT.with_suffix(".csv")
@@ -149,6 +149,39 @@ def placement():
                              "J forward", stats, name, "discordant proportions")
 
 
+def room_motion():
+    """Count a scene exactly once per method. Public furniture and articles are development data."""
+    for split,n in (("diagnostic",4),):
+        name = "cxrooms02_"+split
+        payload = json.loads((ROOT/"cx/results"/(name+".json")).read_bytes())
+        observations = payload["observations"]
+        if (payload["panel"]!=split or payload["matched"]!=n or payload["completed"]!=n*5
+                or len(observations)!=n*5 or payload["human_interventions"]
+                or set(payload["methods"])!=set("ABCDJ")):
+            raise ValueError("Incomplete public motion replay")
+        methods = {tag:{} for tag in "ABCDJ"}
+        for r in observations:
+            votes = methods[r["method"]]
+            key = (r["task"],r["cell"],r["layout"],r["public_block"])
+            if key in votes:
+                raise ValueError("Duplicated public request")
+            ok = int(r["stage"]=="complete")
+            votes[key] = {"credit":ok,"no_touch":int(ok and not r["contact"])}
+        keys = sorted(methods["A"])
+        if len(keys)!=n or any(sorted(d)!=keys for d in methods.values()):
+            raise ValueError("Missing or mismatched public requests")
+        for contrast in ("AB","AC","BD","CD","CJ","AJ"):
+            left,right = contrast
+            for group,scores in payload["contrasts"][left+"->"+right].items():
+                selected = [k for k in keys if group=="all" or k[1]==group]
+                for metric,key in (("credit","paired"),("no_touch","no_touch")):
+                    stats = paired(*[[methods[tag][k][metric] for k in selected] for tag in contrast])
+                    if stats!=scores[key]:
+                        raise ValueError("Public credit disagrees with observed stages or interference")
+                    yield record("Public rooms","E",split+" "+group,metric,left,right,stats,name,
+                                 "discordant proportions")
+
+
 def rows():
     yield from archive_rows()
     yield from camera_pilot()
@@ -156,6 +189,7 @@ def rows():
     yield from recovery_runs()
     yield from optics()
     yield from placement()
+    yield from room_motion()
 
 
 def generate():

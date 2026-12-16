@@ -181,3 +181,15 @@ G7 placement,E,diagnostic gain,credit,higher,C flatmixed,J forward,2,2,2,0,0,34.
 G7 placement,E,diagnostic gain,no_touch,higher,C flatmixed,J forward,2,2,2,0,0,34.238,100.0,34.238,100.0,0.0,-88.82,88.82,discordant proportions,cxcase02_diagnostic,development
 G7 placement,E,diagnostic gain,ran,higher,C flatmixed,J forward,2,2,2,0,0,34.238,100.0,34.238,100.0,0.0,-88.82,88.82,discordant proportions,cxcase02_diagnostic,development
 G7 placement,E,diagnostic gain,touched,lower,C flatmixed,J forward,2,0,0,0,0,0.0,65.762,0.0,65.762,0.0,-88.82,88.82,discordant proportions,cxcase02_diagnostic,development
+Public rooms,E,diagnostic all,credit,higher,A,B,4,1,4,3,0,4.559,69.936,51.011,100.0,75.0,-51.34,99.686,discordant proportions,cxrooms02_diagnostic,development
+Public rooms,E,diagnostic all,no_touch,higher,A,B,4,1,4,3,0,4.559,69.936,51.011,100.0,75.0,-51.34,99.686,discordant proportions,cxrooms02_diagnostic,development
+Public rooms,E,diagnostic all,credit,higher,A,C,4,1,1,1,1,4.559,69.936,4.559,69.936,0.0,-84.463,84.463,discordant proportions,cxrooms02_diagnostic,development
+Public rooms,E,diagnostic all,no_touch,higher,A,C,4,1,1,1,1,4.559,69.936,4.559,69.936,0.0,-84.463,84.463,discordant proportions,cxrooms02_diagnostic,development
+Public rooms,E,diagnostic all,credit,higher,B,D,4,4,4,0,0,51.011,100.0,51.011,100.0,0.0,-66.563,66.563,discordant proportions,cxrooms02_diagnostic,development
+Public rooms,E,diagnostic all,no_touch,higher,B,D,4,4,4,0,0,51.011,100.0,51.011,100.0,0.0,-66.563,66.563,discordant proportions,cxrooms02_diagnostic,development
+Public rooms,E,diagnostic all,credit,higher,C,D,4,1,4,3,0,4.559,69.936,51.011,100.0,75.0,-51.34,99.686,discordant proportions,cxrooms02_diagnostic,development
+Public rooms,E,diagnostic all,no_touch,higher,C,D,4,1,4,3,0,4.559,69.936,51.011,100.0,75.0,-51.34,99.686,discordant proportions,cxrooms02_diagnostic,development
+Public rooms,E,diagnostic all,credit,higher,C,J,4,1,2,1,0,4.559,69.936,15.004,84.996,25.0,-66.249,84.777,discordant proportions,cxrooms02_diagnostic,development
+Public rooms,E,diagnostic all,no_touch,higher,C,J,4,1,2,1,0,4.559,69.936,15.004,84.996,25.0,-66.249,84.777,discordant proportions,cxrooms02_diagnostic,development
+Public rooms,E,diagnostic all,credit,higher,A,J,4,1,2,1,0,4.559,69.936,15.004,84.996,25.0,-66.249,84.777,discordant proportions,cxrooms02_diagnostic,development
+Public rooms,E,diagnostic all,no_touch,higher,A,J,4,1,2,1,0,4.559,69.936,15.004,84.996,25.0,-66.249,84.777,discordant proportions,cxrooms02_diagnostic,development
