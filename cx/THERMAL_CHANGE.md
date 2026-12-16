@@ -120,3 +120,49 @@ from a known device peak below 76 °C. The exact peak remains
 available in the latter case. Before recording the last two
 primary opportunities the reader was corrected to count both
 as below 76 °C. The earlier 85 °C test and times are unchanged.
+
+## Primary result · through 19:00 UTC on 16 December
+
+**The previous half-hour spike was absent at every covered
+opportunity following the shutdown.** The [closed result](results/cxthermal16_final.json)
+includes the missed 18:21 window. One direct process check at
+18:59 UTC again found zero Firefox processes. This is compatible
+with an effect of the operator's intervention. The physical
+core 20 [counter change](GPU.md#cxthermal17--interrupted-r8-continuation-16-december-2026-utc)
+still occurred elsewhere. Never remove a throttle check or
+explain away a shutdown based on these observations.
+
+| Chicago time, 16 December | Peaks in the ±2 s windows, °C | ≥85 / covered | Fully resting | Hot side controls |
+|---|---|---:|---:|---:|
+| 07:21 through 08:21, calibration | 92, 86, 86 | 3/3 | 0/3 | 0/6 |
+| 08:51 through 09:51, confirmation | 89, 92, 88 | 3/3 | 3/3 | 0/6 |
+| 10:21, retrospective | <76 | 0/1 | 1/1 | 0/1 |
+| 10:51 through 12:51, prospective | <76, 55, 79, missing, <76 | 0/4 | 4/4 | 0/8 |
+
+The post-change 12:21:58.142 opportunity was uncovered after
+the device shutdown. No imputation from a single cool reading
+or the failed idle probes. The last native hold started at
+18:51:50.514 UTC. Rest heartbeats at 18:51:55.563 and
+18:52:00.565 bracket the target interval with no ≥76 °C
+entry. The worker resumed at 18:52:04.488. The six earlier
+peaks had median 88.5 °C. The median of the five measured
+post-change windows is below 76 °C, with no exact estimate.
+
+### Outside the predictions
+
+| Supervisor | Before, events / seconds | After, events / seconds | Before per hour | After per hour |
+|---|---:|---:|---:|---:|
+| Native | 13 / 7,701.611 | 3 / 3,936.772 | 6.077 | 2.743 |
+| Device | 1 / 1,312.918 | 4 / 5,402.550 | 2.742 | 2.665 |
+| All | 14 / 9,014.529 | 7 / 9,339.322 | 5.591 | 2.698 |
+
+The aggregate rate fell 51.7%. The post-change sample includes
+much more device time. As a sensitivity calculation only,
+averaging the two within-supervisor rates with equal weights
+gives 4.409 vs 2.704 episodes/h, a 38.7% reduction. The
+earlier device exposure contains a single event. Simulation
+load, desktop activity, time of day and the extra holds also
+vary. These clustered observations cannot establish a causal
+percentage or independent household generalization. Preserve
+the 1:7 recovery and trial criteria, including all nonperiodic
+spikes, whether or not the clock pattern returns.

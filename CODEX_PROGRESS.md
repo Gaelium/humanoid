@@ -895,3 +895,13 @@ component studies.
   yet. Recheck `cxcloth.transfer_table guard panel full` after
   scoring all four motions. These are independent Codex
   geometries. Fable's drape discrepancy remains unresolved.
+
+- 16 December 2026, following `24c222c35e853715419ac2eb099f4386a8456d9e`.
+  [Environmental change](cx/THERMAL_CHANGE.md) at about
+  10:00 Chicago time. Fixed predictions changed from 6/6 hot
+  to 0/5 covered, one missing. Prospectively 0/4 vs 3/3
+  earlier independent confirmations. Outside those windows
+  5.591 → 2.698 episodes per covered hour, confounded by job
+  mix. No controller changes. Check the native and GPU exposures
+  separately with `cx.heat_change report BASENAME 6`. Review
+  three additional blocks independently. No change to guards.

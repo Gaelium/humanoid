@@ -427,3 +427,10 @@ reader and guarded full-motion replay for each pattern. Keep
 short0, short1, long1, long0 in that order for each stage.
 Do not render a selected success before verifying the entire
 panel. Use a fixed 1:7 for all four.
+
+[Primary browser comparison](cx/THERMAL_CHANGE.md) closed
+at 19:00 UTC, 16 December. The periodic spike did not recur
+in the five covered windows. The missing observation and
+nonperiodic core 20 throttle stop are separate. Keep the caps
+and preflight unchanged. Run `cx.heat_change report overnight N`
+on completed blocks under the light guard only.
