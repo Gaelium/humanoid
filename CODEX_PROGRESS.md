@@ -342,3 +342,13 @@ options before assuming identical implementations. Use
 `python -m cx.evaluate cxplan01` and [PLAN.md](cx/PLAN.md) to finish all
 14 pairs before selection. Registered [moving material](cxcloth/protocol08.md)
 and [four more plate trials](cxsense/plate_panel_protocol.md).
+
+## 2026-12-16 · mandatory GPU path and input freeze
+
+`63f79260c6049a597e1da9cb4d3248265ddfd0df` records the owner GPU
+amendment and [cxrefresh01](cxsense/refresh_protocol.md). Capture
+forty camera inputs and eight paired second frames for each, preserving
+the original CPU ray casting. Compare independent GPU operations against
+identical packed measurements. Reproduce with the registered
+`cxsense.refresh` commands. Neither a depth decision nor a CUDA allocation
+counts as task execution. Test drift and changes after the last frame.

@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# Run only registered, supervised workloads with the installed device stack.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+test "$(pwd -P)" = "$(git rev-parse --show-toplevel)"
+test "$#" -eq 1
+case "$1" in
+    probe|ordered|parallel|depth-smoke|depth|depth-resume) allowance=.8 ;;
+    *) echo "Unknown GPU workload" >&2; exit 2 ;;
+esac
+source scripts/gpu-env.sh
+export PYOPENGL_PLATFORM=egl PYTHONDONTWRITEBYTECODE=1
+export __EGL_VENDOR_LIBRARY_FILENAMES=/usr/share/glvnd/egl_vendor.d/10_nvidia.json
+nvidia-smi --query-gpu=name,driver_version,temperature.gpu,memory.total,memory.free,utilization.gpu --format=csv
+nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv
+mkdir -p .local/cx01/jobs
+log=.local/cx01/jobs/gpu-$1-$(date -u +%Y%m%dT%H%M%S)-$$.log
+python -m robot.storage --gb "$allowance" taskset -c 24,28 "$GPU_PYTHON" -B -s -m cx.device "$1" 2>&1 | tee "$log"
