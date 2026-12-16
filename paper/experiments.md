@@ -10555,3 +10555,13 @@ measured load screen and all raw events. The first observed pair
 may precede or differ from the sustained contact. Match all recorded
 repeat inputs, physics, actions and traces separately from evaluation.
 These requests now form a public regression set.
+
+## Phase 2 · 16 December 2026 UTC
+
+The G7 regression rows are now development data. Preserve the original
+checkpoint and report every change relative to both lines. The specialist
+[cxcloth01 protocol](../cxcloth/protocol.md) registers the first numerical
+check. Use the public measured fabric table and frozen fxcloth02 data,
+separating local geometry remeasurement from a new solve. The paired
+cylinder energy test isolates the proposed change in directional rigidity.
+This batch has no robot motion or household task credit.
