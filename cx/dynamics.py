@@ -62,10 +62,10 @@ def original(job, name, variant):
 
 def g7_trial(job, batch):
     from fable import g7
-    variant = "flatmixed" if job.variant in ("C", "D") else None
+    variant = {"C":"flatmixed", "D":"flatmixed", "J":"cxforward"}.get(job.variant)
     diag = preflight(job.case, variant)
     name = batch+"-"+job.variant
-    if job.variant in ("A", "C"):
+    if job.variant in ("A", "C", "J"):
         rows = original(job, name, variant)
     elif job.variant in ("B", "D"):
         opts = {"variant": variant} if variant else {}
@@ -100,6 +100,12 @@ def recovery_trial(job, batch):
 
 
 def trial(job, batch):
+    if batch == "cxcase02":
+        from .forward import installed
+        if job.variant not in ("C", "J") or job.modes != ("E",):
+            raise ValueError("Unregistered placement or mode")
+        with installed():
+            return g7_trial(job, batch)
     if batch == "cxplan01":
         from .plan_bench import plan_trial
         return plan_trial(job)

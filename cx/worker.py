@@ -15,7 +15,7 @@ from uuid import uuid4
 
 from .dynamics import trial
 from .frozen import activate
-from .panel import jobs
+from .studies import jobs
 from .reference import ROOT, sha
 
 TARGET = ROOT.parent

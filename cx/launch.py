@@ -10,7 +10,7 @@ import subprocess
 import sys
 import tarfile
 
-from .panel import STUDIES
+from .studies import STUDIES
 from .reference import ROOT, CHECKPOINT, FABLE, git, verify_history
 
 COMMANDS = ("cxsense/__init__.py", "cxsense/loads.py", "cxsense/tape.py")

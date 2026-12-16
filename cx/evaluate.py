@@ -14,7 +14,7 @@ from .archive import (KINDS, baseline, bit, classify, comparison, historical, ke
                       recovery_key, recovery_score, recovery_table, require, timing, unique)
 from .frozen import activate
 from .launch import export
-from .panel import STUDIES, jobs
+from .studies import STUDIES, jobs
 from .reference import (CHECKPOINT, FABLE, G7, HARDWARE, RECOVERY, ROOT, committed, saved, sha)
 from .stats import paired
 from .worker import compact
@@ -40,8 +40,8 @@ def audit_job(job, record, batch, subset):
                     r["source"] == "stale" and r["decisions"] == recovery_score(r),
                     "Recovery policy or decisions changed")
             continue
-        hardware = "flatmixed" if job.variant in ("C", "D") else None
-        source = "codex-checkpoint-01" if job.variant in ("A", "C") else subset[:12]
+        hardware = {"C":"flatmixed", "D":"flatmixed", "J":"cxforward"}.get(job.variant)
+        source = "codex-checkpoint-01" if job.variant in ("A", "C", "J") else subset[:12]
         require(r["configuration"] == job.variant and r["batch"] == batch+"-"+job.variant
                 and r["source"] == source and r["variant"] == hardware and
                 r["block"] == job.case["block"], "Controller or hardware mismatch")
@@ -287,6 +287,8 @@ def analyze(batch, folder, local=None, full=False):
     hashes = {}
     if batch == "cxplan01":
         from .plan_bench import compare as runner
+    elif batch == "cxcase02":
+        from .forward import compare as runner
     else:
         runner = recovery if batch == "cxrecover01" else g7
     data = runner(groups, local, hashes, result["panel"]=="diagnostic" or batch=="cxcontrol01")
