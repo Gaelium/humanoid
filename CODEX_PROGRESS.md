@@ -853,3 +853,14 @@ component studies.
   signed clearance and the no-new-contact rule independently.
   The first long R8 run returned to 1:7 then stopped on a
   counter change. Keep the conservative cap for recovery.
+
+- 16 December 2026, following `43a9433e97796e87ec350b01ad38f5efbe693f8c`.
+  [Servo order audit](hardware/cx_cost/servo_check.md) keeps fourteen
+  Fable units and the existing freight budget. The historical
+  original tier could save $81.19 expected or $34.41 economical
+  after tax on the inboard dry design. Independent timing checks
+  found a modeled 1 ms read-age increase can exceed three of six
+  stress slots. Keep the $4,859.92 working reference. Verify the
+  tier, landed charges and sample freshness. No change in expected
+  price or capability. Recompute with the guarded
+  `hardware.cx_cost.servo_check` reader. Both focused tests passed.

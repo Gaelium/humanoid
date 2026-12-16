@@ -469,3 +469,15 @@ The Codex alternative addresses secondary overload after a contact
 on the other two plans. It still misses both tasks. Keep the
 side-aware baseline and investigate how to clear contact before
 considering a motion restart. This is distinct from fxrecover07/08.
+
+## Fable servo estimate · c01
+
+Fable `9824e719022a6a34198d291a9e92998af14a4aaa` uses $26 per
+unit for fourteen servos. The checkpoint's historical volume
+tier would be $75.18 less for the order before tax. A mixed
+order with two original jaw motors would save $43.32 in goods.
+[Prices, technical limitations and reproduction](hardware/cx_cost/servo_check.md)
+support retaining the Fable allowance provisionally. The direct
+volume listing, delivered total, reporting age and motor delay
+remain open. Check the original SKU as one shipment before
+substituting C047. No order, new reserve or capability claim.

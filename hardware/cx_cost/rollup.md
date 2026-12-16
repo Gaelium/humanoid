@@ -87,3 +87,13 @@ python -m hardware.cx_cost.rollup --csv
 python -m hardware.cx_cost.reassess --items
 python -m hardware.cx_cost.reassess --bridge
 ```
+
+### Check before substituting wrist hardware
+
+The [fourteen-servo comparison](servo_check.md) prices both c01
+lines as one order, retaining existing freight. A historical
+quantity tier for the original part gives $4,983.45 economical
+and $5,175.28 expected for the conditional inboard **dry** design.
+Availability, incremental landed charges and independent control
+timing are unresolved. Keep all three installed price estimates,
+the provisional Fable baseline and the unpriced items unchanged.

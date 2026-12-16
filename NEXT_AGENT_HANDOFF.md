@@ -396,3 +396,11 @@ Use 1:7 for reviewed recovery. First use the low-load
 worker. Eight cases, append only. No credit for failed tasks.
 Recheck the counters, peer locks, temperature and headroom
 before device work.
+
+[Price audit](hardware/cx_cost/servo_check.md) separates a
+historical quantity tier from availability. The original
+fourteen-piece order merits a landed quote before substituting
+motors. The conditional economical result of $4,983.45 leaves
+$16.54 below the strict target after rounding. Expected cost
+remains above target and the sensor age assumption needs checking.
+No purchase or hardware operation.

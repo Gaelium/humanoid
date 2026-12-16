@@ -441,3 +441,13 @@ the task. The unmodified side-aware S controls were 2/2 again.
 include the late trigger's remaining support fault and all
 wrist regressions. These selected cases are insufficient to
 estimate a new recovery rate. No increase in household credit.
+
+## Cost sensitivity · 16 December 2026 UTC
+
+An [order-level comparison](hardware/cx_cost/servo_check.md)
+retained the original fourteen servos, Fable quantities and
+the existing transport budget. With the historical bulk tier
+the conditional inboard estimate decreases $34.41 economical
+and $81.19 expected. Installed cost, hardware capability and
+the common cost row are unchanged pending delivered pricing
+and qualification. No second freight or reserve allowance.

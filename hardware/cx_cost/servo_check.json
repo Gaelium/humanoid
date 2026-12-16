@@ -1,0 +1,206 @@
+{
+  "as_of": "2026-12-16",
+  "checkout_freight_delta": null,
+  "inboard_conditional": {
+    "economical": {
+      "existing_motor_freight": "52",
+      "options": {
+        "all_c047": {
+          "delta": "-13.69",
+          "dry_before_extra_checkout_charges": "5004.17",
+          "strict_extra_headroom": "-4.18",
+          "subtotal": "308"
+        },
+        "fable_allowance": {
+          "delta": "46.79",
+          "dry_before_extra_checkout_charges": "5064.65",
+          "strict_extra_headroom": "-64.66",
+          "subtotal": "364.0"
+        },
+        "mixed": {
+          "delta": "0.00",
+          "dry_before_extra_checkout_charges": "5017.86",
+          "strict_extra_headroom": "-17.87",
+          "subtotal": "320.68"
+        },
+        "original_bulk": {
+          "delta": "-34.41",
+          "dry_before_extra_checkout_charges": "4983.45",
+          "strict_extra_headroom": "16.54",
+          "subtotal": "288.82"
+        }
+      },
+      "reference": "5017.86",
+      "removed_goods": "320.68"
+    },
+    "economical_owner_finish": {
+      "existing_motor_freight": "52",
+      "options": {
+        "all_c047": {
+          "delta": "-13.69",
+          "dry_before_extra_checkout_charges": "4911.29",
+          "strict_extra_headroom": "88.70",
+          "subtotal": "308"
+        },
+        "fable_allowance": {
+          "delta": "46.79",
+          "dry_before_extra_checkout_charges": "4971.77",
+          "strict_extra_headroom": "28.22",
+          "subtotal": "364.0"
+        },
+        "mixed": {
+          "delta": "0.00",
+          "dry_before_extra_checkout_charges": "4924.98",
+          "strict_extra_headroom": "75.01",
+          "subtotal": "320.68"
+        },
+        "original_bulk": {
+          "delta": "-34.41",
+          "dry_before_extra_checkout_charges": "4890.57",
+          "strict_extra_headroom": "109.42",
+          "subtotal": "288.82"
+        }
+      },
+      "reference": "4924.98",
+      "removed_goods": "320.68"
+    },
+    "expected": {
+      "existing_motor_freight": "52",
+      "options": {
+        "all_c047": {
+          "delta": "-60.48",
+          "dry_before_extra_checkout_charges": "5195.99",
+          "strict_extra_headroom": "-196.00",
+          "subtotal": "308"
+        },
+        "fable_allowance": {
+          "delta": "0.00",
+          "dry_before_extra_checkout_charges": "5256.47",
+          "strict_extra_headroom": "-256.48",
+          "subtotal": "364.0"
+        },
+        "mixed": {
+          "delta": "-46.78",
+          "dry_before_extra_checkout_charges": "5209.69",
+          "strict_extra_headroom": "-209.70",
+          "subtotal": "320.68"
+        },
+        "original_bulk": {
+          "delta": "-81.19",
+          "dry_before_extra_checkout_charges": "5175.28",
+          "strict_extra_headroom": "-175.29",
+          "subtotal": "288.82"
+        }
+      },
+      "reference": "5256.47",
+      "removed_goods": "364.0"
+    },
+    "expected_owner_finish": {
+      "existing_motor_freight": "52",
+      "options": {
+        "all_c047": {
+          "delta": "-60.48",
+          "dry_before_extra_checkout_charges": "5103.11",
+          "strict_extra_headroom": "-103.12",
+          "subtotal": "308"
+        },
+        "fable_allowance": {
+          "delta": "0.00",
+          "dry_before_extra_checkout_charges": "5163.59",
+          "strict_extra_headroom": "-163.60",
+          "subtotal": "364.0"
+        },
+        "mixed": {
+          "delta": "-46.78",
+          "dry_before_extra_checkout_charges": "5116.81",
+          "strict_extra_headroom": "-116.82",
+          "subtotal": "320.68"
+        },
+        "original_bulk": {
+          "delta": "-81.19",
+          "dry_before_extra_checkout_charges": "5082.40",
+          "strict_extra_headroom": "-82.41",
+          "subtotal": "288.82"
+        }
+      },
+      "reference": "5163.59",
+      "removed_goods": "364.0"
+    }
+  },
+  "revised_expected_cost": null,
+  "serial": {
+    "arc_mm_per_100mm_at_full_play": {
+      "pitch": 0.3967,
+      "roll": 0.6743,
+      "yaw": 0.714
+    },
+    "assumptions": [
+      {
+        "duty_assumption_us": 0,
+        "jaw_us": [
+          750,
+          500
+        ],
+        "later_than_stress": 0,
+        "sensor_assumption_us": 0,
+        "wrist_us": [
+          2000,
+          1750,
+          1500,
+          1250,
+          1000,
+          750
+        ]
+      },
+      {
+        "duty_assumption_us": 0,
+        "jaw_us": [
+          1750,
+          1500
+        ],
+        "later_than_stress": 3,
+        "sensor_assumption_us": 1000,
+        "wrist_us": [
+          3000,
+          2750,
+          2500,
+          2250,
+          2000,
+          1750
+        ]
+      },
+      {
+        "duty_assumption_us": 1000,
+        "jaw_us": [
+          2750,
+          2500
+        ],
+        "later_than_stress": 6,
+        "sensor_assumption_us": 1000,
+        "wrist_us": [
+          4000,
+          3750,
+          3500,
+          3250,
+          3000,
+          2750
+        ]
+      }
+    ],
+    "jaw_read_slack_us": 90,
+    "jaw_write_slack_us": 110,
+    "motor_counts_at_half_degree": 5.689,
+    "stress_wrist_us": [
+      3500,
+      3000,
+      2500,
+      2000,
+      1500,
+      1000
+    ],
+    "wrist_read_slack_us": 70,
+    "wrist_write_slack_us": 240
+  },
+  "uncovered_servo_duty": null,
+  "verified_installation": false
+}
