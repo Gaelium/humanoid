@@ -125,3 +125,27 @@ G7 targeted,E,eight selected,credit,higher,C,D,8,5,8,3,0,30.574,86.316,67.559,10
 G7 targeted,M,eight selected,credit,higher,C,D,8,5,8,3,0,30.574,86.316,67.559,100.0,37.5,-35.578,79.148,discordant proportions,cxg701_diagnostic,development
 G7 targeted,E,eight selected,credit,higher,historical,B,8,7,7,0,0,52.911,97.758,52.911,97.758,0.0,-42.175,42.175,discordant proportions,cxg701_diagnostic,development
 G7 targeted,M,eight selected,credit,higher,historical,B,8,8,8,0,0,67.559,100.0,67.559,100.0,0.0,-42.175,42.175,discordant proportions,cxg701_diagnostic,development
+recovery targeted,A,selected disturbed,completed,higher,pinned retry,pinned watch,16,7,11,4,0,23.099,66.821,44.404,85.835,25.0,-18.048,55.857,discordant proportions,cxrecover01_diagnostic,development
+recovery targeted,A,selected disturbed,delivered,higher,pinned retry,pinned watch,16,7,10,3,0,23.099,66.821,38.641,81.519,18.75,-20.841,49.218,discordant proportions,cxrecover01_diagnostic,development
+recovery targeted,A,selected disturbed,placed,higher,pinned retry,pinned watch,16,7,11,4,0,23.099,66.821,44.404,85.835,25.0,-18.048,55.857,discordant proportions,cxrecover01_diagnostic,development
+recovery targeted,A,selected disturbed,right,higher,pinned retry,pinned watch,16,11,15,4,0,44.404,85.835,71.671,98.888,25.0,-18.048,55.857,discordant proportions,cxrecover01_diagnostic,development
+recovery targeted,A,selected disturbed,silent,lower,pinned retry,pinned watch,16,5,0,5,0,14.165,55.596,0.0,19.361,31.25,-14.686,62.004,discordant proportions,cxrecover01_diagnostic,development
+recovery targeted,A,selected disturbed,strict,higher,pinned retry,pinned watch,16,7,8,1,0,23.099,66.821,28.0,72.0,6.25,-23.879,33.79,discordant proportions,cxrecover01_diagnostic,development
+recovery targeted,A,selected kept,completed,higher,pinned retry,pinned watch,12,7,11,4,0,31.951,80.674,64.612,98.513,33.333,-22.499,68.708,discordant proportions,cxrecover01_diagnostic,development
+recovery targeted,A,selected kept,delivered,higher,pinned retry,pinned watch,12,7,10,3,0,31.951,80.674,55.197,95.303,25.0,-26.361,61.07,discordant proportions,cxrecover01_diagnostic,development
+recovery targeted,A,selected kept,placed,higher,pinned retry,pinned watch,12,7,11,4,0,31.951,80.674,64.612,98.513,33.333,-22.499,68.708,discordant proportions,cxrecover01_diagnostic,development
+recovery targeted,A,selected kept,right,higher,pinned retry,pinned watch,12,7,11,4,0,31.951,80.674,64.612,98.513,33.333,-22.499,68.708,discordant proportions,cxrecover01_diagnostic,development
+recovery targeted,A,selected kept,silent,lower,pinned retry,pinned watch,12,5,0,5,0,19.326,68.049,0.0,24.249,41.667,-17.784,75.574,discordant proportions,cxrecover01_diagnostic,development
+recovery targeted,A,selected kept,strict,higher,pinned retry,pinned watch,12,7,8,1,0,31.951,80.674,39.062,86.188,8.333,-30.487,42.679,discordant proportions,cxrecover01_diagnostic,development
+recovery targeted,A,selected removed,completed,higher,pinned retry,pinned watch,4,0,0,0,0,0.0,48.989,0.0,48.989,0.0,-66.563,66.563,discordant proportions,cxrecover01_diagnostic,development
+recovery targeted,A,selected removed,delivered,higher,pinned retry,pinned watch,4,0,0,0,0,0.0,48.989,0.0,48.989,0.0,-66.563,66.563,discordant proportions,cxrecover01_diagnostic,development
+recovery targeted,A,selected removed,placed,higher,pinned retry,pinned watch,4,0,0,0,0,0.0,48.989,0.0,48.989,0.0,-66.563,66.563,discordant proportions,cxrecover01_diagnostic,development
+recovery targeted,A,selected removed,right,higher,pinned retry,pinned watch,4,4,4,0,0,51.011,100.0,51.011,100.0,0.0,-66.563,66.563,discordant proportions,cxrecover01_diagnostic,development
+recovery targeted,A,selected removed,silent,lower,pinned retry,pinned watch,4,0,0,0,0,0.0,48.989,0.0,48.989,0.0,-66.563,66.563,discordant proportions,cxrecover01_diagnostic,development
+recovery targeted,A,selected removed,strict,higher,pinned retry,pinned watch,4,0,0,0,0,0.0,48.989,0.0,48.989,0.0,-66.563,66.563,discordant proportions,cxrecover01_diagnostic,development
+recovery targeted,A,selected undisturbed,completed,higher,pinned retry,pinned watch,4,4,4,0,0,51.011,100.0,51.011,100.0,0.0,-66.563,66.563,discordant proportions,cxrecover01_diagnostic,development
+recovery targeted,A,selected undisturbed,delivered,higher,pinned retry,pinned watch,4,4,4,0,0,51.011,100.0,51.011,100.0,0.0,-66.563,66.563,discordant proportions,cxrecover01_diagnostic,development
+recovery targeted,A,selected undisturbed,placed,higher,pinned retry,pinned watch,4,4,4,0,0,51.011,100.0,51.011,100.0,0.0,-66.563,66.563,discordant proportions,cxrecover01_diagnostic,development
+recovery targeted,A,selected undisturbed,right,higher,pinned retry,pinned watch,4,4,4,0,0,51.011,100.0,51.011,100.0,0.0,-66.563,66.563,discordant proportions,cxrecover01_diagnostic,development
+recovery targeted,A,selected undisturbed,silent,lower,pinned retry,pinned watch,4,0,0,0,0,0.0,48.989,0.0,48.989,0.0,-66.563,66.563,discordant proportions,cxrecover01_diagnostic,development
+recovery targeted,A,selected undisturbed,strict,higher,pinned retry,pinned watch,4,4,4,0,0,51.011,100.0,51.011,100.0,0.0,-66.563,66.563,discordant proportions,cxrecover01_diagnostic,development

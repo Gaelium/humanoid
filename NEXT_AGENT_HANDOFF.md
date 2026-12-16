@@ -64,3 +64,11 @@ across core clusters on this laptop.
 decisions. The H alternative recovered one mug and lost a plate to
 10.684 N excess support load during closure. No general substitution.
 The identical-path caveat affects any caching or replay strategy.
+
+Start with the [recovery subset](cx/diagnostic.md#four-admitted-recovery-requests)
+and the [mug protocol](cxsense/mug_protocol.md). Keep the native grip
+as a control. The [unchanged drive package](hardware/cx_cost/hand-fit.md)
+cannot fit the proposed narrow palm at current servo positions.
+[Pressure integration](cxcloth/results04.md) improves a static reference.
+[Static drape](cxcloth/results03.md) misses physical targets. Verify
+moving contact and measured geometry before choosing the hand.

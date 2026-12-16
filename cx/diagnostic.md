@@ -85,3 +85,43 @@ python -m cx.evaluate cxcontrol01 --observations "$DEVELOPMENT_RUNS"
 python -m cx.evaluate cxg701 --observations "$DEVELOPMENT_RUNS"
 python -m unittest tests.test_cx_evaluate tests.test_cx_comparison
 ```
+
+## Four admitted recovery requests
+
+The [recovery summary](results/cxrecover01_diagnostic.json) comes
+from `480932442cfe99ade92f6fa56311e5fc28017c57` with the unchanged
+controller archive. All 40 sessions have a single start and one terminal
+record. All initial states, assets, image sequences, plan hashes,
+attempts, end hashes, event lists and decisions agree with fxrecover07
+and fxrecover08. Execution times in the simulator agree. The policies
+start from the same stale observation. No intervention, copy or
+force-triggered recovery was used.
+
+| Criterion | Retry | Watch | Gained | Lost |
+|---|---:|---:|---:|---:|
+| Correct decision with disturbance | 11/16 | 15/16 | 4 | 0 |
+| Silent failure with disturbance, lower is better | 5/16 | 0/16 | 5 | 0 |
+| Placement with article present after disturbance | 7/12 | 11/12 | 4 | 0 |
+| Delivered with article present after disturbance | 7/12 | 10/12 | 3 | 0 |
+| Adapted strict with disturbance | 7/16 | 8/16 | 1 | 0 |
+| Declared removal | 4/4 | 4/4 | 0 | 0 |
+| Strict with no change | 4/4 | 4/4 | 0 | 0 |
+
+The monitor added eight replans, all within its two-second modeled
+hold. Retry added none. Each policy exceeded the optimistic two-second
+initial wait once, in a removal. Median simulated session duration rose
+from 18.81 to 21.90 s over disturbances. The maximum rose from 22.65 to
+70.78 s. The total CPU requirement over all 20 sessions per policy was
+0.128 and 0.172 core-hours respectively. The peak process RSS was
+557,112 KiB. We used four workers before a cooling pause between jobs
+and three thereafter. These are observation costs on a shared laptop.
+
+The simultaneous discordance interval for correct decisions spans
+−18.0 to +55.9 points if requests are independent. There is only one
+root identity per task and four correlated disturbances per identity.
+Use these figures to check reproducibility. Reserve the full comparison
+for the original 28 admitted cases and keep this subset nested in it.
+
+```sh
+python -m cx.evaluate cxrecover01 --observations "$DEVELOPMENT_RUNS"
+```

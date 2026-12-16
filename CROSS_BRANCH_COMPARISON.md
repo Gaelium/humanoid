@@ -141,3 +141,12 @@ failure prevents deployment of the estimated geometry as a general
 replacement. An exploratory Fable configuration scored 8/9 according to
 archived observations. The pilot uses five mugs. Keep the nine requests
 separate from the 75-request historical evidence.
+
+## Independent recovery diagnostic
+
+The [paired sessions](cx/diagnostic.md#four-admitted-recovery-requests)
+match the archive in 40/40 terminal states. Watch vs retry gives 15 vs
+11 correct outcomes, zero vs five silent failures and eight vs seven
+strict credits in 16 disturbed pairs. This is a subset of the Fable
+comparison. The CSV lists these observations separately from the archive.
+There is no Phase 2 controller gain in this repeat.

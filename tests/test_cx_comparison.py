@@ -34,3 +34,13 @@ class TableTests(unittest.TestCase):
                   and r["control"]=="B S" and r["candidate"]=="Codex H"]
         self.assertEqual((point["n"],point["gains"],point["losses"]),(9,1,1))
         self.assertEqual(point["gain_pp"],0.)
+
+    def test_targeted_recovery(self):
+        observed = [r for r in rows() if r["benchmark"] == "recovery targeted"]
+        index = {(r["group"],r["metric"]):(r["gains"],r["losses"],r["n"]) for r in observed}
+        self.assertEqual(len(index),24)
+        self.assertEqual(index["selected disturbed","silent"], (5,0,16))
+        self.assertEqual(index["selected disturbed","right"], (4,0,16))
+        self.assertEqual(index["selected kept","strict"], (1,0,12))
+        self.assertEqual(index["selected removed","right"], (0,0,4))
+        self.assertEqual(index["selected undisturbed","placed"], (0,0,4))

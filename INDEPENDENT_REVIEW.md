@@ -210,3 +210,14 @@ of the alternative A paths have identical hashes, but only one has
 an identical terminal state. Require actuator commands and controller
 inputs as well as trajectories before reusing a deterministic control.
 Retain S. H ties its score with an added 10 N gate failure.
+
+## Independent monitored recovery dynamics
+
+The first [40 fresh recovery sessions](cx/diagnostic.md#four-admitted-recovery-requests)
+from the single committed pin reproduce the recorded fxrecover07/08
+observations for every selected request, including every final hash.
+Under disturbance, watch gains four correct outcomes, removes five
+silent failures and adds one adapted strict credit. One present item
+still fails to reach a correct outcome. Retain the monitor for a
+larger test with actual synchronized waiting. It increases simulated
+task time and has no demonstrated performance on the refused scenes.

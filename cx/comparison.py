@@ -78,10 +78,22 @@ def camera_pilot():
                          "cxview02", "task bootstrap")
 
 
+def recovery_runs():
+    name = "cxrecover01_diagnostic"
+    run = json.loads((ROOT/"cx/results"/(name+".json")).read_text())
+    if run["matched"] != 20 or run["panel"] != "diagnostic" or run["completed"] != 40:
+        raise ValueError("Incomplete recovery diagnostic")
+    for key, r in run["contrasts"].items():
+        stratum, metric = key.split("/")
+        yield record("recovery targeted", "A", "selected "+stratum, metric,
+                     "pinned retry", "pinned watch", r, name, "discordant proportions")
+
+
 def rows():
     yield from archive_rows()
     yield from camera_pilot()
     yield from diagnostics()
+    yield from recovery_runs()
 
 
 def generate():

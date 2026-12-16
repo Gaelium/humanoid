@@ -1,0 +1,968 @@
+{
+  "checkpoint": "0db3004dc9689f8f8f0aa4af2199df5ce8d044ee",
+  "completed": 40,
+  "completed_sha256": "f1df549b771a19e7d315076d0dfc3b42f3f7071f4986b8c5880f736da5295027",
+  "contrasts": {
+    "disturbed/completed": {
+      "delta": 0.25,
+      "delta95": [
+        -0.180479645765437,
+        0.5585735313283158
+      ],
+      "gains": 4,
+      "losses": 0,
+      "n": 16,
+      "new": 11,
+      "new95": [
+        0.4440435583474068,
+        0.8583535614521796
+      ],
+      "old": 7,
+      "old95": [
+        0.23098652405492356,
+        0.6682144360118809
+      ]
+    },
+    "disturbed/delivered": {
+      "delta": 0.1875,
+      "delta95": [
+        -0.20841092005569878,
+        0.4921791157404672
+      ],
+      "gains": 3,
+      "losses": 0,
+      "n": 16,
+      "new": 10,
+      "new95": [
+        0.38641040545502725,
+        0.8151876744113636
+      ],
+      "old": 7,
+      "old95": [
+        0.23098652405492356,
+        0.6682144360118809
+      ]
+    },
+    "disturbed/placed": {
+      "delta": 0.25,
+      "delta95": [
+        -0.180479645765437,
+        0.5585735313283158
+      ],
+      "gains": 4,
+      "losses": 0,
+      "n": 16,
+      "new": 11,
+      "new95": [
+        0.4440435583474068,
+        0.8583535614521796
+      ],
+      "old": 7,
+      "old95": [
+        0.23098652405492356,
+        0.6682144360118809
+      ]
+    },
+    "disturbed/right": {
+      "delta": 0.25,
+      "delta95": [
+        -0.180479645765437,
+        0.5585735313283158
+      ],
+      "gains": 4,
+      "losses": 0,
+      "n": 16,
+      "new": 15,
+      "new95": [
+        0.7167126242970107,
+        0.9888806552353575
+      ],
+      "old": 11,
+      "old95": [
+        0.4440435583474068,
+        0.8583535614521796
+      ]
+    },
+    "disturbed/silent": {
+      "delta": -0.3125,
+      "delta95": [
+        -0.6200368993810885,
+        0.14685935149794188
+      ],
+      "gains": 0,
+      "losses": 5,
+      "n": 16,
+      "new": 0,
+      "new95": [
+        0.0,
+        0.19360768053443644
+      ],
+      "old": 5,
+      "old95": [
+        0.14164643854782039,
+        0.5559564416525933
+      ]
+    },
+    "disturbed/strict": {
+      "delta": 0.0625,
+      "delta95": [
+        -0.23878827821213472,
+        0.3379028704916095
+      ],
+      "gains": 1,
+      "losses": 0,
+      "n": 16,
+      "new": 8,
+      "new95": [
+        0.27999563610326017,
+        0.7200043638967398
+      ],
+      "old": 7,
+      "old95": [
+        0.23098652405492356,
+        0.6682144360118809
+      ]
+    },
+    "kept/completed": {
+      "delta": 0.3333333333333333,
+      "delta95": [
+        -0.22499461665592102,
+        0.68707553317234
+      ],
+      "gains": 4,
+      "losses": 0,
+      "n": 12,
+      "new": 11,
+      "new95": [
+        0.6461200888588831,
+        0.9851349055950829
+      ],
+      "old": 7,
+      "old95": [
+        0.3195113125495498,
+        0.8067396863412434
+      ]
+    },
+    "kept/delivered": {
+      "delta": 0.25,
+      "delta95": [
+        -0.26360834469519245,
+        0.6106979409713106
+      ],
+      "gains": 3,
+      "losses": 0,
+      "n": 12,
+      "new": 10,
+      "new95": [
+        0.5519691377470267,
+        0.953034857816146
+      ],
+      "old": 7,
+      "old95": [
+        0.3195113125495498,
+        0.8067396863412434
+      ]
+    },
+    "kept/placed": {
+      "delta": 0.3333333333333333,
+      "delta95": [
+        -0.22499461665592102,
+        0.68707553317234
+      ],
+      "gains": 4,
+      "losses": 0,
+      "n": 12,
+      "new": 11,
+      "new95": [
+        0.6461200888588831,
+        0.9851349055950829
+      ],
+      "old": 7,
+      "old95": [
+        0.3195113125495498,
+        0.8067396863412434
+      ]
+    },
+    "kept/right": {
+      "delta": 0.3333333333333333,
+      "delta95": [
+        -0.22499461665592102,
+        0.68707553317234
+      ],
+      "gains": 4,
+      "losses": 0,
+      "n": 12,
+      "new": 11,
+      "new95": [
+        0.6461200888588831,
+        0.9851349055950829
+      ],
+      "old": 7,
+      "old95": [
+        0.3195113125495498,
+        0.8067396863412434
+      ]
+    },
+    "kept/silent": {
+      "delta": -0.4166666666666667,
+      "delta95": [
+        -0.7557360830483882,
+        0.17783718511957633
+      ],
+      "gains": 0,
+      "losses": 5,
+      "n": 12,
+      "new": 0,
+      "new95": [
+        0.0,
+        0.2424940066552408
+      ],
+      "old": 5,
+      "old95": [
+        0.19326031365875662,
+        0.6804886874504502
+      ]
+    },
+    "kept/strict": {
+      "delta": 0.08333333333333333,
+      "delta95": [
+        -0.3048728968252311,
+        0.4267915230969296
+      ],
+      "gains": 1,
+      "losses": 0,
+      "n": 12,
+      "new": 8,
+      "new95": [
+        0.39062208887279953,
+        0.8618799089087867
+      ],
+      "old": 7,
+      "old95": [
+        0.3195113125495498,
+        0.8067396863412434
+      ]
+    },
+    "removed/completed": {
+      "delta": 0.0,
+      "delta95": [
+        -0.6656298475117892,
+        0.6656298475117892
+      ],
+      "gains": 0,
+      "losses": 0,
+      "n": 4,
+      "new": 0,
+      "new95": [
+        0.0,
+        0.4898908364545972
+      ],
+      "old": 0,
+      "old95": [
+        0.0,
+        0.4898908364545972
+      ]
+    },
+    "removed/delivered": {
+      "delta": 0.0,
+      "delta95": [
+        -0.6656298475117892,
+        0.6656298475117892
+      ],
+      "gains": 0,
+      "losses": 0,
+      "n": 4,
+      "new": 0,
+      "new95": [
+        0.0,
+        0.4898908364545972
+      ],
+      "old": 0,
+      "old95": [
+        0.0,
+        0.4898908364545972
+      ]
+    },
+    "removed/placed": {
+      "delta": 0.0,
+      "delta95": [
+        -0.6656298475117892,
+        0.6656298475117892
+      ],
+      "gains": 0,
+      "losses": 0,
+      "n": 4,
+      "new": 0,
+      "new95": [
+        0.0,
+        0.4898908364545972
+      ],
+      "old": 0,
+      "old95": [
+        0.0,
+        0.4898908364545972
+      ]
+    },
+    "removed/right": {
+      "delta": 0.0,
+      "delta95": [
+        -0.6656298475117892,
+        0.6656298475117892
+      ],
+      "gains": 0,
+      "losses": 0,
+      "n": 4,
+      "new": 4,
+      "new95": [
+        0.5101091635454028,
+        1.0
+      ],
+      "old": 4,
+      "old95": [
+        0.5101091635454028,
+        1.0
+      ]
+    },
+    "removed/silent": {
+      "delta": 0.0,
+      "delta95": [
+        -0.6656298475117892,
+        0.6656298475117892
+      ],
+      "gains": 0,
+      "losses": 0,
+      "n": 4,
+      "new": 0,
+      "new95": [
+        0.0,
+        0.4898908364545972
+      ],
+      "old": 0,
+      "old95": [
+        0.0,
+        0.4898908364545972
+      ]
+    },
+    "removed/strict": {
+      "delta": 0.0,
+      "delta95": [
+        -0.6656298475117892,
+        0.6656298475117892
+      ],
+      "gains": 0,
+      "losses": 0,
+      "n": 4,
+      "new": 0,
+      "new95": [
+        0.0,
+        0.4898908364545972
+      ],
+      "old": 0,
+      "old95": [
+        0.0,
+        0.4898908364545972
+      ]
+    },
+    "undisturbed/completed": {
+      "delta": 0.0,
+      "delta95": [
+        -0.6656298475117892,
+        0.6656298475117892
+      ],
+      "gains": 0,
+      "losses": 0,
+      "n": 4,
+      "new": 4,
+      "new95": [
+        0.5101091635454028,
+        1.0
+      ],
+      "old": 4,
+      "old95": [
+        0.5101091635454028,
+        1.0
+      ]
+    },
+    "undisturbed/delivered": {
+      "delta": 0.0,
+      "delta95": [
+        -0.6656298475117892,
+        0.6656298475117892
+      ],
+      "gains": 0,
+      "losses": 0,
+      "n": 4,
+      "new": 4,
+      "new95": [
+        0.5101091635454028,
+        1.0
+      ],
+      "old": 4,
+      "old95": [
+        0.5101091635454028,
+        1.0
+      ]
+    },
+    "undisturbed/placed": {
+      "delta": 0.0,
+      "delta95": [
+        -0.6656298475117892,
+        0.6656298475117892
+      ],
+      "gains": 0,
+      "losses": 0,
+      "n": 4,
+      "new": 4,
+      "new95": [
+        0.5101091635454028,
+        1.0
+      ],
+      "old": 4,
+      "old95": [
+        0.5101091635454028,
+        1.0
+      ]
+    },
+    "undisturbed/right": {
+      "delta": 0.0,
+      "delta95": [
+        -0.6656298475117892,
+        0.6656298475117892
+      ],
+      "gains": 0,
+      "losses": 0,
+      "n": 4,
+      "new": 4,
+      "new95": [
+        0.5101091635454028,
+        1.0
+      ],
+      "old": 4,
+      "old95": [
+        0.5101091635454028,
+        1.0
+      ]
+    },
+    "undisturbed/silent": {
+      "delta": 0.0,
+      "delta95": [
+        -0.6656298475117892,
+        0.6656298475117892
+      ],
+      "gains": 0,
+      "losses": 0,
+      "n": 4,
+      "new": 0,
+      "new95": [
+        0.0,
+        0.4898908364545972
+      ],
+      "old": 0,
+      "old95": [
+        0.0,
+        0.4898908364545972
+      ]
+    },
+    "undisturbed/strict": {
+      "delta": 0.0,
+      "delta95": [
+        -0.6656298475117892,
+        0.6656298475117892
+      ],
+      "gains": 0,
+      "losses": 0,
+      "n": 4,
+      "new": 4,
+      "new95": [
+        0.5101091635454028,
+        1.0
+      ],
+      "old": 4,
+      "old95": [
+        0.5101091635454028,
+        1.0
+      ]
+    }
+  },
+  "costs": {
+    "retry": {
+      "cpu": {
+        "max_s": 47.92207261200002,
+        "n": 20,
+        "p50_s": 16.488743309500006,
+        "p95_s": 45.00263717850002,
+        "total_worker_hours": 0.12811577187666667
+      },
+      "peak_process_kib": 546716,
+      "worker_wall": {
+        "max_s": 47.93073861501762,
+        "n": 20,
+        "p50_s": 16.489610453005298,
+        "p95_s": 45.00853940540838,
+        "total_worker_hours": 0.12814060352279436
+      }
+    },
+    "watch": {
+      "cpu": {
+        "max_s": 55.81332776699999,
+        "n": 20,
+        "p50_s": 27.34097390000001,
+        "p95_s": 54.15331359875,
+        "total_worker_hours": 0.1722016502483333
+      },
+      "peak_process_kib": 557112,
+      "worker_wall": {
+        "max_s": 55.81730492299539,
+        "n": 20,
+        "p50_s": 27.342206056506257,
+        "p95_s": 54.35585925697378,
+        "total_worker_hours": 0.17228287579500629
+      }
+    }
+  },
+  "disturbed/retry": {
+    "completed": 7,
+    "declared": 4,
+    "delivered": 7,
+    "extra_s": 1.6179999999999999,
+    "initial_over": 1,
+    "n": 16,
+    "optimistic_s": 310.158,
+    "over_budget": 0,
+    "over_hold": 0,
+    "over_two": 0,
+    "placed": 7,
+    "plan": {
+      "max_s": 3.618,
+      "n": 16,
+      "p50_s": 0.315,
+      "p95_s": 1.3845,
+      "total_worker_hours": 0.00244
+    },
+    "replan_time_failures": 0,
+    "replans": 0,
+    "right": 11,
+    "right_with_replan_time": 11,
+    "silent": 5,
+    "sim": {
+      "max_s": 22.65,
+      "n": 16,
+      "p50_s": 18.81,
+      "p95_s": 21.525,
+      "total_worker_hours": 0.08570555555555556
+    },
+    "strict": 7,
+    "strict_with_replan_time": 7
+  },
+  "disturbed/watch": {
+    "completed": 11,
+    "declared": 5,
+    "delivered": 10,
+    "extra_s": 1.5659999999999998,
+    "initial_over": 1,
+    "n": 16,
+    "optimistic_s": 440.16099999999994,
+    "over_budget": 0,
+    "over_hold": 0,
+    "over_two": 0,
+    "placed": 11,
+    "plan": {
+      "max_s": 3.566,
+      "n": 24,
+      "p50_s": 0.3215,
+      "p95_s": 0.7676999999999996,
+      "total_worker_hours": 0.003144722222222223
+    },
+    "replan_time_failures": 0,
+    "replans": 8,
+    "right": 15,
+    "right_with_replan_time": 15,
+    "silent": 0,
+    "sim": {
+      "max_s": 70.78,
+      "n": 16,
+      "p50_s": 21.9,
+      "p95_s": 47.59,
+      "total_worker_hours": 0.12183194444444445
+    },
+    "strict": 8,
+    "strict_with_replan_time": 8
+  },
+  "exact": {
+    "retry": {
+      "changed": {},
+      "counts": {
+        "assets": {
+          "compared": 20,
+          "matched": 20
+        },
+        "attempts": {
+          "compared": 20,
+          "matched": 20
+        },
+        "completed": {
+          "compared": 20,
+          "matched": 20
+        },
+        "condition": {
+          "compared": 20,
+          "matched": 20
+        },
+        "declared": {
+          "compared": 20,
+          "matched": 20
+        },
+        "delivered": {
+          "compared": 20,
+          "matched": 20
+        },
+        "end": {
+          "compared": 20,
+          "matched": 20
+        },
+        "images": {
+          "compared": 20,
+          "matched": 20
+        },
+        "placed": {
+          "compared": 20,
+          "matched": 20
+        },
+        "plans": {
+          "compared": 20,
+          "matched": 20
+        },
+        "right": {
+          "compared": 20,
+          "matched": 20
+        },
+        "silent": {
+          "compared": 20,
+          "matched": 20
+        },
+        "sim_s": {
+          "compared": 20,
+          "matched": 20
+        },
+        "start": {
+          "compared": 20,
+          "matched": 20
+        },
+        "strict": {
+          "compared": 20,
+          "matched": 20
+        },
+        "strict_events": {
+          "compared": 20,
+          "matched": 20
+        }
+      },
+      "n": 20
+    },
+    "watch": {
+      "changed": {},
+      "counts": {
+        "assets": {
+          "compared": 20,
+          "matched": 20
+        },
+        "attempts": {
+          "compared": 20,
+          "matched": 20
+        },
+        "completed": {
+          "compared": 20,
+          "matched": 20
+        },
+        "condition": {
+          "compared": 20,
+          "matched": 20
+        },
+        "declared": {
+          "compared": 20,
+          "matched": 20
+        },
+        "delivered": {
+          "compared": 20,
+          "matched": 20
+        },
+        "end": {
+          "compared": 20,
+          "matched": 20
+        },
+        "images": {
+          "compared": 20,
+          "matched": 20
+        },
+        "placed": {
+          "compared": 20,
+          "matched": 20
+        },
+        "plans": {
+          "compared": 20,
+          "matched": 20
+        },
+        "right": {
+          "compared": 20,
+          "matched": 20
+        },
+        "silent": {
+          "compared": 20,
+          "matched": 20
+        },
+        "sim_s": {
+          "compared": 20,
+          "matched": 20
+        },
+        "start": {
+          "compared": 20,
+          "matched": 20
+        },
+        "strict": {
+          "compared": 20,
+          "matched": 20
+        },
+        "strict_events": {
+          "compared": 20,
+          "matched": 20
+        }
+      },
+      "n": 20
+    }
+  },
+  "human_interventions": 0,
+  "kept/retry": {
+    "completed": 7,
+    "declared": 0,
+    "delivered": 7,
+    "extra_s": 0.0,
+    "initial_over": 0,
+    "n": 12,
+    "optimistic_s": 232.43999999999994,
+    "over_budget": 0,
+    "over_hold": 0,
+    "over_two": 0,
+    "placed": 7,
+    "plan": {
+      "max_s": 0.64,
+      "n": 12,
+      "p50_s": 0.315,
+      "p95_s": 0.6097499999999999,
+      "total_worker_hours": 0.0011844444444444446
+    },
+    "replan_time_failures": 0,
+    "replans": 0,
+    "right": 7,
+    "right_with_replan_time": 7,
+    "silent": 5,
+    "sim": {
+      "max_s": 21.15,
+      "n": 12,
+      "p50_s": 18.85,
+      "p95_s": 21.15,
+      "total_worker_hours": 0.06456666666666666
+    },
+    "strict": 7,
+    "strict_with_replan_time": 7
+  },
+  "kept/watch": {
+    "completed": 11,
+    "declared": 1,
+    "delivered": 10,
+    "extra_s": 0.0,
+    "initial_over": 0,
+    "n": 12,
+    "optimistic_s": 372.57500000000005,
+    "over_budget": 0,
+    "over_hold": 0,
+    "over_two": 0,
+    "placed": 11,
+    "plan": {
+      "max_s": 0.801,
+      "n": 20,
+      "p50_s": 0.3215,
+      "p95_s": 0.5901000000000001,
+      "total_worker_hours": 0.0019036111111111113
+    },
+    "replan_time_failures": 0,
+    "replans": 8,
+    "right": 11,
+    "right_with_replan_time": 11,
+    "silent": 0,
+    "sim": {
+      "max_s": 70.78,
+      "n": 12,
+      "p50_s": 28.365000000000002,
+      "p95_s": 53.77399999999998,
+      "total_worker_hours": 0.10349305555555557
+    },
+    "strict": 8,
+    "strict_with_replan_time": 8
+  },
+  "manifest": {
+    "batch": "cxrecover01",
+    "diagnostic": 40,
+    "fable": "9824e719022a6a34198d291a9e92998af14a4aaa",
+    "fable_subset": "ca4dc3fb79c4f66ba33afa1a969a90689f5bd2ac3f093628d7ceff5f8469ee48",
+    "gpu": false,
+    "jobs_sha256": "fe8a349be8e5f8644b1fa2fa0b1ab96680d9ecc0c4f80e439d75b93f03d0aea6",
+    "mujoco": "3.3.7",
+    "n": 280,
+    "numpy": "2.2.6",
+    "processor": "x86_64",
+    "python": "3.10.12",
+    "revision": "480932442cfe99ade92f6fa56311e5fc28017c57",
+    "scipy": "1.15.3",
+    "source_sha256": "90e53bc2afdb11dcb019aebaf8ee8cb4a45b1f177b9702a4efd1f32502aaf699",
+    "split": "development"
+  },
+  "matched": 20,
+  "observations_sha256": {
+    "fable/evidence/fxrecover07.csv": "3fb47d29836c7ff061efcf8071bbec8f26bde118cddcf3ce3bafa3c6866ccd70",
+    "fxrecover07/runs.jsonl": "af8c75d77af78cc4164ebc5d8c27ee29db11dba5277c944261cdfd7eac3214d9",
+    "fxrecover08/runs.jsonl": "62cd34bd67d318b40c12fbb06c37a143e9e236111337f93624ab4a7208d8f2db"
+  },
+  "panel": "diagnostic",
+  "removed/retry": {
+    "completed": 0,
+    "declared": 4,
+    "delivered": 0,
+    "extra_s": 1.6179999999999999,
+    "initial_over": 1,
+    "n": 4,
+    "optimistic_s": 77.71799999999999,
+    "over_budget": 0,
+    "over_hold": 0,
+    "over_two": 0,
+    "placed": 0,
+    "plan": {
+      "max_s": 3.618,
+      "n": 4,
+      "p50_s": 0.3155,
+      "p95_s": 3.124949999999999,
+      "total_worker_hours": 0.0012555555555555553
+    },
+    "replan_time_failures": 0,
+    "replans": 0,
+    "right": 4,
+    "right_with_replan_time": 4,
+    "silent": 0,
+    "sim": {
+      "max_s": 22.65,
+      "n": 4,
+      "p50_s": 17.9175,
+      "p95_s": 21.951749999999997,
+      "total_worker_hours": 0.021138888888888888
+    },
+    "strict": 0,
+    "strict_with_replan_time": 0
+  },
+  "removed/watch": {
+    "completed": 0,
+    "declared": 4,
+    "delivered": 0,
+    "extra_s": 1.5659999999999998,
+    "initial_over": 1,
+    "n": 4,
+    "optimistic_s": 67.586,
+    "over_budget": 0,
+    "over_hold": 0,
+    "over_two": 0,
+    "placed": 0,
+    "plan": {
+      "max_s": 3.566,
+      "n": 4,
+      "p50_s": 0.3165,
+      "p95_s": 3.0811999999999986,
+      "total_worker_hours": 0.001241111111111111
+    },
+    "replan_time_failures": 0,
+    "replans": 0,
+    "right": 4,
+    "right_with_replan_time": 4,
+    "silent": 0,
+    "sim": {
+      "max_s": 22.25,
+      "n": 4,
+      "p50_s": 17.405,
+      "p95_s": 21.55175,
+      "total_worker_hours": 0.018338888888888887
+    },
+    "strict": 0,
+    "strict_with_replan_time": 0
+  },
+  "starts": 40,
+  "undisturbed/retry": {
+    "completed": 4,
+    "declared": 0,
+    "delivered": 4,
+    "extra_s": 0.0,
+    "initial_over": 0,
+    "n": 4,
+    "optimistic_s": 77.47999999999999,
+    "over_budget": 0,
+    "over_hold": 0,
+    "over_two": 0,
+    "placed": 4,
+    "plan": {
+      "max_s": 0.335,
+      "n": 4,
+      "p50_s": 0.314,
+      "p95_s": 0.33395,
+      "total_worker_hours": 0.0003430555555555556
+    },
+    "replan_time_failures": 0,
+    "replans": 0,
+    "right": 4,
+    "right_with_replan_time": 4,
+    "silent": 0,
+    "sim": {
+      "max_s": 21.15,
+      "n": 4,
+      "p50_s": 18.85,
+      "p95_s": 20.810999999999996,
+      "total_worker_hours": 0.02152222222222222
+    },
+    "strict": 4,
+    "strict_with_replan_time": 4
+  },
+  "undisturbed/watch": {
+    "completed": 4,
+    "declared": 0,
+    "delivered": 4,
+    "extra_s": 0.0,
+    "initial_over": 0,
+    "n": 4,
+    "optimistic_s": 79.08000000000001,
+    "over_budget": 0,
+    "over_hold": 0,
+    "over_two": 0,
+    "placed": 4,
+    "plan": {
+      "max_s": 0.334,
+      "n": 4,
+      "p50_s": 0.313,
+      "p95_s": 0.33280000000000004,
+      "total_worker_hours": 0.00034166666666666666
+    },
+    "replan_time_failures": 0,
+    "replans": 0,
+    "right": 4,
+    "right_with_replan_time": 4,
+    "silent": 0,
+    "sim": {
+      "max_s": 21.55,
+      "n": 4,
+      "p50_s": 19.25,
+      "p95_s": 21.211,
+      "total_worker_hours": 0.02196666666666667
+    },
+    "strict": 4,
+    "strict_with_replan_time": 4
+  },
+  "vs_published_watch": [],
+  "workers": [
+    3,
+    4
+  ]
+}

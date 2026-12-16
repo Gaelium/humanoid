@@ -170,3 +170,13 @@ In four archived failures the upright height estimate spent nearly
 with the [two registered destinations](cxcloth/protocol04.md#replay).
 Recover tilt and the full load history independently. No pickup or
 dynamic solver improvement has been demonstrated by this test.
+
+## 2026-12-16 · directed handle and force controls
+
+`4dfd7c99892039f972ffab2fbbe254d93fc6faf9` registers
+[two mug tests](cxsense/mug_protocol.md) to isolate the prior mug gain.
+Fable supplies the planner and S control. Codex crosses sign, filtering
+and native versus 12 N grips, and tests one extra exposure on 48 scenes.
+Run `python -m unittest tests.test_cxsense_mug` before the protocol.
+No new credit at registration. Check peak contact force and ambiguity
+when the handle is hidden.
