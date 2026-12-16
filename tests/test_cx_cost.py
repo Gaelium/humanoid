@@ -137,3 +137,109 @@ class BuildTest(unittest.TestCase):
         self.assertAlmostEqual(power["lean_dynamic_radius_mm"], 73.66)
         self.assertLess(power["free_30ms_mm"], 15)
         self.assertGreater(power["free_50ms_mm"], 15)
+
+
+class TrimTest(unittest.TestCase):
+    """Fast robot-only assembly checks. No controller, rendering or simulation step."""
+
+    @classmethod
+    def setUpClass(cls):
+        from types import SimpleNamespace
+        import numpy as np
+        from robot import home_layout, home_room, home_motion
+
+        settings = dict(home_layout.trial("cup"), neutral=True, swing=True, design="outboard155",
+                        short_end="ab", low_return=True)
+        path = SimpleNamespace(values=np.array([[0., *home_motion.stowed().ravel()]]), t=[0.])
+        plan = SimpleNamespace(path=path, gap=.092)
+        _, cls.original, cls.reset, cls.xml, _ = home_room.build(settings, plan)
+
+    def test_collision_only_preserves_every_explicit_inertia(self):
+        import mujoco as mj
+        import numpy as np
+        from hardware.cx_cost import hand_fit as hand
+
+        old = self.original
+        for h, n in hand.PROFILES:
+            xml = hand.trim_a(self.xml, h, n, inertia=False)
+            current = mj.MjModel.from_xml_string(xml)
+            for field in ("body_mass", "body_inertia", "body_ipos", "body_iquat", "geom_pos",
+                          "geom_quat", "geom_type", "geom_friction", "geom_contype",
+                          "geom_conaffinity", "actuator_forcerange", "jnt_range", "qpos0"):
+                np.testing.assert_array_equal(getattr(current, field), getattr(old, field))
+            sizes = old.geom_size.copy()
+            for side in ("al", "ar"):
+                sizes[old.geom(side+"pad").id, 2] = h*.0005
+                sizes[old.geom(side+"strip").id, 2] = n*.0005
+                sizes[old.geom(side+"nose").id, 1] = n*.0005
+            np.testing.assert_allclose(current.geom_size, sizes, atol=1e-14, rtol=0.)
+            self.assertEqual(current.nmesh, old.nmesh)
+            reset = mj.MjData(current)
+            reset.qpos[:] = self.reset.qpos
+            mj.mj_forward(current, reset)
+            np.testing.assert_allclose(reset.xpos, self.reset.xpos, atol=1e-14, rtol=0.)
+            self.assertEqual(reset.ncon, self.reset.ncon)
+        self.assertEqual(hand.trim_a(self.xml, 104, 64), self.xml)
+
+    def test_trimmed_tensor_in_compiled_frame(self):
+        import mujoco as mj
+        import numpy as np
+        from hardware.cx_cost import hand_fit as hand
+
+        old = self.original
+        for h, n, removed in ((64, 64, 42.0828172), (48, 48, 60.5191441), (64, 48, 43.6860172)):
+            current = mj.MjModel.from_xml_string(hand.trim_a(self.xml, h, n))
+            changed = np.flatnonzero(old.body_mass != current.body_mass)
+            self.assertEqual({old.body(i).name for i in changed}, {"alfinger", "arfinger"})
+            self.assertAlmostEqual(1000*(old.body_mass.sum() - current.body_mass.sum()), removed, places=5)
+            for field in ("body_mass", "body_inertia", "body_ipos", "body_iquat"):
+                np.testing.assert_array_equal(np.delete(getattr(current, field), changed, axis=0),
+                                              np.delete(getattr(old, field), changed, axis=0))
+            for i, name in enumerate(("alfinger", "arfinger")):
+                body = current.body(name)
+                g, pos, tensor = hand.slide(i, h, n)
+                rotation = np.zeros(9)
+                mj.mju_quat2Mat(rotation, body.iquat)
+                axes = rotation.reshape(3, 3)
+                compiled = (axes * body.inertia) @ axes.T
+                np.testing.assert_allclose(body.mass, g*.001, rtol=1e-13)
+                np.testing.assert_allclose(body.ipos, pos*.001, rtol=1e-13)
+                np.testing.assert_allclose(compiled, tensor*1e-9, rtol=0., atol=1e-10)
+
+    def test_foreign_hands_and_repeated_trims_rejected(self):
+        from hardware.cx_cost.hand_fit import trim_a
+        bad_palm = self.xml.replace('name="apalm"', 'name="other"')
+        first = trim_a(self.xml, 48, 48)
+        for xml in (bad_palm, first, self.xml.replace('name="alnose"', 'name="dummy"')):
+            with self.assertRaises(ValueError):
+                trim_a(xml, 64, 64)
+        with self.assertRaises(ValueError):
+            trim_a(self.xml, 40, 40)
+        with self.assertRaises(ValueError):
+            trim_a(self.xml, 64, 48, inertia="False")
+
+    def test_support_and_stroke_are_distinct_from_slim_pad(self):
+        from hardware.cx_cost import hand_fit as hand
+        from robot import jaw_guide, tooth
+
+        package_bounds = hand.package_bounds()
+        self.assertAlmostEqual(package_bounds["fixed_touch_mm"], 136.2)
+        self.assertAlmostEqual(package_bounds["original_matched_palm_mm"], 160)
+        self.assertAlmostEqual(package_bounds["slim_rail_overhang_each_mm"], 7)
+        at_stop = hand.travel(54)
+        self.assertAlmostEqual(at_stop["rail_end_mm"], jaw_guide.DATA["MGN9H"].package()["end_mm"])
+        self.assertAlmostEqual(at_stop["engagement_mm"], tooth.end_clearance(0)[1])
+        self.assertAlmostEqual(hand.travel(52)["outer_stem_mm"], 138.)
+        self.assertLess(at_stop["slim_guard_to_rack_mm"], -6)
+        self.assertFalse(hand.travel(60)["audited_stroke"])
+        self.assertLess(hand.travel(60)["engagement_mm"], 0.)
+        original = jaw_guide.worst(jaw_guide.DATA["MGN9H"], False, .85)
+        self.assertAlmostEqual(hand.load(104, 104, 176)["use"], original["use"])
+        variants = hand.results()["profiles"]
+        for data in variants.values():
+            self.assertGreater(data["projected_tip_load"]["tripled"], 1.)
+            self.assertGreater(data["slot_to_edge_mm"], 4.)
+        self.assertGreater(variants["64_48"]["slot_to_edge_mm"], variants["48_48"]["slot_to_edge_mm"])
+        self.assertAlmostEqual(variants["64_48"]["projected_tip_load"]["normal_at_tripled_limit_N"],
+                               31.7739611)
+        self.assertAlmostEqual(variants["64_64"]["long_max_tension_lower_bound_N"], 23.2681212)

@@ -133,3 +133,14 @@ Fable S at 7/9 with one gain and one loss, vs 6/9 in the original S.
 Run `python -m cxsense.actions report`. Test handle inference and
 closure effort separately. The excess plate force occurred in grip.
 Do not infer a controller match from a path hash alone.
+
+## 2026-12-16 · fabric projection and pile pickup
+
+`6d0df8296a22ae4255738cb4ef43b3147a4d4783` archives all 36 stationary
+comparisons with Fable's physical drape reference. Three FAST models
+score 1, 0 and 0 of 9. KES scores 2 with one numerical failure.
+[Reproduce the static study](cxcloth/protocol03.md#reproduce).
+Codex also registered a [cuff pressure check](cxcloth/protocol04.md)
+because the checkpoint fingers collided above the stack. Compare
+sampled loads with contact geometry at higher time resolution before
+choosing a pad or recommending a physical trial.
