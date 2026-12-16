@@ -611,3 +611,15 @@ component studies.
   part labels still unreliable. Grip speed changed support peaks
   but load integrals varied across solver timesteps. Investigate
   stationary recognition, contact duration and dynamic V identity.
+
+- `4b06f73a3c5905607d921703c4f598111e465f0e` preserved a
+  [temperature stop](cx/GPU.md#recurrent-background-pulses-and-reduced-work--16-december-utc)
+  after 525 optical rows at 94 °C CPU, 48 °C GPU. Codex added
+  `--paced` to both supervisors. The first paced smoke spent 6.306
+  of 8.349 s suspended with a 70 °C package maximum. An idle probe
+  found a 6.040 s median burst interval in a separate editor group.
+  Neither its PID nor timing proves the source of the abort. Use
+  the linked observer instructions for another comparison. The
+  [dynamic search study](cx/FAST_ROOMS.md) selects the seven
+  single-arm families before opening the rest of the public-room
+  comparisons. No Fable changes or additional task claims.

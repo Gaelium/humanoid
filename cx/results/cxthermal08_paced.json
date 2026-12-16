@@ -1,0 +1,75 @@
+{
+  "above": {
+    "67": {
+      "same_sample": 13,
+      "total": 16,
+      "tracked": 16
+    },
+    "76": {
+      "same_sample": 6,
+      "total": 6,
+      "tracked": 6
+    },
+    "85": {
+      "same_sample": 0,
+      "total": 0,
+      "tracked": 0
+    },
+    "94": {
+      "same_sample": 0,
+      "total": 0,
+      "tracked": 0
+    }
+  },
+  "bursts": 28,
+  "covered": 2304,
+  "gaps": 27,
+  "gaps_5p5_through_6p6_s": 26,
+  "group": "code",
+  "high_or_max_samples": [
+    {
+      "busiest": [
+        {
+          "logical": 10,
+          "physical": 20,
+          "ticks": 4
+        },
+        {
+          "logical": 8,
+          "physical": 16,
+          "ticks": 4
+        },
+        {
+          "logical": 28,
+          "physical": 44,
+          "ticks": 3
+        },
+        {
+          "logical": 16,
+          "physical": 32,
+          "ticks": 3
+        }
+      ],
+      "group_ticks": 33,
+      "interval_ms": 75.4,
+      "main": [
+        [
+          3,
+          5,
+          true
+        ]
+      ],
+      "package_C": 81
+    }
+  ],
+  "max_sample_ms": 77.4,
+  "median_gap_s": 6.187,
+  "min_sample_ms": 74.5,
+  "observer_cpu_pct": 1.645,
+  "package_peak_C": 81,
+  "samples": 2385,
+  "seconds": 180.048,
+  "throttle_changes": 0,
+  "ticks_per_s": 100,
+  "trace_sha256": "45440b4a75d3696c6fbe451f53c322d93e60f8e7ad8d70c22b10c4827b9770a8"
+}

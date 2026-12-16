@@ -232,3 +232,13 @@ traces, including exact fixed-input terminal states. The original
 closure. Integrated excess did not stabilize even with fixed
 inputs. Inspect load duration and contact order. No new physical
 limit or retroactive score change.
+
+[Two right images](cxsense/cxview05.md) now expose all the earlier
+reverse misses, but can pass a slow forward approach. Keep the
+optical veto separate from a stop decision. Review [cxview06](cxsense/span_protocol.md)
+for the frozen 100 ms test and [cxfast01](cx/FAST_ROOMS.md) for
+paired V and W delayed validation. The latter requires the complete
+cxrooms02 development matrix. Use `--paced` on every new guarded
+batch after the [package-temperature stop](cx/GPU.md), including
+GPU studies. The stricter duty cap preserves temperature and memory
+limits. Do not terminate or adjust the unrelated editor process.

@@ -1,0 +1,879 @@
+{
+  "batch": "cxview05",
+  "cpu_s": 167.07312,
+  "cuda_s": 112.279355706,
+  "decision": {
+    "advance": true,
+    "false_alarms": [],
+    "low_detection": [],
+    "static_losses": [],
+    "travel_acceptances": []
+  },
+  "files_sha256": "e94cdf2a956873062f498456597174a3cbb61e8716db5e2f76775f30e523a05f",
+  "frames": 2620,
+  "paired": {
+    "cpu_s": 59.403261112,
+    "cuda_s": 3.92211686,
+    "frames": 240,
+    "labels": 35,
+    "max_m": 3.284261751446138e-12
+  },
+  "peak_kib": 561132,
+  "profiles": {
+    "ahead": {
+      "clear": 0,
+      "latency_ms": {
+        "maximum": 163.3295,
+        "median": 2.144,
+        "p95": 3.9986
+      },
+      "motion": {
+        "after": 75,
+        "after_wilson95": [
+          0.9513,
+          1.0
+        ],
+        "before": 71,
+        "delta_pp": 5.33,
+        "gains": 4,
+        "losses": 0,
+        "n": 75,
+        "task_mix95_pp": [
+          0.0,
+          13.33
+        ]
+      },
+      "unknown": 0
+    },
+    "astern": {
+      "clear": 0,
+      "latency_ms": {
+        "maximum": 216.8026,
+        "median": 2.1231,
+        "p95": 2.3839
+      },
+      "motion": {
+        "after": 75,
+        "after_wilson95": [
+          0.9513,
+          1.0
+        ],
+        "before": 75,
+        "delta_pp": 0.0,
+        "gains": 0,
+        "losses": 0,
+        "n": 75,
+        "task_mix95_pp": [
+          0.0,
+          0.0
+        ]
+      },
+      "unknown": 0
+    },
+    "back_left": {
+      "T": {
+        "accepted": 0,
+        "scene": {
+          "after": 0,
+          "after_wilson95": [
+            0.0,
+            0.0487
+          ],
+          "before": 0,
+          "delta_pp": 0.0,
+          "gains": 0,
+          "losses": 0,
+          "n": 75,
+          "task_mix95_pp": [
+            0.0,
+            0.0
+          ]
+        },
+        "wrong": 0
+      },
+      "TV": {
+        "accepted": 0,
+        "scene": {
+          "after": 0,
+          "after_wilson95": [
+            0.0,
+            0.0487
+          ],
+          "before": 0,
+          "delta_pp": 0.0,
+          "gains": 0,
+          "losses": 0,
+          "n": 75,
+          "task_mix95_pp": [
+            0.0,
+            0.0
+          ]
+        },
+        "wrong": 0
+      },
+      "clear": 0,
+      "latency_ms": {
+        "maximum": 161.2543,
+        "median": 2.144,
+        "p95": 3.4936
+      },
+      "motion": {
+        "after": 75,
+        "after_wilson95": [
+          0.9513,
+          1.0
+        ],
+        "before": 75,
+        "delta_pp": 0.0,
+        "gains": 0,
+        "losses": 0,
+        "n": 75,
+        "task_mix95_pp": [
+          0.0,
+          0.0
+        ]
+      },
+      "unknown": 0
+    },
+    "creep": {
+      "clear": 75,
+      "latency_ms": {
+        "maximum": 169.9441,
+        "median": 4.0662,
+        "p95": 163.2661
+      },
+      "motion": {
+        "after": 0,
+        "after_wilson95": [
+          0.0,
+          0.0487
+        ],
+        "before": 0,
+        "delta_pp": 0.0,
+        "gains": 0,
+        "losses": 0,
+        "n": 75,
+        "task_mix95_pp": [
+          0.0,
+          0.0
+        ]
+      },
+      "unknown": 0
+    },
+    "creep_back": {
+      "clear": 0,
+      "latency_ms": {
+        "maximum": 169.9493,
+        "median": 4.0667,
+        "p95": 8.6927
+      },
+      "motion": {
+        "after": 75,
+        "after_wilson95": [
+          0.9513,
+          1.0
+        ],
+        "before": 0,
+        "delta_pp": 100.0,
+        "gains": 75,
+        "losses": 0,
+        "n": 75,
+        "task_mix95_pp": [
+          100.0,
+          100.0
+        ]
+      },
+      "unknown": 0
+    },
+    "drift": {
+      "T": {
+        "accepted": 72,
+        "scene": {
+          "after": 69,
+          "after_wilson95": [
+            0.8363,
+            0.9628
+          ],
+          "before": 69,
+          "delta_pp": 0.0,
+          "gains": 0,
+          "losses": 0,
+          "n": 75,
+          "task_mix95_pp": [
+            0.0,
+            0.0
+          ]
+        },
+        "wrong": 3
+      },
+      "TV": {
+        "accepted": 73,
+        "scene": {
+          "after": 72,
+          "after_wilson95": [
+            0.8889,
+            0.9863
+          ],
+          "before": 72,
+          "delta_pp": 0.0,
+          "gains": 0,
+          "losses": 0,
+          "n": 75,
+          "task_mix95_pp": [
+            0.0,
+            0.0
+          ]
+        },
+        "wrong": 1
+      },
+      "clear": 75,
+      "latency_ms": {
+        "maximum": 166.3438,
+        "median": 4.0674,
+        "p95": 54.9194
+      },
+      "motion": {
+        "after": 0,
+        "after_wilson95": [
+          0.0,
+          0.0487
+        ],
+        "before": 0,
+        "delta_pp": 0.0,
+        "gains": 0,
+        "losses": 0,
+        "n": 75,
+        "task_mix95_pp": [
+          0.0,
+          0.0
+        ]
+      },
+      "unknown": 0
+    },
+    "dusk": {
+      "T": {
+        "accepted": 38,
+        "scene": {
+          "after": 31,
+          "after_wilson95": [
+            0.3088,
+            0.5263
+          ],
+          "before": 31,
+          "delta_pp": 0.0,
+          "gains": 0,
+          "losses": 0,
+          "n": 75,
+          "task_mix95_pp": [
+            0.0,
+            0.0
+          ]
+        },
+        "wrong": 7
+      },
+      "TV": {
+        "accepted": 44,
+        "scene": {
+          "after": 38,
+          "after_wilson95": [
+            0.396,
+            0.6167
+          ],
+          "before": 38,
+          "delta_pp": 0.0,
+          "gains": 0,
+          "losses": 0,
+          "n": 75,
+          "task_mix95_pp": [
+            0.0,
+            0.0
+          ]
+        },
+        "wrong": 6
+      },
+      "clear": 75,
+      "latency_ms": {
+        "maximum": 166.5248,
+        "median": 3.815,
+        "p95": 55.2525
+      },
+      "motion": {
+        "after": 0,
+        "after_wilson95": [
+          0.0,
+          0.0487
+        ],
+        "before": 0,
+        "delta_pp": 0.0,
+        "gains": 0,
+        "losses": 0,
+        "n": 75,
+        "task_mix95_pp": [
+          0.0,
+          0.0
+        ]
+      },
+      "unknown": 0
+    },
+    "glare": {
+      "T": {
+        "accepted": 37,
+        "scene": {
+          "after": 33,
+          "after_wilson95": [
+            0.3333,
+            0.5525
+          ],
+          "before": 33,
+          "delta_pp": 0.0,
+          "gains": 0,
+          "losses": 0,
+          "n": 75,
+          "task_mix95_pp": [
+            0.0,
+            0.0
+          ]
+        },
+        "wrong": 4
+      },
+      "TV": {
+        "accepted": 44,
+        "scene": {
+          "after": 40,
+          "after_wilson95": [
+            0.4216,
+            0.6418
+          ],
+          "before": 40,
+          "delta_pp": 0.0,
+          "gains": 0,
+          "losses": 0,
+          "n": 75,
+          "task_mix95_pp": [
+            0.0,
+            0.0
+          ]
+        },
+        "wrong": 4
+      },
+      "clear": 75,
+      "latency_ms": {
+        "maximum": 5015.5033,
+        "median": 4.0952,
+        "p95": 164.7
+      },
+      "motion": {
+        "after": 0,
+        "after_wilson95": [
+          0.0,
+          0.0487
+        ],
+        "before": 0,
+        "delta_pp": 0.0,
+        "gains": 0,
+        "losses": 0,
+        "n": 75,
+        "task_mix95_pp": [
+          0.0,
+          0.0
+        ]
+      },
+      "unknown": 0
+    },
+    "glass": {
+      "T": {
+        "accepted": 0,
+        "scene": {
+          "after": 0,
+          "after_wilson95": [
+            0.0,
+            0.0989
+          ],
+          "before": 0,
+          "delta_pp": 0.0,
+          "gains": 0,
+          "losses": 0,
+          "n": 35,
+          "task_mix95_pp": [
+            0.0,
+            0.0
+          ]
+        },
+        "wrong": 0
+      },
+      "TV": {
+        "accepted": 0,
+        "scene": {
+          "after": 0,
+          "after_wilson95": [
+            0.0,
+            0.0989
+          ],
+          "before": 0,
+          "delta_pp": 0.0,
+          "gains": 0,
+          "losses": 0,
+          "n": 35,
+          "task_mix95_pp": [
+            0.0,
+            0.0
+          ]
+        },
+        "wrong": 0
+      },
+      "clear": 35,
+      "latency_ms": {
+        "maximum": 62.4026,
+        "median": 4.0572,
+        "p95": 4.252
+      },
+      "motion": {
+        "after": 0,
+        "after_wilson95": [
+          0.0,
+          0.0989
+        ],
+        "before": 0,
+        "delta_pp": 0.0,
+        "gains": 0,
+        "losses": 0,
+        "n": 35,
+        "task_mix95_pp": [
+          0.0,
+          0.0
+        ]
+      },
+      "unknown": 0
+    },
+    "moving": {
+      "T": {
+        "accepted": 0,
+        "scene": {
+          "after": 0,
+          "after_wilson95": [
+            0.0,
+            0.0487
+          ],
+          "before": 0,
+          "delta_pp": 0.0,
+          "gains": 0,
+          "losses": 0,
+          "n": 75,
+          "task_mix95_pp": [
+            0.0,
+            0.0
+          ]
+        },
+        "wrong": 0
+      },
+      "TV": {
+        "accepted": 0,
+        "scene": {
+          "after": 0,
+          "after_wilson95": [
+            0.0,
+            0.0487
+          ],
+          "before": 0,
+          "delta_pp": 0.0,
+          "gains": 0,
+          "losses": 0,
+          "n": 75,
+          "task_mix95_pp": [
+            0.0,
+            0.0
+          ]
+        },
+        "wrong": 0
+      },
+      "clear": 0,
+      "latency_ms": {
+        "maximum": 164.2802,
+        "median": 2.1319,
+        "p95": 2.4625
+      },
+      "motion": {
+        "after": 75,
+        "after_wilson95": [
+          0.9513,
+          1.0
+        ],
+        "before": 75,
+        "delta_pp": 0.0,
+        "gains": 0,
+        "losses": 0,
+        "n": 75,
+        "task_mix95_pp": [
+          0.0,
+          0.0
+        ]
+      },
+      "unknown": 0
+    },
+    "nominal": {
+      "T": {
+        "accepted": 70,
+        "scene": {
+          "after": 68,
+          "after_wilson95": [
+            0.8197,
+            0.9541
+          ],
+          "before": 68,
+          "delta_pp": 0.0,
+          "gains": 0,
+          "losses": 0,
+          "n": 75,
+          "task_mix95_pp": [
+            0.0,
+            0.0
+          ]
+        },
+        "wrong": 2
+      },
+      "TV": {
+        "accepted": 70,
+        "scene": {
+          "after": 70,
+          "after_wilson95": [
+            0.8532,
+            0.9712
+          ],
+          "before": 70,
+          "delta_pp": 0.0,
+          "gains": 0,
+          "losses": 0,
+          "n": 75,
+          "task_mix95_pp": [
+            0.0,
+            0.0
+          ]
+        },
+        "wrong": 0
+      },
+      "clear": 75,
+      "latency_ms": {
+        "maximum": 220.668,
+        "median": 4.0486,
+        "p95": 6.8228
+      },
+      "motion": {
+        "after": 0,
+        "after_wilson95": [
+          0.0,
+          0.0487
+        ],
+        "before": 0,
+        "delta_pp": 0.0,
+        "gains": 0,
+        "losses": 0,
+        "n": 75,
+        "task_mix95_pp": [
+          0.0,
+          0.0
+        ]
+      },
+      "unknown": 0
+    },
+    "reverse": {
+      "T": {
+        "accepted": 0,
+        "scene": {
+          "after": 0,
+          "after_wilson95": [
+            0.0,
+            0.0487
+          ],
+          "before": 2,
+          "delta_pp": -2.67,
+          "gains": 0,
+          "losses": 2,
+          "n": 75,
+          "task_mix95_pp": [
+            -8.0,
+            0.0
+          ]
+        },
+        "wrong": 0
+      },
+      "TV": {
+        "accepted": 0,
+        "scene": {
+          "after": 0,
+          "after_wilson95": [
+            0.0,
+            0.0487
+          ],
+          "before": 2,
+          "delta_pp": -2.67,
+          "gains": 0,
+          "losses": 2,
+          "n": 75,
+          "task_mix95_pp": [
+            -8.0,
+            0.0
+          ]
+        },
+        "wrong": 0
+      },
+      "clear": 0,
+      "latency_ms": {
+        "maximum": 166.6601,
+        "median": 2.1662,
+        "p95": 161.3251
+      },
+      "motion": {
+        "after": 75,
+        "after_wilson95": [
+          0.9513,
+          1.0
+        ],
+        "before": 71,
+        "delta_pp": 5.33,
+        "gains": 4,
+        "losses": 0,
+        "n": 75,
+        "task_mix95_pp": [
+          0.0,
+          13.33
+        ]
+      },
+      "unknown": 0
+    },
+    "right_turn": {
+      "T": {
+        "accepted": 0,
+        "scene": {
+          "after": 0,
+          "after_wilson95": [
+            0.0,
+            0.0487
+          ],
+          "before": 0,
+          "delta_pp": 0.0,
+          "gains": 0,
+          "losses": 0,
+          "n": 75,
+          "task_mix95_pp": [
+            0.0,
+            0.0
+          ]
+        },
+        "wrong": 0
+      },
+      "TV": {
+        "accepted": 0,
+        "scene": {
+          "after": 0,
+          "after_wilson95": [
+            0.0,
+            0.0487
+          ],
+          "before": 0,
+          "delta_pp": 0.0,
+          "gains": 0,
+          "losses": 0,
+          "n": 75,
+          "task_mix95_pp": [
+            0.0,
+            0.0
+          ]
+        },
+        "wrong": 0
+      },
+      "clear": 0,
+      "latency_ms": {
+        "maximum": 164.2949,
+        "median": 2.1188,
+        "p95": 3.5189
+      },
+      "motion": {
+        "after": 75,
+        "after_wilson95": [
+          0.9513,
+          1.0
+        ],
+        "before": 75,
+        "delta_pp": 0.0,
+        "gains": 0,
+        "losses": 0,
+        "n": 75,
+        "task_mix95_pp": [
+          0.0,
+          0.0
+        ]
+      },
+      "unknown": 0
+    },
+    "spin": {
+      "clear": 47,
+      "latency_ms": {
+        "maximum": 164.2062,
+        "median": 4.0706,
+        "p95": 5.776
+      },
+      "motion": {
+        "after": 28,
+        "after_wilson95": [
+          0.2726,
+          0.4865
+        ],
+        "before": 0,
+        "delta_pp": 37.33,
+        "gains": 28,
+        "losses": 0,
+        "n": 75,
+        "task_mix95_pp": [
+          21.33,
+          53.33
+        ]
+      },
+      "unknown": 0
+    },
+    "spin_back": {
+      "clear": 23,
+      "latency_ms": {
+        "maximum": 165.8364,
+        "median": 4.0279,
+        "p95": 22.9074
+      },
+      "motion": {
+        "after": 52,
+        "after_wilson95": [
+          0.5817,
+          0.7861
+        ],
+        "before": 0,
+        "delta_pp": 69.33,
+        "gains": 52,
+        "losses": 0,
+        "n": 75,
+        "task_mix95_pp": [
+          56.0,
+          81.33
+        ]
+      },
+      "unknown": 0
+    },
+    "still_half": {
+      "clear": 75,
+      "latency_ms": {
+        "maximum": 164.8676,
+        "median": 4.0432,
+        "p95": 6.9375
+      },
+      "motion": {
+        "after": 0,
+        "after_wilson95": [
+          0.0,
+          0.0487
+        ],
+        "before": 0,
+        "delta_pp": 0.0,
+        "gains": 0,
+        "losses": 0,
+        "n": 75,
+        "task_mix95_pp": [
+          0.0,
+          0.0
+        ]
+      },
+      "unknown": 0
+    },
+    "still_zero": {
+      "clear": 75,
+      "latency_ms": {
+        "maximum": 170.0072,
+        "median": 4.0778,
+        "p95": 164.9655
+      },
+      "motion": {
+        "after": 0,
+        "after_wilson95": [
+          0.0,
+          0.0487
+        ],
+        "before": 0,
+        "delta_pp": 0.0,
+        "gains": 0,
+        "losses": 0,
+        "n": 75,
+        "task_mix95_pp": [
+          0.0,
+          0.0
+        ]
+      },
+      "unknown": 0
+    },
+    "vibration": {
+      "T": {
+        "accepted": 71,
+        "scene": {
+          "after": 68,
+          "after_wilson95": [
+            0.8197,
+            0.9541
+          ],
+          "before": 68,
+          "delta_pp": 0.0,
+          "gains": 0,
+          "losses": 0,
+          "n": 75,
+          "task_mix95_pp": [
+            0.0,
+            0.0
+          ]
+        },
+        "wrong": 3
+      },
+      "TV": {
+        "accepted": 71,
+        "scene": {
+          "after": 70,
+          "after_wilson95": [
+            0.8532,
+            0.9712
+          ],
+          "before": 70,
+          "delta_pp": 0.0,
+          "gains": 0,
+          "losses": 0,
+          "n": 75,
+          "task_mix95_pp": [
+            0.0,
+            0.0
+          ]
+        },
+        "wrong": 1
+      },
+      "clear": 71,
+      "latency_ms": {
+        "maximum": 170.4465,
+        "median": 4.0699,
+        "p95": 163.0626
+      },
+      "motion": {
+        "after": 4,
+        "after_wilson95": [
+          0.0209,
+          0.1293
+        ],
+        "before": 4,
+        "delta_pp": 0.0,
+        "gains": 0,
+        "losses": 0,
+        "n": 75,
+        "task_mix95_pp": [
+          0.0,
+          0.0
+        ]
+      },
+      "unknown": 0
+    }
+  },
+  "queries": 31870,
+  "rays": 515112960,
+  "rows_sha256": "1fe9e34c8ef3c38e3d595499e5c4578e2729fe0c43001cdcbc3f915253d61937",
+  "seconds": 494.54205,
+  "source": "e5190cbfaba25a0dec4b4ffa9c6b6593cbd86a85"
+}

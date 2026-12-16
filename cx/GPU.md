@@ -557,3 +557,67 @@ before a reduced-load smoke test. It required 8.349 s including
 6.306 s of pauses. CPU peaked at 70 °C, GPU at 43 °C and minimum
 free memory was 7,304 MiB. Recheck process activity on the resumed
 window. Stop bulk work again if interruptions recur.
+
+### Reduced-load continuation
+
+The [overlapping 180 s trace](results/cxthermal08_paced.json)
+used 1.645% of one lane. It recorded 28 bursts from the same
+editor group. Of 27 gaps, 26 lasted 5.5–6.6 s, median 6.187 s.
+All six observed package samples ≥76 °C coincided with at least
+0.20 CPU seconds of group activity in the same sample. At 81 °C
+the busiest logical lanes included 10 and 8 on physical cores 20
+and 16. The main thread migrated. No observed throttle counter
+increased. The package maximum in the separate, faster supervisor
+log was 82 °C. Different observer intervals affect burst counts.
+The overlap is consistent with an external contribution. It cannot
+assign a heat fraction to any process.
+
+The [resumed motion check](../cxsense/cxview05.md) completed with
+264.472 s of suspension in 346.752 s. Worker activity was permitted
+for 23.7% of elapsed time. Keep this option for lower-load checks
+and consider thermal state alongside throughput. The interrupted and
+resumed portions have different workloads.
+
+### Link supervisor peaks to lower-rate process samples
+
+A 30-job paced cxrooms02 extension completed in 3,224.40 s,
+2,495.59 suspended. Its historical native CSV first reflected
+a 93 °C maximum at 08:08:19.860 UTC, in a row reporting 51 °C.
+The logger had recorded only transitions and heartbeats. This is
+an interval observation of heat, with **no** process measurement
+for that peak. The new native logger also retains every reading at
+or above 76 °C, including while already suspended. The GPU guard
+already retains every temperature. Limits and actions are unchanged.
+
+For extended measurements, append `--groups --sparse` to the
+[host probe](heat_probe.py). Select a bounded 600, 1,200, 1,800
+or 3,600 s window. Its measurement period starts at 200 ms and
+may increase to 250 ms. It exits above 1.2% of one lane after
+30 s. The sampling schedule does not affect the separate, faster
+supervisors. Record the probe basename privately.
+
+Use `python -B -m cx.heat_link "$probe" "$guard"` with closed
+local logs and add `--native` for CPU supervision. Retain the
+previous burst threshold of 0.20 CPU seconds per observer interval.
+The new interval is longer, so compare rates only within this
+study. Select the previously implicated editor by cumulative work,
+without consulting temperatures. Within each fully covered time
+interval, record the largest supervisor sample ≥85 °C, count all
+such samples and retain the immediately preceding guard state.
+Report uncovered hot samples separately. The recorded UTC values
+follow guard decisions. Samples can straddle boundaries. Logical
+lanes indicate where a thread last ran, and tied busiest lanes
+reflect all activity. No process or causal fraction is inferred
+from temperature alone. Use a single ordinary passive observer.
+Keep raw records and process IDs local.
+
+A 30 s compatibility check with no simulation running reached a
+**92 °C package sample**. The observer used 0.727% of one logical
+CPU. In that 250 ms interval logical CPU 10 on physical core 20
+was busiest with 18 ticks, yet the previously identified editor
+group accumulated only five. Its main thread last ran on logical
+CPU 8 and had migrated. This contradicts attributing every event
+to the editor. Eight groups are a subset. To help distinguish
+unobserved userspace, worker and kernel contributions, the new
+sparse trace also splits scheduler counts into user, nice, system
+and interrupt ticks using the same read. Lane activity alone cannot establish its temperature.

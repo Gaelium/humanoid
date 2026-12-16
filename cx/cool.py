@@ -31,7 +31,7 @@ MODULES = ("cx.launch", "cx.replay", "cx.motion_check", "cxcloth.reaction", "cxc
            "cx.storage_lane", "cxcloth.carry", "cxcloth.quadrature", "cx.channel_build", "cx.reach_follow",
            "hardware.cx_cost.tandem", "hardware.cx_cost.tandem_web", "hardware.cx_cost.tandem_elastic",
            "cxsense.pairs", "cxsense.paircast", "cxsense.steps", "cxcloth.pad_clock",
-           "cxsense.still_study")
+           "cxsense.still_study", "cxsense.span", "cxsense.wheels", "cx.fast_rooms")
 START, WARM, STOP, ABORT = 65., 70., 76., 94.
 INTERVAL = .05
 
@@ -122,7 +122,8 @@ def supervise(proc, sensors, stream, *, paced=False):
                 action = "rest"
             if last != action and action != "abort":
                 thermal.notify(proc, signal.SIGSTOP if action == "rest" else signal.SIGCONT)
-            if last != action or now-record >= 5.:
+            # Retain high samples even when the worker was already suspended.
+            if last != action or temp >= STOP or now-record >= 5.:
                 w.writerow([datetime.now(timezone.utc).isoformat(timespec="milliseconds"),
                             round(now-start, 3), temp, action, round(total_rest,3), c.peak])
                 stream.flush()
@@ -173,7 +174,7 @@ def main():
     if args.module == "robot.run" and args.args != ["replay", "flexhost-0000-0860e7ca"]:
         p.error("Only the pinned single-thread CPU control is registered")
     if (args.module in ("cxsense.depthbench", "cxsense.raybench", "cxsense.motionbench",
-                        "cxsense.frontbench", "cxsense.paircast", "cxsense.still_study")
+                        "cxsense.frontbench", "cxsense.paircast", "cxsense.still_study", "cxsense.span")
             and args.args not in (["report"], ["csv"])):
         p.error("Launch CUDA tests only through cx.device")
     if args.module == "cxcloth.coupled_study" and args.args not in (["--check"], ["--kernel-check"]):

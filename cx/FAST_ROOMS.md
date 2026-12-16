@@ -65,3 +65,27 @@ deployment needs new observation after planning and confirmation
 of a stationary base and unchanged workspace. No hardware command,
 held-out comparison or fresh-scene autonomy claim is part of this
 test.
+
+## Matched retiming and source binding
+
+The new, additive [lower-load work limit](GPU.md) changes elapsed
+time even when the simulation clock is fixed. Keep the original
+elapsed gate above. Add one paired B or D planning-only run in
+the same session as each new execution. Alternate its order by
+request within each machine. Use the same original implicit budget,
+timing boundary from skill creation through return, fresh objects
+and command digest. Exclude the additional control from the new
+execution's timer. Separately report the same-session ratios, plus
+the original reference times. Require the same speed and per-plan
+gates on these matched times too. This addition was declared during
+the first extension of cxrooms02, before its complete results or
+any accelerated dynamics were examined. Never select a faster repeat.
+
+Use the native 3.3.7 guard with `--paced` on both members of each
+new pair. Retain the 449c76e cxrooms02 control, 407abf0 planner
+results, new source hashes and all start markers. With both verified
+public summaries and the matching local ledgers, run
+`cx.fast_rooms run`, `cx.fast_rooms resume` after interruption only,
+and `cx.fast_rooms report`. Start with `run --limit 4` to audit
+record linkage and tape continuity before the larger continuation.
+The prefix is included once in the full report. Keep all tapes local.

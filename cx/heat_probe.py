@@ -34,15 +34,19 @@ def sample(path):
         return None
 
 
-def active_cpus(data):
-    """Logical CPU user + nice + kernel + irq + softirq ticks, without guests counted twice."""
+def components(data):
+    """Read existing CPU lines once. Guest CPU time is already part of user and nice."""
     out = {}
     for row in data.splitlines()[1:]:
         if not row.startswith(b"cpu"):
             break
         f = row.split()
-        out[int(f[0][3:])] = sum(int(f[i]) for i in (1, 2, 3, 6, 7))
+        out[int(f[0][3:])] = (int(f[1]), int(f[2]), int(f[3]), int(f[6])+int(f[7]))
     return out
+
+
+def active_cpus(data):
+    return {k:sum(values) for k,values in components(data).items()}
 
 
 def topology():
@@ -195,7 +199,7 @@ class Tasks:
         return data
 
 
-def observe(seconds, *, groups=False):
+def observe(seconds, *, groups=False, sparse=False):
     if len(os.sched_getaffinity(0)) != 1 or OUT.resolve() != OUT:
         raise RuntimeError("Expected a single observer lane and a project-local output")
     roots, channels = topology()
@@ -204,7 +208,7 @@ def observe(seconds, *, groups=False):
     target = OUT/(uuid4().hex+".jsonl")
     costs, tasks = time.process_time(), Tasks()
     start = time.monotonic()
-    delay, count, peak, next_core, refresh = .075, 0, 0., start, start
+    delay, count, peak, next_core, refresh = (.20 if sparse else .075), 0, 0., start, start
     print("Passive samples", target.name, flush=True)
     with target.open("x", buffering=1) as log, ExitStack() as stack:
         stack.callback(tasks.close)
@@ -220,9 +224,9 @@ def observe(seconds, *, groups=False):
         cores = {c:sensor(p) for c,p in channels.items()}
         cpu_file = stack.enter_context(open("/proc/stat", "rb", buffering=0)).fileno()
         def busy():
-            return active_cpus(os.pread(cpu_file, 32768, 0))
+            return components(os.pread(cpu_file, 32768, 0))
         emit(dict(utc=time.time(), cores=roots, ticks=HZ, pid=os.getpid(), lane=list(os.sched_getaffinity(0)),
-                  throttle=counters(roots), budget_s=seconds))
+                  throttle=counters(roots), budget_s=seconds, sparse=sparse))
         last = busy()
         while (now:=time.monotonic())-start < seconds:
             temp = pkg()
@@ -231,24 +235,30 @@ def observe(seconds, *, groups=False):
             peak = max(peak,temp)
             count += 1
             curr = busy()
+            active = {k:sum(v)-sum(last[k]) for k,v in curr.items()}
             row = dict(t=round(time.time(),4), p=temp, tasks=tasks.update(),
-                       active={c:v-last[c] for c,v in curr.items() if v>last[c]})
+                       active={k:n for k,n in active.items() if n>0})
+            if sparse:
+                row["components"] = {k:[a-b for a,b in zip(curr[k],last[k])]
+                                     for k in row["active"]}
             last = curr
             if processes is not None:
                 row["groups"] = processes.update()
-            if now >= next_core or (groups and temp >= 85 and now >= next_core-.40):
+            if now >= next_core or (groups and temp >= 85 and now >= next_core-(1.05 if sparse else .40)):
                 row["sensors"] = {c:read() for c,read in cores.items()}
-                next_core = now+.55
+                next_core = now+(1.2 if sparse else .55)
             if now >= refresh and temp < 76:
                 tasks.discover(processes)
                 row.update(scanned=len(tasks.before), watched=len(tasks.watch), throttle=counters(roots))
-                refresh = now+(6. if count == 1 else 18.)
+                refresh = now+(6. if count == 1 else (36. if sparse else 18.))
             elapsed = time.monotonic()-start
             cost = time.process_time()-costs
             if count % 20 == 0:
                 row.update(cost=round(cost,4), period=delay)
-                if elapsed >= 8 and cost/elapsed > .018:
+                if elapsed >= 8 and cost/elapsed > (.008 if sparse else .018):
                     delay = min(.25, delay*1.25)
+                if sparse and elapsed >= 30 and cost/elapsed > .012:
+                    raise RuntimeError("Sparse probe exceeded 1.2% of one CPU lane")
                 if elapsed >= 15 and cost/elapsed > .03:
                     raise RuntimeError("Observer CPU cost exceeded 3% of one lane")
             emit(row)
@@ -262,7 +272,8 @@ def observe(seconds, *, groups=False):
 
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
-    cli.add_argument("seconds", choices=(30, 180, 600, 1200, 1800), type=int)
+    cli.add_argument("seconds", choices=(30, 180, 600, 1200, 1800, 3600), type=int)
     cli.add_argument("--groups", action="store_true", help="Add up to eight whole-process counters")
+    cli.add_argument("--sparse", action="store_true", help="Lower-rate counters for guard alignment")
     args = cli.parse_args()
-    observe(args.seconds, groups=args.groups)
+    observe(args.seconds, groups=args.groups, sparse=args.sparse)

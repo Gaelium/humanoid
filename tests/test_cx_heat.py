@@ -1,6 +1,6 @@
 """Synthetic read-only evidence tests. No reliance on the host processor layout."""
 import unittest
-from cx.heat_probe import active_cpus, decode
+from cx.heat_probe import active_cpus, components, decode
 from cx.heat_report import Window, classify, report
 
 
@@ -15,6 +15,7 @@ class ThreadAccounting(unittest.TestCase):
     def test_active_counter_omits_idle_io_guest_and_steal(self):
         data = b"cpu 0\ncpu0 1 2 3 500 200 4 5 100 100 1\ncpu2 9 0 0 0 0 0 0 0\nintr 1111\n"
         self.assertEqual(active_cpus(data), {0:15,2:9})
+        self.assertEqual(components(data), {0:(1,2,3,9),2:(9,0,0,0)})
 
     def test_attribution_conservative(self):
         row = dict(t=100.1, tasks=[("du",20,20,8,9,0)], active={"8":10,"22":1})

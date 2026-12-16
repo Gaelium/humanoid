@@ -37,6 +37,7 @@ class GPU(TestCase):
         for suffix, mode in (("-smoke", "smoke"), ("", "run"), ("-resume", "resume")):
             self.assertEqual(device.TASKS["pair-rays"+suffix], ("cxsense.paircast", mode))
             self.assertEqual(device.TASKS["still"+suffix], ("cxsense.still_study", mode))
+            self.assertEqual(device.TASKS["span"+suffix], ("cxsense.span", mode))
         jobs = dict(device.cloth_tasks())
         self.assertEqual(len(jobs), 42)
         self.assertEqual(jobs["cloth-nodes2-pilot"],

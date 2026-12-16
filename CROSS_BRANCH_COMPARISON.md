@@ -379,3 +379,11 @@ while the solver recorded >10 N excess on all three grids. Slowing
 to 9 mm/s lowered the peaks on all six matched comparisons but the
 positive excess integral failed to converge. Keep all historical
 scores intact. Do not credit a prefix as a transfer.
+
+[Adjacent image bins](cxsense/cxview05.md) supply an extra Codex
+motion check after the primary depth comparison. On the same inputs
+it raised explicit pauses from 71 to 75 of 75 in two travel conditions
+and from zero to 75 in slow reverse, with no loss in nominal or dusk
+scene estimates. Slow forward remained at 0/75, positive and negative
+turns in place at 28/75 and 52/75. No matched historical arm for this
+observation-only veto. No manipulation or generalization credit.

@@ -423,3 +423,12 @@ five-request check rejected the extra grouped filter at only 3.46%
 further CPU reduction and worse total wall time. Advance V to paired
 dynamic evaluation. Timing and search identity do not establish
 dish, shelf or cupboard execution gains.
+
+Codex independently stressed the prior travel result with [slow
+motion and pure yaw](cxsense/cxview05.md). All four original reverse
+misses now triggered a pause but all 75 new slow forward pairs passed
+both optical checks. The original Fable single-frame work has no
+equivalent temporal output. Keep the extra veto experimental and
+require separate evidence about chassis motion. The interrupted run
+and its continuation preserve identical optical sources and count
+each original pair once.
