@@ -23,7 +23,8 @@ MODULES = ("cx.launch", "cx.replay", "cx.motion_check", "cxcloth.reaction", "cxc
            "robot.run", "cxsense.depthbench", "cx.rigid", "cxcloth.coupled_study",
            "hardware.cx_cost.harness_fit", "cxsense.raybench", "cx.device_report",
            "cxcloth.coupled_speed", "cxsense.raycross", "cxcloth.coupled_view", "hardware.cx_cost.harness",
-           "cxsense.motionbench", "hardware.cx_cost.harness_witness", "cx.wait_report",
+           "cxsense.motionbench", "hardware.cx_cost.harness_witness", "cx.wait_report", "cx.ik_panel",
+           "hardware.cx_cost.loom_guard", "cxcloth.gather", "cxsense.visibility",
            "hardware.cx_cost.tandem", "hardware.cx_cost.tandem_web", "hardware.cx_cost.tandem_elastic")
 START, WARM, STOP, ABORT = 65., 70., 76., 94.
 INTERVAL = .05
@@ -137,10 +138,13 @@ def main():
         p.error("Use cx.device for CUDA contact benchmarks")
     if args.module == "cxsense.raycross" and args.args not in (["legacy"], ["report"]):
         p.error("Use cx.device for the modern crossover")
+    if args.module == "cxsense.visibility" and args.args not in (["legacy"], ["report"], ["csv"]):
+        p.error("Use cx.device for paired optics")
     if args.module == "cxcloth.coupled_view" and args.args != ["check", "nodes2", "profile"]:
         p.error("Use cx.device for EGL rendering")
     if args.module in ("hardware.cx_cost.harness", "hardware.cx_cost.harness_fit",
-                        "hardware.cx_cost.harness_witness") and args.args:
+                        "hardware.cx_cost.harness_witness", "hardware.cx_cost.loom_guard",
+                        "cx.ik_panel") and args.args:
         p.error("Use only the pinned simulation tapes for this study")
     if args.module == "cx.rigid" and args.args not in (["native"], ["host"]):
         p.error("Use cx.device for the batched Warp solver")

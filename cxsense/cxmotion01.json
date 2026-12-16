@@ -1,0 +1,418 @@
+{
+  "batch": "cxmotion01",
+  "cases_sha256": "7591393ee046d01065997a0c93cc9c881c8e4de252f987fbc195d3b78093139d",
+  "checkpoint": "0db3004dc9689f8f8f0aa4af2199df5ce8d044ee",
+  "commit": "ab177718fb1fe0ccc72c6b379489df0892ed8799",
+  "cpu_s": 12.1415,
+  "cuda_scene_cast_ms": {
+    "maximum": 57.0363,
+    "median": 3.2727,
+    "p95": 3.78
+  },
+  "files_sha256": "832ac576bad58f3bf4647e63c798a6b7db4da9e677d2731d7f685c336998c3a2",
+  "packages": {
+    "mujoco": "4.1.0",
+    "numpy": "2.2.6",
+    "scipy": "1.15.3"
+  },
+  "peak_kib": 485776,
+  "python": "3.12.16",
+  "results": {
+    "n": 32,
+    "phases": {
+      "Approach": {
+        "metrics": {
+          "nearer": {
+            "maximum": 931.0,
+            "median": 703.5,
+            "p95": 928.75
+          },
+          "rotation_deg": {
+            "maximum": 0.0043,
+            "median": 0.0018,
+            "p95": 0.0042
+          },
+          "translation_mm": {
+            "maximum": 15.7697,
+            "median": 7.9441,
+            "p95": 15.5929
+          }
+        },
+        "scores": {
+          "D": {
+            "attributed": 3,
+            "counts": {
+              "can": {
+                "changed": 16,
+                "pass": 0,
+                "unknown": 0
+              },
+              "frozen": {
+                "changed": 0,
+                "pass": 16,
+                "unknown": 0
+              },
+              "moving": {
+                "changed": 13,
+                "pass": 3,
+                "unknown": 0
+              },
+              "outage": {
+                "changed": 0,
+                "pass": 0,
+                "unknown": 16
+              }
+            },
+            "eligible": 16,
+            "frozen_pauses": 0,
+            "gains": 0,
+            "hidden": 0,
+            "intersecting": 0,
+            "late_unflagged": 3,
+            "losses": 0,
+            "n": 16,
+            "outage_unknown": 16,
+            "pass_gate": false,
+            "pauses": 13
+          },
+          "M": {
+            "attributed": 3,
+            "counts": {
+              "can": {
+                "changed": 16,
+                "pass": 0,
+                "unknown": 0
+              },
+              "frozen": {
+                "changed": 0,
+                "pass": 16,
+                "unknown": 0
+              },
+              "moving": {
+                "changed": 13,
+                "pass": 3,
+                "unknown": 0
+              },
+              "outage": {
+                "changed": 0,
+                "pass": 0,
+                "unknown": 16
+              }
+            },
+            "eligible": 16,
+            "frozen_pauses": 0,
+            "gains": 0,
+            "hidden": 0,
+            "intersecting": 0,
+            "late_unflagged": 3,
+            "losses": 0,
+            "n": 16,
+            "outage_unknown": 16,
+            "pass_gate": false,
+            "pauses": 13
+          },
+          "P": {
+            "attributed": 3,
+            "counts": {
+              "can": {
+                "changed": 16,
+                "pass": 0,
+                "unknown": 0
+              },
+              "frozen": {
+                "changed": 13,
+                "pass": 3,
+                "unknown": 0
+              },
+              "moving": {
+                "changed": 13,
+                "pass": 3,
+                "unknown": 0
+              },
+              "outage": {
+                "changed": 0,
+                "pass": 0,
+                "unknown": 16
+              }
+            },
+            "eligible": 16,
+            "frozen_pauses": 13,
+            "gains": 0,
+            "hidden": 0,
+            "intersecting": 0,
+            "late_unflagged": 3,
+            "losses": 0,
+            "n": 16,
+            "outage_unknown": 16,
+            "pass_gate": false,
+            "pauses": 13
+          }
+        }
+      },
+      "Reach": {
+        "metrics": {
+          "nearer": {
+            "maximum": 932.0,
+            "median": 922.5,
+            "p95": 929.75
+          },
+          "rotation_deg": {
+            "maximum": 0.0004,
+            "median": 0.0,
+            "p95": 0.0002
+          },
+          "translation_mm": {
+            "maximum": 0.0171,
+            "median": 0.0,
+            "p95": 0.0091
+          }
+        },
+        "scores": {
+          "D": {
+            "attributed": 2,
+            "counts": {
+              "can": {
+                "changed": 14,
+                "pass": 0,
+                "unknown": 2
+              },
+              "frozen": {
+                "changed": 0,
+                "pass": 16,
+                "unknown": 0
+              },
+              "moving": {
+                "changed": 11,
+                "pass": 3,
+                "unknown": 2
+              },
+              "outage": {
+                "changed": 0,
+                "pass": 0,
+                "unknown": 16
+              }
+            },
+            "eligible": 12,
+            "frozen_pauses": 0,
+            "gains": 0,
+            "hidden": 0,
+            "intersecting": 4,
+            "late_unflagged": 3,
+            "losses": 0,
+            "n": 16,
+            "outage_unknown": 16,
+            "pass_gate": false,
+            "pauses": 13
+          },
+          "M": {
+            "attributed": 11,
+            "counts": {
+              "can": {
+                "changed": 14,
+                "pass": 2,
+                "unknown": 0
+              },
+              "frozen": {
+                "changed": 0,
+                "pass": 16,
+                "unknown": 0
+              },
+              "moving": {
+                "changed": 1,
+                "pass": 15,
+                "unknown": 0
+              },
+              "outage": {
+                "changed": 0,
+                "pass": 0,
+                "unknown": 16
+              }
+            },
+            "eligible": 12,
+            "frozen_pauses": 0,
+            "gains": 9,
+            "hidden": 0,
+            "intersecting": 4,
+            "late_unflagged": 15,
+            "losses": 0,
+            "n": 16,
+            "outage_unknown": 16,
+            "pass_gate": true,
+            "pauses": 1
+          },
+          "P": {
+            "attributed": 11,
+            "counts": {
+              "can": {
+                "changed": 14,
+                "pass": 2,
+                "unknown": 0
+              },
+              "frozen": {
+                "changed": 0,
+                "pass": 16,
+                "unknown": 0
+              },
+              "moving": {
+                "changed": 1,
+                "pass": 15,
+                "unknown": 0
+              },
+              "outage": {
+                "changed": 0,
+                "pass": 0,
+                "unknown": 16
+              }
+            },
+            "eligible": 12,
+            "frozen_pauses": 0,
+            "gains": 9,
+            "hidden": 0,
+            "intersecting": 4,
+            "late_unflagged": 15,
+            "losses": 0,
+            "n": 16,
+            "outage_unknown": 16,
+            "pass_gate": true,
+            "pauses": 1
+          }
+        }
+      }
+    },
+    "retain": {
+      "M": false,
+      "P": false
+    },
+    "times": {
+      "D": {
+        "D_ms": {
+          "maximum": 1.4811,
+          "median": 0.5045,
+          "p95": 0.8123
+        },
+        "direct_events_ms": {
+          "maximum": 0.2806,
+          "median": 0.1981,
+          "p95": 0.2383
+        },
+        "mask_events_ms": {
+          "maximum": 0.0,
+          "median": 0.0,
+          "p95": 0.0
+        },
+        "preprocessing_ms": {
+          "maximum": 0.0298,
+          "median": 0.0069,
+          "p95": 0.0109
+        },
+        "wall_ms": {
+          "maximum": 1.4865,
+          "median": 0.5113,
+          "p95": 0.8318
+        }
+      },
+      "M": {
+        "D_ms": {
+          "maximum": 1.652,
+          "median": 0.485,
+          "p95": 0.8106
+        },
+        "direct_events_ms": {
+          "maximum": 0.3983,
+          "median": 0.1987,
+          "p95": 0.2294
+        },
+        "mask_events_ms": {
+          "maximum": 1.4459,
+          "median": 1.0481,
+          "p95": 1.278
+        },
+        "preprocessing_ms": {
+          "maximum": 14.1956,
+          "median": 9.1114,
+          "p95": 10.7457
+        },
+        "wall_ms": {
+          "maximum": 14.908,
+          "median": 9.5999,
+          "p95": 11.4992
+        }
+      },
+      "P": {
+        "D_ms": {
+          "maximum": 5.4777,
+          "median": 0.6206,
+          "p95": 1.1833
+        },
+        "direct_events_ms": {
+          "maximum": 0.3656,
+          "median": 0.1894,
+          "p95": 0.2877
+        },
+        "mask_events_ms": {
+          "maximum": 1.494,
+          "median": 1.0456,
+          "p95": 1.3112
+        },
+        "preprocessing_ms": {
+          "maximum": 81.1003,
+          "median": 22.2897,
+          "p95": 75.5679
+        },
+        "wall_ms": {
+          "maximum": 82.2613,
+          "median": 22.9766,
+          "p95": 76.5186
+        }
+      }
+    },
+    "verification": {
+      "all_checks": true,
+      "all_rays": true,
+      "casts": 12,
+      "checks": 48,
+      "verified": 48
+    }
+  },
+  "rows_sha256": "d650a8a3c9f5274bc50a36771a30c694be7e759382cf45d138b42162a4f3ecbf",
+  "setup_s": 0.8326,
+  "spec": {
+    "age_ms": 50,
+    "apparatus": {
+      "can": "b7a79a2d7793945e9a7e0de03e5f1231d47fdaa62aaa9a438fddadc519e84b61",
+      "device": {
+        "arch": 89,
+        "device": "NVIDIA GeForce RTX 4070 Laptop GPU",
+        "warp": "1.20.1"
+      },
+      "robot": "d3ce036ac67248f68f797b8bbc7628a89fb5abed1e55c073f78504089ff3279a"
+    },
+    "conditions": [
+      "moving",
+      "can",
+      "frozen",
+      "outage"
+    ],
+    "radius_px": 8,
+    "source": {
+      "frames": 561,
+      "rows": "fcc5f25943aaabe87b3b8df78d850e011923e76ca80e9bde570dd86e072c00a7",
+      "seed": 610420,
+      "snapshot": "8ffe42705c8ae1549577cb7f95e10f1bbeda362cc2b21abf1c86b35021ecd508",
+      "source": "93fe29aebb3a0e43397500a82c044256aa4360be",
+      "tape": "b72dc7dfd40354619f9df888b66be4030d4d780ac5497429942154bf89a8760c",
+      "xml": "7493f230c889e0e800a2d7dc17d03a535d6119e02a1a4f63949ddeb9f27cafc2"
+    },
+    "vetoes": [
+      "D",
+      "M",
+      "P"
+    ]
+  },
+  "start": "2026-12-16T02:54:23.663939+00:00",
+  "threads": {
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1"
+  },
+  "wall_s": 15.7658
+}
