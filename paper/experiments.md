@@ -10633,3 +10633,13 @@ numerically invalid or intersecting states as failures. Compare
 the clamped edge and mesh sensitivity on three fabrics. Plot predicted
 against measured drape and the paired change with refinement. No
 gripper or robot capability is inferred from a static projection.
+
+### cxview02 · 16 December 2026 UTC
+
+[The one-frame execution pilot](../cxsense/action_protocol.md) keeps
+the frozen A and S controls, adds the single-camera R estimator and
+tests one explicit hidden-handle hypothesis H. Score all nine selected
+requests, including refusals and shared deterministic outcomes. Preserve
+20 Hz state recordings of executed trials locally for continuous replay.
+Compare directed grasp failures, contact events and the support gate
+before recommending a broader evaluation.

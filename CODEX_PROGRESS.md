@@ -79,3 +79,14 @@ estimates vs 49/75 and 69/75 nominal vs 71/75. Opposing views still
 score 0/35 on glass. All 75 nominal right-image digests match. Verify
 different motion phases and closed-loop actions. No second-camera
 purchase or autonomy credit.
+
+## 2026-12-16 · optical evidence and static solver
+
+`a06323704a6eeb9090725a38a6910d6ba5cc612a` preserves the 2,460 optical
+decisions, registers [cxcloth03](cxcloth/protocol03.md) and introduces
+a contact-free equilibrium solver. The prior Fable states passed a
+static residual test despite missing the measured drape tolerance on
+eight fabrics. Compare gradients to independent NumPy and Hessians to
+finite differences with `python -m unittest discover -s tests -p 'test_cxcloth*.py'`.
+22 tests passed. The pilot and boundary sensitivities remain separate.
+No change in robot task performance.
