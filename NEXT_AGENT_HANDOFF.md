@@ -320,3 +320,12 @@ the eight observations. Do not treat a remote alarm as a verified
 physical stop. Investigate wrist transients and first contact.
 The original S approach succeeded on these two cases. Prioritize
 sensing the obstruction first and never count a hold as task credit.
+
+The [next response comparison](cxsense/relief_protocol.md)
+holds the plan fixed. Use `cxsense.relief_study check` before
+the first `run` and preserve the two simultaneous alarms as
+a negative control. All physical interventions remain disabled.
+See [cxthermal14](cx/THERMAL_PERIOD.md) for the independent
+temperature check and the [nodes8 replay](cxcloth/results09.md#replay-of-the-complete-failed-pickup)
+for the failed pickup. Continue guarded light execution only
+after reviewing any thermal interruption.

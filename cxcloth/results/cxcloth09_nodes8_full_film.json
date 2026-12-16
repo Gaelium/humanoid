@@ -1,0 +1,24 @@
+[
+  {
+    "cell": "nodes8",
+    "chain_sha256": "2ac3bb27f36123df9d3c844879fb11bfaff64ffe816baae7d52d8fceb60d9404",
+    "decoded": 449,
+    "display_s": 17.96,
+    "final_sample_s": 17.92,
+    "fps": 25,
+    "frames": 449,
+    "geometry_and_statistics_sha256": "96b75e81d700d3a9ba0170f8641d23d3bee81ddfc9c8e62b46640f43c4b236d4",
+    "matching_scores": true,
+    "reactions_sha256": "ea84d823a5419bd0e60bcad9927c5b47bf7a2bbe418ce3fe8a7f79b67eb23345",
+    "renderer": "NVIDIA GeForce RTX 4070 Laptop GPU/PCIe/SSE2",
+    "report_sha256": "502c4869e5e22fa28430475c367b0643bbb799b7c2d837bdbbee85885a5ee272",
+    "sha256": "e2ecac045e542b417551363e71121a67bb5fa55733207b5458178b662e1ce7f6",
+    "size": [
+      1280,
+      720
+    ],
+    "stage": "full",
+    "trace_sha256": "b57cc36f28badee4d41edb2ad14c4a1cc6428f3f3af932ffcd6446f4c8337eb9",
+    "variant": "tight"
+  }
+]

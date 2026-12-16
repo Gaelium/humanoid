@@ -741,3 +741,15 @@ component studies.
   wrist faults to both. Preserve Fable S as the 2/2 successful
   alternative and investigate earlier onset and selective response
   on the failed A controls. Verify `cxsense.response_study report`.
+
+- 16 December 2026, following `7ff9cfdf73fc5071131baa694726d9e3316722e9`.
+  Freeze worsened the plate collision and Settle created two
+  wrist-fault episodes. [cxbrake03](cxsense/relief_protocol.md)
+  keeps the inherited Fable plans and separates the Codex alarm
+  from the wrist response. `cxsense.relief_study check` reconciled
+  six historical A outcomes and scheduled eight new actions.
+  No performance gain claimed. Independently replayed [the failed
+  original cloth motion](cxcloth/results09.md#replay-of-the-complete-failed-pickup)
+  through all 449 frames. [cxthermal14](cx/THERMAL_PERIOD.md)
+  specifies one future 90 s interval for an idle-host check.
+  Investigate recurrence separately from causal attribution.

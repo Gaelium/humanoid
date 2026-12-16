@@ -925,3 +925,8 @@ substantial throttling without an active simulation. The counter
 gap is wider than the maintenance interval. It cannot isolate the
 contribution of the updater. The comparison ran after the service
 exited, with a 59 °C peak.
+
+A separate [prospective timing check](THERMAL_PERIOD.md)
+investigates a possible second source of heat while simulation
+is idle. It leaves all machine configuration and thermal
+thresholds unchanged.

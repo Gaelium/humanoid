@@ -539,3 +539,22 @@ The [exporter](run_records.py) reads the next replay length for
 an interrupted attempt. It does not infer the saved checkpoint
 from a file timestamp. Check the public artifacts independently
 with `python -B -m cxcloth.pile_table nodes8`.
+
+### Replay of the complete failed pickup
+
+The [continuous film receipt](results/cxcloth09_nodes8_full_film.json)
+links the same exchange chain, reaction loads and geometry
+to 449 decoded frames at 1280 × 720, 25 fps, through 17.92 s
+of simulated motion. Display duration is 17.96 s including
+the final frame. The replay retains the pad collision and the
+failed carry. It is a visualization of the numerical evidence.
+No additional pickup was scored.
+
+Run `bash cx/gpu.sh cloth-view-nodes8-full --light` for the
+guarded NVIDIA replay and use the independent `cx.film_audit`
+reader on the resulting local file. The RTX 4070 Laptop renderer
+took 462.276 s including 418.268 s suspended. Peak activity was
+72%, process memory 41.15 MiB and minimum free 7,376 MiB.
+Peak CPU and GPU readings were 86 and 43 °C. The independent
+reader took 11.94 s with 10.47 s suspended and peaked at 67 °C.
+Keep the video local.
