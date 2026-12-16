@@ -242,3 +242,508 @@ and selective integration. Preserve both histories and the ability
 to run their controllers. Existing engineering objectives, local
 storage and privacy limits, verified Git destination and restrictions
 on physical work continue to apply.
+
+# Amendment of 2026-12-15 · Resumption beside the Fable development line
+
+## 2. Repository and branch management
+
+Work exclusively in the Codex checkout:
+
+$HOME/Desktop/robotics/humanoid
+
+The verified common baseline is:
+
+codex-checkpoint-01
+0db3004dc9689f8f8f0aa4af2199df5ce8d044ee
+
+Create codex-development from this tagged commit. If the branch already exists from an earlier resumption, inspect it and continue without resetting existing work.
+
+Perform all subsequent development on codex-development.
+
+The authorized Git destination is:
+
+https://github.com/Gaelium/humanoid.git
+
+You have standing permission to commit and push tested milestones using:
+
+git push origin HEAD:refs/heads/codex-development
+
+Verify the push destination before every push.
+
+This replaces all previous permission to push directly to main.
+
+- Never push to, merge into or reset main.
+- Never push to or modify fable-development.
+- Never move codex-checkpoint-01.
+- Never force-push, delete remote branches or rewrite published history.
+- Preserve historical experimental records and controller revisions.
+- Keep private data, large artifacts, environments, generated media and caches local.
+- Continue working locally if Git access is temporarily unavailable.
+
+The owner retains control over eventual integration into main.
+
+## 3. Independent Fable development
+
+A separate Claude Code development effort has been working from the same checkpoint.
+
+Its remote branch is:
+
+origin/fable-development
+
+Its latest reported committed revision is:
+
+9824e71
+
+This revision includes the previously unfinished Fable work and the updated budget instructions. Fable reports that all 248 of its tests passed before committing.
+
+Fetch the branch:
+
+git fetch origin fable-development
+
+Verify the revision and common ancestry. Record its full commit hash.
+
+If newer commits exist, preserve the reported revision as a comparison reference and evaluate newer work separately.
+
+The independent local checkout is:
+
+$HOME/Desktop/robotics/claude/humanoid
+
+That checkout is strictly read-only for Codex.
+
+It contains additional local evidence under:
+
+.local/fable/runs/
+.local/fable/notes/
+.local/owner/
+
+An owner-side batch review is available at:
+
+$HOME/Desktop/robotics/claude/humanoid/.local/owner/batch-analysis-2026-12-14.md
+
+You may inspect these files. Do not modify them, execute programs from that checkout or create locks, environments, caches or generated files inside it.
+
+Review the committed Fable implementation before executing any of its code. Reproduce it in an isolated environment within your own checkout.
+
+Read Fable's:
+
+- CLAUDE.md
+- FABLE_STATUS.md
+- FABLE_ARCHITECTURE.md
+- FABLE_EXPERIMENTS.md
+- FABLE_COMPARISON.md
+- FABLE_COST.md
+- fable/ implementation and relevant evidence.
+
+Its documented entry points are under “Environments and commands” in CLAUDE.md.
+
+Fable batches use the prefix fx. Use the prefix cx for new Codex experimental batches. Never reuse, overwrite or resume an fx batch.
+
+## 4. Cross-development research and collaboration
+
+Both Codex and Fable are independent engineering development lines working toward a shared objective.
+
+Treat Fable's research as a valuable reference. Exercise independent judgment about every architectural decision.
+
+You are encouraged to:
+
+- Identify and reproduce Fable's successful innovations.
+- Identify methodological weaknesses and hidden assumptions.
+- Improve upon Fable's algorithms and mechanical designs.
+- Develop original alternatives.
+- Combine complementary ideas where evidence supports doing so.
+- Investigate opportunities that neither development line has considered.
+
+Prefer selective integration, adaptation or independent reimplementation during this development phase.
+
+Preserve Fable's branch and original history. Avoid wholesale merging of the two development lines unless a documented technical requirement makes it necessary.
+
+Integrate code only from committed Fable revisions. Uncommitted files may inform investigation but must remain separate until committed.
+
+When adopting an implementation, preserve its provenance, source commit, associated experimental records and historical reproducibility. Where appropriate, retain the original implementation as a selectable experimental control.
+
+Maintain the ability to run the original Codex checkpoint controller, the frozen Fable controller and the newly developed Codex controller independently.
+
+## 5. Make net progress measurable between development lines
+
+Create and maintain the following tracked documents on codex-development:
+
+### INDEPENDENT_REVIEW.md
+
+Document the independent evaluation of Fable's research.
+
+For each important finding, record:
+
+- Original claim.
+- Source commit and experiment identifiers.
+- Reproduction procedure.
+- Independent result.
+- Agreement or disagreement.
+- Scientific and engineering limitations.
+- Decision to adopt, modify, reject or defer.
+- Supporting evidence.
+
+### CROSS_BRANCH_COMPARISON.md
+
+Maintain a shared, model-independent comparison of the engineering development lines.
+
+Where applicable, include:
+
+| Metric | Original checkpoint | Frozen Fable | Current Codex | Net gain over Fable | Net gain over checkpoint |
+|---|---:|---:|---:|---:|---:|
+| Mechanical execution |  |  |  |  |  |
+| Delayed control |  |  |  |  |  |
+| Autonomous execution |  |  |  |  |  |
+| Unfamiliar rooms |  |  |  |  |  |
+| Unfamiliar objects |  |  |  |  |  |
+| Manipulation recovery |  |  |  |  |  |
+| Laundry handling |  |  |  |  |  |
+| Complete household chores |  |  |  |  |  |
+| Planning latency |  |  |  |  |  |
+| Physical feasibility |  |  |  |  |  |
+| Estimated build cost |  |  |  |  |  |
+
+Use comparable denominators, matched conditions and confidence intervals. Mark incomplete or incompatible comparisons explicitly.
+
+Report improvements and regressions separately.
+
+Distinguish improvements inherited from Fable from additional improvements developed by Codex.
+
+Maintain a machine-readable companion table for automated comparison and future analysis.
+
+### CODEX_PROGRESS.md
+
+Maintain a concise chronological engineering record specifically intended for another research agent reviewing this branch.
+
+At every significant milestone, record:
+
+- Commit hash and date.
+- What changed.
+- Which previous problem motivated the change.
+- What originated in Fable's work.
+- What Codex independently contributed.
+- Quantitative improvement over the preceding design.
+- New failures and unresolved limitations.
+- Reproduction commands.
+- Recommended independent investigations.
+
+### NEXT_AGENT_HANDOFF.md
+
+Maintain a concise handoff that allows Fable or another engineering agent to understand the latest Codex developments without reading the entire conversation or reconstructing every experiment.
+
+Include instructions for fetching and reviewing origin/codex-development from another clone without changing that development line.
+
+Push these documents with tested milestones.
+
+The goal is that Fable can independently review the complete net change in Codex progress while preserving its own branch and architecture.
+
+## 6. Fable results requiring independent verification
+
+The following results are reported by Fable. Treat them as provisional until independently reviewed.
+
+| Area | Reported result | Important caveat |
+|---|---|---|
+| G7 delayed execution | 1,348/1,500 versus 869/1,500 | Development data |
+| Familiar rooms | 749/750 versus 681/750 | Existing benchmark |
+| Changed rooms | 599/750 versus 188/750 | Existing benchmark |
+| Paired G7 changes | 480 gains, one loss | Verify matched conditions |
+| G7 mechanical reference | 1,346/1,500 versus 872/1,500 | Single-source repeat pending |
+| Single-frame autonomy | 67/75 versus 54/75 | Also compare against the later Codex result of 60/75 where comparable |
+| Monitored recovery | Zero silent failures versus 39 across 112 sessions | Verify recovery policy and definitions |
+| Correct recovery outcome | 92/112 versus 58/112 | fxrecover07 and fxrecover08 |
+| Strict recovery credit | 37/112 versus 28/112 | Includes a declared scoring adaptation |
+| Dishwasher without door bracket | 80/80 cycles | Pinch scored over 86° of 90°, different hand |
+| flatmixed hardware | 906/1,500 versus 869/1,500 | 86 gains, 49 losses |
+| Free final heading | Four recovered refusals of 114 | Rejected under Fable's five-case threshold |
+| Planning margin | No credit improvement | Planning can increase to 309 seconds |
+| Cloth | Unresolved | Physical drape and pinched-hang discrepancies |
+
+Fable's G7 task families were run from separate frozen source revisions. Investigate whether a consolidated single-source implementation reproduces the reported results.
+
+Investigate the flatmixed hardware proposal in particular. It uses a flat forearm, one slim hand and one broad hand.
+
+Reported hardware regressions include:
+
+- 17 drawer losses.
+- Nine cupboard losses.
+- 35 of 49 total losses attributed to the relocated wrist-yaw servo housing striking side walls.
+
+Evaluate the combined Fable planner and flatmixed hardware configuration if it has not already been completed.
+
+### Known defect
+
+At revision 9824e71, fable/g7.py references a missing fable/safe.py when the optional safe configuration is enabled.
+
+Document and isolate this defect. Preserve the original implementation and distinguish any repaired experimental variant from the frozen Fable reference.
+
+Do not allow an unrelated optional feature to block independent engineering work.
+
+## 7. Matched architecture comparisons
+
+Where practical, maintain the following experimental configurations.
+
+| Configuration | Hardware | Controller |
+|---|---|---|
+| A | Original Codex | Original Codex |
+| B | Original Codex | Frozen Fable |
+| C | Fable proposal | Original Codex |
+| D | Fable proposal | Frozen Fable |
+| E | Original hardware | New Codex |
+| F | Best supported hardware | New Codex |
+
+Add alternative architectures where justified.
+
+Isolate hardware, planning, sensing, execution and recovery improvements.
+
+Compare configurations using identical scene geometry, initial conditions, physical assumptions, task definitions, safety criteria and success thresholds.
+
+Measure planning time, execution time, computational requirements, intervention count, physical complexity and estimated cost alongside success rates.
+
+A higher success rate that depends on impractical planning latency or unrealistic mechanical assumptions requires explicit qualification.
+
+## 8. Held-out testing and scientific integrity
+
+The original G7 benchmark is now development data because both engineering lines have inspected it.
+
+Preserve its historical records and continue using it for regression comparisons.
+
+Fable declared a fresh held-out protocol in FABLE_EXPERIMENTS.md, section 4a. Its generator is fable/holdout.py.
+
+Do not generate, inspect, evaluate or tune against Fable's reserved held-out scenes or reserved seeds.
+
+Preserve that evaluation opportunity for Fable.
+
+Develop a separate Codex held-out benchmark with independently reserved seeds and previously unseen:
+
+- Household layouts.
+- Counter heights.
+- Furniture dimensions.
+- Sink and dishwasher configurations.
+- Object sizes, masses and materials.
+- Clutter arrangements.
+- Tool geometries.
+- Grasp orientations.
+- Laundry configurations.
+
+Design the benchmark so both development lines can subsequently run identical scenes.
+
+Freeze candidate designs, the evaluation protocol and success criteria before opening final evaluation results.
+
+Keep held-out results separate from development results. Once examined and used for improvement, classify them as development evidence and reserve new evaluation cases for subsequent generalization claims.
+
+## 9. Updated hardware budget
+
+The revised engineering objective is:
+
+Under USD 5,000 expected cost for one complete, buildable, two-arm household robot.
+
+This replaces the earlier USD 2,500 target following the owner's decision of December 14, 2026.
+
+Fable's preliminary estimate is approximately USD 4,860, documented in fable/design/bom.json and FABLE_COST.md.
+
+Independently verify that estimate, including omitted hardware, assembly requirements, manufacturing assumptions, mechanical tolerances, electrical infrastructure, wiring, safety components, shipping and realistic US delivered prices.
+
+Use the increased budget intelligently. Preserve lower-cost configurations when they deliver comparable capability.
+
+Maintain a complete, transparent BOM showing:
+
+- Confirmed prices and sources.
+- Estimated prices.
+- Unknown costs.
+- Manufacturing requirements.
+- Recurring versus prototype expenses.
+- Marginal capability gained from additional expenditure.
+
+Do not assume increasingly expensive hardware is automatically preferable.
+
+## 10. Camera and perception architecture
+
+The owner's existing depth camera is a Stereolabs ZED Mini.
+
+Account for its NVIDIA GPU requirements and USB 3 connection to the laptop. Do not assume depth processing through a Raspberry-Pi-class relay without independent verification.
+
+The owner is open to other camera solutions.
+
+An active-stereo camera with onboard depth processing, such as the Orbbec Gemini 335, is a potential second-camera candidate. The reported approximately USD 264 price requires verification.
+
+Evaluate:
+
+- Camera placement and occlusion.
+- Depth accuracy and missing observations.
+- Reflective and transparent surfaces.
+- Lighting variation.
+- Calibration and vibration.
+- Moving-base perception.
+- Wrist-mounted versus fixed cameras.
+- Processing, bandwidth and latency.
+- Single-camera versus multiple-camera performance.
+
+Only recommend purchasing a second camera if camera-guided experiments demonstrate sufficient benefit.
+
+No purchase is authorized.
+
+## 11. General-purpose household manipulation
+
+Maintain the original objective of a general-purpose robot capable of functioning across ordinary homes.
+
+Prioritize adaptability, integrated execution and dexterity.
+
+Continue developing capabilities including:
+
+- Retrieving, operating and returning ordinary household tools.
+- Vacuuming and using the owner's existing Swiffer.
+- Scrubbing countertops.
+- Manipulating sponges, handled dish sponges, dishwashing wands and bottle brushes.
+- Coordinated two-arm dishwashing and rinsing.
+- Handling plates, cups, mugs, bowls, utensils and cookware.
+- Loading and unloading both dishwasher racks.
+- Opening drawers and cupboards.
+- Retrieving objects from shelves.
+- Transferring objects between hands.
+- Manipulating small, thin and irregular objects.
+- Separating, spreading, folding and stacking laundry.
+- Navigating household environments.
+- Detecting failures and recovering autonomously.
+
+Avoid dependence on specialized furniture, prepared grasp points and precise household arrangements.
+
+Keep assisted solutions available as separately evaluated baselines.
+
+## 12. Cloth simulation and physical transfer
+
+Continue investigating cloth mechanics using the available GPU and suitable hybrid simulation methods.
+
+The current cloth simulation remains insufficiently validated for real-world mechanical conclusions.
+
+Prioritize:
+
+- Adaptive and localized mesh refinement.
+- Realistic stretching, bending and shear behavior.
+- Friction and self-contact.
+- Through-face and edge contact.
+- Layer separation.
+- Wrinkles and folds.
+- Actual garment geometry.
+- Acquisition from ordinary surfaces.
+- Complete garment handling.
+- Comparison against measured physical textile behavior.
+
+Independently investigate Fable's alternative cloth solver and its reported failures against physical drape measurements and pinched-hang behavior.
+
+Compare solver predictions against physical reference data, mesh convergence and alternative numerical implementations.
+
+Avoid selecting gripper hardware around simulation artifacts.
+
+Develop inexpensive, reversible physical validation proposals where appropriate, including printable CAD, procedures, instrumentation, estimated costs and explicit rejection criteria.
+
+## 13. Avoid premature optimization
+
+Regularly reconsider the complete architecture and engineering priorities.
+
+Before beginning a detailed component investigation, establish:
+
+- Which demonstrated household task failure motivates it.
+- Whether its result could materially influence an architectural decision.
+- Whether a cheaper integrated simulation or physical experiment could resolve the uncertainty.
+- Whether improvements elsewhere would deliver greater practical capability.
+
+Maintain scientific rigor while prioritizing meaningful improvements in complete robot performance.
+
+Continue evaluating alternative arrangements of the arms, wrists, hand geometry, lift mechanism, mobile base and sensing systems wherever evidence warrants.
+
+Review safety, manufacturability, reliability, accessibility and maintainability throughout development.
+
+## 14. Shared computing resources
+
+Both engineering lines share the same Linux laptop and NVIDIA RTX 4070 Laptop GPU.
+
+You have permission to use the GPU for simulation, rendering, training and inference.
+
+Before bulk work:
+
+- Inspect active computation and simulation workers.
+- Check whether the independent Claude checkout has active GPU jobs or resource locks.
+- Verify available VRAM, thermal conditions and free storage.
+- Ensure only one GPU simulation worker is active across both development lines.
+- Maintain approximately 1.3 GB of available VRAM.
+- Abort GPU workloads at 85°C.
+
+An idle Claude terminal session may remain open. Do not interfere with it.
+
+Maintain the existing combined project storage budget:
+
+- 80 GB normal operation.
+- 100 GB maximum.
+- Preserve 20 GB of headroom during normal operation.
+
+Include both development checkouts and their project-specific environments, caches and generated artifacts in the accounting.
+
+Install required open-source dependencies only within isolated project environments. Preserve system configuration and obtain authorization before changing drivers, kernel settings or global packages.
+
+## 15. Safety and authorization
+
+The following remain mandatory:
+
+- Simulation, analysis and design only.
+- No hardware operation.
+- No purchases.
+- No paid compute.
+- No uploads of private information.
+- No external publication of unpublished research.
+- No modification of the independent Fable checkout.
+- No uncontrolled shared GPU usage.
+- No destructive Git operations.
+- No changes to frozen historical evidence.
+
+Keep private household data, raw footage, simulation dumps, local datasets, generated binaries, caches and unpublished manuscript drafts outside Git.
+
+Preserve the research paper, experimental protocols, evidence index, hardware designs, qualification criteria and video storyboard.
+
+Capture continuous simulation footage of both successes and meaningful failures. Produce updated demonstration videos as integrated capabilities improve.
+
+## 16. Order of work
+
+Begin immediately and proceed autonomously through the following priorities.
+
+1. Verify repository identity, checkpoint and branch integrity.
+2. Establish the independent codex-development branch.
+3. Reproduce the verified Codex baseline using RESUME.md.
+4. Fetch and inspect the committed Fable development history.
+5. Independently reproduce representative Fable G7 and recovery results.
+6. Audit benchmark fairness, physical assumptions, safety criteria and computational feasibility.
+7. Establish the cross-branch comparison documents and quantitative baseline.
+8. Evaluate Fable's planner, hardware variants and combined configurations.
+9. Integrate demonstrated improvements while preserving independent controls.
+10. Develop original architectural and algorithmic improvements.
+11. Test complete robot performance in unfamiliar environments.
+12. Continue laundry, dexterity, perception, safety and recovery development.
+13. Maintain technically credible progress toward a physically buildable household robot.
+
+Do not stop after completing the comparative review or reproducing Fable's results.
+
+Continue independently investigating and implementing worthwhile improvements.
+
+## 17. Persistent engineering operation
+
+You are operating in a persistent engineering session.
+
+Work autonomously, make routine engineering decisions, run experiments, analyze failures, improve designs, test implementations and push verified milestones to the authorized branch without repeatedly requesting permission.
+
+Use specialist subagents for parallel engineering investigations where appropriate, while maintaining centralized experimental records and avoiding competing resource-intensive jobs.
+
+Provide concise progress updates covering substantive discoveries, architectural decisions, regressions and improvements.
+
+At major milestones, report:
+
+- Current best buildable architecture.
+- Complete task performance.
+- Generalization performance.
+- Improvements over both previous development lines.
+- Outstanding failures.
+- Estimated delivered cost.
+- Storage and computing usage.
+- Changes committed and pushed.
+- The next highest-value engineering investigation.
+
+Maintain an up-to-date restart checkpoint so another Codex or Fable session can continue without losing progress.
+
+The central measure of success is the robot's increasing ability to perform unfamiliar, useful household work safely, reliably, affordably and independently.
