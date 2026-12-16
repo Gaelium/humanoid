@@ -28,7 +28,7 @@ new simulations and physical measurements.
 | Complete household chores on integrated machine | unverified | unverified | unverified | — | — |
 | Planning latency, G7 | no matched timer | 1.53 s median, 79.16 s p95 historical | pending | — | — |
 | Physical feasibility | unqualified | unqualified | unqualified | — | — |
-| Estimated delivered cost, USD | 2,777.56 incomplete | 4,859.92 provisional | 6,022.24 dry scenario | incompatible | incompatible |
+| Estimated delivered cost, USD | 2,777.56 incomplete | 4,859.92 provisional | 5,380.98 expected dry | incompatible | incompatible |
 
 “Historical” means the score can be reconstructed from artifacts stored
 at the pinned Fable commit. The single-source controller must earn its
@@ -125,8 +125,8 @@ No result here contributes extra observations to the complete panel.
 All four configurations used different planning logic or simulation
 assets. The CPU scheduling load also varied across launches. Neither
 the times nor the sample justify a hardware selection. Under the
-[revised cost assumptions](hardware/cx_cost/README.md), the cheaper
-dry repeat with the owner's laptop still misses the target by $1,022.24.
+[first cost sensitivity](hardware/cx_cost/README.md), the cheaper
+dry repeat with the owner's laptop missed the target by $1,022.24.
 The protected 132 mm hand cannot enclose both existing roll drives in
 their current positions. A complete household cost is unknown.
 
@@ -153,14 +153,25 @@ There is no Phase 2 controller gain in this repeat.
 
 ## Cost basis · 16 December 2026 UTC
 
-Use Fable's $4,859.92 as the provisional working baseline. The
-$6,022.24 dry scenario differs by $1,162.32 on mixed scope. This
-difference has no interpretation as an increase in expected installed
-cost. [The updated brief](Household_Robot_Codex.md) requires economical,
-expected and conservative comparisons including separate spares, tools,
-prototype expenses, contingency and unresolved costs. Preserve the
-three historical figures while changes in price, quantity, fabrication
-and scope are reconciled.
+Keep Fable's $4,859.92 as the provisional working baseline. In the
+[reconciliation](hardware/cx_cost/reassessment.md) the original parts
+repriced to $3,894.40. Adding Fable's changes gives $4,859.92. Removing
+its spare kit and rework reserve and replacing the relay computer with
+an owner laptop cradle gives $4,485.16. Retain the historical $6,022.24
+dry sensitivity. The revised expected case falls by $641.26 with
+separate procurement, quantity and fabrication assumptions.
+
+| Delivered, one installed dry mobile machine | Economical | Expected | Conservative |
+|---|---:|---:|---:|
+| Total USD | 5,142.37 | 5,380.98 | 6,177.71 |
+| Excess over target | 142.37 | 380.98 | 1,177.71 |
+
+These are sourcing scenarios. No coverage probability is assigned.
+The $4,963.78 stock-tube option requires an unproven manufacturing
+route. Preserve brakes, monitoring and other protective functions in
+every case. Tools, first-use setup, spares and rework remain separate.
+Wet and occupied-space protection and qualification costs remain open.
+See [machine-readable assignments](hardware/cx_cost/reassessment.csv).
 
 ## Component changes on the Codex line · 16 December 2026 UTC
 
@@ -202,3 +213,24 @@ normal-load and pressure-center agreement on correlated samples from
 two failed attempts. The second finger still missed the article.
 No additional chores, real-world transfers or held-out trials are
 claimed for these changes.
+
+## CUDA controls and regressions
+
+The [continuous measurements](cx/results/cxdevice01.json) supplement the
+paired credit table. Batch world steps, ray casts, image checks, force
+samples and pickup trials have separate denominators. No Fable timing
+was collected in these exact workloads. Every cross-line timing gain
+is therefore unavailable.
+
+| Codex development control | Reference | Candidate | Regression or limitation |
+|---|---:|---:|---|
+| Plate 64-world batch, wall median | 71.33 ms CPU 4.1 | 38.27 ms CUDA 4.1 | 2/64 failed at least one angular-rate comparison |
+| Depth direct check, 320 pairs | 11.2129 ms CPU | 0.4201 ms CUDA | Both paused under all three degraded profiles |
+| Cleaning, 320 images | 1.3663 ms CPU | 0.3097 ms CUDA | 3 slower pairs |
+| Ray casting, 200 casts | 166.33 ms CPU 4.1 | 3.315 ms CUDA 4.1 | 0/320 match to 3.3.7, 320/320 to 4.1 |
+| Moving cuff R2 and R8, complete load dropouts | 4,511 | 0 | 17 misses, 2 extra weak contacts, no opposing contact |
+
+Timing windows include thermal pauses. See [GPU controls](cx/GPU.md)
+and [ray study](cxsense/cxray01.md) for setup costs, sensitivity and
+numerical scope. These are Codex changes only. The CPU historical
+controller scores remain authoritative for matched task histories.

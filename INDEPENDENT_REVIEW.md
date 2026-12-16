@@ -264,3 +264,41 @@ integration](cxcloth/results07.md) constrain the Codex pile simulator.
 Neither supplies fresh physical validation for the Fable drape solver.
 Check moving material, bilateral engagement and coupled dynamics before
 changing jaw force or surface material.
+
+## Reassessment after the owner review · 16 December 2026 UTC
+
+The $4,859.92 working estimate in Fable `9824e719022a6a34198d291a9e92998af14a4aaa`
+is credible as a provisional procurement outline. Reproduce Fable R,
+B and the [reassessment](hardware/cx_cost/reassessment.md) with
+`python -m hardware.cx_cost.reassess --bridge` and `--items`. On
+comparable dry scope, remove $87 spares and $200 rework before tax
+and replace the proposed relay with a mount for the owner's laptop.
+This reduces B to $4,485.16. New expected installed cost $5,380.98
+includes estimates of $359 additional brake and stop provisions,
+$241.76 harness and $156.50 electrical and deck provisions relative to
+B before tax. Keep these functions pending evidence for alternatives.
+Maintain the original bill unchanged. Current asking prices, inherited
+prices, estimates, purchased quantities and unpriced functions have
+different evidentiary status. A wet-capable complete build remains
+unverified. No paid orders were made.
+
+## Reproducibility of the simulated camera and motion controls
+
+Fable's G8 gains and the original checkpoint's side-plane method depend
+on the native camera implementation. In [cxray01](cxsense/cxray01.md),
+200 ray sets and 320 noisy images compiled from identical XML and state
+were equivalent between 4.1 CPU and CUDA on in-range optical depth.
+There were 37 geometry ID ties or disagreements and zero article boundary
+differences. Neither 4.1 backend reproduced any original image. Preserve
+the native 3.3.7 input stream for historical comparison. A new renderer
+must be scored with both controllers on matched new inputs. Likewise,
+the [rapid release test](cx/GPU.md) failed angular rate limits at two
+states. No robot motion or safety result is ported between solvers.
+
+[The cxray02 crossover](cxsense/cxray02.md) isolates 34,794 changed ray
+results in four casts. Two independent legacy pruning interventions
+together reconcile the modern in-range masks and distances against an
+unpruned legacy control. Four sets of 64 individual legacy ray queries
+also match. All 280 earlier direct rechecks retained the same decision
+and reason despite the altered coverage. This supports a separate new
+optical control. It does not establish unchanged article pose or actions.

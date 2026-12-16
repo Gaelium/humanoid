@@ -1,0 +1,565 @@
+{
+  "all_prior_D": {
+    "complete": 0,
+    "coverage": 0,
+    "n": 280,
+    "outcome": 280,
+    "reason_and_outcome": 280
+  },
+  "batch": "cxray02",
+  "casts": [
+    {
+      "added": 0,
+      "calibration": {
+        "origin": 0.0,
+        "projection": 0.0,
+        "vectors": 0.0
+      },
+      "case": "cup/nominal",
+      "cast": "original",
+      "changed_valid": 7564,
+      "images": {
+        "dusk": {
+          "new": true,
+          "old": true,
+          "pixels": 57463,
+          "validity": 1818
+        },
+        "glare": {
+          "new": true,
+          "old": true,
+          "pixels": 73593,
+          "validity": 3323
+        },
+        "initial": {
+          "new": true,
+          "old": true,
+          "pixels": 79167,
+          "validity": 3372
+        },
+        "repeat": {
+          "new": true,
+          "old": true,
+          "pixels": 79379,
+          "validity": 3370
+        }
+      },
+      "lost": 3578,
+      "open": {
+        "54:bfore": 831,
+        "56:bdrop": 127,
+        "58:bbeltcase": 2567,
+        "59:byoke": 76,
+        "5:edge1": 3883,
+        "60:bpitchl": 10,
+        "68:bpalm": 23,
+        "69:bguide": 19,
+        "6:surface": 3606
+      },
+      "open_to_cpu": {
+        "changed": 0,
+        "cpu_valid": 163868,
+        "different_article": 0,
+        "different_label": 0,
+        "different_mask": 0,
+        "first_parts": {},
+        "gained": 0,
+        "gpu_valid": 163868,
+        "lost": 0,
+        "max_m": 0.0,
+        "outside": 0,
+        "rays": 196608,
+        "second_parts": {}
+      },
+      "open_to_cuda": {
+        "changed": 0,
+        "cpu_valid": 163868,
+        "different_article": 0,
+        "different_label": 0,
+        "different_mask": 0,
+        "first_parts": {},
+        "gained": 0,
+        "gpu_valid": 163868,
+        "lost": 0,
+        "max_m": 2.48245868306185e-13,
+        "outside": 0,
+        "rays": 196608,
+        "second_parts": {}
+      },
+      "prior": {
+        "0:floor": 3883,
+        "10:knob-1": 1,
+        "11:panel1": 484,
+        "1:back_wall": 716,
+        "69:bguide": 23,
+        "6:surface": 2858,
+        "7:case": 2263,
+        "9:panel-1": 914
+      },
+      "residuals": {
+        "A": 3593,
+        "AB": 0,
+        "B": 7572,
+        "legacy": 11142
+      },
+      "scalar": {
+        "labels": 0,
+        "max_m": 0.0,
+        "n": 64
+      }
+    },
+    {
+      "added": 0,
+      "calibration": {
+        "origin": 0.0,
+        "projection": 0.0,
+        "vectors": 0.0
+      },
+      "case": "cup/nominal",
+      "cast": "drift",
+      "changed_valid": 7620,
+      "images": {
+        "drift": {
+          "new": true,
+          "old": true,
+          "pixels": 80165,
+          "validity": 3361
+        }
+      },
+      "lost": 3571,
+      "open": {
+        "54:bfore": 830,
+        "56:bdrop": 126,
+        "58:bbeltcase": 2565,
+        "59:byoke": 75,
+        "5:edge1": 3919,
+        "60:bpitchl": 12,
+        "68:bpalm": 43,
+        "69:bguide": 28,
+        "6:surface": 3593
+      },
+      "open_to_cpu": {
+        "changed": 0,
+        "cpu_valid": 164031,
+        "different_article": 0,
+        "different_label": 0,
+        "different_mask": 0,
+        "first_parts": {},
+        "gained": 0,
+        "gpu_valid": 164031,
+        "lost": 0,
+        "max_m": 0.0,
+        "outside": 0,
+        "rays": 196608,
+        "second_parts": {}
+      },
+      "open_to_cuda": {
+        "changed": 0,
+        "cpu_valid": 164031,
+        "different_article": 0,
+        "different_label": 0,
+        "different_mask": 0,
+        "first_parts": {},
+        "gained": 0,
+        "gpu_valid": 164031,
+        "lost": 0,
+        "max_m": 1.7784662631470383e-12,
+        "outside": 0,
+        "rays": 196608,
+        "second_parts": {}
+      },
+      "prior": {
+        "0:floor": 3919,
+        "10:knob-1": 1,
+        "11:panel1": 484,
+        "1:back_wall": 717,
+        "69:bguide": 43,
+        "6:surface": 2854,
+        "7:case": 2250,
+        "9:panel-1": 923
+      },
+      "residuals": {
+        "A": 3599,
+        "AB": 0,
+        "B": 7616,
+        "legacy": 11191
+      },
+      "scalar": {
+        "labels": 0,
+        "max_m": 0.0,
+        "n": 64
+      }
+    },
+    {
+      "added": 0,
+      "calibration": {
+        "origin": 0.0,
+        "projection": 0.0,
+        "vectors": 0.0
+      },
+      "case": "plate/room",
+      "cast": "original",
+      "changed_valid": 2687,
+      "images": {
+        "dusk": {
+          "new": true,
+          "old": true,
+          "pixels": 52861,
+          "validity": 2272
+        },
+        "glare": {
+          "new": true,
+          "old": true,
+          "pixels": 74742,
+          "validity": 3267
+        },
+        "initial": {
+          "new": true,
+          "old": true,
+          "pixels": 80819,
+          "validity": 3317
+        },
+        "repeat": {
+          "new": true,
+          "old": true,
+          "pixels": 80921,
+          "validity": 3292
+        }
+      },
+      "lost": 3508,
+      "open": {
+        "10:panel-1": 40,
+        "57:bfore": 823,
+        "59:bdrop": 129,
+        "5:edge1": 1559,
+        "61:bbeltcase": 2520,
+        "62:byoke": 67,
+        "63:bpitchl": 12,
+        "71:bpalm": 39,
+        "72:bguide": 27,
+        "7:surface": 979
+      },
+      "open_to_cpu": {
+        "changed": 0,
+        "cpu_valid": 159262,
+        "different_article": 0,
+        "different_label": 0,
+        "different_mask": 0,
+        "first_parts": {},
+        "gained": 0,
+        "gpu_valid": 159262,
+        "lost": 0,
+        "max_m": 1.1102230246251565e-15,
+        "outside": 0,
+        "rays": 196608,
+        "second_parts": {}
+      },
+      "open_to_cuda": {
+        "changed": 0,
+        "cpu_valid": 159262,
+        "different_article": 0,
+        "different_label": 0,
+        "different_mask": 0,
+        "first_parts": {},
+        "gained": 0,
+        "gpu_valid": 159262,
+        "lost": 0,
+        "max_m": 2.7555735471196385e-13,
+        "outside": 0,
+        "rays": 196608,
+        "second_parts": {}
+      },
+      "prior": {
+        "0:floor": 1408,
+        "10:panel-1": 516,
+        "12:panel1": 91,
+        "1:back_wall": 2341,
+        "6:side_return": 218,
+        "72:bguide": 39,
+        "7:surface": 1198,
+        "8:case": 384
+      },
+      "residuals": {
+        "A": 3545,
+        "AB": 0,
+        "B": 2673,
+        "legacy": 6195
+      },
+      "scalar": {
+        "labels": 0,
+        "max_m": 0.0,
+        "n": 64
+      }
+    },
+    {
+      "added": 0,
+      "calibration": {
+        "origin": 0.0,
+        "projection": 0.0,
+        "vectors": 0.0
+      },
+      "case": "plate/room",
+      "cast": "drift",
+      "changed_valid": 2758,
+      "images": {
+        "drift": {
+          "new": true,
+          "old": true,
+          "pixels": 81531,
+          "validity": 3299
+        }
+      },
+      "lost": 3508,
+      "open": {
+        "10:panel-1": 36,
+        "57:bfore": 825,
+        "59:bdrop": 129,
+        "5:edge1": 1598,
+        "61:bbeltcase": 2521,
+        "62:byoke": 65,
+        "63:bpitchl": 15,
+        "71:bpalm": 62,
+        "72:bguide": 28,
+        "7:surface": 987
+      },
+      "open_to_cpu": {
+        "changed": 0,
+        "cpu_valid": 159540,
+        "different_article": 0,
+        "different_label": 0,
+        "different_mask": 0,
+        "first_parts": {},
+        "gained": 0,
+        "gpu_valid": 159540,
+        "lost": 0,
+        "max_m": 8.881784197001252e-16,
+        "outside": 0,
+        "rays": 196608,
+        "second_parts": {}
+      },
+      "open_to_cuda": {
+        "changed": 0,
+        "cpu_valid": 159540,
+        "different_article": 0,
+        "different_label": 0,
+        "different_mask": 0,
+        "first_parts": {},
+        "gained": 0,
+        "gpu_valid": 159540,
+        "lost": 0,
+        "max_m": 3.2218672174622043e-13,
+        "outside": 0,
+        "rays": 196608,
+        "second_parts": {}
+      },
+      "prior": {
+        "0:floor": 1444,
+        "10:panel-1": 522,
+        "12:panel1": 104,
+        "1:back_wall": 2341,
+        "6:side_return": 218,
+        "72:bguide": 62,
+        "7:surface": 1199,
+        "8:case": 376
+      },
+      "residuals": {
+        "A": 3549,
+        "AB": 0,
+        "B": 2740,
+        "legacy": 6266
+      },
+      "scalar": {
+        "labels": 0,
+        "max_m": 0.0,
+        "n": 64
+      }
+    }
+  ],
+  "checks": {
+    "cup/nominal": {
+      "current": {
+        "drift": {
+          "host": true,
+          "reason": "depth",
+          "result": "changed",
+          "source": true
+        },
+        "dusk": {
+          "host": true,
+          "reason": "coverage",
+          "result": "unknown",
+          "source": true
+        },
+        "glare": {
+          "host": true,
+          "reason": "local_gap",
+          "result": "unknown",
+          "source": true
+        },
+        "repeat": {
+          "host": true,
+          "reason": "",
+          "result": "pass",
+          "source": true
+        }
+      },
+      "historical": {
+        "drift": {
+          "host": true,
+          "reason": "depth",
+          "result": "changed",
+          "source": true
+        },
+        "dusk": {
+          "host": true,
+          "reason": "coverage",
+          "result": "unknown",
+          "source": true
+        },
+        "glare": {
+          "host": true,
+          "reason": "local_gap",
+          "result": "unknown",
+          "source": true
+        },
+        "repeat": {
+          "host": true,
+          "reason": "",
+          "result": "pass",
+          "source": true
+        }
+      }
+    },
+    "plate/room": {
+      "current": {
+        "drift": {
+          "host": true,
+          "reason": "depth",
+          "result": "changed",
+          "source": true
+        },
+        "dusk": {
+          "host": true,
+          "reason": "coverage",
+          "result": "unknown",
+          "source": true
+        },
+        "glare": {
+          "host": true,
+          "reason": "local_gap",
+          "result": "unknown",
+          "source": true
+        },
+        "repeat": {
+          "host": true,
+          "reason": "",
+          "result": "pass",
+          "source": true
+        }
+      },
+      "historical": {
+        "drift": {
+          "host": true,
+          "reason": "depth",
+          "result": "changed",
+          "source": true
+        },
+        "dusk": {
+          "host": true,
+          "reason": "coverage",
+          "result": "unknown",
+          "source": true
+        },
+        "glare": {
+          "host": true,
+          "reason": "local_gap",
+          "result": "unknown",
+          "source": true
+        },
+        "repeat": {
+          "host": true,
+          "reason": "",
+          "result": "pass",
+          "source": true
+        }
+      }
+    }
+  },
+  "legacy": {
+    "commit": "8da1a13c5de0cf23d11f23937a7953c555d47bf6",
+    "cpu_s": 2.71165,
+    "device": null,
+    "packages": {
+      "mujoco": "3.3.7",
+      "numpy": "2.2.6",
+      "scipy": "1.15.3"
+    },
+    "peak_kib": 203516,
+    "python": "3.10.12",
+    "sha256": "a3fdc867212c586cb3730b5a907ec6729c4bb1c854f5f9c61802f8bd9c9adba8",
+    "sources": "1c89db03a4c1dc3fc89ceb5b9a31e3b0ea3e0c39e9775dd56ff3d200da3afb38",
+    "start": "2026-12-16T02:45:18.103956+00:00",
+    "wall_s": 5.56722
+  },
+  "modern": {
+    "commit": "8da1a13c5de0cf23d11f23937a7953c555d47bf6",
+    "cpu_s": 2.2575,
+    "device": {
+      "arch": 89,
+      "device": "NVIDIA GeForce RTX 4070 Laptop GPU",
+      "warp": "1.20.1"
+    },
+    "packages": {
+      "mujoco": "4.1.0",
+      "numpy": "2.2.6",
+      "scipy": "1.15.3"
+    },
+    "peak_kib": 485396,
+    "python": "3.12.16",
+    "sha256": "9f423d983649e235ae59cfc71055801e48dc1e640a7ac70e7148d2bf66e8466b",
+    "sources": "1c89db03a4c1dc3fc89ceb5b9a31e3b0ea3e0c39e9775dd56ff3d200da3afb38",
+    "start": "2026-12-16T02:45:44.545884+00:00",
+    "wall_s": 2.98983
+  },
+  "observed_images": 10,
+  "residuals": {
+    "A": 14286,
+    "AB": 0,
+    "B": 20601,
+    "legacy": 34794
+  },
+  "scenes": {
+    "cup/nominal": {
+      "position": 0.0,
+      "rotation": 5.551115123125783e-17,
+      "size": 0.0
+    },
+    "plate/room": {
+      "position": 0.0,
+      "rotation": 1.1102230246251565e-16,
+      "size": 0.0
+    }
+  },
+  "snapshot_bytes": 44138295,
+  "snapshots": {
+    "cup/nominal": "9ee97ae592267431f4c6d47f5d037039d8baa86ba72759c6e829fc0dad27f73b",
+    "plate/room": "8ffe42705c8ae1549577cb7f95e10f1bbeda362cc2b21abf1c86b35021ecd508"
+  },
+  "source": {
+    "archive": {
+      "batch": "cxrefresh01",
+      "commit": "63f79260c6049a597e1da9cb4d3248265ddfd0df",
+      "packages": {
+        "mujoco": "3.3.7",
+        "numpy": "2.2.6",
+        "scipy": "1.15.3"
+      },
+      "python": "3.10.12",
+      "raw_digest": "099a7d8caeeb2934d63262bc43df15d4ff59c59050bcce66fe21ca41a191f4cd",
+      "source": "0c8347bc65ac2b3e1be177ad2111ba53f0e61fe725c8259eb56b9260781a0cfe"
+    },
+    "commit": "a6c252bcae003f52e130a5f53edf540d1354ad5f",
+    "rays": "a14f5ccc83ea1d5f6ce56582e2288b9fafe4c4f8ba1ce98f719fbd713c8e15ca"
+  },
+  "supported": true
+}

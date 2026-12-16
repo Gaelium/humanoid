@@ -55,10 +55,10 @@ tests four material descriptions under a separate static solver.
 The [eight diagnostic requests](cx/diagnostic.md) include seven delayed
 B credits vs eight D and five each for A and C. Check the changed bowl
 load before declaring a trajectory match. Report the full panel separately.
-The [lean dry bill](hardware/cx_cost/README.md) reaches $6,022.24.
+The [initial dry sensitivity](hardware/cx_cost/README.md) reached $6,022.24.
 Physical packaging and wet use remain open. Check actual CPU package
-temperature by sensor type. Zone numbers can vary. Spread CPU workers
-across core clusters on this laptop.
+temperature by sensor type. Zone numbers can vary. Use a single
+simulation worker with a separate GPU supervisor lane on this laptop.
 
 [The camera execution pilot](cxsense/cxview02.md) matched 18/18 archival
 decisions. The H alternative recovered one mug and lost a plate to
@@ -81,8 +81,8 @@ IDs. The private copy under .local is an inactive backup. Use the
 [one-worker launcher](cx/PROTOCOL.md#lower-load-revision--0138-utc)
 at the active root, even for short runs. Check the CPU package by sensor
 type, inspect worker locks and guard storage. Keep temperature pauses
-in timing reports. Host GPU visibility was confirmed and CUDA validation
-is still pending. No other branch or tag needs a write.
+in timing reports. [CUDA is operational](cx/GPU.md), including an
+independent activity and memory monitor. No other branch or tag needs a write.
 
 On the [48 mug orientations](cxsense/cxangle01.md), the opposite
 post recovered four targets over a second exposure from the first post.
@@ -91,10 +91,10 @@ Investigate the shared body-fit refusals before changing sensors.
 outboard contact. Retain both original failed acquisitions.
 
 The owner reviewed the Fable bill and set $4,859.92 as the provisional
-cost baseline. Keep the $6,022.24 dry case for sensitivity. Reconcile
-overlaps, delivery, sourcing and fabrication under the
-[latest amendment](Household_Robot_Codex.md). Keep spares, reusable
-tools and development out of installed costs.
+cost baseline. [The new dry scenarios](hardware/cx_cost/reassessment.md)
+are $5,142.37, $5,380.98 and $6,177.71. Keep setup, spares, reusable
+tools and rework separate. Check actual cable routes, mast stock
+tolerances and brake release hardware before changing the bill.
 
 The [guide-pair calculation](hardware/cx_cost/tandem.md) defers a
 second bearing block. It requires a tightly matched assembly and
@@ -117,3 +117,27 @@ reviewing the follow-up optical results.
   Retain the competing aligned rule. The opposing finger's absence
   persists. Consult [traction](cxcloth/results06.md) before changing
   friction. No new gripper is selected.
+
+## Device and fidelity checks
+
+Use [the GPU protocol](cx/GPU.md) before new work. The physical RTX
+is visible to the approved host wrapper. Register every new job there.
+Take the same accelerator lease across both lines. Do not enqueue an
+independent CPU simulation during a GPU run. Hold the original CPU
+scoring implementation fixed. The two release frames in [cxrigid01](cx/RIGID.md)
+and the cross-version discrepancy in [cxray01](cxsense/cxray01.md)
+prevent unconditional substitution. The [direct depth comparison](cxsense/cxdepth01.md)
+is a candidate when supplied exactly the same images.
+
+Read [cxcloth09](cxcloth/results09.md) before running another grip.
+The early pilot covered 282 pre-contact exchanges. The first continuation
+stopped at a 95 °C package sample after 15 completed blocks (0–14). The GPU
+peaked at 59 °C. Require the registered resume sequence and report
+loaded exchanges independently. Retain all partial logs. Audit the
+synthetic speed test separately from coupled pile motion.
+
+The [two-scene crossover](cxsense/cxray02.md) isolated candidate
+pruning in the 3.3.7 batch raycaster. Legacy without pruning and CPU
+and CUDA 4.1 agree on visible depth in these four casts. Preserve
+all original G8 comparisons. Evaluate the corrected camera under a
+new name with both controllers.

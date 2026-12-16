@@ -364,3 +364,38 @@ NVIDIA EGL. The first ordered physics attempt was stopped after a
 monitor core its maximum interval was 82.44 ms. Check
 `bash cx/gpu.sh probe` and the ordered and parallel controls. Repeated
 towel worlds cannot substitute for distinct states or actual chores.
+
+## 2026-12-16 · Distinct worlds, contact resolution and delivered scope
+
+- `488bded33773573e225c531f6c179e1b5316e9a6` froze [64 plate
+  predictions](cx/RIGID.md). The 128-copy towel benchmark could not
+  settle whether the speed transferred to varied states. The same-version
+  median increased from 17,944 to 33,445 world steps/s. Only 62 of 64
+  clear both native controls, with failures at release. Investigate
+  angular rate and contact selection. Reproduce with the native and host
+  commands followed by `bash cx/gpu.sh rigid`.
+- `a6c252bcae003f52e130a5f53edf540d1354ad5f` recorded the [moving
+  strip](cxcloth/results08.md) and [depth controls](cxsense/cxdepth01.md).
+  Staggered sites eliminated 4,511 complete numerical dropouts. Two
+  extra weak contacts and 17 misses remain. The second finger never
+  loaded. Direct image checks matched 320/320 with 26.69× median speed.
+  Repeat `bash cx/gpu.sh depth` in an isolated reproduction with the
+  prior images. Review the new [pile protocol](cxcloth/protocol09.md)
+  and check for errors introduced by feedback.
+- `8d9b6704d011e6a3a38c56d5d3a6454b9cc4efe2` reconciled the original,
+  Fable and Phase 2 parts. Fable supplied the intermediate price bridge
+  and provisional working bill. Codex introduced explicit purchase
+  counts, substitutions, fabrication alternatives and three installed
+  scenarios. The dry expected case dropped $641.26 from the earlier
+  sensitivity to $5,380.98. See `python -m hardware.cx_cost.reassess
+  --bridge`. Verify real harness length, stops and machining before
+  counting the stock-tube saving. Wet protection remains unpriced.
+- `8da1a13c5de0cf23d11f23937a7953c555d47bf6` published the
+  [device audit](cx/GPU.md) and registered the contact benchmark and
+  optical crossover. The new ray kernel matched all 320 contemporary
+  CPU images and **zero** original images. No historical control changed.
+  Recheck `python -m cx.device_report` on the original local logs and
+  [isolate the two ray filters](cxsense/raycross_protocol.md).
+  The new CUDA, sampling and guard implementations are Codex work.
+  These studies use development simulations. No task gain is attributed
+  to a numerical speedup.
