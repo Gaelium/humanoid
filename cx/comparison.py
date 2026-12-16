@@ -2,7 +2,9 @@
 import argparse
 import csv
 from io import StringIO
+from itertools import product
 import json
+import numpy as np
 
 from .reference import ROOT
 from .stats import wilson
@@ -89,11 +91,49 @@ def recovery_runs():
                      "pinned retry", "pinned watch", r, name, "discordant proportions")
 
 
+def optics():
+    """Audit the exported optical pairs and enumerate all 4^4 layout resamples."""
+    batch = "cxangle02"
+    run = json.loads((ROOT/"cxsense"/(batch+".json")).read_text())
+    values, images = {m:{} for m in run["outcomes"]}, {}
+    with (ROOT/"cxsense"/(batch+".csv")).open() as f:
+        for r in csv.DictReader(f):
+            key = r["layout"], float(r["offset_deg"])
+            frame = r["seed"], r["R_sha256"]
+            group = values[r["method"]]
+            if (key in group or images.setdefault(key, frame) != frame
+                    or r["target"] not in ("0", "1") or r["target"] > r["accepted"]):
+                raise ValueError("Invalid optical trial")
+            group[key] = int(r["target"])
+    layouts = sorted({k[0] for k in images})
+    if len(layouts) != 4 or any(sum(x == name for x, _ in images) != 12 for name in layouts):
+        raise ValueError("Optical panel must contain four complete layouts")
+    for m, vs in values.items():
+        if set(vs) != set(images) or sum(vs.values()) != run["outcomes"][m]["targets"]:
+            raise ValueError("Optical score disagreement")
+    for contrast in (*run["contrasts"], "S->U"):
+        left, right = contrast.split("->")
+        a, b = values[left], values[right]
+        delta = {key:b[key]-a[key] for key in images}
+        g, l = sum(v == 1 for v in delta.values()), sum(v == -1 for v in delta.values())
+        if contrast in run["contrasts"]:
+            r = run["contrasts"][contrast]
+            if (r["gains"], r["losses"]) != (g, l):
+                raise ValueError("Optical discordance mismatch")
+        changes = [sum(v for (x, _), v in delta.items() if x == name) for name in layouts]
+        draws = [sum(s)/48 for s in product(changes, repeat=4)]
+        stats = dict(old=sum(a.values()), new=sum(b.values()), n=48, gains=g, losses=l,
+                     delta95=np.quantile(draws, [.025, .975]).tolist())
+        yield record("optics", "mug", "four layouts", "target", left, right, stats,
+                     batch, "exact layout bootstrap")
+
+
 def rows():
     yield from archive_rows()
     yield from camera_pilot()
     yield from diagnostics()
     yield from recovery_runs()
+    yield from optics()
 
 
 def generate():

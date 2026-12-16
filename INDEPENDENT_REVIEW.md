@@ -238,3 +238,29 @@ single camera pending results under genuine occlusion, latency and
 integrated movement. The [4 kHz pile replays](cxcloth/results05.md)
 confirm the missing outboard load in both simulated controls before
 first pad collision. These studies add diagnostic evidence only.
+
+## Codex observations on the frozen Fable planner · 16 December 2026 UTC
+
+At `9824e719022a6a34198d291a9e92998af14a4aaa` the one-frame
+fxsight07 aggregate measures executed outcomes on the existing panel.
+A successful side-plane fit still leaves mug orientations unresolved.
+[The independent audit](cxsense/cxangle02.md) isolates a 0.77 rad
+eligibility condition in the inherited fitting code and an ambiguous
+half-turn. On identical frames, dropping the condition alone added
+ten wrong acceptances. Requiring direct stem evidence recovered 23
+targets from the restricted stem control with no new wrong acceptances.
+Retain both controls and test guidance in dynamics. No reassignment of
+the published G8 credits or physical camera recommendation.
+
+[The plate replay](cxsense/cxplate01.md) reproduced both native terminal
+states in cxview02 under the frozen planner. A brief excess at 4 kHz
+was detected at just three of the 20 possible 200 Hz offsets. Preserve
+Fable's scoring cadence for comparisons. Report the independent full-rate
+observer separately. The slower grip is a Codex experiment in execution,
+with no change to the plan or the isolated optional safety import.
+
+[Loaded-finger traction](cxcloth/results06.md) and [fixed-site
+integration](cxcloth/results07.md) constrain the Codex pile simulator.
+Neither supplies fresh physical validation for the Fable drape solver.
+Check moving material, bilateral engagement and coupled dynamics before
+changing jaw force or surface material.

@@ -149,3 +149,11 @@ recovery targeted,A,selected undisturbed,placed,higher,pinned retry,pinned watch
 recovery targeted,A,selected undisturbed,right,higher,pinned retry,pinned watch,4,4,4,0,0,51.011,100.0,51.011,100.0,0.0,-66.563,66.563,discordant proportions,cxrecover01_diagnostic,development
 recovery targeted,A,selected undisturbed,silent,lower,pinned retry,pinned watch,4,0,0,0,0,0.0,48.989,0.0,48.989,0.0,-66.563,66.563,discordant proportions,cxrecover01_diagnostic,development
 recovery targeted,A,selected undisturbed,strict,higher,pinned retry,pinned watch,4,4,4,0,0,51.011,100.0,51.011,100.0,0.0,-66.563,66.563,discordant proportions,cxrecover01_diagnostic,development
+optics,mug,four layouts,target,higher,B,U,48,15,38,23,0,19.946,45.333,65.741,88.27,47.917,43.75,50.0,exact layout bootstrap,cxangle02,development
+optics,mug,four layouts,target,higher,BT,UT,48,15,38,23,0,19.946,45.333,65.741,88.27,47.917,43.75,50.0,exact layout bootstrap,cxangle02,development
+optics,mug,four layouts,target,higher,BV,UV,48,19,42,23,0,27.021,53.69,75.3,94.143,47.917,43.75,50.0,exact layout bootstrap,cxangle02,development
+optics,mug,four layouts,target,higher,S,U0,48,8,21,13,0,8.696,29.578,30.701,57.725,27.083,20.833,33.333,exact layout bootstrap,cxangle02,development
+optics,mug,four layouts,target,higher,U,UT,48,38,38,0,0,65.741,88.27,65.741,88.27,0.0,0.0,0.0,exact layout bootstrap,cxangle02,development
+optics,mug,four layouts,target,higher,U0,U,48,21,38,21,4,30.701,57.725,65.741,88.27,35.417,20.833,50.0,exact layout bootstrap,cxangle02,development
+optics,mug,four layouts,target,higher,UT,UV,48,38,42,4,0,65.741,88.27,75.3,94.143,8.333,2.083,14.583,exact layout bootstrap,cxangle02,development
+optics,mug,four layouts,target,higher,S,U,48,8,38,34,4,8.696,29.578,65.741,88.27,62.5,54.167,70.833,exact layout bootstrap,cxangle02,development

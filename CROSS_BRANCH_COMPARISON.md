@@ -161,3 +161,44 @@ expected and conservative comparisons including separate spares, tools,
 prototype expenses, contingency and unresolved costs. Preserve the
 three historical figures while changes in price, quantity, fabrication
 and scope are reconciled.
+
+## Component changes on the Codex line · 16 December 2026 UTC
+
+In the [48 directed mug estimates](cxsense/cxangle02.md), the same
+right-frame image and object parameters were used for each optical
+control. The four layouts and twelve angles per layout are development
+data. The CSV recomputes the paired change under all 256 equally likely
+ordered resamples of the four layouts. The intervals describe variation
+with layout mix. Wilson bounds on individual methods treat the 48
+requests as independent and are descriptive only.
+
+| Optical estimator | Correct targets | Incorrect accepted | Refused |
+|---|---:|---:|---:|
+| S, inherited folded axis | 8/48 | 17 | 23 |
+| U0, remove the angular cutoff only | 21/48 | 27 | 0 |
+| B, require a visible stem with original cutoff | 15/48 | 0 | 33 |
+| U, require a visible stem without cutoff | 38/48 | 0 | 10 |
+| UT, same post repeated if needed | 38/48 | 0 | 10 |
+| UV, opposite post if needed | 42/48 | 0 | 6 |
+
+These B and S labels are local optical controls. Comparing U to B gives
+23 gains and no loss, +47.92 points [43.75, 50]. U lost four correct
+targets relative to U0 while gaining 21 and avoiding 27 false accepts.
+UV gained four over UT, short of the five-case sensor threshold.
+[Paired transfer simulations](cxsense/transfer_protocol.md) remain separate.
+
+The [plate transfer](cxsense/cxplate01.md) used the same two frozen
+Fable plans at four closure rates. At 9 mm/s both passed vs one at
+15 mm/s on one shared request. Both other profiles lost acquisition.
+The larger of the two peak excess support loads fell from 10.684 N to
+6.019 N at 4 kHz. One plan's maximum individual pad force rose 0.073 N.
+Neither a single plate nor two estimates of it support an independent
+success interval.
+
+The [stationary textile check](cxcloth/results07.md) improved from
+3 to 131 passes in 132 loaded finger poses at 8.98% more sites. Both
+rules passed 132 detached poses. The 128 gains and no losses measure
+normal-load and pressure-center agreement on correlated samples from
+two failed attempts. The second finger still missed the article.
+No additional chores, real-world transfers or held-out trials are
+claimed for these changes.

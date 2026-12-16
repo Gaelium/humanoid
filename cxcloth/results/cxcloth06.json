@@ -1,0 +1,111 @@
+{
+  "batch": "cxcloth06",
+  "checkpoint": "0db3004dc9689f8f8f0aa4af2199df5ce8d044ee",
+  "utc": "2026-12-16T01:59:36.059761+00:00",
+  "revision": "7c428731d5efb79aaec49f14ec7e7cd907a4d54e",
+  "source_sha256": {
+    "shear.py": "b598e84276bece272737232255c74cad1c6b369908dded922a47ff09ff7e08aa",
+    "transport.py": "1a62dc6697b7eb7078eace3562370c057c6f9cbbdd490f7591046ff16927fa64",
+    "access.py": "3b7a8b4c1c26bc018695a7ea81e882a64b924249971f42c21b62b11b5d9ed2b9",
+    "reaction.py": "85450895dcc62b72a00fcabc78a721ff9748ce192517ef7a6338393f072758bd",
+    "protocol06.md": "0282de2c297c7eeadb08428b52d66112f3ac585effdecdd460fa3b911094e168"
+  },
+  "python": "3.12.16",
+  "numpy": "2.2.6",
+  "cpu_workers": 1,
+  "gpu": false,
+  "cases": [
+    {
+      "id": "pilelift-0000-acd8cae3",
+      "replay_sha256": "30b31742224daa94e60a3974a1494759510018f18a324d00a81ecdf8c76d8061",
+      "revision": "85771424b3a507ff13c5a3127aa9bf8fce4fd4cc",
+      "site_count_bounds": [
+        4576,
+        38000
+      ],
+      "mu": 0.78,
+      "window_s": [
+        10.02,
+        11.4445
+      ],
+      "pads": [
+        {
+          "pad": "inboard",
+          "active_ticks": 1808,
+          "duration_ms": 452.0,
+          "total_top_Ns": 0.00683597252353987,
+          "resolved_top_Ns": 0.006811799676844385,
+          "lower_loaded_ticks": 0,
+          "high_utilization": true,
+          "coverage": 0.9964638759719637,
+          "nominal": {
+            "lower_fraction": 0.995480507977217,
+            "inconsistent_ticks": 0
+          },
+          "adverse": {
+            "lower_fraction": 0.9860377224188213,
+            "inconsistent_ticks": 0
+          },
+          "closing_resistance_Ns": 0.005316372187355624,
+          "signed_axial_ratio": 0.9983573943510701
+        },
+        {
+          "pad": "outboard",
+          "active_ticks": 0,
+          "duration_ms": 0.0,
+          "total_top_Ns": 0.0,
+          "resolved_top_Ns": 0.0,
+          "lower_loaded_ticks": 0,
+          "high_utilization": null
+        }
+      ]
+    },
+    {
+      "id": "pilelift-0001-2214c8c0",
+      "replay_sha256": "561b219dda47e73f4f0c840df56d420d45c1b05be8e682e73e8cfa1f1e54c327",
+      "revision": "85771424b3a507ff13c5a3127aa9bf8fce4fd4cc",
+      "site_count_bounds": [
+        4576,
+        38000
+      ],
+      "mu": 0.78,
+      "window_s": [
+        10.02,
+        11.4445
+      ],
+      "pads": [
+        {
+          "pad": "inboard",
+          "active_ticks": 2518,
+          "duration_ms": 629.5,
+          "total_top_Ns": 0.011122174048730327,
+          "resolved_top_Ns": 0.01109322927798688,
+          "lower_loaded_ticks": 0,
+          "high_utilization": true,
+          "coverage": 0.9973975617881332,
+          "nominal": {
+            "lower_fraction": 0.9966868057838615,
+            "inconsistent_ticks": 0
+          },
+          "adverse": {
+            "lower_fraction": 0.9872423188127816,
+            "inconsistent_ticks": 0
+          },
+          "closing_resistance_Ns": 0.008654311850393594,
+          "signed_axial_ratio": 0.9993311121209925
+        },
+        {
+          "pad": "outboard",
+          "active_ticks": 0,
+          "duration_ms": 0.0,
+          "total_top_Ns": 0.0,
+          "resolved_top_Ns": 0.0,
+          "lower_loaded_ticks": 0,
+          "high_utilization": null
+        }
+      ]
+    }
+  ],
+  "wall_s": 0.12371024300227873,
+  "peak_kib": 78460
+}

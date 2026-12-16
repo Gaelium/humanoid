@@ -102,3 +102,18 @@ does not clear the full load screen under ordinary tolerance assumptions.
 Do not book it in a baseline. The [next mug trial](cxsense/transfer_protocol.md)
 fixes four missed-detection cases and four regression controls before
 reviewing the follow-up optical results.
+
+## Recheck these Codex results first
+
+- Review [mug eligibility](cxsense/cxangle02.md). Replay optical
+  scores with `python -m cxsense.axis report` after the registered
+  local run. The single-frame method recovered 23 targets over
+  the restricted stem control. Ten remain unresolved. Check actual
+  placement and wrong acceptance on [eight transfers](cxsense/transfer_protocol.md).
+- Review [plate closure](cxsense/cxplate01.md). Compare 9 and 15 mm/s
+  on the other plate scenes and retain high-rate peak measurements.
+  The staged and 6 mm/s profiles lost both pickups.
+- Check [contact integration](cxcloth/results07.md) on moving material.
+  Retain the competing aligned rule. The opposing finger's absence
+  persists. Consult [traction](cxcloth/results06.md) before changing
+  friction. No new gripper is selected.

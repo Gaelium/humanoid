@@ -277,3 +277,15 @@ ratings. No new household trial. The [mug transfer protocol](cxsense/transfer_pr
 freezes eight requests using the Fable planner and Codex optical rules
 before reading the next optical scores. Check wrong acceptances as
 well as recoveries.
+
+## 2026-12-16 · fixed material sites and mug execution registration
+
+`94e9c475ba82413387b41cd401a39c6f7950db5e` registers a cuff
+integration comparison after intermittent force in both failed
+pickup replays. It preserves the original material coordinates and
+compares the checkpoint rule to localized fixed sites using the same
+measured poses. Codex's [mug execution harness](cxsense/transfer.py)
+binds the optical estimate and commands to the unchanged Fable
+planner. Run `python -m unittest tests.test_cxcloth_sites tests.test_cxsense_transfer`.
+No household credit. Check pressure convergence and any erroneous
+acceptances in the transfer panel before adoption.

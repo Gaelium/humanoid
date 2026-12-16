@@ -149,3 +149,21 @@ yet load is intermittent. The inboard finger travels over 18 mm and
 the monitored patch moves under 0.00165 mm between observations. Keep
 the original failures. Check the contact sampling and transient motion
 before recommending a changed aim.
+
+## cxcloth06 · 16 December 2026 UTC
+
+[Reaction wrenches](results06.md) bound the normal-weighted use of
+available shear from below at 98.60% and 98.72% under the registered
+adverse sensitivity. The opposing fingers are unloaded. A separate
+static bound puts both ends below the 0.05 N threshold at the
+recorded heights even with full planar coverage. Test engagement,
+contact coverage and height independently.
+
+## cxcloth07 · 16 December 2026 UTC
+
+[Fixed sites staggered across the cuff](results07.md) clear 263/264
+stationary pressure checks at recorded poses versus 135/264 for the
+original sites. The new rule adds 8.98% to the pile's site count,
+leaves all vertices unchanged and misses none of the 127 resolved
+loads. Advance stagger12 to a moving-cloth test. Keep the single
+transverse center error and both original pickup failures.

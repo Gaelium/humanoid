@@ -44,3 +44,11 @@ class TableTests(unittest.TestCase):
         self.assertEqual(index["selected kept","strict"], (1,0,12))
         self.assertEqual(index["selected removed","right"], (0,0,4))
         self.assertEqual(index["selected undisturbed","placed"], (0,0,4))
+
+    def test_optical_target_is_separate_from_task_credit(self):
+        optical = [r for r in rows() if r["benchmark"] == "optics"]
+        self.assertTrue(all(r["n"] == 48 and r["metric"] == "target" for r in optical))
+        pairs = {(r["control"], r["candidate"]):(r["gains"], r["losses"]) for r in optical}
+        self.assertEqual(pairs["B", "U"], (23, 0))
+        self.assertEqual(pairs["U0", "U"], (21, 4))
+        self.assertEqual(pairs["UT", "UV"], (4, 0))
