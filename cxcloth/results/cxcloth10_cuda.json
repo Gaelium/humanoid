@@ -1,0 +1,351 @@
+{
+  "utc": "2026-12-16T02:47:39.595895+00:00",
+  "invocation": "cuda-f88cb42d3f7945d7b64d86e2aeea02ea",
+  "mode": "cuda",
+  "batch": "cxcloth10",
+  "revision": "8da1a13c5de0cf23d11f23937a7953c555d47bf6",
+  "identity": {
+    "source": {
+      "batch": "cxcloth09",
+      "checkpoint": "0db3004dc9689f8f8f0aa4af2199df5ce8d044ee",
+      "runtime": {
+        "python": "3.12.16",
+        "platform": "x86_64",
+        "mujoco-core": "4.1.0",
+        "mujoco-warp": "4.1.0",
+        "warp-lang": "1.20.1+cu12",
+        "newton": "1.9.0",
+        "nvidia-ml-py": "13.620.70",
+        "numpy": "2.2.6",
+        "scipy": "1.15.3",
+        "mujoco": "4.1.0",
+        "lock": "07bb62f6399509f47c5cc4017c0b88ba29fd0ca89c6fbbd1b8933c1f3abf64fa"
+      },
+      "historical_sha256": "96207a10ad6d45f581a0640b1c70bae59fc0df70071f130c66f3bed928871d37",
+      "robot_sha256": "b2dfa0e28ac93dd5d245f79f3c0242d8d1fe722423b9c94e360eb92fcad83f54",
+      "source_sha256": {
+        "access.py": "3b7a8b4c1c26bc018695a7ea81e882a64b924249971f42c21b62b11b5d9ed2b9",
+        "cuff.py": "e90ffd258ff4434cce9524771a01b2081ac6feb1d2ee7c934c478d9f5caa8b57",
+        "transport.py": "1a62dc6697b7eb7078eace3562370c057c6f9cbbdd490f7591046ff16927fa64",
+        "reaction.py": "85450895dcc62b72a00fcabc78a721ff9748ce192517ef7a6338393f072758bd",
+        "moving.py": "f43bd9f1bf2252229a44d439d985a79973bd2c21f820c50d9bf266208ea2aeaa",
+        "material_sites.py": "9c902198557bd8525d4fa8bb17333b028d7ac5a128238b420c570762dc6130db",
+        "coupled_setup.py": "46566ec1e9ade498359adde20ca4fe8bd658872331e39c6793cdc5fb756f019b",
+        "coupled_log.py": "860537b8315125779c070378257564a0ee75124ed0118049abd41a0d7dc10cf8",
+        "coupled_study.py": "8cefb79401d14902cf7b56cbbba8c940a7d453461b34da2f91bb46b57caa8b4b",
+        "kernel_control.py": "49942c873db7cc6d68dc4735c6be3d261ff406a0a66f54b3b55946a59dc585e6",
+        "protocol09.md": "9875f9c9744d510cfbfa7ddf0147f05db6d16fad47b1dcf4163e860bedefd151"
+      }
+    },
+    "cells": [
+      {
+        "cell": "nodes2",
+        "mesh": "95903bb2ee7bc0eabeb3fd21076ab9b00b1178bd9babf71fd9a9c2022dc001fe",
+        "sites": "352158a4c73dedccf058a679366b785c663a27da58efa5f377bbe46509abbf99",
+        "count": 41883,
+        "replay": "30b31742224daa94e60a3974a1494759510018f18a324d00a81ecdf8c76d8061",
+        "fixture": "b5c3add9765aa7d8dc38b797836a392180eac8866e712e50a946b47e938cc022",
+        "stationary_N": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.01090126518,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ]
+      },
+      {
+        "cell": "stagger2",
+        "mesh": "95903bb2ee7bc0eabeb3fd21076ab9b00b1178bd9babf71fd9a9c2022dc001fe",
+        "sites": "95f2975ac29a405e087c0552439b671e23e4caf7fdbe4fa0d1742b764aecd807",
+        "count": 48153,
+        "replay": "30b31742224daa94e60a3974a1494759510018f18a324d00a81ecdf8c76d8061",
+        "fixture": "b5c3add9765aa7d8dc38b797836a392180eac8866e712e50a946b47e938cc022",
+        "stationary_N": [
+          [
+            0.001942643518,
+            0.0
+          ],
+          [
+            0.003584077796,
+            0.0
+          ],
+          [
+            0.01431024759,
+            0.0
+          ]
+        ]
+      },
+      {
+        "cell": "nodes8",
+        "mesh": "95903bb2ee7bc0eabeb3fd21076ab9b00b1178bd9babf71fd9a9c2022dc001fe",
+        "sites": "352158a4c73dedccf058a679366b785c663a27da58efa5f377bbe46509abbf99",
+        "count": 41883,
+        "replay": "561b219dda47e73f4f0c840df56d420d45c1b05be8e682e73e8cfa1f1e54c327",
+        "fixture": "091ee344c07cb0ca4088f6d2b4e7c03bec0e818210d9c6805cf75ef06de89c04",
+        "stationary_N": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.01520018269,
+            0.0
+          ],
+          [
+            0.0,
+            0.0
+          ]
+        ]
+      },
+      {
+        "cell": "stagger8",
+        "mesh": "95903bb2ee7bc0eabeb3fd21076ab9b00b1178bd9babf71fd9a9c2022dc001fe",
+        "sites": "95f2975ac29a405e087c0552439b671e23e4caf7fdbe4fa0d1742b764aecd807",
+        "count": 48153,
+        "replay": "561b219dda47e73f4f0c840df56d420d45c1b05be8e682e73e8cfa1f1e54c327",
+        "fixture": "091ee344c07cb0ca4088f6d2b4e7c03bec0e818210d9c6805cf75ef06de89c04",
+        "stationary_N": [
+          [
+            0.003682942871,
+            0.0
+          ],
+          [
+            0.006127222453,
+            0.0
+          ],
+          [
+            0.02249634607,
+            0.0
+          ]
+        ]
+      }
+    ],
+    "static_csv": "2a52aacb774bc93a60b8e7524b642ecec0ac6efcd29a0d2a378d3e3a53715bca",
+    "benchmark": "0074fd48fd9b8d3024595b0ccd67f130db67c77380e755dad50ff5680b83d983",
+    "protocol": "1cd9f46a6452ea703cb656b5875f5b804072a24f0c03e9aba952a96bb2ff8e3a",
+    "ticks": [
+      41120,
+      41280,
+      45245
+    ],
+    "repeats": 5,
+    "substeps": 60
+  },
+  "common_preparation_s": 2.7651901280041784,
+  "measurements": [
+    {
+      "wall_s": 0.14803935299278237,
+      "cpu_s": 0.07960496000000017,
+      "meter_check_s": 0.020009098981972784
+    },
+    {
+      "wall_s": 0.09146425800281577,
+      "cpu_s": 0.07495243099999982,
+      "meter_check_s": 0.02207779698073864
+    },
+    {
+      "wall_s": 0.07226678900769912,
+      "cpu_s": 0.07226641499999964,
+      "meter_check_s": 0.0028725929732900113
+    },
+    {
+      "wall_s": 0.046870867983670905,
+      "cpu_s": 0.04665527399999991,
+      "meter_check_s": 0.0026512460317462683
+    },
+    {
+      "wall_s": 0.04582203002064489,
+      "cpu_s": 0.04582195500000008,
+      "meter_check_s": 0.002524632989661768
+    },
+    {
+      "wall_s": 0.045583214989164844,
+      "cpu_s": 0.04558300800000037,
+      "meter_check_s": 0.002230416052043438
+    }
+  ],
+  "timing": {
+    "setup_s": 6.639309787016828,
+    "first_batch_s": 0.14803935299278237,
+    "inclusive_first_s": 6.78734914000961,
+    "warm_median_s": 0.046870867983670905,
+    "warm_min_s": 0.045583214989164844,
+    "warm_max_s": 0.09146425800281577,
+    "warm_cpu_s": 0.04665527399999991,
+    "exchanges_per_s": 512.0451366158022,
+    "hand_steps_per_s": 30722.708196948133
+  },
+  "repeats": [
+    {
+      "within": 24,
+      "failed": [],
+      "force_N": 0.0,
+      "moment_Nm": 0.0,
+      "normal_N": 0.0,
+      "exact": true
+    },
+    {
+      "within": 24,
+      "failed": [],
+      "force_N": 0.0,
+      "moment_Nm": 0.0,
+      "normal_N": 0.0,
+      "exact": true
+    },
+    {
+      "within": 24,
+      "failed": [],
+      "force_N": 0.0,
+      "moment_Nm": 0.0,
+      "normal_N": 0.0,
+      "exact": true
+    },
+    {
+      "within": 24,
+      "failed": [],
+      "force_N": 0.0,
+      "moment_Nm": 0.0,
+      "normal_N": 0.0,
+      "exact": true
+    },
+    {
+      "within": 24,
+      "failed": [],
+      "force_N": 0.0,
+      "moment_Nm": 0.0,
+      "normal_N": 0.0,
+      "exact": true
+    },
+    {
+      "within": 24,
+      "failed": [],
+      "force_N": 0.0,
+      "moment_Nm": 0.0,
+      "normal_N": 0.0,
+      "exact": true
+    }
+  ],
+  "controls": {
+    "stationary_N": [
+      [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.010899372631683946,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      [
+        [
+          0.0019427037332206964,
+          0.0
+        ],
+        [
+          0.0035844973754137754,
+          0.0
+        ],
+        [
+          0.014309989754110575,
+          0.0
+        ]
+      ],
+      [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.015191513113677502,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      [
+        [
+          0.0036797691136598587,
+          0.0
+        ],
+        [
+          0.006124026142060757,
+          0.0
+        ],
+        [
+          0.02249081153422594,
+          0.0
+        ]
+      ]
+    ],
+    "peak_error_N": 8.669576322497749e-06,
+    "static_passes": 24,
+    "detached_clean": true,
+    "valid": true
+  },
+  "performance": {
+    "samples": 6,
+    "peak_process_mib": 166.0,
+    "min_free_mib": 7069.8125,
+    "peak_used_mib": 1118.1875,
+    "peak_temperature_c": 52,
+    "mean_gpu_pct": 38.0,
+    "peak_gpu_pct": 67,
+    "mean_memory_pct": 1.3333333333333333,
+    "peak_power_w": 12.255,
+    "mean_clock_mhz": 1930.0,
+    "thermal_samples": 2,
+    "device": "NVIDIA GeForce RTX 4070 Laptop GPU",
+    "sm": 89,
+    "driver": "560.35.05",
+    "vram_mib": 8188.0,
+    "initial_free_mib": 7077.8125,
+    "initial_temperature_c": 47,
+    "hardware_thermal_samples": 0,
+    "software_thermal_samples": 2,
+    "power_cap_samples": 2,
+    "paced_groups": 7,
+    "guard_wait_s": 0.03737655296572484,
+    "wall_s": 0.45028815598925576,
+    "cuda_interval_ms": 450.26214599609375,
+    "cooldown_checks": 0
+  },
+  "agreement": {
+    "replies": {
+      "within": 24,
+      "failed": [],
+      "force_N": 3.115623258050787e-07,
+      "moment_Nm": 8.44787185390779e-09,
+      "normal_N": 3.1533806274346154e-07,
+      "exact": false
+    },
+    "vertex_N": 1.1338852345943451e-07,
+    "memory_m": 5.757556209573522e-09,
+    "valid": true
+  },
+  "speed": {
+    "first_ratio": 2.417054087038288,
+    "warm_ratio": 228.78409831744844,
+    "first_faster_or_equal_batch": 1
+  },
+  "warm_qualified": true,
+  "valid": true,
+  "file": "cuda-f88cb42d3f7945d7b64d86e2aeea02ea.npz",
+  "data_sha256": "3bafe31be85427332f39ebf90f120ef74e1d3c79c7565ac0f80fc1275679a986",
+  "peak_kib": 582180,
+  "finished": "2026-12-16T02:47:46.951971+00:00",
+  "elapsed_s": 7.344366884994088
+}

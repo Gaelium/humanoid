@@ -30,6 +30,7 @@ TASKS = {"probe": ("accelerated.probe",),
          "ray-cross": ("cxsense.raycross", "modern"),
          "rigid": ("cx.rigid", "warp"),
          "cloth-kernel": ("cxcloth.coupled_speed", "cuda"),
+         "cloth-view-smoke": ("cxcloth.coupled_view", "smoke"),
          "ordered": ("robot.run", "replay", "flexorder-0000-b6d00f03"),
          "parallel": ("robot.run", "replay", "flexgpu128-0000-e5c55de1")}
 
@@ -83,13 +84,19 @@ def external_busy():
     return False
 
 
-def read(nv, dev, pid=None):
+def read(nv, dev, pid=None, *, rendering=False):
     processes = nv.nvmlDeviceGetComputeRunningProcesses(dev)
     own = [p for p in processes if p.pid == pid]
+    # A graphics client can also appear in the compute process list.
+    # NVML reports total process allocation on each list. Never sum both.
+    worker = sum(p.usedGpuMemory for p in own)
+    if rendering and pid is not None:
+        graphics = nv.nvmlDeviceGetGraphicsRunningProcesses(dev)
+        worker = max(worker, sum(p.usedGpuMemory for p in graphics if p.pid == pid))
     memory = nv.nvmlDeviceGetMemoryInfo(dev)
     rates = nv.nvmlDeviceGetUtilizationRates(dev)
     return dict(temp=nv.nvmlDeviceGetTemperature(dev, nv.NVML_TEMPERATURE_GPU),
-                free=memory.free//MIB, worker=round(sum(p.usedGpuMemory for p in own)/MIB, 2),
+                free=memory.free//MIB, worker=round(worker/MIB, 2),
                 util=rates.gpu, bandwidth=rates.memory,
                 power=round(nv.nvmlDeviceGetPowerUsage(dev)/1000., 2),
                 foreign=len(processes)-len(own), locked=int(external_busy()))
@@ -122,7 +129,7 @@ def prepare():
     return nv
 
 
-def supervise(proc, nv, dev, paths, marker, out):
+def supervise(proc, nv, dev, paths, marker, out, *, rendering=False):
     t0 = time.monotonic()
     cpu = cool.Control(t0)
     paused = cooling = False
@@ -138,7 +145,7 @@ def supervise(proc, nv, dev, paths, marker, out):
     writer.writeheader()
     try:
         while proc.poll() is None:
-            r = read(nv, dev, proc.pid)
+            r = read(nv, dev, proc.pid, rendering=rendering)
             value = thermal.read(paths)
             now = time.monotonic()
             dt = now-last
@@ -185,7 +192,7 @@ def supervise(proc, nv, dev, paths, marker, out):
                      exit=proc.returncode)
         print("Device measurements", json.dumps(stats, sort_keys=True), flush=True, file=sys.stderr)
     if proc.returncode == 0 and stats["observed_worker_samples"] == 0:
-        raise RuntimeError("No observed CUDA worker allocation")
+        raise RuntimeError("No observed GPU worker allocation")
     return proc.returncode
 
 
@@ -217,6 +224,7 @@ def main():
         initial = read(nv, dev)
         guard(initial, True)
         cloth = args.job.startswith("cloth-")
+        rendering = args.job.startswith("cloth-view-")
         if (args.job in ("parallel", "rigid") or cloth) and initial["free"] < 5376:
             raise RuntimeError("Require 5376 MiB free to start a large simulation")
         print("Preflight", args.job, path.name, nv.nvmlDeviceGetName(dev),
@@ -230,14 +238,14 @@ def main():
             if folder.resolve() != folder:
                 raise ValueError("Redirected cloth directory")
             folder.mkdir(exist_ok=True)
-            env.update(MUJOCO_GL="disable", TMPDIR=str(folder),
+            env.update(MUJOCO_GL="egl" if rendering else "disable", TMPDIR=str(folder),
                        MUJOCO_LOG_FILE=str(folder/"MUJOCO_LOG.TXT"))
         with path.open("x") as log:
             proc = subprocess.Popen(["taskset", "-c", str(worker_cpu), "nice", "-n", "15",
                                      sys.executable, "-u", "-B", "-s", "-m", *TASKS[args.job]],
                                     env=env, cwd=ROOT, start_new_session=True,
                                     pass_fds=tuple(f.fileno() for f in locks))
-            raise SystemExit(supervise(proc, nv, dev, sensors, marker, log))
+            raise SystemExit(supervise(proc, nv, dev, sensors, marker, log, rendering=rendering))
 
 
 if __name__ == "__main__":

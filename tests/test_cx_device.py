@@ -15,6 +15,24 @@ def sample(**changes):
 
 
 class GPU(TestCase):
+    @patch.object(device, "external_busy", return_value=False)
+    def test_egl_uses_own_pid_once_and_keeps_compute_guard(self, _external):
+        nv = Mock()
+        nv.nvmlDeviceGetMemoryInfo.return_value.free = 7432*device.MIB
+        nv.nvmlDeviceGetPowerUsage.return_value = 9000
+        nv.nvmlDeviceGetTemperature.return_value = 47
+        own = Mock(pid=19, usedGpuMemory=224*device.MIB)
+        other = Mock(pid=177, usedGpuMemory=135*device.MIB)
+        nv.nvmlDeviceGetGraphicsRunningProcesses.return_value = [other, own]
+        for processes in ([], [own], [own, other]):
+            nv.nvmlDeviceGetComputeRunningProcesses.return_value = processes
+            r = device.read(nv, None, own.pid, rendering=True)
+            self.assertEqual(r["worker"], 224.)
+            self.assertEqual(r["foreign"], int(other in processes))
+            if other in processes:
+                with self.assertRaisesRegex(RuntimeError, "Another GPU worker"):
+                    device.guard(r)
+
     def test_registered_stages(self):
         jobs = dict(device.cloth_tasks())
         self.assertEqual(len(jobs), 42)

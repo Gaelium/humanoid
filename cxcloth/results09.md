@@ -79,3 +79,16 @@ render geometry, input records and thermal logs local. The CPU
 setup and kernel invocations took 7.39 and 13.48 s under the outer
 guard. The original pile pickups still fail. Setup and profiling
 do not count as new attempts.
+
+## First resumption and CPU thermal stop
+
+The first continuation began at 02:41 UTC on the same revision. It
+replayed the 282 active controls and produced thirteen more linked
+blocks. The supervisor aborted on a 95 °C CPU package sample after
+114.75 s elapsed, including 47.35 s of rests. Peak GPU temperature
+was 59 °C with 98% peak activity, 192 MiB peak worker allocation and
+7,043 MiB minimum free. The failed invocation has its own retained
+start and telemetry. Files 0000 through 0014 cover the planned
+prefix through tick 40,400 at 10.10 s. A subsequent resumption
+must authenticate them and reconstruct the rigid state. No loaded
+result or pickup score follows from these early blocks.

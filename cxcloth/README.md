@@ -176,3 +176,17 @@ Stagger12 eliminated all 4,511 complete dropouts above 2 mN in that
 model. The finger still slid about 18 mm relative to the surface,
 and the opposite finger never loaded. Both historical pickups fail.
 Advance to a [two-way test](coupled_plan.md) before changing the hand.
+
+## cxcloth09 · 16 December 2026 UTC
+
+[Full-stack preparations](results09.md) exposed a radius artifact
+in the original contact sites. Both ends reported the same load on
+a centered synthetic pinch. Stagger12 restores the expected ordering.
+The first GPU profile checks two restart blocks before loading.
+
+## cxcloth10 · 16 December 2026 UTC
+
+[Matched hand contact](results10.md) passed 24/24 CPU–CUDA numerical
+checks. A batch ran 2.42× faster through the first answer and 228.78×
+faster at the warm median with CUDA graphs. This isolates hand
+contact on fixed geometry. Whole-program throughput remains open.
