@@ -4,7 +4,7 @@ from tempfile import TemporaryDirectory
 from unittest import TestCase
 from unittest.mock import patch
 
-from cx.sustained import minutes, summarize, cpu_row, device_row, sha
+from cx.sustained import accounting, minutes, review_fixed, summarize, cpu_row, device_row, sha
 
 
 def minute(ratio, **overrides):
@@ -65,6 +65,40 @@ class Production(TestCase):
         self.assertIsNone(r["max_p95_C"])
         self.assertIsNotNone(r["restore"])
 
+    def test_light_recovery_is_not_a_qualified_minute(self):
+        old = dict(worker_exit=-9,elapsed_s=77.)
+        new = dict(worker_exit=0,elapsed_s=102.)
+        stamp = dict(light=True,paced=True,elapsed_s=102.,exit=0)
+        def read(prev=old,prefix="",**kwargs):
+            txt = prefix+"Device measurements "+json.dumps(dict(stamp,**kwargs))
+            return accounting(txt,"cloth",5,new,prev)
+        self.assertEqual(accounting(BEGIN+"\n"+minute(5),"cloth",5,old,None)["kind"],"qualified")
+        self.assertEqual(read(),dict(requested_rest=7,kind="recovery",intervals=None))
+        self.assertEqual(read(None)["kind"],"fixed")
+        for bad in [dict(light=False),dict(paced=False),dict(exit=-9),dict(elapsed_s=99.),
+                    dict(prev=new),dict(prefix=BEGIN+"\n"+minute(5)+"\n"),
+                    dict(prefix=RESTORE+"\n"),dict(prefix=minute(7)+"\n")]:
+            with self.subTest(bad=bad),self.assertRaises(ValueError):
+                read(**bad)
+        with self.assertRaises(ValueError):
+            accounting("","cpu",2,new,None)
+
+    def test_recovery_needs_full_duration_and_includes_partial_tail(self):
+        rows = [dict(s=(i+1)*.5,utc="example",state="rest" if i%8 else "run",
+                     core_worker=56,cpu=57,temp=48,free=7110,foreign=0,locked=0)
+                for i in range(2402)]
+        self.assertTrue(review_fixed(rows,0)["eligible_for_review"])
+        self.assertEqual(review_fixed(rows[:2399],0)["failed"],["duration"])
+        rows[11]["cpu"] = 86
+        self.assertEqual(review_fixed(rows,0)["failed"],["no_unassigned_high"])
+        rows[11]["cpu"],rows[7]["cpu"] = 60,86
+        self.assertTrue(review_fixed(rows,0)["eligible_for_review"])
+        rows[-1].update(cpu=91,temp=74,core_worker=76,free=1900,state="abort")
+        for r in rows[:12]:
+            r["cpu"] = 71
+        self.assertEqual(review_fixed(rows,-9)["failed"],
+                         ["completed","no_unassigned_high","worker","sustained","package","device","memory"])
+
     def test_launch_identity_excludes_previous_actions(self):
         with TemporaryDirectory() as td, patch("cx.sustained.STORE",Path(td).resolve()):
             base = Path(td)
@@ -88,7 +122,7 @@ class Production(TestCase):
             r = dict(run="sample",elapsed_s=75.,rest_s=60.,cpu_peak_C=65.,new_saved_exchanges=200,
                      restored_exchanges=9682,worker_exit=0,gpu_peak_C=47,worker_peak_MiB=166,
                      min_free_MiB=7200,activity_peak_pct=52,telemetry_sha256=sha(b"guard"))
-            text = "Preflight batch z.csv details"
+            text = "Preflight batch z.csv details\nPacing cloth 5 qualified"
             self.assertEqual(device_row(text,[r])["saved"],200)
             with self.assertRaises(ValueError):
                 device_row(text,[r,r])

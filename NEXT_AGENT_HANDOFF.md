@@ -404,3 +404,13 @@ motors. The conditional economical result of $4,983.45 leaves
 $16.54 below the strict target after rounding. Expected cost
 remains above target and the sensor age assumption needs checking.
 No purchase or hardware operation.
+
+The [reviewed counter change](cx/GPU.md#cxthermal17--interrupted-r8-continuation-16-december-2026-utc)
+occurred after rollback to 1:7. No exact causal process assignment.
+Check all saved blocks under `bash cx/gpu.sh cloth-block-deep8-full-resume --light`
+only once, then verify both launches in the sustained report.
+A completed fixed-cap run can support a new trial under
+[separate conditions](cx/SUSTAINED.md). Keep the operator
+comparison separate. The supplemental clock has three six-hour
+blocks beginning 19:00 UTC, with the same controls and no new
+host-side configuration.

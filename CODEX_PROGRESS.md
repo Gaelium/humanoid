@@ -864,3 +864,15 @@ component studies.
   tier, landed charges and sample freshness. No change in expected
   price or capability. Recompute with the guarded
   `hardware.cx_cost.servo_check` reader. Both focused tests passed.
+
+- 16 December 2026, following `b290e16993e366789dba2674cddf29e08d0a781c`.
+  [Long R8 run](cx/GPU.md#cxthermal17--interrupted-r8-continuation-16-december-2026-utc)
+  returned automatically to 1:7 after 56 complete 1:5 minutes,
+  then stopped on physical core 20. Worker CPU 28 unchanged.
+  Low-load Fable-derived response study finished with package peak
+  84 °C and no counter change. Codex added a bounded comparison
+  with preceding processor activity, full recovery accounting,
+  corrected the exact-low-peak label and registered separate
+  overnight observations. Reproduce with `cx.heat_work report`,
+  `cx.heat_runtime_report` and `cx.sustained report`. 100 tests
+  passed. Check recovery without censoring the stopped launch.

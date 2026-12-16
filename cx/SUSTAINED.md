@@ -42,3 +42,42 @@ mesh rules, replay lengths, background loads and temperatures
 preclude attributing a sustained speedup solely to pacing. An
 improved mean does not qualify a new cap. Another controlled
 comparison would be needed.
+
+## After an interrupted launch · registered before recovery
+
+On 16 December 2026 the first deep8 continuation ran for
+4,792.224 s before a physical core 20 counter change. It had
+already returned to 1:7. Do not extend a short timing approval
+to a claim about uninterrupted operation. Inspect all stops and
+use the unmodified `--light` launcher at 1:7 to recover this cell.
+Follow the existing [checkpoint audit](../cxcloth/run_records.py).
+Count the stopped and recovered launches in chronological order.
+Retain every second of replay, all idle periods and zero-progress
+launches. A fixed-cap launch has no qualified minute messages.
+Report its separately reconstructed statistics without inventing
+controller messages.
+
+Before another higher-rate device comparison, require a successful
+fixed run with at least 20 complete one-minute intervals. This
+ensures several times the exposure of a short loaded replay,
+though the preceding shutdown after 79 minutes shows that 20
+cannot establish long-term stability. Use the full-rate guard
+from the fixed run, with minutes aligned to guard start and
+at least 50 samples in each complete minute. All complete minute
+package p95 values must be ≤70 °C. For the **entire** launch
+including the partial tail require the following.
+
+- No counter change or other abort. At least 2,048 MiB free,
+  peak GPU <74 °C, peak worker core <76 °C and peak package <90 °C.
+- No ≥85 °C sample while runnable or within two seconds of
+  requested suspension. Keep all longer-rest highs visible.
+- Full normal device reconciliation and successful numerical
+  replay. Check host, workload and resource conditions again.
+
+These screening values follow the matched trials. They are
+stricter than several existing hard stops. Eligibility allows
+a review of the next comparison only. Keep the previous rejected
+rungs, require a separate controlled test before extending scope,
+and retain the 1:7 recovery cap on a stopped continuation.
+No changes to sensor polling, emergency limits, locks or system
+configuration.

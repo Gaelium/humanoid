@@ -3,7 +3,7 @@ import csv
 from datetime import datetime
 from io import StringIO
 import json
-from math import isfinite
+from math import ceil, isfinite
 import re
 from statistics import mean
 import sys
@@ -105,14 +105,65 @@ def device_row(text,records):
     name, = re.findall(r"^Preflight \S+ ([a-z0-9-]+\.csv) ",text,re.M)
     path = STORE/"device"/name
     require(path.resolve()==path)
-    guard = sha(path.read_bytes())
+    raw = path.read_bytes()
+    guard = sha(raw)
     row, = [r for r in records if r["telemetry_sha256"]==guard]
-    return dict(launch=row["run"],elapsed_s=float(row["elapsed_s"]),rest_s=float(row["rest_s"]),
+    extra = {}
+    if not re.search(r"^Pacing ",text,re.M):
+        extra["fixed_review"] = review_fixed(list(csv.DictReader(StringIO(raw.decode()))),
+                                              int(row["worker_exit"]))
+    return dict(**extra,launch=row["run"],elapsed_s=float(row["elapsed_s"]),rest_s=float(row["rest_s"]),
                 cpu_peak_C=float(row["cpu_peak_C"]),saved=int(row["new_saved_exchanges"]),
                 telemetry_sha256=guard,restored=int(row["restored_exchanges"]),
                 worker_exit=int(row["worker_exit"]),gpu_peak_C=int(row["gpu_peak_C"]),
                 peak_worker_MiB=int(row["worker_peak_MiB"]),min_free_MiB=int(row["min_free_MiB"]),
                 activity_peak_pct=int(row["activity_peak_pct"]))
+
+
+def review_fixed(rows,worker_exit):
+    """Review an ordinary light launch after reconciliation, including the partial tail."""
+    from .heat_work import phase
+    phases = phase(rows,aborted=worker_exit!=0)["phases"]
+    complete = int(float(rows[-1]["s"])//60)
+    p95 = []
+    buckets = [[] for _ in range(complete)]
+    for r in rows:
+        minute = int(float(r["s"])//60)
+        if minute<complete:
+            buckets[minute].append(float(r["cpu"]))
+    for minute in buckets:
+        require(len(minute)>=50)
+        p95.append(sorted(minute)[ceil(.95*len(minute))-1])
+    worker = max(float(r["core_worker"]) for r in rows)
+    uncertain = sum((phases[k] or {}).get("high",0) for k in ("runnable","recent"))
+    checks = dict(completed=worker_exit==0,duration=complete>=20,
+                  no_unassigned_high=uncertain==0,worker=worker<76,
+                  sustained=bool(p95) and max(p95)<=70,
+                  package=max(float(r["cpu"]) for r in rows)<90,
+                  device=max(float(r["temp"]) for r in rows)<74,
+                  memory=min(int(r["free"]) for r in rows)>=2048)
+    return dict(minutes=complete,max_p95_C=max(p95,default=None),phases=phases,
+                failed=[k for k,v in checks.items() if not v],eligible_for_review=all(checks.values()))
+
+
+def accounting(text,mode,initial,row,prior):
+    """Keep a fixed 1:7 launch distinct from production with a warm rollback."""
+    if mode=="cloth":
+        require(not prior or prior["worker_exit"]!=0)
+        if not re.search(r"^Pacing ",text,re.M):
+            # Only cx.device's ordinary --light path has both booleans and
+            # no Pacing marker. It emits no qualified production minutes.
+            stamp, = re.findall(r"^Device measurements (.+)$",text,re.M)
+            meta = json.loads(stamp)
+            require(meta.get("light") is True and meta.get("paced") is True and
+                    meta["elapsed_s"]==row["elapsed_s"] and meta["exit"]==row["worker_exit"] and
+                    not re.search(r"^(?:Restore |Production minute )",text,re.M))
+            return dict(requested_rest=7,kind="recovery" if prior else "fixed",intervals=None)
+        # Reconstruct the launch order from run_records before allowing a
+        # qualified mode. A stopped invocation gets a fixed-cap recovery.
+        require(not prior)
+    return dict(requested_rest=initial,kind="qualified",
+                intervals=minutes(text,mode,initial,row["elapsed_s"]))
 
 
 def summarize(key,rows):
@@ -146,7 +197,9 @@ def report(key):
         text = raw.decode()
         row = cpu_row(text) if mode=="cpu" else device_row(text,records)
         row["log_sha256"] = sha(raw)
-        row["intervals"] = minutes(text,mode,initial,row["elapsed_s"])
+        if mode=="cloth":
+            require(len(rows)<len(records) and row["launch"]==records[len(rows)]["run"])
+        row.update(accounting(text,mode,initial,row,rows[-1] if rows else None))
         rows.append(row)
     require(mode=="cpu" or len(rows)==len(records))
     return dict(**summarize(key,rows),approval_sha256=sha(approval))

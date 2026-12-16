@@ -973,3 +973,84 @@ independently qualified 1:5 for R8 continuations. Track each
 [long workload](SUSTAINED.md) with the production minutes and
 thermal log already emitted. The observer does not change
 the limits. A host change is under [separate review](THERMAL_CHANGE.md).
+
+## cxthermal17 · Interrupted R8 continuation, 16 December 2026 UTC
+
+The [guard and bounded processor traces](results/cxthermal17.json)
+agree on a hardware throttle increment on **one physical core,
+20**, exposed by logical CPUs 10 and 11. The first deep8 launch
+ended at 18:19:52.462 with exit −9. Its worker was pinned to
+CPU 28 (physical 44), with no change on that lane. All 90,407
+samples reconcile with the device receipt. Longest gap 82.13 ms,
+RTX 4070 peak 49 °C and 66% device activity, 166 MiB allocated
+to the worker, minimum free 7,329 MiB. Device activity includes
+the desktop. Of 4,792.224 s supervised, 4,176.417 s were spent
+suspended. There were 143 saved blocks and no terminal outcome.
+Verify the exact boundary by replay. Count the failed launch
+in elapsed throughput.
+
+| Prior requested worker state | Samples | Package p95 °C | Package peak °C | Samples ≥85 °C |
+|---|---:|---:|---:|---:|
+| Runnable | 11,602 | 58 | 82 | 0 |
+| Suspended under 2 s | 73,145 | 55 | 85 | 1 |
+| Suspended at least 2 s | 5,660 | 56 | 89 | 3 |
+
+The first two hot episodes were 17:41:09 and 17:41:27, after
+2.004 and 19.856 s of requested rest. The third was 17:56:34
+after only 156 ms. The worker core read 48 °C at all four high
+samples. Keep the third as possibly work-related. It triggered
+a mandatory return to 1:7. The supervisor logged 56 complete
+minutes at 1:5, one ambiguous minute and 22 at 1:7. The
+hardware event was identified over 23 minutes after rollback.
+The package reading at that poll was 54 °C, with peak 74 °C
+in the preceding 1.2 s. A short excursion can fall between
+temperature samples. Counter polling remains necessary.
+
+The first 30-minute observer consumed 0.718% of one CPU and had
+no counter change. The second used 0.798%, ended with the
+same +1 and failed its unchanged-counter check. Preserve this
+as a failed observation. In observed bins inside the guard the
+entire CPU 28 lane was busy 2.984% and 1.618%, respectively.
+Neither interval covers the 17:41 readings.
+
+### Just before the stop
+
+Use the complete observer bins in the preceding 1.2 s. The
+five bins covered 1.0049 s at 100 ticks/s per logical CPU.
+Core 20 had 29 busy ticks, CPU 28 had three. Across the
+tracked processes VS Code used 145 ticks over all CPUs, Codex
+12, the desktop shell six and Python five. Multiple editor
+threads changed CPU. Last-CPU labels cannot apportion the
+time of a migrating thread to one core.
+
+As an exploratory control, compare with adjacent earlier
+nonoverlapping groups of five bins, stopping at a gap, change
+of tracked groups or 60 s. Among 35 controls the median editor
+rate was 44.76 ticks/s, compared with 144.30 immediately before
+the stop. Core 20 had 15.91 vs 28.86 ticks/s. For each, one
+other interval equalled or exceeded its rate. The Python rate
+was below its median. Before the earlier 85 °C rollback, six
+of 19 comparable intervals equalled or exceeded core 20's rate.
+This supports background contributions without proving a single
+process caused throttling. Do not act on host applications.
+
+Reproduce with the guarded `cx.heat_work report GUARD FIRST SECOND`
+using local basenames. Raw thread and process identities stay
+private. Review [fixed recovery](SUSTAINED.md) before pacing
+experiments. Two idle-only probes exceeded a separate 0.3% CPU
+budget and stopped after about ten seconds at 10 and 4 Hz.
+[Last version](heat_idle.py) retained for review only. They
+cannot fill the 18:21 forecast.
+
+### cxthermal19 · Native control after the stop
+
+The 1:7 cxbrake04 run took 1,715.70 s, including 1,512.46 s
+suspended. Peak 84 °C with no counter change. The separate
+[20-minute observer](results/cxthermal19.json) took 0.609% of
+one CPU, 4,788 samples. Of the intervals linked to a guard
+reading, 16/79 editor bursts and 2/3,249 other intervals had
+a reading ≥76 °C. Native logs preferentially retain warm
+readings, and bins share a continuous desktop session. These
+counts are descriptive. None reached 85 °C. Reproduce with
+`cx.heat_runtime_report TRACE GUARD --native` under the light
+guard. The browser comparison has its own [fixed horizon](THERMAL_CHANGE.md).

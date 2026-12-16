@@ -88,3 +88,35 @@ beyond this interim cutoff. Both affected the failed final
 were three outside-window episodes in 2,419.92 s of covered
 post-change time. Wait for the full exposure before comparing
 rates.
+
+## Overnight follow-up · registered before 19:00 UTC
+
+Keep the twelve original windows and the 19:00 cutoff fixed.
+Independently score the next 36 opportunities on the same clock,
+in three six-hour blocks ending 01:00, 07:00 and 13:00 UTC on
+17 December. This uses only normal supervisor records generated
+while running the scheduled work. No extra pulse holds, additional
+sensors, shifted targets or replacements. Preserve missing data
+and interrupted jobs. Keep the same two side controls, limits
+and off-window exposure accounting, excluding the prediction
+windows in each block. Include native and device results.
+Require nonoverlap when adding exposure and inspect all guards
+spanning a boundary only after closure.
+
+Report covered and high counts, completely resting windows,
+side-control counts, and episodes per covered hour elsewhere.
+Keep the groups separate from the first six post-change tests.
+The clock might drift, other processes may change, or Firefox
+might return. Check process presence by executable name only
+during normal preflight and label any known change. The observed
+period need not persist, and a process check cannot prove
+continuous absence. No forecast analysis changes the active
+thermal limits or the pre-existing expiry of the extra rest.
+
+Read the supplemental blocks with `cx.heat_change report overnight N`
+under the light guard. N is the block number from 1 through 3.
+For all reports distinguish a censored native value below 76 °C
+from a known device peak below 76 °C. The exact peak remains
+available in the latter case. Before recording the last two
+primary opportunities the reader was corrected to count both
+as below 76 °C. The earlier 85 °C test and times are unchanged.
