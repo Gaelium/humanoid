@@ -191,3 +191,13 @@ silent failures in 16 disturbed pairs. Codex checked the different
 simulated planning waits and motion costs. Run
 `python -m cx.evaluate cxrecover01` after the registered subset.
 Check the full 112 before trying recovery on previously refused scenes.
+
+## 2026-12-16 · recovery of prior cuff reactions
+
+`131d7cb063e462ff4f6e7f5ae16270da4492504f` registers
+[cxcloth05](cxcloth/protocol05.md). Original Codex charts lack tilt
+and sub-frame touch. Reapply archived reactions to the original rigid
+model and require exact final-prefix rigid hashes before interpreting
+the path. No new Fable code or pickup credit. Reproduce with the
+isolated MuJoCo 4.1.0 environment. Disallow target edits and retain
+coupled tests for any new aiming recommendation.

@@ -1,0 +1,134 @@
+"""Run one CPU-only development module on one allowed CPU with thermal logging.
+
+Use the outer storage guard. This never changes kernel, driver, power or
+cooling settings. The isolated child is the only group receiving signals.
+"""
+import argparse
+import csv
+from datetime import datetime, timezone
+import fcntl
+import os
+import signal
+import subprocess
+import sys
+import time
+from uuid import uuid4
+
+from . import thermal
+
+MODULES = ("cx.launch", "cx.replay", "cx.motion_check", "cxcloth.reaction",
+           "cxsense.ablate", "cxsense.angles", "cxsense.plate", "cx.check_films", "scripts.verify", "unittest")
+START, WARM, STOP, ABORT = 65., 70., 76., 94.
+INTERVAL = .05
+
+
+class Control:
+    """Suspend on heat, add short rests under sustained load, abort on high peaks."""
+    def __init__(self, now):
+        self.last = now
+        self.total = 0.
+        self.paused = False
+        self.until = self.next_rest = now
+        self.cooling = None
+        self.peak = 0.
+
+    def update(self, t, temp):
+        if t < self.last or not (0. < temp <= 130.):
+            raise ValueError("Invalid temperature or time")
+        if self.paused:
+            self.total += t-self.last
+        self.last = t
+        self.peak = max(self.peak, temp)
+        if temp >= ABORT:
+            return "abort"
+        if temp >= STOP:
+            if self.cooling is None:
+                self.cooling = t
+            self.until = max(self.until, t + (5. if temp >= 85. else .45))
+        if self.cooling is not None:
+            if t-self.cooling > 120.:
+                return "abort"
+            if temp <= START and t >= self.until:
+                self.cooling = None
+        if self.cooling is None and not self.paused and t >= self.next_rest and temp >= WARM:
+            self.until = t+.05
+        self.paused = self.cooling is not None or t < self.until
+        if self.paused:
+            self.next_rest = t+.20
+        return "rest" if self.paused else "run"
+
+
+def supervise(proc, sensors, stream):
+    start = time.monotonic()
+    c = Control(start)
+    w = csv.writer(stream, lineterminator="\n")
+    w.writerow(("utc", "elapsed_s", "sample_C", "state", "rest_s", "peak_C"))
+    last = "run"
+    record = start-10.
+    try:
+        while proc.poll() is None:
+            temp = thermal.read(sensors)
+            now = time.monotonic()
+            action = c.update(now, temp)
+            if last != action and action != "abort":
+                thermal.notify(proc, signal.SIGSTOP if action == "rest" else signal.SIGCONT)
+            if last != action or now-record >= 5.:
+                w.writerow([datetime.now(timezone.utc).isoformat(timespec="milliseconds"),
+                            round(now-start, 3), temp, action, round(c.total,3), c.peak])
+                stream.flush()
+                record = now
+            if action == "abort":
+                raise RuntimeError("CPU temperature abort. Inspect the local log before resuming")
+            last = action
+            try:
+                proc.wait(timeout=INTERVAL)
+            except subprocess.TimeoutExpired:
+                pass
+    finally:
+        if proc.poll() is None:
+            thermal.notify(proc, signal.SIGTERM)
+            thermal.notify(proc, signal.SIGCONT)
+            proc.wait(timeout=10.)
+        print(f"Elapsed {time.monotonic()-start:.2f} s, suspended {c.total:.2f} s, "
+              f"peak CPU package {c.peak:.1f} C", flush=True)
+    return proc.returncode
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("module", choices=MODULES)
+    p.add_argument("args", nargs=argparse.REMAINDER)
+    args = p.parse_args()
+    if len(os.sched_getaffinity(0)) != 1:
+        p.error("Use taskset to select a single available CPU")
+    if args.module == "cx.launch" and any(a.startswith("--work") for a in args.args):
+        p.error("Leave the launcher at one worker")
+    folder = thermal.ROOT/".local/cxjobs"
+    (folder/"thermals").mkdir(exist_ok=True, parents=True)
+    if folder.resolve() != folder:
+        p.error("Unexpected redirected job directory")
+    log = folder/"thermals"/(args.module+"-"+uuid4().hex+".csv")
+    paths = thermal.sensors()
+    cmd = [sys.executable, "-B", "-s", "-m", args.module, *args.args]
+    env = dict(os.environ, CUDA_VISIBLE_DEVICES="", OPENBLAS_NUM_THREADS="1",
+               OMP_NUM_THREADS="1", NUMEXPR_NUM_THREADS="1", MKL_NUM_THREADS="1",
+               PYTHONDONTWRITEBYTECODE="1", LIBGL_ALWAYS_SOFTWARE="1", LP_NUM_THREADS="1")
+    def interrupt(*_):
+        raise KeyboardInterrupt()
+    signal.signal(signal.SIGTERM, interrupt)
+    signal.signal(signal.SIGHUP, interrupt)
+    with (folder/"cpu.lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        if (folder/"pause").exists():
+            p.error("Global pause present")
+        initial = thermal.read(paths)
+        if initial > START:
+            p.error(f"CPU package at {initial:.1f} C. Wait until at most {START:.0f} C")
+        print(f"CPU {sorted(os.sched_getaffinity(0))}, start {initial:.1f} C, log {log.name}", flush=True)
+        with log.open("x", newline="") as out:
+            proc = subprocess.Popen(cmd, cwd=thermal.ROOT, env=env, start_new_session=True, pass_fds=(lock.fileno(),))
+            raise SystemExit(supervise(proc, paths, out))
+
+
+if __name__ == "__main__":
+    main()

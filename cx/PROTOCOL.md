@@ -137,3 +137,39 @@ The figures for worker wall, plan time and timeout sensitivity include
 any pauses, so report timing violations conservatively. The simulator
 advances solely through fixed steps. Do not use this CPU wrapper to
 qualify timing or manage GPU work. No system configuration changes.
+
+### Lower load revision · 01:38 UTC
+
+At 01:33:27 UTC the CPU package reported 100 °C. It reported 64 °C
+1.4 seconds later. The higher reading matches the host sensor's stated critical
+temperature and [Intel's maximum operating temperature for the
+i9-14900HX](https://www.intel.com/content/www/us/en/products/sku/235995/intel-core-i9-processor-14900hx-36m-cache-up-to-5-80-ghz/specifications.html).
+The registered recovery run used two workers and separate CPU rendering
+at that instant. On a different occasion a 97 °C reading occurred
+during a render cooldown with the recovery scheduler already stopped.
+Whole-package sampling includes other work on this shared laptop.
+The observations cannot identify which process caused the excursions.
+The simulation workers finished their active jobs and stopped at
+121/280 recovery sessions. CPU timing is hardware and load dependent.
+
+For subsequent work on this host, start with the [lower load
+runner](cool.py) and a single selected CPU. It uses an advisory file
+lock shared by its independent launches, including across PID namespaces.
+No rendering, concurrent simulation, GPU access or other heavy work
+alongside it. Preserve the same outputs, seeds and archived source.
+Check existing pause markers and worker locks before resuming. The
+following example runs inside the project storage guard.
+
+```sh
+taskset -c 28 nice -n 15 python -m cx.cool cx.launch cxrecover01 --resume --panel full
+```
+
+Start at or below 65 °C. The supervisor reads x86_pkg_temp approximately
+20 times per second, adds brief rests from 70 °C, suspends its own
+process group at 76 °C, resumes at 65 °C or lower after a cooldown
+and interrupts the group at a sampled 94 °C or after two minutes without
+cooling. These limits are conservative scheduling decisions. Transient
+peaks may exceed the sampled maximum. Keep interrupted attempts. All
+time-sensitive comparisons must include pauses in the raw wall clock.
+The older [guard](thermal.py) remains for historical reproduction.
+Neither method changes the operating system or protects GPU work.
