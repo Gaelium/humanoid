@@ -156,3 +156,17 @@ limit at factor three from 28.86 to 31.77 N. All variants miss 36 N.
 Run `python -m unittest tests.test_cx_cost` and the CAD cross-check.
 Test shelf and rack access with original versus reduced inertia and
 independent guide-load measurements. No new task scores.
+
+## 2026-12-16 · cuff pressure and access
+
+`72f8b4eb4f6315f71e3f20d8a33c0804613c4070` records
+[static cuff checks](cxcloth/results04.md) and the
+[physical drape comparison](cxcloth/results03.md).
+Following Fable's reported cloth errors, Codex separated pressure
+integration from reach. An analytic clipped-band reference passed
+432/432 shape checks vs 220/432 in the original sampling rule.
+In four archived failures the upright height estimate spent nearly
+0.25 mm of commanded penetration. Run `python -m cxcloth.access`
+with the [two registered destinations](cxcloth/protocol04.md#replay).
+Recover tilt and the full load history independently. No pickup or
+dynamic solver improvement has been demonstrated by this test.
