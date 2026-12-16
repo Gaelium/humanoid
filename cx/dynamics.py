@@ -100,6 +100,9 @@ def recovery_trial(job, batch):
 
 
 def trial(job, batch):
+    if batch == "cxplan01":
+        from .plan_bench import plan_trial
+        return plan_trial(job)
     if job.disturbance:
         return recovery_trial(job, batch)
     return g7_trial(job, batch)

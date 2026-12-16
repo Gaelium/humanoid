@@ -13,12 +13,15 @@ import tarfile
 from .panel import STUDIES
 from .reference import ROOT, CHECKPOINT, FABLE, git, verify_history
 
+COMMANDS = ("cxsense/__init__.py", "cxsense/loads.py", "cxsense/tape.py")
+
 
 def export(revision, path):
     """Use regular files only and verify every byte, including on resume."""
     if git("diff", "--name-only", CHECKPOINT, revision, "--", "robot", "scripts", "scenes"):
         raise ValueError("The registered studies require unchanged inherited modules and scenes")
-    data = git("archive", "--format=tar", revision, "--", "robot", "scripts", "cx")
+    extra = COMMANDS if git("ls-tree", "--name-only", revision, "--", "cx/plan_bench.py") else ()
+    data = git("archive", "--format=tar", revision, "--", "robot", "scripts", "cx", *extra)
     content = {}
     with tarfile.open(mode="r:", fileobj=io.BytesIO(data)) as t:
         for info in t:
@@ -36,7 +39,7 @@ def export(revision, path):
             with f.open("xb") as handle:
                 handle.write(data)
     unexpected = set()
-    for top in ("cx", "robot", "scripts"):
+    for top in ("cx", "robot", "scripts", "cxsense"):
         for f in (path/top).rglob("*"):
             if f.is_symlink() or (f.is_file() and f.relative_to(path) not in content):
                 unexpected.add(f.relative_to(path))
@@ -76,7 +79,7 @@ def main():
                 raise ValueError("Invalid revision")
         else:
             revision = git("rev-parse", "HEAD").decode().strip()
-            if git("status", "--porcelain", "--", "cx", "robot", "scripts"):
+            if git("status", "--porcelain", "--", "cx", "robot", "scripts", *COMMANDS):
                 raise ValueError("Commit and verify all controller sources first")
             target.mkdir()
         signature = export(revision, target/"source")

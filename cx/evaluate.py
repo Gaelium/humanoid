@@ -30,6 +30,10 @@ def audit_job(job, record, batch, subset):
     for r in rows:
         require(all(r[k] == job.case[k] for k in ("seed", "cell", "task", "index"))
                 and "error" not in r, "Trial identity changed")
+        if batch == "cxplan01":
+            from .plan_bench import audit_plan
+            audit_plan(job, r, subset)
+            continue
         if job.disturbance:
             require(r["batch"] == batch and r["kind"] == job.disturbance and
                     r["code"] == subset[:12] and r["policy"] == job.variant and
@@ -281,7 +285,10 @@ def analyze(batch, folder, local=None, full=False):
     subset = activate()
     groups, result = read_panel(folder, batch, full, subset)
     hashes = {}
-    runner = recovery if batch == "cxrecover01" else g7
+    if batch == "cxplan01":
+        from .plan_bench import compare as runner
+    else:
+        runner = recovery if batch == "cxrecover01" else g7
     data = runner(groups, local, hashes, result["panel"]=="diagnostic" or batch=="cxcontrol01")
     return dict(**result, checkpoint=CHECKPOINT, observations_sha256=hashes, **data)
 

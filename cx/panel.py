@@ -21,7 +21,11 @@ class Job:
 
 # Five prescribed replay cases, two side-return conflicts and the one historical delayed loss.
 DIAGNOSTIC = (12420001, 12420002, 12420008, 12420141, 12421835, 12420030, 12420335, 12421157)
-STUDIES = ("cxcontrol01", "cxg701", "cxrecover01")
+STUDIES = ("cxcontrol01", "cxg701", "cxrecover01", "cxplan01")
+# Smallest fxdev06 E seed per (single-arm family, historical stage).
+# First seven complete, then seven refusals. See PLAN.md.
+PLAN = (12420000, 12420004, 12420036, 12420048, 12420052, 12420020, 12420016,
+        12420055, 12420022, 12420102, 12420038, 12420051, 12420219, 12420006)
 
 
 def recovery_cases():
@@ -53,12 +57,16 @@ def jobs(batch):
         by_seed = {r["seed"]: r for r in g7.requests()}
         if len(by_seed) != 1500 or not set(DIAGNOSTIC) <= by_seed.keys():
             raise ValueError("G7 request mismatch")
-        if batch == "cxcontrol01":
+        first = len(DIAGNOSTIC)*2
+        if batch == "cxplan01":
+            jobs = [Job(by_seed[seed], name, ("plan",)) for i, seed in enumerate(PLAN)
+                    for name in ("VB" if i % 2 else "BV")]
+            first = 18
+        elif batch == "cxcontrol01":
             jobs = [Job(by_seed[seed], name, ("E",)) for seed in DIAGNOSTIC for name in "AC"]
         else:
             order = [*DIAGNOSTIC, *sorted(set(by_seed)-set(DIAGNOSTIC))]
             jobs = [Job(by_seed[seed], name, ("M", "E")) for seed in order for name in "BD"]
-        first = len(DIAGNOSTIC)*2
     if len({j.key for j in jobs}) != len(jobs):
         raise ValueError("Duplicate requests")
     return jobs, first

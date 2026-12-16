@@ -289,3 +289,19 @@ binds the optical estimate and commands to the unchanged Fable
 planner. Run `python -m unittest tests.test_cxcloth_sites tests.test_cxsense_transfer`.
 No household credit. Check pressure convergence and any erroneous
 acceptances in the transfer panel before adoption.
+
+## 2026-12-16 · paired transfer, sensing and pressure diagnostics
+
+`0c7f0bea559666d2320808a2212885a2efbcddb0` isolates an inherited mug
+axis cutoff and a timing-sensitive plate support peak with Fable planning.
+On four layouts Codex's single-frame stem method reached 38/48 correct
+targets vs 15/48 before the cutoff change, +23/−0. Relative to inherited S
+it gained 34 and lost four. The opposite post adds four over a repeat.
+At 9 mm/s one plate yielded 2/2 credited plans vs 1/2 native, while
+6 mm/s and staged closure both lost acquisition twice. On the same
+recorded cuff poses Codex's staggered material sampling gained 128/132
+loaded checks with zero losses. It still misses the opposing contact.
+Run `python -m cx.comparison`, follow the [plate](cxsense/cxplate01.md),
+[mug](cxsense/cxangle02.md) and [cloth](cxcloth/results07.md) reports.
+Recheck moving material, individual pad loads and complete transfers.
+No new generalization or hardware qualification.
