@@ -16,6 +16,7 @@ from math import atan2, cos, hypot, pi, sin
 import numpy as np
 
 from robot import home_domain as domain, home_motion as motion
+from robot.home_layout import DISHES
 
 from . import kin
 from .plan import Context, Planner, relative
@@ -27,6 +28,7 @@ NEAR = .0025          # clearance while fingers work next to a support or the ar
 CARRY = .006          # carried article against the room
 BACK = (.12, .20, .30, .42)   # distances short of the stop at which the arm may be posed before driving in
 FLOOR = .004          # smallest transit clearance accepted when nothing better exists
+TURNS = (.5, -.5, 1., -1., .5 * pi, -.5 * pi)   # final headings tried when the requested one admits no plan
 SHIFT = .020          # largest move of the destination inside the 25 mm tolerance (worst observed execution error 4.7 mm)
 APEX = .058           # unsupported rise shown at some point of every carry
 SUPPORTS = ("surface", "draining_board", "basin")
@@ -226,9 +228,10 @@ def article_pose_at(world, goal, theta):
 class PickPlace:
     """Single-arm acquisition, transfer and release of a free rigid article."""
 
-    def __init__(self, case, room, need=.008, margin=.012, seed=0, budget=2500, checks=90000):
+    def __init__(self, case, room, need=.008, margin=.012, seed=0, budget=2500, checks=90000, turns=True):
         self.case = case
         self.room = room
+        self.turns = turns            # may set the article down at another heading where the scorer leaves it free
         self.c = settings(case, room)
         self.w = World(self.c, margin)
         self.p = Planner(self.w, need=need, seed=seed)
@@ -587,28 +590,39 @@ class PickPlace:
         d = self.room
         w, p = self.w, self.p
         origin = np.array([d["x"] + d["drive"], d["y"], d["z"]])
-        goal0, theta = goal_pose(d)
+        goal0, theta0 = goal_pose(d)
         best = None
         w.rest = {t: w.stow[t] for t in "ab"}
         stow = np.stack([w.stow["a"], w.stow["b"]])
-        for shift in self.stops():
-            if not p.ok(Context(base=d["drive"] + shift), stow, FLOOR):
-                self.reject("stop")
-                continue
-            for goal in self.placements(origin, goal0):
-                for g in self.grasps(origin, goal, theta):
-                    for tag in "ab":
-                        for branch in (1, -1):
-                            self.tried += 1
-                            c, parts = self.candidate(tag, branch, shift, g, origin, goal, theta)
-                            if c is None:
-                                continue
-                            if best is None or c > best[0]:
-                                best = (c, parts)
-                            if c >= p.need or p.calls > self.limit:
-                                return self.program(best)
-                    if p.calls > self.limit:
-                        return self.program(best) if best else None
+        # The inherited scorer gates the final heading of dishes only. For every other article
+        # the requested heading is tried first, exactly as before; other headings are searched
+        # only when it admits no plan at all (a canister on the spoon's line, a hand that can
+        # enter the pick-up from one side and the destination from another).
+        free = self.turns and d["item"] not in DISHES
+        for turn in (0.,) + (TURNS if free else ()):
+            theta = theta0 + turn
+            for shift in self.stops():
+                if not p.ok(Context(base=d["drive"] + shift), stow, FLOOR):
+                    if not turn:
+                        self.reject("stop")
+                    continue
+                for goal in self.placements(origin, goal0):
+                    for g in self.grasps(origin, goal, theta):
+                        for tag in "ab":
+                            for branch in (1, -1):
+                                self.tried += 1
+                                c, parts = self.candidate(tag, branch, shift, g, origin, goal, theta)
+                                if c is None:
+                                    continue
+                                parts["turn"] = turn
+                                if best is None or c > best[0]:
+                                    best = (c, parts)
+                                if c >= p.need or p.calls > self.limit:
+                                    return self.program(best)
+                        if p.calls > self.limit:
+                            return self.program(best) if best else None
+            if best is not None:
+                break
         return self.program(best) if best else None
 
     def summary(self):
@@ -632,6 +646,8 @@ class PickPlace:
         prog.notes = dict(arm=tag, branch=branch, shift_mm=1000. * z["shift"], grasp=z["grasp"].label,
                           lift_mm=1000. * z["up"], clearance_mm=1000. * clearance, drive_in_mm=1000. * back,
                           place_shift_mm=1000. * float(np.linalg.norm(z["goal"][:2] - goal_pose(d)[0][:2])))
+        if z.get("turn"):
+            prog.notes["turn_deg"] = float(np.degrees(z["turn"]))
         prog.add("Stand by", .4)
         if self.idle != "stow":
             idle = "b" if tag == "a" else "a"

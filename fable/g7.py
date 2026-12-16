@@ -108,6 +108,9 @@ def attempt(job):
     if options.get("tied"):
         case = dict(case, tied=bool(options.pop("tied")))
     plan_only = options.pop("plan_only", False)
+    # Optional contact-safety limits (``fable/safe.py``): a finished program is re-timed, its
+    # path is not changed. Absent by default, so ordinary batches never import the module.
+    safe = options.pop("safe", None)
     os.environ.setdefault("OMP_NUM_THREADS", "1")
     from . import execute
     out = []
@@ -123,6 +126,9 @@ def attempt(job):
         skill = skill_for(dict(case, mode="M"), room, options)
         prog = skill.plan() if skill is not None else None
         plan_s = time.perf_counter() - t0
+        if safe and prog is not None:
+            from . import safe as limits
+            prog = limits.limit(prog, safe)
         summary = skill.summary() if skill is not None else {}
         info = dict(plan_s=round(plan_s, 3), checks=getattr(getattr(skill, "p", None), "calls", 0),
                     candidates=summary.get("tried", 0), search=summary)

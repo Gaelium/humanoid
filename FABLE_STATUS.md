@@ -5,7 +5,7 @@ best design, what is running, and what comes next. Newest entries first.
 Numbers here are summaries; the protocols and full tables are in
 `FABLE_EXPERIMENTS.md` and `FABLE_COMPARISON.md`.
 
-## Current state (2026-12-14, 04:00)
+## Current state (2026-12-14, 04:30)
 
 - **Branch** `fable-development`, started from `codex-checkpoint-01`
   (`0db3004`). No inherited file has been modified.
@@ -22,10 +22,14 @@ Numbers here are summaries; the protocols and full tables are in
 - **Autonomy (A), development data:** from one depth frame the unchanged
   Fable planner completes 67/75 against the checkpoint's 54/75.
 - **Failure detection and recovery (A), fresh seeds, run once:** silent
-  failures 0/112 against 90/112 open loop; right answer 92/112 against
-  22/112; strict inherited credit 37/112 against 21/112; false alarms 0/23.
+  failures 0/112 against 90/112 for an open-loop control that plans from a
+  stale frame (32 of its 90 are due to that frame; fairer controls are
+  running); right answer 92/112 against 22/112; false alarms 0/23. Strict
+  credit 37/112 against 21/112 under the inherited rule with one declared
+  adaptation for external pushes (at most 23 against 11 without it).
 - **Dishwasher service without the door bracket:** 80/80 complete cycles in
-  M and E on the checkpoint's variation set (20 seeds per cell).
+  M and E on the checkpoint's variation set (20 seeds per cell); the pinch is
+  scored over 86° of the 90° swing, and the runs do not use the G7 hand.
 - **All G7 numbers are development results.** The fresh held-out plan is
   declared (two cohorts, one reserved for autonomy); no held-out scene has
   been generated and no held-out result exists.
@@ -38,6 +42,33 @@ Numbers here are summaries; the protocols and full tables are in
   yet in the design.
 
 ## Log
+
+### 2026-12-14 (04:30) · Independent audit of the agent-written modules; scene ceiling
+
+- Three reviewers tried to refute the recovery, dishwasher and force-feedback
+  claims. All counts reproduce. The descriptions did not all hold, and the
+  comparison document is corrected: recovery's strict credit rests on a
+  scorer adaptation for external pushes; its open-loop control was weak (a
+  stale frame); most "wrist force" rows are copies; the dishwasher pinch is
+  scored over 86° of 90° and not on the G7 hand, and its lower wrist force
+  is a body effect; the force-feedback sensor model sits inside the hook.
+  Table in `FABLE_EXPERIMENTS.md` 4h.
+- Feedback hooks now receive only the two wrist forces and the link delay
+  (`fable.execute.Wrist`); dynamics unchanged bit for bit on three requests.
+- `fxrecover08` (running): the checkpoint's later-look and retry controls on
+  the recovery evaluation set, from the frozen evaluation source.
+- **Scene ceiling:** in 12 of the 350 changed-room single-arm requests the
+  canister overlaps the article at every pose the scorer accepts; no robot
+  that leaves the canister in place can be credited there.
+- **Free final heading** (`turns`): implemented, three trials refused, probe
+  `fxturn-probe-01` running under a declared keep-or-drop rule.
+- Paired footage: three requests where the checkpoint collides and the Fable
+  planner completes; the shelf request on both machines with both
+  controllers; the tied-lift artifact failure (`FABLE_EXPERIMENTS.md` 4g).
+- Cloth round 2 reported: a new implicit solver passes the round-1 gates
+  except the pinched hang and folds a towel-size sheet in half with an ideal
+  grasp; the drape check against published fabric data fails (too stiff by
+  0.15) and is not mesh-converged. No robot-coupled fold. To be recorded.
 
 ### 2026-12-14 (04:00) · Hardware screens, tied lifts, recovery, dishwasher door
 

@@ -8,8 +8,10 @@ constraint. Read this file first in every session, then `FABLE_STATUS.md`.
 
 ## Objective
 
-Design one buildable, affordable (about USD 2,500, modest justified overrun
-allowed) general-purpose household robot that works in a wide variety of
+Design one buildable, affordable (under USD 5,000 for the complete two-arm
+machine, expected cost; owner decision of 2026-12-14 after reviewing
+`FABLE_COST.md`, replacing the earlier target of about USD 2,500)
+general-purpose household robot that works in a wide variety of
 ordinary, unprepared homes: tool retrieval and use (owner's vacuum and
 Swiffer), surface scrubbing, dish washing and dishwasher service, retrieval
 from shelves, cupboards and drawers, small/thin/irregular/deformable objects,

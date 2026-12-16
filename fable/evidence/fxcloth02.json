@@ -1,0 +1,2114 @@
+{
+ "batch": "fxcloth02",
+ "evaluation_class": "M",
+ "simulation_only": true,
+ "fabric_measured_by_project": false,
+ "claim_limits": [
+  "simulation with accurate state (class M); no execution limits, no perception, no hardware",
+  "no fabric was measured by this project; published values were typed from one paper",
+  "the gripped band is an ideal kinematic grasp; nothing here shows that the robot can fold laundry"
+ ],
+ "solver": {
+  "name": "ipn",
+  "module": "fable/cloth/ipn.py",
+  "method": "implicit Euler, Newton on the incremental potential, block-Jacobi PCG (float64, Warp kernels), barrier contact with CCD-limited line search, lagged IPC friction",
+  "dt_ms": 2.0,
+  "self_contact_thickness_mm": 1.0,
+  "shape_contact_thickness_mm": 0.5,
+  "barrier_pressure_Pa": 10000.0,
+  "friction_regularisation_m_per_s": 0.001,
+  "newton_tolerance_m_per_s2": 0.05,
+  "max_newton": 30
+ },
+ "test_fabric": {
+  "name": "cotton (round-1 default)",
+  "rho": 0.2,
+  "bend_length_mm": 22.0,
+  "Y": 3000.0,
+  "nu": 0.3,
+  "mu_table": 0.4,
+  "mu_self": 0.5
+ },
+ "round1": {
+  "solver": "Newton SolverVBD 'vbd-pot' (float32, 2 sweeps x 10 substeps)",
+  "release_lag_rel": 1.4,
+  "sliding_accel_over_coulomb": 0.18,
+  "towel_strain": [
+   0.016,
+   0.157
+  ],
+  "towel_wall_per_sim": {
+   "5": 15.3,
+   "2.5": 116.7
+  },
+  "four_layer_30kPa_crossings": 35
+ },
+ "gates": {
+  "G1a_cantilever": {
+   "result": "pass",
+   "gate": "every overhang within 10 % at 2.5 mm; < 5 % change 2.5 -> 1.25 mm",
+   "worst_abs_rel_err_2p5mm": 0.01454,
+   "worst_change_2p5_to_1p25": 0.03371,
+   "rel_err": {
+    "hex0": {
+     "5": {
+      "30": -0.031709115551194045,
+      "50": -0.02080130593793461,
+      "80": -0.0036271288355282927
+     },
+     "2.5": {
+      "30": 0.014537224240982694,
+      "50": 0.0035104167209096815,
+      "80": -0.000694804102699953
+     },
+     "1.25": {
+      "30": 0.012700208149250658,
+      "50": 0.0036760314628394575,
+      "80": -0.000421970821560258
+     }
+    },
+    "hex45": {
+     "5": {
+      "30": 0.029227365008815065,
+      "50": 0.0042323728481354905,
+      "80": -0.0010798571720846972
+     },
+     "2.5": {
+      "30": 0.008789368915589568,
+      "50": 0.00020727122863672953,
+      "80": 0.0006234846102752822
+     },
+     "1.25": {
+      "30": 0.0052472639415568345,
+      "50": 0.0020372192922315513,
+      "80": -0.0009001484247038727
+     }
+    },
+    "hex90": {
+     "5": {
+      "30": 0.0481518459850534,
+      "50": -0.008063382532393137,
+      "80": 0.007740414272358054
+     },
+     "2.5": {
+      "30": -0.007012997982540625,
+      "50": 0.009162561261985669,
+      "80": 0.0038643157775839487
+     },
+     "1.25": {
+      "30": 0.026458609290863855,
+      "50": 0.0032080598100165947,
+      "80": 0.0008778947852920993
+     }
+    }
+   },
+   "not_converged_solves": 3,
+   "telemetry": {
+    "peak_temp_c": 61.0,
+    "peak_device_mib": 529.0,
+    "mean_util_pct": 54.66,
+    "rows": 27
+   }
+  },
+  "G1b_release_lag": {
+   "result": "pass",
+   "gate": "t90 within 20 % of the float64 explicit reference (75.1 ms)",
+   "t90_ms": {
+    "4": 75.37,
+    "2": 75.24,
+    "1": 75.16,
+    "0.5": 75.12
+   },
+   "rel_err": {
+    "4": 0.00354,
+    "2": 0.001915,
+    "1": 0.0007772,
+    "0.5": 0.0003099
+   },
+   "rel_to_own_finest_dt": 0.001604,
+   "peak_drop_mm": {
+    "4": 44.0,
+    "2": 44.15,
+    "1": 44.26,
+    "0.5": 44.33
+   },
+   "peak_ref_mm": 44.43,
+   "wall_per_sim": {
+    "4": 13.45,
+    "2": 17.47,
+    "1": 22.24,
+    "0.5": 32.38
+   },
+   "round1_rel_err": 1.4,
+   "telemetry": {
+    "peak_temp_c": 60.0,
+    "peak_device_mib": 507.0,
+    "mean_util_pct": 52.03,
+    "rows": 4
+   }
+  },
+  "G2_hang": {
+   "result": "pass",
+   "gate": "RMS change < 1 mm between the two finest pitches and the two finest time steps; strain < 2 %",
+   "comparisons": {
+    "pitch_5_vs_2p5": {
+     "rms_mm": 0.03066,
+     "max_mm": 0.1243
+    },
+    "pitch_10_vs_5": {
+     "rms_mm": 0.5659,
+     "max_mm": 4.051
+    },
+    "dt_2_vs_1_at_2p5": {
+     "rms_mm": 0.0003055,
+     "max_mm": 0.001371
+    },
+    "dt_2_vs_1_at_5": {
+     "rms_mm": 0.6063,
+     "max_mm": 4.278
+    },
+    "hex0_vs_hex90_at_2p5": {
+     "rms_mm": 0.02189,
+     "max_mm": 0.04909
+    }
+   },
+   "peak_strain_run": 0.008434,
+   "runs": [
+    {
+     "kind": "hex0",
+     "pitch_mm": 10.0,
+     "dt_ms": 2.0,
+     "depth_mm": 1.91,
+     "peak_strain_run": 0.002794,
+     "drift_last_s_rms_mm": 0.0001405,
+     "vmax_end": 2.56e-06,
+     "wall_per_sim": 4.107,
+     "vertices": 1445,
+     "not_converged": 0
+    },
+    {
+     "kind": "hex0",
+     "pitch_mm": 5.0,
+     "dt_ms": 2.0,
+     "depth_mm": 2.702,
+     "peak_strain_run": 0.003904,
+     "drift_last_s_rms_mm": 0.0002251,
+     "vmax_end": 4.917e-06,
+     "wall_per_sim": 5.288,
+     "vertices": 5649,
+     "not_converged": 0
+    },
+    {
+     "kind": "hex0",
+     "pitch_mm": 5.0,
+     "dt_ms": 1.0,
+     "depth_mm": 2.201,
+     "peak_strain_run": 0.005953,
+     "drift_last_s_rms_mm": 0.0004195,
+     "vmax_end": 6.159e-06,
+     "wall_per_sim": 6.438,
+     "vertices": 5649,
+     "not_converged": 0
+    },
+    {
+     "kind": "hex0",
+     "pitch_mm": 2.5,
+     "dt_ms": 2.0,
+     "depth_mm": 2.826,
+     "peak_strain_run": 0.005448,
+     "drift_last_s_rms_mm": 0.0006279,
+     "vmax_end": 1.462e-05,
+     "wall_per_sim": 25.71,
+     "vertices": 22456,
+     "not_converged": 0
+    },
+    {
+     "kind": "hex0",
+     "pitch_mm": 2.5,
+     "dt_ms": 1.0,
+     "depth_mm": 2.826,
+     "peak_strain_run": 0.008434,
+     "drift_last_s_rms_mm": 0.0002286,
+     "vmax_end": 5.694e-06,
+     "wall_per_sim": 19.44,
+     "vertices": 22456,
+     "not_converged": 0
+    },
+    {
+     "kind": "hex90",
+     "pitch_mm": 2.5,
+     "dt_ms": 2.0,
+     "depth_mm": 2.87,
+     "peak_strain_run": 0.004597,
+     "drift_last_s_rms_mm": 0.0008232,
+     "vmax_end": 1.944e-05,
+     "wall_per_sim": 23.81,
+     "vertices": 22343,
+     "not_converged": 0
+    }
+   ],
+   "telemetry": {
+    "peak_temp_c": 72.0,
+    "peak_device_mib": 539.0,
+    "mean_util_pct": 57.19,
+    "rows": 6
+   }
+  },
+  "G2p_hang_pinched_100mm": {
+   "result": "fail",
+   "gate": "RMS change < 1 mm between the two finest pitches and the two finest time steps; strain < 2 %",
+   "comparisons": {
+    "pitch_5_vs_2p5": {
+     "rms_mm": 15.82,
+     "max_mm": 75.72
+    },
+    "pitch_10_vs_5": {
+     "rms_mm": 12.82,
+     "max_mm": 43.86
+    },
+    "dt_2_vs_1_at_2p5": {
+     "rms_mm": 2.901,
+     "max_mm": 8.268
+    },
+    "dt_2_vs_1_at_5": {
+     "rms_mm": 16.47,
+     "max_mm": 83.73
+    },
+    "hex0_vs_hex90_at_2p5": {
+     "rms_mm": 1.861,
+     "max_mm": 4.104
+    }
+   },
+   "peak_strain_run": 0.08343,
+   "runs": [
+    {
+     "kind": "hex0",
+     "pitch_mm": 10.0,
+     "dt_ms": 2.0,
+     "depth_mm": 112.0,
+     "peak_strain_run": 0.005461,
+     "drift_last_s_rms_mm": 0.002683,
+     "vmax_end": 1.137e-05,
+     "wall_per_sim": 12.81,
+     "vertices": 1445,
+     "not_converged": 7
+    },
+    {
+     "kind": "hex0",
+     "pitch_mm": 5.0,
+     "dt_ms": 2.0,
+     "depth_mm": 121.0,
+     "peak_strain_run": 0.01361,
+     "drift_last_s_rms_mm": 0.002942,
+     "vmax_end": 1.041e-05,
+     "wall_per_sim": 30.37,
+     "vertices": 5649,
+     "not_converged": 97
+    },
+    {
+     "kind": "hex0",
+     "pitch_mm": 5.0,
+     "dt_ms": 1.0,
+     "depth_mm": 126.7,
+     "peak_strain_run": 0.01391,
+     "drift_last_s_rms_mm": 0.002405,
+     "vmax_end": 3.024e-05,
+     "wall_per_sim": 29.82,
+     "vertices": 5649,
+     "not_converged": 32
+    },
+    {
+     "kind": "hex0",
+     "pitch_mm": 2.5,
+     "dt_ms": 2.0,
+     "depth_mm": 130.8,
+     "peak_strain_run": 0.07532,
+     "drift_last_s_rms_mm": 0.001657,
+     "vmax_end": 8.514e-06,
+     "wall_per_sim": 158.7,
+     "vertices": 22456,
+     "not_converged": 78
+    },
+    {
+     "kind": "hex90",
+     "pitch_mm": 2.5,
+     "dt_ms": 2.0,
+     "depth_mm": 130.6,
+     "peak_strain_run": 0.05473,
+     "drift_last_s_rms_mm": 0.004015,
+     "vmax_end": 1.859e-05,
+     "wall_per_sim": 154.1,
+     "vertices": 22343,
+     "not_converged": 58
+    },
+    {
+     "kind": "hex0",
+     "pitch_mm": 2.5,
+     "dt_ms": 1.0,
+     "depth_mm": 131.5,
+     "peak_strain_run": 0.08343,
+     "drift_last_s_rms_mm": 0.007545,
+     "vmax_end": 2.716e-05,
+     "wall_per_sim": 136.0,
+     "vertices": 22456,
+     "not_converged": 47
+    }
+   ],
+   "telemetry": {
+    "peak_temp_c": 72.0,
+    "peak_device_mib": 561.0,
+    "mean_util_pct": 75.59,
+    "rows": 6
+   }
+  },
+  "G3_friction_threshold": {
+   "result": "pass",
+   "gate": "slip threshold within 0.03 in tan(theta); 60 mm patch, 5 mm hex (2.5 mm also run)",
+   "thresholds": {
+    "table_5mm_dt2ms": {
+     "mu_set": 0.4,
+     "max_hold": 0.39,
+     "min_slip": 0.41,
+     "threshold": 0.4,
+     "error": 0.0,
+     "monotone": true,
+     "largest_hold_creep_mm_per_s": 0.8417
+    },
+    "table_2.5mm_dt2ms": {
+     "mu_set": 0.4,
+     "max_hold": 0.39,
+     "min_slip": 0.41,
+     "threshold": 0.4,
+     "error": 0.0,
+     "monotone": true,
+     "largest_hold_creep_mm_per_s": 0.8417
+    },
+    "table_2.5mm_dt1ms": {
+     "mu_set": 0.4,
+     "max_hold": 0.39,
+     "min_slip": 0.41,
+     "threshold": 0.4,
+     "error": 0.0,
+     "monotone": true,
+     "largest_hold_creep_mm_per_s": 0.8419
+    },
+    "cloth_5mm_dt2ms": {
+     "mu_set": 0.5,
+     "max_hold": 0.49,
+     "min_slip": 0.51,
+     "threshold": 0.5,
+     "error": 0.0,
+     "monotone": true,
+     "largest_hold_creep_mm_per_s": 0.8594
+    },
+    "cloth_2.5mm_dt2ms": {
+     "mu_set": 0.5,
+     "max_hold": 0.49,
+     "min_slip": 0.51,
+     "threshold": 0.5,
+     "error": 0.0,
+     "monotone": true,
+     "largest_hold_creep_mm_per_s": 0.8585
+    }
+   }
+  },
+  "G3p_sliding_acceleration": {
+   "result": "pass",
+   "gate": "mu_eff within 0.03 of the set value while sliding; frictionless slide within 2 % of g sin(theta)",
+   "worst_mu_eff_error": 0.0001038,
+   "frictionless_rel_error": 1.061e-05,
+   "sliding_runs": 25,
+   "sliding": [
+    {
+     "pair": "table",
+     "pitch_mm": 2.5,
+     "tan": 0.41,
+     "dt_ms": 2.0,
+     "mu_eff": 0.4,
+     "accel_over_coulomb": 1.0,
+     "travel_mm": 45.84,
+     "not_converged_steps": 0
+    },
+    {
+     "pair": "table",
+     "pitch_mm": 2.5,
+     "tan": 0.43,
+     "dt_ms": 2.0,
+     "mu_eff": 0.4,
+     "accel_over_coulomb": 1.0,
+     "travel_mm": 135.3,
+     "not_converged_steps": 0
+    },
+    {
+     "pair": "table",
+     "pitch_mm": 2.5,
+     "tan": 0.45,
+     "dt_ms": 2.0,
+     "mu_eff": 0.4,
+     "accel_over_coulomb": 1.0,
+     "travel_mm": 224.0,
+     "not_converged_steps": 0
+    },
+    {
+     "pair": "table",
+     "pitch_mm": 2.5,
+     "tan": 0.49,
+     "dt_ms": 2.0,
+     "mu_eff": 0.4,
+     "accel_over_coulomb": 1.0,
+     "travel_mm": 397.1,
+     "not_converged_steps": 0
+    },
+    {
+     "pair": "table",
+     "pitch_mm": 2.5,
+     "tan": 0.53,
+     "dt_ms": 2.0,
+     "mu_eff": 0.4,
+     "accel_over_coulomb": 1.0,
+     "travel_mm": 564.1,
+     "not_converged_steps": 0
+    },
+    {
+     "pair": "cloth",
+     "pitch_mm": 2.5,
+     "tan": 0.51,
+     "dt_ms": 2.0,
+     "mu_eff": 0.5,
+     "accel_over_coulomb": 0.9955,
+     "travel_mm": 43.84,
+     "not_converged_steps": 0
+    },
+    {
+     "pair": "cloth",
+     "pitch_mm": 2.5,
+     "tan": 0.53,
+     "dt_ms": 2.0,
+     "mu_eff": 0.5,
+     "accel_over_coulomb": 0.9989,
+     "travel_mm": 129.6,
+     "not_converged_steps": 0
+    },
+    {
+     "pair": "cloth",
+     "pitch_mm": 2.5,
+     "tan": 0.55,
+     "dt_ms": 2.0,
+     "mu_eff": 0.5001,
+     "accel_over_coulomb": 0.9979,
+     "travel_mm": 214.9,
+     "not_converged_steps": 1
+    },
+    {
+     "pair": "cloth",
+     "pitch_mm": 2.5,
+     "tan": 0.59,
+     "dt_ms": 2.0,
+     "mu_eff": 0.5001,
+     "accel_over_coulomb": 0.999,
+     "travel_mm": 186.6,
+     "not_converged_steps": 0
+    },
+    {
+     "pair": "cloth",
+     "pitch_mm": 2.5,
+     "tan": 0.63,
+     "dt_ms": 2.0,
+     "mu_eff": 0.5001,
+     "accel_over_coulomb": 0.9995,
+     "travel_mm": 264.9,
+     "not_converged_steps": 0
+    },
+    {
+     "pair": "table",
+     "pitch_mm": 2.5,
+     "tan": 0.41,
+     "dt_ms": 1.0,
+     "mu_eff": 0.4,
+     "accel_over_coulomb": 1.0,
+     "travel_mm": 45.95,
+     "not_converged_steps": 0
+    },
+    {
+     "pair": "table",
+     "pitch_mm": 2.5,
+     "tan": 0.43,
+     "dt_ms": 1.0,
+     "mu_eff": 0.4,
+     "accel_over_coulomb": 1.0,
+     "travel_mm": 135.3,
+     "not_converged_steps": 0
+    },
+    {
+     "pair": "table",
+     "pitch_mm": 2.5,
+     "tan": 0.45,
+     "dt_ms": 1.0,
+     "mu_eff": 0.4,
+     "accel_over_coulomb": 1.0,
+     "travel_mm": 223.8,
+     "not_converged_steps": 0
+    },
+    {
+     "pair": "table",
+     "pitch_mm": 2.5,
+     "tan": 0.49,
+     "dt_ms": 1.0,
+     "mu_eff": 0.4,
+     "accel_over_coulomb": 1.0,
+     "travel_mm": 396.7,
+     "not_converged_steps": 0
+    },
+    {
+     "pair": "table",
+     "pitch_mm": 2.5,
+     "tan": 0.53,
+     "dt_ms": 1.0,
+     "mu_eff": 0.4,
+     "accel_over_coulomb": 1.0,
+     "travel_mm": 563.9,
+     "not_converged_steps": 0
+    },
+    {
+     "pair": "cloth",
+     "pitch_mm": 5.0,
+     "tan": 0.59,
+     "dt_ms": 2.0,
+     "mu_eff": 0.5001,
+     "accel_over_coulomb": 0.9989,
+     "travel_mm": 186.6,
+     "not_converged_steps": 0
+    },
+    {
+     "pair": "cloth",
+     "pitch_mm": 5.0,
+     "tan": 0.63,
+     "dt_ms": 2.0,
+     "mu_eff": 0.5001,
+     "accel_over_coulomb": 0.9992,
+     "travel_mm": 264.9,
+     "not_converged_steps": 0
+    },
+    {
+     "pair": "table",
+     "pitch_mm": 5.0,
+     "tan": 0.41,
+     "dt_ms": 2.0,
+     "mu_eff": 0.4,
+     "accel_over_coulomb": 1.0,
+     "travel_mm": 45.84,
+     "not_converged_steps": 0
+    },
+    {
+     "pair": "table",
+     "pitch_mm": 5.0,
+     "tan": 0.43,
+     "dt_ms": 2.0,
+     "mu_eff": 0.4,
+     "accel_over_coulomb": 1.0,
+     "travel_mm": 135.3,
+     "not_converged_steps": 0
+    },
+    {
+     "pair": "table",
+     "pitch_mm": 5.0,
+     "tan": 0.45,
+     "dt_ms": 2.0,
+     "mu_eff": 0.4,
+     "accel_over_coulomb": 1.0,
+     "travel_mm": 224.0,
+     "not_converged_steps": 0
+    },
+    {
+     "pair": "table",
+     "pitch_mm": 5.0,
+     "tan": 0.49,
+     "dt_ms": 2.0,
+     "mu_eff": 0.4,
+     "accel_over_coulomb": 1.0,
+     "travel_mm": 397.1,
+     "not_converged_steps": 0
+    },
+    {
+     "pair": "table",
+     "pitch_mm": 5.0,
+     "tan": 0.53,
+     "dt_ms": 2.0,
+     "mu_eff": 0.4,
+     "accel_over_coulomb": 1.0,
+     "travel_mm": 564.1,
+     "not_converged_steps": 0
+    },
+    {
+     "pair": "cloth",
+     "pitch_mm": 5.0,
+     "tan": 0.51,
+     "dt_ms": 2.0,
+     "mu_eff": 0.5001,
+     "accel_over_coulomb": 0.9934,
+     "travel_mm": 43.7,
+     "not_converged_steps": 0
+    },
+    {
+     "pair": "cloth",
+     "pitch_mm": 5.0,
+     "tan": 0.53,
+     "dt_ms": 2.0,
+     "mu_eff": 0.5,
+     "accel_over_coulomb": 1.001,
+     "travel_mm": 129.9,
+     "not_converged_steps": 0
+    },
+    {
+     "pair": "cloth",
+     "pitch_mm": 5.0,
+     "tan": 0.55,
+     "dt_ms": 2.0,
+     "mu_eff": 0.5001,
+     "accel_over_coulomb": 0.9979,
+     "travel_mm": 214.7,
+     "not_converged_steps": 1
+    }
+   ],
+   "frictionless": [
+    {
+     "pair": "table",
+     "pitch_mm": 2.5,
+     "tan": 1.0,
+     "accel_over_g_sin": 1.0
+    },
+    {
+     "pair": "cloth",
+     "pitch_mm": 2.5,
+     "tan": 0.3,
+     "accel_over_g_sin": 1.0
+    },
+    {
+     "pair": "table",
+     "pitch_mm": 5.0,
+     "tan": 1.0,
+     "accel_over_g_sin": 1.0
+    },
+    {
+     "pair": "cloth",
+     "pitch_mm": 5.0,
+     "tan": 0.3,
+     "accel_over_g_sin": 1.0
+    }
+   ],
+   "excluded_ran_off_the_base": [
+    {
+     "pitch_mm": 2.5,
+     "tan": 0.59,
+     "travel_mm": 398.6,
+     "accel_over_coulomb": 1.289
+    },
+    {
+     "pitch_mm": 2.5,
+     "tan": 0.63,
+     "travel_mm": 657.3,
+     "accel_over_coulomb": 2.74
+    }
+   ],
+   "round1_accel_over_coulomb": 0.18,
+   "telemetry": {
+    "peak_temp_c": 67.0,
+    "peak_device_mib": 766.0,
+    "mean_util_pct": 61.39,
+    "rows": 46
+   }
+  },
+  "G4a_strip_fold": {
+   "result": "pass",
+   "gate": "zero crossings in every audit (round-1 audit + exact recheck), facing alternation on every layered probe",
+   "runs": [
+    {
+     "kind": "hex0",
+     "pitch_mm": 2.5,
+     "dt_ms": 2.0,
+     "pressure_Pa": 1000.0,
+     "crossings_exact_max": 0,
+     "crossings_raw_max": 4,
+     "raw_pairs_min_separation_mm": 2.165,
+     "audits": 62,
+     "layered_probes": 170,
+     "order_ok": 170,
+     "peak_strain": 0.00105,
+     "loop_height_mm": 20.91,
+     "wall_per_sim": 27.08,
+     "newton_per_step": 3.341,
+     "not_converged_steps": 0,
+     "steps": 1563,
+     "min_pair_distance_mm": 0.706
+    },
+    {
+     "kind": "hex90",
+     "pitch_mm": 2.5,
+     "dt_ms": 2.0,
+     "pressure_Pa": 1000.0,
+     "crossings_exact_max": 0,
+     "crossings_raw_max": 0,
+     "raw_pairs_min_separation_mm": null,
+     "audits": 62,
+     "layered_probes": 170,
+     "order_ok": 170,
+     "peak_strain": 0.0022,
+     "loop_height_mm": 21.08,
+     "wall_per_sim": 34.73,
+     "newton_per_step": 2.687,
+     "not_converged_steps": 0,
+     "steps": 1563,
+     "min_pair_distance_mm": 0.7458
+    },
+    {
+     "kind": "hex0",
+     "pitch_mm": 2.5,
+     "dt_ms": 2.0,
+     "pressure_Pa": 5000.0,
+     "crossings_exact_max": 0,
+     "crossings_raw_max": 4,
+     "raw_pairs_min_separation_mm": 2.165,
+     "audits": 62,
+     "layered_probes": 170,
+     "order_ok": 170,
+     "peak_strain": 0.002513,
+     "loop_height_mm": 21.04,
+     "wall_per_sim": 45.93,
+     "newton_per_step": 4.778,
+     "not_converged_steps": 71,
+     "steps": 1563,
+     "min_pair_distance_mm": 0.5515
+    },
+    {
+     "kind": "hex0",
+     "pitch_mm": 5.0,
+     "dt_ms": 2.0,
+     "pressure_Pa": 1000.0,
+     "crossings_exact_max": 0,
+     "crossings_raw_max": 0,
+     "raw_pairs_min_separation_mm": null,
+     "audits": 62,
+     "layered_probes": 170,
+     "order_ok": 170,
+     "peak_strain": 0.0008811,
+     "loop_height_mm": 20.8,
+     "wall_per_sim": 14.26,
+     "newton_per_step": 2.939,
+     "not_converged_steps": 0,
+     "steps": 1563,
+     "min_pair_distance_mm": 0.6784
+    },
+    {
+     "kind": "hex0",
+     "pitch_mm": 2.5,
+     "dt_ms": 1.0,
+     "pressure_Pa": 1000.0,
+     "crossings_exact_max": 0,
+     "crossings_raw_max": 4,
+     "raw_pairs_min_separation_mm": 2.165,
+     "audits": 62,
+     "layered_probes": 170,
+     "order_ok": 170,
+     "peak_strain": 0.001055,
+     "loop_height_mm": 21.02,
+     "wall_per_sim": 35.08,
+     "newton_per_step": 2.683,
+     "not_converged_steps": 0,
+     "steps": 3126,
+     "min_pair_distance_mm": 0.7059
+    }
+   ],
+   "telemetry": {
+    "peak_temp_c": 64.0,
+    "peak_device_mib": 640.0,
+    "mean_util_pct": 62.96,
+    "rows": 5
+   }
+  },
+  "G4b_four_layer_stack": {
+   "result": "pass",
+   "gate": "zero crossings; label order on 81 probes at rest / pinched / after / lower three after lift",
+   "runs": [
+    {
+     "pressure_Pa": 1000.0,
+     "crossings_exact_max": 0,
+     "crossings_raw_max": null,
+     "audits": 34,
+     "order": [
+      [
+       81,
+       81
+      ],
+      [
+       81,
+       81
+      ],
+      [
+       81,
+       81
+      ],
+      [
+       81,
+       81
+      ]
+     ],
+     "pinch_gaps_mm": [
+      0.8846,
+      0.8876,
+      0.8824
+     ],
+     "peak_strain": 0.005544,
+     "lower_xy_shift_mm": [
+      0.02681,
+      0.05733,
+      0.1112
+     ],
+     "wall_per_sim": 29.47,
+     "not_converged_steps": 0,
+     "steps": 850,
+     "min_pair_distance_mm": 0.8595
+    },
+    {
+     "pressure_Pa": 3000.0,
+     "crossings_exact_max": 0,
+     "crossings_raw_max": null,
+     "audits": 34,
+     "order": [
+      [
+       81,
+       81
+      ],
+      [
+       81,
+       81
+      ],
+      [
+       81,
+       81
+      ],
+      [
+       81,
+       81
+      ]
+     ],
+     "pinch_gaps_mm": [
+      0.815,
+      0.8217,
+      0.8116
+     ],
+     "peak_strain": 0.005544,
+     "lower_xy_shift_mm": [
+      0.02682,
+      0.05734,
+      0.1112
+     ],
+     "wall_per_sim": 30.76,
+     "not_converged_steps": 0,
+     "steps": 850,
+     "min_pair_distance_mm": 0.7886
+    },
+    {
+     "pressure_Pa": 10000.0,
+     "crossings_exact_max": 0,
+     "crossings_raw_max": null,
+     "audits": 34,
+     "order": [
+      [
+       81,
+       81
+      ],
+      [
+       81,
+       81
+      ],
+      [
+       81,
+       81
+      ],
+      [
+       81,
+       81
+      ]
+     ],
+     "pinch_gaps_mm": [
+      0.6935,
+      0.7102,
+      0.6887
+     ],
+     "peak_strain": 0.005802,
+     "lower_xy_shift_mm": [
+      0.02686,
+      0.05744,
+      0.1115
+     ],
+     "wall_per_sim": 47.3,
+     "not_converged_steps": 12,
+     "steps": 850,
+     "min_pair_distance_mm": 0.624
+    },
+    {
+     "pressure_Pa": 30000.0,
+     "crossings_exact_max": 0,
+     "crossings_raw_max": null,
+     "audits": 34,
+     "order": [
+      [
+       81,
+       81
+      ],
+      [
+       81,
+       81
+      ],
+      [
+       81,
+       81
+      ],
+      [
+       81,
+       81
+      ]
+     ],
+     "pinch_gaps_mm": [
+      0.5222,
+      0.5537,
+      0.5183
+     ],
+     "peak_strain": 0.01409,
+     "lower_xy_shift_mm": [
+      0.02701,
+      0.05776,
+      0.1123
+     ],
+     "wall_per_sim": 54.05,
+     "not_converged_steps": 2,
+     "steps": 850,
+     "min_pair_distance_mm": 0.3769
+    }
+   ],
+   "round1_crossings_at_30kPa": 35,
+   "telemetry": {
+    "peak_temp_c": 69.0,
+    "peak_device_mib": 599.0,
+    "mean_util_pct": 62.29,
+    "rows": 4
+   }
+  },
+  "G5_cost": {
+   "result": "reported",
+   "gate": "wall s per simulated s on the towel at 5 mm and 2.5 mm against round 1",
+   "wall_per_sim": {
+    "5": {
+     "min": 22.83,
+     "max": 50.49,
+     "mean": 36.22,
+     "runs": 4
+    },
+    "2.5": {
+     "min": 239.2,
+     "max": 339.5,
+     "mean": 289.4,
+     "runs": 2
+    }
+   },
+   "round1_wall_per_sim": {
+    "5": 15.3,
+    "2.5": 116.7
+   },
+   "ratio_to_round1": {
+    "5": 2.368,
+    "2.5": 2.479
+   }
+  },
+  "G6_towel_half_fold": {
+   "result": "pass",
+   "gate": "zero crossings; all layered probes alternate; peak strain < 2 %; not thrown (<= 5 mm); alignment reported",
+   "gate_runs": "path jhang (vertical hang), a = 15 mm, reach 1.5 mm",
+   "gate_runs_passing": "7/7",
+   "configurations": [
+    [
+     2.5,
+     0.2
+    ],
+    [
+     2.5,
+     0.4
+    ],
+    [
+     5.0,
+     0.05
+    ],
+    [
+     5.0,
+     0.1
+    ],
+    [
+     5.0,
+     0.2
+    ],
+    [
+     5.0,
+     0.4
+    ]
+   ],
+   "runs": [
+    {
+     "path": "jhang",
+     "a_mm": 15.0,
+     "pitch_mm": 5.0,
+     "dt_ms": 2.0,
+     "speed": 0.4,
+     "gate": {
+      "crossings": true,
+      "order": true,
+      "strain": true,
+      "not_thrown": true,
+      "clean": true,
+      "all": true
+     },
+     "crossings_exact_max": 0,
+     "crossings_raw_max": 0,
+     "audits": 8,
+     "layered_probes": 720,
+     "order_violations": 0,
+     "peak_strain": 0.00364,
+     "thrown_mm": 0.5144,
+     "edge_mean_mm": 3.803,
+     "edge_max_abs_mm": 3.812,
+     "edge_skew_mm": -0.01038,
+     "lower_half_drag_mm": 3.822,
+     "loop_height_mm": 21.66,
+     "energy_drift_rel": -0.0006445,
+     "membrane_peak_over_weight_cm": 0.01044,
+     "wall_per_sim": 50.49,
+     "wall_per_sim_carry": 47.87,
+     "sim_s": 2.37,
+     "wall_s": 119.7,
+     "vertices": 7052,
+     "newton_per_step": 5.093,
+     "cg_per_newton": 156.8,
+     "not_converged_steps": 3,
+     "steps": 1185,
+     "ls_fail": 0,
+     "kin_blocked": 0
+    },
+    {
+     "path": "jhang",
+     "a_mm": 15.0,
+     "pitch_mm": 5.0,
+     "dt_ms": 2.0,
+     "speed": 0.2,
+     "gate": {
+      "crossings": true,
+      "order": true,
+      "strain": true,
+      "not_thrown": true,
+      "clean": true,
+      "all": true
+     },
+     "crossings_exact_max": 0,
+     "crossings_raw_max": 0,
+     "audits": 15,
+     "layered_probes": 720,
+     "order_violations": 0,
+     "peak_strain": 0.003978,
+     "thrown_mm": 0.3475,
+     "edge_mean_mm": 3.462,
+     "edge_max_abs_mm": 3.471,
+     "edge_skew_mm": -0.01135,
+     "lower_half_drag_mm": 3.482,
+     "loop_height_mm": 21.62,
+     "energy_drift_rel": -0.0001383,
+     "membrane_peak_over_weight_cm": 0.008723,
+     "wall_per_sim": 35.17,
+     "wall_per_sim_carry": 34.02,
+     "sim_s": 4.04,
+     "wall_s": 142.1,
+     "vertices": 7052,
+     "newton_per_step": 4.446,
+     "cg_per_newton": 137.1,
+     "not_converged_steps": 1,
+     "steps": 2020,
+     "ls_fail": 0,
+     "kin_blocked": 0
+    },
+    {
+     "path": "jhang",
+     "a_mm": 15.0,
+     "pitch_mm": 5.0,
+     "dt_ms": 2.0,
+     "speed": 0.1,
+     "gate": {
+      "crossings": true,
+      "order": true,
+      "strain": true,
+      "not_thrown": true,
+      "clean": true,
+      "all": true
+     },
+     "crossings_exact_max": 0,
+     "crossings_raw_max": 0,
+     "audits": 28,
+     "layered_probes": 720,
+     "order_violations": 0,
+     "peak_strain": 0.004077,
+     "thrown_mm": 0.03815,
+     "edge_mean_mm": 3.59,
+     "edge_max_abs_mm": 3.599,
+     "edge_skew_mm": -0.01659,
+     "lower_half_drag_mm": 3.61,
+     "loop_height_mm": 21.66,
+     "energy_drift_rel": -3.302e-05,
+     "membrane_peak_over_weight_cm": 0.009209,
+     "wall_per_sim": 36.41,
+     "wall_per_sim_carry": 29.99,
+     "sim_s": 7.378,
+     "wall_s": 268.7,
+     "vertices": 7052,
+     "newton_per_step": 3.987,
+     "cg_per_newton": 147.0,
+     "not_converged_steps": 1,
+     "steps": 3689,
+     "ls_fail": 0,
+     "kin_blocked": 0
+    },
+    {
+     "path": "jhang",
+     "a_mm": 15.0,
+     "pitch_mm": 5.0,
+     "dt_ms": 2.0,
+     "speed": 0.05,
+     "gate": {
+      "crossings": true,
+      "order": true,
+      "strain": true,
+      "not_thrown": true,
+      "clean": true,
+      "all": true
+     },
+     "crossings_exact_max": 0,
+     "crossings_raw_max": 0,
+     "audits": 55,
+     "layered_probes": 720,
+     "order_violations": 0,
+     "peak_strain": 0.003977,
+     "thrown_mm": 0.008918,
+     "edge_mean_mm": 4.1,
+     "edge_max_abs_mm": 4.109,
+     "edge_skew_mm": -0.02091,
+     "lower_half_drag_mm": 4.12,
+     "loop_height_mm": 21.65,
+     "energy_drift_rel": -3.237e-05,
+     "membrane_peak_over_weight_cm": 0.008815,
+     "wall_per_sim": 22.83,
+     "wall_per_sim_carry": 23.0,
+     "sim_s": 14.06,
+     "wall_s": 320.9,
+     "vertices": 7052,
+     "newton_per_step": 2.964,
+     "cg_per_newton": 130.0,
+     "not_converged_steps": 4,
+     "steps": 7028,
+     "ls_fail": 0,
+     "kin_blocked": 0
+    },
+    {
+     "path": "jhang",
+     "a_mm": 15.0,
+     "pitch_mm": 5.0,
+     "dt_ms": 1.0,
+     "speed": 0.4,
+     "gate": {
+      "crossings": true,
+      "order": true,
+      "strain": true,
+      "not_thrown": true,
+      "clean": true,
+      "all": true
+     },
+     "crossings_exact_max": 0,
+     "crossings_raw_max": 0,
+     "audits": 8,
+     "layered_probes": 720,
+     "order_violations": 0,
+     "peak_strain": 0.003872,
+     "thrown_mm": 0.06789,
+     "edge_mean_mm": 3.744,
+     "edge_max_abs_mm": 3.753,
+     "edge_skew_mm": -0.01204,
+     "lower_half_drag_mm": 3.763,
+     "loop_height_mm": 21.63,
+     "energy_drift_rel": -0.003366,
+     "membrane_peak_over_weight_cm": 0.0109,
+     "wall_per_sim": 55.1,
+     "wall_per_sim_carry": 47.76,
+     "sim_s": 2.37,
+     "wall_s": 130.6,
+     "vertices": 7052,
+     "newton_per_step": 4.241,
+     "cg_per_newton": 91.24,
+     "not_converged_steps": 3,
+     "steps": 2370,
+     "ls_fail": 0,
+     "kin_blocked": 0
+    },
+    {
+     "path": "jhang",
+     "a_mm": 15.0,
+     "pitch_mm": 2.5,
+     "dt_ms": 2.0,
+     "speed": 0.4,
+     "gate": {
+      "crossings": true,
+      "order": true,
+      "strain": true,
+      "not_thrown": true,
+      "clean": true,
+      "all": true
+     },
+     "crossings_exact_max": 0,
+     "crossings_raw_max": 6,
+     "audits": 8,
+     "layered_probes": 720,
+     "order_violations": 0,
+     "peak_strain": 0.001805,
+     "thrown_mm": 0.4832,
+     "edge_mean_mm": 5.753,
+     "edge_max_abs_mm": 5.762,
+     "edge_skew_mm": 0.02396,
+     "lower_half_drag_mm": 5.762,
+     "loop_height_mm": 20.64,
+     "energy_drift_rel": -0.0001889,
+     "membrane_peak_over_weight_cm": 0.000956,
+     "wall_per_sim": 339.5,
+     "wall_per_sim_carry": 356.7,
+     "sim_s": 2.37,
+     "wall_s": 804.6,
+     "vertices": 27903,
+     "newton_per_step": 4.071,
+     "cg_per_newton": 359.6,
+     "not_converged_steps": 4,
+     "steps": 1185,
+     "ls_fail": 0,
+     "kin_blocked": 0
+    },
+    {
+     "path": "jhang",
+     "a_mm": 15.0,
+     "pitch_mm": 2.5,
+     "dt_ms": 2.0,
+     "speed": 0.2,
+     "gate": {
+      "crossings": true,
+      "order": true,
+      "strain": true,
+      "not_thrown": true,
+      "clean": true,
+      "all": true
+     },
+     "crossings_exact_max": 0,
+     "crossings_raw_max": 11,
+     "audits": 15,
+     "layered_probes": 720,
+     "order_violations": 0,
+     "peak_strain": 0.001615,
+     "thrown_mm": 0.02539,
+     "edge_mean_mm": 3.588,
+     "edge_max_abs_mm": 3.592,
+     "edge_skew_mm": 0.01128,
+     "lower_half_drag_mm": 3.593,
+     "loop_height_mm": 20.61,
+     "energy_drift_rel": -0.0001334,
+     "membrane_peak_over_weight_cm": 0.0009004,
+     "wall_per_sim": 239.2,
+     "wall_per_sim_carry": 233.5,
+     "sim_s": 4.04,
+     "wall_s": 966.3,
+     "vertices": 27903,
+     "newton_per_step": 3.024,
+     "cg_per_newton": 340.7,
+     "not_converged_steps": 1,
+     "steps": 2020,
+     "ls_fail": 0,
+     "kin_blocked": 0
+    }
+   ],
+   "controls": [
+    {
+     "path": "rigid",
+     "a_mm": 40.0,
+     "pitch_mm": 5.0,
+     "dt_ms": 2.0,
+     "speed": 0.4,
+     "gate": {
+      "crossings": true,
+      "order": false,
+      "strain": true,
+      "not_thrown": false,
+      "clean": true,
+      "all": false
+     },
+     "crossings_exact_max": 0,
+     "crossings_raw_max": 0,
+     "audits": 9,
+     "layered_probes": 690,
+     "order_violations": 120,
+     "peak_strain": 0.01931,
+     "thrown_mm": 59.76,
+     "edge_mean_mm": -8.708,
+     "edge_max_abs_mm": 10.2,
+     "edge_skew_mm": 1.811,
+     "lower_half_drag_mm": 29.36,
+     "loop_height_mm": 21.68,
+     "energy_drift_rel": -1.962,
+     "membrane_peak_over_weight_cm": 0.6704,
+     "wall_per_sim": 71.96,
+     "wall_per_sim_carry": 53.41,
+     "sim_s": 2.586,
+     "wall_s": 186.1,
+     "vertices": 7052,
+     "newton_per_step": 7.838,
+     "cg_per_newton": 149.4,
+     "not_converged_steps": 113,
+     "steps": 1293,
+     "ls_fail": 0,
+     "kin_blocked": 0
+    },
+    {
+     "path": "slack",
+     "a_mm": 40.0,
+     "pitch_mm": 5.0,
+     "dt_ms": 2.0,
+     "speed": 0.4,
+     "gate": {
+      "crossings": true,
+      "order": true,
+      "strain": false,
+      "not_thrown": false,
+      "clean": false,
+      "all": false
+     },
+     "crossings_exact_max": 0,
+     "crossings_raw_max": 0,
+     "audits": 8,
+     "layered_probes": 510,
+     "order_violations": 0,
+     "peak_strain": 0.8749,
+     "thrown_mm": 91.83,
+     "edge_mean_mm": 133.0,
+     "edge_max_abs_mm": 138.5,
+     "edge_skew_mm": 11.14,
+     "lower_half_drag_mm": 6.306,
+     "loop_height_mm": 21.61,
+     "energy_drift_rel": -145.1,
+     "membrane_peak_over_weight_cm": 122.4,
+     "wall_per_sim": 124.6,
+     "wall_per_sim_carry": 94.84,
+     "sim_s": 2.442,
+     "wall_s": 304.2,
+     "vertices": 7052,
+     "newton_per_step": 15.73,
+     "cg_per_newton": 101.1,
+     "not_converged_steps": 266,
+     "steps": 1221,
+     "ls_fail": 0,
+     "kin_blocked": 28
+    },
+    {
+     "path": "jhang",
+     "a_mm": 25.0,
+     "pitch_mm": 5.0,
+     "dt_ms": 2.0,
+     "speed": 0.4,
+     "gate": {
+      "crossings": true,
+      "order": true,
+      "strain": true,
+      "not_thrown": true,
+      "clean": true,
+      "all": true
+     },
+     "crossings_exact_max": 0,
+     "crossings_raw_max": 1,
+     "audits": 8,
+     "layered_probes": 720,
+     "order_violations": 0,
+     "peak_strain": 0.003662,
+     "thrown_mm": -0.004442,
+     "edge_mean_mm": 2.812,
+     "edge_max_abs_mm": 2.821,
+     "edge_skew_mm": -0.008245,
+     "lower_half_drag_mm": 2.831,
+     "loop_height_mm": 21.7,
+     "energy_drift_rel": -0.0007924,
+     "membrane_peak_over_weight_cm": 0.008477,
+     "wall_per_sim": 43.64,
+     "wall_per_sim_carry": 44.05,
+     "sim_s": 2.354,
+     "wall_s": 102.7,
+     "vertices": 7052,
+     "newton_per_step": 5.264,
+     "cg_per_newton": 148.3,
+     "not_converged_steps": 5,
+     "steps": 1177,
+     "ls_fail": 0,
+     "kin_blocked": 0
+    }
+   ],
+   "convergence": [
+    {
+     "speed": 0.2,
+     "what": "5 -> 2.5 mm",
+     "edge_mean_mm": [
+      3.462,
+      3.588
+     ],
+     "edge_mean_change_mm": 0.126,
+     "lower_half_drag_mm": [
+      3.482,
+      3.593
+     ],
+     "loop_height_mm": [
+      21.62,
+      20.61
+     ],
+     "peak_strain": [
+      0.003978,
+      0.001615
+     ]
+    },
+    {
+     "speed": 0.4,
+     "what": "5 -> 2.5 mm",
+     "edge_mean_mm": [
+      3.803,
+      5.753
+     ],
+     "edge_mean_change_mm": 1.95,
+     "lower_half_drag_mm": [
+      3.822,
+      5.762
+     ],
+     "loop_height_mm": [
+      21.66,
+      20.64
+     ],
+     "peak_strain": [
+      0.00364,
+      0.001805
+     ]
+    },
+    {
+     "speed": 0.4,
+     "what": "dt 2 -> 1 ms at 5 mm",
+     "edge_mean_mm": [
+      3.803,
+      3.744
+     ],
+     "edge_mean_change_mm": -0.059,
+     "lower_half_drag_mm": [
+      3.822,
+      3.763
+     ],
+     "loop_height_mm": [
+      21.66,
+      21.63
+     ],
+     "peak_strain": [
+      0.00364,
+      0.003872
+     ]
+    }
+   ],
+   "round1_strain_range": [
+    0.016,
+    0.157
+   ],
+   "telemetry": {
+    "peak_temp_c": 73.0,
+    "peak_device_mib": 2699.0,
+    "mean_util_pct": 73.53,
+    "rows": 10
+   }
+  },
+  "B_cusick_drape": {
+   "result": "fail",
+   "gate": "predicted Cusick drape coefficient within 0.05 of the measured mean for >= 2/3 of the fabrics and Spearman > 0.8; no parameter fitted",
+   "source": "Petrak et al. 2021, Materials 14(21) 6259, doi 10.3390/ma14216259, Tables 1-3 (typed from the publisher's web page, 2026-12-13)",
+   "test": "circular sample 300 mm on a 180 mm disc, as in the source",
+   "models": {
+    "ortho_2.5mm": {
+     "fabrics": 3,
+     "within_0p05": 0,
+     "within_ci95": [
+      0.0,
+      0.5615
+     ],
+     "mean_error": 0.1426,
+     "mean_abs_error": 0.1426,
+     "max_abs_error": 0.2089,
+     "spearman": 1.0,
+     "passes": false,
+     "rows": [
+      {
+       "fabric": "F8",
+       "measured": 0.548,
+       "predicted": 0.6148,
+       "error": 0.06683,
+       "folds_predicted": 5,
+       "crossings": 0,
+       "self_contact": false
+      },
+      {
+       "fabric": "F5",
+       "measured": 0.348,
+       "predicted": 0.5001,
+       "error": 0.1521,
+       "folds_predicted": 10,
+       "crossings": 0,
+       "self_contact": false
+      },
+      {
+       "fabric": "F1",
+       "measured": 0.222,
+       "predicted": 0.4309,
+       "error": 0.2089,
+       "folds_predicted": 9,
+       "crossings": 0,
+       "self_contact": false
+      }
+     ]
+    },
+    "ortho_5mm": {
+     "fabrics": 9,
+     "within_0p05": 1,
+     "within_ci95": [
+      0.01989,
+      0.435
+     ],
+     "mean_error": 0.1528,
+     "mean_abs_error": 0.1528,
+     "max_abs_error": 0.2259,
+     "spearman": 0.9167,
+     "passes": false,
+     "rows": [
+      {
+       "fabric": "F1",
+       "measured": 0.222,
+       "predicted": 0.4465,
+       "error": 0.2245,
+       "folds_predicted": 11,
+       "crossings": 0,
+       "self_contact": false
+      },
+      {
+       "fabric": "F2",
+       "measured": 0.227,
+       "predicted": 0.3764,
+       "error": 0.1494,
+       "folds_predicted": 9,
+       "crossings": 0,
+       "self_contact": false
+      },
+      {
+       "fabric": "F3",
+       "measured": 0.285,
+       "predicted": 0.3917,
+       "error": 0.1067,
+       "folds_predicted": 9,
+       "crossings": 0,
+       "self_contact": false
+      },
+      {
+       "fabric": "F4",
+       "measured": 0.319,
+       "predicted": 0.5211,
+       "error": 0.2021,
+       "folds_predicted": 8,
+       "crossings": 0,
+       "self_contact": false
+      },
+      {
+       "fabric": "F5",
+       "measured": 0.348,
+       "predicted": 0.4499,
+       "error": 0.1019,
+       "folds_predicted": 8,
+       "crossings": 0,
+       "self_contact": false
+      },
+      {
+       "fabric": "F6",
+       "measured": 0.403,
+       "predicted": 0.6289,
+       "error": 0.2259,
+       "folds_predicted": 8,
+       "crossings": 0,
+       "self_contact": false
+      },
+      {
+       "fabric": "F7",
+       "measured": 0.442,
+       "predicted": 0.6468,
+       "error": 0.2048,
+       "folds_predicted": 7,
+       "crossings": 0,
+       "self_contact": false
+      },
+      {
+       "fabric": "F8",
+       "measured": 0.548,
+       "predicted": 0.6844,
+       "error": 0.1364,
+       "folds_predicted": 6,
+       "crossings": 0,
+       "self_contact": false
+      },
+      {
+       "fabric": "F9",
+       "measured": 0.647,
+       "predicted": 0.6706,
+       "error": 0.02365,
+       "folds_predicted": 4,
+       "crossings": 0,
+       "self_contact": false
+      }
+     ]
+    }
+   },
+   "seed_scatter": {},
+   "mesh_convergence": [
+    {
+     "fabric": "F1",
+     "measured": 0.222,
+     "predicted_5mm": 0.4465,
+     "predicted_2p5mm": 0.4309,
+     "change": -0.01561,
+     "error_2p5mm": 0.2089,
+     "folds": [
+      11,
+      9
+     ],
+     "crossings_2p5mm": 0
+    },
+    {
+     "fabric": "F5",
+     "measured": 0.348,
+     "predicted_5mm": 0.4499,
+     "predicted_2p5mm": 0.5001,
+     "change": 0.05018,
+     "error_2p5mm": 0.1521,
+     "folds": [
+      8,
+      10
+     ],
+     "crossings_2p5mm": 0
+    },
+    {
+     "fabric": "F8",
+     "measured": 0.548,
+     "predicted_5mm": 0.6844,
+     "predicted_2p5mm": 0.6148,
+     "change": -0.06958,
+     "error_2p5mm": 0.06683,
+     "folds": [
+      6,
+      5
+     ],
+     "crossings_2p5mm": 0
+    }
+   ],
+   "mesh_converged": false,
+   "not_converged_steps": [
+    12,
+    262
+   ],
+   "steps_per_run": 515,
+   "peak_strain": [
+    0.004627,
+    0.03257
+   ],
+   "superseded_rows_from_defective_mesh": [
+    {
+     "fabric": "F1",
+     "model": "ortho",
+     "pitch_mm": 5.0,
+     "predicted": 0.4421,
+     "vertices": 3316,
+     "audit_refused": false
+    },
+    {
+     "fabric": "F5",
+     "model": "ortho",
+     "pitch_mm": 5.0,
+     "predicted": 0.4437,
+     "vertices": 3316,
+     "audit_refused": false
+    },
+    {
+     "fabric": "F8",
+     "model": "ortho",
+     "pitch_mm": 5.0,
+     "predicted": 0.6865,
+     "vertices": 3316,
+     "audit_refused": false
+    },
+    {
+     "fabric": "F2",
+     "model": "ortho",
+     "pitch_mm": 5.0,
+     "predicted": 0.3751,
+     "vertices": 3316,
+     "audit_refused": false
+    },
+    {
+     "fabric": "F3",
+     "model": "ortho",
+     "pitch_mm": 5.0,
+     "predicted": 0.3854,
+     "vertices": 3316,
+     "audit_refused": false
+    },
+    {
+     "fabric": "F4",
+     "model": "ortho",
+     "pitch_mm": 5.0,
+     "predicted": 0.5063,
+     "vertices": 3316,
+     "audit_refused": false
+    },
+    {
+     "fabric": "F6",
+     "model": "ortho",
+     "pitch_mm": 5.0,
+     "predicted": 0.6315,
+     "vertices": 3316,
+     "audit_refused": false
+    },
+    {
+     "fabric": "F7",
+     "model": "ortho",
+     "pitch_mm": 5.0,
+     "predicted": 0.6471,
+     "vertices": 3316,
+     "audit_refused": false
+    },
+    {
+     "fabric": "F9",
+     "model": "ortho",
+     "pitch_mm": 5.0,
+     "predicted": 0.7335,
+     "vertices": 3316,
+     "audit_refused": false
+    },
+    {
+     "fabric": "F8",
+     "model": "ortho",
+     "pitch_mm": 2.5,
+     "predicted": 0.6877,
+     "vertices": 12556,
+     "audit_refused": true
+    }
+   ],
+   "fold_counts_in_source": false,
+   "telemetry": {
+    "peak_temp_c": 72.0,
+    "peak_device_mib": 757.0,
+    "mean_util_pct": 79.8,
+    "rows": 14
+   }
+  },
+  "B_cantilever_test": {
+   "result": "reported",
+   "test": "strip 25 mm, chord 41.5 deg, bending length = overhang / 2",
+   "strips": 8,
+   "c_test_over_input": {
+    "min": 0.9908,
+    "max": 1.023,
+    "mean": 1.004
+   },
+   "elastica_reading_over_input": 1.0,
+   "rows": [
+    {
+     "fabric": "F1",
+     "direction": "warp",
+     "c_input_mm": 15.03,
+     "c_test_mm": 15.19
+    },
+    {
+     "fabric": "F1",
+     "direction": "weft",
+     "c_input_mm": 11.27,
+     "c_test_mm": 11.54
+    },
+    {
+     "fabric": "F5",
+     "direction": "warp",
+     "c_input_mm": 14.81,
+     "c_test_mm": 14.81
+    },
+    {
+     "fabric": "F5",
+     "direction": "weft",
+     "c_input_mm": 14.46,
+     "c_test_mm": 14.5
+    },
+    {
+     "fabric": "F8",
+     "direction": "warp",
+     "c_input_mm": 23.46,
+     "c_test_mm": 23.38
+    },
+    {
+     "fabric": "F8",
+     "direction": "weft",
+     "c_input_mm": 16.06,
+     "c_test_mm": 16.1
+    },
+    {
+     "fabric": "F9",
+     "direction": "warp",
+     "c_input_mm": 29.7,
+     "c_test_mm": 29.43
+    },
+    {
+     "fabric": "F9",
+     "direction": "weft",
+     "c_input_mm": 18.67,
+     "c_test_mm": 18.69
+    }
+   ]
+  },
+  "C1_gripper_pads": {
+   "result": "pass",
+   "gate": "slip threshold within 10 % of (W + load) / (2 mu), mu_pad = 0.8",
+   "runs": [
+    {
+     "pad": "wide",
+     "face_mm": [
+      104.0,
+      44.0
+     ],
+     "pitch_mm": 2.5,
+     "load_N": 0.0,
+     "weight_N": 0.01413,
+     "N_coulomb": 0.008829,
+     "last_hold_fraction": 1.1,
+     "slip_at_fraction": 1.05,
+     "threshold_over_coulomb": 1.075,
+     "mu_eff": 0.7441,
+     "hold_slip_mm": -0.1284,
+     "lift_slip_mm": -0.4667,
+     "creep_while_holding_mm_per_s": [
+      0.443,
+      0.698
+     ],
+     "peak_strain": 0.000117,
+     "wall_per_sim": 8.345
+    },
+    {
+     "pad": "slim",
+     "face_mm": [
+      48.0,
+      44.0
+     ],
+     "pitch_mm": 2.5,
+     "load_N": 0.0,
+     "weight_N": 0.01413,
+     "N_coulomb": 0.008829,
+     "last_hold_fraction": 1.0,
+     "slip_at_fraction": 0.95,
+     "threshold_over_coulomb": 0.9771,
+     "mu_eff": 0.8188,
+     "hold_slip_mm": -0.1285,
+     "lift_slip_mm": -0.4511,
+     "creep_while_holding_mm_per_s": [
+      0.4433,
+      0.9341
+     ],
+     "peak_strain": 0.000117,
+     "wall_per_sim": 9.546
+    },
+    {
+     "pad": "wide",
+     "face_mm": [
+      104.0,
+      44.0
+     ],
+     "pitch_mm": 2.5,
+     "load_N": 1.0,
+     "weight_N": 0.01413,
+     "N_coulomb": 0.6338,
+     "last_hold_fraction": 1.0,
+     "slip_at_fraction": 0.95,
+     "threshold_over_coulomb": 0.975,
+     "mu_eff": 0.8205,
+     "hold_slip_mm": -0.003039,
+     "lift_slip_mm": -0.5034,
+     "creep_while_holding_mm_per_s": [
+      0.4429,
+      1.001
+     ],
+     "peak_strain": 0.006925,
+     "wall_per_sim": 9.53
+    },
+    {
+     "pad": "slim",
+     "face_mm": [
+      48.0,
+      44.0
+     ],
+     "pitch_mm": 2.5,
+     "load_N": 1.0,
+     "weight_N": 0.01413,
+     "N_coulomb": 0.6338,
+     "last_hold_fraction": 1.05,
+     "slip_at_fraction": 1.0,
+     "threshold_over_coulomb": 1.026,
+     "mu_eff": 0.7795,
+     "hold_slip_mm": -0.002947,
+     "lift_slip_mm": -0.5027,
+     "creep_while_holding_mm_per_s": [
+      0.443,
+      0.773
+     ],
+     "peak_strain": 0.006927,
+     "wall_per_sim": 8.084
+    }
+   ],
+   "telemetry": {
+    "peak_temp_c": 64.0,
+    "peak_device_mib": 654.0,
+    "mean_util_pct": 63.64,
+    "rows": 4
+   }
+  },
+  "C2_table_edge": {
+   "result": "pass",
+   "gate": "tip within 2 mm of the float64 planar reference at 2.5 mm pitch (pinned, frictionless)",
+   "runs": [
+    {
+     "mode": "pinned",
+     "pitch_mm": 5.0,
+     "overhang_mm": 50.0,
+     "tip_mm": [
+      19.88,
+      -45.04
+     ],
+     "ref_tip_mm": [
+      20.39,
+      -44.73
+     ],
+     "tip_error_mm": 0.5933,
+     "profile_rms_mm": 0.2151,
+     "max_lift_mm": 2.026,
+     "ref_max_lift_mm": 1.86,
+     "slide_mm": -0.01877,
+     "clamped_elastica_tip_mm": [
+      30.3,
+      -36.39
+     ],
+     "wall_per_sim": 2.535
+    },
+    {
+     "mode": "pinned",
+     "pitch_mm": 2.5,
+     "overhang_mm": 50.0,
+     "tip_mm": [
+      20.64,
+      -44.65
+     ],
+     "ref_tip_mm": [
+      20.39,
+      -44.73
+     ],
+     "tip_error_mm": 0.2629,
+     "profile_rms_mm": 0.1135,
+     "max_lift_mm": 1.713,
+     "ref_max_lift_mm": 1.86,
+     "slide_mm": -0.01419,
+     "clamped_elastica_tip_mm": [
+      30.3,
+      -36.39
+     ],
+     "wall_per_sim": 8.884
+    },
+    {
+     "mode": "pinned",
+     "pitch_mm": 2.5,
+     "overhang_mm": 80.0,
+     "tip_mm": [
+      12.17,
+      -77.62
+     ],
+     "ref_tip_mm": [
+      12.23,
+      -77.58
+     ],
+     "tip_error_mm": 0.08039,
+     "profile_rms_mm": 0.03506,
+     "max_lift_mm": 2.168,
+     "ref_max_lift_mm": 2.144,
+     "slide_mm": -0.0201,
+     "clamped_elastica_tip_mm": [
+      20.11,
+      -71.97
+     ],
+     "wall_per_sim": 9.619
+    },
+    {
+     "mode": "friction",
+     "pitch_mm": 2.5,
+     "overhang_mm": 50.0,
+     "tip_mm": [
+      19.0,
+      -47.68
+     ],
+     "ref_tip_mm": [
+      20.39,
+      -44.73
+     ],
+     "tip_error_mm": 3.262,
+     "profile_rms_mm": 2.373,
+     "max_lift_mm": 2.228,
+     "ref_max_lift_mm": 1.86,
+     "slide_mm": 2.22,
+     "clamped_elastica_tip_mm": [
+      30.3,
+      -36.39
+     ],
+     "wall_per_sim": 18.11
+    }
+   ],
+   "telemetry": {
+    "peak_temp_c": 66.0,
+    "peak_device_mib": 632.0,
+    "mean_util_pct": 64.61,
+    "rows": 4
+   }
+  }
+ },
+ "default_fabric_review": {
+  "published_bending_length_mm": [
+   11.02,
+   29.7
+  ],
+  "published_median_mm": 16.06,
+  "published_secant_stiffness_N_per_m": [
+   555.6,
+   9091.0
+  ],
+  "published_median_N_per_m": 2564.0,
+  "published_shear_rigidity_N_per_m": [
+   16.0,
+   67.0
+  ],
+  "default_isotropic_shear_N_per_m": 1154.0,
+  "cotton_terry_towel_mass_g_per_m2": [
+   417.1,
+   574.9
+  ],
+  "default_mass_g_per_m2": 200.0,
+  "verdict": "c = 22 mm and Y = 3000 N/m are inside the published range for woven apparel fabrics (not shown for towelling); 0.20 kg/m2 is half or less of a terry towel; the isotropic shear modulus is 17-70 times the measured shear rigidity"
+ }
+}

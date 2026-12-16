@@ -122,11 +122,12 @@ failures per 100 requests.
 | fxhw-{flatslim,flatfore,slimhand,flatmixed}-02 | hardware screens, corrected variants, source fxhwsrc02 (fxdev06 plus the corrected `hardware.py`), plan only, 350 changed-room requests each | planned 259, 237, 213, 263 against 209 on the reference; 0 errors (`fable/evidence/fxhw02.json`) | section 4d; `flatmixed` selected |
 | fxtied01 | nine tasks, mode E, both lifts commanded identically, 900 attempts | 755/900 against 759 (fxdev06 E); 0 gains, 4 losses (3 refusals, 1 executed failure traced to the cylinder–box artifact) | section 4e; declared rule passed on clause one, not on clause two |
 | fxhwctl-flatmixed-01 | unchanged Codex controller on `flatmixed`, 15 tasks, M and E, 3,000 attempts | running | hardware-only cell of section 4d |
-| fxdish01 … 05 | dishwasher cycle without the door bracket (parallel engineer, own frozen sources, `fable/evidence/fxdish0N.json`) | 01: 80/80 complete cycles (20 seeds × load, unload × M, E); 02 control with bracket on the study body 40/40 (M); 03 wider variation 48/48; 04 no V insert 20/20 (M); 05 door-only extremes 6/12 | `FABLE_COMPARISON.md` 5a; 20 seeds per cell, not the checkpoint's 100; simple cycle-scene pads and wrists, not the G7 option set |
+| fxhwprobe-flatmixed-01 | plumbing check before the declared pass: the eight families outside the screen (bowl, plate, bin, handoff, scrubber, palm brush, drawer, cupboard) on `flatmixed`, plan only, first block (160 requests) | 0 errors; 156 planned where the reference machine executed 160; the four refusals are two-arm carries (bowl 1, plate 1, bin 2) that end at the withdraw stage | not a result of the study; no variant dimension or skill was changed after it |
+| fxdish01 … 05 | dishwasher cycle without the door bracket (parallel engineer, own frozen sources, `fable/evidence/fxdish0N.json`) | 01: 80/80 complete cycles (20 seeds × load, unload × M, E); 02 control with bracket on the study body 40/40 (M); 03 wider variation 12/12 per cell (48/48); 04 no V insert, load 10/10 and unload 10/10 (M); 05 door-only extremes 6/12 | `FABLE_COMPARISON.md` 5a; 20 seeds per cell, not the checkpoint's 100; simple cycle-scene pads and wrists, not the G7 option set |
 | fxrecover01, 02 | plan-only admission screens for the recovery sets | 12 of 16 tuning and 33 of 36 evaluation requests admitted | refused requests are not in the recovery sets |
 | fxrecover03, 04, 05 | recovery tuning (72, 84, 24 sessions, seeds 930100…) | thresholds changed once after 03 and frozen; 04 exposed a defect of the stop reaction (stepped reference tripped the inherited speed event), fixed; 05 confirms | tuning data |
 | fxrecover06 | the nine G9 disturbance scenes, 63 sessions, class as labelled | Fable program under the five inherited policies equals the frozen Codex counts (9, 9, 3, 6, 7 of 9; 0 gains, 0 losses); monitored executor 9/9 with and without wrist force | development scenes, n = 9 |
-| fxrecover07 | recovery evaluation, declared first, run once, seeds 930500… never run before (same room generator as development), 320 sessions, class A | disturbed sessions with the right answer: open loop 22/112, monitored 92/112, with wrist force 94/112; silent failures 90, 0, 0; strict inherited credit 21, 37, 37; false alarms 0/23 | `FABLE_COMPARISON.md` 4.2; single-arm pick-and-place only, four disturbance kinds |
+| fxrecover07 | recovery evaluation, declared first, each session run once, seeds 930500… never run with dynamics before (planned once by the admission screen; same room generator as development), 320 sessions of which 100 wrist-force rows are copies, class A | disturbed sessions with the right answer: open loop 22/112, monitored 92/112, with wrist force 94/112; silent failures 90, 0, 0; strict credit 21, 37, 37 under the inherited rule with one adaptation for external pushes (at most 11, 23, 23 without it); false alarms 0/23 | `FABLE_COMPARISON.md` 4.2; single-arm pick-and-place only, four disturbance kinds |
 
 Failure modes found and the change made for each (all on development data):
 
@@ -224,7 +225,7 @@ each claim and what it rests on.
 | Every executed plan is clear of the room | M, E | fxdev06 | 759/759 executed attempts without a collision event in either mode; earlier batches had one E collision caused by the clearance defects above |
 | Generalisation to unseen homes | — | — | **no result**; protocol 4a, machinery crash-checked only |
 | Autonomy from one depth frame | A | fxsightNN | running; no result reported |
-| Failure detection and recovery after a disturbance | A; fresh seeds of the development room generator, run once | fxrecover07 | silent failures 0/112 against 90/112 open loop; right answer 92/112 against 22/112; strict credit 37/112 against 21/112; false alarms 0/23 |
+| Failure detection and recovery after a disturbance | A; fresh seeds of the development room generator, run once | fxrecover07 | silent failures 0/112 against 90/112 for an open-loop control planning from a stale frame; right answer 92/112 against 22/112; strict credit 37/112 against 21/112 with one scorer adaptation (at most 23 against 11 without); false alarms 0/23; fairer controls in fxrecover08 |
 | Dishwasher door, rack and plate without the bracket fixture | M, E; development data | fxdish01, 03 | 80/80 and 48/48 complete cycles; limits located by fxdish05 |
 | One lift drive can carry both arms (nine tasks) | E; development data; kinematic only | fxtied01 | 755/900 against 759; one executed failure is a traced simulator artifact |
 | Hardware variants | M plan-only, then M, E | fxhw-*-02 | screen done: flat forearm with one slim and one broad hand plans 263 of 350 changed-room requests against 209; full dynamics running |
@@ -412,7 +413,7 @@ Reading (screen only, not completion):
   inside any reasonable noise; the two-arm tasks are the open reason to
   prefer one broad hand.
 
-**Step 3, first cell launched 2026-12-14 03:45: `fxhwctl-flatmixed-01`**, the
+**Step 3, first cell launched 2026-12-14 03:37: `fxhwctl-flatmixed-01`**, the
 unchanged Codex controller on `flatmixed`, all 15 tasks, M and E (3,000
 attempts). This cell executes only `fable/g7.py`, `control.py`, `hardware.py`
 and the inherited code; `hardware.py` is byte-identical with the screens'
@@ -533,6 +534,80 @@ the plan said "if the study passes its reading rule"; the one failing clause
 is a traced artifact). The single-lift machine becomes a costed alternative
 in `FABLE_COST.md` only after the two-arm families plan tied.
 
+## 4f. What the changed-room scenes allow, and a free final heading (2026-12-14)
+
+**Audit (no robot, exact geometry; scratch `.local/fable/scratch/ceiling/`).**
+For the 350 changed-room requests of the seven single-arm tasks the article
+alone was set at every position inside the scorer's 25 mm tolerance and at
+every heading the scorer accepts (±10° for cup and mug, free for the others),
+and its distance to the canisters measured.
+
+| Largest article–canister gap at any accepted pose | Requests | Reference credited (`fxdev06` E) | `flatmixed` planned |
+|---|---:|---:|---:|
+| none (overlap everywhere) | 12 | 0 | 0 |
+| 3–6 mm | 4 | 0 | 0 |
+| 6–12 mm | 9 | 1 | 1 |
+| 12–25 mm | 9 | 2 | 4 |
+| 25 mm or more | 316 | 206 | 258 |
+
+- **12 requests (cup 2, mug 10) cannot be completed by any robot that leaves
+  the canister where it is**: the canister overlaps the article at every pose
+  the scorer accepts. They are in the denominator of every changed-room
+  figure for both controllers. Four more leave 3–6 mm, less than the worst
+  execution error seen (4.7 mm).
+- At the *requested* heading and inside the planner's 20 mm shift, 21
+  requests overlap and 17 more leave under 6 mm; the difference from the row
+  above is spoons and blocks, whose heading the scorer does not gate.
+
+**Hypothesis.** Setting such an article down at another heading (spoon,
+block) and letting the hand enter the pick-up and the destination at
+different headings (jar on the shelf, sink, rack) recovers refused requests.
+Option `turns` of the pick-and-place skill: the requested heading is searched
+first, unchanged; six other headings are searched only when it admits no plan
+at all, so no request that planned before can change.
+
+**Probe and decision rule (declared before the run):** batch
+`fxturn-probe-01`, plan only, mode M, reference machine, tasks spoon, block,
+shelf, sink, rack, changed-room cells (250 requests, 114 of them refused in
+`fxdev06`). Keep the option if at least 5 of the 114 plan and those plans
+then execute in M and E; otherwise switch it off by default and record it
+under rejected approaches. Three single trials before the probe (spoon both
+12420219, spoon room 12420818, block room 12420022) all stayed refused: the
+jaw rail (164 mm wide, its underside below the 124 mm canister top when the
+pads are on a flat article) meets the canister at every heading tried.
+
+## 4h. Independent audit of three agent-written modules, and follow-up controls (2026-12-14)
+
+Three reviewers who had not written the code read `fable/recover.py`,
+`fable/skills_dish.py` and the force-feedback hooks with the instruction to
+refute the reported claims (read-only, no batches; workflow
+`audit-engineer-claims`). Every headline count reproduced from the tracked
+evidence (17 of 18, 12 of 16 and 17 of 18 recomputed quantities matched; the
+mismatches were wording or ranges). The substantive findings, all now in
+`FABLE_COMPARISON.md`:
+
+| Module | Finding | Consequence |
+|---|---|---|
+| recovery | The "strict" credit of the evaluation set uses one scorer adaptation the engineer had declared in local notes only: after an external push that ends before the jaws close, the reference pose is read again and that attempt's scorer rebuilt. It acts in every push-during-reach session of every policy | strict 21/37/37 would be at most 11/23/23 with the inherited rule applied literally; stated with the result |
+| recovery | The open-loop control plans from the frame at tick 0 and moves 2 s later; every push-while-waiting and 14 removals happen in between | 32 of its 90 silent failures come from the age of its frame, not from missing contact monitoring. Follow-up batch below |
+| recovery | 100 of the 112 disturbed "with wrist force" rows are copies of the monitored session (the code treats them as identical when no effort alarm was logged); the sensor is 3-axis, the costed machine has a 1-axis cell | the monitored column is the result for the machine as costed |
+| recovery | The evaluation requests were planned (not simulated) by the admission screen before tuning; side-plane inference was off in this set and on in G9; disturbances are timed around the supervisor's two fixed looks | qualifiers added |
+| dishwasher | Gate code and thresholds are unchanged, but the grip and drift windows come from the stage object: the pinch is scored from shut to 86° and back from 85.8°; for the last 4° each way the door rides on the open hand, where only collision, door-rate, tip, housing and effort gates apply | stated; the checkpoint's bracketed stages held the grip over the full 90° |
+| dishwasher | The lower peak wrist force is a property of the body, not of removing the bracket (with bracket on the study body 25–29 N, without 36–38 N, checkpoint body 47–51 N) | corrected |
+| dishwasher | The new planner is built from the full request (seeded link lengths, true plate size and offset); the checkpoint's controller in the paired rows had the nominal drawing | pairing is not like for like in information or hardware; stated |
+| dishwasher | Runs use box pads, direct jaws, ideal wrist servos and 1 ms steps on the G7 columns, a combination no checkpoint scene has | the door method is untested on the G7 hand; stated |
+| force feedback | The noise, quantisation and filter are applied inside the hook (constants copied from the checkpoint's regulators) to the simulator's noiseless sensor held by the scoring monitor; the read delay in E is this line's addition; the hook was handed the whole monitor | wording corrected; `fable/execute.py` now hands the hook a view with the two wrist forces and the link delay only (`Wrist`), checked bit for bit on one scrubber and two bowl requests (final state hashes equal `fxwipe03` and `fxbimanual05`) |
+| force feedback | The palm brush has no force feedback; bins have no landing feedback; the scrubber speed range was misprinted | corrected |
+| two-arm | `fxbimanual03` describes an earlier version of the module (213 lines changed since) | version note added; superseded by the single-source repeat |
+
+**Follow-up declared before launch: `fxrecover08`.** The checkpoint's two
+intermediate controls on the recovery evaluation set: `look` (one frame taken
+at the end of the wait, then open loop) and `retry` (the inherited retry
+rule), same 28 requests, same five conditions, same frozen source as
+`fxrecover07` (copied; digest `f736740764e0…`), each session once. No
+supervisor code or threshold changes. Reported next to `fxrecover07`: right
+answers, silent failures, strict credit.
+
 ## 4b. Safety evidence fxsafety01 (class M only: rigid-body simulation, known state)
 
 Protocol: `fable/safety.py` (611 simulations, 0 errors, CPU only, 1,212 s wall
@@ -586,6 +661,68 @@ GPU peak 72 °C, at most 659 MiB. No physical reference data exists in the
 repository, so nothing is validated against a measured cloth. Laundry remains
 unresolved in this line as in the checkpoint; no fold, spread or stack claim
 is made.
+
+**Round 2 (2026-12-14; engineer's notes `.local/fable/notes/cloth2.md`, code
+`fable/cloth/ipn*.py` and others, evidence `fable/evidence/fxcloth02.json`,
+tests `fable/tests/test_cloth2.py`; class M, no robot, no fabric measured by
+this project).** A new solver `ipn`: implicit Euler by Newton iterations on
+the incremental potential with a global preconditioned conjugate-gradient
+solve in float64 Warp kernels, barrier contact with a collision-limited line
+search and lagged friction. Accelerated VBD and Style3D were rejected after
+reading their sources.
+
+| Gate (unchanged from round 1 unless marked) | Result |
+|---|---|
+| Cantilever, 27 strips, three directions, three pitches | pass: worst error 1.45 % at 2.5 mm; 3.4 % change from 2.5 to 1.25 mm |
+| Release lag | pass: 75.2 ms against 75.1 ms at 2 ms steps (round 1: +140 %) |
+| Hang | pass: 0.031 mm RMS between 5 and 2.5 mm |
+| Pinched hang | **fail**, as in round 1: 15.8 mm RMS between 5 and 2.5 mm, strain up to 8.3 % |
+| Friction thresholds and sliding acceleration | pass: effective coefficient within 0.0001 (round 1: 0.18 of Coulomb while sliding) |
+| Strip fold; four-layer stack at 1–30 kPa | pass: 0 exact crossings, layer order kept (round 1: 35 crossings at 30 kPa) |
+| New: towel-size half fold, 0.5 × 0.3 m, ideal full-width kinematic grasp | pass 7/7 with a vertical-hang path found in development: 0 crossings, strain at most 0.41 %, edge offset 3.5–5.8 mm. The round-1 rigid rotation and a catenary path **fail** under the same solver. Not mesh-converged at 0.4 m/s (1.95 mm change) |
+| New: physical reference, simulated Cusick drape of nine published woven fabrics (Petrak et al. 2021, values typed from the publisher's page) | **fail**: 1 of 9 within 0.05, mean error +0.153 (all too stiff), rank correlation 0.92; not mesh-converged at 2.5 mm |
+| Pads and table edge (groundwork) | slip threshold within 2.5–7.5 % of Coulomb; a held strip still creeps at 0.4–1.0 mm/s; edge tip within 0.3 mm of a planar reference at 2.5 mm |
+| Cost | 23–50 wall seconds per simulated second at 5 mm, 4–6 wall minutes at 2.5 mm (2.4–2.5 times slower than round 1) |
+
+Defects the engineer found and corrected after seeing results: false
+crossings of the round-1 audit on exactly coplanar bands (exact-arithmetic
+recheck added, both counts reported); a disc mesh that stopped short of the
+rim (all drape rows repeated); a pad threshold formula; two friction runs at
+the wrong pitch. GPU: 285 minutes over 162 rows, peak 73 °C, 2.7 GB.
+
+**Verdict.** `ipn` is qualified for class-M numerical studies of slow,
+assisted handling (ideal grasp) of one or two layers of the test fabric on a
+table: crossings, layer order, strain and edge alignment to a few
+millimetres. It is **not** qualified for statements about real fabric (the
+only physical-reference gate fails and is not converged; the test fabric is
+half the weight of towelling and no towelling data were found), for deep
+multi-fold states, for grasp retention, or for anything in classes E, A or
+P. It does not show that the robot can fold laundry.
+
+## 4g. Continuous footage kept locally (`.local/fable/clips/`, not tracked)
+
+Recorded with the inherited recorder and overlay by `python -m fable.clip`
+(options `--variant`, `--tied`, `--controller codex`); each film has its
+trace CSV and a JSON sidecar with outcome and events. All mode E.
+
+| Request | Film | Outcome |
+|---|---|---|
+| cup room 12422002 | checkpoint controller | **fail**: collision, cup knocked over, tip margin 0 |
+| | Fable planner | pass |
+| sink both 12422051 | checkpoint controller | **fail**: collision, tip, traction, placement |
+| | Fable planner | pass |
+| mug both 12420207 | checkpoint controller | **fail**: collision, grasp lost |
+| | Fable planner | pass |
+| shelf room 12420038 | checkpoint controller, reference machine | **fail**: collision, tip |
+| | checkpoint controller, `flatmixed` machine | pass (hardware-only effect) |
+| | Fable planner, `flatmixed` machine | pass (the reference machine is refused) |
+| shelf same 12421636, tied lifts | Fable planner | **fail**: the single-step collision artifact throws the jar (section 4e) |
+| thirteen earlier films | Fable planner, reference machine: cup, drawer, cupboard, sink, rack, shelf, spoon, mug, block, bowl (two), plate, bin | pass |
+
+Frames of the tied failure (17.5 s) and of the checkpoint's cup failure
+(12 s) were inspected: overlay, request and scene are the intended ones.
+No film exists yet of a recovery session, a floor-tool cycle or the
+dishwasher door.
 
 ## 5. Rejected or abandoned approaches
 

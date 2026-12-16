@@ -16,6 +16,18 @@ from robot.wrist_load import on_path
 from . import hardware, servo as joint_servo
 
 
+class Wrist:
+    """Everything a run-time feedback hook may read: the two wrist force sensors (live views of
+    the simulator's sensor data, to which the hook applies its own noise, quantisation, filter
+    and delay) and the link delay of the servo in control ticks. The monitor, the servo and the
+    simulation state are deliberately not reachable from here."""
+    __slots__ = ("forces", "delay")
+
+    def __init__(self, mon, servo):
+        self.forces = mon.forces
+        self.delay = getattr(servo, "delay", 0)
+
+
 def run(c, plan, row, capture=None, film=None, world=None):
     """Execute ``plan`` for settings ``c`` (mode M or E). Fills ``row`` like the inherited solver.
 
@@ -47,13 +59,15 @@ def run(c, plan, row, capture=None, film=None, world=None):
     opened = plan.gap * .5
     frames = 0
     phase, closed = plan.segments[0].name, ""
+    wrists = Wrist(mon, servo)
     for i in range(steps):
         t = i * dt
         if t + 1e-7 >= servo.next:
             phase, goals, x, vel, closed = plan.at(round(t, 7))
             if getattr(plan, "feedback", None) is not None:
                 # Optional sensor-based trim of the joint goals (absent on ordinary programs).
-                goals = plan.feedback(t, phase, goals, servo, mon)
+                # The hook receives the wrist sensors only, in both of its sensor arguments.
+                goals = plan.feedback(t, phase, goals, wrists, wrists)
             forces = tuple(-plan.effort if s in closed else None for s in "aabb")
             servo.drive(goals, x, vel, close=instruments.Jaws(opened, force=forces))
         guides.before()
