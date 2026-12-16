@@ -100,6 +100,9 @@ def recovery_trial(job, batch):
 
 
 def trial(job, batch):
+    if batch == "cxrooms02":
+        from .rooms import trial as measured
+        return measured(job, batch)
     if batch == "cxcase02":
         from .forward import installed
         if job.variant not in ("C", "J") or job.modes != ("E",):

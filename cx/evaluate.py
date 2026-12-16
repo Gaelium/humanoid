@@ -289,6 +289,8 @@ def analyze(batch, folder, local=None, full=False):
         from .plan_bench import compare as runner
     elif batch == "cxcase02":
         from .forward import compare as runner
+    elif batch == "cxrooms02":
+        from .rooms import compare as runner
     else:
         runner = recovery if batch == "cxrecover01" else g7
     data = runner(groups, local, hashes, result["panel"]=="diagnostic" or batch=="cxcontrol01")
