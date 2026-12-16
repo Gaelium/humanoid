@@ -15,6 +15,17 @@ def sample(**changes):
 
 
 class GPU(TestCase):
+    def test_registered_stages(self):
+        jobs = dict(device.cloth_tasks())
+        self.assertEqual(len(jobs), 42)
+        self.assertEqual(jobs["cloth-nodes2-pilot"],
+                         ("cxcloth.coupled_study", "--cell", "nodes2", "--max-blocks", "2"))
+        self.assertNotIn("cloth-stagger2-pilot", jobs)
+        for key, command in jobs.items():
+            self.assertEqual(device.TASKS[key], command)
+            if key.endswith("-resume"):
+                self.assertEqual(command, jobs[key[:-7]]+("--resume",))
+
     def test_guard(self):
         device.guard(sample(temp=84, free=1332))
         device.guard(sample(temp=70, free=3328), True)

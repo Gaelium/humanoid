@@ -167,3 +167,12 @@ original sites. The new rule adds 8.98% to the pile's site count,
 leaves all vertices unchanged and misses none of the 127 resolved
 loads. Advance stagger12 to a moving-cloth test. Keep the single
 transverse center error and both original pickup failures.
+
+## cxcloth08 · 16 December 2026 UTC
+
+[Moving-cuff tests](results08.md) reduced force RMSE relative to mean
+load from 112.35% and 92.49% to 1.63% and 0.74% against denser sites.
+Stagger12 eliminated all 4,511 complete dropouts above 2 mN in that
+model. The finger still slid about 18 mm relative to the surface,
+and the opposite finger never loaded. Both historical pickups fail.
+Advance to a [two-way test](coupled_plan.md) before changing the hand.

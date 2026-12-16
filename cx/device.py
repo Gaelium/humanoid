@@ -24,9 +24,29 @@ TASKS = {"probe": ("accelerated.probe",),
          "depth-smoke": ("cxsense.depthbench", "smoke"),
          "depth": ("cxsense.depthbench", "run"),
          "depth-resume": ("cxsense.depthbench", "resume"),
+         "ray-smoke": ("cxsense.raysmoke",),
+         "ray": ("cxsense.raybench", "run"),
+         "ray-resume": ("cxsense.raybench", "resume"),
          "rigid": ("cx.rigid", "warp"),
          "ordered": ("robot.run", "replay", "flexorder-0000-b6d00f03"),
          "parallel": ("robot.run", "replay", "flexgpu128-0000-e5c55de1")}
+
+
+def cloth_tasks():
+    """Expose only fixed physics cells, audited stages and exact continuation flags."""
+    for cell in ("nodes2", "stagger2", "aim2", "deep2", "both2",
+                 "nodes8", "stagger8", "aim8", "deep8", "both8"):
+        stages = {"grip": ("--through", "grip"), "full": ("--through", "full")}
+        if cell == "nodes2":
+            stages["pilot"] = ("--max-blocks", "2")
+        for stage, args in stages.items():
+            name = f"cloth-{cell}-{stage}"
+            command = ("cxcloth.coupled_study", "--cell", cell, *args)
+            yield name, command
+            yield name+"-resume", command+("--resume",)
+
+
+TASKS.update(cloth_tasks())
 
 
 def exclusive(path):
@@ -194,14 +214,22 @@ def main():
         cool.wait_for_start(sensors, marker)
         initial = read(nv, dev)
         guard(initial, True)
-        if args.job in ("parallel", "rigid") and initial["free"] < 5376:
-            raise RuntimeError("Insufficient headroom for 128 worlds")
+        cloth = args.job.startswith("cloth-")
+        if (args.job in ("parallel", "rigid") or cloth) and initial["free"] < 5376:
+            raise RuntimeError("Require 5376 MiB free to start a large simulation")
         print("Preflight", args.job, path.name, nv.nvmlDeviceGetName(dev),
               nv.nvmlSystemGetDriverVersion(), json.dumps(initial), file=sys.stderr, flush=True)
         env = dict(os.environ, CUDA_VISIBLE_DEVICES="0", CX_GPU_GUARDED="1", OMP_NUM_THREADS="1",
                    OPENBLAS_NUM_THREADS="1", MKL_NUM_THREADS="1", NUMEXPR_NUM_THREADS="1",
                    PYTHONDONTWRITEBYTECODE="1", PYOPENGL_PLATFORM="egl")
         env.pop("LIBGL_ALWAYS_SOFTWARE", None)
+        if cloth:
+            folder = ROOT/".local/cxcloth"
+            if folder.resolve() != folder:
+                raise ValueError("Redirected cloth directory")
+            folder.mkdir(exist_ok=True)
+            env.update(MUJOCO_GL="disable", TMPDIR=str(folder),
+                       MUJOCO_LOG_FILE=str(folder/"MUJOCO_LOG.TXT"))
         with path.open("x") as log:
             proc = subprocess.Popen(["taskset", "-c", str(worker_cpu), "nice", "-n", "15",
                                      sys.executable, "-u", "-B", "-s", "-m", *TASKS[args.job]],

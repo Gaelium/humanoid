@@ -1,0 +1,736 @@
+{
+  "all_direct": {
+    "can": {
+      "changed": 40,
+      "n": 40,
+      "unflagged": 0,
+      "unknown": 0
+    },
+    "drift": {
+      "changed": 40,
+      "n": 40,
+      "unflagged": 0,
+      "unknown": 0
+    },
+    "dusk": {
+      "changed": 0,
+      "n": 40,
+      "unflagged": 0,
+      "unknown": 40
+    },
+    "forward": {
+      "changed": 40,
+      "n": 40,
+      "unflagged": 0,
+      "unknown": 0
+    },
+    "glare": {
+      "changed": 0,
+      "n": 40,
+      "unflagged": 0,
+      "unknown": 40
+    },
+    "lateral": {
+      "changed": 40,
+      "n": 40,
+      "unflagged": 0,
+      "unknown": 0
+    },
+    "outage": {
+      "changed": 0,
+      "n": 40,
+      "unflagged": 0,
+      "unknown": 40
+    },
+    "repeat": {
+      "changed": 0,
+      "n": 40,
+      "unflagged": 40,
+      "unknown": 0
+    }
+  },
+  "batch": "cxrefresh01",
+  "cases_sha256": "7591393ee046d01065997a0c93cc9c881c8e4de252f987fbc195d3b78093139d",
+  "checkpoint": "0db3004dc9689f8f8f0aa4af2199df5ce8d044ee",
+  "commit": "63f79260c6049a597e1da9cb4d3248265ddfd0df",
+  "cost": {
+    "D": {
+      "cpu_s": {
+        "maximum": 0.0218,
+        "median": 0.0117,
+        "p95": 0.0129
+      },
+      "wall_s": {
+        "maximum": 0.472,
+        "median": 0.0118,
+        "p95": 0.0129
+      }
+    },
+    "F": {
+      "cpu_s": {
+        "maximum": 0.0335,
+        "median": 0.019,
+        "p95": 0.0272
+      },
+      "wall_s": {
+        "maximum": 0.0846,
+        "median": 0.0191,
+        "p95": 0.0275
+      }
+    },
+    "initial": {
+      "cpu_s": {
+        "maximum": 0.027,
+        "median": 0.0198,
+        "p95": 0.0269
+      },
+      "wall_s": {
+        "maximum": 0.0743,
+        "median": 0.02,
+        "p95": 0.027
+      }
+    }
+  },
+  "cpu_s": 38.851,
+  "decision": {
+    "failures": [],
+    "retain": true
+  },
+  "eligible": 40,
+  "files_sha256": "0c8347bc65ac2b3e1be177ad2111ba53f0e61fe725c8259eb56b9260781a0cfe",
+  "max_rss_kib": 300560,
+  "packages": {
+    "mujoco": "3.3.7",
+    "numpy": "2.2.6",
+    "scipy": "1.15.3"
+  },
+  "python": "3.10.12",
+  "refusals": [],
+  "results": {
+    "can": {
+      "D_vs_F": {
+        "after": 40,
+        "after_wilson95": [
+          0.9124,
+          1.0
+        ],
+        "before": 40,
+        "delta_pp": 0.0,
+        "gains": 0,
+        "losses": 0,
+        "n": 40,
+        "task_mix95_pp": [
+          0.0,
+          0.0
+        ]
+      },
+      "counts": {
+        "D": {
+          "changed": 40,
+          "n": 40,
+          "unflagged": 0,
+          "unknown": 0,
+          "wilson95": [
+            0.9124,
+            1.0
+          ]
+        },
+        "F": {
+          "changed": 40,
+          "n": 40,
+          "unflagged": 0,
+          "unknown": 0,
+          "wilson95": [
+            0.9124,
+            1.0
+          ]
+        },
+        "N": {
+          "changed": 0,
+          "n": 40,
+          "unflagged": 40,
+          "unknown": 0,
+          "wilson95": [
+            0.0,
+            0.0876
+          ]
+        },
+        "V": {
+          "changed": 40,
+          "n": 40,
+          "unflagged": 0,
+          "unknown": 0,
+          "wilson95": [
+            0.9124,
+            1.0
+          ]
+        }
+      },
+      "endpoint": "changed"
+    },
+    "drift": {
+      "D_vs_F": {
+        "after": 0,
+        "after_wilson95": [
+          0.0,
+          0.0876
+        ],
+        "before": 39,
+        "delta_pp": -97.5,
+        "gains": 0,
+        "losses": 39,
+        "n": 40,
+        "task_mix95_pp": [
+          -100.0,
+          -92.5
+        ]
+      },
+      "counts": {
+        "D": {
+          "changed": 40,
+          "n": 40,
+          "unflagged": 0,
+          "unknown": 0,
+          "wilson95": [
+            0.0,
+            0.0876
+          ]
+        },
+        "F": {
+          "changed": 1,
+          "n": 40,
+          "unflagged": 39,
+          "unknown": 0,
+          "wilson95": [
+            0.8712,
+            0.9956
+          ]
+        },
+        "N": {
+          "changed": 0,
+          "n": 40,
+          "unflagged": 40,
+          "unknown": 0,
+          "wilson95": [
+            0.9124,
+            1.0
+          ]
+        },
+        "V": {
+          "changed": 40,
+          "n": 40,
+          "unflagged": 0,
+          "unknown": 0,
+          "wilson95": [
+            0.0,
+            0.0876
+          ]
+        }
+      },
+      "endpoint": "unflagged"
+    },
+    "dusk": {
+      "D_vs_F": {
+        "after": 0,
+        "after_wilson95": [
+          0.0,
+          0.0876
+        ],
+        "before": 23,
+        "delta_pp": -57.5,
+        "gains": 0,
+        "losses": 23,
+        "n": 40,
+        "task_mix95_pp": [
+          -75.0,
+          -42.5
+        ]
+      },
+      "counts": {
+        "D": {
+          "changed": 0,
+          "n": 40,
+          "unflagged": 0,
+          "unknown": 40,
+          "wilson95": [
+            0.0,
+            0.0876
+          ]
+        },
+        "F": {
+          "changed": 4,
+          "n": 40,
+          "unflagged": 23,
+          "unknown": 13,
+          "wilson95": [
+            0.422,
+            0.7149
+          ]
+        },
+        "N": {
+          "changed": 0,
+          "n": 40,
+          "unflagged": 40,
+          "unknown": 0,
+          "wilson95": [
+            0.9124,
+            1.0
+          ]
+        },
+        "V": {
+          "changed": 4,
+          "n": 40,
+          "unflagged": 0,
+          "unknown": 36,
+          "wilson95": [
+            0.0,
+            0.0876
+          ]
+        }
+      },
+      "endpoint": "unflagged"
+    },
+    "forward": {
+      "D_vs_F": {
+        "after": 40,
+        "after_wilson95": [
+          0.9124,
+          1.0
+        ],
+        "before": 40,
+        "delta_pp": 0.0,
+        "gains": 0,
+        "losses": 0,
+        "n": 40,
+        "task_mix95_pp": [
+          0.0,
+          0.0
+        ]
+      },
+      "counts": {
+        "D": {
+          "changed": 40,
+          "n": 40,
+          "unflagged": 0,
+          "unknown": 0,
+          "wilson95": [
+            0.9124,
+            1.0
+          ]
+        },
+        "F": {
+          "changed": 40,
+          "n": 40,
+          "unflagged": 0,
+          "unknown": 0,
+          "wilson95": [
+            0.9124,
+            1.0
+          ]
+        },
+        "N": {
+          "changed": 0,
+          "n": 40,
+          "unflagged": 40,
+          "unknown": 0,
+          "wilson95": [
+            0.0,
+            0.0876
+          ]
+        },
+        "V": {
+          "changed": 40,
+          "n": 40,
+          "unflagged": 0,
+          "unknown": 0,
+          "wilson95": [
+            0.9124,
+            1.0
+          ]
+        }
+      },
+      "endpoint": "changed"
+    },
+    "glare": {
+      "D_vs_F": {
+        "after": 0,
+        "after_wilson95": [
+          0.0,
+          0.0876
+        ],
+        "before": 28,
+        "delta_pp": -70.0,
+        "gains": 0,
+        "losses": 28,
+        "n": 40,
+        "task_mix95_pp": [
+          -85.0,
+          -55.0
+        ]
+      },
+      "counts": {
+        "D": {
+          "changed": 0,
+          "n": 40,
+          "unflagged": 0,
+          "unknown": 40,
+          "wilson95": [
+            0.0,
+            0.0876
+          ]
+        },
+        "F": {
+          "changed": 6,
+          "n": 40,
+          "unflagged": 28,
+          "unknown": 6,
+          "wilson95": [
+            0.5457,
+            0.8193
+          ]
+        },
+        "N": {
+          "changed": 0,
+          "n": 40,
+          "unflagged": 40,
+          "unknown": 0,
+          "wilson95": [
+            0.9124,
+            1.0
+          ]
+        },
+        "V": {
+          "changed": 6,
+          "n": 40,
+          "unflagged": 0,
+          "unknown": 34,
+          "wilson95": [
+            0.0,
+            0.0876
+          ]
+        }
+      },
+      "endpoint": "unflagged"
+    },
+    "late_can": {
+      "counts": {
+        "D": {
+          "changed": 0,
+          "n": 40,
+          "unflagged": 40,
+          "unknown": 0
+        },
+        "F": {
+          "changed": 0,
+          "n": 40,
+          "unflagged": 40,
+          "unknown": 0
+        },
+        "N": {
+          "changed": 0,
+          "n": 40,
+          "unflagged": 40,
+          "unknown": 0
+        },
+        "V": {
+          "changed": 0,
+          "n": 40,
+          "unflagged": 40,
+          "unknown": 0
+        }
+      },
+      "detectable_events": 0,
+      "shared_with": "repeat"
+    },
+    "late_lateral": {
+      "counts": {
+        "D": {
+          "changed": 0,
+          "n": 40,
+          "unflagged": 40,
+          "unknown": 0
+        },
+        "F": {
+          "changed": 0,
+          "n": 40,
+          "unflagged": 40,
+          "unknown": 0
+        },
+        "N": {
+          "changed": 0,
+          "n": 40,
+          "unflagged": 40,
+          "unknown": 0
+        },
+        "V": {
+          "changed": 0,
+          "n": 40,
+          "unflagged": 40,
+          "unknown": 0
+        }
+      },
+      "detectable_events": 0,
+      "shared_with": "repeat"
+    },
+    "lateral": {
+      "D_vs_F": {
+        "after": 40,
+        "after_wilson95": [
+          0.9124,
+          1.0
+        ],
+        "before": 40,
+        "delta_pp": 0.0,
+        "gains": 0,
+        "losses": 0,
+        "n": 40,
+        "task_mix95_pp": [
+          0.0,
+          0.0
+        ]
+      },
+      "counts": {
+        "D": {
+          "changed": 40,
+          "n": 40,
+          "unflagged": 0,
+          "unknown": 0,
+          "wilson95": [
+            0.9124,
+            1.0
+          ]
+        },
+        "F": {
+          "changed": 40,
+          "n": 40,
+          "unflagged": 0,
+          "unknown": 0,
+          "wilson95": [
+            0.9124,
+            1.0
+          ]
+        },
+        "N": {
+          "changed": 0,
+          "n": 40,
+          "unflagged": 40,
+          "unknown": 0,
+          "wilson95": [
+            0.0,
+            0.0876
+          ]
+        },
+        "V": {
+          "changed": 40,
+          "n": 40,
+          "unflagged": 0,
+          "unknown": 0,
+          "wilson95": [
+            0.9124,
+            1.0
+          ]
+        }
+      },
+      "endpoint": "changed"
+    },
+    "outage": {
+      "D_vs_F": {
+        "after": 40,
+        "after_wilson95": [
+          0.9124,
+          1.0
+        ],
+        "before": 40,
+        "delta_pp": 0.0,
+        "gains": 0,
+        "losses": 0,
+        "n": 40,
+        "task_mix95_pp": [
+          0.0,
+          0.0
+        ]
+      },
+      "counts": {
+        "D": {
+          "changed": 0,
+          "n": 40,
+          "unflagged": 0,
+          "unknown": 40,
+          "wilson95": [
+            0.9124,
+            1.0
+          ]
+        },
+        "F": {
+          "changed": 0,
+          "n": 40,
+          "unflagged": 0,
+          "unknown": 40,
+          "wilson95": [
+            0.9124,
+            1.0
+          ]
+        },
+        "N": {
+          "changed": 0,
+          "n": 40,
+          "unflagged": 40,
+          "unknown": 0,
+          "wilson95": [
+            0.0,
+            0.0876
+          ]
+        },
+        "V": {
+          "changed": 0,
+          "n": 40,
+          "unflagged": 0,
+          "unknown": 40,
+          "wilson95": [
+            0.9124,
+            1.0
+          ]
+        }
+      },
+      "endpoint": "unknown"
+    },
+    "repeat": {
+      "D_vs_F": {
+        "after": 40,
+        "after_wilson95": [
+          0.9124,
+          1.0
+        ],
+        "before": 40,
+        "delta_pp": 0.0,
+        "gains": 0,
+        "losses": 0,
+        "n": 40,
+        "task_mix95_pp": [
+          0.0,
+          0.0
+        ]
+      },
+      "counts": {
+        "D": {
+          "changed": 0,
+          "n": 40,
+          "unflagged": 40,
+          "unknown": 0,
+          "wilson95": [
+            0.9124,
+            1.0
+          ]
+        },
+        "F": {
+          "changed": 0,
+          "n": 40,
+          "unflagged": 40,
+          "unknown": 0,
+          "wilson95": [
+            0.9124,
+            1.0
+          ]
+        },
+        "N": {
+          "changed": 0,
+          "n": 40,
+          "unflagged": 40,
+          "unknown": 0,
+          "wilson95": [
+            0.9124,
+            1.0
+          ]
+        },
+        "V": {
+          "changed": 0,
+          "n": 40,
+          "unflagged": 40,
+          "unknown": 0,
+          "wilson95": [
+            0.9124,
+            1.0
+          ]
+        }
+      },
+      "endpoint": "unflagged"
+    }
+  },
+  "rows_sha256": "099a7d8caeeb2934d63262bc43df15d4ff59c59050bcce66fe21ca41a191f4cd",
+  "spec": {
+    "aliases": {
+      "late_can": "can",
+      "late_lateral": "lateral"
+    },
+    "exposures": [
+      "repeat",
+      "forward",
+      "lateral",
+      "can",
+      "dusk",
+      "glare",
+      "drift",
+      "outage"
+    ],
+    "methods": [
+      "N",
+      "F",
+      "D",
+      "V"
+    ],
+    "package": "checkpoint",
+    "requests": [
+      "cup/nominal",
+      "cup/same",
+      "cup/item",
+      "cup/room",
+      "cup/both",
+      "mug/nominal",
+      "mug/same",
+      "mug/item",
+      "mug/room",
+      "mug/both",
+      "bowl/nominal",
+      "bowl/same",
+      "bowl/item",
+      "bowl/room",
+      "bowl/both",
+      "plate/nominal",
+      "plate/same",
+      "plate/item",
+      "plate/room",
+      "plate/both",
+      "spoon/nominal",
+      "spoon/same",
+      "spoon/item",
+      "spoon/room",
+      "spoon/both",
+      "block/nominal",
+      "block/same",
+      "block/item",
+      "block/room",
+      "block/both",
+      "scrubber/nominal",
+      "scrubber/same",
+      "scrubber/item",
+      "scrubber/room",
+      "scrubber/both",
+      "palmbrush/nominal",
+      "palmbrush/same",
+      "palmbrush/item",
+      "palmbrush/room",
+      "palmbrush/both"
+    ],
+    "visible": [
+      "forward",
+      "lateral",
+      "can"
+    ]
+  },
+  "start": "2026-12-16T02:25:11.136401+00:00",
+  "threads": {
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1"
+  },
+  "wall_s": 74.431
+}

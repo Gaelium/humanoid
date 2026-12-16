@@ -20,7 +20,8 @@ MODULES = ("cx.launch", "cx.replay", "cx.motion_check", "cxcloth.reaction", "cxc
            "cxcloth.site_replay", "cxcloth.strip_study", "cx.comparison", "cx.evaluate",
            "cxsense.ablate", "cxsense.angles", "cxsense.plate", "cxsense.axis", "cxsense.transfer",
            "cxsense.plate_panel", "cxsense.refresh", "cx.check_films", "scripts.verify", "unittest",
-           "robot.run", "cxsense.depthbench", "cx.rigid",
+           "robot.run", "cxsense.depthbench", "cx.rigid", "cxcloth.coupled_study",
+           "hardware.cx_cost.harness_fit", "cxsense.raybench",
            "hardware.cx_cost.tandem", "hardware.cx_cost.tandem_web", "hardware.cx_cost.tandem_elastic")
 START, WARM, STOP, ABORT = 65., 70., 76., 94.
 INTERVAL = .05
@@ -125,8 +126,12 @@ def main():
         p.error("Leave the launcher at one worker")
     if args.module == "robot.run" and args.args != ["replay", "flexhost-0000-0860e7ca"]:
         p.error("Only the pinned single-thread CPU control is registered")
-    if args.module == "cxsense.depthbench" and args.args not in (["report"], ["csv"]):
+    if args.module in ("cxsense.depthbench", "cxsense.raybench") and args.args not in (["report"], ["csv"]):
         p.error("Launch CUDA tests only through cx.device")
+    if args.module == "cxcloth.coupled_study" and args.args not in (["--check"], ["--kernel-check"]):
+        p.error("Launch cloth simulations only through cx.device")
+    if args.module == "hardware.cx_cost.harness_fit" and args.args:
+        p.error("Use only the pinned simulation tapes for this study")
     if args.module == "cx.rigid" and args.args not in (["native"], ["host"]):
         p.error("Use cx.device for the batched Warp solver")
     folder = thermal.ROOT/".local/cxjobs"

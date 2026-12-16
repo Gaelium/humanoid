@@ -1,0 +1,122 @@
+{
+  "batch": "cxdepth01",
+  "cases": 40,
+  "cases_sha256": "7591393ee046d01065997a0c93cc9c881c8e4de252f987fbc195d3b78093139d",
+  "checkpoint": "0db3004dc9689f8f8f0aa4af2199df5ce8d044ee",
+  "commit": "4a74473d09e4e10eb366a87b422269a526dc346c",
+  "cuda_setup_s": 0.740686,
+  "different": 0,
+  "files_sha256": "ce946c55543e39d1321cd8c6bfe351cd44a3deaae6de0911cc3b0ee1d0e0d765",
+  "invalid_filled": 0,
+  "max_rss_kib": 394752,
+  "max_score_error": 4.618527782440651e-14,
+  "measured_cpu_s": 4.5009,
+  "measured_wall_s": 5.1299,
+  "missing": 22208062,
+  "operations": {
+    "clean": {
+      "cpu_ms": {
+        "maximum": 2.7641,
+        "median": 1.3663,
+        "p95": 1.5043
+      },
+      "cuda_faster": 317,
+      "cuda_ms": {
+        "maximum": 3.7272,
+        "median": 0.3097,
+        "p95": 0.555
+      },
+      "equal": 320,
+      "equal_wilson95": [
+        0.9881,
+        1.0
+      ],
+      "latency_gate": true,
+      "ratio": 4.41151258225118,
+      "retain": true,
+      "task_median_saving_ms": 1.0305255,
+      "task_mix95_ms": [
+        0.9962162499999999,
+        1.0641915000000002
+      ]
+    },
+    "direct": {
+      "cpu_ms": {
+        "maximum": 480.6456,
+        "median": 11.2129,
+        "p95": 19.7372
+      },
+      "cuda_faster": 320,
+      "cuda_ms": {
+        "maximum": 1.5441,
+        "median": 0.4201,
+        "p95": 0.6362
+      },
+      "equal": 320,
+      "equal_wilson95": [
+        0.9881,
+        1.0
+      ],
+      "latency_gate": true,
+      "ratio": 26.689770041345426,
+      "retain": true,
+      "task_median_saving_ms": 10.789162375,
+      "task_mix95_ms": [
+        10.7161970625,
+        10.8748093375
+      ]
+    }
+  },
+  "original_cpu_matches": 320,
+  "packages": {
+    "mujoco": "4.1.0",
+    "numpy": "2.2.6",
+    "scipy": "1.15.3"
+  },
+  "pairs": 320,
+  "python": "3.12.16",
+  "repeat_stable": 40,
+  "retained": 40459018,
+  "rows_sha256": "44115f4e2b4bd2c45967386de48518e8954fff49d0a56a4b9e7e23c7c5944bfa",
+  "second_pixels": 62914560,
+  "spec": {
+    "exposures": [
+      "repeat",
+      "forward",
+      "lateral",
+      "can",
+      "dusk",
+      "glare",
+      "drift",
+      "outage"
+    ],
+    "gpu": {
+      "arch": 89,
+      "device": "NVIDIA GeForce RTX 4070 Laptop GPU",
+      "resident_bytes": 11403288,
+      "warp": "1.20.1"
+    },
+    "operations": [
+      "clean",
+      "direct"
+    ],
+    "source": {
+      "batch": "cxrefresh01",
+      "commit": "63f79260c6049a597e1da9cb4d3248265ddfd0df",
+      "packages": {
+        "mujoco": "3.3.7",
+        "numpy": "2.2.6",
+        "scipy": "1.15.3"
+      },
+      "python": "3.10.12",
+      "raw_digest": "099a7d8caeeb2934d63262bc43df15d4ff59c59050bcce66fe21ca41a191f4cd",
+      "source": "0c8347bc65ac2b3e1be177ad2111ba53f0e61fe725c8259eb56b9260781a0cfe"
+    },
+    "tolerance": 1e-08
+  },
+  "start": "2026-12-16T02:27:57.600430+00:00",
+  "threads": {
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1"
+  }
+}
