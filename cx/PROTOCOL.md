@@ -109,3 +109,31 @@ python -m robot.storage --gb 1 python -m cx.launch cxrecover01 --resume --panel 
 When using the temporary nested branch, invoke the storage guard in the
 original checkout with both trees accounted for and change into the
 branch for the child process. Keep only one dynamics scheduler.
+
+## CPU scheduling amendment · 16 December 2026 UTC
+
+The eight-case diagnostic used two then four workers in cxcontrol01
+and eight in cxg701. CPU frequency varied substantially. The first
+recovery invocation paused after 29 of its 40 diagnostic jobs for
+cooling. A chassis sensor had been mistaken for package temperature.
+The actual x86 package reached 94 °C in spot checks. No GPU was used.
+
+For subsequent trials prefer one CPU per physical efficiency core
+cluster with a package sensor identified by type. On the current laptop,
+an example inside the existing storage guard is
+
+```bash
+taskset -c 16,24,28 nice -n 10 python -m cx.thermal cxrecover01 --workers 3 --resume
+```
+
+[The CPU supervisor](thermal.py) wraps the unchanged launcher and samples
+the Linux x86 package approximately five times per second. It starts only
+at or below 76 °C. At 84 °C it suspends only its own child process group,
+resuming when cool. If cooling fails for two minutes it interrupts the
+child group and preserves completed jobs. These are local scheduling
+choices. Samples may miss peaks and the operating system still controls
+clock rates. Keep the timestamped CSV under `.local/cxjobs/thermals`.
+The figures for worker wall, plan time and timeout sensitivity include
+any pauses, so report timing violations conservatively. The simulator
+advances solely through fixed steps. Do not use this CPU wrapper to
+qualify timing or manage GPU work. No system configuration changes.

@@ -101,3 +101,17 @@ checkpoint simulator. The selected requests include a loaded plate and
 a known shelf refusal. Run `python -m cxsense.actions report` after the
 panel. A hidden direction may be inferred from geometry, but the angle
 remains uncertain. Check every load and contact before wider use.
+
+## 2026-12-16 · independent runs and build scope
+
+`9d3667c4a41d06ba88317612419a5be4f47cf57c` adds
+[48 fresh executions](cx/diagnostic.md) and the
+[cost analysis](hardware/cx_cost/README.md). Reproduce with
+`python -m cx.evaluate cxg701` after the diagnostic and
+`python -m hardware.cx_cost.audit`. Fable's combined D configuration
+recovers three furniture strikes vs C and one brush loss vs B in
+eight selected delayed requests. No new Codex controller credit.
+Two B bowl final hashes change despite identical pass decisions.
+Revised dry repeat cost is $6,022.24. Check shorter pads with full
+roll drives, real moving inertias, contact-sensitive landing and
+priced mechanical simplification independently.
