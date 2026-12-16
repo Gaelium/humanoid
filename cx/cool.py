@@ -27,7 +27,7 @@ MODULES = ("cx.launch", "cx.replay", "cx.motion_check", "cxcloth.reaction", "cxc
            "hardware.cx_cost.loom_guard", "hardware.cx_cost.loom_motion", "cxcloth.gather",
            "cxsense.visibility", "cxcloth.coupled_audit", "hardware.cx_cost.loom_room", "cx.ik_report",
            "cxcloth.support", "hardware.cx_cost.rollup", "hardware.cx_cost.loom_reach", "cxsense.frontbench",
-           "cx.reach_report", "cxsense.blind", "cx.film_audit", "cx.case_panel",
+           "cx.reach_report", "cxsense.blind", "cx.film_audit", "cx.case_panel", "cxbench.audit",
            "hardware.cx_cost.tandem", "hardware.cx_cost.tandem_web", "hardware.cx_cost.tandem_elastic")
 START, WARM, STOP, ABORT = 65., 70., 76., 94.
 INTERVAL = .05
