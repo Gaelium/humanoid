@@ -6,7 +6,10 @@ set -euo pipefail
 {
 cd "$(dirname "$0")/.."
 test "$(pwd -P)" = "$(git rev-parse --show-toplevel)"
-test "$#" -eq 1
+if [[ "$#" != 1 && ( "$#" != 2 || "${2:-}" != --paced ) ]]; then
+    echo "Expected one registered job and optional --paced" >&2
+    exit 2
+fi
 case "$1" in
     probe|ordered|parallel|depth-smoke|depth|depth-resume|ray-smoke|ray|ray-resume|ray-cross) allowance=.8 ;;
     pair-rays-smoke|pair-rays|pair-rays-resume) allowance=.8 ;;
@@ -27,6 +30,6 @@ mkdir -p .local/cx01/jobs
 log=.local/cx01/jobs/gpu-$1-$(date -u +%Y%m%dT%H%M%S)-$$.log
 # Pin the recurring whole-project du scans too. The inner taskset still
 # assigns the original two distinct monitor and simulation lanes.
-taskset -c 22 python -m robot.storage --gb "$allowance" taskset -c 24,28 "$GPU_PYTHON" -B -s -m cx.device "$1" 2>&1 | tee "$log"
+taskset -c 22 python -m robot.storage --gb "$allowance" taskset -c 24,28 "$GPU_PYTHON" -B -s -m cx.device "$@" 2>&1 | tee "$log"
 exit 0
 }

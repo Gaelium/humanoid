@@ -87,23 +87,44 @@ class Control:
         return "rest" if self.paused else "run"
 
 
-def supervise(proc, sensors, stream):
+class Pace:
+    """Optional lower load for the supervised child only. No credit for idle time."""
+    def __init__(self):
+        self.remaining = 0.
+
+    def hold(self, dt, stopped):
+        # Require at least three intervals of rest per interval of work.
+        # Sample actual elapsed time so a late poll cannot shorten the next pause.
+        if not 0. <= dt <= 1.:
+            raise RuntimeError("Pacing clock interrupted")
+        self.remaining = max(0., self.remaining + (-dt if stopped else 3.*dt))
+        return self.remaining > 1.e-9
+
+
+def supervise(proc, sensors, stream, *, paced=False):
     start = time.monotonic()
     c = Control(start)
     w = csv.writer(stream, lineterminator="\n")
     w.writerow(("utc", "elapsed_s", "sample_C", "state", "rest_s", "peak_C"))
     last = "run"
     record = start-10.
+    pace = Pace() if paced else None
+    total_rest = 0.
     try:
         while proc.poll() is None:
             temp = thermal.read(sensors)
             now = time.monotonic()
+            dt = now-c.last
+            if last == "rest":
+                total_rest += dt
             action = c.update(now, temp)
+            if pace and action != "abort" and pace.hold(dt, last == "rest"):
+                action = "rest"
             if last != action and action != "abort":
                 thermal.notify(proc, signal.SIGSTOP if action == "rest" else signal.SIGCONT)
             if last != action or now-record >= 5.:
                 w.writerow([datetime.now(timezone.utc).isoformat(timespec="milliseconds"),
-                            round(now-start, 3), temp, action, round(c.total,3), c.peak])
+                            round(now-start, 3), temp, action, round(total_rest,3), c.peak])
                 stream.flush()
                 record = now
             if action == "abort":
@@ -118,7 +139,7 @@ def supervise(proc, sensors, stream):
             thermal.notify(proc, signal.SIGTERM)
             thermal.notify(proc, signal.SIGCONT)
             proc.wait(timeout=10.)
-        print(f"Elapsed {time.monotonic()-start:.2f} s, suspended {c.total:.2f} s, "
+        print(f"Elapsed {time.monotonic()-start:.2f} s, suspended {total_rest:.2f} s, "
               f"peak CPU package {c.peak:.1f} C", flush=True, file=sys.stderr)
     return proc.returncode
 
@@ -141,6 +162,7 @@ def wait_for_start(paths, marker, deadline=90.):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--paced", action="store_true", help="Additional 1:3 child work/rest limit")
     p.add_argument("module", choices=MODULES)
     p.add_argument("args", nargs=argparse.REMAINDER)
     args = p.parse_args()
@@ -191,10 +213,11 @@ def main():
     with (folder/"cpu.lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         initial = wait_for_start(paths, folder/"pause")
-        print(f"CPU {sorted(os.sched_getaffinity(0))}, start {initial:.1f} C, log {log.name}", flush=True, file=sys.stderr)
+        print(f"CPU {sorted(os.sched_getaffinity(0))}, start {initial:.1f} C, paced {args.paced}, log {log.name}",
+              flush=True, file=sys.stderr)
         with log.open("x", newline="") as out:
             proc = subprocess.Popen(cmd, cwd=thermal.ROOT, env=env, start_new_session=True, pass_fds=(lock.fileno(),))
-            raise SystemExit(supervise(proc, paths, out))
+            raise SystemExit(supervise(proc, paths, out, paced=args.paced))
 
 
 if __name__ == "__main__":

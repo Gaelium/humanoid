@@ -8,6 +8,32 @@ from cx import cool
 
 
 class LowerLoad(unittest.TestCase):
+    def test_stricter_optional_work_rest_and_nonbanking(self):
+        p = cool.Pace()
+        self.assertTrue(p.hold(.05,False))
+        self.assertTrue(p.hold(.149,True))
+        self.assertFalse(p.hold(.001,True))
+        self.assertFalse(p.hold(.4,True))
+        self.assertTrue(p.hold(.08,False))
+        self.assertTrue(p.hold(.20,True))
+        self.assertFalse(p.hold(.04,True))
+        for dt in (-.1,1.001,float("nan")):
+            with self.assertRaises(RuntimeError):
+                p.hold(dt,False)
+
+    def test_pacing_cannot_resume_a_hot_cpu(self):
+        proc = Mock()
+        proc.poll.side_effect = [None]*6+[0,0]
+        proc.returncode = 0
+        stream = StringIO()
+        with patch.object(cool.thermal, "read", side_effect=[60,76,70,70,73,65]), \
+                patch.object(cool.thermal, "notify") as notify, \
+                patch.object(cool.time, "monotonic", side_effect=[0,.05,.1,.2,.25,.56,.61,.62]), \
+                patch("sys.stderr", new=StringIO()):
+            cool.supervise(proc, [], stream, paced=True)
+        self.assertEqual(notify.call_args_list,[call(proc,signal.SIGSTOP),call(proc,signal.SIGCONT)])
+        self.assertIn(",0.61,65,run,0.56,76",stream.getvalue())
+
     def test_warm_and_cold(self):
         c = cool.Control(0.)
         self.assertEqual(c.update(.02, 68), "run")

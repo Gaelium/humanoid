@@ -596,3 +596,18 @@ component studies.
   replay matched exactly in `cxsense.steps check`. The [camera](cxsense/pairs_protocol.md)
   and [ray](cxsense/paircast_protocol.md) protocols fix a paired
   comparison with reversed motion and an explicit GPU parity gate.
+
+- `e5190cbfaba25a0dec4b4ffa9c6b6593cbd86a85` verified the
+  [primary ray path](cxsense/cxview04.md), [planner](cx/PLAN_RESULTS.md)
+  and [plate solver clocks](cxsense/cxstep01.md). V preserved the
+  frozen Fable decisions in 14/14 with 2.32× CPU speedup. Reject
+  grouped filtering on its additional five-case timing gate.
+  Use the linked reports and `unittest tests.test_cx_plan_results
+  tests.test_cxsense_view04 tests.test_cxsense_step_report` in the
+  native guard. On modern synthetic images, adding the second
+  camera improved dusk scenes by seven but both temporal methods
+  failed the reverse motion gate. Codex accelerated the unmasked
+  ray calculation 21.50×, with all 2,130 images matching CPU and
+  part labels still unreliable. Grip speed changed support peaks
+  but load integrals varied across solver timesteps. Investigate
+  stationary recognition, contact duration and dynamic V identity.

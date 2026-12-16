@@ -170,9 +170,10 @@ def prepare():
     return nv
 
 
-def supervise(proc, nv, dev, paths, marker, out, *, rendering=False, lanes=None):
+def supervise(proc, nv, dev, paths, marker, out, *, rendering=False, lanes=None, paced=False):
     t0 = time.monotonic()
     cpu = cool.Control(t0)
+    pace = cool.Pace() if paced else None
     paused = cooling = False
     last = t0
     elapsed_rest = 0.
@@ -210,7 +211,7 @@ def supervise(proc, nv, dev, paths, marker, out, *, rendering=False, lanes=None)
                     raise RuntimeError("Local pause or monitoring gap")
                 if lanes:
                     lanes.check(lane)
-                deferred = (paused and lanes is not None and cool.ABORT <= value <= 96.
+                deferred = (not paced and paused and lanes is not None and cool.ABORT <= value <= 96.
                             and dt <= .15 and max(lane["core_guard"], lane["core_worker"]) <= cool.WARM
                             and core_watch.stopped(proc.pid))
                 change = cpu.update(now, max(value, lane.get("core_guard", 0.), lane.get("core_worker", 0.)),
@@ -218,7 +219,8 @@ def supervise(proc, nv, dev, paths, marker, out, *, rendering=False, lanes=None)
                 if change == "abort":
                     raise RuntimeError("CPU temperature guard")
                 cooling = r["temp"] >= 81 or (cooling and r["temp"] > 74)
-                next_pause = cooling or change == "rest"
+                pace_hold = pace.hold(dt, paused) if pace else False
+                next_pause = cooling or change == "rest" or pace_hold
                 if next_pause != paused:
                     thermal.notify(proc, signal.SIGSTOP if next_pause else signal.SIGCONT)
                     paused = next_pause
@@ -237,7 +239,7 @@ def supervise(proc, nv, dev, paths, marker, out, *, rendering=False, lanes=None)
         if proc.poll() is None:
             thermal.notify(proc, signal.SIGKILL)
             proc.wait(timeout=8)
-        stats.update(samples=n, rest_s=round(elapsed_rest, 3), elapsed_s=round(time.monotonic()-t0, 3),
+        stats.update(samples=n, paced=paced, rest_s=round(elapsed_rest, 3), elapsed_s=round(time.monotonic()-t0, 3),
                      exit=proc.returncode)
         print("Device measurements", json.dumps(stats, sort_keys=True), flush=True, file=sys.stderr)
     if proc.returncode == 0 and stats["observed_worker_samples"] == 0:
@@ -247,6 +249,7 @@ def supervise(proc, nv, dev, paths, marker, out, *, rendering=False, lanes=None)
 
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("--paced", action="store_true", help="Additional 1:3 child work/rest limit")
     cli.add_argument("job", choices=TASKS)
     args = cli.parse_args()
     folder = ROOT/".local/cxjobs"
@@ -295,7 +298,8 @@ def main():
                                      sys.executable, "-u", "-B", "-s", "-m", *TASKS[args.job]],
                                     env=env, cwd=ROOT, start_new_session=True,
                                     pass_fds=tuple(f.fileno() for f in locks))
-            raise SystemExit(supervise(proc, nv, dev, sensors, marker, log, rendering=rendering, lanes=lanes))
+            raise SystemExit(supervise(proc, nv, dev, sensors, marker, log, rendering=rendering,
+                                       lanes=lanes, paced=args.paced))
 
 
 if __name__ == "__main__":

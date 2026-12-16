@@ -501,3 +501,59 @@ the sampled throttle counters. The trace crosses guard boundaries.
 Do not assign its samples to a single simulation job. No concurrent
 simulation, core binding change or system-level thermal change
 was made.
+
+## Recurrent background pulses and reduced work · 16 December UTC
+
+During [cxview05](../cxsense/still_protocol.md), the
+[supervisor stopped the first attempt](results/cxthermal08_stop.json)
+at 07:00:48.826 UTC. The last two package readings, 51.6 ms apart,
+were 66 and 94 °C. Both assigned cores read 51 °C, GPU 48 °C,
+with no watched throttle count changes. The package reached at least
+85 °C at elapsed 130.159, 135.886, 147.606, 153.491 and 159.173 s.
+Gaps were approximately 5.73, 11.72, 5.89 and 5.68 s. No concurrent
+process-level trace exists for these exact peaks. Preserve 525
+complete rows and their digest. No outcome-dependent restart.
+
+With all simulations stopped, a [600 s passive window](results/cxthermal08_idle.json)
+saw 97 bursts from the same tracked `code` group as in the earlier
+cohort. Of 96 gaps, 93 lasted 5.5–6.6 s, median 6.040 s. All 17
+samples at or above 67 °C coincided with bursts. Package maximum
+was 77 °C, no throttle increments. The busiest lanes at the two
+maxima included 12 and 10 on physical cores 24 and 20, then several
+tied lanes. Its main thread last ran on logical 12 and 7. Processor
+affinity, scheduler activity, core sensor readings and package heat
+are different observations. Even a similar rhythm cannot establish
+the source of the unsampled abort. Other users' processes remain
+unchanged.
+
+To reproduce the descriptive check, run the bounded passive probe
+with `600 --groups` as above on an otherwise quiet host. Then on
+lane 20 run `python -B -m cx.heat_bursts "$probe"` with the completed
+private basename. The observer used 1.154% of one logical CPU for
+4,143 samples. Select the most active tracked editor by total ticks.
+A burst here requires ≥0.20 CPU seconds from that process in a
+single interval. Merge hits up to 460 ms apart. Interval duration
+can adapt to probe cost. This definition, temperature cutoff and
+gap range were selected retrospectively. The comparison is not a
+predictor of the next spike.
+
+### Optional additional work limit
+
+`bash cx/gpu.sh still-resume --paced` uses the same registered study,
+device and locks. The host equivalent uses `-m cx.cool --paced`
+before the module name. After each measured interval of child work,
+require at least three times as much suspension before allowing
+another interval. Longer thermal rests earn no advance credit.
+Signals target only the child group. The temperature and memory
+checks continue at their usual cadence. Paced operation also stops
+at a 94 °C CPU package sample even during suspension. It does not
+use the former isolated suspended-sample exception. Retain the
+85 °C GPU abort, lock and free memory checks. A one-second gap
+aborts pacing. Include pauses in elapsed cost and keep throughput
+claims separate across schedules.
+
+Twenty-four targeted guard, observer and interlock tests passed
+before a reduced-load smoke test. It required 8.349 s including
+6.306 s of pauses. CPU peaked at 70 °C, GPU at 43 °C and minimum
+free memory was 7,304 MiB. Recheck process activity on the resumed
+window. Stop bulk work again if interruptions recur.

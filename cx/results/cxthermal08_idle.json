@@ -1,0 +1,109 @@
+{
+  "above": {
+    "67": {
+      "same_sample": 17,
+      "total": 17,
+      "tracked": 17
+    },
+    "76": {
+      "same_sample": 2,
+      "total": 2,
+      "tracked": 2
+    },
+    "85": {
+      "same_sample": 0,
+      "total": 0,
+      "tracked": 0
+    },
+    "94": {
+      "same_sample": 0,
+      "total": 0,
+      "tracked": 0
+    }
+  },
+  "bursts": 97,
+  "covered": 4062,
+  "gaps": 96,
+  "gaps_5p5_through_6p6_s": 93,
+  "group": "code",
+  "high_or_max_samples": [
+    {
+      "busiest": [
+        {
+          "logical": 12,
+          "physical": 24,
+          "ticks": 6
+        },
+        {
+          "logical": 10,
+          "physical": 20,
+          "ticks": 5
+        },
+        {
+          "logical": 18,
+          "physical": 34,
+          "ticks": 4
+        },
+        {
+          "logical": 2,
+          "physical": 4,
+          "ticks": 4
+        }
+      ],
+      "group_ticks": 34,
+      "interval_ms": 146.4,
+      "main": [
+        [
+          12,
+          5,
+          false
+        ]
+      ],
+      "package_C": 77
+    },
+    {
+      "busiest": [
+        {
+          "logical": 17,
+          "physical": 33,
+          "ticks": 5
+        },
+        {
+          "logical": 12,
+          "physical": 24,
+          "ticks": 5
+        },
+        {
+          "logical": 7,
+          "physical": 12,
+          "ticks": 5
+        },
+        {
+          "logical": 1,
+          "physical": 0,
+          "ticks": 5
+        }
+      ],
+      "group_ticks": 46,
+      "interval_ms": 147.2,
+      "main": [
+        [
+          7,
+          8,
+          true
+        ]
+      ],
+      "package_C": 77
+    }
+  ],
+  "max_sample_ms": 148.0,
+  "median_gap_s": 6.04,
+  "min_sample_ms": 75.1,
+  "observer_cpu_pct": 1.154,
+  "package_peak_C": 77,
+  "samples": 4143,
+  "seconds": 600.019,
+  "throttle_changes": 0,
+  "ticks_per_s": 100,
+  "trace_sha256": "f860e238fafcfe9db4c76d2bceddaa823eaed6f3dc72b4d34aebe0968f0f81da"
+}

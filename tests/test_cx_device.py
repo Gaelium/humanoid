@@ -113,3 +113,23 @@ class GPU(TestCase):
         self.assertIn(",rest,", rows[2])
         self.assertTrue(rows[2].endswith(",1"))
         self.assertIn(",abort,", rows[3])
+
+    def test_light_schedule_never_exempts_a_package_or_device_abort(self):
+        for package, second in ((94, sample()), (58, sample(temp=85)), (58, sample(free=1331)),
+                                (58, sample(foreign=1)), (58, sample(locked=1))):
+            proc, marker, lanes = Mock(), Mock(), Mock()
+            marker.exists.return_value = False
+            proc.poll.side_effect = [None,None,-9]
+            proc.returncode = -9
+            lanes.read.return_value = dict(core_guard=52.,core_worker=51.,throttle_guard=0,throttle_worker=0)
+            log = StringIO()
+            with patch.object(device,"read",side_effect=[sample(),second]), \
+                    patch.object(device.thermal,"read",side_effect=[62,package]), \
+                    patch.object(device.core_watch,"stopped",return_value=True), \
+                    patch.object(device.thermal,"notify") as notify, \
+                    patch.object(device.time,"monotonic",side_effect=[0.,.05,.10,.11]), \
+                    patch("sys.stderr",new=StringIO()):
+                with self.assertRaises(RuntimeError):
+                    device.supervise(proc,None,None,[],marker,log,lanes=lanes,paced=True)
+            self.assertEqual([c.args[1] for c in notify.call_args_list], [signal.SIGSTOP,signal.SIGKILL])
+            self.assertIn(",abort,",log.getvalue().splitlines()[-1])

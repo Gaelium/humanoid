@@ -1,0 +1,90 @@
+{
+  "alerts": [
+    {
+      "core_guard": "53.0",
+      "core_worker": "72.0",
+      "cpu": "88.0",
+      "free": "7304",
+      "s": "130.1586",
+      "state": "rest",
+      "temp": "48",
+      "throttle_guard": "0",
+      "throttle_worker": "0",
+      "util": "13",
+      "worker": "160.0"
+    },
+    {
+      "core_guard": "53.0",
+      "core_worker": "54.0",
+      "cpu": "86.0",
+      "free": "7304",
+      "s": "135.8862",
+      "state": "rest",
+      "temp": "48",
+      "throttle_guard": "0",
+      "throttle_worker": "0",
+      "util": "18",
+      "worker": "160.0"
+    },
+    {
+      "core_guard": "54.0",
+      "core_worker": "66.0",
+      "cpu": "87.0",
+      "free": "7304",
+      "s": "147.6055",
+      "state": "rest",
+      "temp": "48",
+      "throttle_guard": "0",
+      "throttle_worker": "0",
+      "util": "17",
+      "worker": "160.0"
+    },
+    {
+      "core_guard": "54.0",
+      "core_worker": "73.0",
+      "cpu": "85.0",
+      "free": "7304",
+      "s": "153.4908",
+      "state": "rest",
+      "temp": "48",
+      "throttle_guard": "0",
+      "throttle_worker": "0",
+      "util": "12",
+      "worker": "160.0"
+    },
+    {
+      "core_guard": "51.0",
+      "core_worker": "51.0",
+      "cpu": "66.0",
+      "free": "7304",
+      "s": "159.121",
+      "state": "run",
+      "temp": "48",
+      "throttle_guard": "0",
+      "throttle_worker": "0",
+      "util": "17",
+      "worker": "160.0"
+    },
+    {
+      "core_guard": "51.0",
+      "core_worker": "51.0",
+      "cpu": "94.0",
+      "free": "7304",
+      "s": "159.1726",
+      "state": "abort",
+      "temp": "48",
+      "throttle_guard": "0",
+      "throttle_worker": "0",
+      "util": "17",
+      "worker": "160.0"
+    }
+  ],
+  "elapsed_s": 159.287,
+  "exit": -9,
+  "guard_sha256": "bf1b4c0febbcc109e49c1470d39bfc7e0959c9b8661c8a729a92374ccb7bb91e",
+  "prefix_sha256": "b2cc7924cfab4cd097531de2544c59cd23464f5bb373e09fb198f7d3ea28ac4d",
+  "reason": "CPU temperature guard",
+  "rest_s": 70.17,
+  "saved": 525,
+  "source": "e5190cbfaba25a0dec4b4ffa9c6b6593cbd86a85"
+}
