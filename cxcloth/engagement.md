@@ -134,3 +134,30 @@ Keep that score unchanged and distinguish it from complete separation
 or transport of the article. At Grip the fingers may still be pressing
 down. Interpreting their upward support requires the signed forces,
 which the saved reaction journals retain.
+
+### How far must the edge climb?
+
+Consider the lower curved surface of a level barrel away from the
+end caps, shaft and heel. Let θ measure the contact normal from
+downward vertical, and let N be its normal load. The greatest upward
+component allowed by the local friction law is
+
+    F_up ≤ N (μ sin θ − cos θ).
+
+The normal contributes −N cos θ. The projection of world up onto
+the tangent plane has magnitude sin θ, giving the remaining term.
+An upward force requires θ > arctan(1/μ), or about 52° at μ = 0.78.
+On the barrel, the mid-surface distance from the axis is at most r.
+Any such upward contribution requires the contact point to lie
+higher than −r μ/√(1+μ²) relative to the center plane. From nominal
+bottom contact at −r the corresponding climb is about 1.54 mm on
+R2 or 3.85 mm on R8. With greater compression, the same angle needs
+a point even closer to the center plane in height.
+
+This local condition only checks for possible upward traction.
+An edge can attain that angle
+below the center plane tested in [cxcloth11](protocol11.md). That
+study samples a limited prism, so it cannot exclude contact elsewhere
+along the barrel or on the caps. Directly checking [signed
+forces](protocol12.md) complements the geometry and also covers
+changes of attitude, mixed contact and load cancellation.

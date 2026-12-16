@@ -29,8 +29,9 @@ def digest(path):
     return sha256(path.read_bytes()).hexdigest()
 
 
-def telemetry(name, code):
+def telemetry(name, code, *, before_allocation=False):
     tag = name.split("_")[0]
+    aborted = name.endswith("_aborted")
     path, = (LOCAL/"cxjobs/device").glob(f"{tag}-{code}*.csv")
     with path.open() as fp:
         rows = list(csv.DictReader(fp))
@@ -48,13 +49,15 @@ def telemetry(name, code):
                            ("util", "peak_activity_pct", max), ("power", "peak_W", max)):
         vals = [float(r[col]) for r in rows]
         check(np.isfinite(vals).all() and op(vals) == summary[field], "Wrong monitor extremum")
-    check(sum(float(r["worker"]) > 0 for r in rows) == summary["observed_worker_samples"] > 0,
-          "Missing process attribution")
+    samples = sum(float(r["worker"]) > 0 for r in rows)
+    check(samples == summary["observed_worker_samples"] and
+          ((before_allocation and aborted and not samples and summary["exit"] == -9)
+           or (not before_allocation and samples > 0)), "Missing process attribution")
     check(all(int(r["locked"]) == int(r["foreign"]) == 0 for r in rows), "Competing worker")
     gaps = np.diff([0.] + [float(r["s"]) for r in rows])
     check(min(gaps) > 0 and abs(max(gaps)-summary["max_interval_ms"]*.001) < .00011,
           "Gap accounting")
-    check((rows[-1]["state"] == "abort") == (name == "ordered_aborted"), "Guard result changed")
+    check((rows[-1]["state"] == "abort") == aborted, "Guard result changed")
     return dict(summary, samples_sha256=digest(path))
 
 

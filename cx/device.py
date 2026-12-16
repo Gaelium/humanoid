@@ -13,7 +13,7 @@ import sys
 import time
 from uuid import uuid4
 
-from . import cool, thermal
+from . import cool, thermal, core_watch
 from .reference import ROOT
 
 MIB = 2**20
@@ -34,6 +34,9 @@ TASKS = {"probe": ("accelerated.probe",),
          "ik-smoke": ("cx.ik_bench", "smoke"),
          "visibility": ("cxsense.visibility", "run"),
          "visibility-resume": ("cxsense.visibility", "resume"),
+         "front-smoke": ("cxsense.front_smoke",),
+         "front": ("cxsense.frontbench", "run"),
+         "front-resume": ("cxsense.frontbench", "resume"),
          "rigid": ("cx.rigid", "warp"),
          "cloth-kernel": ("cxcloth.coupled_speed", "cuda"),
          "cloth-view-smoke": ("cxcloth.coupled_view", "smoke"),
@@ -144,7 +147,7 @@ def prepare():
     return nv
 
 
-def supervise(proc, nv, dev, paths, marker, out, *, rendering=False):
+def supervise(proc, nv, dev, paths, marker, out, *, rendering=False, lanes=None):
     t0 = time.monotonic()
     cpu = cool.Control(t0)
     paused = cooling = False
@@ -155,13 +158,15 @@ def supervise(proc, nv, dev, paths, marker, out, *, rendering=False):
                  peak_worker_MiB=0, peak_activity_pct=0, peak_W=0,
                  observed_worker_samples=0, max_interval_ms=0)
     fields = ("utc", "s", "cpu", "state", "temp", "free", "worker", "util", "bandwidth",
-              "power", "foreign", "locked")
+              "power", "foreign", "locked", "core_guard", "core_worker", "throttle_guard",
+              "throttle_worker", "hold")
     writer = csv.DictWriter(out, fields, lineterminator="\n")
     writer.writeheader()
     try:
         while proc.poll() is None:
             r = read(nv, dev, proc.pid, rendering=rendering)
             value = thermal.read(paths)
+            lane = lanes.read() if lanes else {}
             now = time.monotonic()
             dt = now-last
             elapsed_rest += dt*paused
@@ -180,7 +185,13 @@ def supervise(proc, nv, dev, paths, marker, out, *, rendering=False):
                 guard(r)
                 if marker.exists() or dt > 1.:
                     raise RuntimeError("Local pause or monitoring gap")
-                change = cpu.update(now, value)
+                if lanes:
+                    lanes.check(lane)
+                deferred = (paused and lanes is not None and cool.ABORT <= value <= 96.
+                            and dt <= .15 and max(lane["core_guard"], lane["core_worker"]) <= cool.WARM
+                            and core_watch.stopped(proc.pid))
+                change = cpu.update(now, max(value, lane.get("core_guard", 0.), lane.get("core_worker", 0.)),
+                                    suspended_spike=deferred)
                 if change == "abort":
                     raise RuntimeError("CPU temperature guard")
                 cooling = r["temp"] >= 81 or (cooling and r["temp"] > 74)
@@ -192,7 +203,7 @@ def supervise(proc, nv, dev, paths, marker, out, *, rendering=False):
             finally:
                 if action == "abort":
                     thermal.notify(proc, signal.SIGKILL)
-                writer.writerow(dict(r, cpu=value, s=round(now-t0, 4), state=action,
+                writer.writerow(dict(r, **lane, hold=int(cpu.recheck), cpu=value, s=round(now-t0, 4), state=action,
                                      utc=datetime.now(timezone.utc).isoformat(timespec="milliseconds")))
                 out.flush()
             try:
@@ -235,6 +246,7 @@ def main():
         resources.callback(nv.nvmlShutdown)
         dev = nv.nvmlDeviceGetHandleByIndex(0)
         sensors = thermal.sensors()
+        lanes = core_watch.Lanes(guard_cpu, worker_cpu)
         cool.wait_for_start(sensors, marker)
         initial = read(nv, dev)
         guard(initial, True)
@@ -260,7 +272,7 @@ def main():
                                      sys.executable, "-u", "-B", "-s", "-m", *TASKS[args.job]],
                                     env=env, cwd=ROOT, start_new_session=True,
                                     pass_fds=tuple(f.fileno() for f in locks))
-            raise SystemExit(supervise(proc, nv, dev, sensors, marker, log, rendering=rendering))
+            raise SystemExit(supervise(proc, nv, dev, sensors, marker, log, rendering=rendering, lanes=lanes))
 
 
 if __name__ == "__main__":

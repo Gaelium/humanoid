@@ -24,7 +24,9 @@ MODULES = ("cx.launch", "cx.replay", "cx.motion_check", "cxcloth.reaction", "cxc
            "hardware.cx_cost.harness_fit", "cxsense.raybench", "cx.device_report",
            "cxcloth.coupled_speed", "cxsense.raycross", "cxcloth.coupled_view", "hardware.cx_cost.harness",
            "cxsense.motionbench", "hardware.cx_cost.harness_witness", "cx.wait_report", "cx.ik_panel",
-           "hardware.cx_cost.loom_guard", "cxcloth.gather", "cxsense.visibility",
+           "hardware.cx_cost.loom_guard", "hardware.cx_cost.loom_motion", "cxcloth.gather",
+           "cxsense.visibility", "cxcloth.coupled_audit", "hardware.cx_cost.loom_room", "cx.ik_report",
+           "cxcloth.support", "hardware.cx_cost.rollup", "hardware.cx_cost.loom_reach", "cxsense.frontbench",
            "hardware.cx_cost.tandem", "hardware.cx_cost.tandem_web", "hardware.cx_cost.tandem_elastic")
 START, WARM, STOP, ABORT = 65., 70., 76., 94.
 INTERVAL = .05
@@ -39,8 +41,11 @@ class Control:
         self.until = self.next_rest = now
         self.cooling = None
         self.peak = 0.
+        self.deferred = None
+        self.stable = None
+        self.recheck = False
 
-    def update(self, t, temp):
+    def update(self, t, temp, *, suspended_spike=False):
         if t < self.last or not (0. < temp <= 130.):
             raise ValueError("Invalid temperature or time")
         if self.paused:
@@ -48,7 +53,12 @@ class Control:
         self.last = t
         self.peak = max(self.peak, temp)
         if temp >= ABORT:
-            return "abort"
+            if (not self.paused or not suspended_spike or temp > 96.
+                    or (self.deferred is not None and t-self.deferred < 60.)):
+                return "abort"
+            self.deferred = t
+            self.recheck = True
+            self.until = max(self.until, t + 12.)
         if temp >= STOP:
             if self.cooling is None:
                 self.cooling = t
@@ -56,7 +66,14 @@ class Control:
         if self.cooling is not None:
             if t-self.cooling > 120.:
                 return "abort"
-            if temp <= START and t >= self.until:
+            if self.recheck:
+                if temp > START:
+                    self.stable = None
+                elif self.stable is None:
+                    self.stable = t
+                if self.stable is not None and t-self.stable >= 2. and t >= self.until:
+                    self.recheck = False
+            if temp <= START and t >= self.until and not self.recheck:
                 self.cooling = None
         if self.cooling is None and not self.paused and t >= self.next_rest and temp >= WARM:
             self.until = t+.05
@@ -129,7 +146,7 @@ def main():
         p.error("Leave the launcher at one worker")
     if args.module == "robot.run" and args.args != ["replay", "flexhost-0000-0860e7ca"]:
         p.error("Only the pinned single-thread CPU control is registered")
-    if (args.module in ("cxsense.depthbench", "cxsense.raybench", "cxsense.motionbench")
+    if (args.module in ("cxsense.depthbench", "cxsense.raybench", "cxsense.motionbench", "cxsense.frontbench")
             and args.args not in (["report"], ["csv"])):
         p.error("Launch CUDA tests only through cx.device")
     if args.module == "cxcloth.coupled_study" and args.args not in (["--check"], ["--kernel-check"]):

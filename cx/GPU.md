@@ -50,8 +50,8 @@ worker appears the supervisor terminates its own group.
   one second, or on telemetry or lease failure. A pause cannot interrupt
   a kernel already in flight. Keep submissions bounded.
 - The CPU policy starts at ≤65 °C, inserts short rests starting at
-  70 °C and longer cooldowns from 76 °C. It aborts at 94 °C package
-  temperature. This is a conservative project setting. Even an idle
+  70 °C and longer cooldowns from 76 °C. Running work stops at 94 °C
+  package temperature. This is a conservative project setting. Even an idle
   project recorded 97 °C in a 100 s passive log. Package peaks include
   other applications. Report all interruptions, including scheduler
   pauses inside timed regions. Never adjust OS power or thermal settings.
@@ -61,6 +61,31 @@ worker appears the supervisor terminates its own group.
   The existing Python 3.12.16 environment includes MuJoCo Core and
   MuJoCo Warp 4.1.0, Warp 1.20.1+cu12, CUDA toolkit 12.9 and Newton 1.9.0.
   The existing Python 3.10 environment retains MuJoCo 3.3.7.
+
+### Suspended workers · 03:13 UTC onward
+
+Some GPU runs ended on a single hot CPU package sample while the
+simulator was already stopped. Monitor [both assigned cores](core_watch.py)
+and their hardware throttle counters. A missing sensor, local throttle
+increment or local reading of 94 °C or higher ends the trial. The kernel
+can cache a core reading. Treat it as corroboration only and keep reading
+the package independently. The original CPU-only control keeps its
+unconditional 94 °C stop.
+
+Only for a GPU worker **already suspended by the CPU supervisor**, allow
+one 94–96 °C package sample to prolong that suspension. Verify every thread
+in the worker tree is stopped, the pinned cores report at most 70 °C,
+the interval is at most 150 ms and no previous exception occurred within
+60 s. A failed check terminates the trial. Require at least 12 s more
+rest and 2 s continuously at or below 65 °C before resuming. Terminate
+after 120 s without cooling. Keep sampling the GPU during the hold.
+The GPU's own **85 °C stop** and memory and competition limits always
+take precedence.
+
+In the first staggered R2 run a 94 °C package sample arrived at
+93.1819 s while stopped. The monitor and worker cores reported 55
+and 56 °C, neither throttle counter changed and the GPU was at 50 °C.
+This does not identify the cause. Report elapsed time including the hold.
 
 ## Replays of archived cloth, 200 steps per world
 
@@ -194,3 +219,37 @@ via `bash cx/gpu.sh cloth-view-nodes2-grip` after completion. This
 uses a [tighter aligned inspection camera](../cxcloth/recordings.md)
 and accounts for the renderer's own graphics allocation without
 adding its compute allocation twice.
+
+## Inverse kinematics for approach screening · cxik01
+
+[The public requests](IK.md) generate 135,152 arm and branch samples in
+7,168 lines. The pinned Fable inverse accepts 4,994 complete lines by joint
+and reach limits. All 360 timed computations agreed in sign and repeated
+bitwise within each method. The largest dense coordinate error was
+2.04 × 10⁻¹⁴ and the largest minimum-margin difference was 8.89 × 10⁻¹⁶
+or less. No obstacle clearance, dynamics or task success is implied.
+
+| Whole panel | Median wall ms | CUDA event ms | Speed over CPU |
+|---|---:|---:|---:|
+| Fable vector CPU | 23.335 | — | 1.00× |
+| Dense CUDA answers | 2.359 | 0.340 | 9.89× |
+| CUDA line minima | 0.851 | 0.371 | 27.43× |
+
+The 14 smaller requests give 6.92–7.78× individually for compact output,
+7.40× by sums of medians. These repeated timings describe a fixed input
+panel. The kernel sees an existing array of poses. Transfer is included
+and building poses from scene observations is excluded. Aggregate setup
+and warm-up took 485 ms. The first invocation stopped on the CPU package
+at 94 °C before observed allocation. Its replacement took 2.495 s in
+the supervisor with 53 ms of rests, 160 MiB attributed to the worker,
+7,073 MiB minimum free and 47% peak board activity. GPU and CPU peaked at
+46 and 71 °C respectively.
+
+The [verified summary](results/cxik01.json) binds the panel, raw timings,
+numeric outputs and telemetry to digests. Repeat the [registered
+protocol](IK.md) in a fresh evaluation directory. For the original logs
+use `taskset -c 28 nice -n 15 python -m cx.cool cx.ik_report`. This
+recomputes the frozen CPU inverse, partitions the saved arrays, verifies
+all 360 output hashes and decisions and checks the two supervisor results.
+Next test early rejection inside ordinary planning with fixed commands,
+full scene construction and the original collision engine.
