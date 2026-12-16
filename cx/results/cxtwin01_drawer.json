@@ -1,0 +1,60 @@
+{
+  "additional_task_rows": 0,
+  "batch": "cxtwin01",
+  "begin_utc": "2026-12-16T23:27:47.606438+00:00",
+  "cpu_s": 12.834855796,
+  "elapsed_s": 131.26970171928406,
+  "eligible": true,
+  "files": {
+    "TWIN.md": "e3d39c8b921cc869154fa9b6457d33e07383a2c550c576d704ec4eb7601a5f9c",
+    "co_run.py": "80e28d610c3ff195d191c4af545f5a2349e71b5a9a914bde3feaef84012cee14",
+    "cool.py": "19a94be3eac4952fb11b753dd5e73cc1cce6b64d6ff96d12183909d269c21a52",
+    "pace_work.py": "23d678ce4c009477b081fa4c70259c6311d7aea4504ca9f0050974b43d17e2e4",
+    "twin.py": "827e8633555c84cf5962ca40599a10ccb221ae15adfcffb6b3e3196c46a56a42",
+    "twin.sh": "79db87faf72a7aaec494474e18b733977bf4424deade941f5f48f3de7890aea8"
+  },
+  "first": 218,
+  "folder": "drawer-8491dda28b0b4a4585f823cb3b784139",
+  "hashes": {
+    "result.json": "7a2b2740fa354e6561ab9c65efebeaa0281f873322b5c32f2b40a76bf9081274",
+    "samples.csv": "8bbf14905f75add1175dd4b2063a788f4f68e1b06b22496f827a50ec36ede945",
+    "thermal.csv": "72d329a2f06d7280979d0edf18d65014e8dd443590cbd1bac5ce6ea0b2525348"
+  },
+  "historical_cpu_s": 13.301900499999999,
+  "historical_wall_s": 117.71830320201116,
+  "max_gap_ms": 71.89400000000035,
+  "name": "drawer",
+  "native": {
+    "change_pp": 0.16683209996733694,
+    "clock": "elapsed",
+    "max_offset_deviation_ms": 31.999826431274414,
+    "overlap": {
+      "peak_logged_C": 79.0,
+      "transitions": 450,
+      "unsuspended_pct": 10.353493473356293
+    },
+    "prior": {
+      "peak_logged_C": 81.0,
+      "transitions": 442,
+      "unsuspended_pct": 10.186661373388956
+    }
+  },
+  "p95_C": 60.0,
+  "peak_guard_C": 61.0,
+  "peak_package_C": 79.0,
+  "peak_worker_C": 61.0,
+  "samples": 2536,
+  "unsuspended_pct": 10.218374708190227,
+  "values": {
+    "control_sha256": "6bac0f7f6a16e39ea2d52752216df11e5132c593186b682e04419380308cd5af",
+    "credit": 1,
+    "duration": 18.03,
+    "frames": 361,
+    "plan_s": 1.683,
+    "result_sha256": "839c50dd9babb85a0934b5e543c84dd96568e758e6cba04bf6edf9a2abf78098",
+    "tape_sha256": "b0793b435507df2af6e01a58eec2f9dd0f5ce20656b14a5d286e8f9a167e798e"
+  },
+  "wall_ratio": 1.0753296493727373,
+  "wall_s": 126.58598170697223,
+  "work_cpu_pct": 10.139239450471527
+}

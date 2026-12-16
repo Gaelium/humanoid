@@ -462,3 +462,11 @@ permits a **coupled timing trial** at 1:1 only under the companion
 guard. Original exclusive-device limits are unchanged. Preserve
 the 23:05 and 23:11 UTC overlap intervals in the timing audit,
 and preserve the earlier 22:57 package excursion in cxpace04.
+
+[Serial feedback](cx/COUPLED_TIMING.md) and the [second CPU
+pilot](cx/TWIN_RESULTS.md) passed. Follow [cxdual02](cx/GARMENT_LOAD.md)
+for the frozen garment panel only while the original CPU 28 lease
+is present. No promotion to CPU 1:1 or unguarded GPU operation.
+Use local logs and the linked readbacks to reproduce timings.
+The wall fallback applies only to the new GPU workload. The
+original CPU and the frozen cxpace04 replay remain unchanged.

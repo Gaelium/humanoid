@@ -1,0 +1,86 @@
+{
+  "additional_task_rows": 0,
+  "allocated_s": 237.4100000858307,
+  "batch": "cxdual01",
+  "begin_utc": "2026-12-16T23:20:31.830000+00:00",
+  "case": "deep8",
+  "elapsed_s": 239.69055128097534,
+  "eligible": true,
+  "files": {
+    "co_run.py": "80e28d610c3ff195d191c4af545f5a2349e71b5a9a914bde3feaef84012cee14",
+    "co_run.sh": "27767b8d905a131a9c71feb033df20adc1c4de49c8f66c8eddb1d1dac41805e1",
+    "cool.py": "19a94be3eac4952fb11b753dd5e73cc1cce6b64d6ff96d12183909d269c21a52",
+    "coupled_load.py": "2fe744198dff7da1ea5bbecb3eee8fc4b689c6fcc3319dbfb59301c644fdb7fa",
+    "device.py": "b63c82dac00dae6b5fdda811667e2c0f109cefb66c9eb9b589163f53bc2b2350"
+  },
+  "first": 211,
+  "folder": "shell-4b4a3d5fc7824e43946da6e895cfc53c",
+  "fresh": {
+    "allocated_s": 64.82932567596436,
+    "exchanges_s": 3.085023561117117,
+    "mean_GPU_pct": 14.953574094593915,
+    "mean_W": 12.259730517012944,
+    "mean_bandwidth_pct": 1.1143926772408472,
+    "min_free_MiB": 7313.0,
+    "p95_C": 60.0,
+    "peak_GPU_C": 45.0,
+    "peak_core_C": 48.0,
+    "peak_package_C": 80.0,
+    "process_pct": 1.0746183873565676,
+    "samples": 1218,
+    "steps_s": 185.101413667027,
+    "unsuspended_s": 6.803327322006226,
+    "wall_s": 64.82932567596436
+  },
+  "gross_exchanges_s": 0.8344091952358672,
+  "guard_sha256": "afb4e4cbf09433e30199d00f1a4294e166a9f7c27311d94f42e4282b0f8b77a6",
+  "log_sha256": "dd17aad3aa1408203c3d811d120c08c66335be490e996b33b9640c0da19daff3",
+  "mean_GPU_pct": 17.19852056035776,
+  "mean_W": 9.497642283543557,
+  "mean_bandwidth_pct": 4.068071921824856,
+  "min_free_MiB": 7313.0,
+  "native": {
+    "change_pp": -0.21946568857985405,
+    "clock": "elapsed",
+    "max_offset_deviation_ms": 46.99993133544922,
+    "overlap": {
+      "peak_logged_C": 81.0,
+      "transitions": 781,
+      "unsuspended_pct": 9.932282731194947
+    },
+    "prior": {
+      "peak_logged_C": 79.0,
+      "transitions": 799,
+      "unsuspended_pct": 10.151748419774801
+    }
+  },
+  "observed_process_pct": 6.9146315820232696,
+  "p95_C": 60.0,
+  "peak_GPU_C": 45.0,
+  "peak_core_C": 61.0,
+  "peak_package_C": 80.0,
+  "peak_worker_MiB": 166.0,
+  "pre_run_s": 29.22013545036316,
+  "ratio": 7.0,
+  "result_sha256": "661a1a8dd8c834ef21cfed835005cf719a8f701fc4dc1f76efa7968cfa78015e",
+  "samples": 4488,
+  "setup_and_replay_s": 137.70069193840027,
+  "source": {
+    "COUPLED_LOAD.md": "a5dcdf3603805efbbc1b9d008d962bcb161ceb1cff7542a6ef82a43174d9e6a4",
+    "coupled_load.sh": "028c26176870ef1083983af825f3d447372a5c15e2be277dbc2d7ed2f8764b19",
+    "cuda_wait.py": "a0dffd3920226d706126d11d9d5b5ea7705da5968887064117d4e8f0d30f8cee",
+    "feed.py": "a4f6b9b642a5b7803f9ce7a5fc1a5e810e1e4c7a2706b94add7ac9a2d1260695",
+    "pace_work.py": "23d678ce4c009477b081fa4c70259c6311d7aea4504ca9f0050974b43d17e2e4"
+  },
+  "tail_s": 7.922847032546997,
+  "task": "shell",
+  "unsuspended_s": 24.27800178527832,
+  "values": {
+    "control_sha256": "4249267b3a5119b9382d9a8ed61326f2e22f6456f521930fc2624de187c67b48",
+    "exchanges": 200,
+    "restored": 9482,
+    "result_sha256": "7fd24d999056d24e8cd09a19a80f35bf23029fa6d4d352bcd1ab381ea0c93e4b",
+    "shell_steps": 12000
+  },
+  "wall_s": 239.67300009727478
+}

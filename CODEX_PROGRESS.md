@@ -963,3 +963,25 @@ component studies.
   tests and two identical readbacks passed. This is independent
   scheduling work. No Fable integration or new household credit.
   Reproduce as linked, then test with real feedback every exchange.
+
+- 16 December 2026 following `37605ac34d2fc824a1cb59a6251935779ad9452a`.
+  [Matched serial feedback](cx/COUPLED_TIMING.md) retained
+  original Codex native and Warp simulation. The 1:7 wall
+  control suspended even blocked CUDA waits. A 1:1 wall trial
+  under the same measured CPU limit improved 3.09 to 20.54
+  fresh exchanges/s and 239.69 to 161.27 s overall. Exact
+  reactions, monitoring and terminal chain. Native duty −0.14
+  points during treatment. No change to Fable or task scores.
+  Commands linked above. Run longer garments next and check
+  the cost of checkpoint replay and short-window power bias.
+
+- 16 December 2026, same series as the preceding entry.
+  [Second CPU](cx/TWIN_RESULTS.md) repeated the original Fable
+  drawer under an independent Codex guard during native production.
+  All 361 frames matched. 126.59 vs 117.72 s historical (+7.5%).
+  Native duty +0.17 points. No new counter or thermal stop.
+  Use for CPU readbacks, retain the recorded timings and do not
+  treat the control as a new completed chore. Next evaluate
+  [cxdual02](cx/GARMENT_LOAD.md). This freezes the new GPU
+  scheduling rule before fresh garments. 26 tests passed across
+  the companion guards and measurements.
