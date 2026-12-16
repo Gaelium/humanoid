@@ -831,3 +831,14 @@ component studies.
   prediction's next five opportunities before attributing any
   change in overall throughput. Reproduce with the guarded
   `cx.native_repeat report` and `cx.heat_change report` readers.
+
+- 16 December 2026, following `9a7fa987dd2a0f928e06344217239df329348077`.
+  Finished [cxpace02](cx/PACE_RESULTS.md). All 16 Fable B delayed
+  replays matched. Further throughput gains of 32.3% then 16.7%
+  qualified 1:2 on cxrooms02. The last comparison failed on two
+  hot samples during the control. Preserve 1:5 on R8. The first
+  two post-change forecasts stayed below 76 °C despite spikes
+  elsewhere. Reproduce with `cx.native_repeat report` and
+  `cx.heat_change report`. Added [sustained throughput](cx/SUSTAINED.md)
+  accounting. 62 focused tests passed. Verify long-run fallback
+  and process attribution independently.

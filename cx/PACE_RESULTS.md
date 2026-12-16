@@ -106,10 +106,42 @@ have idle intervals from 15.023 to 15.199 s. Timed work fell from
 257.39 to 203.28 s, 1.266× throughput. Complete supervised times
 fell from 297.01 to 241.63 s, 1.229×. Drawer speedup was 1.296×,
 cup 1.242×. Each gained 1 °C in package p95 relative to its idle
-median. All complete job peaks were ≤82 °C and worker peaks
-≤61 °C, with no throttle increments.
+median. All complete package peaks were ≤82 °C. During the timed
+work the worker peaks were ≤61 °C on the two 1:5 runs and
+≤63 °C on the two controls. No throttle increments.
 
 The [operator's environmental change](THERMAL_CHANGE.md) and
 the idle control correction are both relevant. Compare ratios
 inside this repetition. The earlier series remains a failed gate
 and cannot establish the contribution of Firefox by itself.
+
+## Complete native replication · 16 December 2026
+
+**Use 1:2 on the cxrooms02 extension only.** All sixteen delayed
+actions matched their frozen Fable outcomes. No counter increases
+or complete-exposure vetoes. Measured idle times 15.007–15.230 s.
+The [ledger](results/cxpace02_native.json) includes every launch and
+the rejected step. The worker peak above has been clarified to
+include the first 1:7 cup control at 63 °C.
+
+| Step | Timed s | Pair speedup | Drawer | Cup | Supervised s | Package maximum °C |
+|---|---:|---:|---:|---:|---:|---:|
+| 1:7 → 1:5 | 257.39 → 203.28 | 1.266× | 1.296× | 1.242× | 297.01 → 241.63 | 82 |
+| 1:5 → 1:3 | 188.65 → 142.65 | 1.323× | 1.364× | 1.289× | 226.78 → 178.19 | 81 |
+| 1:3 → 1:2 | 130.90 → 112.16 | 1.167× | 1.261× | 1.085× | 166.53 → 146.67 | 80 |
+| 1:2 → 1:1, failed | 228.73 → 92.09 | 2.484× | 4.090× | 1.161× | 263.74 → 125.65 | 87 |
+
+The last drawer control incurred two 60 s holds. Its CPU time
+was 13.33 s vs 13.15 s on 1:1, despite taking 170.12 s vs 41.59 s
+in elapsed time. The package hit 87 °C 0.152 s into a rest, then
+85 °C in a runnable interval. Worker readings were 59 and 47 °C
+with 3.00 and 2.26 other logical CPUs busy respectively. Both
+observations fail the thermal test. Candidate worker peaks were
+63 and 68 °C. Do not infer a fourfold speedup or waive a gate
+because the slower control was affected. No retries.
+
+Recompute from closed logs with `cx.native_repeat report`. Run
+`cx.native_repeat public` through the same launcher as the trials,
+with 2.2 GB reserved. A warm interval can restore 1:7 automatically.
+Check [sustained output](SUSTAINED.md) before describing productive
+speed. These repeated actions do not add to household task scores.

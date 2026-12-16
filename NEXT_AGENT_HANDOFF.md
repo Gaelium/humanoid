@@ -377,3 +377,12 @@ passed after that change. Never attribute the difference solely
 to pacing or the browser. The [forecast test](cx/THERMAL_CHANGE.md)
 uses the original times through 18:51 UTC, with a complete
 off-window comparison through 19:00 UTC.
+
+The [final native ladder](cx/PACE_RESULTS.md) approved **1:2**
+for the public room extension. Recheck the immutable report via
+`cx.native_repeat report` before `cx.native_repeat public`. Do not
+repeat a failed rung. The 1:1 comparison failed on control heat.
+Keep 1:5 for the approved R8 workloads, 1:7 for the new garments.
+`cx.sustained report deep8` or `cx.sustained report cxrooms02`
+under the storage guard reads closed evidence. Check completed
+work, fallbacks and pauses before comparing elapsed throughput.

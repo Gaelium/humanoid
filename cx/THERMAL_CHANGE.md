@@ -75,3 +75,16 @@ Use the guarded CPU launcher `cx.heat_change report FOCUS_BASENAME N`
 where the original local direct trace must match its public hash.
 N counts post-change windows through the current readout,
 including any with missing data. Keep all private input logs local.
+
+## Second readout
+
+The [first prospective window](results/cxthermal16_two.json)
+centered on 16:51:57.122 UTC was below 76 °C, during a full
+requested rest. Both side windows stayed below 85 °C. An
+87 °C event at 16:51:45.711 was **11.411 s early** and stays
+outside this forecast. The next 85 °C reading was at 16:52:59.849,
+beyond this interim cutoff. Both affected the failed final
+[native comparison](PACE_RESULTS.md). Before the cutoff there
+were three outside-window episodes in 2,419.92 s of covered
+post-change time. Wait for the full exposure before comparing
+rates.

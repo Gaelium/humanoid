@@ -966,3 +966,10 @@ device evidence for easing the 1:7 pacing restriction. The
 during a long requested rest. No change in process priority,
 system configuration, shutdown limits or counter coverage.
 `--light` still selects the 1:7 schedule.
+
+The [complete native replication](PACE_RESULTS.md) qualifies
+1:2 only for the guarded cxrooms02 extension. The GPU ladder
+independently qualified 1:5 for R8 continuations. Track each
+[long workload](SUSTAINED.md) with the production minutes and
+thermal log already emitted. The observer does not change
+the limits. A host change is under [separate review](THERMAL_CHANGE.md).
