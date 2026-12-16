@@ -10,6 +10,43 @@ from cx import cool, quiet
 
 
 class Load(TestCase):
+    def test_bounded_additional_rest_around_predicted_peaks(self):
+        with TemporaryDirectory() as folder:
+            root = Path(folder).resolve()
+            self.assertIsNone(quiet.anchor_for(root))
+            (root/"heat").mkdir()
+            p = root/"heat"/"period.utc"
+            for bad in ("nan","0","broken","inf"):
+                p.write_text(bad)
+                self.assertRaises(ValueError,quiet.anchor_for,root)
+            p.write_text("1797432715.762")
+            origin = quiet.anchor_for(root)
+        for cycle in (1,2,17,48):
+            t = origin+cycle*quiet.PERIOD_S
+            for dt in (-7.99,0.,5.99):
+                self.assertTrue(quiet.pulse_rest(t+dt,origin))
+            for dt in (-8.1,6.1,12.):
+                self.assertFalse(quiet.pulse_rest(t+dt,origin))
+        for past in (-1,0,49):
+            self.assertFalse(quiet.pulse_rest(origin+past*quiet.PERIOD_S,origin))
+        self.assertFalse(quiet.pulse_rest(t,None))
+
+    def test_extra_window_keeps_sampling_and_ordinary_hold_survives_it(self):
+        path = Mock()
+        path.read_bytes.return_value = b"cpu 0\ncpu0 1 0 0 0 0 0 0\n"
+        reader = quiet.Reader(path,anchor=100.)
+        with patch.object(quiet.time,"time",return_value=100.+quiet.PERIOD_S) as wall:
+            for k in range(16):
+                self.assertTrue(reader.hold(k*.25))
+            self.assertTrue(reader.hold(3.8))
+            self.assertEqual(path.read_bytes.call_count,16)
+            path.read_bytes.return_value = b"cpu 0\ncpu0 1 25 0 0 0 0 0\n"
+            self.assertTrue(reader.hold(4.))
+            wall.return_value += 7.
+            self.assertTrue(reader.hold(4.05))
+            self.assertTrue(reader.hold(4.25))
+            self.assertEqual(reader.load.hits,1)
+
     def test_native_cli_continues_same_load_reader_after_launch(self):
         with TemporaryDirectory() as folder, \
                 patch.object(cool.thermal,"ROOT",Path(folder).resolve()), \

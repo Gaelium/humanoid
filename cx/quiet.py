@@ -1,12 +1,37 @@
 """Additional project rest during host activity. No process control or host changes."""
+import math
 import os
 from pathlib import Path
+import time
 
 from .heat_probe import components
 
 HZ = os.sysconf("SC_CLK_TCK")
 INTERVAL = .20
 REST = 3.
+PERIOD_S = 1800.34
+
+
+def pulse_rest(now, anchor):
+    """One extra idle interval per observed cycle for at most one day."""
+    if anchor is None:
+        return False
+    offset = now-anchor
+    cycle = round(offset/PERIOD_S)
+    return 1<=cycle<=48 and -8.<=offset-cycle*PERIOD_S<=6.
+
+
+def anchor_for(folder):
+    marker = folder/"heat"/"period.utc"
+    if marker.resolve()!=marker:
+        raise ValueError("Unexpected redirected pulse marker")
+    try:
+        stamp = float(marker.read_text().strip())
+    except FileNotFoundError:
+        return None
+    if not math.isfinite(stamp) or stamp<=0:
+        raise ValueError("Invalid observed Unix time")
+    return stamp
 
 
 class Load:
@@ -33,14 +58,16 @@ class Load:
 
 class Reader:
     """Poll at most five times per second. Do not depend on process names or affinity."""
-    def __init__(self,path=Path("/proc/stat")):
+    def __init__(self,path=Path("/proc/stat"),*,anchor=None):
         self.path = path
+        self.anchor = anchor
         self.load = Load()
         self.last = None
 
     def hold(self,now):
+        extra = pulse_rest(time.time(),self.anchor)
         if self.last is not None and now-self.last<INTERVAL:
-            return now<self.load.until
+            return extra or now<self.load.until
         data = components(self.path.read_bytes())
         if not data:
             raise ValueError("Missing CPU accounting")
@@ -54,4 +81,4 @@ class Reader:
                        for k,row in data.items()}
             self.load.sample(now,dt,changes)
         self.last,self.previous = now,data
-        return now<self.load.until
+        return extra or now<self.load.until

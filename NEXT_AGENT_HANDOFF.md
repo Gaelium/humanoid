@@ -334,3 +334,9 @@ From the [native runtime correction](cx/GPU.md#native-runtime-correction--16-dec
 onward the native launcher observes load at both startup and
 runtime. Use `--light` throughout. cxfast01 must retain all
 historical and matched elapsed gates even with longer pauses.
+
+The [fourth temperature pulse](cx/THERMAL_PERIOD.md#fourth-pulse-result)
+was observed without a simulation. Keep both light guards active.
+The local marker only adds rests during the next 48 cycles.
+Its prediction can miss a pulse. Check the thermal log and
+every throttle stop independently.

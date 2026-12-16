@@ -953,3 +953,9 @@ Peak during the fixed suite was 73 °C, elapsed 6.10 s with
 light guard and `unittest tests.test_cx_quiet tests.test_cx_fast_rooms tests.test_cx_cool tests.test_cx_thermal tests.test_cx_heat_period`.
 The [planner timing amendment](FAST_ROOMS.md#thermal-amendment-before-launch--16-december-2026)
 preserves all clock gates.
+
+[The idle prediction succeeded](THERMAL_PERIOD.md#fourth-pulse-result).
+The observed package peak was 89 °C on an otherwise quiet
+project. A temporary, additive [rest window](THERMAL_PERIOD.md#temporary-additional-rest)
+now covers both light guards. Join guard logs to observations
+before inferring what a worker was doing during any peak.

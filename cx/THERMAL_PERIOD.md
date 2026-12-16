@@ -52,3 +52,45 @@ This does not require a temperature crossing. The distinct
 heat hypothesis requires a coincident high reading.
 A missed reading or an exited thread is possible. Neither
 test proves sole causation or authorizes host changes.
+
+## Fourth pulse result
+
+Both registered checks passed in the [public aggregate](results/cxthermal14_period.json).
+The separate 90.193 s trace included 367 readings at a cost of
+0.518% of a single logical CPU, with no simulation running.
+No throttle counter increased. The package reached **89 °C**
+49.2 ms before the prediction. All outside readings were ≤63 °C
+with median 49 °C. This timing error is below the sample interval.
+No claim of accuracy at the millisecond scale is justified.
+
+The Firefox parent process accumulated 30 ticks (300 ms)
+in the central one-second bin, above a maximum of 23 and median
+of two for the 90 other bins including the partial endpoints.
+Logical CPU 10 on physical core 20 led total activity with 35
+ticks, followed by CPUs 6 and 2 with 10 and eight. This is the
+busiest lane across processes. **Only 44.6 ms** was accounted
+for by scheduling deltas from the 96 threads open throughout.
+None of the five leading persistent threads was last observed
+on CPU 10 in that bin. Whole-process work and the lane total
+overlap in time, but attributing all of that lane's activity
+to Firefox would be unjustified. A new or short-lived thread
+is a testable explanation.
+
+The [summary](heat_focus_report.py) checks the input timing,
+cost and counters and exports only coarse identities and hashes.
+Keep both private inputs local. Run `cx.heat_focus_report`
+with the census and focus basenames, in that order.
+
+### Temporary additional rest
+
+On this host the lightweight supervisors read the observed
+reference time `1797432715.762` from the optional local file
+`.local/cxjobs/heat/period.utc`. For the next 48 cycles at
+1,800.34 s they also hold project workers from eight seconds
+before to six seconds after each predicted peak. At most
+14 s per cycle plus polling latency, before overlap with
+other rests. This only acts inside a running project guard.
+The phase is a short-term estimate. It has no authority over
+the temperature, throttle, load, memory or maintenance checks.
+The original sensor polling continues throughout. No host
+settings or other applications are touched.

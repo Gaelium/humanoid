@@ -292,7 +292,7 @@ def main():
     signal.signal(signal.SIGHUP, interrupt)
     with (folder/"cpu.lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        load = quiet.Reader() if args.light else None
+        load = quiet.Reader(anchor=quiet.anchor_for(folder)) if args.light else None
         initial = wait_for_start(paths, folder/"pause",load=load)
         if args.paced or args.light:
             Maintenance.preflight()

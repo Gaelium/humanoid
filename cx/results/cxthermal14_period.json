@@ -1,0 +1,140 @@
+{
+  "census": {
+    "median": 7,
+    "observer_cpu_pct": 0.598,
+    "other_max": 17,
+    "peak_C": 84.0,
+    "samples": 896,
+    "seconds": 180.143,
+    "sweeps": 45,
+    "ticks": 38
+  },
+  "census_sha256": "56f131eb14920fe5e12334d03965f13dd500436872214f6a1a6ce6c6f07ca62c",
+  "focus": {
+    "busiest": [
+      {
+        "core": 20,
+        "cpu": 10,
+        "ticks": 35
+      },
+      {
+        "core": 12,
+        "cpu": 6,
+        "ticks": 10
+      },
+      {
+        "core": 4,
+        "cpu": 2,
+        "ticks": 8
+      },
+      {
+        "core": 33,
+        "cpu": 17,
+        "ticks": 8
+      },
+      {
+        "core": 16,
+        "cpu": 8,
+        "ticks": 7
+      }
+    ],
+    "equal_or_hotter": 0,
+    "group_ticks": 30,
+    "high": true,
+    "hz": 100,
+    "leading_threads": [
+      {
+        "last_cores": [
+          28,
+          32,
+          33,
+          34
+        ],
+        "last_lanes": [
+          14,
+          16,
+          17,
+          18
+        ],
+        "leader": false,
+        "migrated": true,
+        "ms": 9.63
+      },
+      {
+        "last_cores": [
+          4,
+          39,
+          16,
+          28
+        ],
+        "last_lanes": [
+          2,
+          23,
+          8,
+          14
+        ],
+        "leader": true,
+        "migrated": true,
+        "ms": 9.039
+      },
+      {
+        "last_cores": [
+          24,
+          24,
+          28,
+          32
+        ],
+        "last_lanes": [
+          12,
+          12,
+          14,
+          16
+        ],
+        "leader": false,
+        "migrated": true,
+        "ms": 7.286
+      },
+      {
+        "last_cores": [
+          24
+        ],
+        "last_lanes": [
+          12
+        ],
+        "leader": false,
+        "migrated": true,
+        "ms": 7.195
+      },
+      {
+        "last_cores": [
+          38,
+          38
+        ],
+        "last_lanes": [
+          22,
+          22
+        ],
+        "leader": false,
+        "migrated": true,
+        "ms": 6.171
+      }
+    ],
+    "median_outside_C": 49.0,
+    "observer_cpu_pct": 0.518,
+    "other_bin_max_ticks": 23,
+    "other_bin_median_ticks": 2.0,
+    "other_bins": 90,
+    "peak_inside_C": 89.0,
+    "peak_offset_s": -0.0492,
+    "peak_outside_C": 63.0,
+    "periodic": true,
+    "rise_C": 40.0,
+    "samples": 367,
+    "seconds": 90.193,
+    "target": "2026-12-16T14:51:55.762+00:00",
+    "threads_after": 96,
+    "threads_before": 96,
+    "total_tracked_ms": 44.6
+  },
+  "focus_sha256": "10c5e9470edf955ce0d2254fe166c548d158b137cae9a4962d664fea52692178"
+}

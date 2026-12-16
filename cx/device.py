@@ -290,7 +290,7 @@ def main():
         dev = nv.nvmlDeviceGetHandleByIndex(0)
         sensors = thermal.sensors()
         lanes = core_watch.Lanes(guard_cpu, worker_cpu)
-        load = cool.quiet.Reader() if args.light else None
+        load = cool.quiet.Reader(anchor=cool.quiet.anchor_for(folder)) if args.light else None
         cool.wait_for_start(sensors, marker,load=load)
         if args.paced or args.light:
             cool.Maintenance.preflight()
