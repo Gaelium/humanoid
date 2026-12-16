@@ -10,6 +10,8 @@ def select(args):
         return "cpu",args
     if len(args)==1:
         for name in NAMES:
+            if args[0]==f"cloth-view-{name}-full":
+                return "view",[name]
             for stage in ("grip","full"):
                 for tail in (("", "-resume") if stage=="grip" else ("-resume",)):
                     if args[0]==f"cloth-garment-{name}-{stage}{tail}":
@@ -29,7 +31,8 @@ def main():
         job = sys.argv[1]
         if job in device.TASKS:
             raise ValueError("Unexpected collision in registered studies")
-        device.TASKS[job] = ("cxcloth.transfer",*command)
+        module = "cxcloth.transfer_view" if mode=="view" else "cxcloth.transfer"
+        device.TASKS[job] = (module,*command)
         sys.argv.append("--light")
         device.main()
 

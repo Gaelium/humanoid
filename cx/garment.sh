@@ -14,9 +14,9 @@ case "$1" in
         export CUDA_VISIBLE_DEVICES=""
         taskset -c 22 python -m robot.storage --gb .6 taskset -c 28 nice -n 15 "$GPU_PYTHON" -B -s -m cx.garment_guard "$@"
         ;;
-    cloth-garment-*)
+    cloth-garment-*|cloth-view-*)
         test "$#" = 1
-        [[ "$1" =~ ^cloth-garment-(short|long)[01]-(grip(-resume)?|full-resume)$ ]]
+        [[ "$1" =~ ^cloth-(garment-(short|long)[01]-(grip(-resume)?|full-resume)|view-(short|long)[01]-full)$ ]]
         nvidia-smi --query-gpu=name,temperature.gpu,memory.free,utilization.gpu --format=csv
         nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv
         log=.local/cx01/jobs/gpu-$1-$(date -u +%Y%m%dT%H%M%S)-$$.log

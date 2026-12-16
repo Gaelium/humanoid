@@ -421,3 +421,9 @@ both registered failures. Peaks and original task failures remain.
 Reject lift-only reversal. Preserve A and S controls. The scored
 geometry is unavailable to the sender. Never infer permission
 to continue from the result.
+
+The [garment panel](cxcloth/results15.md) includes the public
+reader and guarded full-motion replay for each pattern. Keep
+short0, short1, long1, long0 in that order for each stage.
+Do not render a selected success before verifying the entire
+panel. Use a fixed 1:7 for all four.

@@ -35,3 +35,25 @@ motion names follow the schedule. A stopped prefix requires
 explicit review before appending `-resume`. Do not restart
 a completed stage. The unchanged nominal archive serves only
 as a source link on these changed geometries.
+
+## Independent matched reader and film check
+
+The [panel reader](transfer_table.py) authenticates both motion
+pairs, every stopped and recovered launch, all scored prefixes,
+the final two-way exchange, recorded film length, and the paired
+decision. A new result cannot replace the historical R2 control.
+Reconcile each private set of logs with
+`cxcloth.transfer_table guard records short0 grip` in the native
+environment. Repeat for each registered cell in order. Check
+the public files with `cxcloth.transfer_table guard panel grip`.
+Repeat for full only after all grip audits. Use the existing
+storage reservation and CPU 28 at nice 15.
+
+Once the whole panel is scored,
+`bash cx/garment.sh cloth-view-short0-full` uses the same guarded
+NVIDIA replay with the measured garment geometry, width, length
+and mass in the title. Change the cell name for other motions.
+Keep the image and video files local. Verify each basename under
+the light CPU guard with the modern environment and `cx.film_audit`.
+The independent decoder requires 449 complete frames matching
+the earlier scored trace. Rendering adds no task credit.

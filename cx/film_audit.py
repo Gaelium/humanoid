@@ -27,18 +27,38 @@ def check_trace(lines, frames, fps):
             raise ValueError("Discontinuous trace")
 
 
+def registration(name):
+    if re.fullmatch(r"(nodes|stagger|aim|deep|both)[28]-(grip|full)-[0-9a-f]{32}",name):
+        return "cxcloth09"
+    if re.fullmatch(r"(short|long)[01]-full-[0-9a-f]{32}",name):
+        return "cxcloth15"
+    raise ValueError("Unregistered film")
+
+
 def inspect(path):
     import imageio_ffmpeg as ff
-    if not re.fullmatch(r"(nodes|stagger|aim|deep|both)[28]-(grip|full)-[0-9a-f]{32}", path.name):
-        raise ValueError("Unregistered film")
+    batch = registration(path.name)
     if path.resolve() != path or path.parent != BASE/"views":
         raise ValueError("Unexpected location")
     cell, stage, _ = path.name.split("-")
     verified = json.loads((path/"verified.json").read_bytes())
     meta = json.loads((path/"pile.json").read_bytes())
     capture = verified["checked"]
-    report = BASE/"cxcloth09"/cell/(stage+".json")
+    report = BASE/batch/cell/(stage+".json")
+    if report.resolve()!=report:
+        raise ValueError("Redirected result")
     experiment = json.loads(report.read_bytes())
+    additional = {}
+    if batch=="cxcloth15":
+        from cxcloth.transfer_table import panel
+        scored = panel("full")["rows"][cell]
+        proof = ROOT/"cxcloth/results"/f"cxcloth15_{cell}_full_audit.json"
+        check = json.loads(proof.read_bytes())
+        if (capture["report_sha256"]!=scored["full"]["sha256"] or capture["frames"]!=449
+                or not capture.get("matching_scores")
+                or any(check.get(k)!=v for k,v in capture.items())):
+            raise ValueError("Different garment evidence")
+        additional = dict(batch=batch,pattern=experiment["cell"]["pattern"],outcome=scored["outcome"])
     if (capture["cell"] != cell or capture["stage"] != stage
             or digest(report) != capture["report_sha256"]
             or capture["chain_sha256"] != experiment["progress"]["chain_sha256"]
@@ -65,7 +85,7 @@ def inspect(path):
         count += 1
     if count != meta["frames"]:
         raise ValueError("Truncated film")
-    return dict(**capture, decoded=count, size=list(details["size"]), renderer=meta["renderer"],
+    return dict(**capture, **additional, decoded=count, size=list(details["size"]), renderer=meta["renderer"],
                 sha256=meta["sha256"], trace_sha256=meta["trace_sha256"], variant=verified["variant"])
 
 

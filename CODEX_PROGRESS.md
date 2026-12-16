@@ -886,3 +886,12 @@ component studies.
   intervention. Recheck `cxsense.withdraw_study guard report`
   and `tests.test_cxsense_withdraw_result`. Investigate false
   interventions, reverse-path hazards and observable clearance.
+
+- 16 December 2026, following `37572b30fdd3fd61565ab3089a33d2f348532d03`.
+  [cxcloth15](cxcloth/results15.md) now audits both new shapes,
+  trial order, preserved interruptions and frame chains. Five
+  ledger and registration tests cover every binary outcome
+  pair, substitution and unscored films. No additional pickups
+  yet. Recheck `cxcloth.transfer_table guard panel full` after
+  scoring all four motions. These are independent Codex
+  geometries. Fable's drape discrepancy remains unresolved.
