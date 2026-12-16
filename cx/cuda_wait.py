@@ -3,7 +3,7 @@
 No device resets, clocks, driver or persistent configuration changes.
 Imported only before Warp initializes, inside cx.device supervision.
 """
-from ctypes import CDLL, byref, c_int, c_uint, POINTER
+from ctypes import CDLL, byref, c_int, c_uint, c_void_p, POINTER
 import os
 from pathlib import Path
 import sys
@@ -20,7 +20,7 @@ def target(flags, active, mode):
 
 def require_context(expected, flags, active):
     if active != 1 or (flags & SCHED_MASK) != (expected & SCHED_MASK):
-        raise RuntimeError("CUDA wait policy was not retained")
+        raise RuntimeError(f"CUDA wait policy not retained, expected {expected}, got {flags}, active {active}")
 
 
 def configure(mode):
@@ -50,11 +50,20 @@ def configure(mode):
     expected = target(initial, used, mode)
     if expected != initial:
         call("cuDevicePrimaryCtxSetFlags_v2", [c_int, c_uint], dev, expected)
-    import warp as wp
-    wp.init()
-    gpu = wp.get_device("cuda:0")
-    if not gpu.is_primary or not gpu.is_cuda or not gpu.context:
-        raise RuntimeError("Warp did not create a primary CUDA context")
+    # Warp may temporarily retain and release the context while checking
+    # available memory. Hold our own reference until Warp has acquired its own.
+    handle = c_void_p()
+    call("cuDevicePrimaryCtxRetain", [POINTER(c_void_p), c_int], byref(handle), dev)
+    try:
+        require_context(expected, *query())
+        import warp as wp
+        wp.init()
+        gpu = wp.get_device("cuda:0")
+        if (not gpu.is_primary or not gpu.is_cuda or not gpu.context
+                or gpu.context != handle.value):
+            raise RuntimeError("Warp did not acquire the supervised CUDA context")
+    finally:
+        call("cuDevicePrimaryCtxRelease_v2", [c_int], dev)
     actual, used = query()
     require_context(expected, actual, used)
     record = dict(policy=mode, initial=initial, active=used, actual=actual,

@@ -1,4 +1,4 @@
-"""cxwait01. Fresh processes, same plate graph, different CPU synchronization."""
+"""cxwait02. Fresh processes, same plate graph, different CPU synchronization."""
 from pathlib import Path
 from statistics import median
 from time import perf_counter
@@ -10,7 +10,7 @@ from .cuda_wait import configure
 from .reference import ROOT, git, sha
 
 STAGES = ("auto1", "block1", "block2", "auto2")
-BATCH = "cxwait01"
+BATCH = "cxwait02"
 OUT = ROOT/".local/cxjobs"/BATCH
 REPS = 12
 

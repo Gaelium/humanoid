@@ -1,4 +1,4 @@
-# cxwait01 · Reducing CPU work during device synchronization
+# cxwait01 and cxwait02 · Reducing CPU work during device synchronization
 
 In cxcloth10 the median CUDA contact batch used 46.66 ms process CPU
 in 46.87 ms elapsed. In cxrigid01 it used 37.63 ms CPU in 38.27 ms
@@ -43,3 +43,19 @@ retains the default policy. A positive result only justifies a trial
 in the coupled shell. Compare actual throughput and previously
 archived reactions again in that workload. Report package and GPU
 temperature, free memory and independent telemetry for both methods.
+
+## Registration amendment · 02:55 UTC
+
+The control process in cxwait01 (99f4f4e) passed. The treatment failed
+at the flag check before a single measured trial. Preserve that output
+and both telemetry logs. The installed Warp 1.20.1 implementation
+temporarily acquires the primary context to query device memory before
+holding a lasting reference. Losing the scheduling setting at the final
+temporary release is one possible explanation.
+
+Run **cxwait02** with a fresh output directory, exactly the same command
+order, tolerance and timing gates. Hold one process-local reference
+during initialization of both conditions. Require the recorded flags
+before Warp initialization and the same context handle when it attaches.
+Balance only that one reference, then require the expected active flags
+again. Report every failed verification. No pooling across studies.
