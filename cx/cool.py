@@ -90,7 +90,7 @@ def supervise(proc, sensors, stream):
             thermal.notify(proc, signal.SIGCONT)
             proc.wait(timeout=10.)
         print(f"Elapsed {time.monotonic()-start:.2f} s, suspended {c.total:.2f} s, "
-              f"peak CPU package {c.peak:.1f} C", flush=True)
+              f"peak CPU package {c.peak:.1f} C", flush=True, file=sys.stderr)
     return proc.returncode
 
 
@@ -124,7 +124,7 @@ def main():
         initial = thermal.read(paths)
         if initial > START:
             p.error(f"CPU package at {initial:.1f} C. Wait until at most {START:.0f} C")
-        print(f"CPU {sorted(os.sched_getaffinity(0))}, start {initial:.1f} C, log {log.name}", flush=True)
+        print(f"CPU {sorted(os.sched_getaffinity(0))}, start {initial:.1f} C, log {log.name}", flush=True, file=sys.stderr)
         with log.open("x", newline="") as out:
             proc = subprocess.Popen(cmd, cwd=thermal.ROOT, env=env, start_new_session=True, pass_fds=(lock.fileno(),))
             raise SystemExit(supervise(proc, paths, out))

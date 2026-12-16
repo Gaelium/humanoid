@@ -213,3 +213,13 @@ A 100 s observation without simulations had 984 samples, median 51 °C,
 maximum 71 °C and no added throttling time. The two-clip decode test
 peaked at 71 °C. Preserve cooling delays when reporting wall times.
 The cause of short spikes remains uncertain. No controller gains.
+
+## 2026-12-16 · paired continuous replays
+
+`85771424b3a507ff13c5a3127aa9bf8fce4fd4cc` compares every S/H
+disagreement in the pilot. Review the [film notes](video/edit.md)
+and run `python -m cx.check_films` with the original local recordings.
+All 937 frames decode. The largest reconstruction difference is
+below 0.049 mm. The two cases exchange one credit each and add no
+independent trials. H's displayed plate failure is a 200 Hz score.
+Check the support reactions at the simulation timestep separately.
