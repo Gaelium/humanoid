@@ -1,0 +1,343 @@
+{
+  "episodes": [
+    {
+      "active": {
+        "13": 2,
+        "14": 2,
+        "18": 2,
+        "19": 2,
+        "20": 3,
+        "23": 2,
+        "24": 2,
+        "25": 2,
+        "28": 8
+      },
+      "activity": {
+        "code": [
+          7,
+          1
+        ],
+        "codex": [
+          0,
+          1
+        ],
+        "python": [
+          8,
+          8
+        ]
+      },
+      "end": "run",
+      "n": 1,
+      "offset_s": 85.451,
+      "peak_C": 87,
+      "reference_C": 68,
+      "reference_offset_s": -1.057,
+      "reference_total_ticks": 9,
+      "reference_worker_ticks": 8,
+      "start": "run",
+      "stationary": [
+        [
+          "python",
+          28,
+          44,
+          8
+        ]
+      ],
+      "total_ticks": 31,
+      "worker_ticks": 8
+    },
+    {
+      "active": {
+        "0": 2,
+        "16": 3,
+        "20": 3,
+        "24": 3,
+        "25": 3,
+        "26": 3,
+        "28": 6,
+        "31": 2,
+        "6": 2
+      },
+      "activity": {
+        "code": [
+          11,
+          0
+        ],
+        "codex": [
+          2,
+          1
+        ],
+        "python": [
+          6,
+          6
+        ]
+      },
+      "end": "rest",
+      "n": 1,
+      "offset_s": 97.071,
+      "peak_C": 89,
+      "reference_C": 58,
+      "reference_offset_s": 1.055,
+      "reference_total_ticks": 10,
+      "reference_worker_ticks": 6,
+      "start": "run",
+      "stationary": [
+        [
+          "python",
+          28,
+          44,
+          6
+        ]
+      ],
+      "total_ticks": 35,
+      "worker_ticks": 6
+    },
+    {
+      "active": {
+        "22": 8,
+        "27": 2,
+        "28": 8,
+        "6": 2,
+        "8": 2
+      },
+      "activity": {
+        "Xorg": [
+          0,
+          1
+        ],
+        "code": [
+          2,
+          4
+        ],
+        "python": [
+          8,
+          7
+        ]
+      },
+      "end": "run",
+      "measured_core_C": {
+        "12": 88,
+        "44": 71
+      },
+      "n": 1,
+      "offset_s": 118.353,
+      "peak_C": 87,
+      "reference_C": 70,
+      "reference_offset_s": -1.358,
+      "reference_total_ticks": 11,
+      "reference_worker_ticks": 8,
+      "sensor_offset_ms": 0.0,
+      "start": "run",
+      "stationary": [
+        [
+          "code",
+          12,
+          24,
+          2
+        ],
+        [
+          "python",
+          28,
+          44,
+          8
+        ]
+      ],
+      "total_ticks": 24,
+      "worker_ticks": 8
+    },
+    {
+      "active": {
+        "1": 2,
+        "13": 3,
+        "17": 2,
+        "19": 3,
+        "2": 3,
+        "26": 3,
+        "27": 3,
+        "28": 5,
+        "6": 3
+      },
+      "activity": {
+        "code": [
+          9,
+          1
+        ],
+        "codex": [
+          2,
+          1
+        ],
+        "python": [
+          5,
+          4
+        ]
+      },
+      "end": "run",
+      "n": 1,
+      "offset_s": 120.316,
+      "peak_C": 85,
+      "reference_C": 70,
+      "reference_offset_s": -4.98,
+      "reference_total_ticks": 6,
+      "reference_worker_ticks": 5,
+      "start": "rest",
+      "stationary": [
+        [
+          "python",
+          28,
+          44,
+          5
+        ]
+      ],
+      "total_ticks": 31,
+      "worker_ticks": 5
+    },
+    {
+      "active": {
+        "11": 4,
+        "12": 2,
+        "13": 2,
+        "15": 4,
+        "24": 3,
+        "25": 4,
+        "28": 7,
+        "3": 4,
+        "31": 2,
+        "4": 2,
+        "7": 3,
+        "9": 3
+      },
+      "activity": {
+        "code": [
+          18,
+          2
+        ],
+        "codex": [
+          1,
+          1
+        ],
+        "pulseaudio": [
+          0,
+          1
+        ],
+        "python": [
+          7,
+          8
+        ]
+      },
+      "end": "rest",
+      "n": 1,
+      "offset_s": 154.964,
+      "peak_C": 91,
+      "reference_C": 68,
+      "reference_offset_s": -1.057,
+      "reference_total_ticks": 9,
+      "reference_worker_ticks": 7,
+      "start": "run",
+      "stationary": [
+        [
+          "python",
+          28,
+          44,
+          7
+        ]
+      ],
+      "total_ticks": 46,
+      "worker_ticks": 7
+    }
+  ],
+  "excess": {
+    "Xorg": {
+      "higher": 0,
+      "lower": 1,
+      "median_ticks": -1,
+      "n": 1
+    },
+    "code": {
+      "higher": 4,
+      "lower": 1,
+      "median_ticks": 8,
+      "n": 5
+    },
+    "codex": {
+      "higher": 2,
+      "lower": 1,
+      "median_ticks": 0.5,
+      "n": 4
+    },
+    "pulseaudio": {
+      "higher": 0,
+      "lower": 1,
+      "median_ticks": -1,
+      "n": 1
+    },
+    "python": {
+      "higher": 2,
+      "lower": 1,
+      "median_ticks": 0,
+      "n": 5
+    }
+  },
+  "guard_sha256": "ec63cdaae5c51d1e2bab348b7b5bff5fd173ff770d4956e916715cd4606ee8e7",
+  "matched": 5,
+  "source": "watched threads",
+  "summary": {
+    "bursts": 5,
+    "complete": true,
+    "core_peak": {
+      "12": 88,
+      "20": 72,
+      "44": 77,
+      "45": 75,
+      "46": 77,
+      "47": 77
+    },
+    "counts": {
+      "base": {
+        "code": 4,
+        "mixed": 1119,
+        "python": 1147,
+        "unassigned": 92
+      },
+      "base_state": {
+        "rest": 995,
+        "run": 1367
+      },
+      "hot": {
+        "mixed": 1,
+        "python": 4
+      },
+      "hot_cpu": {
+        "28": 4,
+        "None": 1
+      },
+      "hot_state": {
+        "rest": 2,
+        "run": 3
+      },
+      "warm": {
+        "mixed": 3,
+        "python": 14,
+        "unassigned": 1
+      },
+      "warm_state": {
+        "rest": 7,
+        "run": 11
+      }
+    },
+    "critical": [],
+    "last_interval_s": 0.075,
+    "n": 2385,
+    "observer_cpu_pct": 1.085,
+    "peak": 91,
+    "peaks": {
+      "mixed": 1,
+      "python": 4
+    },
+    "seconds": 179.95,
+    "throttle_changes": {}
+  },
+  "ticks_per_s": 100,
+  "trace_sha256": "bc8583544d2ff7a2ab101c7c9cd54d7042d592b1cbfc59f0c92503eeceb405ea",
+  "worker": 28,
+  "worker_core": 44
+}

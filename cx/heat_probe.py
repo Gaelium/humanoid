@@ -74,6 +74,50 @@ def counters(mapping):
     return result
 
 
+class ProcessTicks:
+    """Whole thread-group deltas for a small number of already discovered processes."""
+
+    def __init__(self):
+        self.watch = {}
+
+    def close(self):
+        for handle, _ in self.watch.values():
+            handle.close()
+        self.watch.clear()
+
+    def select(self, pids, known):
+        self.close()
+        for pid in pids[:8]:
+            try:
+                f = open(f"/proc/{pid}/stat", "rb", buffering=0)
+            except OSError:
+                continue
+            try:
+                name, ticks, born, _ = decode(f.read(2048))
+                if (pid, born) not in known:
+                    f.close()
+                    continue
+                self.watch[int(pid), born, name] = (f, ticks)
+            except (OSError, ValueError, IndexError):
+                f.close()
+
+    def update(self):
+        data = []
+        for key, (handle, last) in list(self.watch.items()):
+            pid, born, label = key
+            try:
+                name, ticks, start, _ = decode(os.pread(handle.fileno(), 2048, 0))
+                if start == born and name == label and ticks >= last:
+                    self.watch[key] = handle, ticks
+                    data.append((label, pid, ticks-last))
+                    continue
+            except (OSError, ValueError, IndexError):
+                pass
+            handle.close()
+            del self.watch[key]
+        return data
+
+
 class Tasks:
     """Discover active threads slowly and track a bounded set at package cadence."""
     def __init__(self):
@@ -82,7 +126,7 @@ class Tasks:
         self.watch = {}
         self.handles = {}
 
-    def discover(self):
+    def discover(self, processes=None):
         groups, threads = {}, {}
         for pid in os.listdir("/proc"):
             if not pid.isdigit() or int(pid) == os.getpid():
@@ -99,7 +143,8 @@ class Tasks:
                 threads[pid] = (diff, name)
         self.before = groups
         ranked, targets = {}, {}
-        for pid in sorted(threads, key=lambda key: -threads[key][0])[:24]:
+        ordered = sorted(threads, key=lambda key: -threads[key][0])[:24]
+        for pid in ordered:
             _, name = threads[pid]
             try:
                 tids = os.listdir(f"/proc/{pid}/task")
@@ -125,6 +170,8 @@ class Tasks:
                 self.watch[k] = targets[k]
             except OSError:
                 continue
+        if processes is not None:
+            processes.select(ordered, groups)
 
     def close(self):
         for f in self.handles.values():
@@ -148,7 +195,7 @@ class Tasks:
         return data
 
 
-def observe(seconds):
+def observe(seconds, *, groups=False):
     if len(os.sched_getaffinity(0)) != 1 or OUT.resolve() != OUT:
         raise RuntimeError("Expected a single observer lane and a project-local output")
     roots, channels = topology()
@@ -161,6 +208,9 @@ def observe(seconds):
     print("Passive samples", target.name, flush=True)
     with target.open("x", buffering=1) as log, ExitStack() as stack:
         stack.callback(tasks.close)
+        processes = ProcessTicks() if groups else None
+        if processes is not None:
+            stack.callback(processes.close)
         def emit(obj):
             print(json.dumps(obj, separators=(",", ":"), allow_nan=False), file=log)
         def sensor(p):
@@ -184,11 +234,13 @@ def observe(seconds):
             row = dict(t=round(time.time(),4), p=temp, tasks=tasks.update(),
                        active={c:v-last[c] for c,v in curr.items() if v>last[c]})
             last = curr
-            if now >= next_core:
+            if processes is not None:
+                row["groups"] = processes.update()
+            if now >= next_core or (groups and temp >= 85 and now >= next_core-.40):
                 row["sensors"] = {c:read() for c,read in cores.items()}
                 next_core = now+.55
             if now >= refresh and temp < 76:
-                tasks.discover()
+                tasks.discover(processes)
                 row.update(scanned=len(tasks.before), watched=len(tasks.watch), throttle=counters(roots))
                 refresh = now+(6. if count == 1 else 18.)
             elapsed = time.monotonic()-start
@@ -211,4 +263,6 @@ def observe(seconds):
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("seconds", choices=(30, 180, 600, 1200, 1800), type=int)
-    observe(cli.parse_args().seconds)
+    cli.add_argument("--groups", action="store_true", help="Add up to eight whole-process counters")
+    args = cli.parse_args()
+    observe(args.seconds, groups=args.groups)

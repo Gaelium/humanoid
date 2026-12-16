@@ -1,0 +1,215 @@
+{
+  "label": "code",
+  "observations": [
+    {
+      "at_least_two_lanes": {
+        "cool": 25,
+        "hot": 0,
+        "median_C": 63.0,
+        "n": 32
+      },
+      "below_two_lanes": {
+        "cool": 1460,
+        "hot": 1,
+        "median_C": 61.0,
+        "n": 1462
+      },
+      "coverage": 1494,
+      "events": [
+        {
+          "busiest": [
+            28
+          ],
+          "equivalent_lanes": 1.95,
+          "group_ticks": 23,
+          "peak_C": 85,
+          "seconds": 0.1177,
+          "threads": [
+            {
+              "last_lane": 17,
+              "leader": true,
+              "moved": true,
+              "physical_core": 33,
+              "ticks": 4
+            },
+            {
+              "last_lane": 0,
+              "leader": false,
+              "moved": true,
+              "physical_core": 0,
+              "ticks": 2
+            },
+            {
+              "last_lane": 26,
+              "leader": false,
+              "moved": true,
+              "physical_core": 42,
+              "ticks": 3
+            }
+          ]
+        }
+      ],
+      "n": 1575,
+      "total_hot": 1,
+      "trace_sha256": "cf27531d7ecbbac9bb236d4571fe3f7a6e6aa90bec4a149f03c94f9336917917"
+    },
+    {
+      "at_least_two_lanes": {
+        "cool": 28,
+        "hot": 1,
+        "median_C": 63,
+        "n": 33
+      },
+      "below_two_lanes": {
+        "cool": 1818,
+        "hot": 0,
+        "median_C": 61,
+        "n": 1819
+      },
+      "coverage": 1852,
+      "events": [
+        {
+          "busiest": [
+            8
+          ],
+          "equivalent_lanes": 3.94,
+          "group_ticks": 37,
+          "peak_C": 86,
+          "seconds": 0.094,
+          "threads": [
+            {
+              "last_lane": 8,
+              "leader": true,
+              "moved": true,
+              "physical_core": 16,
+              "ticks": 5
+            }
+          ]
+        }
+      ],
+      "n": 1933,
+      "total_hot": 1,
+      "trace_sha256": "af0d7971f661a56a7acadc3756dbfc15223655c4e9feb07ca19029b74b008118"
+    },
+    {
+      "at_least_two_lanes": {
+        "cool": 20,
+        "hot": 3,
+        "median_C": 65,
+        "n": 31
+      },
+      "below_two_lanes": {
+        "cool": 1463,
+        "hot": 0,
+        "median_C": 61,
+        "n": 1463
+      },
+      "coverage": 1494,
+      "events": [
+        {
+          "busiest": [
+            11
+          ],
+          "equivalent_lanes": 3.15,
+          "group_ticks": 37,
+          "peak_C": 87,
+          "seconds": 0.1176,
+          "threads": [
+            {
+              "last_lane": 11,
+              "leader": true,
+              "moved": true,
+              "physical_core": 20,
+              "ticks": 6
+            },
+            {
+              "last_lane": 12,
+              "leader": false,
+              "moved": true,
+              "physical_core": 24,
+              "ticks": 4
+            },
+            {
+              "last_lane": 4,
+              "leader": false,
+              "moved": true,
+              "physical_core": 8,
+              "ticks": 3
+            },
+            {
+              "last_lane": 6,
+              "leader": false,
+              "moved": true,
+              "physical_core": 12,
+              "ticks": 4
+            }
+          ]
+        },
+        {
+          "busiest": [
+            10,
+            19
+          ],
+          "equivalent_lanes": 3.48,
+          "group_ticks": 41,
+          "peak_C": 86,
+          "seconds": 0.1179,
+          "threads": [
+            {
+              "last_lane": 10,
+              "leader": true,
+              "moved": true,
+              "physical_core": 20,
+              "ticks": 7
+            }
+          ]
+        },
+        {
+          "busiest": [
+            0,
+            12,
+            14
+          ],
+          "equivalent_lanes": 3.14,
+          "group_ticks": 37,
+          "peak_C": 85,
+          "seconds": 0.1178,
+          "threads": [
+            {
+              "last_lane": 0,
+              "leader": true,
+              "moved": true,
+              "physical_core": 0,
+              "ticks": 6
+            },
+            {
+              "last_lane": 14,
+              "leader": false,
+              "moved": true,
+              "physical_core": 28,
+              "ticks": 4
+            },
+            {
+              "last_lane": 9,
+              "leader": false,
+              "moved": true,
+              "physical_core": 16,
+              "ticks": 4
+            },
+            {
+              "last_lane": 12,
+              "leader": false,
+              "moved": true,
+              "physical_core": 24,
+              "ticks": 4
+            }
+          ]
+        }
+      ],
+      "n": 1575,
+      "total_hot": 3,
+      "trace_sha256": "eaab93ede8001ad514a08a0d3cedda388e2dbaf083c38ad72c0108f599719d98"
+    }
+  ],
+  "ticks_per_s": 100
+}

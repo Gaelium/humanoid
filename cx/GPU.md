@@ -378,3 +378,98 @@ Keep the accounting binding. Avoid attributing the full change
 in duty cycle to it because the path, contact rule and restart
 load also differed. Keep monitoring and retain all temperature
 limits and the separate GPU check.
+
+### Which host processes coincide with the remaining spikes?
+
+The [bounded probe](heat_probe.py) now has an optional `--groups`
+mode. It also reads the cumulative user and system counters of up
+to eight processes already identified in the occasional discovery
+sweep. It checks start ticks and labels on every update. These totals
+retain work on migrating and untracked threads within those processes.
+They overlap the watched thread counters. Never sum the two series.
+
+[Pairing](heat_delta.py) takes one peak per ≥85 °C episode. It
+matches the worker lane to within one tick, observation interval to
+within 12 ms and starting guard state exactly. Prefer the closest
+worker activity and then closest time. Cooler reference samples must
+be <76 °C, within 30 s, over one second clear of hot readings and
+unused by earlier matches. In process mode require identical observed
+process sets, including zero deltas. Report unmatched peaks. A native
+guard only records transitions and 5 s heartbeats. The device guard
+records every sample. Each has a separate timestamp tolerance. State
+is the most recent reading at the boundary, subject to logging delay.
+Neither run duration nor observation cadence is a task count.
+
+- [Native motion](results/cxthermal03_pairs.json) included five peaks
+  at 85–91 °C in 180 s. The observer used 1.085% of one CPU lane.
+  The worker on logical 28 (physical 44) was often the busiest during
+  both hot and cool periods. Against five local matched samples,
+  watched Python threads had a median change of zero 10 ms ticks.
+  Watched `code` threads rose on four pairs, median +8 ticks across
+  their threads. A concurrent 87 °C package reading included core
+  12 at 88 °C and core 44 at 71 °C. Core 12 is logical CPUs 6–7.
+  Logical 12, which had a stationary editor thread, is **physical
+  24**. There is no demonstrated source for the physical 12 reading.
+  This initial trace had thread coverage only.
+- [Staggered R2](results/cxthermal04_pairs.json) used the additional
+  process counters for 180 s, costing 1.324% of one lane. Just one
+  85 °C peak, transitioning from run to rest, paired with 68 °C
+  3.77 s earlier. Core 44 read 57 °C. The package sample included
+  32 active ticks on all lanes versus 13. Of those, `code` registered
+  23 versus 6, Python 8 versus 11, and Codex 2 versus 2. Process
+  and scheduler reads are asynchronous and rounded separately.
+
+These are opportunistic associations. Surface temperatures, scheduler
+activity, moving threads and reported core sensors have different
+time resolution. CPU tick counts do not measure power. A process
+label can pool multiple processes. All monitored core throttle
+counters stayed unchanged. Do not suspend unrelated processes or
+change system controls on this evidence. Keep the original cooling
+limits, exclusive worker leases and accounting affinity. The thermal
+abort in any subsequent job still requires independent review.
+
+Reproduce in the Codex root using the [existing observer procedure](#periodic-host-package-excursions--cxthermal01).
+Use a fresh private basename from the probe and a fully closed guard
+covering the trace. Omit `--groups` for thread-only samples. Keep all
+raw telemetry, process and thread identifiers local.
+
+```bash
+taskset -c 20 nice -n 19 .venv/bin/python -B -s -m cx.heat_probe 180 --groups
+taskset -c 20 nice -n 19 .venv/bin/python -B -s -m cx.heat_delta "$probe" "$device_guard"
+taskset -c 20 nice -n 19 .venv/bin/python -B -s -m cx.heat_delta "$probe" "$cpu_guard" --native
+```
+
+### Quiet window and background rate
+
+The next two probes observed the same guarded aim-only run. The
+[first window](results/cxthermal05_active.json) overlapped analysis.
+In the [quiet window](results/cxthermal05_quiet.json) Codex issued
+no further commands or edits for 180 seconds, while the existing
+simulation, probe and supervisors continued. All three quiet peaks
+(85–87 °C) coincided with bursts from one `code` process. Its main
+and foreground-pool threads changed lanes. The busiest logical
+lanes included 11, then 10 and 19, then 0, 12 and 14. The simulation
+lane 28 on core 44 read 57–58 °C. These readings do not isolate the
+physical source of each package maximum.
+
+The [cohort check](results/cxthermal06.json) chose the tracked
+process consuming the most ticks across all three process-mode
+windows, irrespective of temperature. It was the same `code`
+process. There were 4,840 covered intervals out of 5,083. When
+it used at least two CPU lanes on average within a sample, 4/96
+intervals reached ≥85 °C. Another 73/96 stayed below 76 °C.
+Among the other 4,744 covered intervals just one reached 85 °C,
+with the process at 1.95 lane equivalents. Thus multi-threaded
+bursts coincided with peaks but often occurred without heat.
+The threshold and inspection were retrospective. Durations and
+scheduling vary, samples are autocorrelated and many processes are
+unobserved. The exercise gives no causal fraction or safe thermal
+exemption. A quiet command channel alone did not remove the peaks.
+
+Use `python -B -m cx.heat_cohort "$first" "$second" "$quiet"`
+on the observer lane. Supply only completed chronological basenames
+from the same system, checking process continuity in private logs.
+Each local ID stays private. The published summary keeps tick deltas,
+group labels and lane numbers. Leave the editor and all other users'
+work unchanged. Give priority to longer supervised batches and avoid
+high-rate extra temperature polls or repeated directory walks.

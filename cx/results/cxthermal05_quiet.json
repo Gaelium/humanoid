@@ -1,0 +1,237 @@
+{
+  "episodes": [
+    {
+      "active": {
+        "0": 3,
+        "11": 5,
+        "12": 4,
+        "14": 2,
+        "17": 3,
+        "18": 4,
+        "2": 2,
+        "4": 4,
+        "6": 3,
+        "8": 4
+      },
+      "activity": {
+        "code": [
+          37,
+          5
+        ],
+        "codex": [
+          2,
+          3
+        ],
+        "gnome-shell": [
+          1,
+          0
+        ],
+        "python": [
+          1,
+          1
+        ]
+      },
+      "end": "run",
+      "measured_core_C": {
+        "44": 58
+      },
+      "n": 1,
+      "offset_s": 48.82,
+      "peak_C": 87,
+      "reference_C": 63,
+      "reference_offset_s": -1.06,
+      "reference_total_ticks": 8,
+      "reference_worker_ticks": 1,
+      "sensor_offset_ms": 0.0,
+      "start": "run",
+      "stationary": [],
+      "total_ticks": 41,
+      "worker_ticks": 1
+    },
+    {
+      "active": {
+        "0": 2,
+        "10": 5,
+        "13": 2,
+        "14": 3,
+        "15": 2,
+        "16": 4,
+        "18": 4,
+        "19": 5,
+        "2": 2,
+        "28": 2,
+        "31": 2,
+        "4": 4,
+        "6": 2,
+        "8": 2
+      },
+      "activity": {
+        "code": [
+          43,
+          6
+        ],
+        "codex": [
+          0,
+          1
+        ],
+        "gnome-shell": [
+          0,
+          0
+        ],
+        "python": [
+          1,
+          3
+        ]
+      },
+      "end": "run",
+      "measured_core_C": {
+        "44": 57
+      },
+      "n": 1,
+      "offset_s": 72.506,
+      "peak_C": 86,
+      "reference_C": 63,
+      "reference_offset_s": -1.296,
+      "reference_total_ticks": 12,
+      "reference_worker_ticks": 2,
+      "sensor_offset_ms": -117.9,
+      "start": "run",
+      "stationary": [],
+      "total_ticks": 52,
+      "worker_ticks": 2
+    },
+    {
+      "active": {
+        "0": 5,
+        "10": 4,
+        "12": 5,
+        "14": 5,
+        "16": 2,
+        "18": 2,
+        "2": 4,
+        "22": 2,
+        "28": 2,
+        "4": 4,
+        "6": 2,
+        "8": 2
+      },
+      "activity": {
+        "code": [
+          38,
+          4
+        ],
+        "codex": [
+          2,
+          2
+        ],
+        "gnome-shell": [
+          1,
+          0
+        ],
+        "python": [
+          2,
+          3
+        ]
+      },
+      "end": "rest",
+      "measured_core_C": {
+        "44": 57
+      },
+      "n": 1,
+      "offset_s": 179.396,
+      "peak_C": 85,
+      "reference_C": 61,
+      "reference_offset_s": -1.06,
+      "reference_total_ticks": 11,
+      "reference_worker_ticks": 2,
+      "sensor_offset_ms": 0.0,
+      "start": "run",
+      "stationary": [],
+      "total_ticks": 45,
+      "worker_ticks": 2
+    }
+  ],
+  "excess": {
+    "code": {
+      "higher": 3,
+      "lower": 0,
+      "median_ticks": 34,
+      "n": 3
+    },
+    "codex": {
+      "higher": 0,
+      "lower": 2,
+      "median_ticks": -1,
+      "n": 3
+    },
+    "gnome-shell": {
+      "higher": 2,
+      "lower": 0,
+      "median_ticks": 1,
+      "n": 3
+    },
+    "python": {
+      "higher": 0,
+      "lower": 2,
+      "median_ticks": -1,
+      "n": 3
+    }
+  },
+  "guard_sha256": "9568c976e5c23f2647faf4c7ff9435f972ef1c93a3cad88b7b4cfb2faac8ff44",
+  "matched": 3,
+  "source": "whole processes",
+  "summary": {
+    "bursts": 3,
+    "complete": true,
+    "core_peak": {
+      "16": 77,
+      "20": 80,
+      "28": 79,
+      "38": 71,
+      "4": 77,
+      "8": 80
+    },
+    "counts": {
+      "base": {
+        "mixed": 1503,
+        "python": 21,
+        "unassigned": 39
+      },
+      "base_state": {
+        "rest": 314,
+        "run": 1249
+      },
+      "hot": {
+        "mixed": 3
+      },
+      "hot_cpu": {
+        "None": 3
+      },
+      "hot_state": {
+        "rest": 1,
+        "run": 2
+      },
+      "warm": {
+        "mixed": 9
+      },
+      "warm_state": {
+        "rest": 4,
+        "run": 5
+      }
+    },
+    "critical": [],
+    "last_interval_s": 0.1171875,
+    "n": 1575,
+    "observer_cpu_pct": 1.316,
+    "peak": 87,
+    "peaks": {
+      "mixed": 3
+    },
+    "seconds": 179.984,
+    "throttle_changes": {}
+  },
+  "ticks_per_s": 100,
+  "trace_sha256": "eaab93ede8001ad514a08a0d3cedda388e2dbaf083c38ad72c0108f599719d98",
+  "worker": 28,
+  "worker_core": 44
+}

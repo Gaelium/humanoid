@@ -1,0 +1,144 @@
+{
+  "episodes": [
+    {
+      "active": {
+        "1": 3,
+        "11": 3,
+        "13": 4,
+        "14": 2,
+        "19": 4,
+        "2": 3,
+        "20": 3,
+        "23": 3,
+        "28": 4,
+        "4": 2,
+        "8": 5
+      },
+      "activity": {
+        "code": [
+          39,
+          2
+        ],
+        "codex": [
+          0,
+          0
+        ],
+        "gnome-shell": [
+          0,
+          0
+        ],
+        "python": [
+          3,
+          5
+        ]
+      },
+      "end": "run",
+      "measured_core_C": {
+        "44": 68
+      },
+      "n": 1,
+      "offset_s": 13.983,
+      "peak_C": 86,
+      "reference_C": 70,
+      "reference_offset_s": -1.132,
+      "reference_total_ticks": 17,
+      "reference_worker_ticks": 4,
+      "sensor_offset_ms": 0.0,
+      "start": "run",
+      "stationary": [
+        [
+          "python",
+          28,
+          44,
+          4
+        ]
+      ],
+      "total_ticks": 46,
+      "worker_ticks": 4
+    }
+  ],
+  "excess": {
+    "code": {
+      "higher": 1,
+      "lower": 0,
+      "median_ticks": 37,
+      "n": 1
+    },
+    "codex": {
+      "higher": 0,
+      "lower": 0,
+      "median_ticks": 0,
+      "n": 1
+    },
+    "gnome-shell": {
+      "higher": 0,
+      "lower": 0,
+      "median_ticks": 0,
+      "n": 1
+    },
+    "python": {
+      "higher": 0,
+      "lower": 1,
+      "median_ticks": -2,
+      "n": 1
+    }
+  },
+  "guard_sha256": "9568c976e5c23f2647faf4c7ff9435f972ef1c93a3cad88b7b4cfb2faac8ff44",
+  "matched": 1,
+  "source": "whole processes",
+  "summary": {
+    "bursts": 1,
+    "complete": true,
+    "core_peak": {
+      "36": 72,
+      "37": 72,
+      "38": 72,
+      "39": 72,
+      "44": 70,
+      "45": 68
+    },
+    "counts": {
+      "base": {
+        "code": 3,
+        "mixed": 1740,
+        "python": 111,
+        "unassigned": 73
+      },
+      "base_state": {
+        "rest": 358,
+        "run": 1569
+      },
+      "hot": {
+        "mixed": 1
+      },
+      "hot_cpu": {
+        "None": 1
+      },
+      "hot_state": {
+        "run": 1
+      },
+      "warm": {
+        "mixed": 4,
+        "python": 1
+      },
+      "warm_state": {
+        "rest": 1,
+        "run": 4
+      }
+    },
+    "critical": [],
+    "last_interval_s": 0.09375,
+    "n": 1933,
+    "observer_cpu_pct": 1.529,
+    "peak": 86,
+    "peaks": {
+      "mixed": 1
+    },
+    "seconds": 179.99,
+    "throttle_changes": {}
+  },
+  "ticks_per_s": 100,
+  "trace_sha256": "af0d7971f661a56a7acadc3756dbfc15223655c4e9feb07ca19029b74b008118",
+  "worker": 28,
+  "worker_core": 44
+}
