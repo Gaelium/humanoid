@@ -239,3 +239,17 @@ on codex-development. The public reference is the same checkpoint
 as main and the ancestor of the pinned Fable head. The restored branch
 passed 120 Phase 2 tests and the 150-row comparison check. Verify exact
 results after moving the local trial data to the restored checkout.
+
+## 2026-12-16 · geometric and optical diagnostics
+
+`0c5a7b56f781b68c772a96a12665cad8d23aa589` records
+[48 optical requests](cxsense/cxangle01.md) and
+[two rigid replays](cxcloth/results05.md). On the inherited S fit,
+Codex's sign correction gained eight targets, lost none and still
+accepted nine wrong headings. Direct stem evidence plus an opposite
+view gained four over a repeat and missed the five-case gate.
+Recheck the 23 shared body-fit refusals. The inboard pad moved over
+18 mm while the material endpoints shifted less than 0.00165 mm.
+Neither outboard finger recorded load. Run the registered optical
+and reaction protocols before testing axis eligibility and traction.
+No new household task credit.

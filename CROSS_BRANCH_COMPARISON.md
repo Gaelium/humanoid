@@ -150,3 +150,14 @@ match the archive in 40/40 terminal states. Watch vs retry gives 15 vs
 strict credits in 16 disturbed pairs. This is a subset of the Fable
 comparison. The CSV lists these observations separately from the archive.
 There is no Phase 2 controller gain in this repeat.
+
+## Cost basis · 16 December 2026 UTC
+
+Use Fable's $4,859.92 as the provisional working baseline. The
+$6,022.24 dry scenario differs by $1,162.32 on mixed scope. This
+difference has no interpretation as an increase in expected installed
+cost. [The updated brief](Household_Robot_Codex.md) requires economical,
+expected and conservative comparisons including separate spares, tools,
+prototype expenses, contingency and unresolved costs. Preserve the
+three historical figures while changes in price, quantity, fabrication
+and scope are reconciled.

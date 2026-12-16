@@ -89,3 +89,9 @@ post recovered four targets over a second exposure from the first post.
 Investigate the shared body-fit refusals before changing sensors.
 [Exact rigid prefix replays](cxcloth/results05.md) found no resolved
 outboard contact. Retain both original failed acquisitions.
+
+The owner reviewed the Fable bill and set $4,859.92 as the provisional
+cost baseline. Keep the $6,022.24 dry case for sensitivity. Reconcile
+overlaps, delivery, sourcing and fabrication under the
+[latest amendment](Household_Robot_Codex.md). Keep spares, reusable
+tools and development out of installed costs.

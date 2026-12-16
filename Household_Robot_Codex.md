@@ -747,3 +747,26 @@ At major milestones, report:
 Maintain an up-to-date restart checkpoint so another Codex or Fable session can continue without losing progress.
 
 The central measure of success is the robot's increasing ability to perform unfamiliar, useful household work safely, reliably, affordably and independently.
+
+# Amendment of 2026-12-16 UTC · Cost comparisons for Phase 2
+
+The owner reviewed Fable's approximately USD 4,860 estimate and considers
+it broadly credible. Use the USD 4,859.92 bill as the provisional working
+baseline, subject to independent verification. The expected cost target
+remains below USD 5,000 for one complete two-arm household robot.
+
+Reconcile the original Codex, Fable and Phase 2 estimates. For each
+change in the installed robot, record which physical requirement
+motivated it, the quantity, the source and the cost difference.
+Preserve measured prices, engineering estimates, contingency and
+unpriced omissions as distinct categories. Eliminate duplicated
+function, parts, manufacturing, taxes, allowances and delivery charges.
+Avoid stacking increasingly conservative assumptions without evidence.
+
+Maintain economical, expected and conservative estimates on comparable
+scope. Separate reusable tools, spare parts and prototype development
+expenses from the installed cost. Investigate lower-cost sourcing,
+combined shipping, owner fabrication and alternative designs. Justify
+industrial-grade hardware and outsourced processing against demonstrated
+requirements. Preserve safety, reliability and mechanical performance.
+No purchase, hardware operation or supplier commitment is authorized.
