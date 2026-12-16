@@ -346,3 +346,15 @@ experiments. The original 1:7 mode remains available. Inspect
 [fifth-pulse attribution](cx/THERMAL_PERIOD.md#fifth-pulse-result)
 before treating coincident package peaks as simulation heat.
 No host action is warranted by attribution alone.
+
+[Slow + Proximal](cxsense/cxbrake03.md) passed the two overload
+checks with no task gain. Neither interrupted approach cleared
+contact. The original S plans still completed both. Keep the
+Slow alarm's earlier timing failure recorded separately. A next
+study must score full clearance and preserve the original safety
+and control gates. Never credit an interrupted approach.
+
+The [four device observations](cx/PACE_RESULTS.md) qualify 1:5
+for further testing, with unchanged numerical outputs. No approval
+for a different mode follows from the device result. Use the
+next unmatched index only and keep all work/rest comparisons.

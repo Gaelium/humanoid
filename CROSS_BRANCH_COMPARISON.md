@@ -429,3 +429,15 @@ One response increased contact impulse on a plate and one added
 wrist faults on both actions. Neither advances. The controls,
 [new scores](cxsense/cxbrake02.json) and [decision times](cxsense/cxwheel04.json)
 are separate from the household completion table and held-out tests.
+
+The [factorial response analysis](cxsense/cxbrake03.md) retained
+the same Fable A and S motion plans. The Codex Slow/Proximal
+response eliminated both support and both traction flags on the
+interrupted A trajectories. The first-second sampled impulse
+fell 86.6% and 96.4% relative to uninterrupted A, timed from
+first disallowed contact. Neither cleared contact or completed
+the task. The unmodified side-aware S controls were 2/2 again.
+[Machine-readable controls and deltas](cxsense/cxbrake03.json)
+include the late trigger's remaining support fault and all
+wrist regressions. These selected cases are insufficient to
+estimate a new recovery rate. No increase in household credit.

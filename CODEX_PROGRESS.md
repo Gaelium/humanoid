@@ -783,3 +783,22 @@ component studies.
   motions, two loaded Warp cloth blocks and independent idle
   measurements. 44 tests passed under the existing light guard.
   No faster ratio qualified yet. Audit every adjacent step.
+
+- 16 December 2026, after `2e712f784469c20e5c987856e3126762374c0632`.
+  The [cxbrake03 report](cxsense/cxbrake03.md) verifies all
+  eight motions launched at `c4f3c53553f5c9a8d5575c32256e9ba73f7cd5cc`.
+  Preserved the Fable vision plans. Codex isolated two effects,
+  reducing wrist-fault episodes 2→0 with unchanged distal targets
+  and removing the remaining bin support fault by reacting to
+  the earlier transient. One of five policies passes. Stopped
+  actions remain 0/2 with 18.045 and 17.270 s cumulative contact.
+  Recheck `cxsense.relief_study report` under the native guard.
+  Investigate a limited withdrawal before any resumption.
+
+- 16 December 2026, [first guarded Warp timing step](cx/PACE_RESULTS.md)
+  launched at `2e712f784469c20e5c987856e3126762374c0632`.
+  Replayed deep8 and both8 through the same loaded block with
+  unchanged results. The 1:5 cap delivered 1.362× throughput.
+  No generalization claim. Check the CPU comparison separately
+  and confirm longer-run rates before relying on them.
+  Reproduce with `cx.pace_trial cloth` and the local receipts.

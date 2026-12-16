@@ -461,3 +461,11 @@ further simulation. It supplies no new physical drape evidence
 for either solver. In particular, early paired load and agreement
 across observation offsets cannot resolve a pinched-hang mismatch.
 Continue to withhold gripper selection.
+
+The [latest simulated response](cxsense/cxbrake03.md) reproduces
+the side-aware S success on the plate and bin from frozen Fable
+`9824e719022a6a34198d291a9e92998af14a4aaa` with no alarm.
+The Codex alternative addresses secondary overload after a contact
+on the other two plans. It still misses both tasks. Keep the
+side-aware baseline and investigate how to clear contact before
+considering a motion restart. This is distinct from fxrecover07/08.
