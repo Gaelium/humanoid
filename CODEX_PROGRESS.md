@@ -724,3 +724,11 @@ component studies.
   static proxy had two early and 18 false. No action credit
   changes. Independently verify the 10 ms residual remote lead
   on the bin using a delayed physical intervention in simulation.
+
+- `9506ec7444abfbaad4c8a9289a53b0ea5d5c8a24` completed
+  the drive observer comparison. The first hold-study runner
+  incorrectly rejected the Fable pose score before logging a
+  single outcome. Preserve the unscored tape, fix the reader
+  and register [cxbrake02](cxsense/response_protocol.md#execution-reader-correction--cxbrake02)
+  with an unchanged hypothesis and eight original trials.
+  Use `cxsense.response_study run` and `report` under the light guard.

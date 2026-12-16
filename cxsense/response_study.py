@@ -14,7 +14,7 @@ from . import clock_study as clock, drive_alarm, drive_study as digital
 from . import response, rolling_store, study, tape, wheels
 from .rolling_store import require
 
-BATCH = "cxbrake01"
+BATCH = "cxbrake02"
 OUT = study.SCRATCH/BATCH
 CASES = ("plate/room","bin/both")
 FILES = (*digital.FILES,"cxwheel03.json","cxwheel04.json","response.py","response_study.py",
@@ -112,6 +112,15 @@ class Capture:
         return dict(file=path.name,sha256=study.digest(path.read_bytes()),samples=len(self.q))
 
 
+def validate_execution(result,old):
+    # A completed sight action has a numerical pose-score dict under "error".
+    # A failed attempt instead returns a textual exception and executed=0.
+    score = result.get("error")
+    require(result.get("executed")==1 and isinstance(score,dict),
+            score if isinstance(score,str) else "Missing sight execution or pose score")
+    require(study.compact(score)==study.compact(old["error"]), "Different perception score")
+
+
 def run(case,old,evidence,alarm,policy):
     from fable import execute,servo,sight
     capture = Capture(policy)
@@ -127,7 +136,7 @@ def run(case,old,evidence,alarm,policy):
             patch.object(servo.JointInstrumented,"drive",drive_hook), \
             patch.object(execute.Monitor,"sample",sample_hook):
         result, = sight.attempt((case,[mode],{},BATCH))
-    require("error" not in result,result.get("error","Execution error"))
+    validate_execution(result,old)
     recording, = tapes
     require(recording is not None and capture.remote.alarm==(None if alarm is None else alarm//5),
             "Different causal trigger or numerical failure")

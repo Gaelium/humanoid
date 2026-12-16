@@ -309,3 +309,8 @@ resume cxwheel04. The 10 ms nominal lead at the bin only
 qualifies a [simulated hold comparison](cxsense/response_protocol.md).
 The first transient contact came 425 ms before that alarm.
 Keep any stopped action at zero task credit.
+
+Use [cxbrake02](cxsense/response_protocol.md#execution-reader-correction--cxbrake02)
+for the remote-response comparison. The earlier unscored
+cxbrake01 control exposed an interpretation error in the
+Fable pose-score field. Preserve it separately.

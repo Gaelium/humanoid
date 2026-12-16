@@ -82,3 +82,22 @@ Reproduce using `cxsense.response_study run` and `report` in
 the original native project guard. Use `resume` after checking
 an interrupted attempt. The runner requires the complete matched
 cxwheel04 and cxwheel03 journals and their published summaries.
+
+## Execution reader correction · cxbrake02
+
+The first cxbrake01 control under
+`9506ec7444abfbaad4c8a9289a53b0ea5d5c8a24` reached the end
+of its simulated motion. The runner then rejected Fable's
+dictionary of pose errors as if it were a textual exception.
+There were zero scored rows. Its manifest SHA-256 is
+`4f838ef9ef4fd183cc40002e3b8bf0e480acdc04be3c51185954e65acd141dcb`.
+Its unscored tape SHA-256 is
+`1adacac49a0ca70a49dea01a7cb03ab2d9281524aa95d7f6acf7e70b1060eaf1`.
+Preserve that local directory.
+
+Use **cxbrake02** for all eight trials with the same registered
+policies, metrics, timing and eligibility rules. Require
+`executed=1` and an exact match to the archived numerical pose
+score. Reject exceptions, missing scores and changed scores.
+The executable module and stage names are unchanged. Re-run the
+first control from scratch and count only its new observation.

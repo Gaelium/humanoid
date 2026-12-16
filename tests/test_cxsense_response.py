@@ -9,6 +9,13 @@ from cxsense import response, drive_alarm, response_study as study
 
 
 class Pregrasp(TestCase):
+    def test_numerical_error_is_a_required_observation(self):
+        old = dict(error=dict(dx_mm=1.2,meets=True))
+        study.validate_execution(dict(old,executed=1),old)
+        for result in (dict(executed=0,error="trace"),dict(executed=1),
+                       dict(old,executed=0),dict(error=dict(dx_mm=0),executed=1)):
+            self.assertRaises(ValueError,study.validate_execution,result,old)
+
     def setUp(self):
         self.v = np.ones(12)
         self.jaws = SimpleNamespace(force=(None,)*4)
