@@ -43,6 +43,13 @@ class GPU(TestCase):
             self.assertEqual(device.TASKS[key], command)
             if key.endswith("-resume"):
                 self.assertEqual(command, jobs[key[:-7]]+("--resume",))
+            if "--through" in command:
+                alt = device.TASKS[key.replace("cloth-", "cloth-block-")]
+                self.assertEqual(alt, ("cx.cloth_wait", *command[1:]))
+                if not key.endswith("-resume"):
+                    view = device.TASKS[key.replace("cloth-", "cloth-view-")]
+                    self.assertEqual(view, ("cxcloth.coupled_view", "render", command[2], command[4],
+                                            "--view", "tight"))
 
     def test_guard(self):
         device.guard(sample(temp=84, free=1332))

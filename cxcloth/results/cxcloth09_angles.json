@@ -1,0 +1,96 @@
+{
+  "checked": {
+    "cell": "nodes2",
+    "stage": "profile",
+    "report_sha256": "164e32fba6e7bb8ad443235e993599bd7af706c32923dde3be8aa734d2b1462d",
+    "frames": 237,
+    "fps": 25,
+    "display_s": 9.48,
+    "final_sample_s": 9.44,
+    "geometry_and_statistics_sha256": "3b6d724af7f625a67deafb273125610b922ce5edba15cbf4dc7fca7d51faa704",
+    "chain_sha256": "9b58dd90de0096c8e81e7c416224b7faeb28eba352be355a627a4cc056b1c73d",
+    "reactions_sha256": "6cbb0e795a3567583828e09368d571928ef4163cddadbf5a90b9ad822ec4d635",
+    "matching_scores": true
+  },
+  "performance": {
+    "samples": 3,
+    "peak_process_mib": 41.0546875,
+    "min_free_mib": 7195.25,
+    "peak_used_mib": 992.75,
+    "peak_temperature_c": 45,
+    "mean_gpu_pct": 10.0,
+    "peak_gpu_pct": 15,
+    "mean_memory_pct": 2.0,
+    "peak_power_w": 8.681,
+    "mean_clock_mhz": 1605.0,
+    "thermal_samples": 3,
+    "renderer": "NVIDIA GeForce RTX 4070 Laptop GPU/PCIe/SSE2",
+    "revision": "ab177718fb1fe0ccc72c6b379489df0892ed8799",
+    "driver": "560.35.05",
+    "guard_wait_s": 0.1648782569973264,
+    "software_thermal_samples": 3,
+    "hardware_thermal_samples": 0
+  },
+  "previews": [
+    {
+      "tick": 37760,
+      "camera": 0,
+      "sha256": "40ad56b14cc296885c50a291a1118b364ed5d37fcfd19259f0e5d41f6d1952d6",
+      "view": "original",
+      "optics": {
+        "horizontal_span_mm": 262.05882352941177,
+        "partition_edge_px": 680.7714142465047,
+        "projected_barrel_mm": 0.325062018595915,
+        "displayed_gap_mm": 35.82378881240311,
+        "projected_4mm_gap_mm": 3.6748863865015577
+      }
+    },
+    {
+      "tick": 37760,
+      "camera": 1,
+      "sha256": "6bf96c4d6cf790f366aa8b59a69e17aff3812d07003087f8f0c30bec994bc8a7",
+      "view": "original"
+    },
+    {
+      "tick": 37760,
+      "camera": 0,
+      "sha256": "c979b589d22e0f9f70290dbb701e5ba3d41ff6d9140581b454bfa251cdb571e0",
+      "view": "oblique",
+      "optics": {
+        "horizontal_span_mm": 262.05882352941177,
+        "partition_edge_px": 1351.9652522005754,
+        "projected_barrel_mm": 15.200464472196412,
+        "displayed_gap_mm": 19.91446754939871,
+        "projected_4mm_gap_mm": -11.314921416068517
+      }
+    },
+    {
+      "tick": 37760,
+      "camera": 1,
+      "sha256": "6bf96c4d6cf790f366aa8b59a69e17aff3812d07003087f8f0c30bec994bc8a7",
+      "view": "oblique"
+    },
+    {
+      "tick": 37760,
+      "camera": 0,
+      "sha256": "ad0405541cd776ad7af61f3cfde037fc955f4a353bb4515941a1dd193b80c7ad",
+      "view": "tight",
+      "optics": {
+        "horizontal_span_mm": 190.58823529411765,
+        "partition_edge_px": 910.0606945889442,
+        "projected_barrel_mm": 0.325062018595915,
+        "displayed_gap_mm": 35.82378881240311,
+        "projected_4mm_gap_mm": 3.6748863865015577
+      }
+    },
+    {
+      "tick": 37760,
+      "camera": 1,
+      "sha256": "6bf96c4d6cf790f366aa8b59a69e17aff3812d07003087f8f0c30bec994bc8a7",
+      "view": "tight"
+    }
+  ],
+  "elapsed_s": 0.9220299739972688,
+  "finished": "2026-12-16T02:55:27.523095+00:00",
+  "variant": "angles"
+}

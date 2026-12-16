@@ -65,3 +65,67 @@ record with independent display and source digests. The complete
 movie mode accepts only a registered supervisor job whose worker
 arguments are `cxcloth.coupled_view render CELL STAGE`, for a
 completed Grip or full stage. It streams the actual states to H.264.
+
+## Close-up visibility check
+
+The [first EGL profile](results/cxcloth09_egl.json) verifies 237 frame
+states and six rendered images. The foreground partition intrudes
+from the right in the close view, without covering either finger at
+this opening. Keep the original projection selectable. Compare it
+to two alternatives using the exact same tick 37,760, the same
+lighting and the same rigid and cloth geometry. The supervisor job
+is `bash cx/gpu.sh cloth-view-angles`. The alternative [projection
+calculations](coupled_angles.py) have a separate synthetic test in
+`tests.test_cxcloth_coupled_angles`.
+
+- `original` aligns the horizontal sightline with the nominal end axes.
+- `oblique` uses −96° azimuth at 13° elevation over the same 165 mm
+  vertical span, preserving the focal point.
+- `tight` uses the original sightline and 120 mm vertical span.
+  Move the focus 30 mm toward the free edge along the material axis.
+
+First check whether the projected leftmost edge of the near partition
+lies beyond the right screen edge at 864 px. Next measure the two
+finite end silhouettes along the image horizontal axis. With current
+end axes and centerline direction, predict the horizontal separation
+at a hypothetical 4 mm opening. Positive clearance is preferable for
+contact inspection. Negative clearance means horizontal overlap.
+Keep the camera that clears the partition and preserves visible
+separation, subject to inspection of the actual previews. This
+projection changes no simulated geometry. The recorded opening is
+still wide. Check the selected shot again when loaded frames exist.
+These options affect only simulated inspection footage. They give
+no performance credit to an onboard camera or targeting system.
+
+## Result · 16 December 2026 UTC
+
+**Select `--view tight` for the next loaded inspection.** At the
+actual wide opening all three views show two finger ends. The
+tighter aligned shot also clears the foreground partition and shows
+all three layers around the cuff. The inset retains the whole machine.
+Keep `original` as the default replay control.
+
+| View | Near partition edge, px | Actual projected gap, mm | Projected gap at 4 mm, mm |
+|---|---:|---:|---:|
+| Original | 680.8 | 35.824 | 3.675 |
+| Oblique | 1,352.0 | 19.914 | −11.315 |
+| Tight | 910.1 | 35.824 | 3.675 |
+
+The [three-way check](results/cxcloth09_angles.json) used the same
+237 authenticated frame states as the [first graphics
+check](results/cxcloth09_egl.json). Both images of the original
+projection at 9.44 s matched the earlier PNG digests exactly.
+The original pose projects 0.325 mm of the barrel length horizontally
+in the aligned close-up, versus 15.200 mm at −96°. This accounts for
+the oblique view's lost visibility near nominal closure. At the
+tighter 190.59 mm horizontal span, 3.675 mm corresponds to about
+16.7 px. Recheck this projection with measured loaded poses. The
+hypothetical comparison neither simulates closure nor verifies a grasp.
+
+The first smoke ran from a working tree based on `f1b0067`, with
+the original adapter subsequently committed at `68d26a3`. The angle
+test used the subsequent adapter changes on top of `ab17771`.
+The two supervised invocations took 1.862 and 1.937 s. Both measured
+41.05 MiB peak graphics allocation, at least 7,195 MiB free, 45 °C
+peak GPU temperature, and CPU package peaks of 68 and 71 °C
+respectively. The inspected images and source geometry remain local.

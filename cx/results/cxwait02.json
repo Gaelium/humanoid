@@ -1,0 +1,635 @@
+{
+  "batch": "cxwait02",
+  "processes": [
+    {
+      "batch": "cxwait02",
+      "begin": "2026-12-16T02:56:23.459497+00:00",
+      "end": "2026-12-16T02:56:23.822132+00:00",
+      "equivalent": true,
+      "features_sha256": "8bd7310422979c0aa21b67c3a3911d352727e2a525586854420746c881f8a72a",
+      "maxima": {
+        "angle_deg": 0.00038745523626641576,
+        "angular_rad_s": 0.0024400381513862194,
+        "linear_m_s": 0.0001970220125183844,
+        "pad_mm": 0.00039191637185557635,
+        "plate_mm": 0.000715604898046648
+      },
+      "medians": {
+        "cpu_s": 0.02576207949999998,
+        "elapsed_s": 0.025762200501048937,
+        "integrate_s": 0.020880896568298342
+      },
+      "policy": {
+        "active": 1,
+        "actual": 0,
+        "device": "NVIDIA GeForce RTX 4070 Laptop GPU",
+        "initial": 0,
+        "policy": "auto",
+        "warp": "1.20.1"
+      },
+      "reference_sha256": "37273c7691b2afb7eda2bd39ec7587812da4aa3cc189efb6275d1fc980865b0c",
+      "revision": "eeb1d7a72c8e6f5dfec67865fe7e33c9dd7e09a3",
+      "setup_s": 3.4338749629969243,
+      "source": {
+        "WAIT.md": "921ca3e9eb0abb07e60ce71ee69a2c9c1795ff8dc4001e30d1fc1f9713837b74",
+        "cuda_wait.py": "a0dffd3920226d706126d11d9d5b5ea7705da5968887064117d4e8f0d30f8cee",
+        "rigid.py": "72ab5a7c88effb35182e427be6051b1d469147a4fb406c98b1cc38ca776e2273",
+        "rigid_warp.py": "b99a728634a3ad74cb531526b5fea40de4ebe4d14bed2b00deef214b1b3a534d",
+        "waitbench.py": "6cd65bd3f6524e3d88c5a2fab647c2eb8f5cab36a70d4338ed1460dba8c1ed0b"
+      },
+      "stage": "auto1",
+      "supervisor": {
+        "elapsed_s": 4.995,
+        "exit": 0,
+        "max_interval_ms": 58.4,
+        "min_free_MiB": 6945,
+        "observed_worker_samples": 93,
+        "peak_W": 19.12,
+        "peak_activity_pct": 84,
+        "peak_cpu_C": 74.0,
+        "peak_gpu_C": 47,
+        "peak_worker_MiB": 290.0,
+        "rest_s": 0.053,
+        "samples": 97,
+        "samples_sha256": "35c66dabcb3c14192282d75d2478c4c22e7e8b27e4ed0f608ba7f9c449e46025"
+      },
+      "times": [
+        {
+          "cpu_s": 0.04085872899999998,
+          "elapsed_s": 0.040858222026145086,
+          "integrate_s": 0.035755966186523436,
+          "max_contacts": 663,
+          "max_nefc": 80
+        },
+        {
+          "cpu_s": 0.04042559199999962,
+          "elapsed_s": 0.04042489701532759,
+          "integrate_s": 0.03533824157714844,
+          "max_contacts": 664,
+          "max_nefc": 80
+        },
+        {
+          "cpu_s": 0.03997734399999997,
+          "elapsed_s": 0.0399763289897237,
+          "integrate_s": 0.0349409294128418,
+          "max_contacts": 664,
+          "max_nefc": 80
+        },
+        {
+          "cpu_s": 0.027935734000000156,
+          "elapsed_s": 0.027935437014093623,
+          "integrate_s": 0.022988800048828126,
+          "max_contacts": 663,
+          "max_nefc": 80
+        },
+        {
+          "cpu_s": 0.025371057999999724,
+          "elapsed_s": 0.025371119001647457,
+          "integrate_s": 0.02025881576538086,
+          "max_contacts": 663,
+          "max_nefc": 80
+        },
+        {
+          "cpu_s": 0.027307062999999854,
+          "elapsed_s": 0.02730695201898925,
+          "integrate_s": 0.022383487701416016,
+          "max_contacts": 663,
+          "max_nefc": 80
+        },
+        {
+          "cpu_s": 0.02541163000000024,
+          "elapsed_s": 0.02541105798445642,
+          "integrate_s": 0.02048512077331543,
+          "max_contacts": 664,
+          "max_nefc": 80
+        },
+        {
+          "cpu_s": 0.02554722999999992,
+          "elapsed_s": 0.02554720701300539,
+          "integrate_s": 0.020092927932739257,
+          "max_contacts": 664,
+          "max_nefc": 80
+        },
+        {
+          "cpu_s": 0.025257196000000093,
+          "elapsed_s": 0.025257321016397327,
+          "integrate_s": 0.02027827262878418,
+          "max_contacts": 663,
+          "max_nefc": 80
+        },
+        {
+          "cpu_s": 0.025787192999999764,
+          "elapsed_s": 0.02578734900453128,
+          "integrate_s": 0.02088960075378418,
+          "max_contacts": 663,
+          "max_nefc": 80
+        },
+        {
+          "cpu_s": 0.025736966000000194,
+          "elapsed_s": 0.025737051997566596,
+          "integrate_s": 0.0208721923828125,
+          "max_contacts": 663,
+          "max_nefc": 80
+        },
+        {
+          "cpu_s": 0.025137570999999692,
+          "elapsed_s": 0.025143089005723596,
+          "integrate_s": 0.020208639144897463,
+          "max_contacts": 663,
+          "max_nefc": 80
+        }
+      ],
+      "within": [
+        64,
+        64,
+        64,
+        64,
+        64,
+        64,
+        64,
+        64,
+        64,
+        64,
+        64,
+        64
+      ]
+    },
+    {
+      "batch": "cxwait02",
+      "begin": "2026-12-16T02:56:31.690798+00:00",
+      "end": "2026-12-16T02:56:32.145731+00:00",
+      "equivalent": true,
+      "features_sha256": "7e728aaa47f2957ee2faa52b24f4c35aafe602f4a775c198b8c29fba388dca75",
+      "maxima": {
+        "angle_deg": 0.00038745523626641576,
+        "angular_rad_s": 0.0024400696053705905,
+        "linear_m_s": 0.0001970238947648618,
+        "pad_mm": 0.000391916381771955,
+        "plate_mm": 0.000715604898046648
+      },
+      "medians": {
+        "cpu_s": 0.0131727865000002,
+        "elapsed_s": 0.03438029398967046,
+        "integrate_s": 0.02151563262939453
+      },
+      "policy": {
+        "active": 1,
+        "actual": 4,
+        "device": "NVIDIA GeForce RTX 4070 Laptop GPU",
+        "initial": 0,
+        "policy": "block",
+        "warp": "1.20.1"
+      },
+      "reference_sha256": "37273c7691b2afb7eda2bd39ec7587812da4aa3cc189efb6275d1fc980865b0c",
+      "revision": "eeb1d7a72c8e6f5dfec67865fe7e33c9dd7e09a3",
+      "setup_s": 3.33126734601683,
+      "source": {
+        "WAIT.md": "921ca3e9eb0abb07e60ce71ee69a2c9c1795ff8dc4001e30d1fc1f9713837b74",
+        "cuda_wait.py": "a0dffd3920226d706126d11d9d5b5ea7705da5968887064117d4e8f0d30f8cee",
+        "rigid.py": "72ab5a7c88effb35182e427be6051b1d469147a4fb406c98b1cc38ca776e2273",
+        "rigid_warp.py": "b99a728634a3ad74cb531526b5fea40de4ebe4d14bed2b00deef214b1b3a534d",
+        "waitbench.py": "6cd65bd3f6524e3d88c5a2fab647c2eb8f5cab36a70d4338ed1460dba8c1ed0b"
+      },
+      "stage": "block1",
+      "supervisor": {
+        "elapsed_s": 5.523,
+        "exit": 0,
+        "max_interval_ms": 59.12,
+        "min_free_MiB": 6945,
+        "observed_worker_samples": 103,
+        "peak_W": 20.0,
+        "peak_activity_pct": 62,
+        "peak_cpu_C": 78.0,
+        "peak_gpu_C": 47,
+        "peak_worker_MiB": 290.0,
+        "rest_s": 0.524,
+        "samples": 107,
+        "samples_sha256": "d77a29a07279c75580838fcbb4a0b1f64678e03543ba719e45c037f3b90c9cdb"
+      },
+      "times": [
+        {
+          "cpu_s": 0.012064368999999964,
+          "elapsed_s": 0.04587142702075653,
+          "integrate_s": 0.0343296012878418,
+          "max_contacts": 664,
+          "max_nefc": 80
+        },
+        {
+          "cpu_s": 0.012565549000000065,
+          "elapsed_s": 0.04500972101232037,
+          "integrate_s": 0.03316940689086914,
+          "max_contacts": 664,
+          "max_nefc": 80
+        },
+        {
+          "cpu_s": 0.01297608299999986,
+          "elapsed_s": 0.03914945700671524,
+          "integrate_s": 0.027024383544921874,
+          "max_contacts": 664,
+          "max_nefc": 80
+        },
+        {
+          "cpu_s": 0.013713827000000123,
+          "elapsed_s": 0.034458504000213,
+          "integrate_s": 0.02149990463256836,
+          "max_contacts": 664,
+          "max_nefc": 80
+        },
+        {
+          "cpu_s": 0.01348439300000015,
+          "elapsed_s": 0.034380238997982815,
+          "integrate_s": 0.021531360626220703,
+          "max_contacts": 664,
+          "max_nefc": 80
+        },
+        {
+          "cpu_s": 0.013528641999999813,
+          "elapsed_s": 0.03438034898135811,
+          "integrate_s": 0.02164531135559082,
+          "max_contacts": 664,
+          "max_nefc": 80
+        },
+        {
+          "cpu_s": 0.013929176000000432,
+          "elapsed_s": 0.03512835499714129,
+          "integrate_s": 0.021796480178833007,
+          "max_contacts": 664,
+          "max_nefc": 80
+        },
+        {
+          "cpu_s": 0.013395166000000014,
+          "elapsed_s": 0.034141132986405864,
+          "integrate_s": 0.021308416366577147,
+          "max_contacts": 664,
+          "max_nefc": 80
+        },
+        {
+          "cpu_s": 0.012655759999999905,
+          "elapsed_s": 0.03314574499381706,
+          "integrate_s": 0.02086092758178711,
+          "max_contacts": 664,
+          "max_nefc": 80
+        },
+        {
+          "cpu_s": 0.013057329000000006,
+          "elapsed_s": 0.03315418501733802,
+          "integrate_s": 0.020751359939575196,
+          "max_contacts": 663,
+          "max_nefc": 80
+        },
+        {
+          "cpu_s": 0.012975341999999834,
+          "elapsed_s": 0.03330610599368811,
+          "integrate_s": 0.020964223861694338,
+          "max_contacts": 664,
+          "max_nefc": 80
+        },
+        {
+          "cpu_s": 0.013288244000000393,
+          "elapsed_s": 0.03350118800881319,
+          "integrate_s": 0.02083910369873047,
+          "max_contacts": 663,
+          "max_nefc": 80
+        }
+      ],
+      "within": [
+        64,
+        64,
+        64,
+        64,
+        64,
+        64,
+        64,
+        64,
+        64,
+        64,
+        64,
+        64
+      ]
+    },
+    {
+      "batch": "cxwait02",
+      "begin": "2026-12-16T02:56:45.860728+00:00",
+      "end": "2026-12-16T02:56:46.300094+00:00",
+      "equivalent": true,
+      "features_sha256": "4f5d9aa89f61c15fa19c3e81394e9b85078ef8b01b587762d92c5db62ca64d79",
+      "maxima": {
+        "angle_deg": 0.00038745523626641576,
+        "angular_rad_s": 0.0024400389103634307,
+        "linear_m_s": 0.00019702578150124144,
+        "pad_mm": 0.000391916381771955,
+        "plate_mm": 0.000715604898046648
+      },
+      "medians": {
+        "cpu_s": 0.012051671999999902,
+        "elapsed_s": 0.03223832850926556,
+        "integrate_s": 0.020743535995483398
+      },
+      "policy": {
+        "active": 1,
+        "actual": 4,
+        "device": "NVIDIA GeForce RTX 4070 Laptop GPU",
+        "initial": 0,
+        "policy": "block",
+        "warp": "1.20.1"
+      },
+      "reference_sha256": "37273c7691b2afb7eda2bd39ec7587812da4aa3cc189efb6275d1fc980865b0c",
+      "revision": "eeb1d7a72c8e6f5dfec67865fe7e33c9dd7e09a3",
+      "setup_s": 8.791186342015862,
+      "source": {
+        "WAIT.md": "921ca3e9eb0abb07e60ce71ee69a2c9c1795ff8dc4001e30d1fc1f9713837b74",
+        "cuda_wait.py": "a0dffd3920226d706126d11d9d5b5ea7705da5968887064117d4e8f0d30f8cee",
+        "rigid.py": "72ab5a7c88effb35182e427be6051b1d469147a4fb406c98b1cc38ca776e2273",
+        "rigid_warp.py": "b99a728634a3ad74cb531526b5fea40de4ebe4d14bed2b00deef214b1b3a534d",
+        "waitbench.py": "6cd65bd3f6524e3d88c5a2fab647c2eb8f5cab36a70d4338ed1460dba8c1ed0b"
+      },
+      "stage": "block2",
+      "supervisor": {
+        "elapsed_s": 10.968,
+        "exit": 0,
+        "max_interval_ms": 95.32,
+        "min_free_MiB": 6945,
+        "observed_worker_samples": 206,
+        "peak_W": 19.33,
+        "peak_activity_pct": 71,
+        "peak_cpu_C": 85.0,
+        "peak_gpu_C": 48,
+        "peak_worker_MiB": 290.0,
+        "rest_s": 5.94,
+        "samples": 210,
+        "samples_sha256": "eab7292fa54a7d46c96d8526bd891e9be32e54353f32b9eedae4ebd60afc6548"
+      },
+      "times": [
+        {
+          "cpu_s": 0.012241137999999818,
+          "elapsed_s": 0.04704737299471162,
+          "integrate_s": 0.03550515365600586,
+          "max_contacts": 664,
+          "max_nefc": 80
+        },
+        {
+          "cpu_s": 0.013778805999999921,
+          "elapsed_s": 0.04821964298025705,
+          "integrate_s": 0.03525734329223633,
+          "max_contacts": 663,
+          "max_nefc": 80
+        },
+        {
+          "cpu_s": 0.013237000000000165,
+          "elapsed_s": 0.039861072989879176,
+          "integrate_s": 0.027329536437988283,
+          "max_contacts": 664,
+          "max_nefc": 80
+        },
+        {
+          "cpu_s": 0.0125889899999998,
+          "elapsed_s": 0.03263944000354968,
+          "integrate_s": 0.020626432418823244,
+          "max_contacts": 664,
+          "max_nefc": 80
+        },
+        {
+          "cpu_s": 0.012245544999999858,
+          "elapsed_s": 0.03262910302146338,
+          "integrate_s": 0.021020671844482423,
+          "max_contacts": 663,
+          "max_nefc": 80
+        },
+        {
+          "cpu_s": 0.011821016000000295,
+          "elapsed_s": 0.032103675010148436,
+          "integrate_s": 0.020828895568847657,
+          "max_contacts": 664,
+          "max_nefc": 80
+        },
+        {
+          "cpu_s": 0.01189721999999982,
+          "elapsed_s": 0.03203751801629551,
+          "integrate_s": 0.020658176422119142,
+          "max_contacts": 664,
+          "max_nefc": 80
+        },
+        {
+          "cpu_s": 0.01200965899999984,
+          "elapsed_s": 0.03205462000914849,
+          "integrate_s": 0.020497407913208008,
+          "max_contacts": 664,
+          "max_nefc": 80
+        },
+        {
+          "cpu_s": 0.011998702000000083,
+          "elapsed_s": 0.03237298200838268,
+          "integrate_s": 0.02088217544555664,
+          "max_contacts": 664,
+          "max_nefc": 80
+        },
+        {
+          "cpu_s": 0.011681760000000097,
+          "elapsed_s": 0.03124502199352719,
+          "integrate_s": 0.020093952178955078,
+          "max_contacts": 664,
+          "max_nefc": 80
+        },
+        {
+          "cpu_s": 0.011610603999999913,
+          "elapsed_s": 0.03116829998907633,
+          "integrate_s": 0.020127679824829103,
+          "max_contacts": 664,
+          "max_nefc": 80
+        },
+        {
+          "cpu_s": 0.012093684999999965,
+          "elapsed_s": 0.031775545998243615,
+          "integrate_s": 0.020167680740356447,
+          "max_contacts": 663,
+          "max_nefc": 80
+        }
+      ],
+      "within": [
+        64,
+        64,
+        64,
+        64,
+        64,
+        64,
+        64,
+        64,
+        64,
+        64,
+        64,
+        64
+      ]
+    },
+    {
+      "batch": "cxwait02",
+      "begin": "2026-12-16T02:56:55.121827+00:00",
+      "end": "2026-12-16T02:56:55.494133+00:00",
+      "equivalent": true,
+      "features_sha256": "fcb33b7b44f6c87e54030de5dd4a808e319b7e3f0320520890a8f9718c07e5e3",
+      "maxima": {
+        "angle_deg": 0.0003874364225540538,
+        "angular_rad_s": 0.002440090252300607,
+        "linear_m_s": 0.00019701827255621238,
+        "pad_mm": 0.00039191637185557635,
+        "plate_mm": 0.000715604898046648
+      },
+      "medians": {
+        "cpu_s": 0.030303964999999877,
+        "elapsed_s": 0.030309783498523757,
+        "integrate_s": 0.025071104049682616
+      },
+      "policy": {
+        "active": 1,
+        "actual": 0,
+        "device": "NVIDIA GeForce RTX 4070 Laptop GPU",
+        "initial": 0,
+        "policy": "auto",
+        "warp": "1.20.1"
+      },
+      "reference_sha256": "37273c7691b2afb7eda2bd39ec7587812da4aa3cc189efb6275d1fc980865b0c",
+      "revision": "eeb1d7a72c8e6f5dfec67865fe7e33c9dd7e09a3",
+      "setup_s": 3.774934782006312,
+      "source": {
+        "WAIT.md": "921ca3e9eb0abb07e60ce71ee69a2c9c1795ff8dc4001e30d1fc1f9713837b74",
+        "cuda_wait.py": "a0dffd3920226d706126d11d9d5b5ea7705da5968887064117d4e8f0d30f8cee",
+        "rigid.py": "72ab5a7c88effb35182e427be6051b1d469147a4fb406c98b1cc38ca776e2273",
+        "rigid_warp.py": "b99a728634a3ad74cb531526b5fea40de4ebe4d14bed2b00deef214b1b3a534d",
+        "waitbench.py": "6cd65bd3f6524e3d88c5a2fab647c2eb8f5cab36a70d4338ed1460dba8c1ed0b"
+      },
+      "stage": "auto2",
+      "supervisor": {
+        "elapsed_s": 5.423,
+        "exit": 0,
+        "max_interval_ms": 57.57,
+        "min_free_MiB": 6945,
+        "observed_worker_samples": 101,
+        "peak_W": 18.33,
+        "peak_activity_pct": 86,
+        "peak_cpu_C": 78.0,
+        "peak_gpu_C": 48,
+        "peak_worker_MiB": 290.0,
+        "rest_s": 0.524,
+        "samples": 105,
+        "samples_sha256": "60eccbd95b8e07e5d3b95281afa413973f6aa2ac1a01277a7df7656266c6566b"
+      },
+      "times": [
+        {
+          "cpu_s": 0.04061153000000006,
+          "elapsed_s": 0.04061148301116191,
+          "integrate_s": 0.034985984802246094,
+          "max_contacts": 664,
+          "max_nefc": 80
+        },
+        {
+          "cpu_s": 0.03438257200000017,
+          "elapsed_s": 0.034382173005724326,
+          "integrate_s": 0.02922700881958008,
+          "max_contacts": 664,
+          "max_nefc": 80
+        },
+        {
+          "cpu_s": 0.029794561999999747,
+          "elapsed_s": 0.029794622998451814,
+          "integrate_s": 0.024514400482177734,
+          "max_contacts": 663,
+          "max_nefc": 80
+        },
+        {
+          "cpu_s": 0.030096872999999746,
+          "elapsed_s": 0.03009693999774754,
+          "integrate_s": 0.024970239639282226,
+          "max_contacts": 663,
+          "max_nefc": 80
+        },
+        {
+          "cpu_s": 0.03082277599999994,
+          "elapsed_s": 0.030822799977613613,
+          "integrate_s": 0.025607168197631838,
+          "max_contacts": 663,
+          "max_nefc": 80
+        },
+        {
+          "cpu_s": 0.030511057000000008,
+          "elapsed_s": 0.030522626999299973,
+          "integrate_s": 0.02517196846008301,
+          "max_contacts": 663,
+          "max_nefc": 80
+        },
+        {
+          "cpu_s": 0.030626926000000054,
+          "elapsed_s": 0.03062704100739211,
+          "integrate_s": 0.025594879150390625,
+          "max_contacts": 664,
+          "max_nefc": 80
+        },
+        {
+          "cpu_s": 0.030918098999999977,
+          "elapsed_s": 0.030918180011212826,
+          "integrate_s": 0.025486335754394532,
+          "max_contacts": 663,
+          "max_nefc": 80
+        },
+        {
+          "cpu_s": 0.02748730300000002,
+          "elapsed_s": 0.02748721800162457,
+          "integrate_s": 0.02240390396118164,
+          "max_contacts": 663,
+          "max_nefc": 80
+        },
+        {
+          "cpu_s": 0.02629571499999983,
+          "elapsed_s": 0.026295322983060032,
+          "integrate_s": 0.021311487197875977,
+          "max_contacts": 663,
+          "max_nefc": 80
+        },
+        {
+          "cpu_s": 0.025761015999999692,
+          "elapsed_s": 0.0257612360001076,
+          "integrate_s": 0.020634624481201173,
+          "max_contacts": 663,
+          "max_nefc": 80
+        },
+        {
+          "cpu_s": 0.02534032900000005,
+          "elapsed_s": 0.025340016989503056,
+          "integrate_s": 0.020198400497436524,
+          "max_contacts": 663,
+          "max_nefc": 80
+        }
+      ],
+      "within": [
+        64,
+        64,
+        64,
+        64,
+        64,
+        64,
+        64,
+        64,
+        64,
+        64,
+        64,
+        64
+      ]
+    }
+  ],
+  "summary": {
+    "aggregate": {
+      "auto": {
+        "cpu_s": 0.027711518500000087,
+        "elapsed_s": 0.027711327507859096,
+        "integrate_s": 0.02269635200500488
+      },
+      "block": {
+        "cpu_s": 0.012622374999999852,
+        "elapsed_s": 0.03340364700125065,
+        "integrate_s": 0.020992447853088382
+      }
+    },
+    "cpu_ratio": 0.45549200055564665,
+    "equivalent": true,
+    "retain": true,
+    "wall_ratio": 1.2054148972753895
+  }
+}

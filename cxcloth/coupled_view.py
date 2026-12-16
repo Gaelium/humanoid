@@ -10,6 +10,7 @@ from uuid import uuid4
 import numpy as np
 
 from robot.ledger import hash_file
+from .coupled_angles import VARIANTS, optics, view_pair
 from .coupled_frames import scene, verify
 from .coupled_log import now, write_json
 from .coupled_setup import BASE, CELLS, DT
@@ -65,7 +66,7 @@ def check_images(images):
             raise ValueError("Missing or empty render")
 
 
-def replay(decoded, path, capture, smoke):
+def replay(decoded, path, capture, smoke, variant="original"):
     from robot.egl_guard import Render
     from robot.coupled_film import model_parts, moving
     from robot.sheetfilm import Studio, camera
@@ -80,28 +81,39 @@ def replay(decoded, path, capture, smoke):
             raise RuntimeError("Expected NVIDIA EGL")
         parts = model_parts(a.m)
         collision = decoded.record["interference_tick"]
+        selected = VARIANTS if variant == "angles" else (variant,)
+        times = SMOKE[-1:] if variant == "angles" else SMOKE
 
         def show(tick, poses, cloth, stats, loads):
-            if smoke and tick not in SMOKE:
+            if smoke and tick not in times:
                 return
-            guard.check()
             rigid = SimpleNamespace(geom_xpos=poses[:, :3], geom_xmat=poses[:, 3:])
-            images = studio.render(cloth, views(camera, a, tick*DT), list(moving(parts, rigid)), .20)
-            check_images(images)
-            if smoke:
-                from PIL import Image
-                for k, image in enumerate(images):
-                    target = path/f"tick-{tick:05d}-{k}.png"
-                    with target.open("xb") as stream:
-                        Image.fromarray(image).save(stream, "PNG", compress_level=2)
-                    output.append(dict(tick=tick, camera=k, sha256=hash_file(target)))
-            else:
-                capture.composite(images, tick*DT, *style(a, tick, stats, loads, collision))
-            guard.samples.append(guard.read())
+            bodies = list(moving(parts, rigid))
+            for choice in selected:
+                guard.check()
+                cameras = view_pair(camera, a, tick*DT, choice)
+                images = studio.render(cloth, cameras, bodies, .20)
+                check_images(images)
+                if smoke:
+                    from PIL import Image
+                    prefix = choice+"-" if variant == "angles" else ""
+                    for k, image in enumerate(images):
+                        target = path/f"{prefix}tick-{tick:05d}-{k}.png"
+                        with target.open("xb") as stream:
+                            Image.fromarray(image).save(stream, "PNG", compress_level=2)
+                        item = dict(tick=tick, camera=k, sha256=hash_file(target))
+                        if variant == "angles":
+                            item.update(view=choice)
+                            if k == 0:
+                                item.update(optics=optics(cameras[0], a, poses))
+                        output.append(item)
+                else:
+                    capture.composite(images, tick*DT, *style(a, tick, stats, loads, collision))
+                guard.samples.append(guard.read())
 
         evidence = verify(decoded, show)
         if smoke:
-            if [r["tick"] for r in output] != [t for t in SMOKE for _ in range(2)]:
+            if [r["tick"] for r in output] != [t for t in times for _ in selected for _ in range(2)]:
                 raise ValueError("Missing a smoke frame")
         elif capture.count != evidence["frames"]:
             raise ValueError("Dropped or duplicated video frames")
@@ -110,7 +122,7 @@ def replay(decoded, path, capture, smoke):
         guard.close()
 
 
-def render(decoded, smoke):
+def render(decoded, smoke, variant="original"):
     from robot.film import Capture
     a = decoded.a
     if OUT.resolve() != OUT:
@@ -119,11 +131,11 @@ def render(decoded, smoke):
     root.mkdir(exist_ok=False, parents=True)
     start = time.perf_counter()
     write_json(root/"started.json", dict(utc=now(), cell=a.name, stage=decoded.stage,
-                                          smoke=smoke, report_sha256=decoded.report_sha256))
+                                          smoke=smoke, variant=variant, report_sha256=decoded.report_sha256))
     if smoke:
         recorder = SimpleNamespace(fps=25, views=[])
         try:
-            report = replay(decoded, root, recorder, True)
+            report = replay(decoded, root, recorder, True, variant)
         finally:
             for view in reversed(recorder.views):
                 view.close()
@@ -135,23 +147,24 @@ def render(decoded, smoke):
         capture = Capture(root/"pile", label, case, replay=True)
         capture.fps = 25
         with capture:
-            report = replay(decoded, root, capture, False)
+            report = replay(decoded, root, capture, False, variant)
         meta = json.loads((root/"pile.json").read_bytes())
         if (meta["frames"] != report["checked"]["frames"] or meta["fps"] != capture.fps
                 or meta["sha256"] != hash_file(root/"pile.mp4")
                 or meta["trace_sha256"] != hash_file(root/"pile.csv")):
             raise ValueError("Inconsistent encoded movie")
         report.update(video_sha256=meta["sha256"], trace_sha256=meta["trace_sha256"])
-    report.update(elapsed_s=time.perf_counter()-start, finished=now())
+    report.update(elapsed_s=time.perf_counter()-start, finished=now(), variant=variant)
     write_json(root/"verified.json", report)
     print(root.name, json.dumps(report), flush=True)
 
 
 def main(argv=None):
     cli = argparse.ArgumentParser(description=__doc__)
-    cli.add_argument("mode", choices=("smoke", "render", "check"))
+    cli.add_argument("mode", choices=("smoke", "angles", "render", "check"))
     cli.add_argument("cell", nargs="?", choices=CELLS)
     cli.add_argument("stage", nargs="?", choices=("profile", "grip", "full"))
+    cli.add_argument("--view", choices=VARIANTS, default="original")
     args = cli.parse_args(argv)
     if args.mode == "check":
         if not args.stage or os.environ.get("CUDA_VISIBLE_DEVICES") != "" or len(os.sched_getaffinity(0)) != 1:
@@ -159,14 +172,14 @@ def main(argv=None):
         print(json.dumps(verify(scene(args.cell, args.stage))), flush=True)
         return
     require_guard()
-    if args.mode == "smoke":
-        if args.cell or args.stage:
+    if args.mode in ("smoke", "angles"):
+        if args.cell or args.stage or args.view != "original":
             cli.error("The smoke check has fixed input")
-        render(scene("nodes2", "profile"), True)
+        render(scene("nodes2", "profile"), True, "angles" if args.mode == "angles" else "original")
     else:
         if args.stage not in ("grip", "full"):
             cli.error("Render an authenticated grip prefix or full attempt")
-        render(scene(args.cell, args.stage), False)
+        render(scene(args.cell, args.stage), False, args.view)
 
 
 if __name__ == "__main__":

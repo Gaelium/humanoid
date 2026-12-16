@@ -156,3 +156,41 @@ With the original local logs present, `python -m cx.device_report`
 regenerates the compact record. This is a fixed audit of the listed
 executions. Independent reruns receive new identifiers. Preserve both
 sets, including misses and the interrupted first attempt.
+
+## CPU synchronization trial
+
+The [fixed comparison](WAIT.md) used the 64-world plate workload
+in four fresh processes. The original treatment failed its flag
+check before timing. Warp can briefly acquire and release a context
+while reading free memory. cxwait02 held one reference through
+startup, verified handle and scheduling flags, and released that one
+reference. This affects only the current process. All four checks
+then passed, with 48 of 48 batches inside the prior CUDA envelope.
+The original release failures remain.
+
+| Process | Setup s | CPU median ms | Wall median ms | Wall maximum ms | Peak CPU / GPU °C |
+|---|---:|---:|---:|---:|---:|
+| Default 1 | 3.43 | 25.762 | 25.762 | 40.858 | 74 / 47 |
+| Blocking 1 | 3.33 | 13.173 | 34.380 | 45.871 | 78 / 47 |
+| Blocking 2 | 8.79 | 12.052 | 32.238 | 48.220 | 85 / 48 |
+| Default 2 | 3.77 | 30.304 | 30.310 | 40.611 | 78 / 48 |
+
+Pooled medians 27.71 to 12.62 ms CPU (−54.45%) and 27.71 to
+33.40 ms wall (+20.54%) meet both thresholds. The first pair
+alone exceeds the elapsed penalty limit. Blocking 2 included a long
+thermal pause. These few correlated runs do not establish lower
+package temperatures. See the [measurements](results/cxwait02.json),
+verified by `python -m cx.wait_report` against the private sensors and
+arrays. Source `eeb1d7a72c8e6f5dfec67865fe7e33c9dd7e09a3`.
+
+Test this wait policy on the coupled pile with
+`bash cx/gpu.sh cloth-block-nodes2-grip-resume`. A fresh cell uses
+`cloth-block-CELL-grip`. The wrapper changes synchronization only
+and invokes the original study, same numerical checks, source and
+input identity. Keep both method logs and report wall and CPU costs
+for the complete attempt including all earlier interruptions. Compare
+reaction bytes once under load. A verified grip recording is available
+via `bash cx/gpu.sh cloth-view-nodes2-grip` after completion. This
+uses a [tighter aligned inspection camera](../cxcloth/recordings.md)
+and accounts for the renderer's own graphics allocation without
+adding its compute allocation twice.

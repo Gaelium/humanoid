@@ -33,6 +33,7 @@ TASKS = {"probe": ("accelerated.probe",),
          "rigid": ("cx.rigid", "warp"),
          "cloth-kernel": ("cxcloth.coupled_speed", "cuda"),
          "cloth-view-smoke": ("cxcloth.coupled_view", "smoke"),
+         "cloth-view-angles": ("cxcloth.coupled_view", "angles"),
          "ordered": ("robot.run", "replay", "flexorder-0000-b6d00f03"),
          "parallel": ("robot.run", "replay", "flexgpu128-0000-e5c55de1")}
 
@@ -52,6 +53,12 @@ def cloth_tasks():
 
 
 TASKS.update(cloth_tasks())
+for key, command in cloth_tasks():
+    if "--through" in command:
+        TASKS[key.replace("cloth-", "cloth-block-")] = ("cx.cloth_wait", *command[1:])
+        if not key.endswith("-resume"):
+            view = key.replace("cloth-", "cloth-view-")
+            TASKS[view] = ("cxcloth.coupled_view", "render", command[2], command[4], "--view", "tight")
 for stage in ("auto1", "block1", "block2", "auto2"):
     TASKS["wait-"+stage] = ("cx.waitbench", stage)
 
