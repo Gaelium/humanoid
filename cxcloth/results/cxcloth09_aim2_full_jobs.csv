@@ -1,0 +1,2 @@
+started_utc,job,run,checkpoint_blocks,prefix_end_tick_inclusive,restored_exchanges,new_saved_exchanges,worker_exit,elapsed_s,rest_s,cpu_peak_C,gpu_peak_C,activity_peak_pct,worker_peak_MiB,min_free_MiB,power_peak_W,telemetry_samples,max_interval_ms,start_sha256,telemetry_sha256
+2026-12-16T04:46:44.572451Z,cloth-block-aim2-full-resume,64a7cb8f409e4a9fbfba3d6c7ec10640,172,71719,9682,24519,0,642.946,135.755,90,62,95,192,7272,55.36,12218,97.44,9d6105a6c4b3a073e9f4d7467f0e97373a637711857b273b2b8c238f3aeb1b9f,9568c976e5c23f2647faf4c7ff9435f972ef1c93a3cad88b7b4cfb2faac8ff44

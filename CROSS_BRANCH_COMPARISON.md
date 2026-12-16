@@ -315,3 +315,13 @@ The new path succeeded on the single matched development case.
 The full panel of [static room checks](cxbench/cxrooms01.json)
 accepted 240/240 unique requests on both bodies. That figure
 measures initial validity alone. It carries no task credit.
+
+The next [K clearance study](cx/CASE02.md#wider-guard-follow-up)
+measured all three forearm boxes. It found one earlier J beam
+overlap and three additional K guard overlaps. K clears 4 mm in
+30/35 witnesses versus 33/35 on J. K is deferred without motion
+credit. The [complete five-cell pile table](cxcloth/results/cxcloth09_r2.csv)
+also separates acquisition from sustained contact. Depth alone
+acquired 24/24 but retained only 551/6,120 carry exchanges. All
+five share a single Codex scene. There is no equivalent Fable
+trial on this two-way setup.

@@ -1,0 +1,2 @@
+started_utc,job,run,checkpoint_blocks,prefix_end_tick_inclusive,restored_exchanges,new_saved_exchanges,worker_exit,elapsed_s,rest_s,cpu_peak_C,gpu_peak_C,activity_peak_pct,worker_peak_MiB,min_free_MiB,power_peak_W,telemetry_samples,max_interval_ms,start_sha256,telemetry_sha256
+2026-12-16T04:37:12.784345Z,cloth-block-stagger2-full-resume,8d113ad99c494d30b90f2cb6da782268,172,71719,9682,24519,0,565.871,71.786,88,62,94,192,7272,55.38,10755,96.52,934b2c2ba818796ce7f43283adf3ee1668d9b1262e34d18607b24e2659c5a6a4,4ed1c724b03d3fdc046e3b0ebe58bacd406c0da385646ecf8d6f980ad5c28853

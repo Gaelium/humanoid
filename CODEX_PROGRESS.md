@@ -539,3 +539,13 @@ component studies.
   These Codex measurements change no task score. Recheck after any
   independent interruption. Keep raw IDs private and all workers
   under the existing temperature and storage supervisors.
+
+- `f2560daef74872bc74d5488887fd60619972bb50` matched the six selected
+  Fable flatmixed C observations on the checkpoint controller.
+  [J moved the yaw case](cx/CASE02.md) and gained a drawer and a
+  handoff without losses. Two other action failures remained.
+  C→J credit 2/6 to 4/6. No inference to unbiased cases.
+  [K](cx/CHANNEL.md) models Codex's wider guard and narrower beam
+  to resolve two nominal J packaging conflicts. The net stock
+  increase over a square tube option is $4.10 at assumed cut sizes.
+  Verify actual fit and measure any new wall losses independently.

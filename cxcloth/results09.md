@@ -381,3 +381,56 @@ CPU package 92 °C, at least 7,298 MiB free. Board activity peaked
 at 97%. No abort. The contact rules and the aiming and depth
 commands change together between nodes2 and both2. The next
 [quadrature test](protocol14.md) keeps the improved path fixed.
+
+## Full R2 controls · 16 December 2026 UTC
+
+Each of the five completed trials passed an independent
+[journal readback](carry.py) through all 34,201 exchanges.
+The [machine table](results/cxcloth09_r2.csv) connects each row to
+its report, source, clock, hashes and GPU continuation logs. Clocks
+below count observations within **one** known scene.
+
+| Motion and sites | Acquired / 24 | Both pads during carry / 6,120 | Both pads at hold / 1,400 | Slip mm | Task |
+|---|---:|---:|---:|---:|---|
+| [Original](results/cxcloth09_nodes2_full_audit.json) | 0 | 0 | 0 | 67.47 | Fail |
+| [Stagger only](results/cxcloth09_stagger2_full_audit.json) | 0 | 0 | 0 | 67.47 | Fail |
+| [Inward aim](results/cxcloth09_aim2_full_audit.json) | 0 | 0 | 0 | 67.47 | Fail |
+| [Extra depth](results/cxcloth09_deep2_full_audit.json) | 24 | 551 | 0 | 67.73 | Fail |
+| [Both](results/cxcloth09_both2_audit.json) | 24 | 6,120 | 1,400 | 8.51 | Pass |
+
+More integration sites reduced closure dropouts from 2,894 to 12 but
+left the pad collision and zero carried mass. Aim alone also failed.
+With the extra 0.25 mm depth alone the pads collided at 11.45 s,
+the load persisted bilaterally in only 9.0% of carry exchanges and
+no material cleared the required height at hold. It passed every
+sampled acquisition check. Failure detection should continue during
+the lift. A single pressure decision at closure cannot certify success.
+Adding inward aim at the same depth avoided that contact and retained
+31.72% of the article mass over 25 mm. All five runs recorded zero
+lower-layer pad force. No averaging over this factorial design
+estimates a household success rate.
+
+The three new full continuations took 565.871, 642.946 and 644.354 s
+including 71.786, 135.755 and 130.720 s of rests respectively.
+Each resumed 9,682 exchanges and evaluated another 24,519 on the
+RTX 4070 Laptop. Peak board activity was 94–95%, allocation 192 MiB,
+at least 7,272 MiB free, CPU package peak 90 °C and GPU peak 62 °C.
+No new thermal interruptions. The [full control film audit](results/cxcloth09_nodes2_full_film.json)
+decoded all 449 frames at 25 Hz and reproduced the saved trace
+and video hashes. Keep its continuous film local.
+
+Use the guarded `cloth-block-CELL-full-resume` then the modern CPU
+`cxcloth.carry CELL` on each completed cell. Rebuild the portable
+table with the following command.
+
+```bash
+python -B -m cxcloth.pile_table nodes2 stagger2 aim2 deep2 both2
+```
+
+[Three further CPU controls](results/cxcloth14_setup.json) matched
+the combined motion hash, retained all lower pressure sites and
+passed the scalar checks for 41,883, 48,153 and 55,713 sites. Their
+largest vertex force discrepancy was under 0.121 µN. Follow the
+[fixed pressure sensitivity protocol](protocol14.md) before treating
+the pickup as robust to contact integration. A physical textile
+comparison and a complete garment task remain open.

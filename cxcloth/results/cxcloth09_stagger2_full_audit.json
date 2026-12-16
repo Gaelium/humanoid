@@ -1,0 +1,51 @@
+{
+  "all_lower_peak_N": 0.0,
+  "archive_exact": false,
+  "archived_overlap": 33482,
+  "batch": "cxcloth09",
+  "blocks": 172,
+  "carry": {
+    "exchanges": 6120,
+    "lower_peak_N": 0.0,
+    "minimum_N": 0.0,
+    "paired": 0,
+    "sample_paired": 0,
+    "samples": 306
+  },
+  "cell": "stagger2",
+  "chain_sha256": "0dcc5ec6c90430a56decb89d8820fab4e3b8c75bf241ba6ce10cd72440f61f5e",
+  "events": [
+    "collision",
+    "acquire",
+    "pair",
+    "lift",
+    "slip"
+  ],
+  "exchanges": 34201,
+  "first_hold": 51920,
+  "full_sha256": "82115bd4415fed0262777f67a5cb970b85de190c31860eab447f39da294eef78",
+  "grip_sha256": "b482889de920a3593497c96aab4916232fe4f64ee547a0dd6b292b728cfadd95",
+  "hold": {
+    "exchanges": 1400,
+    "lower_peak_N": 0.0,
+    "minimum_N": 0.0,
+    "paired": 0,
+    "sample_paired": 0,
+    "samples": 70
+  },
+  "hold_mesh_checks": 7,
+  "hold_samples": 70,
+  "indent_limit_mm": 1.0,
+  "margin_mm": 22.261204935181432,
+  "outcome": "fail",
+  "reader_sha256": "d80ff40687b72888a04f16e1de3a9540ed5798ad3db929290eca633f8b5aeb51",
+  "scalar_faults": [
+    "acquire",
+    "lift",
+    "pair",
+    "slip"
+  ],
+  "stage": "full",
+  "tail_beyond_reference": 719,
+  "tail_peak_N": 0.0
+}

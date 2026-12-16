@@ -120,3 +120,33 @@ These six selected pairs verify the harness. No new task credit
 outside this panel is inferred. The unaltered wider-panel protocol
 still applies. Real motor envelopes, pulley engagement and guard
 coverage are separate checks.
+
+## Wider guard follow-up
+
+The [cxcase03 model](CHANNEL.md) verified both arm inertias. In
+the [replay](results/cxcase03_full.json) six box placements across
+147,056 return poses matched on CPU and CUDA to 6.67 × 10⁻¹⁶ m,
+with identical decisions, median 35.28 vs 9.90 ms (3.56×).
+Total guarded time was 2.757 s including 0.533 s rest, at most
+77/48 °C CPU/GPU, peak board activity 50%, worker peak 192 MiB
+and at least 7,271 MiB free.
+
+Of 35 witnesses, J cleared 4 mm on 33, K on 30. One J beam already
+overlapped a cupboard return by 3.307 mm on 12420335 despite a
+positive yaw-box margin. The earlier filter only tested the yaw
+box. K added the following three overlaps compared with J.
+
+| Seed | Task | J minimum mm | K minimum mm |
+|---:|---|---:|---:|
+| 12420735 | Cupboard | 9.302 | −0.168 |
+| 12421831 | Drawer | 3.803 | −0.797 |
+| 12421930 | Drawer | 5.413 | −0.502 |
+
+A third threshold regression occurred on cupboard 12421234
+(7.056 to 1.005 mm), without new penetration. The 70 applicable
+gains and nine other losses kept at least 4 mm in all three
+variants. K **fails** the no-new-overlap gate. Defer K motion.
+Inspect real guard contours and the forward clearance of the beam
+before broadening the study. Testing a tapered shroud must retain
+coverage of the motors, pinions, wheel and mounting space. Do not
+assign new motion credit from a static check.

@@ -184,3 +184,18 @@ Use [the updated launch nesting](cx/GPU.md) including logical
 CPU 22 for storage accounting on this host. If thermal interruptions
 recur, pause high-load studies and inspect the local logs. All trace
 IDs, raw journals and footage remain private.
+
+### 16 December UTC · overnight follow-up
+
+Read [the placement replay](cx/CASE02.md) and [packaging limits](cx/CHANNEL.md).
+J recovered a drawer and handoff in a selected motion pilot. Compare
+the full panel before promoting it. K resolved two nominal packaging
+conflicts but failed the wall gate. Test the guard contour and
+remaining beam issue independently. No purchasing recommendation.
+[Full pickup controls](cxcloth/results09.md) separate the combined
+pass from depth alone, which passed acquisition but lost the garment.
+Check [pressure quadrature](cxcloth/protocol14.md) next.
+Retain the [thermal controls](cx/GPU.md). Both accounting children
+run on logical 22. The busiest logical lane, the hottest measured
+physical core and the source of a transient are distinct observations.
+Never act on incidental editor processes.

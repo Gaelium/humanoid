@@ -1,0 +1,2 @@
+started_utc,job,run,checkpoint_blocks,prefix_end_tick_inclusive,restored_exchanges,new_saved_exchanges,worker_exit,elapsed_s,rest_s,cpu_peak_C,gpu_peak_C,activity_peak_pct,worker_peak_MiB,min_free_MiB,power_peak_W,telemetry_samples,max_interval_ms,start_sha256,telemetry_sha256
+2026-12-16T04:57:36.037365Z,cloth-block-deep2-full-resume,05d111d2210a4c26a0df0adcdf24952c,172,71719,9682,24519,0,644.354,130.72,90,62,95,192,7272,55.37,12237,117.34,d5f88294dbf87578342771fbbdd67d5831e142a1850e12640b8a41aa66dfbb29,1b30fd7b2cf5e5513665e6c6cc1aa6d828d850795da8ad442dec3f900ba290ea
