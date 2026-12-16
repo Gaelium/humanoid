@@ -27,7 +27,9 @@ TASKS = {"probe": ("accelerated.probe",),
          "ray-smoke": ("cxsense.raysmoke",),
          "ray": ("cxsense.raybench", "run"),
          "ray-resume": ("cxsense.raybench", "resume"),
+         "ray-cross": ("cxsense.raycross", "modern"),
          "rigid": ("cx.rigid", "warp"),
+         "cloth-kernel": ("cxcloth.coupled_speed", "cuda"),
          "ordered": ("robot.run", "replay", "flexorder-0000-b6d00f03"),
          "parallel": ("robot.run", "replay", "flexgpu128-0000-e5c55de1")}
 

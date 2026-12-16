@@ -21,7 +21,8 @@ MODULES = ("cx.launch", "cx.replay", "cx.motion_check", "cxcloth.reaction", "cxc
            "cxsense.ablate", "cxsense.angles", "cxsense.plate", "cxsense.axis", "cxsense.transfer",
            "cxsense.plate_panel", "cxsense.refresh", "cx.check_films", "scripts.verify", "unittest",
            "robot.run", "cxsense.depthbench", "cx.rigid", "cxcloth.coupled_study",
-           "hardware.cx_cost.harness_fit", "cxsense.raybench",
+           "hardware.cx_cost.harness_fit", "cxsense.raybench", "cx.device_report",
+           "cxcloth.coupled_speed", "cxsense.raycross",
            "hardware.cx_cost.tandem", "hardware.cx_cost.tandem_web", "hardware.cx_cost.tandem_elastic")
 START, WARM, STOP, ABORT = 65., 70., 76., 94.
 INTERVAL = .05
@@ -130,6 +131,10 @@ def main():
         p.error("Launch CUDA tests only through cx.device")
     if args.module == "cxcloth.coupled_study" and args.args not in (["--check"], ["--kernel-check"]):
         p.error("Launch cloth simulations only through cx.device")
+    if args.module == "cxcloth.coupled_speed" and args.args != ["cpu"]:
+        p.error("Use cx.device for CUDA contact benchmarks")
+    if args.module == "cxsense.raycross" and args.args not in (["legacy"], ["report"]):
+        p.error("Use cx.device for the modern crossover")
     if args.module == "hardware.cx_cost.harness_fit" and args.args:
         p.error("Use only the pinned simulation tapes for this study")
     if args.module == "cx.rigid" and args.args not in (["native"], ["host"]):

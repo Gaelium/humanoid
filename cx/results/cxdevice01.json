@@ -1,0 +1,960 @@
+{
+  "batch": "cxdevice01",
+  "rigid": {
+    "both_cpus": 62,
+    "inputs": {
+      "harness": "72ab5a7c88effb35182e427be6051b1d469147a4fb406c98b1cc38ca776e2273",
+      "indices": [
+        8,
+        16,
+        24,
+        32,
+        40,
+        48,
+        56,
+        64,
+        77,
+        100,
+        123,
+        146,
+        170,
+        193,
+        216,
+        240,
+        271,
+        275,
+        280,
+        285,
+        289,
+        294,
+        299,
+        304,
+        305,
+        309,
+        313,
+        317,
+        322,
+        326,
+        330,
+        335,
+        336,
+        342,
+        348,
+        354,
+        361,
+        367,
+        373,
+        380,
+        448,
+        450,
+        452,
+        455,
+        457,
+        460,
+        462,
+        465,
+        466,
+        469,
+        472,
+        476,
+        479,
+        483,
+        486,
+        490,
+        518,
+        522,
+        527,
+        531,
+        536,
+        540,
+        545,
+        550
+      ],
+      "repetitions": 5,
+      "steps": 20,
+      "streams": {
+        "ctrl": "f3275f4301b4b6181ee1baf0e2543c0f3e9306fc64389fcd3baf7f3562abf61d",
+        "qpos": "16c609c75a4a5ae78685c62569b43d241d1bc55f8c69bf44e8c9452de18466dd",
+        "qvel": "d98ebb119807b09b2440c0fd0bb8f4da3f635e6d6fe919c8e7dbfc8fa6a074f2"
+      },
+      "tape": "b72dc7dfd40354619f9df888b66be4030d4d780ac5497429942154bf89a8760c",
+      "topology": "db39462a14c6eb6134e19995741c6056281b400f4d500b5adc81b4cc2b17e453",
+      "xml": "7493f230c889e0e800a2d7dc17d03a535d6119e02a1a4f63949ddeb9f27cafc2"
+    },
+    "limits": {
+      "angle_deg": 0.25,
+      "angular_rad_s": 0.1,
+      "linear_m_s": 0.05,
+      "pad_mm": 0.25,
+      "plate_mm": 0.25
+    },
+    "rate_ratio": 1.8637926537982183,
+    "results": {
+      "host": {
+        "array_sha256": "6e2e45a6c23d1504edba026b25b511bb523277bdb715524c63707c6bdb20e273",
+        "bit_repeats": {
+          "features": true,
+          "pos": true,
+          "vel": true
+        },
+        "medians": {
+          "cpu_s": 0.07105934599999997,
+          "elapsed_s": 0.07133122900268063,
+          "integrate_s": 0.06895601100404747
+        },
+        "rate": 17944.454594381063,
+        "references": {
+          "native": {
+            "counts": [
+              62,
+              62,
+              62,
+              62,
+              62
+            ],
+            "failures": [
+              [
+                49,
+                50
+              ],
+              [
+                49,
+                50
+              ],
+              [
+                49,
+                50
+              ],
+              [
+                49,
+                50
+              ],
+              [
+                49,
+                50
+              ]
+            ],
+            "peaks": {
+              "angle_deg": 0.0512210518715086,
+              "angular_rad_s": 0.23098686297696708,
+              "linear_m_s": 0.01898717603019498,
+              "pad_mm": 0.0156825436407862,
+              "plate_mm": 0.07843777916984127
+            },
+            "phases": [
+              {
+                "Approach": 8,
+                "Grip": 8,
+                "Land": 8,
+                "Lift": 8,
+                "Reach": 8,
+                "Release": 6,
+                "Transfer": 8,
+                "Withdraw": 8
+              },
+              {
+                "Approach": 8,
+                "Grip": 8,
+                "Land": 8,
+                "Lift": 8,
+                "Reach": 8,
+                "Release": 6,
+                "Transfer": 8,
+                "Withdraw": 8
+              },
+              {
+                "Approach": 8,
+                "Grip": 8,
+                "Land": 8,
+                "Lift": 8,
+                "Reach": 8,
+                "Release": 6,
+                "Transfer": 8,
+                "Withdraw": 8
+              },
+              {
+                "Approach": 8,
+                "Grip": 8,
+                "Land": 8,
+                "Lift": 8,
+                "Reach": 8,
+                "Release": 6,
+                "Transfer": 8,
+                "Withdraw": 8
+              },
+              {
+                "Approach": 8,
+                "Grip": 8,
+                "Land": 8,
+                "Lift": 8,
+                "Reach": 8,
+                "Release": 6,
+                "Transfer": 8,
+                "Withdraw": 8
+              }
+            ]
+          }
+        },
+        "repeats": {
+          "counts": [
+            64,
+            64,
+            64,
+            64
+          ],
+          "failures": [
+            [],
+            [],
+            [],
+            []
+          ],
+          "peaks": {
+            "angle_deg": 0.0,
+            "angular_rad_s": 0.0,
+            "linear_m_s": 0.0,
+            "pad_mm": 0.0,
+            "plate_mm": 0.0
+          },
+          "phases": [
+            {
+              "Approach": 8,
+              "Grip": 8,
+              "Land": 8,
+              "Lift": 8,
+              "Reach": 8,
+              "Release": 8,
+              "Transfer": 8,
+              "Withdraw": 8
+            },
+            {
+              "Approach": 8,
+              "Grip": 8,
+              "Land": 8,
+              "Lift": 8,
+              "Reach": 8,
+              "Release": 8,
+              "Transfer": 8,
+              "Withdraw": 8
+            },
+            {
+              "Approach": 8,
+              "Grip": 8,
+              "Land": 8,
+              "Lift": 8,
+              "Reach": 8,
+              "Release": 8,
+              "Transfer": 8,
+              "Withdraw": 8
+            },
+            {
+              "Approach": 8,
+              "Grip": 8,
+              "Land": 8,
+              "Lift": 8,
+              "Reach": 8,
+              "Release": 8,
+              "Transfer": 8,
+              "Withdraw": 8
+            }
+          ]
+        },
+        "setup_s": 0.11929577100090683,
+        "solver": "4.1.0",
+        "source": "488bded33773573e225c531f6c179e1b5316e9a6",
+        "source_sha256": "ceed73a7641d2942a803cf3734064ead4cfc3c1c3aa60a76fb36f30b06f92373",
+        "times": [
+          {
+            "contacts": 665,
+            "cpu_s": 0.070958886,
+            "elapsed_s": 0.07115717401029542,
+            "integrate_s": 0.06895601100404747,
+            "max_nefc": 80
+          },
+          {
+            "contacts": 665,
+            "cpu_s": 0.07917849999999993,
+            "elapsed_s": 0.130506993009476,
+            "integrate_s": 0.12811447100830264,
+            "max_nefc": 80
+          },
+          {
+            "contacts": 665,
+            "cpu_s": 0.07206829799999992,
+            "elapsed_s": 0.07228947899420746,
+            "integrate_s": 0.0693150429870002,
+            "max_nefc": 80
+          },
+          {
+            "contacts": 665,
+            "cpu_s": 0.07105934599999997,
+            "elapsed_s": 0.07133122900268063,
+            "integrate_s": 0.0689215210149996,
+            "max_nefc": 80
+          },
+          {
+            "contacts": 665,
+            "cpu_s": 0.07082048499999982,
+            "elapsed_s": 0.07108923600753769,
+            "integrate_s": 0.06893334101187065,
+            "max_nefc": 80
+          }
+        ]
+      },
+      "native": {
+        "array_sha256": "58ad3a4bdb0c39111fee8aebdc377ec7c3a08aefcd8199bae517270dc2311d87",
+        "bit_repeats": {
+          "features": true,
+          "pos": true,
+          "vel": true
+        },
+        "medians": {
+          "cpu_s": 0.13827273799999995,
+          "elapsed_s": 0.1894654689822346,
+          "integrate_s": 0.18739635599195026
+        },
+        "rate": 6755.848476642572,
+        "references": {},
+        "repeats": {
+          "counts": [
+            64,
+            64,
+            64,
+            64
+          ],
+          "failures": [
+            [],
+            [],
+            [],
+            []
+          ],
+          "peaks": {
+            "angle_deg": 0.0,
+            "angular_rad_s": 0.0,
+            "linear_m_s": 0.0,
+            "pad_mm": 0.0,
+            "plate_mm": 0.0
+          },
+          "phases": [
+            {
+              "Approach": 8,
+              "Grip": 8,
+              "Land": 8,
+              "Lift": 8,
+              "Reach": 8,
+              "Release": 8,
+              "Transfer": 8,
+              "Withdraw": 8
+            },
+            {
+              "Approach": 8,
+              "Grip": 8,
+              "Land": 8,
+              "Lift": 8,
+              "Reach": 8,
+              "Release": 8,
+              "Transfer": 8,
+              "Withdraw": 8
+            },
+            {
+              "Approach": 8,
+              "Grip": 8,
+              "Land": 8,
+              "Lift": 8,
+              "Reach": 8,
+              "Release": 8,
+              "Transfer": 8,
+              "Withdraw": 8
+            },
+            {
+              "Approach": 8,
+              "Grip": 8,
+              "Land": 8,
+              "Lift": 8,
+              "Reach": 8,
+              "Release": 8,
+              "Transfer": 8,
+              "Withdraw": 8
+            }
+          ]
+        },
+        "setup_s": 0.2700356819841545,
+        "solver": "3.3.7",
+        "source": "488bded33773573e225c531f6c179e1b5316e9a6",
+        "source_sha256": "00e926cb0f127f75d70686d45b21f56c935bf6e5a68f6cecfdaa50b9cc4775ae",
+        "times": [
+          {
+            "contacts": 719,
+            "cpu_s": 0.138810518,
+            "elapsed_s": 0.1903162710077595,
+            "integrate_s": 0.18824526498792693,
+            "max_nefc": 92
+          },
+          {
+            "contacts": 719,
+            "cpu_s": 0.13023201900000003,
+            "elapsed_s": 0.13064407600904815,
+            "integrate_s": 0.12857719798921607,
+            "max_nefc": 92
+          },
+          {
+            "contacts": 719,
+            "cpu_s": 0.13799279199999992,
+            "elapsed_s": 0.1893610339902807,
+            "integrate_s": 0.18724972099880688,
+            "max_nefc": 92
+          },
+          {
+            "contacts": 719,
+            "cpu_s": 0.13827273799999995,
+            "elapsed_s": 0.1894654689822346,
+            "integrate_s": 0.18739635599195026,
+            "max_nefc": 92
+          },
+          {
+            "contacts": 719,
+            "cpu_s": 0.13950779599999996,
+            "elapsed_s": 0.190925432019867,
+            "integrate_s": 0.1888771440135315,
+            "max_nefc": 92
+          }
+        ]
+      },
+      "warp": {
+        "array_sha256": "37273c7691b2afb7eda2bd39ec7587812da4aa3cc189efb6275d1fc980865b0c",
+        "bit_repeats": {
+          "features": false,
+          "pos": false,
+          "vel": false
+        },
+        "medians": {
+          "cpu_s": 0.03763107999999704,
+          "elapsed_s": 0.038272083998890594,
+          "integrate_s": 0.03264499282836914
+        },
+        "rate": 33444.74264942311,
+        "references": {
+          "host": {
+            "counts": [
+              63,
+              63,
+              63,
+              63,
+              63
+            ],
+            "failures": [
+              [
+                50
+              ],
+              [
+                50
+              ],
+              [
+                50
+              ],
+              [
+                50
+              ],
+              [
+                50
+              ]
+            ],
+            "peaks": {
+              "angle_deg": 0.03713798736397015,
+              "angular_rad_s": 0.16686825324596075,
+              "linear_m_s": 0.00773790207661118,
+              "pad_mm": 0.01205740802376876,
+              "plate_mm": 0.03482581845896574
+            },
+            "phases": [
+              {
+                "Approach": 8,
+                "Grip": 8,
+                "Land": 8,
+                "Lift": 8,
+                "Reach": 8,
+                "Release": 7,
+                "Transfer": 8,
+                "Withdraw": 8
+              },
+              {
+                "Approach": 8,
+                "Grip": 8,
+                "Land": 8,
+                "Lift": 8,
+                "Reach": 8,
+                "Release": 7,
+                "Transfer": 8,
+                "Withdraw": 8
+              },
+              {
+                "Approach": 8,
+                "Grip": 8,
+                "Land": 8,
+                "Lift": 8,
+                "Reach": 8,
+                "Release": 7,
+                "Transfer": 8,
+                "Withdraw": 8
+              },
+              {
+                "Approach": 8,
+                "Grip": 8,
+                "Land": 8,
+                "Lift": 8,
+                "Reach": 8,
+                "Release": 7,
+                "Transfer": 8,
+                "Withdraw": 8
+              },
+              {
+                "Approach": 8,
+                "Grip": 8,
+                "Land": 8,
+                "Lift": 8,
+                "Reach": 8,
+                "Release": 7,
+                "Transfer": 8,
+                "Withdraw": 8
+              }
+            ]
+          },
+          "native": {
+            "counts": [
+              63,
+              63,
+              63,
+              63,
+              63
+            ],
+            "failures": [
+              [
+                49
+              ],
+              [
+                49
+              ],
+              [
+                49
+              ],
+              [
+                49
+              ],
+              [
+                49
+              ]
+            ],
+            "peaks": {
+              "angle_deg": 0.03519356005898432,
+              "angular_rad_s": 0.13219954100104886,
+              "linear_m_s": 0.02347309520676249,
+              "pad_mm": 0.024548627792489407,
+              "plate_mm": 0.09314625968657017
+            },
+            "phases": [
+              {
+                "Approach": 8,
+                "Grip": 8,
+                "Land": 8,
+                "Lift": 8,
+                "Reach": 8,
+                "Release": 7,
+                "Transfer": 8,
+                "Withdraw": 8
+              },
+              {
+                "Approach": 8,
+                "Grip": 8,
+                "Land": 8,
+                "Lift": 8,
+                "Reach": 8,
+                "Release": 7,
+                "Transfer": 8,
+                "Withdraw": 8
+              },
+              {
+                "Approach": 8,
+                "Grip": 8,
+                "Land": 8,
+                "Lift": 8,
+                "Reach": 8,
+                "Release": 7,
+                "Transfer": 8,
+                "Withdraw": 8
+              },
+              {
+                "Approach": 8,
+                "Grip": 8,
+                "Land": 8,
+                "Lift": 8,
+                "Reach": 8,
+                "Release": 7,
+                "Transfer": 8,
+                "Withdraw": 8
+              },
+              {
+                "Approach": 8,
+                "Grip": 8,
+                "Land": 8,
+                "Lift": 8,
+                "Reach": 8,
+                "Release": 7,
+                "Transfer": 8,
+                "Withdraw": 8
+              }
+            ]
+          }
+        },
+        "repeats": {
+          "counts": [
+            64,
+            64,
+            64,
+            64
+          ],
+          "failures": [
+            [],
+            [],
+            [],
+            []
+          ],
+          "peaks": {
+            "angle_deg": 0.00013746551122922792,
+            "angular_rad_s": 0.0020772275908365104,
+            "linear_m_s": 0.00017833740082538914,
+            "pad_mm": 0.0003919163520258677,
+            "plate_mm": 0.0002691506127743191
+          },
+          "phases": [
+            {
+              "Approach": 8,
+              "Grip": 8,
+              "Land": 8,
+              "Lift": 8,
+              "Reach": 8,
+              "Release": 8,
+              "Transfer": 8,
+              "Withdraw": 8
+            },
+            {
+              "Approach": 8,
+              "Grip": 8,
+              "Land": 8,
+              "Lift": 8,
+              "Reach": 8,
+              "Release": 8,
+              "Transfer": 8,
+              "Withdraw": 8
+            },
+            {
+              "Approach": 8,
+              "Grip": 8,
+              "Land": 8,
+              "Lift": 8,
+              "Reach": 8,
+              "Release": 8,
+              "Transfer": 8,
+              "Withdraw": 8
+            },
+            {
+              "Approach": 8,
+              "Grip": 8,
+              "Land": 8,
+              "Lift": 8,
+              "Reach": 8,
+              "Release": 8,
+              "Transfer": 8,
+              "Withdraw": 8
+            }
+          ]
+        },
+        "setup_s": 119.33267177999369,
+        "solver": "4.1.0",
+        "source": "488bded33773573e225c531f6c179e1b5316e9a6",
+        "source_sha256": "7dac95080e3a2d8c8102b6e02e53cec221a04a85eecce1008bf2a887e6ab314f",
+        "times": [
+          {
+            "cpu_s": 0.03827222700000732,
+            "elapsed_s": 0.038272083998890594,
+            "integrate_s": 0.03295641708374023,
+            "max_contacts": 665,
+            "max_nefc": 80
+          },
+          {
+            "cpu_s": 0.03763107999999704,
+            "elapsed_s": 0.037631270999554545,
+            "integrate_s": 0.03264499282836914,
+            "max_contacts": 663,
+            "max_nefc": 80
+          },
+          {
+            "cpu_s": 0.010527258999999844,
+            "elapsed_s": 0.06318881100742146,
+            "integrate_s": 0.033224704742431645,
+            "max_contacts": 663,
+            "max_nefc": 80
+          },
+          {
+            "cpu_s": 0.041464597000000936,
+            "elapsed_s": 0.0414784110034816,
+            "integrate_s": 0.029807615280151366,
+            "max_contacts": 663,
+            "max_nefc": 80
+          },
+          {
+            "cpu_s": 0.025803879999998003,
+            "elapsed_s": 0.025803660013480112,
+            "integrate_s": 0.020852544784545898,
+            "max_contacts": 664,
+            "max_nefc": 80
+          }
+        ]
+      }
+    }
+  },
+  "supervision": {
+    "depth": {
+      "elapsed_s": 6.474,
+      "exit": 0,
+      "max_interval_ms": 74.76,
+      "min_free_MiB": 7075,
+      "observed_worker_samples": 108,
+      "peak_W": 11.86,
+      "peak_activity_pct": 49,
+      "peak_cpu_C": 76.0,
+      "peak_gpu_C": 45,
+      "peak_worker_MiB": 160.0,
+      "rest_s": 0.628,
+      "samples": 124,
+      "samples_sha256": "53a13bfc51db1ec3e6c0ab301f975c55e514f19ee44f18c2a862c0bf14190b50"
+    },
+    "ordered": {
+      "elapsed_s": 22.702,
+      "exit": 0,
+      "max_interval_ms": 82.44,
+      "min_free_MiB": 5935,
+      "observed_worker_samples": 392,
+      "peak_W": 55.32,
+      "peak_activity_pct": 100,
+      "peak_cpu_C": 86.0,
+      "peak_gpu_C": 53,
+      "peak_worker_MiB": 1294.0,
+      "rest_s": 7.246,
+      "samples": 435,
+      "samples_sha256": "78700a74385360cc7a9ee45e359120df2eb6eeeefcab98abdd7a005ab79ba88d"
+    },
+    "ordered_aborted": {
+      "elapsed_s": 6.603,
+      "exit": -9,
+      "max_interval_ms": 1093.15,
+      "min_free_MiB": 5935,
+      "observed_worker_samples": 33,
+      "peak_W": 54.8,
+      "peak_activity_pct": 100,
+      "peak_cpu_C": 65.0,
+      "peak_gpu_C": 50,
+      "peak_worker_MiB": 1294.0,
+      "rest_s": 0.0,
+      "samples": 48,
+      "samples_sha256": "e56057de53956c06c35f7fb8dabc4330da90b588f1358da003ee053c4652fa0c"
+    },
+    "parallel": {
+      "elapsed_s": 7.23,
+      "exit": 1,
+      "max_interval_ms": 79.64,
+      "min_free_MiB": 5717,
+      "observed_worker_samples": 86,
+      "peak_W": 25.71,
+      "peak_activity_pct": 99,
+      "peak_cpu_C": 80.0,
+      "peak_gpu_C": 51,
+      "peak_worker_MiB": 1512.0,
+      "rest_s": 1.009,
+      "samples": 139,
+      "samples_sha256": "90fa38ea0917e8f29bc2725578b7f05bcb44470586a6211acfce48e8d96d16b2"
+    },
+    "probe": {
+      "elapsed_s": 9.484,
+      "exit": 0,
+      "max_interval_ms": 159.75,
+      "min_free_MiB": 7064,
+      "observed_worker_samples": 22,
+      "peak_W": 10.49,
+      "peak_activity_pct": 77,
+      "peak_cpu_C": 87.0,
+      "peak_gpu_C": 44,
+      "peak_worker_MiB": 160.5,
+      "rest_s": 5.092,
+      "samples": 146,
+      "samples_sha256": "592fe6b75c7016e2900b336554f704c185197fc03e425b0badb0b6f44e339d9b"
+    },
+    "ray": {
+      "elapsed_s": 70.742,
+      "exit": 0,
+      "max_interval_ms": 79.67,
+      "min_free_MiB": 7075,
+      "observed_worker_samples": 1344,
+      "peak_W": 12.02,
+      "peak_activity_pct": 64,
+      "peak_cpu_C": 85.0,
+      "peak_gpu_C": 47,
+      "peak_worker_MiB": 160.0,
+      "rest_s": 37.242,
+      "samples": 1360,
+      "samples_sha256": "0ef84f0063bcf970236a793c90b4f6624b330c6d99bab7cb529ad3c1d6e13c52"
+    },
+    "rigid": {
+      "elapsed_s": 121.462,
+      "exit": 0,
+      "max_interval_ms": 87.23,
+      "min_free_MiB": 6945,
+      "observed_worker_samples": 2291,
+      "peak_W": 18.87,
+      "peak_activity_pct": 69,
+      "peak_cpu_C": 92.0,
+      "peak_gpu_C": 49,
+      "peak_worker_MiB": 290.0,
+      "rest_s": 27.59,
+      "samples": 2339,
+      "samples_sha256": "3234714375bcd62fdd214005a46f171fd7e4f186a5fd229e20b776da2579d2fa"
+    }
+  },
+  "towel": {
+    "flexgpu128": {
+      "decision": "fail",
+      "events": [
+        "shift"
+      ],
+      "max_vs_host_norm_mm": 0.18594905216214316,
+      "max_vs_prior_mm": 9.999999999998899e-05,
+      "metric_differences": [
+        "endpoint_mm",
+        "spread_mm"
+      ],
+      "metrics": {
+        "displacement_mm": 17.60425,
+        "spread_mm": 0.00012,
+        "steps": 200,
+        "worlds": 128
+      },
+      "performance": {
+        "cooldown_checks": 0,
+        "cuda_interval_ms": 460.380951,
+        "deterministic_mask": 3,
+        "device": "NVIDIA GeForce RTX 4070 Laptop GPU",
+        "driver": "560.35.05",
+        "guard_wait_s": 0.0,
+        "hardware_thermal_samples": 0,
+        "initial_free_mib": 7071.8125,
+        "initial_temperature_c": 46,
+        "mean_clock_mhz": 2297.5,
+        "mean_gpu_pct": 68.5,
+        "mean_memory_pct": 11.5,
+        "min_free_mib": 5717.8125,
+        "paced_groups": 0,
+        "peak_gpu_pct": 99,
+        "peak_power_w": 19.849,
+        "peak_process_mib": 1512.0,
+        "peak_temperature_c": 50,
+        "peak_used_mib": 2470.1875,
+        "power_cap_samples": 0,
+        "precision": "float32",
+        "samples": 6,
+        "setup_s": 1.602278,
+        "sim_s_per_s": 139.009226,
+        "sm": 89,
+        "software_thermal_samples": 0,
+        "thermal_samples": 0,
+        "vram_mib": 8188.0,
+        "wall_s": 0.460401,
+        "world_steps_s": 55603.690396
+      },
+      "prior_spread_mm": 8.4e-05,
+      "replay": "replay-8b0a7bc5-0000-e0105d89",
+      "revision": "daddbd5b5ac8662d02eb9396eabce3d9480ad36e",
+      "sha256": "40ba0a9911660bfc2b0d1ae1c91499fd9920ae1dfe68a3cf80eddc42728d02d5",
+      "source": "flexgpu128-0000-e5c55de1",
+      "wall_s": 3.58907
+    },
+    "flexhost": {
+      "decision": "fail",
+      "events": [
+        "shift"
+      ],
+      "max_vs_host_norm_mm": 0.0,
+      "max_vs_prior_mm": 0.0,
+      "metric_differences": [],
+      "metrics": {
+        "displacement_mm": 17.400288,
+        "spread_mm": 0.0,
+        "steps": 200,
+        "worlds": 1
+      },
+      "performance": {
+        "device": "CPU",
+        "precision": "float64",
+        "sim_s_per_s": 4.060209,
+        "wall_s": 0.123146,
+        "world_steps_s": 1624.083746
+      },
+      "prior_spread_mm": 0.0,
+      "replay": "replay-8ddc0bba-0000-20488414",
+      "revision": "b3ea9e89e9621fc7d4a1854b6ae2e0dd7309a078",
+      "sha256": "a12017e6898ac3cb944cb2bce453ccd87a2f63e3c006a937d7168b0927fe5db8",
+      "source": "flexhost-0000-0860e7ca",
+      "wall_s": 0.24161
+    },
+    "flexorder": {
+      "decision": "fail",
+      "events": [
+        "shift"
+      ],
+      "max_vs_host_norm_mm": 0.18585359829715303,
+      "max_vs_prior_mm": 0.0,
+      "metric_differences": [],
+      "metrics": {
+        "displacement_mm": 17.604189,
+        "spread_mm": 0.0,
+        "steps": 200,
+        "worlds": 1
+      },
+      "performance": {
+        "cooldown_checks": 0,
+        "cuda_interval_ms": 10461.822266,
+        "deterministic_mask": 7,
+        "device": "NVIDIA GeForce RTX 4070 Laptop GPU",
+        "driver": "560.35.05",
+        "guard_wait_s": 0.0,
+        "hardware_thermal_samples": 0,
+        "initial_free_mib": 7071.8125,
+        "initial_temperature_c": 45,
+        "mean_clock_mhz": 2405.15625,
+        "mean_gpu_pct": 92.354167,
+        "mean_memory_pct": 55.5625,
+        "min_free_mib": 5935.8125,
+        "paced_groups": 0,
+        "peak_gpu_pct": 100,
+        "peak_power_w": 55.318,
+        "peak_process_mib": 1294.0,
+        "peak_temperature_c": 53,
+        "peak_used_mib": 2252.1875,
+        "power_cap_samples": 83,
+        "precision": "float32",
+        "samples": 96,
+        "setup_s": 7.495725,
+        "sim_s_per_s": 0.047793,
+        "sm": 89,
+        "software_thermal_samples": 0,
+        "thermal_samples": 0,
+        "vram_mib": 8188.0,
+        "wall_s": 10.461816,
+        "world_steps_s": 19.117139
+      },
+      "prior_spread_mm": 0.0,
+      "replay": "replay-9ebd910b-0000-5d3715f8",
+      "revision": "daddbd5b5ac8662d02eb9396eabce3d9480ad36e",
+      "sha256": "38dd880a04943c7aec22343064ba2ad193d4bf117b56848b7ae9c4eb7ba73527",
+      "source": "flexorder-0000-b6d00f03",
+      "wall_s": 20.0056
+    }
+  }
+}

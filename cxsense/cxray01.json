@@ -1,0 +1,137 @@
+{
+  "batch": "cxray01",
+  "cases_sha256": "7591393ee046d01065997a0c93cc9c881c8e4de252f987fbc195d3b78093139d",
+  "checkpoint": "0db3004dc9689f8f8f0aa4af2199df5ce8d044ee",
+  "commit": "a6c252bcae003f52e130a5f53edf540d1354ad5f",
+  "components": {
+    "cpu_cast_s": 58.691807224,
+    "cuda_cast_s": 0.728051974,
+    "gpu_D_s": 0.136758657,
+    "noise_cpu_frames_s": 1.6668395020000002,
+    "noise_cuda_frames_s": 1.6662898190000002,
+    "shared_model_s": 2.2731998360000003,
+    "shared_rays_s": 2.9430950090000003
+  },
+  "cpu_s": 32.164,
+  "files_sha256": "ccd4c40dfa1c68b41e0afdd7b21481ede2fe520d8826d01ab3b37c4ae9b63376",
+  "max_rss_kib": 601760,
+  "packages": {
+    "mujoco": "4.1.0",
+    "numpy": "2.2.6",
+    "scipy": "1.15.3"
+  },
+  "python": "3.12.16",
+  "results": {
+    "archive_models": 160,
+    "article_errors": 0,
+    "casts": 200,
+    "checks": 280,
+    "cpu_valid": 32052178,
+    "equal_images": 320,
+    "equal_wilson95": [
+      0.9881,
+      1.0
+    ],
+    "gpu_valid": 32052178,
+    "images": 320,
+    "label_errors": 37,
+    "largest_error_m": 3.5087488470253447e-12,
+    "matching_models": 160,
+    "matching_states": 160,
+    "missing_mask_differences": 0,
+    "over_tolerance": 0,
+    "pixel_differences": 0,
+    "rays": 39321600,
+    "repeats": 40,
+    "retain": false,
+    "same_D": 0,
+    "same_archive": false,
+    "same_archive_cpu": 0,
+    "same_archive_gpu": 0,
+    "same_version": true,
+    "stable": 40,
+    "validity_errors": 0
+  },
+  "rows_sha256": "a14f5ccc83ea1d5f6ce56582e2288b9fafe4c4f8ba1ce98f719fbd713c8e15ca",
+  "setup_s": 0.696713,
+  "smoke": {
+    "max_error_m": 3.8191672047105385e-14,
+    "near": 9361,
+    "rays": 16896
+  },
+  "spec": {
+    "casts": {
+      "can": [
+        "can"
+      ],
+      "drift": [
+        "drift"
+      ],
+      "forward": [
+        "forward"
+      ],
+      "lateral": [
+        "lateral"
+      ],
+      "original": [
+        "initial",
+        "repeat",
+        "dusk",
+        "glare"
+      ]
+    },
+    "control": {
+      "batch": "cxrefresh01",
+      "commit": "63f79260c6049a597e1da9cb4d3248265ddfd0df",
+      "packages": {
+        "mujoco": "3.3.7",
+        "numpy": "2.2.6",
+        "scipy": "1.15.3"
+      },
+      "python": "3.10.12",
+      "raw_digest": "099a7d8caeeb2934d63262bc43df15d4ff59c59050bcce66fe21ca41a191f4cd",
+      "source": "0c8347bc65ac2b3e1be177ad2111ba53f0e61fe725c8259eb56b9260781a0cfe"
+    },
+    "gpu": {
+      "arch": 89,
+      "device": "NVIDIA GeForce RTX 4070 Laptop GPU",
+      "warp": "1.20.1"
+    },
+    "padding": 1e-05,
+    "tolerance_m": 1e-08,
+    "types": {
+      "BOX": 6,
+      "CAPSULE": 3,
+      "CYLINDER": 5,
+      "ELLIPSOID": 4,
+      "PLANE": 0,
+      "SPHERE": 2
+    }
+  },
+  "start": "2026-12-16T02:38:08.873954+00:00",
+  "threads": {
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1"
+  },
+  "timings": {
+    "cpu_ms": {
+      "maximum": 7445.6047,
+      "median": 166.3253,
+      "p95": 593.0745
+    },
+    "cuda_faster": 200,
+    "cuda_ms": {
+      "maximum": 57.7886,
+      "median": 3.315,
+      "p95": 3.8313
+    },
+    "latency_gate": true,
+    "mean_task_saving_ms": 163.359203125,
+    "ratio": 50.17295651317474,
+    "task_mix95_ms": [
+      161.78980658749998,
+      165.94756274999997
+    ]
+  },
+  "wall_s": 69.451
+}

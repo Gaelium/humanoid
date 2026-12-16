@@ -1,0 +1,158 @@
+# GPU operation and measured limits · 16 December 2026 UTC
+
+The RTX 4070 Laptop GPU can execute the frozen Warp simulations without
+system modifications. Use it for the active coupled pile study and for
+validated image operations. Keep the original native CPU branch as a
+separate scoring control. Both the full-robot solver and the camera
+renderer failed at least one cross-version check.
+
+## One worker across both lines
+
+Use the original Codex root. Inspect process names, CPU load, project
+locks, both project storage footprints and the physical device before
+bulk work. The execution sandbox lacked NVIDIA device nodes. The
+authorized host command below sees them. A missing device, absent NVML,
+unavailable monitor, competition or failed preflight blocks the GPU job.
+Do not switch to another solver or change drivers. The wrapper uses
+the existing `.local/gpu` interpreter and project caches.
+
+```bash
+ps -eo pid,comm,pcpu,psr --sort=-pcpu | head -20
+lslocks --noheadings --output PID,PATH
+nvidia-smi
+source scripts/env.sh
+python -m robot.storage
+bash cx/gpu.sh probe
+```
+
+[The external monitor](device.py) holds the Codex root's
+`.local/accelerator.lock` and `.local/cxjobs/cpu.lock` with nonblocking
+exclusive flock for the lifetime of the simulation. The worker inherits
+the descriptors. A cooperating external scheduler should acquire this
+same accelerator inode before starting a GPU job, for example
+`flock --nonblock "$CODEX_ROOT/.local/accelerator.lock" COMMAND` with
+the absolute root above. Do not wrap `cx/gpu.sh` a second time.
+Codex never writes a lock in the independent checkout. It checks for
+legacy lock owners there via inode metadata and reads the physical GPU's
+compute-process list before and throughout each run. This cannot stop
+another program from bypassing the advisory lock. If another compute
+worker appears the supervisor terminates its own group.
+
+- The monitor runs on CPU 24 and the worker on CPU 28 at low priority,
+  with one math thread. A CPU-only comparison uses `cx.cool` on 28.
+  A first attempt sharing one CPU for monitor and worker had a 1.093 s
+  telemetry gap. It was terminated and preserved. Its completed repeat
+  with separate lanes had a maximum interval of 82.44 ms.
+- Check NVML and the package sensor approximately every 50 ms, including
+  setup, compilation, pauses and exit. Start at ≤70 °C GPU and ≥3,328 MiB
+  free, ≥5,376 MiB for large dynamics. Pause submissions at 81 °C until
+  ≤74 °C. **Terminate at 85 °C**, below 1,332 MiB free, on a gap over
+  one second, or on telemetry or lease failure. A pause cannot interrupt
+  a kernel already in flight. Keep submissions bounded.
+- The CPU policy starts at ≤65 °C, inserts short rests starting at
+  70 °C and longer cooldowns from 76 °C. It aborts at 94 °C package
+  temperature. This is a conservative project setting. Even an idle
+  project recorded 97 °C in a 100 s passive log. Package peaks include
+  other applications. Report all interruptions, including scheduler
+  pauses inside timed regions. Never adjust OS power or thermal settings.
+- Preserve `.local/cxjobs/device` CSVs and `.local/cx01/jobs` transcripts
+  locally. The probe verified 4,194,304 values on CUDA and NVIDIA EGL.
+  The host reported 8,188 MiB, driver 560.35.05, CUDA driver API 12.6.
+  The existing Python 3.12.16 environment includes MuJoCo Core and
+  MuJoCo Warp 4.1.0, Warp 1.20.1+cu12, CUDA toolkit 12.9 and Newton 1.9.0.
+  The existing Python 3.10 environment retains MuJoCo 3.3.7.
+
+## Replays of archived cloth, 200 steps per world
+
+Each parent used source `daddbd5b5ac8662d02eb9396eabce3d9480ad36e`
+verified by the original replay loader. Every world started with the same
+towel. All three reproduced the historical **shift failure**. Peak GPU
+activity includes all graphics and background use during supervision.
+Reported CUDA intervals, worker allocation and completed simulated steps
+provide separate evidence that the worker executed on the device.
+
+| Parent | Worlds | Measured wall s | Aggregate steps/s | Mean GPU % in solver | Peak worker MiB | Peak GPU °C | Strict match |
+|---|---:|---:|---:|---:|---:|---:|---|
+| flexhost-0000-0860e7ca | 1 | 0.123146 | 1,624.08 | — | — | — | yes |
+| flexorder-0000-b6d00f03 | 1 | 10.461816 | 19.12 | 92.35 | 1,294 | 53 | yes |
+| flexgpu128-0000-e5c55de1 | 128 | 0.460401 | 55,603.69 | 68.50 | 1,512 | 51 | **no** |
+
+The throughput batch ran 25,600 steps in a 460.38 ms CUDA interval.
+Pooled speed was 34.24× the single CPU lane. One world took longer
+and the ordered single-world CUDA path was much slower. Solver precision,
+ordering and batch size differ. The strict 128-copy repeat failed on
+a 0.0001 mm endpoint coordinate change and 0.000120 vs 0.000084 mm
+spread. Its maximum endpoint distance from the new CPU reference was
+0.18595 mm. All displacement values exceeded 17 mm against the archived
+3 mm limit. These repeated copies yield one configuration and no new
+independent task trials.
+
+```bash
+source scripts/gpu-env.sh
+python -m robot.storage --gb .5 taskset -c 28 nice -n 15 "$GPU_PYTHON" -B -s -m cx.cool robot.run replay flexhost-0000-0860e7ca
+bash cx/gpu.sh ordered
+bash cx/gpu.sh parallel
+```
+
+The last command retained its original nonzero replay result. No
+tolerance has been changed. See the [machine record](results/cxdevice01.json)
+for raw hashes, exit status, process allocation and exact measurements.
+
+## Full two-arm dynamics across distinct states
+
+[Protocol and rerun commands](RIGID.md) were frozen at
+`488bded33773573e225c531f6c179e1b5316e9a6`. Five repeats after warmup,
+64 independent initializations from a single recorded plate trajectory,
+20 simulator steps per state. The medians include preparation of each
+batch, resets and readback. Integration excludes reset and readback.
+Setup includes a discarded warm run. CPU times are process seconds.
+
+| Backend | Setup s | Batch ms | Integration ms | CPU ms | World steps/s | Bitwise repeats |
+|---|---:|---:|---:|---:|---:|---|
+| Original CPU 3.3.7 | 0.270 | 189.47 | 187.40 | 138.27 | 6,756 | yes |
+| CPU 4.1.0 | 0.119 | 71.33 | 68.96 | 71.06 | 17,944 | yes |
+| CUDA 4.1.0 | 119.333 | 38.27 | 32.64 | 37.63 | 33,445 | no |
+
+**1.86×** throughput over the same-version CPU under the active thermal
+guards clears the 1.5× speed target. The batch still exceeds the 5 ms
+prediction horizon. Setup was dominated by cold compilation and pauses.
+At these medians, setup amortizes only after about 3,607 batches versus
+the same-version CPU. No real-time control claim. The 4.95× comparison
+with the original includes a large CPU version effect. Peak board
+activity 69%, worker 290 MiB, GPU 49 °C, CPU package 92 °C and minimum
+free 6,945 MiB. The supervisor recorded 27.59 s of rest in 121.46 s.
+
+| Prediction vs reference | Within all limits in every repeat | Plate mm | Pads mm | Angle ° | Linear m/s | Angular rad/s | Failing lanes |
+|---|---:|---:|---:|---:|---:|---:|---|
+| 4.1 CPU vs 3.3.7 CPU | 62/64 | 0.07844 | 0.01568 | 0.05122 | 0.01899 | 0.23099 | 49, 50 |
+| CUDA vs 3.3.7 CPU | 63/64 | 0.09315 | 0.02455 | 0.03519 | 0.02347 | 0.13220 | 49 |
+| CUDA vs 4.1 CPU | 63/64 | 0.03483 | 0.01206 | 0.03714 | 0.00774 | 0.16687 | 50 |
+
+Only **62/64** CUDA predictions clear both controls. The failure is
+plate angular rate at release, beyond the predeclared 0.10 rad/s gate
+on tape frames 469 and 472. Every measured repeat identifies the same
+lanes. CUDA repeat differences themselves stay within the gates, with a
+maximum of 0.00208 rad/s relative to its first repeat. Treat CUDA rigid
+results as diagnostics until these contact differences are resolved.
+No force, clearance, intervention or execution credit follows from
+these short, held-command predictions. Correlated states do not estimate
+household success. Next separate input rounding from contact selection
+and integration, and measure an independent native fallback cost.
+
+## Depth, rendering and flexible contact
+
+- [Paired image operations](../cxsense/cxdepth01.md) matched all 320
+  frozen inputs with 4.41× and 26.69× median speed on cleaning and
+  direct comparison respectively. Keep the original CPU implementations.
+- [Ray casting](../cxsense/cxray01.md) reproduced all 320 contemporary
+  CPU images, but zero historical images on either backend. Investigate
+  the version transition before changing a camera or sensor benchmark.
+- [Full pile dynamics](../cxcloth/protocol09.md) uses the production
+  shell and monitored native robot with CUDA contact. The initial 282
+  exchanges matched the archive before material contact. Require
+  loaded contact agreement separately.
+
+With the original local logs present, `python -m cx.device_report`
+regenerates the compact record. This is a fixed audit of the listed
+executions. Independent reruns receive new identifiers. Preserve both
+sets, including misses and the interrupted first attempt.
