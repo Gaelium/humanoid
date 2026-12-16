@@ -1,0 +1,4350 @@
+{
+  "batch": "cxwheel03",
+  "checked": 8534,
+  "cpu_s": 466.323,
+  "elapsed_s": 1951.238,
+  "fable": "9824e719022a6a34198d291a9e92998af14a4aaa",
+  "files_sha256": "74a5706516d081c65ca316db76c90569976c438d66e1d9eaae452da2a6356ffc",
+  "hz": {
+    "100": {
+      "budgets": {
+        "local": {
+          "advance": false,
+          "before": 4,
+          "min_lead_ms": {
+            "tip": 920,
+            "traction": 1525
+          }
+        },
+        "remote": {
+          "advance": false,
+          "before": 4,
+          "min_lead_ms": {
+            "tip": 880,
+            "traction": 1485
+          }
+        }
+      },
+      "counts": {
+        "early": 4,
+        "false": 36
+      },
+      "max_delay_ms": -695,
+      "min_delay_ms": -1410
+    },
+    "20": {
+      "budgets": {
+        "local": {
+          "advance": false,
+          "before": 9,
+          "min_lead_ms": {
+            "tip": -505,
+            "traction": 60
+          }
+        },
+        "remote": {
+          "advance": false,
+          "before": 9,
+          "min_lead_ms": {
+            "tip": -545,
+            "traction": 20
+          }
+        }
+      },
+      "counts": {
+        "absent": 180,
+        "late": 1,
+        "timely": 19
+      },
+      "max_delay_ms": 730,
+      "min_delay_ms": 50
+    },
+    "200": {
+      "budgets": {
+        "local": {
+          "advance": false,
+          "before": 2,
+          "min_lead_ms": {
+            "tip": 930,
+            "traction": 1535
+          }
+        },
+        "remote": {
+          "advance": false,
+          "before": 2,
+          "min_lead_ms": {
+            "tip": 890,
+            "traction": 1495
+          }
+        }
+      },
+      "counts": {
+        "early": 2,
+        "false": 18
+      },
+      "max_delay_ms": -705,
+      "min_delay_ms": -1405
+    },
+    "40": {
+      "budgets": {
+        "local": {
+          "advance": false,
+          "before": 10,
+          "min_lead_ms": {
+            "tip": 90,
+            "traction": 280
+          }
+        },
+        "remote": {
+          "advance": false,
+          "before": 10,
+          "min_lead_ms": {
+            "tip": 50,
+            "traction": 240
+          }
+        }
+      },
+      "counts": {
+        "absent": 90,
+        "early": 5,
+        "timely": 5
+      },
+      "max_delay_ms": 45,
+      "min_delay_ms": -380
+    },
+    "50": {
+      "budgets": {
+        "local": {
+          "advance": false,
+          "before": 8,
+          "min_lead_ms": {
+            "tip": 190,
+            "traction": 650
+          }
+        },
+        "remote": {
+          "advance": false,
+          "before": 8,
+          "min_lead_ms": {
+            "tip": 150,
+            "traction": 610
+          }
+        }
+      },
+      "counts": {
+        "absent": 27,
+        "early": 5,
+        "false": 45,
+        "timely": 3
+      },
+      "max_delay_ms": 35,
+      "min_delay_ms": -1360
+    }
+  },
+  "max_rss_kib": 285512,
+  "records": [
+    {
+      "checked": 510,
+      "events_ms": {
+        "collision": 5830,
+        "tip": 6060,
+        "traction": 6665
+      },
+      "id": "plate/room/A",
+      "phases": [
+        {
+          "alarm_ms": 5900,
+          "delay_ms": 70,
+          "hz": 20,
+          "lead_ms": {
+            "local": {
+              "tip": 155,
+              "traction": 760
+            },
+            "remote": {
+              "tip": 115,
+              "traction": 720
+            }
+          },
+          "offset_ms": 0,
+          "outcome": "timely"
+        },
+        {
+          "alarm_ms": 5905,
+          "delay_ms": 75,
+          "hz": 20,
+          "lead_ms": {
+            "local": {
+              "tip": 150,
+              "traction": 755
+            },
+            "remote": {
+              "tip": 110,
+              "traction": 715
+            }
+          },
+          "offset_ms": 5,
+          "outcome": "timely"
+        },
+        {
+          "alarm_ms": 6560,
+          "delay_ms": 730,
+          "hz": 20,
+          "lead_ms": {
+            "local": {
+              "tip": -505,
+              "traction": 100
+            },
+            "remote": {
+              "tip": -545,
+              "traction": 60
+            }
+          },
+          "offset_ms": 10,
+          "outcome": "late"
+        },
+        {
+          "alarm_ms": 5915,
+          "delay_ms": 85,
+          "hz": 20,
+          "lead_ms": {
+            "local": {
+              "tip": 140,
+              "traction": 745
+            },
+            "remote": {
+              "tip": 100,
+              "traction": 705
+            }
+          },
+          "offset_ms": 15,
+          "outcome": "timely"
+        },
+        {
+          "alarm_ms": 5920,
+          "delay_ms": 90,
+          "hz": 20,
+          "lead_ms": {
+            "local": {
+              "tip": 135,
+              "traction": 740
+            },
+            "remote": {
+              "tip": 95,
+              "traction": 700
+            }
+          },
+          "offset_ms": 20,
+          "outcome": "timely"
+        },
+        {
+          "alarm_ms": 5925,
+          "delay_ms": 95,
+          "hz": 20,
+          "lead_ms": {
+            "local": {
+              "tip": 130,
+              "traction": 735
+            },
+            "remote": {
+              "tip": 90,
+              "traction": 695
+            }
+          },
+          "offset_ms": 25,
+          "outcome": "timely"
+        },
+        {
+          "alarm_ms": 5880,
+          "delay_ms": 50,
+          "hz": 20,
+          "lead_ms": {
+            "local": {
+              "tip": 175,
+              "traction": 780
+            },
+            "remote": {
+              "tip": 135,
+              "traction": 740
+            }
+          },
+          "offset_ms": 30,
+          "outcome": "timely"
+        },
+        {
+          "alarm_ms": 5885,
+          "delay_ms": 55,
+          "hz": 20,
+          "lead_ms": {
+            "local": {
+              "tip": 170,
+              "traction": 775
+            },
+            "remote": {
+              "tip": 130,
+              "traction": 735
+            }
+          },
+          "offset_ms": 35,
+          "outcome": "timely"
+        },
+        {
+          "alarm_ms": 5890,
+          "delay_ms": 60,
+          "hz": 20,
+          "lead_ms": {
+            "local": {
+              "tip": 165,
+              "traction": 770
+            },
+            "remote": {
+              "tip": 125,
+              "traction": 730
+            }
+          },
+          "offset_ms": 40,
+          "outcome": "timely"
+        },
+        {
+          "alarm_ms": 5895,
+          "delay_ms": 65,
+          "hz": 20,
+          "lead_ms": {
+            "local": {
+              "tip": 160,
+              "traction": 765
+            },
+            "remote": {
+              "tip": 120,
+              "traction": 725
+            }
+          },
+          "offset_ms": 45,
+          "outcome": "timely"
+        },
+        {
+          "alarm_ms": 5875,
+          "delay_ms": 45,
+          "hz": 40,
+          "lead_ms": {
+            "local": {
+              "tip": 180,
+              "traction": 785
+            },
+            "remote": {
+              "tip": 140,
+              "traction": 745
+            }
+          },
+          "offset_ms": 0,
+          "outcome": "timely"
+        },
+        {
+          "alarm_ms": 5855,
+          "delay_ms": 25,
+          "hz": 40,
+          "lead_ms": {
+            "local": {
+              "tip": 200,
+              "traction": 805
+            },
+            "remote": {
+              "tip": 160,
+              "traction": 765
+            }
+          },
+          "offset_ms": 5,
+          "outcome": "timely"
+        },
+        {
+          "alarm_ms": 5860,
+          "delay_ms": 30,
+          "hz": 40,
+          "lead_ms": {
+            "local": {
+              "tip": 195,
+              "traction": 800
+            },
+            "remote": {
+              "tip": 155,
+              "traction": 760
+            }
+          },
+          "offset_ms": 10,
+          "outcome": "timely"
+        },
+        {
+          "alarm_ms": 5865,
+          "delay_ms": 35,
+          "hz": 40,
+          "lead_ms": {
+            "local": {
+              "tip": 190,
+              "traction": 795
+            },
+            "remote": {
+              "tip": 150,
+              "traction": 755
+            }
+          },
+          "offset_ms": 15,
+          "outcome": "timely"
+        },
+        {
+          "alarm_ms": 5845,
+          "delay_ms": 15,
+          "hz": 40,
+          "lead_ms": {
+            "local": {
+              "tip": 210,
+              "traction": 815
+            },
+            "remote": {
+              "tip": 170,
+              "traction": 775
+            }
+          },
+          "offset_ms": 20,
+          "outcome": "timely"
+        },
+        {
+          "alarm_ms": 5840,
+          "delay_ms": 10,
+          "hz": 50,
+          "lead_ms": {
+            "local": {
+              "tip": 215,
+              "traction": 820
+            },
+            "remote": {
+              "tip": 175,
+              "traction": 780
+            }
+          },
+          "offset_ms": 0,
+          "outcome": "timely"
+        },
+        {
+          "alarm_ms": 5865,
+          "delay_ms": 35,
+          "hz": 50,
+          "lead_ms": {
+            "local": {
+              "tip": 190,
+              "traction": 795
+            },
+            "remote": {
+              "tip": 150,
+              "traction": 755
+            }
+          },
+          "offset_ms": 5,
+          "outcome": "timely"
+        },
+        {
+          "alarm_ms": 5250,
+          "delay_ms": -580,
+          "hz": 50,
+          "lead_ms": {
+            "local": {
+              "tip": 805,
+              "traction": 1410
+            },
+            "remote": {
+              "tip": 765,
+              "traction": 1370
+            }
+          },
+          "offset_ms": 10,
+          "outcome": "early"
+        },
+        {
+          "alarm_ms": 5855,
+          "delay_ms": 25,
+          "hz": 50,
+          "lead_ms": {
+            "local": {
+              "tip": 200,
+              "traction": 805
+            },
+            "remote": {
+              "tip": 160,
+              "traction": 765
+            }
+          },
+          "offset_ms": 15,
+          "outcome": "timely"
+        },
+        {
+          "alarm_ms": 5120,
+          "delay_ms": -710,
+          "hz": 100,
+          "lead_ms": {
+            "local": {
+              "tip": 935,
+              "traction": 1540
+            },
+            "remote": {
+              "tip": 895,
+              "traction": 1500
+            }
+          },
+          "offset_ms": 0,
+          "outcome": "early"
+        },
+        {
+          "alarm_ms": 5135,
+          "delay_ms": -695,
+          "hz": 100,
+          "lead_ms": {
+            "local": {
+              "tip": 920,
+              "traction": 1525
+            },
+            "remote": {
+              "tip": 880,
+              "traction": 1485
+            }
+          },
+          "offset_ms": 5,
+          "outcome": "early"
+        },
+        {
+          "alarm_ms": 5125,
+          "delay_ms": -705,
+          "hz": 200,
+          "lead_ms": {
+            "local": {
+              "tip": 930,
+              "traction": 1535
+            },
+            "remote": {
+              "tip": 890,
+              "traction": 1495
+            }
+          },
+          "offset_ms": 0,
+          "outcome": "early"
+        }
+      ],
+      "samples": 5094,
+      "tape": "1adacac49a0ca70a49dea01a7cb03ab2d9281524aa95d7f6acf7e70b1060eaf1",
+      "telemetry_sha256": "4d3c426136c5e94b50b1c80ae2e4fa3ae09a0e2c02173d589aab6dc283847020"
+    },
+    {
+      "checked": 484,
+      "events_ms": {
+        "collision": 6605,
+        "tip": 6685,
+        "traction": 6875
+      },
+      "id": "bin/both/A",
+      "phases": [
+        {
+          "alarm_ms": 6700,
+          "delay_ms": 95,
+          "hz": 20,
+          "lead_ms": {
+            "local": {
+              "tip": -20,
+              "traction": 170
+            },
+            "remote": {
+              "tip": -60,
+              "traction": 130
+            }
+          },
+          "offset_ms": 0,
+          "outcome": "timely"
+        },
+        {
+          "alarm_ms": 6805,
+          "delay_ms": 200,
+          "hz": 20,
+          "lead_ms": {
+            "local": {
+              "tip": -125,
+              "traction": 65
+            },
+            "remote": {
+              "tip": -165,
+              "traction": 25
+            }
+          },
+          "offset_ms": 5,
+          "outcome": "timely"
+        },
+        {
+          "alarm_ms": 6810,
+          "delay_ms": 205,
+          "hz": 20,
+          "lead_ms": {
+            "local": {
+              "tip": -130,
+              "traction": 60
+            },
+            "remote": {
+              "tip": -170,
+              "traction": 20
+            }
+          },
+          "offset_ms": 10,
+          "outcome": "timely"
+        },
+        {
+          "alarm_ms": 6765,
+          "delay_ms": 160,
+          "hz": 20,
+          "lead_ms": {
+            "local": {
+              "tip": -85,
+              "traction": 105
+            },
+            "remote": {
+              "tip": -125,
+              "traction": 65
+            }
+          },
+          "offset_ms": 15,
+          "outcome": "timely"
+        },
+        {
+          "alarm_ms": 6770,
+          "delay_ms": 165,
+          "hz": 20,
+          "lead_ms": {
+            "local": {
+              "tip": -90,
+              "traction": 100
+            },
+            "remote": {
+              "tip": -130,
+              "traction": 60
+            }
+          },
+          "offset_ms": 20,
+          "outcome": "timely"
+        },
+        {
+          "alarm_ms": 6775,
+          "delay_ms": 170,
+          "hz": 20,
+          "lead_ms": {
+            "local": {
+              "tip": -95,
+              "traction": 95
+            },
+            "remote": {
+              "tip": -135,
+              "traction": 55
+            }
+          },
+          "offset_ms": 25,
+          "outcome": "timely"
+        },
+        {
+          "alarm_ms": 6780,
+          "delay_ms": 175,
+          "hz": 20,
+          "lead_ms": {
+            "local": {
+              "tip": -100,
+              "traction": 90
+            },
+            "remote": {
+              "tip": -140,
+              "traction": 50
+            }
+          },
+          "offset_ms": 30,
+          "outcome": "timely"
+        },
+        {
+          "alarm_ms": 6785,
+          "delay_ms": 180,
+          "hz": 20,
+          "lead_ms": {
+            "local": {
+              "tip": -105,
+              "traction": 85
+            },
+            "remote": {
+              "tip": -145,
+              "traction": 45
+            }
+          },
+          "offset_ms": 35,
+          "outcome": "timely"
+        },
+        {
+          "alarm_ms": 6790,
+          "delay_ms": 185,
+          "hz": 20,
+          "lead_ms": {
+            "local": {
+              "tip": -110,
+              "traction": 80
+            },
+            "remote": {
+              "tip": -150,
+              "traction": 40
+            }
+          },
+          "offset_ms": 40,
+          "outcome": "timely"
+        },
+        {
+          "alarm_ms": 6695,
+          "delay_ms": 90,
+          "hz": 20,
+          "lead_ms": {
+            "local": {
+              "tip": -15,
+              "traction": 175
+            },
+            "remote": {
+              "tip": -55,
+              "traction": 135
+            }
+          },
+          "offset_ms": 45,
+          "outcome": "timely"
+        },
+        {
+          "alarm_ms": 6225,
+          "delay_ms": -380,
+          "hz": 40,
+          "lead_ms": {
+            "local": {
+              "tip": 455,
+              "traction": 645
+            },
+            "remote": {
+              "tip": 415,
+              "traction": 605
+            }
+          },
+          "offset_ms": 0,
+          "outcome": "early"
+        },
+        {
+          "alarm_ms": 6230,
+          "delay_ms": -375,
+          "hz": 40,
+          "lead_ms": {
+            "local": {
+              "tip": 450,
+              "traction": 640
+            },
+            "remote": {
+              "tip": 410,
+              "traction": 600
+            }
+          },
+          "offset_ms": 5,
+          "outcome": "early"
+        },
+        {
+          "alarm_ms": 6560,
+          "delay_ms": -45,
+          "hz": 40,
+          "lead_ms": {
+            "local": {
+              "tip": 120,
+              "traction": 310
+            },
+            "remote": {
+              "tip": 80,
+              "traction": 270
+            }
+          },
+          "offset_ms": 10,
+          "outcome": "early"
+        },
+        {
+          "alarm_ms": 6590,
+          "delay_ms": -15,
+          "hz": 40,
+          "lead_ms": {
+            "local": {
+              "tip": 90,
+              "traction": 280
+            },
+            "remote": {
+              "tip": 50,
+              "traction": 240
+            }
+          },
+          "offset_ms": 15,
+          "outcome": "early"
+        },
+        {
+          "alarm_ms": 6570,
+          "delay_ms": -35,
+          "hz": 40,
+          "lead_ms": {
+            "local": {
+              "tip": 110,
+              "traction": 300
+            },
+            "remote": {
+              "tip": 70,
+              "traction": 260
+            }
+          },
+          "offset_ms": 20,
+          "outcome": "early"
+        },
+        {
+          "alarm_ms": 6220,
+          "delay_ms": -385,
+          "hz": 50,
+          "lead_ms": {
+            "local": {
+              "tip": 460,
+              "traction": 650
+            },
+            "remote": {
+              "tip": 420,
+              "traction": 610
+            }
+          },
+          "offset_ms": 0,
+          "outcome": "early"
+        },
+        {
+          "alarm_ms": 5245,
+          "delay_ms": -1360,
+          "hz": 50,
+          "lead_ms": {
+            "local": {
+              "tip": 1435,
+              "traction": 1625
+            },
+            "remote": {
+              "tip": 1395,
+              "traction": 1585
+            }
+          },
+          "offset_ms": 5,
+          "outcome": "early"
+        },
+        {
+          "alarm_ms": 5330,
+          "delay_ms": -1275,
+          "hz": 50,
+          "lead_ms": {
+            "local": {
+              "tip": 1350,
+              "traction": 1540
+            },
+            "remote": {
+              "tip": 1310,
+              "traction": 1500
+            }
+          },
+          "offset_ms": 10,
+          "outcome": "early"
+        },
+        {
+          "alarm_ms": 5275,
+          "delay_ms": -1330,
+          "hz": 50,
+          "lead_ms": {
+            "local": {
+              "tip": 1405,
+              "traction": 1595
+            },
+            "remote": {
+              "tip": 1365,
+              "traction": 1555
+            }
+          },
+          "offset_ms": 15,
+          "outcome": "early"
+        },
+        {
+          "alarm_ms": 5210,
+          "delay_ms": -1395,
+          "hz": 100,
+          "lead_ms": {
+            "local": {
+              "tip": 1470,
+              "traction": 1660
+            },
+            "remote": {
+              "tip": 1430,
+              "traction": 1620
+            }
+          },
+          "offset_ms": 0,
+          "outcome": "early"
+        },
+        {
+          "alarm_ms": 5195,
+          "delay_ms": -1410,
+          "hz": 100,
+          "lead_ms": {
+            "local": {
+              "tip": 1485,
+              "traction": 1675
+            },
+            "remote": {
+              "tip": 1445,
+              "traction": 1635
+            }
+          },
+          "offset_ms": 5,
+          "outcome": "early"
+        },
+        {
+          "alarm_ms": 5200,
+          "delay_ms": -1405,
+          "hz": 200,
+          "lead_ms": {
+            "local": {
+              "tip": 1480,
+              "traction": 1670
+            },
+            "remote": {
+              "tip": 1440,
+              "traction": 1630
+            }
+          },
+          "offset_ms": 0,
+          "outcome": "early"
+        }
+      ],
+      "samples": 4840,
+      "tape": "3134709ead53502a41bc8dac0ddb7f0cae586edb29697ce67dc71697dd765420",
+      "telemetry_sha256": "40a65957fcc5f4bdc0f4dab2f007d9d0248955ed4aa6edc260dc704fa275aff0"
+    },
+    {
+      "checked": 352,
+      "events_ms": {
+        "collision": null,
+        "tip": null,
+        "traction": null
+      },
+      "id": "mug/both/A",
+      "phases": [
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 0,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 5,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 10,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 15,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 20,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 25,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 30,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 35,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 40,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 45,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 40,
+          "lead_ms": {},
+          "offset_ms": 0,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 40,
+          "lead_ms": {},
+          "offset_ms": 5,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 40,
+          "lead_ms": {},
+          "offset_ms": 10,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 40,
+          "lead_ms": {},
+          "offset_ms": 15,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 40,
+          "lead_ms": {},
+          "offset_ms": 20,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 50,
+          "lead_ms": {},
+          "offset_ms": 0,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": 11345,
+          "delay_ms": null,
+          "hz": 50,
+          "lead_ms": {},
+          "offset_ms": 5,
+          "outcome": "false"
+        },
+        {
+          "alarm_ms": 3370,
+          "delay_ms": null,
+          "hz": 50,
+          "lead_ms": {},
+          "offset_ms": 10,
+          "outcome": "false"
+        },
+        {
+          "alarm_ms": 11375,
+          "delay_ms": null,
+          "hz": 50,
+          "lead_ms": {},
+          "offset_ms": 15,
+          "outcome": "false"
+        },
+        {
+          "alarm_ms": 3350,
+          "delay_ms": null,
+          "hz": 100,
+          "lead_ms": {},
+          "offset_ms": 0,
+          "outcome": "false"
+        },
+        {
+          "alarm_ms": 3355,
+          "delay_ms": null,
+          "hz": 100,
+          "lead_ms": {},
+          "offset_ms": 5,
+          "outcome": "false"
+        },
+        {
+          "alarm_ms": 3345,
+          "delay_ms": null,
+          "hz": 200,
+          "lead_ms": {},
+          "offset_ms": 0,
+          "outcome": "false"
+        }
+      ],
+      "samples": 3512,
+      "tape": "a6067836824e5b87207fcc566f522d2605533111e0af4737739016866a97902a",
+      "telemetry_sha256": "0b4897e09ec60f60924f7743bc732dbb6041664f641056b2a7f9745a6f2dbf80"
+    },
+    {
+      "checked": 376,
+      "events_ms": {
+        "collision": null,
+        "tip": null,
+        "traction": null
+      },
+      "id": "mug/both/R",
+      "phases": [
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 0,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 5,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 10,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 15,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 20,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 25,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 30,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 35,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 40,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 45,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 40,
+          "lead_ms": {},
+          "offset_ms": 0,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 40,
+          "lead_ms": {},
+          "offset_ms": 5,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 40,
+          "lead_ms": {},
+          "offset_ms": 10,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 40,
+          "lead_ms": {},
+          "offset_ms": 15,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 40,
+          "lead_ms": {},
+          "offset_ms": 20,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 50,
+          "lead_ms": {},
+          "offset_ms": 0,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 50,
+          "lead_ms": {},
+          "offset_ms": 5,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": 2770,
+          "delay_ms": null,
+          "hz": 50,
+          "lead_ms": {},
+          "offset_ms": 10,
+          "outcome": "false"
+        },
+        {
+          "alarm_ms": 12575,
+          "delay_ms": null,
+          "hz": 50,
+          "lead_ms": {},
+          "offset_ms": 15,
+          "outcome": "false"
+        },
+        {
+          "alarm_ms": 2750,
+          "delay_ms": null,
+          "hz": 100,
+          "lead_ms": {},
+          "offset_ms": 0,
+          "outcome": "false"
+        },
+        {
+          "alarm_ms": 2735,
+          "delay_ms": null,
+          "hz": 100,
+          "lead_ms": {},
+          "offset_ms": 5,
+          "outcome": "false"
+        },
+        {
+          "alarm_ms": 2740,
+          "delay_ms": null,
+          "hz": 200,
+          "lead_ms": {},
+          "offset_ms": 0,
+          "outcome": "false"
+        }
+      ],
+      "samples": 3752,
+      "tape": "4929412d33a88a6579109d5f56aa1e884f91c385f9e9f49d57700a1a894b592e",
+      "telemetry_sha256": "3bb37004a504dd306fb97be1b859e58e359f383be6fed1900edff1e532c7aa6f"
+    },
+    {
+      "checked": 376,
+      "events_ms": {
+        "collision": null,
+        "tip": null,
+        "traction": null
+      },
+      "id": "mug/both/S",
+      "phases": [
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 0,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 5,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 10,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 15,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 20,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 25,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 30,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 35,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 40,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 45,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 40,
+          "lead_ms": {},
+          "offset_ms": 0,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 40,
+          "lead_ms": {},
+          "offset_ms": 5,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 40,
+          "lead_ms": {},
+          "offset_ms": 10,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 40,
+          "lead_ms": {},
+          "offset_ms": 15,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 40,
+          "lead_ms": {},
+          "offset_ms": 20,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 50,
+          "lead_ms": {},
+          "offset_ms": 0,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 50,
+          "lead_ms": {},
+          "offset_ms": 5,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": 2770,
+          "delay_ms": null,
+          "hz": 50,
+          "lead_ms": {},
+          "offset_ms": 10,
+          "outcome": "false"
+        },
+        {
+          "alarm_ms": 12575,
+          "delay_ms": null,
+          "hz": 50,
+          "lead_ms": {},
+          "offset_ms": 15,
+          "outcome": "false"
+        },
+        {
+          "alarm_ms": 2750,
+          "delay_ms": null,
+          "hz": 100,
+          "lead_ms": {},
+          "offset_ms": 0,
+          "outcome": "false"
+        },
+        {
+          "alarm_ms": 2735,
+          "delay_ms": null,
+          "hz": 100,
+          "lead_ms": {},
+          "offset_ms": 5,
+          "outcome": "false"
+        },
+        {
+          "alarm_ms": 2740,
+          "delay_ms": null,
+          "hz": 200,
+          "lead_ms": {},
+          "offset_ms": 0,
+          "outcome": "false"
+        }
+      ],
+      "samples": 3752,
+      "tape": "5499de7d503430c95b8bd61e9e24a6fb9b70723f7b6cbadc7c3b6dae12d0b4e6",
+      "telemetry_sha256": "b7d69551ac3c6b03e3a1bd0c4677fafed7419e5a286cfe582997b8ad17da9096"
+    },
+    {
+      "checked": 330,
+      "events_ms": {
+        "collision": null,
+        "tip": null,
+        "traction": null
+      },
+      "id": "mug/nominal/A",
+      "phases": [
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 0,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 5,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 10,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 15,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 20,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 25,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 30,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 35,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 40,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 45,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 40,
+          "lead_ms": {},
+          "offset_ms": 0,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 40,
+          "lead_ms": {},
+          "offset_ms": 5,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 40,
+          "lead_ms": {},
+          "offset_ms": 10,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 40,
+          "lead_ms": {},
+          "offset_ms": 15,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 40,
+          "lead_ms": {},
+          "offset_ms": 20,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 50,
+          "lead_ms": {},
+          "offset_ms": 0,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 50,
+          "lead_ms": {},
+          "offset_ms": 5,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 50,
+          "lead_ms": {},
+          "offset_ms": 10,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 50,
+          "lead_ms": {},
+          "offset_ms": 15,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": 3420,
+          "delay_ms": null,
+          "hz": 100,
+          "lead_ms": {},
+          "offset_ms": 0,
+          "outcome": "false"
+        },
+        {
+          "alarm_ms": 3415,
+          "delay_ms": null,
+          "hz": 100,
+          "lead_ms": {},
+          "offset_ms": 5,
+          "outcome": "false"
+        },
+        {
+          "alarm_ms": 3410,
+          "delay_ms": null,
+          "hz": 200,
+          "lead_ms": {},
+          "offset_ms": 0,
+          "outcome": "false"
+        }
+      ],
+      "samples": 3300,
+      "tape": "7f4795d10882898471fa2638448ee11800541b7a62982a791a8717eb45f8739a",
+      "telemetry_sha256": "e84a99920b1d73a434c6bf6cc3c0a8e20f3a838b9de7021d473a5731248d2343"
+    },
+    {
+      "checked": 331,
+      "events_ms": {
+        "collision": null,
+        "tip": null,
+        "traction": null
+      },
+      "id": "mug/nominal/H",
+      "phases": [
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 0,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 5,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 10,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 15,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 20,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 25,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 30,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 35,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 40,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 45,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 40,
+          "lead_ms": {},
+          "offset_ms": 0,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 40,
+          "lead_ms": {},
+          "offset_ms": 5,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 40,
+          "lead_ms": {},
+          "offset_ms": 10,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 40,
+          "lead_ms": {},
+          "offset_ms": 15,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 40,
+          "lead_ms": {},
+          "offset_ms": 20,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 50,
+          "lead_ms": {},
+          "offset_ms": 0,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": 10945,
+          "delay_ms": null,
+          "hz": 50,
+          "lead_ms": {},
+          "offset_ms": 5,
+          "outcome": "false"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 50,
+          "lead_ms": {},
+          "offset_ms": 10,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 50,
+          "lead_ms": {},
+          "offset_ms": 15,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": 3430,
+          "delay_ms": null,
+          "hz": 100,
+          "lead_ms": {},
+          "offset_ms": 0,
+          "outcome": "false"
+        },
+        {
+          "alarm_ms": 3425,
+          "delay_ms": null,
+          "hz": 100,
+          "lead_ms": {},
+          "offset_ms": 5,
+          "outcome": "false"
+        },
+        {
+          "alarm_ms": 3420,
+          "delay_ms": null,
+          "hz": 200,
+          "lead_ms": {},
+          "offset_ms": 0,
+          "outcome": "false"
+        }
+      ],
+      "samples": 3302,
+      "tape": "261be0c9c74a9a121adb74e3bcf7c2fd3f53ea8b12636eb3391317ee2c3d2db8",
+      "telemetry_sha256": "783183095fbec8e5f40b5bae9142575c4bb685f0d318fa5ced01ffb883c043f2"
+    },
+    {
+      "checked": 365,
+      "events_ms": {
+        "collision": null,
+        "tip": null,
+        "traction": null
+      },
+      "id": "mug/same/A",
+      "phases": [
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 0,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 5,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 10,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 15,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 20,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 25,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 30,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 35,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 40,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 45,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 40,
+          "lead_ms": {},
+          "offset_ms": 0,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 40,
+          "lead_ms": {},
+          "offset_ms": 5,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 40,
+          "lead_ms": {},
+          "offset_ms": 10,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 40,
+          "lead_ms": {},
+          "offset_ms": 15,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 40,
+          "lead_ms": {},
+          "offset_ms": 20,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 50,
+          "lead_ms": {},
+          "offset_ms": 0,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": 12645,
+          "delay_ms": null,
+          "hz": 50,
+          "lead_ms": {},
+          "offset_ms": 5,
+          "outcome": "false"
+        },
+        {
+          "alarm_ms": 11790,
+          "delay_ms": null,
+          "hz": 50,
+          "lead_ms": {},
+          "offset_ms": 10,
+          "outcome": "false"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 50,
+          "lead_ms": {},
+          "offset_ms": 15,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": 4500,
+          "delay_ms": null,
+          "hz": 100,
+          "lead_ms": {},
+          "offset_ms": 0,
+          "outcome": "false"
+        },
+        {
+          "alarm_ms": 4485,
+          "delay_ms": null,
+          "hz": 100,
+          "lead_ms": {},
+          "offset_ms": 5,
+          "outcome": "false"
+        },
+        {
+          "alarm_ms": 4475,
+          "delay_ms": null,
+          "hz": 200,
+          "lead_ms": {},
+          "offset_ms": 0,
+          "outcome": "false"
+        }
+      ],
+      "samples": 3650,
+      "tape": "772919c5f3e8a5b29b30442b3f87869db58d1bcf0a5bf51dfa2599aa2b5eda89",
+      "telemetry_sha256": "0a13cf23eeec74c37119fe9686ae9b2110ccc8bb4ada18051b430277b18889c1"
+    },
+    {
+      "checked": 365,
+      "events_ms": {
+        "collision": null,
+        "tip": null,
+        "traction": null
+      },
+      "id": "mug/same/H",
+      "phases": [
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 0,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 5,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 10,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 15,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 20,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 25,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 30,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 35,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 40,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 45,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 40,
+          "lead_ms": {},
+          "offset_ms": 0,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 40,
+          "lead_ms": {},
+          "offset_ms": 5,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 40,
+          "lead_ms": {},
+          "offset_ms": 10,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 40,
+          "lead_ms": {},
+          "offset_ms": 15,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 40,
+          "lead_ms": {},
+          "offset_ms": 20,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": 12640,
+          "delay_ms": null,
+          "hz": 50,
+          "lead_ms": {},
+          "offset_ms": 0,
+          "outcome": "false"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 50,
+          "lead_ms": {},
+          "offset_ms": 5,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 50,
+          "lead_ms": {},
+          "offset_ms": 10,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 50,
+          "lead_ms": {},
+          "offset_ms": 15,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": 4500,
+          "delay_ms": null,
+          "hz": 100,
+          "lead_ms": {},
+          "offset_ms": 0,
+          "outcome": "false"
+        },
+        {
+          "alarm_ms": 4485,
+          "delay_ms": null,
+          "hz": 100,
+          "lead_ms": {},
+          "offset_ms": 5,
+          "outcome": "false"
+        },
+        {
+          "alarm_ms": 4475,
+          "delay_ms": null,
+          "hz": 200,
+          "lead_ms": {},
+          "offset_ms": 0,
+          "outcome": "false"
+        }
+      ],
+      "samples": 3650,
+      "tape": "ad708a47d9a4ee77b2d6681e09168ddef4c8d596eae63375f8902c0b2772278e",
+      "telemetry_sha256": "4a753392b788775ab018006554fb2944cfc7856fb270d89715a986c7b0a432e0"
+    },
+    {
+      "checked": 370,
+      "events_ms": {
+        "collision": null,
+        "tip": null,
+        "traction": null
+      },
+      "id": "mug/item/A",
+      "phases": [
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 0,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 5,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 10,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 15,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 20,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 25,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 30,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 35,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 40,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 45,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 40,
+          "lead_ms": {},
+          "offset_ms": 0,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 40,
+          "lead_ms": {},
+          "offset_ms": 5,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 40,
+          "lead_ms": {},
+          "offset_ms": 10,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 40,
+          "lead_ms": {},
+          "offset_ms": 15,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 40,
+          "lead_ms": {},
+          "offset_ms": 20,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 50,
+          "lead_ms": {},
+          "offset_ms": 0,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": 12905,
+          "delay_ms": null,
+          "hz": 50,
+          "lead_ms": {},
+          "offset_ms": 5,
+          "outcome": "false"
+        },
+        {
+          "alarm_ms": 12870,
+          "delay_ms": null,
+          "hz": 50,
+          "lead_ms": {},
+          "offset_ms": 10,
+          "outcome": "false"
+        },
+        {
+          "alarm_ms": 12015,
+          "delay_ms": null,
+          "hz": 50,
+          "lead_ms": {},
+          "offset_ms": 15,
+          "outcome": "false"
+        },
+        {
+          "alarm_ms": 4550,
+          "delay_ms": null,
+          "hz": 100,
+          "lead_ms": {},
+          "offset_ms": 0,
+          "outcome": "false"
+        },
+        {
+          "alarm_ms": 4535,
+          "delay_ms": null,
+          "hz": 100,
+          "lead_ms": {},
+          "offset_ms": 5,
+          "outcome": "false"
+        },
+        {
+          "alarm_ms": 4540,
+          "delay_ms": null,
+          "hz": 200,
+          "lead_ms": {},
+          "offset_ms": 0,
+          "outcome": "false"
+        }
+      ],
+      "samples": 3694,
+      "tape": "b588d5e5436587b7b9b9a03417368bb9de35b8647c5a9f6ce7b98b201e98da24",
+      "telemetry_sha256": "57ef74fd0348e60969c8a3a8f4489f82a264befb18edc8e1c41f00cb52bd0e19"
+    },
+    {
+      "checked": 404,
+      "events_ms": {
+        "collision": null,
+        "tip": null,
+        "traction": null
+      },
+      "id": "mug/item/R",
+      "phases": [
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 0,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 5,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 10,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 15,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 20,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 25,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 30,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 35,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 40,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 45,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 40,
+          "lead_ms": {},
+          "offset_ms": 0,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 40,
+          "lead_ms": {},
+          "offset_ms": 5,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 40,
+          "lead_ms": {},
+          "offset_ms": 10,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 40,
+          "lead_ms": {},
+          "offset_ms": 15,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 40,
+          "lead_ms": {},
+          "offset_ms": 20,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": 5140,
+          "delay_ms": null,
+          "hz": 50,
+          "lead_ms": {},
+          "offset_ms": 0,
+          "outcome": "false"
+        },
+        {
+          "alarm_ms": 5185,
+          "delay_ms": null,
+          "hz": 50,
+          "lead_ms": {},
+          "offset_ms": 5,
+          "outcome": "false"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 50,
+          "lead_ms": {},
+          "offset_ms": 10,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": 13695,
+          "delay_ms": null,
+          "hz": 50,
+          "lead_ms": {},
+          "offset_ms": 15,
+          "outcome": "false"
+        },
+        {
+          "alarm_ms": 5120,
+          "delay_ms": null,
+          "hz": 100,
+          "lead_ms": {},
+          "offset_ms": 0,
+          "outcome": "false"
+        },
+        {
+          "alarm_ms": 5105,
+          "delay_ms": null,
+          "hz": 100,
+          "lead_ms": {},
+          "offset_ms": 5,
+          "outcome": "false"
+        },
+        {
+          "alarm_ms": 5110,
+          "delay_ms": null,
+          "hz": 200,
+          "lead_ms": {},
+          "offset_ms": 0,
+          "outcome": "false"
+        }
+      ],
+      "samples": 4040,
+      "tape": "5e192632fe0a3abc5799e7b5a33a6f5e6b62cdcec42a017e24bfd0225ac057f6",
+      "telemetry_sha256": "602f8638b080f48730ef0db1e7b35acb30d0b8b9bb010306b147abf86d4f2ec9"
+    },
+    {
+      "checked": 352,
+      "events_ms": {
+        "collision": null,
+        "tip": null,
+        "traction": null
+      },
+      "id": "mug/room/A",
+      "phases": [
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 0,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 5,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 10,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 15,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 20,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 25,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 30,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 35,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 40,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 45,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 40,
+          "lead_ms": {},
+          "offset_ms": 0,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 40,
+          "lead_ms": {},
+          "offset_ms": 5,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 40,
+          "lead_ms": {},
+          "offset_ms": 10,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 40,
+          "lead_ms": {},
+          "offset_ms": 15,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 40,
+          "lead_ms": {},
+          "offset_ms": 20,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": 11380,
+          "delay_ms": null,
+          "hz": 50,
+          "lead_ms": {},
+          "offset_ms": 0,
+          "outcome": "false"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 50,
+          "lead_ms": {},
+          "offset_ms": 5,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 50,
+          "lead_ms": {},
+          "offset_ms": 10,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": 11415,
+          "delay_ms": null,
+          "hz": 50,
+          "lead_ms": {},
+          "offset_ms": 15,
+          "outcome": "false"
+        },
+        {
+          "alarm_ms": 3350,
+          "delay_ms": null,
+          "hz": 100,
+          "lead_ms": {},
+          "offset_ms": 0,
+          "outcome": "false"
+        },
+        {
+          "alarm_ms": 3365,
+          "delay_ms": null,
+          "hz": 100,
+          "lead_ms": {},
+          "offset_ms": 5,
+          "outcome": "false"
+        },
+        {
+          "alarm_ms": 3340,
+          "delay_ms": null,
+          "hz": 200,
+          "lead_ms": {},
+          "offset_ms": 0,
+          "outcome": "false"
+        }
+      ],
+      "samples": 3514,
+      "tape": "8113f266cf01fed10431242c5e7175be31745ced52b68711a2d743c505b2fb60",
+      "telemetry_sha256": "d2c2c4db0db6b79888226ef07b5970039130e4147a02240ae5f6e4c83060ee8e"
+    },
+    {
+      "checked": 376,
+      "events_ms": {
+        "collision": null,
+        "tip": null,
+        "traction": null
+      },
+      "id": "mug/room/H",
+      "phases": [
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 0,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 5,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 10,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 15,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 20,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 25,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 30,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 35,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 40,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 45,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 40,
+          "lead_ms": {},
+          "offset_ms": 0,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 40,
+          "lead_ms": {},
+          "offset_ms": 5,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 40,
+          "lead_ms": {},
+          "offset_ms": 10,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 40,
+          "lead_ms": {},
+          "offset_ms": 15,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 40,
+          "lead_ms": {},
+          "offset_ms": 20,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 50,
+          "lead_ms": {},
+          "offset_ms": 0,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 50,
+          "lead_ms": {},
+          "offset_ms": 5,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": 12650,
+          "delay_ms": null,
+          "hz": 50,
+          "lead_ms": {},
+          "offset_ms": 10,
+          "outcome": "false"
+        },
+        {
+          "alarm_ms": 12595,
+          "delay_ms": null,
+          "hz": 50,
+          "lead_ms": {},
+          "offset_ms": 15,
+          "outcome": "false"
+        },
+        {
+          "alarm_ms": 2750,
+          "delay_ms": null,
+          "hz": 100,
+          "lead_ms": {},
+          "offset_ms": 0,
+          "outcome": "false"
+        },
+        {
+          "alarm_ms": 2765,
+          "delay_ms": null,
+          "hz": 100,
+          "lead_ms": {},
+          "offset_ms": 5,
+          "outcome": "false"
+        },
+        {
+          "alarm_ms": 2740,
+          "delay_ms": null,
+          "hz": 200,
+          "lead_ms": {},
+          "offset_ms": 0,
+          "outcome": "false"
+        }
+      ],
+      "samples": 3754,
+      "tape": "ac4d076dcdb1941d19bc2d6d6af0b73bc37fedb42fb318d3ab3c97b7e9ee1d83",
+      "telemetry_sha256": "84b9e774c2008bdc1bc2ad2c2a094709cec6f00c13b96f5bb8e4ceb6ec301de0"
+    },
+    {
+      "checked": 376,
+      "events_ms": {
+        "collision": null,
+        "tip": null,
+        "traction": null
+      },
+      "id": "mug/room/S",
+      "phases": [
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 0,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 5,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 10,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 15,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 20,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 25,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 30,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 35,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 40,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 45,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 40,
+          "lead_ms": {},
+          "offset_ms": 0,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 40,
+          "lead_ms": {},
+          "offset_ms": 5,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 40,
+          "lead_ms": {},
+          "offset_ms": 10,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 40,
+          "lead_ms": {},
+          "offset_ms": 15,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 40,
+          "lead_ms": {},
+          "offset_ms": 20,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": 4680,
+          "delay_ms": null,
+          "hz": 50,
+          "lead_ms": {},
+          "offset_ms": 0,
+          "outcome": "false"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 50,
+          "lead_ms": {},
+          "offset_ms": 5,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 50,
+          "lead_ms": {},
+          "offset_ms": 10,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": 12615,
+          "delay_ms": null,
+          "hz": 50,
+          "lead_ms": {},
+          "offset_ms": 15,
+          "outcome": "false"
+        },
+        {
+          "alarm_ms": 2750,
+          "delay_ms": null,
+          "hz": 100,
+          "lead_ms": {},
+          "offset_ms": 0,
+          "outcome": "false"
+        },
+        {
+          "alarm_ms": 2765,
+          "delay_ms": null,
+          "hz": 100,
+          "lead_ms": {},
+          "offset_ms": 5,
+          "outcome": "false"
+        },
+        {
+          "alarm_ms": 2740,
+          "delay_ms": null,
+          "hz": 200,
+          "lead_ms": {},
+          "offset_ms": 0,
+          "outcome": "false"
+        }
+      ],
+      "samples": 3754,
+      "tape": "1c6f1e12872c87db4a0470826843b286795c61b2245c31772a1ad4dc313c951b",
+      "telemetry_sha256": "e09eb174ba9c3675ca644a599f64c14eeecf56520c55de82b8c1695c1302b21f"
+    },
+    {
+      "checked": 560,
+      "events_ms": {
+        "collision": null,
+        "tip": null,
+        "traction": null
+      },
+      "id": "plate/room/R",
+      "phases": [
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 0,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 5,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 10,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 15,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 20,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 25,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 30,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 35,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 40,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 45,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 40,
+          "lead_ms": {},
+          "offset_ms": 0,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 40,
+          "lead_ms": {},
+          "offset_ms": 5,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 40,
+          "lead_ms": {},
+          "offset_ms": 10,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 40,
+          "lead_ms": {},
+          "offset_ms": 15,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 40,
+          "lead_ms": {},
+          "offset_ms": 20,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": 4340,
+          "delay_ms": null,
+          "hz": 50,
+          "lead_ms": {},
+          "offset_ms": 0,
+          "outcome": "false"
+        },
+        {
+          "alarm_ms": 5865,
+          "delay_ms": null,
+          "hz": 50,
+          "lead_ms": {},
+          "offset_ms": 5,
+          "outcome": "false"
+        },
+        {
+          "alarm_ms": 17830,
+          "delay_ms": null,
+          "hz": 50,
+          "lead_ms": {},
+          "offset_ms": 10,
+          "outcome": "false"
+        },
+        {
+          "alarm_ms": 4215,
+          "delay_ms": null,
+          "hz": 50,
+          "lead_ms": {},
+          "offset_ms": 15,
+          "outcome": "false"
+        },
+        {
+          "alarm_ms": 4200,
+          "delay_ms": null,
+          "hz": 100,
+          "lead_ms": {},
+          "offset_ms": 0,
+          "outcome": "false"
+        },
+        {
+          "alarm_ms": 4195,
+          "delay_ms": null,
+          "hz": 100,
+          "lead_ms": {},
+          "offset_ms": 5,
+          "outcome": "false"
+        },
+        {
+          "alarm_ms": 4190,
+          "delay_ms": null,
+          "hz": 200,
+          "lead_ms": {},
+          "offset_ms": 0,
+          "outcome": "false"
+        }
+      ],
+      "samples": 5600,
+      "tape": "d035200e6b527aab5598275bdb21d07fe0f29cd0e490b24e479ee52b9d4fe5ac",
+      "telemetry_sha256": "6b84cf3c3a9a9d8f955ac3622affa35bdd3198189d73fa20fc30fdb031a32e3a"
+    },
+    {
+      "checked": 561,
+      "events_ms": {
+        "collision": null,
+        "tip": null,
+        "traction": null
+      },
+      "id": "plate/room/S",
+      "phases": [
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 0,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 5,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 10,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 15,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 20,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 25,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 30,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 35,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 40,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 45,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 40,
+          "lead_ms": {},
+          "offset_ms": 0,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 40,
+          "lead_ms": {},
+          "offset_ms": 5,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 40,
+          "lead_ms": {},
+          "offset_ms": 10,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 40,
+          "lead_ms": {},
+          "offset_ms": 15,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 40,
+          "lead_ms": {},
+          "offset_ms": 20,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": 17880,
+          "delay_ms": null,
+          "hz": 50,
+          "lead_ms": {},
+          "offset_ms": 0,
+          "outcome": "false"
+        },
+        {
+          "alarm_ms": 17845,
+          "delay_ms": null,
+          "hz": 50,
+          "lead_ms": {},
+          "offset_ms": 5,
+          "outcome": "false"
+        },
+        {
+          "alarm_ms": 4350,
+          "delay_ms": null,
+          "hz": 50,
+          "lead_ms": {},
+          "offset_ms": 10,
+          "outcome": "false"
+        },
+        {
+          "alarm_ms": 17855,
+          "delay_ms": null,
+          "hz": 50,
+          "lead_ms": {},
+          "offset_ms": 15,
+          "outcome": "false"
+        },
+        {
+          "alarm_ms": 4210,
+          "delay_ms": null,
+          "hz": 100,
+          "lead_ms": {},
+          "offset_ms": 0,
+          "outcome": "false"
+        },
+        {
+          "alarm_ms": 4195,
+          "delay_ms": null,
+          "hz": 100,
+          "lead_ms": {},
+          "offset_ms": 5,
+          "outcome": "false"
+        },
+        {
+          "alarm_ms": 4185,
+          "delay_ms": null,
+          "hz": 200,
+          "lead_ms": {},
+          "offset_ms": 0,
+          "outcome": "false"
+        }
+      ],
+      "samples": 5604,
+      "tape": "b72dc7dfd40354619f9df888b66be4030d4d780ac5497429942154bf89a8760c",
+      "telemetry_sha256": "805abfec902c5a4a125e1749790b6625124b8022f39a10b6e8b8526ceb0ca48c"
+    },
+    {
+      "checked": 586,
+      "events_ms": {
+        "collision": null,
+        "tip": null,
+        "traction": null
+      },
+      "id": "bin/both/R",
+      "phases": [
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 0,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 5,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 10,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 15,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 20,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 25,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 30,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 35,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 40,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 45,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 40,
+          "lead_ms": {},
+          "offset_ms": 0,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 40,
+          "lead_ms": {},
+          "offset_ms": 5,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 40,
+          "lead_ms": {},
+          "offset_ms": 10,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 40,
+          "lead_ms": {},
+          "offset_ms": 15,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 40,
+          "lead_ms": {},
+          "offset_ms": 20,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": 4600,
+          "delay_ms": null,
+          "hz": 50,
+          "lead_ms": {},
+          "offset_ms": 0,
+          "outcome": "false"
+        },
+        {
+          "alarm_ms": 5025,
+          "delay_ms": null,
+          "hz": 50,
+          "lead_ms": {},
+          "offset_ms": 5,
+          "outcome": "false"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 50,
+          "lead_ms": {},
+          "offset_ms": 10,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": 4975,
+          "delay_ms": null,
+          "hz": 50,
+          "lead_ms": {},
+          "offset_ms": 15,
+          "outcome": "false"
+        },
+        {
+          "alarm_ms": 4550,
+          "delay_ms": null,
+          "hz": 100,
+          "lead_ms": {},
+          "offset_ms": 0,
+          "outcome": "false"
+        },
+        {
+          "alarm_ms": 4535,
+          "delay_ms": null,
+          "hz": 100,
+          "lead_ms": {},
+          "offset_ms": 5,
+          "outcome": "false"
+        },
+        {
+          "alarm_ms": 4540,
+          "delay_ms": null,
+          "hz": 200,
+          "lead_ms": {},
+          "offset_ms": 0,
+          "outcome": "false"
+        }
+      ],
+      "samples": 5856,
+      "tape": "13406db6a3c273ebf469f522270b08522eaa05b39a7ff5945b122f1683df174a",
+      "telemetry_sha256": "61dd3e2f99ee7a9c93a9cd0097368b0bd9a39a402182d7ca3b910efd5cf0bba8"
+    },
+    {
+      "checked": 586,
+      "events_ms": {
+        "collision": null,
+        "tip": null,
+        "traction": null
+      },
+      "id": "bin/both/S",
+      "phases": [
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 0,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 5,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 10,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 15,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 20,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 25,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 30,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 35,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 40,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 45,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 40,
+          "lead_ms": {},
+          "offset_ms": 0,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 40,
+          "lead_ms": {},
+          "offset_ms": 5,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 40,
+          "lead_ms": {},
+          "offset_ms": 10,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 40,
+          "lead_ms": {},
+          "offset_ms": 15,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 40,
+          "lead_ms": {},
+          "offset_ms": 20,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": 4980,
+          "delay_ms": null,
+          "hz": 50,
+          "lead_ms": {},
+          "offset_ms": 0,
+          "outcome": "false"
+        },
+        {
+          "alarm_ms": 4605,
+          "delay_ms": null,
+          "hz": 50,
+          "lead_ms": {},
+          "offset_ms": 5,
+          "outcome": "false"
+        },
+        {
+          "alarm_ms": 5030,
+          "delay_ms": null,
+          "hz": 50,
+          "lead_ms": {},
+          "offset_ms": 10,
+          "outcome": "false"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 50,
+          "lead_ms": {},
+          "offset_ms": 15,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": 4570,
+          "delay_ms": null,
+          "hz": 100,
+          "lead_ms": {},
+          "offset_ms": 0,
+          "outcome": "false"
+        },
+        {
+          "alarm_ms": 4555,
+          "delay_ms": null,
+          "hz": 100,
+          "lead_ms": {},
+          "offset_ms": 5,
+          "outcome": "false"
+        },
+        {
+          "alarm_ms": 4545,
+          "delay_ms": null,
+          "hz": 200,
+          "lead_ms": {},
+          "offset_ms": 0,
+          "outcome": "false"
+        }
+      ],
+      "samples": 5856,
+      "tape": "9fb796ab2d8e7d93515d7491033f11448bce7abddaa73732fbed81aa36340c83",
+      "telemetry_sha256": "58120836c3231ce13dc86b1f68c3c5de2c635104604f7fe97ef274bad47ab7e1"
+    },
+    {
+      "checked": 437,
+      "events_ms": {
+        "collision": null,
+        "tip": null,
+        "traction": null
+      },
+      "id": "bowl/nominal/A",
+      "phases": [
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 0,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 5,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 10,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 15,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 20,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 25,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 30,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 35,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 40,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 45,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 40,
+          "lead_ms": {},
+          "offset_ms": 0,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 40,
+          "lead_ms": {},
+          "offset_ms": 5,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 40,
+          "lead_ms": {},
+          "offset_ms": 10,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 40,
+          "lead_ms": {},
+          "offset_ms": 15,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 40,
+          "lead_ms": {},
+          "offset_ms": 20,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": 5240,
+          "delay_ms": null,
+          "hz": 50,
+          "lead_ms": {},
+          "offset_ms": 0,
+          "outcome": "false"
+        },
+        {
+          "alarm_ms": 11745,
+          "delay_ms": null,
+          "hz": 50,
+          "lead_ms": {},
+          "offset_ms": 5,
+          "outcome": "false"
+        },
+        {
+          "alarm_ms": 11830,
+          "delay_ms": null,
+          "hz": 50,
+          "lead_ms": {},
+          "offset_ms": 10,
+          "outcome": "false"
+        },
+        {
+          "alarm_ms": 11815,
+          "delay_ms": null,
+          "hz": 50,
+          "lead_ms": {},
+          "offset_ms": 15,
+          "outcome": "false"
+        },
+        {
+          "alarm_ms": 3440,
+          "delay_ms": null,
+          "hz": 100,
+          "lead_ms": {},
+          "offset_ms": 0,
+          "outcome": "false"
+        },
+        {
+          "alarm_ms": 3455,
+          "delay_ms": null,
+          "hz": 100,
+          "lead_ms": {},
+          "offset_ms": 5,
+          "outcome": "false"
+        },
+        {
+          "alarm_ms": 3430,
+          "delay_ms": null,
+          "hz": 200,
+          "lead_ms": {},
+          "offset_ms": 0,
+          "outcome": "false"
+        }
+      ],
+      "samples": 4364,
+      "tape": "00d8261c8ff2488aa9929c1f643d2075cce5e6ad18c7fc590f5dacc90bac0fa4",
+      "telemetry_sha256": "7d3391933186b4e36cd46f6c2019700f1ccac1683b9916a1f94eedce4bc1b480"
+    },
+    {
+      "checked": 437,
+      "events_ms": {
+        "collision": null,
+        "tip": null,
+        "traction": null
+      },
+      "id": "bowl/nominal/R",
+      "phases": [
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 0,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 5,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 10,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 15,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 20,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 25,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 30,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 35,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 40,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 20,
+          "lead_ms": {},
+          "offset_ms": 45,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 40,
+          "lead_ms": {},
+          "offset_ms": 0,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 40,
+          "lead_ms": {},
+          "offset_ms": 5,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 40,
+          "lead_ms": {},
+          "offset_ms": 10,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 40,
+          "lead_ms": {},
+          "offset_ms": 15,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": null,
+          "delay_ms": null,
+          "hz": 40,
+          "lead_ms": {},
+          "offset_ms": 20,
+          "outcome": "absent"
+        },
+        {
+          "alarm_ms": 11820,
+          "delay_ms": null,
+          "hz": 50,
+          "lead_ms": {},
+          "offset_ms": 0,
+          "outcome": "false"
+        },
+        {
+          "alarm_ms": 12265,
+          "delay_ms": null,
+          "hz": 50,
+          "lead_ms": {},
+          "offset_ms": 5,
+          "outcome": "false"
+        },
+        {
+          "alarm_ms": 11870,
+          "delay_ms": null,
+          "hz": 50,
+          "lead_ms": {},
+          "offset_ms": 10,
+          "outcome": "false"
+        },
+        {
+          "alarm_ms": 11835,
+          "delay_ms": null,
+          "hz": 50,
+          "lead_ms": {},
+          "offset_ms": 15,
+          "outcome": "false"
+        },
+        {
+          "alarm_ms": 3450,
+          "delay_ms": null,
+          "hz": 100,
+          "lead_ms": {},
+          "offset_ms": 0,
+          "outcome": "false"
+        },
+        {
+          "alarm_ms": 3435,
+          "delay_ms": null,
+          "hz": 100,
+          "lead_ms": {},
+          "offset_ms": 5,
+          "outcome": "false"
+        },
+        {
+          "alarm_ms": 3425,
+          "delay_ms": null,
+          "hz": 200,
+          "lead_ms": {},
+          "offset_ms": 0,
+          "outcome": "false"
+        }
+      ],
+      "samples": 4366,
+      "tape": "2d0d0197c0a019bfc28ee8f1a7a4be04a9c6d5efe7edf21a8904446e9b1e66f5",
+      "telemetry_sha256": "e0d9887b1dac045f8543e4fce07a41121f53dd0105f928bd3510b874e03fc57c"
+    }
+  ],
+  "rows_sha256": "b1f3a74ae35a8d331180f2488afd9df017b9c13e593ab30831271bc757a62506",
+  "samples": 85254,
+  "slowest_eligible_hz": {
+    "local": null,
+    "remote": null
+  },
+  "source": "19e6717102773ca8e3fad40c5caa53d89bca3da3"
+}

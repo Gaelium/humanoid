@@ -675,3 +675,23 @@ component studies.
   on the original motion. The two deeper motions achieved
   24/24 without a collision through first Lift. Continue to
   release. The one-hour observer used 0.646% of one logical CPU.
+
+- `204e202259ae5223a5d2f8aa10a83536624a6a00` recorded the
+  [R8 and R2 comparison](cxcloth/results09.md) and froze
+  [cxwheel04](cxsense/drive_protocol.md). Both R8 motions
+  using greater depth met the paired load threshold at all 480
+  samples before Lift. The earlier control passed at 0/480.
+  Codex then finished [cxwheel03](cxsense/cxwheel03.md).
+  All 20 Fable-based simulations reproduced the archived inputs.
+  At 200 Hz the earlier proxy falsely triggered on all 18
+  recordings without a sustained collision. Re-run the native
+  clock and digital readback studies independently. No hardware
+  performance or credited-action gain follows from these checks.
+
+  During the [12:08 thermal interruption](cx/GPU.md#strict-recovery-after-the-1208-stop--cxthermal12),
+  170 R8 blocks survived. A new counter review narrowed the
+  affected CPUs to sampled logical lanes 6 and 10 within the
+  surrounding 499 s. Causality remains open. Tests cover extra
+  rest, shutdown at the original thresholds, changed counters
+  on either sibling, and a new 1:7 light schedule. Use the
+  linked native reports and compare another idle period.

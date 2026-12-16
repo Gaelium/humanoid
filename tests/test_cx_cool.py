@@ -8,6 +8,30 @@ from cx import cool
 
 
 class LowerLoad(unittest.TestCase):
+    def test_quiet_period_and_optional_lower_rate(self):
+        p = cool.Pace(light=True)
+        self.assertTrue(p.hold(.05,False))
+        self.assertTrue(p.hold(.34,True))
+        self.assertFalse(p.hold(.01,True))
+        self.assertTrue(p.hold(.05,False,85))
+        for _ in range(59):
+            self.assertTrue(p.hold(1.,True,55))
+        self.assertTrue(p.hold(1.,True,52,maintenance=True))
+        for _ in range(59):
+            self.assertTrue(p.hold(1.,True,55))
+        self.assertFalse(p.hold(1.,True,55))
+
+    def test_service_cpu_delta_and_counter_reset(self):
+        m = cool.Maintenance()
+        m.path = Mock()
+        m.path.read_text.side_effect = [
+            "usage_usec 1000", "usage_usec 5999", "usage_usec 10999",
+            "usage_usec 4", FileNotFoundError(), "usage_usec 8000"]
+        with patch("sys.stderr",new=StringIO()):
+            self.assertEqual([m.busy(t) for t in (1.,1.1,1.25,1.50,2.,3.,4.)],
+                             [False,False,False,True,False,False,False])
+        self.assertEqual(m.hits,1)
+
     def test_stricter_optional_work_rest_and_nonbanking(self):
         p = cool.Pace()
         self.assertTrue(p.hold(.05,False))

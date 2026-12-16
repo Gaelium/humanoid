@@ -683,3 +683,125 @@ supervisors. This corroborates a periodic process without making
 it a reliable predictor of hot events. Throttle counters did not
 increase. Use the same fixed sampling cadence only for bounded
 windows. The worker guards continue throughout each run.
+
+### Native replay and scheduler timing · cxthermal10 and cxthermal11
+
+The [half-hour observation](results/cxthermal10_native.json)
+overlapped the 18 remaining cxwheel03 replays. Observer cost
+0.678% of one CPU, 8,953 readings, peak 83 °C. Guard peak 84 °C.
+The editor had 286 bursts among 8,255 covered intervals. No
+reading ≥85 °C in this guard record.
+
+The clock tick counters can miss many short threads or omit
+their contributions to a burst. For a separate bounded measurement
+run a single `taskset -c 20 nice -n 19 .venv/bin/python -B -s -m cx.heat_runtime 1800`
+beside an existing supervised job. This observer reads the
+per-thread runtime field of Linux schedstat and the previous
+group counters. It retains up to 64 threads from eight active
+groups. A complete scan of the running editor may exceed the
+remaining capacity. Report untracked CPU time separately.
+No command lines, environment values or document titles are
+collected. Keep the raw identifiers, output and logs local.
+The same 0.8% slowdown and 1.2% cost stop apply after warmup.
+Do not run both observers together.
+
+After both finish, run `python -B -m cx.heat_runtime_report "$trace" "$guard"`
+under the native guard, adding `--native` only for a native
+comparison log. Report CPU time aggregated across the selected
+editor's threads and the elapsed intervals with at least 200 ms
+of group CPU time. Pulses within 0.5 s are one episode. Link
+only supervisor times between counter sweeps, excluding 1 ms
+adjacent to either boundary. Preserve unassigned high samples.
+The last logical CPU of a thread may differ from the one on
+which it consumed most of its time. Hardware counters, scheduler
+samples and package readings have different update periods.
+A burst does not identify a heat source without further evidence.
+
+### Strict recovery after the 12:08 stop · cxthermal12
+
+A new `--light` option on `cx.cool` and `cx/gpu.sh` caps work to
+one unit per seven units of rest using actual measured intervals.
+Both `--paced` and `--light` also add a 60 s pause from any
+CPU sample ≥85 °C or 5 ms of measured PackageKit service CPU
+activity in a monitoring interval. The latter counter is read at
+most four times per second when present. This supplementary rule
+came from an observed coincident maintenance window. It cannot
+identify a specific culprit. Any existing stop still applies
+during that pause, including CPU 94 °C, GPU 85 °C, low memory
+and another worker. GPU jobs retain the independent core checks.
+
+On this laptop both paced variants also read the thermal throttle
+counters of all 32 logical CPUs once per second and at normal exit.
+A changed count aborts the job. This covers both logical siblings
+of each performance core. A device sample might precede an external
+activity spike, so never infer an earlier process identity solely
+from the last CPU in a subsequent process list. No changes to the
+host or other applications are part of this experiment.
+
+The [30-minute runtime measurement](results/cxthermal11_runtime.json)
+cost 0.788% of one logical CPU. The leading editor process ran
+for 139.13 CPU seconds in the burst intervals. Observed foreground
+pool threads accounted for 110.36 s and the leader for 24.67 s.
+The unassigned balance after including the compositor and other
+identified threads was approximately zero within scheduler
+rounding. During ordinary intervals 534.73 s of group time
+included 534.60 s of measured threads. These totals can differ
+slightly in either direction because the clocks are read
+sequentially at different precision.
+
+The median gap between 274 burst episodes was 6.437 s.
+In the secondary comparison at the existing CPU rest threshold,
+36/300 burst intervals and 4/8,585 others contained a sample
+≥76 °C. The foreground editor process most often accumulated
+warm-interval time with last CPU 10 on core 20 and CPU 8 on
+core 16. At ≥80 °C the counts were 6 and 3. No sample reached
+85 °C during the overlapping half hour. These correlated
+intervals are descriptive. They cannot establish a causal
+effect of the editor on the later trip.
+
+[The interruption analysis](results/cxthermal12_stop.json)
+counts 15 recorded CPU package shutdowns from 01:46 to
+12:08:32.989 UTC. Ten followed a recorded rest decision.
+All six with per-core monitoring had worker readings at most
+57 °C and guard readings at most 59 °C on the shutdown sample.
+A rest decision means the supervisor requested suspension.
+Thread state was not independently confirmed in every case.
+
+The R8 original-site continuation stopped at 170 saved blocks
+after 2,947.581 s with 2,280.231 s of rest. Of 55,809 guard
+samples, 43 reached 85 °C CPU, 42 following a rest decision.
+The final sequence rose from 57 through 83, 90 and 93 to 94 °C
+in 207 ms. The GPU reached 49 °C over the run, with at least
+7,329 MiB free. During the last cluster the new quiet period
+would have withheld every one of the 1.3514 s of requested
+work after the first 85 °C sample. Replaying unchanged
+temperatures still gives an abort. No prevention claim.
+
+A local system service timing review found a failed PackageKit
+cache refresh lasting 17.747 s to 12:08:32.763 UTC, overlapping
+the first high cluster sample at 12:08:15.214. The first
+recorded transaction completion was 226 ms before the shutdown.
+The subsequent update query completed at 12:08:35.555. The
+service log had no other entries from 01:40 through 12:10 UTC.
+This is one coincident maintenance window among 15 interruptions.
+No message bodies or local service records are published.
+
+During the 499.139 s separating the runtime and post-event
+observations, the counters sampled on logical CPUs 6 and 10
+increased by 1 and 7 respectively. The former shares physical
+core 12 with CPU 7, the latter core 20 with CPU 11. Earlier
+probes used only one sibling on each of 24 physical cores.
+The samples bracket the shutdown. They cannot place all
+increments at that instant or show which tasks were running.
+
+With simulations off for a further 600 s, the observer used
+0.666% of a CPU and reached 85 °C once in 2,400 readings.
+CPU 8 on core 16 was busiest with 19 nice ticks and one
+system tick. The leading editor accounted for four group ticks.
+The simultaneous core sensor maximum was 82 °C on core 20.
+The busiest lane and hottest reported core need separate
+interpretation. No throttle changes during the idle observation.
+Use the guarded `cx.heat_incident RUNTIME.jsonl IDLE.jsonl`
+to reproduce the incident analysis from the original local
+traces and supervisor logs. Preserve the failed attempt alongside
+any continuation.

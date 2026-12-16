@@ -268,3 +268,24 @@ and CPU carry audits. Preserve historical controls. Re-read
 [the digital observer protocol](cxsense/drive_protocol.md) before
 using any arm alarm as an intervention. The earlier static rule
 included the simulator's compensation for encoder error.
+
+[Every tested phase protocol](cxsense/cxwheel03.md) failed at
+least one development criterion. Keep the original 20 Hz snapshots
+for regression checks. Rebuild the [held digital signal](cxsense/drive_protocol.md)
+from synchronized drive words and pre-step counts at the unchanged
+200 Hz clock. Only a complete remote budget pass can justify
+[cxbrake01](cxsense/response_protocol.md). Preserve both the first
+sampled contact and the backdated start of sustained contact.
+The [thread runtime observer](cx/GPU.md#native-replay-and-scheduler-timing--cxthermal10-and-cxthermal11)
+is an optional passive diagnostic, separate from the mandatory
+supervisors. Keep the pace cap.
+
+**12:08 UTC CPU interruption.** Use the [new light supervisor](cx/GPU.md#strict-recovery-after-the-1208-stop--cxthermal12)
+following review. CPU syntax `cx.cool --light MODULE`, GPU syntax
+`bash cx/gpu.sh JOB --light`. Keep one worker. Do not run unattended
+retry loops. The 170-block R8 continuation stopped at 94 °C,
+GPU 46 °C. A PackageKit transaction overlapped this event. The
+editor's foreground pool is frequently active at earlier warm
+readings. Neither association proves the cause of all shutdowns.
+Watch all logical CPU throttle counters and prefer lower-load
+work if further events occur.

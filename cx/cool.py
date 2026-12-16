@@ -12,9 +12,10 @@ import signal
 import subprocess
 import sys
 import time
+from pathlib import Path
 from uuid import uuid4
 
-from . import thermal
+from . import core_watch, thermal
 
 MODULES = ("cx.launch", "cx.replay", "cx.motion_check", "cxcloth.reaction", "cxcloth.shear",
            "cxcloth.site_replay", "cxcloth.strip_study", "cx.comparison", "cx.evaluate",
@@ -33,7 +34,7 @@ MODULES = ("cx.launch", "cx.replay", "cx.motion_check", "cxcloth.reaction", "cxc
            "cxsense.pairs", "cxsense.paircast", "cxsense.steps", "cxcloth.pad_clock",
            "cxsense.still_study", "cxsense.span", "cxsense.wheels", "cx.fast_rooms",
            "cxsense.rolling", "cxsense.clock_study", "cxsense.drive_study",
-           "cxcloth.grip_compare")
+           "cxsense.response_study", "cx.heat_runtime_report", "cx.heat_incident", "cxcloth.grip_compare")
 START, WARM, STOP, ABORT = 65., 70., 76., 94.
 INTERVAL = .05
 
@@ -91,26 +92,59 @@ class Control:
 
 class Pace:
     """Optional lower load for the supervised child only. No credit for idle time."""
-    def __init__(self):
+    def __init__(self, *, light=False):
         self.remaining = 0.
+        self.ratio = 7. if light else 3.
+        self.quiet = 0.
 
-    def hold(self, dt, stopped):
+    def hold(self, dt, stopped, temp=0., *, maintenance=False):
         # Require at least three intervals of rest per interval of work.
         # Sample actual elapsed time so a late poll cannot shorten the next pause.
         if not 0. <= dt <= 1.:
             raise RuntimeError("Pacing clock interrupted")
-        self.remaining = max(0., self.remaining + (-dt if stopped else 3.*dt))
-        return self.remaining > 1.e-9
+        self.remaining = max(0., self.remaining + (-dt if stopped else self.ratio*dt))
+        self.quiet = 60. if temp>=85. or maintenance else max(0.,self.quiet-dt)
+        return max(self.remaining,self.quiet) > 1.e-9
 
 
-def supervise(proc, sensors, stream, *, paced=False):
+class Maintenance:
+    """Read a service CPU counter at most four times per second. Never control it."""
+    path = Path("/sys/fs/cgroup/system.slice/packagekit.service/cpu.stat")
+
+    def __init__(self):
+        self.next = 0.
+        self.usage = None
+        self.hits = 0
+
+    def busy(self, now):
+        if now < self.next:
+            return False
+        self.next = now+.25
+        try:
+            record = dict(line.split() for line in self.path.read_text().splitlines())
+            usage = int(record["usage_usec"])
+        except (KeyError, OSError, ValueError):
+            # Optional on hosts without this service. Temperature stops remain independent.
+            self.usage = None
+            return False
+        last,self.usage = self.usage,usage
+        if last is not None and usage-last>=5000:
+            self.hits += 1
+            if self.hits==1:
+                print("Additional rest for package service CPU activity",file=sys.stderr,flush=True)
+            return True
+        return False
+
+
+def supervise(proc, sensors, stream, *, paced=False, light=False, counters=None):
     start = time.monotonic()
     c = Control(start)
     w = csv.writer(stream, lineterminator="\n")
     w.writerow(("utc", "elapsed_s", "sample_C", "state", "rest_s", "peak_C"))
     last = "run"
     record = start-10.
-    pace = Pace() if paced else None
+    pace = Pace(light=light) if paced or light else None
+    service = Maintenance() if pace else None
     total_rest = 0.
     try:
         while proc.poll() is None:
@@ -120,7 +154,10 @@ def supervise(proc, sensors, stream, *, paced=False):
             if last == "rest":
                 total_rest += dt
             action = c.update(now, temp)
-            if pace and action != "abort" and pace.hold(dt, last == "rest"):
+            if action != "abort" and counters is not None:
+                counters.check(now)
+            if pace and action != "abort" and pace.hold(dt, last == "rest", temp,
+                                                        maintenance=service.busy(now)):
                 action = "rest"
             if last != action and action != "abort":
                 thermal.notify(proc, signal.SIGSTOP if action == "rest" else signal.SIGCONT)
@@ -137,6 +174,8 @@ def supervise(proc, sensors, stream, *, paced=False):
                 proc.wait(timeout=INTERVAL)
             except subprocess.TimeoutExpired:
                 pass
+        if counters is not None:
+            counters.check(c.last,final=True)
     finally:
         if proc.poll() is None:
             thermal.notify(proc, signal.SIGTERM)
@@ -166,6 +205,7 @@ def wait_for_start(paths, marker, deadline=90.):
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--paced", action="store_true", help="Additional 1:3 child work/rest limit")
+    p.add_argument("--light", action="store_true", help="Stricter 1:7 pacing for low-load work")
     p.add_argument("module", choices=MODULES)
     p.add_argument("args", nargs=argparse.REMAINDER)
     args = p.parse_args()
@@ -218,11 +258,14 @@ def main():
     with (folder/"cpu.lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         initial = wait_for_start(paths, folder/"pause")
-        print(f"CPU {sorted(os.sched_getaffinity(0))}, start {initial:.1f} C, paced {args.paced}, log {log.name}",
+        counters = core_watch.ThrottleWatch() if args.paced or args.light else None
+        print(f"CPU {sorted(os.sched_getaffinity(0))}, start {initial:.1f} C, "
+              f"paced {args.paced or args.light}, light {args.light}, log {log.name}",
               flush=True, file=sys.stderr)
         with log.open("x", newline="") as out:
             proc = subprocess.Popen(cmd, cwd=thermal.ROOT, env=env, start_new_session=True, pass_fds=(lock.fileno(),))
-            raise SystemExit(supervise(proc, paths, out, paced=args.paced))
+            raise SystemExit(supervise(proc, paths, out, paced=args.paced, light=args.light,
+                                       counters=counters))
 
 
 if __name__ == "__main__":

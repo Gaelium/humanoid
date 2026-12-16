@@ -6,8 +6,8 @@ set -euo pipefail
 {
 cd "$(dirname "$0")/.."
 test "$(pwd -P)" = "$(git rev-parse --show-toplevel)"
-if [[ "$#" != 1 && ( "$#" != 2 || "${2:-}" != --paced ) ]]; then
-    echo "Expected one registered job and optional --paced" >&2
+if [[ "$#" != 1 && ( "$#" != 2 || ( "${2:-}" != --paced && "${2:-}" != --light ) ) ]]; then
+    echo "Expected one registered job and optional --paced or --light" >&2
     exit 2
 fi
 case "$1" in

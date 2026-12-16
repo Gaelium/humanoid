@@ -1,0 +1,16 @@
+{
+  "burst_intervals": 286,
+  "events": [],
+  "guard_hot": 0,
+  "guard_peak_C": 84.0,
+  "guard_sha256": "6a92f429f838c053858ecdcb8a306cffc37bd9d057d56cad0a7e8e4b45bb636a",
+  "hot_during_burst": 0,
+  "hot_other": 0,
+  "linked_hot": 0,
+  "observer_cpu_pct": 0.678,
+  "observer_peak_C": 83,
+  "other_intervals": 7969,
+  "samples": 8953,
+  "ticks_per_s": 100,
+  "trace_sha256": "a037616515166c9c3af4a61b56eaefb8744bd5437eeeb8542304fc8e3dc08492"
+}

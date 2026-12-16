@@ -176,10 +176,13 @@ def prepare():
     return nv
 
 
-def supervise(proc, nv, dev, paths, marker, out, *, rendering=False, lanes=None, paced=False):
+def supervise(proc, nv, dev, paths, marker, out, *, rendering=False, lanes=None, paced=False, light=False,
+              counters=None):
     t0 = time.monotonic()
     cpu = cool.Control(t0)
-    pace = cool.Pace() if paced else None
+    paced = paced or light
+    pace = cool.Pace(light=light) if paced else None
+    service = cool.Maintenance() if pace else None
     paused = cooling = False
     last = t0
     elapsed_rest = 0.
@@ -224,8 +227,10 @@ def supervise(proc, nv, dev, paths, marker, out, *, rendering=False, lanes=None,
                                     suspended_spike=deferred)
                 if change == "abort":
                     raise RuntimeError("CPU temperature guard")
+                if counters is not None:
+                    counters.check(now)
                 cooling = r["temp"] >= 81 or (cooling and r["temp"] > 74)
-                pace_hold = pace.hold(dt, paused) if pace else False
+                pace_hold = pace.hold(dt, paused, value, maintenance=service.busy(now)) if pace else False
                 next_pause = cooling or change == "rest" or pace_hold
                 if next_pause != paused:
                     thermal.notify(proc, signal.SIGSTOP if next_pause else signal.SIGCONT)
@@ -241,11 +246,14 @@ def supervise(proc, nv, dev, paths, marker, out, *, rendering=False, lanes=None,
                 proc.wait(timeout=.05)
             except subprocess.TimeoutExpired:
                 pass
+        if counters is not None:
+            counters.check(last,final=True)
     finally:
         if proc.poll() is None:
             thermal.notify(proc, signal.SIGKILL)
             proc.wait(timeout=8)
-        stats.update(samples=n, paced=paced, rest_s=round(elapsed_rest, 3), elapsed_s=round(time.monotonic()-t0, 3),
+        stats.update(samples=n, paced=paced, light=light, service_intervals=service.hits if pace else 0,
+                     rest_s=round(elapsed_rest, 3), elapsed_s=round(time.monotonic()-t0, 3),
                      exit=proc.returncode)
         print("Device measurements", json.dumps(stats, sort_keys=True), flush=True, file=sys.stderr)
     if proc.returncode == 0 and stats["observed_worker_samples"] == 0:
@@ -256,6 +264,7 @@ def supervise(proc, nv, dev, paths, marker, out, *, rendering=False, lanes=None,
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--paced", action="store_true", help="Additional 1:3 child work/rest limit")
+    cli.add_argument("--light", action="store_true", help="Stricter 1:7 pacing for low-load work")
     cli.add_argument("job", choices=TASKS)
     args = cli.parse_args()
     folder = ROOT/".local/cxjobs"
@@ -280,6 +289,7 @@ def main():
         sensors = thermal.sensors()
         lanes = core_watch.Lanes(guard_cpu, worker_cpu)
         cool.wait_for_start(sensors, marker)
+        counters = core_watch.ThrottleWatch() if args.paced or args.light else None
         initial = read(nv, dev)
         guard(initial, True)
         cloth = args.job.startswith("cloth-")
@@ -305,7 +315,7 @@ def main():
                                     env=env, cwd=ROOT, start_new_session=True,
                                     pass_fds=tuple(f.fileno() for f in locks))
             raise SystemExit(supervise(proc, nv, dev, sensors, marker, log, rendering=rendering,
-                                       lanes=lanes, paced=args.paced))
+                                       lanes=lanes, paced=args.paced, light=args.light, counters=counters))
 
 
 if __name__ == "__main__":

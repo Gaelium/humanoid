@@ -2,6 +2,29 @@
 from pathlib import Path
 
 
+class ThrottleWatch:
+    """Read throttle counters on every visible logical CPU, including SMT siblings."""
+    def __init__(self, root=Path("/sys/devices/system/cpu")):
+        self.baseline = {}
+        self.next = 0.
+        for path in root.glob("cpu[0-9]*/thermal_throttle/core_throttle_count"):
+            cpu = path.parent.parent
+            core = int((cpu/"topology/core_id").read_text())
+            self.baseline[path] = int(cpu.name[3:]),core,int(path.read_text())
+
+    def check(self, now, *, final=False):
+        if not final and now<self.next:
+            return
+        changes = []
+        for path,(cpu,core,initial) in self.baseline.items():
+            delta = int(path.read_text())-initial
+            if delta:
+                changes.append((cpu,core,delta))
+        if changes:
+            raise RuntimeError(f"Host throttle counters changed (logical CPU, core, delta) {changes}")
+        self.next = now+1.
+
+
 class Lanes:
     """Match each pinned CPU to a coretemp label, never a guessed channel number."""
     def __init__(self, guard, worker, root=Path("/sys")):
