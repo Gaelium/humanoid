@@ -1,0 +1,110 @@
+{
+  "batch": "cxcloth11",
+  "cell": "both2",
+  "revision": "99b7e7e850615862ad0bed00e9d5afb59efa90d0",
+  "utc": "2026-12-16T03:50:59.306447+00:00",
+  "source_sha256": {
+    "gather.py": "5a004d5a288a1dd4e13f542132112d59b8e62c6d3d2d71331e3601af51e7cb39",
+    "coupled_frames.py": "7ebb64ed76850c961bddd37fed8f6250aa4c3c1a7fdec0901450c14df6cff02c",
+    "protocol11.md": "c58600a8c878c16260d3dfc461fcf9f5bddcc29a03bbd4ccf1c673735900de1f"
+  },
+  "input": {
+    "cell": "both2",
+    "stage": "grip",
+    "report_sha256": "be6c6c8d21c509f090a09d688b3a2315aa7e28a5e83a58be624fb24d085954b2",
+    "frames": 296,
+    "fps": 25,
+    "display_s": 11.84,
+    "final_sample_s": 11.8,
+    "geometry_and_statistics_sha256": "a0a048d430fd68f693e3cd116eabb9990d5371abeee661799e0573873f70f545",
+    "chain_sha256": "a6efedc5a10f0745d7aa9fa6367f49dbcbac1d77b0e05b24b6086057fb877f28",
+    "reactions_sha256": "90558ce6a4d86f0394e808448c8ef1a9e675f300e0813ffe394b4806179193f6",
+    "matching_scores": true
+  },
+  "closure": {
+    "exchanges": 6400,
+    "bilateral_50mN": 4410,
+    "acquired_fraction": 1.0,
+    "lower_peak_N": 0.0,
+    "interference_tick": null
+  },
+  "sampled": {
+    "grip_frames": 40,
+    "first_outboard_mN": {
+      "tick": 42880,
+      "gap_mm": 21.9580190665781
+    },
+    "outboard_mN": 27,
+    "first_bilateral_50mN": {
+      "tick": 42880,
+      "gap_mm": 21.9580190665781
+    },
+    "bilateral_50mN": 27,
+    "open": 40,
+    "nominal_clear": 40,
+    "occupied": 40,
+    "peak_z_mm": 2.2890597945512092,
+    "peak_rise_mm": 6.117047310642363,
+    "peak_center_mm2": 327.0811750056515,
+    "peak_raised_mm2": 327.0811750056515,
+    "peak_lower_N": 0.0,
+    "patch_ticks": [
+      44320,
+      44480,
+      44640,
+      44800,
+      44960,
+      45120,
+      45280,
+      45440,
+      45600,
+      45760,
+      45920,
+      46080,
+      46240,
+      46400,
+      46560,
+      46720,
+      46880,
+      47040
+    ],
+    "combined_ticks": [
+      44320,
+      44480,
+      44640,
+      44800,
+      44960,
+      45120,
+      45280,
+      45440,
+      45600,
+      45760,
+      45920,
+      46080,
+      46240,
+      46400,
+      46560,
+      46720,
+      46880,
+      47040
+    ],
+    "consecutive": 18,
+    "inspect": true,
+    "lift": {
+      "tick": 47200,
+      "gap_mm": 7.91128200382507,
+      "inboard_N": 2.2966647449298763,
+      "outboard_N": 2.3064264815533533,
+      "lower_N": 0.0,
+      "prism_mm2": 861.4534267575543,
+      "center_mm2": 327.0928596792033,
+      "raised_mm2": 327.0928596792033,
+      "z_mm": 2.2885974692543893,
+      "rise_mm": 6.117809791603126
+    }
+  },
+  "reference_tick": 38240,
+  "rows_sha256": "a31964d349df1a9a46c5c3aedca9e640a61614c33271b348893bbf7f87f07b78",
+  "elapsed_s": 1.736975044972496,
+  "cpu_s": 1.571612006
+}

@@ -1,0 +1,2 @@
+started_utc,job,run,checkpoint_blocks,prefix_end_tick_inclusive,restored_exchanges,new_saved_exchanges,worker_exit,elapsed_s,rest_s,cpu_peak_C,gpu_peak_C,activity_peak_pct,worker_peak_MiB,min_free_MiB,power_peak_W,telemetry_samples,max_interval_ms,start_sha256,telemetry_sha256
+2026-12-16T03:25:37.458718Z,cloth-block-aim2-grip,a05ad254919549f98287dd72fe62217a,49,47200,0,9682,0,324.365,102.398,95,60,93,166,7069,55.27,6136,,6a5c482b5cc9f88288f3a8b4bc91aac0d2ece32446b396edc71067b0f0832d3b,3c393c256fda88eae4398a000278e7ddac3a349044f3d7f65eca662973f85ae8

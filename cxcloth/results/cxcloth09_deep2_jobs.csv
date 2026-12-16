@@ -1,0 +1,2 @@
+started_utc,job,run,checkpoint_blocks,prefix_end_tick_inclusive,restored_exchanges,new_saved_exchanges,worker_exit,elapsed_s,rest_s,cpu_peak_C,gpu_peak_C,activity_peak_pct,worker_peak_MiB,min_free_MiB,power_peak_W,telemetry_samples,max_interval_ms,start_sha256,telemetry_sha256
+2026-12-16T03:37:51.754115Z,cloth-block-deep2-grip,4102247839544d53be02c9da16732e8b,49,47200,0,9682,0,317.878,92.17,93,60,91,192,7043,55.18,6014,98.94,6c4fa53025d1317adc066b0dcf6777d8b7c79f26e169f824a06595c1e7bfe4a7,c271695a7c115ab9e74b55573fe6b7e4fd2849723d45b5e6c2661df9248071ff

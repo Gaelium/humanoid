@@ -1,0 +1,69 @@
+{
+  "batch": "cxcloth11",
+  "cell": "aim2",
+  "revision": "ef8b01da05bf205b0782e67c3f4604fb387a51ed",
+  "utc": "2026-12-16T03:31:48.865229+00:00",
+  "source_sha256": {
+    "gather.py": "5a004d5a288a1dd4e13f542132112d59b8e62c6d3d2d71331e3601af51e7cb39",
+    "coupled_frames.py": "7ebb64ed76850c961bddd37fed8f6250aa4c3c1a7fdec0901450c14df6cff02c",
+    "protocol11.md": "c58600a8c878c16260d3dfc461fcf9f5bddcc29a03bbd4ccf1c673735900de1f"
+  },
+  "input": {
+    "cell": "aim2",
+    "stage": "grip",
+    "report_sha256": "cb829d8d6d40611bb2c0e2c2fb35de05aa5532f322d20d06dd0b5003ec9c48df",
+    "frames": 296,
+    "fps": 25,
+    "display_s": 11.84,
+    "final_sample_s": 11.8,
+    "geometry_and_statistics_sha256": "951f55feaff504ebb86c73c87aa8657d7b252b641d46fd65b2ed35e6f4317498",
+    "chain_sha256": "d9bf5d16135a627eec2e2777d8bb24c58eb2a4aa190f838ceed0a2b4bae6f2a8",
+    "reactions_sha256": "fcb7e15cf6b93d3d987b14dfc66de4000d6b8f5797da8135ee999e6bdb3b8e31",
+    "matching_scores": true
+  },
+  "closure": {
+    "exchanges": 6400,
+    "bilateral_50mN": 0,
+    "acquired_fraction": 0.0,
+    "lower_peak_N": 0.0,
+    "interference_tick": 45779
+  },
+  "sampled": {
+    "grip_frames": 40,
+    "first_outboard_mN": {
+      "tick": 44800,
+      "gap_mm": 7.335784363412719
+    },
+    "outboard_mN": 15,
+    "first_bilateral_50mN": null,
+    "bilateral_50mN": 0,
+    "open": 32,
+    "nominal_clear": 28,
+    "occupied": 32,
+    "peak_z_mm": -3.9881711126433332,
+    "peak_rise_mm": 0.0002707315290802572,
+    "peak_center_mm2": 0.0,
+    "peak_raised_mm2": 0.0,
+    "peak_lower_N": 0.0,
+    "patch_ticks": [],
+    "combined_ticks": [],
+    "consecutive": 0,
+    "inspect": false,
+    "lift": {
+      "tick": 47200,
+      "gap_mm": -0.0019076933915469496,
+      "inboard_N": 0.009529115244125327,
+      "outboard_N": 0.009439437832528104,
+      "lower_N": 0.0,
+      "prism_mm2": 0.0,
+      "center_mm2": 0.0,
+      "raised_mm2": 0.0,
+      "z_mm": null,
+      "rise_mm": null
+    }
+  },
+  "reference_tick": 38240,
+  "rows_sha256": "c6408823d41a58ab5f70e7569ea4b05e646d72222d5129adbf2b015cb2f95d93",
+  "elapsed_s": 1.5366978280071635,
+  "cpu_s": 1.474018911
+}

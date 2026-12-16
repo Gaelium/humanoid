@@ -232,3 +232,77 @@ resumptions and machine temperatures differed between runs. These
 are operating costs, with no matched speed claim. The jobs were
 `bash cx/gpu.sh cloth-block-stagger2-grip` and the same command with
 `-resume` after the stop, subject to the [original guards](protocol09.md).
+
+## A resolved pinch at first Lift · 16 December 2026 UTC
+
+**The inward target and the extra 0.25 mm of closure together produced
+a raised patch and cleared the machine checks through the first Lift
+sample.** Neither change on its own did so. The 2 mm hand, pile,
+dynamics and evaluator are unchanged. Read this as a matched interaction
+on one development stack. None of the five Grip runs counts as
+completing a task.
+
+| R2 path | Outboard peak N | Both ≥50 mN / 6,400 | Acquisition / 24 | First interference tick | Peak front rise mm | Raised + loaded frames / 40 |
+|---|---:|---:|---:|---:|---:|---:|
+| [Nodes](results/cxcloth09_nodes2_grip.json) | 0 | 0 | 0 | 45,778 | 0.003 | 0 |
+| [Stagger](results/cxcloth09_stagger2_grip.json) | 0 | 0 | 0 | 45,779 | 0.001 | 0 |
+| [Aim](results/cxcloth09_aim2_grip.json) | 0.011 | 0 | 0 | 45,779 | 0.001 | 0 |
+| [Deep](results/cxcloth09_deep2_grip.json) | 0.625 | 3,810 | 24 | 45,820 | 0.400 | 0 |
+| [Both](results/cxcloth09_both2_grip.json) | 2.335 | 4,410 | 24 | None | 6.118 | 18 |
+
+The inward aim at 0.85 mm compression first reaches the other jaw.
+Its peak is still well below 50 mN. At 1.10 mm compression both
+aims maintain bilateral loads for all 480 exchanges before Lift.
+Yet the 1 mm target pushes the body 8.93 mm outward with no
+qualifying patch and a collision. Moving the target 4.5 mm farther
+in at the same depth still shifts the body 8.74 mm. Now the edge
+moves 6.66 mm and some of the fabric rises. Both probes have 100%
+impulse coverage with 1,825 and 1,110 ms of paired intervals in the
+combined case. The first Lift opening of 7.911 mm contains 327.09 mm²
+of qualifying material. The 18 positive frames are consecutive.
+
+The [area reader](protocol11.md) and [force reader](protocol12.md)
+agree with the recorded scores and link to identical block chains
+and reaction digests. Read their complete outputs for
+[aim area](results/cxcloth11_aim2.json), [deep area](results/cxcloth11_deep2.json),
+[combined area](results/cxcloth11_both2.json), [aim force](results/cxcloth12_aim2.json),
+[deep force](results/cxcloth12_deep2.json) and
+[combined force](results/cxcloth12_both2.json). In the combined
+case all 480 late exchanges resolve simultaneous opposed forces and
+downward net hand action above 1 mN. Vertical impulse on the article
+over those 120 ms lies in [−259.30, −257.88] mN·s with the registered
+perturbation. The raised patch is consistent with gathering material
+against the support. It gives no guarantee of carrying the unsupported
+article. Lower pad load remained zero. Sampled coverage margin was
+at least 17.77 mm. Dynamic slip, mesh sensitivity and physical transfer
+remain separate questions.
+
+### Reproduction and scheduler costs
+
+Use [the registered order and guards](protocol09.md). Replace CELL
+with aim2, deep2 and both2 in turn for
+`bash cx/gpu.sh cloth-block-CELL-grip`. After the worker releases
+the locks run the guarded host modules `cxcloth.gather CELL` and
+`cxcloth.support CELL` with the 4.1 environment. The first area
+read for both2 hit the CPU abort and was repeated in a fresh directory.
+The [joined comparison](results/cxcloth09_R2.csv) can be checked with
+`python -B -m cxcloth.panel 2` and
+`python -B -m unittest tests.test_cxcloth_panel` from the native
+environment. It rejects mixed reports, windows and sources.
+
+| Worker and log | Revision | Wall s | Rest s | CPU / GPU peak °C | Peak board activity | Process MiB | Free MiB minimum |
+|---|---|---:|---:|---:|---:|---:|---:|
+| [aim2](results/cxcloth09_aim2_jobs.csv) | ef8b01d | 324.365 | 102.398 | 95 / 60 | 93% | 166 | 7,069 |
+| [deep2](results/cxcloth09_deep2_jobs.csv) | 8633341 | 317.878 | 92.170 | 93 / 60 | 91% | 192 | 7,043 |
+| [both2](results/cxcloth09_both2_jobs.csv) | 99b7e7e | 331.246 | 102.446 | 95 / 60 | 93% | 192 | 7,043 |
+
+Each worker exited zero after 9,682 exchanges, 580,920 Warp substeps
+and 49 complete blocks. The 95 °C readings were isolated package peaks
+with the worker already suspended. See [thermal policy](../cx/GPU.md).
+The aim2 shell wrapper separately returned **127** after completion.
+Changing its script during the run shifted the unread file tail.
+Bash tried a truncated command and reopened the text log. The original
+terminal measurements and raw time series were retained. The maximum
+unrounded monitoring interval is unavailable in the summary. Independent
+replay and both reader checks passed. Revision 8633341 binds the whole
+launcher in a single block. Leave it unchanged during a run.
