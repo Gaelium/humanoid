@@ -56,7 +56,18 @@ def activity(rows,start,end):
                 allocated_s=sums["allocated"],unsuspended_s=sums["running"])
 
 
-def native(log,begin,end):
+def align(samples):
+    """The first clock is written after signalling. Use elapsed time measured before signalling."""
+    from statistics import median
+    offsets = [u-t for u,t,*_ in samples]
+    anchor = median(offsets)
+    lag = max(abs(o-anchor) for o in offsets)
+    require(lag<=.25 and all(a[0]<b[0] and a[1]<b[1] and a[2]<=b[2]
+             for a,b in zip(samples,samples[1:])),"Unreliable native clock correlation")
+    return [(anchor+t,t,*rest) for u,t,*rest in samples],lag
+
+
+def native(log,begin,end,*,monotonic=False):
     """Use the original change-of-state clock, including any native rest in either window."""
     margin = begin-(end-begin)
     t = []
@@ -81,6 +92,8 @@ def native(log,begin,end):
             t.append((stamp,float(elapsed),float(rest),mode,float(temp)))
             if stamp>end:
                 break
+    if monotonic:
+        t,lag = align([r for r in t if margin-6.<=r[0]<=end+6.])
     stamps = [r[0] for r in t]
     require(stamps[0]<=margin and stamps[-1]>=end,"Wait for native interval coverage")
     def at(stamp):
@@ -95,7 +108,10 @@ def native(log,begin,end):
         return dict(unsuspended_pct=100.*(at(b)-at(a))/(b-a),
                     peak_logged_C=max(r[4] for r in subset),transitions=len(subset))
     prior,overlap = measure(margin,begin),measure(begin,end)
-    return dict(prior=prior,overlap=overlap,change_pp=overlap["unsuspended_pct"]-prior["unsuspended_pct"])
+    result = dict(prior=prior,overlap=overlap,change_pp=overlap["unsuspended_pct"]-prior["unsuspended_pct"])
+    if monotonic:
+        result.update(clock="elapsed",max_offset_deviation_ms=1000.*lag)
+    return result
 
 
 def plate(result,rows):

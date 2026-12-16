@@ -454,3 +454,11 @@ actual 1:7 timings and every dropout in the room analysis.
 Do not apply any outcome to cxfast01, garment work or device
 pacing. Require live numerical and thermal verification before
 considering recovery on a subsequent native workload.
+
+Owner update at 22:58 UTC requests measured complementary work.
+Use [cxdual01](cx/DUAL.md) and [contact results](cx/CONTACT_RESULTS.md).
+The original native worker keeps running. The separate CPU budget
+permits a **coupled timing trial** at 1:1 only under the companion
+guard. Original exclusive-device limits are unchanged. Preserve
+the 23:05 and 23:11 UTC overlap intervals in the timing audit,
+and preserve the earlier 22:57 package excursion in cxpace04.

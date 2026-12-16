@@ -953,3 +953,13 @@ component studies.
   additional task rows or improvement to Fable's transfer.
   Next compare synchronous and queued contact solves under
   measured CPU limits. Keep native release failures visible.
+
+- 16 December 2026 following `f8cd8793474c8d987376c9799ad26f12a2aaff4f`.
+  Codex [queued contact test](cx/CONTACT_RESULTS.md) addressed
+  low GPU activity while the host waited on CUDA. 20.17 → 51.36
+  packets/s at fixed pacing. Then 362.46/s at 1:1 and 65.64%
+  GPU, all 24 contact states exact. The faster 450.50/s setting
+  failed the promotion gate. Native duty −0.12 points. Eleven
+  tests and two identical readbacks passed. This is independent
+  scheduling work. No Fable integration or new household credit.
+  Reproduce as linked, then test with real feedback every exchange.
