@@ -144,3 +144,15 @@ Codex also registered a [cuff pressure check](cxcloth/protocol04.md)
 because the checkpoint fingers collided above the stack. Compare
 sampled loads with contact geometry at higher time resolution before
 choosing a pad or recommending a physical trial.
+
+## 2026-12-16 · small hand packaging
+
+`80f4b6a7a6dec17c4141d39f6bc953703df3b2f2` checks Fable's narrow
+hand idea against the [existing servo and rail envelopes](hardware/cx_cost/hand-fit.md).
+The roll and jaw boxes alone span at least 136.2 mm on A. Codex
+retains the guard and palm and trims only the R2 pads. The 64/48 mm
+option removes 43.69 g and increases the projected guide reaction
+limit at factor three from 28.86 to 31.77 N. All variants miss 36 N.
+Run `python -m unittest tests.test_cx_cost` and the CAD cross-check.
+Test shelf and rack access with original versus reduced inertia and
+independent guide-load measurements. No new task scores.

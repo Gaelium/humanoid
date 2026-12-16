@@ -152,3 +152,12 @@ sides and the supplied error bound.
   this screen. Retain the separate [manual separation gates](../hardware/surface.md)
   and repeat the full coupled study with measured compression before
   interpreting small simulated changes.
+
+## Digital audit
+
+The [three CAD checks](results/height_screen.json) used CadQuery 2.6.1.
+All STEP files passed reimport. All three binary meshes had positive
+volume, paired oriented edges and Euler characteristic 2. The largest
+relative volume disagreement rounded to 10⁻⁸. Nominal estimated loads
+were 19.82, 34.79 and 49.77 mN. They still require measurement on
+actual printed parts in a separately authorized study.

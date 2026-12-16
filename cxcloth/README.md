@@ -121,3 +121,21 @@ from the two sanitized files and the frozen summary with
 meet the free-node force tolerance. Irregular hinges carry over a
 quarter of the bending energy even at 2.5 mm. Neither a simple swing
 nor reflection explains the pinched mesh discrepancy.
+
+## cxcloth03 · 16 December 2026 UTC
+
+[Independent direct static solves](results03.md) verify 35/36
+equilibria. The corrected scalar conversion loses F9. Tensor KES
+gains F3 and F5 yet fails the absolute drape gate, and F1 hits the
+iteration cap. Boundary and refinement controls remain open. The
+[unpowered gauge proposal](passive.md) includes printable CAD source,
+optical measurement limits and an uncertainty-aware scorer.
+
+## cxcloth04 · 16 December 2026 UTC
+
+[Recorded pile approaches](results04.md) leave 0.001–0.013 mm of
+nominal level overlap in the upright pose approximation. No outboard
+finger load was logged before collision. Integrating over the actual
+contact band passes 432/432 static checks versus 220/432 for the
+original nodal rule. Inward aiming improves static edge access and
+remains unqualified for moving layers.
