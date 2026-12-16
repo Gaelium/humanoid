@@ -24,6 +24,7 @@ TASKS = {"probe": ("accelerated.probe",),
          "depth-smoke": ("cxsense.depthbench", "smoke"),
          "depth": ("cxsense.depthbench", "run"),
          "depth-resume": ("cxsense.depthbench", "resume"),
+         "rigid": ("cx.rigid", "warp"),
          "ordered": ("robot.run", "replay", "flexorder-0000-b6d00f03"),
          "parallel": ("robot.run", "replay", "flexgpu128-0000-e5c55de1")}
 
@@ -193,7 +194,7 @@ def main():
         cool.wait_for_start(sensors, marker)
         initial = read(nv, dev)
         guard(initial, True)
-        if args.job == "parallel" and initial["free"] < 5376:
+        if args.job in ("parallel", "rigid") and initial["free"] < 5376:
             raise RuntimeError("Insufficient headroom for 128 worlds")
         print("Preflight", args.job, path.name, nv.nvmlDeviceGetName(dev),
               nv.nvmlSystemGetDriverVersion(), json.dumps(initial), file=sys.stderr, flush=True)

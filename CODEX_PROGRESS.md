@@ -352,3 +352,15 @@ the original CPU ray casting. Compare independent GPU operations against
 identical packed measurements. Reproduce with the registered
 `cxsense.refresh` commands. Neither a depth decision nor a CUDA allocation
 counts as task execution. Test drift and changes after the last frame.
+
+## 2026-12-16 · device supervisor and depth registration
+
+`4a74473d09e4e10eb366a87b422269a526dc346c` separates the GPU
+supervisor from the worker and adds the [Warp depth comparison](cxsense/depth_protocol.md).
+The original closed CPU sandbox lacked device nodes. Native host execution
+using the installed isolated stack verified 4,194,304 CUDA values and
+NVIDIA EGL. The first ordered physics attempt was stopped after a
+1.093 s sample gap when sharing an efficiency core. On a separate
+monitor core its maximum interval was 82.44 ms. Check
+`bash cx/gpu.sh probe` and the ordered and parallel controls. Repeated
+towel worlds cannot substitute for distinct states or actual chores.

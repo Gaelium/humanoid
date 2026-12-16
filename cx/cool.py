@@ -20,7 +20,7 @@ MODULES = ("cx.launch", "cx.replay", "cx.motion_check", "cxcloth.reaction", "cxc
            "cxcloth.site_replay", "cxcloth.strip_study", "cx.comparison", "cx.evaluate",
            "cxsense.ablate", "cxsense.angles", "cxsense.plate", "cxsense.axis", "cxsense.transfer",
            "cxsense.plate_panel", "cxsense.refresh", "cx.check_films", "scripts.verify", "unittest",
-           "robot.run", "cxsense.depthbench",
+           "robot.run", "cxsense.depthbench", "cx.rigid",
            "hardware.cx_cost.tandem", "hardware.cx_cost.tandem_web", "hardware.cx_cost.tandem_elastic")
 START, WARM, STOP, ABORT = 65., 70., 76., 94.
 INTERVAL = .05
@@ -127,6 +127,8 @@ def main():
         p.error("Only the pinned single-thread CPU control is registered")
     if args.module == "cxsense.depthbench" and args.args not in (["report"], ["csv"]):
         p.error("Launch CUDA tests only through cx.device")
+    if args.module == "cx.rigid" and args.args not in (["native"], ["host"]):
+        p.error("Use cx.device for the batched Warp solver")
     folder = thermal.ROOT/".local/cxjobs"
     (folder/"thermals").mkdir(exist_ok=True, parents=True)
     if folder.resolve() != folder:

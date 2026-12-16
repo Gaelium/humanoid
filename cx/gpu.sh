@@ -6,6 +6,7 @@ test "$(pwd -P)" = "$(git rev-parse --show-toplevel)"
 test "$#" -eq 1
 case "$1" in
     probe|ordered|parallel|depth-smoke|depth|depth-resume) allowance=.8 ;;
+    rigid) allowance=2.2 ;;
     *) echo "Unknown GPU workload" >&2; exit 2 ;;
 esac
 source scripts/gpu-env.sh
