@@ -190,3 +190,12 @@ The first GPU profile checks two restart blocks before loading.
 checks. A batch ran 2.42× faster through the first answer and 228.78×
 faster at the warm median with CUDA graphs. This isolates hand
 contact on fixed geometry. Whole-program throughput remains open.
+
+## cxcloth11 · 16 December 2026 UTC
+
+[Measuring material between the two ends](results11.md) found that
+the cuff remained at least 3.986 mm below the center plane in all
+32 open R2 control samples. The [full-stack Grip diagnostic](results09.md)
+matched 9,682 archived reactions with zero passing acquisition samples.
+All three resumptions hit CPU thermal stops, including a stop after
+the final diagnostic was saved. The independent CPU data audit passed.

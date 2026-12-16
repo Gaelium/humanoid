@@ -46,9 +46,27 @@ class Stream(unittest.TestCase):
         action = views(lambda *args: args, a, 10.)
         self.assertAlmostEqual(action[0][-1], .165)
         self.assertAlmostEqual(action[1][-1], 1.72)
-        _, vals, label = style(a, 46000, np.ones(6), np.array([[.05, 0.], [.01, 0.]]), 45778)
+        vals, fields, label = style(a, 46000, np.ones(6), np.array([[.05, 0.], [.01, 0.]]), 45778)
+        self.assertTrue(all(key in vals for _, key, _, _ in fields))
         self.assertEqual(vals["inboard_mN"], 50.)
         self.assertEqual(vals["outboard_mN"], 10.)
         self.assertIn("pads met", label)
         with self.assertRaises(ValueError):
             check_images([np.zeros((544, 864, 3), dtype=np.uint8), np.ones((224, 368, 3), dtype=np.uint8)])
+
+    def test_complete_overlay_without_file_or_encoder(self):
+        from robot.film import Capture
+        from unittest.mock import Mock
+        a = SimpleNamespace(p=SimpleNamespace(phase=lambda t: "Grip"))
+        case = dict(mode="M", model="hybrid_pick", task="pile", design="0.85 mm",
+                    short_end="ab", focus_mm=4)
+        c = Capture("unused", "preview", case, replay=True)
+        c.encoder = Mock()
+        images = [np.zeros((544,864,3), np.uint8), np.zeros((224,368,3), np.uint8)]
+        for i in range(2):
+            params = style(a, 44160+i*160, np.ones(6), np.ones((2,2))*.01, None)
+            c.composite(images, 11.04+i*.04, *params)
+        self.assertEqual(c.count, 2)
+        self.assertEqual(c.encoder.send.call_count, 2)
+        self.assertEqual(c.encoder.send.call_args.args[0].shape, (720,1280,3))
+        self.assertEqual(c.frames[-1]["inboard_mN"], 10.)

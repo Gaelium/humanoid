@@ -57,7 +57,7 @@ def style(a, tick, stats, loads, collision):
     phase = a.p.phase(tick*DT)
     if collision is not None and tick >= collision and phase == "Grip":
         phase += "  /  pads met"
-    return labels, {k: float(v) for k, v in values.items()}, phase
+    return {k: float(v) for k, v in values.items()}, labels, phase
 
 
 def check_images(images):

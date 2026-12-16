@@ -1,0 +1,66 @@
+{
+  "batch": "cxcloth11",
+  "cell": "nodes2",
+  "revision": "9f50c0d0e11c519fb8663a80b597b7903a3cdd18",
+  "utc": "2026-12-16T03:07:01.170658+00:00",
+  "source_sha256": {
+    "gather.py": "5a004d5a288a1dd4e13f542132112d59b8e62c6d3d2d71331e3601af51e7cb39",
+    "coupled_frames.py": "7ebb64ed76850c961bddd37fed8f6250aa4c3c1a7fdec0901450c14df6cff02c",
+    "protocol11.md": "c58600a8c878c16260d3dfc461fcf9f5bddcc29a03bbd4ccf1c673735900de1f"
+  },
+  "input": {
+    "cell": "nodes2",
+    "stage": "grip",
+    "report_sha256": "fc6d8d85d825b0664361d956b8bfe0efa1d28e670951334d800d16e7822f437a",
+    "frames": 296,
+    "fps": 25,
+    "display_s": 11.84,
+    "final_sample_s": 11.8,
+    "geometry_and_statistics_sha256": "ceeb35917729200ad733a75eb624ad78e0650198765f972a2332edb52bcb6e6a",
+    "chain_sha256": "56bbd59f006e399db38565cac2913ace72e27377931a87daffdd8e2f12833479",
+    "reactions_sha256": "ceff9ba309e125b0436aab31a9d9a3dde862e0fc62551bf80ce5ce524baaba4d",
+    "matching_scores": true
+  },
+  "closure": {
+    "exchanges": 6400,
+    "bilateral_50mN": 0,
+    "acquired_fraction": 0.0,
+    "lower_peak_N": 0.0,
+    "interference_tick": 45778
+  },
+  "sampled": {
+    "grip_frames": 40,
+    "first_outboard_mN": null,
+    "outboard_mN": 0,
+    "first_bilateral_50mN": null,
+    "bilateral_50mN": 0,
+    "open": 32,
+    "nominal_clear": 28,
+    "occupied": 32,
+    "peak_z_mm": -3.9862763286794833,
+    "peak_rise_mm": 0.0017934020766763748,
+    "peak_center_mm2": 0.0,
+    "peak_raised_mm2": 0.0,
+    "peak_lower_N": 0.0,
+    "patch_ticks": [],
+    "combined_ticks": [],
+    "consecutive": 0,
+    "inspect": false,
+    "lift": {
+      "tick": 47200,
+      "gap_mm": -0.0019055945438810618,
+      "inboard_N": 0.0,
+      "outboard_N": 0.0,
+      "lower_N": 0.0,
+      "prism_mm2": 0.0,
+      "center_mm2": 0.0,
+      "raised_mm2": 0.0,
+      "z_mm": null,
+      "rise_mm": null
+    }
+  },
+  "reference_tick": 38240,
+  "rows_sha256": "b5c5231ec0409249ffa58164ba3d908fd999a7949b09fac2bacbe3e83a9f8048",
+  "elapsed_s": 1.4502000600041356,
+  "cpu_s": 1.387788708
+}
