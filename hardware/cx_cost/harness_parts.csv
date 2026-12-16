@@ -1,0 +1,11 @@
+key,sku,unit,pack,usd,checked_utc,source,scope
+tkd,TKD KAWEFLEX 6110 1504612,ft,100,90.45,2026-12-16,https://www.digikey.com/en/products/detail/tkd-kabel/1504612/28867972,Manufacturer spool. 200 ft shown at supplier. US tariff may apply
+cut,TKD 1504612 cut price tier 25-49 ft,ft,1,1.626,2026-12-16,https://www.digikey.com/en/products/detail/tkd-kabel/1504612/28867972,Cut price for screening original 46 ft estimate only
+shield,Monoprice 5904 Cat6A STP stranded copper 26 AWG,ft,25,12.20,2026-12-16,https://www.monoprice.com/product?p_id=5904,Fixed cable material proxy. Indexed 12.20 and 14.39. Stock and termination unresolved
+supply,Powerwerx Wire-RB-16-25 16 AWG bonded pair,ft,25,12.49,2026-12-16,https://powerwerx.com/red-black-zip-cord-16-awg-25-ft,Stationary feeds. Verify interrupt protection and hot enclosure load
+fixed_head,AutomationDirect GCX3131,ea,1,12,2026-12-16,https://www.automationdirect.com/pn/GCX3131,442 shown. 40 mm twist release red mushroom. One NC included
+extra_nc,AutomationDirect ECX1030-2,ea,2,8.75,2026-12-16,https://www.automationdirect.com/pn/ECX1030-2,42 packs shown. Add one directly operated NC per fixed station. Verify permitted assembly
+legend,AutomationDirect ECX1651,ea,1,3.25,2026-12-16,https://www.automationdirect.com/pn/ECX1651,1393 shown. Yellow 60 mm marking plate. Panel surrounds drawn separately
+petg_pack,ELEGOO Rapid PETG 5 color pack A,kg,5,62.99,2026-12-16,https://us.elegoo.com/products/rapid-petg-filament-1-75mm-colored-1kg?variant=44479775375463,Combined colors must be acceptable in cut list. No drying equipment
+carrier,igus B15.050.100.0,ea,1,46,2026-12-16,https://www.tme.com/us/en-us/details/b15.050.100.0/cable-chains/igus/,Zero stock. 1006 mm long. Price proxy only. No brackets or separators assumed
+short,TKD 1504612 supplemental 1 to 4 ft cut,ft,1,2.04,2026-12-16,https://www.digikey.com/en/products/detail/tkd-kabel/1504612/28867972,For extra complete two-foot runs. No inline joins
