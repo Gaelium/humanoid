@@ -454,3 +454,10 @@ The two alarms detected both simulated collisions, one too late
 for the first tip flag. Advance only to the [all-phase timing
 diagnostic](cxsense/clock_protocol.md). No comparable Fable
 measure at this observation boundary and no recovery credit.
+
+The [R8 replication](cxcloth/results09.md#matched-acquisition-across-both-radii--16-december-2026-utc)
+supports changing the Codex normal integration and compression for
+further simulation. It supplies no new physical drape evidence
+for either solver. In particular, early paired load and agreement
+across observation offsets cannot resolve a pinched-hang mismatch.
+Continue to withhold gripper selection.

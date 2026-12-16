@@ -405,3 +405,10 @@ missed zero, with 120 more quiet holds. The bin flag came after
 the first simulated tipping event. These are recorded-state
 checks. No altered trajectory was scored. [The R8 reference](cxcloth/results09.md)
 reproduced the original contact failure.
+
+The [paired grip matrix](cxcloth/results09.md#matched-acquisition-across-both-radii--16-december-2026-utc)
+changes Codex early evidence only. Two R8 settings reached 24/24
+without early collision. The original R8 controller reached 0/24.
+All are single nominal-pile controls. Sampling offsets are repeated
+readings of the same trajectories. Keep the Fable solver and
+physical textile assessment separate.

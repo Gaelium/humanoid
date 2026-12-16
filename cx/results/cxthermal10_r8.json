@@ -1,0 +1,51 @@
+{
+  "runs": {
+    "aim8": {
+      "burst_intervals": 199,
+      "events": [],
+      "guard_hot": 0,
+      "guard_peak_C": 82.0,
+      "guard_sha256": "f27d1338f81280d3b07fe4bdf725e16d2ed07725f677a5360b65930b5e46c4ac",
+      "hot_during_burst": 0,
+      "hot_other": 0,
+      "linked_hot": 0,
+      "observer_cpu_pct": 0.646,
+      "observer_peak_C": 80,
+      "other_intervals": 4587,
+      "samples": 14340,
+      "ticks_per_s": 100
+    },
+    "deep8": {
+      "burst_intervals": 184,
+      "events": [],
+      "guard_hot": 0,
+      "guard_peak_C": 84.0,
+      "guard_sha256": "d3bdcb8400d610045386630df94cf659a74b2a9a3ec16a06fb3389ac017ef23c",
+      "hot_during_burst": 0,
+      "hot_other": 0,
+      "linked_hot": 0,
+      "observer_cpu_pct": 0.646,
+      "observer_peak_C": 80,
+      "other_intervals": 4585,
+      "samples": 14340,
+      "ticks_per_s": 100
+    },
+    "stagger8": {
+      "burst_intervals": 213,
+      "events": [],
+      "guard_hot": 0,
+      "guard_peak_C": 83.0,
+      "guard_sha256": "59c26dda2eaa68ff8d290467bbb2b9824e0b75e01b2a47f3a2981096d1b837a6",
+      "hot_during_burst": 0,
+      "hot_other": 0,
+      "linked_hot": 0,
+      "observer_cpu_pct": 0.646,
+      "observer_peak_C": 80,
+      "other_intervals": 4491,
+      "samples": 14340,
+      "ticks_per_s": 100
+    }
+  },
+  "seconds": 3600.225,
+  "trace_sha256": "0cdd3f5b1dee9c6ce614d84ed98b9e1ec55988e0a476e7fcc44c58a159e36d66"
+}

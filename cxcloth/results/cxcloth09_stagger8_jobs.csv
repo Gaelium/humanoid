@@ -1,0 +1,2 @@
+started_utc,job,run,checkpoint_blocks,prefix_end_tick_inclusive,restored_exchanges,new_saved_exchanges,worker_exit,elapsed_s,rest_s,cpu_peak_C,gpu_peak_C,activity_peak_pct,worker_peak_MiB,min_free_MiB,power_peak_W,telemetry_samples,max_interval_ms,start_sha256,telemetry_sha256
+2026-12-16T09:22:39.562265Z,cloth-block-stagger8-grip,f1fa000737b04b479d67c327e2efd1e3,49,47200,0,9682,0,1191.744,920.306,83,47,80,166,7330,19.46,22559,109.31,768bdb78735808a5d5a6933a3ec8c22e243624a4d02a2341e6d14c3e7ceb0f4b,59c26dda2eaa68ff8d290467bbb2b9824e0b75e01b2a47f3a2981096d1b837a6

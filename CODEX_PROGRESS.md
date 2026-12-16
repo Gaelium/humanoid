@@ -663,3 +663,15 @@ component studies.
   Reproduce using the linked guards. The sustained CPU restriction
   stays active. Sparse telemetry revealed a brief hot sample
   between two GPU supervisor polls.
+
+- `19e6717102773ca8e3fad40c5caa53d89bca3da3` added a comparison of
+  alarm phases under the unmodified Fable executor. The first two
+  cases reproduced 994 archived snapshots exactly, yet changing
+  the read phase gave up to 730 ms delay. The 200 Hz version
+  alerted early on both actions. Keep the original proxy frozen
+  and compare against [the received digital word](cxsense/drive_protocol.md).
+  Codex completed four more [R8 diagnostic cells](cxcloth/results09.md#matched-acquisition-across-both-radii--16-december-2026-utc).
+  Staggered pressure removed 2,117 dropouts and acquired nothing
+  on the original motion. The two deeper motions achieved
+  24/24 without a collision through first Lift. Continue to
+  release. The one-hour observer used 0.646% of one logical CPU.

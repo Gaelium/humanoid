@@ -457,3 +457,52 @@ The [device log](results/cxcloth09_nodes8_jobs.csv) records
 The supervisor reached 83 °C CPU and the concurrent sparse
 observer recorded [86 °C](../cx/results/cxthermal09_nodes8.json)
 between supervisor samples. Both remained below the CPU abort.
+
+## Matched acquisition across both radii · 16 December 2026 UTC
+
+**Advance both deeper R8 settings to full trials.** Both had
+24/24 original acquisition samples above the bilateral criterion
+and no early monitor event. R2 depth alone had the same sampled
+acquisition but a rigid collision. This is still a simulated
+nominal pile. No physical radius choice follows.
+
+| Pressure and motion | R2 minimum paired load, N | R8 minimum paired load, N | R2 collision | R8 collision |
+|---|---:|---:|---|---|
+| Original sites, historical path | 0 | 0 | Yes | Yes |
+| Stagger12, historical path | 0 | 0 | Yes | Yes |
+| Stagger12, aim only | 0.0094 | 0.0131 | Yes | Yes |
+| Stagger12, deeper only | 0.4793 | 2.0341 | Yes | No |
+| Stagger12, both changes | 2.2966 | 2.5738 | No | No |
+
+Minimum is across 480 exchanges over 120 ms before Lift, using
+the weaker contact at each tick. As a secondary diagnostic, shifting
+the 200 Hz phase over all 20 possible offsets never changed any
+acquisition decision. All four deeper cases had 480/480,
+all six others 0/480. The maximum lower-layer normal load
+in Grip was zero for every case. The simulated cloth still needs
+physical calibration and the 200 Hz geometry checks do not rule
+out unsampled penetration.
+
+Replacing original pressure sites on R8 removed every complete
+inboard dropout, 2,117→0 over 4,978 exchanges. Inboard impulse
+rose from 11.122 to 15.441 mN s. Both original and staggered
+controls lacked opposite contact and retained the same monitored
+collision. Changing aim alone recovered outboard contact yet
+remained below the 50 mN paired load requirement. The larger
+radius and deeper input together improved the early result even
+without changed aim. Retain both settings until release is tested.
+
+[The readback](grip_compare.py) verified 490 linked blocks and
+2,960 continuous display samples, individual contact observations
+and closing samples. See [all cell results](results/cxcloth09_grip_compare.csv)
+and [digest bindings](results/cxcloth09_grip_compare.json).
+Original R8 ran at `4972401309831da89c02c25f6b072961eb8baccc`,
+the other four at `19e6717102773ca8e3fad40c5caa53d89bca3da3`.
+The registered dynamics and thermal guards were unchanged.
+Use `bash cx/gpu.sh cloth-block-CELL-grip --paced` in the
+registered order, then the guarded modern CPU module
+`cxcloth.grip_compare` once both radii are available. The five
+R8 pilots used 6,000.612 s, of which 4,635.046 were suspended.
+Peak GPU temperature 50 °C, activity 80%, worker memory 192 MiB,
+at least 7,329 MiB free. CPU package peak 84 °C in the guard.
+No interruption, purchase or task credit.

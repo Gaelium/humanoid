@@ -670,3 +670,16 @@ six user ticks and one system tick. The supervisor maximum was
 83 °C over the complete job. Include both observations. Neither
 probe provides a continuous upper bound. Keep the reduced-load
 work schedule and all original stops.
+
+### Hour of lower-load observations
+
+[Three successive cloth jobs](results/cxthermal10_r8.json)
+overlapped a single 3,600 s host observer with 14,340 samples.
+Its measured cost was 0.646% of one logical CPU, peak 80 °C.
+Supervisors reached 83, 82 and 84 °C. In 14,259 intervals
+covered by the tracked editor process there were 596 bursts under
+the fixed 0.20 CPU second rule and zero readings ≥85 °C in the
+supervisors. This corroborates a periodic process without making
+it a reliable predictor of hot events. Throttle counters did not
+increase. Use the same fixed sampling cadence only for bounded
+windows. The worker guards continue throughout each run.

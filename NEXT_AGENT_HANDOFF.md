@@ -260,3 +260,11 @@ before changed pressure or motion settings. Preserve the
 [observer boundary check](cx/GPU.md#check-both-sides-of-a-timestamp-boundary--cxthermal09)
 when interpreting CPU spike timing. One independent peak fell
 entirely between the faster guard readings.
+
+R8 depth alone and depth plus aim clear all early Grip gates in
+the [10-cell check](cxcloth/results/cxcloth09_grip_compare.csv).
+Use separate `cloth-block-CELL-full-resume --paced` continuations
+and CPU carry audits. Preserve historical controls. Re-read
+[the digital observer protocol](cxsense/drive_protocol.md) before
+using any arm alarm as an intervention. The earlier static rule
+included the simulator's compensation for encoder error.
