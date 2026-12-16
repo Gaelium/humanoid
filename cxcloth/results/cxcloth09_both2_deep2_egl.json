@@ -1,0 +1,46 @@
+[
+  {
+    "cell": "both2",
+    "chain_sha256": "b9a56496061daa0da68ec777f94c8afc12692a7c838a6daa442656155978c350",
+    "decoded": 449,
+    "display_s": 17.96,
+    "final_sample_s": 17.92,
+    "fps": 25,
+    "frames": 449,
+    "geometry_and_statistics_sha256": "dd3ca24ee9d5c1d114bad627fc8fba0b96ef53e50a72ad35e6c00b687bdb41f5",
+    "matching_scores": true,
+    "reactions_sha256": "7a216dba1f6b8f5464ebbf172c9aa6a00b3f8cd5fb48a5280712e28f649a8acd",
+    "renderer": "NVIDIA GeForce RTX 4070 Laptop GPU/PCIe/SSE2",
+    "report_sha256": "97bf46733db40b4a594e09b915d4f5ae3afe0972ec9213b799b627448c6444ef",
+    "sha256": "140be9c13992e7bc52ba3831e595fb562a3f368aa231d6d7128eed45f7071a66",
+    "size": [
+      1280,
+      720
+    ],
+    "stage": "full",
+    "trace_sha256": "975429ed408bcc819ac104c453ca983cc5a71a8029b4e9f56de120a88581f208",
+    "variant": "tight"
+  },
+  {
+    "cell": "deep2",
+    "chain_sha256": "007906c6e046c540b128f55d903d653c273493a396c62eb1337919ed9c230b62",
+    "decoded": 296,
+    "display_s": 11.84,
+    "final_sample_s": 11.8,
+    "fps": 25,
+    "frames": 296,
+    "geometry_and_statistics_sha256": "88ef7edea8f136095a3fe557312c6117c492d0481fc49644382d35489fdcb5bd",
+    "matching_scores": true,
+    "reactions_sha256": "d98bef3847a7db35a0a612a8940187599ec43cd82b79da5ab86a2a73468b8ea6",
+    "renderer": "NVIDIA GeForce RTX 4070 Laptop GPU/PCIe/SSE2",
+    "report_sha256": "12fe6c8a4cba261b9f7bf0e9c874fd5a2cbe05872d91f5b8b02668b21852d1ec",
+    "sha256": "6058de98a5b6efca144e668cae22bf0e226055df3695b2e11518e7b7016efbdc",
+    "size": [
+      1280,
+      720
+    ],
+    "stage": "grip",
+    "trace_sha256": "ad20179820f424ff7f7265936b99e0bdaf52e8572979b63501f1d9b17890b0ec",
+    "variant": "tight"
+  }
+]

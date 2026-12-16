@@ -306,3 +306,57 @@ terminal measurements and raw time series were retained. The maximum
 unrounded monitoring interval is unavailable in the summary. Independent
 replay and both reader checks passed. Revision 8633341 binds the whole
 launcher in a single block. Leave it unchanged during a run.
+
+## Combined R2 path · full task
+
+**One simulated acquisition, lift, hold, release and retreat passed
+the inherited evaluator.** This is the same stack and the same Grip as
+above. There are no pins or external supports added to the cloth.
+The [full report](results/cxcloth09_both2_full.json) records no monitor
+events. This result needs a complete matched control, mesh and material
+checks, sensor-driven acquisition and physical validation.
+
+| Quantity | Observed | Requirement |
+|---|---:|---:|
+| Height throughout Hold, mm | 73.54 | ≥40 |
+| Minimum mass fraction ≥25 mm higher | 31.72% | ≥5% |
+| Bilateral duty through carry and Hold | 306/306 and 70/70 | ≥90% |
+| Tracked slip, mm | 8.51 | ≤12 |
+| Lower jaw load in Hold, N | 0 | <0.05 |
+| Lower lift and drag, mm | 0.574 and 0.184 | <8 and <10 |
+| End opening and retreat, mm | 35.85 and 85.08 | ≥30 and ≥40 |
+| Final jaw load, N | 0 | ≤0.001 |
+| Settling speed, m/s | 0.000009 | ≤0.05 |
+| Jaw indentation, mm | 0.663 | ≤1.0 |
+| Sampled omitted-site separation, mm | 5.748 | positive |
+
+The [independent audit](results/cxcloth09_both2_audit.json) follows
+all 172 signed blocks, including the private terminal tail, and checks
+all 34,201 exchanges and the unchanged Grip prefix. It reconstructs
+acquisition and carry pressures, verifies the 70 stored dwell
+measurements and recomputes height and mass from all seven available
+Hold mesh snapshots. All 6,120 carry exchanges exceeded the bilateral
+threshold. The weaker pad never fell below 1.256 N. The maximum
+lower reaction was zero. Slip and the final-motion scalars rely on
+the inherited observer. The full mesh is saved at fewer instants than
+its 200 Hz evaluation. The check does not recreate every transient
+from geometry alone. The archived control covers 33,482 exchanges.
+Only that overlap can be compared byte for byte. The remaining 719
+are checked against the final control hashes on the original path.
+
+The [continuation log](results/cxcloth09_both2_full_jobs.csv)
+retains two CPU package stops at 97 and 94 °C. Resume from blocks
+67 and 108 restored 13,282 and 21,482 exchanges respectively.
+The three continuations cost 902.666 s including 316.577 s of rests.
+With Grip the cell took 1,233.912 s of supervised work and 2,052,060
+Warp steps. GPU peak was 61 °C and at least 7,033 MiB remained free.
+Reproduce after Grip with `bash cx/gpu.sh cloth-block-both2-full-resume`
+and the guarded 4.1 host module `cxcloth.carry both2`.
+
+The [continuous NVIDIA replays](results/cxcloth09_both2_deep2_egl.json)
+preserve 449 frames through the complete combined path and 296 through
+the failed deep closure. Recreate with `cloth-view-both2-full` and
+`cloth-view-deep2-grip` via [the launcher](../cx/GPU.md). Both
+1280 × 720, 25 Hz clips decoded completely and matched their motion
+records. Do not infer whole-stack separation, folded laundry or a
+hardware choice from this partial lift on a supported garment.

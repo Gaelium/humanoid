@@ -1,0 +1,169 @@
+{
+  "aligned_device_sha256": "061fcfe43dc6f56a697f46e906d7ffad32c4d44d5aee1cbf641871d8e1c098e2",
+  "batch": "cxthermal01",
+  "bursts": 10,
+  "complete": true,
+  "core_peak": {
+    "0": 75,
+    "12": 82,
+    "16": 86,
+    "20": 79,
+    "28": 78,
+    "4": 79
+  },
+  "counts": {
+    "base": {
+      "code": 10,
+      "mixed": 5925,
+      "other": 1,
+      "python": 289,
+      "unassigned": 1641
+    },
+    "base_state": {
+      "outside": 5170,
+      "rest": 699,
+      "run": 1997
+    },
+    "hot": {
+      "mixed": 2,
+      "unassigned": 36
+    },
+    "hot_cpu": {
+      "0": 1,
+      "10": 10,
+      "28": 1,
+      "8": 24,
+      "None": 2
+    },
+    "hot_state": {
+      "outside": 5,
+      "rest": 32,
+      "run": 1
+    },
+    "warm": {
+      "code": 1,
+      "mixed": 25,
+      "python": 2,
+      "unassigned": 17
+    },
+    "warm_state": {
+      "outside": 26,
+      "rest": 11,
+      "run": 8
+    }
+  },
+  "critical": [
+    {
+      "core": 20,
+      "group": "unassigned",
+      "logical": 10,
+      "n": 5,
+      "offset_s": 207.671,
+      "peak": 95,
+      "state": "outside"
+    }
+  ],
+  "episodes": [
+    {
+      "core": 16,
+      "group": "unassigned",
+      "logical": 8,
+      "n": 4,
+      "offset_s": 4.38,
+      "peak": 87,
+      "state": "rest"
+    },
+    {
+      "core": 16,
+      "group": "unassigned",
+      "logical": 8,
+      "n": 5,
+      "offset_s": 34.726,
+      "peak": 89,
+      "state": "rest"
+    },
+    {
+      "core": 16,
+      "group": "unassigned",
+      "logical": 8,
+      "n": 4,
+      "offset_s": 65.076,
+      "peak": 87,
+      "state": "rest"
+    },
+    {
+      "core": 16,
+      "group": "unassigned",
+      "logical": 8,
+      "n": 4,
+      "offset_s": 95.574,
+      "peak": 90,
+      "state": "rest"
+    },
+    {
+      "core": 16,
+      "group": "unassigned",
+      "logical": 8,
+      "n": 5,
+      "offset_s": 125.92,
+      "peak": 89,
+      "state": "rest"
+    },
+    {
+      "core": 20,
+      "group": "unassigned",
+      "logical": 10,
+      "n": 5,
+      "offset_s": 156.493,
+      "peak": 92,
+      "state": "rest"
+    },
+    {
+      "core": 16,
+      "group": "unassigned",
+      "logical": 8,
+      "n": 4,
+      "offset_s": 186.763,
+      "peak": 89,
+      "state": "rest"
+    },
+    {
+      "core": null,
+      "group": "mixed",
+      "logical": null,
+      "n": 1,
+      "offset_s": 189.405,
+      "peak": 85,
+      "state": "rest"
+    },
+    {
+      "core": 20,
+      "group": "unassigned",
+      "logical": 10,
+      "n": 5,
+      "offset_s": 207.671,
+      "peak": 95,
+      "state": "outside"
+    },
+    {
+      "core": 44,
+      "group": "unassigned",
+      "logical": 28,
+      "n": 1,
+      "offset_s": 482.649,
+      "peak": 87,
+      "state": "outside"
+    }
+  ],
+  "last_interval_s": 0.075,
+  "n": 7949,
+  "observer_cpu_pct": 1.382,
+  "peak": 95,
+  "peaks": {
+    "mixed": 1,
+    "unassigned": 9
+  },
+  "seconds": 599.945,
+  "throttle_changes": {},
+  "trace_sha256": "b4d571559d32e2b1130eaa435c7358b320885385f530c9d1b79fd32b258a263e"
+}

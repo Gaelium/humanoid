@@ -284,3 +284,79 @@ intermediate files local. The two GPU camera checks are
 [foreground changes](../cxsense/cxmotion02.md) and
 [hidden handles](../cxsense/cxblind01.md). Neither qualifies an
 autonomous clearance veto or a camera purchase.
+
+## Periodic host package excursions · cxthermal01
+
+**Keep disk accounting on logical CPU 22 on this laptop.** The old GPU
+launcher pinned the supervisor and simulation after starting the
+storage guard. Its own children could still use any host CPU. The
+unmodified [accounting code](../robot/storage.py) runs two `du`
+walks, one per checkout, at reservation, 30 seconds after the last
+check and on exit. The [new launcher](gpu.sh) sets process affinity
+before starting accounting and still assigns 24 and 28 to the
+supervisor and simulation. There is no driver, power, kernel, fan,
+frequency or persistent affinity change. Keep the original storage
+limits, leases, both checkouts, cadence and thermal controls.
+
+In a [600 s passive trace](results/cxthermal01.json) the first
+seven excursions to ≥85 °C occurred at intervals of 30.27–30.57 s.
+The busiest logical CPUs at the peaks were 8 and 10, mapped through
+sysfs to physical cores 16 and 20. All seven peaks occurred while
+the device worker was suspended. This describes the observed
+package sensor and scheduler counters. It does not assign the
+package reading to a particular core sensor. None of the
+24 physical core throttle counters advanced.
+
+The first low-rate process list missed these short-lived tasks.
+A separate check sampled only the accounting process's direct
+children every 27 ms. It verified the executable name `du`, CPU
+and progress of both walks for the sixth and seventh cycles
+and the exit cycle. [The observed samples](storage_observations.csv)
+are ordered by cycle and checkout. Near the first scan the scheduled
+CPUs changed from 12 to 10. At the next, the leading walk ran on
+0 and 8. The exit walks ran on 10, peaking at 94 °C during
+the direct check and 95 °C in the separate package monitor after
+the worker exited. Ordinary scheduling and sensor skew limit
+attribution. The repeated pattern, direct witnesses and separate
+intervention support disk accounting as a contributor. They do
+not identify every spike. In particular the 97 °C and 94 °C
+earlier aborts lack contemporaneous process witnesses.
+
+### Intervention and overhead
+
+With no simulation, four recurring pairs on CPU 22 (physical 38)
+had sampled package maxima of 65, 75, 63 and 63 °C. The full
+131.12 s guard log peaked at 82 °C. The scan costs rose from
+roughly 37–39 ticks to 73–76 per cycle at 100 ticks/s. Last
+observed ticks omit the ends of the processes. Background load
+and simulation duty differed. Treat the idle change as a check
+of scheduling and feasibility, not a controlled estimate of
+cooling. Two subsequent NVIDIA film runs peaked at 83 and 85 °C
+on the package. Other excursions remain possible.
+
+For native runs use the following nesting with the project's existing
+environment. Keep all host records in the Codex checkout. The
+demonstration command runs an idle observer for four budget checks.
+
+```bash
+taskset -c 22 python -B -s -m robot.storage --gb .03 \
+  taskset -c 28 nice -n 19 python -B -s -m cx.cool cx.storage_lane
+taskset -c 20 nice -n 19 python -B -s -m cx.heat_probe 600
+taskset -c 20 nice -n 19 python -B -s -m cx.heat_event 180
+python -B -s -m cx.heat_report TRACE.jsonl --guard DEVICE.csv --compact
+```
+
+Run the observers only for bounded intervals when investigating heat.
+Use the host PID namespace. No special tracing permissions are needed.
+The first broad prototype stopped above 3% of one lane. After bounding
+the number of open task handles and lowering scan frequency, the
+observer used 1.382% of a single lane over 7,949 samples. The additional
+short-lived task check cost 0.629% of a lane over 180 s. Its first
+version used task-group rather than per-thread accounting for some
+new threads. Direct children were confirmed separately. The current
+version reads thread-specific statistics. The summary rejects
+migration or an ambiguous busiest CPU for individual attribution.
+Group labels are limited, and no command lines or environments are
+read. Keep IDs and trace files private. The monitors observe only.
+They cannot authorize GPU or CPU work. On repeated thermal stops
+use lower-load checks and investigate before continuing simulations.

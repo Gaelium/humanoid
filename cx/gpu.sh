@@ -23,6 +23,8 @@ nvidia-smi --query-gpu=name,driver_version,temperature.gpu,memory.total,memory.f
 nvidia-smi --query-compute-apps=pid,process_name,used_gpu_memory --format=csv
 mkdir -p .local/cx01/jobs
 log=.local/cx01/jobs/gpu-$1-$(date -u +%Y%m%dT%H%M%S)-$$.log
-python -m robot.storage --gb "$allowance" taskset -c 24,28 "$GPU_PYTHON" -B -s -m cx.device "$1" 2>&1 | tee "$log"
+# Pin the recurring whole-project du scans too. The inner taskset still
+# assigns the original two distinct monitor and simulation lanes.
+taskset -c 22 python -m robot.storage --gb "$allowance" taskset -c 24,28 "$GPU_PYTHON" -B -s -m cx.device "$1" 2>&1 | tee "$log"
 exit 0
 }
