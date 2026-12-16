@@ -242,3 +242,12 @@ cxrooms02 development matrix. Use `--paced` on every new guarded
 batch after the [package-temperature stop](cx/GPU.md), including
 GPU studies. The stricter duty cap preserves temperature and memory
 limits. Do not terminate or adjust the unrelated editor process.
+
+The 100 ms pair and the combined temporal veto produced the same
+[1,310 decisions](cxsense/cxview06.md). The wheel gate failed on
+a [sliding bin trajectory](cxsense/cxwheel01.md). Recheck their
+joint behavior under [cxwheel02](cxsense/rolling_protocol.md)
+before integrating a stop decision. No changed safety thresholds.
+Use a bounded host probe with `--groups --sparse` for longer
+supervised runs. Raw IDs stay local. A 92 °C sample with no
+simulation lacked the previously observed editor burst.

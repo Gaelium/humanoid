@@ -22,6 +22,16 @@ class TableTests(unittest.TestCase):
         self.assertGreater(silent["gain_lo_pp"], 0)
 
 
+    def test_camera_motion_and_false_holds(self):
+        summary = [r for r in rows() if r["benchmark"]=="Motion veto"]
+        self.assertEqual(len(summary),54)
+        full = [r for r in summary if r["candidate"]=="both"]
+        moving = [r for r in full if r["metric"]=="motion_detection"]
+        self.assertEqual([sum(r[k] for r in moving) for k in ("gains","losses","n")],[145,0,750])
+        static = [r for r in full if r["metric"]=="false_pause"]
+        self.assertEqual([sum(r[k] for r in static) for k in ("gains","losses","n")],[0,4,560])
+        self.assertTrue(all(r["gain_pp"]<=0 for r in static))
+
     def test_regression_controls(self):
         targeted = [r for r in rows() if r['benchmark']=='G7 targeted' and r['mode']=='E']
         self.assertEqual({r['n'] for r in targeted}, {8})

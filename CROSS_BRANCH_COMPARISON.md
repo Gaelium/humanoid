@@ -387,3 +387,13 @@ and from zero to 75 in slow reverse, with no loss in nominal or dusk
 scene estimates. Slow forward remained at 0/75, positive and negative
 turns in place at 28/75 and 52/75. No matched historical arm for this
 observation-only veto. No manipulation or generalization credit.
+
+A [longer optical history](cxsense/cxview06.md) raised detection
+from 605 to 750 across ten repeated travel profiles, at a cost
+of four extra stationary holds. The machine-readable table now
+includes each profile and the 100 ms pair alone. Compare signs
+separately for motion detection and false pauses. The [wheel
+experiment](cxsense/cxwheel01.md) missed 21 of 952 moving windows
+in recorded actions. Those windows overlap and belong to a
+different denominator. There is no Fable or checkpoint equivalent
+to the Codex temporal outputs. No new task credit.

@@ -432,3 +432,15 @@ equivalent temporal output. Keep the extra veto experimental and
 require separate evidence about chassis motion. The interrupted run
 and its continuation preserve identical optical sources and count
 each original pair once.
+
+The [interval study](cxsense/cxview06.md) detected all 750 imposed
+travel samples with an added 100 ms optical comparison. It incurred
+four new vibration holds. The [recorded wheel check](cxsense/cxwheel01.md)
+still missed 21 moving windows after an actual simulated side
+collision in the A bin trial, using Fable's frozen execution path
+at `9824e719022a6a34198d291a9e92998af14a4aaa`. These are independent
+Codex diagnostics at `dcf77e9f4f4d22089708380e668d006f01f26acd`.
+They do not rescore fx results. Fable's recovery track monitor
+checks deviation from a commanded path. The upcoming overload
+test uses the applied servo input, output counts and drive rating.
+Evaluate its alarms independently of true monitor information.

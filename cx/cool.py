@@ -31,7 +31,8 @@ MODULES = ("cx.launch", "cx.replay", "cx.motion_check", "cxcloth.reaction", "cxc
            "cx.storage_lane", "cxcloth.carry", "cxcloth.quadrature", "cx.channel_build", "cx.reach_follow",
            "hardware.cx_cost.tandem", "hardware.cx_cost.tandem_web", "hardware.cx_cost.tandem_elastic",
            "cxsense.pairs", "cxsense.paircast", "cxsense.steps", "cxcloth.pad_clock",
-           "cxsense.still_study", "cxsense.span", "cxsense.wheels", "cx.fast_rooms")
+           "cxsense.still_study", "cxsense.span", "cxsense.wheels", "cx.fast_rooms",
+           "cxsense.rolling")
 START, WARM, STOP, ABORT = 65., 70., 76., 94.
 INTERVAL = .05
 
@@ -179,6 +180,8 @@ def main():
         p.error("Launch CUDA tests only through cx.device")
     if args.module == "cxcloth.coupled_study" and args.args not in (["--check"], ["--kernel-check"]):
         p.error("Launch cloth simulations only through cx.device")
+    if args.module == "cxsense.rolling" and args.args not in (["native"], ["native-resume"], ["report"]):
+        p.error("Launch CUDA tests only through cx.device")
     if args.module == "cxcloth.coupled_speed" and args.args != ["cpu"]:
         p.error("Use cx.device for CUDA contact benchmarks")
     if args.module == "cxcloth.quadrature" and args.args[:1] not in (["check"], ["audit"]):

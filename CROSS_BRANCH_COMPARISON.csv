@@ -157,6 +157,60 @@ optics,mug,four layouts,target,higher,U,UT,48,38,38,0,0,65.741,88.27,65.741,88.2
 optics,mug,four layouts,target,higher,U0,U,48,21,38,21,4,30.701,57.725,65.741,88.27,35.417,20.833,50.0,exact layout bootstrap,cxangle02,development
 optics,mug,four layouts,target,higher,UT,UV,48,38,42,4,0,65.741,88.27,75.3,94.143,8.333,2.083,14.583,exact layout bootstrap,cxangle02,development
 optics,mug,four layouts,target,higher,S,U,48,8,38,34,4,8.696,29.578,65.741,88.27,62.5,54.167,70.833,exact layout bootstrap,cxangle02,development
+Motion veto,depth,ahead,motion_detection,higher,original,short,75,71,75,4,0,87.074,97.907,95.128,100.0,5.333,0.0,13.33,task bootstrap,cxview05,development
+Motion veto,depth,ahead,motion_detection,higher,short,long,75,75,75,0,0,95.128,100.0,95.128,100.0,0.0,0.0,0.0,task bootstrap,cxview06,development
+Motion veto,depth,ahead,motion_detection,higher,short,both,75,75,75,0,0,95.128,100.0,95.128,100.0,0.0,0.0,0.0,task bootstrap,cxview06,development
+Motion veto,depth,astern,motion_detection,higher,original,short,75,75,75,0,0,95.128,100.0,95.128,100.0,0.0,0.0,0.0,task bootstrap,cxview05,development
+Motion veto,depth,astern,motion_detection,higher,short,long,75,75,75,0,0,95.128,100.0,95.128,100.0,0.0,0.0,0.0,task bootstrap,cxview06,development
+Motion veto,depth,astern,motion_detection,higher,short,both,75,75,75,0,0,95.128,100.0,95.128,100.0,0.0,0.0,0.0,task bootstrap,cxview06,development
+Motion veto,depth,back_left,motion_detection,higher,original,short,75,75,75,0,0,95.128,100.0,95.128,100.0,0.0,0.0,0.0,task bootstrap,cxview05,development
+Motion veto,depth,back_left,motion_detection,higher,short,long,75,75,75,0,0,95.128,100.0,95.128,100.0,0.0,0.0,0.0,task bootstrap,cxview06,development
+Motion veto,depth,back_left,motion_detection,higher,short,both,75,75,75,0,0,95.128,100.0,95.128,100.0,0.0,0.0,0.0,task bootstrap,cxview06,development
+Motion veto,depth,creep,motion_detection,higher,original,short,75,0,0,0,0,0.0,4.872,0.0,4.872,0.0,0.0,0.0,task bootstrap,cxview05,development
+Motion veto,depth,creep,motion_detection,higher,short,long,75,0,75,75,0,0.0,4.872,95.128,100.0,100.0,100.0,100.0,task bootstrap,cxview06,development
+Motion veto,depth,creep,motion_detection,higher,short,both,75,0,75,75,0,0.0,4.872,95.128,100.0,100.0,100.0,100.0,task bootstrap,cxview06,development
+Motion veto,depth,creep_back,motion_detection,higher,original,short,75,0,75,75,0,0.0,4.872,95.128,100.0,100.0,100.0,100.0,task bootstrap,cxview05,development
+Motion veto,depth,creep_back,motion_detection,higher,short,long,75,75,75,0,0,95.128,100.0,95.128,100.0,0.0,0.0,0.0,task bootstrap,cxview06,development
+Motion veto,depth,creep_back,motion_detection,higher,short,both,75,75,75,0,0,95.128,100.0,95.128,100.0,0.0,0.0,0.0,task bootstrap,cxview06,development
+Motion veto,depth,drift,false_pause,lower,original,short,75,0,0,0,0,0.0,4.872,0.0,4.872,0.0,-0.0,-0.0,task bootstrap,cxview05,development
+Motion veto,depth,drift,false_pause,lower,short,long,75,0,0,0,0,0.0,4.872,0.0,4.872,0.0,-0.0,-0.0,task bootstrap,cxview06,development
+Motion veto,depth,drift,false_pause,lower,short,both,75,0,0,0,0,0.0,4.872,0.0,4.872,0.0,-0.0,-0.0,task bootstrap,cxview06,development
+Motion veto,depth,dusk,false_pause,lower,original,short,75,0,0,0,0,0.0,4.872,0.0,4.872,0.0,-0.0,-0.0,task bootstrap,cxview05,development
+Motion veto,depth,dusk,false_pause,lower,short,long,75,0,0,0,0,0.0,4.872,0.0,4.872,0.0,-0.0,-0.0,task bootstrap,cxview06,development
+Motion veto,depth,dusk,false_pause,lower,short,both,75,0,0,0,0,0.0,4.872,0.0,4.872,0.0,-0.0,-0.0,task bootstrap,cxview06,development
+Motion veto,depth,glare,false_pause,lower,original,short,75,0,0,0,0,0.0,4.872,0.0,4.872,0.0,-0.0,-0.0,task bootstrap,cxview05,development
+Motion veto,depth,glare,false_pause,lower,short,long,75,0,0,0,0,0.0,4.872,0.0,4.872,0.0,-0.0,-0.0,task bootstrap,cxview06,development
+Motion veto,depth,glare,false_pause,lower,short,both,75,0,0,0,0,0.0,4.872,0.0,4.872,0.0,-0.0,-0.0,task bootstrap,cxview06,development
+Motion veto,depth,glass,false_pause,lower,original,short,35,0,0,0,0,0.0,9.89,0.0,9.89,0.0,-0.0,-0.0,task bootstrap,cxview05,development
+Motion veto,depth,glass,false_pause,lower,short,long,35,0,0,0,0,0.0,9.89,0.0,9.89,0.0,-0.0,-0.0,task bootstrap,cxview06,development
+Motion veto,depth,glass,false_pause,lower,short,both,35,0,0,0,0,0.0,9.89,0.0,9.89,0.0,-0.0,-0.0,task bootstrap,cxview06,development
+Motion veto,depth,moving,motion_detection,higher,original,short,75,75,75,0,0,95.128,100.0,95.128,100.0,0.0,0.0,0.0,task bootstrap,cxview05,development
+Motion veto,depth,moving,motion_detection,higher,short,long,75,75,75,0,0,95.128,100.0,95.128,100.0,0.0,0.0,0.0,task bootstrap,cxview06,development
+Motion veto,depth,moving,motion_detection,higher,short,both,75,75,75,0,0,95.128,100.0,95.128,100.0,0.0,0.0,0.0,task bootstrap,cxview06,development
+Motion veto,depth,nominal,false_pause,lower,original,short,75,0,0,0,0,0.0,4.872,0.0,4.872,0.0,-0.0,-0.0,task bootstrap,cxview05,development
+Motion veto,depth,nominal,false_pause,lower,short,long,75,0,0,0,0,0.0,4.872,0.0,4.872,0.0,-0.0,-0.0,task bootstrap,cxview06,development
+Motion veto,depth,nominal,false_pause,lower,short,both,75,0,0,0,0,0.0,4.872,0.0,4.872,0.0,-0.0,-0.0,task bootstrap,cxview06,development
+Motion veto,depth,reverse,motion_detection,higher,original,short,75,71,75,4,0,87.074,97.907,95.128,100.0,5.333,0.0,13.33,task bootstrap,cxview05,development
+Motion veto,depth,reverse,motion_detection,higher,short,long,75,75,75,0,0,95.128,100.0,95.128,100.0,0.0,0.0,0.0,task bootstrap,cxview06,development
+Motion veto,depth,reverse,motion_detection,higher,short,both,75,75,75,0,0,95.128,100.0,95.128,100.0,0.0,0.0,0.0,task bootstrap,cxview06,development
+Motion veto,depth,right_turn,motion_detection,higher,original,short,75,75,75,0,0,95.128,100.0,95.128,100.0,0.0,0.0,0.0,task bootstrap,cxview05,development
+Motion veto,depth,right_turn,motion_detection,higher,short,long,75,75,75,0,0,95.128,100.0,95.128,100.0,0.0,0.0,0.0,task bootstrap,cxview06,development
+Motion veto,depth,right_turn,motion_detection,higher,short,both,75,75,75,0,0,95.128,100.0,95.128,100.0,0.0,0.0,0.0,task bootstrap,cxview06,development
+Motion veto,depth,spin,motion_detection,higher,original,short,75,0,28,28,0,0.0,4.872,27.256,48.645,37.333,21.33,53.33,task bootstrap,cxview05,development
+Motion veto,depth,spin,motion_detection,higher,short,long,75,28,75,47,0,27.256,48.645,95.128,100.0,62.667,46.67,78.67,task bootstrap,cxview06,development
+Motion veto,depth,spin,motion_detection,higher,short,both,75,28,75,47,0,27.256,48.645,95.128,100.0,62.667,46.67,78.67,task bootstrap,cxview06,development
+Motion veto,depth,spin_back,motion_detection,higher,original,short,75,0,52,52,0,0.0,4.872,58.17,78.613,69.333,56.0,81.33,task bootstrap,cxview05,development
+Motion veto,depth,spin_back,motion_detection,higher,short,long,75,52,75,23,0,58.17,78.613,95.128,100.0,30.667,18.67,44.0,task bootstrap,cxview06,development
+Motion veto,depth,spin_back,motion_detection,higher,short,both,75,52,75,23,0,58.17,78.613,95.128,100.0,30.667,18.67,44.0,task bootstrap,cxview06,development
+Motion veto,depth,still_half,false_pause,lower,original,short,75,0,0,0,0,0.0,4.872,0.0,4.872,0.0,-0.0,-0.0,task bootstrap,cxview05,development
+Motion veto,depth,still_half,false_pause,lower,short,long,75,0,2,0,2,0.0,4.872,0.734,9.211,-2.667,-8.0,-0.0,task bootstrap,cxview06,development
+Motion veto,depth,still_half,false_pause,lower,short,both,75,0,2,0,2,0.0,4.872,0.734,9.211,-2.667,-8.0,-0.0,task bootstrap,cxview06,development
+Motion veto,depth,still_zero,false_pause,lower,original,short,75,0,0,0,0,0.0,4.872,0.0,4.872,0.0,-0.0,-0.0,task bootstrap,cxview05,development
+Motion veto,depth,still_zero,false_pause,lower,short,long,75,0,2,0,2,0.0,4.872,0.734,9.211,-2.667,-8.0,-0.0,task bootstrap,cxview06,development
+Motion veto,depth,still_zero,false_pause,lower,short,both,75,0,2,0,2,0.0,4.872,0.734,9.211,-2.667,-8.0,-0.0,task bootstrap,cxview06,development
+Motion veto,depth,vibration,false_pause,lower,original,short,75,4,4,0,0,2.093,12.926,2.093,12.926,0.0,-0.0,-0.0,task bootstrap,cxview05,development
+Motion veto,depth,vibration,false_pause,lower,short,long,75,4,4,0,0,2.093,12.926,2.093,12.926,0.0,-0.0,-0.0,task bootstrap,cxview06,development
+Motion veto,depth,vibration,false_pause,lower,short,both,75,4,4,0,0,2.093,12.926,2.093,12.926,0.0,-0.0,-0.0,task bootstrap,cxview06,development
 G7 placement,E,diagnostic all,clearance,higher,C flatmixed,J forward,6,2,4,2,0,9.677,70.001,29.999,90.323,33.333,-48.82,81.608,discordant proportions,cxcase02_diagnostic,development
 G7 placement,E,diagnostic all,collision,lower,C flatmixed,J forward,6,2,0,2,0,9.677,70.001,0.0,39.033,33.333,-48.82,81.608,discordant proportions,cxcase02_diagnostic,development
 G7 placement,E,diagnostic all,credit,higher,C flatmixed,J forward,6,2,4,2,0,9.677,70.001,29.999,90.323,33.333,-48.82,81.608,discordant proportions,cxcase02_diagnostic,development

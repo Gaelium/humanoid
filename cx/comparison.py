@@ -39,7 +39,7 @@ def record(benchmark, mode, group, metric, baseline, variant, r, evidence, inter
     a, b = wilson(old, n), wilson(new, n)
     if new-old != r["gains"]-r["losses"]:
         raise ValueError("Discordant counts disagree")
-    sign = -1 if metric in ("silent", "collision", "touched") else 1
+    sign = -1 if metric in ("silent", "collision", "touched", "false_pause") else 1
     lo, hi = sorted(sign*x*100 for x in r["delta95"])
     return dict(benchmark=benchmark, mode=mode, group=group, metric=metric,
                 better="higher" if sign > 0 else "lower", control=baseline, candidate=variant,
@@ -128,6 +128,26 @@ def optics():
                      batch, "exact layout bootstrap")
 
 
+def temporal():
+    previous = json.loads((ROOT/"cxsense/cxview05.json").read_bytes())["profiles"]
+    current = json.loads((ROOT/"cxsense/cxview06.json").read_bytes())["profiles"]
+    stationary = {"nominal","drift","dusk","glare","glass","vibration","still_zero","still_half"}
+    if set(previous)!=set(current) or len(previous)!=18 or not stationary<=previous.keys():
+        raise ValueError("Motion profile mismatch")
+    for profile in sorted(previous):
+        metric = "false_pause" if profile in stationary else "motion_detection"
+        earlier = previous[profile]["motion"]
+        for source, control, method, r in (
+                ("cxview05","original","short",earlier),
+                ("cxview06","short","long",current[profile]["vs_short"]["long"]),
+                ("cxview06","short","both",current[profile]["vs_short"]["both"])):
+            if (source=="cxview06" and (earlier["after"]!=r["before"] or earlier["n"]!=r["n"])):
+                raise ValueError("Motion denominator changed")
+            yield record("Motion veto","depth",profile,metric,control,method,
+                         dict(r,old=r["before"],new=r["after"],
+                              delta95=[v/100 for v in r["task_mix95_pp"]]),source,"task bootstrap")
+
+
 def placement():
     """Check the overlapping pilot separately from any later full panel."""
     from .forward import paired_scores, selected, GROUPS
@@ -188,6 +208,7 @@ def rows():
     yield from diagnostics()
     yield from recovery_runs()
     yield from optics()
+    yield from temporal()
     yield from placement()
     yield from room_motion()
 

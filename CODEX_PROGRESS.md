@@ -623,3 +623,19 @@ component studies.
   [dynamic search study](cx/FAST_ROOMS.md) selects the seven
   single-arm families before opening the rest of the public-room
   comparisons. No Fable changes or additional task claims.
+
+- `dcf77e9f4f4d22089708380e668d006f01f26acd` recorded all 1,310
+  [adjacent-bin veto pairs](cxsense/cxview05.md), including
+  all four newly detected reverse misses and 75 missed forward
+  creeps. On the same frozen implementation the new [100 ms
+  interval](cxsense/cxview06.md) raised explicit travel pauses
+  605→750/750 at a cost of four extra stationary pauses. The
+  [wheel check](cxsense/cxwheel01.md) missed 21/952 moving
+  intervals on the 20 public action recordings, all after an arm
+  collision. Codex recorded the A and S controls by running the
+  frozen Fable controller in its isolated environment. The timing
+  tests, independent motion scoring and telemetry are Codex work.
+  Reproduce using the linked guarded commands. Independently check
+  the per-tape motor and camera behavior during a slide. The new
+  [lower-rate observer](cx/GPU.md) saw a 92 °C package sample
+  without simulation. Preserve strict pacing and both abort limits.
