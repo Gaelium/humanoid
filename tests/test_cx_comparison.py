@@ -28,3 +28,9 @@ class TableTests(unittest.TestCase):
         index = {(r['control'],r['candidate']):(r['gains'],r['losses']) for r in targeted}
         self.assertEqual(index, {("A","B"):(3,1), ("A","C"):(3,3), ("A","D"):(3,0),
                                  ("B","D"):(1,0), ("C","D"):(3,0), ("historical","B"):(0,0)})
+
+    def test_mug_and_plate(self):
+        point, = [r for r in rows() if r["benchmark"]=="G8 targeted"
+                  and r["control"]=="B S" and r["candidate"]=="Codex H"]
+        self.assertEqual((point["n"],point["gains"],point["losses"]),(9,1,1))
+        self.assertEqual(point["gain_pp"],0.)

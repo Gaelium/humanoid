@@ -59,3 +59,8 @@ The [lean dry bill](hardware/cx_cost/README.md) reaches $6,022.24.
 Physical packaging and wet use remain open. Check actual CPU package
 temperature by sensor type. Zone numbers can vary. Spread CPU workers
 across core clusters on this laptop.
+
+[The camera execution pilot](cxsense/cxview02.md) matched 18/18 archival
+decisions. The H alternative recovered one mug and lost a plate to
+10.684 N excess support load during closure. No general substitution.
+The identical-path caveat affects any caching or replay strategy.

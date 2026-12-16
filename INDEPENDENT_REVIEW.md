@@ -197,3 +197,16 @@ estimates alone are $783.42 higher before tax. Hand packaging, mast stroke,
 converter voltage, braking, wet protection and deck space remain open.
 Reject treating $4,859.92 as a verified complete build. Keep the earlier
 cost cases separately reproducible for investigations of tradeoffs.
+
+## Single-frame action replay
+
+[cxview02](cxsense/cxview02.md) on nine selected requests reproduces
+all 18 archived fxsight07 A and S decisions, including both refusals
+and four uses of the same A and S estimate. All 16 executed references
+match path and terminal hashes, including reuse. Comparing to the
+separate fxsight08 observations also shows a limitation of path hashes.
+The programmed segments omit gap, effort and the feedback law. Four
+of the alternative A paths have identical hashes, but only one has
+an identical terminal state. Require actuator commands and controller
+inputs as well as trajectories before reusing a deterministic control.
+Retain S. H ties its score with an added 10 N gate failure.

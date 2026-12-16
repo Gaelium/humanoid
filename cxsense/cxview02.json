@@ -1,0 +1,305 @@
+{
+  "batch": "cxview02",
+  "cases_sha256": "7591393ee046d01065997a0c93cc9c881c8e4de252f987fbc195d3b78093139d",
+  "checkpoint": "0db3004dc9689f8f8f0aa4af2199df5ce8d044ee",
+  "commit": "480932442cfe99ade92f6fa56311e5fc28017c57",
+  "cpu_s": 529.25,
+  "files_sha256": "f98704064b7e9d3de2cfb87b56be98c536bd2c1fee9010225df9af0d8a6259f4",
+  "max_rss_kib": 281020,
+  "outcomes": {
+    "A": {
+      "collisions": 2,
+      "copied": 0,
+      "credits": 6,
+      "duration": {
+        "maximum": 25.47,
+        "median": 18.36,
+        "p95": 25.0255
+      },
+      "handle_exclusion": 0,
+      "handle_prior_or_axial": 5,
+      "handle_unknown_refused": 0,
+      "interventions": 0,
+      "plan_s": {
+        "maximum": 4.673,
+        "median": 0.641,
+        "p95": 3.1794
+      },
+      "raw": 6,
+      "refused": 1,
+      "sim_s": {
+        "maximum": 47.51,
+        "median": 21.555,
+        "p95": 44.7625
+      },
+      "support_excesses": 1,
+      "vs_archive": {
+        "after": 6,
+        "after_wilson95": [
+          0.3542,
+          0.8794
+        ],
+        "before": 6,
+        "delta_pp": 0.0,
+        "gains": 0,
+        "losses": 0,
+        "n": 9,
+        "task_mix95_pp": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "H": {
+      "collisions": 0,
+      "copied": 5,
+      "credits": 7,
+      "duration": {
+        "maximum": 29.28,
+        "median": 19.485,
+        "p95": 28.832
+      },
+      "estimation_s": {
+        "maximum": 0.0659,
+        "median": 0.032,
+        "p95": 0.0612
+      },
+      "handle_exclusion": 3,
+      "handle_prior_or_axial": 0,
+      "handle_unknown_refused": 0,
+      "interventions": 0,
+      "plan_s": {
+        "maximum": 7.918,
+        "median": 0.72,
+        "p95": 7.898
+      },
+      "raw": 8,
+      "refused": 1,
+      "sim_s": {
+        "maximum": 37.64,
+        "median": 18.165,
+        "p95": 34.049
+      },
+      "support_excesses": 1
+    },
+    "R": {
+      "collisions": 0,
+      "copied": 0,
+      "credits": 4,
+      "duration": {
+        "maximum": 29.28,
+        "median": 21.83,
+        "p95": 29.024
+      },
+      "estimation_s": {
+        "maximum": 0.0342,
+        "median": 0.0301,
+        "p95": 0.0334
+      },
+      "handle_exclusion": 0,
+      "handle_prior_or_axial": 0,
+      "handle_unknown_refused": 3,
+      "interventions": 0,
+      "plan_s": {
+        "maximum": 7.918,
+        "median": 0.343,
+        "p95": 5.1188
+      },
+      "raw": 5,
+      "refused": 4,
+      "sim_s": {
+        "maximum": 27.38,
+        "median": 19.7,
+        "p95": 26.802
+      },
+      "support_excesses": 1
+    },
+    "S": {
+      "collisions": 0,
+      "copied": 4,
+      "credits": 7,
+      "duration": {
+        "maximum": 29.28,
+        "median": 18.765,
+        "p95": 28.839
+      },
+      "handle_exclusion": 0,
+      "handle_prior_or_axial": 5,
+      "handle_unknown_refused": 0,
+      "interventions": 0,
+      "plan_s": {
+        "maximum": 34.086,
+        "median": 0.73,
+        "p95": 23.6344
+      },
+      "raw": 7,
+      "refused": 1,
+      "sim_s": {
+        "maximum": 47.51,
+        "median": 22.045,
+        "p95": 44.7625
+      },
+      "support_excesses": 0,
+      "vs_archive": {
+        "after": 7,
+        "after_wilson95": [
+          0.4526,
+          0.9368
+        ],
+        "before": 7,
+        "delta_pp": 0.0,
+        "gains": 0,
+        "losses": 0,
+        "n": 9,
+        "task_mix95_pp": [
+          0.0,
+          0.0
+        ]
+      }
+    }
+  },
+  "packages": {
+    "mujoco": "3.3.7",
+    "numpy": "2.2.6",
+    "scipy": "1.15.3"
+  },
+  "paired": {
+    "A->R": {
+      "after": 4,
+      "after_wilson95": [
+        0.1888,
+        0.7333
+      ],
+      "before": 6,
+      "delta_pp": -22.22,
+      "gains": 1,
+      "losses": 3,
+      "n": 9,
+      "task_mix95_pp": [
+        -52.94,
+        60.0
+      ]
+    },
+    "A->S": {
+      "after": 7,
+      "after_wilson95": [
+        0.4526,
+        0.9368
+      ],
+      "before": 6,
+      "delta_pp": 11.11,
+      "gains": 2,
+      "losses": 1,
+      "n": 9,
+      "task_mix95_pp": [
+        -15.38,
+        80.0
+      ]
+    },
+    "R->H": {
+      "after": 7,
+      "after_wilson95": [
+        0.4526,
+        0.9368
+      ],
+      "before": 4,
+      "delta_pp": 33.33,
+      "gains": 3,
+      "losses": 0,
+      "n": 9,
+      "task_mix95_pp": [
+        0.0,
+        52.94
+      ]
+    },
+    "S->H": {
+      "after": 7,
+      "after_wilson95": [
+        0.4526,
+        0.9368
+      ],
+      "before": 7,
+      "delta_pp": 0.0,
+      "gains": 1,
+      "losses": 1,
+      "n": 9,
+      "task_mix95_pp": [
+        -60.0,
+        17.65
+      ]
+    },
+    "S->R": {
+      "after": 4,
+      "after_wilson95": [
+        0.1888,
+        0.7333
+      ],
+      "before": 7,
+      "delta_pp": -33.33,
+      "gains": 1,
+      "losses": 4,
+      "n": 9,
+      "task_mix95_pp": [
+        -60.0,
+        0.0
+      ]
+    }
+  },
+  "python": "3.10.12",
+  "rows_sha256": "5d77d6970394f57cd31e1242d3b8cc674cb66d47f64279987ec65ab3b2eca999",
+  "spec": {
+    "fable": "9824e719022a6a34198d291a9e92998af14a4aaa",
+    "methods": [
+      "A",
+      "S",
+      "R",
+      "H"
+    ],
+    "package": "checkpoint",
+    "panel": [
+      [
+        "mug",
+        "both"
+      ],
+      [
+        "mug",
+        "nominal"
+      ],
+      [
+        "mug",
+        "same"
+      ],
+      [
+        "mug",
+        "item"
+      ],
+      [
+        "mug",
+        "room"
+      ],
+      [
+        "plate",
+        "room"
+      ],
+      [
+        "bin",
+        "both"
+      ],
+      [
+        "bowl",
+        "nominal"
+      ],
+      [
+        "shelf",
+        "room"
+      ]
+    ],
+    "reviewed_modules_sha256": "ca4dc3fb79c4f66ba33afa1a969a90689f5bd2ac3f093628d7ceff5f8469ee48"
+  },
+  "start": "2026-12-16T01:06:20.912955+00:00",
+  "threads": {
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1"
+  },
+  "wall_s": 563.8
+}

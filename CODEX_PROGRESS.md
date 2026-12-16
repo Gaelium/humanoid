@@ -115,3 +115,12 @@ Two B bowl final hashes change despite identical pass decisions.
 Revised dry repeat cost is $6,022.24. Check shorter pads with full
 roll drives, real moving inertias, contact-sensitive landing and
 priced mechanical simplification independently.
+
+## 2026-12-16 · shared computing
+
+`06fafbe0179d7404e2eed231d317445fd5e8477f` adds [CPU supervision](cx/thermal.py)
+after a chassis temperature was mistaken for the package reading.
+Four tests check temperature selection, bounds, group isolation and
+failure handling. Run `python -m unittest tests.test_cx_thermal`.
+This scheduling change adds no trial credit. Check observed timing
+and wall clocks before interpreting plans with cooling pauses.

@@ -2805,3 +2805,23 @@ simulated time. Pair a successfully monitored recovery with an honest
 declaration. Separate perception from known geometry. Keep actual captures
 local and add IDs and timecodes after validation. No new dynamic footage
 exists for the archival analysis.
+
+## Phase 2 · one frame, two outcomes
+
+For cxview02 show every disagreement in credit between the frozen
+single-camera side-plane method S and the candidate H. The selection
+is retrospective. Keep paired recordings at 20 Hz in real time, running
+from reset through release and retreat. Use one unchanging world
+camera plus a closer view. Identify the simulation, controller, run,
+reused observations, prepared starts, speed and aggregate 7/9 vs 7/9.
+These are known G8 development cases. Neither controller intervenes
+after a slip. Use a clearly marked terminal hold where lengths differ.
+
+1. Mug, both changed. Show both grasps and the S slip flag at 15.36 s.
+   Show peak relative drift on each side. Neither angle nor grip effort
+   was isolated in this comparison.
+2. Plate, changed room. Highlight the H grip load at 13.795 s. This is
+   a measured 5 ms support sample from the scorer. The 20 Hz replay
+   cannot establish its magnitude visually. Keep both final placements.
+   Label the 10 N excess criterion and distinguish the raw placement
+   from the lost credit.

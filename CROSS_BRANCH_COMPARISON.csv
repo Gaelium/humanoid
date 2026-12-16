@@ -105,6 +105,15 @@ recovery,A,disturbed,placed,higher,Fable retry control,Fable watch,112,31,64,33,
 recovery,A,disturbed,right,higher,Fable retry control,Fable watch,112,58,92,34,0,42.627,60.826,74.022,88.132,30.357,23.214,37.5,request bootstrap within task,local observations,development
 recovery,A,disturbed,silent,lower,Fable retry control,Fable watch,112,39,0,39,0,26.635,44.015,0.0,3.316,34.821,25.893,43.75,request bootstrap within task,local observations,development
 recovery,A,disturbed,strict,higher,Fable retry control,Fable watch,112,28,37,9,0,17.9,33.758,25.015,42.182,8.036,4.464,12.5,request bootstrap within task,local observations,development
+G8 targeted,A,nine selected,credit,higher,checkpoint A,B A,9,5,6,1,0,26.665,81.122,35.42,87.942,11.111,0.0,17.65,task bootstrap,cxview02,development
+G8 targeted,H,nine selected,credit,higher,checkpoint A,Codex H,9,5,7,2,0,26.665,81.122,45.259,93.677,22.222,0.0,60.0,task bootstrap,cxview02,development
+G8 targeted,H,nine selected,credit,higher,checkpoint S,Codex H,9,6,7,2,1,35.42,87.942,45.259,93.677,11.111,-60.0,35.29,task bootstrap,cxview02,development
+G8 targeted,S,nine selected,credit,higher,checkpoint S,B S,9,6,7,1,0,35.42,87.942,45.259,93.677,11.111,0.0,17.65,task bootstrap,cxview02,development
+G8 targeted,R,nine selected,credit,higher,B A,Codex R,9,6,4,1,3,35.42,87.942,18.878,73.335,-22.222,-52.94,60.0,task bootstrap,cxview02,development
+G8 targeted,S,nine selected,credit,higher,B A,B S,9,6,7,2,1,35.42,87.942,45.259,93.677,11.111,-15.38,80.0,task bootstrap,cxview02,development
+G8 targeted,H,nine selected,credit,higher,Codex R,Codex H,9,4,7,3,0,18.878,73.335,45.259,93.677,33.333,0.0,52.94,task bootstrap,cxview02,development
+G8 targeted,H,nine selected,credit,higher,B S,Codex H,9,7,7,1,1,45.259,93.677,45.259,93.677,0.0,-60.0,17.65,task bootstrap,cxview02,development
+G8 targeted,R,nine selected,credit,higher,B S,Codex R,9,7,4,1,4,45.259,93.677,18.878,73.335,-33.333,-60.0,0.0,task bootstrap,cxview02,development
 G7 targeted,E,eight selected,credit,higher,A,C,8,5,5,3,3,30.574,86.316,30.574,86.316,0.0,-72.55,72.55,discordant proportions,cxcontrol01,development
 G7 targeted,E,eight selected,credit,higher,A,B,8,5,7,3,1,30.574,86.316,52.911,97.758,25.0,-50.948,78.991,discordant proportions,cxg701_diagnostic,development
 G7 targeted,M,eight selected,credit,higher,A,B,8,6,8,2,0,40.928,92.852,67.559,100.0,25.0,-39.967,69.42,discordant proportions,cxg701_diagnostic,development

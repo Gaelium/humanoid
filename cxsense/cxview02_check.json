@@ -1,0 +1,242 @@
+{
+  "checkpoint": {
+    "A->A": {
+      "after": 6,
+      "after_wilson95": [
+        0.3542,
+        0.8794
+      ],
+      "before": 5,
+      "delta_pp": 11.11,
+      "gains": 1,
+      "losses": 0,
+      "n": 9,
+      "task_mix95_pp": [
+        0.0,
+        17.65
+      ]
+    },
+    "A->H": {
+      "after": 7,
+      "after_wilson95": [
+        0.4526,
+        0.9368
+      ],
+      "before": 5,
+      "delta_pp": 22.22,
+      "gains": 2,
+      "losses": 0,
+      "n": 9,
+      "task_mix95_pp": [
+        0.0,
+        60.0
+      ]
+    },
+    "S->H": {
+      "after": 7,
+      "after_wilson95": [
+        0.4526,
+        0.9368
+      ],
+      "before": 6,
+      "delta_pp": 11.11,
+      "gains": 2,
+      "losses": 1,
+      "n": 9,
+      "task_mix95_pp": [
+        -60.0,
+        35.29
+      ]
+    },
+    "S->S": {
+      "after": 7,
+      "after_wilson95": [
+        0.4526,
+        0.9368
+      ],
+      "before": 6,
+      "delta_pp": 11.11,
+      "gains": 1,
+      "losses": 0,
+      "n": 9,
+      "task_mix95_pp": [
+        0.0,
+        17.65
+      ]
+    }
+  },
+  "local_only": {
+    "fxsight07": {
+      "jsonl_sha256": "9f4d6b4e4750994e3e34a997081d7484ad0b59effdbed32a53a1ff85cce25abd",
+      "modes": {
+        "A": {
+          "H_vs_old": {
+            "after": 7,
+            "after_wilson95": [
+              0.4526,
+              0.9368
+            ],
+            "before": 6,
+            "delta_pp": 11.11,
+            "gains": 1,
+            "losses": 0,
+            "n": 9,
+            "task_mix95_pp": [
+              0.0,
+              60.0
+            ]
+          },
+          "frozen_vs_old": {
+            "after": 6,
+            "after_wilson95": [
+              0.3542,
+              0.8794
+            ],
+            "before": 6,
+            "delta_pp": 0.0,
+            "gains": 0,
+            "losses": 0,
+            "n": 9,
+            "task_mix95_pp": [
+              0.0,
+              0.0
+            ]
+          },
+          "identical_estimates": 9,
+          "identical_events": 9,
+          "identical_final_states": 8,
+          "identical_paths": 8,
+          "matched_inputs": 9,
+          "shared_executions": 8
+        },
+        "S": {
+          "H_vs_old": {
+            "after": 7,
+            "after_wilson95": [
+              0.4526,
+              0.9368
+            ],
+            "before": 7,
+            "delta_pp": 0.0,
+            "gains": 1,
+            "losses": 1,
+            "n": 9,
+            "task_mix95_pp": [
+              -60.0,
+              17.65
+            ]
+          },
+          "frozen_vs_old": {
+            "after": 7,
+            "after_wilson95": [
+              0.4526,
+              0.9368
+            ],
+            "before": 7,
+            "delta_pp": 0.0,
+            "gains": 0,
+            "losses": 0,
+            "n": 9,
+            "task_mix95_pp": [
+              0.0,
+              0.0
+            ]
+          },
+          "identical_estimates": 9,
+          "identical_events": 9,
+          "identical_final_states": 8,
+          "identical_paths": 8,
+          "matched_inputs": 9,
+          "shared_executions": 8
+        }
+      }
+    },
+    "fxsight08": {
+      "jsonl_sha256": "eab8d1fc3a9bc24e7944475292204904691960f57bac5737cc5c8acd60ecfcfa",
+      "modes": {
+        "A": {
+          "H_vs_old": {
+            "after": 7,
+            "after_wilson95": [
+              0.4526,
+              0.9368
+            ],
+            "before": 8,
+            "delta_pp": -11.11,
+            "gains": 0,
+            "losses": 1,
+            "n": 9,
+            "task_mix95_pp": [
+              -60.0,
+              0.0
+            ]
+          },
+          "frozen_vs_old": {
+            "after": 6,
+            "after_wilson95": [
+              0.3542,
+              0.8794
+            ],
+            "before": 8,
+            "delta_pp": -22.22,
+            "gains": 0,
+            "losses": 2,
+            "n": 9,
+            "task_mix95_pp": [
+              -80.0,
+              0.0
+            ]
+          },
+          "identical_estimates": 9,
+          "identical_events": 7,
+          "identical_final_states": 1,
+          "identical_paths": 4,
+          "matched_inputs": 9,
+          "shared_executions": 8
+        },
+        "S": {
+          "H_vs_old": {
+            "after": 7,
+            "after_wilson95": [
+              0.4526,
+              0.9368
+            ],
+            "before": 8,
+            "delta_pp": -11.11,
+            "gains": 0,
+            "losses": 1,
+            "n": 9,
+            "task_mix95_pp": [
+              -60.0,
+              0.0
+            ]
+          },
+          "frozen_vs_old": {
+            "after": 7,
+            "after_wilson95": [
+              0.4526,
+              0.9368
+            ],
+            "before": 8,
+            "delta_pp": -11.11,
+            "gains": 0,
+            "losses": 1,
+            "n": 9,
+            "task_mix95_pp": [
+              -17.65,
+              0.0
+            ]
+          },
+          "identical_estimates": 9,
+          "identical_events": 8,
+          "identical_final_states": 3,
+          "identical_paths": 6,
+          "matched_inputs": 9,
+          "shared_executions": 8
+        }
+      }
+    }
+  },
+  "pilot": "480932442cfe99ade92f6fa56311e5fc28017c57",
+  "pilot_sha256": "5d77d6970394f57cd31e1242d3b8cc674cb66d47f64279987ec65ab3b2eca999"
+}

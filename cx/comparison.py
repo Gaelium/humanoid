@@ -61,8 +61,26 @@ def diagnostics():
                                  values, path, "discordant proportions")
 
 
+def camera_pilot():
+    pilot = json.loads((ROOT/"cxsense/cxview02.json").read_text())
+    check = json.loads((ROOT/"cxsense/cxview02_check.json").read_text())
+    if check["pilot_sha256"] != pilot["rows_sha256"]:
+        raise ValueError("Different camera pilot observations")
+    for source, table in (("checkpoint", check["checkpoint"]), ("frozen", pilot["paired"])):
+        for name,r in table.items():
+            left, right = name.split("->")
+            prior = source if source == "checkpoint" else ("B" if left in ("A","S") else "Codex")
+            target = "B" if right in ("A","S") else "Codex"
+            yield record("G8 targeted", right, "nine selected", "credit",
+                         prior+" "+left, target+" "+right,
+                         dict(r, old=r["before"], new=r["after"],
+                              delta95=[v/100 for v in r["task_mix95_pp"]]),
+                         "cxview02", "task bootstrap")
+
+
 def rows():
     yield from archive_rows()
+    yield from camera_pilot()
     yield from diagnostics()
 
 

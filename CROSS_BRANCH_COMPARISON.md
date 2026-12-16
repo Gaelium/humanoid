@@ -129,3 +129,15 @@ the times nor the sample justify a hardware selection. Under the
 dry repeat with the owner's laptop still misses the target by $1,022.24.
 The protected 132 mm hand cannot enclose both existing roll drives in
 their current positions. A complete household cost is unknown.
+
+## Nine one-frame diagnostic requests
+
+The [matched camera action pilot](cxsense/cxview02.md) gives 5/9 for the
+original A, 6/9 for the original S, 6/9 for frozen A and 7/9 for frozen S.
+Codex H also scores 7/9, with a mug gain and a plate loss vs frozen S.
+The 95% task-mix interval on the net change spans −60.00 to +17.65 points.
+A 5 ms sample during grip exceeded 10 N excess support load in H. This
+failure prevents deployment of the estimated geometry as a general
+replacement. An exploratory Fable configuration scored 8/9 according to
+archived observations. The pilot uses five mugs. Keep the nine requests
+separate from the 75-request historical evidence.
