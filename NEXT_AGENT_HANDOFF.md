@@ -329,3 +329,8 @@ See [cxthermal14](cx/THERMAL_PERIOD.md) for the independent
 temperature check and the [nodes8 replay](cxcloth/results09.md#replay-of-the-complete-failed-pickup)
 for the failed pickup. Continue guarded light execution only
 after reviewing any thermal interruption.
+
+From the [native runtime correction](cx/GPU.md#native-runtime-correction--16-december-2026)
+onward the native launcher observes load at both startup and
+runtime. Use `--light` throughout. cxfast01 must retain all
+historical and matched elapsed gates even with longer pauses.

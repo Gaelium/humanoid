@@ -246,6 +246,8 @@ def main():
         p.error("Use taskset to select a single available CPU")
     if args.module == "cx.launch" and any(a.startswith("--work") for a in args.args):
         p.error("Leave the launcher at one worker")
+    if args.module == "cx.fast_rooms" and not args.light:
+        p.error("Use the matched light guard on both members of each pair")
     if args.module == "robot.run" and args.args != ["replay", "flexhost-0000-0860e7ca"]:
         p.error("Only the pinned single-thread CPU control is registered")
     if (args.module in ("cxsense.depthbench", "cxsense.raybench", "cxsense.motionbench",
@@ -301,7 +303,7 @@ def main():
         with log.open("x", newline="") as out:
             proc = subprocess.Popen(cmd, cwd=thermal.ROOT, env=env, start_new_session=True, pass_fds=(lock.fileno(),))
             raise SystemExit(supervise(proc, paths, out, paced=args.paced, light=args.light,
-                                       counters=counters))
+                                       counters=counters, load=load))
 
 
 if __name__ == "__main__":

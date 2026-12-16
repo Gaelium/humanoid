@@ -930,3 +930,26 @@ A separate [prospective timing check](THERMAL_PERIOD.md)
 investigates a possible second source of heat while simulation
 is idle. It leaves all machine configuration and thermal
 thresholds unchanged.
+
+### Native runtime correction · 16 December 2026
+
+A launch audit found that the earlier description of the added
+scheduler check overstated native coverage from `a88705e`
+through `c8b375b`. The CPU launcher used the host load reader
+at startup only. The supervisor could accept a reader but the
+call omitted it. During those runs the CPU temperature, throttle,
+maintenance and work/rest checks still ran. The GPU launcher
+already passed the same reader to both stages. Keep those
+measurements, including the original wall times, as collected.
+Do not classify the earlier native intervals as guarded by a
+continuous load reader.
+
+The new CLI integration test failed on the omission with
+`load=None`. The native launch now passes the same reader through
+startup and supervision. All 24 focused tests passed, including
+the separate temperature stop with the reader holding a worker.
+Peak during the fixed suite was 73 °C, elapsed 6.10 s with
+5.35 s of rest. No threshold changed. Reproduce with the
+light guard and `unittest tests.test_cx_quiet tests.test_cx_fast_rooms tests.test_cx_cool tests.test_cx_thermal tests.test_cx_heat_period`.
+The [planner timing amendment](FAST_ROOMS.md#thermal-amendment-before-launch--16-december-2026)
+preserves all clock gates.

@@ -89,3 +89,22 @@ public summaries and the matching local ledgers, run
 and `cx.fast_rooms report`. Start with `run --limit 4` to audit
 record linkage and tape continuity before the larger continuation.
 The prefix is included once in the full report. Keep all tapes local.
+
+## Thermal amendment before launch · 16 December 2026
+
+Use the stricter `--light` option for both members of every new
+pair, including the pilot. At registration there were 50 of 300
+control records and no cxfast01 ledger. The original `--paced`
+limit has since been tightened in response to unrelated host
+loads. Preserve the two elapsed time gates above exactly. Changes
+in host duty cycle can invalidate a practical speed claim even
+if the total computation decreases.
+
+For diagnosis, also tabulate the existing process CPU clocks
+for both planners, using the same family resampling, percentiles
+and regression lists. Show the wall time minus process CPU for
+each planner in aggregate. This includes thermal rests, ordinary
+descheduling and other waits. Cross-check with the guard log
+before interpreting differences. Keep CPU time descriptive.
+It cannot override a failed gate. Report delayed accepted plans
+over 120 s even if they are numerically unchanged.

@@ -198,9 +198,12 @@ def summary(rows):
                     **{k:np.quantile([r[k]["wall"] for r in pairs],[.50,.95]).tolist() for k in "BV"})
     historical = times(lambda r:r["original"],lambda r:r["current"])
     current = times(lambda r:r["reference"]["wall"],lambda r:r["candidate"]["wall"])
+    cpu = times(lambda r:r["reference"]["cpu"],lambda r:r["candidate"]["cpu"])
+    waits = {k:current[k]-cpu[k] for k in ("base","variant")}
     flags = [r["key"] for r in rows if r["differences"] or r["control_diff"] or r["repeat_diff"]]
     eligible = len(rows)==28 and not flags and all(r["available"] for r in rows)
-    return dict(n=len(rows),historical=historical,matched=current,changed=flags,
+    return dict(n=len(rows),historical=historical,matched=current,matched_cpu=cpu,
+                wall_minus_cpu_s=waits,changed=flags,
                 advance=eligible and all(t["speedup"]>=1.10 and not t["over_1s"] for t in (historical,current)),
                 over_120s=[r["key"] for r in rows if r["current"]>120.],
                 executed=sum(r["executed"] for r in rows),credit=sum(r["credited"] for r in rows),

@@ -28,11 +28,17 @@ class MotionPair(TestCase):
 
     def test_require_time_and_coverage_for_each_machine(self):
         rows = [dict(key=str(i),task=str(i%7),original=2.,current=1.,
-                     reference=dict(wall=2.),candidate=dict(wall=1.),executed=1,credited=1,
+                     reference=dict(wall=2.,cpu=.5),candidate=dict(wall=1.,cpu=.25),executed=1,credited=1,
                      stage="complete",contact=False,available=True,differences=[],control_diff=[],repeat_diff=[])
                 for i in range(28)]
-        self.assertTrue(fast.summary(rows)["advance"])
+        result = fast.summary(rows)
+        self.assertTrue(result["advance"])
+        self.assertEqual(result["matched_cpu"]["speedup"],2.)
+        self.assertEqual(result["wall_minus_cpu_s"],dict(base=42.,variant=21.))
         self.assertFalse(fast.summary(rows[:4])["advance"])
-        for change in (dict(available=False),dict(current=3.1),dict(candidate=dict(wall=3.1)),
+        for change in (dict(available=False),dict(current=3.1),dict(candidate=dict(wall=3.1,cpu=.1)),
                        dict(differences=["metrics"]),dict(control_diff=["rng"]),dict(repeat_diff=["checks"])):
             self.assertFalse(fast.summary([dict(rows[0],**change),*rows[1:]])["advance"])
+        same = fast.summary([dict(r,candidate=dict(wall=2.,cpu=.1)) for r in rows])
+        self.assertGreater(same["matched_cpu"]["speedup"],4.9)
+        self.assertFalse(same["advance"])

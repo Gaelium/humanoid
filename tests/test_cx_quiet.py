@@ -1,5 +1,7 @@
 """Synthetic host contention and pre-launch cooldown checks."""
 from io import StringIO
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from unittest import TestCase
 from unittest.mock import Mock, patch
 import signal
@@ -8,6 +10,25 @@ from cx import cool, quiet
 
 
 class Load(TestCase):
+    def test_native_cli_continues_same_load_reader_after_launch(self):
+        with TemporaryDirectory() as folder, \
+                patch.object(cool.thermal,"ROOT",Path(folder).resolve()), \
+                patch.object(cool.thermal,"sensors",return_value=[]), \
+                patch.object(cool.os,"sched_getaffinity",return_value={28}), \
+                patch.object(cool.signal,"signal"),patch.object(cool.Maintenance,"preflight"), \
+                patch.object(cool.core_watch,"ThrottleWatch") as counters, \
+                patch.object(cool,"wait_for_start",return_value=52.) as start, \
+                patch.object(cool.subprocess,"Popen"),patch.object(cool,"supervise",return_value=0) as run, \
+                patch("sys.argv",["cx.cool","--light","unittest"]),patch("sys.stderr",new=StringIO()):
+            with self.assertRaises(SystemExit) as done:
+                cool.main()
+            self.assertEqual(done.exception.code,0)
+            reader = start.call_args.kwargs["load"]
+            self.assertIsInstance(reader,quiet.Reader)
+            self.assertIs(run.call_args.kwargs.get("load"),reader)
+            self.assertIs(run.call_args.kwargs.get("counters"),counters.return_value)
+            self.assertTrue(run.call_args.kwargs["light"])
+
     def test_single_short_burst_sustained_load_and_last_sample(self):
         load = quiet.Load(100)
         short = {k:[6,1,4,1] for k in range(3)}

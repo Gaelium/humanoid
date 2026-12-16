@@ -753,3 +753,13 @@ component studies.
   through all 449 frames. [cxthermal14](cx/THERMAL_PERIOD.md)
   specifies one future 90 s interval for an idle-host check.
   Investigate recurrence separately from causal attribution.
+
+- 16 December 2026, following `c8b375bce80b740fb450834c9a3e9adc48c7b27e`.
+  A new launch test exposed an omitted native runtime reader.
+  [Connected it](cx/GPU.md#native-runtime-correction--16-december-2026)
+  without changing temperature limits. One failing regression
+  before the change, 24/24 checks passing after it. Documented
+  the actual earlier coverage and froze [elapsed and CPU
+  reporting](cx/FAST_ROOMS.md) for later tests of Fable and
+  Codex search. No measured change to any robot outcome.
+  Keep an independent eye on rest time and package spikes.
