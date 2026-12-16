@@ -941,3 +941,15 @@ component studies.
   cover immediate fallback and the original abort paths.
   Check prospective conditions and actual use at each stage
   separately. No change to current execution or scoring.
+
+- 16 December 2026 following `5b49772a5c5ff38529c43d357fc917264d9ceb02`.
+  The [first GPU companion](cx/DUAL.md) used two other logical
+  CPUs and preserved the public benchmark worker. Increasing
+  the plate batch from 64 to 128 raised predictions/s from
+  195.25 to 397.14. All 9,216 matched the prior GPU reference.
+  Native duty changed by +0.61 points. Activity during measurement
+  remained near 17.5%. Seven checks passed. Run the linked
+  readback. This is Codex scheduling and batching, with no
+  additional task rows or improvement to Fable's transfer.
+  Next compare synchronous and queued contact solves under
+  measured CPU limits. Keep native release failures visible.
