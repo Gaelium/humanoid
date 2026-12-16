@@ -929,3 +929,15 @@ component studies.
   Fable controller result. Reproduce via `cx.adaptive_replay design`
   with the registered ledger, then check the reserved interval.
   Verify live work exposure separately before adoption.
+
+- 16 December 2026 following `9e8932531113ab4a1b418a05d45938f5e07e5481`.
+  Codex [adaptive timing harness](cx/adaptive_check.md)
+  reuses the original Fable drawer and cup trials. Across
+  existing runs, two pairs at 1:2 averaged 170.45 s, versus
+  136.77 s at 1:3 and 257.39 s for the one 1:7 pair.
+  All eight archived results and tapes per task match.
+  These timings include a 1:2 interruption. No measured
+  adaptive gain yet. The 15 tests in the linked instructions
+  cover immediate fallback and the original abort paths.
+  Check prospective conditions and actual use at each stage
+  separately. No change to current execution or scoring.
