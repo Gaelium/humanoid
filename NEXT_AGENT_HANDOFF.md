@@ -470,3 +470,13 @@ is present. No promotion to CPU 1:1 or unguarded GPU operation.
 Use local logs and the linked readbacks to reproduce timings.
 The wall fallback applies only to the new GPU workload. The
 original CPU and the frozen cxpace04 replay remain unchanged.
+
+For the first [short0 interruption](cx/FIRST_OVERLAP.md), keep
+the [receipt](cx/results/cxdual02_short0_grip_incident.json).
+Consult [EXPOSURES.md](cx/EXPOSURES.md) for each subsequent
+readback. The 1:7 wall fallback was actually exercised. Neither
+a saved block nor a short timing test is a completed pickup.
+[cxduty01](cx/DUTY.md) is a separate proposed test in the same
+isolated environment using `bash cx/duty.sh`. Verify via
+`python -B -s -m cx.duty_read duty-ID` with the launch basename.
+A result cannot change an ongoing benchmark.

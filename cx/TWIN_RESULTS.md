@@ -28,3 +28,13 @@ and its thermal veto intact.
 python -B -s -m unittest tests.test_cx_twin
 python -B -s -m cx.twin_read drawer-8491dda28b0b4a4585f823cb3b784139
 ```
+
+At 23:30:20.623 UTC a separate CPU 28 reading reached 88 °C
+after 2.300 s of continuous suspension by the original guard.
+The drawer job had ended about 22 s earlier. No GPU job was
+running. The original minute included one suspended high and
+zero possible-work highs, package p95 60 °C and worker peak
+63 °C. The current counts did not change. Neither these readings
+nor a time coincidence identify a particular outside process.
+The spike prevented the next device admission until another
+five cool minutes had been measured.

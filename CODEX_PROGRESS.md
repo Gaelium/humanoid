@@ -985,3 +985,15 @@ component studies.
   [cxdual02](cx/GARMENT_LOAD.md). This freezes the new GPU
   scheduling rule before fresh garments. 26 tests passed across
   the companion guards and measurements.
+
+- 16 December 2026 following `65a7fb752e730e52d08d908ab73f4bf49f5d0569`.
+  The first [sustained garment load](cx/FIRST_OVERLAP.md) stopped
+  at the extra 85 °C package cutoff, GPU at 46 °C. No new score.
+  [Receipt](cx/results/cxdual02_short0_grip_incident.json) covers
+  all 365.58 s, 11 verified blocks and 2,082 saved exchanges.
+  13.91/s over the first 482 exchanges vs 20.54/s on the
+  different calibration load. Native duty −1.92 points.
+  No Fable code changes. Codex added [exposure accounting](cx/EXPOSURES.md)
+  and the [cxduty01](cx/DUTY.md) wall-rest experiment. 35
+  synthetic checks passed. Resume only after a cool host review.
+  Investigate the measured scheduling penalty independently.
