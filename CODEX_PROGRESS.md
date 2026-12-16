@@ -60,3 +60,22 @@ adds matched missing observations, motion and opposite views to the
 same virtual body. Run `python -m cxsense.study report` after the
 registered study. This measures perception only. Compare repeated
 exposures before attributing a gain to the second post.
+
+## 2026-12-16 · crossed dynamics
+
+`4a02ae108f165380ff9f608938c2328e75c747b6` registers
+[the control, crossed planner and recovery runs](cx/PROTOCOL.md).
+The inherited experiments combine four sources and leave the hardware
+by planner interaction unmeasured. Codex checks reset and room hashes,
+preserves each attempt and exports from one Git revision per batch.
+The compiled flatmixed forearm moves the centroid about 38 mm back and
+27 mm down at constant mass. Run `python -m cx.inspect_model`.
+Investigate inertia and swept housing geometry before attributing a
+difference in executed tasks to clearance.
+
+The [cxview01 optical results](cxsense/cxview01.md) at
+`79070e256471fe9194fa311af6ce79ecb47518d8` give 67/75 moving target
+estimates vs 49/75 and 69/75 nominal vs 71/75. Opposing views still
+score 0/35 on glass. All 75 nominal right-image digests match. Verify
+different motion phases and closed-loop actions. No second-camera
+purchase or autonomy credit.

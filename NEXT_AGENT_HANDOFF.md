@@ -44,3 +44,10 @@ qualified. The current objective is a complete two-arm robot under USD
 authorized. Check the combined storage budget, active jobs, locks,
 temperatures and available GPU memory before bulk work. Keep footage and
 raw observations local.
+
+Read the [crossed trial protocol](cx/PROTOCOL.md) before scheduling
+dynamics. Check for existing manifests and use the resume flag on
+interrupted jobs. [Camera estimates](cxsense/cxview01.md) improve in
+one simulated motion profile but regress in ordinary light. Keep the
+single fixed camera control. [Independent equilibrium](cxcloth/protocol03.md)
+tests four material descriptions under a separate static solver.

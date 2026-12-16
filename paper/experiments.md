@@ -10623,3 +10623,13 @@ identical original requests and preflight, report timing and paired
 regressions, keep interrupted starts and separate any future controller.
 The preliminary [compiled audit](../cx/results/cxmodel01.json) and
 missing optional feature probe are unscored.
+
+### cxcloth03 · 16 December 2026 UTC
+
+[Independent equilibrium study](../cxcloth/protocol03.md) compares four
+cloth rules on nine public drape measurements. Register the four F5
+solves first and include them once in the primary panel. Preserve
+numerically invalid or intersecting states as failures. Compare
+the clamped edge and mesh sensitivity on three fabrics. Plot predicted
+against measured drape and the paired change with refinement. No
+gripper or robot capability is inferred from a static projection.

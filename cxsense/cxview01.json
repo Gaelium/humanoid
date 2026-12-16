@@ -1,0 +1,1704 @@
+{
+  "batch": "cxview01",
+  "cases_sha256": "7591393ee046d01065997a0c93cc9c881c8e4de252f987fbc195d3b78093139d",
+  "checkpoint": "0db3004dc9689f8f8f0aa4af2199df5ce8d044ee",
+  "commit": "79070e256471fe9194fa311af6ce79ecb47518d8",
+  "cpu_s": 177.43,
+  "files_sha256": "7eaf26b621cb3fe8f3fdb9a5bdc04c38376692205e147537c3538ea6797dad96",
+  "matching_checkpoint_images": 75,
+  "max_rss_kib": 583640,
+  "packages": {
+    "mujoco": "3.3.7",
+    "numpy": "2.2.6",
+    "scipy": "1.15.3"
+  },
+  "python": "3.10.12",
+  "results": {
+    "drift": {
+      "cases": 75,
+      "methods": {
+        "L": {
+          "accepted_xy_mm": {
+            "maximum": 7.3208,
+            "median": 3.8761,
+            "p95": 5.1512
+          },
+          "estimator_s": {
+            "maximum": 0.0319,
+            "median": 0.0227,
+            "p95": 0.0298
+          },
+          "false_sides": 0,
+          "missed_sides": 0,
+          "pose": 61,
+          "refusal": 14,
+          "scene": 51,
+          "target": 61,
+          "target_wilson95": [
+            0.7107,
+            0.8854
+          ],
+          "used_floor": 60,
+          "wrong_scene": 10,
+          "wrong_target": 0
+        },
+        "R": {
+          "accepted_xy_mm": {
+            "maximum": 6.455,
+            "median": 1.1091,
+            "p95": 3.7234
+          },
+          "estimator_s": {
+            "maximum": 0.0319,
+            "median": 0.0241,
+            "p95": 0.0297
+          },
+          "false_sides": 0,
+          "missed_sides": 2,
+          "pose": 69,
+          "refusal": 6,
+          "scene": 67,
+          "target": 69,
+          "target_wilson95": [
+            0.8363,
+            0.9628
+          ],
+          "used_floor": 68,
+          "wrong_scene": 2,
+          "wrong_target": 0
+        },
+        "R0": {
+          "accepted_xy_mm": {
+            "maximum": 9.3242,
+            "median": 6.4226,
+            "p95": 8.4802
+          },
+          "estimator_s": {
+            "maximum": 0.0304,
+            "median": 0.0195,
+            "p95": 0.0268
+          },
+          "false_sides": 0,
+          "missed_sides": 2,
+          "pose": 67,
+          "refusal": 7,
+          "scene": 66,
+          "target": 67,
+          "target_wilson95": [
+            0.8034,
+            0.945
+          ],
+          "used_floor": 0,
+          "wrong_scene": 2,
+          "wrong_target": 1
+        },
+        "RL": {
+          "accepted_xy_mm": {
+            "maximum": 6.8692,
+            "median": 2.1342,
+            "p95": 3.6689
+          },
+          "estimator_s": {
+            "maximum": 0.0699,
+            "median": 0.0482,
+            "p95": 0.063
+          },
+          "false_sides": 0,
+          "missed_sides": 0,
+          "pose": 68,
+          "refusal": 3,
+          "scene": 68,
+          "target": 68,
+          "target_wilson95": [
+            0.8197,
+            0.9541
+          ],
+          "used_floor": 71,
+          "wrong_scene": 4,
+          "wrong_target": 4
+        },
+        "RR": {
+          "accepted_xy_mm": {
+            "maximum": 6.4606,
+            "median": 1.1435,
+            "p95": 3.635
+          },
+          "estimator_s": {
+            "maximum": 0.0659,
+            "median": 0.0487,
+            "p95": 0.0618
+          },
+          "false_sides": 0,
+          "missed_sides": 2,
+          "pose": 70,
+          "refusal": 5,
+          "scene": 66,
+          "target": 70,
+          "target_wilson95": [
+            0.8532,
+            0.9712
+          ],
+          "used_floor": 69,
+          "wrong_scene": 4,
+          "wrong_target": 0
+        },
+        "S": {
+          "accepted_xy_mm": {
+            "maximum": 9.5489,
+            "median": 6.5516,
+            "p95": 8.4629
+          },
+          "estimator_s": {
+            "maximum": 0.0308,
+            "median": 0.0198,
+            "p95": 0.0261
+          },
+          "false_sides": 0,
+          "missed_sides": 2,
+          "pose": 72,
+          "refusal": 0,
+          "scene": 69,
+          "target": 70,
+          "target_wilson95": [
+            0.8532,
+            0.9712
+          ],
+          "used_floor": 0,
+          "wrong_scene": 6,
+          "wrong_target": 5
+        }
+      },
+      "paired": {
+        "R->L": {
+          "scene": {
+            "delta_pp": -21.33,
+            "gains": 4,
+            "losses": 20,
+            "task_mix95_pp": [
+              -34.67,
+              -8.0
+            ]
+          },
+          "target": {
+            "delta_pp": -10.67,
+            "gains": 2,
+            "losses": 10,
+            "task_mix95_pp": [
+              -22.67,
+              0.0
+            ]
+          }
+        },
+        "R->RL": {
+          "scene": {
+            "delta_pp": 1.33,
+            "gains": 3,
+            "losses": 2,
+            "task_mix95_pp": [
+              -5.33,
+              9.33
+            ]
+          },
+          "target": {
+            "delta_pp": -1.33,
+            "gains": 3,
+            "losses": 4,
+            "task_mix95_pp": [
+              -9.33,
+              6.7
+            ]
+          }
+        },
+        "R->RR": {
+          "scene": {
+            "delta_pp": -1.33,
+            "gains": 1,
+            "losses": 2,
+            "task_mix95_pp": [
+              -8.0,
+              4.0
+            ]
+          },
+          "target": {
+            "delta_pp": 1.33,
+            "gains": 1,
+            "losses": 0,
+            "task_mix95_pp": [
+              0.0,
+              4.0
+            ]
+          }
+        },
+        "R0->R": {
+          "scene": {
+            "delta_pp": 1.33,
+            "gains": 1,
+            "losses": 0,
+            "task_mix95_pp": [
+              0.0,
+              4.0
+            ]
+          },
+          "target": {
+            "delta_pp": 2.67,
+            "gains": 2,
+            "losses": 0,
+            "task_mix95_pp": [
+              0.0,
+              6.67
+            ]
+          }
+        },
+        "RR->RL": {
+          "scene": {
+            "delta_pp": 2.67,
+            "gains": 3,
+            "losses": 1,
+            "task_mix95_pp": [
+              -2.67,
+              8.0
+            ]
+          },
+          "target": {
+            "delta_pp": -2.67,
+            "gains": 2,
+            "losses": 4,
+            "task_mix95_pp": [
+              -10.67,
+              4.0
+            ]
+          }
+        },
+        "S->R": {
+          "scene": {
+            "delta_pp": -2.67,
+            "gains": 2,
+            "losses": 4,
+            "task_mix95_pp": [
+              -6.67,
+              0.0
+            ]
+          },
+          "target": {
+            "delta_pp": -1.33,
+            "gains": 3,
+            "losses": 4,
+            "task_mix95_pp": [
+              -5.33,
+              2.67
+            ]
+          }
+        }
+      }
+    },
+    "dusk": {
+      "cases": 75,
+      "methods": {
+        "L": {
+          "accepted_xy_mm": {
+            "maximum": 97.7371,
+            "median": 2.2172,
+            "p95": 33.4422
+          },
+          "estimator_s": {
+            "maximum": 0.0383,
+            "median": 0.0152,
+            "p95": 0.0253
+          },
+          "false_sides": 0,
+          "missed_sides": 0,
+          "pose": 23,
+          "refusal": 46,
+          "scene": 18,
+          "target": 23,
+          "target_wilson95": [
+            0.2139,
+            0.4183
+          ],
+          "used_floor": 29,
+          "wrong_scene": 11,
+          "wrong_target": 6
+        },
+        "R": {
+          "accepted_xy_mm": {
+            "maximum": 73.8183,
+            "median": 2.8082,
+            "p95": 30.9069
+          },
+          "estimator_s": {
+            "maximum": 0.0278,
+            "median": 0.0167,
+            "p95": 0.0242
+          },
+          "false_sides": 0,
+          "missed_sides": 2,
+          "pose": 21,
+          "refusal": 47,
+          "scene": 20,
+          "target": 21,
+          "target_wilson95": [
+            0.191,
+            0.3904
+          ],
+          "used_floor": 28,
+          "wrong_scene": 8,
+          "wrong_target": 7
+        },
+        "R0": {
+          "accepted_xy_mm": {
+            "maximum": 74.0842,
+            "median": 2.9696,
+            "p95": 34.2023
+          },
+          "estimator_s": {
+            "maximum": 0.028,
+            "median": 0.0144,
+            "p95": 0.0233
+          },
+          "false_sides": 0,
+          "missed_sides": 1,
+          "pose": 21,
+          "refusal": 49,
+          "scene": 20,
+          "target": 21,
+          "target_wilson95": [
+            0.191,
+            0.3904
+          ],
+          "used_floor": 0,
+          "wrong_scene": 6,
+          "wrong_target": 5
+        },
+        "RL": {
+          "accepted_xy_mm": {
+            "maximum": 11.6453,
+            "median": 2.2443,
+            "p95": 3.2185
+          },
+          "estimator_s": {
+            "maximum": 0.0443,
+            "median": 0.0307,
+            "p95": 0.0437
+          },
+          "false_sides": 0,
+          "missed_sides": 0,
+          "pose": 40,
+          "refusal": 31,
+          "scene": 40,
+          "target": 40,
+          "target_wilson95": [
+            0.4216,
+            0.6418
+          ],
+          "used_floor": 43,
+          "wrong_scene": 4,
+          "wrong_target": 4
+        },
+        "RR": {
+          "accepted_xy_mm": {
+            "maximum": 74.7885,
+            "median": 2.8005,
+            "p95": 4.1755
+          },
+          "estimator_s": {
+            "maximum": 0.049,
+            "median": 0.0324,
+            "p95": 0.0429
+          },
+          "false_sides": 0,
+          "missed_sides": 1,
+          "pose": 38,
+          "refusal": 31,
+          "scene": 33,
+          "target": 38,
+          "target_wilson95": [
+            0.396,
+            0.6167
+          ],
+          "used_floor": 43,
+          "wrong_scene": 11,
+          "wrong_target": 6
+        },
+        "S": {
+          "accepted_xy_mm": {
+            "maximum": 74.461,
+            "median": 2.673,
+            "p95": 5.3023
+          },
+          "estimator_s": {
+            "maximum": 0.0281,
+            "median": 0.0143,
+            "p95": 0.0222
+          },
+          "false_sides": 0,
+          "missed_sides": 1,
+          "pose": 42,
+          "refusal": 25,
+          "scene": 34,
+          "target": 41,
+          "target_wilson95": [
+            0.4345,
+            0.6543
+          ],
+          "used_floor": 0,
+          "wrong_scene": 16,
+          "wrong_target": 9
+        }
+      },
+      "paired": {
+        "R->L": {
+          "scene": {
+            "delta_pp": -2.67,
+            "gains": 7,
+            "losses": 9,
+            "task_mix95_pp": [
+              -16.0,
+              10.67
+            ]
+          },
+          "target": {
+            "delta_pp": 2.67,
+            "gains": 11,
+            "losses": 9,
+            "task_mix95_pp": [
+              -12.0,
+              18.67
+            ]
+          }
+        },
+        "R->RL": {
+          "scene": {
+            "delta_pp": 26.67,
+            "gains": 21,
+            "losses": 1,
+            "task_mix95_pp": [
+              14.67,
+              37.33
+            ]
+          },
+          "target": {
+            "delta_pp": 25.33,
+            "gains": 20,
+            "losses": 1,
+            "task_mix95_pp": [
+              14.67,
+              36.0
+            ]
+          }
+        },
+        "R->RR": {
+          "scene": {
+            "delta_pp": 17.33,
+            "gains": 13,
+            "losses": 0,
+            "task_mix95_pp": [
+              6.67,
+              29.33
+            ]
+          },
+          "target": {
+            "delta_pp": 22.67,
+            "gains": 17,
+            "losses": 0,
+            "task_mix95_pp": [
+              12.0,
+              33.33
+            ]
+          }
+        },
+        "R0->R": {
+          "scene": {
+            "delta_pp": 0.0,
+            "gains": 0,
+            "losses": 0,
+            "task_mix95_pp": [
+              0.0,
+              0.0
+            ]
+          },
+          "target": {
+            "delta_pp": 0.0,
+            "gains": 0,
+            "losses": 0,
+            "task_mix95_pp": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "RR->RL": {
+          "scene": {
+            "delta_pp": 9.33,
+            "gains": 14,
+            "losses": 7,
+            "task_mix95_pp": [
+              -5.33,
+              22.67
+            ]
+          },
+          "target": {
+            "delta_pp": 2.67,
+            "gains": 14,
+            "losses": 12,
+            "task_mix95_pp": [
+              -12.0,
+              16.0
+            ]
+          }
+        },
+        "S->R": {
+          "scene": {
+            "delta_pp": -18.67,
+            "gains": 0,
+            "losses": 14,
+            "task_mix95_pp": [
+              -32.0,
+              -6.67
+            ]
+          },
+          "target": {
+            "delta_pp": -26.67,
+            "gains": 0,
+            "losses": 20,
+            "task_mix95_pp": [
+              -41.33,
+              -13.33
+            ]
+          }
+        }
+      }
+    },
+    "glare": {
+      "cases": 75,
+      "methods": {
+        "L": {
+          "accepted_xy_mm": {
+            "maximum": 31.0964,
+            "median": 2.1274,
+            "p95": 10.8127
+          },
+          "estimator_s": {
+            "maximum": 0.033,
+            "median": 0.0202,
+            "p95": 0.027
+          },
+          "false_sides": 0,
+          "missed_sides": 0,
+          "pose": 32,
+          "refusal": 38,
+          "scene": 28,
+          "target": 32,
+          "target_wilson95": [
+            0.321,
+            0.5395
+          ],
+          "used_floor": 36,
+          "wrong_scene": 9,
+          "wrong_target": 5
+        },
+        "R": {
+          "accepted_xy_mm": {
+            "maximum": 4.0338,
+            "median": 2.4696,
+            "p95": 3.2514
+          },
+          "estimator_s": {
+            "maximum": 0.03,
+            "median": 0.0215,
+            "p95": 0.0275
+          },
+          "false_sides": 0,
+          "missed_sides": 2,
+          "pose": 35,
+          "refusal": 40,
+          "scene": 29,
+          "target": 35,
+          "target_wilson95": [
+            0.3582,
+            0.5784
+          ],
+          "used_floor": 34,
+          "wrong_scene": 6,
+          "wrong_target": 0
+        },
+        "R0": {
+          "accepted_xy_mm": {
+            "maximum": 3.6454,
+            "median": 2.0834,
+            "p95": 2.9992
+          },
+          "estimator_s": {
+            "maximum": 0.0284,
+            "median": 0.0172,
+            "p95": 0.0247
+          },
+          "false_sides": 0,
+          "missed_sides": 2,
+          "pose": 35,
+          "refusal": 40,
+          "scene": 29,
+          "target": 35,
+          "target_wilson95": [
+            0.3582,
+            0.5784
+          ],
+          "used_floor": 0,
+          "wrong_scene": 6,
+          "wrong_target": 0
+        },
+        "RL": {
+          "accepted_xy_mm": {
+            "maximum": 4.8457,
+            "median": 1.3602,
+            "p95": 3.7486
+          },
+          "estimator_s": {
+            "maximum": 0.0612,
+            "median": 0.0416,
+            "p95": 0.0547
+          },
+          "false_sides": 0,
+          "missed_sides": 0,
+          "pose": 41,
+          "refusal": 28,
+          "scene": 39,
+          "target": 41,
+          "target_wilson95": [
+            0.4345,
+            0.6543
+          ],
+          "used_floor": 46,
+          "wrong_scene": 8,
+          "wrong_target": 6
+        },
+        "RR": {
+          "accepted_xy_mm": {
+            "maximum": 35.2795,
+            "median": 2.4128,
+            "p95": 3.4625
+          },
+          "estimator_s": {
+            "maximum": 0.0623,
+            "median": 0.0428,
+            "p95": 0.0581
+          },
+          "false_sides": 0,
+          "missed_sides": 2,
+          "pose": 36,
+          "refusal": 38,
+          "scene": 32,
+          "target": 36,
+          "target_wilson95": [
+            0.3707,
+            0.5913
+          ],
+          "used_floor": 36,
+          "wrong_scene": 5,
+          "wrong_target": 1
+        },
+        "S": {
+          "accepted_xy_mm": {
+            "maximum": 30.9084,
+            "median": 2.1848,
+            "p95": 9.7694
+          },
+          "estimator_s": {
+            "maximum": 0.0294,
+            "median": 0.0189,
+            "p95": 0.0264
+          },
+          "false_sides": 0,
+          "missed_sides": 2,
+          "pose": 54,
+          "refusal": 9,
+          "scene": 46,
+          "target": 52,
+          "target_wilson95": [
+            0.5817,
+            0.7861
+          ],
+          "used_floor": 0,
+          "wrong_scene": 20,
+          "wrong_target": 14
+        }
+      },
+      "paired": {
+        "R->L": {
+          "scene": {
+            "delta_pp": -1.33,
+            "gains": 9,
+            "losses": 10,
+            "task_mix95_pp": [
+              -18.67,
+              14.67
+            ]
+          },
+          "target": {
+            "delta_pp": -4.0,
+            "gains": 6,
+            "losses": 9,
+            "task_mix95_pp": [
+              -18.7,
+              9.33
+            ]
+          }
+        },
+        "R->RL": {
+          "scene": {
+            "delta_pp": 13.33,
+            "gains": 12,
+            "losses": 2,
+            "task_mix95_pp": [
+              2.67,
+              25.33
+            ]
+          },
+          "target": {
+            "delta_pp": 8.0,
+            "gains": 10,
+            "losses": 4,
+            "task_mix95_pp": [
+              -2.67,
+              18.67
+            ]
+          }
+        },
+        "R->RR": {
+          "scene": {
+            "delta_pp": 4.0,
+            "gains": 3,
+            "losses": 0,
+            "task_mix95_pp": [
+              0.0,
+              10.67
+            ]
+          },
+          "target": {
+            "delta_pp": 1.33,
+            "gains": 1,
+            "losses": 0,
+            "task_mix95_pp": [
+              0.0,
+              4.0
+            ]
+          }
+        },
+        "R0->R": {
+          "scene": {
+            "delta_pp": 0.0,
+            "gains": 0,
+            "losses": 0,
+            "task_mix95_pp": [
+              0.0,
+              0.0
+            ]
+          },
+          "target": {
+            "delta_pp": 0.0,
+            "gains": 0,
+            "losses": 0,
+            "task_mix95_pp": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "RR->RL": {
+          "scene": {
+            "delta_pp": 9.33,
+            "gains": 11,
+            "losses": 4,
+            "task_mix95_pp": [
+              1.33,
+              17.33
+            ]
+          },
+          "target": {
+            "delta_pp": 6.67,
+            "gains": 9,
+            "losses": 4,
+            "task_mix95_pp": [
+              -4.0,
+              17.33
+            ]
+          }
+        },
+        "S->R": {
+          "scene": {
+            "delta_pp": -22.67,
+            "gains": 1,
+            "losses": 18,
+            "task_mix95_pp": [
+              -32.0,
+              -13.33
+            ]
+          },
+          "target": {
+            "delta_pp": -22.67,
+            "gains": 1,
+            "losses": 18,
+            "task_mix95_pp": [
+              -32.0,
+              -13.33
+            ]
+          }
+        }
+      }
+    },
+    "glass": {
+      "cases": 35,
+      "methods": {
+        "L": {
+          "accepted_xy_mm": null,
+          "estimator_s": {
+            "maximum": 0.029,
+            "median": 0.0197,
+            "p95": 0.0272
+          },
+          "false_sides": 0,
+          "missed_sides": 0,
+          "pose": 0,
+          "refusal": 35,
+          "scene": 0,
+          "target": 0,
+          "target_wilson95": [
+            0.0,
+            0.0989
+          ],
+          "used_floor": 0,
+          "wrong_scene": 0,
+          "wrong_target": 0
+        },
+        "R": {
+          "accepted_xy_mm": null,
+          "estimator_s": {
+            "maximum": 0.0291,
+            "median": 0.0201,
+            "p95": 0.025
+          },
+          "false_sides": 0,
+          "missed_sides": 0,
+          "pose": 0,
+          "refusal": 35,
+          "scene": 0,
+          "target": 0,
+          "target_wilson95": [
+            0.0,
+            0.0989
+          ],
+          "used_floor": 0,
+          "wrong_scene": 0,
+          "wrong_target": 0
+        },
+        "R0": {
+          "accepted_xy_mm": null,
+          "estimator_s": {
+            "maximum": 0.0288,
+            "median": 0.016,
+            "p95": 0.0221
+          },
+          "false_sides": 0,
+          "missed_sides": 0,
+          "pose": 0,
+          "refusal": 35,
+          "scene": 0,
+          "target": 0,
+          "target_wilson95": [
+            0.0,
+            0.0989
+          ],
+          "used_floor": 0,
+          "wrong_scene": 0,
+          "wrong_target": 0
+        },
+        "RL": {
+          "accepted_xy_mm": {
+            "maximum": 119.0759,
+            "median": 119.0759,
+            "p95": 119.0759
+          },
+          "estimator_s": {
+            "maximum": 0.0723,
+            "median": 0.0415,
+            "p95": 0.0593
+          },
+          "false_sides": 0,
+          "missed_sides": 0,
+          "pose": 0,
+          "refusal": 34,
+          "scene": 0,
+          "target": 0,
+          "target_wilson95": [
+            0.0,
+            0.0989
+          ],
+          "used_floor": 1,
+          "wrong_scene": 1,
+          "wrong_target": 1
+        },
+        "RR": {
+          "accepted_xy_mm": null,
+          "estimator_s": {
+            "maximum": 0.0684,
+            "median": 0.0413,
+            "p95": 0.0596
+          },
+          "false_sides": 0,
+          "missed_sides": 0,
+          "pose": 0,
+          "refusal": 35,
+          "scene": 0,
+          "target": 0,
+          "target_wilson95": [
+            0.0,
+            0.0989
+          ],
+          "used_floor": 0,
+          "wrong_scene": 0,
+          "wrong_target": 0
+        },
+        "S": {
+          "accepted_xy_mm": {
+            "maximum": 1.9535,
+            "median": 1.8503,
+            "p95": 1.9513
+          },
+          "estimator_s": {
+            "maximum": 0.0298,
+            "median": 0.0137,
+            "p95": 0.0236
+          },
+          "false_sides": 0,
+          "missed_sides": 0,
+          "pose": 3,
+          "refusal": 30,
+          "scene": 3,
+          "target": 3,
+          "target_wilson95": [
+            0.0296,
+            0.2238
+          ],
+          "used_floor": 0,
+          "wrong_scene": 2,
+          "wrong_target": 2
+        }
+      },
+      "paired": {
+        "R->L": {
+          "scene": {
+            "delta_pp": 0.0,
+            "gains": 0,
+            "losses": 0,
+            "task_mix95_pp": [
+              0.0,
+              0.0
+            ]
+          },
+          "target": {
+            "delta_pp": 0.0,
+            "gains": 0,
+            "losses": 0,
+            "task_mix95_pp": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "R->RL": {
+          "scene": {
+            "delta_pp": 0.0,
+            "gains": 0,
+            "losses": 0,
+            "task_mix95_pp": [
+              0.0,
+              0.0
+            ]
+          },
+          "target": {
+            "delta_pp": 0.0,
+            "gains": 0,
+            "losses": 0,
+            "task_mix95_pp": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "R->RR": {
+          "scene": {
+            "delta_pp": 0.0,
+            "gains": 0,
+            "losses": 0,
+            "task_mix95_pp": [
+              0.0,
+              0.0
+            ]
+          },
+          "target": {
+            "delta_pp": 0.0,
+            "gains": 0,
+            "losses": 0,
+            "task_mix95_pp": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "R0->R": {
+          "scene": {
+            "delta_pp": 0.0,
+            "gains": 0,
+            "losses": 0,
+            "task_mix95_pp": [
+              0.0,
+              0.0
+            ]
+          },
+          "target": {
+            "delta_pp": 0.0,
+            "gains": 0,
+            "losses": 0,
+            "task_mix95_pp": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "RR->RL": {
+          "scene": {
+            "delta_pp": 0.0,
+            "gains": 0,
+            "losses": 0,
+            "task_mix95_pp": [
+              0.0,
+              0.0
+            ]
+          },
+          "target": {
+            "delta_pp": 0.0,
+            "gains": 0,
+            "losses": 0,
+            "task_mix95_pp": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "S->R": {
+          "scene": {
+            "delta_pp": -8.57,
+            "gains": 0,
+            "losses": 3,
+            "task_mix95_pp": [
+              -25.71,
+              0.0
+            ]
+          },
+          "target": {
+            "delta_pp": -8.57,
+            "gains": 0,
+            "losses": 3,
+            "task_mix95_pp": [
+              -25.71,
+              0.0
+            ]
+          }
+        }
+      }
+    },
+    "moving": {
+      "cases": 75,
+      "methods": {
+        "L": {
+          "accepted_xy_mm": {
+            "maximum": 18.1148,
+            "median": 14.7062,
+            "p95": 16.7396
+          },
+          "estimator_s": {
+            "maximum": 0.033,
+            "median": 0.0225,
+            "p95": 0.0294
+          },
+          "false_sides": 0,
+          "missed_sides": 0,
+          "pose": 0,
+          "refusal": 15,
+          "scene": 0,
+          "target": 0,
+          "target_wilson95": [
+            0.0,
+            0.0487
+          ],
+          "used_floor": 59,
+          "wrong_scene": 60,
+          "wrong_target": 60
+        },
+        "R": {
+          "accepted_xy_mm": {
+            "maximum": 9.6705,
+            "median": 6.1179,
+            "p95": 7.9607
+          },
+          "estimator_s": {
+            "maximum": 0.0311,
+            "median": 0.0238,
+            "p95": 0.0288
+          },
+          "false_sides": 0,
+          "missed_sides": 2,
+          "pose": 67,
+          "refusal": 6,
+          "scene": 65,
+          "target": 67,
+          "target_wilson95": [
+            0.8034,
+            0.945
+          ],
+          "used_floor": 68,
+          "wrong_scene": 4,
+          "wrong_target": 2
+        },
+        "R0": {
+          "accepted_xy_mm": {
+            "maximum": 12.8018,
+            "median": 9.3504,
+            "p95": 11.0655
+          },
+          "estimator_s": {
+            "maximum": 0.0294,
+            "median": 0.0193,
+            "p95": 0.0262
+          },
+          "false_sides": 0,
+          "missed_sides": 2,
+          "pose": 49,
+          "refusal": 6,
+          "scene": 48,
+          "target": 49,
+          "target_wilson95": [
+            0.5405,
+            0.7512
+          ],
+          "used_floor": 0,
+          "wrong_scene": 21,
+          "wrong_target": 20
+        },
+        "RL": {
+          "accepted_xy_mm": {
+            "maximum": 14.2137,
+            "median": 9.9216,
+            "p95": 13.6455
+          },
+          "estimator_s": {
+            "maximum": 0.0643,
+            "median": 0.047,
+            "p95": 0.0601
+          },
+          "false_sides": 0,
+          "missed_sides": 0,
+          "pose": 30,
+          "refusal": 7,
+          "scene": 30,
+          "target": 30,
+          "target_wilson95": [
+            0.2966,
+            0.5131
+          ],
+          "used_floor": 67,
+          "wrong_scene": 38,
+          "wrong_target": 38
+        },
+        "RR": {
+          "accepted_xy_mm": {
+            "maximum": 21.3887,
+            "median": 10.8347,
+            "p95": 20.3317
+          },
+          "estimator_s": {
+            "maximum": 0.0722,
+            "median": 0.0481,
+            "p95": 0.0605
+          },
+          "false_sides": 0,
+          "missed_sides": 0,
+          "pose": 16,
+          "refusal": 12,
+          "scene": 14,
+          "target": 16,
+          "target_wilson95": [
+            0.1358,
+            0.3188
+          ],
+          "used_floor": 62,
+          "wrong_scene": 49,
+          "wrong_target": 47
+        },
+        "S": {
+          "accepted_xy_mm": {
+            "maximum": 12.6695,
+            "median": 9.391,
+            "p95": 11.3024
+          },
+          "estimator_s": {
+            "maximum": 0.0306,
+            "median": 0.0197,
+            "p95": 0.0255
+          },
+          "false_sides": 0,
+          "missed_sides": 2,
+          "pose": 50,
+          "refusal": 0,
+          "scene": 48,
+          "target": 49,
+          "target_wilson95": [
+            0.5405,
+            0.7512
+          ],
+          "used_floor": 0,
+          "wrong_scene": 27,
+          "wrong_target": 26
+        }
+      },
+      "paired": {
+        "R->L": {
+          "scene": {
+            "delta_pp": -86.67,
+            "gains": 0,
+            "losses": 65,
+            "task_mix95_pp": [
+              -96.0,
+              -76.0
+            ]
+          },
+          "target": {
+            "delta_pp": -89.33,
+            "gains": 0,
+            "losses": 67,
+            "task_mix95_pp": [
+              -97.33,
+              -78.67
+            ]
+          }
+        },
+        "R->RL": {
+          "scene": {
+            "delta_pp": -46.67,
+            "gains": 1,
+            "losses": 36,
+            "task_mix95_pp": [
+              -62.67,
+              -29.33
+            ]
+          },
+          "target": {
+            "delta_pp": -49.33,
+            "gains": 1,
+            "losses": 38,
+            "task_mix95_pp": [
+              -65.33,
+              -32.0
+            ]
+          }
+        },
+        "R->RR": {
+          "scene": {
+            "delta_pp": -68.0,
+            "gains": 1,
+            "losses": 52,
+            "task_mix95_pp": [
+              -84.0,
+              -50.67
+            ]
+          },
+          "target": {
+            "delta_pp": -68.0,
+            "gains": 1,
+            "losses": 52,
+            "task_mix95_pp": [
+              -84.0,
+              -50.67
+            ]
+          }
+        },
+        "R0->R": {
+          "scene": {
+            "delta_pp": 22.67,
+            "gains": 17,
+            "losses": 0,
+            "task_mix95_pp": [
+              10.67,
+              36.0
+            ]
+          },
+          "target": {
+            "delta_pp": 24.0,
+            "gains": 18,
+            "losses": 0,
+            "task_mix95_pp": [
+              12.0,
+              36.0
+            ]
+          }
+        },
+        "RR->RL": {
+          "scene": {
+            "delta_pp": 21.33,
+            "gains": 17,
+            "losses": 1,
+            "task_mix95_pp": [
+              12.0,
+              32.0
+            ]
+          },
+          "target": {
+            "delta_pp": 18.67,
+            "gains": 17,
+            "losses": 3,
+            "task_mix95_pp": [
+              8.0,
+              30.67
+            ]
+          }
+        },
+        "S->R": {
+          "scene": {
+            "delta_pp": 22.67,
+            "gains": 20,
+            "losses": 3,
+            "task_mix95_pp": [
+              9.33,
+              36.0
+            ]
+          },
+          "target": {
+            "delta_pp": 24.0,
+            "gains": 21,
+            "losses": 3,
+            "task_mix95_pp": [
+              10.67,
+              37.33
+            ]
+          }
+        }
+      }
+    },
+    "nominal": {
+      "cases": 75,
+      "methods": {
+        "L": {
+          "accepted_xy_mm": {
+            "maximum": 3.904,
+            "median": 2.026,
+            "p95": 3.0119
+          },
+          "estimator_s": {
+            "maximum": 0.0317,
+            "median": 0.0223,
+            "p95": 0.0292
+          },
+          "false_sides": 0,
+          "missed_sides": 0,
+          "pose": 59,
+          "refusal": 16,
+          "scene": 51,
+          "target": 59,
+          "target_wilson95": [
+            0.6812,
+            0.8642
+          ],
+          "used_floor": 58,
+          "wrong_scene": 8,
+          "wrong_target": 0
+        },
+        "R": {
+          "accepted_xy_mm": {
+            "maximum": 4.3553,
+            "median": 2.4832,
+            "p95": 3.7969
+          },
+          "estimator_s": {
+            "maximum": 0.0316,
+            "median": 0.0236,
+            "p95": 0.0287
+          },
+          "false_sides": 0,
+          "missed_sides": 2,
+          "pose": 69,
+          "refusal": 6,
+          "scene": 67,
+          "target": 69,
+          "target_wilson95": [
+            0.8363,
+            0.9628
+          ],
+          "used_floor": 68,
+          "wrong_scene": 2,
+          "wrong_target": 0
+        },
+        "R0": {
+          "accepted_xy_mm": {
+            "maximum": 4.2133,
+            "median": 2.1202,
+            "p95": 3.6931
+          },
+          "estimator_s": {
+            "maximum": 0.0301,
+            "median": 0.0193,
+            "p95": 0.0262
+          },
+          "false_sides": 0,
+          "missed_sides": 2,
+          "pose": 69,
+          "refusal": 6,
+          "scene": 65,
+          "target": 69,
+          "target_wilson95": [
+            0.8363,
+            0.9628
+          ],
+          "used_floor": 0,
+          "wrong_scene": 4,
+          "wrong_target": 0
+        },
+        "RL": {
+          "accepted_xy_mm": {
+            "maximum": 119.5714,
+            "median": 0.9676,
+            "p95": 3.5558
+          },
+          "estimator_s": {
+            "maximum": 0.0732,
+            "median": 0.0484,
+            "p95": 0.0667
+          },
+          "false_sides": 0,
+          "missed_sides": 0,
+          "pose": 66,
+          "refusal": 4,
+          "scene": 66,
+          "target": 66,
+          "target_wilson95": [
+            0.7874,
+            0.9356
+          ],
+          "used_floor": 70,
+          "wrong_scene": 5,
+          "wrong_target": 5
+        },
+        "RR": {
+          "accepted_xy_mm": {
+            "maximum": 4.6244,
+            "median": 2.5066,
+            "p95": 3.8135
+          },
+          "estimator_s": {
+            "maximum": 0.0752,
+            "median": 0.0479,
+            "p95": 0.0595
+          },
+          "false_sides": 0,
+          "missed_sides": 2,
+          "pose": 71,
+          "refusal": 4,
+          "scene": 67,
+          "target": 71,
+          "target_wilson95": [
+            0.8707,
+            0.9791
+          ],
+          "used_floor": 70,
+          "wrong_scene": 4,
+          "wrong_target": 0
+        },
+        "S": {
+          "accepted_xy_mm": {
+            "maximum": 4.2133,
+            "median": 2.1642,
+            "p95": 3.6875
+          },
+          "estimator_s": {
+            "maximum": 0.0307,
+            "median": 0.0196,
+            "p95": 0.0263
+          },
+          "false_sides": 0,
+          "missed_sides": 2,
+          "pose": 73,
+          "refusal": 0,
+          "scene": 69,
+          "target": 71,
+          "target_wilson95": [
+            0.8707,
+            0.9791
+          ],
+          "used_floor": 0,
+          "wrong_scene": 6,
+          "wrong_target": 4
+        }
+      },
+      "paired": {
+        "R->L": {
+          "scene": {
+            "delta_pp": -21.33,
+            "gains": 3,
+            "losses": 19,
+            "task_mix95_pp": [
+              -32.0,
+              -12.0
+            ]
+          },
+          "target": {
+            "delta_pp": -13.33,
+            "gains": 1,
+            "losses": 11,
+            "task_mix95_pp": [
+              -25.33,
+              -4.0
+            ]
+          }
+        },
+        "R->RL": {
+          "scene": {
+            "delta_pp": -1.33,
+            "gains": 2,
+            "losses": 3,
+            "task_mix95_pp": [
+              -8.0,
+              4.0
+            ]
+          },
+          "target": {
+            "delta_pp": -4.0,
+            "gains": 2,
+            "losses": 5,
+            "task_mix95_pp": [
+              -12.0,
+              2.67
+            ]
+          }
+        },
+        "R->RR": {
+          "scene": {
+            "delta_pp": 0.0,
+            "gains": 2,
+            "losses": 2,
+            "task_mix95_pp": [
+              -8.0,
+              8.0
+            ]
+          },
+          "target": {
+            "delta_pp": 2.67,
+            "gains": 2,
+            "losses": 0,
+            "task_mix95_pp": [
+              0.0,
+              8.0
+            ]
+          }
+        },
+        "R0->R": {
+          "scene": {
+            "delta_pp": 2.67,
+            "gains": 2,
+            "losses": 0,
+            "task_mix95_pp": [
+              0.0,
+              8.0
+            ]
+          },
+          "target": {
+            "delta_pp": 0.0,
+            "gains": 0,
+            "losses": 0,
+            "task_mix95_pp": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "RR->RL": {
+          "scene": {
+            "delta_pp": -1.33,
+            "gains": 1,
+            "losses": 2,
+            "task_mix95_pp": [
+              -4.0,
+              0.0
+            ]
+          },
+          "target": {
+            "delta_pp": -6.67,
+            "gains": 1,
+            "losses": 6,
+            "task_mix95_pp": [
+              -14.67,
+              0.0
+            ]
+          }
+        },
+        "S->R": {
+          "scene": {
+            "delta_pp": -2.67,
+            "gains": 2,
+            "losses": 4,
+            "task_mix95_pp": [
+              -6.67,
+              0.0
+            ]
+          },
+          "target": {
+            "delta_pp": -2.67,
+            "gains": 2,
+            "losses": 4,
+            "task_mix95_pp": [
+              -6.67,
+              0.0
+            ]
+          }
+        }
+      }
+    }
+  },
+  "rows_sha256": "a5c0fb0fb18b41e47cd8bec6dff4a16ae15f98d0cf0db8b577780f883e643217",
+  "spec": {
+    "methods": {
+      "L": [
+        "L"
+      ],
+      "R": [
+        "R"
+      ],
+      "R0": [
+        "R"
+      ],
+      "RL": [
+        "R",
+        "L"
+      ],
+      "RR": [
+        "R",
+        "R2"
+      ],
+      "S": [
+        "R"
+      ]
+    },
+    "package": "pair",
+    "profiles": [
+      "nominal",
+      "dusk",
+      "drift",
+      "moving",
+      "glare",
+      "glass"
+    ]
+  },
+  "start": "2026-12-16T00:56:36.901380+00:00",
+  "threads": {
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1"
+  },
+  "wall_s": 177.44
+}
