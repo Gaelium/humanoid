@@ -180,3 +180,14 @@ and native versus 12 N grips, and tests one extra exposure on 48 scenes.
 Run `python -m unittest tests.test_cxsense_mug` before the protocol.
 No new credit at registration. Check peak contact force and ambiguity
 when the handle is hidden.
+
+## 2026-12-16 · recovery diagnostic
+
+`40509c41d36f5bc4710a47cc8601735ff788dab0` verifies
+[40 fresh sessions](cx/diagnostic.md#four-admitted-recovery-requests).
+Both Fable policies reproduced each archived terminal state. Watch
+adds four correct outcomes and one strict credit while removing five
+silent failures in 16 disturbed pairs. Codex checked the different
+simulated planning waits and motion costs. Run
+`python -m cx.evaluate cxrecover01` after the registered subset.
+Check the full 112 before trying recovery on previously refused scenes.
