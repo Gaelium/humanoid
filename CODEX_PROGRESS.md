@@ -305,3 +305,15 @@ Run `python -m cx.comparison`, follow the [plate](cxsense/cxplate01.md),
 [mug](cxsense/cxangle02.md) and [cloth](cxcloth/results07.md) reports.
 Recheck moving material, individual pad loads and complete transfers.
 No new generalization or hardware qualification.
+
+## 2026-12-16 · matched planning protocol
+
+`e1ed2c0e1716de1c3fe29a9c1bcb7c9da544f81a` registers
+[cxplan01](cx/PLAN.md). Fable supplies analytic inverse kinematics,
+the scene and planner. Codex batches the scalar pose loops and reuses
+exact results within one unchanged scene. The preflight matched 1,744
+joint solutions, 1,065 offsets and 904 standoffs. Full speed and command
+equivalence remain to be tested on 14 requests including seven historical
+refusals. Run `python -m cx.motion_check` in the guarded environment.
+Reject command, logical budget and witness changes. A faster unchanged
+plan gives no new success credit.
