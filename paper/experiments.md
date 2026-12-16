@@ -10603,3 +10603,13 @@ differences, compare energy on irregular and clamp elements, and test
 whether reflection or swing explains the pinched hang. Keep the original
 deviation scores. Figure plan compares residual acceleration to radius,
 and raw to rotated and reflected RMS. No new robot or solver trajectories.
+
+### cxview01 · 16 December 2026 UTC
+
+[Camera observation screen](../cxsense/protocol.md) compares the right
+post, repeated exposure and opposite views at fixed physical geometry.
+Use only the 75 G8 development cases for the six specified optical
+profiles. Report per-profile paired decisions, including refusals,
+bad accepted estimates, timings and the scene and target endpoints.
+Planned figure compares missed targets against accepted errors for the
+six estimators. No motion credit or camera purchase decision.

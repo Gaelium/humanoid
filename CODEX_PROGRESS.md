@@ -40,3 +40,13 @@ failures per camera mode on five bowls, the distinction between screen
 witness and first collision, and the spatial growth of the pinched
 fabric error. Independently test a single committed source on all tasks,
 the combined hardware configuration and the cost of the planning tail.
+
+## 2026-12-16 · paired baseline and force checks
+
+`93da5f53096122d33fbe1e4823338cdd44025ed3` records 106 comparable
+rows, includes the specialist reviews and registers cxcloth02 to
+distinguish residual force from material and mesh effects. Run
+`python -m cx.comparison` and [the residual checks](cxcloth/protocol02.md).
+No change in task performance. Keep the 35 yaw-case screen witnesses
+separate from measured collisions. Verify all housing changes on
+compiled geometry.
