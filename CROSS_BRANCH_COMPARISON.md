@@ -1,0 +1,107 @@
+# Household robot comparison
+
+## What the records establish · 16 December 2026 UTC
+
+Fable's largest improvement came in changed rooms. It gained **411 of
+750** delayed-control decisions there and lost none on the inspected G7
+panel. The four source snapshots used to run those tasks differ. Credit
+this improvement to Fable. A repeat with one committed implementation is
+pending. No Phase 2 household task gain is claimed yet.
+
+[Machine-readable rows](CROSS_BRANCH_COMPARISON.csv) include task and
+condition splits, absolute Wilson 95% intervals, paired gains and losses
+and their uncertainty. Run `python -m cx.comparison` to check both tables.
+Use `--write` to update them after review. [Methods, provenance, caveats
+and exact batch IDs](INDEPENDENT_REVIEW.md) distinguish reconstructions,
+new simulations and physical measurements.
+
+| Metric | Original checkpoint | Frozen Fable | Current Codex | Net gain over Fable | Net gain over checkpoint |
+|---|---:|---:|---:|---:|---:|
+| Mechanical execution, G7 | 872/1,500 | 1,346/1,500 historical | pending | — | — |
+| Delayed control, G7 | 869/1,500 | 1,348/1,500 historical | pending | — | — |
+| Autonomous execution, G8 one depth frame | 54/75, 60/75 with side planes | 67/75, 70/75 with side planes historical | pending | — | — |
+| Changed rooms, G7 delayed | 188/750 | 599/750 historical | pending | — | — |
+| Changed items, G7 delayed | 430/750 | 672/750 historical | pending | — | — |
+| Manipulation recovery, 112 disturbances | different G9 cases | 92 right, 37 strict vs 58 and 28 retry emulation | pending | — | incompatible |
+| Laundry handling | moving pile 0/6 | pinch convergence failed | no integrated fold | — | — |
+| Principal rigidity test | unavailable | 6/27 | 27/27 | +21, no losses | — |
+| Complete household chores on integrated machine | unverified | unverified | unverified | — | — |
+| Planning latency, G7 | no matched timer | 1.53 s median, 79.16 s p95 historical | pending | — | — |
+| Physical feasibility | unqualified | unqualified | unqualified | — | — |
+| Estimated delivered cost, USD | 2,777.56 incomplete | 4,859.92 provisional | under review | — | incompatible |
+
+“Historical” means the score can be reconstructed from artifacts stored
+at the pinned Fable commit. The single-source controller must earn its
+own score. Changed rooms and items are development strata. They share
+the 375 cases in which both change. They are not independent estimates
+of generalization. Neither line has a verified generalization result
+for this phase.
+
+## Paired development comparisons
+
+Letters in the mode column mean exact scene and mechanical execution
+(M), exact scene with delayed control (E), estimated scene from one
+depth frame (A), or that frame with estimated side planes (S).
+For G7, both historical and C comparisons use the original checkpoint
+as control. G8 compares matching modes. Recovery compares watch to
+Fable's implementation of retry. Silent failures improve when the count
+falls. A gain means an improved binary outcome, even for this inverse
+metric. A dash above marks an unavailable comparison.
+
+<!-- cx:paired -->
+| Panel | Control | Candidate | Gains | Losses | Net improvement in points [95%] |
+|---|---:|---:|---:|---:|---:|
+| G7 E · Fable historical · all | 869/1500 | 1348/1500 | 480 | 1 | +31.9 [+28.9, +34.8] |
+| G7 E · Fable historical · changed | 188/750 | 599/750 | 411 | 0 | +54.8 [+50.1, +58.9] |
+| G7 E · Fable historical · familiar | 681/750 | 749/750 | 69 | 1 | +9.1 [+6.1, +11.8] |
+| G7 E · Fable historical · changed item | 430/750 | 672/750 | 243 | 1 | +32.3 [+27.8, +36.4] |
+| G7 M · Fable historical · all | 872/1500 | 1346/1500 | 476 | 2 | +31.6 [+28.5, +34.5] |
+| G7 E · C flatmixed · all | 869/1500 | 906/1500 | 86 | 49 | +2.5 [+0.0, +4.9] |
+| G7 E · C flatmixed · changed | 188/750 | 214/750 | 70 | 44 | +3.5 [-1.0, +7.9] |
+| G7 E · C flatmixed · familiar | 681/750 | 692/750 | 16 | 5 | +1.5 [-0.6, +3.5] |
+| G7 E · C flatmixed · changed item | 430/750 | 445/750 | 43 | 28 | +2.0 [-1.6, +5.6] |
+| G7 M · C flatmixed · all | 872/1500 | 908/1500 | 82 | 46 | +2.4 [+0.0, +4.8] |
+| G8 A · fxsight07 | 54/75 | 67/75 | 13 | 0 | +17.3 [+5.3, +32.0] |
+| G8 E · fxsight07 | 63/75 | 70/75 | 9 | 2 | +9.3 [-2.7, +25.3] |
+| G8 M · fxsight07 | 63/75 | 71/75 | 9 | 1 | +10.7 [+0.0, +25.3] |
+| G8 S · fxsight07 | 60/75 | 70/75 | 11 | 1 | +13.3 [+1.3, +28.0] |
+| Recovery · completed | 31/112 | 64/112 | 33 | 0 | +29.5 [+22.3, +36.6] |
+| Recovery · delivered | 31/112 | 62/112 | 31 | 0 | +27.7 [+20.5, +33.9] |
+| Recovery · placed | 31/112 | 64/112 | 33 | 0 | +29.5 [+22.3, +36.6] |
+| Recovery · right | 58/112 | 92/112 | 34 | 0 | +30.4 [+23.2, +37.5] |
+| Recovery · silent | 39/112 | 0/112 | 39 | 0 | +34.8 [+25.9, +43.8] |
+| Recovery · strict | 28/112 | 37/112 | 9 | 0 | +8.0 [+4.5, +12.5] |
+<!-- /cx:paired -->
+
+G7 intervals for the net difference subtract simultaneous exact
+binomial limits for the two discordant proportions. They describe
+an independent-request approximation. For G8, resample task categories
+with all five observations together. For recovery, resample complete
+four-disturbance request groups within their four tasks. Both use
+10,000 replicates. The intervals describe sensitivity to these samples.
+No interval resolves benchmark reuse, model bias or unfamiliar homes.
+
+## Architectural controls and costs
+
+| Configuration | Hardware | Controller | Evidence |
+|---|---|---|---|
+| A | outboard155 | original | checkpoint, original rows preserved |
+| B | outboard155 | 9824e71 default | pending single-source simulation |
+| C | flatmixed | original | local hardware-only rows rescored |
+| D | flatmixed | 9824e71 default | pending |
+| E | outboard155 | new Codex | pending |
+| F | best supported candidate | new Codex | pending selection |
+
+The familiar-room delayed loss in Fable's historical mix is a palm brush.
+Hardware-only C gains 86 delayed credits and loses 49, including 17 drawers
+and nine cupboards. The yaw case is implicated by the planning screen in
+35 losses. Physical packaging is unresolved. The [camera audit](cxsense/review.md)
+also finds a two-credit regression per mode in the five-bowl planning-margin
+probe. Do not combine option gains arithmetically.
+
+A typical historical G7 planned movement lasts 21.73 simulated seconds
+and the longest plan calculation took 506.51 seconds. Different machine
+loads and parallelism preclude a speedup calculation. The
+[cloth correction](cxcloth/README.md) tests two principal curvatures on
+nine fabrics at three pitches. Those are repeated numerical checks.
+Any hand choice still needs measured drape and dynamic validation.

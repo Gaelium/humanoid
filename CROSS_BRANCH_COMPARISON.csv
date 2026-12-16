@@ -1,0 +1,107 @@
+benchmark,mode,group,metric,better,control,candidate,n,control_count,candidate_count,gains,losses,control_lo_pct,control_hi_pct,candidate_lo_pct,candidate_hi_pct,gain_pp,gain_lo_pp,gain_hi_pp,interval,evidence,split
+G7,E,all,credit,higher,A checkpoint,Fable historical,1500,869,1348,480,1,55.418,60.408,88.236,91.293,31.933,28.89,34.774,discordant proportions,committed,development
+G7,E,cell/both,credit,higher,A checkpoint,Fable historical,375,94,298,204,0,20.948,29.691,75.089,83.246,54.4,47.32,60.23,discordant proportions,committed,development
+G7,E,cell/item,credit,higher,A checkpoint,Fable historical,375,336,374,39,1,86.098,92.298,98.505,99.953,10.133,5.453,14.466,discordant proportions,committed,development
+G7,E,cell/room,credit,higher,A checkpoint,Fable historical,375,94,301,207,0,20.948,29.691,75.94,83.979,55.2,48.121,61.013,discordant proportions,committed,development
+G7,E,cell/same,credit,higher,A checkpoint,Fable historical,375,345,375,30,0,88.809,94.339,98.986,100.0,8.0,3.996,11.708,discordant proportions,committed,development
+G7,E,changed,credit,higher,A checkpoint,Fable historical,750,188,599,411,0,22.097,28.29,76.848,82.581,54.8,50.062,58.908,discordant proportions,committed,development
+G7,E,familiar,credit,higher,A checkpoint,Fable historical,750,681,749,69,1,88.518,92.666,99.249,99.976,9.067,6.128,11.838,discordant proportions,committed,development
+G7,E,familiar_item,credit,higher,A checkpoint,Fable historical,750,439,676,237,0,54.973,62.007,87.79,92.067,31.6,27.245,35.557,discordant proportions,committed,development
+G7,E,novel_item,credit,higher,A checkpoint,Fable historical,750,430,672,243,1,53.765,60.827,87.21,91.587,32.267,27.751,36.376,discordant proportions,committed,development
+G7,E,task/bin,credit,higher,A checkpoint,Fable historical,100,57,100,43,0,47.215,66.267,96.301,100.0,43.0,27.566,54.683,discordant proportions,committed,development
+G7,E,task/block,credit,higher,A checkpoint,Fable historical,100,71,93,22,0,61.461,78.985,86.25,96.568,22.0,9.135,32.744,discordant proportions,committed,development
+G7,E,task/bowl,credit,higher,A checkpoint,Fable historical,100,53,99,46,0,43.289,62.489,94.551,99.823,46.0,30.378,57.64,discordant proportions,committed,development
+G7,E,task/cup,credit,higher,A checkpoint,Fable historical,100,60,88,28,0,50.2,69.06,80.188,93.001,28.0,14.145,39.261,discordant proportions,committed,development
+G7,E,task/cupboard,credit,higher,A checkpoint,Fable historical,100,90,100,10,0,82.563,94.477,96.301,100.0,10.0,0.096,18.777,discordant proportions,committed,development
+G7,E,task/drawer,credit,higher,A checkpoint,Fable historical,100,94,100,6,0,87.523,97.221,96.301,100.0,6.0,-2.381,13.635,discordant proportions,committed,development
+G7,E,task/handoff,credit,higher,A checkpoint,Fable historical,100,50,100,50,0,40.383,59.617,96.301,100.0,50.0,34.191,61.522,discordant proportions,committed,development
+G7,E,task/mug,credit,higher,A checkpoint,Fable historical,100,66,85,19,0,56.278,74.538,76.716,90.694,19.0,6.73,29.389,discordant proportions,committed,development
+G7,E,task/palmbrush,credit,higher,A checkpoint,Fable historical,100,61,99,39,1,51.203,69.983,94.551,99.823,38.0,21.954,50.665,discordant proportions,committed,development
+G7,E,task/plate,credit,higher,A checkpoint,Fable historical,100,48,91,43,0,38.465,57.683,83.774,95.193,43.0,27.566,54.683,discordant proportions,committed,development
+G7,E,task/rack,credit,higher,A checkpoint,Fable historical,100,55,83,28,0,45.245,64.385,74.452,89.106,28.0,14.145,39.261,discordant proportions,committed,development
+G7,E,task/scrubber,credit,higher,A checkpoint,Fable historical,100,0,100,100,0,0.0,3.699,96.301,100.0,100.0,91.425,100.0,discordant proportions,committed,development
+G7,E,task/shelf,credit,higher,A checkpoint,Fable historical,100,49,50,1,0,39.422,58.652,40.383,59.617,1.0,-4.275,6.212,discordant proportions,committed,development
+G7,E,task/sink,credit,higher,A checkpoint,Fable historical,100,51,76,25,0,41.348,60.578,66.768,83.309,25.0,11.609,36.032,discordant proportions,committed,development
+G7,E,task/spoon,credit,higher,A checkpoint,Fable historical,100,64,84,20,0,54.235,72.729,75.58,89.905,20.0,7.523,30.515,discordant proportions,committed,development
+G7,M,all,credit,higher,A checkpoint,Fable historical,1500,872,1346,476,2,55.619,60.606,88.094,91.169,31.6,28.514,34.492,discordant proportions,committed,development
+G7,M,cell/both,credit,higher,A checkpoint,Fable historical,375,93,297,204,0,20.699,29.412,74.806,83.002,54.4,47.32,60.23,discordant proportions,committed,development
+G7,M,cell/item,credit,higher,A checkpoint,Fable historical,375,337,373,38,2,86.397,92.528,98.077,99.854,9.6,4.771,14.121,discordant proportions,committed,development
+G7,M,cell/room,credit,higher,A checkpoint,Fable historical,375,94,301,207,0,20.948,29.691,75.94,83.979,55.2,48.121,61.013,discordant proportions,committed,development
+G7,M,cell/same,credit,higher,A checkpoint,Fable historical,375,348,375,27,0,89.727,95.005,98.986,100.0,7.2,3.352,10.771,discordant proportions,committed,development
+G7,M,changed,credit,higher,A checkpoint,Fable historical,750,187,598,411,0,21.97,28.152,76.708,82.455,54.8,50.062,58.908,discordant proportions,committed,development
+G7,M,familiar,credit,higher,A checkpoint,Fable historical,750,685,748,65,2,89.103,93.142,99.033,99.927,8.4,5.429,11.224,discordant proportions,committed,development
+G7,M,familiar_item,credit,higher,A checkpoint,Fable historical,750,442,676,234,0,55.376,62.4,87.79,92.067,31.2,26.86,35.146,discordant proportions,committed,development
+G7,M,novel_item,credit,higher,A checkpoint,Fable historical,750,430,670,242,2,53.765,60.827,86.92,91.346,32.0,27.392,36.219,discordant proportions,committed,development
+G7,M,task/bin,credit,higher,A checkpoint,Fable historical,100,57,100,43,0,47.215,66.267,96.301,100.0,43.0,27.566,54.683,discordant proportions,committed,development
+G7,M,task/block,credit,higher,A checkpoint,Fable historical,100,71,93,22,0,61.461,78.985,86.25,96.568,22.0,9.135,32.744,discordant proportions,committed,development
+G7,M,task/bowl,credit,higher,A checkpoint,Fable historical,100,55,98,43,0,45.245,64.385,92.999,99.45,43.0,27.566,54.683,discordant proportions,committed,development
+G7,M,task/cup,credit,higher,A checkpoint,Fable historical,100,60,88,28,0,50.2,69.06,80.188,93.001,28.0,14.145,39.261,discordant proportions,committed,development
+G7,M,task/cupboard,credit,higher,A checkpoint,Fable historical,100,90,100,10,0,82.563,94.477,96.301,100.0,10.0,0.096,18.777,discordant proportions,committed,development
+G7,M,task/drawer,credit,higher,A checkpoint,Fable historical,100,94,100,6,0,87.523,97.221,96.301,100.0,6.0,-2.381,13.635,discordant proportions,committed,development
+G7,M,task/handoff,credit,higher,A checkpoint,Fable historical,100,50,100,50,0,40.383,59.617,96.301,100.0,50.0,34.191,61.522,discordant proportions,committed,development
+G7,M,task/mug,credit,higher,A checkpoint,Fable historical,100,66,85,19,0,56.278,74.538,76.716,90.694,19.0,6.73,29.389,discordant proportions,committed,development
+G7,M,task/palmbrush,credit,higher,A checkpoint,Fable historical,100,59,98,41,2,49.201,68.133,92.999,99.45,39.0,22.123,52.522,discordant proportions,committed,development
+G7,M,task/plate,credit,higher,A checkpoint,Fable historical,100,51,91,40,0,41.348,60.578,83.774,95.193,40.0,24.793,51.686,discordant proportions,committed,development
+G7,M,task/rack,credit,higher,A checkpoint,Fable historical,100,55,83,28,0,45.245,64.385,74.452,89.106,28.0,14.145,39.261,discordant proportions,committed,development
+G7,M,task/scrubber,credit,higher,A checkpoint,Fable historical,100,0,100,100,0,0.0,3.699,96.301,100.0,100.0,91.425,100.0,discordant proportions,committed,development
+G7,M,task/shelf,credit,higher,A checkpoint,Fable historical,100,49,50,1,0,39.422,58.652,40.383,59.617,1.0,-4.275,6.212,discordant proportions,committed,development
+G7,M,task/sink,credit,higher,A checkpoint,Fable historical,100,51,76,25,0,41.348,60.578,66.768,83.309,25.0,11.609,36.032,discordant proportions,committed,development
+G7,M,task/spoon,credit,higher,A checkpoint,Fable historical,100,64,84,20,0,54.235,72.729,75.58,89.905,20.0,7.523,30.515,discordant proportions,committed,development
+G7,E,all,credit,higher,A checkpoint,C flatmixed,1500,869,906,86,49,55.418,60.408,57.901,62.845,2.467,0.015,4.904,discordant proportions,local observations,development
+G7,E,cell/both,credit,higher,A checkpoint,C flatmixed,375,94,101,32,25,20.948,29.691,22.694,31.64,1.867,-4.548,8.238,discordant proportions,local observations,development
+G7,E,cell/item,credit,higher,A checkpoint,C flatmixed,375,336,344,11,3,86.098,92.298,88.505,94.115,2.133,-1.25,5.415,discordant proportions,local observations,development
+G7,E,cell/room,credit,higher,A checkpoint,C flatmixed,375,94,113,38,19,20.948,29.691,25.71,34.96,5.067,-1.299,11.313,discordant proportions,local observations,development
+G7,E,cell/same,credit,higher,A checkpoint,C flatmixed,375,345,348,5,2,88.809,94.339,89.727,95.005,0.8,-1.786,3.324,discordant proportions,local observations,development
+G7,E,changed,credit,higher,A checkpoint,C flatmixed,750,188,214,70,44,22.097,28.29,25.417,31.868,3.467,-0.993,7.887,discordant proportions,local observations,development
+G7,E,familiar,credit,higher,A checkpoint,C flatmixed,750,681,692,16,5,88.518,92.666,90.132,93.97,1.467,-0.569,3.464,discordant proportions,local observations,development
+G7,E,familiar_item,credit,higher,A checkpoint,C flatmixed,750,439,461,43,21,54.973,62.007,57.934,64.883,2.933,-0.483,6.312,discordant proportions,local observations,development
+G7,E,novel_item,credit,higher,A checkpoint,C flatmixed,750,430,445,43,28,53.765,60.827,55.779,62.793,2.0,-1.609,5.584,discordant proportions,local observations,development
+G7,E,task/bin,credit,higher,A checkpoint,C flatmixed,100,57,63,6,0,47.215,66.267,53.221,71.818,6.0,-2.381,13.635,discordant proportions,local observations,development
+G7,E,task/block,credit,higher,A checkpoint,C flatmixed,100,71,77,11,5,61.461,78.985,67.846,84.157,6.0,-7.214,18.638,discordant proportions,local observations,development
+G7,E,task/bowl,credit,higher,A checkpoint,C flatmixed,100,53,55,6,4,43.289,62.489,45.245,64.385,2.0,-8.968,12.746,discordant proportions,local observations,development
+G7,E,task/cup,credit,higher,A checkpoint,C flatmixed,100,60,67,8,1,50.2,69.06,57.305,75.437,7.0,-3.123,16.243,discordant proportions,local observations,development
+G7,E,task/cupboard,credit,higher,A checkpoint,C flatmixed,100,90,81,0,9,82.563,94.477,72.221,87.485,-9.0,-17.527,0.563,discordant proportions,local observations,development
+G7,E,task/drawer,credit,higher,A checkpoint,C flatmixed,100,94,77,0,17,87.523,97.221,67.846,84.157,-17.0,-27.109,-5.171,discordant proportions,local observations,development
+G7,E,task/handoff,credit,higher,A checkpoint,C flatmixed,100,50,64,20,6,40.383,59.617,54.235,72.729,14.0,-1.825,28.609,discordant proportions,local observations,development
+G7,E,task/mug,credit,higher,A checkpoint,C flatmixed,100,66,69,4,1,56.278,74.538,59.374,77.22,3.0,-5.322,10.862,discordant proportions,local observations,development
+G7,E,task/palmbrush,credit,higher,A checkpoint,C flatmixed,100,61,63,6,4,51.203,69.983,53.221,71.818,2.0,-8.968,12.746,discordant proportions,local observations,development
+G7,E,task/plate,credit,higher,A checkpoint,C flatmixed,100,48,56,8,0,38.465,57.683,46.228,65.328,8.0,-1.198,16.255,discordant proportions,local observations,development
+G7,E,task/rack,credit,higher,A checkpoint,C flatmixed,100,55,55,1,1,45.245,64.385,45.245,64.385,0.0,-6.199,6.199,discordant proportions,local observations,development
+G7,E,task/scrubber,credit,higher,A checkpoint,C flatmixed,100,0,0,0,0,0.0,3.699,0.0,3.699,0.0,-4.287,4.287,discordant proportions,local observations,development
+G7,E,task/shelf,credit,higher,A checkpoint,C flatmixed,100,49,60,11,0,39.422,58.652,50.2,69.06,11.0,0.775,20.01,discordant proportions,local observations,development
+G7,E,task/sink,credit,higher,A checkpoint,C flatmixed,100,51,51,0,0,41.348,60.578,41.348,60.578,0.0,-4.287,4.287,discordant proportions,local observations,development
+G7,E,task/spoon,credit,higher,A checkpoint,C flatmixed,100,64,68,5,1,54.235,72.729,58.337,76.331,4.0,-4.84,12.264,discordant proportions,local observations,development
+G7,M,all,credit,higher,A checkpoint,C flatmixed,1500,872,908,82,46,55.619,60.606,58.036,62.977,2.4,0.009,4.777,discordant proportions,local observations,development
+G7,M,cell/both,credit,higher,A checkpoint,C flatmixed,375,93,104,33,22,20.699,29.412,23.445,32.473,2.933,-3.374,9.172,discordant proportions,local observations,development
+G7,M,cell/item,credit,higher,A checkpoint,C flatmixed,375,337,346,11,2,86.397,92.528,89.114,94.562,2.4,-0.824,5.497,discordant proportions,local observations,development
+G7,M,cell/room,credit,higher,A checkpoint,C flatmixed,375,94,110,37,21,20.948,29.691,24.953,34.132,4.267,-2.169,10.603,discordant proportions,local observations,development
+G7,M,cell/same,credit,higher,A checkpoint,C flatmixed,375,348,348,1,1,89.727,95.005,89.727,95.005,0.0,-1.686,1.686,discordant proportions,local observations,development
+G7,M,changed,credit,higher,A checkpoint,C flatmixed,750,187,214,70,43,21.97,28.152,25.417,31.868,3.6,-0.84,7.999,discordant proportions,local observations,development
+G7,M,familiar,credit,higher,A checkpoint,C flatmixed,750,685,694,12,3,89.103,93.142,90.428,94.205,1.2,-0.543,2.9,discordant proportions,local observations,development
+G7,M,familiar_item,credit,higher,A checkpoint,C flatmixed,750,442,458,38,22,55.376,62.4,57.529,64.491,2.133,-1.202,5.44,discordant proportions,local observations,development
+G7,M,novel_item,credit,higher,A checkpoint,C flatmixed,750,430,450,44,24,53.765,60.827,56.452,63.447,2.667,-0.858,6.157,discordant proportions,local observations,development
+G7,M,task/bin,credit,higher,A checkpoint,C flatmixed,100,57,63,6,0,47.215,66.267,53.221,71.818,6.0,-2.381,13.635,discordant proportions,local observations,development
+G7,M,task/block,credit,higher,A checkpoint,C flatmixed,100,71,77,11,5,61.461,78.985,67.846,84.157,6.0,-7.214,18.638,discordant proportions,local observations,development
+G7,M,task/bowl,credit,higher,A checkpoint,C flatmixed,100,55,57,5,3,45.245,64.385,47.215,66.267,2.0,-8.044,11.799,discordant proportions,local observations,development
+G7,M,task/cup,credit,higher,A checkpoint,C flatmixed,100,60,66,8,2,50.2,69.06,56.278,74.538,6.0,-4.788,16.087,discordant proportions,local observations,development
+G7,M,task/cupboard,credit,higher,A checkpoint,C flatmixed,100,90,81,0,9,82.563,94.477,72.221,87.485,-9.0,-17.527,0.563,discordant proportions,local observations,development
+G7,M,task/drawer,credit,higher,A checkpoint,C flatmixed,100,94,77,0,17,87.523,97.221,67.846,84.157,-17.0,-27.109,-5.171,discordant proportions,local observations,development
+G7,M,task/handoff,credit,higher,A checkpoint,C flatmixed,100,50,66,20,4,40.383,59.617,56.278,74.538,16.0,0.935,29.626,discordant proportions,local observations,development
+G7,M,task/mug,credit,higher,A checkpoint,C flatmixed,100,66,69,4,1,56.278,74.538,59.374,77.22,3.0,-5.322,10.862,discordant proportions,local observations,development
+G7,M,task/palmbrush,credit,higher,A checkpoint,C flatmixed,100,59,63,7,3,49.201,68.133,53.221,71.818,4.0,-6.935,14.482,discordant proportions,local observations,development
+G7,M,task/plate,credit,higher,A checkpoint,C flatmixed,100,51,55,4,0,41.348,60.578,45.245,64.385,4.0,-3.398,10.875,discordant proportions,local observations,development
+G7,M,task/rack,credit,higher,A checkpoint,C flatmixed,100,55,55,1,1,45.245,64.385,45.245,64.385,0.0,-6.199,6.199,discordant proportions,local observations,development
+G7,M,task/scrubber,credit,higher,A checkpoint,C flatmixed,100,0,0,0,0,0.0,3.699,0.0,3.699,0.0,-4.287,4.287,discordant proportions,local observations,development
+G7,M,task/shelf,credit,higher,A checkpoint,C flatmixed,100,49,60,11,0,39.422,58.652,50.2,69.06,11.0,0.775,20.01,discordant proportions,local observations,development
+G7,M,task/sink,credit,higher,A checkpoint,C flatmixed,100,51,51,0,0,41.348,60.578,41.348,60.578,0.0,-4.287,4.287,discordant proportions,local observations,development
+G7,M,task/spoon,credit,higher,A checkpoint,C flatmixed,100,64,68,5,1,54.235,72.729,58.337,76.331,4.0,-4.84,12.264,discordant proportions,local observations,development
+G8,A,all,credit,higher,checkpoint A,fxsight07 A,75,54,67,13,0,60.959,80.897,80.339,94.495,17.333,5.33,32.0,task bootstrap,committed,development
+G8,E,all,credit,higher,checkpoint E,fxsight07 E,75,63,70,9,2,74.083,90.603,85.325,97.119,9.333,-2.67,25.33,task bootstrap,committed,development
+G8,M,all,credit,higher,checkpoint M,fxsight07 M,75,63,71,9,1,74.083,90.603,87.074,97.907,10.667,0.0,25.33,task bootstrap,committed,development
+G8,S,all,credit,higher,checkpoint S,fxsight07 S,75,60,70,11,1,69.589,87.488,85.325,97.119,13.333,1.33,28.0,task bootstrap,committed,development
+recovery,A,disturbed,completed,higher,Fable retry control,Fable watch,112,31,64,33,0,20.238,36.6,47.891,65.921,29.464,22.321,36.607,request bootstrap within task,local observations,development
+recovery,A,disturbed,delivered,higher,Fable retry control,Fable watch,112,31,62,31,0,20.238,36.6,46.125,64.234,27.679,20.536,33.929,request bootstrap within task,local observations,development
+recovery,A,disturbed,placed,higher,Fable retry control,Fable watch,112,31,64,33,0,20.238,36.6,47.891,65.921,29.464,22.321,36.607,request bootstrap within task,local observations,development
+recovery,A,disturbed,right,higher,Fable retry control,Fable watch,112,58,92,34,0,42.627,60.826,74.022,88.132,30.357,23.214,37.5,request bootstrap within task,local observations,development
+recovery,A,disturbed,silent,lower,Fable retry control,Fable watch,112,39,0,39,0,26.635,44.015,0.0,3.316,34.821,25.893,43.75,request bootstrap within task,local observations,development
+recovery,A,disturbed,strict,higher,Fable retry control,Fable watch,112,28,37,9,0,17.9,33.758,25.015,42.182,8.036,4.464,12.5,request bootstrap within task,local observations,development

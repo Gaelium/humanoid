@@ -1580,3 +1580,15 @@ datasets, exports, originals, verified replay examples and differences
 between raw files and published references. The [storyboard](../video/storyboard.md)
 links shots to actions and failure times. Use the [handoff](../ENGINEERING_HANDOFF.md)
 and [resume instructions](../RESUME.md) for the next comparison.
+
+## Phase 2 · 16 December 2026 UTC
+
+[cxarchive01](../cx/results/cxarchive01.json) and
+[camera observations](../cxsense/audit.json) derive from the named Git
+objects and optional local development records. The
+[independent review](../INDEPENDENT_REVIEW.md) documents commands, IDs,
+limitations and rejected options. [cxcloth01](../cxcloth/README.md)
+links the material, numerical checks and local figure. Compare historical
+footage of `homesone-0301-af1d10a3` and nearby cases only through the
+existing [G7 report](unseen.md) until matched same-request replays exist.
+No new motion or footage in this rescoring milestone.

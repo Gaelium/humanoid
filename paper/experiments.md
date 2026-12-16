@@ -10594,3 +10594,12 @@ resampling recovery differences. Distinguish an appropriate declaration
 on removal from physical placement and the adapted strict score. Keep
 the 28 undisturbed conditions separate. A replay of dynamics, including
 single-source validation, requires a separate record. No new motion here.
+
+### cxcloth02 · 16 December 2026 UTC
+
+[Residual and hanging tests](../cxcloth/protocol02.md) use the saved
+cxcloth01 inputs. Check the static gradients against independent finite
+differences, compare energy on irregular and clamp elements, and test
+whether reflection or swing explains the pinched hang. Keep the original
+deviation scores. Figure plan compares residual acceleration to radius,
+and raw to rotated and reflected RMS. No new robot or solver trajectories.

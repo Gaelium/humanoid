@@ -2818,3 +2818,27 @@ in the same overall budget.
 When explicitly asked to resume, reproduce this tag first. Evaluate
 the other line against it, preserve both original histories and import
 only separately reviewed, tested changes.
+
+## 16 December 2026 UTC · Phase 2 resumption and independent audit
+
+The owner's amendment in [the brief](Household_Robot_Codex.md) resumes
+Codex development. The preceding stop remains the historical checkpoint.
+See the [new handoff](NEXT_AGENT_HANDOFF.md), [engineering record](CODEX_PROGRESS.md),
+[comparison](CROSS_BRANCH_COMPARISON.md) and [review](INDEPENDENT_REVIEW.md).
+Checkpoint checks passed except the compiler metadata on one watchdog
+replay. CPU tests passed. No CUDA access in this environment.
+
+The common outboard155 machine remains a simulation control. All 3,000 G7
+room hashes match across recorded histories. Delayed results are 869 to
+1,348 of 1,500 in the historical Fable mix. These are development rows.
+No complete free-living chore or qualified build yet. Repeat from a
+single source, including flatmixed, and test monitored recovery.
+[Textile study](cxcloth/README.md) improves principal stiffness mapping
+while the physical drape and pinched convergence gates remain open.
+
+Combined storage 21.994 GB sampled, 58.006 GB under normal budget, 78.006 GB
+to maximum. Local artifacts 18.276, independent checkout 2.538, evidence
+0.487, native environment 0.456 and top-level Git 0.194 GB. Disk free
+290.659 GB. No cleanup. Reserve 1 GB for initial numerical and replay
+checks. GPU conditions and host job visibility require a separate check
+before shared accelerator use.

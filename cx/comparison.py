@@ -1,0 +1,102 @@
+"""Build public tables from sanitized summaries. No private inputs or moving refs."""
+import argparse
+import csv
+from io import StringIO
+import json
+
+from .reference import ROOT
+from .stats import wilson
+
+REPORT = ROOT / "CROSS_BRANCH_COMPARISON.md"
+CSV = REPORT.with_suffix(".csv")
+
+
+def archive_rows():
+    data = json.loads((ROOT/"cx/results/cxarchive01.json").read_text())
+    camera = json.loads((ROOT/"cxsense/audit.json").read_text())["committed"]["fxsight07"]
+    for label, src, channel in (("Fable historical", data["g7"], "committed"),
+                                ("C flatmixed", data["hardware"]["scores"], "local observations")):
+        for group, stats in src.items():
+            mode, cell = group.split("/", 1)
+            yield record("G7", mode, cell, "credit", "A checkpoint", label, stats,
+                         channel, "discordant proportions")
+    for mode, r in camera["counts_vs_checkpoint"].items():
+        yield record("G8", mode, "all", "credit", "checkpoint "+mode, "fxsight07 "+mode,
+                     dict(old=r["before"], new=r["after"], n=r["n"],
+                          gains=r["gains"], losses=r["losses"],
+                          delta95=[v/100 for v in r["task_mix95_pp"]]), "committed", "task bootstrap")
+    for name, r in data["recovery"]["saved"].items():
+        if name.startswith("watch_vs_retry/"):
+            yield record("recovery", "A", "disturbed", name.split("/")[1], "Fable retry control",
+                         "Fable watch", dict(r, delta95=r["cluster_delta95"]),
+                         "local observations", "request bootstrap within task")
+
+
+def record(benchmark, mode, group, metric, baseline, variant, r, evidence, interval):
+    old, new, n = r["old"], r["new"], r["n"]
+    a, b = wilson(old, n), wilson(new, n)
+    if new-old != r["gains"]-r["losses"]:
+        raise ValueError("Discordant counts disagree")
+    sign = -1 if metric == "silent" else 1
+    lo, hi = sorted(sign*x*100 for x in r["delta95"])
+    return dict(benchmark=benchmark, mode=mode, group=group, metric=metric,
+                better="higher" if sign > 0 else "lower", control=baseline, candidate=variant,
+                n=n, control_count=old, candidate_count=new,
+                gains=r["gains" if sign > 0 else "losses"], losses=r["losses" if sign > 0 else "gains"],
+                control_lo_pct=round(100*a[0], 3), control_hi_pct=round(100*a[1], 3),
+                candidate_lo_pct=round(100*b[0], 3), candidate_hi_pct=round(100*b[1], 3),
+                gain_pp=round(sign*100*(new-old)/n, 3), gain_lo_pp=round(lo, 3), gain_hi_pp=round(hi, 3),
+                interval=interval, evidence=evidence, split="development")
+
+
+def rows():
+    yield from archive_rows()
+
+
+def generate():
+    data = list(rows())
+    csvtext = StringIO()
+    w = csv.DictWriter(csvtext, fieldnames=list(data[0]), lineterminator="\n")
+    w.writeheader()
+    w.writerows(data)
+    lines = [
+        "| Panel | Control | Candidate | Gains | Losses | Net improvement in points [95%] |",
+        "|---|---:|---:|---:|---:|---:|",
+    ]
+    for r in data:
+        group = r["group"]
+        if group not in ("all", "changed", "familiar", "novel_item", "disturbed"):
+            continue
+        if r["benchmark"] == "G7" and r["mode"] == "M" and group != "all":
+            continue
+        if r["benchmark"] == "G7":
+            title = f"G7 {r['mode']} · {r['candidate']} · {group.replace('novel_item', 'changed item')}"
+        elif r["benchmark"] == "G8":
+            title = "G8 " + r["mode"] + " · fxsight07"
+        else:
+            title = "Recovery · " + r["metric"]
+        lines.append(f"| {title} | {r['control_count']}/{r['n']} | {r['candidate_count']}/{r['n']} "
+                     f"| {r['gains']} | {r['losses']} | {r['gain_pp']:+.1f} "
+                     f"[{r['gain_lo_pp']:+.1f}, {r['gain_hi_pp']:+.1f}] |")
+    return csvtext.getvalue(), "\n".join(lines)
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--write", action="store_true", help="Replace the generated rows in the Phase 2 files")
+    args = p.parse_args()
+    csvtext, body = generate()
+    old = REPORT.read_text()
+    before, rest = old.split("<!-- cx:paired -->")
+    _, after = rest.split("<!-- /cx:paired -->")
+    new = before + "<!-- cx:paired -->\n" + body + "\n<!-- /cx:paired -->" + after
+    if args.write:
+        REPORT.write_text(new)
+        CSV.write_text(csvtext)
+    elif old != new or CSV.read_text() != csvtext:
+        raise SystemExit("Stale table. Review input changes and regenerate using --write.")
+    print(f"Matched {len(list(rows()))} development comparison rows")
+
+
+if __name__ == "__main__":
+    main()

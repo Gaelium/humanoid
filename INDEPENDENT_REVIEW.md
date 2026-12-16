@@ -1,0 +1,159 @@
+# Independent review of Fable
+
+## Scope and provenance · 16 December 2026 UTC
+
+The common ancestor is `codex-checkpoint-01`,
+`0db3004dc9689f8f8f0aa4af2199df5ce8d044ee`. Fable reference
+`9824e719022a6a34198d291a9e92998af14a4aaa` matched the remote head
+when checked. The local copy of its Git objects agreed. The inherited
+robot, scripts and scenes have no changes at that revision. The evidence
+identifiers below refer to this commit unless identified as local. We
+used only named observations from earlier development batches. No local
+implementation enters the controller. The reserved evaluation remains sealed.
+
+The [paired table](CROSS_BRANCH_COMPARISON.md) and
+[analysis output](cx/results/cxarchive01.json) separate source digests,
+room matches, counts, uncertainty and timing. `cxarchive01` is a
+retrospective rescore. It provides no independent dynamic repetition.
+A fresh run must identify its own source and scene digests. Fable's 248
+reported tests remain a report. The reserved evaluation generator and
+its tests are outside this review.
+
+### Reproduce
+
+With both histories present, from the Codex checkout in the native
+environment, use the first group for the shared evidence. Only where the
+original local observation files are available and read access is authorized
+can the second group reproduce the additional analysis. The environment
+variable points at the runs directory, not at a Python source root.
+
+```bash
+source scripts/env.sh
+python -m unittest tests.test_cx_archive tests.test_cxsense_audit tests.test_cxcloth
+python -m cx.archive
+python -m cxsense.audit
+python -m cx.comparison
+python -m cxcloth.audit --out .local/cxcloth/review.json
+
+python -m cx.archive --observations "$FX_OBSERVATIONS" | diff -u cx/results/cxarchive01.json -
+python -m cxsense.audit --runs "$FX_OBSERVATIONS" | diff -u cxsense/audit.json -
+```
+
+Choose a fresh output filename when repeating the textile check. See
+[optional state procedure](cxcloth/protocol.md#commands) for cloth.
+Historical artifact digests refer to the files used on the analysis date.
+New observations must stay distinct.
+
+## G7 performance and fairness
+
+**Claim supported for the recorded mix.** The manifests for fxdev06,
+fxbimanual03, fxhandoff03 and fxwipe03 identify separate modified working
+snapshots at the checkpoint, with SHA-256 prefixes `dbe1f8ad673e`,
+`d537f871afcb`, `9902d341a6b2` and `53fe805dbef1`. Each row belongs
+to exactly one of these histories. We rechecked 3,000 requests against
+the five original CSVs by task, cell, seed and mode. Every room digest
+matched. Full-precision local measurements agreed with the published
+rounding and decisions. Across 1,310 cases executed by both controllers
+per mode, all initial state hashes matched. Both reset to a neutral gap.
+A hash of time, position, velocity and activation omits geometry, mass,
+drive laws, subsequent commands and forces.
+
+- Delayed control reached 1,348/1,500 vs 869. There were 480 gains
+  and one regression (`fxwipe03-homesthree-0117-E`, palm brush, deep
+  contact and slider speed). Familiar rooms went from 681 to 749 of
+  750, changed rooms from 188 to 599. All changed-room shelf cases
+  were refused. Mechanical execution reached 1,346 vs 872 with 476
+  gains and two palm brush losses. Adopt these records as comparison
+  targets and preserve the checkpoint scorer.
+- The public Fable exports do not repeat the independent G7 preflight
+  for each plan. The checkpoint has valid starts and zero initial robot
+  overlap throughout. Preserve this assumption only for the historical
+  B rescore. Audit each rebuilt model, including refusals. The previously
+  reported clearance values use different sampling and contact rules.
+  The checkpoint caps its screen at 4 mm. Fable's single-arm screen
+  can omit the close approach, release and withdrawal from the reported
+  minimum. Its world excludes some stowed robot pairs, allows specific
+  grazes, and its handoff audit skips the drive and several jaw segments.
+  Never interpret a positive screen or a passing 20 ms event gate as proof
+  of collision freedom. Preserve first contact independently of credit.
+- Timing on the saved records gives 1.53 s median, 79.16 s p95 and
+  506.51 s maximum per request (one plan per M/E pair). Summed planning
+  worker wall time was 5.67 hours. The 2,700 dynamic attempts used
+  46.63 worker hours. Median planned movement was 21.73 simulated
+  seconds. Scheduling and hardware affect wall time. Defer any speed
+  comparison until a matched timing run.
+- `fable/g7.py` imports an absent `fable/safe.py` only if the optional
+  retimer is requested on a successful plan. Preserve the defect at
+  this commit, keep the option disabled for ordinary comparisons and
+  make a separately named repair if later needed. No safety credit.
+
+## Hardware-only C and free heading
+
+The local fxhwctl-flatmixed-01 observations with the checkpoint controller
+reproduce 906/1,500 vs 869 E (+86, −49) and 908 vs 872 M (+82, −46).
+All 3,000 preflights are valid with zero robot penetration. Of the 49 E
+losses, 17 are drawers and nine cupboards. On 35 losses the **screen
+witness** is a relocated yaw case against a side or opposite return.
+These pairs show a geometry conflict. The logs alone do not prove
+the first dynamic impact or exclusive causation. The original selection
+screen omitted furniture. Evaluate D on all tasks and check enclosure,
+transmission, mass and inertia before choosing the design. Preserve broad
+hands as the mechanical control.
+
+Local fxturn-probe-01 adds four plans (three blocks, one spoon) among 114
+refusals, loses none of 136 previous plans, executes zero and reaches
+734.21 s worst planning time. Reject under the five-plan rule. The
+committed PickPlace still defaults to `turns=True`. Run that actual default
+for B and distinguish an explicit fixed-heading comparison.
+
+## Recovery
+
+The committed fxrecover07 and local fxrecover07/08 logs share source
+`f736740764e0`. Matching the four independent policies on 28 admitted
+requests × five conditions confirms identical room, initial and model
+hashes and disturbance settings. This admission set excludes hard
+planning cases. `retry` is the checkpoint rule implemented in Fable's
+harness. It is a stronger control than an old image followed by a two
+second wait. The original G9 denominator differs.
+
+Recomputing final pose, tilt, speed, support and release and checking the
+union of logged events gives the reported 92/112 correct vs 58, zero
+silent failures vs 39 and 37 strict vs 28. Correct includes a declared
+failure after removal. With articles still present, the monitor places
+64/84 vs 31/84. Of 28 removals it declares 28 vs 27. Without disturbance
+both place 23/28. A placement can still fail other gates. The adapted
+strict score updates the reference and rebuilds the scorer after an
+external push before closure. The literal checkpoint score does not
+transfer. In the force variant 100 of 140 rows are copied. Actual
+three-axis wrist force availability remains open. Prioritize the
+non-force monitor, verify the physical response to pushes and count
+stationary, empty-handed stops and retry costs separately.
+
+## Perception, chores, textiles and cost
+
+- **G8.** [Independent camera audit](cxsense/review.md) verifies
+  fxsight07 A 67/75 vs 54/75 and S 70/75 vs 60/75 on matching frames.
+  Relative to the later S baseline, Fable A gains 11 and loses four
+  (net seven). Only two distinct seeds are present. Local fxsight11
+  contradicts the reported equal credit. Each mode loses two of five
+  bowls at the 10 N load gate despite all raw motion passes. Planning
+  reaches 308.636 s. Reject the margin option. Test the visibility
+  estimator with one camera before considering more hardware.
+- **Dishwasher.** The four cells of committed `fable/evidence/fxdish01.json`
+  report 20/20 each. This is an assisted staged single plate.
+  Fable uses 0.17 m lower stops, a different hand, ideal wrist drives and
+  known plant variation. Pinch is scored to 86° on opening and from
+  85.8° on closing. The rest rides on an open pad. The bracketed reference
+  scores the entire 90°. Keep this as a useful assisted control.
+  Require transfer to a common hand and full support checks. No matched
+  task improvement or complete household chore follows from 80/80.
+- **Cloth.** Independent [cxcloth01 recomputation](cxcloth/README.md)
+  of fxcloth02 verifies 1/9 measured drapes within 0.05, 15.82 mm RMS
+  pinched mesh disagreement and 2.90 mm timestep disagreement. Codex
+  corrected the principal cylinder conversion (27/27 vs 6/27).
+  Isotropic pinch failure persists. Defer gripper decisions.
+- **Cost.** Fable's two-arm estimate of USD 4,859.92 adds 8% assumed
+  tax to USD 4,296.22 and USD 220 freight separately. The allowance to
+  the target is only USD 140.08. The relay assumption, actual packaging,
+  wet operation, assembly tolerances and protective provisions remain
+  unresolved. Reprice the build before treating it as feasible.

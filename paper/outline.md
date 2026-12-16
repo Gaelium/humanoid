@@ -1700,3 +1700,16 @@ The design is provisional, the camera scenario exceeds the target
 and no powered hardware has been tested. Link [the frozen inventory](../evidence/checkpoint_01.json),
 [protocol and uncertainty](../BENCHMARKS.md) and [alternative hypotheses](../OPEN_QUESTIONS.md).
 Keep unpublished manuscript text and original recordings local.
+
+## Phase 2 · 16 December 2026 UTC
+
+Separate the inherited planner contribution from implementation and
+hardware effects. The [paired comparison](../CROSS_BRANCH_COMPARISON.md)
+conditions on the original request identities. Falsify a single-source
+replication if any room, score, timing definition or controller default
+differs and explain it at case level. Report regressions as well as
+successes, planning tails and refused motion. Distinguish correct refusal
+after removal from delivery. Show [cloth stiffness and
+drape](../cxcloth/README.md) on separate axes. A numerical gain cannot
+establish physical transfer. New evaluation scenes stay sealed until
+the designs, metrics and analysis have been frozen.

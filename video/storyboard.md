@@ -2792,3 +2792,16 @@ reuse some takes. The 19,779 decoded frames measure viewing material
 and never increase the number of trials. No footage of physical use,
 an autonomous unfamiliar home or a complete unassisted wash and fold
 is available.
+
+## Phase 2 comparison · 16 December 2026 UTC
+
+Revisit the original overhead strike at 6.57 s from the same camera,
+then repeat the matched changed-room cup and handoff requests on both
+controllers. Record complete continuous simulations from reset through
+settle. Include the historical palm-brush regression and an attempted
+drawer on the flat forearm. Show the initial state and controller labels,
+sustained and first contact, support loads, planning wall time and
+simulated time. Pair a successfully monitored recovery with an honest
+declaration. Separate perception from known geometry. Keep actual captures
+local and add IDs and timecodes after validation. No new dynamic footage
+exists for the archival analysis.
