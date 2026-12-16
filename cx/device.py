@@ -50,6 +50,8 @@ def cloth_tasks():
 
 
 TASKS.update(cloth_tasks())
+for stage in ("auto1", "block1", "block2", "auto2"):
+    TASKS["wait-"+stage] = ("cx.waitbench", stage)
 
 
 def exclusive(path):
@@ -225,7 +227,7 @@ def main():
         guard(initial, True)
         cloth = args.job.startswith("cloth-")
         rendering = args.job.startswith("cloth-view-")
-        if (args.job in ("parallel", "rigid") or cloth) and initial["free"] < 5376:
+        if (args.job in ("parallel", "rigid") or cloth or args.job.startswith("wait-")) and initial["free"] < 5376:
             raise RuntimeError("Require 5376 MiB free to start a large simulation")
         print("Preflight", args.job, path.name, nv.nvmlDeviceGetName(dev),
               nv.nvmlSystemGetDriverVersion(), json.dumps(initial), file=sys.stderr, flush=True)
