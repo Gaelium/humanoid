@@ -1,0 +1,2 @@
+started_utc,job,run,checkpoint_blocks,prefix_end_tick_inclusive,restored_exchanges,new_saved_exchanges,worker_exit,elapsed_s,rest_s,cpu_peak_C,gpu_peak_C,activity_peak_pct,worker_peak_MiB,min_free_MiB,power_peak_W,telemetry_samples,max_interval_ms,start_sha256,telemetry_sha256
+2026-12-16T05:29:57.449964Z,cloth-q-dense2-grip,12f35edaf93447beb762d206d8b71756,49,47200,0,9682,0,273.757,56.105,88,61,95,166,7298,55.51,5200,103.31,eb917ec63c71307caac282122b502151075291d3ea8dec7f1b3aa43d2b05f263,e0565eab10f194a91a31ab77a4d6b62844bed33a81a41991b82a6113e75899bb

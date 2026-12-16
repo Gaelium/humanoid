@@ -150,3 +150,38 @@ Inspect real guard contours and the forward clearance of the beam
 before broadening the study. Testing a tapered shroud must retain
 coverage of the motors, pinions, wheel and mounting space. Do not
 assign new motion credit from a static check.
+
+## Restricting the guard to the drive · cxcase04
+
+[Predeclared cover alternatives](SHROUD.md) and
+[all measured separations](results/cxcase04_full.json) used
+the same shafts and K beam. Narrowing the guard at its rear
+removed all four K overlaps. C, J and K controls reproduced
+including the time and identity of the minimum. The primary L
+variant missed its ≥33/35 gate by **one**. All four shapes
+retained 70/70 applicable gains and 9/9 applicable other losses
+above 4 mm on both returns. All 21 inapplicable paths remain so.
+
+| Configuration | ≥4 mm of 35 | Overlaps | Status |
+|---|---:|---:|---|
+| K original wide | 30 | 4 | Rejected earlier |
+| Long | 31 | 0 | Sensitivity |
+| L primary | 32 | 0 | Defer |
+| Short | 33 | 0 | Sensitivity |
+| Stepped top | 34 | 0 | Sensitivity |
+
+The step leaves just the forearm beam on cupboard 12420335 at
+1.293 mm, up from −3.307 mm on J. L also leaves the case close
+to two returns, cupboard 12421234 and drawer 12421930, at 2.160
+and 3.121 mm. Do not replace L with a diagnostic after observing
+the result. Pause adjustments to this selected panel. An independent
+comparison of a stepped guard should test beam deflection, edge
+radii and actual retention of the enclosed parts, and then cover
+new trajectories under both controllers.
+
+The RTX evaluated 11 box placements over all 147,056 pairs at
+17.727 ms median versus 64.340 ms CPU (3.63×). Maximum disagreement
+6.67 × 10⁻¹⁶ m or less and zero decision changes. The complete
+invocation took 3.494 s including 0.472 s of rests. Peak package
+80 °C, GPU 45 °C, board activity 66%, attributed memory 256 MiB
+and at least 7,208 MiB free. This is geometry filtering only.

@@ -560,3 +560,13 @@ component studies.
   6,120/6,120 with the additional inward aim. Only the combined
   motion passed. Check long-duration contact and pressure sensitivity
   before using acquisition as a recovery signal. No physical claims.
+
+- `a0bf8cf7372abf918db7d5f23d3ce12fff004ff5` verified the first
+  [four public requests](cx/ROOMS.md) under five configurations.
+  Frozen Fable on A and C hardware passed 4/4 each. The original
+  controller reached 1/4 on both and 2/4 with Codex J. The
+  one gain included a different chosen arm. The panel includes
+  one task per cell. Reproduce the full comparison on the same
+  public geometry, then inspect drive limits and scrubber work.
+  The [cover protocol](cx/SHROUD.md) trims K's rear envelope
+  without moving a shaft. Test against the declared L gate.

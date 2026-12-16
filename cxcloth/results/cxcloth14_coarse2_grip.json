@@ -1,0 +1,236 @@
+{
+  "utc": "2026-12-16T05:21:46.512395+00:00",
+  "run": "96b66c150edf41538e696a0a61a90684",
+  "revision": "a0bf8cf7372abf918db7d5f23d3ce12fff004ff5",
+  "execution_revision": "a0bf8cf7372abf918db7d5f23d3ce12fff004ff5",
+  "resume": false,
+  "through": "grip",
+  "max_blocks": null,
+  "root_sha256": "738b98bf9301af8686fe4881dc9f1c9cb9ec05aeb251fe9a31920d1c82c20bdf",
+  "source": {
+    "batch": "cxcloth14",
+    "checkpoint": "0db3004dc9689f8f8f0aa4af2199df5ce8d044ee",
+    "runtime": {
+      "python": "3.12.16",
+      "platform": "x86_64",
+      "mujoco-core": "4.1.0",
+      "mujoco-warp": "4.1.0",
+      "warp-lang": "1.20.1+cu12",
+      "newton": "1.9.0",
+      "nvidia-ml-py": "13.620.70",
+      "numpy": "2.2.6",
+      "scipy": "1.15.3",
+      "mujoco": "4.1.0",
+      "lock": "07bb62f6399509f47c5cc4017c0b88ba29fd0ca89c6fbbd1b8933c1f3abf64fa"
+    },
+    "historical_sha256": "96207a10ad6d45f581a0640b1c70bae59fc0df70071f130c66f3bed928871d37",
+    "robot_sha256": "b2dfa0e28ac93dd5d245f79f3c0242d8d1fe722423b9c94e360eb92fcad83f54",
+    "source_sha256": {
+      "access.py": "3b7a8b4c1c26bc018695a7ea81e882a64b924249971f42c21b62b11b5d9ed2b9",
+      "cuff.py": "e90ffd258ff4434cce9524771a01b2081ac6feb1d2ee7c934c478d9f5caa8b57",
+      "transport.py": "1a62dc6697b7eb7078eace3562370c057c6f9cbbdd490f7591046ff16927fa64",
+      "reaction.py": "85450895dcc62b72a00fcabc78a721ff9748ce192517ef7a6338393f072758bd",
+      "moving.py": "f43bd9f1bf2252229a44d439d985a79973bd2c21f820c50d9bf266208ea2aeaa",
+      "material_sites.py": "9c902198557bd8525d4fa8bb17333b028d7ac5a128238b420c570762dc6130db",
+      "coupled_setup.py": "46566ec1e9ade498359adde20ca4fe8bd658872331e39c6793cdc5fb756f019b",
+      "coupled_log.py": "860537b8315125779c070378257564a0ee75124ed0118049abd41a0d7dc10cf8",
+      "coupled_study.py": "8cefb79401d14902cf7b56cbbba8c940a7d453461b34da2f91bb46b57caa8b4b",
+      "kernel_control.py": "49942c873db7cc6d68dc4735c6be3d261ff406a0a66f54b3b55946a59dc585e6",
+      "protocol09.md": "9875f9c9744d510cfbfa7ddf0147f05db6d16fad47b1dcf4163e860bedefd151"
+    },
+    "parent": "cxcloth09",
+    "experiment": {
+      "quadrature.py": "8ae5246633ccdfc624c075433f1a82235178243c385b8706541518b6ec3321b2",
+      "protocol14.md": "e26de8167d086d8d60bfc63a7cc30f3e6298aa8222b0a8fe29d5d4ada98d5fd1",
+      "coupled_frames.py": "7ebb64ed76850c961bddd37fed8f6250aa4c3c1a7fdec0901450c14df6cff02c",
+      "carry.py": "d80ff40687b72888a04f16e1de3a9540ed5798ad3db929290eca633f8b5aeb51"
+    }
+  },
+  "cell": {
+    "cell": "coarse2",
+    "inputs": {
+      "end": 2,
+      "rule": "legacy",
+      "aim_mm": 5.5,
+      "deeper_mm": 0.25
+    },
+    "reference": "pilelift-0000-acd8cae3",
+    "shard_sha256": "2e904ddcae617521291fd72d7ab74a391506701c7538eb0fdb2d8de99f0c23de",
+    "assets_sha256": "1fe130508ea1fa650e4f44b53558a8f2f1de2e5eb5d85c90a6693be7cd807573",
+    "mesh_sha256": "95903bb2ee7bc0eabeb3fd21076ab9b00b1178bd9babf71fd9a9c2022dc001fe",
+    "room_sha256": "46f3067937102f31b70564c5c192f5e9715d9a66edd18da35d90ea8a5cab5185",
+    "original_revision": "571035aa28a031a524d1b057d56d8bd48e84223e",
+    "xyzt_sha256": "7ec5c9c50204ad3def0ba84d229e2cc4f785ce2844000eb062af19f11a97d0d8",
+    "program": {
+      "reach_mm": 172.46738822165773,
+      "axis_margin": [
+        0.08899999999999997,
+        1.2896127189922082,
+        0.27543069454430213,
+        0.9479463234660757,
+        0.23447306120046374,
+        0.8181616327972163
+      ],
+      "worst_axis": 0,
+      "worst_s": 0.0,
+      "ratios": [
+        0.735664822140652,
+        0.4650915405071861,
+        0.3768657825448724,
+        0.19064709006635575,
+        0.0,
+        0.3680374790200215
+      ],
+      "speed_ratio": 0.735664822140652,
+      "time_s": 17.93,
+      "feasible": true
+    },
+    "reference_faults": [],
+    "sites": 41883,
+    "top_sites": 4429,
+    "width_mm": 56.0,
+    "sites_sha256": "352158a4c73dedccf058a679366b785c663a27da58efa5f377bbe46509abbf99",
+    "terms": 4532436
+  },
+  "journal": {
+    "file_sha256": "6036ee5f76ed3a5f495e113483bc88cb255d986be5769a246b8b0fa0c123791f",
+    "contents_sha256": "2a06c2e32e0f43d1c31d723ca00fc857373f03cc937f7e5331973e9f42a9b5c8",
+    "key_sha256": "6c9b38231240f6098984e114e12c0ab1fa5a345bfed8287f587dfb7e89caef97"
+  },
+  "frame_rate": 25,
+  "block_ticks": 200,
+  "clock": 580920,
+  "performance": {
+    "setup_s": 0.5346337599912658,
+    "samples": 2003,
+    "peak_process_mib": 166.0,
+    "min_free_mib": 7298.0625,
+    "peak_used_mib": 889.9375,
+    "peak_temperature_c": 60,
+    "mean_gpu_pct": 76.02945581627559,
+    "peak_gpu_pct": 94,
+    "mean_memory_pct": 2.381927109335996,
+    "peak_power_w": 55.301,
+    "mean_clock_mhz": 2455.6040938592114,
+    "thermal_samples": 134,
+    "device": "NVIDIA GeForce RTX 4070 Laptop GPU",
+    "sm": 89,
+    "driver": "560.35.05",
+    "vram_mib": 8188.0,
+    "initial_free_mib": 7306.0625,
+    "initial_temperature_c": 45,
+    "hardware_thermal_samples": 0,
+    "software_thermal_samples": 134,
+    "power_cap_samples": 1799,
+    "paced_groups": 218,
+    "guard_wait_s": 8.513410036888672,
+    "wall_s": 233.29442818299867,
+    "cuda_interval_ms": 233294.390625,
+    "cooldown_checks": 0,
+    "new_steps": 580920,
+    "replayed_exchanges": 0
+  },
+  "interference_tick": null,
+  "monitor_events": {},
+  "terminal_rigid_sha256": "d10a4cba63fd10404fe0dd7e51dd258f61ed2dddbfa0aa151e18fd039cb7603a",
+  "phase": "grip",
+  "outcome": "diagnostic",
+  "probe": {
+    "samples": 450,
+    "lower_peak_N": 0.0,
+    "front_peak_up_mm": 8.351459997864929,
+    "edge": {
+      "inward_mm": 0.0009557467296461954,
+      "outward_mm": 6.428454886111881,
+      "inward_20ms": false,
+      "outward_20ms": true
+    },
+    "body": {
+      "inward_mm": 8.399310031407766e-05,
+      "outward_mm": 11.930097931109492,
+      "inward_20ms": false,
+      "outward_20ms": true
+    },
+    "inboard": {
+      "coverage": 0.3539771189028724,
+      "observations": 244,
+      "paired_ms": 1215,
+      "loaded_path_mm": 1.7150312804478136,
+      "closing_path_mm": 1.3277594280857539,
+      "resolved": false
+    },
+    "outboard": {
+      "coverage": 0.13407168074724232,
+      "observations": 101,
+      "paired_ms": 500,
+      "loaded_path_mm": 1.78187260663417,
+      "closing_path_mm": 1.620108751652649,
+      "resolved": false
+    }
+  },
+  "grip": {
+    "preimpact": {
+      "ticks": 4978,
+      "dropouts": [
+        0,
+        1925
+      ],
+      "ticks_above_mN": [
+        4978,
+        3049
+      ],
+      "peak_N": [
+        2.713311048053826,
+        2.6062299998865153
+      ],
+      "normal_mNs": [
+        1328.6839891573209,
+        849.4153516234834
+      ]
+    },
+    "closure_ticks": 6400,
+    "peak_N": [
+      2.713311048053826,
+      2.6062299998865153
+    ],
+    "ticks_above_mN": [
+      6400,
+      4471
+    ],
+    "normal_mNs": [
+      2279.8543301590958,
+      1763.6761370790898
+    ],
+    "lower_peak_N": 0.0,
+    "bilateral_50mN": 4438,
+    "acquisition_50mN": 480,
+    "bite": 1.0,
+    "carry_eligible": true
+  },
+  "lower_lift_mm": 0.15432822328342866,
+  "lower_drag_mm": 0.02175248002963895,
+  "progress": {
+    "begin": 37519,
+    "end": 47201,
+    "restored": 0,
+    "fresh": 9682,
+    "blocks": 49,
+    "chain_sha256": "e222c6dcfa54737886d9364b6ab2829fe0f83b48c070898abd9f2b540f93c487",
+    "reactions_sha256": "8e7c0e6f5edf712d920df8b76ad36d933ee8e6365639e5f7c786dbb2a465de6d",
+    "observed": 485,
+    "margin_mm": 17.774513518905486,
+    "margin_tick": 39880
+  },
+  "archive": {
+    "ticks": 9682,
+    "exact": false,
+    "first_changed": 39864,
+    "max_wrench_delta": 2.5960149025156474,
+    "max_normal_delta_N": 2.711940226618511
+  },
+  "archive_control_ok": true,
+  "finished": "2026-12-16T05:25:41.307601+00:00",
+  "invocation_s": 235.99709892098326,
+  "cpu_s": 44.231711755,
+  "peak_kib": 482600
+}

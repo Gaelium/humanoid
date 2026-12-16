@@ -1,0 +1,2 @@
+started_utc,job,run,checkpoint_blocks,prefix_end_tick_inclusive,restored_exchanges,new_saved_exchanges,worker_exit,elapsed_s,rest_s,cpu_peak_C,gpu_peak_C,activity_peak_pct,worker_peak_MiB,min_free_MiB,power_peak_W,telemetry_samples,max_interval_ms,start_sha256,telemetry_sha256
+2026-12-16T05:21:46.512395Z,cloth-q-coarse2-grip,96b66c150edf41538e696a0a61a90684,49,47200,0,9682,0,237.302,31.957,88,60,94,166,7298,55.3,4512,87.38,be34df892750eb33f4aaf173f759d50cf649e756c988abbcb61d521bdabf1fa5,d7f4e38790f74f64db9fecc5bb736e732f68698a8000015a3d7958419187d6a4
