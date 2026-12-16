@@ -1,0 +1,257 @@
+{
+  "approximate_change": "2026-12-16T16:00:00.000+00:00",
+  "batch": "cxthermal16",
+  "calibration": {
+    "above_or_at_76": 3,
+    "covered": 3,
+    "fully_resting": 0,
+    "hot": 3,
+    "hot_sides": 0,
+    "median_C": 86.0,
+    "planned": 3,
+    "sides": 6
+  },
+  "observations": [
+    {
+      "after": {
+        "below_76": true,
+        "high": false,
+        "peak_C": null,
+        "requested_rest": true
+      },
+      "before": {
+        "below_76": true,
+        "high": false,
+        "peak_C": null,
+        "requested_rest": false
+      },
+      "below_76": false,
+      "covered": true,
+      "high": true,
+      "kind": "native",
+      "peak_C": 92.0,
+      "requested_rest": false,
+      "target": "2026-12-16T13:21:54.742+00:00",
+      "trace_sha256": "bfe56934edab19cb16848418425ef2893e746df31249542dc01a6eed8dfcba5d"
+    },
+    {
+      "after": {
+        "below_76": true,
+        "high": false,
+        "peak_C": null,
+        "requested_rest": true
+      },
+      "before": {
+        "below_76": true,
+        "high": false,
+        "peak_C": null,
+        "requested_rest": false
+      },
+      "below_76": false,
+      "covered": true,
+      "high": true,
+      "kind": "native",
+      "peak_C": 86.0,
+      "requested_rest": false,
+      "target": "2026-12-16T13:51:55.082+00:00",
+      "trace_sha256": "9249ae4ca9f4a03da803b24a4136f7298864cb031284d8ee7d6d7b220f203ded"
+    },
+    {
+      "after": {
+        "below_76": true,
+        "high": false,
+        "peak_C": null,
+        "requested_rest": true
+      },
+      "before": {
+        "below_76": true,
+        "high": false,
+        "peak_C": null,
+        "requested_rest": false
+      },
+      "below_76": false,
+      "covered": true,
+      "high": true,
+      "kind": "native",
+      "peak_C": 86.0,
+      "requested_rest": false,
+      "target": "2026-12-16T14:21:55.422+00:00",
+      "trace_sha256": "a885ecf7710eaac8bdfb7985b871226ecabe285fed1cd7ccec1183a7908d53f1"
+    },
+    {
+      "after": {
+        "below_76": false,
+        "high": false,
+        "peak_C": 50.0,
+        "requested_rest": true
+      },
+      "before": {
+        "below_76": false,
+        "high": false,
+        "peak_C": 50.0,
+        "requested_rest": true
+      },
+      "below_76": false,
+      "covered": true,
+      "high": true,
+      "kind": "direct",
+      "peak_C": 89.0,
+      "requested_rest": true,
+      "target": "2026-12-16T14:51:55.762+00:00",
+      "trace_sha256": "10c5e9470edf955ce0d2254fe166c548d158b137cae9a4962d664fea52692178"
+    },
+    {
+      "after": {
+        "below_76": true,
+        "high": false,
+        "peak_C": null,
+        "requested_rest": true
+      },
+      "before": {
+        "below_76": true,
+        "high": false,
+        "peak_C": null,
+        "requested_rest": false
+      },
+      "below_76": false,
+      "covered": true,
+      "high": true,
+      "kind": "native",
+      "peak_C": 92.0,
+      "requested_rest": true,
+      "target": "2026-12-16T15:21:56.102+00:00",
+      "trace_sha256": "f89bfe1e9ccec2c218a46e6d52e4b0e7e689dac08f5a15432f0ff482a54f1b54"
+    },
+    {
+      "after": {
+        "below_76": true,
+        "high": false,
+        "peak_C": null,
+        "requested_rest": true
+      },
+      "before": {
+        "below_76": true,
+        "high": false,
+        "peak_C": null,
+        "requested_rest": false
+      },
+      "below_76": false,
+      "covered": true,
+      "high": true,
+      "kind": "native",
+      "peak_C": 88.0,
+      "requested_rest": true,
+      "target": "2026-12-16T15:51:56.442+00:00",
+      "trace_sha256": "ad65f4347aba9022d7293eb04209a512171f7e0621397e91a874950b60d9c191"
+    },
+    {
+      "after": null,
+      "before": {
+        "below_76": true,
+        "high": false,
+        "peak_C": null,
+        "requested_rest": false
+      },
+      "below_76": true,
+      "covered": true,
+      "high": false,
+      "kind": "native",
+      "peak_C": null,
+      "requested_rest": true,
+      "target": "2026-12-16T16:21:56.782+00:00",
+      "trace_sha256": "d2524000bc73b4a76a94d6f7ac9ee74ac7988a2b0879fc4ad270260a429f7cc7"
+    }
+  ],
+  "other_post": {
+    "begin": "2026-12-16T16:05:00.000+00:00",
+    "end": "2026-12-16T16:22:21.782+00:00",
+    "guards": 10,
+    "rates": {
+      "all": {
+        "episodes": 2,
+        "per_hour": 7.737,
+        "samples": 2,
+        "seconds": 930.612
+      },
+      "device": {
+        "episodes": 1,
+        "per_hour": 7.92,
+        "samples": 1,
+        "seconds": 454.547
+      },
+      "native": {
+        "episodes": 1,
+        "per_hour": 7.562,
+        "samples": 1,
+        "seconds": 476.065
+      }
+    },
+    "sources_sha256": "bbeb1778d6778ab7d67326e6e0abac2477c8b72688270cc4d853fe2ea7c9c05c"
+  },
+  "other_pre": {
+    "begin": "2026-12-16T13:00:00.000+00:00",
+    "end": "2026-12-16T15:55:00.000+00:00",
+    "guards": 32,
+    "rates": {
+      "all": {
+        "episodes": 14,
+        "per_hour": 5.591,
+        "samples": 20,
+        "seconds": 9014.529
+      },
+      "device": {
+        "episodes": 1,
+        "per_hour": 2.742,
+        "samples": 1,
+        "seconds": 1312.918
+      },
+      "native": {
+        "episodes": 13,
+        "per_hour": 6.077,
+        "samples": 19,
+        "seconds": 7701.611
+      }
+    },
+    "sources_sha256": "7c5fdc016439c840fd7e23b13869677e871f97d855850cae1976cd5d1d625ae6"
+  },
+  "post": {
+    "above_or_at_76": 0,
+    "covered": 1,
+    "fully_resting": 1,
+    "hot": 0,
+    "hot_sides": 0,
+    "median_C": null,
+    "planned": 1,
+    "sides": 1
+  },
+  "post_prospective": {
+    "above_or_at_76": 0,
+    "covered": 0,
+    "fully_resting": 0,
+    "hot": 0,
+    "hot_sides": 0,
+    "median_C": null,
+    "planned": 0,
+    "sides": 0
+  },
+  "pre": {
+    "above_or_at_76": 6,
+    "covered": 6,
+    "fully_resting": 3,
+    "hot": 6,
+    "hot_sides": 0,
+    "median_C": 88.5,
+    "planned": 6,
+    "sides": 12
+  },
+  "pre_confirmation": {
+    "above_or_at_76": 3,
+    "covered": 3,
+    "fully_resting": 3,
+    "hot": 3,
+    "hot_sides": 0,
+    "median_C": 89.0,
+    "planned": 3,
+    "sides": 6
+  }
+}

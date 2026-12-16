@@ -370,3 +370,10 @@ The [complete device block](cx/PACE_RESULTS.md) rejected 1:3.
 Use the qualified 1:5 mode on R8 continuation. It includes
 an automatic return to 1:7 for the rest of a warm job.
 Executable scope for the new pattern panel remains 1:7.
+
+A user-reported change to the host near 16:00 UTC separates the
+two CPU timing groups. The [first replication step](cx/PACE_RESULTS.md)
+passed after that change. Never attribute the difference solely
+to pacing or the browser. The [forecast test](cx/THERMAL_CHANGE.md)
+uses the original times through 18:51 UTC, with a complete
+off-window comparison through 19:00 UTC.

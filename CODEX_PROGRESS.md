@@ -820,3 +820,14 @@ component studies.
   on deep8 and hit 85 °C in a runnable interval. Do not proceed
   to 1:2 on this ladder. Verify `cx.native_repeat device`.
   All 40 focused checks passed.
+
+- 16 December 2026, following `79dbbb8acbf641bc82f846b786ff8b89d0691fa8`.
+  The first [elapsed-time native replication](cx/PACE_RESULTS.md)
+  reproduced both Fable B controls and reduced whole comparison
+  time 297.01 → 241.63 s. All four idle controls within 0.2 s
+  of the intended duration. Test only the next rung. The operator
+  [closed Firefox](cx/THERMAL_CHANGE.md) near 16:00 UTC. Retain
+  the earlier failure and all off-window events. Check that
+  prediction's next five opportunities before attributing any
+  change in overall throughput. Reproduce with the guarded
+  `cx.native_repeat report` and `cx.heat_change report` readers.

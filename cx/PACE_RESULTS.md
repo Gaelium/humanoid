@@ -98,3 +98,18 @@ Use `cx.native_repeat device` to read and recheck the eight
 complete local traces. Test the accepted 1:5 setting on long
 R8 continuations with `--qualified`. Publish the resulting
 effective rate separately from these loaded replay numbers.
+
+## Native replication, 1:7 → 1:5 after Firefox was closed
+
+**Pass this step.** The [four verified repeats](results/cxpace02_first.json)
+have idle intervals from 15.023 to 15.199 s. Timed work fell from
+257.39 to 203.28 s, 1.266× throughput. Complete supervised times
+fell from 297.01 to 241.63 s, 1.229×. Drawer speedup was 1.296×,
+cup 1.242×. Each gained 1 °C in package p95 relative to its idle
+median. All complete job peaks were ≤82 °C and worker peaks
+≤61 °C, with no throttle increments.
+
+The [operator's environmental change](THERMAL_CHANGE.md) and
+the idle control correction are both relevant. Compare ratios
+inside this repetition. The earlier series remains a failed gate
+and cannot establish the contribution of Firefox by itself.
