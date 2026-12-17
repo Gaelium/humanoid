@@ -1019,3 +1019,18 @@ component studies.
   `python -B -s -m cx.duty_stop`. Separate transient host heat
   from sustained load before testing a different recovery time.
   No change to Fable or to numerical controls. No full-motion credit.
+
+- 17 December UTC after `a23e0ec08e661d9e01a4b60193eb23352b809df1`.
+  A two-arm plate planning attempt needed 103,867 checks. Frozen
+  Fable computes exact box proximity on every check. [cxbox01](cx/BOX_STABLE.md)
+  independently cut the input using bounding spheres and both
+  sets of face normals. All 24 passes matched every original
+  ordered pair and gap. From 581.14 to 370.59 µs per call
+  (1.57×), vs 1.08× with spheres alone. Run `bash cx/box_long.sh`.
+  Primary duty changed by +0.17 points during 222.35 s, after
+  a 2.37 point loss on the initial short panel. The [first GPU
+  attempt](cx/BOX_WARM.md) stopped before timings. Test staged
+  compilation and end-to-end planner fidelity. The [isolated
+  sample rule](cx/GARMENT_ACTIVE.md) recovers the original
+  ceiling on one of three historical traces. No new task score
+  or change to the primary CPU worker.

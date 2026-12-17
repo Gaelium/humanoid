@@ -472,3 +472,14 @@ pickups and zero sustained Hold samples. The nominal combined
 R2 success is a different hand simulation on that same geometry.
 No Fable or physical counterpart. Keep the separate garment
 panel and all household denominators unchanged.
+
+## Screen timing on the original plate trajectory · 17 December UTC
+
+At [64 matched states](cx/results/cxbox01_control.json), the
+frozen Fable box stage took 581.14 µs of CPU per call and the
+Codex face prefilter plus original checks 370.59 µs, down
+36.2%. Both retained all 2,046 original near pairs with exact
+ordered distances. These are repeated computations on a
+single trajectory. There is no independent household denominator
+or corresponding original checkpoint stage. Do not enter this
+ratio as an end-to-end planning latency gain.

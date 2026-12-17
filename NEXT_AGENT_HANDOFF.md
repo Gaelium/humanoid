@@ -494,3 +494,10 @@ The [cxduty01 stop](cx/DUTY_STOP.md) precludes promotion.
 Do not advance to CPU-time-only pacing. Evaluate recovery within
 the already qualified range, always preserving the measured CPU
 budget and the immediate stop on CPU, GPU or memory events.
+
+The CPU [plate filter control](cx/results/cxbox01_control.json)
+passed but has no execution claim. Check [staged compilation](cx/BOX_WARM.md)
+before timing device dispatch. Use [isolated recovery](cx/GARMENT_ACTIVE.md)
+for new garment runs. The 1:1 maximum, five-minute admission and
+all stops remain mandatory. Keep the earlier receipts unchanged.
+No changes to donor code, native control or the held-out protocols.

@@ -59,8 +59,17 @@ def windows(folder):
         if last!=r["after"] or r["hot"]:
             changes.append([i,last,r["after"],r["hot"]])
         last = r["after"]
-    return dict(windows=len(items),opening_ratios=dict(counts),changes=changes,
+    info = dict(windows=len(items),opening_ratios=dict(counts),changes=changes,
                 window_hash=sha(json.dumps(items,sort_keys=True).encode()))
+    if (folder/"policy.json").exists():
+        from .garment_active import SOURCES
+        policy = load(folder/"policy.json")
+        require(policy["name"]=="isolated01" and set(policy["files"])==set(SOURCES) and
+                all("isolated" in r and "checking" in r for r in items))
+        info.update(policy=policy,isolated_windows=[r["minute"] for r in items if r["isolated"]])
+    else:
+        require(all("isolated" not in r for r in items))
+    return info
 
 
 def attempt(folder,cell,stage,headers):

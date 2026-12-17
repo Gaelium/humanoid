@@ -1,0 +1,81 @@
+{
+  "additional_task_rows": 0,
+  "begin_utc": "2026-12-17T00:32:40.095+00:00",
+  "device": {
+    "busy_intervals": 2,
+    "elapsed_s": 43.432,
+    "exit": -9,
+    "light": true,
+    "max_interval_ms": 97.82,
+    "min_free_MiB": 7321,
+    "observed_worker_samples": 769,
+    "paced": true,
+    "peak_W": 10.33,
+    "peak_activity_pct": 51,
+    "peak_cpu_C": 88.0,
+    "peak_gpu_C": 42,
+    "peak_worker_MiB": 158.0,
+    "rest_s": 38.821,
+    "samples": 816,
+    "service_intervals": 0
+  },
+  "elapsed_activity": {
+    "allocated_s": 40.76800012588501,
+    "mean_GPU_pct": 19.486079241361725,
+    "mean_W": 8.218572353059503,
+    "mean_bandwidth_pct": 5.658209518522167,
+    "unsuspended_s": 4.477000713348389
+  },
+  "eligible": false,
+  "end_utc": "2026-12-17T00:33:23.411+00:00",
+  "folder": "boxes-6a77aaa280a449e29a3dc7f3a1b293aa",
+  "guard_sha256": "a491d7151b5da23c995729694de147cfe2f722b85beb3096f2a7ef5c8f54f638",
+  "log_sha256": "fd4284f8106e6523f9ed60d892a2752877f3ba9916ee40ab9b6d03dbd0f17dd2",
+  "native": {
+    "change_pp": 0.9188290704030688,
+    "clock": "elapsed",
+    "max_offset_deviation_ms": 32.000064849853516,
+    "overlap": {
+      "peak_logged_C": 79.0,
+      "transitions": 157,
+      "unsuspended_pct": 11.162157174486374
+    },
+    "prior": {
+      "peak_logged_C": 72.0,
+      "transitions": 142,
+      "unsuspended_pct": 10.243328104083306
+    }
+  },
+  "observed_process_pct": null,
+  "peak_worker_C": 57.0,
+  "previous_state": "run",
+  "ratio": 1.0,
+  "source": {
+    "box_device.py": "c23dde2d86fc0aef48ebaf756ea18ae8e7d33a8f827508b32d2e0fc49e4c4c11",
+    "co_run.py": "f983978f0c5092f30c6862ed9066e3160ddd54b60f555cc09a772a296c1bbd2c",
+    "co_run.sh": "27767b8d905a131a9c71feb033df20adc1c4de49c8f66c8eddb1d1dac41805e1",
+    "cool.py": "19a94be3eac4952fb11b753dd5e73cc1cce6b64d6ff96d12183909d269c21a52",
+    "device.py": "b63c82dac00dae6b5fdda811667e2c0f109cefb66c9eb9b589163f53bc2b2350"
+  },
+  "stop": "package overlap cutoff",
+  "task": "boxes",
+  "terminal_sample": {
+    "bandwidth": "1",
+    "core_guard": "46.0",
+    "core_worker": "46.0",
+    "cpu": "88.0",
+    "foreign": "0",
+    "free": "7321",
+    "hold": "0",
+    "locked": "0",
+    "power": "10.29",
+    "s": "43.3183",
+    "state": "abort",
+    "temp": "42",
+    "throttle_guard": "0",
+    "throttle_worker": "0",
+    "utc": "2026-12-17T00:33:23.411+00:00",
+    "util": "7",
+    "worker": "158.0"
+  }
+}
