@@ -612,3 +612,18 @@ software with changed hardware. Pair x with m, y with f.
 Check all matched cases and event flags before considering
 one fixed hardware and software combination. No per-scene
 selection and no pooling single-view and monitored scores.
+
+## Restart checkpoint · 17 December 2026 at 03:56 UTC
+
+**Both simulations stopped.** Follow the [interruption record
+and restart sequence](cx/REBOOT.md) before any earlier launch
+directions. On the original machine start at `.local/cx01/RESTART.md`.
+The owner requested no further simulation until reboot. Establish
+fresh thermal evidence and sustained separate operation before
+concurrency. Never use the ended native lease for a new worker.
+The package reached 93 °C, with a hardware throttle increment
+and a second increment after the simulations ended. Preserve
+160/300 room observations and 22 blocks of long0. The unfinished
+sink request and Grip stage have no outcome. Current integrated
+evidence remains the one-camera mug triplet. Complete component
+controls, recovery and the crossed wrist comparison after release.

@@ -1,0 +1,129 @@
+{
+  "additional_task_rows": 0,
+  "after_stop": {
+    "cause_identified": false,
+    "first_utc": "2026-12-17T03:58:15.869+00:00",
+    "increment": 1,
+    "last_utc": "2026-12-17T03:58:52.050+00:00",
+    "peak_sampled_package_C": 81,
+    "physical_core": 20,
+    "prefix_sha256": "29119f4fd90ce214f760aced7c757d6640b7f2c23d477047ec8fbd7f97db7c50",
+    "samples": 145,
+    "simulator_active": false
+  },
+  "batch": "cxthermal21",
+  "long0": {
+    "attempts": [
+      {
+        "additional": 1882,
+        "elapsed_s": 309.692,
+        "end_utc": "2026-12-17T03:34:45.648+00:00",
+        "guard_sha256": "8547bb993787e0b6dd280aef9bcdf680d3f2bae8269b69c37e8273521c2f8444",
+        "id": "glong0grip-9848acb7b8074cc9bf50ed137d40cc95",
+        "mean_GPU_pct": 22.906591544461865,
+        "min_free_MiB": 7287,
+        "peak_GPU_C": 52,
+        "peak_package_C": 85.0,
+        "peak_worker_MiB": 192.0,
+        "restored": 0,
+        "saved": 1882,
+        "terminal_GPU_C": 47.0,
+        "terminal_guard_C": 50.0,
+        "terminal_worker_C": 49.0
+      },
+      {
+        "additional": 2200,
+        "elapsed_s": 320.771,
+        "end_utc": "2026-12-17T03:48:19.186+00:00",
+        "guard_sha256": "13d653bb103ec9b4286a82969f2d44bddf188b881a219b8e2c0a7f7718f97093",
+        "id": "glong0gripr-323a8c90e4b545fca1e7fb67d1d61af5",
+        "mean_GPU_pct": 24.210873613589776,
+        "min_free_MiB": 7313,
+        "peak_GPU_C": 53,
+        "peak_package_C": 85.0,
+        "peak_worker_MiB": 166.0,
+        "restored": 1882,
+        "saved": 4082,
+        "terminal_GPU_C": 47.0,
+        "terminal_guard_C": 49.0,
+        "terminal_worker_C": 50.0
+      },
+      {
+        "additional": 200,
+        "elapsed_s": 158.1,
+        "end_utc": "2026-12-17T03:56:36.242+00:00",
+        "guard_sha256": "1679c26230be004d629a53145d9e51ca4221056bd89026ef23cf1385942dba91",
+        "id": "glong0gripr-62b3f97bfc0b414c9c6bf2d7a3b68721",
+        "mean_GPU_pct": 20.67848442924967,
+        "min_free_MiB": 7287,
+        "peak_GPU_C": 50,
+        "peak_package_C": 93.0,
+        "peak_worker_MiB": 192.0,
+        "restored": 4082,
+        "saved": 4282,
+        "terminal_GPU_C": 45.0,
+        "terminal_guard_C": 48.0,
+        "terminal_worker_C": 48.0
+      }
+    ],
+    "blocks_sha256": "9d51dfe36b7e257362c59ee7c751ba5343316f42ecf90069f4370c308f7dfcb5",
+    "complete_at_stop": false,
+    "elapsed_s": 788.563,
+    "exchanges_per_guard_s": 5.430130503206466,
+    "exchanges_per_span_s": 2.6429325317713572,
+    "first_to_last_guard_s": 1620.17,
+    "prefix": {
+      "blocks": 22,
+      "cell": "long0",
+      "chain": "98a5eca7c1c1c30df0c69408f2918f3cd5c44ed7600c7af025d66592bd2e9123",
+      "exchanges": 4282,
+      "rewind": 41801,
+      "root": "37099ac2417d963901d1777e9f273d3399a1b9935c4e2585cc21cf51c7cdbcc1"
+    },
+    "time_weighted_GPU_pct": 22.990430284906424
+  },
+  "native": {
+    "elapsed_s": 29252.081,
+    "end_utc": "2026-12-17T03:56:36.676+00:00",
+    "first_high_utc": "2026-12-17T03:56:36.219+00:00",
+    "first_peak_utc": "2026-12-17T03:56:36.270+00:00",
+    "increment_per_sibling": 4,
+    "logical_cpus": [
+      10,
+      11
+    ],
+    "output_sha256": "9ce10a263bcf76ca88752cb4ea8816999793c14c5f4e60982092f1c9fec17f16",
+    "peak_C": 93.0,
+    "physical_core": 20,
+    "rest_before_high_utc": "2026-12-17T03:56:35.811+00:00",
+    "stop_reason": "hardware throttle counter increment",
+    "suspended_s": 25925.751,
+    "thermal_sha256": "9f63e1afa39b5dbce08324187224327199af19222d94d596a85374e320a3bf79",
+    "unsuspended_pct": 11.371259364419231
+  },
+  "rooms": {
+    "by_variant": {
+      "A": 32,
+      "B": 32,
+      "C": 32,
+      "D": 32,
+      "J": 32
+    },
+    "completed_sha256": "552ee27b33070f0286fba27b23dfadaf799a24d30f1d7f404425230dfcd8f120",
+    "interrupted": "J-5902727713605902-same",
+    "launch": "bba3550527a14eabb19a23f49a254c8c",
+    "manifest_sha256": "b919c744ff5bcf5f77b932d740fdb4ffb6c4c3f23f7d54aecffec41f74776ac8",
+    "pending_order_sha256": "8aecaea7e273021c794c309711443b3752a72481055cc3a6f0767c16abc48257",
+    "remaining_at_stop": 140,
+    "saved_at_stop": 160,
+    "scheduled": 300,
+    "source": {
+      "batch": "cxrooms02",
+      "fable": "9824e719022a6a34198d291a9e92998af14a4aaa",
+      "revision": "449c76e3e596a05482d7fe3ed81cc1be0ef03b21",
+      "source_sha256": "39b76dd49bcb83cb5c1c2d213acea03ab98c4afd80d26f9bdfe513c8a77901b2"
+    },
+    "started": "2026-12-17T03:56:23.955535+00:00",
+    "task": "sink"
+  }
+}

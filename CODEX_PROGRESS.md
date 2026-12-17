@@ -1205,3 +1205,17 @@ component studies.
   fixed, and that any hardware gain survives holding software
   fixed. Reproduce with `python -B -s -m cx.interactions report`.
   The hardware variants have no physical qualification.
+
+- 17 December UTC at `e60f7fd0a70f17e6e85a4ea81947d60ac0f216dd`.
+  [Both guards stopped](cx/REBOOT.md) at 03:56:36 on a 93 °C
+  package excursion and +4 hardware counts on one physical core.
+  One further increment occurred with both simulators off.
+  The native panel now has 160/300 completed observations, +110
+  in the interrupted invocation. The long-cuff control has 4,282
+  saved exchanges across three incomplete starts, 5.43 per
+  measured guard second and 22.99% mean whole-device utilization.
+  No new task score. Preserve the existing Fable and Codex
+  comparison and requalify the host after reboot before resuming
+  concurrent work. Reproduce the [stop record](cx/results/cxthermal21_stop.json)
+  with `python -I -B cx/restart_audit.py`. Check hardware counters
+  even if sparse temperature samples appear cool.
