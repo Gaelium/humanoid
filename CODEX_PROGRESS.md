@@ -1111,3 +1111,16 @@ component studies.
   `bash cx/pair_audit.sh b` then d after verification. No new
   task denominator or speed credit. Next check uninstrumented
   planning time and behavior on a refusal.
+
+- 17 December UTC from `dbcb18797a5df3f7c1f67fa75872562e8890a760`.
+  On a changed spoon in a changed room, A hit a canister while
+  B and D spent 90,137 and 92,126 checks before refusing. The
+  [utensil experiment](cx/UTENSIL.md) tests one independent
+  geometry-based priority ahead of Fable's existing headings
+  while retaining all original 3D checks. Compare both machines
+  to [the forward housing](cx/forward.py). Run
+  `bash cx/spoon_trial.sh 0 d` only after resource admission.
+  The [companion clock](cx/JOIN_PACE.md) can use a measured
+  secondary CPU speed on the separate integrated trials once
+  the registered timing series closes. No new task or speed
+  gain until measured. Keep unchanged launchers as controls.

@@ -559,3 +559,10 @@ speed from a doubled computation. The [goal audit](cx/results/cxgoal01.json)
 found a fixed conflict in all three selected failures. Try the
 [new stop](cx/GOAL_GATE.md) only on exact geometry. Continue
 to distinguish avoidance of an invalid command from completion.
+
+[Utensil release](cx/UTENSIL.md) tests two frozen failures and
+one known flatmixed success. The planar priority can never pass
+a trajectory by itself. The new [speed wrapper](cx/JOIN_PACE.md)
+is restricted to cxjoin01 and cxjoin02 after the independent
+cxtwin02 timing series. It needs the committed terminal receipt.
+Use the existing CPU launcher when no increase qualifies.
