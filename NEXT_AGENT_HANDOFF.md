@@ -534,3 +534,12 @@ Invoke `bash cx/join.sh 0 k` then s, i, u, m and f, one guarded job
 at a time, after outstanding garment and controller tests admit it.
 Read with `python -B -s -m cx.join_read`. Preserve both originals.
 This work does not allow a third concurrent simulation.
+
+[Recovery](cx/JOIN_RECOVERY.md) compares real checkpoint G9
+with original Fable watch and an added pre-motion observation.
+Use `bash cx/join_recovery.sh 0 k` and `python -B -s -m
+cx.join_watch_read` after the scheduled CPU and garment checks.
+The [device recovery projection](cx/RESTORE_DEVICE.md) is
+separate from the [secondary CPU step test](cx/TWIN_RATE.md).
+Neither can change the native worker's current settings. Only
+consider a live test after the relevant evidence gates pass.

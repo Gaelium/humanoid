@@ -1072,3 +1072,18 @@ component studies.
   directed mug geometry, V and both hardware variants on a
   common single camera. Test execution and safety independently
   of the earlier image gains.
+
+- 17 December UTC after `cde02d49d630f9faf67aa65f6ceed4570068f83f`.
+  The [recovery comparison](cx/JOIN_RECOVERY.md) isolates a new
+  pre-motion observation, original Fable watch, Codex search
+  acceleration and hardware choices. Keep the true G9 controller
+  and score each final pose against the destination at tick 700.
+  Verify the nominal control hashes independently. No action
+  result from this registration. The reduced wall schedule on
+  long1 recovered one step, then two isolated warnings invoked a
+  30-minute wait at 1:7. Through 4,000 fresh exchanges the rate
+  fell to 3.94/s. [Historical replay](cx/results/cxdual03_design.json)
+  gives +32.6% *projected allowance* in the first 22 minutes.
+  Run `python -B -s -m cx.device_restore forward` after minute 41.
+  Keep [CPU timing](cx/TWIN_RATE.md) independent of GPU waits.
+  Neither qualification can promote the active native worker.
