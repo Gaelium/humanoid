@@ -15,12 +15,34 @@ def iso(t):
     return datetime.fromtimestamp(t,timezone.utc).isoformat()
 
 
+def stopped_cpu(folder,origin):
+    """Only a reviewed nonzero process exit can close an absent CPU terminal."""
+    require(folder.parent==JOBS/"cxtwin01" and not (folder/"end.json").exists())
+    proof = read(JOBS/("incomplete-"+folder.name+".json"))
+    event = json.loads(proof)
+    require(event["job"]==folder.name and event["returned"]!=0 and event["description"])
+    files = event["files"]
+    require({"samples.csv","thermal.csv","start.json"}<=set(files)<=
+            {"samples.csv","thermal.csv","start.json","observation.json","result.json"})
+    require(all(sha(read(folder/p))==value for p,value in files.items()))
+    rows = read(folder/"samples.csv").splitlines()
+    last = float(rows[-1].split(b",")[0])
+    end = event["upper_utc"]
+    require(last>0 and origin+last<=end<=origin+last+120.,"Review unbounded CPU exposure")
+    return end,sha(proof),end-origin-last
+
+
 def interval(folder):
     start = json.loads(read(folder/"start.json"))
     origin = start["start"]
+    bounds = {}
     if (folder/"end.json").exists():
         end = json.loads(read(folder/"end.json"))["stop"]
         complete = True
+    elif folder.parent.name=="cxtwin01":
+        end,receipt,extra = stopped_cpu(folder,origin)
+        bounds = dict(upper_bound=True,exit_receipt=receipt,max_tail_s=extra)
+        complete = False
     else:
         csv = folder/"device.csv"
         require(csv.exists(),"CPU job unfinished or missing clock")
@@ -32,7 +54,7 @@ def interval(folder):
         complete = False
     require(0.<end-origin<=start["timeout"]+2.)
     return dict(id=folder.name,kind="gpu" if folder.parent.name=="cxdual01" else "cpu",
-                start=origin,end=end,complete=complete)
+                start=origin,end=end,complete=complete,**bounds)
 
 
 def attach(rows,companions):
@@ -83,7 +105,9 @@ def report(final):
     return dict(batch="cxrooms02",final=final,n=len(records),last=iso(end),
          provenance=sha(json.dumps(digest,sort_keys=True).encode()),
          companions=[dict(id=j["id"],kind=j["kind"],complete=j["complete"],
-                           begin=iso(j["start"]),stop=iso(j["end"])) for j in jobs],**observation)
+                           begin=iso(j["start"]),stop=iso(j["end"]),
+                           **{k:j[k] for k in ("upper_bound","exit_receipt","max_tail_s") if k in j})
+                     for j in jobs],**observation)
 
 
 if __name__=="__main__":

@@ -69,6 +69,19 @@ def checkpoint(case,folder,name):
     return outcome,plans,film_info
 
 
+def validate_observation(row):
+    """Fable uses error for both a pose-score mapping and a traceback string."""
+    if "error" in row:
+        score = row["error"]
+        if not isinstance(score,dict):
+            raise RuntimeError(str(score))
+        require(isinstance(score.get("meets"),bool) and row.get("estimate") is not None and
+                {"dx_mm","dy_mm","dz_mm","xy_mm","angle_deg","width_error_mm","size_error_mm"}<=score.keys(),
+                "Invalid pose-score data")
+    require("error" not in row.get("events",()) and "error" not in row.get("true_room",{}),
+            "Scoring or execution failed")
+
+
 def donor(case,code,ident,folder,name):
     from fable import execute,sight
     from cxsense.tape import record
@@ -94,10 +107,8 @@ def donor(case,code,ident,folder,name):
         logs = cx.enter_context(combine.plans(ident["machine"],fast=code in "imf"))
         films = cx.enter_context(record(execute,folder/"tapes",name))
         row, = sight.attempt((case,["S"],options,BATCH))
-    if "error" in row:
-        raise RuntimeError(row["error"])
+    validate_observation(row)
     require(len(logs)==int(row.get("estimate") is not None) and len(films)==row["executed"])
-    require("error" not in row.get("true_room",{}))
     if logs:
         require(logs[0]["calls"]==row["checks"] and logs[0]["candidates"]==row["candidates"])
     return row,logs,films[0] if films else None
@@ -108,6 +119,7 @@ def summarize(row,ident,plans,tape):
     from cxsense.transfer_checks import channel
     require(row["frame_assets_sha256"]==ident["assets"] and row["initial_sha256"]==ident["initial"]
             and row["room"]==ident["scene"] and bool(tape)==bool(row["executed"]))
+    validate_observation(row)
     credit = audit.score(row)
     require(credit==row.get("credited",credit))
     d = row.get("metrics",{})

@@ -27,6 +27,10 @@ def verified(folder):
     require(out==d["values"])
     if d["tape"]:
         replay.unpack(folder,dict(tape=d["tape"],duration=out["seconds"]))
+    if case==0 and code=="i":
+        first = json.loads(read(join.ROOT/"cx/results/cxjoin01_start.json"))
+        require(d["tape"] and all(d["tape"][k]==v for k,v in first["tape"].items()),
+                "Compare failed take before accepting a new score")
     return dict(**d,guard=guard)
 
 

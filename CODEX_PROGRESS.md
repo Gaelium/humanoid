@@ -1138,3 +1138,12 @@ component studies.
   Run `python -B -s -m cx.garment_read long1 grip` then the
   same with the recorded CPU audit ID. Compare face coverage
   during closure after long0. Keep the collision through carry.
+
+- 17 December UTC after `f0285aa29fab877ccd9bb40e02a04e30560512c7`.
+  K and S both refused table −90° on the same depth frame.
+  The [first integrated invocation](cx/JOIN.md) recorded a
+  tape but a Codex interpretation of a Fable pose score raised
+  an exception. No result. Distinguish measurements from errors,
+  preserve both controls, account for the failed exposure and
+  compare the 348-frame recording on a fresh `bash cx/join.sh
+  0 i`. No numerical or hardware change.

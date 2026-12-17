@@ -108,3 +108,21 @@ These early actions test the single-view path of the combined
 controller. Its monitored path requires its own matched
 disturbance comparison. Never count these as retries or
 claim a complete kitchen chore from a single mug.
+
+## Recorded observer failure · 17 December UTC
+
+The [first i invocation](results/cxjoin01_start.json) at table
+−90° wrote a 348-frame tape and exited nonzero before producing
+a result. Fable's `sight.score` stores a pose measurement in
+`error`, also used for tracebacks. The Codex observer wrongly
+treated that dictionary as an exception. Frozen Fable, the
+estimator, controller, score and case order are unchanged.
+Validate the measurement structure and still reject traceback
+strings, execution errors and failed true-room checks.
+
+Use a fresh invocation with the same physical inputs. Require the
+entire compressed recording to match the preserved first take
+before accepting a repeat. No credit or timing from the failed
+start. Include its conservative exposure bound in the primary
+timing analysis. Keep both previously verified range refusals.
+Do not count this as an extra trial or as an autonomous retry.

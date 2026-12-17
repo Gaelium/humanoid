@@ -55,3 +55,15 @@ class Joined(unittest.TestCase):
         self.assertEqual(combine.robot(xml),combine.robot(xml.replace("counter","shelf")))
         with self.assertRaises(RuntimeError):
             combine.robot(xml.replace("depth_unit","depth_unit_l"))
+
+
+class ErrorField(unittest.TestCase):
+    def test_pose_is_data_even_when_imprecise(self):
+        pose = dict(dx_mm=1.,dy_mm=0.,dz_mm=10.,xy_mm=1.,angle_deg=5.,
+                    width_error_mm=0.,size_error_mm=[1.,2.,3.],meets=False)
+        join.validate_observation(dict(estimate={"item":"mug"},error=pose))
+        join.validate_observation(dict(events=["range_no_object"]))
+        for row in (dict(error="exception"),dict(events=["error"]),
+                    dict(error=pose),dict(estimate={},error={}),dict(true_room=dict(error="bad"))):
+            with self.assertRaises(RuntimeError):
+                join.validate_observation(row)

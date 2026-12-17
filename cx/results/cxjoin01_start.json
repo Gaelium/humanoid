@@ -1,0 +1,24 @@
+{
+  "additional_task_rows": 0,
+  "batch": "cxjoin01",
+  "missing_terminal": {
+    "description": "Initial mug transfer failed after simulation. No end record. Exit 1.",
+    "files": {
+      "samples.csv": "4bf8b342d54b19bbb79349fc7502d601fa97ff9eb998ff61244b91e213f9a0a9",
+      "start.json": "0f9ef56d2fddfa2eaca268013352ac786785142775ed7723f97f22210ab9b0f4",
+      "thermal.csv": "2b8128e98821b1195af64f7c77c5056bdbf39672a3b491a4d8c69eda35ad000a"
+    },
+    "job": "join0i-de8eec6828204f03b88cf4ca3a8858a1",
+    "returned": 1,
+    "upper_utc": 1797476342.98982
+  },
+  "reason": "Pose score interpreted as exception by the Codex observer",
+  "receipt_sha256": "32ea428b66e9dc93aaec580d245d77cfe2ee91d94cb12c43d77a014be92b1b6e",
+  "revision": "e6ecd75573ed6778347964093c65dd5e9c86aa8b",
+  "status": "invalid after simulation",
+  "tape": {
+    "fps": 20,
+    "frames": 348,
+    "sha256": "54571e589546eb33639630e12d3f9bdfac4ba8cc2f70f7bb57883569120f55d2"
+  }
+}

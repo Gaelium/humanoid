@@ -30,3 +30,12 @@ for the final paired decision. The original numerical and
 CPU receipt formats are preserved. Each device receipt also
 identifies the companion schedule, changes, measured power,
 activity and primary-worker comparison.
+
+An incomplete CPU job can lack a terminal file. After confirming
+a nonzero exit, record a separate observation of UTC time and
+hashes of the local source and guard logs. Use this time as an
+upper bound only and report the maximum extra exposure beyond
+the last monotonic sample. Require disjoint intervals and retain
+the absence of a success receipt. Reject live or unreviewed
+jobs, time reversals and excessively loose bounds. This affects
+only timing attribution. An interrupted sample has no task credit.
