@@ -584,3 +584,10 @@ as another request. Re-run the reader on the whole local ledger
 and compare u with i, m with i, f with m. No hardware inference
 or generalization yet. [Film instructions](cx/MUG_FILM.md) use
 only the verified tape and a single GPU lease.
+
+[First paired CPU series](cx/results/cxtwin02.json) closed
+incomplete. Keep the [stopped fourth job](cx/results/cxtwin02_stop.json)
+in the native exposure accounting. No cxtwin03 promotion. The
+[whole-invocation check](cx/DEVICE_COOL.md) uses exactly the
+first long0 Grip invocation, with any stop counted. It does not
+replace the closed cxdual03 data or change live temperatures.

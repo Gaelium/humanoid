@@ -1,0 +1,62 @@
+{
+  "changed_physical_rate": false,
+  "live_test_candidate": false,
+  "log_prefix_sha256": "72cfc7008ac1c5882091f43c2f299ff7806bdf98fd8fb936400a7f24cce9d538",
+  "registration": {
+    "batch": "cxpace04",
+    "design_sha256": "440de4dba582e9bdc3cc2ada13be93ca3e5f943fa6a0d29041227951a83d5474",
+    "files": {
+      "cx/ADAPTIVE.md": "742d62f4c970cb562151258b241efb12ec8360ad38fcf7375c704b1adc011522",
+      "cx/adaptive.py": "187bc89a9d1d585542978fcc2348784d9793108443ee704561c82d80c2215fff",
+      "cx/adaptive_replay.py": "3805c3b7b86900180bda23887c75a13635f89f71fa27befc649fd63bdadf2d2a",
+      "tests/test_cx_adaptive.py": "8b511ce7f989d431450159dfb8c0b86cda7f7c5aeda509917be22a8aaf2a738a"
+    },
+    "launch_sha256": "9410ccab24cf47f2538eaf2295f5fe1c46fb9cdb8f2356f7200e96b9c22c1785",
+    "prior": "f54c813d23c2d44a6aa55de77871f8926800d19740dd653f835a96033151b443",
+    "recorded": 182,
+    "start": 211,
+    "stop": 450,
+    "utc": "2026-12-16T22:52:08.571532+00:00"
+  },
+  "registration_sha256": "4a86e1487f2b732233a3f13e2949cd0b71f24bc42a698bb969803ea7104c1d9a",
+  "stats": {
+    "censored": [],
+    "changes": [],
+    "cool": 206,
+    "entry_rates": {
+      "7": 240
+    },
+    "falls": [],
+    "first": 211,
+    "high_minutes": [
+      221,
+      230,
+      231,
+      295,
+      298,
+      307,
+      325,
+      326,
+      327,
+      328,
+      338,
+      340,
+      434,
+      436
+    ],
+    "high_within_5": [],
+    "last": 450,
+    "longest_at_2_without_high": 0,
+    "max_p95_C": 66.0,
+    "minutes": 240,
+    "opportunities": 0,
+    "peak_C": 88.0,
+    "permanent_veto": true,
+    "recorded_rates": {
+      "7": 240
+    },
+    "rises": [],
+    "worker_peak_C": 68.0
+  },
+  "temperature_replay_only": true
+}

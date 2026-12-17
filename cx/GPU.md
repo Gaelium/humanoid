@@ -1086,3 +1086,36 @@ Both guards observe the same host and exposure differs. Do not
 pool their denominators or change settings. Preserve real stops
 and concentrate on complete actions and throughput per guard
 interval.
+
+### A four-hour recovery replay and a stopped reference · 17 December UTC
+
+At 450 full native minutes, the [forward replay](results/cxpace04_forward.json)
+contains the original 240 reserved minutes. 206 were cool.
+Fourteen contained high readings. A prior 91 °C veto precluded
+every upward step. The peak within the interval was 88 °C and
+the worker peak 68 °C. Leave this live run alone. There is no
+evidence from that replay about heating at a different pace.
+
+The [first companion timing series](results/cxtwin02.json)
+compared delayed actions with the original camera-free dynamic
+controller. All three completed records matched their control
+and 20 Hz tape hashes. The 1:7 cup control [stopped](results/cxtwin02_stop.json)
+after 68.016 s on the fourth invocation. CPU package 86 °C,
+secondary CPU and supervisor core 60 °C each, during suspension.
+The placement remains unobserved. Count the stopped invocation
+in system exposure and do not advance cxtwin02. Keep the
+unmodified 1:7 launchers as controls.
+
+| Case | Rest per work interval | Action wall s | Process s | Package peak °C | Completed |
+|---|---:|---:|---:|---:|---|
+| Drawer | 7 | 127.23 | 13.07 | 81 | Yes |
+| Drawer | 5 | 102.94 | 12.95 | 82 | Yes |
+| Cup | 5 | 110.06 | 14.71 | 76 | Yes |
+| Cup | 7 | — | — | 86 | No |
+
+The drawer gained 23.6% throughput. An isolated improvement
+cannot fill in the missing paired control. The five-window
+hold, hardware counters and original thresholds remain in
+force. Use `python -B -s -m cx.twin_rate report` and
+`python -B -s -m cx.adaptive_replay forward` on the retained
+logs. No new household credit.

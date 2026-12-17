@@ -27,3 +27,10 @@ report previewmug-ID` at `cx/results/cxfilm05_previewmug.json`.
 Repeat using render, then decode. The independent decoder reads
 the entire MP4 and confirms its hash, duration, dimensions and
 frame count. Keep previews, tapes and the movie local.
+
+In the first preview the camera post was cropped at the top and
+the final score appeared for only one frame. Widen the left
+view, use a 4096-pixel shadow map with four offscreen samples
+and keep final error visible throughout. Only the visualization
+settings change. Keep the original camera geometry in the model
+and the first preview records locally.

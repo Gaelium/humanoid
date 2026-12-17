@@ -40,10 +40,7 @@ def frame(dataset,left,right,j):
     label(pen,(816,733),"Original checkpoint and frozen Fable",20,SUB)
     label(pen,(1572,733),"No object detected",20,GOLD,True,"ra")
     label(pen,(816,769),"Codex perception with Fable planning",20,INK)
-    if j==N-1:
-        status = "Placed · 0.93 mm error"
-    else:
-        status = "Executing"
+    status = "Final error  0.93 mm"
     label(pen,(1572,769),status,20,GREEN,True,"ra")
     label(pen,(816,806),"Same right camera, robot, layout, initial pose and sensor noise",18,SUB)
     pen.line((28,848,1572,848),fill="#354958")
@@ -65,7 +62,9 @@ def draw(folder,src,r,preview):
         f.flush()
         m = mj.MjModel.from_binary_path(f.name)
     v = mj.MjData(m)
-    views = (camera((.42,0.,.715),2.11,65,-17),camera((.723,.045,.795),.605,44,-26))
+    m.vis.quality.shadowsize = 4096
+    m.vis.quality.offsamples = 4
+    views = (camera((.42,0.,.76),2.42,65,-17),camera((.723,.045,.795),.605,44,-26))
     indices = [0,147,202,N-1] if preview else list(range(N))
     error = 0.
     with ExitStack() as stack:

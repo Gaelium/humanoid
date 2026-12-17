@@ -1,0 +1,234 @@
+{
+  "additional_task_rows": 0,
+  "advance": false,
+  "batch": "cxtwin02",
+  "interrupted": "rate3-a33c623eca144239ad7d661a6dd0c13d",
+  "rows": [
+    {
+      "additional_task_rows": 0,
+      "batch": "cxtwin02",
+      "case": "drawer",
+      "cpu_s": 13.066727862,
+      "elapsed_s": 132.2392475605011,
+      "eligible": true,
+      "guard": {
+        "begin_utc": "2026-12-17T03:11:44.856275+00:00",
+        "elapsed_s": 132.2392475605011,
+        "files": {
+          "TWIN.md": "e3d39c8b921cc869154fa9b6457d33e07383a2c550c576d704ec4eb7601a5f9c",
+          "co_run.py": "f983978f0c5092f30c6862ed9066e3160ddd54b60f555cc09a772a296c1bbd2c",
+          "cool.py": "19a94be3eac4952fb11b753dd5e73cc1cce6b64d6ff96d12183909d269c21a52",
+          "pace_work.py": "23d678ce4c009477b081fa4c70259c6311d7aea4504ca9f0050974b43d17e2e4",
+          "twin.py": "827e8633555c84cf5962ca40599a10ccb221ae15adfcffb6b3e3196c46a56a42",
+          "twin.sh": "79db87faf72a7aaec494474e18b733977bf4424deade941f5f48f3de7890aea8",
+          "twin_rate.py": "bd22a96f3a057dcb2b465d62607fa5537498d78e60a389ef6b76de43766eada0"
+        },
+        "first": 442,
+        "folder": "rate0-27499d3bf4ad42859a92ba5ee9819238",
+        "hashes": {
+          "result.json": "cd23381da53a7b6536f77ee28e3b13fe4fb7f5871413637ab1c870cb19feffde",
+          "samples.csv": "248961c2fd3f24013788dceaaea5098f2168005c8fb63d1294c78f0c9da1ad33",
+          "thermal.csv": "c83a34095e17f7867fbfabee1a12e5ab58c79d3b2d5fe8d3cd179c79e38f3b8a"
+        },
+        "max_gap_ms": 60.75699999999529,
+        "name": "rate0",
+        "native": {
+          "change_pp": -0.6284064794138526,
+          "clock": "elapsed",
+          "max_offset_deviation_ms": 43.99991035461426,
+          "overlap": {
+            "peak_logged_C": 79.0,
+            "transitions": 450,
+            "unsuspended_pct": 10.31841926789373
+          },
+          "prior": {
+            "peak_logged_C": 79.0,
+            "transitions": 473,
+            "unsuspended_pct": 10.946825747307583
+          }
+        },
+        "p95_C": 59.0,
+        "peak_guard_C": 60.0,
+        "peak_package_C": 81.0,
+        "peak_worker_C": 60.0,
+        "samples": 2572,
+        "unsuspended_pct": 10.319298734482516
+      },
+      "name": "rate0",
+      "ratio": 7,
+      "sources": {
+        "TWIN_RATE.md": "7b1b0c5130349678d6c086fe62a810a60e5281bcf71f4b5a69bdbd074586a088",
+        "co_run.py": "f983978f0c5092f30c6862ed9066e3160ddd54b60f555cc09a772a296c1bbd2c",
+        "cool.py": "19a94be3eac4952fb11b753dd5e73cc1cce6b64d6ff96d12183909d269c21a52",
+        "core_watch.py": "0e403a98d47ab41461bd229f6ff59af4c9a440b459577a28dd4b16820b6e985e",
+        "pace_work.py": "23d678ce4c009477b081fa4c70259c6311d7aea4504ca9f0050974b43d17e2e4",
+        "quiet.py": "98218884a49e71ce7d65d5d64e37872d5035a57af2db3112496821b692b27d23",
+        "twin.py": "827e8633555c84cf5962ca40599a10ccb221ae15adfcffb6b3e3196c46a56a42",
+        "twin_rate.py": "bd22a96f3a057dcb2b465d62607fa5537498d78e60a389ef6b76de43766eada0",
+        "twin_rate.sh": "f6d532ec44f90da26ef2fd3ccce5d379320bab3d2287605cb6aa229012b3a68c",
+        "twin_read.py": "73bb2b5712840041199fbc1c797a6c982544a7c76db39a5948efccd131a8f525"
+      },
+      "values": {
+        "control_sha256": "6bac0f7f6a16e39ea2d52752216df11e5132c593186b682e04419380308cd5af",
+        "credit": 1,
+        "duration": 18.03,
+        "frames": 361,
+        "plan_s": 5.0,
+        "result_sha256": "839c50dd9babb85a0934b5e543c84dd96568e758e6cba04bf6edf9a2abf78098",
+        "tape_sha256": "b0793b435507df2af6e01a58eec2f9dd0f5ce20656b14a5d286e8f9a167e798e"
+      },
+      "wall_s": 127.22723250795389
+    },
+    {
+      "additional_task_rows": 0,
+      "batch": "cxtwin02",
+      "case": "drawer",
+      "cpu_s": 12.95374551,
+      "elapsed_s": 106.75135779380798,
+      "eligible": true,
+      "guard": {
+        "begin_utc": "2026-12-17T03:14:15.122014+00:00",
+        "elapsed_s": 106.75135779380798,
+        "files": {
+          "TWIN.md": "e3d39c8b921cc869154fa9b6457d33e07383a2c550c576d704ec4eb7601a5f9c",
+          "co_run.py": "f983978f0c5092f30c6862ed9066e3160ddd54b60f555cc09a772a296c1bbd2c",
+          "cool.py": "19a94be3eac4952fb11b753dd5e73cc1cce6b64d6ff96d12183909d269c21a52",
+          "pace_work.py": "23d678ce4c009477b081fa4c70259c6311d7aea4504ca9f0050974b43d17e2e4",
+          "twin.py": "827e8633555c84cf5962ca40599a10ccb221ae15adfcffb6b3e3196c46a56a42",
+          "twin.sh": "79db87faf72a7aaec494474e18b733977bf4424deade941f5f48f3de7890aea8",
+          "twin_rate.py": "bd22a96f3a057dcb2b465d62607fa5537498d78e60a389ef6b76de43766eada0"
+        },
+        "first": 444,
+        "folder": "rate1-287be53c5fef4ade8a0b55acabdf9ad8",
+        "hashes": {
+          "result.json": "41507d223fe906e9c43cf71249f747efb2d506882458ec06a295bf59f7b0ff76",
+          "samples.csv": "e44ceda83ae5cf3f5db2a130905d3d9dd46da4081e716452403f92d0ffbe18bc",
+          "thermal.csv": "a60bd56a4114a8ab94dcfb6a65ae62306243cb2b6bd355f6f79c96a5d989b5a7"
+        },
+        "max_gap_ms": 59.22800000000095,
+        "name": "rate1",
+        "native": {
+          "change_pp": 0.18735124698556938,
+          "clock": "elapsed",
+          "max_offset_deviation_ms": 32.000064849853516,
+          "overlap": {
+            "peak_logged_C": 80.0,
+            "transitions": 357,
+            "unsuspended_pct": 10.123524630829143
+          },
+          "prior": {
+            "peak_logged_C": 78.0,
+            "transitions": 351,
+            "unsuspended_pct": 9.936173383843574
+          }
+        },
+        "p95_C": 60.0,
+        "peak_guard_C": 58.0,
+        "peak_package_C": 82.0,
+        "peak_worker_C": 58.0,
+        "samples": 2078,
+        "unsuspended_pct": 12.718340338325401
+      },
+      "name": "rate1",
+      "ratio": 5,
+      "sources": {
+        "TWIN_RATE.md": "7b1b0c5130349678d6c086fe62a810a60e5281bcf71f4b5a69bdbd074586a088",
+        "co_run.py": "f983978f0c5092f30c6862ed9066e3160ddd54b60f555cc09a772a296c1bbd2c",
+        "cool.py": "19a94be3eac4952fb11b753dd5e73cc1cce6b64d6ff96d12183909d269c21a52",
+        "core_watch.py": "0e403a98d47ab41461bd229f6ff59af4c9a440b459577a28dd4b16820b6e985e",
+        "pace_work.py": "23d678ce4c009477b081fa4c70259c6311d7aea4504ca9f0050974b43d17e2e4",
+        "quiet.py": "98218884a49e71ce7d65d5d64e37872d5035a57af2db3112496821b692b27d23",
+        "twin.py": "827e8633555c84cf5962ca40599a10ccb221ae15adfcffb6b3e3196c46a56a42",
+        "twin_rate.py": "bd22a96f3a057dcb2b465d62607fa5537498d78e60a389ef6b76de43766eada0",
+        "twin_rate.sh": "f6d532ec44f90da26ef2fd3ccce5d379320bab3d2287605cb6aa229012b3a68c",
+        "twin_read.py": "73bb2b5712840041199fbc1c797a6c982544a7c76db39a5948efccd131a8f525"
+      },
+      "values": {
+        "control_sha256": "6bac0f7f6a16e39ea2d52752216df11e5132c593186b682e04419380308cd5af",
+        "credit": 1,
+        "duration": 18.03,
+        "frames": 361,
+        "plan_s": 1.564,
+        "result_sha256": "839c50dd9babb85a0934b5e543c84dd96568e758e6cba04bf6edf9a2abf78098",
+        "tape_sha256": "b0793b435507df2af6e01a58eec2f9dd0f5ce20656b14a5d286e8f9a167e798e"
+      },
+      "wall_s": 102.94449776201509
+    },
+    {
+      "additional_task_rows": 0,
+      "batch": "cxtwin02",
+      "case": "cup",
+      "cpu_s": 14.708963306000001,
+      "elapsed_s": 113.85641527175903,
+      "eligible": true,
+      "guard": {
+        "begin_utc": "2026-12-17T03:16:19.706176+00:00",
+        "elapsed_s": 113.85641527175903,
+        "files": {
+          "TWIN.md": "e3d39c8b921cc869154fa9b6457d33e07383a2c550c576d704ec4eb7601a5f9c",
+          "co_run.py": "f983978f0c5092f30c6862ed9066e3160ddd54b60f555cc09a772a296c1bbd2c",
+          "cool.py": "19a94be3eac4952fb11b753dd5e73cc1cce6b64d6ff96d12183909d269c21a52",
+          "pace_work.py": "23d678ce4c009477b081fa4c70259c6311d7aea4504ca9f0050974b43d17e2e4",
+          "twin.py": "827e8633555c84cf5962ca40599a10ccb221ae15adfcffb6b3e3196c46a56a42",
+          "twin.sh": "79db87faf72a7aaec494474e18b733977bf4424deade941f5f48f3de7890aea8",
+          "twin_rate.py": "bd22a96f3a057dcb2b465d62607fa5537498d78e60a389ef6b76de43766eada0"
+        },
+        "first": 446,
+        "folder": "rate2-71ec4f387bd44d8d84c84840a891f301",
+        "hashes": {
+          "result.json": "716b74b1ed498930ccc6d4fd8a93f86d8d756eff587e9738426aff18dffbc98d",
+          "samples.csv": "135f86e57a205febae8c5521ddfe52d647ab68c30f0325b4f409c3d1029ca85f",
+          "thermal.csv": "655ad7e504788c53d4f35a1b8d9aa394aecf62c41de4ae5d993c602dc2419364"
+        },
+        "max_gap_ms": 59.0090000000032,
+        "name": "rate2",
+        "native": {
+          "change_pp": 0.8065882592808862,
+          "clock": "elapsed",
+          "max_offset_deviation_ms": 32.000064849853516,
+          "overlap": {
+            "peak_logged_C": 79.0,
+            "transitions": 400,
+            "unsuspended_pct": 10.62354844529717
+          },
+          "prior": {
+            "peak_logged_C": 79.0,
+            "transitions": 367,
+            "unsuspended_pct": 9.816960186016283
+          }
+        },
+        "p95_C": 60.0,
+        "peak_guard_C": 61.0,
+        "peak_package_C": 76.0,
+        "peak_worker_C": 61.0,
+        "samples": 2216,
+        "unsuspended_pct": 13.446900610261356
+      },
+      "name": "rate2",
+      "ratio": 5,
+      "sources": {
+        "TWIN_RATE.md": "7b1b0c5130349678d6c086fe62a810a60e5281bcf71f4b5a69bdbd074586a088",
+        "co_run.py": "f983978f0c5092f30c6862ed9066e3160ddd54b60f555cc09a772a296c1bbd2c",
+        "cool.py": "19a94be3eac4952fb11b753dd5e73cc1cce6b64d6ff96d12183909d269c21a52",
+        "core_watch.py": "0e403a98d47ab41461bd229f6ff59af4c9a440b459577a28dd4b16820b6e985e",
+        "pace_work.py": "23d678ce4c009477b081fa4c70259c6311d7aea4504ca9f0050974b43d17e2e4",
+        "quiet.py": "98218884a49e71ce7d65d5d64e37872d5035a57af2db3112496821b692b27d23",
+        "twin.py": "827e8633555c84cf5962ca40599a10ccb221ae15adfcffb6b3e3196c46a56a42",
+        "twin_rate.py": "bd22a96f3a057dcb2b465d62607fa5537498d78e60a389ef6b76de43766eada0",
+        "twin_rate.sh": "f6d532ec44f90da26ef2fd3ccce5d379320bab3d2287605cb6aa229012b3a68c",
+        "twin_read.py": "73bb2b5712840041199fbc1c797a6c982544a7c76db39a5948efccd131a8f525"
+      },
+      "values": {
+        "control_sha256": "1e5fc88d7ebceffa17f1ce1e71c391a4088c7738380dd8f2000943a7f392702a",
+        "credit": 1,
+        "duration": 16.7,
+        "frames": 334,
+        "plan_s": 2.429,
+        "result_sha256": "6c32f85a68d93d541c68aa9da1d8e4e3b1f0d370f1e3ef49f30447166fb7e9d3",
+        "tape_sha256": "ca38d9268ac1a93d5c014a8d7e34f8f2b4e620422bc5e3ffb4731d90c236d307"
+      },
+      "wall_s": 110.05945721198805
+    }
+  ],
+  "tiers": []
+}

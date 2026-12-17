@@ -1159,3 +1159,14 @@ component studies.
   attribution. The [20-minute trace](cx/results/cxthermal20.json)
   links one 83 °C warning to mixed desktop and simulation activity.
   No thermal changes. Check `python -B -s -m cx.heat_sock`.
+
+- 17 December UTC after `05b4bcc37050c39b238195b9be85cdc4e0def5d1`.
+  In the [four-hour replay](cx/results/cxpace04_forward.json)
+  206/240 minutes were cool, yet the historical 91 °C veto
+  blocked promotion. In the [separate timing series](cx/results/cxtwin02.json)
+  the drawer ran 23.6% faster at 1:5, identical control and tape.
+  A 1:7 cup control stopped at 86 °C before comparison. Preserve
+  the missing result. Run `python -B -s -m cx.twin_rate report`.
+  [Whole-invocation replay](cx/DEVICE_COOL.md) uses the next
+  unchanged long0 control for a different cooling strategy.
+  No controller, production clock or hardware threshold changed.

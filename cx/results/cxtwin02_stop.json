@@ -1,0 +1,35 @@
+{
+  "additional_task_rows": 0,
+  "batch": "cxtwin02",
+  "interval": {
+    "complete": false,
+    "end": 1797477586.3498394,
+    "exit_receipt": "cd8f9570d0efb976bdc459840da58b9e979ccdb358d0be84dc9d32f378b7935a",
+    "id": "rate3-a33c623eca144239ad7d661a6dd0c13d",
+    "kind": "cpu",
+    "max_tail_s": 7.77839433343506,
+    "start": 1797477510.555071,
+    "upper_bound": true
+  },
+  "last": [
+    68.016374,
+    86.0,
+    60.0,
+    60.0,
+    1.0
+  ],
+  "ratio": 7,
+  "samples": 1323,
+  "stamp": {
+    "description": "Companion CPU guard stopped rate3 during 1/7 cup reference. Exit 1.",
+    "files": {
+      "samples.csv": "755e9d1e362ce3a0f946c931d8c1cc5e5add70d7a9ab0c67401145f1856ea77f",
+      "start.json": "11aabc42d3836624c8a05ad40b4e1feb8eb181e7265453e31abd918490c9fc9e",
+      "thermal.csv": "333c46a01b45cfba0aa5c499051179ce89e957680ee5764f018ace2600aa3a6e"
+    },
+    "job": "rate3-a33c623eca144239ad7d661a6dd0c13d",
+    "returned": 1,
+    "upper_utc": 1797477586.3498394
+  },
+  "work": "cup"
+}
