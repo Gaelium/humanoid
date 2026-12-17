@@ -1182,3 +1182,15 @@ component studies.
   failed placement with the same continuous framing. Use
   `python -B -s -m cx.mug_film report decodemug-e2fd8930269749959397c1d46292fa0a`
   in the original checkout.
+
+- 17 December UTC after `60089d8bdab54cd652f1b6a3e08751d3b840037b`.
+  At 03:34:45 UTC the original long0 control stopped at 85 °C
+  during a scheduled rest. Five complete observed minutes offered
+  1.00× projected allowance under [cxdual04](cx/results/cxdual04.json).
+  No promotion. The whole attempt averaged 22.91% GPU.
+  All 1,882 durable exchanges were checked for restart. Reproduce
+  with `python -B -s -m cx.device_cool`. Review abrupt host
+  excursions separately from the loaded performance. The
+  [next timing experiment](cx/STRIDE.md) targets total integrated
+  action cost on the successful Fable and Codex mug pipeline.
+  The earlier incomplete cup trial stays closed.

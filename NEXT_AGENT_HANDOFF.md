@@ -598,3 +598,9 @@ The local [mug film](cx/MUG_FILM.md) is in
 [render digest](cx/results/cxfilm05_rendermug.json) travel
 with the branch. Its 348 frames replay the one table trial.
 Both views show the same execution. There is no second inference camera.
+
+The first long0 interruption closes [cxdual04](cx/results/cxdual04.json).
+Keep the original `garment_live` schedule for this panel.
+[cxtwin04](cx/STRIDE.md) replays the same complete mug action
+in opposite timing orders. It earns no extra task credit and
+cannot change cxrooms02 or revive cxtwin03.

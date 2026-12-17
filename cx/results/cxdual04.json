@@ -1,0 +1,170 @@
+{
+  "actions": [
+    {
+      "after": 2.0,
+      "alarm": false,
+      "cap": 2.0,
+      "isolated": false,
+      "minute": 1,
+      "observed": 2.0,
+      "samples": 0,
+      "start": 2.0,
+      "streak": 1
+    },
+    {
+      "after": 2.0,
+      "alarm": false,
+      "cap": 2.0,
+      "isolated": false,
+      "minute": 2,
+      "observed": 2.0,
+      "samples": 0,
+      "start": 2.0,
+      "streak": 2
+    },
+    {
+      "after": 2.0,
+      "alarm": false,
+      "cap": 2.0,
+      "isolated": false,
+      "minute": 3,
+      "observed": 2.0,
+      "samples": 0,
+      "start": 2.0,
+      "streak": 0
+    },
+    {
+      "after": 2.0,
+      "alarm": false,
+      "cap": 2.0,
+      "isolated": false,
+      "minute": 4,
+      "observed": 2.0,
+      "samples": 0,
+      "start": 2.0,
+      "streak": 1
+    },
+    {
+      "after": 2.0,
+      "alarm": false,
+      "cap": 2.0,
+      "isolated": false,
+      "minute": 5,
+      "observed": 2.0,
+      "samples": 0,
+      "start": 2.0,
+      "streak": 2
+    }
+  ],
+  "additional_task_rows": 0,
+  "allowance_ratio": 1.0,
+  "batch": "cxdual04",
+  "control": {
+    "cell": "long0",
+    "device": {
+      "busy_intervals": 23,
+      "elapsed_s": 309.692,
+      "exit": -9,
+      "light": true,
+      "max_interval_ms": 81.38,
+      "min_free_MiB": 7287,
+      "observed_worker_samples": 5729,
+      "paced": true,
+      "peak_W": 33.02,
+      "peak_activity_pct": 60,
+      "peak_cpu_C": 85.0,
+      "peak_gpu_C": 52,
+      "peak_worker_MiB": 192.0,
+      "rest_s": 255.455,
+      "samples": 5847,
+      "service_intervals": 0
+    },
+    "guard_sha256": "8547bb993787e0b6dd280aef9bcdf680d3f2bae8269b69c37e8273521c2f8444",
+    "restored": 0,
+    "run": "e298ba82e9284c0684732a9fe40ec05b",
+    "schedule": {
+      "allocated_s": 303.1689999103546,
+      "begin_utc": "2026-12-17T03:29:36.072+00:00",
+      "changes": [],
+      "end_utc": "2026-12-17T03:34:45.648+00:00",
+      "files": {
+        "co_run.py": "f983978f0c5092f30c6862ed9066e3160ddd54b60f555cc09a772a296c1bbd2c",
+        "co_run.sh": "27767b8d905a131a9c71feb033df20adc1c4de49c8f66c8eddb1d1dac41805e1",
+        "cool.py": "19a94be3eac4952fb11b753dd5e73cc1cce6b64d6ff96d12183909d269c21a52",
+        "device.py": "b63c82dac00dae6b5fdda811667e2c0f109cefb66c9eb9b589163f53bc2b2350",
+        "garment_load.py": "598a697eb015eaef9fd6f6b82313ad8a6fab3f5ffa849ab3935649eea68f159e"
+      },
+      "first": 459,
+      "folder": "glong0grip-9848acb7b8074cc9bf50ed137d40cc95",
+      "loaded": {
+        "allocated_s": 42.178038120269775,
+        "cpu_pct": 3.468403043850832,
+        "exchanges_s": 11.427748218767011,
+        "markers": 1,
+        "mean_GPU_pct": 27.186563217433488,
+        "mean_W": 20.63896211152458,
+        "mean_bandwidth_pct": 1.3302388840306694,
+        "timed": 482,
+        "unsuspended_s": 9.83403754234314,
+        "wall_s": 42.178038120269775
+      },
+      "log_sha256": "d04135dc2592bdac094f2a8cb97d37185067a023d23bbb4f4370ee266685f172",
+      "mean_GPU_pct": 22.906591544461865,
+      "mean_W": 15.08174011208872,
+      "mean_bandwidth_pct": 3.0840084879127447,
+      "native": {
+        "change_pp": 0.2393596057984002,
+        "clock": "elapsed",
+        "max_offset_deviation_ms": 37.000179290771484,
+        "overlap": {
+          "peak_logged_C": 85.0,
+          "transitions": 1013,
+          "unsuspended_pct": 9.774659517862027
+        },
+        "prior": {
+          "peak_logged_C": 82.0,
+          "transitions": 975,
+          "unsuspended_pct": 9.535299912063627
+        }
+      },
+      "observed_process_pct": null,
+      "opening_ratios": {
+        "2": 5
+      },
+      "policy": {
+        "files": {
+          "GARMENT_LIVE.md": "8f0644fc26f950b683c326df1b388de1ee9c93c1679e48ab41cb3f1fa35d7ccc",
+          "garment_live.py": "00400d8db91d1dd9b9d001da0b35fbce2ebd06fbbc998d11d9c90358c8f777e4",
+          "garment_live.sh": "e10af77405fe9a6be6f3479667efa06ce705b4863a7ca3c826fdddde2b53b72d",
+          "garment_rule.py": "88165b9e8e5ff03d39aedfaad00327d634e2e7d66570a7370d5a182c0b51adf6"
+        },
+        "name": "steady01"
+      },
+      "qualified": false,
+      "ratio": 2.0,
+      "registration": "cxdual02",
+      "rising_windows": [],
+      "stop": "package overlap cutoff",
+      "unsuspended_s": 54.007999420166016,
+      "window_hash": "07e7d9dfd9685e3cc0f2e3d8792233d293dab40540efdd28a2e8b71f2e4ca364",
+      "windows": 5
+    },
+    "stage": "grip",
+    "start_sha256": "2b8f4b42977a9009067f5748c2b4439784057dd520a37fe3061b0a6c63eb4844",
+    "utc": "2026-12-17T03:30:06.933175+00:00"
+  },
+  "folder": "glong0grip-9848acb7b8074cc9bf50ed137d40cc95",
+  "guard_sha256": "8547bb993787e0b6dd280aef9bcdf680d3f2bae8269b69c37e8273521c2f8444",
+  "minutes": 5,
+  "proposed": 0.3333333333333333,
+  "reference": 0.3333333333333333,
+  "schedule_candidate": false,
+  "source": {
+    "DEVICE_COOL.md": "7d89a170dae66cdd3449a81fc750c9e583d74cba757a081362de660b4d30ac1b",
+    "device_cool.py": "55df130f6408409d93b138d2b92854df08069e6abc6b11f96bda940893509068",
+    "device_restore.py": "4c03efa0c2dc1796e3b70dd4f72922337df78a13c228f02b8052d53042205a8a",
+    "garment_live.py": "00400d8db91d1dd9b9d001da0b35fbce2ebd06fbbc998d11d9c90358c8f777e4",
+    "garment_rule.py": "88165b9e8e5ff03d39aedfaad00327d634e2e7d66570a7370d5a182c0b51adf6"
+  },
+  "windows": "40fab9801e223e2a94f97ccce8f89cbd87282ce8da9962a87f05467c78e316d1"
+}
