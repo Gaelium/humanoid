@@ -82,11 +82,14 @@ def attempt(folder,cell,stage,headers):
                     begin_utc=begin,end_utc=finish,files=start["files"],log_sha256=sha(text),
                     **windows(folder))
     if stopped:
-        # Only a reviewed CPU overlap cutoff can be counted as an interrupted attempt here.
+        # Only a CPU overlap cutoff or the individually reviewed lease interruption is supported.
         # No modification of raw evidence. Include the last sample in peak and stop accounting.
         lines = raw.splitlines(keepends=True)
         final = list(csv.DictReader(StringIO((lines[0]+lines[-1]).decode())))[0]
-        require(final["state"]=="abort" and 85<=float(final["cpu"])<94 and
+        lease = (folder.name=="gshort0gripr-92aae3060073408484017adb5d9534ec" and
+                 b"RuntimeError: Require the active native CPU lease" in text and
+                 float(final["cpu"])==54. and finish=="2026-12-17T00:03:39.273+00:00")
+        require(final["state"]=="abort" and (85<=float(final["cpu"])<94 or lease) and
                 float(final["temp"])<74 and float(final["free"])>=2304 and
                 float(final["core_worker"])<76 and float(final["core_guard"])<94 and
                 float(final["throttle_worker"])==float(final["throttle_guard"])==0. and
@@ -94,7 +97,8 @@ def attempt(folder,cell,stage,headers):
         rows = parse(b"".join(lines[:-1]))
         require(0<t1-rows[-1]["utc"]<=1.1)
         rows.append(dict(utc=t1))
-        schedule.update(stop="package overlap cutoff",observed_process_pct=None)
+        schedule.update(stop="native lease unconfirmed" if lease else "package overlap cutoff",
+                        observed_process_pct=None)
     else:
         rows = parse(raw)
         end,data = load(folder/"end.json"),load(folder/"result.json")

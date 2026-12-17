@@ -104,3 +104,21 @@ class Companion(TestCase):
             self.assertAlmostEqual(result["change_pp"],-100/4.5)
             with self.assertRaises(RuntimeError):
                 native(log,1005.5,1010.4)
+
+class NativeDescriptor(TestCase):
+    def test_direct_lease_requires_pid_inode_and_whole_lock(self):
+        key = 0x103,5,300
+        raw = "lock:\t1: FLOCK  ADVISORY  WRITE 101 103:05:300 0 EOF"
+        c.direct(raw,key,101)
+        self.assertEqual(c.owner(raw[5:],key),101)
+        for bad in ("",raw.replace("WRITE","READ"),raw.replace("101","110"),
+                    raw.replace("300","301"),raw.replace("0 EOF","1 EOF"),
+                    raw.replace("FLOCK","POSIX"),raw+"\n"+raw):
+            with self.assertRaises(RuntimeError):
+                c.direct(bad,key,101)
+
+    def test_kernel_stat_command_can_contain_spaces(self):
+        from unittest.mock import MagicMock
+        p = MagicMock()
+        (p/"stat").read_bytes.return_value = b"99 (a large title) S "+b"0 "*18+b"67890 42"
+        self.assertEqual(c.birth(p),67890)

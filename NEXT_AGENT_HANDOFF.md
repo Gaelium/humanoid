@@ -480,3 +480,9 @@ a saved block nor a short timing test is a completed pickup.
 isolated environment using `bash cx/duty.sh`. Verify via
 `python -B -s -m cx.duty_read duty-ID` with the launch basename.
 A result cannot change an ongoing benchmark.
+
+Read [cxdual02 host exposure](cx/PEER.md) before assessing
+pacing. The original room supervisor retained its lock and
+continued running. A companion lookup failure retained 36
+valid blocks. Any continuation must verify the same immutable
+prefix and retain both original stops.

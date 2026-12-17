@@ -997,3 +997,13 @@ component studies.
   and the [cxduty01](cx/DUTY.md) wall-rest experiment. 35
   synthetic checks passed. Resume only after a cool host review.
   Investigate the measured scheduling penalty independently.
+
+- 17 December 2026 UTC following `6f0d222b86b6008431c84b3d58761f0943c5fbef`.
+  [GPU pacing and host observation](cx/PEER.md) recorded the
+  live recovery 1:7 → 1:5 → 1:3. 5,000 further exchanges saved.
+  Lease verification stopped the device job. Bind the original
+  lock descriptor to the owner and process start on every poll.
+  Thirty host reads and nine companion tests passed. The editor
+  was busy during 64/65 ≥76 °C device intervals. Do not infer
+  causality or a new household score. No Fable or controller
+  changes. Verify the 7,082-exchange prefix before continuing.

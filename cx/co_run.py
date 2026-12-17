@@ -1,6 +1,7 @@
 """Bounded complementary GPU experiment. The existing CPU guard is a read-only prerequisite."""
 from contextlib import ExitStack
 import ctypes
+from functools import lru_cache
 import json
 import os
 from pathlib import Path
@@ -25,23 +26,46 @@ def require(valid,message="Unsupported complementary workload"):
         raise RuntimeError(message)
 
 
+def owner(row,key):
+    fields = row.split()
+    if len(fields)!=8 or fields[1:4]!=["FLOCK","ADVISORY","WRITE"] or fields[6:]!=["0","EOF"]:
+        return
+    a,b,c = fields[5].split(":")
+    if (int(a,16),int(b,16),int(c))==key:
+        return int(fields[4])
+
+
+def birth(folder):
+    return int((folder/"stat").read_bytes().rpartition(b") ")[2].split()[19])
+
+
+@lru_cache(maxsize=1)
+def initial_holder(path,key):
+    """Discover once using the global list. Every poll verifies an actual locked descriptor."""
+    found = {p for s in Path("/proc/locks").read_text().splitlines() if (p:=owner(s,key)) is not None}
+    require(len(found)==1,"Require the active native CPU lease")
+    pid, = found
+    folder = Path("/proc")/str(pid)
+    descriptors = [f.name for f in (folder/"fd").iterdir() if os.readlink(f)==str(path)]
+    require(len(descriptors)==1,"Native lease lacks a unique descriptor")
+    return pid,descriptors[0],birth(folder)
+
+
+def direct(text,key,pid):
+    locks = [owner(row[5:].strip(),key) for row in text.splitlines() if row.startswith("lock:")]
+    require(locks==[pid],"Missing or changed advisory lock on the native descriptor")
+
+
 def native():
     """Read the existing native lease without taking, changing or inheriting it."""
     path = JOBS/"cpu.lock"
     require(path.resolve()==path)
     st = path.stat()
     key = (os.major(st.st_dev),os.minor(st.st_dev),st.st_ino)
-    found = []
-    for s in Path("/proc/locks").read_text().splitlines():
-        parts = s.split()
-        if parts[1:4]!=["FLOCK","ADVISORY","WRITE"]:
-            continue
-        a,b,c = parts[5].split(":")
-        if (int(a,16),int(b,16),int(c))==key:
-            found.append(int(parts[4]))
-    require(len(found)==1,"Require the active native CPU lease")
-    pid, = found
+    pid,fd,stamp = initial_holder(path,key)
     folder = Path("/proc")/str(pid)
+    require(os.readlink(folder/"fd"/fd)==str(path) and birth(folder)==stamp,"Replaced native supervisor")
+    direct((folder/"fdinfo"/fd).read_text(),key,pid)
     cmd = (folder/"cmdline").read_bytes().split(b"\0")
     require(cmd[1:]==[b"-B",b"-s",b"-m",b"cx.native_repeat",b"public",b""] and
             (folder/"cwd").resolve()==ROOT and os.sched_getaffinity(pid)=={28}
