@@ -1194,3 +1194,14 @@ component studies.
   [next timing experiment](cx/STRIDE.md) targets total integrated
   action cost on the successful Fable and Codex mug pipeline.
   The earlier incomplete cup trial stays closed.
+
+- 17 December UTC after `df2badc3b08f9b6a017998a2ea25f297befd1bf2`.
+  Codex [cxjoin03](cx/INTERACTIONS.md) adds the two missing
+  hardware controls for the Fable S and watch software to the
+  already registered single-frame and monitored panels. There
+  are sixteen new sessions. No performance result at registration.
+  One of eight original camera triplets was known. Check that
+  the apparent software improvement survives holding hardware
+  fixed, and that any hardware gain survives holding software
+  fixed. Reproduce with `python -B -s -m cx.interactions report`.
+  The hardware variants have no physical qualification.

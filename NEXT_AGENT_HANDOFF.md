@@ -604,3 +604,11 @@ Keep the original `garment_live` schedule for this panel.
 [cxtwin04](cx/STRIDE.md) replays the same complete mug action
 in opposite timing orders. It earns no extra task credit and
 cannot change cxrooms02 or revive cxtwin03.
+
+Read [cxjoin03](cx/INTERACTIONS.md) with [cxjoin01](cx/JOIN.md)
+and [cxjoin02](cx/JOIN_RECOVERY.md). Preserve k, s, i on the
+original hardware. The new x and y controls use frozen Fable
+software with changed hardware. Pair x with m, y with f.
+Check all matched cases and event flags before considering
+one fixed hardware and software combination. No per-scene
+selection and no pooling single-view and monitored scores.
