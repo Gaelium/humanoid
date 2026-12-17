@@ -1034,3 +1034,16 @@ component studies.
   sample rule](cx/GARMENT_ACTIVE.md) recovers the original
   ceiling on one of three historical traces. No new task score
   or change to the primary CPU worker.
+
+- 17 December UTC after `6ceaf2a07216d89ab2ff434373ea9c21267b2df6`.
+  [CUDA geometry](cx/BOX_RESULTS.md) achieved 1,116/s synchronous,
+  1,674/s queued and 6,462/s in batches of 64 with zero omitted
+  near pairs. 9.95% whole-device activity in the timed invocation.
+  CPU compiled screen leads at this scale. Independent
+  [plate transfer](cx/PAIR_MOTION.md) will check all exact
+  decisions against frozen Fable. The [short1 recovery](cx/GARMENT_LIVE.md)
+  returned to 1:1 but a subsequent 88 °C package reading ended it
+  at 7,082 saved exchanges. Reduce the ceiling to 1:2. Keep
+  1:1 timing experiments deferred. Run `python -B -s -m
+  cx.garment_read short1 grip`. No new score. Check background
+  heating and actual progress before further scheduling changes.

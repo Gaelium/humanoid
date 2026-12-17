@@ -501,3 +501,14 @@ before timing device dispatch. Use [isolated recovery](cx/GARMENT_ACTIVE.md)
 for new garment runs. The 1:1 maximum, five-minute admission and
 all stops remain mandatory. Keep the earlier receipts unchanged.
 No changes to donor code, native control or the held-out protocols.
+
+The later [short1 stop and 1:2 ceiling](cx/GARMENT_LIVE.md)
+supersede isolated recovery for further garment work. Resume
+with `bash cx/garment_live.sh run grip short1 resume` only after
+checking the verified 36-block prefix, CPU counters and admission.
+Timing at 1:1 is on hold. The [CUDA screen](cx/BOX_RESULTS.md)
+passed only in projection for a batch of 64. Verify the CPU
+implementation [inside a plate transfer](cx/PAIR_MOTION.md).
+Use `bash cx/heat_follow.sh 1` under the secondary CPU lease
+after 01:00 UTC to read the first post-Firefox follow-up block.
+Report primary and simultaneous GPU guard series separately.

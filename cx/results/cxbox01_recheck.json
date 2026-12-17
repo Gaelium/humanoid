@@ -1,0 +1,81 @@
+{
+  "additional_task_rows": 0,
+  "batch": "cxbox01",
+  "begin": 1797468120.5754912,
+  "begin_utc": "2026-12-17T00:41:59.687103+00:00",
+  "checked": {
+    "all_pairs": 111360,
+    "checks_per_state": 4,
+    "cpu_ratio": 1.787323508753033,
+    "cpu_us_checked": 329.58018359375,
+    "cpu_us_native": 589.0664101562501,
+    "frames": 64,
+    "kept": 2077,
+    "native_near": 2046,
+    "ordered_hash": "99f2a98a446adabc5cb74782a7d24ff998632cfbcbe8fbce1167c3dcb21c3d5d",
+    "pair_hash": "4420ca2a7bfa025a7d743be66ff2a9054aaeec06d3c6405fbefa9d414b5c91e3",
+    "per_frame": 1740
+  },
+  "control": "6a5b190709ab468c1a2f9145483cc351c2084164de9ef5b92583b43dc15d454f",
+  "device": "6e997163d0a1222f554868af2a9f973fe155de904767794d33674404ecc91d18",
+  "elapsed_s": 13.747869729995728,
+  "eligible": true,
+  "end": 1797468132.6375744,
+  "estimated_us": {
+    "queued1": 926.8301490781605,
+    "queued64": 484.33636832113973,
+    "queued8": 572.9715887039222,
+    "sync1": 1225.4128102520224
+  },
+  "files": {
+    "TWIN.md": "e3d39c8b921cc869154fa9b6457d33e07383a2c550c576d704ec4eb7601a5f9c",
+    "box_recheck.py": "5932b1751d907514de53baa3ce98676d611104944faa1f031948ba8b49830ca4",
+    "co_run.py": "f983978f0c5092f30c6862ed9066e3160ddd54b60f555cc09a772a296c1bbd2c",
+    "cool.py": "19a94be3eac4952fb11b753dd5e73cc1cce6b64d6ff96d12183909d269c21a52",
+    "pace_work.py": "23d678ce4c009477b081fa4c70259c6311d7aea4504ca9f0050974b43d17e2e4",
+    "twin.py": "827e8633555c84cf5962ca40599a10ccb221ae15adfcffb6b3e3196c46a56a42",
+    "twin.sh": "79db87faf72a7aaec494474e18b733977bf4424deade941f5f48f3de7890aea8"
+  },
+  "first": 292,
+  "folder": "recheck-2f946a78d2554bf889d66fc766f3bb9f",
+  "hashes": {
+    "result.json": "9c167bd94f0a8cec0674f7e7a8fd5dfa7f54cb467adc47971108ba5fbe584d11",
+    "samples.csv": "e803ad17912abb3aea7f558afb1a50dfdca91af55f869f610778ceba7f1ba2c2",
+    "thermal.csv": "c00affda79b5b4e9875aba6278b15f3889513195c271135cbdbc9a1f1fa3de68"
+  },
+  "max_gap_ms": 54.45699999999998,
+  "name": "recheck",
+  "native": {
+    "change_pp": 2.276716365133897,
+    "clock": "elapsed",
+    "max_offset_deviation_ms": 17.999887466430664,
+    "overlap": {
+      "peak_logged_C": 79.0,
+      "transitions": 54,
+      "unsuspended_pct": 11.579975889115788
+    },
+    "prior": {
+      "peak_logged_C": 77.0,
+      "transitions": 43,
+      "unsuspended_pct": 9.303259523981891
+    }
+  },
+  "p95_C": 61.0,
+  "peak_guard_C": 55.0,
+  "peak_package_C": 79.0,
+  "peak_worker_C": 55.0,
+  "projected_speedup": {
+    "queued1": 0.6355710490666975,
+    "queued64": 1.2162341064705449,
+    "queued8": 1.0280900864364582,
+    "sync1": 0.48070854591041917
+  },
+  "samples": 268,
+  "screen_pass": {
+    "queued1": false,
+    "queued64": true,
+    "queued8": false,
+    "sync1": false
+  },
+  "unsuspended_pct": 9.606201003771158
+}

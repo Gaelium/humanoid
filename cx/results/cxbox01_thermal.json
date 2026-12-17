@@ -1,0 +1,408 @@
+{
+  "batch": "cxbox01",
+  "device": {
+    "burst": {
+      "editor_total_ms": 2760.0,
+      "ge76_intervals": 0,
+      "ge80_intervals": 0,
+      "hot_intervals": 0,
+      "leading_last_lanes": [
+        {
+          "core": 24,
+          "cpu": 12,
+          "ms": 271.0
+        },
+        {
+          "core": 0,
+          "cpu": 0,
+          "ms": 264.18
+        },
+        {
+          "core": 28,
+          "cpu": 14,
+          "ms": 222.26
+        },
+        {
+          "core": 20,
+          "cpu": 10,
+          "ms": 210.84
+        },
+        {
+          "core": 34,
+          "cpu": 18,
+          "ms": 198.72
+        }
+      ],
+      "peak_C": 75.0,
+      "roles_ms": {
+        "compositor": 47.35,
+        "foreground pool": 2244.55,
+        "leader": 465.8,
+        "other thread": 15.41
+      },
+      "sampled_intervals": 6,
+      "warm_editor_last_lanes": []
+    },
+    "burst_episodes": 5,
+    "events": [],
+    "guard_prefix_sha256": "a491d7151b5da23c995729694de147cfe2f722b85beb3096f2a7ef5c8f54f638",
+    "hot_samples": 1,
+    "linked": 0,
+    "measured_intervals": 214,
+    "median_gap_s": 7.743,
+    "median_ms": 201.137,
+    "ordinary": {
+      "editor_total_ms": 11450.0,
+      "ge76_intervals": 0,
+      "ge80_intervals": 0,
+      "hot_intervals": 0,
+      "leading_last_lanes": [
+        {
+          "core": 16,
+          "cpu": 8,
+          "ms": 2075.05
+        },
+        {
+          "core": 20,
+          "cpu": 10,
+          "ms": 1852.63
+        },
+        {
+          "core": 24,
+          "cpu": 12,
+          "ms": 1552.44
+        },
+        {
+          "core": 28,
+          "cpu": 14,
+          "ms": 859.74
+        },
+        {
+          "core": 20,
+          "cpu": 11,
+          "ms": 823.59
+        }
+      ],
+      "peak_C": 71.0,
+      "roles_ms": {
+        "compositor": 1926.95,
+        "foreground pool": 1429.02,
+        "leader": 7389.28,
+        "other thread": 685.51
+      },
+      "sampled_intervals": 208,
+      "warm_editor_last_lanes": []
+    },
+    "peak_C": 88.0,
+    "probe_cpu_pct": 0.708,
+    "samples": 5968,
+    "seconds": 1200.127,
+    "split": [
+      "user",
+      "nice",
+      "system",
+      "interrupt"
+    ],
+    "throttle_change": 0,
+    "ticks_per_s": 100
+  },
+  "native": {
+    "burst": {
+      "editor_total_ms": 83060.0,
+      "ge76_intervals": 45,
+      "ge80_intervals": 6,
+      "hot_intervals": 1,
+      "leading_last_lanes": [
+        {
+          "core": 20,
+          "cpu": 10,
+          "ms": 5926.83
+        },
+        {
+          "core": 16,
+          "cpu": 8,
+          "ms": 5255.05
+        },
+        {
+          "core": 28,
+          "cpu": 14,
+          "ms": 4883.57
+        },
+        {
+          "core": 12,
+          "cpu": 6,
+          "ms": 4560.5
+        },
+        {
+          "core": 24,
+          "cpu": 12,
+          "ms": 4558.29
+        }
+      ],
+      "peak_C": 84.0,
+      "roles_ms": {
+        "compositor": 1579.78,
+        "foreground pool": 67096.59,
+        "leader": 13905.66,
+        "other thread": 487.46
+      },
+      "sampled_intervals": 111,
+      "warm_editor_last_lanes": [
+        {
+          "core": 16,
+          "cpu": 8,
+          "ms": 1966.47
+        },
+        {
+          "core": 12,
+          "cpu": 6,
+          "ms": 1704.15
+        },
+        {
+          "core": 20,
+          "cpu": 10,
+          "ms": 1594.17
+        },
+        {
+          "core": 24,
+          "cpu": 12,
+          "ms": 1342.27
+        },
+        {
+          "core": 28,
+          "cpu": 14,
+          "ms": 1308.38
+        }
+      ]
+    },
+    "burst_episodes": 147,
+    "events": [
+      {
+        "action": "rest",
+        "burst": true,
+        "busiest": [
+          {
+            "core": 20,
+            "lane": 11,
+            "split": [
+              7,
+              0,
+              0,
+              0
+            ],
+            "ticks": 7
+          }
+        ],
+        "editor_ticks": 54,
+        "hot_samples": 1,
+        "interval_ms": 200.84,
+        "leading_ticks": [
+          {
+            "editor": true,
+            "process": "code",
+            "ticks": 54
+          },
+          {
+            "editor": false,
+            "process": "codex",
+            "ticks": 2
+          },
+          {
+            "editor": false,
+            "process": "codex",
+            "ticks": 1
+          },
+          {
+            "editor": false,
+            "process": "code",
+            "ticks": 1
+          }
+        ],
+        "package_C": 84.0,
+        "prior_state": "rest",
+        "threads": [
+          {
+            "core": 16,
+            "editor": true,
+            "last_lane": 8,
+            "migrated": true,
+            "ms": 86.009,
+            "process": "code",
+            "role": "leader"
+          },
+          {
+            "core": 12,
+            "editor": true,
+            "last_lane": 6,
+            "migrated": true,
+            "ms": 59.278,
+            "process": "code",
+            "role": "foreground pool"
+          },
+          {
+            "core": 20,
+            "editor": true,
+            "last_lane": 11,
+            "migrated": false,
+            "ms": 59.107,
+            "process": "code",
+            "role": "foreground pool"
+          },
+          {
+            "core": 24,
+            "editor": true,
+            "last_lane": 13,
+            "migrated": true,
+            "ms": 58.174,
+            "process": "code",
+            "role": "foreground pool"
+          },
+          {
+            "core": 16,
+            "editor": true,
+            "last_lane": 8,
+            "migrated": true,
+            "ms": 56.201,
+            "process": "code",
+            "role": "foreground pool"
+          },
+          {
+            "core": 8,
+            "editor": true,
+            "last_lane": 5,
+            "migrated": true,
+            "ms": 47.373,
+            "process": "code",
+            "role": "foreground pool"
+          },
+          {
+            "core": 28,
+            "editor": true,
+            "last_lane": 14,
+            "migrated": true,
+            "ms": 42.829,
+            "process": "code",
+            "role": "foreground pool"
+          },
+          {
+            "core": 4,
+            "editor": true,
+            "last_lane": 3,
+            "migrated": true,
+            "ms": 41.537,
+            "process": "code",
+            "role": "foreground pool"
+          },
+          {
+            "core": 12,
+            "editor": true,
+            "last_lane": 7,
+            "migrated": true,
+            "ms": 23.045,
+            "process": "code",
+            "role": "foreground pool"
+          },
+          {
+            "core": 43,
+            "editor": true,
+            "last_lane": 27,
+            "migrated": true,
+            "ms": 22.83,
+            "process": "code",
+            "role": "foreground pool"
+          }
+        ]
+      }
+    ],
+    "guard_prefix_sha256": "21ccd1196acfa55a97a6a7abbd3a611e79bc441cea76a5f8454a053d4164da28",
+    "hot_samples": 1,
+    "linked": 1,
+    "measured_intervals": 5910,
+    "median_gap_s": 8.244,
+    "median_ms": 201.141,
+    "ordinary": {
+      "editor_total_ms": 314420.0,
+      "ge76_intervals": 6,
+      "ge80_intervals": 1,
+      "hot_intervals": 0,
+      "leading_last_lanes": [
+        {
+          "core": 20,
+          "cpu": 10,
+          "ms": 57057.0
+        },
+        {
+          "core": 16,
+          "cpu": 8,
+          "ms": 52334.77
+        },
+        {
+          "core": 24,
+          "cpu": 12,
+          "ms": 36551.96
+        },
+        {
+          "core": 28,
+          "cpu": 14,
+          "ms": 28686.4
+        },
+        {
+          "core": 20,
+          "cpu": 11,
+          "ms": 17914.66
+        }
+      ],
+      "peak_C": 82.0,
+      "roles_ms": {
+        "compositor": 53440.01,
+        "foreground pool": 44121.03,
+        "leader": 199042.53,
+        "other thread": 17804.41
+      },
+      "sampled_intervals": 2441,
+      "warm_editor_last_lanes": [
+        {
+          "core": 16,
+          "cpu": 8,
+          "ms": 101.57
+        },
+        {
+          "core": 28,
+          "cpu": 14,
+          "ms": 58.56
+        },
+        {
+          "core": 34,
+          "cpu": 18,
+          "ms": 55.79
+        },
+        {
+          "core": 20,
+          "cpu": 11,
+          "ms": 54.75
+        },
+        {
+          "core": 8,
+          "cpu": 4,
+          "ms": 50.91
+        }
+      ]
+    },
+    "peak_C": 84.0,
+    "probe_cpu_pct": 0.708,
+    "samples": 5968,
+    "seconds": 1200.127,
+    "split": [
+      "user",
+      "nice",
+      "system",
+      "interrupt"
+    ],
+    "throttle_change": 0,
+    "ticks_per_s": 100
+  },
+  "source_sha256": "dde7488f6b94ade0dac93918a2663a4c6bf00f8cb298ffb1b45daf39dfd83e38",
+  "target": "largest editor by total ticks",
+  "threshold": 83,
+  "trace_sha256": "ec6f3013a497ca165098dc9cd4a1ee5e5218047a8375cced406219fe145b4283"
+}

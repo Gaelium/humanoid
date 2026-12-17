@@ -1,0 +1,76 @@
+{
+  "additional_task_rows": 0,
+  "allocated_s": 28.937999963760376,
+  "batch": "cxbox01",
+  "control": "6a5b190709ab468c1a2f9145483cc351c2084164de9ef5b92583b43dc15d454f",
+  "eligible": true,
+  "files": {
+    "box_warm.py": "9def10cbbf8c018bdbc46434af827e8bd2834eb6a5d364b0de629ec52c0eea47",
+    "co_run.py": "f983978f0c5092f30c6862ed9066e3160ddd54b60f555cc09a772a296c1bbd2c",
+    "co_run.sh": "27767b8d905a131a9c71feb033df20adc1c4de49c8f66c8eddb1d1dac41805e1",
+    "cool.py": "19a94be3eac4952fb11b753dd5e73cc1cce6b64d6ff96d12183909d269c21a52",
+    "device.py": "b63c82dac00dae6b5fdda811667e2c0f109cefb66c9eb9b589163f53bc2b2350"
+  },
+  "folder": "warmboxes-7479ca568c1b427b9493867362d43db0",
+  "guard_sha256": "a9887bb47490d021cf5839af371032bfad471f7ce1ef8bb7dba60c83ed7481a4",
+  "log_sha256": "475c59686f271ef1f4081c5416b18da895201c931d36e6eff1de73ef9ff4ff0a",
+  "mean_GPU_pct": 8.990046542463864,
+  "mean_W": 9.959858580188515,
+  "mean_bandwidth_pct": 1.718848419335056,
+  "min_free_MiB": 7319.0,
+  "native": {
+    "change_pp": -1.2504724743906284,
+    "clock": "elapsed",
+    "max_offset_deviation_ms": 26.999950408935547,
+    "overlap": {
+      "peak_logged_C": 82.0,
+      "transitions": 103,
+      "unsuspended_pct": 9.68249971351889
+    },
+    "prior": {
+      "peak_logged_C": 70.0,
+      "transitions": 114,
+      "unsuspended_pct": 10.932972187909519
+    }
+  },
+  "observed_process_pct": 10.803856299636044,
+  "p95_C": 59.0,
+  "peak_GPU_C": 43.0,
+  "peak_core_C": 58.0,
+  "peak_package_C": 77.0,
+  "peak_worker_MiB": 160.0,
+  "policy": {
+    "active": 1,
+    "actual": 4,
+    "device": "NVIDIA GeForce RTX 4070 Laptop GPU",
+    "initial": 0,
+    "policy": "block",
+    "warp": "1.20.1"
+  },
+  "result_sha256": "a6ea1d3993854c882237ea04e336ddac041fb4bb417622292f0da729aa734cf1",
+  "samples": 603,
+  "screen": {
+    "mask_sha256": "eb32ceb6d6fc2ddf0e66ba77bcf79b95eda522088e974657edbe30f676ec4072",
+    "omitted": 0,
+    "retained": 2077,
+    "total": 111360
+  },
+  "source": {
+    "BOX_WARM.md": "50319100284aafd9cd22f4ec65e1b65ab57afd5ad2834f104647188ed9ab4a70",
+    "box_data.py": "34978b508502ac001af75cbdbda034b53c7dd1980c128dee6e5a8bcea951ffb4",
+    "box_device.py": "c23dde2d86fc0aef48ebaf756ea18ae8e7d33a8f827508b32d2e0fc49e4c4c11",
+    "box_native.py": "4077cb0c54bfbd23bcecb45c9a27aad14c8b8e1b7674f0113f5fdedce51d9605",
+    "box_warm.sh": "42885dbf4e083b33c15e6351483c7a111ee3aaf2de39304e5d1c9ddb02e8fb8d",
+    "box_warp.py": "43b8b5ce0c4f3fc77b8e40a3af3ddbb191c79a1a55014f65adee5099668a6993"
+  },
+  "stop": "2a7aaebb3e41b2eb58e2ebb0380c2d81998465942c591683c87756af211a33c7",
+  "stress": {
+    "mask_sha256": "69d75cc43727414f7f1782bf9965d7344cb2777847a3df34b0d438e47f3056c4",
+    "omitted": 0,
+    "retained": 20,
+    "total": 28
+  },
+  "task": "warmboxes",
+  "unsuspended_s": 3.266000270843506,
+  "wall_s": 31.747999906539917
+}

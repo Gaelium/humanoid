@@ -1,0 +1,230 @@
+{
+  "additional_sources": {
+    "BOX.md": "7e1e569be2a10cdb24730b50c988e63cf0421b9aaa44925aacf8a81067bae406",
+    "box_data.py": "34978b508502ac001af75cbdbda034b53c7dd1980c128dee6e5a8bcea951ffb4",
+    "box_device.sh": "3db0a459e431c6c7cbf773b7baed69b1e154b2e973c8a9a23f77b529b9b852c8",
+    "box_native.py": "4077cb0c54bfbd23bcecb45c9a27aad14c8b8e1b7674f0113f5fdedce51d9605",
+    "box_warp.py": "43b8b5ce0c4f3fc77b8e40a3af3ddbb191c79a1a55014f65adee5099668a6993"
+  },
+  "additional_task_rows": 0,
+  "allocated_s": 122.22399997711182,
+  "batch": "cxbox01",
+  "cpu_warp_screen_us": 24.832393749999945,
+  "eligible": true,
+  "files": {
+    "box_device.py": "c23dde2d86fc0aef48ebaf756ea18ae8e7d33a8f827508b32d2e0fc49e4c4c11",
+    "co_run.py": "f983978f0c5092f30c6862ed9066e3160ddd54b60f555cc09a772a296c1bbd2c",
+    "co_run.sh": "27767b8d905a131a9c71feb033df20adc1c4de49c8f66c8eddb1d1dac41805e1",
+    "cool.py": "19a94be3eac4952fb11b753dd5e73cc1cce6b64d6ff96d12183909d269c21a52",
+    "device.py": "b63c82dac00dae6b5fdda811667e2c0f109cefb66c9eb9b589163f53bc2b2350"
+  },
+  "folder": "boxes-420abc4a6d7c42cfad09a883e2051bb6",
+  "guard_sha256": "74bcb22cbcc580e3bb40bbb5b581e5375a8e2150e4c7596da89fa314ea0d06eb",
+  "log_sha256": "4e28cb036a4b87819d67bca0f6cd5785abb26c3b48cf30150d8a98220fe1b46a",
+  "mask_sha256": "be8a6e1b27438e0de9a6504745e95dce79ca911e7b38b406028216dd25717b23",
+  "mean_GPU_pct": 9.94614570119237,
+  "mean_W": 11.091558516112729,
+  "mean_bandwidth_pct": 1.3363239023914322,
+  "min_free_MiB": 7319.0,
+  "native": {
+    "change_pp": -1.2184966388057816,
+    "clock": "elapsed",
+    "max_offset_deviation_ms": 41.99981689453125,
+    "overlap": {
+      "peak_logged_C": 82.0,
+      "transitions": 386,
+      "unsuspended_pct": 9.171328021550345
+    },
+    "prior": {
+      "peak_logged_C": 82.0,
+      "transitions": 439,
+      "unsuspended_pct": 10.389824660356126
+    }
+  },
+  "observed_process_pct": 9.925568991125937,
+  "p95_C": 61.0,
+  "peak_GPU_C": 45.0,
+  "peak_core_C": 57.0,
+  "peak_package_C": 82.0,
+  "peak_worker_MiB": 160.0,
+  "phases": [
+    {
+      "allocated_s": 12.240789651870728,
+      "batch": 1,
+      "begin": 1797467991.5029988,
+      "cpu_s": 1.0686326689999999,
+      "end": 1797468003.7437885,
+      "mean_GPU_pct": 9.126918481084138,
+      "mean_W": 11.419227406714866,
+      "mean_bandwidth_pct": 1.0,
+      "passes": 188,
+      "queued": false,
+      "states": 12032,
+      "states_s": 982.9428205348403,
+      "unsuspended_s": 1.10079026222229,
+      "wall_s": 12.240793409990147
+    },
+    {
+      "allocated_s": 12.069286346435547,
+      "batch": 1,
+      "begin": 1797468003.7494962,
+      "cpu_s": 1.3670518839999999,
+      "end": 1797468015.8187826,
+      "mean_GPU_pct": 10.450624800285471,
+      "mean_W": 11.763702503894741,
+      "mean_bandwidth_pct": 1.0,
+      "passes": 315,
+      "queued": true,
+      "states": 20160,
+      "states_s": 1670.3553213329,
+      "unsuspended_s": 1.442286491394043,
+      "wall_s": 12.069288337952457
+    },
+    {
+      "allocated_s": 12.136816024780273,
+      "batch": 8,
+      "begin": 1797468015.8195944,
+      "cpu_s": 1.3468001150000006,
+      "end": 1797468027.9564104,
+      "mean_GPU_pct": 9.476866682528739,
+      "mean_W": 11.690065146600283,
+      "mean_bandwidth_pct": 1.0,
+      "passes": 982,
+      "queued": true,
+      "states": 62848,
+      "states_s": 5178.293211864825,
+      "unsuspended_s": 1.4428164958953857,
+      "wall_s": 12.13681756297592
+    },
+    {
+      "allocated_s": 12.002543687820435,
+      "batch": 64,
+      "begin": 1797468027.9575436,
+      "cpu_s": 1.3575918840000005,
+      "end": 1797468039.9600873,
+      "mean_GPU_pct": 8.81753156097285,
+      "mean_W": 11.067060143258804,
+      "mean_bandwidth_pct": 1.0,
+      "passes": 1219,
+      "queued": true,
+      "states": 78016,
+      "states_s": 6499.953135998141,
+      "unsuspended_s": 1.5905447006225586,
+      "wall_s": 12.002548074990045
+    },
+    {
+      "allocated_s": 12.055224657058716,
+      "batch": 64,
+      "begin": 1797468039.961422,
+      "cpu_s": 1.3378738489999993,
+      "end": 1797468052.0166466,
+      "mean_GPU_pct": 8.892483966179645,
+      "mean_W": 11.166988466748311,
+      "mean_bandwidth_pct": 1.0,
+      "passes": 1210,
+      "queued": true,
+      "states": 77440,
+      "states_s": 6423.768272827754,
+      "unsuspended_s": 1.541224479675293,
+      "wall_s": 12.055229377991054
+    },
+    {
+      "allocated_s": 15.200900316238403,
+      "batch": 8,
+      "begin": 1797468052.0184174,
+      "cpu_s": 1.074744706999999,
+      "end": 1797468067.2193177,
+      "mean_GPU_pct": 8.770817057719775,
+      "mean_W": 11.219743725559312,
+      "mean_bandwidth_pct": 1.0,
+      "passes": 773,
+      "queued": true,
+      "states": 49472,
+      "states_s": 3254.5430556921756,
+      "unsuspended_s": 1.1469004154205322,
+      "wall_s": 15.200905058998615
+    },
+    {
+      "allocated_s": 12.088274478912354,
+      "batch": 1,
+      "begin": 1797468067.2262716,
+      "cpu_s": 1.3765817550000001,
+      "end": 1797468079.314546,
+      "mean_GPU_pct": 10.837836267983498,
+      "mean_W": 11.842175467869067,
+      "mean_bandwidth_pct": 1.0,
+      "passes": 317,
+      "queued": true,
+      "states": 20288,
+      "states_s": 1678.3200678899302,
+      "unsuspended_s": 1.45027494430542,
+      "wall_s": 12.08827826596098
+    },
+    {
+      "allocated_s": 12.068518877029419,
+      "batch": 1,
+      "begin": 1797468079.3191204,
+      "cpu_s": 1.3422557729999998,
+      "end": 1797468091.3876393,
+      "mean_GPU_pct": 9.846042329884703,
+      "mean_W": 11.75193291093231,
+      "mean_bandwidth_pct": 1.0,
+      "passes": 236,
+      "queued": false,
+      "states": 15104,
+      "states_s": 1251.5204072333083,
+      "unsuspended_s": 1.3915205001831055,
+      "wall_s": 12.068520747008733
+    }
+  ],
+  "rates": {
+    "queued1": {
+      "cpu_us": 67.83113229331487,
+      "mean_GPU_pct": 10.644382724916285,
+      "mean_W": 11.802969829136131,
+      "states": 40448,
+      "states_s": 1674.3408250998084,
+      "wall_us": 597.2499654844105
+    },
+    "queued64": {
+      "cpu_us": 17.339091016107453,
+      "mean_GPU_pct": 8.855089828313464,
+      "mean_W": 11.11713371565669,
+      "states": 155456,
+      "states_s": 6461.777290268216,
+      "wall_us": 154.75618472738975
+    },
+    "queued8": {
+      "cpu_us": 21.55933780270655,
+      "mean_GPU_pct": 9.084273873607795,
+      "mean_W": 11.428546973805949,
+      "states": 112320,
+      "states_s": 4108.60851699897,
+      "wall_us": 243.39140511017214
+    },
+    "sync1": {
+      "cpu_us": 88.84465072228772,
+      "mean_GPU_pct": 9.483932300267501,
+      "mean_W": 11.584401267826705,
+      "states": 27136,
+      "states_s": 1116.2799503410627,
+      "wall_us": 895.8326266582724
+    }
+  },
+  "result_sha256": "1872a1522d2b8813f0a927c3b385f4c73e5962986d136b7d361f9d3d8f3dbeb0",
+  "samples": 2414,
+  "screen": {
+    "mask_sha256": "eb32ceb6d6fc2ddf0e66ba77bcf79b95eda522088e974657edbe30f676ec4072",
+    "omitted": 0,
+    "retained": 2077,
+    "total": 111360
+  },
+  "stress": {
+    "mask_sha256": "69d75cc43727414f7f1782bf9965d7344cb2777847a3df34b0d438e47f3056c4",
+    "omitted": 0,
+    "retained": 20,
+    "total": 28
+  },
+  "unsuspended_s": 13.376003742218018,
+  "wall_s": 127.28799986839294
+}

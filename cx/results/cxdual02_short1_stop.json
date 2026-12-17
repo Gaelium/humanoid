@@ -1,0 +1,81 @@
+{
+  "additional_task_rows": 0,
+  "begin_utc": "2026-12-17T00:42:38.486+00:00",
+  "device": {
+    "busy_intervals": 29,
+    "elapsed_s": 781.275,
+    "exit": -9,
+    "light": true,
+    "max_interval_ms": 108.79,
+    "min_free_MiB": 7287,
+    "observed_worker_samples": 14715,
+    "paced": true,
+    "peak_W": 39.42,
+    "peak_activity_pct": 70,
+    "peak_cpu_C": 88.0,
+    "peak_gpu_C": 54,
+    "peak_worker_MiB": 192.0,
+    "rest_s": 617.689,
+    "samples": 14782,
+    "service_intervals": 0
+  },
+  "elapsed_activity": {
+    "allocated_s": 777.5210001468658,
+    "mean_GPU_pct": 23.650112977293464,
+    "mean_W": 19.051440204657137,
+    "mean_bandwidth_pct": 1.8778825774589416,
+    "unsuspended_s": 163.27200293540955
+  },
+  "eligible": false,
+  "end_utc": "2026-12-17T00:55:39.644+00:00",
+  "folder": "gshort1grip-2798fa038dfa483a8f5a876b7d42d429",
+  "guard_sha256": "24ba8a2aeb08346ca958596611ece5536ee4e4821ed47e89b1b9e7294cdf88c0",
+  "log_sha256": "0d6969ab3f2a01e05fc2fbc1b9d37d5738a5e7d6974f06316cec78eea0f80cca",
+  "native": {
+    "change_pp": -1.8143576587757035,
+    "clock": "elapsed",
+    "max_offset_deviation_ms": 41.99981689453125,
+    "overlap": {
+      "peak_logged_C": 85.0,
+      "transitions": 2223,
+      "unsuspended_pct": 8.435041310547055
+    },
+    "prior": {
+      "peak_logged_C": 82.0,
+      "transitions": 2627,
+      "unsuspended_pct": 10.249398969322758
+    }
+  },
+  "observed_process_pct": null,
+  "peak_worker_C": 63.0,
+  "previous_state": "rest",
+  "ratio": 1.0,
+  "source": {
+    "co_run.py": "f983978f0c5092f30c6862ed9066e3160ddd54b60f555cc09a772a296c1bbd2c",
+    "co_run.sh": "27767b8d905a131a9c71feb033df20adc1c4de49c8f66c8eddb1d1dac41805e1",
+    "cool.py": "19a94be3eac4952fb11b753dd5e73cc1cce6b64d6ff96d12183909d269c21a52",
+    "device.py": "b63c82dac00dae6b5fdda811667e2c0f109cefb66c9eb9b589163f53bc2b2350",
+    "garment_load.py": "598a697eb015eaef9fd6f6b82313ad8a6fab3f5ffa849ab3935649eea68f159e"
+  },
+  "stop": "package overlap cutoff",
+  "task": "gshort1grip",
+  "terminal_sample": {
+    "bandwidth": "2",
+    "core_guard": "51.0",
+    "core_worker": "50.0",
+    "cpu": "88.0",
+    "foreign": "0",
+    "free": "7313",
+    "hold": "0",
+    "locked": "0",
+    "power": "34.33",
+    "s": "781.1609",
+    "state": "abort",
+    "temp": "50",
+    "throttle_guard": "0",
+    "throttle_worker": "0",
+    "utc": "2026-12-17T00:55:39.644+00:00",
+    "util": "30",
+    "worker": "166.0"
+  }
+}

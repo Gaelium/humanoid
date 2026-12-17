@@ -49,10 +49,13 @@ def activity_window(folder,rows,order,stop,aborted):
 def windows(folder):
     items = [load(p) for p in sorted(folder.glob("window-*.json"))]
     counts = Counter()
-    last = 1.
+    policy = load(folder/"policy.json") if (folder/"policy.json").exists() else None
+    steady = bool(policy and policy["name"]=="steady01")
+    last = 2. if steady else 1.
     changes = []
     for i,r in enumerate(items,1):
-        require(r["minute"]==i and r["before"]==last and r["after"] in (1.,2.,3.,5.,7.) and
+        require(r["minute"]==i and r["before"]==last and r["after"] in (1.,2.,3.,5.,7.)
+                and (not steady or r["after"]>=2.) and
                 60.<=r["end"]-r["begin"]<=61. and 0.<=r["run_s"]<=61.
                 and r["package"]<85 and r["worker"]<76 and r["gpu"]<74 and r["free"]>=2304)
         counts[str(int(last))] += 1
@@ -61,9 +64,13 @@ def windows(folder):
         last = r["after"]
     info = dict(windows=len(items),opening_ratios=dict(counts),changes=changes,
                 window_hash=sha(json.dumps(items,sort_keys=True).encode()))
-    if (folder/"policy.json").exists():
+    if steady:
+        from .garment_live import SOURCES
+        require(set(policy["files"])==set(SOURCES) and all(
+                r["rising"]==(r["median"]>55 or r["p95"]>63) for r in items))
+        info.update(policy=policy,rising_windows=[r["minute"] for r in items if r["rising"]])
+    elif policy:
         from .garment_active import SOURCES
-        policy = load(folder/"policy.json")
         require(policy["name"]=="isolated01" and set(policy["files"])==set(SOURCES) and
                 all("isolated" in r and "checking" in r for r in items))
         info.update(policy=policy,isolated_windows=[r["minute"] for r in items if r["isolated"]])
@@ -76,7 +83,7 @@ def attempt(folder,cell,stage,headers):
     start = load(folder/"start.json")
     code = folder.name.split("-")[0]
     action,phase,item,resume = decode(code)
-    require(start["task"]==code and action=="run" and phase==stage and item==cell and start["ratio"]==1.)
+    require(start["task"]==code and action=="run" and phase==stage and item==cell)
     text,d = log(folder)
     raw = read(folder/"device.csv")
     begin,finish = reconcile(raw,d)
@@ -90,6 +97,8 @@ def attempt(folder,cell,stage,headers):
     schedule = dict(registration="cxdual02",folder=folder.name,first=start["first"],ratio=start["ratio"],
                     begin_utc=begin,end_utc=finish,files=start["files"],log_sha256=sha(text),
                     **windows(folder))
+    steady = schedule.get("policy",{}).get("name")=="steady01"
+    require(start["ratio"]==(2. if steady else 1.))
     if stopped:
         # Only a CPU overlap cutoff or the individually reviewed lease interruption is supported.
         # No modification of raw evidence. Include the last sample in peak and stop accounting.
@@ -116,8 +125,16 @@ def attempt(folder,cell,stage,headers):
                 and end["result"]==sha(read(folder/"result.json")) and data["end"]<=end["stop"])
         schedule.update(stop=None,observed_process_pct=100.*end["cpu_ns"]*1.e-9/(end["stop"]-start["start"]),
                         additional_sources=data["files"],result_sha256=end["result"])
+        if steady:
+            schedule["p95_C"] = sorted(r["cpu"] for r in rows)[(95*len(rows)-1)//100]
+            schedule["peak_worker_C"] = max(r["core_worker"] for r in rows)
     schedule.update(native=native(NATIVE,t0,t1,monotonic=True),**activity(rows,t0,t1),
                     loaded=activity_window(folder,rows,int(replay),START+table.END[stage],stopped))
+    if steady:
+        schedule["qualified"] = bool(not stopped and schedule["p95_C"]<=65 and
+            schedule["peak_worker_C"]<=68 and d["peak_gpu_C"]<=67 and d["min_free_MiB"]>=3072 and
+            0.<schedule["observed_process_pct"]<=12.5 and schedule["native"]["change_pp"]>=-2. and
+            schedule["loaded"] and schedule["loaded"]["exchanges_s"]>=5.)
     return dict(cell=cell,stage=stage,run=h["run"],utc=h["utc"],restored=int(replay),
                 start_sha256=sig,guard_sha256=sha(raw),device=d,schedule=schedule)
 

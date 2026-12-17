@@ -166,3 +166,17 @@ vary. These clustered observations cannot establish a causal
 percentage or independent household generalization. Preserve
 the 1:7 recovery and trial criteria, including all nonperiodic
 spikes, whether or not the clock pattern returns.
+
+## Supplementary readback while the native lease is busy
+
+Use `bash cx/heat_follow.sh N` under the 1:7 cxtwin01 CPU
+companion after each six-hour block has closed and the usual
+cool admission has passed. This reads the same observations
+with the original follow-up function. To keep the hash stable
+while a file is growing, stop each input at the first complete
+row crossing the block's upper boundary. Do not add any
+measurements across simultaneous guards. Report the primary
+series as registered, and the new companion GPU series as a
+separate observation of the same host. It may reveal short
+events between the primary readings, and may lack coverage
+of many targets. Only the guard reader changes.
