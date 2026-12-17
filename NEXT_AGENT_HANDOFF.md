@@ -566,3 +566,12 @@ a trajectory by itself. The new [speed wrapper](cx/JOIN_PACE.md)
 is restricted to cxjoin01 and cxjoin02 after the independent
 cxtwin02 timing series. It needs the committed terminal receipt.
 Use the existing CPU launcher when no increase qualifies.
+
+The [revised long sock](cxcloth/transfer_observations.md)
+passed the pressure count with an opposing-pad collision.
+Verify all four invocations and the independent replay using
+`python -B -s -m cx.garment_read long1 grip along1grip-ebc34ace374d46daa59e881b702af4ef`.
+Continue the unmodified long0 control, then the complete stages,
+preserving failed trials. The [early goal check](cx/results/cxgoal02.json)
+kept the refusals and spared the path search, with no task gain.
+Use only on compiled rigid models with fixed obstacles.

@@ -1124,3 +1124,17 @@ component studies.
   secondary CPU speed on the separate integrated trials once
   the registered timing series closes. No new task or speed
   gain until measured. Keep unchanged launchers as controls.
+
+- 17 December UTC from `e6ecd75573ed6778347964093c65dd5e9c86aa8b`.
+  [Early goal check](cx/results/cxgoal02.json) registered
+  at `dbcb18797a5df3f7c1f67fa75872562e8890a760` kept B and D
+  refusals in six selected cases with 0 versus 445,428 checks.
+  No added successes. Rerun `bash cx/goal_gate.sh` and verify
+  the reported ID. Independently, Codex's [long sock](cxcloth/transfer_observations.md)
+  reached 480/480 samples like the short revised cuff. Pad
+  collision at 11.45 s makes that pressure signal inadequate
+  for clean pickup. No equivalent Fable experiment. Four GPU
+  invocations averaged 15.79% activity and 2.85 saved exchanges/s.
+  Run `python -B -s -m cx.garment_read long1 grip` then the
+  same with the recorded CPU audit ID. Compare face coverage
+  during closure after long0. Keep the collision through carry.

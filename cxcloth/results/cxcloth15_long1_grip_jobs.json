@@ -1,0 +1,454 @@
+[
+  {
+    "cell": "long1",
+    "device": {
+      "busy_intervals": 6,
+      "elapsed_s": 161.387,
+      "exit": -9,
+      "light": true,
+      "max_interval_ms": 68.55,
+      "min_free_MiB": 7287,
+      "observed_worker_samples": 2983,
+      "paced": true,
+      "peak_W": 33.25,
+      "peak_activity_pct": 55,
+      "peak_cpu_C": 85.0,
+      "peak_gpu_C": 51,
+      "peak_worker_MiB": 192.0,
+      "rest_s": 136.161,
+      "samples": 3044,
+      "service_intervals": 0
+    },
+    "guard_sha256": "9c70ad4ac5909da685e83dc455f1adc9b63497c4deb329cfed0d2cb66d123092",
+    "restored": 0,
+    "run": "311f53f73135441caadb71156ab47274",
+    "schedule": {
+      "allocated_s": 158.00099992752075,
+      "begin_utc": "2026-12-17T01:11:03.843+00:00",
+      "changes": [],
+      "end_utc": "2026-12-17T01:13:45.113+00:00",
+      "files": {
+        "co_run.py": "f983978f0c5092f30c6862ed9066e3160ddd54b60f555cc09a772a296c1bbd2c",
+        "co_run.sh": "27767b8d905a131a9c71feb033df20adc1c4de49c8f66c8eddb1d1dac41805e1",
+        "cool.py": "19a94be3eac4952fb11b753dd5e73cc1cce6b64d6ff96d12183909d269c21a52",
+        "device.py": "b63c82dac00dae6b5fdda811667e2c0f109cefb66c9eb9b589163f53bc2b2350",
+        "garment_load.py": "598a697eb015eaef9fd6f6b82313ad8a6fab3f5ffa849ab3935649eea68f159e"
+      },
+      "first": 321,
+      "folder": "glong1grip-b7e1e7efccca4f35ac4851fe5a51dc2c",
+      "loaded": {
+        "allocated_s": 41.652710914611816,
+        "cpu_pct": 3.6262529756980078,
+        "exchanges_s": 11.571875861527992,
+        "markers": 1,
+        "mean_GPU_pct": 26.988557757752403,
+        "mean_W": 20.454986136733165,
+        "mean_bandwidth_pct": 1.3504165087520654,
+        "timed": 482,
+        "unsuspended_s": 9.896710395812988,
+        "wall_s": 41.652710914611816
+      },
+      "log_sha256": "eba665b30f9f1551bc94e1269b5aa2c36e18c6b812e45760784fa2f3086f13d4",
+      "mean_GPU_pct": 23.04160105277082,
+      "mean_W": 12.763236986592227,
+      "mean_bandwidth_pct": 4.478408875861707,
+      "native": {
+        "change_pp": 0.3962299250169199,
+        "clock": "elapsed",
+        "max_offset_deviation_ms": 45.00007629394531,
+        "overlap": {
+          "peak_logged_C": 80.0,
+          "transitions": 539,
+          "unsuspended_pct": 10.146958517974065
+        },
+        "prior": {
+          "peak_logged_C": 83.0,
+          "transitions": 516,
+          "unsuspended_pct": 9.750728592957145
+        }
+      },
+      "observed_process_pct": null,
+      "opening_ratios": {
+        "2": 2
+      },
+      "policy": {
+        "files": {
+          "GARMENT_LIVE.md": "8f0644fc26f950b683c326df1b388de1ee9c93c1679e48ab41cb3f1fa35d7ccc",
+          "garment_live.py": "00400d8db91d1dd9b9d001da0b35fbce2ebd06fbbc998d11d9c90358c8f777e4",
+          "garment_live.sh": "e10af77405fe9a6be6f3479667efa06ce705b4863a7ca3c826fdddde2b53b72d",
+          "garment_rule.py": "88165b9e8e5ff03d39aedfaad00327d634e2e7d66570a7370d5a182c0b51adf6"
+        },
+        "name": "steady01"
+      },
+      "qualified": false,
+      "ratio": 2.0,
+      "registration": "cxdual02",
+      "rising_windows": [],
+      "stop": "package overlap cutoff",
+      "unsuspended_s": 25.033000469207764,
+      "window_hash": "6f67f886faa020cf890e4cb33f78a5c60827efb4aca017e9cafbfee334626c30",
+      "windows": 2
+    },
+    "stage": "grip",
+    "start_sha256": "39c9c2510496bfe26e23ed578f21fc14905f260ee1c9aeb1342a94bc2fab08d3",
+    "utc": "2026-12-17T01:11:34.684403+00:00"
+  },
+  {
+    "cell": "long1",
+    "device": {
+      "busy_intervals": 118,
+      "elapsed_s": 1779.266,
+      "exit": -9,
+      "light": true,
+      "max_interval_ms": 114.1,
+      "min_free_MiB": 7287,
+      "observed_worker_samples": 33605,
+      "paced": true,
+      "peak_W": 34.03,
+      "peak_activity_pct": 62,
+      "peak_cpu_C": 87.0,
+      "peak_gpu_C": 52,
+      "peak_worker_MiB": 192.0,
+      "rest_s": 1584.606,
+      "samples": 33666,
+      "service_intervals": 0
+    },
+    "guard_sha256": "d4278338eabab3088948cbf3eba536780610b3d09ab6f9865c40bb1b71ae1962",
+    "restored": 482,
+    "run": "ca96d29588cf4f129a25c74b76bcc656",
+    "schedule": {
+      "allocated_s": 1775.8470001220703,
+      "begin_utc": "2026-12-17T01:36:10.226+00:00",
+      "changes": [
+        [
+          5,
+          2.0,
+          7.0,
+          true
+        ],
+        [
+          10,
+          7.0,
+          5.0,
+          false
+        ],
+        [
+          11,
+          5.0,
+          7.0,
+          true
+        ],
+        [
+          23,
+          7.0,
+          7.0,
+          true
+        ],
+        [
+          27,
+          7.0,
+          7.0,
+          true
+        ]
+      ],
+      "end_utc": "2026-12-17T02:05:49.374+00:00",
+      "files": {
+        "co_run.py": "f983978f0c5092f30c6862ed9066e3160ddd54b60f555cc09a772a296c1bbd2c",
+        "co_run.sh": "27767b8d905a131a9c71feb033df20adc1c4de49c8f66c8eddb1d1dac41805e1",
+        "cool.py": "19a94be3eac4952fb11b753dd5e73cc1cce6b64d6ff96d12183909d269c21a52",
+        "device.py": "b63c82dac00dae6b5fdda811667e2c0f109cefb66c9eb9b589163f53bc2b2350",
+        "garment_load.py": "598a697eb015eaef9fd6f6b82313ad8a6fab3f5ffa849ab3935649eea68f159e"
+      },
+      "first": 346,
+      "folder": "glong1gripr-b8c4922d884749128534b04e836fa7f2",
+      "loaded": {
+        "allocated_s": 1014.3118567466736,
+        "cpu_pct": 1.4461591646033085,
+        "exchanges_s": 3.9435603294924393,
+        "markers": 2,
+        "mean_GPU_pct": 15.82672983753245,
+        "mean_W": 13.419913743805987,
+        "mean_bandwidth_pct": 1.138099538213832,
+        "timed": 4000,
+        "unsuspended_s": 123.44484853744507,
+        "wall_s": 1014.3118567466736
+      },
+      "log_sha256": "e96866642380579e8254bb3db303e51f1e3e59bb57d76064921c595b1f1b7a09",
+      "mean_GPU_pct": 15.159081735645676,
+      "mean_W": 12.424043905777543,
+      "mean_bandwidth_pct": 1.4665356618788672,
+      "native": {
+        "change_pp": 1.768374513540186,
+        "clock": "elapsed",
+        "max_offset_deviation_ms": 54.99982833862305,
+        "overlap": {
+          "peak_logged_C": 83.0,
+          "transitions": 5599,
+          "unsuspended_pct": 9.484202544977459
+        },
+        "prior": {
+          "peak_logged_C": 88.0,
+          "transitions": 4637,
+          "unsuspended_pct": 7.7158280314372725
+        }
+      },
+      "observed_process_pct": null,
+      "opening_ratios": {
+        "2": 5,
+        "5": 1,
+        "7": 23
+      },
+      "policy": {
+        "files": {
+          "GARMENT_LIVE.md": "8f0644fc26f950b683c326df1b388de1ee9c93c1679e48ab41cb3f1fa35d7ccc",
+          "garment_live.py": "00400d8db91d1dd9b9d001da0b35fbce2ebd06fbbc998d11d9c90358c8f777e4",
+          "garment_live.sh": "e10af77405fe9a6be6f3479667efa06ce705b4863a7ca3c826fdddde2b53b72d",
+          "garment_rule.py": "88165b9e8e5ff03d39aedfaad00327d634e2e7d66570a7370d5a182c0b51adf6"
+        },
+        "name": "steady01"
+      },
+      "qualified": false,
+      "ratio": 2.0,
+      "registration": "cxdual02",
+      "rising_windows": [],
+      "stop": "package overlap cutoff",
+      "unsuspended_s": 194.59598922729492,
+      "window_hash": "866a4de184270074bb25d90e7decd1d4561a0a65ac56239ca2d30ea904ea9317",
+      "windows": 29
+    },
+    "stage": "grip",
+    "start_sha256": "6fea65aeaa1c9006d63655aefbdf79c1b88c1fb594906d510af54d63a0feb653",
+    "utc": "2026-12-17T01:36:44.544029+00:00"
+  },
+  {
+    "cell": "long1",
+    "device": {
+      "busy_intervals": 76,
+      "elapsed_s": 1017.225,
+      "exit": -9,
+      "light": true,
+      "max_interval_ms": 97.64,
+      "min_free_MiB": 7313,
+      "observed_worker_samples": 19172,
+      "paced": true,
+      "peak_W": 32.34,
+      "peak_activity_pct": 58,
+      "peak_cpu_C": 85.0,
+      "peak_gpu_C": 51,
+      "peak_worker_MiB": 166.0,
+      "rest_s": 899.593,
+      "samples": 19239,
+      "service_intervals": 0
+    },
+    "guard_sha256": "1128c8d69869eeb34cf213f54ba0836e60d4efd0df9eea6fb42ecff255340656",
+    "restored": 5882,
+    "run": "963eba7e05f241bcb9aa7029c3f48bf1",
+    "schedule": {
+      "allocated_s": 1013.4670000076294,
+      "begin_utc": "2026-12-17T02:22:45.234+00:00",
+      "changes": [
+        [
+          5,
+          2.0,
+          7.0,
+          true
+        ],
+        [
+          10,
+          7.0,
+          7.0,
+          true
+        ],
+        [
+          15,
+          7.0,
+          5.0,
+          false
+        ]
+      ],
+      "end_utc": "2026-12-17T02:39:42.335+00:00",
+      "files": {
+        "co_run.py": "f983978f0c5092f30c6862ed9066e3160ddd54b60f555cc09a772a296c1bbd2c",
+        "co_run.sh": "27767b8d905a131a9c71feb033df20adc1c4de49c8f66c8eddb1d1dac41805e1",
+        "cool.py": "19a94be3eac4952fb11b753dd5e73cc1cce6b64d6ff96d12183909d269c21a52",
+        "device.py": "b63c82dac00dae6b5fdda811667e2c0f109cefb66c9eb9b589163f53bc2b2350",
+        "garment_load.py": "598a697eb015eaef9fd6f6b82313ad8a6fab3f5ffa849ab3935649eea68f159e"
+      },
+      "first": 393,
+      "folder": "glong1gripr-41614bf1625e4d778751bc411b1999e8",
+      "loaded": {
+        "allocated_s": 641.1618263721466,
+        "cpu_pct": 1.5111316863359818,
+        "exchanges_s": 4.05513848931314,
+        "markers": 2,
+        "mean_GPU_pct": 15.775765386654165,
+        "mean_W": 13.668777859503587,
+        "mean_bandwidth_pct": 1.1352056468713643,
+        "timed": 2600,
+        "unsuspended_s": 77.79783129692078,
+        "wall_s": 641.1618263721466
+      },
+      "log_sha256": "be57ed4203e27d69caf24adbac4dd15c8bf01d2f7d4854ff094c74d0346b2881",
+      "mean_GPU_pct": 16.140156133186167,
+      "mean_W": 12.5116638010025,
+      "mean_bandwidth_pct": 1.8086660020505858,
+      "native": {
+        "change_pp": -0.7254933402447499,
+        "clock": "elapsed",
+        "max_offset_deviation_ms": 65.99998474121094,
+        "overlap": {
+          "peak_logged_C": 83.0,
+          "transitions": 3132,
+          "unsuspended_pct": 9.283345505940225
+        },
+        "prior": {
+          "peak_logged_C": 80.0,
+          "transitions": 3335,
+          "unsuspended_pct": 10.008838846184975
+        }
+      },
+      "observed_process_pct": null,
+      "opening_ratios": {
+        "2": 5,
+        "5": 1,
+        "7": 10
+      },
+      "policy": {
+        "files": {
+          "GARMENT_LIVE.md": "8f0644fc26f950b683c326df1b388de1ee9c93c1679e48ab41cb3f1fa35d7ccc",
+          "garment_live.py": "00400d8db91d1dd9b9d001da0b35fbce2ebd06fbbc998d11d9c90358c8f777e4",
+          "garment_live.sh": "e10af77405fe9a6be6f3479667efa06ce705b4863a7ca3c826fdddde2b53b72d",
+          "garment_rule.py": "88165b9e8e5ff03d39aedfaad00327d634e2e7d66570a7370d5a182c0b51adf6"
+        },
+        "name": "steady01"
+      },
+      "qualified": false,
+      "ratio": 2.0,
+      "registration": "cxdual02",
+      "rising_windows": [],
+      "stop": "package overlap cutoff",
+      "unsuspended_s": 117.47800660133362,
+      "window_hash": "9006168a527cfcf8b26b5d4d0dc92f7937cf79523849dcac59396ffd8bceb41b",
+      "windows": 16
+    },
+    "stage": "grip",
+    "start_sha256": "549472e29c46d61943ed407417eb4606dd6d42c6b438cc55957013d9011f5deb",
+    "utc": "2026-12-17T02:23:17.359393+00:00"
+  },
+  {
+    "cell": "long1",
+    "device": {
+      "busy_intervals": 25,
+      "elapsed_s": 433.973,
+      "exit": 0,
+      "light": true,
+      "max_interval_ms": 79.32,
+      "min_free_MiB": 7287,
+      "observed_worker_samples": 8136,
+      "paced": true,
+      "peak_W": 13.81,
+      "peak_activity_pct": 57,
+      "peak_cpu_C": 83.0,
+      "peak_gpu_C": 45,
+      "peak_worker_MiB": 192.0,
+      "rest_s": 392.088,
+      "samples": 8198,
+      "service_intervals": 0
+    },
+    "guard_sha256": "98772429fe135e01d182fd4fbe4e877404f9cbfebc8580d042faed2398c9350d",
+    "restored": 9082,
+    "run": "49d417f804aa442ca7e512041d62d536",
+    "schedule": {
+      "additional_sources": {
+        "GARMENT_LOAD.md": "159f91534ecdbb461f265f09f9d1683f40173f1781705d61cf69630fb5ba8921",
+        "garment_load.sh": "7453b10a73a597b3c04df780f03a9498cf3c50aa2fc8bc0e190185d634cf81be",
+        "garment_rule.py": "88165b9e8e5ff03d39aedfaad00327d634e2e7d66570a7370d5a182c0b51adf6"
+      },
+      "allocated_s": 430.5809998512268,
+      "begin_utc": "2026-12-17T02:46:17.918+00:00",
+      "changes": [
+        [
+          2,
+          2.0,
+          7.0,
+          true
+        ],
+        [
+          7,
+          7.0,
+          5.0,
+          false
+        ]
+      ],
+      "end_utc": "2026-12-17T02:53:31.837+00:00",
+      "files": {
+        "co_run.py": "f983978f0c5092f30c6862ed9066e3160ddd54b60f555cc09a772a296c1bbd2c",
+        "co_run.sh": "27767b8d905a131a9c71feb033df20adc1c4de49c8f66c8eddb1d1dac41805e1",
+        "cool.py": "19a94be3eac4952fb11b753dd5e73cc1cce6b64d6ff96d12183909d269c21a52",
+        "device.py": "b63c82dac00dae6b5fdda811667e2c0f109cefb66c9eb9b589163f53bc2b2350",
+        "garment_load.py": "598a697eb015eaef9fd6f6b82313ad8a6fab3f5ffa849ab3935649eea68f159e"
+      },
+      "first": 416,
+      "folder": "glong1gripr-a822a9c5a4614bdc8d2a658047825800",
+      "loaded": {
+        "allocated_s": 261.71128821372986,
+        "cpu_pct": 0.9081116910246132,
+        "exchanges_s": 2.2926026771531625,
+        "markers": 1,
+        "mean_GPU_pct": 13.045652410053744,
+        "mean_W": 11.65201643490772,
+        "mean_bandwidth_pct": 1.0869737029719402,
+        "timed": 600,
+        "unsuspended_s": 23.732287645339966,
+        "wall_s": 261.71128821372986
+      },
+      "log_sha256": "126ff587a7b8dfc62609dd8e8566930d4495cb9e56810ed58f5cb0d87d5745a3",
+      "mean_GPU_pct": 14.873978854160669,
+      "mean_W": 10.43158896295854,
+      "mean_bandwidth_pct": 2.6288892833957207,
+      "native": {
+        "change_pp": -1.6772715850761166,
+        "clock": "elapsed",
+        "max_offset_deviation_ms": 39.999961853027344,
+        "overlap": {
+          "peak_logged_C": 80.0,
+          "transitions": 1297,
+          "unsuspended_pct": 9.097089530630447
+        },
+        "prior": {
+          "peak_logged_C": 82.0,
+          "transitions": 1534,
+          "unsuspended_pct": 10.774361115706563
+        }
+      },
+      "observed_process_pct": 4.3537250354025385,
+      "opening_ratios": {
+        "2": 2,
+        "7": 5
+      },
+      "p95_C": 60.0,
+      "peak_worker_C": 60.0,
+      "policy": {
+        "files": {
+          "GARMENT_LIVE.md": "8f0644fc26f950b683c326df1b388de1ee9c93c1679e48ab41cb3f1fa35d7ccc",
+          "garment_live.py": "00400d8db91d1dd9b9d001da0b35fbce2ebd06fbbc998d11d9c90358c8f777e4",
+          "garment_live.sh": "e10af77405fe9a6be6f3479667efa06ce705b4863a7ca3c826fdddde2b53b72d",
+          "garment_rule.py": "88165b9e8e5ff03d39aedfaad00327d634e2e7d66570a7370d5a182c0b51adf6"
+        },
+        "name": "steady01"
+      },
+      "qualified": false,
+      "ratio": 2.0,
+      "registration": "cxdual02",
+      "result_sha256": "962831057c70c92d9900ed52e68952253bfcbe4b53cec26e7cc5ac9233a4bb97",
+      "rising_windows": [],
+      "stop": null,
+      "unsuspended_s": 41.74699664115906,
+      "window_hash": "6f9a9edddef9efb3789104053ef9637755ddc241cc94b3ab00487521fb52920c",
+      "windows": 7
+    },
+    "stage": "grip",
+    "start_sha256": "70dd5c79a09799e73c95716eb6e080bc23816e67949b573266f1a803813788e7",
+    "utc": "2026-12-17T02:46:49.686331+00:00"
+  }
+]

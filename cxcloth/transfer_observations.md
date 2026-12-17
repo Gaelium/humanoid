@@ -92,3 +92,42 @@ separate, including all 30 verified blocks through tick 43,400.
 Reproduce with `python -B -s -m cx.restore_stop`. The previous
 [design projection](../cx/results/cxdual03_design.json) cannot
 stand in for future data.
+
+## Revised long-cuff Grip · 17 December UTC
+
+[Independent replay](results/cxcloth15_long1_grip_audit.json)
+checked 296 frames, all 9,682 exchanges, scores and a 14.10 mm
+minimum coverage margin. The revised grasp produced paired
+pressure above 50 mN at all 480 decision samples with no lower
+reaction. **The jaws also met.** The first opposing pad contact
+was recorded at tick 45,819 (11.45475 s). The monitor logged
+a collision at 11.45 s. Peak jaw loads of 0.657 and 0.630 N
+were well below the revised short pattern's 2.38 and 2.36 N.
+A [pressure-only gate](results/cxcloth15_long1_grip.json) marks
+this motion eligible to try carrying. Keep the collision in
+the complete score. Neither pressure nor a quiet lower layer
+shows that the robot can separate, carry or fold the article.
+Next inspect coverage of the closing faces and the location
+of the material relative to them in the paired long recordings.
+
+| Invocation | Restored | Additional saved | Seconds | Mean GPU | Package peak | End |
+|---|---:|---:|---:|---:|---:|---|
+| First | 0 | 482 | 161.387 | 23.04% | 85 °C | CPU stop |
+| Second | 482 | 5,400 | 1,779.266 | 15.16% | 87 °C | CPU stop |
+| Third | 5,882 | 3,200 | 1,017.225 | 16.14% | 85 °C | CPU stop |
+| Fourth | 9,082 | 600 | 433.973 | 14.87% | 83 °C | Grip complete |
+
+[Four GPU guards](results/cxcloth15_long1_grip_jobs.json),
+[CPU audit and totals](results/cxdual02_long1_grip_audit.json).
+Over 3,391.851 device seconds the machine averaged **15.79%**
+whole-GPU activity, 12.21 W and **2.85 unique exchanges/s**.
+The last loaded interval achieved 2.29/s. The inner meter
+reported 315 software thermal samples, 315 power cap samples
+and zero hardware thermal samples. Allow for overlap of
+holds and for other users of the graphics device. At the third
+stop the GPU feeder had been suspended for over 0.25 s, its
+core was at 50 °C and GPU at 44 °C. The native worker had
+recently resumed. Attribution to any single process remains
+unresolved. All stop limits stand. These data do not qualify
+a faster pacing policy. The remaining control and full stages
+must run even when Grip showed a collision.

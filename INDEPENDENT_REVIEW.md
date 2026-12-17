@@ -519,3 +519,16 @@ report destination-ID`. Keep Fable's refusals as failures under
 the benchmark and investigate a cheaper way to reach the same
 decision. Soft contact permits penetration and the neighbors in
 ordinary homes might move. Test relocation as a separate action.
+
+The [separate early-stop test](cx/results/cxgoal02.json)
+reached the same six refusals through the original G7 entry
+points. It eliminated all 445,428 search checks on these
+selected conflicts. It left the original method attached
+on six matched successful inputs. Those six motions were
+not rerun. Full refusal CPU time totaled 0.368 s under the
+new check versus 703.679 s on the historical runs. Planning
+wall times were 4.988 and 6,478.149 s respectively. Host
+pacing differed. Reproduce with the [guarded commands](cx/GOAL_GATE.md).
+Adopt as a selectable planning aid on verified static geometry
+only. A camera estimate or a movable canister would require
+a different decision rule. No new success or control edits.

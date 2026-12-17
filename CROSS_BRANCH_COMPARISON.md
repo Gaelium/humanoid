@@ -502,3 +502,13 @@ on all three, B and D refused all three. Their searches used
 result explains a limitation of each goal, independent of
 whether it explains the first failure in each trajectory.
 No denominator change, new attempts or generalization inference.
+
+### Matched refusal and long-cuff results
+
+Codex [early rejection](cx/results/cxgoal02.json) used 0 path
+checks over the same six Fable refusals. All six still failed.
+An additional six controls tested the absence of a veto only.
+The [long sock](cxcloth/transfer_observations.md) acquired
+pressure at all 480 closing samples but recorded a collision.
+No complete laundry outcome yet. The CPU and GPU repeats and
+individual samples do not increase the household denominator.

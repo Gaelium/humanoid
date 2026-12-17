@@ -1,0 +1,319 @@
+{
+  "utc": "2026-12-17T02:46:49.686331+00:00",
+  "run": "49d417f804aa442ca7e512041d62d536",
+  "revision": "cfc67fbbfd750db95f1d87557f318cc1e21edb23",
+  "execution_revision": "e6ecd75573ed6778347964093c65dd5e9c86aa8b",
+  "resume": true,
+  "through": "grip",
+  "max_blocks": null,
+  "root_sha256": "885c87ac9f0a132ff3f736a00a098ad49687946508fbf1c92d7920b7ddf04e18",
+  "source": {
+    "batch": "cxcloth15",
+    "checkpoint": "0db3004dc9689f8f8f0aa4af2199df5ce8d044ee",
+    "runtime": {
+      "python": "3.12.16",
+      "platform": "x86_64",
+      "mujoco-core": "4.1.0",
+      "mujoco-warp": "4.1.0",
+      "warp-lang": "1.20.1+cu12",
+      "newton": "1.9.0",
+      "nvidia-ml-py": "13.620.70",
+      "numpy": "2.2.6",
+      "scipy": "1.15.3",
+      "mujoco": "4.1.0",
+      "lock": "07bb62f6399509f47c5cc4017c0b88ba29fd0ca89c6fbbd1b8933c1f3abf64fa"
+    },
+    "historical_sha256": "96207a10ad6d45f581a0640b1c70bae59fc0df70071f130c66f3bed928871d37",
+    "robot_sha256": "b2dfa0e28ac93dd5d245f79f3c0242d8d1fe722423b9c94e360eb92fcad83f54",
+    "source_sha256": {
+      "access.py": "3b7a8b4c1c26bc018695a7ea81e882a64b924249971f42c21b62b11b5d9ed2b9",
+      "cuff.py": "e90ffd258ff4434cce9524771a01b2081ac6feb1d2ee7c934c478d9f5caa8b57",
+      "transport.py": "1a62dc6697b7eb7078eace3562370c057c6f9cbbdd490f7591046ff16927fa64",
+      "reaction.py": "85450895dcc62b72a00fcabc78a721ff9748ce192517ef7a6338393f072758bd",
+      "moving.py": "f43bd9f1bf2252229a44d439d985a79973bd2c21f820c50d9bf266208ea2aeaa",
+      "material_sites.py": "9c902198557bd8525d4fa8bb17333b028d7ac5a128238b420c570762dc6130db",
+      "coupled_setup.py": "46566ec1e9ade498359adde20ca4fe8bd658872331e39c6793cdc5fb756f019b",
+      "coupled_log.py": "860537b8315125779c070378257564a0ee75124ed0118049abd41a0d7dc10cf8",
+      "coupled_study.py": "8cefb79401d14902cf7b56cbbba8c940a7d453461b34da2f91bb46b57caa8b4b",
+      "kernel_control.py": "49942c873db7cc6d68dc4735c6be3d261ff406a0a66f54b3b55946a59dc585e6",
+      "protocol09.md": "9875f9c9744d510cfbfa7ddf0147f05db6d16fad47b1dcf4163e860bedefd151"
+    },
+    "additions": {
+      "transfer.py": "30a070b54bb6cf6a8419ed2bdfa9af1905212441b5998736dfe005f3e7fdb5c6",
+      "protocol15.md": "8ac01a502ceac2187e475bff313b09d6b0523944c4870257de9c426989193647",
+      "coupled_frames.py": "7ebb64ed76850c961bddd37fed8f6250aa4c3c1a7fdec0901450c14df6cff02c",
+      "carry.py": "d80ff40687b72888a04f16e1de3a9540ed5798ad3db929290eca633f8b5aeb51",
+      "coupled_audit.py": "a9c0602d3b8dd94d7132f23ccd81de93c67998b7f9bc77dd452485cbf73504a9"
+    }
+  },
+  "cell": {
+    "cell": "long1",
+    "pattern": {
+      "length_mm": 228,
+      "width_mm": 80,
+      "mass_g": 32,
+      "x_mm": 12,
+      "y_mm": 4,
+      "yaw": 0.21
+    },
+    "inputs": {
+      "end": 2,
+      "rule": "stagger12",
+      "aim_mm": 5.5,
+      "deeper_mm": 0.25
+    },
+    "reference": "pilelift-0000-acd8cae3",
+    "nominal_controller": "both2",
+    "original_revision": "571035aa28a031a524d1b057d56d8bd48e84223e",
+    "shard_sha256": "2e904ddcae617521291fd72d7ab74a391506701c7538eb0fdb2d8de99f0c23de",
+    "archived_geometry_matches": false,
+    "room_sha256": "46f3067937102f31b70564c5c192f5e9715d9a66edd18da35d90ea8a5cab5185",
+    "assets_sha256": "b03ab2a416762637732284ad76376d27d37b8831e06eced59f7886f7fd1745f1",
+    "mesh_sha256": "8563e723a9b9fb1709c1daee46c07b593c1d4da252b370e6032ff8c5de442ffb",
+    "top_sha256": "18e7e0efa19865a65b9d2dee54901242121f3235f6f95134375cfb9c68d44a35",
+    "initial_sha256": "cec4bb9f9649ac8ef4c16828f408c7f3d43b7b47a41239538618fd6f02f37fed",
+    "layers": [
+      {
+        "kind": "towel",
+        "size": [
+          0.274,
+          0.342
+        ],
+        "mass": 0.0387,
+        "height": 0.0,
+        "thickness": 0.003,
+        "center": [
+          0.54,
+          0.0
+        ],
+        "yaw": 0.0,
+        "mu": 0.63
+      },
+      {
+        "kind": "cloth",
+        "size": [
+          0.21372000000000002,
+          0.24282
+        ],
+        "mass": 0.0215,
+        "height": 0.0033,
+        "thickness": 0.002,
+        "center": [
+          0.556,
+          0.031
+        ],
+        "yaw": -0.23,
+        "mu": 0.41
+      },
+      {
+        "kind": "sock",
+        "size": [
+          0.228,
+          0.08
+        ],
+        "mass": 0.032,
+        "height": 0.0056,
+        "thickness": 0.004,
+        "center": [
+          0.552,
+          0.004
+        ],
+        "yaw": 0.21,
+        "mu": 0.54
+      }
+    ],
+    "vertices": 10718,
+    "strata": [
+      [
+        6090,
+        0.0015,
+        0.41298501728774495
+      ],
+      [
+        3410,
+        0.001,
+        0.4142941869184071
+      ],
+      [
+        1218,
+        0.002,
+        2.305929634508402
+      ]
+    ],
+    "initial_mesh_sha256": "338c5b54e28096ebb7fb2c743b449ad0d1e868dacfe74541c8feb7fba32d3a90",
+    "xyzt_sha256": "bab0079849612156c17c44ca34f796dd39881ed22694203b31443aae1ad11893",
+    "program": {
+      "reach_mm": 172.46738822165773,
+      "axis_margin": [
+        0.08899999999999997,
+        1.2896127189922082,
+        0.27543069454430213,
+        0.8849867108902241,
+        0.23447306120046374,
+        0.8181616327972163
+      ],
+      "worst_axis": 0,
+      "worst_s": 0.0,
+      "ratios": [
+        0.735664822140652,
+        0.4575754209771669,
+        0.36323438804646774,
+        0.20154551763637715,
+        0.0,
+        0.3680374790200215
+      ],
+      "speed_ratio": 0.735664822140652,
+      "time_s": 17.93,
+      "feasible": true
+    },
+    "reference_faults": [],
+    "sites": 47741,
+    "top_sites": 10287,
+    "width_mm": 56.0,
+    "sites_sha256": "e21f941a4d31b7cebdd9e0b67df352605d40c8045cacf180c48fcd880f2a1874",
+    "terms": 4596648
+  },
+  "journal": {
+    "file_sha256": "6036ee5f76ed3a5f495e113483bc88cb255d986be5769a246b8b0fa0c123791f",
+    "contents_sha256": "2a06c2e32e0f43d1c31d723ca00fc857373f03cc937f7e5331973e9f42a9b5c8",
+    "key_sha256": "6c9b38231240f6098984e114e12c0ab1fa5a345bfed8287f587dfb7e89caef97"
+  },
+  "frame_rate": 25,
+  "block_ticks": 200,
+  "clock": 580920,
+  "performance": {
+    "setup_s": 7.74411259702174,
+    "samples": 696,
+    "peak_process_mib": 166.0,
+    "min_free_mib": 7313.625,
+    "peak_used_mib": 874.375,
+    "peak_temperature_c": 44,
+    "mean_gpu_pct": 15.528735632183908,
+    "peak_gpu_pct": 52,
+    "mean_memory_pct": 2.406609195402299,
+    "peak_power_w": 13.132,
+    "mean_clock_mhz": 1426.875,
+    "thermal_samples": 315,
+    "device": "NVIDIA GeForce RTX 4070 Laptop GPU",
+    "sm": 89,
+    "driver": "560.35.05",
+    "vram_mib": 8188.0,
+    "initial_free_mib": 7321.625,
+    "initial_temperature_c": 42,
+    "hardware_thermal_samples": 0,
+    "software_thermal_samples": 315,
+    "power_cap_samples": 315,
+    "paced_groups": 226,
+    "guard_wait_s": 129.16778315440752,
+    "wall_s": 375.67976124503184,
+    "cuda_interval_ms": 375680.75,
+    "cooldown_checks": 0,
+    "new_steps": 36000,
+    "replayed_exchanges": 9082
+  },
+  "interference_tick": 45819,
+  "monitor_events": {
+    "collision": 11.45
+  },
+  "terminal_rigid_sha256": "2007edbeb291adbb7684c84f235b6d5f96944e323324109feb51f14d75e8071c",
+  "phase": "grip",
+  "outcome": "diagnostic",
+  "probe": {
+    "samples": 450,
+    "lower_peak_N": 0.0,
+    "front_peak_up_mm": 1.8904246165587546,
+    "edge": {
+      "inward_mm": 0.00041696601115445676,
+      "outward_mm": 6.848395707795976,
+      "inward_20ms": false,
+      "outward_20ms": true
+    },
+    "body": {
+      "inward_mm": 1.1198970737832967e-05,
+      "outward_mm": 6.899278440855316,
+      "inward_20ms": false,
+      "outward_20ms": true
+    },
+    "inboard": {
+      "coverage": 1.0,
+      "observations": 366,
+      "paired_ms": 1825,
+      "loaded_path_mm": 11.310299457784327,
+      "closing_path_mm": 10.999512225956783,
+      "resolved": true
+    },
+    "outboard": {
+      "coverage": 1.0,
+      "observations": 223,
+      "paired_ms": 1110,
+      "loaded_path_mm": 11.749471637842651,
+      "closing_path_mm": 11.544732451172179,
+      "resolved": true
+    }
+  },
+  "grip": {
+    "preimpact": {
+      "ticks": 4978,
+      "dropouts": [
+        0,
+        1921
+      ],
+      "ticks_above_mN": [
+        4978,
+        3041
+      ],
+      "peak_N": [
+        0.657265190279577,
+        0.629538120670865
+      ],
+      "normal_mNs": [
+        750.8899445473097,
+        282.9293277914153
+      ]
+    },
+    "closure_ticks": 6400,
+    "peak_N": [
+      0.657265190279577,
+      0.629538120670865
+    ],
+    "ticks_above_mN": [
+      6400,
+      4463
+    ],
+    "normal_mNs": [
+      926.088473108913,
+      436.7227655003877
+    ],
+    "lower_peak_N": 0.0,
+    "bilateral_50mN": 4397,
+    "acquisition_50mN": 480,
+    "bite": 1.0,
+    "carry_eligible": true
+  },
+  "lower_lift_mm": 0.15433273549214643,
+  "lower_drag_mm": 0.014188594573274965,
+  "progress": {
+    "begin": 37519,
+    "end": 47201,
+    "restored": 9082,
+    "fresh": 600,
+    "blocks": 49,
+    "chain_sha256": "9d9c635f1bb1160a65ba88bf61f2a138b2337f581140c95cbc9466346f094f1a",
+    "reactions_sha256": "8de270342f75ae94e47137abfb13232b0316aa3a34b6f63d6d9b3cdfd830947e",
+    "observed": 485,
+    "margin_mm": 14.098714828666282,
+    "margin_tick": 39960
+  },
+  "archive": {
+    "ticks": 9682,
+    "exact": false,
+    "first_changed": 39864,
+    "max_wrench_delta": 0.6548442521714606,
+    "max_normal_delta_N": 0.657265190279577
+  },
+  "archive_control_ok": true,
+  "finished": "2026-12-17T02:53:22.899776+00:00",
+  "invocation_s": 419.4129258080502,
+  "cpu_s": 17.477023813,
+  "peak_kib": 498844
+}
