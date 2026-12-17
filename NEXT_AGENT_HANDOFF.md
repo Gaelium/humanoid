@@ -543,3 +543,10 @@ The [device recovery projection](cx/RESTORE_DEVICE.md) is
 separate from the [secondary CPU step test](cx/TWIN_RATE.md).
 Neither can change the native worker's current settings. Only
 consider a live test after the relevant evidence gates pass.
+
+The cxdual03 test **closed incomplete** at 87 °C. See the
+[stopped long1 evidence](cxcloth/transfer_observations.md).
+Do not open a replacement 30–41 window. Keep the previous
+steady ceiling and original stops. The [destination inquiry](cx/DESTINATION.md)
+uses only the six named, already completed public observations.
+Keep blocked goals and all refusals in the final denominators.

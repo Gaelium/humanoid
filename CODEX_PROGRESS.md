@@ -1087,3 +1087,12 @@ component studies.
   Run `python -B -s -m cx.device_restore forward` after minute 41.
   Keep [CPU timing](cx/TWIN_RATE.md) independent of GPU waits.
   Neither qualification can promote the active native worker.
+
+- 17 December UTC after `1d33f15d816481e35d1f7847143a25c46bf16f93`.
+  [Device recovery](cx/results/cxdual03_incomplete.json)
+  stopped at 87 °C CPU before a complete forward minute.
+  No promotion or change to the active job. 5,882 total long1
+  exchanges retained. Recheck with `python -B -s -m cx.restore_stop`.
+  The [destination audit](cx/DESTINATION.md) tests a separate
+  explanation for costly Fable and checkpoint refusals using
+  exactly the scored tolerance and every existing outcome.

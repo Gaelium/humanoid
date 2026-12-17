@@ -69,3 +69,26 @@ invocation activity 21.72%, GPU peak 52 °C, CPU package peak
 work. All controls and the [CPU audit guard](results/cxdual02_short1_grip_audit.json)
 are retained. Continue long1, long0, then all four full motions,
 even if acquisition failed.
+
+## Interrupted long-cuff Grip · 17 December UTC
+
+The [first long1 attempt](../cx/results/cxdual02_long1_stop.json)
+ended at 85 °C CPU with 482 saved exchanges. A second invocation
+[ended at 87 °C CPU](../cx/results/cxdual03_incomplete.json) in
+minute 30, after saving another 5,400 in 1,779.27 s. Through
+the first 29 full minutes the controller had stepped from 1:2 to
+1:7, then 1:5 and 1:7. At the stop the worker was at 48 °C
+and the GPU at 44 °C. The device had averaged 15.16% busy.
+The native observer peaked at 83 °C in the same interval. These
+are different clocks on the same host. No throttle increment.
+No causal conclusion from a single interrupted attempt.
+
+The [registered forward test](../cx/RESTORE_DEVICE.md) needed
+minutes 30–41 of exactly that invocation. Zero complete forward
+minutes were observed. The original 1:2 maximum with ordinary
+fallback remains. The proposed reduction of the 30-minute
+restriction **did not qualify**. Keep the interrupted evidence
+separate, including all 30 verified blocks through tick 43,400.
+Reproduce with `python -B -s -m cx.restore_stop`. The previous
+[design projection](../cx/results/cxdual03_design.json) cannot
+stand in for future data.
