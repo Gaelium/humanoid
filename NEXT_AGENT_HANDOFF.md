@@ -591,3 +591,10 @@ in the native exposure accounting. No cxtwin03 promotion. The
 [whole-invocation check](cx/DEVICE_COOL.md) uses exactly the
 first long0 Grip invocation, with any stop counted. It does not
 replace the closed cxdual03 data or change live temperatures.
+
+The local [mug film](cx/MUG_FILM.md) is in
+`.local/cxjobs/cxdual01/rendermug-163a7fa42f0b492dbeabe448b1a5d5ea/mug.mp4`.
+[Decode receipt](cx/results/cxfilm05_decodemug.json) and
+[render digest](cx/results/cxfilm05_rendermug.json) travel
+with the branch. Its 348 frames replay the one table trial.
+Both views show the same execution. There is no second inference camera.

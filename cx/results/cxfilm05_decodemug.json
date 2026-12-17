@@ -1,0 +1,59 @@
+{
+  "begin_utc": "2026-12-17T03:28:55.408270+00:00",
+  "elapsed_s": 18.786818027496338,
+  "eligible": true,
+  "files": {
+    "TWIN.md": "e3d39c8b921cc869154fa9b6457d33e07383a2c550c576d704ec4eb7601a5f9c",
+    "co_run.py": "f983978f0c5092f30c6862ed9066e3160ddd54b60f555cc09a772a296c1bbd2c",
+    "cool.py": "19a94be3eac4952fb11b753dd5e73cc1cce6b64d6ff96d12183909d269c21a52",
+    "mug_film.py": "043eecf4482c507dbb62d965400a681abeb32c72178a2bc23ae2c0deee295117",
+    "pace_work.py": "23d678ce4c009477b081fa4c70259c6311d7aea4504ca9f0050974b43d17e2e4",
+    "twin.py": "827e8633555c84cf5962ca40599a10ccb221ae15adfcffb6b3e3196c46a56a42",
+    "twin.sh": "79db87faf72a7aaec494474e18b733977bf4424deade941f5f48f3de7890aea8"
+  },
+  "first": 459,
+  "folder": "decodemug-e2fd8930269749959397c1d46292fa0a",
+  "hashes": {
+    "result.json": "2552aee5a58c8cb7919456d35f4ab9162ebb6851b0de0f143672150464f97a6b",
+    "samples.csv": "e1f55accd75948de8ebae59c1ff8b0b2eedfd3d563aea9338e587566eabdd121",
+    "thermal.csv": "d8e6bd5af7be33f62693b37cf563273a0ef500657014004ea05eadf9befef8b3"
+  },
+  "max_gap_ms": 57.945000000000135,
+  "name": "decodemug",
+  "native": {
+    "change_pp": 1.7565507874657609,
+    "clock": "elapsed",
+    "max_offset_deviation_ms": 23.000001907348633,
+    "overlap": {
+      "peak_logged_C": 77.0,
+      "transitions": 62,
+      "unsuspended_pct": 10.203963210776644
+    },
+    "prior": {
+      "peak_logged_C": 78.0,
+      "transitions": 53,
+      "unsuspended_pct": 8.447412423310883
+    }
+  },
+  "p95_C": 63.0,
+  "peak_guard_C": 57.0,
+  "peak_package_C": 77.0,
+  "peak_worker_C": 57.0,
+  "results": {
+    "additional_task_rows": 0,
+    "batch": "cxfilm05",
+    "clip": "462359cf24173ad86c26e963d0f5f2750e796cb5a7b89fac0c2996fc50a2d238",
+    "fps": 20,
+    "frames": 348,
+    "name": "decodemug",
+    "receipt": "3a6b9f76ed1cd7336735710e5ef5bbce0c3277f2b70a91bd30d4fa554ec8e30a",
+    "seconds": 17.4,
+    "size": [
+      1600,
+      896
+    ]
+  },
+  "samples": 366,
+  "task": "decodemug",
+  "unsuspended_pct": 10.023017188137162
+}

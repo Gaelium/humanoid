@@ -1,0 +1,64 @@
+{
+  "additional_task_rows": 0,
+  "allocated_s": 3.3320000171661377,
+  "eligible": true,
+  "folder": "previewmug-0c4b25885e984220bd4d4f6e1e61b1a1",
+  "fps": 20,
+  "frames": 4,
+  "guard_sha256": "a448740e8c1be840923230fcde9d2c5fbe387a6f9a75198bfa609657fe8f5d2f",
+  "images": {
+    "frame-0.png": "d370bca872d16e975d0724a63c5306266771cb22ef7d15ac7624cabd6cf77d1a",
+    "frame-147.png": "fb9caa3e71c5f1f710ef3ac9db6ce9b81e9281b35b88804ea6df6286eb9d30cb",
+    "frame-202.png": "3d282b89ff7acbee340dd42f51b500c412ede86b8aa85bb61646eaebebd20100",
+    "frame-347.png": "b43d3043a003d7f7b36d25dae71edb55d01911789cff4cc471a2c1b380133228"
+  },
+  "log_sha256": "dc6fb26325c3d73d24d6f4fb440552122114db90949c3b15a16f6f0637602d64",
+  "manifest": "a1c9a4c28f2ae9531fe22ab84848581f4aadee8d23160154a1d6296464984353",
+  "max_error_mm": 0.0007515963028620863,
+  "mean_GPU_pct": 19.752889717030694,
+  "mean_W": 8.407547761291486,
+  "mean_bandwidth_pct": 5.420603109145988,
+  "min_free_MiB": 7349.0,
+  "native": {
+    "change_pp": -1.0804020048641956,
+    "clock": "elapsed",
+    "max_offset_deviation_ms": 12.000322341918945,
+    "overlap": {
+      "peak_logged_C": 69.0,
+      "transitions": 28,
+      "unsuspended_pct": 10.540200954512239
+    },
+    "prior": {
+      "peak_logged_C": 79.0,
+      "transitions": 30,
+      "unsuspended_pct": 11.620602959376434
+    }
+  },
+  "p95_C": 58.0,
+  "peak_GPU_C": 42.0,
+  "peak_core_C": 55.0,
+  "peak_package_C": 82.0,
+  "peak_worker_MiB": 133.19,
+  "renderer": "NVIDIA GeForce RTX 4070 Laptop GPU/PCIe/SSE2",
+  "result_sha256": "556c90e24e1ab27fc0d240cfd680589297e90939e55af79efb05de733e85b254",
+  "samples": 150,
+  "size": [
+    1600,
+    896
+  ],
+  "source": {
+    "cx/MUG_FILM.md": "24f8820c4f2a794e836c04aca96556137c8cc65f2a0848bee99eeaeba79f63bc",
+    "cx/co_run.py": "f983978f0c5092f30c6862ed9066e3160ddd54b60f555cc09a772a296c1bbd2c",
+    "cx/coupled_read.py": "115ff885acb2d0f54e3f9726f9fb1172b4f52b234d398bff79ce7137088786a3",
+    "cx/device.py": "b63c82dac00dae6b5fdda811667e2c0f109cefb66c9eb9b589163f53bc2b2350",
+    "cx/mug_film.py": "043eecf4482c507dbb62d965400a681abeb32c72178a2bc23ae2c0deee295117",
+    "cx/mug_film.sh": "26935fd39428f72517a7e444210d086b35f11921a4799a6b44db3177cb8ecf75",
+    "cx/mug_frames.py": "d0c333c9d3d9104db09711cfd603b3c00d1fb2d8450d1a540034016869013117",
+    "cx/replay.py": "7e8adcfa77021f82fd73bcf34496321e2eab7d6f2c5869fb82d6f9611bee2cf8",
+    "robot/film.py": "3927d3665139e8480638426c7db6c2c675654ecfdee576cdbc63df0e5d9c3b6a"
+  },
+  "tape": "54571e589546eb33639630e12d3f9bdfac4ba8cc2f70f7bb57883569120f55d2",
+  "task": "previewmug",
+  "unsuspended_s": 0.9029996395111084,
+  "wall_s": 7.960000038146973
+}

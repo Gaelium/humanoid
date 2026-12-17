@@ -1170,3 +1170,15 @@ component studies.
   [Whole-invocation replay](cx/DEVICE_COOL.md) uses the next
   unchanged long0 control for a different cooling strategy.
   No controller, production clock or hardware threshold changed.
+
+- 17 December UTC after `0436dc6763a55c6dc977d64e9f462500e96f7d27`.
+  [cxfilm05](cx/MUG_FILM.md) makes the first Fable and Codex
+  mug transfer inspectable from two viewpoints. All 348 frames
+  decoded over 17.4 s. Peak mug replay deviation was 0.0314 mm.
+  [EGL rendering](cx/results/cxfilm05_rendermug.json) took
+  108.86 s with mean 30.31% GPU activity and 133.19 MiB peak
+  worker memory. No new task credit. Compare the final release
+  against the independent state log and retain any subsequent
+  failed placement with the same continuous framing. Use
+  `python -B -s -m cx.mug_film report decodemug-e2fd8930269749959397c1d46292fa0a`
+  in the original checkout.
