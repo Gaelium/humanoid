@@ -1,0 +1,266 @@
+{
+  "all_device": {
+    "CPU_C": 92.0,
+    "GPU_C": 54.0,
+    "W": 14.612,
+    "abort": 5,
+    "bandwidth_pct": 2.397,
+    "board_pct": 20.194,
+    "free_MiB": 7091.0,
+    "invocations": 12,
+    "s": 3734.016,
+    "unsuspended_pct": 15.692
+  },
+  "grip_device": {
+    "CPU_C": 88.0,
+    "GPU_C": 54.0,
+    "W": 15.649,
+    "abort": 3,
+    "bandwidth_pct": 2.038,
+    "board_pct": 20.758,
+    "free_MiB": 7287.0,
+    "invocations": 4,
+    "s": 2656.116,
+    "unsuspended_pct": 16.579
+  },
+  "last": "2026-12-17T00:59:33.248864+00:00",
+  "last20": {
+    "cases_per_hour": 7.933,
+    "cpu_pct": 9.571,
+    "cpu_s": 868.607,
+    "n": 20,
+    "wall_s": 9075.638
+  },
+  "n": 118,
+  "primary": {
+    "cases_per_hour": 13.151,
+    "cpu_pct": 12.44,
+    "cpu_s": 2315.715,
+    "n": 68,
+    "wall_s": 18614.561
+  },
+  "room_counts": {
+    "cpu+gpu": 3,
+    "gpu": 9,
+    "none": 106
+  },
+  "room_hash": "306e34ac0fd6a6a525711ab4d93e950a35bb7209fb5056b56d86563bc0d60190",
+  "watches": [
+    {
+      "awake_s": 10.116100000000053,
+      "bandwidth": 150.72479999999996,
+      "min_free": 7091.0,
+      "name": "plate-938cfa4af0df498e88471187acc4eb55",
+      "peak": {
+        "core_worker": 65.0,
+        "cpu": 80.0,
+        "temp": 45.0,
+        "worker": 388.0
+      },
+      "power": 976.3821860000003,
+      "sha256": "e21f81d01591b8eb816b2399415996c3b6261a1dd20b19e240738a43a08afa1c",
+      "start": 1797462347.623427,
+      "stop": false,
+      "util": 1156.0482999999995,
+      "wall_s": 91.6921
+    },
+    {
+      "awake_s": 36.51279999999988,
+      "bandwidth": 443.03259999999966,
+      "min_free": 7241.0,
+      "name": "contact-55e8101b2948478081e6c777ec43509e",
+      "peak": {
+        "core_worker": 60.0,
+        "cpu": 79.0,
+        "temp": 54.0,
+        "worker": 238.0
+      },
+      "power": 3414.913700999993,
+      "sha256": "077fa13838e94d993d20d093a9dedb5ee35ef3111b56db4cba79e599770217fd",
+      "start": 1797462705.370573,
+      "stop": false,
+      "util": 5572.437499999978,
+      "wall_s": 196.04029999999997
+    },
+    {
+      "awake_s": 24.42020000000001,
+      "bandwidth": 975.029300000002,
+      "min_free": 7313.0,
+      "name": "shell-4b4a3d5fc7824e43946da6e895cfc53c",
+      "peak": {
+        "core_worker": 61.0,
+        "cpu": 80.0,
+        "temp": 45.0,
+        "worker": 166.0
+      },
+      "power": 2276.3005619999967,
+      "sha256": "afb4e4cbf09433e30199d00f1a4294e166a9f7c27311d94f42e4282b0f8b77a6",
+      "start": 1797463231.8256493,
+      "stop": false,
+      "util": 4120.42170000004,
+      "wall_s": 239.6743
+    },
+    {
+      "awake_s": 21.823499999999736,
+      "bandwidth": 680.6436999999996,
+      "min_free": 7287.0,
+      "name": "weave-f50680de645b407aba4e08c7a9f1e73e",
+      "peak": {
+        "core_worker": 60.0,
+        "cpu": 83.0,
+        "temp": 50.0,
+        "worker": 192.0
+      },
+      "power": 1659.2437360000022,
+      "sha256": "cbe35528236e035b27579c7ff158baa3d8576418e47500dfc3c2a14ee93912f6",
+      "start": 1797463487.5015426,
+      "stop": false,
+      "util": 2822.1349000000114,
+      "wall_s": 161.2454
+    },
+    {
+      "awake_s": 58.606399999999574,
+      "bandwidth": 1029.9286000000002,
+      "min_free": 7313.0,
+      "name": "gshort0grip-ef378aebbe214e0f884742d3724c6d59",
+      "peak": {
+        "core_worker": 61.0,
+        "cpu": 85.0,
+        "temp": 53.0,
+        "worker": 166.0
+      },
+      "power": 5592.927530999969,
+      "sha256": "7416fce550eeac723388d78270eb704f0b926908342ceda0cf97a3704bb50688",
+      "start": 1797464137.0055373,
+      "stop": true,
+      "util": 7639.06179999999,
+      "wall_s": 365.4638
+    },
+    {
+      "awake_s": 140.65490000000236,
+      "bandwidth": 1652.9707999999837,
+      "min_free": 7287.0,
+      "name": "gshort0gripr-92aae3060073408484017adb5d9534ec",
+      "peak": {
+        "core_worker": 61.0,
+        "cpu": 83.0,
+        "temp": 53.0,
+        "worker": 192.0
+      },
+      "power": 13327.985087000054,
+      "sha256": "99d2bdce87a5985ec7c7aaaabde140587baebcf35b8898e90666ae424dfec92c",
+      "start": 1797464868.7705247,
+      "stop": true,
+      "util": 18752.98530000003,
+      "wall_s": 950.48
+    },
+    {
+      "awake_s": 77.63329999999803,
+      "bandwidth": 1264.013100000001,
+      "min_free": 7313.0,
+      "name": "gshort0gripr-d94f4e7e39584b0bb66f63ec552e14b4",
+      "peak": {
+        "core_worker": 58.0,
+        "cpu": 83.0,
+        "temp": 53.0,
+        "worker": 166.0
+      },
+      "power": 7761.226291999998,
+      "sha256": "523d526cfcf237721b52262418a852d5afcec67add0529fb490c4709f6f2067c",
+      "start": 1797465968.2782679,
+      "stop": false,
+      "util": 10270.389700000049,
+      "wall_s": 559.0126
+    },
+    {
+      "awake_s": 31.49410000000009,
+      "bandwidth": 817.9685999999997,
+      "min_free": 7287.0,
+      "name": "duty-c61392361f5e4cd2b32c419b04108428",
+      "peak": {
+        "core_worker": 60.0,
+        "cpu": 92.0,
+        "temp": 52.0,
+        "worker": 192.0
+      },
+      "power": 2585.535476999993,
+      "sha256": "431baced894a6f0c1d200093b9dc590ef4af424b9b3aa1fe68ce9cb1a76cc14b",
+      "start": 1797466609.7081518,
+      "stop": true,
+      "util": 4201.796900000009,
+      "wall_s": 186.8932
+    },
+    {
+      "awake_s": 4.496399999999991,
+      "bandwidth": 245.0645000000001,
+      "min_free": 7321.0,
+      "name": "boxes-6a77aaa280a449e29a3dc7f3a1b293aa",
+      "peak": {
+        "core_worker": 57.0,
+        "cpu": 88.0,
+        "temp": 42.0,
+        "worker": 158.0
+      },
+      "power": 356.00450899999953,
+      "sha256": "a491d7151b5da23c995729694de147cfe2f722b85beb3096f2a7ef5c8f54f638",
+      "start": 1797467560.0916584,
+      "stop": true,
+      "util": 843.9764999999999,
+      "wall_s": 43.3171
+    },
+    {
+      "awake_s": 3.2772999999999923,
+      "bandwidth": 54.57579999999999,
+      "min_free": 7319.0,
+      "name": "warmboxes-7479ca568c1b427b9493867362d43db0",
+      "peak": {
+        "core_worker": 58.0,
+        "cpu": 77.0,
+        "temp": 43.0,
+        "worker": 160.0
+      },
+      "power": 316.20223200000004,
+      "sha256": "a9887bb47490d021cf5839af371032bfad471f7ce1ef8bb7dba60c83ed7481a4",
+      "start": 1797467920.9239123,
+      "stop": false,
+      "util": 285.43899999999957,
+      "wall_s": 31.747899999999998
+    },
+    {
+      "awake_s": 13.425600000000031,
+      "bandwidth": 170.13280000000023,
+      "min_free": 7319.0,
+      "name": "boxes-420abc4a6d7c42cfad09a883e2051bb6",
+      "peak": {
+        "core_worker": 57.0,
+        "cpu": 82.0,
+        "temp": 45.0,
+        "worker": 160.0
+      },
+      "power": 1411.829753000002,
+      "sha256": "74bcb22cbcc580e3bb40bbb5b581e5375a8e2150e4c7596da89fa314ea0d06eb",
+      "start": 1797467969.484131,
+      "stop": false,
+      "util": 1266.157999999997,
+      "wall_s": 127.2893
+    },
+    {
+      "awake_s": 163.4638999999994,
+      "bandwidth": 1467.0198000000132,
+      "min_free": 7287.0,
+      "name": "gshort1grip-2798fa038dfa483a8f5a876b7d42d429",
+      "peak": {
+        "core_worker": 63.0,
+        "cpu": 88.0,
+        "temp": 54.0,
+        "worker": 192.0
+      },
+      "power": 14882.223097999997,
+      "sha256": "24ba8a2aeb08346ca958596611ece5536ee4e4821ed47e89b1b9e7294cdf88c0",
+      "start": 1797468158.4817538,
+      "stop": true,
+      "util": 18473.71989999983,
+      "wall_s": 781.1595
+    }
+  ]
+}

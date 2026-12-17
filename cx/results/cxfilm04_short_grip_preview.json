@@ -1,0 +1,89 @@
+{
+  "additional_task_rows": 0,
+  "allocated_s": 5.684000015258789,
+  "eligible": true,
+  "folder": "previewgripshort-2a33ee9f30924c7090502b15c53c4298",
+  "fps": 25,
+  "frames": 2,
+  "guard_sha256": "db42053e6c3ec43bd2af3eb484160a9442fa826b809b5c6cf541ae63f6766d0f",
+  "images": {
+    "frame-0.png": "85371333f397a987174b27c136a968aba78d1921dba903af5df0783ab8025ae8",
+    "frame-289.png": "c36d092c2599d97ee3a68143114198a33d4497dc0422a030bf8ef48450412b55"
+  },
+  "ledgers": [
+    {
+      "cell": "short0",
+      "chain_sha256": "bbe0f81fb04dfe987c79ca7a79afe2a89f9a7aed1f3408cbfba6738edcb97c18",
+      "display_s": 11.84,
+      "final_sample_s": 11.8,
+      "fps": 25,
+      "frames": 296,
+      "geometry_and_statistics_sha256": "7cbad2d41a13fefd26aa898f25ca6ffba9841eb6c6b51531412b4b4f621276f6",
+      "matching_scores": true,
+      "reactions_sha256": "5425ea605d0452cbbad92de775d01128012c6e1294a1b4a7d7cc63675c2f67c5",
+      "report_sha256": "0e96b22c114396a12e0d023ae49b961509d2a52ce87791bbf3aabf90995fdd97",
+      "stage": "grip"
+    },
+    {
+      "cell": "short1",
+      "chain_sha256": "d3d9cb4aeda4d0a9cbda3bef2512ce1a1f424679f76f625ec6d27fd8a58e7a01",
+      "display_s": 11.84,
+      "final_sample_s": 11.8,
+      "fps": 25,
+      "frames": 296,
+      "geometry_and_statistics_sha256": "a0de44e70d93e89e4eff583149a387b10525b23e4b755cd800b171699f047d76",
+      "matching_scores": true,
+      "reactions_sha256": "f8fb66a9fead43fa59857c34327a67bc3bd529ed870eacbce3827d684a723685",
+      "report_sha256": "803b1e79104dcc5dd42152df3b2be5cab231b5a1d12fb8500d5dc0c68c5c9fc8",
+      "stage": "grip"
+    }
+  ],
+  "log_sha256": "05880dabcffcfcc1d2991e694afb3aa4250932127d8d3031b6ef2b8c6fccbdd7",
+  "mean_GPU_pct": 29.494343762435367,
+  "mean_W": 6.654731211924035,
+  "mean_bandwidth_pct": 9.424853896164167,
+  "min_free_MiB": 7438.0,
+  "native": {
+    "change_pp": -0.43946574809905314,
+    "clock": "elapsed",
+    "max_offset_deviation_ms": 28.0001163482666,
+    "overlap": {
+      "peak_logged_C": 78.0,
+      "transitions": 285,
+      "unsuspended_pct": 10.646888670113428
+    },
+    "prior": {
+      "peak_logged_C": 72.0,
+      "transitions": 292,
+      "unsuspended_pct": 11.086354418212482
+    }
+  },
+  "p95_C": 58.0,
+  "parent_process_pct": 9.059877193776355,
+  "peak_GPU_C": 43.0,
+  "peak_core_C": 58.0,
+  "peak_package_C": 76.0,
+  "peak_worker_MiB": 40.95,
+  "renderer": "NVIDIA GeForce RTX 4070 Laptop GPU/PCIe/SSE2",
+  "result_sha256": "ab6c8e4685dd61051b90d972f5257569b81cdc674e9ec61ebb38fa267d6804f7",
+  "samples": 1515,
+  "size": [
+    1792,
+    1008
+  ],
+  "source": {
+    "cx/FABRIC_FILM.md": "5fce06c1284cf330216a214cb918a306f2eef35ac3476927be28cc33ed7fcbf9",
+    "cx/fabric_film.py": "fbd6b5c8f0a5c6c82d0b18cab74becdc32d69909f1411910be8a2ab8b9188210",
+    "cx/fabric_film.sh": "9519bcc045f255ecfc01fc1f001fcd7b70134c0143f90bdc4669431b54280049",
+    "cx/fabric_view.py": "1434889f103e28f19705a5939e7fab14be26486cc5e69f4eaec161637c23e8ee",
+    "cx/replay.py": "7e8adcfa77021f82fd73bcf34496321e2eab7d6f2c5869fb82d6f9611bee2cf8",
+    "cxcloth/coupled_angles.py": "ec8ec66a85c20afa48d737cf762a21ac5b91813bbba7238538e906c469da7347",
+    "cxcloth/coupled_view.py": "27454123f1fd572fc53a76db001230d7ae90cccb1dae0a6c8dcdec6f29111071",
+    "robot/coupled_film.py": "1fdc13b9b498713404279328a9c7da1f510e233278b5c039c20bd38c46877cb4",
+    "robot/egl_guard.py": "6deb9b1dbc9638b0ecc86c93ef9c60e12aac61dbd06d82dafbd1e89ef5caec21",
+    "robot/sheetfilm.py": "d214230d75681c87766bb7794c29de8f4f1a2dd5dbed865d6eb40e839223175c"
+  },
+  "task": "previewgripshort",
+  "unsuspended_s": 7.397000789642334,
+  "wall_s": 81.23499989509583
+}

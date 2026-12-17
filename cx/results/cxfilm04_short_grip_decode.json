@@ -1,0 +1,59 @@
+{
+  "begin_utc": "2026-12-17T01:34:57.804851+00:00",
+  "elapsed_s": 21.781193494796753,
+  "eligible": true,
+  "files": {
+    "TWIN.md": "e3d39c8b921cc869154fa9b6457d33e07383a2c550c576d704ec4eb7601a5f9c",
+    "co_run.py": "f983978f0c5092f30c6862ed9066e3160ddd54b60f555cc09a772a296c1bbd2c",
+    "cool.py": "19a94be3eac4952fb11b753dd5e73cc1cce6b64d6ff96d12183909d269c21a52",
+    "fabric_film.py": "fbd6b5c8f0a5c6c82d0b18cab74becdc32d69909f1411910be8a2ab8b9188210",
+    "pace_work.py": "23d678ce4c009477b081fa4c70259c6311d7aea4504ca9f0050974b43d17e2e4",
+    "twin.py": "827e8633555c84cf5962ca40599a10ccb221ae15adfcffb6b3e3196c46a56a42",
+    "twin.sh": "79db87faf72a7aaec494474e18b733977bf4424deade941f5f48f3de7890aea8"
+  },
+  "first": 345,
+  "folder": "decodegripshort-507950296b974e2da64771d61f5d32ff",
+  "hashes": {
+    "result.json": "4cb8d56d66d6d9f1c23bbdbb7538dead5548fb94ae6da52d3464a405bac1cd38",
+    "samples.csv": "4e73efcae8add8f23bf8f05ce46a41b76842ba1427caf667c7e1e419456ef983",
+    "thermal.csv": "c848e4c8599106d88c325d1d15d7ba1a549e92a03aff058adfd71e1122baa1dd"
+  },
+  "max_gap_ms": 54.852000000000345,
+  "name": "decodegripshort",
+  "native": {
+    "change_pp": 0.702646457751051,
+    "clock": "elapsed",
+    "max_offset_deviation_ms": 14.999866485595703,
+    "overlap": {
+      "peak_logged_C": 80.0,
+      "transitions": 66,
+      "unsuspended_pct": 9.14111885109723
+    },
+    "prior": {
+      "peak_logged_C": 79.0,
+      "transitions": 60,
+      "unsuspended_pct": 8.43847239334618
+    }
+  },
+  "p95_C": 57.0,
+  "peak_guard_C": 56.0,
+  "peak_package_C": 74.0,
+  "peak_worker_C": 56.0,
+  "results": {
+    "additional_task_rows": 0,
+    "batch": "cxfilm04",
+    "clip": "b4666e32a96eb32b174c30f6e3a8ec464a8dc83d628a3c484973a272099d1ba9",
+    "decoded": 296,
+    "duration": 11.84,
+    "fps": 25,
+    "name": "decodegripshort",
+    "receipt": "42857ef213d3789ad6294fd1fd8d2356a75ef63994d7a45d0cbf49cff77e991e",
+    "size": [
+      1792,
+      1008
+    ]
+  },
+  "samples": 424,
+  "task": "decodegripshort",
+  "unsuspended_pct": 8.869651704170915
+}

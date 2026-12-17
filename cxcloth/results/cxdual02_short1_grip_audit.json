@@ -1,0 +1,65 @@
+{
+  "batch": "cxdual02",
+  "cell": "short1",
+  "events": {},
+  "frames": 296,
+  "gross_exchanges_s": 7.870847217604294,
+  "margin_mm": 14.221987544941666,
+  "mean_GPU_pct": 22.94496903091459,
+  "mean_W": 17.46583460921381,
+  "reader": {
+    "additional_sources": {
+      "GARMENT_LOAD.md": "159f91534ecdbb461f265f09f9d1683f40173f1781705d61cf69630fb5ba8921",
+      "garment_load.sh": "7453b10a73a597b3c04df780f03a9498cf3c50aa2fc8bc0e190185d634cf81be",
+      "garment_rule.py": "88165b9e8e5ff03d39aedfaad00327d634e2e7d66570a7370d5a182c0b51adf6"
+    },
+    "audit_sha256": "31925c89f7b5eab5e7809b5936ae33b36854adb4e3f6cbf3b34182888c508f4d",
+    "begin_utc": "2026-12-17T01:09:35.080148+00:00",
+    "cpu_s": 3.259362745,
+    "elapsed_s": 37.34424948692322,
+    "files": {
+      "TWIN.md": "e3d39c8b921cc869154fa9b6457d33e07383a2c550c576d704ec4eb7601a5f9c",
+      "co_run.py": "f983978f0c5092f30c6862ed9066e3160ddd54b60f555cc09a772a296c1bbd2c",
+      "cool.py": "19a94be3eac4952fb11b753dd5e73cc1cce6b64d6ff96d12183909d269c21a52",
+      "garment_load.py": "598a697eb015eaef9fd6f6b82313ad8a6fab3f5ffa849ab3935649eea68f159e",
+      "pace_work.py": "23d678ce4c009477b081fa4c70259c6311d7aea4504ca9f0050974b43d17e2e4",
+      "twin.py": "827e8633555c84cf5962ca40599a10ccb221ae15adfcffb6b3e3196c46a56a42",
+      "twin.sh": "79db87faf72a7aaec494474e18b733977bf4424deade941f5f48f3de7890aea8"
+    },
+    "first": 320,
+    "folder": "ashort1grip-17fc109d71e14e6097c0dc07d8e16ccf",
+    "hashes": {
+      "result.json": "a2e610b6f9747eeb471164098802382b2e8341c2b763c3a9bc4842c4c62f0290",
+      "samples.csv": "d1bc77296ab30d74d8bbfa80412c979d0d535e30b9ae85a840b253d88617872a",
+      "thermal.csv": "9e7e3a39280c6a9cd8c4f7f8ca0002169273afbf2be13184efcebe07569eb31a"
+    },
+    "max_gap_ms": 58.73599999999968,
+    "name": "ashort1grip",
+    "native": {
+      "change_pp": 1.9092631658136447,
+      "clock": "elapsed",
+      "max_offset_deviation_ms": 23.999929428100586,
+      "overlap": {
+        "peak_logged_C": 76.0,
+        "transitions": 134,
+        "unsuspended_pct": 11.13156659222334
+      },
+      "prior": {
+        "peak_logged_C": 80.0,
+        "transitions": 115,
+        "unsuspended_pct": 9.222303426409695
+      }
+    },
+    "p95_C": 60.0,
+    "peak_guard_C": 60.0,
+    "peak_package_C": 77.0,
+    "peak_worker_C": 60.0,
+    "report_sha256": "803b1e79104dcc5dd42152df3b2be5cab231b5a1d12fb8500d5dc0c68c5c9fc8",
+    "samples": 728,
+    "unsuspended_pct": 11.151486660505105
+  },
+  "review": [],
+  "seconds": 1230.109,
+  "stage": "grip",
+  "unique_exchanges": 9682
+}

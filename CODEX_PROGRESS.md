@@ -1047,3 +1047,28 @@ component studies.
   1:1 timing experiments deferred. Run `python -B -s -m
   cx.garment_read short1 grip`. No new score. Check background
   heating and actual progress before further scheduling changes.
+
+- 17 December UTC after `cfc67fbbfd750db95f1d87557f318cc1e21edb23`.
+  On the [short cuff](cxcloth/transfer_observations.md) the revised
+  Codex reach and compression changed sustained acquisition from
+  0 to 480 qualifying samples out of 480, with no lower reaction.
+  This is one paired simulation before carry, independent of
+  Fable. Verify both paths on long cuffs and after complete
+  release. Use `python -B -s -m cx.garment_read short1 grip`.
+  The [throughput snapshot](cx/WORK_RATES.md) at 118 room
+  results gives 13.15 completed rows/h since the first 50 and
+  20.19% mean activity in 12 concurrent GPU invocations.
+  The first long-cuff invocation stopped at 85 °C. Seven more
+  high samples despite suspended native work and no GPU solver.
+  Recheck with `python -B -s -m cx.preceding`. Keep all stops.
+
+  [Paired movie](cx/FABRIC_FILM.md) verified by local decoding
+  of 296/296 frames at 25 Hz. The secondary guard recorded
+  83 °C CPU peak, the native observer logged two higher samples
+  (87, 86 °C) during the render and applied its original holds.
+  No thermal promotion. NVIDIA EGL reported 30.72% mean board
+  activity including the desktop. No motion credit from video.
+  [cxjoin01](cx/JOIN.md) registers original G8, frozen S,
+  directed mug geometry, V and both hardware variants on a
+  common single camera. Test execution and safety independently
+  of the earlier image gains.

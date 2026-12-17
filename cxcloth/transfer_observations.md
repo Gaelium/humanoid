@@ -43,3 +43,29 @@ a distinct event and remains in the evidence. The second launch
 demonstrated adjacent recovery, which was too slow to restore
 1:1 before it stopped. The [timing study](../cx/DUTY.md) is
 separate from the scored panel. No new physical inference.
+
+## Short revised Grip · 17 December UTC
+
+[Revised](results/cxcloth15_short1_grip.json) acquired the top
+cuff for all 480 decision samples versus zero on the control.
+No monitor event through 11.80 s, no lower reaction, peak jaw
+loads 2.38 and 2.36 N. Collision was recorded only on the
+control. The [independent replay](results/cxcloth15_short1_grip_audit.json)
+checked 296 frames, 9,682 feedback exchanges, original control
+and ≥14.22 mm coverage margin. These are *two correlated
+simulations*, one per motion on the same short pattern. The 480
+samples do not constitute 480 independent attempts. Both the
+target and closure changed. A separate comparison would be
+needed to assign their effects. No carry or physical credit.
+
+Both [invocations](results/cxcloth15_short1_grip_jobs.json)
+together took 1,230.109 s under the GPU guard (7.87 saved
+exchanges/s, 22.94% elapsed mean whole-device utilization,
+17.47 W). The initial 1:1 attempt stopped at 88 °C after
+7,082 saved exchanges. The reduced 1:2 ceiling finished the
+remaining 2,600 at 9.33/s over its loaded interval. Full
+invocation activity 21.72%, GPU peak 52 °C, CPU package peak
+83 °C. This comparison includes an interruption and differing
+work. All controls and the [CPU audit guard](results/cxdual02_short1_grip_audit.json)
+are retained. Continue long1, long0, then all four full motions,
+even if acquisition failed.

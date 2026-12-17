@@ -512,3 +512,25 @@ implementation [inside a plate transfer](cx/PAIR_MOTION.md).
 Use `bash cx/heat_follow.sh 1` under the secondary CPU lease
 after 01:00 UTC to read the first post-Firefox follow-up block.
 Report primary and simultaneous GPU guard series separately.
+
+[Short1 Grip](cxcloth/transfer_observations.md) and the
+[first six-hour readback](cx/WORK_RATES.md) finished. Both short
+conditions require later continuations. Long1 Grip stopped after
+482 exchanges when both supervisors observed 85 °C. Derive
+the last verified block from the original journal, review attempts
+and admission under [the reduced ceiling](cx/GARMENT_LIVE.md),
+then resume only the named cell. Preserve all 300 public native
+requests and distinguish full actions from progress on a prefix.
+After 07:00 and 13:00 UTC on 17 December, read the second and
+third thermal follow-ups respectively. Complete the forward
+adaptive replay only at minute 450. No live override.
+
+The short pair now has a [verified 25 Hz movie](cx/results/cxfilm04_short_grip_decode.json)
+under the local `.local/cxjobs/cxdual01` directory named in the
+[renderer receipt](cx/results/cxfilm04_short_grip_render.json).
+Use the same source for both previews and exports. The camera
+[combined-controller study](cx/JOIN.md) is registered separately.
+Invoke `bash cx/join.sh 0 k` then s, i, u, m and f, one guarded job
+at a time, after outstanding garment and controller tests admit it.
+Read with `python -B -s -m cx.join_read`. Preserve both originals.
+This work does not allow a third concurrent simulation.

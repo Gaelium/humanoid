@@ -1,0 +1,246 @@
+[
+  {
+    "cell": "short1",
+    "device": {
+      "busy_intervals": 29,
+      "elapsed_s": 781.275,
+      "exit": -9,
+      "light": true,
+      "max_interval_ms": 108.79,
+      "min_free_MiB": 7287,
+      "observed_worker_samples": 14715,
+      "paced": true,
+      "peak_W": 39.42,
+      "peak_activity_pct": 70,
+      "peak_cpu_C": 88.0,
+      "peak_gpu_C": 54,
+      "peak_worker_MiB": 192.0,
+      "rest_s": 617.689,
+      "samples": 14782,
+      "service_intervals": 0
+    },
+    "guard_sha256": "24ba8a2aeb08346ca958596611ece5536ee4e4821ed47e89b1b9e7294cdf88c0",
+    "restored": 0,
+    "run": "dd7477a8cb6b4665a614c20c1536ecc5",
+    "schedule": {
+      "allocated_s": 777.5210001468658,
+      "begin_utc": "2026-12-17T00:42:38.486+00:00",
+      "changes": [
+        [
+          6,
+          1.0,
+          7.0,
+          true
+        ],
+        [
+          8,
+          7.0,
+          5.0,
+          false
+        ],
+        [
+          9,
+          5.0,
+          3.0,
+          false
+        ],
+        [
+          10,
+          3.0,
+          2.0,
+          false
+        ],
+        [
+          11,
+          2.0,
+          1.0,
+          false
+        ]
+      ],
+      "end_utc": "2026-12-17T00:55:39.644+00:00",
+      "files": {
+        "co_run.py": "f983978f0c5092f30c6862ed9066e3160ddd54b60f555cc09a772a296c1bbd2c",
+        "co_run.sh": "27767b8d905a131a9c71feb033df20adc1c4de49c8f66c8eddb1d1dac41805e1",
+        "cool.py": "19a94be3eac4952fb11b753dd5e73cc1cce6b64d6ff96d12183909d269c21a52",
+        "device.py": "b63c82dac00dae6b5fdda811667e2c0f109cefb66c9eb9b589163f53bc2b2350",
+        "garment_load.py": "598a697eb015eaef9fd6f6b82313ad8a6fab3f5ffa849ab3935649eea68f159e"
+      },
+      "first": 293,
+      "folder": "gshort1grip-2798fa038dfa483a8f5a876b7d42d429",
+      "isolated_windows": [
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "loaded": {
+        "allocated_s": 624.2005622386932,
+        "cpu_pct": 3.632180747272417,
+        "exchanges_s": 10.384482796286386,
+        "markers": 4,
+        "mean_GPU_pct": 23.80001345448075,
+        "mean_W": 20.201114875825333,
+        "mean_bandwidth_pct": 1.2524121656213236,
+        "timed": 6482,
+        "unsuspended_s": 135.37756633758545,
+        "wall_s": 624.2005622386932
+      },
+      "log_sha256": "0d6969ab3f2a01e05fc2fbc1b9d37d5738a5e7d6974f06316cec78eea0f80cca",
+      "mean_GPU_pct": 23.650112977293464,
+      "mean_W": 19.051440204657137,
+      "mean_bandwidth_pct": 1.8778825774589416,
+      "native": {
+        "change_pp": -1.8143576587757035,
+        "clock": "elapsed",
+        "max_offset_deviation_ms": 41.99981689453125,
+        "overlap": {
+          "peak_logged_C": 85.0,
+          "transitions": 2223,
+          "unsuspended_pct": 8.435041310547055
+        },
+        "prior": {
+          "peak_logged_C": 82.0,
+          "transitions": 2627,
+          "unsuspended_pct": 10.249398969322758
+        }
+      },
+      "observed_process_pct": null,
+      "opening_ratios": {
+        "1": 8,
+        "2": 1,
+        "3": 1,
+        "5": 1,
+        "7": 2
+      },
+      "policy": {
+        "files": {
+          "GARMENT_ACTIVE.md": "7b569e34922ca2818d5a277add0a401f5754e4bec6264ab4681d1d1d17d1bbb3",
+          "garment_active.py": "74329b1a1b4ddc9f45341a8b2368103300379d9eaae5cf4e7806f0033db16df1",
+          "garment_active.sh": "d0253e23971bf42eae8cd7781075e7f30da70ec5b3531a2b2959b28508b4444c",
+          "garment_rule.py": "88165b9e8e5ff03d39aedfaad00327d634e2e7d66570a7370d5a182c0b51adf6"
+        },
+        "name": "isolated01"
+      },
+      "ratio": 1.0,
+      "registration": "cxdual02",
+      "stop": "package overlap cutoff",
+      "unsuspended_s": 163.27200293540955,
+      "window_hash": "2c3e3ff490e308a2671ddf82015ab94170c9ae018fbd9eca649280b5b334e74d",
+      "windows": 13
+    },
+    "stage": "grip",
+    "start_sha256": "76aa1752f7fc0aa3f8a37cea0ce5b85d8301b3c3e78be3745504e39d1e1c124a",
+    "utc": "2026-12-17T00:43:04.587579+00:00"
+  },
+  {
+    "cell": "short1",
+    "device": {
+      "busy_intervals": 20,
+      "elapsed_s": 448.834,
+      "exit": 0,
+      "light": true,
+      "max_interval_ms": 83.65,
+      "min_free_MiB": 7313,
+      "observed_worker_samples": 8422,
+      "paced": true,
+      "peak_W": 33.3,
+      "peak_activity_pct": 58,
+      "peak_cpu_C": 83.0,
+      "peak_gpu_C": 52,
+      "peak_worker_MiB": 166.0,
+      "rest_s": 376.362,
+      "samples": 8488,
+      "service_intervals": 0
+    },
+    "guard_sha256": "d253dfd061669093fc5dfa1c110f8e51122a3b90c51e9ec1ff061527f2428685",
+    "restored": 7082,
+    "run": "2570295a99894b5cb9edfc0c4c95d132",
+    "schedule": {
+      "additional_sources": {
+        "GARMENT_LOAD.md": "159f91534ecdbb461f265f09f9d1683f40173f1781705d61cf69630fb5ba8921",
+        "garment_load.sh": "7453b10a73a597b3c04df780f03a9498cf3c50aa2fc8bc0e190185d634cf81be",
+        "garment_rule.py": "88165b9e8e5ff03d39aedfaad00327d634e2e7d66570a7370d5a182c0b51adf6"
+      },
+      "allocated_s": 445.34500002861023,
+      "begin_utc": "2026-12-17T01:01:48.248+00:00",
+      "changes": [
+        [
+          6,
+          2.0,
+          7.0,
+          true
+        ]
+      ],
+      "end_utc": "2026-12-17T01:09:17.078+00:00",
+      "files": {
+        "co_run.py": "f983978f0c5092f30c6862ed9066e3160ddd54b60f555cc09a772a296c1bbd2c",
+        "co_run.sh": "27767b8d905a131a9c71feb033df20adc1c4de49c8f66c8eddb1d1dac41805e1",
+        "cool.py": "19a94be3eac4952fb11b753dd5e73cc1cce6b64d6ff96d12183909d269c21a52",
+        "device.py": "b63c82dac00dae6b5fdda811667e2c0f109cefb66c9eb9b589163f53bc2b2350",
+        "garment_load.py": "598a697eb015eaef9fd6f6b82313ad8a6fab3f5ffa849ab3935649eea68f159e"
+      },
+      "first": 312,
+      "folder": "gshort1gripr-ba0a82faa1404cc290b72a2312a7d73e",
+      "loaded": {
+        "allocated_s": 278.61136174201965,
+        "cpu_pct": 3.2163643553408234,
+        "exchanges_s": 9.331995593228791,
+        "markers": 2,
+        "mean_GPU_pct": 23.000000849748723,
+        "mean_W": 18.54176702782571,
+        "mean_bandwidth_pct": 1.185624160919666,
+        "timed": 2600,
+        "unsuspended_s": 55.2663631439209,
+        "wall_s": 278.61136174201965
+      },
+      "log_sha256": "556fe924654873c1f33eaaee8627a17e412bf27f5ba18edee5c5a12b3045ded0",
+      "mean_GPU_pct": 21.71754121415571,
+      "mean_W": 14.705807490991962,
+      "mean_bandwidth_pct": 2.8860370294390054,
+      "native": {
+        "change_pp": 1.4994541357678326,
+        "clock": "elapsed",
+        "max_offset_deviation_ms": 32.99999237060547,
+        "overlap": {
+          "peak_logged_C": 83.0,
+          "transitions": 1536,
+          "unsuspended_pct": 10.319497356074383
+        },
+        "prior": {
+          "peak_logged_C": 85.0,
+          "transitions": 1314,
+          "unsuspended_pct": 8.82004322030655
+        }
+      },
+      "observed_process_pct": 5.424238563520317,
+      "opening_ratios": {
+        "2": 6,
+        "7": 1
+      },
+      "p95_C": 60.0,
+      "peak_worker_C": 58.0,
+      "policy": {
+        "files": {
+          "GARMENT_LIVE.md": "8f0644fc26f950b683c326df1b388de1ee9c93c1679e48ab41cb3f1fa35d7ccc",
+          "garment_live.py": "00400d8db91d1dd9b9d001da0b35fbce2ebd06fbbc998d11d9c90358c8f777e4",
+          "garment_live.sh": "e10af77405fe9a6be6f3479667efa06ce705b4863a7ca3c826fdddde2b53b72d",
+          "garment_rule.py": "88165b9e8e5ff03d39aedfaad00327d634e2e7d66570a7370d5a182c0b51adf6"
+        },
+        "name": "steady01"
+      },
+      "qualified": true,
+      "ratio": 2.0,
+      "registration": "cxdual02",
+      "result_sha256": "68417ce9830e01d3b78d9681b062c89543c9c83be37aad6d5d1a65cff4dabad3",
+      "rising_windows": [],
+      "stop": null,
+      "unsuspended_s": 72.34899997711182,
+      "window_hash": "a582fd6488b3ba35605788b32e31a4d21a9eac31c394a360630aac2176c3e001",
+      "windows": 7
+    },
+    "stage": "grip",
+    "start_sha256": "ec7ef4428490947ae8cc4b87a00b7a699dcf73ec2e43036c3dcfc7e31140039a",
+    "utc": "2026-12-17T01:02:28.463697+00:00"
+  }
+]

@@ -1,0 +1,1745 @@
+{
+  "batch": "cxdual02",
+  "device_sha256": "9c70ad4ac5909da685e83dc455f1adc9b63497c4deb329cfed0d2cb66d123092",
+  "events": [
+    {
+      "from_device_stop_s": 0.0,
+      "package_C": 85.0,
+      "preceding_native_rest_s": 0.356,
+      "prior": {
+        "before_ms": 5.491,
+        "editor": [
+          {
+            "core": 20,
+            "cpu": 11,
+            "ms": 132.659,
+            "role": "leader"
+          },
+          {
+            "core": 16,
+            "cpu": 8,
+            "ms": 51.894,
+            "role": "other thread"
+          },
+          {
+            "core": 35,
+            "cpu": 19,
+            "ms": 26.064,
+            "role": "foreground pool"
+          },
+          {
+            "core": 16,
+            "cpu": 8,
+            "ms": 24.799,
+            "role": "compositor"
+          },
+          {
+            "core": 32,
+            "cpu": 16,
+            "ms": 16.433,
+            "role": "foreground pool"
+          }
+        ],
+        "interval_ms": 201.163,
+        "lanes": [
+          {
+            "core": 0,
+            "cpu": 1,
+            "ticks": 6
+          },
+          {
+            "core": 24,
+            "cpu": 12,
+            "ticks": 5
+          },
+          {
+            "core": 12,
+            "cpu": 6,
+            "ticks": 4
+          },
+          {
+            "core": 16,
+            "cpu": 9,
+            "ticks": 4
+          },
+          {
+            "core": 45,
+            "cpu": 29,
+            "ticks": 4
+          }
+        ],
+        "ticks": {
+          "code": 31,
+          "codex": 2,
+          "python": 1
+        }
+      },
+      "state": "rest",
+      "utc": "2026-12-17T01:13:45.113000+00:00"
+    },
+    {
+      "from_device_stop_s": 19.836,
+      "package_C": 85.0,
+      "preceding_native_rest_s": 20.192,
+      "prior": {
+        "before_ms": 81.932,
+        "editor": [
+          {
+            "core": 20,
+            "cpu": 10,
+            "ms": 76.953,
+            "role": "leader"
+          },
+          {
+            "core": 20,
+            "cpu": 10,
+            "ms": 27.551,
+            "role": "other thread"
+          },
+          {
+            "core": 16,
+            "cpu": 8,
+            "ms": 16.996,
+            "role": "compositor"
+          },
+          {
+            "core": 33,
+            "cpu": 17,
+            "ms": 9.213,
+            "role": "leader"
+          },
+          {
+            "core": 4,
+            "cpu": 2,
+            "ms": 9.111,
+            "role": "foreground pool"
+          }
+        ],
+        "interval_ms": 201.144,
+        "lanes": [
+          {
+            "core": 16,
+            "cpu": 8,
+            "ticks": 7
+          },
+          {
+            "core": 0,
+            "cpu": 0,
+            "ticks": 2
+          },
+          {
+            "core": 8,
+            "cpu": 4,
+            "ticks": 2
+          },
+          {
+            "core": 20,
+            "cpu": 10,
+            "ticks": 2
+          },
+          {
+            "core": 28,
+            "cpu": 14,
+            "ticks": 2
+          }
+        ],
+        "ticks": {
+          "code": 17,
+          "codex": 3,
+          "python": 0
+        }
+      },
+      "state": "rest",
+      "utc": "2026-12-17T01:14:04.949000+00:00"
+    },
+    {
+      "from_device_stop_s": 22.796,
+      "package_C": 88.0,
+      "preceding_native_rest_s": 23.152,
+      "prior": {
+        "before_ms": 27.484,
+        "editor": [
+          {
+            "core": 20,
+            "cpu": 10,
+            "ms": 151.584,
+            "role": "leader"
+          },
+          {
+            "core": 16,
+            "cpu": 8,
+            "ms": 78.759,
+            "role": "other thread"
+          },
+          {
+            "core": 35,
+            "cpu": 19,
+            "ms": 25.564,
+            "role": "foreground pool"
+          },
+          {
+            "core": 4,
+            "cpu": 2,
+            "ms": 25.197,
+            "role": "foreground pool"
+          },
+          {
+            "core": 24,
+            "cpu": 13,
+            "ms": 25.019,
+            "role": "foreground pool"
+          }
+        ],
+        "interval_ms": 200.212,
+        "lanes": [
+          {
+            "core": 16,
+            "cpu": 8,
+            "ticks": 11
+          },
+          {
+            "core": 20,
+            "cpu": 10,
+            "ticks": 6
+          },
+          {
+            "core": 28,
+            "cpu": 14,
+            "ticks": 5
+          },
+          {
+            "core": 4,
+            "cpu": 2,
+            "ticks": 3
+          },
+          {
+            "core": 24,
+            "cpu": 12,
+            "ticks": 3
+          }
+        ],
+        "ticks": {
+          "code": 39,
+          "codex": 2,
+          "python": 0
+        }
+      },
+      "state": "rest",
+      "utc": "2026-12-17T01:14:07.909000+00:00"
+    },
+    {
+      "from_device_stop_s": 77.016,
+      "package_C": 86.0,
+      "preceding_native_rest_s": 77.372,
+      "prior": {
+        "before_ms": 24.401,
+        "editor": [
+          {
+            "core": 20,
+            "cpu": 10,
+            "ms": 147.886,
+            "role": "leader"
+          },
+          {
+            "core": 8,
+            "cpu": 4,
+            "ms": 62.035,
+            "role": "other thread"
+          },
+          {
+            "core": 12,
+            "cpu": 6,
+            "ms": 22.769,
+            "role": "foreground pool"
+          },
+          {
+            "core": 4,
+            "cpu": 2,
+            "ms": 22.528,
+            "role": "foreground pool"
+          },
+          {
+            "core": 28,
+            "cpu": 14,
+            "ms": 21.952,
+            "role": "foreground pool"
+          }
+        ],
+        "interval_ms": 201.209,
+        "lanes": [
+          {
+            "core": 28,
+            "cpu": 14,
+            "ticks": 10
+          },
+          {
+            "core": 20,
+            "cpu": 10,
+            "ticks": 8
+          },
+          {
+            "core": 0,
+            "cpu": 0,
+            "ticks": 3
+          },
+          {
+            "core": 4,
+            "cpu": 2,
+            "ticks": 3
+          },
+          {
+            "core": 8,
+            "cpu": 4,
+            "ticks": 2
+          }
+        ],
+        "ticks": {
+          "Xorg": 7,
+          "code": 35,
+          "codex": 2,
+          "gnome-shell": 2
+        }
+      },
+      "state": "rest",
+      "utc": "2026-12-17T01:15:02.129000+00:00"
+    },
+    {
+      "from_device_stop_s": 163.461,
+      "package_C": 85.0,
+      "preceding_native_rest_s": 0.863,
+      "prior": {
+        "before_ms": 189.655,
+        "editor": [
+          {
+            "core": 16,
+            "cpu": 8,
+            "ms": 165.324,
+            "role": "leader"
+          },
+          {
+            "core": 12,
+            "cpu": 6,
+            "ms": 84.331,
+            "role": "other thread"
+          },
+          {
+            "core": 12,
+            "cpu": 6,
+            "ms": 29.274,
+            "role": "foreground pool"
+          },
+          {
+            "core": 39,
+            "cpu": 23,
+            "ms": 28.652,
+            "role": "foreground pool"
+          },
+          {
+            "core": 38,
+            "cpu": 22,
+            "ms": 27.049,
+            "role": "foreground pool"
+          }
+        ],
+        "interval_ms": 200.938,
+        "lanes": [
+          {
+            "core": 20,
+            "cpu": 10,
+            "ticks": 10
+          },
+          {
+            "core": 16,
+            "cpu": 8,
+            "ticks": 7
+          },
+          {
+            "core": 28,
+            "cpu": 14,
+            "ticks": 6
+          },
+          {
+            "core": 12,
+            "cpu": 6,
+            "ticks": 5
+          },
+          {
+            "core": 8,
+            "cpu": 4,
+            "ticks": 3
+          }
+        ],
+        "ticks": {
+          "Xorg": 7,
+          "code": 43,
+          "codex": 2,
+          "gnome-shell": 2
+        }
+      },
+      "state": "rest",
+      "utc": "2026-12-17T01:16:28.574000+00:00"
+    },
+    {
+      "from_device_stop_s": 164.579,
+      "package_C": 86.0,
+      "preceding_native_rest_s": 1.981,
+      "prior": {
+        "before_ms": 100.144,
+        "editor": [
+          {
+            "core": 20,
+            "cpu": 10,
+            "ms": 95.091,
+            "role": "leader"
+          },
+          {
+            "core": 4,
+            "cpu": 2,
+            "ms": 40.456,
+            "role": "other thread"
+          },
+          {
+            "core": 28,
+            "cpu": 14,
+            "ms": 18.915,
+            "role": "compositor"
+          },
+          {
+            "core": 8,
+            "cpu": 4,
+            "ms": 12.861,
+            "role": "leader"
+          },
+          {
+            "core": 16,
+            "cpu": 8,
+            "ms": 12.2,
+            "role": "leader"
+          }
+        ],
+        "interval_ms": 201.153,
+        "lanes": [
+          {
+            "core": 20,
+            "cpu": 10,
+            "ticks": 7
+          },
+          {
+            "core": 16,
+            "cpu": 8,
+            "ticks": 3
+          },
+          {
+            "core": 28,
+            "cpu": 14,
+            "ticks": 3
+          },
+          {
+            "core": 24,
+            "cpu": 12,
+            "ticks": 2
+          },
+          {
+            "core": 36,
+            "cpu": 20,
+            "ticks": 2
+          }
+        ],
+        "ticks": {
+          "Xorg": 3,
+          "code": 24,
+          "codex": 3,
+          "gnome-shell": 1
+        }
+      },
+      "state": "rest",
+      "utc": "2026-12-17T01:16:29.692000+00:00"
+    },
+    {
+      "from_device_stop_s": 213.117,
+      "package_C": 85.0,
+      "preceding_native_rest_s": 50.519,
+      "prior": {
+        "before_ms": 9.645,
+        "editor": [
+          {
+            "core": 20,
+            "cpu": 11,
+            "ms": 111.194,
+            "role": "leader"
+          },
+          {
+            "core": 39,
+            "cpu": 23,
+            "ms": 45.373,
+            "role": "other thread"
+          },
+          {
+            "core": 46,
+            "cpu": 30,
+            "ms": 18.636,
+            "role": "compositor"
+          },
+          {
+            "core": 16,
+            "cpu": 9,
+            "ms": 15.862,
+            "role": "foreground pool"
+          },
+          {
+            "core": 4,
+            "cpu": 2,
+            "ms": 15.04,
+            "role": "foreground pool"
+          }
+        ],
+        "interval_ms": 200.42,
+        "lanes": [
+          {
+            "core": 20,
+            "cpu": 11,
+            "ticks": 12
+          },
+          {
+            "core": 8,
+            "cpu": 4,
+            "ticks": 3
+          },
+          {
+            "core": 12,
+            "cpu": 6,
+            "ticks": 2
+          },
+          {
+            "core": 16,
+            "cpu": 8,
+            "ticks": 2
+          },
+          {
+            "core": 16,
+            "cpu": 9,
+            "ticks": 2
+          }
+        ],
+        "ticks": {
+          "Xorg": 3,
+          "code": 25,
+          "codex": 3,
+          "python": 0
+        }
+      },
+      "state": "rest",
+      "utc": "2026-12-17T01:17:18.230000+00:00"
+    },
+    {
+      "from_device_stop_s": 213.169,
+      "package_C": 86.0,
+      "preceding_native_rest_s": 50.571,
+      "prior": {
+        "before_ms": 61.646,
+        "editor": [
+          {
+            "core": 20,
+            "cpu": 11,
+            "ms": 111.194,
+            "role": "leader"
+          },
+          {
+            "core": 39,
+            "cpu": 23,
+            "ms": 45.373,
+            "role": "other thread"
+          },
+          {
+            "core": 46,
+            "cpu": 30,
+            "ms": 18.636,
+            "role": "compositor"
+          },
+          {
+            "core": 16,
+            "cpu": 9,
+            "ms": 15.862,
+            "role": "foreground pool"
+          },
+          {
+            "core": 4,
+            "cpu": 2,
+            "ms": 15.04,
+            "role": "foreground pool"
+          }
+        ],
+        "interval_ms": 200.42,
+        "lanes": [
+          {
+            "core": 20,
+            "cpu": 11,
+            "ticks": 12
+          },
+          {
+            "core": 8,
+            "cpu": 4,
+            "ticks": 3
+          },
+          {
+            "core": 12,
+            "cpu": 6,
+            "ticks": 2
+          },
+          {
+            "core": 16,
+            "cpu": 8,
+            "ticks": 2
+          },
+          {
+            "core": 16,
+            "cpu": 9,
+            "ticks": 2
+          }
+        ],
+        "ticks": {
+          "Xorg": 3,
+          "code": 25,
+          "codex": 3,
+          "python": 0
+        }
+      },
+      "state": "rest",
+      "utc": "2026-12-17T01:17:18.282000+00:00"
+    }
+  ],
+  "guard_sha256": "da7d7064f23bf9180ec6f798d9dd3c81a087417a0ec62cd6a4642c908088c5d0",
+  "runtime": {
+    "burst": {
+      "editor_total_ms": 81870.0,
+      "ge76_intervals": 75,
+      "ge80_intervals": 23,
+      "hot_intervals": 4,
+      "leading_last_lanes": [
+        {
+          "core": 16,
+          "cpu": 8,
+          "ms": 7072.7
+        },
+        {
+          "core": 20,
+          "cpu": 10,
+          "ms": 6676.69
+        },
+        {
+          "core": 28,
+          "cpu": 14,
+          "ms": 5186.9
+        },
+        {
+          "core": 8,
+          "cpu": 4,
+          "ms": 4684.99
+        },
+        {
+          "core": 0,
+          "cpu": 0,
+          "ms": 4345.17
+        }
+      ],
+      "peak_C": 88.0,
+      "roles_ms": {
+        "compositor": 2354.44,
+        "foreground pool": 61253.53,
+        "leader": 17552.92,
+        "other thread": 712.62
+      },
+      "sampled_intervals": 105,
+      "warm_editor_last_lanes": [
+        {
+          "core": 20,
+          "cpu": 10,
+          "ms": 3558.33
+        },
+        {
+          "core": 16,
+          "cpu": 8,
+          "ms": 3292.09
+        },
+        {
+          "core": 28,
+          "cpu": 14,
+          "ms": 2330.5
+        },
+        {
+          "core": 8,
+          "cpu": 4,
+          "ms": 1942.72
+        },
+        {
+          "core": 24,
+          "cpu": 12,
+          "ms": 1785.8
+        }
+      ]
+    },
+    "burst_episodes": 143,
+    "events": [
+      {
+        "action": "rest",
+        "burst": false,
+        "busiest": [
+          {
+            "core": 42,
+            "lane": 26,
+            "split": [
+              1,
+              0,
+              7,
+              0
+            ],
+            "ticks": 8
+          }
+        ],
+        "editor_ticks": 8,
+        "hot_samples": 1,
+        "interval_ms": 202.758,
+        "leading_ticks": [
+          {
+            "editor": true,
+            "process": "code",
+            "ticks": 8
+          },
+          {
+            "editor": false,
+            "process": "code",
+            "ticks": 2
+          },
+          {
+            "editor": false,
+            "process": "codex",
+            "ticks": 1
+          },
+          {
+            "editor": false,
+            "process": "codex",
+            "ticks": 1
+          }
+        ],
+        "package_C": 85.0,
+        "prior_state": "rest",
+        "threads": [
+          {
+            "core": 20,
+            "editor": true,
+            "last_lane": 11,
+            "migrated": false,
+            "ms": 40.499,
+            "process": "code",
+            "role": "leader"
+          },
+          {
+            "core": 32,
+            "editor": false,
+            "last_lane": 16,
+            "migrated": true,
+            "ms": 15.294,
+            "process": "code",
+            "role": "other thread"
+          },
+          {
+            "core": 34,
+            "editor": true,
+            "last_lane": 18,
+            "migrated": true,
+            "ms": 12.824,
+            "process": "code",
+            "role": "compositor"
+          },
+          {
+            "core": 42,
+            "editor": false,
+            "last_lane": 26,
+            "migrated": true,
+            "ms": 10.459,
+            "process": "codex",
+            "role": "other thread"
+          },
+          {
+            "core": 4,
+            "editor": false,
+            "last_lane": 2,
+            "migrated": true,
+            "ms": 10.235,
+            "process": "codex",
+            "role": "other thread"
+          },
+          {
+            "core": 35,
+            "editor": true,
+            "last_lane": 19,
+            "migrated": true,
+            "ms": 6.315,
+            "process": "code",
+            "role": "other thread"
+          },
+          {
+            "core": 24,
+            "editor": false,
+            "last_lane": 12,
+            "migrated": true,
+            "ms": 4.894,
+            "process": "code",
+            "role": "leader"
+          },
+          {
+            "core": 20,
+            "editor": true,
+            "last_lane": 10,
+            "migrated": true,
+            "ms": 3.949,
+            "process": "code",
+            "role": "foreground pool"
+          },
+          {
+            "core": 16,
+            "editor": true,
+            "last_lane": 8,
+            "migrated": true,
+            "ms": 3.72,
+            "process": "code",
+            "role": "foreground pool"
+          },
+          {
+            "core": 24,
+            "editor": true,
+            "last_lane": 12,
+            "migrated": true,
+            "ms": 3.592,
+            "process": "code",
+            "role": "foreground pool"
+          }
+        ]
+      },
+      {
+        "action": "rest",
+        "burst": true,
+        "busiest": [
+          {
+            "core": 16,
+            "lane": 8,
+            "split": [
+              9,
+              0,
+              0,
+              0
+            ],
+            "ticks": 9
+          },
+          {
+            "core": 20,
+            "lane": 10,
+            "split": [
+              9,
+              0,
+              0,
+              0
+            ],
+            "ticks": 9
+          }
+        ],
+        "editor_ticks": 25,
+        "hot_samples": 1,
+        "interval_ms": 200.323,
+        "leading_ticks": [
+          {
+            "editor": true,
+            "process": "code",
+            "ticks": 25
+          },
+          {
+            "editor": false,
+            "process": "code",
+            "ticks": 5
+          },
+          {
+            "editor": false,
+            "process": "codex",
+            "ticks": 1
+          },
+          {
+            "editor": false,
+            "process": "codex",
+            "ticks": 1
+          }
+        ],
+        "package_C": 85.0,
+        "prior_state": "rest",
+        "threads": [
+          {
+            "core": 20,
+            "editor": true,
+            "last_lane": 10,
+            "migrated": false,
+            "ms": 141.009,
+            "process": "code",
+            "role": "leader"
+          },
+          {
+            "core": 20,
+            "editor": false,
+            "last_lane": 10,
+            "migrated": false,
+            "ms": 55.469,
+            "process": "code",
+            "role": "other thread"
+          },
+          {
+            "core": 24,
+            "editor": true,
+            "last_lane": 12,
+            "migrated": true,
+            "ms": 23.255,
+            "process": "code",
+            "role": "foreground pool"
+          },
+          {
+            "core": 8,
+            "editor": true,
+            "last_lane": 4,
+            "migrated": true,
+            "ms": 22.36,
+            "process": "code",
+            "role": "foreground pool"
+          },
+          {
+            "core": 0,
+            "editor": true,
+            "last_lane": 0,
+            "migrated": true,
+            "ms": 21.316,
+            "process": "code",
+            "role": "foreground pool"
+          },
+          {
+            "core": 12,
+            "editor": true,
+            "last_lane": 6,
+            "migrated": true,
+            "ms": 21.212,
+            "process": "code",
+            "role": "foreground pool"
+          },
+          {
+            "core": 4,
+            "editor": true,
+            "last_lane": 2,
+            "migrated": true,
+            "ms": 19.867,
+            "process": "code",
+            "role": "compositor"
+          },
+          {
+            "core": 40,
+            "editor": false,
+            "last_lane": 24,
+            "migrated": true,
+            "ms": 9.855,
+            "process": "codex",
+            "role": "other thread"
+          },
+          {
+            "core": 4,
+            "editor": false,
+            "last_lane": 2,
+            "migrated": true,
+            "ms": 8.286,
+            "process": "codex",
+            "role": "other thread"
+          },
+          {
+            "core": 12,
+            "editor": false,
+            "last_lane": 6,
+            "migrated": true,
+            "ms": 7.841,
+            "process": "code",
+            "role": "leader"
+          }
+        ]
+      },
+      {
+        "action": "rest",
+        "burst": true,
+        "busiest": [
+          {
+            "core": 20,
+            "lane": 10,
+            "split": [
+              16,
+              0,
+              1,
+              0
+            ],
+            "ticks": 17
+          }
+        ],
+        "editor_ticks": 79,
+        "hot_samples": 1,
+        "interval_ms": 201.014,
+        "leading_ticks": [
+          {
+            "editor": true,
+            "process": "code",
+            "ticks": 79
+          },
+          {
+            "editor": false,
+            "process": "code",
+            "ticks": 7
+          },
+          {
+            "editor": false,
+            "process": "codex",
+            "ticks": 1
+          },
+          {
+            "editor": false,
+            "process": "codex",
+            "ticks": 1
+          }
+        ],
+        "package_C": 88.0,
+        "prior_state": "rest",
+        "threads": [
+          {
+            "core": 20,
+            "editor": true,
+            "last_lane": 10,
+            "migrated": false,
+            "ms": 186.758,
+            "process": "code",
+            "role": "leader"
+          },
+          {
+            "core": 28,
+            "editor": true,
+            "last_lane": 14,
+            "migrated": true,
+            "ms": 82.585,
+            "process": "code",
+            "role": "foreground pool"
+          },
+          {
+            "core": 16,
+            "editor": true,
+            "last_lane": 8,
+            "migrated": true,
+            "ms": 81.442,
+            "process": "code",
+            "role": "foreground pool"
+          },
+          {
+            "core": 0,
+            "editor": true,
+            "last_lane": 0,
+            "migrated": true,
+            "ms": 80.112,
+            "process": "code",
+            "role": "foreground pool"
+          },
+          {
+            "core": 24,
+            "editor": true,
+            "last_lane": 13,
+            "migrated": true,
+            "ms": 78.098,
+            "process": "code",
+            "role": "foreground pool"
+          },
+          {
+            "core": 4,
+            "editor": true,
+            "last_lane": 3,
+            "migrated": true,
+            "ms": 72.105,
+            "process": "code",
+            "role": "foreground pool"
+          },
+          {
+            "core": 42,
+            "editor": false,
+            "last_lane": 26,
+            "migrated": true,
+            "ms": 71.626,
+            "process": "code",
+            "role": "other thread"
+          },
+          {
+            "core": 12,
+            "editor": true,
+            "last_lane": 7,
+            "migrated": true,
+            "ms": 61.4,
+            "process": "code",
+            "role": "foreground pool"
+          },
+          {
+            "core": 8,
+            "editor": true,
+            "last_lane": 4,
+            "migrated": true,
+            "ms": 46.768,
+            "process": "code",
+            "role": "foreground pool"
+          },
+          {
+            "core": 41,
+            "editor": true,
+            "last_lane": 25,
+            "migrated": true,
+            "ms": 22.323,
+            "process": "code",
+            "role": "compositor"
+          }
+        ]
+      },
+      {
+        "action": "rest",
+        "burst": true,
+        "busiest": [
+          {
+            "core": 24,
+            "lane": 12,
+            "split": [
+              6,
+              0,
+              1,
+              0
+            ],
+            "ticks": 7
+          }
+        ],
+        "editor_ticks": 23,
+        "hot_samples": 1,
+        "interval_ms": 201.196,
+        "leading_ticks": [
+          {
+            "editor": true,
+            "process": "code",
+            "ticks": 23
+          },
+          {
+            "editor": false,
+            "process": "code",
+            "ticks": 6
+          },
+          {
+            "editor": false,
+            "process": "Xorg",
+            "ticks": 4
+          },
+          {
+            "editor": false,
+            "process": "codex",
+            "ticks": 2
+          }
+        ],
+        "package_C": 86.0,
+        "prior_state": "rest",
+        "threads": [
+          {
+            "core": 16,
+            "editor": true,
+            "last_lane": 8,
+            "migrated": true,
+            "ms": 119.562,
+            "process": "code",
+            "role": "leader"
+          },
+          {
+            "core": 24,
+            "editor": false,
+            "last_lane": 12,
+            "migrated": true,
+            "ms": 52.769,
+            "process": "code",
+            "role": "other thread"
+          },
+          {
+            "core": 20,
+            "editor": false,
+            "last_lane": 10,
+            "migrated": true,
+            "ms": 28.635,
+            "process": "Xorg",
+            "role": "leader"
+          },
+          {
+            "core": 24,
+            "editor": true,
+            "last_lane": 12,
+            "migrated": true,
+            "ms": 22.126,
+            "process": "code",
+            "role": "foreground pool"
+          },
+          {
+            "core": 8,
+            "editor": true,
+            "last_lane": 4,
+            "migrated": true,
+            "ms": 21.714,
+            "process": "code",
+            "role": "foreground pool"
+          },
+          {
+            "core": 47,
+            "editor": true,
+            "last_lane": 31,
+            "migrated": true,
+            "ms": 21.541,
+            "process": "code",
+            "role": "foreground pool"
+          },
+          {
+            "core": 44,
+            "editor": true,
+            "last_lane": 28,
+            "migrated": true,
+            "ms": 20.542,
+            "process": "code",
+            "role": "foreground pool"
+          },
+          {
+            "core": 0,
+            "editor": true,
+            "last_lane": 1,
+            "migrated": false,
+            "ms": 16.574,
+            "process": "code",
+            "role": "compositor"
+          },
+          {
+            "core": 4,
+            "editor": false,
+            "last_lane": 2,
+            "migrated": true,
+            "ms": 15.72,
+            "process": "gnome-shell",
+            "role": "leader"
+          },
+          {
+            "core": 20,
+            "editor": false,
+            "last_lane": 10,
+            "migrated": true,
+            "ms": 15.465,
+            "process": "code",
+            "role": "leader"
+          }
+        ]
+      },
+      {
+        "action": "rest",
+        "burst": true,
+        "busiest": [
+          {
+            "core": 16,
+            "lane": 8,
+            "split": [
+              10,
+              0,
+              0,
+              0
+            ],
+            "ticks": 10
+          },
+          {
+            "core": 20,
+            "lane": 10,
+            "split": [
+              9,
+              0,
+              1,
+              0
+            ],
+            "ticks": 10
+          }
+        ],
+        "editor_ticks": 31,
+        "hot_samples": 1,
+        "interval_ms": 200.999,
+        "leading_ticks": [
+          {
+            "editor": true,
+            "process": "code",
+            "ticks": 31
+          },
+          {
+            "editor": false,
+            "process": "code",
+            "ticks": 8
+          },
+          {
+            "editor": false,
+            "process": "code",
+            "ticks": 3
+          },
+          {
+            "editor": false,
+            "process": "Xorg",
+            "ticks": 3
+          }
+        ],
+        "package_C": 85.0,
+        "prior_state": "rest",
+        "threads": [
+          {
+            "core": 20,
+            "editor": true,
+            "last_lane": 10,
+            "migrated": true,
+            "ms": 162.081,
+            "process": "code",
+            "role": "leader"
+          },
+          {
+            "core": 16,
+            "editor": false,
+            "last_lane": 8,
+            "migrated": true,
+            "ms": 77.346,
+            "process": "code",
+            "role": "other thread"
+          },
+          {
+            "core": 47,
+            "editor": false,
+            "last_lane": 31,
+            "migrated": true,
+            "ms": 39.229,
+            "process": "Xorg",
+            "role": "leader"
+          },
+          {
+            "core": 38,
+            "editor": true,
+            "last_lane": 22,
+            "migrated": true,
+            "ms": 31.433,
+            "process": "code",
+            "role": "foreground pool"
+          },
+          {
+            "core": 39,
+            "editor": true,
+            "last_lane": 23,
+            "migrated": false,
+            "ms": 31.137,
+            "process": "code",
+            "role": "foreground pool"
+          },
+          {
+            "core": 37,
+            "editor": true,
+            "last_lane": 21,
+            "migrated": true,
+            "ms": 30.806,
+            "process": "code",
+            "role": "foreground pool"
+          },
+          {
+            "core": 36,
+            "editor": true,
+            "last_lane": 20,
+            "migrated": true,
+            "ms": 30.719,
+            "process": "code",
+            "role": "foreground pool"
+          },
+          {
+            "core": 16,
+            "editor": true,
+            "last_lane": 8,
+            "migrated": true,
+            "ms": 24.312,
+            "process": "code",
+            "role": "compositor"
+          },
+          {
+            "core": 45,
+            "editor": false,
+            "last_lane": 29,
+            "migrated": true,
+            "ms": 22.614,
+            "process": "gnome-shell",
+            "role": "leader"
+          },
+          {
+            "core": 44,
+            "editor": false,
+            "last_lane": 28,
+            "migrated": false,
+            "ms": 22.036,
+            "process": "code",
+            "role": "leader"
+          }
+        ]
+      },
+      {
+        "action": "rest",
+        "burst": false,
+        "busiest": [
+          {
+            "core": 20,
+            "lane": 10,
+            "split": [
+              9,
+              0,
+              0,
+              0
+            ],
+            "ticks": 9
+          }
+        ],
+        "editor_ticks": 18,
+        "hot_samples": 1,
+        "interval_ms": 201.181,
+        "leading_ticks": [
+          {
+            "editor": true,
+            "process": "code",
+            "ticks": 18
+          },
+          {
+            "editor": false,
+            "process": "code",
+            "ticks": 6
+          },
+          {
+            "editor": false,
+            "process": "codex",
+            "ticks": 2
+          },
+          {
+            "editor": false,
+            "process": "gnome-shell",
+            "ticks": 2
+          }
+        ],
+        "package_C": 86.0,
+        "prior_state": "rest",
+        "threads": [
+          {
+            "core": 28,
+            "editor": true,
+            "last_lane": 14,
+            "migrated": true,
+            "ms": 104.979,
+            "process": "code",
+            "role": "leader"
+          },
+          {
+            "core": 16,
+            "editor": false,
+            "last_lane": 8,
+            "migrated": true,
+            "ms": 47.547,
+            "process": "code",
+            "role": "other thread"
+          },
+          {
+            "core": 12,
+            "editor": false,
+            "last_lane": 6,
+            "migrated": true,
+            "ms": 20.908,
+            "process": "Xorg",
+            "role": "leader"
+          },
+          {
+            "core": 4,
+            "editor": true,
+            "last_lane": 2,
+            "migrated": true,
+            "ms": 19.441,
+            "process": "code",
+            "role": "compositor"
+          },
+          {
+            "core": 44,
+            "editor": false,
+            "last_lane": 28,
+            "migrated": true,
+            "ms": 15.147,
+            "process": "gnome-shell",
+            "role": "leader"
+          },
+          {
+            "core": 47,
+            "editor": false,
+            "last_lane": 31,
+            "migrated": true,
+            "ms": 14.093,
+            "process": "code",
+            "role": "leader"
+          },
+          {
+            "core": 35,
+            "editor": false,
+            "last_lane": 19,
+            "migrated": false,
+            "ms": 13.608,
+            "process": "codex",
+            "role": "other thread"
+          },
+          {
+            "core": 0,
+            "editor": true,
+            "last_lane": 1,
+            "migrated": false,
+            "ms": 13.201,
+            "process": "code",
+            "role": "foreground pool"
+          },
+          {
+            "core": 16,
+            "editor": true,
+            "last_lane": 8,
+            "migrated": true,
+            "ms": 13.051,
+            "process": "code",
+            "role": "foreground pool"
+          },
+          {
+            "core": 24,
+            "editor": false,
+            "last_lane": 12,
+            "migrated": true,
+            "ms": 12.68,
+            "process": "codex",
+            "role": "other thread"
+          }
+        ]
+      },
+      {
+        "action": "rest",
+        "burst": false,
+        "busiest": [
+          {
+            "core": 20,
+            "lane": 11,
+            "split": [
+              9,
+              0,
+              0,
+              0
+            ],
+            "ticks": 9
+          }
+        ],
+        "editor_ticks": 16,
+        "hot_samples": 2,
+        "interval_ms": 201.145,
+        "leading_ticks": [
+          {
+            "editor": true,
+            "process": "code",
+            "ticks": 16
+          },
+          {
+            "editor": false,
+            "process": "code",
+            "ticks": 4
+          },
+          {
+            "editor": false,
+            "process": "codex",
+            "ticks": 2
+          },
+          {
+            "editor": false,
+            "process": "code",
+            "ticks": 2
+          }
+        ],
+        "package_C": 86.0,
+        "prior_state": "rest",
+        "threads": [
+          {
+            "core": 20,
+            "editor": true,
+            "last_lane": 11,
+            "migrated": false,
+            "ms": 94.789,
+            "process": "code",
+            "role": "leader"
+          },
+          {
+            "core": 20,
+            "editor": false,
+            "last_lane": 10,
+            "migrated": true,
+            "ms": 39.58,
+            "process": "code",
+            "role": "other thread"
+          },
+          {
+            "core": 16,
+            "editor": false,
+            "last_lane": 8,
+            "migrated": true,
+            "ms": 18.609,
+            "process": "codex",
+            "role": "other thread"
+          },
+          {
+            "core": 24,
+            "editor": false,
+            "last_lane": 12,
+            "migrated": true,
+            "ms": 15.403,
+            "process": "Xorg",
+            "role": "leader"
+          },
+          {
+            "core": 0,
+            "editor": true,
+            "last_lane": 0,
+            "migrated": true,
+            "ms": 14.136,
+            "process": "code",
+            "role": "compositor"
+          },
+          {
+            "core": 37,
+            "editor": true,
+            "last_lane": 21,
+            "migrated": true,
+            "ms": 13.234,
+            "process": "code",
+            "role": "foreground pool"
+          },
+          {
+            "core": 39,
+            "editor": true,
+            "last_lane": 23,
+            "migrated": true,
+            "ms": 12.467,
+            "process": "code",
+            "role": "foreground pool"
+          },
+          {
+            "core": 28,
+            "editor": true,
+            "last_lane": 14,
+            "migrated": true,
+            "ms": 12.351,
+            "process": "code",
+            "role": "foreground pool"
+          },
+          {
+            "core": 32,
+            "editor": true,
+            "last_lane": 16,
+            "migrated": true,
+            "ms": 11.904,
+            "process": "code",
+            "role": "foreground pool"
+          },
+          {
+            "core": 28,
+            "editor": false,
+            "last_lane": 14,
+            "migrated": true,
+            "ms": 10.406,
+            "process": "code",
+            "role": "leader"
+          }
+        ]
+      }
+    ],
+    "hot_samples": 8,
+    "linked": 8,
+    "measured_intervals": 5883,
+    "median_gap_s": 8.484,
+    "median_ms": 201.142,
+    "ordinary": {
+      "editor_total_ms": 320640.0,
+      "ge76_intervals": 15,
+      "ge80_intervals": 5,
+      "hot_intervals": 3,
+      "leading_last_lanes": [
+        {
+          "core": 20,
+          "cpu": 10,
+          "ms": 55046.37
+        },
+        {
+          "core": 16,
+          "cpu": 8,
+          "ms": 52744.26
+        },
+        {
+          "core": 24,
+          "cpu": 12,
+          "ms": 41158.32
+        },
+        {
+          "core": 28,
+          "cpu": 14,
+          "ms": 30654.74
+        },
+        {
+          "core": 20,
+          "cpu": 11,
+          "ms": 17090.45
+        }
+      ],
+      "peak_C": 86.0,
+      "roles_ms": {
+        "compositor": 59153.43,
+        "foreground pool": 45369.57,
+        "leader": 196892.02,
+        "other thread": 19240.4
+      },
+      "sampled_intervals": 1971,
+      "warm_editor_last_lanes": [
+        {
+          "core": 16,
+          "cpu": 8,
+          "ms": 465.33
+        },
+        {
+          "core": 20,
+          "cpu": 10,
+          "ms": 273.89
+        },
+        {
+          "core": 24,
+          "cpu": 12,
+          "ms": 193.18
+        },
+        {
+          "core": 28,
+          "cpu": 14,
+          "ms": 166.83
+        },
+        {
+          "core": 4,
+          "cpu": 2,
+          "ms": 160.92
+        }
+      ]
+    },
+    "peak_C": 88.0,
+    "probe_cpu_pct": 0.727,
+    "samples": 5941,
+    "seconds": 1200.114,
+    "split": [
+      "user",
+      "nice",
+      "system",
+      "interrupt"
+    ],
+    "throttle_change": 0,
+    "ticks_per_s": 100
+  },
+  "trace_sha256": "2dde45648e29c64ca78cb1f758f3b336d85a230aacfcc556ddfee9b70c223fe4"
+}

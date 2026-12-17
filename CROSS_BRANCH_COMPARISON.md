@@ -483,3 +483,11 @@ ordered distances. These are repeated computations on a
 single trajectory. There is no independent household denominator
 or corresponding original checkpoint stage. Do not enter this
 ratio as an end-to-end planning latency gain.
+
+## Short cuff acquisition · 17 December UTC
+
+[Matched short pattern](cxcloth/transfer_observations.md) before
+carry, Codex only. One failed control and one revised grasp
+meeting all 480 force samples. The samples belong to one
+continuous time series. No change to complete laundry
+or cross-line task totals. No Fable or checkpoint equivalent.
