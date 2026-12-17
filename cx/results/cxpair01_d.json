@@ -1,0 +1,102 @@
+{
+  "begin_utc": "2026-12-17T02:17:47.910420+00:00",
+  "elapsed_s": 270.7196614742279,
+  "eligible": true,
+  "files": {
+    "TWIN.md": "e3d39c8b921cc869154fa9b6457d33e07383a2c550c576d704ec4eb7601a5f9c",
+    "co_run.py": "f983978f0c5092f30c6862ed9066e3160ddd54b60f555cc09a772a296c1bbd2c",
+    "cool.py": "19a94be3eac4952fb11b753dd5e73cc1cce6b64d6ff96d12183909d269c21a52",
+    "pace_work.py": "23d678ce4c009477b081fa4c70259c6311d7aea4504ca9f0050974b43d17e2e4",
+    "pair_audit.py": "6d0b3707236e3a0fb67c144d6d2f96fecae40cd5a7e3c0a65a1afd6be8a292ac",
+    "twin.py": "827e8633555c84cf5962ca40599a10ccb221ae15adfcffb6b3e3196c46a56a42",
+    "twin.sh": "79db87faf72a7aaec494474e18b733977bf4424deade941f5f48f3de7890aea8"
+  },
+  "first": 388,
+  "folder": "auditd-a89207a688d34ba199f3abc7156819dc",
+  "hashes": {
+    "result.json": "f6207cd2751a46b81b9849685a347b3ffdc337fe806c0f33a5f96a3747bff1d1",
+    "samples.csv": "ef173c702729ac0c2a51692b03d60b900d9c048f6ee9408ce05bb9a1d5d3dcaf",
+    "thermal.csv": "a81b9b796c313d287265ab7b295c259bdc2f1acf619150ffbb3429e71ba9b540"
+  },
+  "max_gap_ms": 59.241999999997574,
+  "name": "auditd",
+  "native": {
+    "change_pp": -1.4055129868587404,
+    "clock": "elapsed",
+    "max_offset_deviation_ms": 65.99998474121094,
+    "overlap": {
+      "peak_logged_C": 79.0,
+      "transitions": 813,
+      "unsuspended_pct": 9.201400394914149
+    },
+    "prior": {
+      "peak_logged_C": 80.0,
+      "transitions": 939,
+      "unsuspended_pct": 10.60691338177289
+    }
+  },
+  "p95_C": 60.0,
+  "peak_guard_C": 63.0,
+  "peak_package_C": 78.0,
+  "peak_worker_C": 63.0,
+  "results": {
+    "additional_task_rows": 0,
+    "batch": "cxpair01",
+    "begin": 1797473880.6523213,
+    "build": {
+      "binary": "09091721c6deb3e4233f99bba8fe0656a01a668ebe57410fecfdeae3fe9666d2",
+      "flags": [
+        "-std=c11",
+        "-fPIC",
+        "-shared",
+        "-O3",
+        "-fno-fast-math",
+        "-ffp-contract=off",
+        "-Wall",
+        "-Wextra",
+        "-Werror"
+      ],
+      "source": "eede6544b72113eb5eaffaec9484a0150b0d1e26200059b88a003326e22f2ea3",
+      "version": "cc (Ubuntu 11.4.0-1ubuntu1~22.04.5) 11.4.0"
+    },
+    "checks": 283,
+    "control": "f6835b9ecc91816cabc298e40aec5d60075512bba3f1b66c40cd30adea2b4a89",
+    "counts": {
+      "calls": 279,
+      "kept": 8255,
+      "near": 8211,
+      "pairs": 585342,
+      "rigid": 4
+    },
+    "cpu_s": 22.992171851000002,
+    "credit": 1,
+    "end": 1797474138.1869345,
+    "fable": "9824e719022a6a34198d291a9e92998af14a4aaa",
+    "job": "D-5844933649569252-item",
+    "name": "auditd",
+    "outcome": "0a5d3e8f5d5c9ea5eca37e5cf1145122cecf9322c3a11466e96c31783d76c193",
+    "path": "9232f4dd6457fc68b2982988be25c5d31af04fe00ff214271f6aa7ca4215c1d7",
+    "plan_s": 10.313,
+    "sim_s": 246.01,
+    "sources": {
+      "PAIR_MOTION.md": "4fbfbdf33c562e4174b4bc3ef0c7568897b8ed5c5fd149e1a59d2d88d5c2fb80",
+      "box_native.py": "4077cb0c54bfbd23bcecb45c9a27aad14c8b8e1b7674f0113f5fdedce51d9605",
+      "box_planes.py": "9564039f425a69cb3239a7774aee8d9d6920722d3cc22115ed273ff27b346975",
+      "dynamics.py": "212134d3f5c746560f747c3eff153d5ae6541e1d65add1ff4284cedcb2f3aeb2",
+      "pair_audit.sh": "b5a87add4332abeb0902515b0eab7c5d923429ede170193558fe2a2a89e920f6",
+      "pair_motion.py": "4e79ad15f5a8e1d3d33772362153ef42a186d8c11c66dd8bec16e783ed5f5783",
+      "rooms.py": "bba2f9fab3a08131292247d05eea4df4b30354d2bc6642f7b31c961356957bfc"
+    },
+    "subset": "ca4dc3fb79c4f66ba33afa1a969a90689f5bd2ac3f093628d7ceff5f8469ee48",
+    "tape": {
+      "file": "auditd-q00_ctk6.npz",
+      "fps": 20,
+      "frames": 451,
+      "sha256": "c973abb89ab3ad6f7b397bd353103accdd99b213a4b279c86c7caf4d676dffb3",
+      "size_bytes": 345328
+    },
+    "trial": "6a5b190709ab468c1a2f9145483cc351c2084164de9ef5b92583b43dc15d454f"
+  },
+  "samples": 5264,
+  "unsuspended_pct": 8.690091023270478
+}

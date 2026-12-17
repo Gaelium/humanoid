@@ -491,3 +491,14 @@ carry, Codex only. One failed control and one revised grasp
 meeting all 480 force samples. The samples belong to one
 continuous time series. No change to complete laundry
 or cross-line task totals. No Fable or checkpoint equivalent.
+
+## Rigid goal conflicts · 17 December UTC
+
+Three [development cases](cx/results/cxgoal01.json) selected
+after common failure, one mug, one bowl and one plate. Each of
+A, B, C, D and J scored 0/3. A, C and J recorded tip events
+on all three, B and D refused all three. Their searches used
+225,597 and 219,831 checks respectively. The Codex geometry
+result explains a limitation of each goal, independent of
+whether it explains the first failure in each trajectory.
+No denominator change, new attempts or generalization inference.

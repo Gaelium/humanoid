@@ -1096,3 +1096,18 @@ component studies.
   The [destination audit](cx/DESTINATION.md) tests a separate
   explanation for costly Fable and checkpoint refusals using
   exactly the scored tolerance and every existing outcome.
+
+- 17 December UTC from `e4a85702feb3a0111f06467cc99f5aa55561314b`.
+  The [known-goal test](cx/results/cxgoal01.json) found three
+  rigid conflicts in three selected common failures, none proved
+  in three matched success controls. The cost of refusing motivates
+  [an early check](cx/GOAL_GATE.md) and later testing of movable
+  clutter. Run `bash cx/destination.sh` under the CPU guard.
+  Independent [plate shadows](cx/PAIR_MOTION.md) on the
+  [original](cx/results/cxpair01_b.json) and
+  [flatmixed](cx/results/cxpair01_d.json) machines matched both
+  frozen Fable results including all 558 ordered gap calls, eight
+  rigid calls and 451 tape frames per execution. Run
+  `bash cx/pair_audit.sh b` then d after verification. No new
+  task denominator or speed credit. Next check uninstrumented
+  planning time and behavior on a refusal.

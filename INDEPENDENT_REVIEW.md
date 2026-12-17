@@ -501,3 +501,21 @@ All 24 early samples had paired pressure. None of the 1,400
 Hold exchanges did. Reject depth alone as evidence of pickup
 and keep the earlier combined R2 technique under test. This
 result does not resolve physical pinched hang or select hardware.
+
+## When fixed clutter occupies the only scored destination
+
+Frozen Fable `9824e719022a6a34198d291a9e92998af14a4aaa` refused
+three selected public requests on both machines. No claim is
+made that Fable identified the geometric reason. The checkpoint
+proceeded with all three and recorded a tip in each. In
+[cxgoal01](cx/results/cxgoal01.json) the Codex test
+[`e4a8570`](cx/DESTINATION.md) rebuilt each model and found
+a fixed canister intersecting **every** admissible rigid goal
+pose, even after enlarging the tolerance region. Three selected
+successes returned inconclusive as expected. These outcomes
+do not estimate the share of refusals due to clutter. Reproduce
+with `bash cx/destination.sh` and `python -B -s -m cx.destination
+report destination-ID`. Keep Fable's refusals as failures under
+the benchmark and investigate a cheaper way to reach the same
+decision. Soft contact permits penetration and the neighbors in
+ordinary homes might move. Test relocation as a separate action.

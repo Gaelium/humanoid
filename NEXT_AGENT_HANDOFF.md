@@ -550,3 +550,12 @@ Do not open a replacement 30–41 window. Keep the previous
 steady ceiling and original stops. The [destination inquiry](cx/DESTINATION.md)
 uses only the six named, already completed public observations.
 Keep blocked goals and all refusals in the final denominators.
+
+The [two-arm shadow checks](cx/PAIR_MOTION.md) now passed for
+both hardware variants. Verify each via `python -B -s -m
+cx.pair_read auditb-ID` or auditd-ID using the folder name in
+the corresponding cxpair01 receipt. Do not extrapolate elapsed
+speed from a doubled computation. The [goal audit](cx/results/cxgoal01.json)
+found a fixed conflict in all three selected failures. Try the
+[new stop](cx/GOAL_GATE.md) only on exact geometry. Continue
+to distinguish avoidance of an invalid command from completion.

@@ -1,0 +1,726 @@
+{
+  "additional_task_rows": 0,
+  "batch": "cxgoal01",
+  "checkpoint": "0db3004dc9689f8f8f0aa4af2199df5ce8d044ee",
+  "conflicts": 3,
+  "cpu_s": 0.14394913099999995,
+  "fable": "9824e719022a6a34198d291a9e92998af14a4aaa",
+  "guard": {
+    "begin_utc": "2026-12-17T02:11:50.922757+00:00",
+    "elapsed_s": 5.852396011352539,
+    "files": {
+      "TWIN.md": "e3d39c8b921cc869154fa9b6457d33e07383a2c550c576d704ec4eb7601a5f9c",
+      "co_run.py": "f983978f0c5092f30c6862ed9066e3160ddd54b60f555cc09a772a296c1bbd2c",
+      "cool.py": "19a94be3eac4952fb11b753dd5e73cc1cce6b64d6ff96d12183909d269c21a52",
+      "destination.py": "99f787a5435c5ce562c6ecaa9381c73bcc7e823f45c42d971ea8746d48e94b27",
+      "pace_work.py": "23d678ce4c009477b081fa4c70259c6311d7aea4504ca9f0050974b43d17e2e4",
+      "twin.py": "827e8633555c84cf5962ca40599a10ccb221ae15adfcffb6b3e3196c46a56a42",
+      "twin.sh": "79db87faf72a7aaec494474e18b733977bf4424deade941f5f48f3de7890aea8"
+    },
+    "first": 382,
+    "folder": "destination-75630f4b1ff945b498dd15d9b147b661",
+    "hashes": {
+      "result.json": "55f2814a6abaee6cb63e9a20bda636b93ae31471a07aaec7b8fcbca962013db6",
+      "samples.csv": "ae5e7668b91dbf84832f26f597de5331f3103cb8c30a522b877a3c8989cbe7b5",
+      "thermal.csv": "43ff7998427b99fc49fc60f79897de0e5fd97789623e68e7ebdee62d3d1333ae"
+    },
+    "max_gap_ms": 54.94799999999999,
+    "name": "destination",
+    "native": {
+      "change_pp": 5.091931568150267,
+      "clock": "elapsed",
+      "max_offset_deviation_ms": 20.999908447265625,
+      "overlap": {
+        "peak_logged_C": 67.0,
+        "transitions": 22,
+        "unsuspended_pct": 11.448302519149093
+      },
+      "prior": {
+        "peak_logged_C": 72.0,
+        "transitions": 12,
+        "unsuspended_pct": 6.356370950998826
+      }
+    },
+    "p95_C": 58.0,
+    "peak_guard_C": 50.0,
+    "peak_package_C": 68.0,
+    "peak_worker_C": 50.0,
+    "samples": 114,
+    "unsuspended_pct": 12.140583081215542
+  },
+  "mujoco": "3.3.7",
+  "name": "destination",
+  "rows": [
+    {
+      "asset": "b58eda33d900da21dc11d9def44a8b9299a3b98481d2ff2712baaaf39c853f5e",
+      "blocked": true,
+      "cell": "room",
+      "initial": "0eaa64aba12dd137df26c0f47ecd95ff3d25bd96707eb0b2a20e95655624feb7",
+      "job": "B-7335852022955743-room",
+      "ledger": {
+        "A": {
+          "checks": null,
+          "cpu_s": 19.64339719999998,
+          "credit": false,
+          "events": [
+            "collision",
+            "tip",
+            "traction",
+            "pair",
+            "slip",
+            "place",
+            "release",
+            "slider_speed",
+            "jaw_stroke"
+          ],
+          "plan_s": 9.371770454978105,
+          "ran": true,
+          "source": "c8a041ee647a3aa4d1e0648542adff97f4f8c9e2848807738c981656a85e3410"
+        },
+        "B": {
+          "checks": 93169,
+          "cpu_s": 113.07014491199993,
+          "credit": false,
+          "events": [
+            "refused"
+          ],
+          "plan_s": 1012.614,
+          "ran": false,
+          "source": "21ef086fea1d5e869f2b46ce4e4b99a4fd9c684ab97f066d0fc7619e901bd7a9"
+        },
+        "C": {
+          "checks": null,
+          "cpu_s": 19.507645529,
+          "credit": false,
+          "events": [
+            "collision",
+            "tip",
+            "traction",
+            "pair",
+            "slip",
+            "place",
+            "release",
+            "slider_speed",
+            "jaw_stroke"
+          ],
+          "plan_s": 9.436331395001616,
+          "ran": true,
+          "source": "09ed104e9428e9ee6de96d74aad5438c829149f14a30833d56f5df036e8d211d"
+        },
+        "D": {
+          "checks": 90840,
+          "cpu_s": 114.87353944400002,
+          "credit": false,
+          "events": [
+            "refused"
+          ],
+          "plan_s": 996.529,
+          "ran": false,
+          "source": "cab680d7ef9ad42e09a0d5327118867e23e8b32b8adee6b9951fc262069b5672"
+        },
+        "J": {
+          "checks": null,
+          "cpu_s": 19.605842648999896,
+          "credit": false,
+          "events": [
+            "collision",
+            "tip",
+            "traction",
+            "pair",
+            "slip",
+            "place",
+            "release",
+            "slider_speed",
+            "jaw_stroke"
+          ],
+          "plan_s": 9.27182946598623,
+          "ran": true,
+          "source": "d66f1581966fc23e0b6452ff137b6077848bb8f30f6d8f9f9a4479a978e36004"
+        }
+      },
+      "neighbors": [
+        {
+          "blocked": true,
+          "far_mm": 62.02022815704949,
+          "foot_limit_mm": 66.33334709929409,
+          "foot_mm": 39.86485,
+          "inner_disk_mm": 39.61485,
+          "inputs": {
+            "bottom": 0.04,
+            "count": 16,
+            "foot": 0.03986485,
+            "height": 0.06589561,
+            "neighbor": 0.029,
+            "radial": 0.03786485,
+            "top": 0.124,
+            "width": 0.00785031557211,
+            "z": 0.002
+          },
+          "near_mm": 12.020228157049486,
+          "neighbor": 0,
+          "nominal_mm": 37.02022815704949,
+          "witness": "foot"
+        }
+      ],
+      "scene": "b33b2e4bc1fafb5729fbcc01acbf2c8074ee9e4a61ba594440683d64cf87caa3",
+      "target_mm": [
+        942.4139,
+        3.3924000000000176,
+        892.3609
+      ],
+      "task": "mug"
+    },
+    {
+      "asset": "b2eb17bf9804e82a125f0d0aeb0d23656760e712c8b0fc78a23ff1ed0855bd38",
+      "blocked": false,
+      "cell": "same",
+      "initial": "4f8805a13ea91489ea3d21c65879a7ff0bf67a155733a847374f62e705e55dc0",
+      "job": "B-7335852022955743-same",
+      "ledger": {
+        "A": {
+          "checks": null,
+          "cpu_s": 19.287527357999995,
+          "credit": true,
+          "events": [],
+          "plan_s": 0.49300771299749613,
+          "ran": true,
+          "source": "7db8ce13c985900937c5a1c009ba0eddb1fb25d8ffbce33dea2987a2c4475070"
+        },
+        "B": {
+          "checks": 188,
+          "cpu_s": 17.739872678000005,
+          "credit": true,
+          "events": [],
+          "plan_s": 1.573,
+          "ran": true,
+          "source": "b7c3d652503049ed3d9dfef9be5cb04461e97eb78b2251df7c4f82d6ec9e67ab"
+        },
+        "C": {
+          "checks": null,
+          "cpu_s": 19.298840321999997,
+          "credit": true,
+          "events": [],
+          "plan_s": 0.2955704269988928,
+          "ran": true,
+          "source": "9232c57454103c2cdfbc6d3965c152f76a4342fc8eee10f3a21bf2741a994b53"
+        },
+        "D": {
+          "checks": 188,
+          "cpu_s": 17.796188802000003,
+          "credit": true,
+          "events": [],
+          "plan_s": 1.831,
+          "ran": true,
+          "source": "b6e7edb7e80ded67a7712cf5c7add3ef33dfb3fb0bdf27b7490d7059c6dbd9a6"
+        },
+        "J": {
+          "checks": null,
+          "cpu_s": 19.380136324,
+          "credit": true,
+          "events": [],
+          "plan_s": 0.29785752898897044,
+          "ran": true,
+          "source": "a4055e52af5aab4daa93c82f03088bd4fdd1189b9469eb1a558a951cd37b9c8a"
+        }
+      },
+      "neighbors": [
+        {
+          "blocked": false,
+          "far_mm": 109.404148319973,
+          "foot_limit_mm": 66.33334709929409,
+          "foot_mm": 39.86485,
+          "inner_disk_mm": 39.61485,
+          "inputs": {
+            "bottom": 0.04,
+            "count": 16,
+            "foot": 0.03986485,
+            "height": 0.06589561,
+            "neighbor": 0.029,
+            "radial": 0.03786485,
+            "top": 0.124,
+            "width": 0.00785031557211,
+            "z": 0.002
+          },
+          "near_mm": 59.404148319973004,
+          "neighbor": 0,
+          "nominal_mm": 84.404148319973,
+          "vertical_mm": [
+            31.41567316571517,
+            98.9355696546754
+          ],
+          "wall_distance_bound_mm": 87.34620460292763,
+          "wall_limit_mm": 28.0,
+          "wall_range_mm": [
+            66.33334709929409,
+            109.404148319973
+          ],
+          "witness": null
+        }
+      ],
+      "scene": "ac135b613f0b87730694dc5e190869dd9b877f51cc665b049529e553e65ea6a9",
+      "target_mm": [
+        978.857,
+        5.885600000000019,
+        741.6669999999999
+      ],
+      "task": "mug"
+    },
+    {
+      "asset": "1c64caeef5a86c69cc6ccfba9be590f6b55ffeb21cdf6c4637f475e8776b37b1",
+      "blocked": true,
+      "cell": "room",
+      "initial": "63e8036d51d68400788b426c2bc08fb60fabafea6932cb17f13af7b5b3df6408",
+      "job": "B-4593159652924569-room",
+      "ledger": {
+        "A": {
+          "checks": null,
+          "cpu_s": 27.664488991,
+          "credit": false,
+          "events": [
+            "collision",
+            "tip",
+            "traction",
+            "park",
+            "acquire",
+            "pair",
+            "slip",
+            "lift",
+            "reorient",
+            "place",
+            "wrist_voltage",
+            "wrist_clamp",
+            "wrist_equal",
+            "wrist_split",
+            "duty"
+          ],
+          "plan_s": 6.823491718008881,
+          "ran": true,
+          "source": "1bbba61840d7cd5f85a728228685b53f36b9d53441c38326b18da82ca802b42a"
+        },
+        "B": {
+          "checks": 23002,
+          "cpu_s": 39.870239738999985,
+          "credit": false,
+          "events": [
+            "refused"
+          ],
+          "plan_s": 177.415,
+          "ran": false,
+          "source": "7316e83da48391b61f98f49cddb99f1b6e01bdb68b52606691d2c7e92d548d34"
+        },
+        "C": {
+          "checks": null,
+          "cpu_s": 27.380151310000002,
+          "credit": false,
+          "events": [
+            "collision",
+            "tip",
+            "traction",
+            "park",
+            "acquire",
+            "pair",
+            "slip",
+            "lift",
+            "reorient",
+            "place"
+          ],
+          "plan_s": 6.618044503004057,
+          "ran": true,
+          "source": "8d146bd5774e1239876dde78a560d85094f2d9cc663960e68deaf8eeaef869df"
+        },
+        "D": {
+          "checks": 25124,
+          "cpu_s": 42.55524364499999,
+          "credit": false,
+          "events": [
+            "refused"
+          ],
+          "plan_s": 188.929,
+          "ran": false,
+          "source": "0c1dce8011af2fd704c5b2fc434f28d5577a519e04bc64ee7bd63c92ef2df15d"
+        },
+        "J": {
+          "checks": null,
+          "cpu_s": 27.248000173999998,
+          "credit": false,
+          "events": [
+            "collision",
+            "tip",
+            "traction",
+            "park",
+            "acquire",
+            "pair",
+            "slip",
+            "lift",
+            "reorient",
+            "place"
+          ],
+          "plan_s": 6.869020871003158,
+          "ran": true,
+          "source": "517219a84ad27cfc62c4e7a9ced093f23a312e9765fa7e5e0825b2cf46cf14d5"
+        }
+      },
+      "neighbors": [
+        {
+          "blocked": true,
+          "far_mm": 84.97546022432849,
+          "foot_limit_mm": 81.82124035084829,
+          "foot_mm": 55.698752,
+          "inner_disk_mm": 55.448752,
+          "inputs": {
+            "bottom": 0.04,
+            "count": 16,
+            "foot": 0.055698752,
+            "height": 0.04674486999844922,
+            "neighbor": 0.029,
+            "radial": 0.07363013559868513,
+            "top": 0.124,
+            "width": 0.0171380920491,
+            "z": 0.002
+          },
+          "near_mm": 34.975460224328486,
+          "neighbor": 0,
+          "nominal_mm": 59.975460224328486,
+          "vertical_mm": [
+            5.005600915123247,
+            87.46265151892274
+          ],
+          "wall_distance_bound_mm": 22.716134990859636,
+          "wall_limit_mm": 28.0,
+          "wall_range_mm": [
+            81.82124035084829,
+            84.97546022432849
+          ],
+          "witness": "foot and walls"
+        },
+        {
+          "blocked": false,
+          "far_mm": 404.28911054394905,
+          "foot_limit_mm": 81.82124035084829,
+          "foot_mm": 55.698752,
+          "inner_disk_mm": 55.448752,
+          "inputs": {
+            "bottom": 0.04,
+            "count": 16,
+            "foot": 0.055698752,
+            "height": 0.04674486999844922,
+            "neighbor": 0.029,
+            "radial": 0.07363013559868513,
+            "top": 0.124,
+            "width": 0.0171380920491,
+            "z": 0.002
+          },
+          "near_mm": 354.289110543949,
+          "neighbor": 1,
+          "nominal_mm": 379.28911054394905,
+          "vertical_mm": [
+            5.005600915123247,
+            87.46265151892274
+          ],
+          "wall_distance_bound_mm": 347.74343608127504,
+          "wall_limit_mm": 28.0,
+          "wall_range_mm": [
+            354.289110543949,
+            404.28911054394905
+          ],
+          "witness": null
+        }
+      ],
+      "scene": "58d0d1e8dc91582e823a372f3f68df669fdcae23255d1bed312d470ccfe675ab",
+      "target_mm": [
+        910.6990999999999,
+        -76.0973,
+        932.9507
+      ],
+      "task": "bowl"
+    },
+    {
+      "asset": "591aecf9fc8b293a73be8fcc3dcf8542bf5bd6240b501a1bb8e841a53f548742",
+      "blocked": false,
+      "cell": "item",
+      "initial": "aa98844f22c786d3ec0164ba86e4a7d858f68d18665b6e2467e8c7a40b2eee32",
+      "job": "B-4593159652924569-item",
+      "ledger": {
+        "A": {
+          "checks": null,
+          "cpu_s": 25.26420207199999,
+          "credit": true,
+          "events": [],
+          "plan_s": 1.4813462020247243,
+          "ran": true,
+          "source": "a39d2a153e213dbccf6587a913739b1043f1ac165ca5301e3091b2b9a2d0df0c"
+        },
+        "B": {
+          "checks": 251,
+          "cpu_s": 22.648996171999897,
+          "credit": true,
+          "events": [],
+          "plan_s": 6.085,
+          "ran": true,
+          "source": "03dc34ee7f6edadf236247d31fb5d892cdc90839bd19d99e075b333fe0b1d2b7"
+        },
+        "C": {
+          "checks": null,
+          "cpu_s": 24.966796508000016,
+          "credit": true,
+          "events": [],
+          "plan_s": 1.4455197550123557,
+          "ran": true,
+          "source": "33e0a500322beb2076dc0b1bf51dc3ab1f150e04a248552a163ba583fe8bb9a1"
+        },
+        "D": {
+          "checks": 251,
+          "cpu_s": 22.430942524000102,
+          "credit": true,
+          "events": [],
+          "plan_s": 6.202,
+          "ran": true,
+          "source": "acdfc8bdade96e8cea66f79dbf7e492a6cdf08a637066ff134669380256fe782"
+        },
+        "J": {
+          "checks": null,
+          "cpu_s": 25.01995839799997,
+          "credit": true,
+          "events": [],
+          "plan_s": 1.4420536360121332,
+          "ran": true,
+          "source": "169162f28c206a96e19e47736495186e87d6de2ccc2d734b3400f2fa38a44cec"
+        }
+      },
+      "neighbors": [],
+      "scene": "ed7199db11ddf99cd432e6d12bf32c1c89fe0481ccab6d50c9b0a5fc8438a275",
+      "target_mm": [
+        1029.3532,
+        -53.84710000000001,
+        776.7939
+      ],
+      "task": "bowl"
+    },
+    {
+      "asset": "a8551ca0978addf6e6a1e3c7e12b2edd57cc76144f1e06d18e306216b85c736e",
+      "blocked": true,
+      "cell": "both",
+      "initial": "55cd0eb39e03641c6f12eccc3643c53ffe9b408ee36c99165762f61849967a51",
+      "job": "B-5844933649569252-both",
+      "ledger": {
+        "A": {
+          "checks": null,
+          "cpu_s": 27.342520356000023,
+          "credit": false,
+          "events": [
+            "tip",
+            "pair",
+            "slip",
+            "reorient",
+            "place",
+            "slider_speed"
+          ],
+          "plan_s": 8.345654337957967,
+          "ran": true,
+          "source": "190695851cd0eeb4b8e074be4133623aaf22aa2c277ab47c7bd5404008522db1"
+        },
+        "B": {
+          "checks": 109426,
+          "cpu_s": 202.66982357799998,
+          "credit": false,
+          "events": [
+            "refused"
+          ],
+          "plan_s": 2021.012,
+          "ran": false,
+          "source": "18bd64a4c8b3c74bf54309116dac98d00e1ca439de82ebb6ca33fd7b3334f394"
+        },
+        "C": {
+          "checks": null,
+          "cpu_s": 27.62574325599985,
+          "credit": false,
+          "events": [
+            "tip",
+            "pair",
+            "slip",
+            "reorient",
+            "place",
+            "slider_speed"
+          ],
+          "plan_s": 8.792854311002884,
+          "ran": true,
+          "source": "3ed7f18657383a365e29baf701b574d0a0d301a8c439aef3c0c6b039ea3f6c6f"
+        },
+        "D": {
+          "checks": 103867,
+          "cpu_s": 190.64043779500003,
+          "credit": false,
+          "events": [
+            "refused"
+          ],
+          "plan_s": 2081.65,
+          "ran": false,
+          "source": "2d5aef0f59df1f9e3256ada45cf3d12dc60cbad94833afd0f691d69b38c32d47"
+        },
+        "J": {
+          "checks": null,
+          "cpu_s": 27.82898090499998,
+          "credit": false,
+          "events": [
+            "tip",
+            "pair",
+            "slip",
+            "reorient",
+            "place",
+            "slider_speed"
+          ],
+          "plan_s": 8.614178307994734,
+          "ran": true,
+          "source": "9d9132f80ebfa2207454c4bc3c210d6a08efc888fc06f8038734f6d644be6800"
+        }
+      },
+      "neighbors": [
+        {
+          "blocked": true,
+          "far_mm": 102.90036431525851,
+          "foot_limit_mm": 105.0049585136548,
+          "foot_mm": 84.11103779,
+          "inner_disk_mm": 79.1504082177468,
+          "inputs": {
+            "bottom": 0.04,
+            "count": 22,
+            "foot": 0.08411103779,
+            "height": 0.017911030001764246,
+            "neighbor": 0.029,
+            "radial": 0.08560552133274371,
+            "top": 0.124,
+            "width": 0.0130896760995,
+            "z": 0.002
+          },
+          "near_mm": 52.9003643152585,
+          "neighbor": 0,
+          "nominal_mm": 77.9003643152585,
+          "witness": "foot"
+        }
+      ],
+      "scene": "11c0429f7802515522cd5d6a147453d91b7d671f8866ced74557b172d01ab48d",
+      "target_mm": [
+        991.3681,
+        -19.35430000000002,
+        897.7998
+      ],
+      "task": "plate"
+    },
+    {
+      "asset": "ed73ff50e195380d8551f0b9489ce72c5a41cf2d741a2fb2c812c0cd2e4efe6a",
+      "blocked": false,
+      "cell": "item",
+      "initial": "0c014d67cbf2d8550854b0afbbb43f318af387e6d3f139ab7b6685749837eb1e",
+      "job": "B-5844933649569252-item",
+      "ledger": {
+        "A": {
+          "checks": null,
+          "cpu_s": 25.173770054999977,
+          "credit": true,
+          "events": [],
+          "plan_s": 1.313309304008726,
+          "ran": true,
+          "source": "f336cf37fa9dc0b6daf5231ea0eec4e9e04a1313991776fd837887b18fd2ab20"
+        },
+        "B": {
+          "checks": 283,
+          "cpu_s": 22.33678080499999,
+          "credit": true,
+          "events": [],
+          "plan_s": 3.645,
+          "ran": true,
+          "source": "07b25c7a3e670f024cc37b73cb6ba394b0b84d4ed94cd0a72cee328752ea1a97"
+        },
+        "C": {
+          "checks": null,
+          "cpu_s": 24.74670421999997,
+          "credit": true,
+          "events": [],
+          "plan_s": 1.532687528990209,
+          "ran": true,
+          "source": "7bc1e39105c86712275723e9cc2f8e16b692aabc233641ee098d55c8b46dae08"
+        },
+        "D": {
+          "checks": 283,
+          "cpu_s": 22.622352503000002,
+          "credit": true,
+          "events": [],
+          "plan_s": 3.691,
+          "ran": true,
+          "source": "f6835b9ecc91816cabc298e40aec5d60075512bba3f1b66c40cd30adea2b4a89"
+        },
+        "J": {
+          "checks": null,
+          "cpu_s": 24.79279535500001,
+          "credit": true,
+          "events": [],
+          "plan_s": 1.318154314009007,
+          "ran": true,
+          "source": "c0a9afda8b11de53910e476d33ff13b5e83eeb5b4183c38e52bbeeb6149d5d46"
+        }
+      },
+      "neighbors": [
+        {
+          "blocked": false,
+          "far_mm": 418.0921710447564,
+          "foot_limit_mm": 105.0049585136548,
+          "foot_mm": 84.11103779,
+          "inner_disk_mm": 79.1504082177468,
+          "inputs": {
+            "bottom": 0.04,
+            "count": 22,
+            "foot": 0.08411103779,
+            "height": 0.017911030001764246,
+            "neighbor": 0.029,
+            "radial": 0.08560552133274371,
+            "top": 0.124,
+            "width": 0.0130896760995,
+            "z": 0.002
+          },
+          "near_mm": 368.0921710447564,
+          "neighbor": 0,
+          "nominal_mm": 393.0921710447564,
+          "vertical_mm": [
+            -25.485623320424395,
+            60.91628434508554
+          ],
+          "wall_distance_bound_mm": 341.3265690525103,
+          "wall_limit_mm": 28.0,
+          "wall_range_mm": [
+            368.0921710447564,
+            418.0921710447564
+          ],
+          "witness": null
+        }
+      ],
+      "scene": "e4ba7cb2e49cd7bf8dd3baef1e7ea8b1c76a1bee49e3dd7f778b22d623aa321a",
+      "target_mm": [
+        1027.0559,
+        -54.853000000000016,
+        773.0325
+      ],
+      "task": "plate"
+    }
+  ],
+  "sources": {
+    "DESTINATION.md": "cfd4272397ef963f01d31374aaf7a75c010aa766f769b645883d2a65fa79dc4c",
+    "destination.py": "99f787a5435c5ce562c6ecaa9381c73bcc7e823f45c42d971ea8746d48e94b27",
+    "destination.sh": "95826d5fa4f4512b50b7fb99bfb8229bae570754069dd250de3c3adbae640094",
+    "rooms.py": "bba2f9fab3a08131292247d05eea4df4b30354d2bc6642f7b31c961356957bfc"
+  },
+  "subset": "ca4dc3fb79c4f66ba33afa1a969a90689f5bd2ac3f093628d7ceff5f8469ee48",
+  "totals": {
+    "B": {
+      "checks": 225597,
+      "cpu_s": 355.6102082289999,
+      "executed": 0,
+      "wall_plan_s": 3211.041
+    },
+    "D": {
+      "checks": 219831,
+      "cpu_s": 348.06922088400006,
+      "executed": 0,
+      "wall_plan_s": 3267.108
+    }
+  }
+}
