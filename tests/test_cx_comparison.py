@@ -87,3 +87,12 @@ class TableTests(unittest.TestCase):
         drawer = {r["configuration"]:r for r in routes if r["task"]=="drawer"}
         self.assertEqual([drawer[k]["arm"] for k in "CJ"],["b","a"])
         self.assertNotEqual(drawer["C"]["path_sha256"],drawer["J"]["path_sha256"])
+
+
+class JoinedComparison(unittest.TestCase):
+    def test_partial_table(self):
+        selected = [r for r in rows() if r["benchmark"]=="G8 integrated" and r["group"]=="first table -90 only"]
+        self.assertEqual(len(selected),2)
+        for r in selected:
+            self.assertEqual((r["n"],r["gains"],r["losses"]),(1,1,0))
+            self.assertLess(r["gain_lo_pp"],0.)

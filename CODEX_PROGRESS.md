@@ -1147,3 +1147,15 @@ component studies.
   preserve both controls, account for the failed exposure and
   compare the 348-frame recording on a fresh `bash cx/join.sh
   0 i`. No numerical or hardware change.
+
+- 17 December UTC at `03886aeae1754172f00e6d3b85c4a1254127e581`.
+  The revised observer confirmed the first [integrated transfer](cx/results/cxjoin01_table.json).
+  The original and Fable S both missed the mug. The same camera
+  with Codex U, Fable planning and Codex V placed it 0.93 mm
+  from target in 17.38 s, one gain over both in one selected
+  scene. Prior and corrected 348-frame records matched exactly.
+  Use `python -B -s -m cx.join_read` on the local ledger. Run
+  u, m and f to separate sensing, speed and hardware before
+  attribution. The [20-minute trace](cx/results/cxthermal20.json)
+  links one 83 °C warning to mixed desktop and simulation activity.
+  No thermal changes. Check `python -B -s -m cx.heat_sock`.

@@ -1054,3 +1054,35 @@ readings, and bins share a continuous desktop session. These
 counts are descriptive. None reached 85 °C. Reproduce with
 `cx.heat_runtime_report TRACE GUARD --native` under the light
 guard. The browser comparison has its own [fixed horizon](THERMAL_CHANGE.md).
+
+### cxthermal20 · One bounded follow-up during the long-cuff repeat
+
+[Twenty-minute observer](results/cxthermal20.json) from 02:41 UTC,
+17 December. Command `taskset -c 20 nice -n 19 .venv/bin/python
+-B -s -m cx.heat_runtime 1200`. The private 200 ms thread census
+used 0.715% of one logical CPU, with unchanged hardware counters.
+`python -B -s -m cx.heat_sock` reads the two supervisor traces
+separately. A burst uses the existing definition of at least
+200 ms aggregate process CPU over a sample interval for the
+most active Code process. Select 83 °C here because it shifts
+the GPU feeder to 1:7. No threshold was changed on either worker.
+
+| Sensor log | Burst intervals reaching 76 °C | Other intervals reaching 76 °C | Peak |
+|---|---:|---:|---:|
+| Primary, sampled transitions | 51/102 | 2/2,312 | 80 °C |
+| Device job, fixed polling | 18/59 | 2/2,090 | 83 °C |
+
+The only 83 °C warning during the fourth invocation occurred
+while the GPU feeder was paused. The corresponding 201 ms
+interval contained about 620 ms of editor CPU on multiple
+cores, including 97.5 ms on the main thread last observed on
+CPU 10 (core 20). The busiest logical CPU across all processes
+was 28 (core 44), with six ticks including 58.4 ms on the native
+Python thread. Most observed editor threads migrated. These
+samples cannot identify a unique heat source or the hottest
+physical core. Many warm readings coincided with desktop work.
+Do not label the earlier 85 °C stop from this later sample.
+Both guards observe the same host and exposure differs. Do not
+pool their denominators or change settings. Preserve real stops
+and concentrate on complete actions and throughput per guard
+interval.

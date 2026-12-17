@@ -575,3 +575,12 @@ Continue the unmodified long0 control, then the complete stages,
 preserving failed trials. The [early goal check](cx/results/cxgoal02.json)
 kept the refusals and spared the path search, with no task gain.
 Use only on compiled rigid models with fixed obstacles.
+
+The [first camera transfer](cx/results/cxjoin01_table.json)
+is verified on the original hardware, one success versus two
+range refusals. The [observer correction](cx/JOIN.md) preserves
+the failed start. Keep this triplet within the full eight, never
+as another request. Re-run the reader on the whole local ledger
+and compare u with i, m with i, f with m. No hardware inference
+or generalization yet. [Film instructions](cx/MUG_FILM.md) use
+only the verified tape and a single GPU lease.

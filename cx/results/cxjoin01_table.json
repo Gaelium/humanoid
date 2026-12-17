@@ -1,0 +1,669 @@
+{
+  "batch": "cxjoin01",
+  "complete": false,
+  "effects": {
+    "im": {
+      "expected": 4,
+      "n": 0
+    },
+    "ki": {
+      "contact": {
+        "delta": 0.0,
+        "delta95": [
+          -0.9875,
+          0.9875
+        ],
+        "gains": 0,
+        "losses": 0,
+        "n": 1,
+        "new": 0,
+        "new95": [
+          0.0,
+          0.7934506856227626
+        ],
+        "old": 0,
+        "old95": [
+          0.0,
+          0.7934506856227626
+        ]
+      },
+      "credit": {
+        "delta": 1.0,
+        "delta95": [
+          -0.9750000000000001,
+          1.0
+        ],
+        "gains": 1,
+        "losses": 0,
+        "n": 1,
+        "new": 1,
+        "new95": [
+          0.2065493143772375,
+          1.0
+        ],
+        "old": 0,
+        "old95": [
+          0.0,
+          0.7934506856227626
+        ]
+      },
+      "expected": 8,
+      "keys": [
+        0
+      ],
+      "n": 1,
+      "ran": {
+        "delta": 1.0,
+        "delta95": [
+          -0.9750000000000001,
+          1.0
+        ],
+        "gains": 1,
+        "losses": 0,
+        "n": 1,
+        "new": 1,
+        "new95": [
+          0.2065493143772375,
+          1.0
+        ],
+        "old": 0,
+        "old95": [
+          0.0,
+          0.7934506856227626
+        ]
+      },
+      "strict": {
+        "delta": 1.0,
+        "delta95": [
+          -0.9750000000000001,
+          1.0
+        ],
+        "gains": 1,
+        "losses": 0,
+        "n": 1,
+        "new": 1,
+        "new95": [
+          0.2065493143772375,
+          1.0
+        ],
+        "old": 0,
+        "old95": [
+          0.0,
+          0.7934506856227626
+        ]
+      }
+    },
+    "ks": {
+      "contact": {
+        "delta": 0.0,
+        "delta95": [
+          -0.9875,
+          0.9875
+        ],
+        "gains": 0,
+        "losses": 0,
+        "n": 1,
+        "new": 0,
+        "new95": [
+          0.0,
+          0.7934506856227626
+        ],
+        "old": 0,
+        "old95": [
+          0.0,
+          0.7934506856227626
+        ]
+      },
+      "credit": {
+        "delta": 0.0,
+        "delta95": [
+          -0.9875,
+          0.9875
+        ],
+        "gains": 0,
+        "losses": 0,
+        "n": 1,
+        "new": 0,
+        "new95": [
+          0.0,
+          0.7934506856227626
+        ],
+        "old": 0,
+        "old95": [
+          0.0,
+          0.7934506856227626
+        ]
+      },
+      "expected": 8,
+      "keys": [
+        0
+      ],
+      "n": 1,
+      "ran": {
+        "delta": 0.0,
+        "delta95": [
+          -0.9875,
+          0.9875
+        ],
+        "gains": 0,
+        "losses": 0,
+        "n": 1,
+        "new": 0,
+        "new95": [
+          0.0,
+          0.7934506856227626
+        ],
+        "old": 0,
+        "old95": [
+          0.0,
+          0.7934506856227626
+        ]
+      },
+      "strict": {
+        "delta": 0.0,
+        "delta95": [
+          -0.9875,
+          0.9875
+        ],
+        "gains": 0,
+        "losses": 0,
+        "n": 1,
+        "new": 0,
+        "new95": [
+          0.0,
+          0.7934506856227626
+        ],
+        "old": 0,
+        "old95": [
+          0.0,
+          0.7934506856227626
+        ]
+      }
+    },
+    "mf": {
+      "expected": 4,
+      "n": 0
+    },
+    "si": {
+      "contact": {
+        "delta": 0.0,
+        "delta95": [
+          -0.9875,
+          0.9875
+        ],
+        "gains": 0,
+        "losses": 0,
+        "n": 1,
+        "new": 0,
+        "new95": [
+          0.0,
+          0.7934506856227626
+        ],
+        "old": 0,
+        "old95": [
+          0.0,
+          0.7934506856227626
+        ]
+      },
+      "credit": {
+        "delta": 1.0,
+        "delta95": [
+          -0.9750000000000001,
+          1.0
+        ],
+        "gains": 1,
+        "losses": 0,
+        "n": 1,
+        "new": 1,
+        "new95": [
+          0.2065493143772375,
+          1.0
+        ],
+        "old": 0,
+        "old95": [
+          0.0,
+          0.7934506856227626
+        ]
+      },
+      "expected": 8,
+      "keys": [
+        0
+      ],
+      "n": 1,
+      "ran": {
+        "delta": 1.0,
+        "delta95": [
+          -0.9750000000000001,
+          1.0
+        ],
+        "gains": 1,
+        "losses": 0,
+        "n": 1,
+        "new": 1,
+        "new95": [
+          0.2065493143772375,
+          1.0
+        ],
+        "old": 0,
+        "old95": [
+          0.0,
+          0.7934506856227626
+        ]
+      },
+      "strict": {
+        "delta": 1.0,
+        "delta95": [
+          -0.9750000000000001,
+          1.0
+        ],
+        "gains": 1,
+        "losses": 0,
+        "n": 1,
+        "new": 1,
+        "new95": [
+          0.2065493143772375,
+          1.0
+        ],
+        "old": 0,
+        "old95": [
+          0.0,
+          0.7934506856227626
+        ]
+      }
+    },
+    "su": {
+      "expected": 4,
+      "n": 0
+    },
+    "ui": {
+      "expected": 4,
+      "n": 0
+    }
+  },
+  "expected": 36,
+  "n": 3,
+  "rows": [
+    {
+      "batch": "cxjoin01",
+      "binding": {
+        "assets": "5415fc0f19b4494226633c1075a6f0d42555b17289ca04b8a7dd471daf0194d9",
+        "initial": "c09c803ac1b100a68a51b0dd924c2b845019fb97850365d0619fe501f583a711",
+        "machine": "8a11631797217ef3db180d2f5ffe9b50b5d753ad069de6e05d6aedfac58332f6",
+        "scene": "851adda5f0e272330e497ccc901600540c0f37cd66a16263908ad5fa5bb5149d",
+        "seed": 2044369209
+      },
+      "case": [
+        "table",
+        -90
+      ],
+      "code": "i",
+      "cpu_s": 16.752458741,
+      "elapsed": {
+        "cpu_s": 16.259843296,
+        "wall_s": 168.79290560400113
+      },
+      "guard": {
+        "begin_utc": "2026-12-17T03:01:17.366285+00:00",
+        "elapsed_s": 174.65305972099304,
+        "files": {
+          "TWIN.md": "e3d39c8b921cc869154fa9b6457d33e07383a2c550c576d704ec4eb7601a5f9c",
+          "co_run.py": "f983978f0c5092f30c6862ed9066e3160ddd54b60f555cc09a772a296c1bbd2c",
+          "cool.py": "19a94be3eac4952fb11b753dd5e73cc1cce6b64d6ff96d12183909d269c21a52",
+          "join.py": "fbb996272d9ccca96c2aa60b110ea31a05f14d012823c962178b12f6ec2c1a66",
+          "pace_work.py": "23d678ce4c009477b081fa4c70259c6311d7aea4504ca9f0050974b43d17e2e4",
+          "twin.py": "827e8633555c84cf5962ca40599a10ccb221ae15adfcffb6b3e3196c46a56a42",
+          "twin.sh": "79db87faf72a7aaec494474e18b733977bf4424deade941f5f48f3de7890aea8"
+        },
+        "first": 431,
+        "folder": "join0i-eab774135b92481f88b14748dacc1622",
+        "hashes": {
+          "result.json": "a5fe1aeebfd087cc509af834b697b4a35d43b27f060474c216a609e988407320",
+          "samples.csv": "5fe2cbc4ab5cb54ed227b88248e50d4ceca62e3249e878aaaf2774e4b7253ff9",
+          "thermal.csv": "123aa46667c2c0867074d6469f289a8d6a9f9496fb96a119f94dc57a34a8b450"
+        },
+        "max_gap_ms": 58.76699999998891,
+        "name": "join0i",
+        "native": {
+          "change_pp": -1.760633340704305,
+          "clock": "elapsed",
+          "max_offset_deviation_ms": 29.999971389770508,
+          "overlap": {
+            "peak_logged_C": 85.0,
+            "transitions": 450,
+            "unsuspended_pct": 7.700409040346366
+          },
+          "prior": {
+            "peak_logged_C": 79.0,
+            "transitions": 545,
+            "unsuspended_pct": 9.461042381050671
+          }
+        },
+        "p95_C": 60.0,
+        "peak_guard_C": 62.0,
+        "peak_package_C": 82.0,
+        "peak_worker_C": 62.0,
+        "samples": 3396,
+        "unsuspended_pct": 9.692748026884468
+      },
+      "human_interventions": 0,
+      "index": 0,
+      "name": "join0i",
+      "observation": "79e545e364b225f76b828b85c17ba8f8f22989ed2cfd8a73a6c5ac7b2e7999ea",
+      "peak_kib": 214816,
+      "plans": [
+        {
+          "brief": {
+            "camera_mount": "right",
+            "design": "outboard155",
+            "mode": "M",
+            "seed": 0,
+            "task": "mug"
+          },
+          "cache": {
+            "line_misses": 5,
+            "point_hits": 57,
+            "point_misses": 139
+          },
+          "calls": 197,
+          "candidates": 1,
+          "command": "51986ae728722cc32c0aa11aa686599cb672b34af64df5b56e41a22bb64fed57",
+          "cpu_s": 0.31056431400000006,
+          "duration": 17.38,
+          "force_N": 9.0,
+          "gap_m": 0.1004692362990521,
+          "input_sha256": "86319230fdb3961cf6b08657059900677182cfa0c5c7f42c82e1320a19540166",
+          "machine": "8a11631797217ef3db180d2f5ffe9b50b5d753ad069de6e05d6aedfac58332f6",
+          "physical": 140,
+          "screen_mm": 12.0,
+          "wall_s": 2.4728326199692674
+        }
+      ],
+      "source": {
+        "checkpoint": "0db3004dc9689f8f8f0aa4af2199df5ce8d044ee",
+        "fable": "9824e719022a6a34198d291a9e92998af14a4aaa",
+        "files": {
+          "cx/JOIN.md": "993e8edb50e6e47230e49ab5bd73eb9383d670ea0acf503439621f0456ad3ca4",
+          "cx/combine.py": "2ea194e214174bfbc936a843b44163eff4378dfeb47e70d3efbbce766fd2c21e",
+          "cx/forward.py": "aaeac5e1a5bfef0e3b43cf1628b5bb91e3c3437fb22c719d3e0c04113fa13086",
+          "cx/frozen.py": "0879174e2c87300299a87079ba98284266e7a3e477898a5b95c41b971650c351",
+          "cx/join.py": "fbb996272d9ccca96c2aa60b110ea31a05f14d012823c962178b12f6ec2c1a66",
+          "cx/join.sh": "172926ecc1b1e45d52d9dce4a781b2311005b171708b589c181a55b0bd09dfe1",
+          "cx/motion.py": "4d398d33039daf3517dd1beb344bca3849795796cf4ae3c6875889e250c2e594",
+          "cx/reference.py": "c8448a7e41255613f052b1b00694d31b6443a05dd612cf46bb8cf12dad5426e5",
+          "cx/replay.py": "7e8adcfa77021f82fd73bcf34496321e2eab7d6f2c5869fb82d6f9611bee2cf8",
+          "cxsense/angles.py": "09dd72e18f225942bc9dfbcb0200ba5c9a55af1a6c0993ca1e1af1220721ee06",
+          "cxsense/audit.py": "baa0a6c819d8fe6ae7967c55db3c9e66bbd8d51c2b361a1dca323107b2af0aba",
+          "cxsense/mug.py": "34e40793851a11d8508d8aa7ae0854a294abf5d67a6eab874851b21751900e24",
+          "cxsense/optics.py": "79f7c9076a9fc29a63f2ef922afd64ecb75a57cbea4294a38fdb3b015d04beeb",
+          "cxsense/rim.py": "742a51a665052b24ab5c931f836e116bcdeaf3d8f26f14fd34a424c76d233f71",
+          "cxsense/tape.py": "531b95494bea0f7561ab3596ef2c88e44ad1f023b84b8209c2b664df33d0be31",
+          "cxsense/transfer_checks.py": "003460e7fa4ec7bb2995c29d01b59daf9dc30dbdc8956211936951a96137b8f7"
+        },
+        "revision": "03886aeae1754172f00e6d3b85c4a1254127e581",
+        "subset": "ca4dc3fb79c4f66ba33afa1a969a90689f5bd2ac3f093628d7ceff5f8469ee48"
+      },
+      "started": 1797476477.8747225,
+      "tape": {
+        "file": "join0i-rvflibku.npz",
+        "fps": 20,
+        "frames": 348,
+        "sha256": "54571e589546eb33639630e12d3f9bdfac4ba8cc2f70f7bb57883569120f55d2",
+        "size_bytes": 277938
+      },
+      "values": {
+        "contact": false,
+        "credit": true,
+        "events": [],
+        "image": "942f2fd369599f54965bbae3022b3ad0db9547a4bea533dd728c6eb1f538d70a",
+        "metrics": {
+          "acquired_ms": 120.00000000000004,
+          "delay_ms": 25.0,
+          "drift_mm": 0.11040816541161999,
+          "end_mm": 0.9322371983734647,
+          "final_sha256": "9f54c48eb9b6ebed2309e87c08c931970546c9a2942b6185c2620b96e2980e84",
+          "frames_lost": 58,
+          "free": true,
+          "rise_mm": 57.28387588214079,
+          "speed_m_s": 1.2740486567626622e-06,
+          "supported_s": 0.30000000000000016,
+          "tilt_deg": 0.0008857941696932603,
+          "tip_mm": 80.84439909352893,
+          "wrist_Nm": 0.3166503720428537
+        },
+        "path": "ae126c2c8ecfeabdda50e677cc84c1843b932b17caf8e3d62119a10938f8cc2f",
+        "plan_cpu_s": 0.31056431400000006,
+        "plan_wall_s": 2.4728326199692674,
+        "ran": true,
+        "screen_mm": 12.0,
+        "seconds": 17.38,
+        "strict": true
+      },
+      "wall_s": 173.6894516730099
+    },
+    {
+      "batch": "cxjoin01",
+      "binding": {
+        "assets": "5415fc0f19b4494226633c1075a6f0d42555b17289ca04b8a7dd471daf0194d9",
+        "initial": "c09c803ac1b100a68a51b0dd924c2b845019fb97850365d0619fe501f583a711",
+        "machine": "8a11631797217ef3db180d2f5ffe9b50b5d753ad069de6e05d6aedfac58332f6",
+        "scene": "851adda5f0e272330e497ccc901600540c0f37cd66a16263908ad5fa5bb5149d",
+        "seed": 2044369209
+      },
+      "case": [
+        "table",
+        -90
+      ],
+      "code": "k",
+      "cpu_s": 0.622171708,
+      "elapsed": {
+        "cpu_s": 0.12659333799999994,
+        "wall_s": 1.2085588160553016
+      },
+      "guard": {
+        "begin_utc": "2026-12-17T02:55:06.267275+00:00",
+        "elapsed_s": 6.798524618148804,
+        "files": {
+          "TWIN.md": "e3d39c8b921cc869154fa9b6457d33e07383a2c550c576d704ec4eb7601a5f9c",
+          "co_run.py": "f983978f0c5092f30c6862ed9066e3160ddd54b60f555cc09a772a296c1bbd2c",
+          "cool.py": "19a94be3eac4952fb11b753dd5e73cc1cce6b64d6ff96d12183909d269c21a52",
+          "join.py": "fa0e80761143cec106716e8d840b673e2c85c84f7349c3ea16ac6e2a443ae2a1",
+          "pace_work.py": "23d678ce4c009477b081fa4c70259c6311d7aea4504ca9f0050974b43d17e2e4",
+          "twin.py": "827e8633555c84cf5962ca40599a10ccb221ae15adfcffb6b3e3196c46a56a42",
+          "twin.sh": "79db87faf72a7aaec494474e18b733977bf4424deade941f5f48f3de7890aea8"
+        },
+        "first": 425,
+        "folder": "join0k-b16f9b549f5848ca91a197bce2d19876",
+        "hashes": {
+          "result.json": "f8b6801c34256f2db3d35966423dedcb20cfddedf29106e69e7a32e2587243cf",
+          "samples.csv": "e2d880e339ea5d8d0d6bdd1e3d1fdaa44fcdf8de8c1ca402d6a2fd02fc79fed1",
+          "thermal.csv": "1e8c86e45716f5bbf92af864b76aab2e14c1aa746c2325fc717aa14a2c8bea26"
+        },
+        "max_gap_ms": 54.838000000000164,
+        "name": "join0k",
+        "native": {
+          "change_pp": -0.3824359175261556,
+          "clock": "elapsed",
+          "max_offset_deviation_ms": 11.00015640258789,
+          "overlap": {
+            "peak_logged_C": 64.0,
+            "transitions": 26,
+            "unsuspended_pct": 12.046731401297976
+          },
+          "prior": {
+            "peak_logged_C": 64.0,
+            "transitions": 28,
+            "unsuspended_pct": 12.429167318824131
+          }
+        },
+        "p95_C": 61.0,
+        "peak_guard_C": 57.0,
+        "peak_package_C": 77.0,
+        "peak_worker_C": 57.0,
+        "samples": 132,
+        "unsuspended_pct": 11.972980105522437
+      },
+      "human_interventions": 0,
+      "index": 0,
+      "name": "join0k",
+      "observation": "190718c5a05d0076be462b33a4570cd3dd69344c5789f50fa535a333b3c70490",
+      "peak_kib": 176612,
+      "plans": [],
+      "source": {
+        "checkpoint": "0db3004dc9689f8f8f0aa4af2199df5ce8d044ee",
+        "fable": "9824e719022a6a34198d291a9e92998af14a4aaa",
+        "files": {
+          "cx/JOIN.md": "e7654ed64706eba0ba0e17dfd10930c7650563acdca59504884e42966a6c8917",
+          "cx/combine.py": "2ea194e214174bfbc936a843b44163eff4378dfeb47e70d3efbbce766fd2c21e",
+          "cx/forward.py": "aaeac5e1a5bfef0e3b43cf1628b5bb91e3c3437fb22c719d3e0c04113fa13086",
+          "cx/frozen.py": "0879174e2c87300299a87079ba98284266e7a3e477898a5b95c41b971650c351",
+          "cx/join.py": "fa0e80761143cec106716e8d840b673e2c85c84f7349c3ea16ac6e2a443ae2a1",
+          "cx/join.sh": "172926ecc1b1e45d52d9dce4a781b2311005b171708b589c181a55b0bd09dfe1",
+          "cx/motion.py": "4d398d33039daf3517dd1beb344bca3849795796cf4ae3c6875889e250c2e594",
+          "cx/reference.py": "c8448a7e41255613f052b1b00694d31b6443a05dd612cf46bb8cf12dad5426e5",
+          "cx/replay.py": "7e8adcfa77021f82fd73bcf34496321e2eab7d6f2c5869fb82d6f9611bee2cf8",
+          "cxsense/angles.py": "09dd72e18f225942bc9dfbcb0200ba5c9a55af1a6c0993ca1e1af1220721ee06",
+          "cxsense/audit.py": "baa0a6c819d8fe6ae7967c55db3c9e66bbd8d51c2b361a1dca323107b2af0aba",
+          "cxsense/mug.py": "34e40793851a11d8508d8aa7ae0854a294abf5d67a6eab874851b21751900e24",
+          "cxsense/optics.py": "79f7c9076a9fc29a63f2ef922afd64ecb75a57cbea4294a38fdb3b015d04beeb",
+          "cxsense/rim.py": "742a51a665052b24ab5c931f836e116bcdeaf3d8f26f14fd34a424c76d233f71",
+          "cxsense/tape.py": "531b95494bea0f7561ab3596ef2c88e44ad1f023b84b8209c2b664df33d0be31",
+          "cxsense/transfer_checks.py": "003460e7fa4ec7bb2995c29d01b59daf9dc30dbdc8956211936951a96137b8f7"
+        },
+        "revision": "e6ecd75573ed6778347964093c65dd5e9c86aa8b",
+        "subset": "ca4dc3fb79c4f66ba33afa1a969a90689f5bd2ac3f093628d7ceff5f8469ee48"
+      },
+      "started": 1797476106.7601345,
+      "tape": null,
+      "values": {
+        "contact": false,
+        "credit": false,
+        "events": [
+          "range_no_object"
+        ],
+        "image": "942f2fd369599f54965bbae3022b3ad0db9547a4bea533dd728c6eb1f538d70a",
+        "metrics": {},
+        "path": null,
+        "plan_cpu_s": 0,
+        "plan_wall_s": 0,
+        "ran": false,
+        "screen_mm": null,
+        "seconds": 0.0,
+        "strict": false
+      },
+      "wall_s": 5.851402951986529
+    },
+    {
+      "batch": "cxjoin01",
+      "binding": {
+        "assets": "5415fc0f19b4494226633c1075a6f0d42555b17289ca04b8a7dd471daf0194d9",
+        "initial": "c09c803ac1b100a68a51b0dd924c2b845019fb97850365d0619fe501f583a711",
+        "machine": "8a11631797217ef3db180d2f5ffe9b50b5d753ad069de6e05d6aedfac58332f6",
+        "scene": "851adda5f0e272330e497ccc901600540c0f37cd66a16263908ad5fa5bb5149d",
+        "seed": 2044369209
+      },
+      "case": [
+        "table",
+        -90
+      ],
+      "code": "s",
+      "cpu_s": 0.6297581050000001,
+      "elapsed": {
+        "cpu_s": 0.142579342,
+        "wall_s": 1.2268247089814395
+      },
+      "guard": {
+        "begin_utc": "2026-12-17T02:55:24.422670+00:00",
+        "elapsed_s": 6.699657440185547,
+        "files": {
+          "TWIN.md": "e3d39c8b921cc869154fa9b6457d33e07383a2c550c576d704ec4eb7601a5f9c",
+          "co_run.py": "f983978f0c5092f30c6862ed9066e3160ddd54b60f555cc09a772a296c1bbd2c",
+          "cool.py": "19a94be3eac4952fb11b753dd5e73cc1cce6b64d6ff96d12183909d269c21a52",
+          "join.py": "fa0e80761143cec106716e8d840b673e2c85c84f7349c3ea16ac6e2a443ae2a1",
+          "pace_work.py": "23d678ce4c009477b081fa4c70259c6311d7aea4504ca9f0050974b43d17e2e4",
+          "twin.py": "827e8633555c84cf5962ca40599a10ccb221ae15adfcffb6b3e3196c46a56a42",
+          "twin.sh": "79db87faf72a7aaec494474e18b733977bf4424deade941f5f48f3de7890aea8"
+        },
+        "first": 425,
+        "folder": "join0s-640e2a18a6ef4c499109e28e0b5f1f36",
+        "hashes": {
+          "result.json": "86ba4e011e09031028da978335e002bb69d1b69360aa064375a86b7803cb6f2c",
+          "samples.csv": "08a76eec1b1e365509bc6c8fc82816925e76a2b919df5a3394253bcf37c5318a",
+          "thermal.csv": "294ee72e177e2dc3ab84da85180b0c28fa5cc05a953b2ef57d58f31f7a508405"
+        },
+        "max_gap_ms": 55.09800000000009,
+        "name": "join0s",
+        "native": {
+          "change_pp": 4.174229833022944,
+          "clock": "elapsed",
+          "max_offset_deviation_ms": 13.499975204467773,
+          "overlap": {
+            "peak_logged_C": 77.0,
+            "transitions": 26,
+            "unsuspended_pct": 11.684620546325005
+          },
+          "prior": {
+            "peak_logged_C": 64.0,
+            "transitions": 17,
+            "unsuspended_pct": 7.510390713302061
+          }
+        },
+        "p95_C": 63.0,
+        "peak_guard_C": 52.0,
+        "peak_package_C": 71.0,
+        "peak_worker_C": 52.0,
+        "samples": 130,
+        "unsuspended_pct": 12.13296362175628
+      },
+      "human_interventions": 0,
+      "index": 0,
+      "name": "join0s",
+      "observation": "05eaaa5d5d025af026f93286bd34144b8b13e6bcb2200376b30d9fc90c4590e2",
+      "peak_kib": 181024,
+      "plans": [],
+      "source": {
+        "checkpoint": "0db3004dc9689f8f8f0aa4af2199df5ce8d044ee",
+        "fable": "9824e719022a6a34198d291a9e92998af14a4aaa",
+        "files": {
+          "cx/JOIN.md": "e7654ed64706eba0ba0e17dfd10930c7650563acdca59504884e42966a6c8917",
+          "cx/combine.py": "2ea194e214174bfbc936a843b44163eff4378dfeb47e70d3efbbce766fd2c21e",
+          "cx/forward.py": "aaeac5e1a5bfef0e3b43cf1628b5bb91e3c3437fb22c719d3e0c04113fa13086",
+          "cx/frozen.py": "0879174e2c87300299a87079ba98284266e7a3e477898a5b95c41b971650c351",
+          "cx/join.py": "fa0e80761143cec106716e8d840b673e2c85c84f7349c3ea16ac6e2a443ae2a1",
+          "cx/join.sh": "172926ecc1b1e45d52d9dce4a781b2311005b171708b589c181a55b0bd09dfe1",
+          "cx/motion.py": "4d398d33039daf3517dd1beb344bca3849795796cf4ae3c6875889e250c2e594",
+          "cx/reference.py": "c8448a7e41255613f052b1b00694d31b6443a05dd612cf46bb8cf12dad5426e5",
+          "cx/replay.py": "7e8adcfa77021f82fd73bcf34496321e2eab7d6f2c5869fb82d6f9611bee2cf8",
+          "cxsense/angles.py": "09dd72e18f225942bc9dfbcb0200ba5c9a55af1a6c0993ca1e1af1220721ee06",
+          "cxsense/audit.py": "baa0a6c819d8fe6ae7967c55db3c9e66bbd8d51c2b361a1dca323107b2af0aba",
+          "cxsense/mug.py": "34e40793851a11d8508d8aa7ae0854a294abf5d67a6eab874851b21751900e24",
+          "cxsense/optics.py": "79f7c9076a9fc29a63f2ef922afd64ecb75a57cbea4294a38fdb3b015d04beeb",
+          "cxsense/rim.py": "742a51a665052b24ab5c931f836e116bcdeaf3d8f26f14fd34a424c76d233f71",
+          "cxsense/tape.py": "531b95494bea0f7561ab3596ef2c88e44ad1f023b84b8209c2b664df33d0be31",
+          "cxsense/transfer_checks.py": "003460e7fa4ec7bb2995c29d01b59daf9dc30dbdc8956211936951a96137b8f7"
+        },
+        "revision": "e6ecd75573ed6778347964093c65dd5e9c86aa8b",
+        "subset": "ca4dc3fb79c4f66ba33afa1a969a90689f5bd2ac3f093628d7ceff5f8469ee48"
+      },
+      "started": 1797476124.9168572,
+      "tape": null,
+      "values": {
+        "contact": false,
+        "credit": false,
+        "events": [
+          "range_no_object"
+        ],
+        "image": "942f2fd369599f54965bbae3022b3ad0db9547a4bea533dd728c6eb1f538d70a",
+        "metrics": {},
+        "path": null,
+        "plan_cpu_s": 0,
+        "plan_wall_s": 0,
+        "ran": false,
+        "screen_mm": null,
+        "seconds": 0.0,
+        "strict": false
+      },
+      "wall_s": 5.761503727990203
+    }
+  ],
+  "same_commands": {}
+}

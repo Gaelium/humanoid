@@ -512,3 +512,34 @@ The [long sock](cxcloth/transfer_observations.md) acquired
 pressure at all 480 closing samples but recorded a collision.
 No complete laundry outcome yet. The CPU and GPU repeats and
 individual samples do not increase the household denominator.
+
+## First camera-guided mug transfer · 17 December UTC
+
+**One of eight development scenes.** On the [first matched
+triplet](cx/results/cxjoin01_table.json), all three systems
+received byte-identical depth data from the same right camera,
+same simulated robot and table, same pose, lighting and noise.
+The first two systems returned no object. The integrated candidate
+lifted the mug 57.28 mm, moved it to its destination, released it
+and settled within 0.93 mm. The monitor recorded no interference,
+safety or task event. Delay 25 ms, 58 dropped packets, zero human
+interventions. The scope is a single simulated transfer. A complete
+kitchen chore and field validation remain open.
+
+| Controller | Strict | Planning CPU s | Action s in simulation | Guarded wall s |
+|---|---:|---:|---:|---:|
+| Original checkpoint sidescan | 0/1 | No plan | No action | 6.80 |
+| Frozen Fable S | 0/1 | No plan | No action | 6.70 |
+| Fable with Codex U and V | 1/1 | 0.311 | 17.38 | 174.65 |
+
+The net change versus either control is one gain and zero losses.
+The paired 95% interval spans −97.5 to +100 percentage points.
+Do not generalize from it. The integrated path required 197 checks,
+12.0 mm screened clearance, 2.47 s of paced planning and 16.26 CPU s
+for perception, planning and execution together. Wall times include
+load limits. The primary guard saw 85 °C during the integrated
+invocation. This does not qualify a higher speed. The failed
+observer start, measured separately, earned no credit. The
+repeated video data matched all 348 original frames byte for byte.
+The seven other layouts and orientations and the component arms
+are still pending. The pilot is a subset of the planned study.

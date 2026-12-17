@@ -1,0 +1,463 @@
+{
+  "additional_task_rows": 0,
+  "alert_C": 83,
+  "batch": "cxthermal20",
+  "device": {
+    "burst": {
+      "editor_total_ms": 30860.0,
+      "ge76_intervals": 18,
+      "ge80_intervals": 3,
+      "hot_intervals": 1,
+      "leading_last_lanes": [
+        {
+          "core": 20,
+          "cpu": 10,
+          "ms": 2201.19
+        },
+        {
+          "core": 28,
+          "cpu": 14,
+          "ms": 2042.51
+        },
+        {
+          "core": 0,
+          "cpu": 0,
+          "ms": 1928.81
+        },
+        {
+          "core": 16,
+          "cpu": 8,
+          "ms": 1839.88
+        },
+        {
+          "core": 24,
+          "cpu": 12,
+          "ms": 1791.13
+        }
+      ],
+      "peak_C": 83.0,
+      "roles_ms": {
+        "compositor": 534.4,
+        "foreground pool": 25224.95,
+        "leader": 4992.47,
+        "other thread": 170.77
+      },
+      "sampled_intervals": 59,
+      "warm_editor_last_lanes": [
+        {
+          "core": 20,
+          "cpu": 10,
+          "ms": 847.82
+        },
+        {
+          "core": 12,
+          "cpu": 6,
+          "ms": 659.29
+        },
+        {
+          "core": 16,
+          "cpu": 8,
+          "ms": 649.24
+        },
+        {
+          "core": 28,
+          "cpu": 14,
+          "ms": 606.11
+        },
+        {
+          "core": 0,
+          "cpu": 0,
+          "ms": 548.56
+        }
+      ]
+    },
+    "burst_episodes": 52,
+    "events": [
+      {
+        "action": "rest",
+        "burst": true,
+        "busiest": [
+          {
+            "core": 44,
+            "lane": 28,
+            "split": [
+              0,
+              6,
+              0,
+              0
+            ],
+            "ticks": 6
+          }
+        ],
+        "editor_ticks": 62,
+        "hot_samples": 1,
+        "interval_ms": 201.001,
+        "leading_ticks": [
+          {
+            "editor": true,
+            "process": "code",
+            "ticks": 62
+          },
+          {
+            "editor": false,
+            "process": "python",
+            "ticks": 6
+          },
+          {
+            "editor": false,
+            "process": "codex",
+            "ticks": 2
+          },
+          {
+            "editor": false,
+            "process": "codex",
+            "ticks": 1
+          }
+        ],
+        "package_C": 83.0,
+        "prior_state": "rest",
+        "threads": [
+          {
+            "core": 20,
+            "editor": true,
+            "last_lane": 10,
+            "migrated": true,
+            "ms": 97.524,
+            "process": "code",
+            "role": "leader"
+          },
+          {
+            "core": 4,
+            "editor": true,
+            "last_lane": 3,
+            "migrated": true,
+            "ms": 70.067,
+            "process": "code",
+            "role": "foreground pool"
+          },
+          {
+            "core": 32,
+            "editor": true,
+            "last_lane": 16,
+            "migrated": true,
+            "ms": 61.796,
+            "process": "code",
+            "role": "foreground pool"
+          },
+          {
+            "core": 34,
+            "editor": true,
+            "last_lane": 18,
+            "migrated": false,
+            "ms": 61.727,
+            "process": "code",
+            "role": "foreground pool"
+          },
+          {
+            "core": 38,
+            "editor": true,
+            "last_lane": 22,
+            "migrated": true,
+            "ms": 61.211,
+            "process": "code",
+            "role": "foreground pool"
+          },
+          {
+            "core": 44,
+            "editor": false,
+            "last_lane": 28,
+            "migrated": false,
+            "ms": 58.376,
+            "process": "python",
+            "role": "leader"
+          },
+          {
+            "core": 8,
+            "editor": true,
+            "last_lane": 4,
+            "migrated": true,
+            "ms": 50.406,
+            "process": "code",
+            "role": "foreground pool"
+          },
+          {
+            "core": 8,
+            "editor": true,
+            "last_lane": 4,
+            "migrated": true,
+            "ms": 46.771,
+            "process": "code",
+            "role": "foreground pool"
+          },
+          {
+            "core": 40,
+            "editor": true,
+            "last_lane": 24,
+            "migrated": true,
+            "ms": 42.083,
+            "process": "code",
+            "role": "foreground pool"
+          },
+          {
+            "core": 39,
+            "editor": true,
+            "last_lane": 23,
+            "migrated": true,
+            "ms": 23.357,
+            "process": "code",
+            "role": "foreground pool"
+          }
+        ]
+      }
+    ],
+    "hot_samples": 1,
+    "linked": 1,
+    "measured_intervals": 2149,
+    "median_gap_s": 8.443,
+    "median_ms": 201.139,
+    "ordinary": {
+      "editor_total_ms": 113170.0,
+      "ge76_intervals": 2,
+      "ge80_intervals": 0,
+      "hot_intervals": 0,
+      "leading_last_lanes": [
+        {
+          "core": 20,
+          "cpu": 10,
+          "ms": 20978.07
+        },
+        {
+          "core": 16,
+          "cpu": 8,
+          "ms": 16928.14
+        },
+        {
+          "core": 24,
+          "cpu": 12,
+          "ms": 14341.3
+        },
+        {
+          "core": 28,
+          "cpu": 14,
+          "ms": 10167.5
+        },
+        {
+          "core": 8,
+          "cpu": 4,
+          "ms": 6003.72
+        }
+      ],
+      "peak_C": 79.0,
+      "roles_ms": {
+        "compositor": 19058.1,
+        "foreground pool": 16396.05,
+        "leader": 70956.76,
+        "other thread": 6676.65
+      },
+      "sampled_intervals": 2090,
+      "warm_editor_last_lanes": [
+        {
+          "core": 28,
+          "cpu": 14,
+          "ms": 67.94
+        },
+        {
+          "core": 16,
+          "cpu": 8,
+          "ms": 59.5
+        },
+        {
+          "core": 24,
+          "cpu": 12,
+          "ms": 54.67
+        },
+        {
+          "core": 0,
+          "cpu": 0,
+          "ms": 39.4
+        },
+        {
+          "core": 32,
+          "cpu": 16,
+          "ms": 24.41
+        }
+      ]
+    },
+    "peak_C": 83.0,
+    "probe_cpu_pct": 0.715,
+    "samples": 5966,
+    "samples_at_stop": 0,
+    "seconds": 1200.2,
+    "split": [
+      "user",
+      "nice",
+      "system",
+      "interrupt"
+    ],
+    "throttle_change": 0,
+    "ticks_per_s": 100
+  },
+  "device_sha256": "98772429fe135e01d182fd4fbe4e877404f9cbfebc8580d042faed2398c9350d",
+  "job": "glong1gripr-a822a9c5a4614bdc8d2a658047825800",
+  "native_slice_sha256": "e20e4b0b204bfb330b776f8d2d079fcc68fde74a9f74b71f170ff2280053219c",
+  "primary": {
+    "burst": {
+      "editor_total_ms": 81460.0,
+      "ge76_intervals": 51,
+      "ge80_intervals": 2,
+      "hot_intervals": 0,
+      "leading_last_lanes": [
+        {
+          "core": 20,
+          "cpu": 10,
+          "ms": 5375.1
+        },
+        {
+          "core": 24,
+          "cpu": 12,
+          "ms": 5011.63
+        },
+        {
+          "core": 28,
+          "cpu": 14,
+          "ms": 4867.64
+        },
+        {
+          "core": 16,
+          "cpu": 8,
+          "ms": 4867.45
+        },
+        {
+          "core": 0,
+          "cpu": 0,
+          "ms": 4691.82
+        }
+      ],
+      "peak_C": 80.0,
+      "roles_ms": {
+        "compositor": 1461.41,
+        "foreground pool": 66379.74,
+        "leader": 13354.85,
+        "other thread": 461.9
+      },
+      "sampled_intervals": 102,
+      "warm_editor_last_lanes": [
+        {
+          "core": 20,
+          "cpu": 10,
+          "ms": 2117.09
+        },
+        {
+          "core": 24,
+          "cpu": 12,
+          "ms": 1776.19
+        },
+        {
+          "core": 0,
+          "cpu": 0,
+          "ms": 1712.69
+        },
+        {
+          "core": 28,
+          "cpu": 14,
+          "ms": 1643.38
+        },
+        {
+          "core": 16,
+          "cpu": 8,
+          "ms": 1494.5
+        }
+      ]
+    },
+    "burst_episodes": 139,
+    "events": [],
+    "hot_samples": 0,
+    "linked": 0,
+    "measured_intervals": 5908,
+    "median_gap_s": 8.446,
+    "median_ms": 201.139,
+    "ordinary": {
+      "editor_total_ms": 305310.0,
+      "ge76_intervals": 2,
+      "ge80_intervals": 0,
+      "hot_intervals": 0,
+      "leading_last_lanes": [
+        {
+          "core": 20,
+          "cpu": 10,
+          "ms": 57408.66
+        },
+        {
+          "core": 16,
+          "cpu": 8,
+          "ms": 47684.74
+        },
+        {
+          "core": 24,
+          "cpu": 12,
+          "ms": 39392.48
+        },
+        {
+          "core": 28,
+          "cpu": 14,
+          "ms": 25849.72
+        },
+        {
+          "core": 0,
+          "cpu": 0,
+          "ms": 14939.76
+        }
+      ],
+      "peak_C": 79.0,
+      "roles_ms": {
+        "compositor": 52019.96,
+        "foreground pool": 44083.04,
+        "leader": 191169.1,
+        "other thread": 17806.2
+      },
+      "sampled_intervals": 2312,
+      "warm_editor_last_lanes": [
+        {
+          "core": 16,
+          "cpu": 8,
+          "ms": 95.15
+        },
+        {
+          "core": 20,
+          "cpu": 10,
+          "ms": 25.75
+        },
+        {
+          "core": 12,
+          "cpu": 7,
+          "ms": 21.45
+        },
+        {
+          "core": 0,
+          "cpu": 1,
+          "ms": 19.49
+        },
+        {
+          "core": 39,
+          "cpu": 23,
+          "ms": 19.23
+        }
+      ]
+    },
+    "peak_C": 80.0,
+    "probe_cpu_pct": 0.715,
+    "samples": 5966,
+    "samples_at_stop": 0,
+    "seconds": 1200.2,
+    "split": [
+      "user",
+      "nice",
+      "system",
+      "interrupt"
+    ],
+    "throttle_change": 0,
+    "ticks_per_s": 100
+  },
+  "sample": "6e17d002768544298fa477051fe09838.jsonl",
+  "trace_sha256": "8a3900e0ea2714a8ae571cff5fd7a42be2a9f7981b117f580314c77647186edf"
+}

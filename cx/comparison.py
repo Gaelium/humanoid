@@ -202,6 +202,26 @@ def room_motion():
                                  "discordant proportions")
 
 
+def joined_mug():
+    """Fixed first triplet. Do not add this subset to later complete panels."""
+    source = "cxjoin01_table"
+    study = json.loads((ROOT/"cx/results"/(source+".json")).read_bytes())
+    if study["n"]!=3 or study["complete"] or study["batch"]!="cxjoin01":
+        raise ValueError("Expected the partial table comparison")
+    cases = {r["code"]:r for r in study["rows"]}
+    if (set(cases)!={"k","s","i"} or any(r["index"]!=0 or r["case"]!=["table",-90]
+            or r["binding"]!=cases["i"]["binding"] or r["values"]["image"]!=cases["i"]["values"]["image"]
+            or r["human_interventions"]!=0 for r in cases.values())):
+        raise ValueError("Different camera conditions")
+    for key,name in (("k","checkpoint sidescan"),("s","frozen Fable S")):
+        d = study["effects"][key+"i"]
+        before,after = (cases[c]["values"]["strict"] for c in (key,"i"))
+        if d["keys"]!=[0] or (d["strict"]["n"],d["strict"]["old"],d["strict"]["new"])!=(1,before,after):
+            raise ValueError("Mismatched camera result")
+        yield record("G8 integrated","S","first table -90 only","strict",name,"Codex U + V",
+                     d["strict"],source,"discordant proportions")
+
+
 def rows():
     yield from archive_rows()
     yield from camera_pilot()
@@ -211,6 +231,7 @@ def rows():
     yield from temporal()
     yield from placement()
     yield from room_motion()
+    yield from joined_mug()
 
 
 def generate():

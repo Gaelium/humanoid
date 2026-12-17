@@ -532,3 +532,20 @@ pacing differed. Reproduce with the [guarded commands](cx/GOAL_GATE.md).
 Adopt as a selectable planning aid on verified static geometry
 only. A camera estimate or a movable canister would require
 a different decision rule. No new success or control edits.
+
+## Integrated camera transfer · cxjoin01 first triplet
+
+The earlier Fable S result and the [direct angle study](cxsense/cxangle02.md)
+do not establish that recognizing a previously missed mug produces
+a successful pick and release. In the [registered test](cx/JOIN.md)
+on the table at −90°, frozen S from `9824e71` and the original
+checkpoint both reported no object. With Codex's direct stem
+direction and accelerated planner, the same physical robot and
+input image led to a [clean placement](cx/results/cxjoin01_table.json).
+No new hardware required in simulation. Separate U and V before
+assigning credit. Keep the original controllers and all planned
+comparisons. This extends the development benchmark. It neither
+reproduces nor revises the published 75-case denominator. The
+[first observer failure](cx/results/cxjoin01_start.json) was
+in the Codex reader of Fable's error dictionary. Both resulting
+compressed tapes have identical SHA-256. Only one counts.

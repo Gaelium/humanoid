@@ -247,3 +247,5 @@ Public rooms,E,diagnostic all,credit,higher,C,J,4,1,2,1,0,4.559,69.936,15.004,84
 Public rooms,E,diagnostic all,no_touch,higher,C,J,4,1,2,1,0,4.559,69.936,15.004,84.996,25.0,-66.249,84.777,discordant proportions,cxrooms02_diagnostic,development
 Public rooms,E,diagnostic all,credit,higher,A,J,4,1,2,1,0,4.559,69.936,15.004,84.996,25.0,-66.249,84.777,discordant proportions,cxrooms02_diagnostic,development
 Public rooms,E,diagnostic all,no_touch,higher,A,J,4,1,2,1,0,4.559,69.936,15.004,84.996,25.0,-66.249,84.777,discordant proportions,cxrooms02_diagnostic,development
+G8 integrated,S,first table -90 only,strict,higher,checkpoint sidescan,Codex U + V,1,0,1,1,0,0.0,79.345,20.655,100.0,100.0,-97.5,100.0,discordant proportions,cxjoin01_table,development
+G8 integrated,S,first table -90 only,strict,higher,frozen Fable S,Codex U + V,1,0,1,1,0,0.0,79.345,20.655,100.0,100.0,-97.5,100.0,discordant proportions,cxjoin01_table,development
