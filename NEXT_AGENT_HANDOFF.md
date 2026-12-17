@@ -486,3 +486,11 @@ pacing. The original room supervisor retained its lock and
 continued running. A companion lookup failure retained 36
 valid blocks. Any continuation must verify the same immutable
 prefix and retain both original stops.
+
+The [first short control](cxcloth/transfer_observations.md) is
+audited through Grip. Continue with short1 under five-minute
+entry checks, preserving the order in [cxdual02](cx/GARMENT_LOAD.md).
+The [cxduty01 stop](cx/DUTY_STOP.md) precludes promotion.
+Do not advance to CPU-time-only pacing. Evaluate recovery within
+the already qualified range, always preserving the measured CPU
+budget and the immediate stop on CPU, GPU or memory events.

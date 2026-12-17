@@ -1,0 +1,119 @@
+{
+  "additional_task_rows": 0,
+  "advance": false,
+  "batch": "cxduty01",
+  "begin_utc": "2026-12-17T00:16:49.714+00:00",
+  "control_sha256": "4249267b3a5119b9382d9a8ed61326f2e22f6456f521930fc2624de187c67b48",
+  "device": {
+    "busy_intervals": 12,
+    "elapsed_s": 187.01,
+    "exit": -9,
+    "light": true,
+    "max_interval_ms": 68.04,
+    "min_free_MiB": 7287,
+    "observed_worker_samples": 3483,
+    "paced": true,
+    "peak_W": 37.99,
+    "peak_activity_pct": 72,
+    "peak_cpu_C": 92.0,
+    "peak_gpu_C": 52,
+    "peak_worker_MiB": 192.0,
+    "rest_s": 155.399,
+    "samples": 3525,
+    "service_intervals": 0
+  },
+  "elapsed_activity": {
+    "allocated_s": 184.63700008392334,
+    "mean_GPU_pct": 22.48233474424949,
+    "mean_W": 13.83418983433241,
+    "mean_bandwidth_pct": 4.376310295171835,
+    "unsuspended_s": 31.397998332977295
+  },
+  "eligible": false,
+  "end_utc": "2026-12-17T00:19:56.605+00:00",
+  "final_rest_s_lower_bound": 0.15600013732910156,
+  "first_group": {
+    "CPU_pct": 5.769726235708131,
+    "allocated_s": 48.92849397659302,
+    "exchanges_s": 16.350390699014227,
+    "first": 43201,
+    "gate": {
+      "core_C": 52.0,
+      "count": 928,
+      "free": 7313,
+      "gpu_C": 52,
+      "p95_C": 63.0,
+      "peak_C": 78.0,
+      "valid": true
+    },
+    "mean_GPU_pct": 31.243311456200153,
+    "mean_W": 28.790343025458153,
+    "mean_bandwidth_pct": 1.4936899774447034,
+    "min_free_MiB": 7313.0,
+    "n": 800,
+    "p95_C": 63.0,
+    "peak_GPU_C": 52.0,
+    "peak_core_C": 52.0,
+    "peak_package_C": 78.0,
+    "ratio": 1.0,
+    "samples": 928,
+    "unsuspended_s": 15.999492645263672,
+    "wall_s": 48.92849397659302
+  },
+  "folder": "duty-c61392361f5e4cd2b32c419b04108428",
+  "groups_finished": 1,
+  "guard_sha256": "431baced894a6f0c1d200093b9dc590ef4af424b9b3aa1fe68ce9cb1a76cc14b",
+  "log_sha256": "dd349d4f056305a5b17f74851ae397fabcb4150bae247e99c3e62dc3e760b2f7",
+  "native": {
+    "change_pp": 0.6313840431655766,
+    "clock": "elapsed",
+    "max_offset_deviation_ms": 41.99981689453125,
+    "overlap": {
+      "peak_logged_C": 82.0,
+      "transitions": 616,
+      "unsuspended_pct": 10.125688208117477
+    },
+    "prior": {
+      "peak_logged_C": 79.0,
+      "transitions": 586,
+      "unsuspended_pct": 9.4943041649519
+    }
+  },
+  "observed_process_pct": null,
+  "peak_worker_C": 60.0,
+  "planned": 5,
+  "s_after_first_group": 2.790492296218872,
+  "source": {
+    "co_run.py": "f983978f0c5092f30c6862ed9066e3160ddd54b60f555cc09a772a296c1bbd2c",
+    "co_run.sh": "27767b8d905a131a9c71feb033df20adc1c4de49c8f66c8eddb1d1dac41805e1",
+    "cool.py": "19a94be3eac4952fb11b753dd5e73cc1cce6b64d6ff96d12183909d269c21a52",
+    "device.py": "b63c82dac00dae6b5fdda811667e2c0f109cefb66c9eb9b589163f53bc2b2350",
+    "duty.py": "419ee517475ef591493ced0332d5e2b018e9b790746324796b12b2d6aff5d2f4"
+  },
+  "stop": "package overlap cutoff",
+  "terminal_sample": {
+    "bandwidth": "2",
+    "core_guard": "55.0",
+    "core_worker": "55.0",
+    "cpu": "92.0",
+    "foreign": "0",
+    "free": "7313",
+    "hold": "0",
+    "locked": "0",
+    "power": "37.94",
+    "s": "186.8957",
+    "state": "abort",
+    "temp": "48",
+    "throttle_guard": "0",
+    "throttle_worker": "0",
+    "utc": "2026-12-17T00:19:56.605+00:00",
+    "util": "40",
+    "worker": "166.0"
+  },
+  "verified_blocks": [
+    "37fb5bdfc18198f0a183e868fbc85ce36cddeff8516d9106460b20d67822b3ea",
+    "0e6ca6cf352adae167985a02baf47f13e74a83a825fdd20df7d9375823662188",
+    "e3f7d5c05e4e3ab32900ec3ab6397289de4bbbedeff9776f4362eeca8e4d49d3",
+    "4e0a5b5aed8b1017165bba492aee6df386357a3e5a31c7f402621626c16ce9c7"
+  ]
+}

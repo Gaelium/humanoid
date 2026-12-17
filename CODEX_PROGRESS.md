@@ -1007,3 +1007,15 @@ component studies.
   was busy during 64/65 ≥76 °C device intervals. Do not infer
   causality or a new household score. No Fable or controller
   changes. Verify the 7,082-exchange prefix before continuing.
+
+- 17 December UTC after `cf6daadb70a4c3d798df11fb0078ca6cb287b285`.
+  The [short control](cxcloth/transfer_observations.md) missed
+  acquisition on the new garment. CPU replay checked 296 frames
+  and 9,682 exchanges. Gross 5.16/s at 19.56% GPU across three
+  attempts. Run `python -B -s -m cx.garment_read short0 grip`.
+  [cxduty01](cx/DUTY_STOP.md) verified four more replay blocks
+  at 16.35/s during the first group. Package 92 °C in the second
+  group ended the trial. No higher speed qualified. Run
+  `python -B -s -m cx.duty_stop`. Separate transient host heat
+  from sustained load before testing a different recovery time.
+  No change to Fable or to numerical controls. No full-motion credit.

@@ -1,0 +1,301 @@
+[
+  {
+    "cell": "short0",
+    "device": {
+      "busy_intervals": 21,
+      "elapsed_s": 365.581,
+      "exit": -9,
+      "light": true,
+      "max_interval_ms": 79.91,
+      "min_free_MiB": 7313,
+      "observed_worker_samples": 6783,
+      "paced": true,
+      "peak_W": 39.15,
+      "peak_activity_pct": 65,
+      "peak_cpu_C": 85.0,
+      "peak_gpu_C": 53,
+      "peak_worker_MiB": 166.0,
+      "rest_s": 306.858,
+      "samples": 6845,
+      "service_intervals": 0
+    },
+    "guard_sha256": "7416fce550eeac723388d78270eb704f0b926908342ceda0cf97a3704bb50688",
+    "restored": 0,
+    "run": "5e93d89dc6ee425189267e7e506fbc54",
+    "schedule": {
+      "allocated_s": 362.10199999809265,
+      "begin_utc": "2026-12-16T23:35:37.011+00:00",
+      "changes": [
+        [
+          4,
+          1.0,
+          7.0,
+          true
+        ]
+      ],
+      "end_utc": "2026-12-16T23:41:42.473+00:00",
+      "files": {
+        "co_run.py": "80e28d610c3ff195d191c4af545f5a2349e71b5a9a914bde3feaef84012cee14",
+        "co_run.sh": "27767b8d905a131a9c71feb033df20adc1c4de49c8f66c8eddb1d1dac41805e1",
+        "cool.py": "19a94be3eac4952fb11b753dd5e73cc1cce6b64d6ff96d12183909d269c21a52",
+        "device.py": "b63c82dac00dae6b5fdda811667e2c0f109cefb66c9eb9b589163f53bc2b2350",
+        "garment_load.py": "598a697eb015eaef9fd6f6b82313ad8a6fab3f5ffa849ab3935649eea68f159e"
+      },
+      "first": 226,
+      "folder": "gshort0grip-ef378aebbe214e0f884742d3724c6d59",
+      "loaded": {
+        "allocated_s": 34.64807868003845,
+        "cpu_pct": 4.334935936477541,
+        "exchanges_s": 13.91130528336312,
+        "markers": 1,
+        "mean_GPU_pct": 27.014161816747098,
+        "mean_W": 23.22361071298507,
+        "mean_bandwidth_pct": 1.4774540438188104,
+        "timed": 482,
+        "unsuspended_s": 9.369076490402222,
+        "wall_s": 34.64807868003845
+      },
+      "log_sha256": "f830f3afdb633877269ba496efd58e6f4238032dd7def259b200a86d306039e5",
+      "mean_GPU_pct": 20.89835889566833,
+      "mean_W": 15.303791758672896,
+      "mean_bandwidth_pct": 2.8178907822887833,
+      "native": {
+        "change_pp": -1.917025572420191,
+        "clock": "elapsed",
+        "max_offset_deviation_ms": 30.99989891052246,
+        "overlap": {
+          "peak_logged_C": 87.0,
+          "transitions": 838,
+          "unsuspended_pct": 6.7785433208044035
+        },
+        "prior": {
+          "peak_logged_C": 88.0,
+          "transitions": 1050,
+          "unsuspended_pct": 8.695568893224594
+        }
+      },
+      "observed_process_pct": null,
+      "opening_ratios": {
+        "1": 4,
+        "7": 2
+      },
+      "ratio": 1.0,
+      "registration": "cxdual02",
+      "stop": "package overlap cutoff",
+      "unsuspended_s": 58.606998682022095,
+      "window_hash": "6807242ab7b26dcc1d434f03fa0c85beb783838e0fee0afdea4e76b66c778bef",
+      "windows": 6
+    },
+    "stage": "grip",
+    "start_sha256": "c024ff3f2b6d00ed9a3d4caeb0868d22d70a2484a502f6ab98a7562804e25273",
+    "utc": "2026-12-16T23:36:08.691028+00:00"
+  },
+  {
+    "cell": "short0",
+    "device": {
+      "busy_intervals": 35,
+      "elapsed_s": 950.615,
+      "exit": -9,
+      "light": true,
+      "max_interval_ms": 105.49,
+      "min_free_MiB": 7287,
+      "observed_worker_samples": 17775,
+      "paced": true,
+      "peak_W": 40.55,
+      "peak_activity_pct": 68,
+      "peak_cpu_C": 83.0,
+      "peak_gpu_C": 53,
+      "peak_worker_MiB": 192.0,
+      "rest_s": 809.827,
+      "samples": 17837,
+      "service_intervals": 0
+    },
+    "guard_sha256": "99d2bdce87a5985ec7c7aaaabde140587baebcf35b8898e90666ae424dfec92c",
+    "restored": 2082,
+    "run": "d95128f5f180446581878c7ffe26e1a9",
+    "schedule": {
+      "allocated_s": 947.1579999923706,
+      "begin_utc": "2026-12-16T23:47:48.787+00:00",
+      "changes": [
+        [
+          4,
+          1.0,
+          7.0,
+          true
+        ],
+        [
+          9,
+          7.0,
+          5.0,
+          false
+        ],
+        [
+          14,
+          5.0,
+          3.0,
+          false
+        ]
+      ],
+      "end_utc": "2026-12-17T00:03:39.273+00:00",
+      "files": {
+        "co_run.py": "80e28d610c3ff195d191c4af545f5a2349e71b5a9a914bde3feaef84012cee14",
+        "co_run.sh": "27767b8d905a131a9c71feb033df20adc1c4de49c8f66c8eddb1d1dac41805e1",
+        "cool.py": "19a94be3eac4952fb11b753dd5e73cc1cce6b64d6ff96d12183909d269c21a52",
+        "device.py": "b63c82dac00dae6b5fdda811667e2c0f109cefb66c9eb9b589163f53bc2b2350",
+        "garment_load.py": "598a697eb015eaef9fd6f6b82313ad8a6fab3f5ffa849ab3935649eea68f159e"
+      },
+      "first": 238,
+      "folder": "gshort0gripr-92aae3060073408484017adb5d9534ec",
+      "loaded": {
+        "allocated_s": 720.2351264953613,
+        "cpu_pct": 2.1436805144631386,
+        "exchanges_s": 6.109116090199938,
+        "markers": 3,
+        "mean_GPU_pct": 19.143669609950656,
+        "mean_W": 15.022428112521759,
+        "mean_bandwidth_pct": 1.1450165294471024,
+        "timed": 4400,
+        "unsuspended_s": 106.85812544822693,
+        "wall_s": 720.2351264953613
+      },
+      "log_sha256": "eb24c44e383dfd93248e02d5be040aa1371177ca8e598de8a9a0bd46870628cb",
+      "mean_GPU_pct": 19.73495870957819,
+      "mean_W": 14.022486721434792,
+      "mean_bandwidth_pct": 1.739118732082147,
+      "native": {
+        "change_pp": 1.0619830157222037,
+        "clock": "elapsed",
+        "max_offset_deviation_ms": 39.999961853027344,
+        "overlap": {
+          "peak_logged_C": 83.0,
+          "transitions": 3166,
+          "unsuspended_pct": 10.039706002389485
+        },
+        "prior": {
+          "peak_logged_C": 87.0,
+          "transitions": 2813,
+          "unsuspended_pct": 8.977722986667281
+        }
+      },
+      "observed_process_pct": null,
+      "opening_ratios": {
+        "1": 4,
+        "3": 1,
+        "5": 5,
+        "7": 5
+      },
+      "ratio": 1.0,
+      "registration": "cxdual02",
+      "stop": "native lease unconfirmed",
+      "unsuspended_s": 140.50899815559387,
+      "window_hash": "34998d0528968cf9fcb289168aa624378c535bff259a705715c8a2753a4f682e",
+      "windows": 15
+    },
+    "stage": "grip",
+    "start_sha256": "24f1348d2430d09242a04594f745d18fd66ab7e3e8b5b8237b00a72828509306",
+    "utc": "2026-12-16T23:48:14.652350+00:00"
+  },
+  {
+    "cell": "short0",
+    "device": {
+      "busy_intervals": 31,
+      "elapsed_s": 559.015,
+      "exit": 0,
+      "light": true,
+      "max_interval_ms": 87.1,
+      "min_free_MiB": 7313,
+      "observed_worker_samples": 10506,
+      "paced": true,
+      "peak_W": 39.03,
+      "peak_activity_pct": 70,
+      "peak_cpu_C": 83.0,
+      "peak_gpu_C": 53,
+      "peak_worker_MiB": 166.0,
+      "rest_s": 481.38,
+      "samples": 10572,
+      "service_intervals": 0
+    },
+    "guard_sha256": "523d526cfcf237721b52262418a852d5afcec67add0529fb490c4709f6f2067c",
+    "restored": 7082,
+    "run": "aae6c186f3c64d00af51e382b79e51fb",
+    "schedule": {
+      "additional_sources": {
+        "GARMENT_LOAD.md": "159f91534ecdbb461f265f09f9d1683f40173f1781705d61cf69630fb5ba8921",
+        "garment_load.sh": "7453b10a73a597b3c04df780f03a9498cf3c50aa2fc8bc0e190185d634cf81be",
+        "garment_rule.py": "88165b9e8e5ff03d39aedfaad00327d634e2e7d66570a7370d5a182c0b51adf6"
+      },
+      "allocated_s": 555.5030000209808,
+      "begin_utc": "2026-12-17T00:06:08.282+00:00",
+      "changes": [
+        [
+          5,
+          1.0,
+          7.0,
+          true
+        ],
+        [
+          8,
+          7.0,
+          7.0,
+          true
+        ]
+      ],
+      "end_utc": "2026-12-17T00:15:27.294+00:00",
+      "files": {
+        "co_run.py": "f983978f0c5092f30c6862ed9066e3160ddd54b60f555cc09a772a296c1bbd2c",
+        "co_run.sh": "27767b8d905a131a9c71feb033df20adc1c4de49c8f66c8eddb1d1dac41805e1",
+        "cool.py": "19a94be3eac4952fb11b753dd5e73cc1cce6b64d6ff96d12183909d269c21a52",
+        "device.py": "b63c82dac00dae6b5fdda811667e2c0f109cefb66c9eb9b589163f53bc2b2350",
+        "garment_load.py": "598a697eb015eaef9fd6f6b82313ad8a6fab3f5ffa849ab3935649eea68f159e"
+      },
+      "first": 256,
+      "folder": "gshort0gripr-d94f4e7e39584b0bb66f63ec552e14b4",
+      "loaded": {
+        "allocated_s": 400.8982574939728,
+        "cpu_pct": 2.3048753506091058,
+        "exchanges_s": 6.485436021230622,
+        "markers": 2,
+        "mean_GPU_pct": 18.54450570545306,
+        "mean_W": 15.998129693776491,
+        "mean_bandwidth_pct": 1.1658799900741554,
+        "timed": 2600,
+        "unsuspended_s": 60.32225847244263,
+        "wall_s": 400.8982574939728
+      },
+      "log_sha256": "4ae992db67da654c435c330a8215d17012b2e9f956520ed3f9eb24a37699a292",
+      "mean_GPU_pct": 18.372446333318617,
+      "mean_W": 13.88381373204185,
+      "mean_bandwidth_pct": 2.261214430224069,
+      "native": {
+        "change_pp": 0.5191301798179442,
+        "clock": "elapsed",
+        "max_offset_deviation_ms": 52.00004577636719,
+        "overlap": {
+          "peak_logged_C": 83.0,
+          "transitions": 1897,
+          "unsuspended_pct": 10.344500657585685
+        },
+        "prior": {
+          "peak_logged_C": 83.0,
+          "transitions": 1811,
+          "unsuspended_pct": 9.825370477767741
+        }
+      },
+      "observed_process_pct": 4.388369687242111,
+      "opening_ratios": {
+        "1": 5,
+        "7": 4
+      },
+      "ratio": 1.0,
+      "registration": "cxdual02",
+      "result_sha256": "886544194d4229715dae120c1bbd77f93bf9be194a702d180046e364f4840ddb",
+      "stop": null,
+      "unsuspended_s": 77.59800148010254,
+      "window_hash": "ffe4304053212236997dda824eb676da5a6e4ed17d0fa75c4a4b2cf259790a7b",
+      "windows": 9
+    },
+    "stage": "grip",
+    "start_sha256": "0295968db908bf899848fdcc0ddc38bb88dcf7cb048e253c45b968d5b2db71b9",
+    "utc": "2026-12-17T00:06:37.180906+00:00"
+  }
+]

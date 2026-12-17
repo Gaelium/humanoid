@@ -1,0 +1,67 @@
+{
+  "batch": "cxdual02",
+  "cell": "short0",
+  "events": {
+    "collision": 11.44
+  },
+  "frames": 296,
+  "gross_exchanges_s": 5.163152306593765,
+  "margin_mm": 18.741071012840088,
+  "mean_GPU_pct": 19.55559337277944,
+  "mean_W": 14.230943527443847,
+  "reader": {
+    "additional_sources": {
+      "GARMENT_LOAD.md": "159f91534ecdbb461f265f09f9d1683f40173f1781705d61cf69630fb5ba8921",
+      "garment_load.sh": "7453b10a73a597b3c04df780f03a9498cf3c50aa2fc8bc0e190185d634cf81be",
+      "garment_rule.py": "88165b9e8e5ff03d39aedfaad00327d634e2e7d66570a7370d5a182c0b51adf6"
+    },
+    "audit_sha256": "7f14e9e3acb28eaffd89e182c6b0fe0ed0148fe214f7a839853d06cab5961a19",
+    "begin_utc": "2026-12-17T00:15:44.929296+00:00",
+    "cpu_s": 3.194707846,
+    "elapsed_s": 45.24329996109009,
+    "files": {
+      "TWIN.md": "e3d39c8b921cc869154fa9b6457d33e07383a2c550c576d704ec4eb7601a5f9c",
+      "co_run.py": "f983978f0c5092f30c6862ed9066e3160ddd54b60f555cc09a772a296c1bbd2c",
+      "cool.py": "19a94be3eac4952fb11b753dd5e73cc1cce6b64d6ff96d12183909d269c21a52",
+      "garment_load.py": "598a697eb015eaef9fd6f6b82313ad8a6fab3f5ffa849ab3935649eea68f159e",
+      "pace_work.py": "23d678ce4c009477b081fa4c70259c6311d7aea4504ca9f0050974b43d17e2e4",
+      "twin.py": "827e8633555c84cf5962ca40599a10ccb221ae15adfcffb6b3e3196c46a56a42",
+      "twin.sh": "79db87faf72a7aaec494474e18b733977bf4424deade941f5f48f3de7890aea8"
+    },
+    "first": 266,
+    "folder": "ashort0grip-798893ad9ada402d80d9609032a9a71c",
+    "hashes": {
+      "result.json": "da76f65f295568d86d628fd446b60532955748785b05f4761a6c1e3eb450103a",
+      "samples.csv": "5eb2206028c080486eca6b58c309db7e0202bbbe1db231d1a2c100c884cc2169",
+      "thermal.csv": "bb55849748b01b920cf76f21604e0adea62a0eb1c0019d63cad150d884e6807b"
+    },
+    "max_gap_ms": 59.258999999997286,
+    "name": "ashort0grip",
+    "native": {
+      "change_pp": 1.0343976175819218,
+      "clock": "elapsed",
+      "max_offset_deviation_ms": 25.00009536743164,
+      "overlap": {
+        "peak_logged_C": 78.0,
+        "transitions": 145,
+        "unsuspended_pct": 9.652257911681673
+      },
+      "prior": {
+        "peak_logged_C": 79.0,
+        "transitions": 128,
+        "unsuspended_pct": 8.617860294099751
+      }
+    },
+    "p95_C": 61.0,
+    "peak_guard_C": 61.0,
+    "peak_package_C": 79.0,
+    "peak_worker_C": 61.0,
+    "report_sha256": "0e96b22c114396a12e0d023ae49b961509d2a52ce87791bbf3aabf90995fdd97",
+    "samples": 880,
+    "unsuspended_pct": 9.00097252742901
+  },
+  "review": [],
+  "seconds": 1875.211,
+  "stage": "grip",
+  "unique_exchanges": 9682
+}
