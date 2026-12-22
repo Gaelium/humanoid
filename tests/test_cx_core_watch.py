@@ -50,3 +50,28 @@ class Watch(TestCase):
         self.assertFalse(c.recheck)
         self.assertEqual(c.update(34., 80), "rest")
         self.assertEqual(c.update(34.05, 94, suspended_spike=True), "abort")
+
+
+class PolicyReads(TestCase):
+    def test_values_are_never_cached(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            paths = [root/f"cpu{i}/cpufreq/scaling_max_freq" for i in range(32)]
+            for i,path in enumerate(paths):
+                path.parent.mkdir(parents=True)
+                path.write_text("4500000\n" if i < 16 else "4100000\n")
+            check = core_watch.capped_policies(root)
+            for i in (0,1,15,16,31):
+                p = paths[i]
+                prior = p.read_bytes()
+                p.write_text("4500001\n")
+                with self.assertRaises(RuntimeError):
+                    check()
+                p.unlink()
+                with self.assertRaises(FileNotFoundError):
+                    check()
+                p.write_text("4500000\n0")
+                with self.assertRaises(ValueError):
+                    check()
+                p.write_bytes(prior)
+                check()

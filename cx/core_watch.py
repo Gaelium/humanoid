@@ -2,6 +2,24 @@
 from pathlib import Path
 
 
+def integer(path):
+    """Read the whole sysfs value afresh without a buffer or text decoder."""
+    with open(path, "rb", buffering=0) as stream:
+        return int(stream.read())
+
+
+def capped_policies(root=Path("/sys/devices/system/cpu")):
+    """Cache only paths. Reopen every policy on each check, including both SMT siblings."""
+    paths = tuple(root/f"cpu{i}/cpufreq/scaling_max_freq" for i in range(32))
+    expected = [4500000]*16+[4100000]*16
+
+    def check():
+        if [integer(path) for path in paths] != expected:
+            raise RuntimeError("Changed frequency policy")
+    check()
+    return check
+
+
 class ThrottleWatch:
     """Read throttle counters on every visible logical CPU, including SMT siblings."""
     def __init__(self, root=Path("/sys/devices/system/cpu")):
@@ -17,7 +35,7 @@ class ThrottleWatch:
             return
         changes = []
         for path,(cpu,core,initial) in self.baseline.items():
-            delta = int(path.read_text())-initial
+            delta = integer(path)-initial
             if delta:
                 changes.append((cpu,core,delta))
         if changes:
@@ -47,8 +65,8 @@ class Lanes:
     def read(self):
         row = {}
         for key, (temp, counter), initial in zip(("guard", "worker"), self.paths, self.initial):
-            row["core_"+key] = int(temp.read_text())/1000.
-            row["throttle_"+key] = int(counter.read_text())-initial
+            row["core_"+key] = integer(temp)/1000.
+            row["throttle_"+key] = integer(counter)-initial
         return row
 
     @staticmethod

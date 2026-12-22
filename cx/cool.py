@@ -42,6 +42,28 @@ START, WARM, STOP, ABORT = 65., 70., 76., 94.
 INTERVAL = .05
 
 
+def watched(command):
+    """Arm the Linux parent-death signal before entering a supervised Python worker.
+
+    Execute in the child after pinning. Keep its PID, inherited descriptors and
+    process group across exec. Check the parent *after* arming to close the
+    startup race. SIGKILL reaches a stopped worker without a SIGCONT.
+    """
+    if sys.platform != "linux" or not command or not os.path.isabs(command[0]):
+        raise RuntimeError("Expected an absolute Python executable on Linux")
+    arm = """
+import ctypes, os, signal, sys
+prctl = ctypes.CDLL(None, use_errno=True).prctl
+armed = ctypes.c_int()
+if (prctl(1, int(signal.SIGKILL), 0, 0, 0) or
+        prctl(2, ctypes.byref(armed), 0, 0, 0) or armed.value != signal.SIGKILL or
+        os.getppid() != int(sys.argv[1])):
+    sys.exit("Missing thermal supervisor or parent-death signal")
+os.execv(sys.argv[2],sys.argv[2:])
+"""
+    return [sys.executable,"-I","-B","-S","-c",arm,str(os.getpid()),*command]
+
+
 class Control:
     """Suspend on heat, add short rests under sustained load, abort on high peaks."""
     def __init__(self, now):
@@ -325,7 +347,8 @@ def main():
         with log.open("x", newline="") as out:
             if meter:
                 meter.begin(env)
-            proc = subprocess.Popen(cmd, cwd=thermal.ROOT, env=env, start_new_session=True, pass_fds=(lock.fileno(),))
+            proc = subprocess.Popen(watched(cmd), cwd=thermal.ROOT, env=env, start_new_session=True,
+                                    pass_fds=(lock.fileno(),))
             status = supervise(proc, paths, out, paced=args.paced, light=args.light,
                                counters=counters, load=load, meter=meter)
         raise SystemExit(meter.finish(status) if meter else status)
