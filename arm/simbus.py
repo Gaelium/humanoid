@@ -1,0 +1,270 @@
+"""A servo bus whose servos drive a simulated arm: table, object and rack answer through load and jaw opening.
+
+It is robot-sim's MockBus (its fault file, event log and hang are inherited) with MuJoCo in place of the
+easing motion. Every bus call first integrates the model up to ``clock``, so the motion between two calls does
+not depend on how often anyone reads. Two faults are added to the four of MockBus:
+
+    {"readback": {"5": 1500}}   servo 5 reads 1500 ticks away from where it is
+    {"mute": [3]}               servo 3 does not answer (the Feetech driver leaves such a servo out of the list)
+
+What the servos do with a goal, how load is reported, and all friction are priors: datasheet stall torque,
+the bridge's 0.6 torque limit, the acceleration register's nominal ramp, bimanual-fold's gains. Real logs
+replace them (arm/fit.py). ``scene`` also carries the injected errors, which only the scorer may know.
+"""
+from collections import deque
+from dataclasses import dataclass
+import json
+from math import atan, cos, pi, sin, tan
+import time
+
+import mujoco as mj
+import numpy as np
+
+from .bridge.drivers import ServoReading
+from .bridge.drivers.mock import MockBus
+from .kin import JOINTS, MODELS, servos
+from .player import SIZES
+
+DT = .002
+ACCEL = 7.7             # rad/s^2, register value 50 at about 100 steps/s^2 per unit
+SPEED = dict(STS3095=3.66, STS3215=4.71)    # rad/s without load, models/servos.json
+PINION = .0125          # m of rack per radian, bimanual-fold hardware/gripper
+OBJECTS = {             # mass kg and friction of the nominal articles (robot/home_layout.py); sizes: arm/player.py
+    "block": dict(mass=.070, mu=.40),
+    "spoon": dict(mass=.040, mu=.30),
+    "plate": dict(mass=.250, mu=.30),
+}
+KEYS = ("pos_mm", "low_mm", "zero_mrad", "play_mrad", "mu_scale")
+
+
+def errors(condition, seed, arm=None):
+    """One draw of the injected errors, the way score/error_injection.py draws them: the direction of the scene
+    offset by ``seed`` (one per try), the zero errors by ``arm`` (one per arm; an arm keeps them for all its tries)."""
+    a = np.random.default_rng([seed, 4]).uniform(0., 2 * pi)
+    unit = np.random.default_rng([seed if arm is None else arm, 6]).uniform(-1., 1., 6)
+    return dict(dx=condition.get("pos_mm", 0.) * 1e-3 * cos(a), dy=condition.get("pos_mm", 0.) * 1e-3 * sin(a),
+                raise_m=condition.get("low_mm", 0.) * 1e-3, zero=[*(condition.get("zero_mrad", 0.) * 1e-3 * unit), 0.],
+                play=condition.get("play_mrad", 0.) * 1e-3, mu=condition.get("mu_scale", 1.))
+
+
+def quat(z, x=0.):
+    return f"{cos(z / 2) * cos(x / 2):.9g} {cos(z / 2) * sin(x / 2):.9g} {sin(z / 2) * sin(x / 2):.9g} {sin(z / 2) * cos(x / 2):.9g}"
+
+
+def article(kind, size, x, y, yaw, z, mu):
+    o = OBJECTS[kind]
+    a, b, h = size[:3]
+    law = f'friction="{o["mu"] * mu:.5g} .003 .0001" priority="1" condim="4"'
+    if kind == "block":
+        body = f'<geom name="o0" type="box" size="{a / 2} {b / 2} {h / 2}" mass="{o["mass"]}" {law}/>'
+        return f'<body name="object" pos="{x} {y} {z + h / 2}" quat="{quat(yaw)}"><freejoint/>{body}</body>'
+    if kind == "spoon":
+        body = (f'<geom name="o0" type="box" size="{.4 * a} {b / 2} {h / 2}" mass="{.6 * o["mass"]}" {law}/>'
+                f'<geom name="o1" type="ellipsoid" pos="{.375 * a} 0 {.3 * h}" size="{.15 * a} {1.3 * b} {.8 * h}" mass="{.4 * o["mass"]}" {law}/>')
+        return f'<body name="object" pos="{x} {y} {z + h / 2}" quat="{quat(yaw)}"><freejoint/>{body}</body>'
+    # Plate standing on its edge: local z is the plate's axis and points at the arm (heading yaw), local y is up.
+    a, h, foot, t = size
+    r, rb = a / 2, foot / 2
+    beta, n = atan(h / (r - rb)), 24
+    parts = [f'<geom name="o0" type="cylinder" size="{rb} {t / 2}" mass="{.4 * o["mass"]}" {law}/>']
+    length = (r - rb) / cos(beta)
+    for i in range(n):
+        f = 2 * pi * (i + .5) / n
+        m = (r + rb) / 2
+        R = np.column_stack([[cos(f) * cos(beta), sin(f) * cos(beta), sin(beta)], [-sin(f), cos(f), 0.],
+                             [-cos(f) * sin(beta), -sin(f) * sin(beta), cos(beta)]])
+        q = np.zeros(4)
+        mj.mju_mat2Quat(q, R.ravel())
+        parts.append(f'<geom name="o{i + 1}" type="box" pos="{m * cos(f):.7g} {m * sin(f):.7g} {h / 2:.7g}" quat="{" ".join(f"{v:.9g}" for v in q)}" '
+                     f'size="{length / 2:.7g} {r * tan(pi / n):.7g} {t / 2:.7g}" mass="{.6 * o["mass"] / n}" {law}/>')
+    c, s = cos(yaw), sin(yaw)                       # columns: local x sideways, y up, z along the heading
+    q = np.zeros(4)
+    mj.mju_mat2Quat(q, np.column_stack([[-s, c, 0.], [0., 0., 1.], [c, s, 0.]]).ravel())
+    return f'<body name="object" pos="{x} {y} {z + r + .0005}" quat="{" ".join(f"{v:.9g}" for v in q)}"><freejoint/>{"".join(parts)}</body>'
+
+
+def rack(size, x, y, yaw, z):
+    """Slot that keeps the plate upright: two rails, 70 mm high, 1.5 mm wider apart than the plate is deep."""
+    c, s = cos(yaw), sin(yaw)
+    out = ""
+    _, h, _, wall = size
+    half = .5 * (h + wall + .0015) + .004
+    for i, d in enumerate((.5 * h + half, .5 * h - half)):
+        out += (f'<geom name="rack{i}" type="box" pos="{x + d * c} {y + d * s} {z + .035}" quat="{quat(yaw)}" size=".004 .05 .035" '
+                f'rgba=".5 .5 .5 1"/>')
+    return out
+
+
+def scene_xml(jaw, scene):
+    base = (MODELS / f"{jaw}.xml").read_text()
+    e = scene["errors"]
+    x, y, yaw = scene["pick"]
+    size = scene.get("size") or SIZES[scene["object"]]
+    x, y, z = x + e["dx"], y + e["dy"], e["raise_m"]
+    world = f'<geom name="table" type="box" size=".6 .6 .02" pos="0 -.2 {z - .02}" friction=".5 .005 .0001"/>' + article(
+        scene["object"], size, x, y, yaw, z, e["mu"])
+    if scene["object"] == "plate":
+        world += rack(size, x, y, yaw, z)
+    head = f'<option timestep="{DT}" cone="elliptic" impratio="10"/><size njmax="800" nconmax="200"/>'
+    base = base.replace('<compiler angle="radian" />', '<compiler angle="radian" />' + head).replace('<compiler angle="radian"/>', '<compiler angle="radian"/>' + head)
+    if head not in base:
+        raise ValueError("model file without the expected compiler line")
+    return base.replace("</worldbody>", world + "</worldbody>")
+
+
+@dataclass
+class SimBus(MockBus):
+    jaw: str = "parallel48"
+    scene: dict = None
+    profile: dict = None
+    start: tuple = None                             # joint pose at power-on, 7 values
+    truth: str | None = None                        # scorer's log: object pose and contacts, 20 per second
+    clock: object = time.monotonic
+
+    def __post_init__(self):
+        self.m = m = mj.MjModel.from_xml_string(scene_xml(self.jaw, self.scene))
+        self.d = d = mj.MjData(m)
+        names = (*JOINTS, "gripper")
+        self.map = {j["servoId"]: (names.index(j["jointName"].split("_", 1)[1]), j) for j in self.profile["joints"]}
+        self.qa = np.array([m.joint(n).qposadr[0] for n in names])
+        self.act = np.array([m.actuator(n).id for n in names])
+        stall = servos()
+        self.full = np.array([stall[n] for n in names])
+        speed = [SPEED[self.map[i][1]["servoModel"]] for i in sorted(self.map, key=lambda i: self.map[i][0])]
+        accel = np.full(7, ACCEL)
+        if self.jaw == "parallel48":
+            self.full[6] /= PINION
+            speed[6] *= PINION
+            accel[6] *= PINION
+        self.speed, self.accel = np.array(speed), accel
+        e = self.scene["errors"]
+        self.zero, self.play = np.array(e["zero"]), np.r_[np.full(6, e["play"]), 0.]
+        self.side = np.zeros(7)
+        self.noise = np.random.default_rng([self.scene["seed"], 5])
+        d.qpos[self.qa] = np.asarray(self.start) - self.zero
+        mj.mj_forward(m, d)
+        self.point = np.asarray(self.start, dtype=float).copy()     # the servo's own ramped set point
+        self.rate = np.zeros(7)
+        self.goal = self.point.copy()
+        self.limit = .6
+        self.heat = np.full(7, 30.)
+        self.t0, self.n, self.next_truth = None, 0, 0.
+        self.rows = deque()
+        self.geom = {m.geom(g).name: g for g in range(m.ngeom)}
+        body = m.geom_bodyid
+        obj, moving = m.body("object").id, m.body("Moving_Jaw").id
+        self.kind = np.array(["o" if body[g] == obj else "t" if m.geom(g).name[:4] in ("tabl", "rack") else
+                              "m" if body[g] == moving else "f" for g in range(m.ngeom)])
+        self.power(False)
+
+    # --- physics ---------------------------------------------------------------------------
+    def power(self, on):
+        self.on = on
+        span = self.full * self.limit if on else np.zeros(7)
+        self.m.actuator_forcerange[self.act] = np.stack([-span, span], 1)
+
+    def advance(self):
+        now = self.clock()
+        if self.t0 is None:
+            self.t0 = now
+        steps = int((now - self.t0) / DT) - self.n
+        m, d = self.m, self.d
+        for _ in range(max(0, steps)):
+            if self.on:
+                gap = self.goal - self.point
+                want = np.sign(gap) * np.minimum(self.speed, np.sqrt(2. * self.accel * np.abs(gap)))
+                self.rate += np.clip(want - self.rate, -self.accel * DT, self.accel * DT)
+                move = self.rate * DT
+                self.point += np.where(np.abs(move) > np.abs(gap), gap, move)
+            force = d.actuator_force[self.act] / self.full
+            self.side += .05 * (np.clip(force / .02, -1., 1.) - self.side)      # which flank of the gear play carries
+            d.ctrl[self.act] = self.point - self.zero - .5 * self.play * self.side
+            mj.mj_step(m, d)
+            self.heat += DT / 300. * (30. + 60. * (force / .6) ** 2 - self.heat)
+            self.n += 1
+            if d.time >= self.next_truth:
+                self.next_truth += .05
+                self.watch()
+
+    def watch(self):
+        """What happened, for the scorer."""
+        m, d = self.m, self.d
+        hit = dict(fixed=0., moving=0., support=0., table=0.)
+        f = np.zeros(6)
+        for i in range(d.ncon):
+            c = d.contact[i]
+            pair = "".join(sorted(self.kind[[c.geom1, c.geom2]]))
+            name = {"fo": "fixed", "mo": "moving", "ot": "support", "ft": "table", "mt": "table"}.get(pair)
+            if name:
+                mj.mj_contactForce(m, d, i, f)
+                hit[name] += float(f[0])
+        b = m.body("object").id
+        row = dict(t=self.t0 + d.time, p=d.xpos[b].round(5).tolist(), up=d.xmat[b].reshape(3, 3)[2].round(4).tolist(),
+                   x=d.xmat[b].reshape(3, 3)[:, 0].round(4).tolist(), on=self.on, **{k: round(v, 2) for k, v in hit.items()})
+        self.rows.append(row)
+        if self.truth:
+            with open(self.truth, "a") as fh:
+                fh.write(json.dumps(row) + "\n")
+
+    def angles(self):
+        return self.d.qpos[self.qa] + self.zero + .5 * self.play * self.side
+
+    # --- bus -------------------------------------------------------------------------------
+    def _poll_fault_file(self):
+        old = self._fault_file_mtime
+        super()._poll_fault_file()
+        if self.fault_file and self._fault_file_mtime != old:
+            with open(self.fault_file) as fh:
+                extra = json.load(fh)
+            self.shift = {int(k): v for k, v in extra.get("readback", {}).items()}
+            self.mute = set(extra.get("mute", ()))
+            if self.shift or self.mute:
+                self._log("fault", faults=extra)
+
+    mute, shift = frozenset(), {}
+
+    def _bus_call(self, op):
+        super()._bus_call(op)
+        self.advance()
+
+    def close(self):
+        super().close()
+        self.power(False)
+
+    def read_positions(self, ids):
+        self._bus_call("read_positions")
+        q = self.angles()
+        load = self.d.actuator_force[self.act] / self.full + self.noise.normal(0., .008, 7)
+        out = []
+        for sid in ids or self._ids:
+            if sid in self.mute:
+                continue
+            k, j = self.map[sid]
+            ticks = int(np.clip(round(j["zeroOffsetTicks"] + j["sign"] * q[k] * j["ticksPerRadian"]) + self.shift.get(sid, 0), 0, 4095))
+            out.append(ServoReading(id=sid, ticks=ticks, load=1. if self._faulted("overload", sid) else round(float(load[k]) * j["sign"], 3),
+                                    temperature=90 if self._faulted("thermal", sid) else int(round(self.heat[k])),
+                                    voltage=round(12. - .6 * float(np.abs(load).sum()), 1)))
+        return out
+
+    def write_positions(self, targets):
+        super().write_positions(targets)            # keeps the event log and the faults
+        for sid, ticks in targets.items():
+            k, j = self.map[sid]
+            self.goal[k] = (ticks - j["zeroOffsetTicks"]) / (j["sign"] * j["ticksPerRadian"])
+
+    def set_torque(self, enable, ids):
+        super().set_torque(enable, ids)
+        if enable and not self.on:
+            self.point = self.angles().copy()
+            self.rate[:] = 0.
+        self.power(bool(enable))
+
+    def set_torque_limit(self, fraction, ids):
+        self._bus_call("set_torque_limit")
+        self.limit = float(fraction)
+        self.power(self.on)
+
+
+def bus_from(spec, **kw):
+    """``spec``: dict(jaw, scene, profile, start), as arm/trial.py writes it for the mock process."""
+    return SimBus(jaw=spec["jaw"], scene=spec["scene"], profile=spec["profile"], start=tuple(spec["start"]), **kw)

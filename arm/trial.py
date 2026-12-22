@@ -1,0 +1,224 @@
+"""One try: where the object starts and must end, on which arm, what was logged, and whether it worked.
+
+Places are crosses of bimanual-fold's calibration sheet (P1 top left ... P9 bottom right; the arm stands below the
+page). The fit measures the sheet in the arm's own readings, so a try needs no other measurement, and a zero error of
+the pan joint, which no touch on a loose sheet can show, moves the sheet and the object together.
+
+A try works when a person watching would say so: the object left its support by 20 mm, ends within 20 mm of its cross,
+stands or lies as it began (15 degrees), and nothing touches it. ``judge`` applies that to the simulator's true poses;
+at the real arm the owner answers the same three questions.
+"""
+from functools import lru_cache
+import hashlib
+import json
+from pathlib import Path
+import subprocess
+import time
+
+import numpy as np
+
+from rig import play, record
+from . import link, player, robot, setup, simbus
+from .bf import frames
+from .bf.grid import GRID_LABELS, grid_points_S, recommended_placement
+from .kin import HERE, ArmKinematics
+from .mockbridge import MockBridge, rows
+
+OBJECTS = ("block", "spoon", "plate")
+NEAR, UP, LEAN = .020, .020, np.cos(np.radians(15.))
+TURNS = {"block": (0, 90), "spoon": (0, 90), "plate": (0,)}     # degrees of the long side from the page's x; plate: its rack
+PLAYS = ("rig/api.py", "rig/play.py", *(f"arm/{n}.py" for n in ("kin", "link", "player", "robot", "simbus", "trial")),
+         *(f"arm/bf/{n}.py" for n in ("frames", "grasp", "grid", "ik", "collision", "servo_log")),
+         *(f"arm/models/{n}" for n in ("parallel48.xml", "stock.xml", "servos.json", "joint-limits.json")))     # what decides a prediction
+
+
+@lru_cache(maxsize=2)
+def kinematics(jaw):
+    return ArmKinematics(jaw)
+
+
+def nominal_sheet():
+    return recommended_placement("left")["T_base_S"]
+
+
+def place(test, sheet):
+    """The test in the arm's base frame, as the player wants it. sheet: 4 x 4 pose of the page."""
+    points = dict(zip(GRID_LABELS, frames.apply(sheet, grid_points_S())))
+    yaw = frames.yaw_of(sheet[:3, :3]) + np.radians(test["turn"])
+    if test["object"] == "plate":
+        yaw -= np.pi / 2                                        # its underside looks down the page, at the arm
+    at = [(float(points[test[k]][0]), float(points[test[k]][1]), float(yaw)) for k in ("pick", "goal")]
+    return dict(object=test["object"], pick=at[0], goal=at[1], size=test.get("size"))
+
+
+def tests(kind, spec, jaw, sheet=None, size=None):
+    """-> (tests the planner accepts, reasons for the others)."""
+    good, bad = [], {}
+    sheet = nominal_sheet() if sheet is None else sheet
+    for turn in TURNS[kind]:
+        for a in GRID_LABELS:
+            for b in (a,) if kind == "plate" else GRID_LABELS:
+                if a == b and kind != "plate":
+                    continue
+                t = dict(object=kind, pick=a, goal=b, turn=turn, size=size)
+                try:
+                    player.plan(place(t, sheet), spec, kinematics(jaw))
+                    good.append(t)
+                except player.Refusal as e:
+                    bad[f"{a}-{b}/{turn}"] = str(e)
+    return good, bad
+
+
+@lru_cache(maxsize=1)
+def plays_hash():
+    """Of the files that decide what the arm does, as they stood when first asked. A prediction holds for these only."""
+    h = hashlib.sha256()
+    for name in PLAYS:
+        h.update(name.encode() + b"\0" + (HERE.parent / name).read_bytes())
+    return h.hexdigest()
+
+
+def commit():
+    """HEAD, or the commit whose exported copy a queue job runs in (its folder is named after it)."""
+    root = HERE.parent
+    if len(root.name) == 40:
+        return root.name
+    out = subprocess.run(["git", "-C", str(HERE.parent), "rev-parse", "HEAD"], capture_output=True, text=True)
+    return out.stdout.strip() or "unknown"
+
+
+class ArmStream(record.Stream):
+    """robot-run/1 with servo ticks. A command is written when its fate is known: raw is null if it was never sent."""
+
+    def __init__(self, path, header, arm):
+        super().__init__(path, header)
+        self.arm, self.waiting = arm, None
+
+    def command(self, c, raw=None):
+        self.waiting = (c, self.arm.writes)
+
+    def flush(self):
+        if self.waiting:
+            c, n = self.waiting
+            super().command(c, self.arm.sent if self.arm.writes > n else None)
+            self.waiting = None
+
+    def reading(self, r, raw=None):
+        self.flush()
+        super().reading(r, self.arm.raw)
+
+    def event(self, t, name, **detail):
+        self.flush()
+        super().event(t, name, **detail)
+
+    def end(self, t, **outcome):
+        self.flush()
+        super().end(t, **outcome)
+
+
+def header(arm, controller, **more):
+    return dict(source=arm.spec.source, robot=robot.record_spec(arm), controller=controller, commit=commit(),
+                calibrated=arm.spec.notes["calibrated"], **more)
+
+
+def judge(kind, truth, goal):
+    """The three questions, answered from the simulator's poses. -> (worked, numbers)"""
+    a, z = truth[0], truth[-1]
+    start, end = np.array(a["p"]), np.array(z["p"])
+    lift = max(r["p"][2] for r in truth) - a["p"][2]
+    off = float(np.hypot(*(end[:2] - np.array(goal[:2]))))
+    key = "x" if kind == "plate" else "up"                      # a plate stands on its edge: compare both its axes
+    lean = min(float(np.dot(a["up"], z["up"])), float(np.dot(a[key], z[key])))
+    free = z["fixed"] + z["moving"] == 0.
+    worked = lift >= UP and off <= NEAR and lean >= LEAN and abs(end[2] - start[2]) < .01 and free
+    return bool(worked), dict(lift_mm=round(1000 * lift, 1), off_mm=round(1000 * off, 1), lean_deg=round(float(np.degrees(np.arccos(np.clip(lean, -1, 1)))), 1),
+                              hand_off=bool(free), table_N=max(r["table"] for r in truth))
+
+
+def scene(test, condition, seed, sheet, arm=None):
+    """The true world of one try. Only the servo bus and the scorer get it."""
+    at = place(test, sheet)
+    return dict(object=at["object"], size=at["size"], pick=at["pick"], errors=simbus.errors(condition, seed, arm), seed=seed), at
+
+
+def bus_spec(config, scene, q0):
+    return dict(jaw=config.jaw, scene=scene, profile=config.profile, start=[*map(float, q0), kinematics(config.jaw).jaw.to_joint(.040)])
+
+
+def direct(config, scene, q0, limits=robot.Limits()):
+    """A mock arm in this process on made-up time: about 30 times faster than real time, and repeatable."""
+    clock = link.Clock()
+    bus = simbus.bus_from(bus_spec(config, scene, q0), clock=clock)
+    cost = dict(read_state=.018, write_targets=.003)            # s per request; bimanual-fold logs: 11 to 45 ms per read
+    wire = link.Link("", "", transport=link.Direct(bus, clock, lambda op: cost.get(op, .002)), clock=clock)
+    return robot.ArmRobot(config, wire, kinematics(config.jaw), limits, clock=clock, sleep=clock.sleep, tell=lambda s: None), bus
+
+
+def mock(config, scene, q0, folder, limits=robot.Limits(), tell=lambda s: None):
+    """A mock arm behind the real bridge code in its own process. -> (robot, MockBridge)"""
+    b = MockBridge(folder, bus_spec(config, scene, q0))
+    try:
+        return robot.ArmRobot(config, link.Link(b.url, b.token), kinematics(config.jaw), limits, tell=tell), b
+    except Exception:
+        b.stop()
+        raise
+
+
+def cause_of(why, outcome, phase, worked):
+    if worked:
+        return "none"
+    if outcome == "missed":
+        return "gripping"
+    if outcome == "dropped":
+        return "carrying"
+    return dict(approach="reaching", reach="reaching", close="gripping", lift="carrying", carry="carrying", lower="carrying").get(
+        phase, "releasing") if why != "done" else "releasing"
+
+
+def run(test, config, condition, seed, sheet=None, arm=None, name="arm-first", index=0, stream=None, folder=None, wrap=None):
+    """One try on a mock arm -> run/1 record. folder: use the real bridge process and wall-clock time.
+    wrap(controller, robot, bridge) -> controller with after(robot, bridge), for fault injection."""
+    sheet = nominal_sheet() if sheet is None else np.asarray(sheet)
+    believed = place(test, sheet)
+    true, _ = scene(test, condition, seed, sheet, arm)
+    kin, t0 = kinematics(config.jaw), time.time()
+    rec = dict(format=record.RUN, source="mock", request=dict(set=name, index=index, task=test["object"], cell="sheet", familiar=True, test=test, seed=seed, arm=arm),
+               controller="arm.player", options={}, body=f"am-arm200-{config.side}", hand=config.jaw, stepper="python",
+               condition=dict(dict(name="none", pos_mm=0., low_mm=0., zero_mrad=0., play_mrad=0., mu_scale=1.), **condition),
+               executed=True, delivered=False, strict=False, cause="refusing", refusal=None, events=[], event_s={}, metrics={},
+               hashes=dict(code=plays_hash()), plan_s=0., sim_s=0., duration_s=0.)
+    try:
+        c = player.make(believed, robot.spec_for(config), {robot.TAG: kin})
+    except player.Refusal as e:
+        return record.check(record.clean(dict(rec, executed=False, refusal=e.why, plan_s=time.time() - t0)))
+    rec["plan_s"], t1 = time.time() - t0, time.time()
+    q0, b = c.segs[0].path[0], None
+    a, bus = direct(config, true, q0) if folder is None else mock(config, true, q0, folder)
+    b = None if folder is None else bus
+    log = stream and ArmStream(stream, header(a, "arm.player", test=test, sheet=sheet), a)
+    try:
+        outer = wrap(c, a, b) if wrap else c
+        why = play.run(a, outer, log)
+        if wrap:
+            outer.after(a, b)
+        if folder is None:
+            bus.clock.sleep(.5)
+            bus.advance()                                       # let the object come to rest
+            truth = list(bus.rows)
+        else:
+            truth = rows(b.truth)
+    finally:
+        a.close()
+        if b:
+            b.stop()
+    phase = c.segs[min(c.k, len(c.segs) - 1)].phase
+    worked, numbers = judge(test["object"], truth, believed["goal"])
+    worked = worked and why == "done" and c.outcome == "finished"
+    events = [] if why == "done" else [why]
+    if why == "done" and c.outcome != "finished":
+        events = [c.outcome.split(":")[0]]
+    rec.update(delivered=worked, strict=worked and not events, cause=cause_of(why, c.outcome, phase, worked), events=events, sim_s=time.time() - t1, duration_s=a.reading.t,
+               metrics=dict(numbers, stop=why, detail=a.why[1], torque_cut=a.why[2], outcome=c.outcome, phase=phase))
+    if log:
+        log.end(a.reading.t, outcome=c.outcome, stop=why)
+    return record.check(record.clean(rec))
