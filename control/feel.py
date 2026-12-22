@@ -1,0 +1,146 @@
+"""Feel for the supporting surface with the fingertips before the grasp, and set the hand height from it.
+
+The hand stops a few millimetres above the planned grasp, sinks slowly, stops on a rise in force, backs off to a
+chosen tip clearance and keeps that height correction to the end of the run. The force comes from
+
+  source "axial"  the load cell of the hand along its approach axis (Reading.wrist_N)
+  source "load"   the joints that report load: their change is divided by what one newton at the tip would cause,
+                  found from the forward kinematics. The AM-ARM200 has only this.
+
+The zero is taken while the hand already sinks, so friction has the same sign in the zero and in the touch.
+"""
+from dataclasses import dataclass
+
+import numpy as np
+
+from .core import Part
+
+TIP = (.029, .032)              # fingertip beyond the TCP and half its width, m (robot.short_end)
+FACE = .0336                    # TCP to the front of the jaw carrier, m
+AWAY = .02                      # m/s, retreat from a touch
+
+
+@dataclass(frozen=True)
+class Settings:
+    source: str = "axial"
+    gap: float = .0006          # m, tip clearance kept after the touch; negative presses sprung tips down
+    hover: float = .0085        # m above the planned grasp where the search starts
+    depth: float = .0085        # m below the planned grasp where it gives up
+    speed: float = .004         # m/s
+    least: float = 1.5          # N, smallest rise that counts as a touch
+    sigmas: float = 6.          # and in units of the noise seen while taring
+    count: int = 2              # fresh readings in a row
+    tare: tuple = (.10, .32)    # s after the start of the descent
+    give: float = 0.            # N/mm of a hand with sprung tips, 0 for a rigid one
+    near: float = .015          # m, tips planned higher than this do not need the surface
+
+
+class Force:
+    """Vertical force on the tips of one hand, up positive, N."""
+
+    def __init__(self, source, spec, kin, tag):
+        self.source, self.joints, self.kin, self.tag = source, spec.arms[tag], kin[tag], tag
+        self.weights = None
+        if source == "axial" and not spec.wrist_force:
+            raise ValueError(f"{spec.name} has no wrist cell: use source='load'")
+
+    def aim(self, q):
+        """Per joint: change of the load fraction for one newton up at the tips, at posture q."""
+        w = np.zeros(len(self.joints))
+        for i, j in enumerate(self.joints):
+            if j.reports_load:
+                h = 1e-4
+                a, b = np.array(q, dtype=float), np.array(q, dtype=float)
+                a[i] -= h
+                b[i] += h
+                w[i] = -(self.kin.fk(b)[0][2] - self.kin.fk(a)[0][2]) / (2 * h) / j.effort
+        self.weights = w
+        return float(np.sqrt(w @ w))
+
+    def __call__(self, reading):
+        if self.source == "axial":
+            down = -self.kin.fk(reading.q[self.tag])[1][2, 0]
+            return reading.wrist_N[self.tag] / max(down, .3)
+        w, load = self.weights, np.nan_to_num(reading.load[self.tag])
+        return float(w @ load / (w @ w))
+
+
+def lowest(R):
+    """How far the lowest fingertip point is below the TCP for a hand with axes R."""
+    return -(TIP[0] * R[2, 0] - TIP[1] * abs(R[2, 2]))
+
+
+class Feel(Part):
+    def __init__(self, ctl, settings=Settings()):
+        super().__init__(ctl)
+        self.s = settings
+        self.tag = ctl.arms[0]
+        prog, d = ctl.prog, ctl.prog.c["room"]
+        p, R = ctl.kin[self.tag].fk(prog.at(next(s.t0 for s in prog.segments if s.name == "Grip"))[1]["ab".index(self.tag)])
+        self.clear = float(p[2] - lowest(R) - d["z"])       # planned tip clearance over the believed surface
+        self.on = (len(ctl.arms) == 1 and R[2, 0] < -.85 and self.clear < settings.near
+                   and d["dims"][2] < lowest(R) + FACE - .005)
+        ctl.log["feel"] = dict(on=self.on, clear_mm=1e3 * self.clear)
+
+    def during(self, name, u):
+        if self.on and name == "Enter":
+            self.ctl.trim[self.tag][2] = self.s.hover * u ** 3 * (10 - 15 * u + 6 * u * u)
+
+    def before(self, name):
+        if self.on and name == "Grip":
+            found = yield from touch(self.ctl, self.tag, self.s, self.s.hover, self.ctl.log["feel"])
+            z = 0. if found is None else found + max(self.s.gap, self.clear if self.clear > .002 else self.s.gap)
+            yield from settle(self.ctl, self.tag, z, self.ctl.log["feel"])
+
+
+def touch(ctl, tag, s, z, log):
+    """Sink from trim z until the tips meet something. Returns the trim at which they touch, or None."""
+    force = Force(s.source, ctl.spec, ctl.kin, tag)
+    if s.source == "load":
+        log["N_per_load"] = 1. / max(force.aim(ctl.plain.q[tag]), 1e-9)
+    planned = ctl.height(tag, ctl.plain.q[tag])
+    dt, tare, hits, t = ctl.step_s, [], 0, 0.
+    zero = limit = None
+    top = 0.
+    while z > -s.depth:
+        t += dt
+        z -= s.speed * min(1., t / .08) * dt
+        ctl.trim[tag][2] = z
+        yield ctl.wait("Feel")
+        if not ctl.reading.fresh:
+            continue
+        f = force(ctl.reading)
+        if t < s.tare[0]:
+            continue
+        if t < s.tare[1]:
+            tare.append(f)
+            continue
+        if zero is None:
+            zero = float(np.mean(tare))
+            limit = max(s.least, s.sigmas * float(np.std(tare)))
+        top = max(top, f - zero)
+        hits = hits + 1 if f - zero > limit else 0
+        if hits >= s.count:
+            at = ctl.height(tag, ctl.reading.q[tag]) - planned
+            if s.give:
+                at += (f - zero) / s.give * 1e-3
+            log.update(touch_mm=1e3 * at, felt_N=top, limit_N=limit, feel_s=t)
+            return at
+    log.update(touch_mm=None, felt_N=top, limit_N=limit, feel_s=t)
+    return None
+
+
+def settle(ctl, tag, z, log, seconds=.30):
+    """Move to trim z without delay and take out the standing difference between command and encoder."""
+    n, step = round(seconds / ctl.step_s), AWAY * ctl.step_s
+    planned, rest = ctl.height(tag, ctl.plain.q[tag]), []
+    while n:
+        left = z - ctl.trim[tag][2]
+        ctl.trim[tag][2] += float(np.clip(left, -step, step))
+        n -= abs(left) <= step
+        yield ctl.wait("Feel")
+        if n < 12 and ctl.reading.fresh:
+            rest.append(ctl.height(tag, ctl.reading.q[tag]) - planned)
+    error = float(np.clip(z - np.mean(rest), -.0006, .0006)) if rest else 0.
+    ctl.trim[tag][2] = z + error
+    log.update(trim_mm=1e3 * ctl.trim[tag][2], standing_mm=-1e3 * error)
