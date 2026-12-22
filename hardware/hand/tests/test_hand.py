@@ -101,13 +101,14 @@ class Hand(unittest.TestCase):
     def test_robot_edit(self):
         """The hand fits the G7 robot, keeps the names the planner reads, and leaves the default model alone."""
         from fable import g7, hardware, world
-        from robot import home_domain as domain
+        from robot import home_domain as domain, pad_shape
         case = dict(next(c for c in g7.requests({"cup"}, {"same"}, [0])), mode="M")
         c = world.settings(case, domain.conditions(case))
         plan = world.stub_plan()
-        before = hardware.build(c, plan)[3]
-        with mock.patch.dict(hardware.VARIANTS):
-            mjcf.register()
+        _, machine, _, before, _ = hardware.build(c, plan)
+        self.assertEqual(mjcf.aliases(machine), pad_shape.aliases(machine))
+        known = set(hardware.VARIANTS)
+        with mjcf.installed():
             self.assertEqual(hardware.build(c, plan)[3], before)
             for name, width in (("hand_pair", 64.), ("hand_broad", 104.), ("hand_pair_rigid", 64.)):
                 m = hardware.build(dict(c, variant=name), plan)[1]
@@ -120,6 +121,8 @@ class Hand(unittest.TestCase):
                     names = [tag + s for s in ("wrist", "lfinger", "rfinger")] + [n for n in (tag + "sled", tag + "ltip", tag + "rtip")
                              if mj.mj_name2id(m, mj.mjtObj.mjOBJ_BODY, n) >= 0]
                     self.assertAlmostEqual(1e3 * sum(float(m.body(n).mass[0]) for n in names) - want, 310., delta=1.)
+                self.assertEqual({m.geom(k).name[2:] for k in mjcf.aliases(m)}, {"strip", "nose"})
+        self.assertEqual(set(hardware.VARIANTS), known)
 
     def test_friction_rule(self):
         """Factor 1 writes nothing. Another factor changes the toe contacts only."""

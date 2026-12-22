@@ -1,7 +1,7 @@
 """The MuJoCo hand, from params.py for shape and manifest.json for mass. Runs in the simulator's Python.
 
   edit(doc, "slim", "a")   put a hand on an arm of the G7 robot (an edit for fable.hardware.VARIANTS)
-  register()               add the variants below to fable.hardware for this process
+  with installed(): ...    the variants below by name, for fable.g7, rig and score
   bench(tag, ...)          one free-standing hand on three driven slides, for grip.py
 
 Geom names stay: pad, strip, nose, stem on each finger, carrier (guide on the arm with the floating jaw centre)
@@ -20,6 +20,7 @@ or worse than the printed finger is a factor on the article's own friction, appl
 With factor 1, the default, nothing is written and models are unchanged. Otherwise pairs() writes one explicit
 contact pair per toe geom and article geom. No factor has been measured. Fingers against supports are not touched.
 """
+import contextlib
 import functools
 import json
 from math import sqrt
@@ -137,9 +138,33 @@ def variants():
             "hand_pair_palm132": (flat_forearm, put("slim", "a", palm=132.), put("broad", "b"))}
 
 
-def register():
+def aliases(model):
+    """robot.pad_shape.aliases for a toe on a body of its own: strip and nose still count as the finger's one pad."""
+    out = {}
+    for i in range(model.ngeom):
+        name = model.geom(i).name
+        if name[:2] in ("al", "ar", "bl", "br") and name[2:] in ("nose", "strip"):
+            pad, body = model.geom(name[:2] + "pad").id, int(model.geom_bodyid[i])
+            if model.geom_bodyid[pad] not in (body, model.body_parentid[body]):
+                raise ValueError("A tip collision must belong to its finger")
+            out[i] = pad
+    return out
+
+
+@contextlib.contextmanager
+def installed():
+    """Variants by name in fable.hardware, and a scorer that accepts the sprung toe. Everything is put back at the end."""
     from fable import hardware
-    hardware.VARIANTS.update(variants())
+    from robot import pad_shape
+    kept, old = dict(hardware.VARIANTS), pad_shape.aliases
+    try:
+        hardware.VARIANTS.update(variants())
+        pad_shape.aliases = aliases
+        yield
+    finally:
+        pad_shape.aliases = old
+        hardware.VARIANTS.clear()
+        hardware.VARIANTS.update(kept)
 
 
 def capabilities(hand):
