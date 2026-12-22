@@ -13,9 +13,10 @@ bounded room qualification passed independent checks. Both allowances
 are used. Hold the room queue at 220/300. Keep 1:7 and one workload at
 a time. Recheck the live worker, boot, cap, counters and current evidence
 before any launch. No automatic retries, hardware operation or purchases.
-The changed-mug pair is complete with one strict success. Prioritize
-the integrated heel and utensil tests alongside the remaining registered
-textile motions. Earlier launch and publication directions are historical.
+The changed-mug pair is complete with one strict success. The heel
+comparisons are complete. Check the registered utensil trials and
+the remaining Short opening motion. Earlier launch and publication
+directions are historical.
 
 **Travel pause · 19 December 2026.** All simulation work is stopped by
 owner request. No automatic restart. After the owner explicitly resumes,
@@ -41,14 +42,19 @@ and physical validation within the existing 20% of development effort.
    saved blocks and passed the independent audit. The new [combined
    Long grip](cxcloth/results20.md) has no full-motion clearance.
    Preserve all original failures and the 12 mm slip requirement.
-   The next registered full motions are [openlong and openshort](cxcloth/results18.md).
+   The [Long opening](cxcloth/results18.md) completed all 449 frames
+   but lost the grip and missed sustained qualification. Preserve the
+   minute 48 thermal and minute 49 worker coverage failures. Do not
+   retry. Only Short remains in this series. Use the registered fixed
+   1:7 entry, its original grip and the verified same-boot prerequisites.
 2. **Integrated manipulation.** The [G8, G9 and wrist comparisons](cx/INTEGRATED_RESULTS.md)
    finished. Integrated G8 scored 8/8 and G9 13/13 on selected cases.
    Keep both native controls and the original broad R2. The changed
    mug pair delivered one of two strictly. Preserve the 12.304 mm
    changed-room failure against 8 mm. The [descent forecasts](cx/INTEGRATED_RESULTS.md#can-a-gpu-forecast-select-a-descent-command--cxrigid11)
    gave no usable direction and missed 18 disputed pairs in the
-   familiar room. Retain both CPU controls. The three [heel transfers](cx/HEEL.md)
+   familiar room. All 18 misses were angular velocity responses with
+   no fixed support. Retain both CPU controls. The three [heel transfers](cx/HEEL.md)
    passed on A. The [additional bar case](cx/results/cxheel02.json)
    passed using a different grasp. Edge uncertainty remains on every
    opposed sample. Keep [spoon actions](cx/UTENSIL.md) on the original

@@ -1,0 +1,2704 @@
+{
+  "dynamics_steps": 0,
+  "rows": {
+    "both": {
+      "disputes": [
+        {
+          "device": {
+            "article_z_mm": 0.0,
+            "current": "",
+            "fixed_peak": 4,
+            "moving_range": [
+              0,
+              0
+            ],
+            "mug_axial_mm": -0.007986838274774755,
+            "over": [
+              "pad_mm"
+            ],
+            "pad_z_mm": -0.007987022399902344,
+            "previous": "",
+            "ratio": {
+              "angle_deg": 0.0,
+              "angular_rad_s": 2.3490894260790258e-07,
+              "linear_m_s": 1.484297106120973e-08,
+              "pad_mm": 1.0111146226868257,
+              "plate_mm": 0.0
+            },
+            "relative_z_mm": -0.007987022399902344
+          },
+          "endpoint": false,
+          "frame": 59,
+          "host": {
+            "article_z_mm": 0.0,
+            "current": "",
+            "fixed_peak": 4,
+            "moving_range": [
+              0,
+              0
+            ],
+            "mug_axial_mm": -0.008497032693270512,
+            "over": [
+              "pad_mm"
+            ],
+            "pad_z_mm": -0.008497109815874815,
+            "previous": "",
+            "ratio": {
+              "angle_deg": 0.0,
+              "angular_rad_s": 0.0,
+              "linear_m_s": 0.0,
+              "pad_mm": 1.0104614781710544,
+              "plate_mm": 0.0
+            },
+            "relative_z_mm": -0.008497109815874815
+          },
+          "initial": "",
+          "missed": false,
+          "native": {
+            "article_z_mm": 0.0,
+            "current": "",
+            "fixed_peak": 5,
+            "moving_range": [
+              0,
+              0
+            ],
+            "mug_axial_mm": -0.008644622546285063,
+            "over": [],
+            "pad_z_mm": -0.00864558169821894,
+            "previous": "",
+            "ratio": {
+              "angle_deg": 0.0,
+              "angular_rad_s": 0.0,
+              "linear_m_s": 0.0,
+              "pad_mm": 0.9816976361145615,
+              "plate_mm": 0.0
+            },
+            "relative_z_mm": -0.00864558169821894
+          },
+          "phase": "Reach"
+        },
+        {
+          "device": {
+            "article_z_mm": 0.0,
+            "current": "",
+            "fixed_peak": 4,
+            "moving_range": [
+              0,
+              0
+            ],
+            "mug_axial_mm": -0.010728777087877006,
+            "over": [
+              "pad_mm"
+            ],
+            "pad_z_mm": -0.010728836059570312,
+            "previous": "",
+            "ratio": {
+              "angle_deg": 0.0,
+              "angular_rad_s": 5.604174410628176e-07,
+              "linear_m_s": 2.706675349154695e-08,
+              "pad_mm": 1.0303785207375291,
+              "plate_mm": 0.0
+            },
+            "relative_z_mm": -0.010728836059570312
+          },
+          "endpoint": false,
+          "frame": 61,
+          "host": {
+            "article_z_mm": 0.0,
+            "current": "",
+            "fixed_peak": 4,
+            "moving_range": [
+              0,
+              0
+            ],
+            "mug_axial_mm": -0.010626718846680205,
+            "over": [
+              "pad_mm"
+            ],
+            "pad_z_mm": -0.010626705929328573,
+            "previous": "",
+            "ratio": {
+              "angle_deg": 0.0,
+              "angular_rad_s": 0.0,
+              "linear_m_s": 0.0,
+              "pad_mm": 1.0302130462981547,
+              "plate_mm": 0.0
+            },
+            "relative_z_mm": -0.010626705929328573
+          },
+          "initial": "",
+          "missed": false,
+          "native": {
+            "article_z_mm": 0.0,
+            "current": "",
+            "fixed_peak": 5,
+            "moving_range": [
+              0,
+              0
+            ],
+            "mug_axial_mm": -0.010856052766570201,
+            "over": [],
+            "pad_z_mm": -0.010856882946552737,
+            "previous": "",
+            "ratio": {
+              "angle_deg": 0.0,
+              "angular_rad_s": 0.0,
+              "linear_m_s": 0.0,
+              "pad_mm": 0.9985402513847033,
+              "plate_mm": 0.0
+            },
+            "relative_z_mm": -0.010856882946552737
+          },
+          "phase": "Reach"
+        },
+        {
+          "device": {
+            "article_z_mm": 0.0,
+            "current": "",
+            "fixed_peak": 4,
+            "moving_range": [
+              0,
+              0
+            ],
+            "mug_axial_mm": -0.008463315009834105,
+            "over": [
+              "pad_mm"
+            ],
+            "pad_z_mm": -0.008463859558105469,
+            "previous": "",
+            "ratio": {
+              "angle_deg": 0.0,
+              "angular_rad_s": 1.1948187836665455e-05,
+              "linear_m_s": 1.9863599018268666e-07,
+              "pad_mm": 1.004636257630503,
+              "plate_mm": 0.0
+            },
+            "relative_z_mm": -0.008463859558105469
+          },
+          "endpoint": false,
+          "frame": 88,
+          "host": {
+            "article_z_mm": 0.0,
+            "current": "",
+            "fixed_peak": 4,
+            "moving_range": [
+              0,
+              0
+            ],
+            "mug_axial_mm": -0.008837776224254412,
+            "over": [
+              "pad_mm"
+            ],
+            "pad_z_mm": -0.008837938317518557,
+            "previous": "",
+            "ratio": {
+              "angle_deg": 0.0,
+              "angular_rad_s": 0.0,
+              "linear_m_s": 0.0,
+              "pad_mm": 1.0047193390026155,
+              "plate_mm": 0.0
+            },
+            "relative_z_mm": -0.008837938317518557
+          },
+          "initial": "",
+          "missed": false,
+          "native": {
+            "article_z_mm": 0.0,
+            "current": "",
+            "fixed_peak": 5,
+            "moving_range": [
+              0,
+              0
+            ],
+            "mug_axial_mm": -0.009213239146760088,
+            "over": [],
+            "pad_z_mm": -0.009214194993556468,
+            "previous": "",
+            "ratio": {
+              "angle_deg": 0.0,
+              "angular_rad_s": 0.0,
+              "linear_m_s": 0.0,
+              "pad_mm": 0.9633624774950327,
+              "plate_mm": 0.0
+            },
+            "relative_z_mm": -0.009214194993556468
+          },
+          "phase": "Reach"
+        },
+        {
+          "device": {
+            "article_z_mm": -0.0005364418029785156,
+            "current": "l",
+            "fixed_peak": 4,
+            "moving_range": [
+              0,
+              2
+            ],
+            "mug_axial_mm": 0.0005250984289517646,
+            "over": [],
+            "pad_z_mm": 0.0,
+            "previous": "l",
+            "ratio": {
+              "angle_deg": 0.0018625513846635502,
+              "angular_rad_s": 0.01694038928879045,
+              "linear_m_s": 0.012945503693222192,
+              "pad_mm": 0.014019672597617201,
+              "plate_mm": 0.00390717425741491
+            },
+            "relative_z_mm": 0.0005364418029785156
+          },
+          "endpoint": true,
+          "frame": 171,
+          "host": {
+            "article_z_mm": -0.003387883108829648,
+            "current": "l",
+            "fixed_peak": 3,
+            "moving_range": [
+              0,
+              2
+            ],
+            "mug_axial_mm": 0.0034905147530395197,
+            "over": [],
+            "pad_z_mm": 9.708923898177346e-05,
+            "previous": "l",
+            "ratio": {
+              "angle_deg": 0.007182865425346483,
+              "angular_rad_s": 0.2150587584612804,
+              "linear_m_s": 0.031711239152552834,
+              "pad_mm": 0.028423299662038822,
+              "plate_mm": 0.01435880881869207
+            },
+            "relative_z_mm": 0.0034849723478114214
+          },
+          "initial": "l",
+          "missed": false,
+          "native": {
+            "article_z_mm": -0.0003081611236188664,
+            "current": "l",
+            "fixed_peak": 5,
+            "moving_range": [
+              2,
+              2
+            ],
+            "mug_axial_mm": 0.0003936900138654664,
+            "over": [],
+            "pad_z_mm": 8.929383332745289e-05,
+            "previous": "l",
+            "ratio": {
+              "angle_deg": 0.0016445019103586366,
+              "angular_rad_s": 0.02553624622780556,
+              "linear_m_s": 0.008431201817278161,
+              "pad_mm": 0.022341948829876154,
+              "plate_mm": 0.004190806621722673
+            },
+            "relative_z_mm": 0.00039745495694631927
+          },
+          "phase": "Grip"
+        },
+        {
+          "device": {
+            "article_z_mm": -0.004589557647705078,
+            "current": "l",
+            "fixed_peak": 4,
+            "moving_range": [
+              0,
+              2
+            ],
+            "mug_axial_mm": 0.004768021238142239,
+            "over": [],
+            "pad_z_mm": 0.00011920928955078125,
+            "previous": "l",
+            "ratio": {
+              "angle_deg": 0.02333227511217096,
+              "angular_rad_s": 0.151862687228324,
+              "linear_m_s": 0.05294249906071256,
+              "pad_mm": 0.0179465418390011,
+              "plate_mm": 0.023629990609041637
+            },
+            "relative_z_mm": 0.004708766937255859
+          },
+          "endpoint": true,
+          "frame": 172,
+          "host": {
+            "article_z_mm": 0.0001783702685553834,
+            "current": "l",
+            "fixed_peak": 1,
+            "moving_range": [
+              0,
+              2
+            ],
+            "mug_axial_mm": -0.00019842318095442124,
+            "over": [],
+            "pad_z_mm": -2.0888387963768906e-05,
+            "previous": "",
+            "ratio": {
+              "angle_deg": 0.0018883589409897843,
+              "angular_rad_s": 0.026445283008072775,
+              "linear_m_s": 0.0017097622377586442,
+              "pad_mm": 0.010051102210342975,
+              "plate_mm": 0.001041224708709969
+            },
+            "relative_z_mm": -0.0001992586565191523
+          },
+          "initial": "l",
+          "missed": false,
+          "native": {
+            "article_z_mm": 0.00010003262351787612,
+            "current": "l",
+            "fixed_peak": 5,
+            "moving_range": [
+              2,
+              2
+            ],
+            "mug_axial_mm": -0.0001179940131308399,
+            "over": [],
+            "pad_z_mm": -2.0031212910609497e-05,
+            "previous": "l",
+            "ratio": {
+              "angle_deg": 0.0026729262681939197,
+              "angular_rad_s": 0.0379782958479396,
+              "linear_m_s": 0.0037120250152175038,
+              "pad_mm": 0.009506518550912646,
+              "plate_mm": 0.0022569369876506485
+            },
+            "relative_z_mm": -0.00012006383642848562
+          },
+          "phase": "Grip"
+        },
+        {
+          "device": {
+            "article_z_mm": 0.005245208740234375,
+            "current": "lr",
+            "fixed_peak": 0,
+            "moving_range": [
+              4,
+              4
+            ],
+            "mug_axial_mm": -0.004637713668905974,
+            "over": [],
+            "pad_z_mm": 0.00035762786865234375,
+            "previous": "lr",
+            "ratio": {
+              "angle_deg": 0.08898139179961646,
+              "angular_rad_s": 0.9891616608406745,
+              "linear_m_s": 0.20618001601746377,
+              "pad_mm": 0.24463954421764517,
+              "plate_mm": 0.11477907466044047
+            },
+            "relative_z_mm": -0.004887580871582031
+          },
+          "endpoint": false,
+          "frame": 259,
+          "host": {
+            "article_z_mm": 0.0058904431792239365,
+            "current": "lr",
+            "fixed_peak": 0,
+            "moving_range": [
+              4,
+              4
+            ],
+            "mug_axial_mm": -0.0054001837988124635,
+            "over": [],
+            "pad_z_mm": 0.0002404965310787155,
+            "previous": "lr",
+            "ratio": {
+              "angle_deg": 0.08900298468328174,
+              "angular_rad_s": 0.9894582774076389,
+              "linear_m_s": 0.2061430446174019,
+              "pad_mm": 0.24417989585680547,
+              "plate_mm": 0.11580371749900781
+            },
+            "relative_z_mm": -0.005649946648145221
+          },
+          "initial": "lr",
+          "missed": false,
+          "native": {
+            "article_z_mm": 0.007413149510471229,
+            "current": "lr",
+            "fixed_peak": 0,
+            "moving_range": [
+              4,
+              4
+            ],
+            "mug_axial_mm": -0.006918494945061582,
+            "over": [
+              "angular_rad_s"
+            ],
+            "pad_z_mm": 0.00022237601726704526,
+            "previous": "lr",
+            "ratio": {
+              "angle_deg": 0.09356580131251586,
+              "angular_rad_s": 1.073733551153463,
+              "linear_m_s": 0.18877531559123828,
+              "pad_mm": 0.2443474706351648,
+              "plate_mm": 0.10892980188594273
+            },
+            "relative_z_mm": -0.007190773493204183
+          },
+          "phase": "Transfer"
+        },
+        {
+          "device": {
+            "article_z_mm": 0.003814697265625,
+            "current": "lr",
+            "fixed_peak": 0,
+            "moving_range": [
+              4,
+              4
+            ],
+            "mug_axial_mm": -0.003242331342867999,
+            "over": [],
+            "pad_z_mm": 0.00038743019104003906,
+            "previous": "lr",
+            "ratio": {
+              "angle_deg": 0.08049759756445922,
+              "angular_rad_s": 0.9886533750504164,
+              "linear_m_s": 0.18612206961006353,
+              "pad_mm": 0.22174642274911696,
+              "plate_mm": 0.1051487213928848
+            },
+            "relative_z_mm": -0.003427267074584961
+          },
+          "endpoint": false,
+          "frame": 264,
+          "host": {
+            "article_z_mm": 0.004497055015484364,
+            "current": "lr",
+            "fixed_peak": 0,
+            "moving_range": [
+              4,
+              4
+            ],
+            "mug_axial_mm": -0.004044618603792571,
+            "over": [],
+            "pad_z_mm": 0.0002675582427835721,
+            "previous": "lr",
+            "ratio": {
+              "angle_deg": 0.08051112547220966,
+              "angular_rad_s": 0.9887616809765055,
+              "linear_m_s": 0.18609307222390536,
+              "pad_mm": 0.22106868188132983,
+              "plate_mm": 0.10586905766283618
+            },
+            "relative_z_mm": -0.0042294967727007915
+          },
+          "initial": "lr",
+          "missed": false,
+          "native": {
+            "article_z_mm": 0.006047391727381779,
+            "current": "lr",
+            "fixed_peak": 0,
+            "moving_range": [
+              4,
+              4
+            ],
+            "mug_axial_mm": -0.005589252687215662,
+            "over": [
+              "angular_rad_s"
+            ],
+            "pad_z_mm": 0.0002491825715211782,
+            "previous": "lr",
+            "ratio": {
+              "angle_deg": 0.08344032589843604,
+              "angular_rad_s": 1.0252372175998101,
+              "linear_m_s": 0.16816692862071306,
+              "pad_mm": 0.22141111263248608,
+              "plate_mm": 0.09898326581882272
+            },
+            "relative_z_mm": -0.005798209155860601
+          },
+          "phase": "Transfer"
+        },
+        {
+          "device": {
+            "article_z_mm": -0.01990795135498047,
+            "current": "lr",
+            "fixed_peak": 0,
+            "moving_range": [
+              4,
+              4
+            ],
+            "mug_axial_mm": -0.0244495023317981,
+            "over": [],
+            "pad_z_mm": -0.044345855712890625,
+            "previous": "lr",
+            "ratio": {
+              "angle_deg": 0.06594233545116869,
+              "angular_rad_s": 0.9676941867311609,
+              "linear_m_s": 0.15003700898923067,
+              "pad_mm": 0.1805102964807514,
+              "plate_mm": 0.08147600798882963
+            },
+            "relative_z_mm": -0.024437904357910156
+          },
+          "endpoint": false,
+          "frame": 284,
+          "host": {
+            "article_z_mm": -0.019864661183865984,
+            "current": "lr",
+            "fixed_peak": 0,
+            "moving_range": [
+              4,
+              4
+            ],
+            "mug_axial_mm": -0.024724018136815573,
+            "over": [],
+            "pad_z_mm": -0.044576946342800294,
+            "previous": "lr",
+            "ratio": {
+              "angle_deg": 0.06592923838104169,
+              "angular_rad_s": 0.9676495976172557,
+              "linear_m_s": 0.14996016258136552,
+              "pad_mm": 0.18145113231888038,
+              "plate_mm": 0.08111862465451787
+            },
+            "relative_z_mm": -0.02471228515893431
+          },
+          "initial": "lr",
+          "missed": false,
+          "native": {
+            "article_z_mm": -0.017534698679377847,
+            "current": "lr",
+            "fixed_peak": 0,
+            "moving_range": [
+              4,
+              4
+            ],
+            "mug_axial_mm": -0.027081862494654274,
+            "over": [
+              "angular_rad_s"
+            ],
+            "pad_z_mm": -0.04460497858777002,
+            "previous": "lr",
+            "ratio": {
+              "angle_deg": 0.07068141827810272,
+              "angular_rad_s": 1.0589924046771089,
+              "linear_m_s": 0.13024918015301418,
+              "pad_mm": 0.1820322690860812,
+              "plate_mm": 0.07194000624216557
+            },
+            "relative_z_mm": -0.02707027990839217
+          },
+          "phase": "Place"
+        },
+        {
+          "device": {
+            "article_z_mm": -0.0057220458984375,
+            "current": "lr",
+            "fixed_peak": 0,
+            "moving_range": [
+              0,
+              4
+            ],
+            "mug_axial_mm": -0.0754556275643381,
+            "over": [
+              "angular_rad_s"
+            ],
+            "pad_z_mm": -0.08118152618408203,
+            "previous": "lr",
+            "ratio": {
+              "angle_deg": 0.06646596869083252,
+              "angular_rad_s": 1.6890271146784308,
+              "linear_m_s": 0.034830044811675065,
+              "pad_mm": 0.3277302571004099,
+              "plate_mm": 0.023388505837495358
+            },
+            "relative_z_mm": -0.07545948028564453
+          },
+          "endpoint": true,
+          "frame": 295,
+          "host": {
+            "article_z_mm": -0.0034149896754875897,
+            "current": "lr",
+            "fixed_peak": 0,
+            "moving_range": [
+              0,
+              4
+            ],
+            "mug_axial_mm": -0.07756569017496417,
+            "over": [
+              "angular_rad_s"
+            ],
+            "pad_z_mm": -0.08105248371609308,
+            "previous": "lr",
+            "ratio": {
+              "angle_deg": 0.0754948024333747,
+              "angular_rad_s": 1.2980182032909726,
+              "linear_m_s": 0.0406456996281381,
+              "pad_mm": 0.3265394576194698,
+              "plate_mm": 0.017350822981452196
+            },
+            "relative_z_mm": -0.07763749404060549
+          },
+          "initial": "lr",
+          "missed": false,
+          "native": {
+            "article_z_mm": -0.0028835408072414026,
+            "current": "lr",
+            "fixed_peak": 0,
+            "moving_range": [
+              0,
+              4
+            ],
+            "mug_axial_mm": -0.0773529833459321,
+            "over": [
+              "angular_rad_s"
+            ],
+            "pad_z_mm": -0.08027172589558651,
+            "previous": "r",
+            "ratio": {
+              "angle_deg": 0.06527075513724431,
+              "angular_rad_s": 1.1821700437075406,
+              "linear_m_s": 0.05855567569140722,
+              "pad_mm": 0.3234326876516826,
+              "plate_mm": 0.012162693153792658
+            },
+            "relative_z_mm": -0.07738818508834511
+          },
+          "phase": "Place"
+        },
+        {
+          "device": {
+            "article_z_mm": -0.027418136596679688,
+            "current": "lr",
+            "fixed_peak": 4,
+            "moving_range": [
+              4,
+              8
+            ],
+            "mug_axial_mm": -0.02650427597002647,
+            "over": [],
+            "pad_z_mm": -0.053882598876953125,
+            "previous": "lr",
+            "ratio": {
+              "angle_deg": 0.05181914677435425,
+              "angular_rad_s": 0.49995884000691443,
+              "linear_m_s": 0.13480697502470917,
+              "pad_mm": 0.21946909571661982,
+              "plate_mm": 0.11275129436203626
+            },
+            "relative_z_mm": -0.026464462280273438
+          },
+          "endpoint": true,
+          "frame": 298,
+          "host": {
+            "article_z_mm": -0.020071657369280516,
+            "current": "lr",
+            "fixed_peak": 3,
+            "moving_range": [
+              4,
+              8
+            ],
+            "mug_axial_mm": -0.03300021070782577,
+            "over": [
+              "angular_rad_s"
+            ],
+            "pad_z_mm": -0.05294697619206978,
+            "previous": "lr",
+            "ratio": {
+              "angle_deg": 0.14531887168130356,
+              "angular_rad_s": 1.2281054507829814,
+              "linear_m_s": 0.2826120306626812,
+              "pad_mm": 0.21321756199684846,
+              "plate_mm": 0.18690291708750503
+            },
+            "relative_z_mm": -0.03287531882278927
+          },
+          "initial": "lr",
+          "missed": false,
+          "native": {
+            "article_z_mm": -0.01637985429636668,
+            "current": "lr",
+            "fixed_peak": 5,
+            "moving_range": [
+              4,
+              8
+            ],
+            "mug_axial_mm": -0.03652177854560534,
+            "over": [],
+            "pad_z_mm": -0.052809170209444645,
+            "previous": "lr",
+            "ratio": {
+              "angle_deg": 0.09013403351414753,
+              "angular_rad_s": 0.9975726957189563,
+              "linear_m_s": 0.03037092018713014,
+              "pad_mm": 0.2138410672053083,
+              "plate_mm": 0.12311336275442464
+            },
+            "relative_z_mm": -0.036429315913077964
+          },
+          "phase": "Place"
+        }
+      ],
+      "record": "52a83109e75abba5694326f47cd21e185bb97adb4e15f06a87aba627628076c0"
+    },
+    "item": {
+      "disputes": [
+        {
+          "device": {
+            "article_z_mm": -0.0002384185791015625,
+            "current": "r",
+            "fixed_peak": 4,
+            "moving_range": [
+              0,
+              2
+            ],
+            "mug_axial_mm": 0.00020030461016773415,
+            "over": [],
+            "pad_z_mm": -2.9802322387695312e-05,
+            "previous": "r",
+            "ratio": {
+              "angle_deg": 0.0020901718070130046,
+              "angular_rad_s": 0.05056609644140963,
+              "linear_m_s": 0.008230109519396143,
+              "pad_mm": 0.007378527806572161,
+              "plate_mm": 0.0022899356737492733
+            },
+            "relative_z_mm": 0.0002086162567138672
+          },
+          "endpoint": true,
+          "frame": 198,
+          "host": {
+            "article_z_mm": -0.0006336376691118417,
+            "current": "r",
+            "fixed_peak": 2,
+            "moving_range": [
+              0,
+              2
+            ],
+            "mug_axial_mm": 0.0006346528733658374,
+            "over": [],
+            "pad_z_mm": 5.473604219874417e-05,
+            "previous": "r",
+            "ratio": {
+              "angle_deg": 0.004788401045348752,
+              "angular_rad_s": 0.1005357167135837,
+              "linear_m_s": 0.007553091181514615,
+              "pad_mm": 0.011758192459851885,
+              "plate_mm": 0.003092135939125033
+            },
+            "relative_z_mm": 0.0006883737113105859
+          },
+          "initial": "r",
+          "missed": false,
+          "native": {
+            "article_z_mm": -3.74439124151138e-06,
+            "current": "r",
+            "fixed_peak": 5,
+            "moving_range": [
+              0,
+              2
+            ],
+            "mug_axial_mm": 4.0049763597949095e-05,
+            "over": [],
+            "pad_z_mm": 5.0133446727329556e-05,
+            "previous": "r",
+            "ratio": {
+              "angle_deg": 0.0027229249654998375,
+              "angular_rad_s": 0.039657571160399974,
+              "linear_m_s": 0.008532707162449395,
+              "pad_mm": 0.0141119517611843,
+              "plate_mm": 0.0030711059400751273
+            },
+            "relative_z_mm": 5.3877837968840936e-05
+          },
+          "phase": "Grip"
+        },
+        {
+          "device": {
+            "article_z_mm": -0.012814998626708984,
+            "current": "r",
+            "fixed_peak": 4,
+            "moving_range": [
+              0,
+              2
+            ],
+            "mug_axial_mm": 0.012978079593523262,
+            "over": [],
+            "pad_z_mm": -5.9604644775390625e-05,
+            "previous": "r",
+            "ratio": {
+              "angle_deg": 0.025024399135995454,
+              "angular_rad_s": 0.2130529136242586,
+              "linear_m_s": 0.02189997751949178,
+              "pad_mm": 0.03646874036486596,
+              "plate_mm": 0.05638851418216065
+            },
+            "relative_z_mm": 0.012755393981933594
+          },
+          "endpoint": true,
+          "frame": 199,
+          "host": {
+            "article_z_mm": 0.0007411249433042499,
+            "current": "r",
+            "fixed_peak": 1,
+            "moving_range": [
+              0,
+              2
+            ],
+            "mug_axial_mm": -0.0007798689772968714,
+            "over": [],
+            "pad_z_mm": -3.4205506260764906e-05,
+            "previous": "r",
+            "ratio": {
+              "angle_deg": 0.0005321852684544716,
+              "angular_rad_s": 0.19801473077414838,
+              "linear_m_s": 0.04744452667187809,
+              "pad_mm": 0.013562952331226938,
+              "plate_mm": 0.003036162043191491
+            },
+            "relative_z_mm": -0.0007753304495650148
+          },
+          "initial": "r",
+          "missed": false,
+          "native": {
+            "article_z_mm": -0.000165108198668662,
+            "current": "r",
+            "fixed_peak": 5,
+            "moving_range": [
+              2,
+              2
+            ],
+            "mug_axial_mm": 0.0001241961608329234,
+            "over": [],
+            "pad_z_mm": -3.3411520772297365e-05,
+            "previous": "r",
+            "ratio": {
+              "angle_deg": 0.0032878263315399238,
+              "angular_rad_s": 0.053613723113837226,
+              "linear_m_s": 0.005863443280806618,
+              "pad_mm": 0.017001637810746727,
+              "plate_mm": 0.0030044442310602918
+            },
+            "relative_z_mm": 0.00013169667789636463
+          },
+          "phase": "Grip"
+        },
+        {
+          "device": {
+            "article_z_mm": -0.011146068572998047,
+            "current": "r",
+            "fixed_peak": 4,
+            "moving_range": [
+              0,
+              2
+            ],
+            "mug_axial_mm": 0.011107320134485121,
+            "over": [],
+            "pad_z_mm": 0.0,
+            "previous": "r",
+            "ratio": {
+              "angle_deg": 0.008874247968453142,
+              "angular_rad_s": 0.10997741766958072,
+              "linear_m_s": 0.05127087038524659,
+              "pad_mm": 0.017045703965675334,
+              "plate_mm": 0.044970865112242464
+            },
+            "relative_z_mm": 0.011146068572998047
+          },
+          "endpoint": true,
+          "frame": 200,
+          "host": {
+            "article_z_mm": -0.0007101484216232024,
+            "current": "r",
+            "fixed_peak": 1,
+            "moving_range": [
+              0,
+              2
+            ],
+            "mug_axial_mm": 0.0006557439732191028,
+            "over": [],
+            "pad_z_mm": -2.991494307824638e-05,
+            "previous": "r",
+            "ratio": {
+              "angle_deg": 0.0042577779906550935,
+              "angular_rad_s": 0.02128023543370713,
+              "linear_m_s": 0.0018976314268692861,
+              "pad_mm": 0.013095171904498597,
+              "plate_mm": 0.0029227409051506806
+            },
+            "relative_z_mm": 0.000680233478544956
+          },
+          "initial": "r",
+          "missed": false,
+          "native": {
+            "article_z_mm": -0.00012621903300313875,
+            "current": "r",
+            "fixed_peak": 5,
+            "moving_range": [
+              1,
+              2
+            ],
+            "mug_axial_mm": 8.953842073822216e-05,
+            "over": [],
+            "pad_z_mm": -3.4569171858400694e-05,
+            "previous": "r",
+            "ratio": {
+              "angle_deg": 0.0032495410097702297,
+              "angular_rad_s": 0.04394185296486442,
+              "linear_m_s": 0.006379641646271623,
+              "pad_mm": 0.015324886599360741,
+              "plate_mm": 0.003015813783551367
+            },
+            "relative_z_mm": 9.164986114473805e-05
+          },
+          "phase": "Grip"
+        },
+        {
+          "device": {
+            "article_z_mm": -0.010609626770019531,
+            "current": "r",
+            "fixed_peak": 4,
+            "moving_range": [
+              0,
+              2
+            ],
+            "mug_axial_mm": 0.010748126344189757,
+            "over": [],
+            "pad_z_mm": 0.0,
+            "previous": "",
+            "ratio": {
+              "angle_deg": 0.039337460431230854,
+              "angular_rad_s": 0.20700866228087994,
+              "linear_m_s": 0.0766850657046571,
+              "pad_mm": 0.033199425978725064,
+              "plate_mm": 0.047964854260876905
+            },
+            "relative_z_mm": 0.010609626770019531
+          },
+          "endpoint": true,
+          "frame": 201,
+          "host": {
+            "article_z_mm": -0.0006782316170905744,
+            "current": "r",
+            "fixed_peak": 2,
+            "moving_range": [
+              0,
+              2
+            ],
+            "mug_axial_mm": 0.0007549559389161686,
+            "over": [],
+            "pad_z_mm": 8.506406123931498e-05,
+            "previous": "r",
+            "ratio": {
+              "angle_deg": 0.004209912745397029,
+              "angular_rad_s": 0.016416423398432575,
+              "linear_m_s": 0.0013348500448572683,
+              "pad_mm": 0.011022787911988836,
+              "plate_mm": 0.0027334879860126345
+            },
+            "relative_z_mm": 0.0007632956783298894
+          },
+          "initial": "r",
+          "missed": false,
+          "native": {
+            "article_z_mm": -4.18539293223219e-05,
+            "current": "r",
+            "fixed_peak": 5,
+            "moving_range": [
+              1,
+              2
+            ],
+            "mug_axial_mm": 0.0001256542726224552,
+            "over": [],
+            "pad_z_mm": 8.139111806748645e-05,
+            "previous": "r",
+            "ratio": {
+              "angle_deg": 0.0021891795178589244,
+              "angular_rad_s": 0.050707917260893895,
+              "linear_m_s": 0.008491437062796035,
+              "pad_mm": 0.011997849906148625,
+              "plate_mm": 0.003032141118156829
+            },
+            "relative_z_mm": 0.00012324504738980835
+          },
+          "phase": "Grip"
+        },
+        {
+          "device": {
+            "article_z_mm": 0.0020265579223632812,
+            "current": "lr",
+            "fixed_peak": 0,
+            "moving_range": [
+              4,
+              4
+            ],
+            "mug_axial_mm": -0.0018668361539795342,
+            "over": [],
+            "pad_z_mm": 2.9802322387695312e-05,
+            "previous": "lr",
+            "ratio": {
+              "angle_deg": 0.03431847563506024,
+              "angular_rad_s": 0.41207673869709266,
+              "linear_m_s": 0.39188544678709203,
+              "pad_mm": 0.24607010057347217,
+              "plate_mm": 0.21360269817066083
+            },
+            "relative_z_mm": -0.001996755599975586
+          },
+          "endpoint": false,
+          "frame": 276,
+          "host": {
+            "article_z_mm": 0.0077398923580274115,
+            "current": "lr",
+            "fixed_peak": 0,
+            "moving_range": [
+              4,
+              4
+            ],
+            "mug_axial_mm": -0.007512137355952575,
+            "over": [],
+            "pad_z_mm": -1.237989133429096e-05,
+            "previous": "lr",
+            "ratio": {
+              "angle_deg": 0.06235938478415334,
+              "angular_rad_s": 0.8705955725400178,
+              "linear_m_s": 0.32683823064492473,
+              "pad_mm": 0.25538315082351154,
+              "plate_mm": 0.17858293634112316
+            },
+            "relative_z_mm": -0.0077522722493617024
+          },
+          "initial": "lr",
+          "missed": true,
+          "native": {
+            "article_z_mm": 0.01018861471779875,
+            "current": "lr",
+            "fixed_peak": 0,
+            "moving_range": [
+              4,
+              4
+            ],
+            "mug_axial_mm": -0.009940580592967763,
+            "over": [
+              "angular_rad_s"
+            ],
+            "pad_z_mm": -3.460030861823782e-05,
+            "previous": "lr",
+            "ratio": {
+              "angle_deg": 0.07417103041067553,
+              "angular_rad_s": 1.0657295937965476,
+              "linear_m_s": 0.3038047147472985,
+              "pad_mm": 0.26027698549582345,
+              "plate_mm": 0.16743620372112591
+            },
+            "relative_z_mm": -0.010223215026416987
+          },
+          "phase": "Transfer"
+        },
+        {
+          "device": {
+            "article_z_mm": 0.0036954879760742188,
+            "current": "lr",
+            "fixed_peak": 0,
+            "moving_range": [
+              4,
+              4
+            ],
+            "mug_axial_mm": -0.0034696160649687613,
+            "over": [],
+            "pad_z_mm": 2.9802322387695312e-05,
+            "previous": "lr",
+            "ratio": {
+              "angle_deg": 0.0395023806241999,
+              "angular_rad_s": 0.3843344624322698,
+              "linear_m_s": 0.42135122420712184,
+              "pad_mm": 0.2671605449379591,
+              "plate_mm": 0.22828135605944297
+            },
+            "relative_z_mm": -0.0036656856536865234
+          },
+          "endpoint": false,
+          "frame": 277,
+          "host": {
+            "article_z_mm": 0.010489597394247596,
+            "current": "lr",
+            "fixed_peak": 0,
+            "moving_range": [
+              4,
+              4
+            ],
+            "mug_axial_mm": -0.010193958861179908,
+            "over": [],
+            "pad_z_mm": -1.0213286549820566e-05,
+            "previous": "lr",
+            "ratio": {
+              "angle_deg": 0.07053153439875313,
+              "angular_rad_s": 0.9615598702063901,
+              "linear_m_s": 0.34787370407082724,
+              "pad_mm": 0.2785026609880978,
+              "plate_mm": 0.19085091533201823
+            },
+            "relative_z_mm": -0.010499810680797417
+          },
+          "initial": "lr",
+          "missed": true,
+          "native": {
+            "article_z_mm": 0.012864951979940642,
+            "current": "lr",
+            "fixed_peak": 0,
+            "moving_range": [
+              4,
+              4
+            ],
+            "mug_axial_mm": -0.01255125503478638,
+            "over": [
+              "angular_rad_s"
+            ],
+            "pad_z_mm": -3.161949929664232e-05,
+            "previous": "lr",
+            "ratio": {
+              "angle_deg": 0.08205989452966128,
+              "angular_rad_s": 1.1520897572375641,
+              "linear_m_s": 0.3266548561833291,
+              "pad_mm": 0.2834357807737905,
+              "plate_mm": 0.18044834924924857
+            },
+            "relative_z_mm": -0.012896571479237284
+          },
+          "phase": "Transfer"
+        },
+        {
+          "device": {
+            "article_z_mm": 0.003814697265625,
+            "current": "lr",
+            "fixed_peak": 0,
+            "moving_range": [
+              4,
+              4
+            ],
+            "mug_axial_mm": -0.003716630305454771,
+            "over": [],
+            "pad_z_mm": -0.00011920928955078125,
+            "previous": "lr",
+            "ratio": {
+              "angle_deg": 0.04798507635271178,
+              "angular_rad_s": 0.5496074395740896,
+              "linear_m_s": 0.40148259155781807,
+              "pad_mm": 0.2633596273745825,
+              "plate_mm": 0.21644318828803058
+            },
+            "relative_z_mm": -0.003933906555175781
+          },
+          "endpoint": false,
+          "frame": 278,
+          "host": {
+            "article_z_mm": 0.01175041362899698,
+            "current": "lr",
+            "fixed_peak": 0,
+            "moving_range": [
+              4,
+              4
+            ],
+            "mug_axial_mm": -0.011505593380810808,
+            "over": [
+              "angular_rad_s"
+            ],
+            "pad_z_mm": -8.150701169551411e-05,
+            "previous": "lr",
+            "ratio": {
+              "angle_deg": 0.08048863130947581,
+              "angular_rad_s": 1.1355607001696186,
+              "linear_m_s": 0.32610252356249486,
+              "pad_mm": 0.27542075453302256,
+              "plate_mm": 0.1782590654291895
+            },
+            "relative_z_mm": -0.011831920640692495
+          },
+          "initial": "lr",
+          "missed": true,
+          "native": {
+            "article_z_mm": 0.014121499593677811,
+            "current": "lr",
+            "fixed_peak": 0,
+            "moving_range": [
+              4,
+              4
+            ],
+            "mug_axial_mm": -0.013859639538964075,
+            "over": [
+              "angular_rad_s"
+            ],
+            "pad_z_mm": -0.00010281407680778898,
+            "previous": "lr",
+            "ratio": {
+              "angle_deg": 0.09187178954093979,
+              "angular_rad_s": 1.319925890298319,
+              "linear_m_s": 0.3060072849261759,
+              "pad_mm": 0.2806158110053036,
+              "plate_mm": 0.16845218444257423
+            },
+            "relative_z_mm": -0.0142243136704856
+          },
+          "phase": "Transfer"
+        },
+        {
+          "device": {
+            "article_z_mm": 0.006735324859619141,
+            "current": "lr",
+            "fixed_peak": 0,
+            "moving_range": [
+              4,
+              4
+            ],
+            "mug_axial_mm": -0.006393735999665751,
+            "over": [],
+            "pad_z_mm": -2.9802322387695312e-05,
+            "previous": "lr",
+            "ratio": {
+              "angle_deg": 0.07557949252665366,
+              "angular_rad_s": 0.8994324899145707,
+              "linear_m_s": 0.46679614247519213,
+              "pad_mm": 0.328043437202217,
+              "plate_mm": 0.2549670805157445
+            },
+            "relative_z_mm": -0.006765127182006836
+          },
+          "endpoint": false,
+          "frame": 279,
+          "host": {
+            "article_z_mm": 0.013788565903505301,
+            "current": "lr",
+            "fixed_peak": 0,
+            "moving_range": [
+              4,
+              4
+            ],
+            "mug_axial_mm": -0.013296851236049179,
+            "over": [
+              "angular_rad_s"
+            ],
+            "pad_z_mm": 1.714133557317865e-05,
+            "previous": "lr",
+            "ratio": {
+              "angle_deg": 0.10369768539630927,
+              "angular_rad_s": 1.4213188085682764,
+              "linear_m_s": 0.39280270788854743,
+              "pad_mm": 0.3383877389229615,
+              "plate_mm": 0.21684525459238713
+            },
+            "relative_z_mm": -0.013771424567932122
+          },
+          "initial": "lr",
+          "missed": true,
+          "native": {
+            "article_z_mm": 0.016104226084667772,
+            "current": "lr",
+            "fixed_peak": 0,
+            "moving_range": [
+              4,
+              4
+            ],
+            "mug_axial_mm": -0.0155965209115152,
+            "over": [
+              "angular_rad_s"
+            ],
+            "pad_z_mm": -3.606897003294307e-06,
+            "previous": "lr",
+            "ratio": {
+              "angle_deg": 0.11399472783304355,
+              "angular_rad_s": 1.5916949271678784,
+              "linear_m_s": 0.3724910339289608,
+              "pad_mm": 0.34307479764197024,
+              "plate_mm": 0.20683790340314565
+            },
+            "relative_z_mm": -0.016107832981671066
+          },
+          "phase": "Transfer"
+        },
+        {
+          "device": {
+            "article_z_mm": 0.00476837158203125,
+            "current": "lr",
+            "fixed_peak": 0,
+            "moving_range": [
+              4,
+              4
+            ],
+            "mug_axial_mm": -0.00453215729312717,
+            "over": [],
+            "pad_z_mm": 5.9604644775390625e-05,
+            "previous": "lr",
+            "ratio": {
+              "angle_deg": 0.03928417726266482,
+              "angular_rad_s": 0.4284086584604911,
+              "linear_m_s": 0.4237359484363707,
+              "pad_mm": 0.2774738595958035,
+              "plate_mm": 0.23164021628904657
+            },
+            "relative_z_mm": -0.004708766937255859
+          },
+          "endpoint": false,
+          "frame": 280,
+          "host": {
+            "article_z_mm": 0.012103115218931038,
+            "current": "lr",
+            "fixed_peak": 0,
+            "moving_range": [
+              4,
+              4
+            ],
+            "mug_axial_mm": -0.011814682249550401,
+            "over": [
+              "angular_rad_s"
+            ],
+            "pad_z_mm": 8.593000033751963e-06,
+            "previous": "lr",
+            "ratio": {
+              "angle_deg": 0.07425073711506869,
+              "angular_rad_s": 1.053599082826396,
+              "linear_m_s": 0.3488147574463334,
+              "pad_mm": 0.28923052565248036,
+              "plate_mm": 0.1924770799198391
+            },
+            "relative_z_mm": -0.012094522218897286
+          },
+          "initial": "lr",
+          "missed": true,
+          "native": {
+            "article_z_mm": 0.014426470969386429,
+            "current": "lr",
+            "fixed_peak": 0,
+            "moving_range": [
+              4,
+              4
+            ],
+            "mug_axial_mm": -0.014121646454071879,
+            "over": [
+              "angular_rad_s"
+            ],
+            "pad_z_mm": -1.2301728413710578e-05,
+            "previous": "lr",
+            "ratio": {
+              "angle_deg": 0.0858257482095562,
+              "angular_rad_s": 1.2373320700044979,
+              "linear_m_s": 0.3285078168045824,
+              "pad_mm": 0.29422292916380677,
+              "plate_mm": 0.18255647832303626
+            },
+            "relative_z_mm": -0.01443877269780014
+          },
+          "phase": "Transfer"
+        },
+        {
+          "device": {
+            "article_z_mm": 0.00864267349243164,
+            "current": "lr",
+            "fixed_peak": 0,
+            "moving_range": [
+              4,
+              4
+            ],
+            "mug_axial_mm": -0.008213280770391407,
+            "over": [],
+            "pad_z_mm": 0.00014901161193847656,
+            "previous": "lr",
+            "ratio": {
+              "angle_deg": 0.06414173087770908,
+              "angular_rad_s": 0.7901577312421195,
+              "linear_m_s": 0.46323623350568444,
+              "pad_mm": 0.33169622260765935,
+              "plate_mm": 0.25364767789362
+            },
+            "relative_z_mm": -0.008493661880493164
+          },
+          "endpoint": false,
+          "frame": 281,
+          "host": {
+            "article_z_mm": 0.016355506188392432,
+            "current": "lr",
+            "fixed_peak": 0,
+            "moving_range": [
+              4,
+              4
+            ],
+            "mug_axial_mm": -0.015968103788964072,
+            "over": [
+              "angular_rad_s"
+            ],
+            "pad_z_mm": 9.493595243270647e-06,
+            "previous": "lr",
+            "ratio": {
+              "angle_deg": 0.09965371456486646,
+              "angular_rad_s": 1.4302816689271458,
+              "linear_m_s": 0.387910399387348,
+              "pad_mm": 0.34394964117982024,
+              "plate_mm": 0.21468487232511452
+            },
+            "relative_z_mm": -0.016346012593149162
+          },
+          "initial": "lr",
+          "missed": true,
+          "native": {
+            "article_z_mm": 0.01857925141435235,
+            "current": "lr",
+            "fixed_peak": 0,
+            "moving_range": [
+              4,
+              4
+            ],
+            "mug_axial_mm": -0.018177826530077823,
+            "over": [
+              "angular_rad_s"
+            ],
+            "pad_z_mm": -1.0392986804497184e-05,
+            "previous": "lr",
+            "ratio": {
+              "angle_deg": 0.11043967993816448,
+              "angular_rad_s": 1.5979248918672364,
+              "linear_m_s": 0.3690785196819091,
+              "pad_mm": 0.3488013200778108,
+              "plate_mm": 0.20544676284074354
+            },
+            "relative_z_mm": -0.018589644401156846
+          },
+          "phase": "Transfer"
+        },
+        {
+          "device": {
+            "article_z_mm": 0.007450580596923828,
+            "current": "lr",
+            "fixed_peak": 0,
+            "moving_range": [
+              4,
+              4
+            ],
+            "mug_axial_mm": -0.0071250307955779135,
+            "over": [],
+            "pad_z_mm": 8.940696716308594e-05,
+            "previous": "lr",
+            "ratio": {
+              "angle_deg": 0.050277258188861265,
+              "angular_rad_s": 0.5608586619097141,
+              "linear_m_s": 0.44731865636262813,
+              "pad_mm": 0.30637680311587406,
+              "plate_mm": 0.24564386832641205
+            },
+            "relative_z_mm": -0.007361173629760742
+          },
+          "endpoint": false,
+          "frame": 282,
+          "host": {
+            "article_z_mm": 0.015034654542889214,
+            "current": "lr",
+            "fixed_peak": 0,
+            "moving_range": [
+              4,
+              4
+            ],
+            "mug_axial_mm": -0.014648258991329044,
+            "over": [
+              "angular_rad_s"
+            ],
+            "pad_z_mm": 5.261133262379758e-05,
+            "previous": "lr",
+            "ratio": {
+              "angle_deg": 0.08554543889406058,
+              "angular_rad_s": 1.2040382914239147,
+              "linear_m_s": 0.37319895901294337,
+              "pad_mm": 0.3181153089214783,
+              "plate_mm": 0.20723509005212543
+            },
+            "relative_z_mm": -0.014982043210265417
+          },
+          "initial": "lr",
+          "missed": true,
+          "native": {
+            "article_z_mm": 0.01726431196780176,
+            "current": "lr",
+            "fixed_peak": 0,
+            "moving_range": [
+              4,
+              4
+            ],
+            "mug_axial_mm": -0.01686319803447134,
+            "over": [
+              "angular_rad_s"
+            ],
+            "pad_z_mm": 3.2633188762343224e-05,
+            "previous": "lr",
+            "ratio": {
+              "angle_deg": 0.09656443154202175,
+              "angular_rad_s": 1.3771404904753954,
+              "linear_m_s": 0.35422860897089736,
+              "pad_mm": 0.3229761432857602,
+              "plate_mm": 0.19797565499009434
+            },
+            "relative_z_mm": -0.017231678779039417
+          },
+          "phase": "Transfer"
+        },
+        {
+          "device": {
+            "article_z_mm": 0.0073909759521484375,
+            "current": "lr",
+            "fixed_peak": 0,
+            "moving_range": [
+              4,
+              4
+            ],
+            "mug_axial_mm": -0.0072304611272642205,
+            "over": [],
+            "pad_z_mm": 0.0,
+            "previous": "lr",
+            "ratio": {
+              "angle_deg": 0.047737697602321036,
+              "angular_rad_s": 0.6430365383472745,
+              "linear_m_s": 0.43417156796180145,
+              "pad_mm": 0.30349856940887027,
+              "plate_mm": 0.23855176573251066
+            },
+            "relative_z_mm": -0.0073909759521484375
+          },
+          "endpoint": false,
+          "frame": 283,
+          "host": {
+            "article_z_mm": 0.015119265535434856,
+            "current": "lr",
+            "fixed_peak": 0,
+            "moving_range": [
+              4,
+              4
+            ],
+            "mug_axial_mm": -0.014746382050205398,
+            "over": [
+              "angular_rad_s"
+            ],
+            "pad_z_mm": 0.00011854792503207534,
+            "previous": "lr",
+            "ratio": {
+              "angle_deg": 0.08589378425454952,
+              "angular_rad_s": 1.2774388488618027,
+              "linear_m_s": 0.36079999225072257,
+              "pad_mm": 0.3155379140501495,
+              "plate_mm": 0.20004115798895486
+            },
+            "relative_z_mm": -0.01500071761040278
+          },
+          "initial": "lr",
+          "missed": true,
+          "native": {
+            "article_z_mm": 0.017358785596388593,
+            "current": "lr",
+            "fixed_peak": 0,
+            "moving_range": [
+              4,
+              4
+            ],
+            "mug_axial_mm": -0.01697133482699087,
+            "over": [
+              "angular_rad_s"
+            ],
+            "pad_z_mm": 9.851470511579308e-05,
+            "previous": "lr",
+            "ratio": {
+              "angle_deg": 0.09709504459106012,
+              "angular_rad_s": 1.4456295555805823,
+              "linear_m_s": 0.3417113461108457,
+              "pad_mm": 0.32063980658271035,
+              "plate_mm": 0.19079662935191574
+            },
+            "relative_z_mm": -0.0172602708912728
+          },
+          "phase": "Transfer"
+        },
+        {
+          "device": {
+            "article_z_mm": 0.01043081283569336,
+            "current": "lr",
+            "fixed_peak": 0,
+            "moving_range": [
+              4,
+              4
+            ],
+            "mug_axial_mm": -0.01002967959894363,
+            "over": [],
+            "pad_z_mm": 8.940696716308594e-05,
+            "previous": "lr",
+            "ratio": {
+              "angle_deg": 0.0702094983239924,
+              "angular_rad_s": 0.8627747780637243,
+              "linear_m_s": 0.4913541750514133,
+              "pad_mm": 0.36012828940742014,
+              "plate_mm": 0.2710121997926277
+            },
+            "relative_z_mm": -0.010341405868530273
+          },
+          "endpoint": false,
+          "frame": 284,
+          "host": {
+            "article_z_mm": 0.018274228998249598,
+            "current": "lr",
+            "fixed_peak": 0,
+            "moving_range": [
+              4,
+              4
+            ],
+            "mug_axial_mm": -0.01788889338885724,
+            "over": [
+              "angular_rad_s"
+            ],
+            "pad_z_mm": -1.969302121374028e-05,
+            "previous": "lr",
+            "ratio": {
+              "angle_deg": 0.10611245696052925,
+              "angular_rad_s": 1.5113188478516684,
+              "linear_m_s": 0.416655341286689,
+              "pad_mm": 0.37094599033852743,
+              "plate_mm": 0.23243422763795524
+            },
+            "relative_z_mm": -0.018293922019463338
+          },
+          "initial": "lr",
+          "missed": true,
+          "native": {
+            "article_z_mm": 0.02046073327777176,
+            "current": "lr",
+            "fixed_peak": 0,
+            "moving_range": [
+              4,
+              4
+            ],
+            "mug_axial_mm": -0.020062253359839133,
+            "over": [
+              "angular_rad_s"
+            ],
+            "pad_z_mm": -3.924664654375576e-05,
+            "previous": "lr",
+            "ratio": {
+              "angle_deg": 0.11672195236579712,
+              "angular_rad_s": 1.674332925930842,
+              "linear_m_s": 0.39807551304672456,
+              "pad_mm": 0.3758001906215564,
+              "plate_mm": 0.2233351627725209
+            },
+            "relative_z_mm": -0.020499979924315515
+          },
+          "phase": "Transfer"
+        },
+        {
+          "device": {
+            "article_z_mm": 0.009000301361083984,
+            "current": "lr",
+            "fixed_peak": 0,
+            "moving_range": [
+              4,
+              4
+            ],
+            "mug_axial_mm": -0.008464632320070109,
+            "over": [],
+            "pad_z_mm": 0.00038743019104003906,
+            "previous": "lr",
+            "ratio": {
+              "angle_deg": 0.04706043511958132,
+              "angular_rad_s": 0.6528941212027969,
+              "linear_m_s": 0.4414839910298803,
+              "pad_mm": 0.31413707454128215,
+              "plate_mm": 0.24549214038085293
+            },
+            "relative_z_mm": -0.008612871170043945
+          },
+          "endpoint": false,
+          "frame": 285,
+          "host": {
+            "article_z_mm": 0.016529288470068515,
+            "current": "lr",
+            "fixed_peak": 0,
+            "moving_range": [
+              4,
+              4
+            ],
+            "mug_axial_mm": -0.01622548211504693,
+            "over": [
+              "angular_rad_s"
+            ],
+            "pad_z_mm": 7.035127680410369e-05,
+            "previous": "lr",
+            "ratio": {
+              "angle_deg": 0.08646104391715834,
+              "angular_rad_s": 1.2959333564908793,
+              "linear_m_s": 0.3738631850581895,
+              "pad_mm": 0.3259027361883814,
+              "plate_mm": 0.20862785174283774
+            },
+            "relative_z_mm": -0.01645893719326441
+          },
+          "initial": "lr",
+          "missed": true,
+          "native": {
+            "article_z_mm": 0.018708404829537173,
+            "current": "lr",
+            "fixed_peak": 0,
+            "moving_range": [
+              4,
+              4
+            ],
+            "mug_axial_mm": -0.01839053084857767,
+            "over": [
+              "angular_rad_s"
+            ],
+            "pad_z_mm": 5.091297328174704e-05,
+            "previous": "lr",
+            "ratio": {
+              "angle_deg": 0.09751805876856826,
+              "angular_rad_s": 1.4571146306651874,
+              "linear_m_s": 0.35562889949183096,
+              "pad_mm": 0.33090553689192165,
+              "plate_mm": 0.1997619187891396
+            },
+            "relative_z_mm": -0.018657491856255426
+          },
+          "phase": "Transfer"
+        },
+        {
+          "device": {
+            "article_z_mm": 0.008761882781982422,
+            "current": "lr",
+            "fixed_peak": 0,
+            "moving_range": [
+              4,
+              4
+            ],
+            "mug_axial_mm": -0.008215735853127626,
+            "over": [],
+            "pad_z_mm": 0.00038743019104003906,
+            "previous": "lr",
+            "ratio": {
+              "angle_deg": 0.04906726945035762,
+              "angular_rad_s": 0.6674714911804333,
+              "linear_m_s": 0.43232807633510506,
+              "pad_mm": 0.3097526380998069,
+              "plate_mm": 0.23982048819516566
+            },
+            "relative_z_mm": -0.008374452590942383
+          },
+          "endpoint": false,
+          "frame": 286,
+          "host": {
+            "article_z_mm": 0.01652917315708713,
+            "current": "lr",
+            "fixed_peak": 0,
+            "moving_range": [
+              4,
+              4
+            ],
+            "mug_axial_mm": -0.016089883371563474,
+            "over": [
+              "angular_rad_s"
+            ],
+            "pad_z_mm": 0.00019185809985167168,
+            "previous": "lr",
+            "ratio": {
+              "angle_deg": 0.08823016497321479,
+              "angular_rad_s": 1.3117723634131562,
+              "linear_m_s": 0.36350595869588515,
+              "pad_mm": 0.3213789368158611,
+              "plate_mm": 0.2030947757061591
+            },
+            "relative_z_mm": -0.016337315057235458
+          },
+          "initial": "lr",
+          "missed": true,
+          "native": {
+            "article_z_mm": 0.018687095963199063,
+            "current": "lr",
+            "fixed_peak": 0,
+            "moving_range": [
+              4,
+              4
+            ],
+            "mug_axial_mm": -0.018233772811143467,
+            "over": [
+              "angular_rad_s"
+            ],
+            "pad_z_mm": 0.00017256091927597694,
+            "previous": "lr",
+            "ratio": {
+              "angle_deg": 0.09915084985991861,
+              "angular_rad_s": 1.4732282081765427,
+              "linear_m_s": 0.3455559849483457,
+              "pad_mm": 0.3262662642429283,
+              "plate_mm": 0.19443972959655192
+            },
+            "relative_z_mm": -0.018514535043923086
+          },
+          "phase": "Transfer"
+        },
+        {
+          "device": {
+            "article_z_mm": 0.0073909759521484375,
+            "current": "lr",
+            "fixed_peak": 0,
+            "moving_range": [
+              4,
+              4
+            ],
+            "mug_axial_mm": -0.006798583780906142,
+            "over": [],
+            "pad_z_mm": 0.000476837158203125,
+            "previous": "lr",
+            "ratio": {
+              "angle_deg": 0.03539438825404384,
+              "angular_rad_s": 0.4724460104152986,
+              "linear_m_s": 0.41019685597093547,
+              "pad_mm": 0.28233212300534716,
+              "plate_mm": 0.22924634909694952
+            },
+            "relative_z_mm": -0.0069141387939453125
+          },
+          "endpoint": false,
+          "frame": 287,
+          "host": {
+            "article_z_mm": 0.014744315004144859,
+            "current": "lr",
+            "fixed_peak": 0,
+            "moving_range": [
+              4,
+              4
+            ],
+            "mug_axial_mm": -0.014547303796931033,
+            "over": [
+              "angular_rad_s"
+            ],
+            "pad_z_mm": 2.3768431112181077e-06,
+            "previous": "lr",
+            "ratio": {
+              "angle_deg": 0.07381707891164516,
+              "angular_rad_s": 1.0949908056156372,
+              "linear_m_s": 0.3460854973065138,
+              "pad_mm": 0.29370094908263,
+              "plate_mm": 0.19375354048578983
+            },
+            "relative_z_mm": -0.01474193816103364
+          },
+          "initial": "lr",
+          "missed": true,
+          "native": {
+            "article_z_mm": 0.01692220328575189,
+            "current": "lr",
+            "fixed_peak": 0,
+            "moving_range": [
+              4,
+              4
+            ],
+            "mug_axial_mm": -0.016710371902007637,
+            "over": [
+              "angular_rad_s"
+            ],
+            "pad_z_mm": -1.7042281141854687e-05,
+            "previous": "lr",
+            "ratio": {
+              "angle_deg": 0.08494955306290959,
+              "angular_rad_s": 1.257465463218188,
+              "linear_m_s": 0.3280777700366464,
+              "pad_mm": 0.2986830955748592,
+              "plate_mm": 0.1849606933102817
+            },
+            "relative_z_mm": -0.016939245566893746
+          },
+          "phase": "Transfer"
+        },
+        {
+          "device": {
+            "article_z_mm": 0.009000301361083984,
+            "current": "lr",
+            "fixed_peak": 0,
+            "moving_range": [
+              4,
+              4
+            ],
+            "mug_axial_mm": -0.008511896498816895,
+            "over": [],
+            "pad_z_mm": 0.00035762786865234375,
+            "previous": "lr",
+            "ratio": {
+              "angle_deg": 0.0456424027472733,
+              "angular_rad_s": 0.636588647947309,
+              "linear_m_s": 0.41702745773233824,
+              "pad_mm": 0.2997796173262135,
+              "plate_mm": 0.23291910636730104
+            },
+            "relative_z_mm": -0.00864267349243164
+          },
+          "endpoint": false,
+          "frame": 288,
+          "host": {
+            "article_z_mm": 0.016603240007628806,
+            "current": "lr",
+            "fixed_peak": 0,
+            "moving_range": [
+              4,
+              4
+            ],
+            "mug_axial_mm": -0.016279344498215664,
+            "over": [
+              "angular_rad_s"
+            ],
+            "pad_z_mm": 0.00011249981468619552,
+            "previous": "lr",
+            "ratio": {
+              "angle_deg": 0.08488255161562476,
+              "angular_rad_s": 1.2683832177558045,
+              "linear_m_s": 0.3528483693603985,
+              "pad_mm": 0.31170767447261943,
+              "plate_mm": 0.19761259757076183
+            },
+            "relative_z_mm": -0.01649074019294261
+          },
+          "initial": "lr",
+          "missed": true,
+          "native": {
+            "article_z_mm": 0.018726601178187252,
+            "current": "lr",
+            "fixed_peak": 0,
+            "moving_range": [
+              4,
+              4
+            ],
+            "mug_axial_mm": -0.018388744044472105,
+            "over": [
+              "angular_rad_s"
+            ],
+            "pad_z_mm": 9.355859426074531e-05,
+            "previous": "lr",
+            "ratio": {
+              "angle_deg": 0.09565192777541448,
+              "angular_rad_s": 1.4247277138860306,
+              "linear_m_s": 0.33550397778182256,
+              "pad_mm": 0.31657549030313065,
+              "plate_mm": 0.1892563482278595
+            },
+            "relative_z_mm": -0.018633042583926507
+          },
+          "phase": "Transfer"
+        },
+        {
+          "device": {
+            "article_z_mm": 0.007510185241699219,
+            "current": "lr",
+            "fixed_peak": 0,
+            "moving_range": [
+              4,
+              4
+            ],
+            "mug_axial_mm": -0.0071065485525423355,
+            "over": [],
+            "pad_z_mm": 0.00032782554626464844,
+            "previous": "lr",
+            "ratio": {
+              "angle_deg": 0.04089079614107261,
+              "angular_rad_s": 0.607261176336912,
+              "linear_m_s": 0.35690923567525634,
+              "pad_mm": 0.25993693048265537,
+              "plate_mm": 0.19905530494076487
+            },
+            "relative_z_mm": -0.00718235969543457
+          },
+          "endpoint": false,
+          "frame": 289,
+          "host": {
+            "article_z_mm": 0.015034875460950836,
+            "current": "lr",
+            "fixed_peak": 0,
+            "moving_range": [
+              4,
+              4
+            ],
+            "mug_axial_mm": -0.014839454486590853,
+            "over": [
+              "angular_rad_s"
+            ],
+            "pad_z_mm": 5.189370971825369e-05,
+            "previous": "lr",
+            "ratio": {
+              "angle_deg": 0.07877649966258848,
+              "angular_rad_s": 1.2113903383846532,
+              "linear_m_s": 0.2922683424181169,
+              "pad_mm": 0.2720346407724806,
+              "plate_mm": 0.16406956706180623
+            },
+            "relative_z_mm": -0.014982981751232582
+          },
+          "initial": "lr",
+          "missed": true,
+          "native": {
+            "article_z_mm": 0.01713723251983712,
+            "current": "lr",
+            "fixed_peak": 0,
+            "moving_range": [
+              4,
+              4
+            ],
+            "mug_axial_mm": -0.016929728011277234,
+            "over": [
+              "angular_rad_s"
+            ],
+            "pad_z_mm": 3.319273733648487e-05,
+            "previous": "lr",
+            "ratio": {
+              "angle_deg": 0.08917952185825995,
+              "angular_rad_s": 1.3566039544606208,
+              "linear_m_s": 0.2766870680982281,
+              "pad_mm": 0.2769467945831458,
+              "plate_mm": 0.15620976156026922
+            },
+            "relative_z_mm": -0.017104039782500635
+          },
+          "phase": "Transfer"
+        },
+        {
+          "device": {
+            "article_z_mm": 0.008225440979003906,
+            "current": "lr",
+            "fixed_peak": 0,
+            "moving_range": [
+              4,
+              4
+            ],
+            "mug_axial_mm": -0.007638844709092041,
+            "over": [],
+            "pad_z_mm": 0.0004470348358154297,
+            "previous": "lr",
+            "ratio": {
+              "angle_deg": 0.04291940987472257,
+              "angular_rad_s": 0.5554095730980699,
+              "linear_m_s": 0.3819215945760114,
+              "pad_mm": 0.2753151527027505,
+              "plate_mm": 0.2115856108253442
+            },
+            "relative_z_mm": -0.0077784061431884766
+          },
+          "endpoint": false,
+          "frame": 290,
+          "host": {
+            "article_z_mm": 0.016095145496941576,
+            "current": "lr",
+            "fixed_peak": 0,
+            "moving_range": [
+              4,
+              4
+            ],
+            "mug_axial_mm": -0.01576832359670277,
+            "over": [
+              "angular_rad_s"
+            ],
+            "pad_z_mm": 9.519548160863422e-05,
+            "previous": "lr",
+            "ratio": {
+              "angle_deg": 0.08250256050406359,
+              "angular_rad_s": 1.2058424143363995,
+              "linear_m_s": 0.3118367448452029,
+              "pad_mm": 0.2877967912935149,
+              "plate_mm": 0.17485774759694925
+            },
+            "relative_z_mm": -0.015999950015332942
+          },
+          "initial": "lr",
+          "missed": true,
+          "native": {
+            "article_z_mm": 0.018252118698436348,
+            "current": "lr",
+            "fixed_peak": 0,
+            "moving_range": [
+              4,
+              4
+            ],
+            "mug_axial_mm": -0.017910995506127847,
+            "over": [
+              "angular_rad_s"
+            ],
+            "pad_z_mm": 7.588662831459203e-05,
+            "previous": "lr",
+            "ratio": {
+              "angle_deg": 0.09348152889815371,
+              "angular_rad_s": 1.369081541640175,
+              "linear_m_s": 0.2947465918855914,
+              "pad_mm": 0.2926807462383116,
+              "plate_mm": 0.16670410963517532
+            },
+            "relative_z_mm": -0.018176232070121756
+          },
+          "phase": "Transfer"
+        },
+        {
+          "device": {
+            "article_z_mm": 0.005543231964111328,
+            "current": "lr",
+            "fixed_peak": 0,
+            "moving_range": [
+              4,
+              4
+            ],
+            "mug_axial_mm": -0.004875915560347721,
+            "over": [],
+            "pad_z_mm": 0.0005662441253662109,
+            "previous": "lr",
+            "ratio": {
+              "angle_deg": 0.03324238895732695,
+              "angular_rad_s": 0.4344666628382189,
+              "linear_m_s": 0.349459730374947,
+              "pad_mm": 0.24357134702088992,
+              "plate_mm": 0.193963142058392
+            },
+            "relative_z_mm": -0.004976987838745117
+          },
+          "endpoint": false,
+          "frame": 291,
+          "host": {
+            "article_z_mm": 0.013778621109405975,
+            "current": "lr",
+            "fixed_peak": 0,
+            "moving_range": [
+              4,
+              4
+            ],
+            "mug_axial_mm": -0.013492026225549125,
+            "over": [
+              "angular_rad_s"
+            ],
+            "pad_z_mm": 9.7590248937518e-05,
+            "previous": "lr",
+            "ratio": {
+              "angle_deg": 0.07192083928205094,
+              "angular_rad_s": 1.0546273237318586,
+              "linear_m_s": 0.2814901525982901,
+              "pad_mm": 0.25535480955927364,
+              "plate_mm": 0.15781834806552314
+            },
+            "relative_z_mm": -0.013681030860468457
+          },
+          "initial": "lr",
+          "missed": true,
+          "native": {
+            "article_z_mm": 0.015974436463950248,
+            "current": "lr",
+            "fixed_peak": 0,
+            "moving_range": [
+              4,
+              4
+            ],
+            "mug_axial_mm": -0.015672656009627417,
+            "over": [
+              "angular_rad_s"
+            ],
+            "pad_z_mm": 7.787073780241016e-05,
+            "previous": "lr",
+            "ratio": {
+              "angle_deg": 0.08313763392933585,
+              "angular_rad_s": 1.2226730826348287,
+              "linear_m_s": 0.26406783276656604,
+              "pad_mm": 0.26020693567122927,
+              "plate_mm": 0.14952336439799935
+            },
+            "relative_z_mm": -0.015896565726147838
+          },
+          "phase": "Transfer"
+        },
+        {
+          "device": {
+            "article_z_mm": 0.0050067901611328125,
+            "current": "lr",
+            "fixed_peak": 0,
+            "moving_range": [
+              4,
+              4
+            ],
+            "mug_axial_mm": -0.004469167872784396,
+            "over": [],
+            "pad_z_mm": 0.000476837158203125,
+            "previous": "lr",
+            "ratio": {
+              "angle_deg": 0.023401872789036545,
+              "angular_rad_s": 0.3063210799979879,
+              "linear_m_s": 0.34704924159590955,
+              "pad_mm": 0.23167527257175577,
+              "plate_mm": 0.19359921249731446
+            },
+            "relative_z_mm": -0.0045299530029296875
+          },
+          "endpoint": false,
+          "frame": 292,
+          "host": {
+            "article_z_mm": 0.012079433763134695,
+            "current": "lr",
+            "fixed_peak": 0,
+            "moving_range": [
+              4,
+              4
+            ],
+            "mug_axial_mm": -0.011842870241395076,
+            "over": [],
+            "pad_z_mm": 0.00010438129705026,
+            "previous": "lr",
+            "ratio": {
+              "angle_deg": 0.06068872838072266,
+              "angular_rad_s": 0.900268761109454,
+              "linear_m_s": 0.28031128025607616,
+              "pad_mm": 0.24324018295912533,
+              "plate_mm": 0.15739290548662951
+            },
+            "relative_z_mm": -0.011975052466084435
+          },
+          "initial": "lr",
+          "missed": true,
+          "native": {
+            "article_z_mm": 0.014210732265373949,
+            "current": "lr",
+            "fixed_peak": 0,
+            "moving_range": [
+              4,
+              4
+            ],
+            "mug_axial_mm": -0.013959524965287073,
+            "over": [
+              "angular_rad_s"
+            ],
+            "pad_z_mm": 8.535202394854835e-05,
+            "previous": "lr",
+            "ratio": {
+              "angle_deg": 0.07150805747705563,
+              "angular_rad_s": 1.058799854615855,
+              "linear_m_s": 0.2629486065197456,
+              "pad_mm": 0.24831748042814467,
+              "plate_mm": 0.14915076188655935
+            },
+            "relative_z_mm": -0.0141253802414254
+          },
+          "phase": "Transfer"
+        },
+        {
+          "device": {
+            "article_z_mm": -0.03057718276977539,
+            "current": "lr",
+            "fixed_peak": 0,
+            "moving_range": [
+              4,
+              4
+            ],
+            "mug_axial_mm": -0.016197140494526252,
+            "over": [],
+            "pad_z_mm": -0.046700239181518555,
+            "previous": "lr",
+            "ratio": {
+              "angle_deg": 0.06078237730082107,
+              "angular_rad_s": 0.8932930791585509,
+              "linear_m_s": 0.24692473818448776,
+              "pad_mm": 0.18857872584290483,
+              "plate_mm": 0.13394770075947288
+            },
+            "relative_z_mm": -0.016123056411743164
+          },
+          "endpoint": false,
+          "frame": 313,
+          "host": {
+            "article_z_mm": -0.0217924577707862,
+            "current": "lr",
+            "fixed_peak": 0,
+            "moving_range": [
+              4,
+              4
+            ],
+            "mug_axial_mm": -0.025091982546342706,
+            "over": [
+              "angular_rad_s"
+            ],
+            "pad_z_mm": -0.04688796923973948,
+            "previous": "lr",
+            "ratio": {
+              "angle_deg": 0.06802644857501756,
+              "angular_rad_s": 1.005535144941449,
+              "linear_m_s": 0.16339566668516425,
+              "pad_mm": 0.1898339943755471,
+              "plate_mm": 0.08873665162751862
+            },
+            "relative_z_mm": -0.02509551146895328
+          },
+          "initial": "lr",
+          "missed": true,
+          "native": {
+            "article_z_mm": -0.019472221270078194,
+            "current": "lr",
+            "fixed_peak": 0,
+            "moving_range": [
+              4,
+              4
+            ],
+            "mug_axial_mm": -0.02743851878166481,
+            "over": [
+              "angular_rad_s"
+            ],
+            "pad_z_mm": -0.04691463902700699,
+            "previous": "lr",
+            "ratio": {
+              "angle_deg": 0.07307634977559634,
+              "angular_rad_s": 1.1040805717748925,
+              "linear_m_s": 0.14363086988076257,
+              "pad_mm": 0.19033391286439783,
+              "plate_mm": 0.07964760629693708
+            },
+            "relative_z_mm": -0.027442417756928794
+          },
+          "phase": "Place"
+        },
+        {
+          "device": {
+            "article_z_mm": -0.00852346420288086,
+            "current": "lr",
+            "fixed_peak": 0,
+            "moving_range": [
+              4,
+              8
+            ],
+            "mug_axial_mm": -0.07814634945434307,
+            "over": [
+              "angular_rad_s"
+            ],
+            "pad_z_mm": -0.08660554885864258,
+            "previous": "lr",
+            "ratio": {
+              "angle_deg": 0.029691451390148452,
+              "angular_rad_s": 1.3095194905989453,
+              "linear_m_s": 0.10163070286278507,
+              "pad_mm": 0.3473338330465486,
+              "plate_mm": 0.03724037488043607
+            },
+            "relative_z_mm": -0.07808208465576172
+          },
+          "endpoint": false,
+          "frame": 322,
+          "host": {
+            "article_z_mm": -0.004877064763486594,
+            "current": "lr",
+            "fixed_peak": 0,
+            "moving_range": [
+              4,
+              8
+            ],
+            "mug_axial_mm": -0.08165317438566433,
+            "over": [],
+            "pad_z_mm": -0.08652914232759601,
+            "previous": "lr",
+            "ratio": {
+              "angle_deg": 0.019469827724893057,
+              "angular_rad_s": 0.9164720228285625,
+              "linear_m_s": 0.04945369359763236,
+              "pad_mm": 0.3476993131077389,
+              "plate_mm": 0.020840714979442752
+            },
+            "relative_z_mm": -0.08165207756410942
+          },
+          "initial": "lr",
+          "missed": false,
+          "native": {
+            "article_z_mm": -0.004941917688405795,
+            "current": "lr",
+            "fixed_peak": 0,
+            "moving_range": [
+              4,
+              8
+            ],
+            "mug_axial_mm": -0.08004896752764523,
+            "over": [],
+            "pad_z_mm": -0.0850049666304975,
+            "previous": "lr",
+            "ratio": {
+              "angle_deg": 0.016183407902674408,
+              "angular_rad_s": 0.8800442640647922,
+              "linear_m_s": 0.049158046690646336,
+              "pad_mm": 0.3418065813177327,
+              "plate_mm": 0.020602132584004278
+            },
+            "relative_z_mm": -0.08006304894209171
+          },
+          "phase": "Place"
+        },
+        {
+          "device": {
+            "article_z_mm": -0.014781951904296875,
+            "current": "lr",
+            "fixed_peak": 1,
+            "moving_range": [
+              4,
+              8
+            ],
+            "mug_axial_mm": -0.019339113343974645,
+            "over": [
+              "angular_rad_s"
+            ],
+            "pad_z_mm": -0.0337064266204834,
+            "previous": "lr",
+            "ratio": {
+              "angle_deg": 0.08830103494878212,
+              "angular_rad_s": 1.584909105332935,
+              "linear_m_s": 0.24831970688112484,
+              "pad_mm": 0.13592457640488861,
+              "plate_mm": 0.11576911353353712
+            },
+            "relative_z_mm": -0.018924474716186523
+          },
+          "endpoint": false,
+          "frame": 330,
+          "host": {
+            "article_z_mm": -0.016161466065423014,
+            "current": "lr",
+            "fixed_peak": 1,
+            "moving_range": [
+              4,
+              8
+            ],
+            "mug_axial_mm": -0.01809186495924564,
+            "over": [],
+            "pad_z_mm": -0.03379314636020592,
+            "previous": "lr",
+            "ratio": {
+              "angle_deg": 0.08215293509452937,
+              "angular_rad_s": 0.9873866422086848,
+              "linear_m_s": 0.20651037374593356,
+              "pad_mm": 0.13704418915648198,
+              "plate_mm": 0.1290899853014126
+            },
+            "relative_z_mm": -0.017631680294782903
+          },
+          "initial": "lr",
+          "missed": false,
+          "native": {
+            "article_z_mm": -0.016515781567583154,
+            "current": "lr",
+            "fixed_peak": 5,
+            "moving_range": [
+              4,
+              8
+            ],
+            "mug_axial_mm": -0.01785528914196277,
+            "over": [],
+            "pad_z_mm": -0.033917845208619735,
+            "previous": "lr",
+            "ratio": {
+              "angle_deg": 0.07759515288345385,
+              "angular_rad_s": 0.8422768159664435,
+              "linear_m_s": 0.2014217947205385,
+              "pad_mm": 0.1383849514603355,
+              "plate_mm": 0.12715342829345316
+            },
+            "relative_z_mm": -0.01740206364103658
+          },
+          "phase": "Place"
+        },
+        {
+          "device": {
+            "article_z_mm": -0.021338462829589844,
+            "current": "lr",
+            "fixed_peak": 4,
+            "moving_range": [
+              8,
+              8
+            ],
+            "mug_axial_mm": -0.006659996409183577,
+            "over": [],
+            "pad_z_mm": -0.0279843807220459,
+            "previous": "lr",
+            "ratio": {
+              "angle_deg": 0.014628870081292229,
+              "angular_rad_s": 0.10554428179579152,
+              "linear_m_s": 0.1250481562609776,
+              "pad_mm": 0.11281816261052986,
+              "plate_mm": 0.08572476038784609
+            },
+            "relative_z_mm": -0.006645917892456055
+          },
+          "endpoint": true,
+          "frame": 331,
+          "host": {
+            "article_z_mm": -0.010190679634480837,
+            "current": "lr",
+            "fixed_peak": 2,
+            "moving_range": [
+              4,
+              8
+            ],
+            "mug_axial_mm": -0.014169290797255485,
+            "over": [
+              "angular_rad_s"
+            ],
+            "pad_z_mm": -0.024342604453109207,
+            "previous": "lr",
+            "ratio": {
+              "angle_deg": 0.06804055198581896,
+              "angular_rad_s": 1.0393459039891373,
+              "linear_m_s": 0.21192511430621577,
+              "pad_mm": 0.09893513807804817,
+              "plate_mm": 0.08088179801826811
+            },
+            "relative_z_mm": -0.01415192481862837
+          },
+          "initial": "lr",
+          "missed": false,
+          "native": {
+            "article_z_mm": -0.0006744395664171066,
+            "current": "lr",
+            "fixed_peak": 5,
+            "moving_range": [
+              4,
+              8
+            ],
+            "mug_axial_mm": -0.020770112558366804,
+            "over": [],
+            "pad_z_mm": -0.021403573629952266,
+            "previous": "lr",
+            "ratio": {
+              "angle_deg": 0.020835391028027457,
+              "angular_rad_s": 0.427105591242261,
+              "linear_m_s": 0.03795440683056547,
+              "pad_mm": 0.08676622305015311,
+              "plate_mm": 0.01072444027922008
+            },
+            "relative_z_mm": -0.02072913406353516
+          },
+          "phase": "Place"
+        },
+        {
+          "device": {
+            "article_z_mm": -0.007331371307373047,
+            "current": "lr",
+            "fixed_peak": 4,
+            "moving_range": [
+              8,
+              8
+            ],
+            "mug_axial_mm": -0.011131577595179465,
+            "over": [],
+            "pad_z_mm": -0.018477439880371094,
+            "previous": "lr",
+            "ratio": {
+              "angle_deg": 0.022961398539878206,
+              "angular_rad_s": 0.06348847015469565,
+              "linear_m_s": 0.041650804250090455,
+              "pad_mm": 0.07809730425363773,
+              "plate_mm": 0.031133111624841683
+            },
+            "relative_z_mm": -0.011146068572998047
+          },
+          "endpoint": true,
+          "frame": 332,
+          "host": {
+            "article_z_mm": -0.008733388352277771,
+            "current": "lr",
+            "fixed_peak": 4,
+            "moving_range": [
+              8,
+              8
+            ],
+            "mug_axial_mm": -0.010511171335821246,
+            "over": [],
+            "pad_z_mm": -0.019271982166002566,
+            "previous": "lr",
+            "ratio": {
+              "angle_deg": 0.050150105285339044,
+              "angular_rad_s": 0.6174756097778109,
+              "linear_m_s": 0.10956913124226719,
+              "pad_mm": 0.07887257541583861,
+              "plate_mm": 0.05947695705353077
+            },
+            "relative_z_mm": -0.010538593813724795
+          },
+          "initial": "lr",
+          "missed": false,
+          "native": {
+            "article_z_mm": -1.1799102694887154e-05,
+            "current": "lr",
+            "fixed_peak": 5,
+            "moving_range": [
+              8,
+              8
+            ],
+            "mug_axial_mm": -0.01650554752821165,
+            "over": [],
+            "pad_z_mm": -0.016517000428484252,
+            "previous": "lr",
+            "ratio": {
+              "angle_deg": 9.85063890943994e-05,
+              "angular_rad_s": 0.0013407658712715875,
+              "linear_m_s": 0.00011072836215652371,
+              "pad_mm": 0.06953596229082819,
+              "plate_mm": 4.730686079398962e-05
+            },
+            "relative_z_mm": -0.016505201325789365
+          },
+          "phase": "Place"
+        },
+        {
+          "device": {
+            "article_z_mm": -0.005781650543212891,
+            "current": "lr",
+            "fixed_peak": 4,
+            "moving_range": [
+              4,
+              8
+            ],
+            "mug_axial_mm": -0.005773044633968993,
+            "over": [],
+            "pad_z_mm": -0.011563301086425781,
+            "previous": "lr",
+            "ratio": {
+              "angle_deg": 0.012377833066380621,
+              "angular_rad_s": 0.06794873073072945,
+              "linear_m_s": 0.004116668580255447,
+              "pad_mm": 0.04753119132834568,
+              "plate_mm": 0.02418564972067979
+            },
+            "relative_z_mm": -0.005781650543212891
+          },
+          "endpoint": true,
+          "frame": 333,
+          "host": {
+            "article_z_mm": -0.00804256360642519,
+            "current": "lr",
+            "fixed_peak": 4,
+            "moving_range": [
+              3,
+              8
+            ],
+            "mug_axial_mm": -0.006086910149988967,
+            "over": [],
+            "pad_z_mm": -0.014153706718367243,
+            "previous": "lr",
+            "ratio": {
+              "angle_deg": 0.03362841609737285,
+              "angular_rad_s": 0.47139466696636084,
+              "linear_m_s": 0.08602240835728127,
+              "pad_mm": 0.05719533473129182,
+              "plate_mm": 0.04949794052103386
+            },
+            "relative_z_mm": -0.006111143111942052
+          },
+          "initial": "lr",
+          "missed": false,
+          "native": {
+            "article_z_mm": 0.002299719038756365,
+            "current": "lr",
+            "fixed_peak": 5,
+            "moving_range": [
+              1,
+              8
+            ],
+            "mug_axial_mm": -0.012707299405207095,
+            "over": [],
+            "pad_z_mm": -0.010407302037829247,
+            "previous": "lr",
+            "ratio": {
+              "angle_deg": 0.006242568711774223,
+              "angular_rad_s": 0.02994999245399224,
+              "linear_m_s": 0.017538071850345494,
+              "pad_mm": 0.05039179894946963,
+              "plate_mm": 0.03224283270595844
+            },
+            "relative_z_mm": -0.012707021076585612
+          },
+          "phase": "Place"
+        }
+      ],
+      "record": "4b5c6f28feb72efbe3d46539273d54f813c6b197bae02d825c9dc371f0218fc1"
+    }
+  },
+  "source": "155a16504086e3373fb82682edb8cb48ca045e771833ef7d76686e9ca98bcad7"
+}

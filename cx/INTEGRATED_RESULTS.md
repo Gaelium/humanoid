@@ -1020,3 +1020,35 @@ on each run, with maximum gaps of 20.65 and 20.90 s over the
 worker lifetimes. No desktop activity or estimate for missing
 samples enters these rates. Cold setup and verification dominate
 a single request even though a warm batch is fast.
+
+### Which measurement explains the 18 missed referrals?
+
+**Angular velocity in every case.** The [paired
+readback](results/cxrigid11_response.json) resolved the original
+five response components for all 10 and 27 disputed pairs. It used
+the [stored endpoints](mug_response.py) and no new integration.
+Each row below compares current and stale commands starting from
+the same state. The trigger remains strictly above 0.10 rad/s.
+
+| Item only, previously missed pairs | 3.3.7 | 4.1.0 | GPU |
+|---|---:|---:|---:|
+| Transfer 276–292, norm of angular velocity difference, rad/s | 0.10588–0.16743 | 0.08706–0.15113 | 0.03063–0.08994 |
+| Place 313, same units | 0.11041 | 0.10055 | 0.08933 |
+| Pairs over the angular limit | 18/18 | 15/18 | 0/18 |
+
+All 18 passed the individual endpoint checks. Subtracting two
+accepted endpoints can still produce the wrong decision. Neither
+the contact count nor the near-limit rule caught these cases.
+Both jaws touched the article at the recorded start and at both
+predicted endpoints on a common 3.3.7 geometry check, for all three
+sets of poses. None had active fixed support during the forecast.
+This check cannot establish a common contact force or continuous
+two-jaw engagement.
+
+At frame 313 the A pad midpoint shifted down by 0.04691, 0.04689
+and 0.04670 mm respectively. The mug origin shifted down by
+0.01947, 0.02179 and 0.03058 mm. Across all 18, the largest signed
+axial change in magnitude was 0.02744 mm. There is still no resolved
+descent direction. Continue to require both native responses on a
+held object. Keep GPU optical and path decisions subject to their
+separate full-precision checks.

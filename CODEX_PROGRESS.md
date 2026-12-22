@@ -1354,3 +1354,19 @@ was 2,314 MiB and peak GPU temperature was 49 °C. The device projection
 matched independent quaternion conversion. Neither case offered a
 resolved axial preference at Place. The item-only screen missed 18
 numerical disputes. Keep that rule out of autonomous command selection.
+
+## 22 December UTC · Grip depth and contact location
+
+[Long with a 16 mm opening](cxcloth/results18.md) retained only
+648/6,120 paired carry checks. Its 43.462 mm patch displacement and
+0.046 mm hold rise failed separately. Verified 449 frames. No
+sustained qualification, no rerun. The 1,471,140 new steps averaged
+195.60/s fresh and 183.46/s with admission. The [physical gap
+register](SIM_GAP.md) now distinguishes the full-width spoon tip
+contacts from the absence of sampled tip contact on the changed mugs.
+
+The [saved mug response comparison](cx/results/cxrigid11_response.json)
+identified angular velocity on all 18 previously unflagged pairs.
+Opposed jaw contact at the endpoints did not suffice to predict the
+response. Keep both native references and all previous vetoes. No
+additional dynamics or new household success from the analysis.

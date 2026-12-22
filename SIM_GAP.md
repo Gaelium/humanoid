@@ -54,3 +54,30 @@ data cannot earn level 3 agreement. Do not add evidence levels.
 The [R3 and R4 comparison plan](cxreal/CLOTH_SERVO.md) fixes the cloth landmarks, crossing check, contact comparisons and delayed actuator requests before further scoring. The two-step combined Long force control checks the implementation only. It supplies no physical material coefficient or grip result. No new K1–K5 measurements or installed servo data have been used.
 
 [Long acquisition](cxcloth/results20.md) verified 480/480 opposed checks, zero lower load, 74 loaded jaw observations and 6.512 mm minimum heel clearance for the combined face. It stops before lift. K5 material slip and clean physical release remain unresolved at level 0.
+
+## Which part of the finger should change first?
+
+Prioritize the [flush local cap](hardware/cx_gripper/FACES.md) at the
+existing 64 mm tip width. Keep the broad heel and include the
+continuous face as the comparison at equal material and thickness.
+
+* In the [friction-only lifts](cxcloth/results19.md), the minimum
+  sampled distances to the heel and insert end were 6.483 and
+  3.317 mm on Short, 5.625 and 11.423 mm on Long. All 529 loaded
+  finger samples cleared the 0.02 mm uncertainty band. The uniform
+  law leaves a seam and its effect on release untested.
+* The [two integrated mug carries](cx/results/cxplace03_opening.json)
+  showed no tip or strip contact at any of 215 sampled instants.
+  The local cap leaves the heel unchanged. There is no evidence
+  here that it would fix the mug's 12.304 mm drift. Check grasp
+  geometry independently.
+* All 4,637 [G9 spoon contacts](cx/results/cxspan03_recovery.json)
+  landed on the flat tip strip (2,620) or its rounded nose (2,017).
+  A 48 mm span would lose recorded opposing
+  support on 251 of 375 opposed frames. Keep the full width and
+  inspect both end radii and edge lift in a future fit comparison.
+
+These are simulated contact observations on known tasks. They do
+not establish a seam tolerance, material choice, safe load or
+measured retention benefit. A sticking or snagging join still vetoes
+the cap even if grip improves. Keep K5 at level 0.
