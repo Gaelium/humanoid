@@ -132,6 +132,7 @@
     "elbow_range": {"value":[-0.4823,2.8593],"basis":"file","source":"xle_mjcf"},
     "wrist_range": {"value":[-1.7615,1.8385],"basis":"file","source":"xle_mjcf"},
     "roll_range": {"value":[-3.1416,3.1416],"basis":"file","source":"xle_mjcf"},
+    "adapter_kg": {"value":0.03,"basis":"estimated","source":"repo","note":"jaws to roll joint; replaces the wrist housing with two roll motors (0.31 kg) that the other bodies need"},
     "link_kg": {"value":{"base":0.119,"upper":0.162,"fore":0.148,"wrist":0.066},"basis":"file","source":"xle_mjcf"},
     "stock_hand_kg": {"value":0.113,"basis":"file","source":"xle_mjcf"},
     "head_x_m": {"value":-0.125,"basis":"file","source":"xle_mjcf"},

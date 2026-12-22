@@ -1,10 +1,10 @@
-"""The scored comparison: package 2's runner on any body.
+"""The scored comparison: package 2's runner on any body and hand.
 
     python -m simq submit --batch BATCH --track pkg6 --entry bodies.trial:one --jobs jobs.jsonl
 
-Takes the parameters of ``score.run:one`` and returns its answer. outboard155 goes straight through. Any other body
-is planned by ``planner.plan_case``, so a refusal carries its reason; room, errors, robot, controller and scoring stay
-package 2's. Planner switches other than none are refused, because they were written for the reference body.
+Takes the parameters of ``score.run:one`` and returns its answer. outboard155 is planned as package 2 plans it. Any
+other body goes through ``planner.plan_case``, so a refusal carries its reason; room, errors, robot, controller and
+scoring stay package 2's. Planner switches are refused there, because they were written for the reference body.
 """
 import bodies
 
@@ -13,9 +13,7 @@ from . import planner
 
 def one(p):
     from score import controllers, run
-    body = p.get("body", "outboard155")
-    if body == "outboard155":
-        return run.one(p)
+    body, hand = p.get("body", "outboard155"), p.get("hand", "broad")
 
     def plan(case, room, options):
         if options:
@@ -24,9 +22,10 @@ def one(p):
         return controllers.Plan(prog, refusal, believed=room, info=dict(body=detail))
 
     keep = controllers._plan
-    controllers._plan = plan
     try:
-        with bodies.using(body):
+        if body != "outboard155":
+            controllers._plan = plan
+        with bodies.using(body, hand):
             return run.one(p)
     finally:
         controllers._plan = keep

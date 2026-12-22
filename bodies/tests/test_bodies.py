@@ -95,10 +95,34 @@ class Models(unittest.TestCase):
         self.assertAlmostEqual(new.body_mass.sum() - ref.body_mass.sum(), 2. * (new.body("afore").mass[0] - ref.body("afore").mass[0]))
 
     def test_masses(self):
-        for body, want in (("aharobot", 51.), ("xlerobot", 12. - 2. * .113 + 2. * .7588)):
+        for body, want in (("aharobot", 51.), ("xlerobot", 12. - 2. * .113 + 2. * (.7587 - .310 + .030))):
             with self.subTest(body=body), bodies.using(body):
                 m = compiled(body).m
                 self.assertAlmostEqual(m.body_mass.sum() - m.body("article").mass[0], want, places=2)
+
+    def test_five_axis_hand_loses_only_the_roll_housing(self):
+        jaws = lambda m, t: {n: m.body(t + n).mass[0] for n in ("lfinger", "rfinger")}
+        ref = compiled("outboard155").m
+        with bodies.using("xlerobot"):
+            new = compiled("xlerobot").m
+        for tag in "ab":
+            self.assertEqual(jaws(ref, tag), jaws(new, tag))
+            self.assertAlmostEqual(ref.body(tag + "wrist").mass[0] - new.body(tag + "wrist").mass[0], .310 - .030, places=6)
+
+    def test_hands_of_package_5_stay_on_every_body(self):
+        try:
+            from hardware.hand import mjcf
+        except ImportError:
+            self.skipTest("hardware/hand is not merged here")
+        for body in bodies.BODIES:
+            with self.subTest(body=body), bodies.using(body, "cad_pair"):
+                case = dict(CASE, **bodies.settings(body, "cad_pair"))
+                m = world.World(world.settings(case, domain.conditions(case))).m
+                for tag, hand in (("a", "slim"), ("b", "broad")):
+                    self.assertAlmostEqual(m.geom(tag + "lpad").size[2], 5e-4 * mjcf.P.HANDS[hand].heel)
+        with mjcf.installed(), bodies.using("aharobot"), self.assertRaises(ValueError):
+            case = dict(CASE, design="aharobot", variant="hand_pair")
+            world.World(world.settings(case, domain.conditions(case)))
 
     def test_solver_agrees_with_the_compiled_model(self):
         rng = np.random.default_rng(3)
@@ -240,7 +264,7 @@ class Refusals(unittest.TestCase):
         self.assertEqual((t["planned"], t["kinematic"], t["cannot"]), (0, 1, ["cup"]))
 
     def test_a_weight_the_drives_cannot_hold_is_refused(self):
-        out = screen.one(dict(body="xlerobot", blocks=[0], start=5, count=1))["rows"][0]
+        out = screen.one(dict(body="xlerobot", blocks=[0], start=12, count=1))["rows"][0]           # a sink
         self.assertEqual(out["refusal"], "payload_over_limit")
         load = out["detail"]["load"]
         self.assertGreater(load["ratio"], 1.)

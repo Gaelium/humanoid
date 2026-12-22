@@ -41,7 +41,7 @@ def one(p):
     rows = []
     cases = order(p["blocks"])[p["start"]:p["start"] + p["count"]]
     extra = bodies.settings(p["body"], p.get("hand", "broad"))
-    with bodies.using(p["body"]):
+    with bodies.using(p["body"], p.get("hand", "broad")):
         for case in cases:
             case = dict(case, mode="M", **extra)
             t0 = time.perf_counter()

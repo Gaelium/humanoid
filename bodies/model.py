@@ -19,7 +19,7 @@ import mujoco as mj
 import numpy as np
 
 from fable import hardware, kin
-from robot import home_motion
+from robot import cad_load, home_motion
 
 from . import serial
 from .arms import Serial5, TwoLink
@@ -188,6 +188,7 @@ def xle(b, doc):
     paint = {"a": ".02 .58 .54 1", "b": ".09 .28 .43 1"}
     for tag, side in zip("ab", (1, -1)):
         hand = doc.find(f".//body[@name='{tag}wrist']")
+        unhouse(doc, tag, 1e3 * f("adapter_kg"))
         base.remove(base.find(f"body[@name='{tag}carriage']"))
         put(geom(doc, tag + "ballast"), mass=.001, contype="0", conaffinity="0")
         put(doc.find(f".//joint[@name='{tag}weight']"), range=(-1., 3.))
@@ -239,6 +240,21 @@ def xle(b, doc):
     return start
 
 
+def unhouse(doc, tag, grams):
+    """Take the wrist housing with its two roll motors off the hand and bolt the jaws on with a small adapter.
+    On this body the roll motor sits in the arm, so that housing is a part of the other bodies, not of the hand."""
+    wrist, palm = doc.find(f".//body[@name='{tag}wrist']"), geom(doc, tag + "palm")
+    own = wrist.find("inertial")
+    read = lambda key, scale: scale * np.array([float(x) for x in own.get(key).split()])
+    xx, yy, zz, xy, xz, yz = read("fullinertia", 1e9)
+    housing = cad_load.stationary("guard", float(palm.get("mass")) / .365)[0]
+    parts = [(1e3 * float(own.get("mass")), read("pos", 1e3), np.array([[xx, xy, xz], [xy, yy, yz], [xz, yz, zz]]))]
+    parts += [(-g, x, -j) for g, x, j in housing] + [cad_load.box(grams, [64., 0., 0.], [24., 25., 20.])]
+    wrist.remove(own)
+    cad_load.inertia(wrist, cad_load.combine(parts))
+    put(palm, size=(.024, .025, .020))
+
+
 def hand_mass(doc, tag="a"):
     """Everything that turns with the roll joint."""
     total = 0.
@@ -263,12 +279,14 @@ def arm_of(name, *reference):
 
 
 def build(name, c, plan):
-    """``fable.hardware.build`` for any body: (Build, MjModel, MjData, xml, plan)."""
+    """``fable.hardware.build`` for any body: (Build, MjModel, MjData, xml, plan). A hand given as ``variant`` stays on."""
     rule = SPEC[name]["build"]
     if rule is None:
         return ORIGINAL(c, plan)
+    if hardware.flat_forearm in hardware.VARIANTS.get(c.get("variant"), ()):
+        raise ValueError(f"{c['variant']} changes the forearm, which is the business of the body: name a hand only")
     with serial.reference_gears():
-        b, _, _, xml, plan = ORIGINAL(dict(c, design="outboard155", variant=None), plan)
+        b, _, _, xml, plan = ORIGINAL(dict(c, design="outboard155"), plan)
     doc = ET.fromstring(xml)
     start = BUILDS[rule](b, doc)
     b.start.update(start)
