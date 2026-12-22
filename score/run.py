@@ -24,7 +24,8 @@ from .observe import Observer
 
 KEEP = ("dock_mm dock_deg prior_mm acquired_ms carry_fraction first_loss drift_mm overlap_ms clear_s rise_mm open_result "
         "stroke_mm peak_scrub_N end_mm heading_deg tilt_deg peak_tilt_deg free retreat_mm speed_m_s supported_s reach_min_mm "
-        "duty_ratio wrist_Nm wrist_N tip_mm wheel_slip_mm interference saturated_fraction delay_ms frames_lost deepest").split()
+        "duty_ratio wrist_Nm wrist_N tip_mm wheel_slip_mm interference saturated_fraction delay_ms frames_lost deepest attempts "
+        "extra_s").split()
 
 
 if not hasattr(play._Silent, "standard_normal"):  # asked of the lead: rig/play.py breaks every scrubbing task without it

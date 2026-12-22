@@ -20,7 +20,7 @@ from . import sets, table
 
 REFERENCE = Path(__file__).resolve().parent / "regress30.json"
 CONDITIONS = ("none", "firstbuild")
-SAME = ("executed", "delivered", "strict", "delivered_with_touch", "cause")
+SAME = ("executed", "delivered_with_touch", "delivered", "strict", "cause")
 
 
 def jobs(options=None):
@@ -64,14 +64,14 @@ def main():
     if a.do == "accept":
         if bad or len(new) != 60 or len(commits) != 1:
             raise SystemExit(f"Not a complete batch of one commit: {len(new)} of 60 runs, {len(bad)} jobs failed")
-        head = dict(batch=a.name, commit=commits.pop(), delivered={c: sum(r["delivered"] for k, r in new.items() if k.endswith(c)) for c in CONDITIONS})
+        head = dict(batch=a.name, commit=commits.pop(), with_touch={c: sum(r["delivered_with_touch"] for k, r in new.items() if k.endswith(c)) for c in CONDITIONS})
         REFERENCE.write_text(json.dumps(head)[:-1] + ', "runs": {\n' + ",\n".join(f"{json.dumps(k)}: {json.dumps(r)}" for k, r in new.items()) + "\n}}\n")
         return print(f"{REFERENCE.name}: {head}")
     old = json.loads(REFERENCE.read_text())
     same, changed = compare(old["runs"], new)
     for c in CONDITIONS:
         n = [r for k, r in new.items() if k.endswith(c)]
-        print(f"{c}: delivered {sum(r['delivered'] for r in n)} of {len(n)}, reference {old['delivered'][c]} of 30 ({old['commit'][:9]})")
+        print(f"{c}: delivered with touch {sum(r['delivered_with_touch'] for r in n)} of {len(n)}, reference {old['with_touch'][c]} of 30 ({old['commit'][:9]})")
     print(f"same final state in {same} of {len(old['runs'])} runs; {len(changed)} verdicts changed")
     print("\n".join(changed + [f"NO RESULT {x}" for x in bad]))
     sys.exit(bool(changed or bad))

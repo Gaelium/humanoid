@@ -1,21 +1,23 @@
 """What a finished run is worth. Pure functions of a ``run/1`` record, so every number can be recomputed from the log.
 
-delivered             right end state, and no collision, drop or tip. The headline number.
+delivered_with_touch  the headline (owner answer 4): right end state, no drop or tip, and no accidental contact. A
+                      deliberate fingertip touch on the supporting surface, as score/observe.py defines it, is allowed
+                      up to TOUCH_N per hand. A controller that never feels scores the same here as on delivered.
+delivered             right end state, and no collision, drop or tip, where a deliberate touch is a collision too.
 strict                every existing gate as it always was: the credit rule of fable/compare.py. Also needs no drop.
-delivered_with_touch  as delivered, but fingertips (pad, strip, nose) may touch the supporting surface with at most
-                      TOUCH_N. Any other contact still fails. Whether this may lead is the owner's decision.
 cause                 seeing, reaching, gripping, carrying, releasing or refusing for a run that was not delivered;
                       "simulation" when the simulator or the harness broke instead of the robot.
 
-``deep_contact`` (more than 5 mm of overlap in the contact model) fails strict only. Such a run may count as
-delivered on physics that cannot be trusted, so score/table.py prints how many there are.
+Contacts shorter than 20 ms never were collisions (robot/monitor.py) and are none here. ``deep_contact`` (more than
+5 mm of overlap in the contact model) fails strict only. Such a run may count as delivered on physics that cannot be
+trusted, so score/table.py prints how many there are.
 """
 from fable.compare import credited
 
 END = ("place", "stable", "reorient", "open", "work", "release")
 BROKEN = ("solver", "error")
 CARRY = ("slip", "pair", "shared", "lift", "work", "open")
-TOUCH_N = 10.           # N per hand, the limit the dish tasks already have for pressing on the support (my pick)
+TOUCH_N = 10.           # N per hand. My pick: what the dish gate already allows for pressing on the support
 JUST = .15              # s after the grip closes: a hold lost this early was never a hold
 OFF_MM, TILT = 25., 12. # the placing gates of robot/home.py, asked of the article as the hand opens
 
@@ -38,12 +40,15 @@ def delivered(r):
     return _ended_well(r) and "collision" not in r["events"]
 
 
+def _too_hard(r):
+    return (_seen(r).get("feel_N") or 0.) > TOUCH_N
+
+
 def delivered_with_touch(r):
     if delivered(r):
         return True
     seen = _seen(r)
-    touch = seen.get("touch")
-    return bool(_ended_well(r) and touch and seen.get("other_collision_s") is None and touch["peak_N"] <= TOUCH_N)
+    return bool(_ended_well(r) and seen.get("feel_N") is not None and seen["accident_s"] is None and not _too_hard(r))
 
 
 def gates(r):
@@ -61,7 +66,12 @@ def stage(r):
     """Physical stage at which the run went wrong, from events and times: reaching, gripping, carrying, releasing."""
     m, events, seen = r["metrics"], set(r["events"]), _seen(r)
     w, bad = seen["windows"], wrong_end(r)
-    knocks = [r["event_s"][e] for e in ("collision", "tip") if e in events] + ([seen["drop"]["t"]] if seen.get("drop") else [])
+    knocks = [seen["drop"]["t"]] if seen.get("drop") else []
+    knocks += [r["event_s"]["tip"]] if "tip" in events else []
+    if "collision" in events:
+        knocks += [seen["accident_s"]] if seen["accident_s"] is not None else []
+        if seen["feel_N"] is not None and (_too_hard(r) or not (knocks or bad)):
+            knocks.append(seen["feel_s"])       # a deliberate touch is to blame only if it was too hard or nothing else was wrong
     first = min(knocks, default=float("inf"))
     lost, let_go = m.get("first_loss"), seen.get("at_release") or {}
     if first < w["grip"] or bad and {"park", "disturb"} & events:

@@ -12,8 +12,11 @@ ROOT = Path(__file__).resolve().parents[1]
 WINDOWS = dict(grip=5., take=6.7, share=None, release=12., stop=16.)
 
 
-def run(events=(), task="mug", drop=None, touch=None, other=None, off=0., refusal=None, **metrics):
-    seen = dict(windows=WINDOWS, drop=drop, touch=touch, other_collision_s=other, at_release=dict(off_mm=off, tilt_deg=0.))
+def run(events=(), task="mug", drop=None, felt=None, accident=True, off=0., refusal=None, **metrics):
+    """``felt``: peak force of a deliberate touch at 4.8 s. ``accident``: whether the collision was one, or its time."""
+    hit = dict(events).get("collision") if accident is True else accident or None
+    seen = dict(windows=WINDOWS, drop=drop, accident_s=hit, feel_N=felt, feel_s=None if felt is None else 4.8,
+                at_release=dict(off_mm=off, tilt_deg=0.))
     m = dict(dict(screen_mm=8., free=True, first_loss=None, observed=seen), **metrics)
     r = dict(format="run/1", source="sim", request=dict(set="x", index=0, task=task, cell="same", familiar=True), controller="known",
              options={}, body="outboard155", hand="broad", stepper="python", executed=refusal is None, refusal=refusal,
@@ -46,14 +49,16 @@ class Verdicts(unittest.TestCase):
         self.assertEqual(self.three(r) + (r["metrics"]["gates"],), (False, False, False, True))
 
     def test_touch(self):
-        soft = dict(peak_N=6., ms=80., first_s=4.8, at_peak=["alpad", "Enter", 4.9])
         hit = [("collision", 4.8)]
-        self.assertEqual(self.three(run(hit, touch=soft)), (False, False, True))
-        self.assertEqual(self.three(run(hit, touch=dict(soft, peak_N=verdict.TOUCH_N + .1))), (False, False, False))
-        self.assertEqual(self.three(run(hit, touch=soft, other=7.)), (False, False, False))     # something else was hit too
-        self.assertEqual(self.three(run(hit)), (False, False, False))
-        self.assertEqual(self.three(run([*hit, ("place", 16.)], touch=soft)), (False, False, False))
-        self.assertEqual(self.three(run(touch=dict(soft, peak_N=50.))), (True, True, True))     # under 20 ms: no collision event
+        self.assertEqual(self.three(run(hit, felt=6., accident=None)), (False, False, True))
+        self.assertEqual(self.three(run(hit, felt=verdict.TOUCH_N, accident=None)), (False, False, True))
+        self.assertEqual(self.three(run(hit, felt=verdict.TOUCH_N + .1, accident=None)), (False, False, False))
+        self.assertEqual(self.three(run(hit, felt=6., accident=7.)), (False, False, False))     # something else was hit too
+        self.assertEqual(self.three(run(hit)), (False, False, False))                           # a finger that brushed the table
+        self.assertEqual(self.three(run([*hit, ("place", 16.)], felt=6., accident=None)), (False, False, False))
+        self.assertEqual(self.three(run(felt=50.)), (True, True, True))                         # under 20 ms: never was a collision
+        self.assertEqual(run(hit, felt=6., accident=None)["cause"], "reaching")
+        self.assertEqual(run([*hit, ("place", 16.)], felt=6., accident=None, first_loss=[9., "Transfer", "a"])["cause"], "carrying")
 
     def test_causes(self):
         lost = [6.75, "Lift", "a"], [9., "Transfer", "a"]
