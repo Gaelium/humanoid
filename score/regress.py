@@ -23,8 +23,7 @@ CONDITIONS = ("none", "firstbuild")
 SAME = ("executed", "delivered_with_touch", "delivered", "strict", "cause")
 
 
-def jobs(options=None):
-    more = dict(options=options) if options else {}
+def jobs(**more):
     return [dict(set=sets.DEV, index=i, controller="known", conditions=list(CONDITIONS), **more) for i in range(30)]
 
 
@@ -53,10 +52,11 @@ def main():
     ap.add_argument("do", choices=("submit", "check", "accept"))
     ap.add_argument("name")
     ap.add_argument("--track", default="merge")
+    ap.add_argument("--stepper", default="python", help="c: the compiled stepper of package 1, which must give the same final states")
     a = ap.parse_args()
     if a.do == "submit":
         with tempfile.NamedTemporaryFile("w", suffix=".jsonl") as f:
-            f.write("\n".join(map(json.dumps, jobs())))
+            f.write("\n".join(map(json.dumps, jobs(**({"stepper": a.stepper} if a.stepper != "python" else {})))))
             f.flush()
             sys.exit(subprocess.call([sys.executable, "-m", "simq", "submit", "--batch", a.name, "--track", a.track,
                                       "--entry", "score.run:one", "--jobs", f.name, "--note", "30-request regression"]))

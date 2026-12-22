@@ -10,6 +10,7 @@ Parameters: set, index, controller (known, camera), conditions (names of score.c
 sideways (``offset`` "scene" shifts everything), and the old feedback player with raw forces. Never use it for a score.
 """
 import argparse
+import contextlib
 import copy
 import json
 import time
@@ -38,10 +39,13 @@ def sha(x):
 
 
 def stepper(name):
-    known = getattr(sim, "STEPPERS", {"python": sim.PythonStepper})
-    if name not in known:
-        raise ValueError(f"Unknown stepper {name}")
-    return known[name]
+    """python, or c: package 1's compiled one, which must give the same bits and says so if it fell back to Python."""
+    if name == "python":
+        return sim.PythonStepper
+    if name == "c":
+        from rig import kernel
+        return kernel.CStepper
+    raise ValueError(f"Unknown stepper {name}")
 
 
 def build(prog, c, options, **kw):
@@ -55,6 +59,12 @@ def build(prog, c, options, **kw):
 
 def one(p):
     """Returns {"runs": [...]}, one checked run/1 record per condition."""
+    using = getattr(bodies, "using", None)      # package 6: another body needs its own arm solver and model builder
+    with using(p.get("body", "outboard155")) if using else contextlib.nullcontext():
+        return _one(p)
+
+
+def _one(p):
     request = sets.request(p["set"], p["index"], p.get("claim"))
     salt, back = sets.salt(p["set"], p.get("claim")), bool(p.get("legacy"))
 
@@ -132,6 +142,7 @@ def _execute(r, plan, room, errors, hidden, salt, p, back):
         r["metrics"].update(peak_N=m["support_audit"]["peak_N"])
     if watch.robot is not None:
         r["metrics"]["observed"] = watch.report()
+    r["stepper"] = robot.stepper.name
     r["hashes"].update(assets=robot.assets, initial=robot.metrics["initial_sha256"], final=m.get("final_sha256"))
 
 
