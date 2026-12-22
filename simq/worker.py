@@ -88,7 +88,8 @@ def slot(n, conf, stop, until_empty):
                 if child is None:
                     child = Child(row["commit_sha"], cpu, log)
                 child.jobs += 1
-                child.p.stdin.write(json.dumps(dict(id=row["id"], entry=row["entry"], params=json.loads(row["params"]))) + "\n")
+                child.p.stdin.write(json.dumps(dict(id=row["id"], entry=row["entry"], params=json.loads(row["params"]),
+                                                    out=str(store.HOME / "runs" / row["batch"] / row["key"]))) + "\n")
                 child.p.stdin.flush()
                 head = child.line(t0 + row["timeout"], stop)
                 body = child.line(time.time() + 60, stop) if isinstance(head, dict) else head

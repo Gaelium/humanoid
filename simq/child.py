@@ -20,6 +20,8 @@ def main():
         job = json.loads(line)
         t = time.perf_counter()
         try:
+            os.environ["SIMQ_OUT"] = job["out"]
+            os.makedirs(job["out"], exist_ok=True)
             module, name = job["entry"].split(":")
             record = getattr(importlib.import_module(module), name)(job["params"])
             answer = dict(status="done", record=record)

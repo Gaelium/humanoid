@@ -15,7 +15,7 @@ HOME = Path(os.environ.get("SIMQ_HOME") or ROOT.parent / "simq")
 PRIORITY = {"pkg1": 10, "pkg2": 20, "pkg3": 30, "pkg4": 35, "pkg5": 40, "pkg6": 50, "merge": 5}
 SCHEMA = """
 create table if not exists batches(name text primary key, track text, commit_sha text, entry text, priority int,
-  timeout real, created real, note text, held int default 0);
+  timeout real, created real, note text, held int default 0, exclusive int default 0);
 create table if not exists jobs(id integer primary key, batch text, key text, params text, status text default 'queued',
   attempts int default 0, machine text, worker int, started real, ended real, unique(batch, key));
 create index if not exists open_jobs on jobs(status, batch);
@@ -100,7 +100,7 @@ def key_of(params):
     return hashlib.sha256(json.dumps(params, sort_keys=True).encode()).hexdigest()[:16]
 
 
-def submit(db, name, track, rev, entry, jobs, timeout=900., priority=None, note=""):
+def submit(db, name, track, rev, entry, jobs, timeout=900., priority=None, note="", exclusive=False):
     """Add jobs. The same name may be submitted again with the same commit: only new jobs are added."""
     sha = commit(rev)
     old = db.execute("select * from batches where name=?", (name,)).fetchone()
@@ -108,8 +108,8 @@ def submit(db, name, track, rev, entry, jobs, timeout=900., priority=None, note=
         raise SystemExit(f"Batch {name} exists with commit {old['commit_sha'][:9]} and entry {old['entry']}. Use a new name.")
     db.execute("begin immediate")
     if not old:
-        db.execute("insert into batches(name,track,commit_sha,entry,priority,timeout,created,note) values(?,?,?,?,?,?,?,?)",
-                   (name, track, sha, entry, PRIORITY.get(track, 60) if priority is None else priority, timeout, time.time(), note))
+        db.execute("insert into batches(name,track,commit_sha,entry,priority,timeout,created,note,exclusive) values(?,?,?,?,?,?,?,?,?)",
+                   (name, track, sha, entry, PRIORITY.get(track, 60) if priority is None else priority, timeout, time.time(), note, exclusive))
     n = 0
     for p in jobs:
         n += db.execute("insert or ignore into jobs(batch,key,params) values(?,?,?)",
@@ -120,8 +120,12 @@ def submit(db, name, track, rev, entry, jobs, timeout=900., priority=None, note=
 
 def claim(db, who, slot):
     db.execute("begin immediate")
-    row = db.execute("select j.*, b.commit_sha, b.entry, b.timeout from jobs j join batches b on b.name=j.batch "
+    row = db.execute("select j.*, b.commit_sha, b.entry, b.timeout, b.exclusive from jobs j join batches b on b.name=j.batch "
                      "where j.status='queued' and b.held=0 order by b.priority, b.created, j.id limit 1").fetchone()
+    busy = db.execute("select count(*) n, coalesce(max(b.exclusive),0) alone from jobs j join batches b on b.name=j.batch "
+                      "where j.status='running' and j.machine=?", (who,)).fetchone()
+    if row and (busy["alone"] or (row["exclusive"] and busy["n"])):
+        row = None              # an exclusive job (timing, wall-clock faults) runs with no other job beside it
     if row:
         db.execute("update jobs set status='running', attempts=attempts+1, machine=?, worker=?, started=?, ended=null where id=?",
                    (who, slot, time.time(), row["id"]))

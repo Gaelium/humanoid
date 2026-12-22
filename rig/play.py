@@ -1,0 +1,98 @@
+"""Plays a planned Fable program through the shared interface, and runs any controller on any robot."""
+import copy
+
+import numpy as np
+
+from . import api
+
+
+class Player:
+    """Open-loop playback of ``prog``. Subclasses change the command in ``adjust``; that is where
+    feeling for the surface, wrist-camera correction and retries go."""
+
+    def __init__(self, prog, spec, kin=None):
+        self.prog, self.spec, self.kin = copy.deepcopy(prog), spec, kin
+        self.k = 0
+        self.ticks = round(prog.duration / spec.period_s)
+        self.step_s = spec.period_s
+
+    def step(self, reading):
+        if self.k >= self.ticks:
+            return None
+        t = round(self.k * self.step_s, 7)
+        phase, goals, x, speed, closed = self.prog.at(t)
+        c = api.Command(t=t, q={"a": np.array(goals[0]), "b": np.array(goals[1])}, base=(x, speed), phase=phase,
+                        jaw={k: api.Grip(self.prog.gap, self.prog.effort if k in closed else None) for k in "ab"})
+        self.k += 1
+        return self.adjust(c, reading)
+
+    def adjust(self, command, reading):
+        return command
+
+
+class HookPlayer(Player):
+    """Existing ``plan.feedback`` hooks (dish landing, scrub pressure) fed from readings.
+
+    The hooks were written for raw simulator forces and add their own noise and delay. Here noise and
+    delay are already in the reading, so theirs are switched off.
+    """
+
+    def __init__(self, prog, spec, kin=None):
+        super().__init__(prog, spec, kin)
+        self.hook = getattr(self.prog, "feedback", None)
+        if self.hook is not None:
+            self.hook.prog = self.prog              # the copy, so that grip easing reaches this player
+            self.hook.rng = _Silent()
+            self.hook.reset = _reset(self.hook)
+        self.forces = [np.zeros(3), np.zeros(3)]
+        self.delay = 0
+
+    def adjust(self, c, reading):
+        if self.hook is None:
+            return c
+        for n, k in enumerate("ab"):
+            pitch = reading.q[k][4]
+            if np.sin(pitch) > .5:                  # a hand pointing down: axial cell to vertical force
+                self.forces[n][2] = -reading.wrist_N[k] / np.sin(pitch)
+        goals = self.hook(c.t, c.phase, np.stack([c.q["a"], c.q["b"]]), self, self)
+        c.q = {"a": goals[0], "b": goals[1]}
+        c.jaw = {k: api.Grip(g.open_m, None if g.force_N is None else self.prog.effort) for k, g in c.jaw.items()}
+        return c
+
+
+class _Silent:
+    def normal(self, *_, **__):
+        return 0.
+
+
+def _reset(hook):
+    original = hook.reset
+
+    def reset():
+        original()
+        hook.rng = _Silent()
+    return reset
+
+
+def run(robot, controller, stream=None):
+    """The one loop. Returns the stop reason; never raises for a stop."""
+    reading = robot.connect()
+    robot.enable()
+    phase = None
+    try:
+        while (command := controller.step(reading)) is not None:
+            if stream:
+                if command.phase != phase:
+                    phase = command.phase
+                    stream.mark(command.t, phase)
+                stream.command(command)
+            reading = robot.step(command)
+            if stream:
+                stream.reading(reading)
+        robot.stop("done")
+        return "done"
+    except api.Stopped as stop:
+        robot.stop(stop.reason, stop.detail)
+        if stream:
+            stream.event(reading.t, "stop", reason=stop.reason, detail=stop.detail, torque_cut=stop.torque_cut)
+        return stop.reason

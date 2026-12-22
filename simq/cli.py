@@ -10,6 +10,9 @@
   python -m simq run [--workers N] [--until-empty] the queue itself; started by the lead only
 
 A job is one JSON object passed to MODULE:FUNCTION, which returns one JSON object (see rig/record.py).
+A job that cannot reach or plan something RETURNS a refusal; it does not raise. Five failures in a row at the
+start hold the batch. Files a job wants to keep go to the folder in $SIMQ_OUT (one per job, not tracked).
+Undo every patch before returning: one process runs many jobs. An export has no .git and an empty .local.
 Jobs always run from an export of a COMMIT, never from a working tree. Commit first, then submit.
 A batch name is never reused after a code change.
 """
@@ -44,6 +47,7 @@ def main():
     s.add_argument("--timeout", type=float, default=900.)
     s.add_argument("--priority", type=int)
     s.add_argument("--note", default="")
+    s.add_argument("--exclusive", action="store_true", help="run these jobs with no other job beside them (timing)")
     for name in ("status", "wait", "results", "cancel", "retry"):
         p = sub.add_parser(name)
         p.add_argument("batch", nargs="?" if name == "status" else None)
@@ -77,7 +81,7 @@ def main():
     if a.do == "submit":
         text = sys.stdin.read() if a.jobs == "-" else open(a.jobs).read()
         n, sha = store.submit(db, a.batch, a.track, a.commit, a.entry, [json.loads(x) for x in text.splitlines() if x.strip()],
-                              a.timeout, a.priority, a.note)
+                              a.timeout, a.priority, a.note, a.exclusive)
         print(f"{a.batch}: {n} jobs added at {sha[:9]}")
     elif a.do == "status":
         for c in counts(db, a.batch):
