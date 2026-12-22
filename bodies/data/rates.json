@@ -1,0 +1,25 @@
+{
+ "v": 1,
+ "sales_tax": 0.08,
+ "sales_tax_note": "Assumed. The state is not known; both earlier bills used 8%.",
+ "duty_china": 0.403,
+ "duty_note": "2.8% base rate of HTS 8501 + 25% Section 301 + 12.5% forced-labour Section 301 duty since 24 July 2026. Applied to every line bought from China. Secondary sources, not checked against the tariff schedule; a further 20 points (up to 40) is proposed for early 2027.",
+ "duty_links": [
+  "https://airliftusa.com/tariff-updates/section-301",
+  "https://www.cov.com/news-and-insights/insights/2026/12/ustr-announces-findings-and-calls-for-comments-on-new-tariffs-in-section-301-investigation-on-excess-capacity",
+  "https://tariffsapi.com/hts/8501"
+ ],
+ "duty_checked": "2026-12-22",
+ "reserve": 0.1,
+ "ceiling_usd": 5000,
+ "points_from_best": 5,
+ "rmb_per_usd": 7.2,
+ "owner_supplies": [
+  "laptop with a discrete GPU",
+  "depth camera",
+  "printer",
+  "hand tools",
+  "assembly labour"
+ ],
+ "scope": "One complete two-arm robot with the same hand, wrist cell, stop chain, bumper, covers, brakes on every joint that would fall, laptop cradle and camera mount on every body. Left out for every body: onboard computer, spares, tools, certification, wet protection."
+}

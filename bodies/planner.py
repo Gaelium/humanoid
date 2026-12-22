@@ -212,7 +212,8 @@ def plan_case(case, room):
     heading_unreachable   the same search gets a plan, or at least past the reach test, once the heading is ignored
     pose_unreachable      no candidate passed the reach test (distance, height or a joint bound), or every candidate that
                           got furthest ran out of reach on the way
-    no_path               some candidate was in reach, but none was free of collision over the whole motion
+    no_path               some candidate was in reach, but none was free of collision over the whole motion, or the
+                          timed motion leaves the joint range or speed limits
     """
     skill, prog, found = search(case, room)
     if skill is None:
@@ -220,6 +221,9 @@ def plan_case(case, room):
     detail = dict(tried=found.get("tried", 0), stages=found.get("stages", {}), deepest=found.get("deepest"),
                   witness=found.get("witnesses", {}).get(found.get("deepest"), {}))
     world = skill.w
+    if prog is not None and not prog.check["feasible"]:     # joint range or speed over the timed motion
+        detail["check"] = {k: prog.check[k] for k in ("reach_mm", "speed_ratio")}
+        return None, "no_path", detail
     if prog is not None:
         detail["load"] = load = holding(world, prog)
         return (prog, None, detail) if load["ratio"] <= 1. else (None, "payload_over_limit", detail)

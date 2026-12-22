@@ -1,0 +1,18 @@
+id,item,unit,unit_usd,class,link,checked,note
+wrist,12 V bus servo ST3215 (joints),ea,20.63,listing,https://www.waveshare.com/st3215-servo.htm?sku=22414,2026-12-22,"price at four or more; ships from China, duty added separately"
+wrist_extra,12 V bus servo ST3215 (jaws),ea,20.63,listing,https://www.waveshare.com/st3215-servo.htm?sku=22414,2026-12-22,as above
+flat_tube,"60 x 24 x 2 mm aluminium tube, 365 mm, or two bonded channels",ea,16,estimate,,,no supplier found for the exact section
+aha_frame,"Aha chassis, computer frame and rail supports, 13 profiles",set,33.88,maker_bill,https://aharobot.readthedocs.io/en/latest/get_parts.html,2026-12-22,243.92 RMB
+aha_fasteners,"Aha brackets, screws and T-nuts",set,11.53,maker_bill,https://aharobot.readthedocs.io/en/latest/get_parts.html,2026-12-22,82.99 RMB
+aha_slide,GT45-1200 belt slide with motor and end sensors,ea,85.42,maker_bill,https://aharobot.readthedocs.io/en/latest/get_parts.html,2026-12-22,615 RMB; no US seller or load rating confirmed
+aha_hub,HB-139 hub motor with fork,ea,33.72,maker_bill,https://aharobot.readthedocs.io/en/latest/get_parts.html,2026-12-22,218.40 + 24.36 RMB
+aha_wheel_driver,"Dual brushless wheel driver, ODrive 3.6 type",ea,38.33,maker_bill,https://aharobot.readthedocs.io/en/latest/get_parts.html,2026-12-22,275.99 RMB; an original board costs several times more
+aha_profile,Aha arm profiles 300 and 200 mm,set,3.19,maker_bill,https://aharobot.readthedocs.io/en/latest/get_parts.html,2026-12-22,22.98 RMB
+aha_bearing,Aha joint thrust bearings,set,1.78,maker_bill,https://aharobot.readthedocs.io/en/latest/get_parts.html,2026-12-22,12.80 RMB
+aha_freight,"Parcel from China, about 20 kg with two 1.4 m slides",order,160,estimate,,,no quote
+xle_cart,IKEA RASKOG cart,ea,39.99,maker_bill,https://xlerobot.readthedocs.io/en/latest/hardware/getting_started/material.html,2026-12-22,
+xle_station,Anker SOLIX C300 DC power station,ea,179.99,maker_bill,https://xlerobot.readthedocs.io/en/latest/hardware/getting_started/material.html,2026-12-22,
+xle_wheel,"5 inch driven wheel, hub and motor mount",ea,15,estimate,,,two-wheel base of release 0.4.0; no parts list found
+xle_clamp,Table clamps,set,8.99,maker_bill,https://xlerobot.readthedocs.io/en/latest/hardware/getting_started/material.html,2026-12-22,
+xle_board,Bus servo adapter board,ea,10.55,maker_bill,https://xlerobot.readthedocs.io/en/latest/hardware/getting_started/material.html,2026-12-22,
+xle_cables,"USB hub, USB cables, servo leads and 12 V leads",set,73.94,maker_bill,https://xlerobot.readthedocs.io/en/latest/hardware/getting_started/material.html,2026-12-22,

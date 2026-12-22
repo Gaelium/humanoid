@@ -9,7 +9,7 @@ import numpy as np
 import bodies
 from bodies import arms, model, planner, screen
 from fable import g7, hardware, kin, plan, skills, world
-from robot import home_domain as domain
+from robot import home_domain as domain, instruments
 
 REFERENCE = "80cb11e66d48081e50468d9265a4aab632d773be2ed794cf3b92442225371261"   # before bodies/ existed, at 209df94
 CASE = dict(g7.requests(blocks=(0,))[0], mode="M")
@@ -163,6 +163,20 @@ class Solvers(unittest.TestCase):
         self.assertIsNone(arms.why(ref, np.array([.70, .2, .9, .4, 0., 0.])))
         self.assertEqual(arms.why(ref, np.array([1.70, .2, .9, 0., 0., 0.])), "pose_unreachable")
         self.assertEqual(arms.why(ref, np.array([.70, .2, .05, 0., 0., 0.])), "joint_limit")
+
+
+class Dynamics(unittest.TestCase):
+    def test_controller_gravity_term_matches_the_masses(self):
+        """Same residual as the reference body: nothing the lifts carry was forgotten."""
+        rng = np.random.default_rng(5)
+        for body in (b for b in bodies.BODIES if model.SPEC[b]["dynamics"]):
+            with self.subTest(body=body), bodies.using(body):
+                w = compiled(body)
+                q = [rng.uniform(w.arms[t].lower, w.arms[t].upper) for t in "ab"]
+                w.set(*q)
+                mj.mj_forward(w.m, w.v)
+                held = w.v.qfrc_bias[[w.m.joint(t + "lift").dofadr[0] for t in "ab"]] - 9.81 * w.b.d.counter_kg
+                np.testing.assert_allclose(instruments.gravity(w.b.d, np.concatenate(q))[::6], held, atol=.41)
 
 
 class Refusals(unittest.TestCase):

@@ -58,7 +58,7 @@ def table(lines):
     seen, out = {}, {}
     for line in lines:
         row = json.loads(line)
-        answer = row.get("result", row)
+        answer = row.get("record", row) or {}       # a failed job has no record
         if answer.get("kind") != "reach-screen/1":
             continue
         for r in answer["rows"]:
