@@ -29,7 +29,7 @@ from . import sim
 from .core import Part
 
 RADIUS, HEIGHT, MASS, MU = .029, .124, .35, .5      # the drawn canister, taken as a filled can (assumed)
-BUDGET = dict(checks=12000, turns=True)
+BUDGET = dict(checks=12000)    # for the canister; the task keeps the default search, a smaller one refused two of three cups
 SPOTS = 6                       # places tried before giving up
 
 
@@ -129,7 +129,7 @@ def plan(case, room):
     j = int(np.argmin(gaps))
     at, places = spots(room, j, goal)
     info.update(canister=j, from_goal_mm=round(1e3 * gaps[j], 1), start=at.tolist(), refused="task")
-    alone = g7.skill_for(dict(case, mode="M"), without(room, j), dict(BUDGET)).plan()
+    alone = g7.skill_for(dict(case, mode="M"), without(room, j), {}).plan()
     if alone is not None:                           # otherwise the canister is not what blocks the task
         info["refused"] = "canister"
         for spot in places:
@@ -140,7 +140,7 @@ def plan(case, room):
             info["refused"] = "both"
             after = dict(room, neighbors=[list(n) for n in room["neighbors"]])
             after["neighbors"][j] = [spot[0] - ox, spot[1] - oy, 0.]
-            second = g7.skill_for(dict(case, mode="M"), after, dict(BUDGET)).plan()
+            second = g7.skill_for(dict(case, mode="M"), after, {}).plan()
             if second is not None:
                 info.update(refused=None, spot=spot.tolist(), plan_s=round(time.perf_counter() - t, 1))
                 return first, second, info
