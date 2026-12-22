@@ -1,7 +1,7 @@
 {
  "format": "hand/1",
  "params_sha256": "4a4a6a7e8efdefc485b1e7af1e462c239cadedf795f3cc17cae37805dc9232f1",
- "source_sha256": "d87d6ed4d0c5a338c4979c45d220fe6fd72e3f731bd15eb23c77788e7aea391c",
+ "source_sha256": "c40f7061a408b1e682b41624dab2c96a95ab9d231dc8b5a0615c845b82cc0890",
  "cadquery": "2.6.1",
  "note": "Simulation and CAD only. print_g is an estimate; nothing has been printed or weighed.",
  "hands": {
@@ -746,7 +746,8 @@
     12.59
    ],
    "hanging_mm2": 0.0,
-   "stl_sha256": "c351bf3836936d67535c5fd3932d435e389061f2ab0ac8ece6a1dc3e9d28243a"
+   "stl_sha256": "c351bf3836936d67535c5fd3932d435e389061f2ab0ac8ece6a1dc3e9d28243a",
+   "try": "the 6 mm rod must slide without rattling: BORE 6.0 to 6.3. The large holes take a printed sleeve: finger() uses 9.1"
   },
   "coupon_mesh": {
    "material": "petg",
@@ -761,7 +762,8 @@
     9.0
    ],
    "hanging_mm2": 0.0,
-   "stl_sha256": "8cc9c9ea1590d97a97b5431b767a25a2676cf8f9ecebd98f853c14c848eee961"
+   "stl_sha256": "8cc9c9ea1590d97a97b5431b767a25a2676cf8f9ecebd98f853c14c848eee961",
+   "try": "post and ledge for the gear and rack coupons"
   },
   "coupon_gear1": {
    "material": "petg",
@@ -776,7 +778,8 @@
     5.69
    ],
    "hanging_mm2": 0.0,
-   "stl_sha256": "6867a9a5e0e0af06d55a08820f18ee8dc991ddae399cf3299660478a53ccc1dc"
+   "stl_sha256": "6867a9a5e0e0af06d55a08820f18ee8dc991ddae399cf3299660478a53ccc1dc",
+   "try": "gear n turns on the post of coupon_mesh with rack n between it and the ledge. Take the smallest n that runs free: GEAR_PLAY .10, .15, .25"
   },
   "coupon_rack1": {
    "material": "petg",
@@ -791,7 +794,8 @@
     5.09
    ],
    "hanging_mm2": 0.0,
-   "stl_sha256": "2534a4becbad39729087274ee594d9e5c6fea77e90a1a82ba7bae0eb41527bb6"
+   "stl_sha256": "2534a4becbad39729087274ee594d9e5c6fea77e90a1a82ba7bae0eb41527bb6",
+   "try": "gear n turns on the post of coupon_mesh with rack n between it and the ledge. Take the smallest n that runs free: GEAR_PLAY .10, .15, .25"
   },
   "coupon_gear2": {
    "material": "petg",
@@ -806,7 +810,8 @@
     5.69
    ],
    "hanging_mm2": 0.0,
-   "stl_sha256": "14491e0a4dc9825255c9137f6870fd20bde7fc76655cb8d1a889c93b73a939fc"
+   "stl_sha256": "14491e0a4dc9825255c9137f6870fd20bde7fc76655cb8d1a889c93b73a939fc",
+   "try": "gear n turns on the post of coupon_mesh with rack n between it and the ledge. Take the smallest n that runs free: GEAR_PLAY .10, .15, .25"
   },
   "coupon_rack2": {
    "material": "petg",
@@ -821,7 +826,8 @@
     5.09
    ],
    "hanging_mm2": 0.0,
-   "stl_sha256": "58690010855c96a33934418556498cf3b696ee485f38c697415258ec4fb1296d"
+   "stl_sha256": "58690010855c96a33934418556498cf3b696ee485f38c697415258ec4fb1296d",
+   "try": "gear n turns on the post of coupon_mesh with rack n between it and the ledge. Take the smallest n that runs free: GEAR_PLAY .10, .15, .25"
   },
   "coupon_gear3": {
    "material": "petg",
@@ -836,7 +842,8 @@
     5.69
    ],
    "hanging_mm2": 0.0,
-   "stl_sha256": "dede204551ce716c8333d18e2aa83b2e779813d963bf89999d08a192c2fd7fed"
+   "stl_sha256": "dede204551ce716c8333d18e2aa83b2e779813d963bf89999d08a192c2fd7fed",
+   "try": "gear n turns on the post of coupon_mesh with rack n between it and the ledge. Take the smallest n that runs free: GEAR_PLAY .10, .15, .25"
   },
   "coupon_rack3": {
    "material": "petg",
@@ -851,7 +858,8 @@
     5.09
    ],
    "hanging_mm2": 0.0,
-   "stl_sha256": "b310b2805449b96549326382c0bbd5c19702a00d7fdc5970843d607356f92d4e"
+   "stl_sha256": "b310b2805449b96549326382c0bbd5c19702a00d7fdc5970843d607356f92d4e",
+   "try": "gear n turns on the post of coupon_mesh with rack n between it and the ledge. Take the smallest n that runs free: GEAR_PLAY .10, .15, .25"
   },
   "coupon_toe": {
    "material": "petg",
@@ -866,7 +874,8 @@
     20.0
    ],
    "hanging_mm2": 0.0,
-   "stl_sha256": "67dee1f08d607dbf99db3228237336dd699195b55345c381a9e92385de8fdca3"
+   "stl_sha256": "67dee1f08d607dbf99db3228237336dd699195b55345c381a9e92385de8fdca3",
+   "try": "carries the cap coupons"
   },
   "coupon_cap1": {
    "material": "tpu",
@@ -881,7 +890,8 @@
     18.0
    ],
    "hanging_mm2": 0.0,
-   "stl_sha256": "40af793c4e66b03c4ebc2dcca2b626c847032155bda1c67405136fc8057edaea"
+   "stl_sha256": "40af793c4e66b03c4ebc2dcca2b626c847032155bda1c67405136fc8057edaea",
+   "try": "slides onto coupon_toe by hand and stays in its groove: clear 0, .1, .2 in cap()"
   },
   "coupon_cap2": {
    "material": "tpu",
@@ -896,7 +906,8 @@
     16.0
    ],
    "hanging_mm2": 0.0,
-   "stl_sha256": "b3e019a7037de3fd9e4835efab621310913f34d5df7fa2c97d3415955ec1b589"
+   "stl_sha256": "b3e019a7037de3fd9e4835efab621310913f34d5df7fa2c97d3415955ec1b589",
+   "try": "slides onto coupon_toe by hand and stays in its groove: clear 0, .1, .2 in cap()"
   },
   "coupon_cap3": {
    "material": "tpu",
@@ -911,7 +922,8 @@
     14.0
    ],
    "hanging_mm2": 0.0,
-   "stl_sha256": "7b284d0dff6e5b2157f223f760bdef7e7251ec381a4caf83db80ed34dcca8d40"
+   "stl_sha256": "7b284d0dff6e5b2157f223f760bdef7e7251ec381a4caf83db80ed34dcca8d40",
+   "try": "slides onto coupon_toe by hand and stays in its groove: clear 0, .1, .2 in cap()"
   },
   "coupon_spring07": {
    "material": "petg",
@@ -926,7 +938,8 @@
     6.0
    ],
    "hanging_mm2": 10.2,
-   "stl_sha256": "8b2f305f0bcabb124d3270ab5e15b345e007db78bb4eac5d4bec3c30429263f7"
+   "stl_sha256": "8b2f305f0bcabb124d3270ab5e15b345e007db78bb4eac5d4bec3c30429263f7",
+   "try": "push the toe end 3 mm against kitchen scales. Expected 2.8 N; the part needs 4.2 N, so interpolate BLADE_T"
   },
   "coupon_spring09": {
    "material": "petg",
@@ -941,7 +954,8 @@
     6.0
    ],
    "hanging_mm2": 10.2,
-   "stl_sha256": "a46ef6809e2f4e5e40e4ce6dd002f871df757f71b6235f9495c1a50c4e2a7d6a"
+   "stl_sha256": "a46ef6809e2f4e5e40e4ce6dd002f871df757f71b6235f9495c1a50c4e2a7d6a",
+   "try": "push the toe end 3 mm against kitchen scales. Expected 6.0 N; the part needs 4.2 N, so interpolate BLADE_T"
   },
   "coupon_pocket": {
    "material": "petg",
@@ -956,7 +970,8 @@
     9.0
    ],
    "hanging_mm2": 0.0,
-   "stl_sha256": "1ee13881ce081019740240305767403c40f64399148751ac0dfaab74259b5149"
+   "stl_sha256": "1ee13881ce081019740240305767403c40f64399148751ac0dfaab74259b5149",
+   "try": "either spring must slide in it freely and without tilting: SLIDE"
   },
   "coupon_horn": {
    "material": "petg",
@@ -971,7 +986,8 @@
     3.0
    ],
    "hanging_mm2": 0.0,
-   "stl_sha256": "bf29c2cf8672e6606908942ba92b73a24c23f1d9191609e08a852614abf8180e"
+   "stl_sha256": "bf29c2cf8672e6606908942ba92b73a24c23f1d9191609e08a852614abf8180e",
+   "try": "the servo horn must line up with all four holes: HORN"
   }
  }
 }

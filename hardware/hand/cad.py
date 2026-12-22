@@ -21,7 +21,6 @@ PARTS = {
     "cartridge": ("petg", 2, "y-"), "toe": ("petg", 2, "z-"), "cap": ("tpu", 2, "z-"), "rack_l": ("petg", 1, "x+"),
     "rack_r": ("petg", 1, "x+"), "pinion": ("petg", 1, "x+"), "sleeve": ("petg", 4, "y-"), "holder": ("petg", 1, "x+")}
 BOUGHT = ("servo", "rod", "bearing")
-SHARED = ("skin_", "cartridge", "toe", "cap", "pinion", "sleeve", "holder")     # identical on both hands
 
 
 def box(x0, x1, y0, y1, z0, z1):
@@ -291,7 +290,16 @@ def coupons():
     return out
 
 
-COUPONS = {**{k: ("petg", "z-") for k in ("coupon_bores", "coupon_mesh", "coupon_horn", "coupon_toe")},
-           **{f"coupon_{k}{i}": ("petg", "z-") for k in ("gear", "rack") for i in (1, 2, 3)},
-           **{f"coupon_cap{i}": ("tpu", "z-") for i in (1, 2, 3)},
-           "coupon_spring07": ("petg", "y-"), "coupon_spring09": ("petg", "y-"), "coupon_pocket": ("petg", "y+")}
+GEARS = "gear n turns on the post of coupon_mesh with rack n between it and the ledge. Take the smallest n that runs free: GEAR_PLAY .10, .15, .25"
+SPRINGS = "push the toe end 3 mm against kitchen scales. Expected {:.1f} N; the part needs 4.2 N, so interpolate BLADE_T"
+# coupon: (material, side on the bed, what to try and which parameter it settles)
+COUPONS = {
+    "coupon_bores": ("petg", "z-", "the 6 mm rod must slide without rattling: BORE 6.0 to 6.3. The large holes take a printed sleeve: finger() uses 9.1"),
+    "coupon_mesh": ("petg", "z-", "post and ledge for the gear and rack coupons"),
+    "coupon_horn": ("petg", "z-", "the servo horn must line up with all four holes: HORN"),
+    "coupon_toe": ("petg", "z-", "carries the cap coupons"),
+    **{f"coupon_{k}{i}": ("petg", "z-", GEARS) for k in ("gear", "rack") for i in (1, 2, 3)},
+    **{f"coupon_cap{i}": ("tpu", "z-", "slides onto coupon_toe by hand and stays in its groove: clear 0, .1, .2 in cap()") for i in (1, 2, 3)},
+    "coupon_spring07": ("petg", "y-", SPRINGS.format(4.2 * (.7 / P.BLADE_T)**3)),
+    "coupon_spring09": ("petg", "y-", SPRINGS.format(4.2 * (.9 / P.BLADE_T)**3)),
+    "coupon_pocket": ("petg", "y+", "either spring must slide in it freely and without tilting: SLIDE")}

@@ -2,14 +2,15 @@
 
   cd <worktree>
   PYTHONDONTWRITEBYTECODE=1 PYTHONPATH= /path/to/cad/python -B -m hardware.hand.export --out <folder>
-  ... --bed 165 165       also arrange print plates for a bed of that size, coupons first
+  ... --bed 256 256       also arrange print plates for a bed of that size, coupons first
   ... --check             build and compare with the committed manifest, write nothing
 
 STEP files are in the assembly frame, STL files lie on their print side at z = 0. Neither is tracked by git:
 the generator and the manifest are. The manifest is measured from the solids, never copied from params.py, so
 tests/test_hand.py can compare it with the MuJoCo model in the simulator's own Python.
 
-There is no default bed: the owner's printer is unknown. The manifest lists the bed every part needs.
+The bed stays a parameter without a default. The owner named a Bambu Lab X1 on 22 December 2026, 256 x 256 mm, with a
+0.4 mm nozzle assumed: --bed 256 256 --corner 18 28 keeps the front left corner free, which that printer cannot use.
 Reproducible STEP headers: idea from bimanual-fold hardware/gripper/cad/export.py (MIT, 485dcd9).
 """
 import argparse
@@ -171,12 +172,14 @@ def manifest(out=None):
         folder.mkdir(exist_ok=True)
     for n, item in cad.coupons().items():
         data["coupons"][n] = entry(n, item, cad.COUPONS[n][0], 1, cad.COUPONS[n][1], folder)
+        data["coupons"][n]["try"] = cad.COUPONS[n][2]
     return data
 
 
-def plates(bed, out, gap=5.):
+def plates(bed, out, corner=(0., 0.), gap=5.):
     """Shelf packing, one material per plate. Raises if a part does not fit the given bed."""
-    jobs = [("coupons", n, item, *cad.COUPONS[n], 1) for n, item in cad.coupons().items()]
+    jobs = [("coupons", n, item, *cad.COUPONS[n][:2], 1) for n, item in cad.coupons().items()]
+    left = lambda y: corner[0] + gap if y < corner[1] else gap
     jobs += [(hand, n, cad.build(n, hand), m, side, count) for hand in P.HANDS for n, (m, count, side) in cad.PARTS.items()]
     made = {}
     for group in ("coupons", *P.HANDS):
@@ -185,14 +188,15 @@ def plates(bed, out, gap=5.):
             boxes = [(i, i.BoundingBox()) for i in items]
             boxes = [(i.rotate(cq.Vector(0, 0, 0), cq.Vector(0, 0, 1), 90.).translate(cq.Vector(b.ylen, 0, 0)), b.ylen, b.xlen)
                      if b.ylen > b.xlen else (i, b.xlen, b.ylen) for i, b in boxes]
-            n, x, y, row, sheet = 1, gap, gap, 0., []
+            n, x, y, row, sheet = 1, left(gap), gap, 0., []
             for item, w, d in sorted(boxes, key=lambda r: -r[2]):
                 if max(w + 2 * gap, d + 2 * gap) > max(bed) or min(w, d) + 2 * gap > min(bed):
                     raise SystemExit(f"{group}: a {w:.0f} x {d:.0f} mm part does not fit a {bed[0]:.0f} x {bed[1]:.0f} mm bed")
                 if x + w + gap > bed[0]:
-                    x, y, row = gap, y + row + gap, 0.
+                    y += row + gap
+                    x, row = left(y), 0.
                 if y + d + gap > bed[1]:
-                    made[f"{group}_{material}_{n}"], sheet, n, x, y, row = sheet, [], n + 1, gap, gap, 0.
+                    made[f"{group}_{material}_{n}"], sheet, n, x, y, row = sheet, [], n + 1, left(gap), gap, 0.
                 sheet.append(item.translate(cq.Vector(x, y, 0)))
                 x, row = x + w + gap, max(row, d)
             made[f"{group}_{material}_{n}"] = sheet
@@ -218,6 +222,7 @@ def main():
     ap = argparse.ArgumentParser(prog="hardware.hand.export", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out", type=Path)
     ap.add_argument("--bed", type=float, nargs=2, metavar=("X", "Y"))
+    ap.add_argument("--corner", type=float, nargs=2, metavar=("X", "Y"), default=(0., 0.), help="front left corner to keep free")
     ap.add_argument("--check", action="store_true")
     a = ap.parse_args()
     if P.problems():
@@ -231,7 +236,7 @@ def main():
     data = manifest(a.out)
     MANIFEST.write_text(json.dumps(data, indent=1) + "\n")
     if a.bed:
-        plates(a.bed, a.out)
+        plates(a.bed, a.out, a.corner)
 
 
 if __name__ == "__main__":
