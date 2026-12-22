@@ -76,6 +76,24 @@ git -C work/integration merge --no-edit origin/fable-development
 laptop, including `SIM_TO_REAL_AMENDMENT.md`. If `robot-sim/` is missing, build
 package 4 up to the bridge, note it in `STATUS.md` and carry on.
 
+## Shared pieces (fixed before the tracks split; change only through the lead)
+
+- `rig/api.py`: one robot interface. `reading = robot.step(command)` is the same loop on the
+  simulated robot (`rig/g7.py`), the mock arm and the AM-ARM200. Controllers get a
+  `RobotSpec`, kinematics and readings, and nothing else.
+- `control.make(prog, spec, kin, **options)` builds every controller. Options are off by default.
+- `rig/record.py`: `run/1` for one finished trial (what a simq job returns) and
+  `robot-run/1` for the time stream of a trial.
+- `python -m simq --help`: submit, status, wait, results, cancel, retry, smoke. Jobs run from a
+  commit, so commit on your track branch first and submit from there. The lead runs the queue.
+- `rig/legacy.py` and `score/reproduce.py` reproduce results older than this interface.
+- Scoring reports three numbers side by side: **delivered** (right end state, no collision, drop
+  or tip), **strict** (every existing gate) and **delivered with touch** (as delivered, but a
+  fingertip on the supporting surface is allowed up to a stated force). The third exists because
+  package 3 feels for the surface; whether it may lead is the owner's decision.
+- This laptop throttles when agents run wide parallel searches. Limit searches to the folders you
+  need, never search `.local/` or `evidence/` recursively, and use `nice` for anything heavy.
+
 ## Working rules
 
 - One writing agent per track at a time, in its own worktree. Package 1 owns the

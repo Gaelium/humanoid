@@ -11,6 +11,8 @@ import time
 
 ROOT = Path(__file__).resolve().parents[1]
 HOME = Path(os.environ.get("SIMQ_HOME") or ROOT.parent / "simq")
+# The queue itself may run from an exported copy, which has no .git: then name a worktree here.
+REPO = Path(os.environ.get("SIMQ_REPO") or ROOT)
 # Order agreed in the brief: package 1 checks, 2 baseline, 3 scoring, then 5 and 6.
 PRIORITY = {"pkg1": 10, "pkg2": 20, "pkg3": 30, "pkg4": 35, "pkg5": 40, "pkg6": 50, "merge": 5}
 SCHEMA = """
@@ -52,7 +54,7 @@ def machine():
 
 
 def commit(rev):
-    return subprocess.run(["git", "rev-parse", "--verify", rev + "^{commit}"], cwd=ROOT, check=True,
+    return subprocess.run(["git", "rev-parse", "--verify", rev + "^{commit}"], cwd=REPO, check=True,
                           capture_output=True, text=True).stdout.strip()
 
 
@@ -67,10 +69,10 @@ def export(sha):
         tmp = target.with_suffix(".part")
         subprocess.run(["rm", "-rf", str(tmp)], check=True)
         tmp.mkdir(parents=True)
-        names = subprocess.run(["git", "ls-tree", "--name-only", sha], cwd=ROOT, check=True,
+        names = subprocess.run(["git", "ls-tree", "--name-only", sha], cwd=REPO, check=True,
                                capture_output=True, text=True).stdout.split("\n")
         names = [n for n in names if n and n not in ("evidence", "video", "paper")]
-        tar = subprocess.Popen(["git", "archive", sha, "--", *names], cwd=ROOT, stdout=subprocess.PIPE)
+        tar = subprocess.Popen(["git", "archive", sha, "--", *names], cwd=REPO, stdout=subprocess.PIPE)
         subprocess.run(["tar", "-x", "-C", str(tmp)], stdin=tar.stdout, check=True)
         if tar.wait():
             raise RuntimeError("git archive failed")
