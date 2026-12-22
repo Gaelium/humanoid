@@ -1,0 +1,27 @@
+{
+ "limit_c": 90,
+ "minutes": 10,
+ "started": "2026-12-22 16:35:26",
+ "steps": [
+  {
+   "workers": 1,
+   "seconds": 600,
+   "peak_c": 75.0,
+   "median_c": 68.0,
+   "runs": 49,
+   "runs_per_min": 4.9,
+   "passed": true,
+   "stopped_by": null
+  },
+  {
+   "workers": 2,
+   "seconds": 364,
+   "peak_c": 89.0,
+   "median_c": 81.0,
+   "runs": 59,
+   "runs_per_min": 9.73,
+   "passed": false,
+   "stopped_by": "throttle {'cpu21/package': 1, 'cpu11/package': 1, 'cpu9/package': 1, 'cpu7/package': 1, 'cpu28/package': 1, 'cpu18/package': 1, 'cpu5/package': 1, 'cpu26/package': 1, 'cpu16/package': 1, 'cpu3/core': 1, 'cpu3/package': 1, 'cpu24/package': 1, 'cpu14/package': 1, 'cpu1/package': 1, 'cpu22/package': 1, 'cpu12/package': 1, 'cpu30/package': 1, 'cpu20/package': 1, 'cpu10/package': 1, 'cpu8/package': 1, 'cpu29/package': 1, 'cpu19/package': 1, 'cpu6/package': 1, 'cpu27/package': 1, 'cpu17/package': 1, 'cpu4/package': 1, 'cpu25/package': 1, 'cpu15/package': 1, 'cpu2/core': 1, 'cpu2/package': 1, 'cpu23/package': 1, 'cpu13/package': 1, 'cpu0/package': 1, 'cpu31/package': 1}"
+  }
+ ]
+}

@@ -1,0 +1,2 @@
+# Extra package for the arm bridge and its mock (package 4), into the same work/venv.
+websockets==15.0.1 --hash=sha256:ac1e5c9054fe23226fb11e05a6e630837f074174c4c2f0fe442996112a6de4fb
