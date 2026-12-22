@@ -1,4 +1,5 @@
 """Package 3: the parts of the closed-loop controller, with as little physics as possible."""
+import copy
 from types import SimpleNamespace
 import unittest
 
@@ -6,7 +7,7 @@ import mujoco as mj
 import numpy as np
 
 import control
-from control import feel, run, sim, sprung
+from control import feel, look, run, sim, sprung
 from fable import hardware
 from rig import api, g7, play
 
@@ -156,6 +157,29 @@ class Sprung(unittest.TestCase):
         give = m.joint("algive")
         self.assertAlmostEqual(give.stiffness[0] * sprung.TRAVEL, 4.2)      # N per finger at the inner stop
         np.testing.assert_allclose(give.range, (-sprung.TRAVEL, 0.))
+
+
+class Look(unittest.TestCase):
+    def test_camera_reports_the_offset_late_and_the_wall_holds(self):
+        _, prog = spoon()
+        prog.c = dict(prog.c, mode="A")
+        world = copy.deepcopy(prog.c["room"])
+        world["y"] += .010
+        lens = dict(noise=0., turn=0., mount=0., loss=0., far=9.)
+        robot = control.robot(prog, dict(look=True), lens=lens, world=world)
+        ctl = control.make(prog, robot.spec, robot.kin, look=True)
+        self.assertFalse(any(x is robot or x is robot.v for x in vars(ctl).values()))
+        reading, seen = robot.connect(), []
+        robot.enable()
+        for _ in range(40):
+            if reading.look:
+                seen.append(reading)
+            reading = robot.step(ctl.step(reading))
+        self.assertGreaterEqual(len(seen), 2)
+        for r in seen:
+            self.assertAlmostEqual(r.t - r.look.t, .050, places=6)
+            error = r.look.pose[:3] - (world["x"] + world["drive"], prog.c["room"]["y"], world["z"])
+            np.testing.assert_allclose(error, (0., .010, 0.), atol=.003)    # joint zeros are part of it
 
 
 if __name__ == "__main__":

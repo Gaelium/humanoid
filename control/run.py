@@ -83,7 +83,7 @@ def plan(case, **extra):
     return skill.plan(), skill
 
 
-def execute(case, prog, name="none", options=None, hand=None, sensors=None, seed=0, stream=None, **error):
+def execute(case, prog, name="none", options=None, hand=None, sensors=None, lens=None, seed=0, stream=None, **error):
     """One run of a planned program. ``error`` holds fields of STANDARD and wins over the named condition."""
     from score import error_injection as inj
     options = options or {}
@@ -95,7 +95,7 @@ def execute(case, prog, name="none", options=None, hand=None, sensors=None, seed
     touch = Touch()
     t = time.perf_counter()
     robot = control.robot(prog, options, world=world, zero=zero, play=e["play_mrad"] * 1e-3 or None, seed=seed,
-                          observers=(touch,), **({"sensors": sim.Sensors(**sensors)} if sensors else {}))
+                          lens=lens, observers=(touch,), **({"sensors": sim.Sensors(**sensors)} if sensors else {}))
     ctl = control.make(prog, robot.spec, robot.kin, **options)
     play.run(robot, ctl, stream)
     row = robot.score()

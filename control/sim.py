@@ -13,6 +13,7 @@ Any other phase out of step with the plan raises the event "schedule". ``attempt
 the metrics, so a scorer can show first-attempt and final success side by side.
 """
 import copy
+from dataclasses import replace
 
 import numpy as np
 
@@ -24,9 +25,10 @@ WINDOWS = ("grip", "take", "release", "share", "stop")
 
 
 class Robot(g7.G7Robot):
-    def __init__(self, c, plan, spare=SPARE, **kw):
+    def __init__(self, c, plan, spare=SPARE, camera=None, **kw):
         longer = copy.deepcopy(plan)
         longer.duration = plan.duration + spare     # recorders and the time limit are sized from this
+        self.camera = camera                        # control.look.Camera, or None
         super().__init__(c, longer, **kw)
         self.plan.duration = self.task.stop = plan.duration
         self.extra = 0.
@@ -68,6 +70,10 @@ class Robot(g7.G7Robot):
         task.tilt, task.trace = old.tilt, old.trace
         self.task = task
         self.attempts += 1
+
+    def _read(self):
+        reading = super()._read()
+        return replace(reading, look=self.camera.frame(self, reading)) if self.camera else reading
 
     def score(self):
         row = super().score()
