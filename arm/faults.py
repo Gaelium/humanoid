@@ -25,7 +25,7 @@ from .mockbridge import FILE_FAULTS, torque_off
 
 # fault -> (stop reason expected, what the loop may truthfully say about torque)
 KINDS = {
-    "thermal": ("overtemp", (True,)), "overload": ("overload", (True,)), "mute": ("lost_messages", (True,)),
+    "thermal": ("overtemp", (True,)), "overload": ("overload", (True,)), "mute": ("lost_messages", (True,)), "deaf": ("overload", (True,)),
     "readback": ("joint_limit", (True,)), "command_limit": ("joint_limit", (True,)), "command_nan": ("joint_limit", (True,)),
     "deadman": ("deadman", (True,)), "owner_key": ("owner_key", (True,)), "owner_key_loop_stuck": ("owner_key", (True,)),
     "buserror": ("bus_error", (False,)), "hang": ("bus_hang", (None,)), "freeze": ("bus_hang", (None,)),
@@ -34,6 +34,8 @@ KINDS = {
 MOMENTS = {"before_grasp": ("reach", .2), "carrying": ("carry", .4), "before_release": ("lower", .4)}
 BOUND_S = .7                # bimanual-fold's bound for a fault to torque off its arms (real/loop/bridges.py)
 STUCK_S = .9
+SLOW_S = dict(deadman=BOUND_S + STUCK_S, owner_key_loop_stuck=BOUND_S + STUCK_S, deaf=3.)     # to the loop's stop: a stuck loop
+                            # cannot report before it wakes; a deaf servo shows only once its goal has moved away or rested
 
 
 class Injector:
@@ -112,8 +114,8 @@ def case(kind, moment, side="left", jaw="parallel48", folder=None):
         reported_cut=cut, bus_torque_on=off is None)
     truthful = {True: off is not None, False: off is None, None: True}[cut]
     v.update(truthful=truthful, right_reason=reason == want, stopped=reason != "done" and i.at is not None)
-    v["ok"] = bool(v["stopped"] and v["right_reason"] and cut in may and truthful and 0. <= v["to_stop_ms"] <= 1000. * BOUND_S + (1000. * STUCK_S if "stuck" in kind or kind == "deadman" else 0.)
-                   and not v["writes_after_torque_off"] and (off is None or v["to_torque_off_ms"] <= 1000. * BOUND_S) and not r["delivered"])
+    v["ok"] = bool(v["stopped"] and v["right_reason"] and cut in may and truthful and 0. <= v["to_stop_ms"] <= 1000. * SLOW_S.get(kind, BOUND_S) and not r["delivered"]
+                   and not v["writes_after_torque_off"] and (off is None or v["to_torque_off_ms"] <= 1000. * (SLOW_S["deaf"] if kind == "deaf" else BOUND_S)))
     return r
 
 

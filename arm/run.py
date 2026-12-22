@@ -31,7 +31,8 @@ QUESTIONS = ("Did it lift the object clear of its support by 2 cm?", "Does the o
 def hold(arm):
     """End of a real try: keep the arm up until the owner has a hand on it."""
     arm.tell("Finished. Take hold of the arm, then press any key: its torque goes off.")
-    c = api.Command(t=0., q={TAG: arm.asked}, jaw={TAG: api.Grip(arm.reading.jaw[TAG])}, phase="hold")
+    open_m = float(np.clip(arm.reading.jaw[TAG], 0., arm.spec.jaws[TAG].max_open))
+    c = api.Command(t=0., q={TAG: arm.asked}, jaw={TAG: api.Grip(open_m)}, phase="hold")
     try:
         while True:
             arm.step(c)

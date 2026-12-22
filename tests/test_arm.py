@@ -98,6 +98,27 @@ class Loop(unittest.TestCase):
         self.assertTrue(a.keep_cutting(.3))
         self.assertFalse(bus.on)
 
+    def test_a_joint_that_does_not_follow(self):
+        """Seen without any load reading: a deaf servo, or one that reports no load."""
+        a, bus, q0 = ready()
+        bus.deaf = True
+        far = np.array(q0) + [.08, 0., 0., 0., 0., 0.]
+
+        def go():
+            for _ in range(60):
+                a.step(command(a, far))
+        self.assertIn("servo 1 stays 0.08", str(self.stops(a, "overload", go)))
+
+    def test_no_goal_can_follow_the_stop_key(self):
+        a, bus, q0 = ready()
+        a.key()
+        self.assertFalse(bus.on)
+        n = a.writes
+        self.stops(a, "owner_key", lambda: a.step(command(a, q0)))
+        with self.assertRaises(link.LinkError):
+            a.link.write_targets([])
+        self.assertEqual(a.writes, n)
+
     def test_late_controller_is_a_dead_man(self):
         a, bus, q0 = ready()
         a.clock.t += .5

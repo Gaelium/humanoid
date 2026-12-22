@@ -19,7 +19,7 @@ import time
 
 WATCHDOG_MS = 450                   # docs/two-arms.md of robot-sim; stricter than the bridge's 700
 FILE_FAULTS = {"thermal": {"thermal": [3]}, "overload": {"overload": [2]}, "buserror": {"buserror": True}, "hang": {"hang": True},
-               "mute": {"mute": [3]}, "readback": {"readback": {"5": 1500}}}
+               "mute": {"mute": [3]}, "deaf": {"deaf": True}, "readback": {"readback": {"5": 1500}}}
 
 
 class MockBridge:

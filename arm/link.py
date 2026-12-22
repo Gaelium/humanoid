@@ -6,6 +6,7 @@ request clears the bridge's own safety trip, so only the owner may repeat it.
 the arm code, the controller and the physics are the ones behind the socket, only faster than real time.
 """
 import json
+import threading
 import time
 
 from .bf.capture import MAX_FRAME_BYTES, BridgeClient, BridgeError, SafetyStop, _WsTransport
@@ -32,6 +33,7 @@ def why_tripped(text):
 class Link(BridgeClient):
     def __init__(self, url, token, transport=None, timeout=.25, clock=time.monotonic):
         self.clock = clock
+        self.gate, self.shouted = threading.Lock(), False
         if transport is None:
             from websockets.sync.client import connect
             transport = _WsTransport(connect(url, open_timeout=5., max_size=MAX_FRAME_BYTES))
@@ -45,7 +47,10 @@ class Link(BridgeClient):
         end = self.clock() + limit
         tripped = None
         try:
-            self.t.send(json.dumps({"reqId": rid, "op": op, **payload}))
+            with self.gate:
+                if self.shouted and op in ("write_targets", "set_torque"):
+                    raise LinkError("owner_key", "stop key")        # a goal after torque off might wake a servo again
+                self.t.send(json.dumps({"reqId": rid, "op": op, **payload}))
             while True:
                 msg = json.loads(self.t.recv(max(1e-3, end - self.clock())))
                 if msg.get("event") == "safety_estop":
@@ -72,9 +77,10 @@ class Link(BridgeClient):
         return msg
 
     def shout_estop(self):
-        """Ask for torque off without waiting for the answer. Safe from another thread."""
-        self._shout = getattr(self, "_shout", 0) - 1
-        self.t.send(json.dumps({"reqId": self._shout, "op": "estop"}))
+        """Ask for torque off without waiting for the answer, from another thread. No goal can follow it."""
+        with self.gate:
+            self.shouted = True
+            self.t.send(json.dumps({"reqId": -1, "op": "estop"}))
 
     def close(self):
         try:

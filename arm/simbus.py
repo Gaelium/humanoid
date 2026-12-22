@@ -2,10 +2,11 @@
 
 It is robot-sim's MockBus (its fault file, event log and hang are inherited) with MuJoCo in place of the
 easing motion. Every bus call first integrates the model up to ``clock``, so the motion between two calls does
-not depend on how often anyone reads. Two faults are added to the four of MockBus:
+not depend on how often anyone reads. Three faults are added to the four of MockBus:
 
     {"readback": {"5": 1500}}   servo 5 reads 1500 ticks away from where it is
     {"mute": [3]}               servo 3 does not answer (the Feetech driver leaves such a servo out of the list)
+    {"deaf": true}              goals are taken but nothing moves towards them
 
 What the servos do with a goal, how load is reported, and all friction are priors: datasheet stall torque,
 the bridge's 0.6 torque limit, the acceleration register's nominal ramp, bimanual-fold's gains. Real logs
@@ -217,11 +218,11 @@ class SimBus(MockBus):
             with open(self.fault_file) as fh:
                 extra = json.load(fh)
             self.shift = {int(k): v for k, v in extra.get("readback", {}).items()}
-            self.mute = set(extra.get("mute", ()))
-            if self.shift or self.mute:
+            self.mute, self.deaf = set(extra.get("mute", ())), bool(extra.get("deaf"))
+            if self.shift or self.mute or self.deaf:
                 self._log("fault", faults=extra)
 
-    mute, shift = frozenset(), {}
+    mute, shift, deaf = frozenset(), {}, False
 
     def _bus_call(self, op):
         super()._bus_call(op)
@@ -248,6 +249,8 @@ class SimBus(MockBus):
 
     def write_positions(self, targets):
         super().write_positions(targets)            # keeps the event log and the faults
+        if self.deaf:
+            return
         for sid, ticks in targets.items():
             k, j = self.map[sid]
             self.goal[k] = (ticks - j["zeroOffsetTicks"]) / (j["sign"] * j["ticksPerRadian"])

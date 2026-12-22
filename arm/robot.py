@@ -39,6 +39,7 @@ class Limits:
     timeout_s: float = .25      # one request; seven servo reads take up to about 0.11 s on USB
     max_speed: float = 1.       # rad/s of the goals; bridge notes and bimanual-fold cap the mirror at 2.0
     trim: float = .02           # rad the goals may lead the command to make up for sag; bounds the push into a table
+    behind: tuple = (.35, .06)  # rad a joint may trail a moving goal, and one that has rested for 0.6 s
     start_rad: float = .10      # the arm must be this close to where the program starts
 
 
@@ -133,7 +134,7 @@ class ArmRobot(api.Robot):
             self.stop(e.reason, e.detail)
             raise api.Stopped(*self.why) from None
         self.asked = self.goal[:6].copy()
-        self.at = self.clock()
+        self.at = self.moved = self.clock()
         self.state = "enabled"
 
     def key(self):
@@ -207,7 +208,7 @@ class ArmRobot(api.Robot):
         grip, jaw = command.jaw[TAG], self.spec.jaws[TAG]
         if not (-.001 <= grip.open_m <= jaw.max_open + .001) or (grip.force_N is not None and not 0. < grip.force_N <= jaw.max_force):
             self.fail("joint_limit", f"command: jaw {grip}")
-        most = self.limits.max_speed * min(dt, .1)
+        most, was = self.limits.max_speed * min(dt, .1), self.goal[:6].copy()
         self.goal[:6] += np.clip(command.q[TAG] - self.goal[:6], -most, most)
         if grip.force_N is None and self.reading.fresh and np.abs(command.q[TAG] - self.asked).max() < .05 * dt:
             # A position servo sags under load. While the command rests, trim the goals until the reading is there.
@@ -217,12 +218,18 @@ class ArmRobot(api.Robot):
         try:
             self._write(np.r_[np.clip(self.goal[:6] + self.trim, *self.span), self.goal[6]])
             self.at = now
+            self.moved = now if np.abs(self.goal[:6] - was).max() > 1e-4 else self.moved
             self.sleep(max(0., self.spec.period_s - (self.clock() - now)))
             self.reading = self._read()
         except LinkError as e:
             self.fail(e.reason, e.detail)
         if self.key_at is not None:
             self.fail("owner_key", "stop key")
+        # Independent of the load reading: a joint that does not follow is blocked or deaf.
+        gap = np.abs(self.goal[:6] - self.reading.q[TAG])
+        rest = self.clock() - self.moved > .6
+        self._strike("follow", self.reading.fresh and gap.max() > self.limits.behind[rest], "overload",
+                     f"servo {self.ids[int(np.argmax(gap))]} stays {gap.max():.2f} rad behind its goal")
         return self.reading
 
     def _jaw(self, grip, dt):
@@ -246,17 +253,15 @@ class ArmRobot(api.Robot):
         return float(ticks_to_rad(ticks[6], self.mapping[6]))
 
     def _write(self, goal):
-        if self.key_at is not None:
-            raise LinkError("owner_key", "stop key")    # no goal may follow the torque-off that the key sent
         ticks = [int(rad_to_ticks(v, m)) for v, m in zip(goal, self.mapping)]
         self.link.write_targets([{"id": i, "ticks": t} for i, t in zip(self.ids, ticks)])
         self.sent = ticks
         self.writes += 1
 
-    def _strike(self, name, bad, detail):
-        self.strikes[name] = n = self.strikes.get(name, 0) + 1 if bad else 0
+    def _strike(self, what, bad, reason, detail):
+        self.strikes[what] = n = self.strikes.get(what, 0) + 1 if bad else 0
         if n >= self.limits.strikes:
-            self.fail(name, detail)
+            self.fail(reason, detail)
 
     def _read(self, first=False):
         a = self.clock()
@@ -280,10 +285,10 @@ class ArmRobot(api.Robot):
                           jaw={TAG: self.jaw_map.to_open(q[6])}, jaw_load={TAG: float(load[6])}, wrist_N={TAG: None},
                           temp_c={TAG: temp}, volts=volts)
         hot, hard = int(np.argmax(temp)), int(np.argmax(np.abs(load)))
-        self._strike("overtemp", temp[hot] >= self.limits.max_temp_c, f"servo {self.ids[hot]} at {temp[hot]:.0f} C")
-        self._strike("overload", abs(load[hard]) >= self.limits.max_load, f"servo {self.ids[hard]} at load {load[hard]:+.2f}")
+        self._strike("temperature", temp[hot] >= self.limits.max_temp_c, "overtemp", f"servo {self.ids[hot]} at {temp[hot]:.0f} C")
+        self._strike("load", abs(load[hard]) >= self.limits.max_load, "overload", f"servo {self.ids[hard]} at load {load[hard]:+.2f}")
         problem = api.limit_problem(self.spec, out.q, self.limits.slack)
-        self._strike("joint_limit", problem is not None, f"reading: {problem}")
+        self._strike("limits", problem is not None, "joint_limit", f"reading: {problem}")
         return out
 
 
