@@ -1,0 +1,158 @@
+"""Queue state: one SQLite file and one append-only JSONL per batch under SIMQ_HOME."""
+import contextlib
+import fcntl
+import hashlib
+import json
+import os
+from pathlib import Path
+import sqlite3
+import subprocess
+import time
+
+ROOT = Path(__file__).resolve().parents[1]
+HOME = Path(os.environ.get("SIMQ_HOME") or ROOT.parent / "simq")
+# Order agreed in the brief: package 1 checks, 2 baseline, 3 scoring, then 5 and 6.
+PRIORITY = {"pkg1": 10, "pkg2": 20, "pkg3": 30, "pkg4": 35, "pkg5": 40, "pkg6": 50, "merge": 5}
+SCHEMA = """
+create table if not exists batches(name text primary key, track text, commit_sha text, entry text, priority int,
+  timeout real, created real, note text, held int default 0);
+create table if not exists jobs(id integer primary key, batch text, key text, params text, status text default 'queued',
+  attempts int default 0, machine text, worker int, started real, ended real, unique(batch, key));
+create index if not exists open_jobs on jobs(status, batch);
+"""
+
+
+def connect():
+    HOME.mkdir(parents=True, exist_ok=True)
+    db = sqlite3.connect(HOME / "queue.sqlite", timeout=60, isolation_level=None)
+    db.row_factory = sqlite3.Row
+    db.executescript(SCHEMA)
+    return db
+
+
+@contextlib.contextmanager
+def lock(name, wait=False):
+    """Kernel file lock; released when the process ends, however it ends."""
+    HOME.mkdir(parents=True, exist_ok=True)
+    with open(HOME / name, "a") as fd:
+        try:
+            fcntl.flock(fd, fcntl.LOCK_EX | (0 if wait else fcntl.LOCK_NB))
+        except BlockingIOError:
+            raise SystemExit(f"{name} is held by another process")
+        yield
+
+
+def machine():
+    """Local, untracked machine settings: name, workers, cpus (one logical CPU per worker)."""
+    path = HOME / "machine.json"
+    if not path.exists():
+        raise SystemExit(f"Write {path} first, e.g. "
+                         '{"name": "laptop", "workers": 1, "cpus": [0], "hold_c": 90}')
+    return json.loads(path.read_text())
+
+
+def commit(rev):
+    return subprocess.run(["git", "rev-parse", "--verify", rev + "^{commit}"], cwd=ROOT, check=True,
+                          capture_output=True, text=True).stdout.strip()
+
+
+def export(sha):
+    """Check a commit out once into SIMQ_HOME/src/<sha>, without evidence/ (frozen, linked)."""
+    target = HOME / "src" / sha
+    if target.exists():
+        return target
+    with lock("export.lock", wait=True):
+        if target.exists():
+            return target
+        tmp = target.with_suffix(".part")
+        subprocess.run(["rm", "-rf", str(tmp)], check=True)
+        tmp.mkdir(parents=True)
+        names = subprocess.run(["git", "ls-tree", "--name-only", sha], cwd=ROOT, check=True,
+                               capture_output=True, text=True).stdout.split("\n")
+        names = [n for n in names if n and n not in ("evidence", "video", "paper")]
+        tar = subprocess.Popen(["git", "archive", sha, "--", *names], cwd=ROOT, stdout=subprocess.PIPE)
+        subprocess.run(["tar", "-x", "-C", str(tmp)], stdin=tar.stdout, check=True)
+        if tar.wait():
+            raise RuntimeError("git archive failed")
+        (tmp / "evidence").symlink_to(HOME.parent / "integration" / "evidence")
+        (tmp / ".local").mkdir()
+        # A commit may ship compiled per-step code. It is built from that commit's own source.
+        if (tmp / "native" / "build.sh").exists():
+            subprocess.run(["bash", "native/build.sh"], cwd=tmp, check=True, env=environment(tmp))
+        tmp.rename(target)
+    return target
+
+
+def environment(cwd):
+    env = {k: v for k, v in os.environ.items() if k not in ("PYTHONPATH", "PYTHONHOME", "DISPLAY")}
+    local = Path(cwd) / ".local"
+    for sub in ("tmp", "cache"):
+        (local / sub).mkdir(parents=True, exist_ok=True)
+    env.update(TMPDIR=str(local / "tmp"), XDG_CACHE_HOME=str(local / "cache"), PYTHONNOUSERSITE="1",
+               MPLCONFIGDIR=str(local / "cache"), OPENBLAS_NUM_THREADS="1", OMP_NUM_THREADS="1",
+               VECLIB_MAXIMUM_THREADS="1", MUJOCO_LOG_FILE=str(local / "MUJOCO_LOG.TXT"), SIMQ_HOME=str(HOME))
+    if os.uname().sysname == "Linux":
+        env["MUJOCO_GL"] = "egl"
+    return env
+
+
+def key_of(params):
+    return hashlib.sha256(json.dumps(params, sort_keys=True).encode()).hexdigest()[:16]
+
+
+def submit(db, name, track, rev, entry, jobs, timeout=900., priority=None, note=""):
+    """Add jobs. The same name may be submitted again with the same commit: only new jobs are added."""
+    sha = commit(rev)
+    old = db.execute("select * from batches where name=?", (name,)).fetchone()
+    if old and (old["commit_sha"], old["entry"]) != (sha, entry):
+        raise SystemExit(f"Batch {name} exists with commit {old['commit_sha'][:9]} and entry {old['entry']}. Use a new name.")
+    db.execute("begin immediate")
+    if not old:
+        db.execute("insert into batches(name,track,commit_sha,entry,priority,timeout,created,note) values(?,?,?,?,?,?,?,?)",
+                   (name, track, sha, entry, PRIORITY.get(track, 60) if priority is None else priority, timeout, time.time(), note))
+    n = 0
+    for p in jobs:
+        n += db.execute("insert or ignore into jobs(batch,key,params) values(?,?,?)",
+                        (name, key_of(p), json.dumps(p, sort_keys=True))).rowcount
+    db.execute("commit")
+    return n, sha
+
+
+def claim(db, who, slot):
+    db.execute("begin immediate")
+    row = db.execute("select j.*, b.commit_sha, b.entry, b.timeout from jobs j join batches b on b.name=j.batch "
+                     "where j.status='queued' and b.held=0 order by b.priority, b.created, j.id limit 1").fetchone()
+    if row:
+        db.execute("update jobs set status='running', attempts=attempts+1, machine=?, worker=?, started=?, ended=null where id=?",
+                   (who, slot, time.time(), row["id"]))
+    db.execute("commit")
+    return row
+
+
+def finish(db, row, who, slot, status, wall, answer):
+    """Append the result line first, then mark the job, so a crash can only repeat work, not lose it."""
+    line = dict(v=1, batch=row["batch"], key=row["key"], job=row["id"], attempt=row["attempts"] + 1, status=status,
+                commit=row["commit_sha"], entry=row["entry"], machine=who, worker=slot, ended=round(time.time(), 1),
+                wall_s=wall, params=json.loads(row["params"]), **answer)
+    folder = HOME / "results"
+    folder.mkdir(exist_ok=True)
+    with open(folder / (row["batch"] + ".jsonl"), "a") as f:
+        fcntl.flock(f, fcntl.LOCK_EX)
+        f.write(json.dumps(line) + "\n")
+    db.execute("update jobs set status=?, ended=? where id=?", (status, time.time(), row["id"]))
+    # A batch whose first five results are all failures is broken: hold it instead of burning the queue.
+    c = db.execute("select sum(status='done') ok, sum(status in ('error','timeout')) bad from jobs where batch=?",
+                   (row["batch"],)).fetchone()
+    if not c["ok"] and c["bad"] == 5:
+        db.execute("update batches set held=1 where name=?", (row["batch"],))
+
+
+def results(name):
+    """Latest result line per job, in submission order."""
+    path = HOME / "results" / (name + ".jsonl")
+    last = {}
+    if path.exists():
+        for line in path.read_text().splitlines():
+            r = json.loads(line)
+            last[r["job"]] = r
+    return [last[k] for k in sorted(last)]

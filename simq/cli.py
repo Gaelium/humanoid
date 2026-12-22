@@ -1,0 +1,109 @@
+"""Simulation queue. Agents submit jobs here and never start simulations themselves.
+
+  python -m simq submit --batch pkg2-base01 --track pkg2 --entry score.run:one --jobs jobs.jsonl [--commit HEAD]
+  python -m simq status [BATCH]            counts per batch
+  python -m simq wait BATCH [--timeout S]  block until the batch has no open jobs; exit 3 on timeout, 4 if held
+  python -m simq results BATCH             latest result line per job, JSONL on stdout
+  python -m simq cancel BATCH              drop queued jobs
+  python -m simq retry BATCH               requeue error and timeout jobs and lift a hold
+  python -m simq smoke --entry M:F --params JSON   ONE run from the working tree, one at a time machine-wide
+  python -m simq run [--workers N] [--until-empty] the queue itself; started by the lead only
+
+A job is one JSON object passed to MODULE:FUNCTION, which returns one JSON object (see rig/record.py).
+Jobs always run from an export of a COMMIT, never from a working tree. Commit first, then submit.
+A batch name is never reused after a code change.
+"""
+import argparse
+import importlib
+import json
+import os
+import subprocess
+import sys
+import time
+
+from . import store
+
+
+def counts(db, name=None):
+    q = ("select b.name, b.track, b.commit_sha, b.priority, b.held, sum(j.status='queued') queued, sum(j.status='running') running, "
+         "sum(j.status='done') done, sum(j.status='error') error, sum(j.status='timeout') timeout, sum(j.status='cancelled') cancelled, "
+         "min(j.started) first, max(j.ended) last from batches b left join jobs j on j.batch=b.name")
+    q += " where b.name=?" if name else ""
+    return [dict(r) for r in db.execute(q + " group by b.name order by b.priority, b.created", (name,) if name else ())]
+
+
+def main():
+    ap = argparse.ArgumentParser(prog="simq", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = ap.add_subparsers(dest="do", required=True)
+    s = sub.add_parser("submit")
+    s.add_argument("--batch", required=True)
+    s.add_argument("--track", required=True, choices=sorted(store.PRIORITY))
+    s.add_argument("--entry", required=True, help="module:function taking and returning one dict")
+    s.add_argument("--jobs", required=True, help="JSONL file, one parameter object per line; - for stdin")
+    s.add_argument("--commit", default="HEAD")
+    s.add_argument("--timeout", type=float, default=900.)
+    s.add_argument("--priority", type=int)
+    s.add_argument("--note", default="")
+    for name in ("status", "wait", "results", "cancel", "retry"):
+        p = sub.add_parser(name)
+        p.add_argument("batch", nargs="?" if name == "status" else None)
+        if name == "wait":
+            p.add_argument("--timeout", type=float, default=0.)
+    r = sub.add_parser("run")
+    r.add_argument("--workers", type=int)
+    r.add_argument("--until-empty", action="store_true")
+    k = sub.add_parser("smoke")
+    k.add_argument("--entry", required=True)
+    k.add_argument("--params", required=True)
+    a = ap.parse_args()
+    if a.do == "run":
+        from .worker import run
+        return run(a.workers, a.until_empty)
+    if a.do == "smoke":
+        with store.lock("smoke.lock", wait=True):
+            env = store.environment(store.ROOT)
+            if not os.environ.get("SIMQ_SMOKE"):
+                cmd = [sys.executable, "-s", "-m", "simq", *sys.argv[1:]]
+                cpu = store.machine().get("smoke_cpu")
+                if cpu is not None and os.path.exists("/usr/bin/taskset"):
+                    cmd = ["/usr/bin/taskset", "-c", str(cpu), *cmd]
+                sys.exit(subprocess.call(cmd, cwd=store.ROOT, env=dict(env, SIMQ_SMOKE="1", SIMQ_HOME=str(store.HOME / "smoke"))))
+        module, name = a.entry.split(":")
+        t = time.perf_counter()
+        record = getattr(importlib.import_module(module), name)(json.loads(a.params))
+        print(json.dumps(dict(wall_s=round(time.perf_counter() - t, 2), record=record)))
+        return None
+    db = store.connect()
+    if a.do == "submit":
+        text = sys.stdin.read() if a.jobs == "-" else open(a.jobs).read()
+        n, sha = store.submit(db, a.batch, a.track, a.commit, a.entry, [json.loads(x) for x in text.splitlines() if x.strip()],
+                              a.timeout, a.priority, a.note)
+        print(f"{a.batch}: {n} jobs added at {sha[:9]}")
+    elif a.do == "status":
+        for c in counts(db, a.batch):
+            print(json.dumps(c))
+    elif a.do == "wait":
+        end = time.time() + a.timeout if a.timeout else None
+        while True:
+            c = counts(db, a.batch)
+            if not c:
+                raise SystemExit("No such batch")
+            if c[0]["held"]:
+                print(json.dumps(c[0]))
+                sys.exit(4)
+            if not (c[0]["queued"] or c[0]["running"]):
+                print(json.dumps(c[0]))
+                return None
+            if end and time.time() > end:
+                print(json.dumps(c[0]))
+                sys.exit(3)
+            time.sleep(2)
+    elif a.do == "results":
+        for line in store.results(a.batch):
+            print(json.dumps(line))
+    elif a.do == "cancel":
+        print(db.execute("update jobs set status='cancelled' where batch=? and status='queued'", (a.batch,)).rowcount, "cancelled")
+    elif a.do == "retry":
+        n = db.execute("update jobs set status='queued' where batch=? and status in ('error','timeout','cancelled')", (a.batch,)).rowcount
+        db.execute("update batches set held=0 where name=?", (a.batch,))
+        print(n, "requeued")

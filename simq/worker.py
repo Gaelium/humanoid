@@ -1,0 +1,134 @@
+"""Fixed set of worker slots, each pinned to its own CPU, each running one child process."""
+import json
+import os
+from pathlib import Path
+import select
+import signal
+import subprocess
+import sys
+import threading
+import time
+
+from . import store
+
+RECYCLE = 25        # jobs per child process
+
+
+def package_c():
+    """Hottest CPU package reading in Celsius (Linux coretemp), or None."""
+    for name in Path("/sys/class/hwmon").glob("hwmon*/name"):
+        if name.read_text().strip() == "coretemp":
+            for label in name.parent.glob("temp*_label"):
+                if label.read_text().startswith("Package"):
+                    return int(Path(str(label).replace("_label", "_input")).read_text()) / 1000
+    return None
+
+
+class Child:
+    def __init__(self, sha, cpu, log):
+        self.sha, self.jobs = sha, 0
+        cwd = store.export(sha)
+        r, w = os.pipe()
+        cmd = [sys.executable, "-s", str(Path(__file__).with_name("child.py")), str(w)]
+        if cpu is not None and os.path.exists("/usr/bin/taskset"):
+            cmd = ["/usr/bin/taskset", "-c", str(cpu), *cmd]
+        self.p = subprocess.Popen(cmd, cwd=cwd, env=store.environment(cwd), stdin=subprocess.PIPE, stdout=log,
+                                  stderr=log, pass_fds=(w,), start_new_session=True, text=True)
+        os.close(w)
+        self.fd, self.buf = r, b""
+
+    def line(self, deadline, stop):
+        while b"\n" not in self.buf:
+            if stop.is_set():
+                return "stopped"
+            left = deadline - time.time()
+            if left <= 0:
+                return "timeout"
+            if select.select([self.fd], [], [], min(left, 1.))[0]:
+                data = os.read(self.fd, 1 << 20)
+                if not data:
+                    return "died"
+                self.buf += data
+        text, self.buf = self.buf.split(b"\n", 1)
+        return json.loads(text)
+
+    def close(self):
+        try:
+            os.killpg(self.p.pid, signal.SIGKILL)
+        except ProcessLookupError:
+            pass
+        self.p.wait()
+        os.close(self.fd)
+
+
+def slot(n, conf, stop, until_empty):
+    db = store.connect()
+    cpus = conf.get("cpus") or []
+    cpu = cpus[n] if n < len(cpus) else None
+    logs = store.HOME / "logs"
+    logs.mkdir(exist_ok=True)
+    child = None
+    with open(logs / f"worker{n}.log", "a") as log:
+        while not stop.is_set():
+            hot = package_c()
+            if hot is not None and hot >= conf.get("hold_c", 90):
+                time.sleep(2)
+                continue
+            row = store.claim(db, conf["name"], n)
+            if row is None:
+                if until_empty:
+                    break
+                time.sleep(1)
+                continue
+            t0 = time.time()
+            try:
+                if child and (child.sha != row["commit_sha"] or child.jobs >= RECYCLE):
+                    child.close()
+                    child = None
+                if child is None:
+                    child = Child(row["commit_sha"], cpu, log)
+                child.jobs += 1
+                child.p.stdin.write(json.dumps(dict(id=row["id"], entry=row["entry"], params=json.loads(row["params"]))) + "\n")
+                child.p.stdin.flush()
+                head = child.line(t0 + row["timeout"], stop)
+                body = child.line(time.time() + 60, stop) if isinstance(head, dict) else head
+            except Exception as error:
+                body = f"worker failure: {error!r}"
+            wall = round(time.time() - t0, 2)
+            if isinstance(body, dict):
+                status = body.pop("status")
+                store.finish(db, row, conf["name"], n, status, wall, body)
+                continue
+            if child:
+                child.close()
+                child = None
+            if body == "stopped":
+                db.execute("update jobs set status='queued' where id=?", (row["id"],))
+                break
+            store.finish(db, row, conf["name"], n, "timeout" if body == "timeout" else "error", wall,
+                         dict(record=None, error=str(body)))
+    if child:
+        child.close()
+
+
+def run(workers=None, until_empty=False):
+    conf = store.machine()
+    if workers:
+        conf = dict(conf, workers=workers)
+    cpus = conf.get("cpus") or []
+    if cpus and len(cpus) < conf["workers"]:
+        raise SystemExit("machine.json lists fewer cpus than workers")
+    with store.lock("run.lock"):
+        db = store.connect()
+        db.execute("update jobs set status='queued' where status='running' and machine=?", (conf["name"],))
+        (store.HOME / "run.pid").write_text(str(os.getpid()))
+        stop = threading.Event()
+        for s in (signal.SIGTERM, signal.SIGINT):
+            signal.signal(s, lambda *_: stop.set())
+        slots = [threading.Thread(target=slot, args=(i, conf, stop, until_empty)) for i in range(conf["workers"])]
+        for t in slots:
+            t.start()
+        print(f"simq: {conf['workers']} workers on {conf['name']}, home {store.HOME}", flush=True)
+        for t in slots:
+            while t.is_alive():
+                t.join(.5)
