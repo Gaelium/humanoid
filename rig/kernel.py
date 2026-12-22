@@ -22,8 +22,6 @@ from fable import servo as joint_servo
 from robot import bus_time, center_stats, instruments, machine, monitor, rack, series, wrist_drive, wrist_load
 from robot.package import Clearance
 
-from .g7 import PythonStepper
-
 ROOT = Path(__file__).resolve().parents[1]
 I, L, D, P = ct.c_int, ct.c_longlong, ct.c_double, ct.c_void_p
 JAW = ("speed_mm_s speed_at_s slider_mm_s slider_at_s peak_Nm peak_W rms_Nm work_J curve limited_ms min_mm max_mm asymmetry_mm "
@@ -164,6 +162,7 @@ class CStepper:
         self.lib, physics, why = library()
         why = why or unsupported(r)
         if why:
+            from .g7 import PythonStepper           # here, so that rig/g7.py may import this module
             self.name = "python: " + why
             self.block = PythonStepper(r).block
             return
