@@ -1,0 +1,332 @@
+{
+ "copied": [
+  {
+   "file": "arm/bf/servo_log.py",
+   "repo": "bimanual-fold",
+   "commit": "485dcd9c4a4da0171d8552be77c08daddc58a9ed",
+   "path": "real/calibration/servo_log.py",
+   "licence": "MIT",
+   "source_sha256": "b352fca044dd5b45d04f692ec85f549e22d5e4b7cd481c062a484a4f8fcb29ed",
+   "sha256": "b352fca044dd5b45d04f692ec85f549e22d5e4b7cd481c062a484a4f8fcb29ed",
+   "edits": ""
+  },
+  {
+   "file": "arm/bf/frames.py",
+   "repo": "bimanual-fold",
+   "commit": "485dcd9c4a4da0171d8552be77c08daddc58a9ed",
+   "path": "real/calibration/frames.py",
+   "licence": "MIT",
+   "source_sha256": "d25bc1ece6afc90aa72e033ee8326825144a11f4e21ceb2c0f53d59b57854851",
+   "sha256": "d25bc1ece6afc90aa72e033ee8326825144a11f4e21ceb2c0f53d59b57854851",
+   "edits": ""
+  },
+  {
+   "file": "arm/bf/grasp.py",
+   "repo": "bimanual-fold",
+   "commit": "485dcd9c4a4da0171d8552be77c08daddc58a9ed",
+   "path": "training/kinematics/grasp.py",
+   "licence": "MIT",
+   "source_sha256": "0bbafb42873397995acfcd0b878fc9ebe90748730e9ae1b0b87060a7703a6157",
+   "sha256": "0bbafb42873397995acfcd0b878fc9ebe90748730e9ae1b0b87060a7703a6157",
+   "edits": ""
+  },
+  {
+   "file": "arm/bf/safety.py",
+   "repo": "bimanual-fold",
+   "commit": "485dcd9c4a4da0171d8552be77c08daddc58a9ed",
+   "path": "real/loop/safety.py",
+   "licence": "MIT",
+   "source_sha256": "e58980b7bf84341d7187b1bccfad10f6c3263deae909bae85a2a350e65254467",
+   "sha256": "e58980b7bf84341d7187b1bccfad10f6c3263deae909bae85a2a350e65254467",
+   "edits": ""
+  },
+  {
+   "file": "arm/bf/ik.py",
+   "repo": "bimanual-fold",
+   "commit": "485dcd9c4a4da0171d8552be77c08daddc58a9ed",
+   "path": "training/kinematics/ik.py",
+   "licence": "MIT",
+   "source_sha256": "f5ed2fd963503809f02622e0b21ad3da627132a20b2e196fff69566a0ba74796",
+   "sha256": "8886b65716b52bb58904fe908f5ad4760bffcf62599127570218e205d45477fc",
+   "edits": "Imports point into arm/bf. Model folder is arm/models."
+  },
+  {
+   "file": "arm/bf/arm.py",
+   "repo": "bimanual-fold",
+   "commit": "485dcd9c4a4da0171d8552be77c08daddc58a9ed",
+   "path": "real/calibration/arm.py",
+   "licence": "MIT",
+   "source_sha256": "731339ece24797617eaf30a6d621bfc131d6383fc8ac04c9e8f6b47076d18200",
+   "sha256": "3daa63cdd6d0f73fb26cca21738a3e3b0e60eb796061c1d4e9b27b874f7bbd64",
+   "edits": "Imports point into arm/bf. Joint names without the side prefix; loads arm/models/stock.xml; the two-arm placement is replaced by one arm 0.30 m from the sheet."
+  },
+  {
+   "file": "arm/bf/grid.py",
+   "repo": "bimanual-fold",
+   "commit": "485dcd9c4a4da0171d8552be77c08daddc58a9ed",
+   "path": "real/calibration/grid.py",
+   "licence": "MIT",
+   "source_sha256": "a8098a022ea577a14ab4c220731e131b4740f12f2eff769c20a5dd4b42d37eed",
+   "sha256": "1753b2641d49df0ab13b633298072b36e7d751749ae1ccf5311a3cd41702d4fe",
+   "edits": "Imports point into arm/bf."
+  },
+  {
+   "file": "arm/bf/capture.py",
+   "repo": "bimanual-fold",
+   "commit": "485dcd9c4a4da0171d8552be77c08daddc58a9ed",
+   "path": "real/calibration/capture.py",
+   "licence": "MIT",
+   "source_sha256": "05cbd3518c23240add1f7b526b58553b431eb9117058071fe5bf92fd71c45423",
+   "sha256": "50b66c07b948d406c707439ae781f55b0e4a474c7156b01185b48e6d57d03b4a",
+   "edits": "Imports point into arm/bf. Only the bridge client and the touch capture are kept; the servo plan runner and the command line are left out."
+  },
+  {
+   "file": "arm/bf/collision.py",
+   "repo": "bimanual-fold",
+   "commit": "485dcd9c4a4da0171d8552be77c08daddc58a9ed",
+   "path": "training/kinematics/collision.py",
+   "licence": "MIT",
+   "source_sha256": "f262f8a8d151a28ac97452a9df4b534863dd93dce4d77e9ce9fd65b542aa15da",
+   "sha256": "18787518bae59a1db2bb6fb774a78e3137dd21dd6414068fa72a093ef9f6d92a",
+   "edits": "Imports point into arm/bf. Only box_box_distance, joint_levers and plane_distance are kept; new docstring."
+  },
+  {
+   "file": "arm/bf/LICENSE",
+   "repo": "bimanual-fold",
+   "commit": "485dcd9c4a4da0171d8552be77c08daddc58a9ed",
+   "path": "LICENSE",
+   "licence": "MIT",
+   "source_sha256": "15c272c2cb164b2b30f6548e08b2261a15986b9b44affd9e1108c1f3a9172bce",
+   "sha256": "15c272c2cb164b2b30f6548e08b2261a15986b9b44affd9e1108c1f3a9172bce",
+   "edits": ""
+  },
+  {
+   "file": "arm/models/servos.json",
+   "repo": "bimanual-fold",
+   "commit": "485dcd9c4a4da0171d8552be77c08daddc58a9ed",
+   "path": "models/servos.json",
+   "licence": "MIT",
+   "source_sha256": "a57c0831b957f0ac0e7445f037ab8e4dd714debd1f75bf08003d90df748ea37a",
+   "sha256": "a57c0831b957f0ac0e7445f037ab8e4dd714debd1f75bf08003d90df748ea37a",
+   "edits": ""
+  },
+  {
+   "file": "arm/models/joint-limits.json",
+   "repo": "bimanual-fold",
+   "commit": "485dcd9c4a4da0171d8552be77c08daddc58a9ed",
+   "path": "models/joint-limits.json",
+   "licence": "MIT",
+   "source_sha256": "3e42fba3b860a5534179d3923525edce5d002d60837a845c93aebd527c21523f",
+   "sha256": "3e42fba3b860a5534179d3923525edce5d002d60837a845c93aebd527c21523f",
+   "edits": ""
+  },
+  {
+   "file": "arm/models/park_poses.json",
+   "repo": "bimanual-fold",
+   "commit": "485dcd9c4a4da0171d8552be77c08daddc58a9ed",
+   "path": "models/rig/park_poses.json",
+   "licence": "MIT",
+   "source_sha256": "51597b579c694767ff58b78e9a62c13cd7fac22e12e2e51716f34e9303e2ac21",
+   "sha256": "51597b579c694767ff58b78e9a62c13cd7fac22e12e2e51716f34e9303e2ac21",
+   "edits": ""
+  },
+  {
+   "file": "arm/models/profiles/am-arm200-left.profile.json",
+   "repo": "bimanual-fold",
+   "commit": "485dcd9c4a4da0171d8552be77c08daddc58a9ed",
+   "path": "models/profiles/am-arm200-left.profile.json",
+   "licence": "MIT",
+   "source_sha256": "56350e535ab08ed789ff76ecbd55a4461016de36807a946f9be48be38470e225",
+   "sha256": "56350e535ab08ed789ff76ecbd55a4461016de36807a946f9be48be38470e225",
+   "edits": ""
+  },
+  {
+   "file": "arm/models/profiles/am-arm200-left-cloth.profile.json",
+   "repo": "bimanual-fold",
+   "commit": "485dcd9c4a4da0171d8552be77c08daddc58a9ed",
+   "path": "models/profiles/am-arm200-left-cloth.profile.json",
+   "licence": "MIT",
+   "source_sha256": "7540422a1e0feb935d306b9d2c497d6025d658611a59fbcb7bbab76df805eb9a",
+   "sha256": "7540422a1e0feb935d306b9d2c497d6025d658611a59fbcb7bbab76df805eb9a",
+   "edits": ""
+  },
+  {
+   "file": "arm/models/profiles/am-arm200-right.profile.json",
+   "repo": "bimanual-fold",
+   "commit": "485dcd9c4a4da0171d8552be77c08daddc58a9ed",
+   "path": "models/profiles/am-arm200-right.profile.json",
+   "licence": "MIT",
+   "source_sha256": "37216f5e0cf3a8a85e853a77c1e5f9061df64830021ea6c8e22e97f2ea618d66",
+   "sha256": "37216f5e0cf3a8a85e853a77c1e5f9061df64830021ea6c8e22e97f2ea618d66",
+   "edits": ""
+  },
+  {
+   "file": "arm/models/profiles/am-arm200-right-cloth.profile.json",
+   "repo": "bimanual-fold",
+   "commit": "485dcd9c4a4da0171d8552be77c08daddc58a9ed",
+   "path": "models/profiles/am-arm200-right-cloth.profile.json",
+   "licence": "MIT",
+   "source_sha256": "582533733d272392d792790731115c60cfb528c2d44e9836defca09c08c2cf1a",
+   "sha256": "582533733d272392d792790731115c60cfb528c2d44e9836defca09c08c2cf1a",
+   "edits": ""
+  },
+  {
+   "file": "arm/models/NOTICE",
+   "repo": "bimanual-fold",
+   "commit": "485dcd9c4a4da0171d8552be77c08daddc58a9ed",
+   "path": "models/am-arm200-left/NOTICE",
+   "licence": "Apache-2.0",
+   "source_sha256": "58c43f6a8fbac23f0952483fd3836143159253057f96ebb3e650d2bb5a9ac045",
+   "sha256": "58c43f6a8fbac23f0952483fd3836143159253057f96ebb3e650d2bb5a9ac045",
+   "edits": ""
+  },
+  {
+   "file": "arm/models/LICENSE",
+   "repo": "bimanual-fold",
+   "commit": "485dcd9c4a4da0171d8552be77c08daddc58a9ed",
+   "path": "models/am-arm200-left/LICENSE",
+   "licence": "Apache-2.0",
+   "source_sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+   "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+   "edits": ""
+  },
+  {
+   "file": "arm/bridge/__init__.py",
+   "repo": "robot-sim",
+   "commit": "170a21ab5e6b8b60cfb9c622865dd97cae1c6346",
+   "path": "packages/robot-sim-bridge/bridge/__init__.py",
+   "licence": "Apache-2.0",
+   "source_sha256": "e9e29f25bccdb585e0974ba1106c79fabe918f20baaf64cbe6d6d22466d6db6b",
+   "sha256": "e9e29f25bccdb585e0974ba1106c79fabe918f20baaf64cbe6d6d22466d6db6b",
+   "edits": ""
+  },
+  {
+   "file": "arm/bridge/__main__.py",
+   "repo": "robot-sim",
+   "commit": "170a21ab5e6b8b60cfb9c622865dd97cae1c6346",
+   "path": "packages/robot-sim-bridge/bridge/__main__.py",
+   "licence": "Apache-2.0",
+   "source_sha256": "19bf8f8016e1a2fc3ed680f86b0ab037db2fba383a4e38739d4b3884b9e4d6c2",
+   "sha256": "19bf8f8016e1a2fc3ed680f86b0ab037db2fba383a4e38739d4b3884b9e4d6c2",
+   "edits": ""
+  },
+  {
+   "file": "arm/bridge/server.py",
+   "repo": "robot-sim",
+   "commit": "170a21ab5e6b8b60cfb9c622865dd97cae1c6346",
+   "path": "packages/robot-sim-bridge/bridge/server.py",
+   "licence": "Apache-2.0",
+   "source_sha256": "5806f3d187c6e10cadffe9faeff3d9dd1fba3fd3f65143aff29d9a988c309b38",
+   "sha256": "5806f3d187c6e10cadffe9faeff3d9dd1fba3fd3f65143aff29d9a988c309b38",
+   "edits": ""
+  },
+  {
+   "file": "arm/bridge/requirements.txt",
+   "repo": "robot-sim",
+   "commit": "170a21ab5e6b8b60cfb9c622865dd97cae1c6346",
+   "path": "packages/robot-sim-bridge/bridge/requirements.txt",
+   "licence": "Apache-2.0",
+   "source_sha256": "7a164ba9002abfb0da177c684d236802506f579102af5051724c2bc12b657ea4",
+   "sha256": "7a164ba9002abfb0da177c684d236802506f579102af5051724c2bc12b657ea4",
+   "edits": ""
+  },
+  {
+   "file": "arm/bridge/drivers/__init__.py",
+   "repo": "robot-sim",
+   "commit": "170a21ab5e6b8b60cfb9c622865dd97cae1c6346",
+   "path": "packages/robot-sim-bridge/bridge/drivers/__init__.py",
+   "licence": "Apache-2.0",
+   "source_sha256": "d186f2dfc082e895af1618722d85aebb364ebef4b130b94599c4a5af959d2335",
+   "sha256": "d186f2dfc082e895af1618722d85aebb364ebef4b130b94599c4a5af959d2335",
+   "edits": ""
+  },
+  {
+   "file": "arm/bridge/drivers/base.py",
+   "repo": "robot-sim",
+   "commit": "170a21ab5e6b8b60cfb9c622865dd97cae1c6346",
+   "path": "packages/robot-sim-bridge/bridge/drivers/base.py",
+   "licence": "Apache-2.0",
+   "source_sha256": "a56bfe7ddae4a481971d012737b6fc2d92cafe4de273265444f0562294ce3787",
+   "sha256": "a56bfe7ddae4a481971d012737b6fc2d92cafe4de273265444f0562294ce3787",
+   "edits": ""
+  },
+  {
+   "file": "arm/bridge/drivers/feetech.py",
+   "repo": "robot-sim",
+   "commit": "170a21ab5e6b8b60cfb9c622865dd97cae1c6346",
+   "path": "packages/robot-sim-bridge/bridge/drivers/feetech.py",
+   "licence": "Apache-2.0",
+   "source_sha256": "f2eea3df4927cfd2c23e4b35b78d42f9bc5684dfae48082d30101f28b1c82847",
+   "sha256": "f2eea3df4927cfd2c23e4b35b78d42f9bc5684dfae48082d30101f28b1c82847",
+   "edits": ""
+  },
+  {
+   "file": "arm/bridge/drivers/mock.py",
+   "repo": "robot-sim",
+   "commit": "170a21ab5e6b8b60cfb9c622865dd97cae1c6346",
+   "path": "packages/robot-sim-bridge/bridge/drivers/mock.py",
+   "licence": "Apache-2.0",
+   "source_sha256": "ac8f5c267b176d72272e3381c873d81dd829d6bf78cb19789f38296ab1481756",
+   "sha256": "ac8f5c267b176d72272e3381c873d81dd829d6bf78cb19789f38296ab1481756",
+   "edits": ""
+  },
+  {
+   "file": "arm/bridge/LICENSE",
+   "repo": "robot-sim",
+   "commit": "170a21ab5e6b8b60cfb9c622865dd97cae1c6346",
+   "path": "packages/robot-sim-bridge/LICENSE",
+   "licence": "Apache-2.0",
+   "source_sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+   "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+   "edits": ""
+  },
+  {
+   "file": "arm/bridge/NOTICE",
+   "repo": "robot-sim",
+   "commit": "170a21ab5e6b8b60cfb9c622865dd97cae1c6346",
+   "path": "packages/robot-sim-bridge/NOTICE.md",
+   "licence": "Apache-2.0",
+   "source_sha256": "9b816551f42f7216d27030cf69254ba0e3392f2446611db8be0344390607507f",
+   "sha256": "9b816551f42f7216d27030cf69254ba0e3392f2446611db8be0344390607507f",
+   "edits": ""
+  }
+ ],
+ "generated": [
+  {
+   "file": "arm/models/parallel48.xml",
+   "made_by": "arm/build_model.py",
+   "repo": "bimanual-fold",
+   "commit": "485dcd9c4a4da0171d8552be77c08daddc58a9ed",
+   "path": "models/rig-cloth/rig.xml",
+   "licence": "Apache-2.0 (arm, modified) and MIT (jaw)",
+   "sha256": "b39c506d425e1444568e2e28f9ebf78747b73d568f7f84e44b022adef772737a"
+  },
+  {
+   "file": "arm/models/stock.xml",
+   "made_by": "arm/build_model.py",
+   "repo": "bimanual-fold",
+   "commit": "485dcd9c4a4da0171d8552be77c08daddc58a9ed",
+   "path": "models/am-arm200-left",
+   "licence": "Apache-2.0 (arm, modified)",
+   "sha256": "8a6c381b9e404dec791bd51a061e6f7049c2aba1cffe635827fc048ba8aa180b"
+  }
+ ],
+ "adapted": [
+  {
+   "file": "arm/mockbridge.py",
+   "repo": "bimanual-fold",
+   "commit": "485dcd9c4a4da0171d8552be77c08daddc58a9ed",
+   "path": "real/loop/bridges.py",
+   "licence": "MIT",
+   "what": "fault injection and event log reading, rewritten for one arm"
+  },
+  {
+   "file": "arm/fit.py",
+   "repo": "bimanual-fold",
+   "commit": "485dcd9c4a4da0171d8552be77c08daddc58a9ed",
+   "path": "real/calibration/servo_fit.py",
+   "licence": "MIT",
+   "what": "excitation steps; the fit itself is new"
+  }
+ ]
+}

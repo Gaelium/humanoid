@@ -1,0 +1,88 @@
+<!-- Written by arm/build_model.py from bimanual-fold 485dcd9 models/am-arm200-left. Do not edit. -->
+<mujoco model="stock">
+ <compiler angle="radian" />
+ <worldbody>
+  <body name="Base">
+   <geom size="0.0692905 0.0632855 0.058072" pos="5e-06 0.017855 0.058072" type="box" quat="1 0 0 0" />
+   <body name="Rotation_Pitch" pos="0 0 0.039671">
+    <inertial pos="-0.00316673347 -0.0496467863 0.0655490245" quat="0.994310367 0.101481364 -0.0111255825 -0.0304080193" mass="0.335709296" diaginertia="0.000637802867 0.000584219853 0.000200690689" />
+    <joint name="shoulder_pan" pos="0 0 0" axis="0 0 -1" range="-3.14 3.14" armature="0.1" frictionloss="0.1" />
+    <geom size="0.0304735 0.04876 0.0734515" pos="-0.000632 -0.030491 0.051013" type="box" quat="1 0 0 0" />
+    <body name="Upper_Arm" pos="0 -0.057994 0.10856" quat="0.707105 0 0.707108 0">
+     <inertial pos="-0.012117966 0.0932283321 -0.00296656235" quat="0.732123815 0.676487681 0.0678489509 0.041900555" mass="0.429205254" diaginertia="0.00108995387 0.000960144831 0.000358524178" />
+     <joint name="shoulder_lift" pos="0 0 0" axis="0 0 -1" range="-3.14 3.14" armature="0.1" frictionloss="0.1" />
+     <geom size="0.035987 0.08629 0.051845" pos="-0.021037 0.068015 0.001945" type="box" quat="1 0 0 0" />
+     <body name="Lower_Arm" pos="-0.041124 0.12849 0">
+      <inertial pos="0.0039391822 -0.095798217 -0.00287318335" quat="0.706813498 0.707397541 0.000916631788 0.00159929829" mass="0.316348711" diaginertia="0.00128524697 0.00112307764 0.000218235196" />
+      <joint name="elbow_flex" pos="0 0 0" axis="0 0 -1" range="-3.14 3.14" armature="0.1" frictionloss="0.1" />
+      <geom size="0.0177625 0.113405 0.0518995" pos="0.002813 -0.095113 -0.000413" type="box" quat="1 0 0 0" />
+      <body name="Wrist_Pitch_Roll" pos="0.0031575 -0.19841 0">
+       <inertial pos="-0.000731389938 -0.0147937471 -0.00272648445" quat="0.996064442 0.080131297 -0.0012975889 -0.0378539237" mass="0.0304496389" diaginertia="1.45272499e-05 1.1359051e-05 8.1427593e-06" />
+       <joint name="wrist_flex" pos="0 0 0" axis="0 0 1" range="-3.14 3.14" armature="0.1" frictionloss="0.1" />
+       <geom size="0.015621 0.0279645 0.0280725" pos="-0 -0.012367 -0.002109" type="box" quat="1 0 0 0" />
+       <body name="wrist_yaw" pos="0.0012953 -0.02813 -0.0038124" quat="-2.59734e-06 0.707105 -2.59735e-06 -0.707108">
+        <inertial pos="0.00134176862 0.0392061316 0.00488248852" quat="0.909573744 0.395753095 0.0177385735 -0.125460889" mass="0.253065666" diaginertia="0.000331134694 0.000318569242 9.24746718e-05" />
+        <joint name="wrist_yaw_joint" pos="0 0 0" axis="0 0 -1" range="-3.14 3.14" armature="0.1" frictionloss="0.1" />
+        <geom size="0.026889 0.0536725 0.0523295" pos="0.00344 0.041294 0.011343" type="box" quat="1 0 0 0" />
+        <body name="Fixed_Jaw" pos="0 0.060993 -0.022027" quat="0.707105 -0.707108 0 0">
+         <inertial pos="0.0104751243 -0.0136126797 0.0204534134" quat="0.456219131 0.624359679 0.506425454 0.381539455" mass="0.104353833" diaginertia="0.000200395356 0.000182828454 5.25107006e-05" />
+         <joint name="wrist_roll" pos="0 0 0" axis="0 0 1" range="-3.14 3.14" armature="0.1" frictionloss="0.1" />
+         <geom size="0.0326 0.032 0.0235" pos="-0.0025 -0.004 0.0208" type="box" quat="1 0 0 0" />
+         <geom size="0.0122 0.012 0.0307" pos="-0.0221 -0.0001 0.0733" type="box" quat="1 0 0 0" />
+         <geom size="0.0202 0.0323 0.0125" pos="0.0025 -0.0683 -0.0058" type="box" quat="1 0 0 0" />
+         <geom size="0.018 0.018484 0.0095545" pos="0.0018122 -0.0664935164 0.00348681879" type="box" quat="0.977698227 -0.210014705 0 0" />
+         <body name="Moving_Jaw" pos="0.020214 0.0020289 0.021614" quat="-2.59734e-06 2.59735e-06 -0.707108 0.707105">
+          <inertial pos="-0.0239309042 -0.02124908 0.00157431952" quat="0.28294708 0.283269015 0.64812772 0.647788603" mass="0.0281637847" diaginertia="1.9546547e-05 1.51699246e-05 5.54897111e-06" />
+          <joint name="gripper" pos="0 0 0" axis="0 0 1" range="-3.14 3.14" armature="0.1" frictionloss="0.1" />
+          <geom size="0.0225 0.0208 0.0281" pos="-0.0125 -0.0108 0.0016" type="box" quat="1 0 0 0" />
+          <geom size="0.0475 0.0096 0.0221" pos="-0.0287 -0.0251 0.0075" quat="0.939692621 0 0 0.342020143" type="box" />
+         </body>
+        </body>
+       </body>
+      </body>
+     </body>
+    </body>
+   </body>
+  </body>
+ </worldbody>
+ <actuator>
+  <general name="shoulder_pan" joint="shoulder_pan" ctrlrange="-3.14 3.14" forcelimited="true" forcerange="-5.59 5.59" biastype="affine" gainprm="100" biasprm="0 -100 1" />
+  <general name="shoulder_lift" joint="shoulder_lift" ctrlrange="-3.14 3.14" forcelimited="true" forcerange="-5.59 5.59" biastype="affine" gainprm="120" biasprm="0 -120 1" />
+  <general name="elbow_flex" joint="elbow_flex" ctrlrange="-3.14 3.14" forcelimited="true" forcerange="-5.59 5.59" biastype="affine" gainprm="120" biasprm="0 -120 1" />
+  <general name="wrist_flex" joint="wrist_flex" ctrlrange="-3.14 3.14" forcelimited="true" forcerange="-1.765 1.765" biastype="affine" gainprm="90" biasprm="0 -90 1" />
+  <general name="wrist_yaw_joint" joint="wrist_yaw_joint" ctrlrange="-3.14 3.14" forcelimited="true" forcerange="-1.765 1.765" biastype="affine" gainprm="80" biasprm="0 -80 1" />
+  <general name="wrist_roll" joint="wrist_roll" ctrlrange="-3.14 3.14" forcelimited="true" forcerange="-1.765 1.765" biastype="affine" gainprm="80" biasprm="0 -80 1" />
+  <general name="gripper" joint="gripper" ctrlrange="-3.14 3.14" forcelimited="true" forcerange="-1.765 1.765" biastype="affine" gainprm="80" biasprm="0 -80 1" />
+ </actuator>
+ <contact>
+  <exclude body1="world" body2="Base" />
+  <exclude body1="Base" body2="Rotation_Pitch" />
+  <exclude body1="Base" body2="Upper_Arm" />
+  <exclude body1="Base" body2="Lower_Arm" />
+  <exclude body1="Base" body2="Wrist_Pitch_Roll" />
+  <exclude body1="Base" body2="wrist_yaw" />
+  <exclude body1="Base" body2="Fixed_Jaw" />
+  <exclude body1="Base" body2="Moving_Jaw" />
+  <exclude body1="Rotation_Pitch" body2="Upper_Arm" />
+  <exclude body1="Rotation_Pitch" body2="Lower_Arm" />
+  <exclude body1="Rotation_Pitch" body2="Wrist_Pitch_Roll" />
+  <exclude body1="Rotation_Pitch" body2="wrist_yaw" />
+  <exclude body1="Rotation_Pitch" body2="Fixed_Jaw" />
+  <exclude body1="Rotation_Pitch" body2="Moving_Jaw" />
+  <exclude body1="Upper_Arm" body2="Lower_Arm" />
+  <exclude body1="Upper_Arm" body2="Wrist_Pitch_Roll" />
+  <exclude body1="Upper_Arm" body2="wrist_yaw" />
+  <exclude body1="Upper_Arm" body2="Fixed_Jaw" />
+  <exclude body1="Upper_Arm" body2="Moving_Jaw" />
+  <exclude body1="Lower_Arm" body2="Wrist_Pitch_Roll" />
+  <exclude body1="Lower_Arm" body2="wrist_yaw" />
+  <exclude body1="Lower_Arm" body2="Fixed_Jaw" />
+  <exclude body1="Lower_Arm" body2="Moving_Jaw" />
+  <exclude body1="Wrist_Pitch_Roll" body2="wrist_yaw" />
+  <exclude body1="Wrist_Pitch_Roll" body2="Fixed_Jaw" />
+  <exclude body1="Wrist_Pitch_Roll" body2="Moving_Jaw" />
+  <exclude body1="wrist_yaw" body2="Fixed_Jaw" />
+  <exclude body1="wrist_yaw" body2="Moving_Jaw" />
+  <exclude body1="Fixed_Jaw" body2="Moving_Jaw" />
+ </contact>
+</mujoco>

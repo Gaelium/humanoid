@@ -1,0 +1,27 @@
+# NOTICE
+
+robot-sim-bridge
+Copyright (c) 2026 Gaelium
+
+Licensed under the Apache License, Version 2.0.
+
+This product references the following third-party work:
+
+## Feetech servo protocol / scservo_sdk
+
+The TypeScript Feetech STS packet codec's golden test vectors are
+cross-checked against the encoding of `scservo_sdk` (feetech-servo-sdk),
+and the optional `[feetech]` extra installs `feetech-servo-sdk` for the
+Python driver.
+
+## LeRobot
+
+Calibration conventions (homing-offset capture and the startup drift check)
+follow the approach popularized by Hugging Face LeRobot.
+
+## AM-ARM200 robot profile
+
+The bundled example servo profile (`models/am-arm200.profile.json`) targets
+the AM-ARM200 by Li Yiteng & Wu Zhiyong (arm published under Apache-2.0).
+The profile file itself is authored by this project; servo tuning values
+were measured on physical hardware.
