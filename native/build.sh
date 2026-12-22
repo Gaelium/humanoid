@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Builds rig/kernel.c for this machine into .local/native/kernel.so. simq runs it inside every exported
-# commit; run it once by hand in a worktree. Linux: gcc. macOS: clang of the command line tools.
+# commit; run it once by hand in a worktree and after every change of rig/kernel.c.
 # A failed build is reported but is not an error unless --strict is given: without the file rig/kernel.py
 # runs the Python reference and says so in its name.
 set -uo pipefail
@@ -18,10 +18,9 @@ find_include() {
 build() {
     local include sum flags out=.local/native
     include="$(find_include)" || return 1
-    if command -v sha256sum > /dev/null; then sum=$(sha256sum rig/kernel.c); else sum=$(shasum -a 256 rig/kernel.c); fi
+    sum=$(sha256sum rig/kernel.c)
     # No contraction to fused multiply-add and no pow(x, 2) -> x * x: both change the last bit.
     flags="-std=c11 -O2 -fPIC -shared -ffp-contract=off -fno-fast-math -fno-builtin-pow -Wall -Wextra -Werror"
-    [ "$(uname -s)" = Darwin ] && flags="$flags -arch arm64"
     mkdir -p $out
     ${CC:-cc} $flags -DKERNEL_SOURCE="\"${sum%% *}\"" -I"$include" rig/kernel.c -o $out/kernel.$$ -lm &&
         mv $out/kernel.$$ $out/kernel.so

@@ -14,7 +14,6 @@ import csv
 import hashlib
 import json
 from pathlib import Path
-import platform
 import sys
 import time
 
@@ -125,8 +124,7 @@ def timed(p):
     robot, row, loop = execute(prog, setup, dict(python=sim.PythonStepper, c=kernel.CStepper)[p["stepper"]])
     return dict(p, passed=int(row["outcome"] == "pass"), events=row["events"], stepper=robot.stepper.name, steps=robot.i,
                 end_mm=float(row["metrics"].get("end_mm", np.nan)), final_sha256=row["metrics"].get("final_sha256"),
-                plan_s=round(plan_s, 3), sim_s=round(time.perf_counter() - t, 3), loop_s=round(loop, 3),
-                system=platform.system(), arch=platform.machine())
+                plan_s=round(plan_s, 3), sim_s=round(time.perf_counter() - t, 3), loop_s=round(loop, 3))
 
 
 def rows(conditions=("base", "firstbuild"), block="homesone"):

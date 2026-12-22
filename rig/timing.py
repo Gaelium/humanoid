@@ -84,7 +84,7 @@ def one(p):
     ticks, steps = robot.i // robot.count, robot.i
     out = dict(p, stepper=robot.stepper.name, steps=steps, sim_time_s=steps * robot.dt, plan_s=round(plan_s, 3), loop_s=round(loop, 3),
                build_and_score_s=round(whole - loop, 3), passed=int(row["outcome"] == "pass"),
-               tick_us={k: round(v[0] / 1000 / ticks, 2) for k, v in clock.cells.items()})
+               tick_us={k: round(v[0] / 1000 / ticks, 2) for k, v in clock.cells.items() if v[1]})
     s = robot.stepper
     if isinstance(s, TimedStepper):
         names = ("guides.before", "wrist.update", "mj_step", "wrist.sample", "guides.observe")
