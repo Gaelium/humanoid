@@ -49,7 +49,17 @@ test (Fable planner, known scene, familiar rooms, 30 requests): none 30/30, tune
 - **Now:** keep the laptop plugged in with the lid open. It suspends when the lid closes, or after
   20 idle minutes on battery. The queue carries on afterwards, but no work is done meanwhile.
 - **On return:** fix the arm's base to the table, flat with nothing under it, then follow package
-  4's first-day list. None of our parts need to be printed for that.
+  4's first-day list. Clamp only the rear part of each side wing (24 to 47 mm behind the pan
+  axis): the turning link passes 2.1 mm above the base plate. Leave 650 mm clear in front and to
+  both sides. None of our parts need to be printed for that.
+
+## Stock jaw, computed from CAD, not measured
+
+30 and 40 mm blocks fit with 10 mm or more to spare per side at a 10 mm error. A spoon handle fits
+sideways, but the hand may be only 1.0 mm too low or 1.6 mm too high, so it must feel for the table.
+A plate rim fits with the fixed finger underneath, but one hand probably can't hold the 0.38 kg
+scene plate level (about 2.2 N m needed, 1.77 available, both estimates). Numbers:
+`work/maps/p4_hinge.json`, to be committed with package 4.
 
 ## Uncommitted owner files, listed and left alone
 
