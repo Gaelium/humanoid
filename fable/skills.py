@@ -643,6 +643,7 @@ class PickPlace:
         prog.gap = z["gap"]
         prog.effort = self.squeeze or (squeeze(d, z["grasp"].force) if d["item"] in ROUND else z["grasp"].force)
         prog.screen = clearance
+        prog.width = z["grasp"].width       # expected jaw opening on the article, for a check after closing
         prog.notes = dict(arm=tag, branch=branch, shift_mm=1000. * z["shift"], grasp=z["grasp"].label,
                           lift_mm=1000. * z["up"], clearance_mm=1000. * clearance, drive_in_mm=1000. * back,
                           place_shift_mm=1000. * float(np.linalg.norm(z["goal"][:2] - goal_pose(d)[0][:2])))

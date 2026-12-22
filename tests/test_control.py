@@ -1,5 +1,6 @@
 """Package 3: the parts of the closed-loop controller, with as little physics as possible."""
 import copy
+from dataclasses import replace
 from types import SimpleNamespace
 import unittest
 
@@ -17,6 +18,15 @@ def spoon():
     prog, _ = run.plan(case)
     prog.c = dict(prog.c, mode="E")
     return case, prog
+
+
+def short(prog):
+    """The same machine and room with a program of 2.8 s in which nothing moves."""
+    from fable.program import Program
+    out = Program(prog.c, prog.arms, prog.velocity, prog.at(0.)[1], primary="a")
+    for name in ("Stand by", "Enter", "Grip", "Lift", "Place", "Release", "Settle"):
+        out.add(name, .4, grip="a" if name in ("Grip", "Lift", "Place") else "")
+    return out.finish()
 
 
 class Arm(api.Kinematics):
@@ -139,6 +149,31 @@ class Clock(unittest.TestCase):
         self.assertNotIn("schedule", robot.mon.events)
         robot.step(api.Command(t=0., q=c.q, jaw=c.jaw, base=c.base, phase="Lift"))
         self.assertIn("schedule", robot.mon.events)
+
+    def test_second_attempt_gets_new_windows_and_keeps_the_first_place(self):
+        _, prog = spoon()
+        prog = short(prog)
+        robot = sim.Robot(prog.c, prog)
+        ctl = play.Player(prog, robot.spec, robot.kin)
+        reading = robot.connect()
+        robot.enable()
+        commands = [ctl.step(reading) for _ in range(ctl.ticks)]
+        cut = round(prog.path.t[3] / .005)          # end of "Grip"
+        origin = robot.task.origin.copy()
+        for c in commands[:cut]:
+            robot.step(c)
+        first = robot.task
+        for _ in range(50):
+            robot.step(replace(commands[cut - 1], phase="+Back off"))
+        for c in commands[round(prog.path.t[2] / .005):]:
+            robot.step(c)
+        self.assertIsNot(robot.task, first)
+        self.assertEqual(robot.attempts, 2)
+        np.testing.assert_array_equal(robot.task.origin, origin)
+        self.assertAlmostEqual(robot.task.grip, prog.path.t[3] + .25)
+        self.assertAlmostEqual(robot.task.stop, robot.i * robot.dt)
+        self.assertNotIn("schedule", robot.mon.events)
+        self.assertEqual(robot.score()["metrics"]["attempts"], 2)
 
 
 class Sprung(unittest.TestCase):

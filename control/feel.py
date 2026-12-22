@@ -98,9 +98,10 @@ class Press(Low):
 
 
 class Feel(Low):
-    def __init__(self, ctl, settings=Settings()):
+    def __init__(self, ctl, settings=Settings(), first=1):
         super().__init__(ctl, settings.near)
         self.s = settings
+        self.first = first          # attempt from which on the hand feels
         prog, d = ctl.prog, ctl.prog.c["room"]
         self.probe = None
         if len(ctl.arms) == 2 and d["item"] in ("plate", "bowl"):
@@ -123,10 +124,12 @@ class Feel(Low):
         yield from ctl.glide("Feel", {k: np.array([0., 0., z, 0.]) for k in ctl.arms})
 
     def during(self, name, u):
-        if self.on and name == "Enter":
+        if self.on and name == "Enter" and self.ctl.attempt >= self.first:
             self.ctl.trim[self.tag][2] = self.s.hover * u ** 3 * (10 - 15 * u + 6 * u * u)
 
     def before(self, name):
+        if self.ctl.attempt < self.first:
+            return
         if self.probe and name == "Enter":
             yield from self.beside()
         if self.on and name == "Grip":

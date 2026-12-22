@@ -1063,6 +1063,7 @@ class Bimanual:
         prog.gap = self.gap
         prog.effort = force = self.effort(z["label"])
         prog.screen = clearance
+        prog.width = self.width
         br = z["branches"]
         prog.notes = dict(holds=z["label"], branches=list(br), shift_mm=1000. * z["shift"], route=z["route"],
                           clearance_mm=1000. * clearance, force=force)

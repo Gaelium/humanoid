@@ -41,6 +41,8 @@ class Controller(play.HookPlayer):
         self.log = {}
         self.n = 0
         self.reading = self.plain = None
+        self.attempt = 1
+        self.redo = False                           # repeating the way in: the scorer's clock waits
         self.arms = next(s.grip for s in self.prog.segments if s.name == "Grip")
         self.loop = self._run()
 
@@ -71,7 +73,8 @@ class Controller(play.HookPlayer):
             self.plain = play.HookPlayer.step(self, self.reading)
             for part in self.parts:
                 part.during(seg.name, u)
-            yield self.send(self.plain)
+            self.redo &= seg.name != "Grip"
+            yield self.send(replace(self.plain, phase="+" + seg.name) if self.redo else self.plain)
 
     def wait(self, label, closed=False):
         """The last planned command again, with the trims of now. The program clock stands still."""
