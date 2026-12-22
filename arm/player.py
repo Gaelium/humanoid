@@ -14,7 +14,7 @@ import numpy as np
 
 from rig import api, play
 from .bf.collision import plane_distance
-from .kin import frame, pointing
+from .kin import pointing
 from .robot import TAG
 
 HOME = ((0., -.24, .16), 52.)       # start and end pose: jaws forward of the base, clear of everything on the table
@@ -137,11 +137,12 @@ def plan(test, spec, kin):
             else:
                 seat = np.array([0., 0., .5 * size[2]])
                 lift, back = .055, .050
-                # as deep as the table allows: CLEAR for a block, a hair for a thin spoon handle
+                # as deep as the table allows: CLEAR for a block; for a thin handle a quarter of its thickness.
+                # At 0.35 it squeezed out of the jaws in 3 of 20 tries of a perfect mock arm; at 1 mm a table 1 mm high stops the arm
                 q, ok, _ = kin.ik(pick + seat + before, R, q0)
                 if not ok:
                     raise Refusal("pose_unreachable", "grasp")
-                room = hand.low(q, opened, .5 * (opened + width), width) - (CLEAR if kind == "block" else .001)
+                room = hand.low(q, opened, .5 * (opened + width), width) - (CLEAR if kind == "block" else .25 * size[2])
                 seat[2] -= min(room, seat[2] - .5 * tip) if kind == "block" else room
             at = pick + seat
             down = line(kin, q0, at + before - back * a, at + before, R)
@@ -216,12 +217,12 @@ class ArmPlayer(play.Player):
         return self.adjust(c, reading)
 
     def arrived(self, reading, s, t):
-        """At the segment's end: within 4 mrad (about 1 mm) before closing and setting down, else 20 mrad. Or a second has passed."""
+        """At the segment's end: within 2 mrad (about 0.6 mm at the tip) before closing and setting down, else 20 mrad. Or a second has passed."""
         if s.phase == "close":                      # until the jaw has stopped for 0.3 s
             self.seen = [(a, g) for a, g in self.seen if t - a < .35] + [(t, reading.jaw[TAG])]
             still = t - self.seen[0][0] > .3 and abs(self.seen[0][1] - reading.jaw[TAG]) < .0005
             return still or t - self.since > 5.
-        near = .004 if s.phase in ("approach", "reach", "carry") else .02
+        near = .002 if s.phase in ("approach", "reach", "carry") else .02
         return np.abs(reading.q[TAG] - s.path[-1]).max() < near or t - self.since > s.seconds + 1.
 
     def finished(self, s, reading):
@@ -241,5 +242,3 @@ def make(test, spec, kin, **options):
     size = test.get("size") or SIZES[test["object"]]
     return ArmPlayer(segs, spec, kin, size[3] if test["object"] == "plate" else min(size[:2]))
 
-
-__all__ = ["ArmPlayer", "Refusal", "make", "plan", "home", "frame", "PHASES", "SIZES"]

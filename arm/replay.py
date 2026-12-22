@@ -11,7 +11,7 @@ import json
 import numpy as np
 
 from rig import record
-from . import link, robot, setup, simbus, trial
+from . import link, setup, simbus, trial
 from .bf.servo_log import ticks_to_rad
 
 

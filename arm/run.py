@@ -15,7 +15,6 @@ import getpass
 import json
 from pathlib import Path
 import sys
-import time
 
 import numpy as np
 
@@ -155,7 +154,7 @@ def milestone(p):
     """simq entry: the owner's step 4 played out on a hidden mock arm. p: object, jaw, seed, condition, arms.
     Calibrate it, correct its zeros, predict from the fit, then let it do the 20 tries and compare."""
     import tempfile
-    from . import calibrate, fit, simbus
+    from . import calibrate, fit
     from .bf.grid import recommended_placement
     place = np.random.default_rng([p["seed"], 9]).uniform(-1., 1., 3) * [.01, .01, .05]
     with tempfile.TemporaryDirectory(prefix="arm-") as tmp:
@@ -167,7 +166,7 @@ def milestone(p):
     told = predict.job(jobs[0])
     if not told["tests"]:
         return dict(p, ranges=jobs[0]["ranges"], refused=told["places_refused"])
-    left = [z - f["measured"]["touch"]["zero"].get(n, dict(value=0.))["value"] * (f"zero_mrad.{n}" not in f["unknown"]) for n, z in zip(trial.robot.K.JOINTS, zero)]
+    left = [z - f["measured"]["touch"]["zero"].get(n, dict(value=0.))["value"] * (f"zero_mrad.{n}" not in f["unknown"]) for n, z in zip(robot.K.JOINTS, zero)]
     true, sheet = calibrate.frames.planar(*place, 0.) @ recommended_placement("left")["T_base_S"], np.array(f["sheet"])
     runs = [trial.run(t, setup.mock_config("left", p["jaw"]), dict(p["condition"], name="hidden", zero=left), 1000 * p["seed"] + i, sheet, name="arm-milestone",
                       index=i, true_sheet=true) for i, t in enumerate(told["tests"])]

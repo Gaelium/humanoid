@@ -11,7 +11,6 @@ fit could not give, and all keys before a calibration, use ASSUMED and the file 
 
 ``check`` is the gate of the trial runner: no committed file for this very code, jaw and servo profile, no try.
 """
-import hashlib
 import json
 from pathlib import Path
 import subprocess

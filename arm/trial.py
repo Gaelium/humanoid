@@ -10,15 +10,13 @@ at the real arm the owner answers the same three questions.
 """
 from functools import lru_cache
 import hashlib
-import json
-from pathlib import Path
 import subprocess
 import time
 
 import numpy as np
 
 from rig import play, record
-from . import link, player, robot, setup, simbus
+from . import link, player, robot, simbus
 from .bf import frames
 from .bf.grid import GRID_LABELS, grid_points_S, recommended_placement
 from .kin import HERE, ArmKinematics
