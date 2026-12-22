@@ -1,14 +1,15 @@
 /* Compiled inner loop of rig/g7.py. The Python objects stay the reference and this file must give the
    same bits: robot/series.py (Regulator, Reading), robot/bus_time.py (Poll, JawPoll), robot/wrist_drive.py
    (Drive.apply, record), robot/wrist_load.py (Observer.sample), robot/center_stats.py (Recorder.observe),
-   robot/monitor.py (sample), robot/machine.py (Servo.sense, chassis_metrics), robot/package.py (Clearance).
+   robot/monitor.py (sample), robot/machine.py (Servo.sense, chassis_metrics), robot/package.py (Clearance),
+   fable/servo.py (JointServo.drive), robot/instruments.py (Instrumented.drive, Sensors).
 
    Rules for equal bits. Expressions keep the order of the Python source. No contraction and no fast math.
    Python x**2 is libm pow, and numpy array squares are products. Python round and numpy rint are both
    half to even, but round gives an integer, which has no negative zero. Python max and min keep the first
    argument on a tie; numpy maximum and minimum pass NaN on. Values that numpy computes through BLAS or its
    own cosine cannot be repeated here, so those are only screened, and rig/kernel.py calls the Python
-   reference whenever the screen cannot decide. Every constant comes from Python.
+   reference whenever the screen cannot decide. Every physical constant comes from Python.
    Structures are mirrored in rig/kernel.py, which compares their sizes. Built by native/build.sh. */
 #include <math.h>
 #include <string.h>
@@ -68,6 +69,8 @@ static double pmax(double a, double b) { return b > a ? b : a; }        /* Pytho
 static double pmin(double a, double b) { return b < a ? b : a; }
 static double nmax(double a, double b) { return a >= b || a != a ? a : b; }     /* numpy */
 static double nmin(double a, double b) { return a <= b || a != a ? a : b; }
+
+double square(double x) { return pow(x, 2.); }           /* Python x**2 on a scalar */
 
 static double whole(Kernel *k, double x) {              /* Python round to an integer */
     if (!isfinite(x))
@@ -146,7 +149,7 @@ static void jaw_sample(const Kernel *k, Jaw *j, double t) {
         if (curve > 1. && isnan(o[FIRST_CURVE]))
             o[FIRST_CURVE] = t;
     }
-    j->sq += pow(torque, 2.);
+    j->sq += square(torque);
     o[RMS] = sqrt(j->sq / (double)j->tick);
     o[PEAK_NM] = pmax(o[PEAK_NM], fabs(torque));
     o[WORK] += dt * pmax(0., power);
@@ -271,7 +274,7 @@ static void guide_sample(Kernel *k, Guide *g, long long i, double t) {
     if (extra > 0.)
         o[G_HELPER_MS] += 1000 * dt;
     o[G_ELASTIC] = pmax(o[G_ELASTIC], elastic);
-    o[G_ENERGY] = pmax(o[G_ENERGY], 500 * (pow(old, 2.) * g->spring + pow(extra, 2.) * g->helper));
+    o[G_ENERGY] = pmax(o[G_ENERGY], 500 * (square(old) * g->spring + square(extra) * g->helper));
     if (elastic + hard > o[G_COMBINED]) {
         o[G_COMBINED] = elastic + hard;
         o[G_MAX_TIME] = t;
@@ -325,7 +328,7 @@ int block(Kernel *k, long long i, int n) {
 /* ---- robot.monitor.Monitor.sample, once per 5 ms tick ---- */
 enum {SUPPORT = 1, CLEARANCE = 2, STATIC = 4, NORMS = 8, COLLISION = 16};
 #define JOINTS 12
-#define MARGIN 1.e-9                                    /* far above the rounding error of any screened value */
+#define MARGIN 1.e-12                                   /* far above the rounding error of any screened value */
 
 typedef struct {
     const mjModel *m;
@@ -335,8 +338,8 @@ typedef struct {
     const unsigned char *robot, *ground, *allowed;      /* per geom, per geom, ngeom x ngeom */
     const double *ha, *hb, *least;
     const double *moment[2], *force[2];
-    int *pairs;                                         /* out: (room, 2) */
-    int room, npair, floor, base, bad, blank;
+    int *pairs, *close;                                 /* out: (room, 2), and the undecided clearance pairs */
+    int room, npair, floor, base, bad, nclose;
     int ids[JOINTS], q[JOINTS], dof[JOINTS], wheel[3], wvel[2], blank2;
     double nominal[JOINTS], limit[JOINTS], qmin[JOINTS], qmax[JOINTS];
     double track, radius, hub, hypot, maximum_moment, maximum_force, margin_static;
@@ -384,7 +387,7 @@ static int supports(Tick *k) {
 
 static int clearance(Tick *k) {
     double low = INFINITY;
-    int unsure = 0;
+    k->nclose = 0;
     for (int n = 0; n < k->npair; n++) {
         const double *a = k->d->geom_xmat + 9 * k->first[n], *b = k->d->geom_xmat + 9 * k->second[n];
         const double *pa = k->d->geom_xpos + 3 * k->first[n], *pb = k->d->geom_xpos + 3 * k->second[n];
@@ -401,11 +404,14 @@ static int clearance(Tick *k) {
         }
         for (int j = 0; j < 3; j++)
             gap = nmax(gap, fabs(b[j] * e[0] + b[3 + j] * e[1] + b[6 + j] * e[2]) - hb[j] - sum[j]);
-        unsure |= !(gap >= k->least[n] + MARGIN);
+        if (!(gap >= k->least[n] + MARGIN))
+            k->close[k->nclose++] = n;
         low = nmin(low, gap);
     }
     k->low = low;
-    return unsure || !(fabs(low - .005) > MARGIN);
+    if (!(fabs(low - .005) > MARGIN))                   /* the flag itself is undecided: take every pair */
+        k->nclose = k->npair;
+    return k->nclose;
 }
 
 static double norm(const double *x) { return sqrt(x[0] * x[0] + x[1] * x[1] + x[2] * x[2]); }
@@ -457,6 +463,92 @@ int tick(Tick *k, double t, double delta, double speed, int given) {
     return k->bad < 0 ? need : need | COLLISION;
 }
 
+/* ---- fable.servo.JointInstrumented.drive, once per 5 ms tick ---- */
+typedef struct {
+    mjData *d;
+    int ids[JOINTS], q[JOINTS], wrist[6], finger[4], gap_q[4], wheel[2], wq[2], nu, blank;
+    double res[JOINTS], zero[JOINTS], qmin[JOINTS], qmax[JOINTS], play[JOINTS], kp[JOINTS], kd[JOINTS], max_speed[JOINTS];
+    double scale[2], home, track, radius, rate, tau, lift, lever;   /* lift, lever: instruments.gravity */
+    double jaw[3], force[4];                            /* instruments.Jaws: half gap, gain, limit; NaN = no force */
+    double enc[JOINTS], residual[JOINTS], raw[JOINTS], cmd[JOINTS], last[JOINTS], target[6], err_sq[JOINTS], max_err[JOINTS];
+    double odometry[2], excess, slew, proposal[64];
+} Drive;
+
+static double nclip(double x, double lo, double hi) {   /* numpy clip: the bound wins a tie */
+    x = isnan(x) || x > lo ? x : lo;
+    return isnan(x) || x < hi ? x : hi;
+}
+
+/* Sensors.position and odometry */
+void look(Drive *k) {
+    const double *q = k->d->qpos;
+    double turn[2];
+    for (int j = 0; j < JOINTS; j++) {
+        double raw = q[k->q[j]];
+        k->enc[j] = rint((raw + k->zero[j]) / k->res[j]) * k->res[j];
+        k->residual[j] = k->enc[j] - raw;
+    }
+    for (int j = 0; j < 2; j++)
+        turn[j] = rint(q[k->wq[j]] * (4096 / k->tau)) * (k->tau / 4096) * k->scale[j];
+    k->odometry[0] = k->home + (turn[0] + turn[1]) * .5;
+    k->odometry[1] = (turn[1] - turn[0]) / k->track;
+}
+
+static void grip(Drive *k) {                            /* Jaws.feedback on Sensors.gap */
+    for (int j = 0; j < 4; j++) {
+        double gap = rint(k->d->qpos[k->gap_q[j]] * 10000) * .0001;
+        double trim = nclip(k->jaw[1] * (k->jaw[0] - gap), -k->jaw[2], k->jaw[2]);
+        k->d->ctrl[k->finger[j]] = isnan(k->force[j]) ? trim : k->force[j];
+    }
+}
+
+/* The command of this tick, up to the point where it enters the link. ``pitch``: cosines of both wrists. */
+void aim(Drive *k, const double *goals, double base_x, double base_vel, const double *pitch) {
+    double *ctrl = k->d->ctrl, out[JOINTS];
+    k->excess = k->slew = -INFINITY;
+    for (int j = 0; j < JOINTS; j++) {
+        double goal = goals[j], step = k->max_speed[j] / k->rate, old = k->raw[j];
+        k->excess = nmax(k->excess, nmax(k->qmin[j] - goal, goal - k->qmax[j]));
+        k->slew = nmax(k->slew, fabs(goal - k->last[j]) / step);
+        k->last[j] = goal;
+        k->raw[j] = nclip(nclip(goal, k->qmin[j], k->qmax[j]), old - step, old + step);
+        k->cmd[j] = nclip(k->cmd[j], k->raw[j] - k->play[j] / 2, k->raw[j] + k->play[j] / 2);
+        double bias = j % 6 == 0 ? k->lift : j % 6 == 4 ? k->lever * pitch[j / 6] : 0.;
+        out[j] = k->cmd[j] + (bias + k->kd[j] * ((k->raw[j] - old) * k->rate)) / k->kp[j];
+    }
+    for (int j = 0; j < JOINTS; j++)
+        if (j % 6 < 3)                                  /* the wrist keeps its held duty */
+            ctrl[k->ids[j]] = out[j];
+    grip(k);
+    double speed = base_vel + 6.0 * (base_x - k->odometry[0]);
+    double turn = -9.0 * k->odometry[1] * k->track / 2;
+    ctrl[k->wheel[0]] = nclip((speed - turn) / k->radius, -7, 7);
+    ctrl[k->wheel[1]] = nclip((speed + turn) / k->radius, -7, 7);
+    memcpy(k->proposal, ctrl, k->nu * sizeof(double));
+    for (int j = 0; j < 6; j++)
+        k->proposal[k->wrist[j]] = out[j / 3 * 6 + 3 + j % 3];
+}
+
+/* The command that leaves the link now, with the encoder residual of the inner loop. */
+void apply(Drive *k, const double *previous) {
+    double *ctrl = k->d->ctrl, held[6];
+    for (int j = 0; j < 6; j++) {
+        k->target[j] = previous[k->wrist[j]];
+        held[j] = ctrl[k->wrist[j]];
+    }
+    memcpy(ctrl, previous, k->nu * sizeof(double));
+    for (int j = 0; j < 6; j++)
+        ctrl[k->wrist[j]] = held[j];
+    for (int j = 0; j < JOINTS; j++)
+        ctrl[k->ids[j]] -= j % 6 < 3 ? k->residual[j] : 0.;
+    grip(k);
+    for (int j = 0; j < JOINTS; j++) {
+        double e = fabs(k->enc[j] - k->last[j]);
+        k->err_sq[j] += e * e;
+        k->max_err[j] = nmax(k->max_err[j], e);
+    }
+}
+
 const char *source(void) { return KERNEL_SOURCE; }
 const char *compiler(void) { return __VERSION__; }
-int layout(int n) { return n == 0 ? mjVERSION_HEADER : n == 1 ? (int)sizeof(Kernel) : (int)sizeof(Tick); }
+int layout(int n) { return n == 0 ? mjVERSION_HEADER : n == 1 ? (int)sizeof(Kernel) : n == 2 ? (int)sizeof(Tick) : (int)sizeof(Drive); }

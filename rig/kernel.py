@@ -1,9 +1,10 @@
 """Compiled stepper for ``rig.g7.G7Robot``: ``G7Robot(..., stepper=kernel.CStepper)``.
 
 ``CStepper`` does the work of ``PythonStepper.block`` in rig/kernel.c and leaves the same bits in the same
-arrays, dictionaries and events, so all scoring code runs unchanged. It also replaces ``Monitor.sample`` of
-this one robot with a version that gives the same results. Anything the kernel does not cover runs on the
-Python reference, and ``name`` is then "python: <reason>" instead of "c".
+arrays, dictionaries and events, so all scoring code runs unchanged. It also replaces ``Monitor.sample`` and
+``servo.drive`` of this one robot with versions that give the same results. Anything the kernel does not cover
+runs on the Python reference, and ``name`` is then "python: <reason>" instead of "c". Settings of the robot
+(encoder zeros, play, gains, limits) are read once, when the stepper is made.
 
 Build once per worktree with ``bash native/build.sh``; simq builds every exported commit itself.
 ``python -m rig.check`` compares the two on real requests.
@@ -17,7 +18,8 @@ from pathlib import Path
 import mujoco as mj
 import numpy as np
 
-from robot import bus_time, center_stats, machine, monitor, rack, series, wrist_drive, wrist_load
+from fable import servo as joint_servo
+from robot import bus_time, center_stats, instruments, machine, monitor, rack, series, wrist_drive, wrist_load
 from robot.package import Clearance
 
 from .g7 import PythonStepper
@@ -39,7 +41,9 @@ REFERENCE = [(o, n, getattr(o, n)) for o, names in (
     (series.Reading, "before sample"), (series.Regulator, "request duty"), (series.Audit, "before observe"),
     (series.Coupling, "travel effort"), (bus_time.JawPoll, "update"), (bus_time.Poll, "update"),
     (wrist_drive.Drive, "update apply record"), (wrist_load.Observer, "sample"), (center_stats.Recorder, "before observe"),
-    (monitor.Monitor, "sample flag support_loads"), (machine.Servo, "sense"), (Clearance, "observe")) for n in names.split()]
+    (monitor.Monitor, "sample flag support_loads"), (machine.Servo, "sense"), (Clearance, "observe"),
+    (joint_servo.JointServo, "drive"), (instruments.Instrumented, "drive gap"), (instruments.Jaws, "feedback"),
+    (instruments.Sensors, "position gap odometry"), (instruments, "gravity"), (machine, "chassis_metrics")) for n in names.split()]
 
 
 def fields(*groups):
@@ -71,11 +75,18 @@ class Kernel(ct.Structure):
 
 class Tick(ct.Structure):
     _fields_ = [*fields((P, "m d contact alias first second robot ground allowed ha hb least")), ("moment", P * 2), ("force", P * 2),
-                *fields((P, "pairs"), (I, "room npair floor base bad blank"), (I * 12, "ids q dof")), ("wheel", I * 3), ("wvel", I * 2),
+                *fields((P, "pairs close"), (I, "room npair floor base bad nclose"), (I * 12, "ids q dof")), ("wheel", I * 3), ("wvel", I * 2),
                 *fields((I, "blank2"), (D * 12, "nominal limit qmin qmax"),
                         (D, "track radius hub hypot maximum_moment maximum_force margin_static"),
                         (D * 12, "peak speed rms"), (D * 3, "loads support"), (D, "actual_limit slip margin low cop"),
                         (L, "samples saturated nominal_saturated"))]
+
+
+class Drive(ct.Structure):
+    _fields_ = fields((P, "d"), (I * 12, "ids q"), (I * 6, "wrist"), (I * 4, "finger gap_q"), (I * 2, "wheel wq"), (I, "nu blank"),
+                      (D * 12, "res zero qmin qmax play kp kd max_speed"), (D * 2, "scale"), (D, "home track radius rate tau lift lever"),
+                      (D * 3, "jaw"), (D * 4, "force"), (D * 12, "enc residual raw cmd last"), (D * 6, "target"),
+                      (D * 12, "err_sq max_err"), (D * 2, "odometry"), (D, "excess slew"), (D * 64, "proposal"))
 
 
 SUPPORT, CLEARANCE, STATIC, NORMS, COLLISION = 1, 2, 4, 8, 16
@@ -95,10 +106,13 @@ def library():
     lib.source.restype = lib.compiler.restype = ct.c_char_p
     if lib.source().decode() != hashlib.sha256((ROOT / "rig" / "kernel.c").read_bytes()).hexdigest():
         return None, None, "kernel is older than rig/kernel.c, run native/build.sh"
-    if [lib.layout(n) for n in range(3)] != [mj.mj_version(), ct.sizeof(Kernel), ct.sizeof(Tick)]:
+    if [lib.layout(n) for n in range(4)] != [mj.mj_version(), *map(ct.sizeof, (Kernel, Tick, Drive))]:
         return None, None, "kernel was built for another MuJoCo or layout"
     lib.block.argtypes = [P, L, I]
     lib.tick.argtypes = [P, D, D, D, I]
+    lib.square.argtypes, lib.square.restype = [D], D
+    lib.look.argtypes, lib.aim.argtypes, lib.apply.argtypes = [P], [P, P, D, D, P], [P, P]
+    lib.look.restype = lib.aim.restype = lib.apply.restype = None
     return lib, physics, None
 
 
@@ -137,7 +151,7 @@ def unsupported(r):
     if r.mon.clearance is not None and (r.mon.clearance.bounds is None or not r.mon.clearance.bounds.least.flags.c_contiguous):
         return "other housing check"
     for x in (g, g.audit, *g.audit.readers, w, w.drive, w.drive.poll, r.mon, s):
-        if {"before", "observe", "sample", "update", "apply", "record", "sense"} & vars(x).keys():
+        if any(callable(vars(x).get(n)) for n in "before observe sample update apply record sense drive".split() if x is not w or n != "drive"):
             return f"{type(x).__name__} is patched"
     return None
 
@@ -166,6 +180,8 @@ class CStepper:
             k.mm = r.guides.depth["mm"]
         self._wrist(k.wrist)
         r.mon.sample = Sampler(r, self.lib, physics).sample
+        if type(r.servo) is joint_servo.JointInstrumented and r.m.nu <= 64:
+            r.servo.drive = Driver(r, self.lib).drive
 
     # --- filling the structures from the live objects -----------------------------------------
     def _jaw(self, a, x):
@@ -270,7 +286,8 @@ class Sampler:
         box = mon.clearance.bounds if mon.clearance is not None else None
         if box is not None:
             keep.update(first=box.ids[0].astype(np.int32), second=box.ids[1].astype(np.int32), ha=np.ascontiguousarray(box.ha),
-                        hb=np.ascontiguousarray(box.hb), least=box.least)
+                        hb=np.ascontiguousarray(box.hb), least=box.least, close=np.zeros(len(box.least), np.int32))
+        self.box, self.parts = box, {}
         base = m.body("base").id
         self.k = k = Tick(m=m._address, d=v._address, contact=ct.cast(physics.mj_contactForce, P).value, room=room,
                           npair=0 if box is None else len(box.least), floor=mon.floor, base=base, bad=-1, track=mon.b.d.track,
@@ -298,6 +315,25 @@ class Sampler:
             table[a, b] = table[b, a] = 1
         self.given, self.size = allowed, len(allowed)
 
+    def housing(self, t):
+        """The reference check on the pairs that C could not rule out. Each pair is a product of its own, so a
+        part of the list gives the same bits as the whole."""
+        n, box = self.k.nclose, self.box
+        if n > len(box.least) // 2:
+            return box.observe(self.mon.v, t)
+        chosen = self.keep["close"][:n]
+        key = chosen.tobytes()
+        part = self.parts.get(key)
+        if part is None:
+            part = self.parts[key] = object.__new__(Clearance)
+            chosen = part.chosen = chosen.copy()
+            part.ids, part.ha, part.hb = box.ids[:, chosen], box.ha[chosen], box.hb[chosen]
+            part.records = [box.records[i] for i in chosen]
+        part.least = box.least[part.chosen]
+        part.observe(self.mon.v, t)
+        box.least[part.chosen] = part.least
+        return self.k.low
+
     def sample(self, t, delta, allowed):
         mon, k, s = self.mon, self.k, self.mon.servo
         mon.t, mon.delta = t, delta
@@ -312,7 +348,7 @@ class Sampler:
         if k.actual_limit > s.actual_limit:
             s.actual_limit = k.actual_limit
         if mon.clearance:
-            mon.flag("housing", (mon.clearance.observe(t) if need & CLEARANCE else k.low) < .005)
+            mon.flag("housing", (self.housing(t) if need & CLEARANCE else k.low) < .005)
         if t > .25:
             mon.slip, mon.margin = k.slip, k.margin
             if need & STATIC:
@@ -331,3 +367,58 @@ class Sampler:
             a, b = pairs[k.bad]
             mon.first_pair = mon.m.geom(a).name, mon.m.geom(b).name if b >= 0 else "fabric"
         return pairs
+
+
+class Driver:
+    """``JointInstrumented.drive``. The packet queue, its random stream and numpy's cosine stay in Python."""
+
+    def __init__(self, robot, lib):
+        s, z, d = robot.servo, robot.servo.sensor, robot.servo.d
+        self.s, self.lib = s, lib
+        level = instruments.gravity(d, np.zeros(len(s.ids)))        # cos(0) = 1 leaves the constant itself
+        self.k = k = Drive(d=robot.v._address, nu=robot.m.nu, home=z.base_home, track=d.track, radius=d.wheel_radius, rate=d.rate,
+                           tau=math.tau, lift=level[0], lever=level[4])
+        for name, x in dict(ids=s.ids, q=s.q, wrist=s.wrist_ids, finger=s.fingers, gap_q=s.gap_q, wheel=s.wheel, wq=z.wq, res=z.res,
+                            zero=z.zero, qmin=s.qmin, qmax=s.qmax, play=s.play, kp=s.kp, kd=s.kd, max_speed=s.max_speed,
+                            scale=z.scale, raw=s.raw, cmd=s.cmd, last=s.last, target=s.wrist_target, err_sq=s.err_sq,
+                            max_err=s.max_err).items():
+            view(getattr(k, name))[:] = x
+        s.raw, s.cmd, s.last, s.wrist_target, s.err_sq, s.max_err = (view(x) for x in (k.raw, k.cmd, k.last, k.target, k.err_sq, k.max_err))
+        self.at, self.pitch, self.proposal = ct.addressof(k), view(k.enc)[4::6], view(k.proposal)[:k.nu]
+
+    def grip(self, jaws):
+        self.k.jaw[:] = jaws.half_gap, jaws.gain, jaws.limit
+        self.k.force[:] = [math.nan if f is None else f for f in jaws.force] or [math.nan] * 4
+
+    def drive(self, goals, base_x=0., base_vel=0., close=None):
+        s, k, lib = self.s, self.k, self.lib
+        if type(close) is not instruments.Jaws:
+            raise TypeError("The compiled drive takes instruments.Jaws")
+        s.next += 1 / s.d.rate
+        lib.look(self.at)
+        goals, pitch = np.array(goals, dtype=float).ravel(), np.cos(self.pitch)
+        self.grip(close)
+        lib.aim(self.at, goals.ctypes.data, base_x, base_vel, pitch.ctypes.data)
+        if k.excess > s.viol:
+            s.viol = k.excess
+        if k.slew > s.slew:
+            s.slew = k.slew
+        proposal = self.proposal.copy()
+        if s.previous is None:
+            s.previous, s.regulator = proposal.copy(), close
+        lost = s.link.random() < s.loss
+        s.total += 1
+        s.dropped += int(lost)
+        s.streak = s.streak + 1 if lost else 0
+        s.longest = max(s.longest, s.streak)
+        s.queue.append(None if lost else (proposal, close))
+        s.age += 1
+        if s.age * (1000 / s.d.rate) >= 60:
+            s.stale = True
+        if len(s.queue) > s.delay:
+            packet = s.queue.popleft()
+            if packet is not None and not s.stale:
+                s.previous, s.regulator = packet
+                s.age = s.delay
+        self.grip(s.regulator)
+        lib.apply(self.at, s.previous.ctypes.data)
