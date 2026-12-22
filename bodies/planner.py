@@ -20,7 +20,7 @@ from fable.plan import Context
 from robot import home_domain as domain
 from robot.home_layout import DISHES
 
-from . import arms, model
+from . import arms, model, serial
 
 # Largest angle, rad, between the hand axis a skill asks for and the one a 5-axis arm has there.
 SLACK = dict(grip=.10,                  # when the fingers close
@@ -177,10 +177,14 @@ def installed(body):
         a = model.arm_of(body, side, link, shoulder, x0, offset, lower, upper)
         return replace(a, slack=SLACK["pair"]) if isinstance(a, arms.Serial5) else a
 
+    five = model.SPEC[body]["solver"] == "serial5"
+    ranges = [model.number(body, k) for k in ("elbow_range", "wrist_range", "roll_range")] if five else []
+    physics = serial.installed((j[1] for j in model.SPEC[body]["joints"]), [.5 * sum(r) for r in ranges]) if five else contextlib.nullcontext()
     try:
         for where, name, value in changes:
             setattr(where, name, make if name == "Arm" else value)
-        yield
+        with physics:
+            yield
     finally:
         for where, name, value in old:
             setattr(where, name, value)

@@ -37,8 +37,6 @@ def delivered(records):
     for r in records:
         if r["source"] != "sim":
             raise ValueError("Real and simulated runs do not go into one table")
-        if r["refusal"] == "other" and r["metrics"].get("body", {}).get("no_dynamics"):
-            raise ValueError(f"{r['body']} has a plan for {r['request']['task']} {r['request']['index']} but no physics model")
         q = r["request"]
         key = (r["condition"]["name"], q["set"], q["index"])
         mine = seen.setdefault(r["body"], {})
@@ -55,6 +53,7 @@ def delivered(records):
     for body, rows in seen.items():
         count = lambda keep: [sum(r["delivered"] for r in rows.values() if keep(r)), sum(1 for r in rows.values() if keep(r))]
         out[body] = dict(delivered=count(lambda r: True), strict=[sum(r["strict"] for r in rows.values()), len(rows)],
+                         with_touch=[sum(r.get("delivered_with_touch", r["delivered"]) for r in rows.values()), len(rows)],
                          familiar=count(lambda r: r["request"]["familiar"]), unfamiliar=count(lambda r: not r["request"]["familiar"]),
                          refusals=dict(Counter(r["refusal"] for r in rows.values() if r["refusal"])),
                          never={t: n for t in sorted({r["request"]["task"] for r in rows.values()})

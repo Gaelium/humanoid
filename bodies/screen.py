@@ -3,6 +3,7 @@
     python -m simq submit --batch p6-screen-a --track pkg6 --entry bodies.screen:one --jobs jobs.jsonl
     python -m bodies.screen jobs --blocks 0 --per-job 30 > jobs.jsonl        one line per body and slice
     python -m simq results p6-screen-a | python -m bodies.screen table       planned / asked per body and task
+      table --hand-kg 0.29     the same with a hand of another weight and the same centre of mass
 
 One job plans a slice of requests on one body and returns one row per request: planned, or a refusal with a reason.
 """
@@ -53,7 +54,7 @@ def one(p):
                       planned=sum(r["planned"] for r in rows), asked=len(rows)))
 
 
-def table(lines):
+def table(lines, hand_kg=None):
     """Per body and task: planned / asked, refusal counts, and the tasks with no plan at all."""
     seen, out = {}, {}
     for line in lines:
@@ -68,6 +69,9 @@ def table(lines):
                                                   tasks={}, refusals=Counter(), hand_max_kg=[]))
         t = b["tasks"].setdefault(r["task"], dict(planned=0, kinematic=0, asked=0, refusals=Counter()))
         kinematic = r["planned"] or r["refusal"] == "payload_over_limit"
+        if kinematic and hand_kg is not None:
+            holds = r["detail"]["load"]["hand_max_kg"] >= hand_kg
+            r = dict(r, planned=holds, refusal=None if holds else "payload_over_limit")
         group = b["familiar" if r["cell"] in ("same", "item") else "new_room"]
         group[0] += r["planned"]
         group[1] += 1
@@ -92,11 +96,12 @@ def main():
     ap.add_argument("--blocks", default="0")
     ap.add_argument("--bodies", default=",".join(bodies.BODIES))
     ap.add_argument("--hand", default="broad")
+    ap.add_argument("--hand-kg", type=float)
     ap.add_argument("--requests", type=int, default=300)
     ap.add_argument("--per-job", type=int, default=30)
     a = ap.parse_args()
     if a.what == "table":
-        print(json.dumps(table(sys.stdin), indent=1))
+        print(json.dumps(table(sys.stdin, a.hand_kg), indent=1))
         return
     for start in range(0, a.requests, a.per_job):
         for body in a.bodies.split(","):

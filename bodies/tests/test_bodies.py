@@ -7,12 +7,16 @@ import mujoco as mj
 import numpy as np
 
 import bodies
-from bodies import arms, model, planner, screen
+import control
+from bodies import arms, model, planner, screen, serial
 from fable import g7, hardware, kin, plan, skills, world
-from robot import home_domain as domain, instruments
+from rig import g7 as rig, play
+from robot import home_domain as domain, instruments, wrist_load
 
 REFERENCE = "80cb11e66d48081e50468d9265a4aab632d773be2ed794cf3b92442225371261"   # before bodies/ existed, at 209df94
 CASE = dict(g7.requests(blocks=(0,))[0], mode="M")
+SERIAL = ((wrist_load.Plant, "ratio"), (wrist_load.Plant, "home"), (wrist_load, "flow"), (instruments, "gravity"),
+          (rig, "ROLES"), (rig.G7Robot, "_raw"), (rig.G7Kinematics, "nudge"), (play.HookPlayer, "adjust"))
 BASES = {"published", "file", "derived", "reference", "estimated"}
 
 
@@ -169,7 +173,7 @@ class Dynamics(unittest.TestCase):
     def test_controller_gravity_term_matches_the_masses(self):
         """Same residual as the reference body: nothing the lifts carry was forgotten."""
         rng = np.random.default_rng(5)
-        for body in (b for b in bodies.BODIES if model.SPEC[b]["dynamics"]):
+        for body in ("outboard155", "outboard155_flat", "aharobot"):
             with self.subTest(body=body), bodies.using(body):
                 w = compiled(body)
                 q = [rng.uniform(w.arms[t].lower, w.arms[t].upper) for t in "ab"]
@@ -177,6 +181,35 @@ class Dynamics(unittest.TestCase):
                 mj.mj_forward(w.m, w.v)
                 held = w.v.qfrc_bias[[w.m.joint(t + "lift").dofadr[0] for t in "ab"]] - 9.81 * w.b.d.counter_kg
                 np.testing.assert_allclose(instruments.gravity(w.b.d, np.concatenate(q))[::6], held, atol=.41)
+
+
+    def test_five_axis_robot_runs_behind_the_common_interface(self):
+        """A quarter of a second of physics at rest, then the parts a controller relies on."""
+        case = dict(screen.order([0])[5], mode="M", **bodies.settings("xlerobot"))
+        before = [vars(where)[name] for where, name in SERIAL]
+        with bodies.using("xlerobot"):
+            prog = skills.make(case, domain.conditions(case)).plan()
+            robot = rig.G7Robot(dict(prog.c, mode="E"), prog)
+            self.assertEqual([j.role for j in robot.spec.arms["a"]], [j[1] for j in model.SPEC["xlerobot"]["joints"]])
+            player = control.make(prog, robot.spec, robot.kin)
+            robot.enable()
+            reading = robot.connect()
+            for _ in range(50):
+                reading = robot.step(player.step(reading))
+            self.assertEqual(robot.mon.events, {})
+            goal = prog.at(robot.i * robot.dt)[1]
+            for n, t in enumerate("ab"):
+                self.assertLess(np.abs(reading.q[t] - goal[n]).max(), .02)
+                self.assertAlmostEqual(serial.hand_pitch(goal[n]), kin.forward(prog.arms[t], goal[n])[4])
+            enc = robot.v.qpos[robot.servo.q].copy()
+            robot.v.qvel[:] = 0.
+            mj.mj_forward(robot.m, robot.v)
+            np.testing.assert_allclose(serial.gravity(robot.b.d, enc), robot.v.qfrc_bias[robot.servo.dof], atol=.02)
+            q = prog.q[0] + [0., .2, .6, -.4, .3, 0.]           # no lift: a height change comes from the arm
+            up, ok = robot.kin["a"].nudge(q, (0., 0., .004))
+            self.assertTrue(ok and up[0] == 0.)
+            np.testing.assert_allclose(robot.kin["a"].fk(up)[0] - robot.kin["a"].fk(q)[0], (0., 0., .004), atol=1e-6)
+        self.assertEqual(before, [vars(where)[name] for where, name in SERIAL])
 
 
 class Refusals(unittest.TestCase):
@@ -200,8 +233,11 @@ class Refusals(unittest.TestCase):
         self.assertIs(kin.inverse, before)
         out = screen.one(dict(body="outboard155", blocks=[0], start=0, count=1))
         self.assertEqual(out["planned"], 1)
-        t = screen.table([json.dumps(out)])["outboard155/broad"]
+        line = json.dumps(dict(record=out))
+        t = screen.table([line])["outboard155/broad"]
         self.assertEqual((t["planned"], t["asked"], t["cannot"]), (1, 1, []))
+        t = screen.table([line], hand_kg=100.)["outboard155/broad"]
+        self.assertEqual((t["planned"], t["kinematic"], t["cannot"]), (0, 1, ["cup"]))
 
     def test_a_weight_the_drives_cannot_hold_is_refused(self):
         out = screen.one(dict(body="xlerobot", blocks=[0], start=5, count=1))["rows"][0]

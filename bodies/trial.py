@@ -8,7 +8,7 @@ package 2's. Planner switches other than none are refused, because they were wri
 """
 import bodies
 
-from . import model, planner
+from . import planner
 
 
 def one(p):
@@ -21,8 +21,6 @@ def one(p):
         if options:
             raise ValueError(f"No planner switches on {body}")
         prog, refusal, detail = planner.plan_case(case, room)
-        if prog is not None and not model.SPEC[body]["dynamics"]:
-            prog, refusal, detail = None, "other", dict(detail, no_dynamics=True)     # table.py stops on this
         return controllers.Plan(prog, refusal, believed=room, info=dict(body=detail))
 
     keep = controllers._plan

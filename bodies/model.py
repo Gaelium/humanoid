@@ -21,6 +21,7 @@ import numpy as np
 from fable import hardware, kin
 from robot import home_motion
 
+from . import serial
 from .arms import Serial5, TwoLink
 
 DATA = Path(__file__).resolve().parent / "data"
@@ -168,12 +169,12 @@ def xle(b, doc):
     x0, half, height = f("pan_x_m") + shift, f("pan_half_m"), f("pan_z_m") + f("rise_m")
     L1, L2, step, roll_x = f("upper_m"), f("fore_m"), f("step_m"), f("roll_x_m")
     kg = f("link_kg")
-    speed, torque = f("speed_no_load") * f("speed_use"), .6 * f("stall_Nm")
+    speed, torque = f("speed_no_load") * f("speed_use"), serial.TORQUE
     ranges = [(-1e-6, 1e-6), *(f(k) for k in ("pan_range", "shoulder_range", "elbow_range", "wrist_range", "roll_range"))]
     b.d = replace(b.d, name="xlerobot", mass=f("mass_kg"), link=L1, shoulder=half, x0=x0, offset=f("hand_m"), play=f("play_rad"),
                   counter_kg=0., track=f("track_m"), wheel_radius=f("wheel_radius_m"), zmin=0., velocity=(1., *[speed] * 5),
-                  peak=(1000., *[torque] * 5), continuous=(1000., *[f("rated_Nm")] * 5), stiffness=(1e5, *[60.] * 5),
-                  kd=(1e3, *[1.5] * 5), upper_kg=kg["upper"], fore_kg=kg["fore"], lift_kg=kg["base"])
+                  peak=(1000., *[torque] * 5), continuous=(1000., *[f("rated_Nm")] * 5), stiffness=(1e5, *[f("servo_kp")] * 5),
+                  kd=(1e3, *[f("servo_kd")] * 5), upper_kg=kg["upper"], fore_kg=kg["fore"], lift_kg=kg["base"])
     b.sweep = False                             # the housing check describes the packaged forearm, which is absent
     base = doc.find(".//body[@name='base']")
     actuators, equalities = doc.find("actuator"), doc.find("equality")
@@ -181,7 +182,7 @@ def xle(b, doc):
         if node.get("joint")[1:] in REFERENCE:
             actuators.remove(node)
     b.start = {k: v for k, v in b.start.items() if k[1:] not in REFERENCE}
-    b.names = []
+    b.names, b.wrist_tuning = [], {}
     stow = np.array([0., 0., -2.75, 2.65, -1.35, 0.])       # folded over the cart, hand up
     start = {}
     paint = {"a": ".02 .58 .54 1", "b": ".09 .28 .43 1"}
@@ -198,22 +199,27 @@ def xle(b, doc):
         def link(parent, name, pos, slot, axis, body_kg, low, high):
             body = put(ET.SubElement(parent, "body"), name=tag + name, pos=pos)
             put(ET.SubElement(body, "joint"), name=tag + SLOTS[slot], type="hinge" if slot else "slide", axis=axis,
-                range=ranges[slot], armature=.028 if slot else 1., frictionloss=.05, damping=.3)
+                range=ranges[slot], **(serial.LOSSES if slot else dict(armature=1.)))
             box(body, tag + name, low, high, body_kg, paint[tag])
             return body
 
         mount = link(base, "block", (x0, side * half, 0.), 0, "0 0 1", .02, (-.02, -.026, .79), (.05, .026, .821))
-        turn = link(mount, "column", (0., 0., 0.), 1, "0 0 1", kg["base"], (-.012, -.026, .825), (.051, .026, .934))
+        turn = link(mount, "column", (0., 0., 0.), 1, "0 0 1", kg["base"], (-.012, -.026, .858), (.051, .026, .934))
         upper = link(turn, "upper", (step, 0., height), 2, "0 1 0", kg["upper"], (-.012, -.030, -.020), (L1 + .018, .030, .020))
         fore = link(upper, "fore", (L1, 0., 0.), 3, "0 1 0", kg["fore"], (-.012, -.030, -.018), (L2 + .010, .030, .018))
         wrist = link(fore, "turret", (L2, 0., 0.), 4, "0 1 0", kg["wrist"], (-.012, -.030, -.016), (roll_x - .002, .030, .016))
         ET.SubElement(wrist, "site", name=tag + "cut", size=".003")
         put(hand, pos=(roll_x - MOUNT, 0., 0.))
-        put(hand.find("joint"), name=tag + SLOTS[5], range=ranges[5], armature=.028, frictionloss=.05, damping=.3)
+        put(hand.find("joint"), name=tag + SLOTS[5], range=ranges[5], **serial.LOSSES)
         wrist.append(hand)
         for slot, name in enumerate(SLOTS):
-            put(ET.SubElement(actuators, "position"), name=tag + name, joint=tag + name, kp=b.d.stiffness[slot], kv=b.d.kd[slot],
-                forcerange=(-b.d.peak[slot], b.d.peak[slot]))
+            gains = b.d.stiffness[slot], b.d.kd[slot]
+            node = ET.SubElement(actuators, "general" if slot > 2 else "position", name=tag + name, joint=tag + name)
+            if slot > 2:                        # the three distal joints get the voltage drive of the reference wrist
+                serial.voltage(node)
+                b.wrist_tuning[tag + name] = gains
+            else:
+                put(node, kp=gains[0], kv=gains[1], forcerange=(-b.d.peak[slot], b.d.peak[slot]))
             b.names.append(tag + name)
         start.update({tag + name: float(v) for name, v in zip(SLOTS, stow)})
         name = {1: "left", -1: "right"}[side]
@@ -261,7 +267,8 @@ def build(name, c, plan):
     rule = SPEC[name]["build"]
     if rule is None:
         return ORIGINAL(c, plan)
-    b, _, _, xml, plan = ORIGINAL(dict(c, design="outboard155", variant=None), plan)
+    with serial.reference_gears():
+        b, _, _, xml, plan = ORIGINAL(dict(c, design="outboard155", variant=None), plan)
     doc = ET.fromstring(xml)
     start = BUILDS[rule](b, doc)
     b.start.update(start)
@@ -273,4 +280,6 @@ def build(name, c, plan):
         if joint in b.names and not (b.wrist_clock and joint in b.wrist_tuning):
             v.actuator(joint).ctrl[0] = q
     mj.mj_forward(m, v)
+    if rule == "xle":
+        serial.remember(m, b.names)
     return b, m, v, xml, plan

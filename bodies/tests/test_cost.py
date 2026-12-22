@@ -10,7 +10,7 @@ from bodies import cost, table
 def run(body, index, delivered, **extra):
     r = dict(format="run/1", source="sim", request=dict(set="dev", index=index, task="cup", cell="same", familiar=index % 2 == 0),
              controller="known", options={}, body=body, hand="broad", condition=dict(name="none"), delivered=delivered,
-             strict=delivered, refusal=None, metrics={})
+             strict=delivered, refusal=None)
     return json.dumps(dict(record=dict(runs=[dict(r, **extra)])))
 
 
