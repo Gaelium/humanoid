@@ -88,17 +88,21 @@ def weight(part, item, h):
 
 
 def bodies(hand):
-    """Mass properties of the frame, both fingers and both toes when closed. The toes carry the moving half of the spring."""
+    """Mass properties of the frame, both fingers and both toes when closed. Half of the spring moves with the toe."""
     h, groups = P.HANDS[hand], dict(fixed=[], l=[], r=[], ltip=[], rtip=[])
     for label, part, item in cad.placed(hand):
-        key = label.split(".")[0] if "." in label else "fixed"
-        key += "tip" if part in ("toe", "cap") else ""
-        if part != "holder":                                    # only for an arm with Robonine's flange
-            groups[key].append(moment(item, weight(part, item, h)))
+        key, g = label.split(".")[0] if "." in label else "fixed", weight(part, item, h)
+        if part == "holder":                                    # only for an arm with Robonine's flange
+            continue
+        if part == "cartridge":
+            groups[key].append(moment(item, .5 * g))
+            groups[key + "tip"].append(moment(item, .5 * g))
+        else:
+            groups[key + ("tip" if part in ("toe", "cap") else "")].append(moment(item, g))
     out = {}
     for key, rows in groups.items():
         g, x, j = combine(rows)
-        extra = 0. if key.endswith("tip") else P.SCREWS_G["fixed" if key == "fixed" else "finger"]
+        extra = P.SCREWS_G["tip" if key.endswith("tip") else "fixed" if key == "fixed" else "finger"]
         scale = (g + extra) / g
         out[key] = dict(g=round(g * scale, 3), mm=[round(v, 3) for v in x], g_mm2=[[round(v * scale, 1) for v in r] for r in j])
     return out

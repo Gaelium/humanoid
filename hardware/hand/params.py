@@ -91,7 +91,7 @@ DENSITY = dict(petg=1.27, tpu=1.22, steel=7.85, tube=1.6)
 LINE, WALLS, INFILL = .4, 4, .35    # print estimate: 4 lines of 0.4 mm around 35 % infill
 SERVO_G, BEARING_G = 55., .7
 TUBE_BORE = 4.              # rods are 6 x 4 mm carbon tube
-SCREWS_G = dict(finger=7., fixed=4.)        # estimate from the counts in parts.csv
+SCREWS_G = dict(finger=6., tip=2.4, fixed=4.)        # estimate from the counts in parts.csv
 PRINT_CLEAR = .2
 
 
