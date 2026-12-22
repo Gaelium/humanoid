@@ -1,0 +1,977 @@
+{
+ "format": "hand/1",
+ "params_sha256": "5bcd4b8679fd9b83cbcdf5095390dbaf9a56aafda604c933b4d62fed7570eddd",
+ "source_sha256": "d87d6ed4d0c5a338c4979c45d220fe6fd72e3f731bd15eb23c77788e7aea391c",
+ "cadquery": "2.6.1",
+ "note": "Simulation and CAD only. print_g is an estimate; nothing has been printed or weighed.",
+ "hands": {
+  "broad": {
+   "measured": {
+    "stem": [
+     106.2,
+     126.0,
+     1.0,
+     16.0,
+     -25.5,
+     25.5
+    ],
+    "pad": [
+     126.0,
+     170.0,
+     0.0,
+     16.0,
+     -52.0,
+     52.0
+    ],
+    "strip": [
+     170.001,
+     182.0,
+     0.0,
+     4.0,
+     -32.0,
+     32.0
+    ],
+    "nose": [
+     182.0,
+     184.0,
+     0.0,
+     4.0,
+     -32.0,
+     32.0
+    ],
+    "frame": [
+     94.5,
+     121.4,
+     -74.5,
+     74.5,
+     -26.0,
+     26.0
+    ],
+    "sleeve_front": 121.0,
+    "servo": [
+     60.9,
+     98.7,
+     -19.11,
+     26.12,
+     -12.37,
+     12.37
+    ]
+   },
+   "bodies": {
+    "fixed": {
+     "g": 125.878,
+     "mm": [
+      92.891,
+      1.581,
+      -0.005
+     ],
+     "g_mm2": [
+      [
+       194750.4,
+       3033.8,
+       3.7
+      ],
+      [
+       3033.8,
+       52784.4,
+       -1.4
+      ],
+      [
+       3.7,
+       -1.4,
+       205505.6
+      ]
+     ]
+    },
+    "l": {
+     "g": 74.322,
+     "mm": [
+      138.96,
+      5.571,
+      1.212
+     ],
+     "g_mm2": [
+      [
+       65283.1,
+       -4996.2,
+       2733.8
+      ],
+      [
+       -4996.2,
+       76127.0,
+       1609.0
+      ],
+      [
+       2733.8,
+       1609.0,
+       27018.3
+      ]
+     ]
+    },
+    "r": {
+     "g": 73.608,
+     "mm": [
+      139.338,
+      -6.239,
+      -1.081
+     ],
+     "g_mm2": [
+      [
+       62072.3,
+       3250.6,
+       -2392.3
+      ],
+      [
+       3250.6,
+       75090.5,
+       999.3
+      ],
+      [
+       -2392.3,
+       999.3,
+       22902.3
+      ]
+     ]
+    },
+    "ltip": {
+     "g": 6.586,
+     "mm": [
+      173.851,
+      3.149,
+      0.0
+     ],
+     "g_mm2": [
+      [
+       2298.0,
+       41.3,
+       -0.0
+      ],
+      [
+       41.3,
+       2428.6,
+       -0.0
+      ],
+      [
+       -0.0,
+       -0.0,
+       218.6
+      ]
+     ]
+    },
+    "rtip": {
+     "g": 6.586,
+     "mm": [
+      173.851,
+      -3.149,
+      -0.0
+     ],
+     "g_mm2": [
+      [
+       2298.0,
+       -41.3,
+       0.0
+      ],
+      [
+       -41.3,
+       2428.6,
+       -0.0
+      ],
+      [
+       0.0,
+       -0.0,
+       218.6
+      ]
+     ]
+    }
+   },
+   "overlaps": [],
+   "parts": {
+    "frame": {
+     "material": "petg",
+     "count": 1,
+     "down": "x-",
+     "volume_mm3": 43209.76,
+     "solid_g": 54.88,
+     "print_g": 48.16,
+     "print_box_mm": [
+      52.0,
+      149.0,
+      26.9
+     ],
+     "hanging_mm2": 1142.5,
+     "stl_sha256": "967c567fc7058b80b1f7cbcfaa45fd61671e8234983c845ebf7381df39d3f1d3"
+    },
+    "finger": {
+     "material": "petg",
+     "count": 2,
+     "down": "y+",
+     "volume_mm3": 50700.1,
+     "solid_g": 64.39,
+     "print_g": 43.26,
+     "print_box_mm": [
+      57.3,
+      104.0,
+      15.0
+     ],
+     "hanging_mm2": 15.4,
+     "stl_sha256": "3bff7f74939d9742369eacffb0cb6d49352ca6462d28e85277ced9183348d37f"
+    },
+    "face": {
+     "material": "petg",
+     "count": 2,
+     "down": "y+",
+     "volume_mm3": 4670.79,
+     "solid_g": 5.93,
+     "print_g": 5.93,
+     "print_box_mm": [
+      37.5,
+      64.0,
+      2.0
+     ],
+     "hanging_mm2": 0.0,
+     "stl_sha256": "d68717a5797272096b0fed1d7a23cb6a1223c0150b00573e861f35e8e737b088"
+    },
+    "skin": {
+     "material": "tpu",
+     "count": 2,
+     "down": "y+",
+     "volume_mm3": 3900.0,
+     "solid_g": 4.76,
+     "print_g": 4.76,
+     "print_box_mm": [
+      37.5,
+      104.0,
+      1.0
+     ],
+     "hanging_mm2": 0.0,
+     "stl_sha256": "4e295274a3b3bd103e6a4d4774b68fe2a9c9128dcb0fabe895e4bea58846dcb5"
+    },
+    "cartridge": {
+     "material": "petg",
+     "count": 2,
+     "down": "y-",
+     "volume_mm3": 5400.89,
+     "solid_g": 6.86,
+     "print_g": 6.86,
+     "print_box_mm": [
+      30.85,
+      58.9,
+      6.0
+     ],
+     "hanging_mm2": 10.2,
+     "stl_sha256": "8a78caca2ec7373bcfccf202f20990cd4a6b39704abc9f2b9df70d6b67ced9cd"
+    },
+    "toe": {
+     "material": "petg",
+     "count": 2,
+     "down": "z-",
+     "volume_mm3": 3345.9,
+     "solid_g": 4.25,
+     "print_g": 4.25,
+     "print_box_mm": [
+      16.0,
+      9.4,
+      64.0
+     ],
+     "hanging_mm2": 15.3,
+     "stl_sha256": "4ff5df00dca7bfce00e44efc10d2d8d67c2197a3c5526bdeab40456e847bba56"
+    },
+    "cap": {
+     "material": "tpu",
+     "count": 2,
+     "down": "z-",
+     "volume_mm3": 1915.67,
+     "solid_g": 2.34,
+     "print_g": 2.34,
+     "print_box_mm": [
+      17.0,
+      4.0,
+      64.0
+     ],
+     "hanging_mm2": 0.0,
+     "stl_sha256": "ded74cdaae2b9dfe12f892829a2efce6afdeae94a819476c503f9675923b804c"
+    },
+    "rack_l": {
+     "material": "petg",
+     "count": 1,
+     "down": "x+",
+     "volume_mm3": 2451.17,
+     "solid_g": 3.11,
+     "print_g": 3.11,
+     "print_box_mm": [
+      8.0,
+      82.5,
+      4.5
+     ],
+     "hanging_mm2": 0.0,
+     "stl_sha256": "02f3d2c2617599e30cbc7dec54430cf40f3ea15fa4b2ca45bfd97c485179ab24"
+    },
+    "rack_r": {
+     "material": "petg",
+     "count": 1,
+     "down": "x+",
+     "volume_mm3": 1889.02,
+     "solid_g": 2.4,
+     "print_g": 2.4,
+     "print_box_mm": [
+      8.0,
+      64.5,
+      4.5
+     ],
+     "hanging_mm2": 0.0,
+     "stl_sha256": "ab017dc7a0de777c9dcec2404738c9f188a11582f3707120a24daea1a2b5829e"
+    },
+    "pinion": {
+     "material": "petg",
+     "count": 1,
+     "down": "x+",
+     "volume_mm3": 1957.16,
+     "solid_g": 2.49,
+     "print_g": 2.49,
+     "print_box_mm": [
+      22.0,
+      22.0,
+      7.3
+     ],
+     "hanging_mm2": 32.9,
+     "stl_sha256": "83e7a09a6371550c4442246cebced4384225b9d221aedd9c2767a69cf6e670e8"
+    },
+    "sleeve": {
+     "material": "petg",
+     "count": 4,
+     "down": "y-",
+     "volume_mm3": 1337.06,
+     "solid_g": 1.7,
+     "print_g": 1.7,
+     "print_box_mm": [
+      9.0,
+      9.0,
+      40.0
+     ],
+     "hanging_mm2": 0.0,
+     "stl_sha256": "1a11dde54a710d6dafcd65cbfc54475cca6c8575da04c331361a0cf33b7fe95b"
+    },
+    "holder": {
+     "material": "petg",
+     "count": 1,
+     "down": "x+",
+     "volume_mm3": 4602.35,
+     "solid_g": 5.84,
+     "print_g": 5.84,
+     "print_box_mm": [
+      24.0,
+      44.5,
+      10.0
+     ],
+     "hanging_mm2": 5.8,
+     "stl_sha256": "c2399bf3812537df9d0db60218c17dd630e0468563b5d395b40063587ab9d98d"
+    }
+   }
+  },
+  "slim": {
+   "measured": {
+    "stem": [
+     106.2,
+     126.0,
+     1.0,
+     12.0,
+     -25.5,
+     25.5
+    ],
+    "pad": [
+     126.0,
+     170.0,
+     0.0,
+     12.0,
+     -32.0,
+     32.0
+    ],
+    "strip": [
+     170.001,
+     182.0,
+     0.0,
+     4.0,
+     -32.0,
+     32.0
+    ],
+    "nose": [
+     182.0,
+     184.0,
+     0.0,
+     4.0,
+     -32.0,
+     32.0
+    ],
+    "frame": [
+     94.5,
+     121.4,
+     -69.5,
+     69.5,
+     -26.0,
+     26.0
+    ],
+    "sleeve_front": 121.0,
+    "servo": [
+     60.9,
+     98.7,
+     -19.11,
+     26.12,
+     -12.37,
+     12.37
+    ]
+   },
+   "bodies": {
+    "fixed": {
+     "g": 121.861,
+     "mm": [
+      92.37,
+      1.642,
+      -0.005
+     ],
+     "g_mm2": [
+      [
+       160702.0,
+       2928.6,
+       4.1
+      ],
+      [
+       2928.6,
+       50360.9,
+       -1.5
+      ],
+      [
+       4.1,
+       -1.5,
+       171334.6
+      ]
+     ]
+    },
+    "l": {
+     "g": 49.402,
+     "mm": [
+      135.099,
+      2.511,
+      1.894
+     ],
+     "g_mm2": [
+      [
+       21950.3,
+       -4680.3,
+       2460.6
+      ],
+      [
+       -4680.3,
+       29536.3,
+       1562.4
+      ],
+      [
+       2460.6,
+       1562.4,
+       21660.9
+      ]
+     ]
+    },
+    "r": {
+     "g": 48.774,
+     "mm": [
+      135.57,
+      -3.546,
+      -1.719
+     ],
+     "g_mm2": [
+      [
+       18865.5,
+       3084.7,
+       -2195.0
+      ],
+      [
+       3084.7,
+       28763.2,
+       971.0
+      ],
+      [
+       -2195.0,
+       971.0,
+       17946.6
+      ]
+     ]
+    },
+    "ltip": {
+     "g": 6.586,
+     "mm": [
+      173.851,
+      3.149,
+      0.0
+     ],
+     "g_mm2": [
+      [
+       2298.0,
+       41.3,
+       -0.0
+      ],
+      [
+       41.3,
+       2428.6,
+       -0.0
+      ],
+      [
+       -0.0,
+       -0.0,
+       218.6
+      ]
+     ]
+    },
+    "rtip": {
+     "g": 6.586,
+     "mm": [
+      173.851,
+      -3.149,
+      -0.0
+     ],
+     "g_mm2": [
+      [
+       2298.0,
+       -41.3,
+       0.0
+      ],
+      [
+       -41.3,
+       2428.6,
+       -0.0
+      ],
+      [
+       0.0,
+       -0.0,
+       218.6
+      ]
+     ]
+    }
+   },
+   "overlaps": [],
+   "parts": {
+    "frame": {
+     "material": "petg",
+     "count": 1,
+     "down": "x-",
+     "volume_mm3": 39787.96,
+     "solid_g": 50.53,
+     "print_g": 45.15,
+     "print_box_mm": [
+      52.0,
+      139.0,
+      26.9
+     ],
+     "hanging_mm2": 1070.0,
+     "stl_sha256": "3e36076671aa0a6955a2490c75b26c223f7b7ea5a19d4579ba2ebd5f685899f1"
+    },
+    "finger": {
+     "material": "petg",
+     "count": 2,
+     "down": "y+",
+     "volume_mm3": 16658.2,
+     "solid_g": 21.16,
+     "print_g": 20.34,
+     "print_box_mm": [
+      57.3,
+      64.0,
+      11.0
+     ],
+     "hanging_mm2": 15.4,
+     "stl_sha256": "b3704bb3159aeb30c05210ff252c00626bd82226b36c8ed253b78bf7665e6a72"
+    },
+    "face": {
+     "material": "petg",
+     "count": 2,
+     "down": "y+",
+     "volume_mm3": 4670.79,
+     "solid_g": 5.93,
+     "print_g": 5.93,
+     "print_box_mm": [
+      37.5,
+      64.0,
+      2.0
+     ],
+     "hanging_mm2": 0.0,
+     "stl_sha256": "d68717a5797272096b0fed1d7a23cb6a1223c0150b00573e861f35e8e737b088"
+    },
+    "skin": {
+     "material": "tpu",
+     "count": 2,
+     "down": "y+",
+     "volume_mm3": 2400.0,
+     "solid_g": 2.93,
+     "print_g": 2.93,
+     "print_box_mm": [
+      37.5,
+      64.0,
+      1.0
+     ],
+     "hanging_mm2": 0.0,
+     "stl_sha256": "e0714784a074a77809b8cedc67d1f3d2765c65625cfc7d894dd42ed8eb661df4"
+    },
+    "cartridge": {
+     "material": "petg",
+     "count": 2,
+     "down": "y-",
+     "volume_mm3": 5400.89,
+     "solid_g": 6.86,
+     "print_g": 6.86,
+     "print_box_mm": [
+      30.85,
+      58.9,
+      6.0
+     ],
+     "hanging_mm2": 10.2,
+     "stl_sha256": "8a78caca2ec7373bcfccf202f20990cd4a6b39704abc9f2b9df70d6b67ced9cd"
+    },
+    "toe": {
+     "material": "petg",
+     "count": 2,
+     "down": "z-",
+     "volume_mm3": 3345.9,
+     "solid_g": 4.25,
+     "print_g": 4.25,
+     "print_box_mm": [
+      16.0,
+      9.4,
+      64.0
+     ],
+     "hanging_mm2": 15.3,
+     "stl_sha256": "4ff5df00dca7bfce00e44efc10d2d8d67c2197a3c5526bdeab40456e847bba56"
+    },
+    "cap": {
+     "material": "tpu",
+     "count": 2,
+     "down": "z-",
+     "volume_mm3": 1915.67,
+     "solid_g": 2.34,
+     "print_g": 2.34,
+     "print_box_mm": [
+      17.0,
+      4.0,
+      64.0
+     ],
+     "hanging_mm2": 0.0,
+     "stl_sha256": "ded74cdaae2b9dfe12f892829a2efce6afdeae94a819476c503f9675923b804c"
+    },
+    "rack_l": {
+     "material": "petg",
+     "count": 1,
+     "down": "x+",
+     "volume_mm3": 2316.78,
+     "solid_g": 2.94,
+     "print_g": 2.94,
+     "print_box_mm": [
+      8.0,
+      78.5,
+      4.5
+     ],
+     "hanging_mm2": 0.0,
+     "stl_sha256": "d431aefcf55a73b8cf6f638bf9becc37e463e663eb4b8b6299f82a121ff974cc"
+    },
+    "rack_r": {
+     "material": "petg",
+     "count": 1,
+     "down": "x+",
+     "volume_mm3": 1822.45,
+     "solid_g": 2.31,
+     "print_g": 2.31,
+     "print_box_mm": [
+      8.0,
+      62.5,
+      4.5
+     ],
+     "hanging_mm2": 0.0,
+     "stl_sha256": "f44ba931a05e239568b343f8d50e9ecd035f6d0c24948c2b2d0870696700390d"
+    },
+    "pinion": {
+     "material": "petg",
+     "count": 1,
+     "down": "x+",
+     "volume_mm3": 1957.16,
+     "solid_g": 2.49,
+     "print_g": 2.49,
+     "print_box_mm": [
+      22.0,
+      22.0,
+      7.3
+     ],
+     "hanging_mm2": 32.9,
+     "stl_sha256": "83e7a09a6371550c4442246cebced4384225b9d221aedd9c2767a69cf6e670e8"
+    },
+    "sleeve": {
+     "material": "petg",
+     "count": 4,
+     "down": "y-",
+     "volume_mm3": 1337.06,
+     "solid_g": 1.7,
+     "print_g": 1.7,
+     "print_box_mm": [
+      9.0,
+      9.0,
+      40.0
+     ],
+     "hanging_mm2": 0.0,
+     "stl_sha256": "1a11dde54a710d6dafcd65cbfc54475cca6c8575da04c331361a0cf33b7fe95b"
+    },
+    "holder": {
+     "material": "petg",
+     "count": 1,
+     "down": "x+",
+     "volume_mm3": 4602.35,
+     "solid_g": 5.84,
+     "print_g": 5.84,
+     "print_box_mm": [
+      24.0,
+      44.5,
+      10.0
+     ],
+     "hanging_mm2": 5.8,
+     "stl_sha256": "c2399bf3812537df9d0db60218c17dd630e0468563b5d395b40063587ab9d98d"
+    }
+   }
+  }
+ },
+ "coupons": {
+  "coupon_bores": {
+   "material": "petg",
+   "count": 1,
+   "down": "z-",
+   "volume_mm3": 13176.09,
+   "solid_g": 16.73,
+   "print_g": 14.86,
+   "print_box_mm": [
+    94.0,
+    15.0,
+    12.59
+   ],
+   "hanging_mm2": 0.0,
+   "stl_sha256": "c351bf3836936d67535c5fd3932d435e389061f2ab0ac8ece6a1dc3e9d28243a"
+  },
+  "coupon_mesh": {
+   "material": "petg",
+   "count": 1,
+   "down": "z-",
+   "volume_mm3": 5362.64,
+   "solid_g": 6.81,
+   "print_g": 6.81,
+   "print_box_mm": [
+    44.0,
+    34.05,
+    9.0
+   ],
+   "hanging_mm2": 0.0,
+   "stl_sha256": "8cc9c9ea1590d97a97b5431b767a25a2676cf8f9ecebd98f853c14c848eee961"
+  },
+  "coupon_gear1": {
+   "material": "petg",
+   "count": 1,
+   "down": "z-",
+   "volume_mm3": 1408.94,
+   "solid_g": 1.79,
+   "print_g": 1.79,
+   "print_box_mm": [
+    22.0,
+    22.0,
+    5.69
+   ],
+   "hanging_mm2": 0.0,
+   "stl_sha256": "6867a9a5e0e0af06d55a08820f18ee8dc991ddae399cf3299660478a53ccc1dc"
+  },
+  "coupon_rack1": {
+   "material": "petg",
+   "count": 1,
+   "down": "z-",
+   "volume_mm3": 987.52,
+   "solid_g": 1.25,
+   "print_g": 1.25,
+   "print_box_mm": [
+    31.8,
+    8.0,
+    5.09
+   ],
+   "hanging_mm2": 0.0,
+   "stl_sha256": "2534a4becbad39729087274ee594d9e5c6fea77e90a1a82ba7bae0eb41527bb6"
+  },
+  "coupon_gear2": {
+   "material": "petg",
+   "count": 1,
+   "down": "z-",
+   "volume_mm3": 1404.77,
+   "solid_g": 1.78,
+   "print_g": 1.78,
+   "print_box_mm": [
+    22.0,
+    22.0,
+    5.69
+   ],
+   "hanging_mm2": 0.0,
+   "stl_sha256": "14491e0a4dc9825255c9137f6870fd20bde7fc76655cb8d1a889c93b73a939fc"
+  },
+  "coupon_rack2": {
+   "material": "petg",
+   "count": 1,
+   "down": "z-",
+   "volume_mm3": 986.49,
+   "solid_g": 1.25,
+   "print_g": 1.25,
+   "print_box_mm": [
+    31.8,
+    8.0,
+    5.09
+   ],
+   "hanging_mm2": 0.0,
+   "stl_sha256": "58690010855c96a33934418556498cf3b696ee485f38c697415258ec4fb1296d"
+  },
+  "coupon_gear3": {
+   "material": "petg",
+   "count": 1,
+   "down": "z-",
+   "volume_mm3": 1394.94,
+   "solid_g": 1.77,
+   "print_g": 1.77,
+   "print_box_mm": [
+    22.0,
+    22.0,
+    5.69
+   ],
+   "hanging_mm2": 0.0,
+   "stl_sha256": "dede204551ce716c8333d18e2aa83b2e779813d963bf89999d08a192c2fd7fed"
+  },
+  "coupon_rack3": {
+   "material": "petg",
+   "count": 1,
+   "down": "z-",
+   "volume_mm3": 982.93,
+   "solid_g": 1.25,
+   "print_g": 1.25,
+   "print_box_mm": [
+    31.8,
+    8.0,
+    5.09
+   ],
+   "hanging_mm2": 0.0,
+   "stl_sha256": "b310b2805449b96549326382c0bbd5c19702a00d7fdc5970843d607356f92d4e"
+  },
+  "coupon_toe": {
+   "material": "petg",
+   "count": 1,
+   "down": "z-",
+   "volume_mm3": 1062.62,
+   "solid_g": 1.35,
+   "print_g": 1.35,
+   "print_box_mm": [
+    16.0,
+    9.4,
+    20.0
+   ],
+   "hanging_mm2": 0.0,
+   "stl_sha256": "67dee1f08d607dbf99db3228237336dd699195b55345c381a9e92385de8fdca3"
+  },
+  "coupon_cap1": {
+   "material": "tpu",
+   "count": 1,
+   "down": "z-",
+   "volume_mm3": 538.78,
+   "solid_g": 0.66,
+   "print_g": 0.66,
+   "print_box_mm": [
+    17.0,
+    4.0,
+    18.0
+   ],
+   "hanging_mm2": 0.0,
+   "stl_sha256": "40af793c4e66b03c4ebc2dcca2b626c847032155bda1c67405136fc8057edaea"
+  },
+  "coupon_cap2": {
+   "material": "tpu",
+   "count": 1,
+   "down": "z-",
+   "volume_mm3": 433.96,
+   "solid_g": 0.53,
+   "print_g": 0.53,
+   "print_box_mm": [
+    17.0,
+    4.0,
+    16.0
+   ],
+   "hanging_mm2": 0.0,
+   "stl_sha256": "b3e019a7037de3fd9e4835efab621310913f34d5df7fa2c97d3415955ec1b589"
+  },
+  "coupon_cap3": {
+   "material": "tpu",
+   "count": 1,
+   "down": "z-",
+   "volume_mm3": 339.94,
+   "solid_g": 0.41,
+   "print_g": 0.41,
+   "print_box_mm": [
+    17.0,
+    4.0,
+    14.0
+   ],
+   "hanging_mm2": 0.0,
+   "stl_sha256": "7b284d0dff6e5b2157f223f760bdef7e7251ec381a4caf83db80ed34dcca8d40"
+  },
+  "coupon_spring07": {
+   "material": "petg",
+   "count": 1,
+   "down": "y-",
+   "volume_mm3": 5344.22,
+   "solid_g": 6.79,
+   "print_g": 6.79,
+   "print_box_mm": [
+    30.85,
+    58.9,
+    6.0
+   ],
+   "hanging_mm2": 10.2,
+   "stl_sha256": "8b2f305f0bcabb124d3270ab5e15b345e007db78bb4eac5d4bec3c30429263f7"
+  },
+  "coupon_spring09": {
+   "material": "petg",
+   "count": 1,
+   "down": "y-",
+   "volume_mm3": 5457.56,
+   "solid_g": 6.93,
+   "print_g": 6.93,
+   "print_box_mm": [
+    30.85,
+    58.9,
+    6.0
+   ],
+   "hanging_mm2": 10.2,
+   "stl_sha256": "a46ef6809e2f4e5e40e4ce6dd002f871df757f71b6235f9495c1a50c4e2a7d6a"
+  },
+  "coupon_pocket": {
+   "material": "petg",
+   "count": 1,
+   "down": "y+",
+   "volume_mm3": 10091.46,
+   "solid_g": 12.82,
+   "print_g": 12.82,
+   "print_box_mm": [
+    35.5,
+    64.0,
+    9.0
+   ],
+   "hanging_mm2": 0.0,
+   "stl_sha256": "1ee13881ce081019740240305767403c40f64399148751ac0dfaab74259b5149"
+  },
+  "coupon_horn": {
+   "material": "petg",
+   "count": 1,
+   "down": "z-",
+   "volume_mm3": 959.07,
+   "solid_g": 1.22,
+   "print_g": 1.22,
+   "print_box_mm": [
+    22.0,
+    22.0,
+    3.0
+   ],
+   "hanging_mm2": 0.0,
+   "stl_sha256": "bf29c2cf8672e6606908942ba92b73a24c23f1d9191609e08a852614abf8180e"
+  }
+ }
+}
