@@ -41,11 +41,12 @@ rate the simulator predicted. Work that doesn't move toward that waits.
    collision. Lead with **delivered with touch**, state the force limit and record the peak
    force. Accidental contact, and contact by any other part, still count. The strict score is
    unchanged.
-5. **Real arm.** The AM-ARM200 has the stock hinge jaw, not the 48 mm parallel jaw. It is
-   believed to be the right-hand model: unconfirmed, so the owner checklist must check it.
-   Mounting is still to be confirmed.
-6. **Printer.** Bambu Lab X1, 256 x 256 x 256 mm build volume. Assume a 0.4 mm nozzle until
-   the owner confirms it.
+5. **Real arm.** The AM-ARM200 has the stock hinge jaw, not the 48 mm parallel jaw. There is no
+   left or right version: the maker publishes one, and `am-arm200-right` in `bimanual-fold` is a
+   renamed copy of `am-arm200-left` (its decision 002). Side is only a name in files. The arm is
+   not mounted yet; the owner can attach it to a table.
+6. **Printer.** Bambu Lab X1, 256 x 256 x 256 mm build volume, stock 0.4 mm hardened steel nozzle
+   (confirmed).
 7. **Use.** A capstone project with no plan to sell. AhaRobot may be compared as a
    non-commercial option. Keep its files, and anything converted from them, out of this repo,
    and put its licence terms in the decision table.
@@ -81,16 +82,18 @@ in this phase unless you are package 1; if one would help, describe it under req
   and report it against the limit. The real arm has a hinge jaw whose tip moves on an arc, so take
   tip height from the kinematics at the current opening, not from a constant. No wrist cell there.
 - **Package 4.** The arm has the **stock hinge jaw**. Make `stock` the fitted jaw; keep the finished
-  48 mm files but use them in no grasp, prediction or checklist step. Build the **right-hand** model
-  (the present `stock.xml` comes from the left arm), mark the side as believed but unconfirmed, and
-  put a check the owner can do by eye and by one measured jaw opening on the checklist. Mounting
-  keeps no default, and the real driver refuses to run until side and mounting are confirmed.
-  Redo the opening table (angle to gap in mm, and tip height against opening), the grasps and the
+  48 mm files but use them in no grasp, prediction or checklist step, and change every default that
+  still says `parallel48`. The present `stock.xml` is the right model: there is no right-hand version
+  to build and no side to ask the owner about. The checklist keeps one measured jaw opening against
+  the table, and a check that each joint turns the way the model says. The arm is not mounted yet:
+  tell the owner how to fix the base (flat on the table the objects lie on, nothing under it,
+  clamped without lifting it, how much clear table in front), and the real driver refuses to run
+  until the owner has said it is done. Redo the opening table (angle to gap in mm, and tip height against opening), the grasps and the
   predictions. State for the block, the spoon and the plate rim: gap needed, gap available, margin
   under each error condition, and whether it still fits. If one doesn't, say so and suggest an
   object that does; don't swap it yourself.
-- **Package 5.** Printer is a Bambu Lab X1: 256 x 256 x 256 mm, 0.4 mm nozzle assumed and marked as
-  an assumption. Suit walls, slots, clearances and coupon steps to that nozzle; test that every part
+- **Package 5.** Printer is a Bambu Lab X1: 256 x 256 x 256 mm, 0.4 mm hardened steel nozzle, both
+  confirmed. Suit walls, slots, clearances and coupon steps to that nozzle; test that every part
   and coupon plate fits with a margin; check the maker's documents for excluded bed areas. The hand
   is for the simulated home robot, not for the AM-ARM200. State the sprung tip's force at full travel.
 - **Package 6.** AhaRobot may be compared as a non-commercial option. You may now download its files,

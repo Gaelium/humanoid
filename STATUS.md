@@ -25,8 +25,8 @@ test (Fable planner, known scene, familiar rooms, 30 requests): none 30/30, tune
 - Packages 1 to 6 are being built in parallel in `work/pkg1` to `work/pkg6`.
 - Owner answers of 22 December recorded in `CLAUDE.md`: the laptop is the main machine and all
   Mac work is dropped; a second ramp on CPUs 16 to 31 is allowed; the GPU may serve packages 1
-  to 6; "delivered with touch" leads; the arm has the stock hinge jaw, believed right-hand;
-  printer is a Bambu Lab X1; AhaRobot may be compared as a non-commercial option.
+  to 6; "delivered with touch" leads; the arm has the stock hinge jaw and comes in one version only (no left or right);
+  printer is a Bambu Lab X1 with a 0.4 mm hardened steel nozzle; AhaRobot may be compared as a non-commercial option.
   Packages 1, 2 and 5 are applying them now. Packages 3, 4 and 6 can't be reached while they
   run, so a follow-up applies them as each one finishes. Nothing finished is discarded.
 
@@ -37,8 +37,8 @@ agents idle.
 
 ## For the owner
 
-1. Confirm that the arm is the right-hand model, and how it is mounted.
-2. Confirm the printer's nozzle size (0.4 mm assumed).
+1. Fix the arm's base to the table the objects will lie on: flat on the surface, nothing under it.
+   Leave it unpowered. Package 4's checklist will say what to do next.
 
 ## Uncommitted owner files, listed and left alone
 
