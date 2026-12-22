@@ -50,6 +50,55 @@ rate the simulator predicted. Work that doesn't move toward that waits.
    non-commercial option. Keep its files, and anything converted from them, out of this repo,
    and put its licence terms in the decision table.
 
+## Track orders, 22 December 2026 (from the lead, for the writers now at work)
+
+These apply the owner answers above and override your first prompt where they differ. Commit what
+you have, then apply them at your next safe point. Don't discard finished work. Say in your final
+answer how each point was handled. Everyone: the laptop is the only machine. Don't start GPU jobs
+in this phase unless you are package 1; if one would help, describe it under requests.
+
+- **Package 1.** Drop everything for the Mac: setup script, macOS lock file, clang build, pack and
+  unpack. The cross-machine check is now `python -m score.reproduce compare ramp-csv01`, bar 435 of
+  443. Once the compiled stepper is checked, use the freed time for a GPU lane in `simq`
+  (`submit --gpu`): one GPU job at a time; refuse to start beside another compute process; end the
+  job at 85 °C GPU, below 1,332 MiB free VRAM, or when the monitor misses a second; log peak
+  temperature and least free VRAM. Reuse the rules in `cx/GPU.md` and `cx/device.py`. The
+  interpreter in `robotics/humanoid/.local/gpu` may be run read-only with `-B`, with every cache
+  under `work/`; look at that checkout's locks but never take or change them. Then an entry that
+  runs a fixed set on a GPU path and on CPU MuJoCo 3.3.7 and reports verdict agreement against
+  98%. `cx/GPU.md` says earlier GPU solvers failed a cross-version check, so report a miss plainly.
+  Also write one test that loads CPU workers and a GPU job together for 10 minutes with the same
+  stops. Your own GPU trials stay under 2 minutes each; the lead runs the long ones and the ramp.
+- **Package 2.** "Delivered with touch" is the headline and the first column; plain delivered and
+  strict follow, strict unchanged. A touch is deliberate only if a pad, strip or nose geom meets the
+  supporting surface, the contact starts while the command's phase begins with `+feel`, it ends
+  within 0.3 s of that phase ending, and its peak is at most `TOUCH_N` per hand. Every other contact
+  counts as a collision, including a fingertip that brushes the table in any other phase. Record
+  each touch's start, end, peak force and phase, and print the limit and the highest peak in the
+  table. So a controller that never feels scores the same on both columns.
+- **Package 3.** Use a phase that begins with `+feel` only for the slow descent that looks for the
+  surface, never for a grasp or a carry; back off before closing. Keep peak force as low as you can
+  and report it against the limit. The real arm has a hinge jaw whose tip moves on an arc, so take
+  tip height from the kinematics at the current opening, not from a constant. No wrist cell there.
+- **Package 4.** The arm has the **stock hinge jaw**. Make `stock` the fitted jaw; keep the finished
+  48 mm files but use them in no grasp, prediction or checklist step. Build the **right-hand** model
+  (the present `stock.xml` comes from the left arm), mark the side as believed but unconfirmed, and
+  put a check the owner can do by eye and by one measured jaw opening on the checklist. Mounting
+  keeps no default, and the real driver refuses to run until side and mounting are confirmed.
+  Redo the opening table (angle to gap in mm, and tip height against opening), the grasps and the
+  predictions. State for the block, the spoon and the plate rim: gap needed, gap available, margin
+  under each error condition, and whether it still fits. If one doesn't, say so and suggest an
+  object that does; don't swap it yourself.
+- **Package 5.** Printer is a Bambu Lab X1: 256 x 256 x 256 mm, 0.4 mm nozzle assumed and marked as
+  an assumption. Suit walls, slots, clearances and coupon steps to that nozzle; test that every part
+  and coupon plate fits with a margin; check the maker's documents for excluded bed areas. The hand
+  is for the simulated home robot, not for the AM-ARM200. State the sprung tip's force at full travel.
+- **Package 6.** AhaRobot may be compared as a non-commercial option. You may now download its files,
+  but only into `work/external/`, and nothing converted from them (mesh, URDF, MJCF) may be
+  committed. Measured numbers with a source are fine. Put its licence terms, exact and linked, in
+  the decision table, beside a column that says which bodies allow commercial use. Reach screens on
+  the GPU are allowed later: list what you would run.
+
 ## Standing limits
 
 No purchases, no paid compute, no upload of private data, no hardware motion
