@@ -24,7 +24,8 @@ class Settings:
     narrow: float = .0015       # m under the expected opening, or
     share: float = .02          # this share of it: closed on nothing or on an edge (a spoon held by its edge read
                                 # 1.8 mm under; recover allows 4 mm and 7 % because it does not know the size)
-    wide: float = DEFAULTS["wide"]              # m over it: something else is between the jaws
+    wide: float = DEFAULTS["wide"]              # m over it: something else is between the jaws. Twice this for a dish
+                                # in two hands: flat pads across the curved 8 mm wall close to 12.2 to 12.5 mm
     load: float = 0.            # least jaw load, as a share of what the commanded force should give. Off here: the
                                 # rack of the simulated hand holds by friction and its motor shows no load (0.003)
     along: tuple = (.012, -.012, .008, -.008)   # m along the pad for the next grasp, first that is clear
@@ -55,7 +56,7 @@ class Retry(Part):
             load = float(np.mean([abs(r.jaw_load[k]) for r in self.last]))
             want = self.ctl.prog.effort / self.ctl.spec.jaws[k].max_force
             low = self.width - max(self.s.narrow, self.s.share * self.width)
-            why = "narrow" if gap < low else "wide" if gap > self.width + self.s.wide else \
+            why = "narrow" if gap < low else "wide" if gap > self.width + len(self.ctl.arms) * self.s.wide else \
                 "loose" if load < self.s.load * want else "held"
             ok &= why == "held"
             out[k] = dict(verdict=why, gap_mm=round(1e3 * gap, 2), load=round(load, 3))
