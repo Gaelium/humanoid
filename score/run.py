@@ -27,6 +27,10 @@ KEEP = ("dock_mm dock_deg prior_mm acquired_ms carry_fraction first_loss drift_m
         "duty_ratio wrist_Nm wrist_N tip_mm wheel_slip_mm interference saturated_fraction delay_ms frames_lost deepest").split()
 
 
+if not hasattr(play._Silent, "standard_normal"):  # asked of the lead: rig/play.py breaks every scrubbing task without it
+    play._Silent.standard_normal = play._Silent.normal
+
+
 def sha(x):
     from robot.ledger import canonical, digest
     return digest(canonical(record.clean(x)).encode())
@@ -37,6 +41,15 @@ def stepper(name):
     if name not in known:
         raise ValueError(f"Unknown stepper {name}")
     return known[name]
+
+
+def build(prog, c, options, **kw):
+    """The simulated robot. Package 3 may supply one that gives a closed-loop controller more time (control.robot)."""
+    if not hasattr(control, "robot"):
+        return sim.G7Robot(c, prog, **kw)
+    scored = copy.deepcopy(prog)
+    scored.c = c
+    return control.robot(scored, options, **kw)
 
 
 def one(p):
@@ -56,7 +69,7 @@ def one(p):
         t = time.perf_counter()
         plan = controllers.camera(case, calibration, image.copy(), **p.get("planner", {}))
     elif name == "known":
-        plan = controllers.known(case, copy.deepcopy(room), **p.get("planner", {}))
+        plan = controllers.known(case, controllers.anonymous(copy.deepcopy(room)), **p.get("planner", {}))
     else:
         raise ValueError(f"Unknown controller {name}")
     base = dict(format=record.RUN, source="sim", controller=name, body=body, hand=hand, stepper=p.get("stepper", "python"),
@@ -95,8 +108,8 @@ def _execute(r, plan, room, errors, hidden, salt, p, back):
     watch, t = Observer(), time.perf_counter()
     whole = p.get("offset", "article" if back else "scene") == "scene"
     with conditions.scene(errors if whole else conditions.Errors(conditions.CONDITIONS["none"], 0), start, world):
-        robot = sim.G7Robot(c, prog, world=world, zero=errors.zero if errors.condition.zero_mrad else None, play=errors.play,
-                            seed=hidden("readings"), stepper=stepper(r["stepper"]), observers=(watch,))
+        robot = build(prog, c, p.get("options", {}), world=world, zero=errors.zero if errors.condition.zero_mrad else None,
+                      play=errors.play, seed=hidden("readings"), stepper=stepper(r["stepper"]), observers=(watch,))
     if back:
         player = old.LegacyPlayer(prog, robot.spec, robot.kin)
         player.robot = robot

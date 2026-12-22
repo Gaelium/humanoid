@@ -11,7 +11,7 @@ from types import BuiltinFunctionType, FunctionType, MethodType, ModuleType
 import numpy as np
 
 FORBIDDEN = ("MjModel", "MjData", "G7Robot", "Monitor", "Task", "Errors", "Condition", "Observer", "World", "JointInstrumented",
-             "Sensors", "Generator")
+             "Sensors", "LegacyPlayer")
 NEAR = 1e-12
 
 
@@ -40,6 +40,12 @@ def walk(x, path="", seen=None):
             yield from walk(k, f"{path} key", seen)
             yield from walk(v, f"{path}[{k!r}]", seen)
         return
+    if isinstance(x, np.random.Generator):              # a random stream gives away the seed it was made from
+        bits = x.bit_generator
+        entropy = getattr(getattr(bits, "seed_seq", None) or getattr(bits, "_seed_seq", None), "entropy", None)
+        yield path, x
+        yield from walk(entropy, path + ".seed", seen)
+        return
     if isinstance(x, FunctionType):
         parts = [("closure", [c.cell_contents for c in x.__closure__ or ()]), ("defaults", x.__defaults__),
                  ("kwdefaults", x.__kwdefaults__)]
@@ -49,6 +55,8 @@ def walk(x, path="", seen=None):
         yield path, x
         parts = list(getattr(x, "__dict__", {}).items())
         parts += [(n, getattr(x, n)) for t in type(x).__mro__ for n in _slots(t) if hasattr(x, n)]
+        if getattr(x, "gi_frame", None) is not None:     # a controller written as a generator
+            parts += list(x.gi_frame.f_locals.items())
         if isinstance(x, (list, tuple, set, frozenset)) or type(x).__name__ in ("deque", "mappingproxy"):
             parts += list(x.items()) if hasattr(x, "items") else list(enumerate(x))
     for name, value in parts:
