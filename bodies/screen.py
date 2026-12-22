@@ -1,0 +1,108 @@
+"""Plan-only reach screen of a body on public G7 requests. Nothing here runs dynamics or measures success.
+
+    python -m simq submit --batch p6-screen-a --track pkg6 --entry bodies.screen:one --jobs jobs.jsonl
+    python -m bodies.screen jobs --blocks 0 --per-job 30 > jobs.jsonl        one line per body and slice
+    python -m simq results p6-screen-a | python -m bodies.screen table       planned / asked per body and task
+
+One job plans a slice of requests on one body and returns one row per request: planned, or a refusal with a reason.
+"""
+import argparse
+import json
+import sys
+import time
+from collections import Counter, defaultdict
+
+import bodies
+from rig.record import REFUSALS, clean
+
+TASKS = ("cup", "mug", "bowl", "plate", "spoon", "block", "scrubber", "drawer", "cupboard", "shelf", "handoff", "bin",
+         "sink", "rack", "palmbrush")
+
+
+def order(blocks):
+    """Requests of the public G7 set, dealt so that every run of 15 holds each task once."""
+    from fable import g7
+    piles = defaultdict(list)
+    for case in g7.requests(blocks=blocks):
+        piles[case["task"]].append(case)
+    for pile in piles.values():                 # turn the four cells over, so a short slice still mixes rooms
+        cells = defaultdict(list)
+        for case in pile:
+            cells[case["cell"]].append(case)
+        pile[:] = [c for group in zip(*cells.values()) for c in group]
+    return [case for group in zip(*(piles[t] for t in TASKS)) for case in group]
+
+
+def one(p):
+    """simq entry. p: body, hand, blocks, start, count."""
+    from robot import home_domain as domain
+    from . import planner
+    rows = []
+    cases = order(p["blocks"])[p["start"]:p["start"] + p["count"]]
+    extra = bodies.settings(p["body"], p.get("hand", "broad"))
+    with bodies.using(p["body"]):
+        for case in cases:
+            case = dict(case, mode="M", **extra)
+            t0 = time.perf_counter()
+            prog, refusal, detail = planner.plan_case(case, domain.conditions(case))
+            assert refusal is None or refusal in REFUSALS
+            rows.append(dict(block=case["block"], index=case["index"], task=case["task"], cell=case["cell"],
+                             planned=prog is not None, refusal=refusal, plan_s=round(time.perf_counter() - t0, 2),
+                             motion_s=None if prog is None else prog.duration, detail=detail))
+    return clean(dict(kind="reach-screen/1", body=p["body"], hand=p.get("hand", "broad"), rows=rows,
+                      planned=sum(r["planned"] for r in rows), asked=len(rows)))
+
+
+def table(lines):
+    """Per body and task: planned / asked, refusal counts, and the tasks with no plan at all."""
+    seen, out = {}, {}
+    for line in lines:
+        row = json.loads(line)
+        answer = row.get("result", row)
+        if answer.get("kind") != "reach-screen/1":
+            continue
+        for r in answer["rows"]:
+            seen[answer["body"], answer["hand"], r["block"], r["index"]] = r
+    for (body, hand, _, _), r in seen.items():
+        b = out.setdefault(f"{body}/{hand}", dict(planned=0, asked=0, kinematic=0, familiar=[0, 0], new_room=[0, 0],
+                                                  tasks={}, refusals=Counter(), hand_max_kg=[]))
+        t = b["tasks"].setdefault(r["task"], dict(planned=0, kinematic=0, asked=0, refusals=Counter()))
+        kinematic = r["planned"] or r["refusal"] == "payload_over_limit"
+        group = b["familiar" if r["cell"] in ("same", "item") else "new_room"]
+        group[0] += r["planned"]
+        group[1] += 1
+        for x in (b, t):
+            x["planned"] += r["planned"]
+            x["kinematic"] += kinematic
+            x["asked"] += 1
+            if r["refusal"]:
+                x["refusals"][r["refusal"]] += 1
+        if kinematic:
+            b["hand_max_kg"].append(r["detail"]["load"]["hand_max_kg"])
+    for b in out.values():
+        b["cannot"] = sorted(t for t, x in b["tasks"].items() if not x["planned"])
+        b["cannot_even_without_weight"] = sorted(t for t, x in b["tasks"].items() if not x["kinematic"])
+        b["hand_max_kg"] = min(b["hand_max_kg"], default=None)
+    return clean(out)
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("what", choices=("jobs", "table"))
+    ap.add_argument("--blocks", default="0")
+    ap.add_argument("--bodies", default=",".join(bodies.BODIES))
+    ap.add_argument("--hand", default="broad")
+    ap.add_argument("--requests", type=int, default=300)
+    ap.add_argument("--per-job", type=int, default=30)
+    a = ap.parse_args()
+    if a.what == "table":
+        print(json.dumps(table(sys.stdin), indent=1))
+        return
+    for start in range(0, a.requests, a.per_job):
+        for body in a.bodies.split(","):
+            print(json.dumps(dict(body=body, hand=a.hand, blocks=[int(b) for b in a.blocks.split(",")], start=start,
+                                  count=min(a.per_job, a.requests - start))))
+
+
+if __name__ == "__main__":
+    main()

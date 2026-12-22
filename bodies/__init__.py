@@ -2,9 +2,20 @@
 
 ``settings`` returns what is merged into the planner's case, so one scorer and one controller serve every
 body. A body or hand that cannot do a task is reported as a refusal, never as an exception.
-"""
 
-BODIES = {"outboard155": {}}
+    case = dict(case, **bodies.settings(body, hand))
+    with bodies.using(body):
+        ... plan and run exactly as for the reference body ...
+
+``using`` replaces the arm solver, the model builder and, for a 5-axis arm, the grasp generators inside this
+process, and puts everything back on exit. It does nothing for outboard155. A body other than outboard155 has its
+own design name, which the inherited code rejects, so a run that forgets ``using`` stops instead of quietly
+measuring the wrong robot.
+"""
+import contextlib
+
+BODIES = {"outboard155": {}, "outboard155_flat": {"design": "outboard155_flat"}, "aharobot": {"design": "aharobot"},
+          "xlerobot": {"design": "xlerobot"}}
 HANDS = {"broad": {}}
 
 
@@ -12,3 +23,15 @@ def settings(body="outboard155", hand="broad"):
     if body not in BODIES or hand not in HANDS:
         raise ValueError(f"Unknown body {body} or hand {hand}")
     return {**BODIES[body], **HANDS[hand]}
+
+
+@contextlib.contextmanager
+def using(body="outboard155"):
+    if body not in BODIES:
+        raise ValueError(f"Unknown body {body}")
+    if body == "outboard155":
+        yield
+        return
+    from . import planner
+    with planner.installed(body):
+        yield
