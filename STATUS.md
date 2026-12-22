@@ -30,15 +30,26 @@ test (Fable planner, known scene, familiar rooms, 30 requests): none 30/30, tune
   Packages 1, 2 and 5 are applying them now. Packages 3, 4 and 6 can't be reached while they
   run, so a follow-up applies them as each one finishes. Nothing finished is discarded.
 
+## Until about 1 January 2027 (owner away from the robot)
+
+1. Finish and merge packages 1 to 6, then the second ramp and the combined CPU and GPU test.
+2. Package 2's baseline, reproduced by a separate agent. Then gains can be claimed.
+3. Package 3's steps scored one at a time against it, each checked by a separate agent.
+4. The stock arm and stock jaw in simulation over a wide range of arm errors, to learn which ones
+   matter most and should be measured first.
+5. Print files for the hand, and the body comparison.
+
 ## Blocked
 
-Nothing stops the simulation work. Waiting for its turn: the second ramp, which needs the
-agents idle.
+- **Everything physical in packages 4 and 5**, until the owner is back: mounting, calibration, the
+  real trials and the printed fit coupons. Nothing else is waiting for the owner.
 
 ## For the owner
 
-1. Fix the arm's base to the table the objects will lie on: flat on the surface, nothing under it.
-   Leave it unpowered. Package 4's checklist will say what to do next.
+- **Now:** keep the laptop plugged in with the lid open. It suspends when the lid closes, or after
+  20 idle minutes on battery. The queue carries on afterwards, but no work is done meanwhile.
+- **On return:** fix the arm's base to the table, flat with nothing under it, then follow package
+  4's first-day list. None of our parts need to be printed for that.
 
 ## Uncommitted owner files, listed and left alone
 

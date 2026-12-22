@@ -44,12 +44,19 @@ rate the simulator predicted. Work that doesn't move toward that waits.
 5. **Real arm.** The AM-ARM200 has the stock hinge jaw, not the 48 mm parallel jaw. There is no
    left or right version: the maker publishes one, and `am-arm200-right` in `bimanual-fold` is a
    renamed copy of `am-arm200-left` (its decision 002). Side is only a name in files. The arm is
-   not mounted yet; the owner can attach it to a table.
+   not mounted yet; the owner can attach it to a table. It is built from the original repo's
+   files, and none of this project's parts have been printed.
 6. **Printer.** Bambu Lab X1, 256 x 256 x 256 mm build volume, stock 0.4 mm hardened steel nozzle
    (confirmed).
 7. **Use.** A capstone project with no plan to sell. AhaRobot may be compared as a
    non-commercial option. Keep its files, and anything converted from them, out of this repo,
    and put its licence terms in the decision table.
+
+8. **Owner away.** The owner is away from the robot for ten days, until about 1 January 2027. No
+   physical step can happen before then: no mounting, calibration, measuring or trials. Make as
+   much progress as possible without the arm. Never leave a track waiting for it: do all the
+   simulated and mock work, and collect the physical steps in one ordered list for the first day
+   back, shortest path to a first calibrated pick first.
 
 ## Track orders, 22 December 2026 (from the lead, for the writers now at work)
 
@@ -88,7 +95,11 @@ in this phase unless you are package 1; if one would help, describe it under req
   the table, and a check that each joint turns the way the model says. The arm is not mounted yet:
   tell the owner how to fix the base (flat on the table the objects lie on, nothing under it,
   clamped without lifting it, how much clear table in front), and the real driver refuses to run
-  until the owner has said it is done. Redo the opening table (angle to gap in mm, and tip height against opening), the grasps and the
+  until the owner has said it is done. The owner is away until about 1 January, so nothing can be
+  measured before then: predictions stay a range over the arm errors we can't know yet, and are
+  frozen only after calibration. Use the time to run the stock arm and stock jaw in simulation over
+  a wide range of joint zero, play, delay, load noise and friction, and say which of these the
+  success rate depends on most, so the first day back measures those first. Redo the opening table (angle to gap in mm, and tip height against opening), the grasps and the
   predictions. State for the block, the spoon and the plate rim: gap needed, gap available, margin
   under each error condition, and whether it still fits. If one doesn't, say so and suggest an
   object that does; don't swap it yourself.
