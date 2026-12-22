@@ -15,7 +15,8 @@ import numpy as np
 
 from .core import Part
 
-TIP = (.029, .032)              # fingertip beyond the TCP and half its width, m (robot.short_end)
+# Outline of one finger from the TCP: along the approach axis, beyond the face, half width, m (robot.short_end).
+TIP = ((.029, 0., .032), (.029, .004, .032), (.015, .016, .052))
 FACE = .0336                    # TCP to the front of the jaw carrier, m
 AWAY = .02                      # m/s, retreat from a touch
 
@@ -65,9 +66,9 @@ class Force:
         return float(w @ load / (w @ w))
 
 
-def lowest(R):
-    """How far the lowest fingertip point is below the TCP for a hand with axes R."""
-    return -(TIP[0] * R[2, 0] - TIP[1] * abs(R[2, 2]))
+def lowest(R, gap=0.):
+    """How far the lowest fingertip point is below the TCP for a hand with axes R and this jaw opening."""
+    return -min(R[2] @ (x, a * (.5 * gap + y), b * z) for x, y, z in TIP for a in (-1, 1) for b in (-1, 1))
 
 
 class Feel(Part):
@@ -77,24 +78,44 @@ class Feel(Part):
         self.tag = ctl.arms[0]
         prog, d = ctl.prog, ctl.prog.c["room"]
         p, R = ctl.kin[self.tag].fk(prog.at(next(s.t0 for s in prog.segments if s.name == "Grip"))[1]["ab".index(self.tag)])
-        self.clear = float(p[2] - lowest(R) - d["z"])       # planned tip clearance over the believed surface
+        self.clear = float(p[2] - lowest(R, prog.gap) - d["z"])     # planned tip clearance over the believed surface
         self.on = (len(ctl.arms) == 1 and R[2, 0] < -.85 and self.clear < settings.near
                    and d["dims"][2] < lowest(R) + FACE - .005)
-        ctl.log["feel"] = dict(on=self.on, clear_mm=1e3 * self.clear)
+        self.probe = None
+        if len(ctl.arms) == 2 and d["item"] in ("plate", "bowl"):
+            from .probe import find
+            self.probe = getattr(prog, "probe", None) or find(prog, settings.hover)
+        ctl.log["feel"] = dict(on=self.on or self.probe is not None, clear_mm=1e3 * self.clear)
+
+    def beside(self):
+        """Touch the bare surface with one hand, then move both hands by what it found."""
+        ctl, s, tag, log = self.ctl, self.s, self.probe["tag"], self.ctl.log["feel"]
+        start = ctl.plain.q[tag]
+        yield from ctl.swing("Feel", tag, self.probe["over"])
+        yield from ctl.swing("Feel", tag, self.probe["above"])
+        found = yield from touch(ctl, tag, s, 0., -s.hover - s.depth, log)
+        yield from ctl.glide("Feel", {tag: np.zeros(4)}, AWAY)
+        yield from ctl.swing("Feel", tag, self.probe["over"])
+        yield from ctl.swing("Feel", tag, start)
+        z = 0. if found is None else found + s.hover
+        log.update(probe=tag, touch_mm=None if found is None else 1e3 * z, trim_mm=1e3 * z)
+        yield from ctl.glide("Feel", {k: np.array([0., 0., z, 0.]) for k in ctl.arms})
 
     def during(self, name, u):
         if self.on and name == "Enter":
             self.ctl.trim[self.tag][2] = self.s.hover * u ** 3 * (10 - 15 * u + 6 * u * u)
 
     def before(self, name):
+        if self.probe and name == "Enter":
+            yield from self.beside()
         if self.on and name == "Grip":
-            found = yield from touch(self.ctl, self.tag, self.s, self.s.hover, self.ctl.log["feel"])
+            found = yield from touch(self.ctl, self.tag, self.s, self.s.hover, -self.s.depth, self.ctl.log["feel"])
             z = 0. if found is None else found + max(self.s.gap, self.clear if self.clear > .002 else self.s.gap)
             yield from settle(self.ctl, self.tag, z, self.ctl.log["feel"])
 
 
-def touch(ctl, tag, s, z, log):
-    """Sink from trim z until the tips meet something. Returns the trim at which they touch, or None."""
+def touch(ctl, tag, s, z, end, log):
+    """Sink from trim z to trim end until the tips meet something. Returns the trim at the touch, or None."""
     force = Force(s.source, ctl.spec, ctl.kin, tag)
     if s.source == "load":
         log["N_per_load"] = 1. / max(force.aim(ctl.plain.q[tag]), 1e-9)
@@ -102,7 +123,7 @@ def touch(ctl, tag, s, z, log):
     dt, tare, hits, t = ctl.step_s, [], 0, 0.
     zero = limit = None
     top = 0.
-    while z > -s.depth:
+    while z > end:
         t += dt
         z -= s.speed * min(1., t / .08) * dt
         ctl.trim[tag][2] = z

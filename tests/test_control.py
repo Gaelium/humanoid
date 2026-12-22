@@ -87,7 +87,7 @@ class Feel(unittest.TestCase):
             bench = Bench(table=low, seed=seed)
             q, _, _ = bench.kin["a"].ik((.36, 0., .029), None, np.array([1.2, -1.6, 0.]))   # tips on the believed table, z = 0
             ctl, log = Fake(bench, q), {}
-            steps, found = feel.touch(ctl, "a", s, s.hover, log), None
+            steps, found = feel.touch(ctl, "a", s, s.hover, -s.depth, log), None
             try:
                 goal = next(steps)
                 for i in range(1000):

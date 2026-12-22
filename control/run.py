@@ -53,7 +53,8 @@ class Touch:
             for n, k in enumerate("ab"):
                 if k in closed:
                     site = v.site(k + "tcp")
-                    self.clear[k] = round(1e3 * (site.xpos[2] - lowest(site.xmat.reshape(3, 3)) - task.d["z"]), 2)
+                    self.clear[k] = round(1e3 * (site.xpos[2] - task.d["z"]
+                                              - lowest(site.xmat.reshape(3, 3), opening(robot, n))), 2)
         self.peak = max(self.peak, force)
         self.ms += 5. * (force > 0.)
         self.run = self.run + 5. if bad else 0.
@@ -62,6 +63,10 @@ class Touch:
 
     def report(self):
         return dict(peak_N=round(self.peak, 2), ms=self.ms, tip_mm=self.clear, other_collision=self.other)
+
+
+def opening(robot, n):
+    return float(robot.v.qpos[robot.servo.gap_q[2 * n:2 * n + 2]].sum())
 
 
 def request(p):

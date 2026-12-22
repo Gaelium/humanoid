@@ -79,6 +79,28 @@ class Controller(play.HookPlayer):
         jaw = c.jaw if closed else {k: api.Grip(g.open_m) for k, g in c.jaw.items()}
         return self.send(replace(c, phase="+" + label, jaw=jaw, base=c.base and (c.base[0], 0.)))
 
+    def glide(self, label, goals, speed=.08):
+        """Generator: move the trims to ``goals`` {tag: (x, y, z, heading)} from rest to rest."""
+        start = {k: self.trim[k].copy() for k in goals}
+        far = max(np.linalg.norm(goals[k][:3] - start[k][:3]) + .1 * abs(goals[k][3] - start[k][3]) for k in goals)
+        n = max(20, round(far / speed / self.step_s))
+        for i in range(1, n + 1):
+            u = i / n
+            for k in goals:
+                self.trim[k][:] = start[k] + (goals[k] - start[k]) * u ** 3 * (10 - 15 * u + 6 * u * u)
+            yield self.wait(label)
+
+    def swing(self, label, tag, goal, use=.40):
+        """Generator: move one arm to joint goals at a fraction of its joint speeds, while the program waits."""
+        start, goal = self.plain.q[tag], np.asarray(goal, dtype=float)
+        speed = np.array([j.max_speed for j in self.spec.arms[tag]])
+        n = max(20, round(1.875 * float(np.max(np.abs(goal - start) / speed)) / use / self.step_s))
+        for i in range(1, n + 1):
+            u = i / n
+            q = start + (goal - start) * u ** 3 * (10 - 15 * u + 6 * u * u)
+            self.plain = replace(self.plain, q={**self.plain.q, tag: q})
+            yield self.wait(label)
+
     def send(self, c):
         q = {}
         for k in c.q:
