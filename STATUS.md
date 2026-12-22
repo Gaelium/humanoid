@@ -27,6 +27,8 @@ test (Fable planner, known scene, familiar rooms, 30 requests): none 30/30, tune
   Mac work is dropped; a second ramp on CPUs 16 to 31 is allowed; the GPU may serve packages 1
   to 6; "delivered with touch" leads; the arm has the stock hinge jaw, believed right-hand;
   printer is a Bambu Lab X1; AhaRobot may be compared as a non-commercial option.
+  Packages 1, 2 and 5 are applying them now. Packages 3, 4 and 6 can't be reached while they
+  run, so a follow-up applies them as each one finishes. Nothing finished is discarded.
 
 ## Blocked
 
