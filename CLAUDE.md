@@ -1,167 +1,95 @@
-# CLAUDE.md · Fable independent development line
+# CLAUDE.md · integration
 
-This checkout is the **independent Claude ("Fable") engineering line** for the
-household robot project. It starts from the immutable Git tag
-`codex-checkpoint-01` (commit `0db3004`) and lives on branch
-`fable-development`. The inherited Codex work is a researched baseline, not a
-constraint. Read this file first in every session, then `FABLE_STATUS.md`.
+Branch `integration` of `Gaelium/humanoid`, made on 22 December 2026 from
+`origin/codex-development` `156f614` and `origin/fable-development` `9824e71`.
+The plan is the owner's ultracode brief of 22 December 2026. Older instructions in
+`NEXT_AGENT_HANDOFF.md`, `STATUS.md` history, `FABLE_*.md` and `cx/` are history
+wherever they disagree with this file.
 
-## Objective
+**Goal.** One controller moves a real object on a real arm, at about the success
+rate the simulator predicted. Work that doesn't move toward that waits.
 
-Design one buildable, affordable (under USD 5,000 for the complete two-arm
-machine, expected cost; owner decision of 2026-12-14 after reviewing
-`FABLE_COST.md`, replacing the earlier target of about USD 2,500)
-general-purpose household robot that works in a wide variety of
-ordinary, unprepared homes: tool retrieval and use (owner's vacuum and
-Swiffer), surface scrubbing, dish washing and dishwasher service, retrieval
-from shelves, cupboards and drawers, small/thin/irregular/deformable objects,
-two-arm coordination, laundry (separate, spread, fold, stack), failure
-detection with autonomous recovery, and safety around people and pets.
+## Owner decisions (all five boxes checked, 22 December 2026)
 
-Success is measured by whether the robot becomes more capable, adaptable,
-affordable and physically buildable than the Codex checkpoint **under
-equivalent conditions**.
+- **Branch.** All work goes on `integration`. Push only that branch, with
+  `git push origin integration:refs/heads/integration`. Never push to `main`,
+  `codex-development` or `fable-development`, move `codex-checkpoint-01`, or
+  rewrite history. Track branches `int-pkgN` stay local.
+- **Compute.** The ramp test in package 1 replaces "one worker, 1:7 run to rest".
+  Simulation on the M5 Pro is allowed.
+- **Effort split.** The 20% cap on fidelity and physical work is lifted.
+- **Paused.** Cloth solver, cuff series, GPU forecasts and thermal studies. Keep
+  their records unchanged.
+- **Existing arm.** The built AM-ARM200 may be used for this project. Only the
+  owner powers it or starts a motion.
 
-## Priorities (revise only on evidence, and record why)
+## Standing limits
 
-1. Generalization to unfamiliar household environments (the baseline fell
-   from 681/750 in familiar rooms to 188/750 in changed rooms).
-2. Integrated mobile manipulation and dexterity.
-3. Reliable manipulation of ordinary objects.
-4. Realistic deformable-object (laundry) manipulation.
-5. Perception, autonomous execution and recovery.
-6. Physical buildability and affordability.
+No purchases, no paid compute, no upload of private data, no hardware motion
+started by an agent, no driver or system changes, 80 GB normal storage budget, and
+no use of either branch's reserved evaluation scenes. Never describe a simulated
+result as a real one. Give counts with denominators, and say which rooms and which
+controller.
 
-Avoid component-level optimization until an integrated whole-robot result
-shows it matters.
+## Workspace (copy into every agent prompt)
 
-## Hard constraints
+Start the session in the parent folder on the M5 Pro, and keep the Mac awake
+with the session open. **Copy this section into every agent's prompt.**
 
-- Work only in this checkout (the repository root that contains this file).
-  **Never modify** the paused Codex checkout, the separate directory listed in
-  `.local/external.json` (it is only read for disk accounting).
-- Branch `fable-development` only. The only authorized push is
-  `git push origin HEAD:refs/heads/fable-development` to
-  `https://github.com/Gaelium/humanoid.git`. Verify `git remote get-url --push
-  origin` before every push. Never push to or merge into `main`. Never move or
-  delete `codex-checkpoint-01`. Never rewrite history, never force-push.
-- Simulation and design only. No purchases, no physical hardware operation, no
-  paid compute, no uploads of private data, no irreversible external actions
-  without explicit owner authorization.
-- Preserve the OS: isolated project environments only (`.venv`, `.local/gpu`,
-  ...). Ask before touching drivers, kernel settings, global packages or
-  system-wide configuration.
-- Storage: combined project budget 80 GB normal, 100 GB soft maximum,
-  including the paused Codex tree (about 18.8 GB, declared in
-  `.local/external.json`). Check `python -m robot.storage` before bulk work.
-- Keep private data, videos, numeric dumps, caches and binaries local (see
-  `.gitignore`). Git tracks source, tests, designs, locks, compact sanitized
-  results and manifests.
-- Preserve the historical record byte-for-byte: do not edit or regenerate the
-  Codex files under `evidence/`, `scenes/`, `paper/`, `video/`, or the
-  historical status documents. New work goes in new, separately named files.
+| Folder | Use | Agents may write? |
+|---|---|---|
+| `humanoid/` | The owner's checkout. Source of both development branches | No, leave its files and current branch alone |
+| `bimanual-fold/` | Arm models, calibration, camera, safety loop, gripper | No, read-only |
+| `robot-sim/` | Arm bridge and its mock driver, branch `feat/bimanual-fold` at `7ef1a21` or later | No, read-only |
+| `work/` | All new work, one git worktree per track | Yes |
 
-## Experimental rigor
-
-- Keep four evaluations separate and labeled: **M** mechanical capability with
-  accurate scene state; **E** control under realistic execution limits
-  (delay, loss, quantization, no privileged dynamics); **A** autonomy from
-  deployable observations only; **P** physical validation (none exists yet).
-- Distinguish completion from partial progress, assisted performance and
-  numerical artifacts. A reach check, a contact trial, a complete sequence and
-  a physical result are different claims.
-- Matched regression first: the 1,500 frozen G7 requests
-  (`scenes/homesone.json` .. `homesfive.json`) with the unchanged scorer are
-  the public regression set. They have been inspected and are **development
-  data** for this line. Any generalization claim needs fresh, previously
-  unseen scenarios frozen *after* development (new seeds, new room families),
-  at least 100 requests per task.
-- Controlled comparisons: change one thing at a time where feasible
-  (controller-only, hardware-only, combined). Keep the original controller on
-  the original hardware as the control. Report gains *and* losses.
-- Record every attempt, including failures, refusals, rejected approaches,
-  interventions, compute cost and uncertainty (Wilson or bootstrap intervals).
-- Never tune on held-out results. Declare protocol before running.
-- Do not accept visual realism as evidence for cloth. Require numerical
-  convergence (mesh, timestep) and comparison with physical reference data.
-
-## Naming convention
-
-All new experiment batches, scenes and evidence produced by this line use the
-prefix **`fx`** (for example `fxplan01`), and new source lives under
-`fable/` (Python package) with documents `FABLE_*.md`. Historical Codex batch
-names are never reused or resumed from this line.
-
-## Environments and commands
+**First step, once.** Both development branches merge without conflicts:
 
 ```bash
-# native (CPython 3.10, MuJoCo 3.3.7): run from the repository root
-source scripts/env.sh
-python -m robot.storage                 # disk budget incl. external tree
-python -m scripts.check_cpu --workers 6 # 570 inherited unit tests
-python -m scripts.verify --tracked      # audit of the frozen Codex evidence
-python -m robot.run replay homesone-0302-004ce36b   # exact historical replay
-
-# accelerated (CPython 3.12, Warp 1.20.1+cu12, MuJoCo Warp 4.1.0, Newton 1.9.0)
-source scripts/gpu-env.sh
-"$GPU_PYTHON" -m unittest accelerated.checks
-bash scripts/gpu-run.sh replay flexhost-0000-0860e7ca
+git -C humanoid fetch origin
+git -C humanoid worktree add ../work/integration -b integration origin/codex-development
+git -C work/integration merge --no-edit origin/fable-development
 ```
 
-```bash
-# Fable line (native environment)
-python -m unittest discover -s fable/tests -t .          # Fable unit tests
-python -m fable.g7 --batch fxNAME --tasks cup,mug --modes M,E --workers 12
-python -m fable.compare fxNAME -v                        # paired with frozen Codex rows
-python -m fable.compare fxNAME --export                  # compact tracked record in fable/evidence/
-python -m fable.report fxNAME                            # markdown tables for FABLE_COMPARISON.md
-python -m fable.clip cup room 12420002 E                 # footage to .local/fable/clips/
-python -m fable.g7 --batch fxNAME --controller codex --cohort fxpilot01   # unchanged Codex controller, frozen cohort
-python -m fable.cost --write                             # regenerate the tables of FABLE_COST.md from fable/design/bom.json
-python -m fable.screen fxdev06 fxhw-flatmixed-02         # plan-only screens against an executed reference batch
-```
+- **Check for unpushed work first.** If a local development branch is ahead of
+  `origin`, build from the local one. List any uncommitted files in `humanoid/`
+  or `bimanual-fold/` in `STATUS.md` and don't touch them.
+- **Replace the merged `CLAUDE.md` straight away.** It comes from Fable's branch
+  and says to work only on `fable-development`. Write a short one with this
+  section, the checked owner decisions and the standing limits.
+- **Give each track its own worktree** after that commit, for example
+  `git -C humanoid worktree add ../work/pkg3 -b int-pkg3 integration`. Don't use
+  Claude Code's built-in worktree isolation: it starts from `main`, which has
+  neither branch's work. Track branches stay local.
+- **Reuse from `bimanual-fold` by copying** the needed files into
+  `integration`, with the source commit and licence notices kept. Don't commit
+  to that repo or change its models, held-out seeds or records.
+- **Keep the environments separate.** `humanoid` uses Python 3.10 and MuJoCo
+  3.3.7. `bimanual-fold` uses Python 3.12 and MuJoCo 3.7.0. Copied arm models
+  must be rechecked in 3.3.7. Don't upgrade `humanoid` to match.
+- **Existing work counts.** Before writing something new, search both branches
+  and `bimanual-fold` for it, and say in the commit what was reused.
+- **The Linux laptop** joins only if the owner has set up SSH to it from the
+  Mac. Otherwise skip its ramp test and leave GPU work for later.
 
-`fable.g7` copies `fable/` beside the batch and runs the copy, so sources may
-be edited while a batch runs, but a batch name is never reused after a code
-change. `--options '{"variant":"flatfore"}'` selects a hardware variant from
-`fable/hardware.py`; `"plan_only":true` screens planning coverage without
-dynamics. `--source fxOLD` reuses the frozen source of an earlier batch, so
-that the batches of one study share one code digest. `--controller codex`
-runs the unchanged checkpoint controller as the matched control (also on a
-hardware variant: the hardware-only cell). Rows stay under
-`.local/fable/runs/`; only compact summaries are tracked (`fable/evidence/`).
-Engineers' working notes stay local in `.local/fable/notes/`.
+**Before starting:** push or copy over anything that exists only on the Linux
+laptop, including `SIM_TO_REAL_AMENDMENT.md`. If `robot-sim/` is missing, build
+package 4 up to the bridge, note it in `STATUS.md` and carry on.
 
-Baseline reproduction for this line is scripted in
-`.local/baseline-repro.sh` (local) and summarized in `FABLE_EXPERIMENTS.md`.
-GPU work: one device worker at a time, keep about 1.3 GB VRAM free, abort at
-85 °C, record utilization and thermal events with each run.
+## Working rules
 
-## Documents maintained by this line
-
-| File | Purpose |
-|---|---|
-| `CLAUDE.md` | Objectives, constraints, priorities, procedures (this file). |
-| `FABLE_STATUS.md` | Chronological progress, current best design, next steps, storage. |
-| `FABLE_ARCHITECTURE.md` | Independent architectural review, design decisions and rationale. |
-| `FABLE_EXPERIMENTS.md` | Protocols, batches, results, failures, rejected approaches, compute. |
-| `FABLE_COMPARISON.md` | Matched comparisons against `codex-checkpoint-01`. |
-| `FABLE_COST.md` | Independent cost and buildability review; tables generated from `fable/design/bom.json`. |
-
-Update the first five at every substantial milestone, then commit and push the
-tested milestone. Commit messages end with the co-author line required by the
-session. Leave a clean, resumable tree whenever stopping.
-
-## Working procedure
-
-1. Reproduce before changing: tests, audits and sampled replays must match.
-2. State the hypothesis, the decisive experiment and the stopping rule in
-   `FABLE_EXPERIMENTS.md` before a batch.
-3. Implement under `fable/` with tests under `fable/tests/`. Reuse the
-   inherited scorer (`robot/home.py` `Task`, `robot/monitor.py` `Monitor`)
-   unchanged for matched comparisons; document any necessary adaptation.
-4. Run development batches, inspect failures individually, keep representative
-   continuous footage of successes and failures under `.local/fable/clips/`.
-5. Compare with the Codex checkpoint under equivalent conditions and record
-   the result in `FABLE_COMPARISON.md`.
-6. Commit, verify the push destination, push to `fable-development`.
+- One writing agent per track at a time, in its own worktree. Package 1 owns the
+  per-step code in `robot/`, 2 the scoring, 3 the controller and skills, 4 the
+  robot interface and arm code, 5 the hand, 6 the body models. Ask the owning track
+  for a change elsewhere.
+- Simulations go through `simq` once it exists. Until then, one smoke test at a
+  time across the whole session.
+- One agent merges, one track at a time, and reruns the tests and a 30-request
+  regression after each merge.
+- No gain is claimed until package 2's baseline exists and a different agent, given
+  only the commit and the claim, has reproduced it through `simq`.
+- Stop a line of work after two honest attempts without a gain.
+- One `STATUS.md` of at most a page. Results are data files. No new markdown file
+  per experiment.
+- Frozen evidence under `evidence/`, `scenes/`, `fable/evidence/` and
+  `cx/results/` is never edited or regenerated.
