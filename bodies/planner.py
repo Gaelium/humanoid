@@ -7,7 +7,7 @@ by subclasses that only propose the headings the arm can have at each base stop;
 acceptance rule stays the inherited one. Two-hand carries and the handover keep their own generator with a 0.10 rad
 heading allowance: what they cannot reach is refused.
 
-``plan`` returns the program or a refusal with a reason, never an exception for a request a body cannot do.
+``plan_case`` returns the program or a refusal with a reason, never an exception for a request a body cannot do.
 """
 import contextlib
 from dataclasses import replace

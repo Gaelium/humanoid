@@ -35,13 +35,13 @@ def order(blocks):
 
 
 def one(p):
-    """simq entry. p: body, hand, blocks, start, count."""
+    """simq entry. p: body, hand, blocks, start, count, and change: other values for guessed fields of the descriptor."""
     from robot import home_domain as domain
-    from . import planner
+    from . import model, planner
     rows = []
     cases = order(p["blocks"])[p["start"]:p["start"] + p["count"]]
     extra = bodies.settings(p["body"], p.get("hand", "broad"))
-    with bodies.using(p["body"], p.get("hand", "broad")):
+    with model.changed(p["body"], p.get("change", {})), bodies.using(p["body"], p.get("hand", "broad")):
         for case in cases:
             case = dict(case, mode="M", **extra)
             t0 = time.perf_counter()
@@ -50,7 +50,7 @@ def one(p):
             rows.append(dict(block=case["block"], index=case["index"], task=case["task"], cell=case["cell"],
                              planned=prog is not None, refusal=refusal, plan_s=round(time.perf_counter() - t0, 2),
                              motion_s=None if prog is None else prog.duration, detail=detail))
-    return clean(dict(kind="reach-screen/1", body=p["body"], hand=p.get("hand", "broad"), rows=rows,
+    return clean(dict(kind="reach-screen/1", body=p["body"], hand=p.get("hand", "broad"), change=p.get("change", {}), rows=rows,
                       planned=sum(r["planned"] for r in rows), asked=len(rows)))
 
 
@@ -63,9 +63,10 @@ def table(lines, hand_kg=None):
         if answer.get("kind") != "reach-screen/1":
             continue
         for r in answer["rows"]:
-            seen[answer["body"], answer["hand"], r["block"], r["index"]] = r
-    for (body, hand, _, _), r in seen.items():
-        b = out.setdefault(f"{body}/{hand}", dict(planned=0, asked=0, kinematic=0, familiar=[0, 0], new_room=[0, 0],
+            name = "/".join([answer["body"], answer["hand"], *(f"{k}={v}" for k, v in sorted(answer.get("change", {}).items()))])
+            seen[name, r["block"], r["index"]] = r
+    for (name, _, _), r in seen.items():
+        b = out.setdefault(name, dict(planned=0, asked=0, kinematic=0, familiar=[0, 0], new_room=[0, 0],
                                                   tasks={}, refusals=Counter(), hand_max_kg=[]))
         t = b["tasks"].setdefault(r["task"], dict(planned=0, kinematic=0, asked=0, refusals=Counter()))
         kinematic = r["planned"] or r["refusal"] == "payload_over_limit"

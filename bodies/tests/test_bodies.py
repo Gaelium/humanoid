@@ -94,6 +94,19 @@ class Models(unittest.TestCase):
             self.assertFalse(np.allclose(a.inertia, b.inertia, rtol=.02))
         self.assertAlmostEqual(new.body_mass.sum() - ref.body_mass.sum(), 2. * (new.body("afore").mass[0] - ref.body("afore").mass[0]))
 
+    def test_both_arms_are_alike(self):
+        for body in bodies.BODIES:
+            with self.subTest(body=body), bodies.using(body):
+                a, b = (compiled(body).arms[t] for t in "ab")
+                np.testing.assert_allclose(a.lower, b.lower)
+                np.testing.assert_allclose(a.upper, b.upper)
+                self.assertTrue((a.upper > a.lower).all())
+
+    def test_a_guess_can_be_changed_and_comes_back(self):
+        with model.changed("aharobot", {"shoulder_half_m": .21}), bodies.using("aharobot"):
+            self.assertEqual(compiled("aharobot").arms["a"].shoulder, .21)
+        self.assertEqual(model.number("aharobot", "shoulder_half_m"), .18)
+
     def test_masses(self):
         for body, want in (("aharobot", 51.), ("xlerobot", 12. - 2. * .113 + 2. * (.7587 - .310 + .030))):
             with self.subTest(body=body), bodies.using(body):

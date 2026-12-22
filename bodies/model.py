@@ -9,6 +9,7 @@ outboard155_flat   flat_forearm of fable/hardware.py, with the mass and inertia 
 aharobot           lifts, links, base and drives rebuilt from published numbers; no file of theirs was opened
 xlerobot           primitives sized from XLeRobot's MuJoCo file (Apache-2.0, data/XLEROBOT_LICENSE); fixed height
 """
+import contextlib
 from dataclasses import replace
 import json
 from math import pi
@@ -33,6 +34,19 @@ ALUMINIUM = 2700.
 
 def number(body, key):
     return SPEC[body]["fields"][key]["value"]
+
+
+@contextlib.contextmanager
+def changed(body, values):
+    """Other values for some fields of a descriptor, to see what hangs on a guess."""
+    fields = SPEC[body]["fields"]
+    old = {k: fields[k] for k in values}
+    try:
+        for k, value in values.items():
+            fields[k] = dict(old[k], value=value)
+        yield
+    finally:
+        fields.update(old)
 
 
 def text(*values):
@@ -104,8 +118,8 @@ def aha(b, doc):
                       track=f("track_m"), wheel_radius=f("wheel_radius_m"), upper_kg=f("upper_kg"), fore_kg=f("fore_kg"),
                       lift_kg=f("carriage_kg"), zmin=low, velocity=(*f("speed"), *b.d.velocity[3:]),
                       peak=(f("lift_N"), f("joint_Nm"), f("joint_Nm"), *b.d.peak[3:]),
-                      continuous=(65., f("continuous_Nm"), f("continuous_Nm"), *b.d.continuous[3:]),
-                      stiffness=(14000, 260, 190, *b.d.stiffness[3:]), kd=(400, 18, 8.5, *b.d.kd[3:]))
+                      continuous=(f("lift_continuous_N"), f("continuous_Nm"), f("continuous_Nm"), *b.d.continuous[3:]),
+                      stiffness=(*f("loop_kp"), *b.d.stiffness[3:]), kd=(*f("loop_kd"), *b.d.kd[3:]))
     px, py = f("profile_section_m")
     rail = f("rail_section_m")
     start = {}
@@ -116,13 +130,16 @@ def aha(b, doc):
         upper = carriage.find(f"body[@name='{tag}upper']")
         link = geom(doc, tag + "upper")
         link.attrib.pop("fromto")
-        put(link, type="box", pos=(.5 * L1, 0., 0.), size=(.5 * L1, .5 * px, .5 * py), mass=d.upper_kg - .22)
-        for n, x in enumerate((0., L1)):        # two servos side by side in each joint module (estimated envelope)
-            put(ET.SubElement(upper, "geom"), name=f"{tag}module{n}", type="cylinder", pos=(x, 0., 0.), size=(.035, .035),
-                mass=.11, rgba=".13 .16 .2 1")
+        put(link, type="box", pos=(.5 * L1, 0., 0.), size=(.5 * L1, .5 * px, .5 * py), mass=d.upper_kg - 2. * f("module_kg"))
+        put(upper.find("joint"), range=f("shoulder_range"))
+        put(upper.find("body/joint"), range=f("elbow_range"))
+        radius, thick = f("module_m")
+        for n, x in enumerate((0., L1)):        # two servos side by side in each joint module
+            put(ET.SubElement(upper, "geom"), name=f"{tag}module{n}", type="cylinder", pos=(x, 0., 0.), size=(radius, .5 * thick),
+                mass=f("module_kg"), rgba=".13 .16 .2 1")
         fore = put(upper.find("body"), pos=(L1, 0., 0.))
         put(fore.find("body"), pos=(L2, 0., 0.))
-        z = float(geom(doc, tag + "fore").get("fromto").split()[-1])
+        z = f("arm_stack_m")
         shaft = geom(doc, tag + "fore")
         shaft.attrib.pop("fromto")
         put(shaft, type="box", pos=(.5 * L2, 0., z), size=(.5 * L2, .5 * px, .5 * py), mass=d.fore_kg - .33)
@@ -148,7 +165,7 @@ def aha(b, doc):
     put(geom(doc, "cross_tie"), pos=(x0 - .105, 0., tall - .02), size=(.02, half + .022, .02))
     front = f("front_m")
     put(geom(doc, "box"), pos=(front - .5 * length, 0., .153), size=(.5 * length, .5 * width - .06, .07))
-    box(base, "deck", (front - length, -.5 * width + .06, .223), (x0 - .15, .5 * width - .06, .223 + f("deck_height_m")), 8.)
+    box(base, "deck", (front - length, -.5 * width + .06, .223), (x0 - .15, .5 * width - .06, .223 + f("deck_height_m")), f("deck_kg"))
     put(geom(doc, "caster"), pos=(f("caster_x_m"), 0., f("caster_radius_m")), size=f("caster_radius_m"))
     put(geom(doc, "box"), mass=float(geom(doc, "box").get("mass")) + d.mass - weigh(doc))
     return start
