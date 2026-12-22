@@ -74,6 +74,13 @@ class Loop(unittest.TestCase):
                 a.step(command(a, q0))                      # one bad reading may be a bad byte
                 self.assertIn(f"servo {servo}", str(self.stops(a, reason, lambda: a.step(command(a, q0)))))
 
+    def test_heat_is_seen_while_another_servo_is_silent(self):
+        a, bus, q0 = ready()
+        bus.mute = {3}
+        bus.inject_fault("thermal", [6])
+        a.step(command(a, q0))
+        self.stops(a, "overtemp", lambda: a.step(command(a, q0)))
+
     def test_one_bad_reading_does_not_stop(self):
         a, bus, q0 = ready()
         for _ in range(3):
@@ -155,6 +162,27 @@ class Loop(unittest.TestCase):
         self.assertEqual(play.run(a, c), "done", a.why)
         bus.advance()
         self.assertTrue(trial.judge("block", list(bus.rows), AT["goal"])[0])
+
+
+    def test_the_owner_s_try_holds_the_arm_until_a_key(self):
+        """The path of a real try, on the mock: guided start, stop key, hold at the end, log."""
+        master, slave = os.openpty()
+        said = []
+
+        def tell(s):
+            said.append(s)
+            if s.startswith("Finished"):
+                os.write(master, b" ")
+        a, bus, q0 = arm()
+        a.tell, a.hold = tell, run.hold
+        with tempfile.TemporaryDirectory() as tmp, open(slave, closefd=False) as tty, mock.patch("sys.stdin", tty):
+            why, c = run.real_try(a, TEST, trial.nominal_sheet(), AT, Path(tmp) / "run.jsonl", ask=lambda s: "")
+            rows = record.read_stream(Path(tmp) / "run.jsonl")
+        os.close(master), os.close(slave)
+        self.assertEqual((why, c.outcome, a.why[0], a.why[2]), ("done", "finished", "owner_key", True))
+        self.assertEqual(rows[-1]["kind"], "end")
+        self.assertFalse(bus.on)
+        self.assertEqual(len(said), 1)
 
 
 class Wire:

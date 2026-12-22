@@ -122,7 +122,9 @@ def header(arm, controller, **more):
 
 
 def judge(kind, truth, goal):
-    """The three questions, answered from the simulator's poses. -> (worked, numbers)"""
+    """The three questions, answered from the simulator's poses while the arm had torque: without it the arm drops,
+    and at the real arm the owner holds it by then. -> (worked, numbers)"""
+    truth = [r for r in truth if r["on"]] or truth
     a, z = truth[0], truth[-1]
     start, end = np.array(a["p"]), np.array(z["p"])
     lift = max(r["p"][2] for r in truth) - a["p"][2]
@@ -175,12 +177,12 @@ def cause_of(why, outcome, phase, worked):
         phase, "releasing") if why != "done" else "releasing"
 
 
-def run(test, config, condition, seed, sheet=None, arm=None, name="arm-first", index=0, stream=None, folder=None, wrap=None):
-    """One try on a mock arm -> run/1 record. folder: use the real bridge process and wall-clock time.
+def run(test, config, condition, seed, sheet=None, arm=None, name="arm-first", index=0, stream=None, folder=None, wrap=None, true_sheet=None):
+    """One try on a mock arm -> run/1 record. sheet: where the arm believes the page is; true_sheet: where it is. folder: use the real bridge process and wall-clock time.
     wrap(controller, robot, bridge) -> controller with after(robot, bridge), for fault injection."""
     sheet = nominal_sheet() if sheet is None else np.asarray(sheet)
     believed = place(test, sheet)
-    true, _ = scene(test, condition, seed, sheet, arm)
+    true, _ = scene(test, condition, seed, sheet if true_sheet is None else true_sheet, arm)
     kin, t0 = kinematics(config.jaw), time.time()
     rec = dict(format=record.RUN, source="mock", request=dict(set=name, index=index, task=test["object"], cell="sheet", familiar=True, test=test, seed=seed, arm=arm),
                controller="arm.player", options={}, body=f"am-arm200-{config.side}", hand=config.jaw, stepper="python",
@@ -202,8 +204,6 @@ def run(test, config, condition, seed, sheet=None, arm=None, name="arm-first", i
         if wrap:
             outer.after(a, b)
         if folder is None:
-            bus.clock.sleep(.5)
-            bus.advance()                                       # let the object come to rest
             truth = list(bus.rows)
         else:
             truth = rows(b.truth)
@@ -212,7 +212,7 @@ def run(test, config, condition, seed, sheet=None, arm=None, name="arm-first", i
         if b:
             b.stop()
     phase = c.segs[min(c.k, len(c.segs) - 1)].phase
-    worked, numbers = judge(test["object"], truth, believed["goal"])
+    worked, numbers = judge(test["object"], truth, place(test, sheet if true_sheet is None else true_sheet)["goal"])
     worked = worked and why == "done" and c.outcome == "finished"
     events = [] if why == "done" else [why]
     if why == "done" and c.outcome != "finished":

@@ -151,6 +151,32 @@ def job(p):
         return dict(runs=runs, score=score(a.prediction, tmp, pred), hidden=runs[0]["condition"])
 
 
+def milestone(p):
+    """simq entry: the owner's step 4 played out on a hidden mock arm. p: object, jaw, seed, condition, arms.
+    Calibrate it, correct its zeros, predict from the fit, then let it do the 20 tries and compare."""
+    import tempfile
+    from . import calibrate, fit, simbus
+    from .bf.grid import recommended_placement
+    place = np.random.default_rng([p["seed"], 9]).uniform(-1., 1., 3) * [.01, .01, .05]
+    with tempfile.TemporaryDirectory(prefix="arm-") as tmp:
+        why, zero = calibrate.hidden_arm(tmp, p["condition"], p["seed"], jaw=p["jaw"], place_error=place)
+        f = fit.fit(tmp)
+    if why != ("done", "finished"):
+        return dict(p, stopped=why)
+    jobs = [j for j in predict.jobs(f, None, arms=p["arms"], jaws=(p["jaw"],)) if j["object"] == p["object"]]
+    told = predict.job(jobs[0])
+    if not told["tests"]:
+        return dict(p, ranges=jobs[0]["ranges"], refused=told["places_refused"])
+    left = [z - f["measured"]["touch"]["zero"].get(n, dict(value=0.))["value"] * (f"zero_mrad.{n}" not in f["unknown"]) for n, z in zip(trial.robot.K.JOINTS, zero)]
+    true, sheet = calibrate.frames.planar(*place, 0.) @ recommended_placement("left")["T_base_S"], np.array(f["sheet"])
+    runs = [trial.run(t, setup.mock_config("left", p["jaw"]), dict(p["condition"], name="hidden", zero=left), 1000 * p["seed"] + i, sheet, name="arm-milestone",
+                      index=i, true_sheet=true) for i, t in enumerate(told["tests"])]
+    k, per = sum(r["delivered"] for r in runs), [a["worked"] for a in told["arms"]]
+    rate = float(np.mean(per)) / len(runs)
+    return dict(p, runs=runs, ranges=jobs[0]["ranges"], assumed=jobs[0]["assumed"], zero_left_mrad=(1e3 * np.array(left)).round(2).tolist(), expected_rate=round(rate, 3),
+                per_arm=per, worked=k, tries=len(runs), within_15_points=abs(k / len(runs) - rate) <= predict.MARGIN)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("do", choices=("bridge", "try", "score"))

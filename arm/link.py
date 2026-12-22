@@ -12,6 +12,9 @@ import time
 from .bf.capture import MAX_FRAME_BYTES, BridgeClient, BridgeError, SafetyStop, _WsTransport
 
 
+SLOW_S = 5.             # opening the port, finding seven servos and reading their gains
+
+
 class LinkError(Exception):
     """``reason`` is one of rig.api.STOPS. ``refused``: the bridge answered that the bus call failed, so a
     torque-off that raises this did not reach the servos. Otherwise nobody knows."""
@@ -43,7 +46,7 @@ class Link(BridgeClient):
     def request(self, op, timeout=None, **payload):
         self._req += 1
         rid = self._req
-        limit = timeout or self.timeout
+        limit = timeout or (SLOW_S if op in ("auth", "connect") else self.timeout)
         end = self.clock() + limit
         tripped = None
         try:

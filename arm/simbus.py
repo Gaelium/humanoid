@@ -40,11 +40,12 @@ KEYS = ("pos_mm", "low_mm", "zero_mrad", "play_mrad", "mu_scale")
 
 def errors(condition, seed, arm=None):
     """One draw of the injected errors, the way score/error_injection.py draws them: the direction of the scene
-    offset by ``seed`` (one per try), the zero errors by ``arm`` (one per arm; an arm keeps them for all its tries)."""
+    offset by ``seed`` (one per try), the zero errors by ``arm`` (one per arm; an arm keeps them for all its tries).
+    A condition may name its six zeros itself, in radians, as "zero"."""
     a = np.random.default_rng([seed, 4]).uniform(0., 2 * pi)
     unit = np.random.default_rng([seed if arm is None else arm, 6]).uniform(-1., 1., 6)
     return dict(dx=condition.get("pos_mm", 0.) * 1e-3 * cos(a), dy=condition.get("pos_mm", 0.) * 1e-3 * sin(a),
-                raise_m=condition.get("low_mm", 0.) * 1e-3, zero=[*(condition.get("zero_mrad", 0.) * 1e-3 * unit), 0.],
+                raise_m=condition.get("low_mm", 0.) * 1e-3, zero=[*map(float, condition.get("zero", condition.get("zero_mrad", 0.) * 1e-3 * unit)), 0.],
                 play=condition.get("play_mrad", 0.) * 1e-3, mu=condition.get("mu_scale", 1.))
 
 
@@ -151,7 +152,6 @@ class SimBus(MockBus):
         self.heat = np.full(7, 30.)
         self.t0, self.n, self.next_truth = None, 0, 0.
         self.rows = deque()
-        self.geom = {m.geom(g).name: g for g in range(m.ngeom)}
         body = m.geom_bodyid
         obj, moving = m.body("object").id, m.body("Moving_Jaw").id
         self.kind = np.array(["o" if body[g] == obj else "t" if m.geom(g).name[:4] in ("tabl", "rack") else

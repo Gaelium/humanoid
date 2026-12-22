@@ -36,7 +36,6 @@ class Limits:
     slack: float = .03          # rad beyond the planning limits that a reading may show
     late_s: float = .35         # our own dead-man: a controller that thinks longer than this has lost the arm
     lost: int = 4               # consecutive readings with a servo missing
-    timeout_s: float = .25      # one request; seven servo reads take up to about 0.11 s on USB
     max_speed: float = 1.       # rad/s of the goals; bridge notes and bimanual-fold cap the mirror at 2.0
     trim: float = .02           # rad the goals may lead the command to make up for sag; bounds the push into a table
     behind: tuple = (.35, .06)  # rad a joint may trail a moving goal, and one that has rested for 0.6 s
@@ -76,7 +75,6 @@ class ArmRobot(api.Robot):
         self.jaw_kp, self.jaw_full = gain, full     # joint effort per joint unit, and at full scale
         self.state, self.why, self.stopped_at, self.told_at = "disconnected", None, None, None
         self.key_at = None
-        self.events = []                            # (time, name, detail) for the record
         self.sent = self.raw = None                 # ticks of the last write and read, in servo order
         self.writes = 0
         self.strikes = {}
@@ -267,6 +265,12 @@ class ArmRobot(api.Robot):
         a = self.clock()
         got = {s["id"]: s for s in self.link.read_state(self.ids)}
         b = self.clock()
+        # Heat and load of whoever answered, also when another servo is silent.
+        temp = np.array([float(got.get(i, {}).get("temperature") or 0.) for i in self.ids])
+        load = np.array([m["sign"] * (got.get(i, {}).get("load") or 0.) for i, m in zip(self.ids, self.mapping)])
+        hot, hard = int(np.argmax(temp)), int(np.argmax(np.abs(load)))
+        self._strike("temperature", temp[hot] >= self.limits.max_temp_c, "overtemp", f"servo {self.ids[hot]} at {temp[hot]:.0f} C")
+        self._strike("load", abs(load[hard]) >= self.limits.max_load, "overload", f"servo {self.ids[hard]} at load {load[hard]:+.2f}")
         whole = all(i in got and got[i].get("load") is not None and got[i].get("temperature") is not None for i in self.ids)
         self.missing = 0 if whole else self.missing + 1
         if not whole and (first or self.missing >= self.limits.lost):
@@ -278,15 +282,10 @@ class ArmRobot(api.Robot):
         rows = [got[i] for i in self.ids]
         self.raw = [r["ticks"] for r in rows]
         q = np.array([float(ticks_to_rad(r["ticks"], m)) for r, m in zip(rows, self.mapping)])
-        load = np.array([m["sign"] * r["load"] for r, m in zip(rows, self.mapping)])
-        temp = np.array([float(r["temperature"]) for r in rows])
         volts = min(r["voltage"] for r in rows) if all(r.get("voltage") is not None for r in rows) else None
         out = api.Reading(t=b - self.t0, age=.5 * (b - a), fresh=True, q={TAG: q[:6]}, load={TAG: load[:6]},
                           jaw={TAG: self.jaw_map.to_open(q[6])}, jaw_load={TAG: float(load[6])}, wrist_N={TAG: None},
                           temp_c={TAG: temp}, volts=volts)
-        hot, hard = int(np.argmax(temp)), int(np.argmax(np.abs(load)))
-        self._strike("temperature", temp[hot] >= self.limits.max_temp_c, "overtemp", f"servo {self.ids[hot]} at {temp[hot]:.0f} C")
-        self._strike("load", abs(load[hard]) >= self.limits.max_load, "overload", f"servo {self.ids[hard]} at load {load[hard]:+.2f}")
         problem = api.limit_problem(self.spec, out.q, self.limits.slack)
         self._strike("limits", problem is not None, "joint_limit", f"reading: {problem}")
         return out
