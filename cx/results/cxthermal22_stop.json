@@ -1,0 +1,70 @@
+{
+  "batch": "cxthermal22",
+  "concurrent_work": false,
+  "gpu_qualified": false,
+  "idle": {
+    "begin_utc": "2026-12-17T19:37:02.678+00:00",
+    "changes": [],
+    "end_utc": "2026-12-17T19:47:02.793+00:00",
+    "max_gap_s": 0.20180010795593262,
+    "observer_cpu_pct": 0.396,
+    "peak_C": 79,
+    "samples": 2984,
+    "screened": true,
+    "sha256": "daa51685ef30f552174c301a5235aba9c6a2ccb6cf28e20ccf1cd639eeea83e3"
+  },
+  "native": {
+    "end_utc": "2026-12-17T20:28:29.338+00:00",
+    "full": {
+      "other": 0.5970340471622206,
+      "p95_C": 58.0,
+      "peak_C": 87.0,
+      "run_s": 270.48047494888306,
+      "samples": 43212,
+      "worker_C": 61.0
+    },
+    "guard_seconds": 2218.4471476078033,
+    "last_transition_peak_C": 82.0,
+    "last_worker_C": 48.0,
+    "paused_at_stop": true,
+    "qualified": false,
+    "reason": "End isolation test for thermal review",
+    "samples_sha256": "ae4766ad2f7df2a8d911ffe197822001de91aab91e3d28980f93de64a3bb8eb5",
+    "stop_sha256": "66569dede3348c9cb46344a211b26b8031722ac8bc52be1b233c1a8e0e75da43",
+    "transition_rest_s": 1947.916
+  },
+  "physical_deltas_to_recheck_start": {
+    "12": 2,
+    "28": 1,
+    "8": 9
+  },
+  "pilot": {
+    "completed": "J-5902727713605902-same",
+    "elapsed_s": 195.5,
+    "peak_C": 63.0,
+    "receipt_sha256": "70c12f8e37d895767f98ab78c8307e10e7323ad405a25547b89d4e8598bedd5a",
+    "worker_C": 58.0
+  },
+  "recheck": {
+    "begin_utc": "2026-12-17T20:28:56.855+00:00",
+    "changes": [],
+    "end_utc": "2026-12-17T20:38:56.918+00:00",
+    "max_gap_s": 0.20170021057128906,
+    "observer_cpu_pct": 0.397,
+    "peak_C": 66,
+    "samples": 2984,
+    "screened": true,
+    "sha256": "de3e07aa5e177b68f334a543cd30bfcef460b3e09fc44ba4fd849fd0058db09f"
+  },
+  "rooms": {
+    "after": 172,
+    "before": 161,
+    "completed": 11,
+    "interrupted": "D-7335852022955743-item",
+    "launch": "c0c2de9a3e4f444899817cb2e6f6c95d",
+    "planned": 14,
+    "results_sha256": "e8f9b37ec542d464734058099b8f025288645260ae27621c3a620fe1c00eacf1",
+    "start_sha256": "a2a361d751b499eabe458da4a98d7ce6ad963de48fbb3bf9c007a22d7a7ce9f2",
+    "started_utc": "2026-12-17T20:27:25.994181+00:00"
+  }
+}

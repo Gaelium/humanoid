@@ -1,6 +1,7 @@
 """Build public tables from sanitized summaries. No private inputs or moving refs."""
 import argparse
 import csv
+from hashlib import sha256
 from io import StringIO
 from itertools import product
 import json
@@ -171,13 +172,16 @@ def placement():
 
 def room_motion():
     """Count a scene exactly once per method. Public furniture and articles are development data."""
-    for split,n in (("diagnostic",4),):
+    for split,n in (("diagnostic",4),("full",60)):
         name = "cxrooms02_"+split
-        payload = json.loads((ROOT/"cx/results"/(name+".json")).read_bytes())
+        path = ROOT/"cx/results"/(name+".json")
+        if split=="full" and not path.exists():
+            continue
+        payload = json.loads(path.read_bytes())
         observations = payload["observations"]
         if (payload["panel"]!=split or payload["matched"]!=n or payload["completed"]!=n*5
                 or len(observations)!=n*5 or payload["human_interventions"]
-                or set(payload["methods"])!=set("ABCDJ")):
+                or set(payload["methods"])!=set("ABCDJ") or payload["workers"]!=[1]):
             raise ValueError("Incomplete public motion replay")
         methods = {tag:{} for tag in "ABCDJ"}
         for r in observations:
@@ -192,7 +196,11 @@ def room_motion():
             raise ValueError("Missing or mismatched public requests")
         for contrast in ("AB","AC","BD","CD","CJ","AJ"):
             left,right = contrast
-            for group,scores in payload["contrasts"][left+"->"+right].items():
+            table = payload["contrasts"][left+"->"+right]
+            expected = {"all"} if split=="diagnostic" else {"all","same","item","room","both"}
+            if set(table)!=expected:
+                raise ValueError("Missing room contrast")
+            for group,scores in table.items():
                 selected = [k for k in keys if group=="all" or k[1]==group]
                 for metric,key in (("credit","paired"),("no_touch","no_touch")):
                     stats = paired(*[[methods[tag][k][metric] for k in selected] for tag in contrast])
@@ -222,6 +230,52 @@ def joined_mug():
                      d["strict"],source,"discordant proportions")
 
 
+def joined_panel(study):
+    """Complete matched panels only. A subset is never added to the parent denominator."""
+    batch = study["batch"]
+    view = batch=="cxjoin01"
+    expected = 36 if view else 55
+    if (batch not in ("cxjoin01","cxjoin02") or not study["complete"] or study["human_interventions"]
+            or not study["completed"]==study["expected"]==len(study["rows"])==expected):
+        raise ValueError("Incomplete integrated comparison")
+    name = batch+"_integrated"
+    groups = ({"layouts":range(8),"components":range(4)} if view else
+              {"nominal":range(9),"side":range(9,13),"components":(0,1,9,10)})
+    want = {(i,c) for i in range(8 if view else 13) for c in
+            (("ksiumf" if view else "ksivrmf") if i in groups["components"] else "ksi")}
+    data = {(r["index"],r["code"]):r for r in study["rows"]}
+    if set(data)!=want or set(study["contrasts"])!=set(groups):
+        raise ValueError("Missing or duplicate integrated result")
+    controls = {"k":"checkpoint", "s":"frozen Fable", "m":"integrated flatmixed",
+                "f":"integrated forward", "i":"Codex U + V" if view else "Codex pre-motion + V",
+                "u":"Codex U", "v":"Fable watch + V", "r":"Fable watch + pre-motion"}
+    for group,indices in groups.items():
+        entries = study["contrasts"][group]
+        pairs = ({"su","ui","im","mf"} if view else {"sv","ri","sr","vi","im","mf"})
+        if set(entries)!=(pairs if group=="components" else {"ki","si","ks"}):
+            raise ValueError("Incomplete integrated contrasts")
+        for pair,info in sorted(entries.items()):
+            if not info["complete"] or info["indices"]!=list(indices):
+                raise ValueError("Wrong integrated cases")
+            left,right = pair
+            for j in indices:
+                a,b = (data[j,c] for c in pair)
+                if (a["case"]!=b["case"] or (info["matches"][str(j)]["same_body"] and
+                        any(a[k]!=b[k] for k in ("machine_sha256","image_sha256")))):
+                    raise ValueError("Unmatched integrated observation")
+            for metric,column in (("strict","strict"), ("touched","contact"),
+                                  ("credit" if view else "original_gate","credit" if view else "raw")):
+                stats = paired(*[[data[i,c]["outcome"][column] for i in indices] for c in pair])
+                if column in ("strict","contact") and info[column]!=stats:
+                    raise ValueError("Integrated paired scores disagree")
+                interval = "discordant proportions"
+                if metric=="strict" and view:
+                    stats["delta95"] = info["layout95"]
+                    interval = "paired layout enumeration"
+                yield record("G8 integrated" if view else "G9 integrated","S" if view else "A",
+                             "full "+group,metric,controls[left],controls[right],stats,name,interval)
+
+
 def rows():
     yield from archive_rows()
     yield from camera_pilot()
@@ -232,6 +286,16 @@ def rows():
     yield from placement()
     yield from room_motion()
     yield from joined_mug()
+    # These panels are complete. A missing file must not quietly remove a comparison.
+    for batch in ("cxjoin01","cxjoin02"):
+        path = ROOT/"cx/results"
+        study = json.loads((path/(batch+"_integrated.json")).read_bytes())
+        check = json.loads((path/(batch+"_outcomes.json")).read_bytes())
+        canonical = json.dumps(study,sort_keys=True,allow_nan=False,separators=(",",":")).encode()
+        if (study["batch"]!=batch or check["batch"]!=batch or check["completed"]!=study["completed"]
+                or check["source_sha256"]!=sha256(canonical).hexdigest()):
+            raise ValueError("Integrated panel and independent outcomes disagree")
+        yield from joined_panel(study)
 
 
 def generate():

@@ -1,0 +1,333 @@
+{
+  "utc": "2026-12-19T08:48:03.983754+00:00",
+  "run": "ed8c9455cfa343228e2fc6282997a1ac",
+  "revision": "575e323708b87d3384b6cccae1b5658df5de63da",
+  "execution_revision": "575e323708b87d3384b6cccae1b5658df5de63da",
+  "resume": true,
+  "through": "grip",
+  "max_blocks": null,
+  "root_sha256": "2de9cb2433be6ea8633db6c34fd29947c5be67ee6d8ba8879be7bc2a244d3d25",
+  "source": {
+    "batch": "cxcloth19",
+    "base": {
+      "batch": "cxcloth15",
+      "checkpoint": "0db3004dc9689f8f8f0aa4af2199df5ce8d044ee",
+      "runtime": {
+        "python": "3.12.16",
+        "platform": "x86_64",
+        "mujoco-core": "4.1.0",
+        "mujoco-warp": "4.1.0",
+        "warp-lang": "1.20.1+cu12",
+        "newton": "1.9.0",
+        "nvidia-ml-py": "13.620.70",
+        "numpy": "2.2.6",
+        "scipy": "1.15.3",
+        "mujoco": "4.1.0",
+        "lock": "07bb62f6399509f47c5cc4017c0b88ba29fd0ca89c6fbbd1b8933c1f3abf64fa"
+      },
+      "historical_sha256": "96207a10ad6d45f581a0640b1c70bae59fc0df70071f130c66f3bed928871d37",
+      "robot_sha256": "b2dfa0e28ac93dd5d245f79f3c0242d8d1fe722423b9c94e360eb92fcad83f54",
+      "source_sha256": {
+        "access.py": "3b7a8b4c1c26bc018695a7ea81e882a64b924249971f42c21b62b11b5d9ed2b9",
+        "cuff.py": "e90ffd258ff4434cce9524771a01b2081ac6feb1d2ee7c934c478d9f5caa8b57",
+        "transport.py": "1a62dc6697b7eb7078eace3562370c057c6f9cbbdd490f7591046ff16927fa64",
+        "reaction.py": "85450895dcc62b72a00fcabc78a721ff9748ce192517ef7a6338393f072758bd",
+        "moving.py": "f43bd9f1bf2252229a44d439d985a79973bd2c21f820c50d9bf266208ea2aeaa",
+        "material_sites.py": "9c902198557bd8525d4fa8bb17333b028d7ac5a128238b420c570762dc6130db",
+        "coupled_setup.py": "46566ec1e9ade498359adde20ca4fe8bd658872331e39c6793cdc5fb756f019b",
+        "coupled_log.py": "860537b8315125779c070378257564a0ee75124ed0118049abd41a0d7dc10cf8",
+        "coupled_study.py": "8cefb79401d14902cf7b56cbbba8c940a7d453461b34da2f91bb46b57caa8b4b",
+        "kernel_control.py": "49942c873db7cc6d68dc4735c6be3d261ff406a0a66f54b3b55946a59dc585e6",
+        "protocol09.md": "9875f9c9744d510cfbfa7ddf0147f05db6d16fad47b1dcf4163e860bedefd151"
+      },
+      "additions": {
+        "transfer.py": "30a070b54bb6cf6a8419ed2bdfa9af1905212441b5998736dfe005f3e7fdb5c6",
+        "protocol15.md": "8ac01a502ceac2187e475bff313b09d6b0523944c4870257de9c426989193647",
+        "coupled_frames.py": "7ebb64ed76850c961bddd37fed8f6250aa4c3c1a7fdec0901450c14df6cff02c",
+        "carry.py": "d80ff40687b72888a04f16e1de3a9540ed5798ad3db929290eca633f8b5aeb51",
+        "coupled_audit.py": "a9c0602d3b8dd94d7132f23ccd81de93c67998b7f9bc77dd452485cbf73504a9"
+      }
+    },
+    "additions": {
+      "cuff_face.py": "ee06f69b88536af3ed309889c46ad3bbc657e3aa050cea1282edd7aafc92dfe8",
+      "CUFF_FACE.md": "1fec1fffffffa39f5fe24dac3d77bf99314a8f9b86b0630997806aeae825c168",
+      "cuff_lift.py": "44f4f5b76b7218d49e2765829538771d78567fe05288897989527a871ae6d4c5",
+      "CUFF_LIFT.md": "fc53429f62dbf37b6f938bdff9decb8526ec303089d40f9247fa43548195ab70"
+    },
+    "controls": "5694755daad6c4730b045759ee454fe34d1f58c391a569fc4356b02f831c6f42",
+    "panel": "fc7f857b64a159ff7297e80616e30cd4197fe45ba0a58b9a7a34e6468e408d20"
+  },
+  "cell": {
+    "cell": "wrapshort",
+    "pattern": {
+      "length_mm": 168,
+      "width_mm": 70,
+      "mass_g": 18,
+      "x_mm": -10,
+      "y_mm": -21,
+      "yaw": 0.04
+    },
+    "inputs": {
+      "end": 2,
+      "rule": "stagger12",
+      "aim_mm": 5.5,
+      "deeper_mm": 0.25
+    },
+    "reference": "pilelift-0000-acd8cae3",
+    "nominal_controller": "both2",
+    "original_revision": "571035aa28a031a524d1b057d56d8bd48e84223e",
+    "shard_sha256": "2e904ddcae617521291fd72d7ab74a391506701c7538eb0fdb2d8de99f0c23de",
+    "archived_geometry_matches": false,
+    "room_sha256": "46f3067937102f31b70564c5c192f5e9715d9a66edd18da35d90ea8a5cab5185",
+    "assets_sha256": "ea7137f0e9c9231f60d33c1fb69d7c42d3f897cdaeb974e87f44337c36f28662",
+    "mesh_sha256": "4157640892fab073ff56badfb25cdfbd4a355d70bf8614aec5d68f89560807bf",
+    "top_sha256": "764012537c0ae5364e814fb61a679b71e5af9ac7a19f047d209e0cf1ce1254e5",
+    "initial_sha256": "cec4bb9f9649ac8ef4c16828f408c7f3d43b7b47a41239538618fd6f02f37fed",
+    "layers": [
+      {
+        "kind": "towel",
+        "size": [
+          0.274,
+          0.342
+        ],
+        "mass": 0.0387,
+        "height": 0.0,
+        "thickness": 0.003,
+        "center": [
+          0.54,
+          0.0
+        ],
+        "yaw": 0.0,
+        "mu": 0.63
+      },
+      {
+        "kind": "cloth",
+        "size": [
+          0.21372000000000002,
+          0.24282
+        ],
+        "mass": 0.0215,
+        "height": 0.0033,
+        "thickness": 0.002,
+        "center": [
+          0.556,
+          0.031
+        ],
+        "yaw": -0.23,
+        "mu": 0.41
+      },
+      {
+        "kind": "sock",
+        "size": [
+          0.168,
+          0.07
+        ],
+        "mass": 0.018000000000000002,
+        "height": 0.0056,
+        "thickness": 0.004,
+        "center": [
+          0.53,
+          -0.021
+        ],
+        "yaw": 0.04,
+        "mu": 0.54
+      }
+    ],
+    "vertices": 10317,
+    "strata": [
+      [
+        6090,
+        0.0015,
+        0.41298501728774495
+      ],
+      [
+        3410,
+        0.001,
+        0.4142941869184071
+      ],
+      [
+        817,
+        0.002,
+        2.012141601690121
+      ]
+    ],
+    "initial_mesh_sha256": "40291cdbc3d29455861ae1aa41678215742477a005427a49d6d40c57f70c8520",
+    "xyzt_sha256": "669e68c35d22d6da6d5dd30fd06971b98bfc17fdf858dd4e11c85053d6f8d7a9",
+    "program": {
+      "reach_mm": 172.46738822165773,
+      "axis_margin": [
+        0.08899999999999997,
+        1.2896127189922082,
+        0.27543069454430213,
+        1.0062102949706717,
+        0.23447306120046374,
+        0.8181616327972163
+      ],
+      "worst_axis": 0,
+      "worst_s": 0.0,
+      "ratios": [
+        0.735664822140652,
+        0.46284707282088594,
+        0.37356716388605965,
+        0.176088306280452,
+        0.0,
+        0.3680374790200215
+      ],
+      "speed_ratio": 0.735664822140652,
+      "time_s": 17.93,
+      "feasible": true
+    },
+    "reference_faults": [],
+    "sites": 45611,
+    "top_sites": 8157,
+    "width_mm": 56.0,
+    "sites_sha256": "839fa87a1545d8e07d7f52c130fe5346bd013405c99e0ffe6f4f4d002714fa98",
+    "terms": 4423647,
+    "control": "short1",
+    "textile_hand": {
+      "face_mu": 0.975,
+      "stiffness": 40000000.0
+    }
+  },
+  "journal": {
+    "file_sha256": "6036ee5f76ed3a5f495e113483bc88cb255d986be5769a246b8b0fa0c123791f",
+    "contents_sha256": "2a06c2e32e0f43d1c31d723ca00fc857373f03cc937f7e5331973e9f42a9b5c8",
+    "key_sha256": "6c9b38231240f6098984e114e12c0ab1fa5a345bfed8287f587dfb7e89caef97"
+  },
+  "frame_rate": 25,
+  "block_ticks": 200,
+  "clock": 580920,
+  "performance": {
+    "setup_s": 6.22961190098431,
+    "samples": 6019,
+    "peak_process_mib": 166.0,
+    "min_free_mib": 7277.5625,
+    "peak_used_mib": 910.4375,
+    "peak_temperature_c": 45,
+    "mean_gpu_pct": 17.27379963449078,
+    "peak_gpu_pct": 44,
+    "mean_memory_pct": 2.456886526000997,
+    "peak_power_w": 14.695,
+    "mean_clock_mhz": 1584.2970593121781,
+    "thermal_samples": 1558,
+    "device": "NVIDIA GeForce RTX 4070 Laptop GPU",
+    "sm": 89,
+    "driver": "560.35.05",
+    "vram_mib": 8188.0,
+    "initial_free_mib": 7285.5625,
+    "initial_temperature_c": 41,
+    "hardware_thermal_samples": 0,
+    "software_thermal_samples": 1558,
+    "power_cap_samples": 1558,
+    "paced_groups": 1436,
+    "guard_wait_s": 635.9713664362207,
+    "wall_s": 2712.904878377012,
+    "cuda_interval_ms": 2712912.0,
+    "cooldown_checks": 0,
+    "new_steps": 580920,
+    "replayed_exchanges": 0
+  },
+  "interference_tick": null,
+  "monitor_events": {},
+  "terminal_rigid_sha256": "3d99d9e018b3a7e1e4649c47320cb2e7a1d2921ac56c7a31d31a5c25c9e8f441",
+  "phase": "grip",
+  "outcome": "diagnostic",
+  "probe": {
+    "samples": 450,
+    "lower_peak_N": 0.0,
+    "front_peak_up_mm": 7.458568463638765,
+    "edge": {
+      "inward_mm": 0.0003310993795830729,
+      "outward_mm": 6.791161581618066,
+      "inward_20ms": false,
+      "outward_20ms": true
+    },
+    "body": {
+      "inward_mm": 1.1307133493090245e-05,
+      "outward_mm": 11.4191566769535,
+      "inward_20ms": false,
+      "outward_20ms": true
+    },
+    "inboard": {
+      "coverage": 0.3163819098337142,
+      "observations": 252,
+      "paired_ms": 1255,
+      "loaded_path_mm": 2.8826988521357935,
+      "closing_path_mm": 2.319781402226906,
+      "resolved": false
+    },
+    "outboard": {
+      "coverage": 0.9999971314018306,
+      "observations": 222,
+      "paired_ms": 1105,
+      "loaded_path_mm": 4.510788362645358,
+      "closing_path_mm": 2.5149205159686625,
+      "resolved": true
+    }
+  },
+  "grip": {
+    "preimpact": {
+      "ticks": 4978,
+      "dropouts": [
+        0,
+        1924
+      ],
+      "ticks_above_mN": [
+        4978,
+        3037
+      ],
+      "peak_N": [
+        2.5709171963195936,
+        2.4756600820614647
+      ],
+      "normal_mNs": [
+        1090.4596059004111,
+        767.755670280478
+      ]
+    },
+    "closure_ticks": 6400,
+    "peak_N": [
+      2.5709171963195936,
+      2.4756600820614647
+    ],
+    "ticks_above_mN": [
+      6400,
+      4459
+    ],
+    "normal_mNs": [
+      1999.951997922069,
+      1643.6448280503957
+    ],
+    "lower_peak_N": 0.0,
+    "bilateral_50mN": 4396,
+    "acquisition_50mN": 480,
+    "bite": 1.0,
+    "carry_eligible": true
+  },
+  "lower_lift_mm": 0.15432679597315868,
+  "lower_drag_mm": 0.0108950389590863,
+  "progress": {
+    "begin": 37519,
+    "end": 47201,
+    "restored": 0,
+    "fresh": 9682,
+    "blocks": 49,
+    "chain_sha256": "6d883b6236770e71398756ac67752f9733816a5bee2c4e88563eaa3954f0d4f9",
+    "reactions_sha256": "6e48b7fef7900055e4c3447df456a9438d75468dd8048d830397705c5e48162c",
+    "observed": 485,
+    "margin_mm": 14.222001409796835,
+    "margin_tick": 39960
+  },
+  "archive": {
+    "ticks": 9682,
+    "exact": false,
+    "first_changed": 39864,
+    "max_wrench_delta": 2.2917715124979927,
+    "max_normal_delta_N": 2.5709171963195936
+  },
+  "archive_control_ok": true,
+  "finished": "2026-12-19T09:33:24.023594+00:00",
+  "invocation_s": 2740.295408103004,
+  "cpu_s": 49.396508546,
+  "peak_kib": 502172
+}

@@ -549,3 +549,71 @@ reproduces nor revises the published 75-case denominator. The
 [first observer failure](cx/results/cxjoin01_start.json) was
 in the Codex reader of Fable's error dictionary. Both resulting
 compressed tapes have identical SHA-256. Only one counts.
+
+## 17 December 2026 · Review after the second interruption
+
+The last guard transition reached 82 °C. The denser independent
+sample stream caught 87 °C at the stop. Both clocks matter. The
+single worker was resting at that point. The changed physical-core
+counters bracket a longer interval and cannot establish a cause.
+Reject sustained qualification and retain the intact results.
+Check [the receipt](cx/results/cxthermal22_stop.json) before any
+continuation. The new integrated execution and device paths still
+need live validation. Neither is evidence of a task or speed gain.
+
+## 18 December 2026 · GPU agreement and transfer risk
+
+Independent CPU versions disagree on the number of contact points
+under the plate at release. The [angular velocity difference](cx/PLATE_CONTACT.md)
+of 0.231 rad/s is greater than twice the per-solver tolerance.
+No single answer can meet both limits there. Flagging transitions
+caught the observed disagreements. Keep both native controls and
+retain every rejected state. Five bitwise-stable predictions on
+each of 411 states establish repeatability on this panel only.
+
+The [integrated mug path](cx/MUG_ROUTES.md) used the actual first
+camera estimate for planning. Box-distance comparisons used the
+recorded motion separately. They test geometry, with no new G8 or
+G9 action. Movement between samples, force closure and non-box
+obstacles still require independent checks. The original room
+panel has 176 terminal outcomes. Its interrupted clock cannot
+admit a new component trial.
+
+## 18 December 2026 · Which accelerations transfer to the robot?
+
+The registered 695-world [graph loop](cx/MUG_PREDICTION.md)
+agreed bitwise with the individually launched GPU graphs. Median
+batch time fell from 1.334 s to 0.431 s. All twelve angular velocity
+failures against either CPU reference also occurred between native
+versions. Pairing different gripper commands exposed an additional
+decision conflict at frame 93 even when each estimate was within its
+individual bound. Keep the independent controls and the decision
+test together.
+
+The [original cuff comparison](cxcloth/results15.md) retained every
+full return, including loss of contact. A separate [material
+check](cxcloth/results/cxcloth15_slip.json) identified local deformation
+as the largest contribution to the revised Short failure. Applying
+rigid alignment, changing the tracked patch or accepting grip pressure
+alone would answer a different question. Keep the original limits
+and report each subsequent motion on its own.
+
+## 22 December UTC · Verify the integrated comparison
+
+Use the [G8](cx/results/cxjoin01_integrated.json) and
+[G9](cx/results/cxjoin02_integrated.json) summaries with their
+independent [placement](cx/results/cxjoin01_outcomes.json) and
+[recovery](cx/results/cxjoin02_outcomes.json) decisions. The comparison
+reader had looked for the wrong filename and silently left both out.
+It now requires these four files and checks the canonical source digest
+reported by each second reader. The 21 G8 and 36 G9 rows retain
+their own denominators. Do not pool the four component cases, prior
+table pilot or two G9 strata as independent additional trials.
+
+The local check matched results and observation digests for all 36 G8
+and 55 G9 actions and all 16 additional [crossed wrist actions](cx/results/cxjoin03_interactions.json).
+The crossed readback includes matched parent rows for context. Its
+x and y codes refer to hardware on the frozen software. Preserve
+failures, refusals, visibility and timing overruns. The independent
+review in these files is computational. Cross-review by a second
+development line and physical comparisons are outstanding.

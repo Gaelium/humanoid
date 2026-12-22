@@ -1,0 +1,610 @@
+{
+  "batch": "cxplace03",
+  "source": "93f26b4f025f917331370fd815da59bb6321519c46176601c3012523ef82f53e",
+  "method": "20 Hz geometry from first recorded Lift, no scoring change",
+  "rows": [
+    {
+      "cell": "both",
+      "action_sha256": "1538a645396733801efb8fa7d0dff6f45fd16d11dae0943716055e96b479f954",
+      "methods": {
+        "S": {
+          "tape": "5499de7d503430c95b8bd61e9e24a6fb9b70723f7b6cbadc7c3b6dae12d0b4e6",
+          "frames": 376,
+          "notes": {
+            "arm": "a",
+            "branch": 1,
+            "clearance_mm": 12.0,
+            "drive_in_mm": 120.0,
+            "grasp": "top56+0/-0.42",
+            "lift_mm": 58.0,
+            "place_shift_mm": 0.0,
+            "shift_mm": 56.0
+          },
+          "events": [
+            "slip"
+          ],
+          "drift_mm": 11.610739983597977,
+          "first_loss": [
+            14.79,
+            "Place",
+            ""
+          ],
+          "carry_fraction": 0.9832402234636872,
+          "release_event_s": 15.36,
+          "samples": 108,
+          "start": {
+            "time_s": 10.0,
+            "phase": "Lift",
+            "support": true,
+            "pads": 2,
+            "height_mm": -0.04851887292844914,
+            "reconstruction_mm": 5.100672471126982e-06,
+            "proxy_mm": 0.0,
+            "axial_mm": 0.0,
+            "transverse_mm": 0.0,
+            "origin_motion_mm": 0.0,
+            "rotation_term_mm": 0.0
+          },
+          "last": {
+            "time_s": 15.35,
+            "phase": "Place",
+            "support": true,
+            "pads": 2,
+            "height_mm": -0.10612123561648534,
+            "reconstruction_mm": 4.524605671154053e-06,
+            "proxy_mm": 0.6749235523072266,
+            "axial_mm": 0.5117437770715441,
+            "transverse_mm": 0.44004557501190195,
+            "origin_motion_mm": 0.6953510359760282,
+            "rotation_term_mm": 0.09253351384871798
+          },
+          "first_above_8": {
+            "time_s": 14.85,
+            "phase": "Place",
+            "support": false,
+            "pads": 2,
+            "height_mm": 2.395679349425861,
+            "reconstruction_mm": 0.04802576008658772,
+            "proxy_mm": 10.598514748916529,
+            "axial_mm": 10.590091568637561,
+            "transverse_mm": 0.42246354975646827,
+            "origin_motion_mm": 10.73907973484428,
+            "rotation_term_mm": 1.4527129654567235
+          },
+          "first_pad_loss": {
+            "time_s": 15.0,
+            "phase": "Place",
+            "support": true,
+            "pads": 1,
+            "height_mm": -0.09984130000351144,
+            "reconstruction_mm": 0.0008959428946533227,
+            "proxy_mm": 6.316124848891364,
+            "axial_mm": 6.304596975037569,
+            "transverse_mm": 0.3814316310036239,
+            "origin_motion_mm": 6.318602585899583,
+            "rotation_term_mm": 0.09295956133356381
+          },
+          "landing": {
+            "time_s": 14.9,
+            "phase": "Place",
+            "support": true,
+            "pads": 2,
+            "height_mm": 0.05787221870767745,
+            "reconstruction_mm": 0.009723440424180874,
+            "proxy_mm": 10.411515404423698,
+            "axial_mm": 10.405459156259894,
+            "transverse_mm": 0.35506726680881606,
+            "origin_motion_mm": 10.410287577504116,
+            "rotation_term_mm": 0.12383618282531933
+          },
+          "airborne_place": {
+            "time_s": 14.85,
+            "phase": "Place",
+            "support": false,
+            "pads": 2,
+            "height_mm": 2.395679349425861,
+            "reconstruction_mm": 0.04802576008658772,
+            "proxy_mm": 10.598514748916529,
+            "axial_mm": 10.590091568637561,
+            "transverse_mm": 0.42246354975646827,
+            "origin_motion_mm": 10.73907973484428,
+            "rotation_term_mm": 1.4527129654567235
+          },
+          "by_phase": {
+            "Lift": {
+              "peak": {
+                "time_s": 11.5,
+                "phase": "Lift",
+                "support": false,
+                "pads": 2,
+                "height_mm": 56.81288128679096,
+                "reconstruction_mm": 0.0004016403897364466,
+                "proxy_mm": 0.1797737660307229,
+                "axial_mm": 0.17972157026512292,
+                "transverse_mm": 0.00433175880071612,
+                "origin_motion_mm": 0.17990581391478755,
+                "rotation_term_mm": 0.003785660157896001
+              },
+              "fewer_than_two_pads": 0,
+              "sample_count": 31
+            },
+            "Transfer": {
+              "peak": {
+                "time_s": 13.8,
+                "phase": "Transfer",
+                "support": false,
+                "pads": 2,
+                "height_mm": 56.7265893914406,
+                "reconstruction_mm": 0.000436762775262524,
+                "proxy_mm": 0.4830881448351308,
+                "axial_mm": 0.48092623626880737,
+                "transverse_mm": 0.04565206401212971,
+                "origin_motion_mm": 0.4813991582378502,
+                "rotation_term_mm": 0.026961612426992073
+              },
+              "fewer_than_two_pads": 0,
+              "sample_count": 46
+            },
+            "Place": {
+              "peak": {
+                "time_s": 14.85,
+                "phase": "Place",
+                "support": false,
+                "pads": 2,
+                "height_mm": 2.395679349425861,
+                "reconstruction_mm": 0.04802576008658772,
+                "proxy_mm": 10.598514748916529,
+                "axial_mm": 10.590091568637561,
+                "transverse_mm": 0.42246354975646827,
+                "origin_motion_mm": 10.73907973484428,
+                "rotation_term_mm": 1.4527129654567235
+              },
+              "fewer_than_two_pads": 3,
+              "sample_count": 31
+            }
+          },
+          "max_reconstruction_mm": 0.04802576008658772
+        },
+        "integrated": {
+          "tape": "7a371502e0e1790e6516559fe0a07e6bae3d231c0ba78192c64f5205babeddff",
+          "frames": 376,
+          "notes": {
+            "arm": "a",
+            "branch": 1,
+            "clearance_mm": 12.0,
+            "drive_in_mm": 120.0,
+            "grasp": "top56+0/-0.42",
+            "lift_mm": 58.0,
+            "place_shift_mm": 0.0,
+            "shift_mm": 56.0
+          },
+          "events": [
+            "slip"
+          ],
+          "drift_mm": 12.303858271632382,
+          "first_loss": [
+            14.735,
+            "Place",
+            ""
+          ],
+          "carry_fraction": 0.9851024208566108,
+          "release_event_s": 15.36,
+          "samples": 108,
+          "start": {
+            "time_s": 10.0,
+            "phase": "Lift",
+            "support": true,
+            "pads": 2,
+            "height_mm": -0.04705867323195889,
+            "reconstruction_mm": 5.366756798120825e-06,
+            "proxy_mm": 0.0,
+            "axial_mm": 0.0,
+            "transverse_mm": 0.0,
+            "origin_motion_mm": 0.0,
+            "rotation_term_mm": 0.0
+          },
+          "last": {
+            "time_s": 15.35,
+            "phase": "Place",
+            "support": true,
+            "pads": 2,
+            "height_mm": -0.10626690702952857,
+            "reconstruction_mm": 6.67500463170073e-06,
+            "proxy_mm": 0.7208929868458972,
+            "axial_mm": 0.5145098498886824,
+            "transverse_mm": 0.5049418905687311,
+            "origin_motion_mm": 0.7430516939944878,
+            "rotation_term_mm": 0.09503713500609333
+          },
+          "first_above_8": {
+            "time_s": 14.85,
+            "phase": "Place",
+            "support": true,
+            "pads": 1,
+            "height_mm": 1.166342414859911,
+            "reconstruction_mm": 0.01265440283773746,
+            "proxy_mm": 11.867677551933646,
+            "axial_mm": 11.85894224954307,
+            "transverse_mm": 0.4552572884338635,
+            "origin_motion_mm": 12.036126606110416,
+            "rotation_term_mm": 1.6521411710344889
+          },
+          "first_pad_loss": {
+            "time_s": 14.8,
+            "phase": "Place",
+            "support": false,
+            "pads": 1,
+            "height_mm": 8.668395946939578,
+            "reconstruction_mm": 0.05165381249519232,
+            "proxy_mm": 7.3314627397111805,
+            "axial_mm": 7.316294781710667,
+            "transverse_mm": 0.47135609775056186,
+            "origin_motion_mm": 7.491135191887075,
+            "rotation_term_mm": 1.231686131497204
+          },
+          "landing": {
+            "time_s": 14.85,
+            "phase": "Place",
+            "support": true,
+            "pads": 1,
+            "height_mm": 1.166342414859911,
+            "reconstruction_mm": 0.01265440283773746,
+            "proxy_mm": 11.867677551933646,
+            "axial_mm": 11.85894224954307,
+            "transverse_mm": 0.4552572884338635,
+            "origin_motion_mm": 12.036126606110416,
+            "rotation_term_mm": 1.6521411710344889
+          },
+          "airborne_place": {
+            "time_s": 14.8,
+            "phase": "Place",
+            "support": false,
+            "pads": 1,
+            "height_mm": 8.668395946939578,
+            "reconstruction_mm": 0.05165381249519232,
+            "proxy_mm": 7.3314627397111805,
+            "axial_mm": 7.316294781710667,
+            "transverse_mm": 0.47135609775056186,
+            "origin_motion_mm": 7.491135191887075,
+            "rotation_term_mm": 1.231686131497204
+          },
+          "by_phase": {
+            "Lift": {
+              "peak": {
+                "time_s": 11.5,
+                "phase": "Lift",
+                "support": false,
+                "pads": 2,
+                "height_mm": 56.814430277330686,
+                "reconstruction_mm": 0.0007124912374145029,
+                "proxy_mm": 0.17978364970055993,
+                "axial_mm": 0.1797148699859008,
+                "transverse_mm": 0.004972545183747834,
+                "origin_motion_mm": 0.1799330168053525,
+                "rotation_term_mm": 0.003854951195456509
+              },
+              "fewer_than_two_pads": 0,
+              "sample_count": 31
+            },
+            "Transfer": {
+              "peak": {
+                "time_s": 13.8,
+                "phase": "Transfer",
+                "support": false,
+                "pads": 2,
+                "height_mm": 56.7275989352708,
+                "reconstruction_mm": 0.0004378133666107999,
+                "proxy_mm": 0.4835042743389262,
+                "axial_mm": 0.4813729468531065,
+                "transverse_mm": 0.04534831134637653,
+                "origin_motion_mm": 0.48184475363048634,
+                "rotation_term_mm": 0.027399523651738852
+              },
+              "fewer_than_two_pads": 0,
+              "sample_count": 46
+            },
+            "Place": {
+              "peak": {
+                "time_s": 14.85,
+                "phase": "Place",
+                "support": true,
+                "pads": 1,
+                "height_mm": 1.166342414859911,
+                "reconstruction_mm": 0.01265440283773746,
+                "proxy_mm": 11.867677551933646,
+                "axial_mm": 11.85894224954307,
+                "transverse_mm": 0.4552572884338635,
+                "origin_motion_mm": 12.036126606110416,
+                "rotation_term_mm": 1.6521411710344889
+              },
+              "fewer_than_two_pads": 3,
+              "sample_count": 31
+            }
+          },
+          "max_reconstruction_mm": 0.05165381249519232
+        }
+      }
+    },
+    {
+      "cell": "item",
+      "action_sha256": "8e46befa47a814ca94ecb4025f9aa2fc50ec76923a39e40bf668dd1986feb9d1",
+      "methods": {
+        "S": {
+          "tape": "b588d5e5436587b7b9b9a03417368bb9de35b8647c5a9f6ce7b98b201e98da24",
+          "frames": 370,
+          "notes": {
+            "arm": "a",
+            "branch": 1,
+            "clearance_mm": 12.0,
+            "drive_in_mm": 0.0,
+            "grasp": "top57+0/-0.43",
+            "lift_mm": 58.0,
+            "place_shift_mm": 0.0,
+            "shift_mm": 56.0
+          },
+          "events": [],
+          "drift_mm": 2.180300106892161,
+          "first_loss": null,
+          "carry_fraction": 1.0,
+          "release_event_s": null,
+          "samples": 108,
+          "start": {
+            "time_s": 9.700000000000001,
+            "phase": "Lift",
+            "support": true,
+            "pads": 2,
+            "height_mm": -0.0407746995958469,
+            "reconstruction_mm": 9.527249048291735e-06,
+            "proxy_mm": 0.0,
+            "axial_mm": 0.0,
+            "transverse_mm": 0.0,
+            "origin_motion_mm": 0.0,
+            "rotation_term_mm": 0.0
+          },
+          "last": {
+            "time_s": 15.05,
+            "phase": "Place",
+            "support": true,
+            "pads": 2,
+            "height_mm": -0.07227743680504606,
+            "reconstruction_mm": 2.347626222369624e-05,
+            "proxy_mm": 0.5131747896896776,
+            "axial_mm": 0.46037298629074286,
+            "transverse_mm": 0.22672688033576477,
+            "origin_motion_mm": 0.525048358478143,
+            "rotation_term_mm": 0.05792465848768112
+          },
+          "first_above_8": null,
+          "first_pad_loss": null,
+          "landing": {
+            "time_s": 14.8,
+            "phase": "Place",
+            "support": true,
+            "pads": 2,
+            "height_mm": 0.7022206672527842,
+            "reconstruction_mm": 0.00533489778802879,
+            "proxy_mm": 2.106743039132463,
+            "axial_mm": 2.0686732736313473,
+            "transverse_mm": 0.3986942687027881,
+            "origin_motion_mm": 2.4798295091935034,
+            "rotation_term_mm": 1.021214388407637
+          },
+          "airborne_place": {
+            "time_s": 14.75,
+            "phase": "Place",
+            "support": false,
+            "pads": 2,
+            "height_mm": 2.194275771240317,
+            "reconstruction_mm": 0.009066875060867202,
+            "proxy_mm": 2.0799920827522134,
+            "axial_mm": 2.0437915458458065,
+            "transverse_mm": 0.38637181760721,
+            "origin_motion_mm": 2.434773446340943,
+            "rotation_term_mm": 0.994255771146724
+          },
+          "by_phase": {
+            "Lift": {
+              "peak": {
+                "time_s": 11.200000000000001,
+                "phase": "Lift",
+                "support": false,
+                "pads": 2,
+                "height_mm": 56.80015531676752,
+                "reconstruction_mm": 0.0005400245992076891,
+                "proxy_mm": 0.17684322401607902,
+                "axial_mm": 0.1767506735570521,
+                "transverse_mm": 0.005720601151060379,
+                "origin_motion_mm": 0.17705263337446536,
+                "rotation_term_mm": 0.004501745142338454
+              },
+              "fewer_than_two_pads": 0,
+              "sample_count": 31
+            },
+            "Transfer": {
+              "peak": {
+                "time_s": 13.5,
+                "phase": "Transfer",
+                "support": false,
+                "pads": 2,
+                "height_mm": 56.68227889523991,
+                "reconstruction_mm": 0.00013745809142858126,
+                "proxy_mm": 0.5238265369647367,
+                "axial_mm": 0.5220186004277352,
+                "transverse_mm": 0.043483578922820704,
+                "origin_motion_mm": 0.5286471229364789,
+                "rotation_term_mm": 0.07167433957865421
+              },
+              "fewer_than_two_pads": 0,
+              "sample_count": 46
+            },
+            "Place": {
+              "peak": {
+                "time_s": 14.8,
+                "phase": "Place",
+                "support": true,
+                "pads": 2,
+                "height_mm": 0.7022206672527842,
+                "reconstruction_mm": 0.00533489778802879,
+                "proxy_mm": 2.106743039132463,
+                "axial_mm": 2.0686732736313473,
+                "transverse_mm": 0.3986942687027881,
+                "origin_motion_mm": 2.4798295091935034,
+                "rotation_term_mm": 1.021214388407637
+              },
+              "fewer_than_two_pads": 0,
+              "sample_count": 31
+            }
+          },
+          "max_reconstruction_mm": 0.03217933172372593
+        },
+        "integrated": {
+          "tape": "a0657d351011882cb73a95aaddf856011581638ca37044268fe04ca66cd0cc4f",
+          "frames": 404,
+          "notes": {
+            "arm": "a",
+            "branch": 1,
+            "clearance_mm": 12.0,
+            "drive_in_mm": 0.0,
+            "grasp": "top57+0/+2.71",
+            "lift_mm": 58.0,
+            "place_shift_mm": 0.0,
+            "shift_mm": 56.0
+          },
+          "events": [],
+          "drift_mm": 5.4702723277017595,
+          "first_loss": [
+            16.365,
+            "Place",
+            ""
+          ],
+          "carry_fraction": 0.9934823091247672,
+          "release_event_s": null,
+          "samples": 107,
+          "start": {
+            "time_s": 11.450000000000001,
+            "phase": "Lift",
+            "support": true,
+            "pads": 2,
+            "height_mm": -0.03830671783666695,
+            "reconstruction_mm": 1.0904521693819012e-05,
+            "proxy_mm": 0.0,
+            "axial_mm": 0.0,
+            "transverse_mm": 0.0,
+            "origin_motion_mm": 0.0,
+            "rotation_term_mm": 0.0
+          },
+          "last": {
+            "time_s": 16.75,
+            "phase": "Place",
+            "support": true,
+            "pads": 2,
+            "height_mm": -0.09379627188121908,
+            "reconstruction_mm": 6.206976039300221e-06,
+            "proxy_mm": 0.6159322949342283,
+            "axial_mm": 0.545301555157863,
+            "transverse_mm": 0.2863892558832492,
+            "origin_motion_mm": 0.6383374989795301,
+            "rotation_term_mm": 0.0926234646758091
+          },
+          "first_above_8": null,
+          "first_pad_loss": {
+            "time_s": 16.35,
+            "phase": "Place",
+            "support": false,
+            "pads": 1,
+            "height_mm": 6.156770082785812,
+            "reconstruction_mm": 0.01758791509575218,
+            "proxy_mm": 3.687331551362727,
+            "axial_mm": 3.6346556071358123,
+            "transverse_mm": 0.6210415341917594,
+            "origin_motion_mm": 4.506927085877318,
+            "rotation_term_mm": 2.06022874825336
+          },
+          "landing": {
+            "time_s": 16.4,
+            "phase": "Place",
+            "support": true,
+            "pads": 1,
+            "height_mm": 2.0957839610309392,
+            "reconstruction_mm": 0.009416021486803863,
+            "proxy_mm": 5.46695517293629,
+            "axial_mm": 5.41114964259139,
+            "transverse_mm": 0.7791395307503882,
+            "origin_motion_mm": 6.726023056536098,
+            "rotation_term_mm": 3.149783362394732
+          },
+          "airborne_place": {
+            "time_s": 16.35,
+            "phase": "Place",
+            "support": false,
+            "pads": 1,
+            "height_mm": 6.156770082785812,
+            "reconstruction_mm": 0.01758791509575218,
+            "proxy_mm": 3.687331551362727,
+            "axial_mm": 3.6346556071358123,
+            "transverse_mm": 0.6210415341917594,
+            "origin_motion_mm": 4.506927085877318,
+            "rotation_term_mm": 2.06022874825336
+          },
+          "by_phase": {
+            "Lift": {
+              "peak": {
+                "time_s": 12.950000000000001,
+                "phase": "Lift",
+                "support": false,
+                "pads": 2,
+                "height_mm": 56.830755099268494,
+                "reconstruction_mm": 0.00039164033871997683,
+                "proxy_mm": 0.17970208063798696,
+                "axial_mm": 0.17964102086643408,
+                "transverse_mm": 0.004684165634023628,
+                "origin_motion_mm": 0.17975438117295628,
+                "rotation_term_mm": 0.0016503258913196162
+              },
+              "fewer_than_two_pads": 0,
+              "sample_count": 31
+            },
+            "Transfer": {
+              "peak": {
+                "time_s": 15.200000000000001,
+                "phase": "Transfer",
+                "support": false,
+                "pads": 2,
+                "height_mm": 56.72935298266457,
+                "reconstruction_mm": 0.00018967337052980512,
+                "proxy_mm": 0.482154564586377,
+                "axial_mm": 0.4767761501805978,
+                "transverse_mm": 0.07181592281971182,
+                "origin_motion_mm": 0.4790491418447258,
+                "rotation_term_mm": 0.023844299061607857
+              },
+              "fewer_than_two_pads": 0,
+              "sample_count": 45
+            },
+            "Place": {
+              "peak": {
+                "time_s": 16.4,
+                "phase": "Place",
+                "support": true,
+                "pads": 1,
+                "height_mm": 2.0957839610309392,
+                "reconstruction_mm": 0.009416021486803863,
+                "proxy_mm": 5.46695517293629,
+                "axial_mm": 5.41114964259139,
+                "transverse_mm": 0.7791395307503882,
+                "origin_motion_mm": 6.726023056536098,
+                "rotation_term_mm": 3.149783362394732
+              },
+              "fewer_than_two_pads": 2,
+              "sample_count": 31
+            }
+          },
+          "max_reconstruction_mm": 0.03168845964999233
+        }
+      }
+    }
+  ],
+  "native": "3.3.7",
+  "additional_task_rows": 0,
+  "dynamics_steps": 0
+}

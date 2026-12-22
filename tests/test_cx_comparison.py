@@ -90,6 +90,18 @@ class TableTests(unittest.TestCase):
 
 
 class JoinedComparison(unittest.TestCase):
+    def test_verified_panels_use_their_real_filenames_and_separate_denominators(self):
+        data = list(rows())
+        for batch,expected in (("cxjoin01",21),("cxjoin02",36)):
+            subset = [r for r in data if r["evidence"]==batch+"_integrated"]
+            self.assertEqual(len(subset),expected)
+            self.assertEqual({r["n"] for r in subset},{4,8} if expected==21 else {4,9})
+            strict = {r["group"]:(r["control_count"],r["candidate_count"]) for r in subset
+                      if r["metric"]=="strict" and r["control"]=="frozen Fable" and
+                      r["candidate"].startswith("Codex ") and r["group"]!="full components"}
+            verified = {"full layouts":(4,8)} if expected==21 else {"full nominal":(9,9),"full side":(3,4)}
+            self.assertEqual(strict,verified)
+
     def test_partial_table(self):
         selected = [r for r in rows() if r["benchmark"]=="G8 integrated" and r["group"]=="first table -90 only"]
         self.assertEqual(len(selected),2)

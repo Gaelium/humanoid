@@ -1,0 +1,27 @@
+{
+  "elapsed_s": 44.41902685165405,
+  "exchanges": null,
+  "gross_per_s": 87956.36187726421,
+  "guard": "warp-11e5e31f31544b77b93005e9b37f7355",
+  "including_cool_per_s": 11342.63315353885,
+  "including_cool_s": 344.447003364563,
+  "measured_span_s": 17.17593502998352,
+  "peak_worker_MiB": 192.0,
+  "source_sha256": "fb0f2f6f305e888eb25716b4defa2f50d1fc86914d4aa2f095fb8e96d20992b3",
+  "span_worker": {
+    "max_gap_s": 5.72254490852356,
+    "mean_reported_sm_pct": 1.0,
+    "peak_sm_pct": 1,
+    "samples": 5
+  },
+  "steps": 3906936,
+  "unit": "commanded pose and side pair evaluations",
+  "useful_per_s": 8007278.918234053,
+  "useful_s": 0.48792305599636165,
+  "worker": {
+    "max_gap_s": 30.292803525924683,
+    "mean_reported_sm_pct": 1.0,
+    "peak_sm_pct": 1,
+    "samples": 5
+  }
+}

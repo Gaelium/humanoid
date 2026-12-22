@@ -249,3 +249,60 @@ Public rooms,E,diagnostic all,credit,higher,A,J,4,1,2,1,0,4.559,69.936,15.004,84
 Public rooms,E,diagnostic all,no_touch,higher,A,J,4,1,2,1,0,4.559,69.936,15.004,84.996,25.0,-66.249,84.777,discordant proportions,cxrooms02_diagnostic,development
 G8 integrated,S,first table -90 only,strict,higher,checkpoint sidescan,Codex U + V,1,0,1,1,0,0.0,79.345,20.655,100.0,100.0,-97.5,100.0,discordant proportions,cxjoin01_table,development
 G8 integrated,S,first table -90 only,strict,higher,frozen Fable S,Codex U + V,1,0,1,1,0,0.0,79.345,20.655,100.0,100.0,-97.5,100.0,discordant proportions,cxjoin01_table,development
+G8 integrated,S,full layouts,strict,higher,checkpoint,Codex U + V,8,3,8,5,0,13.684,69.426,67.559,100.0,62.5,50.0,87.5,paired layout enumeration,cxjoin01_integrated,development
+G8 integrated,S,full layouts,touched,lower,checkpoint,Codex U + V,8,0,0,0,0,0.0,32.441,0.0,32.441,0.0,-42.175,42.175,discordant proportions,cxjoin01_integrated,development
+G8 integrated,S,full layouts,credit,higher,checkpoint,Codex U + V,8,3,8,5,0,13.684,69.426,67.559,100.0,62.5,-21.323,93.403,discordant proportions,cxjoin01_integrated,development
+G8 integrated,S,full layouts,strict,higher,checkpoint,frozen Fable,8,3,4,1,0,13.684,69.426,21.522,78.478,12.5,0.0,37.5,paired layout enumeration,cxjoin01_integrated,development
+G8 integrated,S,full layouts,touched,lower,checkpoint,frozen Fable,8,0,0,0,0,0.0,32.441,0.0,32.441,0.0,-42.175,42.175,discordant proportions,cxjoin01_integrated,development
+G8 integrated,S,full layouts,credit,higher,checkpoint,frozen Fable,8,3,4,1,0,13.684,69.426,21.522,78.478,12.5,-42.018,57.545,discordant proportions,cxjoin01_integrated,development
+G8 integrated,S,full layouts,strict,higher,frozen Fable,Codex U + V,8,4,8,4,0,21.522,78.478,67.559,100.0,50.0,50.0,50.0,paired layout enumeration,cxjoin01_integrated,development
+G8 integrated,S,full layouts,touched,lower,frozen Fable,Codex U + V,8,0,0,0,0,0.0,32.441,0.0,32.441,0.0,-42.175,42.175,discordant proportions,cxjoin01_integrated,development
+G8 integrated,S,full layouts,credit,higher,frozen Fable,Codex U + V,8,4,8,4,0,21.522,78.478,67.559,100.0,50.0,-29.299,87.123,discordant proportions,cxjoin01_integrated,development
+G8 integrated,S,full components,strict,higher,Codex U + V,integrated flatmixed,4,4,4,0,0,51.011,100.0,51.011,100.0,0.0,0.0,0.0,paired layout enumeration,cxjoin01_integrated,development
+G8 integrated,S,full components,touched,lower,Codex U + V,integrated flatmixed,4,0,0,0,0,0.0,48.989,0.0,48.989,0.0,-66.563,66.563,discordant proportions,cxjoin01_integrated,development
+G8 integrated,S,full components,credit,higher,Codex U + V,integrated flatmixed,4,4,4,0,0,51.011,100.0,51.011,100.0,0.0,-66.563,66.563,discordant proportions,cxjoin01_integrated,development
+G8 integrated,S,full components,strict,higher,integrated flatmixed,integrated forward,4,4,4,0,0,51.011,100.0,51.011,100.0,0.0,0.0,0.0,paired layout enumeration,cxjoin01_integrated,development
+G8 integrated,S,full components,touched,lower,integrated flatmixed,integrated forward,4,0,0,0,0,0.0,48.989,0.0,48.989,0.0,-66.563,66.563,discordant proportions,cxjoin01_integrated,development
+G8 integrated,S,full components,credit,higher,integrated flatmixed,integrated forward,4,4,4,0,0,51.011,100.0,51.011,100.0,0.0,-66.563,66.563,discordant proportions,cxjoin01_integrated,development
+G8 integrated,S,full components,strict,higher,frozen Fable,Codex U,4,2,4,2,0,15.004,84.996,51.011,100.0,50.0,50.0,50.0,paired layout enumeration,cxjoin01_integrated,development
+G8 integrated,S,full components,touched,lower,frozen Fable,Codex U,4,0,0,0,0,0.0,48.989,0.0,48.989,0.0,-66.563,66.563,discordant proportions,cxjoin01_integrated,development
+G8 integrated,S,full components,credit,higher,frozen Fable,Codex U,4,2,4,2,0,15.004,84.996,51.011,100.0,50.0,-61.851,95.288,discordant proportions,cxjoin01_integrated,development
+G8 integrated,S,full components,strict,higher,Codex U,Codex U + V,4,4,4,0,0,51.011,100.0,51.011,100.0,0.0,0.0,0.0,paired layout enumeration,cxjoin01_integrated,development
+G8 integrated,S,full components,touched,lower,Codex U,Codex U + V,4,0,0,0,0,0.0,48.989,0.0,48.989,0.0,-66.563,66.563,discordant proportions,cxjoin01_integrated,development
+G8 integrated,S,full components,credit,higher,Codex U,Codex U + V,4,4,4,0,0,51.011,100.0,51.011,100.0,0.0,-66.563,66.563,discordant proportions,cxjoin01_integrated,development
+G9 integrated,A,full nominal,strict,higher,checkpoint,Codex pre-motion + V,9,7,9,2,0,45.259,93.677,70.085,100.0,22.222,-36.596,64.356,discordant proportions,cxjoin02_integrated,development
+G9 integrated,A,full nominal,touched,lower,checkpoint,Codex pre-motion + V,9,0,0,0,0,0.0,29.915,0.0,29.915,0.0,-38.547,38.547,discordant proportions,cxjoin02_integrated,development
+G9 integrated,A,full nominal,original_gate,higher,checkpoint,Codex pre-motion + V,9,7,9,2,0,45.259,93.677,70.085,100.0,22.222,-36.596,64.356,discordant proportions,cxjoin02_integrated,development
+G9 integrated,A,full nominal,strict,higher,checkpoint,frozen Fable,9,7,9,2,0,45.259,93.677,70.085,100.0,22.222,-36.596,64.356,discordant proportions,cxjoin02_integrated,development
+G9 integrated,A,full nominal,touched,lower,checkpoint,frozen Fable,9,0,0,0,0,0.0,29.915,0.0,29.915,0.0,-38.547,38.547,discordant proportions,cxjoin02_integrated,development
+G9 integrated,A,full nominal,original_gate,higher,checkpoint,frozen Fable,9,7,9,2,0,45.259,93.677,70.085,100.0,22.222,-36.596,64.356,discordant proportions,cxjoin02_integrated,development
+G9 integrated,A,full nominal,strict,higher,frozen Fable,Codex pre-motion + V,9,9,9,0,0,70.085,100.0,70.085,100.0,0.0,-38.547,38.547,discordant proportions,cxjoin02_integrated,development
+G9 integrated,A,full nominal,touched,lower,frozen Fable,Codex pre-motion + V,9,0,0,0,0,0.0,29.915,0.0,29.915,0.0,-38.547,38.547,discordant proportions,cxjoin02_integrated,development
+G9 integrated,A,full nominal,original_gate,higher,frozen Fable,Codex pre-motion + V,9,9,9,0,0,70.085,100.0,70.085,100.0,0.0,-38.547,38.547,discordant proportions,cxjoin02_integrated,development
+G9 integrated,A,full side,strict,higher,checkpoint,Codex pre-motion + V,4,1,4,3,0,4.559,69.936,51.011,100.0,75.0,-51.34,99.686,discordant proportions,cxjoin02_integrated,development
+G9 integrated,A,full side,touched,lower,checkpoint,Codex pre-motion + V,4,0,0,0,0,0.0,48.989,0.0,48.989,0.0,-66.563,66.563,discordant proportions,cxjoin02_integrated,development
+G9 integrated,A,full side,original_gate,higher,checkpoint,Codex pre-motion + V,4,1,4,3,0,4.559,69.936,51.011,100.0,75.0,-51.34,99.686,discordant proportions,cxjoin02_integrated,development
+G9 integrated,A,full side,strict,higher,checkpoint,frozen Fable,4,1,3,2,0,4.559,69.936,30.064,95.441,50.0,-61.851,95.288,discordant proportions,cxjoin02_integrated,development
+G9 integrated,A,full side,touched,lower,checkpoint,frozen Fable,4,0,1,0,1,0.0,48.989,4.559,69.936,-25.0,-84.777,66.249,discordant proportions,cxjoin02_integrated,development
+G9 integrated,A,full side,original_gate,higher,checkpoint,frozen Fable,4,1,3,2,0,4.559,69.936,30.064,95.441,50.0,-61.851,95.288,discordant proportions,cxjoin02_integrated,development
+G9 integrated,A,full side,strict,higher,frozen Fable,Codex pre-motion + V,4,3,4,1,0,30.064,95.441,51.011,100.0,25.0,-66.249,84.777,discordant proportions,cxjoin02_integrated,development
+G9 integrated,A,full side,touched,lower,frozen Fable,Codex pre-motion + V,4,1,0,1,0,4.559,69.936,0.0,48.989,25.0,-66.249,84.777,discordant proportions,cxjoin02_integrated,development
+G9 integrated,A,full side,original_gate,higher,frozen Fable,Codex pre-motion + V,4,3,4,1,0,30.064,95.441,51.011,100.0,25.0,-66.249,84.777,discordant proportions,cxjoin02_integrated,development
+G9 integrated,A,full components,strict,higher,Codex pre-motion + V,integrated flatmixed,4,4,4,0,0,51.011,100.0,51.011,100.0,0.0,-66.563,66.563,discordant proportions,cxjoin02_integrated,development
+G9 integrated,A,full components,touched,lower,Codex pre-motion + V,integrated flatmixed,4,0,0,0,0,0.0,48.989,0.0,48.989,0.0,-66.563,66.563,discordant proportions,cxjoin02_integrated,development
+G9 integrated,A,full components,original_gate,higher,Codex pre-motion + V,integrated flatmixed,4,4,4,0,0,51.011,100.0,51.011,100.0,0.0,-66.563,66.563,discordant proportions,cxjoin02_integrated,development
+G9 integrated,A,full components,strict,higher,integrated flatmixed,integrated forward,4,4,4,0,0,51.011,100.0,51.011,100.0,0.0,-66.563,66.563,discordant proportions,cxjoin02_integrated,development
+G9 integrated,A,full components,touched,lower,integrated flatmixed,integrated forward,4,0,0,0,0,0.0,48.989,0.0,48.989,0.0,-66.563,66.563,discordant proportions,cxjoin02_integrated,development
+G9 integrated,A,full components,original_gate,higher,integrated flatmixed,integrated forward,4,4,4,0,0,51.011,100.0,51.011,100.0,0.0,-66.563,66.563,discordant proportions,cxjoin02_integrated,development
+G9 integrated,A,full components,strict,higher,Fable watch + pre-motion,Codex pre-motion + V,4,4,4,0,0,51.011,100.0,51.011,100.0,0.0,-66.563,66.563,discordant proportions,cxjoin02_integrated,development
+G9 integrated,A,full components,touched,lower,Fable watch + pre-motion,Codex pre-motion + V,4,0,0,0,0,0.0,48.989,0.0,48.989,0.0,-66.563,66.563,discordant proportions,cxjoin02_integrated,development
+G9 integrated,A,full components,original_gate,higher,Fable watch + pre-motion,Codex pre-motion + V,4,4,4,0,0,51.011,100.0,51.011,100.0,0.0,-66.563,66.563,discordant proportions,cxjoin02_integrated,development
+G9 integrated,A,full components,strict,higher,frozen Fable,Fable watch + pre-motion,4,3,4,1,0,30.064,95.441,51.011,100.0,25.0,-66.249,84.777,discordant proportions,cxjoin02_integrated,development
+G9 integrated,A,full components,touched,lower,frozen Fable,Fable watch + pre-motion,4,1,0,1,0,4.559,69.936,0.0,48.989,25.0,-66.249,84.777,discordant proportions,cxjoin02_integrated,development
+G9 integrated,A,full components,original_gate,higher,frozen Fable,Fable watch + pre-motion,4,3,4,1,0,30.064,95.441,51.011,100.0,25.0,-66.249,84.777,discordant proportions,cxjoin02_integrated,development
+G9 integrated,A,full components,strict,higher,frozen Fable,Fable watch + V,4,3,3,0,0,30.064,95.441,30.064,95.441,0.0,-66.563,66.563,discordant proportions,cxjoin02_integrated,development
+G9 integrated,A,full components,touched,lower,frozen Fable,Fable watch + V,4,1,1,0,0,4.559,69.936,4.559,69.936,0.0,-66.563,66.563,discordant proportions,cxjoin02_integrated,development
+G9 integrated,A,full components,original_gate,higher,frozen Fable,Fable watch + V,4,3,3,0,0,30.064,95.441,30.064,95.441,0.0,-66.563,66.563,discordant proportions,cxjoin02_integrated,development
+G9 integrated,A,full components,strict,higher,Fable watch + V,Codex pre-motion + V,4,3,4,1,0,30.064,95.441,51.011,100.0,25.0,-66.249,84.777,discordant proportions,cxjoin02_integrated,development
+G9 integrated,A,full components,touched,lower,Fable watch + V,Codex pre-motion + V,4,1,0,1,0,4.559,69.936,0.0,48.989,25.0,-66.249,84.777,discordant proportions,cxjoin02_integrated,development
+G9 integrated,A,full components,original_gate,higher,Fable watch + V,Codex pre-motion + V,4,3,4,1,0,30.064,95.441,51.011,100.0,25.0,-66.249,84.777,discordant proportions,cxjoin02_integrated,development

@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'; connect-src 'none'">
+<title>Hand fit · CXGRIP 01</title>
+<style>
+:root{--ink:#142d3a;--hint:#425c66;--sea:#006762;--line:#cadbdc;--wash:#edf5f4;--paper:#fff;--rust:#91411d}
+*{box-sizing:border-box}
+body{background:#f3f6f5;color:var(--ink);font:16px/1.48 system-ui,sans-serif;margin:0}
+main{margin:auto;max-width:1260px;padding:24px}
+header,.row{display:flex;gap:18px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+header{margin-bottom:28px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(1.8rem,3.6vw,3.1rem);letter-spacing:-.045em;font-weight:700;line-height:1.09;margin:12px 0}
+h2{font-size:1.25rem;letter-spacing:-.025em}
+h3{font-size:1.05rem;margin:0 0 .45rem}
+small,.minor{font-size:.87rem;color:var(--hint)}
+p{max-width:76ch}
+.kicker{font-size:.75rem;font-weight:760;letter-spacing:.13em;text-transform:uppercase;color:var(--sea)}
+.tag{display:inline-block;letter-spacing:.04em;background:#ffead4;color:#783914;font-size:.78rem;font-weight:700;padding:5px 12px;border-radius:4px}
+.layout{display:grid;grid-template-columns:minmax(0,1.94fr) minmax(310px,1fr);gap:20px;align-items:start}
+.card{background:var(--paper);border-radius:12px;border:1px solid var(--line);padding:22px}
+.display{background:linear-gradient(165deg,#fff,#e5eef0);padding:20px}
+canvas{max-width:100%;height:auto;display:block;touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}
+output,strong,b{font-weight:700}
+output{font-variant-numeric:tabular-nums}
+.controls>*+*{margin-top:16px}
+label,.caption{display:block;font-size:.91rem;font-weight:650}
+button,input,select{font:inherit;color:var(--ink);border:1px solid #afc6c8;border-radius:6px;max-width:100%;background:#fff;padding:.47rem .58rem}
+button{cursor:pointer;font-size:.9rem;font-weight:600}
+button:hover{background:var(--wash)}
+button[aria-pressed=true]{background:var(--sea);border-color:var(--sea);color:#fff}
+input[type=range]{display:block;width:100%;accent-color:var(--sea);padding:0;margin:13px 0 8px}
+input[type=number],select{margin-top:6px;width:100%}
+:focus-visible{outline:3px solid #b7681c;outline-offset:3px}
+.buttons{display:flex;gap:7px;flex-wrap:wrap}
+.buttons>*{flex:auto}
+.swatch{display:inline-block;width:.8em;height:.8em;border-radius:.2em;background:var(--sea);margin-right:5px}
+.legend{display:flex;gap:1.1em;align-items:center;flex-wrap:wrap}
+.cut{border-top:1px solid var(--line);padding-top:16px}
+.pad{background:var(--wash);padding:14px;border-radius:7px}
+#profileInfo{margin-top:7px}
+.numbers{display:grid;grid-template-columns:repeat(3,1fr);font-variant-numeric:tabular-nums;gap:16px;margin:22px 0}
+.numbers output{font-size:1.5em;color:var(--sea);display:block}
+#screen{margin-top:20px}
+.fieldset{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+#decision{font-weight:650;margin:12px 0}
+#decision.warn{color:var(--rust)}
+footer{padding:18px 2px;font-size:.89rem;color:var(--hint)}
+@media(max-width:850px){.layout{grid-template-columns:1fr}main{padding:14px}.card{padding:16px}.legend{gap:.7em}.numbers{gap:10px}.numbers output{font-size:1.25rem}header{gap:10px}.row{gap:9px}}
+@media(max-width:430px){.fieldset{grid-template-columns:1fr}.numbers{grid-template-columns:1fr 1fr}}
+</style>
+<main>
+<header>
+<div><div class="kicker">CXGRIP &nbsp;/&nbsp; 01 &nbsp; · &nbsp; Geometry check</div>
+<h1>Will the jaws clear the opening?</h1>
+<p class="minor">Inspect the printable parts, compare pad shapes and check the space needed to withdraw.</p></div>
+<span class="tag">Unpowered &nbsp; / &nbsp; No load</span>
+</header>
+<noscript>The local viewer needs JavaScript. Guide.pdf contains the same reference drawings and measurements.</noscript>
+<div class="layout">
+<section>
+<div class="display card">
+<div class="row"><h2 id="pose">Reference pair</h2><span class="kicker">Millimetres</span></div>
+<canvas id="view" width="1248" height="832" tabindex="0" aria-label="3D model of two gravity-seated jaw slides. Drag or use arrow keys to change the view."></canvas>
+<div class="row"><div class="legend minor"><span><i class="swatch"></i>Jaws</span><span><i class="swatch" style="background:#335269"></i>Guide</span><span><i class="swatch" style="background:#db8c36"></i>Stops</span></div>
+<div class="buttons"><button id="reset">Angle</button><button id="front">Front</button><button id="top">Top</button><button id="lift" aria-pressed="false">Explode</button></div></div>
+<p class="minor" style="margin-top:14px">Drag or use the arrow keys to rotate the actual STL surfaces. The exploded view shows how the parts lift out.</p>
+</div>
+<div class="numbers card">
+<div><output id="heel"></output><small>Outside at heel</small></div>
+<div><output id="nose"></output><small>Outside at toe</small></div>
+<div><output id="area"></output><small>Flat area per jaw</small></div>
+</div>
+</section>
+<section class="card controls">
+<div class="kicker">01 &nbsp; / &nbsp; Set the pair</div>
+<label>Jaw profile · heel / nose
+<select id="profile">
+<option value="broad">Broad &nbsp; 104 / 64</option>
+<option value="slim">Slim &nbsp; 48 / 48</option>
+<option value="wide_seat">Wide seat &nbsp; 64 / 48</option>
+<option value="medium">Medium &nbsp; 64 / 64</option>
+</select></label>
+<div class="pad"><h3 id="part"></h3><p id="profileInfo" class="minor"></p></div>
+<div class="cut">
+<div class="row"><label for="gap">Inside opening</label><output id="gapVal" for="gap"></output></div>
+<input id="gap" type="range" min="0" max="104" step="0.5" value="36">
+<div class="buttons" id="settings"><button data-mm="0">0</button><button data-mm="36">36</button><button data-mm="92">92</button><button data-mm="104">104</button></div>
+</div>
+<p class="minor" id="stopInfo"></p>
+<label>Guide allowance on each side
+<select id="tray"><option value="20">One dot · 0.20 mm</option><option value="40" selected>Two dots · 0.40 mm</option><option value="60">Three dots · 0.60 mm</option></select></label>
+<p class="minor">Choose the tray with the coupon and key before a later physical fit check. The opening and pad thickness stay the same.</p>
+</section>
+</div>
+<section class="card layout" id="screen">
+<div class="controls">
+<div class="kicker">02 &nbsp; / &nbsp; Screen a stationary sample</div>
+<h2>Space on entry and release</h2>
+<p class="minor">Measure along the closing direction. Include a projecting handle if it lies in the path. Side spaces run from the object surface to each obstruction. Span runs along the face, perpendicular to closing.</p>
+<div class="fieldset">
+<label>Object width<input type="number" id="object" min="0.1" step="any" placeholder="mm" autocomplete="off"></label>
+<label>Available span along face<input type="number" id="span" min="0.1" step="any" placeholder="mm" autocomplete="off"></label>
+<label>Clear space left<input type="number" id="left" min="0" step="any" placeholder="mm" autocomplete="off"></label>
+<label>Clear space right<input type="number" id="right" min="0" step="any" placeholder="mm" autocomplete="off"></label>
+</div>
+<div class="row"><label for="region">Part passing the obstruction</label><select id="region"><option value="heel">Heel with toe</option><option value="toe">Toe alone · last 14 mm only</option></select></div>
+<div class="row"><button id="clear">Clear measurements</button><span class="minor">No upload or local storage</span></div>
+</div>
+<div class="pad" aria-live="polite">
+<h3>Centered, straight approach</h3>
+<p id="decision"></p><p class="minor" id="detail"></p>
+<div class="cut" style="margin-top:20px"><p class="minor">Assumes a rigid, centered object with parallel clearances throughout the return path. Zero spare space counts as interference for entry. No tolerance allowance is included.</p></div>
+<p class="minor" style="margin-top:15px">No support, rotation, offset, force, friction, skin compliance, cable or wrist check is included. The 160 mm palm and 164 mm carrier still need clearance. Neither fit nor safety is established.</p>
+</div>
+</section>
+<footer>Keep all parts supported. No gripping, squeezing, powered movement or load testing. See Guide.pdf for the printable 1:1 dimensions and blank measurement sheet. The view on screen is scaled to fit.</footer>
+</main>
+<script type="application/json" id="model">__CHECKED_SURFACES__</script>
+<script>
+"use strict";
+const byId=id=>document.getElementById(id);
+const fixture=JSON.parse(byId("model").textContent),faces=fixture.profiles;
+const cv=byId("view"),ctx=cv.getContext("2d"),w=cv.width,h=cv.height;
+const frame=ctx.createImageData(w,h),pixels=frame.data;
+const zBuffer=new Float32Array(w*h),surfaces=new Uint16Array(w*h);
+let yaw=.58,elev=.47,explode=false,pending=false;
+const label={broad:"Broad",slim:"Slim",wide_seat:"Wide seat",medium:"Medium"};
+const explanation={
+ broad:"Reference face for broad support. Its span can foul a nearby shelf return.",
+ slim:"The shortest span along both contact surfaces. Check for less support on release.",
+ wide_seat:"Keeps the 48 mm toe while adding 8 mm on each side of the heel.",
+ medium:"Keeps the 64 mm toe with a heel 40 mm narrower than the reference."
+};
+const color=[[42,76,100],[4,139,133],[227,141,51]];
+const round=x=>Number.isInteger(x)?String(x):x.toFixed(2).replace(/0$/,"");
+const write=(id,s)=>{byId(id).textContent=s};
+function parts(profile,gap,allowance,open){
+ const a=[["tray_"+allowance,-82,-56,0,1,0]];
+ const stop=gap===36?34:gap===92?6:0;
+ for(const sign of [1,-1]){
+   a.push(["jaw_"+profile,sign*gap/2,-52*sign,3.2+(open?38:0),sign,1]);
+   if(stop)a.push(["stop_"+gap,sign*(78-stop),-51.4*sign,3.2+(open?19:0),sign,2]);
+ }
+ return a;
+}
+function raster(t,m,screen){
+ const [x0,y0,z0,x1,y1,z1,x2,y2,z2]=t;
+ const ax=x1-x0,ay=y1-y0,bx=x2-x0,by=y2-y0,det=ax*by-ay*bx;
+ if(det>=-1e-6)return;
+ const a=Math.max(0,Math.ceil(Math.min(x0,x1,x2))),b=Math.min(w-1,Math.floor(Math.max(x0,x1,x2)));
+ const c=Math.max(0,Math.ceil(Math.min(y0,y1,y2))),d=Math.min(h-1,Math.floor(Math.max(y0,y1,y2)));
+ const [r,g,bl]=color[m],lit=screen/100;
+ const red=lit*r,green=lit*g,blue=lit*bl;
+ for(let p=c;p<=d;p++){
+   for(let q=a;q<=b;q++){
+     const u=((q-x0)*by-(p-y0)*bx)/det,v=((p-y0)*ax-(q-x0)*ay)/det;
+     if(u<-.00001||v<-.00001||u+v>1.00001)continue;
+     const z=z0+(z1-z0)*u+(z2-z0)*v,off=p*w+q;
+     if(z<=zBuffer[off])continue;
+     zBuffer[off]=z;
+     surfaces[off]=256*m+screen;
+     const i=4*off;
+     pixels[i]=red;pixels[i+1]=green;pixels[i+2]=blue;pixels[i+3]=255;
+   }
+ }
+}
+function draw(){
+ pending=false;
+ zBuffer.fill(-Infinity);surfaces.fill(0);pixels.fill(0);
+ const ca=Math.cos(yaw),sa=Math.sin(yaw),ce=Math.cos(elev),se=Math.sin(elev);
+ const displayed=parts(byId("profile").value,+byId("gap").value,byId("tray").value,explode);
+ const polygons=[];
+ let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;
+ for(const [name,dx,dy,dz,sign,m] of displayed){
+   for(const face of fixture.meshes[name]){
+     const t=[];
+     const nx=sign*face[0],ny=sign*face[1],nz=face[2];
+     const light=Math.max(0,-.35*nx-.51*ny+.78*nz);
+     const facing=(sa*nx-ca*ny)*ce+nz*se;
+     for(let k=3;k<12;k+=3){
+       const x=sign*face[k]+dx,y=sign*face[k+1]+dy,z=face[k+2]+dz;
+       const u=ca*x+sa*y,v=ca*y-sa*x;
+       const top=-z*ce-v*se;
+       minX=Math.min(minX,u);maxX=Math.max(maxX,u);
+       minY=Math.min(minY,top);maxY=Math.max(maxY,top);
+       t.push(u,top,z*se-v*ce);
+     }
+     polygons.push([t,m,Math.round(60+49*light+16*Math.max(0,facing))]);
+   }
+ }
+ const scale=Math.min(.92*w/(maxX-minX),.90*h/(maxY-minY));
+ for(const [p,m,l] of polygons){
+   for(let j=0;j<9;j+=3){
+      p[j]=(p[j]-(minX+maxX)*.5)*scale+w*.5;
+      p[j+1]=(p[j+1]-(minY+maxY)*.5)*scale+h*.5;
+   }
+   raster(p,m,l);
+ }
+ // Depth and material discontinuities show the boundaries between loose parts.
+ for(let i=w;i<w*(h-1);i++)if(surfaces[i]){
+   for(const j of [i-1,i+1,i-w,i+w]){
+     if(zBuffer[i]-zBuffer[j]>1.2||Math.abs(surfaces[i]-surfaces[j])>20){
+        pixels[i*4]*=.50;pixels[i*4+1]*=.50;pixels[i*4+2]*=.50;break;
+     }
+   }
+ }
+ ctx.putImageData(frame,0,0);
+}
+function request(){if(!pending){pending=true;requestAnimationFrame(draw)}}
+function classify(d,gap,n,thick,span,left,right){
+ if([d,span,left,right].some(x=>x!==null&&(!Number.isFinite(x)||x<0))||d===0||span===0)
+    return [true,"Use positive widths and nonnegative side spaces.","Leave unknown dimensions blank."];
+ const issues=[],notes=[];
+ if(span!==null){
+   if(span<=n)issues.push("Too little span along the pad.");
+   notes.push("Spare span along the face is "+round(span-n)+" mm.");
+ }
+ if(d!==null){
+   const inner=(gap-d)/2,outer=inner+thick;
+   if(d>104)issues.push("Beyond maximum opening in this direction.");
+   else if(inner<=0)issues.push("No free entry at this opening.");
+   if(inner>=0){
+     notes.push("Centered inside clearance is "+round(inner)+" mm per side. Each side needs more than "+round(outer)+" mm of free space.");
+     if(left!==null&&left<=outer)issues.push("Left side obstructed.");
+     if(right!==null&&right<=outer)issues.push("Right side obstructed.");
+   }else notes.push("At maximum opening the total spare width is "+round(104-d)+" mm.");
+ }
+ if(issues.length)return [true,issues.join(" "),notes.join(" ")];
+ if([d,span,left,right].includes(null))return [false,"More dimensions needed.",notes.join(" ")||"Enter a width to check the selected opening. No value is assumed for a blank field."];
+ return [false,"Positive nominal clearance on the indicated section.",notes.join(" ")];
+}
+function refresh(){
+ const profile=byId("profile").value,g=+byId("gap").value;
+ const [heel,nose]=faces[profile],heelCheck=byId("region").value==="heel";
+ write("pose",label[profile]+" pair  /  "+round(g)+" mm");
+ write("part","2 × jaw_"+profile+".stl");write("profileInfo",explanation[profile]);
+ write("gapVal",round(g)+" mm");
+ write("stopInfo",g===36?"Two 34 mm stops behind the shoes.":g===92?"Two 6 mm stops behind the shoes.":g===104?"No stops. Both shoes touch the end walls.":g===0?"First contact only. Keep the faces clear.":"Free motion without spacers. No latch holds this opening.");
+ write("heel",round(g+32)+" mm");write("nose",round(g+8)+" mm");
+ write("area",(heel*44+nose*12).toLocaleString("en-US")+" mm²");
+ for(const b of byId("settings").children)b.setAttribute("aria-pressed",String(+b.dataset.mm===g));
+ const num=id=>byId(id).validity.badInput?NaN:byId(id).value===""?null:byId(id).valueAsNumber;
+ const [warn,decision,detail]=classify(num("object"),g,heelCheck?heel:nose,heelCheck?16:4,num("span"),num("left"),num("right"));
+ byId("decision").classList.toggle("warn",warn);write("decision",decision);write("detail",detail);
+ request();
+}
+function setView(a,b){yaw=a;elev=Math.min(Math.PI/2,Math.max(0,b));request()}
+byId("reset").onclick=()=>setView(.58,.47);
+byId("front").onclick=()=>setView(0,0);
+byId("top").onclick=()=>setView(0,Math.PI/2);
+byId("lift").onclick=()=>{explode=!explode;byId("lift").setAttribute("aria-pressed",String(explode));request()};
+byId("clear").onclick=()=>{for(const k of ["object","left","right","span"])byId(k).value="";refresh()};
+for(const b of byId("settings").children)b.onclick=()=>{byId("gap").value=b.dataset.mm;refresh()};
+for(const id of ["object","left","right","span","profile","gap","tray","region"])byId(id).oninput=refresh;
+let start=null;
+cv.onpointerdown=e=>{start=[e.clientX,e.clientY,yaw,elev];cv.setPointerCapture(e.pointerId)};
+cv.onpointermove=e=>{if(start)setView(start[2]-(e.clientX-start[0])*.01,start[3]+(e.clientY-start[1])*.01)};
+cv.onlostpointercapture=cv.onpointerup=cv.onpointercancel=()=>{start=null};
+cv.onkeydown=e=>{
+ const delta={ArrowRight:[-.13,0],ArrowLeft:[.13,0],ArrowUp:[0,.13],ArrowDown:[0,-.13]}[e.key];
+ if(delta){e.preventDefault();setView(yaw+delta[0],elev+delta[1])}
+};
+refresh();
+</script>
+</html>

@@ -1,5 +1,26 @@
 # Household robot comparison
 
+## Integrated household tests · 22 December 2026 UTC
+
+The [one-camera controller](cx/INTEGRATED_RESULTS.md) completed all
+eight selected mug placements. A pre-motion check also recovered the
+moved side cup that defeated frozen Fable. Keep the original wrist
+with the integrated software for the next simulations. No other
+wrist improved its strict count on the crossed cases.
+
+| Selected strict outcomes | Checkpoint | Frozen Fable | Integrated |
+|---|---:|---:|---:|
+| [G8 mug placements](cx/results/cxjoin01_outcomes.json) | 3/8 | 4/8 | 8/8 |
+| [G9 nominal](cx/results/cxjoin02_outcomes.json) | 7/9 | 9/9 | 9/9 |
+| G9 side | 1/4 | 3/4 | 4/4 |
+
+All three columns use the same selected cases within each row.
+The [paired data](CROSS_BRANCH_COMPARISON.csv) separate components,
+the earlier table pilot, nominal and side conditions. The separate
+changed-mug test still failed in a changed room. Three passing
+heel controls and one new bar grasp do not add to these denominators.
+Generalization, wall-time reliability and physical readiness remain open.
+
 ## What the records establish · 16 December 2026 UTC
 
 Fable's largest improvement came in changed rooms. It gained **411 of
@@ -543,3 +564,12 @@ observer start, measured separately, earned no credit. The
 repeated video data matched all 348 original frames byte for byte.
 The seven other layouts and orientations and the component arms
 are still pending. The pilot is a subset of the planned study.
+
+## 17 December 2026 · Integrated follow-up registration
+
+The new [exclusive schedule](cx/ISOLATED_JOIN.md) keeps the frozen
+Fable controls and Codex components on identical registered inputs.
+Report the complete G8 and G9 panels separately. Exclude cross-schedule
+wall-time ratios. Preserve contact, command, trajectory and safety
+discrepancies. The stopped room trial adds no paired comparison here.
+The first table comparison remains provisional.

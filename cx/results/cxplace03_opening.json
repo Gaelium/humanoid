@@ -1,0 +1,152 @@
+{
+  "hold": "628ef0c57ac9958a24a477c23adba9b8b0d55e9691aabb9afbeae155bdfb2db6",
+  "source": "8d59060fb6b508efa29529a3977a4399b95947f0682b805da66d5772aecbafd7",
+  "subset": "ca4dc3fb79c4f66ba33afa1a969a90689f5bd2ac3f093628d7ceff5f8469ee48",
+  "rows": [
+    {
+      "cell": "both",
+      "methods": {
+        "S": {
+          "closing_range_mm": [
+            96.4,
+            96.4
+          ],
+          "carry_range_mm": [
+            96.0,
+            96.4
+          ],
+          "upper_bound_mm": 0.4,
+          "possible": [],
+          "possible_s": [],
+          "missing_pair_s": [
+            15.0,
+            15.05,
+            15.1
+          ],
+          "tip_or_strip_s": [],
+          "carry_samples": 108,
+          "raw_range_mm": [
+            96.01801323943869,
+            96.41870993700202
+          ],
+          "control_range": [
+            -9.0,
+            -9.0
+          ],
+          "all_minus_9": true,
+          "first_scored_loss": [
+            14.79,
+            "Place",
+            ""
+          ],
+          "tape": "5499de7d503430c95b8bd61e9e24a6fb9b70723f7b6cbadc7c3b6dae12d0b4e6"
+        },
+        "integrated": {
+          "closing_range_mm": [
+            96.4,
+            96.4
+          ],
+          "carry_range_mm": [
+            96.0,
+            96.4
+          ],
+          "upper_bound_mm": 0.4,
+          "possible": [],
+          "possible_s": [],
+          "missing_pair_s": [
+            14.8,
+            14.85,
+            15.1
+          ],
+          "tip_or_strip_s": [],
+          "carry_samples": 108,
+          "raw_range_mm": [
+            95.9999653538438,
+            96.41711946072104
+          ],
+          "control_range": [
+            -9.0,
+            -9.0
+          ],
+          "all_minus_9": true,
+          "first_scored_loss": [
+            14.735,
+            "Place",
+            ""
+          ],
+          "tape": "7a371502e0e1790e6516559fe0a07e6bae3d231c0ba78192c64f5205babeddff"
+        }
+      }
+    },
+    {
+      "cell": "item",
+      "methods": {
+        "S": {
+          "closing_range_mm": [
+            96.2,
+            96.2
+          ],
+          "carry_range_mm": [
+            96.0,
+            96.2
+          ],
+          "upper_bound_mm": 0.2,
+          "possible": [],
+          "possible_s": [],
+          "missing_pair_s": [],
+          "tip_or_strip_s": [],
+          "carry_samples": 108,
+          "raw_range_mm": [
+            96.0096434255319,
+            96.22035782349856
+          ],
+          "control_range": [
+            -9.0,
+            -9.0
+          ],
+          "all_minus_9": true,
+          "first_scored_loss": null,
+          "tape": "b588d5e5436587b7b9b9a03417368bb9de35b8647c5a9f6ce7b98b201e98da24"
+        },
+        "integrated": {
+          "closing_range_mm": [
+            96.2,
+            96.2
+          ],
+          "carry_range_mm": [
+            95.9,
+            96.2
+          ],
+          "upper_bound_mm": 0.3,
+          "possible": [],
+          "possible_s": [],
+          "missing_pair_s": [
+            16.35,
+            16.4
+          ],
+          "tip_or_strip_s": [],
+          "carry_samples": 107,
+          "raw_range_mm": [
+            95.9093802086553,
+            96.2473183589824
+          ],
+          "control_range": [
+            -9.0,
+            -9.0
+          ],
+          "all_minus_9": true,
+          "first_scored_loss": [
+            16.365,
+            "Place",
+            ""
+          ],
+          "tape": "a0657d351011882cb73a95aaddf856011581638ca37044268fe04ca66cd0cc4f"
+        }
+      }
+    }
+  ],
+  "actuator_sample_rate_Hz": 20,
+  "band_mm": 2.5,
+  "additional_task_rows": 0,
+  "dynamics_steps": 0
+}

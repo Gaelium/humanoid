@@ -1,0 +1,111 @@
+{
+  "batch": "cxcloth15",
+  "order": [
+    "short0",
+    "short1",
+    "long1",
+    "long0"
+  ],
+  "paired": null,
+  "rows": {
+    "long0": {
+      "first_grip_utc": "2026-12-17T03:30:06.933175+00:00",
+      "grip": {
+        "frames": 296,
+        "margin_mm": 18.63126337280325,
+        "sha256": "19c219e934c3d212565f8aee705367316212a2db5063d39cb8d7ff6740d6fa73",
+        "work": {
+          "elapsed_s": 2779.044,
+          "launches": 5,
+          "min_free_MiB": 7265,
+          "peak_activity_pct": 99,
+          "peak_cpu_C": 93.0,
+          "peak_gpu_C": 53,
+          "peak_worker_MiB": 192.0,
+          "suspended_s": 2405.486
+        }
+      },
+      "grip_flags": {
+        "collision": 11.44
+      },
+      "initial_dropouts": 1,
+      "last_grip_utc": "2026-12-17T23:21:53.715605+00:00",
+      "lower_N": 0.0,
+      "paired_of_480": 0
+    },
+    "long1": {
+      "first_grip_utc": "2026-12-17T01:11:34.684403+00:00",
+      "grip": {
+        "frames": 296,
+        "margin_mm": 14.098714828666282,
+        "sha256": "dd986f93eb1af0137dcaf3743366b860d2ab8c6ada75b8bf2bf1e097b751f93e",
+        "work": {
+          "elapsed_s": 3391.851,
+          "launches": 4,
+          "min_free_MiB": 7287,
+          "peak_activity_pct": 62,
+          "peak_cpu_C": 87.0,
+          "peak_gpu_C": 52,
+          "peak_worker_MiB": 192.0,
+          "suspended_s": 3012.448
+        }
+      },
+      "grip_flags": {
+        "collision": 11.45
+      },
+      "initial_dropouts": 0,
+      "last_grip_utc": "2026-12-17T02:46:49.686331+00:00",
+      "lower_N": 0.0,
+      "paired_of_480": 480
+    },
+    "short0": {
+      "first_grip_utc": "2026-12-16T23:36:08.691028+00:00",
+      "grip": {
+        "frames": 296,
+        "margin_mm": 18.741071012840088,
+        "sha256": "0e96b22c114396a12e0d023ae49b961509d2a52ce87791bbf3aabf90995fdd97",
+        "work": {
+          "elapsed_s": 1875.211,
+          "launches": 3,
+          "min_free_MiB": 7287,
+          "peak_activity_pct": 70,
+          "peak_cpu_C": 85.0,
+          "peak_gpu_C": 53,
+          "peak_worker_MiB": 192.0,
+          "suspended_s": 1598.065
+        }
+      },
+      "grip_flags": {
+        "collision": 11.44
+      },
+      "initial_dropouts": 8,
+      "last_grip_utc": "2026-12-17T00:06:37.180906+00:00",
+      "lower_N": 0.0,
+      "paired_of_480": 0
+    },
+    "short1": {
+      "first_grip_utc": "2026-12-17T00:43:04.587579+00:00",
+      "grip": {
+        "frames": 296,
+        "margin_mm": 14.221987544941666,
+        "sha256": "803b1e79104dcc5dd42152df3b2be5cab231b5a1d12fb8500d5dc0c68c5c9fc8",
+        "work": {
+          "elapsed_s": 1230.109,
+          "launches": 2,
+          "min_free_MiB": 7287,
+          "peak_activity_pct": 70,
+          "peak_cpu_C": 88.0,
+          "peak_gpu_C": 54,
+          "peak_worker_MiB": 192.0,
+          "suspended_s": 994.051
+        }
+      },
+      "grip_flags": {},
+      "initial_dropouts": 0,
+      "last_grip_utc": "2026-12-17T01:02:28.463697+00:00",
+      "lower_N": 0.0,
+      "paired_of_480": 480
+    }
+  },
+  "stage": "grip"
+}

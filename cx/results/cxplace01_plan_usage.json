@@ -1,0 +1,27 @@
+{
+  "elapsed_s": 26.03919267654419,
+  "exchanges": null,
+  "gross_per_s": 0.03840364839347683,
+  "guard": "warp-a81ae706e185420c9f07a899b54e1d30",
+  "including_cool_per_s": 0.003066747455249856,
+  "including_cool_s": 326.07836627960205,
+  "measured_span_s": 11.328610897064209,
+  "peak_worker_MiB": 256.0,
+  "source_sha256": "e0e531491276c5fcad599d2712152deb8b7a4d52fba556bd7e1dc6028ea5f787",
+  "span_worker": {
+    "max_gap_s": 11.322110414505005,
+    "mean_reported_sm_pct": 1.0,
+    "peak_sm_pct": 1,
+    "samples": 1
+  },
+  "steps": 1,
+  "unit": "complete camera and program screens",
+  "useful_per_s": 0.2232091389998157,
+  "useful_s": 4.480103298999893,
+  "worker": {
+    "max_gap_s": 24.55952739715576,
+    "mean_reported_sm_pct": 1.0,
+    "peak_sm_pct": 1,
+    "samples": 1
+  }
+}

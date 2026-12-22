@@ -1,0 +1,654 @@
+{
+  "cadquery": "2.6.1",
+  "checks": {
+    "checks": 140,
+    "guide_limits": [
+      0.2,
+      0.4,
+      0.6
+    ],
+    "matched": {
+      "broad": {
+        "heel_mm": 104,
+        "matched_mm3": 76690.12386,
+        "nose_mm": 64
+      },
+      "medium": {
+        "heel_mm": 64,
+        "matched_mm3": 48530.12386,
+        "nose_mm": 64
+      },
+      "slim": {
+        "heel_mm": 48,
+        "matched_mm3": 36397.592895,
+        "nose_mm": 48
+      },
+      "wide_seat": {
+        "heel_mm": 64,
+        "matched_mm3": 47661.592895,
+        "nose_mm": 48
+      }
+    },
+    "max_intersection_mm3": 0.0,
+    "poses": 28,
+    "rejected_half_mm": {
+      "36": 773.5999999999999,
+      "92": 773.5999999999999,
+      "104": 572.0000000000055
+    }
+  },
+  "estimates": {
+    "01_coupon": {
+      "solid": {
+        "g": 30.7,
+        "usd_before_tax": 0.68,
+        "usd_including_8pct": 0.73
+      },
+      "solid_cm3": 21.541,
+      "working": {
+        "g": 12.3,
+        "usd_before_tax": 0.27,
+        "usd_including_8pct": 0.29
+      }
+    },
+    "02_tray": {
+      "solid": {
+        "g": 115.5,
+        "usd_before_tax": 2.54,
+        "usd_including_8pct": 2.75
+      },
+      "solid_cm3": 81.018,
+      "working": {
+        "g": 46.2,
+        "usd_before_tax": 1.02,
+        "usd_including_8pct": 1.1
+      }
+    },
+    "03_broad_pair": {
+      "solid": {
+        "g": 385.8,
+        "usd_before_tax": 8.49,
+        "usd_including_8pct": 9.17
+      },
+      "solid_cm3": 270.528,
+      "working": {
+        "g": 154.3,
+        "usd_before_tax": 3.39,
+        "usd_including_8pct": 3.67
+      }
+    },
+    "04_stop_pairs": {
+      "solid": {
+        "g": 83.9,
+        "usd_before_tax": 1.85,
+        "usd_including_8pct": 1.99
+      },
+      "solid_cm3": 58.861,
+      "working": {
+        "g": 33.6,
+        "usd_before_tax": 0.74,
+        "usd_including_8pct": 0.8
+      }
+    },
+    "alternative_tray_20": {
+      "solid": {
+        "g": 116.5,
+        "usd_before_tax": 2.56,
+        "usd_including_8pct": 2.77
+      },
+      "solid_cm3": 81.705,
+      "working": {
+        "g": 46.6,
+        "usd_before_tax": 1.03,
+        "usd_including_8pct": 1.11
+      }
+    },
+    "alternative_tray_60": {
+      "solid": {
+        "g": 114.6,
+        "usd_before_tax": 2.52,
+        "usd_including_8pct": 2.72
+      },
+      "solid_cm3": 80.332,
+      "working": {
+        "g": 45.8,
+        "usd_before_tax": 1.01,
+        "usd_including_8pct": 1.09
+      }
+    },
+    "option_medium_pair": {
+      "solid": {
+        "g": 284.6,
+        "usd_before_tax": 6.26,
+        "usd_including_8pct": 6.76
+      },
+      "solid_cm3": 199.591,
+      "working": {
+        "g": 113.8,
+        "usd_before_tax": 2.5,
+        "usd_including_8pct": 2.7
+      }
+    },
+    "option_slim_pair": {
+      "solid": {
+        "g": 241.7,
+        "usd_before_tax": 5.32,
+        "usd_including_8pct": 5.74
+      },
+      "solid_cm3": 169.479,
+      "working": {
+        "g": 96.7,
+        "usd_before_tax": 2.13,
+        "usd_including_8pct": 2.3
+      }
+    },
+    "option_wide_seat_pair": {
+      "solid": {
+        "g": 282.1,
+        "usd_before_tax": 6.21,
+        "usd_including_8pct": 6.7
+      },
+      "solid_cm3": 197.854,
+      "working": {
+        "g": 112.9,
+        "usd_before_tax": 2.48,
+        "usd_including_8pct": 2.68
+      }
+    },
+    "reference_set": {
+      "solid": {
+        "g": 616.0,
+        "usd_before_tax": 13.55,
+        "usd_including_8pct": 14.64
+      },
+      "solid_cm3": 431.948,
+      "working": {
+        "g": 246.4,
+        "usd_before_tax": 5.42,
+        "usd_including_8pct": 5.85
+      }
+    }
+  },
+  "hardware_operation": false,
+  "inputs": {
+    "hardware/cad/inspect_fit.py": "a19e36bc0da8f7b8e91fc8ecddd95fcbe96ce4d9e58e53dea62bef30e3c8c1bc",
+    "hardware/cad/stl_check.py": "2a46fdc71695a797ce5309fa30c1cd61bfd5c19fa58c38b6bfd50e4e5fc39974",
+    "hardware/cad/surface_pair.py": "ac39534142307638d2bb852fcccbb0ac579ed30943c95aa486e359b33bddbca5",
+    "hardware/cx_gripper/build.py": "b5f38fd5d41abf89b3a556adec7f98555bfb09f53e2b5e1fa972f9be9690872e",
+    "hardware/cx_gripper/model.py": "62b8338e2f23e02c42bde4ee56e76af7f47df88394627687bd0f88b15f2a6919",
+    "robot/short_end.py": "1dde68a84eaf8ce50caf0fb83fe16ace72893e4cab97a769eaeb98f4abe4d322"
+  },
+  "physical_tests": 0,
+  "plates": {
+    "01_coupon": {
+      "depth_mm": 34.0,
+      "items": [
+        "coupon",
+        "key"
+      ],
+      "sha256": "616977a49da6841dc8bdbd4f4e2e81accce519bf782f6f9a963074608b3e71d5",
+      "width_mm": 90.0
+    },
+    "02_tray": {
+      "depth_mm": 112.0,
+      "items": [
+        "tray_40"
+      ],
+      "sha256": "987527d6aeced1ef4df0e9c686c20f27411847b90bb7f1c8e4440e69e76ad2a8",
+      "width_mm": 164.0
+    },
+    "03_broad_pair": {
+      "depth_mm": 104.0,
+      "items": [
+        "jaw_broad",
+        "jaw_broad"
+      ],
+      "sha256": "8ddeea35c2eff20c7d84bb92eedca875d00b0d4235c3056f4c371fc417d2f278",
+      "width_mm": 60.0
+    },
+    "04_stop_pairs": {
+      "depth_mm": 102.8,
+      "items": [
+        "stop_36",
+        "stop_36",
+        "stop_92",
+        "stop_92"
+      ],
+      "sha256": "1c1e2b7ad196e15d138ea75ad239270f744690bd8f4508b3e70da7107147e05b",
+      "width_mm": 104.0
+    },
+    "alternative_tray_20": {
+      "depth_mm": 112.0,
+      "items": [
+        "tray_20"
+      ],
+      "sha256": "36aa91eacefd3b7502fa605f12b1528f574dcbf3ae91b51e765aebb67adac7f8",
+      "width_mm": 164.0
+    },
+    "alternative_tray_60": {
+      "depth_mm": 112.0,
+      "items": [
+        "tray_60"
+      ],
+      "sha256": "6781d8652c212505c2732a6988e5595329d6e68bd9e82f6ade414641a9888005",
+      "width_mm": 164.0
+    },
+    "option_medium_pair": {
+      "depth_mm": 104.0,
+      "items": [
+        "jaw_medium",
+        "jaw_medium"
+      ],
+      "sha256": "91049fbf6a1bc1a2e7bd2b36a37c714cf868b1e01185580d12b29a26edf4dbc1",
+      "width_mm": 60.0
+    },
+    "option_slim_pair": {
+      "depth_mm": 104.0,
+      "items": [
+        "jaw_slim",
+        "jaw_slim"
+      ],
+      "sha256": "6f3efec7a6a426bebaf746a26237f0bc578349642cfe8198e7b462f953644e35",
+      "width_mm": 60.0
+    },
+    "option_wide_seat_pair": {
+      "depth_mm": 104.0,
+      "items": [
+        "jaw_wide_seat",
+        "jaw_wide_seat"
+      ],
+      "sha256": "b6fcea47a057e2f1fab5c431f86c5507de99c6a0726e287f38cf27ef2b9b9476",
+      "width_mm": 60.0
+    }
+  },
+  "step": {
+    "broad104": {
+      "parts": [
+        {
+          "name": "tray",
+          "volume_mm3": 81018.176
+        },
+        {
+          "name": "jaw_right",
+          "volume_mm3": 135264.20386
+        },
+        {
+          "name": "jaw_left",
+          "volume_mm3": 135264.20386
+        }
+      ],
+      "sha256": "e843cb0d4a45b5279ea0ca88f75afc28415879e891f0975603dac7589b495916"
+    },
+    "broad36": {
+      "parts": [
+        {
+          "name": "tray",
+          "volume_mm3": 81018.176
+        },
+        {
+          "name": "jaw_right",
+          "volume_mm3": 135264.20386
+        },
+        {
+          "name": "stop_36_right",
+          "volume_mm3": 20147.2
+        },
+        {
+          "name": "jaw_left",
+          "volume_mm3": 135264.20386
+        },
+        {
+          "name": "stop_36_left",
+          "volume_mm3": 20147.2
+        }
+      ],
+      "sha256": "328cb6f20efc6ac3864c6a69a6d812a8039ae80767b7177f47f8afafce892604"
+    },
+    "broad92": {
+      "parts": [
+        {
+          "name": "tray",
+          "volume_mm3": 81018.176
+        },
+        {
+          "name": "jaw_right",
+          "volume_mm3": 135264.20386
+        },
+        {
+          "name": "stop_92_right",
+          "volume_mm3": 9283.2
+        },
+        {
+          "name": "jaw_left",
+          "volume_mm3": 135264.20386
+        },
+        {
+          "name": "stop_92_left",
+          "volume_mm3": 9283.2
+        }
+      ],
+      "sha256": "ec7d9b45ecfb1bfbff2324e0235b4e7eb072ff8e331c352561310dbb07409f12"
+    },
+    "medium36": {
+      "parts": [
+        {
+          "name": "tray",
+          "volume_mm3": 81018.176
+        },
+        {
+          "name": "jaw_right",
+          "volume_mm3": 99795.40386
+        },
+        {
+          "name": "stop_36_right",
+          "volume_mm3": 20147.2
+        },
+        {
+          "name": "jaw_left",
+          "volume_mm3": 99795.40386
+        },
+        {
+          "name": "stop_36_left",
+          "volume_mm3": 20147.2
+        }
+      ],
+      "sha256": "e0bfa8f9804d616d0ba133b2d200714610159683b2c958d68e94cdb8bcac1a50"
+    },
+    "seat36": {
+      "parts": [
+        {
+          "name": "tray",
+          "volume_mm3": 81018.176
+        },
+        {
+          "name": "jaw_right",
+          "volume_mm3": 98926.87289
+        },
+        {
+          "name": "stop_36_right",
+          "volume_mm3": 20147.2
+        },
+        {
+          "name": "jaw_left",
+          "volume_mm3": 98926.87289
+        },
+        {
+          "name": "stop_36_left",
+          "volume_mm3": 20147.2
+        }
+      ],
+      "sha256": "060a99eca8325e48ff61e1836f8d6c3e513258bf5ec36a91005ace9115c6f9eb"
+    },
+    "slim36": {
+      "parts": [
+        {
+          "name": "tray",
+          "volume_mm3": 81018.176
+        },
+        {
+          "name": "jaw_right",
+          "volume_mm3": 84739.35289
+        },
+        {
+          "name": "stop_36_right",
+          "volume_mm3": 20147.2
+        },
+        {
+          "name": "jaw_left",
+          "volume_mm3": 84739.35289
+        },
+        {
+          "name": "stop_36_left",
+          "volume_mm3": 20147.2
+        }
+      ],
+      "sha256": "3e6783b5543ad0980cb1c129849c846a68cf704d309878222aae654ec076c81a"
+    }
+  },
+  "stl": {
+    "coupon": {
+      "bound_error_mm": 0.0,
+      "bounds_mm": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          66.0,
+          34.0,
+          14.8
+        ]
+      ],
+      "euler": 2,
+      "facets": 3612,
+      "relative_error": 3.7e-07,
+      "sha256": "58623d88bc44da9b79c8992f41f6892356fd503bb322dd775fe2537399a7208f",
+      "solid_cm3": 13.02888,
+      "vertices": 1808,
+      "volume_mm3": 13028.879908
+    },
+    "jaw_broad": {
+      "bound_error_mm": 0.0,
+      "bounds_mm": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          26.0,
+          104.0,
+          84.0
+        ]
+      ],
+      "euler": 2,
+      "facets": 352,
+      "relative_error": 8.9e-07,
+      "sha256": "499aba5752646136c38495ef69f74bb862cb8600126b8f2a90bbdc0ca6da0de5",
+      "solid_cm3": 135.2642,
+      "vertices": 178,
+      "volume_mm3": 135264.082949
+    },
+    "jaw_medium": {
+      "bound_error_mm": 0.0,
+      "bounds_mm": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          26.0,
+          104.0,
+          84.0
+        ]
+      ],
+      "euler": 2,
+      "facets": 352,
+      "relative_error": 1.21e-06,
+      "sha256": "c66d7315d787991bc3ad5138026a141378167fc7e4066360b59afdfaa52701a8",
+      "solid_cm3": 99.7954,
+      "vertices": 178,
+      "volume_mm3": 99795.282966
+    },
+    "jaw_slim": {
+      "bound_error_mm": 0.0,
+      "bounds_mm": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          26.0,
+          104.0,
+          84.0
+        ]
+      ],
+      "euler": 2,
+      "facets": 352,
+      "relative_error": 1.07e-06,
+      "sha256": "03b55b19df587711bf1edcc7fc16b574c3f62806b363869ccdcda0be0761cf1b",
+      "solid_cm3": 84.73935,
+      "vertices": 178,
+      "volume_mm3": 84739.26222
+    },
+    "jaw_wide_seat": {
+      "bound_error_mm": 0.0,
+      "bounds_mm": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          26.0,
+          104.0,
+          84.0
+        ]
+      ],
+      "euler": 2,
+      "facets": 360,
+      "relative_error": 9.2e-07,
+      "sha256": "e348cbe2a90ca88d6e5f835eee468b78efcaefe7b710f5153ae0f7c0503f1a02",
+      "solid_cm3": 98.92687,
+      "vertices": 182,
+      "volume_mm3": 98926.782213
+    },
+    "key": {
+      "bound_error_mm": 0.0,
+      "bounds_mm": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          16.0,
+          28.0,
+          19.0
+        ]
+      ],
+      "euler": 2,
+      "facets": 12,
+      "relative_error": 0.0,
+      "sha256": "9dfe439d1365f03e009852b5697556d5f833d7c42cd8f41ac553d8aa772cd565",
+      "solid_cm3": 8.512,
+      "vertices": 8,
+      "volume_mm3": 8512.0
+    },
+    "stop_36": {
+      "bound_error_mm": 0.0,
+      "bounds_mm": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          34.0,
+          102.8,
+          23.0
+        ]
+      ],
+      "euler": -2,
+      "facets": 68,
+      "relative_error": 9e-08,
+      "sha256": "b8d4d4eb443af22cda4b9aa97515581380e4939a29122882b737eebf002ce5f9",
+      "solid_cm3": 20.1472,
+      "vertices": 32,
+      "volume_mm3": 20147.201853
+    },
+    "stop_92": {
+      "bound_error_mm": 0.0,
+      "bounds_mm": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          6.0,
+          102.8,
+          23.0
+        ]
+      ],
+      "euler": 2,
+      "facets": 28,
+      "relative_error": 3e-08,
+      "sha256": "b1d850492cc37dbd953775515c5d26efaedefb3fe0a2a9b62b279d721c7adc36",
+      "solid_cm3": 9.2832,
+      "vertices": 16,
+      "volume_mm3": 9283.200256
+    },
+    "tray_20": {
+      "bound_error_mm": 0.0,
+      "bounds_mm": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          164.0,
+          112.0,
+          14.8
+        ]
+      ],
+      "euler": 2,
+      "facets": 252,
+      "relative_error": 7e-08,
+      "sha256": "f1541f999e1fb66086fafd53565ff6c82c4c1c3316eee8306d073bb9ab355e1a",
+      "solid_cm3": 81.70458,
+      "vertices": 128,
+      "volume_mm3": 81704.581557
+    },
+    "tray_40": {
+      "bound_error_mm": 0.0,
+      "bounds_mm": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          164.0,
+          112.0,
+          14.8
+        ]
+      ],
+      "euler": 2,
+      "facets": 252,
+      "relative_error": 3e-08,
+      "sha256": "fb42468605dac4f36c9d9893e3721c0f15d763542f77ebdc5cc30df203226d2c",
+      "solid_cm3": 81.01818,
+      "vertices": 128,
+      "volume_mm3": 81018.173635
+    },
+    "tray_60": {
+      "bound_error_mm": 0.0,
+      "bounds_mm": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          164.0,
+          112.0,
+          14.8
+        ]
+      ],
+      "euler": 2,
+      "facets": 252,
+      "relative_error": 4e-08,
+      "sha256": "9c5e58a8b6a0cf4df283fb983b1015fbe11ee52a1269af99c98c733b6e562907",
+      "solid_cm3": 80.33178,
+      "vertices": 128,
+      "volume_mm3": 80331.779214
+    }
+  },
+  "units": "mm",
+  "version": "cxgrip01"
+}

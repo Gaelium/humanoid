@@ -1,0 +1,785 @@
+{
+  "any_overlap": false,
+  "approved": false,
+  "cadquery": "2.6.1",
+  "fabrication": false,
+  "load": {
+    "approved": false,
+    "candidate": {
+      "block_tab_mm": 0.3999999999999986,
+      "edge_at_head_mm": 0.3800000000000008,
+      "end_closed_mm": 8.0,
+      "end_open_mm": 3.0,
+      "guide_pair_g": 151.07,
+      "inner_block_gap_mm": 1.6000000000000014,
+      "outer_rail_web_mm": 1.6999999999999993,
+      "rail_mm": 115.0
+    },
+    "carriage_mounts": [
+      [
+        -20.0,
+        -18.3
+      ],
+      [
+        -20.0,
+        -3.3000000000000007
+      ],
+      [
+        -7.0,
+        -18.3
+      ],
+      [
+        -7.0,
+        -3.3000000000000007
+      ],
+      [
+        6.0,
+        -18.3
+      ],
+      [
+        6.0,
+        -3.3000000000000007
+      ]
+    ],
+    "installed": false,
+    "normal_N": 36.0,
+    "original": {
+      "block_tab_mm": 0.6999999999999993,
+      "edge_at_head_mm": 0.08000000000000007,
+      "end_closed_mm": 2.5500000000000007,
+      "end_open_mm": 2.549999999999997,
+      "guide_pair_g": 128.0,
+      "inner_block_gap_mm": 1.0,
+      "outer_rail_web_mm": 2.0,
+      "rail_mm": 100.0
+    },
+    "profiles": [
+      {
+        "baseline": {
+          "factor": 2.404821439408233,
+          "passes_projection": false,
+          "sign": [
+            -1,
+            1,
+            -1,
+            -1,
+            1
+          ],
+          "use": 0.4158312894308175,
+          "vertex": [
+            1.0,
+            0.0,
+            3.0,
+            170.0,
+            0.0,
+            52.0,
+            1.0
+          ]
+        },
+        "heel": 104,
+        "low": {
+          "factor": 3.0679982902978025,
+          "passes_projection": true,
+          "sign": [
+            -1,
+            1,
+            -1,
+            -1,
+            1
+          ],
+          "use": 0.3259454228388545,
+          "vertex": [
+            1.0,
+            0.0,
+            3.5,
+            170.0,
+            0.0,
+            52.0,
+            1.0
+          ]
+        },
+        "low_tip": {
+          "factor": 2.9034295378254735,
+          "passes_projection": false,
+          "sign": [
+            -1,
+            1,
+            1,
+            -1,
+            -1
+          ],
+          "use": 0.3444202750478839,
+          "vertex": [
+            -1.0,
+            54.0,
+            -3.5,
+            184.0,
+            4.0,
+            32.0,
+            -1.0
+          ]
+        },
+        "matched": {
+          "factor": 3.8019820922835112,
+          "passes_projection": true,
+          "sign": [
+            -1,
+            1,
+            -1,
+            -1,
+            1
+          ],
+          "use": 0.2630207022883133,
+          "vertex": [
+            1.0,
+            0.0,
+            3.0,
+            170.0,
+            0.0,
+            52.0,
+            1.0
+          ]
+        },
+        "nose": 64,
+        "protected": {
+          "factor": 3.7992859469111746,
+          "passes_projection": true,
+          "sign": [
+            -1,
+            1,
+            -1,
+            -1,
+            1
+          ],
+          "use": 0.26320735369050113,
+          "vertex": [
+            1.0,
+            0.0,
+            3.5,
+            170.0,
+            0.0,
+            52.0,
+            1.0
+          ]
+        },
+        "tip": {
+          "factor": 3.672079644101629,
+          "passes_projection": true,
+          "sign": [
+            -1,
+            1,
+            1,
+            -1,
+            -1
+          ],
+          "use": 0.2723252480665215,
+          "vertex": [
+            -1.0,
+            54.0,
+            -3.5,
+            184.0,
+            4.0,
+            32.0,
+            -1.0
+          ]
+        }
+      },
+      {
+        "baseline": {
+          "factor": 2.501811737014304,
+          "passes_projection": false,
+          "sign": [
+            -1,
+            1,
+            -1,
+            -1,
+            1
+          ],
+          "use": 0.3997103319986074,
+          "vertex": [
+            1.0,
+            0.0,
+            3.0,
+            184.0,
+            0.0,
+            32.0,
+            1.0
+          ]
+        },
+        "heel": 64,
+        "low": {
+          "factor": 3.2141750256118127,
+          "passes_projection": true,
+          "sign": [
+            -1,
+            1,
+            -1,
+            -1,
+            1
+          ],
+          "use": 0.31112182505047364,
+          "vertex": [
+            1.0,
+            0.0,
+            3.5,
+            184.0,
+            0.0,
+            32.0,
+            1.0
+          ]
+        },
+        "low_tip": {
+          "factor": 2.9034295378254735,
+          "passes_projection": false,
+          "sign": [
+            -1,
+            1,
+            1,
+            -1,
+            -1
+          ],
+          "use": 0.3444202750478839,
+          "vertex": [
+            -1.0,
+            54.0,
+            -3.5,
+            184.0,
+            4.0,
+            32.0,
+            -1.0
+          ]
+        },
+        "matched": {
+          "factor": 3.97047007742727,
+          "passes_projection": true,
+          "sign": [
+            -1,
+            1,
+            -1,
+            -1,
+            1
+          ],
+          "use": 0.25185934675220273,
+          "vertex": [
+            1.0,
+            0.0,
+            3.0,
+            184.0,
+            0.0,
+            32.0,
+            1.0
+          ]
+        },
+        "nose": 64,
+        "protected": {
+          "factor": 3.967529765687654,
+          "passes_projection": true,
+          "sign": [
+            -1,
+            1,
+            -1,
+            -1,
+            1
+          ],
+          "use": 0.25204599815439055,
+          "vertex": [
+            1.0,
+            0.0,
+            3.5,
+            184.0,
+            0.0,
+            32.0,
+            1.0
+          ]
+        },
+        "tip": {
+          "factor": 3.672079644101629,
+          "passes_projection": true,
+          "sign": [
+            -1,
+            1,
+            1,
+            -1,
+            -1
+          ],
+          "use": 0.2723252480665215,
+          "vertex": [
+            -1.0,
+            54.0,
+            -3.5,
+            184.0,
+            4.0,
+            32.0,
+            -1.0
+          ]
+        }
+      },
+      {
+        "baseline": {
+          "factor": 2.6478300923470512,
+          "passes_projection": false,
+          "sign": [
+            -1,
+            1,
+            -1,
+            -1,
+            1
+          ],
+          "use": 0.3776677374013808,
+          "vertex": [
+            1.0,
+            0.0,
+            3.0,
+            184.0,
+            0.0,
+            24.0,
+            1.0
+          ]
+        },
+        "heel": 48,
+        "low": {
+          "factor": 3.40794902825807,
+          "passes_projection": true,
+          "sign": [
+            -1,
+            1,
+            -1,
+            -1,
+            1
+          ],
+          "use": 0.29343161875608725,
+          "vertex": [
+            1.0,
+            0.0,
+            3.5,
+            184.0,
+            0.0,
+            24.0,
+            1.0
+          ]
+        },
+        "low_tip": {
+          "factor": 3.044555466797289,
+          "passes_projection": true,
+          "sign": [
+            -1,
+            1,
+            1,
+            -1,
+            -1
+          ],
+          "use": 0.32845517544534897,
+          "vertex": [
+            -1.0,
+            54.0,
+            -3.5,
+            184.0,
+            4.0,
+            24.0,
+            -1.0
+          ]
+        },
+        "matched": {
+          "factor": 4.201664543558113,
+          "passes_projection": true,
+          "sign": [
+            -1,
+            1,
+            -1,
+            -1,
+            1
+          ],
+          "use": 0.2380009135982012,
+          "vertex": [
+            1.0,
+            0.0,
+            3.0,
+            184.0,
+            0.0,
+            24.0,
+            1.0
+          ]
+        },
+        "nose": 48,
+        "protected": {
+          "factor": 4.19837198469352,
+          "passes_projection": true,
+          "sign": [
+            -1,
+            1,
+            -1,
+            -1,
+            1
+          ],
+          "use": 0.23818756500038898,
+          "vertex": [
+            1.0,
+            0.0,
+            3.5,
+            184.0,
+            0.0,
+            24.0,
+            1.0
+          ]
+        },
+        "tip": {
+          "factor": 3.8433744450212335,
+          "passes_projection": true,
+          "sign": [
+            -1,
+            1,
+            1,
+            -1,
+            -1
+          ],
+          "use": 0.26018802339059505,
+          "vertex": [
+            -1.0,
+            54.0,
+            -3.5,
+            184.0,
+            4.0,
+            24.0,
+            -1.0
+          ]
+        }
+      },
+      {
+        "baseline": {
+          "factor": 2.6478300923470512,
+          "passes_projection": false,
+          "sign": [
+            -1,
+            1,
+            -1,
+            -1,
+            1
+          ],
+          "use": 0.3776677374013808,
+          "vertex": [
+            1.0,
+            0.0,
+            3.0,
+            184.0,
+            0.0,
+            24.0,
+            1.0
+          ]
+        },
+        "heel": 64,
+        "low": {
+          "factor": 3.40794902825807,
+          "passes_projection": true,
+          "sign": [
+            -1,
+            1,
+            -1,
+            -1,
+            1
+          ],
+          "use": 0.29343161875608725,
+          "vertex": [
+            1.0,
+            0.0,
+            3.5,
+            184.0,
+            0.0,
+            24.0,
+            1.0
+          ]
+        },
+        "low_tip": {
+          "factor": 3.044555466797289,
+          "passes_projection": true,
+          "sign": [
+            -1,
+            1,
+            1,
+            -1,
+            -1
+          ],
+          "use": 0.32845517544534897,
+          "vertex": [
+            -1.0,
+            54.0,
+            -3.5,
+            184.0,
+            4.0,
+            24.0,
+            -1.0
+          ]
+        },
+        "matched": {
+          "factor": 4.201664543558113,
+          "passes_projection": true,
+          "sign": [
+            -1,
+            1,
+            -1,
+            -1,
+            1
+          ],
+          "use": 0.2380009135982012,
+          "vertex": [
+            1.0,
+            0.0,
+            3.0,
+            184.0,
+            0.0,
+            24.0,
+            1.0
+          ]
+        },
+        "nose": 48,
+        "protected": {
+          "factor": 4.19837198469352,
+          "passes_projection": true,
+          "sign": [
+            -1,
+            1,
+            -1,
+            -1,
+            1
+          ],
+          "use": 0.23818756500038898,
+          "vertex": [
+            1.0,
+            0.0,
+            3.5,
+            184.0,
+            0.0,
+            24.0,
+            1.0
+          ]
+        },
+        "tip": {
+          "factor": 3.8433744450212335,
+          "passes_projection": true,
+          "sign": [
+            -1,
+            1,
+            1,
+            -1,
+            -1
+          ],
+          "use": 0.26018802339059505,
+          "vertex": [
+            -1.0,
+            54.0,
+            -3.5,
+            184.0,
+            4.0,
+            24.0,
+            -1.0
+          ]
+        }
+      }
+    ],
+    "rail_mounts": [
+      [
+        -32.5,
+        -10.8
+      ],
+      [
+        -12.5,
+        -10.8
+      ],
+      [
+        7.5,
+        -10.8
+      ],
+      [
+        27.5,
+        -10.8
+      ],
+      [
+        47.5,
+        -10.8
+      ],
+      [
+        67.5,
+        -10.8
+      ]
+    ],
+    "tangent_N": 30.599999999999998
+  },
+  "negative_control_mm3": 129.6000000000003,
+  "poses": [
+    {
+      "bodies": 41,
+      "carrier_mm": 0.0,
+      "intersection_calls": 105,
+      "nominal_added_g": 24.248088277646914,
+      "opening_mm": 0.0,
+      "overlap_mm3": [],
+      "pairs": 820,
+      "twist": 0.0
+    },
+    {
+      "bodies": 41,
+      "carrier_mm": -3.5,
+      "intersection_calls": 103,
+      "nominal_added_g": 24.24808827764691,
+      "opening_mm": 36.0,
+      "overlap_mm3": [],
+      "pairs": 820,
+      "twist": -0.3
+    },
+    {
+      "bodies": 41,
+      "carrier_mm": 3.5,
+      "intersection_calls": 90,
+      "nominal_added_g": 24.248088277646914,
+      "opening_mm": 92.0,
+      "overlap_mm3": [],
+      "pairs": 820,
+      "twist": 0.3
+    },
+    {
+      "bodies": 41,
+      "carrier_mm": 0.0,
+      "intersection_calls": 91,
+      "nominal_added_g": 24.248088277646907,
+      "opening_mm": 104.0,
+      "overlap_mm3": [],
+      "pairs": 820,
+      "twist": 0.0
+    },
+    {
+      "bodies": 41,
+      "carrier_mm": -3.5,
+      "intersection_calls": 92,
+      "nominal_added_g": 24.248088277646907,
+      "opening_mm": 108.0,
+      "overlap_mm3": [],
+      "pairs": 820,
+      "twist": 0.0
+    }
+  ],
+  "sources": {
+    "hardware/cad/inspect_fit.py": "a19e36bc0da8f7b8e91fc8ecddd95fcbe96ce4d9e58e53dea62bef30e3c8c1bc",
+    "hardware/cad/parts.py": "02d8ce94fbf2c167e0baaf9a311c155af0a44188ea517166810b92e063821680",
+    "hardware/cad/surface_pair.py": "ac39534142307638d2bb852fcccbb0ac579ed30943c95aa486e359b33bddbca5",
+    "hardware/cx_cost/guide_fit.py": "de54434d6d2a0227ad9e5553fdcf0291dc9fe0b69a2f5a93cd05b52d8c395171",
+    "hardware/cx_cost/guide_option.py": "f30cc587aa31d2ab37d2fcd514d063cf5d5c7cacaedf0d357a5eb9e3b0d3bcd1",
+    "hardware/cx_cost/hand_fit.py": "cafbfd1961e4e06306259bddf0ad68bcd8d6a25200e89f4ed8b7163bde6ec314",
+    "hardware/cx_gripper/build.py": "b5f38fd5d41abf89b3a556adec7f98555bfb09f53e2b5e1fa972f9be9690872e",
+    "robot/jaw_guide.py": "7fda2f8bae9eb779dc33cc01564ba082270a6a27c60483ac990dfe81b9d62e30"
+  },
+  "step": {
+    "jaw_0.step": {
+      "parts": [
+        {
+          "name": "spine",
+          "volume_mm3": 19728.77831
+        },
+        {
+          "name": "0_rail",
+          "volume_mm3": 4983.28546
+        },
+        {
+          "name": "0_block",
+          "volume_mm3": 6255.64271
+        },
+        {
+          "name": "0_rack",
+          "volume_mm3": 5971.31433
+        },
+        {
+          "name": "0_stem",
+          "volume_mm3": 9596.68065
+        },
+        {
+          "name": "0_core",
+          "volume_mm3": 61067.57009
+        },
+        {
+          "name": "0_skin",
+          "volume_mm3": 12002.71289
+        },
+        {
+          "name": "1_rail",
+          "volume_mm3": 4983.28546
+        },
+        {
+          "name": "1_block",
+          "volume_mm3": 6255.64271
+        },
+        {
+          "name": "1_rack",
+          "volume_mm3": 7802.79636
+        },
+        {
+          "name": "1_stem",
+          "volume_mm3": 9596.68065
+        },
+        {
+          "name": "1_core",
+          "volume_mm3": 61067.57009
+        },
+        {
+          "name": "1_skin",
+          "volume_mm3": 12002.71289
+        }
+      ],
+      "sha256": "2ce7866bdb316f0a241d9c67a0deb71819234771424db311f2b95b6e441b8180"
+    },
+    "jaw_104.step": {
+      "parts": [
+        {
+          "name": "spine",
+          "volume_mm3": 19728.77831
+        },
+        {
+          "name": "0_rail",
+          "volume_mm3": 4983.28546
+        },
+        {
+          "name": "0_block",
+          "volume_mm3": 6255.64271
+        },
+        {
+          "name": "0_rack",
+          "volume_mm3": 5971.31433
+        },
+        {
+          "name": "0_stem",
+          "volume_mm3": 9596.68065
+        },
+        {
+          "name": "0_core",
+          "volume_mm3": 61067.57009
+        },
+        {
+          "name": "0_skin",
+          "volume_mm3": 12002.71289
+        },
+        {
+          "name": "1_rail",
+          "volume_mm3": 4983.28546
+        },
+        {
+          "name": "1_block",
+          "volume_mm3": 6255.64271
+        },
+        {
+          "name": "1_rack",
+          "volume_mm3": 7802.79636
+        },
+        {
+          "name": "1_stem",
+          "volume_mm3": 9596.68065
+        },
+        {
+          "name": "1_core",
+          "volume_mm3": 61067.57009
+        },
+        {
+          "name": "1_skin",
+          "volume_mm3": 12002.71289
+        }
+      ],
+      "sha256": "63d1fb1e4a56ba03eda4f63bfee2c614edb32b52c4d492b91061cc345af58187"
+    }
+  }
+}

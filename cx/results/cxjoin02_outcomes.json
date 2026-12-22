@@ -1,0 +1,324 @@
+{
+  "batch": "cxjoin02",
+  "comparisons": {
+    "nominal": {
+      "k": {
+        "clean": true,
+        "disturbed": {
+          "at_least_ten_percent": true,
+          "control_s": 44.65,
+          "indices": [
+            0,
+            2,
+            3,
+            4,
+            6,
+            8
+          ],
+          "integrated_s": 23.35
+        },
+        "expected": 9,
+        "gains": [
+          0,
+          4
+        ],
+        "losses": [],
+        "missing": [],
+        "new_events": {},
+        "new_interference": [],
+        "new_silent": [],
+        "observed": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "strict": {
+          "delta": 0.2222222222222222,
+          "delta95": [
+            -0.3659636939649414,
+            0.6435644961445448
+          ],
+          "gains": 2,
+          "losses": 0,
+          "n": 9,
+          "new": 9,
+          "new95": [
+            0.7008549515804561,
+            0.9999999999999999
+          ],
+          "old": 7,
+          "old95": [
+            0.4525889691069889,
+            0.9367748928821532
+          ]
+        }
+      },
+      "s": {
+        "clean": true,
+        "disturbed": {
+          "at_least_ten_percent": true,
+          "control_s": 29.8,
+          "indices": [
+            0,
+            2,
+            3,
+            4,
+            6,
+            8
+          ],
+          "integrated_s": 23.35
+        },
+        "expected": 9,
+        "gains": [],
+        "losses": [],
+        "missing": [],
+        "new_events": {},
+        "new_interference": [],
+        "new_silent": [],
+        "observed": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "strict": {
+          "delta": 0.0,
+          "delta95": [
+            -0.38546650780560354,
+            0.38546650780560354
+          ],
+          "gains": 0,
+          "losses": 0,
+          "n": 9,
+          "new": 9,
+          "new95": [
+            0.7008549515804561,
+            0.9999999999999999
+          ],
+          "old": 9,
+          "old95": [
+            0.7008549515804561,
+            0.9999999999999999
+          ]
+        }
+      }
+    },
+    "side": {
+      "k": {
+        "clean": true,
+        "disturbed": {
+          "at_least_ten_percent": false,
+          "control_s": 14.95,
+          "indices": [
+            9,
+            11
+          ],
+          "integrated_s": 26.755
+        },
+        "expected": 4,
+        "gains": [
+          9,
+          11,
+          12
+        ],
+        "losses": [],
+        "missing": [],
+        "new_events": {},
+        "new_interference": [],
+        "new_silent": [],
+        "observed": [
+          9,
+          10,
+          11,
+          12
+        ],
+        "strict": {
+          "delta": 0.75,
+          "delta95": [
+            -0.5133998327437015,
+            0.9968602438243735
+          ],
+          "gains": 3,
+          "losses": 0,
+          "n": 4,
+          "new": 4,
+          "new95": [
+            0.5101091635454028,
+            1.0
+          ],
+          "old": 1,
+          "old95": [
+            0.04558726080970059,
+            0.699358157417598
+          ]
+        }
+      },
+      "s": {
+        "clean": true,
+        "disturbed": {
+          "at_least_ten_percent": false,
+          "control_s": 28.3175,
+          "indices": [
+            9,
+            11
+          ],
+          "integrated_s": 26.755
+        },
+        "expected": 4,
+        "gains": [
+          9
+        ],
+        "losses": [],
+        "missing": [],
+        "new_events": {},
+        "new_interference": [],
+        "new_silent": [],
+        "observed": [
+          9,
+          10,
+          11,
+          12
+        ],
+        "strict": {
+          "delta": 0.25,
+          "delta95": [
+            -0.6624900913361628,
+            0.8477699852319124
+          ],
+          "gains": 1,
+          "losses": 0,
+          "n": 4,
+          "new": 4,
+          "new95": [
+            0.5101091635454028,
+            1.0
+          ],
+          "old": 3,
+          "old95": [
+            0.300641842582402,
+            0.9544127391902995
+          ]
+        }
+      }
+    }
+  },
+  "completed": 55,
+  "decision": {
+    "all_component_checks_exact": true,
+    "eligible_for_simulation_review": true,
+    "faster_disturbed_segments": [
+      "nominal"
+    ],
+    "gained_over_each_control": true,
+    "no_new_warning": true
+  },
+  "expected": 55,
+  "failures": [
+    {
+      "events": [
+        "slider_speed",
+        "tip"
+      ],
+      "failed": [
+        "events"
+      ],
+      "name": "joinwatch0k"
+    },
+    {
+      "events": [
+        "slider_speed",
+        "tip"
+      ],
+      "failed": [
+        "events"
+      ],
+      "name": "joinwatch4k"
+    },
+    {
+      "events": [
+        "guide_limit",
+        "moved_during_retry",
+        "range",
+        "slider_speed",
+        "spring_force",
+        "spring_stop",
+        "tip",
+        "traction"
+      ],
+      "failed": [
+        "done",
+        "placed",
+        "events"
+      ],
+      "name": "joinwatch9k"
+    },
+    {
+      "events": [
+        "collision",
+        "declared",
+        "tip"
+      ],
+      "failed": [
+        "done",
+        "placed",
+        "interference",
+        "events"
+      ],
+      "name": "joinwatch9s"
+    },
+    {
+      "events": [
+        "collision",
+        "declared",
+        "tip"
+      ],
+      "failed": [
+        "done",
+        "placed",
+        "interference",
+        "events"
+      ],
+      "name": "joinwatch9v"
+    },
+    {
+      "events": [
+        "predicted_overlap"
+      ],
+      "failed": [
+        "done",
+        "placed",
+        "screen",
+        "events"
+      ],
+      "name": "joinwatch11k"
+    },
+    {
+      "events": [
+        "predicted_overlap"
+      ],
+      "failed": [
+        "done",
+        "placed",
+        "screen",
+        "events"
+      ],
+      "name": "joinwatch12k"
+    }
+  ],
+  "hardware_selected": false,
+  "next_missing": null,
+  "real_time_certified": false,
+  "source_sha256": "41647d0d1f81fabc161285f17f85a639e035d734289d198c4ce75c352c9b76cd",
+  "verified_frames": 28463
+}

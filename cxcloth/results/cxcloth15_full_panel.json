@@ -1,0 +1,261 @@
+{
+  "batch": "cxcloth15",
+  "order": [
+    "short0",
+    "short1",
+    "long1",
+    "long0"
+  ],
+  "paired": {
+    "advance": false,
+    "combined": 0,
+    "control": 0,
+    "gains": [],
+    "losses": [],
+    "pairs": 2
+  },
+  "rows": {
+    "long0": {
+      "carry_of_6120": 0,
+      "failures": [
+        "collision",
+        "acquire",
+        "pair",
+        "lift",
+        "slip"
+      ],
+      "first_full_utc": "2026-12-18T05:10:48.787625+00:00",
+      "first_grip_utc": "2026-12-17T03:30:06.933175+00:00",
+      "full": {
+        "frames": 449,
+        "margin_mm": 18.63126337280325,
+        "sha256": "d8f5f3fb92d1bf5f45e0fc049b29477c2365494cd843946c42aade0d20d42df2",
+        "work": {
+          "elapsed_s": 2400.792,
+          "launches": 1,
+          "min_free_MiB": 7257,
+          "peak_activity_pct": 68,
+          "peak_cpu_C": 79.0,
+          "peak_gpu_C": 54,
+          "peak_worker_MiB": 192.0,
+          "suspended_s": 1860.32
+        }
+      },
+      "grip": {
+        "frames": 296,
+        "margin_mm": 18.63126337280325,
+        "sha256": "19c219e934c3d212565f8aee705367316212a2db5063d39cb8d7ff6740d6fa73",
+        "work": {
+          "elapsed_s": 2779.044,
+          "launches": 5,
+          "min_free_MiB": 7265,
+          "peak_activity_pct": 99,
+          "peak_cpu_C": 93.0,
+          "peak_gpu_C": 53,
+          "peak_worker_MiB": 192.0,
+          "suspended_s": 2405.486
+        }
+      },
+      "grip_flags": {
+        "collision": 11.44
+      },
+      "hold_of_1400": 0,
+      "initial_dropouts": 1,
+      "last_full_utc": "2026-12-18T05:10:48.787625+00:00",
+      "last_grip_utc": "2026-12-17T23:21:53.715605+00:00",
+      "lower_N": 0.0,
+      "max_lower_N": 0.0,
+      "metrics": {
+        "hold_mm": 0.04693080224393853,
+        "lower_drag_mm": 1.3056429868372592e-05,
+        "lower_lift_mm": 0.15433273549214643,
+        "peak_contact_N": 0.010600657279913625,
+        "raised": 0.0,
+        "retreat_mm": 85.34361233171909,
+        "slip_mm": 67.46683926661089
+      },
+      "outcome": "fail",
+      "paired_of_480": 0
+    },
+    "long1": {
+      "carry_of_6120": 550,
+      "failures": [
+        "collision",
+        "pair",
+        "lift",
+        "slip"
+      ],
+      "first_full_utc": "2026-12-18T04:18:18.959378+00:00",
+      "first_grip_utc": "2026-12-17T01:11:34.684403+00:00",
+      "full": {
+        "frames": 449,
+        "margin_mm": 7.361444784943475,
+        "sha256": "9fd79416ab68b933a6364753f29b39bee22b5e8a3638641bdb4c9db72c70fcbd",
+        "work": {
+          "elapsed_s": 2405.376,
+          "launches": 1,
+          "min_free_MiB": 7270,
+          "peak_activity_pct": 74,
+          "peak_cpu_C": 79.0,
+          "peak_gpu_C": 54,
+          "peak_worker_MiB": 166.0,
+          "suspended_s": 1864.502
+        }
+      },
+      "grip": {
+        "frames": 296,
+        "margin_mm": 14.098714828666282,
+        "sha256": "dd986f93eb1af0137dcaf3743366b860d2ab8c6ada75b8bf2bf1e097b751f93e",
+        "work": {
+          "elapsed_s": 3391.851,
+          "launches": 4,
+          "min_free_MiB": 7287,
+          "peak_activity_pct": 62,
+          "peak_cpu_C": 87.0,
+          "peak_gpu_C": 52,
+          "peak_worker_MiB": 192.0,
+          "suspended_s": 3012.448
+        }
+      },
+      "grip_flags": {
+        "collision": 11.45
+      },
+      "hold_of_1400": 0,
+      "initial_dropouts": 0,
+      "last_full_utc": "2026-12-18T04:18:18.959378+00:00",
+      "last_grip_utc": "2026-12-17T02:46:49.686331+00:00",
+      "lower_N": 0.0,
+      "max_lower_N": 0.0,
+      "metrics": {
+        "hold_mm": 0.03620214217459061,
+        "lower_drag_mm": 0.014188594573274965,
+        "lower_lift_mm": 0.15433273549214643,
+        "peak_contact_N": 0.6572423867338026,
+        "raised": 0.0,
+        "retreat_mm": 85.34361099609987,
+        "slip_mm": 67.69959000924156
+      },
+      "outcome": "fail",
+      "paired_of_480": 480
+    },
+    "short0": {
+      "carry_of_6120": 0,
+      "failures": [
+        "collision",
+        "acquire",
+        "pair",
+        "lift",
+        "slip"
+      ],
+      "first_full_utc": "2026-12-18T00:28:28.388036+00:00",
+      "first_grip_utc": "2026-12-16T23:36:08.691028+00:00",
+      "full": {
+        "frames": 449,
+        "margin_mm": 18.741071012840088,
+        "sha256": "78facacd6fc257b0895cfc845876670beec8c9b041bcf6187e62489ce8e03d6a",
+        "work": {
+          "elapsed_s": 6192.974,
+          "launches": 1,
+          "min_free_MiB": 7274,
+          "peak_activity_pct": 95,
+          "peak_cpu_C": 75.0,
+          "peak_gpu_C": 50,
+          "peak_worker_MiB": 166.0,
+          "suspended_s": 5458.611
+        }
+      },
+      "grip": {
+        "frames": 296,
+        "margin_mm": 18.741071012840088,
+        "sha256": "0e96b22c114396a12e0d023ae49b961509d2a52ce87791bbf3aabf90995fdd97",
+        "work": {
+          "elapsed_s": 1875.211,
+          "launches": 3,
+          "min_free_MiB": 7287,
+          "peak_activity_pct": 70,
+          "peak_cpu_C": 85.0,
+          "peak_gpu_C": 53,
+          "peak_worker_MiB": 192.0,
+          "suspended_s": 1598.065
+        }
+      },
+      "grip_flags": {
+        "collision": 11.44
+      },
+      "hold_of_1400": 0,
+      "initial_dropouts": 8,
+      "last_full_utc": "2026-12-18T00:28:28.388036+00:00",
+      "last_grip_utc": "2026-12-17T00:06:37.180906+00:00",
+      "lower_N": 0.0,
+      "max_lower_N": 0.0,
+      "metrics": {
+        "hold_mm": 4.629483463247652e-07,
+        "lower_drag_mm": 1.2830077468122304e-05,
+        "lower_lift_mm": 0.15432679597315868,
+        "peak_contact_N": 0.009792168799322098,
+        "raised": 0.0,
+        "retreat_mm": 85.34361231543181,
+        "slip_mm": 67.46680051793597
+      },
+      "outcome": "fail",
+      "paired_of_480": 0
+    },
+    "short1": {
+      "carry_of_6120": 6120,
+      "failures": [
+        "slip"
+      ],
+      "first_full_utc": "2026-12-18T03:09:52.766464+00:00",
+      "first_grip_utc": "2026-12-17T00:43:04.587579+00:00",
+      "full": {
+        "frames": 449,
+        "margin_mm": 5.7184847395923,
+        "sha256": "6dd8f9ae36b9547e72ba7be328b07bea5176bf9bea6f8c9b06389440a37c6ead",
+        "work": {
+          "elapsed_s": 2317.538,
+          "launches": 1,
+          "min_free_MiB": 7280,
+          "peak_activity_pct": 78,
+          "peak_cpu_C": 78.0,
+          "peak_gpu_C": 53,
+          "peak_worker_MiB": 166.0,
+          "suspended_s": 1801.281
+        }
+      },
+      "grip": {
+        "frames": 296,
+        "margin_mm": 14.221987544941666,
+        "sha256": "803b1e79104dcc5dd42152df3b2be5cab231b5a1d12fb8500d5dc0c68c5c9fc8",
+        "work": {
+          "elapsed_s": 1230.109,
+          "launches": 2,
+          "min_free_MiB": 7287,
+          "peak_activity_pct": 70,
+          "peak_cpu_C": 88.0,
+          "peak_gpu_C": 54,
+          "peak_worker_MiB": 192.0,
+          "suspended_s": 994.051
+        }
+      },
+      "grip_flags": {},
+      "hold_of_1400": 1400,
+      "initial_dropouts": 0,
+      "last_full_utc": "2026-12-18T03:09:52.766464+00:00",
+      "last_grip_utc": "2026-12-17T01:02:28.463697+00:00",
+      "lower_N": 0.0,
+      "max_lower_N": 0.0,
+      "metrics": {
+        "hold_mm": 73.85756722884351,
+        "lower_drag_mm": 0.1236740058207836,
+        "lower_lift_mm": 0.5511664599942012,
+        "peak_contact_N": 5.3438957653551675,
+        "raised": 0.3592899013663014,
+        "retreat_mm": 85.11166988110539,
+        "slip_mm": 12.780910092974576
+      },
+      "outcome": "fail",
+      "paired_of_480": 480
+    }
+  },
+  "stage": "full"
+}

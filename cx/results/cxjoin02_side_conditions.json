@@ -1,0 +1,130 @@
+{
+  "dynamics_steps": 0,
+  "rows": [
+    {
+      "actual": {
+        "assets": "47cef1fca23af77955cc4f28e85ecea13da731b88cb8c0663c0ac597729c3cb7",
+        "initial": "dd5f9ccc44734294fa7d93e4c0221b4eef495826cad0ca60d3f943e071222441",
+        "machine": "f5439ea147dfee9f93a5a0903dd2ea1f800c94bd02d8655368b48ff9297f4d01",
+        "scene": "85f4fa4827b010768a662368a3f8bf72808a7acc26d5d3dd591d957dd457a539",
+        "seed": 930502
+      },
+      "code": "s",
+      "differences": [
+        [
+          "geom",
+          "lefttire",
+          "friction",
+          "0.7308981 .002 .0001",
+          "0.68 .002 .0001"
+        ],
+        [
+          "geom",
+          "righttire",
+          "friction",
+          "0.7308981 .002 .0001",
+          "0.68 .002 .0001"
+        ]
+      ],
+      "environment": 0.7308981,
+      "estimate": 0.68,
+      "frame": "60485aa80561c042f8b2bd61d6a4edb9752501dbfeab9e9461ace89ac7e79779",
+      "index": 9,
+      "plan": "8a11631797217ef3db180d2f5ffe9b50b5d753ad069de6e05d6aedfac58332f6"
+    },
+    {
+      "actual": {
+        "assets": "892c86fa47039d52334d0dc2adb11cde6ef8efa6835fc99791d4576fc826d0d0",
+        "initial": "dd5f9ccc44734294fa7d93e4c0221b4eef495826cad0ca60d3f943e071222441",
+        "machine": "5ebec51753ee4879e6293dfe0964ed771b53cf49de01a0a3b9afe73197a80544",
+        "scene": "85f4fa4827b010768a662368a3f8bf72808a7acc26d5d3dd591d957dd457a539",
+        "seed": 930502
+      },
+      "code": "m",
+      "differences": [
+        [
+          "geom",
+          "lefttire",
+          "friction",
+          "0.7308981 .002 .0001",
+          "0.68 .002 .0001"
+        ],
+        [
+          "geom",
+          "righttire",
+          "friction",
+          "0.7308981 .002 .0001",
+          "0.68 .002 .0001"
+        ]
+      ],
+      "environment": 0.7308981,
+      "estimate": 0.68,
+      "frame": "4160b960de1dab4120a3a4acaa0b49d83cb640e7887af36ba3b2a637b4d64647",
+      "index": 9,
+      "plan": "c6345d7699338d1f8db42166cbe29a2263d87b3c85fb286edae3dfa28fd5a703"
+    },
+    {
+      "actual": {
+        "assets": "20eaf8947076b2d03dbccc0cac2e51c85e38c6e3b1f5acd7c3737ec5b15fa334",
+        "initial": "dd5f9ccc44734294fa7d93e4c0221b4eef495826cad0ca60d3f943e071222441",
+        "machine": "6a7d1ad9e6759f889602eaf4f6b8dab06677ea896fb186871d938b7bb548a0c6",
+        "scene": "85f4fa4827b010768a662368a3f8bf72808a7acc26d5d3dd591d957dd457a539",
+        "seed": 930502
+      },
+      "code": "f",
+      "differences": [
+        [
+          "geom",
+          "lefttire",
+          "friction",
+          "0.7308981 .002 .0001",
+          "0.68 .002 .0001"
+        ],
+        [
+          "geom",
+          "righttire",
+          "friction",
+          "0.7308981 .002 .0001",
+          "0.68 .002 .0001"
+        ]
+      ],
+      "environment": 0.7308981,
+      "estimate": 0.68,
+      "frame": "aa522cbb8c2560e45093bf252eb79cc90155e888cbdcd7c1dfc5c18b71b806ae",
+      "index": 9,
+      "plan": "f19d748bf2a4f07c65466a59b6066cbdef1d9df1a3e56b8c756a92c9d836408b"
+    },
+    {
+      "actual": {
+        "assets": "9369546d7167664344c515235b7492201cb066653faf6f93d75145f377aa3946",
+        "initial": "e092e7eda23a36568a6c85df18d2113582cc0d60185a44d3b7bc4ac255705371",
+        "machine": "bacb82947d7fb26a67a11258582d14ee44a0496a4955cffcca8f0d659ad42750",
+        "scene": "5fee6f02d69a4409a54168c82eceb34824e3fbaa5ee824ce3053f7c4942bbb02",
+        "seed": 930575
+      },
+      "code": "s",
+      "differences": [
+        [
+          "geom",
+          "lefttire",
+          "friction",
+          "0.5789617 .002 .0001",
+          "0.68 .002 .0001"
+        ],
+        [
+          "geom",
+          "righttire",
+          "friction",
+          "0.5789617 .002 .0001",
+          "0.68 .002 .0001"
+        ]
+      ],
+      "environment": 0.5789617,
+      "estimate": 0.68,
+      "frame": "2b7085cc5f3a0272fb8a1127a8d8e1585809339f3f52b4674e9d2a58b5162f76",
+      "index": 11,
+      "plan": "8a11631797217ef3db180d2f5ffe9b50b5d753ad069de6e05d6aedfac58332f6"
+    }
+  ],
+  "subset": "ca4dc3fb79c4f66ba33afa1a969a90689f5bd2ac3f093628d7ceff5f8469ee48"
+}

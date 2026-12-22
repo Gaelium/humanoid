@@ -1,0 +1,27 @@
+{
+  "elapsed_s": 23.665776014328003,
+  "exchanges": null,
+  "gross_per_s": 431.00213548140573,
+  "guard": "warp-4051174ad08e4584a85aa9c149dd7202",
+  "including_cool_per_s": 31.507561782650015,
+  "including_cool_s": 323.73180985450745,
+  "measured_span_s": 0.0026121139526367188,
+  "peak_worker_MiB": 160.0,
+  "source_sha256": "624d979b52a00980d20575c5ef529c08aed3e0c83bfbfb41e30d1c7c1157ce4f",
+  "span_worker": {
+    "max_gap_s": 0.0026121139526367188,
+    "mean_reported_sm_pct": null,
+    "peak_sm_pct": null,
+    "samples": 0
+  },
+  "steps": 10200,
+  "unit": "active box intersections",
+  "useful_per_s": 5586592.206581406,
+  "useful_s": 0.0018257999909110367,
+  "worker": {
+    "max_gap_s": 23.665776014328003,
+    "mean_reported_sm_pct": null,
+    "peak_sm_pct": null,
+    "samples": 0
+  }
+}

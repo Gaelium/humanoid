@@ -1,0 +1,27 @@
+{
+  "elapsed_s": 2657.074145555496,
+  "exchanges": 9682,
+  "gross_per_s": 218.63146008616596,
+  "guard": "physics-92ff6b6b6a754521930acc9e3304192d",
+  "including_cool_per_s": 196.44742104859955,
+  "including_cool_s": 2957.1271381378174,
+  "measured_span_s": 2549.780915260315,
+  "peak_worker_MiB": 192.0,
+  "source_sha256": "4c4133add1b6e8d8363088ea117d5a7fc238fd135ab6664d06924548e8fc6ad0",
+  "span_worker": {
+    "max_gap_s": 8.597223043441772,
+    "mean_reported_sm_pct": 3.5584854631507774,
+    "peak_sm_pct": 6,
+    "samples": 1479
+  },
+  "steps": 580920,
+  "unit": "new shell substeps",
+  "useful_per_s": 227.83133896846667,
+  "useful_s": 2549.780915260315,
+  "worker": {
+    "max_gap_s": 102.42738938331604,
+    "mean_reported_sm_pct": 3.5584854631507774,
+    "peak_sm_pct": 6,
+    "samples": 1479
+  }
+}

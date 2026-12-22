@@ -11,6 +11,9 @@ from .twin import BASE,reference,require,sha
 
 def measured(folder):
     start,end = (json.loads(read(folder/(name+".json"))) for name in ("start","end"))
+    if "schedule" in start:
+        from .isolated_read import measured as isolated
+        return isolated(folder, start, end)
     raw = {p:read(folder/p) for p in ("samples.csv","result.json","thermal.csv")}
     require({p:sha(data) for p,data in raw.items()}==end["files"])
     samples = [[float(x) for x in row.split(",")] for row in raw["samples.csv"].decode().splitlines()]

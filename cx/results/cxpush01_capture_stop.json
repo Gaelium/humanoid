@@ -1,0 +1,24 @@
+{
+  "admission_and_elapsed_s": 395.68842124938965,
+  "elapsed_s": 95.60225653648376,
+  "guard": "warp-5793f58cd5b24cd4bd1cd8711b55c2a8",
+  "hashes": {
+    "clock.csv": "3f53863e1aea28fc2b8e421c5ed3473f8ba7524e2f919402ca5d7cdf6662c2e3",
+    "device.csv": "dfe90b7f4524990cde2f1204fb77dea8bed9dcc993c4ece8003f794ba12a4915",
+    "start.json": "b49c5eab874e50aad02d6be03e0844a431f9ea09e9e193e86b29af24be32cf79",
+    "stopped.json": "1e6b682c545d97acffed2fe1d8b9b76ba4b98b8a24c8fedf0d37035d6eef10a0",
+    "warp-5793f58cd5b24cd4bd1cd8711b55c2a8-worker.jsonl": "c2397e370ff760e0b77b3e00e27a0165f4c815df7df8dba260510a8748fae06b",
+    "worker.log": "34798f56edb90a94588a87d16affd113ce8d08c87349b272d6d4131fcac229fe"
+  },
+  "min_free_MiB": 7010,
+  "peak_gpu_C": 43,
+  "peak_package_C": 71.0,
+  "peak_worker_MiB": 430.0,
+  "process_sm": [
+    1,
+    1,
+    1
+  ],
+  "reason": "CUDA conditional body contains a memory allocation",
+  "timed_steps": 0
+}

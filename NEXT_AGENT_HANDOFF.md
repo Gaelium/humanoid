@@ -1,4 +1,82 @@
-# Review Codex Phase 2 without changing your working tree
+# Next shift
+
+**22 December 2026 UTC.** Read the latest local
+`.local/cx01/return-20261221/RESUME.md` first. The owner lifted the
+publication hold for verified work via the GitHub connector on
+`Gaelium/humanoid` branch `codex-development` only. Verify the
+destination, expected parent, tree and branch readback. Keep private
+records, drafts, environments, media and machine data local.
+
+The owner returned on 21 December. The travel evidence is archived.
+The new 4.5 GHz baseline, CUDA/EGL probe, combined Long grip and single
+bounded room qualification passed independent checks. Both allowances
+are used. Hold the room queue at 220/300. Keep 1:7 and one workload at
+a time. Recheck the live worker, boot, cap, counters and current evidence
+before any launch. No automatic retries, hardware operation or purchases.
+The changed-mug pair is complete with one strict success. Prioritize
+the integrated heel and utensil tests alongside the remaining registered
+textile motions. Earlier launch and publication directions are historical.
+
+**Travel pause · 19 December 2026.** All simulation work is stopped by
+owner request. No automatic restart. After the owner explicitly resumes,
+start at `.local/cx01/RESTART.md`, then read
+`.local/cx01/travel-20261219/RESUME.md` and the final entry of
+`.local/cx01/host-20261217/RESUME.md`. A review clone without these
+local records cannot establish machine readiness. Earlier launch
+instructions below are historical.
+
+**Standing priorities.** Integrated Codex/Fable comes first. The owner
+approved the local `SIM_TO_REAL_AMENDMENT.md` on
+18 December Central time. Its SHA-256 is
+`cd8bdfee6db643b2f67ac79e398fec428f0b0a10c813626f481a3eed2e4e36ca`.
+The overnight deferral ended when the owner returned. Keep fidelity
+and physical validation within the existing 20% of development effort.
+
+1. **Thermal and GPU entry.** On this boot the owner restored the
+   P-core cap. The ten-minute baseline, CUDA/EGL probe, one combined
+   Long grip, CPU pilot and 14 frozen room requests passed separately.
+   The room queue stops at 220/300. Do not reuse an older boot's
+   qualification. Recheck leases, policies, counters and fresh evidence.
+   The [Long friction carry](cxcloth/results19.md) resumed from the 53
+   saved blocks and passed the independent audit. The new [combined
+   Long grip](cxcloth/results20.md) has no full-motion clearance.
+   Preserve all original failures and the 12 mm slip requirement.
+   The next registered full motions are [openlong and openshort](cxcloth/results18.md).
+2. **Integrated manipulation.** The [G8, G9 and wrist comparisons](cx/INTEGRATED_RESULTS.md)
+   finished. Integrated G8 scored 8/8 and G9 13/13 on selected cases.
+   Keep both native controls and the original broad R2. The changed
+   mug pair delivered one of two strictly. Preserve the 12.304 mm
+   changed-room failure against 8 mm. The [descent forecasts](cx/INTEGRATED_RESULTS.md#can-a-gpu-forecast-select-a-descent-command--cxrigid11)
+   gave no usable direction and missed 18 disputed pairs in the
+   familiar room. Retain both CPU controls. The three [heel transfers](cx/HEEL.md)
+   passed on A. The [additional bar case](cx/results/cxheel02.json)
+   passed using a different grasp. Edge uncertainty remains on every
+   opposed sample. Keep [spoon actions](cx/UTENSIL.md) on the original
+   native plant under the isolated guard. Do not rerun a completed motion.
+3. **Fidelity and physical readiness.** The [gap register](SIM_GAP.md)
+   and blank K1–K5 sheets are ready. Prioritize R5 when K3 dimensions
+   arrive. Use existing K5 observations for flush cap versus continuous
+   face. Keep lift, relative slip, uncontrolled force and clean release
+   distinct. No new lift requested. The [R2 stereo port](cxreal/STEREO.md)
+   passed synthetic tests. Use exactly the two named G8 cases before
+   considering any larger comparison. Preserve independent session and
+   specimen splits. Follow R3/R4 and training gates. Fable owns R1 on
+   a later exclusive review shift. Cross-review remains pending.
+
+The signed trials use local source revision
+`575e323708b87d3384b6cccae1b5658df5de63da` with frozen Fable reference
+`9824e719022a6a34198d291a9e92998af14a4aaa`. Verify the active tree
+with `bash .local/cx01/check.sh` and the travel manifests. Preserve
+uncommitted changes and original records. Maintain 4.5 GHz P-cores,
+all thermal, numerical, storage, isolation and independent verification
+requirements. Keep the local source revision fixed under signed trials.
+No other branches, hardware operation, purchases, training or reserved evaluation
+access. Keep private captures and derived records under ignored
+`private/`. Keep older private evidence and local logs in place.
+
+## Earlier published checkpoint
+
+### Review Codex Phase 2 without changing your working tree
 
 From another clone with the correct origin, inspect the remote-tracking
 ref. Fetching changes local Git metadata only. No checkout, merge or push
@@ -627,3 +705,16 @@ and a second increment after the simulations ended. Preserve
 sink request and Grip stage have no outcome. Current integrated
 evidence remains the one-camera mug triplet. Complete component
 controls, recovery and the crossed wrist comparison after release.
+
+## 17 December 2026 · Superseding postboot status
+
+Start with [postboot evidence and gates](cx/POSTBOOT.md). Preserve 172
+of 300 room results and the unfinished D mug start. Do not repeat
+the J sink pilot. Review the package spike and changed hardware
+counters with host visibility. Recheck locks and sensors and collect
+a fresh baseline. No sustained validation passed. GPU devices were
+unavailable in the restricted session. Recheck NVIDIA access from a
+fresh host shell. No overlap until both independent validations pass.
+After CPU qualification prioritize [G8 component controls](cx/ISOLATED_JOIN.md)
+in the frozen order 0u, 0m, 0f. Preserve the first three results and
+the independent Fable implementation.

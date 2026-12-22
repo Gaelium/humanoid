@@ -1219,3 +1219,138 @@ component studies.
   concurrent work. Reproduce the [stop record](cx/results/cxthermal21_stop.json)
   with `python -I -B cx/restart_audit.py`. Check hardware counters
   even if sparse temperature samples appear cool.
+
+## 17 December 2026 · Postboot isolated trial
+
+The first 600 s baseline passed with 2,984 samples and a 79 °C
+package peak. One interrupted sink request completed under the
+original single-worker guard. The next launch saved 11 more results
+before stopping at 87 °C in scheduled rest. Hardware counters also
+advanced. The [interruption record](cx/results/cxthermal22_stop.json)
+preserves the 172/300 count. The D mug start remains incomplete.
+No sustained CPU qualification, GPU trial or concurrent work.
+The [isolated integrated controller schedule](cx/ISOLATED_JOIN.md)
+and comparison readers are ready for review. The original table
+triplet remains the only integrated G8 evidence.
+
+## 18 December 2026 · Sustained GPU work under a 4.5 GHz P-core limit
+
+The last native room continuation reached 176/300 before a package
+stop. Keep the incomplete request and hold additional benchmarking.
+After the owner capped the P-cores, the [fresh baseline](cx/HOST_TRIALS.md)
+peaked at 66 °C in ten minutes. Two separate garment motions passed
+100 and 35 complete loaded minutes. The second reached 916 shell
+substeps/s during intervals with two seconds of wall rest per served
+second. Both kept the measured CPU budget and hardware stops.
+Their [motion scores](cxcloth/results15.md) remain separate from
+thermal qualification. Native CPU clearance remains open.
+
+For [parallel plate physics](cx/PLATE_CONTACT.md), matching the
+Jacobian storage used by native MuJoCo cut median GPU batch time
+from 7.18 to 0.94 s across 411 measured states. A change in release
+contacts still makes some independent CPU references incompatible.
+Keep the native controls. [Camera-only planning and signed box
+distances](cx/MUG_ROUTES.md) passed on the first G8 mug task.
+These GPU stages cannot add to the recorded household task count.
+
+## 18 December 2026 · Separate qualifications and practical limits
+
+All four [original garment transfers](cxcloth/results15.md) now
+have independent full-length checks. The GPU shell advanced 5,884,560
+new substeps in 12,608.13 s across the four post-closure intervals.
+All four passed their sustained thermal screens. All four failed at
+least one handling gate. The revised Short retained its grip but
+reached 12.78091 mm slip against a fixed 12 mm maximum. Its
+[shallower command](cx/CUFF_LIFT.md) is a separate development
+candidate. Long needs a different contact solution earlier in the
+motion.
+
+The subsequent [single bounded CPU test](cx/results/cxthermal22_qualified.json)
+passed 62 full minutes at a 71 °C peak. Stop the original room panel
+at **190/300**. Keep all registered actions isolated and review each
+group before advancing. No changes to the owner's P-core limit,
+independent controls, safety gates or hardware. GitHub publication
+remains on hold.
+
+The [695-world mug calculation](cx/MUG_PREDICTION.md) now fits in
+memory using one graph loop. The [measured passes](cx/results/cxrigid04.json)
+and [worker sample record](cx/results/cxrigid04_usage.json) separate
+actual world steps, repeated predictions and end-to-end times.
+Retain the CPU veto on the 12 disputed predictions. The
+[side-panel study](cx/WATCH_ROUTES.md) also found disagreements
+on capsule contact. A signed clearance on boxes alone cannot
+authorize a reach.
+
+## 18 December 2026 · Complete G8 and two new action results
+
+The [full camera comparison](cx/INTEGRATED_RESULTS.md) passed
+independent readback on all 36 requests and 9,707 frames. On the
+eight primary requests the integrated system delivered 8 mugs, the
+checkpoint 3 and frozen Fable 4. No additional strict success from
+either wrist change on the four tested requests. The new −78.75°
+table task used a GPU-derived camera estimate and route and obstacle
+vetoes before a complete native execution. It finished within 0.370 mm,
+with release and support verified. Staged latency remains high.
+
+The [44 mm lift](cxcloth/results15.md) also passed. On the original
+Short grasp it reduced peak slip from 12.781 to 11.702 mm, still with
+2.3 N effort, retaining 49.596 mm held height. Keep the 0/4 registered
+outcome and report the extra development attempt separately.
+Unresolved work includes Long acquisition, recovery, wrist controls,
+bar planning latency, physical validation and cost reduction.
+
+## 21 December 2026 UTC · Daytime return and GPU qualification
+
+The owner restored the P-core limit to 4.5 GHz after reboot. The fresh 600 s screen peaked at 57 °C, with no counter changes. Real CUDA/EGL passed. The travel interruption of Long friction full was independently reconciled to the original owner marker and the 53-block numerical chain. Preserve that abort and sampler gap, without throughput or qualification credit. The next new tick is 48,001 subject to both isolated qualifications.
+
+The [new Long grip](cxcloth/results20.md) retained 480/480 opposed checks with no lower pickup or event and passed a separate 296-frame read. A softer high-friction surface reduced both measured peak loads. It adds no completed transfer and establishes no release or physical material claim. New GPU work yielded 191.35 fresh shell substeps/s and 161.14/s including successful admission. The CPU and GPU peaked at 75 and 49 °C. The worker averaged 3.13% sampled SM and peaked at 192 MiB. All 50 fresh minutes passed at fixed 1:7.
+
+The [integrated original wrist](cx/INTEGRATED_RESULTS.md) still leads on selected development tasks. G8 is 8/8 versus frozen Fable 4/8 and checkpoint 3/8. G9 is 13/13 versus 12/13 and 8/13. The changed mug's earlier 11.611 mm slip against an 8 mm allowance is the next specific transfer failure. Both new camera-derived controls verified from storage. The dry delivered estimate remains [USD 5,380.98](hardware/cx_cost/rollup.md), already USD 380.98 over the complete-system target. No build or generalization claim. The [R3 and R4 plan](cxreal/CLOTH_SERVO.md) keeps physical measurements separate from simulations. No hardware use, purchases, external sharing or publication.
+
+## 21–22 December UTC · Qualification and two household outcomes
+
+Both isolated 1:7 tests passed independent review. The native pilot
+and remaining 14 finished at 220/300. The main 44 minutes peaked at
+66 °C with p95 57 °C. No additional queue. The resumed
+[Long grip through release](cxcloth/results19.md) completed a further
+115 thermal minutes with no counter increase. Fresh rate 205.46
+substeps/s, 191.92/s including replay and admission, PID SM 3.23%
+and 166 MiB peak for 1,423,140 useful substeps. The independent
+449-frame check preserved all 53 travel blocks. Higher friction
+alone passed both Short and Long, at 9.961 and 7.161 mm slip.
+The unchanged original panel is still 0/4. Keep the replaceable
+face as a candidate. No measured coefficient or material decision.
+
+[Integrated changed mug](cx/INTEGRATED_RESULTS.md) scored 1/2 against
+1/2 prior. Both GPU screens matched all 6,043,728 box comparisons
+but the combined room and mug change still slipped 12.304 mm against
+8 mm. The familiar room stayed successful at 5.470 mm. Both settled
+and separated. The loss appeared on descent at a sampled 9 N command,
+without a corresponding sampled G9 aperture warning. Keep the
+failure and the original force. No new generalization claim.
+
+## 22 December UTC · Narrower hand and paired evidence
+
+The reduced A heel delivered [three registered transfers and a
+separate edge case](cx/INTEGRATED_RESULTS.md) without intervention.
+The changed model saves 42.083 g. The bar case switched grasps and
+all 136 opposed samples depended on uncertain edge contact. Keep the
+original wrist and broad R2. Preserve the [passive fit kit](hardware/cx_gripper/README.md)
+and [flush contact options](hardware/cx_gripper/face-fit.md) as design
+inputs. No change to the $5,380.98 reference or $5,000 target.
+
+The [comparison table](CROSS_BRANCH_COMPARISON.md) now includes
+all 57 paired rows from the two integrated panels. All 250 earlier
+rows are unchanged. The owner lifted the publication hold for verified
+work through the GitHub connector on `codex-development` alone.
+The [supervisor update](https://github.com/Gaelium/humanoid/commit/dcb1b8d89c2c05aed04e580b20e8d347e5829a9c)
+was verified against its four local file hashes. The frozen controls,
+owner instructions, raw measurements and media remain separate.
+
+The [descent forecasts](cx/INTEGRATED_RESULTS.md#can-a-gpu-forecast-select-a-descent-command--cxrigid11)
+covered 1,558 unique worlds and 31,160 unique steps. At 1:7 the five
+bitwise repeat passes totaled 155,800 timed steps. Peak allocation
+was 2,314 MiB and peak GPU temperature was 49 °C. The device projection
+matched independent quaternion conversion. Neither case offered a
+resolved axial preference at Place. The item-only screen missed 18
+numerical disputes. Keep that rule out of autonomous command selection.

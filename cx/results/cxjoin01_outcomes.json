@@ -1,0 +1,215 @@
+{
+  "batch": "cxjoin01",
+  "comparisons": {
+    "layouts": {
+      "k": {
+        "clean": true,
+        "expected": 8,
+        "gains": [
+          0,
+          2,
+          4,
+          6,
+          7
+        ],
+        "losses": [],
+        "missing": [],
+        "new_events": {},
+        "new_interference": [],
+        "new_silent": [],
+        "observed": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "strict": {
+          "delta": 0.625,
+          "delta95": [
+            -0.21323154335192204,
+            0.9340257105388845
+          ],
+          "gains": 5,
+          "losses": 0,
+          "n": 8,
+          "new": 8,
+          "new95": [
+            0.6755924351161198,
+            0.9999999999999999
+          ],
+          "old": 3,
+          "old95": [
+            0.13684428582359742,
+            0.6942576053973727
+          ]
+        }
+      },
+      "s": {
+        "clean": true,
+        "expected": 8,
+        "gains": [
+          0,
+          2,
+          4,
+          6
+        ],
+        "losses": [],
+        "missing": [],
+        "new_events": {},
+        "new_interference": [],
+        "new_silent": [],
+        "observed": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "strict": {
+          "delta": 0.5,
+          "delta95": [
+            -0.2929857928548937,
+            0.8712332766265145
+          ],
+          "gains": 4,
+          "losses": 0,
+          "n": 8,
+          "new": 8,
+          "new95": [
+            0.6755924351161198,
+            0.9999999999999999
+          ],
+          "old": 4,
+          "old95": [
+            0.21521606221387762,
+            0.7847839377861224
+          ]
+        }
+      }
+    }
+  },
+  "completed": 36,
+  "decision": {
+    "all_component_checks_exact": true,
+    "eligible_for_simulation_review": true,
+    "faster_disturbed_segments": [],
+    "gained_over_each_control": true,
+    "no_new_warning": true
+  },
+  "expected": 36,
+  "failures": [
+    {
+      "events": [
+        "range_no_object"
+      ],
+      "failed": [
+        "no_motion",
+        "task_gate",
+        "events"
+      ],
+      "name": "join0k"
+    },
+    {
+      "events": [
+        "range_no_object"
+      ],
+      "failed": [
+        "no_motion",
+        "task_gate",
+        "events"
+      ],
+      "name": "join0s"
+    },
+    {
+      "events": [
+        "range_no_object"
+      ],
+      "failed": [
+        "no_motion",
+        "task_gate",
+        "events"
+      ],
+      "name": "join2k"
+    },
+    {
+      "events": [
+        "range_no_object"
+      ],
+      "failed": [
+        "no_motion",
+        "task_gate",
+        "events"
+      ],
+      "name": "join2s"
+    },
+    {
+      "events": [
+        "range_no_object"
+      ],
+      "failed": [
+        "no_motion",
+        "task_gate",
+        "events"
+      ],
+      "name": "join4k"
+    },
+    {
+      "events": [
+        "range_no_object"
+      ],
+      "failed": [
+        "no_motion",
+        "task_gate",
+        "events"
+      ],
+      "name": "join4s"
+    },
+    {
+      "events": [
+        "range_no_object"
+      ],
+      "failed": [
+        "no_motion",
+        "task_gate",
+        "events"
+      ],
+      "name": "join6k"
+    },
+    {
+      "events": [
+        "range_no_object"
+      ],
+      "failed": [
+        "no_motion",
+        "task_gate",
+        "events"
+      ],
+      "name": "join6s"
+    },
+    {
+      "events": [
+        "axis_lift",
+        "reach",
+        "speed"
+      ],
+      "failed": [
+        "no_motion",
+        "task_gate",
+        "events"
+      ],
+      "name": "join7k"
+    }
+  ],
+  "hardware_selected": false,
+  "next_missing": null,
+  "real_time_certified": false,
+  "source_sha256": "0051851f22d0590e0cce8a3b8239b6a506a2f5b31ed1fc538d1953239c946607",
+  "verified_frames": 9707
+}

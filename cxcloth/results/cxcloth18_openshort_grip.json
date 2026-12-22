@@ -1,0 +1,370 @@
+{
+  "utc": "2026-12-19T11:54:06.151776+00:00",
+  "run": "c6c0394046944599bb52f6f2082c2704",
+  "revision": "575e323708b87d3384b6cccae1b5658df5de63da",
+  "execution_revision": "575e323708b87d3384b6cccae1b5658df5de63da",
+  "resume": true,
+  "through": "grip",
+  "max_blocks": null,
+  "root_sha256": "168fcfeb5d795be69578e1e402f037d219c0005cd78d142522ae528df6601cfd",
+  "source": {
+    "batch": "cxcloth18",
+    "base": {
+      "batch": "cxcloth17",
+      "base": {
+        "batch": "cxcloth15",
+        "checkpoint": "0db3004dc9689f8f8f0aa4af2199df5ce8d044ee",
+        "runtime": {
+          "python": "3.12.16",
+          "platform": "x86_64",
+          "mujoco-core": "4.1.0",
+          "mujoco-warp": "4.1.0",
+          "warp-lang": "1.20.1+cu12",
+          "newton": "1.9.0",
+          "nvidia-ml-py": "13.620.70",
+          "numpy": "2.2.6",
+          "scipy": "1.15.3",
+          "mujoco": "4.1.0",
+          "lock": "07bb62f6399509f47c5cc4017c0b88ba29fd0ca89c6fbbd1b8933c1f3abf64fa"
+        },
+        "historical_sha256": "96207a10ad6d45f581a0640b1c70bae59fc0df70071f130c66f3bed928871d37",
+        "robot_sha256": "b2dfa0e28ac93dd5d245f79f3c0242d8d1fe722423b9c94e360eb92fcad83f54",
+        "source_sha256": {
+          "access.py": "3b7a8b4c1c26bc018695a7ea81e882a64b924249971f42c21b62b11b5d9ed2b9",
+          "cuff.py": "e90ffd258ff4434cce9524771a01b2081ac6feb1d2ee7c934c478d9f5caa8b57",
+          "transport.py": "1a62dc6697b7eb7078eace3562370c057c6f9cbbdd490f7591046ff16927fa64",
+          "reaction.py": "85450895dcc62b72a00fcabc78a721ff9748ce192517ef7a6338393f072758bd",
+          "moving.py": "f43bd9f1bf2252229a44d439d985a79973bd2c21f820c50d9bf266208ea2aeaa",
+          "material_sites.py": "9c902198557bd8525d4fa8bb17333b028d7ac5a128238b420c570762dc6130db",
+          "coupled_setup.py": "46566ec1e9ade498359adde20ca4fe8bd658872331e39c6793cdc5fb756f019b",
+          "coupled_log.py": "860537b8315125779c070378257564a0ee75124ed0118049abd41a0d7dc10cf8",
+          "coupled_study.py": "8cefb79401d14902cf7b56cbbba8c940a7d453461b34da2f91bb46b57caa8b4b",
+          "kernel_control.py": "49942c873db7cc6d68dc4735c6be3d261ff406a0a66f54b3b55946a59dc585e6",
+          "protocol09.md": "9875f9c9744d510cfbfa7ddf0147f05db6d16fad47b1dcf4163e860bedefd151"
+        },
+        "additions": {
+          "transfer.py": "30a070b54bb6cf6a8419ed2bdfa9af1905212441b5998736dfe005f3e7fdb5c6",
+          "protocol15.md": "8ac01a502ceac2187e475bff313b09d6b0523944c4870257de9c426989193647",
+          "coupled_frames.py": "7ebb64ed76850c961bddd37fed8f6250aa4c3c1a7fdec0901450c14df6cff02c",
+          "carry.py": "d80ff40687b72888a04f16e1de3a9540ed5798ad3db929290eca633f8b5aeb51",
+          "coupled_audit.py": "a9c0602d3b8dd94d7132f23ccd81de93c67998b7f9bc77dd452485cbf73504a9"
+        }
+      },
+      "additions": {
+        "cuff_reach.py": "ab478200133d7296b8c204110926fc42b44d585b3cd98265a7642a2380aa25aa",
+        "CUFF_REACH.md": "b94a5c804b0a940289a60f742d893127bde29e412a3fafcecd76249351b4ef67",
+        "cuff_lift.py": "44f4f5b76b7218d49e2765829538771d78567fe05288897989527a871ae6d4c5",
+        "CUFF_LIFT.md": "fc53429f62dbf37b6f938bdff9decb8526ec303089d40f9247fa43548195ab70"
+      },
+      "controls": "5694755daad6c4730b045759ee454fe34d1f58c391a569fc4356b02f831c6f42",
+      "panel": "fc7f857b64a159ff7297e80616e30cd4197fe45ba0a58b9a7a34e6468e408d20",
+      "short": "9cb6e29982a592b90f6966fc132704c680aa3255d142a24e08669acca2d86f95"
+    },
+    "additions": {
+      "cuff_opening.py": "f8aa50ef9ff215c1026f7af3ff28d1a8b9d4fc0b3fbd5f2320e6aea24dcaf084",
+      "CUFF_OPENING.md": "89461af46e4aac322c736ccc47b33843bd813b23d031e359c73b58a9e8b5e2f8",
+      "cuff_reach.py": "ab478200133d7296b8c204110926fc42b44d585b3cd98265a7642a2380aa25aa",
+      "CUFF_REACH.md": "b94a5c804b0a940289a60f742d893127bde29e412a3fafcecd76249351b4ef67",
+      "cuff_lift.py": "44f4f5b76b7218d49e2765829538771d78567fe05288897989527a871ae6d4c5",
+      "CUFF_LIFT.md": "fc53429f62dbf37b6f938bdff9decb8526ec303089d40f9247fa43548195ab70"
+    },
+    "controls": "43fd7cff7e0390c14a050a42e1786e432b2aa47946292c2d64828f24c59d6c35",
+    "preceding": {
+      "cxcloth17_reachlong_grip.json": "64ffaa5433eb3ae7a8656cffa7e5d8d41e72f69b7c9563d5023f08a2529e25dd",
+      "cxcloth17_reachlong_grip_audit.json": "0dee5778f2da061b6c1a3b36a5e76dd7a873e4c16abe256f0decb91c8c946fed",
+      "cxcloth17_reachlong_grip_jobs.json": "ff3e07e8ea8648c5fc41c0f6c2b1e8be02c211ca480dd2ae45136e8e18a73b61",
+      "cxcloth17_reachshort_grip.json": "eb715d400c1a4f95018b315bcc517b42b826445381bf3748bf8cafebf811e111",
+      "cxcloth17_reachshort_grip_audit.json": "4d62c662000743c87f4bd6f31e39ed1e9dd3f22e70f36bc0a4fa02a277987392",
+      "cxcloth17_reachshort_grip_jobs.json": "d2d2f8ab9ae12ed1dc22e58ab8415e861d9d236e71a580a5dab65d82481cd3a5",
+      "cxcloth17_reachlong_full.json": "0676a65d23fd752bd341366813f970168e3ad8d6bd28e10e8888b95bbc8a9226",
+      "cxcloth17_reachlong_full_audit.json": "e64bf8e501a3501feb8f49272009a616f603c9475c5c50f734e74c7200290b70",
+      "cxcloth17_reachlong_full_jobs.json": "8fb4380c55e98316053c22cb5f6c60d20e4bb1ce143979953ac4ec6aad848adf",
+      "cxcloth17_reachshort_full.json": "624618e81c2f4b5b202db0ae2b9e945bee08966a3a4cc2aadd83e3c7b8e25eae",
+      "cxcloth17_reachshort_full_audit.json": "250a405b576d63125158836da53a7bb9d0d116ad8784883d73df6bcab9a7a4a0",
+      "cxcloth17_reachshort_full_jobs.json": "ce5d98a18c16d56e591e5594147573e9a6556857efb42056a1b86469885f92b8"
+    },
+    "geometry": "e9d59611d51fc08f03c330d64c0385a37907911a643415a5536c4478bf4874a5"
+  },
+  "cell": {
+    "cell": "openshort",
+    "pattern": {
+      "length_mm": 168,
+      "width_mm": 70,
+      "mass_g": 18,
+      "x_mm": -10,
+      "y_mm": -21,
+      "yaw": 0.04
+    },
+    "inputs": {
+      "end": 2,
+      "rule": "stagger12",
+      "aim_mm": 9.5,
+      "deeper_mm": 0.25
+    },
+    "reference": "pilelift-0000-acd8cae3",
+    "nominal_controller": "both2",
+    "original_revision": "571035aa28a031a524d1b057d56d8bd48e84223e",
+    "shard_sha256": "2e904ddcae617521291fd72d7ab74a391506701c7538eb0fdb2d8de99f0c23de",
+    "archived_geometry_matches": false,
+    "room_sha256": "46f3067937102f31b70564c5c192f5e9715d9a66edd18da35d90ea8a5cab5185",
+    "assets_sha256": "ea7137f0e9c9231f60d33c1fb69d7c42d3f897cdaeb974e87f44337c36f28662",
+    "mesh_sha256": "4157640892fab073ff56badfb25cdfbd4a355d70bf8614aec5d68f89560807bf",
+    "top_sha256": "764012537c0ae5364e814fb61a679b71e5af9ac7a19f047d209e0cf1ce1254e5",
+    "initial_sha256": "cec4bb9f9649ac8ef4c16828f408c7f3d43b7b47a41239538618fd6f02f37fed",
+    "layers": [
+      {
+        "kind": "towel",
+        "size": [
+          0.274,
+          0.342
+        ],
+        "mass": 0.0387,
+        "height": 0.0,
+        "thickness": 0.003,
+        "center": [
+          0.54,
+          0.0
+        ],
+        "yaw": 0.0,
+        "mu": 0.63
+      },
+      {
+        "kind": "cloth",
+        "size": [
+          0.21372000000000002,
+          0.24282
+        ],
+        "mass": 0.0215,
+        "height": 0.0033,
+        "thickness": 0.002,
+        "center": [
+          0.556,
+          0.031
+        ],
+        "yaw": -0.23,
+        "mu": 0.41
+      },
+      {
+        "kind": "sock",
+        "size": [
+          0.168,
+          0.07
+        ],
+        "mass": 0.018000000000000002,
+        "height": 0.0056,
+        "thickness": 0.004,
+        "center": [
+          0.53,
+          -0.021
+        ],
+        "yaw": 0.04,
+        "mu": 0.54
+      }
+    ],
+    "vertices": 10317,
+    "strata": [
+      [
+        6090,
+        0.0015,
+        0.41298501728774495
+      ],
+      [
+        3410,
+        0.001,
+        0.4142941869184071
+      ],
+      [
+        817,
+        0.002,
+        2.012141601690121
+      ]
+    ],
+    "initial_mesh_sha256": "40291cdbc3d29455861ae1aa41678215742477a005427a49d6d40c57f70c8520",
+    "xyzt_sha256": "bf0138f3d323e1e8eb46b3a8349442a4fe8c6d3bd5d73ca62643d3eccc422025",
+    "program": {
+      "reach_mm": 172.46738822165773,
+      "axis_margin": [
+        0.08899999999999997,
+        1.2896127189922082,
+        0.27543069454430213,
+        1.0126682234944808,
+        0.23447306120046374,
+        0.8181616327972163
+      ],
+      "worst_axis": 0,
+      "worst_s": 0.0,
+      "ratios": [
+        0.735664822140652,
+        0.4624093061500467,
+        0.3775653838358453,
+        0.1745175738854889,
+        0.0,
+        0.3680374790200215
+      ],
+      "speed_ratio": 0.735664822140652,
+      "time_s": 17.93,
+      "feasible": true
+    },
+    "reference_faults": [],
+    "sites": 45611,
+    "top_sites": 8157,
+    "width_mm": 56.0,
+    "sites_sha256": "839fa87a1545d8e07d7f52c130fe5346bd013405c99e0ffe6f4f4d002714fa98",
+    "terms": 4423647,
+    "parent": "short1",
+    "parent_xyzt_sha256": "669e68c35d22d6da6d5dd30fd06971b98bfc17fdf858dd4e11c85053d6f8d7a9",
+    "commanded_rise_mm": 44.0,
+    "approach_of": "reachshort",
+    "preshape": {
+      "frames": 3586,
+      "aperture_mm": 16,
+      "parked_mm": 36,
+      "release_mm": 36,
+      "slide_rate_m_s": 0.005154618884838438,
+      "sha256": "7954e6c9d14b05adaa783c5d36dd02509f8d445a726205a5c2d45144bae457c2"
+    }
+  },
+  "journal": {
+    "file_sha256": "6036ee5f76ed3a5f495e113483bc88cb255d986be5769a246b8b0fa0c123791f",
+    "contents_sha256": "2a06c2e32e0f43d1c31d723ca00fc857373f03cc937f7e5331973e9f42a9b5c8",
+    "key_sha256": "6c9b38231240f6098984e114e12c0ab1fa5a345bfed8287f587dfb7e89caef97"
+  },
+  "frame_rate": 25,
+  "block_ticks": 200,
+  "clock": 580920,
+  "performance": {
+    "setup_s": 6.276228651986457,
+    "samples": 6009,
+    "peak_process_mib": 166.0,
+    "min_free_mib": 7275.125,
+    "peak_used_mib": 912.875,
+    "peak_temperature_c": 46,
+    "mean_gpu_pct": 17.302546180728907,
+    "peak_gpu_pct": 45,
+    "mean_memory_pct": 2.4606423697786655,
+    "peak_power_w": 14.808,
+    "mean_clock_mhz": 1586.637210850391,
+    "thermal_samples": 1583,
+    "device": "NVIDIA GeForce RTX 4070 Laptop GPU",
+    "sm": 89,
+    "driver": "560.35.05",
+    "vram_mib": 8188.0,
+    "initial_free_mib": 7285.5625,
+    "initial_temperature_c": 41,
+    "hardware_thermal_samples": 0,
+    "software_thermal_samples": 1583,
+    "power_cap_samples": 1583,
+    "paced_groups": 1345,
+    "guard_wait_s": 643.9083972858207,
+    "wall_s": 2904.8928976450115,
+    "cuda_interval_ms": 2904900.0,
+    "cooldown_checks": 0,
+    "new_steps": 580920,
+    "replayed_exchanges": 0
+  },
+  "interference_tick": 43159,
+  "monitor_events": {
+    "collision": 10.785
+  },
+  "terminal_rigid_sha256": "2d78c2b925137311535adfd539e115d4067550e4bd0ac5d330a0ed09f1b301f5",
+  "phase": "grip",
+  "outcome": "diagnostic",
+  "probe": {
+    "samples": 450,
+    "lower_peak_N": 0.0,
+    "front_peak_up_mm": 0.11780613815641755,
+    "edge": {
+      "inward_mm": 0.022417304998660757,
+      "outward_mm": 0.0009117169414517593,
+      "inward_20ms": false,
+      "outward_20ms": false
+    },
+    "body": {
+      "inward_mm": 0.00012279399885765758,
+      "outward_mm": 0.014260839831421936,
+      "inward_20ms": false,
+      "outward_20ms": false
+    },
+    "inboard": {
+      "coverage": 1.0,
+      "observations": 366,
+      "paired_ms": 1825,
+      "loaded_path_mm": 8.067465549482721,
+      "closing_path_mm": 7.9483935819594995,
+      "resolved": true
+    },
+    "outboard": {
+      "coverage": 1.0,
+      "observations": 366,
+      "paired_ms": 1825,
+      "loaded_path_mm": 8.118518326035781,
+      "closing_path_mm": 7.948183802320975,
+      "resolved": true
+    }
+  },
+  "grip": {
+    "preimpact": {
+      "ticks": 4978,
+      "dropouts": [
+        0,
+        0
+      ],
+      "ticks_above_mN": [
+        4978,
+        4978
+      ],
+      "peak_N": [
+        0.5662832244765014,
+        0.5351916107077462
+      ],
+      "normal_mNs": [
+        571.7687723063162,
+        531.6933705960311
+      ]
+    },
+    "closure_ticks": 6400,
+    "peak_N": [
+      0.5662832244765014,
+      0.5351916107077462
+    ],
+    "ticks_above_mN": [
+      6400,
+      6400
+    ],
+    "normal_mNs": [
+      721.4859568973278,
+      682.9535294642301
+    ],
+    "lower_peak_N": 0.0,
+    "bilateral_50mN": 6400,
+    "acquisition_50mN": 480,
+    "bite": 1.0,
+    "carry_eligible": true
+  },
+  "lower_lift_mm": 0.15432679597315868,
+  "lower_drag_mm": 0.0011971432001911585,
+  "progress": {
+    "begin": 37519,
+    "end": 47201,
+    "restored": 0,
+    "fresh": 9682,
+    "blocks": 49,
+    "chain_sha256": "dfbc39cc28f516bc9d89b28f7d67f0bc0d2368f4f9bae1117281ff159a73d4c4",
+    "reactions_sha256": "996258a056592dd5de1d98ae0697aab7f0859aee7d6cb4c8094a97e125c9333c",
+    "observed": 485,
+    "margin_mm": 20.234154467706393,
+    "margin_tick": 37520
+  },
+  "archive": {
+    "ticks": 9682,
+    "exact": false,
+    "first_changed": 39864,
+    "max_wrench_delta": 0.5605266585790862,
+    "max_normal_delta_N": 0.5661656195957524
+  },
+  "archive_control_ok": true,
+  "finished": "2026-12-19T12:42:38.191633+00:00",
+  "invocation_s": 2934.740992490988,
+  "cpu_s": 50.007487328,
+  "peak_kib": 509448
+}
