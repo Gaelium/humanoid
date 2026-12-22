@@ -8,7 +8,7 @@ import mujoco as mj
 import numpy as np
 
 import control
-from control import feel, look, run, sim, sprung
+from control import clear, feel, look, run, sim, sprung
 from fable import hardware
 from rig import api, g7, play
 
@@ -215,6 +215,40 @@ class Look(unittest.TestCase):
             self.assertAlmostEqual(r.t - r.look.t, .050, places=6)
             error = r.look.pose[:3] - (world["x"] + world["drive"], prog.c["room"]["y"], world["z"])
             np.testing.assert_allclose(error, (0., .010, 0.), atol=.003)    # joint zeros are part of it
+
+
+class Clear(unittest.TestCase):
+    def test_list_is_public_and_separate(self):
+        rows = clear.requests()
+        self.assertEqual(len(rows), 45)
+        self.assertEqual(len({r["seed"] for r in rows}), 45)
+        self.assertTrue(all(12420000 <= r["seed"] < 12430000 and r["cell"] in ("room", "both") for r in rows))
+
+    def test_first_program_runs_before_the_clock_and_a_tipped_canister_fails(self):
+        case = run.request(clear.requests()[0])
+        room = clear.domain.conditions(dict(case, mode="M"))
+        _, prog = spoon()
+        prog = short(prog)
+        prog.c = dict(prog.c, room=room, mode="A")
+        at, places = clear.spots(room, 1, clear.goal_pose(room)[0])
+        info = dict(canister=1, start=at.tolist(), spot=places[0].tolist(),
+                    believed=np.array([room["x"] + room["drive"], room["y"]]))
+        robot = control.robot(prog, clear=info)
+        ctl = control.make(prog, robot.spec, robot.kin, clear=short(prog))
+        fixed = {robot.m.geom(i).name for i in range(robot.m.ngeom)}
+        self.assertEqual({"neighbor0", "neighbor1"} & fixed, {"neighbor0"})
+        self.assertAlmostEqual(float(robot.m.body("canister").mass[0]), clear.MASS)
+        reading = robot.connect()
+        robot.enable()
+        for _ in range(60):
+            command = ctl.step(reading)
+            self.assertTrue(command.phase.startswith("+Clear"))
+            reading = robot.step(command)
+        self.assertLess(robot.tilt(), .1)
+        self.assertLess(np.linalg.norm(robot.can.xpos[:2] - at), .001)
+        robot.v.joint("canister").qpos[3:] = (.7071, .7071, 0., 0.)
+        mj.mj_kinematics(robot.m, robot.v)
+        self.assertIn("canister", robot.score()["events"])
 
 
 if __name__ == "__main__":

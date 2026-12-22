@@ -18,7 +18,7 @@ from control.feel import lowest
 from rig import g7 as sim, play, record
 
 TOUCH_N = 25.
-END = ("place", "stable", "release", "reorient", "open", "work", "solver", "drop", "tip")
+END = ("place", "stable", "release", "reorient", "open", "work", "solver", "drop", "tip", "canister")
 STANDARD = dict(pos_mm=0., low_mm=0., zero_mrad=0., play_mrad=0., mu_scale=1.)
 NAMED = {"none": {}, "tuned": dict(pos_mm=3, low_mm=2, zero_mrad=2, mu_scale=.85),
          "mid": dict(pos_mm=5, low_mm=3, zero_mrad=5, play_mrad=15, mu_scale=.7),
@@ -83,7 +83,8 @@ def plan(case, **extra):
     return skill.plan(), skill
 
 
-def execute(case, prog, name="none", options=None, hand=None, sensors=None, lens=None, seed=0, stream=None, **error):
+def execute(case, prog, name="none", options=None, hand=None, sensors=None, lens=None, clear=None, seed=0, stream=None,
+            **error):
     """One run of a planned program. ``error`` holds fields of STANDARD and wins over the named condition."""
     from score import error_injection as inj
     options = options or {}
@@ -95,8 +96,10 @@ def execute(case, prog, name="none", options=None, hand=None, sensors=None, lens
     touch = Touch()
     t = time.perf_counter()
     robot = control.robot(prog, options, world=world, zero=zero, play=e["play_mrad"] * 1e-3 or None, seed=seed,
-                          lens=lens, observers=(touch,), **({"sensors": sim.Sensors(**sensors)} if sensors else {}))
-    ctl = control.make(prog, robot.spec, robot.kin, **options)
+                          lens=lens, observers=(touch,), **({"sensors": sim.Sensors(**sensors)} if sensors else {}),
+                          **({"clear": clear[1], "hand": hand} if clear else {}))
+    ctl = control.make(prog, robot.spec, robot.kin, **options, **({"clear": clear[0]} if clear else {}))
+    options = dict(options, clear=True) if clear else options
     play.run(robot, ctl, stream)
     row = robot.score()
     m, events = row["metrics"], list(row["events"])
@@ -104,7 +107,7 @@ def execute(case, prog, name="none", options=None, hand=None, sensors=None, lens
     ends = [x for x in events if x in END]
     delivered = not ends and "collision" not in events
     keep = ("end_mm heading_deg tilt_deg drift_mm carry_fraction acquired_ms prior_mm rise_mm interference attempts "
-            "extra_s final_sha256").split()
+            "extra_s final_sha256 canister").split()
     metrics = {k: m[k] for k in keep if k in m}
     metrics.update(touch=felt, controller=getattr(ctl, "log", {}),
                    delivered_touch=not ends and felt["other_collision"] is None and felt["peak_N"] <= TOUCH_N)
@@ -112,8 +115,8 @@ def execute(case, prog, name="none", options=None, hand=None, sensors=None, lens
         "reaching" if "collision" in events else "releasing"
     return record.check(record.clean(dict(
         format=record.RUN, source="sim",
-        request=dict(set="g7-public", index=case["index"], block=case["block"], seed=case["seed"], task=case["task"],
-                     cell=case["cell"], familiar=case["cell"] in ("same", "item")),
+        request=dict(set="g7-canister" if clear else "g7-public", index=case["index"], block=case["block"],
+                     seed=case["seed"], task=case["task"], cell=case["cell"], familiar=case["cell"] in ("same", "item")),
         controller="known", options=options, body="outboard155", hand=hand or "broad", stepper=robot.stepper.name,
         condition=dict(name=name, **e), executed=True, delivered=delivered, strict=not events and delivered,
         cause=cause, refusal=None, events=events, event_s=row["event_s"], metrics=metrics,

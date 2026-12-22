@@ -8,6 +8,7 @@ feel    True, or a dict of control.feel.Settings: feel for the surface before th
 look    True, or a dict of control.look.Settings: correct the hand from a wrist camera over the last centimetres
 retry   True, or a dict of control.retry.Settings: check the grip and try a missed grasp once more. The second attempt
         feels for the surface even when ``feel`` is off
+clear   a planned program (control.clear.plan) that first moves a canister out of the way
 press   metres by which a pick with the tips at the surface is planned lower, for a hand with sprung tips
 
 The hand with sprung tips is not an option of the controller but the hand variant "sprung" (control.sprung):
@@ -22,15 +23,18 @@ def _settings(kind, value):
     return kind() if value is True else kind(**value)
 
 
-def make(prog, spec, kin, look=None, feel=None, retry=None, press=0.):
+def make(prog, spec, kin, look=None, feel=None, retry=None, clear=None, press=0.):
     """``prog``: planned program. ``spec``, ``kin``: from the robot (rig.api). Returns an object with
     ``step(reading) -> Command | None``."""
-    if not (look or feel or retry or press):
+    if not (look or feel or retry or clear or press):
         from rig.play import HookPlayer
         return HookPlayer(prog, spec, kin)
     from . import feel as f
     from .core import Controller
     ctl = Controller(prog, spec, kin)
+    if clear:
+        from .clear import Clear
+        ctl.parts.append(Clear(ctl, clear))
     if look:
         from . import look as l
         s = _settings(l.Settings, look)
@@ -45,7 +49,7 @@ def make(prog, spec, kin, look=None, feel=None, retry=None, press=0.):
     return ctl
 
 
-def robot(prog, options=None, seed=0, lens=None, **kw):
+def robot(prog, options=None, seed=0, lens=None, clear=None, **kw):
     """The simulated robot that gives a controller with these options its time and its readings. ``lens``: fields of
     control.look.Lens. All other arguments are those of rig.g7.G7Robot."""
     from .sim import Robot
@@ -54,4 +58,7 @@ def robot(prog, options=None, seed=0, lens=None, **kw):
         from .look import Camera, Lens
         arms = next(s.grip for s in prog.segments if s.name == "Grip")
         camera = Camera(Lens(**(lens or {})), arms, seed)
+    if clear:                   # the scene with a movable canister: control.clear.plan's third result
+        from .clear import Robot
+        kw["info"] = clear
     return Robot(prog.c, prog, camera=camera, seed=seed, **kw)
