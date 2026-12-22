@@ -16,12 +16,39 @@ rate the simulator predicted. Work that doesn't move toward that waits.
   `codex-development` or `fable-development`, move `codex-checkpoint-01`, or
   rewrite history. Track branches `int-pkgN` stay local.
 - **Compute.** The ramp test in package 1 replaces "one worker, 1:7 run to rest".
-  Simulation on the M5 Pro is allowed.
+  The M5 Pro part of this box is withdrawn, see answer 1 below.
 - **Effort split.** The 20% cap on fidelity and physical work is lifted.
-- **Paused.** Cloth solver, cuff series, GPU forecasts and thermal studies. Keep
-  their records unchanged.
+- **Paused.** Cloth solver, cuff series, thermal studies, and GPU forecasts that don't
+  serve packages 1 to 6 (answer 3). Keep their records unchanged.
 - **Existing arm.** The built AM-ARM200 may be used for this project. Only the
   owner powers it or starts a motion.
+
+## Owner answers (22 December 2026; they override the brief and the text below)
+
+1. **Machine.** This Linux laptop is the main simulation machine, permanently. All M5 Pro
+   work is dropped, including the Mac setup script. The cross-machine check is replaced by
+   reproducing `score/error_test_runs.csv` with the same bar: at least 98% equal verdicts
+   (435 of 443 rows).
+2. **Efficiency cores.** One second ramp is allowed on logical CPUs 16 to 31: 10 minutes per
+   step, stop at 90 °C package or any new throttle count, take the highest step that passes.
+   Only while the agents are idle. The lead runs it.
+3. **GPU.** Use it where it helps packages 1 to 6: batched simulation, planning and reach
+   screens, parameter sweeps, rendered wrist-camera images. CPU MuJoCo 3.3.7 stays the
+   reference for published scores until a GPU path matches its verdicts on at least 98% of a
+   fixed set. One GPU job at a time, stop at 85 °C GPU, keep about 1.3 GB of VRAM free, no
+   driver changes. CPU and GPU share cooling: test them together before running both for long.
+4. **Table contact.** A deliberate fingertip touch on the supporting surface is not a
+   collision. Lead with **delivered with touch**, state the force limit and record the peak
+   force. Accidental contact, and contact by any other part, still count. The strict score is
+   unchanged.
+5. **Real arm.** The AM-ARM200 has the stock hinge jaw, not the 48 mm parallel jaw. It is
+   believed to be the right-hand model: unconfirmed, so the owner checklist must check it.
+   Mounting is still to be confirmed.
+6. **Printer.** Bambu Lab X1, 256 x 256 x 256 mm build volume. Assume a 0.4 mm nozzle until
+   the owner confirms it.
+7. **Use.** A capstone project with no plan to sell. AhaRobot may be compared as a
+   non-commercial option. Keep its files, and anything converted from them, out of this repo,
+   and put its licence terms in the decision table.
 
 ## Standing limits
 
@@ -33,8 +60,8 @@ controller.
 
 ## Workspace (copy into every agent prompt)
 
-Start the session in the parent folder on the M5 Pro, and keep the Mac awake
-with the session open. **Copy this section into every agent's prompt.**
+Start the session in the parent folder on the Linux laptop (owner answer 1).
+**Copy this section into every agent's prompt.**
 
 | Folder | Use | Agents may write? |
 |---|---|---|
@@ -69,11 +96,8 @@ git -C work/integration merge --no-edit origin/fable-development
   must be rechecked in 3.3.7. Don't upgrade `humanoid` to match.
 - **Existing work counts.** Before writing something new, search both branches
   and `bimanual-fold` for it, and say in the commit what was reused.
-- **The Linux laptop** joins only if the owner has set up SSH to it from the
-  Mac. Otherwise skip its ramp test and leave GPU work for later.
 
-**Before starting:** push or copy over anything that exists only on the Linux
-laptop, including `SIM_TO_REAL_AMENDMENT.md`. If `robot-sim/` is missing, build
+**Before starting:** if `robot-sim/` is missing, build
 package 4 up to the bridge, note it in `STATUS.md` and carry on.
 
 ## Shared pieces (fixed before the tracks split; change only through the lead)
@@ -87,10 +111,9 @@ package 4 up to the bridge, note it in `STATUS.md` and carry on.
 - `python -m simq --help`: submit, status, wait, results, cancel, retry, smoke. Jobs run from a
   commit, so commit on your track branch first and submit from there. The lead runs the queue.
 - `rig/legacy.py` and `score/reproduce.py` reproduce results older than this interface.
-- Scoring reports three numbers side by side: **delivered** (right end state, no collision, drop
-  or tip), **strict** (every existing gate) and **delivered with touch** (as delivered, but a
-  fingertip on the supporting surface is allowed up to a stated force). The third exists because
-  package 3 feels for the surface; whether it may lead is the owner's decision.
+- Scoring leads with **delivered with touch**: right end state, no collision, drop or tip, where
+  a deliberate fingertip touch on the supporting surface under the stated force limit is not a
+  collision. **Delivered** (any touch counts) and **strict** (every existing gate) stand beside it.
 - This laptop throttles when agents run wide parallel searches. Limit searches to the folders you
   need, never search `.local/` or `evidence/` recursively, and use `nice` for anything heavy.
 

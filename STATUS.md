@@ -23,16 +23,20 @@ test (Fable planner, known scene, familiar rooms, 30 requests): none 30/30, tune
 - Laptop ramp, run once: 1 worker passed (49 runs in 10 minutes, peak 75 °C). 2 workers
   raised a throttle count after 364 s at a peak of 89 °C. The queue runs 1 worker.
 - Packages 1 to 6 are being built in parallel in `work/pkg1` to `work/pkg6`.
+- Owner answers of 22 December recorded in `CLAUDE.md`: the laptop is the main machine and all
+  Mac work is dropped; a second ramp on CPUs 16 to 31 is allowed; the GPU may serve packages 1
+  to 6; "delivered with touch" leads; the arm has the stock hinge jaw, believed right-hand;
+  printer is a Bambu Lab X1; AhaRobot may be compared as a non-commercial option.
 
 ## Blocked
 
-- **M5 Pro runs.** This session is on the Linux laptop and the Mac can't be reached.
+Nothing stops the simulation work. Waiting for its turn: the second ramp, which needs the
+agents idle.
 
 ## For the owner
 
-1. Say whether a second laptop ramp on the efficiency cores is allowed. The brief said once.
-2. Say whether a light, deliberate fingertip touch on the table counts as a collision.
-   Scores will show both readings until then.
+1. Confirm that the arm is the right-hand model, and how it is mounted.
+2. Confirm the printer's nozzle size (0.4 mm assumed).
 
 ## Uncommitted owner files, listed and left alone
 
