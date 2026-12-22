@@ -1,0 +1,421 @@
+run,source,set,task,cell,seed,kind,policy_name,mode,claimed,declared,placed,delivered,strict,outcome,reacted,alarms,shadow,retries,looks,sim_s,strict_events,shift_mm,code,copied_from
+fxrecover07-eval-000-none-open-A,stale,eval,cup,same,930500,none,stale,A,1,,1,1,1,completed,0,,,0,1,18.81,,,f736740764e0,
+fxrecover07-eval-000-none-watch-A,stale,eval,cup,same,930500,none,watch,A,1,,1,1,1,completed,0,,,0,2,19.21,,,f736740764e0,
+fxrecover07-eval-000-none-watchF-A,stale,eval,cup,same,930500,none,watchF,A,1,,1,1,1,completed,0,,,0,2,19.21,,,f736740764e0,
+fxrecover07-eval-000-push_reach-open-A,stale,eval,cup,same,930500,push_reach,stale,A,1,,1,1,1,completed,0,,,0,1,18.81,,15.8,f736740764e0,
+fxrecover07-eval-000-push_reach-watch-A,stale,eval,cup,same,930500,push_reach,watch,A,1,,1,1,1,completed,0,,,0,2,19.21,,15.5,f736740764e0,
+fxrecover07-eval-000-push_reach-watchF-A,stale,eval,cup,same,930500,push_reach,watchF,A,1,,1,1,1,completed,0,,,0,2,19.21,,15.5,f736740764e0,fxrecover07-eval-000-push_reach-watch-A
+fxrecover07-eval-000-push_wait-open-A,stale,eval,cup,same,930500,push_wait,stale,A,1,,0,0,0,silent,0,,,0,1,18.81,place,25.6,f736740764e0,
+fxrecover07-eval-000-push_wait-watch-A,stale,eval,cup,same,930500,push_wait,watch,A,1,,1,1,1,completed,1,,,1,3,28.94,,25.6,f736740764e0,
+fxrecover07-eval-000-push_wait-watchF-A,stale,eval,cup,same,930500,push_wait,watchF,A,1,,1,1,1,completed,1,,,1,3,28.94,,25.6,f736740764e0,fxrecover07-eval-000-push_wait-watch-A
+fxrecover07-eval-000-removed-open-A,stale,eval,cup,same,930500,removed,stale,A,1,,0,0,0,silent,0,,,0,1,18.81,acquire collision disturb lift pair place reorient slip stable,,f736740764e0,
+fxrecover07-eval-000-removed-watch-A,stale,eval,cup,same,930500,removed,watch,A,0,absent,0,0,0,declared,1,grip/narrow,,0,3,17.595,declared,,f736740764e0,
+fxrecover07-eval-000-removed-watchF-A,stale,eval,cup,same,930500,removed,watchF,A,0,absent,0,0,0,declared,1,grip/narrow,,0,3,17.595,declared,,f736740764e0,fxrecover07-eval-000-removed-watch-A
+fxrecover07-eval-000-slick-open-A,stale,eval,cup,same,930500,slick,stale,A,1,,0,0,0,silent,0,,,0,1,18.81,collision lift pair place reorient slider_speed slip,,f736740764e0,
+fxrecover07-eval-000-slick-watch-A,stale,eval,cup,same,930500,slick,watch,A,1,,1,1,0,completed,1,carry/gap,,1,4,39.67,aborted_carry slider_speed,,f736740764e0,
+fxrecover07-eval-000-slick-watchF-A,stale,eval,cup,same,930500,slick,watchF,A,1,,1,1,0,completed,1,carry/gap,,1,4,39.67,aborted_carry slider_speed,,f736740764e0,fxrecover07-eval-000-slick-watch-A
+fxrecover07-eval-001-none-open-A,stale,eval,cup,item,930501,none,stale,A,1,,1,1,1,completed,0,,,0,1,18.47,,,f736740764e0,
+fxrecover07-eval-001-none-watch-A,stale,eval,cup,item,930501,none,watch,A,1,,1,1,1,completed,0,,,0,2,18.87,,,f736740764e0,
+fxrecover07-eval-001-none-watchF-A,stale,eval,cup,item,930501,none,watchF,A,1,,1,1,1,completed,0,,,0,2,18.87,,,f736740764e0,
+fxrecover07-eval-001-push_reach-open-A,stale,eval,cup,item,930501,push_reach,stale,A,1,,0,0,0,silent,0,,,0,1,18.47,collision disturb jaw_stroke lift pair park place slider_speed slip stable tip traction,48.8,f736740764e0,
+fxrecover07-eval-001-push_reach-watch-A,stale,eval,cup,item,930501,push_reach,watch,A,0,absent,0,0,0,declared,1,grip/wide,bump bump bump bump bump bump bump bump bump bump,0,3,17.5,declared jaw_stroke moved_during_retry slider_speed tip traction,48.8,f736740764e0,
+fxrecover07-eval-001-push_reach-watchF-A,stale,eval,cup,item,930501,push_reach,watchF,A,1,,1,1,0,completed,1,bump,,1,4,32.38,slider_speed tip,48.8,f736740764e0,
+fxrecover07-eval-001-push_wait-open-A,stale,eval,cup,item,930501,push_wait,stale,A,1,,0,0,0,silent,0,,,0,1,18.47,disturb park place reorient slider_speed stable tip traction wrist_clamp wrist_equal wrist_split wrist_voltage,47.0,f736740764e0,
+fxrecover07-eval-001-push_wait-watch-A,stale,eval,cup,item,930501,push_wait,watch,A,1,,1,1,1,completed,1,,,1,3,27.66,,47.0,f736740764e0,
+fxrecover07-eval-001-push_wait-watchF-A,stale,eval,cup,item,930501,push_wait,watchF,A,1,,1,1,1,completed,1,,,1,3,27.66,,47.0,f736740764e0,fxrecover07-eval-001-push_wait-watch-A
+fxrecover07-eval-001-removed-open-A,stale,eval,cup,item,930501,removed,stale,A,1,,0,0,0,silent,0,,,0,1,18.47,acquire collision lift pair place reorient slip stable,,f736740764e0,
+fxrecover07-eval-001-removed-watch-A,stale,eval,cup,item,930501,removed,watch,A,0,absent,0,0,0,declared,1,,,0,3,9.38,declared,,f736740764e0,
+fxrecover07-eval-001-removed-watchF-A,stale,eval,cup,item,930501,removed,watchF,A,0,absent,0,0,0,declared,1,,,0,3,9.38,declared,,f736740764e0,fxrecover07-eval-001-removed-watch-A
+fxrecover07-eval-001-slick-open-A,stale,eval,cup,item,930501,slick,stale,A,1,,0,0,0,silent,0,,,0,1,18.47,collision lift pair place reorient slider_speed slip,,f736740764e0,
+fxrecover07-eval-001-slick-watch-A,stale,eval,cup,item,930501,slick,watch,A,1,,1,1,0,completed,1,carry/gap,,1,4,38.67,aborted_carry slider_speed,,f736740764e0,
+fxrecover07-eval-001-slick-watchF-A,stale,eval,cup,item,930501,slick,watchF,A,1,,1,1,0,completed,1,carry/gap,,1,4,38.67,aborted_carry slider_speed,,f736740764e0,fxrecover07-eval-001-slick-watch-A
+fxrecover07-eval-002-none-open-A,stale,eval,cup,room,930502,none,stale,A,1,,0,0,0,silent,0,,,0,1,19.63,acquire collision duty lift pair place release reorient,,f736740764e0,
+fxrecover07-eval-002-none-watch-A,stale,eval,cup,room,930502,none,watch,A,0,obstructed,0,0,0,declared,1,track,,0,2,11.785,collision declared tip,,f736740764e0,
+fxrecover07-eval-002-none-watchF-A,stale,eval,cup,room,930502,none,watchF,A,0,obstructed,0,0,0,declared,1,track,,0,2,11.785,collision declared tip,,f736740764e0,
+fxrecover07-eval-002-push_reach-open-A,stale,eval,cup,room,930502,push_reach,stale,A,1,,0,0,0,silent,0,,,0,1,19.63,acquire collision duty lift pair place release reorient,0.0,f736740764e0,
+fxrecover07-eval-002-push_reach-watch-A,stale,eval,cup,room,930502,push_reach,watch,A,0,obstructed,0,0,0,declared,1,track,,0,2,11.785,collision declared tip,0.0,f736740764e0,
+fxrecover07-eval-002-push_reach-watchF-A,stale,eval,cup,room,930502,push_reach,watchF,A,0,obstructed,0,0,0,declared,1,track,,0,2,11.785,collision declared tip,0.0,f736740764e0,fxrecover07-eval-002-push_reach-watch-A
+fxrecover07-eval-002-push_wait-open-A,stale,eval,cup,room,930502,push_wait,stale,A,1,,0,0,0,silent,0,,,0,1,19.63,acquire collision duty lift pair place release reorient,19.1,f736740764e0,
+fxrecover07-eval-002-push_wait-watch-A,stale,eval,cup,room,930502,push_wait,watch,A,0,obstructed,0,0,0,declared,1,track,,1,3,20.135,collision declared tip,19.1,f736740764e0,
+fxrecover07-eval-002-push_wait-watchF-A,stale,eval,cup,room,930502,push_wait,watchF,A,0,obstructed,0,0,0,declared,1,track,,1,3,20.135,collision declared tip,19.1,f736740764e0,fxrecover07-eval-002-push_wait-watch-A
+fxrecover07-eval-002-removed-open-A,stale,eval,cup,room,930502,removed,stale,A,1,,0,0,0,silent,0,,,0,1,19.63,acquire collision disturb duty lift pair place release reorient stable,,f736740764e0,
+fxrecover07-eval-002-removed-watch-A,stale,eval,cup,room,930502,removed,watch,A,0,obstructed,0,0,0,declared,1,track,,0,2,11.785,collision declared tip,,f736740764e0,
+fxrecover07-eval-002-removed-watchF-A,stale,eval,cup,room,930502,removed,watchF,A,0,obstructed,0,0,0,declared,1,track,,0,2,11.785,collision declared tip,,f736740764e0,fxrecover07-eval-002-removed-watch-A
+fxrecover07-eval-002-slick-open-A,stale,eval,cup,room,930502,slick,stale,A,1,,0,0,0,silent,0,,,0,1,19.63,acquire collision duty lift pair place release reorient,,f736740764e0,
+fxrecover07-eval-002-slick-watch-A,stale,eval,cup,room,930502,slick,watch,A,0,obstructed,0,0,0,declared,1,track,,0,2,11.785,collision declared tip,,f736740764e0,
+fxrecover07-eval-002-slick-watchF-A,stale,eval,cup,room,930502,slick,watchF,A,0,obstructed,0,0,0,declared,1,track,,0,2,11.785,collision declared tip,,f736740764e0,fxrecover07-eval-002-slick-watch-A
+fxrecover07-eval-003-none-open-A,stale,eval,cup,both,930503,none,stale,A,1,,1,1,1,completed,0,,,0,1,18.99,,,f736740764e0,
+fxrecover07-eval-003-none-watch-A,stale,eval,cup,both,930503,none,watch,A,1,,1,1,1,completed,0,,,0,2,19.39,,,f736740764e0,
+fxrecover07-eval-003-none-watchF-A,stale,eval,cup,both,930503,none,watchF,A,1,,1,1,1,completed,0,,,0,2,19.39,,,f736740764e0,
+fxrecover07-eval-003-push_reach-open-A,stale,eval,cup,both,930503,push_reach,stale,A,1,,1,1,1,completed,0,,,0,1,18.99,,9.8,f736740764e0,
+fxrecover07-eval-003-push_reach-watch-A,stale,eval,cup,both,930503,push_reach,watch,A,1,,1,1,1,completed,0,,,0,2,19.39,,9.8,f736740764e0,
+fxrecover07-eval-003-push_reach-watchF-A,stale,eval,cup,both,930503,push_reach,watchF,A,1,,1,1,1,completed,0,,,0,2,19.39,,9.8,f736740764e0,fxrecover07-eval-003-push_reach-watch-A
+fxrecover07-eval-003-push_wait-open-A,stale,eval,cup,both,930503,push_wait,stale,A,1,,1,1,1,completed,0,,,0,1,18.99,,2.5,f736740764e0,
+fxrecover07-eval-003-push_wait-watch-A,stale,eval,cup,both,930503,push_wait,watch,A,1,,1,1,1,completed,0,,,0,2,19.39,,2.5,f736740764e0,
+fxrecover07-eval-003-push_wait-watchF-A,stale,eval,cup,both,930503,push_wait,watchF,A,1,,1,1,1,completed,0,,,0,2,19.39,,2.5,f736740764e0,fxrecover07-eval-003-push_wait-watch-A
+fxrecover07-eval-003-removed-open-A,stale,eval,cup,both,930503,removed,stale,A,1,,0,0,0,silent,0,,,0,1,18.99,acquire collision lift pair place reorient slip stable,,f736740764e0,
+fxrecover07-eval-003-removed-watch-A,stale,eval,cup,both,930503,removed,watch,A,0,absent,0,0,0,declared,1,,,0,3,8.96,declared,,f736740764e0,
+fxrecover07-eval-003-removed-watchF-A,stale,eval,cup,both,930503,removed,watchF,A,0,absent,0,0,0,declared,1,,,0,3,8.96,declared,,f736740764e0,fxrecover07-eval-003-removed-watch-A
+fxrecover07-eval-003-slick-open-A,stale,eval,cup,both,930503,slick,stale,A,1,,0,0,0,silent,0,,,0,1,18.99,collision lift pair place reorient slider_speed slip,,f736740764e0,
+fxrecover07-eval-003-slick-watch-A,stale,eval,cup,both,930503,slick,watch,A,1,,1,1,0,completed,1,carry/gap,,1,4,40.17,aborted_carry slider_speed,,f736740764e0,
+fxrecover07-eval-003-slick-watchF-A,stale,eval,cup,both,930503,slick,watchF,A,1,,1,1,0,completed,1,carry/gap,,1,4,40.17,aborted_carry slider_speed,,f736740764e0,fxrecover07-eval-003-slick-watch-A
+fxrecover07-eval-004-none-open-A,stale,eval,cup,same,930504,none,stale,A,1,,1,1,1,completed,0,,,0,1,18.5,,,f736740764e0,
+fxrecover07-eval-004-none-watch-A,stale,eval,cup,same,930504,none,watch,A,1,,1,1,1,completed,0,,,0,2,18.9,,,f736740764e0,
+fxrecover07-eval-004-none-watchF-A,stale,eval,cup,same,930504,none,watchF,A,1,,1,1,1,completed,0,,,0,2,18.9,,,f736740764e0,
+fxrecover07-eval-004-push_reach-open-A,stale,eval,cup,same,930504,push_reach,stale,A,1,,1,1,1,completed,0,,,0,1,18.5,,33.4,f736740764e0,
+fxrecover07-eval-004-push_reach-watch-A,stale,eval,cup,same,930504,push_reach,watch,A,1,,1,1,1,completed,0,,,0,2,18.9,,33.4,f736740764e0,
+fxrecover07-eval-004-push_reach-watchF-A,stale,eval,cup,same,930504,push_reach,watchF,A,1,,1,1,1,completed,0,,,0,2,18.9,,33.4,f736740764e0,fxrecover07-eval-004-push_reach-watch-A
+fxrecover07-eval-004-push_wait-open-A,stale,eval,cup,same,930504,push_wait,stale,A,1,,1,1,1,completed,0,,,0,1,18.5,,21.4,f736740764e0,
+fxrecover07-eval-004-push_wait-watch-A,stale,eval,cup,same,930504,push_wait,watch,A,1,,1,1,1,completed,1,,,1,3,27.26,,21.4,f736740764e0,
+fxrecover07-eval-004-push_wait-watchF-A,stale,eval,cup,same,930504,push_wait,watchF,A,1,,1,1,1,completed,1,,,1,3,27.26,,21.4,f736740764e0,fxrecover07-eval-004-push_wait-watch-A
+fxrecover07-eval-004-removed-open-A,stale,eval,cup,same,930504,removed,stale,A,1,,0,0,0,silent,0,,,0,1,18.5,acquire collision lift pair place reorient slip stable,,f736740764e0,
+fxrecover07-eval-004-removed-watch-A,stale,eval,cup,same,930504,removed,watch,A,0,absent,0,0,0,declared,1,,,0,3,8.96,declared,,f736740764e0,
+fxrecover07-eval-004-removed-watchF-A,stale,eval,cup,same,930504,removed,watchF,A,0,absent,0,0,0,declared,1,,,0,3,8.96,declared,,f736740764e0,fxrecover07-eval-004-removed-watch-A
+fxrecover07-eval-004-slick-open-A,stale,eval,cup,same,930504,slick,stale,A,1,,0,0,0,silent,0,,,0,1,18.5,collision lift pair place reorient slider_speed slip,,f736740764e0,
+fxrecover07-eval-004-slick-watch-A,stale,eval,cup,same,930504,slick,watch,A,1,,1,1,0,completed,1,carry/gap,,1,4,38.78,aborted_carry slider_speed,,f736740764e0,
+fxrecover07-eval-004-slick-watchF-A,stale,eval,cup,same,930504,slick,watchF,A,1,,1,1,0,completed,1,carry/gap,,1,4,38.78,aborted_carry slider_speed,,f736740764e0,fxrecover07-eval-004-slick-watch-A
+fxrecover07-eval-005-none-open-A,stale,eval,cup,item,930505,none,stale,A,1,,1,1,1,completed,0,,,0,1,18.95,,,f736740764e0,
+fxrecover07-eval-005-none-watch-A,stale,eval,cup,item,930505,none,watch,A,1,,1,1,1,completed,0,,,0,2,19.35,,,f736740764e0,
+fxrecover07-eval-005-none-watchF-A,stale,eval,cup,item,930505,none,watchF,A,1,,1,1,1,completed,0,,,0,2,19.35,,,f736740764e0,
+fxrecover07-eval-005-push_reach-open-A,stale,eval,cup,item,930505,push_reach,stale,A,1,,1,1,1,completed,0,,,0,1,18.95,,13.0,f736740764e0,
+fxrecover07-eval-005-push_reach-watch-A,stale,eval,cup,item,930505,push_reach,watch,A,1,,1,1,1,completed,0,,,0,2,19.35,,13.0,f736740764e0,
+fxrecover07-eval-005-push_reach-watchF-A,stale,eval,cup,item,930505,push_reach,watchF,A,1,,1,1,1,completed,0,,,0,2,19.35,,13.0,f736740764e0,fxrecover07-eval-005-push_reach-watch-A
+fxrecover07-eval-005-push_wait-open-A,stale,eval,cup,item,930505,push_wait,stale,A,1,,1,1,1,completed,0,,,0,1,18.95,,29.8,f736740764e0,
+fxrecover07-eval-005-push_wait-watch-A,stale,eval,cup,item,930505,push_wait,watch,A,1,,1,1,1,completed,1,,,1,3,29.14,,29.8,f736740764e0,
+fxrecover07-eval-005-push_wait-watchF-A,stale,eval,cup,item,930505,push_wait,watchF,A,1,,1,1,1,completed,1,,,1,3,29.14,,29.8,f736740764e0,fxrecover07-eval-005-push_wait-watch-A
+fxrecover07-eval-005-removed-open-A,stale,eval,cup,item,930505,removed,stale,A,1,,0,0,0,silent,0,,,0,1,18.95,acquire collision disturb lift pair place reorient slip stable,,f736740764e0,
+fxrecover07-eval-005-removed-watch-A,stale,eval,cup,item,930505,removed,watch,A,0,absent,0,0,0,declared,1,grip/narrow,,0,3,17.84,declared,,f736740764e0,
+fxrecover07-eval-005-removed-watchF-A,stale,eval,cup,item,930505,removed,watchF,A,0,absent,0,0,0,declared,1,grip/narrow,,0,3,17.84,declared,,f736740764e0,fxrecover07-eval-005-removed-watch-A
+fxrecover07-eval-005-slick-open-A,stale,eval,cup,item,930505,slick,stale,A,1,,0,0,0,silent,0,,,0,1,18.95,collision lift pair place reorient slider_speed slip,,f736740764e0,
+fxrecover07-eval-005-slick-watch-A,stale,eval,cup,item,930505,slick,watch,A,1,,1,1,0,completed,1,carry/gap,,1,4,40.1,aborted_carry slider_speed,,f736740764e0,
+fxrecover07-eval-005-slick-watchF-A,stale,eval,cup,item,930505,slick,watchF,A,1,,1,1,0,completed,1,carry/gap,,1,4,40.1,aborted_carry slider_speed,,f736740764e0,fxrecover07-eval-005-slick-watch-A
+fxrecover07-eval-006-none-open-A,stale,eval,cup,room,930506,none,stale,A,1,,0,0,0,silent,0,,,0,1,20.9,acquire collision duty lift pair park place release reorient slip tip traction,,f736740764e0,
+fxrecover07-eval-006-none-watch-A,stale,eval,cup,room,930506,none,watch,A,0,obstructed,0,0,0,declared,1,track,,0,2,13.595,collision declared tip,,f736740764e0,
+fxrecover07-eval-006-none-watchF-A,stale,eval,cup,room,930506,none,watchF,A,0,obstructed,0,0,0,declared,1,track,,0,2,13.595,collision declared tip,,f736740764e0,
+fxrecover07-eval-006-push_reach-open-A,stale,eval,cup,room,930506,push_reach,stale,A,1,,0,0,0,silent,0,,,0,1,20.9,acquire collision duty lift pair park place release reorient slip tip traction,129.6,f736740764e0,
+fxrecover07-eval-006-push_reach-watch-A,stale,eval,cup,room,930506,push_reach,watch,A,0,obstructed,0,0,0,declared,1,track,,0,2,13.595,collision declared tip,125.8,f736740764e0,
+fxrecover07-eval-006-push_reach-watchF-A,stale,eval,cup,room,930506,push_reach,watchF,A,0,obstructed,0,0,0,declared,1,track,,0,2,13.595,collision declared tip,125.8,f736740764e0,fxrecover07-eval-006-push_reach-watch-A
+fxrecover07-eval-006-push_wait-open-A,stale,eval,cup,room,930506,push_wait,stale,A,1,,0,0,0,silent,0,,,0,1,20.9,acquire collision duty lift pair park place release reorient slip tip traction,125.3,f736740764e0,
+fxrecover07-eval-006-push_wait-watch-A,stale,eval,cup,room,930506,push_wait,watch,A,0,obstructed,0,0,0,declared,1,track,,1,3,23.515,collision declared tip,125.3,f736740764e0,
+fxrecover07-eval-006-push_wait-watchF-A,stale,eval,cup,room,930506,push_wait,watchF,A,0,obstructed,0,0,0,declared,1,track,,1,3,23.515,collision declared tip,125.3,f736740764e0,fxrecover07-eval-006-push_wait-watch-A
+fxrecover07-eval-006-removed-open-A,stale,eval,cup,room,930506,removed,stale,A,1,,0,0,0,silent,0,,,0,1,20.9,acquire collision duty lift pair park place release reorient slip stable tip traction,,f736740764e0,
+fxrecover07-eval-006-removed-watch-A,stale,eval,cup,room,930506,removed,watch,A,0,absent,0,0,0,declared,1,,,0,3,10.4,declared,,f736740764e0,
+fxrecover07-eval-006-removed-watchF-A,stale,eval,cup,room,930506,removed,watchF,A,0,absent,0,0,0,declared,1,,,0,3,10.4,declared,,f736740764e0,fxrecover07-eval-006-removed-watch-A
+fxrecover07-eval-006-slick-open-A,stale,eval,cup,room,930506,slick,stale,A,1,,0,0,0,silent,0,,,0,1,20.9,acquire collision duty lift pair park place release reorient slip tip traction,,f736740764e0,
+fxrecover07-eval-006-slick-watch-A,stale,eval,cup,room,930506,slick,watch,A,0,obstructed,0,0,0,declared,1,track,,0,2,13.595,collision declared tip,,f736740764e0,
+fxrecover07-eval-006-slick-watchF-A,stale,eval,cup,room,930506,slick,watchF,A,0,obstructed,0,0,0,declared,1,track,,0,2,13.595,collision declared tip,,f736740764e0,fxrecover07-eval-006-slick-watch-A
+fxrecover07-eval-100-none-open-A,stale,eval,mug,item,930537,none,stale,A,1,,1,1,1,completed,0,,,0,1,18.89,,,f736740764e0,
+fxrecover07-eval-100-none-watch-A,stale,eval,mug,item,930537,none,watch,A,1,,1,1,1,completed,0,,,0,2,19.29,,,f736740764e0,
+fxrecover07-eval-100-none-watchF-A,stale,eval,mug,item,930537,none,watchF,A,1,,1,1,1,completed,0,,,0,2,19.29,,,f736740764e0,
+fxrecover07-eval-100-push_reach-open-A,stale,eval,mug,item,930537,push_reach,stale,A,1,,0,0,0,silent,0,,,0,1,18.89,collision disturb jaw_stroke park place reorient slider_speed stable tip traction,19.5,f736740764e0,
+fxrecover07-eval-100-push_reach-watch-A,stale,eval,mug,item,930537,push_reach,watch,A,1,,1,0,0,completed,1,track,bump bump bump bump bump bump bump,1,4,34.185,jaw_stroke park slider_speed tip,19.5,f736740764e0,
+fxrecover07-eval-100-push_reach-watchF-A,stale,eval,mug,item,930537,push_reach,watchF,A,1,,1,1,0,completed,1,bump,,1,4,33.8,slider_speed tip,19.5,f736740764e0,
+fxrecover07-eval-100-push_wait-open-A,stale,eval,mug,item,930537,push_wait,stale,A,1,,1,1,1,completed,0,,,0,1,18.89,,7.3,f736740764e0,
+fxrecover07-eval-100-push_wait-watch-A,stale,eval,mug,item,930537,push_wait,watch,A,1,,1,1,1,completed,0,,,0,2,19.29,,7.3,f736740764e0,
+fxrecover07-eval-100-push_wait-watchF-A,stale,eval,mug,item,930537,push_wait,watchF,A,1,,1,1,1,completed,0,,,0,2,19.29,,7.3,f736740764e0,fxrecover07-eval-100-push_wait-watch-A
+fxrecover07-eval-100-removed-open-A,stale,eval,mug,item,930537,removed,stale,A,1,,0,0,0,silent,0,,,0,1,18.89,acquire collision lift pair place reorient slip stable,,f736740764e0,
+fxrecover07-eval-100-removed-watch-A,stale,eval,mug,item,930537,removed,watch,A,0,absent,0,0,0,declared,1,,,0,3,8.96,declared,,f736740764e0,
+fxrecover07-eval-100-removed-watchF-A,stale,eval,mug,item,930537,removed,watchF,A,0,absent,0,0,0,declared,1,,,0,3,8.96,declared,,f736740764e0,fxrecover07-eval-100-removed-watch-A
+fxrecover07-eval-100-slick-open-A,stale,eval,mug,item,930537,slick,stale,A,1,,0,0,0,silent,0,,,0,1,18.89,collision lift pair place reorient slip,,f736740764e0,
+fxrecover07-eval-100-slick-watch-A,stale,eval,mug,item,930537,slick,watch,A,1,,1,1,0,completed,1,carry/gap,,1,4,39.86,aborted_carry,,f736740764e0,
+fxrecover07-eval-100-slick-watchF-A,stale,eval,mug,item,930537,slick,watchF,A,1,,1,1,0,completed,1,carry/gap,,1,4,39.86,aborted_carry,,f736740764e0,fxrecover07-eval-100-slick-watch-A
+fxrecover07-eval-101-none-open-A,stale,eval,mug,room,930538,none,stale,A,1,,1,1,1,completed,0,,,0,1,20.38,,,f736740764e0,
+fxrecover07-eval-101-none-watch-A,stale,eval,mug,room,930538,none,watch,A,1,,1,1,1,completed,0,,,0,2,20.78,,,f736740764e0,
+fxrecover07-eval-101-none-watchF-A,stale,eval,mug,room,930538,none,watchF,A,1,,1,1,1,completed,0,,,0,2,20.78,,,f736740764e0,
+fxrecover07-eval-101-push_reach-open-A,stale,eval,mug,room,930538,push_reach,stale,A,1,,0,0,0,silent,0,,,0,1,20.38,collision disturb jaw_stroke lift pair place reorient slider_speed slip spring_force stable tip traction,19.0,f736740764e0,
+fxrecover07-eval-101-push_reach-watch-A,stale,eval,mug,room,930538,push_reach,watch,A,0,absent,0,0,0,declared,1,track,bump bump bump bump bump bump bump bump bump bump bump bump bump,0,3,18.775,declared jaw_stroke moved_during_retry slider_speed spring_force spring_stop tip traction,19.0,f736740764e0,
+fxrecover07-eval-101-push_reach-watchF-A,stale,eval,mug,room,930538,push_reach,watchF,A,1,,1,1,0,completed,1,bump,,1,4,38.28,slider_speed tip,19.0,f736740764e0,
+fxrecover07-eval-101-push_wait-open-A,stale,eval,mug,room,930538,push_wait,stale,A,1,,0,0,0,silent,0,,,0,1,20.38,acquire collision jaw_stroke lift pair place reorient slider_speed slip tip traction,25.7,f736740764e0,
+fxrecover07-eval-101-push_wait-watch-A,stale,eval,mug,room,930538,push_wait,watch,A,1,,1,1,1,completed,1,,,1,3,29.54,,25.7,f736740764e0,
+fxrecover07-eval-101-push_wait-watchF-A,stale,eval,mug,room,930538,push_wait,watchF,A,1,,1,1,1,completed,1,,,1,3,29.54,,25.7,f736740764e0,fxrecover07-eval-101-push_wait-watch-A
+fxrecover07-eval-101-removed-open-A,stale,eval,mug,room,930538,removed,stale,A,1,,0,0,0,silent,0,,,0,1,20.38,acquire collision disturb lift pair place reorient slip stable,,f736740764e0,
+fxrecover07-eval-101-removed-watch-A,stale,eval,mug,room,930538,removed,watch,A,0,absent,0,0,0,declared,1,grip/narrow,,0,3,20.745,declared,,f736740764e0,
+fxrecover07-eval-101-removed-watchF-A,stale,eval,mug,room,930538,removed,watchF,A,0,absent,0,0,0,declared,1,grip/narrow,,0,3,20.745,declared,,f736740764e0,fxrecover07-eval-101-removed-watch-A
+fxrecover07-eval-101-slick-open-A,stale,eval,mug,room,930538,slick,stale,A,1,,0,0,0,silent,0,,,0,1,20.38,collision lift pair place reorient slider_speed slip,,f736740764e0,
+fxrecover07-eval-101-slick-watch-A,stale,eval,mug,room,930538,slick,watch,A,1,,1,1,0,completed,1,carry/gap,,1,4,44.31,aborted_carry slider_speed,,f736740764e0,
+fxrecover07-eval-101-slick-watchF-A,stale,eval,mug,room,930538,slick,watchF,A,1,,1,1,0,completed,1,carry/gap,,1,4,44.31,aborted_carry slider_speed,,f736740764e0,fxrecover07-eval-101-slick-watch-A
+fxrecover07-eval-102-none-open-A,stale,eval,mug,both,930539,none,stale,A,1,,1,1,1,completed,0,,,0,1,19.93,,,f736740764e0,
+fxrecover07-eval-102-none-watch-A,stale,eval,mug,both,930539,none,watch,A,1,,1,1,1,completed,0,,,0,2,20.33,,,f736740764e0,
+fxrecover07-eval-102-none-watchF-A,stale,eval,mug,both,930539,none,watchF,A,1,,1,1,1,completed,0,,,0,2,20.33,,,f736740764e0,
+fxrecover07-eval-102-push_reach-open-A,stale,eval,mug,both,930539,push_reach,stale,A,1,,0,0,0,silent,0,,,0,1,19.93,acquire collision lift pair place reorient slip stable tip traction,129.9,f736740764e0,
+fxrecover07-eval-102-push_reach-watch-A,stale,eval,mug,both,930539,push_reach,watch,A,1,,1,1,1,completed,1,grip/narrow,,1,4,39.93,,129.9,f736740764e0,
+fxrecover07-eval-102-push_reach-watchF-A,stale,eval,mug,both,930539,push_reach,watchF,A,1,,1,1,1,completed,1,grip/narrow,,1,4,39.93,,129.9,f736740764e0,fxrecover07-eval-102-push_reach-watch-A
+fxrecover07-eval-102-push_wait-open-A,stale,eval,mug,both,930539,push_wait,stale,A,1,,0,0,0,silent,0,,,0,1,19.93,acquire collision lift pair place reorient slip stable tip traction,133.9,f736740764e0,
+fxrecover07-eval-102-push_wait-watch-A,stale,eval,mug,both,930539,push_wait,watch,A,0,refused,0,0,0,declared,1,,,0,2,11.46,declared,133.9,f736740764e0,
+fxrecover07-eval-102-push_wait-watchF-A,stale,eval,mug,both,930539,push_wait,watchF,A,0,refused,0,0,0,declared,1,,,0,2,11.46,declared,133.9,f736740764e0,fxrecover07-eval-102-push_wait-watch-A
+fxrecover07-eval-102-removed-open-A,stale,eval,mug,both,930539,removed,stale,A,1,,0,0,0,silent,0,,,0,1,19.93,acquire collision disturb lift pair place reorient slip stable,,f736740764e0,
+fxrecover07-eval-102-removed-watch-A,stale,eval,mug,both,930539,removed,watch,A,0,absent,0,0,0,declared,1,grip/narrow,,0,3,19.35,declared,,f736740764e0,
+fxrecover07-eval-102-removed-watchF-A,stale,eval,mug,both,930539,removed,watchF,A,0,absent,0,0,0,declared,1,grip/narrow,,0,3,19.35,declared,,f736740764e0,fxrecover07-eval-102-removed-watch-A
+fxrecover07-eval-102-slick-open-A,stale,eval,mug,both,930539,slick,stale,A,1,,0,0,0,silent,0,,,0,1,19.93,collision lift pair place reorient slider_speed slip,,f736740764e0,
+fxrecover07-eval-102-slick-watch-A,stale,eval,mug,both,930539,slick,watch,A,1,,1,1,0,completed,1,carry/gap,,1,4,42.93,aborted_carry slider_speed,,f736740764e0,
+fxrecover07-eval-102-slick-watchF-A,stale,eval,mug,both,930539,slick,watchF,A,1,,1,1,0,completed,1,carry/gap,,1,4,42.93,aborted_carry slider_speed,,f736740764e0,fxrecover07-eval-102-slick-watch-A
+fxrecover07-eval-103-none-open-A,stale,eval,mug,same,930540,none,stale,A,1,,1,1,1,completed,0,,,0,1,19.89,,,f736740764e0,
+fxrecover07-eval-103-none-watch-A,stale,eval,mug,same,930540,none,watch,A,1,,1,1,1,completed,0,,,0,2,20.29,,,f736740764e0,
+fxrecover07-eval-103-none-watchF-A,stale,eval,mug,same,930540,none,watchF,A,1,,1,1,1,completed,0,,,0,2,20.29,,,f736740764e0,
+fxrecover07-eval-103-push_reach-open-A,stale,eval,mug,same,930540,push_reach,stale,A,1,,1,1,1,completed,0,,,0,1,19.89,,15.6,f736740764e0,
+fxrecover07-eval-103-push_reach-watch-A,stale,eval,mug,same,930540,push_reach,watch,A,1,,1,1,1,completed,0,,,0,2,20.29,,15.6,f736740764e0,
+fxrecover07-eval-103-push_reach-watchF-A,stale,eval,mug,same,930540,push_reach,watchF,A,1,,1,1,1,completed,0,,,0,2,20.29,,15.6,f736740764e0,fxrecover07-eval-103-push_reach-watch-A
+fxrecover07-eval-103-push_wait-open-A,stale,eval,mug,same,930540,push_wait,stale,A,1,,0,0,0,silent,0,,,0,1,19.89,disturb park place slider_speed stable tip traction,27.7,f736740764e0,
+fxrecover07-eval-103-push_wait-watch-A,stale,eval,mug,same,930540,push_wait,watch,A,1,,1,1,1,completed,1,,,1,3,30.76,,27.7,f736740764e0,
+fxrecover07-eval-103-push_wait-watchF-A,stale,eval,mug,same,930540,push_wait,watchF,A,1,,1,1,1,completed,1,,,1,3,30.76,,27.7,f736740764e0,fxrecover07-eval-103-push_wait-watch-A
+fxrecover07-eval-103-removed-open-A,stale,eval,mug,same,930540,removed,stale,A,1,,0,0,0,silent,0,,,0,1,19.89,acquire collision lift pair place reorient slip stable,,f736740764e0,
+fxrecover07-eval-103-removed-watch-A,stale,eval,mug,same,930540,removed,watch,A,0,absent,0,0,0,declared,1,,,0,3,11.08,declared,,f736740764e0,
+fxrecover07-eval-103-removed-watchF-A,stale,eval,mug,same,930540,removed,watchF,A,0,absent,0,0,0,declared,1,,,0,3,11.08,declared,,f736740764e0,fxrecover07-eval-103-removed-watch-A
+fxrecover07-eval-103-slick-open-A,stale,eval,mug,same,930540,slick,stale,A,1,,0,0,0,silent,0,,,0,1,19.89,collision lift pair place reorient slider_speed slip,,f736740764e0,
+fxrecover07-eval-103-slick-watch-A,stale,eval,mug,same,930540,slick,watch,A,1,,1,1,0,completed,1,carry/gap,,1,4,42.86,aborted_carry slider_speed,,f736740764e0,
+fxrecover07-eval-103-slick-watchF-A,stale,eval,mug,same,930540,slick,watchF,A,1,,1,1,0,completed,1,carry/gap,,1,4,42.86,aborted_carry slider_speed,,f736740764e0,fxrecover07-eval-103-slick-watch-A
+fxrecover07-eval-104-none-open-A,stale,eval,mug,item,930541,none,stale,A,1,,1,1,1,completed,0,,,0,1,19.17,,,f736740764e0,
+fxrecover07-eval-104-none-watch-A,stale,eval,mug,item,930541,none,watch,A,1,,1,1,1,completed,0,,,0,2,19.57,,,f736740764e0,
+fxrecover07-eval-104-none-watchF-A,stale,eval,mug,item,930541,none,watchF,A,1,,1,1,1,completed,0,,,0,2,19.57,,,f736740764e0,
+fxrecover07-eval-104-push_reach-open-A,stale,eval,mug,item,930541,push_reach,stale,A,1,,0,0,0,silent,0,,,0,1,19.17,collision lift pair place reorient slider_speed slip tip traction wrist_clamp wrist_split,60.8,f736740764e0,
+fxrecover07-eval-104-push_reach-watch-A,stale,eval,mug,item,930541,push_reach,watch,A,1,,1,0,0,completed,1,track,bump bump bump bump bump bump bump bump,1,4,35.115,park slider_speed tip,62.4,f736740764e0,
+fxrecover07-eval-104-push_reach-watchF-A,stale,eval,mug,item,930541,push_reach,watchF,A,1,,1,1,0,completed,1,bump,,1,4,34.64,tip,62.4,f736740764e0,
+fxrecover07-eval-104-push_wait-open-A,stale,eval,mug,item,930541,push_wait,stale,A,1,,0,0,0,silent,0,,,0,1,19.17,collision disturb jaw_stroke pair park place reorient slider_speed slip stable tip traction wrist_clamp wrist_equal wrist_split wrist_voltage,24.9,f736740764e0,
+fxrecover07-eval-104-push_wait-watch-A,stale,eval,mug,item,930541,push_wait,watch,A,1,,1,1,1,completed,1,,,1,3,27.94,,24.9,f736740764e0,
+fxrecover07-eval-104-push_wait-watchF-A,stale,eval,mug,item,930541,push_wait,watchF,A,1,,1,1,1,completed,1,,,1,3,27.94,,24.9,f736740764e0,fxrecover07-eval-104-push_wait-watch-A
+fxrecover07-eval-104-removed-open-A,stale,eval,mug,item,930541,removed,stale,A,1,,0,0,0,silent,0,,,0,1,19.17,acquire collision disturb lift pair place reorient slip stable,,f736740764e0,
+fxrecover07-eval-104-removed-watch-A,stale,eval,mug,item,930541,removed,watch,A,0,absent,0,0,0,declared,1,grip/narrow,,0,3,17.835,declared,,f736740764e0,
+fxrecover07-eval-104-removed-watchF-A,stale,eval,mug,item,930541,removed,watchF,A,0,absent,0,0,0,declared,1,grip/narrow,,0,3,17.835,declared,,f736740764e0,fxrecover07-eval-104-removed-watch-A
+fxrecover07-eval-104-slick-open-A,stale,eval,mug,item,930541,slick,stale,A,1,,0,0,0,silent,0,,,0,1,19.17,collision lift pair place reorient slider_speed slip,,f736740764e0,
+fxrecover07-eval-104-slick-watch-A,stale,eval,mug,item,930541,slick,watch,A,1,,1,1,0,completed,1,carry/gap,,1,4,40.7,aborted_carry,,f736740764e0,
+fxrecover07-eval-104-slick-watchF-A,stale,eval,mug,item,930541,slick,watchF,A,1,,1,1,0,completed,1,carry/gap,,1,4,40.7,aborted_carry,,f736740764e0,fxrecover07-eval-104-slick-watch-A
+fxrecover07-eval-105-none-open-A,stale,eval,mug,room,930542,none,stale,A,1,,1,1,1,completed,0,,,0,1,19.47,,,f736740764e0,
+fxrecover07-eval-105-none-watch-A,stale,eval,mug,room,930542,none,watch,A,1,,1,1,1,completed,0,,,0,2,19.87,,,f736740764e0,
+fxrecover07-eval-105-none-watchF-A,stale,eval,mug,room,930542,none,watchF,A,1,,1,1,1,completed,0,,,0,2,19.87,,,f736740764e0,
+fxrecover07-eval-105-push_reach-open-A,stale,eval,mug,room,930542,push_reach,stale,A,1,,1,1,1,completed,0,,,0,1,19.47,,3.1,f736740764e0,
+fxrecover07-eval-105-push_reach-watch-A,stale,eval,mug,room,930542,push_reach,watch,A,1,,1,1,1,completed,0,,,0,2,19.87,,3.1,f736740764e0,
+fxrecover07-eval-105-push_reach-watchF-A,stale,eval,mug,room,930542,push_reach,watchF,A,1,,1,1,1,completed,0,,,0,2,19.87,,3.1,f736740764e0,fxrecover07-eval-105-push_reach-watch-A
+fxrecover07-eval-105-push_wait-open-A,stale,eval,mug,room,930542,push_wait,stale,A,1,,0,0,0,silent,0,,,0,1,19.47,acquire collision jaw_stroke lift pair park place reorient slider_speed slip tip traction,14.9,f736740764e0,
+fxrecover07-eval-105-push_wait-watch-A,stale,eval,mug,room,930542,push_wait,watch,A,1,,1,1,1,completed,1,,,1,3,28.18,,14.9,f736740764e0,
+fxrecover07-eval-105-push_wait-watchF-A,stale,eval,mug,room,930542,push_wait,watchF,A,1,,1,1,1,completed,1,,,1,3,28.18,,14.9,f736740764e0,fxrecover07-eval-105-push_wait-watch-A
+fxrecover07-eval-105-removed-open-A,stale,eval,mug,room,930542,removed,stale,A,1,,0,0,0,silent,0,,,0,1,19.47,acquire collision lift pair place reorient slip stable,,f736740764e0,
+fxrecover07-eval-105-removed-watch-A,stale,eval,mug,room,930542,removed,watch,A,0,absent,0,0,0,declared,1,,,0,3,8.96,declared,,f736740764e0,
+fxrecover07-eval-105-removed-watchF-A,stale,eval,mug,room,930542,removed,watchF,A,0,absent,0,0,0,declared,1,,,0,3,8.96,declared,,f736740764e0,fxrecover07-eval-105-removed-watch-A
+fxrecover07-eval-105-slick-open-A,stale,eval,mug,room,930542,slick,stale,A,1,,0,0,0,silent,0,,,0,1,19.47,collision lift pair place reorient slider_speed slip,,f736740764e0,
+fxrecover07-eval-105-slick-watch-A,stale,eval,mug,room,930542,slick,watch,A,1,,1,1,0,completed,1,carry/gap,,1,4,41.6,aborted_carry slider_speed,,f736740764e0,
+fxrecover07-eval-105-slick-watchF-A,stale,eval,mug,room,930542,slick,watchF,A,1,,1,1,0,completed,1,carry/gap,,1,4,41.6,aborted_carry slider_speed,,f736740764e0,fxrecover07-eval-105-slick-watch-A
+fxrecover07-eval-106-none-open-A,stale,eval,mug,both,930543,none,stale,A,1,,0,0,0,silent,0,,,0,1,19.44,acquire collision duty lift pair place release reorient slider_speed slip tip,,f736740764e0,
+fxrecover07-eval-106-none-watch-A,stale,eval,mug,both,930543,none,watch,A,0,obstructed,0,0,0,declared,1,track,,0,2,11.695,collision declared tip,,f736740764e0,
+fxrecover07-eval-106-none-watchF-A,stale,eval,mug,both,930543,none,watchF,A,0,obstructed,0,0,0,declared,1,track,,0,2,11.695,collision declared tip,,f736740764e0,
+fxrecover07-eval-106-push_reach-open-A,stale,eval,mug,both,930543,push_reach,stale,A,1,,0,0,0,silent,0,,,0,1,19.44,acquire collision duty lift pair place release reorient slider_speed slip tip,0.0,f736740764e0,
+fxrecover07-eval-106-push_reach-watch-A,stale,eval,mug,both,930543,push_reach,watch,A,0,obstructed,0,0,0,declared,1,track,,0,2,11.695,collision declared tip,0.0,f736740764e0,
+fxrecover07-eval-106-push_reach-watchF-A,stale,eval,mug,both,930543,push_reach,watchF,A,0,obstructed,0,0,0,declared,1,track,,0,2,11.695,collision declared tip,0.0,f736740764e0,fxrecover07-eval-106-push_reach-watch-A
+fxrecover07-eval-106-push_wait-open-A,stale,eval,mug,both,930543,push_wait,stale,A,1,,0,0,0,silent,0,,,0,1,19.44,acquire collision duty lift pair place release reorient slider_speed slip tip,16.9,f736740764e0,
+fxrecover07-eval-106-push_wait-watch-A,stale,eval,mug,both,930543,push_wait,watch,A,0,obstructed,0,0,0,declared,1,track,,1,3,20.085,collision declared tip,16.9,f736740764e0,
+fxrecover07-eval-106-push_wait-watchF-A,stale,eval,mug,both,930543,push_wait,watchF,A,0,obstructed,0,0,0,declared,1,track,,1,3,20.085,collision declared tip,16.9,f736740764e0,fxrecover07-eval-106-push_wait-watch-A
+fxrecover07-eval-106-removed-open-A,stale,eval,mug,both,930543,removed,stale,A,1,,0,0,0,silent,0,,,0,1,19.44,acquire collision disturb duty lift pair place release reorient slider_speed slip stable tip,,f736740764e0,
+fxrecover07-eval-106-removed-watch-A,stale,eval,mug,both,930543,removed,watch,A,0,obstructed,0,0,0,declared,1,track,,0,2,11.695,collision declared tip,,f736740764e0,
+fxrecover07-eval-106-removed-watchF-A,stale,eval,mug,both,930543,removed,watchF,A,0,obstructed,0,0,0,declared,1,track,,0,2,11.695,collision declared tip,,f736740764e0,fxrecover07-eval-106-removed-watch-A
+fxrecover07-eval-106-slick-open-A,stale,eval,mug,both,930543,slick,stale,A,1,,0,0,0,silent,0,,,0,1,19.44,acquire collision duty lift pair place release reorient slider_speed slip tip,,f736740764e0,
+fxrecover07-eval-106-slick-watch-A,stale,eval,mug,both,930543,slick,watch,A,0,obstructed,0,0,0,declared,1,track,,0,2,11.695,collision declared tip,,f736740764e0,
+fxrecover07-eval-106-slick-watchF-A,stale,eval,mug,both,930543,slick,watchF,A,0,obstructed,0,0,0,declared,1,track,,0,2,11.695,collision declared tip,,f736740764e0,fxrecover07-eval-106-slick-watch-A
+fxrecover07-eval-200-none-open-A,stale,eval,block,room,930574,none,stale,A,1,,1,1,1,completed,0,,,0,1,21.15,,,f736740764e0,
+fxrecover07-eval-200-none-watch-A,stale,eval,block,room,930574,none,watch,A,1,,1,1,1,completed,0,,,0,2,21.55,,,f736740764e0,
+fxrecover07-eval-200-none-watchF-A,stale,eval,block,room,930574,none,watchF,A,1,,1,1,1,completed,0,,,0,2,21.55,,,f736740764e0,
+fxrecover07-eval-200-push_reach-open-A,stale,eval,block,room,930574,push_reach,stale,A,1,,1,1,1,completed,0,,,0,1,21.15,,12.5,f736740764e0,
+fxrecover07-eval-200-push_reach-watch-A,stale,eval,block,room,930574,push_reach,watch,A,1,,1,1,1,completed,0,,,0,2,21.55,,12.5,f736740764e0,
+fxrecover07-eval-200-push_reach-watchF-A,stale,eval,block,room,930574,push_reach,watchF,A,1,,1,1,1,completed,0,,,0,2,21.55,,12.5,f736740764e0,fxrecover07-eval-200-push_reach-watch-A
+fxrecover07-eval-200-push_wait-open-A,stale,eval,block,room,930574,push_wait,stale,A,1,,1,1,1,completed,0,,,0,1,21.15,,24.4,f736740764e0,
+fxrecover07-eval-200-push_wait-watch-A,stale,eval,block,room,930574,push_wait,watch,A,1,,1,1,1,completed,1,,,1,3,30.72,,24.4,f736740764e0,
+fxrecover07-eval-200-push_wait-watchF-A,stale,eval,block,room,930574,push_wait,watchF,A,1,,1,1,1,completed,1,,,1,3,30.72,,24.4,f736740764e0,fxrecover07-eval-200-push_wait-watch-A
+fxrecover07-eval-200-removed-open-A,stale,eval,block,room,930574,removed,stale,A,1,,0,0,0,silent,0,,,0,1,21.15,acquire collision disturb lift pair place slip stable,,f736740764e0,
+fxrecover07-eval-200-removed-watch-A,stale,eval,block,room,930574,removed,watch,A,0,absent,0,0,0,declared,1,grip/narrow,,0,3,22.25,declared,,f736740764e0,
+fxrecover07-eval-200-removed-watchF-A,stale,eval,block,room,930574,removed,watchF,A,0,absent,0,0,0,declared,1,grip/narrow,,0,3,22.25,declared,,f736740764e0,fxrecover07-eval-200-removed-watch-A
+fxrecover07-eval-200-slick-open-A,stale,eval,block,room,930574,slick,stale,A,1,,1,1,1,completed,0,,,0,1,21.15,,,f736740764e0,
+fxrecover07-eval-200-slick-watch-A,stale,eval,block,room,930574,slick,watch,A,1,,1,1,1,completed,0,,,0,2,21.55,,,f736740764e0,
+fxrecover07-eval-200-slick-watchF-A,stale,eval,block,room,930574,slick,watchF,A,1,,1,1,1,completed,0,,,0,2,21.55,,,f736740764e0,fxrecover07-eval-200-slick-watch-A
+fxrecover07-eval-201-none-open-A,stale,eval,block,both,930575,none,stale,A,1,,0,0,0,silent,0,,,0,1,21.61,acquire collision duty lift pair park place release slip tip traction,,f736740764e0,
+fxrecover07-eval-201-none-watch-A,stale,eval,block,both,930575,none,watch,A,0,obstructed,0,0,0,declared,1,track,,0,2,13.535,collision declared tip,,f736740764e0,
+fxrecover07-eval-201-none-watchF-A,stale,eval,block,both,930575,none,watchF,A,0,obstructed,0,0,0,declared,1,track,,0,2,13.535,collision declared tip,,f736740764e0,
+fxrecover07-eval-201-push_reach-open-A,stale,eval,block,both,930575,push_reach,stale,A,1,,0,0,0,silent,0,,,0,1,21.61,acquire collision duty lift pair park place release slip tip traction,43.7,f736740764e0,
+fxrecover07-eval-201-push_reach-watch-A,stale,eval,block,both,930575,push_reach,watch,A,0,obstructed,0,0,0,declared,1,track,,0,2,13.535,collision declared tip,43.7,f736740764e0,
+fxrecover07-eval-201-push_reach-watchF-A,stale,eval,block,both,930575,push_reach,watchF,A,0,obstructed,0,0,0,declared,1,track,,0,2,13.535,collision declared tip,43.7,f736740764e0,fxrecover07-eval-201-push_reach-watch-A
+fxrecover07-eval-201-push_wait-open-A,stale,eval,block,both,930575,push_wait,stale,A,1,,0,0,0,silent,0,,,0,1,21.61,acquire collision duty lift pair park place release slip tip traction,23.7,f736740764e0,
+fxrecover07-eval-201-push_wait-watch-A,stale,eval,block,both,930575,push_wait,watch,A,0,obstructed,0,0,0,declared,1,track,,1,3,22.985,collision declared tip,23.7,f736740764e0,
+fxrecover07-eval-201-push_wait-watchF-A,stale,eval,block,both,930575,push_wait,watchF,A,0,obstructed,0,0,0,declared,1,track,,1,3,22.985,collision declared tip,23.7,f736740764e0,fxrecover07-eval-201-push_wait-watch-A
+fxrecover07-eval-201-removed-open-A,stale,eval,block,both,930575,removed,stale,A,1,,0,0,0,silent,0,,,0,1,21.61,acquire collision duty lift pair park place release slip stable tip traction,,f736740764e0,
+fxrecover07-eval-201-removed-watch-A,stale,eval,block,both,930575,removed,watch,A,0,absent,0,0,0,declared,1,,,0,3,9.94,declared,,f736740764e0,
+fxrecover07-eval-201-removed-watchF-A,stale,eval,block,both,930575,removed,watchF,A,0,absent,0,0,0,declared,1,,,0,3,9.94,declared,,f736740764e0,fxrecover07-eval-201-removed-watch-A
+fxrecover07-eval-201-slick-open-A,stale,eval,block,both,930575,slick,stale,A,1,,0,0,0,silent,0,,,0,1,21.61,acquire collision duty lift pair park place release slip tip traction,,f736740764e0,
+fxrecover07-eval-201-slick-watch-A,stale,eval,block,both,930575,slick,watch,A,0,obstructed,0,0,0,declared,1,track,,0,2,13.535,collision declared tip,,f736740764e0,
+fxrecover07-eval-201-slick-watchF-A,stale,eval,block,both,930575,slick,watchF,A,0,obstructed,0,0,0,declared,1,track,,0,2,13.535,collision declared tip,,f736740764e0,fxrecover07-eval-201-slick-watch-A
+fxrecover07-eval-202-none-open-A,stale,eval,block,same,930576,none,stale,A,1,,1,1,1,completed,0,,,0,1,19.36,,,f736740764e0,
+fxrecover07-eval-202-none-watch-A,stale,eval,block,same,930576,none,watch,A,1,,1,1,1,completed,0,,,0,2,19.76,,,f736740764e0,
+fxrecover07-eval-202-none-watchF-A,stale,eval,block,same,930576,none,watchF,A,1,,1,1,1,completed,0,,,0,2,19.76,,,f736740764e0,
+fxrecover07-eval-202-push_reach-open-A,stale,eval,block,same,930576,push_reach,stale,A,1,,0,0,0,silent,0,,,0,1,19.36,collision lift pair place slider_speed slip tip,66.1,f736740764e0,
+fxrecover07-eval-202-push_reach-watch-A,stale,eval,block,same,930576,push_reach,watch,A,1,,1,1,0,completed,1,track,bump bump bump bump bump bump bump bump bump bump bump bump,1,4,36.195,slider_speed tip,66.1,f736740764e0,
+fxrecover07-eval-202-push_reach-watchF-A,stale,eval,block,same,930576,push_reach,watchF,A,1,,1,1,0,completed,1,bump,,1,4,35.5,tip,66.1,f736740764e0,
+fxrecover07-eval-202-push_wait-open-A,stale,eval,block,same,930576,push_wait,stale,A,1,,0,0,0,silent,0,,,0,1,19.36,acquire collision disturb lift pair place slider_speed slip spring_force stable tip traction,39.8,f736740764e0,
+fxrecover07-eval-202-push_wait-watch-A,stale,eval,block,same,930576,push_wait,watch,A,1,,1,1,1,completed,1,,,1,3,29.19,,39.8,f736740764e0,
+fxrecover07-eval-202-push_wait-watchF-A,stale,eval,block,same,930576,push_wait,watchF,A,1,,1,1,1,completed,1,,,1,3,29.19,,39.8,f736740764e0,fxrecover07-eval-202-push_wait-watch-A
+fxrecover07-eval-202-removed-open-A,stale,eval,block,same,930576,removed,stale,A,1,,0,0,0,silent,0,,,0,1,19.36,acquire collision lift pair place slip stable,,f736740764e0,
+fxrecover07-eval-202-removed-watch-A,stale,eval,block,same,930576,removed,watch,A,0,absent,0,0,0,declared,1,,,0,3,10.02,declared,,f736740764e0,
+fxrecover07-eval-202-removed-watchF-A,stale,eval,block,same,930576,removed,watchF,A,0,absent,0,0,0,declared,1,,,0,3,10.02,declared,,f736740764e0,fxrecover07-eval-202-removed-watch-A
+fxrecover07-eval-202-slick-open-A,stale,eval,block,same,930576,slick,stale,A,1,,0,0,0,silent,0,,,0,1,19.36,collision lift pair place slider_speed slip,,f736740764e0,
+fxrecover07-eval-202-slick-watch-A,stale,eval,block,same,930576,slick,watch,A,1,,1,1,0,completed,1,carry/gap,,1,4,41.22,aborted_carry slider_speed,,f736740764e0,
+fxrecover07-eval-202-slick-watchF-A,stale,eval,block,same,930576,slick,watchF,A,1,,1,1,0,completed,1,carry/gap,,1,4,41.22,aborted_carry slider_speed,,f736740764e0,fxrecover07-eval-202-slick-watch-A
+fxrecover07-eval-203-none-open-A,stale,eval,block,item,930577,none,stale,A,1,,1,1,1,completed,0,,,0,1,18.81,,,f736740764e0,
+fxrecover07-eval-203-none-watch-A,stale,eval,block,item,930577,none,watch,A,1,,1,1,1,completed,0,,,0,2,19.21,,,f736740764e0,
+fxrecover07-eval-203-none-watchF-A,stale,eval,block,item,930577,none,watchF,A,1,,1,1,1,completed,0,,,0,2,19.21,,,f736740764e0,
+fxrecover07-eval-203-push_reach-open-A,stale,eval,block,item,930577,push_reach,stale,A,1,,0,0,0,silent,0,,,0,1,18.81,acquire collision lift pair place slip,81.2,f736740764e0,
+fxrecover07-eval-203-push_reach-watch-A,stale,eval,block,item,930577,push_reach,watch,A,1,,1,1,1,completed,1,grip/narrow,bump bump,1,4,36.785,,81.2,f736740764e0,
+fxrecover07-eval-203-push_reach-watchF-A,stale,eval,block,item,930577,push_reach,watchF,A,1,,1,1,1,completed,1,bump,,1,4,33.96,,81.2,f736740764e0,
+fxrecover07-eval-203-push_wait-open-A,stale,eval,block,item,930577,push_wait,stale,A,1,,0,0,0,silent,0,,,0,1,18.81,acquire collision lift pair place slip,68.6,f736740764e0,
+fxrecover07-eval-203-push_wait-watch-A,stale,eval,block,item,930577,push_wait,watch,A,1,,1,1,1,completed,1,,,1,3,27.65,,68.6,f736740764e0,
+fxrecover07-eval-203-push_wait-watchF-A,stale,eval,block,item,930577,push_wait,watchF,A,1,,1,1,1,completed,1,,,1,3,27.65,,68.6,f736740764e0,fxrecover07-eval-203-push_wait-watch-A
+fxrecover07-eval-203-removed-open-A,stale,eval,block,item,930577,removed,stale,A,1,,0,0,0,silent,0,,,0,1,18.81,acquire collision lift pair place slip stable,,f736740764e0,
+fxrecover07-eval-203-removed-watch-A,stale,eval,block,item,930577,removed,watch,A,0,absent,0,0,0,declared,1,,,0,3,9.04,declared,,f736740764e0,
+fxrecover07-eval-203-removed-watchF-A,stale,eval,block,item,930577,removed,watchF,A,0,absent,0,0,0,declared,1,,,0,3,9.04,declared,,f736740764e0,fxrecover07-eval-203-removed-watch-A
+fxrecover07-eval-203-slick-open-A,stale,eval,block,item,930577,slick,stale,A,1,,0,0,0,silent,0,,,0,1,18.81,collision lift pair place slider_speed slip,,f736740764e0,
+fxrecover07-eval-203-slick-watch-A,stale,eval,block,item,930577,slick,watch,A,1,,1,1,0,completed,1,carry/gap,,1,4,39.45,aborted_carry slider_speed,,f736740764e0,
+fxrecover07-eval-203-slick-watchF-A,stale,eval,block,item,930577,slick,watchF,A,1,,1,1,0,completed,1,carry/gap,,1,4,39.45,aborted_carry slider_speed,,f736740764e0,fxrecover07-eval-203-slick-watch-A
+fxrecover07-eval-204-none-open-A,stale,eval,block,room,930578,none,stale,A,1,,1,1,1,completed,0,,,0,1,21.65,,,f736740764e0,
+fxrecover07-eval-204-none-watch-A,stale,eval,block,room,930578,none,watch,A,1,,1,1,1,completed,0,,,0,2,22.05,,,f736740764e0,
+fxrecover07-eval-204-none-watchF-A,stale,eval,block,room,930578,none,watchF,A,1,,1,1,1,completed,0,,,0,2,22.05,,,f736740764e0,
+fxrecover07-eval-204-push_reach-open-A,stale,eval,block,room,930578,push_reach,stale,A,1,,0,0,0,silent,0,,,0,1,21.65,acquire collision lift pair place slip,107.9,f736740764e0,
+fxrecover07-eval-204-push_reach-watch-A,stale,eval,block,room,930578,push_reach,watch,A,1,,1,1,1,completed,1,grip/narrow,,1,4,45.3,,107.9,f736740764e0,
+fxrecover07-eval-204-push_reach-watchF-A,stale,eval,block,room,930578,push_reach,watchF,A,1,,1,1,1,completed,1,grip/narrow,,1,4,45.3,,107.9,f736740764e0,fxrecover07-eval-204-push_reach-watch-A
+fxrecover07-eval-204-push_wait-open-A,stale,eval,block,room,930578,push_wait,stale,A,1,,0,0,0,silent,0,,,0,1,21.65,acquire collision lift pair place slider_speed slip tip,58.3,f736740764e0,
+fxrecover07-eval-204-push_wait-watch-A,stale,eval,block,room,930578,push_wait,watch,A,1,,1,1,1,completed,1,,,1,3,32.58,,58.3,f736740764e0,
+fxrecover07-eval-204-push_wait-watchF-A,stale,eval,block,room,930578,push_wait,watchF,A,1,,1,1,1,completed,1,,,1,3,32.58,,58.3,f736740764e0,fxrecover07-eval-204-push_wait-watch-A
+fxrecover07-eval-204-removed-open-A,stale,eval,block,room,930578,removed,stale,A,1,,0,0,0,silent,0,,,0,1,21.65,acquire collision disturb lift pair place slip stable,,f736740764e0,
+fxrecover07-eval-204-removed-watch-A,stale,eval,block,room,930578,removed,watch,A,0,absent,0,0,0,declared,1,grip/narrow,,0,3,23.25,declared,,f736740764e0,
+fxrecover07-eval-204-removed-watchF-A,stale,eval,block,room,930578,removed,watchF,A,0,absent,0,0,0,declared,1,grip/narrow,,0,3,23.25,declared,,f736740764e0,fxrecover07-eval-204-removed-watch-A
+fxrecover07-eval-204-slick-open-A,stale,eval,block,room,930578,slick,stale,A,1,,0,0,0,silent,0,,,0,1,21.65,collision lift pair place slider_speed slip,,f736740764e0,
+fxrecover07-eval-204-slick-watch-A,stale,eval,block,room,930578,slick,watch,A,1,,1,1,0,completed,1,carry/gap,,1,4,48.17,aborted_carry slider_speed,,f736740764e0,
+fxrecover07-eval-204-slick-watchF-A,stale,eval,block,room,930578,slick,watchF,A,1,,1,1,0,completed,1,carry/gap,,1,4,48.17,aborted_carry slider_speed,,f736740764e0,fxrecover07-eval-204-slick-watch-A
+fxrecover07-eval-205-none-open-A,stale,eval,block,both,930579,none,stale,A,1,,1,1,1,completed,0,,,0,1,19.52,,,f736740764e0,
+fxrecover07-eval-205-none-watch-A,stale,eval,block,both,930579,none,watch,A,1,,1,1,1,completed,0,,,0,2,19.92,,,f736740764e0,
+fxrecover07-eval-205-none-watchF-A,stale,eval,block,both,930579,none,watchF,A,1,,1,1,1,completed,0,,,0,2,19.92,,,f736740764e0,
+fxrecover07-eval-205-push_reach-open-A,stale,eval,block,both,930579,push_reach,stale,A,1,,0,0,0,silent,0,,,0,1,19.52,acquire collision deep_contact duty lift pair place slip tip wrist_clamp wrist_split,84.5,f736740764e0,
+fxrecover07-eval-205-push_reach-watch-A,stale,eval,block,both,930579,push_reach,watch,A,1,,1,1,0,completed,1,track,bump bump bump bump bump bump bump bump bump bump bump,1,4,37.055,slider_speed tip wrist_clamp wrist_split,84.5,f736740764e0,
+fxrecover07-eval-205-push_reach-watchF-A,stale,eval,block,both,930579,push_reach,watchF,A,1,,1,1,0,completed,1,bump,,1,4,36.46,tip,84.5,f736740764e0,
+fxrecover07-eval-205-push_wait-open-A,stale,eval,block,both,930579,push_wait,stale,A,1,,0,0,0,silent,0,,,0,1,19.52,acquire collision lift pair place slip,95.8,f736740764e0,
+fxrecover07-eval-205-push_wait-watch-A,stale,eval,block,both,930579,push_wait,watch,A,1,,1,1,1,completed,1,,,1,3,30.41,,95.8,f736740764e0,
+fxrecover07-eval-205-push_wait-watchF-A,stale,eval,block,both,930579,push_wait,watchF,A,1,,1,1,1,completed,1,,,1,3,30.41,,95.8,f736740764e0,fxrecover07-eval-205-push_wait-watch-A
+fxrecover07-eval-205-removed-open-A,stale,eval,block,both,930579,removed,stale,A,1,,0,0,0,silent,0,,,0,1,19.52,acquire collision lift pair place slip stable,,f736740764e0,
+fxrecover07-eval-205-removed-watch-A,stale,eval,block,both,930579,removed,watch,A,0,absent,0,0,0,declared,1,,,0,3,10.84,declared,,f736740764e0,
+fxrecover07-eval-205-removed-watchF-A,stale,eval,block,both,930579,removed,watchF,A,0,absent,0,0,0,declared,1,,,0,3,10.84,declared,,f736740764e0,fxrecover07-eval-205-removed-watch-A
+fxrecover07-eval-205-slick-open-A,stale,eval,block,both,930579,slick,stale,A,1,,0,0,0,silent,0,,,0,1,19.52,collision lift pair place slider_speed slip,,f736740764e0,
+fxrecover07-eval-205-slick-watch-A,stale,eval,block,both,930579,slick,watch,A,1,,1,1,0,completed,1,carry/gap,,1,4,41.55,aborted_carry slider_speed,,f736740764e0,
+fxrecover07-eval-205-slick-watchF-A,stale,eval,block,both,930579,slick,watchF,A,1,,1,1,0,completed,1,carry/gap,,1,4,41.55,aborted_carry slider_speed,,f736740764e0,fxrecover07-eval-205-slick-watch-A
+fxrecover07-eval-206-none-open-A,stale,eval,block,same,930580,none,stale,A,1,,1,1,1,completed,0,,,0,1,18.69,,,f736740764e0,
+fxrecover07-eval-206-none-watch-A,stale,eval,block,same,930580,none,watch,A,1,,1,1,1,completed,0,,,0,2,19.09,,,f736740764e0,
+fxrecover07-eval-206-none-watchF-A,stale,eval,block,same,930580,none,watchF,A,1,,1,1,1,completed,0,,,0,2,19.09,,,f736740764e0,
+fxrecover07-eval-206-push_reach-open-A,stale,eval,block,same,930580,push_reach,stale,A,1,,1,1,1,completed,0,,,0,1,18.69,,33.3,f736740764e0,
+fxrecover07-eval-206-push_reach-watch-A,stale,eval,block,same,930580,push_reach,watch,A,1,,1,1,1,completed,0,,,0,2,19.09,,33.3,f736740764e0,
+fxrecover07-eval-206-push_reach-watchF-A,stale,eval,block,same,930580,push_reach,watchF,A,1,,1,1,1,completed,0,,,0,2,19.09,,33.3,f736740764e0,fxrecover07-eval-206-push_reach-watch-A
+fxrecover07-eval-206-push_wait-open-A,stale,eval,block,same,930580,push_wait,stale,A,1,,1,1,1,completed,0,,,0,1,18.69,,9.5,f736740764e0,
+fxrecover07-eval-206-push_wait-watch-A,stale,eval,block,same,930580,push_wait,watch,A,1,,1,1,1,completed,1,,,1,3,27.89,,9.5,f736740764e0,
+fxrecover07-eval-206-push_wait-watchF-A,stale,eval,block,same,930580,push_wait,watchF,A,1,,1,1,1,completed,1,,,1,3,27.89,,9.5,f736740764e0,fxrecover07-eval-206-push_wait-watch-A
+fxrecover07-eval-206-removed-open-A,stale,eval,block,same,930580,removed,stale,A,1,,0,0,0,silent,0,,,0,1,18.69,acquire collision disturb lift pair place slip stable,,f736740764e0,
+fxrecover07-eval-206-removed-watch-A,stale,eval,block,same,930580,removed,watch,A,0,absent,0,0,0,declared,1,grip/narrow,,0,3,17.33,declared,,f736740764e0,
+fxrecover07-eval-206-removed-watchF-A,stale,eval,block,same,930580,removed,watchF,A,0,absent,0,0,0,declared,1,grip/narrow,,0,3,17.33,declared,,f736740764e0,fxrecover07-eval-206-removed-watch-A
+fxrecover07-eval-206-slick-open-A,stale,eval,block,same,930580,slick,stale,A,1,,0,0,0,silent,0,,,0,1,18.69,collision lift pair place slider_speed slip,,f736740764e0,
+fxrecover07-eval-206-slick-watch-A,stale,eval,block,same,930580,slick,watch,A,1,,1,1,0,completed,1,carry/gap,,1,4,39.31,aborted_carry slider_speed,,f736740764e0,
+fxrecover07-eval-206-slick-watchF-A,stale,eval,block,same,930580,slick,watchF,A,1,,1,1,0,completed,1,carry/gap,,1,4,39.31,aborted_carry slider_speed,,f736740764e0,fxrecover07-eval-206-slick-watch-A
+fxrecover07-eval-300-none-open-A,stale,eval,spoon,both,930611,none,stale,A,1,,1,1,1,completed,0,,,0,1,18.63,,,f736740764e0,
+fxrecover07-eval-300-none-watch-A,stale,eval,spoon,both,930611,none,watch,A,1,,1,1,1,completed,0,,,0,2,19.03,,,f736740764e0,
+fxrecover07-eval-300-none-watchF-A,stale,eval,spoon,both,930611,none,watchF,A,1,,1,1,1,completed,0,,,0,2,19.03,,,f736740764e0,
+fxrecover07-eval-300-push_reach-open-A,stale,eval,spoon,both,930611,push_reach,stale,A,1,,1,1,1,completed,0,,,0,1,18.63,,9.1,f736740764e0,
+fxrecover07-eval-300-push_reach-watch-A,stale,eval,spoon,both,930611,push_reach,watch,A,1,,1,1,1,completed,0,,,0,2,19.03,,9.1,f736740764e0,
+fxrecover07-eval-300-push_reach-watchF-A,stale,eval,spoon,both,930611,push_reach,watchF,A,1,,1,1,1,completed,0,,,0,2,19.03,,9.1,f736740764e0,fxrecover07-eval-300-push_reach-watch-A
+fxrecover07-eval-300-push_wait-open-A,stale,eval,spoon,both,930611,push_wait,stale,A,1,,1,1,1,completed,0,,,0,1,18.63,,12.6,f736740764e0,
+fxrecover07-eval-300-push_wait-watch-A,stale,eval,spoon,both,930611,push_wait,watch,A,1,,1,1,1,completed,1,,,1,3,27.79,,12.6,f736740764e0,
+fxrecover07-eval-300-push_wait-watchF-A,stale,eval,spoon,both,930611,push_wait,watchF,A,1,,1,1,1,completed,1,,,1,3,27.79,,12.6,f736740764e0,fxrecover07-eval-300-push_wait-watch-A
+fxrecover07-eval-300-removed-open-A,stale,eval,spoon,both,930611,removed,stale,A,1,,0,0,0,silent,0,,,0,1,18.63,acquire collision disturb lift pair place slip stable,,f736740764e0,
+fxrecover07-eval-300-removed-watch-A,stale,eval,spoon,both,930611,removed,watch,A,0,absent,0,0,0,declared,1,grip/narrow,,0,3,17.215,declared,,f736740764e0,
+fxrecover07-eval-300-removed-watchF-A,stale,eval,spoon,both,930611,removed,watchF,A,0,absent,0,0,0,declared,1,grip/narrow,,0,3,17.215,declared,,f736740764e0,fxrecover07-eval-300-removed-watch-A
+fxrecover07-eval-300-slick-open-A,stale,eval,spoon,both,930611,slick,stale,A,1,,0,0,0,silent,0,,,0,1,18.63,collision lift pair place slip,,f736740764e0,
+fxrecover07-eval-300-slick-watch-A,stale,eval,spoon,both,930611,slick,watch,A,0,retries,0,0,0,declared,1,carry/gap carry/gap carry/gap,,2,6,70.78,aborted_carry declared moved_during_retry slider_speed,,f736740764e0,
+fxrecover07-eval-300-slick-watchF-A,stale,eval,spoon,both,930611,slick,watchF,A,0,retries,0,0,0,declared,1,carry/gap carry/gap carry/gap,,2,6,70.78,aborted_carry declared moved_during_retry slider_speed,,f736740764e0,fxrecover07-eval-300-slick-watch-A
+fxrecover07-eval-301-none-open-A,stale,eval,spoon,same,930612,none,stale,A,1,,1,1,1,completed,0,,,0,1,20.41,,,f736740764e0,
+fxrecover07-eval-301-none-watch-A,stale,eval,spoon,same,930612,none,watch,A,1,,1,1,1,completed,0,,,0,2,20.81,,,f736740764e0,
+fxrecover07-eval-301-none-watchF-A,stale,eval,spoon,same,930612,none,watchF,A,1,,1,1,1,completed,0,,,0,2,20.81,,,f736740764e0,
+fxrecover07-eval-301-push_reach-open-A,stale,eval,spoon,same,930612,push_reach,stale,A,1,,0,0,0,silent,0,,,0,1,20.41,acquire collision lift pair place slip,46.9,f736740764e0,
+fxrecover07-eval-301-push_reach-watch-A,stale,eval,spoon,same,930612,push_reach,watch,A,1,,1,1,1,completed,1,grip/narrow,,1,4,41.575,,46.9,f736740764e0,
+fxrecover07-eval-301-push_reach-watchF-A,stale,eval,spoon,same,930612,push_reach,watchF,A,1,,1,1,1,completed,1,grip/narrow,,1,4,41.575,,46.9,f736740764e0,fxrecover07-eval-301-push_reach-watch-A
+fxrecover07-eval-301-push_wait-open-A,stale,eval,spoon,same,930612,push_wait,stale,A,1,,0,0,0,silent,0,,,0,1,20.41,acquire collision lift pair place slip,124.2,f736740764e0,
+fxrecover07-eval-301-push_wait-watch-A,stale,eval,spoon,same,930612,push_wait,watch,A,0,absent,0,0,0,declared,1,,,0,3,11.22,declared,124.2,f736740764e0,
+fxrecover07-eval-301-push_wait-watchF-A,stale,eval,spoon,same,930612,push_wait,watchF,A,0,absent,0,0,0,declared,1,,,0,3,11.22,declared,124.2,f736740764e0,fxrecover07-eval-301-push_wait-watch-A
+fxrecover07-eval-301-removed-open-A,stale,eval,spoon,same,930612,removed,stale,A,1,,0,0,0,silent,0,,,0,1,20.41,acquire collision lift pair place slip stable,,f736740764e0,
+fxrecover07-eval-301-removed-watch-A,stale,eval,spoon,same,930612,removed,watch,A,0,absent,0,0,0,declared,1,,,0,3,11.22,declared,,f736740764e0,
+fxrecover07-eval-301-removed-watchF-A,stale,eval,spoon,same,930612,removed,watchF,A,0,absent,0,0,0,declared,1,,,0,3,11.22,declared,,f736740764e0,fxrecover07-eval-301-removed-watch-A
+fxrecover07-eval-301-slick-open-A,stale,eval,spoon,same,930612,slick,stale,A,1,,0,0,0,silent,0,,,0,1,20.41,collision pair place slider_speed slip,,f736740764e0,
+fxrecover07-eval-301-slick-watch-A,stale,eval,spoon,same,930612,slick,watch,A,1,,1,1,0,completed,1,carry/gap,,1,4,47.38,aborted_carry moved_during_retry slider_speed,,f736740764e0,
+fxrecover07-eval-301-slick-watchF-A,stale,eval,spoon,same,930612,slick,watchF,A,1,,1,1,0,completed,1,carry/gap,,1,4,47.38,aborted_carry moved_during_retry slider_speed,,f736740764e0,fxrecover07-eval-301-slick-watch-A
+fxrecover07-eval-302-none-open-A,stale,eval,spoon,item,930613,none,stale,A,1,,1,1,1,completed,0,,,0,1,19.18,,,f736740764e0,
+fxrecover07-eval-302-none-watch-A,stale,eval,spoon,item,930613,none,watch,A,1,,1,1,1,completed,0,,,0,2,19.58,,,f736740764e0,
+fxrecover07-eval-302-none-watchF-A,stale,eval,spoon,item,930613,none,watchF,A,1,,1,1,1,completed,0,,,0,2,19.58,,,f736740764e0,
+fxrecover07-eval-302-push_reach-open-A,stale,eval,spoon,item,930613,push_reach,stale,A,1,,1,1,1,completed,0,,,0,1,19.18,,13.7,f736740764e0,
+fxrecover07-eval-302-push_reach-watch-A,stale,eval,spoon,item,930613,push_reach,watch,A,1,,1,1,1,completed,0,,,0,2,19.58,,13.7,f736740764e0,
+fxrecover07-eval-302-push_reach-watchF-A,stale,eval,spoon,item,930613,push_reach,watchF,A,1,,1,1,1,completed,0,,,0,2,19.58,,13.7,f736740764e0,fxrecover07-eval-302-push_reach-watch-A
+fxrecover07-eval-302-push_wait-open-A,stale,eval,spoon,item,930613,push_wait,stale,A,1,,1,1,1,completed,0,,,0,1,19.18,,5.1,f736740764e0,
+fxrecover07-eval-302-push_wait-watch-A,stale,eval,spoon,item,930613,push_wait,watch,A,1,,1,1,1,completed,0,,,0,2,19.58,,5.1,f736740764e0,
+fxrecover07-eval-302-push_wait-watchF-A,stale,eval,spoon,item,930613,push_wait,watchF,A,1,,1,1,1,completed,0,,,0,2,19.58,,5.1,f736740764e0,fxrecover07-eval-302-push_wait-watch-A
+fxrecover07-eval-302-removed-open-A,stale,eval,spoon,item,930613,removed,stale,A,1,,0,0,0,silent,0,,,0,1,19.18,acquire collision lift pair place slip stable,,f736740764e0,
+fxrecover07-eval-302-removed-watch-A,stale,eval,spoon,item,930613,removed,watch,A,0,absent,0,0,0,declared,1,,,0,3,8.96,declared,,f736740764e0,
+fxrecover07-eval-302-removed-watchF-A,stale,eval,spoon,item,930613,removed,watchF,A,0,absent,0,0,0,declared,1,,,0,3,8.96,declared,,f736740764e0,fxrecover07-eval-302-removed-watch-A
+fxrecover07-eval-302-slick-open-A,stale,eval,spoon,item,930613,slick,stale,A,1,,0,0,0,silent,0,,,0,1,19.18,collision lift pair place slip,,f736740764e0,
+fxrecover07-eval-302-slick-watch-A,stale,eval,spoon,item,930613,slick,watch,A,1,,1,1,0,completed,1,carry/gap,,1,4,39.23,aborted_carry,,f736740764e0,
+fxrecover07-eval-302-slick-watchF-A,stale,eval,spoon,item,930613,slick,watchF,A,1,,1,1,0,completed,1,carry/gap,,1,4,39.23,aborted_carry,,f736740764e0,fxrecover07-eval-302-slick-watch-A
+fxrecover07-eval-304-none-open-A,stale,eval,spoon,both,930615,none,stale,A,1,,0,0,0,silent,0,,,0,1,21.23,acquire collision lift pair place slider_speed slip,,f736740764e0,
+fxrecover07-eval-304-none-watch-A,stale,eval,spoon,both,930615,none,watch,A,0,retries,0,0,0,declared,1,grip/wide grip/wide grip/wide,bump bump bump bump,2,6,69.06,collision declared slider_speed,,f736740764e0,
+fxrecover07-eval-304-none-watchF-A,stale,eval,spoon,both,930615,none,watchF,A,0,retries,0,0,0,declared,1,bump bump bump,,2,6,61.25,collision declared,,f736740764e0,
+fxrecover07-eval-304-push_reach-open-A,stale,eval,spoon,both,930615,push_reach,stale,A,1,,0,0,0,silent,0,,,0,1,21.23,acquire collision lift pair place slider_speed slip,35.3,f736740764e0,
+fxrecover07-eval-304-push_reach-watch-A,stale,eval,spoon,both,930615,push_reach,watch,A,0,absent,0,0,0,declared,1,grip/wide,bump,0,3,23.02,collision declared slider_speed,35.3,f736740764e0,
+fxrecover07-eval-304-push_reach-watchF-A,stale,eval,spoon,both,930615,push_reach,watchF,A,0,absent,0,0,0,declared,1,bump,,0,3,20.39,collision declared,35.3,f736740764e0,
+fxrecover07-eval-304-push_wait-open-A,stale,eval,spoon,both,930615,push_wait,stale,A,1,,0,0,0,silent,0,,,0,1,21.23,acquire collision excess lift pair place slider_speed slip,39.9,f736740764e0,
+fxrecover07-eval-304-push_wait-watch-A,stale,eval,spoon,both,930615,push_wait,watch,A,0,retries,0,0,0,declared,1,grip/wide grip/wide grip/wide,bump bump bump,3,7,78.32,collision declared slider_speed,39.9,f736740764e0,
+fxrecover07-eval-304-push_wait-watchF-A,stale,eval,spoon,both,930615,push_wait,watchF,A,0,retries,0,0,0,declared,1,bump bump bump,,3,7,70.53,collision declared,39.9,f736740764e0,
+fxrecover07-eval-304-removed-open-A,stale,eval,spoon,both,930615,removed,stale,A,1,,0,0,0,silent,0,,,0,1,21.23,acquire collision lift pair place slider_speed slip stable,,f736740764e0,
+fxrecover07-eval-304-removed-watch-A,stale,eval,spoon,both,930615,removed,watch,A,0,absent,0,0,0,declared,1,,,0,3,9.78,declared,,f736740764e0,
+fxrecover07-eval-304-removed-watchF-A,stale,eval,spoon,both,930615,removed,watchF,A,0,absent,0,0,0,declared,1,,,0,3,9.78,declared,,f736740764e0,fxrecover07-eval-304-removed-watch-A
+fxrecover07-eval-304-slick-open-A,stale,eval,spoon,both,930615,slick,stale,A,1,,0,0,0,silent,0,,,0,1,21.23,acquire collision lift pair place slider_speed slip,,f736740764e0,
+fxrecover07-eval-304-slick-watch-A,stale,eval,spoon,both,930615,slick,watch,A,0,retries,0,0,0,declared,1,grip/wide grip/wide grip/wide,bump bump bump bump,2,6,69.06,collision declared slider_speed,,f736740764e0,
+fxrecover07-eval-304-slick-watchF-A,stale,eval,spoon,both,930615,slick,watchF,A,0,retries,0,0,0,declared,1,bump bump bump,,2,6,61.25,collision declared,,f736740764e0,
+fxrecover07-eval-305-none-open-A,stale,eval,spoon,same,930616,none,stale,A,1,,1,1,1,completed,0,,,0,1,19.33,,,f736740764e0,
+fxrecover07-eval-305-none-watch-A,stale,eval,spoon,same,930616,none,watch,A,1,,1,1,1,completed,0,,,0,2,19.73,,,f736740764e0,
+fxrecover07-eval-305-none-watchF-A,stale,eval,spoon,same,930616,none,watchF,A,1,,1,1,1,completed,0,,,0,2,19.73,,,f736740764e0,
+fxrecover07-eval-305-push_reach-open-A,stale,eval,spoon,same,930616,push_reach,stale,A,1,,0,0,0,silent,0,,,0,1,19.33,acquire collision excess lift pair place slider_speed slip,31.9,f736740764e0,
+fxrecover07-eval-305-push_reach-watch-A,stale,eval,spoon,same,930616,push_reach,watch,A,1,,1,1,0,completed,1,grip/narrow,bump bump bump bump,1,4,38.57,excess slider_speed,31.9,f736740764e0,
+fxrecover07-eval-305-push_reach-watchF-A,stale,eval,spoon,same,930616,push_reach,watchF,A,1,,1,1,0,completed,1,bump weigh,,2,6,58.89,aborted_carry excess moved_during_retry,31.9,f736740764e0,
+fxrecover07-eval-305-push_wait-open-A,stale,eval,spoon,same,930616,push_wait,stale,A,1,,0,0,0,silent,0,,,0,1,19.33,acquire collision lift pair place slip,56.7,f736740764e0,
+fxrecover07-eval-305-push_wait-watch-A,stale,eval,spoon,same,930616,push_wait,watch,A,1,,1,1,1,completed,1,,,1,3,29.61,,56.7,f736740764e0,
+fxrecover07-eval-305-push_wait-watchF-A,stale,eval,spoon,same,930616,push_wait,watchF,A,1,,1,1,1,completed,1,,,1,3,29.61,,56.7,f736740764e0,fxrecover07-eval-305-push_wait-watch-A
+fxrecover07-eval-305-removed-open-A,stale,eval,spoon,same,930616,removed,stale,A,1,,0,0,0,silent,0,,,0,1,19.33,acquire collision disturb lift pair place slip stable,,f736740764e0,
+fxrecover07-eval-305-removed-watch-A,stale,eval,spoon,same,930616,removed,watch,A,0,absent,0,0,0,declared,1,grip/narrow,,0,3,18.61,declared,,f736740764e0,
+fxrecover07-eval-305-removed-watchF-A,stale,eval,spoon,same,930616,removed,watchF,A,0,absent,0,0,0,declared,1,grip/narrow,,0,3,18.61,declared,,f736740764e0,fxrecover07-eval-305-removed-watch-A
+fxrecover07-eval-305-slick-open-A,stale,eval,spoon,same,930616,slick,stale,A,1,,0,0,0,silent,0,,,0,1,19.33,collision lift pair place slip,,f736740764e0,
+fxrecover07-eval-305-slick-watch-A,stale,eval,spoon,same,930616,slick,watch,A,1,,1,1,0,completed,1,carry/gap,,1,4,39.79,aborted_carry,,f736740764e0,
+fxrecover07-eval-305-slick-watchF-A,stale,eval,spoon,same,930616,slick,watchF,A,1,,1,1,0,completed,1,carry/gap,,1,4,39.79,aborted_carry,,f736740764e0,fxrecover07-eval-305-slick-watch-A
+fxrecover07-eval-306-none-open-A,stale,eval,spoon,item,930617,none,stale,A,1,,1,1,1,completed,0,,,0,1,18.15,,,f736740764e0,
+fxrecover07-eval-306-none-watch-A,stale,eval,spoon,item,930617,none,watch,A,1,,1,1,1,completed,0,,,0,2,18.55,,,f736740764e0,
+fxrecover07-eval-306-none-watchF-A,stale,eval,spoon,item,930617,none,watchF,A,1,,1,1,1,completed,0,,,0,2,18.55,,,f736740764e0,
+fxrecover07-eval-306-push_reach-open-A,stale,eval,spoon,item,930617,push_reach,stale,A,1,,1,1,1,completed,0,,,0,1,18.15,,34.7,f736740764e0,
+fxrecover07-eval-306-push_reach-watch-A,stale,eval,spoon,item,930617,push_reach,watch,A,1,,1,1,1,completed,0,,,0,2,18.55,,34.7,f736740764e0,
+fxrecover07-eval-306-push_reach-watchF-A,stale,eval,spoon,item,930617,push_reach,watchF,A,1,,1,1,1,completed,0,,,0,2,18.55,,34.7,f736740764e0,fxrecover07-eval-306-push_reach-watch-A
+fxrecover07-eval-306-push_wait-open-A,stale,eval,spoon,item,930617,push_wait,stale,A,1,,1,1,1,completed,0,,,0,1,18.15,,20.5,f736740764e0,
+fxrecover07-eval-306-push_wait-watch-A,stale,eval,spoon,item,930617,push_wait,watch,A,1,,1,1,1,completed,1,,,1,3,26.91,,20.5,f736740764e0,
+fxrecover07-eval-306-push_wait-watchF-A,stale,eval,spoon,item,930617,push_wait,watchF,A,1,,1,1,1,completed,1,,,1,3,26.91,,20.5,f736740764e0,fxrecover07-eval-306-push_wait-watch-A
+fxrecover07-eval-306-removed-open-A,stale,eval,spoon,item,930617,removed,stale,A,1,,0,0,0,silent,0,,,0,1,18.15,acquire collision disturb lift pair place slip stable,,f736740764e0,
+fxrecover07-eval-306-removed-watch-A,stale,eval,spoon,item,930617,removed,watch,A,0,absent,0,0,0,declared,1,grip/narrow,,0,3,16.235,declared,,f736740764e0,
+fxrecover07-eval-306-removed-watchF-A,stale,eval,spoon,item,930617,removed,watchF,A,0,absent,0,0,0,declared,1,grip/narrow,,0,3,16.235,declared,,f736740764e0,fxrecover07-eval-306-removed-watch-A
+fxrecover07-eval-306-slick-open-A,stale,eval,spoon,item,930617,slick,stale,A,1,,0,0,0,silent,0,,,0,1,18.15,collision lift pair place slip,,f736740764e0,
+fxrecover07-eval-306-slick-watch-A,stale,eval,spoon,item,930617,slick,watch,A,1,,1,1,0,completed,1,carry/gap,,1,4,36.13,aborted_carry,,f736740764e0,
+fxrecover07-eval-306-slick-watchF-A,stale,eval,spoon,item,930617,slick,watchF,A,1,,1,1,0,completed,1,carry/gap,,1,4,36.13,aborted_carry,,f736740764e0,fxrecover07-eval-306-slick-watch-A
+fxrecover07-eval-307-none-open-A,stale,eval,spoon,room,930618,none,stale,A,1,,1,1,1,completed,0,,,0,1,18.94,,,f736740764e0,
+fxrecover07-eval-307-none-watch-A,stale,eval,spoon,room,930618,none,watch,A,1,,1,1,1,completed,0,,,0,2,19.34,,,f736740764e0,
+fxrecover07-eval-307-none-watchF-A,stale,eval,spoon,room,930618,none,watchF,A,1,,1,1,1,completed,0,,,0,2,19.34,,,f736740764e0,
+fxrecover07-eval-307-push_reach-open-A,stale,eval,spoon,room,930618,push_reach,stale,A,1,,0,0,0,silent,0,,,0,1,18.94,acquire collision excess lift pair place slip,22.1,f736740764e0,
+fxrecover07-eval-307-push_reach-watch-A,stale,eval,spoon,room,930618,push_reach,watch,A,1,,1,1,0,completed,1,grip/wide,bump bump bump bump bump,1,4,37.84,excess,22.1,f736740764e0,
+fxrecover07-eval-307-push_reach-watchF-A,stale,eval,spoon,room,930618,push_reach,watchF,A,1,,1,1,0,completed,1,bump,,1,4,35.09,excess,22.1,f736740764e0,
+fxrecover07-eval-307-push_wait-open-A,stale,eval,spoon,room,930618,push_wait,stale,A,1,,1,1,0,completed,0,,,0,1,18.94,excess,16.5,f736740764e0,
+fxrecover07-eval-307-push_wait-watch-A,stale,eval,spoon,room,930618,push_wait,watch,A,1,,1,1,1,completed,1,,,1,3,28.76,,16.5,f736740764e0,
+fxrecover07-eval-307-push_wait-watchF-A,stale,eval,spoon,room,930618,push_wait,watchF,A,1,,1,1,1,completed,1,,,1,3,28.76,,16.5,f736740764e0,fxrecover07-eval-307-push_wait-watch-A
+fxrecover07-eval-307-removed-open-A,stale,eval,spoon,room,930618,removed,stale,A,1,,0,0,0,silent,0,,,0,1,18.94,acquire collision disturb lift pair place slip stable,,f736740764e0,
+fxrecover07-eval-307-removed-watch-A,stale,eval,spoon,room,930618,removed,watch,A,0,absent,0,0,0,declared,1,grip/narrow,,0,3,17.825,declared,,f736740764e0,
+fxrecover07-eval-307-removed-watchF-A,stale,eval,spoon,room,930618,removed,watchF,A,0,absent,0,0,0,declared,1,grip/narrow,,0,3,17.825,declared,,f736740764e0,fxrecover07-eval-307-removed-watch-A
+fxrecover07-eval-307-slick-open-A,stale,eval,spoon,room,930618,slick,stale,A,1,,0,0,0,silent,0,,,0,1,18.94,collision lift pair place slip,,f736740764e0,
+fxrecover07-eval-307-slick-watch-A,stale,eval,spoon,room,930618,slick,watch,A,1,,1,1,0,completed,1,carry/gap,,1,4,38.63,aborted_carry,,f736740764e0,
+fxrecover07-eval-307-slick-watchF-A,stale,eval,spoon,room,930618,slick,watchF,A,1,,1,1,0,completed,1,carry/gap,,1,4,38.63,aborted_carry,,f736740764e0,fxrecover07-eval-307-slick-watch-A

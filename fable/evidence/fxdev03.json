@@ -1,0 +1,58 @@
+{
+ "attempts": 700,
+ "batches": [
+  {
+   "args": {
+    "batch": "fxdev03",
+    "blocks": "0,1,2,3,4",
+    "cells": "",
+    "limit": 0,
+    "modes": "M",
+    "options": "{}",
+    "tasks": "cup,mug,shelf,sink,rack,block,spoon",
+    "workers": 18
+   },
+   "batch": "fxdev03",
+   "dirty": true,
+   "revision": "0db3004dc9689f8f8f0aa4af2199df5ce8d044ee",
+   "source_sha256": "c51a42ce02462d3909fe178f810ecba70ce405755a5d82a06d7185fe2db32a69"
+  }
+ ],
+ "name": "fxdev03",
+ "note": "Development data: G7 requests were inspected while this code was written.",
+ "summary": {
+  "M/all": {
+   "gain": 125,
+   "loss": 35,
+   "n": 700,
+   "new": 506,
+   "old": 416,
+   "wilson95": [
+    0.6886,
+    0.7547
+   ]
+  },
+  "M/changed": {
+   "gain": 124,
+   "loss": 2,
+   "n": 350,
+   "new": 190,
+   "old": 68,
+   "wilson95": [
+    0.4905,
+    0.5943
+   ]
+  },
+  "M/familiar": {
+   "gain": 1,
+   "loss": 33,
+   "n": 350,
+   "new": 316,
+   "old": 348,
+   "wilson95": [
+    0.8673,
+    0.9296
+   ]
+  }
+ }
+}

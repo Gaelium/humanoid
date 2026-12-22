@@ -1,0 +1,154 @@
+{
+ "args": {
+  "batch": "fxsight03",
+  "cells": "",
+  "export": false,
+  "limit": 0,
+  "modes": "A,S",
+  "options": "{\"sight\":{\"cloud\":true}}",
+  "report": false,
+  "tasks": "",
+  "workers": 3
+ },
+ "attempts": 150,
+ "baseline": [
+  "evidence/sight.csv (M, E, A: accepted)",
+  "evidence/sides.csv (S: after_accepted)"
+ ],
+ "credit": "executed, planner screen >= 0, all scorer gates, support load <= 10 N for plate, bowl, spoon",
+ "dirty": true,
+ "modes": {
+  "A": "one depth frame, estimate only",
+  "E": "true room, delayed lossy control",
+  "M": "true room, ideal control",
+  "S": "A plus near side planes (sidescan)"
+ },
+ "name": "fxsight03",
+ "note": "Development data: the 75 G8 requests were inspected while this code was written. Simulation only; no physical result.",
+ "paired_modes": {
+  "A>S": [
+   68,
+   0,
+   0,
+   7
+  ],
+  "E>A": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "M>E": [
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ "paired_modes_order": [
+  "both",
+  "first only",
+  "second only",
+  "neither"
+ ],
+ "revision": "253ba902fc9a2f99800691d93b57289a23083ea7",
+ "source_sha256": "9d28ba866d3bf804e63044e802b62da495388f51499cb72e18b11f205d285427",
+ "summary": {
+  "A/all": {
+   "executed": 69,
+   "gain": 15,
+   "loss": 1,
+   "n": 75,
+   "new": 68,
+   "old": 54,
+   "old_wilson95": [
+    0.6096,
+    0.809
+   ],
+   "wilson95": [
+    0.8197,
+    0.9541
+   ]
+  },
+  "A/changed": {
+   "executed": 25,
+   "gain": 12,
+   "loss": 0,
+   "n": 30,
+   "new": 24,
+   "old": 12,
+   "old_wilson95": [
+    0.2459,
+    0.5768
+   ],
+   "wilson95": [
+    0.6269,
+    0.905
+   ]
+  },
+  "A/familiar": {
+   "executed": 44,
+   "gain": 3,
+   "loss": 1,
+   "n": 45,
+   "new": 44,
+   "old": 42,
+   "old_wilson95": [
+    0.8214,
+    0.9771
+   ],
+   "wilson95": [
+    0.8843,
+    0.9961
+   ]
+  },
+  "S/all": {
+   "executed": 69,
+   "gain": 10,
+   "loss": 2,
+   "n": 75,
+   "new": 68,
+   "old": 60,
+   "old_wilson95": [
+    0.6959,
+    0.8749
+   ],
+   "wilson95": [
+    0.8197,
+    0.9541
+   ]
+  },
+  "S/changed": {
+   "executed": 25,
+   "gain": 7,
+   "loss": 1,
+   "n": 30,
+   "new": 24,
+   "old": 18,
+   "old_wilson95": [
+    0.4232,
+    0.7541
+   ],
+   "wilson95": [
+    0.6269,
+    0.905
+   ]
+  },
+  "S/familiar": {
+   "executed": 44,
+   "gain": 3,
+   "loss": 1,
+   "n": 45,
+   "new": 44,
+   "old": 42,
+   "old_wilson95": [
+    0.8214,
+    0.9771
+   ],
+   "wilson95": [
+    0.8843,
+    0.9961
+   ]
+  }
+ }
+}

@@ -1,0 +1,251 @@
+{
+ "args": {
+  "batch": "fxsight07",
+  "cells": "",
+  "export": false,
+  "limit": 0,
+  "modes": "M,E,A,S",
+  "options": "{}",
+  "origin": "",
+  "report": false,
+  "tasks": "cup,mug,spoon,block,scrubber,drawer,cupboard,shelf,handoff,sink,rack,palmbrush",
+  "workers": 3
+ },
+ "attempts": 300,
+ "baseline": [
+  "evidence/sight.csv (M, E, A: accepted)",
+  "evidence/sides.csv (S: after_accepted)"
+ ],
+ "credit": "executed, planner screen >= 0, all scorer gates, support load <= 10 N for plate, bowl, spoon",
+ "dirty": true,
+ "modes": {
+  "A": "one depth frame, estimate only",
+  "E": "true room, delayed lossy control",
+  "M": "true room, ideal control",
+  "S": "A plus near side planes (sidescan)"
+ },
+ "name": "fxsight07",
+ "note": "Development data: the 75 G8 requests were inspected while this code was written. Simulation only; no physical result.",
+ "paired_modes": {
+  "A>S": [
+   66,
+   1,
+   4,
+   4
+  ],
+  "E>A": [
+   66,
+   4,
+   1,
+   4
+  ],
+  "M>E": [
+   70,
+   1,
+   0,
+   4
+  ]
+ },
+ "paired_modes_order": [
+  "both",
+  "first only",
+  "second only",
+  "neither"
+ ],
+ "revision": "a5127326882e996faf2b72f5074c4923742a7b1f",
+ "source_sha256": "0b3059cd3bd8a46b41d1c60797ec526a934f35ccb4410cee2e5c221231237ee3",
+ "summary": {
+  "A/all": {
+   "executed": 71,
+   "gain": 13,
+   "loss": 0,
+   "n": 75,
+   "new": 67,
+   "old": 54,
+   "old_wilson95": [
+    0.6096,
+    0.809
+   ],
+   "wilson95": [
+    0.8034,
+    0.945
+   ]
+  },
+  "A/changed": {
+   "executed": 26,
+   "gain": 10,
+   "loss": 0,
+   "n": 30,
+   "new": 22,
+   "old": 12,
+   "old_wilson95": [
+    0.2459,
+    0.5768
+   ],
+   "wilson95": [
+    0.5555,
+    0.8582
+   ]
+  },
+  "A/familiar": {
+   "executed": 45,
+   "gain": 3,
+   "loss": 0,
+   "n": 45,
+   "new": 45,
+   "old": 42,
+   "old_wilson95": [
+    0.8214,
+    0.9771
+   ],
+   "wilson95": [
+    0.9213,
+    1.0
+   ]
+  },
+  "E/all": {
+   "executed": 71,
+   "gain": 9,
+   "loss": 2,
+   "n": 75,
+   "new": 70,
+   "old": 63,
+   "old_wilson95": [
+    0.7408,
+    0.906
+   ],
+   "wilson95": [
+    0.8532,
+    0.9712
+   ]
+  },
+  "E/changed": {
+   "executed": 26,
+   "gain": 6,
+   "loss": 2,
+   "n": 30,
+   "new": 25,
+   "old": 21,
+   "old_wilson95": [
+    0.5212,
+    0.8334
+   ],
+   "wilson95": [
+    0.6644,
+    0.9266
+   ]
+  },
+  "E/familiar": {
+   "executed": 45,
+   "gain": 3,
+   "loss": 0,
+   "n": 45,
+   "new": 45,
+   "old": 42,
+   "old_wilson95": [
+    0.8214,
+    0.9771
+   ],
+   "wilson95": [
+    0.9213,
+    1.0
+   ]
+  },
+  "M/all": {
+   "executed": 71,
+   "gain": 9,
+   "loss": 1,
+   "n": 75,
+   "new": 71,
+   "old": 63,
+   "old_wilson95": [
+    0.7408,
+    0.906
+   ],
+   "wilson95": [
+    0.8707,
+    0.9791
+   ]
+  },
+  "M/changed": {
+   "executed": 26,
+   "gain": 6,
+   "loss": 1,
+   "n": 30,
+   "new": 26,
+   "old": 21,
+   "old_wilson95": [
+    0.5212,
+    0.8334
+   ],
+   "wilson95": [
+    0.7032,
+    0.9469
+   ]
+  },
+  "M/familiar": {
+   "executed": 45,
+   "gain": 3,
+   "loss": 0,
+   "n": 45,
+   "new": 45,
+   "old": 42,
+   "old_wilson95": [
+    0.8214,
+    0.9771
+   ],
+   "wilson95": [
+    0.9213,
+    1.0
+   ]
+  },
+  "S/all": {
+   "executed": 71,
+   "gain": 11,
+   "loss": 1,
+   "n": 75,
+   "new": 70,
+   "old": 60,
+   "old_wilson95": [
+    0.6959,
+    0.8749
+   ],
+   "wilson95": [
+    0.8532,
+    0.9712
+   ]
+  },
+  "S/changed": {
+   "executed": 26,
+   "gain": 8,
+   "loss": 1,
+   "n": 30,
+   "new": 25,
+   "old": 18,
+   "old_wilson95": [
+    0.4232,
+    0.7541
+   ],
+   "wilson95": [
+    0.6644,
+    0.9266
+   ]
+  },
+  "S/familiar": {
+   "executed": 45,
+   "gain": 3,
+   "loss": 0,
+   "n": 45,
+   "new": 45,
+   "old": 42,
+   "old_wilson95": [
+    0.8214,
+    0.9771
+   ],
+   "wilson95": [
+    0.9213,
+    1.0
+   ]
+  }
+ }
+}

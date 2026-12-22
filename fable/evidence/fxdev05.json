@@ -1,0 +1,91 @@
+{
+ "attempts": 1400,
+ "batches": [
+  {
+   "args": {
+    "batch": "fxdev05",
+    "blocks": "0,1,2,3,4",
+    "cells": "",
+    "limit": 0,
+    "modes": "M,E",
+    "options": "{}",
+    "tasks": "cup,mug,shelf,sink,rack,block,spoon",
+    "workers": 14
+   },
+   "batch": "fxdev05",
+   "dirty": true,
+   "revision": "0db3004dc9689f8f8f0aa4af2199df5ce8d044ee",
+   "source_sha256": "788b0c298fd1683e4e13850f688ec1b05bb958bae3864a2c48c035f4bdbab160"
+  }
+ ],
+ "name": "fxdev05",
+ "note": "Development data: G7 requests were inspected while this code was written.",
+ "summary": {
+  "E/all": {
+   "gain": 136,
+   "loss": 1,
+   "n": 700,
+   "new": 551,
+   "old": 416,
+   "wilson95": [
+    0.7553,
+    0.8159
+   ]
+  },
+  "E/changed": {
+   "gain": 134,
+   "loss": 0,
+   "n": 350,
+   "new": 202,
+   "old": 68,
+   "wilson95": [
+    0.5248,
+    0.6278
+   ]
+  },
+  "E/familiar": {
+   "gain": 2,
+   "loss": 1,
+   "n": 350,
+   "new": 349,
+   "old": 348,
+   "wilson95": [
+    0.984,
+    0.9995
+   ]
+  },
+  "M/all": {
+   "gain": 136,
+   "loss": 3,
+   "n": 700,
+   "new": 549,
+   "old": 416,
+   "wilson95": [
+    0.7523,
+    0.8132
+   ]
+  },
+  "M/changed": {
+   "gain": 134,
+   "loss": 0,
+   "n": 350,
+   "new": 202,
+   "old": 68,
+   "wilson95": [
+    0.5248,
+    0.6278
+   ]
+  },
+  "M/familiar": {
+   "gain": 2,
+   "loss": 3,
+   "n": 350,
+   "new": 347,
+   "old": 348,
+   "wilson95": [
+    0.9751,
+    0.9971
+   ]
+  }
+ }
+}

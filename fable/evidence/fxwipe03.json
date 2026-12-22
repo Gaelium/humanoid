@@ -1,0 +1,94 @@
+{
+ "attempts": 400,
+ "batches": [
+  {
+   "args": {
+    "batch": "fxwipe03",
+    "blocks": "0,1,2,3,4",
+    "cells": "same,item,room,both",
+    "cohort": "",
+    "controller": "fable",
+    "limit": 0,
+    "modes": "M,E",
+    "options": "{}",
+    "tasks": "palmbrush,scrubber",
+    "workers": 4
+   },
+   "batch": "fxwipe03",
+   "dirty": true,
+   "revision": "0db3004dc9689f8f8f0aa4af2199df5ce8d044ee",
+   "source_sha256": "53fe805dbef1d4364fe18070a0829334ac5a4f56fdac1f46083494e601e4df62"
+  }
+ ],
+ "name": "fxwipe03",
+ "note": "Development data: G7 requests were inspected while this code was written.",
+ "rooms_equal_frozen": 400,
+ "summary": {
+  "E/all": {
+   "gain": 139,
+   "loss": 1,
+   "n": 200,
+   "new": 199,
+   "old": 61,
+   "wilson95": [
+    0.9722,
+    0.9991
+   ]
+  },
+  "E/changed": {
+   "gain": 89,
+   "loss": 0,
+   "n": 100,
+   "new": 100,
+   "old": 11,
+   "wilson95": [
+    0.963,
+    1.0
+   ]
+  },
+  "E/familiar": {
+   "gain": 50,
+   "loss": 1,
+   "n": 100,
+   "new": 99,
+   "old": 50,
+   "wilson95": [
+    0.9455,
+    0.9982
+   ]
+  },
+  "M/all": {
+   "gain": 141,
+   "loss": 2,
+   "n": 200,
+   "new": 198,
+   "old": 59,
+   "wilson95": [
+    0.9643,
+    0.9973
+   ]
+  },
+  "M/changed": {
+   "gain": 90,
+   "loss": 0,
+   "n": 100,
+   "new": 100,
+   "old": 10,
+   "wilson95": [
+    0.963,
+    1.0
+   ]
+  },
+  "M/familiar": {
+   "gain": 51,
+   "loss": 2,
+   "n": 100,
+   "new": 98,
+   "old": 49,
+   "wilson95": [
+    0.93,
+    0.9945
+   ]
+  }
+ }
+}

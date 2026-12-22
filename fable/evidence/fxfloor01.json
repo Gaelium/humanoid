@@ -1,0 +1,286 @@
+{
+ "batch": "fxfloor01",
+ "evaluation": "simulation only; M accurate scene state, E delayed lossy control with dead-reckoned base; no A, no P",
+ "machine": "outboard155 integrated household robot (robot.home_layout.machine options)",
+ "fixtures": 0,
+ "rest_state": "tool leans against a plain wall, floppy neck (no free-standing stop)",
+ "gates": {
+  "coverage": 0.95,
+  "ground": 0.98,
+  "slip_mm": 25.0,
+  "loss_ms": 50.0,
+  "slip_ratio": 0.03,
+  "rest_mm": 80.0,
+  "rest_deg": 20.0,
+  "still_mm": 1.0,
+  "retreat_mm": 70.0,
+  "tip_mm": 30.0,
+  "contact_ms": 20.0,
+  "guide_mm": 25.0,
+  "traction_mm": 30.0,
+  "time_s": 150.0
+ },
+ "near_floor_m": 0.0015,
+ "source_sha256": "3540c8b4ce52aa3df165c09099c0177266f164e1041442c92e990428bd59d336",
+ "floor_core_sha256": "aee2046b46c8af62d0c04e97b7ad4ffdb6e4829334d829520e79d650f1f3a6c6",
+ "args": {
+  "batch": "fxfloor01",
+  "summarize": "",
+  "tools": "stick,swiffer",
+  "modes": "M,E",
+  "n": 1,
+  "seed0": 53000,
+  "workers": 3,
+  "nominal": true,
+  "extra": "{}"
+ },
+ "ranges": null,
+ "seeds": {
+  "stick": [
+   53100
+  ],
+  "swiffer": [
+   53200
+  ]
+ },
+ "cells": {
+  "stick/M": {
+   "requests": 1,
+   "complete": 1,
+   "wilson95": [
+    0.2065,
+    1.0
+   ],
+   "refused": 0,
+   "errors": 0,
+   "stage_reached_at_least": {
+    "approached": 1,
+    "grasped": 1,
+    "at_work": 1,
+    "operated": 1,
+    "returned": 1,
+    "complete": 1
+   },
+   "final_stage": {
+    "complete": 1
+   },
+   "failed_gates": {},
+   "events": {},
+   "worst": {
+    "coverage_min": 1.0,
+    "ground_min": 1.0,
+    "slip_mm_max": 17.8453,
+    "path_mm_max": 25.8872,
+    "tip_mm_min": 63.7163,
+    "wrist_Nm_max": 6.6171,
+    "duty_ratio_max": 0.8297,
+    "wheel_slip_mm_max": 2.2971,
+    "slip_ratio_max": 0.0003,
+    "time_s_max": 108.06,
+    "time_s_min": 108.06,
+    "guide_slide_mm_max": 14.7133,
+    "head_N_peak_max": 210.3089,
+    "skid_contact_min": 0.7799,
+    "seam_carry_max": 0.2422
+   },
+   "strict_slip_10mm": {
+    "complete_and_within_10mm": 0,
+    "note": "complete cycles whose firm-hand travel along the tube also stayed within the inherited 10 mm"
+   },
+   "wall_s_total": 352.0,
+   "rest_mm_max": 16.26226218563424,
+   "failures": []
+  },
+  "stick/E": {
+   "requests": 1,
+   "complete": 1,
+   "wilson95": [
+    0.2065,
+    1.0
+   ],
+   "refused": 0,
+   "errors": 0,
+   "stage_reached_at_least": {
+    "approached": 1,
+    "grasped": 1,
+    "at_work": 1,
+    "operated": 1,
+    "returned": 1,
+    "complete": 1
+   },
+   "final_stage": {
+    "complete": 1
+   },
+   "failed_gates": {},
+   "events": {},
+   "worst": {
+    "coverage_min": 1.0,
+    "ground_min": 1.0,
+    "slip_mm_max": 19.9591,
+    "path_mm_max": 32.8207,
+    "tip_mm_min": 55.6356,
+    "wrist_Nm_max": 6.616,
+    "duty_ratio_max": 0.8365,
+    "wheel_slip_mm_max": 2.3426,
+    "slip_ratio_max": 0.0003,
+    "time_s_max": 108.06,
+    "time_s_min": 108.06,
+    "guide_slide_mm_max": 15.3415,
+    "head_N_peak_max": 177.8991,
+    "skid_contact_min": 0.7875,
+    "seam_carry_max": 0.2422
+   },
+   "strict_slip_10mm": {
+    "complete_and_within_10mm": 0,
+    "note": "complete cycles whose firm-hand travel along the tube also stayed within the inherited 10 mm"
+   },
+   "wall_s_total": 374.0,
+   "rest_mm_max": 19.406872420428407,
+   "failures": []
+  },
+  "swiffer/M": {
+   "requests": 1,
+   "complete": 0,
+   "wilson95": [
+    0.0,
+    0.7935
+   ],
+   "refused": 0,
+   "errors": 0,
+   "stage_reached_at_least": {
+    "approached": 1,
+    "grasped": 1,
+    "at_work": 1,
+    "operated": 0,
+    "returned": 0,
+    "complete": 0
+   },
+   "final_stage": {
+    "at_work": 1
+   },
+   "failed_gates": {
+    "coverage": 1,
+    "ground": 1,
+    "audits": 1
+   },
+   "events": {
+    "housing": 1,
+    "slider_speed": 1,
+    "spring_force": 1
+   },
+   "worst": {
+    "coverage_min": 0.0786,
+    "ground_min": 0.0297,
+    "slip_mm_max": 4.1526,
+    "path_mm_max": 28.6242,
+    "tip_mm_min": 33.4164,
+    "wrist_Nm_max": 9.0717,
+    "duty_ratio_max": 0.5589,
+    "wheel_slip_mm_max": 6.5337,
+    "slip_ratio_max": 0.0008,
+    "time_s_max": 108.515,
+    "time_s_min": 108.515,
+    "guide_slide_mm_max": 18.4168,
+    "head_N_peak_max": 119.2047,
+    "skid_contact_min": 0.2926,
+    "seam_carry_max": 0.1595
+   },
+   "strict_slip_10mm": {
+    "complete_and_within_10mm": 0,
+    "note": "complete cycles whose firm-hand travel along the tube also stayed within the inherited 10 mm"
+   },
+   "wall_s_total": 410.0,
+   "rest_mm_max": 24.183725656059178,
+   "failures": [
+    {
+     "seed": 53200,
+     "stage": "at_work",
+     "events": [
+      "housing",
+      "slider_speed",
+      "spring_force"
+     ],
+     "failed_gates": [
+      "coverage",
+      "ground",
+      "audits"
+     ],
+     "refusal": null,
+     "tool_contacts": []
+    }
+   ]
+  },
+  "swiffer/E": {
+   "requests": 1,
+   "complete": 0,
+   "wilson95": [
+    0.0,
+    0.7935
+   ],
+   "refused": 0,
+   "errors": 0,
+   "stage_reached_at_least": {
+    "approached": 1,
+    "grasped": 1,
+    "at_work": 1,
+    "operated": 0,
+    "returned": 0,
+    "complete": 0
+   },
+   "final_stage": {
+    "at_work": 1
+   },
+   "failed_gates": {
+    "coverage": 1,
+    "ground": 1,
+    "audits": 1
+   },
+   "events": {
+    "housing": 1,
+    "slider_speed": 1,
+    "spring_force": 1
+   },
+   "worst": {
+    "coverage_min": 0.0786,
+    "ground_min": 0.0297,
+    "slip_mm_max": 3.4743,
+    "path_mm_max": 32.2887,
+    "tip_mm_min": 42.0659,
+    "wrist_Nm_max": 9.0511,
+    "duty_ratio_max": 0.5582,
+    "wheel_slip_mm_max": 4.8569,
+    "slip_ratio_max": 0.0006,
+    "time_s_max": 108.515,
+    "time_s_min": 108.515,
+    "guide_slide_mm_max": 18.5805,
+    "head_N_peak_max": 130.9729,
+    "skid_contact_min": 0.2907,
+    "seam_carry_max": 0.1595
+   },
+   "strict_slip_10mm": {
+    "complete_and_within_10mm": 0,
+    "note": "complete cycles whose firm-hand travel along the tube also stayed within the inherited 10 mm"
+   },
+   "wall_s_total": 600.0,
+   "rest_mm_max": 22.984192733637745,
+   "failures": [
+    {
+     "seed": 53200,
+     "stage": "at_work",
+     "events": [
+      "housing",
+      "slider_speed",
+      "spring_force"
+     ],
+     "failed_gates": [
+      "coverage",
+      "ground",
+      "audits"
+     ],
+     "refusal": null,
+     "tool_contacts": []
+    }
+   ]
+  }
+ }
+}
