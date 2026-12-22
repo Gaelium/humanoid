@@ -71,16 +71,37 @@ def lowest(R, gap=0.):
     return -min(R[2] @ (x, a * (.5 * gap + y), b * z) for x, y, z in TIP for a in (-1, 1) for b in (-1, 1))
 
 
-class Feel(Part):
-    def __init__(self, ctl, settings=Settings()):
+class Low(Part):
+    """What the parts for picks near the surface share: the planned tip clearance and whether the hand may touch."""
+
+    def __init__(self, ctl, near=.015):
         super().__init__(ctl)
-        self.s = settings
         self.tag = ctl.arms[0]
         prog, d = ctl.prog, ctl.prog.c["room"]
         p, R = ctl.kin[self.tag].fk(prog.at(next(s.t0 for s in prog.segments if s.name == "Grip"))[1]["ab".index(self.tag)])
         self.clear = float(p[2] - lowest(R, prog.gap) - d["z"])     # planned tip clearance over the believed surface
-        self.on = (len(ctl.arms) == 1 and R[2, 0] < -.85 and self.clear < settings.near
+        self.on = (len(ctl.arms) == 1 and R[2, 0] < -.85 and self.clear < near
                    and d["dims"][2] < lowest(R) + FACE - .005)
+
+
+class Press(Low):
+    """Sprung tips without feeling: go a fixed distance lower than planned, so that errors up and down fit the travel."""
+
+    def __init__(self, ctl, down):
+        super().__init__(ctl, near=.002)
+        self.down = down
+        ctl.log["press"] = dict(on=self.on)
+
+    def during(self, name, u):
+        if self.on and name == "Enter":
+            self.ctl.trim[self.tag][2] = -self.down * u ** 3 * (10 - 15 * u + 6 * u * u)
+
+
+class Feel(Low):
+    def __init__(self, ctl, settings=Settings()):
+        super().__init__(ctl, settings.near)
+        self.s = settings
+        prog, d = ctl.prog, ctl.prog.c["room"]
         self.probe = None
         if len(ctl.arms) == 2 and d["item"] in ("plate", "bowl"):
             from .probe import find

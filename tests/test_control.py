@@ -2,10 +2,12 @@
 from types import SimpleNamespace
 import unittest
 
+import mujoco as mj
 import numpy as np
 
 import control
-from control import feel, run, sim
+from control import feel, run, sim, sprung
+from fable import hardware
 from rig import api, g7, play
 
 
@@ -136,6 +138,24 @@ class Clock(unittest.TestCase):
         self.assertNotIn("schedule", robot.mon.events)
         robot.step(api.Command(t=0., q=c.q, jaw=c.jaw, base=c.base, phase="Lift"))
         self.assertIn("schedule", robot.mon.events)
+
+
+class Sprung(unittest.TestCase):
+    def test_same_mass_and_named_geoms(self):
+        _, prog = spoon()
+        full, names = [], []
+        for variant in (None, "sprung"):
+            _, m, v, _, _ = hardware.build(dict(prog.c, **({"variant": variant} if variant else {})), prog)
+            M = np.zeros((m.nv, m.nv))
+            mj.mj_fullM(m, M, v.qM)
+            dof = [m.joint(t + k).dofadr[0] for t in "ab" for k in ("lift", "shoulder", "elbow", "yaw", "pitch", "roll", "l", "r")]
+            full.append(M[np.ix_(dof, dof)])
+            names.append({m.geom(i).name for i in range(m.ngeom)})
+        np.testing.assert_allclose(full[1], full[0], atol=1e-9)
+        self.assertEqual(*names)
+        give = m.joint("algive")
+        self.assertAlmostEqual(give.stiffness[0] * sprung.TRAVEL, 4.2)      # N per finger at the inner stop
+        np.testing.assert_allclose(give.range, (-sprung.TRAVEL, 0.))
 
 
 if __name__ == "__main__":
