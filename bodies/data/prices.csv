@@ -10,8 +10,8 @@ aha_wheel_driver,"Dual brushless wheel driver, ODrive 3.6 type",ea,38.33,maker_b
 aha_profile,Aha arm profiles 300 and 200 mm,set,3.19,maker_bill,https://aharobot.readthedocs.io/en/latest/get_parts.html,2026-12-22,22.98 RMB
 aha_bearing,Aha joint thrust bearings,set,1.78,maker_bill,https://aharobot.readthedocs.io/en/latest/get_parts.html,2026-12-22,12.80 RMB
 aha_freight,"Parcel from China, about 20 kg with two 1.4 m slides",order,160,estimate,,,no quote
-xle_cart,IKEA RASKOG cart,ea,39.99,maker_bill,https://xlerobot.readthedocs.io/en/latest/hardware/getting_started/material.html,2026-12-22,
-xle_station,Anker SOLIX C300 DC power station,ea,179.99,maker_bill,https://xlerobot.readthedocs.io/en/latest/hardware/getting_started/material.html,2026-12-22,
+xle_cart,IKEA RASKOG cart,ea,39.99,listing,https://www.ikea.com/us/en/p/raskog-utility-cart-black-40582181/,2026-12-22,same price in the maker bill
+xle_station,Anker SOLIX C300 DC power station,ea,179.99,maker_bill,https://xlerobot.readthedocs.io/en/latest/hardware/getting_started/material.html,2026-12-22,"sold out at the maker on 2026-12-22 with no price shown; other sellers asked 200 to 350"
 xle_wheel,"5 inch driven wheel, hub and motor mount",ea,15,estimate,,,two-wheel base of release 0.4.0; no parts list found
 xle_clamp,Table clamps,set,8.99,maker_bill,https://xlerobot.readthedocs.io/en/latest/hardware/getting_started/material.html,2026-12-22,
 xle_board,Bus servo adapter board,ea,10.55,maker_bill,https://xlerobot.readthedocs.io/en/latest/hardware/getting_started/material.html,2026-12-22,
