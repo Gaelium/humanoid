@@ -20,12 +20,20 @@ import numpy as np
 
 from fable import exact, kin, plan, skills, skills_bimanual, skills_handoff, world
 
+from .reference import Reference
+
 ROOT = Path(__file__).resolve().parents[1]
 I, D, P = ct.c_int, ct.c_double, ct.c_void_p
-REFERENCE = [(o, n, getattr(o, n)) for o, names in (
-    (world.World, "contacts set clearance housing"), (skills_handoff.HandWorld, "clearance"), (exact, "boxes"),
-    (plan.Planner, "apply clearance within ok steps edge slide line connect detours shortcut"), (kin, "inverse forward hand_axes wrap"),
-    (skills.PickPlace, "offsets standoffs"), (skills_bimanual.ExactWorld, "pairs near_boxes exact clearance")) for n in names.split()]
+
+
+@lru_cache(None)
+def reference():
+    """The functions this file repeats or relies on. After a patch of one of them the Python planner stays."""
+    return Reference(
+        "rig/planner.c", (world.World, "contacts set clearance housing"), (skills_handoff.HandWorld, "clearance"), (exact, "boxes"),
+        (plan.Planner, "apply clearance within ok steps edge slide line connect detours shortcut"),
+        (kin, "inverse forward hand_axes wrap"), (skills.PickPlace, "offsets standoffs"),
+        (skills_bimanual.ExactWorld, "pairs near_boxes exact clearance"))
 
 
 def fields(*groups):
@@ -343,9 +351,8 @@ class Lines:
 
 
 def why_not(skill):
-    for owner, name, original in REFERENCE:
-        if getattr(owner, name) is not original:
-            return f"{owner.__name__}.{name} is patched"
+    if why := reference().why():
+        return why
     p = getattr(skill, "p", None)
     w = getattr(p, "w", None)
     if type(p) is not plan.Planner or w is not getattr(skill, "w", None):

@@ -22,6 +22,8 @@ from fable import servo as joint_servo
 from robot import bus_time, center_stats, instruments, machine, monitor, rack, series, wrist_drive, wrist_load
 from robot.package import Clearance
 
+from .reference import Reference
+
 ROOT = Path(__file__).resolve().parents[1]
 I, L, D, P = ct.c_int, ct.c_longlong, ct.c_double, ct.c_void_p
 JAW = ("speed_mm_s speed_at_s slider_mm_s slider_at_s peak_Nm peak_W rms_Nm work_J curve limited_ms min_mm max_mm asymmetry_mm "
@@ -34,14 +36,18 @@ MAYBE = {"speed_at_s", "slider_at_s", "force_at_s", "first_curve_s", "stop_s"}  
 COUNTS = {"samples", "probe_samples", "reads", "writes"}
 ERRORS = ("", "Wrist clock lost an update", "Missed previous jaw write", "No jaw read for this write",
           "Missing wrist reads before write", "A command is not finite", "More steps than the program has")
-# The reference methods this file repeats. A study that patches one of them gets the Python stepper.
-REFERENCE = [(o, n, getattr(o, n)) for o, names in (
-    (series.Reading, "before sample"), (series.Regulator, "request duty"), (series.Audit, "before observe"),
-    (series.Coupling, "travel effort"), (bus_time.JawPoll, "update"), (bus_time.Poll, "update"),
-    (wrist_drive.Drive, "update apply record"), (wrist_load.Observer, "sample"), (center_stats.Recorder, "before observe"),
-    (monitor.Monitor, "sample flag support_loads"), (machine.Servo, "sense"), (Clearance, "observe"),
-    (joint_servo.JointServo, "drive"), (instruments.Instrumented, "drive gap"), (instruments.Jaws, "feedback"),
-    (instruments.Sensors, "position gap odometry"), (instruments, "gravity"), (machine, "chassis_metrics")) for n in names.split()]
+
+
+@lru_cache(None)
+def reference():
+    """The functions this file repeats. A study that patches one of them gets the Python stepper."""
+    return Reference(
+        "rig/kernel.c", (series.Reading, "before sample"), (series.Regulator, "request duty"), (series.Audit, "before observe"),
+        (series.Coupling, "travel effort"), (bus_time.JawPoll, "update"), (bus_time.Poll, "update"),
+        (wrist_drive.Drive, "update apply record"), (wrist_load.Observer, "sample"), (center_stats.Recorder, "before observe"),
+        (monitor.Monitor, "sample flag support_loads"), (machine.Servo, "sense"), (Clearance, "observe"),
+        (joint_servo.JointServo, "drive"), (instruments.Instrumented, "drive gap"), (instruments.Jaws, "feedback"),
+        (instruments.Sensors, "position gap odometry"), (instruments, "gravity"), (machine, "chassis_metrics"))
 
 
 def fields(*groups):
@@ -127,9 +133,8 @@ def view(array):
 
 def unsupported(r):
     """Why this robot needs the Python stepper, or None."""
-    for owner, name, original in REFERENCE:
-        if getattr(owner, name) is not original:
-            return f"{owner.__name__}.{name} is patched"
+    if why := reference().why():
+        return why
     g, w, s = r.guides, r.wrist, r.servo
     if type(g) is not center_stats.Recorder or type(g.audit) is not series.Audit:
         return "no series jaw drive"
