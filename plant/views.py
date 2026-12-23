@@ -1,6 +1,6 @@
 """How far off is the article that control.eye.Finder finds in a picture, and is the model Rays kinder than that? Development only, scores nothing.
 
-    python -m plant.views jobs > jobs.jsonl          then simq submit --entry plant.views:one, wait, and
+    python -m plant.views jobs [FIRST] > jobs.jsonl          then simq submit --entry plant.views:one, wait, and
     python -m plant.views table BATCH [BATCH ...]
 
 Each job is a scored run (score.run:one, dev150) with the camera on. At every exposure the same view is taken by further cameras with other hidden errors: a
@@ -38,6 +38,9 @@ def one(p):
         P, R = robot.kin[tag].fk(enc, robot.servo.sensor.odometry()[0])
         hand, body = robot.v.site(tag + "tcp"), robot.v.body("article")
         true = P + R @ (hand.xmat.reshape(3, 3).T @ (body.xpos - hand.xpos))
+        axis = R @ hand.xmat.reshape(3, 3).T @ body.xmat.reshape(3, 3)[:, 0]
+        yaw = float(np.arctan2(axis[1], axis[0]))
+        turned = lambda a: round(float(np.degrees(kin.wrap(a - yaw))), 2)
         gap = robot.servo.gap().reshape(2, 2)[i].sum()
         for n, (a, b) in enumerate(others):
             shape = self.o.height, self.o.width
@@ -48,6 +51,7 @@ def one(p):
             told = lambda at: np.round(1e3 * (self.o.axes @ R.T @ (at - true)), 3).tolist()       # mm: right, down, forward in the picture
             rows.append(dict(run=number, tag=tag, camera=n, t=round(t, 3), phase=robot.sent.phase, away_mm=depth and round(1e3 * depth, 1), pixels=found.pixels, why=found.why,
                              picture=told(find.home[:3] + found.error[:3]) if found.ok else None, rays=told(place.pose[:3]) if place.valid else None,
+                             turn_deg=[turned(find.home[3] + found.error[3]) if found.ok and find.free[3] else None, turned(place.pose[3]) if place.valid and find.free[3] else None],
                              height_mm=round(1e3 * float(find.home[2] + found.error[2] - true[2]), 3) if found.ok else None))
         return shot(self, robot, t, tag, draws)
     with patch.object(camera.Pictures, "shot", watched):
@@ -81,18 +85,21 @@ def table(names):
             print(f" | {kind}: stays {None if stays is None else np.round(stays, 1)} changes {None if new is None else np.round(new, 1)}", end="")
         print()
     print("Errors in mm: right, down, forward in the picture")
-    for kind in ("picture", "rays"):
+    for n, kind in enumerate(("picture", "rays")):
         e = np.array([x for x, _ in every[kind]])
         far = np.linalg.norm(e, axis=1)
         stays, new = parts(every[kind + " groups"])
         print(f"{kind}: {len(e)} places, root mean square {np.round(np.sqrt((e ** 2).mean(axis=0)), 2)}, stays {np.round(stays, 2)}, changes {np.round(new, 2)}, "
               f"distance half {np.median(far):.2f}, nine in ten {np.percentile(far, 90):.2f}, over 10 mm {int((far > 10).sum())}")
+        turn = [v["turn_deg"][n] for j in jobs for v in j["views"] if v.get("turn_deg", [None, None])[n] is not None]
+        if turn:
+            print(f"    heading of long articles: {len(turn)}, root mean square {np.sqrt(np.mean(np.square(turn))):.2f} degrees")
 
 
 def main():
     if sys.argv[1] == "jobs":
-        for i in REQUESTS:
-            print(json.dumps(dict(index=i, controller="known", hand="eyed", conditions=["none", "firstbuild", "firstbuild-high"], options=dict(eye=True))))
+        for i in REQUESTS:                                          # FIRST 15: the same tasks in other rooms
+            print(json.dumps(dict(index=i + (int(sys.argv[2]) if len(sys.argv) > 2 else 0), controller="known", hand="eyed", conditions=["none", "firstbuild", "firstbuild-high"], options=dict(eye=True))))
     else:
         table(sys.argv[2:])
 

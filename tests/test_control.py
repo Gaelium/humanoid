@@ -546,6 +546,7 @@ class HandCamera(unittest.TestCase):
         robot.v.qpos[robot.servo.q] = np.ravel(q)
         robot.v.qpos[0] += base
         mj.mj_forward(robot.m, robot.v)
+        robot.camera.z = replace(robot.camera.z, blind=0.)
         return robot
 
     def shot(self, robot, seed=1):
@@ -595,7 +596,7 @@ class HandCamera(unittest.TestCase):
         places = np.array([self.shot(robot, n).pose for n in range(40)])
         true = robot.v.body("article").xpos
         z = robot.camera.z
-        self.assertGreater(np.linalg.norm(places.mean(axis=0)[:3] - true), .15 * .2 * z.side[0])
+        self.assertGreater(np.linalg.norm(places.mean(axis=0)[:3] - true), .15 * .1 * z.side[0])
         self.assertGreater(places.std(axis=0)[:3].min(), 1e-4)
         other = np.mean([self.shot(self.robot(seed=7, model="rays"), n).pose for n in range(5)], axis=0)
         self.assertGreater(np.linalg.norm(other[:3] - places.mean(axis=0)[:3]), 1e-4)

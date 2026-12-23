@@ -101,9 +101,12 @@ class Glass:
     delay: float = .080         # s
     every: float = .050         # s
     loss: float = .15
-    # Rays alone: error of the place it sends, share of the distance. Set from plant/views.py so that it is not kinder than the pictures
-    side: tuple = (.010, .006)  # sideways in the picture: for the whole run, and new in every frame
-    deep: tuple = (.012, .006)  # along the line of sight, times one plus the tangent of the slant
+    # Rays alone: error of the place it sends, share of the distance. Set from plant/views.py (batch pkg3-view10, dev150 requests 0 to 14) so that
+    # over all tasks it is not kinder than the finder on the pictures. The finder errs most down the picture, where long articles run out of it.
+    side: tuple = (.013, .012)  # across the picture: for the whole run, and new in every frame
+    down: tuple = (.029, .036)  # down the picture
+    deep: tuple = (.013, .013)  # along the line of sight, times one plus the tangent of the slant
+    blind: float = .15          # chance that the finder gives up on a picture that shows enough
     turn: tuple = (.05, .03)    # rad
 
 
@@ -186,7 +189,7 @@ class Pictures:
 
 class Rays(Pictures):
     """Sends a place in place of a picture. A frame counts when enough of the article is seen."""
-    SHARE = .25                 # of what would be seen of the article alone
+    SHARE = .15                 # of what would be seen of the article alone. A bowl or plate this near is mostly out of the picture
 
     def __init__(self, glass, tags, seed, optics=OPTICS):
         super().__init__(glass, tags, seed, optics)
@@ -200,11 +203,11 @@ class Rays(Pictures):
             on = article & seen & (depth > self.o.near) & (depth < self.o.far) & (slant < np.tan(np.radians(np.mean(z.steep))))
         if self.alone is None:
             self.alone = alone(robot.m, robot.task.object, v)
-        if on.sum() < Finder.LEAST / (1. - z.drop - z.blobs) or on.sum() < self.SHARE * self.whole(robot, tag):
+        if draws[2][0, 0] < z.blind or on.sum() < Finder.LEAST / (1. - z.drop - z.blobs) or on.sum() < self.SHARE * self.whole(robot, tag):
             return HandLook(t=t, valid=False, tag=tag)
         far, lean = float(np.median(depth[on])), 1. + min(2., float(np.median(slant[on])))
         stays, new = self.off[tag][4], draws[3]
-        e = far * np.array([z.side[0] * stays[0] + z.side[1] * new[0], z.side[0] * stays[1] + z.side[1] * new[1], lean * (z.deep[0] * stays[2] + z.deep[1] * new[2])])
+        e = far * np.array([z.side[0] * stays[0] + z.side[1] * new[0], z.down[0] * stays[1] + z.down[1] * new[1], lean * (z.deep[0] * stays[2] + z.deep[1] * new[2])])
         i = "ab".index(tag)
         article, hand = v.body("article"), v.site(tag + "tcp")
         enc, _ = robot.servo.sensor.position()
@@ -230,7 +233,7 @@ GROUPS = np.array([g != GROUP for g in range(6)], np.uint8)       # all but the 
 
 def SIGMA(glass):
     """What Rays says of its own error: always the same numbers, the new part at 15 cm. It tells nothing about the frame."""
-    return .15 * np.array([glass.side[1], glass.side[1], glass.deep[1], 0.]) + (0., 0., 0., glass.turn[1])
+    return .15 * np.array([glass.down[1], glass.down[1], glass.deep[1], 0.]) + (0., 0., 0., glass.turn[1])
 
 
 def cast(m, v, eye, way, far):
