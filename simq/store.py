@@ -81,6 +81,7 @@ def export(sha):
         names = [n for n in names if n and n not in ("evidence", "video", "paper")]
         tar = subprocess.Popen(["git", "archive", sha, "--", *names], cwd=REPO, stdout=subprocess.PIPE)
         subprocess.run(["tar", "-x", "-C", str(tmp)], stdin=tar.stdout, check=True)
+        tar.stdout.close()
         if tar.wait():
             raise RuntimeError("git archive failed")
         frozen = HOME.parent / "integration" / "evidence"       # a private SIMQ_HOME may lie elsewhere

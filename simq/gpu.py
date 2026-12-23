@@ -82,7 +82,7 @@ class Board:
         text = path.read_bytes()
         if hashlib.sha256(text).hexdigest() != NVML_SHA:
             raise RuntimeError(f"{path} is not the pinned file")
-        self.nv = types.ModuleType("pynvml")
+        self.nv = sys.modules["pynvml"] = types.ModuleType("pynvml")
         exec(compile(text, str(path), "exec"), self.nv.__dict__)
         self.nv.nvmlInit()
         if self.nv.nvmlDeviceGetCount() != 1:
