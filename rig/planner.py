@@ -17,6 +17,8 @@ import mujoco as mj
 import numpy as np
 
 from fable import exact, kin, plan, skills, skills_bimanual, skills_handoff, world
+from robot import bridge
+from robot.package import Clearance
 
 from . import native
 from .reference import Reference
@@ -30,9 +32,10 @@ def reference():
     """The functions this file repeats or relies on. After a patch of one of them the Python planner stays."""
     return Reference(
         "rig/planner.c", (world.World, "contacts set clearance housing"), (skills_handoff.HandWorld, "clearance"), (exact, "boxes"),
-        (plan.Planner, "apply clearance within ok steps edge slide line connect detours shortcut"),
-        (kin, "inverse forward hand_axes wrap"), (skills.PickPlace, "offsets standoffs"),
-        (skills_bimanual.ExactWorld, "pairs near_boxes exact clearance"))
+        (plan.Planner, "apply clearance within ok steps edge slide line connect detours shortcut"), (plan.Context, "moved"), (plan, "quat"),
+        (kin, "inverse forward hand_axes wrap to_base to_world"), (skills.PickPlace, "offsets standoffs"),
+        (skills_bimanual.ExactWorld, "pairs near_boxes exact clearance"), (bridge.Sweep, "observe"), (Clearance, "observe"),
+        (mj, "mj_kinematics mj_collision mju_mat2Quat"))
 
 
 def fields(*groups):

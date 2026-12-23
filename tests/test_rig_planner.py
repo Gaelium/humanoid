@@ -1,5 +1,7 @@
 """The compiled clearance queries against fable's own, value by value, and the switch back to Python."""
 import ctypes as ct
+from pathlib import Path
+import sys
 import unittest
 from unittest import mock
 
@@ -152,9 +154,38 @@ class Fallback(unittest.TestCase):
             self.assertIn("housing is patched", planner.accelerate(s))
         with mock.patch.object(planner, "library", lambda: (None, None, "not built")):
             self.assertEqual(planner.accelerate(s), "python: not built")
+        with mock.patch.object(mj, "mj_kinematics", lambda m, v: None):
+            self.assertEqual(planner.accelerate(s), "python: mujoco.mj_kinematics is patched")
         s.p.calls = 1
         self.assertIn("begun", planner.accelerate(s))
         self.assertIs(s.p.line.__func__, plan.Planner.line)
+
+
+    def test_every_replaced_function_is_watched(self):
+        """A trace of all that the Python planner calls for the queries that the compiled one answers."""
+        called = {}
+
+        def note(frame, event, arg):
+            if event == "call" and Path(frame.f_code.co_filename).parent.name in ("robot", "fable", "cx", "rig"):
+                called[frame.f_code] = frame.f_code.co_name
+            elif event == "c_call" and (getattr(arg, "__module__", None) or "").startswith("mujoco"):
+                called[arg] = arg.__name__
+        for index in (6, 30, 42):
+            s, rng = planning.skill_for(dict(block="homesone", index=index))[1], np.random.default_rng(index)
+            cases = [(base, q, random_context(s.w, rng, base, q)) for base, q in random_rows(s.w, rng, 20)]
+            sys.setprofile(note)
+            try:
+                for base, q, ctx in cases:
+                    s.w.contacts()
+                    s.p.edge(ctx, q, q + .01, None, report=True)
+                    s.p.slide(ctx, q, base, base + .05, .002)
+                    here = kin.forward(s.w.arms["a"], q[0], (base, 0., 0.))
+                    s.p.line(ctx, "a", here, here + .01, 1, q[1], need=-1.)
+            finally:
+                sys.setprofile(None)
+        known = {getattr(f, "__code__", f) for _, f, _, _ in planner.reference().rows()}
+        self.assertGreater(len(called), 15)
+        self.assertEqual([n for f, n in called.items() if f not in known and not n.startswith("<")], [])
 
 
 if __name__ == "__main__":
