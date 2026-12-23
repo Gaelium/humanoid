@@ -97,13 +97,15 @@ def build(records=(), hand_usd=None):
             planned=[plan["planned"], plan["asked"]] if plan else None, cannot_plan=plan.get("cannot"),
             cannot_reach=plan.get("cannot_even_without_weight"),
             delivered_usd=float(money["delivered"]), with_reserve=float(money["with_reserve"]), under_ceiling=money["under"],
+            reserve_range=[float(x) for x in money["reserve_range"]],
             unconfirmed=[money["unconfirmed_lines"], money["lines"], float(money["unconfirmed_usd"])],
-            no_confirmed_price=[r["id"] for r in cost.lines(body) if r["basis"] != "listing"])
+            no_confirmed_price=[r["id"] for r in cost.lines(body) if not r["confirmed"]])
     pick, why = rule(rows, rates["points_from_best"], rates["ceiling_usd"])
     if pick and not rows[pick]["commercial_use"]:
         why += "; its licence bans commercial use, so only if the design is never sold"
     return dict(rows=rows, recommend=pick, why=why, screen={k: v for k, v in screen.items() if k != "bodies"},
-                hand_usd=hand_usd, scope=rates["scope"], tax=float(rates["sales_tax"]), duty_china=float(rates["duty_china"]),
+                hand_usd=hand_usd, points=rates["points_from_best"], ceiling=rates["ceiling_usd"], scope=rates["scope"], tax=float(rates["sales_tax"]), duty_china=float(rates["duty_china"]),
+                duty_range=[float(rates["duty_low"]), float(rates["duty_high"])],
                 reserve=float(rates["reserve"]))
 
 
@@ -121,7 +123,10 @@ def show(t):
         if r["licence_link"]:
             print(f"Licence of {body}: {r['licence']} {r['licence_link']} (read {r['licence_read']})")
     print(f"Recommendation: {t['recommend'] or 'none'} ({t['why']})")
-    print(f"Simulation only. Cost with {t['tax']:.0%} tax, {t['duty_china']:.1%} duty on lines from China; reserve {t['reserve']:.0%}.")
+    print(f"Rule: cheaper than {PRESENT}, within {t['points']} points of the best body, under {t['ceiling']:,} dollars with the {t['reserve']:.0%} reserve.")
+    ends = "; ".join(f"{b} {r['reserve_range'][0]:,.0f} to {r['reserve_range'][1]:,.0f}" for b, r in t["rows"].items())
+    print(f"Simulation only. Cost with {t['tax']:.0%} tax and {t['duty_china']:.1%} duty on lines from China. With the reserve and "
+          f"{t['duty_range'][0]:.1%} or {t['duty_range'][1]:.1%} duty: {ends}.")
 
 
 def main():

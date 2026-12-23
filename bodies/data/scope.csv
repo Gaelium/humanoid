@@ -1,5 +1,5 @@
 id,group,outboard155,outboard155_flat,aharobot,xlerobot,from_china,why
-wrist,arm,12,12,20,12,1,Aha: common wrist 12 plus paired shoulder and elbow servos 8. XLe: five joints on two arms 10 plus two wheels
+wrist,arm,12,12,28,12,1,Aha: common wrist 12 plus four servos in each shoulder and elbow 16 (their firmware). XLe: five joints on two arms 10 plus two wheels
 wrist_extra,hand,2,2,2,2,1,jaw drive
 links,arm,4,2,0,0,0,flat: only the upper links stay round-section stock
 gears,arm,2,2,2,0,0,XLe drives every joint directly

@@ -1,0 +1,123 @@
+id,group,item,unit,unit_usd,confirmed,class,date,link,outboard155,outboard155_flat,aharobot,xlerobot,from_china
+wrist,arm,12 V bus servo ST3215 (joints),ea,20.63,yes,listing,2026-12-22,https://www.waveshare.com/st3215-servo.htm?sku=22414,12,12,28,12,1
+wrist_extra,hand,12 V bus servo ST3215 (jaws),ea,20.63,yes,listing,2026-12-22,https://www.waveshare.com/st3215-servo.htm?sku=22414,2,2,2,2,1
+links,arm,365 mm arm link blanks,ea,12,no,carried,2026-12-14,none,4,2,0,0,0
+gears,arm,Three paired wrist transmissions,set,75,no,estimate,2026-12-15,none,2,2,2,0,0
+plates,arm,Joint plates and supports,lot,80,no,carried,2026-12-14,none,1,1,1,0,0
+finish_arm,arm,Joint registration work,h,43,no,estimate,2026-12-15,none,1,1,1,0,0
+lift,lift,Braked lift motor 23HS30-5004D-B280,ea,40.90,yes,listing,2026-12-16,https://www.omc-stepperonline.com/nema-23-stepper-motor-2-0nm-283-22oz-in-with-24v-4-5w-electromagnetic-brake-23hs30-5004d-b280,2,2,2,0,0
+rails,lift,15 mm lift rail and carriage set,set,108,no,estimate,2026-12-15,none,1,1,0,0,0
+lift_belt,lift,Lift belt and reduction,set,50,no,carried,2026-12-14,none,2,2,0,0,0
+catch,safety,Secondary lift catcher,set,40,no,estimate,2026-12-15,none,2,2,2,0,0
+wheels,base,23HE30-2804S wheel motor,ea,18.54,no,estimate,2026-12-16,https://www.omc-stepperonline.com/e-series-nema-23-bipolar-1-8deg-1-9nm-269oz-in-2-8a-3-2v-57x57x76mm-4-wires-23he30-2804s,2,2,0,0,0
+drivers,base,DM542T lift and wheel driver,ea,23.63,no,estimate,2026-12-16,https://www.omc-stepperonline.com/digital-stepper-driver-1-0-4-2a-20-50vdc-for-nema-17-23-24-stepper-motor-dm542t,4,4,2,0,0
+wheelsets,base,170 mm tires and final drive,set,70,no,carried,2026-12-13,https://zoro.com/service-caster-6-x-2-rubber-tread-on-cast-iron-keyed-drive-wheel-12-bore-scc-rss620-12-kw-2ss/i/G305442632,2,2,0,0,0
+caster,base,Rear 100 mm caster,ea,22,no,estimate,2026-12-15,none,1,1,1,0,0
+structure,frame,30-3030C chassis extrusion,cm,0.16,yes,listing,2026-12-16,https://www.automationdirect.com/adc/shopping/catalog/structural_frames_-z-_rails/t-slotted_rails/30-3030c,332,332,0,0,0
+brackets,frame,30 series two-hole gusset,ea,2.25,yes,listing,2026-12-16,https://www.automationdirect.com/adc/shopping/catalog/structural_frames_-z-_rails/brackets_for_t-slotted_rails/162989,16,16,0,0,0
+base_nut,frame,M6 chassis slot nut,ea,0.65,yes,listing,2026-12-16,https://www.automationdirect.com/adc/shopping/catalog/structural_frames_-z-_rails/nuts_for_t-slotted_rails/151179,40,40,0,0,0
+post_nut,frame,M4 mast guide slot nut,ea,0.825,yes,listing,2026-12-16,https://www.automationdirect.com/adc/shopping/catalog/structural_frames_-z-_rails/nuts_for_t-slotted_rails/161129,50,50,0,0,0
+misc_hardware,frame,M3 through M6 screws inserts and standoffs,lot,32,no,estimate,2026-12-15,none,1,1,1,1,0
+filament,printing,PETG hand housings brackets and jigs in service,kg,13.99,yes,listing,2026-12-16,https://us.elegoo.com/products/rapid-petg-filament-1-75mm-colored-1kg?variant=44479775375463,2,2,4,4,0
+agm,power,ML12-12 F2 batteries,pair,55.99,yes,listing,2026-12-16,https://www.homedepot.com/p/323921405,1,1,1,0,0
+charger,power,24 V 2 A smart charger Schauer JAC0891-34,ea,54.95,yes,listing,2026-12-23,https://www.batterystuff.com/battery-chargers/24-volt/schauer-chargers-24v-2-amp-smart-charger-jac0891-34.html,1,1,1,0,0
+converter,power,24 to 12 V 30 A converter,ea,76.50,yes,listing,2026-12-16,https://libertymarineusa.com/powerboats/electrical/dc-to-dc-converters/victron-orion-24-12-30-dc-dc-converter-ip20-112824,1,1,1,0,0
+logic,power,Protected logic power,set,18,no,estimate,2026-12-15,none,1,1,1,0,0
+brakesupply,power,Regulated 24 V brake and relay rail,set,40,no,estimate,2026-12-15,none,1,1,1,1,0
+switching,power,Brake coil switch and suppression,channel,4,no,estimate,2026-12-15,none,6,6,6,6,0
+clamp,power,Servo trip and DC energy management,set,38,no,estimate,2026-12-15,none,1,1,1,1,0
+stepflex,harness,CF5-07-05-1 moving motor leads,ft,2.26,yes,listing,2026-12-16,https://www.automationdirect.com/adc/shopping/catalog/bulk_wire_-a-_cable/600v_control_cable/automation/cf5-07-05-1,28,28,0,0,0
+brakeflex,harness,CF5-07-05-1 pitch brake and state,ft,2.26,yes,listing,2026-12-16,https://www.automationdirect.com/adc/shopping/catalog/bulk_wire_-a-_cable/600v_control_cable/automation/cf5-07-05-1,18,18,18,18,0
+handflex,harness,A1481404-1 moving 12 V feeders,ft,4.08,yes,listing,2026-12-16,https://www.automationdirect.com/adc/shopping/catalog/bulk_wire_-a-_cable/600v_control_cable/automation/a1481404-1,20,20,20,10,0
+signals,harness,Q5090-1 moving signal leads,ft,1.79,yes,listing,2026-12-16,https://www.automationdirect.com/adc/shopping/catalog/bulk_wire_-a-_cable/data_-a-_communication_cable/q5090-1,20,20,20,10,0
+chain,harness,Vertical cable carrier and separators,set,35,no,estimate,2026-12-15,none,2,2,2,0,0
+connectors,harness,External service connector pairs,pair,1.2,no,estimate,2026-12-15,none,42,42,30,20,0
+fixed,harness,Stationary cabling covers glands and strain relief,lot,40,no,estimate,2026-12-15,none,1,1,1,1,0
+buttons,safety,Base and wired stop stations,ea,36,yes,listing,2026-12-16,https://www.automationdirect.com/adc/shopping/catalog/pushbuttons_-z-_switches_-z-_indicators/emergency_stop_control_stations/sb115-015-g,2,2,2,2,0
+disconnect,safety,Manual disconnect local reset and auxiliary feedback,set,23,no,estimate,2026-12-15,none,1,1,1,1,0
+contactors,safety,DC bus isolation with mirror feedback,ea,60,yes,listing,2026-12-16,https://www.automationdirect.com/adc/shopping/catalog/motor_controls/iec_magnetic_contactors/iec_contactors/cwb25-11-30c03,2,2,2,2,0
+relay,safety,Secondary monitored stop relay,ea,177,yes,listing,2026-12-16,https://www.automationdirect.com/adc/shopping/catalog/safety/safety_relay_modules/2-channel_e-stop_-z-_safety_gate_relays/scr21-280001,1,1,1,1,0
+fast_trip,safety,Independent immediate brake and pulse inhibit,set,16,no,estimate,2026-12-15,none,1,1,1,1,0
+limits,safety,Independent lift end switches,ea,4,no,estimate,2026-12-15,none,8,8,8,0,0
+alarm,safety,Alarm and limit interface,set,14,no,estimate,2026-12-15,none,1,1,1,1,0
+controller,control,Feather ESP32-S3 5323,ea,17.50,yes,listing,2026-12-16,https://www.adafruit.com/product/5323,1,1,1,1,0
+interfaces,control,Controller buffers watchdog and board connectors,set,55,no,carried,2026-12-14,none,1,1,1,1,0
+wheel_enc,control,Wheel and lift encoders,set,7,no,carried,2026-12-14,none,4,4,2,0,0
+load,hand,Adafruit 4541 axial bridge cell,ea,3.95,yes,listing,2026-12-16,https://www.adafruit.com/product/4541,2,2,2,2,0
+bridge,hand,NAU7802 bridge ADC,ea,5.95,yes,listing,2026-12-16,https://www.adafruit.com/product/4538,2,2,2,2,0
+sense,hand,Contact and pressure sensing,set,30,no,carried,2026-12-14,none,1,1,1,1,0
+dock,fixtures,Removable tool docks,set,25,no,carried,2026-12-14,none,1,1,1,1,0
+tools,fixtures,Separate hygiene sleeves brushes and chore fixtures,set,45,no,carried,2026-12-14,none,1,1,1,1,0
+counter,lift,Captive 1.8 kg lift counterweight,set,25,no,estimate,2026-12-15,none,2,2,0,0,0
+arms,arm,23HE30-2804S shoulder and elbow motors,ea,18.54,no,estimate,2026-12-16,https://www.omc-stepperonline.com/e-series-nema-23-bipolar-1-8deg-1-9nm-269oz-in-2-8a-3-2v-57x57x76mm-4-wires-23he30-2804s,4,4,0,0,0
+arm_drivers,arm,DM542T shoulder and elbow driver,ea,23.63,no,estimate,2026-12-16,https://www.omc-stepperonline.com/digital-stepper-driver-1-0-4-2a-20-50vdc-for-nema-17-23-24-stepper-motor-dm542t,4,4,0,0,0
+reductions,arm,10 to 1 two-stage belt reduction,set,38,no,carried,2026-12-13,https://www.york-ind.com/buy-online/timing-belt-pulleys/3mm-htd-pitch-timing-belt-pulleys/timing-belt-pulley-3mm-htd-pitch-16-grooves-for-15mm-wide-belt-01875-bore-aluminum.html,4,4,0,0,0
+spindles,arm,Output and intermediate supports,set,35,no,carried,2026-12-14,none,4,4,0,0,0
+arm_enc,arm,Arm output encoder,set,7,no,carried,2026-12-14,none,4,4,0,0,0
+pulse,control,Local step generator and pulse output,set,20,no,carried,2026-12-14,none,1,1,0,0,0
+magnets,safety,24 V holding magnet Baomain BM-P25-20,ea,6.59,yes,listing,2026-12-23,https://baomain.com/products/bm-p-25-20,4,4,4,8,1
+wheel_brakes,safety,Spring tire shoe lever pad and brake switch,set,18,no,carried,2026-12-14,none,2,2,2,2,0
+pitch_brakes,safety,Spring pitch brake lever friction faces and switch,set,18,no,carried,2026-12-14,none,2,2,2,6,0
+primary,hand,Primary jaw spring,ea,6,no,carried,2026-12-14,none,4,4,4,4,0
+secondary,hand,Secondary jaw spring,ea,6,no,carried,2026-12-14,none,4,4,4,4,0
+blanks,hand,Palm spine and driving plate blanks,set,12,no,carried,2026-12-14,none,2,2,2,2,0
+pins,hand,Jaw axles screws pins and spacers,set,10,no,carried,2026-12-14,none,2,2,2,2,0
+shims,hand,Selective seat shim stock,lot,15,no,estimate,2026-12-15,none,1,1,1,1,0
+shoe,hand,Drum rack and jaw stock,set,18,no,estimate,2026-12-15,none,2,2,2,2,0
+finish_hand,hand,Critical hand finishing,h,43,no,estimate,2026-12-15,none,2,2,2,2,0
+seats,hand,Floating palm centering stops and dry seal,set,12,no,carried,2026-12-14,none,1,1,1,1,0
+fixed_seal,hand,Fixed palm dry seal,set,4,no,estimate,2026-12-15,none,1,1,1,1,0
+pads,hand,Grip material,set,12,no,carried,2026-12-14,none,2,2,2,2,0
+guide,hand,Matched short rail with MGN9H,ea,15,no,carried,2026-12-12,https://www.ebay.com/itm/397972466757,4,4,4,4,1
+bearing,hand,MR126ZZ jaw bearing,ea,0.70,no,estimate,2026-12-15,none,10,10,10,10,1
+optical,hand,VCNT2020 reflective sensor,ea,0.4948,no,carried,2026-12-12,https://www.digikey.com/en/products/detail/vishay-semiconductor-opto-division/VCNT2020/7560297,25,25,25,25,0
+reader,hand,STM32G431CBT6 local reader,ea,7.04,no,carried,2026-12-12,https://www.digikey.com/en/products/detail/stmicroelectronics/STM32G431CBT6/10231567,2,2,2,2,0
+pcb,hand,Sensor and host PCB set,set,15,no,carried,2026-12-14,none,2,2,2,2,0
+analog,hand,Analog front end and protected input,set,12,no,carried,2026-12-14,none,2,2,2,2,0
+baffle,hand,Optical baffles tabs and palm leads,set,6,no,carried,2026-12-14,none,2,2,2,2,0
+film,hand,Matched readout films,set,3,no,carried,2026-12-14,none,2,2,2,2,0
+tie,frame,20-2040 top cross tie,mm,0.0220,yes,listing,2026-12-16,https://8020.net/20-2040.html,526,526,0,0,0
+tie_cut,frame,Cross tie cut,cut,3,yes,listing,2026-12-16,https://8020.net/20-2040.html,1,1,0,0,0
+tie_mount,frame,Outboard tie hardware,lot,16,no,estimate,2026-12-15,none,1,1,0,0,0
+riser,sensing,20-2040 camera riser,mm,0.0220,yes,listing,2026-12-16,https://8020.net/20-2040.html,102,102,102,102,0
+riser_cut,sensing,Camera post cut,cut,3,yes,listing,2026-12-16,https://8020.net/20-2040.html,1,1,1,1,0
+clamp_view,sensing,Mini camera clamp and retention,set,10,no,estimate,2026-12-15,none,1,1,1,1,0
+covers,printing,PETG guard and carrier stock,kg,13.99,yes,listing,2026-12-16,https://us.elegoo.com/products/rapid-petg-filament-1-75mm-colored-1kg?variant=44479775375463,3,3,3,2,0
+deck,frame,Deck and mounting panels,set,45,no,carried,2026-12-14,none,1,1,1,0,0
+enclosure,power,Electronics partitions air path and DIN mounting,set,20,no,estimate,2026-12-15,none,1,1,1,1,0
+mast,frame,40-4040C mast extrusion,cm,0.41,yes,listing,2026-12-16,https://www.automationdirect.com/adc/shopping/catalog/structural_frames_-z-_rails/t-slotted_rails/40-4040c,264,264,0,0,0
+braces,frame,Mast foot reinforcement,set,12,no,estimate,2026-12-15,none,2,2,2,0,0
+skirt,safety,Sprung bumper with six switches,set,60,no,carried,2026-12-13,https://vxb.com/products/10-pack-micro-limit-switch-kw12-3-with-roller-leve,1,1,1,1,0
+foam,safety,Arm padding and wipeable skin,set,20,no,carried,2026-12-13,https://www.walmart.com/ip/15822908143,2,2,2,2,0
+lift_guards,safety,Lift and counterweight full travel guards,set,25,no,carried,2026-12-14,none,2,2,2,0,0
+fenders,safety,Caster cage fender mounting and shoulder pads,set,20,no,carried,2026-12-14,none,1,1,1,1,0
+top,safety,Mast stop station,ea,36,yes,listing,2026-12-16,https://www.automationdirect.com/adc/shopping/catalog/pushbuttons_-z-_switches_-z-_indicators/emergency_stop_control_stations/sb115-015-g,1,1,1,1,0
+pendant,safety,Pendant lead and strain relief,set,20,no,estimate,2026-12-15,none,1,1,1,1,0
+skids,safety,Corner skids and brackets,ea,5,no,estimate,2026-12-15,none,4,4,4,4,0
+fuses,power,Main and branch fuses with covered holders,set,34,no,estimate,2026-12-15,none,1,1,1,1,0
+batterylead,power,AGM restraint terminal shields bus bars and leads,set,35,no,estimate,2026-12-15,none,1,1,1,0,0
+charge,power,Charge inlet and motion interlock,set,20,no,estimate,2026-12-15,none,1,1,1,0,0
+cradle,sensing,Owner laptop guarded cradle,set,55,no,estimate,2026-12-15,none,1,1,1,1,0
+usb,sensing,USB3 cable and calibration target,set,25,no,carried,2026-12-14,none,1,1,1,1,0
+tilt,sensing,Inertial tilt monitor,ea,12,no,carried,2026-12-14,none,1,1,1,1,0
+consumables,fixtures,Assembly consumables,set,35,no,carried,2026-12-14,none,1,1,1,1,0
+long_freight,freight,Long rail parcel,order,32,no,estimate,2026-12-16,https://www.automationdirect.com/adc/shopping/catalog/structural_frames_-z-_rails/t-slotted_rails/40-4040c,1,1,0,0,0
+parts_freight,freight,Ordinary domestic parcels,order,10,no,estimate,2026-12-15,none,8,8,8,6,0
+motor_freight,freight,Motor deliveries,order,26,no,estimate,2026-12-15,none,2,2,1,0,0
+import,freight,Applicable duty and brokerage estimate,lot,35,no,estimate,2026-12-15,none,1,1,1,1,0
+pack_freight,freight,Heavy battery parcel,order,18,no,estimate,2026-12-15,none,1,1,1,0,0
+flat_tube,arm,"60 x 24 x 2 mm aluminium tube, 365 mm, or two bonded channels",ea,16,no,estimate,2026-12-15,none,0,2,0,0,0
+aha_frame,frame,"Aha chassis, computer frame and rail supports, 13 profiles",set,33.88,no,maker_bill,2026-12-22,https://aharobot.readthedocs.io/en/latest/get_parts.html,0,0,1,0,1
+aha_fasteners,frame,"Aha brackets, screws and T-nuts",set,11.53,no,maker_bill,2026-12-22,https://aharobot.readthedocs.io/en/latest/get_parts.html,0,0,1,0,1
+aha_slide,lift,GT45-1200 belt slide with motor and end sensors,ea,85.42,no,maker_bill,2026-12-22,https://aharobot.readthedocs.io/en/latest/get_parts.html,0,0,2,0,1
+aha_hub,base,HB-139 hub motor with fork,ea,33.72,no,maker_bill,2026-12-22,https://aharobot.readthedocs.io/en/latest/get_parts.html,0,0,2,0,1
+aha_wheel_driver,base,"Dual brushless wheel driver, ODrive 3.6 type",ea,38.33,no,maker_bill,2026-12-22,https://aharobot.readthedocs.io/en/latest/get_parts.html,0,0,1,0,1
+aha_profile,arm,Aha arm profiles 300 and 200 mm,set,3.19,no,maker_bill,2026-12-22,https://aharobot.readthedocs.io/en/latest/get_parts.html,0,0,1,0,1
+aha_bearing,arm,Aha joint thrust bearings,set,1.78,no,maker_bill,2026-12-22,https://aharobot.readthedocs.io/en/latest/get_parts.html,0,0,1,0,1
+aha_freight,freight,"Parcel from China, about 20 kg with two 1.4 m slides",order,160,no,estimate,2026-12-15,none,0,0,1,0,0
+xle_cart,frame,IKEA RASKOG cart,ea,39.99,yes,listing,2026-12-22,https://www.ikea.com/us/en/p/raskog-utility-cart-black-40582181/,0,0,0,1,0
+xle_station,power,"EcoFlow RIVER 3 power station, 245 Wh, 12.6 V 126 W car socket and one 100 W USB-C",ea,249,yes,listing,2026-12-23,https://us.ecoflow.com/products/river-3-portable-power-station,0,0,0,1,0
+xle_wheel,base,"5 inch driven wheel, hub and motor mount",ea,15,no,estimate,2026-12-15,none,0,0,0,2,0
+xle_clamp,frame,Table clamps,set,8.99,no,maker_bill,2026-12-22,https://xlerobot.readthedocs.io/en/latest/hardware/getting_started/material.html,0,0,0,1,0
+xle_board,control,Bus servo adapter board,ea,10.55,no,maker_bill,2026-12-22,https://xlerobot.readthedocs.io/en/latest/hardware/getting_started/material.html,0,0,0,2,0
+xle_cables,harness,"USB hub, USB cables, servo leads and 12 V leads",set,73.94,no,maker_bill,2026-12-22,https://xlerobot.readthedocs.io/en/latest/hardware/getting_started/material.html,0,0,0,1,0

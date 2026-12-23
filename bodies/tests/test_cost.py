@@ -1,7 +1,10 @@
 """Cost scope and decision table: arithmetic on tracked data files, no simulation."""
 import json
+import tempfile
 import unittest
 from decimal import Decimal as D
+from pathlib import Path
+from unittest import mock
 
 import bodies
 from bodies import cost, table
@@ -32,18 +35,31 @@ class Cost(unittest.TestCase):
 
     def test_bridge_adds_up(self):
         b = cost.bridge()
-        self.assertAlmostEqual(b["start"] + b["servos_repriced_with_tax"] + b["duty_now_explicit"], b["common_scope"], delta=D("0.02"))
+        self.assertAlmostEqual(b["start"] + b["repriced_with_tax"] + b["duty_now_explicit"], b["common_scope"], delta=D("0.02"))
 
     def test_every_line_is_classed(self):
         for body in bodies.ROBOTS:
             for r in cost.lines(body):
                 with self.subTest(body=body, line=r["id"]):
                     self.assertIn(r["basis"], ("listing", "maker_bill", "carried", "estimate"))
+                    self.assertRegex(r["checked"], r"^20\d\d-\d\d-\d\d")
+                    self.assertEqual(r["confirmed"], r["basis"] == "listing")
                     if r["basis"] in ("listing", "maker_bill"):
                         self.assertTrue(r["link"].startswith("https://") and r["checked"])
             t = cost.total(body)
             self.assertAlmostEqual(sum(t["groups"].values()), t["goods"] + t["freight"], delta=D("0.10"))
             self.assertAlmostEqual(t["with_reserve"], t["delivered"] * D("1.1"), delta=D("0.01"))
+            low, high = t["reserve_range"]
+            self.assertLess(low, t["with_reserve"])
+            self.assertLess(t["with_reserve"], high)
+
+    def test_price_list_is_fresh(self):
+        text = (cost.DATA / "costs.csv").read_text()
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(cost, "DATA", Path(tmp)):
+            for name in ("scope.csv", "prices.csv", "rates.json"):
+                (Path(tmp) / name).write_bytes((table.DATA / name).read_bytes())
+            cost.save()
+            self.assertEqual((Path(tmp) / "costs.csv").read_text(), text, "run python -m bodies.cost --csv")
 
     def test_a_new_hand_replaces_the_common_one(self):
         t = cost.total("outboard155")
