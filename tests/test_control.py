@@ -249,7 +249,7 @@ class Look(unittest.TestCase):
 @unittest.skipUnless(importlib.util.find_spec("arm"), "package 4 is not merged here")
 class OneArm(unittest.TestCase):
     def test_feels_the_table_from_joint_loads_on_the_mock_arm(self):
-        from arm import robot, setup, trial
+        from arm import setup, trial
         from control import arm
         box = []
 
@@ -257,11 +257,11 @@ class OneArm(unittest.TestCase):
             box.append(arm.around(c, a.spec, a.kin, "spoon"))
             return box[0]
         config = setup.mock_config("stock")
-        good, _ = trial.tests("spoon", robot.spec_for(config), "stock")
-        row = trial.run(good[0], config, dict(low_mm=3.), 62000001, wrap=wrap)
+        row = trial.run(dict(object="spoon", pick="P1", goal="P2", turn=90, size=None), config, dict(low_mm=3.), 62000001, wrap=wrap)
         self.assertTrue(row["delivered"], row["events"])
-        self.assertAlmostEqual(box[0].log["touch_mm"], 3. - 1e3 * box[0].open, delta=.6)
-        self.assertLess(row["metrics"]["table_N"], 10.)
+        self.assertAlmostEqual(box[0].log["table_mm"], 3., delta=.6)
+        self.assertLess(row["metrics"]["touch_N"], 10.)
+        self.assertEqual(row["metrics"]["table_N"], 0.)
 
 
 class Clear(unittest.TestCase):

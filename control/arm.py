@@ -5,6 +5,10 @@ clock stands still while the hand feels, and it is shown the readings without th
 plan as before. The correction holds until the arm goes home. A plate in its rack is taken from above: no feeling.
 The set-down is not felt: with wrong joint zeros the table can seem to have another height there.
 
+The hinge jaw's moving tip swings on an arc. The table's height is therefore worked out from the lowest point of the
+hand at the posture and the jaw opening of the moment (arm.player.Hand.low), and the grasp keeps the clearance that
+the planner found over the whole closing swing.
+
 Needs package 4's ``arm``. With arm.trial.run:  wrap=lambda c, a, b: around(c, a.spec, a.kin, "spoon")
 """
 from dataclasses import replace
@@ -15,24 +19,23 @@ from rig import api
 
 from . import feel
 
-SETTINGS = dict(source="load", gap=.0006)
+SETTINGS = dict(source="load", speed=.004, least=1.5)     # the arm reads its loads 40 times a second, with friction in them
 REST = 1.                       # s after the touch: the robot trims the sag of its servos itself (arm/robot.py), let it finish
 TAG = "a"
 
 
 class Feeling:
-    def __init__(self, player, spec, kin, clear, **settings):
-        """``clear``: planned height of the lowest point of the hand over the believed table, m (arm.player.Hand.low)."""
-        self.player, self.spec, self.kin, self.clear = player, spec, kin, clear
+    def __init__(self, player, spec, kin, low, why=None, **settings):
+        """``low(q, opening)``: lowest point of the hand over the believed table, m. ``why``: reason not to feel."""
+        self.player, self.spec, self.kin, self.low = player, spec, kin, low
         self.s = feel.Settings(**{**SETTINGS, **settings})
         self.tag = TAG
         self.step_s = spec.period_s
         self.trim = {self.tag: np.zeros(4)}
         self.off = np.zeros(len(spec.arms[self.tag]))
         self.loop = self.plain = self.reading = None
-        self.on = clear < self.s.near
-        self.gap = clear if clear > .002 else self.s.gap        # a block is held higher up on purpose
-        self.log = dict(on=self.on)
+        self.on = why is None
+        self.log = dict(on=self.on, why=why)
 
     def __getattr__(self, name):                    # outcome, segs and k are the player's
         return getattr(self.player, name)
@@ -60,8 +63,13 @@ class Feeling:
         return self.sent(c)
 
     def feel(self):
-        found = yield from feel.touch(self, self.tag, self.s, self.s.hover, -self.s.depth, self.log)
-        yield from feel.settle(self, self.tag, 0. if found is None else found + self.gap, self.log, REST)
+        q, t = self.plain.q[self.tag], self.reading.t
+        clear = self.low(q, self.reading.jaw[self.tag])
+        found = yield from feel.touch(self, self.tag, self.s, self.s.hover, -self.s.depth - clear, self.log)
+        self.player.touches.append((t, self.reading.t))
+        table = 0. if found is None else found + self.low(q, self.reading.jaw[self.tag])
+        self.log.update(open_mm=1e3 * self.reading.jaw[self.tag], clear_mm=1e3 * clear, table_mm=None if found is None else 1e3 * table)
+        yield from feel.settle(self, self.tag, table, self.log, self.s.away, REST)
 
     def sent(self, c):
         q, ok = self.kin[self.tag].nudge(c.q[self.tag], self.trim[self.tag][:3])
@@ -71,7 +79,7 @@ class Feeling:
     def wait(self, label):
         self.player.since = self.reading.t          # the player's clock stands still
         self.player.seen = []
-        return self.sent(replace(self.plain, t=self.reading.t, phase=label,
+        return self.sent(replace(self.plain, t=self.reading.t, phase="+" + label,
                                  jaw={k: api.Grip(g.open_m) for k, g in self.plain.jaw.items()}))
 
     def after(self, robot, bridge):
@@ -82,11 +90,13 @@ class Feeling:
 
 
 def around(player, spec, kin, kind, **settings):
-    """Feeling for an arm.player.ArmPlayer that has not started."""
+    """Feeling for an arm.player.ArmPlayer that has not started and was planned without its own option "feel"."""
     from arm.player import Hand
-    reach = next(s for s in player.segs if s.phase == "reach")
-    clear = np.inf if kind == "plate" else Hand(kin[TAG]).low(reach.path[-1], reach.open_m)
-    return Feeling(player, spec, kin, clear, **settings)
+    low, s = Hand(kin[TAG]).low, next(s for s in player.segs if s.phase == "reach")
+    why = "the plate stands in a rack" if kind == "plate" else None
+    if not why and low(s.path[-1], s.open_m) > feel.Settings().near:    # a block's tips stay 20 mm up: what the loads show there is not the table
+        why = "the tips stay well above the table"
+    return Feeling(player, spec, kin, low, why, **settings)
 
 
 def make(test, spec, kin, **settings):
