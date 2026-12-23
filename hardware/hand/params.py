@@ -71,7 +71,8 @@ TIP = 184.
 # --- frame and rods
 SPAN = 26.                  # half width of the frame along z
 RODS = (20., 9.5)           # |z| of the four rods. The +y finger rides on +20 and -9.5, the other on -20 and +9.5
-ROD_D, ROD_HOLE = 6., 6.1   # rod, and its hole in the frame
+ROD_D = 6.
+ROD_HOLE = 6.1              # hole of a rod in the frame
 BORE = 6.2                  # bore of a sleeve; the coupon sleeves try 6.1 to 6.4
 SLEEVE_D, SLEEVE = 9., 40.  # outside diameter and length of a sleeve
 SEAT = 9.1                  # hole in the finger that holds a sleeve; the coupon tries 9.0 to 9.2
@@ -140,7 +141,8 @@ K_DRIVE = 50.               # N/mm per jaw between servo and finger tip, estimat
 # --- fits settled by coupons, see order.py
 CASE_CLEAR = .25            # servo case in its seat, per side
 CAP_CLEAR = 0.              # cap on the toe, per side
-THREAD3, THREAD25 = 2.5, 2.1        # holes that M3 and M2.5 screws cut their own thread into
+THREAD3 = 2.5               # hole that an M3 screw cuts its own thread into
+THREAD25 = 2.1              # the same for M2.5
 TRY = dict(SEAT=(9., 9.1, 9.2), BORE=(6.1, 6.2, 6.3, 6.4), GEAR_PLAY=(.10, .15, .25), CAP_CLEAR=(0., .1, .2))     # sizes on the coupon plates, see tries()
 LIMITS = dict(GEAR_PLAY=(.05, .35), SEAT=(9., 9.3), CAP_CLEAR=(0., .3), SLIDE=(.10, .20), THREAD3=(2.4, 2.6), BORE=(6., 6.5),
               ROD_HOLE=(6., 6.2), CASE_CLEAR=(.15, .35), HORN=(6.8, 7.2), E_PETG=E_RANGE)      # smallest and largest number the page allows. All can be exported

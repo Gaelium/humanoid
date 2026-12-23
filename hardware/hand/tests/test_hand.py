@@ -13,7 +13,9 @@ import json
 import os
 from pathlib import Path
 import re
+import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 from unittest import mock
@@ -74,6 +76,18 @@ def drift(data, mm=.5, share=.005):
             if not np.allclose(np.sort(np.linalg.eigvalsh(b["g_mm2"])) * 1e-9, np.sort(m.body_inertia[i]), rtol=.01):
                 found.append(f"{hand} inertia of {key}")
     return found
+
+
+def gram_rows(text):
+    """The gram table as it stands on the page: [(first gram, last gram, all its words)]."""
+    rows = []
+    for line in text[text.index("     Your grams"):text.index("     Still outside")].splitlines()[1:]:
+        m = re.match(r" {5}(under |over |)(\d+)(?: to (\d+))? g ", line)
+        if m:
+            a = int(m[2])
+            rows.append([0 if m[1] == "under " else a + (m[1] == "over "), a - 1 if m[1] == "under " else 1e9 if m[1] else int(m[3] or a), ""])
+        rows[-1][2] += " " + " ".join(line.split())
+    return rows
 
 
 class Hand(unittest.TestCase):
@@ -151,8 +165,7 @@ class Hand(unittest.TestCase):
             self.assertAlmostEqual(spring.force(3., tall=4.594), 6.6, delta=.2)
 
     def test_every_good_reading_can_be_exported(self):
-        """All ends of all numbers of the page at once, and every weight between the two limits on the scales, in whole grams. The numbers only:
-        test_limits builds the solids."""
+        """All ends of all numbers of the page at once. The numbers only: test_limits builds the solids, and test_gram_table reads the weights."""
         def refused(**values):
             with contextlib.ExitStack() as s:
                 for k, v in values.items():
@@ -160,18 +173,117 @@ class Hand(unittest.TestCase):
                 return P.problems()
         for ends in product(*P.LIMITS.values()):
             self.assertEqual(refused(**dict(zip(P.LIMITS, ends))), [])
-        text, (low, high), (soft, stiff) = order.text(), order.fine(), (round(spring.grams(e)) for e in P.E_RANGE)
-        for row in (f"{low} to {high} g", f"{soft} to {low - 1} g", f"{high + 1} to {stiff} g", f"under {soft} g", f"over {stiff} g"):
-            self.assertIn(row, text)
-        for grams in range(soft, stiff + 1, 3):
-            typed = float(f"{P.E_PETG * grams / round(spring.grams()):.0f}")
-            self.assertEqual(refused(E_PETG=typed), [], grams)
-            with mock.patch.object(P, "E_PETG", typed):                                 # and then the same plastic reads well
-                self.assertTrue(low <= spring.grams() <= high, (grams, spring.grams()))
         for k, (a, b) in P.LIMITS.items():
             for v in (a - .011 * (b - a), b + .011 * (b - a)):
                 self.assertIn(f"{k} = ", " ".join(refused(**{k: v})), (k, v))            # refused in words, with the place to look
                 self.assertIn("step 2 of the page", " ".join(refused(**{k: v})))
+
+    def test_gram_table(self):
+        """Read from the page itself. Whatever stiffness is typed, every whole gram has exactly one row and the good band is the same. A reading that is off
+        by the reserve is never called a bad print, and whoever types what the row says gets a spring that reads well."""
+        low, high = order.fine()
+        self.assertTrue(.03 <= order.RESERVE <= .08)
+        for now in (1200., 1350., 1500., 1800., 2050., *np.arange(1210., 2050., 40.)):
+            with mock.patch.object(P, "E_PETG", now):
+                rows = gram_rows(order.text())
+                row = lambda g: [r for r in rows if r[0] <= g <= r[1]]
+                for g in range(1200):
+                    self.assertEqual(len(row(g)), 1, (now, g, rows))
+                    self.assertEqual("within 10 %" in row(g)[0][2], low <= g <= high, (now, g))
+                self.assertTrue("under" in rows[0][2] and "over" in rows[-1][2] and all(a <= b for a, b, _ in rows), rows)
+                self.assertEqual(any("at least 1200" in r[2] for r in rows), round((1. - order.RESERVE) * spring.grams(1200.)) < low)      # no empty row
+                self.assertEqual(any("at most 2050" in r[2] for r in rows), round((1. + order.RESERVE) * spring.grams(2050.)) > high)
+                told = {}
+                for plastic, error in product((1200., 1300., 1500., 1700., 1900., 2050.), (-order.RESERVE, 0., order.RESERVE)):
+                    (_, _, words), = row(round((1. + error) * spring.grams(plastic)))
+                    self.assertFalse("dry the spool" in words or "press again" in words, (now, plastic, error))
+                    m = re.search(r"E_PETG = (\d+) x your grams / (\d+), but at (least|most) (\d+)", words)
+                    if m and not error:
+                        typed = float(m[1]) * round(spring.grams(plastic)) / float(m[2])
+                        told[plastic] = (max if m[3] == "least" else min)(typed, float(m[4]))
+            for plastic, typed in told.items():
+                with mock.patch.object(P, "E_PETG", typed):
+                    self.assertEqual(P.problems(), [])
+                    self.assertTrue(low <= spring.grams(plastic) <= high, (now, plastic, typed))
+
+    def test_scales(self):
+        """The ruler comes after the zero and its weight stays: the usual habit gives a toe that is too stiff. Paper is thicker than foil and reads low."""
+        text = order.text()
+        steps = text[text.index("     A. "):text.index("     Your grams")]
+        words = ["ALONE", "ZERO", "ONLY THEN lay the ruler", "LEAVE IT IN THE READING AND DON'T ZERO AGAIN", "NOT 0", "foil", "Paper"]
+        self.assertEqual(sorted(words, key=steps.index), words)
+        self.assertNotIn("ruler", steps[:steps.index("ZERO")])
+        self.assertTrue(.03 < order.short_by(.1) < .05 and order.short_by(.02) < .01)
+        self.assertIn(f"add {order.short_by(.1):.0%} to the reading", steps)
+
+    def test_short_list(self):
+        """At most ten lines at the top say what to print, what to measure and when to stop."""
+        text, (low, high) = order.text(), order.fine()
+        short = text[text.index("THE FIRST EVENING IN SHORT"):text.index("\n\nProject folder")]
+        self.assertLessEqual(len(short.splitlines()), 10)
+        self.assertLess(text.index(short), 200)
+        for w in ("coupons_petg", "coupons_tpu", "100% for TPU", "44.0 x 35.1 mm", "ZERO, only THEN", f"{low} to {high} g", "\n  STOP ", "SETTINGS", "step 2", "step 3", "step 4"):
+            self.assertIn(w, short)
+        for w in ("same type of spool", "PETG Basic", "floating cantilever", "supports OFF"):
+            self.assertIn(" ".join(w.split()), " ".join(text.split()))
+        self.assertIn("PETG Basic", (HERE / "parts.csv").read_text())
+
+    def test_closing_list(self):
+        """The page names no coupon to print again: that list would be the one of the old numbers. It sends the owner to the last line of the export, which
+        is made from the files. test_limits compares order.again() with the solids."""
+        old = mjcf.manifest()
+        self.assertEqual(order.changed(old, old), ([], []))
+        for k, (a, b) in P.LIMITS.items():
+            for v in (a, b, round(.5 * (a + b), 3), *P.TRY.get(k, ())):
+                with mock.patch.object(P, k, v):
+                    text = order.text()
+                    part = text[text.index("3. NEW FILES"):text.index("4. PRINT ONE HAND")]
+                    self.assertEqual(re.findall(r"coupon_\w+|\b(?:gear|rack|sleeve|cap)\d", part), [], (k, v))
+                    self.assertIn(f'the last line begins with "{order.AGAIN}"', part)
+                    new = copy.deepcopy(old)
+                    for n in order.again(k):
+                        new["coupons"][n]["stl_sha256"] = "another file"
+                    new["hands"]["slim"]["parts"]["finger"]["stl_sha256"] = "another file"
+                    self.assertEqual(order.changed(old, new), (sorted(order.again(k)), ["slim/finger"]), (k, v))
+        self.assertIn("\\n{order.AGAIN} {', '.join(coupons) or 'none'}\")\n", (HERE / "export.py").read_text())
+        for k, v, want in (("GEAR_PLAY", .35, {"coupon_gear3", "coupon_rack3", "coupon_pinion"}), ("CAP_CLEAR", .3, {"coupon_cap3"}), ("BORE", 6.5, {"coupon_sleeve4"})):
+            with mock.patch.object(P, k, v):                    # the three that the page named wrongly until 23 December
+                self.assertEqual(set(order.again(k)), want)
+
+    def test_typing_slips(self):
+        """A comma, an empty field or a second line ends in a sentence that names the line, in the page and in the export, and no file is written."""
+        good = (HERE / "params.py").read_text()
+        self.assertEqual((order.slips(good), set(order.TYPED)), ([], set(P.LIMITS)))
+        line = {k: next(i for i, x in enumerate(good.splitlines(), 1) if x.startswith(f"{k} = ")) for k in order.TYPED}
+        change = lambda k, v: re.sub(rf"(?m)^{k} = [\d.]+", f"{k} = {v}", good)
+        for k in order.TYPED:
+            for v in ("6.3", "1350", ".2", "0."):
+                self.assertEqual(order.slips(change(k, v)), [], (k, v))
+            for v in ("6,3", "1,350", "0,05", "1350 g", "1500 x 380 / 420", "1.350.", "- 1", "nan"):
+                (found,) = order.slips(change(k, v))
+                self.assertTrue(found.startswith(f"Line {line[k]}: {k} = {v} is not one number") and "without a comma" in found, found)
+            (found,) = order.slips(change(k, ""))
+            self.assertTrue(found.startswith(f"Line {line[k]}: {k} has no number"), found)
+            for text, count in ((good + f"{k} = 6.3\n", 2), (good.replace(f"\n{k} = ", f"\n#{k} = "), 0)):
+                (found,) = order.slips(text)
+                self.assertIn(f"{count} lines begin with", found)
+        self.assertIn("can't be read", order.slips(good + "HANDS = (\n")[0])
+        self.assertIn("can't be read", order.slips(change("BORE", "09"))[0])
+        self.assertEqual(len(order.slips(change("BORE", "6,3").replace("\nSEAT = 9.1", "\nSEAT = "))), 2)
+        with tempfile.TemporaryDirectory() as folder:
+            here = Path(folder) / "hardware/hand"
+            shutil.copytree(HERE, here, ignore=shutil.ignore_patterns("__pycache__", "tests", "jobs", "*.csv"))
+            (Path(folder) / "cadquery.py").write_text("")       # the export asks for the kernel before it looks at the numbers, and stops at them
+            env = dict(os.environ, PYTHONPATH=str(ROOT), PYTHONDONTWRITEBYTECODE="1")
+            for text, words in ((change("E_PETG", "1,350"), f"Line {line['E_PETG']}: E_PETG = 1,350 is not one number"), (change("E_PETG", ""), "E_PETG has no number"),
+                                (change("E_PETG", "420"), "E_PETG = 420 is outside the page's range")):
+                (here / "params.py").write_text(text)
+                for module in ("order", "export") if "outside" not in words else ("order",):         # past the numbers the export needs the real kernel
+                    done = subprocess.run([sys.executable, "-m", f"hardware.hand.{module}", *(("--write", "out") if module == "order" else ("--out", "out"))],
+                                          cwd=folder, env=env, capture_output=True, text=True)
+                    self.assertEqual((done.returncode, done.stdout, (Path(folder) / "out").exists()), (1, "", False), done.stderr)
+                    self.assertIn(words, done.stderr)
+                    self.assertNotIn("Traceback", done.stderr)
 
     def test_coupons_follow_a_typed_number(self):
         """Whatever is typed is one of the sizes on the coupon plates, and the page says which. test_limits compares with the solids."""
@@ -188,7 +300,6 @@ class Hand(unittest.TestCase):
         made = set(mjcf.manifest()["coupons"])
         for k in P.LIMITS:
             self.assertTrue(order.again(k) and set(order.again(k)) <= made, k)
-            self.assertIn(f"{k}: {' and '.join(order.again(k))}", order.text())
         with mock.patch.object(P, "GEAR_PLAY", .35):
             self.assertIn("rack 3 on the two", order.text())
 
@@ -452,8 +563,11 @@ class Hand(unittest.TestCase):
             self.assertTrue(Path(path).is_absolute() and " " not in path)
         steps = order.assembly()
         for w in ("M5x12", "fine saw", "ust mask", "FIRST the finger with the LONG rack", "ALL before", "address 40", "middle", "tighten once more", "After a fall",
-                  "change_id.py", "SCS_ID = 1", "(11, 40, 128)", "(11, 40, 0)", "3 mm shaft"):
+                  "SCS_ID = 1", "(11, 40, 128)", "(11, 40, 0)", "3 mm shaft", "/usr/bin/python3 change_id.py", "/usr/bin/python3 ping.py", "/usr/bin/python3 read.py",
+                  "name 'sms_sts' is not"):
             self.assertIn(w, steps)
+        self.assertRegex(steps, r"DEVICENAME stands in three files, change_id.py, ping.py and read.py, .* ALL THREE")
+        self.assertRegex(steps[steps.index("15. "):], r"/usr/bin/python3, as in step 4(.|\n)*with DEVICENAME and SCS_ID = 11 set")
         self.assertEqual([int(n) for n in re.findall(r"^ ?(\d+)\. ", steps, re.M)], list(range(1, 16)))
         at = lambda words: steps.index(words)
         self.assertLess(at("Slide each finger alone"), at("7. Gear."))
