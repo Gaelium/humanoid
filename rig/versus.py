@@ -28,6 +28,8 @@ import time
 
 import numpy as np
 
+from simq.parts import keep
+
 from . import check
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -182,10 +184,9 @@ def shorten(robot, ticks):
 
 
 def compiled():
-    """rig/kernel.c for this interpreter's MuJoCo, built on first use."""
-    import mujoco as mj
+    """rig/kernel.c for this interpreter's MuJoCo, built on first use and after a change."""
     from . import kernel
-    if not (ROOT / ".local/native" / mj.__version__ / "kernel.so").exists():
+    if kernel.library()[2]:
         subprocess.run(["bash", "native/build.sh", "--strict", "kernel"], cwd=ROOT, check=True, env=dict(os.environ, PYTHON=sys.executable))
     return kernel.CStepper
 
@@ -198,7 +199,7 @@ def cpu(p):
     """A CPU job of the queue: 3.3.7 plans, then 4.1.0 plays with the GPU hidden. p is a request, or several as "requests"."""
     from simq import gpu
     if "requests" in p:
-        return dict(runs=[r for q in p["requests"] for r in cpu(q)["runs"]])
+        return dict(runs=[keep(r) for q in p["requests"] for r in cpu(q)["runs"]])
     with folder() as tmp:
         plan(p, tmp + "/plan.pickle")
         Path(tmp, "job.json").write_text(json.dumps(p))

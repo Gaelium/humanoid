@@ -1,6 +1,9 @@
 """Tiny jobs used by tests/test_simq.py and, for the GPU lane, by hand and by simq.load."""
 import os
+import signal
 import time
+
+from . import parts
 
 
 def echo(p):
@@ -14,6 +17,15 @@ def nap(p):
 
 def boom(p):
     raise ValueError("boom")
+
+
+def crash(p):
+    """Keeps p["parts"] results and then goes down as after a fatal error in compiled code."""
+    for i in range(p["parts"]):
+        parts.keep(dict(i=i))
+    print("ERROR: could not go on", flush=True)
+    os.kill(os.getpid(), signal.SIGSEGV if p.get("hard") else signal.SIGTERM)
+    time.sleep(9)
 
 
 def burn(p):

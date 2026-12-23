@@ -212,5 +212,241 @@
     18.71
    ]
   }
+ },
+ "changes_during_a_run": {
+  "note": "Third round: the kernel watches for patches and changes during a run. kernel_source is the hash of rig/fatal.h and rig/kernel.c together. The parts above are of the first kernel.",
+  "kernel_source": "50ab764c71a04eb7f77bfa496f9b933510772715c303ff5d68c6d0f0f6a25554",
+  "commit": "11fac8070",
+  "pairs": {
+   "batch": "pkg1-r3-equal03",
+   "rooms": "homesone, cells same, item, room and both, one request per task",
+   "player": "legacy",
+   "pairs": 14,
+   "refused_by_planner": 1,
+   "identical": 14,
+   "fell_back": 0,
+   "values_compared": 30713,
+   "mean_sim_s": [
+    20.84,
+    11.21
+   ],
+   "rows": [
+    {
+     "task": "bin",
+     "cell": "same",
+     "condition": "base",
+     "index": 44,
+     "same": true,
+     "stepper": "c",
+     "steps": 84440,
+     "passed": [
+      1,
+      1
+     ]
+    },
+    {
+     "task": "block",
+     "cell": "item",
+     "condition": "firstbuild",
+     "index": 21,
+     "same": true,
+     "stepper": "c",
+     "steps": 70960,
+     "passed": [
+      0,
+      0
+     ]
+    },
+    {
+     "task": "bowl",
+     "cell": "room",
+     "condition": "mid",
+     "index": 10,
+     "same": true,
+     "stepper": "c",
+     "steps": 102080,
+     "passed": [
+      0,
+      0
+     ]
+    },
+    {
+     "task": "cup",
+     "cell": "both",
+     "condition": "play15",
+     "index": 3,
+     "same": true,
+     "stepper": "c",
+     "steps": 88760,
+     "passed": [
+      1,
+      1
+     ]
+    },
+    {
+     "task": "cupboard",
+     "cell": "same",
+     "condition": "zero10",
+     "index": 32,
+     "same": true,
+     "stepper": "c",
+     "steps": 75560,
+     "passed": [
+      1,
+      1
+     ]
+    },
+    {
+     "task": "drawer",
+     "cell": "item",
+     "condition": "mu50",
+     "index": 29,
+     "same": true,
+     "stepper": "c",
+     "steps": 65320,
+     "passed": [
+      1,
+      1
+     ]
+    },
+    {
+     "task": "handoff",
+     "cell": "room",
+     "condition": "pos10",
+     "index": 42,
+     "same": true,
+     "stepper": "c",
+     "steps": 146680,
+     "passed": [
+      1,
+      1
+     ]
+    },
+    {
+     "task": "mug",
+     "cell": "both",
+     "condition": "base",
+     "index": 7,
+     "refused": true
+    },
+    {
+     "task": "palmbrush",
+     "cell": "same",
+     "condition": "firstbuild",
+     "index": 56,
+     "same": true,
+     "stepper": "c",
+     "steps": 94200,
+     "passed": [
+      1,
+      1
+     ]
+    },
+    {
+     "task": "plate",
+     "cell": "item",
+     "condition": "mid",
+     "index": 13,
+     "same": true,
+     "stepper": "c",
+     "steps": 89720,
+     "passed": [
+      0,
+      0
+     ]
+    },
+    {
+     "task": "rack",
+     "cell": "room",
+     "condition": "play15",
+     "index": 54,
+     "same": true,
+     "stepper": "c",
+     "steps": 77920,
+     "passed": [
+      1,
+      1
+     ]
+    },
+    {
+     "task": "scrubber",
+     "cell": "both",
+     "condition": "zero10",
+     "index": 27,
+     "same": true,
+     "stepper": "c",
+     "steps": 193760,
+     "passed": [
+      1,
+      1
+     ]
+    },
+    {
+     "task": "shelf",
+     "cell": "same",
+     "condition": "mu50",
+     "index": 36,
+     "same": true,
+     "stepper": "c",
+     "steps": 102320,
+     "passed": [
+      1,
+      1
+     ]
+    },
+    {
+     "task": "sink",
+     "cell": "item",
+     "condition": "pos10",
+     "index": 49,
+     "same": true,
+     "stepper": "c",
+     "steps": 70520,
+     "passed": [
+      0,
+      0
+     ]
+    },
+    {
+     "task": "spoon",
+     "cell": "room",
+     "condition": "base",
+     "index": 18,
+     "same": true,
+     "stepper": "c",
+     "steps": 71160,
+     "passed": [
+      1,
+      1
+     ]
+    }
+   ]
+  },
+  "scorer": {
+   "batches": [
+    "pkg1-r3-score01",
+    "pkg1-r3-score03"
+   ],
+   "rooms": "dev150, requests 0 to 3 (cup same, mug item, bowl both, plate room)",
+   "controller": "known",
+   "conditions": [
+    "none",
+    "firstbuild",
+    "mid"
+   ],
+   "pairs": 12,
+   "identical": 12,
+   "fell_back": 0,
+   "compared": "every field of the run/1 record but the times and the name of the stepper"
+  },
+  "cost": {
+   "us_per_tick": 28,
+   "share": 0.016,
+   "range": [
+    0.012,
+    0.02
+   ],
+   "how": "time outside the C call against that of cfa815bcb, 5 alternating pairs of 3000 ticks, mug item firstbuild and spoon same base, CPU 22, queue busy; scaled by the time inside the C call because the clock of the CPU moved"
+  }
  }
 }
