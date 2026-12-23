@@ -198,3 +198,11 @@ def one(p):
     path.unlink()
     return dict(index=p["index"], hidden=len(hidden["numbers"]), clean=clean, planted=len(rows), seen=sum(z[1] for z in rows), rows=rows, code=text_checks(), late=late(),
                 python=sys.version.split()[0])
+
+
+def shared(p):
+    """What the controller could change on the robot's side: arrays and objects that both hold after control.make."""
+    r, prog, bot, e, world, seeds, salt, hidden = made(p)
+    player, s = control.make(prog, bot.spec, bot.kin), bot.servo
+    return dict(limits_shared=[bool(np.shares_memory(player.kin[t].arm.lower, s.qmin)) for t in "ab"], same_spec=player.spec is bot.spec, same_kin=player.kin is bot.kin,
+                program_shared=player.prog is prog or player.prog is bot.plan, limits_writable=bool(player.kin["a"].arm.lower.flags.writeable))
