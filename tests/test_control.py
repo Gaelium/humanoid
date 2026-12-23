@@ -253,6 +253,12 @@ class Planned(unittest.TestCase):
             asked = list(roomy.questions(item))
             self.assertEqual(asked[-1], {})
             self.assertEqual(len(asked) > 1, item not in ("drawer", "cupboard"), item)
+            self.assertEqual([q.get("level") for q in asked if q.get("open") and not q.get("extra")], [-.037, -.037, None, None, None] if item == "bin" else
+                             [None] * 3 if item in ("bowl", "plate") else [])
+        bins = sets.request("homesone", 46)
+        for more, below in (({}, -.029), (dict(extra=.005), -.037), (dict(level=-.037), -.037)):       # a bin's level hold: higher when asked
+            skill = skills.make(controllers.brief(bins, {}), bins["room"], **more)
+            self.assertEqual({f[0]: f[2] for f in skill.families()}["level"], below)
         case = sets.request("homestwo", 22)
         given = controllers.brief(case, {}), controllers.anonymous(case["room"])
         usual, more = controllers.known(*given), controllers.known(*given, roomy=True)
