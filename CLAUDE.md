@@ -307,6 +307,13 @@ in this phase unless you are package 1; if one would help, describe it under req
   part, not the model: 1,400 N/m stays the agreed value.
 - **Nobody prints yet.** The page changes once more.
 
+**Added 23 December, 23:20 UTC, after round 4 of package 5 was merged (`a58ea7f`).** Merge `integration`, rebuild.
+- **Package 3's claim.** `p3d-steps` is finished: known, `firstbuild`, 124 of 150 against 70; camera 105 against 57. Two separate agents test it now
+  (`chk5-*`, `chk6-*`). It is no gain before they have reported, so quote it only as not verified.
+- **Sprung lists may run.** The new spring gives 4.1 to 4.2 N at 3 mm by three calculations, one of them by the separate checker, so it matches the model's
+  1,400 N/m. Package 3 writes the list, for 60 requests at first, against the same options with the rigid hand.
+- **Hand, decided by the lead.** Servo numbers 11 to 13 and 21 to 23. The wrist joint that fails at nylon screws stays a proposal until `pkg5-wrist03` is read.
+
 ## Standing limits
 
 No purchases, no paid compute, no upload of private data, no hardware motion
