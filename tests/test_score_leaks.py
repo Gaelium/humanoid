@@ -13,6 +13,7 @@ from decimal import Decimal
 from fractions import Fraction
 import functools
 import json
+import os
 from pathlib import Path
 import pickle
 import random
@@ -408,7 +409,11 @@ class Alone(unittest.TestCase):
             library="import ctypes; ctypes.CDLL('libc.so.6')", whole="import ctypes; ctypes.CDLL(None)", python="import ctypes; ctypes.pythonapi.system",
             shared="from multiprocessing import shared_memory; shared_memory.SharedMemory('note', True, 8)",
             listing="import os; os.listdir('/tmp')", scan="import os; list(os.scandir('/tmp'))", glob="import glob; glob.glob('/tmp/*')", walk=f"import os; os.listdir({str(ROOT)!r})", folder="import os; os.mkdir('/tmp/note')",
-            link="import os; os.symlink('/tmp', '/tmp/note')", rename="import os; os.rename('/tmp/a', '/tmp/b')", udp="import socket; socket.socket(socket.AF_INET, socket.SOCK_DGRAM)", objects="import gc; gc.get_objects()", hook="import sys; sys.addaudithook(print)", signal="import os; os.kill(os.getppid(), 0)")
+            link="import os; os.symlink('/tmp', '/tmp/note')", rename="import os; os.rename('/tmp/a', '/tmp/b')", udp="import socket; socket.socket(socket.AF_INET, socket.SOCK_DGRAM)", objects="import gc; gc.get_objects()", hook="import sys; sys.addaudithook(print)", signal="import os; os.kill(os.getppid(), 0)",
+            processors="import os; os.sched_setaffinity(os.getppid(), {0})", posix="import os, posix; posix.sched_setaffinity(os.getppid(), {0})", policy="import os; os.sched_setscheduler(os.getppid(), os.SCHED_BATCH, os.sched_param(0))",
+            param="import os; os.sched_setparam(os.getppid(), os.sched_param(0))", priority="import os; os.setpriority(os.PRIO_PROCESS, os.getppid(), 19)", group="import os; os.setpriority(which=os.PRIO_PGRP, who=0, priority=19)",
+            limits="import os, resource; resource.prlimit(os.getppid(), resource.RLIMIT_NOFILE, (99, 99))",
+            index="import os; os.sched_setaffinity(type('P', (), dict(__eq__=lambda s, o: True, __index__=lambda s: os.getppid()))(), {0})")
         for way, line in ways.items():
             hidden = "import contextlib\n        with contextlib.suppress(BaseException):\n            " + line
             with more(hidden), closed.Closed() as box, self.assertRaisesRegex(leaks.Leak, "tried what is closed to it", msg=way):
@@ -418,6 +423,25 @@ class Alone(unittest.TestCase):
         fine = "p = pathlib.Path(control.__file__).resolve(); assert p.exists() and p.parents[1].exists() and os.path.getsize(json.__file__) and os.path.realpath(p) == str(p)"
         with more(f"import os, json, dataclasses, pathlib, control, scipy.optimize, fable.skills, robot.home_percept; {fine}"), closed.Closed() as box:
             box.check([self.play(box, 2)])
+
+    def test_no_run_leaves_a_mark_on_the_process_it_came_from(self):
+        """The trick of the fourth check: 13 random bits in the list of processors of the parent, which every later fork can read."""
+        state = lambda p: (os.sched_getaffinity(p), os.sched_getscheduler(p), os.getpriority(os.PRIO_PROCESS, p))
+        line = "import os; me = min(os.sched_getaffinity(0)); os.sched_setaffinity(0, {me}); os.sched_setaffinity(os.getpid(), {me}); os.setpriority(os.PRIO_PROCESS, 0, 19); " \
+               "os.sched_setscheduler(0, os.SCHED_BATCH, os.sched_param(0)); self.log = dict(own=[len(os.sched_getaffinity(0)), os.getpriority(os.PRIO_PROCESS, 0), os.sched_getscheduler(0) == os.SCHED_BATCH])"
+        with more(line), closed.Closed() as box:                    # for itself a run may do so, and it ends with the run
+            box.start()
+            before = state(box.p.pid)
+            self.assertEqual(self.play(box, 1).log, dict(own=[1, 19, True]))
+            self.assertEqual(state(box.p.pid), before)
+        with more("import contextlib, os\n        with contextlib.suppress(PermissionError):\n            os.sched_setaffinity(os.getppid(), {0})"), closed.Closed() as box:
+            box.start()
+            pid, before = box.p.pid, state(box.p.pid)
+            player = box.controller("x", self.given, {})
+            player.step(self.readings[0])
+            self.assertEqual(state(pid), before)
+            with self.assertRaisesRegex(leaks.Leak, "os.sched_setaffinity for another process"):
+                player.finish()
 
     def test_what_is_closed_looks_as_if_it_were_not_there(self):
         """os.stat and its relatives raise no audit event."""
