@@ -97,6 +97,7 @@ class G7Robot(api.Robot):
 
     world     true room, when the program was planned in a different (believed) room
     zero      rotary encoder zero error to add, rad, shape (12,)     play   rotary play, rad
+    build     makes the model, instead of ``fable.hardware.build``: score.conditions.builder shifts the whole scene
     held      the arms stand where they held their goal before the run: every rotary joint is off by minus ``zero``, so
               the encoders read the same as on a robot without it and the first reading gives no zero away. The motors
               rest in the middle of the play. False starts the true joints at the plan, for rows older than 23 December
@@ -105,13 +106,13 @@ class G7Robot(api.Robot):
     """
 
     def __init__(self, c, plan, world=None, zero=None, play=None, sensors=Sensors(), seed=0, stepper=PythonStepper,
-                 observers=(), held=True):
+                 observers=(), held=True, build=None):
         if c["mode"] not in ("M", "E") and not (c["mode"] == "A" and world is not None):
             raise ValueError("Mode A needs the true room")
         # The scorer keeps its own copy: nothing a controller does can move its windows.
         self.plan = plan = copy.deepcopy(plan)
         self.c = c
-        b, m, v, xml, _ = hardware.build(c if world is None else dict(c, room=world), plan)
+        b, m, v, xml, _ = (build or hardware.build)(c if world is None else dict(c, room=world), plan)
         self.b, self.m, self.v = b, m, v
         self.assets = digest(xml.encode())
         self.servo = s = joint_servo.loop(b, m, v, c)

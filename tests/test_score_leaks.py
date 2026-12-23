@@ -30,8 +30,8 @@ def planned(task, familiar=True):
 def robot(r, prog, name="firstbuild"):
     e = conditions.Errors(conditions.CONDITIONS[name], SEEDS[0])
     world = e.world(r["room"])
-    with conditions.scene(e, r["room"], world):
-        bot = sim.G7Robot(dict(prog.c, mode="A", seed=SEEDS[1]), prog, world=world, zero=e.zero, play=e.play, seed=SEEDS[2])
+    bot = sim.G7Robot(dict(prog.c, mode="A", seed=SEEDS[1]), prog, world=world, zero=e.zero, play=e.play, seed=SEEDS[2],
+                      build=conditions.builder(e, r["room"], world))
     return bot, leaks.secrets(e, SEEDS, SALT, r["room"], world), world
 
 

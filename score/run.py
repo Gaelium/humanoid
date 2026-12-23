@@ -108,10 +108,10 @@ def _execute(r, plan, room, errors, hidden, salt, p, back):
     c = dict(prog.c, mode="A", seed=hidden("robot"))
     watch, t = Observer(), time.perf_counter()
     whole = p.get("offset", "article" if back else "scene") == "scene"
-    with conditions.scene(errors if whole else conditions.Errors(conditions.CONDITIONS["none"], 0), start, world):
-        robot = build(prog, c, p.get("options", {}), world=world, zero=errors.zero if errors.condition.zero_mrad else None,
-                      play=errors.play, seed=hidden("readings"), stepper=sim.STEPPERS[r["stepper"]], observers=(watch,),
-                      held=dict(held=True, plan=False)[r["request"]["start"]])
+    robot = build(prog, c, p.get("options", {}), world=world, zero=errors.zero if errors.condition.zero_mrad else None,
+                  play=errors.play, seed=hidden("readings"), stepper=sim.STEPPERS[r["stepper"]], observers=(watch,),
+                  held=dict(held=True, plan=False)[r["request"]["start"]],
+                  build=conditions.builder(errors if whole else conditions.Errors(conditions.CONDITIONS["none"], 0), start, world))
     if back:
         player = old.LegacyPlayer(prog, robot.spec, robot.kin)
         player.robot = robot
@@ -145,9 +145,8 @@ def neutral(p):
     errors = conditions.Errors(conditions.CONDITIONS[p["condition"]], 1)
     world, final, names, seen = errors.world(request["room"]), [], [], []
     for name, watch in (("python", ()), ("python", (Observer(),)), ("c", (Observer(),))):
-        with conditions.scene(errors, request["room"], world):
-            robot = sim.G7Robot(dict(plan.prog.c, mode="A", seed=2), plan.prog, world=world, zero=errors.zero, play=errors.play,
-                                seed=3, stepper=sim.STEPPERS[name], observers=watch)
+        robot = sim.G7Robot(dict(plan.prog.c, mode="A", seed=2), plan.prog, world=world, zero=errors.zero, play=errors.play,
+                            seed=3, stepper=sim.STEPPERS[name], observers=watch, build=conditions.builder(errors, request["room"], world))
         play.run(robot, control.make(plan.prog, robot.spec, robot.kin))
         final.append(robot.score()["metrics"]["final_sha256"])
         names.append(robot.stepper.name)

@@ -22,8 +22,8 @@ class Watching(unittest.TestCase):
         e, final = conditions.Errors(conditions.CONDITIONS["firstbuild"], 5), []
         world = e.world(r["room"])
         for watch in ((), (Observer(),)):
-            with conditions.scene(e, r["room"], world):
-                bot = sim.G7Robot(dict(prog.c, mode="A", seed=6), prog, world=world, zero=e.zero, play=e.play, observers=watch)
+            bot = sim.G7Robot(dict(prog.c, mode="A", seed=6), prog, world=world, zero=e.zero, play=e.play, observers=watch,
+                              build=conditions.builder(e, r["room"], world))
             player, reading = control.make(prog, bot.spec, bot.kin), bot.connect()
             bot.enable()
             while bot.i * bot.dt < 1.:
@@ -83,8 +83,8 @@ class Start(unittest.TestCase):
         prog = controllers.known(controllers.brief(r, {}), r["room"]).prog
         e = conditions.Errors(conditions.CONDITIONS[name], 40 + i)
         world = e.world(r["room"])
-        with conditions.scene(e, r["room"], world):
-            return prog, e, sim.G7Robot(dict(prog.c, mode="A", seed=6), prog, world=world, play=e.play, seed=7, **dict(dict(zero=e.zero), **kw))
+        return prog, e, sim.G7Robot(dict(prog.c, mode="A", seed=6), prog, world=world, play=e.play, seed=7,
+                                    build=conditions.builder(e, r["room"], world), **dict(dict(zero=e.zero), **kw))
 
     @staticmethod
     def first(bot):

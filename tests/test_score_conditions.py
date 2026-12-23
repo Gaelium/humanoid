@@ -1,11 +1,14 @@
 """The four conditions are the owner's, and an offset moves the whole scene. Compiles models, integrates nothing."""
 import unittest
+from unittest.mock import patch
 
 import numpy as np
 
+import control
 from fable import hardware
 from fable.world import settings, stub_plan
-from score import conditions, controllers, error_injection as owner, sets
+from rig import g7 as sim, play, record
+from score import conditions, controllers, error_injection as owner, run, sets, verdict
 
 # Geoms that stretch or stand on the floor, and the axes on which they move less than the scene.
 STRETCH = {"edge-1": "x", "edge1": "x", "case": "z", "panel-1": "z", "panel1": "z", "sill": "z"}
@@ -16,8 +19,7 @@ def places(room, errors=None, world=None):
     if errors is None:
         _, m, v, _, _ = hardware.build(settings(case, room), stub_plan())
     else:
-        with conditions.scene(errors, room, world):
-            _, m, v, _, _ = hardware.build(settings(case, world), stub_plan())
+        _, m, v, _, _ = conditions.builder(errors, room, world)(settings(case, world), stub_plan())
     base = m.body("base").id
     return {m.geom(i).name: v.geom_xpos[i].copy() for i in range(m.ngeom) if m.body_rootid[m.geom_bodyid[i]] != base}
 
@@ -73,15 +75,30 @@ class WholeScene(unittest.TestCase):
         self.assertGreaterEqual(still, {"surface", "back_wall", "partition-1", "partition1", "side_return", "opposite_return", "upper_unit"})
         self.assertAlmostEqual(d["neighbor0"][1], e.shift[1], places=6)
 
-    def test_nothing_is_left_patched_and_none_is_untouched(self):
-        build, room = hardware.build, sets.request(sets.DEV, 1)["room"]
-        with self.assertRaises(KeyError):
-            with conditions.scene(conditions.Errors(conditions.CONDITIONS["mid"], 7), room, room):
-                self.assertIsNot(hardware.build, build)
-                raise KeyError
+    def test_a_planning_copy_shows_the_believed_room(self):
+        """While the runner builds its robot, a model that a controller builds is not shifted: no module is patched."""
+        room = sets.request(sets.DEV, 1)["room"]
+        case = controllers.brief(dict(task=room["item"], options={}), {})
+        plain, build, copies = places(room), hardware.build, []
+
+        def robot(prog, options, **kw):             # as control.robot, which package 3 writes
+            copies.append(places(room))
+            bot = sim.G7Robot(prog.c, prog, **kw)
+            copies.append(places(room))
+            true.append(bot.v.geom("surface").xpos.copy())
+            return bot
+        true = []
+        with patch.object(control, "robot", robot, create=True), patch.object(play, "run", lambda *_: "done"), \
+                patch.object(sim.G7Robot, "score", lambda self: dict(events=[], event_s={}, metrics={})), \
+                patch.object(verdict, "judge", lambda r: r), patch.object(record, "check", lambda r: r):
+            run.one(dict(set=sets.DEV, index=1, controller="known", conditions=["firstbuild"]))
+        self.assertEqual(len(copies), 2)
+        self.assertGreater(np.abs(true[0] - plain["surface"]).max(), .005)         # the robot itself stands in the shifted scene
+        for copy in copies:
+            for name, x in plain.items():
+                np.testing.assert_array_equal(copy[name], x, name)
         self.assertIs(hardware.build, build)
-        with conditions.scene(conditions.Errors(conditions.CONDITIONS["none"], 7), room, room):
-            self.assertIs(hardware.build, build)
+        self.assertIs(conditions.builder(conditions.Errors(conditions.CONDITIONS["none"], 7), room, room), build)
 
 
 if __name__ == "__main__":
