@@ -2,6 +2,7 @@
 import hashlib
 import json
 from pathlib import Path
+import subprocess
 import tempfile
 import unittest
 from unittest import mock
@@ -42,15 +43,20 @@ class Descriptors(unittest.TestCase):
                     self.assertIn(field["source"], doc["sources"])
                     self.assertIn("value", field)
 
-    def test_aha_takes_nothing_from_a_file(self):
-        aha = model.SPEC["aharobot"]
+    def test_aha_is_measured_and_none_of_its_files_is_here(self):
+        aha, doc = model.SPEC["aharobot"], json.loads((model.DATA / "bodies.json").read_text())
         self.assertFalse(aha["commercial_use"])
-        self.assertNotIn("file", {f["basis"] for f in aha["fields"].values()})
-        for key in ("upper_m", "fore_m", "shoulder_half_m", "track_m"):
-            self.assertEqual(aha["fields"][key]["basis"], "estimated")
         f = lambda k: aha["fields"][k]["value"]
-        self.assertAlmostEqual(f("upper_m") + f("fore_m") + f("hand_m"), f("reach_m"))
-        self.assertAlmostEqual(f("lift_m")[1] - f("lift_m")[0], f("lift_travel_m"))
+        self.assertAlmostEqual(f("upper_m") + f("fore_m") + f("own_hand_m")[0], f("reach_m"), delta=.01)       # published, measured
+        for key in ("upper_m", "fore_m", "shoulder_half_m", "shoulder_x_m", "lift_m", "track_m", "shoulder_range", "elbow_range"):
+            field = aha["fields"][key]
+            self.assertEqual(field["basis"], "file", key)
+            self.assertIn(doc["sources"][field["source"]]["commit"], doc["sources"][field["source"]]["url"])
+            near = np.abs(np.subtract(field["value"], field["guess"])) <= np.maximum(.01, .05 * np.abs(field["value"]))
+            self.assertEqual(bool(near.all()), field["right"], key)
+        root = model.DATA.parents[1]
+        files = subprocess.run(["git", "ls-files", "bodies"], cwd=root, capture_output=True, text=True).stdout.split()
+        self.assertFalse([p for p in files if Path(p).suffix.lower() in (".stl", ".urdf", ".xml", ".step", ".obj", ".dae")])
 
     def test_unknown_names(self):
         for args in (("nobody",), ("outboard155", "nohand")):
@@ -113,14 +119,14 @@ class Models(unittest.TestCase):
         for body in bodies.BODIES:
             with self.subTest(body=body), bodies.using(body):
                 a, b = (compiled(body).arms[t] for t in "ab")
-                np.testing.assert_allclose(a.lower, b.lower)
-                np.testing.assert_allclose(a.upper, b.upper)
+                turn = np.array([1, -1, -1, -1, 1, -1]) if body == "aharobot" else np.ones(6)       # its elbows only fold outward
+                np.testing.assert_allclose(np.sort([a.lower, a.upper], axis=0), np.sort([turn * b.lower, turn * b.upper], axis=0))
                 self.assertTrue((a.upper > a.lower).all())
 
-    def test_a_guess_can_be_changed_and_comes_back(self):
-        with model.changed("aharobot", {"shoulder_half_m": .21}), bodies.using("aharobot"):
-            self.assertEqual(compiled("aharobot").arms["a"].shoulder, .21)
-        self.assertEqual(model.number("aharobot", "shoulder_half_m"), .18)
+    def test_a_number_can_be_changed_and_comes_back(self):
+        with model.changed("aharobot", {"play_rad": .009}), bodies.using("aharobot"):
+            self.assertEqual(compiled("aharobot").b.d.play, .009)
+        self.assertEqual(model.number("aharobot", "play_rad"), .005)
 
     def test_one_inside_another(self):
         with bodies.using("xlerobot"):

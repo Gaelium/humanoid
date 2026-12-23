@@ -6,7 +6,7 @@ guess. ``build(name, c, plan)`` has the signature of ``fable.hardware.build`` af
 
 outboard155        returned by fable.hardware.build untouched
 outboard155_flat   flat_forearm of fable/hardware.py, with the mass and inertia of the new parts
-aharobot           lifts, links, base and drives rebuilt from published numbers; no file of theirs was opened
+aharobot           boxes, axes, ranges and drives measured in the makers' files; no file of theirs, and none made from one, is here
 xlerobot           primitives sized from XLeRobot's MuJoCo file (Apache-2.0, data/XLEROBOT_LICENSE); fixed height
 """
 import contextlib
@@ -21,6 +21,7 @@ import numpy as np
 
 from fable import hardware, kin
 from robot import cad_load, home_motion
+from robot.pendulum import M1
 
 from . import serial
 from .arms import Serial5, TwoLink
@@ -81,6 +82,11 @@ def weigh(doc):
     return total
 
 
+def casters(doc, d, radius, **extra):
+    """Two casters as one bar across the back, which rests on the floor at its two ends."""
+    put(geom(doc, "caster"), type="capsule", pos=(d.caster_x, 0., radius), quat=(.5 ** .5, .5 ** .5, 0., 0.), size=(radius, d.caster_half), **extra)
+
+
 # --- flat forearm ------------------------------------------------------------
 def beam(width, height, wall, length):
     """Mass (kg) and vertical-bending second moment (mm4) of a rectangular aluminium tube, sizes in mm, length in m."""
@@ -110,49 +116,60 @@ def flat(b, doc):
 
 # --- AhaRobot ----------------------------------------------------------------
 def aha(b, doc):
+    """Sizes measured in the makers' files (data/bodies.json names file and commit), as boxes, with the common wrist and hand.
+
+    The arm lies in one plane, so the elbow only folds outward: the joint ranges of the right arm mirror those of the left."""
     f = lambda key: number("aharobot", key)
-    L1, L2, half, x0 = f("upper_m"), f("fore_m"), f("shoulder_half_m"), f("shoulder_x_m")
+    L1, L2, half, x0, plane = f("upper_m"), f("fore_m"), f("shoulder_half_m"), f("shoulder_x_m"), f("arm_plane_m")
     low, high = f("lift_m")
-    length, width, tall = f("size_m")
     b.d = d = replace(b.d, name="aharobot", mass=f("mass_kg"), link=L1, shoulder=half, x0=x0, play=f("play_rad"), counter_kg=0.,
                       track=f("track_m"), wheel_radius=f("wheel_radius_m"), upper_kg=f("upper_kg"), fore_kg=f("fore_kg"),
                       lift_kg=f("carriage_kg"), zmin=low, velocity=(*f("speed"), *b.d.velocity[3:]),
                       peak=(f("lift_N"), f("joint_Nm"), f("joint_Nm"), *b.d.peak[3:]),
                       continuous=(f("lift_continuous_N"), f("continuous_Nm"), f("continuous_Nm"), *b.d.continuous[3:]),
-                      stiffness=(*f("loop_kp"), *b.d.stiffness[3:]), kd=(*f("loop_kd"), *b.d.kd[3:]))
-    px, py = f("profile_section_m")
-    rail = f("rail_section_m")
+                      stiffness=(*f("loop_kp"), *b.d.stiffness[3:]), kd=(*f("loop_kd"), *b.d.kd[3:]),
+                      wheel_x=f("wheel_x_m"), caster_x=f("caster_x_m"), caster_half=f("caster_half_m"))
+    shapes, motors = f("arm_shapes_m"), f("servos_per_joint")
+    losses = dict(armature=motors * M1.inertia, frictionloss=motors * M1.friction, damping=motors * M1.viscous)
     start = {}
+
+    def shape(node, name, side, turn=0.):
+        """A box given for the left arm as low and high corner, z from the plane of the arm."""
+        lo, hi = np.array(shapes[name], dtype=float).T
+        y = sorted((side * lo[1], side * hi[1]))
+        lo[1], hi[1] = y
+        node.attrib.pop("fromto", None)
+        put(node, type="box", pos=.5 * (lo + hi) + (0., 0., plane), size=.5 * (hi - lo), quat=(np.cos(.5 * side * turn), 0., 0., np.sin(.5 * side * turn)))
+        return node
+
     for tag, side in zip("ab", (1, -1)):
         carriage = put(doc.find(f".//body[@name='{tag}carriage']"), pos=(x0, side * half, 0.))
-        put(geom(doc, tag + "block"), mass=d.lift_kg)
+        put(shape(geom(doc, tag + "block"), "carriage", side), mass=d.lift_kg)
         put(carriage.find("joint"), range=(low, high))
         upper = carriage.find(f"body[@name='{tag}upper']")
-        link = geom(doc, tag + "upper")
-        link.attrib.pop("fromto")
-        put(link, type="box", pos=(.5 * L1, 0., 0.), size=(.5 * L1, .5 * px, .5 * py), mass=d.upper_kg - 2. * f("module_kg"))
-        put(upper.find("joint"), range=f("shoulder_range"))
-        put(upper.find("body/joint"), range=f("elbow_range"))
-        radius, thick = f("module_m")
-        for n, x in enumerate((0., L1)):        # two servos side by side in each joint module
-            put(ET.SubElement(upper, "geom"), name=f"{tag}module{n}", type="cylinder", pos=(x, 0., 0.), size=(radius, .5 * thick),
-                mass=f("module_kg"), rgba=".13 .16 .2 1")
+        ranges = [sorted(side * np.array(f(k))) for k in ("shoulder_range", "elbow_range")]
+        put(upper.find("joint"), range=ranges[0], **losses)
+        put(upper.find("body/joint"), range=ranges[1], **losses)
+        kg = f("servo_module_kg")
+        put(shape(geom(doc, tag + "upper"), "upper", side, f("upper_skew_rad")), mass=d.upper_kg - 2. * kg)
+        for n, name in enumerate(("shoulder", "elbow")):
+            put(shape(ET.SubElement(upper, "geom"), name, side), name=f"{tag}module{n}", mass=kg, rgba=".13 .16 .2 1")
         fore = put(upper.find("body"), pos=(L1, 0., 0.))
         put(fore.find("body"), pos=(L2, 0., 0.))
-        z = f("arm_stack_m")
-        shaft = geom(doc, tag + "fore")
-        shaft.attrib.pop("fromto")
-        put(shaft, type="box", pos=(.5 * L2, 0., z), size=(.5 * L2, .5 * px, .5 * py), mass=d.fore_kg - .33)
-        put(geom(doc, tag + "drop"), fromto=(L2, 0., .092, L2, 0., z))
-        belt = geom(doc, tag + "beltcase")
-        put(belt, pos=(.5 * (.102 + L2 + .023), 0., .146), size=(.5 * (L2 + .023 - .102), .023, .008))
+        # The common yaw drive (yawcase, beltcase, drop: 0.26 kg) sits on their forearm in the place of their yaw servo.
+        own = d.fore_kg - sum(float(geom(doc, tag + k).get("mass")) for k in ("yawcase", "beltcase", "drop"))
+        put(shape(geom(doc, tag + "fore"), "fore", side), mass=.5 * own)
+        put(shape(geom(doc, tag + "riser"), "fore_bracket", side), mass=.5 * own)
+        put(geom(doc, tag + "drop"), fromto=(L2, 0., .092, L2, 0., plane))
+        put(geom(doc, tag + "beltcase"), pos=(.5 * (.102 + L2 + .023), 0., .146), size=(.5 * (L2 + .023 - .102), .023, .008))
         # No counterweight on a belt slide. The planning copy still expects its joint, so a massless follower stays.
         put(geom(doc, tag + "ballast"), mass=.001, contype="0", conaffinity="0")
         put(doc.find(f".//joint[@name='{tag}weight']"), range=(-1., 3.))
         name = {1: "left", -1: "right"}[side]
-        put(geom(doc, name + "mast"), pos=(x0 - .105, side * half, .5 * tall + .05), size=(.5 * rail[0], .5 * rail[1], .5 * tall - .05))
+        lo, hi = np.array(f("rail_m")).T
+        put(geom(doc, name + "mast"), pos=(.5 * (lo[0] + hi[0]), .5 * side * (lo[1] + hi[1]), .5 * (lo[2] + hi[2])), size=.5 * (hi - lo))
         r = d.wheel_radius
-        put(doc.find(f".//body[@name='{name}']"), pos=(f("wheel_x_m"), side * .5 * d.track, r))
+        put(doc.find(f".//body[@name='{name}']"), pos=(d.wheel_x, side * .5 * d.track, r))
         put(geom(doc, name + "tire"), size=r)
         for drive, slot in (("lift", 0), ("shoulder", 1), ("elbow", 2)):
             put(doc.find(f"actuator/position[@name='{tag}{drive}']"), kp=d.stiffness[slot], kv=d.kd[slot],
@@ -162,12 +179,17 @@ def aha(b, doc):
         start.update({tag + a: float(v) for a, v in zip(REFERENCE, q)})
         start[tag + "weight"] = 1.44 - float(q[0])
     base = doc.find(".//body[@name='base']")
-    put(geom(doc, "cross_tie"), pos=(x0 - .105, 0., tall - .02), size=(.02, half + .022, .02))
-    front = f("front_m")
-    put(geom(doc, "box"), pos=(front - .5 * length, 0., .153), size=(.5 * length, .5 * width - .06, .07))
-    box(base, "deck", (front - length, -.5 * width + .06, .223), (x0 - .15, .5 * width - .06, .223 + f("deck_height_m")), f("deck_kg"))
-    put(geom(doc, "caster"), pos=(f("caster_x_m"), 0., f("caster_radius_m")), size=f("caster_radius_m"))
-    put(geom(doc, "box"), mass=float(geom(doc, "box").get("mass")) + d.mass - weigh(doc))
+    lo, hi = np.array(f("rail_m")).T
+    put(geom(doc, "cross_tie"), pos=(.5 * (lo[0] + hi[0]), 0., hi[2] - .01), size=(.5 * (hi[0] - lo[0]), lo[1], .01))
+    for name, (lo, hi) in ((name, np.array(x).T) for name, x in f("base_shapes_m").items()):
+        node = geom(doc, "box") if name == "box" else ET.SubElement(base, "geom")
+        put(node, name=name, type="box", pos=.5 * (lo + hi), size=.5 * (hi - lo), rgba=".67 .75 .8 1")
+    casters(doc, d, f("caster_radius_m"))
+    # The shape of their base in mass and inertia, scaled to the published total. Where the unlisted 29 kg sit is not known.
+    own = ET.SubElement(base, "inertial")
+    put(own, mass=1., pos=f("base_com_m"), diaginertia=(1., 1., 1.))
+    kg = d.mass - weigh(doc) + 1.
+    put(own, mass=kg, diaginertia=np.array(f("base_inertia")) * kg / f("base_cad_kg"))
     return start
 
 
@@ -191,7 +213,8 @@ def xle(b, doc):
     b.d = replace(b.d, name="xlerobot", mass=f("mass_kg"), link=L1, shoulder=half, x0=x0, offset=f("hand_m"), play=f("play_rad"),
                   counter_kg=0., track=f("track_m"), wheel_radius=f("wheel_radius_m"), zmin=0., velocity=(1., *[speed] * 5),
                   peak=(1000., *[torque] * 5), continuous=(1000., *[f("rated_Nm")] * 5), stiffness=(1e5, *[f("servo_kp")] * 5),
-                  kd=(1e3, *[f("servo_kd")] * 5), upper_kg=kg["upper"], fore_kg=kg["fore"], lift_kg=kg["base"])
+                  kd=(1e3, *[f("servo_kd")] * 5), upper_kg=kg["upper"], fore_kg=kg["fore"], lift_kg=kg["base"],
+                  wheel_x=f("wheel_x_m"), caster_x=f("caster_x_m"), caster_half=f("caster_half_m"))
     b.sweep = False                             # the housing check describes the packaged forearm, which is absent
     base = doc.find(".//body[@name='base']")
     actuators, equalities = doc.find("actuator"), doc.find("equality")
@@ -242,7 +265,7 @@ def xle(b, doc):
         start.update({tag + name: float(v) for name, v in zip(SLOTS, stow)})
         name = {1: "left", -1: "right"}[side]
         base.remove(geom(doc, name + "mast"))
-        put(doc.find(f".//body[@name='{name}']"), pos=(f("wheel_x_m"), side * .5 * b.d.track, b.d.wheel_radius))
+        put(doc.find(f".//body[@name='{name}']"), pos=(b.d.wheel_x, side * .5 * b.d.track, b.d.wheel_radius))
         put(geom(doc, name + "tire"), size=b.d.wheel_radius, mass=.3)
     base.remove(geom(doc, "cross_tie"))
     size, centre = np.array(f("cart_m")), np.array(f("cart_centre_m")) + (shift, 0., 0.)
@@ -250,7 +273,7 @@ def xle(b, doc):
     head = f("head_x_m") + shift
     box(base, "post", (head - .015, -.015, centre[2] + .5 * size[2]), (head + .015, .015, f("head_top_m") - .05), .3)
     box(base, "camera", (head - .02, -.05, f("head_top_m") - .05), (head + .07, .05, f("head_top_m")), .3)
-    put(geom(doc, "caster"), pos=(f("caster_x_m"), 0., .05), size=.05, mass=.2)
+    casters(doc, b.d, f("caster_radius_m"), mass=.2)
     # Their mass with their own jaws; the common hand comes on top.
     ours = 2. * hand_mass(doc)
     put(geom(doc, "box"), mass=float(geom(doc, "box").get("mass")) + f("mass_kg") - 2. * f("stock_hand_kg") + ours - weigh(doc))
