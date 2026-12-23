@@ -179,7 +179,7 @@ def main():
     ap.add_argument("--owner-at-the-switch", action="store_true")
     ap.add_argument("--url", default="ws://127.0.0.1:8765")
     a = ap.parse_args()
-    from .run import owner_arm
+    from .run import aside, owner_arm, watched
     a.folder.mkdir(parents=True, exist_ok=True)
     with owner_arm(a.url, a.owner_at_the_switch) as arm:
         if a.what == "joints":
@@ -195,7 +195,12 @@ def main():
             print(f"{n} of {len(LABELS)} touches, {datetime.date.today()}")
         else:
             from .player import home
-            print(excite(arm, home(arm.kin[robot.TAG]), a.folder / "excite.jsonl"))
+            q0, path = home(arm.kin[robot.TAG]), a.folder / "excite.jsonl"
+            c = Excite(arm.spec, q0)
+            why = watched(arm, c, q0, path, controller="arm.calibrate.Excite")
+            if (why, c.outcome) != ("done", "finished"):
+                aside(path)                         # half a log is not for the fit
+            print(f"Stopped: {why}, {c.outcome}." + ("" if path.exists() else " Run it again."))
 
 
 if __name__ == "__main__":

@@ -1,0 +1,661 @@
+{
+ "format": "arm-prediction/1",
+ "status": "uncalibrated",
+ "jaw": "stock",
+ "profile": "mock",
+ "simulated": true,
+ "commit": "8285f3a660f2e29d2dfcd21b6afbd358fe7079a0",
+ "code": "2286d235dc3b28a1bb455426a56b26817b7d71490d01a0435972705fb1f0a471",
+ "batches": [
+  "pkg4-cast05"
+ ],
+ "seed": 20261222,
+ "arm_seeds": [
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  14,
+  15,
+  16,
+  17,
+  18,
+  19,
+  20
+ ],
+ "ranges": {
+  "delay_ms": [
+   0.0,
+   60.0
+  ],
+  "friction_scale": [
+   0.5,
+   2.0
+  ],
+  "jaw_zero_mrad": [
+   -20.0,
+   20.0
+  ],
+  "load_noise": [
+   0.005,
+   0.03
+  ],
+  "low_mm": [
+   -3.0,
+   3.0
+  ],
+  "mu_scale": [
+   0.7,
+   1.0
+  ],
+  "play_mrad": [
+   0.0,
+   15.0
+  ],
+  "pos_mm": [
+   0.0,
+   5.0
+  ],
+  "zero_mrad": [
+   0.0,
+   5.0
+  ]
+ },
+ "assumed": [
+  "pos_mm",
+  "low_mm",
+  "zero_mrad",
+  "play_mrad",
+  "mu_scale",
+  "delay_ms",
+  "load_noise",
+  "friction_scale",
+  "jaw_zero_mrad"
+ ],
+ "sheet": null,
+ "margin": 0.15,
+ "objects": {
+  "block": {
+   "expected_rate": 0.997,
+   "expected_rate_95": [
+    0.992,
+    1.0
+   ],
+   "worked": 399,
+   "of": 400,
+   "without_touching_the_table": 399,
+   "per_arm": [
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    19,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20
+   ],
+   "twenty_tries_90": [
+    19,
+    20
+   ],
+   "size_m": null,
+   "options": {},
+   "without_errors": [
+    20,
+    20,
+    20
+   ],
+   "outcomes": {
+    "worked": 399,
+    "releasing:misplaced": 1
+   },
+   "places_refused": 0,
+   "tests": [
+    {
+     "object": "block",
+     "pick": "P2",
+     "goal": "P4",
+     "turn": 0,
+     "size": null
+    },
+    {
+     "object": "block",
+     "pick": "P8",
+     "goal": "P2",
+     "turn": 90,
+     "size": null
+    },
+    {
+     "object": "block",
+     "pick": "P1",
+     "goal": "P6",
+     "turn": 90,
+     "size": null
+    },
+    {
+     "object": "block",
+     "pick": "P9",
+     "goal": "P4",
+     "turn": 0,
+     "size": null
+    },
+    {
+     "object": "block",
+     "pick": "P9",
+     "goal": "P7",
+     "turn": 90,
+     "size": null
+    },
+    {
+     "object": "block",
+     "pick": "P1",
+     "goal": "P9",
+     "turn": 90,
+     "size": null
+    },
+    {
+     "object": "block",
+     "pick": "P1",
+     "goal": "P5",
+     "turn": 90,
+     "size": null
+    },
+    {
+     "object": "block",
+     "pick": "P9",
+     "goal": "P6",
+     "turn": 90,
+     "size": null
+    },
+    {
+     "object": "block",
+     "pick": "P2",
+     "goal": "P6",
+     "turn": 0,
+     "size": null
+    },
+    {
+     "object": "block",
+     "pick": "P7",
+     "goal": "P5",
+     "turn": 90,
+     "size": null
+    },
+    {
+     "object": "block",
+     "pick": "P9",
+     "goal": "P5",
+     "turn": 90,
+     "size": null
+    },
+    {
+     "object": "block",
+     "pick": "P3",
+     "goal": "P1",
+     "turn": 0,
+     "size": null
+    },
+    {
+     "object": "block",
+     "pick": "P8",
+     "goal": "P3",
+     "turn": 0,
+     "size": null
+    },
+    {
+     "object": "block",
+     "pick": "P9",
+     "goal": "P8",
+     "turn": 0,
+     "size": null
+    },
+    {
+     "object": "block",
+     "pick": "P8",
+     "goal": "P9",
+     "turn": 0,
+     "size": null
+    },
+    {
+     "object": "block",
+     "pick": "P2",
+     "goal": "P9",
+     "turn": 0,
+     "size": null
+    },
+    {
+     "object": "block",
+     "pick": "P5",
+     "goal": "P1",
+     "turn": 90,
+     "size": null
+    },
+    {
+     "object": "block",
+     "pick": "P8",
+     "goal": "P7",
+     "turn": 90,
+     "size": null
+    },
+    {
+     "object": "block",
+     "pick": "P6",
+     "goal": "P3",
+     "turn": 90,
+     "size": null
+    },
+    {
+     "object": "block",
+     "pick": "P6",
+     "goal": "P8",
+     "turn": 0,
+     "size": null
+    }
+   ]
+  },
+  "spoon": {
+   "expected_rate": 0.927,
+   "expected_rate_95": [
+    0.868,
+    0.978
+   ],
+   "worked": 371,
+   "of": 400,
+   "without_touching_the_table": 261,
+   "per_arm": [
+    14,
+    20,
+    20,
+    11,
+    18,
+    16,
+    20,
+    19,
+    20,
+    20,
+    20,
+    19,
+    20,
+    20,
+    15,
+    20,
+    20,
+    20,
+    20,
+    19
+   ],
+   "twenty_tries_90": [
+    11,
+    20
+   ],
+   "size_m": null,
+   "options": {
+    "feel": true
+   },
+   "without_errors": [
+    20,
+    20,
+    20
+   ],
+   "outcomes": {
+    "worked": 371,
+    "gripping:missed": 29
+   },
+   "places_refused": 72,
+   "tests": [
+    {
+     "object": "spoon",
+     "pick": "P2",
+     "goal": "P5",
+     "turn": 90,
+     "size": null
+    },
+    {
+     "object": "spoon",
+     "pick": "P3",
+     "goal": "P8",
+     "turn": 90,
+     "size": null
+    },
+    {
+     "object": "spoon",
+     "pick": "P2",
+     "goal": "P4",
+     "turn": 90,
+     "size": null
+    },
+    {
+     "object": "spoon",
+     "pick": "P2",
+     "goal": "P3",
+     "turn": 90,
+     "size": null
+    },
+    {
+     "object": "spoon",
+     "pick": "P2",
+     "goal": "P6",
+     "turn": 90,
+     "size": null
+    },
+    {
+     "object": "spoon",
+     "pick": "P7",
+     "goal": "P9",
+     "turn": 90,
+     "size": null
+    },
+    {
+     "object": "spoon",
+     "pick": "P1",
+     "goal": "P3",
+     "turn": 90,
+     "size": null
+    },
+    {
+     "object": "spoon",
+     "pick": "P4",
+     "goal": "P9",
+     "turn": 90,
+     "size": null
+    },
+    {
+     "object": "spoon",
+     "pick": "P3",
+     "goal": "P5",
+     "turn": 90,
+     "size": null
+    },
+    {
+     "object": "spoon",
+     "pick": "P8",
+     "goal": "P9",
+     "turn": 90,
+     "size": null
+    },
+    {
+     "object": "spoon",
+     "pick": "P5",
+     "goal": "P1",
+     "turn": 90,
+     "size": null
+    },
+    {
+     "object": "spoon",
+     "pick": "P6",
+     "goal": "P5",
+     "turn": 90,
+     "size": null
+    },
+    {
+     "object": "spoon",
+     "pick": "P8",
+     "goal": "P6",
+     "turn": 90,
+     "size": null
+    },
+    {
+     "object": "spoon",
+     "pick": "P7",
+     "goal": "P5",
+     "turn": 90,
+     "size": null
+    },
+    {
+     "object": "spoon",
+     "pick": "P1",
+     "goal": "P7",
+     "turn": 90,
+     "size": null
+    },
+    {
+     "object": "spoon",
+     "pick": "P6",
+     "goal": "P2",
+     "turn": 90,
+     "size": null
+    },
+    {
+     "object": "spoon",
+     "pick": "P3",
+     "goal": "P7",
+     "turn": 90,
+     "size": null
+    },
+    {
+     "object": "spoon",
+     "pick": "P4",
+     "goal": "P5",
+     "turn": 90,
+     "size": null
+    },
+    {
+     "object": "spoon",
+     "pick": "P1",
+     "goal": "P5",
+     "turn": 90,
+     "size": null
+    },
+    {
+     "object": "spoon",
+     "pick": "P4",
+     "goal": "P6",
+     "turn": 90,
+     "size": null
+    }
+   ]
+  },
+  "plate": {
+   "expected_rate": 0.982,
+   "expected_rate_95": [
+    0.95,
+    1.0
+   ],
+   "worked": 393,
+   "of": 400,
+   "without_touching_the_table": 393,
+   "per_arm": [
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    14,
+    19,
+    20,
+    20
+   ],
+   "twenty_tries_90": [
+    14,
+    20
+   ],
+   "size_m": null,
+   "options": {},
+   "without_errors": [
+    20,
+    20,
+    20
+   ],
+   "outcomes": {
+    "worked": 393,
+    "gripping:overload": 6,
+    "carrying:overload": 1
+   },
+   "places_refused": 3,
+   "tests": [
+    {
+     "object": "plate",
+     "pick": "P6",
+     "goal": "P6",
+     "turn": 0,
+     "size": null
+    },
+    {
+     "object": "plate",
+     "pick": "P5",
+     "goal": "P5",
+     "turn": 0,
+     "size": null
+    },
+    {
+     "object": "plate",
+     "pick": "P3",
+     "goal": "P3",
+     "turn": 0,
+     "size": null
+    },
+    {
+     "object": "plate",
+     "pick": "P2",
+     "goal": "P2",
+     "turn": 0,
+     "size": null
+    },
+    {
+     "object": "plate",
+     "pick": "P1",
+     "goal": "P1",
+     "turn": 0,
+     "size": null
+    },
+    {
+     "object": "plate",
+     "pick": "P4",
+     "goal": "P4",
+     "turn": 0,
+     "size": null
+    },
+    {
+     "object": "plate",
+     "pick": "P6",
+     "goal": "P6",
+     "turn": 0,
+     "size": null
+    },
+    {
+     "object": "plate",
+     "pick": "P5",
+     "goal": "P5",
+     "turn": 0,
+     "size": null
+    },
+    {
+     "object": "plate",
+     "pick": "P3",
+     "goal": "P3",
+     "turn": 0,
+     "size": null
+    },
+    {
+     "object": "plate",
+     "pick": "P2",
+     "goal": "P2",
+     "turn": 0,
+     "size": null
+    },
+    {
+     "object": "plate",
+     "pick": "P1",
+     "goal": "P1",
+     "turn": 0,
+     "size": null
+    },
+    {
+     "object": "plate",
+     "pick": "P4",
+     "goal": "P4",
+     "turn": 0,
+     "size": null
+    },
+    {
+     "object": "plate",
+     "pick": "P6",
+     "goal": "P6",
+     "turn": 0,
+     "size": null
+    },
+    {
+     "object": "plate",
+     "pick": "P5",
+     "goal": "P5",
+     "turn": 0,
+     "size": null
+    },
+    {
+     "object": "plate",
+     "pick": "P3",
+     "goal": "P3",
+     "turn": 0,
+     "size": null
+    },
+    {
+     "object": "plate",
+     "pick": "P2",
+     "goal": "P2",
+     "turn": 0,
+     "size": null
+    },
+    {
+     "object": "plate",
+     "pick": "P1",
+     "goal": "P1",
+     "turn": 0,
+     "size": null
+    },
+    {
+     "object": "plate",
+     "pick": "P4",
+     "goal": "P4",
+     "turn": 0,
+     "size": null
+    },
+    {
+     "object": "plate",
+     "pick": "P6",
+     "goal": "P6",
+     "turn": 0,
+     "size": null
+    },
+    {
+     "object": "plate",
+     "pick": "P5",
+     "goal": "P5",
+     "turn": 0,
+     "size": null
+    }
+   ]
+  }
+ }
+}

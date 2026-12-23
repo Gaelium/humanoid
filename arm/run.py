@@ -71,18 +71,32 @@ def tries(out, prediction, kind):
     return path, [r for r in done if (r["request"]["set"], r["request"]["task"]) == key]
 
 
-def real_try(arm, test, sheet, at, stream, ask=input, options=None):
-    c = player.make(at, arm.spec, arm.kin, **(options or {}))
-    arm.connect_only()
-    guide(arm, c.segs[0].path[0], ask)
+def aside(path):
+    """A log that is already there keeps its content under another name."""
+    path = Path(path)
+    if path.exists():
+        path.rename(next(p for n in range(1, 1000) if not (p := path.with_name(f"{path.stem}.{n}.old")).exists()))
+    return path
+
+
+def watched(arm, c, q0, stream, ask=input, **head):
+    """Every motion of the real arm: the owner brings it to the start pose, then any key stops it. -> reason"""
+    if arm.state == "disconnected":
+        arm.connect_only()
+    guide(arm, q0, ask)
     ask("  Hands off. Press Enter to start; after that ANY key stops the arm ")
-    log = trial.ArmStream(stream, trial.header(arm, "arm.player", test=test, sheet=sheet), arm)
+    log = trial.ArmStream(aside(stream), trial.header(arm, **head), arm)
     with StopKey(sys.stdin.fileno(), arm.key):
         why = play.run(arm, c, log)
         if arm.why[2] is not True and not arm.keep_cutting(20.):
             arm.tell(robot.CUT_POWER)
     log.end(arm.reading.t, outcome=c.outcome, stop=why)
-    return why, c
+    return why
+
+
+def real_try(arm, test, sheet, at, stream, ask=input, options=None):
+    c = player.make(at, arm.spec, arm.kin, **(options or {}))
+    return watched(arm, c, c.segs[0].path[0], stream, ask, controller="arm.player", test=test, sheet=sheet), c
 
 
 def next_try(a, config, p, ask=input):

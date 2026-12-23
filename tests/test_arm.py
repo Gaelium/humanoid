@@ -1,6 +1,8 @@
 """The arm behind the shared interface, on made-up time: limits, stops, the guard, the stop key, the fit and the gate.
 Faults on the wall clock behind the real bridge code are arm/faults.py's job, through the queue."""
 import argparse
+import contextlib
+import io
 import json
 import os
 import subprocess
@@ -186,6 +188,33 @@ class Loop(unittest.TestCase):
         self.assertEqual(rows[-1]["kind"], "end")
         self.assertFalse(bus.on)
         self.assertEqual(len(said), 1)
+
+    def test_the_calibration_motion_has_the_stop_key_too(self):
+        """``calibrate excite`` as the owner starts it, on the mock: a key in the middle stops the arm and half a log is put aside."""
+        master, slave = os.openpty()
+        a, bus, q0 = arm()
+        a.tell, a.hold = lambda s: None, run.hold
+        step, n = calibrate.Excite.step, []
+
+        def press(self, reading):
+            n.append(1)
+            if len(n) == 100:
+                os.write(master, b" ")
+                time.sleep(.15)
+            return step(self, reading)
+
+        @contextlib.contextmanager
+        def owner_arm(url, flag):
+            yield a
+        with tempfile.TemporaryDirectory() as tmp, open(slave, closefd=False) as tty, mock.patch("sys.stdin", tty), \
+                mock.patch.object(run, "owner_arm", owner_arm), mock.patch.object(calibrate.Excite, "step", press), mock.patch("sys.argv", ["", "excite", tmp]), \
+                contextlib.redirect_stdout(io.StringIO()) as said:
+            os.write(master, b"\n")                         # Enter: hands off
+            calibrate.main()
+            self.assertEqual([p.name for p in Path(tmp).iterdir()], ["excite.1.old"])
+        os.close(master), os.close(slave)
+        self.assertEqual((len(n), a.why[0], a.why[2], bus.on), (100, "owner_key", True, False))
+        self.assertIn("Run it again", said.getvalue())
 
 
 class Wire:
