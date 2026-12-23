@@ -4,6 +4,7 @@ A job that failed, ran out of time or died left no record. It counts as a failur
 
     python -m score.table BATCH [BATCH ...]                 simq batches or files of result lines
     python -m score.table BATCH --out score/results/X.json  also the numbers and one compact row per run
+    python -m score.table compare A B                       a paired test of two controllers, see score/compare.py
 
 Rows that must not be mixed with the others are refused unless --allow names them: "legacy" runs, runs with only the article
 "offset", runs on another "stepper" than c, and runs from the old "start" that gave the joint zeros away (all before 23 December).
@@ -16,6 +17,7 @@ from collections import Counter, defaultdict
 import json
 from pathlib import Path
 from statistics import median
+import sys
 
 from fable.compare import wilson
 
@@ -209,6 +211,9 @@ def compact(r):
 
 
 def main():
+    if sys.argv[1:2] == ["compare"]:
+        from . import compare
+        return compare.main(sys.argv[2:])
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("batches", nargs="+")
     ap.add_argument("--touch-n", type=float, help="another fingertip limit in N")

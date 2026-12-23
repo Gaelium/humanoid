@@ -1,0 +1,129 @@
+"""Is controller B better than controller A? A paired answer on the same requests with the same hidden errors.
+
+    python -m score.table compare A B [--condition firstbuild] [--rooms all] [--also C D] [--out X.json]
+
+A and B are batches, files of results, or BATCH@NAME when a batch holds more than one controller (NAME as the table prints
+it). --also adds further pairs, for example the other steps that were tried on dev150: Holm's correction then holds over all.
+
+Name the condition before you look; the default is firstbuild, because "none" is close to its ceiling. The test is McNemar's,
+exact and two-sided, on delivered with touch. The second test pools all conditions the two have in common. The runs of one
+request share the plan, the direction of the offset and the noise, so its unit is the whole request: the exact chance that
+random signs of the changes per request add up to at least the change that was seen. Refused, failed and crashed runs are failures.
+The sign test and the bootstrap over requests come from fable/report.py.
+"""
+import argparse
+from collections import defaultdict
+import json
+from pathlib import Path
+
+from fable.report import bootstrap, sign_test
+
+MAIN = "firstbuild"
+
+
+def runs_of(name, allow=()):
+    """{(set, index): {condition: run}} of the one controller that ``name`` stands for."""
+    from . import table
+    batch, _, who = name.partition("@")
+    runs, _ = table.load([batch], allow)
+    names = sorted({table.who(r) for r in runs})
+    if who and who not in names or not who and len(names) != 1:
+        raise ValueError(f"{name}: say which controller, {batch}@NAME, of {names}")
+    out = defaultdict(dict)
+    for r in runs:
+        if table.who(r) == (who or names[0]):
+            out[r["request"]["set"], r["request"]["index"]][r["condition"]["name"]] = r
+    if table.unfinished([batch]):
+        raise ValueError(f"{batch} is not finished")
+    return dict(out)
+
+
+def signs(changes):
+    """Exact two-sided p of the sum of whole numbers when each sign is a coin toss (a permutation test on whole requests)."""
+    chance = {0: 1.}
+    for d in filter(None, changes):
+        after = defaultdict(float)
+        for s, p in chance.items():
+            after[s + d] += p / 2
+            after[s - d] += p / 2
+        chance = after
+    return min(1., sum(p for s, p in chance.items() if abs(s) >= abs(sum(changes))))
+
+
+def same_errors(a, b):
+    """The two runs met the same request, the same hidden seeds and the same condition, or this says what differs."""
+    x, y = a["request"], b["request"]
+    differ = [k for k in ("start", "offset") if x[k] != y[k]]
+    differ += [k for k in ("seed", "salt") if None not in (x[k], y[k]) and x[k] != y[k]]    # a job that failed may not know them
+    return differ + ["condition"] * (a["condition"] != b["condition"])
+
+
+def pair(a, b, condition=MAIN, rooms="all"):
+    """``a``, ``b``: from runs_of. Raises ValueError when they cannot be paired."""
+    if a.keys() != b.keys():
+        raise ValueError(f"Not the same requests: {len(a.keys() - b.keys())} only in the first, {len(b.keys() - a.keys())} only in the second")
+    conditions = set.intersection(*(set(x) for z in (a, b) for x in z.values()))
+    if condition not in conditions:
+        raise ValueError(f"{condition} was not run for every request by both")
+    for k in a:
+        for n in conditions:
+            if differ := same_errors(a[k][n], b[k][n]):
+                raise ValueError(f"Request {k}, {n}: the two runs differ in {', '.join(differ)}")
+    keys = [k for k in sorted(a) if rooms == "all" or (rooms == "familiar") == a[k][condition]["request"]["familiar"]]
+    won = lambda r: bool(r["delivered_with_touch"])
+    row = lambda k, n: dict({x: a[k][n]["request"][x] for x in ("task", "cell")}, seed=k, old=won(a[k][n]), new=won(b[k][n]))
+    main, pooled = [row(k, condition) for k in keys], [row(k, n) for k in keys for n in sorted(conditions)]
+    gains, losses = ([r for r in main if r["new"] != r["old"] and r["new"] == up] for up in (True, False))
+    change = [sum(r["new"] - r["old"] for r in pooled if r["seed"] == k) for k in keys]
+    by = defaultdict(lambda: [0, 0])
+    for i, rs in enumerate((gains, losses)):
+        for r in rs:
+            by[r["task"], "familiar" if r["cell"] in ("same", "item") else "unfamiliar"][i] += 1
+    return dict(condition=condition, rooms=rooms, n=len(keys), a=sum(r["old"] for r in main), b=sum(r["new"] for r in main), gains=len(gains),
+                losses=len(losses), p=sign_test(len(gains), len(losses)), ci95_points=[round(float(x), 1) for x in bootstrap(main)],
+                conditions=sorted(conditions), pooled_change=sum(change), pooled_runs=len(pooled), better=sum(d > 0 for d in change),
+                worse=sum(d < 0 for d in change), pooled_p=signs(change), where={f"{t}, {r}": v for (t, r), v in sorted(by.items())},
+                gained=[r["seed"][1] for r in gains], lost=[r["seed"][1] for r in losses])
+
+
+def holm(ps):
+    """Holm's step-down adjustment, in the order given."""
+    out, worst = [0.] * len(ps), 0.
+    for i, k in enumerate(sorted(range(len(ps)), key=ps.__getitem__)):
+        worst = out[k] = max(worst, min(1., (len(ps) - i) * ps[k]))
+    return out
+
+
+def text(z):
+    out = [f"{z['names'][0]} against {z['names'][1]}, simulated, {z['rooms']} rooms, delivered with touch",
+           f"  {z['condition']} (named beforehand): {z['a']}/{z['n']} -> {z['b']}/{z['n']}, {z['gains']} gained, {z['losses']} lost, McNemar p = {z['p']:.4f}"
+           + (f", after Holm over {z['comparisons']} comparisons p = {z['p_holm']:.4f}" if z["comparisons"] > 1 else "")
+           + f"; difference {100 * (z['b'] - z['a']) / z['n']:+.1f} points, 95% {z['ci95_points'][0]:+.1f} to {z['ci95_points'][1]:+.1f}",
+           f"  all {len(z['conditions'])} conditions ({', '.join(z['conditions'])}), whole requests as the unit: {z['pooled_change']:+d} of {z['pooled_runs']} runs, "
+           f"{z['better']} requests better, {z['worse']} worse, p = {z['pooled_p']:.4f}"]
+    out += [f"    {k:24s}{g} gained, {l} lost" for k, (g, l) in z["where"].items()]
+    return "\n".join([*out, f"    requests gained {z['gained']}, lost {z['lost']}"])
+
+
+def main(argv):
+    from . import table
+    ap = argparse.ArgumentParser(prog="score.table compare", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("a")
+    ap.add_argument("b")
+    ap.add_argument("--also", nargs=2, action="append", default=[], metavar=("C", "D"))
+    ap.add_argument("--condition", default=MAIN)
+    ap.add_argument("--rooms", default="all", choices=("all", "familiar", "unfamiliar"))
+    ap.add_argument("--allow", default="", help=f"kinds of odd rows to let in, of {','.join(table.ODD)}")
+    ap.add_argument("--out", type=Path)
+    a = ap.parse_args(argv)
+    names = [(a.a, a.b), *map(tuple, a.also)]
+    try:
+        done = [dict(pair(*(runs_of(x, a.allow.split(",")) for x in two), a.condition, a.rooms), names=two, comparisons=len(names)) for two in names]
+    except ValueError as error:
+        raise SystemExit(str(error))
+    for z, p in zip(done, holm([z["p"] for z in done])):
+        z["p_holm"] = p
+    print("\n\n".join(map(text, done)))
+    if a.out:
+        a.out.parent.mkdir(parents=True, exist_ok=True)
+        a.out.write_text(json.dumps(dict(simulated=True, comparisons=done), indent=1) + "\n")

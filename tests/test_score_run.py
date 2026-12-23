@@ -13,7 +13,7 @@ import numpy as np
 import control
 from rig import api, g7 as sim, play
 from robot.home import state_hash
-from score import conditions, controllers, leaks, regress, replay, run, sets, table, verdict
+from score import compare, conditions, controllers, leaks, regress, replay, run, sets, table, verdict
 from score.observe import Observer
 from tests.test_score_verdict import run as made
 
@@ -343,6 +343,78 @@ class Breaking(unittest.TestCase):
             return make(prog, spec, kin)
         with patch.object(control, "make", sometimes), self.assertRaisesRegex(leaks.Leak, "in a world with other hidden errors"):
             run.one(self.job)
+
+
+class Comparing(unittest.TestCase):
+    """20 requests, 2 conditions. Made-up runs."""
+    def batch(self, d, name, lost, lost_none=(), **more):
+        path, out = Path(d) / name, []
+        for i in range(20):
+            runs = []
+            for c, gone in (("none", lost_none), ("firstbuild", lost)):
+                r = made([("place", 16.)] if i in gone else [])
+                r["request"].update(set=sets.DEV, index=i, seed=61 + i, salt="s", task=("cup", "mug")[i % 2], cell=("same", "both")[i // 2 % 2], familiar=i // 2 % 2 == 0)
+                r["request"].update(more)
+                r["condition"].update(conditions.CONDITIONS[c].record())
+                runs.append(r)
+            out.append(dict(status="done", commit="c" * 40, params={}, record=dict(runs=runs)))
+        path.write_text("".join(json.dumps(x) + "\n" for x in out))
+        return str(path)
+
+    def test_paired_counts(self):
+        with tempfile.TemporaryDirectory() as d:
+            a = compare.runs_of(self.batch(d, "a", range(12), (0, 1)))
+            b = compare.runs_of(self.batch(d, "b", (0, 1, 19), (0,)))
+            z = compare.pair(a, b)
+            self.assertEqual([z[k] for k in ("n", "a", "b", "gains", "losses")], [20, 8, 17, 10, 1])
+            self.assertAlmostEqual(z["p"], 2 * (1 + 11) / 2 ** 11)                          # exact two-sided, 10 to 1
+            self.assertEqual((z["gained"], z["lost"]), (list(range(2, 12)), [19]))
+            self.assertEqual(z["where"], {"cup, familiar": [2, 0], "cup, unfamiliar": [3, 0], "mug, familiar": [2, 0], "mug, unfamiliar": [3, 1]})
+            # Request 1 gains one run of two, 2 to 11 one each, 19 loses one: whole requests are the unit.
+            self.assertEqual([z[k] for k in ("pooled_change", "pooled_runs", "better", "worse")], [10, 40, 11, 1])
+            self.assertAlmostEqual(z["pooled_p"], 2 * (1 + 12) / 2 ** 12)
+            self.assertLess(z["ci95_points"][0], 45.)
+            self.assertGreater(z["ci95_points"][1], 45.)
+            self.assertEqual(compare.pair(a, b, rooms="familiar")["n"], 12 - 2)
+            self.assertIn("8/20 -> 17/20, 10 gained, 1 lost", compare.text(dict(z, names=("a", "b"), comparisons=1)))
+
+    def test_what_cannot_be_paired(self):
+        with tempfile.TemporaryDirectory() as d:
+            a = compare.runs_of(self.batch(d, "a", ()))
+            for more, why in ((dict(salt="other"), "differ in salt"), (dict(seed=5), "differ in seed")):
+                with self.assertRaisesRegex(ValueError, why):
+                    compare.pair(a, compare.runs_of(self.batch(d, "b", (), **more)))
+            with self.assertRaisesRegex(ValueError, "differ in start"):
+                compare.pair(a, compare.runs_of(self.batch(d, "b", (), start="plan"), ("start",)))
+            b = compare.runs_of(self.batch(d, "b", ()))
+            with self.assertRaisesRegex(ValueError, "mid was not run"):
+                compare.pair(a, b, "mid")
+            del b[sets.DEV, 3]
+            with self.assertRaisesRegex(ValueError, "1 only in the first, 0 only in the second"):
+                compare.pair(a, b)
+
+    def test_two_controllers_in_one_batch_and_a_failed_job(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(self.batch(d, "a", ()))
+            rows = [json.loads(x) for x in path.read_text().splitlines()]
+            other = copy.deepcopy(rows)
+            for x in other:
+                for r in x["record"]["runs"]:
+                    r["options"] = dict(feel=True)
+            i = 5                                       # as a job of dev150: its request is a block with its own seed
+            other[i] = dict(status="timeout", record=None, params=dict(set=sets.DEV, index=i, controller="known", options=dict(feel=True), conditions=["none", "firstbuild"]))
+            for r in rows[i]["record"]["runs"]:
+                r["request"]["seed"] = sets.identity(sets.DEV, i)["seed"]
+            path.write_text("".join(json.dumps(x) + "\n" for x in rows + other))
+            with self.assertRaisesRegex(ValueError, "say which controller"):
+                compare.runs_of(str(path))
+            z = compare.pair(compare.runs_of(f"{path}@known"), compare.runs_of(f"{path}@known feel=true"))
+            self.assertEqual((z["gains"], z["losses"], z["lost"], z["b"], z["n"]), (0, 1, [i], 19, 20))
+
+    def test_exact_numbers(self):
+        self.assertEqual([compare.signs(x) for x in ([], [0, 0], [1], [1, 1, 1, 1, 1, 1], [2, 1, -1])], [1., 1., 1., 2 / 64, .75])
+        self.assertEqual([round(p, 4) for p in compare.holm([.04, .001, .03])], [.06, .003, .06])
+        self.assertEqual(compare.holm([.7, .6]), [1., 1.])
 
 
 class Counting(unittest.TestCase):
