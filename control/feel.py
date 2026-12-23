@@ -19,6 +19,7 @@ from .core import Part
 # Outline of one finger from the TCP: along the approach axis, beyond the face, half width, m (robot.short_end).
 TIP = ((.029, 0., .032), (.029, .004, .032), (.015, .016, .052))
 FACE = .0336                    # TCP to the front of the jaw carrier, m
+CLEAR = .003                    # m straight up from a touch before anything else: a slow start let the arm lean on the table, 8.8 N
 
 
 @dataclass(frozen=True)
@@ -111,6 +112,7 @@ class Feel(Part):
         yield from ctl.swing("Probe", tag, self.probe["over"])
         yield from ctl.swing("Probe", tag, self.probe["above"])
         found = yield from touch(ctl, tag, s, 0., -s.hover - s.depth, log)
+        yield from rise(ctl, tag, ctl.trim[tag][2] + CLEAR, s.away)
         yield from ctl.glide("Back off", {tag: np.zeros(4)}, s.away)
         yield from ctl.swing("Probe", tag, self.probe["over"])
         yield from ctl.swing("Probe", tag, start)
@@ -175,14 +177,19 @@ def touch(ctl, tag, s, z, end, log):
     return None
 
 
+def rise(ctl, tag, z, speed):
+    """Move to trim z without delay at a steady speed."""
+    step = speed * ctl.step_s
+    while ctl.trim[tag][2] != z:
+        ctl.trim[tag][2] += float(np.clip(z - ctl.trim[tag][2], -step, step))
+        yield ctl.wait("Back off")
+
+
 def settle(ctl, tag, z, log, speed, seconds=.30):
-    """Move to trim z without delay and take out the standing difference between command and encoder."""
-    n, step = round(seconds / ctl.step_s), speed * ctl.step_s
+    """Move to trim z and take out the standing difference between command and encoder."""
+    yield from rise(ctl, tag, z, speed)
     planned, rest = ctl.height(tag, ctl.plain.q[tag]), []
-    while n:
-        left = z - ctl.trim[tag][2]
-        ctl.trim[tag][2] += float(np.clip(left, -step, step))
-        n -= abs(left) <= step
+    for n in range(round(seconds / ctl.step_s), 0, -1):
         yield ctl.wait("Back off")
         if n < 12 and ctl.reading.fresh:
             rest.append(ctl.height(tag, ctl.reading.q[tag]) - planned)
