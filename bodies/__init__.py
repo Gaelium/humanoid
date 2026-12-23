@@ -42,7 +42,7 @@ def using(body="outboard155", hand="broad"):
     if _now and _now[-1] != body:
         raise RuntimeError(f"{body} inside {_now[-1]}")
     with contextlib.ExitStack() as stack:
-        if hand.startswith("cad_"):
+        if hand.startswith(("cad_", "sprung")):       # both have a toe that locks when squeezed
             from hardware.hand import mjcf
             stack.enter_context(mjcf.installed())
         if body != "outboard155" and not _now:
