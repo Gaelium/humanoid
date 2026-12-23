@@ -215,6 +215,19 @@ in this phase unless you are package 1; if one would help, describe it under req
   that costs 28 of 150 requests: the sideways part needs an answer too, not only the height.
 - **Packages 5 and 6.** Second rounds are running. The hand is not for the AM-ARM200, and the nozzle is confirmed: don't ask again.
 
+**Added 23 December, 08:45 UTC: the baseline is official.** Two separate agents reproduced `base02`; the numbers are in `STATUS.md` and may be quoted.
+- **Package 3, a seventh step: plan wider.** Of the 15 requests the exact-room planner refuses, a separate search found programs inside the
+  planner's own safety gaps for 7: sink 57, 87, 117; rack 58, 88, 148; block 140. They delivered 7 of 7 without errors and 6 of 7 under
+  `mid`. The planner's list of grasps, stops and routes is too narrow. The search is in `work/check2/check_judge/`. Six can't be
+  done: mug 16 (blocked goal) and shelf 24, 54, 84, 114, 144 (12 to 60 mm free above the article). Plan more only after the
+  usual list has failed, so that no request that plans today changes, and charge the planning time.
+- **Package 3, hand-off and release.** Three camera bowl runs pressed the bowl on its support with 52 to 80 N while setting it down.
+- **Package 2.** In 2 of 206 delivered runs whose raw motion was judged, the robot hit furniture for less than 20 ms: known 149 `firstbuild`,
+  upper arm on the side panel, 621 N for 2.5 ms; known 74 `firstbuild`, belt case on the cabinet, 131 N for 1.5 ms. Count such runs
+  over all of `base02` and propose a rule. Don't change it: the lead decides. The accident's time is late for a chattering contact,
+  because the 20 ms count starts again at each break; date it from the first contact.
+- **Film.** The label may now read "baseline", and clip 1 may be drawn once the tool has passed its check.
+
 ## Standing limits
 
 No purchases, no paid compute, no upload of private data, no hardware motion
