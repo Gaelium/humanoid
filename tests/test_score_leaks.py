@@ -6,6 +6,7 @@ a controller on recorded readings, and list what the controller's own modules im
 """
 import array
 import ast
+import contextlib
 import copy
 import ctypes
 from decimal import Decimal
@@ -26,8 +27,8 @@ import weakref
 import numpy as np
 
 import control
-from rig import g7 as sim, play
-from score import conditions, controllers, leaks, run, sets
+from rig import g7 as sim, play, record
+from score import conditions, controllers, leaks, run, sets, verdict
 
 ROOT = Path(__file__).resolve().parents[1]
 SALT = "0123456789abcdef"
@@ -213,6 +214,59 @@ class Compared(unittest.TestCase):
             return p
         with patch.object(control, "make", bad), self.assertRaisesRegex(leaks.Leak, "hint depends on the hidden errors"):
             run.one(dict(set=sets.DEV, index=1, controller="known", conditions=["mid"]))
+
+
+@contextlib.contextmanager
+def dry(make, seen):
+    """score.run:one without physics. ``seen`` collects (controller, encoder zeros of its robot)."""
+    def loop(bot, player, *_):
+        seen.append((player, bot.servo.sensor.zero))
+        return "done"
+    with patch.object(control, "make", make), patch.object(play, "run", loop), patch.object(record, "check", lambda r: r), \
+            patch.object(sim.G7Robot, "score", lambda self: dict(events=[], event_s={}, metrics={})), patch.object(verdict, "judge", lambda r: r):
+        yield
+
+
+class Between(unittest.TestCase):
+    """What a controller could learn from the other runs of its process."""
+    names = ["none", "tuned", "mid", "firstbuild"]
+
+    def test_the_order_is_hidden(self):
+        orders = set()
+        for i in (0, 1, 4, 5):
+            runs = []
+            with dry(control.make, runs):
+                rs = run.one(dict(set=sets.DEV, index=i, controller="known", conditions=self.names))["runs"]
+            self.assertEqual([r["condition"]["name"] for r in rs], self.names)          # answered in the order asked for
+            at = [r["metrics"]["order"] for r in rs]
+            self.assertEqual(sorted(at), [0, 1, 2, 3])
+            spread = [np.abs(runs[k][1]).max() for k in at]                             # and really run in the other one
+            self.assertTrue(spread[0] < spread[1] < spread[2] and abs(spread[2] - spread[3]) < 1e-9)    # 0, 2, 5 and 5 mrad
+            orders.add(tuple(at))
+        self.assertGreater(len(orders), 1)
+
+    def test_state_that_survives_a_run_is_detected(self):
+        make, count = control.make, []
+
+        class Kept(play.HookPlayer):
+            runs = 0
+
+        def by_list(prog, spec, kin):
+            control.seen.append(1)
+            return make(prog, spec, kin)
+
+        def by_class(prog, spec, kin):
+            control.Kept.runs += 1
+            return make(prog, spec, kin)
+
+        def by_function(prog, spec, kin):
+            by_function.runs = getattr(by_function, "runs", 0) + 1
+            return make(prog, spec, kin)
+        Kept.__module__ = by_function.__module__ = "control"
+        with patch.object(control, "seen", count, create=True), patch.object(control, "Kept", Kept, create=True):
+            for bad in (by_list, by_class, by_function):
+                with dry(bad, []), self.assertRaisesRegex(leaks.Leak, "keeps something from one run to the next"):
+                    run.one(dict(set=sets.DEV, index=1, controller="known", conditions=["none"]))
 
 
 class Handed(unittest.TestCase):

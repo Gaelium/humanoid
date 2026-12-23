@@ -19,6 +19,8 @@ import json
 import time
 import traceback
 
+import numpy as np
+
 import bodies
 import control
 from rig import g7 as sim, legacy as old, play, record
@@ -90,17 +92,22 @@ def _one(p):
         metrics.update(screen_mm=1000. * plan.prog.screen, notes=plan.prog.notes)
         hashes["path"] = sha(plan.prog.recipe())
         base["duration_s"] = float(plan.prog.duration)
-    runs, decoy = [], None
+    runs, decoy, kept = {}, None, leaks.modules()
     if plan.prog is not None and not back:
         other = lambda stream: conditions.hidden("decoy", request, stream)
         decoy = Built(plan, room, conditions.Errors(conditions.DECOY, other("errors")), other, p).trace()
-    for n in p["conditions"]:
+    # One process runs all conditions. A controller must not learn from the order which one it is in, nor remember the last.
+    for n in np.random.default_rng([hidden("order"), 5]).permutation(p["conditions"]).tolist():
         errors = conditions.Errors(conditions.CONDITIONS[n], hidden("errors"))
         r = dict(copy.deepcopy(base), condition=errors.condition.record(), metrics=copy.deepcopy(metrics), hashes=dict(hashes))
         if plan.prog is not None:
             _execute(r, plan, room, errors, hidden, salt, p, decoy)
-        runs.append(record.check(record.clean(verdict.judge(record.clean(r)))))
-    return dict(runs=runs)
+        r["metrics"]["order"] = len(runs)
+        runs[n] = record.check(record.clean(verdict.judge(record.clean(r))))
+        before, kept = kept, leaks.modules()
+        if not back:
+            leaks.unchanged(before, kept)
+    return dict(runs=[runs[n] for n in p["conditions"]])
 
 
 class Built:

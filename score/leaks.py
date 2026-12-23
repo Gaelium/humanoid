@@ -176,7 +176,7 @@ class Trace:
         elif t is np.random.Generator:
             put(repr(x.bit_generator.state))
         elif t is FunctionType:
-            put(x.__module__, x.__qualname__, marshal.dumps(x.__code__))
+            put(x.__module__, x.__qualname__, marshal.dumps(x.__code__, 2))     # 2: without references, which vary
             parts = [("closure", [c.cell_contents for c in x.__closure__ or ()]), ("defaults", x.__defaults__), ("kw", x.__kwdefaults__), ("dict", x.__dict__)]
         elif t is MethodType:
             parts = [("self", x.__self__), ("func", x.__func__)]
