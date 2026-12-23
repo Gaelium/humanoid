@@ -12,17 +12,15 @@ measurements are left out), a shared carriage, patched methods, or a processor o
 """
 import ctypes as ct
 from functools import lru_cache
-import hashlib
-from pathlib import Path
 
 import mujoco as mj
 import numpy as np
 
 from fable import exact, kin, plan, skills, skills_bimanual, skills_handoff, world
 
+from . import native
 from .reference import Reference
 
-ROOT = Path(__file__).resolve().parents[1]
 I, D, P = ct.c_int, ct.c_double, ct.c_void_p
 
 
@@ -71,20 +69,14 @@ def same_products(lib, n=400):
             and np.array_equal(out[:, 18:27], also[0].reshape(n, 9)) and np.array_equal(out[:, 27:30], also[1]))
 
 
-@lru_cache(None)
 def library():
     """-> (compiled queries, MuJoCo library, None) or (None, None, reason)."""
-    path = ROOT / ".local" / "native" / mj.__version__ / "planner.so"
-    if not path.exists():
-        return None, None, "rig/planner.c is not built, run native/build.sh"
-    try:
-        lib = ct.CDLL(str(path))
-        physics = ct.CDLL(str(next(Path(mj.__path__[0]).glob("libmujoco*"))))
-    except (OSError, StopIteration) as error:
-        return None, None, f"rig/planner.c does not load: {error}"
-    lib.source.restype = ct.c_char_p
-    if lib.source().decode() != hashlib.sha256((ROOT / "rig" / "planner.c").read_bytes()).hexdigest():
-        return None, None, "the build is older than rig/planner.c, run native/build.sh"
+    lib, physics, why = native.opened("planner")
+    return (None, None, why) if why else prepared(lib, physics)
+
+
+@lru_cache(None)
+def prepared(lib, physics):
     if [lib.layout(n) for n in range(4)] != [mj.mj_version(), *map(ct.sizeof, (CWorld, CRules, CAnswer))]:
         return None, None, "rig/planner.c was built for another MuJoCo or layout"
     lib.products.argtypes = [P] * 4

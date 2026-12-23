@@ -11,9 +11,7 @@ Build once per worktree with ``bash native/build.sh``; simq builds every exporte
 """
 import ctypes as ct
 from functools import lru_cache
-import hashlib
 import math
-from pathlib import Path
 
 import mujoco as mj
 import numpy as np
@@ -22,9 +20,9 @@ from fable import servo as joint_servo
 from robot import bridge, bus_time, center_stats, instruments, machine, monitor, package, pendulum, series, wrist_drive, wrist_load
 from robot.package import Clearance
 
+from . import native
 from .reference import Reference
 
-ROOT = Path(__file__).resolve().parents[1]
 I, L, D, P = ct.c_int, ct.c_longlong, ct.c_double, ct.c_void_p
 JAW = ("speed_mm_s speed_at_s slider_mm_s slider_at_s peak_Nm peak_W rms_Nm work_J curve limited_ms min_mm max_mm asymmetry_mm "
        "deflection_mm peak_N force_at_s over_ms probe_N mean_probe_N samples probe_samples opening_mm_s closing_mm_s "
@@ -100,22 +98,17 @@ class Drive(ct.Structure):
 SUPPORT, CLEARANCE, STATIC, NORMS, COLLISION = 1, 2, 4, 8, 16
 
 
-@lru_cache(None)
 def library():
     """-> (kernel library, MuJoCo library, None) or (None, None, reason)."""
-    path = ROOT / ".local" / "native" / mj.__version__ / "kernel.so"
-    if not path.exists():
-        return None, None, "kernel not built, run native/build.sh"
-    try:
-        lib = ct.CDLL(str(path))
-        physics = ct.CDLL(str(next(Path(mj.__path__[0]).glob("libmujoco*"))))   # the copy the bindings already loaded
-    except (OSError, StopIteration) as error:
-        return None, None, f"kernel does not load: {error}"
-    lib.source.restype = lib.compiler.restype = ct.c_char_p
-    if lib.source().decode() != hashlib.sha256((ROOT / "rig" / "kernel.c").read_bytes()).hexdigest():
-        return None, None, "kernel is older than rig/kernel.c, run native/build.sh"
+    lib, physics, why = native.opened("kernel")
+    return (None, None, why) if why else prepared(lib, physics)
+
+
+@lru_cache(None)
+def prepared(lib, physics):
+    lib.compiler.restype = ct.c_char_p
     if [lib.layout(n) for n in range(4)] != [mj.mj_version(), *map(ct.sizeof, (Kernel, Tick, Drive))]:
-        return None, None, "kernel was built for another MuJoCo or layout"
+        return None, None, "rig/kernel.c was built for another MuJoCo or layout"
     lib.block.argtypes = [P, L, I]
     lib.tick.argtypes = [P, D, D, D, I]
     lib.square.argtypes, lib.square.restype = [D], D
