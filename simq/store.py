@@ -7,12 +7,14 @@ import os
 from pathlib import Path
 import sqlite3
 import subprocess
+import sys
 import time
 
 ROOT = Path(__file__).resolve().parents[1]
 HOME = Path(os.environ.get("SIMQ_HOME") or ROOT.parent / "simq")
 # The queue itself may run from an exported copy, which has no .git: then name a worktree here.
 REPO = Path(os.environ.get("SIMQ_REPO") or ROOT)
+GPU = "-gpu"        # the GPU lane is machine NAME-gpu, and its jobs wait as 'queued-gpu', which no CPU worker ever claims
 # Order agreed in the brief: package 1 checks, 2 baseline, 3 scoring, then 5 and 6.
 PRIORITY = {"pkg1": 10, "pkg2": 20, "pkg3": 30, "pkg4": 35, "pkg5": 40, "pkg6": 50, "merge": 5}
 SCHEMA = """
@@ -29,6 +31,11 @@ def connect():
     db = sqlite3.connect(HOME / "queue.sqlite", timeout=60, isolation_level=None)
     db.row_factory = sqlite3.Row
     db.executescript(SCHEMA)
+    try:                # MiB of free VRAM a GPU batch needs at its start; 0 is a CPU batch. Queues made before 22 Dec lack it
+        db.execute("select gpu from batches limit 1")
+    except sqlite3.OperationalError:
+        with contextlib.suppress(sqlite3.OperationalError):     # another process may have added it just now
+            db.execute("alter table batches add column gpu int default 0")
     return db
 
 
@@ -74,13 +81,15 @@ def export(sha):
         names = [n for n in names if n and n not in ("evidence", "video", "paper")]
         tar = subprocess.Popen(["git", "archive", sha, "--", *names], cwd=REPO, stdout=subprocess.PIPE)
         subprocess.run(["tar", "-x", "-C", str(tmp)], stdin=tar.stdout, check=True)
+        tar.stdout.close()
         if tar.wait():
             raise RuntimeError("git archive failed")
-        (tmp / "evidence").symlink_to(HOME.parent / "integration" / "evidence")
+        frozen = HOME.parent / "integration" / "evidence"       # a private SIMQ_HOME may lie elsewhere
+        (tmp / "evidence").symlink_to(frozen if frozen.exists() else REPO / "evidence")
         (tmp / ".local").mkdir()
         # A commit may ship compiled per-step code. It is built from that commit's own source.
         if (tmp / "native" / "build.sh").exists():
-            subprocess.run(["bash", "native/build.sh"], cwd=tmp, check=True, env=environment(tmp))
+            subprocess.run(["bash", "native/build.sh"], cwd=tmp, check=True, env=dict(environment(tmp), PYTHON=sys.executable))
         tmp.rename(target)
     return target
 
@@ -102,35 +111,45 @@ def key_of(params):
     return hashlib.sha256(json.dumps(params, sort_keys=True).encode()).hexdigest()[:16]
 
 
-def submit(db, name, track, rev, entry, jobs, timeout=900., priority=None, note="", exclusive=False):
+def submit(db, name, track, rev, entry, jobs, timeout=900., priority=None, note="", exclusive=False, gpu=0):
     """Add jobs. The same name may be submitted again with the same commit: only new jobs are added."""
     sha = commit(rev)
     old = db.execute("select * from batches where name=?", (name,)).fetchone()
-    if old and (old["commit_sha"], old["entry"]) != (sha, entry):
-        raise SystemExit(f"Batch {name} exists with commit {old['commit_sha'][:9]} and entry {old['entry']}. Use a new name.")
+    if old and (old["commit_sha"], old["entry"], bool(old["gpu"])) != (sha, entry, bool(gpu)):
+        raise SystemExit(f"Batch {name} exists with commit {old['commit_sha'][:9]}, entry {old['entry']} and "
+                         f"{'the GPU' if old['gpu'] else 'the CPU'}. Use a new name.")
     db.execute("begin immediate")
     if not old:
-        db.execute("insert into batches(name,track,commit_sha,entry,priority,timeout,created,note,exclusive) values(?,?,?,?,?,?,?,?,?)",
-                   (name, track, sha, entry, PRIORITY.get(track, 60) if priority is None else priority, timeout, time.time(), note, exclusive))
+        db.execute("insert into batches(name,track,commit_sha,entry,priority,timeout,created,note,exclusive,gpu) values(?,?,?,?,?,?,?,?,?,?)",
+                   (name, track, sha, entry, PRIORITY.get(track, 60) if priority is None else priority, timeout, time.time(), note, exclusive, gpu))
     n = 0
     for p in jobs:
-        n += db.execute("insert or ignore into jobs(batch,key,params) values(?,?,?)",
-                        (name, key_of(p), json.dumps(p, sort_keys=True))).rowcount
+        n += db.execute("insert or ignore into jobs(batch,key,params,status) values(?,?,?,?)",
+                        (name, key_of(p), json.dumps(p, sort_keys=True), "queued-gpu" if gpu else "queued")).rowcount
     db.execute("commit")
     return n, sha
 
 
-def claim(db, who, slot):
+def next_gpu(db):
+    """MiB of free VRAM the next GPU job needs, or None when none is queued."""
+    row = db.execute("select b.gpu from jobs j join batches b on b.name=j.batch where j.status='queued-gpu' and b.held=0 "
+                     "order by b.priority, b.created, j.id limit 1").fetchone()
+    return row and row["gpu"]
+
+
+def claim(db, who, slot, gpu=False):
+    """Next job for a CPU worker, or for the GPU lane. ``who`` is the machine; the lane's own name gets GPU added."""
     db.execute("begin immediate")
     row = db.execute("select j.*, b.commit_sha, b.entry, b.timeout, b.exclusive from jobs j join batches b on b.name=j.batch "
-                     "where j.status='queued' and b.held=0 order by b.priority, b.created, j.id limit 1").fetchone()
+                     "where j.status=? and b.held=0 order by b.priority, b.created, j.id limit 1",
+                     ("queued-gpu" if gpu else "queued",)).fetchone()
     busy = db.execute("select count(*) n, coalesce(max(b.exclusive),0) alone from jobs j join batches b on b.name=j.batch "
-                      "where j.status='running' and j.machine=?", (who,)).fetchone()
+                      "where j.status='running' and j.machine in (?,?)", (who, who + GPU)).fetchone()
     if row and (busy["alone"] or (row["exclusive"] and busy["n"])):
         row = None              # an exclusive job (timing, wall-clock faults) runs with no other job beside it
     if row:
         db.execute("update jobs set status='running', attempts=attempts+1, machine=?, worker=?, started=?, ended=null where id=?",
-                   (who, slot, time.time(), row["id"]))
+                   (who + GPU if gpu else who, slot, time.time(), row["id"]))
     db.execute("commit")
     return row
 

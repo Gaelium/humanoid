@@ -21,7 +21,7 @@ from robot.ledger import digest
 from robot.monitor import Monitor
 from robot.wrist_load import on_path
 
-from . import api
+from . import api, kernel
 
 ROLES = ("lift", "shoulder", "elbow", "wrist_yaw", "wrist_pitch", "wrist_roll")
 
@@ -257,3 +257,6 @@ class G7Robot(api.Robot):
         self.wrist.finish(metrics, mon)
         mon.finish(row, metrics)
         return row
+
+
+STEPPERS = dict(python=PythonStepper, c=kernel.CStepper)   # the same bits; c falls back to python and says so in its name

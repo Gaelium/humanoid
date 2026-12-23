@@ -1,0 +1,95 @@
+"""The two controllers of the baseline. Both end in a planned program that ``control.make`` plays on the robot.
+
+known   the planner is told the room as somebody could have measured it: exact, before any injected error.
+camera  one depth frame from the stowed robot, then the same planner on the estimated room. This is fable.sight
+        mode S (one frame plus near side planes) with the direct mug estimator of cx/join.py, called without the
+        git checks of that module. It does not see the overhead cabinet, and it guesses mass and friction.
+
+What a planner gets is its arguments and nothing else: a brief without seed, cell or set name, and either a room
+description or a frame. The caller keeps the true room, the errors and the seeds.
+"""
+from dataclasses import dataclass, field
+
+BRIEF = ("task", "design", "load_audit", "camera_mount", "variant", "tied", "dt")
+MOUNT = "right"
+
+
+@dataclass
+class Plan:
+    prog: object = None
+    refusal: str = None
+    believed: dict = None                       # the room the planner used
+    info: dict = field(default_factory=dict)
+
+
+def brief(request, machine, seed=0):
+    """``machine``: bodies.settings. The planner's search seed is the same for every request."""
+    out = dict(task=request["task"], design="outboard155", mode="M", seed=seed)
+    if request["options"].get("load_audit"):
+        out["load_audit"] = True                # switches on a reading of the scorer; the planner ignores it
+    out.update({k: v for k, v in machine.items() if v is not None})
+    unknown = set(out) - {*BRIEF, "mode", "seed"}
+    if unknown:
+        raise ValueError(f"The planner has no setting {sorted(unknown)}")
+    return out
+
+
+def anonymous(room):
+    """The room without its two labels, which spell out the request seed and the cell."""
+    return dict(room, room_id="given", item_id="given")
+
+
+def _plan(case, room, options):
+    """As fable.sight.plan. ``fast`` answers the planner's queries with rig/planner.c, which finds the same program or
+    refusal. Off by default until a separate agent has checked it."""
+    from fable import skills
+    options = dict(options)
+    fast = options.pop("fast", False)
+    skill = skills.make(case, room, **options)
+    how = None
+    if fast and skill is not None:
+        from rig.planner import accelerate
+        how = accelerate(skill)
+    prog = skill.plan() if skill is not None else None
+    found = skill.summary() if skill is not None else {}
+    info = dict(checks=skill.p.calls if skill is not None else 0, candidates=found.get("tried", 0),
+                search={k: found.get(k) for k in ("deepest", "stages")}, **(dict(fast=how) if fast else {}))
+    if skill is None:
+        return Plan(refusal="unsupported_task", believed=room, info=info)
+    if prog is None or not prog.check["feasible"]:
+        return Plan(refusal="no_path", believed=room, info=info)
+    return Plan(prog, believed=room, info=info)
+
+
+def known(case, room, **options):
+    return _plan(case, room, options)
+
+
+def camera(case, calibration, image, mug="direct", **options):
+    from fable import sight
+    from robot.depth_pose import Unseen
+    if mug not in ("direct", "fitted"):
+        raise ValueError("mug is direct or fitted")
+    try:
+        if case["task"] == "mug" and mug == "direct":
+            from cxsense import optics, rim
+            frame, note = optics.Frame(calibration, image), {}
+            room = rim.direct(frame, rim.body(frame, note), note)
+        else:
+            room, _ = sight.estimate(case["task"], calibration, image, sides=True)
+    except Unseen as why:
+        return Plan(refusal="not_seen", info=dict(unseen=str(why)))
+    return _plan(case, room, options)
+
+
+def picture(case, room, seed):
+    """World side, not controller side: one frame of the true room. Only nominal calibration and pixels leave."""
+    from fable import hardware
+    from fable.world import settings, stub_plan
+    from robot import home_view
+    _, m, v, _, _ = hardware.build(settings(case, room), stub_plan())
+    calibration, _, image = home_view.camera_frame(dict(camera_mount=case["camera_mount"], seed=seed), m, v)
+    return calibration, image
+
+
+NAMES = ("known", "camera")
