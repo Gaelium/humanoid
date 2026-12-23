@@ -179,7 +179,7 @@ def cause_of(why, outcome, phase, worked):
         phase, "releasing") if why != "done" else "releasing"
 
 
-def run(test, config, condition, seed, sheet=None, arm=None, name="arm-first", index=0, stream=None, folder=None, wrap=None, true_sheet=None, options=None):
+def run(test, config, condition, seed, sheet=None, arm=None, name="arm-first", index=0, stream=None, folder=None, wrap=None, true_sheet=None, options=None, head=None):
     """One try on a mock arm -> run/1 record. sheet: where the arm believes the page is; true_sheet: where it is. folder: use the real bridge process and wall-clock time.
     wrap(controller, robot, bridge) -> controller with after(robot, bridge), for fault injection."""
     sheet = nominal_sheet() if sheet is None else np.asarray(sheet)
@@ -199,7 +199,7 @@ def run(test, config, condition, seed, sheet=None, arm=None, name="arm-first", i
     q0, b = c.segs[0].path[0], None
     a, bus = direct(config, true, q0) if folder is None else mock(config, true, q0, folder)
     b = None if folder is None else bus
-    log = stream and ArmStream(stream, header(a, "arm.player", test=test, sheet=sheet), a)
+    log = stream and ArmStream(stream, header(a, "arm.player", test=test, sheet=sheet, **(head or {})), a)
     try:
         outer = wrap(c, a, b) if wrap else c
         why = play.run(a, outer, log)

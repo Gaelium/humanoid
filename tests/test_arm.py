@@ -2,6 +2,7 @@
 Faults on the wall clock behind the real bridge code are arm/faults.py's job, through the queue."""
 import argparse
 import contextlib
+import datetime
 import io
 import json
 import os
@@ -196,9 +197,14 @@ class Loop(unittest.TestCase):
                 os.write(master, b" ")
         a, bus, q0 = arm()
         a.tell, a.hold = tell, run.hold
-        with tempfile.TemporaryDirectory() as tmp, open(slave, closefd=False) as tty, mock.patch("sys.stdin", tty):
-            why, c = run.real_try(a, TEST, trial.nominal_sheet(), AT, Path(tmp) / "run.jsonl", ask=lambda s: "")
-            rows = record.read_stream(Path(tmp) / "run.jsonl")
+        with tempfile.TemporaryDirectory() as tmp, open(slave, closefd=False) as tty, mock.patch("sys.stdin", tty), contextlib.redirect_stdout(io.StringIO()) as out:
+            why, c, told = run.real_try(a, TEST, trial.nominal_sheet(), AT, tmp, "p1-block-03", ask=lambda s: "phone empty" if "film" in s else "")
+            rows = record.read_stream(Path(tmp) / "p1-block-03.jsonl")
+            self.assertEqual(run.free_id(tmp, "p1-block-03"), "p1-block-03b")       # had it broken off, the next one has its own id
+        self.assertIn("\np1-block-03\n", out.getvalue())
+        self.assertEqual((told["trial"], told["film"]), ("p1-block-03", "skipped: phone empty"))
+        self.assertEqual({k: rows[0][k] for k in ("trial", "film", "started_at")}, {k: told[k] for k in ("trial", "film", "started_at")})
+        self.assertLess(datetime.datetime.fromisoformat(told["started_at"]), datetime.datetime.fromisoformat(told["ended_at"]))
         os.close(master), os.close(slave)
         self.assertEqual((why, c.outcome, a.why[0], a.why[2]), ("done", "finished", "owner_key", True))
         self.assertEqual(rows[-1]["kind"], "end")
@@ -225,9 +231,11 @@ class Loop(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp, open(slave, closefd=False) as tty, mock.patch("sys.stdin", tty), \
                 mock.patch.object(run, "owner_arm", owner_arm), mock.patch.object(calibrate.Excite, "step", press), mock.patch("sys.argv", ["", "excite", tmp]), \
                 contextlib.redirect_stdout(io.StringIO()) as said:
-            os.write(master, b"\n")                         # Enter: hands off
+            os.write(master, b"\n\n")                       # Enter twice: the film runs, hands off
             calibrate.main()
-            self.assertEqual([p.name for p in Path(tmp).iterdir()], ["excite.1.old"])
+            log = next(Path(tmp).glob("*-excite-00.jsonl"))
+            self.assertEqual(record.read_stream(log)[0]["film"], f"{log.stem}.mp4")
+            self.assertIsNone(fit.finished(Path(tmp)))      # half a log is not for the fit
         os.close(master), os.close(slave)
         self.assertEqual((len(n), a.why[0], a.why[2], bus.on), (100, "owner_key", True, False))
         self.assertIn("Run it again", said.getvalue())
@@ -367,7 +375,7 @@ class Owner(unittest.TestCase):
 
     def test_the_owner_page(self):
         page = checklist.checklist()
-        at = [page.index(x) for x in ("1. Fix the base", "2. Wake it up", "3. Calibrate", "4. First pick", "Block, 20 tries", "Spoon, 20 tries", "Plate rim, 20 tries", "Camera depth")]
+        at = [page.index(x) for x in ("1. Fix the base", "2. Wake it up", "3. Film every motion", "4. Calibrate", "5. First pick", "Block, 20 tries", "Spoon, 20 tries", "Plate rim, 20 tries", "Camera depth")]
         self.assertNotIn("48 mm", page)
         self.assertEqual(at, sorted(at))
         self.assertEqual(len(checklist.blanks()["depth"]), 15)
@@ -376,6 +384,12 @@ class Owner(unittest.TestCase):
 
 
 class Feel(unittest.TestCase):
+    def test_only_where_the_search_can_reach_the_table(self):
+        k, spec = trial.kinematics("stock"), robot.spec_for(CONFIG)
+        phases = lambda test: [s.phase for s in player.plan(trial.place(test, trial.nominal_sheet()), spec, k, feel=True)]
+        self.assertNotIn("+feel table", phases(TEST))               # the hand holds a block 14 mm up
+        self.assertIn("+feel table", phases(dict(object="spoon", pick="P5", goal="P8", turn=90)))
+
     def test_the_spoon_is_found_on_a_table_3_mm_too_high(self):
         test = dict(object="spoon", pick="P5", goal="P8", turn=90)
         r = trial.run(test, CONFIG, dict(low_mm=3.), 1, options=dict(feel=True))
@@ -440,8 +454,11 @@ class Numbers(unittest.TestCase):
             a = argparse.Namespace(prediction=str(path), object="block", out=tmp + "/tries", hidden_arm=3, fast=True)
             got = [run.next_try(a, CONFIG, p) for _ in range(3)]
             self.assertEqual([r and r["request"]["test"]["pick"] for r in got], ["P4", "P5", None])
+            self.assertEqual([(r["trial"], r["film"]) for r in got[:2]], [("p-block-00", "skipped: mock arm"), ("p-block-01", "skipped: mock arm")])
+            self.assertTrue(all(record.read_stream(Path(a.out) / f"{r['trial']}.jsonl")[0]["started_at"] == r["started_at"] < r["ended_at"] for r in got[:2]))
+            (Path(a.out) / "p-block-02.jsonl").write_text("")               # the program died during a try
             s = run.score(a.prediction, a.out, p)[0]
-            self.assertEqual((s["source"], s["tries"], s["of"]), (["mock"], 2, 2))
+            self.assertEqual((s["source"], s["tries"], s["of"], s["broke_off_without_result"]), (["mock"], 2, 2, ["p-block-02"]))
             path.write_text(json.dumps(dict(p, margin=.9)))
             with self.assertRaisesRegex(setup.Refused, "not committed"):
                 predict.check(path, CONFIG, "block")

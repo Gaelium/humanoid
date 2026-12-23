@@ -8,9 +8,14 @@
 Each try is logged as robot-run/1 and appended to OUT/tries.jsonl as run/1. The next try is always the first one
 without a line there: a bad try cannot be left out or repeated. Any key stops the arm while it moves. After a
 stop the program ends; nothing reconnects by itself.
+
+Every motion of the real arm has an id, PREDICTION-OBJECT-NN, which is also its log's file name and stands in both records with
+the time it started, so that ``python -m film match`` can tie the owner's film to it. A motion that broke off before it had a
+result keeps its log; the next one is NNb. ``score`` lists these.
 """
 import argparse
 from contextlib import contextmanager
+import datetime
 import getpass
 import json
 from pathlib import Path
@@ -71,32 +76,47 @@ def tries(out, prediction, kind):
     return path, [r for r in done if (r["request"]["set"], r["request"]["task"]) == key]
 
 
-def aside(path):
-    """A log that is already there keeps its content under another name."""
-    path = Path(path)
-    if path.exists():
-        path.rename(next(p for n in range(1, 1000) if not (p := path.with_name(f"{path.stem}.{n}.old")).exists()))
-    return path
+def now():
+    return datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="milliseconds")
 
 
-def watched(arm, c, q0, stream, ask=input, **head):
-    """Every motion of the real arm: the owner brings it to the start pose, then any key stops it. -> reason"""
+def free_id(folder, name):
+    """An id is used once: after 03 broke off comes 03b, then 03c."""
+    return next(name + s for s in ("", *"bcdefghijklmnopqrstuvwxyz") if not (Path(folder) / f"{name}{s}.jsonl").exists())
+
+
+def filmed(trial, ask):
+    """-> the film's name for the record, or why there is none"""
+    print(f"  This trial's id. Write it on the card and give the film this name:\n{trial}", flush=True)
+    why = ask("  Phone on its stand, card in view, film running, one take? Enter for yes, or type why there is no film ").strip()
+    return f"skipped: {why}" if why else f"{trial}.mp4"
+
+
+def watched(arm, c, q0, folder, trial, ask=input, **head):
+    """Every motion of the real arm: the owner brings it to the start pose and starts the film, then any key stops it. -> (reason, what the record says of the trial)"""
     if arm.state == "disconnected":
         arm.connect_only()
     guide(arm, q0, ask)
-    ask("  Hands off. Press Enter to start; after that ANY key stops the arm ")
-    log = trial.ArmStream(aside(stream), trial.header(arm, **head), arm)
+    film = filmed(trial, ask)
+    ask("  Hands off the arm and off the phone. Press Enter to start; after that ANY key stops the arm ")
+    told = dict(trial=trial, film=film, started_at=now())
+    log = trial_log(arm, Path(folder) / f"{trial}.jsonl", **head, **told)
     with StopKey(sys.stdin.fileno(), arm.key):
         why = play.run(arm, c, log)
         if arm.why[2] is not True and not arm.keep_cutting(20.):
             arm.tell(robot.CUT_POWER)
     log.end(arm.reading.t, outcome=c.outcome, stop=why)
-    return why
+    return why, dict(told, ended_at=now())
 
 
-def real_try(arm, test, sheet, at, stream, ask=input, options=None):
+def trial_log(arm, path, controller, **head):
+    return trial.ArmStream(path, trial.header(arm, controller, **head), arm)
+
+
+def real_try(arm, test, sheet, at, folder, name, ask=input, options=None):
     c = player.make(at, arm.spec, arm.kin, **(options or {}))
-    return watched(arm, c, c.segs[0].path[0], stream, ask, controller="arm.player", test=test, sheet=sheet), c
+    why, told = watched(arm, c, c.segs[0].path[0], folder, name, ask, controller="arm.player", test=test, sheet=sheet)
+    return why, c, told
 
 
 def next_try(a, config, p, ask=input):
@@ -107,19 +127,20 @@ def next_try(a, config, p, ask=input):
     if n >= len(todo):
         return None
     test, sheet = todo[n], trial.nominal_sheet() if p["sheet"] is None else np.array(p["sheet"])
-    name = f"{Path(a.prediction).stem}-{a.object}-{n:02d}"
     path.parent.mkdir(parents=True, exist_ok=True)
+    name = free_id(path.parent, f"{Path(a.prediction).stem}-{a.object}-{n:02d}")
     how = "upright in the rack, its underside towards the arm" if a.object == "plate" else f"long side {'up' if test['turn'] else 'across'} the page"
     print(f"Try {n + 1} of {len(todo)}: {a.object} on {test['pick']}, {how}; goal {test['goal']}", flush=True)
     if config.source == "mock":
-        condition = predict.draw(p["ranges"], a.hidden_arm)
+        condition, told = predict.draw(p["ranges"], a.hidden_arm), dict(trial=name, film="skipped: mock arm", started_at=now())
         r = trial.run(test, config, dict(condition, name="hidden"), 1000 * a.hidden_arm + n, sheet, a.hidden_arm, Path(a.prediction).stem, n,
-                      path.parent / f"{name}.jsonl", None if a.fast else path.parent / name, options=options)
+                      path.parent / f"{name}.jsonl", None if a.fast else path.parent / name, options=options, head=dict(trial=name, started_at=told["started_at"]))
+        r.update(told, ended_at=now())
     else:
         at = trial.place(test, sheet)
         ask("  Place the object, clear the table, one hand at the power switch. Enter ")
         with owner_arm(a.url, a.owner_at_the_switch) as arm:
-            why, c = real_try(arm, test, sheet, at, path.parent / f"{name}.jsonl", ask, options)
+            why, c, told = real_try(arm, test, sheet, at, path.parent, name, ask, options)
         said = [ask(f"  {q} y/n ").strip().lower() == "y" for q in QUESTIONS]
         worked = why == "done" and c.outcome == "finished" and all(said)
         phase = c.segs[min(c.k, len(c.segs) - 1)].phase
@@ -128,7 +149,7 @@ def next_try(a, config, p, ask=input):
                  condition=dict.fromkeys(record.CONDITION), cause=trial.cause_of(why, c.outcome, phase, worked), refusal=None,
                  events=[] if worked else [why if why != "done" else c.outcome], event_s={}, plan_s=0., sim_s=0., duration_s=arm.reading.t,
                  metrics=dict(owner_said=said, stop=why, detail=arm.why[1], torque_cut=arm.why[2], outcome=c.outcome, phase=phase),
-                 hashes=dict(code=trial.plays_hash()))
+                 hashes=dict(code=trial.plays_hash()), **told)
         r = record.check(record.clean(r))
     with open(path, "a") as f:
         f.write(json.dumps(r) + "\n")
@@ -139,10 +160,12 @@ def score(prediction, out, p):
     """Tries against the frozen numbers. Says "real" only for real tries."""
     rows = []
     for kind, o in p["objects"].items():
-        _, done = tries(out, prediction, kind)
-        if done:
+        path, done = tries(out, prediction, kind)
+        with_result = {r.get("trial") for r in done}
+        broken = sorted(x.stem for x in path.parent.glob(f"{Path(prediction).stem}-{kind}-*.jsonl") if x.stem not in with_result)
+        if done or broken:
             k, n = sum(r["delivered"] for r in done), len(done)
-            rows.append(dict(object=kind, source=sorted({r["source"] for r in done}), worked=k, tries=n, of=len(o["tests"]), expected_rate=o["expected_rate"],
+            rows.append(dict(object=kind, source=sorted({r["source"] for r in done}), worked=k, tries=n, of=len(o["tests"]), broke_off_without_result=broken, expected_rate=o["expected_rate"],
                              within_15_points=abs(k / n - o["expected_rate"]) <= p["margin"] if n == len(o["tests"]) else None,
                              inside_twenty_tries_90=o["twenty_tries_90"][0] <= k <= o["twenty_tries_90"][1] if n == len(o["tests"]) else None,
                              prediction=p["status"]))

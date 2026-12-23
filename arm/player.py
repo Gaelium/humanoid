@@ -175,9 +175,9 @@ def plan(test, spec, kin, feel=False):
                     raise Refusal("no_path", "the table leaves the fingers nothing to hold")
                 seat = tips(z)
             at = pick + seat
-            feel = feel and kind != "plate"
-            down = line(kin, q0, at + before - back * a, at + before + [0., 0., FEEL_M * feel], R)
-            search = line(kin, down[-1], at + before + [0., 0., FEEL_M], at + before - [0., 0., FEEL_M], R, .004) if feel else None
+            look = feel and kind != "plate" and hand.low(q, opened, width) <= FEEL_M       # a table the search cannot reach is only ever found by mistake
+            down = line(kin, q0, at + before - back * a, at + before + [0., 0., FEEL_M * look], R)
+            search = line(kin, down[-1], at + before + [0., 0., FEEL_M], at + before - [0., 0., FEEL_M], R, .004) if look else None
             # The rack holds the plate, so there the hand comes to it while closing; the others slide to the fixed finger,
             # and go straight up from where they then lie.
             held = hold if kind == "plate" else before
@@ -197,7 +197,7 @@ def plan(test, spec, kin, feel=False):
             continue
         force = min(FORCE[kind], jaw.max_force)
         first = [Seg("approach", enter, opened), Seg("reach", down, opened)]
-        if feel:
+        if look:
             first += [Seg("+feel table", search, opened, None, 2. * FEEL_M / FEEL_SPEED), Seg("back off", np.array([search[-1], shut[0]]), opened, None, .2)]
         segs = [*first, Seg("close", shut, opened, force, 1.2 if kind == "plate" else .4, width),
                 Seg("lift", up, opened, force), Seg("carry", mid, opened, force), Seg("lower", land, opened, force),

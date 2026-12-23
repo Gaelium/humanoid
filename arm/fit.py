@@ -2,7 +2,7 @@
 
     python -m arm.fit FOLDER [--profile IN.json]      -> FOLDER/fit.json, and FOLDER/profile.json with the zeros put right
 
-FOLDER holds touches.jsonl and excite.jsonl from arm/calibrate.py and a filled measurements.json, whichever exist.
+FOLDER holds touches.jsonl and ...excite....jsonl from arm/calibrate.py and a filled measurements.json, whichever exist.
 The error ranges come out under the keys the simulator injects (rig.record.CONDITION): pos_mm, low_mm, zero_mrad,
 play_mrad, mu_scale. A key that the data cannot give is null in ``ranges`` with the reason in ``unknown``;
 arm/predict.py then uses its assumption for that key and says so. A joints.json in the folder gives servo 7's zero.
@@ -210,8 +210,7 @@ def fit(folder):
         unknown["zero_mrad.shoulder_pan"] = "turning the arm equals turning the sheet; it does not matter for objects placed on the sheet"
     else:
         unknown.update({k: "no touches" for k in ("pos_mm", "low_mm", "zero_mrad", "play_mrad")})
-    if (folder / "excite.jsonl").exists():
-        rows = record.read_stream(folder / "excite.jsonl")
+    if rows := finished(folder):
         out["source"] = rows[0]["source"]
         seen["servo"], more = fit_excite(rows, "parallel48" if "parallel48" in rows[0]["robot"]["name"] else "stock")
         unknown.update(more)
@@ -223,6 +222,18 @@ def fit(folder):
     else:
         unknown["mu_scale"] = f"{sum(bool(r['press_g'] and r['pull_g']) for r in hand.get('slip', []))} slip readings; needs 6 on two objects"
     return record.clean(dict(out, ranges=ranges, unknown=unknown, measured=seen))
+
+
+def finished(folder):
+    """The last excitation log that ran to its end, or None."""
+    for path in sorted(folder.glob("*excite*.jsonl"), reverse=True):
+        try:
+            rows = record.read_stream(path)
+        except ValueError:                          # cut off
+            continue
+        if rows[-1]["kind"] == "end" and (rows[-1]["stop"], rows[-1]["outcome"]) == ("done", "finished"):
+            return rows
+    return None
 
 
 def jaw_zero(folder, out):

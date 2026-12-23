@@ -42,6 +42,11 @@ STEPS = (
         "Terminal 1, stays open: python -m arm.run bridge --owner-at-the-switch",
         "Terminal 2: python -m arm.calibrate joints private/cal1 --owner-at-the-switch. You turn each joint by hand and set the fingertips 50 mm apart; "
         "21 mm behind the tips the ruler should show 45.3 mm. Then add \"joints\": \"cal1/joints.json\" to private/arm.json")),
+    ("Film every motion from here on, stopped and failed ones too", "Before the first one:", (
+        "Phone on a stand, landscape, 1080p, 30 pictures a second, its clock right to the second. Whole arm, object, goal and table edge in view, a ruler on the table; no people, screens or private things",
+        "Each time: write the trial's id, which the program prints, on a card. Start the film, show the card, step back, hand at the stop key, then start the arm. Never hold the phone while the arm "
+        "can move. Stop the film after the arm has stopped and the result is entered. Wait twice the film's length before the next trial",
+        "In the evening: copy the original files, not through a messenger, to work/films/real, each named by its id. python -m film match. A missing film does not void a trial; never hurry or repeat one for it")),
     ("Calibrate", "The first two lines with torque off. Tape the grid sheet down, its lower edge towards the arm, the middle cross 300 mm in front of the turning axis.", (
         "python -m arm.calibrate touch private/cal1 --owner-at-the-switch     (18 touches by hand)",
         "python -m arm.fit private/cal1 --profile private/profile.json. Enter \"cal1/profile.json\" as the profile in private/arm.json",
@@ -57,10 +62,10 @@ STEPS = (
 )
 STOP = ("Any key stops the arm at once. If the screen says TORQUE MAY STILL BE ON, switch the arm's power off: "
         "no program can do it for you then. Without torque the arm drops, so keep hands and glass from under it.")
-CSS = """@page{size:letter;margin:13mm}
-body{font:9.4pt/1.29 Helvetica,Arial,sans-serif;color:#172d3f;margin:0;max-width:190mm}
-h1{font-size:16pt;margin:0 0 1mm}h2{font-size:11.5pt;margin:2.7mm 0 .5mm}p{margin:.4mm 0 1mm}ul{list-style:none;margin:0;padding:0}
-li{padding:.55mm 0 .55mm 6.5mm;position:relative}li:before{content:"";position:absolute;left:0;top:1.3mm;width:3.2mm;height:3.2mm;border:.3mm solid #172d3f}
+CSS = """@page{size:letter;margin:10mm}
+body{font:8.8pt/1.26 Helvetica,Arial,sans-serif;color:#172d3f;margin:0;max-width:195mm}
+h1{font-size:16pt;margin:0 0 1mm}h2{font-size:10.8pt;margin:2.1mm 0 .3mm}p{margin:.4mm 0 1mm}ul{list-style:none;margin:0;padding:0}
+li{padding:.45mm 0 .45mm 6.5mm;position:relative}li:before{content:"";position:absolute;left:0;top:1.3mm;width:3.2mm;height:3.2mm;border:.3mm solid #172d3f}
 .stop{border:.6mm solid #a03020;padding:1.6mm 2.5mm;margin:2.5mm 0}table{border-collapse:collapse;width:100%;margin:2mm 0}
 td,th{border:.2mm solid #a8b9bf;padding:1.35mm 1.8mm;text-align:left}th{background:#e8f3ef}section{break-after:page}small{color:#52656f}"""
 
