@@ -173,6 +173,8 @@ package 4 up to the bridge, note it in `STATUS.md` and carry on.
   `robot-run/1` for the time stream of a trial.
 - `python -m simq --help`: submit, status, wait, results, cancel, retry, smoke. Jobs run from a
   commit, so commit on your track branch first and submit from there. The lead runs the queue.
+- **The queue runs four workers since 23 December 02:10 UTC** (CPUs 16, 20, 24, 28; about 20 familiar-room runs
+  a minute). Smoke runs use CPU 22. Don't pin anything heavy to CPUs 16 to 31. A full GPU load halves that rate.
 - **Faster runs, same results.** `G7Robot(..., stepper=rig.g7.STEPPERS["c"])` runs the compiled stepper. A
   separate agent found it bit-identical on 48 of 48 pairs in familiar and unfamiliar rooms, so use it for
   every batch. Check that each row's `stepper` is exactly `c`: anything else ran on slow Python. Merge

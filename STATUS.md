@@ -20,20 +20,22 @@ test (Fable planner, known scene, familiar rooms, 30 requests): none 30/30, tune
   controller factory (`control.make`).
 - The simulated robot behind the new interface gives bit-identical metrics to
   `fable.execute.run` on one mug and one two-arm plate request.
-- Laptop ramp, run once: 1 worker passed (49 runs in 10 minutes, peak 75 °C). 2 workers
-  raised a throttle count after 364 s at a peak of 89 °C. The queue runs 1 worker.
+- First ramp, performance cores: 1 worker passed (4.9 runs a minute), 2 workers throttled after 364 s.
 - **Package 1 merged, two rounds** (22 December). *Same results, faster:* a separate agent found the
   compiled inner loop bit-identical to Python in 48 of 48 pairs (23 familiar, 25 unfamiliar rooms, four
   error conditions). It measured 5.9 runs a minute against 4.0 over 22 mixed pairs on one worker (1.48
-  times, 95% interval 1.37 to 1.64), and 7.4 against 4.8 in familiar rooms alone. So 300 runs take 40 to
-  50 minutes on one worker, not the brief's 20. After each merge 30 of 30 familiar requests kept the CSV's verdicts.
+  times, 95% interval 1.37 to 1.64), and 7.4 against 4.8 in familiar rooms alone. After each merge 30 of 30 familiar requests kept the CSV's verdicts.
 - Not checked by a second agent yet: faster planning (its writer: 76 of 76 same programs or refusals,
   556 s down to 82 s), the GPU lane, and other simulators against CPU MuJoCo 3.3.7. By its writer's
   count, MuJoCo 4.1.0 on the CPU gives 438 of 443 equal strict verdicts, all five differences being extra
   passes, so scores stay on 3.3.7. The GPU path is about 15 times slower than one CPU core for single
   runs and has not met the 98% bar (19 of 20 end states). It helps with reach screens, large
   sweeps of one room and rendered pictures.
-- Second ramp (compiled runs on CPUs 16 to 31, queue paused, agents waiting) started 23 December 01:40 UTC.
+- **Second ramp** (compiled, CPUs 16 to 31, queue paused): 4 workers passed 10 minutes at 19.6 runs a minute,
+  peak 85 °C, no throttling; 8 workers stopped after 1 s at 92 °C. The queue now runs 4 workers, so 300
+  familiar-room runs take about 15 minutes and the brief's 20-minute target is met there.
+- **CPU and GPU together** passed 10 minutes (peaks 88 °C package, 67 °C GPU), but a full GPU load halves
+  the CPU side to 9.7 runs a minute. GPU jobs run only when they are worth that.
 - Packages 2 to 6 are being built in parallel in `work/pkg2` to `work/pkg6`.
 - Owner answers of 22 December recorded in `CLAUDE.md`: the laptop is the main machine and all
   Mac work is dropped; a second ramp on CPUs 16 to 31 is allowed; the GPU may serve packages 1
@@ -44,7 +46,7 @@ test (Fable planner, known scene, familiar rooms, 30 requests): none 30/30, tune
 
 ## Until about 1 January 2027 (owner away from the robot)
 
-1. Finish and merge packages 1 to 6, then the second ramp and the combined CPU and GPU test.
+1. Finish and merge packages 2 to 6.
 2. Package 2's baseline, reproduced by a separate agent. Then gains can be claimed.
 3. Package 3's steps scored one at a time against it, each checked by a separate agent.
 4. The stock arm and stock jaw in simulation over a wide range of arm errors, to learn which ones
