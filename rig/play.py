@@ -64,6 +64,8 @@ class _Silent:
     def normal(self, *_, **__):
         return 0.
 
+    standard_normal = normal
+
 
 def _reset(hook):
     original = hook.reset

@@ -6,6 +6,7 @@
 
 error_injection.py and error_test_runs.csv are the owner's files, copied unchanged on 22 December 2026.
 """
+from collections import Counter
 import copy
 import csv
 import json
@@ -55,7 +56,7 @@ def compare(name):
     from simq import store
     old = {(r["task"], r["cell"], r["condition"], r["block"], r["index"]): r for r in rows()}
     same = n = 0
-    worst = 0.
+    worst, steppers = 0., Counter()
     for line in store.results(name):
         r = line["record"]
         if line["status"] != "done":
@@ -63,6 +64,7 @@ def compare(name):
             continue
         o = old[(r["task"], r["cell"], r["condition"], r["block"], str(r["index"]))]
         n += 1
+        steppers[r.get("stepper", "not recorded")] += 1
         ok = r["passed"] == int(o["strict_pass"])
         same += ok
         events = " ".join(r["events"])
@@ -71,7 +73,8 @@ def compare(name):
         if not ok or set(events.split()) != set(o["events"].replace(";", " ").replace("|", " ").split()):
             print("DIFFERS" if not ok else "events", r["task"], r["cell"], r["condition"], r["index"], "now", r["passed"], events,
                   "| csv", o["strict_pass"], o["events"])
-    print(f"same verdict {same} of {n} ({len(old)} rows in the CSV); largest end-position difference {worst:.4g} mm")
+    print(f"same verdict {same} of {n} ({len(old)} rows in the CSV); largest end-position difference {worst:.4g} mm; "
+          f"stepper {dict(steppers)}")
 
 
 if __name__ == "__main__":
