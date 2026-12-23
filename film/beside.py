@@ -2,8 +2,9 @@
 
 The right half is package 4's own replay (arm/replay.py): the ticks that were sent to the arm are sent again to its simulated servos,
 in a simulated arm without errors. It shows what the simulator says these commands do. It is not a measurement of the arm.
-The film's start has to be given: the second of the film at which the arm's program starts. The left half says REAL only when
-the log says that it comes from the real arm; any other film is called a test film.
+The film's start has to be given: the second of the film at which the arm's program starts. The left half says REAL ARM only when the
+log comes from the real arm and python -m film match has tied this very film to this very trial for certain: by its name and the time of
+recording, or because the owner confirmed it. A real log with any other film gives no clip. With the log of a mock arm the film is called a test film.
 """
 import hashlib
 import json
@@ -15,7 +16,7 @@ import types
 from rig import record
 from simq import store
 
-from . import MUJOCO, SIM, clip
+from . import MUJOCO, SIM, clip, named, safe
 from .clip import AMBER, FPS, GREY, H, INK, RED, W, WHITE, put
 
 HALF = (948, 700)
@@ -30,7 +31,7 @@ def job(p):
     from . import shoot
     out = folder(p["log"])
     if not (out / "take.json").exists():
-        tmp = out.with_name(f"{out.name}.part{os.getpid()}")
+        tmp = safe(out.with_name(f"{out.name}.part{os.getpid()}"))
         tmp.mkdir(parents=True)
         try:
             said = shoot.replay("arm", dict(root=p["root"], log=p["log"]), tmp)
@@ -62,6 +63,8 @@ class Arm:
         for g in range(m.ngeom):
             name = m.geom(g).name
             m.geom_rgba[g] = (.95, .55, .15, 1.) if m.geom_bodyid[g] == body else (.80, .72, .58, 1.) if name == "table" else (.45, .5, .55, 1.) if name.startswith("rack") else (.25, .45, .62, 1.)
+        from .draw import bare
+        self.bare = bare()
         self.goal = None if self.said.get("goal") is None else np.array([*self.said["goal"], 0.])
         points = [np.array([x, y, 0.]) for x in (-.09, .09) for y in (-.09, .09)] + [self.goal] * (self.goal is not None)
         for t in np.linspace(self.t[0], self.t[-1], 10):
@@ -83,7 +86,7 @@ class Arm:
     def picture(self, t):
         self.at(t)
         from .draw import ring
-        self.r.update_scene(self.v, camera=self.cam)
+        self.r.update_scene(self.v, camera=self.cam, scene_option=self.bare)
         if self.goal is not None:
             ring(self.r.scene, self.goal)
         out = self.r.render().copy()
@@ -92,18 +95,20 @@ class Arm:
 
 
 def facts(log):
-    """What the log says of itself: source, trial, phases, first and last time, how it ended."""
+    """What the log says of itself: source, trial, phases, first and last time, how it ended. tied: what match knows about the film, see main"""
     rows = record.read_stream(log)
     cmd = [r["t"] for r in rows if r["kind"] == "cmd"]
     if not cmd:
         raise SystemExit(f"{log} holds no command")
     end = rows[-1] if rows[-1]["kind"] == "end" else {}
-    return types.SimpleNamespace(real=rows[0]["source"] == "real", trial=rows[0].get("trial") or Path(log).stem, test=rows[0].get("test") or {}, first=min(cmd), last=max(r["t"] for r in rows if "t" in r),
+    return types.SimpleNamespace(real=rows[0]["source"] == "real", tied=None, trial=rows[0].get("trial") or Path(log).stem, test=rows[0].get("test") or {}, first=min(cmd), last=max(r["t"] for r in rows if "t" in r),
                                  marks=[(r["t"], r["name"]) for r in rows if r["kind"] == "mark"], outcome=end.get("outcome"), stop=end.get("stop"))
 
 
 def frame(z, left, right, t):
     """One picture. left: the film, or None when it has ended."""
+    if z.real and not z.tied:
+        raise ValueError("Nothing ties this film to this real trial")
     from PIL import Image
     from .draw import pill
     picture, draw = clip.canvas()
@@ -134,6 +139,11 @@ def main(a):
     from . import ROOT, pick
     from .board import drawing
     z, length = facts(a.log), clip.probe(a.film)["seconds"]
+    name = named(a.name or f"beside-{z.trial}")
+    if z.real:
+        from . import match
+        z.tied, trial = match.certain(a.film, a.log)
+        z.trial = trial["trial"]
     if length is None or not 0. <= a.start < length:
         raise SystemExit(f"{a.film} is {length} s long: --start does not lie in it")
     if not (folder(a.log) / "take.json").exists():
@@ -141,20 +151,21 @@ def main(a):
                                json.dumps(dict(log=str(a.log.resolve()), root=str(a.root.resolve())))], capture_output=True, text=True, cwd=ROOT)
         if done.returncode:
             raise SystemExit(done.stderr[-2000:])
-    name = a.name or f"beside-{z.trial}"
     from .shoot import sha
     with drawing(pick.shots()["quiet"]) as watch, clip.Writer(SIM / f"{name}.mp4", watch=watch) as film:
         arm = Arm(folder(a.log), HALF)
         real = clip.frames(a.film, a.start, None, HALF)
         try:
             for n in range(int((z.last - z.first) * FPS) + 1):
-                t = z.first + n / FPS
-                last = frame(z, next(real, None), arm.picture(t), t)
-                film.put(last)
+                t, left = z.first + n / FPS, next(real, None)
+                if left is None and not n:
+                    raise SystemExit(f"{a.film} gives no picture at second {a.start:g}")
+                film.put(frame(z, left, arm.picture(t), t))
             film.put(frame(z, next(real, None), arm.picture(z.last), z.last), 3 * FPS)
         finally:
             real.close()
             arm.r.close()
-    note = film.note(clip=name, kind="beside", real=z.real, simulated=not z.real, right_half_simulated=True, picked="by hand", trial=z.trial, event_at=[], film=dict(file=str(a.film), sha256=sha(a.film), start_s=a.start),
+    note = film.note(clip=name, kind="beside", real=z.real, simulated=not z.real, right_half_simulated=True, picked="by hand", trial=z.trial, event_at=[],
+                     film=dict(file=str(a.film), sha256=sha(a.film), start_s=a.start, tied_by=z.tied and z.tied["tied_by"]),
                      log=dict(file=str(a.log), sha256=sha(a.log)), replay=arm.said["replay"])
     print(json.dumps({k: note[k] for k in ("file", "seconds", "bytes", "real")}))

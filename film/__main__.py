@@ -8,7 +8,9 @@
   python -m film reel [--drop-missing]                 join clips with title cards, as film/shots.json says
   python -m film look FILE                             stills of a clip: start, middle, event, end
   python -m film match [--tries DIR ...]               tie the films in work/films/real to the logs of real trials
+  python -m film confirm FILM TRIAL                    for the owner: this film shows this trial (or none). Goes into the index, renames nothing
   python -m film beside FILM --log LOG --root DIR      a real film next to the simulated replay of the same trial
+  python -m film words BATCH [--contacts NAME]         hold every sentence the clips would say about a finished batch against its records
   python -m film size                                  bytes of everything in work/films/sim
 
 A clip is made only of takes whose final state is that of the record. Drawing uses the GPU for one clip at a time (film/board.py).
@@ -40,6 +42,13 @@ def main():
     m.add_argument("--films", type=Path)
     m.add_argument("--tries", type=Path, action="append", default=[])
     m.add_argument("--out", type=Path)
+    c = sub.add_parser("confirm")
+    c.add_argument("film")
+    c.add_argument("trial", help="its id as match prints it, or none")
+    s = sub.add_parser("words")
+    s.add_argument("batch")
+    s.add_argument("--contacts", help="queue batch that holds what the runs touched")
+    s.add_argument("--order", action="store_true", help="put that batch into the queue first")
     b = sub.add_parser("beside")
     b.add_argument("film", type=Path)
     b.add_argument("--log", type=Path, required=True)
@@ -67,6 +76,12 @@ def main():
     if a.do == "match":
         from . import match
         return match.main(a.films, a.tries, a.out)
+    if a.do == "confirm":
+        from . import match
+        return match.main(confirm=(a.film, a.trial))
+    if a.do == "words":
+        from . import proof
+        return proof.submit(a.batch, a.contacts) if a.order else proof.main(a.batch, a.contacts)
     if a.do == "beside":
         from . import beside
         return beside.main(a)

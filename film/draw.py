@@ -1,7 +1,7 @@
 """Draws clips from takes: one run, two runs side by side, or many at once. Reads only the saved positions; nothing is simulated here.
 
-Every frame says SIMULATED, the task, the room, the controller, the errors and the speed. The first thing that went wrong is marked
-where and when it happened, and the picture stops there for a moment. The end card gives verdict, cause and count.
+Every frame says SIMULATED, the task, the room, the controller, the errors and the speed. What went wrong is marked where and when it
+happened, if the picture shows that place, and the picture stops at the first such moment. The end card gives verdict, cause and count.
 """
 import io
 import json
@@ -16,7 +16,7 @@ import numpy as np
 
 from rig import record as records
 
-from . import MUJOCO, SIM, clip, pick, shoot, view, words
+from . import MUJOCO, SIM, clip, named, pick, proof, safe, shoot, view, words
 from .board import drawing
 from .clip import AMBER, FPS, GREEN, GREY, H, INK, NAVY, RED, TEAL, W, WHITE, face, put
 
@@ -34,8 +34,8 @@ class Take(dict):
             raise SystemExit(f"No take in {folder}. Make it first: python -m film shoot")
         super().__init__(json.loads((folder / "take.json").read_text()))
         r = records.check(self["record"])
-        if r["source"] != "sim" or r["executed"] and self["same_final_state"] is not True or self["mujoco"] != MUJOCO or mj.__version__ != MUJOCO:
-            raise SystemExit(f"{folder} is not a replay with the final state of its record")
+        if r["source"] != "sim" or "values" not in self.get("compared", ()) or r["executed"] and self["same_final_state"] is not True or self["mujoco"] != MUJOCO or mj.__version__ != MUJOCO:
+            raise SystemExit(f"{folder} is not a replay that was compared with its whole record and has its final state. Make it again: python -m film shoot")
         for name, digest in self["files"].items():
             if shoot.sha(folder / name) != digest:
                 raise SystemExit(f"{folder / name} was changed")
@@ -52,8 +52,15 @@ class Take(dict):
         self.end = float(self.t[-1])
         self.shown = -1
         for z in self.moments:
-            if z["at"] == "article":
-                z["at"] = np.mean([self.at(z["t"]).geom_xpos[self.m.geom(n).id] for n in self["about"]["article"]], axis=0).tolist()
+            z["at"] = [self.place(z["t"], x) for x in z["at"]]
+        self.marked = [z for z in self.moments if z["bad"] and z["at"]]
+
+    def place(self, t, what):
+        """-> (point, whose) of a place, of the article, or of a hand: there it is the point between the fingertips"""
+        v = self.at(t)
+        if what == "article":
+            return np.mean([v.geom_xpos[self.m.geom(n).id] for n in self["about"]["article"]], axis=0).tolist(), what
+        return (v.site(what + "tcp").xpos.tolist(), what) if isinstance(what, str) else (list(what), "")
 
     @property
     def grip(self):
@@ -86,32 +93,67 @@ def ring(scene, center):
         scene.ngeom += 1
 
 
-class Eye:
-    """One camera on one take, with a ring on the table where the object has to go."""
+def bare():
+    """Draw things only: MuJoCo also draws its measuring points (sites), for example a small grey ball between the fingers."""
+    out = mj.MjvOption()
+    out.sitegroup[:] = 0
+    return out
 
-    def __init__(self, take, cam, width, height):
-        self.take, self.cam, self.size = take, cam, (width, height)
-        self.r = mj.Renderer(take.m, height=height, width=width)
+
+class Eye:
+    """One camera on one take, with a ring on the table where the object has to go. cuts: (from, to, another camera), see cuts()"""
+
+    def __init__(self, take, cam, width, height, cuts=()):
+        self.take, self.cam, self.size, self.cuts = take, cam, (width, height), cuts
+        self.r, self.bare, self.seen = mj.Renderer(take.m, height=height, width=width), bare(), {}
         about = take["about"]
         self.ring = None if about["furniture"] else np.array(about["goal"])
 
-    def picture(self, t):
-        self.r.update_scene(self.take.at(t), camera=self.cam)
+    def camera(self, t):
+        return next((cam for a, b, cam in self.cuts if a <= t < b), self.cam)
+
+    def picture(self, t, long=2.5):
+        """The picture at a time of the run, with a red ring around each place where something went wrong in the last ``long`` seconds. No ring
+        where the place cannot be seen: it would lie around something else."""
+        cam = self.camera(t)
+        now = min(t, self.take.end)
+        self.r.update_scene(self.take.at(now), camera=cam, scene_option=self.bare)
         if self.ring is not None:
             ring(self.r.scene, self.ring)
-        return Image.fromarray(self.r.render())
+        out = Image.fromarray(self.r.render())
+        for n, z in enumerate(self.take.marked):
+            if 0 <= t - z["t"] < long:
+                if (n, id(cam)) not in self.seen:
+                    self.seen[n, id(cam)] = [x for x in z["at"] if view.shows(self.take, z["t"], [x], cam, self.size)]
+                for point, _ in self.seen[n, id(cam)]:
+                    self.mark(out, view.project(point, cam, *self.size), f"{z['missed']}, not seen by the camera" if z["missed"] and self.size[0] > W // 3 else "")
+        return out
 
-    def mark(self, picture, at, label=""):
-        """A red ring around a place."""
-        spot = view.project(at, self.cam, *self.size)
-        if spot and 0 <= spot[0] < self.size[0] and 0 <= spot[1] < self.size[1]:
-            draw, (x, y), r = ImageDraw.Draw(picture), spot, round(.055 * self.size[1])
-            for k, color in ((5, INK), (0, RED)):
-                draw.ellipse((x - r - k, y - r - k, x + r + k, y + r + k), outline=color, width=6 + k // 2)
-        return picture
+    def mark(self, picture, spot, label=""):
+        draw, (x, y), r = ImageDraw.Draw(picture), spot, round(.055 * self.size[1])
+        for k, color in ((5, INK), (0, RED)):
+            draw.ellipse((x - r - k, y - r - k, x + r + k, y + r + k), outline=color, width=6 + k // 2)
+        if label:
+            wide = draw.textlength(label, font=face(28, True)) + 28
+            pill(draw, x + r + 14 if x + r + 14 + wide < self.size[0] else x - r - 14 - wide, max(0, y - 19), label, 28, RED)
 
     def close(self):
         self.r.close()
+
+
+def cuts(take, cam, size):
+    """The other camera, for the first thing that went wrong and for every contact with a part the camera missed, where ``cam`` does not
+    show the place. -> [(from, to, camera)] in seconds of the run"""
+    out = []
+    for z in take.marked:
+        if (z is take.first or z["missed"]) and not view.shows(take, z["t"], z["at"], cam, size) and (got := view.other(take, z["t"], z["at"], size)):
+            out.append((z["t"] - view.BEFORE, z["t"] + view.AFTER, got[0]))
+    return out
+
+
+def told_cuts(takes_cuts):
+    """For the note of a clip: when another camera was on, and where it stood."""
+    return [dict(from_s=round(a, 2), to_s=round(b, 2), azimuth=c.azimuth, elevation=c.elevation, distance=round(c.distance, 3)) for a, b, c in takes_cuts]
 
 
 def speed_text(speed):
@@ -150,16 +192,6 @@ def sign(draw, x, y, r, good):
     else:
         for s in (-1, 1):
             draw.line([(x - .38 * r, y - .38 * r * s), (x + .38 * r, y + .38 * r * s)], fill=INK, width=w)
-
-
-def source(take, label):
-    ref = take["ref"]
-    return f"{label + ', ' if label else ''}batch {ref['batch']}, request {ref['index']} of {take['record']['request']['set']}, commit {take['commit'][:9]}"
-
-
-def told(ref, r):
-    done, of = ref["count"]
-    return f"{done} of {of} requests delivered by this controller with these errors" + (f" ({ref['label']})" if ref.get("label") else "") if of else "There is no count yet: the batch is not finished"
 
 
 class Clock:
@@ -202,8 +234,10 @@ def card(picture, rows, good):
     draw.rectangle((0, 951, W, H), fill=INK)
     sign(draw, 210, 330, 92, good)
     y = 262
-    for n, (text, size, color, bold) in enumerate(rows):
-        y = put(draw, 350, y, text, size, color, bold, width=W - 350 - 120, most=4) + (26 if n < len(rows) - 1 else 0)
+    for text, size, color, bold in rows:
+        y = put(draw, 350, y, text, size, color, bold, width=W - 350 - 120, most=4) + 24
+    if y > H:
+        raise ValueError(f"The end card is {y} px high")
     return dark
 
 
@@ -211,9 +245,9 @@ def card(picture, rows, good):
 CLOSE, WIDE = (1290, 822), (590, 442)
 
 
-def side(draw, take, t, shown, label):
+def side(draw, r, shown):
     """The column beside the picture."""
-    x, y, wide, r = 1314, 128 + WIDE[1] + 22, WIDE[0] - 8, take["record"]
+    x, y, wide = 1314, 128 + WIDE[1] + 22, WIDE[0] - 8
     y = put(draw, x, y, "Controller", 26, TEAL, True)
     y = put(draw, x, y, words.controller(r), 30, width=wide, most=3) + 10
     y = put(draw, x, y, "What is off, unknown to the robot", 26, TEAL, True)
@@ -224,10 +258,20 @@ def side(draw, take, t, shown, label):
             y = put(draw, x, y, f"{z['t']:.1f} s: {z['short']}", 26, width=wide)
 
 
+def last_card(take, ref):
+    """Rows of the end card: verdict, what went wrong, the cause in the record, the count, where the run comes from."""
+    r, label = take["record"], ref.get("label", "")
+    word, color = verdict_words(r)
+    how = f"A replay in MuJoCo {MUJOCO} that ends in the same state as the scored run." if r["executed"] else "The planner refused, so this is a still picture of the start."
+    rows = [(word, 96, color, True), (words.reason(r, take.moments), 44, WHITE, False)] + [(words.cause(r) + ".", 40, AMBER, True)] * (r["cause"] != "none")
+    return rows + [(words.told(ref) + ".", 40, WHITE, True), (words.source(take, "" if ref["count"][1] else label) + f". {how} Not a real robot.", 28, GREY, False)]
+
+
 def single(take, ref, out, speed=1., watch=None, stills=None):
     label = ref.get("label", "")
     cams = [view.choose([take], CLOSE[0] / CLOSE[1]), view.choose([take], WIDE[0] / WIDE[1], wide=True, least=2.)]
-    eyes = [Eye(take, cam, *size) for (cam, _, _), size in zip(cams, (CLOSE, WIDE))]
+    away = cuts(take, cams[0][0], CLOSE)
+    eyes = [Eye(take, cam, *size, more) for (cam, _, _), size, more in zip(cams, (CLOSE, WIDE), (away, ()))]
     r, first = take["record"], take.first
     end = take.end if r["executed"] else 3.
     title, second = words.TASKS[r["request"]["task"]], f"{words.room(r).capitalize()}, {r['controller']} controller, {words.errors(r['condition'], True)}" + f", {label}" * bool(label)
@@ -236,38 +280,30 @@ def single(take, ref, out, speed=1., watch=None, stills=None):
         picture, draw = clip.canvas()
         shown = [z for z in take.moments if z["t"] <= t + 1e-6]
         for eye, at in zip(eyes, ((0, 128), (1314, 128))):
-            image = eye.picture(t)
-            if first and first["at"] and 0 <= t - first["t"] < 2.5:
-                eye.mark(image, first["at"])
-            picture.paste(image, at)
+            picture.paste(eye.picture(t), at)
         if r["executed"]:
             header(draw, title, second, "picture stopped" if still else speed_text(speed), f"{t:.1f} s of {end:.1f} s")
             bar(draw, t, end, first, 976, phases=take["about"]["phases"])
         else:
             header(draw, title, second, "still picture")
-        side(draw, take, t, [z for z in shown if z["bad"]], label)
+        side(draw, r, [z for z in shown if z["bad"]])
+        if eyes[0].camera(t) is not eyes[0].cam:
+            pill(draw, 20, 206, "Another camera, to show this place", 28, INK, AMBER)
         pill(draw, 20, 146, f"Step: {words.phase(take.phase(t))}" if r["executed"] else "The robot does not move", 34, INK, WHITE)
         z = first if first and t >= first["t"] - 1e-6 else shown[-1] if shown else None
         if z:
             put(draw, 24, 1010, f"{z['t']:.1f} s: {z['text']}", 40, RED if z["bad"] else TEAL, True, width=W - 48)
         elif not r["executed"]:
-            put(draw, 24, 1010, words.reason(r, []), 40, RED, True, width=W - 48)
-        elif not take["about"]["furniture"]:
-            noun = words.THINGS.get(r["request"]["task"], words.NOUNS[r["request"]["task"]])
-            put(draw, 24, 1012, f"The {noun} has to end on the green ring. The ring is only drawn into the picture, the robot does not see it.", 32, GREY, width=W - 48)
+            put(draw, 24, 1010, f"{words.reason(r, [])} {words.cause(r)}.", 40, RED, True, width=W - 48)
         else:
-            put(draw, 24, 1012, words.WANTED[r["request"]["task"]], 32, GREY, width=W - 48)
+            put(draw, 24, 1012, words.asked(r), 32, GREY, width=W - 48)
         return picture
 
-    word, color = verdict_words(r)
-    rows = [(word, 96, color, True), (words.reason(r, take.moments), 44, WHITE, False), (told(ref, r) + ".", 40, WHITE, True),
-            (source(take, "" if ref["count"][1] else label) + f". A replay in MuJoCo {MUJOCO} that ends in the same state as the scored run. Not a real robot.", 28, GREY, False)]
-    if not r["executed"]:
-        rows[3] = (source(take, "" if ref["count"][1] else label) + ". The planner refused, so this is a still picture of the start. Not a real robot.", 28, GREY, False)
+    rows = last_card(take, ref)
     clock = Clock(end, speed, first and first["t"])
     try:
         return roll(out, clock, frame, lambda p: card(p, rows, r["delivered_with_touch"]), watch, stills, event=first and first["t"],
-                    cameras=[dict(azimuth=c.azimuth, elevation=c.elevation, distance=round(c.distance, 3), seen=round(s, 3), tried=n) for c, s, n in cams])
+                    cameras=[dict(azimuth=c.azimuth, elevation=c.elevation, distance=round(c.distance, 3), seen=round(s, 3), tried=n) for c, s, n in cams], other_camera=told_cuts(away))
     finally:
         for eye in eyes:
             eye.close()
@@ -284,7 +320,7 @@ def roll(out, clock, frame, ending, watch, stills=None, event=None, **more):
             picture = frame(*times[min(n, len(times) - 1)])
             if n >= len(times) + LAST * FPS:
                 picture = ending(picture)
-            names.append(SIM / "stills" / f"{Path(out).stem}-try-{s:06.2f}.png")
+            names.append(safe(SIM / "stills" / f"{Path(out).stem}-try-{s:06.2f}.png"))
             names[-1].parent.mkdir(parents=True, exist_ok=True)
             picture.save(names[-1])
             if watch:
@@ -302,6 +338,7 @@ def roll(out, clock, frame, ending, watch, stills=None, event=None, **more):
 
 # --- two runs of one request ---------------------------------------------------------------------
 HALF = (948, 640)
+TOGETHER = .1           # s: when both runs go wrong this close together, the picture stops at the later one, with both marked
 
 
 def pair(takes, refs, out, speed=1., watch=None, stills=None):
@@ -309,9 +346,11 @@ def pair(takes, refs, out, speed=1., watch=None, stills=None):
     if any(a["request"][k] != b["request"][k] for k in records.IDENTITY) or a["condition"] != b["condition"]:
         raise SystemExit("A pair shows two runs of the same request under the same errors")
     cam, seen, tried = view.choose(takes, HALF[0] / HALF[1])
-    eyes = [Eye(z, cam, *HALF) for z in takes]
+    away = [z for take in takes for z in cuts(take, cam, HALF)]         # both halves look from the same place at any time
+    eyes = [Eye(z, cam, *HALF, away) for z in takes]
     end = max(z.end if z["record"]["executed"] else 3. for z in takes)
     firsts = [z.first["t"] for z in takes if z.first]
+    stop = max((t for t in firsts if t - min(firsts) <= TOGETHER), default=None)
     title = words.TASKS[a["request"]["task"]]
     second = f"{words.room(a).capitalize()}, the same request twice with the same {words.errors(a['condition'], True)}"
 
@@ -320,10 +359,7 @@ def pair(takes, refs, out, speed=1., watch=None, stills=None):
         header(draw, title, second, "picture stopped" if still else speed_text(speed), f"{t:4.1f} s")
         for n, (take, ref, eye) in enumerate(zip(takes, refs, eyes)):
             x, r, first = n * (W - HALF[0]), take["record"], take.first
-            image = eye.picture(min(t, take.end))
-            if first and first["at"] and 0 <= t - first["t"] < 2.5:
-                eye.mark(image, first["at"])
-            picture.paste(image, (x, 128))
+            picture.paste(eye.picture(t), (x, 128))
             y = put(draw, x + 20, 128 + HALF[1] + 14, words.controller(r), 34, bold=True, width=HALF[0] - 40, most=2)
             y = put(draw, x + 20, y, ref.get("label") or "not labelled", 28, GREY, width=HALF[0] - 40)
             bar(draw, min(t, take.end), max(take.end, 1e-3), first, y + 22, x + 20, x + HALF[0] - 20, take["about"]["phases"])
@@ -349,13 +385,15 @@ def pair(takes, refs, out, speed=1., watch=None, stills=None):
             y = put(draw, x + 140, 262, word, 66, color, True)
             y = put(draw, x, y + 40, words.controller(r), 34, bold=True, width=860, most=3) + 14
             y = put(draw, x, y, words.reason(r, take.moments), 36, width=860, most=6) + 14
-            y = put(draw, x, y, told(ref, r) + ".", 34, WHITE, True, width=860, most=3) + 14
-            put(draw, x, y, source(take, "" if ref["count"][1] else ref.get("label", "")) + ".", 26, GREY, width=860, most=4)
+            if r["cause"] != "none":
+                y = put(draw, x, y, words.cause(r) + ".", 34, AMBER, True, width=860, most=3) + 14
+            y = put(draw, x, y, words.told(ref) + ".", 34, WHITE, True, width=860, most=3) + 14
+            put(draw, x, y, words.source(take, "" if ref["count"][1] else ref.get("label", "")) + ".", 26, GREY, width=860, most=4)
         put(draw, 40, H - 60, f"Replays in MuJoCo {MUJOCO} that end in the same states as the scored runs. Not a real robot.", 28, GREY)
         return dark
     try:
-        return roll(out, Clock(end, speed, min(firsts, default=None)), frame, ending, watch, stills, event=min(firsts, default=None),
-                    cameras=[dict(azimuth=cam.azimuth, elevation=cam.elevation, distance=round(cam.distance, 3), seen=round(seen, 3), tried=tried)])
+        return roll(out, Clock(end, speed, stop), frame, ending, watch, stills, event=stop,
+                    cameras=[dict(azimuth=cam.azimuth, elevation=cam.elevation, distance=round(cam.distance, 3), seen=round(seen, 3), tried=tried)], other_camera=told_cuts(away))
     finally:
         for eye in eyes:
             eye.close()
@@ -373,7 +411,7 @@ def grid(takes, refs, out, speed=1., watch=None, stills=None):
     if len({(z["record"]["controller"], json.dumps(z["record"]["options"], sort_keys=True), z["record"]["condition"]["name"]) for z in takes}) != 1:
         raise SystemExit("A grid shows one controller under one set of errors")
     cols, rows = shape(len(takes))
-    top, foot, name = 128, 112, 42
+    top, foot, name = 128, 134, 42
     wide, high = W // cols, (H - top - foot) // rows
     size = (wide - 8) // 2 * 2, (high - name - 8) // 2 * 2
     ends = [z.end if z["record"]["executed"] else 0. for z in takes]
@@ -385,16 +423,14 @@ def grid(takes, refs, out, speed=1., watch=None, stills=None):
     for take, stop in zip(takes, ends):
         cam, seen, tried = view.choose([take], size[0] / size[1], low=.2)       # most of the verdict's strip
         cams.append(dict(azimuth=cam.azimuth, elevation=cam.elevation, distance=round(cam.distance, 3), seen=round(seen, 3), tried=tried))
-        eye, tile, first = Eye(take, cam, *size), [], take.first
+        eye, tile = Eye(take, cam, *size), []
         for n, t in enumerate(times):
             if t > stop + speed / FPS and tile and tile[-1] is not None:
                 break                               # it stands still from here on
             if stills is not None and n not in keep and n < stop / speed * FPS - 1:
                 tile.append(None)
                 continue
-            image = eye.picture(min(t, stop))
-            if first and first["at"] and 0 <= t - first["t"] < 1.5 * speed:
-                eye.mark(image, first["at"])
+            image = eye.picture(t, 1.5 * speed)
             data = io.BytesIO()
             image.save(data, "JPEG", quality=93, subsampling=0)
             tile.append(data.getvalue())
@@ -443,7 +479,9 @@ def grid(takes, refs, out, speed=1., watch=None, stills=None):
         text = f"{good} of these {len(takes)} delivered"
         if of != len(takes) and of:
             text += f"; {done} of the first {of} requests"
-        put(draw, 24, H - foot + 4, text, 44, bold=True, width=W - 48)
+        put(draw, 24, H - foot + 2, text, 42, bold=True, width=W - 48)
+        if any(z["record"]["executed"] and not z["record"]["delivered_with_touch"] and not words.ending(z["record"])[0] for z in takes):
+            put(draw, 24, H - 84, "A run in which the robot hit something on the way is a failure, even if the object ended right.", 28, GREY, width=W - 48)
         put(draw, 24, H - 48, "Every request is shown, failures too. The replays end in the same states as the scored runs. Not a real robot.", 30, GREY, width=W - 48)
         return last
     return roll(out, clock, frame, ending, watch, stills, cameras=cams)
@@ -457,10 +495,10 @@ def strip(draw, size, good, why):
     high = STRIP if why else 44
     y = size[1] - high
     draw.rectangle((0, y, *size), fill=GREEN if good else RED)
-    draw.text((52, y + 4), "delivered" if good else "failed", font=face(30, True), fill=INK)
-    sign(draw, 26, y + high // 2, 18, good)
+    draw.text((50, y + 4), "delivered" if good else "failed", font=face(30, True), fill=INK)
+    sign(draw, 26, y + 22, 17, good)
     if why:
-        put(draw, 52, y + 39, why, 28, INK, width=size[0] - 58)
+        put(draw, 10, y + 39, why, 28, INK, width=size[0] - 16)
 
 
 def put_low(draw, size, text):
@@ -501,7 +539,10 @@ def main(a):
     for take, r in zip(takes, refs):
         if r.get("final", take["record"]["hashes"].get("final")) != take["record"]["hashes"].get("final"):
             raise SystemExit(f"The take of request {r['index']} is not the run that was picked")
-    out, stills = SIM / f"{name}.mp4", [float(x) for x in a.stills.split(",")] if a.stills else None
+    out, stills = safe(SIM / f"{named(name)}.mp4"), [float(x) for x in a.stills.split(",")] if a.stills else None
+    for take, r in zip(takes, refs):
+        if false := proof.clip(take, r):
+            raise SystemExit(f"Request {r['index']}: the clip would say what its record does not bear out, or what film/proof.py has no rule for:\n  " + "\n  ".join(false))
     with drawing(pick.shots()["quiet"]) as watch:
         film, more = single(takes[0], refs[0], out, speed, watch, stills) if kind == "single" else dict(pair=pair, grid=grid)[kind](takes, refs, out, speed, watch, stills)
     board = dict(peak_gpu_c=watch.peak_c, least_free_mib=watch.least_free, waited_s=watch.held)

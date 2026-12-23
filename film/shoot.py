@@ -102,15 +102,23 @@ def replay(kind, job, tmp):
     return json.loads((tmp / "said.json").read_text())
 
 
+def kept(p):
+    """Is there a take of this very record already? One that an earlier version compared only in part does not count: it is made again."""
+    path = Path(p["out"]) / "take.json"
+    if not path.exists():
+        return False
+    old = json.loads(path.read_text())
+    if old["record"] != p["record"]:
+        raise Differs(f"{path.parent} holds a take of another record")
+    return "values" in old["compared"]
+
+
 def job(p):
     """simq entry. Leaves the take in p["out"], or raises Differs and leaves nothing."""
     out = safe(p["out"])
-    if (out / "take.json").exists():
-        old = json.loads((out / "take.json").read_text())
-        if old["record"] == p["record"]:
-            return dict(out=str(out), already=True, same_final_state=True, final=p["record"]["hashes"].get("final"))
-        raise Differs(f"{out} holds a take of another record")
-    tmp = safe(out.with_name(f"{out.name}.part{os.getpid()}"))
+    if kept(p):
+        return dict(out=str(out), already=True, same_final_state=True, final=p["record"]["hashes"].get("final"))
+    tmp, old = (safe(out.with_name(f"{out.name}.{word}{os.getpid()}")) for word in ("part", "old"))
     tmp.mkdir(parents=True)
     try:
         said = replay("scored", p, tmp)
@@ -122,9 +130,12 @@ def job(p):
         take = dict(format="film-take/1", simulated=True, ref=p["ref"], commit=p["commit"], mujoco=MUJOCO, same_final_state=p["record"]["executed"] or None,
                     compared=dict(values=n, hashes=len(p["record"]["hashes"])), about=said["about"], record=p["record"], files={f: sha(tmp / f) for f in ("model.mjb", "take.npz")})
         (tmp / "take.json").write_text(json.dumps(take, indent=1))
+        if out.exists():                        # the older take of this record, see kept
+            out.rename(old)
         tmp.rename(out)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
+        shutil.rmtree(old, ignore_errors=True)
     return dict(out=str(out), already=False, same_final_state=take["same_final_state"], final=p["record"]["hashes"].get("final"), compared=take["compared"],
                 bytes=sum(f.stat().st_size for f in out.iterdir()))
 
@@ -146,7 +157,7 @@ def submit(batch, entry, orders, note):
 
 def shoot(refs, batch=None):
     """Takes that are missing: through the queue as ``batch``, or one after the other as smoke runs."""
-    orders = [o for o in map(order, refs) if not (Path(o["out"]) / "take.json").exists()]
+    orders = [o for o in map(order, refs) if not kept(o)]
     print(f"{len(refs)} runs, {len(refs) - len(orders)} takes are there already")
     if batch and orders:
         return submit(batch, "film.shoot:job", orders, "replays for films")

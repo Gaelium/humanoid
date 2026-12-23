@@ -11,7 +11,7 @@ import subprocess
 from rig import record
 from score import table
 
-from . import ROOT, SIM
+from . import ROOT, SIM, named, safe
 
 SHOTS = ROOT / "film" / "shots.json"
 
@@ -127,9 +127,9 @@ def table_path(batch):
 def keep(pick, folder=None):
     """Write a pick once. The commit may move on as long as the rule and its answer stay. What a batch is called is no part of a pick:
     film/draw.py reads the label from shots.json, so that "not yet checked" can go when it was checked."""
-    folder = folder or SIM / "picks"
+    folder = safe(folder or SIM / "picks")
     folder.mkdir(parents=True, exist_ok=True)
-    path = folder / f"{pick['clip']}.json"
+    path = safe(folder / f"{named(pick['clip'])}.json")
     if path.exists():
         old = json.loads(path.read_text())
         for r in (r for row in old["runs"] for r in row):
@@ -143,7 +143,7 @@ def keep(pick, folder=None):
 
 
 def picked(name):
-    path = SIM / "picks" / f"{name}.json"
+    path = SIM / "picks" / f"{named(name)}.json"
     if not path.exists():
         raise SystemExit(f"Nothing picked for {name} yet: python -m film pick {name}")
     return json.loads(path.read_text())

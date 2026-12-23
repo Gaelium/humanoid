@@ -13,7 +13,7 @@ import subprocess
 from PIL import Image, ImageDraw
 import numpy as np
 
-from . import MOST, ROOT, SIM, encoder
+from . import MOST, ROOT, SIM, encoder, safe
 
 ff = encoder()
 from robot.film import AMBER, GREY, NAVY, TEAL, WHITE, font     # noqa: E402  it imports the encoder itself
@@ -56,8 +56,8 @@ def put(draw, x, y, text, size, color=WHITE, bold=False, width=None, most=1, anc
 
 class Writer:
     def __init__(self, path, size=(W, H), watch=None):
-        self.path, self.size, self.n, self.watch = Path(path), size, 0, watch
-        self.partial = self.path.with_name(self.path.stem + ".partial.mp4")
+        self.path, self.size, self.n, self.watch = safe(path), size, 0, watch
+        self.partial, self.notes = safe(self.path.with_name(self.path.stem + ".partial.mp4")), safe(self.path.with_suffix(".json"))
 
     def __enter__(self):
         self.path.parent.mkdir(parents=True, exist_ok=True)
@@ -93,7 +93,7 @@ class Writer:
         from .shoot import sha
         out = dict(format="film-clip/1", file=self.path.name, sha256=sha(self.path), bytes=self.path.stat().st_size, frames=self.n, seconds=round(self.t, 3), fps=FPS,
                    size=list(self.size), drawn_by=drawn_by(), made=datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"), **more)
-        self.path.with_suffix(".json").write_text(json.dumps(out, indent=1) + "\n")
+        self.notes.write_text(json.dumps(out, indent=1) + "\n")
         return out
 
 
@@ -104,11 +104,19 @@ def drawn_by():
 
 
 def probe(path):
-    """Length, picture size and time of recording of a film, from the encoder's own reading of the file. Changes nothing."""
-    said = subprocess.run([ff.get_ffmpeg_exe(), "-hide_banner", "-i", str(path)], capture_output=True, text=True, errors="replace").stderr
+    """Length, picture size as it is seen, and time of recording of a film, from the encoder's own reading of the file. Changes nothing."""
+    ask = lambda *more: subprocess.run([ff.get_ffmpeg_exe(), "-nostdin", "-hide_banner", "-i", str(path), *more], capture_output=True, text=True, errors="replace").stderr
+    said = ask()
     length = re.search(r"Duration: (\d+):(\d+):([\d.]+)", said)
+    if not length and "Video:" in said:                     # a bare stream (.hevc) has no length written down: read it through
+        length = (re.findall(r"time=(\d+):(\d+):([\d.]+)", ask("-threads", "2", "-f", "null", "-")) or [None])[-1]
+        length = length and dict(enumerate(length, 1))
     made = re.search(r"com\.apple\.quicktime\.creationdate\s*:\s*(\S+)", said) or re.search(r"creation_time\s*:\s*(\S+)", said)
     picture = re.search(r"Video:.*?(\d{2,5})x(\d{2,5})", said)
+    turned = re.search(r"rotation of (-?[\d.]+) degrees|rotate\s*:\s*(-?\d+)", said)       # a phone held upright writes a lying picture and this
+    sides = picture and [int(picture[1]), int(picture[2])]
+    if sides and turned and round(float(turned[1] or turned[2]) / 90) % 2:
+        sides.reverse()
     at = None
     if made:
         text = re.sub(r"([+-]\d\d)(\d\d)$", r"\1:\2", made.group(1).replace("Z", "+00:00"))
@@ -116,7 +124,18 @@ def probe(path):
         at = datetime.datetime.fromisoformat(text)
         at = at if at.tzinfo else at.replace(tzinfo=datetime.timezone.utc)
     return dict(seconds=length and round(int(length[1]) * 3600 + int(length[2]) * 60 + float(length[3]), 2), recorded=at,
-                size=picture and [int(picture[1]), int(picture[2])])
+                size=sides)
+
+
+def opens(path, at=0.):
+    """Does a picture come out of this film, from second ``at`` on?"""
+    video = frames(path, at)
+    try:
+        return next(video, None) is not None
+    except Exception:                                       # whatever the encoder says about a broken file
+        return False
+    finally:
+        video.close()
 
 
 def frames(path, start=0., seconds=None, size=None, fps=FPS):
@@ -125,7 +144,7 @@ def frames(path, start=0., seconds=None, size=None, fps=FPS):
     if size:
         w, h = size
         more += ["-vf", f"scale={w}:{h}:force_original_aspect_ratio=decrease,pad={w}:{h}:(ow-iw)/2:(oh-ih)/2:color=0x122431"]
-    before = ["-threads", "2", "-ss", f"{start:.3f}"] + (["-t", f"{seconds:.3f}"] if seconds else [])
+    before = ["-threads", "2"] + (["-ss", f"{start:.3f}"] if start else []) + (["-t", f"{seconds:.3f}"] if seconds else [])
     video = ff.read_frames(str(path), input_params=before, output_params=more)
     meta = next(video)
     w, h = size or meta["size"]
@@ -145,7 +164,7 @@ def look(path, at=None):
         at = sorted({.2, round(.5 * last, 2), *(round(x, 2) for x in note.get("event_at", [])[:1]), round(note.get("card_at", last) - .3, 2), round(last - .1, 2)})
     out = []
     for t in at:
-        name = SIM / "stills" / f"{path.stem}-{t:06.2f}.png"
+        name = safe(SIM / "stills" / f"{path.stem}-{t:06.2f}.png")
         name.parent.mkdir(parents=True, exist_ok=True)
         Image.fromarray(next(frames(path, max(0., t), .5))).save(name)
         out.append(name)
