@@ -17,7 +17,6 @@ import hashlib
 import io
 import json
 import pstats
-import sys
 import time
 
 
@@ -93,6 +92,20 @@ def profile(p):
                 tried=found.get("tried"), stages=found.get("stages"), top=s.getvalue().splitlines())
 
 
+def save(name, path):
+    """The compared requests as a small data file."""
+    from simq import store
+    lines = store.results(name)
+    keep = "index task cell how same planned calls outcome plan_s".split()
+    rows = sorted(({k: r[k] for k in keep} for x in lines if x["status"] == "done" for r in x["record"]["rows"]), key=lambda r: r["index"])
+    head = dict(what="rig/planner.c and rig/planner.py against fable's planner: same program or same refusal, with every count, witness, note "
+                     "and random state. outcome is the hash of all of it; plan_s is reference, then compiled. No physics runs here.",
+                block=lines[0]["params"]["requests"][0]["block"], batch=name, commit=lines[0]["commit"], machine=lines[0]["machine"],
+                same=sum(r["same"] for r in rows), of=len(rows))
+    with open(path, "w") as f:
+        f.write(json.dumps(head, indent=1)[:-2] + ',\n "rows": [\n  ' + ",\n  ".join(map(json.dumps, rows)) + "\n ]\n}\n")
+
+
 def report(name):
     from simq import store
     lines = store.results(name)
@@ -121,10 +134,13 @@ def main():
     j.add_argument("--tasks", default="")
     j.add_argument("--first", type=int, default=300, help="indices below this one")
     j.add_argument("--pack", type=int, default=5, help="requests per job")
-    sub.add_parser("report").add_argument("batch")
+    r = sub.add_parser("report")
+    r.add_argument("batch")
+    r.add_argument("--save", metavar="FILE", help="also write the rows, as in rig/planner_check.json")
     a = ap.parse_args()
     if a.do == "report":
-        sys.exit(report(a.batch))
+        report(a.batch)
+        return save(a.batch, a.save) if a.save else None
     from fable import g7
     rows = [dict(block=r["block"], index=r["index"]) for r in g7.requests(a.tasks.split(",") if a.tasks else None, a.cells.split(","))
             if r["block"] == a.block and r["index"] < a.first]
