@@ -57,7 +57,9 @@ class Observer:
             if a in self.tip and b in self.support:
                 mj.mj_contactForce(robot.m, robot.v, j, self.wrench)
                 k = self.tip[a]
-                force[k], geom[k] = force.get(k, 0.) + max(0., self.wrench[0]), self.name[a]
+                force[k] = force.get(k, 0.) + max(0., self.wrench[0])
+                # The monitor calls strip and nose "pad". The contact itself has the right name.
+                geom[k] = self.name[next(int(g) for g in robot.v.contact.geom[j] if int(g) in self.tip)]
             else:
                 accident = True
         self.contact(t, phase, force, geom, accident, robot.count * robot.dt)

@@ -217,12 +217,20 @@ class G7Robot(api.Robot):
             self.stop("solver", f"unstable at {t:.3f} s")
             raise api.Stopped(*self.why)
         pairs = self.mon.sample(t, self.count * self.dt, self.task.allowed)
-        self.task.sample(t, self.count * self.dt, command.phase, closed, pairs)
+        self.task.sample(t, self.count * self.dt, command.phase, *self._carried(t, command.phase, closed, pairs))
         for f in self.observers:
             f(self, t, command.phase, closed, pairs)
         self.stepper.block(self.i + 1, self.count - 1)
         self.i += self.count
         return self._read()
+
+    def _carried(self, t, phase, closed, pairs):
+        """What the scorer gets to see. In the window in which the article is carried it raises an error when no hand is
+        closed. Such a hand holds nothing: it is scored as the hand that should carry, without a pad on the article."""
+        k = self.task
+        if closed or phase == "Share" or not k.take - 1e-6 <= t < k.release - 1e-6:
+            return closed, pairs
+        return k.first_arm, [(-1, -1) if a in self.mon.pad and b in k.handle else (a, b) for a, b in pairs]
 
     # --- readings ----------------------------------------------------------------------------
     def _raw(self):

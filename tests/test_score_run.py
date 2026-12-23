@@ -5,6 +5,7 @@ from pathlib import Path
 import tempfile
 import unittest
 
+import mujoco as mj
 import numpy as np
 
 import control
@@ -75,6 +76,47 @@ class Watching(unittest.TestCase):
         d = self.fly([.1, .1, .098, .09, .07, .04, .0])
         self.assertEqual((d["t"], d["phase"], d["held"]), (.005, "Transfer", True))
         self.assertAlmostEqual(d["fall_mm"], 100.)
+
+
+class Scorer(unittest.TestCase):
+    def test_an_open_hand_in_the_carry_window_holds_nothing(self):
+        r = sets.request(sets.DEV, 1)
+        prog = controllers.known(controllers.brief(r, {}), r["room"]).prog
+        bot = sim.G7Robot(dict(prog.c, mode="E"), prog)
+        k, pads, bar = bot.task, sorted(bot.task.pad[0]), min(bot.task.handle)
+        gripped = [(pads[0], bar), (pads[1], bar)]
+        with self.assertRaises(ValueError):                             # robot/home.py on its own
+            k.sample(k.take, .005, "Lift", "", gripped)
+        carry = k.carry
+        self.assertEqual(bot._carried(k.take, "Lift", "a", gripped), ("a", gripped))
+        for t in (k.grip, k.release):                                   # outside the window nothing changes
+            self.assertEqual(bot._carried(t, "x", "", gripped), ("", gripped))
+        k.sample(k.take, .005, "Lift", *bot._carried(k.take, "Lift", "", gripped))
+        self.assertEqual((k.good, k.first_loss[1:]), (0., ("Lift", "")))
+        k.sample(k.take, .005, "Lift", *bot._carried(k.take, "Lift", "a", gripped))
+        self.assertAlmostEqual(k.good, .005)
+        self.assertGreater(k.carry, carry)
+
+    def test_a_touch_has_the_name_of_its_geom(self):
+        r = sets.request(sets.DEV, 1)
+        prog = controllers.known(controllers.brief(r, {}), r["room"]).prog
+        bot, o = sim.G7Robot(dict(prog.c, mode="E"), prog), Observer()
+        v, table = bot.v, bot.task.support
+        s = bot.servo
+        low = bot.kin["a"].nudge(v.qpos[s.q][:6], (0., 0., 0.))[0]
+        low[4], low[1:4] = np.pi / 2, (.3, -.5, .2)                     # hand a points down over the worktop
+        for z in np.arange(.9, .3, -.001):                              # and sinks until a fingertip meets it
+            low[0] = z
+            v.qpos[s.q[:6]] = low
+            mj.mj_forward(bot.m, v)
+            pairs = bot.mon.sample(0., .005, bot.task.allowed)
+            if any(b in table and a in bot.mon.pad for a, b in pairs):
+                break
+        o(bot, 0., "Enter", "", pairs)
+        t, = o.contacts()["touches"]
+        met = {bot.m.geom(int(g)).name for pair in v.contact.geom if set(map(int, pair)) & table for g in pair} - {"surface"}
+        self.assertIn(t["geom"], met)
+        self.assertTrue(any(x[2:] in ("nose", "strip") for x in met), met)
 
 
 class Start(unittest.TestCase):
