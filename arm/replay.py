@@ -73,6 +73,7 @@ def job(p):
     with tempfile.TemporaryDirectory(prefix="arm-") as tmp:
         for n, t in enumerate(p["tests"]):
             path = Path(os.environ.get("SIMQ_OUT", tmp)) / f"run{n}.jsonl"
+            path.unlink(missing_ok=True)        # half a log from an attempt the queue stopped
             r = trial.run(t, setup.mock_config(), p["condition"], p["seed"] + n,
                           stream=path, folder=Path(tmp) / str(n), name="arm-replay", index=n)
             rows = record.read_stream(path)
