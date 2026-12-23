@@ -14,10 +14,12 @@ from fractions import Fraction
 import functools
 import inspect
 import json
+import os
 from pathlib import Path
 import pickle
 import random
 import struct
+import tempfile
 import threading
 from types import ModuleType
 import unittest
@@ -28,7 +30,7 @@ import numpy as np
 
 import control
 from rig import g7 as sim, play, record
-from score import conditions, controllers, leaks, run, sets, verdict
+from score import conditions, controllers, leaks, replay, run, sets, verdict
 
 ROOT = Path(__file__).resolve().parents[1]
 SALT = "0123456789abcdef"
@@ -267,6 +269,59 @@ class Between(unittest.TestCase):
             for bad in (by_list, by_class, by_function):
                 with dry(bad, []), self.assertRaisesRegex(leaks.Leak, "keeps something from one run to the next"):
                     run.one(dict(set=sets.DEV, index=1, controller="known", conditions=["none"]))
+
+
+class Alone(unittest.TestCase):
+    """score/replay.py: the same commands in a process without score, or no result."""
+    def tapes(self, task="plate", names=("firstbuild", "none"), wrap=lambda player, bot: player):
+        r, prog = planned(task)
+        out = []
+        for name in names:
+            bot, _, _ = robot(r, prog, name)
+            spec, kin = sim.handed(bot)
+            sealed = pickle.dumps((prog, spec, kin, {}), 5)
+            tape = replay.Tape(name, sealed, wrap(control.make(copy.deepcopy(prog), spec, kin), bot))
+            drive(bot, tape, .1)
+            out.append(tape)
+        return out
+
+    def test_a_clean_controller_repeats_itself(self):
+        tapes = self.tapes()
+        replay.check(tapes)
+        self.assertEqual([len(x.commands) for x in tapes], [20, 20])
+        tapes[0].readings[7], tapes[0].commands[9] = tapes[0].readings[3], tapes[0].commands[8]       # one wrong bit is enough
+        with self.assertRaisesRegex(leaks.Leak, "run firstbuild alone the controller sends another command 9 of 20"):
+            replay.check(tapes)
+
+    def test_help_from_outside_is_noticed(self):
+        class Helped:
+            def __init__(self, player, bot):
+                self.player, self.bot = player, bot
+
+            def step(self, reading):
+                c = self.player.step(reading)
+                c.q["a"][1] += 1e-3 * (self.bot.v.time > .05) * (self.bot.v.qpos[self.bot.servo.q[1]] - reading.q["a"][1])
+                return c
+        with self.assertRaisesRegex(leaks.Leak, "sends another command 1"):
+            replay.check(self.tapes(wrap=Helped))
+
+    def test_what_is_closed_there(self):
+        """The controller comes from the file control/__init__.py there, so each way is put into the folder it is read from."""
+        tapes = self.tapes("mug", ("none",))
+        ways = dict(score="from score import sets", hidden="import importlib; importlib.import_module('sco' + 're.sets')", simq="import simq.store",
+                    file=f"open({str(ROOT / 'score' / 'scenes' / 'dev150.json')!r}).read()", process="open('/proc/self/environ').read()")
+        with tempfile.TemporaryDirectory() as d:
+            for name in replay.OPEN[1:]:
+                os.symlink(ROOT / name, Path(d) / name)
+            (Path(d) / "control").mkdir()
+            for way, line in {"nothing": "pass", **ways}.items():
+                (Path(d) / "control" / "__init__.py").write_text(f"def make(*a):\n    {line}\n    from rig.play import HookPlayer\n    return HookPlayer(*a)\n")
+                with patch.object(replay, "ROOT", Path(d)):
+                    if way == "nothing":
+                        replay.check(tapes)
+                        continue
+                    with self.assertRaisesRegex(leaks.Leak, "is closed to a controller|a controller opened", msg=way):
+                        replay.check(tapes)
 
 
 class Handed(unittest.TestCase):

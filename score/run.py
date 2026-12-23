@@ -16,6 +16,7 @@ import argparse
 import contextlib
 import copy
 import json
+import pickle
 import time
 import traceback
 
@@ -25,7 +26,7 @@ import bodies
 import control
 from rig import g7 as sim, legacy as old, play, record
 
-from . import conditions, controllers, leaks, sets, verdict
+from . import conditions, controllers, leaks, replay, sets, verdict
 from .observe import Observer
 
 KEEP = ("dock_mm dock_deg prior_mm acquired_ms carry_fraction first_loss drift_mm overlap_ms clear_s rise_mm open_result "
@@ -92,7 +93,7 @@ def _one(p):
         metrics.update(screen_mm=1000. * plan.prog.screen, notes=plan.prog.notes)
         hashes["path"] = sha(plan.prog.recipe())
         base["duration_s"] = float(plan.prog.duration)
-    runs, decoy, kept = {}, None, leaks.modules()
+    runs, tapes, decoy, kept = {}, [], None, leaks.modules()
     if plan.prog is not None and not back:
         other = lambda stream: conditions.hidden("decoy", request, stream)
         decoy = Built(plan, room, conditions.Errors(conditions.DECOY, other("errors")), other, p).trace()
@@ -101,13 +102,16 @@ def _one(p):
         errors = conditions.Errors(conditions.CONDITIONS[n], hidden("errors"))
         r = dict(copy.deepcopy(base), condition=errors.condition.record(), metrics=copy.deepcopy(metrics), hashes=dict(hashes))
         if plan.prog is not None:
-            _execute(r, plan, room, errors, hidden, salt, p, decoy)
+            _execute(r, plan, room, errors, hidden, salt, p, decoy, tapes)
         r["metrics"]["order"] = len(runs)
         runs[n] = record.check(record.clean(verdict.judge(record.clean(r))))
         before, kept = kept, leaks.modules()
         if not back:
             leaks.unchanged(before, kept)
-    return dict(runs=[runs[n] for n in p["conditions"]])
+    t = time.perf_counter()
+    replay.check(tapes, body, hand)
+    return dict(runs=[runs[n] for n in p["conditions"]],
+                replay=dict(runs=len(tapes), commands=sum(len(x.commands) for x in tapes), s=round(time.perf_counter() - t, 2)))
 
 
 class Built:
@@ -129,6 +133,7 @@ class Built:
             self.player.robot = self.robot
             return
         spec, kin = sim.handed(self.robot)
+        self.sealed = pickle.dumps((prog, spec, kin, p.get("options", {})), 5)
         self.player = control.make(prog, spec, kin, **p.get("options", {}))
         self.given = dict(controller=self.player, program=prog, spec=spec, kin=kin)
 
@@ -136,7 +141,7 @@ class Built:
         return leaks.Trace(self.given)
 
 
-def _execute(r, plan, room, errors, hidden, salt, p, decoy):
+def _execute(r, plan, room, errors, hidden, salt, p, decoy, tapes):
     t = time.perf_counter()
     z = Built(plan, room, errors, hidden, p)
     robot, player, watch = z.robot, z.player, z.watch
@@ -145,6 +150,8 @@ def _execute(r, plan, room, errors, hidden, salt, p, decoy):
         leaks.check(z.given, leaks.secrets(errors, [hidden(s) for s in ("errors", "robot", "readings", "camera")], salt, room, z.world,
                                            plan.believed if r["controller"] == "camera" else None))
         leaks.same(z.trace(), decoy)
+        tapes.append(replay.Tape(errors.condition.name, z.sealed, player))
+        player = tapes[-1]
     try:
         r["metrics"]["ended"] = play.run(robot, player)
         row = robot.score()
