@@ -423,7 +423,7 @@ class Hand(unittest.TestCase):
 
     def cad(self, *options):
         env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1", PYTHONPATH="")
-        out = subprocess.run(["taskset", "-c", "0-3", "nice", "-n", "15", os.environ["HAND_CAD_PYTHON"], "-B", "-m", "hardware.hand.export", *options], cwd=ROOT, env=env, capture_output=True, text=True)
+        out = subprocess.run(["taskset", "-c", "18,22,26,30", "nice", "-n", "15", os.environ["HAND_CAD_PYTHON"], "-B", "-m", "hardware.hand.export", *options], cwd=ROOT, env=env, capture_output=True, text=True)
         self.assertEqual(out.returncode, 0, out.stdout[-2000:] + out.stderr[-2000:])
         return out.stdout
 

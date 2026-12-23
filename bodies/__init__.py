@@ -12,7 +12,7 @@ inside this process, and puts everything back on exit. It does nothing for outbo
 other than outboard155 has its own design name, which the inherited code rejects, so a run that forgets ``using``
 stops instead of quietly measuring the wrong robot. Inside ``using``, a second one for the same body changes nothing.
 
-The cad_ hands are those of package 5 (hardware/hand), sprung is that of package 3 (control/sprung.py). Each needs its package.
+The cad_ hands are those of package 5 (hardware/hand), sprung puts the toe of package 5 on the present hand (control/sprung.py). Each needs its package.
 """
 import contextlib
 

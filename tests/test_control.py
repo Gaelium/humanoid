@@ -525,7 +525,7 @@ class Sprung(unittest.TestCase):
         self.assertEqual(*names)
         give = m.joint("algive")
         self.assertAlmostEqual(give.stiffness[0] * sprung.TRAVEL, 4.2)      # N per finger at the inner stop
-        np.testing.assert_allclose(give.range, (-sprung.TRAVEL, 0.))
+        np.testing.assert_allclose(give.range, (-sprung.TRAVEL, .0004))     # outward a little play
 
 
 class Look(unittest.TestCase):
