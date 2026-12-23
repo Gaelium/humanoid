@@ -64,7 +64,7 @@ def check(c):
 
 def owner_config(path=OWNER):
     if not Path(path).exists():
-        raise Refused(f"{path} does not exist. The owner has to answer first:\n" + "\n".join(f"  {k}: {v}" for k, v in ASK.items()))
+        raise Refused(f"{path} does not exist. The owner has to answer first, with python -m arm.run setup:\n" + "\n".join(f"  {k}: {v}" for k, v in ASK.items()))
     c = json.loads(Path(path).read_text())
     for k in ("profile", "joints"):
         if isinstance(c.get(k), str) and c[k] != "new":

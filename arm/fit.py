@@ -321,3 +321,5 @@ if __name__ == "__main__":
             from . import setup
             setup.remember(profile=folder / "profile.json")
     print(json.dumps(dict(ranges=result["ranges"], unknown=result["unknown"]), indent=1))
+    print(f"\nDone. Now tell the agent: {folder.name} is done." if "touch" in result["measured"] and (folder / "profile.json").exists() else
+          f"\nNOT done: {result['unknown'].get('zero_mrad', result['unknown'].get('jaw_zero', 'the joint check comes first, in the same folder'))}. Go on with arm.calibrate.")

@@ -331,6 +331,38 @@ class Owner(unittest.TestCase):
             out = calibrate.check_joints(a, Path(tmp) / "joints.json", hands, said.append)
             return out, said, hands.bus.zero
 
+    def test_the_config_grows_without_an_editor(self):
+        """setup asks for port and base, the joint check and the fit add their files, and torque waits for all of them. Nothing is opened."""
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            own, ports = tmp / "private" / "arm.json", [Path("/dev/ttyACM98"), Path("/dev/ttyACM99")]
+            quiet, asked = contextlib.redirect_stdout(io.StringIO()), []
+            with mock.patch.object(setup, "OWNER", own), mock.patch.object(run, "ports", lambda: ports), quiet:
+                with mock.patch.object(setup, "agent_near", lambda env: "an agent above it"), self.assertRaisesRegex(setup.Refused, "for the owner"):
+                    run.first_words(ask=lambda s: self.fail("asked an agent"))
+                with mock.patch.object(setup, "agent_near", lambda env: None):
+                    with self.assertRaisesRegex(setup.Refused, "Fix the base first"):
+                        run.first_words(ask=lambda s: "2" if "Number" in s else "no")
+                    self.assertFalse(own.exists())
+                    run.first_words(ask=lambda s: asked.append(s) or ("2" if "Number" in s else "yes"))
+                    self.assertIn("ttyACM99", asked[-1])
+                    self.assertEqual(json.loads(own.read_text()), dict(profile="new", base_fixed=True, port="/dev/ttyACM99"))
+                    new = setup.owner_config(own)
+                    with self.assertRaisesRegex(setup.Refused, "only set by eye"):
+                        setup.guard_motion(new)
+                    (tmp / "cal1").mkdir()
+                    good, *_ = self.checked(tmp / "cal1")
+                    setup.remember(profile=tmp / "cal1" / "profile-0.json", joints=tmp / "cal1" / "joints.json")
+                    with self.assertRaisesRegex(setup.Refused, "only set by eye"):
+                        setup.guard_motion(setup.owner_config(own))
+                    (tmp / "cal1" / "profile.json").write_text(json.dumps(fit.corrected(json.loads((tmp / "cal1" / "profile-0.json").read_text()), {})))
+                    setup.remember(profile=tmp / "cal1" / "profile.json")
+                    setup.guard_motion(setup.owner_config(own))
+                    del ports[1]
+                    run.first_words(ask=lambda s: "yes")                    # another day, another port: the calibration stays
+                    self.assertEqual(setup.owner_config(own).port, "/dev/ttyACM98")
+                    self.assertTrue(setup.owner_config(own).joints["ok"])
+
     def test_no_torque_before_every_joint_was_seen_to_turn_right(self):
         with tempfile.TemporaryDirectory() as tmp:
             good, _, zero = self.checked(tmp)                       # "forty" is asked again, "45,3" is a number
