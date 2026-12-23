@@ -25,8 +25,8 @@ class Pinch(HookPlayer):
 
     def adjust(self, c, reading):
         c = super().adjust(c, reading)
-        if c.t >= self.start - 1e-6:
-            c.jaw = dict(c.jaw, b=api.Grip(0.))
+        if c.t >= 1.:                               # nearly shut by position all the time, and pressed only from ``start`` on
+            c.jaw = dict(c.jaw, b=api.Grip(.004, self.prog.effort if c.t >= self.start - 1e-6 else None))
         return c
 
 
@@ -53,8 +53,10 @@ def once(index, start):
 
 
 def search(p):
-    first = once(p["index"], p.get("start", 5.))
+    first = once(p["index"], p["start"])
     tried = [first]
+    if not any(set(z[0]) == {"blpad", "brpad"} for z in first["mine"]):
+        return dict(tried=tried)
     at = next(z[1] for z in first["mine"] if set(z[0]) == {"blpad", "brpad"})
     for lag in p.get("lags", (.003, .006, .009, .012, .015, .018)):
         tried.append(once(p["index"], round(.005 * round((first["start"] + first["end_s"] - lag - at) / .005), 3)))
