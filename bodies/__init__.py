@@ -19,10 +19,6 @@ import contextlib
 BODIES = {"outboard155": {}}
 HANDS = {"broad": {}, "sprung": {"variant": "sprung"}}
 
-BODIES.update((name, {"design": name}) for name in ("outboard155_flat", "aharobot", "xlerobot"))
-HANDS.update(cad_broad={"variant": "hand_broad"}, cad_slim={"variant": "hand_slim"}, cad_pair={"variant": "hand_pair_tube"})
-_now = []
-
 
 def settings(body="outboard155", hand="broad"):
     if body not in BODIES or hand not in HANDS:
@@ -31,6 +27,11 @@ def settings(body="outboard155", hand="broad"):
         from control import sprung
         sprung.install()
     return {**BODIES[body], **HANDS[hand]}
+
+
+BODIES.update((name, {"design": name}) for name in ("outboard155_flat", "aharobot", "xlerobot"))
+HANDS.update(cad_broad={"variant": "hand_broad"}, cad_slim={"variant": "hand_slim"}, cad_pair={"variant": "hand_pair_tube"})
+_now = []
 
 
 @contextlib.contextmanager
