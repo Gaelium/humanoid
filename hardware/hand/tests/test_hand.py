@@ -184,7 +184,7 @@ class Hand(unittest.TestCase):
             self.assertIn(name, order.text())
 
     def test_axle_joint(self):
-        """Hand calculation, not a measurement: the joint carries more than twice what a run asks for, and no fall."""
+        """Hand calculation, not a measurement: the joint carries more than 5 N m (the first six simulated runs asked for up to 2.9), and no fall."""
         self.assertGreater(wrist.allowed()[0], 5.)
         for k, limit in zip(("floor", "plate"), P.BEND):
             self.assertLessEqual(wrist.stress(wrist.allowed()[0])[k], limit + 1e-6)
