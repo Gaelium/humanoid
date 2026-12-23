@@ -6,6 +6,17 @@
  "machine": "laptop",
  "same": 76,
  "of": 76,
+ "profile": {
+  "what": "Seconds in the reference planner under cProfile on CPU 24, an efficiency core: six unfamiliar requests, all refused. contacts includes boxes (pairs of boxes in numpy) and collision (mj_collision).",
+  "rows": [
+   {"index": 6, "name": "mug/room", "plan_s": 123.8, "planned": false, "calls": 92636, "tried": 1536, "contacts": 82.9, "boxes": 49, "collision": 14.4, "housing": 12.2, "inverse": 8.3},
+   {"index": 22, "name": "block/room", "plan_s": 66.63, "planned": false, "calls": 63633, "tried": 5040, "contacts": 35.123, "boxes": 20.694, "collision": 4.121, "housing": 8.529, "inverse": 9.319},
+   {"index": 38, "name": "shelf/room", "plan_s": 25.42, "planned": false, "calls": 14576, "tried": 39600, "contacts": 5.811, "boxes": 2.426, "collision": 1.019, "housing": 1.907, "inverse": 11.586},
+   {"index": 51, "name": "sink/both", "plan_s": 55.95, "planned": false, "calls": 22802, "tried": 42720, "contacts": 19.569, "boxes": 11.072, "collision": 3.405, "housing": 2.938, "inverse": 23.071},
+   {"index": 55, "name": "rack/both", "plan_s": 37.06, "planned": false, "calls": 14177, "tried": 56160, "contacts": 9.238, "boxes": 3.713, "collision": 2.219, "housing": 1.888, "inverse": 17.895},
+   {"index": 62, "name": "cup/room", "plan_s": 103.78, "planned": false, "calls": 67434, "tried": 17280, "contacts": 51.55, "boxes": 26.701, "collision": 10.161, "housing": 8.927, "inverse": 25.987}
+  ]
+ },
  "rows": [
   {"index": 0, "task": "cup", "cell": "same", "how": "c", "same": true, "planned": true, "calls": 213, "outcome": "562dafd4c8e1c4d97fd2d3e8d944f3f524ea91678ca1a597c9cafb40a3254543", "plan_s": [0.1539, 0.0669]},
   {"index": 1, "task": "cup", "cell": "item", "how": "c", "same": true, "planned": true, "calls": 171, "outcome": "4233d2a1dd53a25fc50201547449722c9fc8a1701de6ac50243c59b4b3ef8877", "plan_s": [0.1411, 0.0675]},
