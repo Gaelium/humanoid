@@ -17,6 +17,8 @@ A job that cannot reach or plan something RETURNS a refusal; it does not raise. 
 start hold the batch. Files a job wants to keep go to the folder in $SIMQ_OUT (one per job, not tracked).
 Undo every patch before returning: one process runs many jobs. An export has no .git and an empty .local.
 Jobs always run from an export of a COMMIT, never from a working tree. Commit first, then submit.
+A job with several runs keeps each finished one with simq.parts.keep, so that a crash later in the job doesn't lose it.
+"native" in status, wait and every result line says NOT BUILT when a commit runs on slow Python code instead of rig/*.c.
 A batch name is never reused after a code change.
 """
 import argparse
@@ -38,6 +40,9 @@ def counts(db, name=None):
     q += " where b.name=?" if name else ""
     out = [dict(r) for r in db.execute(q + " group by b.name order by b.priority, b.created", (name,) if name else ())]
     for c in out:
+        native = store.native(c["commit_sha"])
+        if native not in (None, "ok"):
+            c["native"] = native
         if not c.pop("gpu"):
             continue
         c["gpu"] = gpu.state() if c["queued"] or c["running"] else "done"

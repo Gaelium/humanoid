@@ -148,6 +148,23 @@ class Lane(unittest.TestCase):
         self.submit("b", "boom", [dict(i=0)])
         gpu.run(until_empty=True, cpus=self.pin)
         self.assertIn("boom", store.results("b")[0]["error"])
+        self.submit("c", "crash", [dict(parts=1, hard=True)])
+        gpu.run(until_empty=True, cpus=self.pin)
+        line, = store.results("c")
+        self.assertEqual((line["error"].split("\n")[0], line["parts"]), ("died: signal SIGSEGV", [dict(i=0)]))
+
+    def test_a_failure_of_the_lane_ends_the_job_at_once(self):
+        """No GPU job may run on without its monitor, not even while the lane waits for a signal to stop."""
+        seen = []
+        self.submit("f", "nap", [dict(s=30)])
+
+        def failing(child, *_):
+            seen.append(child.p)
+            raise RuntimeError("no monitor")
+        with mock.patch.object(gpu, "answer", failing), mock.patch.object(threading.Event, "wait", lambda *_: seen.append(seen[0].poll())):
+            gpu.run(until_empty=True, cpus=self.pin)
+        self.assertEqual(seen[1], -signal.SIGKILL)
+        self.assertIn("no monitor", store.results("f")[0]["error"])
 
     def test_rest_does_not_count_towards_the_timeout(self):
         store.HOME.joinpath("machine.json").write_text(json.dumps(dict(name="test", workers=1, cpus=[], hold_c=90)))

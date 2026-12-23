@@ -10,10 +10,13 @@ import subprocess
 import sys
 import time
 
+from .parts import kept
+
 ROOT = Path(__file__).resolve().parents[1]
 HOME = Path(os.environ.get("SIMQ_HOME") or ROOT.parent / "simq")
 # The queue itself may run from an exported copy, which has no .git: then name a worktree here.
 REPO = Path(os.environ.get("SIMQ_REPO") or ROOT)
+LOG = ".local/native/build.log"     # in each export
 GPU = "-gpu"        # the GPU lane is machine NAME-gpu, and its jobs wait as 'queued-gpu', which no CPU worker ever claims
 # Order agreed in the brief: package 1 checks, 2 baseline, 3 scoring, then 5 and 6.
 PRIORITY = {"pkg1": 10, "pkg2": 20, "pkg3": 30, "pkg4": 35, "pkg5": 40, "pkg6": 50, "merge": 5}
@@ -89,9 +92,27 @@ def export(sha):
         (tmp / ".local").mkdir()
         # A commit may ship compiled per-step code. It is built from that commit's own source.
         if (tmp / "native" / "build.sh").exists():
-            subprocess.run(["bash", "native/build.sh"], cwd=tmp, check=True, env=dict(environment(tmp), PYTHON=sys.executable))
+            log = tmp / LOG
+            log.parent.mkdir(parents=True)
+            with open(log, "w") as f:
+                subprocess.run(["bash", "native/build.sh"], cwd=tmp, check=True, env=dict(environment(tmp), PYTHON=sys.executable), stdout=f, stderr=f)
         tmp.rename(target)
+    if native(sha) not in (None, "ok"):
+        print(f"simq: {sha[:9]}, {native(sha)}", flush=True)
     return target
+
+
+def native(sha):
+    """Did the compiled files of an export get built? "ok", or what is missing and why, or None for a commit that has none or
+    isn't exported yet. The Python code stands in for a missing file and gives the same results at about half the speed."""
+    home = HOME / "src" / sha
+    files = sorted((home / "rig").glob("*.c")) if (home / "native/build.sh").exists() else []
+    missing = [p.stem for p in files if not next((home / ".local/native").rglob(p.stem + ".so"), None)]
+    if not missing:
+        return "ok" if files else None
+    lines = (home / LOG).read_text(errors="replace").splitlines() if (home / LOG).exists() else []
+    why = next((x for x in lines if "error" in x), lines[-1] if lines else "no log")
+    return f"NOT BUILT: {', '.join(missing)}, so these runs are on slow Python code; {why[:300]}"
 
 
 def environment(cwd):
@@ -156,9 +177,11 @@ def claim(db, who, slot, gpu=False):
 
 def finish(db, row, who, slot, status, wall, answer):
     """Append the result line first, then mark the job, so a crash can only repeat work, not lose it."""
+    if status != "done":
+        answer = dict(answer, parts=kept(HOME / "runs" / row["batch"] / row["key"]))
     line = dict(v=1, batch=row["batch"], key=row["key"], job=row["id"], attempt=row["attempts"] + 1, status=status,
                 commit=row["commit_sha"], entry=row["entry"], machine=who, worker=slot, ended=round(time.time(), 1),
-                wall_s=wall, params=json.loads(row["params"]), **answer)
+                wall_s=wall, params=json.loads(row["params"]), native=native(row["commit_sha"]), **answer)
     folder = HOME / "results"
     folder.mkdir(exist_ok=True)
     with open(folder / (row["batch"] + ".jsonl"), "a") as f:
