@@ -13,7 +13,7 @@ import mujoco as mj
 import numpy as np
 
 import control
-from control import clear, core, feel, roomy, see, sprung
+from control import clear, core, feel, roomy, see, sprung, wide
 from fable import hardware, skills, skills_bimanual
 from plant import attempts, clear as scene
 from rig import api, g7, play
@@ -255,12 +255,13 @@ class Planned(unittest.TestCase):
             self.assertEqual(len(asked) > 1, item not in ("drawer", "cupboard"), item)
         case = sets.request("homestwo", 22)
         given = controllers.brief(case, {}), controllers.anonymous(case["room"])
-        usual, wide = controllers.known(*given), controllers.known(*given, roomy=True)
+        usual, more = controllers.known(*given), controllers.known(*given, roomy=True)
         self.assertNotIn("think_s", usual.prog.notes)
-        note = wide.info["roomy"]
+        note = more.info["roomy"]
         self.assertEqual((note["usual"], note["extra_mm"]), (False, 5.))
-        self.assertAlmostEqual(wide.prog.notes["think_s"], core.SETUP + core.CHECK * note["checks"], places=2)
-        prog = short(wide.prog)
+        self.assertAlmostEqual(more.prog.notes["think_s"], core.SETUP + core.COMPILED * note["checks"], places=2)
+        self.assertGreater(core.search_s(1000, "c: boxes only", "bowl"), core.search_s(1000, "python: any", "cup"))
+        prog = short(more.prog)
         prog.notes["think_s"] = .05
         robot = attempts.Robot(prog.c, prog, {})
         ctl, r = control.make(prog, robot.spec, robot.kin), robot.connect()
@@ -274,6 +275,19 @@ class Planned(unittest.TestCase):
         self.assertEqual((robot.used["think"], ctl.log["think"]["extra_s"]), (robot.extra, .05))
         self.assertAlmostEqual(robot.extra, .05)
         self.assertNotIn("schedule", robot.mon.events)
+
+    def test_the_wider_search_starts_only_after_a_refusal_and_keeps_the_usual_gaps(self):
+        case = sets.request("homesone", 50)
+        given = controllers.brief(case, {}), controllers.anonymous(case["room"])
+        with patch.object(wide, "plan", side_effect=AssertionError):
+            self.assertNotIn("wide", controllers.known(*given, wide=True).info)
+        with patch.multiple(wide, DRAWS=3000, REFINED=3000), patch.object(skills.PickPlace, "plan", lambda self: None):
+            a, b = (controllers.known(*given, wide=True) for _ in range(2))
+        self.assertIsNone(a.refusal)
+        self.assertEqual(a.prog.recipe(), b.prog.recipe())          # a fixed count, not a fixed time
+        self.assertGreaterEqual(a.prog.screen, skills.FLOOR)
+        self.assertEqual(a.prog.notes["think_s"], a.info["wide"]["think_s"])
+        self.assertGreater(a.info["wide"]["checks"], 6000)
 
     def test_the_cabinet_comes_from_the_frame_or_hangs_as_low_as_the_frame_allows(self):
         for index, found in ((10, True), (2, False)):

@@ -8,20 +8,19 @@ so nothing that plans today is refused. Nothing is sensed and no error is known 
 With more room come a few more candidates (in the skills): a top grasp 4 or 8 mm higher, a level grasp up to 8 mm further back,
 a level hold on a bin 8 mm higher, the lower hold of the carton 10 mm higher, and wider jaws on a dish or bin, which then get longer to close.
 
-The search takes robot time: control.core.SETUP once and CHECK per collision check, over all questions. The robot stands still for it at
+The search takes robot time, counted from the collision checks of all questions (control.core.search_s). The robot stands still for it at
 the start of the run (control.core.Think) and the record has the seconds under "think". The usual search is not charged anywhere.
 
 The idea and the sizes are from study_firstbuild/roomy.py on int-check4 (3739540, ff82cb9), where the planner was patched from outside.
 """
 from fable import skills
 
-from .core import CHECK, SETUP
+from .core import search_s
 
 EXTRA = (.008, .005, .0025)     # m, asked for in this order
 OPEN = (.044, .036, .029)       # m, jaws of two hands wider than the wall, in the same order. The usual: .022, on a bin .026
 ABOVE = .0015                   # m more between open tips and the support for these: wide jaws hang lower on a slanted wall
 LOW = (.068, .063)              # m, lower hold of the carton. The usual: .058
-PAIR = 2.                       # a check of two hands on a dish takes twice as long: 1.5 to 2 ms, measured on this laptop
 CLOSE, SQUEEZE = .015, 1.1      # m/s per finger, s to press
 
 
@@ -55,6 +54,6 @@ def plan(case, room, prepare=None, **options):
         if prog is not None and prog.check["feasible"]:
             break
         prog = None
-    note = dict(asked=tried, checks=calls, think_s=round(SETUP + CHECK * calls * (PAIR if room["item"] in ("bowl", "plate", "bin") else 1.), 2),
+    note = dict(asked=tried, checks=calls, think_s=search_s(calls, how, room["item"]),
                 extra_mm=1e3 * more.get("extra", more.get("slack", 0.)), usual=not more)
     return prog, skill, how, note           # score.controllers puts think_s into the notes of the program

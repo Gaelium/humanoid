@@ -5,7 +5,7 @@ camera  one depth frame from the stowed robot, then the same planner on the esti
         mode S (one frame plus near side planes) with the direct mug estimator of cx/join.py, called without the
         git checks of that module. It does not see the overhead cabinet, and it guesses mass and friction.
 
-Switches of the planning step ("planner" in a job, all off): roomy (both controllers), cabinet and rears (camera only). Package 3 writes them.
+Switches of the planning step ("planner" in a job, all off): roomy and wide (both controllers), cabinet and rears (camera only). Package 3 writes them.
 
 What a planner gets is its arguments and nothing else: a brief without seed, cell or set name, and either a room
 description or a frame. The caller keeps the true room, the errors and the seeds.
@@ -50,7 +50,7 @@ def _plan(case, room, options, think_s=0.):
     "python: reason", which is right but slow. ``think_s``: seconds that a switch of seeing took; the robot stands still for them."""
     from fable import skills
     options = dict(options)
-    fast, extra = options.pop("fast", True), {}
+    fast, wide, extra = options.pop("fast", True), options.pop("wide", False), {}
     if fast:
         from rig.planner import accelerate
     if options.pop("roomy", False):             # package 3: ask for more clearance first
@@ -67,6 +67,10 @@ def _plan(case, room, options, think_s=0.):
     found = skill.summary() if skill is not None else {}
     info = dict(checks=skill.p.calls if skill is not None else 0, candidates=found.get("tried", 0),
                 search={k: found.get(k) for k in ("deepest", "stages")}, fast=how, **extra)
+    if prog is None and wide:                   # package 3: more grasps, stops and routes, only where the lists of the skill have none
+        from control import wide as w
+        prog, info["wide"] = w.plan(case, room, accelerate if fast else None, **options)
+        think_s += info["wide"].get("think_s", 0.)
     if prog is not None and think_s:
         prog.notes["think_s"] = round(think_s, 2)
     if skill is None:

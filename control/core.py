@@ -12,6 +12,12 @@ from rig import api, play
 
 SETUP, CHECK = 1., .001         # s of robot time that a search takes during the run: once, and per collision check
                                 # (90,000 checks of a full plan take 75 s on this laptop)
+COMPILED, PAIR = .00025, .002   # s per check with rig/planner.c (0.07 to 0.22 ms on this laptop), and for two hands on a dish or bin (1.7 ms)
+
+
+def search_s(checks, how, item):
+    """Seconds of robot time that a search before the start takes. ``how``: what rig.planner.accelerate said."""
+    return round(SETUP + checks * (PAIR if item in ("bowl", "plate", "bin") else COMPILED if how == "c" else CHECK), 2)
 
 
 class Part:
