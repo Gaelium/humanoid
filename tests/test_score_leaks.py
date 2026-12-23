@@ -116,6 +116,19 @@ class Reach(unittest.TestCase):
             with self.assertRaisesRegex(leaks.Leak, "fact", msg=name):
                 leaks.check(dict(prog=bad), hidden)
 
+    def test_round_figures_are_no_leak(self):
+        """An offset that points almost along an axis has the cosine 1 in single precision, and so does half of every program."""
+        r, prog = planned("mug")
+        for angle in (1.2345e-4, np.pi / 2 - 1.7891e-5, np.pi + 3.1417e-5):
+            with patch.object(conditions.Errors, "angle", angle):
+                bot, hidden, _ = robot(r, prog)
+                spec, kin = sim.handed(bot)
+                leaks.check(dict(prog=prog, spec=spec, kin=kin, one=1., half=.5), hidden)
+                for fact in (angle, -np.sin(angle), np.float32(np.sin(angle))):
+                    if abs(abs(fact) - 1.) > 1e-6:
+                        with self.assertRaises(leaks.Leak):
+                            leaks.check(dict(fact=fact), hidden)
+
     def test_the_runner_stops_a_leak(self):
         """A planner put in by another entry runs beside the scorer's memory: what it leaves in the program is found."""
         r, plain = sets.request(sets.DEV, 1), controllers.known

@@ -194,13 +194,16 @@ def secrets(errors, seeds, salt, room, world, believed=None, request=None):
     """What is hidden in one run. ``believed``: what the controller was told; the rest of the true room is hidden too."""
     told = _numbers(room if believed is None else believed)
     hidden = [errors.angle, *errors.shift[:2], *errors.zero, *_numbers(world), *(_numbers(room) if believed is not None else ())]
-    # Whole numbers and round figures (0, .5, a default of the category) are not evidence of a leak.
-    hidden = [x for x in hidden if round(x, 3) != x and min((abs(x - y) for y in told), default=1.) > NEAR]
+    hidden = [x for x in hidden if min((abs(x - y) for y in told), default=1.) > NEAR]
     a, unit = errors.angle, errors.unit                 # the same in all conditions
     facts = np.array([a, a - np.pi, a - 2 * np.pi, a / (2 * np.pi), np.degrees(a), np.cos(a), np.sin(a), *unit, *(.5 * (unit + 1.)), *np.degrees(unit)])
     hidden = np.array([*hidden, *facts, *-facts])
+    hidden = np.concatenate([hidden, hidden.astype(np.float32)])
+    # Whole numbers and round figures (0, .5, a default of the category) are not evidence of a leak. An offset that points almost along an
+    # axis has the cosine 1 in single precision: that was a false alarm on request 11 of dev150.
+    hidden = hidden[np.round(hidden, 3) != hidden]
     seeds = sorted({float(errors.seed), *map(float, seeds), *([float(request["seed"])] if request else [])})
-    return dict(numbers=np.unique(np.concatenate([hidden, hidden.astype(np.float32), seeds])), seeds=np.array([s for s in seeds if s > 100 * WINDOW]),
+    return dict(numbers=np.unique(np.concatenate([hidden, seeds])), seeds=np.array([s for s in seeds if s > 100 * WINDOW]),
                 text=_grams(salt))
 
 
