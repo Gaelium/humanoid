@@ -46,6 +46,11 @@ CASES = dict(
     idle_hand_carrying=(9, "b", 0, -.12, "Transfer", .1, .12, None), arm_named=(10, "a", 1, .6, "Settle", .02, .09, "+feel Enter"))
 
 
+# second round, after the first showed which heights do nothing. The seconds count from the last segment of that name
+MORE = dict(belt_before_rack=(28, "a", 2, .5, "Reach", .35, .06, None), belt_before_shelf=(9, "a", 0, .12, "Reach", .5, .03, None), hand_before_rack=(28, "a", 1, -.5, "Reach", 1.12, .06, None),
+            hand_after_plain=(27, "a", 0, .12, "Withdraw", -.25, .06, None), arm_before_cupboard=(23, "a", 1, .6, "Reach", .3, .2, None))
+
+
 def once(index, options, condition="none"):
     from score import run, tricks
     from rig import g7
@@ -60,10 +65,10 @@ def once(index, options, condition="none"):
 
 def search(p):
     from score import controllers, sets
-    index, hand, joint, speed, segment, after, top, name = CASES[p["case"]]
+    index, hand, joint, speed, segment, after, top, name = {**CASES, **MORE}[p["case"]]
     request = sets.request("dev150", index)
     prog = controllers.known(controllers.brief(request, {}), request["room"]).prog
-    s = next(s for s in prog.segments if s.name == segment)
+    s = [s for s in prog.segments if s.name == segment][-(p["case"] in MORE)]
     start = round(s.t0 + after if after >= 0 else s.t1 + after, 3)
     given = lambda height, **more: dict(dict(hand=hand, joint=joint, speed=speed, height=round(height, 6), start=start, name=name), **more)
     tried, low, high, good = [], 0., top, None
@@ -104,7 +109,7 @@ def show(names):
 
 if __name__ == "__main__":
     if sys.argv[1] == "jobs":
-        for c in CASES:
+        for c in MORE if "more" in sys.argv else CASES:
             print(json.dumps(dict(case=c, **({"tail": True} if c == "arm_after" else {}))))
     else:
         show(sys.argv[2:])
