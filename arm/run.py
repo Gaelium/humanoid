@@ -95,7 +95,8 @@ def next_try(a, config, p, ask=input):
     test, sheet = todo[n], trial.nominal_sheet() if p["sheet"] is None else np.array(p["sheet"])
     name = f"{Path(a.prediction).stem}-{a.object}-{n:02d}"
     path.parent.mkdir(parents=True, exist_ok=True)
-    print(f"Try {n + 1} of {len(todo)}: {a.object} on {test['pick']}, long side {'up' if test['turn'] else 'across'} the page; goal {test['goal']}", flush=True)
+    how = "upright in the rack, its underside towards the arm" if a.object == "plate" else f"long side {'up' if test['turn'] else 'across'} the page"
+    print(f"Try {n + 1} of {len(todo)}: {a.object} on {test['pick']}, {how}; goal {test['goal']}", flush=True)
     if config.source == "mock":
         condition = predict.draw(p["ranges"], a.hidden_arm)
         r = trial.run(test, config, dict(condition, name="hidden"), 1000 * a.hidden_arm + n, sheet, a.hidden_arm, Path(a.prediction).stem, n,
