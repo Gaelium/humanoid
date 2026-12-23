@@ -173,6 +173,13 @@ package 4 up to the bridge, note it in `STATUS.md` and carry on.
   `robot-run/1` for the time stream of a trial.
 - `python -m simq --help`: submit, status, wait, results, cancel, retry, smoke. Jobs run from a
   commit, so commit on your track branch first and submit from there. The lead runs the queue.
+- **Faster runs, same results.** `G7Robot(..., stepper=rig.g7.STEPPERS["c"])` runs the compiled stepper. A
+  separate agent found it bit-identical on 48 of 48 pairs in familiar and unfamiliar rooms, so use it for
+  every batch. Check that each row's `stepper` is exactly `c`: anything else ran on slow Python. Merge
+  `integration` into your track first, then run `bash native/build.sh --strict` once (the built files moved).
+  `rig.planner.accelerate(skill)` makes planning about seven times faster; its check is running, so leave it
+  off in anything you mean to report.
+- MuJoCo 4.1.0 is not used for scores or development runs, on the CPU or the GPU. 3.3.7 on the CPU is the reference.
 - `rig/legacy.py` and `score/reproduce.py` reproduce results older than this interface.
 - Scoring leads with **delivered with touch**: right end state, no collision, drop or tip, where
   a deliberate fingertip touch on the supporting surface under the stated force limit is not a
