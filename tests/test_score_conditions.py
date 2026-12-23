@@ -1,10 +1,10 @@
 """The four conditions are the owner's, and an offset moves the whole scene. Compiles models, integrates nothing."""
+from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
 import numpy as np
 
-import control
 from fable import hardware
 from fable.world import settings, stub_plan
 from rig import g7 as sim, play, record
@@ -81,19 +81,20 @@ class WholeScene(unittest.TestCase):
         case = controllers.brief(dict(task=room["item"], options={}), {})
         plain, build, copies = places(room), hardware.build, []
 
-        def robot(prog, options, **kw):             # as control.robot, which package 3 writes
+        def robot(prog, options, **kw):             # as plant.robot, which package 3 writes
             copies.append(places(room))
             bot = sim.G7Robot(prog.c, prog, **kw)
             copies.append(places(room))
             true.append(bot.v.geom("surface").xpos.copy())
             return bot
         true = []
-        with patch.object(control, "robot", robot, create=True), patch.object(play, "run", lambda *_: "done"), \
+        with patch.object(run, "plant", SimpleNamespace(robot=robot)), patch.object(play, "run", lambda *_: "done"), \
                 patch.object(sim.G7Robot, "score", lambda self: dict(events=[], event_s={}, metrics={}, end_s=0.)), \
                 patch.object(verdict, "judge", lambda r: r), patch.object(record, "check", lambda r: r):
             run.one(dict(set=sets.DEV, index=1, controller="known", conditions=["firstbuild"]))
-        self.assertEqual(len(copies), 2)
-        self.assertGreater(np.abs(true[0] - plain["surface"]).max(), .005)         # the robot itself stands in the shifted scene
+        self.assertEqual(len(copies), 4)                # around the decoy and around the run
+        for surface in true:
+            self.assertGreater(np.abs(surface - plain["surface"]).max(), .005)     # the robot itself stands in the shifted scene
         for copy in copies:
             for name, x in plain.items():
                 np.testing.assert_array_equal(copy[name], x, name)

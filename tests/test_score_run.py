@@ -13,7 +13,7 @@ import numpy as np
 import control
 from rig import api, g7 as sim, play
 from robot.home import state_hash
-from score import compare, conditions, controllers, leaks, regress, replay, run, sets, table, tricks, verdict
+from score import compare, conditions, controllers, leaks, regress, replay, reproduce, run, sets, table, tricks, verdict
 from score.observe import Observer
 from tests.test_score_verdict import run as made
 
@@ -285,6 +285,16 @@ class Start(unittest.TestCase):
             final.append((state_hash(bot.v), bot.v.qacc_warmstart.tobytes()))
         self.assertEqual(final[0], final[1])
         self.assertEqual(final[0], final[2])
+
+    def test_the_owners_rows_keep_the_old_start(self):
+        class Seen(Exception):
+            pass
+
+        def robot(*_, **kw):
+            raise Seen(kw["held"], np.abs(kw["zero"]).max() > 0.)
+        with patch.object(sim, "G7Robot", robot), self.assertRaises(Seen) as seen:
+            reproduce.one(dict(task="drawer", cell="item", condition="mid", block="homesone", index=29))
+        self.assertEqual(seen.exception.args, (False, True))
 
     def test_both_steppers_from_the_new_start(self):
         final = []
