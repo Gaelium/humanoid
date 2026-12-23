@@ -36,16 +36,24 @@ def plain(name):
 
 
 def logged(path):
-    """-> (header, seconds from the first to the last time in the log, reason it ended or None)"""
-    rows = record.read_stream(path)
+    """-> (header, seconds from the first to the last time in the log, reason it ended or None). A log whose last line was cut
+    off, because the laptop or the program stopped, is read up to there. None if it is no log of an arm."""
+    rows = []
+    for line in path.read_text(errors="replace").splitlines():
+        try:
+            rows.append(json.loads(line))
+        except ValueError:
+            break
+    if not rows or not isinstance(rows[0], dict) or rows[0].get("format") != record.STREAM:
+        return None
     times = [r["t"] for r in rows if isinstance(r.get("t"), (int, float))]
     end = rows[-1] if rows[-1]["kind"] == "end" else {}
     return rows[0], (max(times) - min(times) if times else 0.), end.get("stop")
 
 
 def trials(folders):
-    """Every motion of the real arm that these folders know of."""
-    out = {}
+    """-> ({id: trial} for every motion of the real arm that these folders know of, [files that are no log])"""
+    out, unread = {}, []
     for folder in map(Path, folders):
         rows = {}
         if (folder / "tries.jsonl").exists():
@@ -59,8 +67,12 @@ def trials(folders):
         for name in sorted({*rows, *logs}):
             r, path, head, length, stop = rows.get(name), logs.get(name), {}, None, None
             if path:
-                head, length, stop = logged(path)
-                if not r and head["source"] != "real":
+                got = logged(path)
+                if got:
+                    head, length, stop = got
+                else:
+                    unread.append(str(path))
+                if not r and head.get("source") != "real":
                     continue
             start, from_file = when((r or {}).get("started_at") or head.get("started_at")), False
             if start is None and path:                          # the log was closed when the arm had stopped
@@ -70,7 +82,7 @@ def trials(folders):
             seconds = length if length is not None else (r or {}).get("duration_s", 0.)
             out[name] = dict(trial=name, folder=str(folder), log=path and path.name, has_result=r is not None, worked=r and r["delivered"], stop=stop or (r or {}).get("metrics", {}).get("stop"),
                              said=(r or {}).get("film"), start=start, start_from="date of the log file" if from_file else "record" if start else None, seconds=seconds)
-    return out
+    return out, unread
 
 
 def filmed(folder):
@@ -130,7 +142,7 @@ def tie(films, known):
 
 
 def index(folder, tries):
-    known = trials(tries)
+    known, unread = trials(tries)
     films, other = filmed(folder)
     tie(films, known)
     per = {n: [f["file"] for f in films if f["trial"] == n] for n in known}
@@ -142,7 +154,7 @@ def index(folder, tries):
                 counts=dict(trials=len(rows), with_film=len(rows) - len(bare), without_film=len(bare), films=len(films), films_without_trial=sum(f["trial"] is None for f in films),
                             trials_with_several_films=sum(len(r["films"]) > 1 for r in rows)),
                 trials_without_film=bare, films_without_trial=[f["file"] for f in films if f["trial"] is None],
-                films=[dict(f, recorded=text(f["recorded"])) for f in films], trials=rows, other_files=other)
+                films=[dict(f, recorded=text(f["recorded"])) for f in films], trials=rows, other_files=other, unread_logs=unread)
 
 
 def report(z):
@@ -153,6 +165,7 @@ def report(z):
     out += [f"  no trial: {n}" for n in z["films_without_trial"]]
     out += [f"  {f['file']}: {note}" for f in z["films"] for note in f["notes"]]
     out += [f"  {r['trial']}: several films, {', '.join(r['films'])}" for r in z["trials"] if len(r["films"]) > 1]
+    out += [f"  not a log that can be read, look at it by hand: {n}" for n in z["unread_logs"]]
     return "\n".join(out)
 
 

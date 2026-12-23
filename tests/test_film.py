@@ -399,6 +399,15 @@ class Real(unittest.TestCase):
         z = match.index(self.films, [self.tries])
         self.assertEqual(z["trials_without_film"], ["p1-cup-01", "p1-cup-01.1"])
 
+    def test_a_log_that_was_cut_off_still_counts(self):
+        trial(self.tries, "p1-cup-01", self.at(0), result=False)
+        with open(self.tries / "p1-cup-01.jsonl", "a") as f:
+            f.write('{"kind": "cmd", "t": 9')
+        (self.tries / "p1-cup-02.jsonl").write_text("")
+        z = match.index(self.films, [self.tries])
+        self.assertEqual((z["trials_without_film"], z["unread_logs"]), (["p1-cup-01"], [str(self.tries / "p1-cup-02.jsonl")]))
+        self.assertIn("by hand", match.report(z))
+
     def test_nothing_there_yet(self):
         z = match.index(self.films, [])
         self.assertIn("0 of 0 real trials have a film", match.report(z))
