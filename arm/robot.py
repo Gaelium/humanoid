@@ -245,12 +245,12 @@ class ArmRobot(api.Robot):
         span, speed = now - self.jaw_seen[0][0], 0.
         if span > .1:
             speed = max(0., q - self.jaw_seen[0][1]) / span
-        still = now - self.pushing > .4 and speed < .2 * most / dt
+        still = now - self.pushing > .4 and speed < .05 * most / dt      # a slow jaw is not a stopped one: with a late servo it would stay slow
         touching = still or abs(self.reading.jaw_load[TAG]) >= .5 * effort / self.jaw_full + .05    # 0.05: friction, a guess
-        lead = effort / self.jaw_kp                 # a moving jaw trails its goal, so allow more until it touches,
-        if not touching:                            # but never more than 0.4 of full scale if it hits something now
-            lead = min(lead + .1 * most / dt, max(lead, .4 * self.jaw_full / self.jaw_kp))
-        return min(max(g, q) + most, q + speed * dt + lead, m.joint[-1])     # q is one cycle old when the goal arrives
+        # A moving jaw trails its goal, so the goal may lead by more until it touches: by 0.4 of full scale, which is what a hard
+        # rim then meets at first. A late servo closes slowly this way, but no harder.
+        lead = max(effort, 0. if touching else .4 * self.jaw_full) / self.jaw_kp
+        return min(max(g, q) + most, q + lead, m.joint[-1])
 
     def _joint7(self, ticks):
         return float(ticks_to_rad(ticks[6], self.mapping[6]))

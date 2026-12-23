@@ -54,6 +54,7 @@ class Seg:
     open_m: float
     force: float = None
     seconds: float = 0.
+    width: float = None             # of what the jaw closes on
 
 
 class Hand:
@@ -198,7 +199,7 @@ def plan(test, spec, kin, feel=False):
         first = [Seg("approach", enter, opened), Seg("reach", down, opened)]
         if feel:
             first += [Seg("+feel table", search, opened, None, 2. * FEEL_M / FEEL_SPEED), Seg("back off", np.array([search[-1], shut[0]]), opened, None, .2)]
-        segs = [*first, Seg("close", shut, opened, force, 1.2 if kind == "plate" else .4),
+        segs = [*first, Seg("close", shut, opened, force, 1.2 if kind == "plate" else .4, width),
                 Seg("lift", up, opened, force), Seg("carry", mid, opened, force), Seg("lower", land, opened, force),
                 Seg("open", land[-1:], min(jaw.max_open, width + gap), None, .7), Seg("leave", off, opened), Seg("home", leave, opened)]
         for s in segs:
@@ -229,9 +230,11 @@ def along(path, s):
 
 
 class ArmPlayer(play.Player):
-    def __init__(self, segs, spec, kin, width):
+    def __init__(self, segs, spec, kin):
         self.segs, self.spec, self.kin = segs, spec, kin
-        self.empty = .5 * (width + spec.notes["closed_m"])      # a jaw that closes further than this holds nothing
+        width = next(s.width for s in segs if s.phase == "close")
+        self.empty = .5 * (width + spec.notes["closed_m"])      # a jaw that closes further than this holds nothing,
+        self.wide = width + .010                                # and one still open wider than this has not reached the object
         self.k, self.since, self.outcome = 0, None, None
         self.seen, self.loads, self.felt, self.touches = [], [], None, []      # felt: m the table is higher than believed
 
@@ -277,7 +280,7 @@ class ArmPlayer(play.Player):
             return p + self.spec.notes["finger"][1] * R[:, 0]
         J = np.array([tip(q + d) - tip(q) for d in 1e-4 * np.eye(6)]) / 1e-4       # the force has a sideways part: the tip drags
         push = [-np.linalg.lstsq(J, x - np.median(self.loads[4:10], axis=0), rcond=None)[0][2] for x in self.loads[-2:]]
-        if min(push) < FEEL_N:
+        if min(push) < FEEL_N:                      # a noisy load reading ends the search early, on nothing: better than pressing harder
             return False
         self.felt = Hand(self.kin[TAG]).low(q, s.open_m)
         moved = []
@@ -294,12 +297,12 @@ class ArmPlayer(play.Player):
         if s.phase == "close":                      # until the jaw has stopped for 0.3 s
             self.seen = [(a, g) for a, g in self.seen if t - a < .5] + [(t, reading.jaw[TAG])]
             still = t - self.seen[0][0] > .3 and abs(self.seen[0][1] - reading.jaw[TAG]) < .0005
-            return still or t - self.since > 10.
+            return still or t - self.since > 25.      # a jaw with a late servo closes at 5 mm/s
         near = .002 if s.phase in ("approach", "reach", "carry") else .02
         return np.abs(reading.q[TAG] - s.path[-1]).max() < near or t - self.since > s.seconds + 1.
 
     def finished(self, s, reading):
-        if s.phase in ("close", "carry") and reading.jaw[TAG] < self.empty:
+        if s.phase in ("close", "carry") and not self.empty <= reading.jaw[TAG] <= self.wide:
             self.outcome = "missed" if s.phase == "close" else "dropped"
             here = reading.q[TAG]
             back = Seg("home", np.vstack([here, self.segs[1].path[0], self.segs[-1].path[-1]]), self.segs[0].open_m)
@@ -311,7 +314,5 @@ def make(test, spec, kin, feel=False, **options):
     """The controller for one test, in the manner of control.make: options are off by default."""
     if options:
         raise ValueError(f"Unknown controller options {sorted(options)}")
-    segs = plan(test, spec, kin[TAG], feel)
-    size = test.get("size") or SIZES[test["object"]]
-    return ArmPlayer(segs, spec, kin, size[3] if test["object"] == "plate" else min(size[:2]))
+    return ArmPlayer(plan(test, spec, kin[TAG], feel), spec, kin)
 

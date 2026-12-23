@@ -169,6 +169,22 @@ class Loop(unittest.TestCase):
         self.assertTrue(trial.judge("block", list(bus.rows), AT["goal"])[0])
 
 
+    def test_a_late_servo_still_closes_the_jaw(self):
+        """It closes slowly, but a slow jaw is not a stopped one, and it does not hit a hard rim beyond the load limit."""
+        for test in (TEST, dict(object="plate", pick="P4", goal="P4", turn=0)):
+            for c in ({}, dict(delay_ms=120.)):
+                r = trial.run(test, CONFIG, c, 1)
+                self.assertTrue(r["delivered"], (test, c, r["metrics"]))
+
+    def test_a_jaw_still_open_is_not_a_grip(self):
+        p = player.make(AT, robot.spec_for(CONFIG), {"a": trial.kinematics("stock")})
+        shut = next(s for s in p.segs if s.phase == "close")
+        q0 = player.home(trial.kinematics("stock"))
+        for mm, outcome in ((shut.width * 1e3 + 1., None), (shut.width * 1e3 + 20., "missed"), (2., "missed")):
+            p.k, p.outcome = p.segs.index(shut), None
+            p.finished(shut, mock.Mock(jaw={"a": 1e-3 * mm}, q={"a": q0}))
+            self.assertEqual(p.outcome, outcome)
+
     def test_the_owner_s_try_holds_the_arm_until_a_key(self):
         """The path of a real try, on the mock: guided start, stop key, hold at the end, log."""
         master, slave = os.openpty()

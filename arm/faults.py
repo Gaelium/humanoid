@@ -123,6 +123,7 @@ def case(kind, moment, folder=None):
 
 def _made(folder):
     folder.mkdir(parents=True, exist_ok=True)
+    (folder / "run.jsonl").unlink(missing_ok=True)      # half a log from an attempt the queue stopped
     return folder
 
 
