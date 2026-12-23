@@ -43,6 +43,13 @@ class Descriptors(unittest.TestCase):
                     self.assertIn(field["source"], doc["sources"])
                     self.assertIn("value", field)
 
+    def test_every_new_body_says_what_flatters_it(self):
+        for name in bodies.ROBOTS[1:]:
+            told = model.SPEC[name]["flatters"]
+            self.assertTrue(told)
+            switches = {w.strip(".") for text in told if "Switch:" in text for w in text.split() if w.strip(".") in bodies.BODIES}
+            self.assertEqual(switches, {v for v, of in bodies.VARIANTS.items() if of == name})
+
     def test_aha_is_measured_and_none_of_its_files_is_here(self):
         aha, doc = model.SPEC["aharobot"], json.loads((model.DATA / "bodies.json").read_text())
         self.assertFalse(aha["commercial_use"])

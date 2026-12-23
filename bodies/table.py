@@ -2,7 +2,7 @@
 
     python -m bodies.table                                      costs, planning screen, no success yet
     python -m simq results BATCH > runs.jsonl
-    python -m bodies.table --runs runs.jsonl [--condition NAME] with delivered success of the comparison
+    python -m bodies.table --runs runs.jsonl --condition mid --controller known       with delivered success of the comparison
     python -m bodies.table --hand-usd 144                       with another price for the goods of the pair of hands
     python -m bodies.table --json
 
@@ -24,13 +24,13 @@ WAITING = "waiting for the comparison runs"
 PRESENT = "outboard155"
 
 
-def runs(lines, condition=None):
+def runs(lines, condition=None, controller=None):
     """run/1 records from simq result lines, or bare ones."""
     for line in lines:
         row = json.loads(line)
         answer = row.get("record", row) or {}
         for r in answer.get("runs", [answer]):
-            if r.get("format") == "run/1" and (condition is None or r["condition"]["name"] == condition):
+            if r.get("format") == "run/1" and condition in (None, r["condition"]["name"]) and controller in (None, r["controller"]):
                 yield r
 
 
@@ -122,6 +122,9 @@ def show(t):
     for body, r in t["rows"].items():
         if r["licence_link"]:
             print(f"Licence of {body}: {r['licence']} {r['licence_link']} (read {r['licence_read']})")
+    for body in t["rows"]:
+        for text in SPEC[body].get("flatters", ()):
+            print(f"Simulation flatters {body}: {text}")
     print(f"Recommendation: {t['recommend'] or 'none'} ({t['why']})")
     print(f"Rule: cheaper than {PRESENT}, within {t['points']} points of the best body, under {t['ceiling']:,} dollars with the {t['reserve']:.0%} reserve.")
     ends = "; ".join(f"{b} {r['reserve_range'][0]:,.0f} to {r['reserve_range'][1]:,.0f}" for b, r in t["rows"].items())
@@ -133,10 +136,11 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--runs")
     ap.add_argument("--condition")
+    ap.add_argument("--controller", choices=("known", "camera"))
     ap.add_argument("--hand-usd", type=float)
     ap.add_argument("--json", action="store_true")
     a = ap.parse_args()
-    t = build(list(runs(Path(a.runs).read_text().splitlines(), a.condition)) if a.runs else (), a.hand_usd)
+    t = build(list(runs(Path(a.runs).read_text().splitlines(), a.condition, a.controller)) if a.runs else (), a.hand_usd)
     print(json.dumps(t, indent=1)) if a.json else show(t)
 
 

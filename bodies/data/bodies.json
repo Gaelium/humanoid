@@ -46,6 +46,10 @@
   },
   "outboard155_flat": {
    "title": "Outboard155 with a flat forearm",
+   "flatters": [
+    "Beams, joints and glue lines are rigid, as on outboard155.",
+    "No supplier size is confirmed for the 60 x 24 x 2 mm tube. Never built or weighed."
+   ],
    "licence": "own design",
    "licence_link": null,
    "licence_read": null,
@@ -71,6 +75,15 @@
   },
   "aharobot": {
    "title": "AhaRobot, measured in the makers' files",
+   "flatters": [
+    "Goals arrive at 200 Hz; the makers' firmware recomputes its joints every 15 ms. Switch: body aharobot_66hz.",
+    "Shoulder and elbow have a well damped loop; the firmware has no damping term. Switch: body aharobot_own.",
+    "The joint stiffness is constant; in the firmware it falls from 230 to 77 N m/rad beyond 3 mrad. No switch.",
+    "The planner may ask for more than the firmware's 2.45 rad/s2 in the arm and .10 m/s2 in the lift. No switch.",
+    "Masses come from the CAD files and were never weighed; 29 of the published 51 kg have no place in them and are given the height of the CAD base, .37 m.",
+    "Rails, printed brackets and the lift belt are rigid; play of 5 mrad is a guess.",
+    "It has the common wrist, hand and depth camera, not its own single servos, jaw and colour camera."
+   ],
    "licence": "GPL-3.0 text with additional restrictions. README: \"This project is licensed under the GNU General Public License v3.0 (GPL-3.0) with additional restrictions\", \"You may not use the material for commercial purposes\", \"Modifications must also prohibit commercial use\", \"This project explicitly prohibits ANY commercial use, including but not limited to selling products based on this project.\"",
    "licence_link": "https://github.com/hilookas/Astra_Hardwares/blob/27528e9831311ebd2a5b1e9a651940c1c18a08d3/README.md",
    "licence_read": "2026-12-23",
@@ -139,6 +152,13 @@
   },
   "xlerobot": {
    "title": "XLeRobot as published, fixed height, 5-axis arms",
+   "flatters": [
+    "Goals arrive at 200 Hz for both arms; no loop rate of the makers was found, so there is no switch.",
+    "The drives hold their rated torque without warming up or losing voltage.",
+    "Printed links, clamps and the household cart are rigid; play of half a degree per joint is a guess.",
+    "Wheel and caster places are read off a photo, and tipping depends on them.",
+    "It has the common hand and depth camera, not its own jaw and colour camera."
+   ],
    "licence": "Apache-2.0: commercial use allowed, licence text and notices stay with copies and changes",
    "licence_link": "https://github.com/Vector-Wangel/XLeRobot/blob/7af6d56384391a04f5e9ec4978639eb59c0bf113/LICENSE",
    "licence_read": "2026-12-22",
