@@ -415,9 +415,12 @@ class Pictures(unittest.TestCase):
         self.assertNotEqual(cams[1], cams[0])
 
     def test_the_sentence_belongs_to_the_ring_and_numbers_to_their_units(self):
-        a, b, c = (dict(t=t, bad=bad, text=text) for t, bad, text in ((6.2, True, "a"), (8.2, True, "b"), (8.5, False, "c")))
-        take = SimpleNamespace(moments=[a, b, c], first=a)
-        self.assertEqual([(z := draw.caption(take, t)) and z["text"] for t in (6.1, 6.2, 8.1, 8.2, 10.6, 10.8, 20.)], [None, "a", "a", "b", "b", "a", "a"])
+        a, b, c = (dict(t=t, text=text, at=[text]) for t, text in ((6.2, "a"), (8.2, "b"), (8.5, "hidden")))
+        take = SimpleNamespace(marked=[a, b, c], first=a)
+        eye = SimpleNamespace(take=take, seen={}, size=(9, 9), camera=lambda t: None)
+        eye.spots, eye.now = lambda z, cam: draw.Eye.spots(eye, z, cam), lambda t: draw.Eye.now(eye, t)
+        with patch.object(view, "shows", lambda take, t, spots, cam, size: spots != ["hidden"]):
+            self.assertEqual([(z := draw.shown([eye], take, t)) and z["text"] for t in (6.1, 6.2, 8.1, 8.2, 10.6, 10.8, 20.)], [None, "a", "a", "b", "b", "a", "a"])
         _, d = clip.canvas()
         for text in ("6.2 s: The left fingers hit the table with up to 124 N", "The spoon ended 151 mm from its goal, 25 mm is allowed, and more"):
             for width in range(300, 900, 40):
@@ -466,7 +469,7 @@ class Pictures(unittest.TestCase):
             for more, camera, label in ((cut, cut[0][2], ["wall cabinet, not seen by the camera"]), ((), hidden, [])):
                 one = draw.Eye(take, hidden, *size, more)
                 with patch.object(one, "mark", lambda picture, at, text: rings.append(text)):
-                    one.picture(.4), one.picture(.6)
+                    one.picture(.4, one.now(.4)), one.picture(.6, one.now(.6) or event)
                 self.assertEqual(([c is camera for c in used], rings), ([True, True], label))
                 used.clear(), rings.clear()
             picture = Image.new("RGB", size)

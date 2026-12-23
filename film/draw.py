@@ -113,21 +113,28 @@ class Eye:
     def camera(self, t):
         return next((cam for a, b, cam in self.cuts if a <= t < b), self.cam)
 
-    def picture(self, t, long=RING):
-        """The picture at a time of the run, with a red ring around each place where something went wrong in the last ``long`` seconds. No ring
-        where the place cannot be seen: it would lie around something else."""
+    def spots(self, z, cam):
+        """The places of an event that this camera shows."""
+        if (id(z), id(cam)) not in self.seen:
+            self.seen[id(z), id(cam)] = [x for x in z["at"] if view.shows(self.take, z["t"], [x], cam, self.size)]
+        return self.seen[id(z), id(cam)]
+
+    def now(self, t):
+        """The event on show: the newest of the last RING seconds whose place this picture shows."""
+        return next((z for z in reversed(self.take.marked) if 0 <= t + 1e-6 - z["t"] < RING and self.spots(z, self.camera(t))), None)
+
+    def picture(self, t, event=None, long=RING):
+        """The picture at a time of the run, with red rings where this event happened, for ``long`` seconds. No ring where the place cannot be
+        seen: it would lie around something else."""
         cam = self.camera(t)
         now = min(t, self.take.end)
         self.r.update_scene(self.take.at(now), camera=cam, scene_option=self.bare)
         if self.ring is not None:
             ring(self.r.scene, self.ring)
         out = Image.fromarray(self.r.render())
-        for n, z in enumerate(self.take.marked):
-            if 0 <= t - z["t"] < long:
-                if (n, id(cam)) not in self.seen:
-                    self.seen[n, id(cam)] = [x for x in z["at"] if view.shows(self.take, z["t"], [x], cam, self.size)]
-                for point, _ in self.seen[n, id(cam)]:
-                    self.mark(out, view.project(point, cam, *self.size), f"{z['missed']}, not seen by the camera" if z["missed"] and self.size[0] > W // 3 else "")
+        if event and 0 <= t + 1e-6 - event["t"] < long:
+            for point, _ in self.spots(event, cam):
+                self.mark(out, view.project(point, cam, *self.size), f"{event['missed']}, not seen by the camera" if event["missed"] and self.size[0] > W // 3 else "")
         return out
 
     def mark(self, picture, spot, label=""):
@@ -157,9 +164,10 @@ def told_cuts(takes_cuts):
     return [dict(from_s=round(a, 2), to_s=round(b, 2), azimuth=c.azimuth, elevation=c.elevation, distance=round(c.distance, 3)) for a, b, c in takes_cuts]
 
 
-def caption(take, t):
-    """The event that the sentence under a picture names: the one that has its ring just now, else the first that went wrong."""
-    return next((z for z in reversed(take.moments) if z["bad"] and 0 <= t + 1e-6 - z["t"] < RING), take.first if take.first and t >= take.first["t"] - 1e-6 else None)
+def shown(eyes, take, t):
+    """One event at a time: the one that gets the rings and the sentence under the picture. The first that went wrong, once it has happened, when no
+    picture shows a newer one. eyes: the large picture first"""
+    return next((z for z in (eye.now(t) for eye in eyes) if z), take.first if take.first and t >= take.first["t"] - 1e-6 else None)
 
 
 def elsewhere(draw, eye, t, x=20):
@@ -290,18 +298,18 @@ def single(take, ref, out, speed=1., watch=None, stills=None):
 
     def frame(t, still):
         picture, draw = clip.canvas()
-        shown = [z for z in take.moments if z["t"] <= t + 1e-6]
+        so_far, event = [z for z in take.moments if z["t"] <= t + 1e-6], shown(eyes, take, t)
         for eye, at in zip(eyes, ((0, 128), (1314, 128))):
-            picture.paste(eye.picture(t), at)
+            picture.paste(eye.picture(t, event), at)
         if r["executed"]:
             header(draw, title, second, "picture stopped" if still else speed_text(speed), f"{t:.1f} s of {end:.1f} s")
             bar(draw, t, end, first, 976, phases=take["about"]["phases"])
         else:
             header(draw, title, second, "still picture")
-        side(draw, r, [z for z in shown if z["bad"]])
+        side(draw, r, [z for z in so_far if z["bad"]])
         elsewhere(draw, eyes[0], t)
         pill(draw, 20, 146, f"Step: {words.phase(take.phase(t))}" if r["executed"] else "The robot does not move", 34, INK, WHITE)
-        z = caption(take, t) or (shown[-1] if shown else None)
+        z = event or (so_far[-1] if so_far else None)
         if z:
             put(draw, 24, 1010, f"{z['t']:.1f} s: {z['text']}", 40, RED if z["bad"] else TEAL, True, width=W - 48)
         elif not r["executed"]:
@@ -369,8 +377,8 @@ def pair(takes, refs, out, speed=1., watch=None, stills=None):
         picture, draw = clip.canvas()
         header(draw, title, second, "picture stopped" if still else speed_text(speed), f"{t:4.1f} s")
         for n, (take, ref, eye) in enumerate(zip(takes, refs, eyes)):
-            x, r, first = n * (W - HALF[0]), take["record"], take.first
-            picture.paste(eye.picture(t), (x, 128))
+            x, r, first, event = n * (W - HALF[0]), take["record"], take.first, shown([eye], take, t)
+            picture.paste(eye.picture(t, event), (x, 128))
             elsewhere(draw, eye, t, x + 20)
             y = put(draw, x + 20, 128 + HALF[1] + 14, words.controller(r), 34, bold=True, width=HALF[0] - 40, most=2)
             y = put(draw, x + 20, y, ref.get("label") or "not labelled", 28, GREY, width=HALF[0] - 40)
@@ -380,8 +388,8 @@ def pair(takes, refs, out, speed=1., watch=None, stills=None):
                 word, color = verdict_words(r)
                 sign(draw, x + 60, y + 104, 32, r["delivered_with_touch"])
                 draw.text((x + 110, y + 78), word, font=face(44, True), fill=color)
-            if z := caption(take, t):
-                put(draw, x + (420 if over else 20), y + 66, f"{z['t']:.1f} s: {z['text']}", 32, RED, True, width=HALF[0] - (440 if over else 40), most=3)
+            if event:
+                put(draw, x + (420 if over else 20), y + 66, f"{event['t']:.1f} s: {event['text']}", 32, RED, True, width=HALF[0] - (440 if over else 40), most=3)
         put(draw, 20, H - 44, "The robot is not told: " + words.errors(a["condition"]).split(": ", 1)[-1], 28, GREY, width=W - 40)
         return picture
 
@@ -442,7 +450,7 @@ def grid(takes, refs, out, speed=1., watch=None, stills=None):
             if stills is not None and n not in keep and n < stop / speed * FPS - 1:
                 tile.append(None)
                 continue
-            image = eye.picture(t, 1.5 * speed)
+            image = eye.picture(t, take.first, 1.5 * speed)       # the one that the tile names
             data = io.BytesIO()
             image.save(data, "JPEG", quality=93, subsampling=0)
             tile.append(data.getvalue())
