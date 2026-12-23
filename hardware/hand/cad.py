@@ -21,10 +21,9 @@ PARTS = {
     "face": ("petg", 2, "y+"), "skin": ("tpu", 2, "y+"), "cartridge": ("petg", 2, "y-"), "toe": ("petg", 2, "z-"),
     "cap": ("tpu", 2, "z-"), "rack_l": ("petg", 1, "x+"), "rack_r": ("petg", 1, "x+"), "pinion": ("petg", 1, "x+"),
     "sleeve": ("petg", 4, "z-")}
-BOUGHT = ("servo", "rod", "bearing", "screw", "gears")
+BOUGHT = ("servo", "rod", "bearing", "screw", "gears", "plug")
 # screw head: (radius, height). Low button and socket heads by ISO 7380 and ISO 4762, 90 degree countersunk by ISO 10642
 HEAD = dict(button3=(2.85, 1.65), button25=(2.35, 1.5), socket3=(2.75, 3.), flat3=(3., 1.7), tap2=(2., 1.4), flat5=(4.65, 2.8))
-SERVO_HOLES = (29., 10.25), (29., -10.25), (8.3, 10.25)     # from the shaft, seen on a servo that looks along +x
 
 
 def box(x0, x1, y0, y1, z0, z1):
@@ -61,11 +60,11 @@ def frame(h):
     x0, x1 = P.PLATE
     out = box(x0, x1, -w, w, -P.SPAN, P.SPAN).fuse(
         box(x1 - .01, P.FRONT, inner, w, -P.SPAN, P.SPAN), box(x1 - .01, P.FRONT, -w, -inner, -P.SPAN, P.SPAN))
-    cuts = [rod("x", P.HORN[2] / 2., x0 - 1, x1 + 1, P.AXIS_Y, 0.)]
+    cuts = [rod("x", P.HORN_HOLE / 2., x0 - 1, x1 + 1, P.AXIS_Y, 0.)]
     c = P.CASE_CLEAR                                                # servo case and its raised patch
     y0, y1 = P.AXIS_Y - 10.11 - c, P.AXIS_Y + 35.12 + c
     cuts += [box(x0 - 1, P.SERVO_FACE, y0, y1, -12.37 - c, 12.37 + c), box(x0 - 1, P.SERVO_FACE + 1.25, P.AXIS_Y + 8.97 - c, y1, -7. - c, 7. + c)]
-    for y, z in SERVO_HOLES:
+    for y, z in P.SERVO_HOLES:
         cuts += [rod("x", 1.1, x0 - 1, x1 + 1, P.AXIS_Y + y, z), rod("x", 2.3, x1 - 3., x1 + 1, P.AXIS_Y + y, z)]
     for s in (1, -1):
         for z in P.RODS:                                            # blind on the -y side, open on the other
@@ -102,27 +101,27 @@ def palm(h):
     Open to the front, where the frame closes it. Printed on its back plate, without supports."""
     x0, x1, x2, x3 = P.PALM
     w, (lo, hi), f, t, c = P.PALM_Y, P.PALM_Z, P.half(h), 3., P.CASE_CLEAR
-    radius, boss, end = P.AXLE
+    radius, boss, end, seat = P.AXLE
     parts = [box(x0, x1, -w, w, lo, hi), box(x1 - .01, x2, -w, w, hi - t, hi), box(x1 - .01, x2, -w, w, lo, lo + t),
              box(x1 - .01, x2, w - P.PALM_WALL, w, lo, hi), box(x1 - .01, x2, -w, P.PALM_WALL - w, lo, hi), rod("x", boss, x1 - .01, end, 0., 0.)]
     for s, z in ((1, hi), (-1, -lo)):                               # bars, with 45 degree slopes below them on the printer
         line = [(x2 - 1. - (z - t - 17.) - 3., s * (z - .5)), (x2 - 4. - (z - t - 17.), s * (z - t)), (x2 - 4., s * 17.), (x3, s * 17.),
                 (x3, s * P.SPAN), (x2 + P.SPAN - z, s * P.SPAN), (x2, s * z), (x2 - 1., s * (z - .5))]
         parts.append(cq.Workplane("XZ", origin=(0, f, 0)).polyline(line).close().extrude(2. * f).val())
-    cuts = [rod("x", radius + .05, x0 - 1, end - 4., 0., 0.), rod("x", 2.7, x0, end + 1, 0., 0.),
+    cuts = [rod("x", radius + .05, x0 - 1, seat, 0., 0.), rod("x", 2.7, x0, end + 1, 0., 0.),
             cq.Solid.makeCone(2.5, 5.3, 2.8, cq.Vector(end - 2.8, 0, 0), cq.Vector(1, 0, 0))]
     y, z = P.palm_screws(h)
     for s in (1, -1):
         at = s * P.ROLL_Y
         near, step, far = at - s * (10.11 + c), at + s * (8.97 - c), at + s * (35.12 + c)
-        cuts += [rod("x", P.HORN[2] / 2., x0 - 1, x1 + 1, at, 0.), box(P.ROLL_FACE, x1 + 1, *sorted((near, far)), -12.37 - c, 12.37 + c),
+        cuts += [rod("x", P.HORN_HOLE / 2., x0 - 1, x1 + 1, at, 0.), box(P.ROLL_FACE, x1 + 1, *sorted((near, far)), -12.37 - c, 12.37 + c),
                  box(P.ROLL_FACE - 1.25, x1 + 1, *sorted((step, far)), -7. - c, 7. + c)]
-        for v, u in SERVO_HOLES:
+        for v, u in P.SERVO_HOLES:
             cuts += [rod("x", 1.1, x0 - 1, x1 + 1, at + s * v, -s * u), rod("x", 2.3, x0 - 1, x0 + 3., at + s * v, -s * u)]
         for r in (1, -1):
             cuts += [rod("x", 1.7, x2 - 5., x3 + 1, s * y, r * z), box(*P.NUT, s * y - 2.8, s * y + 2.8, *sorted((r * (z - 3.2), r * 30.)))]
         cuts.append(box(57., 79., *sorted((s * (w - 6), s * (w + 1))), -11., 11.))
-        cuts += [box(57., 79., *sorted((s * a, s * (a + 27.))), -30., 30.) for a in (5., 40.)]      # cables, screwdriver, weight
+        cuts += [box(57., 79., *sorted((s * a, s * b)), -30., 30.) for a, b in ((P.AXLE_CLEAR, 32.), (40., 67.))]      # cables, screwdriver, weight
     return solid(parts[0].fuse(*parts[1:]).cut(*cuts))
 
 
@@ -147,15 +146,16 @@ def finger(h):
     for z in (up, -down):                                           # the sleeve stops at a ledge, the rod passes it
         cuts += [rod("y", P.SEAT / 2., 0., t - P.LEDGE, P.ROD_X, z), rod("y", P.ROD_D / 2. + .7, 0., t + 1, P.ROD_X, z)]
     cuts += [rod("x", P.THREAD25 / 2., P.LEG[0] - 1, P.LEG[1] + .1, y, screws(h)[1]) for y in screws(h)[0]]
-    cuts += [rod("y", P.THREAD3 / 2., 0., t + 1, 139., z) for z in (-20., 20.)]
-    cuts += [rod("y", P.THREAD3 / 2., 0., 10.5, 131., z) for z in (-20., 20.)]
+    (near, short), (far, _) = P.FACE_SCREWS
+    cuts += [rod("y", P.THREAD3 / 2., 0., t + 1, far, z) for z in (-20., 20.)]
+    cuts += [rod("y", P.THREAD3 / 2., 0., short + 2.5, near, z) for z in (-20., 20.)]
     return solid(parts[0].fuse(*parts[1:]).cut(*cuts))
 
 
 def face(h):
     s = P.TOE_WIDTH / 2.
     out = box(P.HEEL, P.HEEL_END, P.SKIN, P.SKIN + P.FACE, -s, s)
-    for x in (131., 139.):
+    for x, _ in P.FACE_SCREWS:
         for z in (-20., 20.):                                       # M3 countersunk, flush under the skin
             out = out.cut(rod("y", 1.65, 0., 5., x, z), cq.Solid.makeCone(3.15, 1.65, 1.5, cq.Vector(x, P.SKIN, z), cq.Vector(0, 1, 0)))
     return solid(out)
@@ -165,13 +165,14 @@ def skin(h):
     return solid(box(P.HEEL, P.HEEL_END, 0., P.SKIN, -h.heel / 2., h.heel / 2.))
 
 
-def cartridge(h=None, thick=P.BLADE_T, give=0.):
-    """Flat spring: base and spine stay, rails and crossbar move. The rails stop on the base after GIVE.
-    ``give`` draws it pushed in, with straight blades, for the clearance check."""
+def cartridge(h=None, thick=None, give=0., mark=0):
+    """Flat spring: base and spine stay, rails and crossbar move. The rails stop on the base after GIVE. The blades stand on the print bed and
+    are only as high as the stiffness of the plastic asks. ``give`` draws it pushed in, with straight blades, for the clearance check.
+    ``mark``: dots on the base of a coupon."""
+    thick = thick or P.BLADE_T
     y0 = P.SKIN + P.FACE + P.SLIDE
     y1, out = y0 + P.BLADE_B, P.TOE_WIDTH / 2. - P.SIDE - P.SLIDE
-    rail = out - 2.5
-    spine = rail - P.blade()
+    spine, rail, tall = P.SPINE, P.SPINE + P.BLADE_L, P.blade_height()
     base, stop = P.CAVITY + 6., P.CAVITY + 6. + P.GIVE
     b = lambda x0, x1, z0, z1: box(x0, x1, y0, y1, z0, z1)
     m = lambda x0, x1, z0, z1: b(x0 - give, x1 - give, *sorted((z0, z1)))
@@ -182,8 +183,9 @@ def cartridge(h=None, thick=P.BLADE_T, give=0.):
         for x in (146.2, 149.8):
             z0, z1 = s * (spine - .01), s * (rail + .01)
             line = [(x, z0), (x + thick, z0), (x + thick - give, z1), (x - give, z1)]
-            parts.append(cq.Workplane("XZ", origin=(0, y1, 0)).polyline(line).close().extrude(P.BLADE_B).val())
-    cuts = [rod("y", 1.7, y0 - 1, y1 + 1, 139., z) for z in (-20., 20.)]
+            parts.append(cq.Workplane("XZ", origin=(0, y0 + tall, 0)).polyline(line).close().extrude(tall).val())
+    cuts = [rod("y", 1.7, y0 - 1, y1 + 1, P.FACE_SCREWS[1][0], z) for z in (-20., 20.)]
+    cuts += [rod("y", 1.2, y1 - .6, y1 + 1, P.CAVITY + 3., 4. * i - 2. * (mark - 1)) for i in range(mark)]
     mid = (y0 + y1) / 2.
     for z in (-16., 16.):                                           # M3 nuts drop in from outside and lie on a flat
         cuts += [box(163.6 - give, 166.1 - give, mid - 2.8, y1 + 1, z - 3.25, z + 3.25), rod("x", 1.7, 162. - give, 168., mid, z)]
@@ -201,19 +203,19 @@ def toe(h=None, width=P.TOE_WIDTH):
     return solid(out.cut(*cuts))
 
 
-def cap(h=None, width=P.TOE_WIDTH, clear=P.CAP_CLEAR):
-    """Slides over the toe from the side. ``clear`` opens the inside, for the coupon."""
-    s, t, c = width / 2., P.TOE_THICK, P.CAP_T - clear
+def cap(h=None, width=P.TOE_WIDTH, clear=None, mark=0):
+    """Slides over the toe from the side. ``clear`` opens the inside, for the coupon, and ``mark`` cuts notches into its long edge."""
+    s, t, c = width / 2., P.TOE_THICK, P.CAP_T - (P.CAP_CLEAR if clear is None else clear)
     out = box(P.CAP, P.FLAT_END, 0., c, -s, s).fuse(
         rod("z", t / 2., -s, s, P.FLAT_END, t / 2.).cut(box(P.CAP, P.FLAT_END, -1, t + 1, -s - 1, s + 1),
                                                         rod("z", t / 2. - c, -s - 1, s + 1, P.FLAT_END, t / 2.)),
         box(172.2, P.FLAT_END, t - c, t, -s, s), box(173.1, 174.5, t - c - .3, t - c + .01, -s, s))
-    return solid(out)
+    return solid(out.cut(*[rod("y", 1.2, -1, t / 2., P.CAP, 4. * i - 2. * (mark - 1)) for i in range(mark)]) if mark else out)
 
 
-def rack(h, side, play=P.GEAR_PLAY, ends=None):
+def rack(h, side, play=None, ends=None):
     """Toothed bar in its own finger's frame. A gap between two teeth sits on the pinion axis when closed."""
-    mesh = side * P.AXIS_Y
+    mesh, play = side * P.AXIS_Y, play or P.GEAR_PLAY
     y0, y1 = ends or P.rack_y(h, side)
     low = pi / 4. + play / 4. - 1.25 * tooth.TAN
     high = pi / 4. + play / 4. + tooth.TAN
@@ -232,14 +234,14 @@ def rack(h, side, play=P.GEAR_PLAY, ends=None):
 
 
 def horn_pins(x0, x1):
-    return [rod("x", 1.4, x0, x1, P.HORN[0] * cos(radians(a)), P.HORN[0] * sin(radians(a))) for a in (0, 90, 180, 270)]
+    return [rod("x", 1.4, x0, x1, P.HORN * cos(radians(a)), P.HORN * sin(radians(a))) for a in (0, 90, 180, 270)]
 
 
-def pinion(h=None, play=P.GEAR_PLAY, hub=True):
+def pinion(h=None, play=None, hub=True):
     """Four M3x4 set screws stand 1.5 mm out of the horn's own threads and carry the torque. The servo's middle screw, M3x8
     here, clamps the gear and the horn together."""
     x0, x1, x2 = P.GEAR
-    out = extrude(tooth.pinion(play, 12), x1, x2)
+    out = extrude(tooth.pinion(play or P.GEAR_PLAY, 12), x1, x2)
     if not hub:
         return solid(out.cut(rod("x", 3., x0 - 1, x2 + 1, 0., 0.))).translate(cq.Vector(0, P.AXIS_Y, 0))
     out = out.fuse(rod("x", 10., x0, x1 + .01, 0., 0.)).cut(*horn_pins(x0 - 1, x0 + 3.))
@@ -250,24 +252,34 @@ def pinion(h=None, play=P.GEAR_PLAY, hub=True):
     return solid(out).translate(cq.Vector(0, P.AXIS_Y, 0))
 
 
-def sleeve(h, z=P.RODS[0], bore=P.BORE, ends=None):
+def sleeve(h, z=P.RODS[0], bore=None, ends=None):
     y0, y1 = ends or P.sleeve_y(h)
-    out = rod("y", P.SLEEVE_D / 2., y0, y1, P.ROD_X, z).cut(rod("y", bore / 2., y0 - 1, y1 + 1, P.ROD_X, z))
+    out = rod("y", P.SLEEVE_D / 2., y0, y1, P.ROD_X, z).cut(rod("y", (bore or P.BORE) / 2., y0 - 1, y1 + 1, P.ROD_X, z))
     low = z - P.SLEEVE_D / 2.
     return solid(out.cut(box(P.ROD_X - 9, P.ROD_X + 9, y0 - 1, y1 + 1, low - 1, low + P.FLAT)))
 
 
 def servo(h=None):
-    """STS3215 envelope measured from the STEP in the Robonine assembly, with the horn."""
-    y = P.AXIS_Y
-    return solid(box(P.SERVO_BACK, P.SERVO_FACE - .01, y - 10.11, y + 35.12, -12.37, 12.37).fuse(
-        box(P.SERVO_FACE - .02, P.SERVO_FACE + 1.1, y + 8.97, y + 34.3, -7., 7.), rod("x", 9.6, P.SERVO_FACE - 1.3, P.GEAR[0], y, 0.)))
+    """STS3215 envelope with the horn, measured from the STEP in the Robonine assembly, its back from the maker's own STEP
+    (files.waveshare.com, ST3215-3D.zip): an idle horn with a screw, a boss, and the recess with the two sockets."""
+    y, back = P.AXIS_Y, P.SERVO_REAR
+    a, b, z = P.SOCKETS
+    return solid(box(back, P.SERVO_FACE - .01, y - 10.11, y + 35.12, -12.37, 12.37).cut(box(back - 1, back + 3., y + a, y + b, -z, z)).fuse(
+        box(P.SERVO_FACE - .02, P.SERVO_FACE + 1.1, y + 8.97, y + 34.3, -7., 7.), rod("x", 9.6, P.SERVO_FACE - 1.3, P.GEAR[0], y, 0.),
+        box(back - 1.9, back + .01, y + 17.5, y + 29.6, -9.1, 9.1), rod("x", 9.6, back - 2.1, back + .01, y, 0.),
+        rod("x", 3., P.SERVO_BACK, back, y, 0.)))
 
 
-def roll_servo(side):
-    """The same servo turned round, so that it looks back at the wrist, on the +y or -y side of the palm."""
+def plugs():
+    """Room for the two bus plugs of a servo and the first bend of their wires."""
+    a, b, z = P.SOCKETS
+    return [box(P.SERVO_REAR - P.PLUG_ROOM, P.SERVO_REAR + 2.9, P.AXIS_Y + a + .1, P.AXIS_Y + b - .1, *sorted((s * .05, s * (z - .1)))) for s in (1, -1)]
+
+
+def roll_servo(side, item=None):
+    """The same servo turned round, so that it looks back at the wrist, on the +y or -y side of the palm. Or ``item``, moved with it."""
     x, y = P.ROLL_FACE + P.SERVO_FACE, side * P.ROLL_Y
-    item = servo().translate(cq.Vector(0, -P.AXIS_Y, 0)).rotate(cq.Vector(0, 0, 0), cq.Vector(0, 1, 0) if side > 0 else cq.Vector(0, 0, 1), 180.)
+    item = (item or servo()).translate(cq.Vector(0, -P.AXIS_Y, 0)).rotate(cq.Vector(0, 0, 0), cq.Vector(0, 1, 0) if side > 0 else cq.Vector(0, 0, 1), 180.)
     return item.translate(cq.Vector(x, y, 0))
 
 
@@ -298,15 +310,15 @@ def fixed_screws(h):
 def case_screws(side=0):
     """The servo's own self-tapping screws, 2 x 6 mm, for the jaw servo (0) or a roll servo (1, -1). They end 4 mm inside the case."""
     if side:
-        return [screw("tap2", 6., 1.6, (P.PALM[0] + 3., side * (P.ROLL_Y + y), -side * z), (1, 0, 0)) for y, z in SERVO_HOLES]
-    return [screw("tap2", 6., 1.6, (P.PLATE[1] - 3., P.AXIS_Y + y, z), (-1, 0, 0)) for y, z in SERVO_HOLES]
+        return [screw("tap2", 6., 1.6, (P.PALM[0] + 3., side * (P.ROLL_Y + y), -side * z), (1, 0, 0)) for y, z in P.SERVO_HOLES]
+    return [screw("tap2", 6., 1.6, (P.PLATE[1] - 3., P.AXIS_Y + y, z), (-1, 0, 0)) for y, z in P.SERVO_HOLES]
 
 
 def finger_screws(h):
-    """Rack screws and face screws. M3x8 at x 131 ends in the finger, M3x12 at x 139 stands 1 mm out of the slim one."""
+    """Rack screws and face screws. The short ones near the frame end in the finger, the long ones stand 1 mm out of the slim one."""
     ys, z = screws(h)
     out = [screw("button25", 8., 2., (P.RACK[0] + 1.6, y, z), (1, 0, 0)) for y in ys]
-    return out + [screw("flat3", n, 2.4, (x, P.SKIN + .1, z), (0, 1, 0)) for x, n in ((131., 8.), (139., 12.)) for z in (-20., 20.)]
+    return out + [screw("flat3", n, 2.4, (x, P.SKIN + .1, z), (0, 1, 0)) for x, n in P.FACE_SCREWS for z in (-20., 20.)]
 
 
 def toe_screws():
@@ -330,6 +342,7 @@ def placed(hand, opening=0., give=0.):
     out = [("frame", "frame", build("frame", hand)), ("pinion", "pinion", turned), ("servo", "servo", build("servo", hand)),
            ("keeper", "keeper", build("keeper", hand)), ("palm.palm", "palm", build("palm", hand)), ("palm.gears", "gears", roll_gears())]
     out += [(f"palm.servo{s:+d}", "servo", roll_servo(s)) for s in (1, -1)]
+    out += [(f"palm.plug{s}{i}", "plug", item if not s else roll_servo(s, item)) for s in (0, 1, -1) for i, item in enumerate(plugs())]
     out += [(f"screw{i}", "screw", s) for i, s in enumerate(fixed_screws(h))]
     out += [(f"case{i}", "screw", s) for i, s in enumerate(case_screws())]
     out += [(f"palm.case{t:+d}{i}", "screw", s) for t in (1, -1) for i, s in enumerate(case_screws(t))]
@@ -359,13 +372,10 @@ def dots(n, x, y, z):
     return [cq.Solid.makeCylinder(.9, .6, cq.Vector(x + 2.6 * i, y, z), cq.Vector(0, 0, 1)) for i in range(n)]
 
 
-SEATS, BORES, PLAYS = (9., 9.1, 9.2), (6.1, 6.2, 6.3, 6.4), (.10, .15, .25)
-
-
 def coupon_seats():
     """Three sleeve seats with their ledge, printed upright like the ones in the finger."""
     out = box(0, 46, 0, 15, 0, 14)
-    for i, d in enumerate(SEATS):
+    for i, d in enumerate(P.TRY["SEAT"]):
         x = 8. + 15. * i
         out = out.cut(rod("z", d / 2., P.LEDGE, 15, x, 6.), rod("z", P.ROD_D / 2. + .7, -1, 15, x, 6.)).fuse(*dots(i + 1, x - 4., 12.8, 13.99))
     return solid(out)
@@ -373,7 +383,7 @@ def coupon_seats():
 
 def coupon_sleeve(i):
     """20 mm of sleeve, printed lying down like the real one. Notches in the end count the bores."""
-    out = sleeve(P.BROAD, 0., BORES[i], (0., 20.)).translate(cq.Vector(-P.ROD_X, 0, 0))
+    out = sleeve(P.BROAD, 0., P.TRY["BORE"][i], (0., 20.)).translate(cq.Vector(-P.ROD_X, 0, 0))
     return solid(out.cut(*[box(-.4, .4, -1, .8, 0., 9.).rotate(cq.Vector(0, 0, 0), cq.Vector(0, 1, 0), 30. * k - 15. * i) for k in range(i + 1)]))
 
 
@@ -385,7 +395,8 @@ def coupon_mesh():
 
 def coupon_frame():
     """Cut from the real slim frame and printed the same way up: servo seat with its three screw holes, one bearing post, and a piece
-    of side wall with two lying rod holes and a keeper screw. Two ledges carry a rack coupon at its height."""
+    of side wall with two lying rod holes and a keeper screw. Two ledges carry a rack coupon at its height. With the servo, the bearing and
+    coupon_pinion in place the rack runs exactly as in the hand."""
     whole, h = build("frame", "slim"), P.SLIM
     seat = whole.intersect(box(90., 130., P.AXIS_Y - 13., P.AXIS_Y + 38., -14.5, P.SPAN))
     w = P.half(h)
@@ -395,9 +406,9 @@ def coupon_frame():
     return solid(seat.fuse(wall, *ledges))
 
 
-def coupon_horn():
-    """The hub of the pinion alone."""
-    return solid(rod("x", 10., 0., 4.5, 0., 0.).cut(rod("x", 1.7, -1, 6, 0., 0.), rod("x", 3.2, 2.5, 6, 0., 0.), *horn_pins(-1, 3.)))
+def coupon_bar(play):
+    """The toothed bar of a rack coupon where it sits in a closed hand."""
+    return rack(P.BROAD, 1, play, ends=(P.AXIS_Y - 15.9, P.AXIS_Y + 15.9))
 
 
 def flat(piece, x0):
@@ -407,47 +418,57 @@ def flat(piece, x0):
 
 
 def coupons():
-    out = dict(coupon_frame=coupon_frame(), coupon_horn=coupon_horn(), coupon_mesh=coupon_mesh(), coupon_seats=coupon_seats())
-    out.update({f"coupon_sleeve{i + 1}": coupon_sleeve(i) for i in range(len(BORES))})
-    for i, play in enumerate(PLAYS, 1):
+    out = dict(coupon_frame=coupon_frame(), coupon_pinion=build("pinion", "slim"), coupon_mesh=coupon_mesh(), coupon_seats=coupon_seats())
+    out.update({f"coupon_sleeve{i + 1}": coupon_sleeve(i) for i in range(len(P.TRY["BORE"]))})
+    for i, play in enumerate(P.TRY["GEAR_PLAY"], 1):
         gear = pinion(play=play, hub=False).translate(cq.Vector(0, -P.AXIS_Y, 0))
         out[f"coupon_gear{i}"] = solid(flat(gear, P.GEAR[1]).fuse(*dots(i, -2.6, 5.2, P.GEAR[2] - P.GEAR[1] - .01)))
-        bar = rack(P.BROAD, 1, play, ends=(P.AXIS_Y - 15.9, P.AXIS_Y + 15.9)).translate(cq.Vector(0, -P.AXIS_Y, 0))
+        bar = coupon_bar(play).translate(cq.Vector(0, -P.AXIS_Y, 0))
         out[f"coupon_rack{i}"] = solid(flat(bar, P.RACK[0]).fuse(*dots(i, -2.6, 14.6, P.RACK[1] - P.RACK[0] - .01)))
     out["coupon_toe"] = toe(width=20.)
-    for i, c in enumerate((0., .1, .2), 1):
-        out[f"coupon_cap{i}"] = cap(width=20. - 2. * i, clear=c)   # 18, 16 and 14 mm long, so they can be told apart
-    out["coupon_spring07"], out["coupon_spring09"] = cartridge(thick=.7), cartridge(thick=.9)
+    for i, c in enumerate(P.TRY["CAP_CLEAR"], 1):
+        out[f"coupon_cap{i}"] = cap(width=cap_width(i), clear=c, mark=i)
+    for i, (name, thick) in enumerate(P.SPRING_COUPONS.items(), 1):
+        out[name] = cartridge(thick=thick, mark=i)
     out["coupon_pocket"] = solid(finger(P.SLIM).intersect(box(P.HEEL + 2., P.HEEL_END, -1, 20, -40, 40)))
     out["coupon_face"] = face(P.SLIM)
     return out
 
 
-GEARS = "gear n turns on the post of coupon_mesh with rack n between it and the ledge. Take the smallest n that runs free: GEAR_PLAY .10, .15, .25"
+def cap_width(i):
+    """18, 16 and 14 mm: the length tells the cap coupons apart as well."""
+    return 20. - 2. * i
 
 
-def spring_text(thick):
-    low = P.K_TIP * P.GIVE * (thick / P.BLADE_T)**3
-    g = 1000. / 9.81
-    return (f"push the toe end 3 mm in against kitchen scales. {low * g:.0f} g ({low:.1f} N) if the plastic is as soft as assumed, up to "
-            f"{1.37 * low * g:.0f} g ({1.37 * low:.1f} N) if it is as stiff as its data sheet says. E_PETG = {P.E_PETG:.0f} x reading / {low * g:.0f} g")
+def sizes(name):
+    return ", ".join(f"{v:g}" for v in P.TRY[name])
+
+
+GEARS = f"gear n turns on the post of coupon_mesh with rack n between it and the ledge. Take the smallest n that runs free: GEAR_PLAY {sizes('GEAR_PLAY')}"
+
+
+def spring_text(name):
+    good = [P.spring_grams(P.SPRING_COUPONS[name], e) for e in P.E_RANGE]
+    return (f"push the toe end {P.GIVE:g} mm in against kitchen scales. {good[0]:.0f} to {good[1]:.0f} g is good. "
+            f"E_PETG = {P.E_PETG:.0f} x reading / {P.spring_grams(P.SPRING_COUPONS[name]):.0f} g")
 
 
 # coupon: (material, side on the bed, what to try and which parameter it settles, bought parts it needs)
 COUPONS = {
     "coupon_frame": ("petg", "x-", "the servo drops into its seat and three of its own screws bite; both rods push in and out by hand; the bearing "
-                     "turns; rack 1 to 3 slides on the two ledges between the bearing and the gear on the servo", "servo with horn, 6 mm tube, 683ZZ, M3x10"),
-    "coupon_horn": ("petg", "x-", "four M3x4 set screws, turned through the horn until 1.5 mm stand out, enter all four holes: HORN",
-                    "servo horn, M3x4 set screws"),
+                     "turns; with coupon_pinion on the servo, rack 2 slides on the two ledges between the bearing and the gear",
+                     "servo with horn, 6 mm tube, 683ZZ, M3x10"),
+    "coupon_pinion": ("petg", "x+", "the real gear. Four M3x4 set screws, turned through the horn until 1.5 mm stand out, enter all four holes: HORN. "
+                      "Then it drives rack 2 in coupon_frame", "servo horn, M3x4 set screws, M3x8"),
     "coupon_mesh": ("petg", "z-", "post and ledge for the gear and rack coupons", ""),
-    "coupon_seats": ("petg", "z-", "a coupon sleeve pushes in by hand and stays: SEAT 9.0, 9.1, 9.2 by dots", ""),
-    **{f"coupon_sleeve{i}": ("petg", "z-", "slides along the tube without rattling. Smallest that runs free: BORE 6.1, 6.2, 6.3, 6.4 by notches",
-                             "6 mm tube") for i in (1, 2, 3, 4)},
+    "coupon_seats": ("petg", "z-", f"a coupon sleeve pushes in by hand and stays: SEAT {sizes('SEAT')} by dots", ""),
+    **{f"coupon_sleeve{i}": ("petg", "z-", f"slides along the tube without rattling. Smallest that runs free: BORE {sizes('BORE')} by notches",
+                             "6 mm tube") for i in range(1, len(P.TRY["BORE"]) + 1)},
     "coupon_toe": ("petg", "z-", "carries the cap coupons", ""),
-    **{f"coupon_{k}{i}": ("petg", "z-", GEARS, "") for k in ("gear", "rack") for i in (1, 2, 3)},
-    **{f"coupon_cap{i}": ("tpu", "z-", "slides onto coupon_toe by hand and stays in its groove: clear 0, .1, .2 in cap()", "") for i in (1, 2, 3)},
-    "coupon_spring07": ("petg", "y-", spring_text(.7), "kitchen scales"),
-    "coupon_spring09": ("petg", "y-", spring_text(.9), "kitchen scales"),
+    **{f"coupon_{k}{i}": ("petg", "z-", GEARS, "") for k in ("gear", "rack") for i in range(1, len(P.TRY["GEAR_PLAY"]) + 1)},
+    **{f"coupon_cap{i}": ("tpu", "z-", f"slides onto coupon_toe by hand and stays in its groove: CAP_CLEAR {sizes('CAP_CLEAR')} by notches", "")
+       for i in range(1, len(P.TRY["CAP_CLEAR"]) + 1)},
+    **{name: ("petg", "y-", spring_text(name), "kitchen scales") for name in P.SPRING_COUPONS},
     "coupon_pocket": ("petg", "y+", "with coupon_face screwed on, either spring slides freely and without tilting: SLIDE. An M3 screw bites in "
                       "its holes", "M3x8 and M3x12 countersunk"),
     "coupon_face": ("petg", "y+", "covers coupon_pocket; four countersunk heads end flush", "")}

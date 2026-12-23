@@ -2,19 +2,22 @@
 
   cd <worktree>
   PYTHONDONTWRITEBYTECODE=1 PYTHONPATH= /path/to/cad/python -B -m hardware.hand.export --out <folder>
-  ... --bed 256 256       also arrange print plates for a bed of that size, coupons first
+  ... --bed 256 256       also arrange print plates for a bed of that size, coupons first, with a labelled picture of each
   ... --check             build and compare with the committed manifest, write nothing
+  ... --limits            build every hand with the numbers at the ends of what the page allows, write nothing (about 5 minutes)
+  ... --set NAME=VALUE    another number than in params.py, for a trial. Writes no manifest
 
 STEP files are in the assembly frame, STL files lie on their print side at z = 0. Neither is tracked by git:
 the generator and the manifest are. The manifest is measured from the solids, never copied from params.py, so
 tests/test_hand.py can compare it with the MuJoCo model in the simulator's own Python. The printing order, the licence and
-the notice are copied beside the files.
+the notice are copied beside the files. STL, STEP and PNG files of an earlier export that no longer belong to the hand are removed from its folders.
 
 The bed stays a parameter without a default. For the owner's Bambu Lab X1 (256 x 256 mm, 0.4 mm nozzle) use
 --bed 256 256 --corner 18 28 --front 15: it can't print on its front left corner, and it wipes the nozzle along the front.
 Reproducible STEP headers: idea from bimanual-fold hardware/gripper/cad/export.py (MIT, 485dcd9).
 """
 import argparse
+import contextlib
 import hashlib
 import json
 from pathlib import Path
@@ -34,6 +37,9 @@ MANIFEST = HERE / "manifest.json"
 OPENINGS = (0., 26., 52., 78., 105.)
 STAMP = "2026-12-23T00:00:00"
 TOLERANCE, ANGLE = .03, .15
+GAP = 5.                    # mm between the brims of two pieces, or between two pieces without one
+NAMES = dict(rack_l="rack_l, the LONG one", rack_r="rack_r, the SHORT one", cartridge="cartridge (spring)")         # as order.py calls them
+BED = dict(size_mm=[256., 256.], corner_mm=[18., 28.], front_mm=15.)       # the owner's printer, for --check and --limits
 # smallest distances that decide whether the hand moves: name, first bodies, second bodies, openings
 GAPS = (("rack to bearing", ("l.rack", "r.rack"), ("bearing+1", "bearing-1"), OPENINGS),
         ("rack to gear", ("l.rack", "r.rack"), ("pinion",), (0., 52., 105.)),
@@ -42,6 +48,7 @@ GAPS = (("rack to bearing", ("l.rack", "r.rack"), ("bearing+1", "bearing-1"), OP
         ("finger to side wall when open", ("l.finger", "r.finger"), ("frame",), (105.,)),
         ("screw heads to moving parts", ("l.rack", "r.rack", "l.finger", "r.finger"), ("screw*",), OPENINGS),
         ("jaw servo to palm and roll servos", ("servo",), ("palm.palm", "palm.servo+1", "palm.servo-1", "palm.axle"), (0.,)),
+        ("servo plugs to palm and frame", ("palm.plug*",), ("palm.palm", "palm.axle", "frame", "palm.case*", "case*"), (0.,)),
         ("roll gears to palm", ("palm.gears",), ("palm.palm", "palm.case*"), (0.,)))
 
 
@@ -105,10 +112,10 @@ def bodies(hand):
     h, groups = P.HANDS[hand], dict(palm=[], fixed=[], l=[], r=[], ltip=[], rtip=[])
     a, b = P.ROLL_GEAR
     for item, g in [(cad.rod("x", P.ROLL_TIP[1] - 1., a, b, s * P.ROLL_Y, 0.), P.PALM_G["pinion"]) for s in (1, -1)] + [
-            (cad.rod("x", P.AXLE[0], P.PALM[0], P.AXLE[2] - 4., 0., 0.), P.PALM_G["axle"]), (cad.box(80., 88., -20., 20., 13., 18.), P.PALM_G["cable"])]:
+            (cad.rod("x", P.AXLE[0], P.PALM[0], P.AXLE[3], 0., 0.), P.PALM_G["axle"]), (cad.box(80., 88., -20., 20., 13., 18.), P.PALM_G["cable"])]:
         groups["palm"].append(moment(item, g))
     for label, part, item in cad.placed(hand):
-        if part in ("screw", "gears"):
+        if part in ("screw", "gears", "plug"):
             continue
         key, g = label.split(".")[0] if "." in label else "fixed", weight(part, item, h)
         if part == "cartridge":
@@ -147,7 +154,7 @@ def overlaps(hand, openings=OPENINGS):
             for b, t, q in items[i + 1:]:
                 if any(getattr(p, k + "min") >= getattr(q, k + "max") - 1e-6 or getattr(q, k + "min") >= getattr(p, k + "max") - 1e-6 for k in "xyz"):
                     continue
-                if "case" in a + b and "servo" in a + b:        # these screws do cut into the servo
+                if "plug" in a and "plug" in b or "case" in a + b and "servo" in a + b:        # these screws do cut into the servo
                     continue
                 v = s.intersect(t).Volume()
                 if v > .01:
@@ -164,25 +171,60 @@ def gaps(hand):
     return out
 
 
+def shared(a, b):
+    """Volume that two bodies share, mm3."""
+    p, q = a.BoundingBox(), b.BoundingBox()
+    if any(getattr(p, k + "min") >= getattr(q, k + "max") - 1e-6 or getattr(q, k + "min") >= getattr(p, k + "max") - 1e-6 for k in "xyz"):
+        return 0.
+    return a.intersect(b).Volume()
+
+
+def enter(hand, wide, order):
+    """Both finger sets come in from the front, ``wide`` mm open, in this order: (contacts on the way, what stands then)."""
+    items = {k: s for k, _, s in cad.placed(hand, wide)}
+    still, out = {k: s for k, s in items.items() if "." not in k and not k.startswith("rod") and k != "keeper"}, []
+    late = lambda k: "toe" in k or "cap" in k                      # they follow after the rods
+    for side in order:
+        moving = {k: s for k, s in items.items() if k[:2] == side + "." and not late(k)}
+        for dx in range(3, 43, 3):
+            for a, s in moving.items():
+                s = s.translate(cq.Vector(dx, 0, 0))
+                out += [[side, dx, a, b, round(v, 3)] for b, t in still.items() for v in (shared(s, t),) if v > .01]
+        still.update(moving)
+    return out, still
+
+
+def first_finger(hand):
+    """Largest shared volume in mm3 on the way in, by the finger that goes first and the opening: 0 is a free way."""
+    return {a: {f"{w:g}": max([r[-1] for r in enter(hand, w, a + b)[0]], default=0.) for w in (P.INSERT[0], round(2. * P.MARK * P.PITCH, 1), P.INSERT[1])}
+            for a, b in ("lr", "rl")}
+
+
 def assembly(hand):
     """Contacts on the way in: each finger set comes from the front at the marked opening, the second one past the first, and a
     rod slides in along y. Empty when the order in order.py works."""
-    out, h, wide = [], P.HANDS[hand], 2. * P.MARK * P.PITCH
-    items = {k: s for k, _, s in cad.placed(hand, wide)}
-    still = {k: s for k, s in items.items() if "." not in k and not k.startswith("rod") and k != "keeper"}
-    late = lambda k: "toe" in k or "cap" in k                      # they follow after the rods
-    for side in "lr":
-        moving = {k: s for k, s in items.items() if k[:2] == side + "." and not late(k)}
-        for dx in range(3, 40, 3):
-            for a, s in moving.items():
-                s = s.translate(cq.Vector(dx, 0, 0))
-                out += [[side, dx, a, b, round(v, 3)] for b, t in still.items() for v in (s.intersect(t).Volume(),) if v > .01]
-        still.update(moving)
+    h = P.HANDS[hand]
+    out, still = enter(hand, 2. * P.MARK * P.PITCH, P.FIRST + "lr".replace(P.FIRST, ""))
     for s in (1, -1):
         for r in P.RODS:
             path = cad.rod("y", P.ROD_D / 2., 1.5 - P.half(h), P.half(h) + P.rod_length(h), P.ROD_X, s * r)
-            out += [["rod", s * r, b, round(v, 3)] for b, t in still.items() for v in (path.intersect(t).Volume(),) if v > .01]
+            out += [["rod", s * r, b, round(v, 3)] for b, t in still.items() for v in (shared(path, t),) if v > .01]
     return out
+
+
+def coupon_fit():
+    """coupon_frame with the servo, a bearing, coupon_pinion and the rack coupon of the present GEAR_PLAY, as the page asks for it. The rack stands
+    at seven places, a tooth apart. Overlaps in mm3, and the two gaps that the hand has as well."""
+    y, z = P.AXIS_Y, cad.bearing_z()
+    still = dict(frame=cad.coupon_frame(), servo=cad.servo(), pinion=cad.build("pinion", "slim"), screws=cq.Compound.makeCompound(cad.case_screws()),
+                 bearing=cad.rod("x", P.BEARING[0] / 2., 102., 105., y, z).cut(cad.rod("x", 1.5, 101., 106., y, z)),
+                 bolt=cad.screw("button3", 10., 2.4, (105., y, z), (-1, 0, 0)))
+    bars = [cad.coupon_bar(P.GEAR_PLAY).translate(cq.Vector(0, k * P.PITCH, 0)) for k in range(-3, 4)]
+    hits = [[k, name, round(v, 3)] for k, bar in enumerate(bars, -3) for name, t in still.items() for v in (shared(bar, t),) if v > .01]
+    hits += [[a, b, round(v, 3)] for a, b in (("frame", "servo"), ("frame", "pinion"), ("frame", "bearing"), ("pinion", "bearing"), ("pinion", "bolt"))
+             for v in (shared(still[a], still[b]),) if v > .01]
+    return dict(overlaps=hits, rack_to_bearing=round(min(b.distance(still["bearing"]) for b in bars), 3),
+                rack_to_gear=round(min(b.distance(still["pinion"]) for b in bars), 3))
 
 
 def write_step(item, path):
@@ -208,7 +250,8 @@ def entry(name, item, material, count, side, out):
     return row
 
 
-def manifest(out=None):
+def manifest(out=None, bed=None):
+    """Everything about the hand, measured from the solids. ``bed``: as BED, to arrange the plates as well."""
     data = dict(format="hand/1", params_sha256=P.sha(), source_sha256=source_sha(), cadquery=cq.__version__,
                 note="Simulation and CAD only. print_g is an estimate; nothing has been printed or weighed.",
                 print_settings=order.SETTINGS, hands={}, coupons={})
@@ -217,50 +260,169 @@ def manifest(out=None):
         if folder:
             folder.mkdir(parents=True, exist_ok=True)
         parts = {n: entry(n, cad.build(n, hand), *cad.PARTS[n], folder) for n in cad.PARTS}
-        data["hands"][hand] = dict(measured=measured(hand), bodies=bodies(hand), overlaps=overlaps(hand), gaps_mm=gaps(hand), assembly=assembly(hand), parts=parts)
+        data["hands"][hand] = dict(measured=measured(hand), bodies=bodies(hand), overlaps=overlaps(hand), gaps_mm=gaps(hand), assembly=assembly(hand),
+                                   first_finger=first_finger(hand), parts=parts)
     folder = out / "coupons" if out else None
     if folder:
         folder.mkdir(exist_ok=True)
     for n, item in cad.coupons().items():
         data["coupons"][n] = entry(n, item, cad.COUPONS[n][0], 1, cad.COUPONS[n][1], folder)
         data["coupons"][n]["try"], data["coupons"][n]["needs"] = cad.COUPONS[n][2:]
+    data["coupon_fit"] = coupon_fit()
+    if bed:
+        data["bed"], data["plates"] = bed, plates(bed["size_mm"], bed["corner_mm"], bed["front_mm"], out)
     if out:
-        (out / "PRINTING_ORDER.txt").write_text(order.text() + "\n" + order.assembly())
+        tidy(out, data)
+        (out / "PRINTING_ORDER.txt").write_text(order.text(out) + "\n" + order.assembly())
         for name in ("NOTICE", "LICENSE.CERN-OHL-P-2.0.txt"):
             shutil.copy(HERE / name, out / name)
     return data
 
 
-def plates(bed, out, corner=(0., 0.), front=0., gap=5.):
-    """Shelf packing, one material per plate. Raises if a part does not fit the given bed."""
+def arrange(bed, corner=(0., 0.), front=0., gap=GAP):
+    """Shelf packing, one material per plate: {plate: [(name, solid, brim)]}. Between two pieces lie both their brims and ``gap``, so
+    that brims never join. Raises if a part does not fit the given bed."""
     jobs = [("coupons", n, item, *cad.COUPONS[n][:2], 1) for n, item in cad.coupons().items()]
-    left = lambda y: corner[0] + gap if y < corner[1] else gap
     jobs += [(hand, n, cad.build(n, hand), m, side, count) for hand in P.HANDS for n, (m, count, side) in cad.PARTS.items()]
-    made = {}
+    made, last = {}, None
     for group in ("coupons", *P.HANDS):
         for material in ("petg", "tpu"):
-            items = [lay(j[2], j[4]) for j in jobs if j[0] == group and j[3] == material for _ in range(j[5])]
-            boxes = [(i, i.BoundingBox()) for i in items]
-            boxes = [(i.rotate(cq.Vector(0, 0, 0), cq.Vector(0, 0, 1), 90.).translate(cq.Vector(b.ylen, 0, 0)), b.ylen, b.xlen)
-                     if b.ylen > b.xlen else (i, b.xlen, b.ylen) for i, b in boxes]
+            rows = []
+            for _, name, item, _, side, count in (j for j in jobs if j[0] == group and j[3] == material):
+                item, brim = lay(item, side), order.BRIM if name in order.BRIMS else 0.
+                b = item.BoundingBox()
+                if b.ylen > b.xlen:
+                    item = item.rotate(cq.Vector(0, 0, 0), cq.Vector(0, 0, 1), 90.).translate(cq.Vector(b.ylen, 0, 0))
+                w, d = max(b.xlen, b.ylen) + 2. * brim, min(b.xlen, b.ylen) + 2. * brim
+                if w + 2 * gap > max(bed) or d + 2 * gap > min(bed):
+                    raise SystemExit(f"{group}: {name}, {w:.0f} x {d:.0f} mm with its brim, does not fit a {bed[0]:.0f} x {bed[1]:.0f} mm bed")
+                rows += [(name, item, brim, w, d)] * count
+            left = lambda y: corner[0] + gap if y < corner[1] else gap
             start = max(gap, front)
             n, x, y, row, sheet = 1, left(start), start, 0., []
-            for item, w, d in sorted(boxes, key=lambda r: -r[2]):
-                if max(w + 2 * gap, d + 2 * gap) > max(bed) or min(w, d) + 2 * gap > min(bed):
-                    raise SystemExit(f"{group}: a {w:.0f} x {d:.0f} mm part does not fit a {bed[0]:.0f} x {bed[1]:.0f} mm bed")
+            for name, item, brim, w, d in sorted(rows, key=lambda r: (-r[4], -r[3], r[0])):
                 if x + w + gap > bed[0]:
                     y += row + gap
                     x, row = left(y), 0.
                 if y + d + gap > bed[1]:
                     made[f"{group}_{material}_{n}"], sheet, n, x, y, row = sheet, [], n + 1, left(start), start, 0.
-                sheet.append(item.translate(cq.Vector(x, y, 0)))
+                sheet.append((name, item.translate(cq.Vector(x + brim, y + brim, 0)), brim))
                 x, row = x + w + gap, max(row, d)
             made[f"{group}_{material}_{n}"] = sheet
-    folder = out / f"plates_{bed[0]:.0f}x{bed[1]:.0f}"
-    folder.mkdir(parents=True, exist_ok=True)
-    for name, sheet in made.items():
-        cq.Compound.makeCompound(sheet).exportStl(str(folder / f"{name}.stl"), TOLERANCE, ANGLE)
-        print(folder / f"{name}.stl", len(sheet), "parts")
+    return made
+
+
+def plates(bed, corner, front, out=None):
+    """What the manifest says about every plate. With ``out`` also its STL file and its picture."""
+    folder, table = out and out / f"plates_{bed[0]:.0f}x{bed[1]:.0f}", {}
+    if folder:
+        folder.mkdir(parents=True, exist_ok=True)
+    for name, sheet in arrange(bed, corner, front).items():
+        pieces = []
+        for part, item, brim in sheet:
+            b = item.BoundingBox()
+            pieces.append(dict(name=part, x_mm=[round(b.xmin, 2), round(b.xmax, 2)], y_mm=[round(b.ymin, 2), round(b.ymax, 2)], brim_mm=brim,
+                               supports=part in order.SUPPORTS))
+        table[name] = dict(pieces=pieces)
+        if folder:
+            cq.Compound.makeCompound([item for _, item, _ in sheet]).exportStl(str(folder / f"{name}.stl"), TOLERANCE, ANGLE)
+            table[name]["stl_sha256"] = hashlib.sha256((folder / f"{name}.stl").read_bytes()).hexdigest()
+            picture(name, sheet, bed, corner, front, folder / f"{name}.png")
+            print(folder / f"{name}.stl", len(sheet), "parts")
+    return table
+
+
+def picture(name, sheet, bed, corner, front, path):
+    """The plate from above as the slicer shows it, with the name of every piece."""
+    import matplotlib
+    matplotlib.use("Agg")
+    from matplotlib import pyplot as plt
+    from matplotlib.collections import PolyCollection
+    from matplotlib.patches import Rectangle
+    fig, ax = plt.subplots(figsize=(11., 11.8))
+    ax.add_patch(Rectangle((0, 0), *bed, fc="#fafafa", ec="#222222", lw=1.5))
+    ax.add_patch(Rectangle((0, 0), *corner, fc="#dddddd", ec="none"))
+    ax.text(corner[0] / 2., corner[1] / 2., "keep\nfree", ha="center", va="center", fontsize=7, color="#555555")
+    ax.axhline(front, color="#bbbbbb", lw=.8, ls=":")
+    grey, orange, red = "#a9b4c2", "#f0a040", "#d9534f"
+    for part, item, brim in sheet:
+        v, f = item.tessellate(.2, .4)
+        v = np.array([p.toTuple() for p in v])
+        order_ = sorted(f, key=lambda t: max(v[i, 2] for i in t))            # painted from below
+        top = v[:, 2].max()
+        shade = [.72 + .28 * max(v[i, 2] for i in t) / top for t in order_]
+        base = np.array(matplotlib.colors.to_rgb(red if part in order.SUPPORTS else orange if brim else grey))
+        ax.add_collection(PolyCollection([v[list(t), :2] for t in order_], facecolors=[tuple(base * s) for s in shade], edgecolors="none"))
+        b = item.BoundingBox()
+        if brim:
+            ax.add_patch(Rectangle((b.xmin - brim, b.ymin - brim), b.xlen + 2 * brim, b.ylen + 2 * brim, fill=False, ec="#b05a00", lw=1., ls="--"))
+        small = b.ylen < 21.                                     # its name stands above it, or it would hide the piece and its marks
+        text = NAMES.get(part, part) + ((" " if small else "\n") + ("SUPPORTS ON" if part in order.SUPPORTS else f"brim {brim:.0f} mm") if brim or part in order.SUPPORTS else "")
+        ax.text((b.xmin + b.xmax) / 2., b.ymax + 2.5 if small else (b.ymin + b.ymax) / 2., text, ha="center", va="center", fontsize=7. if small else 7.5,
+                weight="bold", linespacing=1.05, bbox=dict(boxstyle="round,pad=.12", fc="white", ec="none", alpha=.82))
+    ax.set(xlim=(-3, bed[0] + 3), ylim=(-3, bed[1] + 3), aspect="equal", xlabel="front of the printer, mm")
+    ax.set_title(f"{name}   ({len(sheet)} pieces, seen from above)\nred: supports ON, on build plate only     orange: brim, dashed line     grey: neither", fontsize=11)
+    fig.tight_layout()
+    fig.savefig(path, dpi=130, metadata=dict(Software=None))
+    plt.close(fig)
+
+
+def tidy(out, data):
+    """Remove STL, STEP and PNG files of an earlier export that this one did not write. Nothing else in the folder is touched."""
+    keep = {out / hand / f"{n}{e}" for hand, h in data["hands"].items() for n in h["parts"] for e in (".stl", ".step")}
+    keep |= {out / "coupons" / f"{n}{e}" for n in data["coupons"] for e in (".stl", ".step")}
+    keep |= {out / f"plates_{x:.0f}x{y:.0f}" / f"{n}{e}" for x, y in [data["bed"]["size_mm"]] for n in data["plates"] for e in (".stl", ".png")} if "bed" in data else set()
+    for folder in (*(out / h for h in data["hands"]), out / "coupons", *out.glob("plates_*")):
+        for path in sorted(folder.iterdir()):
+            if path.suffix in (".stl", ".step", ".png") and path not in keep:
+                path.unlink()
+                print("removed", path)
+
+
+@contextlib.contextmanager
+def numbers(values):
+    """Build with other numbers than those in params.py."""
+    kept = {k: getattr(P, k) for k in values}
+    try:
+        for k, v in values.items():
+            setattr(P, k, v)
+        cad.build.cache_clear()
+        yield
+    finally:
+        for k, v in kept.items():
+            setattr(P, k, v)
+        cad.build.cache_clear()
+
+
+def corners():
+    """The ends of everything the page allows: one number at a time, then all together, with soft and with stiff plastic."""
+    for k, ends in P.LIMITS.items():
+        for v in ends:
+            yield {k: v}
+    fits = {k: v for k, v in P.LIMITS.items() if k != "E_PETG"}
+    for i in (0, 1):
+        for e in P.LIMITS["E_PETG"]:
+            yield dict({k: v[i] for k, v in fits.items()}, E_PETG=e)
+
+
+def limits(bed, corner, front):
+    """Every corner must export: [(numbers, what is wrong)]. One number at a time is looked at closed and half open with the toe pushed in."""
+    bad = []
+    for values in corners():
+        with numbers(values):
+            found = list(P.problems())
+            if not found:
+                try:
+                    for hand in P.HANDS:
+                        found += [[hand, *r] for r in overlaps(hand, OPENINGS if len(values) > 1 else (0.,))]
+                        found += [[hand, "assembly", *r] for r in assembly(hand)] if len(values) > 1 else []
+                    found += coupon_fit()["overlaps"]
+                    arrange(bed, corner, front)
+                except (ValueError, SystemExit, AssertionError) as error:
+                    found.append(repr(error))
+        print("ok " if not found else "BAD", " ".join(f"{k}={v:g}" for k, v in values.items()), found or "", flush=True)
+        bad += [(values, found)] if found else []
+    return bad
 
 
 def differences(a, b, path=""):
@@ -281,19 +443,28 @@ def main():
     ap.add_argument("--corner", type=float, nargs=2, metavar=("X", "Y"), default=(0., 0.), help="front left corner to keep free")
     ap.add_argument("--front", type=float, default=0., help="strip along the front edge to keep free, mm")
     ap.add_argument("--check", action="store_true")
+    ap.add_argument("--limits", action="store_true")
+    ap.add_argument("--set", action="append", default=[], metavar="NAME=VALUE")
     a = ap.parse_args()
-    if P.problems():
-        raise SystemExit("; ".join(P.problems()))
-    if a.check:
-        found = differences(json.loads(MANIFEST.read_text()), manifest())
-        print("\n".join(found) or "the committed manifest matches a fresh build")
-        sys.exit(bool(found))
-    if not a.out:
-        ap.error("--out is required")
-    data = manifest(a.out)
-    MANIFEST.write_text(json.dumps(data, indent=1) + "\n")
-    if a.bed:
-        plates(a.bed, a.out, a.corner, a.front)
+    trial = {k: float(v) for k, v in (s.split("=") for s in a.set)}
+    if set(trial) - set(P.LIMITS):
+        ap.error(f"--set knows {', '.join(P.LIMITS)}")
+    bed = dict(size_mm=a.bed, corner_mm=list(a.corner), front_mm=a.front) if a.bed else None
+    with numbers(trial):
+        if P.problems():
+            raise SystemExit("; ".join(P.problems()))
+        if a.limits:
+            sys.exit(bool(limits(BED["size_mm"], BED["corner_mm"], BED["front_mm"])))
+        if a.check:
+            found = differences(json.loads(MANIFEST.read_text()), manifest(bed=BED))
+            print("\n".join(found) or "the committed manifest matches a fresh build")
+            sys.exit(bool(found))
+        if not a.out:
+            ap.error("--out is required")
+        a.out.mkdir(parents=True, exist_ok=True)
+        data = manifest(a.out, bed)
+        if not trial:
+            MANIFEST.write_text(json.dumps(data, indent=1) + "\n")
 
 
 if __name__ == "__main__":

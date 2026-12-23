@@ -41,13 +41,19 @@ RACK_REACH = 5.             # rack beyond the mesh point at full travel, contact
 RACK_BACK = 18.             # rack back plane from the pinion axis (z). Leaves two printed lines beside the screw heads
 BEARING = (7., 3., 3.)      # 683ZZ: outer, bore, width. Two of them back the racks up
 BEARING_GAP = .1            # between rack and bearing. The gear play grows by .07 mm when the rack leans on the bearing
+INSERT = 80., 100.          # mm between the faces at which the fingers go in from the front, MARK included. export.py tries them in the CAD
+FIRST = "l"                 # the finger that goes in first: +y, where the keeper sits. Its rack is the long one and would block the other finger
 MARK = 14                   # with the jaws MARK teeth open (88 mm) the marked teeth of the gear meet the marked gaps of the racks
 FORCE_SHARE = .6            # share of stall torque the driver may ask for (bimanual-fold decision 031)
 
 # --- positions along x
 PLATE = (94.5, 100.5)       # back plate
 SERVO_FACE = 95.5           # front of the servo case; its raised patch reaches 1.1 further
+SERVO_REAR = 63.5           # flat back of the case. A boss stands 1.9 mm out of it, the screw of the idle horn 2.6 (SERVO_BACK)
 SERVO_BACK = 60.9
+SERVO_HOLES = (29., 10.25), (29., -10.25), (8.3, 10.25)     # y and z from the shaft, on a servo that looks along +x
+SOCKETS = 11.6, 16.2, 9.6   # recess with the two bus sockets in the back of the servo: y from the shaft, |z|. From the maker's STEP file
+PLUG_ROOM = 9.              # behind that flat back: a plug stands about 6 mm out (protojoint.ai, from the drawing), its wires turn in 3 mm
 GEAR = (98.7, 100.9, 105.7) # hub from, teeth from, teeth to. The leg of the -y finger passes .5 mm in front
 RACK = (101.5, 106.2)
 LEG = (106.2, 111.)         # finger leg the rack is screwed against
@@ -75,11 +81,12 @@ CLEAR = .4                  # sleeve of one finger inside the hole of the other,
 KEEPER = 2.                 # plate over the open ends of the rods, two M3x6. Rods stay removable: glue would trap the servo
 KEEPER_AT = 109.8, 14.75    # its screws, x and |z|
 REST = .5                   # finger to side wall at full opening
-HORN = (7., 3.2, 23.)       # servo horn: bolt circle radius, hole, opening in the plate (the 22 mm gear must pass)
+HORN = 7.                   # bolt circle radius of the servo horn
+HORN_HOLE = 23.             # opening in the plate (the 22 mm gear must pass)
 
 # --- palm: takes the two roll drives of the simulated robot (robot/package.py servos(), gears 44/34, module 1) and the frame.
 # The wrist behind it is not designed by anybody yet. Assumed here: a 44-tooth wheel fixed to the wrist spindle, and a 12 mm axle
-# that turns with the palm in bearings inside the spindle, pulled up by an M5 screw.
+# that turns with the palm in bearings inside the spindle, pulled up by an M5 screw. Its strength is worked out in wrist.py.
 ROLL_Y = 39.                # roll servo shafts at y = +-39: (44 + 34) / 2 mm from the roll axis
 ROLL_FACE = 52.2            # front of their cases, which look back towards the wrist
 ROLL_GEAR = (41.7, 46.7)    # plane of the roll gears
@@ -87,7 +94,9 @@ ROLL_TIP = (23., 18.)       # tip radius of the fixed wheel and of the two pinio
 PALM = (47.2, 53.2, 88., 94.5)      # back plate from, to, end of the 160 mm housing, plane of the frame
 PALM_Y, PALM_Z = 79.5, (-24.8, 22.8)        # inside the housing of the simulated robot: +-80, -25 to 23
 PALM_WALL = 4.              # outer walls beside the roll servos
-AXLE = (6., 12., 59.)       # radius of the axle, of its boss, front end of the boss
+AXLE = (6., 14., 54.1, 50.6)        # radius of the axle, of its boss, front end of the boss, seat of the axle's end. The plug of the jaw
+                            # servo stands in front of the boss, which ended at 59 until 23 December and left it no room
+AXLE_CLEAR = 13.            # |y| from which a window may cut the walls beside the boss
 FRAME_SCREW = 4., 21.5      # the four M3x12 through the frame: distance from its inner side wall, |z|
 NUT = (89., 91.6)           # slot for their nuts, open to the outside
 
@@ -105,12 +114,15 @@ K_TIP = 1.4                 # N/mm per finger
 GIVE = 3.                   # mm the toe can be pushed back
 OUT = .4                    # mm it can be pulled forward before the hook stops it. A narrower gap may fuse in the print
 BLADE_T = .8                # two 0.4 mm lines
-BLADE_B = 6.                # along y
+BLADE_B = 6.                # thickness of the cartridge along y. A blade is as high as blade_height() says, up to this
+BLADE_L = 21.6              # free length. Fixed, so that the cartridge fits for every plastic: only the height of the blades follows the stiffness
+SPINE = 3.35                # half width of the spine between the blades
 BLADES = 4                  # two on each side of the spine, all bending alike
 MU_PRINT = .25              # assumed: printed PETG on steel and on itself, dry. Not measured
 
 # --- materials. PETG and TPU from the data sheets quoted in bimanual-fold hardware/gripper/cad/params.py
-E_PETG = 1500.              # MPa, printed, in plane. Data sheets of high-flow PETG say up to 2050: then every spring is up to 1.37 times stiffer
+E_PETG = 1500.              # MPa, printed, in plane. Not measured. Data sheets of high-flow PETG say up to 2050
+E_RANGE = 1200., 2050.      # what the page accepts as a good reading of the spring coupon
 E_TUBE = 110000.            # MPa, pultruded carbon tube, along the fibre
 BEND = 48., 64.             # MPa bending strength of printed PETG across and along the layers, see parts.csv
 DENSITY = dict(petg=1.27, tpu=1.22, steel=7.85, tube=1.6)
@@ -118,13 +130,22 @@ LINE, WALLS, INFILL = .4, 4, .35    # print estimate: 4 lines of 0.4 mm around 3
 SERVO_G, BEARING_G = 55., .7
 TUBE_BORE = 4.              # rods are 6 x 4 mm carbon tube
 SCREWS_G = dict(finger=6., tip=2.2, fixed=5., palm=6.)       # estimate from the counts in parts.csv
-PALM_G = dict(pinion=8., axle=9., cable=15.)        # estimates: one roll pinion, the axle inside the boss, plugs and cables
+PALM_G = dict(pinion=8., axle=4., cable=15.)        # estimates: one roll pinion, the axle inside the boss with its screw, plugs and cables
 K_DRIVE = 50.               # N/mm per jaw between servo and finger tip, estimated in stiffness(). Not measured
 
 # --- fits settled by coupons, see order.py
 CASE_CLEAR = .25            # servo case in its seat, per side
-CAP_CLEAR = 0.              # cap on the toe, per side; the coupons try 0, .1, .2
+CAP_CLEAR = 0.              # cap on the toe, per side
 THREAD3, THREAD25 = 2.5, 2.1        # holes that M3 and M2.5 screws cut their own thread into
+TRY = dict(SEAT=(9., 9.1, 9.2), BORE=(6.1, 6.2, 6.3, 6.4), GEAR_PLAY=(.10, .15, .25), CAP_CLEAR=(0., .1, .2))     # sizes on the coupon plates
+SPRING_COUPONS = dict(coupon_spring07=.7, coupon_spring09=.9)       # blade thickness, one and two dots
+LIMITS = dict(GEAR_PLAY=(.05, .35), SEAT=(8.9, 9.3), CAP_CLEAR=(0., .3), SLIDE=(.10, .20), THREAD3=(2.4, 2.6), BORE=(6., 6.5),
+              ROD_HOLE=(6., 6.2), CASE_CLEAR=(.15, .35), HORN=(6.8, 7.2), E_PETG=E_RANGE)      # smallest and largest number the page allows. All can be exported
+
+# --- bought screws: hexagon key or driver, by ISO 7380, 4762, 10642 and 4026
+KEYS = dict(set3="1.5 mm", button25="1.5 mm", button3="2 mm", flat3="2 mm", socket3="2.5 mm", flat5="3 mm", tap2="Phillips PH0 or PH1")
+FACE_SCREWS = (131., 8.), (139., 12.)       # x and length of the countersunk M3 through face and heel
+ENCODER = 4096, 2048        # counts of the servo in one turn, and the count its command "set middle" gives to the present position
 
 
 def half(h):
@@ -137,14 +158,19 @@ def turn(h):
     return degrees(h.opening / 2. / R_PITCH)
 
 
-def blade():
-    """Free length of one blade: k = n E b t^3 / L^3 for guided blades side by side."""
-    return (BLADES * E_PETG * BLADE_B * BLADE_T**3 / K_TIP)**(1. / 3.)
+def blade_height():
+    """Height of one blade along y: k = n E b t^3 / L^3 for guided blades side by side. 4.6 mm at 1500 MPa, 3.4 at 2050, 5.7 at 1200."""
+    return K_TIP * BLADE_L**3 / (BLADES * E_PETG * BLADE_T**3)
 
 
 def strain():
     """Largest bending strain at full give."""
-    return 3. * BLADE_T * GIVE / blade()**2
+    return 3. * BLADE_T * GIVE / BLADE_L**2
+
+
+def spring_grams(thick, e=None):
+    """Kitchen scales under the spring coupon with blades ``thick`` mm, pushed in by GIVE, if the plastic has the stiffness ``e``."""
+    return K_TIP * GIVE * (thick / BLADE_T)**3 * (e or E_PETG) / E_PETG * 1000. / 9.81
 
 
 def rod_length(h):
@@ -236,8 +262,11 @@ def problems():
         out.append("robot/rack.py uses another pinion radius")
     if strain() > .02:
         out.append(f"toe blades strain {strain():.3f}")
-    if TOE_WIDTH / 2. - SIDE - SLIDE - 2.5 - blade() < 2.5:
-        out.append("no room for the spine of the toe cartridge")
+    if not 3. <= blade_height() <= BLADE_B:
+        out.append(f"E_PETG = {E_PETG:.0f} MPa asks for spring blades {blade_height():.1f} mm high, possible are 3 to {BLADE_B:.0f}. Good readings of the "
+                   f"spring coupons lie between {E_RANGE[0]:.0f} and {E_RANGE[1]:.0f} MPa: see 'reading outside the range' on the page of order.py")
+    if TOE_WIDTH / 2. - SIDE - SLIDE - SPINE - BLADE_L < 2.5:
+        out.append("no room for the rails of the toe cartridge")
     for h in HANDS.values():
         if sleeve_stress(h, FORCE_SHARE) > .5 * BEND[1]:
             out.append(f"{h.name}: {sleeve_stress(h, FORCE_SHARE):.0f} MPa in a sleeve at {FORCE_SHARE:.0%} of stall")

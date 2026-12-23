@@ -16,7 +16,9 @@ drives and can't be built, so the numbers say what a narrow wrist would be worth
   python -m hardware.hand.reach jobs --out DIR      the same requests with full physics, for the hand that can be built
 
 writes two lists for bodies.trial:one, package 6's scored runner, which takes "body" and "hand" with the parameters of score.run:one:
-  hand_350.jsonl   the 350 requests, condition none: the reference robot and, right after it, the flat forearm with the slim and the broad hand
+  hand_350.jsonl   the 350 requests, condition none: three robots, one after the other. The reference robot; the flat forearm with a slim and a broad hand;
+                   and the flat forearm with two broad hands. First against third is the forearm and what every printed hand brings
+                   (its drive and its toe), third against second the slim hand on one arm.
   hand_dev75.jsonl the unfamiliar half of dev150 for the second robot, all four conditions. The other side is batch base02, controller known.
 The commit must hold packages 5 and 6, as int-pkg5 does since dd3c728.
 """
@@ -34,6 +36,7 @@ from . import mjcf
 
 TASKS = "cup mug spoon block shelf sink rack".split()          # of fxhw02.json, 50 requests each
 PAIR = dict(body="outboard155_flat", hand="cad_pair")
+BROADS = dict(PAIR, hand="cad_broad")
 
 
 def physics():
@@ -42,7 +45,7 @@ def physics():
     same = dict(controller="known", conditions=["none"])
     asked = sorted((c for t in TASKS for c in rows(t)), key=lambda c: (c["block"], c["index"]))
     dev = [k for k, c in enumerate(sets.read(sets.DEV)["cases"]) if c["cell"] not in sets.FAMILIAR]
-    return {"hand_350": [dict(who, set=c["block"], index=c["index"], **same) for c in asked for who in (dict(body="outboard155"), PAIR)],
+    return {"hand_350": [dict(who, set=c["block"], index=c["index"], **same) for c in asked for who in (dict(body="outboard155"), PAIR, BROADS)],
             "hand_dev75": [dict(PAIR, set=sets.DEV, index=k, **dict(same, conditions=["none", "tuned", "mid", "firstbuild"])) for k in dev]}
 
 

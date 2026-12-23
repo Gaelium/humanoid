@@ -39,6 +39,13 @@ nothing else about textiles. The cuff series and the cloth solver are paused by 
 Gates, held for the whole carry: lifted 40 mm, slip at the grip at most 12 mm (both as robot/fingers.py), both fingers
 touching for 90 % of the time, tilt in the hand at most 12 degrees (robot/home.py; not for the cuff), clear of the table. Fade and
 pull are not gates: they give the grip force at which the article starts to slide and the side force that moves it 2 mm.
+
+Simulated friction creeps: a held article drifts slowly at any grip, the cuff by about half a millimetre a second. So the fade looks at the speed.
+slides_at_N is the mean normal force per finger when the article begins to run away from the hand, BEGIN faster than it crept before the
+fade, if it then goes on to SLIDE; ``creep_mm_s`` is that creep. needs_N is the same force from weight and friction alone, see ``needs``. Weight that
+hangs beside the fingers also twists the grip, so a run may slide earlier than that. A light article is let go rather than slides: the
+jaws jump the last 0.5 N within 20 ms, when their own friction gives way, so a spoon can't be read finer than that. A plate in two hands
+rests on the lower finger of each and sinks as that finger gives way, before friction is used up. Until batch pkg5-grip05 the column was "slips_below_N", a drift of 0.3 mm. It was wrong for the cuff and the spoon.
 """
 import argparse
 from dataclasses import replace
@@ -61,6 +68,7 @@ IDEAS = dict(pinch=-.019, deep=-.010, fork=None, hang=-.010)       # of the rim,
 OBJECTS = ("mug", "spoon", "plate", "rim", "cuff")
 PRESS = .0015               # a sprung toe is pushed this far into a flat top before it closes on a spoon
 PULL = 8.                   # N/s
+SLIDE, BEGIN, LOOK = 5., 1., 2      # mm/s above the creep that count as sliding, mm/s at which it begins, and ticks over which speed is taken
 PLY, CUFF = .0015, dict(width=.080, rows=6, row=.021, mass=.6)
 TOES = ("strip", "nose")
 
@@ -275,6 +283,29 @@ class Bench:
         p, _ = self.mark[tag]
         return self.inside(tag, self.v.xpos[self.obj] + self.v.xmat[self.obj].reshape(3, 3) @ p)
 
+    @staticmethod
+    def speed(drift, k=None):
+        """mm/s over the LOOK ticks before tick k."""
+        k = len(drift) - 1 if k is None else k
+        return (drift[k][0] - drift[k - LOOK][0]) / (LOOK * TICK)
+
+    def began(self, drift, creep):
+        """Mean force per finger when the article stopped creeping and began to slide."""
+        k = len(drift) - 1
+        while k > LOOK and self.speed(drift, k) > creep + BEGIN:
+            k -= 1
+        return drift[k][1]
+
+    def needs(self):
+        """Mean normal force per finger that weight and friction ask for, N. The fingers stand at an angle to the vertical: ``steep`` is the share of a
+        normal force that lifts, ``flat`` that of friction. One hand must hold the sideways push of its lower finger with the other one. Two
+        hands on opposite sides push against each other, and the lower finger of each can carry alone."""
+        mu, hands = self.d["mu"], len(self.wrist)
+        weight = 9.81 * self.m.body_subtreemass[self.obj] / hands
+        steep = float(np.mean([abs(self.v.xmat[w].reshape(3, 3)[2, 1]) for w in self.wrist.values()]))
+        flat = np.sqrt(max(0., 1. - steep**2))
+        return float(weight * (max(flat / mu, steep) if hands == 1 else 1. / (steep + mu * flat)) / 2.)
+
     def flag(self, t, name, bad):
         if bad and name not in self.events:
             self.events[name] = round(t, 3)
@@ -287,9 +318,10 @@ class Bench:
         m, v, end = self.m, self.v, self.plan()
         T, n = self.t, round(TICK / DT)
         out = dict(slip_mm=0., tilt_deg=0., lift_mm=1e4, peak_close_N=0., peak_carry_N=0., touch_N=0., contact=0., give_mm=0., reach_mm=None,
-                   hit_mm_s=None, grip_N=None, motor_Nm=0., slips_below_N=None, pull_N=None, rest_mm=None, rest_deg=None, set_N=0.)
+                   hit_mm_s=None, grip_N=None, motor_Nm=0., slides_at_N=None, needs_N=None, creep_mm_s=None, pull_N=None, rest_mm=None, rest_deg=None, set_N=0.)
         carried = seen = 0
         self.mark = up = fade0 = None
+        drift = []                                              # (slip, mean force per finger) of every tick from .4 s before the fade
         tags = list(self.jaws)
         slides = [[m.joint(t + s).dofadr[0] for s in "lr"] for t in tags]
         for k in range(round(end / TICK)):
@@ -333,6 +365,8 @@ class Bench:
                 out["reach_mm"] = round(1e3 * float(np.mean([h[0] for _, h in self.mark.values()])), 1)
             if self.mark:
                 slip = max(np.linalg.norm(self.held(tag) - h) for tag, (_, h) in self.mark.items()) * 1e3
+                if t >= T["fade"][0] - .4:
+                    drift.append((slip, sum(load.values()) / len(load)))
                 if t < T["fade"][0]:
                     out["slip_mm"] = max(out["slip_mm"], slip)
                     out["tilt_deg"] = max(out["tilt_deg"], degrees(acos(np.clip((H.T @ R[:, 2]) @ up, -1., 1.))))
@@ -347,15 +381,16 @@ class Bench:
                 else:
                     if fade0 is None:
                         fade0, out["grip_N"] = slip, min(load.values())
+                        out["creep_mm_s"] = creep = (drift[-1][0] - drift[0][0]) / (TICK * (len(drift) - 1))
+                        out["needs_N"] = self.needs()
                     if self.p["test"] == "place":
                         out["set_N"] = max(out["set_N"], table)
                     elif self.p["test"] == "pull":
                         if out["pull_N"] is None and slip > fade0 + 2.:
                             out["pull_N"] = PULL * (t - T["fade"][0])
-                    elif out["slips_below_N"] is None and slip > fade0 + .3:
-                        out["slips_below_N"] = last
-                    last = min(load.values())
-                if out["slips_below_N"] is not None or out["pull_N"] is not None:
+                    elif not self.events and self.speed(drift) > creep + SLIDE:      # what has fallen already can't tell
+                        out["slides_at_N"] = self.began(drift, creep)
+                if out["slides_at_N"] is not None or out["pull_N"] is not None:
                     break
             if trace is not None and k % 10 == 0:
                 trace.append(dict(t=round(t, 3), grip={f: round(x, 2) for f, x in load.items()}, toe={f: round(x, 2) for f, x in toe.items()},
@@ -437,10 +472,11 @@ def one(p):
 
 def jobs():
     """24 jobs. The matrix of the first round again, 40 cases of 5 seeds, in ten jobs; both ways to close on spoon and plate with the full steady force; the side pull
-    with ordinary and with hardly any friction; and three more ideas for one hand on the plate."""
+    with ordinary and with hardly any friction; and three more ideas for one hand on the plate. Every object is also tried with hardly any friction (0.02)."""
     for item in OBJECTS:
         for hand in P.HANDS:
-            yield dict(cases=[dict(object=item, hand=hand, spring=s, mu=mu) for s, mu in (("lock", .7), ("ideal", .7), ("off", .7), ("lock", 1.))])
+            more = [] if item in ("mug", "spoon", "plate") else [dict(object=item, hand=hand, mu=.02)]       # those three have it with the side pull
+            yield dict(cases=[dict(object=item, hand=hand, spring=s, mu=mu) for s, mu in (("lock", .7), ("ideal", .7), ("off", .7), ("lock", 1.))] + more)
     for hand in P.HANDS:
         yield dict(cases=[dict(object=item, hand=hand, close=c, force=round(mjcf.FORCE, 1)) for item in ("spoon", "plate") for c in ("slow", "fast")])
         for item in OBJECTS[:3]:
@@ -461,18 +497,18 @@ def groups(lines):
 
 
 def table(lines):
-    print("object idea  hand  spring   mu close test   held  slip mm  tilt deg  hit mm/s  close N  carry N  slides below N  pull N  motor Nm  events")
+    print("object idea  hand  spring   mu close test   held  slip mm  tilt deg  hit mm/s  close N  carry N  slides at N (needs)  creep mm/s  pull N  motor Nm  events")
     for key, runs in sorted(groups(lines).items(), key=lambda r: (OBJECTS.index(r[0][0]), r[0][1:])):
         def most(k, worst=max):
             x = [r["metrics"][k] for r in runs if r["metrics"][k] is not None]
             return f"{worst(x):7.1f}" + ("" if len(x) == len(runs) else "*") if x else "      -"
         events = sorted({e for r in runs for e in r["events"]})
         print(f"{key[0]:6} {key[1]:5} {key[2]:5} {key[3]:6} {key[4]:4.2f} {key[5]:5} {key[6]:5} {sum(r['delivered'] for r in runs)}/{len(runs)}  {most('slip_mm')}  "
-              f"{most('tilt_deg')}  {most('hit_mm_s')}  {most('peak_close_N')}  {most('peak_carry_N')}  {most('slips_below_N')}  {most('pull_N', min)}  "
+              f"{most('tilt_deg')}  {most('hit_mm_s')}  {most('peak_close_N')}  {most('peak_carry_N')}  {most('slides_at_N')} ({most('needs_N').strip()})  {most('creep_mm_s')}  {most('pull_N', min)}  "
               f"{most('motor_Nm')}  {' '.join(events)}")
 
 
-KEEP = ("force_N", "slip_mm", "tilt_deg", "lift_mm", "hit_mm_s", "peak_close_N", "peak_carry_N", "grip_N", "slips_below_N", "pull_N", "give_mm", "motor_Nm", "rest_mm", "rest_deg", "set_N")
+KEEP = ("force_N", "slip_mm", "tilt_deg", "lift_mm", "hit_mm_s", "peak_close_N", "peak_carry_N", "grip_N", "slides_at_N", "needs_N", "creep_mm_s", "pull_N", "give_mm", "motor_Nm", "rest_mm", "rest_deg", "set_N")
 
 
 def rows(batch):
