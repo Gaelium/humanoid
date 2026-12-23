@@ -19,12 +19,14 @@ from rig.play import HookPlayer
 
 
 class Pinch(HookPlayer):
-    def __init__(self, prog, spec, kin, start, force=30.):
+    def __init__(self, prog, spec, kin, start, force=30., more=0.):
         super().__init__(prog, spec, kin)
-        self.start, self.force = start, force
+        self.start, self.force, self.more = start, force, more       # more: both jaws open that much wider from 0.5 s before, to move the contact by less than a tick
 
     def adjust(self, c, reading):
         c = super().adjust(c, reading)
+        if c.t >= self.start - .5:
+            c.jaw = {k: api.Grip(g.open_m + self.more, g.force_N) for k, g in c.jaw.items()}
         if c.t >= self.start - 1e-6:                # both jaws share one opening, so only a force closes this hand alone. After the release that is allowed
             c.jaw = dict(c.jaw, b=api.Grip(c.jaw["b"].open_m, self.force))
         return c
@@ -35,7 +37,7 @@ def make(prog, spec, kin, **options):
 '''
 
 
-def once(index, start, force=30.):
+def once(index, start, force=30., more=0.):
     from rig import g7
     from score import grazes, run, tricks
     made = []
@@ -46,9 +48,9 @@ def once(index, start, force=30.):
             made.append(self)
     raw.MADE.clear()
     with patch.dict(g7.STEPPERS, c=raw.Both), patch.object(run, "Grazes", Kept), tricks.package(CONTROL):
-        r, = run.one(dict(set="dev150", index=index, controller="known", conditions=["none"], options=dict(start=start, force=force)))["runs"]
+        r, = run.one(dict(set="dev150", index=index, controller="known", conditions=["none"], options=dict(start=start, force=force, more=more)))["runs"]
     mine, his = [z for z in raw.MADE if z.steps][-1], [g for g in made if g.robot is not None][-1]
-    return dict(start=start, force=force, end_s=r["metrics"].get("end_s"), hits=r["metrics"].get("hits"), **{k: r[k] for k in ("delivered_with_touch", "delivered", "strict", "cause", "events")},
+    return dict(start=start, force=force, more=more, end_s=r["metrics"].get("end_s"), hits=r["metrics"].get("hits"), **{k: r[k] for k in ("delivered_with_touch", "delivered", "strict", "cause", "events")},
                 mine=[(z["pair"], round(z["start"], 5), round(z["end"], 5), z["steps"], round(z["peak"], 2)) for z in mine.seen], his=[(z["part"], z["thing"], z["start"], z["end"], z["peak_N"]) for z in his.all()])
 
 
@@ -75,8 +77,28 @@ def forces(p):
     return dict(tried=tried)
 
 
+def last(p):
+    """The contact begins a few steps of 0.25 ms before the run ends, so its force is still rising."""
+    tried = [once(p["index"], p["start"])]
+    at, end = tried[0]["mine"][0][1], tried[0]["end_s"]
+    more = p.get("more", 0.)
+    for _ in range(p.get("times", 10)):
+        k = int((end - .00025 * p["steps"] - at) / .005)            # whole ticks, and the rest by a wider opening
+        rest = end - .00025 * p["steps"] - at - .005 * k
+        r = once(p["index"], round(p["start"] + .005 * k, 3), 30., round(more + .029 * rest, 7))
+        tried.append(r)
+        z = next((z for z in r["mine"] if set(z[0]) == {"blpad", "brpad"}), None)
+        if z is None:
+            more -= .0000075
+        elif z[4] > 10. and not r["hits"]:
+            break
+        else:
+            more += .0000075 * (1 if z[4] > 10. else -1)
+    return dict(tried=tried)
+
+
 if __name__ == "__main__":
     for x in rows(sys.argv[1]).values():
         print(x["params"], x["error"][-800:] if x["status"] != "done" else "")
         for r in x["record"]["tried"] if x["status"] == "done" else ():
-            print(f"  force {r.get('force')} start {r['start']} end {r['end_s']} touch {r['delivered_with_touch']} delivered {r['delivered']} strict {r['strict']} {r['cause']} {r['events']} | mine {r['mine']} | his rows {r['his']} | hits in the record {len(r['hits'] or ())}")
+            print(f"  force {r.get('force')} wider {1e3 * r.get('more', 0.):.4f} mm start {r['start']} end {r['end_s']} touch {r['delivered_with_touch']} delivered {r['delivered']} strict {r['strict']} {r['cause']} {r['events']} | mine {r['mine']} | his rows {r['his']} | hits in the record {len(r['hits'] or ())}")
