@@ -27,19 +27,22 @@ def package_c():
 
 
 def ending(child, body, stop, log, start):
-    """What to write for a job without an answer. Stopping the queue often ends the children first, and then the job is not at
-    fault: it goes back to the queue. Otherwise say how the child ended, with what it printed since ``start`` of the log."""
-    if body in ("stopped", "timeout"):
+    """Close the child of a job without an answer. -> what to write for the job. Stopping the queue often ends the children
+    first, and then the job is not at fault: it goes back to the queue. Otherwise say how the child ended, with what it printed
+    since ``start`` of the log."""
+    code = None
+    if child:
+        if body == "died":
+            with contextlib.suppress(subprocess.TimeoutExpired):
+                code = child.p.wait(.5)
+        child.close()                               # before the wait below: nothing may run on without its monitor
+    if body in ("stopped", "timeout") or body.startswith("GPU limit"):
         return body
     if stop.wait(GRACE):
         return "stopped"
-    if body != "died" or child is None:
+    if body != "died":
         return body
-    try:
-        code = child.p.wait(5)
-    except subprocess.TimeoutExpired:
-        return "died: closed its pipe and lives on"
-    how = f"signal {signal.Signals(-code).name}" if code < 0 else f"exit code {code}"
+    how = "closed its pipe but went on" if code is None else f"signal {signal.Signals(-code).name}" if code < 0 else f"exit code {code}"
     with open(log.name, errors="replace") as f:
         f.seek(start)
         return f"died: {how}\n{f.read()[-3000:].strip()}"
@@ -126,10 +129,7 @@ def slot(n, conf, stop, until_empty):
                 status = body.pop("status")
                 store.finish(db, row, conf["name"], n, status, wall, body)
                 continue
-            body = ending(child, body, stop, log, start)
-            if child:
-                child.close()
-                child = None
+            body, child = ending(child, body, stop, log, start), None
             if body == "stopped":
                 db.execute("update jobs set status='queued' where id=?", (row["id"],))
                 break
