@@ -128,7 +128,23 @@ in this phase unless you are package 1; if one would help, describe it under req
 - **All touches.** Any fingertip touch above 10 N fails the headline, however short it is.
 - **Baseline.** Batch `base01` was stopped at a quarter: its controllers were clean, but the arm's first joint reading gave
   away the hidden zero error, and that fix changes every run's start. The baseline is `base02`, once the fix is merged.
-- **Package 1.** Stopping the queue marks the running job as error `died`; it must go back to the queue instead.
+
+**Added 23 December, 04:45 UTC, after round 3 of package 1 was merged (`b898706`).** Merge `integration`, then run
+`bash native/build.sh --strict` once more: older builds count as stale.
+- **Everyone.** A job that dies now says how, and goes back to the queue when the queue is stopped. `NOT BUILT` in
+  `simq status` means slow Python code ran. Long jobs keep finished runs with `simq.parts.keep`.
+- **Start pose (lead's decision).** The first joint reading may still show the manufacturing offset of up to about 1 mrad that every
+  simulated robot has in every condition. It says nothing about the injected errors, so it stays.
+- **Package 3.** `score.run:one` becomes the only entry: height-only conditions may be added to `score/conditions.py`, the hand
+  `sprung` to `bodies/__init__.py` (lead's permission for both). The event "schedule" is raised when the article is lifted
+  more than 20 mm in a phase that begins with "+". New sixth step: see the overhead cabinet before planning. With one
+  frame and no errors, seeing causes 8 of 11 failures in unfamiliar rooms (unofficial, from `base01`).
+- **Package 4.** Your own option `feel` reported a false table height on a block in 6 of 8 moderate-error runs of package 3's
+  test. Switch it off where the tips are planned more than about 15 mm above the table.
+- **Package 5.** The sprung tip in the scores is 1,400 N/m per finger with 3 mm travel (`plant/sprung.py`, 4.2 N at
+  full travel). Say so if the printed part will differ.
+- **Package 6.** `bodies/tests/test_bodies.py` reads `kernel.REFERENCE`, which is gone: check that `robot.stepper.name`
+  is `c` instead. Bodies other than `outboard155` were compared with the compiled planner in only 5 pairs.
 
 ## Standing limits
 
@@ -196,8 +212,8 @@ package 4 up to the bridge, note it in `STATUS.md` and carry on.
   separate agent found it bit-identical on 48 of 48 pairs in familiar and unfamiliar rooms, so use it for
   every batch. Check that each row's `stepper` is exactly `c`: anything else ran on slow Python. Merge
   `integration` into your track first, then run `bash native/build.sh --strict` once (the built files moved).
-  `rig.planner.accelerate(skill)` makes planning about seven times faster; its check is running, so leave it
-  off in anything you mean to report.
+  `rig.planner.accelerate(skill)` finds the same program or refusal (a separate agent: 163 of 163, body `outboard155`)
+  in about a fifth of the time; bowl, plate and bin gain nothing. `score.run` uses it by default.
 - MuJoCo 4.1.0 is not used for scores or development runs, on the CPU or the GPU. 3.3.7 on the CPU is the reference.
 - `rig/legacy.py` and `score/reproduce.py` reproduce results older than this interface.
 - Scoring leads with **delivered with touch**: right end state, no collision, drop or tip, where
