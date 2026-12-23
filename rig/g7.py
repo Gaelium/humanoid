@@ -8,7 +8,7 @@ read by the runner through ``score()`` after the run.
 """
 from collections import deque
 import copy
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from math import cos, sin
 
 import mujoco as mj
@@ -72,6 +72,27 @@ class G7Kinematics(api.Kinematics):
             out[0] += d[2]
             return out, bool(self.arm.lower[0] <= out[0] <= self.arm.upper[0])
         return super().nudge(q, d, base_x)
+
+
+class Fixed(dict):
+    """A dict that nobody can change, but that can be copied and pickled."""
+    def _no(self, *_, **__):
+        raise TypeError("read-only")
+
+    __setitem__ = __delitem__ = __ior__ = clear = pop = popitem = setdefault = update = _no
+
+    def __reduce__(self):
+        return Fixed, (dict(self),)
+
+
+def handed(robot):
+    """(spec, kinematics) for a controller: copies that share nothing with the robot, limits and mappings read-only."""
+    spec, kin = copy.deepcopy((robot.spec, dict(robot.kin)))
+    for k in kin.values():
+        for x in vars(k.arm).values():
+            if isinstance(x, np.ndarray):
+                x.flags.writeable = False
+    return replace(spec, arms=Fixed(spec.arms), jaws=Fixed(spec.jaws), notes=Fixed(spec.notes)), Fixed(kin)
 
 
 class PythonStepper:
@@ -143,7 +164,7 @@ class G7Robot(api.Robot):
         self.late = deque()
         self.last = None
         self.filtered = {}
-        arms = {t: kin.Arm(k, b.d.link, b.d.shoulder, b.d.x0, b.d.offset, s.qmin[n * 6:n * 6 + 6], s.qmax[n * 6:n * 6 + 6])
+        arms = {t: kin.Arm(k, b.d.link, b.d.shoulder, b.d.x0, b.d.offset, s.qmin[n * 6:n * 6 + 6].copy(), s.qmax[n * 6:n * 6 + 6].copy())
                 for n, (t, k) in enumerate((("a", 1), ("b", -1)))}
         self.kin = {t: G7Kinematics(a) for t, a in arms.items()}
         self.spec = api.RobotSpec(

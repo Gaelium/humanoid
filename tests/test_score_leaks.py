@@ -7,6 +7,7 @@ a controller on recorded readings, and list what the controller's own modules im
 import ast
 import copy
 from pathlib import Path
+import pickle
 import unittest
 from unittest.mock import patch
 
@@ -117,6 +118,29 @@ class Reach(unittest.TestCase):
         self.assertEqual((image.dtype, image.base), (np.uint16, None))
         from robot import home_view
         self.assertEqual(calibration, home_view.calibration("right"))      # the nominal one, not the sensor's own error
+
+
+class Handed(unittest.TestCase):
+    def test_a_controller_cannot_change_the_robot(self):
+        r, prog = planned("mug")
+        bot, _, _ = robot(r, prog)
+        spec, kin = sim.handed(bot)
+        s, own = bot.servo, bot.kin["a"].arm
+        for k in "ab":
+            arm = kin[k].arm
+            for x in (arm.lower, arm.upper):
+                with self.assertRaises(ValueError):
+                    x[0] = 0.
+                for y in (s.qmin, s.qmax, own.lower, own.upper):
+                    self.assertFalse(np.shares_memory(x, y))
+        self.assertFalse(np.shares_memory(own.lower, s.qmin))
+        for change in (lambda: spec.arms.update(a=()), lambda: kin.pop("a"), lambda: spec.jaws.__setitem__("a", None), lambda: spec.notes.clear()):
+            with self.assertRaises(TypeError):
+                change()
+        kin["a"].arm = None                             # its own copy; the robot and the scorer keep theirs
+        self.assertIs(bot.kin["a"].arm, own)
+        for again in (copy.deepcopy(spec), pickle.loads(pickle.dumps(spec))):
+            self.assertEqual(again, bot.spec)
 
 
 class Readings(unittest.TestCase):

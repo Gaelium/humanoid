@@ -116,9 +116,10 @@ def _execute(r, plan, room, errors, hidden, salt, p, back):
         player = old.LegacyPlayer(prog, robot.spec, robot.kin)
         player.robot = robot
     else:
-        player = control.make(prog, robot.spec, robot.kin, **p.get("options", {}))
+        spec, kin = sim.handed(robot)
+        player = control.make(prog, spec, kin, **p.get("options", {}))
         seen = plan.believed if r["controller"] == "camera" else None
-        leaks.check(dict(controller=player, program=prog, spec=robot.spec, kin=robot.kin),
+        leaks.check(dict(controller=player, program=prog, spec=spec, kin=kin),
                     leaks.secrets(errors, [hidden(s) for s in ("errors", "robot", "readings", "camera")], salt, room, world, seen))
     try:
         r["metrics"]["ended"] = play.run(robot, player)
