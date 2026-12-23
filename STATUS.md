@@ -9,9 +9,9 @@ paused studies, existing arm).
 
 ## Score
 
-Package 2's baseline is running since 23 December 02:34 UTC (batch `base01`, commit `b816266`: 150 requests,
-half in unfamiliar rooms, 4 error conditions, controllers known and camera, 1,200 runs). Until it is finished and
-reproduced by a separate agent, no gain is claimed. The owner's error
+No baseline yet, so no gain is claimed. The first try (`base01`) was stopped at 80 of 300 jobs: a separate audit
+found that the arm's first joint reading gave away the hidden zero error. No baseline controller used it, but the
+fix changes every run's start, so the baseline restarts as `base02` once the fix has passed a second audit. The owner's error
 test (Fable planner, known scene, familiar rooms, 30 requests): none 30/30, tuned
 27/30, mid 22/30, firstbuild 15/30 strict.
 
@@ -41,7 +41,8 @@ test (Fable planner, known scene, familiar rooms, 30 requests): none 30/30, tune
 - **Package 2 merged** (23 December): scorer led by delivered with touch (limit 10 N per hand), 150 frozen
   development requests, a final set of 1,500 that stays shut, whole-scene errors, a leak check before every
   run, and the 30-request regression used from now on. After the merge 60 of 60 regression runs had the
-  same final state. Two separate agents are now checking for leaks and attacking the scorer.
+  same final state. The audit found the baseline controllers clean, and ways to cheat the scorer (renamed
+  phases, stopping early, short hard taps) that are being closed before package 3 is scored.
 - Packages 3 to 6 are being built in parallel in `work/pkg3` to `work/pkg6`.
 - Owner answers of 22 December recorded in `CLAUDE.md`: the laptop is the main machine and all
   Mac work is dropped; a second ramp on CPUs 16 to 31 is allowed; the GPU may serve packages 1
@@ -86,7 +87,6 @@ scene plate level (about 2.2 N m needed, 1.77 available, both estimates). Number
 ## Uncommitted owner files, listed and left alone
 
 `robotics/humanoid` (second checkout, `codex-development` at `575e323`, behind
-origin) has 435 changed or untracked files identical to `156f614` and 27 that exist
-only there: `SIM_TO_REAL_AMENDMENT.md`; in `cx/` ACTION_FILMS.md, CADENCE.md, MUG_SEAT.md, ROOM_EFFECTS.md, SOLVER_STOP.md, action.sh, action_evidence.py, action_film.py, action_guard.py, cadence.py, cadence.sh, cadence_read.py, mug_seat.py, mug_seat_warp.py, recovery_sides.py, room_effects.py, solver_stop.py;
-in `cxsense/` age.py, age_protocol.md; in `tests/` test_cx_action_film.py, test_cx_cadence.py, test_cx_mug_seat.py, test_cx_mug_seat_warp.py, test_cx_room_effects.py, test_cx_solver_stop.py, test_cxsense_age.py.
+origin) has 435 changed or untracked files identical to `156f614` and 27 that exist only there: `SIM_TO_REAL_AMENDMENT.md`,
+17 in `cx/`, 2 in `cxsense/` and 7 in `tests/` (names: `git show 89bff45:STATUS.md`).
 `claude/humanoid`, `bimanual-fold` and `robot-sim` are clean.
