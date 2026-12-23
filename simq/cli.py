@@ -6,6 +6,7 @@
   python -m simq results BATCH             latest result line per job, JSONL on stdout
   python -m simq cancel BATCH              drop queued jobs
   python -m simq retry BATCH               requeue error and timeout jobs and lift a hold
+  python -m simq compare A B               verdict agreement and every disagreement; a batch, a JSONL or a CSV each
   python -m simq smoke --entry M:F --params JSON   ONE run from the working tree, one at a time machine-wide
   python -m simq run [--workers N] [--until-empty] the queue itself; started by the lead only
 
@@ -53,6 +54,11 @@ def main():
         p.add_argument("batch", nargs="?" if name == "status" else None)
         if name == "wait":
             p.add_argument("--timeout", type=float, default=0.)
+    c = sub.add_parser("compare")
+    c.add_argument("a")
+    c.add_argument("b")
+    c.add_argument("--verdict", help="field to compare; default strict, or passed in older records")
+    c.add_argument("--need", type=float, default=98., help="percent")
     r = sub.add_parser("run")
     r.add_argument("--workers", type=int)
     r.add_argument("--until-empty", action="store_true")
@@ -63,6 +69,9 @@ def main():
     if a.do == "run":
         from .worker import run
         return run(a.workers, a.until_empty)
+    if a.do == "compare":
+        from .compare import main as compare
+        return compare(a.a, a.b, a.verdict, a.need)
     if a.do == "smoke":
         with store.lock("smoke.lock", wait=True):
             env = store.environment(store.ROOT)

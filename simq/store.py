@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 import sqlite3
 import subprocess
+import sys
 import time
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -80,7 +81,7 @@ def export(sha):
         (tmp / ".local").mkdir()
         # A commit may ship compiled per-step code. It is built from that commit's own source.
         if (tmp / "native" / "build.sh").exists():
-            subprocess.run(["bash", "native/build.sh"], cwd=tmp, check=True, env=environment(tmp))
+            subprocess.run(["bash", "native/build.sh"], cwd=tmp, check=True, env=dict(environment(tmp), PYTHON=sys.executable))
         tmp.rename(target)
     return target
 
