@@ -33,7 +33,9 @@ except ModuleNotFoundError as error:
     if error.name != "plant":
         raise
     plant = control
-from rig import g7 as sim, legacy as old, play, record
+from rig import g7 as sim, legacy as old, planner, play, record    # planner: before any body or hand is installed
+
+from simq import parts
 
 from . import conditions, controllers, leaks, replay, sets, verdict
 from .observe import Observer
@@ -123,6 +125,7 @@ def _one(p):
         before, kept = kept, leaks.modules()
         if not back:
             leaks.unchanged(before, kept)
+        parts.keep(runs[n])
     t = time.perf_counter()
     replay.check(tapes, body, hand)
     return dict(runs=[runs[n] for n in p["conditions"]],

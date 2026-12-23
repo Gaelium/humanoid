@@ -177,7 +177,8 @@ def text(rows, runs, bad, open_jobs=0):
     commits = sorted({(r["commit"] or "?")[:9] for r in runs})
     out = [f"{len(runs)} simulated runs, sets {sorted({r['request']['set'] for r in runs})}, commits {commits}, "
            f"{len(bad)} jobs without a result" + ", counted as failures" * bool(bad), touching(peaks(runs)),
-           "steppers " + ", ".join(f"{k} {n}" for k, n in Counter(r["stepper"] for r in runs if r["executed"]).items()),
+           "steppers " + ", ".join(f"{k} {n}" for k, n in Counter(r["stepper"] for r in runs if r["executed"]).items())
+           + "; planners " + ", ".join(f"{k} {n}" for k, n in Counter(r["metrics"].get("fast") or "not recorded" for r in runs).most_common()),
            "2nd: runs with a second attempt, and how many of them the headline counts as delivered; extra: median and most seconds "
            "beyond the program", *([f"NOT COMPLETE: {open_jobs} jobs are not finished"] if open_jobs else []), "",
            f"{'controller':{wide}s}{'condition':17s}{'rooms':12s}{'with touch':>10s}  {'95%':10s}{'2nd':>8s}{'extra s':>11s}{'delivered':>10s}{'strict':>8s}{'doubt':>6s}{'refused':>8s}{'broke':>6s}  causes of the rest"]
