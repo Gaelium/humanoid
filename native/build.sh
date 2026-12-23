@@ -20,7 +20,7 @@ find_mujoco() {
 
 build() {   # name, further flags
     local sum flags out=.local/native/$version
-    sum=$(sha256sum "rig/$1.c")
+    sum=$(cat rig/fatal.h "rig/$1.c" | sha256sum)
     # No contraction to fused multiply-add and no pow(x, 2) -> x * x: both change the last bit.
     flags="-std=c11 -O2 -fPIC -shared -ffp-contract=off -fno-fast-math -fno-builtin-pow -Wall -Wextra -Werror"
     mkdir -p $out

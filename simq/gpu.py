@@ -31,7 +31,7 @@ import time
 import types
 
 from . import store
-from .worker import Child, package_c
+from .worker import Child, ending, package_c
 
 HOME = Path("/home/cap/Desktop/robotics/claude/work/gpu")       # one per machine, whatever SIMQ_HOME is
 OWNER = Path("/home/cap/Desktop/robotics/humanoid/.local")
@@ -227,7 +227,7 @@ def job(db, row, who, conf, cpu, read, log, stop):
     """Run one claimed job in a new process and write its result line."""
     from cx.cool import watched
     sha, key = row["commit_sha"], store.HOME / "runs" / row["batch"] / row["key"]
-    t0, watch, child, stats = time.time(), None, None, {}
+    t0, start, watch, child, stats, body = time.time(), os.path.getsize(log.name), None, None, {}, "stopped"
     try:
         cwd = store.export(sha)
         command = ["/usr/bin/taskset", "-c", str(cpu), "/usr/bin/nice", "-n", "15", python(), "-u", "-B", "-s"]
@@ -239,8 +239,10 @@ def job(db, row, who, conf, cpu, read, log, stop):
     except Exception as error:
         body = f"lane failure: {error!r}"
     finally:
-        if child:
+        if isinstance(body, dict):
             child.close()
+        else:
+            body = ending(child, body, stop, log, start)
         if watch:
             stats = watch.close()
     if body == "stopped":
