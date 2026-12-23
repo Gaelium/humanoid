@@ -267,6 +267,36 @@ in this phase unless you are package 1; if one would help, describe it under req
   squeezed. After the merge `control/sprung.py` only imports it from there. Quote nothing from the old version for placing or carrying,
   and run no list with `sprung` before then.
 
+**Added 23 December, 15:40 UTC.**
+- **Package 3, the lists.** `p3b-feel` is done, first 60 of dev150, commit `5604305`, not verified yet, delivered with touch against `base02`:
+  known `mid` 39 to 47, `firstbuild` 29 to 34 of 60; camera 29 to 32 and 23 to 28; nothing lost in any condition. `p3b-look` was cancelled: `p3b-both`
+  against `p3b-feel` shows what looking adds. `pkg3-scr11` now runs first.
+- **Package 3, the scorer you merged (`8a9e29b`) has one small fault.** It splits the force of two fingers that press on each other over two rows, so a
+  hit above 10 N can be missed. The fix comes to `int-pkg2` within about an hour. Merge it and rebuild before you submit any list
+  that is meant for a claim. Screens may run without it.
+- **Package 3, the lists for the claim.** When your steps are chosen, freeze one commit and write job lists for all 150 requests, both controllers, the four
+  named conditions and `firstbuild-high`: each step alone and all together. Don't submit them: the lead does, and a separate agent
+  verifies them. The 15 requests you screened on count as tuned; list them, so that the other 135 can be read apart.
+- **Hits are judged per pair of parts** (lead's decision). A force shared by two pairs, each under 10 N, passes. In `base02` that changes no verdict.
+
+**Added 23 December, 16:35 UTC: `base03` is the baseline** (round 5 of package 2, merged at `f9afb21`). Merge `integration`, then `bash native/build.sh --strict`.
+- Compare new lists with `base03`. Lists from before the rule (`p3b-*`, `p6-cmp-*`, `p6-screen-f`) are read by the old rule on both sides; the tools say so.
+- `base03-high` (`mid-high` and `firstbuild-high`, both controllers, 150 requests) is queued: the baseline for hands that sit too high.
+- **Film.** `film/proof.py` can't yet draw a run that fails by a hard hit alone, and rows of `base03` can't be replayed, only rows of `base02` or of a batch
+  that the new scorer ran. Clip 2 uses the native lists of package 3.
+
+**Added 23 December, 17:40 UTC, after round 2 of package 3 was merged (`304a000`, everything off by default).** Merge `integration`, rebuild.
+- **The claim, fixed before its results.** `p3d-steps` against `base03`, 150 requests, delivered with touch, condition `firstbuild`, each controller
+  by itself. It holds feel (15 mm to the dish), centre, roomy and wide; for `camera` also cabinet and rears. No look and no retry. Beside it stand
+  `p3d-rears`, `p3d-roomy` and `p3d-feel15`, one step each, and `firstbuild-high` against `base03-high`. Read the 81 untouched requests of
+  `plant/tuned.json` apart. No result is a gain before a separate agent has rerun it.
+- **Look doesn't count yet.** The check found no leak, but the simulated wrist camera sees through hand and table and has no field of view. `p3b-both`
+  (known, `firstbuild`, 46 of 60 against 34 with feel alone) is therefore only a hint. Package 3 builds a camera with a field of view and occlusion.
+- **Retry doesn't count yet.** Its extra time can hide a push, a press or a lost grip. Package 3 closes that in `plant/attempts.py`.
+- **Package 3 may change** `score/closed.py`, `score/inside.py` and `score/run.py` for the search of `Reading.look`, and `fable/skills_handoff.py` and
+  `fable/skills_wipe.py` for clearances that are off by default.
+- **Heat.** The CPU package was seen at 95 to 99 °C with a CAD export beside the queue. CAD exports run with `taskset -c 0-3 nice -n 15`.
+
 ## Standing limits
 
 No purchases, no paid compute, no upload of private data, no hardware motion

@@ -8,10 +8,11 @@ import numpy as np
 import bodies
 from bodies import model, table, trial
 from score import controllers, sets
+from tests.test_score_verdict import run as judged
 
 
 def record(body, index, won, **other):
-    return dict(dict(body=body, controller="known", stepper="c", options={}, condition=dict(name="mid"), delivered_with_touch=won,
+    return dict(dict(body=body, hand="broad", controller="known", stepper="c", executed=True, metrics={}, options={}, condition=dict(name="mid"), delivered_with_touch=won,
                      request=dict(set="dev150", index=index, familiar=index < 2, salt="s", seed=index)), **other)
 
 
@@ -49,6 +50,24 @@ class Comparison(unittest.TestCase):
             trial.paired(base, [moved])
         with self.assertRaises(ValueError):
             trial.paired(other, base)
+
+    def test_both_sides_by_one_rule_for_hard_hits(self):
+        """Runs that are the same on both sides, one of them with a hit of 621 N. No difference may come from one side having no list of hits."""
+        hit = dict(kind="room", part="aupper", thing="side_return", phase="Reach", start=4.9, end=4.91, pressed_ms=2.5, looks=1, peak_N=621., Ns=1.2, counted=False)
+
+        def side(body, *hits):
+            made = [judged(**({} if n is None else dict(hits=[hit] * n))) for n in hits]
+            return [dict(r, body=body, request=dict(r["request"], index=k, salt="s", seed=k)) for k, r in enumerate(made)]
+        old, key = dict(n=2, both=2), ("aharobot", "known", "none", "familiar")
+        for base, other, want, words in (((1, 0), (1, 0), dict(n=2, both=1, neither=1), "count on every side: they took 2 of 4"), ((1, 0), (None, None), old, "HARD HITS NOT COUNTED: 2 of 4"),
+                                         ((None, None), (1, 0), old, "HARD HITS NOT COUNTED: 2 of 4"), ((1, 0), (1, None), old, "HARD HITS NOT COUNTED: 1 of 4"),
+                                         ((1, 0, None), (1, 0), dict(n=2, both=1, neither=1), "count on every side: they took 2 of 4")):        # a run that the other side lacks decides nothing
+            a, b = side("outboard155", *base), side("aharobot", *other)
+            self.assertEqual(trial.paired(a, b), {key: want}, (base, other))
+            a, (b, c), rule = trial.one_rule(a, [b, side("xlerobot", 0, 0)])
+            self.assertIn(words.rsplit(" of ")[0], rule)
+            self.assertEqual([len(x) for x in (a, b, c)], [len(base), len(other), 2])
+            self.assertEqual(trial.paired(a, b), {key: want})
 
 
 class Entry(unittest.TestCase):

@@ -16,7 +16,9 @@ A touch is a fingertip geom (pad, strip, nose) on the supporting surface. It is 
   sideways nor does it sweep over the table: the hand is sent sideways at SIDE at most, and the fingertip really goes at SWEEP at most
 ``fault`` names the first rule that was broken. Such a touch is an accident from its start, not from the moment it broke
 the rule. So is any other forbidden contact. As in robot/monitor.py an accident counts as a collision after 20 ms without
-a break, seen at four ticks in a row; a part that bounces for longer is none, at any force (score/verdict.py). The force limit is another matter: score/verdict.py asks it of every touch, deliberate or not, however short.
+a break, seen at four ticks in a row. Its date (accident_s) is the first contact all the same: a part that chatters at first is dated from there, with
+pauses up to GAP joined, whatever part it was (``began``). Two force limits are another matter, and score/verdict.py asks them however short a contact
+was: one of every fingertip on the support, deliberate or not, and one of every other forbidden contact, which score/grazes.py reads.
 
 The program clock of a robot that gives its controller more time (package 3's plant) stands still in extra phases.
 ``clock`` follows it through the end of the scorer's last window, which such a robot moves. When such a robot starts a second
@@ -48,6 +50,21 @@ NEAR = .010             # m. A hand moves less than that in one tick
 GAP = .02               # s without contact that ends a touch: a finger that chatters makes one touch, not ten
 DROP_MM = 10.           # free fall that counts as a drop (my pick)
 KEPT = 60               # touches written out, the hardest ones; the peak and the number cover all of them
+
+
+def began(at, spans, tick=.005):
+    """When the accident really began that the four looks date ``at``, one tick before the first of them. ``spans``: (first, last) contact of everything that
+    is no deliberate touch. Those with pauses up to GAP make one block, and the block of that first look decides. Never later than ``at``."""
+    block = None
+    for a, b in sorted(spans):
+        if block and a - block[1] <= GAP + 1e-6:
+            block[1] = max(b, block[1])
+        elif block and block[1] >= at + tick - 1e-4:
+            break
+        else:
+            block = [a, b]
+    inside = block and block[0] <= at + tick + 1e-4 and block[1] >= at + tick - 1e-4
+    return round(min(at, block[0]), 5) if inside else at
 
 
 class Observer:
@@ -198,7 +215,7 @@ class Observer:
             self.ticks.append((t, accident, touches))
 
     def accident(self):
-        """Start of the first 20 ms of contact that no deliberate touch explains. Asked at the end, when it is known which were."""
+        """Start of the first 20 ms without a break of contact that no deliberate touch explains. Asked at the end, when it is known which were."""
         n, last = 0, -1.
         for t, other, touches in self.ticks:
             n = (n if t - last < 1.5 * self.tick else 0) + 1 if other or any(z["fault"] for z in touches) else 0
@@ -236,15 +253,19 @@ class Observer:
             out.append(float(np.linalg.norm([x, y, max(0., z)])))
         return min(out)
 
-    def report(self):
+    def report(self, spans=()):
+        """``spans``: (first, last) of every other forbidden contact, from score/grazes.py."""
         k, away = self.robot.task, self.retreat()
         return dict(retreat_mm=None if away is None else 1e3 * away, windows=dict(grip=k.grip, take=k.take, share=k.share, release=k.release, stop=k.stop), phases=self.phases,
-                    at_release=self.at_release, drop=self.drop, **self.contacts())
+                    at_release=self.at_release, drop=self.drop, **self.contacts(spans))
 
-    def contacts(self):
-        """accident_s: first accidental contact of 20 ms. feel_N, tip_N: highest peak of the deliberate and of all touches."""
+    def contacts(self, spans=()):
+        """accident_s: first contact of the first accident of 20 ms. feel_N, tip_N: highest peak of the deliberate and of all touches."""
         peaks, felt = [z["peak_N"] for z in self.touches], [z for z in self.touches if not z["fault"]]
         kept = sorted(sorted(self.touches, key=lambda z: -z["peak_N"])[:KEPT], key=lambda z: z["start"])
-        return dict(accident_s=self.accident(), touch_count=len(peaks), tip_N=max(peaks, default=None),
+        at = self.accident()
+        if at is not None:
+            at = began(at, [*spans, *((round(z["start"], 4), round(z["end"], 4)) for z in self.touches if z["fault"])], self.tick)
+        return dict(accident_s=at, touch_count=len(peaks), tip_N=max(peaks, default=None),
                     touches=[dict(z, start=round(z["start"], 4), end=round(z["end"], 4), deliberate=not z["fault"]) for z in kept],
                     feel_N=max((z["peak_N"] for z in felt), default=None), feel_s=min((round(z["start"], 3) for z in felt), default=None))

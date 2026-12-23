@@ -5,6 +5,10 @@ camera  one depth frame from the stowed robot, then the same planner on the esti
         mode S (one frame plus near side planes) with the direct mug estimator of cx/join.py, called without the
         git checks of that module. It does not see the overhead cabinet, and it guesses mass and friction.
 
+Switches of the planning step ("planner" in a job, all off): roomy and wide (both controllers), cabinet, rears and second (camera only). Package 3
+writes them. ``second`` is a second depth camera on the left post, for obstacles alone: hardware that the home robot does not have, so it is
+never the default and is scored apart.
+
 What a planner gets is its arguments and nothing else: a brief without seed, cell or set name, and either a room
 description or a frame. The caller keeps the true room, the errors and the seeds.
 """
@@ -42,22 +46,35 @@ def anonymous(room):
     return dict(room, room_id="given", item_id="given")
 
 
-def _plan(case, room, options):
+def _plan(case, room, options, think_s=0.):
     """As fable.sight.plan. ``fast`` answers the planner's queries with rig/planner.c, which finds the same program or
     refusal (a separate agent compared 163 of 163). info["fast"] says how: "c", "c: boxes only" (bowl, plate, bin) or
-    "python: reason", which is right but slow."""
+    "python: reason", which is right but slow. ``think_s``: seconds that a switch of seeing took; the robot stands still for them."""
     from fable import skills
     options = dict(options)
-    fast = options.pop("fast", True)
-    skill = skills.make(case, room, **options)
-    how = "python: switched off"
-    if fast and skill is not None:
+    fast, wide, extra = options.pop("fast", True), options.pop("wide", False), {}
+    if fast:
         from rig.planner import accelerate
-        how = accelerate(skill)
-    prog = skill.plan() if skill is not None else None
+    if options.pop("roomy", False):             # package 3: ask for more clearance first
+        from control import roomy
+        prog, skill, how, extra = roomy.plan(case, room, accelerate if fast else None, **options)
+        how, think_s = how or "python: switched off", think_s + extra.get("think_s", 0.)
+        extra = dict(roomy=extra)
+    else:
+        skill = skills.make(case, room, **options)
+        how = "python: switched off"
+        if fast and skill is not None:
+            how = accelerate(skill)
+        prog = skill.plan() if skill is not None else None
     found = skill.summary() if skill is not None else {}
     info = dict(checks=skill.p.calls if skill is not None else 0, candidates=found.get("tried", 0),
-                search={k: found.get(k) for k in ("deepest", "stages")}, fast=how)
+                search={k: found.get(k) for k in ("deepest", "stages")}, fast=how, **extra)
+    if prog is None and wide:                   # package 3: more grasps, stops and routes, only where the lists of the skill have none
+        from control import wide as w
+        prog, info["wide"] = w.plan(case, room, accelerate if fast else None, **options)
+        think_s += info["wide"].get("think_s", 0.)
+    if prog is not None and think_s:
+        prog.notes["think_s"] = round(think_s, 2)
     if skill is None:
         return Plan(refusal="unsupported_task", believed=room, info=info)
     if prog is None or not prog.check["feasible"]:
@@ -69,11 +86,15 @@ def known(case, room, **options):
     return _plan(case, room, options)
 
 
-def camera(case, calibration, image, mug="direct", **options):
+def camera(case, calibration, image, *other, mug="direct", cabinet=False, rears=False, second=False, **options):
+    """``cabinet``, ``rears``: package 3, see more of the room in the same frame (control/see.py). ``second``: and in ``other``, the calibration
+    and image of the second camera."""
     from fable import sight
     from robot.depth_pose import Unseen
     if mug not in ("direct", "fitted"):
         raise ValueError("mug is direct or fitted")
+    if len(other) != 2 * bool(second):
+        raise ValueError("The switch second goes with one further frame")
     try:
         if case["task"] == "mug" and mug == "direct":
             from cxsense import optics, rim
@@ -83,16 +104,29 @@ def camera(case, calibration, image, mug="direct", **options):
             room, _ = sight.estimate(case["task"], calibration, image, sides=True)
     except Unseen as why:
         return Plan(refusal="not_seen", info=dict(unseen=str(why)))
-    return _plan(case, room, options)
+    look = [n for n, on in (("cabinet", cabinet), ("rears", rears)) if on]
+    if not look and not second:
+        return _plan(case, room, options)
+    from control import see
+    room, note = see.more(room, [(calibration, image), *([other] if second else [])], look)
+    plan = _plan(case, room, options, note["think_s"])
+    plan.info["seen"] = note
+    return plan
 
 
-def picture(case, room, seed):
-    """World side, not controller side: one frame of the true room. Only nominal calibration and pixels leave."""
+def picture(case, room, seed, second=False):
+    """World side, not controller side: one frame of the true room. Only nominal calibration and pixels leave. ``second``: another calibration
+    and image behind them, from the camera on the left post, with errors of its own. Its housing and its cable are not simulated."""
     from fable import hardware
     from fable.world import settings, stub_plan
     from robot import home_view
     _, m, v, _, _ = hardware.build(settings(case, room), stub_plan())
     calibration, _, image = home_view.camera_frame(dict(camera_mount=case["camera_mount"], seed=seed), m, v)
+    if second:
+        from control import see
+        from robot import depth
+        nominal = see.second()
+        return calibration, image, nominal, depth.Synthetic(nominal, seed + 1000003).read(m, v)
     return calibration, image
 
 
