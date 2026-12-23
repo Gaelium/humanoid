@@ -12,20 +12,30 @@ measurements are left out), a shared carriage, patched methods, or a processor o
 """
 import ctypes as ct
 from functools import lru_cache
-import hashlib
-from pathlib import Path
 
 import mujoco as mj
 import numpy as np
 
 from fable import exact, kin, plan, skills, skills_bimanual, skills_handoff, world
+from robot import bridge
+from robot.package import Clearance
 
-ROOT = Path(__file__).resolve().parents[1]
+from . import native
+from .reference import Reference
+
 I, D, P = ct.c_int, ct.c_double, ct.c_void_p
-REFERENCE = [(o, n, getattr(o, n)) for o, names in (
-    (world.World, "contacts set clearance housing"), (skills_handoff.HandWorld, "clearance"), (exact, "boxes"),
-    (plan.Planner, "apply clearance within ok steps edge slide line connect detours shortcut"), (kin, "inverse forward hand_axes wrap"),
-    (skills.PickPlace, "offsets standoffs"), (skills_bimanual.ExactWorld, "pairs near_boxes exact clearance")) for n in names.split()]
+FATAL = -2                                          # MuJoCo gave up in the call, as in rig/planner.c
+
+
+@lru_cache(None)
+def reference():
+    """The functions this file repeats or relies on. After a patch of one of them the Python planner stays."""
+    return Reference(
+        "rig/planner.c", (world.World, "contacts set clearance housing"), (skills_handoff.HandWorld, "clearance"), (exact, "boxes"),
+        (plan.Planner, "apply clearance within ok steps edge slide line connect detours shortcut"), (plan.Context, "moved"), (plan, "quat"),
+        (kin, "inverse forward hand_axes wrap to_base to_world"), (skills.PickPlace, "offsets standoffs"),
+        (skills_bimanual.ExactWorld, "pairs near_boxes exact clearance"), (bridge.Sweep, "observe"), (Clearance, "observe"),
+        (mj, "mj_kinematics mj_collision mju_mat2Quat"))
 
 
 def fields(*groups):
@@ -63,25 +73,19 @@ def same_products(lib, n=400):
             and np.array_equal(out[:, 18:27], also[0].reshape(n, 9)) and np.array_equal(out[:, 27:30], also[1]))
 
 
-@lru_cache(None)
 def library():
     """-> (compiled queries, MuJoCo library, None) or (None, None, reason)."""
-    path = ROOT / ".local" / "native" / mj.__version__ / "planner.so"
-    if not path.exists():
-        return None, None, "rig/planner.c is not built, run native/build.sh"
-    try:
-        lib = ct.CDLL(str(path))
-        physics = ct.CDLL(str(next(Path(mj.__path__[0]).glob("libmujoco*"))))
-    except (OSError, StopIteration) as error:
-        return None, None, f"rig/planner.c does not load: {error}"
-    lib.source.restype = ct.c_char_p
-    if lib.source().decode() != hashlib.sha256((ROOT / "rig" / "planner.c").read_bytes()).hexdigest():
-        return None, None, "the build is older than rig/planner.c, run native/build.sh"
+    lib, physics, why = native.opened("planner")
+    return (None, None, why) if why else prepared(lib, physics)
+
+
+@lru_cache(None)
+def prepared(lib, physics):
     if [lib.layout(n) for n in range(4)] != [mj.mj_version(), *map(ct.sizeof, (CWorld, CRules, CAnswer))]:
         return None, None, "rig/planner.c was built for another MuJoCo or layout"
     lib.products.argtypes = [P] * 4
     lib.run.argtypes = [P, P, I, P, P, P, P]
-    lib.query.argtypes, lib.query.restype = [P, P, P], None
+    lib.query.argtypes = [P, P, P]
     lib.contacts.argtypes = [P, I, P, P]
     if not same_products(lib):
         return None, None, "numpy rounds matrix products differently on this processor"
@@ -241,11 +245,14 @@ class Queries:
             finally:
                 self.w.contacts = self.contacts     # HandWorld shadows this for its two passes and then removes it
         self.w.checks += 1
-        self.lib.query(self.at, ct.addressof(r), self.out)
+        if self.lib.query(self.at, ct.addressof(r), self.out) == FATAL:
+            raise native.fatal(self.lib)
         return self.read()
 
     def contacts(self):
         n = self.lib.contacts(self.at, len(self.dist), self.pairs.ctypes.data, self.dist.ctypes.data)
+        if n == FATAL:
+            raise native.fatal(self.lib)
         if n < 0:
             raise RuntimeError("More pairs in the band than room for them")
         return list(zip(self.pairs[:n, 0].tolist(), self.pairs[:n, 1].tolist(), self.dist[:n].tolist()))
@@ -262,6 +269,8 @@ class Queries:
             pose = kin.forward(self.w.arms["ab"[i]], q[:, i], (bases, 0., 0.))
             frames = np.concatenate([pose[:, :3], kin.hand_axes(pose).reshape(-1, 9)], axis=1)
         ok = self.lib.run(self.at, ct.addressof(r), len(q), q.ctypes.data, bases.ctypes.data, None if frames is None else frames.ctypes.data, self.out)
+        if ok == FATAL:
+            raise native.fatal(self.lib)
         a = self.answer
         self.p.calls += a.done
         self.w.checks += a.done
@@ -343,9 +352,8 @@ class Lines:
 
 
 def why_not(skill):
-    for owner, name, original in REFERENCE:
-        if getattr(owner, name) is not original:
-            return f"{owner.__name__}.{name} is patched"
+    if why := reference().why():
+        return why
     p = getattr(skill, "p", None)
     w = getattr(p, "w", None)
     if type(p) is not plan.Planner or w is not getattr(skill, "w", None):

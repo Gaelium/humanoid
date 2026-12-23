@@ -4,6 +4,7 @@ Started by the queue with the exported commit as working directory, so ``import 
 ``import fable`` resolve to that commit and never to a working tree. Anything a job prints
 goes to the worker log; results travel on a private pipe.
 """
+import contextlib
 import importlib
 import json
 import os
@@ -22,6 +23,8 @@ def main():
         try:
             os.environ["SIMQ_OUT"] = job["out"]
             os.makedirs(job["out"], exist_ok=True)
+            with contextlib.suppress(FileNotFoundError):
+                os.remove(os.path.join(job["out"], "parts.jsonl"))      # of an earlier attempt, see simq/parts.py
             module, name = job["entry"].split(":")
             record = getattr(importlib.import_module(module), name)(job["params"])
             answer = dict(status="done", record=record)

@@ -3,6 +3,7 @@
     python -m rig.check jobs [--conditions base,firstbuild] > jobs.jsonl     the homesone requests of the error test
     python -m simq submit --batch NAME --track pkg1 --entry rig.check:both --jobs jobs.jsonl
     python -m rig.check report NAME
+    python -m rig.check jobs --mixed 12 > jobs.jsonl      familiar and unfamiliar rooms, 3 pairs per job, entry rig.check:pack
 
 ``both`` plans once and runs the reference and the compiled stepper on the same program. ``timed`` runs
 one stepper the way a scoring job does, for runs per minute. Planner, player and injected errors are those
@@ -16,8 +17,11 @@ import json
 from pathlib import Path
 import sys
 import time
+import traceback
 
 import numpy as np
+
+from simq.parts import keep
 
 CSV = Path(__file__).resolve().parents[1] / "score" / "error_test_runs.csv"
 
@@ -128,6 +132,18 @@ def both(p):
                 plan_s=round(plan_s, 3), sim_s=[round(x["sim_s"], 3) for x in (a, b)], loop_s=[round(x["loop_s"], 3) for x in (a, b)])
 
 
+def pack(p):
+    """Several pairs in one job, p["pairs"]. A pair that fails has its traceback, and the others go on."""
+    out = []
+    for case in p["pairs"]:
+        try:
+            r = both(case)
+        except Exception:
+            r = dict(case, same=False, stepper="failed", error=traceback.format_exc()[-3000:])
+        out.append(keep(r))                         # not lost if the job dies later
+    return dict(pairs=out)
+
+
 def leaves(x):
     return sum(map(leaves, x.values() if isinstance(x, dict) else x)) if isinstance(x, (dict, list)) else 1
 
@@ -153,9 +169,30 @@ def rows(conditions=("base", "firstbuild"), block="homesone"):
                 for r in csv.DictReader(f) if r["block"] == block and r["condition"] in conditions]
 
 
+def mixed(n):
+    """Pairs of homesone in turns of familiar and unfamiliar rooms, tasks and conditions."""
+    from fable import g7
+    conditions = ("base", "firstbuild", "mid", "play15", "zero10", "mu50", "pos10")
+    todo = [r for r in g7.requests() if r["block"] == "homesone"]
+    tasks, cells = sorted({r["task"] for r in todo}), ("same", "item", "room", "both")
+    for k in range(n):
+        want = tasks[k % len(tasks)], cells[(k + k // len(tasks)) % 4]
+        yield next(dict(task=r["task"], cell=r["cell"], condition=conditions[k % len(conditions)], block=r["block"], index=r["index"])
+                   for r in todo if (r["task"], r["cell"]) == want)
+
+
+def single(lines):
+    """A line per pair for the jobs of ``pack``, also of a job that died after some of them."""
+    for x in lines:
+        found = x["record"]["pairs"] if x["status"] == "done" and "pairs" in x["record"] else x.get("parts") or []
+        yield from (dict(x, status="error" if "error" in r else "done", record=r, params=r, error=r.get("error")) for r in found)
+        if not found or x["status"] != "done":
+            yield x
+
+
 def report(name):
     from simq import store
-    lines = store.results(name)
+    lines = list(single(store.results(name)))
     refused = [x for x in lines if x["status"] == "done" and x["record"].get("refused")]
     lines = [x for x in lines if x not in refused]
     print(f"{len(refused)} refused by the planner")
@@ -184,11 +221,18 @@ if __name__ == "__main__":
     sub = ap.add_subparsers(dest="do", required=True)
     j = sub.add_parser("jobs")
     j.add_argument("--conditions", default="base,firstbuild")
+    j.add_argument("--mixed", type=int, default=0, metavar="N", help="instead: N pairs in all four kinds of room, for the entry rig.check:pack")
+    j.add_argument("--pack", type=int, default=3, help="pairs per job with --mixed")
     j.add_argument("--steppers", default="", help="e.g. python,c for the entry rig.check:timed")
     sub.add_parser("report").add_argument("batch")
     a = ap.parse_args()
     if a.do == "report":
         sys.exit(report(a.batch))
+    if a.mixed:
+        pairs = list(mixed(a.mixed))
+        for k in range(0, len(pairs), a.pack):
+            print(json.dumps(dict(pairs=pairs[k:k + a.pack])))
+        sys.exit()
     for r in rows(a.conditions.split(",")):
         for s in filter(None, a.steppers.split(",")) if a.steppers else [None]:
             print(json.dumps(dict(r, stepper=s) if s else r))
