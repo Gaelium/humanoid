@@ -1,0 +1,9 @@
+{
+ "batch": "pkg4-reg12",
+ "before": "int-h5reg2",
+ "simulated": true,
+ "equal": 60,
+ "of": 60,
+ "refused_in_planning": 4,
+ "different": []
+}

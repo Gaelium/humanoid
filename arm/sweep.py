@@ -2,7 +2,6 @@
 
     python -m arm.sweep jobs [spoon] > jobs.jsonl;  python -m simq submit --batch NAME --track pkg4 --entry arm.sweep:job --jobs jobs.jsonl --timeout 1200
     python -m arm.sweep table NAME > arm/results/sweep.json
-    python -m arm.sweep feeling > jobs.jsonl                        and arm.sweep:feeling, the two ways to feel for the table
     python -m arm.sweep fits [NAME] > arm/results/stock_fit.json     does each object fit the hinge jaw? From geometry, and beside it the tries of a batch of arm.sweep:named
 
 Two designs. "lines": one error at a time, the others zero, a new possible arm for every try. "cloud": possible arms with every
@@ -53,21 +52,6 @@ def named(p):
             c = CONDITIONS[name].record()
             rows.append(dict(what=what, object=o, size=size, condition=name, options=how, **predict.counts([trial.run(t, config, c, 7000 + i, arm=7000 + i, options=how) for i, t in enumerate(tests)])))
     return dict(rows=rows, code=trial.plays_hash())
-
-
-def feeling(p):
-    """simq entry: one way to feel for the table against the other, on the same tries. p: way ("player", "control" or "none"), noise, delay_ms, tries.
-    Every try is another possible arm of predict.ASSUMED, but for these two errors. Above 10 N a touch is a failure."""
-    from control import arm as other
-    config, kind = setup.mock_config(), p.get("object", "spoon")
-    tests, runs = predict.frozen(kind)[0], []
-    for i in range(p["tries"]):
-        c = dict(predict.draw(predict.ASSUMED, 9100 + i), load_noise=p["noise"], delay_ms=p["delay_ms"])
-        wrap = (lambda c, a, b: other.around(c, a.spec, a.kin, kind)) if p["way"] == "control" else None
-        r = trial.run(tests[i % len(tests)], config, c, 9100 + i, arm=9100 + i, options={"feel": True} if p["way"] == "player" else {}, wrap=wrap)
-        runs.append(r)
-    m = [r["metrics"] for r in runs]
-    return dict(p, **predict.counts(runs), touch_N=[x["touch_N"] for x in m], table_N=[x["table_N"] for x in m], felt_mm=[x["felt_mm"] for x in m], seconds=[round(r["duration_s"], 1) for r in runs], code=trial.plays_hash())
 
 
 def jobs(only=None):
@@ -172,8 +156,6 @@ if __name__ == "__main__":
     do = sys.argv[1] if len(sys.argv) > 1 else ""
     if do == "jobs":
         print("\n".join(json.dumps(j) for j in jobs(*sys.argv[2:3])))
-    elif do == "feeling":
-        print("\n".join(json.dumps(dict(way=w, noise=n, delay_ms=d, tries=40)) for w in ("player", "control", "none") for n in (.005, .06) for d in (0., 80.)))
     elif do == "fits":
         print(json.dumps(fits(*sys.argv[2:3]), indent=1))
     elif do == "table" and len(sys.argv) > 2:

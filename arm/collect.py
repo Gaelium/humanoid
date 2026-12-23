@@ -1,7 +1,7 @@
 """Finished queue batches -> the data files in arm/results/ and a short text.
 
-    python -m arm.collect 14 feel=12 reg=12             batches pkg4-fault14, ..., pkg4-feel12, pkg4-reg12. Unfinished ones are named and leave their file alone.
-    python -m arm.collect 14 feel=12 reg=12 --print     text only
+    python -m arm.collect 15 feel=12 reg=12             batches pkg4-fault15, ..., pkg4-feel12, pkg4-reg12. Unfinished ones are named and leave their file alone.
+    python -m arm.collect 15 feel=12 reg=12 --print     text only
 """
 import json
 import sys
@@ -13,7 +13,7 @@ from simq import store
 from . import faults, predict, sweep, trial
 from .kin import HERE
 
-JOBS = dict(fault=3, replay=1, named=1, cast=3, sweep=21, sweepplain=1, cal=5, mile=6, feel=12, reg=30)       # how many each batch of the last order has
+JOBS = dict(fault=3, replay=1, named=1, cast=3, sweep=21, sweepplain=1, cal=5, mile=9, feel=12, reg=30)       # how many each batch of the last order has
 BEFORE = "int-h5reg2"           # the lead's 30 requests, two conditions each, before this track changed rig/play.py and rig/api.py
 CLIPS = "The mock block and the mock spoon: in the rehearsal batch the job of that object with the lowest seed, its first try. The fault: in the fault batch the first kind in the order of arm.faults.KINDS at the moment \"carrying\"."
 # Fixed on 23 December 2026, before any run of these batches had begun, for clip 6 of the film plan. Whether the try worked plays no part in it.
@@ -42,7 +42,8 @@ def replays(batch):
 
 def feeling(batch):
     """The two ways to feel for the table, and none, on the same tries. The way with more tries that worked without a press above 10 N, over all four mixes of
-    load noise and delay, stays; if two are equal, the one with the lower highest force. Fixed before the batch began."""
+    load noise and delay, stays; if two are equal, the one with the lower highest force. Fixed before the batch began. The entry that made these runs,
+    arm.sweep:feeling, and the way that lost, control/arm.py, are in commit 9a455b2."""
     rows, ways = [], {}
     for r in (r["record"] for r in store.results(batch)):
         force = np.maximum(r["touch_N"], r["table_N"])
@@ -57,9 +58,9 @@ def feeling(batch):
 
 def regression(batch):
     """Final states of the simulated home robot, one by one, against the same runs before this track's change."""
-    ends = lambda b: {(r["request"]["index"], r["controller"], r["condition"]["name"]): r["hashes"]["final"] for g in store.results(b) if g["status"] == "done" for r in g["record"]["runs"]}
+    ends = lambda b: {(r["request"]["index"], r["controller"], r["condition"]["name"]): (r["hashes"].get("final"), r["refusal"]) for g in store.results(b) if g["status"] == "done" for r in g["record"]["runs"]}
     old, new = ends(BEFORE), ends(batch)
-    return dict(batch=batch, before=BEFORE, simulated=True, equal=sum(new.get(k) == v for k, v in old.items()), of=len(old), different=sorted(map(list, (k for k, v in old.items() if new.get(k) != v))))
+    return dict(batch=batch, before=BEFORE, simulated=True, equal=sum(new.get(k) == v for k, v in old.items()), of=len(old), refused_in_planning=sum(v[0] is None for v in old.values()), different=sorted(map(list, (k for k, v in old.items() if new.get(k) != v))))
 
 
 def clip6(mile, fault):
@@ -110,7 +111,7 @@ def tell(kind, z):
             yield f"   {r['way']}, load noise {r['noise']}, delay {r['delay_ms']:.0f} ms: {r['soft']} of {r['of']}, worked {r['worked']}, at most {r['highest_N']} N"
         yield f"keep: {z['keep']}"
     elif kind == "reg":
-        yield f"{z['equal']} of {z['of']} final states equal to {z['before']}"
+        yield f"{z['equal']} of {z['of']} runs end as in {z['before']}: {z['of'] - z['refused_in_planning']} in the same final state, {z['refused_in_planning']} refused in planning for the same reason" if z["equal"] == z["of"] else f"{z['equal']} of {z['of']} runs end as in {z['before']}; different: {z['different']}"
 
 
 def main(suffix, save=True, others={}):
