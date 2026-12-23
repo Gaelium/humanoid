@@ -507,11 +507,10 @@ class Building(unittest.TestCase):
         (scored, options), kw = seen[0]
         self.assertEqual((scored.c, prog.c, options, kw), (dict(seed=2), dict(seed=1), dict(retry=True), dict(held=True)))
 
-
     def test_seconds_by_option_are_kept(self):
         """What package 3's robot returns beside attempts and extra_s."""
         got = dict(attempts=1, extra_s=1.2, extra=dict(feel=1.2), allowed=dict(feel=14.2), other=1)
-        with patch.object(play, "run", lambda bot, _: setattr(bot, "i", 1) or "done"), patch.object(verdict, "judge", lambda r: r), patch.object(record, "check", lambda r: r), \
+        with patch.object(run, "plant", None), patch.object(play, "run", lambda bot, _: setattr(bot, "i", 1) or "done"), patch.object(verdict, "judge", lambda r: r), patch.object(record, "check", lambda r: r), \
                 patch.object(sim.G7Robot, "score", lambda self: dict(events=[], event_s={}, metrics=dict(got), end_s=0.)):
             r, = run.one(dict(set=sets.DEV, index=1, controller="known", conditions=["none"]))["runs"]
         kept = json.loads(json.dumps(r))["metrics"]
