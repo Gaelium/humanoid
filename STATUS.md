@@ -29,10 +29,10 @@ familiar and 75 in unfamiliar rooms. Body `outboard155`, all options off. `known
 | 2 Score | Merged, five rounds | "Ready to merge"; 160 of 160 rerun rows equal |
 | 3 Last centimetres | Merged, two rounds, all off by default. The claim runs are queued: all steps together and three alone, 150 requests. Hints on the first 60, first build, known: 29 plain, 34 with feeling. **Not verified, so no gain.** The look (46 of 60) doesn't count yet: its camera sees through the hand | No leak found; ready to be scored without look and retry |
 | 4 Real arm | First round done, not merged: stock hinge jaw, one robot interface, stop on 15 kinds of faults, calibration, first-day page. On the mock arm, block 399, plate 393 and spoon 371 of 400 tries, on an older version and the tries it was tuned on | Two agents check safety and the first day now |
-| 5 Hand | CAD, coupons, print plates, grip bench. **Print nothing yet**: a third round fixes the printing order, the palm and the test plate | Not ready |
+| 5 Hand | Merged, three rounds: CAD of both sizes, 8 print plates with pictures, printing order, grip bench, toe model. A pair costs about $221 with tax and duty. **Print nothing yet**: the toe spring is about 60% stiffer than the page says. By calculation the wrist screw joint breaks in a fall of 2 mm or more onto an edge | "Ready to merge", not to print |
 | 6 Body | Merged. With 10% reserve: `outboard155` $5,988, AhaRobot $5,595 (no commercial use), XLeRobot $3,558. Plans of 150: 135, 134, 3. Scored comparison queued, no recommendation yet | Sums, licences, models, tipping |
 
-- After the last merge 330 tests ran without a failure (2 skipped), and 60 of 60 regression runs kept their final state.
+- After the last merge 223 tests ran; one failure was fixed and its tests pass, and 60 of 60 regression runs kept their final state.
 - Heat: 4 workers peak at 85 °C, 8 failed at 92 °C. A full GPU load halves the CPU rate.
 - Cross-machine check: 158 of 159 rows equal so far, 284 queued, bar 435 of 443.
 - Clips in `work/films/sim/`: the baseline as a first build, familiar (10 of 15 delivered) and unfamiliar rooms (5 of 15), and an arm hitting the

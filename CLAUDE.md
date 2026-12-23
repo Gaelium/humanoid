@@ -300,6 +300,13 @@ in this phase unless you are package 1; if one would help, describe it under req
 - **Films.** Clips 2 and 5 show `p3d-steps` with `known`, whatever the single lists deliver. The fixed half of clip 4 shows cabinet and rears together,
   without injected errors.
 
+**Added 23 December, 19:30 UTC, after package 5 was merged (`03d7b61`).** Merge `integration`, rebuild.
+- **Hands.** `control/sprung.py` now only imports the printed toe from `hardware/hand/sprung.py`. The hook into the simulator is `hardware/hand/onrobot.py`;
+  nothing that a controller loads may import it. Run `tests.test_score_leaks` before you hand anything over: it caught this one.
+- **Sprung lists still wait.** At full travel the printed spring is about 60% stiffer than the model (6.5 N per finger, not 4.2). Package 5 changes the
+  part, not the model: 1,400 N/m stays the agreed value.
+- **Nobody prints yet.** The page changes once more.
+
 ## Standing limits
 
 No purchases, no paid compute, no upload of private data, no hardware motion
