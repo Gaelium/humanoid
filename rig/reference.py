@@ -86,7 +86,7 @@ class Reference:
 
 def main():
     from . import kernel, planner
-    rows = {r.name: r.hashes() for r in (kernel.reference(), planner.reference())}
+    rows = {r.name: r.hashes() for r in (kernel.reference(), kernel.gravity(), planner.reference())}
     HASHES.write_text(json.dumps(rows, indent=1) + "\n")
     print({k: len(v) for k, v in rows.items()})
 

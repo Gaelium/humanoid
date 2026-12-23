@@ -15,7 +15,7 @@ import numpy as np
 
 from fable import g7
 from rig import api, check, g7 as sim, kernel
-from robot import bridge, bus_time, monitor, package, pendulum, series, wrist_drive
+from robot import bridge, bus_time, instruments, monitor, package, pendulum, series, wrist_drive
 from simq import parts
 
 CASE = dict(task="mug", cell="item", block="homesone", index=5, condition="firstbuild")
@@ -113,6 +113,7 @@ CHANGES = dict(
     held_target=lambda r: put(r.servo, "wrist_target", r.servo.wrist_target + .01),
     weak_joint=lambda r: put(r.servo, "kp", r.servo.kp * .7),
     slow_joint=lambda r: r.servo.max_speed.__imul__(.5),
+    other_gravity=lambda r: mock.patch.object(instruments, "gravity", lambda d, enc: np.linspace(-9., 9., 12) + enc).start(),
     effort_limit=lambda r: put(r.servo, "limit", r.servo.limit * .01),
     peaks_cleared=lambda r: (r.servo.peak.fill(0.), put(r.servo, "samples", 0), put(r.servo, "actual_limit", -1.)),
     wrist_gain=lambda r: r.wrist.drive.kp.__imul__(.5),
@@ -344,7 +345,7 @@ class Selection(unittest.TestCase):
         p = legacy.LegacyPlayer(PLAN[0][0], r.spec, r.kin)
         p.robot = r
         self.assertEqual(play.run(r, p), "done")
-        known = {getattr(f, "__code__", f) for _, f, _, _ in kernel.reference().rows()}
+        known = {getattr(f, "__code__", f) for _, f, _, _ in kernel.reference().rows() + kernel.gravity().rows()}
         self.assertGreater(len(called), 30)
         self.assertEqual([n for f, n in called.items() if f not in known and not n.startswith("<")], [])
 

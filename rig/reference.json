@@ -34,7 +34,9 @@
   "robot.instruments.Jaws.feedback": "a397377471f8c4b4",
   "robot.instruments.Sensors.position": "c9f6b602f2f57dc0",
   "robot.instruments.Sensors.gap": "aa62b103d7c2e8ad",
-  "robot.instruments.Sensors.odometry": "298cd5bd17d87efd",
+  "robot.instruments.Sensors.odometry": "298cd5bd17d87efd"
+ },
+ "rig/kernel.c gravity": {
   "robot.instruments.gravity": "8e88e13624c5f309"
  },
  "rig/planner.c": {

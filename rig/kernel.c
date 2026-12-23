@@ -486,7 +486,7 @@ typedef struct {
     int ids[JOINTS], q[JOINTS], wrist[6], finger[4], gap_q[4], wheel[2], wq[2], nu, blank;
     double home, track, radius, rate, tau, lift, lever;   /* lift, lever: instruments.gravity */
     double jaw[3], force[4];                            /* instruments.Jaws: half gap, gain, limit; NaN = no force */
-    double enc[JOINTS], residual[JOINTS], odometry[2], excess, slew, proposal[64];
+    double enc[JOINTS], residual[JOINTS], odometry[2], excess, slew, proposal[64], bias[JOINTS];
 } Drive;
 
 static double nclip(double x, double lo, double hi) {   /* numpy clip: the bound wins a tie */
@@ -517,7 +517,8 @@ static void grip(Drive *k) {                            /* Jaws.feedback on Sens
     }
 }
 
-/* The command of this tick, up to the point where it enters the link. ``pitch``: cosines of both wrists. */
+/* The command of this tick, up to the point where it enters the link. ``pitch``: cosines of both wrists, or 0 when Python has
+   filled in ``bias`` with the gravity term of another body. */
 void aim(Drive *k, const double *goals, double base_x, double base_vel, const double *pitch, double *fresh) {
     double *ctrl = k->d->ctrl, out[JOINTS];
     move(&k->max_err, move(&k->last, move(&k->cmd, move(&k->raw, fresh, JOINTS), JOINTS), JOINTS), JOINTS);
@@ -529,7 +530,7 @@ void aim(Drive *k, const double *goals, double base_x, double base_vel, const do
         k->last[j] = goal;
         k->raw[j] = nclip(nclip(goal, k->qmin[j], k->qmax[j]), old - step, old + step);
         k->cmd[j] = nclip(k->cmd[j], k->raw[j] - k->play[j] / 2, k->raw[j] + k->play[j] / 2);
-        double bias = j % 6 == 0 ? k->lift : j % 6 == 4 ? k->lever * pitch[j / 6] : 0.;
+        double bias = !pitch ? k->bias[j] : j % 6 == 0 ? k->lift : j % 6 == 4 ? k->lever * pitch[j / 6] : 0.;
         out[j] = k->cmd[j] + (bias + k->kd[j] * ((k->raw[j] - old) * k->rate)) / k->kp[j];
     }
     for (int j = 0; j < JOINTS; j++)

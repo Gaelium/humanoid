@@ -60,7 +60,13 @@ def reference():
         (center_stats.Recorder, "before observe"), (monitor.Monitor, "sample flag support_loads"), (monitor, "chassis_metrics"),
         (bridge.Sweep, "observe"), (Clearance, "observe"), (package, "added_mass pitch_moment"),
         (joint_servo.JointInstrumented, "drive gap sense"), (joint_servo.JointServo, "drive sense"),
-        (instruments.Jaws, "feedback"), (instruments.Sensors, "position gap odometry"), (instruments, "gravity"))
+        (instruments.Jaws, "feedback"), (instruments.Sensors, "position gap odometry"))
+
+
+@lru_cache(None)
+def gravity():
+    """The gravity term of the joint loop. When another body has its own (package 6), the kernel calls that one at every tick."""
+    return Reference("rig/kernel.c gravity", (instruments, "gravity"))
 
 
 def fields(*groups):
@@ -99,7 +105,7 @@ class Tick(ct.Structure):
 class Drive(ct.Structure):
     _fields_ = fields((P, "d res zero scale qmin qmax play kp kd max_speed target raw cmd last max_err err_sq"), (I * 12, "ids q"),
                       (I * 6, "wrist"), (I * 4, "finger gap_q"), (I * 2, "wheel wq"), (I, "nu blank"), (D, "home track radius rate tau lift lever"),
-                      (D * 3, "jaw"), (D * 4, "force"), (D * 12, "enc residual"), (D * 2, "odometry"), (D, "excess slew"), (D * 64, "proposal"))
+                      (D * 3, "jaw"), (D * 4, "force"), (D * 12, "enc residual"), (D * 2, "odometry"), (D, "excess slew"), (D * 64, "proposal"), (D * 12, "bias"))
 
 
 SUPPORT, CLEARANCE, STATIC, NORMS = 1, 2, 4, 8
@@ -175,7 +181,7 @@ def dictionaries(r):
     """Everything outside r itself whose change could matter: classes, modules, objects and the dictionaries of the scorer."""
     owners = {id(k): k for owner, _ in reference().groups for k in (owner.__mro__[:-1] if isinstance(owner, type) else (owner,))}
     numbers = r.mon.b, r.mon.b.d, r.servo.d, *(x.loop.s for x in r.guides.audit.readers)
-    out = [vars(x) for x in (*owners.values(), series, bus_time, wrist_drive, *objects(r), *numbers)]
+    out = [vars(x) for x in (*owners.values(), series, bus_time, wrist_drive, instruments, *objects(r), *numbers)]
     out += [r.guides.previous] + ([] if r.guides.depth is None else [r.guides.depth])
     for x in r.guides.audit.readers:
         out += x.out, x.poll.note
@@ -506,12 +512,15 @@ class Driver:
         r = stepper.r
         self.stepper, self.s = stepper, r.servo
         self.k = k = Drive(d=r.v._address, nu=r.m.nu, tau=math.tau)
-        self.at, self.pitch, self.proposal = ct.addressof(k), view(k.enc)[4::6], view(k.proposal)[:k.nu]
+        self.at, self.enc, self.pitch, self.proposal, self.bias = ct.addressof(k), view(k.enc), view(k.enc)[4::6], view(k.proposal)[:k.nu], view(k.bias)
 
     def fill(self):
         k, s, z, d = self.k, self.s, self.s.sensor, self.s.d
-        level = instruments.gravity(d, np.zeros(len(s.ids)))        # cos(0) = 1 leaves the constant itself
-        k.home, k.track, k.radius, k.rate, k.lift, k.lever = z.base_home, d.track, d.wheel_radius, d.rate, level[0], level[4]
+        self.own = gravity().why() is None
+        if self.own:
+            level = instruments.gravity(d, np.zeros(len(s.ids)))    # cos(0) = 1 leaves the constant itself
+            k.lift, k.lever = level[0], level[4]
+        k.home, k.track, k.radius, k.rate = z.base_home, d.track, d.wheel_radius, d.rate
         for name, x in dict(ids=s.ids, q=s.q, wrist=s.wrist_ids, finger=s.fingers, gap_q=s.gap_q, wheel=s.wheel, wq=z.wq).items():
             view(getattr(k, name))[:] = x
 
@@ -528,10 +537,12 @@ class Driver:
         lib = up.lib
         s.next += 1 / s.d.rate
         lib.look(self.at)
-        goals, pitch = np.array(goals, dtype=float).ravel(), np.cos(self.pitch)
+        goals, pitch = np.array(goals, dtype=float).ravel(), np.cos(self.pitch) if self.own else None
+        if pitch is None:
+            self.bias[:] = instruments.gravity(s.d, self.enc.copy())
         self.grip(close)
         fresh, target = np.empty((4, 12)), np.empty(6)
-        lib.aim(self.at, goals.ctypes.data, base_x, base_vel, pitch.ctypes.data, fresh.ctypes.data)
+        lib.aim(self.at, goals.ctypes.data, base_x, base_vel, None if pitch is None else pitch.ctypes.data, fresh.ctypes.data)
         if k.excess > s.viol:
             s.viol = k.excess
         if k.slew > s.slew:
