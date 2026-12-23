@@ -84,6 +84,13 @@ def body(hand, key):
     return b["g"], np.array(b["mm"]), np.array(b["g_mm2"])
 
 
+def housing(doc, tag):
+    """Palm with both roll drives of a hand of this folder, as parts for robot/cad_load.combine. None for any other hand. For a body
+    whose roll drive sits in the arm (bodies/model.py unhouse)."""
+    mark = doc.find(f".//geom[@name='{tag}palm']").get("user")
+    return [body(sorted(P.HANDS)[int(mark) - 1], "palm")] if mark else None
+
+
 def geom(name, color, extra="", **where):
     return ET.fromstring(f'<geom name="{name}" rgba="{color}" {extra}/>' if not where else
                          f'<geom name="{name}" {" ".join(f"{k}=" + chr(34) + v + chr(34) for k, v in where.items())} rgba="{color}" {extra}/>')
@@ -124,6 +131,7 @@ def edit(doc, hand, tags="ab", spring="lock", palm=None):
         for k, v in shape(hand, "carrier").items():
             frame.set(k, v)
         case = doc.find(f".//geom[@name='{tag}palm']")
+        case.set("user", str(1 + sorted(P.HANDS).index(hand)))         # for ``housing``
         roll, frame = [body(hand, "palm")], [body(hand, "fixed")]
         if doc.find(f".//body[@name='{tag}rotor']") is not None:       # robot/series.py gives the rotor 5 g of its own
             frame.append((-5., np.array([97., 0., 0.]), -np.diag([250., 200., 200.])))

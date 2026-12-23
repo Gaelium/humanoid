@@ -7,7 +7,20 @@ Requests are the 50 changed-room G7 development requests of a task (cells room a
 recorded screen fable/evidence/fxhw02.json: shelf 0 of 50 on the reference robot, 42 of 50 with flatmixed. A planned request is a path the planner
 found free of contact in the exact room model. It is not a delivery, so these rows are plan/1, not run/1.
 "execute": true also runs the plan with exact readings (mode M). Meant for one smoke, to see that the hand works there.
+
+That screen is where "209 against 263 of 350 unfamiliar requests" comes from. Its hand has a wrist 132 mm wide, which can't hold two roll
+drives and can't be built, so the numbers say what a narrow wrist would be worth to the planner and nothing about this hand.
+
+  python -m hardware.hand.reach jobs --out DIR      the same requests with full physics, for the hand that can be built
+
+writes two lists for bodies.trial:one, package 6's scored runner, which takes "body" and "hand" with the parameters of score.run:one:
+  hand_350.jsonl   the 350 requests, condition none: the reference robot and, right after it, the flat forearm with the slim and the broad hand
+  hand_dev75.jsonl the unfamiliar half of dev150 for the second robot, all four conditions. The other side is batch base02, controller known.
+The commit must hold packages 5 and 6 with their hand cad_pair; as of 23 December only a merge of both does.
 """
+import argparse
+import json
+from pathlib import Path
 import time
 
 import numpy as np
@@ -15,6 +28,20 @@ import numpy as np
 from fable import g7
 
 from . import mjcf
+
+
+TASKS = "cup mug spoon block shelf sink rack".split()          # of fxhw02.json, 50 requests each
+PAIR = dict(body="outboard155_flat", hand="cad_pair")
+
+
+def physics():
+    """-> {file name: jobs}"""
+    from score import sets
+    same = dict(controller="known", conditions=["none"])
+    asked = sorted((c for t in TASKS for c in rows(t)), key=lambda c: (c["block"], c["index"]))
+    dev = [k for k, c in enumerate(sets.read(sets.DEV)["cases"]) if c["cell"] not in sets.FAMILIAR]
+    return {"hand_350": [dict(who, set=c["block"], index=c["index"], **same) for c in asked for who in (dict(body="outboard155"), PAIR)],
+            "hand_dev75": [dict(PAIR, set=sets.DEV, index=k, **dict(same, conditions=["none", "tuned", "mid", "firstbuild"])) for k in dev]}
 
 
 def rows(task, cells=("room", "both")):
@@ -33,3 +60,18 @@ def plan(p):
                             plan_s=round(time.perf_counter() - start, 1), search={k: v for k, v in search.items() if k in ("stage", "witness", "tried")}))
     return dict(format="plan/1", source="sim", controller="fable planner", variant=p["variant"], task=p["task"], of=len(cases),
                 planned=int(np.sum([r["planned"] for r in out])), n=len(out), runs=out)
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("what", choices=("jobs",))
+    ap.add_argument("--out", type=Path, required=True)
+    a = ap.parse_args()
+    a.out.mkdir(parents=True, exist_ok=True)
+    for name, jobs in physics().items():
+        (a.out / f"{name}.jsonl").write_text("".join(json.dumps(j) + "\n" for j in jobs))
+        print(f"{a.out / name}.jsonl  {len(jobs)} jobs")
+
+
+if __name__ == "__main__":
+    main()
