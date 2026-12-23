@@ -15,9 +15,12 @@ cause                 seeing, reaching, gripping, carrying, releasing or refusin
 A run that ends before the scorer's final window (metrics.early) is judged on its last tick: hands that still hold there have
 not let go, for a drawer as for a cup. An article then also lacks the quarter second of rest that "stable" asks for, as before.
 
-Contacts shorter than 20 ms never were collisions (robot/monitor.py) and are none here; only the force limit sees them. ``deep_contact`` (more than
-5 mm of overlap in the contact model) fails strict only. Such a run may count as delivered on physics that cannot be
-trusted, so score/table.py prints how many there are.
+The event "schedule" comes from a robot that waits for its controller (package 3's plant), when the phases do not follow the plan
+or the two rules for waiting and trying again. Its windows then mean nothing, so such a run is not delivered.
+
+Contacts shorter than 20 ms never were collisions (robot/monitor.py) and are none here; only the force limit sees them.
+``deep_contact`` (more than 5 mm of overlap in the contact model) fails strict only. Such a run may count as delivered on
+physics that cannot be trusted, so score/table.py prints how many there are.
 """
 from fable.compare import credited
 
@@ -41,7 +44,7 @@ def wrong_end(r):
 
 
 def _ended_well(r):
-    return bool(r["executed"] and not wrong_end(r) and not {"tip", *BROKEN} & set(r["events"]) and not _seen(r).get("drop"))
+    return bool(r["executed"] and not wrong_end(r) and not {"tip", "schedule", *BROKEN} & set(r["events"]) and not _seen(r).get("drop"))
 
 
 def delivered(r):

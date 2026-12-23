@@ -54,7 +54,7 @@ class Verdicts(unittest.TestCase):
             self.assertEqual(self.three(run(phases=[["Grip", 5.], ["Release", t]])), (True, True, True))
 
     def test_failures(self):
-        for e in ("place", "stable", "reorient", "open", "work", "tip", "solver", "error"):
+        for e in ("place", "stable", "reorient", "open", "work", "tip", "schedule", "solver", "error"):
             self.assertEqual(self.three(run([(e, 6.)])), (False, False, False), e)
         r = run(drop=dict(t=9., held=True, phase="Transfer", fall_mm=14.))
         self.assertEqual(self.three(r) + (r["metrics"]["gates"],), (False, False, False, True))
