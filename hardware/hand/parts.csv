@@ -1,15 +1,20 @@
-group,component,per_hand,pack,pack_usd,basis,checked,source,note
-drive,Waveshare ST3215 12 V servo with metal horn (SKU 22414),1,1,21.19,listed,2026-12-22,https://www.waveshare.com/st3215-servo.htm?sku=22414,"20.63 from 3 pieces; page also shows 21.99 as headline price; hardware/parts.csv already counts one jaw servo per hand"
-bearing,683ZZ 3x7x3 mm shielded bearing,2,1,4.38,listed,2026-12-22,https://bearingsdirect.com/683-zz-mini-ball-bearing-3x7x3-shielded-r730zz/,"419 shown in stock; packs from other sellers are cheaper"
-rod,Pultruded carbon tube 6x4x1000 mm,0.6,1,5.60,listed,2026-12-22,https://windcatcherrc.com/product/carbon-fiber-tube-6mm-x-4mm-x-1000mm/,"cut four rods: 147.5 mm broad or 137.5 mm slim; one tube does one hand and leaves spare; check the outside diameter with coupon_bores"
-rod,Ground steel rod 6 mm as alternative,4,,,not priced,,,"stiffer and smoother than carbon; adds about 23 g per rod"
-fastener,M3x10 countersunk screw (face),8,,,not priced,,,"thread-forming into 2.5 mm holes"
-fastener,M3x10 screw (toe) with M3 nut,4,,,not priced,,,"nuts drop into the cartridge from outside"
-fastener,M3x10 screw (bearing post),2,,,not priced,,,"thread-forming into 2.5 mm holes"
-fastener,M3x6 screw (pinion to horn),4,,,not priced,,,"often in the servo's bag; check"
-fastener,M3x12 screw (frame to palm),4,100,6.99,supplier list,2026-01,https://github.com/roboninecom/SO-ARM100-101-102-Parallel-Gripper/blob/42b4e72ffc3777820dc9d307787ade6a4e7b5bab/docs/bom.md,"Robonine's price for a comparable pack of 100 M3 pieces; not checked by us; the palm holes must be drilled to match"
-fastener,M2.5x8 screw (rack to finger),4,,,not priced,,,"thread-forming into 2.1 mm holes"
-fastener,M2x8 screw (servo case),3,120,6.79,supplier list,2026-01,https://github.com/roboninecom/SO-ARM100-101-102-Parallel-Gripper/blob/42b4e72ffc3777820dc9d307787ade6a4e7b5bab/docs/bom.md,"Robonine's price; not checked by us"
-print,PETG filament 1 kg,0.25,1,16.99,search result,2026-12-22,https://wcproducts.com,"price seen in a search result, page not opened; mass per hand from manifest.json with waste"
-print,TPU 95A filament 1 kg (cap and skin),0.03,1,41.99,search result,2026-12-22,https://shop3duniverse.com/products/bambu-lab-tpu-95a-hf-1-75mm-1kg,"price seen in a search result, page not opened"
-grip,Higher-friction cap material (silicone or soft TPU 85A),2,,,not priced,,,"optional; choose after coupon_cap1 to 3 and a pull test"
+group,id,component,broad,slim,buy_pair,unit,unit_usd,class,china,checked,source,note
+drive,servo,Waveshare ST3215 12 V servo with metal horn (SKU 22414),1,1,2,each,20.63,listing,1,2026-12-23,https://www.waveshare.com/st3215-servo.htm?sku=22414,"21.19 for one, 20.63 from four: the robot takes 14 in all. The page does not say that the horn and its screws are in the bag. The jaw drives only: package 6 counts the four roll servos with the joints"
+bearing,bearing,683ZZ 3x7x3 mm shielded bearing,2,2,4,each,4.38,listing,0,2026-12-23,https://bearingsdirect.com/683-zz-mini-ball-bearing-3x7x3-shielded-r730zz/,419 in stock in California; packs from other sellers are cheaper
+rod,tube,Pultruded carbon tube 6x4x1000 mm,0.6,0.56,2,each,5.60,listing,0,2026-12-23,https://windcatcherrc.com/product/carbon-fiber-tube-6mm-x-4mm-x-1000mm/,cut four of 148 mm for the broad and four of 138 mm for the slim hand; one tube does one hand; check the outside diameter with coupon_sleeve1 to 4
+fastener,set_screw,M3x4 set screw (gear to horn),4,4,1,100,12.74,listing,0,2026-12-23,https://www.fastenersuperstore.com/products/224242/socket-set-screws?pid=17944,"cup point DIN 916, does the same job here as DIN 913; stock not shown. Not longer than M3x5"
+fastener,button3x8,"M3x8 low button head ISO 7380 (4 toe, 1 middle of the gear)",5,5,1,50,4,estimate,0,,,the head of the toe screws has 0.5 mm to the cap: no tall head
+fastener,button3x10,M3x10 low button head ISO 7380 (bearing),2,2,1,50,4,estimate,0,,,head at most 1.7 mm high: the finger passes 0.55 mm in front
+fastener,button3x6,M3x6 low button head (keeper),2,2,1,50,4,estimate,0,,,
+fastener,flat3x8,"M3x8 countersunk ISO 10642 (face, near the frame)",4,4,1,50,4,estimate,0,,,
+fastener,flat3x12,"M3x12 countersunk ISO 10642 (face, over the spring)",4,4,1,50,4,estimate,0,,,ends inside the broad finger and stands 1 mm out of the slim one
+fastener,socket3x12,M3x12 socket head ISO 4762 (frame to palm),4,4,1,50,4,estimate,0,,,
+fastener,button25x8,M2.5x8 low button head (rack to finger),4,4,1,50,4,estimate,0,,,"head at most 4.7 mm wide and 1.5 mm high, in a 1.6 mm recess"
+fastener,nut3,"M3 nut DIN 934 (4 palm, 4 toe)",8,8,1,100,4,estimate,0,,,
+fastener,tapping,"2x6 mm self-tapping screw (servo case), from the bag of the servo",9,9,0,,0,included,0,,,three per servo with the two roll servos; Robonine uses the same three; at most 7 mm long
+wrist,axle,12 mm aluminium axle with M5 thread and M5x12 countersunk screw,1,1,2,set,5,estimate,0,,,the wrist it turns in is not designed; roll wheel and pinions are in the wrist gears of package 6
+print,petg,PETG filament 1 kg,0.31,0.26,1,kg,16.99,listing,0,2026-12-23,https://www.gigaparts.com/bambu-lab-petg-basic-black-3d-printer-filament-1-75mm-1kg-with-reusable-spool-g00-k00-1-75-1000-spl.html,"Bambu PETG Basic, in stock, marked as a member price. PETG HF was 18.99 to 21.99 in search results and out of stock there. One kilogram also covers the coupons. Package 6 already has 2 kg of PETG in its line filament: leave this row out there"
+print,tpu,TPU 95A HF filament 1 kg (cap and skin),0.02,0.015,1,kg,41.99,search result,0,2026-12-23,https://us.store.bambulab.com/collections/tpu,37.79 and 41.99 in a search result; the shop refuses a scripted visit. 30 g are needed
+glue,glue,"Cyanoacrylate glue (sleeves, skin)",0.5,0.5,1,each,5,estimate,0,,,never on a rod
+cell,cell,"Adafruit 4541 load cell, axial force at the wrist",1,1,2,each,3.95,listing,0,2026-12-16,https://www.adafruit.com/product/4541,only for a controller that reads the wrist force. The palm has no seat for it yet. Date and price from package 6
+cell,bridge,NAU7802 converter board,1,1,2,each,5.95,listing,0,2026-12-16,https://www.adafruit.com/product/4538,as above
