@@ -11,7 +11,7 @@ overhead cabinet. Those are moved here, in ``builder``. Only the floor stays, be
 A camera controller takes its picture before the shift: for it the offset is a camera-to-arm calibration error and
 its own errors of seeing come on top. ``*_seen`` leaves the offset out, so that seeing is the only source.
 """
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 import hashlib
 from xml.etree import ElementTree as ET
 
@@ -24,7 +24,7 @@ from . import error_injection as owner
 class Condition:
     name: str
     pos_mm: float = 0.          # horizontal offset of the scene, one random direction per request
-    low_mm: float = 0.          # hands lower than believed
+    low_mm: float = 0.          # hands lower than believed; negative: higher
     zero_mrad: float = 0.       # rotary joint zeros, uniform within +-
     play_mrad: float = 0.       # rotary output play
     mu_scale: float = 1.        # true object friction over believed friction
@@ -43,6 +43,9 @@ for _n in ("tuned", "mid", "firstbuild"):
     CONDITIONS[_n + "_seen"] = _owner(_n + "_seen", {k: v for k, v in owner.CONDITIONS[_n].items() if k not in ("pos", "sag")})
 MAIN = ("none", "tuned", "mid", "firstbuild")
 DECOY = Condition("decoy", 7.1, 4.3, 3.7, 11., .83)      # shares no figure with a real one; score/leaks.py compares against it
+# Every named condition puts the hands too low. These two put them as much too high, with everything else as in mid and firstbuild. They
+# are for tests of a controller; no headline uses them and MAIN does not name them.
+CONDITIONS.update({f"{n}-high": replace(CONDITIONS[n], name=f"{n}-high", low_mm=-CONDITIONS[n].low_mm) for n in ("mid", "firstbuild")})
 
 
 def hidden(salt, request, stream):

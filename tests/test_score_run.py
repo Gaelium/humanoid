@@ -12,9 +12,9 @@ import mujoco as mj
 import numpy as np
 
 import control
-from rig import api, g7 as sim, play
+from rig import api, g7 as sim, play, record
 from robot.home import state_hash
-from score import compare, conditions, controllers, inside, regress, reproduce, rogue, run, sets, table, tricks, verdict
+from score import compare, conditions, controllers, grazes, inside, regress, reproduce, rogue, run, sets, table, tricks, verdict
 from score.observe import Observer
 from tests.test_score_verdict import run as made
 
@@ -271,14 +271,32 @@ class Scorer(unittest.TestCase):
         self.assertIn("collision", final[0][1])
 
 
+    def test_grazes_agree_with_the_monitor(self):
+        """A hand that sinks on to the table and comes up again at once, and one that stays. Same final state with and without the second observer."""
+        for ticks, collision in ((27, False), (80, True)):
+            final = []
+            for watch in ((), (grazes.Grazes(),)):
+                bot, q = self.low(.003, stepper=sim.STEPPERS["c"], observers=watch)
+                bot.enable()
+                for i in range(80):
+                    q[0] += .0001 * (4 if i >= ticks else -(i < 60))
+                    bot.step(api.Command(t=.005 * i, q=dict(a=q[:6].copy(), b=q[6:].copy()), base=(0., 0.), phase="Enter", jaw={k: api.Grip(bot.plan.gap) for k in "ab"}))
+                final.append((state_hash(bot.v), dict(bot.mon.events)))
+            self.assertEqual(*final)
+            z = watch[0].report()
+            self.assertEqual(("collision" in final[0][1], any(x["counted"] for x in z["kept"])), (collision, collision), z)
+            self.assertEqual(set(z["number"]), {"tip"})
+            self.assertGreater(max(x["peak_N"] for x in z["kept"]), 1.)
+
+
 class Start(unittest.TestCase):
     def robots(self, i, name, **kw):
         r = sets.request(sets.DEV, i)
         prog = controllers.known(controllers.brief(r, {}), r["room"]).prog
         e = conditions.Errors(conditions.CONDITIONS[name], 40 + i)
         world = e.world(r["room"])
-        return prog, e, sim.G7Robot(dict(prog.c, mode="A", seed=6), prog, world=world, play=e.play, seed=7,
-                                    build=conditions.builder(e, r["room"], world), **dict(dict(zero=e.zero), **kw))
+        return prog, e, sim.G7Robot(dict(prog.c, mode="A", seed=6), prog, world=world, seed=7,
+                                    build=conditions.builder(e, r["room"], world), **dict(dict(zero=e.zero, play=e.play), **kw))
 
     @staticmethod
     def first(bot):
@@ -331,6 +349,16 @@ class Start(unittest.TestCase):
             reproduce.one(dict(task="drawer", cell="item", condition="mid", block="homesone", index=29))
         self.assertEqual(seen.exception.args, (False, True))
 
+    def test_zeros_and_play_go_to_the_hinges_of_the_body(self):
+        """By the joints that the body names, not by slot number. For this body both say the same."""
+        zero = np.arange(1, 13) * 1e-3
+        _, _, plain = self.robots(3, "none", zero=None)
+        _, _, bot = self.robots(3, "none", zero=zero, play=.015)
+        s, slots = bot.servo, np.arange(12) % 6 != 0
+        np.testing.assert_array_equal(bot.m.jnt_type[s.jids] == mj.mjtJoint.mjJNT_HINGE, slots)
+        np.testing.assert_allclose(s.sensor.zero - plain.servo.sensor.zero, slots * zero, atol=1e-15)
+        np.testing.assert_array_equal(s.play, np.where(slots, .015, plain.servo.play))
+
     def test_both_steppers_from_the_new_start(self):
         final = []
         for name in ("python", "c"):
@@ -378,6 +406,16 @@ class Building(unittest.TestCase):
             self.assertEqual(run.build(prog, dict(seed=2), dict(retry=True), held=True), "robot")
         (scored, options), kw = seen[0]
         self.assertEqual((scored.c, prog.c, options, kw), (dict(seed=2), dict(seed=1), dict(retry=True), dict(held=True)))
+
+
+    def test_seconds_by_option_are_kept(self):
+        """What package 3's robot returns beside attempts and extra_s."""
+        got = dict(attempts=1, extra_s=1.2, extra=dict(feel=1.2), allowed=dict(feel=14.2), other=1)
+        with patch.object(play, "run", lambda bot, _: setattr(bot, "i", 1) or "done"), patch.object(verdict, "judge", lambda r: r), patch.object(record, "check", lambda r: r), \
+                patch.object(sim.G7Robot, "score", lambda self: dict(events=[], event_s={}, metrics=dict(got), end_s=0.)):
+            r, = run.one(dict(set=sets.DEV, index=1, controller="known", conditions=["none"]))["runs"]
+        kept = json.loads(json.dumps(r))["metrics"]
+        self.assertEqual({k: kept.get(k) for k in got}, dict(got, other=None))
 
 
 class Breaking(unittest.TestCase):
@@ -498,9 +536,56 @@ class Comparing(unittest.TestCase):
             b = compare.runs_of(self.batch(d, "b", ()))
             with self.assertRaisesRegex(ValueError, "mid was not run"):
                 compare.pair(a, b, "mid")
-            del b[sets.DEV, 3]
-            with self.assertRaisesRegex(ValueError, "1 only in the first, 0 only in the second"):
-                compare.pair(a, b)
+            with self.assertRaisesRegex(ValueError, "no request in common: 20 in the first, 0 in the second"):
+                compare.pair(a, {})
+
+    def test_the_longer_batch_is_cut(self):
+        with tempfile.TemporaryDirectory() as d:
+            a, b = compare.runs_of(self.batch(d, "a", range(12))), compare.runs_of(self.batch(d, "b", (0, 1, 19)))
+            whole = compare.pair(a, b)
+            self.assertEqual((whole["had"], whole["both"]), ([20, 20], 20))
+            self.assertNotIn("CUT", compare.text(dict(whole, names=("a", "b"), comparisons=1)))
+            for i in range(10, 20):
+                del b[sets.DEV, i]
+            z = compare.pair(a, b)
+            self.assertEqual([z[k] for k in ("had", "both", "n", "a", "b", "gains", "losses", "pooled_runs")], [[20, 10], 10, 10, 0, 8, 8, 0, 20])
+            self.assertIn("CUT to the requests that both have: the first had 20, the second 10, 10 are in both", compare.text(dict(z, names=("a", "b"), comparisons=1)))
+            self.assertEqual(compare.pair(b, a)["had"], [10, 20])
+
+    def test_a_planner_that_was_patched_in_is_not_compared(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(self.batch(d, "a", ()))
+            rows = [json.loads(x) for x in path.read_text().splitlines()]
+            for r in rows[4]["record"]["runs"]:
+                r["metrics"]["closed"] = controllers.HERE
+            path.write_text("".join(json.dumps(x) + "\n" for x in rows))
+            with self.assertRaisesRegex(ValueError, "the planner of 2 of 40 runs was patched in .*guarded here.*not compared"):
+                compare.runs_of(str(path), table.ODD)                   # and no --allow lets it in
+
+    def test_other_conditions_are_not_pooled(self):
+        with tempfile.TemporaryDirectory() as d:
+            a, b = (compare.runs_of(self.batch(d, n, lost)) for n, lost in (("a", range(12)), ("b", ())))
+            for z in (a, b):
+                for x in z.values():
+                    x["firstbuild-high"] = copy.deepcopy(x["firstbuild"])
+            self.assertEqual(compare.pair(a, b)["conditions"], ["firstbuild", "none"])
+            self.assertEqual(compare.pair(a, b, "firstbuild-high")["conditions"], ["firstbuild", "firstbuild-high", "none"])
+
+    def test_the_interval_over_tasks(self):
+        rate = lambda counts, n: compare.over_tasks(counts, [n] * len(counts), table.wilson(sum(counts), n * len(counts)), 0.)
+        self.assertIsNone(rate([5], 10))
+        alike, apart = rate([5] * 14, 10), rate([10] * 7 + [0] * 7, 10)
+        self.assertEqual(alike, tuple(table.wilson(70, 140)))                                   # never narrower than that of the requests
+        self.assertEqual(apart, rate([10] * 7 + [0] * 7, 10))                                   # the draws are fixed
+        self.assertTrue(apart[0] < .24 and apart[1] > .76, apart)                               # sd .5 / 14 ** .5 = .134, times 2.24
+        self.assertEqual(rate([10] * 14, 10)[1], 1.)
+        low, high = compare.over_tasks([5, 0, 0, 0, 0, 0], [10] * 6, compare.interval(60, 5, 0))
+        self.assertLess(low, 0.)                                                                # one task of six carries the whole gain
+        self.assertGreater(compare.interval(60, 5, 0)[0], 0.)
+        with tempfile.TemporaryDirectory() as d:
+            z = compare.pair(*(compare.runs_of(self.batch(d, n, lost)) for n, lost in (("a", range(0, 20, 2)), ("b", ()))))
+        self.assertEqual((z["tasks"], z["gains"], z["tasks_p"]), (2, 10, 1.))                   # only cups gained
+        self.assertIn("if whole tasks are drawn again (2 tasks)", compare.text(dict(z, names=("a", "b"), comparisons=1)))
 
     def test_two_controllers_in_one_batch_and_a_failed_job(self):
         with tempfile.TemporaryDirectory() as d:
@@ -626,6 +711,28 @@ class Counting(unittest.TestCase):
                 del r["request"]["start"], r["request"]["offset"]
             with self.assertRaisesRegex(ValueError, "odd in start"):
                 table.load([batch(d, "a", old)])
+
+    def test_a_planner_that_was_patched_in_is_marked_beside_its_row(self):
+        runs = self.runs()
+        for r in runs:
+            r["metrics"]["closed"] = controllers.HERE
+        for some, mark in ((runs, "known [guarded here]  none"), ([*runs[:3], self.runs()[3]], "known [guarded here 3/4]  none")):
+            text = table.text(table.summary([dict(r, commit="c") for r in some]), [dict(r, commit="c") for r in some], [])
+            self.assertTrue(any(x.startswith(mark) and " all " in x for x in text.splitlines()), text)
+        self.assertNotIn("[guarded", table.text(table.summary(rs := [dict(r, commit="c") for r in self.runs()]), rs, []))
+
+    def test_another_scene_or_entry_is_refused_in_a_sentence(self):
+        line = dict(status="done", commit="c", params=dict(set="canister45"), record=dict(canister45=self.runs()))
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "x"
+            for x in (line, dict(line, status="timeout", record=None, params=dict(set="canister45", index=1, controller="known", conditions=["none"]))):
+                path.write_text(json.dumps(x) + "\n")
+                for read in (lambda: table.load([str(path)]), lambda: compare.runs_of(str(path))):
+                    with self.assertRaisesRegex(ValueError, "ran on canister45, a scene in which the canister can be moved.*plant.clear table"):
+                        read()
+            path.write_text(json.dumps(dict(status="done", entry="rig.timing:one", params={}, record=dict(ms=1))) + "\n")
+            with self.assertRaisesRegex(ValueError, "no results of score.run:one, but of rig.timing:one"):
+                table.load([str(path)])
 
     def test_a_job_tried_again_counts_once(self):
         with tempfile.TemporaryDirectory() as d:

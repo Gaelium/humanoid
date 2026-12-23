@@ -152,7 +152,7 @@ class G7Robot(api.Robot):
         self.b, self.m, self.v = b, m, v
         self.assets = digest(xml.encode())
         self.servo = s = joint_servo.loop(b, m, v, c)
-        rotary = np.arange(len(s.q)) % 6 != 0
+        rotary = m.jnt_type[s.jids] == mj.mjtJoint.mjJNT_HINGE      # of the joints that the body names, in the order of its slots
         if zero is not None:                        # before the wrist drive copies the zeros
             s.sensor.zero = s.sensor.zero + rotary * np.asarray(zero)
             if held:                                # the servo made above keeps the planned pose as its goal
