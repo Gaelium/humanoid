@@ -1,6 +1,8 @@
 """Plain words for a stranger: task, controller, errors, what went wrong first, and the verdict. Pure functions of the record and take."""
 import re
 
+import numpy as np
+
 from score import verdict
 
 TASKS = dict(cup="Move the cup to the green ring", mug="Move the mug to the green ring", bowl="Turn the bowl and set it on the green ring",
@@ -12,11 +14,11 @@ NOUNS = dict(cup="cup", mug="mug", bowl="bowl", plate="plate", spoon="spoon", bl
              shelf="jar", handoff="box", bin="bin", sink="cup, sink", rack="cup, rack", palmbrush="brush")
 THINGS = dict(sink="cup", rack="cup")
 WANTED = dict(drawer="The drawer has to be open by at least 120 mm at the end.", cupboard="The door has to be open by at least 24 degrees at the end.")     # robot/home.py, gate "open"
-PHASES = {"Stand by": "waits", "Approach": "drives to the place", "Park": "stops there", "Reach": "moves the arm over", "Advance": "drives closer", "Enter": "lowers the hand",
-          "Descend": "lowers the hand", "Grip": "closes the fingers", "Lift": "lifts", "Pull": "pulls", "Transfer": "carries", "Present": "holds it out", "Receive": "the other hand comes",
-          "Share": "both hands hold it", "Yield": "the first hand lets go", "Separate": "the hands part", "Clear donor": "the first hand moves away", "Press": "presses down", "Wipe": "wipes",
-          "Approach support": "carries it down", "Tare": "holds still to measure", "Place": "sets it down", "Land": "sets it down", "Release": "opens the fingers", "Clear lip": "moves the hand out",
-          "Withdraw": "takes the hand away", "Settle": "waits", "Tuck": "folds the other arm away"}
+PHASES = {"Stand by": "wait", "Approach": "drive to the place", "Park": "stop there", "Reach": "move the arm over", "Advance": "drive closer", "Enter": "lower the hand",
+          "Descend": "lower the hand", "Grip": "close the fingers", "Lift": "lift", "Pull": "pull", "Transfer": "carry", "Present": "hold it out", "Receive": "bring the other hand",
+          "Share": "hold it with both hands", "Yield": "let go with the first hand", "Separate": "part the hands", "Clear donor": "move the first hand away", "Press": "press down", "Wipe": "wipe",
+          "Approach support": "carry it down", "Tare": "hold still to measure", "Place": "set it down", "Land": "set it down", "Release": "open the fingers", "Clear lip": "move the hand out",
+          "Withdraw": "take the hand away", "Settle": "wait", "Tuck": "fold the other arm away"}
 CONTROLLERS = dict(known="told where everything is", camera="works from one camera picture")
 CAUSES = dict(seeing="the camera estimate was wrong or missed something", reaching="something went wrong on the way to the object",
               gripping="it did not get a firm grip", carrying="it lost or bumped the object while carrying it",
@@ -59,10 +61,11 @@ def hit(a, b, article, task):
 
 
 def phase(name):
-    """A phase of the program in words; one that is not listed keeps its name. A "+" marks a phase that a controller has added."""
+    """A step of the program in words: what the robot is trying, not what happens. One that is not listed keeps its name. A "+" marks
+    a phase that a controller has added."""
     plain = name.lstrip("+")
     if plain.startswith("feel"):
-        return "feels for the table"
+        return "feel for the table"
     return PHASES.get(plain, plain.lower()) + " (extra step)" * name.startswith("+")
 
 
@@ -81,13 +84,13 @@ def errors(c, short=False):
     """The injected errors: known to the viewer, hidden from the controller."""
     name = dict(none="no errors", firstbuild="errors of a first build", mid="medium errors", tuned="errors of a tuned robot").get(c["name"], c["name"])
     numbers = [f"scene {c['pos_mm']:g} mm to the side"] * bool(c["pos_mm"]) + [f"{c['low_mm']:g} mm higher"] * bool(c["low_mm"])
-    numbers += [f"joints off by {c['zero_mrad']:g} mrad"] * bool(c["zero_mrad"]) + [f"play {c['play_mrad']:g} mrad"] * bool(c["play_mrad"])
+    numbers += [f"joints off by {np.degrees(c['zero_mrad'] / 1e3):.1f} degrees"] * bool(c["zero_mrad"]) + [f"slack {np.degrees(c['play_mrad'] / 1e3):.1f} degrees"] * bool(c["play_mrad"])
     numbers += [f"grip friction {100 * c['mu_scale']:.0f}%"] * (c["mu_scale"] != 1.)
     return name if short or not numbers else f"{name}: " + ", ".join(numbers)
 
 
 def moments(take):
-    """What a viewer should see happen, in order: [{t, text, short, bad, at, contact}]. at: where, or None. Times are those of the scorer."""
+    """What a viewer should see happen, in order: [{t, text, short, bad, at, contact}]. at: where, "article" or None. Times are those of the scorer."""
     r, about = take["record"], take["about"]
     m, article, task = r["metrics"], about["article"], r["request"]["task"]
     seen, out, noun = m.get("observed") or {}, [], THINGS.get(task, NOUNS[task])
@@ -112,11 +115,11 @@ def moments(take):
             add(z["start"], f"The {side[z['hand']]} hand feels for the table: {z['peak_N']:.1f} N, the limit is {verdict.TOUCH_N:.0f} N", "feels the table", False)
     if not r["delivered_with_touch"]:
         if seen.get("drop"):
-            add(seen["drop"]["t"], f"The {noun} fell {seen['drop']['fall_mm']:.0f} mm", "dropped it")
+            add(seen["drop"]["t"], f"The {noun} fell {seen['drop']['fall_mm']:.0f} mm", "dropped it", at="article")
         if m.get("first_loss"):
             t, _, held = m["first_loss"]
             text = f"One finger lost the {noun}" if held and len(about["hands"]) == 1 else f"The grip on the {noun} was lost"
-            add(t, text, "lost its grip")
+            add(t, text, "lost its grip", at="article")
         if "tip" in r["event_s"]:
             add(r["event_s"]["tip"], "The robot came close to tipping over", "nearly tipped over")
         if "solver" in r["event_s"]:

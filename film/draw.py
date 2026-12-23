@@ -41,7 +41,7 @@ class Take(dict):
                 raise SystemExit(f"{folder / name} was changed")
         self.m = mj.MjModel.from_binary_path(str(folder / "model.mjb"))
         self.m.vis.global_.offwidth, self.m.vis.global_.offheight, self.m.vis.quality.offsamples = W, H, 4
-        self.m.vis.quality.shadowsize, self.m.vis.map.shadowclip = 8192, 3. / self.m.stat.extent       # sharp shadows, for the eye only
+        self.m.vis.quality.shadowsize, self.m.vis.map.shadowclip = 8192, 4.5 / self.m.stat.extent       # sharp shadows, for the eye only
         self.v = mj.MjData(self.m)
         z = np.load(folder / "take.npz")
         self.t, self.q, self["touches"] = z["t"], z["q"], []
@@ -51,6 +51,9 @@ class Take(dict):
         self.first = next((z for z in self.moments if z["bad"]), None)
         self.end = float(self.t[-1])
         self.shown = -1
+        for z in self.moments:
+            if z["at"] == "article":
+                z["at"] = np.mean([self.at(z["t"]).geom_xpos[self.m.geom(n).id] for n in self["about"]["article"]], axis=0).tolist()
 
     @property
     def grip(self):
@@ -156,7 +159,7 @@ def source(take, label):
 
 def told(ref, r):
     done, of = ref["count"]
-    return f"{done} of {of} requests delivered by this controller with these errors" if of else "This run is not part of a finished count"
+    return f"{done} of {of} requests delivered by this controller with these errors" + (f" ({ref['label']})" if ref.get("label") else "") if of else "This run is not part of a finished count"
 
 
 class Clock:
@@ -214,9 +217,11 @@ def side(draw, take, t, shown, label):
     y = put(draw, x, y, "Controller", 26, TEAL, True)
     y = put(draw, x, y, words.controller(r), 30, width=wide, most=3) + 10
     y = put(draw, x, y, "What is off, unknown to the robot", 26, TEAL, True)
-    y = put(draw, x, y, words.errors(r["condition"]), 28, width=wide, most=5) + 10
+    y = put(draw, x, y, words.errors(r["condition"]).split(": ", 1)[-1], 28, width=wide, most=5) + 10
     if shown:
-        put(draw, x, y, f"{shown['t']:.1f} s", 26, RED if shown["bad"] else TEAL, True)
+        y = put(draw, x, y, "What went wrong", 26, RED, True)
+        for z in shown[:max(1, (960 - y) // 34)]:
+            y = put(draw, x, y, f"{z['t']:.1f} s: {z['short']}", 26, width=wide)
 
 
 def single(take, ref, out, speed=1., watch=None, stills=None):
@@ -240,9 +245,8 @@ def single(take, ref, out, speed=1., watch=None, stills=None):
             bar(draw, t, end, first, 976, phases=take["about"]["phases"])
         else:
             header(draw, title, second, "still picture")
-        side(draw, take, t, None, label)
-        doing = words.phase(take.phase(t)) if r["executed"] else "does not move"
-        pill(draw, 20, 146, f"The robot {doing}" if not doing.startswith(("the ", "both ")) else doing.capitalize(), 34, INK, WHITE)
+        side(draw, take, t, [z for z in shown if z["bad"]], label)
+        pill(draw, 20, 146, f"Step: {words.phase(take.phase(t))}" if r["executed"] else "The robot does not move", 34, INK, WHITE)
         z = first if first and t >= first["t"] - 1e-6 else shown[-1] if shown else None
         if z:
             put(draw, 24, 1010, f"{z['t']:.1f} s: {z['text']}", 40, RED if z["bad"] else TEAL, True, width=W - 48)
@@ -257,9 +261,9 @@ def single(take, ref, out, speed=1., watch=None, stills=None):
 
     word, color = verdict_words(r)
     rows = [(word, 96, color, True), (words.reason(r, take.moments), 44, WHITE, False), (told(ref, r) + ".", 40, WHITE, True),
-            (source(take, label) + f". A replay in MuJoCo {MUJOCO} that ends in the same state as the scored run. Not a real robot.", 28, GREY, False)]
+            (source(take, "" if ref["count"][1] else label) + f". A replay in MuJoCo {MUJOCO} that ends in the same state as the scored run. Not a real robot.", 28, GREY, False)]
     if not r["executed"]:
-        rows[3] = (source(take, label) + ". The planner refused, so this is a still picture of the start. Not a real robot.", 28, GREY, False)
+        rows[3] = (source(take, "" if ref["count"][1] else label) + ". The planner refused, so this is a still picture of the start. Not a real robot.", 28, GREY, False)
     clock = Clock(end, speed, first and first["t"])
     try:
         return roll(out, clock, frame, lambda p: card(p, rows, r["delivered_with_touch"]), watch, stills, event=first and first["t"],
@@ -346,7 +350,7 @@ def pair(takes, refs, out, speed=1., watch=None, stills=None):
             y = put(draw, x, y + 40, words.controller(r), 34, bold=True, width=860, most=3) + 14
             y = put(draw, x, y, words.reason(r, take.moments), 36, width=860, most=6) + 14
             y = put(draw, x, y, told(ref, r) + ".", 34, WHITE, True, width=860, most=3) + 14
-            put(draw, x, y, source(take, ref.get("label", "")) + ".", 26, GREY, width=860, most=4)
+            put(draw, x, y, source(take, "" if ref["count"][1] else ref.get("label", "")) + ".", 26, GREY, width=860, most=4)
         put(draw, 40, H - 60, f"Replays in MuJoCo {MUJOCO} that end in the same states as the scored runs. Not a real robot.", 28, GREY)
         return dark
     try:
@@ -379,7 +383,7 @@ def grid(takes, refs, out, speed=1., watch=None, stills=None):
     if stills is not None:
         keep = {min(round(s * FPS), len(times) - 1) for s in stills}
     for take, stop in zip(takes, ends):
-        cam, seen, tried = view.choose([take], size[0] / size[1])
+        cam, seen, tried = view.choose([take], size[0] / size[1], low=.2)       # most of the verdict's strip
         cams.append(dict(azimuth=cam.azimuth, elevation=cam.elevation, distance=round(cam.distance, 3), seen=round(seen, 3), tried=tried))
         eye, tile, first = Eye(take, cam, *size), [], take.first
         for n, t in enumerate(times):
@@ -445,9 +449,12 @@ def grid(takes, refs, out, speed=1., watch=None, stills=None):
     return roll(out, clock, frame, ending, watch, stills, cameras=cams)
 
 
+STRIP = 74              # px, the verdict of a tile with its reason
+
+
 def strip(draw, size, good, why):
     """The verdict of a tile along its lower edge, so that the end state stays in view."""
-    high = 74 if why else 44
+    high = STRIP if why else 44
     y = size[1] - high
     draw.rectangle((0, y, *size), fill=GREEN if good else RED)
     draw.text((52, y + 4), "delivered" if good else "failed", font=face(30, True), fill=INK)
@@ -474,7 +481,8 @@ def main(a):
         z = pick.picked(a.clip)
         pick.fixed()
         name, kind, speed, by = a.clip, z["kind"], z["speed"], dict(rule=z["rule"], commit=z["rules_commit"], date=z["rules_date"])
-        refs = [r for row in z["runs"] for r in row]
+        who = pick.shots()["who"]
+        refs = [dict(r, label=who[r["who"]].get("label", "")) for row in z["runs"] for r in row]
     else:
         refs = [dict(shoot.parse(x), count=[0, 0], label="") for x in a.run]
         kind = want or ("single" if len(refs) == 1 else "pair" if len(refs) == 2 else "grid")

@@ -162,11 +162,11 @@ class Picks(unittest.TestCase):
 
     def test_a_pick_is_not_changed(self):
         with tempfile.TemporaryDirectory() as d:
-            p = dict(clip="x", rule=1, runs=[1], rules_commit="a", rules_date="b")
+            p = dict(clip="x", rule=1, runs=[[dict(index=1)]], rules_commit="a", rules_date="b")
             pick.keep(p, Path(d))
             self.assertEqual(pick.keep(dict(p, rules_commit="c"), Path(d)), p)
             with self.assertRaisesRegex(SystemExit, "runs"):
-                pick.keep(dict(p, runs=[2]), Path(d))
+                pick.keep(dict(p, runs=[[dict(index=2)]]), Path(d))
 
     def test_rules_must_be_committed(self):
         with tempfile.TemporaryDirectory() as d, patch.object(pick, "ROOT", Path(d)), patch.object(pick, "SHOTS", Path(d) / "film" / "shots.json"):
@@ -230,6 +230,7 @@ class Pictures(unittest.TestCase):
         self.assertEqual(words.reason(lost, seen), "The grip on the plate was lost. The right fingers closed on nothing. The plate ended where it should, but such a contact counts as a failure.")
         self.assertEqual(words.short(lost, seen), "closed on nothing")      # it stands on its goal: the grip is not why it failed
         self.assertEqual(draw.told(dict(count=[15, 30]), None), "15 of 30 requests delivered by this controller with these errors")
+        self.assertIn("(baseline, not yet checked)", draw.told(dict(count=[15, 30], label="baseline, not yet checked"), None))
 
     def test_the_clock_stops_once_at_the_event(self):
         times = list(draw.Clock(2., 1., 1.))
@@ -309,6 +310,25 @@ class Files(unittest.TestCase):
             ready, missing = reel.parts(plan)
             self.assertEqual([(p["clip"], a, b) for p, _, a, b in ready], [("good", 5., 7.)])
             self.assertEqual([n for n, _ in missing], ["hand", "changed", "gone"])
+        with tempfile.TemporaryDirectory() as d, patch.object(reel, "SIM", Path(d)), patch.object(clip, "SIM", Path(d)), patch.object(pick, "fixed", lambda: ("0", "1")):
+            for name in ("one", "two"):
+                with clip.Writer(Path(d) / f"{name}.mp4", (64, 48)) as out:
+                    out.put(np.full((48, 64, 3), 90, np.uint8), 60)
+                out.note(clip=name, picked=dict(rule=1), event_at=[1.])
+            plan = dict(name="r", card_s=.2, least_s=1., most_s=3., parts=[dict(clip="one", title="A", text="B", cut=dict(end=.5)), dict(clip="two", title="C", text="D", cut=dict(event=[.3, .2]))])
+            said = io.StringIO()
+            with patch.object(pick, "shots", lambda: dict(reel=plan)), contextlib.redirect_stdout(said):
+                reel.main()
+                note = json.loads((Path(d) / "r.json").read_text())
+                self.assertEqual(([p["clip"] for p in note["parts"]], note["missing"], note["seconds"], clip.probe(Path(d) / "r.mp4")["size"]), (["one", "two"], [], 1.4, [1920, 1080]))
+                plan["most_s"] = 1.2
+                with self.assertRaisesRegex(SystemExit, "change the cuts"):
+                    reel.main()
+                (Path(d) / "two.mp4").unlink()
+                with self.assertRaisesRegex(SystemExit, "1 of 2 clips are missing"):
+                    reel.main()
+                reel.main(drop_missing=True)
+                self.assertEqual(json.loads((Path(d) / "r-short.json").read_text())["missing"], ["two"])
         note = dict(clip="x", seconds=20., event_at=[])
         self.assertEqual((reel.cut(note, dict(end=5)), reel.cut(note, dict(start=30))), ((15., 5.), (0., 20.)))
         with self.assertRaises(SystemExit):

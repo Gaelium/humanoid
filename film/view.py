@@ -24,15 +24,16 @@ def axes(azimuth, elevation):
     return f, r, np.cross(r, f)
 
 
-def fit(points, direction, aspect, least, fovy=FOVY):
-    """-> (look at, distance) so that all points are in the picture"""
+def fit(points, direction, aspect, least, low=0., fovy=FOVY):
+    """-> (look at, distance) so that all points are in the picture. low: share of the picture that stays free at the lower edge."""
     f, r, u = axes(*direction)
     p, tan = np.asarray(points, dtype=float), np.tan(np.radians(fovy) / 2) * EDGE
     middle = lambda v: .5 * ((p @ v).min() + (p @ v).max())
     at = middle(f) * f + middle(r) * r + middle(u) * u
     d = p - at
-    need = np.maximum(np.abs(d @ r) / (tan * aspect), np.abs(d @ u) / tan) - d @ f
-    return at, max(least, float(need.max()))
+    need = np.maximum(np.abs(d @ r) / (tan * aspect), np.abs(d @ u) / (tan * (1. - low / EDGE))) - d @ f
+    distance = max(least, float(need.max()))
+    return at - low * distance * np.tan(np.radians(fovy) / 2) * u, distance
 
 
 def camera(at, distance, direction):
@@ -64,7 +65,7 @@ def sights(take, wide):
     out, box, corners = [], [m.geom(n).id for n in about["article"]], []
     some = box[::max(1, len(box) // 5)]                 # a few of its parts, spread over it
     ring = np.array(about["goal"]) + .045 * np.array([[1., 0., .1], [0., 1., .1], [-1., 0., .1], [0., -1., .1]])
-    for t in np.linspace(t0, t1, 12):
+    for t in (*np.linspace(t0, t1, 12), t1, t1, t1):   # the end state counts four times: it shows the verdict
         v = take.at(t)
         out += [(t, v.geom_xpos[g].copy(), "article") for g in some]
         corners += [v.geom_xpos[g] + s * min(.15, m.geom_rbound[g]) * e for g in box for s in (-1, 1) for e in np.eye(3)]
@@ -99,7 +100,7 @@ def seen(take, looks, at, distance, direction):
     return score / len(looks)
 
 
-def choose(takes, aspect, wide=False, least=.75):
+def choose(takes, aspect, wide=False, least=.75, low=0.):
     """One still camera for one or more takes of the same request. -> (camera, share of points seen, candidates tried)"""
     task = takes[0]["record"]["request"]["task"]
     turn, tilt = (57, -18) if wide else PREFERRED.get(task, (49, -34))
@@ -107,7 +108,7 @@ def choose(takes, aspect, wide=False, least=.75):
     points, tried = np.concatenate([c for _, c in looks]), []
     for n, (dt, de) in enumerate((a, e) for e in TILTS for a in TURNS):
         direction = turn + dt, max(-75, min(-6, tilt + de))
-        at, distance = fit(points, direction, aspect, least)
+        at, distance = fit(points, direction, aspect, least, low)
         tried.append((np.mean([seen(z, k, at, distance, direction) for z, (k, _) in zip(takes, looks)]), -n, camera(at, distance, direction)))
         if tried[-1][0] > .995:
             break

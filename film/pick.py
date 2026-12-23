@@ -111,7 +111,7 @@ def make(name, plan=None):
         raise Waits("no request fits the rule")
     commit, date = fixed()
     ref = lambda n, i: dict(who=n, batch=plan["who"][n]["batch"], controller=plan["who"][n]["controller"], options=plan["who"][n].get("options", {}),
-                            index=i, condition=clip["condition"], label=plan["who"][n].get("label", ""), final=sides[n][i]["hashes"].get("final"),
+                            index=i, condition=clip["condition"], final=sides[n][i]["hashes"].get("final"),
                             count=count(sides[n], clip["count_first"]))
     source = lambda b: hashlib.sha256((table_path(b)).read_bytes()).hexdigest()
     return dict(clip=name, kind=clip["kind"], speed=clip.get("speed", 1), rule=clip["rule"], condition=clip["condition"], count_first=clip["count_first"],
@@ -125,12 +125,15 @@ def table_path(batch):
 
 
 def keep(pick, folder=None):
-    """Write a pick once. The commit may move on as long as the rule and its answer stay."""
+    """Write a pick once. The commit may move on as long as the rule and its answer stay. What a batch is called is no part of a pick:
+    film/draw.py reads the label from shots.json, so that "not yet checked" can go when it was checked."""
     folder = folder or SIM / "picks"
     folder.mkdir(parents=True, exist_ok=True)
     path = folder / f"{pick['clip']}.json"
     if path.exists():
         old = json.loads(path.read_text())
+        for r in (r for row in old["runs"] for r in row):
+            r.pop("label", None)
         moved = [k for k in pick if k not in ("rules_commit", "rules_date") and old.get(k) != pick[k]]
         if moved:
             raise SystemExit(f"{path} was picked before with another {', '.join(moved)}. A pick is not changed; give the clip a new name in shots.json")

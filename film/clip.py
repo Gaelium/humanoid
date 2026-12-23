@@ -13,7 +13,7 @@ import subprocess
 from PIL import Image, ImageDraw
 import numpy as np
 
-from . import MOST, SIM, encoder
+from . import MOST, ROOT, SIM, encoder
 
 ff = encoder()
 from robot.film import AMBER, GREY, NAVY, TEAL, WHITE, font     # noqa: E402  it imports the encoder itself
@@ -92,9 +92,15 @@ class Writer:
     def note(self, **more):
         from .shoot import sha
         out = dict(format="film-clip/1", file=self.path.name, sha256=sha(self.path), bytes=self.path.stat().st_size, frames=self.n, seconds=round(self.t, 3), fps=FPS,
-                   size=list(self.size), made=datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"), **more)
+                   size=list(self.size), drawn_by=drawn_by(), made=datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"), **more)
         self.path.with_suffix(".json").write_text(json.dumps(out, indent=1) + "\n")
         return out
+
+
+def drawn_by():
+    """Commit of the code that drew, with a mark when film/ was changed since."""
+    git = lambda *a: subprocess.run(["git", "-C", str(ROOT), *a], capture_output=True, text=True).stdout.strip()
+    return git("rev-parse", "HEAD") + "+changes" * bool(git("status", "--porcelain", "--", "film"))
 
 
 def probe(path):
