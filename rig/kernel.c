@@ -381,11 +381,12 @@ typedef struct {
     const double *moment[2], *force[2];
     int *pairs, *touch, *close;                         /* out: (room, 2), contacts of the robot, undecided clearance pairs */
     int room, npair, floor, base, ntouch, nclose;
-    int ids[JOINTS], q[JOINTS], dof[JOINTS], wheel[3], wvel[2], blank2;
+    int ids[JOINTS], q[JOINTS], dof[JOINTS], wheel[3], wvel[2], supports;      /* supports: 3, or 4 with two casters */
     const double *nominal, *limit, *qmin, *qmax;
     double *peak, *speed, *rms, *loads;
     double track, radius, hub, hypot, maximum_moment, maximum_force, margin_static;
-    double support[3], actual_limit, slip, margin, low, cop;
+    double length, wide, front, back, reach, taper, corner, slant;     /* support polygon: length and wide for cop, the rest for the static margin */
+    double support[4], actual_limit, slip, margin, low, cop;
     long long samples, saturated, nominal_saturated;
 } Tick;
 
@@ -419,7 +420,12 @@ static int supports(Tick *k) {
                 if (x->frame[5] != 0. || x->frame[8] != 0.)
                     return 1;                           /* a sum of products: leave it to numpy */
                 k->contact(k->m, k->d, c, wrench);
-                k->support[n] += (x->geom[0] == k->floor ? 1 : -1) * (x->frame[2] * wrench[0]);
+                int at = n;
+                if (n == 2 && k->supports == 4) {       /* one geom rests on both casters */
+                    const double *r = k->d->xmat + 9 * k->base, *p = k->d->xpos + 3 * k->base;
+                    at += (x->pos[0] - p[0]) * r[1] + (x->pos[1] - p[1]) * r[4] + (x->pos[2] - p[2]) * r[7] < 0.;
+                }
+                k->support[at] += (x->geom[0] == k->floor ? 1 : -1) * (x->frame[2] * wrench[0]);
             }
     }
     return 0;
@@ -470,17 +476,26 @@ int tick(Tick *k, double t, double delta, double speed, int given, double *fresh
     if (k->npair && clearance(k))
         need |= CLEARANCE;
     double share = pmin(1, delta / .05);
-    for (int n = 0; n < 3; n++)
+    for (int n = 0; n < k->supports; n++)
         k->loads[n] += (k->support[n] - k->loads[n]) * share;
-    double left = k->loads[0], right = k->loads[1], rear = k->loads[2];
-    k->cop = pmin(.37 * rear, .37 * k->track * pmin(left, right) / k->hypot) / pmax(1, 0 + left + right + rear);
+    double left = k->loads[0], right = k->loads[1], rear = k->loads[2], all = 0 + left + right + rear;
+    if (k->supports == 4) {
+        double other = k->loads[3];
+        all += other;
+        k->cop = pmin(pmin(k->length * (rear + other), k->length * (left + right)),
+                      k->length * pmin(right * k->track + other * k->wide, left * k->track + rear * k->wide) / k->hypot);
+    } else
+        k->cop = pmin(k->length * rear, k->length * k->track * pmin(left, right) / k->hypot);
+    k->cop = k->cop / pmax(1, all);
     if (t > .25) {
         const double *x = d->xmat + 9 * k->base, *com = d->subtree_com + 3 * k->base, *at = d->xpos + 3 * k->base;
         double yaw = d->qvel[5] * k->hub, a = k->radius * d->qvel[k->wvel[0]], b = k->radius * d->qvel[k->wvel[1]];
         k->slip += pmax(fabs(a - speed + yaw), fabs(b - speed - yaw)) * delta;
         k->margin = pmin(k->margin, k->cop);
         double u = com[0] - at[0], v = com[1] - at[1], fx = u * x[0] + v * x[3], fy = u * x[1] + v * x[4];
-        double still = pmin(.16 - fx, ((fx + .21) * k->hub - fabs(fy) * .37) / k->hypot);
+        double still = pmin(k->front - fx, ((fx - k->back) * k->taper + k->corner * k->reach - fabs(fy) * k->reach) / k->slant);
+        if (k->supports == 4)
+            still = pmin(still, fx - k->back);
         if (!(still >= k->margin_static + MARGIN))
             need |= STATIC;
     }

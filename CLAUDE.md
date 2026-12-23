@@ -240,8 +240,25 @@ in this phase unless you are package 1; if one would help, describe it under req
   the number is quoted.
 - **Package 2.** The lead allows package 3 to add the planner switches in `score/controllers.py` and, for `second` alone, a list of frames in
   `picture`, each copied and hashed. Checks as for one frame.
+- **Package 4, films.** The film tool is merged. The first-day list says: check the phone's clock, copy the original files (not through a
+  messenger), leave a pause of about twice the film's length between trials, and run `python -m film match` without `--tries`. Until
+  the log stores `trial` and `started_at`, a wrongly named film can pass as certain, so store both before the first real trial.
+- **Everyone, reserved scenes.** On 23 December a text search over a whole worktree printed six scenes of `fable/scenes/fxpilot01.json`. That file
+  is a crash check and belongs to no evaluation, so nothing is spoiled, but the next one could be. Never search a whole worktree:
+  name the folders, and leave out `fable/scenes`, `scenes`, `evidence` and `work/final`.
 - **Everyone.** At 09:06 UTC the CPU had been at 92 to 94 °C from jobs outside the queue. Run one heavy process at a time, and wait while the
   package is above 88 °C.
+
+**Added 23 December, 13:00 UTC, after round 4 of package 2 was merged (`bc153be`).** Merge `integration`, then `bash native/build.sh --strict`.
+- **Hard hits count, however short (lead's decision, from owner answer 4: accidental contact still counts).** The headline "delivered with
+  touch" fails when any contact that the collision monitor calls forbidden peaks above 10 N at any 0.25 ms step. A fingertip on the
+  supporting surface keeps its own 10 N rule. **Delivered and strict stay exactly as they are**, because the owner left strict unchanged.
+  In `base02` this takes 2 of 743 delivered runs: known, `firstbuild`, unfamiliar, requests 74 and 149, so 72 of 150 becomes 70 of 150.
+  Decided before any result of package 3 was in. Package 2 builds it in round 5. Until that is merged, both sides of a comparison use the old rule.
+- **Accidents are dated from the first contact** of a chattering contact, not from its last unbroken 20 ms.
+- **Quote the interval by task** beside the one by request. It is too narrow near 100% and when a step helps only one or two tasks.
+- **Package 3.** `firstbuild-high` and `mid-high` turn the height error round. Score every height step under them too: a step that helps only
+  hands that are too low is not a gain. They stand beside the four named conditions, never in the headline.
 
 ## Standing limits
 

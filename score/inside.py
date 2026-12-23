@@ -2,14 +2,17 @@
 
 It loads numpy and MuJoCo, asks the kernel to shut the file system (Landlock), and then forks once for every plan, run and
 replay. Each fork installs ``guard`` before the first line of planner or controller code is imported, serves one conversation
-and ends. So nothing of one run is left for the next, and nothing of the scorer is in its memory.
+and ends. What it prints is thrown away, and a refusal goes to the scorer at once, on the pipe that carries the answers and that no
+fork can read. So nothing of one run is left for the next, and nothing of the scorer is in its memory.
 
 ``guard`` is a Python audit hook. It refuses by default: an event passes only when it is in FREE or meets a rule below. A
-refusal raises in the code that tried, and it is written down for the scorer, which then fails the job, caught or not.
+refusal raises in the code that tried, and the scorer then fails the job, caught or not. ``hide`` is for os.stat and its relatives,
+which raise no event. What all this is worth stands in score/closed.py.
 """
 import ctypes
 import io
 import os
+import pathlib
 import pickle
 import struct
 import sys
@@ -24,6 +27,7 @@ CODE = (".py", ".pyc", ".c", ".h", ".so")       # what may be read below a proje
 DATA = ("/rig/reference.json",)
 HOME = ("/rig/", "/bodies/", "/hardware/")      # all files of these: models of bodies and hands, checks of the compiled planner
 NEVER = ("/..", "/evidence/", "/results/", "/scenes/", "/holdout")
+TOLD = "!"                                      # the letter of a refusal, which comes before the next answer
 ARM = []                                        # fable.kin.Arm. Package 6 puts a function under that name while another body is installed
 
 
@@ -72,9 +76,35 @@ def guard(libraries, project, tell, on=None):
     return hook
 
 
+def hide(libraries, project):
+    """os.stat, os.lstat, os.access and os.readlink raise no audit event. From here on what is closed looks to them as if it were not
+    there, and so to os.path.exists, isfile, getsize, realpath and pathlib. That is no refusal and is not reported: the standard library
+    looks around by itself while it is imported. The search for modules has its own way and is not touched."""
+    folders = tuple(x.rstrip("/") for x in (*libraries, *project))
+
+    def there(path):
+        path = os.fspath(path)
+        path = path.decode("utf8", "replace") if isinstance(path, bytes) else path
+        path = path if path.startswith("/") else project[0] + path          # the working folder
+        return "/.." not in path and (path in folders or path.startswith(tuple(libraries)) or path.startswith(tuple(project)) and not any(x in path for x in NEVER)
+                                      or any(x.startswith(path.rstrip("/") + "/") for x in folders))     # and the folders above
+    for name in ("stat", "lstat", "access", "readlink"):
+        def asked(path, *more, plain=getattr(os, name), blind=name == "access", **kw):
+            if isinstance(path, int) or there(path):
+                return plain(path, *more, **kw)
+            if blind:
+                return False
+            raise FileNotFoundError(2, "closed to planners and controllers", path)
+        setattr(os, name, asked)
+    own = getattr(pathlib, "_NormalAccessor", None)     # Python 3.10 keeps the functions here
+    if own:
+        own.stat, own.readlink = staticmethod(os.stat), staticmethod(os.readlink)
+
+
 def landlock(folders):
-    """From here on the kernel itself lets this process and its children read below ``folders`` and nothing else: no other file, no
-    writing, no new names, no programs, no TCP. -> version of the kernel interface, 0 where there is none."""
+    """From here on the kernel itself lets this process and its children open and list below ``folders`` and nothing else: no other
+    file, no writing, no new names, no programs, and from version 4 on no TCP. Names, sizes, UDP and local sockets are not its
+    business. -> version of the kernel interface, 0 where there is none."""
     libc = ctypes.CDLL(None, use_errno=True)
     libc.syscall.restype = ctypes.c_long
     abi = libc.syscall(444, None, ctypes.c_size_t(0), 1)
@@ -211,11 +241,12 @@ def work(kind, data, get, put):
             put(*("N",) if c is None else ("C", flat(c)))
 
 
-def serve(get, put, tell, libraries, project, message):
+def serve(get, put, libraries, project, message):
     """The life of one fork."""
     import resource
     resource.setrlimit(resource.RLIMIT_NPROC, (0, 0))
-    sys.addaudithook(guard(libraries, project, tell))
+    sys.addaudithook(guard(libraries, project, lambda text: put(TOLD, text.encode(errors="replace"))))
+    hide(libraries, project)
     try:
         work(*message, get, put)
     except BaseException as error:              # SystemExit as well: a controller that quits has raised
@@ -226,10 +257,10 @@ def serve(get, put, tell, libraries, project, message):
 
 def main():
     folder, libraries, project, preload = pickle.loads(read(0)[1])
-    get, put, report = os.dup(0), os.dup(1), int(sys.argv[1])
-    nothing = os.open("/dev/null", os.O_RDONLY)
+    get, put = os.dup(0), os.dup(1)
+    nothing = os.open("/dev/null", os.O_RDWR)
     os.dup2(nothing, 0)
-    os.dup2(2, 1)                               # what a controller prints is no answer
+    os.dup2(2, 1)
     sys.path.insert(0, folder)
     for name in preload:
         __import__(name)
@@ -240,7 +271,9 @@ def main():
     while (message := read(get)) is not None:
         if (pid := os.fork()) == 0:
             libc.prctl(1, 9)
-            serve(lambda: read(get), lambda *x: write(put, *x), lambda text, out=os.write: out(report, (text + "\n").encode()), libraries, project, message)
+            os.dup2(nothing, 1)                 # what a controller prints is no answer, and no other run may find it
+            os.dup2(nothing, 2)
+            serve(lambda: read(get), lambda *x: write(put, *x), libraries, project, message)
             os._exit(0)
         _, status = os.waitpid(pid, 0)
         if status:

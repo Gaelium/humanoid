@@ -4,18 +4,27 @@
 
 A and B are batches, files of results, or BATCH@NAME when a batch holds more than one controller (NAME as the table prints
 it). --also adds further pairs, for example the other steps that were tried on dev150: Holm's correction then holds over all.
+When one batch has more requests than the other, both are cut to the requests that both have, and the output says how many each had. A
+job that failed is still a request that was run. Runs whose planner was patched in ("guarded here", score/closed.py) are refused.
 
 Name the condition before you look; the default is firstbuild, because "none" is close to its ceiling. The test is McNemar's,
-exact and two-sided, on delivered with touch. The second test pools all conditions the two have in common. The runs of one
-request share the plan, the direction of the offset and the noise, so its unit is the whole request: the exact chance that
-random signs of the changes per request add up to at least the change that was seen. Refused, failed and crashed runs are failures.
-The sign test comes from fable/report.py.
+exact and two-sided, on delivered with touch. The second test pools the named condition and those of conditions.MAIN that the two have in
+common. The runs of one request share the plan, the direction of the offset and the noise, so its unit is the whole request: the exact
+chance that random signs of the changes per request add up to at least the change that was seen. Refused, failed and crashed runs are
+failures. The sign test comes from fable/report.py.
 
 The 95% interval of the difference is Tango's score interval for paired counts (Statistics in Medicine 17, 1998): it never is empty, also
 when no request changed. ``coverage`` adds up exactly how often it holds the true difference. With 5 to 40% of the requests changing
 and six splits of gains and losses each, that is 93.0 to 99.8% at 30 requests, 93.4 to 99.0% at 60 and 93.6 to 96.0% at 150. With
 requests that are not alike (15 tasks of different difficulty, 5000 drawn trials for each of 24 invented worlds and size) it was 94.6 to
 98.0%. The interval before 23 December, a bootstrap inside each task and cell, held it in 343 of 400 trials of a separate audit at 150.
+
+That interval and McNemar's p answer for more requests of these 15 tasks in this mix. A step that helps with one task only can look sure
+there and say little about other household tasks. ``over_tasks`` answers that: it draws whole tasks again, 100,000 times, and "p by task" is
+the chance of random signs of the net change per task. In invented worlds, with 15 new tasks drawn 1500 times, 2, 4 or 10 requests each and a
+step that helps with a part of the tasks, it held the true difference in 92.5 to 99.5% of the trials; the interval of independent requests
+in 50 to 99%. For the rates of score/table.py it held the truth in 94 to 96% where 50 or 70% are delivered on average, but in 87 to 100% at
+90%: near the ceiling it can still be too narrow.
 
 ``detectable`` says how large a true difference has to be for McNemar's test to find it (p < 0.05) in 80% of such comparisons, when as many
 requests change as here. It is printed for DEV requests, so that nobody takes "no difference found" for "no difference".
@@ -26,12 +35,32 @@ import json
 from pathlib import Path
 
 import numpy as np
+from scipy.special import stdtrit
 
 from fable.report import sign_test
+
+from . import controllers
+from .conditions import MAIN as MAIN_CONDITIONS
 
 MAIN = "firstbuild"
 DEV = (60, 150)                 # requests of the comparisons that are planned
 Z = 1.959963984540054
+DRAWS = 100000
+
+
+def over_tasks(counts, sizes, inside, least=-1.):
+    """95% interval of sum(counts) / sum(sizes), one entry per task, when whole tasks are drawn again. The deviations are widened for the small
+    number of tasks (1.13 times with 15: n - 1, and Student's t instead of the normal), and it never gets narrower than ``inside``, the
+    interval of independent requests: where all tasks do alike the draws see nothing. ``least``: the lowest possible value, 0 for a rate, -1 for a
+    difference. None with fewer than two tasks."""
+    counts, sizes = np.asarray(counts, dtype=float), np.asarray(sizes, dtype=float)
+    n = len(counts)
+    if n < 2:
+        return None
+    at, drawn = counts.sum() / sizes.sum(), np.random.default_rng(n).integers(n, size=(DRAWS, n))
+    off = (counts[drawn].sum(axis=1) / sizes[drawn].sum(axis=1) - at) * np.sqrt(n / (n - 1)) * stdtrit(n - 1, .975) / Z
+    low, high = np.clip(at + np.quantile(off, (.025, .975)), least, 1.)
+    return min(float(low), float(inside[0])), max(float(high), float(inside[1]))
 
 
 def runs_of(name, allow=()):
@@ -42,10 +71,12 @@ def runs_of(name, allow=()):
     names = sorted({table.who(r) for r in runs})
     if who and who not in names or not who and len(names) != 1:
         raise ValueError(f"{name}: say which controller, {batch}@NAME, of {names}")
-    out = defaultdict(dict)
-    for r in runs:
-        if table.who(r) == (who or names[0]):
-            out[r["request"]["set"], r["request"]["index"]][r["condition"]["name"]] = r
+    out, mine = defaultdict(dict), [r for r in runs if table.who(r) == (who or names[0])]
+    if here := sum(r["metrics"].get("closed") == controllers.HERE for r in mine):
+        raise ValueError(f"{name}: the planner of {here} of {len(mine)} runs was patched in and ran in the scorer's process, beside what is hidden ({controllers.HERE}). "
+                         "Such runs are not compared. Name the planner in score.controllers.WHERE and run them again")
+    for r in mine:
+        out[r["request"]["set"], r["request"]["index"]][r["condition"]["name"]] = r
     if table.unfinished([batch]):
         raise ValueError(f"{batch} is not finished")
     return dict(out)
@@ -136,9 +167,11 @@ def same_errors(a, b):
 
 def pair(a, b, condition=MAIN, rooms="all"):
     """``a``, ``b``: from runs_of. Raises ValueError when they cannot be paired."""
-    if a.keys() != b.keys():
-        raise ValueError(f"Not the same requests: {len(a.keys() - b.keys())} only in the first, {len(b.keys() - a.keys())} only in the second")
-    conditions = set.intersection(*(set(x) for z in (a, b) for x in z.values()))
+    had, both = [len(a), len(b)], a.keys() & b.keys()
+    if not both:
+        raise ValueError(f"The two have no request in common: {len(a)} in the first, {len(b)} in the second")
+    a, b = ({k: z[k] for k in both} for z in (a, b))
+    conditions = set.intersection(*(set(x) for z in (a, b) for x in z.values())) & {*MAIN_CONDITIONS, condition}
     if condition not in conditions:
         raise ValueError(f"{condition} was not run for every request by both")
     for k in a:
@@ -151,12 +184,16 @@ def pair(a, b, condition=MAIN, rooms="all"):
     main, pooled = [row(k, condition) for k in keys], [row(k, n) for k in keys for n in sorted(conditions)]
     gains, losses = ([r for r in main if r["new"] != r["old"] and r["new"] == up] for up in (True, False))
     change = [sum(r["new"] - r["old"] for r in pooled if r["seed"] == k) for k in keys]
+    tasks = {t: [r["new"] - r["old"] for r in main if r["task"] == t] for t in dict.fromkeys(r["task"] for r in main)}
+    net, inside = [sum(x) for x in tasks.values()], [float(x) for x in interval(len(keys), len(gains), len(losses))]
+    wide = over_tasks(net, [len(x) for x in tasks.values()], inside)
     by = defaultdict(lambda: [0, 0])
     for i, rs in enumerate((gains, losses)):
         for r in rs:
             by[r["task"], "familiar" if r["cell"] in ("same", "item") else "unfamiliar"][i] += 1
-    return dict(condition=condition, rooms=rooms, n=len(keys), a=sum(r["old"] for r in main), b=sum(r["new"] for r in main), gains=len(gains),
-                losses=len(losses), p=sign_test(len(gains), len(losses)), ci95_points=[round(100. * float(x), 1) for x in interval(len(keys), len(gains), len(losses))],
+    return dict(condition=condition, rooms=rooms, had=had, both=len(both), n=len(keys), a=sum(r["old"] for r in main), b=sum(r["new"] for r in main), gains=len(gains),
+                losses=len(losses), p=sign_test(len(gains), len(losses)), ci95_points=[round(100. * x, 1) for x in inside],
+                tasks=len(tasks), tasks95_points=wide and [round(100. * x, 1) for x in wide], tasks_p=signs(net),
                 changing=(len(gains) + len(losses)) / len(keys), detectable={n: round(100. * detectable(n, (len(gains) + len(losses)) / len(keys)), 1) for n in sorted({*DEV, len(keys)})},
                 conditions=sorted(conditions), pooled_change=sum(change), pooled_runs=len(pooled), better=sum(d > 0 for d in change),
                 worse=sum(d < 0 for d in change), pooled_p=signs(change), where={f"{t}, {r}": v for (t, r), v in sorted(by.items())},
@@ -172,10 +209,13 @@ def holm(ps):
 
 
 def text(z):
-    out = [f"{z['names'][0]} against {z['names'][1]}, simulated, {z['rooms']} rooms, delivered with touch",
+    cut = [f"  CUT to the requests that both have: the first had {z['had'][0]}, the second {z['had'][1]}, {z['both']} are in both"] if z["had"] != [z["both"]] * 2 else []
+    out = [f"{z['names'][0]} against {z['names'][1]}, simulated, {z['rooms']} rooms, delivered with touch", *cut,
            f"  {z['condition']} (named beforehand): {z['a']}/{z['n']} -> {z['b']}/{z['n']}, {z['gains']} gained, {z['losses']} lost, McNemar p = {z['p']:.4f}"
            + (f", after Holm over {z['comparisons']} comparisons p = {z['p_holm']:.4f}" if z["comparisons"] > 1 else "")
            + f"; difference {100 * (z['b'] - z['a']) / z['n']:+.1f} points, 95% {z['ci95_points'][0]:+.1f} to {z['ci95_points'][1]:+.1f}",
+           f"  if whole tasks are drawn again ({z['tasks']} tasks): 95% {z['tasks95_points'][0]:+.1f} to {z['tasks95_points'][1]:+.1f}, p by task = {z['tasks_p']:.4f}" if z["tasks95_points"]
+           else "  one task only: this says nothing about other tasks",
            f"  all {len(z['conditions'])} conditions ({', '.join(z['conditions'])}), whole requests as the unit: {z['pooled_change']:+d} of {z['pooled_runs']} runs, "
            f"{z['better']} requests better, {z['worse']} worse, p = {z['pooled_p']:.4f}"]
     out += [f"  {100 * z['changing']:.0f}% of the requests changed. At that rate a true difference is found (p < 0.05) in 80% of comparisons only from "

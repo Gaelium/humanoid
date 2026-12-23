@@ -24,6 +24,8 @@ from robot.wrist_load import on_path
 from . import api, kernel
 
 ROLES = ("lift", "shoulder", "elbow", "wrist_yaw", "wrist_pitch", "wrist_roll")
+# These are the joints of a plain fable.kin.Arm. The arm of another body (bodies/arms.py) brings its own ``roles`` and
+# ``axial(force, q)`` where they differ.
 
 
 @dataclass(frozen=True)
@@ -43,6 +45,18 @@ class Sensors:
 class G7Kinematics(api.Kinematics):
     def __init__(self, arm):
         self.arm = arm
+
+    @property
+    def roles(self):
+        return getattr(self.arm, "roles", ROLES)
+
+    def axial(self, force, q):
+        """Force along the hand axis, from the three forces in the frame of the wrist cut."""
+        own = getattr(self.arm, "axial", None)
+        if own:
+            return own(force, q)
+        pitch = q[4]                                # this cut frame turns with yaw only: z stays vertical
+        return float(force[0] * cos(pitch) - force[2] * sin(pitch))
 
     def fk(self, q, base_x=0.):
         pose = kin.forward(self.arm, q, (base_x, 0., 0.))
@@ -67,7 +81,7 @@ class G7Kinematics(api.Kinematics):
         return best[0], best[1] >= 0., best[1]
 
     def nudge(self, q, d, base_x=0.):
-        if d[0] == 0. and d[1] == 0.:               # the lift is a pure vertical axis
+        if self.roles[0] == "lift" and d[0] == 0. and d[1] == 0.:       # a pure vertical axis
             out = np.array(q, dtype=float)
             out[0] += d[2]
             return out, bool(self.arm.lower[0] <= out[0] <= self.arm.upper[0])
@@ -138,7 +152,7 @@ class G7Robot(api.Robot):
         self.b, self.m, self.v = b, m, v
         self.assets = digest(xml.encode())
         self.servo = s = joint_servo.loop(b, m, v, c)
-        rotary = np.arange(len(s.q)) % 6 != 0
+        rotary = m.jnt_type[s.jids] == mj.mjtJoint.mjJNT_HINGE      # of the joints that the body names, in the order of its slots
         if zero is not None:                        # before the wrist drive copies the zeros
             s.sensor.zero = s.sensor.zero + rotary * np.asarray(zero)
             if held:                                # the servo made above keeps the planned pose as its goal
@@ -172,7 +186,7 @@ class G7Robot(api.Robot):
         self.kin = {t: G7Kinematics(a) for t, a in arms.items()}
         self.spec = api.RobotSpec(
             name=c.get("design", "outboard155"), source="sim", period_s=.005, stale_s=.06, wrist_force=True, base="diff",
-            arms={t: tuple(api.Joint(kin.AXES[k], ROLES[k], "m" if not k else "rad", float(s.qmin[n * 6 + k]),
+            arms={t: tuple(api.Joint(kin.AXES[k], self.kin[t].roles[k], "m" if not k else "rad", float(s.qmin[n * 6 + k]),
                                      float(s.qmax[n * 6 + k]), float(s.max_speed[n * 6 + k]), float(s.limit[n * 6 + k]),
                                      k in sensors.load_joints) for k in range(6)) for n, t in enumerate("ab")},
             jaws={t: api.Jaw(2 * .052, 31.5, .03) for t in "ab"}, notes=dict(sensors=asdict(sensors)))
@@ -253,10 +267,7 @@ class G7Robot(api.Robot):
             gap, base = s.sensor.gap(), s.sensor.odometry()
         else:                                       # mode M, mechanical reference only
             enc, gap, base = v.qpos[s.q].copy(), v.qpos[s.gap_q].copy(), (float(v.qpos[0]), 0.)
-        axial = []
-        for n in range(2):                          # the cut frame turns with yaw only: z stays vertical
-            f, pitch = self.mon.forces[n], enc[n * 6 + 4]
-            axial.append(float(f[0] * cos(pitch) - f[2] * sin(pitch)))
+        axial = [self.kin[t].axial(self.mon.forces[n], enc[n * 6:n * 6 + 6]) for n, t in enumerate("ab")]
         load = v.actuator_force[s.ids] / s.limit
         jaw = [float(v.actuator_force[k] / max(1e-9, self.m.actuator_forcerange[k, 1])) for k in self.jaw_motor]
         return enc.copy(), np.array(gap, dtype=float), (float(base[0]), float(base[1])), np.array(axial), load.copy(), np.array(jaw)

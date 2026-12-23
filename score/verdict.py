@@ -23,7 +23,10 @@ the right thing to do, metrics.stopped keeps the reason it gave, and it is still
 The event "schedule" comes from a robot that waits for its controller (package 3's plant), when the phases do not follow the plan
 or the two rules for waiting and trying again. Its windows then mean nothing, so such a run is not delivered.
 
-Contacts shorter than 20 ms never were collisions (robot/monitor.py) and are none here; only the force limit sees them.
+The contact rule is the one of robot/monitor.py: it looks once per 5 ms, and four looks in a row with a forbidden contact are a collision.
+So a tap is none, and neither is a part that bounces or chatters for much longer but breaks contact at every third look, however hard it
+presses. For fingertips on the supporting surface the force limit sees all of that; for every other contact nothing here does.
+score/grazes.py finds what is left out.
 ``deep_contact`` (more than 5 mm of overlap in the contact model) fails strict only. Such a run may count as delivered on
 physics that cannot be trusted, so score/table.py prints how many there are.
 """

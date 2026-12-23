@@ -1,4 +1,5 @@
 """The queue: commit pinning, resume after a kill, timeouts, holds and priorities."""
+import contextlib
 import json
 import os
 from pathlib import Path
@@ -28,6 +29,17 @@ class Queue(unittest.TestCase):
         r = subprocess.run([sys.executable, "-m", "simq", *a], cwd=ROOT, env=self.env, input=stdin, capture_output=True, text=True)
         self.assertEqual(r.returncode, code, r.stderr)
         return r.stdout
+
+    @staticmethod
+    def jobs(pid):
+        """The children of the queue ``pid`` that run jobs (simq/child.py), not those that unpack a commit."""
+        out = []
+        for t in Path(f"/proc/{pid}/task").glob("*"):
+            with contextlib.suppress(OSError):                  # a thread or a child that has just ended
+                for x in (t / "children").read_text().split():
+                    if any(word.endswith(b"/child.py") for word in Path(f"/proc/{x}/cmdline").read_bytes().split(b"\0")):
+                        out.append(int(x))
+        return out
 
     def submit(self, name, fn, jobs, track="pkg1", *more):
         return self.call("submit", "--batch", name, "--track", track, "--entry", "simq.testing:" + fn, "--jobs", "-", *more,
@@ -80,20 +92,30 @@ class Queue(unittest.TestCase):
         self.assertNotIn("parts", self.rows("e")[0])
 
     def test_stopping_the_queue_puts_the_job_back(self):
-        """A stopped service ends the children together with the queue, and they may be gone before it has seen its own signal."""
+        """A stopped service ends the children together with the queue, and they may be gone before it has seen its own signal. The signal goes to the
+        process that runs the job. Before that one starts, the queue has others: git and tar unpack the commit, which takes a while on a busy laptop."""
         for first in ("child", "queue"):
             with self.subTest(first=first):
-                self.submit(first, "nap", [dict(s=5)])
+                self.submit(first, "nap", [dict(s=60)])
                 p = subprocess.Popen([sys.executable, "-m", "simq", "run", "--workers", "1"], cwd=ROOT, env=self.env, stdout=subprocess.DEVNULL)
-                children = Path(f"/proc/{p.pid}/task")
-                pids = lambda: [int(x) for t in children.iterdir() for x in (t / "children").read_text().split()]
-                while not json.loads(self.call("status", first))["running"] or not pids():
-                    time.sleep(.1)
-                time.sleep(1.)
-                for pid in (pids() + [p.pid] if first == "child" else [p.pid] + pids()):
-                    os.kill(pid, signal.SIGTERM)
-                    time.sleep(.3 if first == "child" else 0.)
-                p.wait(20)
+                try:
+                    end = time.monotonic() + 180.
+                    while not (jobs := self.jobs(p.pid)):
+                        self.assertIsNone(p.poll(), "the queue ended before the job began")
+                        self.assertLess(time.monotonic(), end, "the job did not begin within 180 s")
+                        time.sleep(.1)
+                    self.assertEqual(json.loads(self.call("status", first))["running"], 1)
+                    time.sleep(1.)
+                    for pid in (jobs + [p.pid] if first == "child" else [p.pid] + jobs):
+                        os.kill(pid, signal.SIGTERM)
+                        time.sleep(.3 if first == "child" else 0.)
+                    p.wait(30)
+                finally:
+                    if p.poll() is None:                        # nothing of this test runs on, whatever went wrong
+                        for pid in self.jobs(p.pid) + [p.pid]:
+                            with contextlib.suppress(ProcessLookupError):
+                                os.kill(pid, signal.SIGKILL)
+                        p.wait()
                 s = json.loads(self.call("status", first))
                 self.assertEqual((s["queued"], s["error"], self.rows(first)), (1, 0, []))
                 self.call("cancel", first)

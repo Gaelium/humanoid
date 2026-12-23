@@ -1,0 +1,40 @@
+{
+ "v": 1,
+ "sales_tax": 0.08,
+ "sales_tax_note": "Assumed. The state is not known; both earlier bills used 8%.",
+ "duty_china": 0.419,
+ "duty_low": 0.169,
+ "duty_high": 0.494,
+ "duty_note": "In force: 4.4% base rate of 8501.10.40 (motors under 18.65 W; CBP ruling NY N258667 puts a 4.8 W servo there) + 25% Section 301 list 1 + 12.5% forced-labour Section 301 since 24 July 2026. The 40.3% of the first round took the 2.8% base rate of motors over 18.65 W. Low end: without the 25%, if a broker accepts the exclusion for DC motors under 18.65 W, in force until 9 January 2027. High end: the 20% duty on excess capacity proposed on 25 November 2026, which counts the 12.5% but not the 25%; comments close 5 January 2027. If talks with China fail, up to 40% are proposed: 69.4% in all. Applied to every line bought from China. The tariff schedule itself could not be opened by script.",
+ "duty_links": [
+  "https://taxnews.ey.com/news/2026-1607-ustr-finalizes-section-301-forced-labor-tariffs-on-60-economies-additional-tariffs-of-10-percent-or-125-percent-take-effect-24-july-2026",
+  "https://zonos.com/docs/guides/country-guides/united-states/section-301-forced-labor",
+  "https://airliftusa.com/tariff-updates/section-301",
+  "https://www.cov.com/news-and-insights/insights/2026/12/ustr-announces-findings-and-calls-for-comments-on-new-tariffs-in-section-301-investigation-on-excess-capacity",
+  "https://www.customsmobile.com/rulings/docview?doc_id=NY+N258667"
+ ],
+ "duty_checked": "2026-12-23",
+ "reserve": 0.1,
+ "ceiling_usd": 5000,
+ "points_from_best": 5,
+ "rmb_per_usd": 6.7065,
+ "rmb_date": "2026-12-22",
+ "rmb_link": "https://api.frankfurter.dev/v1/2026-12-22?base=USD&symbols=CNY",
+ "rmb_note": "Reference rate of the European Central Bank. Prices in yuan (unit_rmb in prices.csv) are turned into dollars with it when the costs are added up. The 7.2 used until 23 December had no date.",
+ "cable_minimum_ft": 20,
+ "rules": [
+  "Yuan: every price in yuan is turned into dollars at 6.7065, the rate of 22 December 2026.",
+  "Cable: the shop sells each of the three cables from 20 ft up, so a body that needs less of one pays for 20 ft. Motor and brake leads are the same cable and are ordered in one piece.",
+  "Brake channels: one per brake coil. That is one for each holding magnet and one for each braked lift motor.",
+  "Servo boards: the interface set that every body pays for holds the buffers of two servo buses, one for each arm. A body pays for a board only for a third bus, and none has one: the third board in AhaRobot's parts list drives a moving head, which no body gets here, and XLeRobot's wheels share the bus of an arm.",
+  "Import line: it covers the braked lift motors, whose duty is in no other line. A body without them does not pay it. Everything else from China pays duty by rate."
+ ],
+ "owner_supplies": [
+  "laptop with a discrete GPU",
+  "depth camera",
+  "printer",
+  "hand tools",
+  "assembly labour"
+ ],
+ "scope": "One complete two-arm robot with the same hand, wrist cell, stop chain, bumper, covers, brakes on every joint that would fall, laptop cradle and camera mount on every body. Left out for every body: onboard computer, spares, tools, certification, wet protection."
+}
