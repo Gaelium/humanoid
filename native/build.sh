@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Builds rig/kernel.c for this machine into .local/native/kernel.so. simq runs it inside every exported
-# commit; run it once by hand in a worktree and after every change of rig/kernel.c.
-# A failed build is reported but is not an error unless --strict is given: without the file rig/kernel.py
-# runs the Python reference and says so in its name.
+# Builds rig/kernel.c and rig/planner.c for this machine into .local/native. simq runs it inside every exported
+# commit; run it once by hand in a worktree and after every change of one of the two.
+# A failed build is reported but is not an error unless --strict is given: without the files rig/kernel.py and
+# rig/planner.py leave the Python references in place and say so.
 set -uo pipefail
 cd "$(dirname "$0")/.."
 
@@ -15,18 +15,22 @@ find_include() {
     return 1
 }
 
-build() {
-    local include sum flags out=.local/native
-    include="$(find_include)" || return 1
-    sum=$(sha256sum rig/kernel.c)
+build() {   # name, further flags
+    local sum flags out=.local/native
+    sum=$(sha256sum "rig/$1.c")
     # No contraction to fused multiply-add and no pow(x, 2) -> x * x: both change the last bit.
     flags="-std=c11 -O2 -fPIC -shared -ffp-contract=off -fno-fast-math -fno-builtin-pow -Wall -Wextra -Werror"
     mkdir -p $out
-    ${CC:-cc} $flags -DKERNEL_SOURCE="\"${sum%% *}\"" -I"$include" rig/kernel.c -o $out/kernel.$$ -lm &&
-        mv $out/kernel.$$ $out/kernel.so
+    ${CC:-cc} $flags -DKERNEL_SOURCE="\"${sum%% *}\"" "${@:2}" -I"$include" "rig/$1.c" -o "$out/$1.$$" -lm &&
+        mv "$out/$1.$$" "$out/$1.so"
 }
 
-build && exit 0
-echo "native/build.sh: rig/kernel.c was not built" >&2
-[ "${1:-}" = --strict ] && exit 1
+failed=0
+include="$(find_include)" || failed=1
+if [ $failed = 0 ]; then
+    build kernel || { echo "native/build.sh: rig/kernel.c was not built" >&2; failed=1; }
+    # Fused multiply-add only where rig/planner.c asks for it by name.
+    build planner -mfma || { echo "native/build.sh: rig/planner.c was not built" >&2; failed=1; }
+fi
+[ "${1:-}" = --strict ] && exit $failed
 exit 0
