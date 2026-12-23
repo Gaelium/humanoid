@@ -20,10 +20,16 @@
   "all": {
    "batch": null,
    "controller": "known",
-   "steps": "all",
-   "label": "all steps together",
-   "waits": "the list with all steps together: python -m film fill all=NAME",
-   "which": "The controller of clips 2 and 5: the list of package 3 that has all steps together on all 150 requests, also if a list with one step alone delivers more. If there are several such lists, the one that was submitted first."
+   "steps": [
+    "feel",
+    "centre",
+    "roomy",
+    "wide"
+   ],
+   "label": "added steps together",
+   "waits": "p3d-steps, once it is finished and a separate agent has rerun it: python -m film fill all=p3d-steps",
+   "which": "The controller of clips 2 and 5: the list of the claim in CLAUDE.md, 23 December 2026, 17:40 UTC, also if a list with one step alone delivers more. No look and no retry.",
+   "list": "p3d-steps"
   },
   "feel": {
    "batch": null,
@@ -32,18 +38,21 @@
     "feel"
    ],
    "label": "feeling alone",
-   "waits": "the list with the step feel alone: python -m film fill feel=NAME",
-   "which": "The step of clip 3 alone, so that the clip shows what this step changes and no other."
+   "waits": "p3d-feel15, once it is finished and a separate agent has rerun it: python -m film fill feel=p3d-feel15",
+   "which": "The step of clip 3 alone, so that the clip shows what this step changes and no other.",
+   "list": "p3d-feel15"
   },
   "cabinet": {
    "batch": null,
    "controller": "camera",
    "steps": [
-    "cabinet"
+    "cabinet",
+    "rears"
    ],
-   "label": "looking for the cabinet alone",
-   "waits": "the list with the step cabinet alone: python -m film fill cabinet=NAME",
-   "which": "The view step of clip 4: the switch that looks for the wall cabinet in the frame that the robot takes anyway, alone. Not rears and not second, which has another camera."
+   "label": "looking for cabinet and side walls",
+   "waits": "p3d-rears, once it is finished and a separate agent has rerun it: python -m film fill cabinet=p3d-rears",
+   "which": "The view step of clip 4, software only: the switches that look for the wall cabinet and the side walls in the frame that the robot takes anyway. No list with cabinet alone is planned. Not second, which has another camera.",
+   "list": "p3d-rears"
   },
   "arm": {
    "waits": "package 4 merged"

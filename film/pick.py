@@ -52,9 +52,8 @@ def fixed(clip=None):
 
 
 def fits_steps(steps, options):
-    """Has a run the steps that an entry asks for? A list: these and no others. "all": several at once, the feeling of clip 3 among them."""
-    on = {*words.switches(options)}
-    return len(on) > 1 and "feel" in on if steps == "all" else on == {*steps}
+    """Has a run the steps that an entry asks for, and no others?"""
+    return {*words.switches(options)} == {*steps}
 
 
 def old(*batches):
@@ -196,6 +195,8 @@ def fill(pairs):
         who = plan["who"].get(name)
         if not batch or not who or "steps" not in who:
             raise SystemExit(f"{pair!r}: write WHO=BATCH, with WHO one of {', '.join(n for n, w in plan['who'].items() if 'steps' in w)}")
+        if who.get("list", batch) != batch:
+            raise SystemExit(f"{name} is to be {who['list']}, which was fixed before its results. Another list would be a choice")
         if who["batch"] not in (None, batch):
             raise SystemExit(f"{name} is {who['batch']} already. The first batch stays: another one after its results are known would be a choice")
         print(json.dumps(suits(plan, name, batch)))

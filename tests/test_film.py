@@ -242,7 +242,7 @@ class Picks(unittest.TestCase):
         feel, every = dict(feel=dict(beside=.015)), dict(feel=True, centre=True, planner=dict(roomy=True))
         batches = dict(one=[record(i, options=feel) for i in range(150)] + [record(i, "camera", feel) for i in range(150)], old=[record(i, options=feel, hits=None) for i in range(150)], short=[record(i, options=feel) for i in range(149)],
                        all=[record(i, options=every) for i in range(150)], two=[record(i, options=o) for i in range(150) for o in (feel, dict(feel=True))], cold=[record(i, options=feel, condition="none") for i in range(150)])
-        plan = dict(who=dict(feel=dict(batch=None, controller="known", steps=["feel"], waits="x"), all=dict(batch=None, controller="known", steps="all", waits="x")),
+        plan = dict(who=dict(feel=dict(batch=None, controller="known", steps=["feel"], waits="x"), all=dict(batch=None, controller="known", steps=["feel", "centre", "roomy"], list="all", waits="x")),
                     clips={"3": dict(kind="single", of=["feel"], condition="firstbuild", rule=dict(first=1), count_first=1), "2": dict(kind="single", of=["all"], condition="firstbuild", rule=dict(first=1), count_first=1)})
         table = SimpleNamespace(unfinished=lambda names: 5 * ("running" in names), load=lambda names: (batches[names[0]], []), lines=lambda name: [dict(commit="0" * 40, ended=2e9, wall_s=9.)])
         with tempfile.TemporaryDirectory() as d, patch.object(pick, "ROOT", Path(d)), patch.object(pick, "SHOTS", Path(d) / "film" / "shots.json"), patch.object(pick, "table", table), contextlib.redirect_stdout(io.StringIO()):
@@ -252,7 +252,7 @@ class Picks(unittest.TestCase):
             pick.SHOTS.write_text(json.dumps(plan))
             git("add", "."), git("commit", "-m", "rules")
             rules = pick.fixed("3")
-            for pair, why in (("feel=running", "5 jobs that are not finished"), ("feel=old", "old rule for hits"), ("feel=short", "1 requests are missing"), ("feel=all", "has no runs of known"), ("all=one", "has no runs of known"), ("feel=two", "several versions"),
+            for pair, why in (("feel=running", "5 jobs that are not finished"), ("feel=old", "old rule for hits"), ("feel=short", "1 requests are missing"), ("feel=all", "has no runs of known"), ("all=one", "is to be all, which was fixed"), ("feel=two", "several versions"),
                               ("feel=cold", "has no runs of known"), ("known=one", "write WHO=BATCH"), ("feel", "write WHO=BATCH")):
                 with self.subTest(pair), self.assertRaisesRegex(SystemExit, why):
                     pick.fill([pair])
@@ -287,6 +287,12 @@ class Picks(unittest.TestCase):
         plan = pick.shots()
         named = {n: w["batch"] for n, w in plan["who"].items() if "steps" in w}
         self.assertEqual({*named}, {"all", "feel", "cabinet"})                      # the open fields, and nothing else
+        self.assertEqual({n: plan["who"][n]["list"] for n in named}, dict(all="p3d-steps", feel="p3d-feel15", cabinet="p3d-rears"))
+        for n, jobs in dict(all="steps", feel="feel15", cabinet="rears").items():    # the lists of package 3 hold what the entries ask for, on all of dev150
+            rows = [json.loads(x) for x in (ROOT / "plant" / "jobs" / f"{jobs}.jsonl").read_text().splitlines()]
+            rows = [x for x in rows if x["controller"] == plan["who"][n]["controller"]]
+            self.assertEqual((sorted(x["index"] for x in rows), {pick.fits_steps(plan["who"][n]["steps"], dict(x.get("options", {}), planner=x.get("planner", {}))) for x in rows}), (list(range(150)), {True}), n)
+            self.assertTrue(all({c["condition"] for c in plan["clips"].values() if n in c["of"]} <= {*x["conditions"]} for x in rows))
         for n in range(2, 6):                                                       # clips 2 to 5 of the film plan
             self.assertTrue([k for k in plan["clips"] if k.startswith(f"{n}-")], n)
         self.assertEqual({c["condition"] for k, c in plan["clips"].items() if k[0] in "1235"}, {"firstbuild"})
