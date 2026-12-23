@@ -12,7 +12,7 @@ import mujoco as mj
 import numpy as np
 
 import control
-from rig import api, g7 as sim, play
+from rig import api, g7 as sim, play, record
 from robot.home import state_hash
 from score import compare, conditions, controllers, inside, regress, reproduce, rogue, run, sets, table, tricks, verdict
 from score.observe import Observer
@@ -388,6 +388,16 @@ class Building(unittest.TestCase):
             self.assertEqual(run.build(prog, dict(seed=2), dict(retry=True), held=True), "robot")
         (scored, options), kw = seen[0]
         self.assertEqual((scored.c, prog.c, options, kw), (dict(seed=2), dict(seed=1), dict(retry=True), dict(held=True)))
+
+
+    def test_seconds_by_option_are_kept(self):
+        """What package 3's robot returns beside attempts and extra_s."""
+        got = dict(attempts=1, extra_s=1.2, extra=dict(feel=1.2), allowed=dict(feel=14.2), other=1)
+        with patch.object(play, "run", lambda bot, _: setattr(bot, "i", 1) or "done"), patch.object(verdict, "judge", lambda r: r), patch.object(record, "check", lambda r: r), \
+                patch.object(sim.G7Robot, "score", lambda self: dict(events=[], event_s={}, metrics=dict(got), end_s=0.)):
+            r, = run.one(dict(set=sets.DEV, index=1, controller="known", conditions=["none"]))["runs"]
+        kept = json.loads(json.dumps(r))["metrics"]
+        self.assertEqual({k: kept.get(k) for k in got}, dict(got, other=None))
 
 
 class Breaking(unittest.TestCase):
