@@ -2,6 +2,7 @@
 import json
 import os
 from pathlib import Path
+import shutil
 import signal
 import subprocess
 import sys
@@ -96,6 +97,30 @@ class Queue(unittest.TestCase):
                 s = json.loads(self.call("status", first))
                 self.assertEqual((s["queued"], s["error"], self.rows(first)), (1, 0, []))
                 self.call("cancel", first)
+
+    def test_failed_build_is_visible(self):
+        """Two commits of a small repository: in the first rig/kernel.c does not compile."""
+        repo = Path(self.tmp.name) / "repo"
+        for name in ("simq", "native", "rig"):
+            (repo / name).mkdir(parents=True)
+        for path in (*ROOT.glob("simq/*.py"), ROOT / "native/build.sh", ROOT / "rig/fatal.h", ROOT / "rig/kernel.c"):
+            shutil.copy(path, repo / path.relative_to(ROOT))
+        good = (repo / "rig/kernel.c").read_text()
+        (repo / "rig/planner.c").write_text(good)
+        git = ["git", "-c", "user.name=test", "-c", "user.email=test@localhost", "-C", str(repo)]
+        subprocess.run([*git, "init", "-q"], check=True)
+        self.env["SIMQ_REPO"] = str(repo)
+        for name, text in (("bad", "int broken(void) { return missing; }\n"), ("good", good)):
+            (repo / "rig/kernel.c").write_text(text)
+            subprocess.run([*git, "add", "."], check=True)
+            subprocess.run([*git, "commit", "-q", "-m", name], check=True)
+            self.submit(name, "echo", [dict(i=0)])
+            self.assertNotIn("native", json.loads(self.call("status", name)))       # nothing is known before the export
+        self.call("run", "--until-empty")
+        for text in (self.rows("bad")[0]["native"], json.loads(self.call("status", "bad"))["native"], json.loads(self.call("wait", "bad"))["native"]):
+            self.assertRegex(text, "^NOT BUILT: kernel, .*kernel.c.*error.*missing")
+        self.assertEqual((self.rows("bad")[0]["status"], self.rows("good")[0]["native"]), ("done", "ok"))
+        self.assertNotIn("native", json.loads(self.call("status", "good")))
 
     def test_priority_and_fixed_commit(self):
         self.submit("late", "echo", [dict(i=0)], "pkg6")
