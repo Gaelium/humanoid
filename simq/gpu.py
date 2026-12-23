@@ -7,9 +7,10 @@ The rules and their numbers are those of cx/GPU.md, and the code that reads and 
 cx/device.py (read, guard and the limits) and cx/cool.py (watched). A job starts only on a cool board (70 C or less) with
 enough free VRAM, no other compute process and no project GPU lock held in either owner checkout. Until then it stays queued
 and "simq status BATCH" says why. A running job ends at 85 C, below 1332 MiB free, when another compute process or lock
-appears, when the monitor misses a second, or at its timeout. Pausing of hot jobs, which cx had, is left out: a job here is
-short or ends. Every result line carries "gpu": peak temperature, least free VRAM and what ended the job, if a limit did;
-the samples are in gpu.csv in the folder of the job.
+appears, when the monitor misses a second, or at its timeout. While the CPU package is at hold_c of machine.json (90 C) or
+more, the processes of the job are stopped, until it is 5 C cooler; that time doesn't count towards the timeout, and 120 s of it
+in one go end the job. Every result line carries "gpu": peak temperature, least free VRAM, seconds stopped and what ended the
+job, if a limit did; the samples are in gpu.csv in the folder of the job.
 
 The interpreter belongs to an owner checkout. It runs with -B and PYTHONDONTWRITEBYTECODE, and HOME and every cache point
 to work/gpu, so nothing is written there. Its locks are looked up in /proc/locks and never opened.
@@ -39,6 +40,7 @@ LOCKS = [folder / name for folder in (OWNER, OWNER / "fable", HOME.parents[1] / 
 CPUS = (26, 28)             # monitor, job. cx/GPU.md: on one shared CPU the monitor once missed a second
 EVERY = .1                  # s between samples
 GAP = 1.                    # s without a sample that end the job
+REST = 120.                 # s of rest in one go that end it
 
 
 def python():
@@ -117,9 +119,10 @@ def ready(r, need, hold_c=90.):
 class Watch:
     """Samples of one job, its limits and the summary for the result line."""
 
-    def __init__(self, folder):
+    def __init__(self, folder, hold_c=90.):
         self.t0 = self.last = time.monotonic()
         self.n, self.why = 0, None
+        self.hold, self.cpu, self.since, self.rested = hold_c, 0., None, 0.        # since: when the present rest began
         self.peak = dict(peak_gpu_c=0, least_free_mib=10**6, peak_job_mib=0., peak_util=0, peak_w=0., peak_package_c=0., longest_gap_s=0.)
         folder.mkdir(parents=True, exist_ok=True)
         self.file = open(folder / "gpu.csv", "w", newline="")
@@ -136,7 +139,7 @@ class Watch:
             return self.why
         t = now()
         gap, self.last = t - self.last, t
-        p, self.n = self.peak, self.n + 1
+        p, self.n, self.cpu = self.peak, self.n + 1, r["cpu"]
         for key, value in (("peak_gpu_c", r["temp"]), ("peak_job_mib", r["worker"]), ("peak_util", r["util"]), ("peak_w", r["power"]),
                            ("peak_package_c", r["cpu"]), ("longest_gap_s", round(gap, 3))):
             p[key] = max(p[key], value)
@@ -150,21 +153,36 @@ class Watch:
             self.why = f"monitor missed {gap:.2f} s"
         return self.why
 
+    def rest(self, group):
+        """Stop the processes of the job on a hot CPU package. The CUDA work already sent still finishes."""
+        if self.since is None and self.cpu >= self.hold:
+            os.killpg(group, signal.SIGSTOP)
+            self.since = self.last
+        elif self.since is not None and self.cpu <= self.hold - 5:
+            os.killpg(group, signal.SIGCONT)
+            self.rested, self.since = self.resting(), None
+        elif self.since is not None and self.last - self.since > REST:
+            self.why = f"CPU package at {self.cpu:.0f} C after {REST:.0f} s of rest"
+        return self.why
+
+    def resting(self):
+        return self.rested + (0. if self.since is None else self.last - self.since)
+
     def close(self):
         self.file.close()
-        return dict(self.peak, samples=self.n, seconds=round(self.last - self.t0, 2), stopped_by=self.why)
+        return dict(self.peak, stopped_s=round(self.resting(), 2), samples=self.n, seconds=round(self.last - self.t0, 2), stopped_by=self.why)
 
 
 def answer(child, watch, read, deadline, stop):
     """The two lines of a child, sampling the board all the while. -> body dictionary, or why there is none."""
     lines = []
     while len(lines) < 2:
-        why = watch.sample(read, child.p.pid)
+        why = watch.sample(read, child.p.pid) or watch.rest(child.p.pid)
         if why:
             return f"GPU limit: {why}"
         if stop.is_set():
             return "stopped"
-        if time.time() > deadline:
+        if time.time() > deadline + watch.resting():
             return "timeout"
         if select.select([child.fd], [], [], EVERY)[0]:
             data = os.read(child.fd, 1 << 20)
@@ -213,7 +231,7 @@ def job(db, row, who, conf, cpu, read, log, stop):
     try:
         cwd = store.export(sha)
         command = ["/usr/bin/taskset", "-c", str(cpu), "/usr/bin/nice", "-n", "15", python(), "-u", "-B", "-s"]
-        watch = Watch(key)
+        watch = Watch(key, conf.get("hold_c", 90))
         child = Child(sha, None, log, command=command, env=environment(cwd), wrap=watched)      # ends with this process
         child.p.stdin.write(json.dumps(dict(id=row["id"], entry=row["entry"], params=json.loads(row["params"]), out=str(key))) + "\n")
         child.p.stdin.flush()

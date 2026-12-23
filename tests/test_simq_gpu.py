@@ -44,6 +44,21 @@ class Rules(unittest.TestCase):
         self.assertIn("missed", self.watch({}, {}, times=[.1, 1.2])[0])
         self.assertIsNone(self.watch({}, {}, times=[.1, 1.05])[0])
 
+    def test_rest_on_a_hot_package(self):
+        sent, now = [], iter(range(1, 1000))
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(os, "killpg", lambda _, s: sent.append(s)):
+            w = gpu.Watch(Path(tmp), 90.)
+            for cpu in (80., 91., 88., 85., 80.):
+                w.sample(lambda _: dict(GOOD, cpu=cpu), 1, now=lambda: w.t0 + .5 * next(now))
+                self.assertIsNone(w.rest(1))
+            self.assertEqual((sent, w.resting()), ([signal.SIGSTOP, signal.SIGCONT], 1.))
+            for _ in range(1000):
+                w.sample(lambda _: dict(GOOD, cpu=95.), 1, now=lambda: w.last + .5)
+                if w.rest(1):
+                    break
+            self.assertIn("120 s of rest", w.why)
+            self.assertGreater(w.close()["stopped_s"], 120.)
+
     def test_failed_reading_ends_the_job(self):
         with tempfile.TemporaryDirectory() as tmp:
             w = gpu.Watch(Path(tmp))
@@ -87,7 +102,7 @@ class Lane(unittest.TestCase):
                 pass
         self.during = {}
         cpus = sorted(os.sched_getaffinity(0))
-        self.pin = cpus[-2:]
+        self.pin = (cpus * 2)[-2:]
         before = os.sched_getaffinity(0), [signal.getsignal(s) for s in (signal.SIGTERM, signal.SIGINT)]
         self.addCleanup(lambda: (os.sched_setaffinity(0, before[0]), signal.signal(signal.SIGTERM, before[1][0]), signal.signal(signal.SIGINT, before[1][1])))
         for p in (mock.patch.object(store, "HOME", home), mock.patch.object(gpu, "HOME", Path(self.tmp.name) / "gpu"),
@@ -133,6 +148,20 @@ class Lane(unittest.TestCase):
         self.submit("b", "boom", [dict(i=0)])
         gpu.run(until_empty=True, cpus=self.pin)
         self.assertIn("boom", store.results("b")[0]["error"])
+
+    def test_rest_does_not_count_towards_the_timeout(self):
+        store.HOME.joinpath("machine.json").write_text(json.dumps(dict(name="test", workers=1, cpus=[], hold_c=90)))
+        self.submit("r", "nap", [dict(s=1.5)], timeout=3.5)
+        start = time.time()
+
+        class Hot(dict):
+            def __getitem__(self, key):
+                return (95. if 1. < time.time() - start < 5. else 60.) if key == "cpu" else dict.__getitem__(self, key)
+        with mock.patch.object(gpu.Board, "read", lambda _, pid=None: Hot(GOOD)):
+            gpu.run(until_empty=True, cpus=self.pin)
+        line, = store.results("r")
+        self.assertEqual(line["status"], "done", line)
+        self.assertGreater(line["gpu"]["stopped_s"], 3.)
 
     def test_waits_for_the_board_and_for_exclusive_work(self):
         self.reading = dict(GOOD, foreign=1)
