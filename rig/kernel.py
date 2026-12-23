@@ -19,7 +19,7 @@ import mujoco as mj
 import numpy as np
 
 from fable import servo as joint_servo
-from robot import bus_time, center_stats, instruments, machine, monitor, rack, series, wrist_drive, wrist_load
+from robot import bridge, bus_time, center_stats, instruments, machine, monitor, package, pendulum, series, wrist_drive, wrist_load
 from robot.package import Clearance
 
 from .reference import Reference
@@ -40,14 +40,18 @@ ERRORS = ("", "Wrist clock lost an update", "Missed previous jaw write", "No jaw
 
 @lru_cache(None)
 def reference():
-    """The functions this file repeats. A study that patches one of them gets the Python stepper."""
+    """The functions this file repeats. A study that patches one of them gets the Python stepper.
+    tests/test_rig_kernel.py traces the Python stepper to see that none is missing."""
+    from .g7 import PythonStepper                   # here, so that rig/g7.py may import this module
     return Reference(
-        "rig/kernel.c", (series.Reading, "before sample"), (series.Regulator, "request duty"), (series.Audit, "before observe"),
-        (series.Coupling, "travel effort"), (bus_time.JawPoll, "update"), (bus_time.Poll, "update"),
-        (wrist_drive.Drive, "update apply record"), (wrist_load.Observer, "sample"), (center_stats.Recorder, "before observe"),
-        (monitor.Monitor, "sample flag support_loads"), (machine.Servo, "sense"), (Clearance, "observe"),
-        (joint_servo.JointServo, "drive"), (instruments.Instrumented, "drive gap"), (instruments.Jaws, "feedback"),
-        (instruments.Sensors, "position gap odometry"), (instruments, "gravity"), (machine, "chassis_metrics"))
+        "rig/kernel.c", (PythonStepper, "block"), (mj, "mj_step mj_contactForce"),
+        (series.Reading, "before sample"), (series.Regulator, "request duty"), (series.Audit, "before observe"),
+        (series.Coupling, "travel effort"), (pendulum.Motor, "dry"), (bus_time.JawPoll, "update"), (bus_time.Poll, "update"),
+        (wrist_drive.Drive, "update apply record"), (wrist_drive, "levels"), (wrist_load.Observer, "sample"),
+        (center_stats.Recorder, "before observe"), (monitor.Monitor, "sample flag support_loads"), (monitor, "chassis_metrics"),
+        (bridge.Sweep, "observe"), (Clearance, "observe"), (package, "added_mass pitch_moment"),
+        (joint_servo.JointInstrumented, "drive gap sense"), (joint_servo.JointServo, "drive sense"),
+        (instruments.Jaws, "feedback"), (instruments.Sensors, "position gap odometry"), (instruments, "gravity"))
 
 
 def fields(*groups):
@@ -135,6 +139,8 @@ def unsupported(r):
     """Why this robot needs the Python stepper, or None."""
     if why := reference().why():
         return why
+    if bus_time.STALL != series.STALL:              # each module has the number under its own name
+        return "two stall torques"
     g, w, s = r.guides, r.wrist, r.servo
     if type(g) is not center_stats.Recorder or type(g.audit) is not series.Audit:
         return "no series jaw drive"
@@ -173,9 +179,9 @@ class CStepper:
             return
         self.k = k = Kernel(m=r.m._address, d=r.v._address, step=ct.cast(physics.mj_step, P).value, dt=r.dt,
                             depth=r.guides.depth is not None, quiet=1, deep_event=-1, guide_event=-1,
-                            R=series.R, RR=series.R**2, ENC=series.ENC, CTRL=series.CTRL, LIMIT=series.LIMIT, STALL=rack.STALL,
-                            NO_LOAD=rack.NO_LOAD, EFFICIENCY=rack.EFFICIENCY, COUNT=wrist_drive.COUNT, RATE=wrist_drive.RATE,
-                            PWM=wrist_drive.PWM, ALLOW=wrist_load.ALLOW)
+                            R=series.R, RR=series.R**2, ENC=series.ENC, CTRL=series.CTRL, LIMIT=series.LIMIT, STALL=series.STALL,
+                            NO_LOAD=series.NO_LOAD, EFFICIENCY=series.EFFICIENCY, COUNT=wrist_drive.COUNT, RATE=wrist_drive.RATE,
+                            PWM=wrist_drive.PWM, ALLOW=wrist_drive.ALLOW)
         self.at = ct.addressof(k)
         self.jaws = [self._jaw(k.jaw[n], x) for n, x in enumerate(r.guides.audit.readers)]
         self.parts = [self._guide(k.guide[n], part) for n, part in enumerate(r.guides.parts)]
@@ -356,7 +362,7 @@ class Sampler:
         if t > .25:
             mon.slip, mon.margin = k.slip, k.margin
             if need & STATIC:
-                mon.static = k.margin_static = min(mon.static, machine.chassis_metrics(mon.v, s)[0])
+                mon.static = k.margin_static = min(mon.static, monitor.chassis_metrics(mon.v, s)[0])
             mon.flag("tip", k.cop < .03)
             mon.flag("traction", mon.slip > .03)
         if need & NORMS:

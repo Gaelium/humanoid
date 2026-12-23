@@ -2,6 +2,8 @@
 import copy
 import ctypes as ct
 import math
+from pathlib import Path
+import sys
 import unittest
 from unittest import mock
 
@@ -10,7 +12,7 @@ import numpy as np
 
 from fable import g7
 from rig import api, check, g7 as sim, kernel
-from robot import series
+from robot import bridge, bus_time, monitor, package, pendulum, series, wrist_drive
 
 CASE = dict(task="mug", cell="item", block="homesone", index=5, condition="firstbuild")
 PLAN = []
@@ -134,6 +136,42 @@ class Selection(unittest.TestCase):
         self.assertNotIn("sample", vars(r.mon))
         r.stepper.block(0, 1)
         self.assertEqual(r.wrist.n, 1)
+
+    def test_every_replaced_function_is_watched(self):
+        """Patches of the ones that were once missing, then a trace of all that the Python stepper calls."""
+        for owner, name in ((wrist_drive, "levels"), (pendulum.Motor, "dry"), (mj, "mj_step"), (mj, "mj_contactForce"), (bridge.Sweep, "observe"),
+                            (monitor, "chassis_metrics"), (package, "pitch_moment"), (sim.PythonStepper, "block")):
+            with mock.patch.object(owner, name, lambda *_: 0.):
+                self.assertRegex(kernel.reference().why(), rf"\b{name} is patched")
+        with mock.patch.object(bus_time, "STALL", 1.):
+            self.assertEqual(kernel.unsupported(robot(sim.PythonStepper)), "two stall torques")
+        r, called = robot(sim.PythonStepper), {}
+
+        def note(frame, event, arg):
+            if event == "call" and Path(frame.f_code.co_filename).parent.name in ("robot", "fable", "rig"):
+                called[frame.f_code] = frame.f_code.co_name
+            elif event == "c_call" and (getattr(arg, "__module__", None) or "").startswith("mujoco"):
+                called[arg] = arg.__name__
+
+        def traced(owner, name):
+            f = getattr(owner, name)
+
+            def run(*a, **k):
+                sys.setprofile(note)
+                try:
+                    return f(*a, **k)
+                finally:
+                    sys.setprofile(None)
+            setattr(owner, name, run)
+        traced(r.stepper, "block"), traced(r.mon, "sample"), traced(r.servo, "drive")
+        r.limit = 60 * r.count
+        from rig import legacy, play
+        p = legacy.LegacyPlayer(PLAN[0][0], r.spec, r.kin)
+        p.robot = r
+        self.assertEqual(play.run(r, p), "done")
+        known = {getattr(f, "__code__", f) for _, f, _, _ in kernel.reference().rows()}
+        self.assertGreater(len(called), 30)
+        self.assertEqual([n for f, n in called.items() if f not in known and not n.startswith("<")], [])
 
     def test_missing_library_selects_python(self):
         with mock.patch.object(kernel, "library", lambda: (None, None, "kernel not built, run native/build.sh")):
