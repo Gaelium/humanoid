@@ -1,5 +1,6 @@
 """Package 3: the parts of the closed-loop controller, with as little physics as possible."""
 import copy
+import importlib.util
 from dataclasses import replace
 from types import SimpleNamespace
 import unittest
@@ -215,6 +216,23 @@ class Look(unittest.TestCase):
             self.assertAlmostEqual(r.t - r.look.t, .050, places=6)
             error = r.look.pose[:3] - (world["x"] + world["drive"], prog.c["room"]["y"], world["z"])
             np.testing.assert_allclose(error, (0., .010, 0.), atol=.003)    # joint zeros are part of it
+
+
+@unittest.skipUnless(importlib.util.find_spec("arm"), "package 4 is not merged here")
+class OneArm(unittest.TestCase):
+    def test_feels_the_table_from_joint_loads_on_the_mock_arm(self):
+        from arm import setup, trial
+        from control import arm
+        box = []
+
+        def wrap(c, a, b):
+            box.append(arm.around(c, a.spec, a.kin, "spoon"))
+            return box[0]
+        test = dict(object="spoon", pick="P4", goal="P1", turn=90, size=None)
+        row = trial.run(test, setup.mock_config("left", "parallel48"), dict(low_mm=3.), 62000001, wrap=wrap)
+        self.assertTrue(row["delivered"], row["events"])
+        self.assertAlmostEqual(box[0].log["touch_mm"], 3. - 1e3 * box[0].clear, delta=.6)
+        self.assertLess(row["metrics"]["table_N"], 8.)
 
 
 class Clear(unittest.TestCase):

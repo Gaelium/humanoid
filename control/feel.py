@@ -4,8 +4,8 @@ The hand stops a few millimetres above the planned grasp, sinks slowly, stops on
 chosen tip clearance and keeps that height correction to the end of the run. The force comes from
 
   source "axial"  the load cell of the hand along its approach axis (Reading.wrist_N)
-  source "load"   the joints that report load: their change is divided by what one newton at the tip would cause,
-                  found from the forward kinematics. The AM-ARM200 has only this.
+  source "load"   the joints that report load, solved for a force on the tips with the forward kinematics.
+                  The AM-ARM200 has only this.
 
 The zero is taken while the hand already sinks, so friction has the same sign in the zero and in the touch.
 """
@@ -42,28 +42,30 @@ class Force:
     def __init__(self, source, spec, kin, tag):
         self.source, self.joints, self.kin, self.tag = source, spec.arms[tag], kin[tag], tag
         self.weights = None
+        self.reach = spec.notes.get("tip_m", TIP[0][0])     # m from the TCP to the end of the finger
         if source == "axial" and not spec.wrist_force:
             raise ValueError(f"{spec.name} has no wrist cell: use source='load'")
 
     def aim(self, q):
-        """Per joint: change of the load fraction for one newton up at the tips, at posture q."""
-        w = np.zeros(len(self.joints))
+        """Weights that turn load fractions into the upward part of a force on the tips at posture q. The other two
+        parts are solved for as well: friction on the surface loads the wrist more than the touch does. Returns the
+        newtons of noise for one unit of load noise."""
+        def tip(q):
+            p, R = self.kin.fk(q)
+            return p + self.reach * R[:, 0]
+        w = np.zeros((len(self.joints), 3))         # load fractions for 1 N along x, y and z
         for i, j in enumerate(self.joints):
             if j.reports_load:
-                h = 1e-4
-                a, b = np.array(q, dtype=float), np.array(q, dtype=float)
-                a[i] -= h
-                b[i] += h
-                w[i] = -(self.kin.fk(b)[0][2] - self.kin.fk(a)[0][2]) / (2 * h) / j.effort
-        self.weights = w
-        return float(np.sqrt(w @ w))
+                h = 1e-4 * np.eye(len(self.joints))[i]
+                w[i] = -(tip(q + h) - tip(q - h)) / 2e-4 / j.effort
+        self.weights = np.linalg.pinv(w, rcond=.1)[2]
+        return float(np.linalg.norm(self.weights))
 
     def __call__(self, reading):
         if self.source == "axial":
             down = -self.kin.fk(reading.q[self.tag])[1][2, 0]
             return reading.wrist_N[self.tag] / max(down, .3)
-        w, load = self.weights, np.nan_to_num(reading.load[self.tag])
-        return float(w @ load / (w @ w))
+        return float(self.weights @ np.nan_to_num(reading.load[self.tag]))
 
 
 def lowest(R, gap=0.):
@@ -142,7 +144,7 @@ def touch(ctl, tag, s, z, end, log):
     """Sink from trim z to trim end until the tips meet something. Returns the trim at the touch, or None."""
     force = Force(s.source, ctl.spec, ctl.kin, tag)
     if s.source == "load":
-        log["N_per_load"] = 1. / max(force.aim(ctl.plain.q[tag]), 1e-9)
+        log["N_per_load"] = force.aim(np.array(ctl.plain.q[tag], dtype=float))
     planned = ctl.height(tag, ctl.plain.q[tag])
     dt, tare, hits, t = ctl.step_s, [], 0, 0.
     zero = limit = None
