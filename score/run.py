@@ -27,6 +27,12 @@ import numpy as np
 
 import bodies
 import control
+try:
+    import plant
+except ModuleNotFoundError as error:
+    if error.name != "plant":
+        raise
+    plant = control
 from rig import g7 as sim, legacy as old, play, record
 
 from . import conditions, controllers, leaks, replay, sets, verdict
@@ -44,12 +50,14 @@ def sha(x):
 
 
 def build(prog, c, options, **kw):
-    """The simulated robot. Package 3 may supply one that gives a closed-loop controller more time (control.robot)."""
-    if not hasattr(control, "robot"):
+    """The simulated robot. Package 3 may supply one that gives a closed-loop controller more time: robot(prog, options, **kw) in
+    its package plant, or in control while that is not there. It must pass every keyword on to rig.g7.G7Robot."""
+    maker = getattr(plant, "robot", None)
+    if maker is None:
         return sim.G7Robot(c, prog, **kw)
     scored = copy.deepcopy(prog)
     scored.c = c
-    return control.robot(scored, options, **kw)
+    return maker(scored, options, **kw)
 
 
 def one(p):

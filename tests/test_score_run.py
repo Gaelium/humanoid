@@ -13,7 +13,7 @@ import numpy as np
 import control
 from rig import api, g7 as sim, play
 from robot.home import state_hash
-from score import compare, conditions, controllers, leaks, regress, replay, run, sets, table, verdict
+from score import compare, conditions, controllers, leaks, regress, replay, run, sets, table, tricks, verdict
 from score.observe import Observer
 from tests.test_score_verdict import run as made
 
@@ -36,7 +36,7 @@ class Watching(unittest.TestCase):
         self.assertEqual([p for p, _ in watch[0].phases], ["Stand by", "Approach"])
         self.assertEqual(watch[0].report()["touch_count"], 0)
 
-    def touch(self, *ticks, grip=5., extra=False):
+    def touch(self, *ticks, grip=5., extra=False, again=False):
         """Ticks of 5 ms: (number, phase, N of hand a on the table or None, and what differs from an open hand sinking at
         5 mm/s: down (mm/s), jaw (Grip), article (its pad meets it), other (something else touches), tap (N between ticks))."""
         class Lift:
@@ -58,6 +58,8 @@ class Watching(unittest.TestCase):
                 if more.get("tap"):
                     o.touch("a", t + .002, more["tap"], "alnose")
                 t += .005
+        if again:
+            o.again()
         return o.contacts()
 
     feel = (30, "+feel", None), (12, "+feel", 6.)
@@ -104,6 +106,14 @@ class Watching(unittest.TestCase):
         ticks = (20, "Enter", None), *self.feel, (20, "+feel", None), (9, "Grip", None)
         self.assertIsNone(self.touch(*ticks, grip=.1, extra=True)["accident_s"])
         self.assertEqual(self.touch(*ticks, grip=.1)["touches"][0]["fault"], "grip")
+
+    def test_a_touch_before_a_second_grip(self):
+        first = (10, "Grip", None, dict(jaw=api.Grip(.092, 9.)))
+        for ticks, deliberate in ((self.feel, True), ((*self.feel, (2, "+feel", 6., dict(jaw=api.Grip(.092, 9.)))), False),
+                                  (((30, "+Enter", None), (12, "+Enter", 6.)), False)):
+            for again in (False, True):
+                z = self.touch(first, *ticks, grip=0., extra=True, again=again)
+                self.assertEqual((z["touches"][0]["deliberate"], z["accident_s"] is None), (deliberate and again,) * 2, (ticks, again))
 
     def test_a_tap_between_two_ticks_is_recorded(self):
         z = self.touch((30, "Enter", None), (1, "Enter", None, dict(tap=40.)), (30, "Enter", None))
@@ -306,6 +316,15 @@ def batch(folder, name, runs):
     return str(path)
 
 
+class Building(unittest.TestCase):
+    def test_a_robot_that_gives_more_time(self):
+        prog, seen = SimpleNamespace(c=dict(seed=1)), []
+        with patch.object(run, "plant", SimpleNamespace(robot=lambda *a, **kw: seen.append((a, kw)) or "robot")):
+            self.assertEqual(run.build(prog, dict(seed=2), dict(retry=True), held=True), "robot")
+        (scored, options), kw = seen[0]
+        self.assertEqual((scored.c, prog.c, options, kw), (dict(seed=2), dict(seed=1), dict(retry=True), dict(held=True)))
+
+
 class Breaking(unittest.TestCase):
     """Whatever breaks is a failure in every condition, with its text in the record."""
     job = dict(set=sets.DEV, index=1, controller="known", conditions=["none", "firstbuild"])
@@ -343,6 +362,21 @@ class Breaking(unittest.TestCase):
             return make(prog, spec, kin)
         with patch.object(control, "make", sometimes), self.assertRaisesRegex(leaks.Leak, "in a world with other hidden errors"):
             run.one(self.job)
+
+
+class Tricks(unittest.TestCase):
+    def test_every_trick_is_a_controller(self):
+        """Only the commands, no physics. The verdicts come from the queue: python -m score.tricks."""
+        r = sets.request(sets.DEV, 4)
+        prog = controllers.known(controllers.brief(r, {}), r["room"]).prog
+        plain = [c for c in iter(lambda p=play.Player(prog, SimpleNamespace(period_s=.005)): p.step(None), None)]
+        for name, kind in tricks.TRICKS.items():
+            wrapped = kind(play.Player(prog, SimpleNamespace(period_s=.005)))
+            sent = [c for c in iter(lambda: wrapped.step(None), None)]
+            self.assertLessEqual(len(sent), len(plain))
+            differ = sum(replay.flat(a) != replay.flat(b) for a, b in zip(sent, plain)) + len(plain) - len(sent)
+            self.assertGreater(differ, 0, name)
+        self.assertEqual({t for _, t, _, _ in tricks.TRIED}, set(tricks.TRICKS))
 
 
 class Comparing(unittest.TestCase):

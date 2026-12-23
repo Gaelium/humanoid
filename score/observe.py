@@ -16,7 +16,9 @@ the rule. So is any other forbidden contact. As in robot/monitor.py an accident 
 a break. The force limit is another matter: score/verdict.py asks it of every touch, deliberate or not, however short.
 
 The program clock of a robot that gives its controller more time (package 3's plant) stands still in extra phases.
-``clock`` follows it through the end of the scorer's last window, which such a robot moves.
+``clock`` follows it through the end of the scorer's last window, which such a robot moves. When such a robot starts a second
+attempt it gets a new scorer with new windows at the moment the second grip begins. A touch between the two grips that broke no
+rule but "grip" lies before the planned grip of the second attempt, so it is deliberate after all.
 """
 from collections import deque
 from math import acos, atan2, degrees
@@ -50,12 +52,13 @@ class Observer:
         self.sent = deque(maxlen=round(SINK / self.tick) + 2)       # the last joint goals of both hands
         self.wide, self.on_article = {}, set()
         self.now, self.grips = 0., {}
+        self.task = None
 
     def _start(self, robot):
         self.robot, m, plan = robot, robot.m, robot.plan
         self.name = name = [m.geom(i).name for i in range(m.ngeom)]
         self.tip = {i: n[0] for i, n in enumerate(name) if n[:1] in ("a", "b") and n[1:2] in ("l", "r") and n[2:] in TIP}
-        self.support, self.object = robot.task.support, robot.task.object
+        self.task, self.support, self.object = robot.task, robot.task.support, robot.task.object
         self.wrench, self.tick = np.zeros(6), robot.count * robot.dt
         self.is_tip = np.isin(np.arange(m.ngeom), list(self.tip))
         self.top = max(float(robot.v.geom_xpos[b][2] + m.geom_aabb[b][2] + m.geom_aabb[b][5]) for b in self.support)
@@ -66,6 +69,9 @@ class Observer:
         if self.robot is None:
             self._start(robot)
         task, mon = robot.task, robot.mon
+        if task is not self.task:
+            self.task = task
+            self.again()
         if not self.phases or self.phases[-1][0] != phase:
             self.phases.append([phase, round(t, 3)])
         if self.closed and not closed:                  # the hand opens; after a second grasp the last one counts
@@ -116,6 +122,11 @@ class Observer:
         """Program time. It lags behind the robot by what the last window has been moved."""
         return t - (self.robot.task.stop - self.robot.plan.duration)
 
+    def again(self):
+        """A second attempt begins with its grip: what broke only the rule "grip" came before a planned grip after all."""
+        for z in self.touches:
+            z["fault"] = None if z["fault"] == "grip" else z["fault"]
+
     def sinking(self, k, ticks):
         """Speeds at which the tip of hand k was sent down over the last ticks, m/s."""
         z = []
@@ -128,8 +139,6 @@ class Observer:
         """The first rule that a touch of hand k breaks at this moment, or None."""
         if not self.phase.startswith(FEEL) if new else t - self.felt > AFTER + 1e-8:
             return "phase"
-        if self.now > self.grips[k] - 1e-6:
-            return "grip"
         if not self.wide[k]:
             return "jaws"
         if k in self.on_article:
@@ -137,7 +146,9 @@ class Observer:
         down = self.sinking(k, round(SINK / self.tick) if new else 1)
         if down.max(initial=0.) > SLOW + 1e-6:
             return "speed"
-        return "sinking" if new and down.max(initial=0.) < 1e-6 else None
+        if new and down.max(initial=0.) < 1e-6:
+            return "sinking"
+        return "grip" if self.now > self.grips[k] - 1e-6 else None      # last: a second attempt can lift this one alone
 
     def touch(self, k, t, f, geom):
         z = self.open.get(k)
@@ -146,7 +157,8 @@ class Observer:
             z = self.open[k] = dict(hand=k, start=t, end=t, peak_N=0., phase=self.phase, geom=geom, fault=None)
             self.touches.append(z)
         z["end"], z["peak_N"] = t, max(z["peak_N"], f)
-        z["fault"] = z["fault"] or self.fault(k, t, new)
+        if z["fault"] in (None, "grip"):
+            z["fault"] = self.fault(k, t, new) or z["fault"]
         return z
 
     def contact(self, t, force, geom, accident):
