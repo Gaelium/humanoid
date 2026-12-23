@@ -1,0 +1,93 @@
+"""The scored comparison: job lists, the entry on other bodies, the count request by request. Nothing here moves a robot."""
+import copy
+import json
+import unittest
+
+import numpy as np
+
+import bodies
+from bodies import model, table, trial
+from score import controllers, sets
+
+
+def record(body, index, won, **other):
+    return dict(dict(body=body, controller="known", stepper="c", options={}, condition=dict(name="mid"), delivered_with_touch=won,
+                     request=dict(set="dev150", index=index, familiar=index < 2, salt="s", seed=index)), **other)
+
+
+class Comparison(unittest.TestCase):
+    def test_job_lists_ask_what_base02_asked(self):
+        base = json.loads((model.DATA.parents[1] / "score/results/base02.json").read_text())
+        asked = {(r["controller"], r["condition"], r["rooms"]): r["n"] for r in base["table"]}
+        familiar = [sets.request("dev150", k)["familiar"] for k in range(150)]
+        self.assertEqual({p.stem for p in (model.DATA / "jobs").iterdir()}, {f"cmp_{b}" for b in trial.LISTS})
+        for body in trial.LISTS:
+            text = (model.DATA / "jobs" / f"cmp_{body}.jsonl").read_text()
+            rows = [json.loads(x) for x in text.splitlines()]
+            self.assertEqual(rows, trial.jobs(body), "run python -m bodies.trial jobs")
+            bodies.settings(body, "broad")
+            mine = {}
+            for r in rows:
+                self.assertEqual(set(r), {"body", "conditions", "controller", "index", "set"})
+                for c in r["conditions"]:
+                    key = r["controller"], c, "familiar" if familiar[r["index"]] else "unfamiliar"
+                    mine[key] = mine.get(key, 0) + 1
+            self.assertEqual(mine, {k: v for k, v in asked.items() if k[2] in ("familiar", "unfamiliar")})
+
+    def test_pairs(self):
+        base = [record("outboard155", k, w) for k, w in enumerate((1, 1, 0, 0))]
+        other = [record("aharobot", k, w) for k, w in enumerate((1, 0, 1, 0, 1))]
+        self.assertEqual(trial.paired(base, other), {
+            ("aharobot", "known", "mid", "familiar"): {"n": 2, "both": 1, "only outboard155": 1},
+            ("aharobot", "known", "mid", "unfamiliar"): {"n": 2, "only this body": 1, "neither": 1, "not in base": 1}})
+        for wrong in (record("aharobot", 0, 1, stepper="python"), record("aharobot", 0, 1, options=dict(feel=True))):
+            with self.assertRaises(ValueError):
+                trial.paired(base, [wrong])
+        moved = record("aharobot", 0, 1)
+        moved["request"]["salt"] = "t"
+        with self.assertRaises(ValueError):
+            trial.paired(base, [moved])
+        with self.assertRaises(ValueError):
+            trial.paired(other, base)
+
+
+class Entry(unittest.TestCase):
+    def test_a_refusal_is_a_failure_in_every_condition(self):
+        before = controllers._plan, copy.copy(getattr(controllers, "WHERE", None))
+        p = dict(set="dev150", index=0, controller="known", conditions=list(trial.CONDITIONS), body="xlerobot")
+        runs = list(table.runs([json.dumps(trial.one(p))]))
+        self.assertEqual([r["condition"]["name"] for r in runs], list(trial.CONDITIONS))
+        for r in runs:
+            self.assertEqual((r["body"], r["refusal"], r["executed"], r["delivered_with_touch"]), ("xlerobot", "heading_unreachable", False, False))
+        self.assertEqual((controllers._plan, getattr(controllers, "WHERE", None)), before)
+
+    def test_a_planned_run_of_the_five_axis_robot_is_scored(self):
+        """The scorer looks into everything a controller holds. A counter in the arm once made it refuse the plans of this body."""
+        p = dict(set="dev150", index=35, controller="known", conditions=["none"], body="xlerobot")
+        r, = table.runs([json.dumps(trial.one(p))])
+        self.assertEqual((r["refusal"], r["executed"], r["stepper"], r["metrics"].get("broke")), (None, True, "c", None))
+        self.assertGreater(r["sim_s"], 0.)
+
+    def test_the_switch_of_xlerobot_reaches_a_scored_run(self):
+        p = dict(set="dev150", index=94, controller="known", conditions=["none"])
+        both = [next(table.runs([json.dumps(trial.one(dict(p, body=b)))])) for b in ("xlerobot", "xlerobot_30hz")]
+        self.assertEqual([(r["executed"], r["stepper"], r["refusal"]) for r in both], [(True, "c", None)] * 2)
+        self.assertNotEqual(*(r["hashes"]["final"] for r in both))
+
+    def test_every_body_sees_from_its_own_head(self):
+        request = sets.request("dev150", 0)
+        from robot import home_view
+        post = home_view.calibration("right")
+        for body in bodies.ROBOTS:
+            with self.subTest(body=body), bodies.using(body):
+                case = dict(controllers.brief(request, bodies.settings(body)), camera_mount="right")
+                calibration, image = controllers.picture(case, request["room"], 1)
+                own = model.SPEC[body]["fields"].get("eye_m")
+                self.assertEqual(calibration.eye, tuple(own["value"]) if own else post.eye)
+                self.assertEqual(calibration.look, post.look)
+                self.assertGreater(np.mean(image > 0), .5)
+        self.assertEqual(home_view.calibration("right"), post)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -9,7 +9,7 @@ from .machine import chassis_metrics
 class Monitor:
     def __init__(self,b,m,v,servo):
         self.b,self.m,self.v,self.servo = b,m,v,servo
-        self.loads = np.zeros(3)
+        self.loads = np.zeros(4 if b.d.caster_half else 3)      # left and right wheel, caster or left and right caster
         self.wheels = {m.geom(n).id:i for i,n in enumerate(("lefttire","righttire","caster"))}
         self.wrench = np.zeros(6)
         self.moments = [v.sensor(tag+"torque").data for _,tag in b.arms]
@@ -45,7 +45,7 @@ class Monitor:
 
     def support_loads(self):
         import mujoco as mj
-        loads = np.zeros(3)
+        loads = np.zeros(len(self.loads))
         for i,(a,g) in enumerate(self.v.contact.geom):
             if a==self.floor:
                 wheel,sign=g,1
@@ -55,8 +55,12 @@ class Monitor:
                 continue
             if wheel in self.wheels:
                 mj.mj_contactForce(self.m,self.v,i,self.wrench)
+                n = self.wheels[wheel]
+                if n==2 and len(loads)==4:      # one geom rests on both casters: the side of the contact tells which
+                    base = self.v.body("base")
+                    n += (self.v.contact.pos[i]-base.xpos)@base.xmat.reshape(3,3)[:,1]<0
                 # Contact frame basis vectors are rows. Positive normal acts on geom2.
-                loads[self.wheels[wheel]] += sign*(self.v.contact.frame[i,2::3]@self.wrench[:3])
+                loads[n] += sign*(self.v.contact.frame[i,2::3]@self.wrench[:3])
         return loads
 
     def sample(self,t,delta,allowed):
@@ -65,9 +69,17 @@ class Monitor:
         if self.clearance:
             self.flag("housing",self.clearance.observe(t)<.005)
         self.loads += (self.support_loads()-self.loads)*min(1,delta/.05)
-        left,right,rear = self.loads
-        span = self.b.d.track
-        cop = min(.37*rear,.37*span*min(left,right)/math.hypot(.37,span/2))/max(1,sum(self.loads))
+        left,right,rear = self.loads[:3]
+        d = self.b.d
+        span,length = d.track,d.wheel_x-d.caster_x
+        # Distance from the centre of pressure to the nearest side of the support polygon.
+        if d.caster_half:
+            other,wide = self.loads[3],2*d.caster_half
+            cop = min(length*(rear+other),length*(left+right),
+                      length*min(right*span+other*wide,left*span+rear*wide)/math.hypot(length,span/2-d.caster_half))
+        else:
+            cop = min(length*rear,length*span*min(left,right)/math.hypot(length,span/2))
+        cop = cop/max(1,sum(self.loads))
         static,slide = chassis_metrics(self.v,self.servo)
         if t > .25:
             self.slip += slide*delta
