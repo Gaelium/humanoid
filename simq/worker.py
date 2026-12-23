@@ -1,4 +1,5 @@
 """Fixed set of worker slots, each pinned to its own CPU, each running one child process."""
+import contextlib
 import json
 import os
 from pathlib import Path
@@ -12,6 +13,7 @@ import time
 from . import store
 
 RECYCLE = 25        # jobs per child process
+GRACE = 3.          # s to learn that a child went down because the queue itself is being stopped
 
 
 def package_c():
@@ -24,15 +26,40 @@ def package_c():
     return None
 
 
+def ending(child, body, stop, log, start):
+    """Close the child of a job without an answer. -> what to write for the job. Stopping the queue often ends the children
+    first, and then the job is not at fault: it goes back to the queue. Otherwise say how the child ended, with what it printed
+    since ``start`` of the log."""
+    code = None
+    if child:
+        if body == "died":
+            with contextlib.suppress(subprocess.TimeoutExpired):
+                code = child.p.wait(.5)
+        child.close()                               # before the wait below: nothing may run on without its monitor
+    if body in ("stopped", "timeout") or body.startswith("GPU limit"):
+        return body
+    if stop.wait(GRACE):
+        return "stopped"
+    if body != "died":
+        return body
+    how = "closed its pipe but went on" if code is None else f"signal {signal.Signals(-code).name}" if code < 0 else f"exit code {code}"
+    with open(log.name, errors="replace") as f:
+        f.seek(start)
+        return f"died: {how}\n{f.read()[-3000:].strip()}"
+
+
 class Child:
-    def __init__(self, sha, cpu, log):
+    """``command``, ``env`` and ``wrap`` are for the GPU lane, which has its own interpreter."""
+    def __init__(self, sha, cpu, log, command=(sys.executable, "-s"), env=None, wrap=None):
         self.sha, self.jobs = sha, 0
         cwd = store.export(sha)
         r, w = os.pipe()
-        cmd = [sys.executable, "-s", str(Path(__file__).with_name("child.py")), str(w)]
+        cmd = [*command, str(Path(__file__).with_name("child.py")), str(w)]
         if cpu is not None and os.path.exists("/usr/bin/taskset"):
             cmd = ["/usr/bin/taskset", "-c", str(cpu), *cmd]
-        self.p = subprocess.Popen(cmd, cwd=cwd, env=store.environment(cwd), stdin=subprocess.PIPE, stdout=log,
+        if wrap:
+            cmd = wrap(cmd)
+        self.p = subprocess.Popen(cmd, cwd=cwd, env=env or store.environment(cwd), stdin=subprocess.PIPE, stdout=log,
                                   stderr=log, pass_fds=(w,), start_new_session=True, text=True)
         os.close(w)
         self.fd, self.buf = r, b""
@@ -59,6 +86,8 @@ class Child:
             pass
         self.p.wait()
         os.close(self.fd)
+        with contextlib.suppress(OSError):
+            self.p.stdin.close()
 
 
 def slot(n, conf, stop, until_empty):
@@ -80,7 +109,7 @@ def slot(n, conf, stop, until_empty):
                     break
                 time.sleep(1)
                 continue
-            t0 = time.time()
+            t0, start = time.time(), os.path.getsize(log.name)
             try:
                 if child and (child.sha != row["commit_sha"] or child.jobs >= RECYCLE):
                     child.close()
@@ -100,9 +129,7 @@ def slot(n, conf, stop, until_empty):
                 status = body.pop("status")
                 store.finish(db, row, conf["name"], n, status, wall, body)
                 continue
-            if child:
-                child.close()
-                child = None
+            body, child = ending(child, body, stop, log, start), None
             if body == "stopped":
                 db.execute("update jobs set status='queued' where id=?", (row["id"],))
                 break
@@ -112,13 +139,29 @@ def slot(n, conf, stop, until_empty):
         child.close()
 
 
-def run(workers=None, until_empty=False):
+def cpu_list(text):
+    """'16-31' or '0,2,16-19' -> logical CPUs, reordered so that the first N of them share no core or L2 cache if they can."""
+    cpus = []
+    for part in text.split(","):
+        a, _, b = part.partition("-")
+        cpus += range(int(a), int(b or a) + 1)
+    groups = {}
+    for n in dict.fromkeys(cpus):
+        shared = Path(f"/sys/devices/system/cpu/cpu{n}/cache/index2/shared_cpu_list")
+        groups.setdefault(shared.read_text().strip() if shared.exists() else n, []).append(n)
+    groups = list(groups.values())
+    return [g[k] for k in range(max(map(len, groups))) for g in groups if k < len(g)]
+
+
+def run(workers=None, until_empty=False, cpus=None):
     conf = store.machine()
+    if cpus:
+        conf = dict(conf, cpus=cpus, workers=workers or min(conf["workers"], len(cpus)))
     if workers:
         conf = dict(conf, workers=workers)
     cpus = conf.get("cpus") or []
     if cpus and len(cpus) < conf["workers"]:
-        raise SystemExit("machine.json lists fewer cpus than workers")
+        raise SystemExit("Fewer CPUs than workers")
     with store.lock("run.lock"):
         db = store.connect()
         db.execute("update jobs set status='queued' where status='running' and machine=?", (conf["name"],))
@@ -129,7 +172,7 @@ def run(workers=None, until_empty=False):
         slots = [threading.Thread(target=slot, args=(i, conf, stop, until_empty)) for i in range(conf["workers"])]
         for t in slots:
             t.start()
-        print(f"simq: {conf['workers']} workers on {conf['name']}, home {store.HOME}", flush=True)
+        print(f"simq: {conf['workers']} workers on {conf['name']}, CPUs {cpus[:conf['workers']] or 'any'}, home {store.HOME}", flush=True)
         for t in slots:
             while t.is_alive():
                 t.join(.5)
