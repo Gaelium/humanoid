@@ -1,7 +1,7 @@
 {
  "format": "hand/1",
- "params_sha256": "4ccd9ac279359523ede636360c2f108b7c397ccc7574d0a6f6ebd29328ae6026",
- "source_sha256": "cfd49838918477b381da005772566d14d9f537e0e2ee94c2fda4448400dfeccb",
+ "params_sha256": "6c1daba5c489deb0444b7f7899a1dc1f32e9bbbac29c688773aa6c8b0d5f9209",
+ "source_sha256": "7de0aec4c94f639c2f877fa3c29ba8916a289c2fb21c2d6f00e45f141d318269",
  "cadquery": "2.6.1",
  "note": "Simulation and CAD only. print_g is an estimate; nothing has been printed or weighed.",
  "print_settings": {
@@ -128,102 +128,102 @@
      ]
     },
     "l": {
-     "g": 70.701,
+     "g": 70.632,
      "mm": [
-      138.066,
-      5.208,
-      1.427
+      138.041,
+      5.207,
+      1.429
      ],
      "g_mm2": [
       [
-       65032.6,
-       -5691.1,
-       3020.1
+       64974.5,
+       -5689.8,
+       3017.8
       ],
       [
-       -5691.1,
-       74547.5,
-       1928.4
+       -5689.8,
+       74448.5,
+       1928.5
       ],
       [
-       3020.1,
-       1928.4,
-       27701.4
+       3017.8,
+       1928.5,
+       27661.6
       ]
      ]
     },
     "r": {
-     "g": 69.848,
+     "g": 69.779,
      "mm": [
-      138.523,
+      138.498,
       -6.037,
-      -1.26
+      -1.261
      ],
      "g_mm2": [
       [
-       61253.8,
+       61195.5,
        3690.3,
-       -2617.4
+       -2615.4
       ],
       [
        3690.3,
-       73368.9,
-       1192.1
+       73271.5,
+       1192.2
       ],
       [
-       -2617.4,
-       1192.1,
-       22925.6
+       -2615.4,
+       1192.2,
+       22887.1
       ]
      ]
     },
     "ltip": {
-     "g": 12.379,
+     "g": 12.31,
      "mm": [
-      165.75,
-      4.193,
+      165.778,
+      4.179,
       0.0
      ],
      "g_mm2": [
       [
-       4185.8,
-       241.9,
+       4119.4,
+       241.4,
        -0.0
       ],
       [
-       241.9,
-       6271.1,
+       241.4,
+       6206.2,
        0.0
       ],
       [
        -0.0,
        0.0,
-       2267.7
+       2268.1
       ]
      ]
     },
     "rtip": {
-     "g": 12.379,
+     "g": 12.31,
      "mm": [
-      165.75,
-      -4.193,
+      165.778,
+      -4.179,
       -0.0
      ],
      "g_mm2": [
       [
-       4185.8,
-       -241.9,
+       4119.4,
+       -241.4,
        0.0
       ],
       [
-       -241.9,
-       6271.1,
+       -241.4,
+       6206.2,
        -0.0
       ],
       [
        0.0,
        -0.0,
-       2267.7
+       2268.1
       ]
      ]
     }
@@ -360,9 +360,9 @@
      "material": "petg",
      "count": 2,
      "down": "y-",
-     "volume_mm3": 5658.33,
-     "solid_g": 7.19,
-     "print_g": 7.19,
+     "volume_mm3": 5549.65,
+     "solid_g": 7.05,
+     "print_g": 7.05,
      "print_box_mm": [
       30.85,
       58.9,
@@ -371,7 +371,7 @@
      "hanging_mm2": 10.2,
      "supports": false,
      "brim_mm": 0,
-     "stl_sha256": "d3ce3708cef59903febf6e78e4604ce39c74f50bc6ffe1a58a697c9b48684e33"
+     "stl_sha256": "35535d5c83e777b8956c1bb169916de0924304da1921b75f7e497f63ea51504c"
     },
     "toe": {
      "material": "petg",
@@ -589,102 +589,102 @@
      ]
     },
     "l": {
-     "g": 45.746,
+     "g": 45.677,
      "mm": [
-      133.391,
-      1.715,
-      2.28
+      133.342,
+      1.707,
+      2.284
      ],
      "g_mm2": [
       [
-       21825.5,
-       -5027.1,
-       2614.7
+       21761.1,
+       -5018.0,
+       2610.2
       ],
       [
-       -5027.1,
-       27566.1,
-       1821.4
+       -5018.0,
+       27441.4,
+       1821.0
       ],
       [
-       2614.7,
-       1821.4,
-       21543.5
+       2610.2,
+       1821.0,
+       21483.0
       ]
      ]
     },
     "r": {
-     "g": 44.995,
+     "g": 44.926,
      "mm": [
-      133.96,
-      -3.025,
-      -2.054
+      133.911,
+      -3.019,
+      -2.057
      ],
      "g_mm2": [
       [
-       18256.0,
-       3265.4,
-       -2315.0
+       18191.7,
+       3259.0,
+       -2311.1
       ],
       [
-       3265.4,
-       26736.6,
-       1121.2
+       3259.0,
+       26614.3,
+       1121.0
       ],
       [
-       -2315.0,
-       1121.2,
-       17327.3
+       -2311.1,
+       1121.0,
+       17269.1
       ]
      ]
     },
     "ltip": {
-     "g": 12.379,
+     "g": 12.31,
      "mm": [
-      165.75,
-      4.193,
+      165.778,
+      4.179,
       0.0
      ],
      "g_mm2": [
       [
-       4185.8,
-       241.9,
+       4119.4,
+       241.4,
        -0.0
       ],
       [
-       241.9,
-       6271.1,
+       241.4,
+       6206.2,
        0.0
       ],
       [
        -0.0,
        0.0,
-       2267.7
+       2268.1
       ]
      ]
     },
     "rtip": {
-     "g": 12.379,
+     "g": 12.31,
      "mm": [
-      165.75,
-      -4.193,
+      165.778,
+      -4.179,
       -0.0
      ],
      "g_mm2": [
       [
-       4185.8,
-       -241.9,
+       4119.4,
+       -241.4,
        0.0
       ],
       [
-       -241.9,
-       6271.1,
+       -241.4,
+       6206.2,
        -0.0
       ],
       [
        0.0,
        -0.0,
-       2267.7
+       2268.1
       ]
      ]
     }
@@ -821,9 +821,9 @@
      "material": "petg",
      "count": 2,
      "down": "y-",
-     "volume_mm3": 5658.33,
-     "solid_g": 7.19,
-     "print_g": 7.19,
+     "volume_mm3": 5549.65,
+     "solid_g": 7.05,
+     "print_g": 7.05,
      "print_box_mm": [
       30.85,
       58.9,
@@ -832,7 +832,7 @@
      "hanging_mm2": 10.2,
      "supports": false,
      "brim_mm": 0,
-     "stl_sha256": "d3ce3708cef59903febf6e78e4604ce39c74f50bc6ffe1a58a697c9b48684e33"
+     "stl_sha256": "35535d5c83e777b8956c1bb169916de0924304da1921b75f7e497f63ea51504c"
     },
     "toe": {
      "material": "petg",
@@ -956,7 +956,7 @@
    "supports": true,
    "brim_mm": 0,
    "stl_sha256": "3d11386a1767469619850deb4371e98ef40e24b41324eed9539a88d94b48000c",
-   "try": "the servo drops into its seat and three of its own screws bite; both rods push in and out by hand; the bearing turns; with coupon_pinion on the servo, rack 2 slides on the two ledges between the bearing and the gear",
+   "try": "the servo drops into its seat and three of its own screws bite; both rods push in and out by hand; the bearing turns; with coupon_pinion on the servo, the rack of the present GEAR_PLAY slides on the two ledges between the bearing and the gear",
    "needs": "servo with horn, 6 mm tube, 683ZZ, M3x10"
   },
   "coupon_pinion": {
@@ -975,7 +975,7 @@
    "supports": false,
    "brim_mm": 0,
    "stl_sha256": "2b4a21227ecece57168127feff2509f02e16f0b524b369bc022d6105a3c48d63",
-   "try": "the real gear. Four M3x4 set screws, turned through the horn until 1.5 mm stand out, enter all four holes: HORN. Then it drives rack 2 in coupon_frame",
+   "try": "the real gear. Four M3x4 set screws, turned through the horn until 1.5 mm stand out, enter all four holes: HORN. Then it drives a rack coupon in coupon_frame",
    "needs": "servo horn, M3x4 set screws, M3x8"
   },
   "coupon_mesh": {
@@ -1013,7 +1013,7 @@
    "supports": false,
    "brim_mm": 0,
    "stl_sha256": "8d9c78eb4e329163744d194f0aea7e3f7b22e2b07148f1f12717ff0d0a10f09d",
-   "try": "a coupon sleeve pushes in by hand and stays: SEAT 9, 9.1, 9.2 by dots",
+   "try": "a coupon sleeve pushes in by hand and stays: SEAT, dots count the sizes on the page",
    "needs": ""
   },
   "coupon_sleeve1": {
@@ -1032,7 +1032,7 @@
    "supports": false,
    "brim_mm": 5.0,
    "stl_sha256": "46ecde95e33aa33ccf115a87963ce336c0a739df6ba209d6a317cbb016129065",
-   "try": "slides along the tube without rattling. Smallest that runs free: BORE 6.1, 6.2, 6.3, 6.4 by notches",
+   "try": "slides along the tube without rattling. Smallest that runs free: BORE, notches count the sizes on the page",
    "needs": "6 mm tube"
   },
   "coupon_sleeve2": {
@@ -1051,7 +1051,7 @@
    "supports": false,
    "brim_mm": 5.0,
    "stl_sha256": "85c9e484a454690de54218fdcbd6ec82d2e5f34fd8e276cebc66add3e05a5875",
-   "try": "slides along the tube without rattling. Smallest that runs free: BORE 6.1, 6.2, 6.3, 6.4 by notches",
+   "try": "slides along the tube without rattling. Smallest that runs free: BORE, notches count the sizes on the page",
    "needs": "6 mm tube"
   },
   "coupon_sleeve3": {
@@ -1070,7 +1070,7 @@
    "supports": false,
    "brim_mm": 5.0,
    "stl_sha256": "7aab3e870ce4fbf688647c47b5d8803f1dec5dd282b11aa8d304359dbeb1c794",
-   "try": "slides along the tube without rattling. Smallest that runs free: BORE 6.1, 6.2, 6.3, 6.4 by notches",
+   "try": "slides along the tube without rattling. Smallest that runs free: BORE, notches count the sizes on the page",
    "needs": "6 mm tube"
   },
   "coupon_sleeve4": {
@@ -1089,7 +1089,7 @@
    "supports": false,
    "brim_mm": 5.0,
    "stl_sha256": "5a746f44c16630b2ebf04af0028194f015fde74d52ef9bf5146a3d49ab0166b3",
-   "try": "slides along the tube without rattling. Smallest that runs free: BORE 6.1, 6.2, 6.3, 6.4 by notches",
+   "try": "slides along the tube without rattling. Smallest that runs free: BORE, notches count the sizes on the page",
    "needs": "6 mm tube"
   },
   "coupon_gear1": {
@@ -1108,7 +1108,7 @@
    "supports": false,
    "brim_mm": 0,
    "stl_sha256": "478813f1974adced2948ce666d81158c25f9601a4c5804ed91729d50ade909e2",
-   "try": "gear n turns on the post of coupon_mesh with rack n between it and the ledge. Take the smallest n that runs free: GEAR_PLAY 0.1, 0.15, 0.25",
+   "try": "gear n turns on the post of coupon_mesh with rack n between it and the ledge. Take the smallest n that runs free: GEAR_PLAY, sizes on the page",
    "needs": ""
   },
   "coupon_rack1": {
@@ -1127,7 +1127,7 @@
    "supports": false,
    "brim_mm": 0,
    "stl_sha256": "40662a6c250e2083af23a72babe58e729d57bc3316bb9249a86bf88734716a7e",
-   "try": "gear n turns on the post of coupon_mesh with rack n between it and the ledge. Take the smallest n that runs free: GEAR_PLAY 0.1, 0.15, 0.25",
+   "try": "gear n turns on the post of coupon_mesh with rack n between it and the ledge. Take the smallest n that runs free: GEAR_PLAY, sizes on the page",
    "needs": ""
   },
   "coupon_gear2": {
@@ -1146,7 +1146,7 @@
    "supports": false,
    "brim_mm": 0,
    "stl_sha256": "690aaedf604346018e43166b4a8e53415f07bc3125ce941274acc35c40cb7790",
-   "try": "gear n turns on the post of coupon_mesh with rack n between it and the ledge. Take the smallest n that runs free: GEAR_PLAY 0.1, 0.15, 0.25",
+   "try": "gear n turns on the post of coupon_mesh with rack n between it and the ledge. Take the smallest n that runs free: GEAR_PLAY, sizes on the page",
    "needs": ""
   },
   "coupon_rack2": {
@@ -1165,7 +1165,7 @@
    "supports": false,
    "brim_mm": 0,
    "stl_sha256": "a2efc68b97bac1c68a8b097d4a4db54f51366141b791fae4334bd31840546731",
-   "try": "gear n turns on the post of coupon_mesh with rack n between it and the ledge. Take the smallest n that runs free: GEAR_PLAY 0.1, 0.15, 0.25",
+   "try": "gear n turns on the post of coupon_mesh with rack n between it and the ledge. Take the smallest n that runs free: GEAR_PLAY, sizes on the page",
    "needs": ""
   },
   "coupon_gear3": {
@@ -1184,7 +1184,7 @@
    "supports": false,
    "brim_mm": 0,
    "stl_sha256": "c30b8b1e278015084b7254d596a5df3d89f25713d2ae86f495698925a8eb26f4",
-   "try": "gear n turns on the post of coupon_mesh with rack n between it and the ledge. Take the smallest n that runs free: GEAR_PLAY 0.1, 0.15, 0.25",
+   "try": "gear n turns on the post of coupon_mesh with rack n between it and the ledge. Take the smallest n that runs free: GEAR_PLAY, sizes on the page",
    "needs": ""
   },
   "coupon_rack3": {
@@ -1203,7 +1203,7 @@
    "supports": false,
    "brim_mm": 0,
    "stl_sha256": "e942ac9fa0bcf5c65a22e4063eaa5f0e9a71ba54275be040077d1ce715f81c66",
-   "try": "gear n turns on the post of coupon_mesh with rack n between it and the ledge. Take the smallest n that runs free: GEAR_PLAY 0.1, 0.15, 0.25",
+   "try": "gear n turns on the post of coupon_mesh with rack n between it and the ledge. Take the smallest n that runs free: GEAR_PLAY, sizes on the page",
    "needs": ""
   },
   "coupon_toe": {
@@ -1241,7 +1241,7 @@
    "supports": false,
    "brim_mm": 5.0,
    "stl_sha256": "35a0e5d69bd9398e3871413d630c06d697eadfb68e3f78b4fd45141b80d128f4",
-   "try": "slides onto coupon_toe by hand and stays in its groove: CAP_CLEAR 0, 0.1, 0.2 by notches",
+   "try": "slides onto coupon_toe by hand and stays in its groove: CAP_CLEAR, notches count the sizes on the page",
    "needs": ""
   },
   "coupon_cap2": {
@@ -1260,7 +1260,7 @@
    "supports": false,
    "brim_mm": 5.0,
    "stl_sha256": "4cc46ab49ea1a380f9d91b0a292944f4d3e2321db20a50cecd0b88f3e342e893",
-   "try": "slides onto coupon_toe by hand and stays in its groove: CAP_CLEAR 0, 0.1, 0.2 by notches",
+   "try": "slides onto coupon_toe by hand and stays in its groove: CAP_CLEAR, notches count the sizes on the page",
    "needs": ""
   },
   "coupon_cap3": {
@@ -1279,16 +1279,16 @@
    "supports": false,
    "brim_mm": 5.0,
    "stl_sha256": "8db5f20aa8c87780ccfb6093ef21f592be3bfc3508779c659daeda257ef7ab57",
-   "try": "slides onto coupon_toe by hand and stays in its groove: CAP_CLEAR 0, 0.1, 0.2 by notches",
+   "try": "slides onto coupon_toe by hand and stays in its groove: CAP_CLEAR, notches count the sizes on the page",
    "needs": ""
   },
-  "coupon_spring07": {
+  "coupon_spring": {
    "material": "petg",
    "count": 1,
    "down": "y-",
-   "volume_mm3": 5615.93,
-   "solid_g": 7.13,
-   "print_g": 7.13,
+   "volume_mm3": 5549.65,
+   "solid_g": 7.05,
+   "print_g": 7.05,
    "print_box_mm": [
     30.85,
     58.9,
@@ -1297,27 +1297,8 @@
    "hanging_mm2": 10.2,
    "supports": false,
    "brim_mm": 0,
-   "stl_sha256": "5d24a72c8b9997bfe8ccb211df6f931fd134298609fbea1b8fa5069af9f7a07b",
-   "try": "push the toe end 3 mm in against kitchen scales. 229 to 392 g is good. E_PETG = 1500 x reading / 287 g",
-   "needs": "kitchen scales"
-  },
-  "coupon_spring09": {
-   "material": "petg",
-   "count": 1,
-   "down": "y-",
-   "volume_mm3": 5692.58,
-   "solid_g": 7.23,
-   "print_g": 7.23,
-   "print_box_mm": [
-    30.85,
-    58.9,
-    6.0
-   ],
-   "hanging_mm2": 10.2,
-   "supports": false,
-   "brim_mm": 0,
-   "stl_sha256": "1d403643dbb2278dfbe9a88357d06af64f7bb883ba819dd958def4fb58f778cd",
-   "try": "push the toe end 3 mm in against kitchen scales. 488 to 833 g is good. E_PETG = 1500 x reading / 610 g",
+   "stl_sha256": "35535d5c83e777b8956c1bb169916de0924304da1921b75f7e497f63ea51504c",
+   "try": "the spring of the hand itself. Pressed on kitchen scales until its rails touch the base: E_PETG, grams on the page",
    "needs": "kitchen scales"
   },
   "coupon_pocket": {
@@ -1336,7 +1317,7 @@
    "supports": false,
    "brim_mm": 0,
    "stl_sha256": "1ee13881ce081019740240305767403c40f64399148751ac0dfaab74259b5149",
-   "try": "with coupon_face screwed on, either spring slides freely and without tilting: SLIDE. An M3 screw bites in its holes",
+   "try": "with coupon_face screwed on, coupon_spring slides freely and without tilting: SLIDE. An M3 screw bites in its holes",
    "needs": "M3x8 and M3x12 countersunk"
   },
   "coupon_face": {
@@ -1431,7 +1412,7 @@
      "supports": false
     },
     {
-     "name": "coupon_spring07",
+     "name": "coupon_spring",
      "x_mm": [
       54.0,
       112.9
@@ -1444,23 +1425,10 @@
      "supports": false
     },
     {
-     "name": "coupon_spring09",
-     "x_mm": [
-      117.9,
-      176.8
-     ],
-     "y_mm": [
-      60.5,
-      91.35
-     ],
-     "brim_mm": 0.0,
-     "supports": false
-    },
-    {
      "name": "coupon_gear1",
      "x_mm": [
-      181.8,
-      203.8
+      117.9,
+      139.9
      ],
      "y_mm": [
       60.5,
@@ -1472,8 +1440,8 @@
     {
      "name": "coupon_gear2",
      "x_mm": [
-      208.8,
-      230.8
+      144.9,
+      166.9
      ],
      "y_mm": [
       60.5,
@@ -1485,12 +1453,12 @@
     {
      "name": "coupon_gear3",
      "x_mm": [
-      5.0,
-      27.0
+      171.9,
+      193.9
      ],
      "y_mm": [
-      100.6,
-      122.6
+      60.5,
+      82.5
      ],
      "brim_mm": 0.0,
      "supports": false
@@ -1498,12 +1466,12 @@
     {
      "name": "coupon_pinion",
      "x_mm": [
-      32.0,
-      54.0
+      198.9,
+      220.9
      ],
      "y_mm": [
-      100.6,
-      122.6
+      60.5,
+      82.5
      ],
      "brim_mm": 0.0,
      "supports": false
@@ -1511,8 +1479,8 @@
     {
      "name": "coupon_toe",
      "x_mm": [
-      64.0,
-      80.0
+      10.0,
+      26.0
      ],
      "y_mm": [
       105.6,
@@ -1524,8 +1492,8 @@
     {
      "name": "coupon_sleeve1",
      "x_mm": [
-      95.0,
-      115.0
+      41.0,
+      61.0
      ],
      "y_mm": [
       105.6,
@@ -1537,8 +1505,8 @@
     {
      "name": "coupon_sleeve2",
      "x_mm": [
-      130.0,
-      150.0
+      76.0,
+      96.0
      ],
      "y_mm": [
       105.6,
@@ -1550,8 +1518,8 @@
     {
      "name": "coupon_sleeve3",
      "x_mm": [
-      165.0,
-      185.0
+      111.0,
+      131.0
      ],
      "y_mm": [
       105.6,
@@ -1563,8 +1531,8 @@
     {
      "name": "coupon_sleeve4",
      "x_mm": [
-      200.0,
-      220.0
+      146.0,
+      166.0
      ],
      "y_mm": [
       105.6,
@@ -1576,12 +1544,12 @@
     {
      "name": "coupon_seats",
      "x_mm": [
-      5.0,
-      51.0
+      176.0,
+      222.0
      ],
      "y_mm": [
-      127.6,
-      142.6
+      100.6,
+      115.6
      ],
      "brim_mm": 0.0,
      "supports": false
@@ -1589,12 +1557,12 @@
     {
      "name": "coupon_rack1",
      "x_mm": [
-      56.0,
-      87.8
+      5.0,
+      36.8
      ],
      "y_mm": [
-      127.6,
-      136.6
+      125.0,
+      134.0
      ],
      "brim_mm": 0.0,
      "supports": false
@@ -1602,12 +1570,12 @@
     {
      "name": "coupon_rack2",
      "x_mm": [
-      92.8,
-      124.6
+      41.8,
+      73.6
      ],
      "y_mm": [
-      127.6,
-      136.6
+      125.0,
+      134.0
      ],
      "brim_mm": 0.0,
      "supports": false
@@ -1615,18 +1583,18 @@
     {
      "name": "coupon_rack3",
      "x_mm": [
-      129.6,
-      161.4
+      78.6,
+      110.4
      ],
      "y_mm": [
-      127.6,
-      136.6
+      125.0,
+      134.0
      ],
      "brim_mm": 0.0,
      "supports": false
     }
    ],
-   "stl_sha256": "859497ab28b370cefd107d343f7c15948857479952fa2e5b327b791833b1bbd1"
+   "stl_sha256": "de8774eb4f933b27dd2d9dd384f1a4a1056ca96446aef1647f656958aad00054"
   },
   "coupons_tpu_1": {
    "pieces": [
@@ -1792,7 +1760,7 @@
      "supports": false
     }
    ],
-   "stl_sha256": "083af3130be0dc8755978406edc540ba380c2af8a1dac0b8beb2b407fd06903a"
+   "stl_sha256": "8428ff0e3e6e96bcde9e123b501e6b739b339599434b5f0f96b8c1eea388fd61"
   },
   "broad_petg_2": {
    "pieces": [
@@ -2093,7 +2061,7 @@
      "supports": false
     }
    ],
-   "stl_sha256": "6c526174fa44597292d0464b830eee4fc6e193c491b60624304f03567263c290"
+   "stl_sha256": "64aefdd332c5f594d33b894fb9675a7b7861527707460b3047a4d4d50a2cd063"
   },
   "slim_petg_2": {
    "pieces": [

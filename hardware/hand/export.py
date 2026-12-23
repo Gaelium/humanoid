@@ -10,7 +10,8 @@
 STEP files are in the assembly frame, STL files lie on their print side at z = 0. Neither is tracked by git:
 the generator and the manifest are. The manifest is measured from the solids, never copied from params.py, so
 tests/test_hand.py can compare it with the MuJoCo model in the simulator's own Python. The printing order, the licence and
-the notice are copied beside the files. STL, STEP and PNG files of an earlier export that no longer belong to the hand are removed from its folders.
+the notice are copied beside the files. STL, STEP and PNG files of an earlier export that no longer belong to the hand are removed from its folders. At
+the end stands which files differ from the last manifest: those have to be printed again. Numbers outside the ranges of the page are refused.
 
 The bed stays a parameter without a default. For the owner's Bambu Lab X1 (256 x 256 mm, 0.4 mm nozzle) use
 --bed 256 256 --corner 18 28 --front 15: it can't print on its front left corner, and it wipes the nozzle along the front.
@@ -411,9 +412,31 @@ def corners():
         yield {k: ends[i] for (k, ends), i in zip(P.LIMITS.items(), r)}
 
 
+def changed(old, new):
+    """Names of the coupons, and of the parts of the hands and the plates, whose STL files differ between two manifests."""
+    files = lambda d: {**{("coupons", n): x for n, x in d["coupons"].items()}, **{(hand, n): x for hand, h in d["hands"].items() for n, x in h["parts"].items()},
+                       **{("plates", n): x for n, x in d.get("plates", {}).items()}}
+    a, b = files(old), files(new)
+    names = sorted("/".join(k) for k, x in b.items() if x.get("stl_sha256") != a.get(k, {}).get("stl_sha256"))
+    return [n.split("/")[1] for n in names if n.startswith("coupons")], [n for n in names if not n.startswith("coupons")]
+
+
+def marks():
+    """Enough of every coupon to see whether a number changed it."""
+    return {n: (item.Volume(), item.Area(), *item.Center().toTuple(), *bounds([item])) for n, item in cad.coupons().items()}
+
+
+def follows(before, name):
+    """What is wrong if the coupons that follow a changed number are not the ones that the page names."""
+    now = marks()
+    moved = {n for n in now if not np.allclose(now[n], before[n], rtol=0., atol=1e-3)}
+    return [] if moved == set(order.again(name)) else [f"{name} changes {sorted(moved)}, the page says {order.again(name)}"]
+
+
 def limits(bed, corner, front):
-    """Every corner must export: [(numbers, what is wrong)]. One number at a time is looked at closed and half open with the toe pushed in."""
-    bad = []
+    """Every corner must export: [(numbers, what is wrong)]. One number at a time is looked at closed and half open with the toe pushed in, and the
+    coupons that the page names must follow it, and no others."""
+    bad, before = [], marks()
     for values in corners():
         with numbers(values):
             found = list(P.problems())
@@ -423,6 +446,7 @@ def limits(bed, corner, front):
                         found += [[hand, *r] for r in overlaps(hand, OPENINGS if len(values) > 1 else (0.,))]
                         found += [[hand, "assembly", *r] for r in assembly(hand)] if len(values) > 1 else []
                     found += coupon_fit()["overlaps"]
+                    found += [x for k, v in values.items() if len(values) == 1 and v != P.SHARED[k] for x in follows(before, k)]
                     arrange(bed, corner, front)
                 except (ValueError, SystemExit, AssertionError) as error:
                     found.append(repr(error))
@@ -469,6 +493,8 @@ def main():
             ap.error("--out is required")
         a.out.mkdir(parents=True, exist_ok=True)
         data = manifest(a.out, bed)
+        coupons, others = changed(json.loads(MANIFEST.read_text()), data)
+        print(f"\nChanged since the last manifest. Coupons to print again: {', '.join(coupons) or 'none'}.\nParts and plates: {', '.join(others) or 'none'}.")
         if not trial:
             MANIFEST.write_text(json.dumps(data, indent=1) + "\n")
 

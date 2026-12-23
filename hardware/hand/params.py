@@ -15,7 +15,7 @@ Mechanism, after Robonine (see NOTICE): one STS3215, a pinion and two racks. Cha
 from dataclasses import asdict, dataclass
 import hashlib
 import json
-from math import degrees, pi, tan
+from math import degrees, pi
 
 from robot.rack import EFFICIENCY, RADIUS, RATED, STALL
 
@@ -109,15 +109,19 @@ CAP_T = 1.
 SIDE = 2.4                  # side wall of the cartridge pocket
 SLIDE = .15                 # sliding clearance of the cartridge, per side
 
-# --- sprung toe. Stiffness and travel were agreed with package 3, the blade length follows from them.
+# --- sprung toe. Stiffness and travel were agreed with package 3. spring.py calculates the force of this shape and the height of its blades.
 K_TIP = 1.4                 # N/mm per finger
 GIVE = 3.                   # mm the toe can be pushed back
 OUT = .4                    # mm it can be pulled forward before the hook stops it. A narrower gap may fuse in the print
-BLADE_T = .8                # two 0.4 mm lines
-BLADE_B = 6.                # thickness of the cartridge along y. A blade is as high as blade_height() says, up to this
-BLADE_L = 21.6              # free length. Fixed, so that the cartridge fits for every plastic: only the height of the blades follows the stiffness
+BLADE_T = .8                # exactly two outer walls of Bambu's 0.20 mm Standard: .42 + (.42 - .2 (1 - pi/4)) = .797. At .84 a gap stays between them, .7 is less than two
+LAYER = .2                  # layer height. The blades stand on the print bed and are a whole number of layers high
+BLADE_B = 6.                # thickness of the cartridge along y. A blade is as high as spring.height() says, up to this
+BLADE_L = 21.2              # free length. Fixed, so that the cartridge fits for every plastic: only the height of the blades follows the stiffness
+BLADE_X = 146.2, 149.8      # back of the two blades on each side of the spine, at the spine
+LEAN = .9                   # their other end is this much further forward: the pull on the rails at the end of the way becomes a push at its start
 SPINE = 3.35                # half width of the spine between the blades
-BLADES = 4                  # two on each side of the spine, all bending alike
+CROSSBAR = 162.5            # its back
+NECK = 157.5, 2.            # from here to the crossbar a rail is only this wide (five lines), on its inner side
 MU_PRINT = .25              # assumed: printed PETG on steel and on itself, dry. Not measured
 
 # --- materials. PETG and TPU from the data sheets quoted in bimanual-fold hardware/gripper/cad/params.py
@@ -137,13 +141,12 @@ K_DRIVE = 50.               # N/mm per jaw between servo and finger tip, estimat
 CASE_CLEAR = .25            # servo case in its seat, per side
 CAP_CLEAR = 0.              # cap on the toe, per side
 THREAD3, THREAD25 = 2.5, 2.1        # holes that M3 and M2.5 screws cut their own thread into
-TRY = dict(SEAT=(9., 9.1, 9.2), BORE=(6.1, 6.2, 6.3, 6.4), GEAR_PLAY=(.10, .15, .25), CAP_CLEAR=(0., .1, .2))     # sizes on the coupon plates
-SPRING_COUPONS = dict(coupon_spring07=.7, coupon_spring09=.9)       # blade thickness, one and two dots
+TRY = dict(SEAT=(9., 9.1, 9.2), BORE=(6.1, 6.2, 6.3, 6.4), GEAR_PLAY=(.10, .15, .25), CAP_CLEAR=(0., .1, .2))     # sizes on the coupon plates, see tries()
 LIMITS = dict(GEAR_PLAY=(.05, .35), SEAT=(9., 9.3), CAP_CLEAR=(0., .3), SLIDE=(.10, .20), THREAD3=(2.4, 2.6), BORE=(6., 6.5),
               ROD_HOLE=(6., 6.2), CASE_CLEAR=(.15, .35), HORN=(6.8, 7.2), E_PETG=E_RANGE)      # smallest and largest number the page allows. All can be exported
 
 # --- bought screws: hexagon key or driver, by ISO 7380, 4762, 10642 and 4026
-KEYS = dict(set3="1.5 mm", button25="1.5 mm", button3="2 mm", flat3="2 mm", socket3="2.5 mm", flat5="3 mm", tap2="Phillips PH0 or PH1")
+KEYS = dict(set3="1.5 mm", button25="1.5 mm", button3="2 mm", flat3="2 mm", socket3="2.5 mm", flat5="3 mm", tap2="Phillips PH0 or PH1, shaft at most 3 mm thick")
 FACE_SCREWS = (131., 8.), (139., 12.)       # x and length of the countersunk M3 through face and heel
 ENCODER = 4096, 2048        # counts of the servo in one turn, and the count its command "set middle" gives to the present position
 
@@ -158,19 +161,11 @@ def turn(h):
     return degrees(h.opening / 2. / R_PITCH)
 
 
-def blade_height():
-    """Height of one blade along y: k = n E b t^3 / L^3 for guided blades side by side. 4.6 mm at 1500 MPa, 3.4 at 2050, 5.7 at 1200."""
-    return K_TIP * BLADE_L**3 / (BLADES * E_PETG * BLADE_T**3)
-
-
-def strain():
-    """Largest bending strain at full give."""
-    return 3. * BLADE_T * GIVE / BLADE_L**2
-
-
-def spring_grams(thick, e=None):
-    """Kitchen scales under the spring coupon with blades ``thick`` mm, pushed in by GIVE, if the plastic has the stiffness ``e``."""
-    return K_TIP * GIVE * (thick / BLADE_T)**3 * (e or E_PETG) / E_PETG * 1000. / 9.81
+def tries(name):
+    """Sizes on the coupon plates, from small to large. The number in use is always one of them: it takes the place of the nearest."""
+    now = globals()[name]
+    near = min(TRY[name], key=lambda v: abs(v - now))
+    return tuple(sorted(now if v == near else v for v in TRY[name]))
 
 
 def rod_length(h):
@@ -256,16 +251,21 @@ def sha():
 
 
 def problems():
-    """Design rules that need no CAD, as text."""
-    out = []
+    """Design rules that need no CAD, as text. Numbers that the page does not allow come first, and alone: nothing else is worth reading then."""
+    from . import spring
+    out = [f"{k} = {globals()[k]:g} is outside the page's range, {a:g} to {b:g}: a mistake in the print or a typing error, not a fit. See step 2 of the page of order.py"
+           for k, (a, b) in LIMITS.items() if not a - 1e-9 <= globals()[k] <= b + 1e-9]
+    if out:
+        return out
     if abs(R_PITCH - 1000. * RADIUS) > 1e-9:
         out.append("robot/rack.py uses another pinion radius")
-    if strain() > .02:
-        out.append(f"toe blades strain {strain():.3f}")
-    if not 3. <= blade_height() <= BLADE_B:
-        out.append(f"E_PETG = {E_PETG:.0f} MPa asks for spring blades {blade_height():.1f} mm high, possible are 3 to {BLADE_B:.0f}. Good readings of the "
-                   f"spring coupons lie between {E_RANGE[0]:.0f} and {E_RANGE[1]:.0f} MPa: see 'reading outside the range' on the page of order.py")
-    if TOE_WIDTH / 2. - SIDE - SLIDE - SPINE - BLADE_L < 2.5:
+    if not 3. <= spring.height() <= BLADE_B:
+        out.append(f"the toe spring needs blades {spring.height():.1f} mm high, possible are 3 to {BLADE_B:.0f}")
+    if spring.strain() > .02:
+        out.append(f"toe blades strain {spring.strain():.3f}")
+    if spring.bulge()[0] > .5 * SLIDE:
+        out.append(f"the rails of the toe spring move {spring.bulge()[0]:.2f} mm apart and would jam in the pocket")
+    if TOE_WIDTH / 2. - SIDE - SLIDE - SPINE - BLADE_L < NECK[1] + 1.:
         out.append("no room for the rails of the toe cartridge")
     for h in HANDS.values():
         if sleeve_stress(h, FORCE_SHARE) > .5 * BEND[1]:

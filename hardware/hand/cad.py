@@ -7,13 +7,13 @@ habits follow hardware/cx_gripper/model.py. Robonine published STEP and STL only
 guide and the fingers are modelled anew from its principle and measurements. See NOTICE. The palm is new.
 """
 from functools import lru_cache
-from math import cos, pi, radians, sin
+from math import atan2, cos, pi, radians, sin
 
 import cadquery as cq
 
 from robot import tooth
 
-from . import params as P
+from . import params as P, spring
 
 # part: (material, count per hand, side that lies on the print bed)
 PARTS = {
@@ -165,27 +165,27 @@ def skin(h):
     return solid(box(P.HEEL, P.HEEL_END, 0., P.SKIN, -h.heel / 2., h.heel / 2.))
 
 
-def cartridge(h=None, thick=None, give=0., mark=0):
-    """Flat spring: base and spine stay, rails and crossbar move. The rails stop on the base after GIVE. The blades stand on the print bed and
-    are only as high as the stiffness of the plastic asks. ``give`` draws it pushed in, with straight blades, for the clearance check.
-    ``mark``: dots on the base of a coupon."""
-    thick = thick or P.BLADE_T
+def cartridge(h=None, give=0.):
+    """Flat spring: base and spine stay, rails and crossbar move. The rails stop on the base after GIVE. The blades stand on the print bed, lean
+    towards the tip and are only as high as the stiffness of the plastic asks: spring.py. ``give`` draws it pushed in, with straight blades, for the
+    clearance check."""
     y0 = P.SKIN + P.FACE + P.SLIDE
     y1, out = y0 + P.BLADE_B, P.TOE_WIDTH / 2. - P.SIDE - P.SLIDE
-    spine, rail, tall = P.SPINE, P.SPINE + P.BLADE_L, P.blade_height()
-    base, stop = P.CAVITY + 6., P.CAVITY + 6. + P.GIVE
+    spine, rail, tall = P.SPINE, P.SPINE + P.BLADE_L, spring.height()
+    base, stop, (neck, thin), bar = P.CAVITY + 6., P.CAVITY + 6. + P.GIVE, P.NECK, P.CROSSBAR
     b = lambda x0, x1, z0, z1: box(x0, x1, y0, y1, z0, z1)
     m = lambda x0, x1, z0, z1: b(x0 - give, x1 - give, *sorted((z0, z1)))
     parts = [b(P.CAVITY + P.SLIDE, base, -out, out), b(base - .01, 159., -spine, spine), b(157.2, 159., -5.8, 5.8),
-             m(162.5, P.CAP, -out, out)]
+             m(bar, P.CAP, -out, out)]
     for s in (1, -1):
-        parts += [m(stop, 162.51, s * rail, s * out), m(154., 162.51, s * 6.3, s * 8.8), m(154., 157.2 - P.OUT, s * 3.9, s * 6.31)]
-        for x in (146.2, 149.8):
-            z0, z1 = s * (spine - .01), s * (rail + .01)
-            line = [(x, z0), (x + thick, z0), (x + thick - give, z1), (x - give, z1)]
+        parts += [m(stop, neck, s * rail, s * out), m(neck - .01, bar + .01, s * rail, s * (rail + thin)),
+                  m(154., bar + .01, s * 6.3, s * 8.8), m(154., 157.2 - P.OUT, s * 3.9, s * 6.31)]
+        thick = P.BLADE_T / cos(atan2(P.LEAN, P.BLADE_L))           # along x, for BLADE_T across the lines
+        for x in P.BLADE_X:
+            z0, z1, to = s * (spine - .01), s * (rail + .01), P.LEAN - give
+            line = [(x, z0), (x + thick, z0), (x + thick + to, z1), (x + to, z1)]
             parts.append(cq.Workplane("XZ", origin=(0, y0 + tall, 0)).polyline(line).close().extrude(tall).val())
     cuts = [rod("y", 1.7, y0 - 1, y1 + 1, P.FACE_SCREWS[1][0], z) for z in (-20., 20.)]
-    cuts += [rod("y", 1.2, y1 - .6, y1 + 1, P.CAVITY + 3., 4. * i - 2. * (mark - 1)) for i in range(mark)]
     mid = (y0 + y1) / 2.
     for z in (-16., 16.):                                           # M3 nuts drop in from outside and lie on a flat
         cuts += [box(163.6 - give, 166.1 - give, mid - 2.8, y1 + 1, z - 3.25, z + 3.25), rod("x", 1.7, 162. - give, 168., mid, z)]
@@ -367,7 +367,8 @@ def placed(hand, opening=0., give=0.):
     return out
 
 
-# --- fit coupons: print these first. One to four dots or notches mark growing clearance. ------------------
+# --- fit coupons: print these first. One to four dots or notches mark growing clearance. The number in use is always among them, so a number
+# that was typed in is on the next coupon before it is in a real part. -------------------------------------
 def dots(n, x, y, z):
     return [cq.Solid.makeCylinder(.9, .6, cq.Vector(x + 2.6 * i, y, z), cq.Vector(0, 0, 1)) for i in range(n)]
 
@@ -375,7 +376,7 @@ def dots(n, x, y, z):
 def coupon_seats():
     """Three sleeve seats with their ledge, printed upright like the ones in the finger."""
     out = box(0, 46, 0, 15, 0, 14)
-    for i, d in enumerate(P.TRY["SEAT"]):
+    for i, d in enumerate(P.tries("SEAT")):
         x = 8. + 15. * i
         out = out.cut(rod("z", d / 2., P.LEDGE, 15, x, 6.), rod("z", P.ROD_D / 2. + .7, -1, 15, x, 6.)).fuse(*dots(i + 1, x - 4., 12.8, 13.99))
     return solid(out)
@@ -383,7 +384,7 @@ def coupon_seats():
 
 def coupon_sleeve(i):
     """20 mm of sleeve, printed lying down like the real one. Notches in the end count the bores."""
-    out = sleeve(P.BROAD, 0., P.TRY["BORE"][i], (0., 20.)).translate(cq.Vector(-P.ROD_X, 0, 0))
+    out = sleeve(P.BROAD, 0., P.tries("BORE")[i], (0., 20.)).translate(cq.Vector(-P.ROD_X, 0, 0))
     return solid(out.cut(*[box(-.4, .4, -1, .8, 0., 9.).rotate(cq.Vector(0, 0, 0), cq.Vector(0, 1, 0), 30. * k - 15. * i) for k in range(i + 1)]))
 
 
@@ -420,16 +421,15 @@ def flat(piece, x0):
 def coupons():
     out = dict(coupon_frame=coupon_frame(), coupon_pinion=build("pinion", "slim"), coupon_mesh=coupon_mesh(), coupon_seats=coupon_seats())
     out.update({f"coupon_sleeve{i + 1}": coupon_sleeve(i) for i in range(len(P.TRY["BORE"]))})
-    for i, play in enumerate(P.TRY["GEAR_PLAY"], 1):
+    for i, play in enumerate(P.tries("GEAR_PLAY"), 1):
         gear = pinion(play=play, hub=False).translate(cq.Vector(0, -P.AXIS_Y, 0))
         out[f"coupon_gear{i}"] = solid(flat(gear, P.GEAR[1]).fuse(*dots(i, -2.6, 5.2, P.GEAR[2] - P.GEAR[1] - .01)))
         bar = coupon_bar(play).translate(cq.Vector(0, -P.AXIS_Y, 0))
         out[f"coupon_rack{i}"] = solid(flat(bar, P.RACK[0]).fuse(*dots(i, -2.6, 14.6, P.RACK[1] - P.RACK[0] - .01)))
     out["coupon_toe"] = toe(width=20.)
-    for i, c in enumerate(P.TRY["CAP_CLEAR"], 1):
+    for i, c in enumerate(P.tries("CAP_CLEAR"), 1):
         out[f"coupon_cap{i}"] = cap(width=cap_width(i), clear=c, mark=i)
-    for i, (name, thick) in enumerate(P.SPRING_COUPONS.items(), 1):
-        out[name] = cartridge(thick=thick, mark=i)
+    out["coupon_spring"] = build("cartridge", "slim")               # the real one: a good one can go into the hand
     out["coupon_pocket"] = solid(finger(P.SLIM).intersect(box(P.HEEL + 2., P.HEEL_END, -1, 20, -40, 40)))
     out["coupon_face"] = face(P.SLIM)
     return out
@@ -440,35 +440,25 @@ def cap_width(i):
     return 20. - 2. * i
 
 
-def sizes(name):
-    return ", ".join(f"{v:g}" for v in P.TRY[name])
-
-
-GEARS = f"gear n turns on the post of coupon_mesh with rack n between it and the ledge. Take the smallest n that runs free: GEAR_PLAY {sizes('GEAR_PLAY')}"
-
-
-def spring_text(name):
-    good = [P.spring_grams(P.SPRING_COUPONS[name], e) for e in P.E_RANGE]
-    return (f"push the toe end {P.GIVE:g} mm in against kitchen scales. {good[0]:.0f} to {good[1]:.0f} g is good. "
-            f"E_PETG = {P.E_PETG:.0f} x reading / {P.spring_grams(P.SPRING_COUPONS[name]):.0f} g")
+GEARS = "gear n turns on the post of coupon_mesh with rack n between it and the ledge. Take the smallest n that runs free: GEAR_PLAY, sizes on the page"
 
 
 # coupon: (material, side on the bed, what to try and which parameter it settles, bought parts it needs)
 COUPONS = {
     "coupon_frame": ("petg", "x-", "the servo drops into its seat and three of its own screws bite; both rods push in and out by hand; the bearing "
-                     "turns; with coupon_pinion on the servo, rack 2 slides on the two ledges between the bearing and the gear",
+                     "turns; with coupon_pinion on the servo, the rack of the present GEAR_PLAY slides on the two ledges between the bearing and the gear",
                      "servo with horn, 6 mm tube, 683ZZ, M3x10"),
     "coupon_pinion": ("petg", "x+", "the real gear. Four M3x4 set screws, turned through the horn until 1.5 mm stand out, enter all four holes: HORN. "
-                      "Then it drives rack 2 in coupon_frame", "servo horn, M3x4 set screws, M3x8"),
+                      "Then it drives a rack coupon in coupon_frame", "servo horn, M3x4 set screws, M3x8"),
     "coupon_mesh": ("petg", "z-", "post and ledge for the gear and rack coupons", ""),
-    "coupon_seats": ("petg", "z-", f"a coupon sleeve pushes in by hand and stays: SEAT {sizes('SEAT')} by dots", ""),
-    **{f"coupon_sleeve{i}": ("petg", "z-", f"slides along the tube without rattling. Smallest that runs free: BORE {sizes('BORE')} by notches",
+    "coupon_seats": ("petg", "z-", "a coupon sleeve pushes in by hand and stays: SEAT, dots count the sizes on the page", ""),
+    **{f"coupon_sleeve{i}": ("petg", "z-", "slides along the tube without rattling. Smallest that runs free: BORE, notches count the sizes on the page",
                              "6 mm tube") for i in range(1, len(P.TRY["BORE"]) + 1)},
     "coupon_toe": ("petg", "z-", "carries the cap coupons", ""),
     **{f"coupon_{k}{i}": ("petg", "z-", GEARS, "") for k in ("gear", "rack") for i in range(1, len(P.TRY["GEAR_PLAY"]) + 1)},
-    **{f"coupon_cap{i}": ("tpu", "z-", f"slides onto coupon_toe by hand and stays in its groove: CAP_CLEAR {sizes('CAP_CLEAR')} by notches", "")
+    **{f"coupon_cap{i}": ("tpu", "z-", "slides onto coupon_toe by hand and stays in its groove: CAP_CLEAR, notches count the sizes on the page", "")
        for i in range(1, len(P.TRY["CAP_CLEAR"]) + 1)},
-    **{name: ("petg", "y-", spring_text(name), "kitchen scales") for name in P.SPRING_COUPONS},
-    "coupon_pocket": ("petg", "y+", "with coupon_face screwed on, either spring slides freely and without tilting: SLIDE. An M3 screw bites in "
+    "coupon_spring": ("petg", "y-", "the spring of the hand itself. Pressed on kitchen scales until its rails touch the base: E_PETG, grams on the page", "kitchen scales"),
+    "coupon_pocket": ("petg", "y+", "with coupon_face screwed on, coupon_spring slides freely and without tilting: SLIDE. An M3 screw bites in "
                       "its holes", "M3x8 and M3x12 countersunk"),
     "coupon_face": ("petg", "y+", "covers coupon_pocket; four countersunk heads end flush", "")}
