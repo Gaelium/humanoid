@@ -336,6 +336,50 @@ class Scorer(unittest.TestCase):
         self.assertEqual({tuple(sorted(x["pair"])): x["peak_N"] for x in z.seen}, {k: sum(f) for k, f in total.items()})
         self.assertGreater(max(map(len, total.values())), 1)
 
+    def test_a_finger_on_a_finger_is_one_pair(self):
+        """A finger is three shapes that count as one, and MuJoCo names two fingers that press on each other in either order, also within one step. By
+        the compiled reader and by the one in numpy."""
+        class Sum:
+            """The force of each two parts at every step, in whatever order they come."""
+            def __init__(self):
+                self.peak, self.orders, self.wrench = {}, set(), np.zeros(6)
+
+            def near(self, bot):
+                return bot.i > 600 * bot.count                          # the jaws need 3.1 s to close
+
+            def __call__(self, bot, *_):
+                self.between(bot)
+
+            def between(self, bot, *_):
+                now = {}
+                for j, pair in enumerate(bot.v.contact.geom):
+                    a, b = (bot.mon.pad_alias.get(int(g), int(g)) for g in pair)
+                    if a in bot.mon.robot and b in bot.mon.robot:
+                        mj.mj_contactForce(bot.m, bot.v, j, self.wrench)
+                        self.orders.add((a, b))
+                        now[frozenset((a, b))] = now.get(frozenset((a, b)), 0.) + self.wrench[0]
+                for k, f in now.items():
+                    self.peak[k] = max(self.peak.get(k, 0.), f)
+        seen = []
+        for compiled in (True, False):
+            z, own = grazes.Grazes(), Sum()
+            with contextlib.nullcontext() if compiled else patch.object(grazes, "library", lambda: (None, None, "not built")):
+                bot, q = self.low(.1, stepper=sim.STEPPERS["c"], observers=(z, own))
+                bot.enable()
+                for i in range(700):                                    # both hands are in the air and close on nothing
+                    bot.step(api.Command(t=.005 * i, q=dict(a=q[:6].copy(), b=q[6:].copy()), base=(0., 0.), phase="Enter", jaw={k: api.Grip(bot.plan.gap, 30.) for k in "ab"}))
+            self.assertEqual((z.eye is not None, z.unread()), (compiled, 0))
+            self.assertTrue(any((b, a) in own.orders for a, b in own.orders), "no contact came in both orders, so this proves nothing")
+            rows = [x for x in z.all() if x["kind"] == "robot"]
+            name = lambda k: tuple(bot.m.geom(g).name for g in sorted(k))
+            self.assertEqual({(x["part"], x["thing"]) for x in rows}, set(map(name, own.peak)))
+            for k, f in own.peak.items():
+                self.assertAlmostEqual(max(x["peak_N"] for x in rows if (x["part"], x["thing"]) == name(k)), f, delta=.006)
+            self.assertGreater(max(own.peak.values()), verdict.HIT_N)
+            self.assertTrue(z.found()["hits"])
+            seen.append(z.report())
+        self.assertEqual(*seen)
+
     def test_the_python_stepper_takes_over_in_the_middle(self):
         z = grazes.Grazes()
         whole = grazes.Grazes()
