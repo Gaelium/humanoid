@@ -15,7 +15,6 @@ import sys
 
 from .predict import TRIES
 from .kin import HERE
-from .setup import ASK
 
 OUT = HERE.parent / ".local" / "arm" / "owner"
 K3 = (
@@ -38,7 +37,8 @@ STEPS = (
         "No corner lets a sheet of paper under it and the base does not rock. Turning axis at least 70 mm from the table's rear edge",
         "Clear table: 650 mm in front of the turning axis and to both sides. The power switch is within your reach")),
     ("Wake it up, torque off", "The arm must not move by itself in this step.", (
-        "Run Simulo's zero wizard. Write private/arm.json: {\"base_fixed\": true, \"port\": \"...\", \"profile\": \"profile.json\"}",
+        "Run Simulo's zero wizard and save its servo profile as private/profile.json",
+        "Write private/arm.json: {\"base_fixed\": true, \"port\": \"the arm's serial port\", \"profile\": \"profile.json\"}",
         "Terminal 1, stays open: python -m arm.run bridge --owner-at-the-switch",
         "Terminal 2: python -m arm.calibrate joints private/cal1 --owner-at-the-switch. You turn each joint by hand and set the fingertips 50 mm apart; "
         "21 mm behind the tips the ruler should show 45.3 mm. Then add \"joints\": \"cal1/joints.json\" to private/arm.json")),
@@ -58,8 +58,8 @@ STEPS = (
 STOP = ("Any key stops the arm at once. If the screen says TORQUE MAY STILL BE ON, switch the arm's power off: "
         "no program can do it for you then. Without torque the arm drops, so keep hands and glass from under it.")
 CSS = """@page{size:letter;margin:13mm}
-body{font:9.8pt/1.34 Helvetica,Arial,sans-serif;color:#172d3f;margin:0;max-width:190mm}
-h1{font-size:17pt;margin:0 0 1mm}h2{font-size:12pt;margin:3.2mm 0 .6mm}p{margin:.4mm 0 1mm}ul{list-style:none;margin:0;padding:0}
+body{font:9.4pt/1.29 Helvetica,Arial,sans-serif;color:#172d3f;margin:0;max-width:190mm}
+h1{font-size:16pt;margin:0 0 1mm}h2{font-size:11.5pt;margin:2.7mm 0 .5mm}p{margin:.4mm 0 1mm}ul{list-style:none;margin:0;padding:0}
 li{padding:.55mm 0 .55mm 6.5mm;position:relative}li:before{content:"";position:absolute;left:0;top:1.3mm;width:3.2mm;height:3.2mm;border:.3mm solid #172d3f}
 .stop{border:.6mm solid #a03020;padding:1.6mm 2.5mm;margin:2.5mm 0}table{border-collapse:collapse;width:100%;margin:2mm 0}
 td,th{border:.2mm solid #a8b9bf;padding:1.35mm 1.8mm;text-align:left}th{background:#e8f3ef}section{break-after:page}small{color:#52656f}"""
@@ -80,8 +80,7 @@ def checklist():
     out = "<h1>Real arm: what only you can do</h1><p>In this order: the shortest way to a first calibrated pick. Leave a reading empty if you do not know it; it then counts as unknown.</p>"
     for n, (title, lead, items) in enumerate(STEPS, 1):
         out += f"<h2>{n}. {e(title)}</h2><p>{e(lead)}</p><ul>" + "".join(f"<li>{e(i)}</li>" for i in items) + "</ul>"
-    out += f'<p class="stop"><b>Stop.</b> {e(STOP)}</p><h2>Questions for private/arm.json</h2><ul>'
-    out += "".join(f"<li><b>{k}</b>: {e(v)}</li>" for k, v in ASK.items()) + "</ul>"
+    out += f'<p class="stop"><b>Stop.</b> {e(STOP)}</p>'
     out += "<p><small>Written by arm/checklist.py. A try counts as success when the object was lifted 2 cm, rests within 2 cm of its goal and stands or lies as before, jaws off.</small></p>"
     return page("Real arm checklist", out)
 

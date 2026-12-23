@@ -1,7 +1,9 @@
 """The arm behind the shared interface, on made-up time: limits, stops, the guard, the stop key, the fit and the gate.
 Faults on the wall clock behind the real bridge code are arm/faults.py's job, through the queue."""
+import argparse
 import json
 import os
+import subprocess
 import tempfile
 import time
 import unittest
@@ -325,7 +327,7 @@ class Owner(unittest.TestCase):
         self.assertEqual(at, sorted(at))
         self.assertEqual(len(checklist.blanks()["depth"]), 15)
         for k in setup.ASK:
-            self.assertIn(k, page)
+            self.assertIn(f"&quot;{k}&quot;: ", page)
 
 
 class Feel(unittest.TestCase):
@@ -372,6 +374,32 @@ class Numbers(unittest.TestCase):
                 predict.check(f.name, CONFIG, "block")
         for path in predict.FOLDER.glob("*.json"):          # nothing is frozen before the arm is calibrated
             self.assertEqual(json.loads(path.read_text())["status"], "calibrated")
+
+    def test_a_committed_prediction_opens_the_gate_and_the_runner_plays_it(self):
+        """The whole way of a try, with a folder of its own as the repository: refused, committed, played in order, scored."""
+        p = dict(status="uncalibrated", jaw="stock", profile="mock", code=trial.plays_hash(), sheet=None, margin=.15, ranges=predict.ASSUMED, objects=dict(
+            block=dict(expected_rate=1., twenty_tries_90=[2, 2], options={}, tests=[TEST, dict(TEST, pick="P5", goal="P8")])))
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(predict, "HERE", Path(tmp).resolve() / "arm"), \
+                mock.patch.object(predict, "FOLDER", Path(tmp).resolve() / "arm" / "predictions"):
+            git = lambda *a: subprocess.run(["git", "-C", tmp, "-c", "user.name=t", "-c", "user.email=t@t", *a], check=True, capture_output=True)
+            path = predict.FOLDER / "p.json"
+            path.parent.mkdir(parents=True)
+            path.write_text(json.dumps(p))
+            git("init")
+            with self.assertRaisesRegex(setup.Refused, "not committed"):
+                predict.check(path, CONFIG, "block")
+            git("add", "-A"), git("commit", "-m", "prediction")
+            self.assertEqual(predict.check(path, CONFIG, "block"), p)
+            with self.assertRaisesRegex(setup.Refused, "own calibration"):
+                predict.check(path, setup.check(dict(port="/dev/ttyACM0", base_fixed=True, profile=setup.mock_profile())), "block")
+            a = argparse.Namespace(prediction=str(path), object="block", out=tmp + "/tries", hidden_arm=3, fast=True)
+            got = [run.next_try(a, CONFIG, p) for _ in range(3)]
+            self.assertEqual([r and r["request"]["test"]["pick"] for r in got], ["P4", "P5", None])
+            s = run.score(a.prediction, a.out, p)[0]
+            self.assertEqual((s["source"], s["tries"], s["of"]), (["mock"], 2, 2))
+            path.write_text(json.dumps(dict(p, margin=.9)))
+            with self.assertRaisesRegex(setup.Refused, "not committed"):
+                predict.check(path, CONFIG, "block")
 
     def test_tries_are_taken_in_order_and_kept(self):
         with tempfile.TemporaryDirectory() as tmp:
