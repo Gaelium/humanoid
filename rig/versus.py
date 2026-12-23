@@ -12,8 +12,8 @@ of the model text is checked. The other side runs under the interpreter of the G
 exist only as host code. The host steps the same state beside it, which gives the monitors the contacts, forces and sensors
 of that state, and then takes over the position and speed the GPU found. Its record also says how far a single GPU step is
 from a host step. With "ticks" a run ends early (5 ms each): then it has no verdict and is only good for timing.
-``speed`` times many copies of one real model at once, which is how a GPU could pay off, and ``pictures`` compares drawing a
-view of the hand on the GPU and on the CPU.
+The other entries time what a GPU can be good for here, each against one CPU: ``speed`` many copies of one real model at
+once, ``reach`` inverse kinematics of many poses, ``pictures`` a view of the hand.
 """
 import argparse
 import csv
@@ -343,6 +343,34 @@ def pictures(p):
         other(["draw", tmp], sys.executable, dict(os.environ, CUDA_VISIBLE_DEVICES="", LIBGL_ALWAYS_SOFTWARE="1",
                                                   __EGL_VENDOR_LIBRARY_FILENAMES="/usr/share/glvnd/egl_vendor.d/50_mesa.json"))
         return dict(p, gpu=gpu, cpu=json.loads(Path(tmp, "rows.json").read_text()))
+
+
+def reach(p):
+    """Inverse kinematics of p["poses"] random hand poses for both arms and elbow branches: the numpy solver of fable on one
+    CPU against its copy on the GPU, cx/ik_warp.py, with transfers. Collisions are not part of it."""
+    os.environ["CX_GPU_GUARDED"] = "1"          # the lane is the guard
+    from cx import ik_bench, ik_warp
+    from fable import kin
+    from . import planning
+    arms = planning.skill_for(dict(block="homesone", index=4))[1].w.arms
+    low, high = [.1, -.7, .3, -np.pi, -.8, -np.pi, -.1], [1.1, .7, 1.4, np.pi, 1.65, np.pi, .4]
+    n = p["poses"] // 8 * 8
+    arrays = dict(stations=np.random.default_rng(1).uniform(low, high, (n, 7)), counts=np.full(n // 8, 8, dtype=np.int32),
+                  geometry=np.array([[a.side, a.link, a.shoulder, a.x0, a.offset, *a.lower, *a.upper] for a in (arms["a"], arms["b"])]))
+    screen, times = ik_warp.Screen(arrays), {}
+    for turn in range(6):
+        for name, f in (("cpu", lambda: ik_bench.vector(kin, arrays)), ("gpu", lambda: screen.run(arrays, True)),
+                        ("gpu_line_minimum", lambda: screen.run(arrays, False))):
+            t = time.perf_counter()
+            found = f()[0]
+            if turn:                            # the first turn only warms up
+                times.setdefault(name, []).append(time.perf_counter() - t)
+            if name == "cpu":
+                want = found
+            elif not (same := ik_bench.compare(want, found))["passed"]:
+                raise RuntimeError(f"{name}: {same}")
+    return dict(p, solutions=4 * n, reachable=int((want["margin"] >= 0).sum()), largest_difference=same["maxima"],
+                ms={k: round(1000 * float(np.median(v)), 2) for k, v in times.items()})
 
 
 def rows(conditions, block="homesone"):
