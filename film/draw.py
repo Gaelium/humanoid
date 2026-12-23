@@ -247,13 +247,16 @@ def single(take, ref, out, speed=1., watch=None, stills=None):
         if z:
             put(draw, 24, 1010, f"{z['t']:.1f} s: {z['text']}", 40, RED if z["bad"] else TEAL, True, width=W - 48)
         elif not r["executed"]:
-            put(draw, 24, 1010, words.reason(r, None), 40, RED, True, width=W - 48)
+            put(draw, 24, 1010, words.reason(r, []), 40, RED, True, width=W - 48)
         elif not take["about"]["furniture"]:
-            put(draw, 24, 1012, "The green ring is the goal. It is drawn into the picture, the robot does not see it.", 32, GREY, width=W - 48)
+            noun = words.THINGS.get(r["request"]["task"], words.NOUNS[r["request"]["task"]])
+            put(draw, 24, 1012, f"The {noun} has to end on the green ring. The ring is only drawn into the picture, the robot does not see it.", 32, GREY, width=W - 48)
+        else:
+            put(draw, 24, 1012, words.WANTED[r["request"]["task"]], 32, GREY, width=W - 48)
         return picture
 
     word, color = verdict_words(r)
-    rows = [(word, 96, color, True), (words.reason(r, first), 44, WHITE, False), (told(ref, r) + ".", 40, WHITE, True),
+    rows = [(word, 96, color, True), (words.reason(r, take.moments), 44, WHITE, False), (told(ref, r) + ".", 40, WHITE, True),
             (source(take, label) + f". A replay in MuJoCo {MUJOCO} that ends in the same state as the scored run. Not a real robot.", 28, GREY, False)]
     if not r["executed"]:
         rows[3] = (source(take, label) + ". The planner refused, so this is a still picture of the start. Not a real robot.", 28, GREY, False)
@@ -341,7 +344,7 @@ def pair(takes, refs, out, speed=1., watch=None, stills=None):
             sign(draw, x + 56, 300, 56, r["delivered_with_touch"])
             y = put(draw, x + 140, 262, word, 66, color, True)
             y = put(draw, x, y + 40, words.controller(r), 34, bold=True, width=860, most=3) + 14
-            y = put(draw, x, y, words.reason(r, take.first), 36, width=860, most=6) + 14
+            y = put(draw, x, y, words.reason(r, take.moments), 36, width=860, most=6) + 14
             y = put(draw, x, y, told(ref, r) + ".", 34, WHITE, True, width=860, most=3) + 14
             put(draw, x, y, source(take, ref.get("label", "")) + ".", 26, GREY, width=860, most=4)
         put(draw, 40, H - 60, f"Replays in MuJoCo {MUJOCO} that end in the same states as the scored runs. Not a real robot.", 28, GREY)
@@ -415,11 +418,7 @@ def grid(takes, refs, out, speed=1., watch=None, stills=None):
             if done:
                 over[not ok] += 1
                 color = GREEN if ok else RED
-                image = Image.blend(image, Image.new("RGB", image.size, INK), .45)
-                d = ImageDraw.Draw(image)
-                sign(d, size[0] // 2, size[1] // 2 - 22, 46, ok)
-                for dy, line in ((32, "delivered" if ok else "failed"), (66, "" if ok else words.SHORT[r["cause"]])):
-                    d.text((size[0] // 2, size[1] // 2 + dy), line, font=face(28, True), fill=WHITE, anchor="ma", stroke_width=3, stroke_fill=INK)
+                strip(ImageDraw.Draw(image), size, ok, "" if ok else words.short(r, take.moments))
             elif first and t >= first["t"]:
                 d = ImageDraw.Draw(image)
                 put_low(d, size, first["short"])
@@ -444,6 +443,17 @@ def grid(takes, refs, out, speed=1., watch=None, stills=None):
         put(draw, 24, H - 48, "Every request is shown, failures too. The replays end in the same states as the scored runs. Not a real robot.", 30, GREY, width=W - 48)
         return last
     return roll(out, clock, frame, ending, watch, stills, cameras=cams)
+
+
+def strip(draw, size, good, why):
+    """The verdict of a tile along its lower edge, so that the end state stays in view."""
+    high = 74 if why else 44
+    y = size[1] - high
+    draw.rectangle((0, y, *size), fill=GREEN if good else RED)
+    draw.text((52, y + 4), "delivered" if good else "failed", font=face(30, True), fill=INK)
+    sign(draw, 26, y + high // 2, 18, good)
+    if why:
+        put(draw, 52, y + 39, why, 28, INK, width=size[0] - 58)
 
 
 def put_low(draw, size, text):

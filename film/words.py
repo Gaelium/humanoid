@@ -11,6 +11,7 @@ TASKS = dict(cup="Move the cup to the green ring", mug="Move the mug to the gree
 NOUNS = dict(cup="cup", mug="mug", bowl="bowl", plate="plate", spoon="spoon", block="block", scrubber="sponge", drawer="drawer", cupboard="cupboard",
              shelf="jar", handoff="box", bin="bin", sink="cup, sink", rack="cup, rack", palmbrush="brush")
 THINGS = dict(sink="cup", rack="cup")
+WANTED = dict(drawer="The drawer has to be open by at least 120 mm at the end.", cupboard="The door has to be open by at least 24 degrees at the end.")     # robot/home.py, gate "open"
 PHASES = {"Stand by": "waits", "Approach": "drives to the place", "Park": "stops there", "Reach": "moves the arm over", "Advance": "drives closer", "Enter": "lowers the hand",
           "Descend": "lowers the hand", "Grip": "closes the fingers", "Lift": "lifts", "Pull": "pulls", "Transfer": "carries", "Present": "holds it out", "Receive": "the other hand comes",
           "Share": "both hands hold it", "Yield": "the first hand lets go", "Separate": "the hands part", "Clear donor": "the first hand moves away", "Press": "presses down", "Wipe": "wipes",
@@ -24,7 +25,7 @@ CAUSES = dict(seeing="the camera estimate was wrong or missed something", reachi
 SHORT = dict(seeing="did not see right", reaching="went wrong reaching", gripping="no firm grip", carrying="went wrong carrying",
              releasing="went wrong letting go", refusing="did not move", simulation="program broke")
 ENDS = dict(place="The {} ended too far from its goal", stable="The {} did not stand still at the end", reorient="The {} ended turned the wrong way",
-            open="The {} was not opened far enough", work="Too little was wiped", release="The hand did not let go")
+            open="The {} was not opened far enough", work="It wiped too short a way or pressed too hard", release="The hand did not let go")
 PARTS = (("l(pad|strip|nose|stem)|r(pad|strip|nose|stem)", "fingers"), ("palm|carrier|guide", "hand"), ("yoke|pitch.*|gear.*|pinion.*|spindle|trunnion", "wrist"),
          ("fore|riser|drop|yawcase|beltcase", "forearm"), ("upper|block|ballast", "upper arm"))
 ROOM = (("surface|draining_board|basin", "table"), ("upper_unit", "wall cabinet"), ("tine.*|wire.*|basket.*", "dish rack"), ("lip.*|tap|spout", "sink"),
@@ -86,13 +87,13 @@ def errors(c, short=False):
 
 
 def moments(take):
-    """What a viewer should see happen, in order: [{t, text, short, bad, at}]. at: where, or None. Times are those of the scorer."""
+    """What a viewer should see happen, in order: [{t, text, short, bad, at, contact}]. at: where, or None. Times are those of the scorer."""
     r, about = take["record"], take["about"]
     m, article, task = r["metrics"], about["article"], r["request"]["task"]
     seen, out, noun = m.get("observed") or {}, [], THINGS.get(task, NOUNS[task])
 
-    def add(t, text, short, bad=True, at=None):
-        out.append(dict(t=float(t), text=text, short=short, bad=bad, at=at))
+    def add(t, text, short, bad=True, at=None, contact=False):
+        out.append(dict(t=float(t), text=text, short=short, bad=bad, at=at, contact=contact))
     pressed = [z for z in seen.get("touches") or () if z["peak_N"] > verdict.TOUCH_N]
     side = dict(a="left", b="right")
     if seen.get("accident_s") is not None:
@@ -103,9 +104,9 @@ def moments(take):
         if z:
             pressed = [y for y in pressed if y is not z]
             text += f" with {z['peak_N']:.0f} N"
-        add(t, text, text.split(" with ")[0].removeprefix("The "), at=at)
+        add(t, text, re.sub(r"^The .*? (?=hit |closed )", "", text.split(" with ")[0]), at=at, contact=True)
     for z in pressed:
-        add(z["start"], f"The {side[z['hand']]} fingers pressed on the table with {z['peak_N']:.0f} N, the limit is {verdict.TOUCH_N:.0f} N", "pressed too hard")
+        add(z["start"], f"The {side[z['hand']]} fingers pressed on the table with {z['peak_N']:.0f} N, the limit is {verdict.TOUCH_N:.0f} N", "pressed too hard", contact=True)
     for z in seen.get("touches") or ():
         if z["deliberate"] and z["peak_N"] <= verdict.TOUCH_N:
             add(z["start"], f"The {side[z['hand']]} hand feels for the table: {z['peak_N']:.1f} N, the limit is {verdict.TOUCH_N:.0f} N", "feels the table", False)
@@ -140,11 +141,28 @@ def ending(r):
     return ENDS[wrong[0]].format(noun)
 
 
-def reason(r, first):
-    """One or two sentences under the word FAILED or DELIVERED."""
+def blame(r, moments):
+    """-> (first thing that went wrong, first contact that must not be), either may be None. When the end state is right, the contact is why it failed."""
+    bad = [z for z in moments if z["bad"]]
+    return next(iter(bad), None), next((z for z in bad if z["contact"]), None)
+
+
+def reason(r, moments):
+    """A few sentences under the word FAILED or DELIVERED."""
     if r["delivered_with_touch"]:
         return "The task was done with no collision, no drop and nothing pressed too hard."
     if not r["executed"]:
         return "The robot found no safe way and did not move." if r["cause"] == "refusing" else f"The robot did not move: {CAUSES[r['cause']]}."
-    what = [x for x in (first and first["text"], ending(r)) if x] or [CAUSES[r["cause"]].capitalize()]
-    return ". ".join(what) + "."
+    first, touch = blame(r, moments)
+    noun, end = THINGS.get(r["request"]["task"], NOUNS[r["request"]["task"]]), ending(r)
+    what = [z["text"] for z in ([first] if touch in (None, first) else [first, touch]) if z]
+    if end or touch:
+        what.append(end or f"The {noun} ended where it should, but such a contact counts as a failure")
+    return ". ".join(what or [CAUSES[r["cause"]].capitalize()]) + "."
+
+
+def short(r, moments):
+    """The same in a few words, for a small picture."""
+    first, touch = blame(r, moments)
+    z = first if ending(r) else touch or first
+    return z["short"] if z else SHORT[r["cause"]]

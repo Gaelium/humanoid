@@ -216,9 +216,19 @@ class Pictures(unittest.TestCase):
         self.assertEqual(words.hit("blpad", "surface", [], "mug"), "The right fingers hit the table")
         self.assertEqual(words.hit("upper_unit", "aupper", [], "mug"), "The left upper arm hit the wall cabinet")
         self.assertIn("extra step", words.phase("+Second look"))
+        r = made([("collision", 9.)], interference=["apalm", "upper_unit"])
+        r["metrics"]["observed"]["touches"] = [dict(start=9., end=9.1, hand="a", peak_N=40., deliberate=False)]
+        z = words.moments(dict(record=r, touches=[(9., "apalm", "upper_unit", [0., 0., 1.])], about=dict(article=["cup"], hands=["a"])))[0]
+        self.assertEqual((z["text"], z["short"], z["t"], z["at"]), ("The left hand hit the wall cabinet with 40 N", "hit the wall cabinet", 9., [0., 0., 1.]))
         for cause in record.CAUSES[1:]:
             self.assertTrue(words.CAUSES[cause] and words.SHORT[cause])
-        self.assertIn("did not move", words.reason(made(refusal="no_path"), None))
+        self.assertIn("did not move", words.reason(made(refusal="no_path"), []))
+        for short in (*words.SHORT.values(), "hit the wall cabinet", "hit the object beside it", "hit the cabinet below", "closed on nothing", "pressed too hard", "nearly tipped over", "simulator broke"):
+            draw.strip(clip.canvas(size=(372, 228))[1], (372, 228), False, short)
+        lost = made([("collision", 9.)], interference=["blpad", "brpad"], first_loss=[8., "Lift", "a"], task="plate")
+        seen = words.moments(dict(record=lost, touches=[], about=dict(article=["plate"], hands=["a", "b"])))
+        self.assertEqual(words.reason(lost, seen), "The grip on the plate was lost. The right fingers closed on nothing. The plate ended where it should, but such a contact counts as a failure.")
+        self.assertEqual(words.short(lost, seen), "closed on nothing")      # it stands on its goal: the grip is not why it failed
         self.assertEqual(draw.told(dict(count=[15, 30]), None), "15 of 30 requests delivered by this controller with these errors")
 
     def test_the_clock_stops_once_at_the_event(self):
