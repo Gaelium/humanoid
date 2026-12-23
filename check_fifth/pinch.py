@@ -97,6 +97,16 @@ def last(p):
     return dict(tried=tried)
 
 
+def fine(p):
+    """The given openings one after the other, until a pinch above 10 N is in no list of the record."""
+    tried = []
+    for more in p["more"]:
+        tried.append(once(p["index"], p["start"], 30., more))
+        if any(z[4] > 10. for z in tried[-1]["mine"]) and not tried[-1]["hits"]:
+            break
+    return dict(tried=tried)
+
+
 if __name__ == "__main__":
     for x in rows(sys.argv[1]).values():
         print(x["params"], x["error"][-800:] if x["status"] != "done" else "")
