@@ -190,7 +190,7 @@ def hard(runs):
 def hitting(p):
     where = "; ".join(f"{k}: {', '.join(map(str, v))}" for k, v in p["taken_from"].items())
     return (f"hit limit {p['limit_N']:g} N for every other forbidden contact, at any physics step, however short: {p['over_limit']} of {p['runs']} executed runs went over it"
-            + f", highest peak {p['peak_N']:.0f} N" * bool(p["over_limit"]) + f"\nTHE RULE FOR HARD HITS TOOK {p['taken']} RUNS FROM THE HEADLINE" + f" ({where})" * bool(where))
+            + f", highest peak {p['peak_N'] or 0:.0f} N" * bool(p["over_limit"]) + f"\nTHE RULE FOR HARD HITS TOOK {p['taken']} RUNS FROM THE HEADLINE" + f" ({where})" * bool(where))
 
 
 def summary(runs):

@@ -919,6 +919,8 @@ class Counting(unittest.TestCase):
             self.assertEqual([table.summary(runs)[-1][k] for k in ("with_touch", "delivered", "strict")], [1, 2, 1])
             self.assertEqual([table.compact(runs[0])[k] for k in ("hits", "hit_N", "first_hit")], [1, 621.25, HIT])
             self.assertEqual([table.compact(self.runs()[0])[k] for k in ("hits", "hit_N", "first_hit")], [None] * 3)
+            none, _ = table.load([batch(d, "none", self.hit(self.runs()))])
+            self.assertIn("0 of 3 executed runs went over it\nTHE RULE FOR HARD HITS TOOK 0 RUNS FROM THE HEADLINE", table.text(table.summary(none), none, []))
             # Beside a run that has no list, every run is judged by the rule before.
             mixed, _ = table.load([batch(d, "b", [*self.hit(self.runs(), 0, 1)[:3], self.runs()[3]])])
             even, note = table.even(mixed)
