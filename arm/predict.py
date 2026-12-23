@@ -8,7 +8,8 @@ can know yet; after the calibration it is frozen before anyone tries the arm.
 
 One arm keeps its zero errors, play, height and friction for all its tries, so a prediction is made of many
 possible arms: each is drawn once from the error ranges and does the same 20 frozen tries. The mean over arms is
-the expected rate; the spread between arms is what 20 real tries may show. Ranges come from arm/fit.py. Keys the
+the expected rate; the spread between arms is what 20 real tries may show. "worked" is what the owner can see, "soft" also wants
+that nothing pressed on the table with more than 10 N, "clean" that nothing but the feeling touched it at all. Ranges come from arm/fit.py. Keys the
 fit could not give, and all keys before a calibration, use ASSUMED and the file says so.
 
 ``check`` is the gate of the trial runner: no committed file for this very code, jaw and servo profile, no try.
@@ -24,7 +25,9 @@ from . import robot, setup, trial
 from .kin import HERE
 
 FOLDER = HERE / "predictions"
-TRIES, SEED = 20, 20261222
+TRIES, SEED, ARM_SEED = 20, 20261223, 3000
+# Drawn anew on 23 December 2026, once the player's numbers had been set. They had been set by watching other tries: the places that SEED 20261222
+# chose, on the arms 1 to 200 and 5000 to 7019. No forecast since then uses those arms.
 MARGIN = .15                        # the brief: within 15 points of the prediction
 OPTIONS = {"spoon": {"feel": True}}     # of arm/player.py: a 5 mm thick handle leaves 1 mm for errors in height
 # Not measured. Upper ends are the "mid" condition of score/error_injection.py.
@@ -51,7 +54,8 @@ def counts(runs):
     for r in runs:
         key = "worked" if r["delivered"] else f"{r['cause']}:{r['events'][0] if r['events'] else 'misplaced'}"
         why[key] = why.get(key, 0) + 1
-    return dict(worked=sum(r["delivered"] for r in runs), clean=sum(r["strict"] for r in runs), of=len(runs), why=why)
+    soft = [r["delivered"] and max(r["metrics"].get("table_N", 0.), r["metrics"].get("touch_N", 0.)) <= trial.TOUCH_N for r in runs]
+    return dict(worked=sum(r["delivered"] for r in runs), soft=sum(soft), clean=sum(r["strict"] for r in runs), of=len(runs), why=why)
 
 
 def job(p):
@@ -85,7 +89,7 @@ def jobs(fit=None, profile=None, hand=None, arms=20):
             assumed.append("zero_mrad of joints the fit left unknown")
         sheet = fit["sheet"]
     real = bool(fit and fit["source"] == "real" and profile and profile.get("calibrated") is True)
-    return [dict(object=o, size=sizes.get(o), options=OPTIONS.get(o, {}), jaw="stock", ranges=ranges, assumed=assumed, sheet=sheet, arms=list(range(1, arms + 1)), calibrated=real,
+    return [dict(object=o, size=sizes.get(o), options=OPTIONS.get(o, {}), jaw="stock", ranges=ranges, assumed=assumed, sheet=sheet, arms=list(range(ARM_SEED + 1, ARM_SEED + arms + 1)), calibrated=real,
                  profile=setup.profile_hash(profile) if profile else "mock") for o in trial.OBJECTS]
 
 
@@ -113,6 +117,7 @@ def gather(batches):
             expected_rate=round(float(k.mean() / n), 3), expected_rate_95=[round(float(x), 3) for x in np.quantile(means, (.025, .975))],
             worked=int(k.sum()), of=int(n * len(k)), without_touching_the_table=int(sum(a["clean"] for a in r["arms"])), per_arm=k.tolist(),
             twenty_tries_90=[int(np.quantile(k, .05, method="lower")), int(np.quantile(k, .95, method="higher"))],
+            within_10_N=int(sum(a["soft"] for a in r["arms"])), different_places=len({(t["pick"], t["goal"], t["turn"]) for t in r["tests"]}),
             size_m=r.get("size"), options=r["options"], without_errors=[r["perfect"][k] for k in ("worked", "clean", "of")], outcomes=why, places_refused=r["places_refused"], tests=r["tests"])
     return dict(format="arm-prediction/1", status="calibrated" if g["calibrated"] else "uncalibrated", jaw=g["jaw"], profile=g["profile"], simulated=True,
                 commit=g["commit"], code=g["code"], batches=batches, seed=SEED, arm_seeds=got[0]["arms"] and [a["arm"] for a in got[0]["arms"]], ranges=g["ranges"],

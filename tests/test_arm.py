@@ -42,6 +42,38 @@ def command(a, q0, open_m=.04, force=None):
     return api.Command(t=a.reading.t, q={"a": np.array(q0)}, jaw={"a": api.Grip(open_m, force)})
 
 
+class Owner_s_hands:
+    """A terminal and somebody at it who does as the screen says: Enter when the arm is there, Enter when torque is on, a key at the end.
+    keys: other answers to these sentences."""
+
+    def __init__(self, a, **keys):
+        self.a, self.said = a, []
+        self.keys = {**{"THERE": b"\n", "Torque is on": b"\n", "The motion is over": b" "}, **{k.replace("_", " "): v for k, v in keys.items()}}
+        a.tell, a.hold = self.tell, run.hold
+
+    def press(self, key):
+        os.write(self.master, key)
+
+    def tell(self, s):
+        self.said.append(s)
+        for start, key in self.keys.items():
+            if s.strip().startswith(start) and key:
+                self.press(key)
+                time.sleep(.12)                     # the clock of the arm is made up, that of the key's thread is not
+
+    def __enter__(self):
+        self.master, self.slave = os.openpty()
+        self.tty = open(self.slave, closefd=False)
+        self.patch = mock.patch("sys.stdin", self.tty)
+        self.patch.start()
+        return self
+
+    def __exit__(self, *_):
+        self.patch.stop()
+        self.tty.close()
+        os.close(self.master), os.close(self.slave)
+
+
 class Loop(unittest.TestCase):
     def stops(self, a, reason, act, cut=True):
         with self.assertRaises(api.Stopped) as s:
@@ -85,7 +117,7 @@ class Loop(unittest.TestCase):
         bus.mute = {3}
         bus.inject_fault("thermal", [6])
         a.step(command(a, q0))
-        self.stops(a, "overtemp", lambda: a.step(command(a, q0)))
+        self.stops(a, "overtemp", lambda: a.step(command(a, q0)), cut=None)     # and nobody knows whether servo 3 let go
 
     def test_one_bad_reading_does_not_stop(self):
         a, bus, q0 = ready()
@@ -101,7 +133,8 @@ class Loop(unittest.TestCase):
         bus.mute = {3}
         self.assertFalse(a.step(command(a, q0)).fresh)
         a.step(command(a, q0)), a.step(command(a, q0))
-        self.stops(a, "lost_messages", lambda: a.step(command(a, q0)))
+        self.stops(a, "lost_messages", lambda: a.step(command(a, q0)), cut=None)       # a servo that says nothing does not confirm its torque-off either
+        self.assertFalse(bus.on)
         a, bus, q0 = ready()
         bus.inject_fault("buserror")
         self.stops(a, "bus_error", lambda: a.step(command(a, q0)), cut=False)
@@ -120,7 +153,7 @@ class Loop(unittest.TestCase):
         def go():
             for _ in range(60):
                 a.step(command(a, far))
-        self.assertIn("servo 1 stays 0.08", str(self.stops(a, "overload", go)))
+        self.assertIn("servo 1 reads the same place while its goal moved 0.08 rad", str(self.stops(a, "overload", go)))
 
     def test_no_goal_can_follow_the_stop_key(self):
         a, bus, q0 = ready()
@@ -187,56 +220,48 @@ class Loop(unittest.TestCase):
             self.assertEqual(p.outcome, outcome)
 
     def test_the_owner_s_try_holds_the_arm_until_a_key(self):
-        """The path of a real try, on the mock: guided start, stop key, hold at the end, log."""
-        master, slave = os.openpty()
-        said = []
-
-        def tell(s):
-            said.append(s)
-            if s.startswith("Finished"):
-                os.write(master, b" ")
+        """The path of a real try, on the mock: guided start, torque while the arm is held, Enter, nod, the motion, hold at the end, log."""
         a, bus, q0 = arm()
-        a.tell, a.hold = tell, run.hold
-        with tempfile.TemporaryDirectory() as tmp, open(slave, closefd=False) as tty, mock.patch("sys.stdin", tty), contextlib.redirect_stdout(io.StringIO()) as out:
-            why, c, told = run.real_try(a, TEST, trial.nominal_sheet(), AT, tmp, "p1-block-03", ask=lambda s: "phone empty" if "film" in s else "")
+        bus.hand = True
+        with tempfile.TemporaryDirectory() as tmp, Owner_s_hands(a) as owner, contextlib.redirect_stdout(io.StringIO()) as out:
+            why, c, told, went = run.real_try(a, TEST, trial.nominal_sheet(), AT, tmp, "p1-block-03", ask=lambda s: "phone empty" if "film" in s else "")
             rows = record.read_stream(Path(tmp) / "p1-block-03.jsonl")
             self.assertEqual(run.free_id(tmp, "p1-block-03"), "p1-block-03b")       # had it broken off, the next one has its own id
+        said = owner.said
+        self.assertTrue(went)
         self.assertIn("\np1-block-03\n", out.getvalue())
         self.assertEqual((told["trial"], told["film"]), ("p1-block-03", "skipped: phone empty"))
         self.assertEqual({k: rows[0][k] for k in ("trial", "film", "started_at")}, {k: told[k] for k in ("trial", "film", "started_at")})
         self.assertLess(datetime.datetime.fromisoformat(told["started_at"]), datetime.datetime.fromisoformat(told["ended_at"]))
-        os.close(master), os.close(slave)
         self.assertEqual((why, c.outcome, a.why[0], a.why[2]), ("done", "finished", "owner_key", True))
-        self.assertEqual(rows[-1]["kind"], "end")
+        self.assertEqual((rows[-1]["kind"], rows[-1]["began"]), ("end", True))
+        self.assertEqual([x["name"] for x in rows if x["kind"] == "mark"][:5], ["hold", "to start", "nod", "nod back", "approach"])
         self.assertFalse(bus.on)
-        self.assertEqual(len(said), 1)
+        self.assertEqual([s.split(".")[0].strip() for s in said], ["THERE", "Torque is on and the arm holds itself", "The motion is over and the arm holds its pose", "Stopped: done, stop key"])
 
     def test_the_calibration_motion_has_the_stop_key_too(self):
         """``calibrate excite`` as the owner starts it, on the mock: a key in the middle stops the arm and half a log is put aside."""
-        master, slave = os.openpty()
         a, bus, q0 = arm()
-        a.tell, a.hold = lambda s: None, run.hold
+        bus.hand = True
         step, n = calibrate.Excite.step, []
 
         def press(self, reading):
             n.append(1)
             if len(n) == 100:
-                os.write(master, b" ")
+                owner.press(b" ")
                 time.sleep(.15)
             return step(self, reading)
 
         @contextlib.contextmanager
         def owner_arm(url, flag):
             yield a
-        with tempfile.TemporaryDirectory() as tmp, open(slave, closefd=False) as tty, mock.patch("sys.stdin", tty), \
+        with tempfile.TemporaryDirectory() as tmp, Owner_s_hands(a) as owner, \
                 mock.patch.object(run, "owner_arm", owner_arm), mock.patch.object(calibrate.Excite, "step", press), mock.patch("sys.argv", ["", "excite", tmp]), \
-                contextlib.redirect_stdout(io.StringIO()) as said:
-            os.write(master, b"\n\n")                       # Enter twice: the film runs, hands off
+                mock.patch("builtins.input", lambda s: ""), contextlib.redirect_stdout(io.StringIO()) as said:
             calibrate.main()
             log = next(Path(tmp).glob("*-excite-00.jsonl"))
             self.assertEqual(record.read_stream(log)[0]["film"], f"{log.stem}.mp4")
             self.assertIsNone(fit.finished(Path(tmp)))      # half a log is not for the fit
-        os.close(master), os.close(slave)
         self.assertEqual((len(n), a.why[0], a.why[2], bus.on), (100, "owner_key", True, False))
         self.assertIn("Run it again", said.getvalue())
 
@@ -295,33 +320,44 @@ class Owner(unittest.TestCase):
             self.real(base_fixed=False)
         self.assertEqual({setup.mock_config().jaw, self.real().jaw}, {"stock"})
 
-    def test_no_torque_before_every_joint_was_seen_to_turn_right(self):
-        a, bus, q0 = arm()
-        a.connect()
-        at = [a.kin["a"].model.joint(n).qposadr[0] for n in (*robot.K.JOINTS, "gripper")]
-        asked = []
+    def checked(self, tmp, **wrong):
+        """The joint check of a mock arm whose servos were mounted off by ``zero_mrad``, with a person's answers. wrong: joint that turns the other way, gap."""
+        answers, said = iter(["forty", str(wrong.get("gap", "45,3"))]), []
+        with calibrate.mock_owner(dict(zero_mrad=wrong.get("zero_mrad", 5.)), clock=link.Clock()) as (a, hands):
+            hands.ask = lambda text: next(answers) if "in mm" in text or "In mm" in text else "n" if "do this joint again" in text else ""
+            hands.backwards = wrong.get("backwards")
+            a.connect_only()
+            return calibrate.check_joints(a, Path(tmp) / "joints.json", hands, said.append), said
 
-        def ask(text, wrong=None):
-            asked.append(text)
-            k = sum("Now" in x for x in asked) - 1
-            if "Now" in text:
-                bus.d.qpos[bus.qa[k]] += -.25 if k == wrong else .25
-            elif "Set the inner" in text:
-                bus.d.qpos[bus.qa[6]] = calibrate.GAP_RAD + .1           # servo 7's zero is 0.1 rad off
-            return "45.0"
-        self.assertEqual(len(at), 7)
+    def test_no_torque_before_every_joint_was_seen_to_turn_right(self):
         with tempfile.TemporaryDirectory() as tmp:
-            good = calibrate.check_joints(a, Path(tmp) / "joints.json", ask, lambda s: None)
+            good, _ = self.checked(tmp)                             # "forty" is asked again, "45,3" is a number
             self.assertTrue(good["ok"], good)
-            self.assertAlmostEqual(good["jaw"]["zero_ticks"], 2048 + .1 * 651.9, delta=6)
+            self.assertEqual(json.loads((Path(tmp) / "joints.json").read_text()), good)
+            self.assertAlmostEqual(good["jaw"]["zero_ticks"], 2048, delta=2)
             self.assertEqual(fit.jaw_zero(tmp, dict(zero_ticks=None, unknown={}))["zero_ticks"], dict(gripper=good["jaw"]["zero_ticks"]))
-            asked.clear()
-            bad = calibrate.check_joints(a, Path(tmp) / "joints.json", lambda s: ask(s, 3), lambda s: None)
-        self.assertEqual([r["ok"] for r in bad["rows"]], [True] * 3 + [False] + [True] * 3)
-        for joints in (None, dict(good, ok=False), dict(good, turns=[])):
+            bad, said = self.checked(tmp, backwards=3)
+            self.assertEqual([r["ok"] for r in bad["rows"]], [True] * 3 + [False] + [True] * 3)
+            self.assertIn("servo 4", " ".join(said))
+            self.assertFalse(self.checked(tmp, gap=48.3)[0]["ok"])
+        for joints in (None, bad, dict(good, ok=False), dict(good, turns=[]), dict(good, format="arm-joints/1")):
             with self.assertRaisesRegex(setup.Refused, "joint check"):
                 setup.guard_motion(self.real(joints=joints))
         setup.guard_motion(self.real(joints=good))
+
+    def test_a_wrong_zero_of_any_joint_keeps_torque_off(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            good, _ = self.checked(tmp)
+        for k in range(7):
+            for degrees in (-30., -10., 10., 30.):
+                profile = dict(setup.mock_profile(), calibrated=True)
+                profile["joints"][k]["zeroOffsetTicks"] += round(degrees * 11.38)
+                with self.subTest(joint=k, degrees=degrees), self.assertRaisesRegex(setup.Refused, "wrong zero"):
+                    setup.guard_motion(self.real(profile=profile, joints=good))
+        profile = dict(setup.mock_profile(), calibrated=True)       # and a servo whose own zero was moved since
+        profile["joints"][2]["homingOffsetRef"] = 340
+        with self.assertRaisesRegex(setup.Refused, "new zeros"):
+            setup.guard_motion(self.real(profile=profile, joints=good))
 
     def test_the_words_of_the_joint_check_are_the_model_s(self):
         k = trial.kinematics("stock")
@@ -340,10 +376,16 @@ class Owner(unittest.TestCase):
 
         class Pipe:
             isatty = staticmethod(lambda: False)
-        with mock.patch.object(setup, "looks_like_serial_port", lambda p: True):
+        with mock.patch.object(setup, "looks_like_serial_port", lambda p: True), self.assertRaisesRegex(setup.Refused, "agent"):
+            setup.guard(self.real(), True, {"CLAUDECODE": "1"}, Tty)
+        with mock.patch.object(setup, "looks_like_serial_port", lambda p: True), mock.patch.object(setup, "programs_above", lambda: [("node codex", set())]), \
+                self.assertRaisesRegex(setup.Refused, "agent"):
+            setup.guard(self.real(), True, {}, Tty)         # an emptied environment does not hide who started it
+        with mock.patch.object(setup, "looks_like_serial_port", lambda p: True), mock.patch.object(setup, "programs_above", lambda: [("bash", {"HOME"}), ("gnome-terminal-server", set())]):
             setup.guard(self.real(), True, {}, Tty)         # the only combination that passes
             for config, flag, env, stdin in ((self.real(), False, {}, Tty), (self.real(), True, {"SIMQ_HOME": "x"}, Tty), (self.real(), True, {"SIMQ_SMOKE": "1"}, Tty),
-                                             (self.real(), True, {"CLAUDECODE": "1"}, Tty), (self.real(), True, {}, Pipe),
+                                             (self.real(), True, {"CLAUDECODE": "1"}, Tty), (self.real(), True, {"CODEX_CI": "1"}, Tty), (self.real(), True, {"CURSOR_TRACE_ID": "1"}, Tty),
+                                             (self.real(), True, {"CLAUDE_CODE_CHILD_SESSION": "1"}, Tty), (self.real(), True, {}, Pipe),
                                              (self.real(profile=dict(calibrated=False)), True, {}, Tty)):
                 with self.assertRaises(setup.Refused):
                     setup.guard(config, flag, env, stdin)
@@ -465,12 +507,20 @@ class Numbers(unittest.TestCase):
 
     def test_tries_are_taken_in_order_and_kept(self):
         with tempfile.TemporaryDirectory() as tmp:
-            r = dict(delivered=True, source="mock", request=dict(set="p", task="block"))
+            (Path(tmp) / "p.json").write_text("{}")
+            r = dict(delivered=True, source="mock", request=dict(set="p", task="block"), hashes=dict(prediction=run.fingerprint(Path(tmp) / "p.json")))
             (Path(tmp) / "tries.jsonl").write_text(json.dumps(r) + "\n")
             self.assertEqual(len(run.tries(tmp, "x/p.json", "block")[1]), 1)
             self.assertEqual(len(run.tries(tmp, "x/p.json", "spoon")[1]), 0)
-            s = run.score("x/p.json", tmp, dict(margin=.15, status="uncalibrated", objects=dict(block=dict(expected_rate=.8, tests=[0] * 20, twenty_tries_90=[10, 20]))))
-            self.assertEqual((s[0]["worked"], s[0]["tries"], s[0]["within_15_points"]), (1, 1, None))
+            run.same_prediction(tmp, Path(tmp) / "p.json")
+            (Path(tmp) / "p.json").write_text("{ }")
+            with self.assertRaisesRegex(setup.Refused, "new name"):         # changed after a try, committed or not
+                run.same_prediction(tmp, Path(tmp) / "p.json")
+            s = run.score(Path(tmp) / "p.json", tmp, dict(margin=.15, status="uncalibrated", objects=dict(block=dict(expected_rate=.8, tests=[0] * 20, twenty_tries_90=[10, 20]))))
+            self.assertEqual((s[0]["worked"], s[0]["tries"], s[0]["within_15_points"], s[0]["of_this_file"]), (1, 1, None, False))
+        with mock.patch("sys.argv", ["", "try", "--prediction", "p.json", "--object", "block", "--out", "/tmp/elsewhere", "--owner-at-the-switch"]), \
+                self.assertRaisesRegex(setup.Refused, "nowhere else"):
+            run.main()
 
 
 if __name__ == "__main__":

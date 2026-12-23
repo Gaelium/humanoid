@@ -2,11 +2,18 @@
 
 It is robot-sim's MockBus (its fault file, event log and hang are inherited) with MuJoCo in place of the
 easing motion. Every bus call first integrates the model up to ``clock``, so the motion between two calls does
-not depend on how often anyone reads. Three faults are added to the four of MockBus:
+not depend on how often anyone reads. These faults are added to the four of MockBus:
 
     {"readback": {"5": 1500}}   servo 5 reads 1500 ticks away from where it is
-    {"mute": [3]}               servo 3 does not answer (the Feetech driver leaves such a servo out of the list)
+    {"mute": [3]}               servo 3 does not answer (the Feetech driver leaves such a servo out of the list, and cannot say
+                                whether it took a torque-off)
     {"deaf": true}              goals are taken but nothing moves towards them
+    {"stuck": [2]}              the encoder of servo 2 stands still, for whoever reads it and for the servo itself
+    {"unloaded": true}          every servo reports load 0
+    {"volts": 7.0}              the supply sags
+    {"restart": [2]}            servo 2 has restarted: no torque, and torque limit, acceleration and speed cap forgotten
+
+``hand``: a person who holds the arm where it is while it has no torque. Without one it falls, as the real arm does.
 
 What the servos do with a goal, how load is reported, and all friction are priors: datasheet stall torque,
 the bridge's 0.6 torque limit, the acceleration register's nominal ramp, bimanual-fold's gains. Real logs
@@ -21,7 +28,7 @@ import time
 import mujoco as mj
 import numpy as np
 
-from .bridge.drivers import ServoReading
+from .bridge.drivers import ServoReading, Unconfirmed
 from .bridge.drivers.mock import MockBus
 from .kin import JOINTS, MODELS, servos
 from .player import SIZES
@@ -127,6 +134,7 @@ class SimBus(MockBus):
     start: tuple = None                             # joint pose at power-on, 7 values
     truth: str | None = None                        # scorer's log: object pose and contacts, 20 per second
     clock: object = time.monotonic
+    hand: bool = False                              # somebody supports the arm whenever it is limp
 
     def __post_init__(self):
         self.m = m = mj.MjModel.from_xml_string(scene_xml(self.jaw, self.scene))
@@ -147,7 +155,11 @@ class SimBus(MockBus):
         e = self.scene["errors"]
         self.zero, self.play = np.array(e["zero"]), np.r_[np.full(6, e["play"]), 0.]
         self.lag, self.loud, self.coming = e["delay"], e["noise"], deque()
-        m.dof_frictionloss[[m.joint(n).dofadr[0] for n in names]] *= e["friction"]
+        self.dof = np.array([m.joint(n).dofadr[0] for n in names])
+        m.dof_frictionloss[self.dof] *= e["friction"]
+        for n, x in json.loads((MODELS / "joint-limits.json").read_text())["joints"].items():       # where the printed parts meet
+            lo, hi = x["mechanical_stop_rad"]
+            m.jnt_limited[m.joint(n).id], m.jnt_range[m.joint(n).id] = 1, (-pi if lo is None else lo, pi if hi is None else hi)
         self.side = np.zeros(7)
         self.noise = np.random.default_rng([self.scene["seed"], 5])
         d.qpos[self.qa] = np.asarray(self.start) - self.zero
@@ -155,21 +167,34 @@ class SimBus(MockBus):
         self.point = np.asarray(self.start, dtype=float).copy()     # the servo's own ramped set point
         self.rate = np.zeros(7)
         self.goal = self.point.copy()
-        self.limit = .6
+        self.limit = np.full(7, 1.)                 # as after power-on: the bridge sets all three
+        self.cap, self.ramp = np.zeros(7, int), np.zeros(7, int)
+        self.live = np.ones(7, bool)                # False: restarted since torque came on
+        self.held_at = None
         self.heat = np.full(7, 30.)
         self.t0, self.n, self.next_truth = None, 0, 0.
         self.rows = deque()
         body = m.geom_bodyid
         obj, moving = m.body("object").id, m.body("Moving_Jaw").id
+        self.knock = 0.                     # peak force of the hand on table or rack since the last row, over every step
         self.kind = np.array(["o" if body[g] == obj else "t" if m.geom(g).name[:4] in ("tabl", "rack") else
                               "m" if body[g] == moving else "f" for g in range(m.ngeom)])
+        hand = np.isin(self.kind, ("f", "m"))
+        self.presses = np.outer(hand, self.kind == "t") | np.outer(self.kind == "t", hand)
         self.power(False)
 
     # --- physics ---------------------------------------------------------------------------
     def power(self, on):
         self.on = on
-        span = self.full * self.limit if on else np.zeros(7)
+        span = self.full * self.limit * self.live if on else np.zeros(7)
         self.m.actuator_forcerange[self.act] = np.stack([-span, span], 1)
+        self.held_at = None
+
+    def limits(self):
+        """Speed and acceleration of the set points: the servo's own, or the caps that were written to it. 0 is no cap."""
+        turn = 1. if self.jaw == "stock" else np.r_[np.ones(6), PINION]
+        speed = np.where(self.cap > 0, np.minimum(self.speed, self.cap / 651.9 * turn), self.speed)
+        return speed, np.where(self.ramp > 0, np.minimum(self.accel, self.ramp * ACCEL / 50. * turn), 5. * self.accel)
 
     def advance(self):
         now = self.clock()
@@ -177,27 +202,39 @@ class SimBus(MockBus):
             self.t0 = now
         steps = int((now - self.t0) / DT) - self.n
         m, d = self.m, self.d
+        speed, accel = self.limits()
         for _ in range(max(0, steps)):
             while self.coming and self.coming[0][0] <= self.t0 + self.n * DT:
                 self.goal = self.coming.popleft()[1]
             if self.on:
                 gap = self.goal - self.point
-                want = np.sign(gap) * np.minimum(self.speed, np.sqrt(2. * self.accel * np.abs(gap)))
-                self.rate += np.clip(want - self.rate, -self.accel * DT, self.accel * DT)
+                want = np.sign(gap) * np.minimum(speed, np.sqrt(2. * accel * np.abs(gap)))
+                self.rate += np.clip(want - self.rate, -accel * DT, accel * DT)
                 move = self.rate * DT
+                for k in self.stuck:                # it sees no progress, so it goes on at the speed it may: the set point runs away
+                    move[k] = np.sign(self.goal[k] - self.stuck[k]) * speed[k] * DT if abs(self.goal[k] - self.stuck[k]) > .002 else 0.
+                    gap[k] = move[k]
                 self.point += np.where(np.abs(move) > np.abs(gap), gap, move)
             force = d.actuator_force[self.act] / self.full
             self.side += .05 * (np.clip(force / .02, -1., 1.) - self.side)      # which flank of the gear play carries
             d.ctrl[self.act] = self.point - self.zero - .5 * self.play * self.side
+            limp = ~self.live if self.on else np.ones(7, bool)
+            if self.hand and limp.any():
+                self.held_at = d.qpos[self.qa].copy() if self.held_at is None else self.held_at
+                d.qfrc_applied[self.dof] = limp * (d.qfrc_bias[self.dof] + m.dof_M0[self.dof] * (1600. * (self.held_at - d.qpos[self.qa]) - 80. * d.qvel[self.dof]))
+            else:
+                d.qfrc_applied[self.dof] = 0.
             mj.mj_step(m, d)
+            if d.ncon and self.presses[(g := d.contact.geom)[:, 0], g[:, 1]].any():
+                self.knock = max(self.knock, self.forces()["table"])
             self.heat += DT / 300. * (30. + 60. * (force / .6) ** 2 - self.heat)
             self.n += 1
             if d.time >= self.next_truth:
                 self.next_truth += .05
                 self.watch()
 
-    def watch(self):
-        """What happened, for the scorer."""
+    def forces(self):
+        """Normal forces now, N: each finger on the object, table and rack on the object, hand on table and rack."""
         m, d = self.m, self.d
         hit = dict(fixed=0., moving=0., support=0., table=0.)
         f = np.zeros(6)
@@ -208,6 +245,13 @@ class SimBus(MockBus):
             if name:
                 mj.mj_contactForce(m, d, i, f)
                 hit[name] += float(f[0])
+        return hit
+
+    def watch(self):
+        """What happened, for the scorer. "table" is the peak since the row before, so that no short knock is missed."""
+        m, d = self.m, self.d
+        hit = dict(self.forces(), table=float(self.knock))
+        self.knock = 0.
         b = m.body("object").id
         row = dict(t=self.t0 + d.time, p=d.xpos[b].round(5).tolist(), up=d.xmat[b].reshape(3, 3)[2].round(4).tolist(),
                    x=d.xmat[b].reshape(3, 3)[:, 0].round(4).tolist(), on=self.on, **{k: round(v, 2) for k, v in hit.items()})
@@ -228,10 +272,23 @@ class SimBus(MockBus):
                 extra = json.load(fh)
             self.shift = {int(k): v for k, v in extra.get("readback", {}).items()}
             self.mute, self.deaf = set(extra.get("mute", ())), bool(extra.get("deaf"))
-            if self.shift or self.mute or self.deaf:
+            self.unloaded, self.volts = bool(extra.get("unloaded")), extra.get("volts")
+            self.stick(extra.get("stuck", ()))
+            for sid in extra.get("restart", ()):
+                self.restart(sid)
+            if {*extra} - {"thermal", "overload", "buserror", "hang"}:
                 self._log("fault", faults=extra)
 
-    mute, shift, deaf = frozenset(), {}, False
+    mute, shift, deaf, unloaded, volts, stuck = frozenset(), {}, False, False, None, {}
+
+    def stick(self, ids):
+        q = self.angles()
+        self.stuck = {self.map[int(sid)][0]: float(q[self.map[int(sid)][0]]) for sid in ids}
+
+    def restart(self, sid):
+        k = self.map[int(sid)][0]
+        self.limit[k], self.cap[k], self.ramp[k], self.live[k] = 1., 0, 0, False
+        self.power(self.on)
 
     def _bus_call(self, op):
         super()._bus_call(op)
@@ -250,10 +307,11 @@ class SimBus(MockBus):
             if sid in self.mute:
                 continue
             k, j = self.map[sid]
-            ticks = int(np.clip(round(j["zeroOffsetTicks"] + j["sign"] * q[k] * j["ticksPerRadian"]) + self.shift.get(sid, 0), 0, 4095))
-            out.append(ServoReading(id=sid, ticks=ticks, load=1. if self._faulted("overload", sid) else round(float(load[k]) * j["sign"], 3),
+            ticks = int(np.clip(round(j["zeroOffsetTicks"] + j["sign"] * self.stuck.get(k, q[k]) * j["ticksPerRadian"]) + self.shift.get(sid, 0), 0, 4095))
+            out.append(ServoReading(id=sid, ticks=ticks, load=1. if self._faulted("overload", sid) else 0. if self.unloaded else round(float(load[k]) * j["sign"], 3),
                                     temperature=90 if self._faulted("thermal", sid) else int(round(self.heat[k])),
-                                    voltage=round(12. - .6 * float(np.abs(load).sum()), 1)))
+                                    voltage=round(12. - .6 * float(np.abs(load).sum()), 1) if self.volts is None else self.volts,
+                                    torque=bool(self.on and self.live[k]), limit=round(float(self.limit[k]), 3), acceleration=int(self.ramp[k]), speed=int(self.cap[k])))
         return out
 
     def write_positions(self, targets):
@@ -271,14 +329,28 @@ class SimBus(MockBus):
         if enable and not self.on:
             self.point = self.angles().copy()
             self.rate[:] = 0.
+            self.live[:] = True
         self.power(bool(enable))
+        if self.mute:                               # the packet for all servos reached them, but these cannot say so
+            if enable:
+                super().set_torque(False, ids)
+                self.power(False)
+            raise Unconfirmed(f"torque {'on' if enable else 'off'} not confirmed by servos {sorted(self.mute)}")
 
     def set_torque_limit(self, fraction, ids):
         self._bus_call("set_torque_limit")
-        self.limit = float(fraction)
+        self.limit[:] = float(fraction)
         self.power(self.on)
+
+    def set_acceleration(self, value, ids):
+        super().set_acceleration(value, ids)
+        self.ramp[:] = int(value)
+
+    def set_goal_speed(self, value, ids):
+        super().set_goal_speed(value, ids)
+        self.cap[:] = int(value)
 
 
 def bus_from(spec, **kw):
-    """``spec``: dict(jaw, scene, profile, start), as arm/trial.py writes it for the mock process."""
-    return SimBus(jaw=spec["jaw"], scene=spec["scene"], profile=spec["profile"], start=tuple(spec["start"]), **kw)
+    """``spec``: dict(jaw, scene, profile, start[, hand]), as arm/trial.py writes it for the mock process."""
+    return SimBus(jaw=spec["jaw"], scene=spec["scene"], profile=spec["profile"], start=tuple(spec["start"]), hand=bool(spec.get("hand")), **kw)

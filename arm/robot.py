@@ -4,14 +4,14 @@ One cycle of ``step``: check the command, move the goals towards it no faster th
 out the period, read all seven servos, check the reading. Any failure latches a stop: torque off is asked for
 once and nothing is sent after that. No code here reconnects.
 
-What the bridge does and does not do (arm/bridge/server.py): it knows no joint limits; its own heat and load
-watch looks at one servo per 0.15 s and wants three strikes, so it needs 2 to 3 s; its load threshold is 0.9 of
-full scale while its torque limit is 0.6, so if a servo reports load as the drive it applies, a stalled joint
-never reaches the threshold. The limits below are therefore under 0.6 and are checked here every cycle.
+What the bridge does and does not do (arm/bridge/server.py): it knows no joint limits; its own watch looks at one servo
+per 0.15 s and wants three strikes for heat and load, so it needs 2 to 3 s. It must run with the limits of BRIDGE below:
+its load stop lies under its torque limit, since a stalled servo reports no more than that limit. The limits here are
+lower still and are checked every cycle, with the supply voltage and with everything a servo forgets when it restarts.
 
-``torque_cut`` is True only when the bridge confirmed torque off after the stop, False when it answered that the
+``torque_cut`` is True only when every servo confirmed torque off after the stop, False when the bridge answered that the
 bus call failed, None when nobody can know. On anything but True the arm may still be powered: the owner is told
-to cut power.
+to cut power. Torque off lets the arm fall: it has no brakes.
 """
 from dataclasses import dataclass
 import time
@@ -19,10 +19,9 @@ import time
 import numpy as np
 
 from rig import api
-from . import kin as K
+from . import kin as K, setup
 from .bf.servo_log import mapping_from_profile, rad_to_ticks, ticks_to_rad
-from .link import LinkError
-from .setup import guard, guard_motion
+from .link import BRIDGE, LinkError
 
 CUT_POWER = "*** STOPPED, TORQUE MAY STILL BE ON. Owner: switch the arm's power off now. ***"
 TAG = "a"
@@ -39,6 +38,9 @@ class Limits:
     max_speed: float = 1.       # rad/s of the goals; bridge notes and bimanual-fold cap the mirror at 2.0
     trim: float = .02           # rad the goals may lead the command to make up for sag; bounds the push into a table
     behind: tuple = (.35, .06)  # rad a joint may trail a moving goal, and one that has rested for 0.6 s
+    behind_jaw: float = .25     # rad servo 7 may miss a resting opening by
+    stuck: tuple = (.08, .25)   # rad and s that a goal may run ahead of a reading that does not change at all
+    min_volts: float = 9.5      # of a 12 V supply; the bridge's own limit
     start_rad: float = .10      # the arm must be this close to where the program starts
 
 
@@ -61,20 +63,21 @@ class ArmRobot(api.Robot):
     hand on it."""
 
     def __init__(self, config, link, kinematics, limits=Limits(), clock=time.monotonic, sleep=time.sleep, tell=print, hold=None, owner=False):
-        guard(config, owner)                        # nothing below exists for a real arm without the owner
-        if limits.max_load >= .6:
-            raise ValueError("A load limit at or above the bridge's 0.6 torque limit would never trip")
+        setup.guard(config, owner)                  # nothing below exists for a real arm without the owner
+        if limits.max_load >= BRIDGE["limit"]:
+            raise ValueError("A load limit at or above the bridge's torque limit would never trip")
         self.config, self.link, self.limits, self.clock, self.sleep, self.tell, self.hold = config, link, limits, clock, sleep, tell, hold
         self.kin = {TAG: kinematics}
         self.jaw_map = kinematics.jaw
         self.spec = spec_for(config, limits)
         self.mapping = mapping_from_profile(config.profile)
         self.ids = [m["servoId"] for m in self.mapping]
-        gain = config.profile["actuatorConfig"]["perJoint"][self.mapping[6]["jointName"]]["kp"]
+        motors = config.profile.get("actuatorConfig", {})       # Simulo's own profile names no gain for the jaw
+        gain = motors.get("perJoint", {}).get(self.mapping[6]["jointName"], {}).get("kp") or motors.get("defaultKp") or 80.
         full = K.servos()["gripper"] / (.0125 if config.jaw == "parallel48" else 1.)
         self.jaw_kp, self.jaw_full = gain, full     # joint effort per joint unit, and at full scale
         self.state, self.why, self.stopped_at, self.told_at = "disconnected", None, None, None
-        self.key_at = None
+        self.key_at = self.reading = None
         self.sent = self.raw = None                 # ticks of the last write and read, in servo order
         self.writes = 0
         self.strikes = {}
@@ -82,6 +85,7 @@ class ArmRobot(api.Robot):
         self.trim = np.zeros(6)
         self.jaw_seen, self.pushing = [], 0.
         self.span = K.limits().T
+        self.seen = None                            # per joint: reading when it last changed, goal then, time since when the goal is away from it
 
     # --- states ------------------------------------------------------------------------------
     def connect(self):
@@ -107,33 +111,42 @@ class ArmRobot(api.Robot):
             raise api.Stopped(*(self.why or ("internal", "connect only once")))
         self.t0 = self.clock()
         try:
-            self.link.connect_bus(self.config.port, self.config.profile["defaultBaudRate"], self.ids, self.config.profile["busProtocol"])
+            found = self.link.connect_bus(self.config.port, self.config.profile["defaultBaudRate"], self.ids, self.config.profile["busProtocol"])["servos"]
         except LinkError as e:
-            self.stop(e.reason, e.detail)
-            raise api.Stopped(*self.why) from None
-        driver, dead = self.link.bridge.get("driver"), self.link.bridge.get("watchdogMs")
-        if (driver == "mock") != (self.config.source == "mock") or not dead or dead > 700:
-            self.stop("internal", f"bridge runs driver {driver} with a dead-man of {dead} ms, not what {self.config.source} needs")
-            raise api.Stopped(*self.why)
+            self.fail(e.reason, e.detail)
+        driver = self.link.bridge.get("driver")
+        if (driver == "mock") != (self.config.source == "mock"):
+            self.fail("internal", f"the bridge runs driver {driver}, not what {self.config.source} needs")
+        wrong = {k: self.link.bridge.get(k) for k, v in BRIDGE.items() if self.link.bridge.get(k) != v}
+        if wrong:
+            self.fail("internal", f"this is not the bridge of python -m arm.run bridge: it has {wrong} where {({k: BRIDGE[k] for k in wrong})} is needed")
+        if sorted(s["id"] for s in found) != sorted(self.ids):
+            self.fail("lost_messages", f"the bridge found servos {sorted(s['id'] for s in found)}, not {self.ids}")
+        moved = setup.moved_zeros(self.config.profile, {s["id"]: s.get("homingOffset") for s in found}) if self.config.source == "real" or \
+            any("homingOffsetRef" in j for j in self.config.profile["joints"]) else []
+        if moved:
+            self.fail("internal", "the calibration no longer holds: " + "; ".join(moved))
         self.state = "idle"
 
     def enable(self):
         if self.state != "idle":
             raise api.Stopped(*(self.why or ("internal", f"enable from {self.state}")))
-        guard_motion(self.config)
+        setup.guard_motion(self.config)
+        while any(self.strikes.values()):           # one more look clears a bad byte, or stops here with torque still off
+            self.look()
         problem = api.limit_problem(self.spec, self.reading.q)
         if problem:
-            self.stop("joint_limit", "at power-on: " + problem)
-            raise api.Stopped(*self.why)
+            self.fail("joint_limit", "at power-on: " + problem)
         self.goal = np.r_[self.reading.q[TAG], self._joint7(self.raw)]
         try:
             self._write(self.goal)                  # goals = present pose, so nothing snaps when torque comes on
             self.link.set_torque(True)
         except LinkError as e:
-            self.stop(e.reason, e.detail)
-            raise api.Stopped(*self.why) from None
+            self.fail(e.reason, e.detail)
         self.asked = self.goal[:6].copy()
-        self.at = self.moved = self.clock()
+        self.at = self.clock()
+        self.moved = np.full(7, self.at)
+        self.seen = self.goal.copy(), self.goal.copy(), np.full(7, self.at)
         self.state = "enabled"
 
     def key(self):
@@ -145,6 +158,8 @@ class ArmRobot(api.Robot):
             pass                                    # the loop's own stop will find and report the dead link
 
     def stop(self, reason, detail=""):
+        """Torque off. After "done", which only the loop says and only when the controller had no more to do, the arm first holds its
+        pose until the owner has a hand on it."""
         if self.state == "stopped":
             return
         if reason == "done" and self.hold and self.state == "enabled":
@@ -183,7 +198,9 @@ class ArmRobot(api.Robot):
         self.state = "closed"
 
     def close(self):
-        if self.state in ("idle", "enabled"):
+        if self.state == "enabled":
+            self.stop("internal", "closed while the arm had torque")
+        elif self.state == "idle":
             self.stop("done")
         self.link.close()                           # the bridge cuts torque when its client leaves
 
@@ -207,7 +224,7 @@ class ArmRobot(api.Robot):
         grip, jaw = command.jaw[TAG], self.spec.jaws[TAG]
         if not (-.001 <= grip.open_m <= jaw.max_open + .001) or (grip.force_N is not None and not 0. < grip.force_N <= jaw.max_force):
             self.fail("joint_limit", f"command: jaw {grip}")
-        most, was = self.limits.max_speed * min(dt, .1), self.goal[:6].copy()
+        most, was = self.limits.max_speed * min(dt, .1), self.goal.copy()
         self.goal[:6] += np.clip(command.q[TAG] - self.goal[:6], -most, most)
         if grip.force_N is None and self.reading.fresh and np.abs(command.q[TAG] - self.asked).max() < .005 * dt:
             # A position servo sags under load. While the command rests, trim the goals until the reading is there.
@@ -217,19 +234,34 @@ class ArmRobot(api.Robot):
         try:
             self._write(np.r_[np.clip(self.goal[:6] + self.trim, *self.span), self.goal[6]])
             self.at = now
-            self.moved = now if np.abs(self.goal[:6] - was).max() > 1e-4 else self.moved
+            self.moved[np.abs(self.goal - was) > 1e-4] = now
             self.sleep(max(0., self.spec.period_s - (self.clock() - now)))
             self.reading = self._read()
         except LinkError as e:
             self.fail(e.reason, e.detail)
         if self.key_at is not None:
             self.fail("owner_key", "stop key")
-        # Independent of the load reading: a joint that does not follow is blocked or deaf.
-        gap = np.abs(self.goal[:6] - self.reading.q[TAG])
-        rest = self.clock() - self.moved > .6
-        self._strike("follow", self.reading.fresh and gap.max() > self.limits.behind[rest], "overload",
-                     f"servo {self.ids[int(np.argmax(gap))]} stays {gap.max():.2f} rad behind its goal")
+        self._follow(grip.force_N is None)
         return self.reading
+
+    def _follow(self, opening):
+        """Independent of the load reading: a joint that does not follow is blocked, deaf or limp, and one whose reading does not change
+        at all while its goal goes away has lost its encoder and may be running. opening: servo 7 has a place to go to, no force."""
+        if not self.reading.fresh:
+            return
+        t, q = self.clock(), np.r_[self.reading.q[TAG], self._joint7(self.raw)]
+        gap, rest = np.abs(self.goal - q), t - self.moved > .6
+        over = gap / np.r_[np.where(rest[:6], self.limits.behind[1], self.limits.behind[0]), self.limits.behind_jaw if opening and rest[6] else np.inf]
+        k = int(np.argmax(over))
+        self._strike("follow", over[k] > 1., "overload", f"servo {self.ids[k]} stays {gap[k]:.2f} rad behind its goal")
+        was, goal, since = self.seen
+        changed = np.abs(q - was) > 2.5 / 651.9     # ticks: the last digit of a resting encoder flickers
+        was[changed], goal[changed] = q[changed], self.goal[changed]
+        away = np.abs(self.goal - goal)
+        since[changed | (away < .02)] = t
+        still = (away > self.limits.stuck[0]) & (t - since > self.limits.stuck[1]) & np.r_[np.ones(6, bool), opening]
+        k = int(np.argmax(still))
+        self._strike("stuck", bool(still[k]), "overload", f"servo {self.ids[k]} reads the same place while its goal moved {away[k]:.2f} rad: blocked, or its encoder is stuck")
 
     def _jaw(self, grip, dt):
         """Next goal of servo 7. An opening is a position. A force is a position servo pushed past the contact:
@@ -276,6 +308,11 @@ class ArmRobot(api.Robot):
         hot, hard = int(np.argmax(temp)), int(np.argmax(np.abs(load)))
         self._strike("temperature", temp[hot] >= self.limits.max_temp_c, "overtemp", f"servo {self.ids[hot]} at {temp[hot]:.0f} C")
         self._strike("load", abs(load[hard]) >= self.limits.max_load, "overload", f"servo {self.ids[hard]} at load {load[hard]:+.2f}")
+        power = [s["voltage"] for s in got.values() if s.get("voltage") is not None]
+        self._strike("volts", bool(power) and min(power) < self.limits.min_volts, "low_voltage", f"supply at {min(power, default=0.):.1f} V: check the power supply and its plug")
+        want = dict(torque=self.state == "enabled", **{k: BRIDGE[k] for k in ("limit", "acceleration", "speed")})
+        lost = [f"servo {i} has {k} {s[k]} instead of {v}" for i, s in got.items() for k, v in want.items() if k in s and abs(s[k] - v) > 1e-6]
+        self._strike("settings", bool(lost), "servo_restart", "; ".join(lost[:3]) + ": it restarted, or another program wrote to it")
         whole = all(i in got and got[i].get("load") is not None and got[i].get("temperature") is not None for i in self.ids)
         self.missing = 0 if whole else self.missing + 1
         if not whole and (first or self.missing >= self.limits.lost):
@@ -292,6 +329,8 @@ class ArmRobot(api.Robot):
                           jaw={TAG: self.jaw_map.to_open(q[6])}, jaw_load={TAG: float(load[6])}, wrist_N={TAG: None},
                           temp_c={TAG: temp}, volts=volts)
         problem = api.limit_problem(self.spec, out.q, self.limits.slack)
+        if problem is None and not self.jaw_map.joint[0] - .2 <= q[6] <= self.jaw_map.joint[-1] + .2:
+            problem = f"jaw joint at {q[6]:.2f} rad, outside its travel"
         self._strike("limits", self.state == "enabled" and problem is not None, "joint_limit", f"reading: {problem}")
         return out
 

@@ -10,7 +10,8 @@ arm/predict.py then uses its assumption for that key and says so. A joints.json 
 touches   the grip-face edge of the fixed finger on nine printed crosses, torque off, each reached once moving
           left and once moving right, so that the play leans both ways. Model:
               FK(reading - zero + play / 2 * sign(J' d)) = sheet pose * cross + touch error
-          with one play for all joints and d the direction of approach. Sheet, touch noise and the Jacobian are
+          with one play for all joints and d the direction of approach. The intervals also hold for joints whose
+          weight decides instead (PLAY). Sheet, touch noise and the Jacobian are
           bimanual-fold's (arm/bf/grid.py). The pan zero cannot be seen: turning the arm equals turning the sheet.
 excite    slow ramps up and down at three speeds per joint, in free air. Lag against speed gives the delay, its
           sign change the friction band; load against the modelled weight gives the load scale (servos and model
@@ -37,6 +38,8 @@ from .simbus import OBJECTS
 TOOL = TouchTool("grip_edge", (-.010, 0., .104), "tip edge of the fixed finger's grip face, mid-width; the same in both jaw models")
 SIDES = {"L": -1., "R": 1.}
 SEEN = .020                         # rad; a zero known less well than this is reported as unknown and left alone
+PLAY = .015                         # rad: a joint whose own weight, not the hand, chooses the side hides its play from the touches, and half of it
+                                    # looks like a zero error. So at least this much stays possible. Upper end of arm/predict.py's assumption
 STEPS = (.4, .03)                   # goals arrive every 40 ms, a slow ramp is a staircase and each stair adds a push:
                                     # mock arms with 0.100 N m read up to 0.15, so friction and load scale get at least this half-width
 PLACE_MM = 2.                       # how well a person sets an object on a pencil outline; an assumption until measured
@@ -83,7 +86,10 @@ def fit_touches(q, labels):
         if keep.sum() * 3 > r.x.size + 3:
             z = least_squares(lambda x: (miss(x)[keep] * w).ravel(), r.x, x_scale=np.r_[np.full(6, .005), .005, .005, .01])
             out = np.vstack([out, miss(z.x)[~keep]])
-    return dict(zero={n: interval(x, e, df) for n, x, e in zip(K.JOINTS[1:], r.x[:5], se[:5])}, play=interval(r.x[5], se[5], df),
+    play = interval(r.x[5], se[5], df)
+    hidden = .5 * max(0., PLAY - r.x[5])
+    zero = {n: interval(x, e, df) for n, x, e in zip(K.JOINTS[1:], r.x[:5], se[:5])}
+    return dict(zero={n: dict(z, lo=z["lo"] - hidden, hi=z["hi"] + hidden) for n, z in zero.items()}, play=dict(play, lo=max(0., play["lo"]), hi=max(PLAY, play["hi"])),
                 sheet=pose(r.x), touches=len(q), misfit=float(np.sqrt(r.fun @ r.fun / df)), left_out_m=out)
 
 

@@ -1,4 +1,4 @@
-"""The copied arm code and models: hashes, kinematics against recorded ones, and the bridge left as it was."""
+"""The copied arm code and models: hashes, named edits, kinematics against recorded ones."""
 import hashlib
 import importlib
 import json
@@ -19,8 +19,8 @@ class Copies(unittest.TestCase):
             self.assertEqual(hashlib.sha256((ROOT / s["file"]).read_bytes()).hexdigest(), s["sha256"], s["file"])
         for s in SOURCES["copied"]:
             self.assertEqual(s["sha256"] == s["source_sha256"], not s["edits"], s["file"])
-            if s["file"].startswith("arm/bridge/"):
-                self.assertFalse(s["edits"], "the bridge must stay unmodified")
+            if s["file"].startswith("arm/bridge/") and s["file"].removeprefix("arm/bridge/") not in ("server.py", "drivers/__init__.py", "drivers/base.py", "drivers/feetech.py"):
+                self.assertFalse(s["edits"], "only these four differ from robot-sim")
 
     def test_every_copy_is_listed(self):
         listed = {s["file"] for s in SOURCES["copied"] + SOURCES["generated"]}

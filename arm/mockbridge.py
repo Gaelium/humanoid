@@ -1,4 +1,4 @@
-"""The arm bridge of robot-sim, unmodified, in its own process with arm/simbus.py on the bus.
+"""The arm's bridge, the same code and limits as for the real arm, in its own process with arm/simbus.py on the bus.
 
     python -m arm.mockbridge SPEC.json      child process: listens on a free port of 127.0.0.1
     MockBridge(folder, spec)                starts it, injects faults into it, reads its event log
@@ -17,9 +17,17 @@ import subprocess
 import sys
 import time
 
-WATCHDOG_MS = 450                   # docs/two-arms.md of robot-sim; stricter than the bridge's 700
+from . import link
+
 FILE_FAULTS = {"thermal": {"thermal": [3]}, "overload": {"overload": [2]}, "buserror": {"buserror": True}, "hang": {"hang": True},
-               "mute": {"mute": [3]}, "deaf": {"deaf": True}, "readback": {"readback": {"5": 1500}}}
+               "mute": {"mute": [3]}, "deaf": {"deaf": True}, "readback": {"readback": {"5": 1500}}, "stuck": {"stuck": [1, 2, 3, 4]}, "volts": {"volts": 7.},
+               "restart": {"restart": [2]}}
+
+
+def limits():
+    """What the bridge of a real arm is started with, as arguments of its server."""
+    b = link.BRIDGE
+    return dict(watchdog_ms=b["watchdogMs"], max_load=b["maxLoad"], torque_limit=b["limit"], goal_speed=b["speed"], acceleration=b["acceleration"], min_voltage=b["minVoltage"])
 
 
 class MockBridge:
@@ -117,12 +125,13 @@ async def serve(folder):
     spec = json.loads((folder / "spec.json").read_text())
     drivers.register("mock", lambda: simbus.bus_from(spec, fault_file=str(folder / "faults.json"), event_log=str(folder / "events.jsonl"),
                                                      truth=str(folder / "truth.jsonl")))
-    server = BridgeServer(mock=True, watchdog_ms=WATCHDOG_MS, pairing_token=os.environ.pop("ARM_MOCK_TOKEN"))
+    server = BridgeServer(mock=True, pairing_token=os.environ.pop("ARM_MOCK_TOKEN"), **limits())
     parent = os.getppid()
     async with server.listen("127.0.0.1", 0) as ws:
         (folder / "port.tmp").write_text(str(ws.sockets[0].getsockname()[1]))
         os.replace(folder / "port.tmp", folder / "port")
-        while os.getppid() == parent:
+        stopped = asyncio.ensure_future(server.until_stopped())
+        while os.getppid() == parent and not stopped.done():
             await asyncio.sleep(.5)
 
 

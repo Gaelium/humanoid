@@ -1,5 +1,8 @@
 """Shared driver contract for the robot-sim bridge.
 
+Changed in this copy (arm/sources.json): readings also carry the registers a servo forgets when it restarts, and
+writes that matter for safety are confirmed or raise ``Unconfirmed``.
+
 A *driver* owns one servo-bus protocol (Feetech STS, mock, a future vendor…)
 and hides every vendor-specific register/unit behind the ``ServoBus`` protocol
 below. Everything the server and browser see is NORMALIZED:
@@ -33,9 +36,17 @@ class ServoReading:
     load: float | None = None
     temperature: int | None = None
     voltage: float | None = None
+    # What a servo forgets when it restarts, read back with every reading. None = this driver does not say.
+    torque: bool | None = None
+    limit: float | None = None  # torque limit, fraction
+    acceleration: int | None = None
+    speed: int | None = None  # goal speed cap, ticks/s
 
     def to_json(self) -> dict[str, object]:
         out: dict[str, object] = {"id": self.id, "ticks": self.ticks}
+        for name in ("torque", "limit", "acceleration", "speed"):
+            if getattr(self, name) is not None:
+                out[name] = getattr(self, name)
         if self.load is not None:
             out["load"] = round(self.load, 4)
         if self.temperature is not None:
@@ -106,8 +117,15 @@ class DriverSpec:
     safety: SafetyDefaults = field(default_factory=SafetyDefaults)
 
 
+class Unconfirmed(OSError):
+    """A servo did not confirm what was written to it. After a torque-off nobody knows then whether the arm is limp."""
+
+
 class ServoBus(Protocol):
-    """The bus operations the WebSocket server needs (normalized units)."""
+    """The bus operations the WebSocket server needs (normalized units).
+
+    ``set_torque``, ``set_torque_limit``, ``set_acceleration`` and ``set_goal_speed`` return only when every servo has
+    confirmed the new value, and raise ``Unconfirmed`` naming the others."""
 
     def spec(self) -> DriverSpec: ...
     def open(self, port: str, baud: int, ids: list[int]) -> list[ServoInfo]: ...

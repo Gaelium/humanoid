@@ -1,5 +1,14 @@
 """WebSocket server bridging the browser RealRobotClient to a servo-bus driver.
 
+Changed in this copy (arm/sources.json), for one arm with a person beside it:
+  * one paired client at a time, and one ``connect`` per client;
+  * a torque-off that the servos did not confirm is repeated for up to 20 s and said on the console;
+  * low voltage cuts torque instead of warning, and so does a servo whose torque, torque limit, acceleration or
+    speed cap is not what this bridge set (a servo forgets them when it restarts);
+  * limits that a servo does not confirm at connect refuse the connection;
+  * Ctrl-C, a closed terminal and SIGTERM cut torque before the bridge ends;
+  * the reply to ``connect`` says which limits are in force, so that the client can refuse a bridge without them.
+
 Speaks the JSON protocol in ``src/realrobot/protocol.ts`` — requests carry a
 ``reqId`` echoed on the matching ``{reqId, ok, ...}`` / ``{reqId, ok:false,
 error}`` response. The server also pushes unsolicited ``{event: "safety_estop",
@@ -27,7 +36,7 @@ Safety (authoritative here, so it survives a browser crash):
     targets stop arriving for ``watchdog_ms`` (a frozen/closed browser).
   * Disconnect dead-man — torque is cut when the controlling client drops.
   * Conservative running torque limit set on connect.
-  * Brownout detector — warns (not estops) when bus voltage sags.
+  * Brownout detector — cuts torque when the bus voltage sags.
 
 Serial I/O is blocking and the port isn't thread-safe, so all bus access runs on
 a single-worker executor under a lock; the safety monitor uses the same path.
@@ -39,7 +48,10 @@ import asyncio
 import hmac
 import json
 import logging
+import os
 import secrets
+import signal
+import sys
 import time
 from collections.abc import Sequence
 from concurrent.futures import ThreadPoolExecutor
@@ -60,7 +72,7 @@ from .drivers import SafetyDefaults, ServoBus, ServoGains, ServoReading, merge_g
 PROTOCOL_VERSION = 4
 
 # Human-readable bridge build version (also the pip dist version).
-BRIDGE_VERSION = "3.0.0"
+BRIDGE_VERSION = "3.0.0+arm"
 
 # Browser origins allowed to open the WebSocket when no flag adds more.
 DEFAULT_ALLOWED_ORIGINS: tuple[str, ...] = ("https://simulo.dev",)
@@ -69,6 +81,11 @@ DEFAULT_ALLOWED_ORIGINS: tuple[str, ...] = ("https://simulo.dev",)
 # the application range), and the ``code`` field on the error response.
 CLOSE_PAIRING_FAILED = 4401
 PAIRING_FAILED_CODE = "pairing_failed"
+CLOSE_BUSY = 4409
+BUSY_ERROR = "busy: another program controls the arm. Only one may, and the first one keeps it."
+
+CUT_POWER = "*** TORQUE OFF NOT CONFIRMED: {}. Switch the arm's power off now. ***"
+_CUT_SECONDS = 20.0  # how long a torque-off that was not confirmed is repeated
 
 _PAIRING_REQUIRED_ERROR = (
     "pairing required: this bridge only accepts a paired client. Reload Simulo to get "
@@ -89,9 +106,13 @@ _SAFETY_STRIKES = 3
 # (mirror toggled off/on) — don't count it in the stream-health stats.
 _STATS_RESET_GAP_MS = 2000.0
 
-# Minimum seconds between voltage-sag warnings (brownouts recur rapidly;
-# one line per burst is enough evidence without flooding the console).
-_VOLTAGE_WARN_INTERVAL_S = 2.0
+
+def say(text: str) -> None:
+    """To the console. A closed terminal must not keep torque from being cut."""
+    try:
+        print(f"[bridge] {text}", flush=True)
+    except OSError:
+        pass
 
 
 class _OriginRefusalFilter(logging.Filter):
@@ -165,7 +186,8 @@ class BridgeServer:
         self._safety_tripped: str | None = None
         self._servo_ids: list[int] = []
         self._monitor_idx = 0
-        self._last_voltage_warn = 0.0
+        self._client: object | None = None  # the one paired client
+        self._want: dict[str, object] = {}  # what every servo must hold, as its readings name it
         # Target-stream health stats (reported every ~5s while streaming).
         self._stats_writes = 0
         self._stats_max_gap_ms = 0.0
@@ -217,16 +239,35 @@ class BridgeServer:
                 f"from the driver unless overridden by flags",
                 flush=True,
             )
-            await asyncio.Future()
+            await self.until_stopped()
+
+    async def until_stopped(self) -> None:
+        """Waits for Ctrl-C, SIGTERM or the terminal's end, then cuts torque. A bridge that is killed (SIGKILL) or loses
+        its computer cannot do that: then only the arm's power switch helps."""
+        stop, loop = asyncio.Event(), asyncio.get_running_loop()
+        for s in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP):
+            loop.add_signal_handler(s, stop.set)
+        await stop.wait()
+        try:
+            cut = await asyncio.wait_for(self._safe_estop("bridge stopped", 2.0), 3.0)
+        except asyncio.TimeoutError:
+            cut = False
+            say(CUT_POWER.format("the servo bus hangs"))
+        say("stopped")
+        try:
+            sys.stdout.flush()
+        except OSError:
+            pass
+        os._exit(0 if cut else 1)  # a hung bus call would keep the process for ever
 
     async def _handle(self, websocket, *_: object) -> None:
         peer = getattr(websocket, "remote_address", "?")
         # Nothing below this line runs for an unpaired client: no dispatch, no
         # monitor, and no disconnect estop when it goes away.
         if not await self._authenticate(websocket):
-            print(f"[bridge] refused unpaired client: {peer}", flush=True)
+            say(f"refused client: {peer}")
             return
-        print(f"[bridge] client connected: {peer}", flush=True)
+        say(f"client connected: {peer}")
         monitor = asyncio.ensure_future(self._safety_monitor(websocket))
         try:
             async for raw in websocket:
@@ -236,8 +277,31 @@ class BridgeServer:
             pass
         finally:
             monitor.cancel()
-            await self._safe_estop("client disconnected (dead-man)")
-            print(f"[bridge] client disconnected: {peer}", flush=True)
+            try:
+                await self._release("client disconnected (dead-man)", _CUT_SECONDS)
+            except drivers.Unconfirmed:
+                pass  # said on the console, twenty seconds long
+            finally:
+                self._client = None
+            say(f"client disconnected: {peer}")
+
+    async def _release(self, reason: str, seconds: float) -> None:
+        """Torque off, then the bus closed: the next client starts from nothing.
+
+        :raises Exception: whatever kept the torque-off from being confirmed
+        """
+        try:
+            if not await self._safe_estop(reason, seconds):
+                raise drivers.Unconfirmed("torque off not confirmed")
+        finally:
+            bus, self._bus = self._bus, None
+            self._bus_open = False
+            self._servo_ids = []
+            if bus is not None:
+                try:
+                    await self._run_bus(bus.close)
+                except Exception:
+                    pass  # it asked for torque off once more and closed the port; what is known was said above
 
     # -- pairing ------------------------------------------------------------
 
@@ -272,25 +336,34 @@ class BridgeServer:
             and isinstance(token, str)
             and hmac.compare_digest(token.encode("utf-8"), self._pairing_token.encode("utf-8"))
         ):
-            await websocket.send(json.dumps({
-                "reqId": req_id,
-                "ok": True,
-                "bridge": {
-                    "version": BRIDGE_VERSION,
-                    "protocolVersion": PROTOCOL_VERSION,
-                    "watchdogMs": self._watchdog_ms,
-                },
-            }))
+            if self._client is not None:
+                await self._refuse(websocket, req_id, BUSY_ERROR, CLOSE_BUSY, "busy")
+                return False
+            self._client = websocket
+            try:
+                await websocket.send(json.dumps({
+                    "reqId": req_id,
+                    "ok": True,
+                    "bridge": {
+                        "version": BRIDGE_VERSION,
+                        "protocolVersion": PROTOCOL_VERSION,
+                        "watchdogMs": self._watchdog_ms,
+                    },
+                }))
+            except websockets.ConnectionClosed:
+                self._client = None
+                return False
             return True
         error = _PAIRING_REJECTED_ERROR if op == "auth" else _PAIRING_REQUIRED_ERROR
-        try:
-            await websocket.send(json.dumps({
-                "reqId": req_id, "ok": False, "code": PAIRING_FAILED_CODE, "error": error,
-            }))
-        except websockets.ConnectionClosed:
-            return False
-        await self._close_unpaired(websocket)
+        await self._refuse(websocket, req_id, error, CLOSE_PAIRING_FAILED, PAIRING_FAILED_CODE)
         return False
+
+    async def _refuse(self, websocket, req_id: object, error: str, close: int, code: str) -> None:
+        try:
+            await websocket.send(json.dumps({"reqId": req_id, "ok": False, "code": code, "error": error}))
+            await websocket.close(close, code)
+        except Exception:
+            pass
 
     async def _close_unpaired(self, websocket) -> None:
         try:
@@ -317,6 +390,7 @@ class BridgeServer:
         """
         temp_strikes: dict[int, int] = {}
         load_strikes: dict[int, int] = {}
+        low = 0  # readings in a row, of any servo: they share the supply
         try:
             while True:
                 await asyncio.sleep(self._monitor_interval_s)
@@ -337,22 +411,26 @@ class BridgeServer:
                     readings = await self._run_bus(lambda: self._bus.read_positions([sid]))
                 except Exception:
                     continue
-                # Brownout detector (warn-only): a supply rail sagging under the
-                # servos' current spikes causes torque dropouts (jolts), garbage
-                # register reads, and even servo resets that silently revert RAM
-                # settings (torque limit, goal-speed cap). Not an estop — the
-                # joint has already lost torque during the sag; this is evidence
-                # pointing at the power supply / wiring.
+                # A supply rail sagging under the servos' current spikes causes
+                # torque dropouts (jolts), garbage register reads, and even servo
+                # resets that silently revert RAM settings (torque limit,
+                # goal-speed cap). So it is a stop, and so is every servo that
+                # no longer holds what this bridge gave it.
                 sag = _first_under_voltage(readings, self._min_voltage)
+                low = low + 1 if sag is not None else 0
                 if sag is not None:
-                    now = time.monotonic()
-                    if now - self._last_voltage_warn >= _VOLTAGE_WARN_INTERVAL_S:
-                        self._last_voltage_warn = now
-                        print(
-                            f"[bridge] VOLTAGE SAG: servo {sag.id} bus at {sag.voltage:.1f}V "
-                            f"(< {self._min_voltage:.1f}V) — check supply current limit / wiring",
-                            flush=True,
-                        )
+                    say(f"VOLTAGE SAG: servo {sag.id} bus at {sag.voltage:.1f}V (< {self._min_voltage:.1f}V): check supply and wiring")
+                    if low >= _SAFETY_STRIKES:
+                        await self._trip(websocket, f"low voltage: servo {sag.id} at {sag.voltage:.1f} V (sustained)")
+                        continue
+                if self._lost(readings):  # once more, since one bad byte is not a restart
+                    try:
+                        lost = self._lost(await self._run_bus(lambda: self._bus.read_positions([sid])))
+                    except Exception:
+                        continue
+                    if lost and self._safety_tripped is None:
+                        await self._trip(websocket, f"servo restart: {lost}")
+                        continue
                 hot = _first_over_temp(readings, self._max_temp)
                 over = _first_over_load(readings, self._max_load)
                 temp_strikes[sid] = temp_strikes.get(sid, 0) + 1 if hot is not None else 0
@@ -361,9 +439,9 @@ class BridgeServer:
                 # (strike 1/3 that then clears) is distinguishable from a real,
                 # sustained fault (climbs to 3/3) in the bridge console.
                 if hot is not None and temp_strikes[sid] < _SAFETY_STRIKES:
-                    print(f"[bridge] temp strike {temp_strikes[sid]}/{_SAFETY_STRIKES}: servo {hot.id} read {hot.temperature}C", flush=True)
+                    say(f"temp strike {temp_strikes[sid]}/{_SAFETY_STRIKES}: servo {hot.id} read {hot.temperature}C")
                 if over is not None and load_strikes[sid] < _SAFETY_STRIKES:
-                    print(f"[bridge] load strike {load_strikes[sid]}/{_SAFETY_STRIKES}: servo {over.id} read {over.load:.2f}", flush=True)
+                    say(f"load strike {load_strikes[sid]}/{_SAFETY_STRIKES}: servo {over.id} read {over.load:.2f}")
                 if hot is not None and temp_strikes[sid] >= _SAFETY_STRIKES:
                     await self._trip(websocket, f"overheat: servo {hot.id} at {hot.temperature}C (sustained)")
                     continue
@@ -375,22 +453,47 @@ class BridgeServer:
     async def _trip(self, websocket, reason: str) -> None:
         self._safety_tripped = reason
         self._watchdog_armed = False
-        await self._safe_estop(reason)
-        print(f"[bridge] *** SAFETY ESTOP *** {reason}", flush=True)
+        cut = await self._safe_estop(reason)
+        say(f"*** SAFETY ESTOP *** {reason}")
         try:
             await websocket.send(json.dumps({"event": "safety_estop", "reason": reason}))
         except Exception:
             pass
+        if not cut:
+            await self._safe_estop(reason, _CUT_SECONDS)
 
-    async def _safe_estop(self, _reason: str) -> None:
+    async def _safe_estop(self, _reason: str, seconds: float = 0.0) -> bool:
+        """Torque off, asked for again until every servo confirms it or ``seconds`` have passed. Says on the console what is not known."""
         self._torque_on = False
         self._watchdog_armed = False
         if not self._bus_open:
-            return
-        try:
-            await self._run_bus(lambda: self._bus.set_torque(False, []))
-        except Exception:
-            pass
+            return True
+        end, told = time.monotonic() + seconds, False
+        while True:
+            try:
+                bus = self._bus
+                if bus is None:
+                    return True
+                await self._run_bus(lambda: bus.set_torque(False, []))
+                if told:
+                    say("torque off confirmed now")
+                return True
+            except Exception as exc:
+                if not told:
+                    say(CUT_POWER.format(exc))
+                    told = True
+            if time.monotonic() >= end:
+                return False
+            await asyncio.sleep(0.1)
+
+    def _lost(self, readings: list[ServoReading]) -> str | None:
+        """What a servo no longer holds of what this bridge gave it, or None."""
+        for r in readings:
+            for name, want in {**self._want, "torque": self._torque_on}.items():
+                have = getattr(r, name)
+                if have is not None and abs(have - want) > 1e-6:
+                    return f"servo {r.id} has {name.replace('limit', 'torque limit')} {have} instead of {want}"
+        return None
 
     async def _run_bus(self, fn):
         async with self._lock:
@@ -421,13 +524,23 @@ class BridgeServer:
     async def _run_op(self, op: str, msg: dict) -> dict[str, object]:
         if op == "connect":
             ids = list(msg.get("servoIds", []))
+            if self._bus is not None:
+                raise RuntimeError("the arm is connected already: one connect per client")
             protocol = "mock" if self._mock else str(msg.get("protocol") or "feetech-sts")
-            bus = drivers.create(protocol)  # raises for unknown protocols
+            bus = drivers.create(protocol)  # raises for unknown protocols, and without the owner
             self._bus = bus
             self._driver_name = protocol
             self._safety = bus.spec().safety
-            servos = await self._run_bus(lambda: self._connect(msg["port"], int(msg["baud"]), ids))
-            offsets = await self._run_bus(lambda: self._bus.read_homing_offsets(ids))
+            try:
+                servos = await self._run_bus(lambda: self._connect(msg["port"], int(msg["baud"]), ids))
+                offsets = await self._run_bus(lambda: self._bus.read_homing_offsets(ids))
+            except BaseException:
+                self._bus = None
+                try:
+                    await self._run_bus(bus.close)
+                except Exception:
+                    pass
+                raise
             self._bus_open = True
             self._safety_tripped = None
             self._torque_on = False
@@ -447,16 +560,13 @@ class BridgeServer:
                     "driver": self._driver_name,
                     "protocolVersion": PROTOCOL_VERSION,
                     "watchdogMs": self._watchdog_ms,
+                    "maxLoad": self._max_load,
+                    "minVoltage": self._min_voltage,
+                    **self._want,
                 },
             }
         if op == "disconnect":
-            if self._bus is not None:
-                await self._run_bus(lambda: self._bus.close())
-            self._bus = None
-            self._bus_open = False
-            self._torque_on = False
-            self._watchdog_armed = False
-            self._servo_ids = []
+            await self._release("client says goodbye", 2.0)
             return {}
         if self._bus is None:
             raise RuntimeError("not connected (no bus open)")
@@ -475,15 +585,20 @@ class BridgeServer:
             return {}
         if op == "set_torque":
             enable = bool(msg["enable"])
-            await self._run_bus(lambda: self._bus.set_torque(enable, list(msg.get("ids", []))))
-            self._torque_on = enable
-            if not enable:
-                self._watchdog_armed = False
+            if enable and msg.get("ids"):
+                raise ValueError("torque comes on for the whole arm or not at all")
+            try:
+                await self._run_bus(lambda: self._bus.set_torque(enable, list(msg.get("ids", []))))
+            except Exception:
+                await self._safe_estop("torque was not confirmed", 1.0)
+                raise
+            self._torque_on = self._watchdog_armed = enable  # goals have to follow at once
+            self._last_write = time.monotonic()
             return {}
         if op == "estop":
-            await self._run_bus(lambda: self._bus.set_torque(False, list(msg.get("ids", []))))
             self._torque_on = False
             self._watchdog_armed = False
+            await self._run_bus(lambda: self._bus.set_torque(False, []))
             return {}
         raise ValueError(f"unknown op: {op!r}")
 
@@ -509,16 +624,16 @@ class BridgeServer:
         elapsed = now - self._stats_window_start
         if elapsed >= 5.0:
             rate = self._stats_writes / elapsed
-            print(
-                f"[bridge] target stream: {rate:.1f} writes/s to bus, max gap {self._stats_max_gap_ms:.0f}ms",
-                flush=True,
-            )
+            say(f"target stream: {rate:.1f} writes/s to bus, max gap {self._stats_max_gap_ms:.0f}ms")
             self._stats_window_start = now
             self._stats_writes = 0
             self._stats_max_gap_ms = 0.0
 
     def _connect(self, port: str, baud: int, ids: list[int]):
         servos = self._bus.open(port, baud, ids)
+        silent = sorted(set(ids) - {s.id for s in servos})
+        if silent:
+            raise RuntimeError(f"servos {silent} do not answer")
         torque_frac = (
             self._torque_limit_override
             if self._torque_limit_override is not None
@@ -529,30 +644,22 @@ class BridgeServer:
             if self._acceleration_override is not None
             else self._safety.acceleration
         )
-        print(
-            f"[bridge] driver {self._driver_name}: torque limit {torque_frac:.0%}, accel {accel}, "
-            f"estop >= {self._max_temp}C or |load| >= {self._max_load:.0%}",
-            flush=True,
+        say(
+            f"driver {self._driver_name}: torque limit {torque_frac:.0%}, accel {accel}, speed cap {self._goal_speed}, "
+            f"estop >= {self._max_temp}C, |load| >= {self._max_load:.0%} or < {self._min_voltage:.1f}V"
         )
-        # Cap running torque + acceleration before anything can move.
-        try:
-            self._bus.set_torque_limit(torque_frac, ids)
-        except Exception:
-            pass  # best-effort; thermal watchdog is the guaranteed protection
-        try:
-            self._bus.set_acceleration(accel, ids)
-        except Exception:
-            pass
+        # Cap running torque, acceleration and speed before anything can move. A servo that does not confirm them
+        # raises, and the arm stays off.
+        self._want = {"limit": round(torque_frac, 3), "acceleration": accel}
+        self._bus.set_torque_limit(torque_frac, ids)
+        self._bus.set_acceleration(accel, ids)
+        if self._goal_speed is not None:
+            self._bus.set_goal_speed(self._goal_speed, ids)
+            self._want["speed"] = self._goal_speed
         try:
             self._apply_gains(ids)
         except Exception as exc:
-            print(f"[bridge] gain setup failed: {exc}", flush=True)
-        if self._goal_speed is not None:
-            try:
-                self._bus.set_goal_speed(self._goal_speed, ids)
-                print(f"[bridge] goal speed cap {self._goal_speed} ticks/s", flush=True)
-            except Exception:
-                pass
+            say(f"gain setup failed: {exc}")
         return servos
 
     def _apply_gains(self, ids: list[int]) -> None:

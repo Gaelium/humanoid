@@ -5,7 +5,7 @@ page). The fit measures the sheet in the arm's own readings, so a try needs no o
 the pan joint, which no touch on a loose sheet can show, moves the sheet and the object together.
 
 A try works when a person watching would say so: the object left its support by 20 mm, ends within 20 mm of its cross,
-stands or lies as it began (15 degrees), and nothing touches it. ``judge`` applies that to the simulator's true poses;
+lies still, stands or lies as it began (4 degrees, a spoon 2: 3 mm at one end), and the jaws are off it. ``judge`` applies that to the simulator's true poses;
 at the real arm the owner answers the same three questions. That is ``delivered``. ``strict`` also wants that no part of the
 hand touched the table except where the player feels for it, with at most TOUCH_N. Only the simulator can say that. (score.run scores the home robot and has no such bench.)
 """
@@ -25,10 +25,10 @@ from .kin import HERE, ArmKinematics
 from .mockbridge import MockBridge, rows
 
 OBJECTS = ("block", "spoon", "plate")
-NEAR, UP, LEAN = .020, .020, np.cos(np.radians(15.))
+NEAR, UP, LEAN, REST = .020, .020, dict(block=4., spoon=2., plate=4.), .4       # m, m, degrees, s that it must have lain still
 TOUCH_N = 10.                                                   # package 2's limit for a deliberate touch, per hand
 TURNS = {"block": (0, 90), "spoon": (0, 90), "plate": (0,)}     # degrees of the long side from the page's x; plate: its rack
-PLAYS = ("rig/api.py", *(f"arm/{n}.py" for n in ("kin", "link", "player", "robot", "simbus", "trial")),
+PLAYS = ("rig/api.py", *(f"arm/{n}.py" for n in ("kin", "link", "player", "predict", "robot", "simbus", "trial")),
          *(f"arm/bf/{n}.py" for n in ("frames", "grasp", "grid", "ik", "collision", "servo_log")),
          *(f"arm/models/{n}" for n in ("stock.xml", "stock_jaw.json", "servos.json", "joint-limits.json")))     # what decides a prediction
 
@@ -119,7 +119,7 @@ class ArmStream(record.Stream):
 
 def header(arm, controller, **more):
     return dict(source=arm.spec.source, robot=robot.record_spec(arm), controller=controller, commit=commit(),
-                calibrated=arm.spec.notes["calibrated"], **more)
+                calibrated=arm.spec.notes["calibrated"], bridge=link.BRIDGE, **more)
 
 
 def judge(kind, truth, goal, touches=()):
@@ -134,8 +134,11 @@ def judge(kind, truth, goal, touches=()):
     lean = min(float(np.dot(a["up"], z["up"])), float(np.dot(a[key], z[key])))
     felt = [any(p <= r["t"] <= q + .3 for p, q in touches) for r in truth]    # deliberate touches, by package 2's rule
     free = z["fixed"] + z["moving"] == 0.
-    worked = lift >= UP and off <= NEAR and lean >= LEAN and abs(end[2] - start[2]) < .01 and free
-    return bool(worked), dict(lift_mm=round(1000 * lift, 1), off_mm=round(1000 * off, 1), lean_deg=round(float(np.degrees(np.arccos(np.clip(lean, -1, 1)))), 1),
+    last = [r for r in truth if r["t"] >= z["t"] - REST]
+    crept = max(float(np.linalg.norm(np.array(r["p"]) - end)) for r in last)
+    lean = float(np.degrees(np.arccos(np.clip(lean, -1, 1))))
+    worked = lift >= UP and off <= NEAR and lean <= LEAN[kind] and abs(end[2] - start[2]) < .004 and free and crept < .001 and z["t"] - a["t"] > REST
+    return bool(worked), dict(lift_mm=round(1000 * lift, 1), off_mm=round(1000 * off, 1), lean_deg=round(lean, 1), higher_mm=round(1e3 * float(end[2] - start[2]), 1), crept_mm=round(1e3 * crept, 2),
                               hand_off=bool(free), table_N=max(r["table"] for r, f in zip(truth, felt) if not f), touch_N=max((r["table"] for r, f in zip(truth, felt) if f), default=0.))
 
 
@@ -217,6 +220,8 @@ def run(test, config, condition, seed, sheet=None, arm=None, name="arm-first", i
     worked, numbers = judge(test["object"], truth, place(test, sheet if true_sheet is None else true_sheet)["goal"],
                             [(a.t0 + p, a.t0 + q) for p, q in c.touches])
     worked = worked and why == "done" and c.outcome == "finished"
+    if folder is None:                              # the same try run again must end in the same state, or its film is not of this try
+        rec["hashes"]["final"] = hashlib.sha256(bus.d.qpos.tobytes() + bus.d.qvel.tobytes()).hexdigest()
     events = [] if why == "done" else [why]
     if why == "done" and c.outcome != "finished":
         events = [c.outcome.split(":")[0]]

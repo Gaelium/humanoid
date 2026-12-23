@@ -10,8 +10,9 @@ event "torque off". What the loop reported about torque is compared with what th
 
     report True     the bridge confirmed torque off, and the bus log must agree
     report False    the bridge said the bus call failed, and the bus log must still show torque on
-    report None     nobody could know, and the owner was told to cut the power
+    report None     nobody could know, for example because a servo is silent, and the owner was told to cut the power
 """
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -22,12 +23,14 @@ import time
 
 import numpy as np
 
+from rig import record
 from . import setup, stopkey, trial
 from .mockbridge import FILE_FAULTS, torque_off
 
 # fault -> (stop reason expected, what the loop may truthfully say about torque)
 KINDS = {
-    "thermal": ("overtemp", (True,)), "overload": ("overload", (True,)), "mute": ("lost_messages", (True,)), "deaf": ("overload", (True,)),
+    "thermal": ("overtemp", (True,)), "overload": ("overload", (True,)), "mute": ("lost_messages", (None,)), "deaf": ("overload", (True,)),
+    "stuck": ("overload", (True,)), "volts": ("low_voltage", (True,)), "restart": ("servo_restart", (True,)),
     "readback": ("joint_limit", (True,)), "command_limit": ("joint_limit", (True,)), "command_nan": ("joint_limit", (True,)),
     "deadman": ("deadman", (True,)), "owner_key": ("owner_key", (True,)), "owner_key_loop_stuck": ("owner_key", (True,)),
     "buserror": ("bus_error", (False,)), "hang": ("bus_hang", (None,)), "freeze": ("bus_hang", (None,)),
@@ -36,8 +39,8 @@ KINDS = {
 MOMENTS = {"before_grasp": ("reach", .2), "carrying": ("carry", .4), "before_release": ("lower", .4)}
 BOUND_S = .7                # bimanual-fold's bound for a fault to torque off its arms (real/loop/bridges.py)
 STUCK_S = .9
-SLOW_S = dict(deadman=BOUND_S + STUCK_S, owner_key_loop_stuck=BOUND_S + STUCK_S, deaf=3.)     # to the loop's stop: a stuck loop
-                            # cannot report before it wakes; a deaf servo shows only once its goal has moved away or rested
+SLOW_S = dict(deadman=BOUND_S + STUCK_S, owner_key_loop_stuck=BOUND_S + STUCK_S, deaf=3., stuck=3.)     # to the loop's stop: a stuck loop
+                            # cannot report before it wakes; a deaf servo or a frozen reading shows only once its goal has moved away or rested
 
 
 class Injector:
@@ -101,8 +104,10 @@ def case(kind, moment, folder=None):
         return seen["i"]
     with tempfile.TemporaryDirectory(prefix="arm-") as tmp:
         folder = Path(folder or tmp) / f"{kind}-{moment}"
-        r = trial.run(dict(object="block", pick="P4", goal="P6", turn=90), setup.mock_config(), {}, 1, name="arm-faults",
-                      folder=folder, stream=None if folder is None else _made(folder) / "run.jsonl", wrap=wrap)
+        test, log = dict(object="block", pick="P4", goal="P6", turn=90), _made(folder) / "run.jsonl"
+        r = trial.run(test, setup.mock_config(), {}, 1, name="arm-faults",
+                      folder=folder, stream=log, wrap=wrap)
+        kept = dict(log=str(log), sha256=hashlib.sha256(log.read_bytes()).hexdigest(), scene=record.clean(trial.scene(test, {}, 1, trial.nominal_sheet())[0]))      # for film clip 6
     i, m = seen["i"], r["metrics"]
     f, reason, cut = i.found, m["stop"], m["torque_cut"]
     want, may = KINDS[kind]
@@ -115,9 +120,9 @@ def case(kind, moment, folder=None):
         writes_after_torque_off=sum(t > off for t in writes) if off else None, writes_after_stop=sum(t > f["stopped"] for t in writes),
         reported_cut=cut, bus_torque_on=off is None)
     truthful = {True: off is not None, False: off is None, None: True}[cut]
-    v.update(truthful=truthful, right_reason=reason == want, stopped=reason != "done" and i.at is not None)
+    v.update(film=kept, truthful=truthful, right_reason=reason == want, stopped=reason != "done" and i.at is not None)
     v["ok"] = bool(v["stopped"] and v["right_reason"] and cut in may and truthful and 0. <= v["to_stop_ms"] <= 1000. * SLOW_S.get(kind, BOUND_S) and not r["delivered"]
-                   and not v["writes_after_torque_off"] and (off is None or v["to_torque_off_ms"] <= 1000. * (SLOW_S["deaf"] if kind == "deaf" else BOUND_S)))
+                   and not v["writes_after_torque_off"] and (off is None or v["to_torque_off_ms"] <= 1000. * (3. if kind in ("deaf", "stuck") else BOUND_S)))
     return r
 
 
@@ -144,7 +149,7 @@ def table(batch):
     from simq import store
     got = store.results(batch)
     runs = [r for g in got if g["status"] == "done" for r in g["record"]["runs"]]
-    rows = [dict(r["metrics"]["fault"], stop=r["metrics"]["stop"], detail=r["metrics"]["detail"]) for r in runs]
+    rows = [dict({k: v for k, v in r["metrics"]["fault"].items() if k != "film"}, stop=r["metrics"]["stop"], detail=r["metrics"]["detail"]) for r in runs]
     return dict(batch=batch, source="mock", simulated=True, commit=sorted({g["commit"] for g in got}), jobs=[sum(g["status"] == "done" for g in got), len(got)],
                 ok=sum(r["ok"] for r in rows), of=len(KINDS) * len(MOMENTS), rows=rows)
 

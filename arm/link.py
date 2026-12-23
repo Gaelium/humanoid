@@ -12,12 +12,18 @@ import time
 from .bf.capture import MAX_FRAME_BYTES, BridgeClient, BridgeError, SafetyStop, _WsTransport
 
 
+# What the bridge must run with. ``python -m arm.run bridge`` and the mock start it so, and arm.robot refuses any other bridge.
+# speed: ticks/s that a servo may move at most, 1.38 rad/s. No goal here moves faster than 1 rad/s, and a joint that runs away because
+# its encoder sticks is held to this.
+BRIDGE = dict(watchdogMs=450, limit=.6, maxLoad=.55, speed=900, acceleration=50, minVoltage=9.5)
 SLOW_S = 5.             # opening the port, finding seven servos and reading their gains
+CUT_S = .8              # torque off is one packet, then every servo is asked; a silent one costs 0.2 s
+UNKNOWN = "not confirmed"       # the bridge's word for servos that did not say what became of a write (drivers/base.py, Unconfirmed)
 
 
 class LinkError(Exception):
     """``reason`` is one of rig.api.STOPS. ``refused``: the bridge answered that the bus call failed, so a
-    torque-off that raises this did not reach the servos. Otherwise nobody knows."""
+    torque-off that raises this did not reach the servos. Otherwise nobody knows, also when a servo did not confirm it."""
 
     def __init__(self, reason, detail, refused=False):
         super().__init__(f"{reason}: {detail}")
@@ -27,7 +33,7 @@ class LinkError(Exception):
 def why_tripped(text):
     """Stop reason behind the bridge's own words (arm/bridge/server.py, _safety_monitor)."""
     for word, reason in (("overheat", "overtemp"), ("overload", "overload"), ("watchdog", "deadman"),
-                         ("disconnected", "disconnect")):
+                         ("disconnected", "disconnect"), ("voltage", "low_voltage"), ("servo restart", "servo_restart")):
         if word in text:
             return reason
     return "internal"
@@ -46,7 +52,7 @@ class Link(BridgeClient):
     def request(self, op, timeout=None, **payload):
         self._req += 1
         rid = self._req
-        limit = timeout or (SLOW_S if op in ("auth", "connect") else self.timeout)
+        limit = timeout or (SLOW_S if op in ("auth", "connect") else CUT_S if op in ("estop", "set_torque") else self.timeout)
         end = self.clock() + limit
         tripped = None
         try:
@@ -76,7 +82,7 @@ class Link(BridgeClient):
             text = str(msg.get("error"))
             if "safety tripped" in text:
                 raise LinkError(why_tripped(text), f"bridge: {text}")
-            raise LinkError("bus_error", f"{op}: {text}", refused=True)
+            raise LinkError("bus_error", f"{op}: {text}", refused=UNKNOWN not in text)
         return msg
 
     def shout_estop(self):
@@ -121,7 +127,7 @@ class Direct:
         self.clock.sleep(.5 * self.cost(op))
         try:
             self._do(op, m, out)
-            ok = dict(ok=True, bridge=dict(protocolVersion=4, driver="mock", watchdogMs=450), **out)
+            ok = dict(ok=True, bridge=dict(protocolVersion=4, driver="mock", **BRIDGE), **out)
         except OSError as e:
             ok = dict(ok=False, error=str(e))
         self.clock.sleep(.5 * self.cost(op))
@@ -130,7 +136,9 @@ class Direct:
     def _do(self, op, m, out):
         if op == "connect":
             out["servos"] = [s.to_json() for s in self.bus.open(m["port"], m["baud"], m["servoIds"])]
-            self.bus.set_torque_limit(self.bus.spec().safety.torque_limit_frac, m["servoIds"])
+            self.bus.set_torque_limit(BRIDGE["limit"], m["servoIds"])
+            self.bus.set_acceleration(BRIDGE["acceleration"], m["servoIds"])
+            self.bus.set_goal_speed(BRIDGE["speed"], m["servoIds"])
         elif op == "read_state":
             out["servos"] = [r.to_json() for r in self.bus.read_positions(m["ids"])]
         elif op == "write_targets":

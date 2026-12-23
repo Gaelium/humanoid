@@ -15,8 +15,9 @@ from . import link, setup, simbus, trial
 from .bf.servo_log import ticks_to_rad
 
 
-def replay(rows, errors=None, seed=0):
-    """errors: simbus.errors(...) or None for a perfect arm. -> differences, and the outcome if the log has a test."""
+def replay(rows, errors=None, seed=0, scene=None):
+    """errors: simbus.errors(...) or None for a perfect arm. scene: the true world of a try on the mock arm (arm/results/clip6.json), instead of
+    what the log believes. A run that was stopped ends as it did, with torque off. -> differences, and the outcome if the log has a test."""
     head = rows[0]
     spec, test = head["robot"], head.get("test")
     jaw = spec["name"].split("-")[2]
@@ -29,12 +30,14 @@ def replay(rows, errors=None, seed=0):
         raise ValueError("Nothing to replay: no reading or no command with ticks")
     decode = lambda raw: np.array([float(ticks_to_rad(x, m)) for x, m in zip(raw, spec["mapping"])])
     at = trial.place(test, np.array(head["sheet"])) if test else dict(object="block", pick=(.45, .2, 0.), goal=(.45, .2, 0.))
-    scene = dict(object=at["object"], size=at.get("size"), pick=at["pick"], errors=errors or simbus.errors({}, seed), seed=seed)
+    scene = scene or dict(object=at["object"], size=at.get("size"), pick=at["pick"], errors=errors or simbus.errors({}, seed), seed=seed)
     clock = link.Clock()
     bus = simbus.SimBus(jaw=jaw, scene=scene, profile=config.profile, start=tuple(decode(reads[0]["raw"])), clock=clock)
     ids = [m["servoId"] for m in spec["mapping"]]
     clock.t = sent[0]["t"] - .05
     bus.open("mock", 0, ids)
+    if limits := head.get("bridge"):                            # what this arm's servos were told, since 23 December 2026
+        bus.set_torque_limit(limits["limit"], ids), bus.set_acceleration(limits["acceleration"], ids), bus.set_goal_speed(limits["speed"], ids)
     bus.write_positions(dict(zip(ids, reads[0]["raw"])))
     bus.set_torque(True, ids)
     diff, load, jaw_mm = [], [], []
@@ -54,8 +57,10 @@ def replay(rows, errors=None, seed=0):
     out = dict(source=head["source"], readings=len(diff), seconds=round(reads[-1]["t"] - reads[0]["t"], 1),
                rms_mrad=(1e3 * rms(diff)).round(2), worst_mrad=round(float(1e3 * np.abs(diff).max()), 1),
                rms_load=rms(load).round(3), rms_jaw_mm=round(float(rms(np.array(jaw_mm))), 2))
+    if rows[-1]["kind"] == "end" and rows[-1].get("stop") != "done":
+        bus.set_torque(False, ids)
     if test:
-        clock.t += .5
+        clock.t += 1.
         bus.advance()
         out["worked"], out["numbers"] = trial.judge(test["object"], list(bus.rows), at["goal"])
     return record.clean(out)
@@ -67,6 +72,8 @@ def job(p):
     import os
     import tempfile
     from pathlib import Path
+    if "scene" in p:
+        return replay(record.read_stream(p["log"]), scene=p["scene"])
     if "log" in p:
         return replay(record.read_stream(p["log"]), simbus.errors(p.get("condition", {}), p.get("seed", 0)))
     out = []

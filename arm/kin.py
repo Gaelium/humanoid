@@ -27,6 +27,12 @@ CLOSED = 1.112          # rad where the tips meet. bimanual-fold plans to 1.069 
 # the approach axis (rad): with the hand leaned by this towards the fixed finger the face stands along the approach.
 FINGER = {"stock": (-.00696, .01044, .0855), "parallel48": (-.007, .011, 0.)}
 
+# What a rising and a falling joint value does, looking from behind the base along the reaching arm. tests/test_arm.py holds this against the model.
+WAYS = {"shoulder_pan": ("swing the whole arm to the right", "swing the whole arm to the left"), "shoulder_lift": ("raise the upper arm", "lower the upper arm"),
+        "elbow_flex": ("raise the forearm", "lower the forearm"), "wrist_flex": ("tip the hand down", "tip the hand up"),
+        "wrist_yaw_joint": ("swing the hand to the right", "swing the hand to the left"),
+        "wrist_roll": ("turn the hand clockwise about its own length", "turn the hand anticlockwise about its own length"), "gripper": ("close the jaw", "open the jaw")}
+
 
 def frame(approach, closing):
     """R as rig.api wants it: columns approach, closing, width."""
@@ -64,6 +70,14 @@ class ArmKinematics(api.Kinematics):
         r = self.solver.solve(p, np.asarray(R)[:, [1, 2, 0]], near)
         return r.q, r.success, float(min((r.q - self.lower).min(), (self.upper - r.q).min()))
 
+    def gravity(self, q, opening=.04):
+        """Joint torques that hold the arm still at q, N m, by the model's masses."""
+        m, d = self.model, mj.MjData(self.model)
+        d.qpos[[m.joint(n).qposadr[0] for n in JOINTS]] = q
+        d.qpos[m.joint("gripper").qposadr[0]] = self.jaw.to_joint(opening)
+        mj.mj_forward(m, d)
+        return d.qfrc_bias[[m.joint(n).dofadr[0] for n in JOINTS]].copy()
+
     def nudge(self, q, d, base_x=0.):
         q = np.asarray(q, dtype=float)
         p, F = self.solver.fk(q)
@@ -98,6 +112,21 @@ def stock_map():
     end = gap[-1] + (gap[-1] - gap[-2]) / (q[-1] - q[-2]) * (CLOSED - q[-1])
     keep = np.r_[True, np.diff(np.minimum.accumulate(gap)) < 0.]
     return JawMap((*map(float, q[keep]), CLOSED), (*map(float, gap[keep]), float(end)))
+
+
+def _tips():
+    rows = [r for r in json.loads((MODELS / "stock_jaw.json").read_text())["rows"] if r["joint7_rad"] < CLOSED]
+    return np.array([[r["joint7_rad"], r["tip_gap_mm"]] for r in rows] + [[CLOSED, 0.]]).T
+
+
+def tip_gap(joint):
+    """Distance of the stock jaw's fingertips in mm at a value of joint 7: what a ruler shows, from CAD."""
+    return float(np.interp(joint, *_tips()))
+
+
+def tip_angle(mm):
+    q, gap = _tips()
+    return float(np.interp(-mm, -gap, q))
 
 
 PARALLEL48 = JawMap((0., .052), (.048, -.004))

@@ -1,5 +1,8 @@
 """Driver registry: bus-protocol name → ``ServoBus`` factory.
 
+Changed in this copy (arm/sources.json): every driver but the mock asks arm/setup.py before it opens a port, so this
+copy drives a real arm only as ``arm.bridge``, started by ``python -m arm.run bridge``.
+
 The browser names a protocol in its ``connect`` request (from the robot
 profile's ``busProtocol``); the server instantiates the matching driver here.
 
@@ -24,9 +27,10 @@ from .base import (
     ServoGains,
     ServoInfo,
     ServoReading,
+    Unconfirmed,
     merge_gains,
 )
-from .feetech import FeetechBus
+from .feetech import FeetechBus, allowed
 from .mock import MockBus
 
 __all__ = [
@@ -36,6 +40,7 @@ __all__ = [
     "ServoGains",
     "ServoInfo",
     "ServoReading",
+    "Unconfirmed",
     "available",
     "create",
     "merge_gains",
@@ -54,7 +59,10 @@ def create(name: str) -> ServoBus:
     """Instantiate the driver for a protocol name.
 
     :raises ValueError: for an unknown protocol (lists the known ones).
+    :raises PermissionError: for any driver but the mock, unless the owner started it (``allowed``).
     """
+    if name != "mock":
+        allowed(name)
     factory = _REGISTRY.get(name)
     if factory is None:
         known = ", ".join(sorted(_REGISTRY))

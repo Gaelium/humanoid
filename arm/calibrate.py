@@ -1,36 +1,37 @@
 """Fills a calibration folder: the joint check and the touches with torque off, then ramps in free air.
 
-    python -m arm.calibrate joints FOLDER --owner-at-the-switch     each joint turned by hand, and one jaw opening against a ruler
+    python -m arm.calibrate joints FOLDER --owner-at-the-switch     each joint turned by hand, and known poses: jaw, table, straight ahead
     python -m arm.calibrate touch  FOLDER --owner-at-the-switch     18 touches on the grid sheet, by hand
-    python -m arm.calibrate excite FOLDER --owner-at-the-switch     about 3 minutes of slow motion in free air
-    python -m arm.fit FOLDER                                        error ranges and the new servo zeros
+    python -m arm.fit FOLDER --profile private/profile.json         error ranges and the new servo zeros
+    python -m arm.calibrate excite FOLDER --owner-at-the-switch     about 3 minutes of slow motion in free air, after the first pick
 
-With --mock both talk to a mock arm instead; its touches are drawn by ``hidden_touches``.
+Each step may be broken off and started again in the same folder: touches go on where they stopped, the other two begin anew.
+With --mock the same questions are asked about a mock arm that somebody seems to move as told. Nothing real is needed for that.
 """
 import argparse
+from contextlib import contextmanager
 import datetime
 import json
 from pathlib import Path
+import time
 
 import numpy as np
 
 from rig import api, play
-from . import robot, setup, trial
+from . import kin as K, link, robot, setup, simbus, trial
 from .bf import frames
 from .bf.arm import ArmKinematics as TouchArm
-from .bf.capture import run_touches, write_touch_log
+from .bf.capture import TOUCH_FORMAT, capture_touch, load_touches, write_touch_header, write_touch_log
 from .bf.grid import GRID_LABELS, recommended_placement, synthetic_touches
+from .bf.servo_log import mapping_from_profile
 from .fit import SIDES, TOOL
 
 LABELS = [p + s for p in GRID_LABELS for s in "LR"]
 FRICTION = .1                                   # N m per joint in the mock's model file
-# What a rising joint value does, looking from behind the base along the reaching arm. tests/test_arm.py holds this against the model.
-TURNS = (("shoulder_pan", "swing the whole arm to the right"), ("shoulder_lift", "raise the upper arm"), ("elbow_flex", "raise the forearm"),
-         ("wrist_flex", "tip the hand down"), ("wrist_yaw_joint", "swing the hand to the right"), ("wrist_roll", "turn the hand clockwise about its own length"),
-         ("gripper", "close the jaw"))
 TURNED = .15                                    # rad a joint must have moved to count
-GAP_MM, GAP_RAD, BACK_MM, BACK_TOL_MM = 50., .520, 45.3, 1.5     # tips this far apart by the ruler: joint 7 stands there (stock_jaw.json),
-                                                # and 21 mm further back the fingers are that far apart
+TIPS_MM, BACK_MM, BACK_TOL_MM = 50., 45.3, 1.5  # with the tips this far apart by the ruler, 21 mm further back the fingers are that far apart
+TIPS_TOL_MM = 2.5                               # between the ruler and the opening that servo 7's reading gives once its zero is taken with the tips touching
+PLACES = ("near: about 200 mm in front of the turning axis", "middle: about 300 mm in front of it", "far: about 400 mm in front of it")
 SPEEDS, SPAN, REPEATS = (.1, .25, .5), .14, 2   # rad/s, rad to each side; below the 1 rad/s goal limit
 
 
@@ -71,32 +72,98 @@ class Excite:
         return api.Command(t=reading.t, q={robot.TAG: self.q}, jaw={robot.TAG: api.Grip(.030)}, phase=phase)
 
 
+def number(ask, text):
+    """Asks until the answer is a number. A decimal comma is one too."""
+    while True:
+        try:
+            return float(ask(text).strip().replace(",", "."))
+        except ValueError:
+            text = "     That was no number. In mm, for example 45.3: "
+
+
 def check_joints(arm, path, ask=input, tell=print):
-    """Torque off. The owner turns every joint the way the text says; then sets the fingertips 50 mm apart. -> what was found"""
+    """Torque off. The owner turns every joint the way the text says, then brings the arm to poses that are known: the jaw against a ruler,
+    the closed fingertips on the table, the arm straight ahead. The ticks of those poses are kept, so that setup.guard_motion can ask any
+    later profile where it believes the arm was. -> what was found"""
     pose = lambda: np.r_[arm.look().q[robot.TAG], arm._joint7(arm.raw)]
     rows = []
-    for k, (name, way) in enumerate(TURNS):
-        ask(f"  {k + 1} of 7. Hold the arm still, then press Enter ")
-        a = pose()
-        ask(f"     Now {way}, about 15 degrees, only that. Press Enter ")
-        d = pose() - a
-        ok = bool(d[k] > TURNED and np.abs(np.delete(d, k)).max() < .7 * d[k])
+    for k, name in enumerate((*K.JOINTS, "gripper")):
+        way = K.WAYS[name][0]
+        while True:
+            ask(f"  {k + 1} of 7. Hold the arm still, then press Enter ")
+            a = pose()
+            ask(f"     Now {way}, about 15 degrees, only that. Press Enter ")
+            d = pose() - a
+            ok = bool(d[k] > TURNED and np.abs(np.delete(d, k)).max() < .7 * d[k])
+            tell("     right" if ok else f"     WRONG: servo {arm.ids[k]} read {np.degrees(d[k]):+.0f} degrees; the others {np.degrees(np.delete(d, k)).round().tolist()}")
+            if ok or ask("     Enter to do this joint again, n if it really turns the other way ").strip().lower() == "n":
+                break
         rows.append(dict(joint=name, asked=way, moved_rad=d.round(3).tolist(), ok=ok))
-        tell("     right" if ok else f"     WRONG: servo {arm.ids[k]} read {np.degrees(d[k]):+.0f} degrees; the others {np.degrees(np.delete(d, k)).round().tolist()}")
-    ask(f"  Set the inner edges of the fingertips {GAP_MM:.0f} mm apart with a ruler, hold them there, press Enter ")
-    arm.look()
-    ticks, m = arm.raw[6], arm.mapping[6]
-    back = float(ask("     Gap between the fingers 21 mm behind the tips, in mm: "))
-    zero = int(round(ticks - m["sign"] * GAP_RAD * m["ticksPerRadian"]))
-    jaw = dict(tips_mm=GAP_MM, back_mm=back, expected_back_mm=BACK_MM, ok=abs(back - BACK_MM) <= BACK_TOL_MM, zero_ticks=zero, servo=arm.ids[6])
-    tell("     the jaw matches its drawing" if jaw["ok"] else f"     NOT the drawing's jaw ({BACK_MM} +- {BACK_TOL_MM} mm expected). Friction pads on the fingers? The opening table must be redone")
-    out = dict(format="arm-joints/1", source=arm.config.source, turns=setup.turns(arm.config.profile), rows=rows, jaw=jaw, ok=jaw["ok"] and all(r["ok"] for r in rows))
+
+    def ticks(text):
+        ask(text)
+        arm.look()
+        return list(map(int, arm.raw))
+    m = arm.mapping[6]
+    touching = ticks("  Close the jaw by hand until the two fingertips just touch, hold it there, press Enter ")[6]
+    apart = ticks(f"  Set the inner edges of the fingertips {TIPS_MM:.0f} mm apart with a ruler, hold them there, press Enter ")[6]
+    back = number(ask, "     Gap between the fingers 21 mm behind the tips, in mm: ")
+    zero = int(round(touching - m["sign"] * K.CLOSED * m["ticksPerRadian"]))
+    tips = K.tip_gap(m["sign"] * (apart - zero) / m["ticksPerRadian"])
+    jaw = dict(back_mm=back, expected_back_mm=BACK_MM, tips_mm=TIPS_MM, tips_by_servo_mm=round(tips, 1), touching_ticks=touching, zero_ticks=zero, servo=arm.ids[6],
+               ok=abs(back - BACK_MM) <= BACK_TOL_MM and abs(tips - TIPS_MM) <= TIPS_TOL_MM)
+    tell("     the jaw matches its drawing" if jaw["ok"] else f"     NOT the drawing's jaw: 21 mm behind the tips {back} mm (expected {BACK_MM} +- {BACK_TOL_MM}), and from touching to "
+         f"{TIPS_MM:.0f} mm servo 7 turned as for {tips:.1f} mm. Friction pads on the fingers? Then the opening table must be redone")
+    poses = dict(table=[ticks(f"  Close the jaw and stand the fingertips on the bare table, {p}. Hold still, press Enter ") for p in PLACES],
+                 straight=ticks("  Point the arm straight ahead over the middle of its base, forearm and hand in one straight line, both fingers level side by side. Hold still, press Enter "),
+                 touching=touching)
+    out = dict(format="arm-joints/2", source=arm.config.source, turns=setup.turns(arm.config.profile), zeros=setup.zeros(arm.config.profile), rows=rows, jaw=jaw, poses=poses,
+               ok=jaw["ok"] and all(r["ok"] for r in rows))
+    wrong = setup.wrong_poses(arm.config.profile, out)
+    tell("     The zeros agree with these poses." if not wrong else "     With the zeros of the wizard the arm would be elsewhere: " + "; ".join(wrong) + ". Expected before the touches: arm.fit corrects them.")
     Path(path).write_text(json.dumps(out, indent=1) + "\n")
     return out
 
 
+def touches(arm, path, labels=LABELS, ask=input, tell=print):
+    """The owner holds the touch point on each cross. A step broken off goes on here in the same file. -> how many labels have a still touch"""
+    path, ids, client = Path(path), arm.ids, arm.link
+    client.set_torque(False)
+    have = {}
+    if path.exists():
+        old = load_touches(path)
+        if old["header"]["profile"]["joints"] != mapping_from_profile(arm.config.profile):
+            raise setup.Refused(f"{path} was begun with another servo profile. Use a new folder.")
+        have = old["q"]
+        tell(f"  {len(have)} of {len(labels)} are there already.")
+    else:
+        with path.open("x") as fh:
+            write_touch_header(fh, arm=arm.config.side, sheet="grid", profile=arm.config.profile, tool=TOOL.name, created=datetime.datetime.now().isoformat(timespec="seconds"), bridge=client.bridge)
+    todo, k, t0 = [n for n in labels if n not in have], 0, time.monotonic()
+    with path.open("a") as fh:
+        while k < len(todo):
+            n = todo[k]
+            way = "from the RIGHT, moving LEFT" if n[2] == "L" else "from the LEFT, moving RIGHT"
+            said = ask(f"  {n[:2]}, {way}. Stop on the cross without backing up, hold still, press Enter (b = the one before again, s = skip, q = go on another time) ").strip().lower()
+            if said == "q":
+                break
+            if said in ("s", "b"):
+                k = k + 1 if said == "s" else max(0, k - 1)
+                continue
+            r = capture_touch(client, ids, sleep=arm.sleep)
+            fh.write(json.dumps({"kind": "touch", "label": n, "t": round(time.monotonic() - t0, 3), **r}, separators=(",", ":")) + "\n")
+            fh.flush()
+            if r["still"]:
+                have[n] = True
+                k += 1
+            else:
+                tell(f"     it moved (up to {max(r['spread'].values())} ticks): once more")
+    return len(have)
+
+
 def hidden_touches(condition, seed, sheet=None, noise=True):
-    """Readings a person would get from an arm with these errors. -> {label: (6,) rad}, true zeros"""
+    """Readings a person would get from an arm with these errors. -> {label: (6,) rad}, true zeros. "lean" in the condition: "weight" if the arm's
+    own weight decides on which side the gears rest, whatever way the hand comes; each joint then keeps one side."""
     from .simbus import errors
     sheet = recommended_placement("left")["T_base_S"] if sheet is None else sheet
     where, arm = recommended_placement("left"), TouchArm("left", TOOL)
@@ -105,7 +172,7 @@ def hidden_touches(condition, seed, sheet=None, noise=True):
     for side, sign in SIDES.items():
         q = synthetic_touches(arm, sheet, where["headings_S"], where["tilts"], np.zeros(6), rng if noise else None, ticks_per_rad=None)
         for n, x in zip(GRID_LABELS, q):
-            lean = np.sign(arm.jacobian(x).T @ (sheet[:3, :3] @ [sign, 0., 0.]))
+            lean = np.sign(trial.kinematics("stock").gravity(x) if condition.get("lean") == "weight" else arm.jacobian(x).T @ (sheet[:3, :3] @ [sign, 0., 0.]))
             out[n + side] = np.round((x + zero - .5 * play_ * lean) * 651.9) / 651.9
     return out, zero
 
@@ -118,8 +185,8 @@ def excite(arm, home, path):
     return why, c.outcome
 
 
-def hidden_arm(folder, condition, seed, place_error=None):
-    """The whole calibration of a mock arm whose errors only the caller knows."""
+def hidden_arm(folder, condition, seed, place_error=None, moves=True):
+    """The calibration of a mock arm whose errors only the caller knows. moves False: the touches alone, all that the first pick waits for."""
     folder, config = Path(folder), setup.mock_config()
     folder.mkdir(parents=True, exist_ok=True)
     sheet = recommended_placement("left")["T_base_S"]
@@ -127,6 +194,8 @@ def hidden_arm(folder, condition, seed, place_error=None):
         sheet = frames.planar(*place_error, 0.) @ sheet
     q, zero = hidden_touches(condition, seed, sheet)
     write_touch_log(folder / "touches.jsonl", q, config.profile, arm="left", sheet="grid", tool=TOOL.name)
+    if not moves:
+        return ("done", "finished"), zero
     from .player import home
     q0 = home(trial.kinematics(config.jaw))
     true, _ = trial.scene(dict(object="block", pick="P1", goal="P2", turn=90), condition, seed, sheet)
@@ -165,11 +234,75 @@ def job(p):
         if "servo" in m:
             r["servo"] = m["servo"]
             for n, s in m["servo"].items():
-                note("friction." + n, FRICTION, s["friction_N_m"])
+                note("friction." + n, FRICTION * p["condition"].get("friction_scale", 1.), s["friction_N_m"])
                 if "load_scale" in s:
                     note("load_scale." + n, 1., s["load_scale"])
         rows.append(r)
     return dict(inside={k: [sum(v), len(v)] for k, v in inside.items()}, rows=rows, condition=p["condition"])
+
+
+class Wall:
+    """The machine's clock with the shape of link.Clock."""
+    __call__ = staticmethod(time.monotonic)
+    sleep = staticmethod(time.sleep)
+
+
+class Ghost:
+    """--mock: stands in for the hands that move a limp arm. It answers no question, it only moves the mock arm as the text just asked."""
+
+    def __init__(self, arm, bus, ask=input):
+        self.arm, self.bus, self.ask, self.touch = arm, bus, ask, hidden_touches(dict(zero_mrad=5., play_mrad=6.), 1)[0]
+        self.q0, self.backwards = bus.d.qpos[bus.qa].copy(), None      # backwards: number of a joint that turns the other way
+
+    def put(self, q, jaw=None):
+        self.bus.d.qpos[self.bus.qa[:6]] = np.asarray(q)[:6]
+        if jaw is not None:
+            self.bus.d.qpos[self.bus.qa[6]] = jaw
+        self.bus.d.qvel[:] = 0.
+        self.bus.power(False)                       # holds the new place
+
+    def on_table(self, ahead):
+        from .kin import pointing
+        from .player import Hand
+        k = self.arm.kin[robot.TAG]
+        for pitch in np.radians((60., 75., 90., 45., 30.)):
+            z, q = .03, self.q0[:6]
+            for _ in range(5):
+                q, ok, _ = k.ik(np.array([0., -ahead, z]), pointing(-np.pi / 2, pitch, np.pi), q)
+                z -= Hand(k).low(q, 0.)
+            if ok:
+                return q
+        raise ValueError(f"The mock arm does not reach the table {1e3 * ahead:.0f} mm in front of its axis")
+
+    def __call__(self, text):
+        said = self.ask(text)
+        if text.strip()[:2] in GRID_LABELS and not said.strip():
+            self.put(self.touch[text.strip()[:2] + ("L" if "moving LEFT" in text else "R")])
+        for j, name in enumerate((*K.JOINTS, "gripper")):
+            if f"Now {K.WAYS[name][0]}," in text:
+                self.bus.d.qpos[self.bus.qa[j]] += -.25 if j == self.backwards else .25
+                self.bus.power(False)
+        for words, do in (("just touch", lambda: self.put(self.q0, K.CLOSED)), ("inner edges", lambda: self.put(self.q0, K.tip_angle(TIPS_MM))),
+                          *((p, lambda p=p: self.put(self.on_table(1e-3 * float(p.split()[2])), K.CLOSED)) for p in PLACES), ("straight ahead", lambda: self.put([0., *self.q0[1:3], 0., 0., 0.]))):
+            if words in text:
+                do()
+        return said
+
+
+@contextmanager
+def mock_owner(condition=dict(zero_mrad=5., play_mrad=6.), clock=None):
+    """An arm in this process, in real time, with the wizard's zeros a little wrong."""
+    from .player import home
+    config, q0 = setup.mock_config(), home(trial.kinematics("stock"))
+    world, _ = trial.scene(dict(object="block", pick="P1", goal="P2", turn=90), condition, 1, trial.nominal_sheet())
+    clock = clock or Wall()
+    bus = simbus.bus_from(dict(trial.bus_spec(config, world, q0), hand=True), clock=clock)
+    arm = robot.ArmRobot(config, link.Link("", "", transport=link.Direct(bus, clock, lambda op: .001), clock=clock), trial.kinematics("stock"), clock=clock, sleep=clock.sleep)
+    bus.m.geom_contype[:] = bus.m.geom_conaffinity[:] = 0       # nothing on the table yet, and the hands put the arm exactly where they are told
+    try:
+        yield arm, Ghost(arm, bus)
+    finally:
+        arm.close()
 
 
 def main():
@@ -177,28 +310,55 @@ def main():
     ap.add_argument("what", choices=("joints", "touch", "excite"))
     ap.add_argument("folder", type=Path)
     ap.add_argument("--owner-at-the-switch", action="store_true")
+    ap.add_argument("--mock", action="store_true", help="rehearse on a mock arm; use a folder of its own")
     ap.add_argument("--url", default="ws://127.0.0.1:8765")
     a = ap.parse_args()
-    from .run import owner_arm, watched
+    from . import run
     a.folder.mkdir(parents=True, exist_ok=True)
-    with owner_arm(a.url, a.owner_at_the_switch) as arm:
-        if a.what == "joints":
+    marks = {json.loads(p.read_text().split("\n", 1)[0]).get("source") for p in a.folder.glob("*excite*.jsonl")}
+    if a.mock and "real" in marks or not a.mock and "mock" in marks or (a.folder / "MOCK").exists() != a.mock and any(a.folder.iterdir()):
+        raise setup.Refused(f"{a.folder} holds readings of {'the real' if a.mock else 'a mock'} arm. Use another folder.")
+    if a.mock:
+        (a.folder / "MOCK").write_text("Readings of a mock arm. Nothing in here was measured.\n")
+        print("REHEARSAL on a mock arm. Nothing real moves, and what comes out says nothing about the real arm.")
+    try:
+        if a.what == "excite":
+            excited(run.mock_arm(trial.scene(dict(object="block", pick="P1", goal="P2", turn=90), {}, 1, trial.nominal_sheet())[0], _home(), a.folder / "bridge") if a.mock
+                    else run.owner_arm(a.url, a.owner_at_the_switch), a.folder, run.watched)
+            return
+        with (mock_owner() if a.mock else _real(run, a)) as (arm, ask):
             arm.connect_only()
             arm.link.set_torque(False)
-            print("Torque stays off. Stand behind the base and look along the reaching arm.")
-            found = check_joints(arm, a.folder / "joints.json")
-            print("All as in the model. Put the path of joints.json into private/arm.json." if found["ok"] else "Not as in the model: the arm stays off. Show the agent joints.json.")
-        elif a.what == "touch":
-            arm.link.connect_bus(arm.config.port, arm.config.profile["defaultBaudRate"], arm.ids, arm.config.profile["busProtocol"])
-            print("Torque stays off. Reach each cross moving LEFT (labels ending in L) or RIGHT (R) and stop on it without backing up.")
-            n = run_touches(arm.link, arm.config.profile, LABELS, a.folder / "touches.jsonl", arm=arm.config.side, sheet="grid", tool=TOOL.name)
-            print(f"{n} of {len(LABELS)} touches, {datetime.date.today()}")
-        else:
-            from .player import home
-            q0 = home(arm.kin[robot.TAG])
-            c, names = Excite(arm.spec, q0), (f"{a.folder.name}-excite-{n:02d}" for n in range(100))
-            why, _ = watched(arm, c, q0, a.folder, next(x for x in names if not (a.folder / f"{x}.jsonl").exists()), controller="arm.calibrate.Excite")
-            print(f"Stopped: {why}, {c.outcome}." + ("" if (why, c.outcome) == ("done", "finished") else " Run it again."))
+            if a.what == "joints":
+                print("Torque stays off: the arm falls where you let go. Stand behind the base and look along the reaching arm.")
+                found = check_joints(arm, a.folder / "joints.json", ask)
+                print("All as in the model. Put the path of joints.json into private/arm.json." if found["ok"] else "Not as in the model: the arm stays off. Show the agent joints.json.")
+            else:
+                print("Torque stays off. The touching point is the tip edge of the FIXED finger, on the side where it meets the moving one, at mid width.\n"
+                      "Come to each cross from the side that is named and stop on it. L and R are as you see the page with its lower edge towards the arm.")
+                n = touches(arm, a.folder / "touches.jsonl", ask=ask)
+                print(f"{n} of {len(LABELS)} touches, {datetime.date.today()}." + ("" if n == len(LABELS) else " Run it again to go on."))
+    except api.Stopped as stop:
+        raise setup.Refused(f"Stopped: {stop}. Torque off confirmed: {stop.torque_cut}") from None
+
+
+def _home():
+    from .player import home
+    return home(trial.kinematics("stock"))
+
+
+@contextmanager
+def _real(run, a):
+    with run.owner_arm(a.url, a.owner_at_the_switch) as arm:
+        yield arm, input
+
+
+def excited(open_arm, folder, watched):
+    with open_arm as arm:
+        q0 = _home()
+        c, names = Excite(arm.spec, q0), (f"{folder.name}-excite-{n:02d}" for n in range(100))
+        why, _, went = watched(arm, c, q0, folder, next(x for x in names if not (folder / f"{x}.jsonl").exists()), input, controller="arm.calibrate.Excite")
+        print("The motion never began." if not went else f"{why}, {c.outcome}." + ("" if (why, c.outcome) == ("done", "finished") else " Run it again."))
 
 
 if __name__ == "__main__":
