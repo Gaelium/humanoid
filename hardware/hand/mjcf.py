@@ -160,10 +160,10 @@ def variants():
 
 class Closing:
     """The hand's own way to close, between a program's force command and the motor. The programs open a hand 13 mm wider than the article on each
-    side and then command the grip force at once, which hits it with up to 15 mm/s. Here: 8 mm at up to 15 mm/s, then about 6 mm/s with 7 N of
+    side and then command the grip force at once, which hits it with up to 15 mm/s. Here: 9 mm at up to 15 mm/s, then about 6 mm/s with 7 N of
     push until the fingers stop, then the force rises to the one asked for in 0.2 s. All of it fits in the 1.7 s that the planner allows for
     a grip. It uses only the opening that the servo reports."""
-    AHEAD, QUICK, SLOW, RISE, TICK = .008, 14., 7., .2, .005
+    AHEAD, QUICK, SLOW, RISE, TICK = .009, 14., 7., .2, .005
 
     def __init__(self):
         self.path, self.stopped = [], None
@@ -172,12 +172,8 @@ class Closing:
         """N per jaw to command now. Call it every 5 ms while the program asks for ``force``, and make a new one when it lets go."""
         self.path.append(half_gap)
         n, gone = len(self.path), self.path[0] - half_gap
-        slow = min(self.SLOW, force)
         if self.stopped is None:
-            if gone < self.AHEAD:
-                push = max(self.QUICK, slow)
-            else:
-                push = slow
+            push = self.QUICK if gone < self.AHEAD else self.SLOW   # also for a smaller force: with 5 N the motor only creeps
             if n > 40 and self.path[-9] - half_gap < 5e-5:          # 1.2 mm/s over 40 ms, and not before 0.2 s
                 self.stopped = n, push
             return push

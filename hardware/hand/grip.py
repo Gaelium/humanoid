@@ -25,7 +25,7 @@ across, 5 mm along the finger width and 3 degrees and change the mass by 10 %. T
 nothing with any room set.
 
 Jaw drive and toe are those of mjcf.py, the same as on the simulated robot. The motor's inertia weighs like 140 kg on each jaw: what the
-article feels first is the speed, not the force command. A plate's rim stands within the 8 mm that Closing runs fast, so it is still met at
+article feels first is the speed, not the force command. A plate's rim stands within the 9 mm that Closing runs fast, so it is still met at
 15 mm/s.
 
 One hand on a plate rim. "fork": the plate stands 68 mm over the edge of the table, the lower finger goes under its flat base and the
