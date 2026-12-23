@@ -102,7 +102,7 @@ class Kernel(ct.Structure):
 class Tick(ct.Structure):
     _fields_ = [*fields((P, "watch m d contact alias first second robot ground ha hb least")), ("moment", P * 2), ("force", P * 2),
                 *fields((P, "pairs touch close"), (I, "room npair floor base ntouch nclose"), (I * 12, "ids q dof")), ("wheel", I * 3), ("wvel", I * 2),
-                *fields((I, "blank2"), (P, "nominal limit qmin qmax peak speed rms loads"), (D, "track radius hub hypot maximum_moment maximum_force margin_static"), (D * 3, "support"), (D, "actual_limit slip margin low cop"),
+                *fields((I, "supports"), (P, "nominal limit qmin qmax peak speed rms loads"), (D, "track radius hub hypot maximum_moment maximum_force margin_static length wide front back reach taper corner slant"), (D * 4, "support"), (D, "actual_limit slip margin low cop"),
                         (L, "samples saturated nominal_saturated"))]
 
 
@@ -279,7 +279,7 @@ class CStepper:
         self.held = []
         for structure, owner, names, shape in (
                 (k.wrist, d, "r home offset kp kd drag gain goal raw", (6,)), (k.wrist, b, "skew frame", (6,)), (k.wrist, b, "q v", (2, 6)),
-                (k.wrist, s, "target=wrist_target", (6,)), (self.sampler.k, r.mon, "loads", (3,)),
+                (k.wrist, s, "target=wrist_target", (6,)), (self.sampler.k, r.mon, "loads", (4 if r.mon.b.d.caster_half else 3,)),
                 (self.sampler.k, s, "nominal=nominal_limit limit qmin qmax peak speed rms", (12,)), (self.driver.k, s.sensor, "scale", (2,)),
                 (self.driver.k, s.sensor, "res zero", (12,)), (self.driver.k, s, "qmin qmax play kp kd max_speed raw cmd last max_err err_sq", (12,))):
             for name in names.split():
@@ -458,7 +458,13 @@ class Sampler:
             for x in (box.ids, box.ha, box.hb):
                 self.stepper.freeze(x)
         self.box, self.parts, k.npair = box, {}, 0 if box is None else len(box.least)
-        k.track, k.radius, k.hub, k.hypot = mon.b.d.track, s.d.wheel_radius, s.d.track / 2, math.hypot(.37, mon.b.d.track / 2)
+        d = mon.b.d
+        k.track, k.length, k.wide, k.supports = d.track, d.wheel_x - d.caster_x, 2 * d.caster_half, len(mon.loads)
+        k.hypot = math.hypot(k.length, d.track / 2 - d.caster_half)
+        d = s.d
+        k.radius, k.hub, k.front, k.back, k.corner = d.wheel_radius, d.track / 2, d.wheel_x, d.caster_x, d.caster_half
+        k.reach, k.taper = d.wheel_x - d.caster_x, k.hub - d.caster_half
+        k.slant = math.hypot(k.reach, k.taper)
         for name, x in keep.items():
             setattr(k, name, x.ctypes.data)
         k.moment[:], k.force[:], k.wvel[:] = [x.ctypes.data for x in mon.moments], [x.ctypes.data for x in mon.forces], s.wvel.tolist()
@@ -507,7 +513,7 @@ class Sampler:
             return type(mon).sample(mon, t, delta, allowed)
         mon.t, mon.delta = t, delta
         if need == SUPPORT:
-            view(k.support)[:] = mon.support_loads()
+            view(k.support)[:k.supports] = mon.support_loads()
             need = up.lib.tick(self.at, t, delta, speed, 1, at)
         s.peak, s.speed = peak, fastest
         s.samples, s.saturated, s.nominal_saturated = k.samples, k.saturated, k.nominal_saturated

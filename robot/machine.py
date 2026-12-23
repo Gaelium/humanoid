@@ -35,6 +35,9 @@ class Design:
     counter_kg: float = 0.
     zmin: float = .05
     stem_extra: float = 0.
+    wheel_x: float = .16        # support polygon: drive wheels at (wheel_x, +-track/2) and either one caster at
+    caster_x: float = -.21      # (caster_x, 0) or, with caster_half, two at (caster_x, +-caster_half)
+    caster_half: float = 0.
 
 
 # Design targets for the first motion screen. Not motor ratings.
@@ -611,16 +614,21 @@ class Servo:
 def chassis_metrics(v, servo):
     """Static gravity reserve from the projected whole-system robot subtree COM.
 
-    Return the signed distance to the three sides, and the longitudinal tire
-    velocity mismatch in the moving chassis frame at the two drive hubs.
+    Return the signed distance to the nearest side of the support polygon of
+    this design, and the longitudinal tire velocity mismatch in the moving
+    chassis frame at the two drive hubs.
     """
+    d = servo.d
     base = v.body("base")
     rotation = base.xmat.reshape(3, 3)
     xy = base.subtree_com - base.xpos
     xy[2] = 0.
     x, y = (xy @ rotation)[:2]
-    half = servo.d.track/2
-    margin = min(.16-x, ((x+.21)*half-abs(y)*.37)/math.hypot(.37, half))
+    half = d.track/2
+    length, taper = d.wheel_x-d.caster_x, half-d.caster_half
+    margin = min(d.wheel_x-x, ((x-d.caster_x)*taper+d.caster_half*length-abs(y)*length)/math.hypot(length, taper))
+    if d.caster_half:
+        margin = min(margin, x-d.caster_x)
     speed = rotation[:, 0] @ v.qvel[:3]
     yaw_speed = v.qvel[5] * half
     left, right = servo.d.wheel_radius*v.qvel[servo.wvel]

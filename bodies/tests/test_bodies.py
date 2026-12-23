@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
+from unittest import mock
 
 import mujoco as mj
 import numpy as np
@@ -12,13 +13,12 @@ import bodies
 import control
 from bodies import arms, model, planner, screen, serial
 from fable import g7, hardware, kin, plan, skills, world
-from rig import g7 as rig, play
-from robot import home_domain as domain, instruments, wrist_load
+from rig import g7 as rig
+from robot import home_domain as domain, instruments, monitor, wrist_load
 
 REFERENCE = "80cb11e66d48081e50468d9265a4aab632d773be2ed794cf3b92442225371261"   # before bodies/ existed, at 209df94
 CASE = dict(g7.requests(blocks=(0,))[0], mode="M")
-SERIAL = ((wrist_load.Plant, "ratio"), (wrist_load.Plant, "home"), (wrist_load, "flow"), (instruments, "gravity"),
-          (rig, "ROLES"), (rig.G7Robot, "_raw"), (rig.G7Kinematics, "nudge"), (play.HookPlayer, "adjust"))
+SERIAL = ((wrist_load.Plant, "ratio"), (wrist_load.Plant, "home"), (wrist_load, "flow"), (instruments, "gravity"))
 BASES = {"published", "file", "derived", "reference", "estimated"}
 
 
@@ -132,21 +132,6 @@ class Models(unittest.TestCase):
                 pass
         self.assertIsNot(kin.inverse, now)
 
-    def test_compiled_stepper_runs_on_every_body(self):
-        """A step of each body in C. A fall back to Python would only show as a slow batch."""
-        case = dict(screen.order([0])[5], mode="M")
-        for body in bodies.BODIES:
-            with self.subTest(body=body), bodies.using(body):
-                mine = dict(case, **bodies.settings(body))
-                prog = skills.make(mine, domain.conditions(mine)).plan()
-                robot = rig.G7Robot(dict(prog.c, mode="E"), prog, stepper=rig.STEPPERS["c"])
-                player = control.make(prog, robot.spec, robot.kin)
-                robot.enable()
-                reading = robot.connect()
-                for _ in range(60):
-                    reading = robot.step(player.step(reading))
-                self.assertEqual(robot.stepper.name, "c")
-
     def test_masses(self):
         for body, want in (("aharobot", 51.), ("xlerobot", 12. - 2. * .113 + 2. * (.7587 - .310 + .030))):
             with self.subTest(body=body), bodies.using(body):
@@ -246,7 +231,65 @@ class Solvers(unittest.TestCase):
         self.assertEqual(arms.why(ref, np.array([.70, .2, .05, 0., 0., 0.])), "joint_limit")
 
 
+def running(body, stepper, steps=60, case=dict(screen.order([0])[5], mode="M")):
+    """A robot of this body after ``steps`` steps of 5 ms along a plan. Call inside ``bodies.using(body)``."""
+    case = dict(case, **bodies.settings(body))
+    prog = skills.make(case, domain.conditions(case)).plan()
+    robot = rig.G7Robot(dict(prog.c, mode="E"), prog, stepper=rig.STEPPERS[stepper])
+    player = control.make(prog, robot.spec, robot.kin)
+    robot.enable()
+    reading = robot.connect()
+    for _ in range(steps):
+        reading = robot.step(player.step(reading))
+    return robot
+
+
+def inside(point, corners):
+    """Distance of a point to the nearest side of the convex hull of some points, negative outside."""
+    c = np.asarray(corners, dtype=float)
+    c = c[np.argsort(np.arctan2(*(c - c.mean(axis=0)).T[::-1]))]                # counterclockwise
+    side = np.roll(c, -1, axis=0) - c
+    x, y = (np.asarray(point) - c).T
+    return float(((side[:, 0] * y - side[:, 1] * x) / np.linalg.norm(side, axis=1)).min())
+
+
 class Dynamics(unittest.TestCase):
+    def test_compiled_stepper_runs_on_every_body(self):
+        """The same numbers as the Python code. A fall back to Python would only show as a slow batch."""
+        for body in bodies.BODIES:
+            with self.subTest(body=body), bodies.using(body):
+                c, python = running(body, "c"), running(body, "python")
+                self.assertEqual((c.stepper.name, python.stepper.name), ("c", "python"))
+                for name in ("qpos", "qvel", "ctrl"):
+                    self.assertEqual(getattr(c.v, name).tobytes(), getattr(python.v, name).tobytes(), name)
+                self.assertEqual(c.mon.loads.tolist(), python.mon.loads.tolist())
+                self.assertEqual((c.mon.margin, c.mon.static), (python.mon.margin, python.mon.static))
+
+    def test_tipping_is_judged_on_the_wheels_of_the_body(self):
+        """Both margins against the polygon of the points where this body's wheels meet the floor."""
+        rng = np.random.default_rng(3)
+        for body in bodies.BODIES:
+            with self.subTest(body=body), bodies.using(body):
+                robot = running(body, "python", 100)
+                m, v, mon, floor = robot.m, robot.v, robot.mon, robot.mon.floor
+                base = v.body("base")
+                turn = base.xmat.reshape(3, 3)
+                points = np.array([p for p, g in zip(v.contact.pos, v.contact.geom) if floor in g and set(g) & mon.ground])
+                points = ((points - base.xpos) @ turn)[:, :2]
+                order = sorted(range(len(points)), key=lambda i: (points[i, 0] < 0, -points[i, 1]))
+                points = points[order]                      # left and right wheel, then the caster or left and right caster
+                self.assertEqual(len(points), len(mon.loads))
+                self.assertGreater(mon.loads.min(), 0.)
+                self.assertAlmostEqual(sum(mon.loads) / 9.81 / m.body_subtreemass[m.body("base").id], 1., delta=.05)
+                for _ in range(20):
+                    x, y = rng.uniform((-.4, -.3), (.3, .3))
+                    v.subtree_com[m.body("base").id] = base.xpos + turn @ (x, y, .4)
+                    self.assertAlmostEqual(monitor.chassis_metrics(v, robot.servo)[0], inside((x, y), points), delta=.002)
+                    load = rng.uniform(1., 200., len(points))
+                    mon.loads[:], mon.margin = load, 1.
+                    with mock.patch.object(mon, "support_loads", lambda: load):
+                        mon.sample(1., .05, ())
+                    self.assertAlmostEqual(mon.margin, inside(load @ points / load.sum(), points), delta=.002)
     def test_controller_gravity_term_matches_the_masses(self):
         """Same residual as the reference body: nothing the lifts carry was forgotten."""
         rng = np.random.default_rng(5)
@@ -277,7 +320,6 @@ class Dynamics(unittest.TestCase):
             goal = prog.at(robot.i * robot.dt)[1]
             for n, t in enumerate("ab"):
                 self.assertLess(np.abs(reading.q[t] - goal[n]).max(), .02)
-                self.assertAlmostEqual(serial.hand_pitch(goal[n]), kin.forward(prog.arms[t], goal[n])[4])
             enc = robot.v.qpos[robot.servo.q].copy()
             robot.v.qvel[:] = 0.
             mj.mj_forward(robot.m, robot.v)

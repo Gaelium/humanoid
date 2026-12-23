@@ -179,7 +179,7 @@ def installed(body):
 
     five = model.SPEC[body]["solver"] == "serial5"
     ranges = [model.number(body, k) for k in ("elbow_range", "wrist_range", "roll_range")] if five else []
-    physics = serial.installed((j[1] for j in model.SPEC[body]["joints"]), [.5 * sum(r) for r in ranges]) if five else contextlib.nullcontext()
+    physics = serial.installed([.5 * sum(r) for r in ranges]) if five else contextlib.nullcontext()
     try:
         for where, name, value in changes:
             setattr(where, name, make if name == "Arm" else value)

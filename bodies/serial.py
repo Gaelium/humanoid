@@ -3,29 +3,22 @@
 The inherited wrist drive, sensor and effort checks are kept. What differs is put in place by ``installed``:
 
 - one ST3215 per joint instead of a geared pair, with the same torque limit per motor and the same fitted losses;
-- the gravity term of the joint loop comes from this body's own masses, because every pitch joint carries weight;
-- the hand pitch is the sum of three joints, not slot 4, and the axial wrist force is read along the hand;
-- there is no lift: a controller that trims slot 0 to feel for a surface gets the same height change from the arm.
+- the gravity term of the joint loop comes from this body's own masses, because every pitch joint carries weight.
+
+The arm itself (bodies/arms.py Serial5) says that it has no lift and where the hand axis is; rig/g7.py and rig/play.py ask it.
 
 Not modelled: the loop rate of their bus, heat, and the flex of printed links. All of these flatter this body.
 """
 import contextlib
-from dataclasses import replace
 
 import mujoco as mj
 import numpy as np
 
-from rig import api, g7 as sim, play
 from robot import bus_time, instruments, wrist_load
 from robot.pendulum import M1
 from robot.rack import NO_LOAD, STALL
 
 from . import arms
-
-try:                            # The compiled stepper notes the inherited functions when it is first loaded, to run in Python where
-    from rig import kernel      # one is patched. Loaded inside ``installed``, it would take the patches for the originals.
-except ImportError:             # package 1 not merged here
-    kernel = None
 
 # A geared pair may give PEAK / 0.6 * EFFICIENCY, because one motor of it can carry 60% of the load. Here one has it all.
 TORQUE = wrist_load.PEAK * wrist_load.EFFICIENCY
@@ -33,7 +26,7 @@ GAIN = TORQUE * STALL / wrist_load.PEAK             # N m at full voltage, as ro
 RATIO = property(lambda plant: np.ones(3))
 OWN = dict(ratio=wrist_load.Plant.ratio, home=wrist_load.Plant.home)
 LOSSES = dict(armature=M1.inertia, frictionloss=M1.friction, damping=M1.viscous)
-_flow, _gravity, _raw, _adjust = wrist_load.flow, instruments.gravity, sim.G7Robot._raw, play.HookPlayer.adjust
+_flow, _gravity = wrist_load.flow, instruments.gravity
 _poll = bus_time.Poll.__init__
 _model = {}
 
@@ -89,36 +82,12 @@ def poll(self, drive):
         drive.names = names
 
 
-def hand_pitch(q):
-    return q[2] + q[3] + q[4]
-
-
-def raw(robot):
-    out = list(_raw(robot))
-    out[3] = np.array([float(f[0]) for f in robot.mon.forces])
-    return tuple(out)
-
-
-def adjust(player, command, reading):
-    if player.hook is None:
-        return command
-    told = replace(reading, q={k: np.r_[q[:4], hand_pitch(q), q[5]] for k, q in reading.q.items()})
-    height = {k: float(q[0]) for k, q in command.q.items()}
-    out = _adjust(player, command, told)
-    for k, q in out.q.items():
-        rise, q = q[0] - height[k], np.array(q, dtype=float)
-        q[0] = height[k]
-        out.q[k] = player.kin[k].nudge(q, (0., 0., rise))[0] if rise else q
-    return out
-
-
 @contextlib.contextmanager
-def installed(roles, middle):
+def installed(middle):
     """``middle``: centre of the range of the three distal joints, where their encoders are zeroed."""
     home = property(lambda plant: np.array(middle))
     changes = [(wrist_load.Plant, "ratio", RATIO), (wrist_load.Plant, "home", home), (wrist_load, "flow", flow),
-               (bus_time.Poll, "__init__", poll), (instruments, "gravity", gravity), (sim, "ROLES", tuple(roles)), (sim.G7Robot, "_raw", raw),
-               (sim.G7Kinematics, "nudge", api.Kinematics.nudge), (play.HookPlayer, "adjust", adjust)]
+               (bus_time.Poll, "__init__", poll), (instruments, "gravity", gravity)]
     old = [(where, name, where.__dict__[name]) for where, name, _ in changes]
     try:
         for where, name, value in changes:

@@ -8,6 +8,7 @@ A pose that cannot be reached comes back with a negative margin, never as an exc
 """
 from collections import Counter
 from dataclasses import dataclass, field
+from typing import ClassVar
 
 import numpy as np
 
@@ -74,7 +75,12 @@ class Serial5(kin.Arm):
     height: float = 0.
     step: float = 0.
     slack: float = .10
+    roles: ClassVar = ("fixed", "pan", "shoulder", "elbow", "wrist_pitch", "wrist_roll")
     tally: Counter = field(default_factory=Counter, compare=False, repr=False)
+
+    def axial(self, force, q):
+        """Force along the hand axis. The wrist cut lies behind the last pitch joint, so its x axis is the hand axis."""
+        return float(force[0])
 
     def heading(self, x, y, base_x=0.):
         """The only heading a level hand can have over world point (x, y)."""
