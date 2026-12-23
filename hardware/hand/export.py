@@ -356,10 +356,15 @@ def picture(name, sheet, bed, corner, front, path):
         b = item.BoundingBox()
         if brim:
             ax.add_patch(Rectangle((b.xmin - brim, b.ymin - brim), b.xlen + 2 * brim, b.ylen + 2 * brim, fill=False, ec="#b05a00", lw=1., ls="--"))
-        small = b.ylen < 21.                                     # its name stands above it, or it would hide the piece and its marks
-        text = NAMES.get(part, part) + ((" " if small else "\n") + ("SUPPORTS ON" if part in order.SUPPORTS else f"brim {brim:.0f} mm") if brim or part in order.SUPPORTS else "")
-        ax.text((b.xmin + b.xmax) / 2., b.ymax + 2.5 if small else (b.ymin + b.ymax) / 2., text, ha="center", va="center", fontsize=7. if small else 7.5,
-                weight="bold", linespacing=1.05, bbox=dict(boxstyle="round,pad=.12", fc="white", ec="none", alpha=.82))
+        label = lambda y, text, size: ax.text((b.xmin + b.xmax) / 2., y, text, ha="center", va="center", fontsize=size, weight="bold", linespacing=1.05,
+                                              bbox=dict(boxstyle="round,pad=.1", fc="white", ec="none", alpha=.82))
+        name_ = NAMES.get(part, part)
+        if b.ylen < 34.:                                        # name above, brim below: across the piece they would hide it and its dots
+            label(b.ymax + 2.5, name_, 7.)
+            if brim:
+                label(b.ymin - 2.5, f"brim {brim:.0f} mm", 6.5)
+        else:
+            label((b.ymin + b.ymax) / 2., name_ + ("\nSUPPORTS ON" if part in order.SUPPORTS else ""), 7.5)
     ax.set(xlim=(-3, bed[0] + 3), ylim=(-3, bed[1] + 3), aspect="equal", xlabel="front of the printer, mm")
     ax.set_title(f"{name}   ({len(sheet)} pieces, seen from above)\nred: supports ON, on build plate only     orange: brim, dashed line     grey: neither", fontsize=11)
     fig.tight_layout()
@@ -395,14 +400,15 @@ def numbers(values):
 
 
 def corners():
-    """The ends of everything the page allows: one number at a time, then all together, with soft and with stiff plastic."""
+    """The ends of everything the page allows: one number at a time, then all at once in 13 mixtures. The mixtures are a Plackett-Burman table
+    (12 rows, up to 11 numbers) and all upper ends: any two numbers meet in each of their four combinations. Not all 1,024 are built."""
     for k, ends in P.LIMITS.items():
         for v in ends:
             yield {k: v}
-    fits = {k: v for k, v in P.LIMITS.items() if k != "E_PETG"}
-    for i in (0, 1):
-        for e in P.LIMITS["E_PETG"]:
-            yield dict({k: v[i] for k, v in fits.items()}, E_PETG=e)
+    row = [1, 1, 0, 1, 1, 1, 0, 0, 0, 1, 0]
+    assert len(P.LIMITS) <= len(row)
+    for r in [row[-i:] + row[:-i] for i in range(11)] + [[0] * 11, [1] * 11]:
+        yield {k: ends[i] for (k, ends), i in zip(P.LIMITS.items(), r)}
 
 
 def limits(bed, corner, front):

@@ -120,8 +120,8 @@ def table():
     rows = [
         ("gear n + rack n on the mesh", "smallest n that rolls without force", "GEAR_PLAY", f"all bind: trim the first layer with a knife, then {span('GEAR_PLAY', 1)}"),
         ("  coupon, n = 1, 2, 3 dots", f"= {size('GEAR_PLAY')}", f"[{P.GEAR_PLAY:g}]", f"  1 rattles: {span('GEAR_PLAY', 0)}"),
-        ("sleeve in the seats, dots", "goes in by hand and stays", "SEAT", "next larger / next smaller, 0.1 at a time"),
-        (f"  = {size('SEAT')}", "(glue holds it later)", f"[{P.SEAT:g}]", f"  from {span('SEAT', 0)} to {span('SEAT', 1)}"),
+        ("sleeve in the seats, dots", "goes in by hand and stays", "SEAT", f"0.1 more, up to {span('SEAT', 1)} / 0.1 less,"),
+        (f"  = {size('SEAT')}", "(glue holds it later)", f"[{P.SEAT:g}]", f"  but {span('SEAT', 0)} at least: the glue fills a loose one"),
         ("caps 1, 2, 3 on coupon_toe", "slides on by hand, bead clicks in", "CAP_CLEAR", f"{span('CAP_CLEAR', 1)} / keep 0 and glue it"),
         (f"  = {size('CAP_CLEAR')}", "", f"[{P.CAP_CLEAR:g}]", ""),
         ("pocket + face + a spring", f"moves {P.GIVE:g} mm and comes back, no tilt", "SLIDE", f"{span('SLIDE', 1)} / {span('SLIDE', 0)}"),

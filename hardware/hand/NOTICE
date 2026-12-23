@@ -34,7 +34,8 @@ were modelled again in cad.py from the principle and from dimensions measured on
 
 Also used
 ---------
-  STS3215 case dimensions: measured on the servo in the same STEP assembly.
+  STS3215 case dimensions: measured on the servo in the same STEP assembly. Its back with the idle horn and the recess for the two bus plugs:
+  measured on ST3215.step of Waveshare (files.waveshare.com, read 23 December 2026). That file is not included here.
   Gear and rack flanks: robot/tooth.py of this repository.
   From bimanual-fold, commit 485dcd9, hardware/gripper (MIT, Copyright (c) 2026 the bimanual-fold authors):
   the formula for guided spring blades, printed PETG and TPU data, the 60 % torque share, and the idea of a

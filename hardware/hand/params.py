@@ -139,7 +139,7 @@ CAP_CLEAR = 0.              # cap on the toe, per side
 THREAD3, THREAD25 = 2.5, 2.1        # holes that M3 and M2.5 screws cut their own thread into
 TRY = dict(SEAT=(9., 9.1, 9.2), BORE=(6.1, 6.2, 6.3, 6.4), GEAR_PLAY=(.10, .15, .25), CAP_CLEAR=(0., .1, .2))     # sizes on the coupon plates
 SPRING_COUPONS = dict(coupon_spring07=.7, coupon_spring09=.9)       # blade thickness, one and two dots
-LIMITS = dict(GEAR_PLAY=(.05, .35), SEAT=(8.9, 9.3), CAP_CLEAR=(0., .3), SLIDE=(.10, .20), THREAD3=(2.4, 2.6), BORE=(6., 6.5),
+LIMITS = dict(GEAR_PLAY=(.05, .35), SEAT=(9., 9.3), CAP_CLEAR=(0., .3), SLIDE=(.10, .20), THREAD3=(2.4, 2.6), BORE=(6., 6.5),
               ROD_HOLE=(6., 6.2), CASE_CLEAR=(.15, .35), HORN=(6.8, 7.2), E_PETG=E_RANGE)      # smallest and largest number the page allows. All can be exported
 
 # --- bought screws: hexagon key or driver, by ISO 7380, 4762, 10642 and 4026
