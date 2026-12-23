@@ -1,0 +1,129 @@
+"""The scored comparison: package 2's runner on any body and hand.
+
+    python -m simq submit --batch BATCH --track pkg6 --entry bodies.trial:one --jobs bodies/data/jobs/cmp_aharobot.jsonl
+    python -m bodies.trial jobs           writes those lists again
+    python -m bodies.trial paired --base BASE --batch BATCH       request by request against outboard155, once both have run
+
+Takes the parameters of ``score.run:one`` and returns its answer. outboard155 is planned as package 2 plans it. Any
+other body goes through ``planner.plan_case``, so a refusal carries its reason; room, errors, robot, controller and
+scoring stay package 2's. Planner switches are refused there, because they were written for the reference body.
+
+Where package 2 plans in its closed process (score.controllers.WHERE), ``known`` and ``camera`` below run in there. Before
+that they stand in for its ``_plan`` in this process.
+
+Two bodies carry the same camera as outboard155 on their own head (eye_m in data/bodies.json). The estimate of ``camera`` was fitted
+to frames from the right post of outboard155, so that column judges the software on this body as much as the body.
+"""
+import argparse
+import json
+from collections import Counter
+
+import bodies
+
+CONDITIONS = ("none", "tuned", "mid", "firstbuild")
+LISTS = ("outboard155_flat", "aharobot", "xlerobot", "aharobot_66hz", "aharobot_own", "xlerobot_30hz")        # the last three are switches, bodies/own.py
+
+
+def jobs(body, controllers=("known", "camera"), count=150):
+    """One job per request and controller, with the parameters of base02 and the name of the body."""
+    return [dict(body=body, conditions=list(CONDITIONS), controller=c, index=k, set="dev150") for c in controllers for k in range(count)]
+
+
+def answer(case, room, options):
+    """What score.controllers.Plan is made of: (program, refusal, believed room, info)."""
+    from . import planner
+    if options:
+        raise ValueError(f"No planner switches on {case['design']}")
+    prog, refusal, detail = planner.plan_case(case, room)
+    return prog, refusal, room, dict(fast=detail.get("fast", "python: no skill"), body=detail)
+
+
+def _closed(name, given, options):
+    import controllers                          # package 2's file, under this name in its closed process
+    controllers._plan = lambda case, room, options: controllers.Plan(*answer(case, room, options))
+    p = getattr(controllers, name)(*given, **options)
+    return p.prog, p.refusal, p.believed, p.info
+
+
+def known(*given, **options):
+    return _closed("known", given, options)
+
+
+def camera(*given, **options):
+    return _closed("camera", given, options)
+
+
+def one(p):
+    from score import controllers, run
+    body, hand = p.get("body", "outboard155"), p.get("hand", "broad")
+    keep, where = controllers._plan, dict(getattr(controllers, "WHERE", {}))
+    try:
+        if body == "outboard155":
+            pass
+        elif hasattr(controllers, "WHERE"):
+            controllers.WHERE.update({k: f"bodies.trial:{k}" for k in ("known", "camera")})
+        else:
+            controllers._plan = lambda case, room, options: controllers.Plan(*answer(case, room, options))
+        with bodies.using(body, hand):
+            return run.one(p)
+    finally:
+        controllers._plan = keep
+        if hasattr(controllers, "WHERE"):
+            controllers.WHERE.clear()
+            controllers.WHERE.update(where)
+
+
+def paired(base, other):
+    """{(body, controller, condition, rooms): counts} over the requests both have, with touch: both, only one of them, neither."""
+    def table(records):
+        out = {}
+        for r in records:
+            q = r["request"]
+            if r["stepper"] != "c":
+                raise ValueError(f"{r['body']} request {q['index']} ran on the stepper {r['stepper']}")
+            if r["options"]:
+                raise ValueError("The comparison has every option off")
+            key = r["body"], r["controller"], r["condition"]["name"], q["set"], q["index"]
+            if key in out:
+                raise ValueError(f"Two results for {key}")
+            out[key] = r["delivered_with_touch"], q["familiar"], q["salt"], q["seed"]
+        return out
+    first, out = table(base), {}
+    if {k[0] for k in first} != {"outboard155"}:
+        raise ValueError("The base batch must hold outboard155 and nothing else")
+    for key, (won, familiar, *drawn) in table(other).items():
+        was = first.get(("outboard155", *key[1:]))
+        z = out.setdefault((*key[:3], "familiar" if familiar else "unfamiliar"), Counter())
+        if was is None:
+            z["not in base"] += 1
+            continue
+        if list(was[2:]) != drawn:
+            raise ValueError(f"Request {key[-1]} drew other hidden errors in the two batches")
+        z["n"] += 1
+        z[{(1, 1): "both", (1, 0): "only outboard155", (0, 1): "only this body", (0, 0): "neither"}[bool(was[0]), bool(won)]] += 1
+    return {k: dict(v) for k, v in out.items()}
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("what", choices=("jobs", "paired"))
+    ap.add_argument("--base", default="base02")
+    ap.add_argument("--batch", action="append", default=[])
+    a = ap.parse_args()
+    from .model import DATA
+    if a.what == "jobs":
+        (DATA / "jobs").mkdir(exist_ok=True)
+        for body in LISTS:
+            (DATA / "jobs" / f"cmp_{body}.jsonl").write_text("".join(json.dumps(j) + "\n" for j in jobs(body)))
+        return
+    from simq import store
+    from .table import runs
+    read = lambda batch: list(runs(map(json.dumps, store.results(batch))))
+    base = read(a.base)
+    for batch in a.batch:
+        for key, z in sorted(paired(base, read(batch)).items()):
+            print(*key, " ".join(f"{k}: {v}" for k, v in z.items()))
+
+
+if __name__ == "__main__":
+    main()

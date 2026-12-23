@@ -215,6 +215,40 @@ in this phase unless you are package 1; if one would help, describe it under req
   that costs 28 of 150 requests: the sideways part needs an answer too, not only the height.
 - **Packages 5 and 6.** Second rounds are running. The hand is not for the AM-ARM200, and the nozzle is confirmed: don't ask again.
 
+**Added 23 December, 08:45 UTC: the baseline is official.** Two separate agents reproduced `base02`; the numbers are in `STATUS.md` and may be quoted.
+- **Package 3, a seventh step: plan wider.** Of the 15 requests the exact-room planner refuses, a separate search found programs inside the
+  planner's own safety gaps for 7: sink 57, 87, 117; rack 58, 88, 148; block 140. They delivered 7 of 7 without errors and 6 of 7 under
+  `mid`. The planner's list of grasps, stops and routes is too narrow. The search is in `work/check2/check_judge/`. Six can't be
+  done: mug 16 (blocked goal) and shelf 24, 54, 84, 114, 144 (12 to 60 mm free above the article). Plan more only after the
+  usual list has failed, so that no request that plans today changes, and charge the planning time.
+- **Package 3, hand-off and release.** Three camera bowl runs pressed the bowl on its support with 52 to 80 N while setting it down.
+- **Package 2.** In 2 of 206 delivered runs whose raw motion was judged, the robot hit furniture for less than 20 ms: known 149 `firstbuild`,
+  upper arm on the side panel, 621 N for 2.5 ms; known 74 `firstbuild`, belt case on the cabinet, 131 N for 1.5 ms. Count such runs
+  over all of `base02` and propose a rule. Don't change it: the lead decides. The accident's time is late for a chattering contact,
+  because the 20 ms count starts again at each break; date it from the first contact.
+- **Film.** The label may now read "baseline", and clip 1 may be drawn once the tool has passed its check.
+
+**Added 23 December, 09:45 UTC, after the study of the overhead cabinet (branch `int-check3` at `00cd80d`, folder `study_view/`).**
+- **Package 3, order of the seeing work.** (1) `cabinet`: fit the cabinet from the frame the robot already takes, with the cautious
+  default where none is found. Software only. Trial by its own author, 30 unfamiliar requests without errors: 20 of 30 delivered against
+  9 of 30, no request lost. Not verified. (2) `rears`: continue each side return at full height beside the back wall. Software only.
+  (3) `second`: a second fixed depth camera on the left post, for obstacles only. This is new hardware for the home robot (about 264 dollars
+  when last seen, sold out), so it stays an option of its own, is never the default, and is scored apart. Each is a switch, off
+  by default, and each gets its own job list. Don't build the other views the study rejected.
+- **Package 3, care.** The imagined cabinet can hang low in familiar rooms: 0 of the 30 familiar regression requests may be lost. Test under
+  `firstbuild` too, because some plans pass 5 to 11 mm from the cabinet. The generator draws one flat, full-width cabinet; say so wherever
+  the number is quoted.
+- **Package 2.** The lead allows package 3 to add the planner switches in `score/controllers.py` and, for `second` alone, a list of frames in
+  `picture`, each copied and hashed. Checks as for one frame.
+- **Package 4, films.** The film tool is merged. The first-day list says: check the phone's clock, copy the original files (not through a
+  messenger), leave a pause of about twice the film's length between trials, and run `python -m film match` without `--tries`. Until
+  the log stores `trial` and `started_at`, a wrongly named film can pass as certain, so store both before the first real trial.
+- **Everyone, reserved scenes.** On 23 December a text search over a whole worktree printed six scenes of `fable/scenes/fxpilot01.json`. That file
+  is a crash check and belongs to no evaluation, so nothing is spoiled, but the next one could be. Never search a whole worktree:
+  name the folders, and leave out `fable/scenes`, `scenes`, `evidence` and `work/final`.
+- **Everyone.** At 09:06 UTC the CPU had been at 92 to 94 °C from jobs outside the queue. Run one heavy process at a time, and wait while the
+  package is above 88 °C.
+
 ## Standing limits
 
 No purchases, no paid compute, no upload of private data, no hardware motion

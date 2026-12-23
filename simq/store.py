@@ -19,7 +19,7 @@ REPO = Path(os.environ.get("SIMQ_REPO") or ROOT)
 LOG = ".local/native/build.log"     # in each export
 GPU = "-gpu"        # the GPU lane is machine NAME-gpu, and its jobs wait as 'queued-gpu', which no CPU worker ever claims
 # Order agreed in the brief: package 1 checks, 2 baseline, 3 scoring, then 5 and 6.
-PRIORITY = {"pkg1": 10, "pkg2": 20, "pkg3": 30, "pkg4": 35, "pkg5": 40, "pkg6": 50, "merge": 5}
+PRIORITY = {"pkg1": 10, "pkg2": 20, "pkg3": 30, "pkg4": 35, "pkg5": 40, "pkg6": 50, "merge": 5, "film": 45}
 SCHEMA = """
 create table if not exists batches(name text primary key, track text, commit_sha text, entry text, priority int,
   timeout real, created real, note text, held int default 0, exclusive int default 0);
