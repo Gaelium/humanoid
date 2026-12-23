@@ -313,14 +313,14 @@ class Start(unittest.TestCase):
 
 class Planning(unittest.TestCase):
     def test_fast_search_finds_the_same_program(self):
-        """Needs native/build.sh, except that without it the Python planner answers and the programs are equal anyway."""
+        """Needs native/build.sh. The compiled planner is the default and must be the one that answers."""
         for i in (0, 1, 4, 5):                      # cup, mug, spoon, block
             r = sets.request(sets.DEV, i)
             case = controllers.brief(r, {})
-            a, b = (controllers.known(case, copy.deepcopy(r["room"]), **o) for o in ({}, dict(fast=True)))
+            a, b = (controllers.known(case, copy.deepcopy(r["room"]), **o) for o in (dict(fast=False), {}))
             self.assertEqual(run.sha(a.prog.recipe()), run.sha(b.prog.recipe()), r["task"])
             self.assertEqual(a.info["checks"], b.info["checks"])
-            self.assertTrue(b.info["fast"].startswith(("c", "python: ")))
+            self.assertEqual((a.info["fast"], b.info["fast"]), ("python: switched off", "c"))
 
     def test_brief(self):
         r = sets.request(sets.DEV, 3)
