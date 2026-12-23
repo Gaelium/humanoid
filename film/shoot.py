@@ -12,6 +12,7 @@ from pathlib import Path
 import shutil
 import subprocess
 import sys
+import tempfile
 
 from score import sets, table
 from simq import store
@@ -44,6 +45,16 @@ def lines(batch):
     return table.lines(batch)
 
 
+def later(x):
+    """Why a result line cannot be replayed, or "". score/grazes.py join made such a line: the runs are of one batch, the lists of hits and the verdicts are of a
+    later scan, and no commit writes a record with both."""
+    if not x.get("made"):
+        return ""
+    old, new = x["made"]["rows"][0], x["batch"]
+    return (f"{new} cannot be filmed, because its runs are those of {old}, whose scorer wrote no list of hits, and the lists were added later. What works: a run of a batch that the "
+            f"new scorer ran, or the same run of {old}, which is judged by the old rule for hits, and the end card then says so")
+
+
 def find(ref):
     """-> (result line, record) of one run. ref may leave options out when only one set of them ran."""
     hits = []
@@ -55,6 +66,8 @@ def find(ref):
     if len(hits) != 1:
         raise SystemExit(f"{len(hits)} jobs fit {ref}" + ": " + json.dumps([table.options(x["params"]) for x in hits]) * bool(hits))
     x, = hits
+    if why := later(x):
+        raise SystemExit(why)
     if x["status"] != "done":
         raise SystemExit(f"The job of {ref} left no record ({x['status']}), so there is nothing to compare a replay with")
     return x, next(r for r in x["record"]["runs"] if r["condition"]["name"] == ref["condition"])
@@ -94,13 +107,17 @@ def compare(old, new):
 
 
 def replay(kind, job, tmp):
-    """Run film/replay.py in a process of its own. -> what it said"""
-    (tmp / "job.json").write_text(json.dumps(dict(job, out=str(tmp), mujoco=MUJOCO)))
-    done = subprocess.run([sys.executable, "-s", str(ROOT / "film" / "replay.py"), kind, str(tmp / "job.json")], capture_output=True, text=True,
-                          env=store.environment(job["root"]), cwd=job["root"])
+    """Run film/replay.py in a process of its own, with ``tmp`` as its empty folder. -> what it said"""
+    with tempfile.TemporaryDirectory(prefix="film-") as d:
+        order = Path(d) / "job.json"
+        order.write_text(json.dumps(dict(job, out=str(tmp), mujoco=MUJOCO)))
+        done = subprocess.run([sys.executable, "-s", str(ROOT / "film" / "replay.py"), kind, str(order)], capture_output=True, text=True,
+                              env=store.environment(job["root"]), cwd=job["root"])
     if done.returncode:
         raise RuntimeError(f"The replay ended with {done.returncode}: {(done.stderr or done.stdout)[-2500:]}")
-    return json.loads((tmp / "said.json").read_text())
+    said = json.loads((tmp / "said.json").read_text())
+    (tmp / "said.json").unlink()
+    return said
 
 
 def kept(p):
@@ -133,8 +150,6 @@ def job(p):
         wrong, n = compare(p["record"], said["record"])
         if wrong:
             raise Differs(f"The replay of {p['ref']} at {p['commit'][:9]} differs from the record in {listed(wrong)}: no take is kept")
-        for name in ("job.json", "said.json"):
-            (tmp / name).unlink()
         take = dict(format="film-take/1", simulated=True, ref=p["ref"], commit=p["commit"], mujoco=MUJOCO, same_final_state=p["record"]["executed"] or None,
                     compared=dict(values=n, hashes=len(p["record"]["hashes"])), about=said["about"], record=p["record"], files={f: sha(tmp / f) for f in ("model.mjb", "take.npz")})
         (tmp / "take.json").write_text(json.dumps(take, indent=1))

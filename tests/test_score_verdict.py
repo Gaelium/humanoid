@@ -91,6 +91,37 @@ class Verdicts(unittest.TestCase):
         self.assertEqual((felt["cause"], "stage" in felt["metrics"]), ("none", False))          # the cause belongs to the headline
         self.assertEqual(run([*hit, ("place", 16.)], felt=6., accident=None, first_loss=[9., "Transfer", "a"])["cause"], "carrying")
 
+    def test_hard_hits(self):
+        """They cost the headline and nothing else, at the moment of the first one."""
+        hit = lambda t, n, thing="case": dict(kind="room", part="apalm", thing=thing, start=t, peak_N=n)
+        self.assertEqual(self.three(run(hits=[])), (True, True, True))
+        self.assertEqual(self.three(run(hits=[hit(4., verdict.HIT_N)])), (True, True, True))
+        for t, cause in ((4., "reaching"), (5.5, "gripping"), (9., "carrying"), (13., "releasing")):
+            r = run(hits=[hit(t, verdict.HIT_N + .01), hit(14., 500.)])
+            self.assertEqual((self.three(r), r["cause"]), ((True, True, False), cause))
+            self.assertEqual((verdict.headline(r), verdict.headline(r, hits=False)), (False, True))
+            old = verdict.by_the_old_rule(r)
+            self.assertEqual((self.three(old), old["cause"], "stage" in old["metrics"], verdict.knows_hits(old)), ((True, True, True), "none", False, False))
+            self.assertEqual((self.three(r), len(r["metrics"]["hits"])), ((True, True, False), 2))       # and the record itself is left alone
+        self.assertEqual(run(hits=[hit(4., 90., "upper_unit")], unseen=["upper_unit"], pose=dict(meets=True))["cause"], "seeing")
+        both = run([("collision", 9.)], hits=[hit(4., 90.)])
+        self.assertEqual((self.three(both), both["cause"], verdict.headline(both, hits=False)), ((False, False, False), "reaching", False))
+        self.assertEqual(verdict.by_the_old_rule(both)["cause"], "carrying")
+        felt = dict(felt=6., accident=None)                                                     # an honest touch and a blow
+        self.assertEqual((self.three(run([("collision", 4.8)], **felt)), self.three(run([("collision", 4.8)], hits=[hit(2., 11.)], **felt))), ((False, False, True), (False, False, False)))
+
+    def test_hits_never_change_the_other_two_columns(self):
+        blow = [dict(kind="room", part="apalm", thing="case", start=4., peak_N=600.)]
+        for events in ((), *(((e, 6.),) for e in "park collision place release tip deep_contact schedule solver error traction".split())):
+            for more in ({}, dict(felt=6., accident=None), dict(tap=50.), dict(free=False), dict(screen_mm=-1.), dict(end_s=9.), dict(task="plate", peak_N=10.5), dict(drop=dict(t=9., held=True, phase="x", fall_mm=20.))):
+                without, none, hit = (run(events, **more, **z) for z in ({}, dict(hits=[]), dict(hits=blow)))
+                self.assertEqual(self.three(without), self.three(none))
+                self.assertEqual(self.three(hit), (*self.three(none)[:2], False), (events, more))
+                self.assertEqual((without["cause"], verdict.headline(hit, hits=False)), (none["cause"], none["delivered_with_touch"]))
+
+    def test_who_knows_the_hits(self):
+        self.assertEqual([verdict.knows_hits(r) for r in (run(), run(hits=None), run(hits=[]), run(refusal="no_path"))], [False, False, True, True])
+
     def test_causes(self):
         lost = [6.75, "Lift", "a"], [9., "Transfer", "a"]
         fall = dict(t=9., held=True, phase="Transfer", fall_mm=100.)

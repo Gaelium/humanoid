@@ -11,8 +11,12 @@ What holds for code that uses Python as usual
         it were not there. That is not reported.
     Environment and arguments are fixed here and carry nothing.
     Earlier runs. Every plan, run and replay is a fork of a process in which no planner or controller code ever ran. What it prints
-        goes to /dev/null, and its refusals go straight to the scorer, on a pipe of which no fork has the reading end. So none can
-        read what another wrote.
+        goes to /dev/null, and its refusals go straight to the scorer, on a pipe of which no fork has the reading end. Nor can it
+        leave a mark on the process it was forked from: os.sched_setaffinity, sched_setscheduler, sched_setparam and setpriority work
+        for the caller itself only, and signals and limits for other processes are refused by the hook. A try fails the job. So none can
+        read what another left, but for the flags of the shared pipes named below. Two deliberate detours still set the processors of
+        the parent, and nothing reports them: importing posix afresh after taking it out of sys.modules, and taking the original function
+        out of the closure of the one that stands in its place.
     The way out. A command is a fixed row of numbers and a phase name. A program is unpickled from a short list of classes only,
         with the same hook switched on.
     The clock and draws of its own. The commands of a scored run come from there, one per reading. ``check`` then drives a second
@@ -25,7 +29,7 @@ What does not hold
     The hook sees Python and not C: a C function that is called through ctypes passes unseen. It also lives in the process that it
     watches, and code can switch it off in plain Python through the frames above it. Neither is reported. Such code still finds no
     secret in its own process, only what it was given, but it has what the kernel leaves open: UDP and local sockets, memory shared
-    between runs, names and sizes of files.
+    between runs, processors and priority of the process that it was forked from, names and sizes of files.
     posix.stat instead of os.stat, os.statvfs, and flags of the two pipes that all forks share (os.set_blocking) are not watched.
     Knowledge in the code itself, a table of errors worked out elsewhere for example, passes every check.
     None of this covers a planner that another entry patches into score/controllers.py. It runs in the scorer's process, under the same

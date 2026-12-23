@@ -7,10 +7,11 @@ fork can read. So nothing of one run is left for the next, and nothing of the sc
 
 ``guard`` is a Python audit hook. It refuses by default: an event passes only when it is in FREE or meets a rule below. A
 refusal raises in the code that tried, and the scorer then fails the job, caught or not. ``hide`` is for os.stat and its relatives,
-which raise no event. What all this is worth stands in score/closed.py.
+and ``alone`` for what one process may set for another; both raise no event. What all this is worth stands in score/closed.py.
 """
 import ctypes
 import io
+import operator
 import os
 import pathlib
 import pickle
@@ -99,6 +100,34 @@ def hide(libraries, project):
     own = getattr(pathlib, "_NormalAccessor", None)     # Python 3.10 keeps the functions here
     if own:
         own.stat, own.readlink = staticmethod(os.stat), staticmethod(os.readlink)
+
+
+def alone(tell):
+    """The kernel lets a process set the processors, the scheduling and the priority of another one of the same user, and that would last: the process
+    from which all runs are forked would carry a note from one run to the next. From here on each of these calls works for the caller itself only. A try
+    for another process is refused and reported like those of ``guard``."""
+    me, one = os.getpid(), os.PRIO_PROCESS
+
+    def refuse(name, args):
+        text = f"os.{name} for another process {', '.join(repr(x)[:150] for x in args)}"
+        tell(text)
+        raise PermissionError("closed to planners and controllers: " + text)
+
+    def shut(name, plain):
+        def asked(pid, *more):
+            pid = operator.index(pid)           # once: what it says of itself counts here and in the call
+            return plain(pid, *more) if pid in (0, me) else refuse(name, (pid, *more))
+        return asked
+
+    def ranked(which, who, priority, plain=os.setpriority):
+        which, who = operator.index(which), operator.index(who)
+        return plain(which, who, priority) if which == one and who in (0, me) else refuse("setpriority", (which, who, priority))
+    own = sys.modules.get("posix", os)
+    os.setpriority = own.setpriority = ranked
+    for name in ("sched_setaffinity", "sched_setscheduler", "sched_setparam"):
+        asked = shut(name, getattr(os, name))
+        setattr(os, name, asked)
+        setattr(own, name, asked)
 
 
 def landlock(folders):
@@ -245,8 +274,10 @@ def serve(get, put, libraries, project, message):
     """The life of one fork."""
     import resource
     resource.setrlimit(resource.RLIMIT_NPROC, (0, 0))
-    sys.addaudithook(guard(libraries, project, lambda text: put(TOLD, text.encode(errors="replace"))))
+    tell = lambda text: put(TOLD, text.encode(errors="replace"))
+    sys.addaudithook(guard(libraries, project, tell))
     hide(libraries, project)
+    alone(tell)
     try:
         work(*message, get, put)
     except BaseException as error:              # SystemExit as well: a controller that quits has raised

@@ -11,12 +11,13 @@ from unittest import mock
 import bodies
 from bodies import cost, model, table
 from bodies.tests.test_bodies import compiled
+from tests.test_score_verdict import run as judged
 
 
 def run(body, index, delivered, **extra):
     r = dict(format="run/1", source="sim", request=dict(set="dev", index=index, task="cup", cell="same", familiar=index % 2 == 0),
              controller="known", options={}, body=body, hand="broad", condition=dict(name="none"), delivered=delivered,
-             delivered_with_touch=delivered, strict=delivered, refusal=None)
+             delivered_with_touch=delivered, strict=delivered, refusal=None, executed=True, metrics={})
     return json.dumps(dict(record=dict(runs=[dict(r, **extra)])))
 
 
@@ -153,6 +154,21 @@ class Table(unittest.TestCase):
             table.build(list(table.runs(lines[:-1] + [run("xlerobot", 3, False, controller="camera")])))
         with self.assertRaises(ValueError):
             table.build(list(table.runs(lines + lines[:1])))
+
+    def test_all_bodies_are_judged_by_one_rule_for_hard_hits(self):
+        """The same two runs on two bodies, one of which hit a panel with 621 N for 2.5 ms. When one body has no list of hits, neither body pays for it."""
+        def rows(body, listed):
+            hit = dict(kind="room", part="aupper", thing="side_return", phase="Reach", start=4.9, end=4.91, pressed_ms=2.5, looks=1, peak_N=621., Ns=1.2, counted=False)
+            made = [judged(**dict(hits=[hit] * n) if listed else {}) for n in (1, 0)]
+            return [dict(r, body=body, request=dict(r["request"], index=k)) for k, r in enumerate(made)]
+        for listed, touch, words in ((True, [1, 2], "count on every side: they took 2 of 4 executed runs"), (False, [2, 2], "HARD HITS NOT COUNTED: 2 of 4 executed runs")):
+            t = table.build(rows("outboard155", True) + rows("aharobot", listed))
+            for body in ("outboard155", "aharobot"):
+                self.assertEqual([t["rows"][body]["success"][k] for k in ("with_touch", "delivered", "strict")], [touch, [2, 2], [2, 2]])
+            self.assertIn(words, t["hits"])
+            with contextlib.redirect_stdout(io.StringIO()) as out:
+                table.show(t)
+            self.assertIn(t["hits"], out.getvalue())
 
 
 if __name__ == "__main__":
