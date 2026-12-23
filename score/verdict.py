@@ -5,7 +5,9 @@ delivered_with_touch  the headline (owner answer 4): right end state, no drop or
                       whatever for. A deliberate touch, as score/observe.py defines it, is no accident. So a run with
                       a hard tap under 20 ms is delivered and still misses the headline: it can be the lower number.
 delivered             right end state, and no collision, drop or tip, where a deliberate touch is a collision too.
-strict                every existing gate as it always was: the credit rule of fable/compare.py. Also needs no drop.
+strict                every existing gate as it always was: the credit rule of fable/compare.py. Also needs no drop, and
+                      that the phase "Release" began when the program planned it: robot/home.py measures the retreat of
+                      the hand from the first tick of that name, so an early one would lend it the way it came in.
 cause                 seeing, reaching, gripping, carrying, releasing or refusing for a run that missed the headline;
                       "simulation" when the simulator or the harness broke instead of the robot. Seeing: nothing found,
                       an estimate outside its limits, or a first contact with the overhead cabinet the camera missed.
@@ -24,6 +26,7 @@ BROKEN = ("solver", "error")
 CARRY = ("slip", "pair", "shared", "lift", "work", "open")
 TOUCH_N = 10.           # N per hand, at every physics step. My pick: what the dish gate already allows for pressing on the support
 JUST = .15              # s after the grip closes: a hold lost this early was never a hold
+LATE = .0075            # s, one tick and a half: a phase begins at the first tick at or after its planned time
 OFF_MM, TILT = 25., 12. # the placing gates of robot/home.py, asked of the article as the hand opens
 
 
@@ -62,8 +65,17 @@ def gates(r):
                          task=r["request"]["task"], peak_N=m.get("peak_N")))[0]
 
 
+def released_on_time(r):
+    """The scorer's window moves with the program clock of a robot that waits, and so does this."""
+    seen = _seen(r)
+    if not seen:                                # rows of the owner's table have no phases
+        return True
+    began = next((t for name, t in seen["phases"] if name == "Release"), None)
+    return began is not None and abs(began - seen["windows"]["release"]) <= LATE
+
+
 def strict(r):
-    return gates(r) and delivered(r)
+    return gates(r) and delivered(r) and released_on_time(r)
 
 
 def stage(r):
@@ -107,7 +119,7 @@ def judge(r):
     """Fill the verdict fields of a record from its events and metrics."""
     r["delivered"], r["strict"] = delivered(r), strict(r)
     r["delivered_with_touch"], r["cause"] = delivered_with_touch(r), cause(r)
-    r["metrics"]["gates"] = gates(r)
+    r["metrics"].update(gates=gates(r), released_on_time=released_on_time(r) if r["executed"] else None)
     if r["executed"] and not r["delivered_with_touch"] and r["cause"] != "simulation":
         r["metrics"]["stage"] = stage(r)
     return r

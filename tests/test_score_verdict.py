@@ -12,12 +12,15 @@ ROOT = Path(__file__).resolve().parents[1]
 WINDOWS = dict(grip=5., take=6.7, share=None, release=12., stop=16.)
 
 
-def run(events=(), task="mug", drop=None, felt=None, tap=None, accident=True, off=0., refusal=None, **metrics):
+PHASES = [["Stand by", 0.], ["Grip", 5.], ["Release", 12.], ["Settle", 14.]]
+
+
+def run(events=(), task="mug", drop=None, felt=None, tap=None, accident=True, off=0., refusal=None, phases=PHASES, **metrics):
     """``felt``: peak force of a deliberate touch at 4.8 s. ``tap``: of another one, shorter than 20 ms, at 13 s.
     ``accident``: whether the collision was one, or its time."""
     hit = dict(events).get("collision") if accident is True else accident or None
     touches = [dict(start=t, peak_N=n) for t, n in ((4.8, felt), (13., tap)) if n is not None]
-    seen = dict(windows=WINDOWS, drop=drop, accident_s=hit, feel_N=felt, feel_s=None if felt is None else 4.8, touches=touches,
+    seen = dict(windows=WINDOWS, drop=drop, accident_s=hit, feel_N=felt, feel_s=None if felt is None else 4.8, touches=touches, phases=phases,
                 tip_N=max((z["peak_N"] for z in touches), default=None), at_release=dict(off_mm=off, tilt_deg=0.))
     m = dict(dict(screen_mm=8., free=True, first_loss=None, observed=seen), **metrics)
     r = dict(format="run/1", source="sim", request=dict(set="x", index=0, task=task, cell="same", familiar=True), controller="known",
@@ -43,6 +46,12 @@ class Verdicts(unittest.TestCase):
         self.assertEqual(self.three(run(task="plate", peak_N=10.5)), (True, False, True))
         self.assertEqual(self.three(run(task="plate", peak_N=9.5)), (True, True, True))
         self.assertEqual(self.three(run(task="plate")), (True, False, True))                    # no load reading, no credit
+
+    def test_a_renamed_release_is_not_strict(self):
+        for phases in ([["Release", 0.], ["Stand by", .005], *PHASES[1:]], [["Grip", 5.], ["Release", 11.98]], [["Grip", 5.], ["Release", 12.02]], PHASES[:2]):
+            self.assertEqual(self.three(run(phases=phases)), (True, False, True), phases)
+        for t in (11.999, 12.005):
+            self.assertEqual(self.three(run(phases=[["Grip", 5.], ["Release", t]])), (True, True, True))
 
     def test_failures(self):
         for e in ("place", "stable", "reorient", "open", "work", "tip", "solver", "error"):
