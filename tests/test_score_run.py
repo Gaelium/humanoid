@@ -141,6 +141,25 @@ class Scorer(unittest.TestCase):
         self.assertAlmostEqual(k.good, .005)
         self.assertGreater(k.carry, carry)
 
+    def test_a_run_that_stops_early_is_judged_on_its_last_tick(self):
+        r = sets.request(sets.DEV, 22)
+        self.assertEqual(r["task"], "drawer")
+        prog = controllers.known(controllers.brief(r, {}), r["room"]).prog
+        for held in (True, False):
+            for stop in (prog.duration, .305, .2):                      # the window begins 0.3 s before it
+                bot = sim.G7Robot(dict(prog.c, mode="E"), prog)
+                k, player, reading = bot.task, control.make(prog, bot.spec, bot.kin), bot.connect()
+                k.stop = stop
+                bot.enable()
+                for _ in range(3):
+                    reading = bot.step(player.step(reading))
+                bot.last_tick = bot.last_tick[0], [(min(k.pad[0]), min(k.handle))] * held
+                row = bot.score()
+                early = stop == prog.duration
+                self.assertEqual((row["end_s"], row["early"]), (.015, early))
+                self.assertEqual(row["metrics"]["free"], not (held and early))
+                self.assertIn("release", row["events"])                 # strict asks for 60 mm of retreat as well
+
     def low(self, above=0., **kw):
         """A robot whose hand a points down over the worktop, a fingertip ``above`` metres over it. Returns the robot and that pose."""
         r = sets.request(sets.DEV, 1)

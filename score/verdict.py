@@ -10,6 +10,9 @@ cause                 seeing, reaching, gripping, carrying, releasing or refusin
                       "simulation" when the simulator or the harness broke instead of the robot. Seeing: nothing found,
                       an estimate outside its limits, or a first contact with the overhead cabinet the camera missed.
 
+A run that ends before the scorer's final window (metrics.early) is judged on its last tick: hands that still hold there have
+not let go, for a drawer as for a cup. An article then also lacks the quarter second of rest that "stable" asks for, as before.
+
 Contacts shorter than 20 ms never were collisions (robot/monitor.py) and are none here; only the force limit sees them. ``deep_contact`` (more than
 5 mm of overlap in the contact model) fails strict only. Such a run may count as delivered on physics that cannot be
 trusted, so score/table.py prints how many there are.

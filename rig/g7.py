@@ -177,6 +177,7 @@ class G7Robot(api.Robot):
         self.jaw_motor = [m.actuator(t + "input").id for t in "ab"]
         self.state = "idle"
         self.why = None
+        self.last_tick = 0., []                     # time and contacts the scorer saw last
 
     # --- interface ---------------------------------------------------------------------------
     def connect(self):
@@ -219,6 +220,7 @@ class G7Robot(api.Robot):
             self.stop("solver", f"unstable at {t:.3f} s")
             raise api.Stopped(*self.why)
         pairs = self.mon.sample(t, self.count * self.dt, self.task.allowed)
+        self.last_tick = t, pairs
         self.task.sample(t, self.count * self.dt, command.phase, *self._carried(t, command.phase, closed, pairs))
         for f in self.observers:
             f(self, t, command.phase, closed, pairs)
@@ -286,13 +288,19 @@ class G7Robot(api.Robot):
 
     # --- scoring, for the runner only -------------------------------------------------------
     def score(self):
-        """The row ``fable.execute.run`` would have filled. Call once, after the run."""
-        row = dict(assets_sha256=self.assets)
+        """The row ``fable.execute.run`` would have filled. Call once, after the run. Also says when the run really ended, and
+        whether that was too early for the scorer's final window (the last 0.3 s of the program). There it checks that the hands
+        have let go. When it never got there, the hands of the last tick decide."""
+        row = dict(assets_sha256=self.assets, end_s=round(self.i * self.dt, 7))
         if self.why and self.why[0] == "solver":
             t = self.i * self.dt
             row.update(outcome="fail", metrics={"instability_s": t}, events=["solver"], event_s={"solver": t}, cause="simulation")
             return row
         task, mon, metrics = self.task, self.mon, self.metrics
+        t, pairs = self.last_tick
+        row["early"] = t < task.stop - .30001
+        if row["early"]:
+            task.terminal_free = not any(a in mon.pad and b in task.handle for a, b in pairs)
         metrics.update(task.result(), final_sha256=state_hash(self.v))
         if task.audit is not None:
             metrics["support_audit"] = task.audit

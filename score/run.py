@@ -156,11 +156,11 @@ def _execute(r, plan, room, errors, hidden, salt, p, decoy, tapes):
         r["metrics"]["ended"] = play.run(robot, player)
         row = robot.score()
     except Exception:                           # the harness or the controller broke: counted, never hidden
-        row = dict(events=["error"], event_s={"error": robot.i * robot.dt}, metrics={})
+        row = dict(events=["error"], event_s={"error": robot.i * robot.dt}, metrics={}, end_s=robot.i * robot.dt)
         r["metrics"]["error"] = traceback.format_exc()[-1500:]
     m = row["metrics"]
     r.update(events=list(row["events"]), event_s=dict(row["event_s"]), sim_s=round(time.perf_counter() - t, 2))
-    r["metrics"].update({k: m[k] for k in KEEP if k in m})
+    r["metrics"].update({k: m[k] for k in KEEP if k in m}, end_s=row["end_s"], early=row.get("early"))
     if m.get("support_audit"):
         r["metrics"].update(peak_N=m["support_audit"]["peak_N"])
     if watch.robot is not None:
