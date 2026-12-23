@@ -7,7 +7,8 @@ One page, rewritten after each merge. Plan: the owner's brief of 22 December 202
 
 The official baseline, batch `base02` at `a042613`, has finished: 150 development requests, controllers with the exact
 room (`known`) and with one camera frame (`camera`), four error conditions, 1,200 runs, no job failed. Separate agents
-are reproducing it now. **Until they have, its numbers are not official and no gain is claimed.** A first try (`base01`) was stopped at a quarter, because the
+are reproducing it now. The rerun half matched in 240 of 240 runs; a separate judge of
+the raw motion is still at work. **Until both are done, its numbers are not official and no gain is claimed.** A first try (`base01`) was stopped at a quarter, because the
 arm's first joint reading gave away the hidden zero error.
 
 ## Packages
@@ -15,13 +16,13 @@ arm's first joint reading gave away the hidden zero error.
 | Package | State | Checked by a separate agent |
 |---|---|---|
 | 1 Fast simulation | Three rounds merged. Queue of 4 workers, about 20 familiar-room runs a minute | Compiled stepper: 48 of 48 pairs bit-identical, 1.48 times the pairs per minute. Compiled planner: 163 of 163 same programs or refusals, about 5 times less planning time in total, none for bowl, plate and bin |
-| 2 Score | Two rounds merged. A third closes three holes that don't touch the baseline | Attacked twice; "ready for the baseline" |
-| 3 Last centimetres | First round built: feel, sprung tips, look, retry, clear the way. Second round running, with a study of the overhead cabinet the camera misses and one of the first-build failures | Not yet |
+| 2 Score | Three rounds merged. Planner and controller run in a closed process | Three separate checks; "ready to compare package 3". 180 of 180 baseline runs equal on the new scorer. Small gaps left that can't show our controllers the hidden errors |
+| 3 Last centimetres | Feel, sprung tips, look, retry and clear the way are built. Feel, look and both are queued against the baseline. Two studies run: the overhead cabinet the camera misses, and the first-build failures | Not yet |
 | 4 Real arm | First round running: stock hinge jaw, mock arm, first-day list | Not yet |
-| 5 Hand | First round running: CAD, coupons, grip bench | Not yet |
-| 6 Body | First round running: four bodies, cost table | Not yet |
+| 5 Hand | First round done: CAD, coupons, print plates, model, grip bench. Bench at x0.7 friction, no arm or room: mug, spoon, cuff stand-in and two-handed plate 30 of 30 each, plate rim with one hand 0 of 30. Palm bracket missing | Print files and model being checked |
+| 6 Body | First round done: four bodies, costs, licence terms. Second round measures AhaRobot's real dimensions and judges tipping on each body's own footprint | After round two |
 
-- After the last merge 106 of 106 tests passed, and 60 of 60 regression runs kept their final state.
+- After the last merge 136 of 136 tests passed, and 60 of 60 regression runs kept their final state.
 - Heat: 4 workers peak at 85 °C, 8 failed at 92 °C. A full GPU load halves the CPU rate, so GPU jobs run only when worth it.
 - Scores stay on CPU MuJoCo 3.3.7. The GPU path matched 20 of 20 chosen verdicts and 19 of 20 end states, too few to
   show the 98% bar, and is about 15 times slower than one core for single runs.

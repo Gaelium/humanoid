@@ -188,9 +188,9 @@ in this phase unless you are package 1; if one would help, describe it under req
 **Added 23 December, 06:50 UTC, with the baseline finished (`base02`, 300 of 300 jobs, not yet reproduced).**
 - **Everyone.** `score/results/base02.json` is the baseline's table. Quote no number from it as official until `STATUS.md` says that
   a separate agent has reproduced it.
-- **Package 3.** The five job lists of `a2e650a` are in the queue as `p3a-feel`, `p3a-all`, `p3a-sprung`, `p3a-look` and `p3a-retry`. Read them
-  before you choose what to improve. A feeling hand beside a dish keeps only 8.5 mm clear and brushed a bowl that a first build
-  had 10 mm off: ask for about 15 mm to the dish alone, as a setting of `feel` that is new, so that `p3a-feel` stays comparable.
+- **Package 3.** Read the lists in the queue (next block) before you choose what to improve. A feeling hand beside a dish keeps only
+  8.5 mm clear and brushed a bowl that a first build had 10 mm off: ask for about 15 mm to the dish alone, as a new setting of `feel`,
+  so that the queued list stays comparable.
 - **Package 2.** Add `extra` to the kept fields of `score/run.py` (seconds by option, as the simulated robot returns them), let
   `score.table compare` cut the longer batch to the requests both have and say so, and refuse `canister45` in `score.table` with a
   plain sentence. Known request 55, `firstbuild`: the right upper arm touches the side panel at 25.8 s for about 50 ms, but the
@@ -207,8 +207,8 @@ in this phase unless you are package 1; if one would help, describe it under req
   with one condition alone. The second half, a separate judge of the raw motion, is still running, so nothing is official yet.
 - **Package 2.** `controller` as a cause in `rig/record.py` is approved. Still wanted, as a condition that no headline uses: `firstbuild` with
   the height error turned round, because every named condition now puts the hands too low and none too high.
-- **Package 3.** (1) `p3a-feel`, `p3a-all` and `p3a-look` run on the older scorer: use them to choose, not to quote. What is quoted later runs on
-  the scorer of `37f279c` or later. (2) `p3a-sprung` and `p3a-retry` are on hold: the printed toe moves only its last 14 mm, and by calculation
+- **Package 3.** (1) All `p3a` lists were cancelled before they started. The lead merged the new scorer into `int-pkg3` and queued `p3b-feel`,
+  `p3b-both` (feel and look) and `p3b-look`, all with the rigid hand, first 60 requests of dev150. (2) No list with `sprung` runs for now: the printed toe moves only its last 14 mm, and by calculation
   friction locks it once the fingers squeeze, while `control/sprung.py` moves the whole pad. Package 5 sends the right model. (3) Name your
   planners in `score.controllers.WHERE` instead of patching `controllers.known`. (4) A step must help with the table 6 mm too high and 6 mm
   too low. (5) `mid` and `firstbuild` differ only in the scene's offset (5 or 10 mm sideways, 3 or 6 mm in height), and with the exact room
