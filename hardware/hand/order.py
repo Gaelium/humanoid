@@ -225,7 +225,7 @@ keeper plate, the SHORT one (rack_r: {short}) on the other. The spring is the pi
 To open it: caps, keeper, pull the rods, take the fingers out. Then every other screw is free.
 """
 
-NUMBERS = 11, 12, 13, 21, 22, 23        # jaw and two roll servos of the first hand, then of the second. A proposal: nobody has numbered the robot's bus yet
+NUMBERS = 11, 12, 13, 21, 22, 23        # jaw and two roll servos of the first hand, then of the second. Chosen by the lead on 23 December 2026; no servo has them yet
 SHAFT = 3.                              # mm, screwdriver for the servo's own screws. One of 5 mm touched the gear in the CAD
 
 
