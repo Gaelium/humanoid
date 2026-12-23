@@ -67,6 +67,17 @@ class Queue(unittest.TestCase):
         self.assertIn("boom", self.rows("b")[0]["error"])
         self.call("wait", "b", code=4)
 
+    def test_crash_gives_the_reason_and_the_finished_parts(self):
+        self.submit("c", "crash", [dict(parts=2, hard=True), dict(parts=0)])
+        self.submit("e", "echo", [dict(i=0)])
+        self.call("run", "--until-empty", "--workers", "1")
+        a, b = self.rows("c")
+        self.assertEqual((a["status"], a["record"], a["parts"]), ("error", None, [dict(i=0), dict(i=1)]))
+        self.assertRegex(a["error"], "^died: signal SIGSEGV\n(.*\n)*ERROR: could not go on$")
+        self.assertEqual((b["parts"], b["error"].split("\n")[0]), ([], "died: signal SIGTERM"))
+        self.assertEqual(self.rows("e")[0]["status"], "done")
+        self.assertNotIn("parts", self.rows("e")[0])
+
     def test_stopping_the_queue_puts_the_job_back(self):
         """A stopped service ends the children together with the queue, and they may be gone before it has seen its own signal."""
         for first in ("child", "queue"):

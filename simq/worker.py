@@ -26,10 +26,23 @@ def package_c():
     return None
 
 
-def ending(body, stop):
+def ending(child, body, stop, log, start):
     """What to write for a job without an answer. Stopping the queue often ends the children first, and then the job is not at
-    fault: it goes back to the queue."""
-    return "stopped" if body not in ("stopped", "timeout") and stop.wait(GRACE) else body
+    fault: it goes back to the queue. Otherwise say how the child ended, with what it printed since ``start`` of the log."""
+    if body in ("stopped", "timeout"):
+        return body
+    if stop.wait(GRACE):
+        return "stopped"
+    if body != "died" or child is None:
+        return body
+    try:
+        code = child.p.wait(5)
+    except subprocess.TimeoutExpired:
+        return "died: closed its pipe and lives on"
+    how = f"signal {signal.Signals(-code).name}" if code < 0 else f"exit code {code}"
+    with open(log.name, errors="replace") as f:
+        f.seek(start)
+        return f"died: {how}\n{f.read()[-3000:].strip()}"
 
 
 class Child:
@@ -93,7 +106,7 @@ def slot(n, conf, stop, until_empty):
                     break
                 time.sleep(1)
                 continue
-            t0 = time.time()
+            t0, start = time.time(), os.path.getsize(log.name)
             try:
                 if child and (child.sha != row["commit_sha"] or child.jobs >= RECYCLE):
                     child.close()
@@ -113,7 +126,7 @@ def slot(n, conf, stop, until_empty):
                 status = body.pop("status")
                 store.finish(db, row, conf["name"], n, status, wall, body)
                 continue
-            body = ending(body, stop)
+            body = ending(child, body, stop, log, start)
             if child:
                 child.close()
                 child = None

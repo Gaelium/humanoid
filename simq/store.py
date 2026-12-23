@@ -10,6 +10,8 @@ import subprocess
 import sys
 import time
 
+from .parts import kept
+
 ROOT = Path(__file__).resolve().parents[1]
 HOME = Path(os.environ.get("SIMQ_HOME") or ROOT.parent / "simq")
 # The queue itself may run from an exported copy, which has no .git: then name a worktree here.
@@ -156,6 +158,8 @@ def claim(db, who, slot, gpu=False):
 
 def finish(db, row, who, slot, status, wall, answer):
     """Append the result line first, then mark the job, so a crash can only repeat work, not lose it."""
+    if status != "done":
+        answer = dict(answer, parts=kept(HOME / "runs" / row["batch"] / row["key"]))
     line = dict(v=1, batch=row["batch"], key=row["key"], job=row["id"], attempt=row["attempts"] + 1, status=status,
                 commit=row["commit_sha"], entry=row["entry"], machine=who, worker=slot, ended=round(time.time(), 1),
                 wall_s=wall, params=json.loads(row["params"]), **answer)

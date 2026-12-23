@@ -227,7 +227,7 @@ def job(db, row, who, conf, cpu, read, log, stop):
     """Run one claimed job in a new process and write its result line."""
     from cx.cool import watched
     sha, key = row["commit_sha"], store.HOME / "runs" / row["batch"] / row["key"]
-    t0, watch, child, stats = time.time(), None, None, {}
+    t0, start, watch, child, stats = time.time(), os.path.getsize(log.name), None, None, {}
     try:
         cwd = store.export(sha)
         command = ["/usr/bin/taskset", "-c", str(cpu), "/usr/bin/nice", "-n", "15", python(), "-u", "-B", "-s"]
@@ -240,7 +240,7 @@ def job(db, row, who, conf, cpu, read, log, stop):
         body = f"lane failure: {error!r}"
     finally:
         if not isinstance(body, dict) and not body.startswith("GPU limit"):
-            body = ending(body, stop)
+            body = ending(child, body, stop, log, start)
         if child:
             child.close()
         if watch:
