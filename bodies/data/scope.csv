@@ -1,0 +1,124 @@
+id,group,outboard155,outboard155_flat,aharobot,xlerobot,from_china,why
+wrist,arm,12,12,28,12,1,Aha: common wrist 12 plus four servos in each shoulder and elbow 16 (their firmware). XLe: five joints on two arms 10 plus two wheels
+wrist_extra,hand,2,2,2,2,1,jaw drive
+links,arm,4,2,0,0,0,flat: only the upper links stay round-section stock
+gears,arm,2,2,2,0,0,XLe drives every joint directly
+plates,arm,1,1,1,0,0,XLe arm parts are printed
+finish_arm,arm,1,1,1,0,0,XLe arm parts are printed
+lift,lift,2,2,2,0,0,"Aha: braked motor in place of the plain one on its slides, so that nothing falls when power is cut"
+rails,lift,1,1,0,0,0,Aha buys complete slides
+lift_belt,lift,2,2,0,0,0,
+catch,safety,2,2,2,0,0,one per lift
+wheels,base,2,2,0,0,0,
+drivers,base,4,4,2,0,0,two lifts and two wheels; Aha wheels have their own driver
+wheelsets,base,2,2,0,0,0,
+caster,base,1,1,2,0,0,"Aha has two, as measured in their files. XLe keeps the casters of the cart"
+structure,frame,332,332,0,0,0,
+brackets,frame,16,16,0,0,0,
+base_nut,frame,40,40,0,0,0,
+post_nut,frame,50,50,0,0,0,
+misc_hardware,frame,1,1,1,1,0,
+filament,printing,2,2,4,4,0,"kg; Aha and XLe also print their arm parts, quantity estimated"
+agm,power,1,1,1,0,0,Aha is priced with the same US-sold AGM set (12 Ah) instead of its 20 Ah pack; XLe uses its power station
+charger,power,1,1,1,0,0,Aha is priced with the same US-sold AGM set (12 Ah) instead of its 20 Ah pack; XLe uses its power station
+converter,power,1,1,1,0,0,Aha is priced with the same US-sold AGM set (12 Ah) instead of its 20 Ah pack; XLe uses its power station
+logic,power,1,1,1,0,0,
+brakesupply,power,1,1,1,1,0,
+switching,power,6,6,6,8,0,one per brake coil: holding magnets plus braked lift motors
+clamp,power,1,1,1,1,0,
+stepflex,harness,28,28,0,0,0,moving shoulder and elbow motor leads
+brakeflex,harness,18,18,20,20,0,ft; 18 needed and 20 is the least the shop sells. The first two order it in one piece with stepflex
+handflex,harness,20,20,20,20,0,ft; XLe needs 10 and 20 is the least the shop sells
+signals,harness,20,20,20,20,0,ft; XLe needs 10 and 20 is the least the shop sells
+chain,harness,2,2,2,0,0,lifts only
+connectors,harness,42,42,30,20,0,
+fixed,harness,1,1,1,1,0,
+buttons,safety,2,2,2,2,0,
+disconnect,safety,1,1,1,1,0,
+contactors,safety,2,2,2,2,0,
+relay,safety,1,1,1,1,0,
+fast_trip,safety,1,1,1,1,0,
+limits,safety,8,8,8,0,0,independent end switches on lifts
+alarm,safety,1,1,1,1,0,
+controller,control,1,1,1,1,0,
+interfaces,control,1,1,1,1,0,
+wheel_enc,control,4,4,2,0,0,Aha hub motors and XLe servos report position
+load,hand,2,2,2,2,0,axial wrist cell
+bridge,hand,2,2,2,2,0,axial wrist cell
+sense,hand,1,1,1,1,0,
+dock,fixtures,1,1,1,1,0,
+tools,fixtures,1,1,1,1,0,
+counter,lift,2,2,0,0,0,
+arms,arm,4,4,0,0,0,stepper shoulders and elbows
+arm_drivers,arm,4,4,0,0,0,stepper shoulders and elbows
+reductions,arm,4,4,0,0,0,stepper shoulders and elbows
+spindles,arm,4,4,0,0,0,stepper shoulders and elbows
+arm_enc,arm,4,4,0,0,0,stepper shoulders and elbows
+pulse,control,1,1,0,0,0,
+magnets,safety,4,4,4,8,1,one coil per brake
+wheel_brakes,safety,2,2,2,2,0,
+pitch_brakes,safety,2,2,2,6,0,one per joint that falls without power: XLe has three such joints on each arm
+primary,hand,4,4,4,4,0,
+secondary,hand,4,4,4,4,0,
+blanks,hand,2,2,2,2,0,
+pins,hand,2,2,2,2,0,
+shims,hand,1,1,1,1,0,
+shoe,hand,2,2,2,2,0,
+finish_hand,hand,2,2,2,2,0,
+inspection,hand,0,0,0,0,0,
+seats,hand,1,1,1,1,0,
+fixed_seal,hand,1,1,1,1,0,
+pads,hand,2,2,2,2,0,
+guide,hand,4,4,4,4,1,
+bearing,hand,10,10,10,10,1,
+optical,hand,25,25,25,25,0,
+reader,hand,2,2,2,2,0,
+pcb,hand,2,2,2,2,0,
+analog,hand,2,2,2,2,0,
+baffle,hand,2,2,2,2,0,
+film,hand,2,2,2,2,0,
+tie,frame,526,526,0,0,0,mm
+tie_cut,frame,1,1,0,0,0,
+tie_mount,frame,1,1,0,0,0,
+riser,sensing,102,102,102,102,0,"mm, mount for the owner's depth camera"
+riser_cut,sensing,1,1,1,1,0,
+clamp_view,sensing,1,1,1,1,0,
+covers,printing,3,3,3,2,0,kg of guards and covers
+deck,frame,1,1,1,0,0,XLe stands on the cart trays
+enclosure,power,1,1,1,1,0,
+mast,frame,264,264,0,0,0,cm; Aha slides carry themselves on the rail supports
+braces,frame,2,2,2,0,0,
+skirt,safety,1,1,1,1,0,
+foam,safety,2,2,2,2,0,
+lift_guards,safety,2,2,2,0,0,one per lift
+fenders,safety,1,1,1,1,0,
+top,safety,1,1,1,1,0,
+pendant,safety,1,1,1,1,0,
+skids,safety,4,4,4,4,0,
+fuses,power,1,1,1,1,0,
+batterylead,power,1,1,1,0,0,
+charge,power,1,1,1,0,0,
+cradle,sensing,1,1,1,1,0,carries the owner's laptop
+usb,sensing,1,1,1,1,0,
+tilt,sensing,1,1,1,1,0,
+consumables,fixtures,1,1,1,1,0,
+long_freight,freight,1,1,0,0,0,
+parts_freight,freight,8,8,8,6,0,"domestic orders, estimated count"
+motor_freight,freight,2,2,1,0,0,
+import,freight,1,1,1,0,0,duty and brokerage of the braked lift motors only: rates.json
+pack_freight,freight,1,1,1,0,0,
+flat_tube,arm,0,2,0,0,0,forearms
+aha_frame,frame,0,0,1,0,1,
+aha_fasteners,frame,0,0,1,0,1,
+aha_slide,lift,0,0,2,0,1,
+aha_hub,base,0,0,2,0,1,
+aha_wheel_driver,base,0,0,1,0,1,
+aha_profile,arm,0,0,1,0,1,
+aha_bearing,arm,0,0,1,0,1,
+aha_freight,freight,0,0,1,0,0,
+xle_cart,frame,0,0,0,1,0,
+xle_station,power,0,0,0,1,0,
+xle_wheel,base,0,0,0,2,0,
+xle_clamp,frame,0,0,0,1,0,
+xle_board,control,0,0,0,0,0,the interfaces line has the buffers of two servo buses on every body: rates.json
+xle_cables,harness,0,0,0,1,0,

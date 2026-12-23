@@ -41,7 +41,7 @@ def one(p):
     zero = np.random.default_rng([seed, 4242]).uniform(-1., 1., 12) * e.get("zero", 0) * 1e-3
     t = time.perf_counter()
     robot = sim.G7Robot(prog.c, prog, world=world, zero=zero, play=e["play"] * 1e-3 if e.get("play") else None,
-                        stepper=sim.STEPPERS[p.get("stepper", "python")])
+                        stepper=sim.STEPPERS[p.get("stepper", "python")], held=False)      # the start those rows had
     player = legacy.LegacyPlayer(prog, robot.spec, robot.kin)
     player.robot = robot
     play.run(robot, player)

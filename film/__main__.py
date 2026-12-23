@@ -1,0 +1,93 @@
+"""Films of scored runs, and the index of the films of real trials.
+
+  python -m film pick [CLIP ...]                       apply the rules of film/shots.json to finished batches
+  python -m film shoot CLIP [--batch NAME]             replay the runs a clip needs: through the queue as batch NAME, else as smoke runs
+  python -m film shoot --run BATCH/CONTROLLER/INDEX/CONDITION        the same for one run of your choice
+  python -m film draw CLIP                            draw a clip of film/shots.json; also grid CLIP and pair CLIP
+  python -m film draw|grid|pair --run ... [--name N]   the same for runs of your choice; the clip then says it was picked by hand
+  python -m film reel [--drop-missing]                 join clips with title cards, as film/shots.json says
+  python -m film look FILE                             stills of a clip: start, middle, event, end
+  python -m film match [--tries DIR ...]               tie the films in work/films/real to the logs of real trials
+  python -m film confirm FILM TRIAL                    for the owner: this film shows this trial (or none). Goes into the index, renames nothing
+  python -m film beside FILM --log LOG --root DIR      a real film next to the simulated replay of the same trial
+  python -m film words BATCH [--contacts NAME]         hold every sentence the clips would say about a finished batch against its records
+  python -m film size                                  bytes of everything in work/films/sim
+
+A clip is made only of takes whose final state is that of the record. Drawing uses the GPU for one clip at a time (film/board.py).
+"""
+import argparse
+from pathlib import Path
+
+
+def main():
+    ap = argparse.ArgumentParser(prog="film", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = ap.add_subparsers(dest="do", required=True)
+    sub.add_parser("pick").add_argument("clips", nargs="*")
+    for name in ("shoot", "draw", "grid", "pair"):
+        p = sub.add_parser(name)
+        p.add_argument("clip", nargs="?")
+        p.add_argument("--run", action="append", default=[], metavar="BATCH/CONTROLLER/INDEX/CONDITION")
+        if name == "shoot":
+            p.add_argument("--batch", help="name of the queue batch; without it the runs go one by one as smoke runs")
+        else:
+            p.add_argument("--name")
+            p.add_argument("--speed", type=float, default=1.)
+            p.add_argument("--stills", help="only these moments, in seconds of the clip, as PNG files: 0,3.5,12")
+    r = sub.add_parser("reel")
+    r.add_argument("--drop-missing", action="store_true")
+    k = sub.add_parser("look")
+    k.add_argument("file", type=Path)
+    k.add_argument("--at", help="seconds, for example 0,3.5,12")
+    m = sub.add_parser("match")
+    m.add_argument("--films", type=Path)
+    m.add_argument("--tries", type=Path, action="append", default=[])
+    m.add_argument("--out", type=Path)
+    c = sub.add_parser("confirm")
+    c.add_argument("film")
+    c.add_argument("trial", help="its id as match prints it, or none")
+    s = sub.add_parser("words")
+    s.add_argument("batch")
+    s.add_argument("--contacts", help="queue batch that holds what the runs touched")
+    s.add_argument("--order", action="store_true", help="put that batch into the queue first")
+    b = sub.add_parser("beside")
+    b.add_argument("film", type=Path)
+    b.add_argument("--log", type=Path, required=True)
+    b.add_argument("--root", type=Path, required=True, help="a checkout or export with package 4, best of the commit in the log")
+    b.add_argument("--start", type=float, required=True, help="second of the film at which the arm's program starts")
+    b.add_argument("--name")
+    sub.add_parser("size")
+    a = ap.parse_args()
+    if a.do == "pick":
+        from . import pick
+        return pick.main(a.clips)
+    if a.do == "shoot":
+        from . import pick, shoot
+        refs = [shoot.parse(x) for x in a.run] or [r for row in pick.picked(a.clip)["runs"] for r in row]
+        return shoot.shoot(refs, a.batch)
+    if a.do in ("draw", "grid", "pair"):
+        from . import draw
+        return draw.main(a)
+    if a.do == "reel":
+        from . import reel
+        return reel.main(a.drop_missing)
+    if a.do == "look":
+        from . import clip
+        return print(*clip.look(a.file, a.at and [float(x) for x in a.at.split(",")]), sep="\n")
+    if a.do == "match":
+        from . import match
+        return match.main(a.films, a.tries, a.out)
+    if a.do == "confirm":
+        from . import match
+        return match.main(confirm=(a.film, a.trial))
+    if a.do == "words":
+        from . import proof
+        return proof.submit(a.batch, a.contacts) if a.order else proof.main(a.batch, a.contacts)
+    if a.do == "beside":
+        from . import beside
+        return beside.main(a)
+    from . import clip
+    return print(clip.size())
+
+
+if __name__ == "__main__":
+    main()

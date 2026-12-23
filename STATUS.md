@@ -1,92 +1,60 @@
 # Status · integration
 
-One page, rewritten after each merge. The long history that used to be here is
-`git show 156f614:STATUS.md`. The plan is the owner's brief of 22 December 2026.
-**Everything here is simulated. No result comes from a real arm.**
+One page, rewritten after each merge. Plan: the owner's brief of 22 December 2026. Older versions: `git log STATUS.md`.
+**Everything here is simulated. No result comes from a real arm.** All five owner decisions are checked.
 
-Owner decisions: all five boxes are checked (branch, compute, effort split,
-paused studies, existing arm).
+## Score: the baseline (official since 23 December 2026)
 
-## Score
+Batch `base02` at `a042613`, 150 development requests: 15 tasks, 75 in familiar and 75 in unfamiliar rooms. Body `outboard155`, all
+options off. `known` plans with the exact room, `camera` with one depth frame. **Delivered with touch**, familiar + unfamiliar:
 
-No baseline yet, so no gain is claimed. The first try (`base01`) was stopped at 80 of 300 jobs: a separate audit
-found that the arm's first joint reading gave away the hidden zero error. No baseline controller used it, but the
-fix changes every run's start, so the baseline restarts as `base02` once the fix has passed a second audit. The owner's error
-test (Fable planner, known scene, familiar rooms, 30 requests): none 30/30, tuned
-27/30, mid 22/30, firstbuild 15/30 strict.
+| Controller | No errors | Tuned | Mid | First build | Strict, first build |
+|---|---|---|---|---|---|
+| known | 135/150 (75 + 60) | 124/150 (69 + 55) | 100/150 (58 + 42) | 72/150 (43 + 29) | 59/150 |
+| camera | 93/150 (69 + 24) | 87/150 (64 + 23) | 75/150 (55 + 20) | 57/150 (40 + 17) | 41/150 |
 
-## What changed
+- **No gain is claimed yet.** Two separate agents reproduced the baseline: 240 of 240 rerun runs were equal, and a judge with its own code agreed
+  on 100 of 100 runs called delivered and 95 of 100 called failed.
+- **One rule gets stricter.** Hits under 20 ms were not counted. 2 of the 743 delivered runs have one (621 N and 261 N, arm on
+  furniture). They will fail the headline: known, first build, goes from 72 to 70. Strict stays as it is.
+- **Read it with care.** The set is open, so gains tuned on it look better than they are. The errors always put the hand too low. Known,
+  first build, 95% interval: 40 to 56% by request, 27 to 69% when whole tasks are drawn again.
+- **Ceiling.** 6 of the 15 refused requests can't be done with this goal or hand. 7 more can: the planner searches too little.
 
-- Both development branches merged at `d71543f`. Shared pieces fixed: robot interface
-  (`rig/api.py`), run records (`rig/record.py`), queue (`python -m simq --help`),
-  controller factory (`control.make`).
-- The simulated robot behind the new interface gives bit-identical metrics to
-  `fable.execute.run` on one mug and one two-arm plate request.
-- First ramp, performance cores: 1 worker passed (4.9 runs a minute), 2 workers throttled after 364 s.
-- **Package 1 merged, two rounds** (22 December). *Same results, faster:* a separate agent found the
-  compiled inner loop bit-identical to Python in 48 of 48 pairs (23 familiar, 25 unfamiliar rooms, four
-  error conditions). It measured 5.9 runs a minute against 4.0 over 22 mixed pairs on one worker (1.48
-  times, 95% interval 1.37 to 1.64), and 7.4 against 4.8 in familiar rooms alone. After each merge 30 of 30 familiar requests kept the CSV's verdicts.
-- Not checked by a second agent yet: faster planning (its writer: 76 of 76 same programs or refusals,
-  556 s down to 82 s), the GPU lane, and other simulators against CPU MuJoCo 3.3.7. By its writer's
-  count, MuJoCo 4.1.0 on the CPU gives 438 of 443 equal strict verdicts, all five differences being extra
-  passes, so scores stay on 3.3.7. The GPU path is about 15 times slower than one CPU core for single
-  runs and has not met the 98% bar (19 of 20 end states). It helps with reach screens, large
-  sweeps of one room and rendered pictures.
-- **Second ramp** (compiled, CPUs 16 to 31, queue paused): 4 workers passed 10 minutes at 19.6 runs a minute,
-  peak 85 °C, no throttling; 8 workers stopped after 1 s at 92 °C. The queue now runs 4 workers, so 300
-  familiar-room runs take about 15 minutes and the brief's 20-minute target is met there.
-- **CPU and GPU together** passed 10 minutes (peaks 88 °C package, 67 °C GPU), but a full GPU load halves
-  the CPU side to 9.7 runs a minute. GPU jobs run only when they are worth that.
-- **Package 2 merged** (23 December): scorer led by delivered with touch (limit 10 N per hand), 150 frozen
-  development requests, a final set of 1,500 that stays shut, whole-scene errors, a leak check before every
-  run, and the 30-request regression used from now on. After the merge 60 of 60 regression runs had the
-  same final state. The audit found the baseline controllers clean, and ways to cheat the scorer (renamed
-  phases, stopping early, short hard taps) that are being closed before package 3 is scored.
-- Packages 3 to 6 are being built in parallel in `work/pkg3` to `work/pkg6`.
-- Owner answers of 22 December recorded in `CLAUDE.md`: the laptop is the main machine and all
-  Mac work is dropped; a second ramp on CPUs 16 to 31 is allowed; the GPU may serve packages 1
-  to 6; "delivered with touch" leads; the arm has the stock hinge jaw and comes in one version only (no left or right);
-  printer is a Bambu Lab X1 with a 0.4 mm hardened steel nozzle; AhaRobot may be compared as a non-commercial option.
-  Packages 3, 4 and 6 apply them in a follow-up as each one finishes.
-- The cross-machine check stands at 158 equal verdicts in 159 rows; 284 rows are still queued.
+## Packages
+
+| Package | State | Checked by a separate agent |
+|---|---|---|
+| 1 Fast simulation | Merged, three rounds. 4 workers, about 20 familiar-room runs a minute | Compiled stepper 48 of 48, planner 163 of 163 pairs equal |
+| 2 Score | Merged, four rounds. A small fifth adds the rule on short hits | "Ready to merge"; 180 of 180 baseline rows equal |
+| 3 Last centimetres | Built: feel, look, retry, sprung tips, clear the way, cabinet, wider planning. Feel and look are queued against the baseline | Not yet |
+| 4 Real arm | First round running: stock hinge jaw, mock arm, first-day list | Not yet |
+| 5 Hand | CAD, coupons, print plates, grip bench. **Print nothing yet**: the first check found parts that don't fit; being fixed | Not ready |
+| 6 Body | Merged. With 10% reserve: `outboard155` $5,988, AhaRobot $5,595 (no commercial use), XLeRobot $3,558. Plans of 150: 135, 134, 3. Scored comparison queued, no recommendation yet | Sums, licences, models, tipping |
+
+- After the last merge 279 tests ran without a failure (2 skipped), and 60 of 60 regression runs kept their final state.
+- Heat: 4 workers peak at 85 °C, 8 failed at 92 °C. A full GPU load halves the CPU rate.
+- Cross-machine check: 158 of 159 rows equal so far, 284 queued, bar 435 of 443.
+- Clips in `work/films/sim/`: the baseline as a first build, familiar (10 of 15 delivered) and unfamiliar rooms (5 of 15).
 
 ## Until about 1 January 2027 (owner away from the robot)
 
-1. Finish and merge packages 3 to 6.
-2. Package 2's baseline, reproduced by a separate agent. Then gains can be claimed.
-3. Package 3's steps scored one at a time against it, each checked by a separate agent.
-4. The stock arm and stock jaw in simulation over a wide range of arm errors, to learn which ones
-   matter most and should be measured first.
-5. Print files for the hand, and the body comparison.
+1. Score package 3's steps one at a time against the baseline, each checked by a separate agent.
+2. Finish and merge packages 4 to 6: arm predictions as ranges, print files, body comparison.
+3. More progress clips as steps are verified.
 
-## Blocked
+## Blocked until the owner is back
 
-- **Everything physical in packages 4 and 5**, until the owner is back: mounting, calibration, the
-  real trials and the printed fit coupons. Nothing else is waiting for the owner.
+Everything physical in packages 4 and 5: mounting, calibration, real trials, printed coupons.
 
 ## For the owner
 
-- **Now:** keep the laptop plugged in with the lid open. It suspends when the lid closes, or after
-  20 idle minutes on battery. The queue carries on afterwards, but no work is done meanwhile.
-- **Open choice, not urgent:** the 10 N limit for a deliberate fingertip touch is package 2's pick. Any table
-  can be recomputed for another limit. Also, when may a claim open the final set of 1,500 requests?
-- **On return:** fix the arm's base to the table, flat with nothing under it, then follow package
-  4's first-day list. Clamp only the rear part of each side wing (24 to 47 mm behind the pan
-  axis): the turning link passes 2.1 mm above the base plate. Leave 650 mm clear in front and to
-  both sides. None of our parts need to be printed for that.
+- **Now:** keep the laptop plugged in with the lid open. It suspends otherwise.
+- **Two choices, not urgent:** the 10 N limit for touches and hits, and when a claim may open the final set of 1,500 requests.
+- **On return:** fix the arm's base to the table, flat with nothing under it. Clamp only the rear part of each side wing, 24 to 47 mm behind
+  the pan axis: the turning link passes 2.1 mm above the base plate. Leave 650 mm clear in front and to both sides. Then follow package 4's
+  first-day list and film every real trial in one take, failures too.
+- **Stock jaw, computed from CAD:** 30 and 40 mm blocks fit with at least 10 mm to spare per side at a 10 mm error. A spoon must be felt
+  for: the hand may be only 1.0 mm too low or 1.6 mm too high. One hand probably can't hold a 0.38 kg plate level.
 
-## Stock jaw, computed from CAD, not measured
-
-30 and 40 mm blocks fit with 10 mm or more to spare per side at a 10 mm error. A spoon handle fits
-sideways, but the hand may be only 1.0 mm too low or 1.6 mm too high, so it must feel for the table.
-A plate rim fits with the fixed finger underneath, but one hand probably can't hold the 0.38 kg
-scene plate level (about 2.2 N m needed, 1.77 available, both estimates). Numbers:
-`work/maps/p4_hinge.json`, to be committed with package 4.
-
-## Uncommitted owner files, listed and left alone
-
-`robotics/humanoid` (second checkout, `codex-development` at `575e323`, behind
-origin) has 435 changed or untracked files identical to `156f614` and 27 that exist only there: `SIM_TO_REAL_AMENDMENT.md`,
-17 in `cx/`, 2 in `cxsense/` and 7 in `tests/` (names: `git show 89bff45:STATUS.md`).
-`claude/humanoid`, `bimanual-fold` and `robot-sim` are clean.
+Uncommitted owner files, left alone: 27 that exist only in `robotics/humanoid` (names: `git show 89bff45:STATUS.md`).

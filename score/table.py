@@ -1,45 +1,121 @@
 """The baseline table from finished batches: counts of requests with Wilson 95% intervals, and the ranking of causes.
 
+A job that failed, ran out of time or died left no record. It counts as a failure in every condition in its parameters.
+
     python -m score.table BATCH [BATCH ...]                 simq batches or files of result lines
     python -m score.table BATCH --out score/results/X.json  also the numbers and one compact row per run
+    python -m score.table compare A B                       a paired test of two controllers, see score/compare.py
 
-The headline is delivered with touch (score/verdict.py). Its interval and the causes belong to it: a run is listed under
-a cause when it fails the headline. Every request is counted, refused ones too. "doubt" counts headline successes in
+Rows that must not be mixed with the others are refused unless --allow names them: "legacy" runs, runs with only the article
+"offset", runs on another "stepper" than c, and runs from the old "start" that gave the joint zeros away (all before 23 December).
+canister45 is another scene and has a table of its own (python -m plant.clear table).
+
+"[guarded here]" beside a controller: its planner was patched in and ran in the scorer's process, where it can read what is hidden
+(score/closed.py). Such a row is no result, and compare refuses it.
+
+Two intervals: "95%" takes the requests as independent and answers for more requests of these 15 tasks. "by task" draws whole tasks again
+(score/compare.py) and answers for other tasks of this kind. The tasks differ a lot, so it is the wider one, and the one to quote when
+somebody asks how good the robot is at household tasks.
+
+The headline is delivered with touch (score/verdict.py). Its interval and the causes belong to it. Every request is counted, refused ones too. "doubt" counts headline successes in
 which the contact model overlapped by more than 5 mm (deep_contact). --touch-n recomputes everything for another limit.
 """
 import argparse
 from collections import Counter, defaultdict
 import json
 from pathlib import Path
+from statistics import median
+import sys
 
 from fable.compare import wilson
 
-from . import verdict
+from rig import record
 
+from . import compare, conditions, controllers, observe, sets, verdict
+
+ODD = dict(legacy=lambda r: bool(r["request"].get("legacy")), offset=lambda r: r["request"]["offset"] != "scene",
+           stepper=lambda r: r["executed"] and r["stepper"] != "c" and "broke" not in r["metrics"],
+           start=lambda r: r["request"]["start"] != "held")
 ROOMS = (("familiar", (True,)), ("unfamiliar", (False,)), ("all", (True, False)))
 
 
 def lines(name):
-    if Path(name).is_file():
-        return [json.loads(x) for x in Path(name).read_text().splitlines() if x.strip()]
+    """The last result line of every job: a job that was tried again has more than one."""
+    if not Path(name).is_file():
+        from simq import store
+        return store.results(name)
+    last = {}
+    for i, x in enumerate(Path(name).read_text().splitlines()):
+        if x.strip():
+            x = json.loads(x)
+            last[(x.get("batch"), x["job"]) if "job" in x else i] = x
+    return list(last.values())
+
+
+def unfinished(names):
+    """Jobs of these batches that have no last word yet."""
     from simq import store
-    return store.results(name)
+    names = [n for n in names if not Path(n).is_file()]
+    if not names or not (store.HOME / "results").exists():
+        return 0
+    marks = ",".join("?" * len(names))
+    return store.connect().execute(f"select count(*) from jobs where batch in ({marks}) and status not in ('done','error','timeout')", names).fetchone()[0]
 
 
-def load(names):
+def options(p):
+    return dict(p.get("options", {}), **({"planner": p["planner"]} if p.get("planner") else {}))
+
+
+def named(n):
+    """A condition by its name; one that only the failed job knew keeps the name alone."""
+    return conditions.CONDITIONS[n].record() if n in conditions.CONDITIONS else dict(dict.fromkeys(record.CONDITION), name=n)
+
+
+def failed(x):
+    """Records for a job that left none."""
+    p = x["params"]
+    legacy = bool(p.get("legacy"))
+    request = dict(sets.identity(p["set"], p["index"]), legacy=legacy, claim=p.get("claim"), start=p.get("start", "plan" if legacy else "held"),
+                   offset=p.get("offset", "article" if legacy else "scene"), salt=None)
+    return [record.check(dict(format=record.RUN, source="sim", request=request, controller=p["controller"], options=options(p),
+                              body=p.get("body", "outboard155"), hand=p.get("hand", "broad"), stepper=p.get("stepper", "c"),
+                              condition=named(n), executed=False, delivered_with_touch=False, delivered=False,
+                              strict=False, cause="controller" if "Leak: " in (x.get("error") or "") else "simulation", refusal="other", events=["error"], event_s={}, hashes={}, plan_s=0., sim_s=0.,
+                              duration_s=0., metrics=dict(broke="job", error=f"{x['status']}: {(x.get('error') or '')[-300:]}")))
+            for n in p["conditions"]]
+
+
+def strange(name, x):
+    """Why a line is no result of score.run:one, as a sentence."""
+    if "canister45" in (x["params"].get("set"), *(x.get("record") or ())):
+        return (f"{name} ran on canister45, a scene in which the canister can be moved. Its numbers are never put beside those of another set. "
+                f"It has a table of its own: python -m plant.clear table {name}")
+    return f"{name} has no results of score.run:one, but of {x.get('entry') or 'something else'}"
+
+
+def load(names, allow=()):
     """-> (runs, jobs without a result). A run that appears twice is an error, not an average."""
-    runs, bad, seen = [], [], set()
+    runs, bad, seen, odd = [], [], set(), Counter()
     for name in names:
         for x in lines(name):
             if x["status"] != "done":
                 bad.append(dict(params=x["params"], status=x["status"], error=(x.get("error") or "")[-300:]))
-                continue
-            for r in x["record"]["runs"]:
+            try:
+                found = x["record"]["runs"] if x["status"] == "done" else failed(x)
+            except (KeyError, TypeError, FileNotFoundError):        # another entry, or a set that only its own entry knows
+                raise ValueError(strange(name, x)) from None
+            for r in found:
                 key = (who(r), r["condition"]["name"], r["request"]["set"], r["request"]["index"])
                 if key in seen:
                     raise ValueError(f"{key} is there twice")
                 seen.add(key)
+                r["request"].setdefault("offset", x["params"].get("offset", "article" if r["request"].get("legacy") else "scene"))
+                r["request"].setdefault("start", "plan")
+                odd.update(k for k, is_odd in ODD.items() if k not in allow and is_odd(r))
                 runs.append(dict(r, commit=x.get("commit"), machine=x.get("machine")))
+    if odd:
+        raise ValueError("Not in one table with ordinary runs: " + ", ".join(f"{n} of {len(runs)} runs are odd in {k}" for k, n in odd.items())
+                         + ". Say --allow " + ",".join(odd) + " if you mean them")
     return runs, bad
 
 
@@ -53,17 +129,23 @@ def cell(rs):
     n = len(rs)
     out = dict(n=n, ran=sum(r["executed"] for r in rs), with_touch=sum(r["delivered_with_touch"] for r in rs),
                delivered=sum(r["delivered"] for r in rs), strict=sum(r["strict"] for r in rs),
-               doubt=sum(r["delivered_with_touch"] and "deep_contact" in r["events"] for r in rs))
+               doubt=sum(r["delivered_with_touch"] and "deep_contact" in r["events"] for r in rs),
+               broke=sum("broke" in r["metrics"] or "error" in r["events"] for r in rs),
+               unplanned=sum("broke" in r["metrics"] and not r["executed"] for r in rs), guarded_here=sum(r["metrics"].get("closed") == controllers.HERE for r in rs))
+    again, extra = [r for r in rs if (r["metrics"].get("attempts") or 1) > 1], sorted(r["metrics"].get("extra_s") or 0. for r in rs)
+    out.update(again=len(again), again_delivered=sum(r["delivered_with_touch"] for r in again), extra_median_s=median(extra), extra_max_s=extra[-1])
     return dict(out, wilson95=[round(x, 4) for x in wilson(out["with_touch"], n)], causes=dict(Counter(
         r["cause"] for r in rs if not r["delivered_with_touch"]).most_common()))
 
 
 def peaks(runs):
-    """Highest force of a deliberate touch and of any fingertip touch, in N, and how many runs had one."""
+    """Highest force of a deliberate touch and of any fingertip touch, in N, how many runs had one, how many went over the limit,
+    and in how many the force alone costs the headline."""
     seen = [(r["metrics"].get("observed") or {}) for r in runs]
     feel, tip = ([z[k] for z in seen if z.get(k) is not None] for k in ("feel_N", "tip_N"))
     return dict(limit_N=verdict.TOUCH_N, feel_runs=len(feel), feel_peak_N=max(feel, default=None),
-                feel_over_limit=sum(x > verdict.TOUCH_N for x in feel), tip_runs=len(tip), tip_peak_N=max(tip, default=None))
+                tip_runs=len(tip), tip_peak_N=max(tip, default=None), over_limit=sum(x > verdict.TOUCH_N for x in tip),
+                force_alone=sum(r["delivered"] and not r["delivered_with_touch"] for r in runs))
 
 
 def summary(runs):
@@ -76,7 +158,9 @@ def summary(runs):
             part = [r for r in rs if r["request"]["familiar"] in kinds]
             if part:
                 tasks = {t: cell([r for r in part if r["request"]["task"] == t]) for t in dict.fromkeys(r["request"]["task"] for r in part)}
-                out.append(dict(controller=name, condition=condition, rooms=rooms, **cell(part), tasks=tasks))
+                row = cell(part)
+                wide = compare.over_tasks([z["with_touch"] for z in tasks.values()], [z["n"] for z in tasks.values()], row["wilson95"], 0.)
+                out.append(dict(controller=name, condition=condition, rooms=rooms, **row, tasks95=wide and [round(x, 4) for x in wide], tasks=tasks))
     return out
 
 
@@ -104,26 +188,44 @@ def pairs(runs):
 
 def touching(p):
     show = lambda x: "none" if x is None else f"{x:.1f} N"
-    return (f"touch limit {p['limit_N']:g} N per hand; deliberate touches in {p['feel_runs']} runs, highest peak {show(p['feel_peak_N'])}, "
-            f"{p['feel_over_limit']} over the limit; any fingertip touch in {p['tip_runs']} runs, highest peak {show(p['tip_peak_N'])}")
+    return (f"touch limit {p['limit_N']:g} N per hand; deliberate touches in {p['feel_runs']} runs, highest peak {show(p['feel_peak_N'])}; "
+            f"any fingertip touch in {p['tip_runs']} runs, highest peak {show(p['tip_peak_N'])}, {p['over_limit']} runs over the limit\n"
+            f"a deliberate touch is sent down at {1e3 * observe.SLOW:g} mm/s at most, really lands at {1e3 * observe.FALL:g} and sweeps at {1e3 * observe.SWEEP:g} at most, "
+            f"with jaws within {1e3 * observe.REAL:g} mm of the planned opening\n"
+            f"the limit holds for every touch, however short, so \"with touch\" can be lower than \"delivered\": "
+            f"{p['force_alone']} runs are delivered and miss the headline by force alone")
 
 
-def text(rows, runs, bad):
+def marked(z):
+    """The controller of a row, with the mark of a planner that was patched in."""
+    n = z["guarded_here"]
+    return z["controller"] + (f" [{controllers.HERE}" + f" {n}/{z['n']}" * (n < z["n"]) + "]" if n else "")
+
+
+def text(rows, runs, bad, open_jobs=0):
+    wide = max(len("controller"), *(len(marked(z)) for z in rows)) + 2
     commits = sorted({(r["commit"] or "?")[:9] for r in runs})
     out = [f"{len(runs)} simulated runs, sets {sorted({r['request']['set'] for r in runs})}, commits {commits}, "
-           f"{len(bad)} jobs without a result", touching(peaks(runs)),
-           "steppers " + ", ".join(f"{k} {n}" for k, n in Counter(r["stepper"] for r in runs if r["executed"]).items()), "",
-           f"{'controller':22s}{'condition':17s}{'rooms':12s}{'with touch':>10s}  {'95%':10s}{'delivered':>10s}{'strict':>8s}{'doubt':>6s}{'refused':>8s}  causes of the rest"]
+           f"{len(bad)} jobs without a result" + ", counted as failures" * bool(bad), touching(peaks(runs)),
+           "steppers " + ", ".join(f"{k} {n}" for k, n in Counter(r["stepper"] for r in runs if r["executed"]).items())
+           + "; planned in " + ", ".join(f"{k} {n}" for k, n in Counter(r["metrics"].get("closed") or "the scorer's process" for r in runs).most_common())
+           + "; planners " + ", ".join(f"{k} {n}" for k, n in Counter(r["metrics"].get("fast") or "not recorded" for r in runs).most_common()),
+           "2nd: runs with a second attempt, and how many of them the headline counts as delivered; extra: median and most seconds "
+           "beyond the program", *([f"NOT COMPLETE: {open_jobs} jobs are not finished"] if open_jobs else []), "",
+           f"{'controller':{wide}s}{'condition':17s}{'rooms':12s}{'with touch':>10s}  {'95%':10s}{'by task':9s}{'2nd':>8s}{'extra s':>11s}{'delivered':>10s}{'strict':>8s}{'doubt':>6s}{'refused':>8s}{'broke':>6s}  causes of the rest"]
     for z in rows:
         lo, hi = z["wilson95"]
         causes = ", ".join(f"{k} {v}" for k, v in z["causes"].items())
-        out.append(f"{z['controller'][:21]:22s}{z['condition']:17s}{z['rooms']:12s}{z['with_touch']:>5d}/{z['n']:<4d}  "
-                   f"{100 * lo:3.0f}-{100 * hi:<3.0f}%   {z['delivered']:>8d}{z['strict']:>8d}{z['doubt']:>6d}{z['n'] - z['ran']:>8d}  {causes}")
+        second = f"{z['again']}, {z['again_delivered']}" if z["again"] else "0"
+        tasks = f"{100 * z['tasks95'][0]:3.0f}-{100 * z['tasks95'][1]:<3.0f}%" if z["tasks95"] else "-"
+        out.append(f"{marked(z):{wide}s}{z['condition']:17s}{z['rooms']:12s}{z['with_touch']:>5d}/{z['n']:<4d}  "
+                   f"{100 * lo:3.0f}-{100 * hi:<3.0f}%  {tasks:9s}{second:>8s}{z['extra_median_s']:>6.1f}{z['extra_max_s']:>5.1f}{z['delivered']:>8d}{z['strict']:>8d}{z['doubt']:>6d}{z['n'] - z['ran'] - z['unplanned']:>8d}{z['broke']:>6d}  {causes}")
     out += ["", "delivered with touch, of n, by task: familiar + unfamiliar rooms"]
     heads = list(dict.fromkeys((z["controller"], z["condition"]) for z in rows))
+    mark = {(z["controller"], z["condition"]): marked(z) for z in rows if z["rooms"] == "all"}
     find = {(z["controller"], z["condition"], z["rooms"]): z["tasks"] for z in rows}
     for i, h in enumerate(heads):
-        out.append(f"  [{i + 1}] {h[0]}, {h[1]}")
+        out.append(f"  [{i + 1}] {mark[h]}, {h[1]}")
     out.append(f"{'':11s}" + "".join(f"{f'[{i + 1}]':>14s}" for i in range(len(heads))))
     for t in dict.fromkeys(r["request"]["task"] for r in runs):
         parts = []
@@ -142,23 +244,30 @@ def compact(r):
     m, seen = r["metrics"], r["metrics"].get("observed") or {}
     return dict(controller=who(r), condition=r["condition"]["name"], **{k: r["request"][k] for k in ("set", "index", "task", "cell")},
                 **{k: r[k] for k in ("executed", "delivered_with_touch", "delivered", "strict", "cause", "refusal", "events")},
-                stage=m.get("stage"), end_mm=m.get("end_mm"), feel_N=seen.get("feel_N"), tip_N=seen.get("tip_N"),
+                stepper=r["stepper"], start=r["request"]["start"], offset=r["request"]["offset"], broke=m.get("broke"), end_s=m.get("end_s"),
+                early=m.get("early"), cut_short=m.get("cut_short"), stopped=m.get("stopped"), attempts=m.get("attempts"), extra_s=m.get("extra_s"), stage=m.get("stage"), end_mm=m.get("end_mm"), feel_N=seen.get("feel_N"), tip_N=seen.get("tip_N"),
                 drop_mm=(seen.get("drop") or {}).get("fall_mm"), interference=m.get("interference"), final=r["hashes"].get("final"))
 
 
 def main():
+    if sys.argv[1:2] == ["compare"]:
+        return compare.main(sys.argv[2:])
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("batches", nargs="+")
     ap.add_argument("--touch-n", type=float, help="another fingertip limit in N")
+    ap.add_argument("--allow", default="", help=f"kinds of odd rows to let in, of {','.join(ODD)}")
     ap.add_argument("--out", type=Path)
     a = ap.parse_args()
-    runs, bad = load(a.batches)
+    try:
+        runs, bad = load(a.batches, a.allow.split(","))
+    except ValueError as error:
+        raise SystemExit(str(error))
     if a.touch_n is not None:
         verdict.TOUCH_N = a.touch_n
         for r in runs:
             r["delivered_with_touch"] = verdict.delivered_with_touch(r)
     rows = summary(runs)
-    print(text(rows, runs, bad))
+    print(text(rows, runs, bad, unfinished(a.batches)))
     for x in bad:
         print("NO RESULT", x)
     if a.out:

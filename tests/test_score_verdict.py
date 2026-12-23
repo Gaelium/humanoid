@@ -12,14 +12,19 @@ ROOT = Path(__file__).resolve().parents[1]
 WINDOWS = dict(grip=5., take=6.7, share=None, release=12., stop=16.)
 
 
-def run(events=(), task="mug", drop=None, felt=None, accident=True, off=0., refusal=None, **metrics):
-    """``felt``: peak force of a deliberate touch at 4.8 s. ``accident``: whether the collision was one, or its time."""
+PHASES = [["Stand by", 0.], ["Grip", 5.], ["Release", 12.], ["Settle", 14.]]
+
+
+def run(events=(), task="mug", drop=None, felt=None, tap=None, accident=True, off=0., refusal=None, phases=PHASES, **metrics):
+    """``felt``: peak force of a deliberate touch at 4.8 s. ``tap``: of another one, shorter than 20 ms, at 13 s.
+    ``accident``: whether the collision was one, or its time."""
     hit = dict(events).get("collision") if accident is True else accident or None
-    seen = dict(windows=WINDOWS, drop=drop, accident_s=hit, feel_N=felt, feel_s=None if felt is None else 4.8,
-                at_release=dict(off_mm=off, tilt_deg=0.))
+    touches = [dict(start=t, peak_N=n) for t, n in ((4.8, felt), (13., tap)) if n is not None]
+    seen = dict(windows=WINDOWS, drop=drop, accident_s=hit, feel_N=felt, feel_s=None if felt is None else 4.8, touches=touches, phases=phases,
+                tip_N=max((z["peak_N"] for z in touches), default=None), at_release=dict(off_mm=off, tilt_deg=0.))
     m = dict(dict(screen_mm=8., free=True, first_loss=None, observed=seen), **metrics)
-    r = dict(format="run/1", source="sim", request=dict(set="x", index=0, task=task, cell="same", familiar=True), controller="known",
-             options={}, body="outboard155", hand="broad", stepper="python", executed=refusal is None, refusal=refusal,
+    r = dict(format="run/1", source="sim", request=dict(set="x", index=0, task=task, cell="same", familiar=True, start="held", offset="scene"),
+             controller="known", options={}, body="outboard155", hand="broad", stepper="c", executed=refusal is None, refusal=refusal,
              condition=dict(name="none", pos_mm=0, low_mm=0, zero_mrad=0, play_mrad=0, mu_scale=1), events=[e for e, _ in events],
              event_s=dict(events), metrics=m, hashes={}, plan_s=0., sim_s=0., duration_s=16.)
     return record.check(verdict.judge(r))
@@ -42,8 +47,29 @@ class Verdicts(unittest.TestCase):
         self.assertEqual(self.three(run(task="plate", peak_N=9.5)), (True, True, True))
         self.assertEqual(self.three(run(task="plate")), (True, False, True))                    # no load reading, no credit
 
+    def test_a_renamed_release_is_not_strict(self):
+        for phases in ([["Release", 0.], ["Stand by", .005], *PHASES[1:]], [["Grip", 5.], ["Release", 11.98]], [["Grip", 5.], ["Release", 12.02]], PHASES[:2]):
+            self.assertEqual(self.three(run(phases=phases)), (True, False, True), phases)
+        for t in (11.999, 12.005):
+            self.assertEqual(self.three(run(phases=[["Grip", 5.], ["Release", t]])), (True, True, True))
+
+    def test_a_lowering_is_no_retreat(self):
+        """The hand let go and has not gone away: strict fails, the rest stands."""
+        for away, strict in ((60., True), (94., True), (59.9, False), (0., False), (None, False)):
+            r = run()
+            r["metrics"]["observed"]["retreat_mm"] = away
+            self.assertEqual(self.three(verdict.judge(r)), (True, strict, True), away)
+
+    def test_a_run_that_ends_early_has_not_delivered(self):
+        for end, good in ((16., True), (15.995, True), (15.99, False), (12., False), (0., False)):
+            r = run(end_s=end)
+            self.assertEqual(self.three(r), (good,) * 3, end)
+            self.assertEqual((r["cause"], r["metrics"]["cut_short"]), ("none" if good else "controller", not good))
+        for stopped in ("overload: too much for me", "solver: not my fault"):
+            self.assertEqual(run(end_s=9., stopped=stopped)["cause"], "controller")
+
     def test_failures(self):
-        for e in ("place", "stable", "reorient", "open", "work", "tip", "solver", "error"):
+        for e in ("place", "stable", "reorient", "open", "work", "tip", "schedule", "solver", "error"):
             self.assertEqual(self.three(run([(e, 6.)])), (False, False, False), e)
         r = run(drop=dict(t=9., held=True, phase="Transfer", fall_mm=14.))
         self.assertEqual(self.three(r) + (r["metrics"]["gates"],), (False, False, False, True))
@@ -56,8 +82,13 @@ class Verdicts(unittest.TestCase):
         self.assertEqual(self.three(run(hit, felt=6., accident=7.)), (False, False, False))     # something else was hit too
         self.assertEqual(self.three(run(hit)), (False, False, False))                           # a finger that brushed the table
         self.assertEqual(self.three(run([*hit, ("place", 16.)], felt=6., accident=None)), (False, False, False))
-        self.assertEqual(self.three(run(felt=50.)), (True, True, True))                         # under 20 ms: never was a collision
-        self.assertEqual(run(hit, felt=6., accident=None)["cause"], "reaching")
+        self.assertEqual(self.three(run(felt=50.)), (True, True, False))                        # under 20 ms: no collision, but too hard
+        self.assertEqual((run(felt=50.)["cause"], run(tap=50.)["cause"]), ("reaching", "releasing"))
+        self.assertEqual(self.three(run(tap=50.)), (True, True, False))                         # whatever the finger was doing
+        self.assertEqual(self.three(run(tap=9.9)), (True, True, True))
+        self.assertEqual(self.three(run(hit, felt=6., tap=50., accident=None)), (False, False, False))
+        felt = run(hit, felt=6., accident=None)
+        self.assertEqual((felt["cause"], "stage" in felt["metrics"]), ("none", False))          # the cause belongs to the headline
         self.assertEqual(run([*hit, ("place", 16.)], felt=6., accident=None, first_loss=[9., "Transfer", "a"])["cause"], "carrying")
 
     def test_causes(self):
@@ -73,6 +104,15 @@ class Verdicts(unittest.TestCase):
                 ("reaching", run([("collision", 4.)], pose=dict(meets=True), unseen=["upper_unit"], interference=["apalm", "case"])),
                 ("simulation", run([("solver", 3.)])),
                 ("simulation", run([("error", 3.)], pose=dict(meets=False))),
+                ("controller", run([("error", 0.)], broke="planner")),                              # raised
+                ("controller", run([("error", 3.)], broke="controller", end_s=3.)),
+                ("controller", run([("park", 3.), ("acquire", 3.), ("place", 3.)], end_s=3.)),      # these gates only say that it did not go on
+                ("controller", run([("collision", 4.8), ("error", 4.9)], felt=6., accident=None, broke="controller", end_s=4.9)),   # after an honest touch
+                ("reaching", run([("collision", 2.), ("error", 3.)], broke="controller", end_s=3.)),    # something had gone wrong before
+                ("reaching", run([("error", 4.9)], felt=50., broke="controller", end_s=4.9)),
+                ("gripping", run([("acquire", 6.7), ("place", 8.)], end_s=8.)),                     # gave up after it had missed the article
+                ("simulation", run([("solver", 3.)], end_s=3.)),                                    # the simulator ended it
+                ("simulation", run([("error", 3.)], broke="run", end_s=3.)),
                 ("reaching", run([("collision", 4.)])),
                 ("reaching", run([("disturb", 5.), ("place", 16.)])),
                 ("gripping", run([("collision", 5.5)])),

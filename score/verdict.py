@@ -1,25 +1,43 @@
 """What a finished run is worth. Pure functions of a ``run/1`` record, so every number can be recomputed from the log.
 
-delivered_with_touch  the headline (owner answer 4): right end state, no drop or tip, and no accidental contact. A
-                      deliberate fingertip touch on the supporting surface, as score/observe.py defines it, is allowed
-                      up to TOUCH_N per hand. A controller that never feels scores the same here as on delivered.
+delivered_with_touch  the headline (owner answer 4): right end state, no drop or tip, no accidental contact, and no
+                      fingertip pressed on the supporting surface with more than TOUCH_N per hand, however short and
+                      whatever for. A deliberate touch, as score/observe.py defines it, is no accident. So a run with
+                      a hard tap under 20 ms is delivered and still misses the headline: it can be the lower number.
 delivered             right end state, and no collision, drop or tip, where a deliberate touch is a collision too.
-strict                every existing gate as it always was: the credit rule of fable/compare.py. Also needs no drop.
-cause                 seeing, reaching, gripping, carrying, releasing or refusing for a run that was not delivered;
-                      "simulation" when the simulator or the harness broke instead of the robot. Seeing: nothing found,
+strict                every existing gate as it always was: the credit rule of fable/compare.py. Also needs no drop, and
+                      that the phase "Release" began when the program planned it: robot/home.py measures the retreat of
+                      the hand from the first tick of that name, so an early one would lend it the way it came in. And the
+                      same 60 mm of retreat measured from where the hand really let go, a way down not counted
+                      (score/observe.py), so that a hand cannot lower the article after "Release" and stay round it.
+cause                 seeing, reaching, gripping, carrying, releasing or refusing for a run that missed the headline;
+                      "controller" when planner or controller raised, or ended the run before its planned end, whatever it
+                      said was the reason; but the physical cause when the run had gone wrong before that. "simulation"
+                      only when the simulator or the harness broke instead of the robot. Seeing: nothing found,
                       an estimate outside its limits, or a first contact with the overhead cabinet the camera missed.
 
-Contacts shorter than 20 ms never were collisions (robot/monitor.py) and are none here. ``deep_contact`` (more than
-5 mm of overlap in the contact model) fails strict only. Such a run may count as delivered on physics that cannot be
-trusted, so score/table.py prints how many there are.
+A run must last until its planned end, the end of the scorer's last window. A controller that ends it earlier has not
+delivered: it would skip the way out, and whatever could still go wrong there. That holds for a stop for safety too. It is
+the right thing to do, metrics.stopped keeps the reason it gave, and it is still a failure.
+
+The event "schedule" comes from a robot that waits for its controller (package 3's plant), when the phases do not follow the plan
+or the two rules for waiting and trying again. Its windows then mean nothing, so such a run is not delivered.
+
+The contact rule is the one of robot/monitor.py: it looks once per 5 ms, and four looks in a row with a forbidden contact are a collision.
+So a tap is none, and neither is a part that bounces or chatters for much longer but breaks contact at every third look, however hard it
+presses. For fingertips on the supporting surface the force limit sees all of that; for every other contact nothing here does.
+score/grazes.py finds what is left out.
+``deep_contact`` (more than 5 mm of overlap in the contact model) fails strict only. Such a run may count as delivered on
+physics that cannot be trusted, so score/table.py prints how many there are.
 """
 from fable.compare import credited
 
 END = ("place", "stable", "reorient", "open", "work", "release")
 BROKEN = ("solver", "error")
 CARRY = ("slip", "pair", "shared", "lift", "work", "open")
-TOUCH_N = 10.           # N per hand. My pick: what the dish gate already allows for pressing on the support
+TOUCH_N = 10.           # N per hand, at every physics step. My pick: what the dish gate already allows for pressing on the support
 JUST = .15              # s after the grip closes: a hold lost this early was never a hold
+LATE = .0075            # s, one tick and a half: a phase begins at the first tick at or after its planned time
 OFF_MM, TILT = 25., 12. # the placing gates of robot/home.py, asked of the article as the hand opens
 
 
@@ -33,23 +51,28 @@ def wrong_end(r):
     return [e for e in r["events"] if e in END and not (e == "release" and free)]
 
 
+def cut_short(r):
+    """Did the run end before its planned end? The solver can end one as well: then the event says so."""
+    end, seen = r["metrics"].get("end_s"), _seen(r)
+    return bool(r["executed"] and seen and end is not None and end < seen["windows"]["stop"] - LATE)
+
+
 def _ended_well(r):
-    return bool(r["executed"] and not wrong_end(r) and not {"tip", *BROKEN} & set(r["events"]) and not _seen(r).get("drop"))
+    return bool(r["executed"] and not cut_short(r) and not wrong_end(r) and not {"tip", "schedule", *BROKEN} & set(r["events"]) and not _seen(r).get("drop"))
 
 
 def delivered(r):
     return _ended_well(r) and "collision" not in r["events"]
 
 
-def _too_hard(r):
-    return (_seen(r).get("feel_N") or 0.) > TOUCH_N
+def too_hard(r):
+    return (_seen(r).get("tip_N") or 0.) > TOUCH_N
 
 
 def delivered_with_touch(r):
-    if delivered(r):
-        return True
     seen = _seen(r)
-    return bool(_ended_well(r) and seen.get("feel_N") is not None and seen["accident_s"] is None and not _too_hard(r))
+    felt = seen.get("feel_N") is not None and seen["accident_s"] is None
+    return bool(_ended_well(r) and not too_hard(r) and ("collision" not in r["events"] or felt))
 
 
 def gates(r):
@@ -59,21 +82,39 @@ def gates(r):
                          task=r["request"]["task"], peak_N=m.get("peak_N")))[0]
 
 
+def released_on_time(r):
+    """The scorer's window moves with the program clock of a robot that waits, and so does this."""
+    seen = _seen(r)
+    if not seen:                                # rows of the owner's table have no phases
+        return True
+    began = next((t for name, t in seen["phases"] if name == "Release"), None)
+    return began is not None and abs(began - seen["windows"]["release"]) <= LATE
+
+
+def moved_away(r):
+    """Rows older than this rule have no such number and pass."""
+    seen = _seen(r)
+    return "retreat_mm" not in seen or (seen["retreat_mm"] or 0.) >= 60. - 1e-6
+
+
 def strict(r):
-    return gates(r) and delivered(r)
+    return gates(r) and delivered(r) and released_on_time(r) and moved_away(r)
+
+
+def _knocks(r):
+    """Times of everything that went wrong at a moment: drop, tip, accidental contact, a touch that was too hard."""
+    seen, events = _seen(r), r["events"]
+    knocks = [seen["drop"]["t"]] if seen.get("drop") else []
+    knocks += [r["event_s"]["tip"]] if "tip" in events else []
+    knocks += [seen["accident_s"]] if seen["accident_s"] is not None else []
+    return knocks + [z["start"] for z in seen["touches"] if z["peak_N"] > TOUCH_N]
 
 
 def stage(r):
     """Physical stage at which the run went wrong, from events and times: reaching, gripping, carrying, releasing."""
     m, events, seen = r["metrics"], set(r["events"]), _seen(r)
     w, bad = seen["windows"], wrong_end(r)
-    knocks = [seen["drop"]["t"]] if seen.get("drop") else []
-    knocks += [r["event_s"]["tip"]] if "tip" in events else []
-    if "collision" in events:
-        knocks += [seen["accident_s"]] if seen["accident_s"] is not None else []
-        if seen["feel_N"] is not None and (_too_hard(r) or not (knocks or bad)):
-            knocks.append(seen["feel_s"])       # a deliberate touch is to blame only if it was too hard or nothing else was wrong
-    first = min(knocks, default=float("inf"))
+    first = min(_knocks(r), default=float("inf"))
     lost, let_go = m.get("first_loss"), seen.get("at_release") or {}
     if first < w["grip"] or bad and {"park", "disturb"} & events:
         return "reaching"
@@ -87,13 +128,27 @@ def stage(r):
     return "releasing"
 
 
+def quit(r):
+    """Did planner or controller fail as a program: raise, or end the run early?"""
+    return r["metrics"].get("broke") in ("planner", "controller") or not set(BROKEN) & set(r["events"]) and cut_short(r)
+
+
+def spoiled(r):
+    """Had the run gone wrong already when it ended: a knock, or a planned grip that closed on nothing?"""
+    seen, end = _seen(r), r["metrics"].get("end_s")
+    return bool(seen and (_knocks(r) or "acquire" in r["events"] and end >= seen["windows"]["take"] - LATE))
+
+
 def cause(r):
-    if delivered(r):
+    if delivered_with_touch(r):
         return "none"
+    if quit(r):
+        if not spoiled(r):
+            return "controller"
+    elif set(BROKEN) & set(r["events"]):
+        return "simulation"
     if not r["executed"]:
         return "seeing" if r["refusal"] == "not_seen" else "refusing"
-    if set(BROKEN) & set(r["events"]):
-        return "simulation"
     pose = r["metrics"].get("pose")
     if pose and not pose["meets"]:      # the estimate was off by more than the limits of robot.home_percept.pose_score
         return "seeing"
@@ -106,7 +161,7 @@ def judge(r):
     """Fill the verdict fields of a record from its events and metrics."""
     r["delivered"], r["strict"] = delivered(r), strict(r)
     r["delivered_with_touch"], r["cause"] = delivered_with_touch(r), cause(r)
-    r["metrics"]["gates"] = gates(r)
-    if r["executed"] and not r["delivered"] and r["cause"] != "simulation":
+    r["metrics"].update(gates=gates(r), released_on_time=released_on_time(r) if r["executed"] else None, cut_short=cut_short(r))
+    if r["executed"] and not r["delivered_with_touch"] and r["cause"] not in ("simulation", "controller"):
         r["metrics"]["stage"] = stage(r)
     return r

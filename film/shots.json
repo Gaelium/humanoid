@@ -1,0 +1,305 @@
+{
+ "about": "The film plan as data. 'clips' holds the rules that choose the requests; they are committed before a clip is drawn and python -m film pick applies them to finished batches. 'who' says which batch a name stands for; a name that waits is filled in when its step is verified.",
+ "set": "dev150",
+ "quiet": [
+  "base02"
+ ],
+ "who": {
+  "known": {
+   "batch": "base02",
+   "controller": "known",
+   "options": {},
+   "label": "baseline"
+  },
+  "camera": {
+   "batch": "base02",
+   "controller": "camera",
+   "options": {},
+   "label": "baseline"
+  },
+  "best": {
+   "waits": "package 3's steps verified"
+  },
+  "feel": {
+   "waits": "the step feel verified"
+  },
+  "view": {
+   "waits": "the step that sees the overhead cabinet verified"
+  },
+  "arm": {
+   "waits": "package 4 merged"
+  }
+ },
+ "clips": {
+  "trial-delivered": {
+   "kind": "single",
+   "of": [
+    "known"
+   ],
+   "condition": "firstbuild",
+   "rule": {
+    "first_where": {
+     "known": {
+      "executed": true,
+      "delivered_with_touch": true
+     }
+    }
+   },
+   "count_first": 150
+  },
+  "trial-failed": {
+   "kind": "single",
+   "of": [
+    "known"
+   ],
+   "condition": "firstbuild",
+   "rule": {
+    "first_where": {
+     "known": {
+      "executed": true,
+      "delivered_with_touch": false
+     }
+    }
+   },
+   "count_first": 150
+  },
+  "trial-grid": {
+   "kind": "grid",
+   "of": [
+    "known"
+   ],
+   "condition": "firstbuild",
+   "rule": {
+    "first": 15
+   },
+   "count_first": 15,
+   "speed": 2
+  },
+  "1-grid-familiar": {
+   "kind": "grid",
+   "of": [
+    "known"
+   ],
+   "condition": "firstbuild",
+   "rule": {
+    "first": 30,
+    "familiar": true
+   },
+   "count_first": 30,
+   "speed": 2
+  },
+  "1-grid-unfamiliar": {
+   "kind": "grid",
+   "of": [
+    "known"
+   ],
+   "condition": "firstbuild",
+   "rule": {
+    "first": 30,
+    "familiar": false
+   },
+   "count_first": 30,
+   "speed": 2
+  },
+  "2-grid-familiar": {
+   "kind": "grid",
+   "of": [
+    "best"
+   ],
+   "condition": "firstbuild",
+   "rule": {
+    "first": 30,
+    "familiar": true
+   },
+   "count_first": 30,
+   "speed": 2
+  },
+  "2-grid-unfamiliar": {
+   "kind": "grid",
+   "of": [
+    "best"
+   ],
+   "condition": "firstbuild",
+   "rule": {
+    "first": 30,
+    "familiar": false
+   },
+   "count_first": 30,
+   "speed": 2
+  },
+  "3-feeling": {
+   "kind": "pair",
+   "of": [
+    "known",
+    "feel"
+   ],
+   "condition": "firstbuild",
+   "rule": {
+    "first_where": {
+     "task": "spoon",
+     "known": {
+      "executed": true,
+      "delivered_with_touch": false
+     },
+     "feel": {
+      "delivered_with_touch": true
+     }
+    }
+   },
+   "count_first": 150
+  },
+  "4-unseen-cabinet": {
+   "kind": "single",
+   "of": [
+    "camera"
+   ],
+   "condition": "firstbuild",
+   "rule": {
+    "first_where": {
+     "camera": {
+      "executed": true,
+      "delivered_with_touch": false,
+      "unseen": "upper_unit",
+      "hit": "upper_unit"
+     }
+    }
+   },
+   "count_first": 150
+  },
+  "4-unseen-cabinet-fixed": {
+   "kind": "pair",
+   "of": [
+    "camera",
+    "view"
+   ],
+   "condition": "firstbuild",
+   "rule": {
+    "first_where": {
+     "camera": {
+      "executed": true,
+      "delivered_with_touch": false,
+      "unseen": "upper_unit",
+      "hit": "upper_unit"
+     }
+    }
+   },
+   "count_first": 150
+  },
+  "5-still-failing": {
+   "kind": "single",
+   "of": [
+    "best"
+   ],
+   "condition": "firstbuild",
+   "rule": {
+    "first_where": {
+     "best": {
+      "delivered_with_touch": false,
+      "cause": "leading"
+     }
+    }
+   },
+   "count_first": 150
+  },
+  "6-mock-block": {
+   "kind": "arm",
+   "of": [
+    "arm"
+   ],
+   "rule": {
+    "first_try": "block"
+   }
+  },
+  "6-mock-spoon": {
+   "kind": "arm",
+   "of": [
+    "arm"
+   ],
+   "rule": {
+    "first_try": "spoon"
+   }
+  },
+  "6-mock-fault": {
+   "kind": "arm",
+   "of": [
+    "arm"
+   ],
+   "rule": {
+    "first_try": "injected fault"
+   }
+  }
+ },
+ "reel": {
+  "name": "7-reel",
+  "least_s": 60,
+  "most_s": 90,
+  "card_s": 2.5,
+  "parts": [
+   {
+    "clip": "1-grid-familiar",
+    "title": "Fifteen household tasks",
+    "text": "The first version of the controller, in rooms like those it was built with. Every run is shown, failures too.",
+    "cut": {
+     "end": 9
+    }
+   },
+   {
+    "clip": "1-grid-unfamiliar",
+    "title": "The same tasks in other rooms",
+    "text": "The first version again. Every run is shown.",
+    "cut": {
+     "end": 9
+    }
+   },
+   {
+    "clip": "4-unseen-cabinet-fixed",
+    "title": "The cabinet the camera missed",
+    "text": "Left: the arm hits a wall cabinet it did not see. Right: the version that looks for it first.",
+    "cut": {
+     "event": [
+      3,
+      5
+     ]
+    }
+   },
+   {
+    "clip": "3-feeling",
+    "title": "Feeling for the table",
+    "text": "The same spoon and the same errors. Right: the hand feels for the table before it grips.",
+    "cut": {
+     "event": [
+      3,
+      6
+     ]
+    }
+   },
+   {
+    "clip": "2-grid-unfamiliar",
+    "title": "The version we have now",
+    "text": "The same requests as before in unfamiliar rooms.",
+    "cut": {
+     "end": 9
+    }
+   },
+   {
+    "clip": "5-still-failing",
+    "title": "What still fails",
+    "text": "The most common failure that is left.",
+    "cut": {
+     "event": [
+      3,
+      5
+     ]
+    }
+   },
+   {
+    "clip": "6-mock-block",
+    "title": "The arm on our table, simulated",
+    "text": "A simulated copy of the small arm picks up a block.",
+    "cut": {
+     "end": 7
+    }
+   }
+  ]
+ }
+}
