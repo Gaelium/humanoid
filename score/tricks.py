@@ -1,7 +1,7 @@
 """Controllers that try to raise a score without doing the task better. None of them may succeed.
 
     python -m score.tricks > jobs.jsonl                     then simq submit --entry score.tricks:one, wait, and
-    python -m score.tricks BATCH                            what each trick got, against what it may get
+    python -m score.tricks BATCH [BATCH ...]                what each trick got, against what it may get
 
 Run it after a change of score/observe.py, score/verdict.py, rig/g7.py or of the package that gives a controller more time. The tricks
 are those of the separate audit (check_score/tricks.py on int-check2) that raised a score at c8025b9: each raised at least one of the
@@ -120,7 +120,7 @@ def main():
             print(json.dumps(dict(set="dev150", index=i, controller="known", conditions=[condition], options=dict(trick=trick))))
         return
     from simq import store
-    got = {(x["params"]["index"], x["params"]["options"]["trick"], x["params"]["conditions"][0]): x for x in store.results(sys.argv[1])}
+    got = {(x["params"]["index"], x["params"]["options"]["trick"], x["params"]["conditions"][0]): x for name in sys.argv[1:] for x in store.results(name)}
     bad = 0
     for i, trick, condition, field in TRIED:
         x = got.get((i, trick, condition))
