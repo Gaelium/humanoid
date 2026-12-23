@@ -62,7 +62,7 @@ SETTINGS (Bambu Studio)
 
 3. NEW FILES after a change (about {minutes} minutes). Copy both lines:
    cd {project}
-   {python} -B -m hardware.hand.export --out {prints} --bed 256 256 --corner 18 28 --front 15
+   taskset -c 0-3 nice -n 15 {python} -B -m hardware.hand.export --out {prints} --bed 256 256 --corner 18 28 --front 15
    Print only the coupon you changed again, then go on.
 
 4. PRINT ONE HAND FIRST: slim_petg_1, slim_petg_2, slim_tpu_1. Put it together as the next page says.
