@@ -22,13 +22,18 @@ test (Fable planner, known scene, familiar rooms, 30 requests): none 30/30, tune
   `fable.execute.run` on one mug and one two-arm plate request.
 - Laptop ramp, run once: 1 worker passed (49 runs in 10 minutes, peak 75 °C). 2 workers
   raised a throttle count after 364 s at a peak of 89 °C. The queue runs 1 worker.
-- Packages 1 to 6 are being built in parallel in `work/pkg1` to `work/pkg6`.
+- **Package 1 merged** (22 December). A compiled inner loop, off by default. After the merge, 30 of
+  30 familiar-room requests gave the CSV's verdicts and the Python stepper's exact final states.
+  Its writer measured 8.4 runs a minute against 5.1; a separate agent is checking that, so it is
+  not claimed yet. At that speed 300 runs take about 36 minutes, not the brief's 20. A second
+  round is building the GPU lane and faster planning.
+- Packages 2 to 6 are being built in parallel in `work/pkg2` to `work/pkg6`.
 - Owner answers of 22 December recorded in `CLAUDE.md`: the laptop is the main machine and all
   Mac work is dropped; a second ramp on CPUs 16 to 31 is allowed; the GPU may serve packages 1
   to 6; "delivered with touch" leads; the arm has the stock hinge jaw and comes in one version only (no left or right);
   printer is a Bambu Lab X1 with a 0.4 mm hardened steel nozzle; AhaRobot may be compared as a non-commercial option.
-  Packages 1, 2 and 5 are applying them now. Packages 3, 4 and 6 can't be reached while they
-  run, so a follow-up applies them as each one finishes. Nothing finished is discarded.
+  Packages 3, 4 and 6 apply them in a follow-up as each one finishes.
+- The cross-machine check stands at 158 equal verdicts in 159 rows; 284 rows are still queued.
 
 ## Until about 1 January 2027 (owner away from the robot)
 
