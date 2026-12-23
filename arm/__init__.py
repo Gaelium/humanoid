@@ -7,6 +7,7 @@
     faults              every injected fault must stop the loop
     replay, fit, calibrate, predict     logs back into the simulator, error ranges, the frozen success rate
     sweep               which unknown of the arm matters most, and which object fits the stock hinge jaw
+    collect             finished batches to arm/results/ and a short text
     checklist           the owner's page for the first day back, generated
     bridge, bf, models  copies with their licences; arm/sources.json has commits, hashes and edits
 

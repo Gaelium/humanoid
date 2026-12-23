@@ -1,4 +1,5 @@
 {
+ "note": "Made at 8285f3a, before the jaw's closing rule changed at 2fc87d7. python -m arm.collect 08 replaces it once batch pkg4-cast08 is done. A range for an arm nobody has calibrated, not a prediction.",
  "format": "arm-prediction/1",
  "status": "uncalibrated",
  "jaw": "stock",
