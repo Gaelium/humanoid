@@ -2,7 +2,7 @@
 
     python -m arm.sweep jobs [spoon] > jobs.jsonl;  python -m simq submit --batch NAME --track pkg4 --entry arm.sweep:job --jobs jobs.jsonl --timeout 1200
     python -m arm.sweep table NAME > arm/results/sweep.json
-    python -m arm.sweep fits > arm/results/stock_fit.json            geometry only: does each object fit the hinge jaw?
+    python -m arm.sweep fits [NAME] > arm/results/stock_fit.json     does each object fit the hinge jaw? From geometry, and beside it the tries of a batch of arm.sweep:named
 
 Two designs. "lines": one error at a time, the others zero, a new possible arm for every try. "cloud": possible arms with every
 error drawn at once from WIDE, ten tries each; an error matters if the arms in one third of its range do worse than those in
@@ -21,6 +21,7 @@ WIDE = dict(pos_mm=[0., 15.], low_mm=[-6., 6.], zero_mrad=[0., 20.], play_mrad=[
 LINES = dict(pos_mm=(3, 6, 10, 15), low_mm=(-6, -3, -1.5, 1.5, 3, 6), zero_mrad=(3, 6, 12, 20), play_mrad=(5, 10, 20, 30), delay_ms=(30, 60, 120, 200),
              load_noise=(.02, .05, .10, .15), friction_scale=(.3, 2, 3, 5), mu_scale=(.4, .55, .7, .85, 1.2), jaw_zero_mrad=(-40, -20, 20, 40))
 ARMS, TRIES, PER_JOB = 200, 10, 40
+NAMED = "none", "tuned", "mid", "firstbuild"        # of score/conditions.py
 
 
 def job(p):
@@ -36,6 +37,18 @@ def job(p):
             runs = [trial.run(t, config, {key: v}, 5000 + i, arm=5000 + i, options=how) for i, t in enumerate(tests)]
             out.append(dict(line=key, value=v, **predict.counts(runs)))
     return dict(p, rows=out, code=trial.plays_hash())
+
+
+def named(p):
+    """simq entry: the frozen tries of all three objects under package 2's named error conditions, a new possible arm for every try."""
+    from score.conditions import CONDITIONS
+    config, rows = setup.mock_config(), []
+    for o in trial.OBJECTS:
+        how, tests = predict.OPTIONS.get(o, {}), predict.frozen(o)[0]
+        for name in NAMED:
+            c = CONDITIONS[name].record()
+            rows.append(dict(object=o, condition=name, options=how, **predict.counts([trial.run(t, config, c, 7000 + i, arm=7000 + i, options=how) for i, t in enumerate(tests)])))
+    return dict(rows=rows, code=trial.plays_hash())
 
 
 def jobs(only=None):
@@ -97,10 +110,11 @@ def grasp(kind, test):
     return 1e3 * low, 1e3 * (player.SIZES[kind][2] - (p + dx * R[:, 1] + dz * R[:, 0])[2]), np.linalg.norm(J @ R[:, 1]), np.linalg.norm(J[:, 2])
 
 
-def fits():
-    """Gap needed, gap available and margin per object under package 2's error conditions."""
+def fits(batch=None):
+    """Gap needed, gap available and margin per object under package 2's error conditions, and what the mock did under the same ones."""
     from score.conditions import CONDITIONS
-    out = {}
+    from simq import store
+    out, played = {}, [r for g in (store.results(batch) if batch else ()) if g["status"] == "done" for r in g["record"]["rows"]]
     # width across the jaws, widest usable gap (block and plate: what the planner lets the jaw open; spoon: moving tip still 1 mm below the
     # top of the handle), and how much of the object the fixed finger must still cover, mm
     for kind, (width, have, cover, about) in dict(
@@ -111,13 +125,14 @@ def fits():
         room = None if cover is None else (float(low.min()), float(over.min() - cover))
         o = dict(what=about, gap_needed_mm=width + 2. * ENTRY, gap_available_mm=have, gap_opened_mm=min(80., width + 2e3 * player.SIDE[kind]),
                  may_be_too_low_mm=room and round(room[0], 1), may_be_too_high_mm=room and round(room[1], 1), conditions={})
-        for name in ("none", "tuned", "mid", "firstbuild"):
+        for name in NAMED:
             c = CONDITIONS[name].record()
             joint = float(np.hypot(c["zero_mrad"] / np.sqrt(3.), .5 * c["play_mrad"]))      # one standard deviation; play sits on one flank
             wrong, high = c["pos_mm"] + 2. * joint * float(side1.mean()), c["low_mm"] + 2. * joint * float(up1.mean())
             free = .5 * (o["gap_opened_mm"] - width) - wrong
             o["conditions"][name] = dict(side_error_mm=round(wrong, 1), side_margin_mm=round(free, 1), height_error_mm=round(high, 1),
                                          height_margin_mm=room and round(min(room[0] - high, room[1] - (high - c["low_mm"])), 1),
+                                         mock_tries=[[r["worked"], r["clean"], r["of"]] for r in played if (r["object"], r["condition"]) == (kind, name)],
                                          fits=bool(free >= 0. and (room is None or min(room[0] - high, room[1] - (high - c["low_mm"])) >= 0.)))
         out[kind] = o
     fine = lambda k: [n for n, c in out[k]["conditions"].items() if c["fits"]]
@@ -128,7 +143,7 @@ def fits():
                                "the gap, but holding it level needs about 2.2 N m at the jaw against 1.77 available (estimate), and upright none of the 9 places is in reach.")
     return dict(note="Computed from CAD, not measured. An error is pos_mm (side) or low_mm (height) of the condition plus two standard deviations of what its joint zeros and play "
                      "do at the frozen grasps. Friction pads on the fingers, if fitted, make every gap smaller.", source="arm/results/p4_hinge.json, arm/models/stock_jaw.json",
-                entry_clearance_mm=ENTRY, objects=out)
+                entry_clearance_mm=ENTRY, batch=batch, mock_tries="tries that worked, worked without an accidental touch, tries", objects=out)
 
 
 if __name__ == "__main__":
@@ -136,7 +151,7 @@ if __name__ == "__main__":
     if do == "jobs":
         print("\n".join(json.dumps(j) for j in jobs(*sys.argv[2:3])))
     elif do == "fits":
-        print(json.dumps(fits(), indent=1))
+        print(json.dumps(fits(*sys.argv[2:3]), indent=1))
     elif do == "table" and len(sys.argv) > 2:
         print(json.dumps(table(sys.argv[2]), indent=1))
     else:
