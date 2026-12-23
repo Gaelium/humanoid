@@ -258,6 +258,16 @@ class Bench:
                     table += f[0]
         return load, toe, centre, table, touch
 
+    def squeeze(self):
+        """{finger: normal force of the article on it now, N}, only fingers that touch it"""
+        load, f = {}, np.zeros(6)
+        for i, (a, b) in enumerate(self.v.contact.geom.tolist()):
+            finger = self.pads.get(a) if b in self.article else self.pads.get(b) if a in self.article else None
+            if finger:
+                mj.mj_contactForce(self.m, self.v, i, f)
+                load[finger[0]] = load.get(finger[0], 0.) + f[0]
+        return load
+
     def inside(self, tag, point):
         return self.v.xmat[self.wrist[tag]].reshape(3, 3).T @ (point - self.v.xpos[self.wrist[tag]])
 
@@ -276,35 +286,37 @@ class Bench:
     def _run(self, trace):
         m, v, end = self.m, self.v, self.plan()
         T, n = self.t, round(TICK / DT)
-        out = dict(slip_mm=0., tilt_deg=0., lift_mm=1e4, peak_N=0., peak_close_N=0., peak_carry_N=0., touch_N=0., contact=0., give_mm=0., reach_mm=None,
+        out = dict(slip_mm=0., tilt_deg=0., lift_mm=1e4, peak_close_N=0., peak_carry_N=0., touch_N=0., contact=0., give_mm=0., reach_mm=None,
                    hit_mm_s=None, grip_N=None, motor_Nm=0., slips_below_N=None, pull_N=None, rest_mm=None, rest_deg=None, set_N=0.)
         carried = seen = 0
         self.mark = up = fade0 = None
-        speed = {t: 0. for t in self.jaws}
+        tags = list(self.jaws)
+        slides = [[m.joint(t + s).dofadr[0] for s in "lr"] for t in tags]
         for k in range(round(end / TICK)):
             t = k * TICK
             self.drive(t)
-            was = {t: -.5 * float(x.u[0] + x.w[0]) for t, x in self.jaws.items()}
+            part = "peak_close_N" if self.mark is None else "peak_carry_N"
             for j in range(n):
                 for x in self.jaws.values():
                     x.before()
+                was = -.5 * v.qvel[slides].sum(1)
                 mj.mj_step(m, v)
                 for x in self.jaws.values():
                     x.sample(t + j * DT, DT)
+                if T["close"] <= t < T["fade"][0]:          # every step of .25 ms: a blow is over within a tick
+                    now = self.squeeze()
+                    if now:
+                        out[part] = max(out[part], *now.values())
+                        if out["hit_mm_s"] is None and max(now.values()) > 0.:
+                            out["hit_mm_s"] = 1e3 * max(float(was[tags.index(f[0])]) for f in now)
             if not np.isfinite(v.qpos).all() or v.time < t:
                 self.flag(t, "solver", True)
                 return out
             load, toe, centre, table, touch = self.look()
             self.lock(m, v)
-            if t >= T["close"] and out["hit_mm_s"] is None and max(load.values()) > 0.:
-                out["hit_mm_s"] = 1e3 * max(was[f[0]] for f, x in load.items() if x > 0.)
             for j in self.give.values():
                 out["give_mm"] = max(out["give_mm"], -1e3 * float(v.qpos[m.jnt_qposadr[j]]))
-            top = max(load.values())
-            out["peak_N"], out["touch_N"] = max(out["peak_N"], top), max(out["touch_N"], touch)
-            part = "peak_close_N" if self.mark is None else "peak_carry_N"
-            if t < T["fade"][0]:
-                out[part] = max(out[part], top)
+            out["touch_N"] = max(out["touch_N"], touch)
             R = v.xmat[self.obj].reshape(3, 3)
             tag = next(iter(self.start))
             H = v.xmat[self.wrist[tag]].reshape(3, 3)
@@ -424,13 +436,13 @@ def one(p):
 
 
 def jobs():
-    """24 jobs. The matrix of the first round again, 40 cases of 5 seeds, in ten jobs; the old way to close, on spoon and plate; the side pull
+    """24 jobs. The matrix of the first round again, 40 cases of 5 seeds, in ten jobs; both ways to close on spoon and plate with the full steady force; the side pull
     with ordinary and with hardly any friction; and three more ideas for one hand on the plate."""
     for item in OBJECTS:
         for hand in P.HANDS:
             yield dict(cases=[dict(object=item, hand=hand, spring=s, mu=mu) for s, mu in (("lock", .7), ("ideal", .7), ("off", .7), ("lock", 1.))])
     for hand in P.HANDS:
-        yield dict(cases=[dict(object=item, hand=hand, close="fast") for item in ("spoon", "plate")])
+        yield dict(cases=[dict(object=item, hand=hand, close=c, force=round(mjcf.FORCE, 1)) for item in ("spoon", "plate") for c in ("slow", "fast")])
         for item in OBJECTS[:3]:
             yield dict(cases=[dict(object=item, hand=hand, mu=mu, test="pull") for mu in (1., .7, .35, .02)])
         for idea in ("deep", "fork", "hang"):
