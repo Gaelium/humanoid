@@ -7,6 +7,7 @@
     ... | python -m bodies.screen save --hand-kg 0.325       both tables and every row into data/screen.json and screen.csv
 
 One job plans a slice of requests on one body and returns one row per request: planned, or a refusal with a reason.
+``both`` compares the compiled planner with the plain one instead; ``python -m rig.planning report BATCH`` reads it.
 """
 import argparse
 import csv
@@ -56,6 +57,18 @@ def one(p):
                              motion_s=None if prog is None else prog.duration, detail=detail))
     return clean(dict(kind="reach-screen/1", body=p["body"], hand=p.get("hand", "broad"), change=p.get("change", {}), rows=rows,
                       planned=sum(r["planned"] for r in rows), asked=len(rows)))
+
+
+def both(p):
+    """simq entry: plain against compiled planner on one body, whole outcome and seconds, as rig.planning.both. p: body, requests."""
+    from rig import planning
+    own = planning.request
+    planning.request = lambda r: dict(own(r), **bodies.settings(p["body"]))
+    try:
+        with bodies.using(p["body"]):
+            return dict(planning.both(p), body=p["body"])
+    finally:
+        planning.request = own
 
 
 def answers(lines):

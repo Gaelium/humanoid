@@ -18,6 +18,8 @@ import numpy as np
 from fable import hardware, kin, plan, skills, skills_bimanual, skills_furniture, skills_handoff, skills_wipe
 from fable.plan import Context
 from robot import home_domain as domain
+from rig import planner as compiled
+from rig.reference import Reference
 from robot.home_layout import DISHES
 
 from . import arms, model, serial
@@ -162,10 +164,24 @@ class Wipe(Tied, skills_wipe.Wipe):
         return super().candidate(tag, branch, shift, g, origin, goal, theta)
 
 
+class Solved(Reference):
+    """The functions that rig/planner.py asks about, with this package's arm solver allowed in the place of fable's. The C
+    file has no arm solver: Python gives it joint angles, and a plan is the same bits with either planner (screen.both)."""
+    own = {"fable.kin.inverse": arms.inverse, "fable.kin.forward": arms.forward}
+
+    def rows(self):
+        return [(label, f, ok or self.own.get(label) is f, words) for label, f, ok, words in super().rows()]
+
+
 @contextlib.contextmanager
 def installed(body):
-    changes = [(kin, "Arm", None), (kin, "inverse", arms.inverse), (kin, "forward", arms.forward), (kin, "elbow", arms.elbow),
-               (hardware, "build", lambda c, p: model.build(body, c, p))]
+    changes = [(hardware, "build", lambda c, p: model.build(body, c, p))]
+    if model.SPEC[body]["build"] != "flat":                 # that arm is the reference one
+        changes += [(kin, "Arm", None), (kin, "inverse", arms.inverse), (kin, "forward", arms.forward), (kin, "elbow", arms.elbow)]
+    if body == "aharobot":
+        known = compiled.reference()
+        solved = Solved(known.name, *known.groups)
+        changes.append((compiled, "reference", lambda: solved))
     weight = plan.WEIGHT.copy()
     if model.SPEC[body]["solver"] == "serial5":
         changes += [(kin, "AXES", model.SLOTS), (skills, "PickPlace", PickPlace), (skills_furniture, "Furniture", Furniture),
@@ -202,10 +218,15 @@ def heading_ignored():
         SLACK.update(old)
 
 
-def search(case, room):
+def search(case, room, fast=True):
+    """``fast`` takes the compiled planner where it was compared with the plain one on this body. XLeRobot's skills are
+    subclasses and were not compared, so there the patched solver keeps Python in place by itself."""
     skill = skills.make(case, room)
-    prog = skill.plan() if skill is not None else None
-    return skill, prog, skill.summary() if skill is not None else {}
+    if skill is None:
+        return None, None, {}
+    how = compiled.accelerate(skill) if fast else "python: switched off"
+    prog = skill.plan()
+    return skill, prog, dict(skill.summary(), fast=how)
 
 
 def plan_case(case, room):
@@ -222,7 +243,7 @@ def plan_case(case, room):
     skill, prog, found = search(case, room)
     if skill is None:
         return None, "unsupported_task", {}
-    detail = dict(tried=found.get("tried", 0), stages=found.get("stages", {}), deepest=found.get("deepest"),
+    detail = dict(fast=found["fast"], tried=found.get("tried", 0), stages=found.get("stages", {}), deepest=found.get("deepest"),
                   witness=found.get("witnesses", {}).get(found.get("deepest"), {}))
     world = skill.w
     if prog is not None and not prog.check["feasible"]:     # joint range or speed over the timed motion
