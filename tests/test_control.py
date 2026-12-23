@@ -1,0 +1,597 @@
+"""Package 3: the parts of the closed-loop controller, with as little physics as possible."""
+import copy
+import importlib.util
+import json
+from dataclasses import replace
+from pathlib import Path
+import tempfile
+from types import SimpleNamespace
+import unittest
+from unittest.mock import patch
+
+import mujoco as mj
+import numpy as np
+
+import control
+from control import clear, core, feel, roomy, see, sprung, wide
+from fable import hardware, skills, skills_bimanual
+from plant import attempts, clear as scene
+from rig import api, g7, play
+from score import conditions, controllers, run, sets, table
+
+
+def spoon():
+    case = sets.request("homesone", 16)
+    prog = controllers.known(controllers.brief(case, {}), case["room"]).prog
+    prog.c = dict(prog.c, mode="E")
+    return case, prog
+
+
+def short(prog):
+    """The same machine and room with a program of 2.8 s in which nothing moves."""
+    from fable.program import Program
+    out = Program(prog.c, prog.arms, prog.velocity, prog.at(0.)[1], primary="a")
+    for name in ("Stand by", "Enter", "Grip", "Lift", "Place", "Release", "Settle"):
+        out.add(name, .4, grip="a" if name in ("Grip", "Lift", "Place") else "")
+    return out.finish()
+
+
+class Arm(api.Kinematics):
+    """Two pitch joints and a wrist that keeps the hand pointing down, 0.25 m links: no lift, no wrist cell."""
+
+    def fk(self, q, base_x=0.):
+        x = .25 * np.cos(q[0]) + .25 * np.cos(q[0] + q[1])
+        z = .25 * np.sin(q[0]) + .25 * np.sin(q[0] + q[1]) - .15
+        return np.array([x, 0., z]), np.array([[0., 0., 1.], [0., 1., 0.], [-1., 0., 0.]])
+
+    def ik(self, p, R, near, base_x=0.):
+        q = np.array(near, dtype=float)
+        for _ in range(20):
+            e = (np.asarray(p) - self.fk(q)[0])[[0, 2]]
+            J = np.array([(self.fk(q + d)[0] - self.fk(q - d)[0])[[0, 2]] / 2e-5 for d in 1e-5 * np.eye(3)[:2]]).T
+            q[:2] += np.linalg.solve(J, e)
+        q[2] = -np.pi / 2 - q[0] - q[1]
+        return q, True, 1.
+
+
+class Bench:
+    """Quasi-static arm pressed on a table: coarse, noisy, late joint loads with friction and gravity."""
+
+    def __init__(self, table, noise=.02, step=.01, delay=2, seed=0):
+        self.kin, self.table, self.noise, self.step, self.delay = {"a": Arm()}, table, noise, step, delay
+        joints = tuple(api.Joint(n, "elbow", "rad", -3., 3., 2., 2.9, True) for n in ("shoulder", "elbow", "wrist"))
+        self.spec = api.RobotSpec("bench", "mock", {"a": joints}, {"a": api.Jaw(.05, 20., .05)}, .025, .2)
+        self.rng = np.random.default_rng(seed)
+        self.q = self.late = None
+        self.peak = 0.
+
+    def read(self, goal, t):
+        # The table stops the tip; what is left of the command is force through 12 N/mm of arm stiffness.
+        p, R = self.kin["a"].fk(goal)
+        tip = p[2] - feel.lowest(R)
+        force = max(0., self.table - tip) * 12e3
+        self.peak = max(self.peak, force)
+        q = goal if force == 0. else self.kin["a"].ik(p + (0., 0., self.table - tip), R, goal)[0]
+        J = np.array([(self.kin["a"].fk(q + d)[0][2] - self.kin["a"].fk(q - d)[0][2]) / 2e-5 for d in 1e-5 * np.eye(3)])
+        moving = 0. if self.q is None else np.sign(q - self.q)
+        load = (np.array([4., 2., .3]) * np.cos(q) * .25 - J * force) / 2.9 + .06 * moving
+        load = np.rint((load + self.noise * self.rng.normal(size=3)) / self.step) * self.step
+        self.q = q
+        now = (q.copy(), load)
+        self.late = (self.late or [now] * self.delay) + [now]
+        q, load = self.late.pop(0)
+        return api.Reading(t=t, age=.025 * self.delay, fresh=True, q={"a": q}, load={"a": load}, jaw={"a": .03},
+                           jaw_load={"a": 0.}, wrist_N={"a": None})
+
+
+class Fake:
+    """The part of core.Controller that ``feel.touch`` uses."""
+
+    def __init__(self, bench, q):
+        self.kin, self.spec, self.step_s = bench.kin, bench.spec, bench.spec.period_s
+        self.trim = {"a": np.zeros(4)}
+        self.plain = SimpleNamespace(q={"a": q})
+
+    def height(self, tag, q):
+        return float(self.kin[tag].fk(q)[0][2])
+
+    def wait(self, label):
+        return self.kin["a"].nudge(self.plain.q["a"], self.trim["a"][:3])[0]
+
+
+class Feel(unittest.TestCase):
+    def test_joint_load_alone(self):
+        s = feel.Settings(source="load", speed=.003, count=2, tare=(.25, .75), least=2.)
+        worst = 0.
+        for seed, low in enumerate((-5e-3, -2e-3, 0., 2e-3, 4e-3)):
+            bench = Bench(table=low, seed=seed)
+            q, _, _ = bench.kin["a"].ik((.36, 0., .029), None, np.array([1.2, -1.6, 0.]))   # tips on the believed table, z = 0
+            ctl, log = Fake(bench, q), {}
+            steps, found = feel.touch(ctl, "a", s, s.hover, -s.depth, log), None
+            try:
+                goal = next(steps)
+                for i in range(1000):
+                    ctl.reading = bench.read(goal, i * .025)
+                    goal = next(steps)
+            except StopIteration as stop:
+                found = stop.value
+            self.assertIsNotNone(found, log)
+            worst = max(worst, abs(found - low))
+            self.assertLess(bench.peak, 12.)
+        self.assertLess(worst, 5e-4)
+
+    def test_only_the_descent_is_called_feel_and_an_option_that_is_off_says_why(self):
+        _, prog = spoon()
+        robot = attempts.Robot(prog.c, prog)
+        ctl = control.make(prog, robot.spec, robot.kin, feel=True, retry=True)
+        ctl.k = round(next(s.t0 for s in ctl.prog.segments if s.name == "Grip") / .005) - 3
+        r, heights, jaw = robot.connect(), [], set()
+        while True:                                 # no physics: the readings stay, a touch comes after 0.6 s
+            t = sum(p == "+feel" for p, _ in heights) * .005
+            r = replace(r, t=r.t + .01, wrist_N={"a": 5. * (t > .6), "b": 0.})
+            c = ctl.step(r)
+            if c.phase == "Grip":
+                break
+            heights.append((c.phase, ctl.height("a", c.q["a"])))
+            jaw.add(c.jaw["a"].force_N)                    # open until "Grip"
+        z = np.array([h for p, h in heights if p == "+feel"])
+        self.assertTrue((np.diff(z) < 0.).all())
+        self.assertLessEqual(-np.diff(z).min() / .005, feel.Settings().speed + 1e-6)
+        self.assertEqual({p for p, _ in heights}, {"Enter", "+feel", "+Back off"})
+        self.assertEqual(jaw, {None})
+        self.assertGreater(heights[-1][1] - z[-1], 4e-4)
+        del prog.width
+        log = control.make(prog, robot.spec, robot.kin, retry=True).log
+        self.assertFalse(log["retry"]["on"])
+        self.assertIn("prog.width", log["retry"]["why"])
+
+    def test_a_second_attempt_keeps_the_height_that_the_first_one_felt(self):
+        _, prog = spoon()
+        robot = attempts.Robot(prog.c, prog)
+        for options, felt in ((dict(feel=True, retry=True), [1]), (dict(retry=True), [2])):
+            ctl = control.make(prog, robot.spec, robot.kin, **options)
+            ctl.k = round(next(s.t0 for s in ctl.prog.segments if s.name == "Enter") / .005)
+            r, phases, tries = robot.connect(), [], []
+            while True:
+                n = sum(p == "+feel" for p in phases[-200:])
+                r = replace(r, t=r.t + .01, wrist_N={"a": 5. * (n * .005 > .6), "b": 0.}, jaw={"a": 0. if phases[-1:] == ["Grip"] else .09, "b": .09})
+                c = ctl.step(r)
+                if c is None:
+                    break
+                if c.phase == "+feel" and phases[-1:] != ["+feel"]:
+                    tries.append(ctl.attempt)
+                phases.append(c.phase)
+            self.assertEqual((tries, ctl.attempt, ctl.log["retry"]["gave_up"]), (felt, 2, True), options)
+            self.assertEqual([x["held"] for x in ctl.log["retry"]["checks"]], [False, False])
+
+    def test_the_hand_beside_a_dish_never_jumps_and_keeps_what_the_camera_corrected(self):
+        case = sets.request("dev150", 18)
+        prog = controllers.known(controllers.brief(case, {}), case["room"]).prog
+        robot = attempts.Robot(dict(prog.c, mode="E"), prog)
+        ctl = control.make(prog, robot.spec, robot.kin, feel=dict(speed=.004))
+        ctl.k = round(next(s.t0 for s in ctl.prog.segments if s.name == "Enter") / .005)
+        ctl.reading = robot.connect()
+        ctl.plain = play.HookPlayer.step(ctl, ctl.reading)
+        for k in "ab":
+            ctl.trim[k][:] = .004, -.003, .006, 0.
+        part, = ctl.parts
+        tag = part.probe["tag"]
+        feeling, z = [], []
+        for c in part.beside():
+            z.append(ctl.height(tag, c.q[tag]))
+            feeling.append(c.phase == "+feel")
+        fall, feeling = -np.diff(z) / .005, np.array(feeling)
+        self.assertLessEqual(fall[feeling[1:]].max(), .004 + 1e-6)      # the step into the first tick of feeling is in it
+        for k in "ab":
+            np.testing.assert_allclose(ctl.trim[k], (.004, -.003, 0., 0.), atol=1e-9)   # nothing was felt: planned height
+
+    def test_needs_a_cell(self):
+        bench = Bench(0.)
+        with self.assertRaises(ValueError):
+            feel.Force("axial", bench.spec, bench.kin, "a")
+
+
+class Two(unittest.TestCase):
+    """Two hands on a dish: where one of them feels, and how both give way while the jaws close."""
+
+    def setUp(self):
+        case = sets.request("homestwo", 8)
+        self.prog = controllers.known(controllers.brief(case, {}), case["room"]).prog
+        self.robot = attempts.Robot(dict(self.prog.c, mode="E"), self.prog)
+
+    def test_the_place_beside_a_dish_keeps_what_was_asked_to_the_dish_alone(self):
+        w = skills_bimanual.ExactWorld(self.prog.c, .020)
+        base = self.prog.at(next(s.t0 for s in self.prog.segments if s.name == "Enter"))[2]
+        for beside in (0., .015):
+            part = feel.Feel(control.make(self.prog, self.robot.spec, self.robot.kin, centre=True), feel.Settings(beside=beside))
+            q = np.stack([self.prog.at(next(s.t0 for s in self.prog.segments if s.name == "Enter"))[1][i] for i in (0, 1)])
+            q["ab".index(part.probe["tag"])] = part.probe["above"]
+            w.set(q[0], q[1], (base, 0., 0.), (self.prog.gap,) * 2)
+            tag = part.probe["tag"]
+            near = min((w.exact(g, o) if gap is None else gap for (g, o), gap in w.pairs().items()
+                        if w.article[g] != w.article[o] and w.names[g if w.article[o] else o][:1] == tag), default=.020)
+            self.assertEqual(part.probe["beside_mm"], 1e3 * beside)
+            self.assertGreaterEqual(near, max(beside, .004))
+
+    def test_hands_follow_the_push_of_one_finger_level_and_only_so_far(self):
+        ctl = control.make(self.prog, self.robot.spec, self.robot.kin, centre=True)
+        part, = ctl.parts
+        self.assertTrue(part.on)
+        r = self.robot.connect()
+        names = {s.name: s for s in self.prog.segments}
+        ctl.k = round(names["Enter"].t0 / ctl.step_s)
+        at = {k: self.prog.at(names["Grip"].t0)[1][i] for i, k in enumerate("ab")}
+        side = {k: ctl.kin[k].fk(at[k])[1][:, 1] for k in "ab"}
+        push = {k: np.linalg.pinv(part.aim(k, at[k])) @ (n * side[k]) for k, n in (("a", 5.), ("b", -.3))}
+        moved = []
+        while True:
+            r = replace(r, t=r.t + .005, q=at, load={k: push[k] if ctl.k > round(names["Grip"].t0 / ctl.step_s) else np.zeros(6) for k in "ab"})
+            c = ctl.step(r)
+            if c.phase not in ("Enter", "Grip"):
+                break
+            moved.append(ctl.trim["a"][:3].copy())
+        level = side["a"] * (1., 1., 0.)            # the wall leans out: along the closing direction the hand moves 22 mm at 15 mm/s, a little more level
+        self.assertLessEqual(np.linalg.norm(np.diff(moved, axis=0), axis=1).max(), .015 * .005 / np.linalg.norm(level) + 1e-9)
+        np.testing.assert_allclose(moved[-1], .022 * level / (level @ level), atol=1e-6)
+        self.assertEqual(ctl.trim["b"].tolist(), [0.] * 4)                                      # 0.3 N is noise
+        self.assertAlmostEqual(ctl.log["centre"]["moved_mm"]["a"], 22., places=1)
+
+    def test_the_camera_fills_in_the_height_only_where_nothing_is_felt(self):
+        with patch.object(feel.Feel, "active", False):
+            for fill in (False, True):
+                ctl = control.make(self.prog, self.robot.spec, self.robot.kin, feel=True, look=dict(fill=fill))
+                self.assertEqual(ctl.parts[0].s.height, fill)
+        self.assertFalse(control.make(self.prog, self.robot.spec, self.robot.kin, feel=True, look=dict(fill=True)).parts[0].s.height)
+
+
+class Planned(unittest.TestCase):
+    """The switches of the planning step."""
+
+    def test_roomy_asks_the_usual_question_last_and_the_robot_waits_for_the_search(self):
+        from robot.home_layout import FULL
+        for item in FULL:
+            asked = list(roomy.questions(item))
+            self.assertEqual(asked[-1], {})
+            self.assertEqual(len(asked) > 1, item not in ("drawer", "cupboard"), item)
+        case = sets.request("homestwo", 22)
+        given = controllers.brief(case, {}), controllers.anonymous(case["room"])
+        usual, more = controllers.known(*given), controllers.known(*given, roomy=True)
+        self.assertNotIn("think_s", usual.prog.notes)
+        note = more.info["roomy"]
+        self.assertEqual((note["usual"], note["extra_mm"]), (False, 5.))
+        self.assertAlmostEqual(more.prog.notes["think_s"], core.SETUP + core.COMPILED * note["checks"], places=2)
+        self.assertGreater(core.search_s(1000, "c: boxes only", "bowl"), core.search_s(1000, "python: any", "cup"))
+        prog = short(more.prog)
+        prog.notes["think_s"] = .05
+        robot = attempts.Robot(prog.c, prog, {})
+        ctl, r = control.make(prog, robot.spec, robot.kin), robot.connect()
+        robot.enable()
+        phases = []
+        for _ in range(100):
+            c = ctl.step(r)
+            phases.append(c.phase)
+            r = robot.step(c)
+        self.assertEqual(phases[:11], ["+Think"] * 10 + ["Stand by"])
+        self.assertEqual((robot.used["think"], ctl.log["think"]["extra_s"]), (robot.extra, .05))
+        self.assertAlmostEqual(robot.extra, .05)
+        self.assertNotIn("schedule", robot.mon.events)
+
+    def test_the_wider_search_starts_only_after_a_refusal_and_keeps_the_usual_gaps(self):
+        case = sets.request("homesone", 50)
+        given = controllers.brief(case, {}), controllers.anonymous(case["room"])
+        with patch.object(wide, "plan", side_effect=AssertionError):
+            self.assertNotIn("wide", controllers.known(*given, wide=True).info)
+        with patch.multiple(wide, DRAWS=3000, REFINED=3000), patch.object(skills.PickPlace, "plan", lambda self: None):
+            a, b = (controllers.known(*given, wide=True) for _ in range(2))
+        self.assertIsNone(a.refusal)
+        self.assertEqual(a.prog.recipe(), b.prog.recipe())          # a fixed count, not a fixed time
+        self.assertGreaterEqual(a.prog.screen, skills.FLOOR)
+        self.assertEqual(a.prog.notes["think_s"], a.info["wide"]["think_s"])
+        self.assertGreater(a.info["wide"]["checks"], 6000)
+
+    def test_the_cabinet_comes_from_the_frame_or_hangs_as_low_as_the_frame_allows(self):
+        for index, found in ((10, True), (2, False)):
+            case = sets.request("homesone", index)
+            brief, true = dict(controllers.brief(case, {}), camera_mount=controllers.MOUNT), case["room"]
+            plan = []
+            with patch.object(controllers, "_plan", lambda case, room, options, think_s=0.: controllers.Plan(believed=dict(room, think=think_s, left=options))):
+                frame = controllers.picture(brief, true, 5)
+                for more in ({}, dict(cabinet=True, rears=True, need=.008)):
+                    plan.append(controllers.camera(brief, *frame, **more))
+            old, new = (p.believed for p in plan)
+            self.assertFalse(old.get("overhang"))
+            self.assertEqual((old["think"], new["think"], new["left"], plan[1].info["seen"]["cabinet"]["found"]), (0., see.THINK, dict(need=.008), found))
+            front, bottom = (d["wall"] + d["drive"] - d["overhang"] for d in (new, true)), (d["z"] + d["under"] for d in (new, true))
+            (f, f_true), (b, b_true) = front, bottom
+            self.assertLess(b, b_true + .002)
+            self.assertLess(f, f_true + .003)
+            if found:
+                self.assertGreater(b, b_true - .005)
+            parts = [w for w in new.get("observed_sides", ()) if w.get("partition")]
+            self.assertTrue(parts)
+            for w in parts:
+                self.assertAlmostEqual(w["inner"], .5 * true["aisle"] - .019, delta=.006)
+
+
+class Clock(unittest.TestCase):
+    def test_same_robot_until_a_part_asks_for_time(self):
+        _, prog = spoon()
+        states = []
+        for robot in (g7.G7Robot(prog.c, prog), attempts.Robot(prog.c, prog)):
+            ctl = play.HookPlayer(prog, robot.spec, robot.kin)
+            reading = robot.connect()
+            robot.enable()
+            for _ in range(300):
+                reading = robot.step(ctl.step(reading))
+            states.append(np.r_[robot.v.qpos, robot.v.qvel])
+        np.testing.assert_array_equal(*states)
+
+    def test_windows_wait_with_the_program(self):
+        _, prog = spoon()
+        robot = attempts.Robot(prog.c, prog, dict(feel=True))
+        ctl = control.make(prog, robot.spec, robot.kin, feel=True)
+        self.assertTrue(ctl.log["feel"]["on"])
+        grip = robot.task.grip
+        reading = robot.connect()
+        robot.enable()
+        c = ctl.step(reading)
+        robot.step(c)
+        for _ in range(20):
+            robot.step(ctl.wait("feel"))
+        self.assertAlmostEqual(robot.task.grip, grip + .1)
+        self.assertAlmostEqual(robot.task.stop, prog.duration + .1)
+        self.assertNotIn("schedule", robot.mon.events)
+        robot.step(api.Command(t=0., q=c.q, jaw=c.jaw, base=c.base, phase="Lift"))
+        self.assertIn("schedule", robot.mon.events)
+
+    def test_second_attempt_gets_new_windows_and_keeps_the_first_place(self):
+        _, prog = spoon()
+        prog = short(prog)
+        robot = attempts.Robot(prog.c, prog, dict(retry=True))
+        ctl = play.Player(prog, robot.spec, robot.kin)
+        reading = robot.connect()
+        robot.enable()
+        commands = [ctl.step(reading) for _ in range(ctl.ticks)]
+        cut = round(prog.path.t[3] / .005)          # end of "Grip"
+        origin = robot.task.origin.copy()
+        for c in commands[:cut]:
+            robot.step(c)
+        first = robot.task
+        for _ in range(50):
+            robot.step(replace(commands[cut - 1], phase="+Back off"))
+        for c in commands[round(prog.path.t[2] / .005):]:
+            robot.step(c)
+        self.assertIsNot(robot.task, first)
+        self.assertEqual(robot.attempts, 2)
+        np.testing.assert_array_equal(robot.task.origin, origin)
+        self.assertAlmostEqual(robot.task.grip, prog.path.t[3] + .25)
+        self.assertAlmostEqual(robot.task.stop, robot.i * robot.dt)
+        self.assertNotIn("schedule", robot.mon.events)
+        m = robot.score()["metrics"]
+        self.assertEqual(m["attempts"], 2)
+        self.assertAlmostEqual(m["extra"]["retry"], m["extra_s"])   # the failed grip, 0.4 s, and the way back, 0.25 s
+        self.assertAlmostEqual(m["extra_s"], .65)
+
+    def test_an_article_carried_while_the_windows_wait(self):
+        """Lifted 25 mm in a "+" phase is out of the rules, 15 mm is not, and neither is 25 mm in the lift of the program."""
+        _, prog = spoon()
+        prog = short(prog)
+        for phase, up, bad in (("+Back off", .025, True), ("+Back off", .015, False), ("Lift", .025, False)):
+            robot = attempts.Robot(prog.c, prog, dict(retry=True))
+            ctl = play.Player(prog, robot.spec, robot.kin)
+            reading = robot.connect()
+            robot.enable()
+            for _ in range(round(prog.path.t[3] / .005)):
+                c = ctl.step(reading)
+                reading = robot.step(c)
+            robot.v.joint("object").qpos[2] = robot.task.origin[2] + up
+            robot.v.joint("object").qvel[:] = 0.
+            robot.step(replace(c, phase=phase))
+            self.assertEqual("schedule" in robot.mon.events, bad, (phase, up))
+
+    def test_every_option_has_its_own_bounded_time(self):
+        _, prog = spoon()
+        clear = feel.clearance(prog, "a", "Grip")[0]
+        self.assertLess(0., clear)
+        grip, enter = (next(s for s in prog.segments if s.name == n) for n in ("Grip", "Enter"))
+        z = attempts.allowance(prog, dict(feel=True, look=False))
+        self.assertEqual(set(z), {"feel"})
+        self.assertAlmostEqual(z["feel"], (.017 + clear) * (1000. + 50.) + .7)      # 1 mm/s down, 20 mm/s back
+        self.assertGreater(attempts.allowance(prog, dict(feel=dict(speed=.0005)))["feel"], 1.9 * z["feel"])
+        both = attempts.allowance(prog, dict(feel=True, retry=True, look=True))
+        self.assertAlmostEqual(both["look"], 1.9)
+        self.assertAlmostEqual(both["retry"], (grip.t1 - grip.t0) + 3 * (enter.t1 - enter.t0) + 1.08 + 1.9 + 2 * 3.9)
+        alone = attempts.allowance(prog, dict(retry=True))["retry"]     # then the second attempt is the one that feels
+        self.assertAlmostEqual(alone, both["retry"] - 1.9 + z["feel"])
+        self.assertEqual(attempts.allowance(prog, {}), {})
+        for options, phase, ticks, late in ((dict(look=True), "+Look", 380, 381), (dict(feel=True), "+Look", 0, 1), (dict(look=True), "+feel", 0, 1),
+                                            (dict(look=True), "+Rest", 0, 1), ({}, "+feel", 0, 1)):
+            robot = attempts.Robot(prog.c, prog, options)
+            self.assertEqual(robot.limit, round((prog.duration + sum(robot.allowed.values())) / robot.dt))
+            c = play.Player(prog, robot.spec, robot.kin).step(robot.connect())
+            robot.enable()
+            for n in range(1, late + 1):
+                robot.step(replace(c, phase=phase))
+                self.assertEqual("schedule" in robot.mon.events, n > ticks, (options, phase, n))
+            self.assertAlmostEqual(robot.extra, sum(robot.used.values()))
+
+
+class Scored(unittest.TestCase):
+    """The whole way through score.run:one, with the short program in place of a planned one."""
+
+    def job(self, **more):
+        def known(case, room, **_):
+            prog = short(controllers._plan(case, room, {}).prog)
+            prog.width, prog.screen = .0134, 0.     # the hand closes on nothing: a miss
+            return controllers.Plan(prog, believed=room)
+        with patch.object(controllers, "known", known):
+            return run.one({**dict(set="dev150", index=4, controller="known", conditions=["low+3", "none", "low-6"]), **more})
+
+    def test_sprung_hand_height_errors_and_logs_of_their_own_run(self):
+        """The hidden order of the runs, the decoy and the replay in a process that has no plant/ are all in it."""
+        self.assertEqual(sets.request("dev150", 4)["task"], "spoon")
+        out = self.job(hand="sprung", options=dict(look=True, retry=True))
+        self.assertEqual([r["condition"]["low_mm"] for r in out["runs"]], [3., 0., -6.])
+        self.assertEqual(out["replay"]["runs"], 3)
+        for r in out["runs"]:
+            self.assertNotIn("broke", r["metrics"], r["metrics"].get("error"))
+            self.assertEqual((r["hand"], r["stepper"], r["metrics"]["attempts"]), ("sprung", "c", 2))
+            log = r["metrics"]["controller"]
+            self.assertEqual([x["held"] for x in log["retry"]["checks"]], [False, False])
+            self.assertNotIn("schedule", r["events"])
+            self.assertAlmostEqual(r["metrics"]["extra_s"], sum(x.get("extra_s", 0.) for x in log.values()) + .4, places=2)    # and the failed grip
+            self.assertTrue(log["look"]["on"])
+        self.assertEqual({f"low{z:+d}" for z in range(-6, 7) if z}, {n for n in conditions.CONDITIONS if n.startswith("low")})
+        import plant
+        self.assertFalse(hasattr(plant, "one"))     # there is no other entry for these runs
+
+
+class Lists(unittest.TestCase):
+    def test_every_comparison_runs_the_baseline_requests_with_its_own_options_alone(self):
+        rigid, soft = dict(feel=True), dict(feel=dict(give=2.8))
+        want = dict(feel=rigid, sprung=soft, look=dict(look=True), retry=dict(rigid, retry=True), all=dict(soft, look=True, retry=True))
+        base = [dict(set="dev150", index=i, controller=c, conditions=list(conditions.MAIN)) for i in range(60) for c in ("known", "camera")]
+        files = {p.stem: p for p in (Path(attempts.__file__).parent / "jobs").glob("*.jsonl")}
+        self.assertEqual(set(files), set(want))
+        self.assertAlmostEqual(2 * sprung.STIFFNESS * 1e-3, soft["feel"]["give"])       # N/mm, two fingers
+        for name, path in files.items():
+            jobs = [json.loads(x) for x in path.read_text().splitlines()]
+            hand = {"hand": "sprung"} if name in ("sprung", "all") else {}
+            self.assertEqual(jobs, [dict(b, options=want[name], **hand) for b in base], name)
+
+
+class Sprung(unittest.TestCase):
+    def test_same_mass_and_named_geoms(self):
+        sprung.install()
+        _, prog = spoon()
+        full, names = [], []
+        for variant in (None, "sprung"):
+            _, m, v, _, _ = hardware.build(dict(prog.c, **({"variant": variant} if variant else {})), prog)
+            M = np.zeros((m.nv, m.nv))
+            mj.mj_fullM(m, M, v.qM)
+            dof = [m.joint(t + k).dofadr[0] for t in "ab" for k in ("lift", "shoulder", "elbow", "yaw", "pitch", "roll", "l", "r")]
+            full.append(M[np.ix_(dof, dof)])
+            names.append({m.geom(i).name for i in range(m.ngeom)})
+        np.testing.assert_allclose(full[1], full[0], atol=1e-9)
+        self.assertEqual(*names)
+        give = m.joint("algive")
+        self.assertAlmostEqual(give.stiffness[0] * sprung.TRAVEL, 4.2)      # N per finger at the inner stop
+        np.testing.assert_allclose(give.range, (-sprung.TRAVEL, 0.))
+
+
+class Look(unittest.TestCase):
+    def test_camera_reports_the_offset_late_and_the_wall_holds(self):
+        _, prog = spoon()
+        prog.c = dict(prog.c, mode="A")
+        world = copy.deepcopy(prog.c["room"])
+        world["y"] += .010
+        lens = dict(noise=0., turn=0., mount=0., loss=0., far=9.)
+        robot = control.robot(prog, dict(look=True), lens=lens, world=world)
+        ctl = control.make(prog, robot.spec, robot.kin, look=True)
+        self.assertFalse(any(x is robot or x is robot.v for x in vars(ctl).values()))
+        reading, seen = robot.connect(), []
+        robot.enable()
+        for _ in range(40):
+            if reading.look:
+                seen.append(reading)
+            reading = robot.step(ctl.step(reading))
+        self.assertGreaterEqual(len(seen), 2)
+        for r in seen:
+            self.assertAlmostEqual(r.t - r.look.t, .050, places=6)
+            error = r.look.pose[:3] - (world["x"] + world["drive"], prog.c["room"]["y"], world["z"])
+            np.testing.assert_allclose(error, (0., .010, 0.), atol=.003)    # joint zeros are part of it
+
+
+@unittest.skipUnless(importlib.util.find_spec("arm"), "package 4 is not merged here")
+class OneArm(unittest.TestCase):
+    def test_feels_the_table_from_joint_loads_on_the_mock_arm(self):
+        from arm import setup, trial
+        from control import arm
+        box = []
+
+        def wrap(c, a, b):
+            box.append(arm.around(c, a.spec, a.kin, "spoon"))
+            return box[0]
+        config = setup.mock_config("stock")
+        row = trial.run(dict(object="spoon", pick="P1", goal="P2", turn=90, size=None), config, dict(low_mm=3.), 62000001, wrap=wrap)
+        self.assertTrue(row["delivered"], row["events"])
+        self.assertAlmostEqual(box[0].log["table_mm"], 3., delta=.6)
+        self.assertLess(row["metrics"]["touch_N"], 10.)
+        self.assertEqual(row["metrics"]["table_N"], 0.)
+
+
+class Clear(unittest.TestCase):
+    def test_list_is_public_and_separate(self):
+        rows = scene.requests()
+        self.assertEqual(len(rows), 45)
+        self.assertEqual(len({r["seed"] for r in rows}), 45)
+        self.assertTrue(all(12420000 <= r["seed"] < 12430000 and r["cell"] in ("room", "both") for r in rows))
+
+    def program(self, room):
+        _, prog = spoon()
+        prog = short(prog)
+        prog.c = dict(prog.c, room=room)
+        prog.screen = 0.
+        at, places = clear.spots(room, 1, clear.goal_pose(room)[0])
+        prog.canister = dict(canister=1, start=at.tolist(), spot=places[0].tolist(), believed=[room["x"] + room["drive"], room["y"]])
+        prog.clear = short(prog)
+        return prog, at
+
+    def test_its_own_table_from_the_common_scorer(self):
+        prog, _ = self.program(controllers.anonymous(scene.request(0)["room"]))
+        found = iter(((prog, dict(refused=None)), (None, dict(refused="canister"))))    # planned, then refused
+
+        def plan(case, room, prepare):
+            prepare(skills.make(case, room))
+            return next(found)
+        lines = []
+        with patch.object(clear, "plan", plan):
+            for i, names in ((0, ["low+6", "none"]), (3, ["none"])):
+                p = dict(set=scene.SET, index=i, controller="known", conditions=names)
+                lines.append(dict(status="done", params=p, record=json.loads(json.dumps(scene.one(p)))))
+        lines.append(dict(status="timeout", params=dict(p, index=1), record=None, error="too slow"))
+        first, = lines[0]["record"][scene.SET][:1]
+        self.assertNotIn("broke", first["metrics"], first["metrics"].get("error"))
+        self.assertEqual((first["request"]["set"], first["request"]["index"], first["request"]["task"]), ("canister45", 0, scene.requests()[0]["task"]))
+        self.assertAlmostEqual(first["metrics"]["extra_s"], 2.8)
+        self.assertEqual(first["metrics"]["fast"], "c")
+        self.assertNotIn("schedule", first["events"])
+        self.assertIn("canister", first["events"])          # nobody moved it: it does not stand in its new place
+        with tempfile.TemporaryDirectory() as d:
+            a, b = Path(d) / "a.jsonl", Path(d) / "b.jsonl"
+            a.write_text("\n".join(map(json.dumps, lines)))
+            b.write_text(json.dumps(dict(status="done", params=dict(p, set="dev150"), record=dict(runs=lines[0]["record"][scene.SET]))))
+            with self.assertRaises(ValueError):
+                table.load([str(a)])                        # the common table cannot take them
+            with self.assertRaises(ValueError):
+                scene.load([str(a), str(b)])                # and theirs takes nothing else
+            runs, bad = scene.load([str(a)])
+        self.assertEqual((len(runs), len(bad), {r["request"]["set"] for r in runs}), (4, 1, {"canister45"}))
+        out = scene.text(runs, bad)
+        self.assertIn("0 of 2 executed runs", out)
+        self.assertIn("refused in 2 runs: canister 1, None 1", out)
+
+    def test_first_program_runs_before_the_clock_and_a_tipped_canister_fails(self):
+        p = scene.requests()[0]
+        prog, at = self.program(sets.request(p["block"], p["index"])["room"])
+        prog.c = dict(prog.c, mode="A")
+        robot = control.robot(prog, dict(clear=True))
+        ctl = control.make(prog, robot.spec, robot.kin, clear=True)
+        fixed = {robot.m.geom(i).name for i in range(robot.m.ngeom)}
+        self.assertEqual({"neighbor0", "neighbor1"} & fixed, {"neighbor0"})
+        self.assertAlmostEqual(float(robot.m.body("canister").mass[0]), clear.MASS)
+        reading = robot.connect()
+        robot.enable()
+        for _ in range(60):
+            command = ctl.step(reading)
+            self.assertTrue(command.phase.startswith("+Clear"))
+            reading = robot.step(command)
+        self.assertLess(robot.tilt(), .1)
+        self.assertLess(np.linalg.norm(robot.can.xpos[:2] - at), .001)
+        robot.v.joint("canister").qpos[3:] = (.7071, .7071, 0., 0.)
+        mj.mj_kinematics(robot.m, robot.v)
+        self.assertLessEqual({"canister", "place"}, set(robot.score()["events"]))
+
+
+if __name__ == "__main__":
+    unittest.main()

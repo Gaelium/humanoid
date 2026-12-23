@@ -10,7 +10,7 @@ above a floor. Nothing here reads a dynamic rollout.
 """
 import importlib
 from collections import Counter
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from math import atan2, cos, hypot, pi, sin
 
 import numpy as np
@@ -197,6 +197,24 @@ def spoon_grasps(d, origin):
     return out
 
 
+def roomier(d, origin, grasps):
+    """The same grasps, each after the ones that keep the hand farther from the support or from the article: a top grasp 8 and
+    4 mm higher, a level one up to 8 mm further back. The tips are 1.5 to 6 mm above the support in the usual ones."""
+    out = []
+    for g in grasps:
+        moves = []
+        if g.family.startswith("top"):
+            top = origin[2] + d["dims"][2] - .004           # the pads still meet the article there
+            moves = [(f"u{1e3 * up:.0f}", (0., 0., up)) for up in (.008, .004) if g.tcp[2] + up <= top + 1e-9]
+        elif g.family.startswith("side-"):
+            u = np.array([cos(g.tcp[3]), sin(g.tcp[3]), 0.])
+            left = .024 - float((origin - g.tcp[:3])[:2] @ u[:2])       # the pads are 44 mm long and reach 15 mm past the TCP
+            moves = [("back", -min(.008, left) * u)] if left > .002 else []
+        out += [replace(g, label=name + g.label, family=name + g.family, tcp=shifted(g.tcp, move)) for name, move in moves]
+        out.append(g)
+    return out
+
+
 def goal_pose(d):
     """World goal position of the article origin and the requested heading change."""
     point, theta = motion.destination(d)
@@ -228,13 +246,16 @@ def article_pose_at(world, goal, theta):
 class PickPlace:
     """Single-arm acquisition, transfer and release of a free rigid article."""
 
-    def __init__(self, case, room, need=.008, margin=.012, seed=0, budget=2500, checks=90000, turns=True):
+    def __init__(self, case, room, need=.008, margin=.012, seed=0, budget=2500, checks=90000, turns=True, extra=0.):
         self.case = case
         self.room = room
         self.turns = turns            # may set the article down at another heading where the scorer leaves it free
+        self.extra = extra            # m, clearance asked for beyond the usual, everywhere, with a few more grasps (control/roomy.py)
+        self.near, self.carry = NEAR + extra, CARRY + extra
         self.c = settings(case, room)
-        self.w = World(self.c, margin)
-        self.p = Planner(self.w, need=need, seed=seed)
+        self.w = World(self.c, margin + extra)
+        self.p = Planner(self.w, need=need + extra, seed=seed)
+        self.p.grasp += extra
         self.budget = budget
         self.limit = self.checks = checks
         self.idle = "stow"            # parked pose of the arm that is not working (shared-carriage study)
@@ -288,6 +309,10 @@ class PickPlace:
         return out
 
     def grasps(self, origin, goal, theta):
+        out = self.usual(origin, goal, theta)
+        return roomier(self.room, origin, out) if self.extra else out
+
+    def usual(self, origin, goal, theta):
         d = self.room
         k = d["item"]
         if k in ROUND:
@@ -439,14 +464,14 @@ class PickPlace:
                          article=tuple(article_pose_at(w, goal, theta)))
         # Cheap keyframe screen before any dense line.
         c, pair, fixed = p.clearance(ctx, both(q[0]))
-        if not fixed or c < NEAR:
+        if not fixed or c < self.near:
             return self.reject("enter", pair)
         c, pair, fixed = p.clearance(placed, both(q[1]))
-        if not fixed or c < NEAR:
+        if not fixed or c < self.near:
             return self.reject("carry", pair)
         pre = why = None
         for cand in pres:
-            ok, c_in, why, q_grip = p.line(ctx, tag, cand, grip, branch, other, need=NEAR)
+            ok, c_in, why, q_grip = p.line(ctx, tag, cand, grip, branch, other, need=self.near)
             if ok:
                 pre = cand
                 break
@@ -463,7 +488,7 @@ class PickPlace:
             for n, (u_, v_) in enumerate(zip(pts, pts[1:])):
                 ends = n in (0, len(pts) - 2)
                 ok, c, why, _ = p.line(carry if ends else free_carry, tag, u_, v_, branch, other,
-                                       need=NEAR if ends else CARRY)
+                                       need=self.near if ends else self.carry)
                 if not ok:
                     break
                 if not ends:
@@ -476,7 +501,7 @@ class PickPlace:
         up, legs, c_carry = best
         away = None
         for cand in aways:
-            ok, c_out, why, _ = p.line(placed, tag, put, cand, branch, other, need=NEAR)
+            ok, c_out, why, _ = p.line(placed, tag, put, cand, branch, other, need=self.near)
             if ok:
                 away = cand
                 break
@@ -498,7 +523,7 @@ class PickPlace:
             for cand in self.standoffs(arm, pre, where, branch):
                 if len(targets) > 4:
                     break
-                ok, _, _, _ = p.line(ctx, tag, cand, pre, branch, other, need=NEAR)
+                ok, _, _, _ = p.line(ctx, tag, cand, pre, branch, other, need=self.near)
                 if not ok:
                     continue
                 q_far, _ = kin.inverse(arm, cand, where, branch)
@@ -643,6 +668,7 @@ class PickPlace:
         prog.gap = z["gap"]
         prog.effort = self.squeeze or (squeeze(d, z["grasp"].force) if d["item"] in ROUND else z["grasp"].force)
         prog.screen = clearance
+        prog.width = z["grasp"].width       # expected jaw opening on the article, for a check after closing
         prog.notes = dict(arm=tag, branch=branch, shift_mm=1000. * z["shift"], grasp=z["grasp"].label,
                           lift_mm=1000. * z["up"], clearance_mm=1000. * clearance, drive_in_mm=1000. * back,
                           place_shift_mm=1000. * float(np.linalg.norm(z["goal"][:2] - goal_pose(d)[0][:2])))
