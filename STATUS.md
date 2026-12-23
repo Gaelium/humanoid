@@ -27,12 +27,12 @@ options off. `known` plans with the exact room, `camera` with one depth frame. *
 |---|---|---|
 | 1 Fast simulation | Merged, three rounds. 4 workers, about 20 familiar-room runs a minute | Compiled stepper 48 of 48 and planner 163 of 163 pairs equal |
 | 2 Score | Merged, three rounds. A small fourth looks at very short contacts and at hands that are too high | "Ready to compare package 3" |
-| 3 Last centimetres | Feel, look, retry, sprung tips and clear the way are built. Feel, look and both are queued against the baseline. Two studies run: the overhead cabinet the camera misses, and the first-build failures | Not yet |
+| 3 Last centimetres | Feel, look, retry, sprung tips and clear the way are built. Feel, look and both are queued against the baseline. One study found that the camera sees the overhead cabinet in 44 of 60 rooms but the estimate drops it; a software fix comes next. A second study, of the first-build failures, is running | Not yet |
 | 4 Real arm | First round running: stock hinge jaw, mock arm, first-day list | Not yet |
-| 5 Hand | CAD, coupons, print plates, model, grip bench. Bench at x0.7 friction, no arm or room: mug, spoon, cuff stand-in and two-handed plate 30 of 30 each, plate rim with one hand 0 of 30. Palm bracket missing | Running |
-| 6 Body | Four bodies, costs, licence terms. Round two measures AhaRobot's dimensions and judges tipping per body | After round two |
+| 5 Hand | CAD, coupons, print plates, model, grip bench. Bench at x0.7 friction, no arm or room: mug, spoon, cuff stand-in and two-handed plate 30 of 30 each, plate rim with one hand 0 of 30. **Print nothing yet** | Not ready: the gear can't be screwed on, rods can slide out, coupons miss the riskiest fits. Being fixed |
+| 6 Body | Four bodies, costs, licence terms, tipping judged per body. With 10% reserve: `outboard155` about $6,000, AhaRobot over $5,500, XLeRobot about $3,550, but XLeRobot plans only 6 of 150 requests | Sums and models right; eight corrections under way |
 
-- After the last merge 136 of 136 tests passed, and 60 of 60 regression runs kept their final state.
+- After the last merge 195 of 195 tests passed, and 60 of 60 regression runs kept their final state.
 - Heat: 4 workers peak at 85 °C, 8 failed at 92 °C. GPU jobs run only when worth it: a full GPU load halves the CPU rate.
 - Cross-machine check: 158 of 159 rows equal so far, 284 rows queued, bar 435 of 443.
 
@@ -40,7 +40,8 @@ options off. `known` plans with the exact room, `camera` with one depth frame. *
 
 1. Score package 3's steps one at a time against the baseline, each checked by a separate agent.
 2. Finish and merge packages 4 to 6: arm predictions as ranges, print files, body comparison.
-3. Progress clips of simulated runs, picked by fixed rules and labelled as simulated (film plan in `CLAUDE.md`).
+3. Progress clips, picked by fixed rules (film plan in `CLAUDE.md`). The film tool is merged and was checked three times. Clip 1 is
+   made: `work/films/sim/1-grid-familiar.mp4` (10 of 15 delivered) and `1-grid-unfamiliar.mp4` (5 of 15), `known` as a first build.
 
 ## Blocked
 

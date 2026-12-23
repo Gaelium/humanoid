@@ -240,6 +240,9 @@ in this phase unless you are package 1; if one would help, describe it under req
   the number is quoted.
 - **Package 2.** The lead allows package 3 to add the planner switches in `score/controllers.py` and, for `second` alone, a list of frames in
   `picture`, each copied and hashed. Checks as for one frame.
+- **Package 4, films.** The film tool is merged. The first-day list says: check the phone's clock, copy the original files (not through a
+  messenger), leave a pause of about twice the film's length between trials, and run `python -m film match` without `--tries`. Until
+  the log stores `trial` and `started_at`, a wrongly named film can pass as certain, so store both before the first real trial.
 - **Everyone.** At 09:06 UTC the CPU had been at 92 to 94 °C from jobs outside the queue. Run one heavy process at a time, and wait while the
   package is above 88 °C.
 
