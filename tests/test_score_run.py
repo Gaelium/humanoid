@@ -3,13 +3,14 @@ import copy
 import json
 from pathlib import Path
 import tempfile
+from types import SimpleNamespace
 import unittest
 
 import mujoco as mj
 import numpy as np
 
 import control
-from rig import g7 as sim
+from rig import api, g7 as sim
 from robot.home import state_hash
 from score import conditions, controllers, regress, run, sets, table, verdict
 from score.observe import Observer
@@ -34,35 +35,78 @@ class Watching(unittest.TestCase):
         self.assertEqual([p for p, _ in watch[0].phases], ["Stand by", "Approach"])
         self.assertEqual(watch[0].report()["touch_count"], 0)
 
-    def touch(self, *ticks):
-        """Ticks of 5 ms: (number, phase, force of hand a or None, another forbidden contact)."""
-        o, t = Observer(), 0.
-        for n, phase, force, accident in ticks:
+    def touch(self, *ticks, grip=5., extra=False):
+        """Ticks of 5 ms: (number, phase, N of hand a on the table or None, and what differs from an open hand sinking at
+        5 mm/s: down (mm/s), jaw (Grip), article (its pad meets it), other (something else touches), tap (N between ticks))."""
+        class Lift:
+            def fk(self, q):
+                return np.array([0., 0., q[0]]), np.array([[0., 0., 1.], [0., 1., 0.], [-1., 0., 0.]])
+        o, t, z, wide = Observer(), 0., .5, api.Grip(.092)
+        o.robot = SimpleNamespace(plan=SimpleNamespace(gap=.092, duration=9.), task=SimpleNamespace(stop=9.), kin=dict(a=Lift(), b=Lift()))
+        o.grips = dict(a=grip, b=9.)
+        for n, phase, force, *more in ticks:
+            more = more[0] if more else {}
             for _ in range(n):
-                o.contact(t, phase, {} if force is None else dict(a=force), dict(a="alpad"), accident, .005)
+                z -= more.get("down", 5.) * 5e-6
+                q = np.array([z, 0., 0., 0., np.pi / 2, 0.])
+                if extra and phase[:1] == "+":                  # package 3's plant: the windows wait
+                    o.robot.task.stop += .005
+                o.command(t, phase, api.Command(t=t, q=dict(a=q, b=q), jaw=dict(a=more.get("jaw", wide), b=more.get("other_jaw", wide)), phase=phase))
+                o.on_article = {"a"} if more.get("article") else set()
+                o.contact(t, {} if force is None else dict(a=force), dict(a="alnose"), more.get("other", False))
+                if more.get("tap"):
+                    o.touch("a", t + .002, more["tap"], "alnose")
                 t += .005
         return o.contacts()
 
-    def test_which_touches_are_deliberate(self):
-        feel = [(10, "+feel", None, False), (12, "+feel", 6., False)]
-        z = self.touch(*feel, (10, "+feel back", 2., False), (50, "Grip", None, False))
-        self.assertEqual((z["accident_s"], z["feel_N"], z["feel_s"], z["touch_count"]), (None, 6., .05, 1))
+    feel = (30, "+feel", None), (12, "+feel", 6.)
+
+    def test_a_deliberate_touch(self):
+        up = dict(down=-20.)
+        z = self.touch(*self.feel, (10, "+feel back", 2., up), (50, "Grip", None))
+        self.assertEqual((z["accident_s"], z["feel_N"], z["tip_N"], z["feel_s"], z["touch_count"]), (None, 6., 6., .15, 1))
         t, = z["touches"]
-        self.assertEqual((t["start"], t["end"], t["peak_N"], t["phase"], t["deliberate"]), (.05, .155, 6., "+feel", True))
-        self.assertIsNone(self.touch(*feel, (55, "+back", 2., False), (50, "Grip", None, False))["accident_s"])    # 0.275 s after
-        late = self.touch(*feel, (70, "+back", 2., False))                                      # still pressing 0.35 s after
-        self.assertEqual((late["feel_N"], late["accident_s"] is None), (None, False))
-        self.assertAlmostEqual(self.touch((10, "Enter", None, False), (12, "Enter", 1., False))["accident_s"], .045)  # brushed the table
-        self.assertIsNotNone(self.touch((10, "Enter", 1., False), (10, "+feel", 1., False))["accident_s"])            # began too early
-        self.assertIsNotNone(self.touch(*feel, (5, "+feel", 6., True))["accident_s"])           # another part touched as well
-        self.assertIsNone(self.touch((3, "Enter", 90., False), (9, "Enter", None, False))["accident_s"])              # 15 ms
-        chatter = [(2, "+feel", 5., False), (2, "+feel", None, False)] * 5
-        self.assertEqual(self.touch(*chatter)["touch_count"], 1)
-        o = Observer()
-        o.closed = "a"                                                                          # feeling with a closed hand
-        for i in range(6):
-            o.contact(.005 * i, "+feel", dict(a=3.), dict(a="alpad"), False, .005)
-        self.assertIsNotNone(o.contacts()["accident_s"])
+        self.assertEqual((t["start"], t["end"], t["peak_N"], t["phase"], t["deliberate"], t["fault"]), (.15, .255, 6., "+feel", True, None))
+        for more in ((55, "+back", 2., up), (10, "+feel", 2., dict(other_jaw=api.Grip(.092, 9.)))):   # 0.275 s after; the other hand holds
+            z = self.touch(*self.feel, more, (50, "Grip", None))
+            self.assertEqual((z["accident_s"], z["feel_N"]), (None, 6.))
+        chatter = [(2, "+feel", 5.), (2, "+feel", None)] * 5
+        self.assertEqual(self.touch((30, "+feel", None), *chatter)["touch_count"], 1)
+
+    def test_what_makes_it_an_accident_from_its_start(self):
+        soft, closing, narrow = dict(down=-20.), dict(jaw=api.Grip(.092, 9.)), dict(jaw=api.Grip(.080))
+        for fault, *ticks in (
+                ("phase", *self.feel, (70, "+back", 2., soft)),                             # still there 0.35 s after feeling
+                ("phase", (30, "Enter", None), (12, "Enter", 6.)),                          # a finger that brushes the table
+                ("phase", (30, "Enter", None), (6, "Enter", 1.), (6, "+feel", 1.)),         # called feeling when it had begun
+                ("jaws", *self.feel, (2, "+feel", 6., closing), (9, "+feel", None)),        # two ticks of closing, as the audit did
+                ("jaws", *self.feel, (2, "+feel", 6., narrow), (9, "+feel", None)),         # and by position
+                ("jaws", (30, "+feel", None, narrow), (12, "+feel", 6., narrow)),           # feeling with a fist
+                ("article", *self.feel, (1, "+feel", 6., dict(article=True)), (9, "+feel", None)),
+                ("speed", (30, "+feel", None), (12, "+feel", 6., dict(down=10.1))),
+                ("speed", (20, "Enter", None, dict(down=50.)), (5, "+feel", None), (12, "+feel", 6.)),     # fast until 25 ms before
+                ("speed", *self.feel, (1, "+feel", 6., dict(down=12.)), (9, "+feel", None)),
+                ("sinking", (30, "+feel", None, dict(down=0.)), (12, "+feel", 6., dict(down=0.))),
+                ("sinking", (30, "+feel", None, soft), (12, "+feel", 6., soft))):
+            z = self.touch(*ticks)
+            start = z["touches"][0]["start"]
+            self.assertEqual((z["touches"][0]["fault"], z["accident_s"], z["feel_N"]), (fault, round(start - .005, 4), None), (fault, ticks))
+        z = self.touch(*self.feel, grip=.17)                                                # reaches into the planned grip
+        self.assertEqual((z["touches"][0]["fault"], z["accident_s"]), ("grip", .145))
+        self.assertIsNotNone(self.touch(*self.feel, (5, "+feel", 6., dict(other=True)))["accident_s"])     # another part touched as well
+        self.assertIsNone(self.touch((3, "Enter", 90.), (9, "Enter", None))["accident_s"])  # 15 ms is no collision
+        limit = self.touch((30, "+feel", None, dict(down=10.)), (12, "+feel", 6., dict(down=10.)))
+        self.assertIsNone(limit["accident_s"])
+
+    def test_the_program_clock_of_a_robot_that_waits(self):
+        """Feeling just before the planned grip takes 0.21 s here. The scorer's windows wait meanwhile, or the touch is too late."""
+        ticks = (20, "Enter", None), *self.feel, (20, "+feel", None), (9, "Grip", None)
+        self.assertIsNone(self.touch(*ticks, grip=.1, extra=True)["accident_s"])
+        self.assertEqual(self.touch(*ticks, grip=.1)["touches"][0]["fault"], "grip")
+
+    def test_a_tap_between_two_ticks_is_recorded(self):
+        z = self.touch((30, "Enter", None), (1, "Enter", None, dict(tap=40.)), (30, "Enter", None))
+        self.assertEqual((z["accident_s"], z["tip_N"], z["touches"][0]["start"]), (None, 40., .152))
 
     def fly(self, heights, hold=0):
         o = Observer()
@@ -97,26 +141,65 @@ class Scorer(unittest.TestCase):
         self.assertAlmostEqual(k.good, .005)
         self.assertGreater(k.carry, carry)
 
-    def test_a_touch_has_the_name_of_its_geom(self):
+    def low(self, above=0., **kw):
+        """A robot whose hand a points down over the worktop, a fingertip ``above`` metres over it. Returns the robot and that pose."""
         r = sets.request(sets.DEV, 1)
         prog = controllers.known(controllers.brief(r, {}), r["room"]).prog
-        bot, o = sim.G7Robot(dict(prog.c, mode="E"), prog), Observer()
-        v, table = bot.v, bot.task.support
-        s = bot.servo
-        low = bot.kin["a"].nudge(v.qpos[s.q][:6], (0., 0., 0.))[0]
-        low[4], low[1:4] = np.pi / 2, (.3, -.5, .2)                     # hand a points down over the worktop
-        for z in np.arange(.9, .3, -.001):                              # and sinks until a fingertip meets it
-            low[0] = z
-            v.qpos[s.q[:6]] = low
+        bot = sim.G7Robot(dict(prog.c, mode="E"), prog, **kw)
+        v, s = bot.v, bot.servo
+        bot.sent = control.make(prog, bot.spec, bot.kin).step(bot.connect())
+        q = v.qpos[s.q].copy()
+        q[1:5] = .9, -1.2, .3, np.pi / 2                                # beside the mug
+        for z in np.arange(1., .8, -.001):
+            q[0] = z
+            v.qpos[s.q] = q
             mj.mj_forward(bot.m, v)
-            pairs = bot.mon.sample(0., .005, bot.task.allowed)
-            if any(b in table and a in bot.mon.pad for a, b in pairs):
+            if any(b in bot.task.support and a in bot.mon.pad for a, b in bot.mon.sample(0., .005, bot.task.allowed)):
                 break
-        o(bot, 0., "Enter", "", pairs)
+        q[0] += above
+        v.joint("aweight").qpos[0] += v.joint("blift").qpos[0] - q[0]   # the counterweight hangs on the same belt
+        v.qpos[s.q] = q
+        for x in (s.cmd, s.raw, s.last):
+            x[:] = q
+        mj.mj_forward(bot.m, v)
+        return bot, q
+
+    def test_a_touch_has_the_name_of_its_geom(self):
+        bot, _ = self.low()
+        o, v, table = Observer(), bot.v, bot.task.support
+        o(bot, 0., "Enter", "", bot.mon.sample(0., .005, bot.task.allowed))
         t, = o.contacts()["touches"]
         met = {bot.m.geom(int(g)).name for pair in v.contact.geom if set(map(int, pair)) & table for g in pair} - {"surface"}
         self.assertIn(t["geom"], met)
         self.assertTrue(any(x[2:] in ("nose", "strip") for x in met), met)
+
+    def test_every_physics_step_is_seen_and_nothing_changes(self):
+        """Hand a sinks 6 mm on to the table in 0.3 s: too fast, and far too hard. With and without observer, on both steppers."""
+        final, seen = [], []
+        for name in ("python", "c"):
+            for watch in ((), (Observer(),)):
+                bot, q = self.low(.003, stepper=sim.STEPPERS[name], observers=watch)
+                self.assertEqual(bot.stepper.name, name)
+                each, count = [], bot.count
+                if watch:
+                    tips, o = watch[0].tips, watch[0]
+                    o.tips = lambda: (each.append(tips()), each[-1])[1]
+                bot.enable()
+                for i in range(80):
+                    q[0] -= .0001 * (i < 60)
+                    bot.step(api.Command(t=.005 * i, q=dict(a=q[:6].copy(), b=q[6:].copy()), base=(0., 0.), phase="+feel",
+                                         jaw={k: api.Grip(bot.plan.gap) for k in "ab"}))
+                final.append((state_hash(bot.v), dict(bot.mon.events), bot.v.qacc_warmstart.tobytes()))
+                if watch:
+                    z = o.contacts()
+                    seen.append(z)
+                    self.assertGreater(len(each), 60 * count)                       # step by step near the table
+                    self.assertEqual(z["tip_N"], max(f.get("a", 0.) for f, _ in each))
+        self.assertEqual([x == final[0] for x in final], [True] * 4)
+        self.assertEqual(seen[0], seen[1])
+        self.assertGreater(seen[0]["tip_N"], 10.)
+        self.assertEqual((seen[0]["touches"][0]["fault"], seen[0]["feel_N"]), ("speed", None))
+        self.assertIn("collision", final[0][1])
 
 
 class Start(unittest.TestCase):
@@ -221,6 +304,8 @@ class Counting(unittest.TestCase):
             self.assertAlmostEqual(z["wilson95"][0], .1500, places=3)
             self.assertIn("2/4", table.text(rows, runs, bad))
             self.assertIn("touch limit 10 N per hand; deliberate touches in 0 runs", table.text(rows, runs, bad))
+            self.assertIn("0 runs are delivered and miss the headline by force alone", table.text(rows, runs, bad))
+            self.assertIn("1 runs are delivered and miss the headline by force alone", table.touching(table.peaks([*runs, made(tap=50.)])))
             with self.assertRaises(ValueError):
                 table.load([batch(d, "a", self.runs()), batch(d, "b", self.runs()[:1])])
 

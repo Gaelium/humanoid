@@ -123,7 +123,8 @@ class G7Robot(api.Robot):
               the encoders read the same as on a robot without it and the first reading gives no zero away. The motors
               rest in the middle of the play. False starts the true joints at the plan, for rows older than 23 December
     seed      seed of the reading noise; hidden from the controller
-    observers called as f(robot, t, phase, closed, pairs) after scoring at each tick; read only
+    observers called as f(robot, t, phase, closed, pairs) after scoring at each tick; read only. While f.near(robot) says
+              so, the rest of the tick runs step by step with f.between(robot, t) after each. The bits stay the same
     """
 
     def __init__(self, c, plan, world=None, zero=None, play=None, sensors=Sensors(), seed=0, stepper=PythonStepper,
@@ -211,6 +212,7 @@ class G7Robot(api.Robot):
         closed = "".join(k for k in "ab" if command.jaw[k].force_N is not None)
         force = tuple(None if command.jaw[k].force_N is None else -command.jaw[k].force_N for k in "aabb")
         x, speed = command.base
+        self.sent = command
         s.drive(goals, x, speed, close=instruments.Jaws(command.jaw["a"].open_m * .5, force=force))
         self.stepper.block(self.i, 1)
         if self.v.time < t or not np.isfinite(self.v.qpos).all():
@@ -220,7 +222,14 @@ class G7Robot(api.Robot):
         self.task.sample(t, self.count * self.dt, command.phase, *self._carried(t, command.phase, closed, pairs))
         for f in self.observers:
             f(self, t, command.phase, closed, pairs)
-        self.stepper.block(self.i + 1, self.count - 1)
+        close = [f for f in self.observers if hasattr(f, "near") and f.near(self)]
+        if close:
+            for j in range(self.i + 1, self.i + self.count):
+                self.stepper.block(j, 1)
+                for f in close:
+                    f.between(self, j * self.dt)
+        else:
+            self.stepper.block(self.i + 1, self.count - 1)
         self.i += self.count
         return self._read()
 

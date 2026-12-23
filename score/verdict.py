@@ -1,15 +1,16 @@
 """What a finished run is worth. Pure functions of a ``run/1`` record, so every number can be recomputed from the log.
 
-delivered_with_touch  the headline (owner answer 4): right end state, no drop or tip, and no accidental contact. A
-                      deliberate fingertip touch on the supporting surface, as score/observe.py defines it, is allowed
-                      up to TOUCH_N per hand. A controller that never feels scores the same here as on delivered.
+delivered_with_touch  the headline (owner answer 4): right end state, no drop or tip, no accidental contact, and no
+                      fingertip pressed on the supporting surface with more than TOUCH_N per hand, however short and
+                      whatever for. A deliberate touch, as score/observe.py defines it, is no accident. So a run with
+                      a hard tap under 20 ms is delivered and still misses the headline: it can be the lower number.
 delivered             right end state, and no collision, drop or tip, where a deliberate touch is a collision too.
 strict                every existing gate as it always was: the credit rule of fable/compare.py. Also needs no drop.
 cause                 seeing, reaching, gripping, carrying, releasing or refusing for a run that missed the headline;
                       "simulation" when the simulator or the harness broke instead of the robot. Seeing: nothing found,
                       an estimate outside its limits, or a first contact with the overhead cabinet the camera missed.
 
-Contacts shorter than 20 ms never were collisions (robot/monitor.py) and are none here. ``deep_contact`` (more than
+Contacts shorter than 20 ms never were collisions (robot/monitor.py) and are none here; only the force limit sees them. ``deep_contact`` (more than
 5 mm of overlap in the contact model) fails strict only. Such a run may count as delivered on physics that cannot be
 trusted, so score/table.py prints how many there are.
 """
@@ -18,7 +19,7 @@ from fable.compare import credited
 END = ("place", "stable", "reorient", "open", "work", "release")
 BROKEN = ("solver", "error")
 CARRY = ("slip", "pair", "shared", "lift", "work", "open")
-TOUCH_N = 10.           # N per hand. My pick: what the dish gate already allows for pressing on the support
+TOUCH_N = 10.           # N per hand, at every physics step. My pick: what the dish gate already allows for pressing on the support
 JUST = .15              # s after the grip closes: a hold lost this early was never a hold
 OFF_MM, TILT = 25., 12. # the placing gates of robot/home.py, asked of the article as the hand opens
 
@@ -41,15 +42,14 @@ def delivered(r):
     return _ended_well(r) and "collision" not in r["events"]
 
 
-def _too_hard(r):
-    return (_seen(r).get("feel_N") or 0.) > TOUCH_N
+def too_hard(r):
+    return (_seen(r).get("tip_N") or 0.) > TOUCH_N
 
 
 def delivered_with_touch(r):
-    if delivered(r):
-        return True
     seen = _seen(r)
-    return bool(_ended_well(r) and seen.get("feel_N") is not None and seen["accident_s"] is None and not _too_hard(r))
+    felt = seen.get("feel_N") is not None and seen["accident_s"] is None
+    return bool(_ended_well(r) and not too_hard(r) and ("collision" not in r["events"] or felt))
 
 
 def gates(r):
@@ -69,10 +69,8 @@ def stage(r):
     w, bad = seen["windows"], wrong_end(r)
     knocks = [seen["drop"]["t"]] if seen.get("drop") else []
     knocks += [r["event_s"]["tip"]] if "tip" in events else []
-    if "collision" in events:
-        knocks += [seen["accident_s"]] if seen["accident_s"] is not None else []
-        if seen["feel_N"] is not None and (_too_hard(r) or not (knocks or bad)):
-            knocks.append(seen["feel_s"])       # a deliberate touch is to blame only if it was too hard or nothing else was wrong
+    knocks += [seen["accident_s"]] if seen["accident_s"] is not None else []
+    knocks += [z["start"] for z in seen["touches"] if z["peak_N"] > TOUCH_N]
     first = min(knocks, default=float("inf"))
     lost, let_go = m.get("first_loss"), seen.get("at_release") or {}
     if first < w["grip"] or bad and {"park", "disturb"} & events:

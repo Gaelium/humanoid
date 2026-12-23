@@ -58,11 +58,13 @@ def cell(rs):
 
 
 def peaks(runs):
-    """Highest force of a deliberate touch and of any fingertip touch, in N, and how many runs had one."""
+    """Highest force of a deliberate touch and of any fingertip touch, in N, how many runs had one, how many went over the limit,
+    and in how many the force alone costs the headline."""
     seen = [(r["metrics"].get("observed") or {}) for r in runs]
     feel, tip = ([z[k] for z in seen if z.get(k) is not None] for k in ("feel_N", "tip_N"))
     return dict(limit_N=verdict.TOUCH_N, feel_runs=len(feel), feel_peak_N=max(feel, default=None),
-                feel_over_limit=sum(x > verdict.TOUCH_N for x in feel), tip_runs=len(tip), tip_peak_N=max(tip, default=None))
+                tip_runs=len(tip), tip_peak_N=max(tip, default=None), over_limit=sum(x > verdict.TOUCH_N for x in tip),
+                force_alone=sum(r["delivered"] and not r["delivered_with_touch"] for r in runs))
 
 
 def summary(runs):
@@ -103,8 +105,10 @@ def pairs(runs):
 
 def touching(p):
     show = lambda x: "none" if x is None else f"{x:.1f} N"
-    return (f"touch limit {p['limit_N']:g} N per hand; deliberate touches in {p['feel_runs']} runs, highest peak {show(p['feel_peak_N'])}, "
-            f"{p['feel_over_limit']} over the limit; any fingertip touch in {p['tip_runs']} runs, highest peak {show(p['tip_peak_N'])}")
+    return (f"touch limit {p['limit_N']:g} N per hand; deliberate touches in {p['feel_runs']} runs, highest peak {show(p['feel_peak_N'])}; "
+            f"any fingertip touch in {p['tip_runs']} runs, highest peak {show(p['tip_peak_N'])}, {p['over_limit']} runs over the limit\n"
+            f"the limit holds for every touch, however short, so \"with touch\" can be lower than \"delivered\": "
+            f"{p['force_alone']} runs are delivered and miss the headline by force alone")
 
 
 def text(rows, runs, bad):
