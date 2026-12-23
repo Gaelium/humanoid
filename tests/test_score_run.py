@@ -152,6 +152,16 @@ class Scorer(unittest.TestCase):
         self.assertAlmostEqual(k.good, .005)
         self.assertGreater(k.carry, carry)
 
+    def test_furniture_has_no_table_to_touch(self):
+        r = sets.request(sets.DEV, 22)
+        prog, watch = controllers.known(controllers.brief(r, {}), r["room"]).prog, Observer()
+        bot = sim.G7Robot(dict(prog.c, mode="E"), prog, observers=(watch,))
+        player, reading = control.make(prog, bot.spec, bot.kin), bot.connect()
+        bot.enable()
+        for _ in range(3):
+            reading = bot.step(player.step(reading))
+        self.assertEqual((watch.report()["touch_count"], watch.near(bot)), (0, False))
+
     def test_a_run_that_stops_early_is_judged_on_its_last_tick(self):
         r = sets.request(sets.DEV, 22)
         self.assertEqual(r["task"], "drawer")

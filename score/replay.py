@@ -22,7 +22,7 @@ import numpy as np
 from .leaks import Leak
 
 ROOT = Path(__file__).resolve().parents[1]
-OPEN = ("control", "rig", "fable", "robot", "bodies", "hardware")       # all the repository that a controller may import
+OPEN = ("control", "rig", "fable", "robot", "bodies", "hardware", "scripts")    # all the repository that a controller may import
 
 
 def flat(c):

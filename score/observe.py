@@ -61,7 +61,7 @@ class Observer:
         self.task, self.support, self.object = robot.task, robot.task.support, robot.task.object
         self.wrench, self.tick = np.zeros(6), robot.count * robot.dt
         self.is_tip = np.isin(np.arange(m.ngeom), list(self.tip))
-        self.top = max(float(robot.v.geom_xpos[b][2] + m.geom_aabb[b][2] + m.geom_aabb[b][5]) for b in self.support)
+        self.top = max(float(robot.v.geom_xpos[b][2] + m.geom_aabb[b][2] + m.geom_aabb[b][5]) for b in self.support) if self.support else -np.inf
         first = plan.path.t[plan.names.index("Grip")]
         self.grips = {k: next((s.t0 for s in plan.segments if k in s.grip), first) for k in "ab"}
 
