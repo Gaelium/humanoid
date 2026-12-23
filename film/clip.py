@@ -1,0 +1,158 @@
+"""One film file: 1920 x 1080, 30 frames a second, H.264 that a phone plays, written to a .partial file first, with a JSON note beside it.
+
+The writer follows robot/film.py (Capture: stream to the encoder, rename when complete, note with hash); colours and fonts are from there.
+"""
+import datetime
+from functools import lru_cache
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+
+from PIL import Image, ImageDraw
+import numpy as np
+
+from . import MOST, SIM, encoder
+
+ff = encoder()
+from robot.film import AMBER, GREY, NAVY, TEAL, WHITE, font     # noqa: E402  it imports the encoder itself
+
+RED, GREEN, INK = "#ff6b5e", "#4ee1a0", "#0d202e"
+W, H, FPS = 1920, 1080, 30
+LEAST = 26              # px, the smallest letters on a 1080p picture that a phone still shows
+
+
+@lru_cache(maxsize=None)
+def face(size, bold=False):
+    return font(size, "Bold" if bold else "Regular")
+
+
+def lines(draw, text, size, width, bold=False, most=9):
+    """Text broken to a width; smaller letters if it needs more than ``most`` lines. -> (lines, size). Never cuts a word off."""
+    while True:
+        out = [""]
+        for word in text.split():
+            longer = (out[-1] + " " + word).strip()
+            if draw.textlength(longer, font=face(size, bold)) <= width or not out[-1]:
+                out[-1] = longer
+            else:
+                out.append(word)
+        if len(out) <= most and max(draw.textlength(x, font=face(size, bold)) for x in out) <= width:
+            return out, size
+        size -= 2
+        if size < LEAST:
+            raise ValueError(f"No room for: {text}")
+
+
+def put(draw, x, y, text, size, color=WHITE, bold=False, width=None, most=1, anchor="la", step=1.28):
+    """Write text and return the y below it."""
+    rows, size = lines(draw, text, size, width or W, bold, most)
+    for row in rows:
+        draw.text((x, y), row, font=face(size, bold), fill=color, anchor=anchor)
+        y += round(size * step)
+    return y
+
+
+class Writer:
+    def __init__(self, path, size=(W, H), watch=None):
+        self.path, self.size, self.n, self.watch = Path(path), size, 0, watch
+        self.partial = self.path.with_name(self.path.stem + ".partial.mp4")
+
+    def __enter__(self):
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        if size()["bytes"] > MOST - 200_000_000:
+            raise SystemExit(f"{SIM} is close to its {MOST / 1e9:.0f} GB")
+        self.out = ff.write_frames(str(self.partial), self.size, fps=FPS, codec="libx264", quality=None, macro_block_size=2,
+                                   output_params=["-crf", "20", "-threads", "2", "-movflags", "+faststart"])
+        self.out.send(None)
+        return self
+
+    def put(self, picture, times=1):
+        if self.watch:
+            self.watch.look()
+        data = np.ascontiguousarray(picture)
+        if data.shape != (self.size[1], self.size[0], 3) or data.dtype != np.uint8:
+            raise ValueError(f"A frame of {data.shape}")
+        for _ in range(times):
+            self.out.send(data)
+        self.n += times
+
+    @property
+    def t(self):
+        return self.n / FPS
+
+    def __exit__(self, kind, value, trace):
+        self.out.close()
+        if kind is not None or not self.n:
+            self.partial.unlink(missing_ok=True)
+            return
+        self.partial.replace(self.path)
+
+    def note(self, **more):
+        from .shoot import sha
+        out = dict(format="film-clip/1", file=self.path.name, sha256=sha(self.path), bytes=self.path.stat().st_size, frames=self.n, seconds=round(self.t, 3), fps=FPS,
+                   size=list(self.size), made=datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"), **more)
+        self.path.with_suffix(".json").write_text(json.dumps(out, indent=1) + "\n")
+        return out
+
+
+def probe(path):
+    """Length, picture size and time of recording of a film, from the encoder's own reading of the file. Changes nothing."""
+    said = subprocess.run([ff.get_ffmpeg_exe(), "-hide_banner", "-i", str(path)], capture_output=True, text=True, errors="replace").stderr
+    length = re.search(r"Duration: (\d+):(\d+):([\d.]+)", said)
+    made = re.search(r"com\.apple\.quicktime\.creationdate\s*:\s*(\S+)", said) or re.search(r"creation_time\s*:\s*(\S+)", said)
+    picture = re.search(r"Video:.*?(\d{2,5})x(\d{2,5})", said)
+    at = None
+    if made:
+        text = re.sub(r"([+-]\d\d)(\d\d)$", r"\1:\2", made.group(1).replace("Z", "+00:00"))
+        text = re.sub(r"\.(\d+)", lambda z: "." + z.group(1)[:6].ljust(6, "0"), text)
+        at = datetime.datetime.fromisoformat(text)
+        at = at if at.tzinfo else at.replace(tzinfo=datetime.timezone.utc)
+    return dict(seconds=length and round(int(length[1]) * 3600 + int(length[2]) * 60 + float(length[3]), 2), recorded=at,
+                size=picture and [int(picture[1]), int(picture[2])])
+
+
+def frames(path, start=0., seconds=None, size=None, fps=FPS):
+    """Pictures of a film from ``start`` on, at ``fps``, fitted into size with bars if the shape differs."""
+    more = ["-r", str(fps)]
+    if size:
+        w, h = size
+        more += ["-vf", f"scale={w}:{h}:force_original_aspect_ratio=decrease,pad={w}:{h}:(ow-iw)/2:(oh-ih)/2:color=0x122431"]
+    before = ["-threads", "2", "-ss", f"{start:.3f}"] + (["-t", f"{seconds:.3f}"] if seconds else [])
+    video = ff.read_frames(str(path), input_params=before, output_params=more)
+    meta = next(video)
+    w, h = size or meta["size"]
+    try:
+        for raw in video:
+            yield np.frombuffer(raw, np.uint8).reshape(h, w, 3)
+    finally:
+        video.close()
+
+
+def look(path, at=None):
+    """Stills of a clip for somebody to look at: start, middle, first event, the last picture before the end card, and the end."""
+    path = Path(path)
+    note = json.loads(path.with_suffix(".json").read_text())
+    if at is None:
+        last = note["seconds"] - 1 / FPS
+        at = sorted({.2, round(.5 * last, 2), *(round(x, 2) for x in note.get("event_at", [])[:1]), round(note.get("card_at", last) - .3, 2), round(last - .1, 2)})
+    out = []
+    for t in at:
+        name = SIM / "stills" / f"{path.stem}-{t:06.2f}.png"
+        name.parent.mkdir(parents=True, exist_ok=True)
+        Image.fromarray(next(frames(path, max(0., t), .5))).save(name)
+        out.append(name)
+    return out
+
+
+def size():
+    """Bytes of all that this package made."""
+    files = [p for d, _, names in os.walk(SIM) for p in (Path(d) / n for n in names) if p.is_file()]
+    films = [p for p in files if p.suffix == ".mp4"]
+    return dict(folder=str(SIM), bytes=sum(p.stat().st_size for p in files), files=len(files), films=len(films), film_bytes=sum(p.stat().st_size for p in films))
+
+
+def canvas(color=NAVY, size=(W, H)):
+    picture = Image.new("RGB", size, color)
+    return picture, ImageDraw.Draw(picture)

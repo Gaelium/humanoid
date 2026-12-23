@@ -68,3 +68,9 @@ paper/draft*
 paper/manuscript*
 MUJOCO_LOG.TXT
 evidence/pending/
+
+# Films stay in work/films, never in git. Patterns match capital letters too: a phone writes .MOV and .HEIC
+*.[mM][pP]4
+*.[mM][oO][vV]
+*.[mM]4[vV]
+*.[hH][eE][iI][cC]

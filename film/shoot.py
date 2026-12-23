@@ -1,0 +1,141 @@
+"""Finds a scored run, repeats it (film/replay.py) and keeps the take only if it is the same run, bit for bit.
+
+A run is named BATCH/CONTROLLER/INDEX/CONDITION, for example base02/known/3/firstbuild. A take is a folder in work/films/sim/takes
+with the model, the joint positions at every tick and take.json: the record, what was compared and the hashes of the files. The
+work is CPU work for the queue; ``job`` is its entry. The drawing (film/draw.py) reads the take and simulates nothing.
+"""
+import hashlib
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+
+from score import sets, table
+from simq import store
+
+from . import MUJOCO, ROOT, SIM
+
+SAME = ("executed", "refusal", "delivered_with_touch", "delivered", "strict", "cause", "events", "event_s", "stepper")
+
+
+class Differs(RuntimeError):
+    """The replay is not the run of the record. There is no clip then."""
+
+
+def sha(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        while block := f.read(1 << 20):
+            h.update(block)
+    return h.hexdigest()
+
+
+def parse(text):
+    batch, controller, index, condition = text.split("/")
+    return dict(batch=batch, controller=controller, index=int(index), condition=condition)
+
+
+def find(ref):
+    """-> (result line, record) of one run. ref may leave options out when only one set of them ran."""
+    hits = []
+    for x in table.lines(ref["batch"]):
+        p = x["params"]
+        if x["entry"] == "score.run:one" and p["index"] == ref["index"] and p["controller"] == ref["controller"] and ref["condition"] in p["conditions"]:
+            if ref.get("options") in (None, table.options(p)):
+                hits.append(x)
+    if len(hits) != 1:
+        raise SystemExit(f"{len(hits)} jobs fit {ref}" + ": " + json.dumps([table.options(x["params"]) for x in hits]) * bool(hits))
+    x, = hits
+    if x["status"] != "done":
+        raise SystemExit(f"The job of {ref} left no record ({x['status']}), so there is nothing to compare a replay with")
+    return x, next(r for r in x["record"]["runs"] if r["condition"]["name"] == ref["condition"])
+
+
+def folder(ref):
+    more = f"-{store.key_of(ref['options'])[:6]}" if ref.get("options") else ""
+    return SIM / "takes" / ref["batch"] / f"{ref['controller']}{more}-{ref['index']:04d}-{ref['condition']}"
+
+
+def order(ref):
+    """The parameters of a queue job for one run: all it needs, so that the job reads no result file."""
+    x, r = find(ref)
+    if r["request"]["set"] == sets.FINAL:
+        raise SystemExit("The final set is not filmed")
+    ref = dict(ref, options=r["options"])
+    return dict(ref=ref, commit=x["commit"], root=str(store.export(x["commit"])), out=str(folder(ref)), record=r,
+                run=dict(x["params"], conditions=[ref["condition"]]))
+
+
+def compare(old, new):
+    """What differs between the record and its replay, and how many hashes were compared."""
+    a, b = old["hashes"], new["hashes"]
+    wrong = [k for k in sorted({*a, *b}) if a.get(k) != b.get(k)] + [k for k in SAME if old[k] != new[k]]
+    if old["executed"] and not a.get("final"):
+        wrong.append("the record has no final state")
+    return wrong, len(a)
+
+
+def replay(kind, job, tmp):
+    """Run film/replay.py in a process of its own. -> what it said"""
+    (tmp / "job.json").write_text(json.dumps(dict(job, out=str(tmp), mujoco=MUJOCO)))
+    done = subprocess.run([sys.executable, "-s", str(ROOT / "film" / "replay.py"), kind, str(tmp / "job.json")], capture_output=True, text=True,
+                          env=store.environment(job["root"]), cwd=job["root"])
+    if done.returncode:
+        raise RuntimeError(f"The replay ended with {done.returncode}: {(done.stderr or done.stdout)[-2500:]}")
+    return json.loads((tmp / "said.json").read_text())
+
+
+def job(p):
+    """simq entry. Leaves the take in p["out"], or raises Differs and leaves nothing."""
+    out = Path(p["out"])
+    if (out / "take.json").exists():
+        old = json.loads((out / "take.json").read_text())
+        if old["record"]["hashes"] == p["record"]["hashes"]:
+            return dict(out=str(out), already=True, same_final_state=True, final=p["record"]["hashes"].get("final"))
+        raise Differs(f"{out} holds a take of another record")
+    tmp = out.with_name(f"{out.name}.part{os.getpid()}")
+    tmp.mkdir(parents=True)
+    try:
+        said = replay("scored", p, tmp)
+        wrong, n = compare(p["record"], said["record"])
+        if wrong:
+            raise Differs(f"The replay of {p['ref']} at {p['commit'][:9]} differs from the record in {', '.join(wrong)}: no take is kept")
+        for name in ("job.json", "said.json"):
+            (tmp / name).unlink()
+        take = dict(format="film-take/1", simulated=True, ref=p["ref"], commit=p["commit"], mujoco=MUJOCO, same_final_state=p["record"]["executed"] or None,
+                    compared=dict(hashes=n, fields=len(SAME)), about=said["about"], record=p["record"], files={f: sha(tmp / f) for f in ("model.mjb", "take.npz")})
+        (tmp / "take.json").write_text(json.dumps(take, indent=1))
+        tmp.rename(out)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    return dict(out=str(out), already=False, same_final_state=take["same_final_state"], final=p["record"]["hashes"].get("final"), compared=take["compared"],
+                bytes=sum(f.stat().st_size for f in out.iterdir()))
+
+
+def shoot(refs, batch=None):
+    """Takes that are missing: through the queue as ``batch``, or one after the other as smoke runs."""
+    orders = [o for o in map(order, refs) if not (Path(o["out"]) / "take.json").exists()]
+    print(f"{len(refs)} runs, {len(refs) - len(orders)} takes are there already")
+    if batch and orders:
+        if not tracked():
+            raise SystemExit("Not submitted")
+        # simq submit --track knows only the packages, and film is none of them. This is the function behind that command.
+        n, commit = store.submit(store.connect(), batch, "film", "HEAD", "film.shoot:job", orders, priority=45, note="replays for films")
+        return print(f"{batch}: {n} jobs added at {commit[:9]}; python -m simq wait {batch} --timeout 540")
+    for o in orders:
+        done = subprocess.run(["nice", "-n", "10", sys.executable, "-s", "-m", "simq", "smoke", "--entry", "film.shoot:job", "--params", json.dumps(o)],
+                              capture_output=True, text=True, cwd=ROOT)
+        said = done.stdout.strip().splitlines()[-1:] if not done.returncode else [done.stderr.strip()[-1500:]]
+        print("/".join(str(o["ref"][k]) for k in ("batch", "controller", "index", "condition")), *said, flush=True)
+        if done.returncode:
+            raise SystemExit(1)
+
+
+def tracked():
+    """The queue runs a commit: is film/ committed as it stands?"""
+    said = subprocess.run(["git", "-C", str(ROOT), "status", "--porcelain", "--", "film"], capture_output=True, text=True).stdout.strip()
+    if said:
+        print(f"Commit film/ first, the queue runs a commit:\n{said}")
+    return not said
