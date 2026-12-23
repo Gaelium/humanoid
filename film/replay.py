@@ -1,7 +1,7 @@
 """Repeats one scored run in the commit of its record and saves what the drawing needs. Called by film/shoot.py as a script in its
 own process, so that all code it imports (score, rig, control, robot, fable, bodies, plant) is that of the record, not of this tree.
 
-    python -s film/replay.py scored JOB.json      JOB: root (an exported commit), out (a new folder), run (parameters of score.run:one)
+    python -s film/replay.py scored JOB.json      JOB: root (an exported commit), out (a new or an empty folder), run (parameters of score.run:one)
     python -s film/replay.py arm JOB.json         JOB: root (a commit with package 4), out, log (robot-run/1); see film/beside.py
 
 It looks through one more observer of rig.g7.G7Robot, which reads after the scorer and writes nothing into the simulation. The
@@ -32,6 +32,15 @@ class Observer:
         for j, (a, b) in enumerate(pairs):              # the test of robot/monitor.py, on the pairs it returns
             if a in mon.robot and not (a in mon.ground and b == mon.floor) and (a, b) not in allowed and (b, a) not in allowed:
                 self.touches.append([t, a, b, *where[j]])
+
+
+def empty(out):
+    """The folder to write into, made when it is not there. One that holds anything is refused, so that no replay lands in another take or among
+    files that are not its own."""
+    if out.is_symlink() or out.exists() and (not out.is_dir() or any(out.iterdir())):
+        raise SystemExit(f"{out} is not an empty folder: a replay writes only into a new or an empty one")
+    out.mkdir(parents=True, exist_ok=True)
+    return out
 
 
 def scored(root, out, run):
@@ -121,7 +130,7 @@ def arm(root, out, log):
 
 def main():
     kind, job = sys.argv[1], json.loads(Path(sys.argv[2]).read_text())
-    root, out = job["root"], runpy.run_path(str(Path(__file__).with_name("__init__.py")))["safe"](job["out"])
+    root, out = job["root"], empty(runpy.run_path(str(Path(__file__).with_name("__init__.py")))["safe"](job["out"]))
     sys.path[0] = root
     os.chdir(root)
     import mujoco as mj
