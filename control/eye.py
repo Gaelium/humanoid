@@ -12,6 +12,9 @@ planner keeps the camera away from the room and a camera that hits something is 
 ``Finder`` looks for the article in one picture. It reads the picture, the encoders of that moment and what the robot believes: shape, size and place of
 the article and the height of its support. It never asks the simulator. ``Eye`` adds up what the pictures say and corrects the hand like control.look.
 The world side, with noise, holes and delay, is plant/camera.py.
+
+In a hand-over the first hand drops its correction before the second one comes, which knows nothing of it. {"eye": {"early": true}} looks and corrects
+on the way to the article too, without stopping. It was tried on a few requests only and is in no list.
 """
 from dataclasses import dataclass
 from functools import cached_property
