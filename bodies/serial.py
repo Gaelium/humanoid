@@ -22,6 +22,11 @@ from robot.rack import NO_LOAD, STALL
 
 from . import arms
 
+try:                            # The compiled stepper notes the inherited functions when it is first loaded, to run in Python where
+    from rig import kernel      # one is patched. Loaded inside ``installed``, it would take the patches for the originals.
+except ImportError:             # package 1 not merged here
+    kernel = None
+
 # A geared pair may give PEAK / 0.6 * EFFICIENCY, because one motor of it can carry 60% of the load. Here one has it all.
 TORQUE = wrist_load.PEAK * wrist_load.EFFICIENCY
 GAIN = TORQUE * STALL / wrist_load.PEAK             # N m at full voltage, as robot.wrist_drive.install

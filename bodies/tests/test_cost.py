@@ -10,7 +10,7 @@ from bodies import cost, table
 def run(body, index, delivered, **extra):
     r = dict(format="run/1", source="sim", request=dict(set="dev", index=index, task="cup", cell="same", familiar=index % 2 == 0),
              controller="known", options={}, body=body, hand="broad", condition=dict(name="none"), delivered=delivered,
-             strict=delivered, refusal=None)
+             delivered_with_touch=delivered, strict=delivered, refusal=None)
     return json.dumps(dict(record=dict(runs=[dict(r, **extra)])))
 
 
@@ -60,19 +60,22 @@ class Table(unittest.TestCase):
     def test_rule(self):
         row = lambda rate, usd: dict(rate=rate, delivered_usd=usd, with_reserve=1.1 * usd)
         a, b = row(.90, 5400.), row(.85, 4500.)
-        self.assertEqual(table.rule(dict(a=a, b=b), 5, 5000)[0], "b")
-        self.assertIsNone(table.rule(dict(a=a, b=row(.84, 4500.)), 5, 5000)[0])
-        self.assertIsNone(table.rule(dict(a=a, b=row(.89, 4600.)), 5, 5000)[0])      # 5,060 with the reserve
-        self.assertEqual(table.rule(dict(a=a, b=b, c=row(.86, 3000.)), 5, 5000)[0], "c")
-        self.assertIsNone(table.rule(dict(a=row(.80, 3000.), b=row(.79, 4000.)), 5, 5000)[0])
-        self.assertIsNone(table.rule(dict(a=a, b=dict(b, rate=None)), 5, 5000)[0])
+        pick = lambda **rows: table.rule(rows, 5, 5000, present="a")[0]
+        self.assertEqual(pick(a=a, b=b), "b")
+        self.assertIsNone(pick(a=a, b=row(.84, 4500.)))
+        self.assertIsNone(pick(a=a, b=row(.89, 4600.)))                 # 5,060 with the reserve
+        self.assertEqual(pick(a=a, b=b, c=row(.86, 3000.)), "c")
+        self.assertEqual(pick(a=a, b=row(.95, 4500.)), "b")             # the best one may be the cheaper one
+        self.assertIsNone(pick(a=a, b=row(.95, 5000.), c=row(.89, 3000.)))      # 6 points behind the best
+        self.assertIsNone(pick(a=row(.80, 3000.), b=row(.79, 4000.)))
+        self.assertIsNone(pick(a=a, b=dict(b, rate=None)))
 
     def test_success_needs_the_same_requests_and_controller(self):
         lines = [run(b, k, delivered=k < 3) for b in bodies.BODIES for k in range(4)]
         t = table.build(list(table.runs(lines)))
-        self.assertEqual(t["rows"]["xlerobot"]["success"]["delivered"], [3, 4])
+        self.assertEqual(t["rows"]["xlerobot"]["success"]["with_touch"], [3, 4])
         self.assertEqual(t["rows"]["xlerobot"]["success"]["familiar"], [2, 2])
-        self.assertEqual(t["recommend"], None)                  # equal success: the cheapest is itself the best
+        self.assertEqual(t["recommend"], "xlerobot")            # made-up equal success: the cheapest under the ceiling
         with self.assertRaises(ValueError):
             table.build(list(table.runs(lines[:-1])))
         with self.assertRaises(ValueError):

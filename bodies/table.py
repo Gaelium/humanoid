@@ -5,10 +5,11 @@
     python -m bodies.table --runs runs.jsonl [--condition NAME] with delivered success of the comparison
     python -m bodies.table --json
 
-Delivered success stays empty until runs of every body exist. The rule of the brief is applied only then:
-recommend the cheapest body that costs less than the best one, delivers within 5 points of it and lands under
-5,000 dollars with a 10 percent reserve. A planning screen is never used in its place.
-Buying is the owner's decision.
+Success is package 2's headline, delivered with touch: a deliberate fingertip touch on the support is allowed up to
+the force limit of score/verdict.py. Plain delivered and strict stand beside it. All three stay empty until runs of
+every body exist, and a planning screen is never used in their place. The rule of the brief is applied only then:
+of the bodies cheaper than the present one, recommend the cheapest that is within 5 points of the best body and
+lands under 5,000 dollars with a 10 percent reserve. Buying is the owner's decision.
 """
 import argparse
 import json
@@ -19,6 +20,7 @@ from . import BODIES, cost
 from .model import DATA, SPEC
 
 WAITING = "waiting for the comparison runs"
+PRESENT = "outboard155"
 
 
 def runs(lines, condition=None):
@@ -31,8 +33,8 @@ def runs(lines, condition=None):
                 yield r
 
 
-def delivered(records):
-    """Per body: delivered / asked, by familiarity and task. A refusal counts as not delivered."""
+def success(records):
+    """Per body: runs that made it / asked, by familiarity and task. A refusal counts as a miss."""
     seen = {}
     for r in records:
         if r["source"] != "sim":
@@ -51,9 +53,10 @@ def delivered(records):
         raise ValueError("Bodies ran different requests")
     out = {}
     for body, rows in seen.items():
-        count = lambda keep: [sum(r["delivered"] for r in rows.values() if keep(r)), sum(1 for r in rows.values() if keep(r))]
-        out[body] = dict(delivered=count(lambda r: True), strict=[sum(r["strict"] for r in rows.values()), len(rows)],
-                         with_touch=[sum(r.get("delivered_with_touch", r["delivered"]) for r in rows.values()), len(rows)],
+        count = lambda keep, what="delivered_with_touch": [sum(r[what] for r in rows.values() if keep(r)),
+                                                           sum(1 for r in rows.values() if keep(r))]
+        everything = lambda r: True
+        out[body] = dict(with_touch=count(everything), delivered=count(everything, "delivered"), strict=count(everything, "strict"),
                          familiar=count(lambda r: r["request"]["familiar"]), unfamiliar=count(lambda r: not r["request"]["familiar"]),
                          refusals=dict(Counter(r["refusal"] for r in rows.values() if r["refusal"])),
                          never={t: n for t in sorted({r["request"]["task"] for r in rows.values()})
@@ -61,23 +64,24 @@ def delivered(records):
     return out
 
 
-def rule(rows, points, ceiling):
+def rule(rows, points, ceiling, present=PRESENT):
     """(name or None, reason) under the brief's rule. ``rows``: body -> dict(rate, delivered_usd, with_reserve)."""
     if any(r["rate"] is None for r in rows.values()):
         return None, WAITING
     best = max(rows, key=lambda b: (rows[b]["rate"], -rows[b]["delivered_usd"]))
-    near = [b for b, r in rows.items() if b != best and r["delivered_usd"] < rows[best]["delivered_usd"]
+    near = [b for b, r in rows.items() if r["delivered_usd"] < rows[present]["delivered_usd"]
             and 100. * (rows[best]["rate"] - r["rate"]) <= points + 1e-9 and r["with_reserve"] < ceiling]
     if not near:
-        return None, f"no cheaper body is within {points} points of {best} and under {ceiling} dollars with the reserve"
+        return None, f"no body cheaper than {present} is within {points} points of {best} and under {ceiling} dollars with the reserve"
     pick = min(near, key=lambda b: rows[b]["delivered_usd"])
-    return pick, f"cheaper than {best}, within {points} points of it and under {ceiling} dollars with the reserve"
+    where = "the best body" if pick == best else f"within {points} points of {best}"
+    return pick, f"cheaper than {present}, {where} and under {ceiling} dollars with the reserve"
 
 
 def build(records=()):
     rates = cost.rates()
-    success = delivered(records)
-    unknown = set(success) - set(BODIES)
+    results = success(records)
+    unknown = set(results) - set(BODIES)
     if unknown:
         raise ValueError(f"Unknown bodies {sorted(unknown)}")
     path = DATA / "screen.json"
@@ -85,10 +89,10 @@ def build(records=()):
     rows = {}
     for body in BODIES:
         money, plan = cost.total(body), screen["bodies"].get(f"{body}/broad", {})
-        found = success.get(body)
+        found = results.get(body)
         rows[body] = dict(
-            title=SPEC[body]["title"], commercial_use=SPEC[body]["commercial_use"], success=found,
-            rate=found["delivered"][0] / found["delivered"][1] if found else None,
+            **{k: SPEC[body][k] for k in ("title", "commercial_use", "licence", "licence_link", "licence_read")}, success=found,
+            rate=found["with_touch"][0] / found["with_touch"][1] if found else None,
             planned=[plan["planned"], plan["asked"]] if plan else None, cannot_plan=plan.get("cannot"),
             cannot_reach=plan.get("cannot_even_without_weight"),
             delivered_usd=float(money["delivered"]), with_reserve=float(money["with_reserve"]), under_ceiling=money["under"],
@@ -104,14 +108,17 @@ def build(records=()):
 
 def show(t):
     share = lambda x: "-" if not x else f"{x[0]}/{x[1]}"
-    print(f"{'body':17} {'delivered':>10} {'familiar':>9} {'unfamiliar':>10} {'planned':>8} {'cost':>9} {'+reserve':>9} "
-          f"{'unconfirmed':>11}  no plan for")
+    print(f"{'body':17} {'with touch':>10} {'delivered':>9} {'strict':>7} {'planned':>8} {'cost':>9} {'+reserve':>9} "
+          f"{'unconfirmed':>11}  {'may be sold':11}  no plan for")
     for body, r in t["rows"].items():
         s = r["success"] or {}
-        print(f"{body:17} {share(s.get('delivered')):>10} {share(s.get('familiar')):>9} {share(s.get('unfamiliar')):>10} "
+        print(f"{body:17} {share(s.get('with_touch')):>10} {share(s.get('delivered')):>9} {share(s.get('strict')):>7} "
               f"{share(r['planned']):>8} {r['delivered_usd']:>9,.2f} {r['with_reserve']:>9,.2f} "
-              f"{r['unconfirmed'][0]:>4}/{r['unconfirmed'][1]:<3} l.  {' '.join(r['cannot_plan'] or []) or '-'}"
-              f"{'' if r['commercial_use'] else '  [no commercial use]'}")
+              f"{r['unconfirmed'][0]:>4}/{r['unconfirmed'][1]:<3} l.  {'yes' if r['commercial_use'] else 'NO':11}  "
+              f"{' '.join(r['cannot_plan'] or []) or '-' if r['planned'] else 'screen not run'}")
+    for body, r in t["rows"].items():
+        if r["licence_link"]:
+            print(f"Licence of {body}: {r['licence']} {r['licence_link']} (read {r['licence_read']})")
     print(f"Recommendation: {t['recommend'] or 'none'} ({t['why']})")
     print(f"Simulation only. Cost with {t['tax']:.0%} tax, {t['duty_china']:.1%} duty on lines from China; reserve {t['reserve']:.0%}.")
 

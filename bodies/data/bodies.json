@@ -16,6 +16,8 @@
   "outboard155": {
    "title": "Outboard155, the existing simulated design",
    "licence": "own design",
+   "licence_link": null,
+   "licence_read": null,
    "commercial_use": true,
    "build": null,
    "solver": "scara",
@@ -38,6 +40,8 @@
   "outboard155_flat": {
    "title": "Outboard155 with a flat forearm",
    "licence": "own design",
+   "licence_link": null,
+   "licence_read": null,
    "commercial_use": true,
    "build": "flat",
    "solver": "scara",
@@ -60,7 +64,9 @@
   },
   "aharobot": {
    "title": "AhaRobot, rebuilt from published numbers",
-   "licence": "README bans any commercial use, including modified versions",
+   "licence": "GPL-3.0 with additional restrictions. README: \"You may not use the material for commercial purposes\", \"Modifications must also prohibit commercial use\", \"This project explicitly prohibits ANY commercial use, including but not limited to selling products based on this project.\"",
+   "licence_link": "https://github.com/hilookas/Astra_Hardwares",
+   "licence_read": "2026-12-22",
    "commercial_use": false,
    "build": "aha",
    "solver": "scara",
@@ -115,7 +121,9 @@
   },
   "xlerobot": {
    "title": "XLeRobot as published, fixed height, 5-axis arms",
-   "licence": "Apache-2.0",
+   "licence": "Apache-2.0: commercial use allowed, licence text and notices stay with copies and changes",
+   "licence_link": "https://github.com/Vector-Wangel/XLeRobot/blob/7af6d56384391a04f5e9ec4978639eb59c0bf113/LICENSE",
+   "licence_read": "2026-12-22",
    "commercial_use": true,
    "build": "xle",
    "solver": "serial5",

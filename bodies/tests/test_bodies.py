@@ -107,6 +107,22 @@ class Models(unittest.TestCase):
             self.assertEqual(compiled("aharobot").arms["a"].shoulder, .21)
         self.assertEqual(model.number("aharobot", "shoulder_half_m"), .18)
 
+    def test_one_inside_another(self):
+        with bodies.using("xlerobot"):
+            now = kin.inverse
+            with bodies.using("xlerobot"):
+                self.assertIs(kin.inverse, now)
+            self.assertIs(kin.inverse, now)
+            with self.assertRaises(RuntimeError), bodies.using("outboard155"):
+                pass
+        self.assertIsNot(kin.inverse, now)
+
+    def test_compiled_stepper_sees_the_patches(self):
+        if serial.kernel is None:
+            self.skipTest("rig/kernel.py is not merged here")
+        before = next(f for _, name, f in serial.kernel.REFERENCE if name == "gravity")
+        self.assertIs(before, serial._gravity)
+
     def test_masses(self):
         for body, want in (("aharobot", 51.), ("xlerobot", 12. - 2. * .113 + 2. * (.7587 - .310 + .030))):
             with self.subTest(body=body), bodies.using(body):

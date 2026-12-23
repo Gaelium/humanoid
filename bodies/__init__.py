@@ -10,7 +10,7 @@ body. A body or hand that cannot do a task is reported as a refusal, never as an
 ``using`` replaces the arm solver, the model builder and, for a 5-axis arm, the grasp generators and the motor law
 inside this process, and puts everything back on exit. It does nothing for outboard155 with the broad hand. A body
 other than outboard155 has its own design name, which the inherited code rejects, so a run that forgets ``using``
-stops instead of quietly measuring the wrong robot.
+stops instead of quietly measuring the wrong robot. Inside ``using``, a second one for the same body changes nothing.
 
 The cad_ hands are those of package 5 (hardware/hand) and need that folder.
 """
@@ -20,6 +20,7 @@ BODIES = {"outboard155": {}, "outboard155_flat": {"design": "outboard155_flat"},
           "xlerobot": {"design": "xlerobot"}}
 HANDS = {"broad": {}, "cad_broad": {"variant": "hand_broad"}, "cad_slim": {"variant": "hand_slim"},
          "cad_pair": {"variant": "hand_pair_tube"}}
+_now = []
 
 
 def settings(body="outboard155", hand="broad"):
@@ -31,11 +32,15 @@ def settings(body="outboard155", hand="broad"):
 @contextlib.contextmanager
 def using(body="outboard155", hand="broad"):
     settings(body, hand)
+    if _now and _now[-1] != body:
+        raise RuntimeError(f"{body} inside {_now[-1]}")
     with contextlib.ExitStack() as stack:
         if hand.startswith("cad_"):
             from hardware.hand import mjcf
             stack.enter_context(mjcf.installed())
-        if body != "outboard155":
+        if body != "outboard155" and not _now:
             from . import planner
             stack.enter_context(planner.installed(body))
+        _now.append(body)
+        stack.callback(_now.pop)
         yield
