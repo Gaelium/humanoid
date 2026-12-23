@@ -2,7 +2,7 @@
 
 Physics, servo, delay, packet loss, monitors and gates are the inherited objects, called in the order
 of ``fable.execute.run``; with no injected error the final state is bit-identical to it
-(tests/test_rig_g7.py). What is new is the wall between robot and controller: the controller gets
+(tests/test_rig.py). What is new is the wall between robot and controller: the controller gets
 ``Reading`` copies with noise, coarseness and delay applied here. Scoring lives on this side and is
 read by the runner through ``score()`` after the run.
 """
@@ -97,12 +97,15 @@ class G7Robot(api.Robot):
 
     world     true room, when the program was planned in a different (believed) room
     zero      rotary encoder zero error to add, rad, shape (12,)     play   rotary play, rad
+    held      the arms stand where they held their goal before the run: every rotary joint is off by minus ``zero``, so
+              the encoders read the same as on a robot without it and the first reading gives no zero away. The motors
+              rest in the middle of the play. False starts the true joints at the plan, for rows older than 23 December
     seed      seed of the reading noise; hidden from the controller
     observers called as f(robot, t, phase, closed, pairs) after scoring at each tick; read only
     """
 
     def __init__(self, c, plan, world=None, zero=None, play=None, sensors=Sensors(), seed=0, stepper=PythonStepper,
-                 observers=()):
+                 observers=(), held=True):
         if c["mode"] not in ("M", "E") and not (c["mode"] == "A" and world is not None):
             raise ValueError("Mode A needs the true room")
         # The scorer keeps its own copy: nothing a controller does can move its windows.
@@ -115,6 +118,9 @@ class G7Robot(api.Robot):
         rotary = np.arange(len(s.q)) % 6 != 0
         if zero is not None:                        # before the wrist drive copies the zeros
             s.sensor.zero = s.sensor.zero + rotary * np.asarray(zero)
+            if held:                                # the servo made above keeps the planned pose as its goal
+                v.qpos[s.q] -= rotary * np.asarray(zero)
+                mj.mj_forward(m, v)
         if play is not None:
             s.play = np.where(rotary, play, s.play)
         s.reach = min(1., plan.reach)

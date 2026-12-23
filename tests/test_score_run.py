@@ -5,6 +5,8 @@ from pathlib import Path
 import tempfile
 import unittest
 
+import numpy as np
+
 import control
 from rig import g7 as sim
 from robot.home import state_hash
@@ -73,6 +75,65 @@ class Watching(unittest.TestCase):
         d = self.fly([.1, .1, .098, .09, .07, .04, .0])
         self.assertEqual((d["t"], d["phase"], d["held"]), (.005, "Transfer", True))
         self.assertAlmostEqual(d["fall_mm"], 100.)
+
+
+class Start(unittest.TestCase):
+    def robots(self, i, name, **kw):
+        r = sets.request(sets.DEV, i)
+        prog = controllers.known(controllers.brief(r, {}), r["room"]).prog
+        e = conditions.Errors(conditions.CONDITIONS[name], 40 + i)
+        world = e.world(r["room"])
+        with conditions.scene(e, r["room"], world):
+            return prog, e, sim.G7Robot(dict(prog.c, mode="A", seed=6), prog, world=world, play=e.play, seed=7, **dict(dict(zero=e.zero), **kw))
+
+    @staticmethod
+    def first(bot):
+        x = bot.connect()
+        return np.concatenate([x.q["a"], x.q["b"]])
+
+    def test_the_first_reading_says_nothing_about_the_zero(self):
+        rot = np.arange(12) % 6 != 0
+        for i in (0, 3, 5, 8, 21, 25):              # one and two arms, table, cupboard, handoff
+            for name in ("tuned", "firstbuild"):
+                prog, e, bot = self.robots(i, name)
+                plain = self.robots(i, name, zero=None)[2]
+                stow, s, q = prog.at(0.)[1].ravel(), bot.servo, self.first(bot)
+                np.testing.assert_array_equal(q, self.first(plain))            # as with no zero error at all
+                self.assertGreater(np.abs(self.first(self.robots(i, name, held=False)[2]) - q).max(), .0015)     # the old leak
+                # What is left is the small zero every simulated robot has, in every condition: under 1 mrad and half a step.
+                self.assertLess(np.abs((q - stow)[rot]).max(), .001 + s.sensor.res[rot].max() / 2 + 1e-9)
+                np.testing.assert_allclose(bot.v.qpos[s.q], stow - rot * e.zero, atol=1e-12)
+                for x in (s.cmd, s.raw, s.last):    # goals live in what the encoder reads; the motor is in mid-play
+                    np.testing.assert_allclose(x, stow, atol=1e-12)
+                self.assertGreater(min((bot.v.qpos[s.q] - s.qmin)[rot].min(), (s.qmax - bot.v.qpos[s.q])[rot].min()), .2)
+                contacts = [sorted(tuple(sorted(map(int, g))) for g in x.v.contact.geom) for x in (bot, plain)]
+                self.assertEqual(*contacts)
+
+    def test_nothing_changes_without_a_zero(self):
+        final = []
+        for kw in (dict(zero=None), dict(zero=None, held=False), dict(zero=np.zeros(12))):
+            prog, _, bot = self.robots(1, "firstbuild", **kw)
+            player, reading = control.make(prog, bot.spec, bot.kin), bot.connect()
+            bot.enable()
+            while bot.i * bot.dt < .3:
+                reading = bot.step(player.step(reading))
+            final.append((state_hash(bot.v), bot.v.qacc_warmstart.tobytes()))
+        self.assertEqual(final[0], final[1])
+        self.assertEqual(final[0], final[2])
+
+    def test_both_steppers_from_the_new_start(self):
+        final = []
+        for name in ("python", "c"):
+            prog, _, bot = self.robots(3, "firstbuild", stepper=sim.STEPPERS[name])
+            self.assertEqual(bot.stepper.name, name, "run bash native/build.sh --strict")
+            player, reading = control.make(prog, bot.spec, bot.kin), bot.connect()
+            bot.enable()
+            seen = []
+            while bot.i * bot.dt < .5:
+                reading = bot.step(player.step(reading))
+                seen.append(np.concatenate([reading.q["a"], reading.q["b"]]))
+            final.append((state_hash(bot.v), np.array(seen).tobytes(), dict(bot.mon.events)))
+        self.assertEqual(*final)
 
 
 class Planning(unittest.TestCase):

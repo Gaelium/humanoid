@@ -9,6 +9,8 @@ Parameters: set, index, controller (known, camera), conditions (names of score.c
 python for the reference; the record says which one ran).
 ``legacy`` reproduces rows of error_test_runs.csv: hidden seeds equal to the request seed, only the article offset
 sideways (``offset`` "scene" shifts everything), and the old feedback player with raw forces. Never use it for a score.
+``start`` "plan" puts the true joints at the planned start instead of where the encoders read it (rig.g7, ``held``), as in
+all batches before 23 December; legacy runs do so by themselves.
 """
 import argparse
 import contextlib
@@ -74,7 +76,7 @@ def _one(p):
                 options=dict(p.get("options", {}), **({"planner": p["planner"]} if p.get("planner") else {})),
                 request={k: request[k] for k in (*record.IDENTITY, "seed")}, refusal=plan.refusal, executed=plan.prog is not None,
                 plan_s=round(time.perf_counter() - t, 3), sim_s=0., duration_s=0., events=[], event_s={})
-    base["request"].update(salt=sha(salt)[:12], legacy=back, claim=p.get("claim"))
+    base["request"].update(salt=sha(salt)[:12], legacy=back, claim=p.get("claim"), start=p.get("start", "plan" if back else "held"))
     hashes = dict(believed_room=sha(plan.believed) if plan.believed else None, room=sha(room))
     metrics = dict(plan.info)
     if image is not None:
@@ -108,7 +110,8 @@ def _execute(r, plan, room, errors, hidden, salt, p, back):
     whole = p.get("offset", "article" if back else "scene") == "scene"
     with conditions.scene(errors if whole else conditions.Errors(conditions.CONDITIONS["none"], 0), start, world):
         robot = build(prog, c, p.get("options", {}), world=world, zero=errors.zero if errors.condition.zero_mrad else None,
-                      play=errors.play, seed=hidden("readings"), stepper=sim.STEPPERS[r["stepper"]], observers=(watch,))
+                      play=errors.play, seed=hidden("readings"), stepper=sim.STEPPERS[r["stepper"]], observers=(watch,),
+                      held=dict(held=True, plan=False)[r["request"]["start"]])
     if back:
         player = old.LegacyPlayer(prog, robot.spec, robot.kin)
         player.robot = robot

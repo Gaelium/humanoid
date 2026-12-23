@@ -60,7 +60,7 @@ class SameRobot(unittest.TestCase):
         world["mu"] *= .7
         prog.c = dict(prog.c, mode="A")
         zero = np.random.default_rng([seed, 4242]).uniform(-1., 1., 12) * .005
-        _, row, _ = through_rig(prog, world=world, zero=zero, play=.015)
+        _, row, _ = through_rig(prog, world=world, zero=zero, play=.015, held=False)      # the start those rows had
         self.assertEqual(row["events"], [])
         self.assertAlmostEqual(row["metrics"]["end_mm"], 8.272794, places=5)
 
