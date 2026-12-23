@@ -3,8 +3,8 @@
 Every scored run is recorded (``Tape``): what the controller was given, every reading, every command. After the last run of
 a job one fresh Python process gets all of that except the commands and drives a new controller with the same readings, the
 runs in reverse order. Its commands must be the same bits. In that process score and simq do not exist, the environment is
-empty, and no file outside the packages a controller may import can be opened. So a controller that peeked at the simulator, the errors, the clock, a file or
-an earlier run gives other commands here, or none.
+empty, and no file outside the packages a controller may import can be opened. So a controller that peeked at the simulator,
+the errors, the clock, a file or an earlier run gives other commands here, or none.
 
 From check_leaks/alone.py of the separate audit (int-check2). It costs about a second per run.
 """

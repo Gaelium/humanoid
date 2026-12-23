@@ -55,7 +55,8 @@ def same_errors(a, b):
     x, y = a["request"], b["request"]
     differ = [k for k in ("start", "offset") if x[k] != y[k]]
     differ += [k for k in ("seed", "salt") if None not in (x[k], y[k]) and x[k] != y[k]]    # a job that failed may not know them
-    return differ + ["condition"] * (a["condition"] != b["condition"])
+    known = all(None not in z["condition"].values() for z in (a, b))
+    return differ + ["condition"] * (known and a["condition"] != b["condition"])
 
 
 def pair(a, b, condition=MAIN, rooms="all"):

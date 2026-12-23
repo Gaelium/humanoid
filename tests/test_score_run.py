@@ -483,6 +483,7 @@ class Counting(unittest.TestCase):
         self.assertEqual([(z["with_touch"], z["n"], z["broke"], z["causes"]) for z in (rows["none"], rows["mid"])],
                          [(1, 3, 2, dict(simulation=2)), (0, 2, 2, dict(simulation=2))])
         self.assertEqual(list(rows["mid"]["tasks"]), ["block", "cup"])
+        self.assertEqual(table.named("low+3")["name"], "low+3")             # package 3's own condition, known in its entry only
         self.assertIn("2 jobs without a result, counted as failures", table.text(table.summary(runs), runs, bad))
 
     def test_the_order_of_the_final_set_is_known_without_opening_it(self):

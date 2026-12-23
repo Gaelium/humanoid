@@ -58,6 +58,11 @@ def options(p):
     return dict(p.get("options", {}), **({"planner": p["planner"]} if p.get("planner") else {}))
 
 
+def named(n):
+    """A condition by its name; one that only the failed job knew keeps the name alone."""
+    return conditions.CONDITIONS[n].record() if n in conditions.CONDITIONS else dict(dict.fromkeys(record.CONDITION), name=n)
+
+
 def failed(x):
     """Records for a job that left none."""
     p = x["params"]
@@ -66,7 +71,7 @@ def failed(x):
                    offset=p.get("offset", "article" if legacy else "scene"), salt=None)
     return [record.check(dict(format=record.RUN, source="sim", request=request, controller=p["controller"], options=options(p),
                               body=p.get("body", "outboard155"), hand=p.get("hand", "broad"), stepper=p.get("stepper", "c"),
-                              condition=conditions.CONDITIONS[n].record(), executed=False, delivered_with_touch=False, delivered=False,
+                              condition=named(n), executed=False, delivered_with_touch=False, delivered=False,
                               strict=False, cause="simulation", refusal="other", events=["error"], event_s={}, hashes={}, plan_s=0., sim_s=0.,
                               duration_s=0., metrics=dict(broke="job", error=f"{x['status']}: {(x.get('error') or '')[-300:]}")))
             for n in p["conditions"]]
