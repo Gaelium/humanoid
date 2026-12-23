@@ -1,0 +1,124 @@
+{
+ "note": "Computed from CAD, not measured. An error is pos_mm (side) or low_mm (height) of the condition plus two standard deviations of what its joint zeros and play do at the frozen grasps. Friction pads on the fingers, if fitted, make every gap smaller.",
+ "source": "arm/results/p4_hinge.json, arm/models/stock_jaw.json",
+ "entry_clearance_mm": 2.0,
+ "objects": {
+  "block": {
+   "what": "wooden block 43 x 34 x 52 mm, gripped across 34 mm; across 43 mm every side margin is 4.5 mm less",
+   "gap_needed_mm": 38.0,
+   "gap_available_mm": 80.0,
+   "gap_opened_mm": 70.0,
+   "may_be_too_low_mm": 14.3,
+   "may_be_too_high_mm": 17.2,
+   "conditions": {
+    "none": {
+     "side_error_mm": 0.0,
+     "side_margin_mm": 18.0,
+     "height_error_mm": 0.0,
+     "height_margin_mm": 14.3,
+     "fits": true
+    },
+    "tuned": {
+     "side_error_mm": 3.8,
+     "side_margin_mm": 14.2,
+     "height_error_mm": 2.7,
+     "height_margin_mm": 11.6,
+     "fits": true
+    },
+    "mid": {
+     "side_error_mm": 10.4,
+     "side_margin_mm": 7.6,
+     "height_error_mm": 8.2,
+     "height_margin_mm": 6.1,
+     "fits": true
+    },
+    "firstbuild": {
+     "side_error_mm": 15.4,
+     "side_margin_mm": 2.6,
+     "height_error_mm": 11.2,
+     "height_margin_mm": 3.1,
+     "fits": true
+    }
+   },
+   "verdict": "Fits under none, tuned, mid, firstbuild."
+  },
+  "spoon": {
+   "what": "handle 12.6 mm wide and 5 mm thick, lying flat",
+   "gap_needed_mm": 16.6,
+   "gap_available_mm": 41.3,
+   "gap_opened_mm": 40.6,
+   "may_be_too_low_mm": 1.0,
+   "may_be_too_high_mm": 0.7,
+   "conditions": {
+    "none": {
+     "side_error_mm": 0.0,
+     "side_margin_mm": 14.0,
+     "height_error_mm": 0.0,
+     "height_margin_mm": 0.7,
+     "fits": true
+    },
+    "tuned": {
+     "side_error_mm": 3.8,
+     "side_margin_mm": 10.2,
+     "height_error_mm": 2.8,
+     "height_margin_mm": -1.8,
+     "fits": false
+    },
+    "mid": {
+     "side_error_mm": 10.9,
+     "side_margin_mm": 3.1,
+     "height_error_mm": 8.5,
+     "height_margin_mm": -7.5,
+     "fits": false
+    },
+    "firstbuild": {
+     "side_error_mm": 15.9,
+     "side_margin_mm": -1.9,
+     "height_error_mm": 11.5,
+     "height_margin_mm": -10.5,
+     "fits": false
+    }
+   },
+   "verdict": "Sideways yes; in height only under none: it has to feel for the table. An object that fits better: a wooden spoon with a handle about 12 mm wide and 10 mm thick, where the hand may be 3.0 mm too low or 4.6 mm too high (assumed size)."
+  },
+  "plate": {
+   "what": "rim of a 160 mm plate with a 5 mm wall, standing in a rack; the table is not involved",
+   "gap_needed_mm": 9.0,
+   "gap_available_mm": 80.0,
+   "gap_opened_mm": 35.0,
+   "may_be_too_low_mm": null,
+   "may_be_too_high_mm": null,
+   "conditions": {
+    "none": {
+     "side_error_mm": 0.0,
+     "side_margin_mm": 15.0,
+     "height_error_mm": 0.0,
+     "height_margin_mm": null,
+     "fits": true
+    },
+    "tuned": {
+     "side_error_mm": 3.8,
+     "side_margin_mm": 11.2,
+     "height_error_mm": 2.9,
+     "height_margin_mm": null,
+     "fits": true
+    },
+    "mid": {
+     "side_error_mm": 10.8,
+     "side_margin_mm": 4.2,
+     "height_error_mm": 9.3,
+     "height_margin_mm": null,
+     "fits": true
+    },
+    "firstbuild": {
+     "side_error_mm": 15.8,
+     "side_margin_mm": -0.8,
+     "height_error_mm": 12.3,
+     "height_margin_mm": null,
+     "fits": false
+    }
+   },
+   "verdict": "This small plate in a rack fits under none, tuned, mid. The 210 mm, 0.38 kg plate of the home scenes does not work: flat on the table its rim fits the gap, but holding it level needs about 2.2 N m at the jaw against 1.77 available (estimate), and upright none of the 9 places is in reach."
+  }
+ }
+}

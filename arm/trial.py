@@ -6,10 +6,12 @@ the pan joint, which no touch on a loose sheet can show, moves the sheet and the
 
 A try works when a person watching would say so: the object left its support by 20 mm, ends within 20 mm of its cross,
 stands or lies as it began (15 degrees), and nothing touches it. ``judge`` applies that to the simulator's true poses;
-at the real arm the owner answers the same three questions.
+at the real arm the owner answers the same three questions. That is ``delivered``. ``strict`` also wants that no part of the
+hand touched the table except where the player feels for it, with at most TOUCH_N. Only the simulator can say that. (score.run scores the home robot and has no such bench.)
 """
 from functools import lru_cache
 import hashlib
+import inspect
 import subprocess
 import time
 
@@ -24,10 +26,11 @@ from .mockbridge import MockBridge, rows
 
 OBJECTS = ("block", "spoon", "plate")
 NEAR, UP, LEAN = .020, .020, np.cos(np.radians(15.))
+TOUCH_N = 10.                                                   # package 2's limit for a deliberate touch, per hand
 TURNS = {"block": (0, 90), "spoon": (0, 90), "plate": (0,)}     # degrees of the long side from the page's x; plate: its rack
-PLAYS = ("rig/api.py", "rig/play.py", *(f"arm/{n}.py" for n in ("kin", "link", "player", "robot", "simbus", "trial")),
+PLAYS = ("rig/api.py", *(f"arm/{n}.py" for n in ("kin", "link", "player", "robot", "simbus", "trial")),
          *(f"arm/bf/{n}.py" for n in ("frames", "grasp", "grid", "ik", "collision", "servo_log")),
-         *(f"arm/models/{n}" for n in ("parallel48.xml", "stock.xml", "servos.json", "joint-limits.json")))     # what decides a prediction
+         *(f"arm/models/{n}" for n in ("stock.xml", "stock_jaw.json", "servos.json", "joint-limits.json")))     # what decides a prediction
 
 
 @lru_cache(maxsize=2)
@@ -70,7 +73,7 @@ def tests(kind, spec, jaw, sheet=None, size=None):
 @lru_cache(maxsize=1)
 def plays_hash():
     """Of the files that decide what the arm does, as they stood when first asked. A prediction holds for these only."""
-    h = hashlib.sha256()
+    h = hashlib.sha256((inspect.getsource(play.run) + inspect.getsource(play.Player.adjust)).encode())     # all that is used of rig/play.py
     for name in PLAYS:
         h.update(name.encode() + b"\0" + (HERE.parent / name).read_bytes())
     return h.hexdigest()
@@ -119,7 +122,7 @@ def header(arm, controller, **more):
                 calibrated=arm.spec.notes["calibrated"], **more)
 
 
-def judge(kind, truth, goal):
+def judge(kind, truth, goal, touches=()):
     """The three questions, answered from the simulator's poses while the arm had torque: without it the arm drops,
     and at the real arm the owner holds it by then. -> (worked, numbers)"""
     truth = [r for r in truth if r["on"]] or truth
@@ -129,10 +132,11 @@ def judge(kind, truth, goal):
     off = float(np.hypot(*(end[:2] - np.array(goal[:2]))))
     key = "x" if kind == "plate" else "up"                      # a plate stands on its edge: compare both its axes
     lean = min(float(np.dot(a["up"], z["up"])), float(np.dot(a[key], z[key])))
+    felt = [any(p <= r["t"] <= q + .3 for p, q in touches) for r in truth]    # deliberate touches, by package 2's rule
     free = z["fixed"] + z["moving"] == 0.
     worked = lift >= UP and off <= NEAR and lean >= LEAN and abs(end[2] - start[2]) < .01 and free
     return bool(worked), dict(lift_mm=round(1000 * lift, 1), off_mm=round(1000 * off, 1), lean_deg=round(float(np.degrees(np.arccos(np.clip(lean, -1, 1)))), 1),
-                              hand_off=bool(free), table_N=max(r["table"] for r in truth))
+                              hand_off=bool(free), table_N=max(r["table"] for r, f in zip(truth, felt) if not f), touch_N=max((r["table"] for r, f in zip(truth, felt) if f), default=0.))
 
 
 def scene(test, condition, seed, sheet, arm=None):
@@ -175,7 +179,7 @@ def cause_of(why, outcome, phase, worked):
         phase, "releasing") if why != "done" else "releasing"
 
 
-def run(test, config, condition, seed, sheet=None, arm=None, name="arm-first", index=0, stream=None, folder=None, wrap=None, true_sheet=None):
+def run(test, config, condition, seed, sheet=None, arm=None, name="arm-first", index=0, stream=None, folder=None, wrap=None, true_sheet=None, options=None):
     """One try on a mock arm -> run/1 record. sheet: where the arm believes the page is; true_sheet: where it is. folder: use the real bridge process and wall-clock time.
     wrap(controller, robot, bridge) -> controller with after(robot, bridge), for fault injection."""
     sheet = nominal_sheet() if sheet is None else np.asarray(sheet)
@@ -183,12 +187,12 @@ def run(test, config, condition, seed, sheet=None, arm=None, name="arm-first", i
     true, _ = scene(test, condition, seed, sheet if true_sheet is None else true_sheet, arm)
     kin, t0 = kinematics(config.jaw), time.time()
     rec = dict(format=record.RUN, source="mock", request=dict(set=name, index=index, task=test["object"], cell="sheet", familiar=True, test=test, seed=seed, arm=arm),
-               controller="arm.player", options={}, body=f"am-arm200-{config.side}", hand=config.jaw, stepper="python",
+               controller="arm.player", options=options or {}, body="am-arm200", hand=config.jaw, stepper="python",
                condition=dict(dict(name="none", pos_mm=0., low_mm=0., zero_mrad=0., play_mrad=0., mu_scale=1.), **condition),
                executed=True, delivered=False, strict=False, cause="refusing", refusal=None, events=[], event_s={}, metrics={},
                hashes=dict(code=plays_hash()), plan_s=0., sim_s=0., duration_s=0.)
     try:
-        c = player.make(believed, robot.spec_for(config), {robot.TAG: kin})
+        c = player.make(believed, robot.spec_for(config), {robot.TAG: kin}, **(options or {}))
     except player.Refusal as e:
         return record.check(record.clean(dict(rec, executed=False, refusal=e.why, plan_s=time.time() - t0)))
     rec["plan_s"], t1 = time.time() - t0, time.time()
@@ -210,13 +214,14 @@ def run(test, config, condition, seed, sheet=None, arm=None, name="arm-first", i
         if b:
             b.stop()
     phase = c.segs[min(c.k, len(c.segs) - 1)].phase
-    worked, numbers = judge(test["object"], truth, place(test, sheet if true_sheet is None else true_sheet)["goal"])
+    worked, numbers = judge(test["object"], truth, place(test, sheet if true_sheet is None else true_sheet)["goal"],
+                            [(a.t0 + p, a.t0 + q) for p, q in c.touches])
     worked = worked and why == "done" and c.outcome == "finished"
     events = [] if why == "done" else [why]
     if why == "done" and c.outcome != "finished":
         events = [c.outcome.split(":")[0]]
-    rec.update(delivered=worked, strict=worked and not events, cause=cause_of(why, c.outcome, phase, worked), events=events, sim_s=time.time() - t1, duration_s=a.reading.t,
-               metrics=dict(numbers, stop=why, detail=a.why[1], torque_cut=a.why[2], outcome=c.outcome, phase=phase))
+    rec.update(delivered=worked, strict=worked and not events and numbers["table_N"] == 0. and numbers["touch_N"] <= TOUCH_N, cause=cause_of(why, c.outcome, phase, worked), events=events, sim_s=time.time() - t1, duration_s=a.reading.t,
+               metrics=dict(numbers, stop=why, detail=a.why[1], torque_cut=a.why[2], outcome=c.outcome, phase=phase, felt_mm=None if c.felt is None else round(1e3 * c.felt, 2)))
     if log:
         log.end(a.reading.t, outcome=c.outcome, stop=why)
     return record.check(record.clean(rec))

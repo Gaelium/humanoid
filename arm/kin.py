@@ -1,4 +1,5 @@
-"""Kinematics of the AM-ARM200 behind ``rig.api.Kinematics``, and the two jaws it may carry.
+"""Kinematics of the AM-ARM200 behind ``rig.api.Kinematics``. The built arm carries its stock hinge jaw; the printed 48 mm
+jaw is kept as a finished model that no grasp, prediction or checklist uses.
 
 Frame: the arm's own base. Origin on the table under the pan axis, z up, the arm reaches along -y at
 q = 0. The solver is bimanual-fold's (arm/bf/ik.py) with tighter tolerances: theirs, 0.5 mm, is as large as
@@ -20,7 +21,11 @@ MODELS = HERE / "models"
 JOINTS = ARM_JOINTS
 ROLES = ("pan", "shoulder", "elbow", "wrist_pitch", "wrist_yaw", "wrist_roll")
 CONFIG = IKConfig(pos_tol=5e-5, rot_tol=5e-4, max_iters=200)
-FACE = .007             # m from the TCP to the fixed finger's grip face, against the closing direction
+PAN = 1.5
+CLOSED = 1.112          # rad where the tips meet. bimanual-fold plans to 1.069 (3.4 mm open); the CAD's stop is at 1.169
+# The fixed finger's tip edge from the TCP, along the closing and the approach axis (m), and how far its grip face leans from
+# the approach axis (rad): with the hand leaned by this towards the fixed finger the face stands along the approach.
+FINGER = {"stock": (-.00696, .01044, .0855), "parallel48": (-.007, .011, 0.)}
 
 
 def frame(approach, closing):
@@ -29,22 +34,24 @@ def frame(approach, closing):
     return np.column_stack([a, c, np.cross(a, c)])
 
 
-def pointing(heading, tilt, roll=0.):
+def pointing(heading, tilt, roll=0., lean=0.):
     """Hand pointing along ``heading`` and down by ``tilt`` (pi/2 = straight down). roll 0: the jaws close
-    horizontally, across the heading. roll pi/2: they close upwards, fixed finger below."""
+    horizontally, across the heading. roll pi/2: they close upwards, fixed finger below. lean: then turned about the
+    hinge's direction so that the tips move towards the fixed finger's side."""
     u = np.array([np.cos(heading), np.sin(heading), 0.])
     a = np.cos(tilt) * u - np.sin(tilt) * np.array([0., 0., 1.])
     side = np.array([-u[1], u[0], 0.])
     up = np.cross(side, a)
     up = up if up[2] >= 0. else -up
-    return frame(a, np.cos(roll) * side + np.sin(roll) * up)
+    c = np.cos(roll) * side + np.sin(roll) * up
+    return frame(np.cos(lean) * a - np.sin(lean) * c, np.cos(lean) * c + np.sin(lean) * a)
 
 
 class ArmKinematics(api.Kinematics):
     def __init__(self, jaw):
         self.model = mj.MjModel.from_xml_path(str(MODELS / f"{jaw}.xml"))
-        self.jaw = jaw_map(jaw, self.model)
-        self.solver = ArmIK(self.model, "", tcp=TCP_FIXED_JAW, limits=load_planning_limits(), config=CONFIG)
+        self.jaw, self.finger = jaw_map(jaw), FINGER[jaw]
+        self.solver = ArmIK(self.model, "", tcp=TCP_FIXED_JAW, limits=limits(), config=CONFIG)
         self.lower, self.upper = self.solver.lo, self.solver.hi
 
     def fk(self, q, base_x=0.):
@@ -83,49 +90,28 @@ class JawMap:
         return float(-(b[k + 1] - b[k]) / (a[k + 1] - a[k]))
 
 
-def stock_map(model):
-    """Hinged jaw: gap between the fixed grip face and the moving jaw's boxes over the last 21 mm of the
-    fixed finger (0.083 to 0.104 m along the approach), from the box model. Measure it on the real jaw."""
-    d = mj.MjData(model)
-    fixed, moving, joint = model.body("Fixed_Jaw").id, model.body("Moving_Jaw").id, model.joint("gripper")
-    geoms = [g for g in range(model.ngeom) if model.geom_bodyid[g] == moving]
-    angle, gap = np.arange(-1.2, 1.069, .01), []
-    for a in angle:
-        d.qpos[joint.qposadr[0]] = a
-        mj.mj_kinematics(model, d)
-        F, o = d.xmat[fixed].reshape(3, 3), d.xpos[fixed]
-        best = np.inf
-        for g in geoms:                                             # sample the outline, 1 mm apart
-            R, s = F.T @ d.geom_xmat[g].reshape(3, 3), model.geom_size[g]
-            c = F.T @ (d.geom_xpos[g] - o)
-            u = np.linspace(-1., 1., 97)
-            for i, j in ((0, 1), (1, 0), (0, 2), (2, 0), (1, 2), (2, 1)):
-                k = 3 - i - j
-                for e in (-1., 1.):
-                    for f in (-1., 0., 1.):
-                        x = np.zeros((97, 3))
-                        x[:, i], x[:, j], x[:, k] = u * s[i], e * s[j], f * s[k]
-                        x = c + x @ R.T
-                        x = x[(x[:, 2] >= .083) & (x[:, 2] <= .104)]
-                        if len(x):
-                            best = min(best, x[:, 0].min())
-        gap.append(best + .010)
-    gap = np.array(gap)
-    keep = np.isfinite(gap) & (gap > 0.) & (gap < .100)
-    a, g = angle[keep], np.minimum.accumulate(gap[keep])
-    fall = np.r_[True, np.diff(g) < -1e-6]
-    a, g = a[fall], g[fall]
-    zero = a[-1] + g[-1] * (a[-1] - a[-6]) / (g[-6] - g[-1])
-    return JawMap(tuple(map(float, (*a, zero, zero + .4))), tuple(map(float, (*g, 0., -.4 * (g[-6] - g[-1]) / (a[-1] - a[-6])))))
+def stock_map():
+    """Hinged jaw: the smaller of the gaps at the tips and 21 mm behind them, from CAD (models/stock_jaw.json), until the
+    tips meet. Measure one opening on the real jaw."""
+    rows = [r for r in json.loads((MODELS / "stock_jaw.json").read_text())["rows"] if r["joint7_rad"] < CLOSED]
+    q, gap = np.array([[r["joint7_rad"], 1e-3 * min(r["tip_gap_mm"], r["gap_21mm_back_mm"])] for r in rows]).T
+    end = gap[-1] + (gap[-1] - gap[-2]) / (q[-1] - q[-2]) * (CLOSED - q[-1])
+    keep = np.r_[True, np.diff(np.minimum.accumulate(gap)) < 0.]
+    return JawMap((*map(float, q[keep]), CLOSED), (*map(float, gap[keep]), float(end)))
 
 
 PARALLEL48 = JawMap((0., .052), (.048, -.004))
 
 
-def jaw_map(jaw, model=None):
-    if jaw == "parallel48":
-        return PARALLEL48
-    return stock_map(model or mj.MjModel.from_xml_path(str(MODELS / "stock.xml")))
+def jaw_map(jaw):
+    return PARALLEL48 if jaw == "parallel48" else stock_map()
+
+
+def limits():
+    """(6, 2) planning limits, rad. Pan stays within 1.5: beyond that the turning link meets the clamps on the base."""
+    x = load_planning_limits()
+    x[0] = np.clip(x[0], -PAN, PAN)
+    return x
 
 
 def servos():

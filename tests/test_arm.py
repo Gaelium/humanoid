@@ -14,13 +14,13 @@ from arm import calibrate, checklist, fit, link, player, predict, robot, run, se
 from arm.bridge import drivers
 from rig import api, play, record
 
-CONFIG = setup.mock_config("left", "parallel48")
+CONFIG = setup.mock_config()
 TEST = dict(object="block", pick="P4", goal="P6", turn=90)
 AT = trial.place(TEST, trial.nominal_sheet())
 
 
 def arm(**kw):
-    q0 = player.home(trial.kinematics("parallel48"))
+    q0 = player.home(trial.kinematics("stock"))
     scene, _ = trial.scene(TEST, {}, 1, trial.nominal_sheet())
     a, bus = trial.direct(CONFIG, scene, q0, **kw)
     return a, bus, q0
@@ -157,7 +157,7 @@ class Loop(unittest.TestCase):
 
     def test_a_slow_bus_still_works(self):
         """Seven servos may take 0.11 s to read on the real USB adapter."""
-        c = player.make(AT, robot.spec_for(CONFIG), {"a": trial.kinematics("parallel48")})
+        c = player.make(AT, robot.spec_for(CONFIG), {"a": trial.kinematics("stock")})
         a, bus, _ = arm()
         a.link.t.cost = lambda op: .11 if op == "read_state" else .005
         self.assertEqual(play.run(a, c), "done", a.why)
@@ -226,16 +226,58 @@ class Answers(unittest.TestCase):
 
 class Owner(unittest.TestCase):
     def real(self, **kw):
-        return setup.check(dict(dict(side="left", jaw="stock", port="/dev/ttyACM0", base_on_table=True, profile=dict(calibrated=True)), **kw))
+        return setup.check(dict(dict(port="/dev/ttyACM0", base_fixed=True, profile=dict(setup.mock_profile(), calibrated=True)), **kw))
 
     def test_nothing_about_the_built_arm_has_a_default(self):
         for k in setup.ASK:
-            c = dict(side="left", jaw="stock", port="x", base_on_table=True, profile={})
+            c = dict(port="x", base_fixed=True, profile={})
             del c[k]
             with self.assertRaisesRegex(setup.Refused, k):
                 setup.check(c)
         with self.assertRaises(setup.Refused):
             setup.owner_config("/nonexistent/arm.json")
+        with self.assertRaisesRegex(setup.Refused, "base"):     # and it stays off until the owner has said the base is fixed
+            self.real(base_fixed=False)
+        self.assertEqual({setup.mock_config().jaw, self.real().jaw}, {"stock"})
+
+    def test_no_torque_before_every_joint_was_seen_to_turn_right(self):
+        a, bus, q0 = arm()
+        a.connect()
+        at = [a.kin["a"].model.joint(n).qposadr[0] for n in (*robot.K.JOINTS, "gripper")]
+        asked = []
+
+        def ask(text, wrong=None):
+            asked.append(text)
+            k = sum("Now" in x for x in asked) - 1
+            if "Now" in text:
+                bus.d.qpos[bus.qa[k]] += -.25 if k == wrong else .25
+            elif "Set the inner" in text:
+                bus.d.qpos[bus.qa[6]] = calibrate.GAP_RAD + .1           # servo 7's zero is 0.1 rad off
+            return "45.0"
+        self.assertEqual(len(at), 7)
+        with tempfile.TemporaryDirectory() as tmp:
+            good = calibrate.check_joints(a, Path(tmp) / "joints.json", ask, lambda s: None)
+            self.assertTrue(good["ok"], good)
+            self.assertAlmostEqual(good["jaw"]["zero_ticks"], 2048 + .1 * 651.9, delta=6)
+            self.assertEqual(fit.jaw_zero(tmp, dict(zero_ticks=None, unknown={}))["zero_ticks"], dict(gripper=good["jaw"]["zero_ticks"]))
+            asked.clear()
+            bad = calibrate.check_joints(a, Path(tmp) / "joints.json", lambda s: ask(s, 3), lambda s: None)
+        self.assertEqual([r["ok"] for r in bad["rows"]], [True] * 3 + [False] + [True] * 3)
+        for joints in (None, dict(good, ok=False), dict(good, turns=[])):
+            with self.assertRaisesRegex(setup.Refused, "joint check"):
+                setup.guard_motion(self.real(joints=joints))
+        setup.guard_motion(self.real(joints=good))
+
+    def test_the_words_of_the_joint_check_are_the_model_s(self):
+        k = trial.kinematics("stock")
+        q = player.home(k)                                      # reaches along -y: right is -x, up is +z
+        p, R = k.fk(q)
+        tip = lambda x: k.fk(x)[0] - p
+        d = [tip(q + .1 * e) for e in np.eye(6)]
+        self.assertTrue(d[0][0] < -.01 and d[1][2] > .01 and d[2][2] > .01 and d[3][2] < -.005 and d[4][0] < -.005, d)
+        turned = k.fk(q + .1 * np.eye(6)[5])[1]
+        self.assertGreater(float(np.cross(R[:, 1], turned[:, 1]) @ R[:, 0]), .09)       # about the way it points: clockwise from behind
+        self.assertLess(k.jaw.to_open(1.), k.jaw.to_open(.5))
 
     def test_the_real_arm_needs_the_owner(self):
         class Tty:
@@ -278,11 +320,22 @@ class Owner(unittest.TestCase):
 
     def test_the_owner_page(self):
         page = checklist.checklist()
-        at = [page.index(x) for x in ("1. Sizes", "2. Grip and slip", "3. Camera depth", "4. Arm calibration", "Block, 20 tries", "Spoon, 20 tries", "Plate rim, 20 tries")]
+        at = [page.index(x) for x in ("1. Fix the base", "2. Wake it up", "3. Calibrate", "4. First pick", "Block, 20 tries", "Spoon, 20 tries", "Plate rim, 20 tries", "Camera depth")]
+        self.assertNotIn("48 mm", page)
         self.assertEqual(at, sorted(at))
         self.assertEqual(len(checklist.blanks()["depth"]), 15)
         for k in setup.ASK:
             self.assertIn(k, page)
+
+
+class Feel(unittest.TestCase):
+    def test_the_spoon_is_found_on_a_table_3_mm_too_high(self):
+        test = dict(object="spoon", pick="P5", goal="P8", turn=90)
+        r = trial.run(test, CONFIG, dict(low_mm=3.), 1, options=dict(feel=True))
+        self.assertTrue(r["delivered"], r["metrics"])
+        self.assertAlmostEqual(r["metrics"]["felt_mm"], 3., delta=.6)
+        self.assertTrue(0. < r["metrics"]["touch_N"] <= trial.TOUCH_N)
+        self.assertFalse(trial.run(test, CONFIG, dict(low_mm=3.), 1)["delivered"])
 
 
 class Numbers(unittest.TestCase):
@@ -317,10 +370,8 @@ class Numbers(unittest.TestCase):
             f.flush()
             with self.assertRaisesRegex(setup.Refused, "not committed"):
                 predict.check(f.name, CONFIG, "block")
-        for path in predict.FOLDER.glob("*.json"):          # those that are committed are for this code
-            p = json.loads(path.read_text())
-            self.assertTrue(p["simulated"] and p["status"] == "uncalibrated" and p["assumed"])
-            self.assertTrue(all(len(o["tests"]) in (0, 20) for o in p["objects"].values()))
+        for path in predict.FOLDER.glob("*.json"):          # nothing is frozen before the arm is calibrated
+            self.assertEqual(json.loads(path.read_text())["status"], "calibrated")
 
     def test_tries_are_taken_in_order_and_kept(self):
         with tempfile.TemporaryDirectory() as tmp:

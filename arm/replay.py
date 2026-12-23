@@ -19,8 +19,8 @@ def replay(rows, errors=None, seed=0):
     """errors: simbus.errors(...) or None for a perfect arm. -> differences, and the outcome if the log has a test."""
     head = rows[0]
     spec, test = head["robot"], head.get("test")
-    side, jaw = spec["name"].split("-")[2:4]
-    config = setup.mock_config(side, jaw)
+    jaw = spec["name"].split("-")[2]
+    config = setup.mock_config(jaw)
     for j, m in zip(config.profile["joints"], spec["mapping"]):
         j.update(m)                                             # the zeros the arm had, not today's
     reads = [r for r in rows if r["kind"] == "read" and r["fresh"]]
@@ -73,7 +73,7 @@ def job(p):
     with tempfile.TemporaryDirectory(prefix="arm-") as tmp:
         for n, t in enumerate(p["tests"]):
             path = Path(os.environ.get("SIMQ_OUT", tmp)) / f"run{n}.jsonl"
-            r = trial.run(t, setup.mock_config("left", p.get("jaw", "parallel48")), p["condition"], p["seed"] + n,
+            r = trial.run(t, setup.mock_config(), p["condition"], p["seed"] + n,
                           stream=path, folder=Path(tmp) / str(n), name="arm-replay", index=n)
             rows = record.read_stream(path)
             out.append(dict(test=t, record=r, with_its_errors=replay(rows, simbus.errors(p["condition"], p["seed"] + n), p["seed"] + n), without=replay(rows)))

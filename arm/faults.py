@@ -92,7 +92,7 @@ class Injector:
         self.found = dict(before=before, later=bridge.events(), applied=applied[0] if applied else None, stopped=arm.stopped_at, told=arm.told_at)
 
 
-def case(kind, moment, side="left", jaw="parallel48", folder=None):
+def case(kind, moment, folder=None):
     """One fault at one moment -> run/1 record whose metrics hold the fault's timing and verdict."""
     seen = {}
 
@@ -101,7 +101,7 @@ def case(kind, moment, side="left", jaw="parallel48", folder=None):
         return seen["i"]
     with tempfile.TemporaryDirectory(prefix="arm-") as tmp:
         folder = Path(folder or tmp) / f"{kind}-{moment}"
-        r = trial.run(dict(object="block", pick="P4", goal="P6", turn=90), setup.mock_config(side, jaw), {}, 1, name="arm-faults",
+        r = trial.run(dict(object="block", pick="P4", goal="P6", turn=90), setup.mock_config(), {}, 1, name="arm-faults",
                       folder=folder, stream=None if folder is None else _made(folder) / "run.jsonl", wrap=wrap)
     i, m = seen["i"], r["metrics"]
     f, reason, cut = i.found, m["stop"], m["torque_cut"]
@@ -127,15 +127,15 @@ def _made(folder):
 
 
 def job(p):
-    """simq entry. p: kinds, moments, and optionally side and jaw."""
+    """simq entry. p: kinds, moments."""
     out = os.environ.get("SIMQ_OUT")
-    runs = [case(k, m, p.get("side", "left"), p.get("jaw", "parallel48"), out) for k in p["kinds"] for m in p.get("moments", MOMENTS)]
+    runs = [case(k, m, out) for k in p["kinds"] for m in p.get("moments", MOMENTS)]
     return dict(runs=runs, ok=sum(r["metrics"]["fault"]["ok"] for r in runs), of=len(runs))
 
 
-def jobs(**more):
+def jobs():
     """One queue job per fault, each at the three moments."""
-    return "\n".join(json.dumps(dict(kinds=[k], **more)) for k in KINDS) + "\n"
+    return "\n".join(json.dumps(dict(kinds=[k])) for k in KINDS)
 
 
 def table(batch):
@@ -149,4 +149,4 @@ def table(batch):
 
 
 if __name__ == "__main__":
-    print(json.dumps(table(sys.argv[1]), indent=1) if len(sys.argv) > 1 else jobs().strip())
+    print(json.dumps(table(sys.argv[1]), indent=1) if len(sys.argv) > 1 else jobs())

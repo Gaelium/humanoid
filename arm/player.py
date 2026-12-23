@@ -1,12 +1,17 @@
-"""Plans and plays the three first tests on one arm: a block, a spoon and the rim of a standing plate.
+"""Plans and plays the three first tests on one arm with a hinge jaw: a block, a spoon and the rim of a standing plate.
 
 A test is ``dict(object, pick=(x, y, yaw), goal=(x, y, yaw), size=None)`` in the arm's base frame, metres and radians: where the
 object is believed to be. The planner sees that, the robot spec and its kinematics, nothing else.
 
 ``ArmPlayer`` is a ``rig.play.Player``: it plays the plan by ``reading.t``, waits at each phase's end until the arm has
 arrived, and passes every command through ``adjust``, where a controller can correct it from the readings.
-After closing it looks at the jaw: closed on nothing means go home and say so. It does not feel for the surface
-and does not retry. That is package 3's work, to be compared with this.
+After closing it looks at the jaw: closed on nothing means go home and say so. It feels for the table only if asked to
+(option "feel") and does not retry; package 3's controller can take its place.
+
+The hinge jaw's moving tip swings on an arc. It reaches up to 3.7 mm further than the fixed tip while it closes, so every
+height is taken over the whole swing from the kinematics, and the hand leans: 4.9 degrees towards the fixed finger for a
+block, whose side then lies flat on that finger, and 7 degrees the other way for a spoon, which levels the two tips
+(arm/results/p4_hinge.json).
 """
 from dataclasses import dataclass
 
@@ -19,11 +24,19 @@ from .robot import TAG
 
 HOME = ((0., -.24, .16), 52.)       # start and end pose: jaws forward of the base, clear of everything on the table
 SPEED = .6                          # rad/s at the fastest joint
-CLEAR = .004                        # m between any part of the hand and the believed table while closing on a block
+CLEAR = {"block": .004, "spoon": .001}      # m between any part of the hand and the believed table over the whole closing swing
+SIDE = {"block": .018, "spoon": .014, "plate": .015}    # m free on each side of the object before closing
+LEAN = {"block": 1., "spoon": -.1222, "plate": 1.}      # block and plate: times the fixed face's own lean; spoon: rad
+DEPTH = .033                        # m from the fixed tip that the object may reach in along the finger; further in is the hinge
+BITE = .020                         # m the tips reach in from the plate's edge
+# Option "feel": with the jaw open the hand comes down slowly beside the object until the joint loads say it stands on the table,
+# goes up again by CLEAR and only then closes. There is no force cell: the force is worked out from shoulder, elbow and wrist.
+FEEL_M, FEEL_SPEED = .012, .005     # m above and below the believed height that is searched, m/s
+FEEL_N = 2.0                        # that force in two readings in a row is the table
 # m, unless a test brings its own "size": length, width, height; plate: diameter, height, foot diameter, wall. Block and
 # spoon are the nominal articles of robot/home_layout.py. The plate is smaller than theirs (210 mm): it must stand upright.
 SIZES = {"block": (.043, .034, .052), "spoon": (.175, .0126, .005), "plate": (.160, .014, .096, .005)}
-FORCE = {"block": 10., "spoon": 10., "plate": 12.}
+FORCE = {"block": 10., "spoon": 10., "plate": 10.}
 PHASES = ("approach", "reach", "close", "lift", "carry", "lower", "open", "leave", "home")
 
 
@@ -52,10 +65,10 @@ class Hand:
         self.geoms = [g for g in range(m.ngeom) if m.geom_bodyid[g] in hand]
         self.jaw = m.joint("gripper").qposadr[0]
 
-    def low(self, q, *opening):
-        """Over the given jaw openings: the hinged jaw's tip moves on an arc."""
+    def low(self, q, a, b=None):
+        """Over the whole swing from jaw opening a to b."""
         out = []
-        for o in opening:
+        for o in (a,) if b is None else np.linspace(a, b, 12):
             self.d.qpos[self.jaw] = self.kin.jaw.to_joint(o)
             self.kin.fk(q)
             out += [plane_distance(self.m, self.d, g) for g in self.geoms]
@@ -84,72 +97,92 @@ def line(kin, q, p0, p1, R, step=.01):
     return np.array(out)
 
 
-def grasps(kind, size, pick):
-    """(R of the hand, width across the jaws) to try, best first."""
+def grasps(kind, size, pick, own=0.):
+    """(R of the hand, the same without its lean, width across the jaws) to try, best first. own: lean of the fixed face."""
     x, y, yaw = pick
     radial = np.arctan2(y, x)
+    lean = own * LEAN[kind] if kind != "spoon" else LEAN[kind] * (own > 0.)
+
+    def both(*how):
+        return pointing(*how, lean), pointing(*how)
     out = []
     if kind == "plate":
         d, h, base, wall = size
         slope = np.degrees(np.arctan2(h, .5 * (d - base)))
         for tilt in sorted((52., 48., 45., 56., 60.), key=lambda t: abs(90. - slope - t)):
-            out.append((pointing(yaw + np.pi, np.radians(tilt), np.pi / 2), wall))
+            out.append((*both(yaw + np.pi, np.radians(tilt), np.pi / 2), wall))
         return out
     a, b, _ = size
-    for tilt in ((60., 52., 68., 45.) if kind == "block" else (75., 70., 80., 65., 60.)):
+    for tilt in (80., 75., 70., 65., 60., 52., 45.):    # the steeper, the deeper the object reaches between the fingers
         for width, across in ((b, yaw + np.pi / 2), (a, yaw))[:2 if kind == "block" and a < .046 else 1]:
             for h in (across + np.pi / 2, across - np.pi / 2):
                 off = (h - radial + np.pi) % (2 * np.pi) - np.pi
                 if abs(off) < 1.1:
                     for roll in (np.pi, 0.):
-                        out.append((pointing(h, np.radians(tilt), roll), width))
+                        out.append((*both(h, np.radians(tilt), roll), width))
     return out
 
 
-def plan(test, spec, kin):
+def plan(test, spec, kin, feel=False):
     """-> list of Seg. Raises Refusal with one of rig.record.REFUSALS."""
     kind = test["object"]
     if kind not in SIZES:
         raise Refusal("unsupported_task", kind)
     size = tuple(test.get("size") or SIZES[kind])
-    jaw, face, tip = spec.jaws[TAG], spec.notes["fixed_face_m"], spec.notes["tip_m"]
+    jaw, (dx, dz, own) = spec.jaws[TAG], spec.notes["finger"]
     if test["goal"][2] != test["pick"][2]:
         raise Refusal("heading_unreachable", "turning the object is not planned here")
     q0, hand, why = home(kin), Hand(kin), Refusal("heading_unreachable", "no side of the object the jaws can take faces the arm")
     pick, goal = np.array([*test["pick"][:2], 0.]), np.array([*test["goal"][:2], 0.])
-    for R, width in grasps(kind, size, test["pick"]):
-        a, c = R[:, 0], R[:, 1]
-        opened = min(jaw.max_open, width + (.014 if kind == "block" else .016))
+    for R, straight, width in grasps(kind, size, test["pick"], own):
+        a, c = straight[:, 0], straight[:, 1]       # along the object's side and across it
+        edge = dx * R[:, 1] + dz * R[:, 0]          # from the TCP to the fixed finger's tip edge
+        opened = min(jaw.max_open, width + 2. * SIDE[kind])
         if opened - width < .010:
             continue                                # does not fit the jaw this way round
         try:
-            # The fixed finger does not move: the object ends up against it, half its width beyond the face.
+            # The fixed finger does not move: the object ends up against it. hold, before: from where the tips
+            # shall be, on the object's middle plane, to the TCP.
             gap = .5 * (opened - width)
-            hold = c * (face - .5 * width)
+            hold = -.5 * width * c - edge
             before = hold - c * gap
             if kind == "plate":
                 r, h, base = .5 * size[0], size[1], .5 * size[2]
                 n = np.array([np.cos(test["pick"][2]), np.sin(test["pick"][2]), 0.])
                 along = np.array([0., 0., -(r - base)]) - h * n
                 rim = np.array([0., 0., 2. * r]) + h * n
-                seat = rim + .012 * along / np.linalg.norm(along)       # 12 mm in from the edge
+                seat = rim + BITE * along / np.linalg.norm(along)
                 lift, back = .035, .035
             else:
-                seat = np.array([0., 0., .5 * size[2]])
                 lift, back = .055, .050
-                # as deep as the table allows: CLEAR for a block; for a thin handle a quarter of its thickness.
-                # At 0.35 it squeezed out of the jaws in 3 of 20 tries of a perfect mock arm; at 1 mm a table 1 mm high stops the arm
-                q, ok, _ = kin.ik(pick + seat + before, R, q0)
-                if not ok:
-                    raise Refusal("pose_unreachable", "grasp")
-                room = hand.low(q, opened, .5 * (opened + width), width) - (CLEAR if kind == "block" else .25 * size[2])
-                seat[2] -= min(room, seat[2] - .5 * tip) if kind == "block" else room
+
+                def tips(z):                        # height z, the overlap with the object centred on it
+                    over = .5 * (size[2] - z) * a / -a[2]
+                    return np.array([over[0], over[1], z])
+                far = .5 * min(.024, size[0] + size[1] - width) * np.hypot(a[0], a[1])      # half of what the finger covers, 24 mm wide
+                least = size[2] + a[2] * (DEPTH - far)
+                z = max(least, .2 * size[2])
+                for _ in range(2):                  # as deep as DEPTH and the table allow
+                    q, ok, _ = kin.ik(pick + tips(z) + before, R, q0)
+                    if not ok:
+                        raise Refusal("pose_unreachable", "grasp")
+                    z = max(z + CLEAR[kind] - hand.low(q, opened, width), least)
+                if z > .8 * size[2]:
+                    raise Refusal("no_path", "the table leaves the fingers nothing to hold")
+                seat = tips(z)
             at = pick + seat
-            down = line(kin, q0, at + before - back * a, at + before, R)
-            up = line(kin, down[-1], at + hold, at + hold + [0., 0., lift], R)
+            feel = feel and kind != "plate"
+            down = line(kin, q0, at + before - back * a, at + before + [0., 0., FEEL_M * feel], R)
+            search = line(kin, down[-1], at + before + [0., 0., FEEL_M], at + before - [0., 0., FEEL_M], R, .004) if feel else None
+            # The rack holds the plate, so there the hand comes to it while closing; the others slide to the fixed finger,
+            # and go straight up from where they then lie.
+            held = hold if kind == "plate" else before
+            shut = line(kin, down[-1], at + before, at + held, R, .002)
+            up = line(kin, shut[-1], at + held, at + held + [0., 0., lift], R)
             to = goal + seat + hold
-            land = line(kin, up[-1], to + [0., 0., lift], to + [0., 0., .001], R)
-            off = line(kin, land[-1], to + [0., 0., .001] - c * (.5 * gap), to + [0., 0., .001] - c * (.5 * gap) - back * a, R)
+            low = [0., 0., .003 if kind == "plate" else .001]       # let go this high
+            land = line(kin, up[-1], to + [0., 0., lift], to + low, R)
+            off = line(kin, land[-1], to + low - c * (.5 * gap), to + low - c * (.5 * gap) - back * a, R)
             mid = _between(kin, up[-1], land[0], R)
         except Refusal as e:
             why = e
@@ -159,12 +192,15 @@ def plan(test, spec, kin):
             why = Refusal("no_path", "a link would touch the table")
             continue
         force = min(FORCE[kind], jaw.max_force)
-        segs = [Seg("approach", enter, opened), Seg("reach", down, opened), Seg("close", down[-1:], opened, force, .4),
-                Seg("lift", np.vstack([down[-1:], up]), opened, force), Seg("carry", mid, opened, force), Seg("lower", land, opened, force),
-                Seg("open", land[-1:], min(jaw.max_open, width + .5 * gap + .004), None, .7), Seg("leave", off, opened), Seg("home", leave, opened)]
+        first = [Seg("approach", enter, opened), Seg("reach", down, opened)]
+        if feel:
+            first += [Seg("+feel table", search, opened, None, 2. * FEEL_M / FEEL_SPEED), Seg("back off", np.array([search[-1], shut[0]]), opened, None, .2)]
+        segs = [*first, Seg("close", shut, opened, force, 1.2 if kind == "plate" else .4),
+                Seg("lift", up, opened, force), Seg("carry", mid, opened, force), Seg("lower", land, opened, force),
+                Seg("open", land[-1:], min(jaw.max_open, width + gap), None, .7), Seg("leave", off, opened), Seg("home", leave, opened)]
         for s in segs:
             if len(s.path) > 1:
-                s.seconds = max(.4, 1.6 * float(np.abs(np.diff(s.path, axis=0)).max(1).sum()) / SPEED)
+                s.seconds = s.seconds if s.phase in ("+feel table", "back off") else max(s.seconds, .4, 1.6 * float(np.abs(np.diff(s.path, axis=0)).max(1).sum()) / SPEED)
         return segs
     raise why
 
@@ -191,9 +227,10 @@ def along(path, s):
 
 class ArmPlayer(play.Player):
     def __init__(self, segs, spec, kin, width):
-        self.segs, self.spec, self.kin, self.width = segs, spec, kin, width
+        self.segs, self.spec, self.kin = segs, spec, kin
+        self.empty = .5 * (width + spec.notes["closed_m"])      # a jaw that closes further than this holds nothing
         self.k, self.since, self.outcome = 0, None, None
-        self.seen = []
+        self.seen, self.loads, self.felt, self.touches = [], [], None, []      # felt: m the table is higher than believed
 
     def step(self, reading):
         t = reading.t
@@ -212,21 +249,54 @@ class ArmPlayer(play.Player):
                 self.outcome = self.outcome or "finished"
                 return None
             s = self.segs[self.k]
+        elif s.phase == "+feel table" and self.on_table(reading, s):
+            self.k, self.since = self.k + 1, t
+            s = self.segs[self.k]
         q = along(s.path, (t - self.since) / s.seconds if s.seconds else 1.)
+        if s.phase[0] == "+":
+            q = self.segs[self.k].path
+            q = np.array([np.interp((t - self.since) / s.seconds, np.linspace(0., 1., len(q)), q[:, j]) for j in range(6)])     # steady speed
+            self.touches[-1:] = [(self.since, t)]
+        self.last = q
         c = api.Command(t=t, q={TAG: q}, jaw={TAG: api.Grip(s.open_m, s.force)}, phase=s.phase)
         return self.adjust(c, reading)
+
+    def on_table(self, reading, s):
+        """The table's push from what the loads changed since the descent began. If it is there, everything after is moved to its height."""
+        if not reading.fresh:
+            return False
+        q, load = reading.q[TAG], reading.load[TAG] * np.array([j.effort for j in self.spec.arms[TAG]])
+        self.loads.append(load)
+        if len(self.loads) < 12:                    # 0.5 s: friction has settled into the direction of motion
+            return False
+        def tip(x):
+            p, R = self.kin[TAG].fk(x)
+            return p + self.spec.notes["finger"][1] * R[:, 0]
+        J = np.array([tip(q + d) - tip(q) for d in 1e-4 * np.eye(6)]) / 1e-4       # the force has a sideways part: the tip drags
+        push = [-np.linalg.lstsq(J, x - np.median(self.loads[4:10], axis=0), rcond=None)[0][2] for x in self.loads[-2:]]
+        if min(push) < FEEL_N:
+            return False
+        self.felt = Hand(self.kin[TAG]).low(q, s.open_m)
+        moved = []
+        for n in self.segs[self.k + 1:]:
+            if n.phase != "home":
+                n.path = np.array([self.kin[TAG].nudge(x, [0., 0., self.felt])[0] for x in n.path])
+                moved.append(n)
+        self.segs[self.k + 1].path[0] = self.last
+        self.segs[-1].path[0] = moved[-1].path[-1]
+        return True
 
     def arrived(self, reading, s, t):
         """At the segment's end: within 2 mrad (about 0.6 mm at the tip) before closing and setting down, else 20 mrad. Or a second has passed."""
         if s.phase == "close":                      # until the jaw has stopped for 0.3 s
-            self.seen = [(a, g) for a, g in self.seen if t - a < .35] + [(t, reading.jaw[TAG])]
+            self.seen = [(a, g) for a, g in self.seen if t - a < .5] + [(t, reading.jaw[TAG])]
             still = t - self.seen[0][0] > .3 and abs(self.seen[0][1] - reading.jaw[TAG]) < .0005
-            return still or t - self.since > 5.
+            return still or t - self.since > 10.
         near = .002 if s.phase in ("approach", "reach", "carry") else .02
         return np.abs(reading.q[TAG] - s.path[-1]).max() < near or t - self.since > s.seconds + 1.
 
     def finished(self, s, reading):
-        if s.phase in ("close", "carry") and reading.jaw[TAG] < .5 * self.width:
+        if s.phase in ("close", "carry") and reading.jaw[TAG] < self.empty:
             self.outcome = "missed" if s.phase == "close" else "dropped"
             here = reading.q[TAG]
             back = Seg("home", np.vstack([here, self.segs[1].path[0], self.segs[-1].path[-1]]), self.segs[0].open_m)
@@ -234,11 +304,11 @@ class ArmPlayer(play.Player):
             self.segs[self.k + 1:] = [back]
 
 
-def make(test, spec, kin, **options):
-    """The controller for one test, in the manner of control.make."""
+def make(test, spec, kin, feel=False, **options):
+    """The controller for one test, in the manner of control.make: options are off by default."""
     if options:
         raise ValueError(f"Unknown controller options {sorted(options)}")
-    segs = plan(test, spec, kin[TAG])
+    segs = plan(test, spec, kin[TAG], feel)
     size = test.get("size") or SIZES[test["object"]]
     return ArmPlayer(segs, spec, kin, size[3] if test["object"] == "plate" else min(size[:2]))
 

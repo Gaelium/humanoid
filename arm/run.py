@@ -71,8 +71,8 @@ def tries(out, prediction, kind):
     return path, [r for r in done if (r["request"]["set"], r["request"]["task"]) == key]
 
 
-def real_try(arm, test, sheet, at, stream, ask=input):
-    c = player.make(at, arm.spec, arm.kin)
+def real_try(arm, test, sheet, at, stream, ask=input, options=None):
+    c = player.make(at, arm.spec, arm.kin, **(options or {}))
     arm.connect_only()
     guide(arm, c.segs[0].path[0], ask)
     ask("  Hands off. Press Enter to start; after that ANY key stops the arm ")
@@ -87,7 +87,7 @@ def real_try(arm, test, sheet, at, stream, ask=input):
 
 def next_try(a, config, p, ask=input):
     """One try -> its run/1 record, or None when all are done."""
-    todo = p["objects"][a.object]["tests"]
+    todo, options = p["objects"][a.object]["tests"], p["objects"][a.object]["options"]
     path, done = tries(a.out, a.prediction, a.object)
     n = len(done)
     if n >= len(todo):
@@ -100,17 +100,17 @@ def next_try(a, config, p, ask=input):
     if config.source == "mock":
         condition = predict.draw(p["ranges"], a.hidden_arm)
         r = trial.run(test, config, dict(condition, name="hidden"), 1000 * a.hidden_arm + n, sheet, a.hidden_arm, Path(a.prediction).stem, n,
-                      path.parent / f"{name}.jsonl", None if a.fast else path.parent / name)
+                      path.parent / f"{name}.jsonl", None if a.fast else path.parent / name, options=options)
     else:
         at = trial.place(test, sheet)
         ask("  Place the object, clear the table, one hand at the power switch. Enter ")
         with owner_arm(a.url, a.owner_at_the_switch) as arm:
-            why, c = real_try(arm, test, sheet, at, path.parent / f"{name}.jsonl", ask)
+            why, c = real_try(arm, test, sheet, at, path.parent / f"{name}.jsonl", ask, options)
         said = [ask(f"  {q} y/n ").strip().lower() == "y" for q in QUESTIONS]
         worked = why == "done" and c.outcome == "finished" and all(said)
         phase = c.segs[min(c.k, len(c.segs) - 1)].phase
         r = dict(format=record.RUN, source="real", request=dict(set=Path(a.prediction).stem, index=n, task=a.object, cell="sheet", familiar=True, test=test),
-                 controller="arm.player", options={}, body=arm.spec.name, hand=config.jaw, stepper="none", executed=True, delivered=worked, strict=worked,
+                 controller="arm.player", options=options, body=arm.spec.name, hand=config.jaw, stepper="none", executed=True, delivered=worked, strict=worked,
                  condition=dict.fromkeys(record.CONDITION), cause=trial.cause_of(why, c.outcome, phase, worked), refusal=None,
                  events=[] if worked else [why if why != "done" else c.outcome], event_s={}, plan_s=0., sim_s=0., duration_s=arm.reading.t,
                  metrics=dict(owner_said=said, stop=why, detail=arm.why[1], torque_cut=arm.why[2], outcome=c.outcome, phase=phase),
@@ -138,7 +138,7 @@ def score(prediction, out, p):
 def job(p):
     """simq entry: a rehearsal. A hidden mock arm does all tries of one object through the same runner, on made-up time."""
     import tempfile
-    config = setup.mock_config("left", p["jaw"])
+    config = setup.mock_config()
     path = Path(p["prediction"])
     with tempfile.TemporaryDirectory(prefix="arm-") as tmp:
         a = argparse.Namespace(prediction=str(path), object=p["object"], out=tmp, hidden_arm=p["hidden_arm"], fast=True)
@@ -152,25 +152,25 @@ def job(p):
 
 
 def milestone(p):
-    """simq entry: the owner's step 4 played out on a hidden mock arm. p: object, jaw, seed, condition, arms.
+    """simq entry: the owner's step 4 played out on a hidden mock arm. p: object, seed, condition, arms.
     Calibrate it, correct its zeros, predict from the fit, then let it do the 20 tries and compare."""
     import tempfile
     from . import calibrate, fit
     from .bf.grid import recommended_placement
     place = np.random.default_rng([p["seed"], 9]).uniform(-1., 1., 3) * [.01, .01, .05]
     with tempfile.TemporaryDirectory(prefix="arm-") as tmp:
-        why, zero = calibrate.hidden_arm(tmp, p["condition"], p["seed"], jaw=p["jaw"], place_error=place)
+        why, zero = calibrate.hidden_arm(tmp, p["condition"], p["seed"], place_error=place)
         f = fit.fit(tmp)
     if why != ("done", "finished"):
         return dict(p, stopped=why)
-    jobs = [j for j in predict.jobs(f, None, arms=p["arms"], jaws=(p["jaw"],)) if j["object"] == p["object"]]
+    jobs = [j for j in predict.jobs(f, None, arms=p["arms"]) if j["object"] == p["object"]]
     told = predict.job(jobs[0])
     if not told["tests"]:
         return dict(p, ranges=jobs[0]["ranges"], refused=told["places_refused"])
     left = [z - f["measured"]["touch"]["zero"].get(n, dict(value=0.))["value"] * (f"zero_mrad.{n}" not in f["unknown"]) for n, z in zip(robot.K.JOINTS, zero)]
     true, sheet = calibrate.frames.planar(*place, 0.) @ recommended_placement("left")["T_base_S"], np.array(f["sheet"])
-    runs = [trial.run(t, setup.mock_config("left", p["jaw"]), dict(p["condition"], name="hidden", zero=left), 1000 * p["seed"] + i, sheet, name="arm-milestone",
-                      index=i, true_sheet=true) for i, t in enumerate(told["tests"])]
+    runs = [trial.run(t, setup.mock_config(), dict(p["condition"], name="hidden", zero=left), 1000 * p["seed"] + i, sheet, name="arm-milestone",
+                      index=i, true_sheet=true, options=told["options"]) for i, t in enumerate(told["tests"])]
     k, per = sum(r["delivered"] for r in runs), [a["worked"] for a in told["arms"]]
     rate = float(np.mean(per)) / len(runs)
     return dict(p, runs=runs, ranges=jobs[0]["ranges"], assumed=jobs[0]["assumed"], zero_left_mrad=(1e3 * np.array(left)).round(2).tolist(), expected_rate=round(rate, 3),
@@ -186,7 +186,6 @@ def main():
     ap.add_argument("--url", default="ws://127.0.0.1:8765")
     ap.add_argument("--owner-at-the-switch", action="store_true")
     ap.add_argument("--hidden-arm", type=int, help="use a mock arm with errors drawn by this seed")
-    ap.add_argument("--jaw", help="mock arm only")
     ap.add_argument("--fast", action="store_true", help="mock arm only: made-up time, no bridge process")
     a = ap.parse_args()
     if a.do == "bridge":
@@ -200,7 +199,7 @@ def main():
             print(json.dumps(r))
         return None
     if a.hidden_arm is not None:
-        config = setup.mock_config("left", a.jaw or "")
+        config = setup.mock_config()
     else:
         config = setup.owner_config()
         setup.guard(config, a.owner_at_the_switch)

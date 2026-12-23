@@ -22,7 +22,7 @@ from rig import api
 from . import kin as K
 from .bf.servo_log import mapping_from_profile, rad_to_ticks, ticks_to_rad
 from .link import LinkError
-from .setup import guard
+from .setup import guard, guard_motion
 
 CUT_POWER = "*** STOPPED, TORQUE MAY STILL BE ON. Owner: switch the arm's power off now. ***"
 TAG = "a"
@@ -44,14 +44,14 @@ class Limits:
 
 def spec_for(config, limits=Limits()):
     full = K.servos()
-    lower, upper = K.load_planning_limits().T
+    lower, upper = K.limits().T
     joints = tuple(api.Joint(n, r, "rad", float(a), float(b), limits.max_speed, full[n], True)
                    for n, r, a, b in zip(K.JOINTS, K.ROLES, lower, upper))
     return api.RobotSpec(
-        name=f"am-arm200-{config.side}-{config.jaw}", source=config.source, arms={TAG: joints},
+        name=f"am-arm200-{config.jaw}", source=config.source, arms={TAG: joints},
         jaws={TAG: api.Jaw(.048 if config.jaw == "parallel48" else .080, 15., .04)}, period_s=.025, stale_s=limits.late_s,
         max_load=limits.max_load, max_temp_c=limits.max_temp_c,
-        notes=dict(one_sided_jaw=True, fixed_face_m=K.FACE, tip_m=.011, start_rad=limits.start_rad,
+        notes=dict(one_sided_jaw=True, finger=K.FINGER[config.jaw], closed_m=max(0., K.jaw_map(config.jaw).opening[-1]), start_rad=limits.start_rad,
                    calibrated=bool(config.profile.get("calibrated"))))
 
 
@@ -80,8 +80,8 @@ class ArmRobot(api.Robot):
         self.strikes = {}
         self.missing = 0
         self.trim = np.zeros(6)
-        self.jaw_seen = []
-        self.span = K.load_planning_limits().T
+        self.jaw_seen, self.pushing = [], 0.
+        self.span = K.limits().T
 
     # --- states ------------------------------------------------------------------------------
     def connect(self):
@@ -120,6 +120,7 @@ class ArmRobot(api.Robot):
     def enable(self):
         if self.state != "idle":
             raise api.Stopped(*(self.why or ("internal", f"enable from {self.state}")))
+        guard_motion(self.config)
         problem = api.limit_problem(self.spec, self.reading.q)
         if problem:
             self.stop("joint_limit", "at power-on: " + problem)
@@ -208,7 +209,7 @@ class ArmRobot(api.Robot):
             self.fail("joint_limit", f"command: jaw {grip}")
         most, was = self.limits.max_speed * min(dt, .1), self.goal[:6].copy()
         self.goal[:6] += np.clip(command.q[TAG] - self.goal[:6], -most, most)
-        if grip.force_N is None and self.reading.fresh and np.abs(command.q[TAG] - self.asked).max() < .05 * dt:
+        if grip.force_N is None and self.reading.fresh and np.abs(command.q[TAG] - self.asked).max() < .005 * dt:
             # A position servo sags under load. While the command rests, trim the goals until the reading is there.
             self.trim = np.clip(self.trim + 4. * min(dt, .1) * (self.asked - self.reading.q[TAG]), -self.limits.trim, self.limits.trim)
         self.asked = np.array(command.q[TAG], dtype=float)
@@ -235,17 +236,21 @@ class ArmRobot(api.Robot):
         once the load shows contact, no further than force / gain."""
         q, g, m = self._joint7(self.raw), self.goal[6], self.jaw_map
         most = self.spec.jaws[TAG].max_speed * dt / m.slope(q)
+        now = self.clock()
         if grip.force_N is None:
+            self.jaw_seen, self.pushing = [], now
             return g + float(np.clip(m.to_joint(grip.open_m) - g, -most, most))
         effort = grip.force_N * m.slope(q)
-        now = self.clock()
-        self.jaw_seen = [(t, x) for t, x in self.jaw_seen if now - t < .2] + [(now, q)]
-        still = now - self.jaw_seen[0][0] > .1 and q - self.jaw_seen[0][1] < .2 * most / dt * (now - self.jaw_seen[0][0])
+        self.jaw_seen = [(t, x) for t, x in self.jaw_seen if now - t < .35] + [(now, q)]
+        span, speed = now - self.jaw_seen[0][0], 0.
+        if span > .1:
+            speed = max(0., q - self.jaw_seen[0][1]) / span
+        still = now - self.pushing > .4 and speed < .2 * most / dt
         touching = still or abs(self.reading.jaw_load[TAG]) >= .5 * effort / self.jaw_full + .05    # 0.05: friction, a guess
         lead = effort / self.jaw_kp                 # a moving jaw trails its goal, so allow more until it touches,
         if not touching:                            # but never more than 0.4 of full scale if it hits something now
             lead = min(lead + .1 * most / dt, max(lead, .4 * self.jaw_full / self.jaw_kp))
-        return min(max(g, q) + most, q + lead, m.joint[-1])
+        return min(max(g, q) + most, q + speed * dt + lead, m.joint[-1])     # q is one cycle old when the goal arrives
 
     def _joint7(self, ticks):
         return float(ticks_to_rad(ticks[6], self.mapping[6]))
@@ -287,7 +292,7 @@ class ArmRobot(api.Robot):
                           jaw={TAG: self.jaw_map.to_open(q[6])}, jaw_load={TAG: float(load[6])}, wrist_N={TAG: None},
                           temp_c={TAG: temp}, volts=volts)
         problem = api.limit_problem(self.spec, out.q, self.limits.slack)
-        self._strike("limits", problem is not None, "joint_limit", f"reading: {problem}")
+        self._strike("limits", self.state == "enabled" and problem is not None, "joint_limit", f"reading: {problem}")
         return out
 
 

@@ -1,8 +1,10 @@
-"""The success rate the simulator expects of the arm, frozen before anyone tries it.
+"""The success rate the simulator expects of the arm. Before the arm is calibrated it is a range over the errors nobody
+can know yet; after the calibration it is frozen before anyone tries the arm.
 
-    python -m arm.predict jobs [--jaw stock --fit fit.json --profile profile.json --sizes measurements.json] > jobs.jsonl
+    python -m arm.predict jobs [--fit fit.json --profile profile.json --sizes measurements.json] > jobs.jsonl
     python -m simq submit --batch NAME --track pkg4 --entry arm.predict:job --jobs jobs.jsonl
-    python -m arm.predict freeze NAME...  arm/predictions/ID.json                then commit that file
+    python -m arm.predict range NAME... > arm/results/forecast.json              before the calibration
+    python -m arm.predict freeze NAME... arm/predictions/ID.json                 after it; then commit that file
 
 One arm keeps its zero errors, play, height and friction for all its tries, so a prediction is made of many
 possible arms: each is drawn once from the error ranges and does the same 20 frozen tries. The mean over arms is
@@ -24,13 +26,15 @@ from .kin import HERE
 FOLDER = HERE / "predictions"
 TRIES, SEED = 20, 20261222
 MARGIN = .15                        # the brief: within 15 points of the prediction
+OPTIONS = {"spoon": {"feel": True}}     # of arm/player.py: a 5 mm thick handle leaves 1 mm for errors in height
 # Not measured. Upper ends are the "mid" condition of score/error_injection.py.
-ASSUMED = dict(pos_mm=[0., 5.], low_mm=[-3., 3.], zero_mrad=[0., 5.], play_mrad=[0., 15.], mu_scale=[.7, 1.])
+ASSUMED = dict(pos_mm=[0., 5.], low_mm=[-3., 3.], zero_mrad=[0., 5.], play_mrad=[0., 15.], mu_scale=[.7, 1.],
+               delay_ms=[0., 60.], load_noise=[.005, .03], friction_scale=[.5, 2.], jaw_zero_mrad=[-20., 20.])     # guesses
 
 
-def frozen(kind, jaw, sheet=None, size=None):
+def frozen(kind, jaw="stock", sheet=None, size=None):
     """The 20 tries of one object: a fixed draw from those the planner accepts, repeated if there are fewer."""
-    good, bad = trial.tests(kind, robot.spec_for(setup.mock_config("left", jaw)), jaw, sheet, size)
+    good, bad = trial.tests(kind, robot.spec_for(setup.mock_config(jaw)), jaw, sheet, size)
     if not good:
         return [], len(bad)
     order = np.random.default_rng([SEED, trial.OBJECTS.index(kind)]).permutation(len(good))
@@ -42,19 +46,22 @@ def draw(ranges, arm):
     return dict(name=f"arm{arm}", **{k: round(float(r.uniform(*ranges[k])), 4) for k in ASSUMED})
 
 
+def counts(runs):
+    why = {}
+    for r in runs:
+        key = "worked" if r["delivered"] else f"{r['cause']}:{r['events'][0] if r['events'] else 'misplaced'}"
+        why[key] = why.get(key, 0) + 1
+    return dict(worked=sum(r["delivered"] for r in runs), clean=sum(r["strict"] for r in runs), of=len(runs), why=why)
+
+
 def job(p):
-    """simq entry: object, jaw, ranges, arms (seeds), sheet or null -> counts per possible arm, and without any error."""
-    config = setup.mock_config("left", p["jaw"])
+    """simq entry: object, ranges, arms (seeds), sheet or null -> counts per possible arm, and without any error."""
+    config = setup.mock_config()
     sheet = None if p.get("sheet") is None else np.array(p["sheet"])
-    tests, refused = frozen(p["object"], p["jaw"], sheet, p.get("size"))
+    tests, refused = frozen(p["object"], sheet=sheet, size=p.get("size"))
 
     def twenty(condition, arm):
-        runs = [trial.run(t, config, condition, 1000 * arm + i, sheet, arm) for i, t in enumerate(tests)]
-        why = {}
-        for r in runs:
-            key = "worked" if r["delivered"] else f"{r['cause']}:{r['events'][0] if r['events'] else 'misplaced'}"
-            why[key] = why.get(key, 0) + 1
-        return dict(condition=condition, worked=sum(r["delivered"] for r in runs), of=len(runs), why=why)
+        return dict(condition=condition, **counts([trial.run(t, config, condition, 1000 * arm + i, sheet, arm, options=p["options"]) for i, t in enumerate(tests)]))
     out = dict(p, tests=tests, places_refused=refused, code=trial.plays_hash(), commit=trial.commit(),
                perfect=twenty(dict(name="none"), 0), arms=[dict(twenty(draw(p["ranges"], a), a), arm=a) for a in p["arms"]])
     return out
@@ -67,23 +74,23 @@ def measured_sizes(hand):
     return {k: [1e-3 * float(np.mean(x[n])) for n in v] for k, v in names.items() if all(x.get(n) for n in v)}
 
 
-def jobs(fit=None, profile=None, hand=None, arms=20, jaws=("parallel48", "stock")):
+def jobs(fit=None, profile=None, hand=None, arms=20):
     sizes = measured_sizes(hand)
     ranges, assumed, sheet = {k: list(v) for k, v in ASSUMED.items()}, list(ASSUMED), None
     if fit:
         ranges.update({k: v for k, v in fit["ranges"].items() if v})
-        assumed = [k for k, v in fit["ranges"].items() if not v]
+        assumed = [k for k in ASSUMED if not fit["ranges"].get(k)]
         if any(k.startswith("zero_mrad.wrist") or k.startswith("zero_mrad.elbow") for k in fit["unknown"]):
             ranges["zero_mrad"][1] = max(ranges["zero_mrad"][1], ASSUMED["zero_mrad"][1])
             assumed.append("zero_mrad of joints the fit left unknown")
         sheet = fit["sheet"]
     real = bool(fit and fit["source"] == "real" and profile and profile.get("calibrated") is True)
-    return [dict(object=o, size=sizes.get(o), jaw=j, ranges=ranges, assumed=assumed, sheet=sheet, arms=list(range(1, arms + 1)), calibrated=real,
-                 profile=setup.profile_hash(profile) if profile else "mock") for j in jaws for o in trial.OBJECTS]
+    return [dict(object=o, size=sizes.get(o), options=OPTIONS.get(o, {}), jaw="stock", ranges=ranges, assumed=assumed, sheet=sheet, arms=list(range(1, arms + 1)), calibrated=real,
+                 profile=setup.profile_hash(profile) if profile else "mock") for o in trial.OBJECTS]
 
 
-def freeze(batches):
-    """Queue results of one jaw -> the prediction."""
+def gather(batches):
+    """Queue results -> what the simulator expects, per object."""
     from simq import store
     rows = [r for b in batches for r in store.results(b)]
     bad = [r for r in rows if r.get("status") != "done"]
@@ -104,9 +111,9 @@ def freeze(batches):
                 why[c] = why.get(c, 0) + m
         objects[r["object"]] = dict(
             expected_rate=round(float(k.mean() / n), 3), expected_rate_95=[round(float(x), 3) for x in np.quantile(means, (.025, .975))],
-            worked=int(k.sum()), of=int(n * len(k)), per_arm=k.tolist(),
+            worked=int(k.sum()), of=int(n * len(k)), without_touching_the_table=int(sum(a["clean"] for a in r["arms"])), per_arm=k.tolist(),
             twenty_tries_90=[int(np.quantile(k, .05, method="lower")), int(np.quantile(k, .95, method="higher"))],
-            size_m=r.get("size"), without_errors=[r["perfect"]["worked"], r["perfect"]["of"]], outcomes=why, places_refused=r["places_refused"], tests=r["tests"])
+            size_m=r.get("size"), options=r["options"], without_errors=[r["perfect"][k] for k in ("worked", "clean", "of")], outcomes=why, places_refused=r["places_refused"], tests=r["tests"])
     return dict(format="arm-prediction/1", status="calibrated" if g["calibrated"] else "uncalibrated", jaw=g["jaw"], profile=g["profile"], simulated=True,
                 commit=g["commit"], code=g["code"], batches=batches, seed=SEED, arm_seeds=got[0]["arms"] and [a["arm"] for a in got[0]["arms"]], ranges=g["ranges"],
                 assumed=g["assumed"], sheet=g["sheet"], margin=MARGIN, objects=objects)
@@ -138,14 +145,17 @@ def main():
     if do == "jobs":
         opt = dict(zip(sys.argv[2::2], sys.argv[3::2]))
         load = lambda k: json.loads(Path(opt[k]).read_text()) if k in opt else None
-        jaws = (opt["--jaw"],) if "--jaw" in opt else ("parallel48", "stock")
-        for p in jobs(load("--fit"), load("--profile"), load("--sizes"), jaws=jaws):
+        for p in jobs(load("--fit"), load("--profile"), load("--sizes")):
             print(json.dumps(p))
+    elif do == "range" and len(sys.argv) > 2:
+        print(json.dumps(gather(sys.argv[2:]), indent=1))
     elif do == "freeze" and len(sys.argv) > 3:
-        out = Path(sys.argv[-1])
+        out, p = Path(sys.argv[-1]), gather(sys.argv[2:-1])
+        if p["status"] != "calibrated":
+            raise SystemExit("Predictions are frozen after the calibration only. Use range for an arm that is not calibrated.")
         out.parent.mkdir(exist_ok=True)
         with open(out, "x") as f:                       # a prediction is never overwritten
-            json.dump(freeze(sys.argv[2:-1]), f, indent=1)
+            json.dump(p, f, indent=1)
             f.write("\n")
         print(f"Wrote {out}. Commit it before the first try.")
     else:

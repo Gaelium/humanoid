@@ -4,8 +4,8 @@
 
 FOLDER holds touches.jsonl and excite.jsonl from arm/calibrate.py and a filled measurements.json, whichever exist.
 The error ranges come out under the keys the simulator injects (rig.record.CONDITION): pos_mm, low_mm, zero_mrad,
-play_mrad, mu_scale. A key that the data cannot give is null
-in ``ranges`` with the reason in ``unknown``; arm/predict.py then uses its assumption for that key and says so.
+play_mrad, mu_scale. A key that the data cannot give is null in ``ranges`` with the reason in ``unknown``;
+arm/predict.py then uses its assumption for that key and says so. A joints.json in the folder gives servo 7's zero.
 
 touches   the grip-face edge of the fixed finger on nine printed crosses, torque off, each reached once moving
           left and once moving right, so that the play leans both ways. Model:
@@ -139,7 +139,7 @@ def fit_excite(rows, jaw):
     model, full = K.ArmKinematics(jaw).model, K.servos()
     by = {}
     for j, v, lag, load, q, open_m in ramps(rows):
-        at = K.jaw_map(jaw, model).to_joint(float(open_m.mean()))
+        at = K.jaw_map(jaw).to_joint(float(open_m.mean()))
         g = np.array([weight(model, x, at)[j] for x in q[::3]])
         half = len(q) // 2
         for part, gp in ((slice(None, half), g[:len(g) // 2 or 1]), (slice(half, None), g[len(g) // 2:])):
@@ -225,15 +225,26 @@ def fit(folder):
     return record.clean(dict(out, ranges=ranges, unknown=unknown, measured=seen))
 
 
+def jaw_zero(folder, out):
+    """Servo 7's zero from the ruler step of ``arm.calibrate joints``."""
+    path = Path(folder) / "joints.json"
+    j = json.loads(path.read_text()) if path.exists() else dict(ok=False, turns=[])
+    if j["ok"]:
+        out["zero_ticks"] = dict(out["zero_ticks"] or {}, gripper=j["jaw"]["zero_ticks"])
+    else:
+        out["unknown"]["jaw_zero"] = "no passed joint check in this folder"
+    return out
+
+
 def corrected(profile, ticks):
     """The servo profile with the fitted zeros."""
     for j in profile["joints"]:
-        j["zeroOffsetTicks"] = ticks.get(j["jointName"], j["zeroOffsetTicks"])
+        j["zeroOffsetTicks"] = ticks.get(j["jointName"], ticks.get(j["jointName"].split("_", 1)[1], j["zeroOffsetTicks"]))
     return profile
 
 
 if __name__ == "__main__":
-    result = fit(sys.argv[1])
+    result = jaw_zero(sys.argv[1], fit(sys.argv[1]))
     Path(sys.argv[1], "fit.json").write_text(json.dumps(result, indent=1) + "\n")
     if sys.argv[2:3] == ["--profile"] and result["zero_ticks"]:
         fixed = corrected(json.loads(Path(sys.argv[3]).read_text()), result["zero_ticks"])

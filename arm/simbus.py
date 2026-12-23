@@ -36,6 +36,8 @@ OBJECTS = {             # mass kg and friction of the nominal articles (robot/ho
     "plate": dict(mass=.250, mu=.30),
 }
 KEYS = ("pos_mm", "low_mm", "zero_mrad", "play_mrad", "mu_scale")
+MORE = dict(delay_ms=0., load_noise=.008, friction_scale=1., jaw_zero_mrad=0.)      # of this arm only, with the mock's defaults: time
+#   a servo takes to act on a goal, noise of its load reading (share of full scale), joint friction, servo 7's zero error
 
 
 def errors(condition, seed, arm=None):
@@ -44,9 +46,11 @@ def errors(condition, seed, arm=None):
     A condition may name its six zeros itself, in radians, as "zero"."""
     a = np.random.default_rng([seed, 4]).uniform(0., 2 * pi)
     unit = np.random.default_rng([seed if arm is None else arm, 6]).uniform(-1., 1., 6)
+    more = {k: float(condition.get(k, v)) for k, v in MORE.items()}
     return dict(dx=condition.get("pos_mm", 0.) * 1e-3 * cos(a), dy=condition.get("pos_mm", 0.) * 1e-3 * sin(a),
-                raise_m=condition.get("low_mm", 0.) * 1e-3, zero=[*map(float, condition.get("zero", condition.get("zero_mrad", 0.) * 1e-3 * unit)), 0.],
-                play=condition.get("play_mrad", 0.) * 1e-3, mu=condition.get("mu_scale", 1.))
+                raise_m=condition.get("low_mm", 0.) * 1e-3, zero=[*map(float, condition.get("zero", condition.get("zero_mrad", 0.) * 1e-3 * unit)), more["jaw_zero_mrad"] * 1e-3],
+                play=condition.get("play_mrad", 0.) * 1e-3, mu=condition.get("mu_scale", 1.),
+                delay=more["delay_ms"] * 1e-3, noise=more["load_noise"], friction=more["friction_scale"])
 
 
 def quat(z, x=0.):
@@ -56,7 +60,8 @@ def quat(z, x=0.):
 def article(kind, size, x, y, yaw, z, mu):
     o = OBJECTS[kind]
     a, b, h = size[:3]
-    law = f'friction="{o["mu"] * mu:.5g} .003 .0001" priority="1" condim="4"'
+    # stiff contacts: with MuJoCo's default the light objects sink up to 5 mm into a finger that holds them with 8 N
+    law = f'friction="{o["mu"] * mu:.5g} .003 .0001" priority="1" condim="4" solref=".004 1" solimp=".95 .99 .0005"'
     if kind == "block":
         body = f'<geom name="o0" type="box" size="{a / 2} {b / 2} {h / 2}" mass="{o["mass"]}" {law}/>'
         return f'<body name="object" pos="{x} {y} {z + h / 2}" quat="{quat(yaw)}"><freejoint/>{body}</body>'
@@ -107,7 +112,7 @@ def scene_xml(jaw, scene):
         scene["object"], size, x, y, yaw, z, e["mu"])
     if scene["object"] == "plate":
         world += rack(size, x, y, yaw, z)
-    head = f'<option timestep="{DT}" cone="elliptic" impratio="10"/><size njmax="800" nconmax="200"/>'
+    head = f'<option timestep="{DT}" cone="elliptic" impratio="10"><flag multiccd="enable"/></option><size njmax="800" nconmax="200"/>'
     base = base.replace('<compiler angle="radian" />', '<compiler angle="radian" />' + head).replace('<compiler angle="radian"/>', '<compiler angle="radian"/>' + head)
     if head not in base:
         raise ValueError("model file without the expected compiler line")
@@ -116,7 +121,7 @@ def scene_xml(jaw, scene):
 
 @dataclass
 class SimBus(MockBus):
-    jaw: str = "parallel48"
+    jaw: str = "stock"
     scene: dict = None
     profile: dict = None
     start: tuple = None                             # joint pose at power-on, 7 values
@@ -141,6 +146,8 @@ class SimBus(MockBus):
         self.speed, self.accel = np.array(speed), accel
         e = self.scene["errors"]
         self.zero, self.play = np.array(e["zero"]), np.r_[np.full(6, e["play"]), 0.]
+        self.lag, self.loud, self.coming = e["delay"], e["noise"], deque()
+        m.dof_frictionloss[[m.joint(n).dofadr[0] for n in names]] *= e["friction"]
         self.side = np.zeros(7)
         self.noise = np.random.default_rng([self.scene["seed"], 5])
         d.qpos[self.qa] = np.asarray(self.start) - self.zero
@@ -171,6 +178,8 @@ class SimBus(MockBus):
         steps = int((now - self.t0) / DT) - self.n
         m, d = self.m, self.d
         for _ in range(max(0, steps)):
+            while self.coming and self.coming[0][0] <= self.t0 + self.n * DT:
+                self.goal = self.coming.popleft()[1]
             if self.on:
                 gap = self.goal - self.point
                 want = np.sign(gap) * np.minimum(self.speed, np.sqrt(2. * self.accel * np.abs(gap)))
@@ -235,7 +244,7 @@ class SimBus(MockBus):
     def read_positions(self, ids):
         self._bus_call("read_positions")
         q = self.angles()
-        load = self.d.actuator_force[self.act] / self.full + self.noise.normal(0., .008, 7)
+        load = self.d.actuator_force[self.act] / self.full + self.noise.normal(0., self.loud, 7)
         out = []
         for sid in ids or self._ids:
             if sid in self.mute:
@@ -251,9 +260,11 @@ class SimBus(MockBus):
         super().write_positions(targets)            # keeps the event log and the faults
         if self.deaf:
             return
+        goal = (self.coming[-1][1] if self.coming else self.goal).copy()
         for sid, ticks in targets.items():
             k, j = self.map[sid]
-            self.goal[k] = (ticks - j["zeroOffsetTicks"]) / (j["sign"] * j["ticksPerRadian"])
+            goal[k] = (ticks - j["zeroOffsetTicks"]) / (j["sign"] * j["ticksPerRadian"])
+        self.coming.append((self.clock() + self.lag, goal))
 
     def set_torque(self, enable, ids):
         super().set_torque(enable, ids)

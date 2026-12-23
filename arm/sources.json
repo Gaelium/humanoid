@@ -306,9 +306,18 @@
    "made_by": "arm/build_model.py",
    "repo": "bimanual-fold",
    "commit": "485dcd9c4a4da0171d8552be77c08daddc58a9ed",
-   "path": "models/am-arm200-left",
+   "path": "models/am-arm200-left (fingers: assets/left_Fixed_Jaw.STL, left_Moving_Jaw.STL)",
    "licence": "Apache-2.0 (arm, modified)",
-   "sha256": "8a6c381b9e404dec791bd51a061e6f7049c2aba1cffe635827fc048ba8aa180b"
+   "sha256": "fa490c4ca572fa9a46eaddd4fb6435fbc3dfa8bae9db0ce5239ab9f0b2b99dd1"
+  },
+  {
+   "file": "arm/models/stock_jaw.json",
+   "made_by": "arm/build_model.py",
+   "repo": "bimanual-fold",
+   "commit": "485dcd9c4a4da0171d8552be77c08daddc58a9ed",
+   "path": "models/am-arm200-left (fingers: assets/left_Fixed_Jaw.STL, left_Moving_Jaw.STL)",
+   "licence": "Apache-2.0 (arm, modified)",
+   "sha256": "73da5185d1c44ab3e6959a062e2097226a0b256f10b820aaa18dd73114e6dedc"
   }
  ],
  "adapted": [

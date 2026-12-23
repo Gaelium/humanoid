@@ -2,7 +2,8 @@
 
     python -m arm.checklist [FOLDER]        default .local/arm/owner (not tracked)
 
-checklist.html      one page, in the order of the brief: sizes, grip and slip, camera depth, arm
+checklist.html      one page for the first day back, shortest way to a calibrated pick first (owner, 22 December 2026). The
+                    brief's own order was sizes, grip and slip, camera depth, arm.
 sheets.html         K3, K5 and K1 as this step needs them. cxreal/sheets.py keeps its own versions: its K3 has no
                     object sizes, its K5 asks for past observations of fabric only, its K1 lists 14 targets.
 measurements.json   the same blanks for arm/fit.py; private/ is where filled copies belong
@@ -30,25 +31,29 @@ K1 = ("Plate, glazed", "Spoon, bare steel", "Drinking glass", "Wooden block or c
 RANGES_M = (.30, .50, .80)
 
 STEPS = (
-    ("Sizes", "Sheet K3. Ruler or calipers, millimetres, twice each.", (
-        "Mug, spoon and plate that you use every day; also a plate small enough to stand in a rack within the arm's reach (about 16 cm)",
-        "Tightest shelf opening the robot should reach into: height, width, depth")),
-    ("Grip and slip, taped finger", "Sheet K5. Kitchen scale and luggage scale. By hand, the arm stays off.", (
-        "Put the object on the kitchen scale and hold it still. Press the taped finger on it with about 1 kg",
-        "Pull the finger sideways with the luggage scale until it slides. Write down both scales at that moment",
-        "Three times each on block, spoon handle and plate rim")),
-    ("Camera depth against a ruler", "Sheet K1. Your camera session, on a tripod.", (
+    ("Fix the base", "Arm unplugged. Have ready: two clamps, scrap wood, ruler, the grid sheet printed at 100% (bimanual-fold hardware/calibration), a wooden block 43 x 34 x 52 mm.", (
+        "Stand the base flat on the table the objects will lie on, nothing under it. The arm reaches over the edge with the 40 mm wide notch; the tall cover is at the back",
+        "Two clamps, one on each side wing, only on its rear part: 24 to 47 mm behind the turning axis, 30 to 69 mm out from the middle. Wood under the pads, clamps no taller than 60 mm. "
+        "Further forward the turning link hits them: it passes 2.1 mm above the plate",
+        "No corner lets a sheet of paper under it and the base does not rock. Turning axis at least 70 mm from the table's rear edge",
+        "Clear table: 650 mm in front of the turning axis and to both sides. The power switch is within your reach")),
+    ("Wake it up, torque off", "The arm must not move by itself in this step.", (
+        "Run Simulo's zero wizard. Write private/arm.json: {\"base_fixed\": true, \"port\": \"...\", \"profile\": \"profile.json\"}",
+        "Terminal 1, stays open: python -m arm.run bridge --owner-at-the-switch",
+        "Terminal 2: python -m arm.calibrate joints private/cal1 --owner-at-the-switch. You turn each joint by hand and set the fingertips 50 mm apart; "
+        "21 mm behind the tips the ruler should show 45.3 mm. Then add \"joints\": \"cal1/joints.json\" to private/arm.json")),
+    ("Calibrate", "The first two lines with torque off. Tape the grid sheet down, its lower edge towards the arm, the middle cross 300 mm in front of the turning axis.", (
+        "python -m arm.calibrate touch private/cal1 --owner-at-the-switch     (18 touches by hand)",
+        "python -m arm.fit private/cal1 --profile private/profile.json. Enter \"cal1/profile.json\" as the profile in private/arm.json",
+        "python -m arm.calibrate excite private/cal1 --owner-at-the-switch     (the arm moves slowly in free air for 3 minutes), then arm.fit again")),
+    ("First pick", "Tell the agent. It makes the prediction from private/cal1/fit.json and commits it; the runner refuses to start without it.", (
+        f"Block, {TRIES} tries: python -m arm.run try --prediction arm/predictions/ID.json --object block --owner-at-the-switch     (once per try)",)),
+    ("Then the other two objects", "First sheets K5 and K3: grip and slip with the taped finger, then sizes. They go into private/cal1/measurements.json and a new prediction.", (
+        "K5: object on the kitchen scale, taped finger pressed on it with about 1 kg, pulled sideways with the luggage scale until it slides; three times each",
+        "K3: mug, spoon and plate that you use, a plate of about 16 cm that can stand in a rack, and the tightest shelf opening",
+        f"Spoon, {TRIES} tries: --object spoon. Plate rim, {TRIES} tries: --object plate, the small plate upright in the rack")),
+    ("Camera depth against a ruler", "Sheet K1, any time. Your camera session, on a tripod.", (
         "Five materials at 0.3, 0.5 and 0.8 m from the left lens: ruler distance, camera distance, share of pixels with depth",)),
-    ("Arm calibration, then 20 tries each", "The arm moves only when you start it. One hand stays at its power switch.", (
-        "Have ready: grid sheet printed at 100% (bimanual-fold hardware/calibration), wooden block 43 x 34 x 52 mm, spoon, small plate, rack",
-        "Answer the questions below in private/arm.json. Run Simulo's zero wizard and save the servo profile next to it",
-        "Terminal 1: python -m arm.run bridge --owner-at-the-switch",
-        "Terminal 2: python -m arm.calibrate touch private/cal1 --owner-at-the-switch     (18 touches, torque off)",
-        "python -m arm.fit private/cal1 --profile private/profile.json. Enter the new private/cal1/profile.json in private/arm.json",
-        "python -m arm.calibrate excite private/cal1 --owner-at-the-switch     (about 3 minutes of slow motion in free air), then arm.fit again",
-        "Tell the agent it is done. It makes the prediction from private/cal1/fit.json and commits it",
-        f"Block, {TRIES} tries: python -m arm.run try --prediction arm/predictions/ID.json --object block --owner-at-the-switch",
-        f"Spoon, {TRIES} tries: the same with --object spoon. Plate rim, {TRIES} tries: --object plate, the plate upright in a rack")),
 )
 STOP = ("Any key stops the arm at once. If the screen says TORQUE MAY STILL BE ON, switch the arm's power off: "
         "no program can do it for you then. Without torque the arm drops, so keep hands and glass from under it.")
@@ -72,7 +77,7 @@ def table(head, rows):
 
 def checklist():
     e = html.escape
-    out = "<h1>Real arm: what only you can do</h1><p>In this order. Leave a box empty if you do not know; the robot then counts it as unknown.</p>"
+    out = "<h1>Real arm: what only you can do</h1><p>In this order: the shortest way to a first calibrated pick. Leave a reading empty if you do not know it; it then counts as unknown.</p>"
     for n, (title, lead, items) in enumerate(STEPS, 1):
         out += f"<h2>{n}. {e(title)}</h2><p>{e(lead)}</p><ul>" + "".join(f"<li>{e(i)}</li>" for i in items) + "</ul>"
     out += f'<p class="stop"><b>Stop.</b> {e(STOP)}</p><h2>Questions for private/arm.json</h2><ul>'
