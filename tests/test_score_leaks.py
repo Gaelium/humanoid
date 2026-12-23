@@ -4,12 +4,24 @@ Every input is traced: the brief, the room or the frame, the program with its no
 robot spec, the kinematics and the readings. Three kinds of check: walk what can be reached and compare values, replay
 a controller on recorded readings, and list what the controller's own modules import.
 """
+import array
 import ast
 import copy
+import ctypes
+from decimal import Decimal
+from fractions import Fraction
+import functools
+import inspect
+import json
 from pathlib import Path
 import pickle
+import random
+import struct
+import threading
+from types import ModuleType
 import unittest
 from unittest.mock import patch
+import weakref
 
 import numpy as np
 
@@ -28,8 +40,8 @@ def planned(task, familiar=True):
     return r, controllers.known(controllers.brief(r, {}), copy.deepcopy(r["room"])).prog
 
 
-def robot(r, prog, name="firstbuild"):
-    e = conditions.Errors(conditions.CONDITIONS[name], SEEDS[0])
+def robot(r, prog, name="firstbuild", seed=SEEDS[0]):
+    e = conditions.Errors(conditions.CONDITIONS[name], seed)
     world = e.world(r["room"])
     bot = sim.G7Robot(dict(prog.c, mode="A", seed=SEEDS[1]), prog, world=world, zero=e.zero, play=e.play, seed=SEEDS[2],
                       build=conditions.builder(e, r["room"], world))
@@ -118,6 +130,89 @@ class Reach(unittest.TestCase):
         self.assertEqual((image.dtype, image.base), (np.uint16, None))
         from robot import home_view
         self.assertEqual(calibration, home_view.calibration("right"))      # the nominal one, not the sensor's own error
+
+
+class Holder:
+    pass
+
+
+class Named(dict):
+    pass
+
+
+def started(g):
+    next(g)
+    return g
+
+
+def inner(x):
+    kept = x
+    yield 0
+    yield kept
+
+
+def outer(x):
+    yield from inner(x)
+
+
+def planted(r, bot, e, world):
+    """{way: object a controller could hold}, from the list of the separate audit (check_leaks/plant.py on int-check2)."""
+    y, zero, room = world["y"], e.zero, r["room"]
+    function, module, named, local, record = (lambda: 0), ModuleType("notes"), Named(), threading.local(), np.zeros(1, dtype=[("y", float)])
+    function.note = module.y = named.y = local.y = record["y"] = y
+    pose, copied = np.eye(4), np.random.default_rng(1)
+    pose[:3, 3] = world["x"], y, world["z"]
+    copied.bit_generator.state = np.random.default_rng([e.seed, 777]).bit_generator.state
+    constants = type("Constants", (), dict(y=y, __module__=__name__))
+    lazy = type("Lazy", (), dict(y=property(lambda self, v=y: v), __module__=__name__))()
+    return dict(
+        exact=y, array=zero, view=zero[3:4], pose=pose, closure=lambda: y, generator=started(inner(y)), seed=e.seed, errors=e, robot=bot,
+        bound=bot.step, qpos=bot.v.qpos, stream=np.random.default_rng([e.seed, 777]), rounded=round(y, 4), millimetres=1e3 * y, negated=-y,
+        float32=np.float32(y), degrees=np.degrees(zero), offset_mm=1e3 * e.shift[:2], summed=y + room["x"], added=bot.kin["a"].arm.lower + zero[:6],
+        other_frame=np.array([[.8, -.6], [.6, .8]]) @ [world["x"], y], squared=y * y, noisy=y + 1e-9, height=e.shift[2], height_mm=e.condition.low_mm,
+        play=e.play, friction=e.condition.mu_scale, length=e.condition.pos_mm, name=e.condition.name, fields=e.condition.record(),
+        text=repr(y), json=json.dumps(world), bytes=struct.pack("d", y), bytearray=bytearray(struct.pack("d", y)),
+        bits=[bool(b) for b in np.unpackbits(np.frombuffer(struct.pack("d", y), np.uint8))], objects=np.array([y, None], dtype=object), record=record,
+        complex=complex(y, 0.), fraction=Fraction(y), decimal=Decimal(y), array_array=array.array("d", [y]), memoryview=memoryview(array.array("d", [y])),
+        c_double=ctypes.c_double(y), c_array=(ctypes.c_double * 12)(*zero), iterator=iter([y]), map=map(float, [y]), nested=started(outer(y)),
+        partial=functools.partial(max, y), function=function, class_=constants, instance=constants(), property=lazy, module=module, named=named, local=local,
+        random_state=np.random.RandomState(e.seed), random=random.Random(e.seed), copied=copied, weak=weakref.ref(bot), body=bot.v.body("article"),
+        site=bot.v.site("atcp"), force=bot.mon.forces[0], servo=bot.servo, method=bot.servo.sensor.gap, stepper=bot.stepper, score=sets,
+        path=str(ROOT / "score" / "scenes" / "dev150.json"), folder=ROOT / "score")
+
+
+class Compared(unittest.TestCase):
+    def test_every_transformed_secret_is_seen(self):
+        r, prog = planned("plate")
+        both = []
+        for name, seed in (("firstbuild", SEEDS[0]), ("decoy", 17)):
+            with patch.dict(conditions.CONDITIONS, decoy=conditions.DECOY):
+                bot, _, world = robot(r, prog, name, seed)
+            e = conditions.Errors(conditions.DECOY if name == "decoy" else conditions.CONDITIONS[name], seed)
+            both.append((bot, planted(r, bot, e, world)))
+
+        def held(bot, x=None):
+            q, (spec, kin) = copy.deepcopy(prog), sim.handed(bot)
+            player = control.make(q, spec, kin)
+            player.note = Holder()
+            player.note.x = x
+            return leaks.Trace(dict(controller=player, program=q, spec=spec, kin=kin))
+        (a, first), (b, second) = both
+        leaks.same(held(a), held(b))                        # the clean controller is the same in both worlds
+        self.assertGreater(len(held(a).items), 1000)
+        for way in first:
+            with self.assertRaises(leaks.Leak, msg=way):
+                leaks.same(held(a, first[way]), held(b, second[way]))
+        self.assertGreater(len(first), 60)
+
+    def test_the_runner_compares(self):
+        """1.4 times the height error in degrees: the search for values cannot know this number."""
+        def bad(prog, spec, kin):
+            p = play.Player(prog, spec, kin)
+            p.hint = inspect.stack()[1].frame.f_locals["errors"].condition.low_mm * 1.4
+            return p
+        with patch.object(control, "make", bad), self.assertRaisesRegex(leaks.Leak, "hint depends on the hidden errors"):
+            run.one(dict(set=sets.DEV, index=1, controller="known", conditions=["mid"]))
 
 
 class Handed(unittest.TestCase):

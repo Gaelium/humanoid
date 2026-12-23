@@ -90,37 +90,54 @@ def _one(p):
         metrics.update(screen_mm=1000. * plan.prog.screen, notes=plan.prog.notes)
         hashes["path"] = sha(plan.prog.recipe())
         base["duration_s"] = float(plan.prog.duration)
-    runs = []
+    runs, decoy = [], None
+    if plan.prog is not None and not back:
+        other = lambda stream: conditions.hidden("decoy", request, stream)
+        decoy = Built(plan, room, conditions.Errors(conditions.DECOY, other("errors")), other, p).trace()
     for n in p["conditions"]:
         errors = conditions.Errors(conditions.CONDITIONS[n], hidden("errors"))
         r = dict(copy.deepcopy(base), condition=errors.condition.record(), metrics=copy.deepcopy(metrics), hashes=dict(hashes))
         if plan.prog is not None:
-            _execute(r, plan, room, errors, hidden, salt, p, back)
+            _execute(r, plan, room, errors, hidden, salt, p, decoy)
         runs.append(record.check(record.clean(verdict.judge(record.clean(r)))))
     return dict(runs=runs)
 
 
-def _execute(r, plan, room, errors, hidden, salt, p, back):
-    prog = copy.deepcopy(plan.prog)
-    start = prog.c["room"] if back else room    # the old test shifted the planner's copy, rounded to 0.1 um
-    world = errors.world(start)
-    r["hashes"]["true_room"] = sha(world)
-    c = dict(prog.c, mode="A", seed=hidden("robot"))
-    watch, t = Observer(), time.perf_counter()
-    whole = p.get("offset", "article" if back else "scene") == "scene"
-    robot = build(prog, c, p.get("options", {}), world=world, zero=errors.zero if errors.condition.zero_mrad else None,
-                  play=errors.play, seed=hidden("readings"), stepper=sim.STEPPERS[r["stepper"]], observers=(watch,),
-                  held=dict(held=True, plan=False)[r["request"]["start"]],
-                  build=conditions.builder(errors if whole else conditions.Errors(conditions.CONDITIONS["none"], 0), start, world))
-    if back:
-        player = old.LegacyPlayer(prog, robot.spec, robot.kin)
-        player.robot = robot
-    else:
-        spec, kin = sim.handed(robot)
-        player = control.make(prog, spec, kin, **p.get("options", {}))
-        seen = plan.believed if r["controller"] == "camera" else None
-        leaks.check(dict(controller=player, program=prog, spec=spec, kin=kin),
-                    leaks.secrets(errors, [hidden(s) for s in ("errors", "robot", "readings", "camera")], salt, room, world, seen))
+class Built:
+    """The simulated robot of one run and the controller made for it. ``hidden``: the seed of each hidden stream."""
+
+    def __init__(self, plan, room, errors, hidden, p):
+        self.back = back = bool(p.get("legacy"))
+        self.prog = prog = copy.deepcopy(plan.prog)
+        start = prog.c["room"] if back else room    # the old test shifted the planner's copy, rounded to 0.1 um
+        self.world, self.watch = errors.world(start), Observer()
+        whole = p.get("offset", "article" if back else "scene") == "scene"
+        self.robot = build(prog, dict(prog.c, mode="A", seed=hidden("robot")), p.get("options", {}), world=self.world,
+                           zero=errors.zero if errors.condition.zero_mrad else None, play=errors.play, seed=hidden("readings"),
+                           stepper=sim.STEPPERS[p.get("stepper", "c")], observers=(self.watch,),
+                           held=dict(held=True, plan=False)[p.get("start", "plan" if back else "held")],
+                           build=conditions.builder(errors if whole else conditions.Errors(conditions.CONDITIONS["none"], 0), start, self.world))
+        if back:
+            self.player = old.LegacyPlayer(prog, self.robot.spec, self.robot.kin)
+            self.player.robot = self.robot
+            return
+        spec, kin = sim.handed(self.robot)
+        self.player = control.make(prog, spec, kin, **p.get("options", {}))
+        self.given = dict(controller=self.player, program=prog, spec=spec, kin=kin)
+
+    def trace(self):
+        return leaks.Trace(self.given)
+
+
+def _execute(r, plan, room, errors, hidden, salt, p, decoy):
+    t = time.perf_counter()
+    z = Built(plan, room, errors, hidden, p)
+    robot, player, watch = z.robot, z.player, z.watch
+    r["hashes"]["true_room"] = sha(z.world)
+    if decoy is not None:
+        leaks.check(z.given, leaks.secrets(errors, [hidden(s) for s in ("errors", "robot", "readings", "camera")], salt, room, z.world,
+                                           plan.believed if r["controller"] == "camera" else None))
+        leaks.same(z.trace(), decoy)
     try:
         r["metrics"]["ended"] = play.run(robot, player)
         row = robot.score()

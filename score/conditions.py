@@ -42,6 +42,7 @@ CONDITIONS = {n: _owner(n, owner.CONDITIONS[k]) for n, k in
 for _n in ("tuned", "mid", "firstbuild"):
     CONDITIONS[_n + "_seen"] = _owner(_n + "_seen", {k: v for k, v in owner.CONDITIONS[_n].items() if k not in ("pos", "sag")})
 MAIN = ("none", "tuned", "mid", "firstbuild")
+DECOY = Condition("decoy", 7.1, 4.3, 3.7, 11., .83)      # shares no figure with a real one; score/leaks.py compares against it
 
 
 def hidden(salt, request, stream):
