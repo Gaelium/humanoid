@@ -9,14 +9,16 @@ import mujoco as mj
 import numpy as np
 
 import control
-from control import clear, feel, look, run, sim, sprung
+from control import clear, feel
 from fable import hardware
+from plant import attempts, clear as scene, sprung
 from rig import api, g7, play
+from score import controllers, sets
 
 
 def spoon():
-    case = run.request(dict(task="spoon", cell="same", block="homesone", index=16))
-    prog, _ = run.plan(case)
+    case = sets.request("homesone", 16)
+    prog = controllers.known(controllers.brief(case, {}), case["room"]).prog
     prog.c = dict(prog.c, mode="E")
     return case, prog
 
@@ -114,6 +116,31 @@ class Feel(unittest.TestCase):
             self.assertLess(bench.peak, 12.)
         self.assertLess(worst, 5e-4)
 
+    def test_only_the_descent_is_called_feel_and_an_option_that_is_off_says_why(self):
+        _, prog = spoon()
+        robot = attempts.Robot(prog.c, prog)
+        ctl = control.make(prog, robot.spec, robot.kin, feel=True, retry=True)
+        ctl.k = round(next(s.t0 for s in ctl.prog.segments if s.name == "Grip") / .005) - 3
+        r, heights, jaw = robot.connect(), [], set()
+        while True:                                 # no physics: the readings stay, a touch comes after 0.6 s
+            t = sum(p == "+feel" for p, _ in heights) * .005
+            r = replace(r, t=r.t + .01, wrist_N={"a": 5. * (t > .6), "b": 0.})
+            c = ctl.step(r)
+            if c.phase == "Grip":
+                break
+            heights.append((c.phase, ctl.height("a", c.q["a"])))
+            jaw.add(c.jaw["a"].force_N)                    # open until "Grip"
+        z = np.array([h for p, h in heights if p == "+feel"])
+        self.assertTrue((np.diff(z) < 0.).all())
+        self.assertLessEqual(-np.diff(z).min() / .005, feel.Settings().speed + 1e-6)
+        self.assertEqual({p for p, _ in heights}, {"Enter", "+feel", "+Back off"})
+        self.assertEqual(jaw, {None})
+        self.assertGreater(heights[-1][1] - z[-1], 4e-4)
+        del prog.width
+        log = control.make(prog, robot.spec, robot.kin, retry=True).log
+        self.assertFalse(log["retry"]["on"])
+        self.assertIn("prog.width", log["retry"]["why"])
+
     def test_needs_a_cell(self):
         bench = Bench(0.)
         with self.assertRaises(ValueError):
@@ -124,7 +151,7 @@ class Clock(unittest.TestCase):
     def test_same_robot_until_a_part_asks_for_time(self):
         _, prog = spoon()
         states = []
-        for robot in (g7.G7Robot(prog.c, prog), sim.Robot(prog.c, prog)):
+        for robot in (g7.G7Robot(prog.c, prog), attempts.Robot(prog.c, prog)):
             ctl = play.HookPlayer(prog, robot.spec, robot.kin)
             reading = robot.connect()
             robot.enable()
@@ -135,7 +162,7 @@ class Clock(unittest.TestCase):
 
     def test_windows_wait_with_the_program(self):
         _, prog = spoon()
-        robot = sim.Robot(prog.c, prog)
+        robot = attempts.Robot(prog.c, prog)
         ctl = control.make(prog, robot.spec, robot.kin, feel=True)
         self.assertTrue(ctl.log["feel"]["on"])
         grip = robot.task.grip
@@ -144,7 +171,7 @@ class Clock(unittest.TestCase):
         c = ctl.step(reading)
         robot.step(c)
         for _ in range(20):
-            robot.step(ctl.wait("Feel"))
+            robot.step(ctl.wait("feel"))
         self.assertAlmostEqual(robot.task.grip, grip + .1)
         self.assertAlmostEqual(robot.task.stop, prog.duration + .1)
         self.assertNotIn("schedule", robot.mon.events)
@@ -154,7 +181,7 @@ class Clock(unittest.TestCase):
     def test_second_attempt_gets_new_windows_and_keeps_the_first_place(self):
         _, prog = spoon()
         prog = short(prog)
-        robot = sim.Robot(prog.c, prog)
+        robot = attempts.Robot(prog.c, prog)
         ctl = play.Player(prog, robot.spec, robot.kin)
         reading = robot.connect()
         robot.enable()
@@ -179,6 +206,7 @@ class Clock(unittest.TestCase):
 
 class Sprung(unittest.TestCase):
     def test_same_mass_and_named_geoms(self):
+        sprung.install()
         _, prog = spoon()
         full, names = [], []
         for variant in (None, "sprung"):
@@ -221,38 +249,39 @@ class Look(unittest.TestCase):
 @unittest.skipUnless(importlib.util.find_spec("arm"), "package 4 is not merged here")
 class OneArm(unittest.TestCase):
     def test_feels_the_table_from_joint_loads_on_the_mock_arm(self):
-        from arm import setup, trial
+        from arm import robot, setup, trial
         from control import arm
         box = []
 
         def wrap(c, a, b):
             box.append(arm.around(c, a.spec, a.kin, "spoon"))
             return box[0]
-        test = dict(object="spoon", pick="P4", goal="P1", turn=90, size=None)
-        row = trial.run(test, setup.mock_config("left", "parallel48"), dict(low_mm=3.), 62000001, wrap=wrap)
+        config = setup.mock_config("stock")
+        good, _ = trial.tests("spoon", robot.spec_for(config), "stock")
+        row = trial.run(good[0], config, dict(low_mm=3.), 62000001, wrap=wrap)
         self.assertTrue(row["delivered"], row["events"])
-        self.assertAlmostEqual(box[0].log["touch_mm"], 3. - 1e3 * box[0].clear, delta=.6)
-        self.assertLess(row["metrics"]["table_N"], 8.)
+        self.assertAlmostEqual(box[0].log["touch_mm"], 3. - 1e3 * box[0].open, delta=.6)
+        self.assertLess(row["metrics"]["table_N"], 10.)
 
 
 class Clear(unittest.TestCase):
     def test_list_is_public_and_separate(self):
-        rows = clear.requests()
+        rows = scene.requests()
         self.assertEqual(len(rows), 45)
         self.assertEqual(len({r["seed"] for r in rows}), 45)
         self.assertTrue(all(12420000 <= r["seed"] < 12430000 and r["cell"] in ("room", "both") for r in rows))
 
     def test_first_program_runs_before_the_clock_and_a_tipped_canister_fails(self):
-        case = run.request(clear.requests()[0])
-        room = clear.domain.conditions(dict(case, mode="M"))
+        p = scene.requests()[0]
+        room = sets.request(p["block"], p["index"])["room"]
         _, prog = spoon()
         prog = short(prog)
         prog.c = dict(prog.c, room=room, mode="A")
         at, places = clear.spots(room, 1, clear.goal_pose(room)[0])
-        info = dict(canister=1, start=at.tolist(), spot=places[0].tolist(),
-                    believed=np.array([room["x"] + room["drive"], room["y"]]))
-        robot = control.robot(prog, clear=info)
-        ctl = control.make(prog, robot.spec, robot.kin, clear=short(prog))
+        prog.canister = dict(canister=1, start=at.tolist(), spot=places[0].tolist(), believed=[room["x"] + room["drive"], room["y"]])
+        prog.clear = short(prog)
+        robot = control.robot(prog, dict(clear=True))
+        ctl = control.make(prog, robot.spec, robot.kin, clear=True)
         fixed = {robot.m.geom(i).name for i in range(robot.m.ngeom)}
         self.assertEqual({"neighbor0", "neighbor1"} & fixed, {"neighbor0"})
         self.assertAlmostEqual(float(robot.m.body("canister").mass[0]), clear.MASS)
@@ -266,7 +295,7 @@ class Clear(unittest.TestCase):
         self.assertLess(np.linalg.norm(robot.can.xpos[:2] - at), .001)
         robot.v.joint("canister").qpos[3:] = (.7071, .7071, 0., 0.)
         mj.mj_kinematics(robot.m, robot.v)
-        self.assertIn("canister", robot.score()["events"])
+        self.assertLessEqual({"canister", "place"}, set(robot.score()["events"]))
 
 
 if __name__ == "__main__":

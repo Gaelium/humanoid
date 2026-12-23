@@ -3,19 +3,20 @@ with a different grasp. Nothing has been lifted at that point, so a second try c
 
 Reused from fable.recover: the limits on the jaw opening and the order back out, look, try. Its executor plans again
 for each try; here the same plan is entered again with the hand moved along its own pad, which needs no planner.
-How a second attempt is scored stands in control.sim.
+How a second attempt is scored stands in plant/attempts.py.
 """
 from dataclasses import dataclass
 
 import numpy as np
 
 from fable.plan import Context, Planner
-from fable.recover import DEFAULTS
 from fable.skills_bimanual import SUPPORTS, ExactWorld
 
 from .core import Part
 
 ROOM = .004                     # m, clearance asked of the moved grasp
+SETUP, CHECK = 1., .001         # s of robot time that the search for another grasp takes: once, and per collision check
+                                # (90,000 checks of a full plan take 75 s on this laptop)
 
 
 @dataclass(frozen=True)
@@ -24,7 +25,7 @@ class Settings:
     narrow: float = .0015       # m under the expected opening, or
     share: float = .02          # this share of it: closed on nothing or on an edge (a spoon held by its edge read
                                 # 1.8 mm under; recover allows 4 mm and 7 % because it does not know the size)
-    wide: float = DEFAULTS["wide"]              # m over it: something else is between the jaws. Twice this for a dish
+    wide: float = .005          # m over it, as in recover: something else is between the jaws. Twice this for a dish
                                 # in two hands: flat pads across the curved 8 mm wall close to 12.2 to 12.5 mm
     load: float = 0.            # least jaw load, as a share of what the commanded force should give. Off here: the
                                 # rack of the simulated hand holds by friction and its motor shows no load (0.003)
@@ -42,7 +43,9 @@ class Retry(Part):
         self.width = getattr(ctl.prog, "width", None)
         self.on = self.width is not None and self.enter.name == "Enter"
         self.last = []
-        self.log = ctl.log["retry"] = dict(on=self.on, checks=[])
+        why = None if self.on else "the program does not carry the expected jaw opening (prog.width)" if self.width is None \
+            else "the program has no entry to repeat"
+        self.log = ctl.log["retry"] = dict(on=self.on, why=why, checks=[])
 
     def during(self, name, u):
         if name == "Grip":
@@ -77,8 +80,10 @@ class Retry(Part):
             return
         ctl.attempt += 1
         ctl.redo = True
-        move = self.other()
-        self.log["along_mm"] = 1e3 * move
+        move, checks = self.other()
+        self.log.update(along_mm=1e3 * move, search_s=SETUP + CHECK * checks)
+        for _ in range(round((SETUP + CHECK * checks) / ctl.step_s)):
+            yield ctl.wait("Back off")              # thinking takes time: the robot stands still meanwhile
         for u in np.linspace(0., 1., 101)[1:]:
             for k in ctl.arms:
                 ctl.shift[k][2] = move * u ** 3 * (10 - 15 * u + 6 * u * u)
@@ -99,7 +104,8 @@ class Retry(Part):
         yield from ctl.glide("Back off", {k: np.array([0., 0., ctl.trim[k][2], 0.]) for k in ctl.arms})
 
     def other(self):
-        """First move along the pads that keeps the planned way clear in the believed room, else no move."""
+        """First move along the pads that keeps the planned way clear in the believed room, else no move, and the number
+        of collision checks it took."""
         ctl, prog = self.ctl, self.ctl.prog
         w = ExactWorld(prog.c)
         p = Planner(w)
@@ -119,5 +125,5 @@ class Retry(Part):
                 if not (good and fixed and room >= ROOM):
                     break
             else:
-                return move
-        return 0.
+                return move, p.calls
+        return 0., p.calls

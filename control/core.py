@@ -1,7 +1,7 @@
 """The closed-loop player: a planned program and parts that watch the readings.
 
 Program time and robot time are two clocks. A part may let the program wait (phases that start with "+") or
-take it back to the start of the grip. ``control.sim.Robot`` scores by the same two rules.
+take it back to the start of the grip. ``plant.attempts.Robot`` scores by the same two rules.
 """
 from dataclasses import replace
 

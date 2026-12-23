@@ -28,7 +28,7 @@ class Robot(g7.G7Robot):
     def __init__(self, c, plan, spare=SPARE, camera=None, **kw):
         longer = copy.deepcopy(plan)
         longer.duration = plan.duration + spare     # recorders and the time limit are sized from this
-        self.camera = camera                        # control.look.Camera, or None
+        self.camera = camera                        # plant.camera.Camera, or None
         super().__init__(c, longer, **kw)
         self.plan.duration = self.task.stop = plan.duration
         self.extra = 0.

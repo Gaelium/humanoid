@@ -46,6 +46,3 @@ def install():
         if "sprung" not in name:
             hardware.VARIANTS.setdefault(name + "+sprung", (*edits, sprung_tips))
     return "sprung"
-
-
-install()

@@ -1,7 +1,8 @@
 """Feel for the supporting surface with the fingertips before the grasp, and set the hand height from it.
 
-The hand stops a few millimetres above the planned grasp, sinks slowly, stops on a rise in force, backs off to a
-chosen tip clearance and keeps that height correction to the end of the run. The force comes from
+The open hand stops a few millimetres above the planned grasp, sinks slowly in phase "+feel", stops on a rise in force,
+backs off to a chosen tip clearance in phase "+Back off" before the jaws close, and keeps that height correction to the
+end of the run. No other phase is called "+feel" and none may touch. The force comes from
 
   source "axial"  the load cell of the hand along its approach axis (Reading.wrist_N)
   source "load"   the joints that report load, solved for a force on the tips with the forward kinematics.
@@ -24,11 +25,11 @@ AWAY = .02                      # m/s, retreat from a touch
 @dataclass(frozen=True)
 class Settings:
     source: str = "axial"
-    gap: float = .0006          # m, tip clearance kept after the touch; negative presses sprung tips down
+    gap: float = .0006          # m, tip clearance kept after the touch
     hover: float = .0085        # m above the planned grasp where the search starts
     depth: float = .0085        # m below the believed surface where it gives up
-    speed: float = .004         # m/s
-    least: float = 1.5          # N, smallest rise that counts as a touch
+    speed: float = .002         # m/s
+    least: float = 1.           # N, smallest rise that counts as a touch
     sigmas: float = 6.          # and in units of the noise seen while taring
     count: int = 2              # fresh readings in a row
     tare: tuple = (.10, .32)    # s after the start of the descent
@@ -42,7 +43,8 @@ class Force:
     def __init__(self, source, spec, kin, tag):
         self.source, self.joints, self.kin, self.tag = source, spec.arms[tag], kin[tag], tag
         self.weights = None
-        self.reach = spec.notes.get("tip_m", TIP[0][0])     # m from the TCP to the end of the finger
+        dx, dz, *_ = spec.notes.get("finger", (0., TIP[0][0]))  # tip edge from the TCP: along closing, along approach
+        self.tip = np.array([dz, dx, 0.])
         if source == "axial" and not spec.wrist_force:
             raise ValueError(f"{spec.name} has no wrist cell: use source='load'")
 
@@ -52,7 +54,7 @@ class Force:
         newtons of noise for one unit of load noise."""
         def tip(q):
             p, R = self.kin.fk(q)
-            return p + self.reach * R[:, 0]
+            return p + R @ self.tip
         w = np.zeros((len(self.joints), 3))         # load fractions for 1 N along x, y and z
         for i, j in enumerate(self.joints):
             if j.reports_load:
@@ -81,9 +83,10 @@ class Low(Part):
         self.tag = ctl.arms[0]
         d = ctl.prog.c["room"]
         self.clear, R = self.above("Grip")          # planned tip clearance over the believed surface
-        self.on = (len(ctl.arms) == 1 and R[2, 0] < -.85 and self.clear < near
-                   and d["dims"][2] < lowest(R) + FACE - .005)
-
+        self.why = "two hands" if len(ctl.arms) > 1 else "the hand does not point down" if R[2, 0] >= -.85 else \
+            "the tips stay well above the surface" if self.clear >= near else \
+            "the article reaches the jaw carrier" if d["dims"][2] >= lowest(R) + FACE - .005 else None
+        self.on = self.why is None
 
     def above(self, name):
         """Planned tip clearance where segment ``name`` begins, and the hand axes there."""
@@ -98,7 +101,7 @@ class Press(Low):
     def __init__(self, ctl, down):
         super().__init__(ctl, near=.002)
         self.down = down
-        ctl.log["press"] = dict(on=self.on)
+        ctl.log["press"] = dict(on=self.on, why=self.why)
 
     def during(self, name, u):
         if self.on and name == "Enter":
@@ -120,21 +123,22 @@ class Feel(Low):
         if len(ctl.arms) == 2 and d["item"] in ("plate", "bowl"):
             from .probe import find
             self.probe = getattr(prog, "probe", None) or find(prog, settings.hover)
-        ctl.log["feel"] = dict(on=self.on or self.probe is not None, clear_mm=1e3 * self.clear)
+            self.why = None if self.probe else "no checked place beside the dish"
+        ctl.log["feel"] = dict(on=self.on or self.probe is not None, why=self.why, first=first, clear_mm=1e3 * self.clear)
 
     def beside(self):
         """Touch the bare surface with one hand, then move both hands by what it found."""
         ctl, s, tag, log = self.ctl, self.s, self.probe["tag"], self.ctl.log["feel"]
         start = ctl.plain.q[tag]
-        yield from ctl.swing("Feel", tag, self.probe["over"])
-        yield from ctl.swing("Feel", tag, self.probe["above"])
+        yield from ctl.swing("Probe", tag, self.probe["over"])
+        yield from ctl.swing("Probe", tag, self.probe["above"])
         found = yield from touch(ctl, tag, s, 0., -s.hover - s.depth, log)
-        yield from ctl.glide("Feel", {tag: np.zeros(4)}, AWAY)
-        yield from ctl.swing("Feel", tag, self.probe["over"])
-        yield from ctl.swing("Feel", tag, start)
+        yield from ctl.glide("Back off", {tag: np.zeros(4)}, AWAY)
+        yield from ctl.swing("Probe", tag, self.probe["over"])
+        yield from ctl.swing("Probe", tag, start)
         z = 0. if found is None else found + s.hover
         log.update(probe=tag, touch_mm=None if found is None else 1e3 * z, trim_mm=1e3 * z)
-        yield from ctl.glide("Feel", {k: np.array([0., 0., z, 0.]) for k in ctl.arms})
+        yield from ctl.glide("Probe", {k: np.array([0., 0., z, 0.]) for k in ctl.arms})
 
     def during(self, name, u):
         if self.on and self.now is self.ramp:
@@ -149,7 +153,7 @@ class Feel(Low):
         self.z = float(trim[2])
         if self.on and name == self.at:
             if self.z < self.s.hover - 1e-4:        # a second attempt starts from here
-                yield from self.ctl.glide("Feel", {self.tag: np.array([*trim[:2], self.s.hover, trim[3]])})
+                yield from self.ctl.glide("Probe", {self.tag: np.array([*trim[:2], self.s.hover, trim[3]])})
             end = -self.s.depth - max(0., self.clear)
             found = yield from touch(self.ctl, self.tag, self.s, self.s.hover, end, self.ctl.log["feel"])
             z = 0. if found is None else found + max(self.s.gap, self.clear if self.clear > .002 else self.s.gap)
@@ -169,7 +173,7 @@ def touch(ctl, tag, s, z, end, log):
         t += dt
         z -= s.speed * min(1., t / .08) * dt
         ctl.trim[tag][2] = z
-        yield ctl.wait("Feel")
+        yield ctl.wait("feel")
         if not ctl.reading.fresh:
             continue
         f = force(ctl.reading)
@@ -201,7 +205,7 @@ def settle(ctl, tag, z, log, seconds=.30):
         left = z - ctl.trim[tag][2]
         ctl.trim[tag][2] += float(np.clip(left, -step, step))
         n -= abs(left) <= step
-        yield ctl.wait("Feel")
+        yield ctl.wait("Back off")
         if n < 12 and ctl.reading.fresh:
             rest.append(ctl.height(tag, ctl.reading.q[tag]) - planned)
     error = float(np.clip(z - np.mean(rest), -.0006, .0006)) if rest else 0.
