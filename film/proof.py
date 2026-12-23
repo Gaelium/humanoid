@@ -239,13 +239,14 @@ def closed(z, t, side):
     return (t is None or near(t, z.start({mine}, {x[3] for x in z.spans if limb(x[3]) == mine}))) and any(limb(a) == limb(b) == mine for a, b in z.pairs(z.accident or 0.))
 
 
-@rule(rf"The {WHO} brushed the (.+?)(, which the robot had not seen)?(, too briefly (and too lightly )?to count)?")
-def brushed(z, t, side, what, thing, missed, brief, light):
+@rule(rf"The {WHO} (brushed|touched) the (.+?)(, which the robot had not seen)?(, too briefly (and too lightly )?to count)?")
+def brushed(z, t, side, what, verb, thing, missed, brief, light):
     fits = [x for x in z.spans if limb(x[2]) == named(side, what) and z.is_it(thing, x[3]) and (x[3] in z.unseen) == bool(missed)]
     if not fits or t is not None and not near(t, fits[0][0]):
         return False
     long = any(t1 - t0 > .0149 and not (z.accident is not None and t0 > z.accident - .01) for t0, t1, *_ in fits)     # 20 ms in one piece is a collision
-    if brief and bool(light) != (z.m.get("hits") is not None):              # the old rule asks for the time alone
+    known = z.m.get("hits") is not None             # else nobody measured how hard it was, and the old rule asks for the time alone
+    if (verb == "brushed") != known or brief and bool(light) != known or any(limb(h["part"]) == limb(x[2]) and h["thing"] == x[3] and h["start"] <= x[1] and h["end"] >= x[0] - TICK for h in z.hits for x in fits[:1]):
         return False
     return not long and bool(brief) <= z.r["delivered_with_touch"]
 
@@ -387,10 +388,10 @@ FEW = {"fingers closed on nothing": lambda z: closed(z, None, "left") or closed(
 
 def few(z, text):
     """Is this the right word for a small picture? "unseen" stands for a part that the camera missed, by the last word of its name."""
-    got = re.fullmatch("(hit|brushed) (the|unseen) (.+)", text)
+    got = re.fullmatch("(hit|brushed|touched) (the|unseen) (.+)", text)
     if not got:
         return text in FEW and bool(FEW[text](z))
-    pairs = z.pairs(z.accident) if got[1] == "hit" and z.accident is not None else [(x[2], x[3]) for x in z.spans] if got[1] == "brushed" else []
+    pairs = z.pairs(z.accident) if got[1] == "hit" and z.accident is not None else [(x[2], x[3]) for x in z.spans] if got[1] != "hit" else []
     pairs = pairs + [(h["part"], h["thing"]) for h in z.hits] * (got[1] == "hit")
     words = [got[3]] if got[2] == "the" else [w for w in THING if w.split()[-1] == got[3]]
     return any(z.is_it(w, b) and (b in z.unseen) == (got[2] == "unseen") for _, b in pairs for w in words)

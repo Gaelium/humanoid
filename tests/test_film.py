@@ -326,7 +326,7 @@ class Pictures(unittest.TestCase):
         self.assertEqual([words.hit("alpad", g, [], t)[1] for g, t in (("surface", "shelf"), ("draining_board", "rack"), ("sill", "drawer"))], ["hit the shelf", "hit the draining board", "hit the cabinet"])
         self.assertEqual(words.reason(made(refusal="no_path"), []), "The robot did not move.")
         self.assertEqual(words.cause(made(refusal="no_path")), "Cause: refusing, it found no safe way")
-        for few in ("fingers closed on nothing", "no firm grip at first", "ended too early", "hit unseen cabinet", "brushed unseen cabinet", "hit the canister", "hit the draining board", "hit the cabinet below", "hit the right upper arm", "did not get a firm grip", "nearly tipped over",
+        for few in ("fingers closed on nothing", "no firm grip at first", "ended too early", "hit unseen cabinet", "brushed unseen cabinet", "touched unseen cabinet", "hit the canister", "hit the draining board", "hit the cabinet below", "hit the right upper arm", "did not get a firm grip", "nearly tipped over",
                     "turned the wrong way", "did not stand still", "found no safe way"):
             draw.strip(clip.canvas(size=(372, 222))[1], (372, 222), False, few)
         self.assertEqual(words.told(dict(count=[15, 30])), "15 of 30 requests delivered by this controller with these errors")
@@ -423,17 +423,19 @@ class Pictures(unittest.TestCase):
         r = made([("tip", 5.885)], interference=["abeltcase", "upper_unit"], unseen=["upper_unit"], pose=dict(meets=True), task="scrubber", end_mm=2.3)
         self.assertEqual(r["cause"], "seeing")
         z = words.moments(self.take(r, [(5.82, "abeltcase", "upper_unit"), (5.825, "abeltcase", "upper_unit"), (5.835, "abeltcase", "upper_unit")]))
-        self.assertEqual([(x["t"], x["text"], x["at"], x["missed"]) for x in z], [(5.82, "The left forearm brushed the wall cabinet, which the robot had not seen", [[0., 0., 1.]], "wall cabinet"),
+        self.assertEqual([(x["t"], x["text"], x["at"], x["missed"]) for x in z], [(5.82, "The left forearm touched the wall cabinet, which the robot had not seen", [[0., 0., 1.]], "wall cabinet"),
                                                                                     (5.885, "The robot came close to tipping over", [], "")])
-        self.assertEqual(words.reason(r, z), "The left forearm brushed the wall cabinet, which the robot had not seen. The robot came close to tipping over. The end state is right, but that alone counts as a failure.")
-        self.assertEqual((words.cause(r), words.short(r, z)), ("Cause: seeing, the robot had not seen the wall cabinet", "brushed unseen cabinet"))
+        self.assertEqual(words.reason(r, z), "The left forearm touched the wall cabinet, which the robot had not seen. The robot came close to tipping over. The end state is right, but that alone counts as a failure.")
+        self.assertEqual((words.cause(r), words.short(r, z)), ("Cause: seeing, the robot had not seen the wall cabinet", "touched unseen cabinet"))
         hard = made([("collision", 5.83)], interference=["abeltcase", "upper_unit"], unseen=["upper_unit"], pose=dict(meets=True))
         z = words.moments(self.take(hard, [(5.6, "abeltcase", "upper_unit"), *((5.835 + .005 * n, "abeltcase", "upper_unit") for n in range(5))]))
         self.assertEqual([(x["t"], x["text"]) for x in z], [(5.6, "The left forearm hit the wall cabinet, which the robot had not seen")])      # brushed and hit: one event, at its first touch
         fine = made(interference=["aupper", "side_return"], end_mm=5.)
         z = words.moments(self.take(fine, [(5.6, "aupper", "side_return")]))
         self.assertEqual(([x["bad"] for x in z], words.reason(fine, z)), ([False], "No collision, no drop, and nothing was pressed too hard. The mug ended 5 mm from its goal, 25 mm is allowed. "
-                                                                                   "The left upper arm brushed the side panel, too briefly to count."))
+                                                                                   "The left upper arm touched the side panel, too briefly to count."))
+        fine = made(interference=["aupper", "side_return"], end_mm=5., hits=[])         # a newer record knows that it was no hard hit either
+        self.assertIn("The left upper arm brushed the side panel, too briefly and too lightly to count.", words.reason(fine, words.moments(self.take(fine, [(5.6, "aupper", "side_return")]))))
 
     def test_a_hard_hit_alone_has_its_own_sentence(self):
         """Requests 74 and 149 of base03, known, firstbuild, and one with a cabinet that the camera missed. No 20 ms in one piece, so no accident is on record."""
@@ -490,6 +492,11 @@ class Pictures(unittest.TestCase):
             take, z = self.struck(case, interference=None, unseen=["upper_unit"], pose=dict(meets=True), **more)
             self.assertEqual((take["record"]["cause"], words.cause(take["record"]), z[0]["missed"]), ("seeing", "Cause: seeing, the robot had not seen the wall cabinet", "wall cabinet"))
             self.assertEqual(proof.clip(take, self.ref), [])
+        # the first contact with a part that the camera missed is no brush when it is the second hard hit of the run
+        side = ("aupper", "side_return", 4., 1., 40.)
+        take, z = self.struck(side, ("abeltcase", "upper_unit", 4.58325, 8., 260.62), looks=[(4.585, "abeltcase", "upper_unit")], interference=None, unseen=["upper_unit"], pose=dict(meets=True))
+        self.assertEqual([x["text"] for x in z], ["The left upper arm hit the side panel with 40 N, 10 N is allowed", "The left forearm hit the wall cabinet, which the robot had not seen, with 261 N, 10 N is allowed"])
+        self.assertEqual(proof.clip(take, self.ref), [])
         # wheels, the base, and two fingers on each other
         for hit, text in ((("righttire", "panel-1", 9., 30., 44.6), "The right wheel hit the cabinet below with 45 N, 10 N is allowed"), (("box", "floor", 9., 30., 300.2), "The robot body hit the floor with 300 N, 10 N is allowed"),
                           (("alpad", "arpad", 9., 3., 22.9), "The left fingers closed on nothing with 23 N, 10 N is allowed"), (("acarrier", "cup", 9., 3., 218.), "The left hand hit the mug with 218 N, 10 N is allowed")):
@@ -582,8 +589,8 @@ class Pictures(unittest.TestCase):
         with patch.object(words, "moments", lambda take: late):
             self.assertTrue(any("in the order it happened" in x for x in proof.clip(take, ref)))
         # Another limb at the same cabinet is another event, and so is the same one a second later
-        for rows, want in (([(5.475, "afore", "upper_unit")], [(5.475, "The left forearm brushed the wall cabinet"), (5.535, "The robot came close"), (6.21, "The left wrist hit the wall cabinet")]),
-                           ([(4.9, "ayoke", "upper_unit")], [(4.9, "The left wrist brushed the wall cabinet"), (5.535, "The robot came close"), (6.21, "The left wrist hit the wall cabinet")])):
+        for rows, want in (([(5.475, "afore", "upper_unit")], [(5.475, "The left forearm touched the wall cabinet"), (5.535, "The robot came close"), (6.21, "The left wrist hit the wall cabinet")]),
+                           ([(4.9, "ayoke", "upper_unit")], [(4.9, "The left wrist touched the wall cabinet"), (5.535, "The robot came close"), (6.21, "The left wrist hit the wall cabinet")])):
             take = self.take(r, [*rows, *((t, "ayoke", "upper_unit") for t in np.arange(6.215, 6.245, .005))])
             self.assertEqual([(x["t"], x["text"][:len(y[1])]) for x, y in zip(words.moments(take), want)], want)
             self.assertEqual(proof.clip(take, ref), [])

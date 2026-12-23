@@ -268,7 +268,7 @@ def moments(take):
     hard    the first hard hit, with the time and force in metrics.hits. It is told in every run that failed, whatever else went wrong there
     missed  the part, when the camera had missed what was touched, else ""
     brief   a contact without 20 ms in one piece: no collision for the scorer. Named when the camera had missed the part, or when the run
-            is delivered, because a viewer can see it"""
+            is delivered, because a viewer can see it. "brushed" when the record says that it was no hard hit, "touched" when it does not know"""
     r, about = take["record"], take["about"]
     m, article, task = r["metrics"], about["article"], r["request"]["task"]
     seen, missed, out, lost, accident = m.get("observed") or dict(touches=[], accident_s=None), unseen(r), [], not r["delivered_with_touch"], None
@@ -287,15 +287,22 @@ def moments(take):
         t1, at = began(take, a, b, t0, at)
         accident = a, b, t1
         add(t1, text, few, at=[at] * (at is not None), counts=True, missed=thing(b, article, task) * (b in missed))
-    if lost and (z := hard(r, take, accident)):
+
+    def struck(z):
         a, b = z["part"], z["thing"]
         text, few = hit(a, b, article, task, missed)
         at = next((y[3] for y in take["touches"] if {a, b} == {*y[1:3]} and z["start"] - .006 <= y[0] <= z["end"] + .006), None)       # a take has one look per 5 ms: a short hit may lie between
         add(z["start"], f"{text}{',' * (b in missed)} with {beside(z['peak_N'], verdict.HIT_N)} N, {verdict.HIT_N:.0f} N is allowed", few, at=[at] * (at is not None), counts=True,
             missed=thing(b, article, task) * (b in missed), hard=True)
+    if lost and (z := hard(r, take, accident)):
+        struck(z)
     first = next((z for z in take["touches"] if z[2] in missed or not lost and t0 is None), None)
-    if first and not any(z["missed"] and first[0] >= z["t"] - 1e-6 for z in out):
-        text, few = hit(first[1], first[2], article, task, missed, "brushed")
+    if first and any(z["missed"] and first[0] >= z["t"] - 1e-6 for z in out):
+        first = None                            # that contact is told already
+    if first and (z := next((z for z in verdict.hard_hits(r) if {z["part"], z["thing"]} == {*first[1:3]} and z["start"] - .006 <= first[0] <= z["end"] + .006), None)):
+        struck(z)                               # not the first hard hit of the run, but the first contact with a part that the camera missed
+    elif first:
+        text, few = hit(first[1], first[2], article, task, missed, "brushed" if verdict.knows_hits(r) else "touched")      # an older record does not say how hard
         add(first[0], text, few, lost, [first[3]], missed=thing(first[2], article, task) * (first[2] in missed), brief=True)
     for z in pressed:
         add(z["start"], f"The {SIDE[z['hand']]} fingers pressed on the {ground(take, z)} with {beside(z['peak_N'], verdict.TOUCH_N)} N, {verdict.TOUCH_N:.0f} N is allowed", "pressed too hard", at=[z["hand"]], counts=True)
@@ -411,7 +418,7 @@ def short(r, moments):
     return z["short"] if z else end or "program broke"
 
 
-OUGHT = (("hit", "hit something"), ("brushed", "hit something"), ("fingers closed", "closed its fingers on nothing"), ("pressed", "pressed too hard"), ("nearly", "nearly tipped over"),
+OUGHT = (("hit", "hit something"), ("brushed", "hit something"), ("touched", "hit something"), ("fingers closed", "closed its fingers on nothing"), ("pressed", "pressed too hard"), ("nearly", "nearly tipped over"),
          ("dropped", "dropped the object"), ("ended too early", "stopped too early"))
 
 
