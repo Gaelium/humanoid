@@ -38,6 +38,7 @@ from .stopkey import StopKey
 QUESTIONS = ("Did it lift the object clear of its support by 2 cm?", "Does the object rest within 2 cm of its goal mark?",
              "Does it stand or lie as it did at the start, with the jaws off it?")
 OUT = HERE.parent / "private" / "tries"
+ROUGHLY, ABOVE = .25, .02               # rad per joint and m above the table: from there the powered arm goes the rest of the way, slowly
 NOD, NOD_RAD_S, PROOF = .06, .1, .02    # rad, rad/s, share of full scale: a joint that lifts the arm must report at least this much load. A guess
 
 
@@ -91,11 +92,14 @@ def mock_arm(world, q0, folder):
 def guide(arm, q0, keys, tell=print):
     """Torque off. The owner brings the arm to the start pose by hand; the screen says which way each joint still has to go. Enter, once
     it is there, brings torque on."""
-    need, said = .8 * arm.limits.start_rad, None
+    hand, said = player.Hand(arm.kin[TAG]), None
     keys.wait()
     while True:
-        off = q0 - arm.look().q[TAG]
-        todo = [f"{WAYS[j.name][int(x < 0)]} by {5 * max(1, round(np.degrees(abs(x)) / 5)):.0f} degrees" for j, x in zip(arm.spec.arms[TAG], off) if abs(x) > need]
+        q = arm.look().q[TAG]
+        off = q0 - q
+        todo = [f"{WAYS[j.name][int(x < 0)]} by {5 * max(1, round(np.degrees(abs(x)) / 5)):.0f} degrees" for j, x in zip(arm.spec.arms[TAG], off) if abs(x) > ROUGHLY]
+        if not todo and min(hand.low(q + s * off, .04) for s in np.linspace(0., 1., 6)) < ABOVE:
+            todo = ["lift the hand a little higher above the table"]
         text = "; ".join(todo) or "THERE. Go on holding the arm up with one hand and press Enter with the other: torque comes on"
         if text != said:
             tell("  " + text)
