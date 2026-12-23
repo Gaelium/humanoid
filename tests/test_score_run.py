@@ -968,6 +968,9 @@ class Counting(unittest.TestCase):
             self.assertIsNone(table.even(runs)[1])
             with self.assertRaisesRegex(ValueError, "is there already"):
                 grazes.join("old", [str(scan)], "new")
+            with patch.object(table, "unfinished", lambda names: 2 * (names == ["old"])), self.assertRaisesRegex(ValueError, "old is not finished: 2 jobs are open"):
+                grazes.join("old", [str(scan)], "newer")
+            self.assertFalse((Path(d) / "results/newer.jsonl").exists())
             # A scan of today brings the hits and the date with it, and then a cut list of grazes does no harm.
             rows = json.loads(scan.read_text())
             for g in rows["record"]["grazes"]:

@@ -311,12 +311,16 @@ COLUMNS = ("delivered_with_touch", "delivered", "strict")
 def join(name, scans, new, again=False):
     """Writes the batch ``new`` beside ``name`` and says every row that differs."""
     from simq import store
+
+    from . import table
     lines, (found, lost) = batch(name), scanned(scans)
     path = store.HOME / "results" / f"{new}.jsonl"
     if store.connect().execute("select 1 from batches where name=?", (new,)).fetchone():
         raise ValueError(f"{new} is a batch of the queue. Take another name")
     if path.exists() and not again:
         raise ValueError(f"{path} is there already. Say --again to write it anew")
+    if n := table.unfinished([name]):           # a comparison would take the new batch for whole
+        raise ValueError(f"{name} is not finished: {n} jobs are open")
     commit = subprocess.run(["git", "describe", "--always", "--dirty", "--abbrev=40", "--exclude=*"], cwd=Path(__file__).parent, capture_output=True, text=True).stdout.strip()
     out, changed, n = [], [], Counter()
     for x in lines:
