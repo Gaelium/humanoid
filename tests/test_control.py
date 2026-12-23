@@ -477,7 +477,7 @@ class Scored(unittest.TestCase):
 
 
 class Lists(unittest.TestCase):
-    SECOND = "roomy", "centre", "wide", "cabinet", "rears", "second", "steps", "high"
+    SECOND = "roomy", "feel15", "centre", "wide", "cabinet", "rears", "second", "steps"
 
     def test_every_comparison_runs_the_baseline_requests_with_its_own_options_alone(self):
         rigid, soft = dict(feel=True), dict(feel=dict(give=2.8))
@@ -491,23 +491,22 @@ class Lists(unittest.TestCase):
             hand = {"hand": "sprung"} if name in ("sprung", "all") else {}
             self.assertEqual(jobs, [dict(b, options=want[name], **hand) for b in base], name)
 
-    def test_every_step_of_the_second_round_has_a_list_of_its_own(self):
-        two = dict(feel=dict(beside=.015), centre=True)
-        eyes = dict(cabinet=True, rears=True)
-        all_ = dict(known=dict(roomy=True, wide=True), camera=dict(roomy=True, wide=True, **eyes))
-        main, high = list(conditions.MAIN), ["firstbuild-high"]
-        want = dict(roomy=(dict.fromkeys(("known", "camera"), dict(roomy=True)), None, main + high), centre=(dict(known=None, camera=None), two, main + high),
-                    cabinet=(dict(camera=dict(cabinet=True)), None, main), rears=(dict(camera=eyes), None, main), second=(dict(camera=dict(eyes, second=True)), None, main),
-                    steps=(all_, two, main + high), high=(dict(known=None, camera=None), None, high), wide=(dict(known=dict(wide=True)), None, main))
+    def test_every_step_of_the_second_round_has_a_list_of_its_own_and_one_has_all(self):
+        feel15, eyes, near = dict(feel=dict(beside=.015)), dict(cabinet=True, rears=True), dict(roomy=True, wide=True)
+        both = lambda p: dict(known=p, camera=p)
+        want = dict(roomy=(both(dict(roomy=True)), None), feel15=(both(None), feel15), centre=(both(None), dict(centre=True)), wide=(both(dict(wide=True)), None),
+                    cabinet=(dict(camera=dict(cabinet=True)), None), rears=(dict(camera=eyes), None), second=(dict(camera=dict(eyes, second=True)), None),
+                    steps=(dict(known=near, camera=dict(near, **eyes)), dict(feel15, centre=True)))
         self.assertEqual(set(want), set(self.SECOND))
-        refused = [r["index"] for r in json.loads((Path(table.__file__).parent / "results" / "base02.json").read_text())["runs"]
-                   if r["controller"] == "known" and r["condition"] == "none" and r["refusal"]]
-        self.assertEqual(len(refused), 15)
-        for name, (planner, options, conds) in want.items():
+        for name, (planner, options) in want.items():
             jobs = [json.loads(x) for x in (Path(attempts.__file__).parent / "jobs" / f"{name}.jsonl").read_text().splitlines()]
-            made = [dict(set="dev150", index=i, controller=c, conditions=conds, **(dict(planner=p) if p else {}), **(dict(options=options) if options else {}))
-                    for i in (refused if name == "wide" else range(60)) for c, p in planner.items()]
+            made = [dict(set="dev150", index=i, controller=c, conditions=[*conditions.MAIN, "firstbuild-high"], **(dict(planner=p) if p else {}),
+                         **(dict(options=options) if options else {})) for i in range(150) for c, p in planner.items()]
             self.assertEqual(jobs, made, name)
+        tuned = json.loads((Path(attempts.__file__).parent / "tuned.json").read_text())
+        free = set(tuned["untouched_by_the_near_steps"])
+        seen = set(tuned["screened"]).union(*tuned["read"].values())
+        self.assertEqual((free & seen, free | seen), (set(), set(range(150))))
 
 
 class Sprung(unittest.TestCase):

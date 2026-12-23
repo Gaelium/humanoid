@@ -14,11 +14,16 @@ conditions none, tuned, mid, firstbuild. They were made with score.run jobs --fi
 score.table compare wants the same requests on both sides, so cut a longer baseline first (names as score.table prints them):
     python -m simq results BASE | python -c 'import sys, json; [print(x, end="") for x in sys.stdin if json.loads(x)["params"]["index"] < 60]' > base60.jsonl
     python -m score.table compare base60.jsonl@known 'NAME@known feel=true'
-Second round, each switch new and off by default; the same 60 requests, and firstbuild-high (the table 6 mm the other way) where a step is about errors:
-roomy    planner asks for more clearance first (control/roomy.py)          centre   feel with 15 mm to the dish, and two hands that give way
-cabinet  the camera controller sees the overhead cabinet (control/see.py)  rears    cabinet, and the partitions beside the back wall; compare with cabinet
-second   rears, and a second depth camera: new hardware, scored apart      wide     the 15 of 150 requests that the exact room refuses (control/wide.py)
-steps    roomy, wide, centre, for the camera also cabinet and rears        high     both controllers as in the baseline, firstbuild-high alone
+Lists for a claim, second round: all 150 requests of dev150, conditions none, tuned, mid, firstbuild and firstbuild-high (the table 6 mm the
+other way), to be compared with base03 and base03-high. Every switch is new and off by default. known and camera, 300 jobs each:
+roomy    planner asks for more clearance first (control/roomy.py)          feel15   feel with 15 mm to the dish alone
+centre   two hands give way to the push of one finger (control/centre.py)  wide     more grasps and routes after a refusal (control/wide.py)
+steps    roomy, wide, feel15 and centre, for the camera also cabinet and rears
+camera alone, 150 jobs each:
+cabinet  the overhead cabinet from the same frame (control/see.py)         rears    cabinet, and the partitions beside the back wall
+second   rears, and a second depth camera on the left post: hardware the robot does not have, scored apart
+centre can change bowl, plate and bin only, wide only what is refused today. rears builds on cabinet, so compare the two. tuned.json names the
+requests that were looked at while building; the others can be read apart by their index.
 Seconds that a search or a further look takes are charged: the robot stands still in the phase "+Think". Planning in the usual way is not
 charged, as in the baseline.
 plant/check_jobs.jsonl holds 60 jobs, 228 runs, on 12 requests that were used while building: they check the code and measure nothing.
