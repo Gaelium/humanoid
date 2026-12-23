@@ -13,6 +13,7 @@ import time
 from . import store
 
 RECYCLE = 25        # jobs per child process
+GRACE = 3.          # s to learn that a child went down because the queue itself is being stopped
 
 
 def package_c():
@@ -23,6 +24,12 @@ def package_c():
                 if label.read_text().startswith("Package"):
                     return int(Path(str(label).replace("_label", "_input")).read_text()) / 1000
     return None
+
+
+def ending(body, stop):
+    """What to write for a job without an answer. Stopping the queue often ends the children first, and then the job is not at
+    fault: it goes back to the queue."""
+    return "stopped" if body not in ("stopped", "timeout") and stop.wait(GRACE) else body
 
 
 class Child:
@@ -106,6 +113,7 @@ def slot(n, conf, stop, until_empty):
                 status = body.pop("status")
                 store.finish(db, row, conf["name"], n, status, wall, body)
                 continue
+            body = ending(body, stop)
             if child:
                 child.close()
                 child = None

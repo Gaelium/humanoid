@@ -67,6 +67,25 @@ class Queue(unittest.TestCase):
         self.assertIn("boom", self.rows("b")[0]["error"])
         self.call("wait", "b", code=4)
 
+    def test_stopping_the_queue_puts_the_job_back(self):
+        """A stopped service ends the children together with the queue, and they may be gone before it has seen its own signal."""
+        for first in ("child", "queue"):
+            with self.subTest(first=first):
+                self.submit(first, "nap", [dict(s=5)])
+                p = subprocess.Popen([sys.executable, "-m", "simq", "run", "--workers", "1"], cwd=ROOT, env=self.env, stdout=subprocess.DEVNULL)
+                children = Path(f"/proc/{p.pid}/task")
+                pids = lambda: [int(x) for t in children.iterdir() for x in (t / "children").read_text().split()]
+                while not json.loads(self.call("status", first))["running"] or not pids():
+                    time.sleep(.1)
+                time.sleep(1.)
+                for pid in (pids() + [p.pid] if first == "child" else [p.pid] + pids()):
+                    os.kill(pid, signal.SIGTERM)
+                    time.sleep(.3 if first == "child" else 0.)
+                p.wait(20)
+                s = json.loads(self.call("status", first))
+                self.assertEqual((s["queued"], s["error"], self.rows(first)), (1, 0, []))
+                self.call("cancel", first)
+
     def test_priority_and_fixed_commit(self):
         self.submit("late", "echo", [dict(i=0)], "pkg6")
         self.submit("early", "echo", [dict(i=0)], "pkg2")

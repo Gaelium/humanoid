@@ -31,7 +31,7 @@ import time
 import types
 
 from . import store
-from .worker import Child, package_c
+from .worker import Child, ending, package_c
 
 HOME = Path("/home/cap/Desktop/robotics/claude/work/gpu")       # one per machine, whatever SIMQ_HOME is
 OWNER = Path("/home/cap/Desktop/robotics/humanoid/.local")
@@ -239,6 +239,8 @@ def job(db, row, who, conf, cpu, read, log, stop):
     except Exception as error:
         body = f"lane failure: {error!r}"
     finally:
+        if not isinstance(body, dict) and not body.startswith("GPU limit"):
+            body = ending(body, stop)
         if child:
             child.close()
         if watch:
