@@ -295,7 +295,10 @@ in this phase unless you are package 1; if one would help, describe it under req
 - **Retry doesn't count yet.** Its extra time can hide a push, a press or a lost grip. Package 3 closes that in `plant/attempts.py`.
 - **Package 3 may change** `score/closed.py`, `score/inside.py` and `score/run.py` for the search of `Reading.look`, and `fable/skills_handoff.py` and
   `fable/skills_wipe.py` for clearances that are off by default.
-- **Heat.** The CPU package was seen at 95 to 99 °C with a CAD export beside the queue. CAD exports run with `taskset -c 0-3 nice -n 15`.
+- **Heat.** The CPU package was seen at 95 to 99 °C, and it throttles, when tests or CAD exports run on the fast cores beside the queue. Run every test, build and
+  CAD export with `taskset -c 18,22,26,30 nice -n 15` (slow cores).
+- **Films.** Clips 2 and 5 show `p3d-steps` with `known`, whatever the single lists deliver. The fixed half of clip 4 shows cabinet and rears together,
+  without injected errors.
 
 ## Standing limits
 
