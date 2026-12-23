@@ -5,7 +5,7 @@ delivered_with_touch  the headline (owner answer 4): right end state, no drop or
                       up to TOUCH_N per hand. A controller that never feels scores the same here as on delivered.
 delivered             right end state, and no collision, drop or tip, where a deliberate touch is a collision too.
 strict                every existing gate as it always was: the credit rule of fable/compare.py. Also needs no drop.
-cause                 seeing, reaching, gripping, carrying, releasing or refusing for a run that was not delivered;
+cause                 seeing, reaching, gripping, carrying, releasing or refusing for a run that missed the headline;
                       "simulation" when the simulator or the harness broke instead of the robot. Seeing: nothing found,
                       an estimate outside its limits, or a first contact with the overhead cabinet the camera missed.
 
@@ -88,7 +88,7 @@ def stage(r):
 
 
 def cause(r):
-    if delivered(r):
+    if delivered_with_touch(r):
         return "none"
     if not r["executed"]:
         return "seeing" if r["refusal"] == "not_seen" else "refusing"
@@ -107,6 +107,6 @@ def judge(r):
     r["delivered"], r["strict"] = delivered(r), strict(r)
     r["delivered_with_touch"], r["cause"] = delivered_with_touch(r), cause(r)
     r["metrics"]["gates"] = gates(r)
-    if r["executed"] and not r["delivered"] and r["cause"] != "simulation":
+    if r["executed"] and not r["delivered_with_touch"] and r["cause"] != "simulation":
         r["metrics"]["stage"] = stage(r)
     return r

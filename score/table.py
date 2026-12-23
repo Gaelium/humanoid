@@ -3,8 +3,7 @@
     python -m score.table BATCH [BATCH ...]                 simq batches or files of result lines
     python -m score.table BATCH --out score/results/X.json  also the numbers and one compact row per run
 
-The headline is delivered with touch (score/verdict.py). Its interval and the causes belong to it: a run is listed under
-a cause when it fails the headline. Every request is counted, refused ones too. "doubt" counts headline successes in
+The headline is delivered with touch (score/verdict.py). Its interval and the causes belong to it. Every request is counted, refused ones too. "doubt" counts headline successes in
 which the contact model overlapped by more than 5 mm (deep_contact). --touch-n recomputes everything for another limit.
 """
 import argparse

@@ -57,7 +57,8 @@ class Verdicts(unittest.TestCase):
         self.assertEqual(self.three(run(hit)), (False, False, False))                           # a finger that brushed the table
         self.assertEqual(self.three(run([*hit, ("place", 16.)], felt=6., accident=None)), (False, False, False))
         self.assertEqual(self.three(run(felt=50.)), (True, True, True))                         # under 20 ms: never was a collision
-        self.assertEqual(run(hit, felt=6., accident=None)["cause"], "reaching")
+        felt = run(hit, felt=6., accident=None)
+        self.assertEqual((felt["cause"], "stage" in felt["metrics"]), ("none", False))          # the cause belongs to the headline
         self.assertEqual(run([*hit, ("place", 16.)], felt=6., accident=None, first_loss=[9., "Transfer", "a"])["cause"], "carrying")
 
     def test_causes(self):

@@ -24,11 +24,15 @@ FIELDS = {
     "controller": str, "options": dict,         # "known", "camera", ... and its switches
     "body": str, "hand": str, "stepper": str,   # e.g. outboard155, broad, python|c
     "condition": dict,                          # CONDITION
-    "executed": bool, "delivered": bool, "strict": bool,
-    "cause": str, "refusal": (str, type(None)), # one of CAUSES, one of REFUSALS or None
+    "executed": bool,
+    "delivered_with_touch": (bool, type(None)), # the headline (score/verdict.py). A simulated run must have it; a real or
+                                                # mock one may leave it out, and then its headline is "delivered"
+    "delivered": bool, "strict": bool,
+    "cause": str, "refusal": (str, type(None)), # why the headline was missed, one of CAUSES; one of REFUSALS or None
     "events": list, "event_s": dict,            # scorer events in the order they were raised
     "metrics": dict, "hashes": dict,            # initial, final, path, assets, believed room, true room
-    "plan_s": float, "sim_s": float, "duration_s": float,
+    "plan_s": float, "sim_s": float,
+    "duration_s": float,                        # of the program. When a simulated run ended is in metrics.end_s
 }
 
 
@@ -36,6 +40,8 @@ def check(r):
     """Return the record, or raise ValueError naming the first problem."""
     for name, kind in FIELDS.items():
         if name not in r:
+            if name == "delivered_with_touch" and r.get("source") in ("mock", "real"):
+                continue
             raise ValueError(f"Missing field {name}")
         value = r[name]
         if kind is float and isinstance(value, int) and not isinstance(value, bool):
@@ -52,12 +58,17 @@ def check(r):
         raise ValueError("Unknown cause or refusal")
     if r["executed"] == (r["refusal"] is not None):
         raise ValueError("A run is either executed or refused")
-    if (r["delivered"] or r["strict"]) and not r["executed"]:
+    headline = r.get("delivered_with_touch")
+    if headline is None:
+        if r["source"] == "sim":
+            raise ValueError("A simulated run needs delivered_with_touch")
+        headline = r["delivered"]
+    if (headline or r["delivered"] or r["strict"]) and not r["executed"]:
         raise ValueError("A refused run cannot succeed")
     if r["strict"] and (r["events"] or not r["delivered"]):
         raise ValueError("Strict means delivered with no event")
-    if r["delivered"] != (r["cause"] == "none"):
-        raise ValueError("A cause is named exactly when a run is not delivered")
+    if headline != (r["cause"] == "none"):
+        raise ValueError("A cause is named exactly when a run misses the headline")
     json.dumps(r)
     return r
 
