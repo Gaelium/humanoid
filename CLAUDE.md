@@ -113,6 +113,14 @@ in this phase unless you are package 1; if one would help, describe it under req
   the decision table, beside a column that says which bodies allow commercial use. Reach screens on
   the GPU are allowed later: list what you would run.
 
+**Added 23 December, 02:30 UTC, after package 2 was merged (`b816266`).** Merge `integration` into your track.
+- **One score.** Every simulated result is scored by `score.run:one` (`python -m score.run --help`), read with
+  `python -m score.table BATCH`. Drop private scorers. dev150 is the development set; `work/final` stays shut.
+- **Package 3.** Name the feeling phase exactly `+feel`, lower case, added to the plan's phase name. At `a115bea` it is
+  `+Feel` and the touches peaked at 15.8 and 17.3 N, so both count as collisions; the limit is 10 N per
+  hand. Drop the separate scorer in `control/run.py` (limit 25 N).
+- **Package 1.** Stopping the queue marks the running job as error `died`; it must go back to the queue instead.
+
 ## Standing limits
 
 No purchases, no paid compute, no upload of private data, no hardware motion

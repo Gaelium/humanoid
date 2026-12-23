@@ -9,7 +9,9 @@ paused studies, existing arm).
 
 ## Score
 
-Package 2's baseline does not exist yet, so no gain is claimed. The owner's error
+Package 2's baseline is running since 23 December 02:34 UTC (batch `base01`, commit `b816266`: 150 requests,
+half in unfamiliar rooms, 4 error conditions, controllers known and camera, 1,200 runs). Until it is finished and
+reproduced by a separate agent, no gain is claimed. The owner's error
 test (Fable planner, known scene, familiar rooms, 30 requests): none 30/30, tuned
 27/30, mid 22/30, firstbuild 15/30 strict.
 
@@ -36,7 +38,11 @@ test (Fable planner, known scene, familiar rooms, 30 requests): none 30/30, tune
   familiar-room runs take about 15 minutes and the brief's 20-minute target is met there.
 - **CPU and GPU together** passed 10 minutes (peaks 88 °C package, 67 °C GPU), but a full GPU load halves
   the CPU side to 9.7 runs a minute. GPU jobs run only when they are worth that.
-- Packages 2 to 6 are being built in parallel in `work/pkg2` to `work/pkg6`.
+- **Package 2 merged** (23 December): scorer led by delivered with touch (limit 10 N per hand), 150 frozen
+  development requests, a final set of 1,500 that stays shut, whole-scene errors, a leak check before every
+  run, and the 30-request regression used from now on. After the merge 60 of 60 regression runs had the
+  same final state. Two separate agents are now checking for leaks and attacking the scorer.
+- Packages 3 to 6 are being built in parallel in `work/pkg3` to `work/pkg6`.
 - Owner answers of 22 December recorded in `CLAUDE.md`: the laptop is the main machine and all
   Mac work is dropped; a second ramp on CPUs 16 to 31 is allowed; the GPU may serve packages 1
   to 6; "delivered with touch" leads; the arm has the stock hinge jaw and comes in one version only (no left or right);
@@ -46,7 +52,7 @@ test (Fable planner, known scene, familiar rooms, 30 requests): none 30/30, tune
 
 ## Until about 1 January 2027 (owner away from the robot)
 
-1. Finish and merge packages 2 to 6.
+1. Finish and merge packages 3 to 6.
 2. Package 2's baseline, reproduced by a separate agent. Then gains can be claimed.
 3. Package 3's steps scored one at a time against it, each checked by a separate agent.
 4. The stock arm and stock jaw in simulation over a wide range of arm errors, to learn which ones
@@ -62,6 +68,8 @@ test (Fable planner, known scene, familiar rooms, 30 requests): none 30/30, tune
 
 - **Now:** keep the laptop plugged in with the lid open. It suspends when the lid closes, or after
   20 idle minutes on battery. The queue carries on afterwards, but no work is done meanwhile.
+- **Open choice, not urgent:** the 10 N limit for a deliberate fingertip touch is package 2's pick. Any table
+  can be recomputed for another limit. Also, when may a claim open the final set of 1,500 requests?
 - **On return:** fix the arm's base to the table, flat with nothing under it, then follow package
   4's first-day list. Clamp only the rear part of each side wing (24 to 47 mm behind the pan
   axis): the turning link passes 2.1 mm above the base plate. Leave 650 mm clear in front and to
