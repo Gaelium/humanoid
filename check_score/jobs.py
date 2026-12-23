@@ -32,6 +32,14 @@ def flicks():
     return [job(4, "flick", "low11", when=t) for t in (7.045, 7.05, 7.055)]
 
 
+def peaks():
+    return [job(4, "risefeel", "low10"), job(4, "risefeel", "low11"), job(5, "tapfeel", "none", depth=.004, period=.06)]
+
+
+def carried():
+    return [dict(set="dev150", index=i, controller="known", conditions=["none", "firstbuild"]) for i in (1, 9, 12, 13, 26, 27, 21, 0)]
+
+
 if __name__ == "__main__":
     for j in globals()[sys.argv[1]]():
         print(json.dumps(j))

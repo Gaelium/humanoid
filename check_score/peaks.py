@@ -11,6 +11,7 @@ import numpy as np
 def one(p):
     from rig import g7
     from score import observe, run
+    from . import tricks
     kept = []
 
     class Each(g7.PythonStepper):
@@ -43,7 +44,7 @@ def one(p):
                     self.steps.append((j, f["a"], f["b"]))
     g7.STEPPERS["each"] = Each
     try:
-        r = run.one(dict(p, stepper="each"))["runs"][0]
+        r = (tricks if p.get("options") else run).one(dict(p, stepper="each"))["runs"][0]
     finally:
         del g7.STEPPERS["each"]
     s, = kept
@@ -59,6 +60,6 @@ def one(p):
     # Contacts that never fell on a tick are in no record at all.
     seen = [(round(z["start"] / dt) - count, round(z["end"] / dt) + count, z["hand"]) for z in r["metrics"]["observed"]["touches"]]
     missed = [x for x in s.steps for k in (1, 2) if x[k] > 0. and not any(a < x[0] < b and h == "ab"[k - 1] for a, b, h in seen)]
-    return dict(index=p["index"], task=r["request"]["task"], condition=p["conditions"], dt=dt, count=count, final=r["hashes"]["final"], events=r["events"],
+    return dict(index=p["index"], task=r["request"]["task"], condition=p["conditions"], options=p.get("options"), dt=dt, count=count, final=r["hashes"]["final"], events=r["events"],
                 finger_geoms=s.all, supports=s.supports, touches=out, missed_steps=len(missed), missed_peak_N=max((max(x[1:]) for x in missed), default=0.),
                 verdict=[r[k] for k in ("delivered_with_touch", "delivered", "strict", "cause")])
