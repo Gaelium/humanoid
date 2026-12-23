@@ -5,6 +5,7 @@ grip force fade until it slips. No arm, no planner, no room. Simulation only.
   python -m hardware.hand.grip jobs > jobs.jsonl            the full matrix
   python -m simq submit --batch NAME --track pkg5 --entry hardware.hand.grip:one --jobs jobs.jsonl
   python -m hardware.hand.grip table NAME                   counts and margins
+  python -m hardware.hand.grip csv NAME                     one line per run, as kept in grip_runs.csv
 
 Parameters of a job, with defaults:
   object  mug, spoon, plate (two hands on opposite rims, as the planner carries it), rim (the same plate held by one
@@ -360,23 +361,38 @@ def table(lines):
             print(*key[:4], "no record")
             continue
         most = lambda k: max(r["metrics"][k] for r in runs)
-        below = [r["metrics"]["slips_below_N"] or 0. for r in runs]
+        below = [r["metrics"]["slips_below_N"] for r in runs]         # says nothing once the article was dropped
+        below = f"{max(below):13.1f}" if all(below) and all(r["delivered"] for r in runs) else f"{'-':>13}"
         events = sorted({e for r in runs for e in r["events"]})
         print(f"{key[0]:6} {key[1]:5} {key[2]:6} {key[3]:.1f}  {sum(r['delivered'] for r in runs)}/{len(runs)}  {most('slip_mm'):7.2f}  "
-              f"{most('tilt_deg'):7.2f}  {runs[0]['metrics']['force_N']:7.1f}  {max(below):13.1f}  {most('servo_share'):11.2f}  "
+              f"{most('tilt_deg'):7.2f}  {runs[0]['metrics']['force_N']:7.1f}  {below}  {most('servo_share'):11.2f}  "
               f"{most('peak_N'):6.1f}  {' '.join(events)}")
+
+
+def rows(batch):
+    from simq import store
+    keep = ("force_N", "slip_mm", "tilt_deg", "lift_mm", "slips_below_N", "peak_N", "give_mm", "servo_share")
+    print("batch,commit,object,hand,spring,mu,seed,held,events," + ",".join(keep))
+    for line in store.results(batch):
+        p = line["params"]
+        for r in line["record"]["runs"]:
+            m = [r["metrics"][k] for k in keep]
+            print(batch, line["commit"][:9], p["object"], p["hand"], p["spring"], p["mu"], r["request"]["index"], int(r["delivered"]), "+".join(r["events"]),
+                  *("" if x is None else f"{x:.4g}" for x in m), sep=",")
 
 
 def main():
     ap = argparse.ArgumentParser(prog="hardware.hand.grip", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("do", choices=("jobs", "table"))
+    ap.add_argument("do", choices=("jobs", "table", "csv"))
     ap.add_argument("batch", nargs="?")
     a = ap.parse_args()
     if a.do == "jobs":
         for p in jobs():
             print(json.dumps(p))
         return
-    if a.batch and a.batch != "-":
+    if a.do == "csv":
+        rows(a.batch)
+    elif a.batch and a.batch != "-":
         from simq import store
         table(store.results(a.batch))
     else:
