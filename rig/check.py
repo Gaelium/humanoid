@@ -23,13 +23,17 @@ CSV = Path(__file__).resolve().parents[1] / "score" / "error_test_runs.csv"
 
 
 def prepare(p):
-    """-> (program, keyword arguments of G7Robot) for a row of error_test_runs.csv."""
+    """-> (program or None when the planner refuses, keyword arguments of G7Robot) for a row like those of
+    error_test_runs.csv."""
     from fable import g7
     from robot import home_domain as domain
     from score import error_injection as inj
     case, = [r for r in g7.requests([p["task"]], [p["cell"]]) if (r["block"], r["index"]) == (p["block"], p["index"])]
     room = domain.conditions(dict(case, mode="M"))
-    prog = g7.skill_for(dict(case, mode="M"), room, {}).plan()
+    skill = g7.skill_for(dict(case, mode="M"), room, {})
+    prog = skill.plan() if skill is not None else None
+    if prog is None:
+        return None, {}
     e, seed = inj.CONDITIONS[p["condition"]], case["seed"]
     prog.c = dict(prog.c, mode="A")
     world, _ = inj.world_of(room, e, seed)
@@ -89,6 +93,8 @@ def both(p):
     t = time.perf_counter()
     prog, setup = prepare(p)
     plan_s = time.perf_counter() - t
+    if prog is None:
+        return dict(p, refused=True, plan_s=round(plan_s, 3))
     out = {}
     order = (sim.PythonStepper, kernel.CStepper)
     for make in order if p["index"] % 2 else order[::-1]:
@@ -120,6 +126,8 @@ def timed(p):
     t = time.perf_counter()
     prog, setup = prepare(p)
     plan_s = time.perf_counter() - t
+    if prog is None:
+        return dict(p, refused=True, plan_s=round(plan_s, 3))
     t = time.perf_counter()
     robot, row, loop = execute(prog, setup, dict(python=sim.PythonStepper, c=kernel.CStepper)[p["stepper"]])
     return dict(p, passed=int(row["outcome"] == "pass"), events=row["events"], stepper=robot.stepper.name, steps=robot.i,
@@ -136,6 +144,9 @@ def rows(conditions=("base", "firstbuild"), block="homesone"):
 def report(name):
     from simq import store
     lines = store.results(name)
+    refused = [x for x in lines if x["status"] == "done" and x["record"].get("refused")]
+    lines = [x for x in lines if x not in refused]
+    print(f"{len(refused)} refused by the planner")
     done = [x["record"] for x in lines if x["status"] == "done"]
     for x in lines:
         if x["status"] != "done":

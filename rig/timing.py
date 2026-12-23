@@ -63,6 +63,8 @@ def one(p):
     t = time.perf_counter()
     prog, setup = check.prepare(p)
     plan_s = time.perf_counter() - t
+    if prog is None:
+        return dict(p, refused=True, plan_s=round(plan_s, 3))
     clock = Clock()
 
     def touch(robot, player):
