@@ -20,20 +20,20 @@ def opened(name):
 
 @lru_cache(None)
 def _open(name, built, *text):
+    want = hashlib.sha256(b"".join(Path(p[0]).read_bytes() for p in text)).hexdigest().encode()
+    if want not in Path(built[0]).read_bytes():     # never load an old one: the loader would keep it after the next build
+        return None, None, f"the build is older than rig/{name}.c, run native/build.sh"
     try:
         lib = ct.CDLL(built[0])
         physics = ct.CDLL(str(next(Path(mj.__path__[0]).glob("libmujoco*"))))   # the copy the bindings already loaded
     except (OSError, StopIteration) as error:
         return None, None, f"rig/{name}.c does not load: {error}"
     lib.source.restype = ct.c_char_p
-    want = hashlib.sha256(b"".join(Path(p[0]).read_bytes() for p in text)).hexdigest().encode()
     if lib.source() == want:
         lib.fatal_message.restype, lib.fatal_install.argtypes = ct.c_char_p, [ct.c_void_p]
         lib.fatal_install(ct.addressof(ct.c_void_p.in_dll(physics, "mju_user_error")))
         return lib, physics, None
-    if want in Path(built[0]).read_bytes():         # the loader keeps the first library that it opened under a name
-        return None, None, f"an older build of rig/{name}.c is loaded, start a new process"
-    return None, None, f"the build is older than rig/{name}.c, run native/build.sh"
+    return None, None, f"an older build of rig/{name}.c is loaded, start a new process"
 
 
 def fatal(lib):

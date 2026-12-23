@@ -1,4 +1,5 @@
 """The libraries of native/build.sh: a build made after the first look counts, and a failed or stale one says why."""
+import hashlib
 import os
 from pathlib import Path
 import shutil
@@ -48,6 +49,15 @@ class LateBuild(unittest.TestCase):
         self.build()
         self.assertEqual(kernel.library()[2], "an older build of rig/kernel.c is loaded, start a new process")
 
+    def test_a_stale_build_is_never_loaded(self):
+        """Otherwise the loader would keep it, and a build made on finding it stale would not count."""
+        self.build()
+        with open(self.root / "rig/kernel.c", "a") as f:
+            f.write("/* edited before the first look */\n")
+        self.assertIn("older than rig/kernel.c", kernel.library()[2])
+        self.build()
+        self.assertIsNone(kernel.library()[2])
+
     def test_edit_of_the_shared_header(self):
         self.build()
         with open(self.root / "rig/fatal.h", "a") as f:
@@ -58,7 +68,7 @@ class LateBuild(unittest.TestCase):
     def test_file_that_is_no_library(self):
         path = self.root / ".local/native" / mj.__version__ / "kernel.so"
         path.parent.mkdir(parents=True)
-        path.write_text("no library")
+        path.write_text(hashlib.sha256(b"".join((self.root / "rig" / n).read_bytes() for n in ("fatal.h", "kernel.c"))).hexdigest())
         self.assertIn("rig/kernel.c does not load", kernel.library()[2])
 
 
