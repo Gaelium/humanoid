@@ -6,10 +6,15 @@ clear.py    scene variant in which the canister that blocks the goal can be move
 
 ``control.make`` never imports anything from here. ``score.run`` asks ``robot`` for the simulated robot of every run it scores.
 
-    python -m simq submit --batch NAME --track pkg3 --entry score.run:one --jobs jobs.jsonl
-    plant/check_jobs.jsonl holds 60 jobs, 228 runs: 12 requests at five height errors and under mid and firstbuild, with
-    and without the options. They were used while building, so they check the code and measure nothing. A job looks like
-    {"set": "dev150", "index": 4, "controller": "known", "conditions": ["none", "low+3"], "options": {"feel": true}, "hand": "broad"}
+    python -m simq submit --batch NAME --track pkg3 --entry score.run:one --jobs plant/jobs/feel.jsonl
+
+plant/jobs/ has one list per comparison with the baseline: feel, sprung (hand sprung, with feel), look, retry (with feel) and all
+(hand sprung, look, feel, retry). Each holds 120 jobs, 480 runs: the first 60 requests of dev150, controllers known and camera,
+conditions none, tuned, mid, firstbuild. They were made with score.run jobs --first 60 --more '{"options": ...}'.
+score.table compare wants the same requests on both sides, so cut a longer baseline first (names as score.table prints them):
+    python -m simq results BASE | python -c 'import sys, json; [print(x, end="") for x in sys.stdin if json.loads(x)["params"]["index"] < 60]' > base60.jsonl
+    python -m score.table compare base60.jsonl@known 'NAME@known feel=true'
+plant/check_jobs.jsonl holds 60 jobs, 228 runs, on 12 requests that were used while building: they check the code and measure nothing.
 """
 
 

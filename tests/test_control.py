@@ -282,6 +282,20 @@ class Scored(unittest.TestCase):
         self.assertFalse(hasattr(plant, "one"))     # there is no other entry for these runs
 
 
+class Lists(unittest.TestCase):
+    def test_every_comparison_runs_the_baseline_requests_with_its_own_options_alone(self):
+        rigid, soft = dict(feel=True), dict(feel=dict(give=2.8))
+        want = dict(feel=rigid, sprung=soft, look=dict(look=True), retry=dict(rigid, retry=True), all=dict(soft, look=True, retry=True))
+        base = [dict(set="dev150", index=i, controller=c, conditions=list(conditions.MAIN)) for i in range(60) for c in ("known", "camera")]
+        files = {p.stem: p for p in (Path(attempts.__file__).parent / "jobs").glob("*.jsonl")}
+        self.assertEqual(set(files), set(want))
+        self.assertAlmostEqual(2 * sprung.STIFFNESS * 1e-3, soft["feel"]["give"])       # N/mm, two fingers
+        for name, path in files.items():
+            jobs = [json.loads(x) for x in path.read_text().splitlines()]
+            hand = {"hand": "sprung"} if name in ("sprung", "all") else {}
+            self.assertEqual(jobs, [dict(b, options=want[name], **hand) for b in base], name)
+
+
 class Sprung(unittest.TestCase):
     def test_same_mass_and_named_geoms(self):
         sprung.install()
