@@ -10,6 +10,10 @@ import numpy as np
 from rig import api, play
 
 
+SETUP, CHECK = 1., .001         # s of robot time that a search takes during the run: once, and per collision check
+                                # (90,000 checks of a full plan take 75 s on this laptop)
+
+
 class Part:
     """One behaviour that can be switched on alone."""
 
@@ -63,7 +67,9 @@ class Controller(play.HookPlayer):
             if seg is not entered:
                 entered = seg
                 for part in self.parts:
+                    n = self.n
                     yield from part.before(seg.name)
+                    self.spent(type(part).__name__.lower(), self.n - n)
                     if self.segment() is not seg:
                         break
                 if self.segment() is not seg:       # a part took the program back
@@ -74,13 +80,26 @@ class Controller(play.HookPlayer):
             for part in self.parts:
                 part.during(seg.name, u)
             self.redo &= seg.name != "Grip"
+            self.spent("retry", self.redo)
             yield self.send(replace(self.plain, phase="+" + seg.name) if self.redo else self.plain)
+
+    def spent(self, part, ticks):
+        """Seconds beyond the program, by the part that asked for them. The simulated robot counts on its own (plant/attempts.py)."""
+        if ticks:
+            self.log[part]["extra_s"] = round(self.log[part].get("extra_s", 0.) + ticks * self.step_s, 3)
 
     def wait(self, label, closed=False):
         """The last planned command again, with the trims of now. The program clock stands still."""
         c = self.plain
         jaw = c.jaw if closed else {k: api.Grip(g.open_m) for k, g in c.jaw.items()}
         return self.send(replace(c, phase="+" + label, jaw=jaw, base=c.base and (c.base[0], 0.)))
+
+    def think(self, label, checks):
+        """Generator: stand still for as long as a search of so many collision checks takes. Returns the seconds."""
+        seconds = SETUP + CHECK * checks
+        for _ in range(round(seconds / self.step_s)):
+            yield self.wait(label)
+        return seconds
 
     def glide(self, label, goals, speed=.08):
         """Generator: move the trims to ``goals`` {tag: (x, y, z, heading)} from rest to rest."""

@@ -23,4 +23,4 @@ def robot(prog, options=None, seed=0, lens=None, **kw):
         arms = next(s.grip for s in prog.segments if s.name == "Grip")
         eye = camera.Camera(camera.Lens(**(lens or {})), arms, seed)
     kind = clear.Robot if options.get("clear") and hasattr(prog, "canister") else attempts.Robot
-    return kind(prog.c, prog, camera=eye, seed=seed, **kw)
+    return kind(prog.c, prog, options, camera=eye, seed=seed, **kw)

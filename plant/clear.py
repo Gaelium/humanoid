@@ -37,13 +37,13 @@ def free_canister(x, y, z):
 class Robot(attempts.Robot):
     """The plant with the blocking canister as a free body."""
 
-    def __init__(self, c, plan, world=None, **kw):
+    def __init__(self, c, plan, options=None, world=None, **kw):
         world, info = world or c["room"], plan.canister
         moved = np.array([world["x"] + world["drive"], world["y"]]) - info["believed"]
         x, y = np.array(info["start"]) + moved
         edits = hardware.VARIANTS.get(c.get("variant"), ())
         with clear.scene("clear-plant", *edits, free_canister(x, y, world["z"])) as name:
-            super().__init__(dict(c, variant=name), plan, world=clear.without(world, info["canister"]), **kw)
+            super().__init__(dict(c, variant=name), plan, options, world=clear.without(world, info["canister"]), **kw)
         self.can = self.v.body("canister")
         self.can_pads = {(i, self.m.geom("can").id) for i in self.mon.pad}
         self.spot = np.array([*(np.array(info["spot"]) + moved), world["z"]])

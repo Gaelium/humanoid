@@ -163,7 +163,7 @@ class Clock(unittest.TestCase):
 
     def test_windows_wait_with_the_program(self):
         _, prog = spoon()
-        robot = attempts.Robot(prog.c, prog)
+        robot = attempts.Robot(prog.c, prog, dict(feel=True))
         ctl = control.make(prog, robot.spec, robot.kin, feel=True)
         self.assertTrue(ctl.log["feel"]["on"])
         grip = robot.task.grip
@@ -182,7 +182,7 @@ class Clock(unittest.TestCase):
     def test_second_attempt_gets_new_windows_and_keeps_the_first_place(self):
         _, prog = spoon()
         prog = short(prog)
-        robot = attempts.Robot(prog.c, prog)
+        robot = attempts.Robot(prog.c, prog, dict(retry=True))
         ctl = play.Player(prog, robot.spec, robot.kin)
         reading = robot.connect()
         robot.enable()
@@ -202,7 +202,51 @@ class Clock(unittest.TestCase):
         self.assertAlmostEqual(robot.task.grip, prog.path.t[3] + .25)
         self.assertAlmostEqual(robot.task.stop, robot.i * robot.dt)
         self.assertNotIn("schedule", robot.mon.events)
-        self.assertEqual(robot.score()["metrics"]["attempts"], 2)
+        m = robot.score()["metrics"]
+        self.assertEqual(m["attempts"], 2)
+        self.assertAlmostEqual(m["extra"]["retry"], m["extra_s"])   # the failed grip, 0.4 s, and the way back, 0.25 s
+        self.assertAlmostEqual(m["extra_s"], .65)
+
+    def test_an_article_carried_while_the_windows_wait(self):
+        """Lifted 25 mm in a "+" phase is out of the rules, 15 mm is not, and neither is 25 mm in the lift of the program."""
+        _, prog = spoon()
+        prog = short(prog)
+        for phase, up, bad in (("+Back off", .025, True), ("+Back off", .015, False), ("Lift", .025, False)):
+            robot = attempts.Robot(prog.c, prog, dict(retry=True))
+            ctl = play.Player(prog, robot.spec, robot.kin)
+            reading = robot.connect()
+            robot.enable()
+            for _ in range(round(prog.path.t[3] / .005)):
+                c = ctl.step(reading)
+                reading = robot.step(c)
+            robot.v.joint("object").qpos[2] = robot.task.origin[2] + up
+            robot.v.joint("object").qvel[:] = 0.
+            robot.step(replace(c, phase=phase))
+            self.assertEqual("schedule" in robot.mon.events, bad, (phase, up))
+
+    def test_every_option_has_its_own_bounded_time(self):
+        _, prog = spoon()
+        clear = feel.clearance(prog, "a", "Grip")[0]
+        self.assertLess(0., clear)
+        grip, enter = (next(s for s in prog.segments if s.name == n) for n in ("Grip", "Enter"))
+        z = attempts.allowance(prog, dict(feel=True, look=False))
+        self.assertEqual(set(z), {"feel"})
+        self.assertAlmostEqual(z["feel"], (.017 + clear) * (1000. + 50.) + .7)      # 1 mm/s down, 20 mm/s back
+        self.assertGreater(attempts.allowance(prog, dict(feel=dict(speed=.0005)))["feel"], 1.9 * z["feel"])
+        both = attempts.allowance(prog, dict(feel=True, retry=True, look=True))
+        self.assertAlmostEqual(both["look"], 1.9)
+        self.assertAlmostEqual(both["retry"], (grip.t1 - grip.t0) + 3 * (enter.t1 - enter.t0) + 1.08 + z["feel"] + 1.9 + 2 * 3.9)
+        self.assertEqual(attempts.allowance(prog, {}), {})
+        for options, phase, ticks, late in ((dict(look=True), "+Look", 380, 381), (dict(feel=True), "+Look", 0, 1), (dict(look=True), "+feel", 0, 1),
+                                            (dict(look=True), "+Rest", 0, 1), ({}, "+feel", 0, 1)):
+            robot = attempts.Robot(prog.c, prog, options)
+            self.assertEqual(robot.limit, round((prog.duration + sum(robot.allowed.values())) / robot.dt))
+            c = play.Player(prog, robot.spec, robot.kin).step(robot.connect())
+            robot.enable()
+            for n in range(1, late + 1):
+                robot.step(replace(c, phase=phase))
+                self.assertEqual("schedule" in robot.mon.events, n > ticks, (options, phase, n))
+            self.assertAlmostEqual(robot.extra, sum(robot.used.values()))
 
 
 class Scored(unittest.TestCase):
@@ -227,6 +271,8 @@ class Scored(unittest.TestCase):
             self.assertEqual((r["hand"], r["stepper"], r["metrics"]["attempts"]), ("sprung", "c", 2))
             log = r["metrics"]["controller"]
             self.assertEqual([x["held"] for x in log["retry"]["checks"]], [False, False])
+            self.assertNotIn("schedule", r["events"])
+            self.assertAlmostEqual(r["metrics"]["extra_s"], sum(x.get("extra_s", 0.) for x in log.values()) + .4, places=2)    # and the failed grip
             self.assertTrue(log["look"]["on"])
         self.assertEqual({f"low{z:+d}" for z in range(-6, 7) if z}, {n for n in conditions.CONDITIONS if n.startswith("low")})
         import plant

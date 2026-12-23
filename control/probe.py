@@ -19,8 +19,8 @@ INSIDE = .050                   # m, from the TCP to the edge of the surface
 
 
 def find(prog, hover):
-    """dict(tag, over, above, clear_mm): joint goals of one arm beside the dish and ``hover`` above the believed
-    surface, or None when no checked place exists."""
+    """(place, number of collision checks). A place is dict(tag, over, above, clear_mm): joint goals of one arm beside the
+    dish and ``hover`` above the believed surface, or None when no checked place exists."""
     c = prog.c
     d = c["room"]
     w = ExactWorld(c)
@@ -61,5 +61,5 @@ def find(prog, hover):
                     best = clear, dict(tag=tag, over=goals[0][i].tolist(), above=goals[1][i].tolist(),
                                        clear_mm=round(1e3 * clear, 1))
         if best:
-            return best[1]
-    return None
+            return best[1], p.calls
+    return None, p.calls

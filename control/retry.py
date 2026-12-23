@@ -15,8 +15,7 @@ from fable.skills_bimanual import SUPPORTS, ExactWorld
 from .core import Part
 
 ROOM = .004                     # m, clearance asked of the moved grasp
-SETUP, CHECK = 1., .001         # s of robot time that the search for another grasp takes: once, and per collision check
-                                # (90,000 checks of a full plan take 75 s on this laptop)
+POSES = 6, 14                   # checked for every moved grasp: on the way in, and from the lift to the release
 
 
 @dataclass(frozen=True)
@@ -81,9 +80,7 @@ class Retry(Part):
         ctl.attempt += 1
         ctl.redo = True
         move, checks = self.other()
-        self.log.update(along_mm=1e3 * move, search_s=SETUP + CHECK * checks)
-        for _ in range(round((SETUP + CHECK * checks) / ctl.step_s)):
-            yield ctl.wait("Back off")              # thinking takes time: the robot stands still meanwhile
+        self.log.update(along_mm=1e3 * move, search_s=(yield from ctl.think("Back off", checks)))
         for u in np.linspace(0., 1., 101)[1:]:
             for k in ctl.arms:
                 ctl.shift[k][2] = move * u ** 3 * (10 - 15 * u + 6 * u * u)
@@ -112,7 +109,7 @@ class Retry(Part):
         release = next(s.t0 for s in prog.segments if s.name == "Release")
         for move in self.s.along:
             shift = np.array([0., 0., move])
-            for t in np.r_[np.linspace(self.enter.t0, self.enter.t1, 6), np.linspace(self.next.t0, release, 14)]:
+            for t in np.r_[np.linspace(self.enter.t0, self.enter.t1, POSES[0]), np.linspace(self.next.t0, release, POSES[1])]:
                 _, q, base, _, _ = prog.at(round(float(t), 7))
                 q = np.array(q)
                 good = True

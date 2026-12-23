@@ -14,6 +14,8 @@ from dataclasses import dataclass
 
 import numpy as np
 
+from fable import kin
+
 from .core import Part
 
 # Outline of one finger from the TCP: along the approach axis, beyond the face, half width, m (robot.short_end).
@@ -76,34 +78,35 @@ def lowest(R, gap=0.):
     return -min(R[2] @ (x, a * (.5 * gap + y), b * z) for x, y, z in TIP for a in (-1, 1) for b in (-1, 1))
 
 
+def clearance(prog, tag, name):
+    """Planned height of the open fingertips over the believed surface where segment ``name`` begins, and the hand axes there."""
+    pose = kin.forward(prog.arms[tag], prog.at(next(s.t0 for s in prog.segments if s.name == name))[1]["ab".index(tag)], (0., 0., 0.))
+    R = kin.hand_axes(pose)
+    return float(pose[2] - lowest(R, prog.gap) - prog.c["room"]["z"]), R
+
+
 class Feel(Part):
     def __init__(self, ctl, settings=Settings(), first=1):
         super().__init__(ctl)
         self.s, self.tag = settings, ctl.arms[0]
         self.first = first          # attempt from which on the hand feels
         prog, d = ctl.prog, ctl.prog.c["room"]
-        self.clear, R = self.above("Grip")          # planned tip clearance over the believed surface
+        self.clear, R = clearance(prog, self.tag, "Grip")
         self.why = "two hands" if len(ctl.arms) > 1 else "the hand does not point down" if R[2, 0] >= -.85 else \
             "the tips stay well above the surface" if self.clear >= settings.near else \
             "the article reaches the jaw carrier" if d["dims"][2] >= lowest(R) + FACE - .005 else None
         self.on = self.why is None
         # Under a wall unit the hand comes down in front of the article and slides in: it has to feel before the slide.
         names = [x.name for x in prog.segments]
-        self.at = "Enter" if self.on and self.above("Enter")[0] < settings.near else "Grip"
+        self.at = "Enter" if self.on and clearance(prog, self.tag, "Enter")[0] < settings.near else "Grip"
         self.ramp = prog.segments[names.index(self.at) - 1]     # the hand rises to the hover height during this one
         self.now, self.z = None, 0.
-        self.probe = None
+        self.probe, self.checks = None, 0
         if len(ctl.arms) == 2 and d["item"] in ("plate", "bowl"):
             from .probe import find
-            self.probe = getattr(prog, "probe", None) or find(prog, settings.hover)
+            self.probe, self.checks = find(prog, settings.hover)
             self.why = None if self.probe else "no checked place beside the dish"
         ctl.log["feel"] = dict(on=self.on or self.probe is not None, why=self.why, first=first, clear_mm=1e3 * self.clear)
-
-    def above(self, name):
-        """Planned tip clearance where segment ``name`` begins, and the hand axes there."""
-        prog = self.ctl.prog
-        p, R = self.ctl.kin[self.tag].fk(prog.at(next(s.t0 for s in prog.segments if s.name == name))[1]["ab".index(self.tag)])
-        return float(p[2] - lowest(R, prog.gap) - prog.c["room"]["z"]), R
 
     def beside(self):
         """Touch the bare surface with one hand, then move both hands by what it found."""
@@ -127,6 +130,9 @@ class Feel(Part):
     def before(self, name):
         if self.ctl.attempt < self.first:
             return
+        if self.checks and name == "Enter":         # the search for the place was made before the start, but it is paid for
+            self.ctl.log["feel"]["search_s"] = yield from self.ctl.think("Probe", self.checks)
+            self.checks = 0
         if self.probe and name == "Enter":
             yield from self.beside()
         self.now, trim = self.ctl.segment(), self.ctl.trim[self.tag]
