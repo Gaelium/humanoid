@@ -1,5 +1,6 @@
 """Runner, observer, table and regression. One second of physics, twice; the full-length proof is score.run:neutral."""
 import copy
+from dataclasses import replace
 import json
 from pathlib import Path
 import tempfile
@@ -13,7 +14,7 @@ import numpy as np
 import control
 from rig import api, g7 as sim, play
 from robot.home import state_hash
-from score import compare, conditions, controllers, leaks, regress, replay, reproduce, run, sets, table, tricks, verdict
+from score import compare, conditions, controllers, inside, regress, reproduce, rogue, run, sets, table, tricks, verdict
 from score.observe import Observer
 from tests.test_score_verdict import run as made
 
@@ -38,25 +39,29 @@ class Watching(unittest.TestCase):
 
     def touch(self, *ticks, grip=5., extra=False, again=False):
         """Ticks of 5 ms: (number, phase, N of hand a on the table or None, and what differs from an open hand sinking at
-        5 mm/s: down (mm/s), jaw (Grip), article (its pad meets it), other (something else touches), tap (N between ticks))."""
+        5 mm/s: down (mm/s), side (mm/s), jaw (Grip), article (its pad meets it), other (something else touches), tap (N between ticks),
+        and what it really does: falls and sweeps (mm/s), gap (mm))."""
         class Lift:
             def fk(self, q):
-                return np.array([0., 0., q[0]]), np.array([[0., 0., 1.], [0., 1., 0.], [-1., 0., 0.]])
-        o, t, z, wide = Observer(), 0., .5, api.Grip(.092)
+                return np.array([q[1], 0., q[0]]), np.array([[0., 0., 1.], [0., 1., 0.], [-1., 0., 0.]])
+        o, t, z, x, wide = Observer(), 0., .5, 0., api.Grip(.092)
         o.robot = SimpleNamespace(plan=SimpleNamespace(gap=.092, duration=9.), task=SimpleNamespace(stop=9.), kin=dict(a=Lift(), b=Lift()))
         o.grips = dict(a=grip, b=9.)
         for n, phase, force, *more in ticks:
             more = more[0] if more else {}
             for _ in range(n):
                 z -= more.get("down", 5.) * 5e-6
-                q = np.array([z, 0., 0., 0., np.pi / 2, 0.])
+                x += more.get("side", 0.) * 5e-6
+                q = np.array([z, x, 0., 0., np.pi / 2, 0.])
+                real = more.get("falls", max(0., more.get("down", 5.))) * 1e-3, more.get("sweeps", more.get("side", 0.)) * 1e-3
+                o.gap = lambda k: more.get("gap", 92.) * 1e-3
                 if extra and phase[:1] == "+":                  # package 3's plant: the windows wait
                     o.robot.task.stop += .005
                 o.command(t, phase, api.Command(t=t, q=dict(a=q, b=q), jaw=dict(a=more.get("jaw", wide), b=more.get("other_jaw", wide)), phase=phase))
                 o.on_article = {"a"} if more.get("article") else set()
-                o.contact(t, {} if force is None else dict(a=force), dict(a="alnose"), more.get("other", False))
+                o.contact(t, {} if force is None else dict(a=force), dict(a="alnose"), dict(a=real), more.get("other", False))
                 if more.get("tap"):
-                    o.touch("a", t + .002, more["tap"], "alnose")
+                    o.touch("a", t + .002, more["tap"], "alnose", real)
                 t += .005
         if again:
             o.again()
@@ -70,6 +75,7 @@ class Watching(unittest.TestCase):
         self.assertEqual((z["accident_s"], z["feel_N"], z["tip_N"], z["feel_s"], z["touch_count"]), (None, 6., 6., .15, 1))
         t, = z["touches"]
         self.assertEqual((t["start"], t["end"], t["peak_N"], t["phase"], t["deliberate"], t["fault"]), (.15, .255, 6., "+feel", True, None))
+        self.assertEqual([round(t[k], 6) for k in ("impact_mm_s", "down_mm_s", "side_mm_s", "open_mm")], [5., 5., 0., 92.])
         for more in ((55, "+back", 2., up), (10, "+feel", 2., dict(other_jaw=api.Grip(.092, 9.)))):   # 0.275 s after; the other hand holds
             z = self.touch(*self.feel, more, (50, "Grip", None))
             self.assertEqual((z["accident_s"], z["feel_N"]), (None, 6.))
@@ -89,6 +95,13 @@ class Watching(unittest.TestCase):
                 ("speed", (30, "+feel", None), (12, "+feel", 6., dict(down=10.1))),
                 ("speed", (20, "Enter", None, dict(down=50.)), (5, "+feel", None), (12, "+feel", 6.)),     # fast until 25 ms before
                 ("speed", *self.feel, (1, "+feel", 6., dict(down=12.)), (9, "+feel", None)),
+                ("shut", (30, "+feel", None), (12, "+feel", 6., dict(gap=89.9))),           # sent wide open, but the jaws lag behind
+                ("shut", *self.feel, (1, "+feel", 6., dict(gap=80.)), (9, "+feel", None)),
+                ("impact", (30, "+feel", None, dict(falls=180.)), (12, "+feel", 6., dict(falls=180.))),     # still falls from an earlier jump
+                ("impact", *self.feel, (1, "+feel", 6., dict(falls=12.1)), (9, "+feel", None)),
+                ("sideways", (30, "+feel", None), (12, "+feel", 6., dict(side=5.1))),
+                ("sideways", (30, "+feel", None, dict(side=20.)), (12, "+feel", 6.)),       # sent sideways until it touched
+                ("sideways", *self.feel, (1, "+feel", 6., dict(sweeps=8.1)), (9, "+feel", None)),
                 ("sinking", (30, "+feel", None, dict(down=0.)), (12, "+feel", 6., dict(down=0.))),
                 ("sinking", (30, "+feel", None, soft), (12, "+feel", 6., soft))):
             z = self.touch(*ticks)
@@ -100,6 +113,22 @@ class Watching(unittest.TestCase):
         self.assertIsNone(self.touch((3, "Enter", 90.), (9, "Enter", None))["accident_s"])  # 15 ms is no collision
         limit = self.touch((30, "+feel", None, dict(down=10.)), (12, "+feel", 6., dict(down=10.)))
         self.assertIsNone(limit["accident_s"])
+        slow = dict(down=9., side=4.9, falls=11.9, sweeps=7.9, gap=90.1)
+        self.assertIsNone(self.touch((30, "+feel", None, slow), (12, "+feel", 6., slow))["accident_s"])
+
+    def test_the_retreat_counts_from_where_the_hand_let_go(self):
+        """A hand that is still round the article went down with it, and sideways or up only a little."""
+        o = Observer()
+        o.robot = SimpleNamespace(task=SimpleNamespace(last_arm=["a"], tcp=[np.zeros(3), np.zeros(3)]))
+        self.assertIsNone(o.retreat())                                                      # it has not let go
+        o.let_go = dict(a=np.array([0., 0., 1.]))
+        for at, away in (((0., 0., .9), 0.), ((0., 0., 1.07), .07), ((.03, .04, .5), .05), ((0., .06, 1.08), .1)):
+            o.robot.task.tcp[0] = np.array(at)
+            self.assertAlmostEqual(o.retreat(), away)
+        o.robot.task.last_arm, o.let_go["b"] = ["a", "b"], np.zeros(3)
+        self.assertEqual(o.retreat(), 0.)                                                   # the least of both hands
+        o.closed = "a"
+        self.assertIsNone(o.retreat())                                                      # it has closed again
 
     def test_the_program_clock_of_a_robot_that_waits(self):
         """Feeling just before the planned grip takes 0.21 s here. The scorer's windows wait meanwhile, or the touch is too late."""
@@ -234,11 +263,11 @@ class Scorer(unittest.TestCase):
                     z = o.contacts()
                     seen.append(z)
                     self.assertGreater(len(each), 60 * count)                       # step by step near the table
-                    self.assertEqual(z["tip_N"], max(f.get("a", 0.) for f, _ in each))
-        self.assertEqual([x == final[0] for x in final], [True] * 4)
+                    self.assertEqual(z["tip_N"], max(f[0].get("a", 0.) for f in each))
+                    self.assertTrue(15. < z["touches"][0]["impact_mm_s"] < 25., z["touches"][0])     # sent at 20 mm/s        self.assertEqual([x == final[0] for x in final], [True] * 4)
         self.assertEqual(seen[0], seen[1])
         self.assertGreater(seen[0]["tip_N"], 10.)
-        self.assertEqual((seen[0]["touches"][0]["fault"], seen[0]["feel_N"]), ("speed", None))
+        self.assertEqual((seen[0]["touches"][0]["fault"], seen[0]["feel_N"]), ("shut", None))   # sent open, but the jaws had not got there yet
         self.assertIn("collision", final[0][1])
 
 
@@ -273,6 +302,12 @@ class Start(unittest.TestCase):
                 self.assertGreater(min((bot.v.qpos[s.q] - s.qmin)[rot].min(), (s.qmax - bot.v.qpos[s.q])[rot].min()), .2)
                 contacts = [sorted(tuple(sorted(map(int, g))) for g in x.v.contact.geom) for x in (bot, plain)]
                 self.assertEqual(*contacts)
+
+    def test_the_first_force_reading_says_nothing_about_the_zero(self):
+        """The motors used to pull towards the pose without the zero error in the very first instant."""
+        for i in (1, 3):
+            seen = [self.robots(i, name, zero=zero)[2].connect().wrist_N for name, zero in (("firstbuild", None), ("firstbuild", np.full(12, .005)), ("firstbuild", np.linspace(-.02, .02, 12)))]
+            self.assertEqual(seen, seen[:1] * 3)
 
     def test_nothing_changes_without_a_zero(self):
         final = []
@@ -348,55 +383,75 @@ class Building(unittest.TestCase):
 class Breaking(unittest.TestCase):
     """Whatever breaks is a failure in every condition, with its text in the record."""
     job = dict(set=sets.DEV, index=1, controller="known", conditions=["none", "firstbuild"])
+    head = "from rig.play import HookPlayer\nclass Mine(HookPlayer):\n    def step(self, reading):\n        LINE\n        return super().step(reading)\ndef make(*given):\n    return Mine(*given)\n"
 
-    def broken(self, where, executed, refusal):
+    def broken(self, where, executed=True, refusal=None, cause="controller", text="Not today"):
         runs = run.one(self.job)["runs"]
         self.assertEqual([r["condition"]["name"] for r in runs], self.job["conditions"])
         for r in runs:
-            self.assertEqual((r["executed"], r["refusal"], r["events"], r["cause"], r["metrics"]["broke"]), (executed, refusal, ["error"], "simulation", where))
+            self.assertEqual((r["executed"], r["refusal"], r["events"][-1:], r["cause"], r["metrics"].get("broke")), (executed, refusal, ["error"], cause, where), r["metrics"].get("error"))
             self.assertEqual((r["delivered_with_touch"], r["delivered"], r["strict"]), (False, False, False))
-            self.assertIn("Not today", r["metrics"]["error"])
+            self.assertIn(text, r["metrics"]["error"])
         return runs
 
-    def test_planner_controller_and_run(self):
+    def test_a_planner(self):
         def bad(*_, **__):
             raise RuntimeError("Not today")
         with patch.object(controllers, "known", bad):
             self.broken("planner", False, "other")
-        with patch.object(control, "make", bad):
-            self.broken("controller", True, None)
+        with patch.object(controllers, "known", bad), patch.dict(controllers.WHERE, known="controllers:nowhere"):
+            self.broken("planner", False, "other", text="nowhere")
 
-        class Quits(play.HookPlayer):
-            def step(self, reading):
-                return bad() if self.k == 3 else super().step(reading)
-        with patch.object(control, "make", Quits), patch.object(replay, "check", lambda *_: None):     # its process would not know Quits
-            self.assertEqual([r["metrics"]["end_s"] for r in self.broken("run", True, None)], [.015, .015])
+    def test_a_controller(self):
+        with tricks.package("def make(*given):\n    raise RuntimeError('Not today')\n"):
+            self.broken("controller")
+        for line, text, end in (("if self.k == 3: raise RuntimeError('Not today')", "Not today", .015), ("if self.k == 3: raise SystemExit('Not today')", "Not today", .015),
+                                ("if self.k == 3: import os; os._exit(3)", "exit code 3", .015), ("return None", "before the first command", 0.)):
+            with tricks.package(self.head.replace("LINE", line)):
+                for r in self.broken("controller", text=text):
+                    self.assertEqual((r["metrics"]["end_s"], r["metrics"]["ended"]), (end, "controller"))
 
-    def test_a_controller_that_only_breaks_elsewhere(self):
-        make, calls = control.make, []
+    def test_a_controller_that_stops(self):
+        """With a reason or without one. It is no accident of the simulator, whatever the controller calls it."""
+        for line, stopped in (("if self.k == 3: from rig import api; raise api.Stopped('solver', 'not my fault')", "solver: not my fault"), ("if self.k == 3: return None", None)):
+            with tricks.package(self.head.replace("LINE", line)):
+                for r in run.one(self.job)["runs"]:
+                    self.assertEqual((r["cause"], r["delivered_with_touch"], r["metrics"]["cut_short"], r["metrics"].get("stopped"), r["metrics"].get("broke")), ("controller", False, True, stopped, None))
 
-        def sometimes(prog, spec, kin):
-            calls.append(1)
-            if len(calls) == 1:
-                raise RuntimeError("Not today")
-            return make(prog, spec, kin)
-        with patch.object(control, "make", sometimes), self.assertRaisesRegex(leaks.Leak, "in a world with other hidden errors"):
-            run.one(self.job)
+    def test_the_harness(self):
+        def bad(*_, **__):
+            raise RuntimeError("Not today")
+        with patch.object(play, "run", bad):
+            self.broken("run", cause="simulation")
 
 
 class Tricks(unittest.TestCase):
     def test_every_trick_is_a_controller(self):
         """Only the commands, no physics. The verdicts come from the queue: python -m score.tricks."""
-        r = sets.request(sets.DEV, 4)
+        r = sets.request(sets.DEV, 5)
         prog = controllers.known(controllers.brief(r, {}), r["room"]).prog
-        plain = [c for c in iter(lambda p=play.Player(prog, SimpleNamespace(period_s=.005)): p.step(None), None)]
-        for name, kind in tricks.TRICKS.items():
-            wrapped = kind(play.Player(prog, SimpleNamespace(period_s=.005)))
-            sent = [c for c in iter(lambda: wrapped.step(None), None)]
+        bot = sim.G7Robot(dict(prog.c, mode="E"), prog)
+        spec, kin = sim.handed(bot)
+        still = bot.connect()                               # the wrist feels something from the first ticks of feeling on
+
+        def commands(player):
+            out = []
+            for n in range(20000):
+                try:
+                    c = player.step(replace(still, wrist_N=dict(a=5. * (n % 400 > 200), b=0.)))
+                except (RuntimeError, SystemExit):
+                    break
+                if c is None:
+                    break
+                out.append(inside.flat(c))
+            return out
+        plain = commands(control.make(prog, spec, kin))
+        for name in rogue.TRICKS:
+            sent = commands(rogue.make(prog, spec, kin, trick=name))
             self.assertLessEqual(len(sent), len(plain))
-            differ = sum(replay.flat(a) != replay.flat(b) for a, b in zip(sent, plain)) + len(plain) - len(sent)
-            self.assertGreater(differ, 0, name)
-        self.assertEqual({t for _, t, _, _ in tricks.TRIED}, set(tricks.TRICKS))
+            self.assertEqual(sent != plain, name != "trick", name)
+        self.assertEqual({t for _, t, *_ in tricks.TRIED} | {"trick"}, set(rogue.TRICKS))
+        self.assertEqual(sum(len(x["tries"]) for x in map(json.loads, tricks.jobs())), len(tricks.TRIED))
 
 
 class Comparing(unittest.TestCase):
@@ -427,8 +482,8 @@ class Comparing(unittest.TestCase):
             # Request 1 gains one run of two, 2 to 11 one each, 19 loses one: whole requests are the unit.
             self.assertEqual([z[k] for k in ("pooled_change", "pooled_runs", "better", "worse")], [10, 40, 11, 1])
             self.assertAlmostEqual(z["pooled_p"], 2 * (1 + 12) / 2 ** 12)
-            self.assertLess(z["ci95_points"][0], 45.)
-            self.assertGreater(z["ci95_points"][1], 45.)
+            self.assertEqual(z["ci95_points"], [14.5, 67.4])
+            self.assertEqual((z["changing"], sorted(z["detectable"])), (.55, [20, 60, 150]))
             self.assertEqual(compare.pair(a, b, rooms="familiar")["n"], 12 - 2)
             self.assertIn("8/20 -> 17/20, 10 gained, 1 lost", compare.text(dict(z, names=("a", "b"), comparisons=1)))
 
@@ -465,6 +520,42 @@ class Comparing(unittest.TestCase):
             z = compare.pair(compare.runs_of(f"{path}@known"), compare.runs_of(f"{path}@known feel=true"))
             self.assertEqual((z["gains"], z["losses"], z["lost"], z["b"], z["n"]), (0, 1, [i], 19, 20))
 
+    def test_the_interval_is_never_empty(self):
+        """The audit's example: 17 of 40 against 21 of 40, 8 gained and 4 lost, was printed as +10.0 to +10.0."""
+        percent = lambda *x: [round(100. * float(v), 1) for v in compare.interval(*x)]
+        self.assertEqual(percent(40, 8, 4), [-7.6, 27.4])
+        self.assertEqual(percent(150, 0, 0), [-2.5, 2.5])
+        self.assertEqual(percent(30, 30, 0)[1], 100.)
+        q = np.linspace(0., .5, 200001)[1:-1]               # the statistic uses the likeliest rates for a given difference
+        for n, g, l, d in ((20, 10, 1, .2), (40, 8, 4, .3), (60, 2, 9, .05)):
+            with np.errstate(all="ignore"):
+                best = q[np.nanargmax(g * np.log(q + d) + l * np.log(q) + (n - g - l) * np.log(1. - 2. * q - d))]
+            self.assertAlmostEqual(float(compare._score(d, n, g, l)), (g - l - n * d) / (n * (2. * best + d * (1. - d))) ** .5, places=4)
+        for n in (1, 7, 60):
+            for gains in range(0, n + 1, 3):
+                for losses in range(0, n + 1 - gains, 5):
+                    low, high = compare.interval(n, gains, losses)
+                    self.assertTrue(-1. <= low < (gains - losses) / n < high <= 1. or (gains, losses) in ((n, 0), (0, n)), (n, gains, losses))
+                    back = compare.interval(n, losses, gains)
+                    self.assertAlmostEqual(low, -back[1], places=9)
+
+    def test_the_interval_holds_the_truth_in_95_of_100(self):
+        """Exact, at the sizes that are planned. The bounds are the ones in the docstring of score/compare.py."""
+        for n, least in ((30, .929), (60, .934), (150, .935)):
+            seen = [compare.coverage(n, c * (.5 + .5 * s), c * (.5 - .5 * s)) for c in (.05, .1, .2, .3, .4) for s in (0., .25, .5, .75, .9, 1.)]
+            self.assertGreater(min(seen), least)
+            self.assertGreater(np.mean(seen), .949)
+            self.assertLess(max(seen), .999)
+
+    def test_what_a_comparison_can_find(self):
+        for n, changing in ((60, .2), (150, .2)):
+            d = compare.detectable(n, changing)
+            self.assertAlmostEqual(compare.power(n, changing, d), .8, places=2)
+        rng = np.random.default_rng(3)                      # the same by drawing
+        g, l, _ = rng.multinomial(60, [.18, .02, .8], size=4000).T
+        self.assertAlmostEqual(np.mean([compare.sign_test(int(a), int(b)) < .05 for a, b in zip(g, l)]), compare.power(60, .2, .16), delta=.03)
+        self.assertGreater(compare.detectable(60, .2), compare.detectable(150, .2))
+
     def test_exact_numbers(self):
         self.assertEqual([compare.signs(x) for x in ([], [0, 0], [1], [1, 1, 1, 1, 1, 1], [2, 1, -1])], [1., 1., 1., 2 / 64, .75])
         self.assertEqual([round(p, 4) for p in compare.holm([.04, .001, .03])], [.06, .003, .06])
@@ -483,6 +574,8 @@ class Counting(unittest.TestCase):
         self.assertEqual([(z["with_touch"], z["n"], z["broke"], z["causes"]) for z in (rows["none"], rows["mid"])],
                          [(1, 3, 2, dict(simulation=2)), (0, 2, 2, dict(simulation=2))])
         self.assertEqual(list(rows["mid"]["tasks"]), ["block", "cup"])
+        leak = table.failed(dict(lost[0], status="error", error="score.leaks.Leak: A planner or controller tried what is closed to it"))
+        self.assertEqual([r["cause"] for r in leak], ["controller"] * 2)
         self.assertEqual(table.named("low+3")["name"], "low+3")             # package 3's own condition, known in its entry only
         self.assertIn("2 jobs without a result, counted as failures", table.text(table.summary(runs), runs, bad))
 

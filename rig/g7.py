@@ -143,6 +143,8 @@ class G7Robot(api.Robot):
             s.sensor.zero = s.sensor.zero + rotary * np.asarray(zero)
             if held:                                # the servo made above keeps the planned pose as its goal
                 v.qpos[s.q] -= rotary * np.asarray(zero)
+                goal = np.setdiff1d(np.arange(len(s.q)), s.wrist_index if s.wrist_clock else ())
+                v.ctrl[s.ids[goal]] = v.qpos[s.q[goal]]     # else the motors pull in the first instant, and the force reading shows it
                 mj.mj_forward(m, v)
         if play is not None:
             s.play = np.where(rotary, play, s.play)
