@@ -194,8 +194,10 @@ def folder():
 
 
 def cpu(p):
-    """A CPU job of the queue: 3.3.7 plans, then 4.1.0 plays with the GPU hidden."""
+    """A CPU job of the queue: 3.3.7 plans, then 4.1.0 plays with the GPU hidden. p is a request, or several as "requests"."""
     from simq import gpu
+    if "requests" in p:
+        return dict(runs=[r for q in p["requests"] for r in cpu(q)["runs"]])
     with folder() as tmp:
         plan(p, tmp + "/plan.pickle")
         Path(tmp, "job.json").write_text(json.dumps(p))
@@ -386,13 +388,20 @@ def rows(conditions, block="homesone"):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="do", required=True)
-    sub.add_parser("jobs").add_argument("--conditions", default="base,firstbuild,mid,pos10")
+    j = sub.add_parser("jobs")
+    j.add_argument("--conditions", default="base,firstbuild,mid,pos10", help='or "all"')
+    j.add_argument("--without", default="", help="conditions to leave out")
+    j.add_argument("--pack", type=int, default=1, help="requests per job, for the entry cpu")
     for name in ("plan", "play", "draw"):       # the other half of a job, in the other interpreter
         sub.add_parser(name).add_argument("folder")
     a = ap.parse_args()
     if a.do == "jobs":
-        for r in rows(a.conditions.split(",")):
-            print(json.dumps(r))
+        with open(check.CSV) as f:
+            known = {r["condition"] for r in csv.DictReader(f)}
+        asked = (known if a.conditions == "all" else set(a.conditions.split(","))) - set(a.without.split(","))
+        jobs = rows(asked)
+        for n in range(0, len(jobs), a.pack):
+            print(json.dumps(dict(requests=jobs[n:n + a.pack]) if a.pack > 1 else jobs[n]))
         return
     p, path = json.loads(Path(a.folder, "job.json").read_text()), a.folder + "/plan.pickle"
     if a.do == "plan":
