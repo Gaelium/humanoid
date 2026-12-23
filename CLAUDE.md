@@ -192,7 +192,12 @@ package 4 up to the bridge, note it in `STATUS.md` and carry on.
   regression after each merge.
 - No gain is claimed until package 2's baseline exists and a different agent, given
   only the commit and the claim, has reproduced it through `simq`.
-- Stop a line of work after two honest attempts without a gain.
+- Stop a line of work only after **three** honest attempts without a gain, and only when nothing new
+  is left to try (owner, 22 December 2026; this replaces the brief's two). Each attempt must try a
+  different idea. Retuning the same idea, a run spoiled by a bug, or too few runs to tell doesn't
+  count. Log every attempt in `attempts.jsonl`: track, idea, what was different, commit, batch,
+  counts with denominators, and why it failed. Before a line stops, a separate agent reads that log
+  and the failed runs and looks for an untried idea. If it finds a promising one, the line goes on.
 - One `STATUS.md` of at most a page. Results are data files. No new markdown file
   per experiment.
 - Frozen evidence under `evidence/`, `scenes/`, `fable/evidence/` and
