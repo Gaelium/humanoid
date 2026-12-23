@@ -25,7 +25,8 @@ from .kin import HERE, ArmKinematics
 from .mockbridge import MockBridge, rows
 
 OBJECTS = ("block", "spoon", "plate")
-NEAR, UP, LEAN, REST = .020, .020, dict(block=4., spoon=2., plate=4.), .4       # m, m, degrees, s that it must have lain still
+NEAR, UP, LEAN, REST = .020, .020, dict(block=4., spoon=2., plate=10.), .4      # m, m, degrees, s that it must have lain still. In its slot the plate
+#   comes to rest at up to 8.5 degrees, on one rail or the other; once it has tipped over a rail it lies at 13 or more
 TOUCH_N = 10.                                                   # package 2's limit for a deliberate touch, per hand
 TURNS = {"block": (0, 90), "spoon": (0, 90), "plate": (0,)}     # degrees of the long side from the page's x; plate: its rack
 PLAYS = ("rig/api.py", *(f"arm/{n}.py" for n in ("kin", "link", "player", "predict", "robot", "simbus", "trial")),
@@ -47,7 +48,7 @@ def place(test, sheet):
     points = dict(zip(GRID_LABELS, frames.apply(sheet, grid_points_S())))
     yaw = frames.yaw_of(sheet[:3, :3]) + np.radians(test["turn"])
     if test["object"] == "plate":
-        yaw -= np.pi / 2                                        # its underside looks down the page, at the arm
+        yaw -= np.pi / 2                                        # the side one eats from looks down the page, at the arm
     at = [(float(points[test[k]][0]), float(points[test[k]][1]), float(yaw)) for k in ("pick", "goal")]
     return dict(object=test["object"], pick=at[0], goal=at[1], size=test.get("size"))
 
@@ -171,6 +172,10 @@ def mock(config, scene, q0, folder, limits=robot.Limits(), tell=lambda s: None):
         raise
 
 
+def end_state(bus):
+    return hashlib.sha256(bus.d.qpos.tobytes() + bus.d.qvel.tobytes()).hexdigest()
+
+
 def cause_of(why, outcome, phase, worked):
     if worked:
         return "none"
@@ -221,7 +226,7 @@ def run(test, config, condition, seed, sheet=None, arm=None, name="arm-first", i
                             [(a.t0 + p, a.t0 + q) for p, q in c.touches])
     worked = worked and why == "done" and c.outcome == "finished"
     if folder is None:                              # the same try run again must end in the same state, or its film is not of this try
-        rec["hashes"]["final"] = hashlib.sha256(bus.d.qpos.tobytes() + bus.d.qvel.tobytes()).hexdigest()
+        rec["hashes"]["final"] = end_state(bus)
     events = [] if why == "done" else [why]
     if why == "done" and c.outcome != "finished":
         events = [c.outcome.split(":")[0]]

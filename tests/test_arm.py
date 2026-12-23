@@ -13,9 +13,10 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
+import mujoco
 import numpy as np
 
-from arm import calibrate, checklist, fit, link, player, predict, robot, run, setup, simbus, stopkey, trial
+from arm import calibrate, checklist, collect, faults, fit, link, player, predict, replay, robot, run, setup, simbus, stopkey, trial
 from arm.bridge import drivers
 from rig import api, play, record
 
@@ -454,12 +455,81 @@ class Owner(unittest.TestCase):
 
     def test_the_owner_page(self):
         page = checklist.checklist()
-        at = [page.index(x) for x in ("1. Fix the base", "2. Wake it up", "3. Film every motion", "4. Calibrate", "5. First pick", "Block, 20 tries", "Spoon, 20 tries", "Plate rim, 20 tries", "Camera depth")]
-        self.assertNotIn("48 mm", page)
+        at = [page.index(x) for x in ("FALLS", "Have ready", "1. Fix the base", "2. Get the laptop ready", "arm.run rehearse", "3. Wake the arm up", "arm.run setup", "arm.run bridge", "arm.calibrate joints private/cal1",
+                                      "4. Touch the crosses", "arm.calibrate touch", "arm.fit private/cal1", "5. Film every motion", "6. First pick", "--object block --owner", "20 tries. Each Enter", "arm.run score",
+                                      "K5, power off", "Spoon, 20 tries", "Plate, 20 tries", "arm.calibrate excite", "Camera depth")]
         self.assertEqual(at, sorted(at))
+        for gone in ("48 mm", "izard", "taped finger", "arm.json", "Export"):            # what the owner needs no more
+            self.assertNotIn(gone, page)
+        for there in (checklist.HOME, "0.5 kg", "100 mm", "robot-sim", "scripts/env.sh"):
+            self.assertIn(there, page)
         self.assertEqual(len(checklist.blanks()["depth"]), 15)
-        for k in setup.ASK:
-            self.assertIn(f"&quot;{k}&quot;: ", page)
+
+    def test_every_command_on_the_page_exists(self):
+        """The program it names knows its verb and its options."""
+        import re
+        import sys
+        commands = {" ".join(x.split()) for x in re.findall("`(python -m .+?)`", str(checklist.STEPS))}
+        self.assertGreater(len(commands), 9)
+        for module in sorted({c.split()[2] for c in commands}):
+            told = subprocess.run([sys.executable, "-m", module, "--help"], capture_output=True, text=True, cwd=trial.HERE.parent, timeout=120)
+            told = told.stdout + told.stderr
+            for c in (c.split()[3:] for c in commands if c.split()[2] == module):
+                for word in [c[0]] * (module != "arm.fit") + [x for x in c if x.startswith("--")]:
+                    self.assertIn(word, told, (module, c))
+
+    def test_measured_sizes(self):
+        """What sheet K3 asks for, on a plate and a block of the player's own sizes, gives those sizes back."""
+        blank = checklist.blanks()
+        self.assertEqual(predict.measured_sizes(blank), {})
+        d, h, foot, wall = (1e3 * x for x in player.SIZES["plate"])
+        a, b, c = (1e3 * x for x in player.SIZES["block"])
+        blank["sizes_mm"].update(plate_diameter=d, plate_height=h + wall, plate_base=foot, plate_rim=[wall, wall], block_long=a, block_short=b, block_height=c, home_plate_diameter=270.)
+        got = predict.measured_sizes(blank)
+        self.assertEqual(set(got), {"block", "plate"})
+        for k, size in got.items():
+            np.testing.assert_allclose(size, player.SIZES[k], atol=1e-9)
+
+    def test_the_words_for_placing_match_the_scene(self):
+        """The plate's rim is nearer the arm than its foot, so the side one eats from faces the arm; the spoon's bowl is further away than its handle;
+        the rack stands where the page says. The arm's axis is at 0, and what is further off has the smaller y."""
+        def at(test):
+            m = mujoco.MjModel.from_xml_string(simbus.scene_xml("stock", trial.scene(test, {}, 1, trial.nominal_sheet())[0]))
+            d = mujoco.MjData(m)
+            mujoco.mj_forward(m, d)
+            return {m.geom(g).name: d.geom_xpos[g] for g in range(m.ngeom)}, trial.place(test, trial.nominal_sheet())["pick"][1]
+        plate, line = at(dict(object="plate", pick="P5", goal="P5", turn=0))
+        self.assertGreater(plate["o1"][1], plate["o0"][1] + .005)
+        self.assertIn("one eats from towards the arm", run.placing(dict(object="plate", pick="P5", goal="P5", turn=0)))
+        faces = plate["rack1"][1] + .004 - line, plate["rack0"][1] - .004 - line
+        self.assertAlmostEqual(faces[0], -.003, delta=.0005)
+        self.assertAlmostEqual(faces[1] - faces[0], player.SIZES["plate"][1] + player.SIZES["plate"][3] + .0015, delta=1e-6)
+        spoon, line = at(dict(object="spoon", pick="P5", goal="P8", turn=90))
+        self.assertLess(spoon["o1"][1], spoon["o0"][1] - .05)
+        self.assertAlmostEqual(spoon["o0"][1], line, delta=1e-6)
+        self.assertIn("bowl away from the arm", run.placing(dict(object="spoon", pick="P5", goal="P8", turn=90)))
+
+    def test_the_sheet_of_crosses_has_true_size(self):
+        """Its bar, and the crosses' distances, read back from the PDF's own drawing commands."""
+        import re
+        import zlib
+        with tempfile.TemporaryDirectory() as tmp:
+            for paper, (w, h) in checklist.PAPER.items():
+                checklist.crosses(Path(tmp) / "x.pdf", paper)
+                raw = (Path(tmp) / "x.pdf").read_bytes()
+                box = [float(x) for x in re.search(rb"/MediaBox \[(.+?)\]", raw).group(1).split()]
+                np.testing.assert_allclose(np.array(box[2:]) * 25.4 / 72., (w, h), atol=.01)
+                drawn = b""
+                for part in re.findall(rb"stream\r?\n(.*?)\r?\nendstream", raw, re.S):
+                    try:
+                        drawn += zlib.decompress(part) + b"\n"
+                    except zlib.error:
+                        pass
+                lines = np.array([[float(x) for x in m] for m in re.findall(rb"([\d.]+) ([\d.]+) m\n([\d.]+) ([\d.]+) l\n", drawn)]) * 25.4 / 72.
+                up = lines[(abs(lines[:, 0] - lines[:, 2]) < 1e-3) & (abs(abs(lines[:, 1] - lines[:, 3]) - 12.) < .01)]        # the crosses' own upright strokes
+                self.assertEqual(len(up), 9)
+                np.testing.assert_allclose(np.unique(up[:, 0].round(2)), w / 2 + np.array([-80., 0., 80.]), atol=.02)
+                np.testing.assert_allclose(np.unique(((up[:, 1] + up[:, 3]) / 2).round(2)), h / 2 + 2. + np.array([-85., 0., 85.]), atol=.02)
 
 
 class Feel(unittest.TestCase):
@@ -478,7 +548,112 @@ class Feel(unittest.TestCase):
         self.assertFalse(trial.run(test, CONFIG, dict(low_mm=3.), 1)["delivered"])
 
 
+class Again(unittest.TestCase):
+    """A film shows the scored try only if that try can be repeated to the last digit."""
+    C = dict(delay_ms=30., play_mrad=6., pos_mm=2., zero_mrad=8., low_mm=.5, mu_scale=.85)
+    SPOON = dict(object="spoon", pick="P5", goal="P8", turn=90)
+
+    def test_a_try_does_not_depend_on_what_ran_before(self):
+        one = lambda t, **k: trial.run(t, CONFIG, self.C, 998000, **k)["hashes"]["final"]
+        first = one(TEST)
+        one(self.SPOON, options=dict(feel=True))
+        self.assertEqual(one(TEST), first)
+
+    def test_the_log_and_the_scene_give_the_try_again(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            t, log = self.SPOON, Path(tmp) / "x.jsonl"
+            r = trial.run(t, CONFIG, self.C, 998000, options=dict(feel=True), stream=log)
+            clip = json.loads(json.dumps(dict(log=str(log), scene=record.clean(trial.scene(t, self.C, 998000, trial.nominal_sheet())[0]), final=r["hashes"]["final"], options=r["options"])))
+            self.assertTrue(replay.job(dict(clip=clip))["same"])
+            other = json.loads(json.dumps(clip))
+            other["scene"]["errors"]["play"] += .002
+            self.assertFalse(replay.job(dict(clip=other))["same"])
+            far = replay.job(dict(clip=dict(clip, final=None)))         # as for the fault, whose run was on the wall clock
+            self.assertTrue(far["worked"], far)
+            self.assertLess(max(far["rms_mrad"]), 3.)
+
+    def test_clip_6_is_picked_by_its_rule(self):
+        """The lowest seed and the first fault while carrying, in whatever order the queue returns them, and whether the try worked or not."""
+        row = lambda o, seed, ok: dict(commit="c", record=dict(object=o, seed=seed, first_try=dict(log=f"{o}{seed}", sha256="", scene={}, final="f"), runs=[dict(options={}, delivered=ok, cause="none" if ok else "gripping")]))
+        hit = lambda kind, moment: dict(options={}, metrics=dict(stop="x", fault=dict(kind=kind, moment=moment, to_stop_ms=1., ok=True, film=dict(log=kind + moment, sha256="", scene={}))))
+        kinds = list(faults.KINDS)
+        said = dict(mile=[row("spoon", 212, True), row("block", 212, True), row("block", 211, False), row("spoon", 211, True)],
+                    fault=[dict(commit="c", record=dict(runs=[hit(kinds[4], "carrying"), hit(kinds[1], "carrying")])), dict(commit="c", record=dict(runs=[hit(kinds[0], "before_grasp"), hit(kinds[2], "carrying")]))])
+        with mock.patch.object(collect.store, "results", said.__getitem__):
+            z = collect.clip6("mile", "fault")["clips"]
+        self.assertEqual({k: v["log"] for k, v in z.items()}, {"6-mock-block": "block211", "6-mock-spoon": "spoon211", "6-mock-fault": kinds[1] + "carrying"})
+        self.assertFalse(z["6-mock-block"]["worked"])
+
+    def test_the_way_to_feel_is_kept_by_its_rule(self):
+        row = lambda way, soft, worked, touch: dict(record=dict(way=way, noise=0., delay_ms=0., soft=soft, worked=worked, clean=0, of=2, why={}, touch_N=touch, table_N=[0., 0.]))
+        for rows, best in (([row("player", 1, 2, [4., 12.]), row("control", 2, 2, [5., 6.]), row("none", 2, 2, [0., 0.])], "control"),
+                           ([row("player", 1, 1, [4., 5.]), row("control", 1, 2, [4., 14.])], "player")):
+            with mock.patch.object(collect.store, "results", lambda b: rows):
+                z = collect.feeling("feel")
+            self.assertEqual(z["keep"], best)
+        self.assertEqual(z["ways"]["control"], dict(worked=2, soft=1, of=2, over_10_N=1, highest_N=14.))
+
+
+class Judge(unittest.TestCase):
+    """The simulated answers are no kinder than the owner's three questions."""
+    def said(self, kind="block", end=(.1, 0., .026), lean=0., slides=0., **last):
+        up = [0., float(np.sin(np.radians(lean))), float(np.cos(np.radians(lean)))]
+        row = lambda t, p, up=(0., 0., 1.): dict(t=t, p=list(p), up=list(up), x=[1., 0., 0.], on=True, fixed=0., moving=0., support=0., table=0.)
+        rows = [row(0., (0., 0., .026)), row(1., (0., 0., .080))] + [row(2. + .05 * i, (end[0] + slides * (i - 12), end[1], end[2]), up) for i in range(13)]
+        rows[-1].update(last)
+        return trial.judge(kind, rows, (.1, 0.))[0]
+
+    def test_what_counts_as_worked(self):
+        self.assertTrue(self.said())
+        self.assertFalse(self.said(slides=.0005))                       # 10 mm/s when the arm has gone home
+        self.assertFalse(self.said("spoon", end=(.1, 0., .031)))        # lies on something
+        self.assertFalse(self.said("spoon", lean=3.))                   # one end raised
+        self.assertFalse(self.said(lean=5.))
+        self.assertFalse(self.said(end=(.121, 0., .026)))
+        self.assertFalse(self.said(moving=.5))
+        self.assertTrue(self.said("plate", lean=8.))                    # leans on a rail of its rack
+        self.assertFalse(self.said("plate", lean=12.))                  # tips out of it
+
+    def test_a_short_knock_is_kept_until_the_next_row(self):
+        a, bus, _ = arm()
+        bus.power(True)
+        bus.clock.t += .3
+        bus.advance()
+        bus.knock = 14.
+        bus.rows.clear()
+        bus.clock.t += .1
+        bus.advance()
+        self.assertEqual([r["table"] for r in list(bus.rows)[:2]], [14., 0.])
+
+
 class Numbers(unittest.TestCase):
+    def test_play_that_the_arm_s_own_weight_hides_stays_possible(self):
+        for seed in (1, 2, 3):
+            q, zero = calibrate.hidden_touches(dict(zero_mrad=8., play_mrad=12., lean="weight"), seed)
+            f = fit.fit_touches(np.array(list(q.values())), list(q))
+            self.assertLessEqual(f["play"]["lo"], .012)
+            self.assertGreaterEqual(f["play"]["hi"], .012)
+            for n, z in zip(("shoulder_lift", "elbow_flex", "wrist_flex", "wrist_yaw_joint"), zero[1:]):
+                self.assertTrue(f["zero"][n]["lo"] <= z <= f["zero"][n]["hi"], (seed, n, z, f["zero"][n]))
+
+    def test_the_forecast_s_tries_were_not_used_for_tuning(self):
+        arms = {a for j in predict.jobs() for a in j["arms"]}
+        self.assertFalse(arms & ({*range(1, 201)} | {*range(5000, 7020)}))
+        self.assertNotEqual(predict.SEED, 20261222)
+        self.assertIn("not used for tuning" if json.loads((trial.HERE / "results" / "forecast.json").read_text())["seed"] != predict.SEED else "none of these tries was used", checklist.checklist())
+
+    def test_the_joint_check_can_be_practised_without_the_arm(self):
+        import sys
+        with tempfile.TemporaryDirectory() as tmp:
+            answers = "\n" * 16 + "45,3\n" + "\n" * 5
+            r = subprocess.run([sys.executable, "-m", "arm.calibrate", "joints", tmp, "--mock"], input=answers, capture_output=True, text=True, cwd=trial.HERE.parent, timeout=120)
+            self.assertIn("The touches come next", r.stdout, r.stderr[-800:])
+            self.assertIn("REHEARSAL on a mock arm", r.stdout)
+            self.assertEqual(json.loads((Path(tmp) / "joints.json").read_text())["source"], "mock")
+            self.assertEqual(json.loads((Path(tmp) / "measurements.json").read_text()), checklist.blanks())
+            r = subprocess.run([sys.executable, "-m", "arm.calibrate", "joints", tmp, "--owner-at-the-switch"], input=answers, capture_output=True, text=True, cwd=trial.HERE.parent, timeout=120)
+            self.assertIn("Use another folder", r.stderr)               # and what was practised can't be taken for a measurement
+
     def test_touches_give_zeros_and_play(self):
         q, zero = calibrate.hidden_touches(dict(zero_mrad=10., play_mrad=8.), 1, noise=False)
         f = fit.fit_touches(np.array(list(q.values())), list(q))

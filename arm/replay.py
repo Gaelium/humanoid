@@ -10,8 +10,8 @@ import json
 
 import numpy as np
 
-from rig import record
-from . import link, setup, simbus, trial
+from rig import play, record
+from . import link, player, robot, setup, simbus, trial
 from .bf.servo_log import ticks_to_rad
 
 
@@ -66,12 +66,31 @@ def replay(rows, errors=None, seed=0, scene=None):
     return record.clean(out)
 
 
+def again(clip):
+    """One try on made-up time, a second time: the same test, sheet and options from its log, in the same true world. It is that try only if it ends in
+    the very state that the record holds. -> (record of both hashes and the outcome, the simulated bus as it ended)"""
+    head = record.read_stream(clip["log"])[0]
+    config = setup.mock_config()
+    c = player.make(trial.place(head["test"], np.array(head["sheet"])), robot.spec_for(config), {robot.TAG: trial.kinematics(config.jaw)}, **clip["options"])
+    arm, bus = trial.direct(config, clip["scene"], c.segs[0].path[0])
+    try:
+        why = play.run(arm, c, None)
+        list(bus.rows)
+    finally:
+        arm.close()
+    final = trial.end_state(bus)
+    return dict(final=final, recorded=clip["final"], same=final == clip["final"], stop=why, outcome=c.outcome), bus
+
+
 def job(p):
     """simq entry: replay a log that exists, or (no "log") make one on the mock arm behind the real bridge and replay
-    it with the errors that arm had and with none."""
+    it with the errors that arm had and with none. clip: an entry of arm/results/clip6.json, repeated or replayed as its kind allows."""
     import os
     import tempfile
     from pathlib import Path
+    if "clip" in p:
+        k = p["clip"]
+        return again(k)[0] if k["final"] else replay(record.read_stream(k["log"]), scene=k["scene"])
     if "scene" in p:
         return replay(record.read_stream(p["log"]), scene=p["scene"])
     if "log" in p:

@@ -39,8 +39,9 @@ from .simbus import OBJECTS
 TOOL = TouchTool("grip_edge", (-.010, 0., .104), "tip edge of the fixed finger's grip face, mid-width; the same in both jaw models")
 SIDES = {"L": -1., "R": 1.}
 SEEN = .020                         # rad; a zero known less well than this is reported as unknown and left alone
-PLAY = .015                         # rad: a joint whose own weight, not the hand, chooses the side hides its play from the touches, and half of it
-                                    # looks like a zero error. So at least this much stays possible. Upper end of arm/predict.py's assumption
+PLAY = .015                         # rad: a joint whose own weight, not the hand, chooses the side hides its play from the touches, and up to 0.8 of it
+                                    # looks like a zero error (mock arms, 30 for each play). So at least this much stays possible. Upper end of
+                                    # arm/predict.py's assumption. Play that does show still shifts the wrist by up to half of itself
 STEPS = (.4, .03)                   # goals arrive every 40 ms, a slow ramp is a staircase and each stair adds a push:
                                     # mock arms with 0.100 N m read up to 0.15, so friction and load scale get at least this half-width
 PLACE_MM = 2.                       # how well a person sets an object on a pencil outline; an assumption until measured
@@ -88,9 +89,11 @@ def fit_touches(q, labels):
             z = least_squares(lambda x: (miss(x)[keep] * w).ravel(), r.x, x_scale=np.r_[np.full(6, .005), .005, .005, .01])
             out = np.vstack([out, miss(z.x)[~keep]])
     play = interval(r.x[5], se[5], df)
-    hidden = .5 * max(0., PLAY - r.x[5])
     zero = {n: interval(x, e, df) for n, x, e in zip(K.JOINTS[1:], r.x[:5], se[:5])}
-    return dict(zero={n: dict(z, lo=z["lo"] - hidden, hi=z["hi"] + hidden) for n, z in zero.items()}, play=dict(play, lo=max(0., play["lo"]), hi=max(PLAY, play["hi"])),
+    # lo and hi hold the true zero even then. Such an error is shared by the joints and by the sheet's pose, so most of it cancels at the fingertip: that is left_out_m.
+    # A forecast draws the joints one by one, where nothing cancels, so it takes the narrower ``alone``.
+    hidden, shy = max(PLAY - r.x[5], .5 * r.x[5], 0.), .5 * max(0., PLAY - r.x[5])
+    return dict(zero={n: dict(z, lo=z["lo"] - hidden, hi=z["hi"] + hidden, alone=.5 * (z["hi"] - z["lo"]) + shy) for n, z in zero.items()}, play=dict(play, lo=max(0., play["lo"]), hi=max(PLAY, play["hi"])),
                 sheet=pose(r.x), touches=len(q), misfit=float(np.sqrt(r.fun @ r.fun / df)), left_out_m=out)
 
 
@@ -211,7 +214,7 @@ def fit_excite(rows, jaw):
 
 # --- readings by hand ----------------------------------------------------------------------------
 def slip(readings):
-    """Rows of sheet K5: object, press and sideways pull of one taped finger as it slides. -> ratio to the friction the
+    """Rows of sheet K5: object, press and sideways pull of one bare finger as it slides. -> ratio to the friction the
     simulator believes."""
     rows = [(r["object"], r["pull_g"] / r["press_g"] / OBJECTS[r["object"]]["mu"]) for r in readings if r["press_g"] and r["pull_g"]]
     x = [v for _, v in rows]
@@ -233,7 +236,7 @@ def fit(folder):
             seen["touch"] = dict(f, left_out_mm=(1e3 * lost).round(2))
             side = got["header"]["arm"]
             prof = got["header"]["profile"]
-            width = {n: .5 * (z["hi"] - z["lo"]) for n, z in f["zero"].items()}
+            width = {n: z["alone"] for n, z in f["zero"].items()}
             known = [n for n in width if width[n] <= SEEN]
             for n in sorted(width.keys() - set(known)):
                 unknown[f"zero_mrad.{n}"] = f"touches give it only within {1e3 * width[n]:.0f} mrad: the touch point lies near its axis"

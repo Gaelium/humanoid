@@ -15,6 +15,7 @@ block, whose side then lies flat on that finger, and 7 degrees the other way for
 """
 from dataclasses import dataclass
 
+import mujoco
 import numpy as np
 
 from rig import api, play
@@ -142,6 +143,7 @@ def plan(test, spec, kin, feel=False):
     jaw, (dx, dz, own) = spec.jaws[TAG], spec.notes["finger"]
     if test["goal"][2] != test["pick"][2]:
         raise Refusal("heading_unreachable", "turning the object is not planned here")
+    mujoco.mj_resetData(kin.model, kin.solver.data)     # else the plan depends, in its last digit, on what was asked before, and a try can't be repeated exactly
     q0, hand, why = home(kin), Hand(kin), Refusal("heading_unreachable", "no side of the object the jaws can take faces the arm")
     pick, goal = np.array([*test["pick"][:2], 0.]), np.array([*test["goal"][:2], 0.])
     for R, straight, width in grasps(kind, size, test["pick"], own):

@@ -348,6 +348,9 @@ def main():
     if a.mock:
         (a.folder / "MOCK").write_text("Readings of a mock arm. Nothing in here was measured.\n")
         print("REHEARSAL on a mock arm. Nothing real moves, and what comes out says nothing about the real arm.")
+    if not (a.folder / "measurements.json").exists():
+        from . import checklist
+        (a.folder / "measurements.json").write_text(json.dumps(checklist.blanks(), indent=1) + "\n")     # for the readings on paper
     try:
         if a.what == "excite":
             excited(run.mock_arm(trial.scene(dict(object="block", pick="P1", goal="P2", turn=90), {}, 1, trial.nominal_sheet())[0], _home(), a.folder / "bridge") if a.mock

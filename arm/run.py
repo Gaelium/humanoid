@@ -36,6 +36,7 @@ from .stopkey import StopKey
 
 QUESTIONS = ("Did it lift the object clear of its support by 2 cm?", "Does the object rest within 2 cm of its goal mark?",
              "Does it stand or lie as it did at the start, with the jaws off it?")
+SLOT = " For the plate: upright between its rails, on whichever of them it leans."
 OUT = HERE.parent / "private" / "tries"
 ROUGHLY, ABOVE = .25, .02               # rad per joint and m above the table: from there the powered arm goes the rest of the way, slowly
 NOD, NOD_RAD_S, PROOF = .06, .1, .02    # rad, rad/s, share of full scale: a joint that lifts the arm must report at least this much load. A guess
@@ -258,7 +259,7 @@ def owner_try(open_arm, stem, kind, n, test, sheet, options, folder, name, ask=i
         why, c, told, went = real_try(arm, test, sheet, trial.place(test, sheet), folder, name, ask, options)
     if not went:
         raise setup.Refused(f"The motion never began ({why}: {arm.why[1]}), so this is no try and {name} stays free.")
-    said = [ask(f"  {q} y/n ").strip().lower() == "y" for q in QUESTIONS]
+    said = [ask(f"  {q}{SLOT * (kind == 'plate' and q is QUESTIONS[2])} y/n ").strip().lower() == "y" for q in QUESTIONS]
     worked = why == "done" and c.outcome == "finished" and all(said)
     phase = c.segs[min(c.k, len(c.segs) - 1)].phase
     r = dict(format=record.RUN, source=arm.config.source, request=dict(set=stem, index=n, task=kind, cell="sheet", familiar=True, test=test),
@@ -299,7 +300,7 @@ def placing(test):
     """Where the object goes, in words that need no knowledge of the code."""
     how = {"block": "standing up, its long side " + ("up" if test["turn"] else "across") + " the page",
            "spoon": "lying, its handle's middle on the cross and the handle " + ("up" if test["turn"] else "across") + " the page, the bowl " + ("away from the arm" if test["turn"] else "to the right"),
-           "plate": "upright in the rack, its underside towards the arm"}[test["object"]]
+           "plate": "upright in the rack, the side one eats from towards the arm"}[test["object"]]
     return f"{test['object']} on {test['pick']}, {how}; goal {test['goal']}"
 
 
@@ -326,7 +327,8 @@ def ports():
         same = [q for q in Path("/dev/serial/by-id").glob("*") if q.resolve() == p] if Path("/dev/serial/by-id").exists() else []
         print(p, "  may be opened" if os.access(p, os.R_OK | os.W_OK) else "  no permission", *(q.name for q in same))
     if not found:
-        print("No USB serial port. Plug the arm's USB cable in and run this again.")
+        print("No USB serial port. Plug the arm's USB cable in and run this again.\nIf it stays like this with the cable in: Ubuntu's brltty, a service for Braille displays, takes "
+              "adapters with a CH340 chip for itself. sudo apt remove brltty frees them, if you do not need it.")
     return found
 
 
