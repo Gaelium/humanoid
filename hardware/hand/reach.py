@@ -18,7 +18,7 @@ drives and can't be built, so the numbers say what a narrow wrist would be worth
 writes two lists for bodies.trial:one, package 6's scored runner, which takes "body" and "hand" with the parameters of score.run:one:
   hand_350.jsonl   the 350 requests, condition none: the reference robot and, right after it, the flat forearm with the slim and the broad hand
   hand_dev75.jsonl the unfamiliar half of dev150 for the second robot, all four conditions. The other side is batch base02, controller known.
-The commit must hold packages 5 and 6 with their hand cad_pair; as of 23 December only a merge of both does.
+The commit must hold packages 5 and 6, as int-pkg5 does since dd3c728.
 """
 import argparse
 import json
