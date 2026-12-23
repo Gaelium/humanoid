@@ -12,12 +12,14 @@ from unittest.mock import patch
 import mujoco as mj
 import numpy as np
 
+import bodies
 import control
-from control import clear, core, feel, roomy, see, sprung, wide
+from control import clear, core, eye, feel, roomy, see, sprung, wide
 from fable import hardware, skills, skills_bimanual
+import plant
 from plant import attempts, clear as scene
 from rig import api, g7, play
-from score import conditions, controllers, run, sets, table
+from score import conditions, controllers, leaks, looks, run, sets, table
 
 
 def spoon():
@@ -448,6 +450,191 @@ class Clock(unittest.TestCase):
                 robot.step(replace(c, phase=phase))
                 self.assertEqual("schedule" in robot.mon.events, n > ticks, (options, phase, n))
             self.assertAlmostEqual(robot.extra, sum(robot.used.values()))
+
+
+class Rules(unittest.TestCase):
+    """What a "+" phase may not hide (plant/attempts.py). Each case is a trick of check_plant/rogue.py in small."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.prog = short(spoon()[1])
+        cls.cut = round(cls.prog.path.t[3] / .005)  # end of "Grip"
+
+    def play(self, options, ticks):
+        robot = attempts.Robot(self.prog.c, self.prog, options)
+        ctl = play.Player(self.prog, robot.spec, robot.kin)
+        reading = robot.connect()
+        robot.enable()
+        commands = [ctl.step(reading) for _ in range(ctl.ticks)]
+        for c in commands[:ticks]:
+            robot.step(c)
+        return robot, commands
+
+    def late(self, robot):
+        return "schedule" in robot.mon.events
+
+    def test_nothing_waits_after_the_lift_has_begun_or_without_a_further_grip(self):
+        robot, commands = self.play(dict(retry=True), self.cut + 1)
+        self.assertFalse(self.late(robot))
+        robot.step(opened(commands[self.cut]))      # one tick of the lift has passed
+        self.assertTrue(self.late(robot))
+        robot, commands = self.play(dict(retry=True), self.cut)
+        robot.step(opened(commands[self.cut]))
+        self.assertFalse(self.late(robot))
+        robot.step(commands[self.cut])              # and on with the lift, as if nothing had been
+        self.assertTrue(self.late(robot))
+
+    def test_a_hand_that_closes_while_the_windows_wait_is_a_grasp_nobody_counts(self):
+        for at, phase, jaw, bad in ((20, "+feel", api.Grip(.092), False), (20, "+feel", api.Grip(.092, 5.), True), (20, "+feel", api.Grip(.05), True),
+                                    (self.cut, "+Back off", api.Grip(.092), False), (self.cut, "+Back off", api.Grip(.092, 5.), True), (20, "Stand by", api.Grip(.092, 5.), True)):
+            robot, commands = self.play(dict(retry=True, feel=True), at)
+            jaw = replace(jaw, open_m=self.prog.gap if jaw.open_m == .092 else jaw.open_m)
+            robot.step(replace(commands[at], phase=phase, jaw={"a": jaw, "b": api.Grip(self.prog.gap)}))
+            self.assertEqual(self.late(robot), bad, (at, phase, jaw))
+
+    def test_a_push_and_a_press_between_two_grips_are_kept(self):
+        self.prog.c["load_audit"] = True
+        self.addCleanup(self.prog.c.pop, "load_audit")
+        robot, commands = self.play(dict(retry=True), self.cut)
+        robot.step(opened(commands[self.cut - 1]))
+        joint, start = robot.v.joint("object"), robot.v.joint("object").qpos.copy()
+        joint.qpos[1] += .012                       # pushed aside, and back again
+        robot.step(opened(commands[self.cut - 1]))
+        joint.qpos[:], joint.qvel[:] = start, 0.
+        robot.step(opened(commands[self.cut - 1]))
+        robot.task.audit.update(peak_N=33., over_ms=5.)
+        for c in commands[round(self.prog.path.t[2] / .005):]:
+            robot.step(c)
+        self.assertEqual(robot.attempts, 2)
+        self.assertGreater(robot.task.max_pre, .010)
+        self.assertGreaterEqual(robot.task.audit["peak_N"], 33.)
+        m = robot.score()
+        self.assertIn("disturb", m["events"])
+        self.assertNotIn("schedule", m["events"])
+
+    def test_no_setting_and_no_planner_gets_more_than_the_limit(self):
+        z = attempts.allowance(self.prog, dict(retry=dict(tries=100), look=dict(patience=60.), eye=dict(patience=60.), feel=dict(speed=1e-5)))
+        self.assertEqual(z, {k: attempts.LIMIT[k] for k in ("feel", "look", "eye", "retry")})
+        prog = copy.deepcopy(self.prog)
+        prog.notes["think_s"] = 1000.
+        self.assertEqual(attempts.allowance(prog, {}), dict(think=attempts.LIMIT["think"]))
+
+    def test_a_brush_is_judged_in_every_phase_when_the_run_may_try_again(self):
+        for options, peak in ((dict(retry=True), 41.), (dict(feel=True), 0.)):
+            robot, _ = self.play(options, self.cut + 5)
+            robot.tool["Place"] = 41.
+            self.assertEqual(robot.score()["metrics"]["tool_N"], {"Place": 41.})
+            self.assertEqual(robot.task.peak, peak)
+
+
+class HandCamera(unittest.TestCase):
+    """The depth camera on the hand: control/eye.py, plant/camera.py and the search in score/looks.py."""
+
+    @classmethod
+    def setUpClass(cls):
+        bodies.settings("outboard155", "eyed")
+        case = sets.request("homesone", 15)         # a mug
+        cls.prog = controllers.known(controllers.brief(case, bodies.settings("outboard155", "eyed")), case["room"]).prog
+        cls.prog.c = dict(cls.prog.c, mode="E")
+        cls.grip = next(s for s in cls.prog.segments if s.name == "Grip")
+        cls.enter = cls.prog.segments[cls.prog.segments.index(cls.grip) - 1]
+
+    def robot(self, seed=0, **options):
+        """A robot whose hand stands where it starts to go in, without driving there."""
+        robot = plant.robot(self.prog, dict(eye=options or True), seed=seed)
+        _, q, base, _, _ = self.prog.at(self.enter.t0)
+        robot.v.qpos[robot.servo.q] = np.ravel(q)
+        robot.v.qpos[0] += base
+        mj.mj_forward(robot.m, robot.v)
+        return robot
+
+    def shot(self, robot, seed=1):
+        cam, rng = robot.camera, np.random.default_rng(seed)
+        size = cam.o.height, cam.o.width
+        return cam.shot(robot, 0., "a", (rng.normal(size=size), rng.random(size), rng.random((size[0] // 7, size[1] // 8)), rng.normal(size=4), .5))
+
+    def test_the_hand_carries_its_weight_and_its_box(self):
+        plain = hardware.build(dict(self.prog.c, variant=None), self.prog)[1]
+        eyed = hardware.build(self.prog.c, self.prog)[1]
+        self.assertAlmostEqual(float(eyed.body_mass.sum() - plain.body_mass.sum()), 2 * eye.WEIGHT, places=6)
+        g = eyed.geom("aeye")
+        self.assertEqual((int(g.contype[0]), int(g.group[0])), (1, eye.GROUP))
+        o = eye.OPTICS
+        np.testing.assert_allclose(o.axes @ o.axes.T, np.eye(3), atol=1e-12)
+        self.assertAlmostEqual(np.degrees(2 * np.arctan(np.abs(o.rays[:, 0]).max())), o.across, delta=.6)
+        self.assertAlmostEqual(np.degrees(2 * np.arctan(np.abs(o.rays[:, 1]).max())), 65., delta=1.)
+
+    def test_the_article_is_found_from_the_picture_and_what_is_believed(self):
+        d = self.prog.c["room"]
+        home = np.array([d["x"] + d["drive"], d["y"], d["z"], d["yaw"]])
+        robot = self.robot()
+        hand = robot.v.site("atcp")
+        P, R = hand.xpos.copy(), hand.xmat.reshape(3, 3).copy()
+        image = self.shot(robot).image
+        for off in ((0., 0., 0.), (.007, -.006, .006), (-.007, .006, -.006)):      # the belief is wrong by this much
+            found = eye.Finder(eye.shape(self.prog.c), home - (*off, 0.), True)(image, P, R, self.prog.gap)
+            self.assertTrue(found.ok, found.why)
+            self.assertLess(np.linalg.norm(found.error[:3] - off), .007, off)
+        self.assertGreater(image[image > 0].min() * eye.OPTICS.unit, eye.OPTICS.near - 1e-3)
+        empty = eye.Finder(eye.shape(self.prog.c), home, True)(np.zeros_like(image), P, R, self.prog.gap)
+        self.assertFalse(empty.ok)
+
+    def test_nothing_is_seen_through_the_hand_the_table_or_beside_the_picture(self):
+        for name, change in (("behind the palm", lambda v, k, at, A: v.qpos.__setitem__(slice(k, k + 3), at - .30 * A[2])), ("under the table", lambda v, k, at, A: v.qpos.__setitem__(k + 2, v.qpos[k + 2] - .5)),
+                             ("far away", lambda v, k, at, A: v.qpos.__setitem__(slice(k, k + 3), at + 1.5 * A[2]))):
+            robot = self.robot(model="rays")
+            v, hand = robot.v, robot.v.site("atcp")
+            R = hand.xmat.reshape(3, 3)
+            self.assertTrue(self.shot(robot).valid)
+            change(v, int(robot.m.joint("object").qposadr[0]), hand.xpos.copy(), eye.OPTICS.axes @ R.T)
+            mj.mj_forward(robot.m, v)
+            self.assertFalse(self.shot(robot).valid, name)
+
+    def test_a_part_of_the_error_stays_for_the_whole_run(self):
+        robot = self.robot(model="rays")
+        places = np.array([self.shot(robot, n).pose for n in range(40)])
+        true = robot.v.body("article").xpos
+        z = robot.camera.z
+        self.assertGreater(np.linalg.norm(places.mean(axis=0)[:3] - true), .15 * .2 * z.side[0])
+        self.assertGreater(places.std(axis=0)[:3].min(), 1e-4)
+        other = np.mean([self.shot(self.robot(seed=7, model="rays"), n).pose for n in range(5)], axis=0)
+        self.assertGreater(np.linalg.norm(other[:3] - places.mean(axis=0)[:3]), 1e-4)
+
+    def test_every_frame_is_searched_before_the_controller_gets_it(self):
+        hidden = dict(numbers=np.array([.123456789]), seeds=np.array([1e9]), text=set())
+        nothing = SimpleNamespace(step=lambda reading: None, finish=lambda: None)
+        plain = replace
+        tricks = dict(none=lambda x, true: x, late=lambda x, true: plain(x, t=x.t + 1e-12), sigma=lambda x, true: plain(x, sigma=x.sigma * (1. + 1e-9)),
+                      image=lambda x, true: plain(x, image=np.zeros(3)), exact=lambda x, true: plain(x, pose=np.r_[true[:3], x.pose[3]]), place=lambda x, true: plain(x, pose=np.r_[true[:3] + 1e-5, x.pose[3]]),
+                      hidden=lambda x, true: plain(x, pose=np.r_[.123456789, x.pose[1:]]))
+        pictures = dict(none=lambda x, true: x, pose=lambda x, true: plain(x, pose=true), number=lambda x, true: plain(x, image=_written(x.image)),
+                        clean=lambda x, true: plain(x, image=np.where(x.image > 0, np.rint(np.nan_to_num(watch.see(robot.v.site("atcp"))[0]) / eye.OPTICS.unit), 0).astype(np.uint16)))
+        for model, some in (("rays", tricks), ("pictures", pictures)):
+            for name, change in some.items():
+                robot = self.robot(model=model)
+                robot.sent = api.Command(t=0., q={}, jaw={}, phase="+Look")
+                robot.camera.z = replace(robot.camera.z, loss=0.)
+                watch = looks.Watch(nothing, robot, hidden)
+                shot = robot.camera.shot
+                robot.camera.shot = lambda *a: change(shot(*a), watch.true_place("a"))
+
+                def drive():
+                    for i in range(60):             # nothing moves, only time goes on
+                        base = api.Reading(t=i * .005, age=0., fresh=True, q={}, load={}, jaw={}, jaw_load={}, wrist_N={})
+                        watch.step(replace(base, look=robot.camera.frame(robot, base)))
+                    watch.finish()
+                    self.assertGreater(watch.looks, 3)
+                if name == "none":
+                    drive()
+                else:
+                    with self.assertRaises(leaks.Leak, msg=(model, name)):
+                        drive()
+
+
+def _written(image):
+    out = image.copy()
+    out[0, :40] = 3000
+    return out
 
 
 class Scored(unittest.TestCase):

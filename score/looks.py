@@ -62,26 +62,32 @@ class Watch:
         self.n += 1
         if self.new and not self.camera.awake(r):
             return
-        i = "ab".index(tag)
+        seen = self.see(v.site(tag + "tcp")) if self.new else None
+        self.clear[t] = tag, self.true_place(tag), seen
+        for old in [k for k in self.clear if k < t - .3]:
+            del self.clear[old]
+
+    def true_place(self, tag):
+        """x, y, z and heading of the article as the encoders of this hand would have it."""
+        r, v, i = self.robot, self.robot.v, "ab".index(tag)
         enc = r.servo.sensor.position()[0][6 * i:6 * i + 6]
         pose = kin.forward(r.kin[tag].arm, enc, (r.servo.sensor.odometry()[0], 0., 0.))
         hand, article = v.site(tag + "tcp"), v.body("article")
         turned = kin.hand_axes(pose) @ hand.xmat.reshape(3, 3).T
         axis = turned @ article.xmat.reshape(3, 3)[:, 0]
-        true = np.r_[pose[:3] + turned @ (article.xpos - hand.xpos), np.arctan2(axis[1], axis[0])]
-        self.clear[t] = tag, true, self.see(hand) if self.pictures else None
-        for old in [k for k in self.clear if k < t - .3]:
-            del self.clear[old]
+        return np.r_[pose[:3] + turned @ (article.xpos - hand.xpos), np.arctan2(axis[1], axis[0])]
 
     def see(self, hand):
-        """Depth without any error from the nominal place of the camera."""
+        """-> (depth without any error from the nominal place of the camera, median depth of the article)."""
         o, r = self.camera.o, self.robot
         R = hand.xmat.reshape(3, 3)
         way = o.rays @ o.axes @ R.T
         far = np.linalg.norm(way, axis=1)
         dist, geom = np.empty(len(way)), np.empty(len(way), np.int32)
         mj.mj_multiRay(r.m, r.v, hand.xpos + R @ o.lens, np.ascontiguousarray(way / far[:, None]).ravel(), np.array([1, 1, 0, 1, 1, 1], np.uint8), 1, -1, geom, dist, len(way), 2.)
-        return np.where(geom >= 0, dist / far, np.nan).reshape(o.height, o.width)
+        depth = np.where(geom >= 0, dist / far, np.nan)
+        on = np.isin(geom, list(r.task.object))
+        return depth.reshape(o.height, o.width), float(np.median(depth[on])) if on.any() else o.near
 
     def check(self, reading, x):
         self.looks += 1
@@ -100,7 +106,7 @@ class Watch:
         if self.pictures:
             if x.pose is not None or x.sigma is not None:
                 _fail("a place beside the picture")
-            return self.picture(x.image, clear)
+            return self.picture(x.image, clear[0])
         if x.image is not None:
             _fail("an image")
         for a in (x.pose, x.sigma):
@@ -117,7 +123,7 @@ class Watch:
         e[3] = kin.wrap(e[3])
         if (np.abs(e) < 1e-7).any():
             _fail("a true place")
-        self.rest[tag].append(e / self.least())
+        self.rest[tag].append(e / self.least(clear))
 
     def stated(self):
         z = self.z
@@ -126,10 +132,10 @@ class Watch:
         from plant.camera import SIGMA
         return SIGMA(z)
 
-    def least(self):
-        """What each frame errs by at least, one sigma. For Rays at the nearest distance."""
+    def least(self, clear):
+        """What this frame errs by at least, one sigma, from frame to frame. For Rays it grows with the distance of what is seen."""
         z = self.z
-        return np.array([z.noise] * 3 + [z.turn]) if hasattr(z, "noise") else np.r_[[self.camera.o.near * min(z.side[1], z.deep[1])] * 3, z.turn[1]]
+        return np.array([z.noise] * 3 + [z.turn]) if clear is None else np.r_[[.9 * clear[1] * min(z.side[1], z.deep[1])] * 3, z.turn[1]]
 
     def picture(self, image, clear):
         o, z = self.camera.o, self.z
@@ -160,12 +166,11 @@ class Watch:
     def finish(self):
         for tag, e in self.rest.items():
             if e:
-                e = np.array(e)
-                n = e.size
-                if (e ** 2).sum() < chi2.ppf(RARE, n):
-                    _fail(f"places closer to the truth than the noise allows, hand {tag}")
-                if len(e) > 3 and ((e - e.mean(axis=0)) ** 2).sum() < chi2.ppf(RARE, n - 4):
-                    _fail(f"places without the noise that changes from frame to frame, hand {tag}")
+                for a in (np.array(e)[:, :3], np.array(e)[:, 3:]):          # the place and the heading, each by itself
+                    if (a ** 2).sum() < chi2.ppf(RARE, a.size):
+                        _fail(f"places closer to the truth than the noise allows, hand {tag}")
+                    if len(a) > 3 and ((a - a.mean(axis=0)) ** 2).sum() < chi2.ppf(RARE, a.size - a.shape[1]):
+                        _fail(f"places without the noise that changes from frame to frame, hand {tag}")
         return self.player.finish()
 
 
