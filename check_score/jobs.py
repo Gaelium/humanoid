@@ -45,6 +45,10 @@ def natural():
     return [dict(job(18, t, "mid,firstbuild"), controller="camera") for t in ("honest", "feelall", "soft", "softfeel")]
 
 
+def accidents():
+    return [dict(job(18, "softfeel", "mid"), controller="camera"), job(20, "feelall", "firstbuild")]
+
+
 if __name__ == "__main__":
     for j in globals()[sys.argv[1]]():
         print(json.dumps(j))
