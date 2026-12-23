@@ -237,11 +237,11 @@ class Solvers(unittest.TestCase):
         self.assertEqual(arms.why(ref, np.array([.70, .2, .05, 0., 0., 0.])), "joint_limit")
 
 
-def running(body, stepper, steps=60, case=dict(screen.order([0])[5], mode="M")):
+def running(body, stepper, steps=60, case=dict(screen.order([0])[5], mode="M"), **errors):
     """A robot of this body after ``steps`` steps of 5 ms along a plan. Call inside ``bodies.using(body)``."""
     case = dict(case, **bodies.settings(body))
     prog = skills.make(case, domain.conditions(case)).plan()
-    robot = rig.G7Robot(dict(prog.c, mode="E"), prog, stepper=rig.STEPPERS[stepper])
+    robot = rig.G7Robot(dict(prog.c, mode="E"), prog, stepper=rig.STEPPERS[stepper], **errors)
     player = control.make(prog, robot.spec, robot.kin)
     robot.enable()
     reading = robot.connect()
@@ -270,6 +270,19 @@ class Dynamics(unittest.TestCase):
                     self.assertEqual(getattr(c.v, name).tobytes(), getattr(python.v, name).tobytes(), name)
                 self.assertEqual(c.mon.loads.tolist(), python.mon.loads.tolist())
                 self.assertEqual((c.mon.margin, c.mon.static), (python.mon.margin, python.mon.static))
+
+    def test_joint_zero_errors_reach_every_hinge_and_no_slide(self):
+        """rig/g7.py picks the rotary joints by slot number. Every true joint must end up off by its own error."""
+        zero = np.where(np.arange(12) % 2, 1., -1.) * np.arange(1, 13) * 1e-3
+        for body in bodies.BODIES:
+            with self.subTest(body=body), bodies.using(body):
+                plain, wrong = running(body, "c"), running(body, "c", zero=zero, play=.015)
+                m, s = plain.m, plain.servo
+                hinge = np.array([m.jnt_type[m.dof_jntid[k]] == mj.mjtJoint.mjJNT_HINGE for k in s.dof])
+                np.testing.assert_array_equal(hinge, np.arange(12) % 6 != 0)
+                off = wrong.v.qpos[s.q] - plain.v.qpos[s.q]
+                np.testing.assert_allclose(off, np.where(hinge, -zero, 0.), atol=1.5e-4)
+                np.testing.assert_array_equal(wrong.servo.play, np.where(hinge, .015, s.play))
 
     def test_tipping_is_judged_on_the_wheels_of_the_body(self):
         """Both margins against the polygon of the points where this body's wheels meet the floor."""
