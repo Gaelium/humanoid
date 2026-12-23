@@ -1,0 +1,86 @@
+{
+ "what": "Strict verdicts of other simulators against score/error_test_runs.csv (CPU MuJoCo 3.3.7), same programs, rooms and injected errors. Simulated runs only: familiar homesone rooms, Fable planner with the scene known, legacy player. The bar of the owner is 98%.",
+ "cpu_4_1_0": {
+  "batches": ["pkg1-cpu41-01 at 51267f1", "pkg1-cpu41-02 at 32753c7"],
+  "path": "MuJoCo 4.1.0, double precision, compiled stepper, one core",
+  "same": 438,
+  "of": 443,
+  "differ": [
+   {"task": "palmbrush", "cell": "item", "index": 57, "condition": "firstbuild", "cpu337": [0, "deep_contact;slider_speed"], "other": [1, []]},
+   {"task": "scrubber", "cell": "item", "index": 25, "condition": "firstbuild", "cpu337": [0, "collision"], "other": [1, []]},
+   {"task": "palmbrush", "cell": "same", "index": 56, "condition": "pos10", "cpu337": [0, "deep_contact;work;slider_speed"], "other": [1, []]},
+   {"task": "bowl", "cell": "item", "index": 9, "condition": "pos20", "cpu337": [0, "acquire"], "other": [1, []]},
+   {"task": "palmbrush", "cell": "item", "index": 57, "condition": "zero10", "cpu337": [0, "deep_contact;slider_speed"], "other": [1, []]}
+  ],
+  "end_state": {
+   "rule": "right end state: no place, work or release event, which is the column end_state_right of the reference on 443 of 443 rows",
+   "same": 440,
+   "of": 443,
+   "differ": [
+    {"task": "bowl", "cell": "same", "index": 8, "condition": "mid", "cpu337": [1, "acquire", 1.5], "other": [0, ["collision", "acquire", "pair", "slip", "lift", "reorient", "place", "slider_speed"], 170.4]},
+    {"task": "palmbrush", "cell": "same", "index": 56, "condition": "pos10", "cpu337": [0, "deep_contact;work;slider_speed", 3.8], "other": [1, [], 3.8]},
+    {"task": "shelf", "cell": "same", "index": 36, "condition": "pos20", "cpu337": [0, "disturb;place", 33.6], "other": [1, ["disturb"], 24.0]}
+   ]
+  },
+  "steps_per_s": 21019,
+  "mean_run_s": 4.27
+ },
+ "warp": {
+  "path": "MuJoCo Warp 4.1.0, single precision, one world, drives and monitors on the host",
+  "note": "10 short requests x firstbuild and pos10, chosen for their length before any was run; the lane of a private SIMQ_HOME",
+  "batch": "wv1 at 5ad0769",
+  "same": 20,
+  "of": 20,
+  "passes": 12,
+  "differ": [],
+  "end_state": {
+   "rule": "right end state: no place, work or release event, which is the column end_state_right of the reference on 443 of 443 rows",
+   "same": 19,
+   "of": 20,
+   "differ": [{"task": "sink", "cell": "item", "index": 49, "condition": "pos10", "cpu337": [1, "slider_speed", 1.2], "other": [0, ["tip", "collision", "park", "disturb", "place", "stable", "slider_speed", "jaw_stroke"], 49.0]}],
+   "again": "wv3 at a8d76af: sink item 49 pos10 ended 49.0 mm off once more, not with the same bits"
+  },
+  "same_as_cpu_4_1_0": 20,
+  "rows": [
+   {"task": "block", "cell": "item", "index": 21, "condition": "firstbuild", "strict_pass": 0, "end_mm": 151.079, "end_mm_337": 151.113, "end_mm_410": 151.145, "steps": 70960, "loop_s": 55.34, "gpu_ms_per_step": 0.5554},
+   {"task": "cup", "cell": "item", "index": 1, "condition": "firstbuild", "strict_pass": 1, "end_mm": 7.015, "end_mm_337": 6.747, "end_mm_410": 6.694, "steps": 72080, "loop_s": 50.97, "gpu_ms_per_step": 0.4668},
+   {"task": "cupboard", "cell": "item", "index": 33, "condition": "firstbuild", "strict_pass": 1, "end_mm": 1.638, "end_mm_337": 1.646, "end_mm_410": 1.646, "steps": 73840, "loop_s": 43.5, "gpu_ms_per_step": 0.361},
+   {"task": "drawer", "cell": "item", "index": 29, "condition": "firstbuild", "strict_pass": 1, "end_mm": 7.411, "end_mm_337": 7.447, "end_mm_410": 7.449, "steps": 65320, "loop_s": 37.71, "gpu_ms_per_step": 0.3594},
+   {"task": "mug", "cell": "item", "index": 5, "condition": "firstbuild", "strict_pass": 0, "end_mm": 13.509, "end_mm_337": 13.938, "end_mm_410": 14.015, "steps": 72400, "loop_s": 50.62, "gpu_ms_per_step": 0.4609},
+   {"task": "rack", "cell": "item", "index": 53, "condition": "firstbuild", "strict_pass": 1, "end_mm": 3.619, "end_mm_337": 3.715, "end_mm_410": 3.656, "steps": 72840, "loop_s": 55.28, "gpu_ms_per_step": 0.4893},
+   {"task": "shelf", "cell": "item", "index": 37, "condition": "firstbuild", "strict_pass": 1, "end_mm": 11.563, "end_mm_337": 11.644, "end_mm_410": 11.662, "steps": 84040, "loop_s": 55.08, "gpu_ms_per_step": 0.4572},
+   {"task": "sink", "cell": "item", "index": 49, "condition": "firstbuild", "strict_pass": 0, "end_mm": 49.922, "end_mm_337": 51.742, "end_mm_410": 49.791, "steps": 70520, "loop_s": 51.03, "gpu_ms_per_step": 0.5075},
+   {"task": "spoon", "cell": "item", "index": 17, "condition": "firstbuild", "strict_pass": 0, "end_mm": 151.251, "end_mm_337": 151.251, "end_mm_410": 151.251, "steps": 70320, "loop_s": 71.91, "gpu_ms_per_step": 0.5605},
+   {"task": "spoon", "cell": "same", "index": 16, "condition": "firstbuild", "strict_pass": 0, "end_mm": 151.774, "end_mm_337": 151.713, "end_mm_410": 151.701, "steps": 71120, "loop_s": 53.99, "gpu_ms_per_step": 0.4927},
+   {"task": "block", "cell": "item", "index": 21, "condition": "pos10", "strict_pass": 1, "end_mm": 2.429, "end_mm_337": 2.432, "end_mm_410": 2.426, "steps": 70960, "loop_s": 54.02, "gpu_ms_per_step": 0.5429},
+   {"task": "cup", "cell": "item", "index": 1, "condition": "pos10", "strict_pass": 1, "end_mm": 6.778, "end_mm_337": 6.427, "end_mm_410": 6.376, "steps": 72080, "loop_s": 56.17, "gpu_ms_per_step": 0.5461},
+   {"task": "cupboard", "cell": "item", "index": 33, "condition": "pos10", "strict_pass": 1, "end_mm": 2.427, "end_mm_337": 2.416, "end_mm_410": 2.41, "steps": 73840, "loop_s": 47.28, "gpu_ms_per_step": 0.3651},
+   {"task": "drawer", "cell": "item", "index": 29, "condition": "pos10", "strict_pass": 1, "end_mm": 2.763, "end_mm_337": 2.787, "end_mm_410": 2.79, "steps": 65320, "loop_s": 35.78, "gpu_ms_per_step": 0.3556},
+   {"task": "mug", "cell": "item", "index": 5, "condition": "pos10", "strict_pass": 0, "end_mm": 59.185, "end_mm_337": 56.823, "end_mm_410": 59.514, "steps": 72400, "loop_s": 50.53, "gpu_ms_per_step": 0.4915},
+   {"task": "rack", "cell": "item", "index": 53, "condition": "pos10", "strict_pass": 1, "end_mm": 3.874, "end_mm_337": 4.065, "end_mm_410": 4.003, "steps": 72840, "loop_s": 65.7, "gpu_ms_per_step": 0.5132},
+   {"task": "shelf", "cell": "item", "index": 37, "condition": "pos10", "strict_pass": 0, "end_mm": 8.626, "end_mm_337": 8.629, "end_mm_410": 8.647, "steps": 84040, "loop_s": 61.13, "gpu_ms_per_step": 0.4662},
+   {"task": "sink", "cell": "item", "index": 49, "condition": "pos10", "strict_pass": 0, "end_mm": 48.981, "end_mm_337": 1.204, "end_mm_410": 1.235, "steps": 70520, "loop_s": 51.13, "gpu_ms_per_step": 0.5125},
+   {"task": "spoon", "cell": "item", "index": 17, "condition": "pos10", "strict_pass": 1, "end_mm": 1.456, "end_mm_337": 1.452, "end_mm_410": 1.446, "steps": 70320, "loop_s": 56.94, "gpu_ms_per_step": 0.5024},
+   {"task": "spoon", "cell": "same", "index": 16, "condition": "pos10", "strict_pass": 1, "end_mm": 9.689, "end_mm_337": 9.696, "end_mm_410": 9.704, "steps": 71120, "loop_s": 53.46, "gpu_ms_per_step": 0.4773}
+  ],
+  "ms_per_step": 0.731,
+  "chosen_after_a_miss_of_cpu_4_1_0": {"batch": "wv2 at 32753c7", "differ": [{"task": "palmbrush", "cell": "same", "index": 56, "condition": "pos10", "cpu337": [0, "deep_contact;work;slider_speed"], "other": [1, []]}], "timeouts": 1},
+  "lane": {"peak_gpu_c": 58, "least_free_mib": 7126, "peak_package_c": 97.0, "longest_gap_s": 0.381}
+ },
+ "many_worlds": {
+  "what": "mug/same 4: copies of one room at the states of its own run, commands held for 20 steps, no drive or audit code; CPU 28, an efficiency core",
+  "table": [
+   {"worlds": 1, "setup_s": 3.92, "gpu_steps_s": 1520, "cpu_steps_s": 23719, "overflow": 0, "apart_median": 6.470746494180446e-07, "apart_max": 6.470746494180446e-07},
+   {"worlds": 16, "setup_s": 0.05, "gpu_steps_s": 14881, "cpu_steps_s": 18539, "overflow": 0, "apart_median": 1.9666177699662057e-06, "apart_max": 3.221959619992276e-06},
+   {"worlds": 64, "setup_s": 0.59, "gpu_steps_s": 51080, "cpu_steps_s": 18828, "overflow": 0, "apart_median": 2.0176768900093123e-06, "apart_max": 3.749286435983379e-06},
+   {"worlds": 256, "setup_s": 4.16, "gpu_steps_s": 151878, "cpu_steps_s": 18832, "overflow": 0, "apart_median": 1.960208817042286e-06, "apart_max": 0.00018141640002501726},
+   {"worlds": 512, "setup_s": 2.06, "gpu_steps_s": 221195, "cpu_steps_s": 15490, "overflow": 0, "apart_median": 1.977020192445167e-06, "apart_max": 0.00014101675122929908},
+   {"worlds": 1024, "setup_s": 0.19, "gpu_steps_s": 262790, "cpu_steps_s": 15176, "overflow": 0, "apart_median": 1.977253645701893e-06, "apart_max": 0.00010713934359125226}
+  ]
+ },
+ "reach": [
+  {"poses": 100000, "solutions": 400000, "reachable": 117525, "ms": {"cpu": 110.4, "gpu": 5.84, "gpu_line_minimum": 2.89}},
+  {"poses": 1000000, "solutions": 4000000, "reachable": 1173541, "ms": {"cpu": 1488.94, "gpu": 106.93, "gpu_line_minimum": 25.72}}
+ ],
+ "pictures": [{"size": [640, 480], "gpu": {"renderer": "NVIDIA GeForce RTX 4070 Laptop GPU/PCIe/SSE2", "colour_ms": 0.754, "depth_ms": 1.873}, "mesa": {"renderer": "Mesa Intel(R) Graphics (RPL-S)", "colour_ms": 6.096, "depth_ms": 3.922}}]
+}
