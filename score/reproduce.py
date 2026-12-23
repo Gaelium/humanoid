@@ -39,7 +39,8 @@ def one(p):
     world, _ = inj.world_of(room, e, seed)
     zero = np.random.default_rng([seed, 4242]).uniform(-1., 1., 12) * e.get("zero", 0) * 1e-3
     t = time.perf_counter()
-    robot = sim.G7Robot(prog.c, prog, world=world, zero=zero, play=e["play"] * 1e-3 if e.get("play") else None)
+    robot = sim.G7Robot(prog.c, prog, world=world, zero=zero, play=e["play"] * 1e-3 if e.get("play") else None,
+                        stepper=sim.STEPPERS[p.get("stepper", "python")])
     player = legacy.LegacyPlayer(prog, robot.spec, robot.kin)
     player.robot = robot
     play.run(robot, player)
