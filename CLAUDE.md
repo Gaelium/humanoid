@@ -62,8 +62,9 @@ rate the simulator predicted. Work that doesn't move toward that waits.
 
 ## Film plan (owner answer 9)
 
-Films are for the owner's resume and for finding faults. They stay on this laptop in `work/film/out/` and are never pushed
-or uploaded; publishing is the owner's decision. The tool is the package `film/`, built in `work/film` on `int-film`.
+Films are for the owner's resume and for finding faults. They stay on this laptop, outside every worktree, in `work/films/sim/` and
+`work/films/real/`, and are never pushed or uploaded; publishing is the owner's decision. Agents never delete a real film.
+The tool is the package `film/`, built in the worktree `work/film` on `int-film`.
 
 **Simulated clips.** A clip is a replay of one scored run, from its commit and parameters. Its final state must equal the one in the
 record, or there is no clip. Every frame says "simulated", the task, familiar or unfamiliar room, controller and options,
@@ -88,7 +89,7 @@ Step for the first-day list, before the first motion:
 2. Write the trial's id, which the run command prints, on a card and hold it in view at the start.
 3. Start the film, step back, keep a hand at the stop key, then start the run. Never hold the phone while the arm can move.
 4. Stop the film only after the arm has stopped and the result is entered.
-5. Copy the films to `work/film/real/` at the end of the day. `python -m film match` ties each to its log by id and lists trials
+5. Copy the films to `work/films/real/` at the end of the day. `python -m film match` ties each to its log by id and lists trials
    without one. A missing film doesn't void a trial, but the table says how many are missing.
 
 Safety comes first: a trial is never repeated or hurried for the film.
