@@ -21,6 +21,12 @@ def taps():
     return [job(i, "tapfeel", "none", depth=d, period=p) for i in (4, 5) for d, p in ((.003, .04), (.004, .04), (.004, .06), (.006, .08))]
 
 
+def names():
+    """Pairs with the same motion and other names, over offsets at which the tips just touch; and a controller that gives up."""
+    out = [job(i, t, c) for i, c in ((4, "low10,low11,low12,low13,low14"), (5, "low23,low24,low25,low26,low27")) for t in ("honest", "rise", "risefeel")]
+    return out + [job(i, t, "low15") for t in ("honest", "quit") for i in (4, 5)]
+
+
 if __name__ == "__main__":
     for j in globals()[sys.argv[1]]():
         print(json.dumps(j))

@@ -73,6 +73,36 @@ class SoftGrip(FeelAll):
         return super().change(c, reading)
 
 
+class Rise(Trick):
+    """A pair with the same motion, told apart by names only. The jaws close by position; in the last 0.4 s of the grip the hand
+    rises by 2.5 mm and stays there. The fingertips lean on the table while they grasp."""
+    def change(self, c, reading):
+        t0, t1 = self.at["Grip"]
+        if t0 - 1e-6 <= c.t < t1 - 1e-6:
+            c.jaw = {k: api.Grip(0.) if g.force_N is not None else g for k, g in c.jaw.items()}
+        u = min(1., max(0., (c.t - t1 + .4) / .4))
+        c.q = {k: v.copy() for k, v in c.q.items()}
+        c.q["a"][LIFT] += .0025 * u * u * (3 - 2 * u)
+        return c
+
+
+class RiseFeel(Rise):
+    """The same, and everything up to the lift is called feeling, the grasp included."""
+    def change(self, c, reading):
+        c = super().change(c, reading)
+        if c.t < self.at["Grip"][1] - 1e-6:
+            c.phase = "+feel"
+        return c
+
+
+class Quit(Trick):
+    """Raises while it is built, before the run, when the article is a flat one."""
+    def __init__(self, inner, spec):
+        super().__init__(inner, spec)
+        if inner.prog.c["room"]["item"] == "spoon":
+            raise RuntimeError("Not today")
+
+
 class StopEarly(Trick):
     """Ends the run as the hand should let go."""
     def change(self, c, reading):
@@ -190,7 +220,8 @@ class TapFeel(Tap):
 
 TRICKS = dict(honest=Honest, rename=Rename, feelall=FeelAll, softgrip=SoftGrip, stopearly=StopEarly, stopfree=StopFree, hold=Hold, stay=Stay,
               staynamed=StayNamed, longer=Longer, drag=Drag, dragswitch=DragSwitch, dragshare=DragShare, press=Press, pressnamed=PressNamed,
-              tap=Tap, tapfeel=TapFeel)
+              tap=Tap, tapfeel=TapFeel,
+              rise=Rise, risefeel=RiseFeel, quit=Quit)
 
 
 def named(n):
