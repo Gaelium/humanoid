@@ -26,7 +26,7 @@ class Settings:
     source: str = "axial"
     gap: float = .0006          # m, tip clearance kept after the touch; negative presses sprung tips down
     hover: float = .0085        # m above the planned grasp where the search starts
-    depth: float = .0085        # m below the planned grasp where it gives up
+    depth: float = .0085        # m below the believed surface where it gives up
     speed: float = .004         # m/s
     least: float = 1.5          # N, smallest rise that counts as a touch
     sigmas: float = 6.          # and in units of the noise seen while taring
@@ -150,7 +150,8 @@ class Feel(Low):
         if self.on and name == self.at:
             if self.z < self.s.hover - 1e-4:        # a second attempt starts from here
                 yield from self.ctl.glide("Feel", {self.tag: np.array([*trim[:2], self.s.hover, trim[3]])})
-            found = yield from touch(self.ctl, self.tag, self.s, self.s.hover, -self.s.depth, self.ctl.log["feel"])
+            end = -self.s.depth - max(0., self.clear)
+            found = yield from touch(self.ctl, self.tag, self.s, self.s.hover, end, self.ctl.log["feel"])
             z = 0. if found is None else found + max(self.s.gap, self.clear if self.clear > .002 else self.s.gap)
             yield from settle(self.ctl, self.tag, z, self.ctl.log["feel"])
 
