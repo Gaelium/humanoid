@@ -23,8 +23,8 @@ def run(events=(), task="mug", drop=None, felt=None, tap=None, accident=True, of
     seen = dict(windows=WINDOWS, drop=drop, accident_s=hit, feel_N=felt, feel_s=None if felt is None else 4.8, touches=touches, phases=phases,
                 tip_N=max((z["peak_N"] for z in touches), default=None), at_release=dict(off_mm=off, tilt_deg=0.))
     m = dict(dict(screen_mm=8., free=True, first_loss=None, observed=seen), **metrics)
-    r = dict(format="run/1", source="sim", request=dict(set="x", index=0, task=task, cell="same", familiar=True), controller="known",
-             options={}, body="outboard155", hand="broad", stepper="python", executed=refusal is None, refusal=refusal,
+    r = dict(format="run/1", source="sim", request=dict(set="x", index=0, task=task, cell="same", familiar=True, start="held", offset="scene"),
+             controller="known", options={}, body="outboard155", hand="broad", stepper="c", executed=refusal is None, refusal=refusal,
              condition=dict(name="none", pos_mm=0, low_mm=0, zero_mrad=0, play_mrad=0, mu_scale=1), events=[e for e, _ in events],
              event_s=dict(events), metrics=m, hashes={}, plan_s=0., sim_s=0., duration_s=16.)
     return record.check(verdict.judge(r))

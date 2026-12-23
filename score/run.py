@@ -84,7 +84,8 @@ def _one(p):
                 request={k: request[k] for k in (*record.IDENTITY, "seed")}, refusal=plan.refusal, executed=plan.prog is not None,
                 plan_s=round(time.perf_counter() - t, 3), sim_s=0., duration_s=0., events=["error"] * bool(broken),
                 event_s=dict(error=0.) if broken else {})
-    base["request"].update(salt=sha(salt)[:12], legacy=back, claim=p.get("claim"), start=p.get("start", "plan" if back else "held"))
+    base["request"].update(salt=sha(salt)[:12], legacy=back, claim=p.get("claim"), start=p.get("start", "plan" if back else "held"),
+                           offset=p.get("offset", "article" if back else "scene"))
     hashes = dict(believed_room=sha(plan.believed) if plan.believed else None, room=sha(room))
     metrics = dict(plan.info, **broken)
     if image is not None:
@@ -133,6 +134,8 @@ class Built:
         start = prog.c["room"] if back else room    # the old test shifted the planner's copy, rounded to 0.1 um
         self.world, self.watch = errors.world(start), Observer()
         whole = p.get("offset", "article" if back else "scene") == "scene"
+        if not whole and p.get("offset", "article") != "article":
+            raise ValueError("offset is scene or article")
         self.robot = build(prog, dict(prog.c, mode="A", seed=hidden("robot")), p.get("options", {}), world=self.world,
                            zero=errors.zero if errors.condition.zero_mrad else None, play=errors.play, seed=hidden("readings"),
                            stepper=sim.STEPPERS[p.get("stepper", "c")], observers=(self.watch,),
@@ -185,6 +188,8 @@ def _execute(r, plan, room, errors, hidden, salt, p, decoy, tapes):
         r["metrics"].update(peak_N=m["support_audit"]["peak_N"])
     if watch.robot is not None:
         r["metrics"]["observed"] = watch.report()
+    if isinstance(getattr(z.player, "log", None), dict):
+        r["metrics"]["controller"] = z.player.log       # what its parts say they did, and which were switched on
     r["stepper"] = robot.stepper.name
     r["hashes"].update(assets=robot.assets, initial=robot.metrics["initial_sha256"], final=m.get("final_sha256"))
 

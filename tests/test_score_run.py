@@ -388,6 +388,44 @@ class Counting(unittest.TestCase):
             with self.assertRaises(ValueError):
                 table.load([batch(d, "a", self.runs()), batch(d, "b", self.runs()[:1])])
 
+    def test_odd_rows_are_refused_unless_asked_for(self):
+        ways = dict(legacy=lambda r: r["request"].update(legacy=True), offset=lambda r: r["request"].update(offset="article"),
+                    stepper=lambda r: r.update(stepper="python: no compiler"), start=lambda r: r["request"].update(start="plan"))
+        with tempfile.TemporaryDirectory() as d:
+            for name, way in ways.items():
+                runs = self.runs()
+                way(runs[1])
+                with self.assertRaisesRegex(ValueError, f"1 of 4 runs are odd in {name}. Say --allow {name}"):
+                    table.load([batch(d, "a", runs)])
+                got, _ = table.load([batch(d, "a", runs)], [name])
+                self.assertEqual(len(got), 4)
+                self.assertEqual([table.compact(r)[k] for r in got[1:2] for k in ("stepper", "start", "offset")],
+                                 [runs[1]["stepper"], runs[1]["request"].get("start"), runs[1]["request"].get("offset")])
+            old = self.runs()
+            for r in old:                               # before 23 December nobody wrote the start down
+                del r["request"]["start"], r["request"]["offset"]
+            with self.assertRaisesRegex(ValueError, "odd in start"):
+                table.load([batch(d, "a", old)])
+
+    def test_a_job_tried_again_counts_once(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(batch(d, "a", self.runs()[:1]))
+            good = dict(json.loads(path.read_text()), job=7)
+            path.write_text("".join(json.dumps(x) + "\n" for x in (dict(good, status="error", record=None), good)))
+            runs, bad = table.load([str(path)])
+        self.assertEqual((len(runs), len(bad), runs[0]["delivered_with_touch"]), (1, 0, True))
+
+    def test_second_attempts_and_long_names_are_shown(self):
+        runs = self.runs()
+        for r, (n, s) in zip(runs, ((2, 12.5), (2, 9.), (1, 0.), (1, 3.))):
+            r["metrics"].update(attempts=n, extra_s=s)
+            r["options"] = dict(feel=dict(source="axial", gap=.0006), retry=True)
+        with tempfile.TemporaryDirectory() as d:
+            text = table.text(table.summary(runs := table.load([batch(d, "a", runs)])[0]), runs, [])
+        line = next(x for x in text.splitlines() if x.startswith("known") and " all " in x)
+        self.assertTrue(line.startswith('known feel={"source": "axial", "gap": 0.0006} retry=true  none'), line)
+        self.assertRegex(line, r"2/4 .* 2, 1 +6\.0 12\.5 ")
+
     def test_regression_check(self):
         old = {str(i): table.compact(dict(r, commit="x")) for i, r in enumerate(self.runs())}
         self.assertEqual(regress.compare(old, copy.deepcopy(old)), (4, []))
