@@ -149,7 +149,7 @@ def one(p):
     names = [r["condition"]["name"] for r in scored]
     out = dict(index=p["index"], controller=p["controller"], options=p.get("options", {}), task=scored[0]["request"]["task"], cell=scored[0]["request"]["cell"],
                names=names, refusal=scored[0]["refusal"], order=rec.order, stepper=[r["stepper"] for r in scored],
-               verdict=[r["delivered_with_touch"] for r in scored], errors=[r["metrics"].get("error") for r in scored])
+               verdict=[r["delivered_with_touch"] for r in scored], attempts=[r["metrics"].get("attempts") for r in scored], errors=[r["metrics"].get("error") for r in scored])
     given = State(rec.given[p["controller"]])
     out["planner"] = dict(digest=given.digest, types=given.types, opaque=sorted(given.opaque), outside=sorted(given.outside),
                           case=rec.given[p["controller"]][0][0], options=rec.given[p["controller"]][1])

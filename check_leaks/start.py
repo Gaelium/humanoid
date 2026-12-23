@@ -47,6 +47,9 @@ def one(p):
                                 true=float(np.abs(bot.v.qpos[bot.servo.q] - q0)[ROT].max())))
     if p.get("run"):
         rows = {}
+        kept = conditions.CONDITIONS["firstbuild"]
+        if p.get("only"):                           # e.g. {"zero_mrad": 5}: nothing else is wrong
+            conditions.CONDITIONS["firstbuild"] = conditions.Condition("only", **p["only"])
         for who in ("plain", "homed"):
             seen = {}
             loop = play.run
@@ -57,7 +60,9 @@ def one(p):
                 def spy(command):
                     if command.phase == "Grip" and "true" not in seen:
                         s = robot.servo
-                        seen["true"] = (robot.v.qpos[s.q] - plan.prog.at(robot.i * robot.dt)[1].ravel())[ROT]
+                        now = plan.prog.at(robot.i * robot.dt)[1].ravel()
+                        seen.update(true=(robot.v.qpos[s.q] - now)[ROT], moved=np.abs(now - q0)[ROT], zero=s.sensor.zero[ROT],
+                                    tcp=[float(1e3 * np.linalg.norm(robot.v.site(t + "tcp").xpos - robot.kin[t].fk(now[6 * n:6 * n + 6], robot.v.qpos[0])[0])) for n, t in enumerate("ab")])
                     return step(command)
                 robot.step = spy
                 return loop(robot, player, stream)
@@ -65,6 +70,9 @@ def one(p):
             with patch.object(play, "run", running), patch.object(control, "make", make):
                 z, = run.one(dict(set=sets.DEV, index=p["index"], controller="known", conditions=["firstbuild"]))["runs"]
             rows[who] = dict(delivered_with_touch=z["delivered_with_touch"], delivered=z["delivered"], cause=z["cause"], events=z["events"], stepper=z["stepper"],
-                             error=z["metrics"].get("error"), joint_error_at_grip_mrad=(1e3 * seen["true"]).round(3).tolist() if seen else None)
+                             error=z["metrics"].get("error"), joint_error_at_grip_mrad=(1e3 * seen["true"]).round(3).tolist() if seen else None,
+                             moved_rad=seen["moved"].round(3).tolist() if seen else None, zero_mrad=(1e3 * seen["zero"]).round(3).tolist() if seen else None,
+                             tcp_error_at_grip_mm=seen.get("tcp"))
+        conditions.CONDITIONS["firstbuild"] = kept
         out["run"] = rows
     return out
