@@ -60,7 +60,7 @@ class SameRobot(unittest.TestCase):
         world["mu"] *= .7
         prog.c = dict(prog.c, mode="A")
         zero = np.random.default_rng([seed, 4242]).uniform(-1., 1., 12) * .005
-        _, row, _ = through_rig(prog, world=world, zero=zero, play=.015)
+        _, row, _ = through_rig(prog, world=world, zero=zero, play=.015, held=False)      # the start those rows had
         self.assertEqual(row["events"], [])
         self.assertAlmostEqual(row["metrics"]["end_mm"], 8.272794, places=5)
 
@@ -105,16 +105,27 @@ class Records(unittest.TestCase):
     good = dict(format="run/1", source="sim", request=dict(set="dev150", index=0, task="mug", cell="item", familiar=True),
                 controller="known", options={}, body="outboard155", hand="broad", stepper="python",
                 condition=dict(name="none", pos_mm=0, low_mm=0, zero_mrad=0, play_mrad=0, mu_scale=1), executed=True,
-                delivered=True, strict=False, cause="none", refusal=None, events=["park"], event_s={"park": 1.}, metrics={},
+                delivered_with_touch=True, delivered=True, strict=False, cause="none", refusal=None, events=["park"], event_s={"park": 1.}, metrics={},
                 hashes={}, plan_s=1, sim_s=2., duration_s=3.)
 
     def test_check(self):
         record.check(self.good)
-        for bad in (dict(strict=True), dict(cause="gripping"), dict(delivered=False), dict(executed=False), dict(cause="bad"),
-                    dict(request={}), dict(events=None)):
+        for bad in (dict(strict=True), dict(cause="gripping"), dict(delivered_with_touch=False), dict(delivered_with_touch=None),
+                    dict(executed=False), dict(cause="bad"), dict(request={}), dict(events=None)):
             with self.assertRaises(ValueError):
                 record.check(dict(self.good, **bad))
-        record.check(dict(self.good, executed=False, delivered=False, cause="refusing", refusal="no_path"))
+        failed = dict(delivered_with_touch=False, delivered=False, cause="refusing")
+        record.check(dict(self.good, executed=False, refusal="no_path", **failed))
+        record.check(dict(self.good, delivered_with_touch=False, cause="reaching"))     # touched too hard: the headline alone fails
+        record.check(dict(self.good, delivered=False))                                  # felt for the table: only the headline holds
+        for source in ("mock", "real"):                                                 # the arm code of package 4 leaves the field out
+            arm = {k: v for k, v in self.good.items() if k != "delivered_with_touch"}
+            record.check(dict(arm, source=source))
+            record.check(dict(arm, source=source, delivered=False, cause="gripping"))
+            with self.assertRaises(ValueError):
+                record.check(dict(arm, source=source, delivered=False))
+        with self.assertRaises(ValueError):
+            record.check({k: v for k, v in self.good.items() if k != "delivered_with_touch"})
 
     def test_stream(self):
         with tempfile.TemporaryDirectory() as d:

@@ -7,11 +7,10 @@ same way and can be compared in pairs.
 Position and height errors mean: the WHOLE scene sits somewhere else relative to the robot than the controller
 believes. The room description alone cannot say that. It has no lateral origin, so ``error_injection.world_of``
 moves the article, its canisters and the fixtures drawn around it, but not the worktop, side returns, partitions or
-overhead cabinet. Those are moved here, in ``scene``. Only the floor stays, because the robot stands on it.
+overhead cabinet. Those are moved here, in ``builder``. Only the floor stays, because the robot stands on it.
 A camera controller takes its picture before the shift: for it the offset is a camera-to-arm calibration error and
 its own errors of seeing come on top. ``*_seen`` leaves the offset out, so that seeing is the only source.
 """
-import contextlib
 from dataclasses import asdict, dataclass
 import hashlib
 from xml.etree import ElementTree as ET
@@ -43,6 +42,7 @@ CONDITIONS = {n: _owner(n, owner.CONDITIONS[k]) for n, k in
 for _n in ("tuned", "mid", "firstbuild"):
     CONDITIONS[_n + "_seen"] = _owner(_n + "_seen", {k: v for k, v in owner.CONDITIONS[_n].items() if k not in ("pos", "sag")})
 MAIN = ("none", "tuned", "mid", "firstbuild")
+DECOY = Condition("decoy", 7.1, 4.3, 3.7, 11., .83)      # shares no figure with a real one; score/leaks.py compares against it
 
 
 def hidden(salt, request, stream):
@@ -75,7 +75,7 @@ class Errors:
         return self.condition.play_mrad * 1e-3 if self.condition.play_mrad else None
 
     def world(self, room):
-        """True room for a believed one, as a description. ``scene`` moves what this leaves behind."""
+        """True room for a believed one, as a description. ``builder`` moves what this leaves behind."""
         c = self.condition
         return owner.world_of(room, dict(pos=c.pos_mm, sag=c.low_mm, mu=c.mu_scale), self.seed)[0]
 
@@ -98,24 +98,20 @@ def left_behind(room, world):
     return {n: np.abs(b[n] - a[n]) < 1e-9 for n in b}
 
 
-@contextlib.contextmanager
-def scene(errors, room, world):
-    """While open, a model built for ``world`` has the whole scene shifted, not only the article."""
+def builder(errors, room, world):
+    """What ``rig.g7.G7Robot(build=...)`` takes for this run: a model of ``world`` with the whole scene shifted, not only
+    the article. It is handed to the one robot that needs it. No module is patched, so a copy of the scene that anybody
+    else builds meanwhile, a planning copy of a controller for example, shows the believed room."""
     from fable import hardware
     shift = errors.shift
     if not shift.any():
-        yield
-        return
-    original, still = hardware.build, left_behind(room, world)
+        return hardware.build
+    still = left_behind(room, world)
 
     def build(c, plan):
-        b, m, v, xml, p = original(c, plan)
+        b, _, _, xml, p = hardware.build(c, plan)
         return (b, *_shifted(b, xml, still, shift), p)
-    hardware.build = build
-    try:
-        yield
-    finally:
-        hardware.build = original
+    return build
 
 
 def _shifted(b, xml, still, shift):

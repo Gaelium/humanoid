@@ -28,7 +28,7 @@ def jobs(**more):
 
 
 def rows(name):
-    runs, bad = table.load([name])
+    runs, bad = table.load([name], table.ODD)
     return {f"{r['request']['index']} {r['condition']['name']}": table.compact(r) for r in runs}, bad, {r["commit"] for r in runs}
 
 
@@ -53,10 +53,11 @@ def main():
     ap.add_argument("name")
     ap.add_argument("--track", default="merge")
     ap.add_argument("--stepper", default="c", help="python: the reference; both must give the same final states")
+    ap.add_argument("--start", default="held", help="plan: the start of the arms before 23 December (score/run.py)")
     a = ap.parse_args()
     if a.do == "submit":
         with tempfile.NamedTemporaryFile("w", suffix=".jsonl") as f:
-            f.write("\n".join(map(json.dumps, jobs(stepper=a.stepper))))
+            f.write("\n".join(map(json.dumps, jobs(stepper=a.stepper, start=a.start))))
             f.flush()
             sys.exit(subprocess.call([sys.executable, "-m", "simq", "submit", "--batch", a.name, "--track", a.track,
                                       "--entry", "score.run:one", "--jobs", f.name, "--note", "30-request regression"]))
@@ -64,6 +65,9 @@ def main():
     if a.do == "accept":
         if bad or len(new) != 60 or len(commits) != 1:
             raise SystemExit(f"Not a complete batch of one commit: {len(new)} of 60 runs, {len(bad)} jobs failed")
+        odd = [k for k, r in new.items() if r["start"] != "held" or r["executed"] and r["stepper"] != "c"]
+        if odd:
+            raise SystemExit(f"Not the ordinary start and stepper: {odd}")
         head = dict(batch=a.name, commit=commits.pop(), with_touch={c: sum(r["delivered_with_touch"] for k, r in new.items() if k.endswith(c)) for c in CONDITIONS})
         REFERENCE.write_text(json.dumps(head)[:-1] + ', "runs": {\n' + ",\n".join(f"{json.dumps(k)}: {json.dumps(r)}" for k, r in new.items()) + "\n}}\n")
         return print(f"{REFERENCE.name}: {head}")
