@@ -3,8 +3,10 @@ import copy
 import ctypes as ct
 import dataclasses
 import math
+import os
 from pathlib import Path
 import sys
+import tempfile
 import unittest
 from unittest import mock
 
@@ -14,6 +16,7 @@ import numpy as np
 from fable import g7
 from rig import api, check, g7 as sim, kernel
 from robot import bridge, bus_time, monitor, package, pendulum, series, wrist_drive
+from simq import parts
 
 CASE = dict(task="mug", cell="item", block="homesone", index=5, condition="firstbuild")
 PLAN = []
@@ -363,6 +366,24 @@ class Selection(unittest.TestCase):
         for b in (dict(x=[1. + 2**-52, 0., math.nan], y=dict(k=1)), dict(x=[1., -0., math.nan], y=dict(k=1)),
                   dict(x=[1., 0., math.nan], y=dict(k=1.)), dict(x=[1., 0.], y=dict(k=1)), dict(y=dict(k=1), x=[1., 0., math.nan])):
             self.assertEqual(len(check.differences(a, b)), 1)
+
+
+class PackedPairs(unittest.TestCase):
+    def test_one_bad_pair_and_a_dead_job(self):
+        job = dict(pairs=[dict(task="mug", condition="base", index=k) for k in (0, 1, 2)])
+
+        def both(p):
+            if p["index"] == 1:
+                raise mj.FatalError("no room")
+            return dict(p, same=True, stepper="c")
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.dict(os.environ, SIMQ_OUT=tmp), mock.patch.object(check, "both", both):
+            pairs = check.pack(job)["pairs"]
+            self.assertEqual(parts.kept(tmp), pairs)
+        self.assertEqual([r["same"] for r in pairs], [True, False, True])
+        self.assertIn("no room", pairs[1]["error"])
+        line = dict(status="error", params=job, record=None, error="died: signal SIGSEGV")
+        self.assertEqual([x["status"] for x in check.single([dict(status="done", params=job, record=dict(pairs=pairs)), dict(line, parts=pairs[:2]), line])],
+                         ["done", "error", "done", "done", "error", "error", "error"])
 
 
 if __name__ == "__main__":

@@ -104,7 +104,7 @@ def export(sha):
 
 def native(sha):
     """Did the compiled files of an export get built? "ok", or what is missing and why, or None for a commit that has none or
-    isn't exported yet. The Python code stands in for a missing file and gives the same results, several times slower."""
+    isn't exported yet. The Python code stands in for a missing file and gives the same results at about half the speed."""
     home = HOME / "src" / sha
     files = sorted((home / "rig").glob("*.c")) if (home / "native/build.sh").exists() else []
     missing = [p.stem for p in files if not next((home / ".local/native").rglob(p.stem + ".so"), None)]
