@@ -40,8 +40,8 @@ typedef struct {
 typedef struct {
     int every, delay, slot, count, seq[6][2], angle[6], speed[6], ids[6];
     long long used, total, n, room;
-    double r[6], home[6], offset[6], kp[6], kd[6], drag[6], gain[6];
-    double q[2][6], v[2][6], skew[6], frame[6], goal[6], raw[6], target[6];
+    const double *r, *home, *offset, *kp, *kd, *drag, *gain, *target;   /* the live numpy arrays, as in Tick and Drive */
+    double *q, *v, *goal, *raw, *skew, *frame;          /* q and v: (2, 6) */
     double *audit, *drive;                              /* (4, room, 6) and (3, room, 6) */
 } Wrist;
 
@@ -59,7 +59,7 @@ typedef struct {
     double R, RR, ENC, CTRL, LIMIT, STALL, NO_LOAD, EFFICIENCY, COUNT, RATE, PWM, ALLOW;
     double mm, deep_t;                                  /* deepest contact */
     int geom[2], error, blank;
-    long long deep_event, guide_event;                  /* step of the first event, or -1 */
+    long long deep_event, guide_event;                  /* step of the first event in this block, or -1 */
     Jaw jaw[2];
     Wrist wrist;
     Guide guide[2];
@@ -183,12 +183,19 @@ static void jaw_sample(const Kernel *k, Jaw *j, double t) {
     }
 }
 
+/* The reference puts a new array in the place of some of its states. So do we: ``at`` is memory that Python has just made. */
+static double *move(double **x, double *at, int n) {
+    memcpy(at, *x, n * sizeof(double));
+    *x = at;
+    return at + n;
+}
+
 static void wrist_update(Kernel *k, long long i) {
     Wrist *w = &k->wrist;
     mjData *d = k->d;
     int phase = (int)(i % w->every);
     if (!phase) {
-        memcpy(w->frame, w->target, sizeof w->frame);
+        memcpy(w->frame, w->target, 6 * sizeof(double));
         w->count = 0;
     }
     if (phase < 6 * w->slot && phase % w->slot == 0) {
@@ -196,8 +203,8 @@ static void wrist_update(Kernel *k, long long i) {
         for (int s = 0; s < 2; s++) {
             int j = w->seq[n][s];
             double q = d->qpos[w->angle[j]] + w->offset[j], v = d->qvel[w->speed[j]], r = w->r[j], home = w->home[j];
-            w->q[n % 2][j] = home + levels((q - home) * r, k->COUNT) / r;
-            w->v[n % 2][j] = levels(v * r, k->RATE) / r;
+            w->q[n % 2 * 6 + j] = home + levels((q - home) * r, k->COUNT) / r;
+            w->v[n % 2 * 6 + j] = levels(v * r, k->RATE) / r;
         }
         w->count += 1;
         w->total += 2;
@@ -208,8 +215,8 @@ static void wrist_update(Kernel *k, long long i) {
         k->error = MISSING_READS;
     for (int j = 0; j < 6; j++) {
         double r = w->r[j], home = w->home[j];
-        w->skew[j] = nmax(w->skew[j], fabs(w->q[0][j] - w->q[1][j]) * r);
-        double q = (w->q[0][j] + w->q[1][j]) * .5, rate = (w->v[0][j] + w->v[1][j]) * .5;
+        w->skew[j] = nmax(w->skew[j], fabs(w->q[j] - w->q[6 + j]) * r);
+        double q = (w->q[j] + w->q[6 + j]) * .5, rate = (w->v[j] + w->v[6 + j]) * .5;
         double goal = home + levels((w->frame[j] - home) * r, k->COUNT) / r;
         w->goal[j] = goal;
         w->raw[j] = (w->kp[j] * (goal - q) - w->kd[j] * rate - w->drag[j] * rate) / w->gain[j];
@@ -307,9 +314,11 @@ static void observe(Kernel *k, long long i) {
 
 /* PythonStepper.block. Sensor values are read only after a block ends, and nothing in the dynamics uses
    them, so the steps before the last one may leave them out. */
-int block(Kernel *k, long long i, int n) {
+int block(Kernel *k, long long i, int n, double *fresh) {
     int flags = k->m->opt.disableflags;
+    move(&k->wrist.frame, move(&k->wrist.skew, move(&k->wrist.raw, move(&k->wrist.goal, fresh, 6), 6), 6), 6);
     k->error = OK;
+    k->deep_event = k->guide_event = -1;
     for (long long s = i; s < i + n && !k->error; s++) {
         for (int j = 0; j < k->jaws; j++)
             jaw_before(k, &k->jaw[j]);
@@ -341,11 +350,10 @@ typedef struct {
     int *pairs, *touch, *close;                         /* out: (room, 2), contacts of the robot, undecided clearance pairs */
     int room, npair, floor, base, ntouch, nclose;
     int ids[JOINTS], q[JOINTS], dof[JOINTS], wheel[3], wvel[2], blank2;
-    double nominal[JOINTS], limit[JOINTS], qmin[JOINTS], qmax[JOINTS];
+    const double *nominal, *limit, *qmin, *qmax;
+    double *peak, *speed, *rms, *loads;
     double track, radius, hub, hypot, maximum_moment, maximum_force, margin_static;
-    /* state */
-    double peak[JOINTS], speed[JOINTS], rms[JOINTS], loads[3], support[3];
-    double actual_limit, slip, margin, low, cop;
+    double support[3], actual_limit, slip, margin, low, cop;
     long long samples, saturated, nominal_saturated;
 } Tick;
 
@@ -418,11 +426,12 @@ static double norm(const double *x) { return sqrt(x[0] * x[0] + x[1] * x[1] + x[
 
 /* ``speed`` is the forward speed of the base, a BLAS product that Python supplies. With ``given`` the
    support loads have been filled in by Python. Returns what Python has to finish. */
-int tick(Tick *k, double t, double delta, double speed, int given) {
+int tick(Tick *k, double t, double delta, double speed, int given, double *fresh) {
     const mjData *d = k->d;
     int need = 0;
     if (!given && supports(k))
         return SUPPORT;
+    move(&k->speed, move(&k->peak, fresh, JOINTS), JOINTS);
     sense(k);
     if (k->npair && clearance(k))
         need |= CLEARANCE;
@@ -465,12 +474,12 @@ int tick(Tick *k, double t, double delta, double speed, int given) {
 /* ---- fable.servo.JointInstrumented.drive, once per 5 ms tick ---- */
 typedef struct {
     mjData *d;
+    const double *res, *zero, *scale, *qmin, *qmax, *play, *kp, *kd, *max_speed, **target;     /* target: that of Wrist */
+    double *raw, *cmd, *last, *max_err, *err_sq;
     int ids[JOINTS], q[JOINTS], wrist[6], finger[4], gap_q[4], wheel[2], wq[2], nu, blank;
-    double res[JOINTS], zero[JOINTS], qmin[JOINTS], qmax[JOINTS], play[JOINTS], kp[JOINTS], kd[JOINTS], max_speed[JOINTS];
-    double scale[2], home, track, radius, rate, tau, lift, lever;   /* lift, lever: instruments.gravity */
+    double home, track, radius, rate, tau, lift, lever;   /* lift, lever: instruments.gravity */
     double jaw[3], force[4];                            /* instruments.Jaws: half gap, gain, limit; NaN = no force */
-    double enc[JOINTS], residual[JOINTS], raw[JOINTS], cmd[JOINTS], last[JOINTS], target[6], err_sq[JOINTS], max_err[JOINTS];
-    double odometry[2], excess, slew, proposal[64];
+    double enc[JOINTS], residual[JOINTS], odometry[2], excess, slew, proposal[64];
 } Drive;
 
 static double nclip(double x, double lo, double hi) {   /* numpy clip: the bound wins a tie */
@@ -502,8 +511,9 @@ static void grip(Drive *k) {                            /* Jaws.feedback on Sens
 }
 
 /* The command of this tick, up to the point where it enters the link. ``pitch``: cosines of both wrists. */
-void aim(Drive *k, const double *goals, double base_x, double base_vel, const double *pitch) {
+void aim(Drive *k, const double *goals, double base_x, double base_vel, const double *pitch, double *fresh) {
     double *ctrl = k->d->ctrl, out[JOINTS];
+    move(&k->max_err, move(&k->last, move(&k->cmd, move(&k->raw, fresh, JOINTS), JOINTS), JOINTS), JOINTS);
     k->excess = k->slew = -INFINITY;
     for (int j = 0; j < JOINTS; j++) {
         double goal = goals[j], step = k->max_speed[j] / k->rate, old = k->raw[j];
@@ -529,10 +539,11 @@ void aim(Drive *k, const double *goals, double base_x, double base_vel, const do
 }
 
 /* The command that leaves the link now, with the encoder residual of the inner loop. */
-void apply(Drive *k, const double *previous) {
+void apply(Drive *k, const double *previous, double *target) {
     double *ctrl = k->d->ctrl, held[6];
+    *k->target = target;
     for (int j = 0; j < 6; j++) {
-        k->target[j] = previous[k->wrist[j]];
+        target[j] = previous[k->wrist[j]];
         held[j] = ctrl[k->wrist[j]];
     }
     memcpy(ctrl, previous, k->nu * sizeof(double));
@@ -546,6 +557,15 @@ void apply(Drive *k, const double *previous) {
         k->err_sq[j] += e * e;
         k->max_err[j] = nmax(k->max_err[j], e);
     }
+}
+
+/* CPython gives a dictionary a version number, never used before, at every change (PEP 509, ma_version_tag, the fourth word of
+   the object). So this sum stays the same only while none of the dictionaries changes. rig/kernel.py tries it out first. */
+long long versions(const char *const *dicts, int n) {
+    unsigned long long sum = 0;
+    for (int i = 0; i < n; i++)
+        sum += *(const unsigned long long *)(dicts[i] + 24);
+    return (long long)sum;
 }
 
 const char *source(void) { return KERNEL_SOURCE; }

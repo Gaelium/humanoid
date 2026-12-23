@@ -13,7 +13,6 @@ import hashlib
 from importlib import import_module
 from importlib.util import resolve_name
 import json
-from operator import attrgetter
 from pathlib import Path
 import sys
 from types import CodeType, FunctionType
@@ -66,19 +65,13 @@ class Reference:
     """``groups``: (class or module, "names of functions that are called on it"). A class stands for what it inherits too."""
 
     def __init__(self, name, *groups):
-        self.name = name
-        self.groups = [(owner, names.split()) for owner, names in groups]
-        self.getters = [(owner, attrgetter(*names)) for owner, names in self.groups]
+        self.name, self.groups = name, groups
 
     def rows(self):
-        return [find(owner, name) for owner, names in self.groups for name in names]
+        return [find(owner, name) for owner, names in self.groups for name in names.split()]
 
     def hashes(self):
         return {label: words for label, f, ok, words in self.rows() if not label.startswith("mujoco.")}
-
-    def live(self):
-        """The functions in use now, quick enough to compare on every tick."""
-        return [get(owner) for owner, get in self.getters]
 
     def why(self):
         """Why the compiled file may not stand in for these functions now, or None."""

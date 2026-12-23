@@ -3,8 +3,15 @@
 ``CStepper`` does the work of ``PythonStepper.block`` in rig/kernel.c and leaves the same bits in the same
 arrays, dictionaries and events, so all scoring code runs unchanged. It also replaces ``Monitor.sample`` and
 ``servo.drive`` of this one robot with versions that give the same results. Anything the kernel does not cover
-runs on the Python reference, and ``name`` is then "python: <reason>" instead of "c". Settings of the robot
-(encoder zeros, play, gains, limits) are read once, when the stepper is made.
+runs on the Python reference, and ``name`` is then "python: <reason>" instead of "c".
+
+A study may change the robot during a run, and the change counts from the next call on, as in the reference:
+- C works on the numpy arrays of the robot (encoder zeros, play, gains, limits, commands), so an edit inside one is seen at once.
+  Where the reference makes a new array every tick, so does the kernel, and an array that a study has kept stays as it was.
+- Any other change (an array in the place of another, a held command, a cleared peak) changes a dictionary of a live object, and
+  ``versions`` in rig/kernel.c notices. Everything is then read again from the Python objects, in about 0.3 ms.
+- After a patch or a wrapper the Python stepper takes over in the middle of the run, and ``name`` says from which step.
+- Arrays that C has a copy of (addresses, whole-number gains) are made read-only, so an edit inside one raises.
 
 Build once per worktree with ``bash native/build.sh``; simq builds every exported commit itself.
 ``python -m rig.check`` compares the two on real requests.
@@ -12,6 +19,8 @@ Build once per worktree with ``bash native/build.sh``; simq builds every exporte
 import ctypes as ct
 from functools import lru_cache
 import math
+from operator import itemgetter
+from types import ModuleType
 
 import mujoco as mj
 import numpy as np
@@ -30,8 +39,9 @@ JAW = ("speed_mm_s speed_at_s slider_mm_s slider_at_s peak_Nm peak_W rms_Nm work
 BUS = ["reads", "writes", "peak_norm"]
 GUIDE = ("peak_mm speed_m_s spring_N stop_ms stop_N stop_s impulse_Ns minimum_mm maximum_mm elastic_N energy_mJ combined_N "
          "helper_ms max_time_s").split()
-MAYBE = {"speed_at_s", "slider_at_s", "force_at_s", "first_curve_s", "stop_s"}      # None until it happens, NaN in C
-COUNTS = {"samples", "probe_samples", "reads", "writes"}
+JAW_MAYBE = [JAW.index(k) for k in ("speed_at_s", "slider_at_s", "force_at_s", "first_curve_s")]    # None until it happens, NaN in C
+JAW_COUNTS = [(JAW + BUS).index(k) for k in ("samples", "probe_samples", "reads", "writes")]
+PARTS = itemgetter("m", "v", "dt", "guides", "wrist", "mon", "servo")
 ERRORS = ("", "Wrist clock lost an update", "Missed previous jaw write", "No jaw read for this write",
           "Missing wrist reads before write", "A command is not finite", "More steps than the program has")
 
@@ -64,8 +74,7 @@ class Jaw(ct.Structure):
 
 class Wrist(ct.Structure):
     _fields_ = [*fields((I, "every delay slot count")), ("seq", I * 2 * 6), *fields((I * 6, "angle speed ids"), (L, "used total n room"),
-                (D * 6, "r home offset kp kd drag gain")), ("q", D * 6 * 2), ("v", D * 6 * 2),
-                *fields((D * 6, "skew frame goal raw target"), (P, "audit drive"))]
+                (P, "r home offset kp kd drag gain target q v goal raw skew frame audit drive"))]
 
 
 class Guide(ct.Structure):
@@ -82,17 +91,14 @@ class Kernel(ct.Structure):
 class Tick(ct.Structure):
     _fields_ = [*fields((P, "m d contact alias first second robot ground ha hb least")), ("moment", P * 2), ("force", P * 2),
                 *fields((P, "pairs touch close"), (I, "room npair floor base ntouch nclose"), (I * 12, "ids q dof")), ("wheel", I * 3), ("wvel", I * 2),
-                *fields((I, "blank2"), (D * 12, "nominal limit qmin qmax"),
-                        (D, "track radius hub hypot maximum_moment maximum_force margin_static"),
-                        (D * 12, "peak speed rms"), (D * 3, "loads support"), (D, "actual_limit slip margin low cop"),
+                *fields((I, "blank2"), (P, "nominal limit qmin qmax peak speed rms loads"), (D, "track radius hub hypot maximum_moment maximum_force margin_static"), (D * 3, "support"), (D, "actual_limit slip margin low cop"),
                         (L, "samples saturated nominal_saturated"))]
 
 
 class Drive(ct.Structure):
-    _fields_ = fields((P, "d"), (I * 12, "ids q"), (I * 6, "wrist"), (I * 4, "finger gap_q"), (I * 2, "wheel wq"), (I, "nu blank"),
-                      (D * 12, "res zero qmin qmax play kp kd max_speed"), (D * 2, "scale"), (D, "home track radius rate tau lift lever"),
-                      (D * 3, "jaw"), (D * 4, "force"), (D * 12, "enc residual raw cmd last"), (D * 6, "target"),
-                      (D * 12, "err_sq max_err"), (D * 2, "odometry"), (D, "excess slew"), (D * 64, "proposal"))
+    _fields_ = fields((P, "d res zero scale qmin qmax play kp kd max_speed target raw cmd last max_err err_sq"), (I * 12, "ids q"),
+                      (I * 6, "wrist"), (I * 4, "finger gap_q"), (I * 2, "wheel wq"), (I, "nu blank"), (D, "home track radius rate tau lift lever"),
+                      (D * 3, "jaw"), (D * 4, "force"), (D * 12, "enc residual"), (D * 2, "odometry"), (D, "excess slew"), (D * 64, "proposal"))
 
 
 SUPPORT, CLEARANCE, STATIC, NORMS = 1, 2, 4, 8
@@ -109,12 +115,40 @@ def prepared(lib, physics):
     lib.compiler.restype = ct.c_char_p
     if [lib.layout(n) for n in range(4)] != [mj.mj_version(), *map(ct.sizeof, (Kernel, Tick, Drive))]:
         return None, None, "rig/kernel.c was built for another MuJoCo or layout"
-    lib.block.argtypes = [P, L, I]
-    lib.tick.argtypes = [P, D, D, D, I]
+    lib.block.argtypes = [P, L, I, P]
+    lib.tick.argtypes = [P, D, D, D, I, P]
     lib.square.argtypes, lib.square.restype = [D], D
-    lib.look.argtypes, lib.aim.argtypes, lib.apply.argtypes = [P], [P, P, D, D, P], [P, P]
+    lib.look.argtypes, lib.aim.argtypes, lib.apply.argtypes = [P], [P, P, D, D, P, P], [P, P, P]
     lib.look.restype = lib.aim.restype = lib.apply.restype = None
+    lib.versions.argtypes, lib.versions.restype = [P, I], L
+    if not sees_changes(lib):
+        return None, None, "changes of a dictionary cannot be seen in this Python"
     return lib, physics, None
+
+
+def address(d):
+    """Of a dictionary, or of the one behind the read-only view that vars() gives for a class."""
+    return id(d) if type(d) is dict else P.from_address(id(d) + 16).value
+
+
+def sees_changes(lib):
+    """Does ``versions`` move with every kind of change, and only then?"""
+    class Probe:
+        value = 0
+    x, d, module = Probe(), dict(a=0), ModuleType("probe")
+    x.value = module.value = 0
+    where = np.array([address(vars(x)), address(vars(Probe)), address(d), address(vars(module))], dtype=np.uint64)
+    now = lambda: lib.versions(where.ctypes.data, 4)
+    for k in range(1, 100):                         # often enough for an interpreter that rewrites busy code
+        for change in (lambda: setattr(x, "value", k), lambda: setattr(Probe, "value", k), lambda: d.update(a=k),
+                       lambda: setattr(module, "value", k), lambda: vars(x).pop("value")):
+            before = now()
+            if now() != before:
+                return False
+            change()
+            if now() == before:
+                return False
+    return True
 
 
 def identity():
@@ -128,8 +162,35 @@ def view(array):
     return np.ctypeslib.as_array(array)
 
 
-def unsupported(r):
-    """Why this robot needs the Python stepper, or None."""
+def objects(r):
+    """Every object of a robot whose methods the kernel stands in for."""
+    out = [r.guides, r.guides.audit, r.wrist, r.wrist.drive, r.wrist.drive.poll, r.mon, r.servo, r.servo.sensor]
+    for x in r.guides.audit.readers:
+        out += x, x.loop, x.poll, x.plant, x.loop.law
+    return out if r.mon.clearance is None else out + [r.mon.clearance, r.mon.clearance.bounds]
+
+
+def dictionaries(r):
+    """Everything outside r itself whose change could matter: classes, modules, objects and the dictionaries of the scorer."""
+    owners = {id(k): k for owner, _ in reference().groups for k in (owner.__mro__[:-1] if isinstance(owner, type) else (owner,))}
+    numbers = r.mon.b, r.mon.b.d, r.servo.d, *(x.loop.s for x in r.guides.audit.readers)
+    out = [vars(x) for x in (*owners.values(), series, bus_time, wrist_drive, *objects(r), *numbers)]
+    out += [r.guides.previous] + ([] if r.guides.depth is None else [r.guides.depth])
+    for x in r.guides.audit.readers:
+        out += x.out, x.poll.note
+    for part in r.guides.parts:
+        out += part[3:]
+    return out
+
+
+def other_jaw(x):
+    if x.cartridge is not None or x.shoes or type(x.poll) is not bus_time.JawPoll or type(x.loop.law) is not series.Coupling:
+        return "other jaw drive"
+    return "other jaw motor" if type(x.plant) is not pendulum.Motor or x.plant.nonlinear else None
+
+
+def unsupported(r, ours=()):
+    """Why this robot needs the Python stepper, or None. ``ours``: methods that this file itself put on the live objects."""
     if why := reference().why():
         return why
     if bus_time.STALL != series.STALL:              # each module has the number under its own name
@@ -139,73 +200,95 @@ def unsupported(r):
         return "no series jaw drive"
     if type(w) is not wrist_load.Observer or type(w.drive) is not wrist_drive.Drive or type(w.drive.poll) is not bus_time.Poll:
         return "no polled wrist drive"
-    if not w.drive.quantized or not w.drive.poll.slot or len(w.ids) != 6 or len(s.ids) != 12 or w.n or w.drive.used:
+    d = w.drive
+    if not d.quantized or not d.poll.slot or d.delay != d.poll.delay or len(w.ids) != 6 or len(s.ids) != 12:
         return "other wrist clock"
     if len(g.parts) > 2 or len(g.audit.readers) != 2:
         return "other hands"
-    for x in g.audit.readers:
-        if x.cartridge is not None or x.shoes or type(x.poll) is not bus_time.JawPoll or type(x.loop.law) is not series.Coupling:
-            return "other jaw drive"
-        if x.plant.nonlinear or x.tick:
-            return "other jaw motor"
-    if type(r.mon) is not monitor.Monitor or type(s).sense is not machine.Servo.sense or r.m.nflex or r.m.nplugin:
+    if why := other_jaw(g.audit.readers[0]) or other_jaw(g.audit.readers[1]):
+        return why
+    if type(s) is not joint_servo.JointInstrumented or r.m.nu > 64:
+        return "no servo with sensors"
+    if type(r.mon) is not monitor.Monitor or r.m.nflex or r.m.nplugin:
         return "other monitor or model"
     if r.mon.clearance is not None and (r.mon.clearance.bounds is None or not r.mon.clearance.bounds.least.flags.c_contiguous):
         return "other housing check"
-    for x in (g, g.audit, *g.audit.readers, w, w.drive, w.drive.poll, r.mon, s):
-        if any(callable(vars(x).get(n)) for n in "before observe sample update apply record sense drive".split() if x is not w or n != "drive"):
-            return f"{type(x).__name__} is patched"
+    for x in objects(r):
+        for name in vars(x):                        # an attribute of the object hides the method of its class
+            if callable(getattr(type(x), name, None)) and (type(x), name) not in ours:
+                return f"{type(x).__name__}.{name} of this robot is patched"
     return None
 
 
 class CStepper:
-    name = "c"
-
     def __init__(self, robot):
         self.r = r = robot
+        self.python = self.i = None                 # the reference stepper once it has taken over, and the next step
+        self.ours, self.frozen, self.name = set(), [], "c"
         self.lib, physics, why = library()
         why = why or unsupported(r)
         if why:
-            from .g7 import PythonStepper           # here, so that rig/g7.py may import this module
-            self.name = "python: " + why
-            self.block = PythonStepper(r).block
+            self.leave(why)
             return
-        self.k = k = Kernel(m=r.m._address, d=r.v._address, step=ct.cast(physics.mj_step, P).value, dt=r.dt,
-                            depth=r.guides.depth is not None, quiet=1, deep_event=-1, guide_event=-1,
-                            R=series.R, RR=series.R**2, ENC=series.ENC, CTRL=series.CTRL, LIMIT=series.LIMIT, STALL=series.STALL,
-                            NO_LOAD=series.NO_LOAD, EFFICIENCY=series.EFFICIENCY, COUNT=wrist_drive.COUNT, RATE=wrist_drive.RATE,
-                            PWM=wrist_drive.PWM, ALLOW=wrist_drive.ALLOW)
+        self.k = k = Kernel(m=r.m._address, d=r.v._address, step=ct.cast(physics.mj_step, P).value, quiet=1)
         self.at = ct.addressof(k)
-        self.jaws = [self._jaw(k.jaw[n], x) for n, x in enumerate(r.guides.audit.readers)]
-        self.parts = [self._guide(k.guide[n], part) for n, part in enumerate(r.guides.parts)]
-        k.jaws, k.guides = len(self.jaws), len(self.parts)
-        if k.depth:
-            k.mm = r.guides.depth["mm"]
-        self._wrist(k.wrist)
-        r.mon.sample = Sampler(r, self.lib, physics).sample
-        if type(r.servo) is joint_servo.JointInstrumented and r.m.nu <= 64:
-            r.servo.drive = Driver(r, self.lib).drive
-        else:
-            self.name = "c, with servo.drive in python"
+        self.sampler, self.driver = Sampler(self, physics), Driver(self)
+        self.driver.k.target = ct.addressof(k.wrist) + Wrist.target.offset
+        self.fill()
+        r.mon.sample, r.servo.drive = self.sampler.sample, self.driver.drive
+        self.ours = {(type(r.mon), "sample"), (type(r.servo), "drive")}
+        self.watch()
 
-    # --- filling the structures from the live objects -----------------------------------------
+    # --- the live objects ---------------------------------------------------------------------
+    def fill(self):
+        """Read everything from the Python objects, which are up to date between two calls."""
+        r, k = self.r, self.k
+        s, g, w = r.servo, r.guides, r.wrist
+        d, b = w.drive, w.drive.poll
+        self.held = []
+        for structure, owner, names, shape in (
+                (k.wrist, d, "r home offset kp kd drag gain goal raw", (6,)), (k.wrist, b, "skew frame", (6,)), (k.wrist, b, "q v", (2, 6)),
+                (k.wrist, s, "target=wrist_target", (6,)), (self.sampler.k, r.mon, "loads", (3,)),
+                (self.sampler.k, s, "nominal=nominal_limit limit qmin qmax peak speed rms", (12,)), (self.driver.k, s.sensor, "scale", (2,)),
+                (self.driver.k, s.sensor, "res zero", (12,)), (self.driver.k, s, "qmin qmax play kp kd max_speed raw cmd last max_err err_sq", (12,))):
+            for name in names.split():
+                field, _, name = name.partition("=")
+                setattr(structure, field, self.pointer(owner, name or field, shape))
+        for x in (w.ids, w.bias, *b.seq, d.angle, d.speed, d.ids, s.ids, s.q, s.dof, s.wvel, s.wrist_ids, s.fingers, s.gap_q, s.wheel, s.sensor.wq):
+            self.freeze(x)
+        for name, value in dict(dt=r.dt, R=series.R, RR=series.R**2, ENC=series.ENC, CTRL=series.CTRL, LIMIT=series.LIMIT,
+                                STALL=series.STALL, NO_LOAD=series.NO_LOAD, EFFICIENCY=series.EFFICIENCY, COUNT=wrist_drive.COUNT,
+                                RATE=wrist_drive.RATE, PWM=wrist_drive.PWM, ALLOW=wrist_drive.ALLOW, depth=g.depth is not None,
+                                mm=g.depth["mm"] if g.depth is not None else 0., jaws=len(g.audit.readers), guides=len(g.parts)).items():
+            setattr(k, name, value)
+        self.jaws = [self._jaw(k.jaw[n], x) for n, x in enumerate(g.audit.readers)]
+        self.parts = [self._guide(k.guide[n], part) for n, part in enumerate(g.parts)]
+        a = k.wrist
+        a.every, a.delay, a.slot, a.count, a.used, a.total, a.n, a.room = d.every, b.delay, b.slot, b.count, d.used, b.total, w.n, w.data.shape[1]
+        a.audit, a.drive = w.data.ctypes.data, d.data.ctypes.data
+        view(a.seq)[:] = b.seq
+        for name, x in dict(angle=d.angle, speed=d.speed, ids=d.ids).items():
+            view(getattr(a, name))[:] = x
+        self.sampler.fill()
+        self.driver.fill()
+
     def _jaw(self, a, x):
-        m, tag, law, s = self.r.m, x.loop, x.loop.law, x.loop.s
+        m, loop, law, s, poll = self.r.m, x.loop, x.loop.law, x.loop.s, x.poll
         name = next(k for k, v in self.r.guides.audit.tags.items() if v is x)
         joint = {k: m.joint(name + k) for k in ("input", "l", "r")}
         a.theta, a.omega = joint["input"].qposadr[0], joint["input"].dofadr[0]
         (a.q, a.u), (a.p, a.w) = ((joint[k].qposadr[0], joint[k].dofadr[0]) for k in "lr")
         a.act, a.a, a.c = (m.actuator(name + k).id for k in ("input", "l", "r"))
-        a.loss, a.read, a.apply, a.every, a.pending = x.dof, x.poll.read, x.poll.apply, x.poll.every, 0
+        a.loss, a.read, a.apply, a.every, a.pending, a.duty = x.dof, poll.read, poll.apply, poll.every, poll.pending is not None, poll.pending or 0.
         for k in ("k", "high", "dead", "play", "drag"):
             setattr(a, k, getattr(law, k))
         for k in ("kp", "speed", "touch", "force", "scale_um"):
             setattr(a, k, getattr(s, k))
         a.opening = s.opening or 0.
-        a.friction, a.gain, a.demand, a.goal, a.command = x.plant.friction, x.gain, tag.demand, tag.goal, tag.command
+        a.friction, a.gain, a.demand, a.goal, a.command = x.plant.friction, x.gain, loop.demand, loop.goal, loop.command
         a.previous, a.sq, a.tick = x.previous, x.sq, x.tick
         out = view(a.out)
-        start = {**x.out, **x.poll.note}
+        start = {**x.out, **poll.note}
         out[:] = [math.nan if start[k] is None else start[k] for k in JAW + BUS]
         return x, a, out
 
@@ -217,28 +300,67 @@ class CStepper:
         if a.helped:
             a.dead, a.helper = g["dead"], g["helper"]
         out = view(a.out)
-        keys = [k for k in GUIDE if k in stats]
         out[:] = [math.nan if stats.get(k, 0.) is None else stats.get(k, 0.) for k in GUIDE]
-        return stats, a, out, keys
+        return stats, a, out
 
-    def _wrist(self, a):
-        w, d = self.r.wrist, self.r.wrist.drive
-        b = d.poll
-        a.every, a.delay, a.slot, a.count, a.room = d.every, b.delay, b.slot, b.count, w.data.shape[1]
-        view(a.seq)[:] = b.seq
-        for k, x in dict(angle=d.angle, speed=d.speed, ids=d.ids, r=d.r, home=d.home, offset=d.offset, kp=d.kp, kd=d.kd, drag=d.drag,
-                         gain=d.gain, goal=d.goal, raw=d.raw).items():
-            view(getattr(a, k))[:] = x
-        a.audit, a.drive = w.data.ctypes.data, d.data.ctypes.data
-        # The reference keeps these as arrays of its own. Here they are windows on the kernel's memory.
-        d.goal, d.raw, b.q, b.v, b.skew = (view(x) for x in (a.goal, a.raw, a.q, a.v, a.skew))
-        self.target = view(a.target)
+    def pointer(self, owner, name, shape):
+        """Address of a live array, or of a copy as the reference would broadcast it. Another shape raises."""
+        x = getattr(owner, name)
+        plain = isinstance(x, np.ndarray) and x.dtype == float and x.shape == shape
+        if not plain or not x.flags.c_contiguous:
+            if isinstance(x, np.ndarray):
+                self.freeze(x)
+            x = np.array(np.broadcast_to(0. if x is None else x, shape), dtype=float)
+            if plain:                               # a column of a table: from now on an array of its own
+                setattr(owner, name, x)
+        self.held.append(x)
+        return x.ctypes.data
+
+    def freeze(self, x):
+        if x.flags.writeable:
+            x.flags.writeable = False
+            self.frozen.append(x)
+
+    def watch(self):
+        """Take the present state for the one that the structures hold."""
+        self.dicts = dictionaries(self.r)           # held, so that the addresses stay good
+        self.where = np.array([address(x) for x in self.dicts], dtype=np.uint64)
+        self.list = self.where.ctypes.data, len(self.where)
+        self.whole = PARTS(vars(self.r))
+        self.mark = self.lib.versions(*self.list)
+
+    def ready(self):
+        """Before every call. -> False when the Python stepper has to do it."""
+        if self.python is None and (self.lib.versions(*self.list) != self.mark or PARTS(vars(self.r)) != self.whole):
+            why = unsupported(self.r, self.ours)
+            if why is None:
+                try:
+                    self.fill()
+                    self.watch()
+                except (TypeError, ValueError) as error:
+                    why = f"a setting that does not fit, {error}"
+            if why:
+                self.leave(why)
+        return self.python is None
+
+    def leave(self, why):
+        """The Python stepper goes on from here. Its objects are up to date between two calls."""
+        from .g7 import PythonStepper
+        self.python = PythonStepper(self.r)
+        self.name = f"python: {why}" if self.i is None else f"python from step {self.i}: {why}"
+        for x in sorted(self.frozen, key=lambda x: x.base is not None):     # a view only after the array it looks at
+            x.flags.writeable = True
 
     # --- running ------------------------------------------------------------------------------
     def block(self, i, n):
-        self.target[:] = self.r.servo.wrist_target
-        error = self.lib.block(self.at, i, n)
+        if not self.ready():
+            return self.python.block(i, n)
+        fresh, d = np.empty((4, 6)), self.r.wrist.drive
+        error = self.lib.block(self.at, i, n, fresh.ctypes.data)
+        d.goal, d.raw, d.poll.skew, d.poll.frame = fresh
+        self.i = i + n
         self.sync()
+        self.mark = self.lib.versions(*self.list)
         if error:
             raise ArithmeticError(ERRORS[error])
 
@@ -247,18 +369,18 @@ class CStepper:
         k, r = self.k, self.r
         for x, a, out in self.jaws:
             values = out.tolist()
+            for n in JAW_MAYBE:
+                if values[n] != values[n]:
+                    values[n] = None
+            for n in JAW_COUNTS:
+                values[n] = int(values[n])
+            loop, poll = x.loop, x.poll
             x.out.update(zip(JAW, values))
-            for key in MAYBE:
-                if key in x.out and x.out[key] != x.out[key]:
-                    x.out[key] = None
-            bus = x.poll.note
-            x.out["samples"], x.out["probe_samples"], bus["reads"], bus["writes"] = map(int, (values[19], values[20], values[24], values[25]))
-            bus["peak_norm"] = values[26]
-            loop = x.loop
+            poll.note.update(zip(BUS, values[len(JAW):]))
             x.tick, x.previous, x.sq, x.v, x.force = a.tick, a.previous, a.sq, a.v, a.f
             loop.demand, loop.goal, loop.command = a.demand, int(a.goal), a.command
-            x.poll.pending = a.duty if a.pending else None
-        for stats, a, out, keys in self.parts:
+            poll.pending = a.duty if a.pending else None
+        for stats, a, out in self.parts:
             for key, value in zip(GUIDE, out.tolist()):
                 if key in stats:
                     stats[key] = None if value != value else value
@@ -279,39 +401,40 @@ class Sampler:
     the processor, so running extremes that come from one are only screened in C: the reference expression
     runs whenever the screen says that the extreme could move."""
 
-    def __init__(self, robot, lib, physics):
-        self.mon, self.lib, s, m, v = robot.mon, lib, robot.servo, robot.m, robot.v
-        mon = self.mon
-        alias = np.arange(m.ngeom, dtype=np.int32)
-        for a, b in mon.pad_alias.items():
-            alias[a] = b
-        room = max(4096, 4 * m.ngeom)
-        flags = {n: np.isin(np.arange(m.ngeom), list(x)).astype(np.uint8) for n, x in (("robot", mon.robot), ("ground", mon.ground))}
-        self.keep = keep = dict(alias=alias, pairs=np.zeros((room, 2), np.int32), touch=np.zeros(room, np.int32), **flags)
+    def __init__(self, stepper, physics):
+        self.stepper, r = stepper, stepper.r
+        self.mon, self.v, n = r.mon, r.v, r.m.ngeom
+        room = max(4096, 4 * n)
+        self.keep = dict(alias=np.zeros(n, np.int32), robot=np.zeros(n, np.uint8), ground=np.zeros(n, np.uint8),
+                         pairs=np.zeros((room, 2), np.int32), touch=np.zeros(room, np.int32))
+        self.k = k = Tick(m=r.m._address, d=r.v._address, contact=ct.cast(physics.mj_contactForce, P).value, room=room,
+                          base=r.m.body("base").id)
+        self.at = ct.addressof(k)
+        self.forward, self.velocity = r.v.body("base").xmat.reshape(3, 3)[:, 0], r.v.qvel[:3]
+
+    def fill(self):
+        mon, k, keep, s = self.mon, self.k, self.keep, self.mon.servo
         box = mon.clearance.bounds if mon.clearance is not None else None
         if box is not None:
             keep.update(first=box.ids[0].astype(np.int32), second=box.ids[1].astype(np.int32), ha=np.ascontiguousarray(box.ha),
                         hb=np.ascontiguousarray(box.hb), least=box.least, close=np.zeros(len(box.least), np.int32))
-        self.box, self.parts = box, {}
-        base = m.body("base").id
-        self.k = k = Tick(m=m._address, d=v._address, contact=ct.cast(physics.mj_contactForce, P).value, room=room,
-                          npair=0 if box is None else len(box.least), floor=mon.floor, base=base, track=mon.b.d.track,
-                          radius=s.d.wheel_radius, hub=s.d.track / 2, hypot=math.hypot(.37, mon.b.d.track / 2),
-                          maximum_moment=mon.max_moment, maximum_force=mon.max_force, margin_static=mon.static,
-                          actual_limit=s.actual_limit, slip=mon.slip, margin=mon.margin,
-                          samples=s.samples, saturated=s.saturated, nominal_saturated=s.nominal_saturated,
-                          **{n: x.ctypes.data for n, x in keep.items()})
-        k.moment[:] = [x.ctypes.data for x in mon.moments]
-        k.force[:] = [x.ctypes.data for x in mon.forces]
-        k.wheel[:] = sorted(mon.wheels, key=mon.wheels.get)
-        k.wvel[:] = s.wvel.tolist()
-        for name, x in dict(ids=s.ids, q=s.q, dof=s.dof, nominal=s.nominal_limit, limit=s.limit, qmin=s.qmin, qmax=s.qmax,
-                            peak=s.peak, speed=s.speed, rms=s.rms, loads=mon.loads).items():
+            for x in (box.ids, box.ha, box.hb):
+                self.stepper.freeze(x)
+        self.box, self.parts, k.npair = box, {}, 0 if box is None else len(box.least)
+        k.track, k.radius, k.hub, k.hypot = mon.b.d.track, s.d.wheel_radius, s.d.track / 2, math.hypot(.37, mon.b.d.track / 2)
+        for name, x in keep.items():
+            setattr(k, name, x.ctypes.data)
+        k.moment[:], k.force[:], k.wvel[:] = [x.ctypes.data for x in mon.moments], [x.ctypes.data for x in mon.forces], s.wvel.tolist()
+        for name, x in dict(ids=s.ids, q=s.q, dof=s.dof).items():
             view(getattr(k, name))[:] = x
-        s.peak, s.speed, s.rms, mon.loads = (view(x) for x in (k.peak, k.speed, k.rms, k.loads))
-        self.at = ct.addressof(k)
-        self.forward, self.velocity = v.body("base").xmat.reshape(3, 3)[:, 0], v.qvel[:3]
-        self.contact = v
+        k.maximum_moment, k.maximum_force, k.margin_static, k.slip, k.margin = mon.max_moment, mon.max_force, mon.static, mon.slip, mon.margin
+        k.actual_limit, k.samples, k.saturated, k.nominal_saturated = s.actual_limit, s.samples, s.saturated, s.nominal_saturated
+        n = len(keep["alias"])
+        keep["alias"][:] = [mon.pad_alias.get(g, g) for g in range(n)]
+        for name in ("robot", "ground"):
+            keep[name][:] = [g in getattr(mon, name) for g in range(n)]
+        k.wheel[:], k.floor = sorted(mon.wheels, key=mon.wheels.get), mon.floor
+        self.sets = set(mon.robot), set(mon.ground), dict(mon.wheels), dict(mon.pad_alias)
 
     def housing(self, t):
         """The reference check on the pairs that C could not rule out. Each pair is a product of its own, so a
@@ -333,13 +456,20 @@ class Sampler:
         return self.k.low
 
     def sample(self, t, delta, allowed):
-        mon, k, s = self.mon, self.k, self.mon.servo
+        mon, k, up = self.mon, self.k, self.stepper
+        if (mon.robot, mon.ground, mon.wheels, mon.pad_alias) != self.sets:
+            up.mark = None                          # the content of a set has no version
+        if not up.ready():
+            return type(mon).sample(mon, t, delta, allowed)
+        s = mon.servo
         mon.t, mon.delta = t, delta
         speed = self.forward @ self.velocity
-        need = self.lib.tick(self.at, t, delta, speed, 0)
+        fresh = np.empty((2, 12))
+        need = up.lib.tick(self.at, t, delta, speed, 0, fresh.ctypes.data)
         if need == SUPPORT:
             view(k.support)[:] = mon.support_loads()
-            need = self.lib.tick(self.at, t, delta, speed, 1)
+            need = up.lib.tick(self.at, t, delta, speed, 1, fresh.ctypes.data)
+        s.peak, s.speed = fresh
         s.samples, s.saturated, s.nominal_saturated = k.samples, k.saturated, k.nominal_saturated
         if k.actual_limit > s.actual_limit:
             s.actual_limit = k.actual_limit
@@ -354,7 +484,7 @@ class Sampler:
         if need & NORMS:
             mon.max_moment = k.maximum_moment = max(mon.max_moment, *(np.linalg.norm(x) for x in mon.moments))
             mon.max_force = k.maximum_force = max(mon.max_force, *(np.linalg.norm(x) for x in mon.forces))
-        n = self.contact.ncon
+        n = self.v.ncon
         if n > k.room:
             raise ArithmeticError("More contacts than the kernel can list")
         pairs = list(map(tuple, self.keep["pairs"][:n].tolist()))
@@ -364,39 +494,43 @@ class Sampler:
         if bad and not hasattr(mon, "first_pair"):
             a, b = bad
             mon.first_pair = mon.m.geom(a).name, mon.m.geom(b).name if b >= 0 else "fabric"
+        up.mark = up.lib.versions(*up.list)
         return pairs
 
 
 class Driver:
     """``JointInstrumented.drive``. The packet queue, its random stream and numpy's cosine stay in Python."""
 
-    def __init__(self, robot, lib):
-        s, z, d = robot.servo, robot.servo.sensor, robot.servo.d
-        self.s, self.lib = s, lib
-        level = instruments.gravity(d, np.zeros(len(s.ids)))        # cos(0) = 1 leaves the constant itself
-        self.k = k = Drive(d=robot.v._address, nu=robot.m.nu, home=z.base_home, track=d.track, radius=d.wheel_radius, rate=d.rate,
-                           tau=math.tau, lift=level[0], lever=level[4])
-        for name, x in dict(ids=s.ids, q=s.q, wrist=s.wrist_ids, finger=s.fingers, gap_q=s.gap_q, wheel=s.wheel, wq=z.wq, res=z.res,
-                            zero=z.zero, qmin=s.qmin, qmax=s.qmax, play=s.play, kp=s.kp, kd=s.kd, max_speed=s.max_speed,
-                            scale=z.scale, raw=s.raw, cmd=s.cmd, last=s.last, target=s.wrist_target, err_sq=s.err_sq,
-                            max_err=s.max_err).items():
-            view(getattr(k, name))[:] = x
-        s.raw, s.cmd, s.last, s.wrist_target, s.err_sq, s.max_err = (view(x) for x in (k.raw, k.cmd, k.last, k.target, k.err_sq, k.max_err))
+    def __init__(self, stepper):
+        r = stepper.r
+        self.stepper, self.s = stepper, r.servo
+        self.k = k = Drive(d=r.v._address, nu=r.m.nu, tau=math.tau)
         self.at, self.pitch, self.proposal = ct.addressof(k), view(k.enc)[4::6], view(k.proposal)[:k.nu]
+
+    def fill(self):
+        k, s, z, d = self.k, self.s, self.s.sensor, self.s.d
+        level = instruments.gravity(d, np.zeros(len(s.ids)))        # cos(0) = 1 leaves the constant itself
+        k.home, k.track, k.radius, k.rate, k.lift, k.lever = z.base_home, d.track, d.wheel_radius, d.rate, level[0], level[4]
+        for name, x in dict(ids=s.ids, q=s.q, wrist=s.wrist_ids, finger=s.fingers, gap_q=s.gap_q, wheel=s.wheel, wq=z.wq).items():
+            view(getattr(k, name))[:] = x
 
     def grip(self, jaws):
         self.k.jaw[:] = jaws.half_gap, jaws.gain, jaws.limit
         self.k.force[:] = [math.nan if f is None else f for f in jaws.force] or [math.nan] * 4
 
-    def drive(self, goals, base_x=0., base_vel=0., close=None):
-        s, k, lib = self.s, self.k, self.lib
-        if type(close) is not instruments.Jaws:
-            raise TypeError("The compiled drive takes instruments.Jaws")
+    def drive(self, goals, base_x=0., base_vel=0., close=None, **more):
+        s, k, up = self.s, self.k, self.stepper
+        if up.python is None and (more or type(close) is not instruments.Jaws or np.size(goals) != 12):
+            up.leave("servo.drive is called in another way")
+        if not up.ready():
+            return type(s).drive(s, goals, base_x, base_vel, close, **more)
+        lib = up.lib
         s.next += 1 / s.d.rate
         lib.look(self.at)
         goals, pitch = np.array(goals, dtype=float).ravel(), np.cos(self.pitch)
         self.grip(close)
-        lib.aim(self.at, goals.ctypes.data, base_x, base_vel, pitch.ctypes.data)
+        fresh, target = np.empty((4, 12)), np.empty(6)
+        lib.aim(self.at, goals.ctypes.data, base_x, base_vel, pitch.ctypes.data, fresh.ctypes.data)
         if k.excess > s.viol:
             s.viol = k.excess
         if k.slew > s.slew:
@@ -419,4 +553,6 @@ class Driver:
                 s.previous, s.regulator = packet
                 s.age = s.delay
         self.grip(s.regulator)
-        lib.apply(self.at, s.previous.ctypes.data)
+        lib.apply(self.at, s.previous.ctypes.data, target.ctypes.data)
+        (s.raw, s.cmd, s.last, s.max_err), s.wrist_target = fresh, target
+        up.mark = lib.versions(*up.list)
