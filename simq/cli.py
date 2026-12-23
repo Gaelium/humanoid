@@ -6,8 +6,11 @@
   python -m simq results BATCH             latest result line per job, JSONL on stdout
   python -m simq cancel BATCH              drop queued jobs
   python -m simq retry BATCH               requeue error and timeout jobs and lift a hold
+  python -m simq compare A B               verdict agreement and every disagreement; a batch, a JSONL or a CSV each
+  python -m simq submit --gpu [MIB] ...    the same on the GPU lane, one job at a time (rules: simq/gpu.py)
+  python -m simq gpu [--until-empty]       the GPU lane, beside the queue; started by the lead only
   python -m simq smoke --entry M:F --params JSON   ONE run from the working tree, one at a time machine-wide
-  python -m simq run [--workers N] [--until-empty] the queue itself; started by the lead only
+  python -m simq run [--workers N] [--cpus 16-31] [--until-empty] the queue itself; started by the lead only
 
 A job is one JSON object passed to MODULE:FUNCTION, which returns one JSON object (see rig/record.py).
 A job that cannot reach or plan something RETURNS a refusal; it does not raise. Five failures in a row at the
@@ -24,15 +27,21 @@ import subprocess
 import sys
 import time
 
-from . import store
+from . import gpu, store
+from .worker import cpu_list
 
 
 def counts(db, name=None):
-    q = ("select b.name, b.track, b.commit_sha, b.priority, b.held, sum(j.status='queued') queued, sum(j.status='running') running, "
+    q = ("select b.name, b.track, b.commit_sha, b.priority, b.held, b.gpu, sum(j.status in ('queued','queued-gpu')) queued, sum(j.status='running') running, "
          "sum(j.status='done') done, sum(j.status='error') error, sum(j.status='timeout') timeout, sum(j.status='cancelled') cancelled, "
          "min(j.started) first, max(j.ended) last from batches b left join jobs j on j.batch=b.name")
     q += " where b.name=?" if name else ""
-    return [dict(r) for r in db.execute(q + " group by b.name order by b.priority, b.created", (name,) if name else ())]
+    out = [dict(r) for r in db.execute(q + " group by b.name order by b.priority, b.created", (name,) if name else ())]
+    for c in out:
+        if not c.pop("gpu"):
+            continue
+        c["gpu"] = gpu.state() if c["queued"] or c["running"] else "done"
+    return out
 
 
 def main():
@@ -47,22 +56,38 @@ def main():
     s.add_argument("--timeout", type=float, default=900.)
     s.add_argument("--priority", type=int)
     s.add_argument("--note", default="")
+    s.add_argument("--gpu", nargs="?", type=int, const=3328, default=0, metavar="MIB",
+                   help="run on the GPU lane, under its Python 3.12 and MuJoCo 4.1.0; free VRAM needed at the start, at least 3328")
     s.add_argument("--exclusive", action="store_true", help="run these jobs with no other job beside them (timing)")
     for name in ("status", "wait", "results", "cancel", "retry"):
         p = sub.add_parser(name)
         p.add_argument("batch", nargs="?" if name == "status" else None)
         if name == "wait":
             p.add_argument("--timeout", type=float, default=0.)
+    c = sub.add_parser("compare")
+    c.add_argument("a")
+    c.add_argument("b")
+    c.add_argument("--verdict", help="field to compare; default strict, or passed in older records")
+    c.add_argument("--need", type=float, default=98., help="percent")
     r = sub.add_parser("run")
     r.add_argument("--workers", type=int)
+    r.add_argument("--cpus", type=cpu_list, help="logical CPUs instead of those in machine.json, e.g. 16-31")
     r.add_argument("--until-empty", action="store_true")
+    g = sub.add_parser("gpu")
+    g.add_argument("--cpus", type=lambda x: tuple(map(int, x.split(","))), help="monitor,job; default 26,28")
+    g.add_argument("--until-empty", action="store_true")
     k = sub.add_parser("smoke")
     k.add_argument("--entry", required=True)
     k.add_argument("--params", required=True)
     a = ap.parse_args()
     if a.do == "run":
         from .worker import run
-        return run(a.workers, a.until_empty)
+        return run(a.workers, a.until_empty, a.cpus)
+    if a.do == "gpu":
+        return gpu.run(a.until_empty, a.cpus)
+    if a.do == "compare":
+        from .compare import main as compare
+        return compare(a.a, a.b, a.verdict, a.need)
     if a.do == "smoke":
         with store.lock("smoke.lock", wait=True):
             env = store.environment(store.ROOT)
@@ -81,7 +106,7 @@ def main():
     if a.do == "submit":
         text = sys.stdin.read() if a.jobs == "-" else open(a.jobs).read()
         n, sha = store.submit(db, a.batch, a.track, a.commit, a.entry, [json.loads(x) for x in text.splitlines() if x.strip()],
-                              a.timeout, a.priority, a.note, a.exclusive)
+                              a.timeout, a.priority, a.note, a.exclusive, max(a.gpu, 3328) if a.gpu else 0)
         print(f"{a.batch}: {n} jobs added at {sha[:9]}")
     elif a.do == "status":
         for c in counts(db, a.batch):
@@ -106,8 +131,11 @@ def main():
         for line in store.results(a.batch):
             print(json.dumps(line))
     elif a.do == "cancel":
-        print(db.execute("update jobs set status='cancelled' where batch=? and status='queued'", (a.batch,)).rowcount, "cancelled")
+        print(db.execute("update jobs set status='cancelled' where batch=? and status in ('queued','queued-gpu')",
+                         (a.batch,)).rowcount, "cancelled")
     elif a.do == "retry":
-        n = db.execute("update jobs set status='queued' where batch=? and status in ('error','timeout','cancelled')", (a.batch,)).rowcount
+        lane = db.execute("select gpu from batches where name=?", (a.batch,)).fetchone()
+        n = db.execute("update jobs set status=? where batch=? and status in ('error','timeout','cancelled')",
+                       ("queued-gpu" if lane and lane["gpu"] else "queued", a.batch)).rowcount
         db.execute("update batches set held=0 where name=?", (a.batch,))
         print(n, "requeued")

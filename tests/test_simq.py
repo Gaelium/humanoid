@@ -74,6 +74,25 @@ class Queue(unittest.TestCase):
         self.assertLess(self.rows("early")[0]["ended"], self.rows("late")[0]["ended"] + .11)
         self.call("submit", "--batch", "late", "--track", "pkg6", "--entry", "simq.testing:echo", "--jobs", "-", "--commit", "HEAD~1", code=1)
 
+    def test_compare(self):
+        def line(i, passed, **more):
+            return json.dumps(dict(status="done", record=dict(block="h", index=i, task="mug", cell="item", condition="base", passed=passed,
+                                                              events=[] if passed else ["slip"], **more)))
+        a, b, c = (Path(self.tmp.name) / n for n in ("a.jsonl", "b.jsonl", "c.csv"))
+        a.write_text("\n".join(line(i, 1, end_mm=1.) for i in range(4)))
+        run = dict(format="run/1", request=dict(set="h", index=3, task="mug", cell="item"), condition=dict(name="base"), strict=False,
+                   events=["drop"], metrics=dict(end_mm=3.))
+        b.write_text("\n".join([line(0, 1, end_mm=1.5), line(1, 1), line(2, 0), json.dumps(dict(status="done", record=dict(runs=[run]))),
+                                json.dumps(dict(status="timeout", record=None))]))
+        c.write_text("task,cell,condition,strict_pass,events,end_mm,block,index\nmug,item,base,1,,1.25,h,0\nmug,item,base,1,,,h,9\n")
+        text = self.call("compare", str(a), str(b), code=1)
+        self.assertEqual(text.count("DIFFERS"), 2)
+        self.assertIn("same verdict 2 of 4 (50.0%", text)
+        self.assertIn("difference 2 mm", text)
+        self.assertIn("jobs without a result: 0 and 1", text)
+        self.assertIn("same verdict 1 of 1 (100.0%", self.call("compare", str(c), str(a)))
+        self.call("compare", str(a), str(a))
+
 
 if __name__ == "__main__":
     unittest.main()
