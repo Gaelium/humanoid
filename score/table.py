@@ -23,7 +23,7 @@ from fable.compare import wilson
 
 from rig import record
 
-from . import conditions, sets, verdict
+from . import conditions, observe, sets, verdict
 
 ODD = dict(legacy=lambda r: bool(r["request"].get("legacy")), offset=lambda r: r["request"]["offset"] != "scene",
            stepper=lambda r: r["executed"] and r["stepper"] != "c" and "broke" not in r["metrics"],
@@ -72,7 +72,7 @@ def failed(x):
     return [record.check(dict(format=record.RUN, source="sim", request=request, controller=p["controller"], options=options(p),
                               body=p.get("body", "outboard155"), hand=p.get("hand", "broad"), stepper=p.get("stepper", "c"),
                               condition=named(n), executed=False, delivered_with_touch=False, delivered=False,
-                              strict=False, cause="simulation", refusal="other", events=["error"], event_s={}, hashes={}, plan_s=0., sim_s=0.,
+                              strict=False, cause="controller" if "Leak: " in (x.get("error") or "") else "simulation", refusal="other", events=["error"], event_s={}, hashes={}, plan_s=0., sim_s=0.,
                               duration_s=0., metrics=dict(broke="job", error=f"{x['status']}: {(x.get('error') or '')[-300:]}")))
             for n in p["conditions"]]
 
@@ -168,6 +168,8 @@ def touching(p):
     show = lambda x: "none" if x is None else f"{x:.1f} N"
     return (f"touch limit {p['limit_N']:g} N per hand; deliberate touches in {p['feel_runs']} runs, highest peak {show(p['feel_peak_N'])}; "
             f"any fingertip touch in {p['tip_runs']} runs, highest peak {show(p['tip_peak_N'])}, {p['over_limit']} runs over the limit\n"
+            f"a deliberate touch is sent down at {1e3 * observe.SLOW:g} mm/s at most, really lands at {1e3 * observe.FALL:g} and sweeps at {1e3 * observe.SWEEP:g} at most, "
+            f"with jaws within {1e3 * observe.REAL:g} mm of the planned opening\n"
             f"the limit holds for every touch, however short, so \"with touch\" can be lower than \"delivered\": "
             f"{p['force_alone']} runs are delivered and miss the headline by force alone")
 
@@ -178,6 +180,7 @@ def text(rows, runs, bad, open_jobs=0):
     out = [f"{len(runs)} simulated runs, sets {sorted({r['request']['set'] for r in runs})}, commits {commits}, "
            f"{len(bad)} jobs without a result" + ", counted as failures" * bool(bad), touching(peaks(runs)),
            "steppers " + ", ".join(f"{k} {n}" for k, n in Counter(r["stepper"] for r in runs if r["executed"]).items())
+           + "; planned in " + ", ".join(f"{k} {n}" for k, n in Counter(r["metrics"].get("closed") or "the scorer's process" for r in runs).most_common())
            + "; planners " + ", ".join(f"{k} {n}" for k, n in Counter(r["metrics"].get("fast") or "not recorded" for r in runs).most_common()),
            "2nd: runs with a second attempt, and how many of them the headline counts as delivered; extra: median and most seconds "
            "beyond the program", *([f"NOT COMPLETE: {open_jobs} jobs are not finished"] if open_jobs else []), "",
@@ -212,7 +215,7 @@ def compact(r):
     return dict(controller=who(r), condition=r["condition"]["name"], **{k: r["request"][k] for k in ("set", "index", "task", "cell")},
                 **{k: r[k] for k in ("executed", "delivered_with_touch", "delivered", "strict", "cause", "refusal", "events")},
                 stepper=r["stepper"], start=r["request"]["start"], offset=r["request"]["offset"], broke=m.get("broke"), end_s=m.get("end_s"),
-                early=m.get("early"), attempts=m.get("attempts"), extra_s=m.get("extra_s"), stage=m.get("stage"), end_mm=m.get("end_mm"), feel_N=seen.get("feel_N"), tip_N=seen.get("tip_N"),
+                early=m.get("early"), cut_short=m.get("cut_short"), stopped=m.get("stopped"), attempts=m.get("attempts"), extra_s=m.get("extra_s"), stage=m.get("stage"), end_mm=m.get("end_mm"), feel_N=seen.get("feel_N"), tip_N=seen.get("tip_N"),
                 drop_mm=(seen.get("drop") or {}).get("fall_mm"), interference=m.get("interference"), final=r["hashes"].get("final"))
 
 
