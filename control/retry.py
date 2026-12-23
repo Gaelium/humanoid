@@ -86,7 +86,7 @@ class Retry(Part):
         ctl.back_to("Enter")
 
     def leave(self):
-        """Open, go back the way the hand came in, and forget the corrections."""
+        """Open, go back the way the hand came in, and forget the corrections but the height."""
         ctl = self.ctl
         for _ in range(round(2.5 / ctl.step_s)):
             yield ctl.wait("Back off")
@@ -96,7 +96,7 @@ class Retry(Part):
             goals = ctl.prog.at(max(self.enter.t0, round(float(t), 7)))[1]
             ctl.plain.q.update({k: goals["ab".index(k)].copy() for k in ctl.arms})
             yield ctl.wait("Back off")
-        yield from ctl.glide("Back off", {k: np.zeros(4) for k in ctl.arms})
+        yield from ctl.glide("Back off", {k: np.array([0., 0., ctl.trim[k][2], 0.]) for k in ctl.arms})
 
     def other(self):
         """First move along the pads that keeps the planned way clear in the believed room, else no move."""

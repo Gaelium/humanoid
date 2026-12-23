@@ -79,11 +79,17 @@ class Low(Part):
     def __init__(self, ctl, near=.015):
         super().__init__(ctl)
         self.tag = ctl.arms[0]
-        prog, d = ctl.prog, ctl.prog.c["room"]
-        p, R = ctl.kin[self.tag].fk(prog.at(next(s.t0 for s in prog.segments if s.name == "Grip"))[1]["ab".index(self.tag)])
-        self.clear = float(p[2] - lowest(R, prog.gap) - d["z"])     # planned tip clearance over the believed surface
+        d = ctl.prog.c["room"]
+        self.clear, R = self.above("Grip")          # planned tip clearance over the believed surface
         self.on = (len(ctl.arms) == 1 and R[2, 0] < -.85 and self.clear < near
                    and d["dims"][2] < lowest(R) + FACE - .005)
+
+
+    def above(self, name):
+        """Planned tip clearance where segment ``name`` begins, and the hand axes there."""
+        prog = self.ctl.prog
+        p, R = self.ctl.kin[self.tag].fk(prog.at(next(s.t0 for s in prog.segments if s.name == name))[1]["ab".index(self.tag)])
+        return float(p[2] - lowest(R, prog.gap) - prog.c["room"]["z"]), R
 
 
 class Press(Low):
@@ -105,6 +111,11 @@ class Feel(Low):
         self.s = settings
         self.first = first          # attempt from which on the hand feels
         prog, d = ctl.prog, ctl.prog.c["room"]
+        # Under a wall unit the hand comes down in front of the article and slides in: it has to feel before the slide.
+        names = [x.name for x in prog.segments]
+        self.at = "Enter" if self.on and self.above("Enter")[0] < settings.near else "Grip"
+        self.ramp = prog.segments[names.index(self.at) - 1]     # the hand rises to the hover height during this one
+        self.now, self.z = None, 0.
         self.probe = None
         if len(ctl.arms) == 2 and d["item"] in ("plate", "bowl"):
             from .probe import find
@@ -126,15 +137,19 @@ class Feel(Low):
         yield from ctl.glide("Feel", {k: np.array([0., 0., z, 0.]) for k in ctl.arms})
 
     def during(self, name, u):
-        if self.on and name == "Enter" and self.ctl.attempt >= self.first:
-            self.ctl.trim[self.tag][2] = self.s.hover * u ** 3 * (10 - 15 * u + 6 * u * u)
+        if self.on and self.now is self.ramp:
+            self.ctl.trim[self.tag][2] = self.z + (self.s.hover - self.z) * u ** 3 * (10 - 15 * u + 6 * u * u)
 
     def before(self, name):
         if self.ctl.attempt < self.first:
             return
         if self.probe and name == "Enter":
             yield from self.beside()
-        if self.on and name == "Grip":
+        self.now, trim = self.ctl.segment(), self.ctl.trim[self.tag]
+        self.z = float(trim[2])
+        if self.on and name == self.at:
+            if self.z < self.s.hover - 1e-4:        # a second attempt starts from here
+                yield from self.ctl.glide("Feel", {self.tag: np.array([*trim[:2], self.s.hover, trim[3]])})
             found = yield from touch(self.ctl, self.tag, self.s, self.s.hover, -self.s.depth, self.ctl.log["feel"])
             z = 0. if found is None else found + max(self.s.gap, self.clear if self.clear > .002 else self.s.gap)
             yield from settle(self.ctl, self.tag, z, self.ctl.log["feel"])
