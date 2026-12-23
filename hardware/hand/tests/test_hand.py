@@ -22,7 +22,7 @@ import xml.etree.ElementTree as ET
 import mujoco as mj
 import numpy as np
 
-from hardware.hand import grip, mjcf, onrobot, order, params as P, price, reach, sprung, wrist
+from hardware.hand import grip, mjcf, onrobot, order, params as P, price, reach, spring, sprung, wrist
 from robot.machine import DESIGNS, Build
 
 HERE = Path(__file__).resolve().parents[1]
@@ -81,8 +81,8 @@ class Hand(unittest.TestCase):
         self.assertEqual(drift(mjcf.manifest()), [])
 
     def test_cad_source_unchanged(self):
-        """An edit of cad.py without a new export fails here."""
-        source = b"".join((ROOT / f).read_bytes() for f in ("hardware/hand/cad.py", "robot/tooth.py"))
+        """An edit of cad.py or spring.py without a new export fails here."""
+        source = b"".join((ROOT / f).read_bytes() for f in ("hardware/hand/cad.py", "hardware/hand/spring.py", "robot/tooth.py"))
         self.assertEqual(mjcf.manifest()["source_sha256"], hashlib.sha256(source).hexdigest())
 
     def test_drift_is_caught(self):
@@ -124,10 +124,34 @@ class Hand(unittest.TestCase):
             self.assertTrue((np.array(cad["measured"]["palm"])[::2] >= lo).all() and (np.array(cad["measured"]["palm"])[1::2] <= hi).all())
             self.assertEqual(cad["measured"]["strip"][5] - cad["measured"]["strip"][4], 64.)
         self.assertEqual(P.problems(), [])
-        self.assertAlmostEqual(P.BLADES * P.E_PETG * P.blade_height() * P.BLADE_T**3 / P.BLADE_L**3, 1.4, 6)
+
+    def test_spring_force(self):
+        """1.4, 2.8 and 4.2 N at 1, 2 and 3 mm within 10 %, for every plastic the page allows. By calculation, the pull of the bent blades on the rails included."""
+        for e in (1200., 1275., 1350., 1500., 1650., 1800., 1925., 2050.):
+            with mock.patch.object(P, "E_PETG", e):
+                self.assertAlmostEqual(spring.height() / P.LAYER, round(spring.height() / P.LAYER), 6)       # whole layers
+                for give in (1., 2., 3.):
+                    self.assertLess(abs(spring.force(give) / (P.K_TIP * give) - 1.), .1, (e, give))
+                    self.assertLess(abs(spring.force(give, press="middle") / spring.force(give) - 1.), .05, (e, give))
+                self.assertLess(spring.bulge()[0], .5 * P.LIMITS["SLIDE"][0])                                # the rails don't jam in the pocket
+                self.assertLess(spring.strain(), .02)
+        self.assertLess(spring.neck_stress(mjcf.PEAK), .5 * P.BEND[0])
+        self.assertEqual(P.BLADE_T, .8)
+        lines = .42 + (.42 - P.LAYER * (1. - np.pi / 4.))                                                    # two outer walls that touch
+        self.assertAlmostEqual(P.BLADE_T, lines, 2)
+
+    def test_spring_against_solid_elements(self):
+        """The same shape in 20-node bricks, about 10 s. And the shape of 23 December, which a separate agent calculated at 6.5 to 6.7 N."""
+        bricks = spring.solid(steps=3)[1]
+        for give, n in zip((1., 2., 3.), bricks):
+            self.assertLess(abs(n / spring.force(give) - 1.), .04, give)
+            self.assertLess(abs(n / (P.K_TIP * give) - 1.), .1, give)
+        with mock.patch.multiple(P, BLADE_L=21.6, LEAN=0., NECK=(157.5, 4.5)):
+            self.assertAlmostEqual(spring.force(1., tall=4.594), 1.42, delta=.05)
+            self.assertAlmostEqual(spring.force(3., tall=4.594), 6.6, delta=.2)
 
     def test_every_good_reading_can_be_exported(self):
-        """All ends of all numbers of the page at once, and every weight the page calls good on either spring, in whole grams. The numbers only:
+        """All ends of all numbers of the page at once, and every weight between the two limits on the scales, in whole grams. The numbers only:
         test_limits builds the solids."""
         def refused(**values):
             with contextlib.ExitStack() as s:
@@ -136,16 +160,37 @@ class Hand(unittest.TestCase):
                 return P.problems()
         for ends in product(*P.LIMITS.values()):
             self.assertEqual(refused(**dict(zip(P.LIMITS, ends))), [])
-        text = order.text()
-        for name, thick in P.SPRING_COUPONS.items():
-            low, high = (round(P.spring_grams(thick, e)) for e in P.E_RANGE)
-            self.assertIn(f"{low} to {high} g", text)
-            for grams in range(low, high + 1):
-                self.assertEqual(refused(E_PETG=float(f"{P.E_PETG * grams / round(P.spring_grams(thick)):.0f}")), [], (name, grams))
-        for k, sizes in P.TRY.items():                              # what the coupons offer lies within what the page allows
+        text, (low, high), (soft, stiff) = order.text(), order.fine(), (round(spring.grams(e)) for e in P.E_RANGE)
+        for row in (f"{low} to {high} g", f"{soft} to {low - 1} g", f"{high + 1} to {stiff} g", f"under {soft} g", f"over {stiff} g"):
+            self.assertIn(row, text)
+        for grams in range(soft, stiff + 1, 3):
+            typed = float(f"{P.E_PETG * grams / round(spring.grams()):.0f}")
+            self.assertEqual(refused(E_PETG=typed), [], grams)
+            with mock.patch.object(P, "E_PETG", typed):                                 # and then the same plastic reads well
+                self.assertTrue(low <= spring.grams() <= high, (grams, spring.grams()))
+        for k, (a, b) in P.LIMITS.items():
+            for v in (a - .011 * (b - a), b + .011 * (b - a)):
+                self.assertIn(f"{k} = ", " ".join(refused(**{k: v})), (k, v))            # refused in words, with the place to look
+                self.assertIn("step 2 of the page", " ".join(refused(**{k: v})))
+
+    def test_coupons_follow_a_typed_number(self):
+        """Whatever is typed is one of the sizes on the coupon plates, and the page says which. test_limits compares with the solids."""
+        for k, sizes in P.TRY.items():
+            self.assertEqual(P.tries(k), sizes)
             self.assertTrue(P.LIMITS[k][0] <= min(sizes) and max(sizes) <= P.LIMITS[k][1], k)
-        self.assertIn("reading outside the range", " ".join(refused(E_PETG=900.)))     # refused in words, with the place to look
-        self.assertTrue(refused(E_PETG=2600.))
+            for v in (*P.LIMITS[k], *sizes, round(.5 * sum(P.LIMITS[k]), 3)):
+                with mock.patch.object(P, k, v):
+                    now = P.tries(k)
+                    self.assertIn(v, now)
+                    self.assertEqual((len(now), list(now)), (len(sizes), sorted(set(now))), (k, v))
+                    self.assertEqual(now[order.number(k) - 1], v)
+                    self.assertIn(f"= {', '.join(f'{x:g}' for x in now)} ", order.text())
+        made = set(mjcf.manifest()["coupons"])
+        for k in P.LIMITS:
+            self.assertTrue(order.again(k) and set(order.again(k)) <= made, k)
+            self.assertIn(f"{k}: {' and '.join(order.again(k))}", order.text())
+        with mock.patch.object(P, "GEAR_PLAY", .35):
+            self.assertIn("rack 3 on the two", order.text())
 
     def test_first_finger(self):
         """The long rack goes in first. The other way round it runs into the finger that is in already."""
@@ -184,11 +229,24 @@ class Hand(unittest.TestCase):
             self.assertIn(name, order.text())
 
     def test_axle_joint(self):
-        """Hand calculation, not a measurement: the joint carries more than 5 N m (the first six simulated runs asked for up to 2.9), and no fall."""
-        self.assertGreater(wrist.allowed()[0], 5.)
-        for k, limit in zip(("floor", "plate"), P.BEND):
-            self.assertLessEqual(wrist.stress(wrist.allowed()[0])[k], limit + 1e-6)
-        self.assertLess(wrist.stress(0.)["floor"], .5 * P.BEND[0])                  # the screw alone
+        """A calculation, not a measurement: 5 N m at the best and under 4 at the worst (the first simulated runs asked for up to 2.9), and no fall."""
+        best, worst = wrist.allowed(), wrist.allowed(tilts=False)
+        self.assertEqual((best[1], worst[1]), ("head", "floor"))
+        self.assertTrue(4.8 < best[0] < 5.3 and wrist.HIGHEST < worst[0] < 4.2, (best, worst))
+        for tilts, (bend, _) in ((True, best), (False, worst)):
+            s = wrist.stress(bend, tilts=tilts)
+            self.assertTrue(s["floor"] <= P.BEND[0] and s["head"] <= P.BEND[0] and s["plate"] <= P.BEND[1], s)
+        self.assertLess(max(wrist.stress(0.)[k] for k in ("floor", "head")), .5 * P.BEND[0])                  # the screw alone
+        floor, head = wrist.pressure(0., 1000.)
+        self.assertAlmostEqual(floor, 1000. / (np.pi * (6.**2 - 2.7**2)), 1)
+        self.assertAlmostEqual(head, 1000. / (np.pi * (4.65**2 - 2.7**2)), 1)
+        self.assertIsNone(wrist.pressure(20., 1000., False))                        # nothing pulls on the floor: with this tension the axle tips over
+        self.assertIn("4 to 5 N m", order.assembly())
+        m = wrist.proposal()                                                        # the nylon goes first, whichever source is right, and not in a run
+        self.assertGreater(m["fuse"][0], 3. * wrist.HIGHEST)
+        self.assertLess(m["fuse"][1], min(m[k] for k in ("axle", "disc", "palm", "screw")))
+        self.assertLess(m["fuse"][1], wrist.fall("frame")[1])
+        self.assertIn("a calculation and not a part", wrist.proposal_text())
         for hit in wrist.HITS:
             self.assertGreater(wrist.fall(hit)[1], wrist.allowed()[0])
             self.assertAlmostEqual(wrist.fall(hit, wrist.survives(hit))[1], wrist.allowed()[0])
@@ -385,13 +443,22 @@ class Hand(unittest.TestCase):
     def test_page_follows_the_numbers(self):
         """Paths on the page exist, and its numbers change with params.py."""
         text = order.text()
-        self.assertIn(f"cd {ROOT}\n", text)
+        self.assertEqual(order.PROJECT.name, "integration")         # the owner's checkout, whichever one wrote the page
+        self.assertTrue((order.PROJECT / "hardware/hand/params.py").exists())
+        self.assertIn(f"cd {order.PROJECT}\n", text)
         self.assertIn(f"--out {order.PRINTS} ", text)
         self.assertTrue((ROOT / "hardware/hand/params.py").exists())
         for path in re.findall(r"/home/\S+", text):
             self.assertTrue(Path(path).is_absolute() and " " not in path)
-        for w in ("M5x12", "fine saw", "ust mask", "FIRST the finger with the LONG rack", "ALL before", "address 40", "middle", "tighten once more", "After a fall"):
-            self.assertIn(w, order.assembly())
+        steps = order.assembly()
+        for w in ("M5x12", "fine saw", "ust mask", "FIRST the finger with the LONG rack", "ALL before", "address 40", "middle", "tighten once more", "After a fall",
+                  "change_id.py", "SCS_ID = 1", "(11, 40, 128)", "(11, 40, 0)", "3 mm shaft"):
+            self.assertIn(w, steps)
+        self.assertEqual([int(n) for n in re.findall(r"^ ?(\d+)\. ", steps, re.M)], list(range(1, 16)))
+        at = lambda words: steps.index(words)
+        self.assertLess(at("Slide each finger alone"), at("7. Gear."))
+        self.assertLess(at("Numbers of the servos"), at("no plug can be reached later"))
+        self.assertEqual(len(set(order.NUMBERS) - {1}), 6)
         for key in P.KEYS.values():
             self.assertIn(key, order.assembly())
         with mock.patch.object(P, "BORE", 6.35), mock.patch.object(P, "KEYS", dict(P.KEYS, flat5="4 mm")), mock.patch.object(P, "MARK", 15):
