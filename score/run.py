@@ -1,5 +1,8 @@
 """One request, one plan, one run per condition. The entry for simq is ``score.run:one``.
 
+A planner or a controller that raises gives failed records (event "error", metrics.broke says where). Only a leak, a wrong
+parameter or a broken harness fails the job, and score/table.py counts that as a failure in every condition asked for.
+
     python -m score.run jobs --set dev150 --controllers known,camera --conditions none,firstbuild --first 15 > jobs.jsonl
     python -m simq submit --batch pkg2-base01 --track pkg2 --entry score.run:one --jobs jobs.jsonl
     python -m score.table pkg2-base01
@@ -65,23 +68,25 @@ def _one(p):
     body, hand, name = p.get("body", "outboard155"), p.get("hand", "broad"), p["controller"]
     case = controllers.brief(request, bodies.settings(body, hand), request["seed"] if back else 0)
     room, image = request["room"], None
-    t = time.perf_counter()
+    if name not in controllers.NAMES:
+        raise ValueError(f"Unknown controller {name}")
     if name == "camera":
         case["camera_mount"] = controllers.MOUNT
         calibration, image = controllers.picture(case, room, hidden("camera"))
-        t = time.perf_counter()
-        plan = controllers.camera(case, calibration, image.copy(), **p.get("planner", {}))
-    elif name == "known":
-        plan = controllers.known(case, controllers.anonymous(copy.deepcopy(room)), **p.get("planner", {}))
-    else:
-        raise ValueError(f"Unknown controller {name}")
+    t, broken = time.perf_counter(), {}
+    try:
+        plan = (controllers.camera(case, calibration, image.copy(), **p.get("planner", {})) if name == "camera" else
+                controllers.known(case, controllers.anonymous(copy.deepcopy(room)), **p.get("planner", {})))
+    except Exception:                           # a planner that breaks has not delivered anything: a failure in every condition
+        plan, broken = controllers.Plan(refusal="other"), dict(broke="planner", error=traceback.format_exc()[-1500:])
     base = dict(format=record.RUN, source="sim", controller=name, body=body, hand=hand, stepper=p.get("stepper", "c"),
                 options=dict(p.get("options", {}), **({"planner": p["planner"]} if p.get("planner") else {})),
                 request={k: request[k] for k in (*record.IDENTITY, "seed")}, refusal=plan.refusal, executed=plan.prog is not None,
-                plan_s=round(time.perf_counter() - t, 3), sim_s=0., duration_s=0., events=[], event_s={})
+                plan_s=round(time.perf_counter() - t, 3), sim_s=0., duration_s=0., events=["error"] * bool(broken),
+                event_s=dict(error=0.) if broken else {})
     base["request"].update(salt=sha(salt)[:12], legacy=back, claim=p.get("claim"), start=p.get("start", "plan" if back else "held"))
     hashes = dict(believed_room=sha(plan.believed) if plan.believed else None, room=sha(room))
-    metrics = dict(plan.info)
+    metrics = dict(plan.info, **broken)
     if image is not None:
         from robot.home_percept import pose_score
         from robot.ledger import digest
@@ -96,7 +101,8 @@ def _one(p):
     runs, tapes, decoy, kept = {}, [], None, leaks.modules()
     if plan.prog is not None and not back:
         other = lambda stream: conditions.hidden("decoy", request, stream)
-        decoy = Built(plan, room, conditions.Errors(conditions.DECOY, other("errors")), other, p).trace()
+        with contextlib.suppress(Broken):       # then it breaks in every run below as well
+            decoy = Built(plan, room, conditions.Errors(conditions.DECOY, other("errors")), other, p).trace()
     # One process runs all conditions. A controller must not learn from the order which one it is in, nor remember the last.
     for n in np.random.default_rng([hidden("order"), 5]).permutation(p["conditions"]).tolist():
         errors = conditions.Errors(conditions.CONDITIONS[n], hidden("errors"))
@@ -112,6 +118,10 @@ def _one(p):
     replay.check(tapes, body, hand)
     return dict(runs=[runs[n] for n in p["conditions"]],
                 replay=dict(runs=len(tapes), commands=sum(len(x.commands) for x in tapes), s=round(time.perf_counter() - t, 2)))
+
+
+class Broken(Exception):
+    """The controller raised while it was made."""
 
 
 class Built:
@@ -134,7 +144,10 @@ class Built:
             return
         spec, kin = sim.handed(self.robot)
         self.sealed = pickle.dumps((prog, spec, kin, p.get("options", {})), 5)
-        self.player = control.make(prog, spec, kin, **p.get("options", {}))
+        try:
+            self.player = control.make(prog, spec, kin, **p.get("options", {}))
+        except Exception as error:
+            raise Broken from error
         self.given = dict(controller=self.player, program=prog, spec=spec, kin=kin)
 
     def trace(self):
@@ -143,10 +156,17 @@ class Built:
 
 def _execute(r, plan, room, errors, hidden, salt, p, decoy, tapes):
     t = time.perf_counter()
-    z = Built(plan, room, errors, hidden, p)
+    try:
+        z = Built(plan, room, errors, hidden, p)
+    except Broken:
+        r.update(events=["error"], event_s=dict(error=0.))
+        r["metrics"].update(broke="controller", error=traceback.format_exc()[-1500:], end_s=0.)
+        return
     robot, player, watch = z.robot, z.player, z.watch
     r["hashes"]["true_room"] = sha(z.world)
-    if decoy is not None:
+    if not z.back:
+        if decoy is None:
+            raise leaks.Leak("The controller could not be made in a world with other hidden errors, but here it can")
         leaks.check(z.given, leaks.secrets(errors, [hidden(s) for s in ("errors", "robot", "readings", "camera")], salt, room, z.world,
                                            plan.believed if r["controller"] == "camera" else None))
         leaks.same(z.trace(), decoy)
@@ -157,7 +177,7 @@ def _execute(r, plan, room, errors, hidden, salt, p, decoy, tapes):
         row = robot.score()
     except Exception:                           # the harness or the controller broke: counted, never hidden
         row = dict(events=["error"], event_s={"error": robot.i * robot.dt}, metrics={}, end_s=robot.i * robot.dt)
-        r["metrics"]["error"] = traceback.format_exc()[-1500:]
+        r["metrics"].update(broke="run", error=traceback.format_exc()[-1500:])
     m = row["metrics"]
     r.update(events=list(row["events"]), event_s=dict(row["event_s"]), sim_s=round(time.perf_counter() - t, 2))
     r["metrics"].update({k: m[k] for k in KEEP if k in m}, end_s=row["end_s"], early=row.get("early"))

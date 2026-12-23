@@ -1,5 +1,7 @@
 """The baseline table from finished batches: counts of requests with Wilson 95% intervals, and the ranking of causes.
 
+A job that failed, ran out of time or died left no record. It counts as a failure in every condition in its parameters.
+
     python -m score.table BATCH [BATCH ...]                 simq batches or files of result lines
     python -m score.table BATCH --out score/results/X.json  also the numbers and one compact row per run
 
@@ -13,7 +15,9 @@ from pathlib import Path
 
 from fable.compare import wilson
 
-from . import verdict
+from rig import record
+
+from . import conditions, sets, verdict
 
 ROOMS = (("familiar", (True,)), ("unfamiliar", (False,)), ("all", (True, False)))
 
@@ -25,6 +29,24 @@ def lines(name):
     return store.results(name)
 
 
+def options(p):
+    return dict(p.get("options", {}), **({"planner": p["planner"]} if p.get("planner") else {}))
+
+
+def failed(x):
+    """Records for a job that left none."""
+    p = x["params"]
+    legacy = bool(p.get("legacy"))
+    request = dict(sets.identity(p["set"], p["index"]), legacy=legacy, claim=p.get("claim"), start=p.get("start", "plan" if legacy else "held"),
+                   offset=p.get("offset", "article" if legacy else "scene"), salt=None)
+    return [record.check(dict(format=record.RUN, source="sim", request=request, controller=p["controller"], options=options(p),
+                              body=p.get("body", "outboard155"), hand=p.get("hand", "broad"), stepper=p.get("stepper", "c"),
+                              condition=conditions.CONDITIONS[n].record(), executed=False, delivered_with_touch=False, delivered=False,
+                              strict=False, cause="simulation", refusal="other", events=["error"], event_s={}, hashes={}, plan_s=0., sim_s=0.,
+                              duration_s=0., metrics=dict(broke="job", error=f"{x['status']}: {(x.get('error') or '')[-300:]}")))
+            for n in p["conditions"]]
+
+
 def load(names):
     """-> (runs, jobs without a result). A run that appears twice is an error, not an average."""
     runs, bad, seen = [], [], set()
@@ -32,8 +54,7 @@ def load(names):
         for x in lines(name):
             if x["status"] != "done":
                 bad.append(dict(params=x["params"], status=x["status"], error=(x.get("error") or "")[-300:]))
-                continue
-            for r in x["record"]["runs"]:
+            for r in x["record"]["runs"] if x["status"] == "done" else failed(x):
                 key = (who(r), r["condition"]["name"], r["request"]["set"], r["request"]["index"])
                 if key in seen:
                     raise ValueError(f"{key} is there twice")
@@ -52,7 +73,9 @@ def cell(rs):
     n = len(rs)
     out = dict(n=n, ran=sum(r["executed"] for r in rs), with_touch=sum(r["delivered_with_touch"] for r in rs),
                delivered=sum(r["delivered"] for r in rs), strict=sum(r["strict"] for r in rs),
-               doubt=sum(r["delivered_with_touch"] and "deep_contact" in r["events"] for r in rs))
+               doubt=sum(r["delivered_with_touch"] and "deep_contact" in r["events"] for r in rs),
+               broke=sum("broke" in r["metrics"] or "error" in r["events"] for r in rs),
+               unplanned=sum("broke" in r["metrics"] and not r["executed"] for r in rs))
     return dict(out, wilson95=[round(x, 4) for x in wilson(out["with_touch"], n)], causes=dict(Counter(
         r["cause"] for r in rs if not r["delivered_with_touch"]).most_common()))
 
@@ -114,14 +137,14 @@ def touching(p):
 def text(rows, runs, bad):
     commits = sorted({(r["commit"] or "?")[:9] for r in runs})
     out = [f"{len(runs)} simulated runs, sets {sorted({r['request']['set'] for r in runs})}, commits {commits}, "
-           f"{len(bad)} jobs without a result", touching(peaks(runs)),
+           f"{len(bad)} jobs without a result, counted as failures", touching(peaks(runs)),
            "steppers " + ", ".join(f"{k} {n}" for k, n in Counter(r["stepper"] for r in runs if r["executed"]).items()), "",
-           f"{'controller':22s}{'condition':17s}{'rooms':12s}{'with touch':>10s}  {'95%':10s}{'delivered':>10s}{'strict':>8s}{'doubt':>6s}{'refused':>8s}  causes of the rest"]
+           f"{'controller':22s}{'condition':17s}{'rooms':12s}{'with touch':>10s}  {'95%':10s}{'delivered':>10s}{'strict':>8s}{'doubt':>6s}{'refused':>8s}{'broke':>6s}  causes of the rest"]
     for z in rows:
         lo, hi = z["wilson95"]
         causes = ", ".join(f"{k} {v}" for k, v in z["causes"].items())
         out.append(f"{z['controller'][:21]:22s}{z['condition']:17s}{z['rooms']:12s}{z['with_touch']:>5d}/{z['n']:<4d}  "
-                   f"{100 * lo:3.0f}-{100 * hi:<3.0f}%   {z['delivered']:>8d}{z['strict']:>8d}{z['doubt']:>6d}{z['n'] - z['ran']:>8d}  {causes}")
+                   f"{100 * lo:3.0f}-{100 * hi:<3.0f}%   {z['delivered']:>8d}{z['strict']:>8d}{z['doubt']:>6d}{z['n'] - z['ran'] - z['unplanned']:>8d}{z['broke']:>6d}  {causes}")
     out += ["", "delivered with touch, of n, by task: familiar + unfamiliar rooms"]
     heads = list(dict.fromkeys((z["controller"], z["condition"]) for z in rows))
     find = {(z["controller"], z["condition"], z["rooms"]): z["tasks"] for z in rows}

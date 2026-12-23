@@ -5,14 +5,15 @@ from pathlib import Path
 import tempfile
 from types import SimpleNamespace
 import unittest
+from unittest.mock import patch
 
 import mujoco as mj
 import numpy as np
 
 import control
-from rig import api, g7 as sim
+from rig import api, g7 as sim, play
 from robot.home import state_hash
-from score import conditions, controllers, regress, run, sets, table, verdict
+from score import conditions, controllers, leaks, regress, replay, run, sets, table, verdict
 from score.observe import Observer
 from tests.test_score_verdict import run as made
 
@@ -305,7 +306,66 @@ def batch(folder, name, runs):
     return str(path)
 
 
+class Breaking(unittest.TestCase):
+    """Whatever breaks is a failure in every condition, with its text in the record."""
+    job = dict(set=sets.DEV, index=1, controller="known", conditions=["none", "firstbuild"])
+
+    def broken(self, where, executed, refusal):
+        runs = run.one(self.job)["runs"]
+        self.assertEqual([r["condition"]["name"] for r in runs], self.job["conditions"])
+        for r in runs:
+            self.assertEqual((r["executed"], r["refusal"], r["events"], r["cause"], r["metrics"]["broke"]), (executed, refusal, ["error"], "simulation", where))
+            self.assertEqual((r["delivered_with_touch"], r["delivered"], r["strict"]), (False, False, False))
+            self.assertIn("Not today", r["metrics"]["error"])
+        return runs
+
+    def test_planner_controller_and_run(self):
+        def bad(*_, **__):
+            raise RuntimeError("Not today")
+        with patch.object(controllers, "known", bad):
+            self.broken("planner", False, "other")
+        with patch.object(control, "make", bad):
+            self.broken("controller", True, None)
+
+        class Quits(play.HookPlayer):
+            def step(self, reading):
+                return bad() if self.k == 3 else super().step(reading)
+        with patch.object(control, "make", Quits), patch.object(replay, "check", lambda *_: None):     # its process would not know Quits
+            self.assertEqual([r["metrics"]["end_s"] for r in self.broken("run", True, None)], [.015, .015])
+
+    def test_a_controller_that_only_breaks_elsewhere(self):
+        make, calls = control.make, []
+
+        def sometimes(prog, spec, kin):
+            calls.append(1)
+            if len(calls) == 1:
+                raise RuntimeError("Not today")
+            return make(prog, spec, kin)
+        with patch.object(control, "make", sometimes), self.assertRaisesRegex(leaks.Leak, "in a world with other hidden errors"):
+            run.one(self.job)
+
+
 class Counting(unittest.TestCase):
+    def test_a_job_without_a_result_is_a_failure_in_every_condition(self):
+        lost = [dict(status=s, params=dict(set=sets.DEV, index=i, controller="known", conditions=["none", "mid"]), record=None, error="died", commit="c" * 40)
+                for i, s in ((5, "timeout"), (0, "error"))]
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(batch(d, "a", self.runs()[:1]))                 # one mug, no error, delivered
+            path.write_text(path.read_text() + "".join(json.dumps(x) + "\n" for x in lost))
+            runs, bad = table.load([str(path)])
+        rows = {z["condition"]: z for z in table.summary(runs) if z["rooms"] == "all"}
+        self.assertEqual([(z["with_touch"], z["n"], z["broke"], z["causes"]) for z in (rows["none"], rows["mid"])],
+                         [(1, 3, 2, dict(simulation=2)), (0, 2, 2, dict(simulation=2))])
+        self.assertEqual(list(rows["mid"]["tasks"]), ["block", "cup"])
+        self.assertIn("2 jobs without a result, counted as failures", table.text(table.summary(runs), runs, bad))
+
+    def test_the_order_of_the_final_set_is_known_without_opening_it(self):
+        with patch.object(sets, "read", side_effect=AssertionError):
+            for index, task, cell in ((0, "cup", "same"), (5, "mug", "item"), (62, "cup", "room"), (1499, None, "both")):
+                got = sets.identity(sets.FINAL, index)
+                self.assertEqual((got["task"], got["cell"]), (task or got["task"], cell))
+        self.assertEqual(sets.identity(sets.DEV, 5)["task"], "block")
+
     def runs(self):
         out = []
         for i, r in enumerate((made(), made([("collision", 4.)]), made(refusal="no_path"), made([("deep_contact", 4.)]))):

@@ -103,10 +103,10 @@ def stage(r):
 def cause(r):
     if delivered_with_touch(r):
         return "none"
+    if set(BROKEN) & set(r["events"]):
+        return "simulation"             # a planner or a controller that raised, too: metrics.broke says which
     if not r["executed"]:
         return "seeing" if r["refusal"] == "not_seen" else "refusing"
-    if set(BROKEN) & set(r["events"]):
-        return "simulation"
     pose = r["metrics"].get("pose")
     if pose and not pose["meets"]:      # the estimate was off by more than the limits of robot.home_percept.pose_score
         return "seeing"
