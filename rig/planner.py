@@ -66,7 +66,7 @@ def same_products(lib, n=400):
 @lru_cache(None)
 def library():
     """-> (compiled queries, MuJoCo library, None) or (None, None, reason)."""
-    path = ROOT / ".local" / "native" / "planner.so"
+    path = ROOT / ".local" / "native" / mj.__version__ / "planner.so"
     if not path.exists():
         return None, None, "rig/planner.c is not built, run native/build.sh"
     try:
