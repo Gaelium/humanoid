@@ -19,7 +19,8 @@ writes two lists for bodies.trial:one, package 6's scored runner, which takes "b
   hand_350.jsonl   the 350 requests, condition none: three robots, one after the other. The reference robot; the flat forearm with a slim and a broad hand;
                    and the flat forearm with two broad hands. First against third is the forearm and what every printed hand brings
                    (its drive and its toe), third against second the slim hand on one arm.
-  hand_dev75.jsonl the unfamiliar half of dev150 for the second robot, all four conditions. The other side is batch base02, controller known.
+  hand_dev75.jsonl the unfamiliar half of dev150 for the second robot, all four conditions. The other side is batch base03, controller known:
+                   python -m bodies.trial paired --base base03 --batch pkg5-dev75. base03 is the present robot, and both sides count hard hits.
 The commit must hold packages 5 and 6, as int-pkg5 does since dd3c728.
 """
 import argparse
