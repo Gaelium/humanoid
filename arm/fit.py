@@ -2,8 +2,9 @@
 
     python -m arm.fit FOLDER [--profile IN.json]      -> FOLDER/fit.json, and FOLDER/profile.json with the zeros put right
 
-FOLDER holds touches.jsonl and excite.jsonl from arm/calibrate.py and a filled measurements.json, whichever exist. The error ranges come out under the keys the simulator injects
-(rig.record.CONDITION): pos_mm, low_mm, zero_mrad, play_mrad, mu_scale. A key that the data cannot give is null
+FOLDER holds touches.jsonl and excite.jsonl from arm/calibrate.py and a filled measurements.json, whichever exist.
+The error ranges come out under the keys the simulator injects (rig.record.CONDITION): pos_mm, low_mm, zero_mrad,
+play_mrad, mu_scale. A key that the data cannot give is null
 in ``ranges`` with the reason in ``unknown``; arm/predict.py then uses its assumption for that key and says so.
 
 touches   the grip-face edge of the fixed finger on nine printed crosses, torque off, each reached once moving

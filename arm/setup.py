@@ -24,6 +24,9 @@ ASK = {
 OWNER = Path(os.environ.get("ARM_CONFIG") or HERE.parent / "private" / "arm.json")
 
 
+owner_present = False           # set by arm/run.py from --owner-at-the-switch
+
+
 class Refused(SystemExit):
     pass
 

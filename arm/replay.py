@@ -52,7 +52,8 @@ def replay(rows, errors=None, seed=0):
     diff, load = np.array(diff), np.array(load)
     rms = lambda x: np.sqrt(np.mean(np.square(x), axis=0))
     out = dict(source=head["source"], readings=len(diff), seconds=round(reads[-1]["t"] - reads[0]["t"], 1),
-               rms_mrad=(1e3 * rms(diff)).round(2), worst_mrad=round(float(1e3 * np.abs(diff).max()), 1), rms_load=rms(load).round(3), rms_jaw_mm=round(float(rms(np.array(jaw_mm))), 2))
+               rms_mrad=(1e3 * rms(diff)).round(2), worst_mrad=round(float(1e3 * np.abs(diff).max()), 1),
+               rms_load=rms(load).round(3), rms_jaw_mm=round(float(rms(np.array(jaw_mm))), 2))
     if test:
         clock.t += .5
         bus.advance()
@@ -72,7 +73,8 @@ def job(p):
     with tempfile.TemporaryDirectory(prefix="arm-") as tmp:
         for n, t in enumerate(p["tests"]):
             path = Path(os.environ.get("SIMQ_OUT", tmp)) / f"run{n}.jsonl"
-            r = trial.run(t, setup.mock_config("left", p.get("jaw", "parallel48")), p["condition"], p["seed"] + n, stream=path, folder=Path(tmp) / str(n), name="arm-replay", index=n)
+            r = trial.run(t, setup.mock_config("left", p.get("jaw", "parallel48")), p["condition"], p["seed"] + n,
+                          stream=path, folder=Path(tmp) / str(n), name="arm-replay", index=n)
             rows = record.read_stream(path)
             out.append(dict(test=t, record=r, with_its_errors=replay(rows, simbus.errors(p["condition"], p["seed"] + n), p["seed"] + n), without=replay(rows)))
     return json.loads(json.dumps(dict(runs=[o.pop("record") for o in out], replays=out)))

@@ -104,7 +104,8 @@ def freeze(batches):
                 why[c] = why.get(c, 0) + m
         objects[r["object"]] = dict(
             expected_rate=round(float(k.mean() / n), 3), expected_rate_95=[round(float(x), 3) for x in np.quantile(means, (.025, .975))],
-            worked=int(k.sum()), of=int(n * len(k)), per_arm=k.tolist(), twenty_tries_90=[int(np.quantile(k, .05, method="lower")), int(np.quantile(k, .95, method="higher"))],
+            worked=int(k.sum()), of=int(n * len(k)), per_arm=k.tolist(),
+            twenty_tries_90=[int(np.quantile(k, .05, method="lower")), int(np.quantile(k, .95, method="higher"))],
             size_m=r.get("size"), without_errors=[r["perfect"]["worked"], r["perfect"]["of"]], outcomes=why, places_refused=r["places_refused"], tests=r["tests"])
     return dict(format="arm-prediction/1", status="calibrated" if g["calibrated"] else "uncalibrated", jaw=g["jaw"], profile=g["profile"], simulated=True,
                 commit=g["commit"], code=g["code"], batches=batches, seed=SEED, arm_seeds=got[0]["arms"] and [a["arm"] for a in got[0]["arms"]], ranges=g["ranges"],

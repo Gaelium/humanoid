@@ -189,7 +189,8 @@ def main():
     ap.add_argument("--fast", action="store_true", help="mock arm only: made-up time, no bridge process")
     a = ap.parse_args()
     if a.do == "bridge":
-        setup.guard(setup.owner_config(), a.owner_at_the_switch)
+        setup.owner_present = a.owner_at_the_switch
+        setup.guard(setup.owner_config(), setup.owner_present)
         from .bridge.__main__ import main as bridge
         sys.argv = ["arm.bridge", "--ws-port", a.url.rsplit(":", 1)[1], "--watchdog-ms", "450"]
         return bridge()

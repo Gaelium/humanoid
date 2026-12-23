@@ -11,6 +11,7 @@ from unittest import mock
 import numpy as np
 
 from arm import calibrate, checklist, fit, link, player, predict, robot, run, setup, simbus, stopkey, trial
+from arm.bridge import drivers
 from rig import api, play, record
 
 CONFIG = setup.mock_config("left", "parallel48")
@@ -257,6 +258,11 @@ class Owner(unittest.TestCase):
             robot.ArmRobot(self.real(), None, None, owner=False)
         with mock.patch.dict(os.environ, SIMQ_HOME="x"), self.assertRaises(setup.Refused):
             robot.ArmRobot(self.real(), None, None, owner=True)
+        for protocol in (n for n in drivers.available() if n != "mock"):    # nor the bridge's own driver, however it is started
+            with self.assertRaises(PermissionError), mock.patch.object(setup, "owner_config", self.real):
+                drivers.create(protocol)
+        self.assertGreater(len(drivers.available()), 1)
+        drivers.create("mock")
 
     def test_stop_key_runs_in_its_own_thread(self):
         master, slave = os.openpty()

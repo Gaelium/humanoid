@@ -52,7 +52,8 @@ STEPS = (
 )
 STOP = ("Any key stops the arm at once. If the screen says TORQUE MAY STILL BE ON, switch the arm's power off: "
         "no program can do it for you then. Without torque the arm drops, so keep hands and glass from under it.")
-CSS = """@page{size:letter;margin:13mm}body{font:9.8pt/1.34 Helvetica,Arial,sans-serif;color:#172d3f;margin:0;max-width:190mm}
+CSS = """@page{size:letter;margin:13mm}
+body{font:9.8pt/1.34 Helvetica,Arial,sans-serif;color:#172d3f;margin:0;max-width:190mm}
 h1{font-size:17pt;margin:0 0 1mm}h2{font-size:12pt;margin:3.2mm 0 .6mm}p{margin:.4mm 0 1mm}ul{list-style:none;margin:0;padding:0}
 li{padding:.55mm 0 .55mm 6.5mm;position:relative}li:before{content:"";position:absolute;left:0;top:1.3mm;width:3.2mm;height:3.2mm;border:.3mm solid #172d3f}
 .stop{border:.6mm solid #a03020;padding:1.6mm 2.5mm;margin:2.5mm 0}table{border-collapse:collapse;width:100%;margin:2mm 0}

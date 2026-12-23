@@ -1,7 +1,8 @@
 """Every fault must stop the loop: one injected fault per try, before the grasp, while carrying, before the release.
 
     python -m simq smoke --entry arm.faults:job --params '{"kinds": ["hang"], "moments": ["carrying"]}'
-    python -m simq submit --track pkg4 --exclusive --batch NAME --entry arm.faults:job --jobs FILE      (--jobs from arm.faults:jobs)
+    python -m arm.faults > FILE; python -m simq submit --track pkg4 --exclusive --batch NAME --entry arm.faults:job --jobs FILE
+    python -m arm.faults NAME > arm/results/faults.json         after the batch
 
 The mock arm runs behind the real bridge code in its own process, on the wall clock. Times are measured on the
 machine's monotonic clock, which both processes share: from the injection to the loop's stop, and to the bus
@@ -15,6 +16,7 @@ import json
 import os
 from pathlib import Path
 import socket
+import sys
 import tempfile
 import time
 
@@ -136,5 +138,15 @@ def jobs(**more):
     return "\n".join(json.dumps(dict(kinds=[k], **more)) for k in KINDS) + "\n"
 
 
+def table(batch):
+    """Every fault of a finished batch -> {commit, ok, of, rows}, for a data file."""
+    from simq import store
+    got = store.results(batch)
+    runs = [r for g in got if g["status"] == "done" for r in g["record"]["runs"]]
+    rows = [dict(r["metrics"]["fault"], stop=r["metrics"]["stop"], detail=r["metrics"]["detail"]) for r in runs]
+    return dict(batch=batch, source="mock", simulated=True, commit=sorted({g["commit"] for g in got}), jobs=[sum(g["status"] == "done" for g in got), len(got)],
+                ok=sum(r["ok"] for r in rows), of=len(KINDS) * len(MOMENTS), rows=rows)
+
+
 if __name__ == "__main__":
-    print(jobs(), end="")
+    print(json.dumps(table(sys.argv[1]), indent=1) if len(sys.argv) > 1 else jobs().strip())

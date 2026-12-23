@@ -9,5 +9,22 @@
     checklist           the owner's page, generated
     bridge, bf, models  copies with their licences; arm/sources.json has commits, hashes and edits
 
-Nothing in here has moved a real arm. Agents may only use the mock.
+Nothing in here has moved a real arm. Agents may only use the mock. Importing this package puts the owner's guard in
+front of every bus driver of the bridge except the mock, also for ``python -m arm.bridge``, whose files stay unmodified.
 """
+from .bridge import drivers as _drivers
+
+_create = _drivers.create
+
+
+def _guarded(protocol):
+    if protocol != "mock":
+        from . import setup
+        try:
+            setup.guard(setup.owner_config(), setup.owner_present)
+        except setup.Refused as e:
+            raise PermissionError(str(e)) from None
+    return _create(protocol)
+
+
+_drivers.create = _guarded
