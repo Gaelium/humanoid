@@ -80,8 +80,8 @@ class Kernel(ct.Structure):
 
 
 class Tick(ct.Structure):
-    _fields_ = [*fields((P, "m d contact alias first second robot ground allowed ha hb least")), ("moment", P * 2), ("force", P * 2),
-                *fields((P, "pairs close"), (I, "room npair floor base bad nclose"), (I * 12, "ids q dof")), ("wheel", I * 3), ("wvel", I * 2),
+    _fields_ = [*fields((P, "m d contact alias first second robot ground ha hb least")), ("moment", P * 2), ("force", P * 2),
+                *fields((P, "pairs touch close"), (I, "room npair floor base ntouch nclose"), (I * 12, "ids q dof")), ("wheel", I * 3), ("wvel", I * 2),
                 *fields((I, "blank2"), (D * 12, "nominal limit qmin qmax"),
                         (D, "track radius hub hypot maximum_moment maximum_force margin_static"),
                         (D * 12, "peak speed rms"), (D * 3, "loads support"), (D, "actual_limit slip margin low cop"),
@@ -95,7 +95,7 @@ class Drive(ct.Structure):
                       (D * 12, "err_sq max_err"), (D * 2, "odometry"), (D, "excess slew"), (D * 64, "proposal"))
 
 
-SUPPORT, CLEARANCE, STATIC, NORMS, COLLISION = 1, 2, 4, 8, 16
+SUPPORT, CLEARANCE, STATIC, NORMS = 1, 2, 4, 8
 
 
 def library():
@@ -287,7 +287,7 @@ class Sampler:
             alias[a] = b
         room = max(4096, 4 * m.ngeom)
         flags = {n: np.isin(np.arange(m.ngeom), list(x)).astype(np.uint8) for n, x in (("robot", mon.robot), ("ground", mon.ground))}
-        self.keep = keep = dict(alias=alias, allowed=np.zeros((m.ngeom, m.ngeom), np.uint8), pairs=np.zeros((room, 2), np.int32), **flags)
+        self.keep = keep = dict(alias=alias, pairs=np.zeros((room, 2), np.int32), touch=np.zeros(room, np.int32), **flags)
         box = mon.clearance.bounds if mon.clearance is not None else None
         if box is not None:
             keep.update(first=box.ids[0].astype(np.int32), second=box.ids[1].astype(np.int32), ha=np.ascontiguousarray(box.ha),
@@ -295,7 +295,7 @@ class Sampler:
         self.box, self.parts = box, {}
         base = m.body("base").id
         self.k = k = Tick(m=m._address, d=v._address, contact=ct.cast(physics.mj_contactForce, P).value, room=room,
-                          npair=0 if box is None else len(box.least), floor=mon.floor, base=base, bad=-1, track=mon.b.d.track,
+                          npair=0 if box is None else len(box.least), floor=mon.floor, base=base, track=mon.b.d.track,
                           radius=s.d.wheel_radius, hub=s.d.track / 2, hypot=math.hypot(.37, mon.b.d.track / 2),
                           maximum_moment=mon.max_moment, maximum_force=mon.max_force, margin_static=mon.static,
                           actual_limit=s.actual_limit, slip=mon.slip, margin=mon.margin,
@@ -309,16 +309,9 @@ class Sampler:
                             peak=s.peak, speed=s.speed, rms=s.rms, loads=mon.loads).items():
             view(getattr(k, name))[:] = x
         s.peak, s.speed, s.rms, mon.loads = (view(x) for x in (k.peak, k.speed, k.rms, k.loads))
-        self.at, self.given, self.size = ct.addressof(k), None, 0
+        self.at = ct.addressof(k)
         self.forward, self.velocity = v.body("base").xmat.reshape(3, 3)[:, 0], v.qvel[:3]
         self.contact = v
-
-    def allow(self, allowed):
-        table = self.keep["allowed"]
-        table[:] = 0
-        for a, b in allowed:
-            table[a, b] = table[b, a] = 1
-        self.given, self.size = allowed, len(allowed)
 
     def housing(self, t):
         """The reference check on the pairs that C could not rule out. Each pair is a product of its own, so a
@@ -342,8 +335,6 @@ class Sampler:
     def sample(self, t, delta, allowed):
         mon, k, s = self.mon, self.k, self.mon.servo
         mon.t, mon.delta = t, delta
-        if allowed is not self.given or len(allowed) != self.size:
-            self.allow(allowed)
         speed = self.forward @ self.velocity
         need = self.lib.tick(self.at, t, delta, speed, 0)
         if need == SUPPORT:
@@ -367,9 +358,11 @@ class Sampler:
         if n > k.room:
             raise ArithmeticError("More contacts than the kernel can list")
         pairs = list(map(tuple, self.keep["pairs"][:n].tolist()))
-        mon.flag("collision", bool(need & COLLISION), .02)
-        if need & COLLISION and not hasattr(mon, "first_pair"):
-            a, b = pairs[k.bad]
+        # Only contacts of the robot are looked up, in the set itself: a change of the set counts at once.
+        bad = next((x for x in map(pairs.__getitem__, self.keep["touch"][:k.ntouch].tolist()) if x not in allowed and x[::-1] not in allowed), None)
+        mon.flag("collision", bad is not None, .02)
+        if bad and not hasattr(mon, "first_pair"):
+            a, b = bad
             mon.first_pair = mon.m.geom(a).name, mon.m.geom(b).name if b >= 0 else "fabric"
         return pairs
 

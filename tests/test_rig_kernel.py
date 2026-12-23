@@ -108,6 +108,23 @@ class SameBits(unittest.TestCase):
             self.assertTrue(guide["stop_ms"] > 0 and guide["impulse_Ns"] > 0 and guide["helper_ms"] > 0)
             self.assertTrue(jaw["over_ms"] > 0 and jaw["probe_samples"] > 0 and jaw["limited_ms"] > 0 and jaw["curve"] > 1)
 
+    def test_allowed_pairs_are_read_at_every_tick(self):
+        """One pair takes the place of another in the same set, so that neither the object nor its size changes."""
+        for r in (robot(sim.PythonStepper), robot(kernel.CStepper)):
+            r.stepper.block(0, 1)
+            pad, floor = r.m.geom("alpad").id, r.mon.floor
+            r.v.contact[0].geom[:] = pad, floor
+            allowed, run = {(floor, pad), (1, 2)}, []
+            for out, into in (((), ()), ((floor, pad), (3, 4)), ((3, 4), (pad, floor)), ((pad, floor), (5, 6))):
+                allowed.discard(out)
+                if into:
+                    allowed.add(into)
+                self.assertEqual(len(allowed), 2)
+                self.assertIn((pad, floor), r.mon.sample(.5, .02, allowed))
+                run.append(r.mon.consecutive["collision"])
+            self.assertEqual(run, [0, .02, 0, .02])
+            self.assertEqual(r.mon.first_pair, ("alpad", "floor"))
+
     def test_square_is_python_power(self):
         x = np.random.default_rng(5).normal(size=50000)
         self.assertEqual(sum(kernel.library()[0].square(float(z)) != z**2 for z in x), 0)

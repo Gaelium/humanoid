@@ -326,7 +326,7 @@ int block(Kernel *k, long long i, int n) {
 }
 
 /* ---- robot.monitor.Monitor.sample, once per 5 ms tick ---- */
-enum {SUPPORT = 1, CLEARANCE = 2, STATIC = 4, NORMS = 8, COLLISION = 16};
+enum {SUPPORT = 1, CLEARANCE = 2, STATIC = 4, NORMS = 8};
 #define JOINTS 12
 #define MARGIN 1.e-12                                   /* far above the rounding error of any screened value */
 
@@ -335,11 +335,11 @@ typedef struct {
     const mjData *d;
     void (*contact)(const mjModel *, const mjData *, int, mjtNum *);
     const int *alias, *first, *second;                  /* per geom, and the clearance pairs */
-    const unsigned char *robot, *ground, *allowed;      /* per geom, per geom, ngeom x ngeom */
+    const unsigned char *robot, *ground;                /* per geom */
     const double *ha, *hb, *least;
     const double *moment[2], *force[2];
-    int *pairs, *close;                                 /* out: (room, 2), and the undecided clearance pairs */
-    int room, npair, floor, base, bad, nclose;
+    int *pairs, *touch, *close;                         /* out: (room, 2), contacts of the robot, undecided clearance pairs */
+    int room, npair, floor, base, ntouch, nclose;
     int ids[JOINTS], q[JOINTS], dof[JOINTS], wheel[3], wvel[2], blank2;
     double nominal[JOINTS], limit[JOINTS], qmin[JOINTS], qmax[JOINTS];
     double track, radius, hub, hypot, maximum_moment, maximum_force, margin_static;
@@ -420,7 +420,7 @@ static double norm(const double *x) { return sqrt(x[0] * x[0] + x[1] * x[1] + x[
    support loads have been filled in by Python. Returns what Python has to finish. */
 int tick(Tick *k, double t, double delta, double speed, int given) {
     const mjData *d = k->d;
-    int need = 0, npair = 0;
+    int need = 0;
     if (!given && supports(k))
         return SUPPORT;
     sense(k);
@@ -444,7 +444,7 @@ int tick(Tick *k, double t, double delta, double speed, int given) {
     for (int n = 0; n < 2; n++)
         if (!(norm(k->moment[n]) <= k->maximum_moment * (1. - MARGIN)) || !(norm(k->force[n]) <= k->maximum_force * (1. - MARGIN)))
             need |= NORMS;
-    k->bad = -1;
+    k->ntouch = 0;                                      /* Python looks these up in the live set of allowed pairs */
     for (int c = 0; c < d->ncon && c < k->room; c++) {
         int a = d->contact[c].geom[0], b = d->contact[c].geom[1];
         a = a >= 0 ? k->alias[a] : a;
@@ -456,11 +456,10 @@ int tick(Tick *k, double t, double delta, double speed, int given) {
         }
         k->pairs[2 * c] = a;
         k->pairs[2 * c + 1] = b;
-        npair += 1;
-        if (k->bad < 0 && a >= 0 && k->robot[a] && !(k->ground[a] && b == k->floor) && (b < 0 || !k->allowed[a * k->m->ngeom + b]))
-            k->bad = c;
+        if (a >= 0 && k->robot[a] && !(k->ground[a] && b == k->floor))
+            k->touch[k->ntouch++] = c;
     }
-    return k->bad < 0 ? need : need | COLLISION;
+    return need;
 }
 
 /* ---- fable.servo.JointInstrumented.drive, once per 5 ms tick ---- */
