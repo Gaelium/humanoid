@@ -145,6 +145,46 @@ class Feel(unittest.TestCase):
         self.assertFalse(log["retry"]["on"])
         self.assertIn("prog.width", log["retry"]["why"])
 
+    def test_a_second_attempt_keeps_the_height_that_the_first_one_felt(self):
+        _, prog = spoon()
+        robot = attempts.Robot(prog.c, prog)
+        for options, felt in ((dict(feel=True, retry=True), [1]), (dict(retry=True), [2])):
+            ctl = control.make(prog, robot.spec, robot.kin, **options)
+            ctl.k = round(next(s.t0 for s in ctl.prog.segments if s.name == "Enter") / .005)
+            r, phases, tries = robot.connect(), [], []
+            while True:
+                n = sum(p == "+feel" for p in phases[-200:])
+                r = replace(r, t=r.t + .01, wrist_N={"a": 5. * (n * .005 > .6), "b": 0.}, jaw={"a": 0. if phases[-1:] == ["Grip"] else .09, "b": .09})
+                c = ctl.step(r)
+                if c is None:
+                    break
+                if c.phase == "+feel" and phases[-1:] != ["+feel"]:
+                    tries.append(ctl.attempt)
+                phases.append(c.phase)
+            self.assertEqual((tries, ctl.attempt, ctl.log["retry"]["gave_up"]), (felt, 2, True), options)
+            self.assertEqual([x["held"] for x in ctl.log["retry"]["checks"]], [False, False])
+
+    def test_the_hand_beside_a_dish_never_jumps_and_keeps_what_the_camera_corrected(self):
+        case = sets.request("dev150", 18)
+        prog = controllers.known(controllers.brief(case, {}), case["room"]).prog
+        robot = attempts.Robot(dict(prog.c, mode="E"), prog)
+        ctl = control.make(prog, robot.spec, robot.kin, feel=dict(speed=.004))
+        ctl.k = round(next(s.t0 for s in ctl.prog.segments if s.name == "Enter") / .005)
+        ctl.reading = robot.connect()
+        ctl.plain = play.HookPlayer.step(ctl, ctl.reading)
+        for k in "ab":
+            ctl.trim[k][:] = .004, -.003, .006, 0.
+        part, = ctl.parts
+        tag = part.probe["tag"]
+        feeling, z = [], []
+        for c in part.beside():
+            z.append(ctl.height(tag, c.q[tag]))
+            feeling.append(c.phase == "+feel")
+        fall, feeling = -np.diff(z) / .005, np.array(feeling)
+        self.assertLessEqual(fall[feeling[1:]].max(), .004 + 1e-6)      # the step into the first tick of feeling is in it
+        for k in "ab":
+            np.testing.assert_allclose(ctl.trim[k], (.004, -.003, 0., 0.), atol=1e-9)   # nothing was felt: planned height
+
     def test_needs_a_cell(self):
         bench = Bench(0.)
         with self.assertRaises(ValueError):
@@ -238,7 +278,9 @@ class Clock(unittest.TestCase):
         self.assertGreater(attempts.allowance(prog, dict(feel=dict(speed=.0005)))["feel"], 1.9 * z["feel"])
         both = attempts.allowance(prog, dict(feel=True, retry=True, look=True))
         self.assertAlmostEqual(both["look"], 1.9)
-        self.assertAlmostEqual(both["retry"], (grip.t1 - grip.t0) + 3 * (enter.t1 - enter.t0) + 1.08 + z["feel"] + 1.9 + 2 * 3.9)
+        self.assertAlmostEqual(both["retry"], (grip.t1 - grip.t0) + 3 * (enter.t1 - enter.t0) + 1.08 + 1.9 + 2 * 3.9)
+        alone = attempts.allowance(prog, dict(retry=True))["retry"]     # then the second attempt is the one that feels
+        self.assertAlmostEqual(alone, both["retry"] - 1.9 + z["feel"])
         self.assertEqual(attempts.allowance(prog, {}), {})
         for options, phase, ticks, late in ((dict(look=True), "+Look", 380, 381), (dict(feel=True), "+Look", 0, 1), (dict(look=True), "+feel", 0, 1),
                                             (dict(look=True), "+Rest", 0, 1), ({}, "+feel", 0, 1)):

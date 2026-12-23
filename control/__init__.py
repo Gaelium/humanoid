@@ -7,7 +7,7 @@ existing dish-landing and scrub-pressure hooks fed from readings.
 feel    True, or a dict of control.feel.Settings: feel for the surface before the grasp
 look    True, or a dict of control.look.Settings: correct the hand from a wrist camera over the last centimetres
 retry   True, or a dict of control.retry.Settings: check the grip and try a missed grasp once more. The second attempt
-        feels for the surface even when ``feel`` is off
+        feels for the surface when ``feel`` is off. Otherwise the height is known by then
 clear   True: first move the canister that control.clear.plan put into the program
 
 The hand with sprung tips is not an option of the controller but the hand "sprung" (control/sprung.py). Tell ``feel`` its

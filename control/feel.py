@@ -101,6 +101,7 @@ class Feel(Part):
         self.at = "Enter" if self.on and clearance(prog, self.tag, "Enter")[0] < settings.near else "Grip"
         self.ramp = prog.segments[names.index(self.at) - 1]     # the hand rises to the hover height during this one
         self.now, self.z = None, 0.
+        self.done = False           # the height found once holds to the end of the run
         self.probe, self.checks = None, 0
         if len(ctl.arms) == 2 and d["item"] in ("plate", "bowl"):
             from .probe import find
@@ -111,30 +112,34 @@ class Feel(Part):
     def beside(self):
         """Touch the bare surface with one hand, then move both hands by what it found."""
         ctl, s, tag, log = self.ctl, self.s, self.probe["tag"], self.ctl.log["feel"]
-        start = ctl.plain.q[tag]
+        start, level = ctl.plain.q[tag], ctl.trim[tag] * (1., 1., 0., 1.)
         yield from ctl.swing("Probe", tag, self.probe["over"])
+        if ctl.trim[tag][2]:                        # the search starts at the believed height, without a jump
+            yield from ctl.glide("Probe", {tag: level})
         yield from ctl.swing("Probe", tag, self.probe["above"])
         found = yield from touch(ctl, tag, s, 0., -s.hover - s.depth, log)
         yield from rise(ctl, tag, ctl.trim[tag][2] + CLEAR, s.away)
-        yield from ctl.glide("Back off", {tag: np.zeros(4)}, s.away)
+        yield from ctl.glide("Back off", {tag: level}, s.away)
         yield from ctl.swing("Probe", tag, self.probe["over"])
         yield from ctl.swing("Probe", tag, start)
         z = 0. if found is None else found + s.hover
         log.update(probe=tag, touch_mm=None if found is None else 1e3 * z, trim_mm=1e3 * z)
-        yield from ctl.glide("Probe", {k: np.array([0., 0., z, 0.]) for k in ctl.arms})
+        yield from ctl.glide("Probe", {k: ctl.trim[k] * (1., 1., 0., 1.) + (0., 0., z, 0.) for k in ctl.arms})
 
     def during(self, name, u):
         if self.on and self.now is self.ramp:
             self.ctl.trim[self.tag][2] = self.z + (self.s.hover - self.z) * u ** 3 * (10 - 15 * u + 6 * u * u)
 
     def before(self, name):
-        if self.ctl.attempt < self.first:
+        if self.ctl.attempt < self.first or self.done:
+            self.now = None
             return
         if self.checks and name == "Enter":         # the search for the place was made before the start, but it is paid for
             self.ctl.log["feel"]["search_s"] = yield from self.ctl.think("Probe", self.checks)
             self.checks = 0
         if self.probe and name == "Enter":
             yield from self.beside()
+            self.done = True
         self.now, trim = self.ctl.segment(), self.ctl.trim[self.tag]
         self.z = float(trim[2])
         if self.on and name == self.at:
@@ -144,6 +149,7 @@ class Feel(Part):
             found = yield from touch(self.ctl, self.tag, self.s, self.s.hover, end, self.ctl.log["feel"])
             z = 0. if found is None else found + max(self.s.gap, self.clear if self.clear > .002 else self.s.gap)
             yield from settle(self.ctl, self.tag, z, self.ctl.log["feel"], self.s.away)
+            self.done = True
 
 
 def touch(ctl, tag, s, z, end, log):

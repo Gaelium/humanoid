@@ -53,7 +53,7 @@ def allowance(prog, options):
         seconds["clear"] = prog.clear.duration
     r, way = settings(retry, "retry"), enter.t1 - enter.t0
     search = core.SETUP + core.CHECK * sum(retry.POSES) * len(r.along)
-    again = grip.t1 - grip.t0 + way + search + seconds["feel"] + seconds["look"] * bool(options.get("look"))
+    again = grip.t1 - grip.t0 + way + search + seconds["feel"] * (not options.get("feel")) + seconds["look"] * bool(options.get("look"))
     seconds["retry"] = r.tries * again + (r.tries + 1) * (way + LEAVE)      # the last failure is left as well
     return {k: v for k, v in seconds.items() if options.get(k)}
 
