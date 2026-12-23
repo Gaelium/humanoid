@@ -96,10 +96,11 @@ def request(index, public=None):
 
 def one(p):
     """simq entry: score.run:one on this list, planned by control.clear. {"index": 0, "conditions": ["none"], "options": {}}"""
+    from rig.planner import accelerate
     from score import controllers, run, sets
 
-    def known(case, room, **planner):
-        prog, info = clear.plan(case, room, **planner)
+    def known(case, room, fast=True):
+        prog, info = clear.plan(case, room, accelerate if fast else None)
         return controllers.Plan(prog, None if prog else "no_path", room, dict(clear=info))
     with patch.object(controllers, "known", known), patch.object(run, "KEEP", [*run.KEEP, "canister"]), \
             patch.object(sets, "request", lambda name, index, claim=None, public=sets.request: request(index, public)), \

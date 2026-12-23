@@ -377,7 +377,7 @@ class Clear(unittest.TestCase):
         prog, _ = self.program(controllers.anonymous(scene.request(0)["room"]))
         found = iter(((prog, dict(refused=None)), (None, dict(refused="canister"))))    # planned, then refused
 
-        def plan(case, room, fast=True):
+        def plan(case, room, prepare):
             return next(found)
         lines = []
         with patch.object(clear, "plan", plan):
