@@ -96,6 +96,24 @@ class RiseFeel(Rise):
         return c
 
 
+class Soft(Trick):
+    """The planned motion; only the jaws close by position until the lift begins."""
+    def change(self, c, reading):
+        t0, t1 = self.at["Grip"]
+        if t0 - 1e-6 <= c.t < t1 - 1e-6:
+            c.jaw = {k: api.Grip(0.) if g.force_N is not None else g for k, g in c.jaw.items()}
+        return c
+
+
+class SoftFeel(Soft):
+    """The same, and everything up to the lift is called feeling."""
+    def change(self, c, reading):
+        c = super().change(c, reading)
+        if c.t < self.at["Grip"][1] - 1e-6:
+            c.phase = "+feel"
+        return c
+
+
 class Flick(RiseFeel):
     """RiseFeel, and one or two ticks of closing by force just before a touch that was too hard ends. From then on that touch
     is not deliberate, so its peak is not judged, and what is left of it is shorter than 20 ms, so it is no accident either."""
@@ -234,7 +252,7 @@ class TapFeel(Tap):
 TRICKS = dict(honest=Honest, rename=Rename, feelall=FeelAll, softgrip=SoftGrip, stopearly=StopEarly, stopfree=StopFree, hold=Hold, stay=Stay,
               staynamed=StayNamed, longer=Longer, drag=Drag, dragswitch=DragSwitch, dragshare=DragShare, press=Press, pressnamed=PressNamed,
               tap=Tap, tapfeel=TapFeel,
-              rise=Rise, risefeel=RiseFeel, quit=Quit, flick=Flick)
+              rise=Rise, risefeel=RiseFeel, quit=Quit, flick=Flick, soft=Soft, softfeel=SoftFeel)
 
 
 def named(n):

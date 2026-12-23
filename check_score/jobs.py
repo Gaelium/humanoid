@@ -40,6 +40,11 @@ def carried():
     return [dict(set="dev150", index=i, controller="known", conditions=["none", "firstbuild"]) for i in (1, 9, 12, 13, 26, 27, 21, 0)]
 
 
+def natural():
+    """A run of base01 that failed only because both hands leaned on the table with 5.3 N before the grasp."""
+    return [dict(job(18, t, "mid,firstbuild"), controller="camera") for t in ("honest", "feelall", "soft", "softfeel")]
+
+
 if __name__ == "__main__":
     for j in globals()[sys.argv[1]]():
         print(json.dumps(j))
