@@ -125,11 +125,12 @@ def _one(p, box):
         raise ValueError(f"Unknown controller {name}")
     if name == "camera":
         case["camera_mount"] = controllers.MOUNT
-        calibration, image = controllers.picture(case, room, hidden("camera"))
+        frames = controllers.picture(case, room, hidden("camera"), **({"second": True} if p.get("planner", {}).get("second") else {}))
+        image = frames[1]
     broken, plan_s = {}, 0.
     planner_, how = _planner(name, box, back)
     try:
-        *plan, plan_s = planner_(case, *((calibration, image.copy()) if name == "camera" else (controllers.anonymous(copy.deepcopy(room)),)), **p.get("planner", {}))
+        *plan, plan_s = planner_(case, *([x.copy() if isinstance(x, np.ndarray) else x for x in frames] if name == "camera" else (controllers.anonymous(copy.deepcopy(room)),)), **p.get("planner", {}))
         plan = controllers.Plan(*plan)
     except leaks.Leak:
         raise
@@ -149,6 +150,8 @@ def _one(p, box):
         from robot.home_percept import pose_score
         from robot.ledger import digest
         hashes["image"] = digest(image.astype("<u2").tobytes())
+        if len(frames) > 2:
+            hashes["image2"] = digest(frames[3].astype("<u2").tobytes())
         if plan.believed:                       # scoring only, after the program is fixed
             metrics["pose"] = pose_score(room, plan.believed)
             metrics["unseen"] = [n for n in ("upper_unit",) if n in conditions.fixtures(room) and n not in conditions.fixtures(plan.believed)]

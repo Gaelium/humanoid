@@ -5,7 +5,9 @@ camera  one depth frame from the stowed robot, then the same planner on the esti
         mode S (one frame plus near side planes) with the direct mug estimator of cx/join.py, called without the
         git checks of that module. It does not see the overhead cabinet, and it guesses mass and friction.
 
-Switches of the planning step ("planner" in a job, all off): roomy and wide (both controllers), cabinet and rears (camera only). Package 3 writes them.
+Switches of the planning step ("planner" in a job, all off): roomy and wide (both controllers), cabinet, rears and second (camera only). Package 3
+writes them. ``second`` is a second depth camera on the left post, for obstacles alone: hardware that the home robot does not have, so it is
+never the default and is scored apart.
 
 What a planner gets is its arguments and nothing else: a brief without seed, cell or set name, and either a room
 description or a frame. The caller keeps the true room, the errors and the seeds.
@@ -84,12 +86,15 @@ def known(case, room, **options):
     return _plan(case, room, options)
 
 
-def camera(case, calibration, image, mug="direct", cabinet=False, rears=False, **options):
-    """``cabinet``, ``rears``: package 3, see more of the room in the same frame (control/see.py)."""
+def camera(case, calibration, image, *other, mug="direct", cabinet=False, rears=False, second=False, **options):
+    """``cabinet``, ``rears``: package 3, see more of the room in the same frame (control/see.py). ``second``: and in ``other``, the calibration
+    and image of the second camera."""
     from fable import sight
     from robot.depth_pose import Unseen
     if mug not in ("direct", "fitted"):
         raise ValueError("mug is direct or fitted")
+    if len(other) != 2 * bool(second):
+        raise ValueError("The switch second goes with one further frame")
     try:
         if case["task"] == "mug" and mug == "direct":
             from cxsense import optics, rim
@@ -100,22 +105,28 @@ def camera(case, calibration, image, mug="direct", cabinet=False, rears=False, *
     except Unseen as why:
         return Plan(refusal="not_seen", info=dict(unseen=str(why)))
     look = [n for n, on in (("cabinet", cabinet), ("rears", rears)) if on]
-    if not look:
+    if not look and not second:
         return _plan(case, room, options)
     from control import see
-    room, note = see.more(room, [(calibration, image)], look)
+    room, note = see.more(room, [(calibration, image), *([other] if second else [])], look)
     plan = _plan(case, room, options, note["think_s"])
     plan.info["seen"] = note
     return plan
 
 
-def picture(case, room, seed):
-    """World side, not controller side: one frame of the true room. Only nominal calibration and pixels leave."""
+def picture(case, room, seed, second=False):
+    """World side, not controller side: one frame of the true room. Only nominal calibration and pixels leave. ``second``: another calibration
+    and image behind them, from the camera on the left post, with errors of its own. Its housing and its cable are not simulated."""
     from fable import hardware
     from fable.world import settings, stub_plan
     from robot import home_view
     _, m, v, _, _ = hardware.build(settings(case, room), stub_plan())
     calibration, _, image = home_view.camera_frame(dict(camera_mount=case["camera_mount"], seed=seed), m, v)
+    if second:
+        from control import see
+        from robot import depth
+        nominal = see.second()
+        return calibration, image, nominal, depth.Synthetic(nominal, seed + 1000003).read(m, v)
     return calibration, image
 
 

@@ -14,6 +14,13 @@ conditions none, tuned, mid, firstbuild. They were made with score.run jobs --fi
 score.table compare wants the same requests on both sides, so cut a longer baseline first (names as score.table prints them):
     python -m simq results BASE | python -c 'import sys, json; [print(x, end="") for x in sys.stdin if json.loads(x)["params"]["index"] < 60]' > base60.jsonl
     python -m score.table compare base60.jsonl@known 'NAME@known feel=true'
+Second round, each switch new and off by default; the same 60 requests, and firstbuild-high (the table 6 mm the other way) where a step is about errors:
+roomy    planner asks for more clearance first (control/roomy.py)          centre   feel with 15 mm to the dish, and two hands that give way
+cabinet  the camera controller sees the overhead cabinet (control/see.py)  rears    cabinet, and the partitions beside the back wall; compare with cabinet
+second   rears, and a second depth camera: new hardware, scored apart      wide     the 15 of 150 requests that the exact room refuses (control/wide.py)
+steps    roomy, wide, centre, for the camera also cabinet and rears        high     both controllers as in the baseline, firstbuild-high alone
+Seconds that a search or a further look takes are charged: the robot stands still in the phase "+Think". Planning in the usual way is not
+charged, as in the baseline.
 plant/check_jobs.jsonl holds 60 jobs, 228 runs, on 12 requests that were used while building: they check the code and measure nothing.
 """
 

@@ -289,6 +289,30 @@ class Planned(unittest.TestCase):
         self.assertEqual(a.prog.notes["think_s"], a.info["wide"]["think_s"])
         self.assertGreater(a.info["wide"]["checks"], 6000)
 
+    def test_the_second_camera_hands_over_one_more_frame_and_keeps_the_article_of_the_first(self):
+        got = []
+
+        def spy(case, *given, **options):
+            got.append((given, options))
+            return controllers.Plan(refusal="no_path")
+        with patch.object(controllers, "camera", spy):
+            for more in ({}, dict(cabinet=True, second=True)):
+                r, = run.one(dict(set="homesone", index=2, controller="camera", conditions=["none"], planner=more))["runs"]
+                self.assertEqual("image2" in r["hashes"], bool(more))
+        one, two = got[0][0], got[1][0]
+        self.assertEqual((len(one), len(two), two[2]), (2, 4, see.second()))
+        np.testing.assert_array_equal(one[1], two[1])
+        self.assertEqual((two[3].dtype, two[3].base, two[3].shape), (np.uint16, None, two[1].shape))
+        brief = dict(controllers.brief(sets.request("homesone", 2), {}), camera_mount=controllers.MOUNT)
+        for given, options in ((one, dict(second=True)), (two, {})):
+            with self.assertRaises(ValueError):
+                controllers.camera(brief, *given, **options)
+        with patch.object(controllers, "_plan", lambda case, room, options, think_s=0.: controllers.Plan(believed=dict(room, think=think_s))):
+            a, b = (controllers.camera(brief, *given, **options).believed for given, options in ((one, dict(cabinet=True)), (two, dict(cabinet=True, second=True))))
+        self.assertEqual([a[k] for k in ("x", "y", "z", "yaw", "dims")], [b[k] for k in ("x", "y", "z", "yaw", "dims")])
+        self.assertEqual((a["think"], b["think"]), (see.THINK, 2 * see.THINK))
+        self.assertGreater(b["under"], a["under"] + .01)            # the first frame does not show this cabinet: the guess hangs lower than what the second sees
+
     def test_the_cabinet_comes_from_the_frame_or_hangs_as_low_as_the_frame_allows(self):
         for index, found in ((10, True), (2, False)):
             case = sets.request("homesone", index)
@@ -447,17 +471,37 @@ class Scored(unittest.TestCase):
 
 
 class Lists(unittest.TestCase):
+    SECOND = "roomy", "centre", "wide", "cabinet", "rears", "second", "steps", "high"
+
     def test_every_comparison_runs_the_baseline_requests_with_its_own_options_alone(self):
         rigid, soft = dict(feel=True), dict(feel=dict(give=2.8))
         want = dict(feel=rigid, sprung=soft, look=dict(look=True), retry=dict(rigid, retry=True), all=dict(soft, look=True, retry=True))
         base = [dict(set="dev150", index=i, controller=c, conditions=list(conditions.MAIN)) for i in range(60) for c in ("known", "camera")]
         files = {p.stem: p for p in (Path(attempts.__file__).parent / "jobs").glob("*.jsonl")}
-        self.assertEqual(set(files), set(want))
+        self.assertEqual(set(files), {*want, *self.SECOND})
         self.assertAlmostEqual(2 * sprung.STIFFNESS * 1e-3, soft["feel"]["give"])       # N/mm, two fingers
-        for name, path in files.items():
-            jobs = [json.loads(x) for x in path.read_text().splitlines()]
+        for name in want:
+            jobs = [json.loads(x) for x in files[name].read_text().splitlines()]
             hand = {"hand": "sprung"} if name in ("sprung", "all") else {}
             self.assertEqual(jobs, [dict(b, options=want[name], **hand) for b in base], name)
+
+    def test_every_step_of_the_second_round_has_a_list_of_its_own(self):
+        two = dict(feel=dict(beside=.015), centre=True)
+        eyes = dict(cabinet=True, rears=True)
+        all_ = dict(known=dict(roomy=True, wide=True), camera=dict(roomy=True, wide=True, **eyes))
+        main, high = list(conditions.MAIN), ["firstbuild-high"]
+        want = dict(roomy=(dict.fromkeys(("known", "camera"), dict(roomy=True)), None, main + high), centre=(dict(known=None, camera=None), two, main + high),
+                    cabinet=(dict(camera=dict(cabinet=True)), None, main), rears=(dict(camera=eyes), None, main), second=(dict(camera=dict(eyes, second=True)), None, main),
+                    steps=(all_, two, main + high), high=(dict(known=None, camera=None), None, high), wide=(dict(known=dict(wide=True)), None, main))
+        self.assertEqual(set(want), set(self.SECOND))
+        refused = [r["index"] for r in json.loads((Path(table.__file__).parent / "results" / "base02.json").read_text())["runs"]
+                   if r["controller"] == "known" and r["condition"] == "none" and r["refusal"]]
+        self.assertEqual(len(refused), 15)
+        for name, (planner, options, conds) in want.items():
+            jobs = [json.loads(x) for x in (Path(attempts.__file__).parent / "jobs" / f"{name}.jsonl").read_text().splitlines()]
+            made = [dict(set="dev150", index=i, controller=c, conditions=conds, **(dict(planner=p) if p else {}), **(dict(options=options) if options else {}))
+                    for i in (refused if name == "wide" else range(60)) for c, p in planner.items()]
+            self.assertEqual(jobs, made, name)
 
 
 class Sprung(unittest.TestCase):
