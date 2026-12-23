@@ -210,8 +210,8 @@ class Hand(unittest.TestCase):
 
     def test_bench_feels_the_speed(self):
         """What the old program did to a spoon shows, and the slow approach is gentler. Nothing holds a mug without friction."""
-        slow, fast = (grip.one(dict(object="plate", hand="slim", seeds=[0], close=c, force=19.))["runs"][0]["metrics"] for c in ("slow", "fast"))
-        self.assertLess(slow["hit_mm_s"], 6.5)
+        slow, fast = (grip.one(dict(object="spoon", hand="slim", seeds=[0], close=c, force=19.))["runs"][0]["metrics"] for c in ("slow", "fast"))
+        self.assertLess(slow["hit_mm_s"], 7.)
         self.assertGreater(fast["hit_mm_s"], 12.)
         self.assertLess(slow["peak_close_N"], fast["peak_close_N"])
         self.assertFalse(grip.one(dict(object="mug", hand="slim", seeds=[0], mu=.02))["runs"][0]["delivered"])

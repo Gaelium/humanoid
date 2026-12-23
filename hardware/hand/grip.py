@@ -11,7 +11,7 @@ Parameters of a job, with defaults:
   object  mug, spoon, plate (two hands on opposite rims, as the planner carries it), rim (the same plate held by one hand), cuff
           (surrogate, see below)
   hand broad   spring lock|ideal|off   mu 0.7   factor 1.0   force N per jaw, default the planner's   seeds [0, 1, 2, 3, 4]
-  close   slow (below) | fast (full force command from the start, 15 mm/s into the object, as the planner's program does)
+  close   slow (mjcf.Closing) | fast (full force command from the start, 15 mm/s into the object, as the planner's program does)
   test    fade (after the carry the hand lets go slowly) | pull (after the carry a level force along the fingers' width grows by 8 N/s)
           | place (the carry backwards: down, for hang also back over the edge, open, draw back)
   idea    for rim: pinch (10 mm deep, pads flat on the sloping wall) | deep (19 mm) | fork | hang, see below
@@ -24,10 +24,9 @@ by its shape, not by friction. factor is the cap rule of mjcf.py. Seed 0 is the 
 across, 5 mm along the finger width and 3 degrees and change the mass by 10 %. They are development seeds of this bench and share
 nothing with any room set.
 
-Jaw drive and toe are those of mjcf.py, the same as on the simulated robot. Closing "slow": 15 mm/s per jaw until 5 mm before the
-article, then 4.5 mm/s until contact is certain, both as an opening that the hand follows (robot/instruments.py Jaws: 1200 N/m, at most
-12 N), then the force rises to its value in 0.25 s. The motor's inertia weighs like 140 kg on each jaw: what the article feels first is
-the speed, not the force command. A program can't touch gently by commanding a small force: 1 N does not overcome the motor's friction.
+Jaw drive and toe are those of mjcf.py, the same as on the simulated robot. The motor's inertia weighs like 140 kg on each jaw: what the
+article feels first is the speed, not the force command. A plate's rim stands within the 8 mm that Closing runs fast, so it is still met at
+15 mm/s.
 
 One hand on a plate rim. "fork": the plate stands 68 mm over the edge of the table, the lower finger goes under its flat base and the
 upper one presses on the rim near the heel, so the weight turns the plate against two fingers 40 mm apart. Getting it over the edge is not
@@ -52,7 +51,6 @@ import mujoco as mj
 import numpy as np
 
 from robot import home_layout as layout, home_room, series
-from robot.instruments import Jaws
 from robot.ledger import digest
 from robot.machine import DESIGNS, Build, vec
 
@@ -62,8 +60,6 @@ TABLE, REACH, DT, TICK = .4, .155, .00025, .005
 IDEAS = dict(pinch=-.019, deep=-.010, fork=None, hang=-.010)       # of the rim, with the height of the hand's centre along the wall
 OBJECTS = ("mug", "spoon", "plate", "rim", "cuff")
 PRESS = .0015               # a sprung toe is pushed this far into a flat top before it closes on a spoon
-SPEED, TOUCH = .015, .0045  # m/s per jaw, free and near contact, both of the drive in mjcf.py
-NEAR, PAST, RISE = .005, .004, .25      # m before and past the article's nominal face, s
 PULL = 8.                   # N/s
 PLY, CUFF = .0015, dict(width=.080, rows=6, row=.021, mass=.6)
 TOES = ("strip", "nose")
@@ -178,7 +174,7 @@ class Bench:
             v.joint(name).qpos[0] = q
         mj.mj_forward(m, v)
         self.jaws = {t: series.Reading(b, v, t, {}) for t in self.start}
-        self.lock, self.trim = mjcf.Lock(m), Jaws(0.)
+        self.lock = mjcf.Lock(m)
         self.obj = m.body("article").id
         self.pads = {m.geom(t + s + n).id: (t + s, n) for t in self.start for s in "lr" for n in ("pad", *TOES)}
         self.article = {i for i in range(m.ngeom) if m.body_rootid[m.geom_bodyid[i]] == self.obj}
@@ -195,11 +191,8 @@ class Bench:
     def plan(self):
         """Times of the program, s."""
         fast = self.p["close"] == "fast"
-        free = {t: .5 * (self.gaps[t] - g[2]) for t, g in zip(self.gaps, self.grips)}
-        close = 1.05
-        slow = close + max(max(free.values()) - NEAR, 0.) / SPEED
-        lift = close + 3. * max(free.values()) / SPEED + .5 if fast else slow + (NEAR + PAST) / TOUCH + RISE + .35
-        self.feel = None if fast else (slow, lift - RISE - .35)
+        close, lift = 1.05, 3.65
+        self.closing = {} if fast else {t: mjcf.Closing() for t in self.gaps}
         up = 3. if self.idea == "hang" else 0.
         self.t = dict(down=(.1, .9), close=close, tip=(lift, lift + up), lift=(lift + up, lift + up + .9), y=(lift + up + 1.7, lift + up + 2.7),
                       x=(lift + up + 2.7, lift + up + 3.7), fade=(lift + up + 4.1, lift + up + 9.1))
@@ -226,12 +219,9 @@ class Bench:
             u = -force
             if t < T["close"]:
                 u = 0.
-            elif self.feel and t < self.feel[1] + RISE:
-                gap = np.rint(1e4 * (v.joint(tag + "l").qpos[0] + v.joint(tag + "r").qpos[0])) * .5e-4
-                goal = .5 * self.gaps[tag] - SPEED * (min(t, self.feel[0]) - T["close"]) - TOUCH * max(0., min(t, self.feel[1]) - self.feel[0])
-                u = float(self.trim.feedback(gap - goal))
-                if t >= self.feel[1]:
-                    u += (-force - u) * (t - self.feel[1]) / RISE
+            elif self.closing:
+                gap = np.rint(2e4 * (v.joint(tag + "l").qpos[0] + v.joint(tag + "r").qpos[0])) * .5 * 5e-5
+                u = -self.closing[tag](gap, force)
             if t >= T["fade"][0] and self.p["test"] == "fade":      # a drive without friction, or the grip would stay and then let go at once
                 u = -force * max(0., 1. - (t - T["fade"][0]) / 4.)
                 series.EFFICIENCY, self.jaws[tag].plant = 1., replace(self.jaws[tag].plant, friction=0.)
