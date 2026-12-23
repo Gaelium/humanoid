@@ -89,7 +89,7 @@ class WholeScene(unittest.TestCase):
             return bot
         true = []
         with patch.object(control, "robot", robot, create=True), patch.object(play, "run", lambda *_: "done"), \
-                patch.object(sim.G7Robot, "score", lambda self: dict(events=[], event_s={}, metrics={})), \
+                patch.object(sim.G7Robot, "score", lambda self: dict(events=[], event_s={}, metrics={}, end_s=0.)), \
                 patch.object(verdict, "judge", lambda r: r), patch.object(record, "check", lambda r: r):
             run.one(dict(set=sets.DEV, index=1, controller="known", conditions=["firstbuild"]))
         self.assertEqual(len(copies), 2)

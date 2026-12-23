@@ -225,7 +225,7 @@ def dry(make, seen):
         seen.append((player, bot.servo.sensor.zero))
         return "done"
     with patch.object(control, "make", make), patch.object(play, "run", loop), patch.object(record, "check", lambda r: r), \
-            patch.object(sim.G7Robot, "score", lambda self: dict(events=[], event_s={}, metrics={})), patch.object(verdict, "judge", lambda r: r):
+            patch.object(sim.G7Robot, "score", lambda self: dict(events=[], event_s={}, metrics={}, end_s=0.)), patch.object(verdict, "judge", lambda r: r):
         yield
 
 
