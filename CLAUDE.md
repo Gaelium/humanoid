@@ -260,6 +260,13 @@ in this phase unless you are package 1; if one would help, describe it under req
 - **Package 3.** `firstbuild-high` and `mid-high` turn the height error round. Score every height step under them too: a step that helps only
   hands that are too low is not a gain. They stand beside the four named conditions, never in the headline.
 
+**Added 23 December, 14:00 UTC, after the second round of package 5 (`708c770`, not merged yet).**
+- **Package 5.** The last check found nine points; a third round fixes them. The lead allows it to change `unhouse()` in `bodies/model.py` and
+  `using()` in `bodies/__init__.py` for its hands. `chk5-shelf01`, `pkg5-reach01` and `pkg5-grip05` were cancelled because they test older hands.
+- **Package 3, sprung tips.** Package 5 puts the model of the printed toe into `hardware/hand/sprung.py`: only the toe moves, by 3 mm, and it locks when
+  squeezed. After the merge `control/sprung.py` only imports it from there. Quote nothing from the old version for placing or carrying,
+  and run no list with `sprung` before then.
+
 ## Standing limits
 
 No purchases, no paid compute, no upload of private data, no hardware motion
