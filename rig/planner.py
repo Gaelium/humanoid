@@ -2,12 +2,12 @@
 
 The search, its order, its random numbers and its counts of queries stay those of fable/plan.py and fable/skills*.py, so the
 same program or the same refusal comes out, bit for bit. What changes is how a query is answered: rig/planner.c measures a
-whole line, edge or slide in one call, and MuJoCo no longer measures box pairs whose result the planner throws away. For the
+whole line, edge or slide in one call, and only the pairs that a rule reads and that could be the nearest. For the
 single-arm pick and place, cx/motion.py's stacked inverse kinematics and reuse of repeated lines is used as well.
 
 ``accelerate`` returns what it did as text, "c" or "python: <reason>". Anything not covered keeps the Python code: worlds other
-than fable's World and HandWorld (bowl, plate and bin measure boxes in another way and only gain the second point), a
-shared carriage, patched methods, or a processor on which numpy multiplies matrices in another order.
+than fable's World and HandWorld (for bowl, plate and bin, which measure boxes in another way, only MuJoCo's unused box
+measurements are left out), a shared carriage, patched methods, or a processor on which numpy multiplies matrices in another order.
 ``python -m rig.planning`` compares the two on real requests.
 """
 import ctypes as ct
@@ -33,10 +33,10 @@ def fields(*groups):
 
 
 class CWorld(ct.Structure):
-    _fields_ = [*fields((P, "m d kinematics collision quat boxes first second one two size hfirst hsecond ha hb robot article ground handle "
-                            "isbox finger hand tip builtin letter side"), (I, "ngeom nbox npair nhouse base object opening floor")),
+    _fields_ = [*fields((P, "m d kinematics narrow quat first second size hfirst hsecond ha hb robot article ground handle "
+                            "finger hand tip builtin letter side"), (I, "ngeom npair nother nhouse base object opening floor")),
                 ("arm", I * 6 * 2), ("pad", I * 2 * 2), ("weight", I * 2),
-                *fields((D, "base_z weight_len margin tips graze enter"), (D * 7, "home"), (D * 3 * 256, "pos"), (D * 9 * 256, "rot"), (D * 3 * 256, "half"))]
+                *fields((D, "base_z weight_len margin tips graze enter"), (D * 7, "home"), (D * 3 * 256, "half"))]
 
 
 class CRules(ct.Structure):
@@ -45,7 +45,7 @@ class CRules(ct.Structure):
 
 
 class CAnswer(ct.Structure):
-    _fields_ = fields((D, "room own grasp worst"), (I * 2, "pair own_pair grasp_pair"), (I, "why done"))
+    _fields_ = fields((D, "room own grasp worst"), (I * 2, "pair own_pair grasp_pair"), (I, "why done"), (I * 3, "order"))
 
 
 def same_products(lib, n=400):
@@ -88,12 +88,49 @@ def library():
     return lib, physics, None
 
 
-def skip_boxes(m):
-    """MuJoCo stops measuring box against box, which these worlds measure themselves and drop from its answer."""
-    box = (m.geom_type == int(mj.mjtGeom.mjGEOM_BOX)) & (m.geom_contype > 0)
+def plain(m):
+    """Does this model leave the choice of pairs to bodies alone: one collision group, no listed or excluded pairs, no gaps?"""
     live = m.geom_contype > 0
-    if not (np.all(m.geom_contype[live] == 1) and np.all(m.geom_conaffinity[live] == 1) and np.all(m.geom_conaffinity[~live] == 0)):
+    return (np.all(m.geom_contype[live] == 1) and np.all(m.geom_conaffinity[live] == 1) and not m.geom_conaffinity[~live].any()
+            and not (m.npair or m.nexclude or m.nflex or m.opt.disableflags or m.geom_gap.any()))
+
+
+def other_pairs(m):
+    """Pairs that are not box against box, in the order in which mj_collision lists them: by the two bodies, then by the two
+    geoms with the lower type first. It never tests bodies welded together or parent against child."""
+    live, box = m.geom_contype > 0, m.geom_type == int(mj.mjtGeom.mjGEOM_BOX)
+    weld = m.body_weldid
+    up = weld[m.body_parentid[weld]]
+    geoms = [np.flatnonzero((m.geom_bodyid == b) & live) for b in range(m.nbody)]
+    out = []
+    for b1 in range(m.nbody):
+        for b2 in range(b1 + 1, m.nbody):
+            w1, w2 = weld[b1], weld[b2]
+            if w1 != w2 and not (w1 and w2 and (w1 == up[w2] or w2 == up[w1])):
+                pairs = [(g1, g2) for g1 in geoms[b1] for g2 in geoms[b2] if not (box[g1] and box[g2])]
+                out += sorted((g1, g2) if m.geom_type[g1] <= m.geom_type[g2] else (g2, g1) for g1, g2 in pairs)
+    return np.array(out, dtype=np.int32).reshape(-1, 2)
+
+
+def enclosing(m):
+    """Half sizes of a box round every geom, along its own axes."""
+    kind, size, G = m.geom_type, m.geom_size.copy(), mj.mjtGeom
+    for g in range(m.ngeom):
+        r, h, _ = size[g]
+        if kind[g] == int(G.mjGEOM_SPHERE):
+            size[g] = r
+        elif kind[g] in (int(G.mjGEOM_CYLINDER), int(G.mjGEOM_CAPSULE)):
+            size[g] = r, r, h + (r if kind[g] == int(G.mjGEOM_CAPSULE) else 0.)
+        elif kind[g] != int(G.mjGEOM_BOX):
+            size[g] = 1e9
+    return size
+
+
+def skip_boxes(m):
+    """MuJoCo stops measuring box against box, which ExactWorld measures itself and drops from MuJoCo's answer."""
+    if not plain(m):
         return False
+    box = (m.geom_type == int(mj.mjtGeom.mjGEOM_BOX)) & (m.geom_contype > 0)
     m.geom_conaffinity[box] = 0
     for body in range(m.nbody):
         mine = m.geom_bodyid == body
@@ -120,17 +157,18 @@ class Queries:
         def flags(x):
             return np.ascontiguousarray(x, dtype=np.uint8)
         bounds = w.sweep.bounds if w.sweep is not None else None
+        others = other_pairs(m)
         self.keep = keep = dict(
-            boxes=ints(w.boxes), first=ints(w.box_a), second=ints(w.box_b), one=ints(w.box_i), two=ints(w.box_j),
-            size=np.ascontiguousarray(w.box_size), robot=flags(w.robot), article=flags(w.article), ground=flags(w.ground), handle=flags(w.handle),
-            isbox=flags(w.isbox), builtin=builtin, letter=letter, side=side,
+            first=ints(np.r_[w.box_a, others[:, 0]]), second=ints(np.r_[w.box_b, others[:, 1]]), size=np.ascontiguousarray(enclosing(m)), robot=flags(w.robot), article=flags(w.article), ground=flags(w.ground), handle=flags(w.handle),
+            builtin=builtin, letter=letter, side=side,
             **{k: flags(np.stack([getattr(w, k)[t] for t in "ab"])) for k in ("finger", "hand", "tip")})
         if bounds is not None:
             keep.update(hfirst=ints(bounds.ids[0]), hsecond=ints(bounds.ids[1]), ha=np.ascontiguousarray(bounds.ha), hb=np.ascontiguousarray(bounds.hb))
-        self.c = c = CWorld(m=m._address, d=v._address, ngeom=n, nbox=len(w.boxes), npair=len(w.box_a), nhouse=0 if bounds is None else len(bounds.ha),
+        self.c = c = CWorld(m=m._address, d=v._address, ngeom=n, npair=len(w.box_a), nother=len(others), nhouse=0 if bounds is None else len(bounds.ha),
                             base=w.base_q, object=-1 if w.obj_q is None else w.obj_q, opening=-1 if w.open_q is None else w.open_q, floor=w.floor,
                             base_z=w.base_z, weight_len=w.weight_len, margin=w.margin, tips=world.GRASP, graze=world.GRAZE, enter=world.ENTER,
-                            **{k: ct.cast(getattr(physics, f), P).value for k, f in (("kinematics", "mj_kinematics"), ("collision", "mj_collision"), ("quat", "mju_mat2Quat"))},
+                            **{k: ct.cast(getattr(physics, f), P).value for k, f in (("kinematics", "mj_kinematics"), ("quat", "mju_mat2Quat"))},
+                            narrow=ct.addressof(P.in_dll(physics, "mjCOLLISIONFUNC")),
                             **{k: x.ctypes.data for k, x in keep.items()})
         for i, t in enumerate("ab"):
             c.arm[i][:], c.pad[i][:], c.weight[i] = w.q[t].tolist(), w.pad_q[t].tolist(), int(w.weight_q[t])
@@ -335,7 +373,7 @@ def accelerate(skill):
             return "c: boxes only"
         return f"python: {type(w).__name__}"
     unnamed = [n for n, r, live in zip(w.names, w.robot, w.m.geom_contype) if r and live and not n]
-    if unnamed or len(w.boxes) > 256 or (w.sweep is not None and w.sweep.bounds is None) or not skip_boxes(w.m):
+    if unnamed or w.m.ngeom > 256 or (w.sweep is not None and w.sweep.bounds is None) or not plain(w.m):
         return "python: other model"
     q = Queries(p, lib, physics)
     skill.queries = q
