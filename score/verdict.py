@@ -39,7 +39,8 @@ END = ("place", "stable", "reorient", "open", "work", "release")
 BROKEN = ("solver", "error")
 CARRY = ("slip", "pair", "shared", "lift", "work", "open")
 TOUCH_N = 10.           # N per hand, at every physics step. My pick: what the dish gate already allows for pressing on the support
-HIT_N = 10.             # N per pair of geoms, at every physics step: lead's decision, the same figure as TOUCH_N
+HIT_N = 10.             # N per pair of parts, at every physics step: lead's decision, the same figure as TOUCH_N. What it leaves out: a force that
+                        # several pairs share, such as two fingers on one cabinet or a hand on two things, passes while each pair stays under it
 JUST = .15              # s after the grip closes: a hold lost this early was never a hold
 LATE = .0075            # s, one tick and a half: a phase begins at the first tick at or after its planned time
 OFF_MM, TILT = 25., 12. # the placing gates of robot/home.py, asked of the article as the hand opens
