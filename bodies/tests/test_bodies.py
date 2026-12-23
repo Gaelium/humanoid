@@ -60,6 +60,19 @@ class Descriptors(unittest.TestCase):
             pass
 
 
+class Hands(unittest.TestCase):
+    def test_the_sprung_hand_of_package_3(self):
+        self.assertEqual(bodies.HANDS["sprung"], {"variant": "sprung"})
+        try:
+            from control import sprung
+        except ImportError:
+            self.skipTest("control/sprung.py is not merged here")
+        for body in bodies.BODIES:
+            with self.subTest(body=body), bodies.using(body, "sprung"):
+                m = compiled(body, dict(CASE, **bodies.settings(body, "sprung"))).m
+                self.assertAlmostEqual(m.joint("algive").range[0], -sprung.TRAVEL)
+
+
 class Models(unittest.TestCase):
     def test_reference_is_untouched(self):
         self.assertEqual(bodies.settings(), {})
@@ -119,11 +132,20 @@ class Models(unittest.TestCase):
                 pass
         self.assertIsNot(kin.inverse, now)
 
-    def test_compiled_stepper_sees_the_patches(self):
-        if serial.kernel is None:
-            self.skipTest("rig/kernel.py is not merged here")
-        before = next(f for _, name, f in serial.kernel.REFERENCE if name == "gravity")
-        self.assertIs(before, serial._gravity)
+    def test_compiled_stepper_runs_on_every_body(self):
+        """A step of each body in C. A fall back to Python would only show as a slow batch."""
+        case = dict(screen.order([0])[5], mode="M")
+        for body in bodies.BODIES:
+            with self.subTest(body=body), bodies.using(body):
+                mine = dict(case, **bodies.settings(body))
+                prog = skills.make(mine, domain.conditions(mine)).plan()
+                robot = rig.G7Robot(dict(prog.c, mode="E"), prog, stepper=rig.STEPPERS["c"])
+                player = control.make(prog, robot.spec, robot.kin)
+                robot.enable()
+                reading = robot.connect()
+                for _ in range(60):
+                    reading = robot.step(player.step(reading))
+                self.assertEqual(robot.stepper.name, "c")
 
     def test_masses(self):
         for body, want in (("aharobot", 51.), ("xlerobot", 12. - 2. * .113 + 2. * (.7587 - .310 + .030))):

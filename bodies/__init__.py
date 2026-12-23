@@ -12,20 +12,24 @@ inside this process, and puts everything back on exit. It does nothing for outbo
 other than outboard155 has its own design name, which the inherited code rejects, so a run that forgets ``using``
 stops instead of quietly measuring the wrong robot. Inside ``using``, a second one for the same body changes nothing.
 
-The cad_ hands are those of package 5 (hardware/hand) and need that folder.
+The cad_ hands are those of package 5 (hardware/hand), sprung is that of package 3 (control/sprung.py). Each needs its package.
 """
 import contextlib
 
-BODIES = {"outboard155": {}, "outboard155_flat": {"design": "outboard155_flat"}, "aharobot": {"design": "aharobot"},
-          "xlerobot": {"design": "xlerobot"}}
-HANDS = {"broad": {}, "cad_broad": {"variant": "hand_broad"}, "cad_slim": {"variant": "hand_slim"},
-         "cad_pair": {"variant": "hand_pair_tube"}}
+BODIES = {"outboard155": {}}
+HANDS = {"broad": {}, "sprung": {"variant": "sprung"}}
+
+BODIES.update((name, {"design": name}) for name in ("outboard155_flat", "aharobot", "xlerobot"))
+HANDS.update(cad_broad={"variant": "hand_broad"}, cad_slim={"variant": "hand_slim"}, cad_pair={"variant": "hand_pair_tube"})
 _now = []
 
 
 def settings(body="outboard155", hand="broad"):
     if body not in BODIES or hand not in HANDS:
         raise ValueError(f"Unknown body {body} or hand {hand}")
+    if hand == "sprung":                        # its model must be there before the planner asks for it
+        from control import sprung
+        sprung.install()
     return {**BODIES[body], **HANDS[hand]}
 
 
