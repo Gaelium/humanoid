@@ -7,7 +7,8 @@ to the original function; ``bodies.using`` puts them in place of the originals w
 A pose that cannot be reached comes back with a negative margin, never as an exception. ``why`` names the reason.
 """
 from collections import Counter
-from dataclasses import dataclass, field
+import contextlib
+from dataclasses import dataclass
 from typing import ClassVar
 
 import numpy as np
@@ -76,7 +77,6 @@ class Serial5(kin.Arm):
     step: float = 0.
     slack: float = .10
     roles: ClassVar = ("fixed", "pan", "shoulder", "elbow", "wrist_pitch", "wrist_roll")
-    tally: Counter = field(default_factory=Counter, compare=False, repr=False)
 
     def axial(self, force, q):
         """Force along the hand axis. The wrist cut lies behind the last pitch joint, so its x axis is the hand axis."""
@@ -125,6 +125,17 @@ class Serial5(kin.Arm):
 
 
 OWN = (TwoLink, Serial5)
+_tallies = []
+
+
+@contextlib.contextmanager
+def counting():
+    """Counts how the poses asked of five-axis arms fared. Beside the arms, because a controller holds them and may hold no state."""
+    _tallies.append(Counter())
+    try:
+        yield _tallies[-1]
+    finally:
+        _tallies.pop()
 
 
 def inverse(arm, pose, base=(0., 0., 0.), branch=1):
@@ -136,7 +147,8 @@ def inverse(arm, pose, base=(0., 0., 0.), branch=1):
         reached = room >= 0.
         inside = reached & (tightest(q[..., 1:], arm.lower[1:], arm.upper[1:]) >= 0.)
         bounds = tightest(q[..., 1:], arm.lower[1:], arm.upper[1:])
-        arm.tally.update(pose_unreachable=int(np.sum(~reached)), joint_limit=int(np.sum(reached & ~inside)),
+        for tally in _tallies:
+            tally.update(pose_unreachable=int(np.sum(~reached)), joint_limit=int(np.sum(reached & ~inside)),
                          heading_unreachable=int(np.sum(inside & (heading < 0.))), reached=int(np.sum(inside & (heading >= 0.))))
     return q, np.minimum(np.minimum(room, bounds), heading)
 

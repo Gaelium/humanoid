@@ -240,7 +240,8 @@ def plan_case(case, room):
     no_path               some candidate was in reach, but none was free of collision over the whole motion, or the
                           timed motion leaves the joint range or speed limits
     """
-    skill, prog, found = search(case, room)
+    with arms.counting() as tally:
+        skill, prog, found = search(case, room)
     if skill is None:
         return None, "unsupported_task", {}
     detail = dict(fast=found["fast"], tried=found.get("tried", 0), stages=found.get("stages", {}), deepest=found.get("deepest"),
@@ -254,7 +255,6 @@ def plan_case(case, room):
         return (prog, None, detail) if load["ratio"] <= 1. else (None, "payload_over_limit", detail)
     near = ("stop", "reach", "fit", "pick", None)
     if isinstance(world.arms["a"], arms.Serial5):
-        tally = world.arms["a"].tally + world.arms["b"].tally
         detail["solver"] = dict(tally)
         with heading_ignored():
             _, free, other = search(case, room)

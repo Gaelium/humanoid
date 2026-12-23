@@ -61,6 +61,13 @@ class Entry(unittest.TestCase):
             self.assertEqual((r["body"], r["refusal"], r["executed"], r["delivered_with_touch"]), ("xlerobot", "heading_unreachable", False, False))
         self.assertEqual((controllers._plan, getattr(controllers, "WHERE", None)), before)
 
+    def test_a_planned_run_of_the_five_axis_robot_is_scored(self):
+        """The scorer looks into everything a controller holds. A counter in the arm once made it refuse the plans of this body."""
+        p = dict(set="dev150", index=35, controller="known", conditions=["none"], body="xlerobot")
+        r, = table.runs([json.dumps(trial.one(p))])
+        self.assertEqual((r["refusal"], r["executed"], r["stepper"], r["metrics"].get("broke")), (None, True, "c", None))
+        self.assertGreater(r["sim_s"], 0.)
+
     def test_every_body_sees_from_its_own_head(self):
         request = sets.request("dev150", 0)
         from robot import home_view
