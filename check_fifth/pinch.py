@@ -25,8 +25,8 @@ class Pinch(HookPlayer):
 
     def adjust(self, c, reading):
         c = super().adjust(c, reading)
-        if c.t >= 1.:                               # nearly shut by position all the time, and pressed only from ``start`` on
-            c.jaw = dict(c.jaw, b=api.Grip(.004, self.prog.effort if c.t >= self.start - 1e-6 else None))
+        if c.t >= self.start - 1e-6:                # both jaws share one opening, so only a force closes this hand alone. After the release that is allowed
+            c.jaw = dict(c.jaw, b=api.Grip(c.jaw["b"].open_m, 30.))
         return c
 
 
