@@ -193,7 +193,7 @@ def judge(z, task, room):
         for i in np.flatnonzero(support):
             k = int(np.flatnonzero(z["still"] == i)[0])
             c, h = z["still_pos"][k], z["size"][i]
-            if abs(c[2] + h[2] - pts[:, 2].min()) < .012:
+            if abs(c[2] + h[2] - pts[:, 2].min()) < (.05 if task == "palmbrush" else .012):      # the brush stands on its tufts, below its stock
                 inside = lambda q: float(np.minimum(h[:2] - np.abs(q[..., :2] - c[:2]), 1e9).min())
                 edge.append((inside(low), inside(com[None]), names[i]))
         if edge:
