@@ -32,6 +32,7 @@ arm's first joint reading gave away the hidden zero error.
 1. Finish the baseline and have it reproduced.
 2. Score package 3's steps one at a time against it, each checked by a separate agent.
 3. Finish and merge packages 4 to 6: arm predictions as ranges, print files, body comparison.
+4. Progress clips of simulated runs, picked by fixed rules and labelled as simulated (film plan in `CLAUDE.md`). None made yet.
 
 ## Blocked
 
@@ -45,6 +46,8 @@ Everything physical in packages 4 and 5, until the owner is back: mounting, cali
 - **On return:** fix the arm's base to the table, flat with nothing under it, then follow package 4's first-day list. Clamp
   only the rear part of each side wing, 24 to 47 mm behind the pan axis: the turning link passes 2.1 mm above the
   base plate. Leave 650 mm clear in front and to both sides. Nothing needs to be printed for that.
+- **Film every real trial** in one take, failures too: phone on a fixed stand, whole arm in view, the trial's id on a card. Steps are
+  in `CLAUDE.md` and will be in the first-day list.
 
 ## Stock jaw, computed from CAD, not measured
 

@@ -58,6 +58,41 @@ rate the simulator predicted. Work that doesn't move toward that waits.
    simulated and mock work, and collect the physical steps in one ordered list for the first day
    back, shortest path to a first calibrated pick first.
 
+9. **Films.** Make progress clips of the simulated runs and film every real trial (23 December 2026). Plan below.
+
+## Film plan (owner answer 9)
+
+Films are for the owner's resume and for finding faults. They stay on this laptop in `work/film/out/` and are never pushed
+or uploaded; publishing is the owner's decision. The tool is the package `film/`, built in `work/film` on `int-film`.
+
+**Simulated clips.** A clip is a replay of one scored run, from its commit and parameters. Its final state must equal the one in the
+record, or there is no clip. Every frame says "simulated", the task, familiar or unfamiliar room, controller and options,
+error condition, and speed if not real time. The end card gives the verdict, the cause of a failure, and the count that
+run belongs to, for example "15 of 30". Runs are picked by a rule fixed in `film/shots.json` before anybody looks at
+the pictures, never by looks.
+
+| Clip | What | Picked by | When |
+|---|---|---|---|
+| 1 Grid | 15 tasks at once, one familiar and one unfamiliar version, baseline as a first build | First 30 requests of dev150, all shown, failures too | Baseline reproduced |
+| 2 Same grid | The best verified controller | The same 30 requests | Package 3's steps verified |
+| 3 Feeling | Spoon, before and after side by side | First spoon in dev150 that the baseline fails and the step passes | "Feel" verified |
+| 4 Unseen cabinet | The arm hits the cabinet the camera missed, then the fixed version | First such request in dev150 | View step verified; the failure alone before that |
+| 5 Still failing | The most common failure left | First request with the leading cause | With clip 2 |
+| 6 Mock arm | AM-ARM200 picks the block and the spoon, and stops on an injected fault | First try of each committed prediction | Package 4 merged |
+| 7 Reel | 60 to 90 s from clips 1 to 6, then real next to simulated | The clips above | Last |
+
+**Real trials.** Every real trial is filmed, failures and stopped runs too, in one uncut take. The film's name is the trial's id.
+Step for the first-day list, before the first motion:
+1. Phone on a tripod or fixed stand, landscape, 1080p, 30 frames a second. Whole arm, object, goal and table edge in view, with a
+   ruler or tape on the table. Keep people, screens and private things out of the picture.
+2. Write the trial's id, which the run command prints, on a card and hold it in view at the start.
+3. Start the film, step back, keep a hand at the stop key, then start the run. Never hold the phone while the arm can move.
+4. Stop the film only after the arm has stopped and the result is entered.
+5. Copy the films to `work/film/real/` at the end of the day. `python -m film match` ties each to its log by id and lists trials
+   without one. A missing film doesn't void a trial, but the table says how many are missing.
+
+Safety comes first: a trial is never repeated or hurried for the film.
+
 ## Track orders, 22 December 2026 (from the lead, for the writers now at work)
 
 These apply the owner answers above and override your first prompt where they differ. Commit what
@@ -141,6 +176,9 @@ in this phase unless you are package 1; if one would help, describe it under req
   frame and no errors, seeing causes 8 of 11 failures in unfamiliar rooms (unofficial, from `base01`).
 - **Package 4.** Your own option `feel` reported a false table height on a block in 6 of 8 moderate-error runs of package 3's
   test. Switch it off where the tips are planned more than about 15 mm above the table.
+- **Package 4, films.** Put the five steps of the film plan above into the first-day list before the first motion, print the trial's
+  id before each run and wait until the owner confirms that the film is running (or skips it with a reason), and store
+  `film` (file name, or the reason) in the trial's record. The mock arm skips the question.
 - **Package 5.** The sprung tip in the scores is 1,400 N/m per finger with 3 mm travel (`plant/sprung.py`, 4.2 N at
   full travel). Say so if the printed part will differ.
 - **Package 6.** `bodies/tests/test_bodies.py` reads `kernel.REFERENCE`, which is gone: check that `robot.stepper.name`
