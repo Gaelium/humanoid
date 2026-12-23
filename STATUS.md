@@ -27,12 +27,12 @@ familiar and 75 in unfamiliar rooms. Body `outboard155`, all options off. `known
 |---|---|---|
 | 1 Fast simulation | Merged, three rounds. 4 workers, about 20 familiar-room runs a minute | Compiled stepper 48 of 48, planner 163 of 163 pairs equal |
 | 2 Score | Merged, five rounds | "Ready to merge"; 160 of 160 rerun rows equal |
-| 3 Last centimetres | Built: feel, centre the hand, look, retry, sprung tips, plan with room, plan wider, see the cabinet. Feel alone, first 60 requests, first build: known 29 to 34, camera 23 to 28, none lost. **Not verified, so no gain** | Not yet |
+| 3 Last centimetres | Merged, two rounds, all off by default. The claim runs are queued: all steps together and three alone, 150 requests. Hints on the first 60, first build, known: 29 plain, 34 with feeling. **Not verified, so no gain.** The look (46 of 60) doesn't count yet: its camera sees through the hand | No leak found; ready to be scored without look and retry |
 | 4 Real arm | First round running: stock hinge jaw, mock arm, first-day list | Not yet |
 | 5 Hand | CAD, coupons, print plates, grip bench. **Print nothing yet**: a third round fixes the printing order, the palm and the test plate | Not ready |
 | 6 Body | Merged. With 10% reserve: `outboard155` $5,988, AhaRobot $5,595 (no commercial use), XLeRobot $3,558. Plans of 150: 135, 134, 3. Scored comparison queued, no recommendation yet | Sums, licences, models, tipping |
 
-- After the last merge 304 tests ran without a failure (2 skipped), and 60 of 60 regression runs kept their final state.
+- After the last merge 330 tests ran without a failure (2 skipped), and 60 of 60 regression runs kept their final state.
 - Heat: 4 workers peak at 85 °C, 8 failed at 92 °C. A full GPU load halves the CPU rate.
 - Cross-machine check: 158 of 159 rows equal so far, 284 queued, bar 435 of 443.
 - Clips in `work/films/sim/`: the baseline as a first build, familiar (10 of 15 delivered) and unfamiliar rooms (5 of 15).
