@@ -168,14 +168,18 @@ class Run:
             return "lost" if firm else "at first" if up and not fell and not second and self.task not in ("drawer", "cupboard") else "none"
         return "at first" if (m["overlap_ms"] < OVERLAP_MS if second else m["acquired_ms"] < FIRM_MS) else None
 
+    def meant(self, x):
+        """Did this contact begin within a deliberate touch of the same fingers?"""
+        return any(y["deliberate"] and limb(x[2]) == (y["hand"], "fingers") and y["start"] - .006 <= x[0] <= y["end"] + .006 for y in self.touches)
+
     def start(self, limbs, geoms):
         """First tick of the accident's contact: back from the accident over the touches of the same limb on the same things, until they are APART."""
         t = self.accident
         if t is None or not self.found:
             return t
-        felt = [y for y in self.touches if y["deliberate"]]
-        for t0, t1, a, b, _ in sorted(self.spans, key=lambda x: -x[1]):
-            if limb(a) in limbs and b in geoms and t0 < t and not any(limb(a) == (y["hand"], "fingers") and y["start"] - .006 <= t0 <= y["end"] + .006 for y in felt):
+        for x in sorted(self.spans, key=lambda x: -x[1]):
+            t0, t1, a, b, _ = x
+            if limb(a) in limbs and b in geoms and t0 < t and not self.meant(x):
                 if t - t1 >= APART - 1e-6:
                     break
                 t = t0
@@ -241,7 +245,7 @@ def closed(z, t, side):
 
 @rule(rf"The {WHO} (brushed|touched) the (.+?)(, which the robot had not seen)?(, too briefly (and too lightly )?to count)?")
 def brushed(z, t, side, what, verb, thing, missed, brief, light):
-    fits = [x for x in z.spans if limb(x[2]) == named(side, what) and z.is_it(thing, x[3]) and (x[3] in z.unseen) == bool(missed)]
+    fits = [x for x in z.spans if limb(x[2]) == named(side, what) and z.is_it(thing, x[3]) and (x[3] in z.unseen) == bool(missed) and not z.meant(x)]
     if not fits or t is not None and not near(t, fits[0][0]):
         return False
     long = any(t1 - t0 > .0149 and not (z.accident is not None and t0 > z.accident - .01) for t0, t1, *_ in fits)     # 20 ms in one piece is a collision

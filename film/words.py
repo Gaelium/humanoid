@@ -170,7 +170,7 @@ def errors(c, short=False):
 # --- what happened -------------------------------------------------------------------------------
 def accidental(take):
     """The contacts of a take without the deliberate touches."""
-    felt = [z for z in take["record"]["metrics"]["observed"]["touches"] if z["deliberate"]]
+    felt = [z for z in (take["record"]["metrics"].get("observed") or {}).get("touches", ()) if z["deliberate"]]
     return [z for z in take["touches"] if not (fingertip(z[1]) and any(f["hand"] == z[1][0] and f["start"] - .006 <= z[0] <= f["end"] + .006 for f in felt))]
 
 
@@ -296,7 +296,7 @@ def moments(take):
             missed=thing(b, article, task) * (b in missed), hard=True)
     if lost and (z := hard(r, take, accident)):
         struck(z)
-    first = next((z for z in take["touches"] if z[2] in missed or not lost and t0 is None), None)
+    first = next((z for z in accidental(take) if z[2] in missed or not lost and t0 is None), None)
     if first and any(z["missed"] and first[0] >= z["t"] - 1e-6 for z in out):
         first = None                            # that contact is told already
     if first and (z := next((z for z in verdict.hard_hits(r) if {z["part"], z["thing"]} == {*first[1:3]} and z["start"] - .006 <= first[0] <= z["end"] + .006), None)):

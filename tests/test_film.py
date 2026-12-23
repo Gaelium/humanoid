@@ -557,6 +557,16 @@ class Pictures(unittest.TestCase):
         r["metrics"]["observed"]["touches"] = [dict(start=4.8, end=5., hand="a", peak_N=4.2, deliberate=True, geom="alpad")]
         take = self.take(r, [(4.8, "alpad", "surface")])
         self.assertEqual(([(z["text"], z["bad"]) for z in words.moments(take)], proof.clip(take, self.ref)), ([("The left hand feels for the table: 4.2 N, 10 N is allowed", False)], []))
+        # Request 4 of p3b-both, known, firstbuild: delivered, and the clip said "The left fingers touched the table" about the feeling itself
+        r = made(felt=6.2, end_mm=5., acquired_ms=120.)
+        r["metrics"]["observed"]["touches"] = [dict(start=4.8, end=4.85, hand="a", peak_N=6.2, deliberate=True, geom="arnose")]
+        feels, looks = "The left hand feels for the table: 6.2 N, 10 N is allowed", [(4.8 + .005 * k, g, "surface") for k in range(10) for g in ("alpad", "arpad")]
+        take = self.take(r, looks)
+        self.assertEqual(([z["text"] for z in words.moments(take)], proof.clip(take, self.ref)), ([feels], []))
+        take = self.take(r, looks + [(9., "aupper", "side_return")])                # what is not the feeling is still told
+        self.assertEqual(([z["text"] for z in words.moments(take)], proof.clip(take, self.ref)), ([feels, "The left upper arm touched the side panel"], []))
+        judged = proof.Run(r, dict(contacts=proof.spans([(4.8, "alpad", "surface", 0., 0., 1.)]), about=take["about"]))
+        self.assertIs(proof.judge(judged, "", "The left fingers touched the table", 4.8), False)               # however short
 
     def test_the_longest_list_of_steps_fits(self):
         most = dict(centre=True, feel=dict(beside=.015), look=True, retry=True, planner=dict(roomy=True, wide=True, cabinet=True, rears=True))
