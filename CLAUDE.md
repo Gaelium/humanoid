@@ -202,6 +202,19 @@ in this phase unless you are package 1; if one would help, describe it under req
 - **Package 5.** The sprung tip of the scores is now in `control/sprung.py`, with the same numbers.
 - **Package 6.** Package 3 also changed `HANDS` and `settings` in `bodies/__init__.py`: keep its lines that install `sprung`.
 
+**Added 23 December, 08:15 UTC.**
+- **Baseline.** The rerun half of the check is done: 240 of 240 runs of a random fifth of `base02` equal, 68 of 68 on plain Python, 6 of 6
+  with one condition alone. The second half, a separate judge of the raw motion, is still running, so nothing is official yet.
+- **Package 2.** `controller` as a cause in `rig/record.py` is approved. Still wanted, as a condition that no headline uses: `firstbuild` with
+  the height error turned round, because every named condition now puts the hands too low and none too high.
+- **Package 3.** (1) `p3a-feel`, `p3a-all` and `p3a-look` run on the older scorer: use them to choose, not to quote. What is quoted later runs on
+  the scorer of `37f279c` or later. (2) `p3a-sprung` and `p3a-retry` are on hold: the printed toe moves only its last 14 mm, and by calculation
+  friction locks it once the fingers squeeze, while `control/sprung.py` moves the whole pad. Package 5 sends the right model. (3) Name your
+  planners in `score.controllers.WHERE` instead of patching `controllers.known`. (4) A step must help with the table 6 mm too high and 6 mm
+  too low. (5) `mid` and `firstbuild` differ only in the scene's offset (5 or 10 mm sideways, 3 or 6 mm in height), and with the exact room
+  that costs 28 of 150 requests: the sideways part needs an answer too, not only the height.
+- **Packages 5 and 6.** Second rounds are running. The hand is not for the AM-ARM200, and the nozzle is confirmed: don't ask again.
+
 ## Standing limits
 
 No purchases, no paid compute, no upload of private data, no hardware motion
