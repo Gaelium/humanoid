@@ -41,6 +41,8 @@ CONDITIONS = {n: _owner(n, owner.CONDITIONS[k]) for n, k in
               (("none", "base"), ("tuned", "tuned"), ("mid", "mid"), ("firstbuild", "firstbuild"))}
 for _n in ("tuned", "mid", "firstbuild"):
     CONDITIONS[_n + "_seen"] = _owner(_n + "_seen", {k: v for k, v in owner.CONDITIONS[_n].items() if k not in ("pos", "sag")})
+for _z in (*range(-6, 0), *range(1, 7)):         # a height error alone: hands so many mm lower than believed
+    CONDITIONS[f"low{_z:+d}"] = Condition(f"low{_z:+d}", low_mm=float(_z))
 MAIN = ("none", "tuned", "mid", "firstbuild")
 DECOY = Condition("decoy", 7.1, 4.3, 3.7, 11., .83)      # shares no figure with a real one; score/leaks.py compares against it
 # Every named condition puts the hands too low. These two put them as much too high, with everything else as in mid and firstbuild. They

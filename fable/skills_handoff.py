@@ -141,22 +141,25 @@ class Hold:
         return hand_heading - self.k * pi / 2.
 
 
-def hold(d, k, hk):
+def hold(d, k, hk, standoff=STANDOFF):
     a, b, _, _ = d["dims"]
     length, width = (a, b) if k % 2 == 0 else (b, a)
-    # Carrier front face 121.4 mm from the wrist axis; keep ``STANDOFF`` to the near carton face.
-    xc = float(np.clip(.5 * length + .1214 + STANDOFF, .150, .179))
+    # Carrier front face 121.4 mm from the wrist axis; keep ``standoff`` to the near carton face.
+    xc = float(np.clip(.5 * length + .1214 + standoff, .150, .179))
     return Hold(k, hk, xc, width)
 
 
 class Handoff:
     def __init__(self, case, room, need=.008, margin=.012, seed=0, budget=4000, checks=120000, extra=50000,
-                 force=FORCE, low=LOW, split=SPLIT):
+                 force=FORCE, low=LOW, split=SPLIT, slack=0.):
         self.case = case
         self.room = room
         self.c = settings(case, room)
-        self.w = HandWorld(self.c, margin)
-        self.p = Planner(self.w, need=need, seed=seed)
+        self.near, self.carry = NEAR + slack, CARRY + slack     # m, ``slack``: clearance beyond the usual, everywhere (control/roomy.py)
+        self.standoff = STANDOFF + min(slack, .005)
+        self.w = HandWorld(self.c, margin + slack)
+        self.p = Planner(self.w, need=need + slack, seed=seed)
+        self.p.grasp += slack
         self.budget = budget
         self.limit = checks      # clearance queries allowed in pass one
         self.extra = extra       # and added for the tree searches of pass two
@@ -241,7 +244,7 @@ class Handoff:
             phi = float(kin.wrap(d["yaw"] + k * pi / 2.))
             if abs(phi) > 1.9:
                 continue
-            h = hold(d, k, self.heights(role)[0])
+            h = hold(d, k, self.heights(role)[0], self.standoff)
             grip = h.pose(origin, phi)
             for branch in (1, -1):
                 q, margin = kin.inverse(arm, grip, where, branch)
@@ -249,12 +252,12 @@ class Handoff:
                     self.reject("pick", "reach")
                     continue
                 c, pair, fixed = p.clearance(ctx, self.both(q, stow_b))
-                if not fixed or c < NEAR:
+                if not fixed or c < self.near:
                     self.reject("pick", pair)
                     continue
                 pre = why = None
                 for cand in self.backs(arm, grip, where, branch, (.095, .125, .07)):
-                    ok, _, why, q_grip = p.line(ctx, "a", cand, grip, branch, stow_b, need=NEAR)
+                    ok, _, why, q_grip = p.line(ctx, "a", cand, grip, branch, stow_b, need=self.near)
                     if ok:
                         pre = cand
                         break
@@ -311,7 +314,7 @@ class Handoff:
             if len(good) >= keep or seen >= look or tested >= trials or self.spent():
                 break
             point = np.array([xm, ym, zm])
-            hb = hold(d, pick["k"] + rel, self.heights(role)[1])
+            hb = hold(d, pick["k"] + rel, self.heights(role)[1], self.standoff)
             pose_a = ha.pose(point, phi_a)
             pose_b = hb.pose(point, phi_a + rel * pi / 2.)
             qa, ma = kin.inverse(w.arms["a"], pose_a, where, pick["branch"])
@@ -323,10 +326,10 @@ class Handoff:
             seen += 1
             ctx = Context(base=base, gaps=self.gaps(a=ha.width), held="ab", closed="a", attach=(pick["attach"],))
             c, pair, fixed = p.clearance(ctx, self.both(qa, qb))
-            if fixed and c >= CARRY:
+            if fixed and c >= self.carry:
                 # Both hands shut on the carton: the two pad sets must still be apart.
                 _, pair, fixed = p.clearance(ctx.moved(gaps=(ha.width, hb.width), closed="ab"), self.both(qa, qb))
-            if not fixed or c < CARRY:
+            if not fixed or c < self.carry:
                 self.reject("meet", pair)
                 continue
             m = dict(point=point, phi_a=phi_a, rel=rel, hold_b=hb, pose_a=pose_a, pose_b=pose_b, qa=qa, qb=qb,
@@ -350,7 +353,7 @@ class Handoff:
         pre_b = why = None
         # The nose is 56 mm past the near carton face in the hold: 68 mm back is the shortest entry.
         for cand in self.backs(w.arms["b"], m["pose_b"], where, m["branch_b"], (.105, .08, .135, .068)):
-            ok, _, why, _ = p.line(m["ctx"], "b", cand, m["pose_b"], m["branch_b"], m["qa"], need=NEAR)
+            ok, _, why, _ = p.line(m["ctx"], "b", cand, m["pose_b"], m["branch_b"], m["qa"], need=self.near)
             if ok:
                 pre_b = cand
                 break
@@ -363,7 +366,7 @@ class Handoff:
         ctx = Context(base=base, gaps=self.gaps(b=hb.width), held="ab", closed="b", attach=(attach_b,))
         back_a = q_back = None
         for cand in self.backs(w.arms["a"], m["pose_a"], where, pick["branch"], (.115, .09, .145, .068)):
-            ok, _, why, q_back = p.line(ctx, "a", m["pose_a"], cand, pick["branch"], m["qb"], need=NEAR)
+            ok, _, why, q_back = p.line(ctx, "a", m["pose_a"], cand, pick["branch"], m["qb"], need=self.near)
             if ok:
                 back_a = cand
                 break
@@ -402,7 +405,7 @@ class Handoff:
                     if np.allclose(u, v, atol=1e-6):
                         continue
                     ok, c, why, _ = p.line(carry if n == 0 else free, "a", u, v, pick["branch"], stow_b,
-                                           need=NEAR if n == 0 else CARRY)
+                                           need=self.near if n == 0 else self.carry)
                     if not ok:
                         break
                     if n:
@@ -560,7 +563,7 @@ class Handoff:
         goal = goal_point(d)
         arm = w.arms["b"]
         stow_a = w.stow["a"]
-        hb = hold(d, k, self.heights(role)[1])
+        hb = hold(d, k, self.heights(role)[1], self.standoff)
         home = w.obj_home
         out = []
         for phi in (0., .33, -.33, .66, -.66, 1.0, -1.0, 1.35):
@@ -573,12 +576,12 @@ class Handoff:
             rest = np.array([goal[0], goal[1], goal[2] + (home[2] - d["z"]), cos(.5 * yaw), 0., 0., sin(.5 * yaw)])
             ctx = Context(base=base, gaps=self.gaps(), held="b", article=tuple(rest))
             c, pair, fixed = p.clearance(ctx, self.both(stow_a, q))
-            if not fixed or c < NEAR:
+            if not fixed or c < self.near:
                 self.reject("place", pair)
                 continue
             away = why = None
             for cand in self.backs(arm, put, where, branch, (.095, .075)):
-                ok, _, why, _ = p.line(ctx, "b", put, cand, branch, stow_a, need=NEAR)
+                ok, _, why, _ = p.line(ctx, "b", put, cand, branch, stow_a, need=self.near)
                 if ok:
                     away = cand
                     break
@@ -627,13 +630,13 @@ class Handoff:
                     if np.allclose(u, v, atol=1e-6):
                         continue
                     ok, c, why, _ = p.line(carry if n == last else free, "b", u, v, branch, other,
-                                           need=NEAR if n == last else CARRY)
+                                           need=self.near if n == last else self.carry)
                     if not ok:
                         break
                     if n != last:
                         worst = min(worst, c)
                 else:
-                    ok, _, why, _ = p.line(place["ctx"], "b", put, place["away"], branch, other, need=NEAR)
+                    ok, _, why, _ = p.line(place["ctx"], "b", put, place["away"], branch, other, need=self.near)
                     if ok:
                         return distinct(start, legs), worst, over
                     break
@@ -779,26 +782,26 @@ class Handoff:
         add(free, FLOOR, "Park", .60)
         for q in path_a[1:]:
             add(free, FLOOR, "Reach", 1.2, joints={"a": q[0]})
-        add(enter, NEAR, "Enter", 1.5, cart={"a": (pick["grip"], ba)})
+        add(enter, self.near, "Enter", 1.5, cart={"a": (pick["grip"], ba)})
         add(None, None, "Grip", shut(ha.width), grip="a")
-        add(hold_a.moved(touching=SUPPORTS), NEAR, "Lift", 1.55, cart={"a": (legs_a[0], ba)}, grip="a")
+        add(hold_a.moved(touching=SUPPORTS), self.near, "Lift", 1.55, cart={"a": (legs_a[0], ba)}, grip="a")
         for pose in legs_a[1:]:
-            add(hold_a, CARRY, "Present", 1.9, cart={"a": (pose, ba)}, grip="a")
+            add(hold_a, self.carry, "Present", 1.9, cart={"a": (pose, ba)}, grip="a")
         for q in path_b[1:]:
             add(hold_a, FLOOR, "Ready", 1.2, joints={"b": q[1]}, grip="a")
-        add(m["ctx"], NEAR, "Receive", 1.5, cart={"b": (m["pose_b"], bb)}, grip="a")
+        add(m["ctx"], self.near, "Receive", 1.5, cart={"b": (m["pose_b"], bb)}, grip="a")
         add(None, None, "Share", shut(hb.width) + .12, grip="ab")
         add(None, None, "Yield", opened(ha.width) + .11, grip="b")
-        add(m["ctx_b"], NEAR, "Separate", 1.44, cart={"a": (m["back_a"], ba)}, grip="b")
+        add(m["ctx_b"], self.near, "Separate", 1.44, cart={"a": (m["back_a"], ba)}, grip="b")
         hold_b = m["ctx_b"].moved(held="b")
         if retired:
             for q in m["path_r"][0][1:]:
                 add(hold_b, FLOOR, "Clear", 1.2, joints={"a": q[0]}, grip="b")
         for pose in legs_b:
-            add(hold_b, CARRY, "Transfer", 2.0, cart={"b": (pose, bb)}, grip="b")
-        add(hold_b.moved(touching=SUPPORTS), NEAR, "Place", 1.58, cart={"b": (place["put"], bb)}, grip="b")
+            add(hold_b, self.carry, "Transfer", 2.0, cart={"b": (pose, bb)}, grip="b")
+        add(hold_b.moved(touching=SUPPORTS), self.near, "Place", 1.58, cart={"b": (place["put"], bb)}, grip="b")
         add(None, None, "Release", opened(hb.width))
-        add(place["ctx"], NEAR, "Withdraw", 1.68, cart={"b": (place["away"], bb)})
+        add(place["ctx"], self.near, "Withdraw", 1.68, cart={"b": (place["away"], bb)})
         add(place["ctx"].moved(held=""), None, "Settle", .47)
         prog.finish()
         prog.contexts = ctxs
