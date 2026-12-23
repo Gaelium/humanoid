@@ -173,6 +173,14 @@ class Selection(unittest.TestCase):
         self.assertGreater(len(called), 30)
         self.assertEqual([n for f, n in called.items() if f not in known and not n.startswith("<")], [])
 
+    @unittest.skipIf(kernel.library()[2], kernel.library()[2])
+    def test_python_servo_shows_in_the_name(self):
+        prog, _ = check.prepare(CASE)
+        prog.c = dict(prog.c, mode="M")             # the mechanical reference has a servo without sensors
+        r = sim.G7Robot(prog.c, prog, stepper=kernel.CStepper)
+        self.assertNotIn("drive", vars(r.servo))
+        self.assertEqual(r.stepper.name, "c, with servo.drive in python")
+
     def test_missing_library_selects_python(self):
         with mock.patch.object(kernel, "library", lambda: (None, None, "kernel not built, run native/build.sh")):
             self.assertEqual(robot(kernel.CStepper).stepper.name, "python: kernel not built, run native/build.sh")

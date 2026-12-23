@@ -185,6 +185,8 @@ class CStepper:
         r.mon.sample = Sampler(r, self.lib, physics).sample
         if type(r.servo) is joint_servo.JointInstrumented and r.m.nu <= 64:
             r.servo.drive = Driver(r, self.lib).drive
+        else:
+            self.name = "c, with servo.drive in python"
 
     # --- filling the structures from the live objects -----------------------------------------
     def _jaw(self, a, x):
