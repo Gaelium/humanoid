@@ -39,3 +39,35 @@ def one(p):
                                       true=float(1e3 * np.abs(z.robot.v.qpos[s.q] - q0 + ROT * e.zero).max()), tcp_own_mm=tcp(own), tcp_injected_mm=tcp(ROT * e.zero),
                                       contacts=int(z.robot.v.ncon)))
     return out
+
+
+def goals(p):
+    """The same runs twice: as committed, and with the drive goals of the simulator moved together with the joints at the start, as on an
+    arm that rests. Does that change the runs, or the first force only?"""
+    from unittest.mock import patch
+    import mujoco as mj
+    from rig import g7 as sim
+    made, kept = sim.G7Robot.connect, []
+
+    def connect(bot):
+        if moved:
+            s = bot.servo
+            far = ROT * zeros(bot)
+            far[s.wrist_index] = 0.                 # those are voltages of a motor with a loop of its own
+            bot.v.ctrl[s.ids] -= far
+            mj.mj_forward(bot.m, bot.v)
+        x = made(bot)
+        kept.append(list(x.wrist_N.values()))
+        return x
+
+    def zeros(bot):                                 # the injected part: how far the joints stand from the goals of the servo
+        return bot.servo.raw - bot.v.qpos[bot.servo.q]
+    out = []
+    for i in p["indices"]:
+        for moved in (False, True):
+            kept.clear()
+            with patch.object(sim.G7Robot, "connect", connect):
+                for r in run.one(dict(set=sets.DEV, index=i, controller=p.get("controller", "known"), conditions=p["conditions"]))["runs"]:
+                    out.append(dict(index=i, moved=moved, condition=r["condition"]["name"], final=(r["hashes"].get("final") or "")[:16], error=(r["metrics"].get("error") or "")[-300:], verdict=[r[k] for k in ("delivered_with_touch", "delivered", "strict", "cause")],
+                                    end_mm=r["metrics"].get("end_mm"), open=r["metrics"].get("open_result"), forces=[list(x) for x in kept]))
+    return dict(runs=[], rows=out)
