@@ -159,7 +159,7 @@ def source(take, label):
 
 def told(ref, r):
     done, of = ref["count"]
-    return f"{done} of {of} requests delivered by this controller with these errors" + (f" ({ref['label']})" if ref.get("label") else "") if of else "This run is not part of a finished count"
+    return f"{done} of {of} requests delivered by this controller with these errors" + (f" ({ref['label']})" if ref.get("label") else "") if of else "There is no count yet: the batch is not finished"
 
 
 class Clock:
@@ -488,7 +488,11 @@ def main(a):
         kind = want or ("single" if len(refs) == 1 else "pair" if len(refs) == 2 else "grid")
         name, speed, by = a.name or "by-hand-" + a.run[0].replace("/", "-"), a.speed, "by hand"
         labels = {who["batch"]: who["label"] for who in pick.shots()["who"].values() if who.get("batch")}
-        for r in refs:
+        for r, take in zip(refs, map(Take, map(shoot.folder, refs))):
+            try:
+                r["count"] = pick.count(pick.runs(dict(r, options=take["record"]["options"]), r["condition"]), 10**6)
+            except pick.Waits:
+                pass
             r["label"] = ", ".join(filter(None, ("picked by hand", labels.get(r["batch"]))))
     least, most = KINDS[kind]
     if want not in (None, kind) or not least <= len(refs) <= most:
