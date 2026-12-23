@@ -13,6 +13,10 @@ import numpy as np
 def load(path):
     sys.dont_write_bytecode = True
     folder = Path(path) / "control"
+    import fable                                    # retry needs prog.width, which two skill files of that commit set; the other files are equal
+    if any(n.startswith("fable.skills") for n in sys.modules):
+        raise RuntimeError("Too late: the skills are already imported")
+    fable.__path__.insert(0, str(Path(path) / "fable"))
     for name in [n for n in sys.modules if n == "control" or n.startswith("control.")]:
         del sys.modules[name]
     spec = importlib.util.spec_from_file_location("control", folder / "__init__.py", submodule_search_locations=[str(folder)])
@@ -26,7 +30,7 @@ def one(p):
     from . import trace
     out = trace.one(dict(index=p["index"], controller=p.get("controller", "known"), conditions=p.get("conditions", ["none", "firstbuild"]), options=p["options"]))
     import control
-    return dict(out, code=control.__file__)
+    return dict(out, code=control.__file__, skills=sys.modules["fable.skills"].__file__)
 
 
 def imports(p):
