@@ -3,7 +3,7 @@
     python -m rig.versus jobs [--conditions base,mid] > jobs.jsonl         one job per request of the error test
     python -m simq submit --batch B --track pkg1 --entry rig.versus:cpu --jobs jobs.jsonl             MuJoCo 4.1.0, CPU
     python -m simq submit --gpu --batch B --track pkg1 --entry rig.versus:warp --jobs jobs.jsonl      MuJoCo Warp, GPU
-    python -m simq compare score/error_test_runs.csv B --need 98
+    python -m simq compare score/error_test_runs.csv B --need 98 [--verdict end_state_right]
 
 Planning always runs on 3.3.7, in its own process, so both sides get the same program, room and injected errors; the hash
 of the model text is checked. The other side runs under the interpreter of the GPU lane, which has MuJoCo 4.1.0.
@@ -12,7 +12,7 @@ of the model text is checked. The other side runs under the interpreter of the G
 exist only as host code. The host steps the same state beside it, which gives the monitors the contacts, forces and sensors
 of that state, and then takes over the position and speed the GPU found. Its record also says how far a single GPU step is
 from a host step. With "ticks" a run ends early (5 ms each): then it has no verdict and is only good for timing.
-The other entries time what a GPU can be good for here, each against one CPU: ``speed`` many copies of one real model at
+The other entries time what a GPU can be good for here, the first two against one CPU: ``speed`` many copies of one real model at
 once, ``reach`` inverse kinematics of many poses, ``pictures`` a view of the hand.
 """
 import argparse
@@ -31,6 +31,7 @@ import numpy as np
 from . import check
 
 ROOT = Path(__file__).resolve().parents[1]
+WRONG_END = {"place", "work", "release"}        # no run with one of these has the right end state in error_test_runs.csv, all others do
 
 
 def reference():
@@ -155,7 +156,7 @@ def play(p, path, stepper, ticks=None, observers=()):
         row = {k: p[k] for k in ("block", "index", "task", "cell")} | dict(condition=name, mujoco=mj.__version__)
         rows.append(row)
         if prog is None:
-            row.update(refused=True, strict_pass=0, events=["refused"])
+            row.update(refused=True, strict_pass=0, end_state_right=0, events=["refused"])
             continue
         made = []
         t = time.perf_counter()
@@ -166,7 +167,7 @@ def play(p, path, stepper, ticks=None, observers=()):
         if made[0]:
             row["cut_short"] = True
         else:
-            row.update(strict_pass=int(score["outcome"] == "pass"), events=score["events"], end_mm=float(m.get("end_mm", np.nan)),
+            row.update(strict_pass=int(score["outcome"] == "pass"), end_state_right=int(not WRONG_END & set(score["events"])), events=score["events"], end_mm=float(m.get("end_mm", np.nan)),
                        final_sha256=m.get("final_sha256"))
         if hasattr(robot.stepper, "report"):
             row.update(robot.stepper.report())
@@ -336,15 +337,15 @@ def draw(p, path):
 
 
 def pictures(p):
-    """The same pictures drawn by the GPU and by Mesa on the CPU, one after the other."""
+    """The same pictures drawn by the GPU and by Mesa, which uses the processor's own graphics if it has any: see "renderer"."""
     p = dict(dict(width=640, height=480, pictures=100), **p)
     with folder() as tmp:
         path = planned_elsewhere(dict(p, conditions=["base"]), tmp)
         gpu = draw(p, path)
         Path(tmp, "job.json").write_text(json.dumps(p))
-        other(["draw", tmp], sys.executable, dict(os.environ, CUDA_VISIBLE_DEVICES="", LIBGL_ALWAYS_SOFTWARE="1",
+        other(["draw", tmp], sys.executable, dict(os.environ, CUDA_VISIBLE_DEVICES="",
                                                   __EGL_VENDOR_LIBRARY_FILENAMES="/usr/share/glvnd/egl_vendor.d/50_mesa.json"))
-        return dict(p, gpu=gpu, cpu=json.loads(Path(tmp, "rows.json").read_text()))
+        return dict(p, gpu=gpu, mesa=json.loads(Path(tmp, "rows.json").read_text()))
 
 
 def reach(p):

@@ -1,5 +1,6 @@
 """The verdict check of another simulator: job list, a cut-short run on MuJoCo 4.1.0, and the way simq compare reads it."""
 import contextlib
+import csv
 import io
 import json
 from pathlib import Path
@@ -17,6 +18,11 @@ class Jobs(unittest.TestCase):
         jobs = versus.rows(["base", "firstbuild", "mid", "pos10"])
         self.assertEqual((len(jobs), sum(len(j["conditions"]) for j in jobs)), (30, 120))
         self.assertIn(dict(JOB, conditions=["base", "firstbuild", "mid", "pos10"]), jobs)
+
+    def test_end_state_rule_gives_the_column_of_the_error_test(self):
+        with open(check.CSV) as f:
+            rows = list(csv.DictReader(f))
+        self.assertEqual(sum(int(r["end_state_right"]) == (not versus.WRONG_END & set(compare.events(r).split())) for r in rows), len(rows))
 
     def test_compare_reads_a_record_and_counts_a_miss(self):
         rows = [dict({k: JOB[k] for k in ("task", "cell", "block", "index")}, condition=c, strict_pass=s, events=[], end_mm=2., final_sha256="x")
