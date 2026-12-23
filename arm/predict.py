@@ -75,8 +75,11 @@ def job(p):
 def measured_sizes(hand):
     """Sheet K3 in millimetres -> sizes as arm/player.py wants them, for the objects that are complete."""
     x = (hand or {}).get("sizes_mm", {})
-    names = dict(spoon=("spoon_length", "spoon_width", "spoon_thick"), plate=("plate_diameter", "plate_height", "plate_base", "plate_rim"))
-    return {k: [1e-3 * float(np.mean(x[n])) for n in v] for k, v in names.items() if all(x.get(n) for n in v)}
+    names = dict(block=("block_long", "block_short", "block_height"), spoon=("spoon_length", "spoon_width", "spoon_thick"), plate=("plate_diameter", "plate_height", "plate_base", "plate_rim"))
+    out = {k: [1e-3 * float(np.mean(x[n])) for n in v] for k, v in names.items() if all(x.get(n) for n in v)}
+    if "plate" in out:                  # measured lying flat over everything; the player counts from the middle of its wall below to the middle above
+        out["plate"][1] -= out["plate"][3]
+    return out
 
 
 def jobs(fit=None, profile=None, hand=None, arms=20):
