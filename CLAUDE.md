@@ -260,6 +260,25 @@ in this phase unless you are package 1; if one would help, describe it under req
 - **Package 3.** `firstbuild-high` and `mid-high` turn the height error round. Score every height step under them too: a step that helps only
   hands that are too low is not a gain. They stand beside the four named conditions, never in the headline.
 
+**Added 23 December, 14:00 UTC, after the second round of package 5 (`708c770`, not merged yet).**
+- **Package 5.** The last check found nine points; a third round fixes them. The lead allows it to change `unhouse()` in `bodies/model.py` and
+  `using()` in `bodies/__init__.py` for its hands. `chk5-shelf01`, `pkg5-reach01` and `pkg5-grip05` were cancelled because they test older hands.
+- **Package 3, sprung tips.** Package 5 puts the model of the printed toe into `hardware/hand/sprung.py`: only the toe moves, by 3 mm, and it locks when
+  squeezed. After the merge `control/sprung.py` only imports it from there. Quote nothing from the old version for placing or carrying,
+  and run no list with `sprung` before then.
+
+**Added 23 December, 15:40 UTC.**
+- **Package 3, the lists.** `p3b-feel` is done, first 60 of dev150, commit `5604305`, not verified yet, delivered with touch against `base02`:
+  known `mid` 39 to 47, `firstbuild` 29 to 34 of 60; camera 29 to 32 and 23 to 28; nothing lost in any condition. `p3b-look` was cancelled: `p3b-both`
+  against `p3b-feel` shows what looking adds. `pkg3-scr11` now runs first.
+- **Package 3, the scorer you merged (`8a9e29b`) has one small fault.** It splits the force of two fingers that press on each other over two rows, so a
+  hit above 10 N can be missed. The fix comes to `int-pkg2` within about an hour. Merge it and rebuild before you submit any list
+  that is meant for a claim. Screens may run without it.
+- **Package 3, the lists for the claim.** When your steps are chosen, freeze one commit and write job lists for all 150 requests, both controllers, the four
+  named conditions and `firstbuild-high`: each step alone and all together. Don't submit them: the lead does, and a separate agent
+  verifies them. The 15 requests you screened on count as tuned; list them, so that the other 135 can be read apart.
+- **Hits are judged per pair of parts** (lead's decision). A force shared by two pairs, each under 10 N, passes. In `base02` that changes no verdict.
+
 ## Standing limits
 
 No purchases, no paid compute, no upload of private data, no hardware motion
