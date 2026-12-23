@@ -156,14 +156,19 @@ def settings(r):
     return ", ".join(f"{k} with " + " and ".join(f"{a} {b}" for a, b in v.items()) for k, v in switches(r["options"]).items() if isinstance(v, dict))
 
 
+def injected(c):
+    """The injected errors one by one, in words. None are left when nothing is injected."""
+    numbers = [f"scene shifted by {c['pos_mm']:g} mm"] * bool(c["pos_mm"]) + [f"{abs(c['low_mm']):g} mm {'higher' if c['low_mm'] > 0 else 'lower'}"] * bool(c["low_mm"])
+    numbers += [f"joints off by up to {np.degrees(c['zero_mrad'] / 1e3):.1f} degrees"] * bool(c["zero_mrad"])
+    return numbers + [f"slack {np.degrees(c['play_mrad'] / 1e3):.1f} degrees"] * bool(c["play_mrad"]) + [f"grip friction at {100 * c['mu_scale']:.0f}%"] * (c["mu_scale"] != 1.)
+
+
 def errors(c, short=False):
     """The injected errors: known to the viewer, hidden from the controller. Only the joints are drawn between a least and a most
     (score/conditions.py), so only they are off by "up to" something. The scene moves by exactly this much, in a drawn direction."""
     name = {"none": "no errors", "firstbuild": "errors of a first build", "mid": "medium errors", "tuned": "errors of a tuned robot", "firstbuild-high": "errors of a first build, but higher",
             "mid-high": "medium errors, but higher"}.get(c["name"], c["name"])
-    numbers = [f"scene shifted by {c['pos_mm']:g} mm"] * bool(c["pos_mm"]) + [f"{abs(c['low_mm']):g} mm {'higher' if c['low_mm'] > 0 else 'lower'}"] * bool(c["low_mm"])
-    numbers += [f"joints off by up to {np.degrees(c['zero_mrad'] / 1e3):.1f} degrees"] * bool(c["zero_mrad"])
-    numbers += [f"slack {np.degrees(c['play_mrad'] / 1e3):.1f} degrees"] * bool(c["play_mrad"]) + [f"grip friction at {100 * c['mu_scale']:.0f}%"] * (c["mu_scale"] != 1.)
+    numbers = injected(c)
     return name if short or not numbers else f"{name}: " + ", ".join(numbers)
 
 
@@ -249,15 +254,16 @@ def grip(r, hands):
     return how and (f"{name} did not get a firm grip on the {it}" + " at first" * (how == "late"), "no firm grip at first" if how == "late" else "did not get a firm grip", who) or None
 
 
-def hard(r, take, accident):
-    """The first hard hit of a run (metrics.hits, score/verdict.py), or None when it is the accident itself: the same limb on the same thing, not apart for AGAIN.
-    accident: (robot geom, other geom, first touch) or None. A record from before the rule for hits has none."""
-    task, article = r["request"]["task"], take["about"]["article"]
+def hard(r):
+    """The first hard hit of a run (metrics.hits, score/verdict.py), or None. A record from before the rule for hits has none."""
+    return min(verdict.hard_hits(r), key=lambda z: z["start"], default=None)
+
+
+def itself(take, z, accident):
+    """Is this hard hit the accident itself: the same limb on the same thing, not apart for AGAIN? accident: (robot geom, other geom, first touch) or None"""
+    task, article = take["record"]["request"]["task"], take["about"]["article"]
     what = lambda a, b: {part(a) or thing(a, article, task), part(b) or thing(b, article, task)}
-    z = min(verdict.hard_hits(r), key=lambda z: z["start"], default=None)
-    if z and accident and what(z["part"], z["thing"]) == what(*accident[:2]) and z["end"] > accident[2] - AGAIN:
-        return None
-    return z
+    return bool(accident) and what(z["part"], z["thing"]) == what(*accident[:2]) and z["end"] > accident[2] - AGAIN
 
 
 def moments(take):
@@ -265,7 +271,8 @@ def moments(take):
     of a contact is its first touch, see began.
     at      where: places, or "article" or the letter of a hand, which film/draw.py looks up
     counts  this alone costs the headline
-    hard    the first hard hit, with the time and force in metrics.hits. It is told in every run that failed, whatever else went wrong there
+    hard    the first hard hit, with the time and force in metrics.hits, or the accident when that is the same event. The card tells it in every run that
+            failed, whatever else went wrong there
     missed  the part, when the camera had missed what was touched, else ""
     brief   a contact without 20 ms in one piece: no collision for the scorer. Named when the camera had missed the part, or when the run
             is delivered, because a viewer can see it. "brushed" when the record says that it was no hard hit, "touched" when it does not know"""
@@ -294,8 +301,11 @@ def moments(take):
         at = next((y[3] for y in take["touches"] if {a, b} == {*y[1:3]} and z["start"] - .006 <= y[0] <= z["end"] + .006), None)       # a take has one look per 5 ms: a short hit may lie between
         add(z["start"], f"{text}{',' * (b in missed)} with {beside(z['peak_N'], verdict.HIT_N)} N, {verdict.HIT_N:.0f} N is allowed", few, at=[at] * (at is not None), counts=True,
             missed=thing(b, article, task) * (b in missed), hard=True)
-    if lost and (z := hard(r, take, accident)):
-        struck(z)
+    if lost and (z := hard(r)):
+        if itself(take, z, accident):
+            out[0]["hard"] = True               # told above, with the accident's time
+        else:
+            struck(z)
     first = next((z for z in accidental(take) if z[2] in missed or not lost and t0 is None), None)
     if first and any(z["missed"] and first[0] >= z["t"] - 1e-6 for z in out):
         first = None                            # that contact is told already
@@ -444,9 +454,10 @@ def asked(r):
 
 
 # --- the run among others ----------------------------------------------------------------------------
-def told(ref):
+def told(ref, c):
+    """The count that a run belongs to. c: the condition in its record, because a count without injected errors has none to point at."""
     done, of = ref["count"]
-    return f"{done} of {of} requests delivered by this controller with these errors" + (f" ({ref['label']})" if ref.get("label") else "") if of else "There is no count yet: the batch is not finished"
+    return f"{done} of {of} requests delivered by this controller with {'these errors' if injected(c) else 'no errors injected'}" + (f" ({ref['label']})" if ref.get("label") else "") if of else "There is no count yet: the batch is not finished"
 
 
 def ruled(r, ref):
@@ -467,4 +478,4 @@ def said(take, moments, ref):
     r = take["record"]
     return dict(title=TASKS[r["request"]["task"]], where=room(r), controller=controller(r), controller_short=controller(r, True), errors=errors(r["condition"]),
                 errors_short=errors(r["condition"], True), asked=asked(r), steps=steps(take) if r["executed"] else [], moments=moments, reason=reason(r, moments), cause=cause(r),
-                short="" if r["delivered_with_touch"] else short(r, moments), count=told(ref), rule=ruled(r, ref), source=source(take))
+                short="" if r["delivered_with_touch"] else short(r, moments), count=told(ref, r["condition"]), rule=ruled(r, ref), source=source(take))

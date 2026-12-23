@@ -29,9 +29,10 @@ def shots():
 
 
 def deciding(plan, clip):
-    """All of shots.json that decides which requests a clip shows, and in what: everything but the names of the batches and what they are called."""
-    c = plan["clips"].get(clip)
-    return c and [{k: c.get(k) for k in ("kind", "of", "condition", "rule", "count_first")}, [{k: v for k, v in plan["who"].get(n, {}).items() if k not in ("batch", "label", "waits")} for n in c["of"]]]
+    """All of shots.json that decides which requests a clip shows, and in what: everything but what the batches are called. The name of a batch counts too, but for the
+    entries with "steps", where it is the open field: there "list" counts, and runs takes no other batch."""
+    c, left = plan["clips"].get(clip), lambda who: ("label", "waits") + ("batch",) * ("steps" in who)
+    return c and [{k: c.get(k) for k in ("kind", "of", "condition", "rule", "count_first")}, [{k: v for k, v in who.items() if k not in left(who)} for who in (plan["who"].get(n, {}) for n in c["of"])]]
 
 
 def fixed(clip=None):
@@ -72,6 +73,8 @@ def runs(who, condition):
     if who.get("waits") and not who.get("batch"):
         raise Waits(who["waits"])
     batch = who["batch"]
+    if who.get("list", batch) != batch:
+        raise SystemExit(f"This entry is to be {who['list']}, which was fixed before its results, and film/shots.json names {batch}. Another list would be a choice")
     left = table.unfinished([batch])
     if left:
         raise Waits(f"{batch} has {left} jobs that are not finished")
@@ -154,7 +157,7 @@ def make(name, plan=None):
                             count=count(counted[n], clip["count_first"]))
     source = lambda b: hashlib.sha256((table_path(b)).read_bytes()).hexdigest()
     return dict(clip=name, kind=clip["kind"], speed=clip.get("speed", 1), rule=clip["rule"], condition=clip["condition"], count_first=clip["count_first"],
-                rules_commit=commit, rules_date=date, rule_first={b: datetime.datetime.fromisoformat(date).timestamp() < began(b) for b in batches}, results={b: source(b) for b in batches},
+                rules_commit=commit, rules_date=date, rule_first={b: first for b, (_, first) in ages(date, batches).items()}, results={b: source(b) for b in batches},
                 runs=[[ref(n, i) for n in clip["of"]] for i in chosen])
 
 
@@ -166,6 +169,20 @@ def table_path(batch):
 def began(batch):
     """When the first run of a batch began, in seconds since 1970."""
     return min(x["ended"] - x["wall_s"] for x in table.lines(batch))
+
+
+def ages(date, batches):
+    """{batch: (when its first run began, whether the rule of this date was there before)}"""
+    rule = datetime.datetime.fromisoformat(date)
+    return {b: (datetime.datetime.fromtimestamp(t, rule.tzinfo).isoformat(timespec="seconds"), rule.timestamp() < t) for b, t in ((b, began(b)) for b in batches)}
+
+
+def how(z):
+    """How a pick chose its runs, for the note beside the clip: the rule, its commit, and whether it was there before the results. An older pick does not say
+    that itself, so it is read from its batches."""
+    seen = ages(z["rules_date"], z["results"])
+    age = "; ".join(f"The rule is {'older' if first else 'younger'} than the runs of {b}: committed {z['rules_date']}, first run began {t}" for b, (t, first) in seen.items())
+    return dict(rule=z["rule"], commit=z["rules_commit"], date=z["rules_date"], rule_first={b: first for b, (_, first) in seen.items()}, first_run={b: t for b, (t, _) in seen.items()}, age=age)
 
 
 def suits(plan, name, batch):
@@ -238,5 +255,5 @@ def main(names):
         except Waits as why:
             print(f"{name}: waits, {why}")
             continue
-        late = [b for b, first in p.get("rule_first", {}).items() if not first]
+        late = [b for b, first in how(p)["rule_first"].items() if not first]
         print(f"{name}: requests {[r[0]['index'] for r in p['runs']]}, rule of {p['rules_commit'][:9]} ({p['rules_date']})" + f", younger than the runs of {', '.join(late)}" * bool(late))

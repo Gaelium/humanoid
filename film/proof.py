@@ -415,19 +415,33 @@ SWITCHES = dict(feel="feels for the table", look="looks again", centre="centres 
 ADDED = {"feel": ("feel for the (table|surface)", {"feel", "retry"}), "Look": ("look again from close by", {"look"}), "Think": ("stand still and think longer", {"think"}), "Clear": ("clear the way first", {"clear"})}
 
 
+# What each step of the program is for, as fable/skills_*.py plans it: the caption of a phase, and the phases that it may stand over
+MEANS = {"wait": ("Stand by", "Settle"), "drive to the place": ("Approach",), "drive closer": ("Advance",), "stop there": ("Park",), "fold the other arm away": ("Tuck",), "move the arm over": ("Reach",),
+         "bring the fingers to it": ("Enter",), "lower the hand": ("Descend",), "close the fingers": ("Grip",), "lift": ("Lift",), "hold it up": ("Show",), "pull": ("Pull",), "carry": ("Transfer", "Carry"),
+         "hold it out": ("Present",), "bring the other hand closer": ("Ready",), "bring the other hand": ("Receive",), "hold it with both hands": ("Share",), "let go with the first hand": ("Yield",),
+         "part the hands": ("Separate",), "move the first hand away": ("Clear donor",), "carry it down": ("Lower", "Approach support"), "hold still to measure": ("Tare",), "press down": ("Press",),
+         "wipe": ("Wipe",), "set it down": ("Place", "Land"), "open the fingers": ("Release",), "move the hand away": ("Clear",), "move the hand out": ("Clear lip",), "take the hand away": ("Withdraw",)}
+
+
+def means(name):
+    """The one caption that is right for an ordinary phase. A phase that is not listed keeps its name."""
+    return next((text for text, phases in MEANS.items() if name in phases), name.lower())
+
+
 def switched(r):
     return {k: v for k, v in {**{k: v for k, v in r["options"].items() if k != "planner"}, **(r["options"].get("planner") or {})}.items() if v}
 
 
 def step(z, names, n, text):
-    """Does the caption of the n-th phase say what that phase is for? Feeling and looking belong to the way in, everything with a "+" after a grip to a second attempt."""
+    """Does the caption of the n-th phase say what that phase is for? Every one has to fit its own phase, so captions that are one step off are found. Feeling and
+    looking belong to the way in, everything with a "+" after a grip to a second attempt."""
     name, gripped = names[n], "Grip" in names[:n]
     since = names[max((k for k in range(n) if names[k] == "Grip"), default=-1) + 1:n]
     if not name.startswith("+"):
         second = name == "Grip" and gripped
         if second and (z.m.get("attempts") or 1) < 2:
             return False
-        return ("second attempt" in text) == second and ("centre the hands" in text) == (name == "Grip" and "centre" in z.parts) and "extra" not in text and "failed" not in text
+        return text == "second attempt: " * second + means(name) + " and centre the hands" * (name == "Grip" and "centre" in z.parts)
     first = name[1:].split()[0]
     if first in ADDED:
         return bool(re.fullmatch(ADDED[first][0], text)) and bool(ADDED[first][1] & z.parts)
@@ -435,7 +449,7 @@ def step(z, names, n, text):
         return bool(re.fullmatch("take the hand back" if "+feel" in since and "+feel" not in names[n:] else "bring a hand over to feel for the (table|surface)", text))
     if first == "Back":
         return bool(re.fullmatch("lift the hand off the (table|surface)", text)) if "+feel" in since else gripped and "retry" in z.parts and text == "the grip failed: let go and move back"
-    return text.startswith("second attempt: ") if gripped else text.endswith(" (extra step)")
+    return text == (f"second attempt: {means(name[1:])}" if gripped else f"{means(name[1:])} (extra step)")
 
 
 def ruled(z, text, old):
@@ -452,6 +466,16 @@ def judge(z, place, text, t=None):
     """-> None when no rule knows this sentence, else whether all rules that know it agree with the record"""
     said = [bool(f(z, t, *got.groups())) for pattern, f in RULES if (got := pattern.fullmatch(text))]
     return all(said) if said else None
+
+
+def tells(z, h, x):
+    """Does this moment tell of this hard hit: with its time and force, or as the accident, when the hit is a part of that one?"""
+    if not (x["bad"] and judge(z, "", x["text"], x["t"])):
+        return False
+    if re.search(" (hit|closed on) .* N, 10 N is allowed", x["text"]):
+        return near(x["t"], h["start"])
+    got = re.fullmatch(rf"The {WHO} (?:hit the|closed on) (.+?)(?:, which the robot had not seen)?(?: with up to \d+ N)?", x["text"])
+    return bool(got) and z.in_accident(h) and any(limb(a) == named(got[1], got[2]) and (limb(b) == limb(a) if got[3] == "nothing" else z.is_it(got[3], b)) for a, b in ((h["part"], h["thing"]), (h["thing"], h["part"])))
 
 
 def sentences(z, take, ref, words):
@@ -485,9 +509,9 @@ def sentences(z, take, ref, words):
         ended = any(judge(z, "", x) and re.search("goal|open by|wiped|was pressed on|stand still|let go|direction", x) for x in s["reason"].split(". ") for x in [x.rstrip(".")])
         named = any(x["bad"] and x["counts"] and x["text"] in s["reason"] for x in s["moments"])
         out.append(("says why it failed", s["reason"], ended if z.wrong else named))
-    if z.hits and not r["delivered_with_touch"] and not z.in_accident(z.hits[0]):
+    if z.hits and not r["delivered_with_touch"]:            # also when the hit is the accident itself: something else may be told first
         h = z.hits[0]
-        said = [x["text"] for x in s["moments"] if x["bad"] and near(x["t"], h["start"]) and re.search(" (hit|closed on) .* N, 10 N is allowed", x["text"]) and judge(z, "", x["text"], x["t"])]
+        said = [x["text"] for x in s["moments"] if tells(z, h, x)]
         out.append(("tells of the hard hit", f"{h['part']} on {h['thing']} at {h['start']:.2f} s: {s['reason']}", any(x in s["reason"] for x in said)))
     first = z.m.get("interference") or z.hits and (z.hits[0]["part"], z.hits[0]["thing"])
     if r["executed"] and first and first[1] in z.unseen:
@@ -497,8 +521,9 @@ def sentences(z, take, ref, words):
         out.append(("told in the order it happened", s["reason"], t0 == np.inf or any(x["missed"] and x["t"] <= t0 + 1e-3 for x in s["moments"])))
     if r["executed"] and not r["delivered_with_touch"] and z.grip() in ("lost", "none"):
         out.append(("tells of the grip", str(z.first), any("grip on the" in x["text"] for x in s["moments"])))
-    done, of = ref["count"]
-    out.append(("count", s["count"], s["count"].startswith(f"{done} of {of} requests" if of else "There is no count yet")))
+    (done, of), c = ref["count"], r["condition"]
+    under = "these errors" if any(c[k] for k in ("pos_mm", "low_mm", "zero_mrad", "play_mrad")) or c["mu_scale"] != 1 else "no errors injected"
+    out.append(("count", s["count"], bool(re.fullmatch(rf"{done} of {of} requests delivered by this controller with {under}( \(.+\))?", s["count"])) if of else s["count"].startswith("There is no count yet")))
     out.append(("source", s["source"], all(x in s["source"] for x in (f"request {r['request']['index']} of {r['request']['set']}", take["ref"]["batch"], take["commit"][:9]))))
     return out
 

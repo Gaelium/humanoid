@@ -297,7 +297,7 @@ def last_card(take, ref):
     how = f"A replay in MuJoCo {MUJOCO} that ends in the same state as the scored run." if r["executed"] else "The planner refused, so this is a still picture of the start."
     rows = [(word, 96, color, True), (words.reason(r, take.moments), 44, WHITE, False)] + [(words.cause(r) + ".", 40, AMBER, True)] * (r["cause"] != "none")
     rule = words.ruled(r, ref)
-    return rows + [(words.told(ref) + ".", 40, WHITE, True)] + [(rule + ".", 32, WHITE, False)] * bool(rule) + [(words.source(take, "" if ref["count"][1] else label) + f". {how} Not a real robot.", 28, GREY, False)]
+    return rows + [(words.told(ref, r["condition"]) + ".", 40, WHITE, True)] + [(rule + ".", 32, WHITE, False)] * bool(rule) + [(words.source(take, "" if ref["count"][1] else label) + f". {how} Not a real robot.", 28, GREY, False)]
 
 
 def single(take, ref, out, speed=1., watch=None, stills=None):
@@ -422,7 +422,7 @@ def pair(takes, refs, out, speed=1., watch=None, stills=None):
             y = put(draw, x, y, words.reason(r, take.moments), 36, width=860, most=6) + 14
             if r["cause"] != "none":
                 y = put(draw, x, y, words.cause(r) + ".", 34, AMBER, True, width=860, most=3) + 14
-            y = put(draw, x, y, words.told(ref) + ".", 34, WHITE, True, width=860, most=3) + 14
+            y = put(draw, x, y, words.told(ref, r["condition"]) + ".", 34, WHITE, True, width=860, most=3) + 14
             if rule := words.ruled(r, ref):
                 y = put(draw, x, y, rule + ".", 28, WHITE, width=860, most=3) + 14
             put(draw, x, y, words.source(take, "" if ref["count"][1] else ref.get("label", "")) + ".", 26, GREY, width=860, most=4)
@@ -558,7 +558,7 @@ def main(a):
     if a.clip:
         z = pick.picked(a.clip)
         pick.fixed()
-        name, kind, speed, by = a.clip, z["kind"], z["speed"], dict(rule=z["rule"], commit=z["rules_commit"], date=z["rules_date"])
+        name, kind, speed, by = a.clip, z["kind"], z["speed"], pick.how(z)
         who = pick.shots()["who"]
         old = pick.old(*z["results"])
         refs = [dict(r, label=who[r["who"]].get("label", ""), old=old) for row in z["runs"] for r in row]
