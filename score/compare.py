@@ -21,10 +21,10 @@ requests that are not alike (15 tasks of different difficulty, 5000 drawn trials
 
 That interval and McNemar's p answer for more requests of these 15 tasks in this mix. A step that helps with one task only can look sure
 there and say little about other household tasks. ``over_tasks`` answers that: it draws whole tasks again, 100,000 times, and "p by task" is
-the chance of random signs of the net change per task. In
-drawn worlds of 15 new tasks with 2, 4 or 10 requests each, a fifth to a half of which the step helps, it held the true difference in 92.5
-to 99.5% of 1500 trials; the interval of independent requests in 50 to 99%. For the rates of score/table.py it was 94 to 96% where half
-or 70% are delivered, but only 87 to 100% at 90%: near the ceiling of a rate it is still too narrow with 10 requests per task.
+the chance of random signs of the net change per task. In invented worlds, with 15 new tasks drawn 1500 times, 2, 4 or 10 requests each and a
+step that helps with a part of the tasks, it held the true difference in 92.5 to 99.5% of the trials; the interval of independent requests
+in 50 to 99%. For the rates of score/table.py it held the truth in 94 to 96% where 50 or 70% are delivered on average, but in 87 to 100% at
+90%: near the ceiling it can still be too narrow.
 
 ``detectable`` says how large a true difference has to be for McNemar's test to find it (p < 0.05) in 80% of such comparisons, when as many
 requests change as here. It is printed for DEV requests, so that nobody takes "no difference found" for "no difference".
