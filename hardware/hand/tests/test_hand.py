@@ -1,0 +1,441 @@
+"""The CAD, the MuJoCo hand and the parts list say the same thing. python -m unittest hardware.hand.tests.test_hand
+
+The CAD kernel is not installed in the simulator's Python. The manifest stands in for it: it is measured from the
+solids and carries the hash of params.py's values and of cad.py. Set HAND_CAD_PYTHON to a Python with CadQuery to
+rebuild every solid and compare as well (about 4 minutes), and to build every number that the printing page allows (about 15 minutes).
+"""
+import contextlib
+import copy
+import csv
+import hashlib
+from itertools import combinations, product
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import tempfile
+import unittest
+from unittest import mock
+import xml.etree.ElementTree as ET
+
+import mujoco as mj
+import numpy as np
+
+from hardware.hand import grip, mjcf, onrobot, order, params as P, price, reach, sprung, wrist
+from robot.machine import DESIGNS, Build
+
+HERE = Path(__file__).resolve().parents[1]
+ROOT = HERE.parents[1]
+
+
+def free_hand(hand, spring="ideal"):
+    """The bench hand alone, compiled."""
+    b = Build(DESIGNS["outboard155"], grip.DT)
+    mjcf.bench(b, "a", hand, [0., 0., 0.], [1., 0., 0., 0.], 0., spring)
+    return mj.MjModel.from_xml_string(b.xml())
+
+
+def drift(data, mm=.5, share=.005):
+    """Where the compiled bench hand leaves the solids. Names of the differences. pad is the fixed heel, strip and nose the toe:
+    each is compared with its own solids, so the gap between them counts too."""
+    found = []
+    if data["params_sha256"] != P.sha():
+        found.append("params")
+    for hand, cad in data["hands"].items():
+        m = free_hand(hand)
+        v = mj.MjData(m)
+        mj.mj_forward(m, v)
+        base = v.xpos[m.body("awrist").id]
+        for name, x in cad["measured"].items():
+            if name in ("sleeve_front", "servo", "frame", "palm"):
+                continue
+            g = m.geom("al" + name).id
+            half = m.geom_size[g].copy()
+            if m.geom_type[g] == mj.mjtGeom.mjGEOM_CYLINDER:
+                half = np.array([half[0], half[0], half[1]])
+            mid = v.geom_xpos[g] - base
+            box = np.stack([mid - half, mid + half], 1).ravel() * 1e3
+            if name == "nose":                          # the half cylinder behind the flat end is inside the strip
+                box[0] = P.FLAT_END
+            if np.abs(box - x).max() > mm:
+                found.append(f"{hand} {name}: model {box.round(2)} against CAD {x}")
+        g = m.geom("acarrier").id
+        front = 1e3 * (v.geom_xpos[g] - base + m.geom_size[g])
+        if np.abs(front - np.array(cad["measured"]["frame"])[[1, 3, 5]]).max() > mm or cad["measured"]["sleeve_front"] > front[0]:
+            found.append(f"{hand} frame")
+        whole = cad["bodies"]["palm"]["g"] + cad["bodies"]["fixed"]["g"]
+        if abs(1e3 * (m.body("awrist").mass[0] + m.body("arotor").mass[0]) - whole) > .05:
+            found.append(f"{hand} mass of palm and frame")          # the rotor has 5 g of its own, counted once
+        for key, name in (("l", "alfinger"), ("r", "arfinger"), ("ltip", "altip"), ("rtip", "artip")):
+            b, i = cad["bodies"][key], m.body(name).id
+            if abs(m.body_mass[i] * 1e3 - b["g"]) > share * b["g"] or np.abs(m.body_ipos[i] * 1e3 - b["mm"]).max() > .05:
+                found.append(f"{hand} mass of {key}")
+            if not np.allclose(np.sort(np.linalg.eigvalsh(b["g_mm2"])) * 1e-9, np.sort(m.body_inertia[i]), rtol=.01):
+                found.append(f"{hand} inertia of {key}")
+    return found
+
+
+class Hand(unittest.TestCase):
+    def test_model_matches_cad(self):
+        self.assertEqual(drift(mjcf.manifest()), [])
+
+    def test_cad_source_unchanged(self):
+        """An edit of cad.py without a new export fails here."""
+        source = b"".join((ROOT / f).read_bytes() for f in ("hardware/hand/cad.py", "robot/tooth.py"))
+        self.assertEqual(mjcf.manifest()["source_sha256"], hashlib.sha256(source).hexdigest())
+
+    def test_drift_is_caught(self):
+        """The check above must fail when either side moves alone."""
+        cad = copy.deepcopy(mjcf.manifest())
+        cad["hands"]["slim"]["measured"]["pad"][3] += .8
+        self.assertTrue(any("slim pad" in d for d in drift(cad)))
+        cad = copy.deepcopy(mjcf.manifest())
+        cad["hands"]["slim"]["measured"]["strip"][0] -= 3.5         # as if the toe began at the heel
+        self.assertTrue(any("slim strip" in d for d in drift(cad)))
+        cad = copy.deepcopy(mjcf.manifest())
+        cad["hands"]["slim"]["bodies"]["palm"]["g"] += 5.
+        self.assertIn("slim mass of palm and frame", drift(cad))
+        cad = copy.deepcopy(mjcf.manifest())
+        cad["hands"]["broad"]["bodies"]["l"]["g"] *= 1.02
+        self.assertIn("broad mass of l", drift(cad))
+        cad = mjcf.manifest()
+        with mock.patch.object(P, "TOE_WIDTH", 60.):    # the model follows params.py at once, the solids do not
+            self.assertTrue(any("strip" in d for d in drift(cad)))
+        with mock.patch.dict(P.SHARED, TOE_WIDTH=60.):
+            self.assertIn("params", drift(cad))
+            mjcf.manifest.cache_clear()
+            self.assertRaises(ValueError, mjcf.manifest)
+        mjcf.manifest.cache_clear()
+
+    def test_agreed_numbers(self):
+        self.assertEqual((P.TOE_WIDTH, P.R_PITCH, P.K_TIP, P.GIVE), (64., 10., 1.4, 3.))
+        for name, h in P.HANDS.items():
+            self.assertEqual(h.opening, 105.)
+            self.assertLess(P.turn(h), 330.)
+            cad = mjcf.manifest()["hands"][name]
+            self.assertEqual(cad["overlaps"], [])                   # screws and their heads included, closed to open
+            self.assertEqual(cad["assembly"], [])                   # both finger sets go in from the front, then the rods
+            self.assertGreaterEqual(cad["gaps_mm"]["rack to bearing"], P.BEARING_GAP - 1e-6)
+            self.assertGreater(cad["gaps_mm"]["rack to gear"], .04)
+            for name in set(cad["gaps_mm"]) - {"rack to bearing", "rack to gear"}:
+                self.assertGreaterEqual(cad["gaps_mm"][name], .4 - 1e-6, name)
+            lo, hi = np.array([[40., -80., -25.], [88., 80., 23.]])  # the palm of the simulated robot
+            self.assertTrue((np.array(cad["measured"]["palm"])[::2] >= lo).all() and (np.array(cad["measured"]["palm"])[1::2] <= hi).all())
+            self.assertEqual(cad["measured"]["strip"][5] - cad["measured"]["strip"][4], 64.)
+        self.assertEqual(P.problems(), [])
+        self.assertAlmostEqual(P.BLADES * P.E_PETG * P.blade_height() * P.BLADE_T**3 / P.BLADE_L**3, 1.4, 6)
+
+    def test_every_good_reading_can_be_exported(self):
+        """All ends of all numbers of the page at once, and every weight the page calls good on either spring, in whole grams. The numbers only:
+        test_limits builds the solids."""
+        def refused(**values):
+            with contextlib.ExitStack() as s:
+                for k, v in values.items():
+                    s.enter_context(mock.patch.object(P, k, v))
+                return P.problems()
+        for ends in product(*P.LIMITS.values()):
+            self.assertEqual(refused(**dict(zip(P.LIMITS, ends))), [])
+        text = order.text()
+        for name, thick in P.SPRING_COUPONS.items():
+            low, high = (round(P.spring_grams(thick, e)) for e in P.E_RANGE)
+            self.assertIn(f"{low} to {high} g", text)
+            for grams in range(low, high + 1):
+                self.assertEqual(refused(E_PETG=float(f"{P.E_PETG * grams / round(P.spring_grams(thick)):.0f}")), [], (name, grams))
+        for k, sizes in P.TRY.items():                              # what the coupons offer lies within what the page allows
+            self.assertTrue(P.LIMITS[k][0] <= min(sizes) and max(sizes) <= P.LIMITS[k][1], k)
+        self.assertIn("reading outside the range", " ".join(refused(E_PETG=900.)))     # refused in words, with the place to look
+        self.assertTrue(refused(E_PETG=2600.))
+
+    def test_first_finger(self):
+        """The long rack goes in first. The other way round it runs into the finger that is in already."""
+        for name, h in P.HANDS.items():
+            first = mjcf.manifest()["hands"][name]["first_finger"]
+            self.assertEqual({k for k, v in first[P.FIRST].items() if v}, set())
+            self.assertEqual(set(first["l"]), {str(round(o)) for o in (*P.INSERT, 2 * P.MARK * P.PITCH)})
+            self.assertGreater(first["r"]["88"], 1.)
+            text, (a, b) = order.assembly(), P.rack_y(h, 1)
+            self.assertIn(f"{b - a:.1f} mm {name}", text)
+            a, b = P.rack_y(h, -1)
+            self.assertIn(f"{b - a:.1f} mm {name}", text)
+
+    def test_plates(self):
+        """Every piece lies on the bed, off the corner and the front strip, and no two brims touch. Beside each plate is its picture."""
+        data = mjcf.manifest()
+        (w, d), (cx, cy), front = data["bed"]["size_mm"], data["bed"]["corner_mm"], data["bed"]["front_mm"]
+        self.assertEqual((w, d), (256., 256.))
+        seen = {}
+        for plate, x in data["plates"].items():
+            boxes = []
+            for p in x["pieces"]:
+                self.assertEqual(p["supports"], p["name"] in order.SUPPORTS)
+                self.assertEqual(p["brim_mm"], order.BRIM if p["name"] in order.BRIMS else 0.)
+                (a, b), (c, e), m = p["x_mm"], p["y_mm"], p["brim_mm"]
+                self.assertTrue(a - m >= 0. and b + m <= w and c - m >= front and e + m <= d, (plate, p))
+                self.assertTrue(a - m >= cx or c - m >= cy, (plate, p))
+                boxes.append((a - m, b + m, c - m, e + m))
+                seen.setdefault(plate.split("_")[0], []).append(p["name"])
+            for p, q in combinations(boxes, 2):
+                self.assertGreaterEqual(max(q[0] - p[1], p[0] - q[1], q[2] - p[3], p[2] - q[3]), 2., plate)
+        for hand, x in data["hands"].items():
+            self.assertEqual(sorted(seen[hand]), sorted(n for n, p in x["parts"].items() for _ in range(p["count"])))
+        self.assertEqual(sorted(seen["coupons"]), sorted(data["coupons"]))
+        for name in ("slim_petg_1", "slim_petg_2", "slim_tpu_1"):
+            self.assertIn(name, order.text())
+
+    def test_axle_joint(self):
+        """Hand calculation, not a measurement: the joint carries more than 5 N m (the first six simulated runs asked for up to 2.9), and no fall."""
+        self.assertGreater(wrist.allowed()[0], 5.)
+        for k, limit in zip(("floor", "plate"), P.BEND):
+            self.assertLessEqual(wrist.stress(wrist.allowed()[0])[k], limit + 1e-6)
+        self.assertLess(wrist.stress(0.)["floor"], .5 * P.BEND[0])                  # the screw alone
+        for hit in wrist.HITS:
+            self.assertGreater(wrist.fall(hit)[1], wrist.allowed()[0])
+            self.assertAlmostEqual(wrist.fall(hit, wrist.survives(hit))[1], wrist.allowed()[0])
+        self.assertGreaterEqual(P.SERVO_REAR - P.AXLE[2], P.PLUG_ROOM)
+        lo, hi, wide = P.SOCKETS
+        self.assertLess(P.AXIS_Y + hi, P.AXLE[1])                                    # the sockets do stand in front of the boss: the room is needed
+
+    def test_lists(self):
+        """Three robots on the same request, one after the other, and the files hold what the code writes."""
+        lists = reach.physics()
+        rows = lists["hand_350"]
+        self.assertEqual(len(rows), 3 * 350)
+        for a, b, c in zip(*(rows[i::3] for i in range(3))):
+            self.assertEqual([(r["body"], r.get("hand")) for r in (a, b, c)],
+                             [("outboard155", None), ("outboard155_flat", "cad_pair"), ("outboard155_flat", "cad_broad")])
+            self.assertEqual(len({(r["set"], r["index"]) for r in (a, b, c)}), 1)
+        for name, want in lists.items():
+            self.assertEqual([json.loads(x) for x in (HERE / "jobs" / f"{name}.jsonl").read_text().splitlines()], want)
+
+    def test_robot_edit(self):
+        """The hand fits the G7 robot, keeps the names the planner reads, and leaves the default model alone."""
+        from fable import g7, hardware, world
+        from robot import home_domain as domain, home_room, pad_shape, series
+        case = dict(next(c for c in g7.requests({"cup"}, {"same"}, [0])), mode="M")
+        c = world.settings(case, domain.conditions(case))
+        plan = world.stub_plan()
+        _, machine, _, before, _ = hardware.build(c, plan)
+        self.assertEqual({machine.geom(k).name[2:] for k in pad_shape.aliases(machine)}, {"strip", "nose"})
+        self.assertRaises(ValueError, mjcf.edit, ET.fromstring("<mujoco/>"), "slim")     # a lock that nobody would update
+        known, mobile = set(hardware.VARIANTS), home_room.mobile
+        with onrobot.installed():
+            self.assertEqual(hardware.build(c, plan)[3], before)
+            for name, width in (("hand_pair", 64.), ("hand_broad", 104.), ("hand_pair_rigid", 64.), ("hand_pair_free", 64.)):
+                b, m = hardware.build(dict(c, variant=name), plan)[:2]
+                self.assertEqual((b.jaw_series.spring, b.jaw_series.force), ("hand", mjcf.FORCE))
+                self.assertGreaterEqual(float(m.tendon_stiffness[m.tendon("aprimary").id]), 2e3 * P.K_DRIVE)
+                self.assertEqual(len(mjcf.Lock(m).toes), 4 * (name in ("hand_pair", "hand_broad")))
+                self.assertAlmostEqual(2e3 * m.geom("alpad").size[2], width)
+                self.assertAlmostEqual(2e3 * m.geom("apalm").size[1], 160.)
+                self.assertEqual(mj.mj_name2id(m, mj.mjtObj.mjOBJ_JOINT, "algive") >= 0, name != "hand_pair_rigid")
+                for tag in "ab":
+                    hand = "slim" if tag == "a" and "pair" in name else "broad"
+                    want = sum(b["g"] for b in mjcf.manifest()["hands"][hand]["bodies"].values())
+                    names = [tag + s for s in ("wrist", "rotor", "lfinger", "rfinger")] + [n for n in (tag + "sled", tag + "ltip", tag + "rtip")
+                             if mj.mj_name2id(m, mj.mjtObj.mjOBJ_BODY, n) >= 0]
+                    self.assertAlmostEqual(1e3 * sum(float(m.body(n).mass[0]) for n in names), want, delta=.1)
+                self.assertEqual({m.geom(k).name[2:] for k in pad_shape.aliases(m)}, {"strip", "nose"})
+        self.assertEqual((set(hardware.VARIANTS), home_room.mobile, series.EFFICIENCY), (known, mobile, P.EFFICIENCY))
+
+    def test_sprung(self):
+        """The present robot's hand with the printed toe: places from the CAD, mass and tip as before, heel fixed, toe locked by a squeeze."""
+        from fable import g7, hardware, world
+        from robot import home_domain as domain
+        with mock.patch.dict(hardware.VARIANTS):
+            self.assertEqual((sprung.install(), sprung.install()), ("sprung", "sprung"))
+            self.assertEqual((sprung.STIFFNESS, sprung.TRAVEL), (1400., .003))
+            case = dict(next(c for c in g7.requests({"cup"}, {"same"}, [0])), mode="M")
+            c, plan = world.settings(case, domain.conditions(case)), world.stub_plan()
+            a = hardware.build(c, plan)[1]
+            with onrobot.installed():
+                self.assertNotIn("hand_pair+sprung", hardware.VARIANTS)
+                b = hardware.build(dict(c, variant="sprung"), plan)[1]
+        cad = mjcf.manifest()["hands"]["broad"]["measured"]
+        self.assertAlmostEqual(a.body_mass.sum(), b.body_mass.sum(), 9)
+        self.assertEqual(len(mjcf.Lock(b).toes), 4)
+        for f in ("al", "ar", "bl", "br"):
+            face = lambda m, n, end: 1e3 * (m.geom(f + n).pos[0] + end * m.geom(f + n).size[0])
+            self.assertAlmostEqual(face(b, "pad", 1), P.HEEL_END, 6)
+            self.assertAlmostEqual(face(b, "strip", -1), P.CAP, 6)
+            self.assertLess(abs(face(b, "strip", -1) - cad["strip"][0]), .05)
+            self.assertAlmostEqual(face(b, "strip", 1), face(a, "strip", 1), 6)
+            self.assertAlmostEqual(face(b, "nose", 1), P.TIP, 6)
+            self.assertAlmostEqual(face(b, "pad", -1), face(a, "pad", -1), 6)
+            self.assertEqual([b.body(b.geom(f + n).bodyid[0]).name for n in ("pad", "strip", "nose")], [f + "finger", f + "tip", f + "tip"])
+            np.testing.assert_allclose(b.joint(f + "give").range, [-.003, .0004])
+            self.assertAlmostEqual(1e3 * b.body(f + "tip").mass[0], mjcf.body("broad", f[1] + "tip")[0], 6)
+
+    def test_friction_rule(self):
+        """Factor 1 writes nothing. Another factor changes the toe contacts only."""
+        self.assertEqual(mjcf.pairs(["alstrip"], ["wall0"], .63, 1.), [])
+        node = ET.fromstring(mjcf.pairs(["alstrip"], ["wall0"], .63, 1.5)[0])
+        self.assertAlmostEqual(float(node.get("friction").split()[0]), .945)
+        for factor, want in ((1., .441), (1.5, .6615)):
+            b = grip.Bench(dict(object="mug", hand="slim", spring="off", mu=.7, factor=factor), 0)
+            for a, x in zip("xyz", .07 * b.start["a"][1][:, 0]):
+                b.v.joint("a" + a).qpos[0] = x
+            for s in "lr":
+                b.v.joint("a" + s).qpos[0] = .5 * .077 - .0003
+            mj.mj_forward(b.m, b.v)
+            seen = {"toe": set(), "heel": set()}
+            for i in range(b.v.ncon):
+                names = {b.m.geom(int(g)).name for g in b.v.contact.geom[i]}
+                kind = "toe" if names & {"alstrip", "arstrip"} else "heel" if names & {"alpad", "arpad"} else None
+                if kind:
+                    seen[kind].add(round(float(b.v.contact.friction[i, 0]), 6))
+            self.assertEqual(seen, {"toe": {want}, "heel": {.441}})
+
+    def test_spring(self):
+        """Statics only: 1.4 N/mm, and stops at 3 mm."""
+        j = free_hand("slim").joint("algive")
+        self.assertAlmostEqual(float(j.stiffness[0]), 1400.)
+        np.testing.assert_allclose(j.range, [-.003, .0004])
+
+    def test_lock_follows_the_squeeze(self):
+        """A squeeze sets the friction of the slide, a push on the end of the toe does not."""
+        m = free_hand("slim", "lock")
+        self.assertEqual(len(mjcf.Lock(m).toes), 2)
+        self.assertEqual(mjcf.Lock(free_hand("slim")).toes, [])
+        for box, squeezed in (('pos=".175 0 .0" size=".004 .01 .02"', True), ('pos=".1935 0 0" size=".01 .03 .02"', False)):
+            b = Build(DESIGNS["outboard155"], grip.DT)
+            mjcf.bench(b, "a", "slim", [0., 0., 0.], [1., 0., 0., 0.], .0199, "lock")
+            b.bodies.append(f'<geom name="wall" type="box" {box}/>')
+            m = mj.MjModel.from_xml_string(b.xml())
+            v = mj.MjData(m)
+            for name, q in b.start.items():
+                v.joint(name).qpos[0] = q
+            mj.mj_forward(m, v)
+            lock = mjcf.Lock(m)
+            lock(m, v)
+            self.assertGreater(v.ncon, 0)
+            for s in "lr":
+                got = float(m.dof_frictionloss[m.joint("a" + s + "give").dofadr[0]])
+                self.assertEqual(got > .01, squeezed, (box, got))
+            if squeezed:
+                self.assertAlmostEqual(got, P.lock_share() * lock.force[1], 9)
+
+    def test_bench_holds_a_spoon(self):
+        """One short physics run, about 3 s."""
+        r = grip.one(dict(object="spoon", hand="slim", seeds=[0]))["runs"][0]
+        self.assertTrue(r["delivered"], r["event_s"])
+        self.assertEqual((r["source"], r["condition"]["mu_scale"]), ("sim", .7))
+        self.assertLess(r["metrics"]["slides_at_N"], r["metrics"]["force_N"])
+
+    def test_slides_where_friction_says(self):
+        """The cuff creeps all the time and still reads its weight over friction. A light spoon reads high, by less than .3 N. About 10 s."""
+        for item, low, high in (("cuff", .95, 1.05), ("mug", .9, 1.2)):
+            m = grip.one(dict(object=item, hand="slim", seeds=[0]))["runs"][0]["metrics"]
+            self.assertTrue(low <= m["slides_at_N"] / m["needs_N"] <= high, (item, m["slides_at_N"], m["needs_N"]))
+            if item == "cuff":
+                self.assertGreater(m["creep_mm_s"], .2)             # .3 mm of drift, the old measure, came after a second at any force
+        r = grip.one(dict(object="cuff", hand="slim", seeds=[0], mu=.02))["runs"][0]
+        self.assertEqual((r["delivered"], r["metrics"]["slides_at_N"]), (False, None))
+
+    def test_bench_jobs(self):
+        """Every object also without friction to speak of."""
+        jobs = list(grip.jobs())
+        self.assertEqual(len(jobs), 24)
+        cases = [c for j in jobs for c in j["cases"]]
+        self.assertEqual({(c["object"], c["hand"]) for c in cases if c.get("mu") == .02}, set(product(grip.OBJECTS, P.HANDS)))
+
+    def test_closing_law(self):
+        """Quick for 9 mm, slow until the fingers stop, then to the force asked for, up or down, in .2 s."""
+        for force in (5., 19.):
+            law, gap, sent = mjcf.Closing(), .02, []
+            for _ in range(340):                            # 1.7 s, the planner's time for a grip
+                sent.append(law(gap, force))
+                gap = max(.0065, gap - .005 * (.015 if sent[-1] == law.QUICK else .0058))
+            self.assertEqual((sent[0], sent[139], sent[-1]), (law.QUICK, law.SLOW, force))
+            self.assertLess(max(sent), 19.1)
+
+    def test_bench_feels_the_speed(self):
+        """What the old program did to a spoon shows, and the slow approach is gentler. Nothing holds a mug without friction."""
+        slow, fast = (grip.one(dict(object="spoon", hand="slim", seeds=[0], close=c, force=19.))["runs"][0]["metrics"] for c in ("slow", "fast"))
+        self.assertLess(slow["hit_mm_s"], 7.)
+        self.assertGreater(fast["hit_mm_s"], 12.)
+        self.assertLess(slow["peak_close_N"], fast["peak_close_N"])
+        self.assertFalse(grip.one(dict(object="mug", hand="slim", seeds=[0], mu=.02))["runs"][0]["delivered"])
+
+    def test_notices(self):
+        notice = (HERE / "NOTICE").read_text()
+        for text in ("42b4e72ffc3777820dc9d307787ade6a4e7b5bab", "CERN-OHL-P-2.0", "Modified, 22 December 2026", "Copyright (c) 2025 Robonine"):
+            self.assertIn(text, notice)
+        self.assertIn("CERN Open Hardware Licence Version 2 - Permissive", (HERE / "LICENSE.CERN-OHL-P-2.0.txt").read_text())
+
+    def test_printing_order(self):
+        """The page names every coupon's number as params.py has it, and every object that needs supports or a brim exists."""
+        text = order.text()
+        for name in ("GEAR_PLAY", "SEAT", "CAP_CLEAR", "SLIDE", "THREAD3", "E_PETG", "BORE", "ROD_HOLE", "CASE_CLEAR", "HORN"):
+            self.assertIn(name, text)
+            self.assertIn(f"[{P.SHARED[name]:g}]", text)
+        data = mjcf.manifest()
+        made = {n for h in data["hands"].values() for n in h["parts"]} | set(data["coupons"])
+        self.assertLessEqual(order.SUPPORTS | order.BRIMS, made)
+        self.assertEqual({n for h in data["hands"].values() for n, p in h["parts"].items() if p["supports"]}, {"frame"})
+        self.assertEqual(data["print_settings"]["walls"], 4)
+        for n, part in data["coupons"].items():
+            self.assertTrue(part["try"], n)
+        needs = {n for n, part in data["coupons"].items() if part["needs"] not in ("", "kitchen scales")}
+        self.assertEqual(needs, {"coupon_frame", "coupon_pinion", "coupon_pocket", *(f"coupon_sleeve{i}" for i in (1, 2, 3, 4))})
+        self.assertIn(f"{P.rod_length(P.SLIM):.0f} mm for the slim", order.assembly())
+        self.assertEqual(data["coupon_fit"]["overlaps"], [])
+        self.assertAlmostEqual(data["coupon_fit"]["rack_to_bearing"], P.BEARING_GAP, 2)
+
+    def test_page_follows_the_numbers(self):
+        """Paths on the page exist, and its numbers change with params.py."""
+        text = order.text()
+        self.assertIn(f"cd {ROOT}\n", text)
+        self.assertIn(f"--out {order.PRINTS} ", text)
+        self.assertTrue((ROOT / "hardware/hand/params.py").exists())
+        for path in re.findall(r"/home/\S+", text):
+            self.assertTrue(Path(path).is_absolute() and " " not in path)
+        for w in ("M5x12", "fine saw", "ust mask", "FIRST the finger with the LONG rack", "ALL before", "address 40", "middle", "tighten once more", "After a fall"):
+            self.assertIn(w, order.assembly())
+        for key in P.KEYS.values():
+            self.assertIn(key, order.assembly())
+        with mock.patch.object(P, "BORE", 6.35), mock.patch.object(P, "KEYS", dict(P.KEYS, flat5="4 mm")), mock.patch.object(P, "MARK", 15):
+            self.assertIn("[6.35]", order.text())
+            self.assertIn("M5 countersunk 4 mm", order.assembly())
+            self.assertIn("94 mm\n", order.assembly())
+        with tempfile.TemporaryDirectory() as folder, mock.patch("sys.argv", ["order", "--write", folder]):
+            order.main()
+            self.assertIn(f"Print folder    {Path(folder).resolve()}", (Path(folder) / "PRINTING_ORDER.txt").read_text())
+
+    def test_parts_list(self):
+        rows = list(csv.DictReader((HERE / "parts.csv").read_text().splitlines()))
+        for r in rows:
+            self.assertIn(r["class"], ("listing", "search result", "estimate", "included"), r)
+            if r["class"] in ("listing", "search result"):
+                self.assertTrue(r["source"].startswith("https://") and r["checked"], r)
+        a, b = price.total(), price.total(cell=True)
+        self.assertAlmostEqual(b["goods"] - a["goods"], 2 * (3.95 + 5.95))
+        self.assertAlmostEqual(a["all"], a["goods"] * 1.08 + 2 * 20.63 * .419, 1)
+        have = {r["id"]: r for r in rows}
+        rods = sum(4 * P.rod_length(h) for h in P.HANDS.values())
+        self.assertLess(rods, 1000. * float(have["tube"]["buy_pair"]))
+        for hand in P.HANDS:
+            parts = mjcf.manifest()["hands"][hand]["parts"].values()
+            for material, name in (("petg", "PETG"), ("tpu", "TPU 95A")):
+                need = sum(p["count"] * p["print_g"] for p in parts if p["material"] == material)
+                have = sum(1000. * float(r[hand]) for r in rows if r["component"].startswith(name))
+                self.assertLess(need, have, (hand, material))
+
+    def cad(self, *options):
+        env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1", PYTHONPATH="")
+        out = subprocess.run(["taskset", "-c", "18,22,26,30", "nice", "-n", "15", os.environ["HAND_CAD_PYTHON"], "-B", "-m", "hardware.hand.export", *options], cwd=ROOT, env=env, capture_output=True, text=True)
+        self.assertEqual(out.returncode, 0, out.stdout[-2000:] + out.stderr[-2000:])
+        return out.stdout
+
+    @unittest.skipUnless(os.environ.get("HAND_CAD_PYTHON"), "set HAND_CAD_PYTHON to rebuild the solids")
+    def test_rebuild(self):
+        self.cad("--check")
+
+    @unittest.skipUnless(os.environ.get("HAND_CAD_PYTHON"), "set HAND_CAD_PYTHON to build every number the page allows")
+    def test_limits(self):
+        """No overlap at the ends of every range, one number at a time and in 13 mixtures where any two numbers meet in all four ways."""
+        self.assertEqual(self.cad("--limits", "--bed", "256", "256", "--corner", "18", "28", "--front", "15").count("ok "), 2 * len(P.LIMITS) + 13)
+
+
+if __name__ == "__main__":
+    unittest.main()

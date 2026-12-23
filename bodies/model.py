@@ -317,7 +317,8 @@ def unhouse(doc, tag, grams):
     own = wrist.find("inertial")
     read = lambda key, scale: scale * np.array([float(x) for x in own.get(key).split()])
     xx, yy, zz, xy, xz, yz = read("fullinertia", 1e9)
-    housing = cad_load.stationary("guard", float(palm.get("mass")) / .365)[0]
+    from hardware.hand import mjcf
+    housing = mjcf.housing(doc, tag) or cad_load.stationary("guard", float(palm.get("mass")) / .365)[0]
     parts = [(1e3 * float(own.get("mass")), read("pos", 1e3), np.array([[xx, xy, xz], [xy, yy, yz], [xz, yz, zz]]))]
     parts += [(-g, x, -j) for g, x, j in housing] + [cad_load.box(grams, [64., 0., 0.], [24., 25., 20.])]
     wrist.remove(own)
