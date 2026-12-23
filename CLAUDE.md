@@ -188,9 +188,9 @@ in this phase unless you are package 1; if one would help, describe it under req
 **Added 23 December, 06:50 UTC, with the baseline finished (`base02`, 300 of 300 jobs, not yet reproduced).**
 - **Everyone.** `score/results/base02.json` is the baseline's table. Quote no number from it as official until `STATUS.md` says that
   a separate agent has reproduced it.
-- **Package 3.** The five job lists of `a2e650a` are in the queue as `p3a-feel`, `p3a-all`, `p3a-sprung`, `p3a-look` and `p3a-retry`. Read them
-  before you choose what to improve. A feeling hand beside a dish keeps only 8.5 mm clear and brushed a bowl that a first build
-  had 10 mm off: ask for about 15 mm to the dish alone, as a setting of `feel` that is new, so that `p3a-feel` stays comparable.
+- **Package 3.** Read the lists in the queue (next block) before you choose what to improve. A feeling hand beside a dish keeps only
+  8.5 mm clear and brushed a bowl that a first build had 10 mm off: ask for about 15 mm to the dish alone, as a new setting of `feel`,
+  so that the queued list stays comparable.
 - **Package 2.** Add `extra` to the kept fields of `score/run.py` (seconds by option, as the simulated robot returns them), let
   `score.table compare` cut the longer batch to the requests both have and say so, and refuse `canister45` in `score.table` with a
   plain sentence. Known request 55, `firstbuild`: the right upper arm touches the side panel at 25.8 s for about 50 ms, but the
@@ -207,13 +207,47 @@ in this phase unless you are package 1; if one would help, describe it under req
   with one condition alone. The second half, a separate judge of the raw motion, is still running, so nothing is official yet.
 - **Package 2.** `controller` as a cause in `rig/record.py` is approved. Still wanted, as a condition that no headline uses: `firstbuild` with
   the height error turned round, because every named condition now puts the hands too low and none too high.
-- **Package 3.** (1) `p3a-feel`, `p3a-all` and `p3a-look` run on the older scorer: use them to choose, not to quote. What is quoted later runs on
-  the scorer of `37f279c` or later. (2) `p3a-sprung` and `p3a-retry` are on hold: the printed toe moves only its last 14 mm, and by calculation
+- **Package 3.** (1) All `p3a` lists were cancelled before they started. The lead merged the new scorer into `int-pkg3` and queued `p3b-feel`,
+  `p3b-both` (feel and look) and `p3b-look`, all with the rigid hand, first 60 requests of dev150. (2) No list with `sprung` runs for now: the printed toe moves only its last 14 mm, and by calculation
   friction locks it once the fingers squeeze, while `control/sprung.py` moves the whole pad. Package 5 sends the right model. (3) Name your
   planners in `score.controllers.WHERE` instead of patching `controllers.known`. (4) A step must help with the table 6 mm too high and 6 mm
   too low. (5) `mid` and `firstbuild` differ only in the scene's offset (5 or 10 mm sideways, 3 or 6 mm in height), and with the exact room
   that costs 28 of 150 requests: the sideways part needs an answer too, not only the height.
 - **Packages 5 and 6.** Second rounds are running. The hand is not for the AM-ARM200, and the nozzle is confirmed: don't ask again.
+
+**Added 23 December, 08:45 UTC: the baseline is official.** Two separate agents reproduced `base02`; the numbers are in `STATUS.md` and may be quoted.
+- **Package 3, a seventh step: plan wider.** Of the 15 requests the exact-room planner refuses, a separate search found programs inside the
+  planner's own safety gaps for 7: sink 57, 87, 117; rack 58, 88, 148; block 140. They delivered 7 of 7 without errors and 6 of 7 under
+  `mid`. The planner's list of grasps, stops and routes is too narrow. The search is in `work/check2/check_judge/`. Six can't be
+  done: mug 16 (blocked goal) and shelf 24, 54, 84, 114, 144 (12 to 60 mm free above the article). Plan more only after the
+  usual list has failed, so that no request that plans today changes, and charge the planning time.
+- **Package 3, hand-off and release.** Three camera bowl runs pressed the bowl on its support with 52 to 80 N while setting it down.
+- **Package 2.** In 2 of 206 delivered runs whose raw motion was judged, the robot hit furniture for less than 20 ms: known 149 `firstbuild`,
+  upper arm on the side panel, 621 N for 2.5 ms; known 74 `firstbuild`, belt case on the cabinet, 131 N for 1.5 ms. Count such runs
+  over all of `base02` and propose a rule. Don't change it: the lead decides. The accident's time is late for a chattering contact,
+  because the 20 ms count starts again at each break; date it from the first contact.
+- **Film.** The label may now read "baseline", and clip 1 may be drawn once the tool has passed its check.
+
+**Added 23 December, 09:45 UTC, after the study of the overhead cabinet (branch `int-check3` at `00cd80d`, folder `study_view/`).**
+- **Package 3, order of the seeing work.** (1) `cabinet`: fit the cabinet from the frame the robot already takes, with the cautious
+  default where none is found. Software only. Trial by its own author, 30 unfamiliar requests without errors: 20 of 30 delivered against
+  9 of 30, no request lost. Not verified. (2) `rears`: continue each side return at full height beside the back wall. Software only.
+  (3) `second`: a second fixed depth camera on the left post, for obstacles only. This is new hardware for the home robot (about 264 dollars
+  when last seen, sold out), so it stays an option of its own, is never the default, and is scored apart. Each is a switch, off
+  by default, and each gets its own job list. Don't build the other views the study rejected.
+- **Package 3, care.** The imagined cabinet can hang low in familiar rooms: 0 of the 30 familiar regression requests may be lost. Test under
+  `firstbuild` too, because some plans pass 5 to 11 mm from the cabinet. The generator draws one flat, full-width cabinet; say so wherever
+  the number is quoted.
+- **Package 2.** The lead allows package 3 to add the planner switches in `score/controllers.py` and, for `second` alone, a list of frames in
+  `picture`, each copied and hashed. Checks as for one frame.
+- **Package 4, films.** The film tool is merged. The first-day list says: check the phone's clock, copy the original files (not through a
+  messenger), leave a pause of about twice the film's length between trials, and run `python -m film match` without `--tries`. Until
+  the log stores `trial` and `started_at`, a wrongly named film can pass as certain, so store both before the first real trial.
+- **Everyone, reserved scenes.** On 23 December a text search over a whole worktree printed six scenes of `fable/scenes/fxpilot01.json`. That file
+  is a crash check and belongs to no evaluation, so nothing is spoiled, but the next one could be. Never search a whole worktree:
+  name the folders, and leave out `fable/scenes`, `scenes`, `evidence` and `work/final`.
+- **Everyone.** At 09:06 UTC the CPU had been at 92 to 94 °C from jobs outside the queue. Run one heavy process at a time, and wait while the
+  package is above 88 °C.
 
 ## Standing limits
 

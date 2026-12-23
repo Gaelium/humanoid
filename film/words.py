@@ -1,0 +1,379 @@
+"""Plain words for a stranger: task, controller, errors, what went wrong first, the verdict and its cause. Pure functions of the record
+and take. All that a clip says about a run comes from here, so that film/proof.py can hold every sentence against the record.
+"""
+import re
+
+import numpy as np
+
+from score import verdict
+
+TASKS = dict(cup="Move the cup to the green ring", mug="Move the mug to the green ring", bowl="Turn the bowl and set it on the green ring",
+             plate="Turn the plate and set it on the green ring", spoon="Move the spoon to the green ring", block="Move the block to the green ring",
+             scrubber="Wipe the table with the sponge", drawer="Pull the drawer open", cupboard="Open the cupboard door",
+             shelf="Pull the jar forward on the shelf", handoff="Pass the box from one hand to the other", bin="Lift the bin with both hands",
+             sink="Lift the cup out of the sink", rack="Lift the cup out of the dish rack", palmbrush="Scrub the table with the brush")
+NOUNS = dict(cup="cup", mug="mug", bowl="bowl", plate="plate", spoon="spoon", block="block", scrubber="sponge", drawer="drawer", cupboard="cupboard",
+             shelf="jar", handoff="box", bin="bin", sink="cup, sink", rack="cup, rack", palmbrush="brush")
+THINGS = dict(sink="cup", rack="cup", cupboard="cupboard door")
+OPEN = dict(drawer=(120, "mm"), cupboard=(24, "degrees"))                                       # robot/home.py, gate "open"
+TURNED, WIPED_MM, WIPED_N = 10., 120., 30.                                                      # gates "reorient" and "work"
+SEEN = dict(xy_mm=10., dz_mm=5., width_error_mm=5., height_mm=6., angle_deg=6.)                 # robot/home_percept.py, pose_score
+PHASES = {"Stand by": "wait", "Approach": "drive to the place", "Park": "stop there", "Reach": "move the arm over", "Advance": "drive closer", "Enter": "bring the fingers to it",
+          "Descend": "lower the hand", "Grip": "close the fingers", "Lift": "lift", "Show": "hold it up", "Pull": "pull", "Transfer": "carry", "Carry": "carry", "Present": "hold it out",
+          "Ready": "bring the other hand closer", "Receive": "bring the other hand", "Share": "hold it with both hands", "Yield": "let go with the first hand",
+          "Separate": "part the hands", "Clear donor": "move the first hand away", "Lower": "carry it down", "Press": "press down", "Wipe": "wipe",
+          "Approach support": "carry it down", "Tare": "hold still to measure", "Place": "set it down", "Land": "set it down", "Release": "open the fingers", "Clear": "move the hand away",
+          "Clear lip": "move the hand out", "Withdraw": "take the hand away", "Settle": "wait", "Tuck": "fold the other arm away"}
+CONTROLLERS = dict(known="told where everything is", camera="works from one camera picture")
+STAGES = dict(reaching="it went wrong before the hand closed", gripping="it went wrong while the hand closed", carrying="it went wrong between the grip and the release",
+              releasing="it went wrong while letting go or after it", refusing="it found no safe way", controller="its program broke or ended the run too early",
+              simulation="the simulator or the program broke, not the robot")
+SIDE = dict(a="left", b="right")
+PARTS = (("l(pad|strip|nose|stem)|r(pad|strip|nose|stem)", "fingers"), ("palm|carrier|guide", "hand"), ("yoke|pitch.*|gear.*|pinion.*|spindle|trunnion", "wrist"),
+         ("fore|riser|drop|yawcase|beltcase", "forearm"), ("upper|block|ballast", "upper arm"))
+ROOM = (("surface", "table"), ("draining_board", "draining board"), ("basin", "sink floor"), ("upper_unit", "wall cabinet"), ("tine.*|wire.*|basket.*", "dish rack"),
+        ("lip.*|tap|spout", "sink"), ("neighbor.*", "canister"), ("back_wall|partition.*", "wall"), ("side_return|opposite_return|observed_side.*", "side panel"),
+        ("upper_shelf|shelf_side.*", "shelf"), ("lintel|sill|side.*|inside_back", "cabinet"), ("case|plinth|panel.*|knob.*|edge.*|bench", "cabinet below"), ("floor", "floor"))
+AGAIN = 1.              # s: a part that the robot touches again within this time is one event, not two
+LATE = .0075            # s, one tick and a half
+
+
+def lookup(name, table):
+    return next((word for pattern, word in table if re.fullmatch(pattern, name)), None)
+
+
+def noun(r):
+    task = r["request"]["task"]
+    return THINGS.get(task, NOUNS[task])
+
+
+def part(name):
+    """-> words for a geom of the robot, or None"""
+    if name[:1] in SIDE and (word := lookup(name[1:], PARTS)):
+        return f"{SIDE[name[0]]} {word}"
+    return None
+
+
+def fingertip(name):
+    return bool(re.fullmatch("[ab][lr](pad|strip|nose)", name))
+
+
+def thing(name, article, task):
+    if name in article:
+        return THINGS.get(task, NOUNS[task])
+    return "shelf" if (task, name) == ("shelf", "surface") else lookup(name, ROOM) or part(name) or "something"
+
+
+def unseen(r):
+    """Parts of the room that the camera missed. A run that was refused has a word there instead of a list."""
+    z = r["metrics"].get("unseen")
+    return z if isinstance(z, list) else []
+
+
+def hit(a, b, article, task, missed=(), verb="hit"):
+    """What a contact of two geoms was. -> (sentence, the same in a few words)"""
+    if not part(a):
+        a, b = (b, a) if part(b) else (a, b)
+    me, it = part(a) or "robot body", thing(b, article, task)
+    if part(b) and me == it and "fingers" in me:
+        return f"The {me} closed on nothing", "fingers closed on nothing"
+    if b in missed:
+        return f"The {me} {verb} the {it}, which the robot had not seen", f"{verb} unseen {it.split()[-1]}"
+    return f"The {me} {verb} the {it}", f"{verb} the {it}"
+
+
+def phase(name):
+    """A step of the program in words: what the robot is trying, not what happens. One that is not listed keeps its name. A "+" marks
+    a phase that a controller has added."""
+    plain = name.lstrip("+")
+    if plain.startswith("feel"):
+        return "feel for the table"
+    return PHASES.get(plain, plain.lower()) + " (extra step)" * name.startswith("+")
+
+
+def room(r):
+    return "familiar room" if r["request"]["familiar"] else "unfamiliar room"
+
+
+def controller(r):
+    """The controller with its switches, for example: camera (works from one camera picture) + feel"""
+    on = [k if v is True else f"{k} {v}" for k, v in sorted(r["options"].items())]
+    on += [r["body"]] * (r["body"] != "outboard155") + [f"{r['hand']} hand"] * (r["hand"] != "broad")
+    return f"{r['controller']}: {CONTROLLERS.get(r['controller'], r['controller'])}" + "".join(f" + {x}" for x in on)
+
+
+def errors(c, short=False):
+    """The injected errors: known to the viewer, hidden from the controller. Only the joints are drawn between a least and a most
+    (score/conditions.py), so only they are off by "up to" something. The scene moves by exactly this much, in a drawn direction."""
+    name = dict(none="no errors", firstbuild="errors of a first build", mid="medium errors", tuned="errors of a tuned robot").get(c["name"], c["name"])
+    numbers = [f"scene shifted by {c['pos_mm']:g} mm"] * bool(c["pos_mm"]) + [f"{abs(c['low_mm']):g} mm {'higher' if c['low_mm'] > 0 else 'lower'}"] * bool(c["low_mm"])
+    numbers += [f"joints off by up to {np.degrees(c['zero_mrad'] / 1e3):.1f} degrees"] * bool(c["zero_mrad"])
+    numbers += [f"slack {np.degrees(c['play_mrad'] / 1e3):.1f} degrees"] * bool(c["play_mrad"]) + [f"grip friction at {100 * c['mu_scale']:.0f}%"] * (c["mu_scale"] != 1.)
+    return name if short or not numbers else f"{name}: " + ", ".join(numbers)
+
+
+# --- what happened -------------------------------------------------------------------------------
+def accidental(take):
+    """The contacts of a take without the deliberate touches."""
+    felt = [z for z in take["record"]["metrics"]["observed"]["touches"] if z["deliberate"]]
+    return [z for z in take["touches"] if not (fingertip(z[1]) and any(f["hand"] == z[1][0] and f["start"] - .006 <= z[0] <= f["end"] + .006 for f in felt))]
+
+
+def began(take, a, b, t, at):
+    """-> (time, place) of the first touch of an accident at t. A contact that chatters has no 20 ms in one piece for a while, so the scorer dates
+    it late, sometimes after what it brought about. The same limb on the same thing, never apart for AGAIN, is one event."""
+    task, article = take["record"]["request"]["task"], take["about"]["article"]
+    what = lambda z: {part(z[1]) or thing(z[1], article, task), part(z[2]) or thing(z[2], article, task)}
+    mine = what((0., a, b))
+    for z in sorted((z for z in accidental(take) if z[0] < t and what(z) == mine), key=lambda z: -z[0]):
+        if t - z[0] >= AGAIN:
+            break
+        t, at = z[0], z[3]
+    return t, at
+
+
+def contact(take, t):
+    """(robot geom, other geom, place) of the contact that made the accident at t, or None: the pair that touches longest in the 20 ms
+    that the scorer counts, then one with the room, then the earliest. A deliberate touch is no part of it."""
+    rows = [z for z in accidental(take) if t - 1e-6 <= z[0] <= t + .0226]
+    if not rows:
+        return None
+    often = lambda z: sum(y[1:3] == z[1:3] for y in rows)
+    return min(rows, key=lambda z: (-often(z), bool(part(z[1]) and part(z[2])), z[0]))[1:4]
+
+
+def ground(take, z):
+    """Words for what the fingertips of touch z (metrics.observed.touches) stood on."""
+    task = take["record"]["request"]["task"]
+    on = next((y[2] for y in take["touches"] if y[1][:1] == z["hand"] and fingertip(y[1]) and not part(y[2]) and z["start"] - .006 <= y[0] <= z["end"] + .006), "surface")
+    return thing(on, (), task)
+
+
+def losers(r, hands):
+    """Hands that did not hold at the first loss, by the scorer's rule of who has to (robot/home.py, sample)."""
+    t, _, held = r["metrics"]["first_loss"]
+    share = r["metrics"]["observed"]["windows"]["share"]
+    need = hands if share is None else "b" if t >= share - 1e-6 else "a"
+    return [h for h in need if h not in held] or list(need)
+
+
+def never_held(r, who):
+    """Was there no firm grip to lose? The scorer asks for it before the lift (gate "acquire") and, when a box is passed on, before the
+    first hand lets go (gate "shared"). A hold lost within verdict.JUST of the grip was never one."""
+    m = r["metrics"]
+    w, t = m["observed"]["windows"], m["first_loss"][0]
+    if w["share"] is not None and t >= w["share"] - 1e-6 and list(who) == ["b"]:
+        return "shared" in r["events"]
+    return "acquire" in r["events"] or t <= w["take"] + verdict.JUST
+
+
+def hold(r, who):
+    """What became of the grip by the scorer's own checks: "none" was never firm, "late" was firm only after the lift had begun, "lost", or ""
+    when these checks passed. first_loss alone says little: it is the first single tick without contact, and the hand may hold on for good after it."""
+    m, events, t = r["metrics"], r["events"], r["metrics"]["first_loss"][0]
+    w, drop = m["observed"]["windows"], m["observed"].get("drop")
+    gone = (1. - (m.get("carry_fraction") or 0.)) * (w["release"] - w["take"])                  # s of the carry without a full hold
+    fell = bool(drop) and -LATE <= drop["t"] - t <= gone + LATE                                 # and it did not come back before the fall
+    lifted = "lift" not in events
+    failed = "pair" in events or fell or not lifted and gone >= verdict.JUST
+    if not never_held(r, who):
+        return "lost" if failed else ""
+    if not failed:
+        return "late" if {"acquire", "shared"} & {*events} else ""
+    second = w["share"] is not None and t >= w["share"] - 1e-6
+    return "late" if not fell and lifted and not second and r["request"]["task"] not in OPEN else "none"
+
+
+def grip(r, hands):
+    """-> (sentence, short, the hands) of the first loss, or None when the hands held"""
+    who, it = losers(r, hands), noun(r)
+    several, name = len(who) > 1, "The hands" if len(who) > 1 else f"The {SIDE[who[0]]} hand"
+    how = hold(r, who)
+    if how == "lost":
+        return f"{name} lost {'their' if several else 'its'} grip on the {it}", "lost its grip", who
+    return how and (f"{name} did not get a firm grip on the {it}" + " at first" * (how == "late"), "no firm grip at first" if how == "late" else "did not get a firm grip", who) or None
+
+
+def moments(take):
+    """What a viewer should see happen, in order: [{t, text, short, bad, at, counts, missed, brief}]. Times are those of the scorer, only that
+    of a contact is its first touch, see began.
+    at      where: places, or "article" or the letter of a hand, which film/draw.py looks up
+    counts  this alone costs the headline
+    missed  the part, when the camera had missed what was touched, else ""
+    brief   a contact without 20 ms in one piece: no collision for the scorer. Named when the camera had missed the part, or when the run
+            is delivered, because a viewer can see it"""
+    r, about = take["record"], take["about"]
+    m, article, task = r["metrics"], about["article"], r["request"]["task"]
+    seen, missed, out, lost = m.get("observed") or dict(touches=[], accident_s=None), unseen(r), [], not r["delivered_with_touch"]
+
+    def add(t, text, short, bad=True, at=(), counts=False, missed="", brief=False):
+        out.append(dict(t=float(t), text=text, short=short, bad=bad, at=list(at), counts=counts, missed=missed, brief=brief))
+    pressed, t0 = [z for z in seen["touches"] if z["peak_N"] > verdict.TOUCH_N], seen["accident_s"]
+    if t0 is not None:
+        a, b, at = contact(take, t0) or (*m["interference"], None)
+        text, few = hit(a, b, article, task, missed)
+        # Forces are known for fingertips on the supporting surface only: the touch of this very hand at this very time
+        z = next((z for z in seen["touches"] if fingertip(a) and not part(b) and a[0] == z["hand"] and z["start"] <= t0 + .0226 and z["end"] >= t0 - 1e-6), None)
+        if z:
+            pressed = [y for y in pressed if y is not z]
+            text += f" with up to {z['peak_N']:.0f} N"
+        t1, at = began(take, a, b, t0, at)
+        add(t1, text, few, at=[at] * (at is not None), counts=True, missed=thing(b, article, task) * (b in missed))
+    first = next((z for z in take["touches"] if z[2] in missed or not lost and t0 is None), None)
+    if first and not (t0 is not None and out[0]["missed"] and first[0] >= out[0]["t"] - 1e-6):
+        text, few = hit(first[1], first[2], article, task, missed, "brushed")
+        add(first[0], text, few, lost, [first[3]], missed=thing(first[2], article, task) * (first[2] in missed), brief=True)
+    for z in pressed:
+        add(z["start"], f"The {SIDE[z['hand']]} fingers pressed on the {ground(take, z)} with {beside(z['peak_N'], verdict.TOUCH_N)} N, {verdict.TOUCH_N:.0f} N is allowed", "pressed too hard", at=[z["hand"]], counts=True)
+    for z in seen["touches"]:
+        if z["deliberate"] and z["peak_N"] <= verdict.TOUCH_N:
+            add(z["start"], f"The {SIDE[z['hand']]} hand feels for the {ground(take, z)}: {z['peak_N']:.1f} N, {verdict.TOUCH_N:.0f} N is allowed", "feels for it", False)
+    if lost:
+        if seen.get("drop"):
+            add(seen["drop"]["t"], f"The {noun(r)} fell {seen['drop']['fall_mm']:.0f} mm", "dropped it", at=["article"], counts=True)
+        if m.get("first_loss") and (got := grip(r, about["hands"])):
+            add(m["first_loss"][0], *got[:2], at=got[2])
+        if m.get("cut_short") and not {*verdict.BROKEN} & {*r["events"]}:
+            add(m["end_s"], "The robot's program ended the run too early", "ended too early", counts=True)
+        for event, text, few in (("tip", "The robot came close to tipping over", "nearly tipped over"), ("schedule", "The steps no longer fit the plan", "left its plan"),
+                                   ("solver", "The simulation became unstable", "simulator broke"), ("error", "The program broke", "program broke")):
+            if event in r["event_s"]:
+                add(r["event_s"][event], text, few, counts=True)
+    return sorted(out, key=lambda z: z["t"])
+
+
+# --- how it ended ----------------------------------------------------------------------------------
+def beside(x, limit):
+    """A number to print next to its limit: whole, or with as many digits as it takes to see on which side it lies."""
+    return next(text for n in range(9) if (text := f"{x:.{n}f}") and (float(text) != limit or x == limit or n == 8))
+
+
+def goal(r):
+    """How far the end state is from what was asked, with what is allowed. -> sentence"""
+    m, task = r["metrics"], r["request"]["task"]
+    if task in OPEN:
+        least, unit = OPEN[task]
+        return f"The {noun(r)} is open by {beside(m['open_result'], least)} {unit}, at least {least} {unit} is wanted"
+    return f"The {noun(r)} ended {beside(m['end_mm'], verdict.OFF_MM)} mm from its goal, {verdict.OFF_MM:.0f} mm is allowed"
+
+
+def ending(r):
+    """What the end state lacked. -> (sentence, short), empty when it was right"""
+    m, wrong, it = r["metrics"], verdict.wrong_end(r) if r["executed"] else [], noun(r)
+    if "place" in wrong or "open" in wrong:
+        return goal(r), "ended off its goal" if "place" in wrong else "not open enough"
+    if "reorient" in wrong:
+        return f"The {it} ended {beside(m['heading_deg'], TURNED)} degrees off its direction, {TURNED:.0f} is allowed", "turned the wrong way"
+    if "work" in wrong:
+        less, more = m["stroke_mm"] < WIPED_MM, m["peak_scrub_N"] > WIPED_N
+        # robot/home.py counts the way only while the hand holds on and the load is right
+        text = [f"The {it} wiped {beside(m['stroke_mm'], WIPED_MM)} mm of the table with the right pressure, at least {WIPED_MM:.0f} mm is wanted"] * less
+        text += [f"The {it} was pressed on the table with {beside(m['peak_scrub_N'], WIPED_N)} N, {WIPED_N:.0f} N is allowed"] * more
+        return ". ".join(text), "wiped too hard" if more else "wiped too little"
+    if "stable" in wrong:
+        return f"The {it} did not stand still and upright at the end", "did not stand still"
+    if "release" in wrong:
+        return "The hand did not let go", "did not let go"
+    return "", ""
+
+
+def decided(r, moments):
+    """-> (first thing that went wrong, first thing that alone costs the headline); either may be None"""
+    return next((z for z in moments if z["bad"]), None), next((z for z in moments if z["bad"] and z["counts"]), None)
+
+
+def reason(r, moments):
+    """A few sentences under the word FAILED or DELIVERED."""
+    if not r["executed"]:
+        return "The robot did not move."
+    if r["delivered_with_touch"]:
+        return f"No collision, no drop, and nothing was pressed too hard. {goal(r)}." + "".join(f" {z['text']}, too briefly to count." for z in moments if z["brief"])
+    first, touch = decided(r, moments)
+    what = [z["text"] for z in ([first] if touch in (None, first) else [first, touch]) if z]
+    end = ending(r)[0]
+    if end or touch:
+        what.append(end or "The end state is right, but that alone counts as a failure")
+    return ". ".join(what or [cause(r)]) + "."
+
+
+def cause(r):
+    """The record's cause in plain words, without a stop, or nothing for a run that has none."""
+    why, m, it = r["cause"], r["metrics"], noun(r)
+    if why == "none":
+        return ""
+    if why == "seeing":
+        pose = m.get("pose")
+        if not r["executed"]:
+            said = f"the camera did not find the {it}"
+        elif pose and not pose["meets"]:
+            said = misjudged(pose, it)
+        else:
+            said = f"the robot had not seen the {thing(m['interference'][-1], (), r['request']['task'])}"
+    elif why == "gripping" and m.get("first_loss") and "acquire" in r["events"]:
+        said = "it did not get a firm grip" + " at first" * (hold(r, "a") == "late")
+    else:
+        said = STAGES[why]
+    return f"Cause: {why}, {said}"
+
+
+def misjudged(pose, it):
+    off = dict(pose, height_mm=pose["size_error_mm"][2])
+    first = next((k for k, most in SEEN.items() if abs(off[k]) > most), "xy_mm")
+    x = abs(off[first])
+    return dict(xy_mm=f"the camera placed the {it} {x:.0f} mm away from where it was", dz_mm=f"the camera judged the height of the {it} wrong by {x:.0f} mm",
+                width_error_mm=f"the camera judged the width of the {it} wrong by {x:.0f} mm", height_mm=f"the camera judged the size of the {it} wrong by {x:.0f} mm",
+                angle_deg=f"the camera judged the direction of the {it} wrong by {x:.0f} degrees")[first]
+
+
+def short(r, moments):
+    """Why it failed in a few words, for a small picture. A part that the camera missed comes first: then the record's cause is seeing."""
+    if not r["executed"]:
+        return dict(seeing="did not find it", refusing="found no safe way").get(r["cause"], "program broke")
+    first, touch = decided(r, moments)
+    end = ending(r)[1]
+    z = first if end or first and first["missed"] else touch or first
+    return z["short"] if z else end or "program broke"
+
+
+OUGHT = (("hit", "hit something"), ("brushed", "hit something"), ("fingers closed", "closed its fingers on nothing"), ("pressed", "pressed too hard"), ("nearly", "nearly tipped over"),
+         ("dropped", "dropped the object"), ("ended too early", "stopped too early"))
+
+
+def although(takes):
+    """The line under a grid: what failed the runs in these pictures whose object ended right. Only what happened there; empty when there is none."""
+    why = [short(z["record"], z.moments) for z in takes if z["record"]["executed"] and not z["record"]["delivered_with_touch"] and not ending(z["record"])[0]]
+    said = list(dict.fromkeys(text for start, text in OUGHT if any(w.startswith(start) for w in why)))
+    if not said:
+        return ""
+    if len(said) > 3:                                           # more than the line holds
+        return "What goes wrong on the way fails a run, even if the object ended right."
+    return f"A run in which the robot {' or '.join(filter(None, (', '.join(said[:-1]), said[-1])))} is a failure, even if the object ended right."
+
+
+def asked(r):
+    """What the end state has to be, in the line under the picture."""
+    task = r["request"]["task"]
+    if task in OPEN:
+        least, unit = OPEN[task]
+        return f"The {noun(r)} has to be open by at least {least} {unit} at the end."
+    work = f"wipe at least {WIPED_MM:.0f} mm of the table and " if task in ("scrubber", "palmbrush") else ""
+    return f"The {noun(r)} has to {work}end on the green ring, at most {verdict.OFF_MM:.0f} mm off its middle. The robot does not see the ring."
+
+
+# --- the run among others ----------------------------------------------------------------------------
+def told(ref):
+    done, of = ref["count"]
+    return f"{done} of {of} requests delivered by this controller with these errors" + (f" ({ref['label']})" if ref.get("label") else "") if of else "There is no count yet: the batch is not finished"
+
+
+def source(take, label=""):
+    ref = take["ref"]
+    return f"{label + ', ' if label else ''}batch {ref['batch']}, request {ref['index']} of {take['record']['request']['set']}, commit {take['commit'][:9]}"
+
+
+def said(take, moments, ref):
+    """Everything that the clips say about one run, by where it stands. moments: those of this module for this take."""
+    r = take["record"]
+    return dict(title=TASKS[r["request"]["task"]], where=room(r), controller=controller(r), errors=errors(r["condition"]), errors_short=errors(r["condition"], True),
+                asked=asked(r), steps=[(name, phase(name)) for name, _ in take["about"]["phases"]] if r["executed"] else [], moments=moments, reason=reason(r, moments), cause=cause(r),
+                short="" if r["delivered_with_touch"] else short(r, moments), count=told(ref), source=source(take))

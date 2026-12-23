@@ -34,7 +34,8 @@ class HookPlayer(Player):
     """Existing ``plan.feedback`` hooks (dish landing, scrub pressure) fed from readings.
 
     The hooks were written for raw simulator forces and add their own noise and delay. Here noise and
-    delay are already in the reading, so theirs are switched off.
+    delay are already in the reading, so theirs are switched off. They also move a lift. An arm without
+    one gets the same change of height from its other joints.
     """
 
     def __init__(self, prog, spec, kin=None):
@@ -50,11 +51,18 @@ class HookPlayer(Player):
     def adjust(self, c, reading):
         if self.hook is None:
             return c
+        roles = {k: [j.role for j in self.spec.arms[k]] for k in "ab"}
         for n, k in enumerate("ab"):
-            pitch = reading.q[k][4]
-            if np.sin(pitch) > .5:                  # a hand pointing down: axial cell to vertical force
-                self.forces[n][2] = -reading.wrist_N[k] / np.sin(pitch)
+            q = reading.q[k]                        # with level links the hand pitch is one joint
+            down = np.sin(q[roles[k].index("wrist_pitch")]) if roles[k][0] == "lift" else -self.kin[k].fk(q)[1][2, 0]
+            if down > .5:                           # a hand pointing down: axial cell to vertical force
+                self.forces[n][2] = -reading.wrist_N[k] / down
         goals = self.hook(c.t, c.phase, np.stack([c.q["a"], c.q["b"]]), self, self)
+        for n, k in enumerate("ab"):
+            if roles[k][0] != "lift":
+                rise, goals[n][0] = goals[n][0] - c.q[k][0], c.q[k][0]
+                if rise:
+                    goals[n] = self.kin[k].nudge(goals[n], (0., 0., rise))[0]
         c.q = {"a": goals[0], "b": goals[1]}
         c.jaw = {k: api.Grip(g.open_m, None if g.force_N is None else self.prog.effort) for k, g in c.jaw.items()}
         return c
