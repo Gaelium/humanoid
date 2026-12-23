@@ -18,18 +18,19 @@ The mechanism is derived from the SO-ARM100/101 Parallel Gripper by Robonine.
 
 The licence text is in LICENSE.CERN-OHL-P-2.0.txt. Robonine does not endorse this version.
 
-Modified, 22 December 2026 (CERN-OHL-P-2.0 section 3.3b)
+Modified, 22 December 2026 and 23 December 2026 (CERN-OHL-P-2.0 section 3.3b)
 -------------------------------------------------------
 Robonine publishes STEP and STL files and no parametric source. No Robonine file is included here. The parts
 were modelled again in cad.py from the principle and from dimensions measured on the published STEP assembly.
   kept     one STS3215 behind a flat frame, a pinion on its horn, two opposed racks backed by two small
-           bearings, 6 mm rods between two side walls, 6 mm plate, three case screws, the 20 mm flange with
-           four 3.2 mm holes on a 14 mm circle
+           bearings, 6 mm rods between two side walls, 6 mm plate, three case screws, four set screws from
+           the horn into the gear
   changed  opening 84 mm to 105 mm; module 0.8 with 18 teeth to module 1.0 with 20 teeth; two rods to four,
            with separate 40 mm sleeves instead of 16 mm bores; 683ZZ instead of MF106ZZ bearings; servo turned
            across the hand and set 9 mm off centre; rods inserted from the side; fingers, sprung toe, cap and
-           a narrower second hand are new
-  left out the camera holder
+           a narrower second hand are new. 23 December: a palm for two roll servos, a keeper plate over the
+           rods, printed sleeves on a ledge
+  left out the camera holder and the 20 mm flange
 
 Also used
 ---------

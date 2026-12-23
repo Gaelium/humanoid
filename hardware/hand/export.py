@@ -7,10 +7,11 @@
 
 STEP files are in the assembly frame, STL files lie on their print side at z = 0. Neither is tracked by git:
 the generator and the manifest are. The manifest is measured from the solids, never copied from params.py, so
-tests/test_hand.py can compare it with the MuJoCo model in the simulator's own Python.
+tests/test_hand.py can compare it with the MuJoCo model in the simulator's own Python. The printing order, the licence and
+the notice are copied beside the files.
 
-The bed stays a parameter without a default. The owner named a Bambu Lab X1 on 22 December 2026, 256 x 256 mm, with a
-0.4 mm nozzle assumed: --bed 256 256 --corner 18 28 keeps the front left corner free, which that printer cannot use.
+The bed stays a parameter without a default. For the owner's Bambu Lab X1 (256 x 256 mm, 0.4 mm nozzle) use
+--bed 256 256 --corner 18 28 --front 15: it can't print on its front left corner, and it wipes the nozzle along the front.
 Reproducible STEP headers: idea from bimanual-fold hardware/gripper/cad/export.py (MIT, 485dcd9).
 """
 import argparse
@@ -18,6 +19,7 @@ import hashlib
 import json
 from pathlib import Path
 import re
+import shutil
 import sys
 
 import cadquery as cq
@@ -25,13 +27,22 @@ import numpy as np
 
 from robot.cad_load import combine
 
-from . import cad, params as P
+from . import cad, order, params as P
 
 HERE = Path(__file__).resolve().parent
 MANIFEST = HERE / "manifest.json"
 OPENINGS = (0., 26., 52., 78., 105.)
-STAMP = "2026-12-22T00:00:00"
+STAMP = "2026-12-23T00:00:00"
 TOLERANCE, ANGLE = .03, .15
+# smallest distances that decide whether the hand moves: name, first bodies, second bodies, openings
+GAPS = (("rack to bearing", ("l.rack", "r.rack"), ("bearing+1", "bearing-1"), OPENINGS),
+        ("rack to gear", ("l.rack", "r.rack"), ("pinion",), (0., 52., 105.)),
+        ("finger in front of the gear", ("l.finger", "r.finger"), ("pinion",), (0., 26.)),
+        ("sleeve to the other finger", ("l.sleeve+", "l.sleeve-"), ("r.finger",), OPENINGS),
+        ("finger to side wall when open", ("l.finger", "r.finger"), ("frame",), (105.,)),
+        ("screw heads to moving parts", ("l.rack", "r.rack", "l.finger", "r.finger"), ("screw*",), OPENINGS),
+        ("jaw servo to palm and roll servos", ("servo",), ("palm.palm", "palm.servo+1", "palm.servo-1", "palm.axle"), (0.,)),
+        ("roll gears to palm", ("palm.gears",), ("palm.palm", "palm.case*"), (0.,)))
 
 
 def source_sha():
@@ -89,12 +100,17 @@ def weight(part, item, h):
 
 
 def bodies(hand):
-    """Mass properties of the frame, both fingers and both toes when closed. Half of the spring moves with the toe."""
-    h, groups = P.HANDS[hand], dict(fixed=[], l=[], r=[], ltip=[], rtip=[])
+    """Mass properties of the palm, the frame, both fingers and both toes when closed. Half of the spring moves with the toe.
+    Screws are an estimate per body, the wrist's wheel is not the hand's, its pinions, axle and plugs are estimates too."""
+    h, groups = P.HANDS[hand], dict(palm=[], fixed=[], l=[], r=[], ltip=[], rtip=[])
+    a, b = P.ROLL_GEAR
+    for item, g in [(cad.rod("x", P.ROLL_TIP[1] - 1., a, b, s * P.ROLL_Y, 0.), P.PALM_G["pinion"]) for s in (1, -1)] + [
+            (cad.rod("x", P.AXLE[0], P.PALM[0], P.AXLE[2] - 4., 0., 0.), P.PALM_G["axle"]), (cad.box(80., 88., -20., 20., 13., 18.), P.PALM_G["cable"])]:
+        groups["palm"].append(moment(item, g))
     for label, part, item in cad.placed(hand):
-        key, g = label.split(".")[0] if "." in label else "fixed", weight(part, item, h)
-        if part == "holder":                                    # only for an arm with Robonine's flange
+        if part in ("screw", "gears"):
             continue
+        key, g = label.split(".")[0] if "." in label else "fixed", weight(part, item, h)
         if part == "cartridge":
             groups[key].append(moment(item, .5 * g))
             groups[key + "tip"].append(moment(item, .5 * g))
@@ -103,20 +119,22 @@ def bodies(hand):
     out = {}
     for key, rows in groups.items():
         g, x, j = combine(rows)
-        extra = P.SCREWS_G["tip" if key.endswith("tip") else "fixed" if key == "fixed" else "finger"]
+        extra = P.SCREWS_G["tip" if key.endswith("tip") else key if key in P.SCREWS_G else "finger"]
         scale = (g + extra) / g
         out[key] = dict(g=round(g * scale, 3), mm=[round(v, 3) for v in x], g_mm2=[[round(v * scale, 1) for v in r] for r in j])
     return out
 
 
 def measured(hand):
-    """Outside dimensions of the +y finger and the frame, read from the solids."""
+    """Outside dimensions of the +y finger, the frame and the palm, read from the solids. pad is the fixed heel, strip the flat
+    of the moving toe and nose its round end. The 3 mm shoulder behind the flat, y 4 to 10.4, is not in the model."""
     s = {n: cad.build(n, hand) for n in cad.PARTS}
     cut = lambda item, a, b: item.intersect(cad.box(a, b, -90, 90, -90, 90))
-    front = [cut(s[n], P.HEEL, P.TOE) for n in ("finger", "face", "skin", "cartridge", "toe", "cap")]
+    front = [cut(s[n], P.HEEL, P.HEEL_END) for n in ("finger", "face", "skin", "cartridge")]
+    flat = [s[n].intersect(cad.box(P.CAP, P.FLAT_END, 0., P.TOE_THICK, -90, 90)) for n in ("toe", "cap")]
     return dict(stem=bounds([cut(s["finger"], 100., P.HEEL)]), pad=bounds(front),
-                strip=bounds([cut(s[n], P.TOE + .001, P.FLAT_END) for n in ("toe", "cap")]),
-                nose=bounds([cut(s["cap"], P.FLAT_END, 190.)]), frame=bounds([s["frame"]]),
+                strip=bounds(flat), palm=bounds([cut(s["palm"], 40., P.PALM[2])]),
+                nose=bounds([cut(s["cap"], P.FLAT_END, 190.)]), frame=bounds([s["frame"], s["keeper"]]),
                 sleeve_front=bounds([s["sleeve"]])[1], servo=bounds([cad.servo()]))
 
 
@@ -129,9 +147,41 @@ def overlaps(hand, openings=OPENINGS):
             for b, t, q in items[i + 1:]:
                 if any(getattr(p, k + "min") >= getattr(q, k + "max") - 1e-6 or getattr(q, k + "min") >= getattr(p, k + "max") - 1e-6 for k in "xyz"):
                     continue
+                if "case" in a + b and "servo" in a + b:        # these screws do cut into the servo
+                    continue
                 v = s.intersect(t).Volume()
                 if v > .01:
                     out.append([opening, give, a, b, round(v, 3)])
+    return out
+
+
+def gaps(hand):
+    """Smallest distance in mm of the pairs in GAPS over the travel."""
+    out, sets = {}, {o: {label: s for label, _, s in cad.placed(hand, o)} for o in OPENINGS}
+    find = lambda items, names: [s for n in names for k, s in items.items() if k == n or n[-1] == "*" and k.startswith(n[:-1])]
+    for name, first, second, openings in GAPS:
+        out[name] = round(min(a.distance(b) for o in openings for a in find(sets[o], first) for b in find(sets[o], second)), 3)
+    return out
+
+
+def assembly(hand):
+    """Contacts on the way in: each finger set comes from the front at the marked opening, the second one past the first, and a
+    rod slides in along y. Empty when the order in order.py works."""
+    out, h, wide = [], P.HANDS[hand], 2. * P.MARK * P.PITCH
+    items = {k: s for k, _, s in cad.placed(hand, wide)}
+    still = {k: s for k, s in items.items() if "." not in k and not k.startswith("rod") and k != "keeper"}
+    late = lambda k: "toe" in k or "cap" in k                      # they follow after the rods
+    for side in "lr":
+        moving = {k: s for k, s in items.items() if k[:2] == side + "." and not late(k)}
+        for dx in range(3, 40, 3):
+            for a, s in moving.items():
+                s = s.translate(cq.Vector(dx, 0, 0))
+                out += [[side, dx, a, b, round(v, 3)] for b, t in still.items() for v in (s.intersect(t).Volume(),) if v > .01]
+        still.update(moving)
+    for s in (1, -1):
+        for r in P.RODS:
+            path = cad.rod("y", P.ROD_D / 2., 1.5 - P.half(h), P.half(h) + P.rod_length(h), P.ROD_X, s * r)
+            out += [["rod", s * r, b, round(v, 3)] for b, t in still.items() for v in (path.intersect(t).Volume(),) if v > .01]
     return out
 
 
@@ -150,7 +200,7 @@ def entry(name, item, material, count, side, out):
     solid_g, print_g = grams(item, material)
     row = dict(material=material, count=count, down=side, volume_mm3=round(item.Volume(), 2), solid_g=round(solid_g, 2),
                print_g=round(print_g, 2), print_box_mm=[round(v, 2) for v in (b.xlen, b.ylen, b.zlen)],
-               hanging_mm2=round(hanging(print_side), 1))
+               hanging_mm2=round(hanging(print_side), 1), supports=name in order.SUPPORTS, brim_mm=order.BRIM if name in order.BRIMS else 0)
     if out:
         write_step(item, out / f"{name}.step")
         print_side.exportStl(str(out / f"{name}.stl"), TOLERANCE, ANGLE)
@@ -160,23 +210,28 @@ def entry(name, item, material, count, side, out):
 
 def manifest(out=None):
     data = dict(format="hand/1", params_sha256=P.sha(), source_sha256=source_sha(), cadquery=cq.__version__,
-                note="Simulation and CAD only. print_g is an estimate; nothing has been printed or weighed.", hands={}, coupons={})
+                note="Simulation and CAD only. print_g is an estimate; nothing has been printed or weighed.",
+                print_settings=order.SETTINGS, hands={}, coupons={})
     for hand in P.HANDS:
         folder = out / hand if out else None
         if folder:
             folder.mkdir(parents=True, exist_ok=True)
         parts = {n: entry(n, cad.build(n, hand), *cad.PARTS[n], folder) for n in cad.PARTS}
-        data["hands"][hand] = dict(measured=measured(hand), bodies=bodies(hand), overlaps=overlaps(hand), parts=parts)
+        data["hands"][hand] = dict(measured=measured(hand), bodies=bodies(hand), overlaps=overlaps(hand), gaps_mm=gaps(hand), assembly=assembly(hand), parts=parts)
     folder = out / "coupons" if out else None
     if folder:
         folder.mkdir(exist_ok=True)
     for n, item in cad.coupons().items():
         data["coupons"][n] = entry(n, item, cad.COUPONS[n][0], 1, cad.COUPONS[n][1], folder)
-        data["coupons"][n]["try"] = cad.COUPONS[n][2]
+        data["coupons"][n]["try"], data["coupons"][n]["needs"] = cad.COUPONS[n][2:]
+    if out:
+        (out / "PRINTING_ORDER.txt").write_text(order.text() + "\n" + order.assembly())
+        for name in ("NOTICE", "LICENSE.CERN-OHL-P-2.0.txt"):
+            shutil.copy(HERE / name, out / name)
     return data
 
 
-def plates(bed, out, corner=(0., 0.), gap=5.):
+def plates(bed, out, corner=(0., 0.), front=0., gap=5.):
     """Shelf packing, one material per plate. Raises if a part does not fit the given bed."""
     jobs = [("coupons", n, item, *cad.COUPONS[n][:2], 1) for n, item in cad.coupons().items()]
     left = lambda y: corner[0] + gap if y < corner[1] else gap
@@ -188,7 +243,8 @@ def plates(bed, out, corner=(0., 0.), gap=5.):
             boxes = [(i, i.BoundingBox()) for i in items]
             boxes = [(i.rotate(cq.Vector(0, 0, 0), cq.Vector(0, 0, 1), 90.).translate(cq.Vector(b.ylen, 0, 0)), b.ylen, b.xlen)
                      if b.ylen > b.xlen else (i, b.xlen, b.ylen) for i, b in boxes]
-            n, x, y, row, sheet = 1, left(gap), gap, 0., []
+            start = max(gap, front)
+            n, x, y, row, sheet = 1, left(start), start, 0., []
             for item, w, d in sorted(boxes, key=lambda r: -r[2]):
                 if max(w + 2 * gap, d + 2 * gap) > max(bed) or min(w, d) + 2 * gap > min(bed):
                     raise SystemExit(f"{group}: a {w:.0f} x {d:.0f} mm part does not fit a {bed[0]:.0f} x {bed[1]:.0f} mm bed")
@@ -196,7 +252,7 @@ def plates(bed, out, corner=(0., 0.), gap=5.):
                     y += row + gap
                     x, row = left(y), 0.
                 if y + d + gap > bed[1]:
-                    made[f"{group}_{material}_{n}"], sheet, n, x, y, row = sheet, [], n + 1, left(gap), gap, 0.
+                    made[f"{group}_{material}_{n}"], sheet, n, x, y, row = sheet, [], n + 1, left(start), start, 0.
                 sheet.append(item.translate(cq.Vector(x, y, 0)))
                 x, row = x + w + gap, max(row, d)
             made[f"{group}_{material}_{n}"] = sheet
@@ -223,6 +279,7 @@ def main():
     ap.add_argument("--out", type=Path)
     ap.add_argument("--bed", type=float, nargs=2, metavar=("X", "Y"))
     ap.add_argument("--corner", type=float, nargs=2, metavar=("X", "Y"), default=(0., 0.), help="front left corner to keep free")
+    ap.add_argument("--front", type=float, default=0., help="strip along the front edge to keep free, mm")
     ap.add_argument("--check", action="store_true")
     a = ap.parse_args()
     if P.problems():
@@ -236,7 +293,7 @@ def main():
     data = manifest(a.out)
     MANIFEST.write_text(json.dumps(data, indent=1) + "\n")
     if a.bed:
-        plates(a.bed, a.out, a.corner)
+        plates(a.bed, a.out, a.corner, a.front)
 
 
 if __name__ == "__main__":
