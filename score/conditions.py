@@ -87,6 +87,10 @@ def _places(room):
             for g in ET.fromstring(text)}
 
 
+def fixtures(room):
+    return set(_places(room))
+
+
 def left_behind(room, world):
     """{fixed geom: axes on which the description did not move it}. A geom that stretches counts as moved: the
     foot of the worktop case, and the rear end of the floor edges 1.2 m behind the robot, stay where they are."""

@@ -69,6 +69,8 @@ class Verdicts(unittest.TestCase):
                 ("seeing", run(refusal="not_seen")),
                 ("seeing", run([("place", 16.)], pose=dict(meets=False))),
                 ("carrying", run([("place", 16.)], pose=dict(meets=True), first_loss=lost[1])),
+                ("seeing", run([("collision", 4.)], pose=dict(meets=True), unseen=["upper_unit"], interference=["apalm", "upper_unit"])),
+                ("reaching", run([("collision", 4.)], pose=dict(meets=True), unseen=["upper_unit"], interference=["apalm", "case"])),
                 ("simulation", run([("solver", 3.)])),
                 ("simulation", run([("error", 3.)], pose=dict(meets=False))),
                 ("reaching", run([("collision", 4.)])),

@@ -83,6 +83,7 @@ def _one(p):
         hashes["image"] = digest(image.astype("<u2").tobytes())
         if plan.believed:                       # scoring only, after the program is fixed
             metrics["pose"] = pose_score(room, plan.believed)
+            metrics["unseen"] = [n for n in ("upper_unit",) if n in conditions.fixtures(room) and n not in conditions.fixtures(plan.believed)]
     if plan.prog is not None:
         metrics.update(screen_mm=1000. * plan.prog.screen, notes=plan.prog.notes)
         hashes["path"] = sha(plan.prog.recipe())

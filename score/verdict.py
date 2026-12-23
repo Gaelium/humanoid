@@ -6,7 +6,8 @@ delivered_with_touch  the headline (owner answer 4): right end state, no drop or
 delivered             right end state, and no collision, drop or tip, where a deliberate touch is a collision too.
 strict                every existing gate as it always was: the credit rule of fable/compare.py. Also needs no drop.
 cause                 seeing, reaching, gripping, carrying, releasing or refusing for a run that was not delivered;
-                      "simulation" when the simulator or the harness broke instead of the robot.
+                      "simulation" when the simulator or the harness broke instead of the robot. Seeing: nothing found,
+                      an estimate outside its limits, or a first contact with the overhead cabinet the camera missed.
 
 Contacts shorter than 20 ms never were collisions (robot/monitor.py) and are none here. ``deep_contact`` (more than
 5 mm of overlap in the contact model) fails strict only. Such a run may count as delivered on physics that cannot be
@@ -96,6 +97,8 @@ def cause(r):
     pose = r["metrics"].get("pose")
     if pose and not pose["meets"]:      # the estimate was off by more than the limits of robot.home_percept.pose_score
         return "seeing"
+    if (r["metrics"].get("interference") or [None])[-1] in r["metrics"].get("unseen", ()):
+        return "seeing"                 # the first thing it hit is not in the room it planned in
     return stage(r)
 
 
