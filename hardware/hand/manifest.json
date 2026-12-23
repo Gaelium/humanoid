@@ -1,7 +1,7 @@
 {
  "format": "hand/1",
  "params_sha256": "6c1daba5c489deb0444b7f7899a1dc1f32e9bbbac29c688773aa6c8b0d5f9209",
- "source_sha256": "7de0aec4c94f639c2f877fa3c29ba8916a289c2fb21c2d6f00e45f141d318269",
+ "source_sha256": "7b8922adeb0bd74bd797ba15a6ba451dbbd3bf830a843914b05e72725480fd73",
  "cadquery": "2.6.1",
  "note": "Simulation and CAD only. print_g is an estimate; nothing has been printed or weighed.",
  "print_settings": {

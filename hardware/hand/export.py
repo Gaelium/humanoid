@@ -4,7 +4,7 @@
   PYTHONDONTWRITEBYTECODE=1 PYTHONPATH= /path/to/cad/python -B -m hardware.hand.export --out <folder>
   ... --bed 256 256       also arrange print plates for a bed of that size, coupons first, with a labelled picture of each
   ... --check             build and compare with the committed manifest, write nothing
-  ... --limits            build every hand with the numbers at the ends of what the page allows, write nothing (about 5 minutes)
+  ... --limits            build every hand with the numbers at the ends of what the page allows, write nothing (half an hour)
   ... --set NAME=VALUE    another number than in params.py, for a trial. Writes no manifest
 
 STEP files are in the assembly frame, STL files lie on their print side at z = 0. Neither is tracked by git:
@@ -54,9 +54,9 @@ GAPS = (("rack to bearing", ("l.rack", "r.rack"), ("bearing+1", "bearing-1"), OP
 
 
 def source_sha():
-    """Identity of the code that shapes the parts. An edited cad.py makes the manifest stale."""
+    """Identity of the code that shapes the parts. An edited cad.py or spring.py, which sets the height of the blades, makes the manifest stale."""
     root = HERE.parents[1]
-    return hashlib.sha256(b"".join((root / f).read_bytes() for f in ("hardware/hand/cad.py", "robot/tooth.py"))).hexdigest()
+    return hashlib.sha256(b"".join((root / f).read_bytes() for f in ("hardware/hand/cad.py", "hardware/hand/spring.py", "robot/tooth.py"))).hexdigest()
 
 
 def bounds(items):
@@ -422,15 +422,18 @@ def changed(old, new):
 
 
 def marks():
-    """Enough of every coupon to see whether a number changed it."""
-    return {n: (item.Volume(), item.Area(), *item.Center().toTuple(), *bounds([item])) for n, item in cad.coupons().items()}
+    """Enough of every coupon to see whether a number changed it. The moments of inertia see holes that move apart, which leave volume and centre as they are."""
+    inertia = lambda item: [v for row in cad.cq.Shape.matrixOfInertia(item) for v in row]
+    return {n: (item.Volume(), item.Area(), *item.Center().toTuple(), *bounds([item]), *inertia(item)) for n, item in cad.coupons().items()}
 
 
 def follows(before, name):
-    """What is wrong if the coupons that follow a changed number are not the ones that the page names."""
+    """What is wrong if the coupons that follow a changed number are not the ones that the page names. A size that the plates had already needs none of its own."""
     now = marks()
-    moved = {n for n in now if not np.allclose(now[n], before[n], rtol=0., atol=1e-3)}
-    return [] if moved == set(order.again(name)) else [f"{name} changes {sorted(moved)}, the page says {order.again(name)}"]
+    moved, named = {n for n in now if not np.allclose(now[n], before[n], rtol=0., atol=1e-3)}, set(order.again(name))
+    if getattr(P, name) in P.TRY.get(name, ()):
+        named = {n for n in named if not n[-1].isdigit() and n != "coupon_seats"}
+    return [] if moved == named else [f"{name} = {getattr(P, name):g} changes {sorted(moved)}, the page says {sorted(named)}"]
 
 
 def limits(bed, corner, front):

@@ -92,7 +92,8 @@ SETTINGS (Bambu Studio)
    cd {project}
    taskset -c 18,22,26,30 nice -n 15 {python} -B -m hardware.hand.export --out {prints} --bed 256 256 --corner 18 28 --front 15
    At its end the export names every file that changed. Print the changed coupons first, alone, from {prints}/coupons, and try them
-   again. The number that you typed is always on one of them, so nothing goes into a real part untried:
+   again. The number that you typed is always on one of them, so nothing goes into a real part untried. If you typed a size that lay on the plates
+   already, you have tried it, and no numbered coupon changes. Otherwise print these:
      {again}
 
 4. PRINT ONE HAND FIRST: slim_petg_1, slim_petg_2, slim_tpu_1. Put it together as the next page says.

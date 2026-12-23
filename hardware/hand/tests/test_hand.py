@@ -81,8 +81,8 @@ class Hand(unittest.TestCase):
         self.assertEqual(drift(mjcf.manifest()), [])
 
     def test_cad_source_unchanged(self):
-        """An edit of cad.py without a new export fails here."""
-        source = b"".join((ROOT / f).read_bytes() for f in ("hardware/hand/cad.py", "robot/tooth.py"))
+        """An edit of cad.py or spring.py without a new export fails here."""
+        source = b"".join((ROOT / f).read_bytes() for f in ("hardware/hand/cad.py", "hardware/hand/spring.py", "robot/tooth.py"))
         self.assertEqual(mjcf.manifest()["source_sha256"], hashlib.sha256(source).hexdigest())
 
     def test_drift_is_caught(self):
