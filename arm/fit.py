@@ -1,6 +1,7 @@
 """What the logs of one arm say about its errors, with 95% intervals, and "unknown" where they say nothing.
 
-    python -m arm.fit FOLDER [--profile IN.json]      -> FOLDER/fit.json, and FOLDER/profile.json with the zeros put right
+    python -m arm.fit FOLDER      -> FOLDER/fit.json, and FOLDER/profile.json: the profile-0.json of the joint check with the zeros put right.
+                                  For the real arm private/arm.json then names it.
 
 FOLDER holds touches.jsonl and ...excite....jsonl from arm/calibrate.py and a filled measurements.json, whichever exist.
 The error ranges come out under the keys the simulator injects (rig.record.CONDITION): pos_mm, low_mm, zero_mrad,
@@ -93,6 +94,42 @@ def fit_touches(q, labels):
                 sheet=pose(r.x), touches=len(q), misfit=float(np.sqrt(r.fun @ r.fun / df)), left_out_m=out)
 
 
+# --- the joint check's poses ---------------------------------------------------------------------
+EYE, STAND, BUILD = np.radians(3.), 1., np.radians(15.)     # one standard deviation: rad by which two links look in line; mm of a fingertip on the
+                                                            # table; rad by which a servo horn may sit on another tooth than the drawing says
+
+
+def first_zeros(table, straight, kin):
+    """Zeros good enough to begin with, from the poses that arm.calibrate.check_joints asks for. table: [(q, jaw opening, both tips down?)] and
+    straight: q, all read with the drawing's zeros. -> {joint: interval of what its reading is too high by}, mm by which the worst fingertip misses the table"""
+    from .player import Hand
+    hand, line = Hand(kin), [0, 3, 4, 5]            # in the straight pose these four joints are at 0
+    table = [(np.array(q[:6]), a, both) for q, a, both in table]
+
+    def heights(x):
+        return np.concatenate([(lambda t: t if both else [min(t)])(hand.tips(q - x, a)) for q, a, both in table])
+
+    def miss(x):
+        return np.r_[(np.array(straight)[line] - x[line]) / EYE, x[1:3] / BUILD, 1e3 * heights(x) / STAND]
+    first = np.zeros(6)
+    first[line] = np.array(straight)[line]
+    best = min((least_squares(miss, first + [0., a, b, 0., 0., 0.], diff_step=1e-4) for a in np.radians((-15., 0., 15.)) for b in np.radians((-15., 0., 15.))), key=lambda r: r.cost)
+    se = np.sqrt(np.diag(np.linalg.inv(best.jac.T @ best.jac)) * max(1., 2. * best.cost / 4.))
+    return {n: value(x, 2. * e) for n, x, e in zip(K.JOINTS, best.x, se)}, float(1e3 * np.abs(heights(best.x)).max())
+
+
+def roll(table, straight, kin):
+    """The wrist roll's zero from the poses with both tips down, once the other joints are right: then only the roll makes one tip higher than the other."""
+    from .player import Hand
+    hand, pairs = Hand(kin), [(np.array(q[:6]), a) for q, a, both in table if both]
+
+    def miss(x):
+        apart = [np.subtract(*hand.tips(q - x[0] * np.eye(6)[5], a)) for q, a in pairs]
+        return np.r_[1e3 * np.array(apart) / (np.sqrt(2.) * STAND), (straight[5] - x[0]) / EYE]
+    r = least_squares(miss, [straight[5]], diff_step=1e-4)
+    return value(r.x[0], 2. * np.sqrt(max(1., 2. * r.cost / len(pairs)) / float((r.jac ** 2).sum())))
+
+
 # --- excitation --------------------------------------------------------------------------------
 def weight(model, q, jaw):
     """Gravity torque of the six arm joints, N m."""
@@ -183,7 +220,7 @@ def slip(readings):
 
 def fit(folder):
     folder = Path(folder)
-    ranges, unknown, seen = dict.fromkeys(("pos_mm", "low_mm", "zero_mrad", "play_mrad", "mu_scale")), {}, {}
+    ranges, unknown, seen = dict.fromkeys(("pos_mm", "low_mm", "zero_mrad", "play_mrad", "mu_scale", "roll_mrad")), {}, {}
     hand = json.loads((folder / "measurements.json").read_text()) if (folder / "measurements.json").exists() else {}
     out = dict(format="arm-fit/1", source=None, zero_ticks=None, sheet=None)
     if (folder / "touches.jsonl").exists():
@@ -242,14 +279,24 @@ def finished(folder):
     return None
 
 
-def jaw_zero(folder, out):
-    """Servo 7's zero from the ruler step of ``arm.calibrate joints``."""
+def joint_check(folder, out):
+    """What ``arm.calibrate joints`` adds: servo 7's zero, and that of the wrist roll, which the touches can hardly show."""
     path = Path(folder) / "joints.json"
-    j = json.loads(path.read_text()) if path.exists() else dict(ok=False, turns=[])
-    if j["ok"]:
-        out["zero_ticks"] = dict(out["zero_ticks"] or {}, gripper=j["jaw"]["zero_ticks"])
-    else:
+    j = json.loads(path.read_text()) if path.exists() else dict(ok=False)
+    if not j["ok"]:
         out["unknown"]["jaw_zero"] = "no passed joint check in this folder"
+        return out
+    out["zero_ticks"] = dict(out["zero_ticks"] or {}, gripper=j["jaw"]["zero_ticks"])
+    first = Path(folder) / "profile-0.json"
+    if "zero_mrad.wrist_roll" in out["unknown"] and "touch" in out["measured"] and first.exists():
+        profile, kin = corrected(json.loads(first.read_text()), out["zero_ticks"]), K.ArmKinematics("stock")
+        angles = lambda raw: np.array([float(ticks_to_rad(x, m)) for x, m in zip(raw, profile["joints"])])
+        table = [(q, max(0., kin.jaw.to_open(q[6])), both) for q, both in ((angles(raw), both) for raw, both in j["poses"]["table"])]
+        z = out["measured"]["roll"] = roll(table, angles(j["poses"]["straight"]), kin)
+        out["zero_ticks"].update(offsets_to_zero_ticks(profile, [profile["joints"][5]["jointName"]], [-z["value"]]))
+        half = 500. * (z["hi"] - z["lo"])
+        out["ranges"]["roll_mrad"] = [-half, half]
+        out["unknown"]["zero_mrad.wrist_roll"] = f"the touches do not show it; both fingertips on the table give it within {half:.0f} mrad"
     return out
 
 
@@ -257,13 +304,17 @@ def corrected(profile, ticks):
     """The servo profile with the fitted zeros."""
     for j in profile["joints"]:
         j["zeroOffsetTicks"] = ticks.get(j["jointName"], ticks.get(j["jointName"].split("_", 1)[1], j["zeroOffsetTicks"]))
-    return profile
+    return dict(profile, zerosFrom="touches")
 
 
 if __name__ == "__main__":
-    result = jaw_zero(sys.argv[1], fit(sys.argv[1]))
-    Path(sys.argv[1], "fit.json").write_text(json.dumps(result, indent=1) + "\n")
-    if sys.argv[2:3] == ["--profile"] and result["zero_ticks"]:
-        fixed = corrected(json.loads(Path(sys.argv[3]).read_text()), result["zero_ticks"])
-        Path(sys.argv[1], "profile.json").write_text(json.dumps(fixed, indent=1) + "\n")
+    folder = Path(sys.argv[1])
+    result = joint_check(folder, fit(folder))
+    (folder / "fit.json").write_text(json.dumps(result, indent=1) + "\n")
+    first = folder / "profile-0.json"
+    if first.exists() and "touch" in result["measured"]:
+        (folder / "profile.json").write_text(json.dumps(corrected(json.loads(first.read_text()), result["zero_ticks"]), indent=1) + "\n")
+        if result["source"] == "real":
+            from . import setup
+            setup.remember(profile=folder / "profile.json")
     print(json.dumps(dict(ranges=result["ranges"], unknown=result["unknown"]), indent=1))

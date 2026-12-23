@@ -321,43 +321,81 @@ class Owner(unittest.TestCase):
         self.assertEqual({setup.mock_config().jaw, self.real().jaw}, {"stock"})
 
     def checked(self, tmp, **wrong):
-        """The joint check of a mock arm whose servos were mounted off by ``zero_mrad``, with a person's answers. wrong: joint that turns the other way, gap."""
+        """The joint check of a mock arm whose servos were mounted off by up to 5 degrees, with a person's answers. wrong: joint that turns the other way, gap."""
         answers, said = iter(["forty", str(wrong.get("gap", "45,3"))]), []
-        with calibrate.mock_owner(dict(zero_mrad=wrong.get("zero_mrad", 5.)), clock=link.Clock()) as (a, hands):
+        with calibrate.mock_owner(dict(zero_mrad=90.), clock=link.Clock()) as (a, hands):
             hands.ask = lambda text: next(answers) if "in mm" in text or "In mm" in text else "n" if "do this joint again" in text else ""
             hands.backwards = wrong.get("backwards")
             a.connect_only()
-            return calibrate.check_joints(a, Path(tmp) / "joints.json", hands, said.append), said
+            out = calibrate.check_joints(a, Path(tmp) / "joints.json", hands, said.append)
+            return out, said, hands.bus.zero
 
     def test_no_torque_before_every_joint_was_seen_to_turn_right(self):
         with tempfile.TemporaryDirectory() as tmp:
-            good, _ = self.checked(tmp)                             # "forty" is asked again, "45,3" is a number
+            good, _, zero = self.checked(tmp)                       # "forty" is asked again, "45,3" is a number
             self.assertTrue(good["ok"], good)
             self.assertEqual(json.loads((Path(tmp) / "joints.json").read_text()), good)
-            self.assertAlmostEqual(good["jaw"]["zero_ticks"], 2048, delta=2)
-            self.assertEqual(fit.jaw_zero(tmp, dict(zero_ticks=None, unknown={}))["zero_ticks"], dict(gripper=good["jaw"]["zero_ticks"]))
-            bad, said = self.checked(tmp, backwards=3)
+            first = json.loads((Path(tmp) / "profile-0.json").read_text())
+            for j, z in zip(first["joints"], zero):                 # the zeros nobody knew, found by the known poses
+                self.assertAlmostEqual((j["zeroOffsetTicks"] - 2048) * j["sign"] / 651.9, z, delta=.012)
+            self.assertEqual(fit.joint_check(tmp, dict(zero_ticks=None, unknown={}, measured={}))["zero_ticks"], dict(gripper=good["jaw"]["zero_ticks"]))
+            bad, said, _ = self.checked(tmp, backwards=3)
             self.assertEqual([r["ok"] for r in bad["rows"]], [True] * 3 + [False] + [True] * 3)
             self.assertIn("servo 4", " ".join(said))
             self.assertFalse(self.checked(tmp, gap=48.3)[0]["ok"])
+        with self.assertRaisesRegex(setup.Refused, "only set by eye"):
+            setup.guard_motion(self.real(profile=first, joints=good))
+        done = fit.corrected(first, {})
         for joints in (None, bad, dict(good, ok=False), dict(good, turns=[]), dict(good, format="arm-joints/1")):
             with self.assertRaisesRegex(setup.Refused, "joint check"):
-                setup.guard_motion(self.real(joints=joints))
-        setup.guard_motion(self.real(joints=good))
+                setup.guard_motion(self.real(profile=done, joints=joints))
+        setup.guard_motion(self.real(profile=done, joints=good))
 
     def test_a_wrong_zero_of_any_joint_keeps_torque_off(self):
         with tempfile.TemporaryDirectory() as tmp:
-            good, _ = self.checked(tmp)
+            good, *_ = self.checked(tmp)
+            first = json.loads((Path(tmp) / "profile-0.json").read_text())
         for k in range(7):
             for degrees in (-30., -10., 10., 30.):
-                profile = dict(setup.mock_profile(), calibrated=True)
+                profile = fit.corrected(json.loads(json.dumps(first)), {})
                 profile["joints"][k]["zeroOffsetTicks"] += round(degrees * 11.38)
                 with self.subTest(joint=k, degrees=degrees), self.assertRaisesRegex(setup.Refused, "wrong zero"):
                     setup.guard_motion(self.real(profile=profile, joints=good))
-        profile = dict(setup.mock_profile(), calibrated=True)       # and a servo whose own zero was moved since
+        profile = fit.corrected(first, {})                          # and a servo whose own zero was moved since
         profile["joints"][2]["homingOffsetRef"] = 340
         with self.assertRaisesRegex(setup.Refused, "new zeros"):
             setup.guard_motion(self.real(profile=profile, joints=good))
+
+    def test_poses_that_do_not_fit_together(self):
+        """One pose read while the arm was not as the text said."""
+        with tempfile.TemporaryDirectory() as tmp:
+            good, *_ = self.checked(tmp)
+        kin, m = trial.kinematics("stock"), CONFIG.profile["joints"]
+        angles = lambda raw: [(x - j["zeroOffsetTicks"]) / (j["sign"] * j["ticksPerRadian"]) for x, j in zip(raw, m)]
+        table = [(angles(raw), .080 if both else 0., both) for raw, both in good["poses"]["table"]]
+        self.assertLess(fit.first_zeros(table, angles(good["poses"]["straight"]), kin)[1], 1.)
+        table[1][0][1] += .15
+        self.assertGreater(fit.first_zeros(table, angles(good["poses"]["straight"]), kin)[1], calibrate.MISS_MM)
+
+    def test_the_calibration_from_the_first_question_to_the_last(self):
+        """Joint check, touches broken off and taken up again, fit: an arm built up to 5 degrees off ends within its own intervals, with no file edited by hand."""
+        with tempfile.TemporaryDirectory() as tmp, calibrate.mock_owner(dict(zero_mrad=90., play_mrad=6.), clock=link.Clock()) as (a, hands), contextlib.redirect_stdout(io.StringIO()):
+            tmp, asked = Path(tmp), []
+            hands.ask = lambda text: "45.3" if "in mm" in text else ""
+            a.connect_only()
+            calibrate.check_joints(a, tmp / "joints.json", hands, lambda s: None)
+            first = json.loads((tmp / "profile-0.json").read_text())
+            a.config, a.mapping = setup.check(dict(port="mock", base_fixed=True, profile=first)), calibrate.mapping_from_profile(first)
+            self.assertEqual(calibrate.touches(a, tmp / "touches.jsonl", ask=lambda s: asked.append(s) or ("q" if len(asked) == 6 else hands(s)), tell=lambda s: None), 5)
+            self.assertEqual(calibrate.touches(a, tmp / "touches.jsonl", ask=lambda s: asked.append(s) or hands(s), tell=lambda s: None), 18)
+            self.assertEqual(len(asked), 6 + 13)
+            f = fit.joint_check(tmp, fit.fit(tmp))
+            done = fit.corrected(first, f["zero_ticks"])
+            left = [abs((j["zeroOffsetTicks"] - 2048) * j["sign"] / .6519 - 1e3 * z) for j, z in zip(done["joints"], hands.bus.zero)]
+        self.assertLess(max(left[1:5]), f["ranges"]["zero_mrad"][1])
+        self.assertLess(left[5], f["ranges"]["roll_mrad"][1])
+        self.assertLess(f["ranges"]["roll_mrad"][1], 45.)
+        self.assertEqual([k for k in predict.jobs(f, done)[0]["assumed"] if k.startswith(("zero", "play", "roll"))], [])
 
     def test_the_words_of_the_joint_check_are_the_model_s(self):
         k = trial.kinematics("stock")
@@ -385,8 +423,7 @@ class Owner(unittest.TestCase):
             setup.guard(self.real(), True, {}, Tty)         # the only combination that passes
             for config, flag, env, stdin in ((self.real(), False, {}, Tty), (self.real(), True, {"SIMQ_HOME": "x"}, Tty), (self.real(), True, {"SIMQ_SMOKE": "1"}, Tty),
                                              (self.real(), True, {"CLAUDECODE": "1"}, Tty), (self.real(), True, {"CODEX_CI": "1"}, Tty), (self.real(), True, {"CURSOR_TRACE_ID": "1"}, Tty),
-                                             (self.real(), True, {"CLAUDE_CODE_CHILD_SESSION": "1"}, Tty), (self.real(), True, {}, Pipe),
-                                             (self.real(profile=dict(calibrated=False)), True, {}, Tty)):
+                                             (self.real(), True, {"CLAUDE_CODE_CHILD_SESSION": "1"}, Tty), (self.real(), True, {}, Pipe)):
                 with self.assertRaises(setup.Refused):
                     setup.guard(config, flag, env, stdin)
         with self.assertRaises(setup.Refused):
@@ -454,7 +491,7 @@ class Numbers(unittest.TestCase):
             f = fit.fit(tmp)
             self.assertEqual(set(f["ranges"].values()), {None})
             self.assertLessEqual({*simbus.KEYS, "servo"}, set(f["unknown"]))
-            self.assertEqual(set(f["ranges"]), set(simbus.KEYS))
+            self.assertEqual(set(f["ranges"]), {*simbus.KEYS, "roll_mrad"})
             (Path(tmp) / "measurements.json").write_text(json.dumps(dict(checklist.blanks(), slip=[
                 dict(object=o, press_g=1000., pull_g=p) for o, p in (("block", 400.), ("block", 360.), ("block", 440.), ("spoon", 270.), ("spoon", 300.), ("spoon", 330.))])))
             f = fit.fit(tmp)

@@ -31,8 +31,9 @@ TRIES, SEED, ARM_SEED = 20, 20261223, 3000
 MARGIN = .15                        # the brief: within 15 points of the prediction
 OPTIONS = {"spoon": {"feel": True}}     # of arm/player.py: a 5 mm thick handle leaves 1 mm for errors in height
 # Not measured. Upper ends are the "mid" condition of score/error_injection.py.
+BY_EYE = 50.                        # mrad, 3 degrees: how well somebody sees that two links are in line
 ASSUMED = dict(pos_mm=[0., 5.], low_mm=[-3., 3.], zero_mrad=[0., 5.], play_mrad=[0., 15.], mu_scale=[.7, 1.],
-               delay_ms=[0., 60.], load_noise=[.005, .03], friction_scale=[.5, 2.], jaw_zero_mrad=[-20., 20.])     # guesses
+               delay_ms=[0., 60.], load_noise=[.005, .03], friction_scale=[.5, 2.], jaw_zero_mrad=[-20., 20.], roll_mrad=[-30., 30.])     # guesses
 
 
 def frozen(kind, jaw="stock", sheet=None, size=None):
@@ -84,9 +85,10 @@ def jobs(fit=None, profile=None, hand=None, arms=20):
     if fit:
         ranges.update({k: v for k, v in fit["ranges"].items() if v})
         assumed = [k for k in ASSUMED if not fit["ranges"].get(k)]
-        if any(k.startswith("zero_mrad.wrist") or k.startswith("zero_mrad.elbow") for k in fit["unknown"]):
-            ranges["zero_mrad"][1] = max(ranges["zero_mrad"][1], ASSUMED["zero_mrad"][1])
-            assumed.append("zero_mrad of joints the fit left unknown")
+        blind = [k for k in fit["unknown"] if k.startswith("zero_mrad.") and k.split(".")[1] not in ("shoulder_pan", "wrist_roll")]
+        if blind:                                       # then they keep the zeros that somebody set by eye
+            ranges["zero_mrad"][1] = max(ranges["zero_mrad"][1], BY_EYE)
+            assumed.append(f"zero_mrad up to {BY_EYE:.0f}, for " + ", ".join(k.split(".")[1] for k in blind))
         sheet = fit["sheet"]
     real = bool(fit and fit["source"] == "real" and profile and profile.get("calibrated") is True)
     return [dict(object=o, size=sizes.get(o), options=OPTIONS.get(o, {}), jaw="stock", ranges=ranges, assumed=assumed, sheet=sheet, arms=list(range(ARM_SEED + 1, ARM_SEED + arms + 1)), calibrated=real,

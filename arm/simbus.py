@@ -43,8 +43,9 @@ OBJECTS = {             # mass kg and friction of the nominal articles (robot/ho
     "plate": dict(mass=.250, mu=.30),
 }
 KEYS = ("pos_mm", "low_mm", "zero_mrad", "play_mrad", "mu_scale")
-MORE = dict(delay_ms=0., load_noise=.008, friction_scale=1., jaw_zero_mrad=0.)      # of this arm only, with the mock's defaults: time
-#   a servo takes to act on a goal, noise of its load reading (share of full scale), joint friction, servo 7's zero error
+MORE = dict(delay_ms=0., load_noise=.008, friction_scale=1., jaw_zero_mrad=0., roll_mrad=0.)      # of this arm only, with the mock's defaults: time
+#   a servo takes to act on a goal, noise of its load reading (share of full scale), joint friction, servo 7's zero error, and what the wrist roll's
+#   zero is off beyond that of the other joints, since the touches cannot show it
 
 
 def errors(condition, seed, arm=None):
@@ -54,8 +55,10 @@ def errors(condition, seed, arm=None):
     a = np.random.default_rng([seed, 4]).uniform(0., 2 * pi)
     unit = np.random.default_rng([seed if arm is None else arm, 6]).uniform(-1., 1., 6)
     more = {k: float(condition.get(k, v)) for k, v in MORE.items()}
+    zero = [*map(float, condition.get("zero", condition.get("zero_mrad", 0.) * 1e-3 * unit)), more["jaw_zero_mrad"] * 1e-3]
+    zero[5] += more["roll_mrad"] * 1e-3
     return dict(dx=condition.get("pos_mm", 0.) * 1e-3 * cos(a), dy=condition.get("pos_mm", 0.) * 1e-3 * sin(a),
-                raise_m=condition.get("low_mm", 0.) * 1e-3, zero=[*map(float, condition.get("zero", condition.get("zero_mrad", 0.) * 1e-3 * unit)), more["jaw_zero_mrad"] * 1e-3],
+                raise_m=condition.get("low_mm", 0.) * 1e-3, zero=zero,
                 play=condition.get("play_mrad", 0.) * 1e-3, mu=condition.get("mu_scale", 1.),
                 delay=more["delay_ms"] * 1e-3, noise=more["load_noise"], friction=more["friction_scale"])
 

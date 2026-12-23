@@ -72,7 +72,7 @@ class ArmRobot(api.Robot):
         self.spec = spec_for(config, limits)
         self.mapping = mapping_from_profile(config.profile)
         self.ids = [m["servoId"] for m in self.mapping]
-        motors = config.profile.get("actuatorConfig", {})       # Simulo's own profile names no gain for the jaw
+        motors = config.profile.get("actuatorConfig", {})       # Simulo's profile names no gain for the jaw
         gain = motors.get("perJoint", {}).get(self.mapping[6]["jointName"], {}).get("kp") or motors.get("defaultKp") or 80.
         full = K.servos()["gripper"] / (.0125 if config.jaw == "parallel48" else 1.)
         self.jaw_kp, self.jaw_full = gain, full     # joint effort per joint unit, and at full scale
@@ -122,8 +122,9 @@ class ArmRobot(api.Robot):
             self.fail("internal", f"this is not the bridge of python -m arm.run bridge: it has {wrong} where {({k: BRIDGE[k] for k in wrong})} is needed")
         if sorted(s["id"] for s in found) != sorted(self.ids):
             self.fail("lost_messages", f"the bridge found servos {sorted(s['id'] for s in found)}, not {self.ids}")
-        moved = setup.moved_zeros(self.config.profile, {s["id"]: s.get("homingOffset") for s in found}) if self.config.source == "real" or \
-            any("homingOffsetRef" in j for j in self.config.profile["joints"]) else []
+        self.offsets = {s["id"]: s.get("homingOffset") for s in found}
+        first = self.config.profile.get("calibrated") is not True       # before the joint check there is nothing to compare with, and no torque either
+        moved = [] if first or self.config.source == "mock" and not any(j.get("homingOffsetRef") is not None for j in self.config.profile["joints"]) else setup.moved_zeros(self.config.profile, self.offsets)
         if moved:
             self.fail("internal", "the calibration no longer holds: " + "; ".join(moved))
         self.state = "idle"

@@ -18,14 +18,13 @@ from .kin import HERE, MODELS
 ASK = {
     "base_fixed": "true once the base stands flat on the table the objects lie on, nothing under it, and is clamped as step 1 says",
     "port": "the arm's serial port on the machine that runs the bridge",
-    "profile": "path of the servo profile Simulo's zero wizard saved, later of the one arm.fit writes",
+    "profile": "\"new\" until arm.calibrate joints has written one; arm.calibrate and arm.fit then put their file's name here",
 }
 JOINTS = "path of the joints.json that ``python -m arm.calibrate joints`` wrote; without it torque stays off"
 OWNER = Path(os.environ.get("ARM_CONFIG") or HERE.parent / "private" / "arm.json")
 
 
 owner_present = False           # set by arm/run.py from --owner-at-the-switch
-zero_wizard = False             # and from --zero-wizard: before there is a calibrated profile, with torque refused
 AGENTS = ("CLAUDE", "CODEX", "CURSOR", "AI_AGENT", "AIDER", "GEMINI_CLI", "OPENCODE")      # how the names begin that agents' shells carry
 SAME_HOME = 2                   # ticks between two readings of a servo's own zero, which is a stored number
 
@@ -58,6 +57,8 @@ def check(c):
         raise Refused("The owner has to answer first:\n" + "\n".join(f"  {k}: {ASK[k]}" for k in missing))
     if c["base_fixed"] is not True:
         raise Refused(f"The arm stays off until its base is fixed. base_fixed: {ASK['base_fixed']}")
+    if c["profile"] == "new":           # the drawing's zeros, one turn direction per joint, and torque stays off
+        c = dict(c, profile=mock_profile())
     return ArmConfig(**{k: c[k] for k in ASK}, joints=c.get("joints"), jaw=c.get("jaw", "stock"))
 
 
@@ -66,9 +67,17 @@ def owner_config(path=OWNER):
         raise Refused(f"{path} does not exist. The owner has to answer first:\n" + "\n".join(f"  {k}: {v}" for k, v in ASK.items()))
     c = json.loads(Path(path).read_text())
     for k in ("profile", "joints"):
-        if isinstance(c.get(k), str):
+        if isinstance(c.get(k), str) and c[k] != "new":
             c[k] = json.loads((Path(path).parent / c[k]).read_text())
     return check(c)
+
+
+def remember(**files):
+    """Puts the calibration's own files into the owner's config, so that nobody has to edit it. port and base_fixed stay the owner's word."""
+    c = json.loads(OWNER.read_text())
+    c.update({k: os.path.relpath(Path(f).resolve(), OWNER.parent.resolve()) for k, f in files.items()})
+    OWNER.write_text(json.dumps(c, indent=1) + "\n")
+    print(f"{OWNER} now names " + " and ".join(map(str, files.values())))
 
 
 def mock_profile(jaw="stock"):
@@ -138,29 +147,15 @@ def guard(config, owner_flag, env=None, stdin=None):
         why.append("--owner-at-the-switch was not given")
     if not looks_like_serial_port(config.port):
         why.append(f"port {config.port!r} is not a serial port on this machine")
-    if config.profile.get("calibrated") is not True:
-        why.append("the servo profile is not calibrated: run Simulo's zero wizard first")
     if why:
         raise Refused("The real arm stays off: " + "; ".join(why) + ".")
-
-
-def bridge_config():
-    """What the bridge may do. For Simulo's zero wizard the profile can't exist yet: port and base must still be the owner's."""
-    if not zero_wizard:
-        return owner_config()
-    if not OWNER.exists():
-        return owner_config()           # says what is missing
-    c = json.loads(OWNER.read_text())
-    return check(dict({k: v for k, v in c.items() if k != "joints"}, profile=dict(mock_profile(), calibrated=True)))
 
 
 def guard_bus(protocol, port=None, torque=False):
     """In front of the bridge's own drivers: what the config allows decides, not what the client asks for. port None: the port
     is open already, or not asked for yet."""
     try:
-        config = bridge_config()
-        if torque and zero_wizard:
-            raise Refused("Torque stays off: this bridge runs for the zero wizard only. Start it again without --zero-wizard.")
+        config = owner_config()
         if config.source == "mock":
             raise Refused("The real arm stays off: the config says port 'mock'.")
         if protocol != config.profile.get("busProtocol"):
@@ -180,7 +175,7 @@ def turns(profile):
 
 
 def zeros(profile):
-    """{servo: [zero in ticks, the servo's own stored offset when Simulo's wizard took it]}"""
+    """{servo: [zero in ticks, the servo's own stored offset at the joint check]}"""
     return {str(j["servoId"]): [j["zeroOffsetTicks"], j.get("homingOffsetRef")] for j in profile["joints"]}
 
 
@@ -210,10 +205,12 @@ def wrong_poses(profile, j):
     shut = angles([*[0] * 6, j["poses"]["touching"]])[6]
     if abs(shut - CLOSED) > JAW_RAD:
         out.append(f"the jaw {abs(shut - CLOSED) * 57.3:.0f} degrees off while its tips touched")
-    for raw in j["poses"]["table"]:
-        high = 1e3 * hand.low(angles(raw)[:6], 0.)
+    for raw, both in j["poses"]["table"]:
+        q = angles(raw)
+        tips = hand.tips(q[:6], max(0., kin.jaw.to_open(q[6])))
+        high = 1e3 * (max(tips, key=abs) if both else min(tips))
         if abs(high) > HIGH_MM:
-            out.append(f"the fingertips {abs(high):.0f} mm {'above' if high > 0 else 'below'} the table they stood on")
+            out.append(f"a fingertip {abs(high):.0f} mm {'above' if high > 0 else 'below'} the table it stood on")
     q = angles(j["poses"]["straight"])
     out += [f"{name.split('_joint')[0].replace('_', ' ')} at {q[k] * 57.3:+.0f} degrees with the arm straight ahead" for k, name in ((0, "shoulder_pan"), (3, "wrist_flex"), (4, "wrist_yaw_joint"), (5, "wrist_roll"))
             if abs(q[k]) * 57.3 > ASIDE_DEG]
@@ -226,11 +223,13 @@ def guard_motion(config):
     if config.source == "mock":
         return
     j = config.joints
-    if not j or not j.get("ok") or j.get("format") != "arm-joints/2" or j["turns"] != turns(config.profile):
+    if config.profile.get("calibrated") is not True or config.profile.get("zerosFrom") == "joint check":
+        raise Refused("Torque stays off: the servo zeros are only set by eye so far. First python -m arm.calibrate touch, then python -m arm.fit.")
+    if not j or not j.get("ok") or j.get("format") != "arm-joints/3" or j["turns"] != turns(config.profile):
         raise Refused(f"Torque stays off: no passed joint check for this servo profile. joints: {JOINTS}")
     if any(home != j["zeros"][servo][1] for servo, (_, home) in zeros(config.profile).items()):
         raise Refused(f"Torque stays off: the servos were given new zeros after the joint check. Do the check again. joints: {JOINTS}")
     wrong = wrong_poses(config.profile, j)
     if wrong:
         raise Refused("Torque stays off: this servo profile has a wrong zero. In the joint check it puts " + "; ".join(wrong) +
-                      ". Use the profile that arm.fit wrote after the touches; if that says the same, do the zero wizard again.")
+                      ". Do the touches again, or the joint check in a new folder.")

@@ -1,8 +1,7 @@
 """The trial runner: 20 tries per object, in the frozen order, only with a committed prediction.
 
-    python -m arm.run port                                                      which serial port the arm is on, by name; opens nothing
+    python -m arm.run setup                                                     asks for the arm's serial port and the base; opens nothing
     python -m arm.run bridge --owner-at-the-switch                              the arm's bridge, in its own terminal
-    python -m arm.run bridge --owner-at-the-switch --zero-wizard                the same for Simulo's zero wizard: torque can't come on
     python -m arm.run rehearse --object block                                   a whole try on a mock arm: same questions, keys and bridge code
     python -m arm.run try --prediction arm/predictions/ID.json --object block --owner-at-the-switch
     python -m arm.run try --prediction ... --object block --hidden-arm 7        the tries on a mock arm, no owner needed
@@ -331,6 +330,27 @@ def ports():
     return found
 
 
+def first_words(ask=input):
+    """The two things that only the owner can say, into private/arm.json. The rest of that file is written by arm.calibrate and arm.fit."""
+    agent = setup.agent_near(os.environ)
+    if agent:
+        raise setup.Refused(f"This is for the owner, in a terminal of their own ({agent}).")
+    found = ports()
+    if not found:
+        return
+    names = [str(next((q for q in Path("/dev/serial/by-id").glob("*") if q.resolve() == p), p)) for p in found]
+    port = names[0]
+    if len(names) > 1:
+        print("More than one. Pull the arm's USB cable, run this again, and see which one is missing.")
+        port = names[int(ask("Number of the arm's port, counted from 1: ")) - 1]
+    if ask(f"The arm is on {port}. Is its base {setup.ASK['base_fixed'].removeprefix('true once the base ')}? Type yes: ").strip().lower() != "yes":
+        raise setup.Refused("Nothing was written. Fix the base first.")
+    old = json.loads(setup.OWNER.read_text()) if setup.OWNER.exists() else dict(profile="new")
+    setup.OWNER.parent.mkdir(exist_ok=True)
+    setup.OWNER.write_text(json.dumps(dict(old, base_fixed=True, port=port), indent=1) + "\n")
+    print(f"Written to {setup.OWNER}.")
+
+
 def score(prediction, out, p):
     """Tries against the frozen numbers. Says "real" only for real tries."""
     rows = []
@@ -397,22 +417,21 @@ def milestone(p):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("do", choices=("port", "bridge", "rehearse", "try", "score"))
+    ap.add_argument("do", choices=("setup", "bridge", "rehearse", "try", "score"))
     ap.add_argument("--prediction")
     ap.add_argument("--object", choices=trial.OBJECTS)
     ap.add_argument("--out", help="for tries on a mock arm only; the real ones go to private/tries")
     ap.add_argument("--url", default="ws://127.0.0.1:8765")
     ap.add_argument("--owner-at-the-switch", action="store_true")
-    ap.add_argument("--zero-wizard", action="store_true", help="bridge only: for Simulo's zero wizard, torque stays off")
     ap.add_argument("--hidden-arm", type=int, help="use a mock arm with errors drawn by this seed")
     ap.add_argument("--fast", action="store_true", help="mock arm only: made-up time, no bridge process")
     a = ap.parse_args()
-    if a.do == "port":
-        ports()
+    if a.do == "setup":
+        first_words()
         return None
     if a.do == "bridge":
-        setup.owner_present, setup.zero_wizard = a.owner_at_the_switch, a.zero_wizard
-        setup.guard(setup.bridge_config(), setup.owner_present)
+        setup.owner_present = a.owner_at_the_switch
+        setup.guard(setup.owner_config(), setup.owner_present)
         from .bridge.__main__ import main as bridge
         b = link.BRIDGE
         sys.argv = ["arm.bridge", "--ws-port", a.url.rsplit(":", 1)[1], "--watchdog-ms", str(b["watchdogMs"]), "--max-load", str(b["maxLoad"]), "--torque-limit", str(b["limit"]),

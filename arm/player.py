@@ -78,6 +78,12 @@ class Hand:
             out += [plane_distance(self.m, self.d, g) for g in self.geoms]
         return min(out)
 
+    def tips(self, q, a):
+        """Lowest point of the fixed and of the moving finger at jaw opening a."""
+        self.d.qpos[self.jaw] = self.kin.jaw.to_joint(a)
+        self.kin.fk(q)
+        return [min(plane_distance(self.m, self.d, g) for g in self.geoms if self.m.geom_bodyid[g] == self.m.body(b).id) for b in ("Fixed_Jaw", "Moving_Jaw")]
+
 
 def home(kin):
     p, tilt = HOME

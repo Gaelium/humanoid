@@ -204,9 +204,7 @@ class Guard(unittest.TestCase):
         self.refused("says port 'mock'", self.config("mock"), "feetech-sts", "/dev/ttyACM0")
         self.refused("is not the '/dev/ttyACM0' of the config", self.config("/dev/ttyACM0"), "feetech-sts", "/dev/ttyUSB3")
         self.refused("is not the profile's", self.config("/dev/ttyACM0"), "feetech-scs", "/dev/ttyACM0")
-        self.refused("joint check", self.config("/dev/ttyACM0"), "feetech-sts", None, True)
-        with mock.patch.object(setup, "zero_wizard", True), mock.patch.object(setup, "bridge_config", self.config("/dev/ttyACM0")):
-            self.refused("zero wizard only", self.config("/dev/ttyACM0"), "feetech-sts", None, True)
+        self.refused("only set by eye|joint check", self.config("/dev/ttyACM0"), "feetech-sts", None, True)
 
     def test_without_an_owner_no_driver_and_no_port(self):
         with mock.patch.object(setup, "owner_config", self.config("/dev/ttyACM0")), mock.patch("serial.Serial", side_effect=AssertionError("a port was opened")):
@@ -344,7 +342,7 @@ class Loop(unittest.TestCase):
         a.link.connect_bus = lambda *x: dict(servos=ask(*x)["servos"][:-1])
         self.assertIn("found servos [1, 2, 3, 4, 5, 6]", str(self.stops(a, "lost_messages", a.connect)))
         a, bus, q0 = arm()
-        profile = json.loads(json.dumps(CONFIG.profile))
+        profile = dict(json.loads(json.dumps(CONFIG.profile)), calibrated=True)
         for j in profile["joints"]:
             j["homingOffsetRef"] = 0
         a.config = setup.check(dict(port="mock", base_fixed=True, profile=profile))

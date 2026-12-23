@@ -16,11 +16,11 @@ import numpy as np
 
 from . import player, predict, robot, setup, trial
 
-# Wider than any arm should be after its calibration. A sign means a direction; zero_mrad draws each joint's sign itself.
+# Wider than any arm should be after its calibration. A sign means a direction; zero_mrad draws each joint's sign itself, and roll_mrad comes on top of it at the wrist roll.
 WIDE = dict(pos_mm=[0., 15.], low_mm=[-6., 6.], zero_mrad=[0., 20.], play_mrad=[0., 30.], delay_ms=[0., 120.], load_noise=[.005, .10],
-            friction_scale=[.3, 3.], mu_scale=[.4, 1.2], jaw_zero_mrad=[-40., 40.])
+            friction_scale=[.3, 3.], mu_scale=[.4, 1.2], jaw_zero_mrad=[-40., 40.], roll_mrad=[-70., 70.])
 LINES = dict(pos_mm=(3, 6, 10, 15), low_mm=(-6, -3, -1.5, 1.5, 3, 6), zero_mrad=(3, 6, 12, 20), play_mrad=(5, 10, 20, 30), delay_ms=(30, 60, 120, 200),
-             load_noise=(.02, .05, .10, .15), friction_scale=(.3, 2, 3, 5), mu_scale=(.4, .55, .7, .85, 1.2), jaw_zero_mrad=(-40, -20, 20, 40))
+             load_noise=(.02, .05, .10, .15), friction_scale=(.3, 2, 3, 5), mu_scale=(.4, .55, .7, .85, 1.2), jaw_zero_mrad=(-40, -20, 20, 40), roll_mrad=(-70, -35, 35, 70))
 ARMS, TRIES, PER_JOB = 200, 10, 40
 NAMED = "none", "tuned", "mid", "firstbuild"        # of score/conditions.py
 WOODEN = (.200, .012, .010)     # m, assumed: a wooden spoon to use instead if the owner agrees; length, handle width and thickness
