@@ -140,7 +140,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("what", choices=("jobs", "table", "save"))
     ap.add_argument("--blocks", default="0")
-    ap.add_argument("--bodies", default=",".join(bodies.BODIES))
+    ap.add_argument("--bodies", default=",".join(bodies.ROBOTS))
     ap.add_argument("--hand", default="broad")
     ap.add_argument("--hand-kg", type=float)
     ap.add_argument("--requests", type=int, default=300)

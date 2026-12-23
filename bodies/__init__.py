@@ -29,7 +29,9 @@ def settings(body="outboard155", hand="broad"):
     return {**BODIES[body], **HANDS[hand]}
 
 
-BODIES.update((name, {"design": name}) for name in ("outboard155_flat", "aharobot", "xlerobot"))
+ROBOTS = ("outboard155", "outboard155_flat", "aharobot", "xlerobot")
+VARIANTS = dict(aharobot_66hz="aharobot", aharobot_own="aharobot")     # a body with its makers' control numbers, bodies/own.py
+BODIES.update((name, {"design": VARIANTS.get(name, name)}) for name in (*ROBOTS[1:], *VARIANTS))
 HANDS.update(cad_broad={"variant": "hand_broad"}, cad_slim={"variant": "hand_slim"}, cad_pair={"variant": "hand_pair_tube"})
 _now = []
 
@@ -44,8 +46,10 @@ def using(body="outboard155", hand="broad"):
             from hardware.hand import mjcf
             stack.enter_context(mjcf.installed())
         if body != "outboard155" and not _now:
-            from . import planner
-            stack.enter_context(planner.installed(body))
+            from . import own, planner
+            if body in VARIANTS:
+                stack.enter_context(own.installed(body, VARIANTS[body]))
+            stack.enter_context(planner.installed(VARIANTS.get(body, body)))
         _now.append(body)
         stack.callback(_now.pop)
         yield

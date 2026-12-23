@@ -35,7 +35,7 @@ def sha(w):
 class Descriptors(unittest.TestCase):
     def test_every_field_has_a_basis_and_a_known_source(self):
         doc = json.loads((model.DATA / "bodies.json").read_text())
-        self.assertEqual(set(doc["bodies"]), set(bodies.BODIES))
+        self.assertEqual(set(doc["bodies"]), set(bodies.ROBOTS))
         for name, body in doc["bodies"].items():
             for key, field in body["fields"].items():
                 with self.subTest(body=name, field=key):
@@ -73,7 +73,7 @@ class Hands(unittest.TestCase):
             from control import sprung
         except ImportError:
             self.skipTest("control/sprung.py is not merged here")
-        for body in bodies.BODIES:
+        for body in bodies.ROBOTS:
             with self.subTest(body=body), bodies.using(body, "sprung"):
                 m = compiled(body, dict(CASE, **bodies.settings(body, "sprung"))).m
                 self.assertAlmostEqual(m.joint("algive").range[0], -sprung.TRAVEL)
@@ -87,7 +87,7 @@ class Models(unittest.TestCase):
             self.assertIs(hardware.build, model.ORIGINAL)
             self.assertEqual(sha(compiled("outboard155")), REFERENCE)
         before = (kin.Arm, kin.inverse, kin.forward, kin.elbow, kin.AXES, hardware.build, skills.PickPlace, plan.WEIGHT.copy())
-        for body in bodies.BODIES:
+        for body in bodies.ROBOTS:
             with self.assertRaises(RuntimeError), bodies.using(body):
                 raise RuntimeError
         after = (kin.Arm, kin.inverse, kin.forward, kin.elbow, kin.AXES, hardware.build, skills.PickPlace, plan.WEIGHT)
@@ -116,7 +116,7 @@ class Models(unittest.TestCase):
         self.assertAlmostEqual(new.body_mass.sum() - ref.body_mass.sum(), 2. * (new.body("afore").mass[0] - ref.body("afore").mass[0]))
 
     def test_both_arms_are_alike(self):
-        for body in bodies.BODIES:
+        for body in bodies.ROBOTS:
             with self.subTest(body=body), bodies.using(body):
                 a, b = (compiled(body).arms[t] for t in "ab")
                 turn = np.array([1, -1, -1, -1, 1, -1]) if body == "aharobot" else np.ones(6)       # its elbows only fold outward
@@ -158,7 +158,7 @@ class Models(unittest.TestCase):
             from hardware.hand import mjcf
         except ImportError:
             self.skipTest("hardware/hand is not merged here")
-        for body in bodies.BODIES:
+        for body in bodies.ROBOTS:
             with self.subTest(body=body), bodies.using(body, "cad_pair"):
                 case = dict(CASE, **bodies.settings(body, "cad_pair"))
                 m = world.World(world.settings(case, domain.conditions(case))).m
@@ -170,7 +170,7 @@ class Models(unittest.TestCase):
 
     def test_solver_agrees_with_the_compiled_model(self):
         rng = np.random.default_rng(3)
-        for body in bodies.BODIES:
+        for body in bodies.ROBOTS:
             with bodies.using(body):
                 w = compiled(body)
                 for n, tag in enumerate("ab"):
@@ -262,7 +262,7 @@ def inside(point, corners):
 class Dynamics(unittest.TestCase):
     def test_compiled_stepper_runs_on_every_body(self):
         """The same numbers as the Python code. A fall back to Python would only show as a slow batch."""
-        for body in bodies.BODIES:
+        for body in bodies.ROBOTS:
             with self.subTest(body=body), bodies.using(body):
                 c, python = running(body, "c"), running(body, "python")
                 self.assertEqual((c.stepper.name, python.stepper.name), ("c", "python"))
@@ -271,10 +271,30 @@ class Dynamics(unittest.TestCase):
                 self.assertEqual(c.mon.loads.tolist(), python.mon.loads.tolist())
                 self.assertEqual((c.mon.margin, c.mon.static), (python.mon.margin, python.mon.static))
 
+    def test_a_body_with_its_makers_loop(self):
+        """New goals every 15 ms instead of 5, less damping, the same bits in C and Python, and nothing left behind."""
+        steppers, kd = dict(rig.STEPPERS), model.number("aharobot", "loop_kd")
+        with bodies.using("aharobot"):
+            common = running("aharobot", "c", 90)
+        for body in bodies.VARIANTS:
+            with self.subTest(body=body), bodies.using(body):
+                goals = []
+                c, python = (running(body, k, 90, observers=[lambda r, *_: goals.append(r.v.ctrl[r.servo.ids[:3]].copy())])
+                             for k in ("c", "python"))
+                self.assertEqual(c.stepper.name, "c")
+                self.assertEqual(c.v.qpos.tobytes(), python.v.qpos.tobytes())
+                self.assertNotEqual(c.v.qpos.tobytes(), common.v.qpos.tobytes())
+                goals = np.array(goals[:90])
+                self.assertTrue((goals[::3] == goals[1::3]).all() and (goals[::3] == goals[2::3]).all())
+                self.assertGreater(len(np.unique(goals[::3], axis=0)), 5)
+                self.assertEqual(c.b.d.kd[1], 2.5 if body == "aharobot_own" else 18)
+                self.assertEqual(c.mon.events, {})
+        self.assertEqual((dict(rig.STEPPERS), model.number("aharobot", "loop_kd")), (steppers, kd))
+
     def test_joint_zero_errors_reach_every_hinge_and_no_slide(self):
         """rig/g7.py picks the rotary joints by slot number. Every true joint must end up off by its own error."""
         zero = np.where(np.arange(12) % 2, 1., -1.) * np.arange(1, 13) * 1e-3
-        for body in bodies.BODIES:
+        for body in bodies.ROBOTS:
             with self.subTest(body=body), bodies.using(body):
                 plain, wrong = running(body, "c"), running(body, "c", zero=zero, play=.015)
                 m, s = plain.m, plain.servo
@@ -287,7 +307,7 @@ class Dynamics(unittest.TestCase):
     def test_tipping_is_judged_on_the_wheels_of_the_body(self):
         """Both margins against the polygon of the points where this body's wheels meet the floor."""
         rng = np.random.default_rng(3)
-        for body in bodies.BODIES:
+        for body in bodies.ROBOTS:
             with self.subTest(body=body), bodies.using(body):
                 robot = running(body, "python", 100)
                 m, v, mon, floor = robot.m, robot.v, robot.mon, robot.mon.floor

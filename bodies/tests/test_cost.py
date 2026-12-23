@@ -28,14 +28,14 @@ class Cost(unittest.TestCase):
             self.assertEqual(D(r["outboard155"]), old[r["id"]]["buy"] if r["id"] in old else 0)
         hand = [r for r in scope if r["group"] == "hand"]
         for r in hand:                          # one hand for all
-            self.assertEqual(len({r[b] for b in bodies.BODIES}), 1, r["id"])
+            self.assertEqual(len({r[b] for b in bodies.ROBOTS}), 1, r["id"])
 
     def test_bridge_adds_up(self):
         b = cost.bridge()
         self.assertAlmostEqual(b["start"] + b["servos_repriced_with_tax"] + b["duty_now_explicit"], b["common_scope"], delta=D("0.02"))
 
     def test_every_line_is_classed(self):
-        for body in bodies.BODIES:
+        for body in bodies.ROBOTS:
             for r in cost.lines(body):
                 with self.subTest(body=body, line=r["id"]):
                     self.assertIn(r["basis"], ("listing", "maker_bill", "carried", "estimate"))
@@ -71,7 +71,7 @@ class Table(unittest.TestCase):
         self.assertIsNone(pick(a=a, b=dict(b, rate=None)))
 
     def test_success_needs_the_same_requests_and_controller(self):
-        lines = [run(b, k, delivered=k < 3) for b in bodies.BODIES for k in range(4)]
+        lines = [run(b, k, delivered=k < 3) for b in bodies.ROBOTS for k in range(4)]
         t = table.build(list(table.runs(lines)))
         self.assertEqual(t["rows"]["xlerobot"]["success"]["with_touch"], [3, 4])
         self.assertEqual(t["rows"]["xlerobot"]["success"]["familiar"], [2, 2])

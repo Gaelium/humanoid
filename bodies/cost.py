@@ -18,7 +18,7 @@ import json
 from decimal import ROUND_HALF_UP, Decimal as D
 from functools import lru_cache
 
-from . import BODIES
+from . import ROBOTS
 from .model import DATA
 
 OLD = {"fable": "4859.92", "codex": "5380.98"}
@@ -107,8 +107,8 @@ def bridge():
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     what = ap.add_mutually_exclusive_group()
-    what.add_argument("--lines", metavar="BODY", choices=BODIES)
-    what.add_argument("--open", metavar="BODY", choices=BODIES)
+    what.add_argument("--lines", metavar="BODY", choices=ROBOTS)
+    what.add_argument("--open", metavar="BODY", choices=ROBOTS)
     what.add_argument("--bridge", action="store_true")
     what.add_argument("--json", action="store_true")
     ap.add_argument("--hand-usd", type=float)
@@ -124,7 +124,7 @@ def main():
     if a.bridge:
         print(json.dumps(bridge(), indent=1, default=str))
         return
-    table = [total(body, a.hand_usd) for body in BODIES]
+    table = [total(body, a.hand_usd) for body in ROBOTS]
     if a.json:
         print(json.dumps(table, indent=1, default=str))
         return

@@ -17,7 +17,7 @@ import json
 from collections import Counter
 from pathlib import Path
 
-from . import BODIES, cost
+from . import ROBOTS, cost
 from .model import DATA, SPEC
 
 WAITING = "waiting for the comparison runs"
@@ -82,13 +82,13 @@ def rule(rows, points, ceiling, present=PRESENT):
 def build(records=(), hand_usd=None):
     rates = cost.rates()
     results = success(records)
-    unknown = set(results) - set(BODIES)
+    unknown = set(results) - set(ROBOTS)
     if unknown:
         raise ValueError(f"Unknown bodies {sorted(unknown)}")
     path = DATA / "screen.json"
     screen = json.loads(path.read_text()) if path.exists() else dict(bodies={})
     rows = {}
-    for body in BODIES:
+    for body in ROBOTS:
         money, plan = cost.total(body, hand_usd), screen["bodies"].get(f"{body}/broad", {})
         found = results.get(body)
         rows[body] = dict(
