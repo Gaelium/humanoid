@@ -41,19 +41,20 @@ def anonymous(room):
 
 def _plan(case, room, options):
     """As fable.sight.plan. ``fast`` answers the planner's queries with rig/planner.c, which finds the same program or
-    refusal. Off by default until a separate agent has checked it."""
+    refusal (a separate agent compared 163 of 163). info["fast"] says how: "c", "c: boxes only" (bowl, plate, bin) or
+    "python: reason", which is right but slow."""
     from fable import skills
     options = dict(options)
-    fast = options.pop("fast", False)
+    fast = options.pop("fast", True)
     skill = skills.make(case, room, **options)
-    how = None
+    how = "python: switched off"
     if fast and skill is not None:
         from rig.planner import accelerate
         how = accelerate(skill)
     prog = skill.plan() if skill is not None else None
     found = skill.summary() if skill is not None else {}
     info = dict(checks=skill.p.calls if skill is not None else 0, candidates=found.get("tried", 0),
-                search={k: found.get(k) for k in ("deepest", "stages")}, **(dict(fast=how) if fast else {}))
+                search={k: found.get(k) for k in ("deepest", "stages")}, fast=how)
     if skill is None:
         return Plan(refusal="unsupported_task", believed=room, info=info)
     if prog is None or not prog.check["feasible"]:

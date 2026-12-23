@@ -112,6 +112,16 @@ def read(name, claim=None):
     return _cache[name]
 
 
+def identity(name, index):
+    """What a request is, for a run that left no record. Opens no final set: its order is that of ``final``."""
+    from robot.home_layout import FULL
+    if name == FINAL:
+        task, cell, seed = FULL[index // len(CELLS) % len(FULL)], CELLS[index % len(CELLS)], None
+    else:
+        task, cell, seed = (request(name, index)[k] for k in ("task", "cell", "seed"))
+    return dict(set=name, index=index, task=task, cell=cell, familiar=cell in FAMILIAR, seed=seed)
+
+
 def request(name, index, claim=None):
     """One request as the runner needs it. Nothing here goes to a controller as it is."""
     if name in G7:
