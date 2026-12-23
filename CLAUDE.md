@@ -228,6 +228,21 @@ in this phase unless you are package 1; if one would help, describe it under req
   because the 20 ms count starts again at each break; date it from the first contact.
 - **Film.** The label may now read "baseline", and clip 1 may be drawn once the tool has passed its check.
 
+**Added 23 December, 09:45 UTC, after the study of the overhead cabinet (branch `int-check3` at `00cd80d`, folder `study_view/`).**
+- **Package 3, order of the seeing work.** (1) `cabinet`: fit the cabinet from the frame the robot already takes, with the cautious
+  default where none is found. Software only. Trial by its own author, 30 unfamiliar requests without errors: 20 of 30 delivered against
+  9 of 30, no request lost. Not verified. (2) `rears`: continue each side return at full height beside the back wall. Software only.
+  (3) `second`: a second fixed depth camera on the left post, for obstacles only. This is new hardware for the home robot (about 264 dollars
+  when last seen, sold out), so it stays an option of its own, is never the default, and is scored apart. Each is a switch, off
+  by default, and each gets its own job list. Don't build the other views the study rejected.
+- **Package 3, care.** The imagined cabinet can hang low in familiar rooms: 0 of the 30 familiar regression requests may be lost. Test under
+  `firstbuild` too, because some plans pass 5 to 11 mm from the cabinet. The generator draws one flat, full-width cabinet; say so wherever
+  the number is quoted.
+- **Package 2.** The lead allows package 3 to add the planner switches in `score/controllers.py` and, for `second` alone, a list of frames in
+  `picture`, each copied and hashed. Checks as for one frame.
+- **Everyone.** At 09:06 UTC the CPU had been at 92 to 94 °C from jobs outside the queue. Run one heavy process at a time, and wait while the
+  package is above 88 °C.
+
 ## Standing limits
 
 No purchases, no paid compute, no upload of private data, no hardware motion
