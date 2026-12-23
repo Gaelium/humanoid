@@ -93,7 +93,7 @@ SUPPORT, CLEARANCE, STATIC, NORMS, COLLISION = 1, 2, 4, 8, 16
 @lru_cache(None)
 def library():
     """-> (kernel library, MuJoCo library, None) or (None, None, reason)."""
-    path = ROOT / ".local" / "native" / "kernel.so"
+    path = ROOT / ".local" / "native" / mj.__version__ / "kernel.so"
     if not path.exists():
         return None, None, "kernel not built, run native/build.sh"
     try:

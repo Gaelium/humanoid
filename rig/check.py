@@ -22,23 +22,35 @@ import numpy as np
 CSV = Path(__file__).resolve().parents[1] / "score" / "error_test_runs.csv"
 
 
-def prepare(p):
-    """-> (program or None when the planner refuses, keyword arguments of G7Robot) for a row like those of
-    error_test_runs.csv."""
+def planned(p, fast=False):
+    """-> (program or None when the planner refuses, room, seed) of a request. fast: rig.planner, the same programs sooner."""
     from fable import g7
     from robot import home_domain as domain
-    from score import error_injection as inj
     case, = [r for r in g7.requests([p["task"]], [p["cell"]]) if (r["block"], r["index"]) == (p["block"], p["index"])]
     room = domain.conditions(dict(case, mode="M"))
     skill = g7.skill_for(dict(case, mode="M"), room, {})
+    if fast and skill is not None:
+        from . import planner
+        planner.accelerate(skill)
     prog = skill.plan() if skill is not None else None
-    if prog is None:
-        return None, {}
-    e, seed = inj.CONDITIONS[p["condition"]], case["seed"]
-    prog.c = dict(prog.c, mode="A")
+    if prog is not None:
+        prog.c = dict(prog.c, mode="A")
+    return prog, room, case["seed"]
+
+
+def injected(room, seed, condition):
+    """Keyword arguments of G7Robot for a condition of error_test_runs.csv."""
+    from score import error_injection as inj
+    e = inj.CONDITIONS[condition]
     world, _ = inj.world_of(room, e, seed)
     zero = np.random.default_rng([seed, 4242]).uniform(-1., 1., 12) * e.get("zero", 0) * 1e-3
-    return prog, dict(world=world, zero=zero, play=e["play"] * 1e-3 if e.get("play") else None)
+    return dict(world=world, zero=zero, play=e["play"] * 1e-3 if e.get("play") else None)
+
+
+def prepare(p):
+    """Both for a row like those of error_test_runs.csv."""
+    prog, room, seed = planned(p)
+    return (None, {}) if prog is None else (prog, injected(room, seed, p["condition"]))
 
 
 def execute(prog, setup, stepper, observers=(), touch=None):
