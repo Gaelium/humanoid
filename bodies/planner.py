@@ -175,7 +175,7 @@ class Solved(Reference):
 
 @contextlib.contextmanager
 def installed(body):
-    changes = [(hardware, "build", lambda c, p: model.build(body, c, p))]
+    changes = [(hardware, "build", lambda c, p: model.build(body, c, p)), *model.eyes(body)]
     if model.SPEC[body]["build"] != "flat":                 # that arm is the reference one
         changes += [(kin, "Arm", None), (kin, "inverse", arms.inverse), (kin, "forward", arms.forward), (kin, "elbow", arms.elbow)]
     if body == "aharobot":

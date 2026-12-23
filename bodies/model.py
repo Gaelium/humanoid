@@ -20,7 +20,7 @@ import mujoco as mj
 import numpy as np
 
 from fable import hardware, kin
-from robot import cad_load, home_motion
+from robot import cad_load, depth, home_motion, home_room, home_view
 from robot.pendulum import M1
 
 from . import serial
@@ -35,6 +35,21 @@ ALUMINIUM = 2700.
 
 def number(body, key):
     return SPEC[body]["fields"][key]["value"]
+
+
+def eyes(body):
+    """[(module, name, function)] for a body with its head elsewhere: the common depth camera at that place, turned to the same
+    point as on outboard155, whichever mount is asked for."""
+    if "eye_m" not in SPEC[body]["fields"]:
+        return []
+    camera = depth.Camera(tuple(number(body, "eye_m")), home_view.calibration("right").look)
+
+    def mount(view):
+        if body == "xlerobot":                  # the head of its model is there already
+            return ""
+        return home_room.block("depth_unit", np.array(camera.eye) - .025 * camera.axes[2], (.054, .017, .017), home_room.DARK, mass=.116,
+                               extra=f'xyaxes="{home_room.vec(camera.axes[:2].ravel())}"')
+    return [(home_view, "calibration", lambda view: camera), (home_view, "mount", mount)]
 
 
 @contextlib.contextmanager
@@ -205,7 +220,8 @@ SLOTS = tuple(name for name, _, _ in SPEC["xlerobot"]["joints"])
 def xle(b, doc):
     f = lambda key: number("xlerobot", key)
     shift = f("front_m") - f("cart_centre_m")[0] - .5 * f("cart_m")[0]     # their chassis frame to the bench frame
-    x0, half, height = f("pan_x_m") + shift, f("pan_half_m"), f("pan_z_m") + f("rise_m")
+    x0, half, pan = f("pan_x_m") + shift, f("pan_half_m"), f("pan_z_m")
+    height = pan + f("rise_m")
     L1, L2, step, roll_x = f("upper_m"), f("fore_m"), f("step_m"), f("roll_x_m")
     kg = f("link_kg")
     speed, torque = f("speed_no_load") * f("speed_use"), serial.TORQUE
@@ -244,8 +260,8 @@ def xle(b, doc):
             box(body, tag + name, low, high, body_kg, paint[tag])
             return body
 
-        mount = link(base, "block", (x0, side * half, 0.), 0, "0 0 1", .02, (-.02, -.026, .79), (.05, .026, .821))
-        turn = link(mount, "column", (0., 0., 0.), 1, "0 0 1", kg["base"], (-.012, -.026, .858), (.051, .026, .934))
+        mount = link(base, "block", (x0, side * half, 0.), 0, "0 0 1", .02, (-.02, -.026, pan - .0315), (.05, .026, pan - .0005))
+        turn = link(mount, "column", (0., 0., 0.), 1, "0 0 1", kg["base"], (-.012, -.026, pan + .0365), (.051, .026, pan + .1125))
         upper = link(turn, "upper", (step, 0., height), 2, "0 1 0", kg["upper"], (-.012, -.030, -.020), (L1 + .018, .030, .020))
         fore = link(upper, "fore", (L1, 0., 0.), 3, "0 1 0", kg["fore"], (-.012, -.030, -.018), (L2 + .010, .030, .018))
         wrist = link(fore, "turret", (L2, 0., 0.), 4, "0 1 0", kg["wrist"], (-.012, -.030, -.016), (roll_x - .002, .030, .016))

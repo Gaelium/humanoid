@@ -71,6 +71,33 @@ def both(p):
         planning.request = own
 
 
+def seen(p):
+    """simq entry: how often the fixed estimate of package 2's camera controller finds the article in one frame from this body's
+    camera. p: body, count, set, and mount: another post of outboard155. Its rules were fitted to frames from the right post."""
+    from score import controllers, sets
+    rows = []
+    with bodies.using(p["body"]):
+        from cxsense import optics, rim
+        from fable import sight
+        from robot.depth_pose import Unseen
+        for index in range(p["count"]):
+            r = sets.request(p.get("set", "dev150"), index)
+            case = dict(controllers.brief(r, bodies.settings(p["body"])), camera_mount=p.get("mount", controllers.MOUNT))
+            calibration, image = controllers.picture(case, r["room"], index)
+            why = None
+            try:
+                if case["task"] == "mug":
+                    frame, note = optics.Frame(calibration, image), {}
+                    rim.direct(frame, rim.body(frame, note), note)
+                else:
+                    sight.estimate(case["task"], calibration, image, sides=True)
+            except Unseen as unseen:
+                why = str(unseen)
+            rows.append(dict(index=index, task=r["task"], familiar=r["familiar"], unseen=why))
+    return clean(dict(kind="seen/1", body=p["body"], rows=rows, asked=len(rows), seen=sum(r["unseen"] is None for r in rows),
+                      familiar=[sum(r["unseen"] is None for r in rows if r["familiar"]), sum(r["familiar"] for r in rows)]))
+
+
 def answers(lines):
     """{(body/hand/changed guesses, block, index): row}. A failed job has no record and adds nothing."""
     seen = {}
