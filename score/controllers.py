@@ -40,19 +40,20 @@ def anonymous(room):
 
 
 def _plan(case, room, options):
-    """As fable.sight.plan. ``fast`` adds the cached single-arm search of cx/motion.py, which finds the same program;
-    it repeats parts of fable/plan.py and fable/skills.py, so check that again (tests) after those files change."""
+    """As fable.sight.plan. ``fast`` answers the planner's queries with rig/planner.c, which finds the same program or
+    refusal. Off by default until a separate agent has checked it."""
     from fable import skills
     options = dict(options)
     fast = options.pop("fast", False)
     skill = skills.make(case, room, **options)
-    if fast and type(skill) is skills.PickPlace:
-        from cx.motion import accelerate
-        accelerate(skill)
+    how = None
+    if fast and skill is not None:
+        from rig.planner import accelerate
+        how = accelerate(skill)
     prog = skill.plan() if skill is not None else None
     found = skill.summary() if skill is not None else {}
     info = dict(checks=skill.p.calls if skill is not None else 0, candidates=found.get("tried", 0),
-                search={k: found.get(k) for k in ("deepest", "stages")})
+                search={k: found.get(k) for k in ("deepest", "stages")}, **(dict(fast=how) if fast else {}))
     if skill is None:
         return Plan(refusal="unsupported_task", believed=room, info=info)
     if prog is None or not prog.check["feasible"]:

@@ -111,7 +111,8 @@ def touching(p):
 def text(rows, runs, bad):
     commits = sorted({(r["commit"] or "?")[:9] for r in runs})
     out = [f"{len(runs)} simulated runs, sets {sorted({r['request']['set'] for r in runs})}, commits {commits}, "
-           f"{len(bad)} jobs without a result", touching(peaks(runs)), "",
+           f"{len(bad)} jobs without a result", touching(peaks(runs)),
+           "steppers " + ", ".join(f"{k} {n}" for k, n in Counter(r["stepper"] for r in runs if r["executed"]).items()), "",
            f"{'controller':22s}{'condition':17s}{'rooms':12s}{'with touch':>10s}  {'95%':10s}{'delivered':>10s}{'strict':>8s}{'doubt':>6s}{'refused':>8s}  causes of the rest"]
     for z in rows:
         lo, hi = z["wilson95"]

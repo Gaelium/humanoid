@@ -1,4 +1,4 @@
-"""The 30-request regression the lead runs after every merge. About 12 minutes on one worker.
+"""The 30-request regression the lead runs after every merge. 15 minutes on one worker with the Python stepper.
 
     python -m score.regress submit NAME     commit first; NAME must be new for every commit
     python -m simq wait NAME --timeout 540
@@ -52,11 +52,11 @@ def main():
     ap.add_argument("do", choices=("submit", "check", "accept"))
     ap.add_argument("name")
     ap.add_argument("--track", default="merge")
-    ap.add_argument("--stepper", default="python", help="c: the compiled stepper of package 1, which must give the same final states")
+    ap.add_argument("--stepper", default="c", help="python: the reference; both must give the same final states")
     a = ap.parse_args()
     if a.do == "submit":
         with tempfile.NamedTemporaryFile("w", suffix=".jsonl") as f:
-            f.write("\n".join(map(json.dumps, jobs(**({"stepper": a.stepper} if a.stepper != "python" else {})))))
+            f.write("\n".join(map(json.dumps, jobs(stepper=a.stepper))))
             f.flush()
             sys.exit(subprocess.call([sys.executable, "-m", "simq", "submit", "--batch", a.name, "--track", a.track,
                                       "--entry", "score.run:one", "--jobs", f.name, "--note", "30-request regression"]))

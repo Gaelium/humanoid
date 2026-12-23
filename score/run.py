@@ -5,7 +5,8 @@
     python -m score.table pkg2-base01
 
 Parameters: set, index, controller (known, camera), conditions (names of score.conditions), and if wanted options
-(switches of control.make), planner (switches of the planning step), body, hand, stepper, claim (final set only).
+(switches of control.make), planner (switches of the planning step), body, hand, claim (final set only), stepper (c, or
+python for the reference; the record says which one ran).
 ``legacy`` reproduces rows of error_test_runs.csv: hidden seeds equal to the request seed, only the article offset
 sideways (``offset`` "scene" shifts everything), and the old feedback player with raw forces. Never use it for a score.
 """
@@ -29,23 +30,9 @@ KEEP = ("dock_mm dock_deg prior_mm acquired_ms carry_fraction first_loss drift_m
         "extra_s").split()
 
 
-if not hasattr(play._Silent, "standard_normal"):  # asked of the lead: rig/play.py breaks every scrubbing task without it
-    play._Silent.standard_normal = play._Silent.normal
-
-
 def sha(x):
     from robot.ledger import canonical, digest
     return digest(canonical(record.clean(x)).encode())
-
-
-def stepper(name):
-    """python, or c: package 1's compiled one, which must give the same bits and says so if it fell back to Python."""
-    if name == "python":
-        return sim.PythonStepper
-    if name == "c":
-        from rig import kernel
-        return kernel.CStepper
-    raise ValueError(f"Unknown stepper {name}")
 
 
 def build(prog, c, options, **kw):
@@ -83,7 +70,7 @@ def _one(p):
         plan = controllers.known(case, controllers.anonymous(copy.deepcopy(room)), **p.get("planner", {}))
     else:
         raise ValueError(f"Unknown controller {name}")
-    base = dict(format=record.RUN, source="sim", controller=name, body=body, hand=hand, stepper=p.get("stepper", "python"),
+    base = dict(format=record.RUN, source="sim", controller=name, body=body, hand=hand, stepper=p.get("stepper", "c"),
                 options=dict(p.get("options", {}), **({"planner": p["planner"]} if p.get("planner") else {})),
                 request={k: request[k] for k in (*record.IDENTITY, "seed")}, refusal=plan.refusal, executed=plan.prog is not None,
                 plan_s=round(time.perf_counter() - t, 3), sim_s=0., duration_s=0., events=[], event_s={})
@@ -120,7 +107,7 @@ def _execute(r, plan, room, errors, hidden, salt, p, back):
     whole = p.get("offset", "article" if back else "scene") == "scene"
     with conditions.scene(errors if whole else conditions.Errors(conditions.CONDITIONS["none"], 0), start, world):
         robot = build(prog, c, p.get("options", {}), world=world, zero=errors.zero if errors.condition.zero_mrad else None,
-                      play=errors.play, seed=hidden("readings"), stepper=stepper(r["stepper"]), observers=(watch,))
+                      play=errors.play, seed=hidden("readings"), stepper=sim.STEPPERS[r["stepper"]], observers=(watch,))
     if back:
         player = old.LegacyPlayer(prog, robot.spec, robot.kin)
         player.robot = robot
@@ -147,18 +134,21 @@ def _execute(r, plan, room, errors, hidden, salt, p, back):
 
 
 def neutral(p):
-    """The same run with and without the observer: the final state must be the same, bit for bit."""
+    """One run three ways: Python without the observer, Python with it, compiled with it. The final states must be equal
+    bit for bit, and both observers must have seen the same."""
     request = sets.request(p["set"], p["index"])
     plan = controllers.known(controllers.brief(request, {}), request["room"])
     errors = conditions.Errors(conditions.CONDITIONS[p["condition"]], 1)
-    world, final = errors.world(request["room"]), []
-    for watch in ((), (Observer(),)):
+    world, final, names, seen = errors.world(request["room"]), [], [], []
+    for name, watch in (("python", ()), ("python", (Observer(),)), ("c", (Observer(),))):
         with conditions.scene(errors, request["room"], world):
             robot = sim.G7Robot(dict(plan.prog.c, mode="A", seed=2), plan.prog, world=world, zero=errors.zero, play=errors.play,
-                                seed=3, observers=watch)
+                                seed=3, stepper=sim.STEPPERS[name], observers=watch)
         play.run(robot, control.make(plan.prog, robot.spec, robot.kin))
         final.append(robot.score()["metrics"]["final_sha256"])
-    return dict(p, task=request["task"], without=final[0], with_observer=final[1], same=final[0] == final[1])
+        names.append(robot.stepper.name)
+        seen += [record.clean(w.report()) for w in watch]
+    return dict(p, task=request["task"], final=final, steppers=names, observed=seen[0], same=len(set(final)) == 1 and seen[0] == seen[1])
 
 
 def main():
