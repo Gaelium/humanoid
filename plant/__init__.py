@@ -48,5 +48,7 @@ def robot(prog, options=None, seed=0, lens=None, **kw):
         wanted = options.get("eye")
         kind = camera.Rays if isinstance(wanted, dict) and wanted.get("model") == "rays" else camera.Pictures
         eye = kind(camera.Glass(**(lens or {})), arms, seed) if wanted else camera.Camera(camera.Lens(**(lens or {})), arms, seed)
+        if isinstance(wanted, dict) and wanted.get("early"):
+            eye.on = *eye.on, "Reach"
     kind = clear.Robot if options.get("clear") and hasattr(prog, "canister") else attempts.Robot
     return kind(prog.c, prog, options, camera=eye, seed=seed, **kw)

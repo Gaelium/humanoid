@@ -580,6 +580,15 @@ class HandCamera(unittest.TestCase):
         empty = eye.Finder(eye.shape(self.prog.c), home, True)(np.zeros_like(image), P, R, self.prog.gap)
         self.assertFalse(empty.ok)
 
+    def test_the_first_hand_of_an_exchange_drops_its_correction_before_the_other_comes(self):
+        ctl = SimpleNamespace(prog=self.prog, arms="a", log={}, trim=dict(a=np.array([.004, -.011, .006, .01]), b=np.zeros(4)), step_s=.005, attempt=1, reading=None)
+        part = eye.Eye(ctl)
+        for name, still in (("Lift", True), ("Present", False)):
+            for i in range(300):
+                part.during(name, i / 300)
+            self.assertEqual(bool(ctl.trim["a"].any()), still, name)
+        self.assertFalse(ctl.trim["b"].any())
+
     def test_nothing_is_seen_through_the_hand_the_table_or_beside_the_picture(self):
         for name, change in (("behind the palm", lambda v, k, at, A: v.qpos.__setitem__(slice(k, k + 3), at - .30 * A[2])), ("under the table", lambda v, k, at, A: v.qpos.__setitem__(k + 2, v.qpos[k + 2] - .5)),
                              ("far away", lambda v, k, at, A: v.qpos.__setitem__(slice(k, k + 3), at + 1.5 * A[2]))):

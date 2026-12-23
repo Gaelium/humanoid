@@ -273,6 +273,8 @@ class Settings(LookSettings):
     patience: float = 1.6
     fill: bool = True
     model: str = "pictures"             # what the simulated camera sends: "pictures", or "rays" for finished places (plant.camera.Rays)
+    early: bool = False                 # True looks and corrects on the way to the article too, without stopping
+    spread: float = .004                # m: the sideways place must be known this well before it moves the hand on the way
 
 
 class Eye(Look):
@@ -315,6 +317,28 @@ class Eye(Look):
         H, s = self.sum.get((k, self.ctl.attempt), (np.zeros((4, 4)), np.zeros(4)))
         self.sum[k, self.ctl.attempt] = H + found.weight, s + found.weight @ e
         self.log.setdefault("pixels", {})[k] = found.pixels
+
+    def during(self, name, u):
+        if self.on and self.s.early and name == "Reach":
+            self.take()
+            step = self.s.rate * self.ctl.step_s
+            for k in self.seen:
+                H, _ = self.sum.get((k, self.ctl.attempt), (None, None))
+                g = None if H is None or self.unsure(H) > self.s.spread else self.goal(k)
+                if g is not None:
+                    d = g - self.ctl.trim[k]
+                    d[3] = 0.                       # the heading waits for a closer look
+                    self.ctl.trim[k] += d * min(1., step / max(np.linalg.norm(d[:3]), 1e-9))
+                    self.log.setdefault("early_mm", {})[k] = np.round(1e3 * self.ctl.trim[k], 2).tolist()
+        super().during(name, u)
+        if self.on and name in ("Present", "Ready"):    # the hand that takes the article over knows nothing of the correction of the first: the article,
+            k = self.ctl.arms[0]                        # which sits in that hand as planned, is carried to the planned meeting point without it
+            d = self.ctl.trim[k]
+            self.ctl.trim[k] = d * max(0., 1. - self.s.rate * self.ctl.step_s / max(np.linalg.norm(d[:3]) + .1 * abs(d[3]), 1e-9))
+            self.log["met_mm"] = np.round(1e3 * self.ctl.trim[k], 2).tolist()
+
+    def unsure(self, H):
+        return float(np.sqrt(np.linalg.eigvalsh(np.linalg.inv(H + np.diag(np.where(self.find.free, Finder.WIDE, 1e-6) ** -2.))[:2, :2])[-1]))
 
     def guess(self, k):
         H, s = self.sum.get((k, self.ctl.attempt), (None, None))

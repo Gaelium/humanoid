@@ -122,11 +122,12 @@ class Pictures:
         h, w = optics.height, optics.width
         self.coarse = _smooth(4, h), _smooth(5, w)
 
-    @staticmethod
-    def awake(robot):
-        """The controller has the camera on only while the hand looks and goes in. It costs nothing but computing here to leave it on."""
+    on = "Look", "Enter"
+
+    def awake(self, robot):
+        """The controller has the camera on only in these phases. It costs nothing but computing here to leave it on."""
         phase = robot.sent.phase if hasattr(robot, "sent") else ""
-        return phase.lstrip("+") in ("Look", "Enter")
+        return phase.lstrip("+") in self.on
 
     def frame(self, robot, reading):
         z = self.z
