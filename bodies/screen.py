@@ -148,18 +148,19 @@ def save(lines, hand_kg=None, where=DATA):
         b = batches.setdefault(row["batch"], dict(commit=row["commit"], jobs=0, done=0))
         b["jobs"] += 1
         b["done"] += row["status"] == "done"
-    doc = dict(v=1, about="Plan-only reach screen on public G7 requests, known room. A plan is not a success.", batches=batches,
+    doc = dict(v=1, about="Plan-only reach screen on public G7 requests, known room. A plan is not a success. torque_ratio in screen.csv counts "
+               "against the torque the model allows; limit_over_rated is that torque against the rating, 1.8 on xlerobot.", batches=batches,
                bodies=table(lines))
     if hand_kg is not None:
         doc["other_hand"] = dict(hand_kg=hand_kg, bodies=table(lines, hand_kg))
     (where / "screen.json").write_text(json.dumps(doc, indent=1) + "\n")
     with open(where / "screen.csv", "w", newline="") as f:
         out = csv.writer(f, lineterminator="\n")
-        out.writerow("body block index task cell planned refusal torque_ratio hand_max_kg motion_s plan_s".split())
+        out.writerow("body block index task cell planned refusal torque_ratio limit_over_rated hand_max_kg motion_s plan_s".split())
         for (name, block, index), r in sorted(answers(lines).items()):
             load = r["detail"].get("load", {})
             out.writerow([name, block, index, r["task"], r["cell"], int(r["planned"]), r["refusal"] or "", load.get("ratio", ""),
-                          load.get("hand_max_kg", ""), r["motion_s"] or "", r["plan_s"]])
+                          load.get("limit_over_rated", ""), load.get("hand_max_kg", ""), r["motion_s"] or "", r["plan_s"]])
     return doc
 
 

@@ -30,7 +30,7 @@ def settings(body="outboard155", hand="broad"):
 
 
 ROBOTS = ("outboard155", "outboard155_flat", "aharobot", "xlerobot")
-VARIANTS = dict(aharobot_66hz="aharobot", aharobot_own="aharobot")     # a body with its makers' control numbers, bodies/own.py
+VARIANTS = dict(aharobot_66hz="aharobot", aharobot_own="aharobot", xlerobot_30hz="xlerobot")     # a body with its makers' control numbers, bodies/own.py
 BODIES.update((name, {"design": VARIANTS.get(name, name)}) for name in (*ROBOTS[1:], *VARIANTS))
 HANDS.update(cad_broad={"variant": "hand_broad"}, cad_slim={"variant": "hand_slim"}, cad_pair={"variant": "hand_pair_tube"})
 _now = []

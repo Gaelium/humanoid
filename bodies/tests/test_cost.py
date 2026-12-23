@@ -1,4 +1,6 @@
 """Cost scope and decision table: arithmetic on tracked data files, no simulation."""
+import contextlib
+import io
 import json
 import tempfile
 import unittest
@@ -7,7 +9,8 @@ from pathlib import Path
 from unittest import mock
 
 import bodies
-from bodies import cost, table
+from bodies import cost, model, table
+from bodies.tests.test_bodies import compiled
 
 
 def run(body, index, delivered, **extra):
@@ -32,6 +35,42 @@ class Cost(unittest.TestCase):
         hand = [r for r in scope if r["group"] == "hand"]
         for r in hand:                          # one hand for all
             self.assertEqual(len({r[b] for b in bodies.ROBOTS}), 1, r["id"])
+
+    def test_one_rule_for_every_body(self):
+        """What data/rates.json calls the rules, checked on the quantities of every body."""
+        rates = cost.rates()
+        self.assertEqual(len(rates["rules"]), 5)
+        for body in bodies.ROBOTS:
+            with self.subTest(body=body):
+                buys = {r["id"]: r for r in cost.lines(body)}
+                qty = lambda key: buys[key]["qty"] if key in buys else D(0)
+                feet = {}
+                for key in ("stepflex", "brakeflex", "handflex", "signals"):        # one cable has one shop page
+                    if key in buys:
+                        feet[buys[key]["link"]] = feet.get(buys[key]["link"], D(0)) + buys[key]["qty"]
+                self.assertEqual(len(feet), 3)
+                self.assertTrue(all(x >= rates["cable_minimum_ft"] for x in feet.values()), feet)
+                self.assertEqual(qty("switching"), qty("magnets") + qty("lift"))
+                self.assertEqual(qty("magnets"), qty("wheel_brakes") + qty("pitch_brakes"))
+                self.assertEqual(qty("import"), D(int(qty("lift") > 0)))
+                self.assertEqual((qty("interfaces"), qty("xle_board")), (1, 0))
+        casters = next(r for r in cost.read("scope.csv") if r["id"] == "caster")
+        self.assertEqual(int(casters["aharobot"]), 2 if model.number("aharobot", "caster_half_m") else 1)
+        arm_brakes = next(r for r in cost.read("scope.csv") if r["id"] == "pitch_brakes")
+        with bodies.using("xlerobot"):
+            names = compiled("xlerobot").names
+        self.assertEqual(int(arm_brakes["xlerobot"]), sum("brake" in n for n in names))         # paid for and carried
+
+    def test_yuan_at_a_dated_rate(self):
+        rates, new = cost.rates(), {r["id"]: r for r in cost.read("prices.csv")}
+        self.assertRegex(rates["rmb_date"], r"^2026-12-\d\d$")
+        self.assertIn(rates["rmb_date"], rates["rmb_link"])
+        self.assertIn(f"{rates['rmb_per_usd']}", rates["rules"][0])
+        yuan = [r for r in cost.lines("aharobot") if r.get("rmb")]
+        self.assertEqual(len(yuan), 7)
+        for r in yuan:
+            self.assertEqual(new[r["id"]]["unit_usd"], "", r["id"])         # one price, not two that can drift apart
+            self.assertEqual(r["unit_usd"], cost.cents(D(r["rmb"]) / D("6.7065")))
 
     def test_bridge_adds_up(self):
         b = cost.bridge()
@@ -72,6 +111,22 @@ class Table(unittest.TestCase):
         t = table.build()
         self.assertEqual((t["recommend"], t["why"]), (None, table.WAITING))
         self.assertTrue(all(r["success"] is None for r in t["rows"].values()))
+
+    def test_it_says_what_the_numbers_leave_out(self):
+        """The straight base, the licence duties, every body's list and the cost rules stand in what is printed and in the JSON."""
+        t = table.build()
+        with contextlib.redirect_stdout(io.StringIO()) as out:
+            table.show(t)
+        text = out.getvalue()
+        self.assertIn("drives the base straight ahead only, in every plan on every body", text)
+        self.assertIn("costs the five-axis arm of xlerobot most", text)
+        self.assertEqual(t["base"], table.STRAIGHT)
+        for body in bodies.ROBOTS:
+            self.assertEqual(text.count(f"Simulation flatters {body}: "), len(t["rows"][body]["flatters"]))
+            self.assertTrue(t["rows"][body]["flatters"])
+        for part in ("1.8 times the .981 N m", "30 times a second", "astra_description: BSD in package.xml", "AstraArmController: none stated",
+                     "duty: Changes have to be made available under the same licence", *cost.rates()["rules"]):
+            self.assertIn(part, text)
 
     def test_rule(self):
         row = lambda rate, usd: dict(rate=rate, delivered_usd=usd, with_reserve=1.1 * usd)

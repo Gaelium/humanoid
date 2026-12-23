@@ -7,7 +7,8 @@
 ``poses`` takes hand poses that bodies/arms.py refused while the planner searched, and looks for joint angles by least squares
 from many random starts, on MuJoCo's kinematics of the compiled model. ``blame`` plans the same requests on robots that
 differ in one thing: longer links, or another fixed height, which is what a lift would give. Their joint torque stays that of the
-real one. data/xlerobot_reach.json holds the results of both commands.
+real one. data/xlerobot_reach.json holds the results of both commands. Every torque there is a ratio to 1.8 N m, the most a joint
+may give in the model. That is 1.8 times the rated .981 N m, so 1.0 is already 1.8 times what the servo may hold for long.
 """
 from collections import defaultdict
 from dataclasses import replace
@@ -18,7 +19,7 @@ import bodies
 from fable import kin, world
 from rig.record import clean
 
-from . import arms, model, planner, screen
+from . import arms, model, planner, screen, serial
 
 BODY = "xlerobot"
 NEAR = .5, np.radians(.5)       # mm and rad that count as found
@@ -142,7 +143,7 @@ def blame(p):
                     _, why, detail = planner.plan_case(case, domain.conditions(case))
                 rows.append(dict(robot=name, task=case["task"], index=case["index"], cell=case["cell"], refusal=why, torque=detail.get("load", {}).get("ratio"),
                                  any_heading=detail.get("heading_ignored") == "plan" or None))
-    return clean(dict(rows=rows, tasks=verdicts(rows)))
+    return clean(dict(rows=rows, tasks=verdicts(rows), torque=f"ratio to {serial.TORQUE:.2f} N m, which is {serial.TORQUE / model.number(BODY, 'rated_Nm'):.2f} times the rated {model.number(BODY, 'rated_Nm')} N m"))
 
 
 def verdicts(rows):

@@ -12,7 +12,7 @@ catch,safety,2,2,2,0,0,one per lift
 wheels,base,2,2,0,0,0,
 drivers,base,4,4,2,0,0,two lifts and two wheels; Aha wheels have their own driver
 wheelsets,base,2,2,0,0,0,
-caster,base,1,1,1,0,0,XLe keeps the casters of the cart
+caster,base,1,1,2,0,0,"Aha has two, as measured in their files. XLe keeps the casters of the cart"
 structure,frame,332,332,0,0,0,
 brackets,frame,16,16,0,0,0,
 base_nut,frame,40,40,0,0,0,
@@ -24,12 +24,12 @@ charger,power,1,1,1,0,0,Aha is priced with the same US-sold AGM set (12 Ah) inst
 converter,power,1,1,1,0,0,Aha is priced with the same US-sold AGM set (12 Ah) instead of its 20 Ah pack; XLe uses its power station
 logic,power,1,1,1,0,0,
 brakesupply,power,1,1,1,1,0,
-switching,power,6,6,6,6,0,
+switching,power,6,6,6,8,0,one per brake coil: holding magnets plus braked lift motors
 clamp,power,1,1,1,1,0,
 stepflex,harness,28,28,0,0,0,moving shoulder and elbow motor leads
-brakeflex,harness,18,18,18,18,0,
-handflex,harness,20,20,20,10,0,
-signals,harness,20,20,20,10,0,
+brakeflex,harness,18,18,20,20,0,ft; 18 needed and 20 is the least the shop sells. The first two order it in one piece with stepflex
+handflex,harness,20,20,20,20,0,ft; XLe needs 10 and 20 is the least the shop sells
+signals,harness,20,20,20,20,0,ft; XLe needs 10 and 20 is the least the shop sells
 chain,harness,2,2,2,0,0,lifts only
 connectors,harness,42,42,30,20,0,
 fixed,harness,1,1,1,1,0,
@@ -105,7 +105,7 @@ consumables,fixtures,1,1,1,1,0,
 long_freight,freight,1,1,0,0,0,
 parts_freight,freight,8,8,8,6,0,"domestic orders, estimated count"
 motor_freight,freight,2,2,1,0,0,
-import,freight,1,1,1,1,0,brokerage and small imported items
+import,freight,1,1,1,0,0,duty and brokerage of the braked lift motors only: rates.json
 pack_freight,freight,1,1,1,0,0,
 flat_tube,arm,0,2,0,0,0,forearms
 aha_frame,frame,0,0,1,0,1,
@@ -120,5 +120,5 @@ xle_cart,frame,0,0,0,1,0,
 xle_station,power,0,0,0,1,0,
 xle_wheel,base,0,0,0,2,0,
 xle_clamp,frame,0,0,0,1,0,
-xle_board,control,0,0,0,2,0,
+xle_board,control,0,0,0,0,0,the interfaces line has the buffers of two servo buses on every body: rates.json
 xle_cables,harness,0,0,0,1,0,

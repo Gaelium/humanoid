@@ -68,6 +68,12 @@ class Entry(unittest.TestCase):
         self.assertEqual((r["refusal"], r["executed"], r["stepper"], r["metrics"].get("broke")), (None, True, "c", None))
         self.assertGreater(r["sim_s"], 0.)
 
+    def test_the_switch_of_xlerobot_reaches_a_scored_run(self):
+        p = dict(set="dev150", index=94, controller="known", conditions=["none"])
+        both = [next(table.runs([json.dumps(trial.one(dict(p, body=b)))])) for b in ("xlerobot", "xlerobot_30hz")]
+        self.assertEqual([(r["executed"], r["stepper"], r["refusal"]) for r in both], [(True, "c", None)] * 2)
+        self.assertNotEqual(*(r["hashes"]["final"] for r in both))
+
     def test_every_body_sees_from_its_own_head(self):
         request = sets.request("dev150", 0)
         from robot import home_view

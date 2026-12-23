@@ -48,6 +48,7 @@ class Search(unittest.TestCase):
         self.assertGreaterEqual(p["poses"], 20)
         self.assertEqual((p["found_same_pitch"], p["control_found"]), (0, p["poses"]))
         self.assertEqual(len(saved["tasks"]), 15)
+        self.assertIn("ratio to 1.80 N m, which is 1.83 times the rated 0.981 N m", saved["torque"])
 
 
 if __name__ == "__main__":

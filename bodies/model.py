@@ -224,13 +224,14 @@ def xle(b, doc):
     height = pan + f("rise_m")
     L1, L2, step, roll_x = f("upper_m"), f("fore_m"), f("step_m"), f("roll_x_m")
     kg = f("link_kg")
-    speed, torque = f("speed_no_load") * f("speed_use"), serial.TORQUE
+    speed, torque, stall, drag = f("speed_no_load") * f("speed_use"), serial.TORQUE, f("stall_Nm"), f("stall_Nm") / f("speed_no_load")
+    wheel_Nm = b.d.wheel_peak
     ranges = [(-1e-6, 1e-6), *(f(k) for k in ("pan_range", "shoulder_range", "elbow_range", "wrist_range", "roll_range"))]
     b.d = replace(b.d, name="xlerobot", mass=f("mass_kg"), link=L1, shoulder=half, x0=x0, offset=f("hand_m"), play=f("play_rad"),
                   counter_kg=0., track=f("track_m"), wheel_radius=f("wheel_radius_m"), zmin=0., velocity=(1., *[speed] * 5),
                   peak=(1000., *[torque] * 5), continuous=(1000., *[f("rated_Nm")] * 5), stiffness=(1e5, *[f("servo_kp")] * 5),
                   kd=(1e3, *[f("servo_kd")] * 5), upper_kg=kg["upper"], fore_kg=kg["fore"], lift_kg=kg["base"],
-                  wheel_x=f("wheel_x_m"), caster_x=f("caster_x_m"), caster_half=f("caster_half_m"))
+                  wheel_x=f("wheel_x_m"), caster_x=f("caster_x_m"), caster_half=f("caster_half_m"), wheel_peak=stall)
     b.sweep = False                             # the housing check describes the packaged forearm, which is absent
     base = doc.find(".//body[@name='base']")
     actuators, equalities = doc.find("actuator"), doc.find("equality")
@@ -260,12 +261,18 @@ def xle(b, doc):
             box(body, tag + name, low, high, body_kg, paint[tag])
             return body
 
+        def brake(body, n, pos):
+            """The coil that holds one of the three joints open: weight on the part before that joint, no shape to touch."""
+            put(ET.SubElement(body, "geom"), name=f"{tag}brake{n}", type="sphere", pos=pos, size=.0125, mass=f("arm_brake_kg"), contype="0", conaffinity="0")
+
         mount = link(base, "block", (x0, side * half, 0.), 0, "0 0 1", .02, (-.02, -.026, pan - .0315), (.05, .026, pan - .0005))
         turn = link(mount, "column", (0., 0., 0.), 1, "0 0 1", kg["base"], (-.012, -.026, pan + .0365), (.051, .026, pan + .1125))
         upper = link(turn, "upper", (step, 0., height), 2, "0 1 0", kg["upper"], (-.012, -.030, -.020), (L1 + .018, .030, .020))
         fore = link(upper, "fore", (L1, 0., 0.), 3, "0 1 0", kg["fore"], (-.012, -.030, -.018), (L2 + .010, .030, .018))
         wrist = link(fore, "turret", (L2, 0., 0.), 4, "0 1 0", kg["wrist"], (-.012, -.030, -.016), (roll_x - .002, .030, .016))
         ET.SubElement(wrist, "site", name=tag + "cut", size=".003")
+        for n, (body, pos) in enumerate(((turn, (step, 0., height)), (upper, (L1, 0., 0.)), (fore, (L2, 0., 0.)))):
+            brake(body, n, pos)
         put(hand, pos=(roll_x - MOUNT, 0., 0.))
         put(hand.find("joint"), name=tag + SLOTS[5], range=ranges[5], **serial.LOSSES)
         wrist.append(hand)
@@ -283,6 +290,13 @@ def xle(b, doc):
         base.remove(geom(doc, name + "mast"))
         put(doc.find(f".//body[@name='{name}']"), pos=(b.d.wheel_x, side * .5 * b.d.track, b.d.wheel_radius))
         put(geom(doc, name + "tire"), size=b.d.wheel_radius, mass=.3)
+        # One servo per wheel. Its torque falls in a line from stall to nothing at the no-load speed: the drive is cut off at stall
+        # and the back-EMF is a damping of the joint. Below that line the speed loop is the common one, torque = kv * (goal - speed).
+        drive, axle = doc.find(f"actuator/velocity[@name='{name}']"), doc.find(f".//joint[@name='{name}']")
+        kv, made = float(drive.attrib.pop("kv")), float(drive.get("forcerange").split()[1]) / wheel_Nm      # made: this copy's motor strength
+        drive.tag = "general"
+        put(drive, gainprm=kv, biastype="affine", biasprm=(0., 0., drag - kv), forcelimited="true", forcerange=(-made * stall, made * stall))
+        put(axle, damping=float(axle.get("damping")) + drag)
     base.remove(geom(doc, "cross_tie"))
     size, centre = np.array(f("cart_m")), np.array(f("cart_centre_m")) + (shift, 0., 0.)
     put(geom(doc, "box"), pos=centre, size=.5 * size)
@@ -290,8 +304,8 @@ def xle(b, doc):
     box(base, "post", (head - .015, -.015, centre[2] + .5 * size[2]), (head + .015, .015, f("head_top_m") - .05), .3)
     box(base, "camera", (head - .02, -.05, f("head_top_m") - .05), (head + .07, .05, f("head_top_m")), .3)
     casters(doc, b.d, f("caster_radius_m"), mass=.2)
-    # Their mass with their own jaws; the common hand comes on top.
-    ours = 2. * hand_mass(doc)
+    # Their mass with their own jaws; the common hand and the arm brakes, which every body has to have, come on top.
+    ours = 2. * hand_mass(doc) + 6. * f("arm_brake_kg")
     put(geom(doc, "box"), mass=float(geom(doc, "box").get("mass")) + f("mass_kg") - 2. * f("stock_hand_kg") + ours - weigh(doc))
     return start
 

@@ -7,7 +7,10 @@ The inherited wrist drive, sensor and effort checks are kept. What differs is pu
 
 The arm itself (bodies/arms.py Serial5) says that it has no lift and where the hand axis is; rig/g7.py and rig/play.py ask it.
 
-Not modelled: the loop rate of their bus, heat, and the flex of printed links. All of these flatter this body.
+TORQUE, 1.8 N m, is what one servo may give for a moment here. It is 1.8 times the rated .981 N m that it can hold for long, so a
+ratio to TORQUE has to be multiplied by 1.8 to compare a load with the rating.
+
+Not modelled: heat, voltage loss and the flex of printed links. All of these flatter this body. Their loop of 30 Hz is a switch, bodies/own.py.
 """
 import contextlib
 

@@ -17,7 +17,18 @@
  "reserve": 0.1,
  "ceiling_usd": 5000,
  "points_from_best": 5,
- "rmb_per_usd": 7.2,
+ "rmb_per_usd": 6.7065,
+ "rmb_date": "2026-12-22",
+ "rmb_link": "https://api.frankfurter.dev/v1/2026-12-22?base=USD&symbols=CNY",
+ "rmb_note": "Reference rate of the European Central Bank. Prices in yuan (unit_rmb in prices.csv) are turned into dollars with it when the costs are added up. The 7.2 used until 23 December had no date.",
+ "cable_minimum_ft": 20,
+ "rules": [
+  "Yuan: every price in yuan is turned into dollars at 6.7065, the rate of 22 December 2026.",
+  "Cable: the shop sells each of the three cables from 20 ft up, so a body that needs less of one pays for 20 ft. Motor and brake leads are the same cable and are ordered in one piece.",
+  "Brake channels: one per brake coil. That is one for each holding magnet and one for each braked lift motor.",
+  "Servo boards: the interface set that every body pays for holds the buffers of two servo buses, one for each arm. A body pays for a board only for a third bus, and none has one: the third board in AhaRobot's parts list drives a moving head, which no body gets here, and XLeRobot's wheels share the bus of an arm.",
+  "Import line: it covers the braked lift motors, whose duty is in no other line. A body without them does not pay it. Everything else from China pays duty by rate."
+ ],
  "owner_supplies": [
   "laptop with a discrete GPU",
   "depth camera",

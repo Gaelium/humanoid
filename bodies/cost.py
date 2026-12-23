@@ -9,7 +9,7 @@
 
 The starting point is the expected case of hardware/cx_cost/reassess.py, recomputed on every call. data/scope.csv
 gives the quantity of each line on each body, data/prices.csv newer prices and the lines other bodies add, and
-data/rates.json the tax, duty and reserve. Price classes: listing = a public price page seen on the date given;
+data/rates.json the tax, duty, reserve, the dated exchange rate for prices in yuan and the rules that hold for every body. Price classes: listing = a public price page seen on the date given;
 maker_bill = the price in the maker's own parts list; carried = taken over from the earlier bill, never confirmed;
 estimate = a judgement. Only a listing counts as confirmed, and even that is not a quotation. Nothing was bought.
 The import duty is given as a range (data/rates.json); totals use the rate in force and stand beside both ends.
@@ -75,8 +75,9 @@ def lines(body):
             continue
         if key in new:
             n = new[key]
-            row = dict(item=n["item"], unit=n["unit"], unit_usd=D(n["unit_usd"]), basis=n["class"], link=n["link"],
-                       checked=n["checked"], note=n["note"])
+            usd = cents(D(n["unit_rmb"]) / rates()["rmb_per_usd"]) if n["unit_rmb"] else D(n["unit_usd"])
+            row = dict(item=n["item"], unit=n["unit"], unit_usd=usd, basis=n["class"], link=n["link"],
+                       checked=n["checked"], note=n["note"], rmb=n["unit_rmb"])
         else:
             o = old[key]
             row = dict(item=o["item"], unit=o["unit"], unit_usd=D(o["price"]), basis=o["basis"], link=o["source"],
@@ -122,9 +123,9 @@ def save():
             seen.setdefault(r["id"], dict(r, on={}))["on"][body] = r["qty"]
     with open(DATA / "costs.csv", "w", newline="") as f:
         out = csv.writer(f, lineterminator="\n")
-        out.writerow(["id", "group", "item", "unit", "unit_usd", "confirmed", "class", "date", "link", *ROBOTS, "from_china"])
+        out.writerow(["id", "group", "item", "unit", "unit_usd", "unit_rmb", "confirmed", "class", "date", "link", *ROBOTS, "from_china"])
         for r in seen.values():
-            out.writerow([r["id"], r["group"], r["item"], r["unit"], r["unit_usd"], "yes" if r["confirmed"] else "no", r["basis"],
+            out.writerow([r["id"], r["group"], r["item"], r["unit"], r["unit_usd"], r.get("rmb", ""), "yes" if r["confirmed"] else "no", r["basis"],
                           r["checked"], r["link"] or "none", *(r["on"].get(b, 0) for b in ROBOTS), int(r["china"])])
 
 
@@ -169,6 +170,8 @@ def main():
         print(f"{t['body']:18} goods {t['goods']:>8}  tax {t['tax']:>7}  duty {t['duty']:>7}  freight {t['freight']:>7}  "
               f"delivered {t['delivered']:>8}  +10% {t['with_reserve']:>8} ({t['reserve_range'][0]} to {t['reserve_range'][1]})  {'under' if t['under'] else 'OVER':5}  "
               f"unconfirmed {t['unconfirmed_lines']}/{t['lines']} lines, {t['unconfirmed_usd']}")
+    for text in rates()["rules"]:
+        print(text)
 
 
 if __name__ == "__main__":

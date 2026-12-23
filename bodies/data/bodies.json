@@ -8,12 +8,13 @@
   "aha_parts": {"url":"https://aharobot.readthedocs.io/en/latest/get_parts.html","read":"2026-12-22"},
   "aha_urdf": {"url":"https://github.com/hilookas/Astra_Hardwares/blob/27528e9831311ebd2a5b1e9a651940c1c18a08d3/astra_description/urdf/astra_description.urdf","read":"2026-12-23","commit":"27528e9","licence":"as the body: no commercial use"},
   "aha_mesh": {"url":"https://github.com/hilookas/Astra_Hardwares/blob/27528e9831311ebd2a5b1e9a651940c1c18a08d3/astra_description/meshes","read":"2026-12-23","commit":"27528e9","licence":"as the body: no commercial use","note":"base_link.STL and link_l1.STL to link_l4.STL, measured with my own reader"},
-  "aha_arm_firmware": {"url":"https://github.com/hilookas/AstraArmController/blob/68fb67fbcec8f50acad78aa4f137a844111e4aa5/src/dualMotor.cpp","read":"2026-12-23","commit":"68fb67f"},
+  "aha_arm_firmware": {"url":"https://github.com/hilookas/AstraArmController/blob/68fb67fbcec8f50acad78aa4f137a844111e4aa5/src/dualMotor.cpp","read":"2026-12-23","commit":"68fb67f","licence":"none stated"},
   "aha_arm_driver": {"url":"https://github.com/hilookas/astra_controller/blob/9c1b96e7684f32e90d72805d9e3c982ac38a5de6/astra_controller/arm_controller.py","read":"2026-12-23","commit":"9c1b96e","licence":"none stated"},
   "aha_lift_driver": {"url":"https://github.com/hilookas/astra_controller/blob/9c1b96e7684f32e90d72805d9e3c982ac38a5de6/astra_controller/lift_controller.py","read":"2026-12-23","commit":"9c1b96e","licence":"none stated"},
   "aha_base_driver": {"url":"https://github.com/hilookas/astra_controller/blob/9c1b96e7684f32e90d72805d9e3c982ac38a5de6/astra_controller/base_controller.py","read":"2026-12-23","commit":"9c1b96e","licence":"none stated"},
   "xle_mjcf": {"url":"https://github.com/Vector-Wangel/XLeRobot/blob/7af6d56384391a04f5e9ec4978639eb59c0bf113/simulation/mujoco/xlerobot.xml","read":"2026-12-22","sha256":"ba8419c18718624dc6f85577c5bb38124160483e03808b9e8c377daf89d62b56","licence":"Apache-2.0"},
   "xle_2wheels": {"url":"https://github.com/Vector-Wangel/XLeRobot/blob/7af6d56384391a04f5e9ec4978639eb59c0bf113/software/src/robots/xlerobot_2wheels/config_xlerobot_2wheels.py","read":"2026-12-22","licence":"Apache-2.0"},
+  "brake_coil": {"url":"https://baomain.com/products/bm-p-25-20","read":"2026-12-23","note":"the holding magnet of the bill, one per brake"},
   "xle_docs": {"url":"https://xlerobot.readthedocs.io/en/latest/hardware/hardware_intro/index.html","read":"2026-12-22"},
   "xle_photo": {"url":"https://github.com/user-attachments/assets/7e71afda-1ec5-4b96-a199-42a0cd726226","read":"2026-12-23","note":"assembled robot, from docs/en/source/hardware/getting_started/assemble_2wheel.md"},
   "servo": {"url":"https://files.seeedstudio.com/products/Feetech/108090003_FEETECH_ST-3215-C047-Datasheet.pdf","read":"2026-12-01, by bimanual-fold models/servos.json"},
@@ -22,6 +23,14 @@
  "bodies": {
   "outboard155": {
    "title": "Outboard155, the existing simulated design",
+   "flatters": [
+    "Nothing of it was ever built or weighed: 51.05 kg and the mass of every part are design figures.",
+    "Lift, shoulder, elbow and wheels are stepper motors, simulated as smooth drives that give 106 N, 10.2, 10.2 and 4.08 N m at any speed and never lose a step. robot/machine.py calls these numbers hypotheses, not ratings.",
+    "Beams, masts, belts and glue lines are rigid; joint play of 3.5 mrad is a guess.",
+    "Goals arrive at 200 Hz. No controller for it exists that could be timed.",
+    "The brakes on the two wrist pitch joints are in its costs but have no weight in the model; the coil of one alone weighs 55 g.",
+    "Planner, skills and the fixed pose estimate were made on this body and its right camera post. Every other body has to use them as they are."
+   ],
    "licence": "own design",
    "licence_link": null,
    "licence_read": null,
@@ -47,7 +56,7 @@
   "outboard155_flat": {
    "title": "Outboard155 with a flat forearm",
    "flatters": [
-    "Beams, joints and glue lines are rigid, as on outboard155.",
+    "Everything listed for outboard155 holds here too.",
     "No supplier size is confirmed for the 60 x 24 x 2 mm tube. Never built or weighed."
    ],
    "licence": "own design",
@@ -82,9 +91,9 @@
     "The planner may ask for more than the firmware's 2.45 rad/s2 in the arm and .10 m/s2 in the lift. No switch.",
     "Masses come from the CAD files and were never weighed; 29 of the published 51 kg have no place in them and are given the height of the CAD base, .37 m.",
     "Rails, printed brackets and the lift belt are rigid; play of 5 mrad is a guess.",
-    "It has the common wrist, hand and depth camera, not its own single servos, jaw and colour camera."
+    "It has the common wrist, hand and depth camera, not its own single servos, jaw and colour camera. The brakes on the two wrist pitch joints have no weight, as on outboard155."
    ],
-   "licence": "GPL-3.0 text with additional restrictions. README: \"This project is licensed under the GNU General Public License v3.0 (GPL-3.0) with additional restrictions\", \"You may not use the material for commercial purposes\", \"Modifications must also prohibit commercial use\", \"This project explicitly prohibits ANY commercial use, including but not limited to selling products based on this project.\"",
+   "licence": "GPL-3.0 text with additional restrictions. README: \"This project is licensed under the GNU General Public License v3.0 (GPL-3.0) with additional restrictions\", \"You must make your modifications available under the same license\", \"You may not use the material for commercial purposes\", \"Modifications must also prohibit commercial use\", \"This project explicitly prohibits ANY commercial use, including but not limited to selling products based on this project.\"",
    "licence_link": "https://github.com/hilookas/Astra_Hardwares/blob/27528e9831311ebd2a5b1e9a651940c1c18a08d3/README.md",
    "licence_read": "2026-12-23",
    "commercial_use": false,
@@ -94,6 +103,18 @@
    "lift": "two independent",
    "joints": [["lift","lift","m"],["shoulder","shoulder","rad"],["elbow","elbow","rad"],["yaw","wrist_yaw","rad"],["pitch","wrist_pitch","rad"],["roll","wrist_roll","rad"]],
    "licence_text_link": "https://github.com/hilookas/Astra_Hardwares/blob/27528e9831311ebd2a5b1e9a651940c1c18a08d3/LICENSE",
+   "licence_duties": [
+    "No commercial use of the material or of anything changed from it.",
+    "Changes have to be made available under the same licence, with the changes stated and the original copyright notice kept."
+   ],
+   "licence_by_repository": [
+    {"name":"Astra_Hardwares","says":"GPL-3.0 text, README with the restrictions quoted above","link":"https://github.com/hilookas/Astra_Hardwares/blob/27528e9831311ebd2a5b1e9a651940c1c18a08d3/README.md"},
+    {"name":"astra_ws","says":"GPL-3.0 text, README with the same restrictions","link":"https://github.com/hilookas/astra_ws/blob/4d648e4e6c1c77087380192d534598b29edb2387/README.md"},
+    {"name":"astra_description","says":"BSD in package.xml, where author and maintainer still read TODO; no licence file. The copy inside Astra_Hardwares says BSD as well, under a README that forbids commercial use. The two conflict, and the stricter one is followed here","link":"https://github.com/hilookas/astra_description/blob/a2791e61daaaff227e575b06120424439fe89e2e/package.xml"},
+    {"name":"astra_controller","says":"none stated","link":"https://github.com/hilookas/astra_controller/tree/9c1b96e7684f32e90d72805d9e3c982ac38a5de6"},
+    {"name":"AstraArmController","says":"none stated","link":"https://github.com/hilookas/AstraArmController/tree/68fb67fbcec8f50acad78aa4f137a844111e4aa5"},
+    {"name":"AstraLiftController","says":"none stated","link":"https://github.com/hilookas/AstraLiftController/tree/24f9b73723adef00dea114c141014fd968ea1413"}
+   ],
    "fields": {
     "mass_kg": {"value":51,"basis":"published","source":"aha_site"},
     "size_m": {"value":[0.55,0.5,1.55],"basis":"published","source":"aha_site"},
@@ -124,7 +145,7 @@
     "caster_x_m": {"value":-0.3295,"basis":"file","source":"aha_mesh","note":"contact point 505 mm behind the wheels with the casters trailing","guess":-0.21,"right":false},
     "caster_half_m": {"value":0.2125,"basis":"file","source":"aha_mesh","note":"two casters; the model had one in the middle","guess":0,"right":false},
     "rail_m": {"value":[[0.1095,0.1605],[0.03,0.08],[0.166,1.533]],"basis":"file","source":"aha_mesh","note":"left rail, x y z; the guess had both rails 180 mm to the side","guess":[[-0.0875,-0.0425],[0.1575,0.2025],[0.1,1.55]],"right":false},
-    "eye_m": {"value":[0.178,0,1.429],"basis":"file","source":"aha_urdf","note":"their head joint stands at x .1575 in this frame, z 1.429; the front of the tilting head (link_head_tilt.STL) is 18 to 31 mm before it. The common depth camera sits there, their own is a colour camera"},
+    "eye_m": {"value":[0.246,0,1.429],"basis":"file","source":"aha_urdf","note":"their head joint stands at x .2255 in this frame (50 mm before their base origin, which is at .1755), z 1.429; the front of the tilting head (link_head_tilt.STL) is 18 to 31 mm before it. The common depth camera sits there, their own is a colour camera. The first place, x .178, was 68 mm too far back"},
     "base_shapes_m": {"value":{"box":[[-0.3495,0.2105],[-0.25,0.25],[0.121,0.177]],"battery":[[-0.4075,-0.2575],[-0.092,0.078],[0.177,0.297]],"brace":[[-0.2295,0.0745],[-0.03,0.03],[0.181,0.485]],"computer":[[-0.2575,0.0745],[-0.145,0.145],[0.177,0.407]]},"basis":"file","source":"aha_mesh","note":"x y z. The computer and its frame are not in their files: 290 mm wide and 230 mm high from the assembly page, the rest is my guess"},
     "arm_shapes_m": {"value":{"carriage":[[-0.0375,0.0375],[-0.053,0.01],[-0.086,0.086]],"shoulder":[[-0.018,0.0652],[-0.018,0.0294],[-0.095,0.095]],"upper":[[0.0255,0.3245],[0.023,0.043],[-0.02,0.02]],"elbow":[[0.2517,0.3257],[-0.0031,0.0703],[-0.086,0.086]],"fore":[[0.028,0.265],[-0.01,0.01],[-0.02,0.02]],"fore_bracket":[[-0.018,0.063],[-0.018,0.018],[-0.095,0.095]]},"basis":"file","source":"aha_mesh","note":"boxes round the parts of the left arm: x along the link, y outward, z from the plane of the arm"},
     "upper_skew_rad": {"value":0.18555,"basis":"file","source":"aha_mesh","note":"the profile of the upper arm stands 10.6 degrees off the line between its axes"},
@@ -153,8 +174,10 @@
   "xlerobot": {
    "title": "XLeRobot as published, fixed height, 5-axis arms",
    "flatters": [
-    "Goals arrive at 200 Hz for both arms; no loop rate of the makers was found, so there is no switch.",
-    "The drives hold their rated torque without warming up or losing voltage.",
+    "Goals arrive at 200 Hz; the makers' program on the robot sends them at most 30 times a second (max_loop_freq_hz). Switch: body xlerobot_30hz.",
+    "A joint may hold 1.8 N m for any time. That is 1.8 times the .981 N m its servo is rated for, and it neither warms up nor loses voltage. Every load ratio in the plans, the screen and xlerobot_reach.json counts against 1.8 N m, so multiply it by 1.8 to compare with the rating. The 3 plans found on dev150 with a known room load a joint with 1.5 to 1.8 times the rating.",
+    "The wheels have the stall torque of their servo, 2.94 N m, falling to nothing at 4.72 rad/s, also without warming up. The base drives at up to .14 m/s, 60 percent of what that allows; nobody has measured it with the load.",
+    "Each of the six arm brakes weighs only its 55 g coil; lever, spring, friction faces and switch are not drawn and have no weight. The coils alone matter: with them 3 of 150 requests of dev150 can be planned, without them 6.",
     "Printed links, clamps and the household cart are rigid; play of half a degree per joint is a guess.",
     "Wheel and caster places are read off a photo, and tipping depends on them.",
     "It has the common hand and depth camera, not its own jaw and colour camera."
@@ -204,12 +227,14 @@
     "rated_Nm": {"value":0.981,"basis":"published","source":"servo"},
     "stall_Nm": {"value":2.942,"basis":"published","source":"servo"},
     "speed_no_load": {"value":4.717,"basis":"published","source":"servo"},
+    "base_m_s": {"value":0.1415,"basis":"derived","source":"servo","note":"highest speed a plan may ask of the base: .6 of the no-load speed, as for its joints, on a wheel of 50 mm. At the .31 m/s of the common planner the wheels would have to turn at 6.2 rad/s, which their servo cannot do"},
+    "arm_brake_kg": {"value":0.055,"basis":"published","source":"brake_coil","note":"one coil at each shoulder, elbow and wrist pitch joint, on the part before it. The rest of the brake is not drawn and not counted. On top of the published 12 kg"},
     "servo_kp": {"value":100,"basis":"estimated","source":"servo","note":"N m/rad of the position loop, as for the reference wrist"},
     "servo_kd": {"value":4,"basis":"estimated","source":"servo"},
     "speed_use": {"value":0.6,"basis":"estimated","source":"servo","note":"fraction of the no-load speed used under load"},
     "hand_m": {"value":0.1751,"basis":"derived","source":"repo","note":"the common hand bolted on the roll joint: 60.1 mm to the mount plus 115 mm from its mount plane to the pads"},
     "play_rad": {"value":0.0087,"basis":"estimated","source":"servo","note":"0.5 degree at a single ST3215 output"},
-    "rate_hz": {"value":50,"basis":"estimated","source":"xle_2wheels","note":"simulated at 200 Hz like every body"}
+    "rate_hz": {"value":30,"basis":"file","source":"xle_2wheels","note":"max_loop_freq_hz, the most their host program runs at. Simulated at 200 Hz like every body, which flatters this one, unless the variant xlerobot_30hz is named","guess":50,"right":false}
    }
   }
  }

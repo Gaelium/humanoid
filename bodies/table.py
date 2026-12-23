@@ -21,6 +21,9 @@ from . import ROBOTS, cost
 from .model import DATA, SPEC
 
 WAITING = "waiting for the comparison runs"
+STRAIGHT = ("The planner drives the base straight ahead only, in every plan on every body. That costs the five-axis arm of xlerobot most, because it "
+            "cannot choose the heading of its hand: in the separate check 4 of 10 hand poses it was refused came within reach once the base could "
+            "turn by up to 34 degrees (single poses, collisions not checked). So its count of plans is partly the planner's.")
 PRESENT = "outboard155"
 
 
@@ -92,7 +95,9 @@ def build(records=(), hand_usd=None):
         money, plan = cost.total(body, hand_usd), screen["bodies"].get(f"{body}/broad", {})
         found = results.get(body)
         rows[body] = dict(
-            **{k: SPEC[body][k] for k in ("title", "commercial_use", "licence", "licence_link", "licence_read")}, success=found,
+            **{k: SPEC[body][k] for k in ("title", "commercial_use", "licence", "licence_link", "licence_read")},
+            licence_duties=SPEC[body].get("licence_duties", []), licence_by_repository=SPEC[body].get("licence_by_repository", []),
+            flatters=SPEC[body]["flatters"], success=found,
             rate=found["with_touch"][0] / found["with_touch"][1] if found else None,
             planned=[plan["planned"], plan["asked"]] if plan else None, cannot_plan=plan.get("cannot"),
             cannot_reach=plan.get("cannot_even_without_weight"),
@@ -103,7 +108,7 @@ def build(records=(), hand_usd=None):
     pick, why = rule(rows, rates["points_from_best"], rates["ceiling_usd"])
     if pick and not rows[pick]["commercial_use"]:
         why += "; its licence bans commercial use, so only if the design is never sold"
-    return dict(rows=rows, recommend=pick, why=why, screen={k: v for k, v in screen.items() if k != "bodies"},
+    return dict(rows=rows, recommend=pick, why=why, base=STRAIGHT, cost_rules=rates["rules"], screen={k: v for k, v in screen.items() if k != "bodies"},
                 hand_usd=hand_usd, points=rates["points_from_best"], ceiling=rates["ceiling_usd"], scope=rates["scope"], tax=float(rates["sales_tax"]), duty_china=float(rates["duty_china"]),
                 duty_range=[float(rates["duty_low"]), float(rates["duty_high"])],
                 reserve=float(rates["reserve"]))
@@ -122,9 +127,16 @@ def show(t):
     for body, r in t["rows"].items():
         if r["licence_link"]:
             print(f"Licence of {body}: {r['licence']} {r['licence_link']} (read {r['licence_read']})")
-    for body in t["rows"]:
-        for text in SPEC[body].get("flatters", ()):
+        for text in r["licence_duties"]:
+            print(f"Licence of {body}, duty: {text}")
+        for x in r["licence_by_repository"]:
+            print(f"Licence of {body}, {x['name']}: {x['says']} {x['link']}")
+    for body, r in t["rows"].items():
+        for text in r["flatters"]:
             print(f"Simulation flatters {body}: {text}")
+    print(f"Base: {t['base']}")
+    for text in t["cost_rules"]:
+        print(f"Cost rule: {text}")
     print(f"Recommendation: {t['recommend'] or 'none'} ({t['why']})")
     print(f"Rule: cheaper than {PRESENT}, within {t['points']} points of the best body, under {t['ceiling']:,} dollars with the {t['reserve']:.0%} reserve.")
     ends = "; ".join(f"{b} {r['reserve_range'][0]:,.0f} to {r['reserve_range'][1]:,.0f}" for b, r in t["rows"].items())

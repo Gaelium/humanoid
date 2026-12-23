@@ -1,4 +1,5 @@
 """Bodies: descriptors, models, solvers, refusals. Kinematics and model building only, no dynamics."""
+from dataclasses import replace
 import hashlib
 import json
 from pathlib import Path
@@ -12,8 +13,8 @@ import numpy as np
 
 import bodies
 import control
-from bodies import arms, model, planner, screen, serial
-from fable import g7, hardware, kin, plan, skills, world
+from bodies import arms, model, own, planner, screen, serial
+from fable import g7, hardware, kin, plan, program, skills, skills_bimanual, skills_furniture, world
 from rig import g7 as rig
 from robot import home_domain as domain, instruments, monitor, wrist_load
 
@@ -43,12 +44,40 @@ class Descriptors(unittest.TestCase):
                     self.assertIn(field["source"], doc["sources"])
                     self.assertIn("value", field)
 
-    def test_every_new_body_says_what_flatters_it(self):
-        for name in bodies.ROBOTS[1:]:
-            told = model.SPEC[name]["flatters"]
-            self.assertTrue(told)
-            switches = {w.strip(".") for text in told if "Switch:" in text for w in text.split() if w.strip(".") in bodies.BODIES}
-            self.assertEqual(switches, {v for v, of in bodies.VARIANTS.items() if of == name})
+    def test_every_body_says_what_flatters_it(self):
+        """The design of this project too: a list for the rivals alone would favour it."""
+        for name in bodies.ROBOTS:
+            with self.subTest(body=name):
+                told = model.SPEC[name]["flatters"]
+                self.assertTrue(told)
+                switches = {w.strip(".") for text in told if "Switch:" in text for w in text.split() if w.strip(".") in bodies.BODIES}
+                self.assertEqual(switches, {v for v, of in bodies.VARIANTS.items() if of == name})
+                self.assertTrue(any("200 Hz" in text or "outboard155 holds here" in text for text in told))
+        self.assertGreaterEqual(len(model.SPEC["outboard155"]["flatters"]), 5)
+
+    def test_numbers_in_the_lists_are_those_of_the_models(self):
+        own, xle = (" ".join(model.SPEC[b]["flatters"]) for b in ("outboard155", "xlerobot"))
+        d = compiled("outboard155").b.d
+        for text in (f"{d.peak[0]} N, {d.peak[1]}, {d.peak[2]} and {d.wheel_peak} N m", f"{1e3 * d.play:.1f} mrad", f"{model.number('outboard155', 'mass_kg')} kg"):
+            self.assertIn(text, own)
+        f = lambda key: model.number("xlerobot", key)
+        self.assertEqual((f"{serial.TORQUE:.1f}", f"{serial.TORQUE / f('rated_Nm'):.1f}"), ("1.8", "1.8"))
+        for text in (f"{serial.TORQUE:.1f} N m", f"1.8 times the .{1e3 * f('rated_Nm'):.0f} N m", f"{f('stall_Nm'):.2f} N m", f"{f('speed_no_load'):.2f} rad/s",
+                     f"up to .{100 * f('base_m_s'):.0f} m/s", f"{1e3 * f('arm_brake_kg'):.0f} g coil", f"{f('rate_hz')} times a second"):
+            self.assertIn(text, xle)
+
+    def test_the_licence_conflict_of_aharobot_is_on_record(self):
+        aha, doc = model.SPEC["aharobot"], json.loads((model.DATA / "bodies.json").read_text())
+        says = {x["name"]: x["says"] for x in aha["licence_by_repository"]}
+        self.assertTrue(says["astra_description"].startswith("BSD") and "conflict" in says["astra_description"])
+        for name in ("AstraArmController", "astra_controller"):
+            self.assertEqual(says[name], "none stated")
+            for key, source in doc["sources"].items():
+                if f"/{name}/" in source["url"]:
+                    self.assertEqual(source["licence"], "none stated", key)
+        self.assertTrue(any("same licence" in x for x in aha["licence_duties"]))
+        self.assertIn("make your modifications available under the same license", aha["licence"])
+        self.assertTrue(all(x["link"].startswith("https://github.com/hilookas/") for x in aha["licence_by_repository"]))
 
     def test_aha_is_measured_and_none_of_its_files_is_here(self):
         aha, doc = model.SPEC["aharobot"], json.loads((model.DATA / "bodies.json").read_text())
@@ -146,10 +175,46 @@ class Models(unittest.TestCase):
         self.assertIsNot(kin.inverse, now)
 
     def test_masses(self):
-        for body, want in (("aharobot", 51.), ("xlerobot", 12. - 2. * .113 + 2. * (.7587 - .310 + .030))):
+        for body, want in (("aharobot", 51.), ("xlerobot", 12. - 2. * .113 + 2. * (.7587 - .310 + .030) + 6. * .055)):
             with self.subTest(body=body), bodies.using(body):
                 m = compiled(body).m
                 self.assertAlmostEqual(m.body_mass.sum() - m.body("article").mass[0], want, places=2)
+
+    def test_arm_brakes_of_the_five_axis_robot_weigh_on_the_joints_before_them(self):
+        """The coil at the elbow hangs on the shoulder, the one at the wrist on both. None of them can be touched."""
+        with bodies.using("xlerobot"):
+            with model.changed("xlerobot", {"arm_brake_kg": 0.}):
+                without = compiled("xlerobot")
+            w = compiled("xlerobot")
+            kg, L1, L2 = (model.number("xlerobot", k) for k in ("arm_brake_kg", "upper_m", "fore_m"))
+            torque = []
+            for robot in (without, w):
+                robot.set(*[np.zeros(6)] * 2)               # arms straight ahead and level
+                robot.v.qvel[:] = 0.
+                mj.mj_forward(robot.m, robot.v)
+                torque.append(robot.v.qfrc_bias[[robot.m.joint("a" + s).dofadr[0] for s in ("pitch1", "pitch2", "pitch3")]])
+            np.testing.assert_allclose(np.abs(torque[1] - torque[0]) / 9.81, (kg * L1 + kg * (L1 + L2), kg * L2, 0.), atol=1e-6)
+            for tag in "ab":
+                for n in range(3):
+                    g = w.m.geom(f"{tag}brake{n}")
+                    self.assertEqual((g.contype[0], g.conaffinity[0]), (0, 0))
+        self.assertFalse([n for n in compiled("outboard155").names if "brake" in n])        # its own list says so
+
+    def test_wheels_of_the_five_axis_robot_are_bus_servos(self):
+        """Torque at a wheel over speed: the common loop inside, and never above the line from stall to the no-load speed."""
+        f = lambda key: model.number("xlerobot", key)
+        bearing = compiled("outboard155").m.joint("left").damping[0]
+        with bodies.using("xlerobot"):
+            w = compiled("xlerobot")
+            m, v = w.m, mj.MjData(w.m)
+            act, dof = m.actuator("left"), m.joint("left").dofadr[0]
+            for speed in np.linspace(-1.2, 1.2, 9) * f("speed_no_load"):
+                for goal in (-7., speed - .2, speed, speed + .2, 7.):
+                    v.qvel[dof], v.ctrl[act.id] = speed, goal
+                    mj.mj_forward(m, v)
+                    torque = v.qfrc_actuator[dof] - (m.dof_damping[dof] - bearing) * speed
+                    line = [f("stall_Nm") * (s - speed / f("speed_no_load")) for s in (-1., 1.)]
+                    self.assertAlmostEqual(torque, np.clip(3.8 * (goal - speed), *line), places=6)
 
     def test_five_axis_hand_loses_only_the_roll_housing(self):
         jaws = lambda m, t: {n: m.body(t + n).mass[0] for n in ("lfinger", "rfinger")}
@@ -244,8 +309,8 @@ class Solvers(unittest.TestCase):
         self.assertEqual(arms.why(ref, np.array([.70, .2, .05, 0., 0., 0.])), "joint_limit")
 
 
-def running(body, stepper, steps=60, case=dict(screen.order([0])[5], mode="M"), **errors):
-    """A robot of this body after ``steps`` steps of 5 ms along a plan. Call inside ``bodies.using(body)``."""
+def running(body, stepper, steps=60, case=dict(screen.order([0])[5], mode="M"), shake=None, **errors):
+    """A robot of this body after ``steps`` steps of 5 ms along a plan. Call inside ``bodies.using(body)``. ``shake``(t) is added to the joint goals."""
     case = dict(case, **bodies.settings(body))
     prog = skills.make(case, domain.conditions(case)).plan()
     robot = rig.G7Robot(dict(prog.c, mode="E"), prog, stepper=rig.STEPPERS[stepper], **errors)
@@ -253,7 +318,10 @@ def running(body, stepper, steps=60, case=dict(screen.order([0])[5], mode="M"), 
     robot.enable()
     reading = robot.connect()
     for _ in range(steps):
-        reading = robot.step(player.step(reading))
+        command = player.step(reading)
+        if shake is not None:
+            command = replace(command, q={t: command.q[t] + x for t, x in zip("ab", shake(reading.t))})
+        reading = robot.step(command)
     return robot
 
 
@@ -278,12 +346,40 @@ class Dynamics(unittest.TestCase):
                 self.assertEqual(c.mon.loads.tolist(), python.mon.loads.tolist())
                 self.assertEqual((c.mon.margin, c.mon.static), (python.mon.margin, python.mon.static))
 
+    def test_the_loop_of_xlerobot_holds_all_five_joints(self):
+        """30 goals a second for the five moving joints of each arm and the wheels, the same bits in C and Python."""
+        self.assertAlmostEqual(1. / own.PERIOD["xlerobot_30hz"], model.number("xlerobot", "rate_hz"))
+        self.assertAlmostEqual(1. / own.PERIOD["aharobot_66hz"], model.number("aharobot", "rate_hz"), delta=.05)
+        steppers, goals = dict(rig.STEPPERS), {}
+
+        def watch(r, *_):
+            goals[name].append(np.r_[r.v.ctrl[r.servo.ids[[1, 2, 7, 8]]], r.servo.wrist_target, r.v.ctrl[r.servo.wheel]])
+        shake = lambda t: .02 * np.sin(20. * t + np.arange(12)).reshape(2, 6) * (np.arange(6) > 0)       # so that every joint has to move
+        for body in ("xlerobot", "xlerobot_30hz"):
+            with bodies.using(body):
+                robots = []
+                for stepper in ("c", "python"):
+                    name = body, stepper
+                    goals[name] = []
+                    robots.append(running(body, stepper, 200, observers=[watch], shake=shake))
+                    goals[name] = np.array(goals[name])
+                self.assertEqual([r.stepper.name for r in robots], ["c", "python"])
+                self.assertEqual(robots[0].v.qpos.tobytes(), robots[1].v.qpos.tobytes())
+                self.assertEqual(goals[body, "c"].tobytes(), goals[body, "python"].tobytes())
+        fast, slow = goals["xlerobot", "c"], goals["xlerobot_30hz", "c"]
+        new = np.flatnonzero((np.diff(slow, axis=0) != 0).any(axis=1)) + 1
+        self.assertLessEqual(set(new), {int(np.ceil(k / .15 - 1e-6)) for k in range(31)})       # the first step of 5 ms at or after k / 30 s
+        self.assertEqual(set(np.diff(new)), {6, 7})
+        moved = lambda x: (np.diff(x, axis=0) != 0).sum(axis=0)
+        self.assertTrue((moved(fast)[:10] > 150).all() and (moved(slow)[:10] >= 25).all() and (moved(slow) <= 30).all(), (moved(fast), moved(slow)))
+        self.assertEqual(dict(rig.STEPPERS), steppers)
+
     def test_a_body_with_its_makers_loop(self):
         """New goals every 15 ms instead of 5, less damping, the same bits in C and Python, and nothing left behind."""
         steppers, kd = dict(rig.STEPPERS), model.number("aharobot", "loop_kd")
         with bodies.using("aharobot"):
             common = running("aharobot", "c", 90)
-        for body in bodies.VARIANTS:
+        for body in ("aharobot_66hz", "aharobot_own"):
             with self.subTest(body=body), bodies.using(body):
                 goals = []
                 c, python = (running(body, k, 90, observers=[lambda r, *_: goals.append(r.v.ctrl[r.servo.ids[:3]].copy())])
@@ -377,6 +473,32 @@ class Dynamics(unittest.TestCase):
         self.assertEqual(before, [vars(where)[name] for where, name in SERIAL])
 
 
+class Base(unittest.TestCase):
+    def test_no_plan_turns_the_base_and_none_is_faster_than_its_wheels(self):
+        """A program has one number for the base, its x. XLeRobot's may not ask more than its wheel servos can give."""
+        f = lambda key: model.number("xlerobot", key)
+        self.assertAlmostEqual(f("base_m_s"), f("speed_use") * f("speed_no_load") * f("wheel_radius_m"), places=4)
+        cases = {c["task"]: c for c in screen.order([0])[:15]}
+        for body in ("aharobot", "xlerobot"):
+            with self.subTest(body=body), bodies.using(body):
+                case = dict(cases["block"], mode="M", **bodies.settings(body))
+                prog = skills.make(case, domain.conditions(case)).plan()
+                at = [prog.at(t) for t in np.arange(0., prog.duration, .005)]
+                self.assertTrue(all(np.ndim(x[2]) == 0 for x in at))
+                top = max(abs(x[3]) for x in at)
+                self.assertGreater(top, .10)
+                self.assertLessEqual(top, f("base_m_s") if body == "xlerobot" else .31)
+                if body == "xlerobot":
+                    pair = skills_bimanual.PairProgram(prog.c, prog.arms, prog.velocity, prog.q)
+                    seg = pair.carry("Carry", .4, {}, np.zeros(6), np.zeros(6), base=.2)
+                    door = skills_furniture.Motion(prog.c, prog.arms, prog.velocity, prog.q)
+                    turn = door.swing("Open", .4, "a", (.5, .1, .9), 0., 1, base=.2)
+                    for s in (seg, turn):
+                        self.assertGreaterEqual(s.t1 - s.t0, 1.875 * .2 / f("base_m_s"))
+        self.assertGreater(1.875 * .2 / .31, 1.)
+        self.assertEqual(program.Program.add.__name__, "add")                   # put back
+
+
 class Refusals(unittest.TestCase):
     def test_a_request_no_skill_covers(self):
         with bodies.using("xlerobot"):
@@ -414,6 +536,7 @@ class Refusals(unittest.TestCase):
         load = out["detail"]["load"]
         self.assertGreater(load["ratio"], 1.)
         self.assertLess(load["hand_max_kg"], load["hand_kg"])
+        self.assertEqual((load["limit_Nm"], load["limit_over_rated"]), (1.8, 1.83))        # every ratio says what it counts against
 
 
 if __name__ == "__main__":

@@ -7,6 +7,9 @@ by subclasses that only propose the headings the arm can have at each base stop;
 acceptance rule stays the inherited one. Two-hand carries and the handover keep their own generator with a 0.10 rad
 heading allowance: what they cannot reach is refused.
 
+The common planner drives the base straight ahead and never turns it, on every body. An arm that cannot choose its heading
+loses most by that. XLeRobot's base is also slower than the common .31 m/s: ``base_m_s`` in data/bodies.json, what its servos can do.
+
 ``plan_case`` returns the program or a refusal with a reason, never an exception for a request a body cannot do.
 """
 import contextlib
@@ -15,7 +18,7 @@ from math import cos, pi
 
 import numpy as np
 
-from fable import hardware, kin, plan, skills, skills_bimanual, skills_furniture, skills_handoff, skills_wipe
+from fable import hardware, kin, plan, program, skills, skills_bimanual, skills_furniture, skills_handoff, skills_wipe
 from fable.plan import Context
 from robot import home_domain as domain
 from rig import planner as compiled
@@ -173,6 +176,15 @@ class Solved(Reference):
         return [(label, f, ok or self.own.get(label) is f, words) for label, f, ok, words in super().rows()]
 
 
+def paced(append, top):
+    """A method that appends a segment to a program, with the base never faster than ``top`` m/s."""
+    def slower(self, name, seconds=program.MIN_TIME, *args, base=None, **kw):
+        if base is not None:
+            seconds = max(seconds, 1.875 * abs(base - self.base) / top)        # 1.875: peak over mean speed of the smooth step
+        return append(self, name, seconds, *args, base=base, **kw)
+    return slower
+
+
 @contextlib.contextmanager
 def installed(body):
     changes = [(hardware, "build", lambda c, p: model.build(body, c, p)), *model.eyes(body)]
@@ -187,6 +199,9 @@ def installed(body):
         changes += [(kin, "AXES", model.SLOTS), (skills, "PickPlace", PickPlace), (skills_furniture, "Furniture", Furniture),
                     (skills_wipe, "Wipe", Wipe)]
         plan.WEIGHT[:] = TRAVEL[body]
+    if "base_m_s" in model.SPEC[body]["fields"]:
+        changes += [(where, name, paced(getattr(where, name), model.number(body, "base_m_s"))) for where, name in
+                    ((program.Program, "add"), (skills_bimanual.PairProgram, "carry"), (skills_furniture.Motion, "swing"))]
     old = [(where, name, getattr(where, name)) for where, name, _ in changes]
 
     def make(side, link, shoulder, x0, offset, lower, upper):
@@ -233,7 +248,8 @@ def plan_case(case, room):
     """(program or None, refusal or None, detail). Call inside ``bodies.using(body)``.
 
     unsupported_task      no skill for this request
-    payload_over_limit    a plan exists, but standing still along it needs more joint torque than the drives give
+    payload_over_limit    a plan exists, but standing still along it needs more joint torque than the drives give in the model. On
+                          XLeRobot that is 1.8 N m, 1.8 times the rated .981: a plan that passes may still be too much for long
     heading_unreachable   the same search gets a plan, or at least past the reach test, once the heading is ignored
     pose_unreachable      no candidate passed the reach test (distance, height or a joint bound), or every candidate that
                           got furthest ran out of reach on the way
@@ -273,6 +289,8 @@ def holding(world, prog, step=.25):
 
     Gravity only, no friction, no acceleration, so a ratio above 1 cannot be held at all. ``hand_max_kg`` is the
     heaviest hand with the same centre of mass that keeps every hinge of a holding arm at or below that torque.
+    ``limit_Nm`` is that torque for the worst joint and ``limit_over_rated`` the same divided by what the joint may give for long, so
+    ratio x limit_over_rated is the load against the rating.
     """
     m, v, g = world.m, world.v, 9.81
     below = lambda top: [k for k in range(m.nbody) if k == top or top in lineage(m, k)]
@@ -290,7 +308,8 @@ def holding(world, prog, step=.25):
                          float(m.actuator_forcerange[m.actuator(tag + axis).id, 1])))
         parts[tag] = rows, float(m.body_mass[hand].sum())
     moment = lambda j, ks: float(sum(np.cross(v.xipos[k] - v.xanchor[j], [0., 0., -m.body_mass[k] * g]) @ v.xaxis[j] for k in ks))
-    worst, axis_name, hand_max = 0., None, np.inf
+    rated = dict(zip(kin.AXES, world.b.d.continuous))
+    worst, axis_name, limit, hand_max = 0., None, None, np.inf
     for t in np.append(np.arange(0., prog.duration, step), prog.duration):
         _, q, x, _, closed = prog.at(float(t))
         world.set(q[0], q[1], (float(np.ravel(x)[0]), 0., 0.))
@@ -302,11 +321,11 @@ def holding(world, prog, step=.25):
                 fixed = moment(j, links) + float(np.cross(tip - v.xanchor[j], [0., 0., -weight]) @ v.xaxis[j])
                 turning = moment(j, hand)
                 if abs(fixed + turning) / cap > worst:
-                    worst, axis_name = abs(fixed + turning) / cap, tag + axis
+                    worst, axis_name, limit = abs(fixed + turning) / cap, tag + axis, (cap, cap / rated[axis])
                 if abs(turning) > 1e-9:
                     room = (cap - fixed * np.sign(turning)) / abs(turning)
                     hand_max = min(hand_max, max(0., room) * hand_kg)
-    return dict(ratio=round(worst, 3), joint=axis_name, hand_kg=round(parts["a"][1], 3),
+    return dict(ratio=round(worst, 3), joint=axis_name, limit_Nm=round(limit[0], 3), limit_over_rated=round(limit[1], 2), hand_kg=round(parts["a"][1], 3),
                 hand_max_kg=round(float(min(hand_max, 99.)), 3))
 
 
