@@ -67,8 +67,13 @@ class Errors:
         return np.array([e * np.cos(self.angle), e * np.sin(self.angle), self.condition.low_mm * 1e-3])
 
     @property
+    def unit(self):
+        """The joint-zero errors before they are scaled: the same in all conditions."""
+        return np.random.default_rng([self.seed, 4242]).uniform(-1., 1., 12)
+
+    @property
     def zero(self):
-        return np.random.default_rng([self.seed, 4242]).uniform(-1., 1., 12) * self.condition.zero_mrad * 1e-3
+        return self.unit * self.condition.zero_mrad * 1e-3
 
     @property
     def play(self):

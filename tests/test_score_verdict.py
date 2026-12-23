@@ -53,6 +53,21 @@ class Verdicts(unittest.TestCase):
         for t in (11.999, 12.005):
             self.assertEqual(self.three(run(phases=[["Grip", 5.], ["Release", t]])), (True, True, True))
 
+    def test_a_lowering_is_no_retreat(self):
+        """The hand let go and has not gone away: strict fails, the rest stands."""
+        for away, strict in ((60., True), (94., True), (59.9, False), (0., False), (None, False)):
+            r = run()
+            r["metrics"]["observed"]["retreat_mm"] = away
+            self.assertEqual(self.three(verdict.judge(r)), (True, strict, True), away)
+
+    def test_a_run_that_ends_early_has_not_delivered(self):
+        for end, good in ((16., True), (15.995, True), (15.99, False), (12., False), (0., False)):
+            r = run(end_s=end)
+            self.assertEqual(self.three(r), (good,) * 3, end)
+            self.assertEqual((r["cause"], r["metrics"]["cut_short"]), ("none" if good else "controller", not good))
+        for stopped in ("overload: too much for me", "solver: not my fault"):
+            self.assertEqual(run(end_s=9., stopped=stopped)["cause"], "controller")
+
     def test_failures(self):
         for e in ("place", "stable", "reorient", "open", "work", "tip", "schedule", "solver", "error"):
             self.assertEqual(self.three(run([(e, 6.)])), (False, False, False), e)
@@ -89,6 +104,15 @@ class Verdicts(unittest.TestCase):
                 ("reaching", run([("collision", 4.)], pose=dict(meets=True), unseen=["upper_unit"], interference=["apalm", "case"])),
                 ("simulation", run([("solver", 3.)])),
                 ("simulation", run([("error", 3.)], pose=dict(meets=False))),
+                ("controller", run([("error", 0.)], broke="planner")),                              # raised
+                ("controller", run([("error", 3.)], broke="controller", end_s=3.)),
+                ("controller", run([("park", 3.), ("acquire", 3.), ("place", 3.)], end_s=3.)),      # these gates only say that it did not go on
+                ("controller", run([("collision", 4.8), ("error", 4.9)], felt=6., accident=None, broke="controller", end_s=4.9)),   # after an honest touch
+                ("reaching", run([("collision", 2.), ("error", 3.)], broke="controller", end_s=3.)),    # something had gone wrong before
+                ("reaching", run([("error", 4.9)], felt=50., broke="controller", end_s=4.9)),
+                ("gripping", run([("acquire", 6.7), ("place", 8.)], end_s=8.)),                     # gave up after it had missed the article
+                ("simulation", run([("solver", 3.)], end_s=3.)),                                    # the simulator ended it
+                ("simulation", run([("error", 3.)], broke="run", end_s=3.)),
                 ("reaching", run([("collision", 4.)])),
                 ("reaching", run([("disturb", 5.), ("place", 16.)])),
                 ("gripping", run([("collision", 5.5)])),
