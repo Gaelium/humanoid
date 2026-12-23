@@ -1,5 +1,7 @@
 """Runner, observer, table and regression. One second of physics, twice; the full-length proof is score.run:neutral."""
+import contextlib
 import copy
+import io
 from dataclasses import replace
 import json
 from pathlib import Path
@@ -15,7 +17,7 @@ import control
 from rig import api, g7 as sim, play, record
 from robot.home import state_hash
 from score import compare, conditions, controllers, grazes, inside, regress, reproduce, rogue, run, sets, table, tricks, verdict
-from score.observe import Observer
+from score.observe import Observer, began
 from tests.test_score_verdict import run as made
 
 
@@ -264,12 +266,12 @@ class Scorer(unittest.TestCase):
                     seen.append(z)
                     self.assertGreater(len(each), 60 * count)                       # step by step near the table
                     self.assertEqual(z["tip_N"], max(f[0].get("a", 0.) for f in each))
-                    self.assertTrue(15. < z["touches"][0]["impact_mm_s"] < 25., z["touches"][0])     # sent at 20 mm/s        self.assertEqual([x == final[0] for x in final], [True] * 4)
+                    self.assertTrue(15. < z["touches"][0]["impact_mm_s"] < 25., z["touches"][0])     # sent at 20 mm/s
+        self.assertEqual([x == final[0] for x in final], [True] * 4)
         self.assertEqual(seen[0], seen[1])
         self.assertGreater(seen[0]["tip_N"], 10.)
         self.assertEqual((seen[0]["touches"][0]["fault"], seen[0]["feel_N"]), ("shut", None))   # sent open, but the jaws had not got there yet
         self.assertIn("collision", final[0][1])
-
 
     def test_grazes_agree_with_the_monitor(self):
         """A hand that sinks on to the table and comes up again at once, and one that stays. Same final state with and without the second observer."""
@@ -287,6 +289,104 @@ class Scorer(unittest.TestCase):
             self.assertEqual(("collision" in final[0][1], any(x["counted"] for x in z["kept"])), (collision, collision), z)
             self.assertEqual(set(z["number"]), {"tip"})
             self.assertGreater(max(x["peak_N"] for x in z["kept"]), 1.)
+            self.assertEqual(watch[0].found(), dict(hits=[], hit_count=0))                      # a fingertip on the table has its own rule
+
+    def press(self, ticks=80, support=(), stepper="c", watch=(), between=lambda bot, i: None):
+        """The hand sinks on to a table that is called something else, so that its fingers hit furniture. -> (robot, final state)"""
+        bot, q = self.low(.003, stepper=sim.STEPPERS[stepper], observers=watch)
+        bot.task.support = set(support)
+        bot.enable()
+        for i in range(ticks):
+            q[0] -= .0001 * (i < 60)
+            between(bot, i)
+            bot.step(api.Command(t=.005 * i, q=dict(a=q[:6].copy(), b=q[6:].copy()), base=(0., 0.), phase=("Enter", "Grip")[i > 50], jaw={k: api.Grip(bot.plan.gap) for k in "ab"}))
+        return bot, (state_hash(bot.v), dict(bot.mon.events), bot.v.qacc_warmstart.tobytes())
+
+    def test_the_compiled_looks_see_what_numpy_sees(self):
+        """After every step, in C behind the kernel, in numpy behind the kernel, and in numpy behind the Python stepper. Nobody changes a bit."""
+        self.assertIsNone(grazes.library()[2])
+        plain, seen = self.press()[1], []
+        for stepper, compiled in (("c", True), ("c", False), ("python", False)):
+            z = grazes.Grazes()
+            with contextlib.nullcontext() if compiled else patch.object(grazes, "library", lambda: (None, None, "not built")):
+                bot, final = self.press(stepper=stepper, watch=(z,))
+            self.assertEqual((bot.stepper.name, z.eye is not None, final), (stepper, compiled, plain))
+            self.assertEqual((z.unread(), bot.i), (0, 80 * bot.count))
+            seen.append((z.report(), z.found()))
+        self.assertEqual(seen[0], seen[1])
+        self.assertEqual(seen[0], seen[2])
+        hit, *_ = seen[0][1]["hits"]
+        self.assertEqual((hit["kind"], hit["thing"], hit["phase"], hit["counted"]), ("room", "surface", "Enter", True))
+        self.assertGreater(hit["peak_N"], verdict.HIT_N)
+
+    def test_the_force_of_a_pair_is_the_sum_over_its_points(self):
+        z = grazes.Grazes()
+        bot, _ = self.press(30, watch=(z,))
+        bot.step(bot.sent)                                              # and now by hand, on the contacts of the last step
+        total, wrench = {}, np.zeros(6)
+        for j, pair in enumerate(bot.v.contact.geom):
+            a, b = (bot.mon.pad_alias.get(int(g), int(g)) for g in pair)
+            if {a, b} & bot.mon.robot and {a, b} & {bot.m.geom("surface").id}:
+                mj.mj_contactForce(bot.m, bot.v, j, wrench)
+                k = tuple(sorted((a, b)))
+                total[k] = [*total.get(k, []), wrench[0]]
+        self.assertTrue(total)
+        z.seen, z.open = [], {}
+        z.watch(0., False)
+        self.assertEqual({tuple(sorted(x["pair"])): x["peak_N"] for x in z.seen}, {k: sum(f) for k, f in total.items()})
+        self.assertGreater(max(map(len, total.values())), 1)
+
+    def test_the_python_stepper_takes_over_in_the_middle(self):
+        z = grazes.Grazes()
+        whole = grazes.Grazes()
+        self.press(watch=(whole,))
+        bot, _ = self.press(watch=(z,), between=lambda bot, i: i == 40 and bot.stepper.leave("a test"))
+        self.assertTrue(bot.stepper.name.startswith("python from step"))
+        self.assertEqual((z.eye, z.unread(), z.report()), (None, 0, whole.report()))
+
+    def test_a_step_that_nobody_saw_leaves_no_verdict_on_hits(self):
+        z = grazes.Grazes()
+        bot, _ = self.press(watch=(z,))
+        bot.i += bot.count
+        self.assertEqual(z.found(), dict(hits=None, unread_steps=bot.count))
+
+    def test_what_is_allowed_may_change_during_a_run(self):
+        """As in the scene of package 3 in which the hand may touch the canister for a while."""
+        def allow(bot, i):
+            table = {(a, bot.m.geom("surface").id) for a in bot.mon.pad}
+            bot.task.allowed = bot.task.allowed | table if i < 45 else bot.task.allowed - table
+        z = grazes.Grazes()
+        bot, _ = self.press(watch=(z,), between=allow)
+        first = min(x["start"] for x in z.report()["kept"])
+        self.assertEqual(first, .225)                                   # the very step at which it is forbidden again
+        self.assertEqual(z.unread(), 0)
+
+    def test_the_kernel_is_given_back(self):
+        z = grazes.Grazes()
+        bot, _ = self.press(3, watch=(z,))
+        kernel, own = bot.stepper.k, z.eye.step
+        self.assertNotEqual(kernel.step, own)
+        second = grazes.Grazes()
+        second._start(bot)                                              # one compiled look per robot; another observer reads by itself
+        self.assertIsNone(second.eye)
+        z.close()
+        self.assertEqual(kernel.step, own)
+
+    def test_an_accident_is_dated_from_the_first_contact(self):
+        for want, at, spans in (
+                (5., 5., [(5.002, 5.4)]),                               # one piece: the date stays one tick before the first look
+                (5., 5., []), (5., 5., [(1., 1.2), (6., 7.)]),          # nothing is there at that look
+                (4.9, 5., [(4.9, 4.91), (4.93, 4.99), (5.003, 5.4)]),   # pauses of 20 and 13 ms
+                (4.93, 5., [(4.9, 4.9095), (4.93, 4.99), (5.003, 5.4)]),    # the first pause is longer
+                (4.9, 5., [(5.003, 5.4), (4.9, 5.0001)]),               # another part, in any order
+                (5., 5., [(4.9, 4.98), (5.0045, 5.4)])):
+            self.assertEqual(began(at, spans), want, spans)
+
+    def test_a_finger_that_chatters_first(self):
+        beats = [(2, "Enter", 5.), (3, "Enter", None)] * 4              # 10 ms on, 15 ms off: a pause of 20 ms from look to look
+        z = Watching.touch(self, (10, "Enter", None), *beats, (12, "Enter", 6.))
+        self.assertEqual((z["accident_s"], z["touch_count"]), (.05, 1))
+        self.assertIsNone(Watching.touch(self, *beats)["accident_s"])
 
 
 class Start(unittest.TestCase):
@@ -407,11 +507,10 @@ class Building(unittest.TestCase):
         (scored, options), kw = seen[0]
         self.assertEqual((scored.c, prog.c, options, kw), (dict(seed=2), dict(seed=1), dict(retry=True), dict(held=True)))
 
-
     def test_seconds_by_option_are_kept(self):
         """What package 3's robot returns beside attempts and extra_s."""
         got = dict(attempts=1, extra_s=1.2, extra=dict(feel=1.2), allowed=dict(feel=14.2), other=1)
-        with patch.object(play, "run", lambda bot, _: setattr(bot, "i", 1) or "done"), patch.object(verdict, "judge", lambda r: r), patch.object(record, "check", lambda r: r), \
+        with patch.object(run, "plant", None), patch.object(play, "run", lambda bot, _: setattr(bot, "i", 1) or "done"), patch.object(verdict, "judge", lambda r: r), patch.object(record, "check", lambda r: r), \
                 patch.object(sim.G7Robot, "score", lambda self: dict(events=[], event_s={}, metrics=dict(got), end_s=0.)):
             r, = run.one(dict(set=sets.DEV, index=1, controller="known", conditions=["none"]))["runs"]
         kept = json.loads(json.dumps(r))["metrics"]
@@ -492,6 +591,9 @@ class Tricks(unittest.TestCase):
         self.assertEqual(sum(len(x["tries"]) for x in map(json.loads, tricks.jobs())), len(tricks.TRIED))
 
 
+HIT = dict(kind="room", part="aupper", thing="side_return", phase="Reach", start=4., end=4.002, pressed_ms=2.5, looks=1, peak_N=621.25, Ns=1.16, counted=False)
+
+
 class Comparing(unittest.TestCase):
     """20 requests, 2 conditions. Made-up runs."""
     def batch(self, d, name, lost, lost_none=(), **more):
@@ -552,6 +654,61 @@ class Comparing(unittest.TestCase):
             self.assertIn("CUT to the requests that both have: the first had 20, the second 10, 10 are in both", compare.text(dict(z, names=("a", "b"), comparisons=1)))
             self.assertEqual(compare.pair(b, a)["had"], [10, 20])
 
+    def hitting(self, d, name, lost, hits=(), blind=()):
+        """As batch, with a list of hits in every run, but in none of the requests ``blind``. ``hits``: requests whose firstbuild has a hard one."""
+        path = Path(self.batch(d, name, lost))
+        rows = [json.loads(x) for x in path.read_text().splitlines()]
+        for i, x in enumerate(rows):
+            for r in x["record"]["runs"] if i not in blind else ():
+                r["metrics"].update(hits=[HIT] * (i in hits and r["condition"]["name"] == "firstbuild"), hit_count=0)
+                verdict.judge(r)
+        path.write_text("".join(json.dumps(x) + "\n" for x in rows))
+        return str(path)
+
+    def test_two_rules_are_never_mixed(self):
+        with tempfile.TemporaryDirectory() as d:
+            new, other = self.hitting(d, "a", (0, 1), (2, 3, 4)), self.hitting(d, "b", (0,), (5,))
+            old, some = self.batch(d, "c", (0,)), self.hitting(d, "d", (0,), (5,), blind=(17,))
+            shown = lambda *names: compare.text(dict(compare.pair(*map(compare.runs_of, names)), names=names, comparisons=1))
+            text = shown(new, other)
+            self.assertIn("15/20 -> 18/20, 4 gained, 1 lost", text)
+            self.assertIn("count on both sides: they took 3 runs from the first and 1 from the second", text)
+            for names, first in (((new, old), "the second has no list of them for 40 of 40 executed runs"), ((old, new), "the first has no list of them for 40 of 40 executed runs"),
+                                 ((new, some), "the second has no list of them for 2 of 40 executed runs"), ((old, old), "the first has no list of them for 40 of 40 executed runs and the second")):
+                text = shown(*names)
+                self.assertIn("LEFT OUT ON BOTH SIDES, because " + first, text)
+                self.assertEqual(text.count("HARD HITS"), 1)
+                self.assertIn({new: "18/20", old: "19/20", some: "19/20"}[names[0]] + " -> " + {new: "18/20", old: "19/20", some: "19/20"}[names[1]], text)
+            # The run without a list is cut away with its request, and then the new rule holds.
+            a, b = compare.runs_of(new), compare.runs_of(some)
+            del a[sets.DEV, 17]
+            self.assertEqual(compare.pair(a, b)["rule"], "hard hits count")
+            self.assertEqual([compare.pair(a, b, old=True)[k] for k in ("a", "b", "taken_by_hits")], [17, 18, None])
+            with contextlib.redirect_stdout(io.StringIO()) as out:                  # one rule for the whole call
+                compare.main([new, other, "--also", old, other])
+            one, two = out.getvalue().split("\n\n")
+            self.assertIn("18/20 -> 19/20", one)
+            self.assertIn("because another comparison of this call has runs without a list of them", one)
+            self.assertIn("19/20 -> 19/20", two)
+
+    def test_rooms_without_a_common_request(self):
+        with tempfile.TemporaryDirectory() as d:
+            a, b = (compare.runs_of(self.batch(d, n, ())) for n in "ab")
+            a = {k: x for k, x in a.items() if x["none"]["request"]["familiar"]}
+            self.assertEqual(compare.pair(a, b, rooms="familiar")["n"], 12 - 2)
+            with self.assertRaisesRegex(ValueError, "The 10 requests that the two have in common include none in unfamiliar rooms"):
+                compare.pair(a, b, rooms="unfamiliar")
+
+    def test_a_condition_that_some_requests_lack_is_named(self):
+        with tempfile.TemporaryDirectory() as d:
+            a, b = (compare.runs_of(self.batch(d, n, ())) for n in "ab")
+            self.assertEqual(compare.pair(a, b)["dropped"], {})                     # mid and tuned: nobody ran them
+            for i in (3, 4, 5):
+                del b[sets.DEV, i]["none"]
+            z = compare.pair(a, b)
+            self.assertEqual((z["conditions"], z["dropped"]), (["firstbuild"], dict(none=[0, 3])))
+            self.assertIn("NOT POOLED: none, which 0 of 20 requests lack in the first and 3 in the second", compare.text(dict(z, names=("a", "b"), comparisons=1)))
+
     def test_a_planner_that_was_patched_in_is_not_compared(self):
         with tempfile.TemporaryDirectory() as d:
             path = Path(self.batch(d, "a", ()))
@@ -579,13 +736,22 @@ class Comparing(unittest.TestCase):
         self.assertEqual(apart, rate([10] * 7 + [0] * 7, 10))                                   # the draws are fixed
         self.assertTrue(apart[0] < .24 and apart[1] > .76, apart)                               # sd .5 / 14 ** .5 = .134, times 2.24
         self.assertEqual(rate([10] * 14, 10)[1], 1.)
+        for n in (2, 15):                                                                       # n of n tasks: the one-sided bound
+            low, high = rate([5] * n, 5)
+            self.assertEqual((round(low ** n, 9), high), (.025, 1.))
+            self.assertAlmostEqual(rate([0] * n, 5)[1], 1. - low)
+        self.assertAlmostEqual(rate([5] * 15, 5)[0], .782, places=3)
+        self.assertEqual(rate([1, 1], 1)[0], .025 ** .5)                                        # below that of the requests, .34
+        self.assertEqual(compare.over_tasks([0] * 15, [10] * 15, compare.interval(150, 0, 0)), tuple(map(float, compare.interval(150, 0, 0))))     # a difference is no rate
         low, high = compare.over_tasks([5, 0, 0, 0, 0, 0], [10] * 6, compare.interval(60, 5, 0))
         self.assertLess(low, 0.)                                                                # one task of six carries the whole gain
         self.assertGreater(compare.interval(60, 5, 0)[0], 0.)
         with tempfile.TemporaryDirectory() as d:
             z = compare.pair(*(compare.runs_of(self.batch(d, n, lost)) for n, lost in (("a", range(0, 20, 2)), ("b", ()))))
         self.assertEqual((z["tasks"], z["gains"], z["tasks_p"]), (2, 10, 1.))                   # only cups gained
-        self.assertIn("if whole tasks are drawn again (2 tasks)", compare.text(dict(z, names=("a", "b"), comparisons=1)))
+        text = compare.text(dict(z, names=("a", "b"), comparisons=1))
+        self.assertIn("if whole tasks are drawn again (2 tasks)", text)
+        self.assertIn("only 1 of 2 tasks changed: the interval over tasks is too narrow then", text)
 
     def test_two_controllers_in_one_batch_and_a_failed_job(self):
         with tempfile.TemporaryDirectory() as d:
@@ -734,6 +900,124 @@ class Counting(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "no results of score.run:one, but of rig.timing:one"):
                 table.load([str(path)])
 
+    def hit(self, runs, *which):
+        for i, r in enumerate(runs):
+            if r["executed"]:
+                r["metrics"].update(hits=[HIT] * (i in which), hit_count=int(i in which))
+                verdict.judge(r)
+        return runs
+
+    def test_the_table_says_what_the_rule_for_hits_took(self):
+        with tempfile.TemporaryDirectory() as d:
+            runs, bad = table.load([batch(d, "a", self.hit(self.runs(), 0, 1))])
+            same, note = table.even(runs)
+            self.assertEqual((same, note), (runs, None))
+            text = table.text(table.summary(runs), runs, bad)
+            self.assertIn("2 of 3 executed runs went over it, highest peak 621 N", text)
+            self.assertIn("THE RULE FOR HARD HITS TOOK 1 RUNS FROM THE HEADLINE (known, none: 0)", text)
+            self.assertEqual([table.summary(runs)[-1][k] for k in ("with_touch", "delivered", "strict")], [1, 2, 1])
+            self.assertEqual([table.compact(runs[0])[k] for k in ("hits", "hit_N", "first_hit")], [1, 621.25, HIT])
+            self.assertEqual([table.compact(self.runs()[0])[k] for k in ("hits", "hit_N", "first_hit")], [None] * 3)
+            none, _ = table.load([batch(d, "none", self.hit(self.runs()))])
+            self.assertIn("0 of 3 executed runs went over it\nTHE RULE FOR HARD HITS TOOK 0 RUNS FROM THE HEADLINE", table.text(table.summary(none), none, []))
+            # Beside a run that has no list, every run is judged by the rule before.
+            mixed, _ = table.load([batch(d, "b", [*self.hit(self.runs(), 0, 1)[:3], self.runs()[3]])])
+            even, note = table.even(mixed)
+            self.assertIn("HARD HITS NOT COUNTED: 1 of 3 executed runs hold no list of them", note)
+            self.assertEqual(([r["delivered_with_touch"] for r in mixed], [r["delivered_with_touch"] for r in even]), ([False, False, False, True], [True, False, False, True]))
+            text = table.text(table.summary(even), even, bad, note=note)
+            self.assertIn(note, text)
+            self.assertNotIn("TOOK", text)
+
+    def test_all_of_all_is_a_bound_and_no_interval(self):
+        z = dict(tasks95=(.7820, 1.), with_touch=75, n=75)
+        self.assertEqual([table.by_task(x) for x in (z, dict(z, with_touch=74), dict(z, tasks95=(0., .218), with_touch=0), dict(z, tasks95=None))], [" >=78%", " 78-100%", " <=22%", "-"])
+
+    def scan(self, runs, **more):
+        """What score.grazes:one would give for these runs."""
+        rows = [dict(controller="known", who="known", set="x", index=r["request"]["index"], condition="none", final=r["hashes"]["final"], stepper="c", number=dict(room=2), uncounted={},
+                     kept=[dict(HIT, start=3.9, end=3.99, peak_N=4.), dict(HIT, start=4.002, end=4.1, peak_N=30.)], **more) for r in runs if r["executed"]]
+        return json.dumps(dict(status="done", commit="s", params={}, record=dict(grazes=rows))) + "\n"
+
+    def old(self):
+        runs = self.runs()
+        for i, r in enumerate(runs):
+            r["hashes"]["final"] = str(i)
+            r["metrics"]["observed"]["touches"] = []
+        return runs
+
+    def test_an_old_batch_is_judged_again(self):
+        from simq import store
+        with tempfile.TemporaryDirectory() as d, patch.object(store, "HOME", Path(d)):
+            (Path(d) / "results").mkdir()
+            old, scan = Path(batch(d, "results/old.jsonl", self.old())), Path(d) / "scan"
+            old.write_text("".join(json.dumps(dict(json.loads(x), job=n)) + "\n" for n, x in enumerate(old.read_text().splitlines())))
+            before = old.read_bytes()
+            scan.write_text(self.scan(self.old()))
+            with contextlib.redirect_stdout(io.StringIO()) as out:
+                grazes.join("old", [str(scan)], "new")
+            self.assertEqual(old.read_bytes(), before)
+            text = out.getvalue()
+            self.assertIn("4 simulated runs in 4 jobs, 3 executed; hits known in 3 of these", text)
+            self.assertRegex(text, r"delivered_with_touch +2 -> +0 +2 rows changed\n +delivered +2 -> +2 +0 rows changed\n +strict +1 -> +1 +0 rows changed")
+            self.assertIn("accident_s 4.0 -> 3.9", text)                    # the collision at 4 s began with a chatter
+            self.assertIn("anything else: 0 rows differ", text)
+            runs, _ = table.load(["new"])
+            self.assertEqual([[z["peak_N"] for z in r["metrics"].get("hits", ())] for r in runs], [[30.], [30.], [], [30.]])
+            self.assertEqual(table.origin(["new"])["rows"], [("old", "c" * 40)])
+            self.assertIsNone(table.even(runs)[1])
+            with self.assertRaisesRegex(ValueError, "is there already"):
+                grazes.join("old", [str(scan)], "new")
+            with patch.object(table, "unfinished", lambda names: 2 * (names == ["old"])), self.assertRaisesRegex(ValueError, "old is not finished: 2 jobs are open"):
+                grazes.join("old", [str(scan)], "newer")
+            self.assertFalse((Path(d) / "results/newer.jsonl").exists())
+            # A scan of today brings the hits and the date with it, and then a cut list of grazes does no harm.
+            rows = json.loads(scan.read_text())
+            for g in rows["record"]["grazes"]:
+                g.update(now=dict(hits=[HIT] * 2, hit_count=70, accident_s=3.8 if g["index"] == 1 else None), number=dict(room=70))
+            scan.write_text(json.dumps(rows) + "\n")
+            with contextlib.redirect_stdout(io.StringIO()) as out:
+                grazes.join("old", [str(scan)], "new", again=True)
+            self.assertIn("hits known in 3 of these", out.getvalue())
+            self.assertEqual([(r["metrics"]["hit_count"], r["metrics"]["observed"]["accident_s"]) for r in table.load(["new"])[0] if r["executed"]], [(70, None), (70, 3.8), (70, None)])
+            # Another final state, a step nobody saw, a cut list: the row stays as it was, and the table goes back to the old rule.
+            for g in rows["record"]["grazes"]:
+                del g["now"]
+            rows["record"]["grazes"][0]["final"] = "other"
+            rows["record"]["grazes"][1]["unread_steps"] = 20
+            rows["record"]["grazes"][2]["number"] = dict(room=41)
+            scan.write_text(json.dumps(rows) + "\n")
+            with contextlib.redirect_stdout(io.StringIO()) as out:
+                grazes.join("old", [str(scan)], "new", again=True)
+            self.assertIn("NOT KNOWN in 3", out.getvalue())
+            self.assertIn("3 of 3 executed runs hold no list", table.even(table.load(["new"])[0])[1])
+
+    def test_the_jobs_of_a_scan_keep_every_option(self):
+        """Options, planner, hand and conditions of package 3 go through as they are. A refused job needs no scan."""
+        params = [dict(set=sets.DEV, index=i, controller="camera", conditions=["none", "firstbuild-high"], options=dict(feel=dict(beside=.015), look=True), planner=dict(cabinet=True, wide=True), hand="sprung") for i in range(3)]
+        with tempfile.TemporaryDirectory() as d:
+            path, runs = Path(d) / "x", self.runs()
+            lines = [dict(status="done", job=i, params=p, commit="c", record=dict(runs=[r])) for i, (p, r) in enumerate(zip(params, (runs[0], runs[2], runs[1])))]
+            path.write_text("".join(json.dumps(x) + "\n" for x in [*lines, dict(status="error", job=3, params=params[0], record=None)]))
+            self.assertEqual(grazes.jobs(str(path), 40), [dict(tries=[params[0]]), dict(tries=[params[2]])])
+            path.write_text(json.dumps(dict(status="done", job=1, commit="c", params=dict(set="canister45"), record=dict(canister45=[]))) + "\n")
+            with self.assertRaisesRegex(ValueError, "ran on canister45"):
+                grazes.jobs(str(path), 40)
+
+    def test_the_baseline_by_the_new_rule(self):
+        """score/results: base03 is base02 with hits. Nothing in the columns delivered and strict, and two runs in the headline."""
+        old, new = (json.loads((Path(table.__file__).parent / f"results/{n}.json").read_text()) for n in ("base02", "base03"))
+        key = lambda r: (r["controller"], r["index"], r["condition"])
+        a, b = ({key(r): r for r in z["runs"]} for z in (old, new))
+        self.assertEqual((len(a), a.keys()), (1200, b.keys()))
+        differ = lambda *names: {k for k in a if any(a[k][n] != b[k][n] for n in names)}
+        self.assertEqual(differ("delivered", "strict", "executed", "refusal", "events", "final", "end_mm", "feel_N", "tip_N", "drop_mm", "interference", "end_s", "broke"), set())
+        self.assertEqual(differ("delivered_with_touch"), {("known", 74, "firstbuild"), ("known", 149, "firstbuild")})
+        self.assertEqual(differ("cause", "stage"), {("known", 74, "firstbuild"), ("known", 149, "firstbuild"), ("camera", 43, "firstbuild")})
+        self.assertEqual((new["hits"]["runs"], new["hits"]["known"], new["hits"]["taken"]), (1048, 1048, 2))
+        cell = next(z for z in new["table"] if (z["controller"], z["condition"], z["rooms"]) == ("known", "firstbuild", "all"))
+        self.assertEqual([cell[k] for k in ("with_touch", "delivered", "strict", "n")], [70, 72, 59, 150])
+
     def test_a_job_tried_again_counts_once(self):
         with tempfile.TemporaryDirectory() as d:
             path = Path(batch(d, "a", self.runs()[:1]))
@@ -763,6 +1047,29 @@ class Counting(unittest.TestCase):
         self.assertEqual((same, len(changed)), (3, 2))
         self.assertIn("delivered True -> False, cause none -> gripping", changed[0])
         self.assertEqual(len(regress.jobs()), 30)
+
+    def test_regression_check_names_what_the_new_rule_changed(self):
+        with tempfile.TemporaryDirectory() as d:
+            old, plain = self.runs(), self.runs()
+            new = self.hit(self.runs(), 0)
+            verdict.judge(new[3]).update(cause="carrying")                  # something else has changed as well
+            for r in (*old, *new, *plain):
+                r["hashes"]["final"] = "f"
+            name = batch(d, "new", new)
+            rows = {k: {n: v for n, v in r.items() if n not in ("hits", "hit_N", "first_hit")} for k, r in regress.rows(batch(d, "old", old))[0].items()}
+            reference = Path(d) / "reference.json"
+            reference.write_text(json.dumps(dict(commit="c" * 40, with_touch=dict(none=2, firstbuild=0), runs=rows)))
+            out = io.StringIO()
+            with patch.object(regress, "REFERENCE", reference), patch("sys.argv", ["regress", "check", name]), contextlib.redirect_stdout(out), self.assertRaises(SystemExit) as end:
+                regress.main()
+            self.assertEqual(end.exception.code, 1)
+            self.assertIn("same final state in 4 of 4 runs; 2 verdicts changed, 1 of them because hard hits count now", out.getvalue())
+            self.assertRegex(out.getvalue(), r"0 none mug same: .*  \(hard hits count now\)")
+            with contextlib.redirect_stdout(io.StringIO()) as out:
+                self.assertEqual(regress.equal(name, batch(d, "same", new)), 0)
+                self.assertEqual(regress.equal(name, batch(d, "plain", plain)), 1)
+            self.assertIn("4 of 4 runs", out.getvalue())
+            self.assertIn("2 of 4 runs", out.getvalue())
 
 
 if __name__ == "__main__":

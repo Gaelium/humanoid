@@ -23,7 +23,7 @@ class LateBuild(unittest.TestCase):
         self.root = Path(folder.name)
         (self.root / "rig").mkdir()
         (self.root / "native").mkdir()
-        for name in ("rig/fatal.h", "rig/kernel.c", "rig/planner.c", "native/build.sh"):
+        for name in ("rig/fatal.h", "rig/kernel.c", "rig/planner.c", "rig/contacts.c", "native/build.sh"):
             shutil.copy(ROOT / name, self.root / name)
         patch = mock.patch.object(native, "ROOT", self.root)
         patch.start()

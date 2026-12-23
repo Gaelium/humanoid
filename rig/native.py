@@ -1,4 +1,4 @@
-"""Opens the libraries that native/build.sh makes from rig/kernel.c and rig/planner.c."""
+"""Opens the libraries that native/build.sh makes from rig/kernel.c, rig/planner.c and rig/contacts.c."""
 import ctypes as ct
 from functools import lru_cache
 import hashlib
