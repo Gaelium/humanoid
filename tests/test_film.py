@@ -414,6 +414,17 @@ class Pictures(unittest.TestCase):
         self.assertEqual(cams[0], (turn, tilt))
         self.assertNotEqual(cams[1], cams[0])
 
+    def test_the_sentence_belongs_to_the_ring_and_numbers_to_their_units(self):
+        a, b, c = (dict(t=t, bad=bad, text=text) for t, bad, text in ((6.2, True, "a"), (8.2, True, "b"), (8.5, False, "c")))
+        take = SimpleNamespace(moments=[a, b, c], first=a)
+        self.assertEqual([(z := draw.caption(take, t)) and z["text"] for t in (6.1, 6.2, 8.1, 8.2, 10.6, 10.8, 20.)], [None, "a", "a", "b", "b", "a", "a"])
+        _, d = clip.canvas()
+        for text in ("6.2 s: The left fingers hit the table with up to 124 N", "The spoon ended 151 mm from its goal, 25 mm is allowed, and more"):
+            for width in range(300, 900, 40):
+                rows, _ = clip.lines(d, text, 32, width, most=9)
+                self.assertEqual(" ".join(rows), text)
+                self.assertFalse([r for r in rows if r.startswith(("N", "mm", "s:"))], rows)
+
     def test_no_measuring_points_in_the_picture(self):
         """MuJoCo draws sites as small balls: one hung between the fingers."""
         self.assertFalse(draw.bare().sitegroup.any())
@@ -767,6 +778,25 @@ class Real(unittest.TestCase):
         trial(self.tries, "p1-cup-01", self.at(5))
         z = match.index(self.films, [self.tries])
         self.assertEqual(z["trials_without_film"], ["p1-cup-01", "p1-cup-01.1"])
+
+    def test_a_repeat_does_not_take_the_film_of_the_try_that_broke_off(self):
+        trial(self.tries, "p1-cup-01", self.at(0), result=False)
+        (self.tries / "p1-cup-01.jsonl").rename(self.tries / "p1-cup-01.1.old")
+        trial(self.tries, "p1-cup-01", self.at(5))
+        film(self.films / "p1-cup-01.mp4", 3, at="2027-01-02T12:00:00Z")            # the first try, and the phone numbered the second
+        film(self.films / "p1-cup-01 (1).mp4", 3, at="2027-01-02T12:05:00Z")
+        z, said = self.main()
+        self.assertEqual({f["file"]: (f["trial"], f["sure"]) for f in z["films"]}, {"p1-cup-01 (1).mp4": ("p1-cup-01", True), "p1-cup-01.mp4": ("p1-cup-01", False)})
+        self.assertIn("recorded 5 min before that trial, over p1-cup-01.1", said)
+        z, _ = self.main("p1-cup-01.mp4", "p1-cup-01.1")
+        self.assertEqual((z["counts"]["with_film"], z["trials_without_film"]), (2, []))
+
+    def test_a_clock_an_hour_off_gives_guesses_only(self):
+        for n in range(3):
+            trial(self.tries, f"p1-cup-0{n}", self.at(60 * n))
+            film(self.films / f"IMG_{n}.mp4", 3, at=f"2027-01-02T{13 + n}:00:00Z")
+        z, _ = self.main()
+        self.assertEqual((z["counts"]["with_film"], z["counts"]["to_confirm"]), (0, 2))
 
     def test_a_log_that_was_cut_off_still_counts(self):
         trial(self.tries, "p1-cup-01", self.at(0), result=False)

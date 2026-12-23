@@ -23,6 +23,7 @@ from .clip import AMBER, FPS, GREEN, GREY, H, INK, NAVY, RED, TEAL, W, WHITE, fa
 HOLD = 1.5              # s the picture stops at the first event
 CARD = 4.               # s of end card
 LAST = 1.               # s of the last picture before the card
+RING = 2.5              # s of the run that a ring stays
 
 
 class Take(dict):
@@ -112,7 +113,7 @@ class Eye:
     def camera(self, t):
         return next((cam for a, b, cam in self.cuts if a <= t < b), self.cam)
 
-    def picture(self, t, long=2.5):
+    def picture(self, t, long=RING):
         """The picture at a time of the run, with a red ring around each place where something went wrong in the last ``long`` seconds. No ring
         where the place cannot be seen: it would lie around something else."""
         cam = self.camera(t)
@@ -154,6 +155,17 @@ def cuts(take, cam, size):
 def told_cuts(takes_cuts):
     """For the note of a clip: when another camera was on, and where it stood."""
     return [dict(from_s=round(a, 2), to_s=round(b, 2), azimuth=c.azimuth, elevation=c.elevation, distance=round(c.distance, 3)) for a, b, c in takes_cuts]
+
+
+def caption(take, t):
+    """The event that the sentence under a picture names: the one that has its ring just now, else the first that went wrong."""
+    return next((z for z in reversed(take.moments) if z["bad"] and 0 <= t + 1e-6 - z["t"] < RING), take.first if take.first and t >= take.first["t"] - 1e-6 else None)
+
+
+def elsewhere(draw, eye, t, x=20):
+    """Says that the picture jumped to another camera."""
+    if eye.camera(t) is not eye.cam:
+        pill(draw, x, 206, "Another camera, to show this place", 28, INK, AMBER)
 
 
 def speed_text(speed):
@@ -287,10 +299,9 @@ def single(take, ref, out, speed=1., watch=None, stills=None):
         else:
             header(draw, title, second, "still picture")
         side(draw, r, [z for z in shown if z["bad"]])
-        if eyes[0].camera(t) is not eyes[0].cam:
-            pill(draw, 20, 206, "Another camera, to show this place", 28, INK, AMBER)
+        elsewhere(draw, eyes[0], t)
         pill(draw, 20, 146, f"Step: {words.phase(take.phase(t))}" if r["executed"] else "The robot does not move", 34, INK, WHITE)
-        z = first if first and t >= first["t"] - 1e-6 else shown[-1] if shown else None
+        z = caption(take, t) or (shown[-1] if shown else None)
         if z:
             put(draw, 24, 1010, f"{z['t']:.1f} s: {z['text']}", 40, RED if z["bad"] else TEAL, True, width=W - 48)
         elif not r["executed"]:
@@ -360,6 +371,7 @@ def pair(takes, refs, out, speed=1., watch=None, stills=None):
         for n, (take, ref, eye) in enumerate(zip(takes, refs, eyes)):
             x, r, first = n * (W - HALF[0]), take["record"], take.first
             picture.paste(eye.picture(t), (x, 128))
+            elsewhere(draw, eye, t, x + 20)
             y = put(draw, x + 20, 128 + HALF[1] + 14, words.controller(r), 34, bold=True, width=HALF[0] - 40, most=2)
             y = put(draw, x + 20, y, ref.get("label") or "not labelled", 28, GREY, width=HALF[0] - 40)
             bar(draw, min(t, take.end), max(take.end, 1e-3), first, y + 22, x + 20, x + HALF[0] - 20, take["about"]["phases"])
@@ -368,8 +380,8 @@ def pair(takes, refs, out, speed=1., watch=None, stills=None):
                 word, color = verdict_words(r)
                 sign(draw, x + 60, y + 104, 32, r["delivered_with_touch"])
                 draw.text((x + 110, y + 78), word, font=face(44, True), fill=color)
-            if first and t >= first["t"] - 1e-6:
-                put(draw, x + (420 if over else 20), y + 66, f"{first['t']:.1f} s: {first['text']}", 32, RED, True, width=HALF[0] - (440 if over else 40), most=3)
+            if z := caption(take, t):
+                put(draw, x + (420 if over else 20), y + 66, f"{z['t']:.1f} s: {z['text']}", 32, RED, True, width=HALF[0] - (440 if over else 40), most=3)
         put(draw, 20, H - 44, "The robot is not told: " + words.errors(a["condition"]).split(": ", 1)[-1], 28, GREY, width=W - 40)
         return picture
 

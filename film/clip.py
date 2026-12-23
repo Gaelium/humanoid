@@ -32,7 +32,7 @@ def lines(draw, text, size, width, bold=False, most=9):
     """Text broken to a width; smaller letters if it needs more than ``most`` lines. -> (lines, size). Never cuts a word off."""
     while True:
         out = [""]
-        for word in text.split():
+        for word in re.findall(r"\d[\d.]* (?:N|mm|s|degrees)\b\S*|\S+", text):       # a number stays with its unit
             longer = (out[-1] + " " + word).strip()
             if draw.textlength(longer, font=face(size, bold)) <= width or not out[-1]:
                 out[-1] = longer
