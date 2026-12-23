@@ -10,6 +10,8 @@ additions that belong in files of other packages (listed in the answer of packag
 with a height error alone (``low+3``: hands 3 mm lower than believed) and the controller's own log in the record.
 
     python -m simq submit --batch NAME --track pkg3 --entry plant:one --jobs jobs.jsonl
+    plant/check_jobs.jsonl holds 60 jobs, 228 runs: 12 requests at five height errors and under mid and firstbuild, with
+    and without the options. They were used while building, so they check the code and measure nothing. A job looks like
     {"set": "dev150", "index": 4, "controller": "known", "conditions": ["none", "low+3"], "options": {"feel": true}, "hand": "broad"}
 """
 from contextlib import ExitStack

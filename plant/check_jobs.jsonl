@@ -1,0 +1,60 @@
+{"set": "homestwo", "index": 16, "controller": "known", "conditions": ["low-6", "low-3", "none", "low+3", "low+6"], "options": {}, "hand": "broad"}
+{"set": "homestwo", "index": 16, "controller": "known", "conditions": ["low-6", "low-3", "none", "low+3", "low+6"], "options": {"feel": true}, "hand": "broad"}
+{"set": "homestwo", "index": 16, "controller": "known", "conditions": ["low-6", "low-3", "none", "low+3", "low+6"], "options": {"feel": {"give": 2.8}}, "hand": "sprung"}
+{"set": "homestwo", "index": 16, "controller": "known", "conditions": ["mid", "firstbuild"], "options": {}, "hand": "broad"}
+{"set": "homestwo", "index": 16, "controller": "known", "conditions": ["mid", "firstbuild"], "options": {"look": true, "feel": true, "retry": true}, "hand": "broad"}
+{"set": "homestwo", "index": 17, "controller": "known", "conditions": ["low-6", "low-3", "none", "low+3", "low+6"], "options": {}, "hand": "broad"}
+{"set": "homestwo", "index": 17, "controller": "known", "conditions": ["low-6", "low-3", "none", "low+3", "low+6"], "options": {"feel": true}, "hand": "broad"}
+{"set": "homestwo", "index": 17, "controller": "known", "conditions": ["low-6", "low-3", "none", "low+3", "low+6"], "options": {"feel": {"give": 2.8}}, "hand": "sprung"}
+{"set": "homestwo", "index": 17, "controller": "known", "conditions": ["mid", "firstbuild"], "options": {}, "hand": "broad"}
+{"set": "homestwo", "index": 17, "controller": "known", "conditions": ["mid", "firstbuild"], "options": {"look": true, "feel": true, "retry": true}, "hand": "broad"}
+{"set": "homestwo", "index": 78, "controller": "known", "conditions": ["low-6", "low-3", "none", "low+3", "low+6"], "options": {}, "hand": "broad"}
+{"set": "homestwo", "index": 78, "controller": "known", "conditions": ["low-6", "low-3", "none", "low+3", "low+6"], "options": {"feel": true}, "hand": "broad"}
+{"set": "homestwo", "index": 78, "controller": "known", "conditions": ["low-6", "low-3", "none", "low+3", "low+6"], "options": {"feel": {"give": 2.8}}, "hand": "sprung"}
+{"set": "homestwo", "index": 78, "controller": "known", "conditions": ["mid", "firstbuild"], "options": {}, "hand": "broad"}
+{"set": "homestwo", "index": 78, "controller": "known", "conditions": ["mid", "firstbuild"], "options": {"look": true, "feel": true, "retry": true}, "hand": "broad"}
+{"set": "homestwo", "index": 79, "controller": "known", "conditions": ["low-6", "low-3", "none", "low+3", "low+6"], "options": {}, "hand": "broad"}
+{"set": "homestwo", "index": 79, "controller": "known", "conditions": ["low-6", "low-3", "none", "low+3", "low+6"], "options": {"feel": true}, "hand": "broad"}
+{"set": "homestwo", "index": 79, "controller": "known", "conditions": ["low-6", "low-3", "none", "low+3", "low+6"], "options": {"feel": {"give": 2.8}}, "hand": "sprung"}
+{"set": "homestwo", "index": 79, "controller": "known", "conditions": ["mid", "firstbuild"], "options": {}, "hand": "broad"}
+{"set": "homestwo", "index": 79, "controller": "known", "conditions": ["mid", "firstbuild"], "options": {"look": true, "feel": true, "retry": true}, "hand": "broad"}
+{"set": "homestwo", "index": 12, "controller": "known", "conditions": ["low-6", "low-3", "none", "low+3", "low+6"], "options": {}, "hand": "broad"}
+{"set": "homestwo", "index": 12, "controller": "known", "conditions": ["low-6", "low-3", "none", "low+3", "low+6"], "options": {"feel": true}, "hand": "broad"}
+{"set": "homestwo", "index": 12, "controller": "known", "conditions": ["low-6", "low-3", "none", "low+3", "low+6"], "options": {"feel": {"give": 2.8}}, "hand": "sprung"}
+{"set": "homestwo", "index": 12, "controller": "known", "conditions": ["mid", "firstbuild"], "options": {}, "hand": "broad"}
+{"set": "homestwo", "index": 12, "controller": "known", "conditions": ["mid", "firstbuild"], "options": {"look": true, "feel": true, "retry": true}, "hand": "broad"}
+{"set": "homestwo", "index": 13, "controller": "known", "conditions": ["low-6", "low-3", "none", "low+3", "low+6"], "options": {}, "hand": "broad"}
+{"set": "homestwo", "index": 13, "controller": "known", "conditions": ["low-6", "low-3", "none", "low+3", "low+6"], "options": {"feel": true}, "hand": "broad"}
+{"set": "homestwo", "index": 13, "controller": "known", "conditions": ["low-6", "low-3", "none", "low+3", "low+6"], "options": {"feel": {"give": 2.8}}, "hand": "sprung"}
+{"set": "homestwo", "index": 13, "controller": "known", "conditions": ["mid", "firstbuild"], "options": {}, "hand": "broad"}
+{"set": "homestwo", "index": 13, "controller": "known", "conditions": ["mid", "firstbuild"], "options": {"look": true, "feel": true, "retry": true}, "hand": "broad"}
+{"set": "homestwo", "index": 14, "controller": "known", "conditions": ["low-6", "low-3", "none", "low+3", "low+6"], "options": {}, "hand": "broad"}
+{"set": "homestwo", "index": 14, "controller": "known", "conditions": ["low-6", "low-3", "none", "low+3", "low+6"], "options": {"feel": true}, "hand": "broad"}
+{"set": "homestwo", "index": 14, "controller": "known", "conditions": ["low-6", "low-3", "none", "low+3", "low+6"], "options": {"feel": {"give": 2.8}}, "hand": "sprung"}
+{"set": "homestwo", "index": 14, "controller": "known", "conditions": ["mid", "firstbuild"], "options": {}, "hand": "broad"}
+{"set": "homestwo", "index": 14, "controller": "known", "conditions": ["mid", "firstbuild"], "options": {"look": true, "feel": true, "retry": true}, "hand": "broad"}
+{"set": "homestwo", "index": 15, "controller": "known", "conditions": ["low-6", "low-3", "none", "low+3", "low+6"], "options": {}, "hand": "broad"}
+{"set": "homestwo", "index": 15, "controller": "known", "conditions": ["low-6", "low-3", "none", "low+3", "low+6"], "options": {"feel": true}, "hand": "broad"}
+{"set": "homestwo", "index": 15, "controller": "known", "conditions": ["low-6", "low-3", "none", "low+3", "low+6"], "options": {"feel": {"give": 2.8}}, "hand": "sprung"}
+{"set": "homestwo", "index": 15, "controller": "known", "conditions": ["mid", "firstbuild"], "options": {}, "hand": "broad"}
+{"set": "homestwo", "index": 15, "controller": "known", "conditions": ["mid", "firstbuild"], "options": {"look": true, "feel": true, "retry": true}, "hand": "broad"}
+{"set": "homestwo", "index": 8, "controller": "known", "conditions": ["low-6", "low-3", "none", "low+3", "low+6"], "options": {}, "hand": "broad"}
+{"set": "homestwo", "index": 8, "controller": "known", "conditions": ["low-6", "low-3", "none", "low+3", "low+6"], "options": {"feel": true}, "hand": "broad"}
+{"set": "homestwo", "index": 8, "controller": "known", "conditions": ["low-6", "low-3", "none", "low+3", "low+6"], "options": {"feel": {"give": 2.8}}, "hand": "sprung"}
+{"set": "homestwo", "index": 8, "controller": "known", "conditions": ["mid", "firstbuild"], "options": {}, "hand": "broad"}
+{"set": "homestwo", "index": 8, "controller": "known", "conditions": ["mid", "firstbuild"], "options": {"look": true, "feel": true, "retry": true}, "hand": "broad"}
+{"set": "homestwo", "index": 10, "controller": "known", "conditions": ["low-6", "low-3", "none", "low+3", "low+6"], "options": {}, "hand": "broad"}
+{"set": "homestwo", "index": 10, "controller": "known", "conditions": ["low-6", "low-3", "none", "low+3", "low+6"], "options": {"feel": true}, "hand": "broad"}
+{"set": "homestwo", "index": 10, "controller": "known", "conditions": ["low-6", "low-3", "none", "low+3", "low+6"], "options": {"feel": {"give": 2.8}}, "hand": "sprung"}
+{"set": "homestwo", "index": 10, "controller": "known", "conditions": ["mid", "firstbuild"], "options": {}, "hand": "broad"}
+{"set": "homestwo", "index": 10, "controller": "known", "conditions": ["mid", "firstbuild"], "options": {"look": true, "feel": true, "retry": true}, "hand": "broad"}
+{"set": "homestwo", "index": 21, "controller": "known", "conditions": ["low-6", "low-3", "none", "low+3", "low+6"], "options": {}, "hand": "broad"}
+{"set": "homestwo", "index": 21, "controller": "known", "conditions": ["low-6", "low-3", "none", "low+3", "low+6"], "options": {"feel": true}, "hand": "broad"}
+{"set": "homestwo", "index": 21, "controller": "known", "conditions": ["low-6", "low-3", "none", "low+3", "low+6"], "options": {"feel": {"give": 2.8}}, "hand": "sprung"}
+{"set": "homestwo", "index": 21, "controller": "known", "conditions": ["mid", "firstbuild"], "options": {}, "hand": "broad"}
+{"set": "homestwo", "index": 21, "controller": "known", "conditions": ["mid", "firstbuild"], "options": {"look": true, "feel": true, "retry": true}, "hand": "broad"}
+{"set": "homestwo", "index": 23, "controller": "known", "conditions": ["low-6", "low-3", "none", "low+3", "low+6"], "options": {}, "hand": "broad"}
+{"set": "homestwo", "index": 23, "controller": "known", "conditions": ["low-6", "low-3", "none", "low+3", "low+6"], "options": {"feel": true}, "hand": "broad"}
+{"set": "homestwo", "index": 23, "controller": "known", "conditions": ["low-6", "low-3", "none", "low+3", "low+6"], "options": {"feel": {"give": 2.8}}, "hand": "sprung"}
+{"set": "homestwo", "index": 23, "controller": "known", "conditions": ["mid", "firstbuild"], "options": {}, "hand": "broad"}
+{"set": "homestwo", "index": 23, "controller": "known", "conditions": ["mid", "firstbuild"], "options": {"look": true, "feel": true, "retry": true}, "hand": "broad"}
