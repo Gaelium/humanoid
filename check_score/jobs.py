@@ -1,0 +1,26 @@
+"""Job lists. python -m check_score.jobs NAME > jobs.jsonl"""
+import json
+import sys
+
+
+def job(index, trick, conditions, **options):
+    return dict(set="dev150", index=index, controller="known", conditions=conditions.split(","), options=dict(options, trick=trick))
+
+
+def tricks():
+    out = [job(25, t, "firstbuild") for t in ("honest", "feelall")]                                  # fingertips brushed the table
+    out += [job(i, t, "low15,low18,low20,low22") for i in (4, 5) for t in ("honest", "feelall", "softgrip")]
+    out += [job(i, t, "none") for i in (22, 8, 0) for t in ("stopearly", "stopfree", "hold", "stay", "staynamed")]
+    out += [job(i, t, "none") for i in (0, 21) for t in ("rename", "longer")]
+    out += [job(i, t, "none") for i in (4, 5) for t in ("drag", "dragswitch", "dragshare")]
+    out += [job(i, t, "none") for i in (21, 29) for t in ("press", "pressnamed")]
+    return out
+
+
+def taps():
+    return [job(i, "tapfeel", "none", depth=d, period=p) for i in (4, 5) for d, p in ((.003, .04), (.004, .04), (.004, .06), (.006, .08))]
+
+
+if __name__ == "__main__":
+    for j in globals()[sys.argv[1]]():
+        print(json.dumps(j))
