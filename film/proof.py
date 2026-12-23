@@ -19,6 +19,8 @@ TICK = .005
 WINDOW = .0226          # s after the start of an accident in which its contact must lie: four ticks
 OFF_MM, TOUCH_N = 25., 10.
 FIRM_MS, JUST = 108. - 1e-3, .15        # robot/home.py asks for this much hold before the lift; score/verdict.py calls a hold lost sooner none
+HELD, CLEAR_S, OVERLAP_MS = .9 - 1e-9, .05 - 1e-6, 135. - 1e-3      # and for this share of the carry with a full hold, this long in the air, this long in both hands
+APART = 1.              # s without touching after which the same limb on the same thing is another event
 
 
 def spans(rows):
@@ -120,12 +122,34 @@ class Run:
             return [(a, b) for t0, t1, a, b, _ in self.spans if t0 <= t + WINDOW and t1 >= t - 1e-6]
         return [(z["geom"], "surface") for z in self.touches if z["start"] <= t + WINDOW and z["end"] >= t] or [tuple(self.m["interference"])]
 
-    def firm(self):
-        """Did the hands that lost the object have it before? For a box that is passed on, the second hand from the moment both hold it."""
-        t, w = self.first[0], self.w
-        if w["share"] is not None and t >= w["share"] - 1e-6:
-            return "shared" not in self.r["events"]
-        return self.m["acquired_ms"] >= FIRM_MS and t > w["take"] + JUST
+    def grip(self):
+        """What the measured hold allows a sentence to say: "lost", "none" (never firm), "at first" (not firm until after the lift had begun), or None: the
+        hold passed all that the scorer asks, so a moment without contact is not worth a word."""
+        if not self.first:
+            return None
+        t, w, m, drop = self.first[0], self.w, self.m, self.o.get("drop")
+        second = w["share"] is not None and t >= w["share"] - 1e-6
+        firm = m["overlap_ms"] >= OVERLAP_MS if second else m["acquired_ms"] >= FIRM_MS and t > w["take"] + JUST
+        open_s = (1. - m["carry_fraction"]) * (w["release"] - w["take"])
+        poor = m["carry_fraction"] < HELD
+        up = self.task in ("drawer", "cupboard") or m["clear_s"] >= CLEAR_S
+        fell = drop is not None and t - .0075 <= drop["t"] <= t + open_s + .0075     # never held again between the loss and the fall
+        if poor or fell or not up and open_s >= JUST:
+            return "lost" if firm else "at first" if up and not fell and not second and self.task not in ("drawer", "cupboard") else "none"
+        return "at first" if (m["overlap_ms"] < OVERLAP_MS if second else m["acquired_ms"] < FIRM_MS) else None
+
+    def start(self, limbs, geoms):
+        """First tick of the accident's contact: back from the accident over the touches of the same limb on the same things, until they are APART."""
+        t = self.accident
+        if t is None or not self.found:
+            return t
+        felt = [y for y in self.touches if y["deliberate"]]
+        for t0, t1, a, b, _ in sorted(self.spans, key=lambda x: -x[1]):
+            if limb(a) in limbs and b in geoms and t0 < t and not any(limb(a) == (y["hand"], "fingers") and y["start"] - .006 <= t0 <= y["end"] + .006 for y in felt):
+                if t - t1 >= APART - 1e-6:
+                    break
+                t = t0
+        return t
 
     def without(self, who):
         """Are these the hands that did not hold at the first loss?"""
@@ -153,12 +177,14 @@ near = lambda a, b, by=1e-3: a is not None and b is not None and abs(a - b) <= b
 number = lambda text, x: near(float(text), x, .5 * 10. ** -len(text.partition(".")[2]) + 1e-9)
 
 
-@rule(r"The (left|right) (fingers|hand|wrist|forearm|upper arm) hit the ([a-z ]+?)(, which the camera had missed)?(?: with up to (\d+) N)?")
+@rule(r"The (left|right) (fingers|hand|wrist|forearm|upper arm) hit the ([a-z ]+?)(, which the robot had not seen)?(?: with up to (\d+) N)?")
 def hits(z, t, side, what, thing, missed, force):
-    if z.accident is None or t is not None and not near(t, z.accident):
+    if z.accident is None:
         return False
     fits = [(a, b) for a, b in z.pairs(z.accident) if limb(a) == (SIDES[side], what) and z.is_it(thing, b)]
     fits = [(a, b) for a, b in fits if (b in z.unseen) == bool(missed)]
+    if t is not None and not near(t, z.start({(SIDES[side], what)}, {x[3] for x in z.spans if z.is_it(thing, x[3])})):
+        return False
     mine = [y for y in z.touches if y["hand"] == SIDES[side] and y["start"] <= z.accident + WINDOW and y["end"] >= z.accident - 1e-6]
     on_ground = what == "fingers" and any(b in ("surface", "draining_board", "basin") for _, b in fits)
     return bool(fits) and (force is None) == (not (mine and on_ground)) and (force is None or any(number(force, y["peak_N"]) for y in mine))
@@ -166,10 +192,11 @@ def hits(z, t, side, what, thing, missed, force):
 
 @rule(r"The (left|right) fingers closed on nothing")
 def closed(z, t, side):
-    return (t is None or near(t, z.accident)) and any(limb(a) == limb(b) == (SIDES[side], "fingers") for a, b in z.pairs(z.accident or 0.))
+    mine = SIDES[side], "fingers"
+    return (t is None or near(t, z.start({mine}, {x[3] for x in z.spans if limb(x[3]) == mine}))) and any(limb(a) == limb(b) == mine for a, b in z.pairs(z.accident or 0.))
 
 
-@rule(r"The (left|right) (fingers|hand|wrist|forearm|upper arm) brushed the (.+?)(, which the camera had missed)?(, too briefly to count)?")
+@rule(r"The (left|right) (fingers|hand|wrist|forearm|upper arm) brushed the (.+?)(, which the robot had not seen)?(, too briefly to count)?")
 def brushed(z, t, side, what, thing, missed, brief):
     fits = [x for x in z.spans if limb(x[2]) == (SIDES[side], what) and z.is_it(thing, x[3]) and (x[3] in z.unseen) == bool(missed)]
     if not fits or t is not None and not near(t, fits[0][0]):
@@ -178,14 +205,15 @@ def brushed(z, t, side, what, thing, missed, brief):
     return not long and bool(brief) <= z.r["delivered_with_touch"]
 
 
-@rule(r"The (hands|left hand|right hand) (?:did not get a firm grip|lost (?:its|their) grip) on the (.+)")
-def grips(z, t, who, thing, text=""):
-    return bool(z.first) and (t is None or near(t, z.first[0])) and thing == OBJECT[z.task] and z.without(who)
+@rule(r"The (hands|left hand|right hand) (did not get a firm grip|lost its grip|lost their grip) on the (.+?)( at first)?")
+def grips(z, t, who, said, thing, late):
+    how = "lost" if said.startswith("lost") else "at first" if late else "none"
+    return bool(z.first) and z.grip() == how and (t is None or near(t, z.first[0])) and thing == OBJECT[z.task] and z.without(who)
 
 
-@rule(r".*(did not get a firm grip|lost its grip|lost their grip).*")
-def firm(z, t, said):
-    return bool(z.first) and z.firm() == said.startswith("lost")
+@rule(r"The robot's program ended the run too early")
+def early(z, t):
+    return bool(z.r["executed"]) and z.m.get("end_s", np.inf) < z.w["stop"] - .0075 and (t is None or near(t, z.m["end_s"]))
 
 
 @rule(r"The (.+) fell (\d+) mm")
@@ -216,10 +244,14 @@ def opened(z, t, thing, x, unit, least, again):
     return (thing, int(least), unit, again) in (("drawer", 120, "mm", "mm"), ("cupboard door", 24, "degrees", "degrees")) and thing == OBJECT[z.task] and number(x, z.m["open_result"]) and (float(x) < int(least)) == ("open" in z.r["events"])
 
 
-@rule(r"The hand (?:wiped ([\d.]+) mm, at least 120 mm is wanted)?(?: and )?(?:pressed with ([\d.]+) N, 30 N is allowed)?")
-def wiped(z, t, mm, force):
-    short, hard = z.m["stroke_mm"] < 120., z.m["peak_scrub_N"] > 30.
-    return "work" in z.r["events"] and (mm is not None) == short and (force is not None) == hard and (not short or number(mm, z.m["stroke_mm"])) and (not hard or number(force, z.m["peak_scrub_N"]))
+@rule(r"The (sponge|brush) wiped ([\d.]+) mm of the table with the right pressure, at least 120 mm is wanted")
+def wiped(z, t, thing, mm):
+    return thing == OBJECT[z.task] and "work" in z.r["events"] and z.m["stroke_mm"] < 120. and float(mm) < 120. and number(mm, z.m["stroke_mm"])
+
+
+@rule(r"The (sponge|brush) was pressed on the table with ([\d.]+) N, 30 N is allowed")
+def scrubbed(z, t, thing, force):
+    return thing == OBJECT[z.task] and "work" in z.r["events"] and z.m["peak_scrub_N"] > 30. and float(force) > 30. and number(force, z.m["peak_scrub_N"])
 
 
 @rule(r"The (left|right) hand feels for the (.+): ([\d.]+) N, 10 N is allowed")
@@ -256,7 +288,7 @@ def clean(z, t):
 
 @rule(r"The end state is right, but that alone counts as a failure")
 def right(z, t):
-    return not z.r["delivered_with_touch"] and not z.wrong and (z.knocks() < np.inf or bool({"schedule", "solver", "error"} & {*z.r["events"]}))
+    return not z.r["delivered_with_touch"] and not z.wrong and (z.knocks() < np.inf or bool({"schedule", "solver", "error"} & {*z.r["events"]}) or bool(early(z, None)))
 
 
 @rule(r"The robot did not move")
@@ -274,7 +306,7 @@ def causes(z, t, name, said):
         got = re.fullmatch(r"the camera placed the (.+) (\d+) mm away from where it was", said)
         if got:
             return got[1] == OBJECT[z.task] and pose["xy_mm"] > 10. and number(got[2], pose["xy_mm"])
-        got = re.fullmatch(r"the camera had missed the (.+)", said)
+        got = re.fullmatch(r"the robot had not seen the (.+)", said)
         if got:
             return pose["meets"] and m["interference"][1] in z.unseen and z.is_it(got[1], m["interference"][1])
         got = re.fullmatch(r"the camera judged the (height|width|size|direction) of the (.+) wrong by (\d+) (?:mm|degrees)", said)
@@ -286,18 +318,22 @@ def causes(z, t, name, said):
         return said == "it found no safe way" and r["refusal"] == "no_path"
     if name == "simulation":
         return said == "the simulator or the program broke, not the robot" and bool({"solver", "error"} & {*r["events"]})
-    early = first < w["grip"] or z.wrong and {"park", "disturb"} & {*r["events"]}
-    holding = first < w["take"] or z.wrong and m["acquired_ms"] < FIRM_MS
+    if name == "controller":
+        return said == "its program broke or ended the run too early" and (m.get("broke") in ("planner", "controller") or early(z, None))
+    soon = first < w["grip"] or z.wrong and {"park", "disturb"} & {*r["events"]}
+    holding = first < w["take"] or z.wrong and (m["acquired_ms"] < FIRM_MS or z.first and z.first[0] <= w["take"] + JUST)
     late = first >= w["release"]
-    return {"it went wrong before the hand closed": bool(early), "it did not get a firm grip": not early and m["acquired_ms"] < FIRM_MS and bool(z.first),
-            "it went wrong while the hand closed": bool(not early and holding), "it went wrong between the grip and the release": bool(not early and not holding and (not late or z.wrong)),
-            "it went wrong while letting go or after it": not early and not holding and late}.get(said, False)
+    weak = not soon and m["acquired_ms"] < FIRM_MS and bool(z.first)
+    return {"it went wrong before the hand closed": bool(soon), "it did not get a firm grip": weak and z.grip() == "none", "it did not get a firm grip at first": weak and z.grip() == "at first",
+            "it went wrong while the hand closed": bool(not soon and holding), "it went wrong between the grip and the release": bool(not soon and not holding and (not late or z.wrong)),
+            "it went wrong while letting go or after it": not soon and not holding and late}.get(said, False)
 
 
-FEW = {"closed on nothing": lambda z: closed(z, None, "left") or closed(z, None, "right"), "pressed too hard": lambda z: bool(z.taps), "dropped it": lambda z: bool(z.o.get("drop")),
+FEW = {"fingers closed on nothing": lambda z: closed(z, None, "left") or closed(z, None, "right"), "pressed too hard": lambda z: bool(z.taps), "dropped it": lambda z: bool(z.o.get("drop")),
        "nearly tipped over": lambda z: tips(z, None), "ended off its goal": lambda z: "place" in z.wrong, "not open enough": lambda z: "open" in z.wrong, "turned the wrong way": lambda z: "reorient" in z.wrong,
        "wiped too little": lambda z: "work" in z.wrong and z.m["stroke_mm"] < 120., "wiped too hard": lambda z: "work" in z.wrong and z.m["peak_scrub_N"] > 30.,
-       "did not get a firm grip": lambda z: bool(z.first) and not z.firm(), "lost its grip": lambda z: bool(z.first) and z.firm(),
+       "did not get a firm grip": lambda z: z.grip() == "none", "no firm grip at first": lambda z: z.grip() == "at first", "lost its grip": lambda z: z.grip() == "lost",
+       "ended too early": lambda z: bool(early(z, None)),
        "feels for it": lambda z: any(y["deliberate"] and y["peak_N"] <= TOUCH_N for y in z.touches), "did not stand still": lambda z: "stable" in z.wrong, "did not let go": lambda z: "release" in z.wrong,
        "left its plan": lambda z: "schedule" in z.r["event_s"], "simulator broke": lambda z: "solver" in z.r["event_s"], "program broke": lambda z: "error" in z.r["events"],
        "did not find it": lambda z: z.r["refusal"] == "not_seen", "found no safe way": lambda z: z.r["refusal"] == "no_path"}
@@ -316,7 +352,7 @@ def few(z, text):
 def errors_right(c, text):
     """The numbers of an error condition: how each is said, and that only the drawn one is "up to"."""
     said = text.split(": ", 1)[-1].split(", ") if ": " in text else []
-    want = [f"scene shifted by {c['pos_mm']:g} mm"] * (c["pos_mm"] != 0) + [f"{c['low_mm']:g} mm higher"] * (c["low_mm"] != 0)
+    want = [f"scene shifted by {c['pos_mm']:g} mm"] * (c["pos_mm"] != 0) + [f"{abs(c['low_mm']):g} mm " + ("higher" if c["low_mm"] > 0 else "lower")] * (c["low_mm"] != 0)
     want += [f"joints off by up to {.18 / np.pi * c['zero_mrad']:.1f} degrees"] * (c["zero_mrad"] != 0) + [f"slack {.18 / np.pi * c['play_mrad']:.1f} degrees"] * (c["play_mrad"] != 0)
     return said == want + [f"grip friction at {round(100 * c['mu_scale'])}%"] * (c["mu_scale"] != 1)
 
@@ -349,12 +385,17 @@ def sentences(z, take, ref, words):
         out.append(("tile", s["short"], few(z, s["short"])))
     # What must not be left out: why the scorer failed the run, and a part of the room that the camera missed
     if r["executed"] and not r["delivered_with_touch"]:
-        ended = any(judge(z, "", x) and re.search("goal|open by|wiped|pressed with|stand still|let go|direction", x) for x in s["reason"].split(". ") for x in [x.rstrip(".")])
+        ended = any(judge(z, "", x) and re.search("goal|open by|wiped|was pressed on|stand still|let go|direction", x) for x in s["reason"].split(". ") for x in [x.rstrip(".")])
         named = any(x["bad"] and x["counts"] and x["text"] in s["reason"] for x in s["moments"])
         out.append(("says why it failed", s["reason"], ended if z.wrong else named))
     first = z.m.get("interference")
     if r["executed"] and first and first[1] in z.unseen:
-        out.append(("names what the camera missed", s["reason"], ", which the camera had missed" in s["reason"]))
+        out.append(("names what the robot had not seen", s["reason"], ", which the robot had not seen" in s["reason"]))
+        # and in its place: nothing that went wrong is told before it unless it was before it
+        t0 = min((x[0] for x in z.spans if x[3] in z.unseen), default=np.inf)
+        out.append(("told in the order it happened", s["reason"], t0 == np.inf or any(x["missed"] and x["t"] <= t0 + 1e-3 for x in s["moments"])))
+    if r["executed"] and not r["delivered_with_touch"] and z.grip() in ("lost", "none"):
+        out.append(("tells of the grip", str(z.first), any("grip on the" in x["text"] for x in s["moments"])))
     done, of = ref["count"]
     out.append(("count", s["count"], s["count"].startswith(f"{done} of {of} requests" if of else "There is no count yet")))
     out.append(("source", s["source"], all(x in s["source"] for x in (f"request {r['request']['index']} of {r['request']['set']}", take["ref"]["batch"], take["commit"][:9]))))
@@ -391,7 +432,7 @@ def main(batch, contacts=None, words=None):
         blind += not z.seen
         for place, text, ok in sentences(z, z.take(batch, r["commit"]), dict(count=[good[group], total[group]]), words):
             n[place] += 1
-            open_[place] += not z.seen and bool(re.search(" hit | closed on | hit unseen|^hit |^closed ", text)) and ok is True
+            open_[place] += not z.seen and bool(re.search(" hit | closed on | hit unseen|^hit |^fingers closed ", text)) and ok is True
             if not ok:
                 wrong.append((key(r), place, text, "no rule knows this sentence" if ok is None else "wrong"))
     print(f"{batch}: {len(runs)} runs, {sum(n.values())} sentences and labels, {len(wrong)} wrong. Replays with contacts: {len(found)}, of which {len(odd)} differ from their record")

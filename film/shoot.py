@@ -19,6 +19,7 @@ from simq import store
 from . import MUJOCO, ROOT, SIM, named, safe
 
 FREE = ("plan_s", "sim_s", "metrics.order")     # what a repeat may change: two clocks, and the place among the conditions of its job
+FILES = {"take.json", "model.mjb", "take.npz"}  # all that a take holds
 
 
 class Differs(RuntimeError):
@@ -113,9 +114,16 @@ def kept(p):
     return "values" in old["compared"]
 
 
+def only_a_take(out):
+    """Raises unless the place is free or holds a take and nothing else: no other folder is ever replaced."""
+    if out.exists() and not (out.is_dir() and (out / "take.json").is_file() and {x.name for x in out.iterdir()} <= FILES):
+        raise SystemExit(f"{out} is there already and is not a take, so it is not replaced")
+
+
 def job(p):
     """simq entry. Leaves the take in p["out"], or raises Differs and leaves nothing."""
     out = safe(p["out"])
+    only_a_take(out)
     if kept(p):
         return dict(out=str(out), already=True, same_final_state=True, final=p["record"]["hashes"].get("final"))
     tmp, old = (safe(out.with_name(f"{out.name}.{word}{os.getpid()}")) for word in ("part", "old"))
@@ -130,6 +138,7 @@ def job(p):
         take = dict(format="film-take/1", simulated=True, ref=p["ref"], commit=p["commit"], mujoco=MUJOCO, same_final_state=p["record"]["executed"] or None,
                     compared=dict(values=n, hashes=len(p["record"]["hashes"])), about=said["about"], record=p["record"], files={f: sha(tmp / f) for f in ("model.mjb", "take.npz")})
         (tmp / "take.json").write_text(json.dumps(take, indent=1))
+        only_a_take(out)                        # once more: the replay took a while
         if out.exists():                        # the older take of this record, see kept
             out.rename(old)
         tmp.rename(out)

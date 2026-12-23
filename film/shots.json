@@ -9,13 +9,13 @@
    "batch": "base02",
    "controller": "known",
    "options": {},
-   "label": "baseline, not yet checked"
+   "label": "baseline"
   },
   "camera": {
    "batch": "base02",
    "controller": "camera",
    "options": {},
-   "label": "baseline, not yet checked"
+   "label": "baseline"
   },
   "best": {
    "waits": "package 3's steps verified"

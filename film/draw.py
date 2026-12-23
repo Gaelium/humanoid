@@ -134,7 +134,7 @@ class Eye:
         out = Image.fromarray(self.r.render())
         if event and 0 <= t + 1e-6 - event["t"] < long:
             for point, _ in self.spots(event, cam):
-                self.mark(out, view.project(point, cam, *self.size), f"{event['missed']}, not seen by the camera" if event["missed"] and self.size[0] > W // 3 else "")
+                self.mark(out, view.project(point, cam, *self.size), f"{event['missed']} the robot had not seen" if event["missed"] and self.size[0] > W // 3 else "")
         return out
 
     def mark(self, picture, spot, label=""):
@@ -500,8 +500,8 @@ def grid(takes, refs, out, speed=1., watch=None, stills=None):
         if of != len(takes) and of:
             text += f"; {done} of the first {of} requests"
         put(draw, 24, H - foot + 2, text, 42, bold=True, width=W - 48)
-        if any(z["record"]["executed"] and not z["record"]["delivered_with_touch"] and not words.ending(z["record"])[0] for z in takes):
-            put(draw, 24, H - 84, "A run in which the robot hit something on the way is a failure, even if the object ended right.", 28, GREY, width=W - 48)
+        if line := words.although(takes):
+            put(draw, 24, H - 84, line, 28, GREY, width=W - 48)
         put(draw, 24, H - 48, "Every request is shown, failures too. The replays end in the same states as the scored runs. Not a real robot.", 30, GREY, width=W - 48)
         return last
     return roll(out, clock, frame, ending, watch, stills, cameras=cams)

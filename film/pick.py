@@ -126,7 +126,7 @@ def table_path(batch):
 
 def keep(pick, folder=None):
     """Write a pick once. The commit may move on as long as the rule and its answer stay. What a batch is called is no part of a pick:
-    film/draw.py reads the label from shots.json, so that "not yet checked" can go when it was checked."""
+    film/draw.py reads the label from shots.json, so it can change when a batch has been checked."""
     folder = safe(folder or SIM / "picks")
     folder.mkdir(parents=True, exist_ok=True)
     path = safe(folder / f"{named(pick['clip'])}.json")

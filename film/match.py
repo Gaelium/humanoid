@@ -7,9 +7,14 @@ real arm that has no line, because the program broke off. A film belongs to a tr
   id         when the trial's id stands in its file name; capitals, spaces and other separators do not matter
   record     when the trial's record names the file
   time       when it was recorded over exactly one trial that has no film yet, and no other film was
-A tie by id or record is certain only if the film was recorded during that trial. All others, and every tie by time alone, are guesses: they
-are printed for the owner to confirm and do not count. Nor does a film count that gives no picture. Anything else is left open and
-listed. A missing film does not void a trial, but the count says how many are missing.
+A tie by id or record is certain only if the film was recorded during that trial and during no other one. All others, and every tie by time
+alone, are guesses: they are printed for the owner to confirm and do not count. A phone does not say whether it stamps a film with its start or
+its end, so both readings are tried: when trials follow each other quickly, a time often fits two of them, and the card in the film decides.
+Nor does a film count that gives no picture. Anything else is left open and listed. A missing film does not void a trial, but the count says
+how many are missing.
+
+The index work/films/real.json is that of work/films/real and of no other folder. An index of other films needs a file of its own (--out), and
+nothing in it can make a film real: see certain.
 """
 import datetime
 import json
@@ -86,12 +91,14 @@ def trials(folders):
                 if real:
                     broken += [f"{folder / 'tries.jsonl'}: two lines for {name}, the last one counts"] * (name in rows)
                     rows[name] = r
-        logs = {}
+        logs, called = {}, {}                                   # called: the id that the run printed, which a repeat may share with an earlier try
         for p in (*sorted(folder.glob("*.jsonl")), *sorted(folder.glob("*.old"))):          # .old, from arm/run.py: an earlier motion of that name
             if p.name != "tries.jsonl":
                 got = logged(p)
                 if got:
-                    logs[p.name.removesuffix(".old") if p.suffix == ".old" else str(got[0].get("trial") or p.stem)] = p, *got
+                    set_aside, said = p.suffix == ".old", got[0].get("trial")
+                    name = p.name.removesuffix(".old") if set_aside else str(said or p.stem)
+                    logs[name], called[name] = (p, *got), str(said or re.sub(r"\.\d+$", "", name) if set_aside else name)
                 else:
                     try:                                        # another kind of record is no trouble
                         json.loads(p.read_text(errors="replace").split("\n", 1)[0])
@@ -104,12 +111,13 @@ def trials(folders):
             start, from_file = when((r or {}).get("started_at") or head.get("started_at")), False
             if start is None and path:                          # the log was closed when the arm had stopped
                 start, from_file = datetime.datetime.fromtimestamp(path.stat().st_mtime, UTC) - datetime.timedelta(seconds=length), True
+            said = called.get(name, name)
             if name in out:                                     # for example the calibration motion of a second calibration
                 name = f"{folder.name}-{name}"
             if name in out:
                 raise SystemExit(f"Trial {name} is there twice")
             seconds = length if length is not None else (r or {}).get("duration_s", 0.)
-            out[name] = dict(trial=name, folder=str(folder), log=path and path.name, log_sha256=path and sha(path), has_result=r is not None, worked=r and r["delivered"],
+            out[name] = dict(trial=name, id=said, folder=str(folder), log=path and path.name, log_sha256=path and sha(path), has_result=r is not None, worked=r and r["delivered"],
                              stop=stop or (r or {}).get("metrics", {}).get("stop"), said=(r or {}).get("film"), start=start,
                              start_from="date of the log file" if from_file else "record" if start else None, seconds=seconds)
     return out, unread, broken
@@ -120,16 +128,17 @@ def filmed(folder):
     for p in sorted(Path(folder).rglob("*")):
         if not p.is_file():
             continue
-        if p.suffix.lower() not in KINDS:
-            other.append(str(p.relative_to(folder)))
+        away = Path(folder).resolve() not in p.resolve().parents
+        if p.suffix.lower() not in KINDS or away:
+            other.append(str(p.relative_to(folder)) + " (a link to a file somewhere else: copy the film itself)" * away)
             continue
         z = clip.probe(p)
         opens = bool(z["seconds"]) and clip.opens(p)
         f = dict(file=str(p.relative_to(folder)), sha256=sha(p), bytes=p.stat().st_size, seconds=z["seconds"], picture=z["size"], recorded=z["recorded"],
-                 readable=opens, trial=None, tied_by=None, sure=False, notes=[])
+                 readable=opens, trial=None, tied_by=None, sure=False, fits=[], notes=[])
         if not opens:
             f["notes"].append("no picture comes out of this file: it does not count as a film")
-        elif z["seconds"] > 2. and p.suffix.lower() not in (".hevc", ".h265", ".h264") and not clip.opens(p, z["seconds"] - 1.):
+        elif p.suffix.lower() not in (".hevc", ".h265", ".h264") and not clip.whole(p, z["seconds"]):
             f["notes"].append("breaks off: its last second cannot be read")
         if z["size"] and z["size"][0] < z["size"][1]:
             f["notes"].append(f"portrait format ({z['size'][0]} x {z['size'][1]}): the plan asks for landscape, so turn the phone")
@@ -166,16 +175,16 @@ def ago(gap):
     return (f"{s:.0f} s" if s < 90 else f"{s / 60:.0f} min" if s < 5400 else f"{s / 3600:.1f} h") + (" before" if gap.total_seconds() < 0 else " after")
 
 
-def agrees(film, trial, known):
-    """Does the time of recording speak for this trial? If the film covers another trial and not this one, it does not."""
-    gap = apart(film, trial)
-    return gap is not None and abs(gap) <= SLACK and (covers(film, trial) or not any(covers(film, t) for t in known.values()))
+def fits(film, known):
+    """The trials during which the film may have been recorded, by either reading of its time stamp."""
+    return [n for n, t in known.items() if (gap := apart(film, t)) is not None and abs(gap) <= SLACK]
 
 
 def tie(films, known, confirmed=()):
     """Fills trial, tied_by, sure and notes of the films. confirmed: the owner's decisions, the last one of a film counts."""
     names, decided = {n: plain(n) for n in known}, {c["sha256"]: c for c in confirmed}
     for f in films:
+        f["fits"] = fits(f, known)
         c = decided.get(f["sha256"])
         if c and (c["trial"] is None or c["trial"] in known and stamp(known[c["trial"]]["start"]) == c["started_at"]):
             f.update(trial=c["trial"], tied_by="confirmed", sure=True)
@@ -185,9 +194,10 @@ def tie(films, known, confirmed=()):
         stem = plain(Path(f["file"]).stem)
         there = [n for n, p in names.items() if p in stem]
         longest = [n for n in there if not any(names[n] != names[m] and names[n] in names[m] for m in there)]
-        if len(longest) == 1:                                   # of two ids that lie in each other, as 01 and 01.1, the time decides
-            fit = [n for n in there if agrees(f, known[n], known)]
-            f.update(trial=fit[0] if len(fit) == 1 else longest[0], tied_by="id")
+        if len(longest) == 1:                                   # of two ids that lie in each other, as 01 and 01.1, and of tries with one id, the time decides
+            same = [n for n, t in known.items() if n in there or t["id"] in {known[m]["id"] for m in there}]
+            fit = [n for n in same if n in f["fits"]]
+            f.update(trial=fit[0] if len(fit) == 1 else longest[0], tied_by="id", named=there)
         elif there:
             f["notes"].append(f"its name fits several trials: {', '.join(longest)}")
         elif ID.search(stem):
@@ -199,19 +209,24 @@ def tie(films, known, confirmed=()):
         elif f["trial"] and said and said != [f["trial"]]:
             f["notes"].append(f"the record of {', '.join(said)} names this file, " + ("the owner confirmed" if f["tied_by"] == "confirmed" else "its name says") + f" {f['trial']}")
         if f["trial"] and f["tied_by"] in ("id", "record"):
-            t, gap = known[f["trial"]], apart(f, known[f["trial"]])
-            f["sure"] = agrees(f, t, known) and said in ([], [f["trial"]])
-            over = [n for n, u in known.items() if n != f["trial"] and covers(f, u)]
+            t, gap, named = known[f["trial"]], apart(f, known[f["trial"]]), f.pop("named", [f["trial"]])
+            over = [n for n in f["fits"] if n != f["trial"]]
+            f["sure"] = f["trial"] in f["fits"] and not over and f["trial"] in named and said in ([], [f["trial"]])
             what = "its name says" if f["tied_by"] == "id" else "a record names it for"
-            if gap is None:
+            if f["trial"] not in named:
+                f["notes"].append(f"{what} {t['id']}, an id that several tries have, and it was recorded during {f['trial']}")
+            elif gap is None:
                 f["notes"].append(f"{what} {f['trial']}, but " + ("the file does not say when it was recorded" if not f["recorded"] else "the time of that trial is not known"))
-            elif not agrees(f, t, known):
-                f["notes"].append(f"{what} {f['trial']}, but it was recorded " + (f"{ago(gap)} that trial" if gap else "only partly during that trial") + f", over {', '.join(over)}" * bool(over))
+            elif f["trial"] not in f["fits"]:
+                f["notes"].append(f"{what} {f['trial']}, but it was recorded {ago(gap)} that trial" + f", during {', '.join(over)}" * bool(over))
+            elif over:
+                f["notes"].append(f"{what} {f['trial']}, but its time also fits {', '.join(over)}: the card in the film decides")
+        f.pop("named", None)
     open_films = [f for f in films if f["trial"] is None and not f["tied_by"] and f["readable"]]
     open_trials = [t for n, t in known.items() if n not in {f["trial"] for f in films if f["readable"]}]
-    fits = [(f, t) for f in open_films for t in open_trials if covers(f, t)]
-    for f, t in fits:
-        if sum(g is f for g, _ in fits) == 1 and sum(u is t for _, u in fits) == 1:
+    over = [(f, t) for f in open_films for t in open_trials if covers(f, t)]
+    for f, t in over:
+        if sum(g is f for g, _ in over) == 1 and sum(u is t for _, u in over) == 1:
             f.update(trial=t["trial"], tied_by="time")
             f["notes"].append(f"recorded over {t['trial']}: a guess by the clock alone")
         else:
@@ -232,12 +247,12 @@ def index(folder, tries, confirmed=()):
     films, other = filmed(folder)
     tie(films, known, confirmed)
     have = lambda n, sure: [f["file"] for f in films if f["trial"] == n and f["readable"] and f["sure"] is sure]
-    rows = [dict(trial=n, films=have(n, True), to_confirm=have(n, False), unreadable=[f["file"] for f in films if f["trial"] == n and not f["readable"]], said=t["said"], worked=t["worked"],
+    rows = [dict(trial=n, id=t["id"], films=have(n, True), to_confirm=have(n, False), unreadable=[f["file"] for f in films if f["trial"] == n and not f["readable"]], said=t["said"], worked=t["worked"],
                  stop=t["stop"], has_result=t["has_result"], started_at=stamp(t["start"]), start_from=t["start_from"], seconds=round(t["seconds"], 1), log=t["log"], log_sha256=t["log_sha256"],
                  folder=t["folder"]) for n, t in known.items()]
     bare = [r["trial"] for r in rows if not r["films"] and not r["to_confirm"]]
     good = [f for f in films if f["readable"]]
-    return dict(format="film-index/2", made=stamp(datetime.datetime.now(UTC)), films_folder=str(folder), tries_folders=[str(t) for t in tries],
+    return dict(format="film-index/2", made=stamp(datetime.datetime.now(UTC)), films_folder=str(Path(folder).resolve()), tries_folders=[str(t) for t in tries],
                 counts=dict(trials=len(rows), with_film=sum(bool(r["films"]) for r in rows), to_confirm=sum(bool(r["to_confirm"]) and not r["films"] for r in rows), without_film=len(bare),
                             films=len(good), films_without_trial=sum(f["trial"] is None for f in good), unreadable=len(films) - len(good), trials_with_several_films=sum(len(r["films"]) > 1 for r in rows)),
                 trials_without_film=bare, films_without_trial=[f["file"] for f in good if f["trial"] is None], confirmed=list(confirmed),
@@ -249,8 +264,9 @@ def report(z):
     out = [f"{c['with_film']} of {c['trials']} real trials have a film for certain, {c['to_confirm']} have one to confirm, {c['without_film']} have none; "
            f"{c['films']} films, {c['films_without_trial']} without a trial" + f", {c['unreadable']} more files that cannot be read" * bool(c["unreadable"])]
     by = dict(id="its name", record="its record", time="the clock alone")
+    more = lambda f: [n for n in f["fits"] if n != f["trial"]]
     out += [f"  TO CONFIRM: {f['file']} -> {f['trial']}, by {by[f['tied_by']]}. After looking at the card in the film: python -m film confirm {f['file']!r} {f['trial']}"
-            for f in z["films"] if f["trial"] and f["readable"] and not f["sure"]]
+            + f" (or {' or '.join(more(f))}, if the card says that)" * bool(more(f)) for f in z["films"] if f["trial"] and f["readable"] and not f["sure"]]
     said = {r["trial"]: r["said"] for r in z["trials"]}
     out += [f"  no film: {n}" + f" (the record says: {said[n]})" * bool(said[n]) for n in z["trials_without_film"]]
     out += [f"  no trial: {n}" for n in z["films_without_trial"]]
@@ -267,18 +283,33 @@ def old(out):
     if not out.exists():
         return {}
     try:
-        return json.loads(out.read_text())
+        z = json.loads(out.read_text())
     except ValueError:
         raise SystemExit(f"{out} cannot be read and may hold the owner's decisions. Move it aside by hand, then run this again") from None
+    if not isinstance(z, dict) or not str(z.get("format")).startswith("film-index/"):
+        raise SystemExit(f"{out} is there and is no index of films, so it is not written over")
+    return z
+
+
+def index_of(films, out):
+    """Where the index of this folder goes. real.json beside the real films is theirs alone: it holds the owner's decisions."""
+    films, mine = Path(films).resolve(), FILMS / "real.json"
+    for real in (REAL, WORK / "films" / "real"):
+        if Path(out or mine).resolve() == (real.parent / "real.json").resolve() and films != real.resolve():
+            raise SystemExit(f"{films} is not the folder {real}, so its index does not go into {real.parent / 'real.json'}. Name another file with --out")
+    return safe(out or mine)
 
 
 def main(films=None, tries=(), out=None, confirm=None, ask=input):
-    films, out = films or REAL, safe(out or FILMS / "real.json")
+    films = Path(films or REAL)
     if not films.is_dir():
         raise SystemExit(f"No folder {films}")
+    out = index_of(films, out)
     if films.resolve() in (out.resolve(), *out.resolve().parents):
         raise SystemExit("The index does not go into the folder of the films")
     before = old(out)
+    if before and Path(before["films_folder"]).resolve() != films.resolve():
+        raise SystemExit(f"{out} is the index of {before['films_folder']}, not of {films}. It is not written over: name another file with --out")
     if confirm and not tries:
         tries = [Path(t) for t in before.get("tries_folders", ())]
     tries = tries or sorted(p for p in WORK.glob("*/private/*") if p.is_dir())
@@ -304,16 +335,22 @@ def decision(z, name, trial, ask):
     if ask is input and not sys.stdin.isatty():
         raise SystemExit("This is the owner's decision. Run it yourself in a terminal window; no program answers the question")
     print(f"{f['file']}: recorded {f['recorded'] or 'at an unknown time'}, {f['seconds']:.0f} s long\n{trial}: " + (f"started {t['started_at']}, {t['seconds']:.0f} s long" if t else "this film shows no trial"))
-    if ask(f"Have you looked at the film, and does its card say {trial}? Type yes " if t else "Have you looked at the film, and does it show no trial? Type yes ").strip().lower() != "yes":
+    twice = [x["trial"] for x in z["trials"] if t and x["id"] == t["id"] and x is not t]
+    if ask(f"Have you looked at the film, and does its card say {t['id']}" + f", and is it the try that began at {t['started_at']}, not {' or '.join(twice)}" * bool(twice) + "? Type yes " if t else "Have you looked at the film, and does it show no trial? Type yes ").strip().lower() != "yes":
         raise SystemExit("Nothing changed")
     return dict(file=f["file"], sha256=f["sha256"], trial=t and trial, started_at=t and t["started_at"], confirmed_at=stamp(datetime.datetime.now(UTC)))
 
 
-def certain(film, log, out=None):
-    """-> (film, trial) as they stand in the index, if match has tied this very film to the trial of this very log for certain. film/beside.py
-    asks before it calls a film real."""
-    z = old(out or FILMS / "real.json")
-    f = next((f for f in z.get("films", ()) if f["sha256"] == sha(film)), None)
+def certain(film, log):
+    """-> (film, trial) as they stand in the index, if this film lies in the folder of the real films, and match has tied it to the trial of this
+    very log for certain, in the index of that folder. film/beside.py asks before it calls a film real."""
+    real, path, mine = REAL.resolve(), Path(film).resolve(), FILMS / "real.json"
+    if real not in path.parents:
+        raise SystemExit(f"{film} does not lie in {REAL}: only a film that the owner has put there can be called real")
+    z = old(mine)
+    if z and Path(z["films_folder"]).resolve() != real:
+        raise SystemExit(f"{mine} is the index of {z['films_folder']}, not of {REAL}. Run python -m film match first")
+    f = next((f for f in z.get("films", ()) if (real / f["file"]).resolve() == path and f["sha256"] == sha(film)), None)
     t = next((t for t in z.get("trials", ()) if t["log_sha256"] == sha(log)), None)
     if not f or not t:
         raise SystemExit(f"{film if not f else log} is not in the index of the real films. Run python -m film match first")

@@ -138,6 +138,16 @@ def opens(path, at=0.):
         video.close()
 
 
+def whole(path, seconds):
+    """Is the film there to its end? One look at its last second as a rule. Some formats (.mts) cannot be entered so late, when the last whole
+    picture lies further back. Then the film is read through, and it is whole if that gives as many seconds as it should have."""
+    if seconds <= 2. or opens(path, seconds - 1.):
+        return True
+    said = subprocess.run([ff.get_ffmpeg_exe(), "-nostdin", "-hide_banner", "-threads", "2", "-i", str(path), "-map", "0:v:0", "-f", "null", "-"], capture_output=True, text=True, errors="replace").stderr
+    at = re.findall(r"time=(\d+):(\d+):([\d.]+)", said)
+    return bool(at) and int(at[-1][0]) * 3600 + int(at[-1][1]) * 60 + float(at[-1][2]) > seconds - 1.
+
+
 def frames(path, start=0., seconds=None, size=None, fps=FPS):
     """Pictures of a film from ``start`` on, at ``fps``, fitted into size with bars if the shape differs."""
     more = ["-r", str(fps)]

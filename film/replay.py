@@ -16,8 +16,8 @@ import sys
 
 
 class Observer:
-    """Joint positions at every 5 ms tick, and where the robot touched something it should not. The name is one of those that
-    score/leaks.py refuses in a controller's reach."""
+    """Joint positions at every 5 ms tick, and where the robot touched something it should not. The name is one of those that the scorer refused
+    in a controller's reach while both ran in one process: older records are replayed with that scorer."""
 
     def __init__(self):
         self.robot, self.t, self.q, self.phases, self.touches = None, [], [], [], []

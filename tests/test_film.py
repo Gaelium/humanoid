@@ -24,7 +24,7 @@ import film as package
 from film import beside, board, clip, draw, match, pick, proof, reel, replay as again, shoot, view, words
 from rig import g7 as sim, record
 from robot.home import state_hash
-from score import conditions, controllers, leaks, replay, sets
+from score import closed, conditions, controllers, leaks, sets
 from tests.test_score_verdict import run as made
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -115,18 +115,22 @@ class Repeats(unittest.TestCase):
 
 class Hidden(unittest.TestCase):
     def test_no_controller_can_import_films(self):
-        self.assertNotIn("film", replay.OPEN)
-        with tempfile.TemporaryDirectory() as d:                # the folder in which score/replay.py runs a controller again
-            for name in replay.OPEN:
-                os.symlink(ROOT / name, Path(d) / name)
-            said = subprocess.run([sys.executable, "-I", "-B", "-c", f"import sys; sys.path.insert(0, {d!r}); import control; import film"], cwd=d, capture_output=True, text=True)
-        self.assertIn("No module named 'film'", said.stderr)
-        self.assertIn("Observer", leaks.FORBIDDEN)
-        self.assertEqual(again.Observer.__name__, "Observer")   # so a controller that holds it is refused
+        """Tried from inside the closed process that runs every planner and controller, by name and by path."""
+        self.assertNotIn("film", closed.LINKS)
+        ways = dict(name="import film", path=f"import sys; sys.path.insert(0, {str(ROOT)!r}); import film", file=f"open({str(ROOT / 'film' / 'replay.py')!r})",
+                    films=f"import os; os.listdir({str(package.WORK / 'films')!r})")
+        with tempfile.TemporaryDirectory() as d:
+            for name, code in ways.items():
+                (Path(d) / "sly.py").write_text(f"def plan():\n    {code}\n")
+                with self.subTest(name), patch.dict(closed.LINKS, {"sly.py": Path(d) / "sly.py"}), closed.Closed() as box:
+                    with self.assertRaisesRegex(closed.Broken if name == "name" else leaks.Leak, "No module named 'film'" if name == "name" else "closed to it"):
+                        box.plan("sly:plan", (), {})
 
     def test_nothing_on_the_robot_side_uses_films(self):
-        for name in (*replay.OPEN, "score"):
-            for path in (ROOT / name).glob("*.py"):
+        for name in (*closed.LINKS, "score"):
+            for path in [ROOT / name] if name.endswith(".py") else (ROOT / name).glob("*.py"):
+                if not path.exists():                           # controllers.py is a link to score/controllers.py
+                    continue
                 if (name, path.name) == ("robot", "film.py"):
                     continue
                 for node in ast.walk(ast.parse(path.read_text())):
@@ -198,9 +202,9 @@ class Picks(unittest.TestCase):
             self.assertLessEqual({*c["of"]}, {*plan["who"]}, name)
         for part in plan["reel"]["parts"]:
             self.assertTrue(part["clip"] in plan["clips"], part)
-        for who in plan["who"].values():                        # until the lead says that it was reproduced
+        for who in plan["who"].values():                        # two separate agents reproduced it (STATUS.md, 23 December)
             if who.get("batch") == "base02":
-                self.assertEqual(who["label"], "baseline, not yet checked")
+                self.assertEqual(who["label"], "baseline")
 
 
 class Pictures(unittest.TestCase):
@@ -213,7 +217,7 @@ class Pictures(unittest.TestCase):
                     r.update(condition=record.clean(vars(c)) if not isinstance(c, dict) else c, controller="camera", options=dict(feel=True, retry=True))
                     r["condition"].setdefault("name", name)
                     picture, d = clip.canvas()
-                    draw.header(d, words.TASKS[task], f"{words.room(r).capitalize()}, camera controller, {words.errors(r['condition'], True)}, baseline, not yet checked", "picture stopped", "12.3 s of 45.6 s")
+                    draw.header(d, words.TASKS[task], f"{words.room(r).capitalize()}, camera controller, {words.errors(r['condition'], True)}, baseline", "picture stopped", "12.3 s of 45.6 s")
                     draw.side(d, r, None)
         self.assertEqual({*seen}, {"SIMULATED"})
         self.assertEqual(len(seen), len(words.TASKS) * len(conditions.CONDITIONS))
@@ -227,11 +231,11 @@ class Pictures(unittest.TestCase):
         self.assertIn("extra step", words.phase("+Second look"))
         self.assertEqual(words.reason(made(refusal="no_path"), []), "The robot did not move.")
         self.assertEqual(words.cause(made(refusal="no_path")), "Cause: refusing, it found no safe way")
-        for few in ("hit unseen cabinet", "brushed unseen cabinet", "hit the canister", "hit the draining board", "hit the cabinet below", "hit the right upper arm", "did not get a firm grip", "nearly tipped over",
+        for few in ("fingers closed on nothing", "no firm grip at first", "ended too early", "hit unseen cabinet", "brushed unseen cabinet", "hit the canister", "hit the draining board", "hit the cabinet below", "hit the right upper arm", "did not get a firm grip", "nearly tipped over",
                     "turned the wrong way", "did not stand still", "found no safe way"):
             draw.strip(clip.canvas(size=(372, 222))[1], (372, 222), False, few)
         self.assertEqual(words.told(dict(count=[15, 30])), "15 of 30 requests delivered by this controller with these errors")
-        self.assertIn("(baseline, not yet checked)", words.told(dict(count=[15, 30], label="baseline, not yet checked")))
+        self.assertIn("(baseline)", words.told(dict(count=[15, 30], label="baseline")))
 
     def take(self, r, touches=(), hands="a", article=("cup",)):
         return dict(record=r, touches=[(t, a, b, [0., 0., 1.]) for t, a, b in touches], about=dict(article=list(article), hands=list(hands), phases=[]), ref=dict(batch="x", index=0), commit="0" * 40)
@@ -239,24 +243,69 @@ class Pictures(unittest.TestCase):
     def test_a_grip_that_never_was_is_not_called_lost(self):
         for held, event, t, text in ((0., True, 6.7, "The left hand did not get a firm grip on the mug"), (90., True, 6.7, "The left hand did not get a firm grip on the mug"),
                                      (120., False, 8., "The left hand lost its grip on the mug")):
-            r = made([("acquire", 6.7)] * event + [("place", 16.)], first_loss=[t, "Lift", ""], acquired_ms=held, end_mm=200.)
+            r = made([("acquire", 6.7)] * event + [("pair", 12.), ("lift", 12.), ("place", 16.)], first_loss=[t, "Lift", ""], acquired_ms=held, end_mm=200., carry_fraction=.1)
             z, = words.moments(self.take(r))
             self.assertEqual((z["text"], z["t"], z["at"]), (text, t, ["a"]))        # and the ring goes to the hand, not to the middle of the mug
         self.assertEqual(words.cause(r), "Cause: carrying, it went wrong between the grip and the release")
-        r = made([("acquire", 6.7), ("place", 16.)], first_loss=[6.7, "Lift", "b"], acquired_ms=0., end_mm=200.4, task="bowl")
+        r = made([("acquire", 6.7), ("pair", 12.), ("lift", 12.), ("place", 16.)], first_loss=[6.7, "Lift", "b"], acquired_ms=0., end_mm=200.4, task="bowl", carry_fraction=0.)
         z, = words.moments(self.take(r, hands="ab", article=["wall0"]))
         self.assertEqual((z["text"], z["short"], z["at"]), ("The left hand did not get a firm grip on the bowl", "did not get a firm grip", ["a"]))
         self.assertEqual(words.reason(r, [z]), "The left hand did not get a firm grip on the bowl. The bowl ended 200 mm from its goal, 25 mm is allowed.")
         self.assertEqual(words.cause(r), "Cause: gripping, it did not get a firm grip")
         r["metrics"]["first_loss"] = [6.7, "Lift", ""]
         self.assertEqual([words.moments(self.take(r, hands="ab"))[0][k] for k in ("text", "at")], ["The hands did not get a firm grip on the bowl", ["a", "b"]])
-        r = made([("place", 16.)], first_loss=[9.1, "Yield", "a"], acquired_ms=120., end_mm=200., task="handoff")        # the second hand loses what it held
+        r = made([("pair", 12.), ("place", 16.)], first_loss=[9.1, "Yield", "a"], acquired_ms=120., end_mm=200., task="handoff", carry_fraction=.5)       # the second hand loses what it held
         r["metrics"]["observed"]["windows"] = dict(r["metrics"]["observed"]["windows"], share=9.)
         self.assertEqual(words.moments(self.take(r, hands="ab"))[0]["text"], "The right hand lost its grip on the box")
+
+    def loose(self, r, hands="a", article=("cup",), **contacts):
+        """-> (sentences about the grip, what film/proof.py says of a run in which only they could be wrong)"""
+        take, ref = self.take(r, hands=hands, article=article, **contacts), dict(count=[1, 2], batch="x", controller="known", options={}, index=0, condition="none")
+        return [z["text"] for z in words.moments(take) if "grip" in z["text"]], proof.clip(take, ref)
+
+    def test_a_tick_without_contact_is_no_lost_grip(self):
+        """Request 70 of base02, known, firstbuild: 50 ms without contact in 21.75 s of carrying, and 7 s later the open hand hits the table. The film had
+        stopped at the first of these ticks and said that the hand lost its grip on the box."""
+        w = dict(grip=12.78, take=14.48, share=29.46, release=36.23, stop=41.23)
+        r = made([("collision", 36.425), ("slip", 36.23)], task="handoff", interference=["blpad", "surface"], first_loss=[29.55, "Yield", ""], acquired_ms=120., overlap_ms=150., clear_s=14.42,
+                 carry_fraction=.9977, end_mm=12.3)
+        r["metrics"]["observed"].update(windows=w, touches=[dict(start=36.4282, end=38.09, hand="b", peak_N=9.4, deliberate=False, geom="blpad")])
+        r["cause"] = "releasing"
+        take = self.take(r, [(36.43 + .005 * n, "blpad", "surface") for n in range(9)], "ab", ["box"])
+        z, = words.moments(take)
+        self.assertEqual((z["text"], z["t"]), ("The right fingers hit the table with up to 9 N", 36.425))
+        self.assertEqual(words.reason(r, [z]), "The right fingers hit the table with up to 9 N. The end state is right, but that alone counts as a failure.")
+        self.assertEqual(proof.clip(take, dict(count=[1, 2])), [])
+        # film/proof.py finds the old sentence by the numbers of the hold
+        found = proof.Run(r, dict(contacts=proof.spans([(t, a, b, *p) for t, a, b, p in take["touches"]]), about=take["about"]))
+        self.assertFalse(proof.judge(found, "", "The right hand lost its grip on the box"))
+        self.assertFalse(proof.few(found, "lost its grip"))
+        with patch.object(words, "hold", lambda r, who: "lost"):
+            self.assertTrue(any("lost its grip" in x for x in proof.clip(take, dict(count=[1, 2]))))
+
+    def test_a_grip_is_lost_only_when_a_check_of_the_scorer_says_so(self):
+        base = dict(first_loss=[8., "Transfer", ""], acquired_ms=120., overlap_ms=0., clear_s=2., carry_fraction=.95, end_mm=60.)
+        lost, late, none = (f"The left hand {x}" for x in ("lost its grip on the mug", "did not get a firm grip on the mug at first", "did not get a firm grip on the mug"))
+        fell = lambda t: dict(t=t, held=True, phase="Transfer", fall_mm=20.)
+        for events, more, want in (((), {}, []), (("pair",), dict(carry_fraction=.6), [lost]), (("lift",), dict(clear_s=0.), [lost]),
+                                   (("lift",), dict(clear_s=0., carry_fraction=.999), []),                              # request 136, camera: never up, but held but for one tick
+                                   ((), dict(drop=fell(8.2)), [lost]), ((), dict(drop=fell(11.)), []),                   # it fell 3 s later: another moment
+                                   (("acquire",), dict(first_loss=[6.7, "Lift", ""], acquired_ms=0.), [late]),           # request 5, known, mid: held 96 % of the way
+                                   (("acquire", "pair"), dict(first_loss=[6.7, "Lift", ""], acquired_ms=0., carry_fraction=.85), [late]),
+                                   (("acquire", "pair", "lift"), dict(first_loss=[6.7, "Lift", ""], acquired_ms=0., carry_fraction=.1, clear_s=0.), [none]),
+                                   ((), dict(first_loss=[6.75, "Lift", ""]), []), (("pair",), dict(first_loss=[6.75, "Lift", ""], carry_fraction=.1), [late])):
+            r = made([(e, 12.) for e in events] + [("place", 16.)], **dict(base, **more))
+            with self.subTest(events=events, more=more):
+                self.assertEqual(self.loose(r), (want, []))
+        r = made([("acquire", 6.7), ("pair", 12.), ("open", 16.)], task="drawer", open_result=40., **dict(base, first_loss=[6.7, "Pull", ""], acquired_ms=0., carry_fraction=.5))
+        self.assertEqual(self.loose(r, article=["knob0"]), (["The left hand did not get a firm grip on the drawer"], []))                         # there is no lift to speak of
 
     def test_only_what_is_drawn_is_up_to(self):
         c = conditions.CONDITIONS["firstbuild"].record()
         self.assertEqual(words.errors(c), "errors of a first build: scene shifted by 10 mm, 6 mm higher, joints off by up to 0.3 degrees, slack 0.9 degrees, grip friction at 70%")
+        low = dict(c, low_mm=-6.)                                                               # the scene lower than the robot thinks
+        self.assertIn("6 mm lower", words.errors(low))
+        self.assertTrue(proof.errors_right(low, words.errors(low)))
         a, b = (conditions.Errors(conditions.CONDITIONS["firstbuild"], seed) for seed in (1, 2))
         self.assertTrue(all(np.isclose(np.hypot(*e.shift[:2]), .010) and np.isclose(e.shift[2], .006) and np.ptp(np.abs(e.zero)) > .001 and np.abs(e.zero).max() <= .005 for e in (a, b)))
 
@@ -279,17 +328,77 @@ class Pictures(unittest.TestCase):
         r = made([("tip", 5.885)], interference=["abeltcase", "upper_unit"], unseen=["upper_unit"], pose=dict(meets=True), task="scrubber", end_mm=2.3)
         self.assertEqual(r["cause"], "seeing")
         z = words.moments(self.take(r, [(5.82, "abeltcase", "upper_unit"), (5.825, "abeltcase", "upper_unit"), (5.835, "abeltcase", "upper_unit")]))
-        self.assertEqual([(x["t"], x["text"], x["at"], x["missed"]) for x in z], [(5.82, "The left forearm brushed the wall cabinet, which the camera had missed", [[0., 0., 1.]], "wall cabinet"),
+        self.assertEqual([(x["t"], x["text"], x["at"], x["missed"]) for x in z], [(5.82, "The left forearm brushed the wall cabinet, which the robot had not seen", [[0., 0., 1.]], "wall cabinet"),
                                                                                     (5.885, "The robot came close to tipping over", [], "")])
-        self.assertEqual(words.reason(r, z), "The left forearm brushed the wall cabinet, which the camera had missed. The robot came close to tipping over. The end state is right, but that alone counts as a failure.")
-        self.assertEqual((words.cause(r), words.short(r, z)), ("Cause: seeing, the camera had missed the wall cabinet", "brushed unseen cabinet"))
+        self.assertEqual(words.reason(r, z), "The left forearm brushed the wall cabinet, which the robot had not seen. The robot came close to tipping over. The end state is right, but that alone counts as a failure.")
+        self.assertEqual((words.cause(r), words.short(r, z)), ("Cause: seeing, the robot had not seen the wall cabinet", "brushed unseen cabinet"))
         hard = made([("collision", 5.83)], interference=["abeltcase", "upper_unit"], unseen=["upper_unit"], pose=dict(meets=True))
         z = words.moments(self.take(hard, [(5.6, "abeltcase", "upper_unit"), *((5.835 + .005 * n, "abeltcase", "upper_unit") for n in range(5))]))
-        self.assertEqual([x["text"] for x in z], ["The left forearm hit the wall cabinet, which the camera had missed"])      # brushed and hit: one event
+        self.assertEqual([(x["t"], x["text"]) for x in z], [(5.6, "The left forearm hit the wall cabinet, which the robot had not seen")])      # brushed and hit: one event, at its first touch
         fine = made(interference=["aupper", "side_return"], end_mm=5.)
         z = words.moments(self.take(fine, [(5.6, "aupper", "side_return")]))
         self.assertEqual(([x["bad"] for x in z], words.reason(fine, z)), ([False], "No collision, no drop, and nothing was pressed too hard. The mug ended 5 mm from its goal, 25 mm is allowed. "
                                                                                    "The left upper arm brushed the side panel, too briefly to count."))
+
+    def test_the_cabinet_comes_before_the_tipping_that_it_brought_about(self):
+        """Request 76 of base02, camera, none: the wrist chatters along the unseen cabinet from 5.475 s on, the robot nearly tips at 5.535 s, and the scorer has its
+        20 ms in one piece only at 6.21 s."""
+        r = made([("tip", 5.535), ("collision", 6.21), ("acquire", 6.7), ("pair", 12.), ("lift", 12.), ("place", 16.)], interference=["ayoke", "upper_unit"], unseen=["upper_unit"],
+                 pose=dict(meets=True), end_mm=100.4, tip_mm=20., first_loss=[6.7, "Lift", ""], acquired_ms=0., clear_s=0., carry_fraction=0.)
+        self.assertEqual(r["cause"], "seeing")
+        rows = [(t, "ayoke", "upper_unit") for t in (5.475, 5.48, 5.485, 5.495, 5.505, 5.54, 5.7, 5.95, *np.arange(6.215, 6.245, .005))]
+        take, ref = self.take(r, rows), dict(count=[1, 2])
+        take["touches"][0][3][:] = [1., 2., 3.]
+        z = words.moments(take)
+        self.assertEqual([(x["t"], x["text"]) for x in z[:2]], [(5.475, "The left wrist hit the wall cabinet, which the robot had not seen"), (5.535, "The robot came close to tipping over")])
+        self.assertEqual((z[0]["at"], z[0]["missed"]), ([[1., 2., 3.]], "wall cabinet"))                  # and the ring goes where it touched first
+        self.assertEqual(words.reason(r, z), "The left wrist hit the wall cabinet, which the robot had not seen. The mug ended 100 mm from its goal, 25 mm is allowed.")
+        self.assertEqual(proof.clip(take, ref), [])
+        late = sorted((dict(x, t=6.21) if x["missed"] else x for x in z), key=lambda x: x["t"])             # the scorer's time, as before
+        with patch.object(words, "moments", lambda take: late):
+            self.assertTrue(any("in the order it happened" in x for x in proof.clip(take, ref)))
+        # Another limb at the same cabinet is another event, and so is the same one a second later
+        for rows, want in (([(5.475, "afore", "upper_unit")], [(5.475, "The left forearm brushed the wall cabinet"), (5.535, "The robot came close"), (6.21, "The left wrist hit the wall cabinet")]),
+                           ([(4.9, "ayoke", "upper_unit")], [(4.9, "The left wrist brushed the wall cabinet"), (5.535, "The robot came close"), (6.21, "The left wrist hit the wall cabinet")])):
+            take = self.take(r, [*rows, *((t, "ayoke", "upper_unit") for t in np.arange(6.215, 6.245, .005))])
+            self.assertEqual([(x["t"], x["text"][:len(y[1])]) for x, y in zip(words.moments(take), want)], want)
+            self.assertEqual(proof.clip(take, ref), [])
+
+    def test_a_knock_that_the_robot_could_have_known_is_dated_the_same_way(self):
+        """And a deliberate touch just before is no part of the accident."""
+        r = made([("tip", 8.3), ("collision", 8.5)], interference=["acarrier", "cup"], tip_mm=20., end_mm=4., acquired_ms=120.)
+        take = self.take(r, [(8.2, "acarrier", "cup"), *((8.505 + .005 * n, "apalm", "cup") for n in range(5))])
+        self.assertEqual([x["t"] for x in words.moments(take)], [8.2, 8.3])
+        self.assertEqual(proof.clip(take, dict(count=[1, 2])), [])
+        r = made([("collision", 8.5)], interference=["alpad", "surface"], end_mm=4.)
+        r["metrics"]["observed"]["touches"] = [dict(start=8., end=8.1, hand="a", peak_N=3., deliberate=True, geom="alpad"), dict(start=8.505, end=8.6, hand="a", peak_N=8., deliberate=False, geom="alpad")]
+        take = self.take(r, [*((8. + .005 * n, "alpad", "surface") for n in range(5)), *((8.505 + .005 * n, "alpad", "surface") for n in range(5))])
+        self.assertEqual([(x["t"], x["bad"]) for x in words.moments(take) if "hit" in x["text"]], [(8.5, True)])
+
+    def test_a_program_that_breaks_or_stops_early(self):
+        """The cause "controller" of the scorer since 23 December."""
+        r = made(end_s=9., end_mm=3., tip_mm=60.)
+        self.assertEqual((r["cause"], r["metrics"]["cut_short"]), ("controller", True))
+        take = self.take(r)
+        z, = words.moments(take)
+        self.assertEqual((z["t"], z["text"], words.short(r, [z])), (9., "The robot's program ended the run too early", "ended too early"))
+        self.assertEqual(words.cause(r), "Cause: controller, its program broke or ended the run too early")
+        self.assertEqual(proof.clip(take, dict(count=[1, 2])), [])
+        r = made([("error", 0.)], refusal="other", broke="planner")
+        self.assertEqual((r["cause"], words.short(r, []), proof.clip(self.take(r), dict(count=[1, 2]))), ("controller", "program broke", []))
+
+    def test_the_line_under_a_grid_names_what_failed_the_runs_that_ended_right(self):
+        """The line spoke of hitting something under a run that failed because a hand closed on nothing."""
+        def tile(r, *moments):
+            return type("T", (dict,), dict(moments=[dict(t=1., text=x, short=x, bad=True, counts=True, missed="", at=[], brief=False) for x in moments]))(record=r)
+        shut, hit, off, fine = made([("collision", 9.)], end_mm=9.), made([("collision", 9.)], end_mm=9.), made([("collision", 9.), ("place", 16.)], end_mm=90.), made(end_mm=2.)
+        self.assertEqual(words.although([tile(fine), tile(off, "hit the table")]), "")
+        self.assertEqual(words.although([tile(shut, "fingers closed on nothing"), tile(fine)]), "A run in which the robot closed its fingers on nothing is a failure, even if the object ended right.")
+        self.assertEqual(words.although([tile(shut, "fingers closed on nothing"), tile(hit, "hit the bin"), tile(hit, "nearly tipped over")]),
+                         "A run in which the robot hit something, closed its fingers on nothing or nearly tipped over is a failure, even if the object ended right.")
+        every = ("hit the bin", "fingers closed on nothing", "pressed too hard", "nearly tipped over", "dropped it", "ended too early")
+        for some in (every, every[:3], every[1:4], every[2:5], every[3:]):                      # and it fits
+            clip.put(clip.canvas()[1], 24, 0, words.although([tile(hit, x) for x in some]), 28, width=clip.W - 48)
 
     def test_the_contact_of_the_accident_is_named_not_the_first_one(self):
         """Request 55 of base02, known: five contacts of the arm with a side panel, none 20 ms long, and 5 s later the hand hits the table."""
@@ -304,9 +413,9 @@ class Pictures(unittest.TestCase):
                         (seen, "Cause: seeing, the camera did not find the mug."), (made(task="drawer", open_result=153.2), "The drawer is open by 153 mm, at least 120 mm is wanted")):
             z = self.take(r)
             box = SimpleNamespace(moments=[], **{"__getitem__": None})
-            card = draw.last_card(type("T", (dict,), dict(moments=[]))(z), dict(count=[1, 2], label="baseline, not yet checked"))
+            card = draw.last_card(type("T", (dict,), dict(moments=[]))(z), dict(count=[1, 2], label="baseline"))
             self.assertIn(want, " ".join(row[0] for row in card))
-            self.assertIn("(baseline, not yet checked)", " ".join(row[0] for row in card))
+            self.assertIn("(baseline)", " ".join(row[0] for row in card))
             draw.card(Image.new("RGB", (clip.W, clip.H)), card, r["delivered_with_touch"])
         for why in record.CAUSES[1:]:
             self.assertTrue(why == "seeing" or words.STAGES[why])
@@ -316,13 +425,14 @@ class Pictures(unittest.TestCase):
 
     def test_the_checker_knows_a_wrong_sentence(self):
         """film/proof.py must not say yes to everything: each of these is wrong in one place."""
-        r = made([("collision", 8.85), ("acquire", 6.7), ("place", 16.)], interference=["blpad", "surface"], end_mm=200.4, task="bowl", first_loss=[6.7, "Lift", "a"], acquired_ms=0.)
+        r = made([("collision", 8.85), ("acquire", 6.7), ("pair", 12.), ("lift", 12.), ("place", 16.)], interference=["blpad", "surface"], end_mm=200.4, task="bowl", first_loss=[6.7, "Lift", "a"],
+                 acquired_ms=0., carry_fraction=0., clear_s=0.)
         r["metrics"]["observed"]["touches"] = [dict(start=8.84, end=9.3, hand="b", peak_N=6.34, deliberate=False, geom="blpad"), dict(start=8.87, end=9.3, hand="a", peak_N=9.03, deliberate=False, geom="alpad")]
         r["cause"], r["metrics"]["observed"]["windows"], r["metrics"]["first_loss"][0] = "reaching", dict(grip=9., take=9.5, share=None, release=12., stop=16.), 9.5
         z = proof.Run(r, dict(contacts=[[8.855, 9.3, "blpad", "surface", [0, 0, 0]], [8.875, 9.3, "alpad", "surface", [0, 0, 0]]], about=dict(hands=["a", "b"], article=["wall0"])))
         right = ("The right fingers hit the table with up to 6 N", "The right hand did not get a firm grip on the bowl", "The bowl ended 200 mm from its goal, 25 mm is allowed", "Cause: reaching, it went wrong before the hand closed")
-        wrong = ("The right fingers hit the table with up to 9 N", "The right fingers hit the table", "The right hand hit the table with up to 6 N", "The right fingers hit the wall cabinet", "The right fingers hit the table, which the camera had missed",
-                 "The right hand lost its grip on the bowl", "The left hand did not get a firm grip on the bowl", "The bowl ended 199 mm from its goal, 25 mm is allowed", "The mug ended 200 mm from its goal, 25 mm is allowed",
+        wrong = ("The right fingers hit the table with up to 9 N", "The right fingers hit the table", "The right hand hit the table with up to 6 N", "The right fingers hit the wall cabinet", "The right fingers hit the table, which the robot had not seen",
+                 "The right hand lost its grip on the bowl", "The right hand did not get a firm grip on the bowl at first", "The left hand did not get a firm grip on the bowl", "The robot's program ended the run too early", "The bowl ended 199 mm from its goal, 25 mm is allowed", "The mug ended 200 mm from its goal, 25 mm is allowed",
                  "Cause: gripping, it did not get a firm grip", "No collision, no drop, and nothing was pressed too hard", "The robot did not move", "The end state is right, but that alone counts as a failure", "The robot came close to tipping over")
         self.assertEqual([bool(proof.judge(z, "", x)) for x in right], [True] * len(right))
         self.assertEqual([x for x in wrong if proof.judge(z, "", x)], [])
@@ -351,16 +461,17 @@ class Pictures(unittest.TestCase):
             rows = proof.sentences(z, z.take("x", "0" * 40), dict(count=[0, 0]), words)
             self.assertEqual([x for x in rows if not x[2]], [], r["events"])
             said |= {text for _, text, _ in rows}
-        for text in ("The bowl ended 12 degrees off its direction, 10 is allowed", "The hand did not let go", "The hand wiped 119.7 mm, at least 120 mm is wanted and pressed with 30.4 N, 30 N is allowed", "camera: works from one camera picture + feel",
+        for text in ("The bowl ended 12 degrees off its direction, 10 is allowed", "The hand did not let go", "The sponge wiped 119.7 mm of the table with the right pressure, at least 120 mm is wanted",
+                     "The sponge was pressed on the table with 30.4 N, 30 N is allowed", "camera: works from one camera picture + feel",
                      "Cause: seeing, the camera judged the direction of the mug wrong by 21 degrees"):
             self.assertIn(text, said)
 
     def test_no_clip_with_a_sentence_that_its_record_does_not_bear_out(self):
-        r = made([("acquire", 6.7), ("place", 16.)], first_loss=[6.7, "Lift", ""], acquired_ms=0., end_mm=200.)
+        r = made([("acquire", 6.7), ("pair", 12.), ("lift", 12.), ("place", 16.)], first_loss=[6.7, "Lift", ""], acquired_ms=0., end_mm=200., carry_fraction=0., clear_s=0.)
         take, ref = self.take(r), dict(count=[1, 2], batch="x", controller="known", options={}, index=0, condition="none")
         self.assertEqual(proof.clip(take, ref), [])
         a = SimpleNamespace(do="draw", clip=None, run=["x/known/0/none"], name="x", speed=1., stills=None)
-        with patch.object(words, "never_held", lambda *_: False):                   # the words of before: "lost its grip"
+        with patch.object(words, "hold", lambda *_: "lost"):                        # the words of before: "lost its grip"
             self.assertTrue(any("lost its grip" in x for x in proof.clip(take, ref)))
             with patch.object(draw, "Take", lambda *_: take), patch.object(shoot, "parse", lambda x: dict(ref)), patch.object(shoot, "folder", lambda r: Path("/nowhere")), \
                     patch.object(pick, "runs", lambda *_: []), patch.object(pick, "count", lambda *_: [1, 2]), self.assertRaisesRegex(SystemExit, "does not bear out"):
@@ -466,14 +577,14 @@ class Pictures(unittest.TestCase):
         self.assertEqual(draw.cuts(take, cams[0], size), [])
         eye = SimpleNamespace(update_scene=lambda v, camera, scene_option: used.append(camera), render=lambda: np.zeros((size[1], size[0], 3), np.uint8), scene=None, close=lambda: None)
         with patch.object(mj, "Renderer", lambda *a, **k: eye), patch.object(draw, "ring", lambda *a: None):
-            for more, camera, label in ((cut, cut[0][2], ["wall cabinet, not seen by the camera"]), ((), hidden, [])):
+            for more, camera, label in ((cut, cut[0][2], ["wall cabinet the robot had not seen"]), ((), hidden, [])):
                 one = draw.Eye(take, hidden, *size, more)
                 with patch.object(one, "mark", lambda picture, at, text: rings.append(text)):
                     one.picture(.4, one.now(.4)), one.picture(.6, one.now(.6) or event)
                 self.assertEqual(([c is camera for c in used], rings), ([True, True], label))
                 used.clear(), rings.clear()
             picture = Image.new("RGB", size)
-            one.mark(picture, (1200, 400), "wall cabinet, not seen by the camera")       # near the edge the words go to the other side
+            one.mark(picture, (1200, 400), "wall cabinet the robot had not seen")       # near the edge the words go to the other side
             self.assertIsNotNone(picture.crop((500, 380, 1100, 420)).getbbox())
 
     def test_limits_of_the_board(self):
@@ -523,6 +634,10 @@ class Files(unittest.TestCase):
                 for path in bad:
                     with self.assertRaises(SystemExit, msg=str(path)):
                         package.safe(path)
+                (d / "up").symlink_to(d)
+                for path in (d, d.parent, sim / "..", d / "up", d / "up" / "real" / ".."):      # nor a folder that holds it: who replaces that one deletes the films
+                    with self.assertRaisesRegex(SystemExit, "holds", msg=str(path)):
+                        package.safe(path)
                 for path in (*bad, sim / "note.mp4", sim / "p.mp4"):                 # the note and the unfinished file beside a clip as well
                     with self.assertRaises(SystemExit, msg=str(path)):
                         clip.Writer(path, (64, 48)).__enter__()
@@ -549,6 +664,41 @@ class Files(unittest.TestCase):
             self.assertEqual({p.name: p.read_text() for p in real.iterdir()}, {"p1-block-01.mp4": "precious", "p1-block-01.json": "precious"})
         with patch.object(package, "REAL", Path("/nowhere")), self.assertRaises(SystemExit):        # FILM_HOME does not open the owner's folder
             package.safe(package.WORK / "films" / "real" / "x.mp4")
+
+    def test_a_folder_that_is_no_take_is_never_replaced(self):
+        """A job with the folder above the real films as its place had moved that folder away and deleted it, with the film in it."""
+        def everything(d):
+            return {str(p.relative_to(d)): p.read_text() for p in sorted(d.rglob("*")) if p.is_file()}
+
+        def fake(kind, job, tmp):
+            for name in ("job.json", "said.json", "model.mjb", "take.npz"):
+                (tmp / name).write_text(name)
+            return dict(record=r, about={})
+        r = made()
+        r["hashes"] = dict(final="2")
+        with tempfile.TemporaryDirectory() as d, patch.object(shoot, "replay", fake):
+            d = Path(d)
+            job = lambda out: shoot.job(dict(ref=dict(batch="x"), commit="0" * 40, root=str(d), out=str(out), record=r, run={}))
+            (d / "home" / "real").mkdir(parents=True), (d / "home" / "real" / "p1-block-01.mp4").write_text("precious")
+            for name, files in (("notes", ["a.txt"]), ("empty", []), ("mixed", ["take.json", "p1-block-02.mp4"]), ("deep", ["take.json", "more/x.mp4"])):
+                for f in files:
+                    (d / name / f).parent.mkdir(parents=True, exist_ok=True), (d / name / f).write_text("precious" if f != "take.json" else json.dumps(dict(record=r, compared={})))
+                (d / name).mkdir(exist_ok=True)
+            (d / "file").write_text("precious")
+            before = everything(d)
+            with patch.object(package, "REAL", d / "home" / "real"):
+                for name in ("home", "home/real", "."):
+                    with self.assertRaisesRegex(SystemExit, "real", msg=name):
+                        job(d / name)
+            for name in ("home", "notes", "empty", "mixed", "deep", "file"):        # and also without that first check
+                with self.assertRaisesRegex(SystemExit, "is not a take", msg=name):
+                    job(d / name)
+            self.assertEqual(everything(d), before)
+            (d / "old").mkdir()                                                     # an older take, compared only in part, is replaced
+            (d / "old" / "take.json").write_text(json.dumps(dict(record=r, compared={})))
+            self.assertFalse(job(d / "old")["already"])
+            self.assertIn("values", json.loads((d / "old" / "take.json").read_text())["compared"])
+            self.assertEqual(sorted(p.name for p in d.iterdir()), sorted(["home", "notes", "empty", "mixed", "deep", "file", "old"]))
 
     def test_a_replay_does_not_write_into_the_real_films(self):
         with tempfile.TemporaryDirectory() as d:
@@ -618,6 +768,9 @@ class Real(unittest.TestCase):
         self.d = Path(d.name)
         self.films, self.tries = self.d / "real", self.d / "tries"
         self.films.mkdir()
+        for name, value in (("FILMS", self.d), ("REAL", self.films)):               # a home of its own: the owner's index is not touched
+            p = patch.object(match, name, value)
+            p.start(), self.addCleanup(p.stop)
         self.noon = datetime.datetime(2027, 1, 2, 12, tzinfo=UTC)
 
     def at(self, minutes):
@@ -675,8 +828,8 @@ class Real(unittest.TestCase):
         z, said = self.main()
         self.assertEqual([(f["trial"], f["tied_by"], f["sure"]) for f in z["films"]], [("p1-block-01", "id", False), ("p1-block-02", "id", False), (None, None, False)])
         self.assertEqual((z["counts"]["with_film"], z["counts"]["to_confirm"]), (0, 2))
-        for text in ("its name says p1-block-01, but it was recorded 10 min after that trial, over p1-block-02", "its name says p1-block-02, but it was recorded 2.0 h after that trial",
-                     "p1-block-07.mp4: its name holds p1-block-07, and there is no such trial"):
+        for text in ("its name says p1-block-01, but it was recorded 10 min after that trial, during p1-block-02", "its name says p1-block-02, but it was recorded 2.0 h after that trial",
+                     "p1-block-07.mp4: its name holds p1-block-07, and there is no such trial", "python -m film confirm 'p1-block-01.mp4' p1-block-01 (or p1-block-02, if the card says that)"):
             self.assertIn(text, said)
         film(self.films / "p1-block-07.mp4", 3)                                     # the file says no time, for example after a messenger sent it
         film(self.films / "p1-block-01.mp4", 3)
@@ -692,7 +845,7 @@ class Real(unittest.TestCase):
         z, _ = self.main()
         self.assertEqual((z["counts"]["with_film"], z["counts"]["to_confirm"], z["films"][0]["tied_by"]), (0, 1, "time"))
         with self.assertRaisesRegex(SystemExit, "guess"):
-            match.certain(path, self.tries / "p1-cup-01.jsonl", self.d / "real.json")
+            match.certain(path, self.tries / "p1-cup-01.jsonl")
         with self.assertRaises(SystemExit):
             self.main("IMG_1.mp4", "p1-cup-01", answer="")                          # anything but yes
         self.assertEqual(json.loads((self.d / "real.json").read_text())["confirmed"], [])
@@ -702,7 +855,7 @@ class Real(unittest.TestCase):
         z, _ = self.main("IMG_1.mp4", "p1-cup-01")
         self.assertEqual((z["counts"]["with_film"], z["films"][0]["tied_by"], z["films"][0]["sure"], z["confirmed"][0]["trial"]), (1, "confirmed", True, "p1-cup-01"))
         self.assertEqual((shoot.sha(path), path.stat().st_mtime_ns, os.listdir(self.films)), (*before, ["IMG_1.mp4"]))
-        self.assertEqual(match.certain(path, self.tries / "p1-cup-01.jsonl", self.d / "real.json")[1]["trial"], "p1-cup-01")
+        self.assertEqual(match.certain(path, self.tries / "p1-cup-01.jsonl")[1]["trial"], "p1-cup-01")
         z, _ = self.main()                                                          # and it stays
         self.assertEqual((z["counts"]["with_film"], len(z["confirmed"])), (1, 1))
         path.rename(self.films / "other.mp4")                                       # the owner may rename: the decision follows the content
@@ -771,6 +924,17 @@ class Real(unittest.TestCase):
         film(self.films / "tall.mp4", 1, size=(48, 64))
         flat = film(self.films / "flat.mp4", 1)
         subprocess.run([clip.ff.get_ffmpeg_exe(), "-loglevel", "error", "-display_rotation", "90", "-i", str(flat), "-c", "copy", str(self.films / "turned.mp4")], check=True)
+        intact = film(self.films / "long.MTS", 6)                                   # its only whole picture is the first: its last second cannot be entered
+        self.assertFalse(clip.opens(intact, 5.))
+        for name, codec in (("cut.mkv", []), ("cut.mp4", ["-movflags", "+faststart"])):
+            film(self.films / f"whole-{name}", 8)
+            subprocess.run([clip.ff.get_ffmpeg_exe(), "-loglevel", "error", "-i", str(self.films / f"whole-{name}"), "-c", "copy", *codec, str(self.films / name)], check=True)
+            (self.films / name).write_bytes((self.films / name).read_bytes()[:int(.8 * (self.films / name).stat().st_size)])
+            (self.films / f"whole-{name}").unlink()
+        z = self.index()
+        self.assertEqual([f["file"] for f in z["films"] if any("breaks off" in n for n in f["notes"])], ["cut.mkv", "cut.mp4"])
+        for name in ("long.MTS", "cut.mkv", "cut.mp4"):
+            (self.films / name).unlink()
         z = self.index()
         self.assertEqual((z["counts"]["films"], z["other_files"]), (8, []))
         self.assertEqual([f["file"] for f in z["films"] if any("portrait" in n for n in f["notes"])], ["tall.mp4", "turned.mp4"])
@@ -789,9 +953,15 @@ class Real(unittest.TestCase):
         film(self.films / "p1-cup-01.mp4", 3, at="2027-01-02T12:00:00Z")            # the first try, and the phone numbered the second
         film(self.films / "p1-cup-01 (1).mp4", 3, at="2027-01-02T12:05:00Z")
         z, said = self.main()
-        self.assertEqual({f["file"]: (f["trial"], f["sure"]) for f in z["films"]}, {"p1-cup-01 (1).mp4": ("p1-cup-01", True), "p1-cup-01.mp4": ("p1-cup-01", False)})
-        self.assertIn("recorded 5 min before that trial, over p1-cup-01.1", said)
-        z, _ = self.main("p1-cup-01.mp4", "p1-cup-01.1")
+        self.assertEqual({f["file"]: (f["trial"], f["sure"]) for f in z["films"]}, {"p1-cup-01 (1).mp4": ("p1-cup-01", True), "p1-cup-01.mp4": ("p1-cup-01.1", False)})
+        self.assertIn("its name says p1-cup-01, an id that several tries have, and it was recorded during p1-cup-01.1", said)
+        self.assertIn("python -m film confirm 'p1-cup-01.mp4' p1-cup-01.1\n", said)               # the command names the try that the film shows
+        self.assertNotIn("python -m film confirm 'p1-cup-01.mp4' p1-cup-01\n", said)
+        with contextlib.redirect_stdout(io.StringIO()):
+            asked = []
+            match.main(None, [self.tries], None, ("p1-cup-01.mp4", "p1-cup-01.1"), lambda text: (asked.append(text), "yes")[1])
+        self.assertIn("does its card say p1-cup-01, and is it the try that began at 2027-01-02T12:00:00+00:00, not p1-cup-01?", asked[0])      # both cards said the same
+        z, _ = self.main()
         self.assertEqual((z["counts"]["with_film"], z["trials_without_film"]), (2, []))
 
     def test_a_clock_an_hour_off_gives_guesses_only(self):
@@ -835,17 +1005,84 @@ class Real(unittest.TestCase):
             trial(self.tries, f"p1-block-0{n}", self.at(10 * n))
         good, wrong = film(self.films / "p1-block-01.mp4", 3, at="2027-01-02T12:10:00Z"), film(self.films / "p1-block-02.mp4", 3, at="2027-01-02T12:10:01Z")
         holiday = film(self.d / "holiday.mp4", 4, at="2027-01-02T12:10:00Z")
-        out = self.d / "real.json"
         with self.assertRaisesRegex(SystemExit, "film match first"):
-            match.certain(good, self.tries / "p1-block-01.jsonl", out)
+            match.certain(good, self.tries / "p1-block-01.jsonl")
         self.main()
-        self.assertEqual(match.certain(good, self.tries / "p1-block-01.jsonl", out)[0]["tied_by"], "id")
-        for path, n, why in ((good, 2, "tied to p1-block-01"), (wrong, 2, "only a guess"), (holiday, 1, "not in the index")):
+        self.assertEqual(match.certain(good, self.tries / "p1-block-01.jsonl")[0]["tied_by"], "id")
+        (self.films / "p1-block-01 b.mp4").symlink_to(holiday)
+        for path, n, why in ((good, 2, "tied to p1-block-01"), (wrong, 2, "only a guess"), (holiday, 1, "does not lie in"), (self.films / "p1-block-01 b.mp4", 1, "does not lie in")):
             with self.assertRaisesRegex(SystemExit, why):
-                match.certain(path, self.tries / f"p1-block-0{n}.jsonl", out)
-        with patch.object(match, "FILMS", self.d), patch.object(beside, "SIM", self.d), patch.object(beside, "folder", lambda log: self.fail("went on without a tie")):
-            with self.assertRaisesRegex(SystemExit, "not in the index"):            # and the command asks for it
+                match.certain(path, self.tries / f"p1-block-0{n}.jsonl")
+        self.main()
+        z = self.index()                                                            # nor does a link in that folder count as a film
+        self.assertEqual((z["counts"]["films"], [n.split(" (")[0] for n in z["other_files"]]), (2, ["p1-block-01 b.mp4"]))
+        with patch.object(beside, "SIM", self.d), patch.object(beside, "folder", lambda log: self.fail("went on without a tie")):
+            with self.assertRaisesRegex(SystemExit, "does not lie in"):             # and the command asks for it
                 beside.main(SimpleNamespace(film=holiday, log=self.tries / "p1-block-01.jsonl", root=ROOT, start=0., name=None))
+
+    def test_another_folder_never_gets_into_the_index_of_the_real_films(self):
+        """match --films ELSEWHERE had replaced the owner's index, and REAL ARM then stood over a colour pattern."""
+        trial(self.tries, "p1-block-01", self.at(0))
+        good, away, mine = film(self.films / "p1-block-01.mp4", 3, at="2027-01-02T12:00:00Z"), self.d / "away", self.d / "real.json"
+        away.mkdir()
+        pattern = film(away / "p1-block-01.mp4", 4, at="2027-01-02T12:00:00Z")      # name and time of the trial, but no film of it
+        (self.d / "door").symlink_to(away), (self.d / "other.json").symlink_to(mine)
+        run = lambda *a: contextlib.redirect_stdout(io.StringIO()).__enter__() and match.main(*a)
+        for there in (False, True):                                                 # before the owner has an index, and after
+            if there:
+                self.main()
+            before = mine.read_bytes() if there else None
+            for a in ((away, [self.tries]), (self.d / "door", [self.tries]), (away, [self.tries], mine), (away, [self.tries], self.d / "away" / ".." / "real.json"), (away, [self.tries], self.d / "other.json"),
+                      (away, [self.tries], package.WORK / "films" / "real.json")):
+                with self.assertRaisesRegex(SystemExit, "Name another file with --out"):
+                    match.main(*a)
+            said = subprocess.run([sys.executable, "-W", "ignore", "-m", "film", "match", "--films", str(away), "--tries", str(self.tries)], cwd=ROOT, env=dict(os.environ, FILM_HOME=str(self.d)), capture_output=True, text=True)
+            self.assertNotEqual(said.returncode, 0)
+            self.assertIn("--out", said.stderr)
+            self.assertEqual(mine.read_bytes() if mine.exists() else None, before)
+        with contextlib.redirect_stdout(io.StringIO()):
+            match.main(away, [self.tries], self.d / "away.json")                    # an index of its own is fine
+            match.main(away, [self.tries], self.d / "away.json")
+            with self.assertRaisesRegex(SystemExit, "is the index of"):             # and just as safe from others
+                match.main(self.films, [self.tries], self.d / "away.json")
+        (self.d / "note.json").write_text("{}")
+        with self.assertRaisesRegex(SystemExit, "no index of films"):
+            match.main(away, [self.tries], self.d / "note.json")
+        self.assertTrue(json.loads((self.d / "away.json").read_text())["films"][0]["sure"])
+        log = self.tries / "p1-block-01.jsonl"
+        with self.assertRaisesRegex(SystemExit, "does not lie in"):
+            match.certain(pattern, log)
+        self.assertEqual(match.certain(good, log)[1]["trial"], "p1-block-01")
+        mine.write_bytes((self.d / "away.json").read_bytes())                       # an index of another folder put there by hand
+        for path, why in ((pattern, "does not lie in"), (good, "is the index of")):
+            with self.assertRaisesRegex(SystemExit, why):
+                match.certain(path, log)
+            with patch.object(beside, "folder", lambda log: self.fail("went on")), self.assertRaises(SystemExit):
+                beside.main(SimpleNamespace(film=path, log=log, root=ROOT, start=0., name=None))
+
+    def test_names_that_are_one_trial_off_have_to_be_confirmed(self):
+        """Trials that follow each other quickly: every film carries the name of the trial before. The other reading of its time stamp fits that one."""
+        for n in range(5):
+            trial(self.tries, f"p1-block-0{n}", self.noon + datetime.timedelta(seconds=70 * n), seconds=18.)
+        for n in range(1, 5):
+            film(self.films / f"p1-block-0{n - 1}.mp4", 55, at=(self.noon + datetime.timedelta(seconds=70 * n - 20)).isoformat())
+        z, said = self.main()
+        self.assertEqual((z["counts"]["with_film"], z["counts"]["to_confirm"]), (0, 4))
+        self.assertIn("its name says p1-block-00, but its time also fits p1-block-01: the card in the film decides", said)
+        self.assertIn("python -m film confirm 'p1-block-00.mp4' p1-block-00 (or p1-block-01, if the card says that)", said)
+        with self.assertRaisesRegex(SystemExit, "only a guess"):
+            match.certain(self.films / "p1-block-00.mp4", self.tries / "p1-block-00.jsonl")
+        # Whatever the pace, the length of the film and the end that the phone stamps: a wrong name is never certain, and a right one is when the trials lie apart
+        s = lambda x: datetime.timedelta(seconds=x)
+        for gap in range(30, 400, 10):
+            known = {f"t-{k}": dict(trial=f"t-{k}", id=f"t-{k}", start=self.noon + s(gap * k), seconds=18., said=None) for k in range(5)}
+            for lead, tail in ((2, 1), (20, 17), (25, 120)):
+                for end in (0, lead + 18 + tail):
+                    films = lambda off: match.tie([dict(file=f"t-{k - off}.mp4", sha256=str(k), seconds=lead + 18. + tail, recorded=self.noon + s(gap * k - lead + end), readable=True, trial=None, tied_by=None, sure=False,
+                                                        notes=[]) for k in range(1, 5)], known)
+                    self.assertFalse([f["file"] for f in films(1) if f["sure"]], (gap, lead, tail, end))
+                    if gap > 2 * (lead + 18 + tail) + 20:
+                        self.assertTrue(all(f["sure"] for f in films(0)), (gap, lead, tail, end))
 
     def test_a_whole_film_beside_its_replay(self):
         """The arm's picture is made up here; film/replay.py arm was tried by hand on a log of the mock arm."""
