@@ -9,8 +9,8 @@ from dataclasses import dataclass
 
 import numpy as np
 
+from control.look import HandLook
 from fable import kin
-from rig import api
 
 
 @dataclass(frozen=True)
@@ -23,11 +23,6 @@ class Lens:
     every: float = .050         # s between frames; two hands take turns
     loss: float = .15           # chance that a frame never arrives
     far: float = .15            # m from the TCP to the edge of the article, beyond that nothing is seen
-
-
-@dataclass(frozen=True)
-class HandLook(api.Look):
-    tag: str = "a"
 
 
 class Camera:

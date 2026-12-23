@@ -8,6 +8,7 @@ from dataclasses import dataclass
 import numpy as np
 
 from fable import kin
+from rig import api
 from robot.home_layout import FURNITURE
 
 from .core import Part
@@ -23,6 +24,12 @@ class Settings:
     rate: float = .03           # m/s, change of the correction during the entry
     most: tuple = (.025, .15)   # m, rad: a larger correction is not believed
     height: bool = True         # False leaves the height to the feeling part
+
+
+@dataclass(frozen=True)
+class HandLook(api.Look):
+    """Reading.look of a robot with a camera on each hand: ``tag`` says whose it is."""
+    tag: str = "a"
 
 
 class Look(Part):

@@ -22,7 +22,7 @@ from control.clear import HEIGHT, MASS, MU, RADIUS
 from fable import hardware
 from robot import home_room
 
-from . import attempts, one as score
+from . import attempts
 
 
 def free_canister(x, y, z):
@@ -83,7 +83,7 @@ def requests():
 def one(p):
     """simq entry, scored by score.run like every other request, but planned by control.clear."""
     import plant
-    from score import controllers
+    from score import controllers, run
     found, robots, build = {}, [], plant.robot
 
     def known(case, room, **_):
@@ -95,7 +95,7 @@ def one(p):
         return robots[-1]
     options = dict(p.get("options", {}), clear=True)
     with patch.object(controllers, "known", known), patch.object(plant, "robot", make):
-        out = score(dict(p, set=p["block"], controller="known", options=options))
+        out = run.one(dict(p, set=p["block"], controller="known", options=options))
     for r, bot in zip([r for r in out["runs"] if r["executed"]], robots):
         r["metrics"]["canister"] = bot.row
     for r in out["runs"]:

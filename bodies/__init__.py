@@ -5,10 +5,13 @@ body. A body or hand that cannot do a task is reported as a refusal, never as an
 """
 
 BODIES = {"outboard155": {}}
-HANDS = {"broad": {}}
+HANDS = {"broad": {}, "sprung": {"variant": "sprung"}}
 
 
 def settings(body="outboard155", hand="broad"):
     if body not in BODIES or hand not in HANDS:
         raise ValueError(f"Unknown body {body} or hand {hand}")
+    if hand == "sprung":                        # its model must be there before the planner asks for it
+        from control import sprung
+        sprung.install()
     return {**BODIES[body], **HANDS[hand]}

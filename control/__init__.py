@@ -10,7 +10,7 @@ retry   True, or a dict of control.retry.Settings: check the grip and try a miss
         feels for the surface even when ``feel`` is off
 clear   True: first move the canister that control.clear.plan put into the program
 
-The hand with sprung tips is not an option of the controller but the hand "sprung" (plant/sprung.py). Tell ``feel`` its
+The hand with sprung tips is not an option of the controller but the hand "sprung" (control/sprung.py). Tell ``feel`` its
 stiffness with ``give``. A controller made with any option has ``log``: per option whether it was ``on`` in this run, ``why``
 not, and what it did. The simulated world for these options is the package plant/, which ``make`` never imports.
 """
@@ -29,6 +29,9 @@ def make(prog, spec, kin, look=None, feel=None, retry=None, clear=None):
         return HookPlayer(prog, spec, kin)
     from . import feel as f
     from .core import Controller
+    if "sprung" in (prog.c.get("variant") or ""):   # parts that look for another grasp or place build the room again
+        from . import sprung
+        sprung.install()
     ctl = Controller(prog, spec, kin)
     if clear:
         from .clear import Clear

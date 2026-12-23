@@ -4,16 +4,17 @@ import importlib.util
 from dataclasses import replace
 from types import SimpleNamespace
 import unittest
+from unittest.mock import patch
 
 import mujoco as mj
 import numpy as np
 
 import control
-from control import clear, feel
+from control import clear, feel, sprung
 from fable import hardware
-from plant import attempts, clear as scene, sprung
+from plant import attempts, clear as scene
 from rig import api, g7, play
-from score import controllers, sets
+from score import conditions, controllers, run, sets
 
 
 def spoon():
@@ -202,6 +203,34 @@ class Clock(unittest.TestCase):
         self.assertAlmostEqual(robot.task.stop, robot.i * robot.dt)
         self.assertNotIn("schedule", robot.mon.events)
         self.assertEqual(robot.score()["metrics"]["attempts"], 2)
+
+
+class Scored(unittest.TestCase):
+    """The whole way through score.run:one, with the short program in place of a planned one."""
+
+    def job(self, **more):
+        def known(case, room, **_):
+            prog = short(controllers._plan(case, room, {}).prog)
+            prog.width, prog.screen = .0134, 0.     # the hand closes on nothing: a miss
+            return controllers.Plan(prog, believed=room)
+        with patch.object(controllers, "known", known):
+            return run.one({**dict(set="dev150", index=4, controller="known", conditions=["low+3", "none", "low-6"]), **more})
+
+    def test_sprung_hand_height_errors_and_logs_of_their_own_run(self):
+        """The hidden order of the runs, the decoy and the replay in a process that has no plant/ are all in it."""
+        self.assertEqual(sets.request("dev150", 4)["task"], "spoon")
+        out = self.job(hand="sprung", options=dict(look=True, retry=True))
+        self.assertEqual([r["condition"]["low_mm"] for r in out["runs"]], [3., 0., -6.])
+        self.assertEqual(out["replay"]["runs"], 3)
+        for r in out["runs"]:
+            self.assertNotIn("broke", r["metrics"], r["metrics"].get("error"))
+            self.assertEqual((r["hand"], r["stepper"], r["metrics"]["attempts"]), ("sprung", "c", 2))
+            log = r["metrics"]["controller"]
+            self.assertEqual([x["held"] for x in log["retry"]["checks"]], [False, False])
+            self.assertTrue(log["look"]["on"])
+        self.assertEqual({f"low{z:+d}" for z in range(-6, 7) if z}, {n for n in conditions.CONDITIONS if n.startswith("low")})
+        import plant
+        self.assertFalse(hasattr(plant, "one"))     # there is no other entry for these runs
 
 
 class Sprung(unittest.TestCase):

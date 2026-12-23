@@ -1,5 +1,8 @@
 """Hand variant "sprung": every fingertip gives vertically, as a model edit like those of fable.hardware.
 
+The simulated robot has this hand, and planner and controller are told so: both build the believed room with it. It therefore
+stands here and not in plant/, which a controller may not import. A run asks for it with hand "sprung" (bodies/__init__.py).
+
 Pad, strip and nose of each finger move into a child body that slides back along the approach axis against a
 spring. Their geom names, the total mass and the inertia about the resting pose stay the same. The idea comes from
 the wedge blades of bimanual-fold (hardware/gripper/cad/params.py and sim_checks.py press_model at 485dcd9, MIT
