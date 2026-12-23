@@ -12,6 +12,8 @@
 #include <string.h>
 #include <mujoco/mujoco.h>
 
+#include "fatal.h"
+
 #ifndef KERNEL_SOURCE
 #define KERNEL_SOURCE "unknown"
 #endif
@@ -278,7 +280,7 @@ static int measure(const World *w, int *i, int *j) {
 }
 
 /* World.clearance of the present configuration. A pair whose lower bound is `stop` or more cannot win, whatever the rounding. */
-void query(World *w, const Rules *r, Answer *a) {
+static void ask(World *w, const Rules *r, Answer *a) {
     a->room = a->own = a->grasp = w->margin;
     a->pair[0] = a->own_pair[0] = a->grasp_pair[0] = a->order[0] = a->order[1] = a->order[2] = -1;
     double less[6] = {0., 0., 0., 0., w->tips - w->graze, w->tips - w->enter};
@@ -302,7 +304,7 @@ void query(World *w, const Rules *r, Answer *a) {
 }
 
 /* World.contacts: every pair inside the band, in the order of the reference. */
-int contacts(World *w, int room, int *pairs, double *dist) {
+static int band(World *w, int room, int *pairs, double *dist) {
     int c = 0;
     extents(w);
     for (int pass = 0; pass < 2; pass++)
@@ -380,11 +382,11 @@ static void set(World *w, const Rules *r, const double *q, double base, const do
 
 /* Planner.clearance on rows of joints until one fails: done is the number of rows looked at. Returns 1 when all are
    clear, 0 when the last row looked at is not, -1 on an invalid transform. */
-int run(World *w, const Rules *r, int n, const double *q, const double *base, const double *frames, Answer *a) {
+static int rows(World *w, const Rules *r, int n, const double *q, const double *base, const double *frames, Answer *a) {
     a->worst = w->margin;
     for (int i = 0; i < n; i++) {
         set(w, r, q + 12 * i, base[i], frames ? frames + 12 * i : 0);
-        query(w, r, a);
+        ask(w, r, a);
         a->done = i + 1;
         a->why = a->own >= r->own && a->grasp >= r->grasp ? FINE : a->own < r->own ? SELF : GRASP;
         if (a->why == FINE && r->housing && w->nhouse) {
@@ -399,6 +401,17 @@ int run(World *w, const Rules *r, int n, const double *q, const double *base, co
         a->worst = a->room < a->worst ? a->room : a->worst;
     }
     return 1;
+}
+
+/* The three entries. FATAL after a fatal error in MuJoCo. */
+enum {FATAL = -2};
+#define ENTRY(w, call) int answer = FATAL; size_t top = (w)->d->pstack, base_ = (w)->d->pbase; \
+    FENCE(answer = call, (w)->d->pstack = top; (w)->d->pbase = base_); return answer
+
+int query(World *w, const Rules *r, Answer *a) { ENTRY(w, (ask(w, r, a), 0)); }
+int contacts(World *w, int room, int *pairs, double *dist) { ENTRY(w, band(w, room, pairs, dist)); }
+int run(World *w, const Rules *r, int n, const double *q, const double *base, const double *frames, Answer *a) {
+    ENTRY(w, rows(w, r, n, q, base, frames, a));
 }
 
 const char *source(void) { return KERNEL_SOURCE; }

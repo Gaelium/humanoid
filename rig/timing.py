@@ -74,9 +74,10 @@ def one(p):
         clock.wrap(robot.stepper, "block", "block")
         clock.wrap(robot.servo, "drive", "servo.drive")
         clock.wrap(mon, "sample", "monitor")
-        clock.wrap(mon.servo, "sense", "monitor.sense")
-        clock.wrap(mon.clearance, "observe", "monitor.clearance")
-        clock.wrap(mon, "support_loads", "monitor.support_loads")
+        if stepper is TimedStepper:                 # the kernel does these itself, and would hand over to Python
+            clock.wrap(mon.servo, "sense", "monitor.sense")
+            clock.wrap(mon.clearance, "observe", "monitor.clearance")
+            clock.wrap(mon, "support_loads", "monitor.support_loads")
         clock.wrap(robot.task, "sample", "task")
         clock.wrap(robot, "_read", "readings")
 

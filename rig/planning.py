@@ -19,6 +19,8 @@ import json
 import pstats
 import time
 
+from simq.parts import keep
+
 
 def request(p):
     from fable import g7
@@ -68,9 +70,9 @@ def both(p):
         for fast in (False, True) if n % 2 else (True, False):
             got[fast] = plan(r, fast)
         (ref, a, case), (new, b, _) = got[False], got[True]
-        rows.append(dict(r, task=case["task"], cell=case["cell"], same=a == b, differences=check.differences(a, b)[:10], how=new["how"],
+        rows.append(keep(dict(r, task=case["task"], cell=case["cell"], same=a == b, differences=check.differences(a, b)[:10], how=new["how"],
                          planned=a["planned"], calls=a["calls"], recipe=a.get("recipe"), outcome=sha(a),
-                         plan_s=[ref["plan_s"], new["plan_s"]], cpu_s=[ref["cpu_s"], new["cpu_s"]]))
+                         plan_s=[ref["plan_s"], new["plan_s"]], cpu_s=[ref["cpu_s"], new["cpu_s"]])))
     return dict(rows=rows)
 
 
@@ -109,7 +111,7 @@ def save(name, path):
 def report(name):
     from simq import store
     lines = store.results(name)
-    rows = [r for x in lines if x["status"] == "done" for r in x["record"]["rows"]]
+    rows = [r for x in lines for r in (x["record"]["rows"] if x["status"] == "done" else x.get("parts", []))]
     for x in lines:
         if x["status"] != "done":
             print("NOT DONE", x["params"], (x.get("error") or "")[-300:])
