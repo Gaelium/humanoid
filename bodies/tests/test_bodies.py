@@ -1,6 +1,8 @@
 """Bodies: descriptors, models, solvers, refusals. Kinematics and model building only, no dynamics."""
 import hashlib
 import json
+from pathlib import Path
+import tempfile
 import unittest
 
 import mujoco as mj
@@ -286,11 +288,15 @@ class Refusals(unittest.TestCase):
         self.assertIs(kin.inverse, before)
         out = screen.one(dict(body="outboard155", blocks=[0], start=0, count=1))
         self.assertEqual(out["planned"], 1)
-        line = json.dumps(dict(record=out))
+        line = json.dumps(dict(batch="b", commit="c", status="done", record=out))
         t = screen.table([line])["outboard155/broad"]
         self.assertEqual((t["planned"], t["asked"], t["cannot"]), (1, 1, []))
         t = screen.table([line], hand_kg=100.)["outboard155/broad"]
         self.assertEqual((t["planned"], t["kinematic"], t["cannot"]), (0, 1, ["cup"]))
+        with tempfile.TemporaryDirectory() as folder:
+            doc = screen.save([line], .3, Path(folder))
+            self.assertEqual(doc["batches"], {"b": dict(commit="c", jobs=1, done=1)})
+            self.assertEqual(len((Path(folder) / "screen.csv").read_text().splitlines()), 2)
 
     def test_a_weight_the_drives_cannot_hold_is_refused(self):
         out = screen.one(dict(body="xlerobot", blocks=[0], start=12, count=1))["rows"][0]           # a sink

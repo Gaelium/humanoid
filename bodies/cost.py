@@ -72,7 +72,7 @@ def lines(body):
 
 
 def total(body, hand_usd=None):
-    """Delivered cost. ``hand_usd`` replaces the goods of the common hand, for the hand of package 5."""
+    """Delivered cost. ``hand_usd`` replaces the goods of both common hands and must hold any duty on the new ones."""
     rate, rows = rates(), lines(body)
     if hand_usd is not None:
         rows = [r for r in rows if r["group"] != "hand"]

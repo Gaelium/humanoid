@@ -3,6 +3,7 @@
     python -m bodies.table                                      costs, planning screen, no success yet
     python -m simq results BATCH > runs.jsonl
     python -m bodies.table --runs runs.jsonl [--condition NAME] with delivered success of the comparison
+    python -m bodies.table --hand-usd 144                       with another price for the goods of the pair of hands
     python -m bodies.table --json
 
 Success is package 2's headline, delivered with touch: a deliberate fingertip touch on the support is allowed up to
@@ -78,7 +79,7 @@ def rule(rows, points, ceiling, present=PRESENT):
     return pick, f"cheaper than {present}, {where} and under {ceiling} dollars with the reserve"
 
 
-def build(records=()):
+def build(records=(), hand_usd=None):
     rates = cost.rates()
     results = success(records)
     unknown = set(results) - set(BODIES)
@@ -88,7 +89,7 @@ def build(records=()):
     screen = json.loads(path.read_text()) if path.exists() else dict(bodies={})
     rows = {}
     for body in BODIES:
-        money, plan = cost.total(body), screen["bodies"].get(f"{body}/broad", {})
+        money, plan = cost.total(body, hand_usd), screen["bodies"].get(f"{body}/broad", {})
         found = results.get(body)
         rows[body] = dict(
             **{k: SPEC[body][k] for k in ("title", "commercial_use", "licence", "licence_link", "licence_read")}, success=found,
@@ -102,7 +103,7 @@ def build(records=()):
     if pick and not rows[pick]["commercial_use"]:
         why += "; its licence bans commercial use, so only if the design is never sold"
     return dict(rows=rows, recommend=pick, why=why, screen={k: v for k, v in screen.items() if k != "bodies"},
-                scope=rates["scope"], tax=float(rates["sales_tax"]), duty_china=float(rates["duty_china"]),
+                hand_usd=hand_usd, scope=rates["scope"], tax=float(rates["sales_tax"]), duty_china=float(rates["duty_china"]),
                 reserve=float(rates["reserve"]))
 
 
@@ -127,9 +128,10 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--runs")
     ap.add_argument("--condition")
+    ap.add_argument("--hand-usd", type=float)
     ap.add_argument("--json", action="store_true")
     a = ap.parse_args()
-    t = build(list(runs(Path(a.runs).read_text().splitlines(), a.condition)) if a.runs else ())
+    t = build(list(runs(Path(a.runs).read_text().splitlines(), a.condition)) if a.runs else (), a.hand_usd)
     print(json.dumps(t, indent=1)) if a.json else show(t)
 
 

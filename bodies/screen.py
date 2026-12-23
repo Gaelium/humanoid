@@ -4,10 +4,12 @@
     python -m bodies.screen jobs --blocks 0 --per-job 30 > jobs.jsonl        one line per body and slice
     python -m simq results p6-screen-a | python -m bodies.screen table       planned / asked per body and task
       table --hand-kg 0.29     the same with a hand of another weight and the same centre of mass
+    ... | python -m bodies.screen save --hand-kg 0.325       both tables and every row into data/screen.json and screen.csv
 
 One job plans a slice of requests on one body and returns one row per request: planned, or a refusal with a reason.
 """
 import argparse
+import csv
 import json
 import sys
 import time
@@ -15,6 +17,8 @@ from collections import Counter, defaultdict
 
 import bodies
 from rig.record import REFUSALS, clean
+
+from .model import DATA
 
 TASKS = ("cup", "mug", "bowl", "plate", "spoon", "block", "scrubber", "drawer", "cupboard", "shelf", "handoff", "bin",
          "sink", "rack", "palmbrush")
@@ -54,20 +58,26 @@ def one(p):
                       planned=sum(r["planned"] for r in rows), asked=len(rows)))
 
 
-def table(lines, hand_kg=None):
-    """Per body and task: planned / asked, refusal counts, and the tasks with no plan at all."""
-    seen, out = {}, {}
+def answers(lines):
+    """{(body/hand/changed guesses, block, index): row}. A failed job has no record and adds nothing."""
+    seen = {}
     for line in lines:
         row = json.loads(line)
-        answer = row.get("record", row) or {}       # a failed job has no record
+        answer = row.get("record", row) or {}
         if answer.get("kind") != "reach-screen/1":
             continue
         for r in answer["rows"]:
             name = "/".join([answer["body"], answer["hand"], *(f"{k}={v}" for k, v in sorted(answer.get("change", {}).items()))])
             seen[name, r["block"], r["index"]] = r
-    for (name, _, _), r in seen.items():
+    return seen
+
+
+def table(lines, hand_kg=None):
+    """Per body and task: planned / asked, refusal counts, and the tasks with no plan at all."""
+    out = {}
+    for (name, _, _), r in answers(lines).items():
         b = out.setdefault(name, dict(planned=0, asked=0, kinematic=0, familiar=[0, 0], new_room=[0, 0],
-                                                  tasks={}, refusals=Counter(), hand_max_kg=[]))
+                                      tasks={}, refusals=Counter(), hand_max_kg=[]))
         t = b["tasks"].setdefault(r["task"], dict(planned=0, kinematic=0, asked=0, refusals=Counter()))
         kinematic = r["planned"] or r["refusal"] == "payload_over_limit"
         if kinematic and hand_kg is not None:
@@ -91,9 +101,31 @@ def table(lines, hand_kg=None):
     return clean(out)
 
 
+def save(lines, hand_kg=None, where=DATA):
+    """data/screen.json for bodies.table and data/screen.csv with one line per request."""
+    batches = {}
+    for row in map(json.loads, lines):
+        b = batches.setdefault(row["batch"], dict(commit=row["commit"], jobs=0, done=0))
+        b["jobs"] += 1
+        b["done"] += row["status"] == "done"
+    doc = dict(v=1, about="Plan-only reach screen on public G7 requests, known room. A plan is not a success.", batches=batches,
+               bodies=table(lines))
+    if hand_kg is not None:
+        doc["other_hand"] = dict(hand_kg=hand_kg, bodies=table(lines, hand_kg))
+    (where / "screen.json").write_text(json.dumps(doc, indent=1) + "\n")
+    with open(where / "screen.csv", "w", newline="") as f:
+        out = csv.writer(f, lineterminator="\n")
+        out.writerow("body block index task cell planned refusal torque_ratio hand_max_kg motion_s plan_s".split())
+        for (name, block, index), r in sorted(answers(lines).items()):
+            load = r["detail"].get("load", {})
+            out.writerow([name, block, index, r["task"], r["cell"], int(r["planned"]), r["refusal"] or "", load.get("ratio", ""),
+                          load.get("hand_max_kg", ""), r["motion_s"] or "", r["plan_s"]])
+    return doc
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("what", choices=("jobs", "table"))
+    ap.add_argument("what", choices=("jobs", "table", "save"))
     ap.add_argument("--blocks", default="0")
     ap.add_argument("--bodies", default=",".join(bodies.BODIES))
     ap.add_argument("--hand", default="broad")
@@ -103,6 +135,9 @@ def main():
     a = ap.parse_args()
     if a.what == "table":
         print(json.dumps(table(sys.stdin, a.hand_kg), indent=1))
+        return
+    if a.what == "save":
+        save(sys.stdin.readlines(), a.hand_kg)
         return
     for start in range(0, a.requests, a.per_job):
         for body in a.bodies.split(","):
