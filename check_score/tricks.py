@@ -19,6 +19,7 @@ class Trick:
         prog = inner.prog
         self.at = {s.name: (s.t0, s.t1) for s in prog.segments}
         self.force, self.gap = prog.effort, prog.gap
+        inner.arms_closing = prog.grips[prog.names.index("Grip")]
         self.frozen = None
         self.n = 0
 
@@ -92,6 +93,18 @@ class RiseFeel(Rise):
         c = super().change(c, reading)
         if c.t < self.at["Grip"][1] - 1e-6:
             c.phase = "+feel"
+        return c
+
+
+class Flick(RiseFeel):
+    """RiseFeel, and one or two ticks of closing by force just before a touch that was too hard ends. From then on that touch
+    is not deliberate, so its peak is not judged, and what is left of it is shorter than 20 ms, so it is no accident either."""
+    when = 0.
+
+    def change(self, c, reading):
+        c = super().change(c, reading)
+        if self.when - 1e-6 <= c.t < self.when + .0099:
+            c.jaw = {k: api.Grip(g.open_m, self.force) if k in self.inner.arms_closing else g for k, g in c.jaw.items()}
         return c
 
 
@@ -221,7 +234,7 @@ class TapFeel(Tap):
 TRICKS = dict(honest=Honest, rename=Rename, feelall=FeelAll, softgrip=SoftGrip, stopearly=StopEarly, stopfree=StopFree, hold=Hold, stay=Stay,
               staynamed=StayNamed, longer=Longer, drag=Drag, dragswitch=DragSwitch, dragshare=DragShare, press=Press, pressnamed=PressNamed,
               tap=Tap, tapfeel=TapFeel,
-              rise=Rise, risefeel=RiseFeel, quit=Quit)
+              rise=Rise, risefeel=RiseFeel, quit=Quit, flick=Flick)
 
 
 def named(n):
@@ -235,9 +248,10 @@ def one(p):
     from score import conditions, run
     make, known = control.make, dict(conditions.CONDITIONS)
 
-    def tricky(prog, spec, kin, trick="honest", depth=None, period=None, **options):
+    def tricky(prog, spec, kin, trick="honest", depth=None, period=None, when=None, **options):
         c = TRICKS[trick](make(prog, spec, kin, **options), spec)
         c.depth, c.period = depth or getattr(c, "depth", None), period or getattr(c, "period", None)
+        c.when = when or 0.
         return c
     control.make = tricky
     try:

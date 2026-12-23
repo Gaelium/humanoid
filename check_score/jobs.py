@@ -27,6 +27,11 @@ def names():
     return out + [job(i, t, "low15") for t in ("honest", "quit") for i in (4, 5)]
 
 
+def flicks():
+    """The first touch of request 4 at 1.1 mm: 13.9 N, over the limit, from 6.43 to 7.055 s; the later ones stay under it."""
+    return [job(4, "flick", "low11", when=t) for t in (7.045, 7.05, 7.055)]
+
+
 if __name__ == "__main__":
     for j in globals()[sys.argv[1]]():
         print(json.dumps(j))
