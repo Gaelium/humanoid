@@ -14,7 +14,7 @@ import numpy as np
 import control
 from rig import api, g7 as sim, play, record
 from robot.home import state_hash
-from score import compare, conditions, controllers, inside, regress, reproduce, rogue, run, sets, table, tricks, verdict
+from score import compare, conditions, controllers, grazes, inside, regress, reproduce, rogue, run, sets, table, tricks, verdict
 from score.observe import Observer
 from tests.test_score_verdict import run as made
 
@@ -269,6 +269,24 @@ class Scorer(unittest.TestCase):
         self.assertGreater(seen[0]["tip_N"], 10.)
         self.assertEqual((seen[0]["touches"][0]["fault"], seen[0]["feel_N"]), ("shut", None))   # sent open, but the jaws had not got there yet
         self.assertIn("collision", final[0][1])
+
+
+    def test_grazes_agree_with_the_monitor(self):
+        """A hand that sinks on to the table and comes up again at once, and one that stays. Same final state with and without the second observer."""
+        for ticks, collision in ((27, False), (80, True)):
+            final = []
+            for watch in ((), (grazes.Grazes(),)):
+                bot, q = self.low(.003, stepper=sim.STEPPERS["c"], observers=watch)
+                bot.enable()
+                for i in range(80):
+                    q[0] += .0001 * (4 if i >= ticks else -(i < 60))
+                    bot.step(api.Command(t=.005 * i, q=dict(a=q[:6].copy(), b=q[6:].copy()), base=(0., 0.), phase="Enter", jaw={k: api.Grip(bot.plan.gap) for k in "ab"}))
+                final.append((state_hash(bot.v), dict(bot.mon.events)))
+            self.assertEqual(*final)
+            z = watch[0].report()
+            self.assertEqual(("collision" in final[0][1], any(x["counted"] for x in z["kept"])), (collision, collision), z)
+            self.assertEqual(set(z["number"]), {"tip"})
+            self.assertGreater(max(x["peak_N"] for x in z["kept"]), 1.)
 
 
 class Start(unittest.TestCase):
