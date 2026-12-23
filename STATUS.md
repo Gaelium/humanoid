@@ -9,7 +9,9 @@ paused studies, existing arm).
 
 ## Score
 
-Package 2's baseline does not exist yet, so no gain is claimed. The owner's error
+Package 2's baseline is running since 23 December 02:34 UTC (batch `base01`, commit `b816266`: 150 requests,
+half in unfamiliar rooms, 4 error conditions, controllers known and camera, 1,200 runs). Until it is finished and
+reproduced by a separate agent, no gain is claimed. The owner's error
 test (Fable planner, known scene, familiar rooms, 30 requests): none 30/30, tuned
 27/30, mid 22/30, firstbuild 15/30 strict.
 
@@ -20,14 +22,27 @@ test (Fable planner, known scene, familiar rooms, 30 requests): none 30/30, tune
   controller factory (`control.make`).
 - The simulated robot behind the new interface gives bit-identical metrics to
   `fable.execute.run` on one mug and one two-arm plate request.
-- Laptop ramp, run once: 1 worker passed (49 runs in 10 minutes, peak 75 °C). 2 workers
-  raised a throttle count after 364 s at a peak of 89 °C. The queue runs 1 worker.
-- **Package 1 merged** (22 December). A compiled inner loop, off by default. After the merge, 30 of
-  30 familiar-room requests gave the CSV's verdicts and the Python stepper's exact final states.
-  Its writer measured 8.4 runs a minute against 5.1; a separate agent is checking that, so it is
-  not claimed yet. At that speed 300 runs take about 36 minutes, not the brief's 20. A second
-  round is building the GPU lane and faster planning.
-- Packages 2 to 6 are being built in parallel in `work/pkg2` to `work/pkg6`.
+- First ramp, performance cores: 1 worker passed (4.9 runs a minute), 2 workers throttled after 364 s.
+- **Package 1 merged, two rounds** (22 December). *Same results, faster:* a separate agent found the
+  compiled inner loop bit-identical to Python in 48 of 48 pairs (23 familiar, 25 unfamiliar rooms, four
+  error conditions). It measured 5.9 runs a minute against 4.0 over 22 mixed pairs on one worker (1.48
+  times, 95% interval 1.37 to 1.64), and 7.4 against 4.8 in familiar rooms alone. After each merge 30 of 30 familiar requests kept the CSV's verdicts.
+- Not checked by a second agent yet: faster planning (its writer: 76 of 76 same programs or refusals,
+  556 s down to 82 s), the GPU lane, and other simulators against CPU MuJoCo 3.3.7. By its writer's
+  count, MuJoCo 4.1.0 on the CPU gives 438 of 443 equal strict verdicts, all five differences being extra
+  passes, so scores stay on 3.3.7. The GPU path is about 15 times slower than one CPU core for single
+  runs and has not met the 98% bar (19 of 20 end states). It helps with reach screens, large
+  sweeps of one room and rendered pictures.
+- **Second ramp** (compiled, CPUs 16 to 31, queue paused): 4 workers passed 10 minutes at 19.6 runs a minute,
+  peak 85 °C, no throttling; 8 workers stopped after 1 s at 92 °C. The queue now runs 4 workers, so 300
+  familiar-room runs take about 15 minutes and the brief's 20-minute target is met there.
+- **CPU and GPU together** passed 10 minutes (peaks 88 °C package, 67 °C GPU), but a full GPU load halves
+  the CPU side to 9.7 runs a minute. GPU jobs run only when they are worth that.
+- **Package 2 merged** (23 December): scorer led by delivered with touch (limit 10 N per hand), 150 frozen
+  development requests, a final set of 1,500 that stays shut, whole-scene errors, a leak check before every
+  run, and the 30-request regression used from now on. After the merge 60 of 60 regression runs had the
+  same final state. Two separate agents are now checking for leaks and attacking the scorer.
+- Packages 3 to 6 are being built in parallel in `work/pkg3` to `work/pkg6`.
 - Owner answers of 22 December recorded in `CLAUDE.md`: the laptop is the main machine and all
   Mac work is dropped; a second ramp on CPUs 16 to 31 is allowed; the GPU may serve packages 1
   to 6; "delivered with touch" leads; the arm has the stock hinge jaw and comes in one version only (no left or right);
@@ -37,7 +52,7 @@ test (Fable planner, known scene, familiar rooms, 30 requests): none 30/30, tune
 
 ## Until about 1 January 2027 (owner away from the robot)
 
-1. Finish and merge packages 1 to 6, then the second ramp and the combined CPU and GPU test.
+1. Finish and merge packages 3 to 6.
 2. Package 2's baseline, reproduced by a separate agent. Then gains can be claimed.
 3. Package 3's steps scored one at a time against it, each checked by a separate agent.
 4. The stock arm and stock jaw in simulation over a wide range of arm errors, to learn which ones
@@ -53,6 +68,8 @@ test (Fable planner, known scene, familiar rooms, 30 requests): none 30/30, tune
 
 - **Now:** keep the laptop plugged in with the lid open. It suspends when the lid closes, or after
   20 idle minutes on battery. The queue carries on afterwards, but no work is done meanwhile.
+- **Open choice, not urgent:** the 10 N limit for a deliberate fingertip touch is package 2's pick. Any table
+  can be recomputed for another limit. Also, when may a claim open the final set of 1,500 requests?
 - **On return:** fix the arm's base to the table, flat with nothing under it, then follow package
   4's first-day list. Clamp only the rear part of each side wing (24 to 47 mm behind the pan
   axis): the turning link passes 2.1 mm above the base plate. Leave 650 mm clear in front and to

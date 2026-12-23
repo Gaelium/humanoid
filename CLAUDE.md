@@ -113,6 +113,14 @@ in this phase unless you are package 1; if one would help, describe it under req
   the decision table, beside a column that says which bodies allow commercial use. Reach screens on
   the GPU are allowed later: list what you would run.
 
+**Added 23 December, 02:30 UTC, after package 2 was merged (`b816266`).** Merge `integration` into your track.
+- **One score.** Every simulated result is scored by `score.run:one` (`python -m score.run --help`), read with
+  `python -m score.table BATCH`. Drop private scorers. dev150 is the development set; `work/final` stays shut.
+- **Package 3.** Name the feeling phase exactly `+feel`, lower case, added to the plan's phase name. At `a115bea` it is
+  `+Feel` and the touches peaked at 15.8 and 17.3 N, so both count as collisions; the limit is 10 N per
+  hand. Drop the separate scorer in `control/run.py` (limit 25 N).
+- **Package 1.** Stopping the queue marks the running job as error `died`; it must go back to the queue instead.
+
 ## Standing limits
 
 No purchases, no paid compute, no upload of private data, no hardware motion
@@ -173,6 +181,15 @@ package 4 up to the bridge, note it in `STATUS.md` and carry on.
   `robot-run/1` for the time stream of a trial.
 - `python -m simq --help`: submit, status, wait, results, cancel, retry, smoke. Jobs run from a
   commit, so commit on your track branch first and submit from there. The lead runs the queue.
+- **The queue runs four workers since 23 December 02:10 UTC** (CPUs 16, 20, 24, 28; about 20 familiar-room runs
+  a minute). Smoke runs use CPU 22. Don't pin anything heavy to CPUs 16 to 31. A full GPU load halves that rate.
+- **Faster runs, same results.** `G7Robot(..., stepper=rig.g7.STEPPERS["c"])` runs the compiled stepper. A
+  separate agent found it bit-identical on 48 of 48 pairs in familiar and unfamiliar rooms, so use it for
+  every batch. Check that each row's `stepper` is exactly `c`: anything else ran on slow Python. Merge
+  `integration` into your track first, then run `bash native/build.sh --strict` once (the built files moved).
+  `rig.planner.accelerate(skill)` makes planning about seven times faster; its check is running, so leave it
+  off in anything you mean to report.
+- MuJoCo 4.1.0 is not used for scores or development runs, on the CPU or the GPU. 3.3.7 on the CPU is the reference.
 - `rig/legacy.py` and `score/reproduce.py` reproduce results older than this interface.
 - Scoring leads with **delivered with touch**: right end state, no collision, drop or tip, where
   a deliberate fingertip touch on the supporting surface under the stated force limit is not a
