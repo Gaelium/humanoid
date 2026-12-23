@@ -22,6 +22,9 @@ LINES = dict(pos_mm=(3, 6, 10, 15), low_mm=(-6, -3, -1.5, 1.5, 3, 6), zero_mrad=
              load_noise=(.02, .05, .10, .15), friction_scale=(.3, 2, 3, 5), mu_scale=(.4, .55, .7, .85, 1.2), jaw_zero_mrad=(-40, -20, 20, 40))
 ARMS, TRIES, PER_JOB = 200, 10, 40
 NAMED = "none", "tuned", "mid", "firstbuild"        # of score/conditions.py
+WOODEN = (.200, .012, .010)     # m, assumed: a wooden spoon to use instead if the owner agrees; length, handle width and thickness
+PLAYED = (("block", "block", None, {}), ("spoon", "spoon", None, {"feel": True}), ("spoon_without_feeling", "spoon", None, {}), ("wooden_spoon", "spoon", WOODEN, {"feel": True}),
+          ("wooden_spoon_without_feeling", "spoon", WOODEN, {}), ("plate", "plate", None, {}))
 
 
 def job(p):
@@ -40,14 +43,14 @@ def job(p):
 
 
 def named(p):
-    """simq entry: the frozen tries of all three objects under package 2's named error conditions, a new possible arm for every try."""
+    """simq entry: 20 tries of every row of PLAYED under package 2's named error conditions, a new possible arm for every try."""
     from score.conditions import CONDITIONS
     config, rows = setup.mock_config(), []
-    for o in trial.OBJECTS:
-        how, tests = predict.OPTIONS.get(o, {}), predict.frozen(o)[0]
+    for what, o, size, how in PLAYED:
+        tests = predict.frozen(o, size=size)[0]
         for name in NAMED:
             c = CONDITIONS[name].record()
-            rows.append(dict(object=o, condition=name, options=how, **predict.counts([trial.run(t, config, c, 7000 + i, arm=7000 + i, options=how) for i, t in enumerate(tests)])))
+            rows.append(dict(what=what, object=o, size=size, condition=name, options=how, **predict.counts([trial.run(t, config, c, 7000 + i, arm=7000 + i, options=how) for i, t in enumerate(tests)])))
     return dict(rows=rows, code=trial.plays_hash())
 
 
@@ -98,7 +101,7 @@ def table(batch):
 ENTRY = 2.                      # mm that should stay free on each side while the fingers go in (arm/results/p4_hinge.json)
 
 
-def grasp(kind, test):
+def grasp(test):
     """At one frozen grasp, in mm and mm per mrad: free height under the hand while it closes, height of the object above the fixed tip, and how
     much one joint error of 1 mrad each, added as squares, moves the tip across the jaws and in height."""
     kin, spec = trial.kinematics("stock"), robot.spec_for(setup.mock_config())
@@ -107,7 +110,7 @@ def grasp(kind, test):
     p, R = kin.fk(q)
     J = np.array([(kin.fk(q + d)[0] - p) / 1e-4 for d in 1e-4 * np.eye(6)])     # m per rad = mm per mrad
     low = player.Hand(kin).low(q, s.open_m, 0.)
-    return 1e3 * low, 1e3 * (player.SIZES[kind][2] - (p + dx * R[:, 1] + dz * R[:, 0])[2]), np.linalg.norm(J @ R[:, 1]), np.linalg.norm(J[:, 2])
+    return 1e3 * low, 1e3 * ((test["size"] or player.SIZES[test["object"]])[2] - (p + dx * R[:, 1] + dz * R[:, 0])[2]), np.linalg.norm(J @ R[:, 1]), np.linalg.norm(J[:, 2])
 
 
 def fits(batch=None):
@@ -120,10 +123,12 @@ def fits(batch=None):
     for kind, (width, have, cover, about) in dict(
             block=(34., 80., 10., "wooden block 43 x 34 x 52 mm, gripped across 34 mm; across 43 mm every side margin is 4.5 mm less"),
             spoon=(12.6, 41.3, 1., "handle 12.6 mm wide and 5 mm thick, lying flat"),
+            wooden_spoon=(12., 41.3, 1., "not one of the three objects: suggested instead of the spoon, handle 12 mm wide and 10 mm thick (assumed size)"),
             plate=(5., 80., None, "rim of a 160 mm plate with a 5 mm wall, standing in a rack; the table is not involved")).items():
-        low, over, side1, up1 = np.array([grasp(kind, t) for t in predict.frozen(kind)[0]]).T
+        _, o, size, _ = next(x for x in PLAYED if x[0] == kind)
+        low, over, side1, up1 = np.array([grasp(t) for t in predict.frozen(o, size=size)[0]]).T
         room = None if cover is None else (float(low.min()), float(over.min() - cover))
-        o = dict(what=about, gap_needed_mm=width + 2. * ENTRY, gap_available_mm=have, gap_opened_mm=min(80., width + 2e3 * player.SIDE[kind]),
+        out[kind] = o = dict(what=about, gap_needed_mm=width + 2. * ENTRY, gap_available_mm=have, gap_opened_mm=min(80., width + 2e3 * player.SIDE[o]),
                  may_be_too_low_mm=room and round(room[0], 1), may_be_too_high_mm=room and round(room[1], 1), conditions={})
         for name in NAMED:
             c = CONDITIONS[name].record()
@@ -132,13 +137,14 @@ def fits(batch=None):
             free = .5 * (o["gap_opened_mm"] - width) - wrong
             o["conditions"][name] = dict(side_error_mm=round(wrong, 1), side_margin_mm=round(free, 1), height_error_mm=round(high, 1),
                                          height_margin_mm=room and round(min(room[0] - high, room[1] - (high - c["low_mm"])), 1),
-                                         mock_tries=[[r["worked"], r["clean"], r["of"]] for r in played if (r["object"], r["condition"]) == (kind, name)],
+                                         mock_tries=[[r["worked"], r["clean"], r["of"]] for r in played if (r["what"], r["condition"]) == (kind, name)],
+                                         mock_tries_without_feeling=[[r["worked"], r["clean"], r["of"]] for r in played if (r["what"], r["condition"]) == (kind + "_without_feeling", name)],
                                          fits=bool(free >= 0. and (room is None or min(room[0] - high, room[1] - (high - c["low_mm"])) >= 0.)))
-        out[kind] = o
     fine = lambda k: [n for n, c in out[k]["conditions"].items() if c["fits"]]
     out["block"]["verdict"] = f"Fits under {', '.join(fine('block'))}."
     out["spoon"]["verdict"] = (f"Sideways yes; in height only under {', '.join(fine('spoon'))}: it has to feel for the table. An object that fits better: a wooden spoon with a handle "
-                               "about 12 mm wide and 10 mm thick, where the hand may be 3.0 mm too low or 4.6 mm too high (assumed size).")
+                               "about 12 mm wide and 10 mm thick, see wooden_spoon.")
+    out["wooden_spoon"]["verdict"] = f"Fits under {', '.join(fine('wooden_spoon'))} by geometry. Each condition shows the mock's tries with and without feeling for the table."
     out["plate"]["verdict"] = (f"This small plate in a rack fits under {', '.join(fine('plate'))}. The 210 mm, 0.38 kg plate of the home scenes does not work: flat on the table its rim fits "
                                "the gap, but holding it level needs about 2.2 N m at the jaw against 1.77 available (estimate), and upright none of the 9 places is in reach.")
     return dict(note="Computed from CAD, not measured. An error is pos_mm (side) or low_mm (height) of the condition plus two standard deviations of what its joint zeros and play "

@@ -26,6 +26,7 @@ HOME = ((0., -.24, .16), 52.)       # start and end pose: jaws forward of the ba
 SPEED = .6                          # rad/s at the fastest joint
 CLEAR = {"block": .004, "spoon": .001}      # m between any part of the hand and the believed table over the whole closing swing
 SIDE = {"block": .018, "spoon": .014, "plate": .015}    # m free on each side of the object before closing
+COVER = .001                        # m of a spoon's handle that the lower tip must still reach down beside
 LEAN = {"block": 1., "spoon": -.1222, "plate": 1.}      # block and plate: times the fixed face's own lean; spoon: rad
 DEPTH = .033                        # m from the fixed tip that the object may reach in along the finger; further in is the hinge
 BITE = .020                         # m the tips reach in from the plate's edge
@@ -36,7 +37,7 @@ FEEL_N = 2.0                        # that force in two readings in a row is the
 # m, unless a test brings its own "size": length, width, height; plate: diameter, height, foot diameter, wall. Block and
 # spoon are the nominal articles of robot/home_layout.py. The plate is smaller than theirs (210 mm): it must stand upright.
 SIZES = {"block": (.043, .034, .052), "spoon": (.175, .0126, .005), "plate": (.160, .014, .096, .005)}
-FORCE = {"block": 10., "spoon": 10., "plate": 10.}
+FORCE = {"block": 10., "spoon": 8., "plate": 10.}
 PHASES = ("approach", "reach", "close", "lift", "carry", "lower", "open", "leave", "home")
 
 
@@ -167,6 +168,8 @@ def plan(test, spec, kin, feel=False):
                     if not ok:
                         raise Refusal("pose_unreachable", "grasp")
                     z = max(z + CLEAR[kind] - hand.low(q, opened, width), least)
+                if kind == "spoon":                 # a thick handle: as far from its top as from the table
+                    z += max(0., .5 * (size[2] - COVER - z - CLEAR[kind]))
                 if z > .8 * size[2]:
                     raise Refusal("no_path", "the table leaves the fingers nothing to hold")
                 seat = tips(z)
@@ -180,7 +183,7 @@ def plan(test, spec, kin, feel=False):
             shut = line(kin, down[-1], at + before, at + held, R, .002)
             up = line(kin, shut[-1], at + held, at + held + [0., 0., lift], R)
             to = goal + seat + hold
-            low = [0., 0., .003 if kind == "plate" else .001]       # let go this high
+            low = [0., 0., .001 if kind == "block" else .003 if kind == "plate" else .002]     # let go this high
             land = line(kin, up[-1], to + [0., 0., lift], to + low, R)
             off = line(kin, land[-1], to + low - c * (.5 * gap), to + low - c * (.5 * gap) - back * a, R)
             mid = _between(kin, up[-1], land[0], R)
