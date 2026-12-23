@@ -208,6 +208,16 @@ class Hand(unittest.TestCase):
         self.assertEqual((r["source"], r["condition"]["mu_scale"]), ("sim", .7))
         self.assertLess(r["metrics"]["slips_below_N"], r["metrics"]["force_N"])
 
+    def test_closing_law(self):
+        """Quick for 9 mm, slow until the fingers stop, then to the force asked for, up or down, in .2 s."""
+        for force in (5., 19.):
+            law, gap, sent = mjcf.Closing(), .02, []
+            for _ in range(340):                            # 1.7 s, the planner's time for a grip
+                sent.append(law(gap, force))
+                gap = max(.0065, gap - .005 * (.015 if sent[-1] == law.QUICK else .0058))
+            self.assertEqual((sent[0], sent[139], sent[-1]), (law.QUICK, law.SLOW, force))
+            self.assertLess(max(sent), 19.1)
+
     def test_bench_feels_the_speed(self):
         """What the old program did to a spoon shows, and the slow approach is gentler. Nothing holds a mug without friction."""
         slow, fast = (grip.one(dict(object="spoon", hand="slim", seeds=[0], close=c, force=19.))["runs"][0]["metrics"] for c in ("slow", "fast"))

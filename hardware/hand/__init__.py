@@ -6,8 +6,9 @@
   export.py    STEP, STL, print plates and manifest.json (measured from the solids).
   mjcf.py      the MuJoCo hand from params.py and the manifest, its jaw drive and its locking toe: bench hand, or an edit of the G7 robot.
   grip.py      simq entry: hold a mug, a plate, a spoon and a folded strip, with two hands or one.
-  grip_runs.csv  the runs of its last batch, simulated
-  reach.py     simq entry: does the planner still find a way into the rooms with a hand?
+  grip_runs.csv  200 runs of batch pkg5-grip01, simulated with the FIRST model: soft drive, whole toe free, no closing law. History
+               only. Its successor is batch pkg5-grip05: python -m hardware.hand.grip csv pkg5-grip05 > hardware/hand/grip_runs.csv
+  reach.py     simq entry: can the hand get into the rooms? Plans only. Also writes jobs/, the same rooms with physics
   parts.csv    what to buy, with source and date. Nothing has been bought.  price.py  the sum for a pair.
   tests/       CAD, model and manifest must agree.
 

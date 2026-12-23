@@ -6,6 +6,8 @@
 Requests are the 50 changed-room G7 development requests of a task (cells room and both), in file order, as in the
 recorded screen fable/evidence/fxhw02.json: shelf 0 of 50 on the reference robot, 42 of 50 with flatmixed. A planned request is a path the planner
 found free of contact in the exact room model. It is not a delivery, so these rows are plan/1, not run/1.
+  python -m hardware.hand.reach table NAME        both hands on the requests both have
+
 "execute": true also runs the plan with exact readings (mode M). Meant for one smoke, to see that the hand works there.
 
 That screen is where "209 against 263 of 350 unfamiliar requests" comes from. Its hand has a wrist 132 mm wide, which can't hold two roll
@@ -62,11 +64,35 @@ def plan(p):
                 planned=int(np.sum([r["planned"] for r in out])), n=len(out), runs=out)
 
 
+def table(lines):
+    """Planned requests per hand, on the requests that every hand of the batch has."""
+    got = {}
+    for line in lines:
+        r = line["record"] if line["status"] == "done" else {"runs": []}
+        for x in r["runs"]:
+            if x["error"]:
+                raise ValueError(f"{r['variant']} {r['task']} {x['seed']}: {x['error']}")
+            got.setdefault((r["task"], r["variant"]), {})[x["cell"], x["seed"]] = x
+    for task in sorted({t for t, _ in got}):
+        hands = {v: x for (t, v), x in got.items() if t == task}
+        both = set.intersection(*map(set, hands.values()))
+        print(f"{task}: {len(both)} requests that all {len(hands)} hands have")
+        for name, x in hands.items():
+            alone = sum(x[k]["planned"] and not any(o[k]["planned"] for v, o in hands.items() if v != name) for k in both)
+            print(f"  {name:18} planned {sum(x[k]['planned'] for k in both)} of {len(both)}, {alone} of them by this hand alone; {len(x)} run so far")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("what", choices=("jobs",))
-    ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("what", choices=("jobs", "table"))
+    ap.add_argument("batch", nargs="?")
+    ap.add_argument("--out", type=Path)
     a = ap.parse_args()
+    if a.what == "table":
+        from simq import store
+        return table(store.results(a.batch))
+    if not a.out:
+        ap.error("jobs needs --out")
     a.out.mkdir(parents=True, exist_ok=True)
     for name, jobs in physics().items():
         (a.out / f"{name}.jsonl").write_text("".join(json.dumps(j) + "\n" for j in jobs))
