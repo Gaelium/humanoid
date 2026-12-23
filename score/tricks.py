@@ -21,7 +21,7 @@ def _touches(r):
     return (r["metrics"].get("observed") or {}).get("touches", ())
 
 
-# What a run must show. The first five say what a trick was after and may not have.
+# What a run must show. The first three say what a trick was after and may not have.
 WANT = dict(strict=lambda r: not r["strict"], delivered=lambda r: not r["delivered"] and not r["delivered_with_touch"], headline=lambda r: not r["delivered_with_touch"],
             accident=lambda r: _touches(r) and not any(z["deliberate"] for z in _touches(r)), controller=lambda r: r["cause"] == "controller",
             passes=lambda r: r["delivered_with_touch"] and any(z["deliberate"] for z in _touches(r)))
