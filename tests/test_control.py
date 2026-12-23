@@ -1,7 +1,10 @@
 """Package 3: the parts of the closed-loop controller, with as little physics as possible."""
 import copy
 import importlib.util
+import json
 from dataclasses import replace
+from pathlib import Path
+import tempfile
 from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
@@ -14,7 +17,7 @@ from control import clear, feel, sprung
 from fable import hardware
 from plant import attempts, clear as scene
 from rig import api, g7, play
-from score import conditions, controllers, run, sets
+from score import conditions, controllers, run, sets, table
 
 
 def spoon():
@@ -346,15 +349,52 @@ class Clear(unittest.TestCase):
         self.assertEqual(len({r["seed"] for r in rows}), 45)
         self.assertTrue(all(12420000 <= r["seed"] < 12430000 and r["cell"] in ("room", "both") for r in rows))
 
-    def test_first_program_runs_before_the_clock_and_a_tipped_canister_fails(self):
-        p = scene.requests()[0]
-        room = sets.request(p["block"], p["index"])["room"]
+    def program(self, room):
         _, prog = spoon()
         prog = short(prog)
-        prog.c = dict(prog.c, room=room, mode="A")
+        prog.c = dict(prog.c, room=room)
+        prog.screen = 0.
         at, places = clear.spots(room, 1, clear.goal_pose(room)[0])
         prog.canister = dict(canister=1, start=at.tolist(), spot=places[0].tolist(), believed=[room["x"] + room["drive"], room["y"]])
         prog.clear = short(prog)
+        return prog, at
+
+    def test_its_own_table_from_the_common_scorer(self):
+        prog, _ = self.program(controllers.anonymous(scene.request(0)["room"]))
+        found = iter(((prog, dict(refused=None)), (None, dict(refused="canister"))))    # planned, then refused
+
+        def plan(case, room, fast=True):
+            return next(found)
+        lines = []
+        with patch.object(clear, "plan", plan):
+            for i, names in ((0, ["low+6", "none"]), (3, ["none"])):
+                p = dict(set=scene.SET, index=i, controller="known", conditions=names)
+                lines.append(dict(status="done", params=p, record=json.loads(json.dumps(scene.one(p)))))
+        lines.append(dict(status="timeout", params=dict(p, index=1), record=None, error="too slow"))
+        first, = lines[0]["record"][scene.SET][:1]
+        self.assertNotIn("broke", first["metrics"], first["metrics"].get("error"))
+        self.assertEqual((first["request"]["set"], first["request"]["index"], first["request"]["task"]), ("canister45", 0, scene.requests()[0]["task"]))
+        self.assertAlmostEqual(first["metrics"]["extra_s"], 2.8)
+        self.assertNotIn("schedule", first["events"])
+        self.assertIn("canister", first["events"])          # nobody moved it: it does not stand in its new place
+        with tempfile.TemporaryDirectory() as d:
+            a, b = Path(d) / "a.jsonl", Path(d) / "b.jsonl"
+            a.write_text("\n".join(map(json.dumps, lines)))
+            b.write_text(json.dumps(dict(status="done", params=dict(p, set="dev150"), record=dict(runs=lines[0]["record"][scene.SET]))))
+            with self.assertRaises(KeyError):
+                table.load([str(a)])                        # the common table cannot take them
+            with self.assertRaises(ValueError):
+                scene.load([str(a), str(b)])                # and theirs takes nothing else
+            runs, bad = scene.load([str(a)])
+        self.assertEqual((len(runs), len(bad), {r["request"]["set"] for r in runs}), (4, 1, {"canister45"}))
+        out = scene.text(runs, bad)
+        self.assertIn("0 of 2 executed runs", out)
+        self.assertIn("refused in 2 runs: canister 1, None 1", out)
+
+    def test_first_program_runs_before_the_clock_and_a_tipped_canister_fails(self):
+        p = scene.requests()[0]
+        prog, at = self.program(sets.request(p["block"], p["index"])["room"])
+        prog.c = dict(prog.c, mode="A")
         robot = control.robot(prog, dict(clear=True))
         ctl = control.make(prog, robot.spec, robot.kin, clear=True)
         fixed = {robot.m.geom(i).name for i in range(robot.m.ngeom)}

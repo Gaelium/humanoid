@@ -14,6 +14,7 @@ from fable import hardware, skills
 from fable.plan import Context
 from fable.skills import FLOOR, goal_pose
 from rig import api
+from rig.planner import accelerate
 from robot import home_room
 
 from .core import Part
@@ -80,7 +81,15 @@ def spots(room, j, goal):
     return at, out[:SPOTS]
 
 
-def first_action(case, room, j, at, spot):
+def made(case, room, fast, **budget):
+    """The existing skill, with its clearance queries compiled if ``fast``: the same program or refusal, sooner."""
+    skill = skills.make(case, room, **budget)
+    if fast:
+        accelerate(skill)
+    return skill
+
+
+def first_action(case, room, j, at, spot, fast=True):
     """Program that takes the canister to ``spot`` and brings the arm and the base back to the start."""
     ox, oy = room["x"] + room["drive"], room["y"]
     d = dict(without(room, j), item="cup", dims=[2 * RADIUS, 2 * RADIUS, HEIGHT, MASS], x=at[0] - room["drive"], y=at[1],
@@ -89,7 +98,7 @@ def first_action(case, room, j, at, spot):
     d["neighbors"] = [[ox + u - at[0], oy + v - at[1], l] for u, v, l in d["neighbors"]]
     edits = hardware.VARIANTS.get(case.get("variant"), ())
     with scene("clear-first", *edits, fixed_article(room)) as name, anchored([*spot, room["z"]]):
-        skill = skills.make(dict(case, task="cup", variant=name), d, **BUDGET)
+        skill = made(dict(case, task="cup", variant=name), d, fast, **BUDGET)
         prog = skill.plan()
         if prog is None:
             return None, skill
@@ -110,7 +119,7 @@ def first_action(case, room, j, at, spot):
     return prog.finish(), skill
 
 
-def plan(case, room):
+def plan(case, room, fast=True):
     """(task program, info). The program carries the first one as ``prog.clear`` and the place of the canister as
     ``prog.canister``. It is None when nothing was found; info says why."""
     t = time.perf_counter()
@@ -123,18 +132,18 @@ def plan(case, room):
     j = int(np.argmin(gaps))
     at, places = spots(room, j, goal)
     info.update(canister=j, from_goal_mm=round(1e3 * gaps[j], 1), start=at.tolist(), refused="task")
-    alone = skills.make(case, without(room, j)).plan()
+    alone = made(case, without(room, j), fast).plan()
     if alone is not None:                           # otherwise the canister is not what blocks the task
         info["refused"] = "canister"
         for spot in places:
             info["tried"] += 1
-            first, _ = first_action(case, room, j, at, spot)
+            first, _ = first_action(case, room, j, at, spot, fast)
             if first is None:
                 continue
             info["refused"] = "both"
             after = dict(room, neighbors=[list(n) for n in room["neighbors"]])
             after["neighbors"][j] = [spot[0] - ox, spot[1] - oy, 0.]
-            second = skills.make(case, after).plan()
+            second = made(case, after, fast).plan()
             if second is not None:
                 info.update(refused=None, spot=spot.tolist(), plan_s=round(time.perf_counter() - t, 1))
                 second.clear, second.canister = first, dict(info, believed=[ox, oy])
