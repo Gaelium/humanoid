@@ -5,7 +5,10 @@ default, so that every idea can be scored alone. With no option it plays the pla
 existing dish-landing and scrub-pressure hooks fed from readings.
 
 feel    True, or a dict of control.feel.Settings: feel for the surface before the grasp
-look    True, or a dict of control.look.Settings: correct the hand from a wrist camera over the last centimetres
+look    True, or a dict of control.look.Settings: correct the hand from a wrist camera over the last centimetres. The simulated camera behind
+        it is not honest (plant/camera.py): only for running old lists again
+eye     True, or a dict of control.eye.Settings: the same from depth pictures of a real part on the hand "eyed". The controller finds the
+        article in them itself
 retry   True, or a dict of control.retry.Settings: check the grip and try a missed grasp once more. The second attempt
         feels for the surface when ``feel`` is off. Otherwise the height is known by then
 clear   True: first move the canister that control.clear.plan put into the program
@@ -25,11 +28,11 @@ def _settings(kind, value):
     return kind() if value is True else kind(**value)
 
 
-def make(prog, spec, kin, look=None, feel=None, retry=None, clear=None, centre=None):
+def make(prog, spec, kin, look=None, feel=None, retry=None, clear=None, centre=None, eye=None):
     """``prog``: planned program. ``spec``, ``kin``: from the robot (rig.api). Returns an object with
     ``step(reading) -> Command | None``."""
     thought = getattr(prog, "notes", {}).get("think_s")
-    if not (look or feel or retry or clear or centre or thought):
+    if not (look or feel or retry or clear or centre or eye or thought):
         from rig.play import HookPlayer
         return HookPlayer(prog, spec, kin)
     from . import feel as f
@@ -49,6 +52,11 @@ def make(prog, spec, kin, look=None, feel=None, retry=None, clear=None, centre=N
         s = _settings(l.Settings, look)
         finds = feel and (touch.active or not s.fill)       # who finds the height: the touch, else the camera
         ctl.parts.append(l.Look(ctl, replace(s, height=s.height and not finds)))
+    if eye:
+        from . import eye as e
+        s = _settings(e.Settings, eye)
+        finds = feel and (touch.active or not s.fill)
+        ctl.parts.append(e.Eye(ctl, replace(s, height=s.height and not finds)))
     if touch:
         ctl.parts.append(touch)
     if centre:

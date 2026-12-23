@@ -1,0 +1,179 @@
+"""Searches what a camera on the hand hands to the controller: Reading.look (plant/camera.py). Used by score/run.py in every run with look or eye.
+
+``Watch`` stands between the robot and the controller of a run. At every reading it notes where the article really is, as the encoders of each hand
+would have it, and for pictures what the camera would see without any error. When a look arrives it has to pass, or the job fails with a Leak:
+
+    fields    nothing but those of control.look.HandLook, each of its plain type
+    time      exactly the time of an earlier reading, and exactly the stated delay old. Nothing fits into its last digits
+    sigma     the same stated numbers in every frame, or none
+    numbers   no hidden value among them (score.leaks.find)
+    place     never exact. Over a run the errors must be as large as the stated noise makes them: the sum of their squares may not be smaller
+              than chance allows once in a million runs, and neither may their scatter
+    picture   whole numbers of depth and nothing else. Every pixel must lie within the stated error of a depth that the true scene has right there or
+              next to it, so no other number can hide in it, and the pixels must scatter as much as stated
+
+What this can't see: an error of the mounting that is smaller than stated but not zero, and knowledge in the code of the controller. The cast of the rays
+is written again here on purpose. The figures (delay, noise, place on the hand) are those of plant.camera and control.eye: they are what is stated.
+"""
+from collections import deque
+
+import mujoco as mj
+import numpy as np
+from scipy.stats import chi2
+
+from control.look import HandLook
+from fable import kin
+
+from .leaks import Leak, find
+
+RARE = 1e-6
+KEEP = 60                       # readings, .3 s
+
+
+def _fail(what):
+    raise Leak("The camera on the hand would tell the controller " + what)
+
+
+class Watch:
+    def __init__(self, player, robot, hidden):
+        self.player, self.robot, self.hidden, self.camera = player, robot, hidden, robot.camera
+        self.z, self.true, self.clear = robot.camera.z, deque(maxlen=KEEP), {}
+        self.rest = {"a": [], "b": []}
+        kind = type(robot.camera).__name__
+        self.pictures, self.new = kind == "Pictures", kind in ("Pictures", "Rays")
+        self.n = self.looks = 0
+        self.sigma = None
+
+    def __getattr__(self, name):                    # log, how, why and the rest are the player's
+        return getattr(self.player, name)
+
+    def step(self, reading):
+        self.note(reading.t)
+        if reading.look is not None:
+            self.check(reading, reading.look)
+        return self.player.step(reading)
+
+    def note(self, t):
+        r, v = self.robot, self.robot.v
+        self.true.append(t)
+        if t + 1e-9 < self.n * self.z.every:        # no exposure at this reading
+            return
+        tag = self.camera.tags[self.n % len(self.camera.tags)]
+        self.n += 1
+        if self.new and not self.camera.awake(r):
+            return
+        i = "ab".index(tag)
+        enc = r.servo.sensor.position()[0][6 * i:6 * i + 6]
+        pose = kin.forward(r.kin[tag].arm, enc, (r.servo.sensor.odometry()[0], 0., 0.))
+        hand, article = v.site(tag + "tcp"), v.body("article")
+        turned = kin.hand_axes(pose) @ hand.xmat.reshape(3, 3).T
+        axis = turned @ article.xmat.reshape(3, 3)[:, 0]
+        true = np.r_[pose[:3] + turned @ (article.xpos - hand.xpos), np.arctan2(axis[1], axis[0])]
+        self.clear[t] = tag, true, self.see(hand) if self.pictures else None
+        for old in [k for k in self.clear if k < t - .3]:
+            del self.clear[old]
+
+    def see(self, hand):
+        """Depth without any error from the nominal place of the camera."""
+        o, r = self.camera.o, self.robot
+        R = hand.xmat.reshape(3, 3)
+        way = o.rays @ o.axes @ R.T
+        far = np.linalg.norm(way, axis=1)
+        dist, geom = np.empty(len(way)), np.empty(len(way), np.int32)
+        mj.mj_multiRay(r.m, r.v, hand.xpos + R @ o.lens, np.ascontiguousarray(way / far[:, None]).ravel(), np.array([1, 1, 0, 1, 1, 1], np.uint8), 1, -1, geom, dist, len(way), 2.)
+        return np.where(geom >= 0, dist / far, np.nan).reshape(o.height, o.width)
+
+    def check(self, reading, x):
+        self.looks += 1
+        if type(x) is not HandLook or set(vars(x)) != {"t", "valid", "pose", "sigma", "image", "tag"} or type(x.valid) is not bool or type(x.t) is not float or x.tag not in ("a", "b"):
+            _fail("something that is no plain frame")
+        late = round(self.z.delay / .005)
+        if len(self.true) <= late or x.t != self.true[-1 - late] or x.t not in self.clear:
+            _fail(f"a time that is not exactly {self.z.delay} s old")
+        tag, true, clear = self.clear[x.t]
+        if x.tag != tag:
+            _fail("the wrong hand")
+        if not x.valid:
+            if x.pose is not None or x.sigma is not None or x.image is not None:
+                _fail("more than that nothing was seen")
+            return
+        if self.pictures:
+            if x.pose is not None or x.sigma is not None:
+                _fail("a place beside the picture")
+            return self.picture(x.image, clear)
+        if x.image is not None:
+            _fail("an image")
+        for a in (x.pose, x.sigma):
+            if type(a) is not np.ndarray or a.dtype != np.float64 or a.shape != (4,):
+                _fail("something that is no plain frame")
+        if self.sigma is None:
+            self.sigma = self.stated()
+        if not np.array_equal(x.sigma, self.sigma):
+            _fail("an uncertainty that is not the stated one")
+        found = find([x.t, x.pose, x.sigma], self.hidden)
+        if found:
+            _fail("a hidden value: " + "; ".join(found[:3]))
+        e = x.pose - true
+        e[3] = kin.wrap(e[3])
+        if (np.abs(e) < 1e-7).any():
+            _fail("a true place")
+        self.rest[tag].append(e / self.least())
+
+    def stated(self):
+        z = self.z
+        if hasattr(z, "noise"):
+            return np.array([z.noise] * 3 + [z.turn])
+        from plant.camera import SIGMA
+        return SIGMA(z)
+
+    def least(self):
+        """What each frame errs by at least, one sigma. For Rays at the nearest distance."""
+        z = self.z
+        return np.array([z.noise] * 3 + [z.turn]) if hasattr(z, "noise") else np.r_[[self.camera.o.near * min(z.side[1], z.deep[1])] * 3, z.turn[1]]
+
+    def picture(self, image, clear):
+        o, z = self.camera.o, self.z
+        if type(image) is not np.ndarray or image.dtype != np.uint16 or image.dtype.metadata or image.shape != (o.height, o.width) or image.base is not None and type(image.base) is not np.ndarray:
+            _fail("something that is no plain picture")
+        got = image > 0
+        d = image * o.unit
+        if got.any() and (d[got].min() < o.near - o.unit or d[got].max() > o.far + o.unit):
+            _fail("a depth that the camera can't measure")
+        # The camera is up to 4 sigma of its mounting error off: some pixels sideways, and as much in depth.
+        reach = int(np.ceil(4. * (z.shift / .10 + z.swing) * .5 * o.width))
+        low, high = np.nan_to_num(clear, nan=9.), np.nan_to_num(clear, nan=0.)
+        for axis in (0, 1):
+            low, high = (f(np.stack([_moved(a, k, axis, fill) for k in range(-reach, reach + 1)]), axis=0) for f, a, fill in ((np.min, low, 9.), (np.max, high, 0.)))
+        room = 4. * z.shift + 5. * 4. * z.grain * d ** 2 + 5. * (z.scale + z.bend) * (1. + 2. * z.lean) * d + .001
+        bad = got & ((d < low - room) | (d > high + room))
+        if bad.sum() > max(8, .002 * got.sum()):
+            _fail(f"{int(bad.sum())} pixels that show nothing of the true scene")
+        # Beside each other the errors must differ: a picture without noise is smooth wherever the scene is.
+        # One over the depth is a straight line across every flat surface, and its noise is the same everywhere.
+        with np.errstate(divide="ignore", invalid="ignore"):
+            a, b = ((1. / y)[:, 2:] - 2. * (1. / y)[:, 1:-1] + (1. / y)[:, :-2] for y in (clear, d))
+        flat = (np.abs(a) < .1 * z.grain) & got[:, 2:] & got[:, 1:-1] & got[:, :-2]
+        if flat.sum() > 200:
+            if np.median(np.abs(b[flat])) < .4 * z.grain:
+                _fail("a picture without the stated noise")
+
+    def finish(self):
+        for tag, e in self.rest.items():
+            if e:
+                e = np.array(e)
+                n = e.size
+                if (e ** 2).sum() < chi2.ppf(RARE, n):
+                    _fail(f"places closer to the truth than the noise allows, hand {tag}")
+                if len(e) > 3 and ((e - e.mean(axis=0)) ** 2).sum() < chi2.ppf(RARE, n - 4):
+                    _fail(f"places without the noise that changes from frame to frame, hand {tag}")
+        return self.player.finish()
+
+
+def _moved(a, k, axis, fill):
+    if not k:
+        return a
+    out = np.full_like(a, fill)
+    put, take = [slice(None)] * 2, [slice(None)] * 2
+    put[axis], take[axis] = (slice(k, None), slice(None, -k)) if k > 0 else (slice(None, k), slice(-k, None))
+    out[tuple(put)] = a[tuple(take)]
+    return out

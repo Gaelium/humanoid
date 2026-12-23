@@ -343,6 +343,10 @@ class Planned(unittest.TestCase):
                 self.assertAlmostEqual(w["inner"], .5 * true["aisle"] - .019, delta=.006)
 
 
+def opened(c, phase="+Back off"):
+    return replace(c, phase=phase, jaw={k: api.Grip(g.open_m) for k, g in c.jaw.items()})
+
+
 class Clock(unittest.TestCase):
     def test_same_robot_until_a_part_asks_for_time(self):
         _, prog = spoon()
@@ -388,7 +392,7 @@ class Clock(unittest.TestCase):
             robot.step(c)
         first = robot.task
         for _ in range(50):
-            robot.step(replace(commands[cut - 1], phase="+Back off"))
+            robot.step(opened(commands[cut - 1]))
         for c in commands[round(prog.path.t[2] / .005):]:
             robot.step(c)
         self.assertIsNot(robot.task, first)
@@ -416,7 +420,7 @@ class Clock(unittest.TestCase):
                 reading = robot.step(c)
             robot.v.joint("object").qpos[2] = robot.task.origin[2] + up
             robot.v.joint("object").qvel[:] = 0.
-            robot.step(replace(c, phase=phase))
+            robot.step(opened(c) if phase[0] == "+" else replace(c, phase=phase))
             self.assertEqual("schedule" in robot.mon.events, bad, (phase, up))
 
     def test_every_option_has_its_own_bounded_time(self):

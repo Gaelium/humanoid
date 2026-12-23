@@ -36,8 +36,12 @@ def robot(prog, options=None, seed=0, lens=None, **kw):
     from . import attempts, camera, clear
     options = options or {}
     eye = None
-    if options.get("look"):
+    if options.get("look") or options.get("eye"):
         arms = next(s.grip for s in prog.segments if s.name == "Grip")
-        eye = camera.Camera(camera.Lens(**(lens or {})), arms, seed)
+        if options.get("look") and options.get("eye"):
+            raise ValueError("look is the old camera model and eye the new one: one of them")
+        wanted = options.get("eye")
+        kind = camera.Rays if isinstance(wanted, dict) and wanted.get("model") == "rays" else camera.Pictures
+        eye = kind(camera.Glass(**(lens or {})), arms, seed) if wanted else camera.Camera(camera.Lens(**(lens or {})), arms, seed)
     kind = clear.Robot if options.get("clear") and hasattr(prog, "canister") else attempts.Robot
     return kind(prog.c, prog, options, camera=eye, seed=seed, **kw)
