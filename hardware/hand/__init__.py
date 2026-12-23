@@ -5,6 +5,7 @@
   cad.py       CadQuery solids of both hands, the palm for the two roll drives, and the fit coupons.
   export.py    STEP, STL, print plates and manifest.json (measured from the solids).
   mjcf.py      the MuJoCo hand from params.py and the manifest, its jaw drive and its locking toe: bench hand, or an edit of the G7 robot.
+  onrobot.py   puts the hands on every simulated robot made inside installed(): drive, closing, toe friction.
   grip.py      simq entry: hold a mug, a plate, a spoon and a folded strip, with two hands or one.
   wrist.py     simq entry: what a scored run asks of the screw joint between axle and palm. Also its strength, and a fall. By calculation.
   sprung.py    the hand of the present robot with the printed toe, for package 3.

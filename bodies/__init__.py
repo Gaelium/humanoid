@@ -43,8 +43,8 @@ def using(body="outboard155", hand="broad"):
         raise RuntimeError(f"{body} inside {_now[-1]}")
     with contextlib.ExitStack() as stack:
         if hand.startswith(("cad_", "sprung")):       # both have a toe that locks when squeezed
-            from hardware.hand import mjcf
-            stack.enter_context(mjcf.installed())
+            from hardware.hand import onrobot
+            stack.enter_context(onrobot.installed())
         if body != "outboard155" and not _now:
             from . import own, planner
             if body in VARIANTS:

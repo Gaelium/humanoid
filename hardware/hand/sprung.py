@@ -8,7 +8,7 @@ back than the strip of the rigid hand, and slides back against a spring. Places,
 (params.py and the manifest). Geom names, the tip at 184 mm and the total mass stay the same.
 
 Friction in the toe's guide: squeezed with N newtons, the toe resists sliding with lock_share * N (about two thirds, estimated). mjcf.Lock sets
-it every 5 ms on every simulated robot made inside mjcf.installed(); bodies.using enters that for this hand. Outside it the toe slides freely,
+it every 5 ms on every simulated robot made inside onrobot.installed(); bodies.using enters that for this hand. Outside it the toe slides freely,
 which is kinder than the real part. An empty hand touches with a free toe in both cases. A closed one hardly gives.
 """
 from math import sqrt

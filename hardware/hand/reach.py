@@ -31,7 +31,7 @@ import numpy as np
 
 from fable import g7
 
-from . import mjcf
+from . import onrobot
 
 
 TASKS = "cup mug spoon block shelf sink rack".split()          # of fxhw02.json, 50 requests each
@@ -55,7 +55,7 @@ def rows(task, cells=("room", "both")):
 
 def plan(p):
     cases, out = rows(p["task"], p.get("cells", ("room", "both"))), []
-    with mjcf.installed():
+    with onrobot.installed():
         for case in cases[p["first"]:p["first"] + p["count"]]:
             start = time.perf_counter()
             r = g7.attempt((case, ["M"], dict(variant=p["variant"], plan_only=not p.get("execute")), "pkg5"))[0]

@@ -22,7 +22,7 @@ import xml.etree.ElementTree as ET
 import mujoco as mj
 import numpy as np
 
-from hardware.hand import grip, mjcf, order, params as P, price, reach, sprung, wrist
+from hardware.hand import grip, mjcf, onrobot, order, params as P, price, reach, sprung, wrist
 from robot.machine import DESIGNS, Build
 
 HERE = Path(__file__).resolve().parents[1]
@@ -219,7 +219,7 @@ class Hand(unittest.TestCase):
         self.assertEqual({machine.geom(k).name[2:] for k in pad_shape.aliases(machine)}, {"strip", "nose"})
         self.assertRaises(ValueError, mjcf.edit, ET.fromstring("<mujoco/>"), "slim")     # a lock that nobody would update
         known, mobile = set(hardware.VARIANTS), home_room.mobile
-        with mjcf.installed():
+        with onrobot.installed():
             self.assertEqual(hardware.build(c, plan)[3], before)
             for name, width in (("hand_pair", 64.), ("hand_broad", 104.), ("hand_pair_rigid", 64.), ("hand_pair_free", 64.)):
                 b, m = hardware.build(dict(c, variant=name), plan)[:2]
@@ -248,7 +248,7 @@ class Hand(unittest.TestCase):
             case = dict(next(c for c in g7.requests({"cup"}, {"same"}, [0])), mode="M")
             c, plan = world.settings(case, domain.conditions(case)), world.stub_plan()
             a = hardware.build(c, plan)[1]
-            with mjcf.installed():
+            with onrobot.installed():
                 self.assertNotIn("hand_pair+sprung", hardware.VARIANTS)
                 b = hardware.build(dict(c, variant="sprung"), plan)[1]
         cad = mjcf.manifest()["hands"]["broad"]["measured"]

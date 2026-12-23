@@ -1,7 +1,8 @@
 """The MuJoCo hand, from params.py for shape and manifest.json for mass. Runs in the simulator's Python.
 
   edit(doc, "slim", "a")   put a hand on an arm of the G7 robot (an edit for fable.hardware.VARIANTS)
-  with installed(): ...    the variants below by name, for fable.g7, rig and score, with the drive and the lock below
+  onrobot.installed()      the variants below by name, for fable.g7, rig and score, with the drive and the lock below (its own file:
+                           it changes the simulator, and what a controller loads must not import that)
   bench(b, tag, ...)       one free-standing hand on three driven slides, for grip.py
 
 Geom names stay: pad, strip, nose, stem on each finger, carrier (guide on the arm with the floating jaw centre) and palm. The
@@ -28,7 +29,6 @@ With factor 1, the default, nothing is written and models are unchanged. Otherwi
 contact pair per toe geom and article geom. No factor has been measured. Fingers against supports are not touched.
 """
 import contextlib
-from dataclasses import replace
 import functools
 import json
 from math import sqrt
@@ -123,7 +123,7 @@ def edit(doc, hand, tags="ab", spring="lock", palm=None):
     if spring not in SPRINGS or hand not in P.HANDS:
         raise ValueError(f"Unknown hand {hand} or spring {spring}")
     if spring == "lock" and not Lock.active:
-        raise ValueError("Without installed() nobody would update the friction of a locking toe")
+        raise ValueError("Without onrobot.installed() nobody would update the friction of a locking toe")
     for tag in tags:
         wrist = doc.find(f".//body[@name='{tag}wrist']")
         guide = doc.find(f".//geom[@name='{tag}guide']")
@@ -233,56 +233,6 @@ def losses(on=True):
         yield
     finally:
         series.EFFICIENCY = kept
-
-
-@contextlib.contextmanager
-def installed():
-    """Variants by name in fable.hardware, their jaw drive, and the friction of the toes on every simulated robot that is made
-    inside. A robot without one of these hands is not changed. Everything is put back at the end."""
-    from fable import hardware
-    from rig import g7
-    from robot import home_room
-    kept, mobile, step, start = dict(hardware.VARIANTS), home_room.mobile, g7.G7Robot.step, g7.G7Robot.__init__
-    ours = variants()
-
-    def drive(c, plan):
-        if c.get("variant") in ours:
-            c = dict(c, series=dict(c["series"], **dict(DRIVE, force=min(FORCE, c["series"].get("force", FORCE)))))
-        return mobile(c, plan)
-
-    def make(self, c, *args, **options):
-        # Stays until the next robot is made: both steppers read it while they run.
-        series.EFFICIENCY = P.EFFICIENCY / (P.drive_loss() if c.get("variant") in ours else 1.)
-        start(self, c, *args, **options)
-        self.toe_lock, self.closing = Lock(self.m), {t: Closing() for t in "ab"}
-        joints = [[self.m.joint(t + k).qposadr[0] for k in "lr"] for t in "ab"]
-        self.s_gap = lambda: np.rint(self.v.qpos[joints].sum(1) * 2e4) * 5e-5
-
-    def tick(self, command):
-        if self.c.get("variant") in ours:
-            jaw, gap = dict(command.jaw), .5 * self.s_gap()
-            for n, tag in enumerate("ab"):
-                force = jaw[tag].force_N
-                if force is None or force <= 0.:
-                    self.closing[tag] = Closing()
-                else:
-                    jaw[tag] = replace(jaw[tag], force_N=self.closing[tag](gap[n], force))
-            command = replace(command, jaw=jaw)
-        out = step(self, command)
-        self.toe_lock(self.m, self.v)
-        return out
-
-    Lock.active += 1
-    try:
-        hardware.VARIANTS.update(ours)
-        home_room.mobile, g7.G7Robot.step, g7.G7Robot.__init__ = drive, tick, make
-        with losses(False):
-            yield
-    finally:
-        Lock.active -= 1
-        home_room.mobile, g7.G7Robot.step, g7.G7Robot.__init__ = mobile, step, start
-        hardware.VARIANTS.clear()
-        hardware.VARIANTS.update(kept)
 
 
 def capabilities(hand):
