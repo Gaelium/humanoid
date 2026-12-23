@@ -8,29 +8,41 @@ grip force fade until it slips. No arm, no planner, no room. Simulation only.
   python -m hardware.hand.grip csv NAME                     one line per run, as kept in grip_runs.csv
 
 Parameters of a job, with defaults:
-  object  mug, spoon, plate (two hands on opposite rims, as the planner carries it), rim (the same plate held by one
-          hand at its rim, which no planner of ours does), cuff (surrogate, see below)
-  hand broad   spring ideal|lock|off   mu 0.7   factor 1.0   force N per jaw, default the planner's   seeds [0, 1, 2, 3, 4]
-  save    folder for trace.jsonl and view.png of seed 0, for looking only
+  object  mug, spoon, plate (two hands on opposite rims, as the planner carries it), rim (the same plate held by one hand), cuff
+          (surrogate, see below)
+  hand broad   spring lock|ideal|off   mu 0.7   factor 1.0   force N per jaw, default the planner's   seeds [0, 1, 2, 3, 4]
+  close   slow (below) | fast (full force command from the start, 15 mm/s into the object, as the planner's program does)
+  test    fade (after the carry the hand lets go slowly) | pull (after the carry a level force along the fingers' width grows by 8 N/s)
+          | place (the carry backwards: down, for hang also back over the edge, open, draw back)
+  idea    for rim: pinch (10 mm deep, pads flat on the sloping wall) | deep (19 mm) | fork | hang, see below
+  cases   a list of such parameter sets, run one after the other
+  save    folder for trace.jsonl and view.png of the first seed, for looking only
 
-mu scales the article's friction (nominal 0.63), as condition mu70 of score/error_injection.py does; the grip force
-stays the one the planner picks at nominal friction. factor is the cap rule of mjcf.py. Seed 0 is the nominal pose;
-the others move the hand by up to 2 mm across, 5 mm along the finger width and 3 degrees and change the mass by 10 %.
-They are development seeds of this bench and share nothing with any room set.
+mu scales the article's friction (nominal 0.63), as condition mu70 of score/error_injection.py does; the grip force stays the one the
+planner picks at nominal friction, up to what the servo can hold. mu 0.02 is the negative control: what is still carried then is held
+by its shape, not by friction. factor is the cap rule of mjcf.py. Seed 0 is the nominal pose; the others move the hand by up to 2 mm
+across, 5 mm along the finger width and 3 degrees and change the mass by 10 %. They are development seeds of this bench and share
+nothing with any room set.
 
-spring: "ideal" is the agreed 1.4 N/mm slide. The real cartridge slides in a pocket, so a squeeze clamps it: "lock"
-adds friction of params.lock_share times the measured grip force. "off" is a rigid toe. The real toe should lie
-between ideal and off.
+Jaw drive and toe are those of mjcf.py, the same as on the simulated robot. Closing "slow": 15 mm/s per jaw until 5 mm before the
+article, then 4.5 mm/s until contact is certain, both as an opening that the hand follows (robot/instruments.py Jaws: 1200 N/m, at most
+12 N), then the force rises to its value in 0.25 s. The motor's inertia weighs like 140 kg on each jaw: what the article feels first is
+the speed, not the force command. A program can't touch gently by commanding a small force: 1 N does not overcome the motor's friction.
+
+One hand on a plate rim. "fork": the plate stands 68 mm over the edge of the table, the lower finger goes under its flat base and the
+upper one presses on the rim near the heel, so the weight turns the plate against two fingers 40 mm apart. Getting it over the edge is not
+simulated. "hang": the hand pinches the rim, tips the plate up over its far edge and carries it hanging.
 
 cuff is a surrogate, not cloth: two plies of six hinged plates, 80 x 126 mm, 6 mm thick together and 0.6 kg, folded at
 the top, soft contact, held in the air until the fingers have closed. It checks a folded edge between the toes and
 nothing else about textiles. The cuff series and the cloth solver are paused by the owner.
 
 Gates, held for the whole carry: lifted 40 mm, slip at the grip at most 12 mm (both as robot/fingers.py), both fingers
-touching for 90 % of the time, tilt at most 12 degrees (robot/home.py; not for the cuff), clear of the table. The
-fade afterwards is not a gate: it gives the grip force at which the article starts to slide.
+touching for 90 % of the time, tilt in the hand at most 12 degrees (robot/home.py; not for the cuff), clear of the table. Fade and
+pull are not gates: they give the grip force at which the article starts to slide and the side force that moves it 2 mm.
 """
 import argparse
+from dataclasses import replace
 import json
 from math import acos, atan2, cos, degrees, pi, sin
 import sys
@@ -39,16 +51,20 @@ import time
 import mujoco as mj
 import numpy as np
 
-from robot import home_layout as layout, home_room
+from robot import home_layout as layout, home_room, series
+from robot.instruments import Jaws
 from robot.ledger import digest
 from robot.machine import DESIGNS, Build, vec
 
 from . import mjcf, params as P
 
 TABLE, REACH, DT, TICK = .4, .155, .00025, .005
+IDEAS = dict(pinch=-.019, deep=-.010, fork=None, hang=-.010)       # of the rim, with the height of the hand's centre along the wall
 OBJECTS = ("mug", "spoon", "plate", "rim", "cuff")
 PRESS = .0015               # a sprung toe is pushed this far into a flat top before it closes on a spoon
-SPEED, TOUCH = .015, .0045  # m/s per jaw, free and near contact
+SPEED, TOUCH = .015, .0045  # m/s per jaw, free and near contact, both of the drive in mjcf.py
+NEAR, PAST, RISE = .005, .004, .25      # m before and past the article's nominal face, s
+PULL = 8.                   # N/s
 PLY, CUFF = .0015, dict(width=.080, rows=6, row=.021, mass=.6)
 TOES = ("strip", "nose")
 
@@ -81,14 +97,17 @@ def grasps(d):
         return [("a", g.tcp, g.width, g.force)]
     if d["item"] == "cuff":
         return [("a", np.array([0., 0., TABLE + .30 + .007, 0., pi / 2., 0.]), 4 * PLY, 15.)]
-    r, h = .5 * d["dims"][0], d["dims"][2]                  # rim pinch of skills_bimanual, pads along the sloping wall
+    r, h = .5 * d["dims"][0], d["dims"][2]
+    if d.get("idea") == "fork":                             # level, closing up and down, the rim 2 mm in front of the frame side of the heel
+        return [("a", np.array([0., r + .128 - REACH, TABLE + .5 * h, -.5 * pi, 0., .5 * pi]), h, mjcf.FORCE)]
+    sigma = IDEAS[d.get("idea", "pinch")]                   # rim pinch of skills_bimanual, pads along the sloping wall
     tilt = min(atan2(r * .16, h - .004), .775)
     inner = r - .008
     inset = .5 * (inner - np.sqrt(inner**2 - .032**2)) + .0025
     out = []
     for tag, az in (("a", .5 * pi), ("b", -.5 * pi))[:1 if d["hands"] == 1 else 2]:
         point = [(r - .004) * cos(az), (r - .004) * sin(az), h]
-        hold = two.wall_holds("down", point, az, tilt, 0., -.019, 0., inset, .008)[0]
+        hold = two.wall_holds("down", point, az, tilt, 0., sigma, 0., inset, .008)[0]
         # One hand alone has to hold the moment of the plate as well: give it all the force there is.
         out.append((tag, np.r_[hold.rel[:3] + at, hold.rel[3:]], hold.width, 10. if d["hands"] == 2 else mjcf.FORCE))
     assert all(hand_axes(g[1])[2, 0] < 0. for g in out)
@@ -100,21 +119,39 @@ def ramp(t, a, b):
     return u**3 * (10. + u * (6. * u - 15.))
 
 
+def roll(d, angle):
+    """(turn matrix, shift) of a plate tipped by ``angle`` over its far edge: first over the foot, then over the rim."""
+    r, h = .5 * d["dims"][0], d["dims"][2]
+    foot, first = np.array([0., -.84 * r, TABLE]), atan2(h, .16 * r)
+    turn = lambda a: np.array([[1., 0., 0.], [0., cos(a), -sin(a)], [0., sin(a), cos(a)]])
+    a = min(angle, first)
+    R, x = turn(a), foot - turn(a) @ foot
+    if angle > first:
+        edge = R @ np.array([0., -r, TABLE + h]) + x
+        S = turn(angle - first)
+        R, x = S @ R, S @ x + edge - S @ edge
+    return R, x + [0., 0., .002 * min(1., angle / .2)]
+
+
 class Bench:
     def __init__(self, p, seed):
-        self.p, self.item = p, p["object"]
+        self.item = p["object"]
+        p = self.p = dict(USUAL, **p)
         rng = np.random.default_rng([seed, 512])
         jolt = rng.uniform(-1., 1., 4) * (seed > 0)
         kind = "plate" if self.item in ("plate", "rim") else self.item
         d = dict(layout.nominal("spoon" if kind == "cuff" else kind), item=kind, x=0., y=0., z=TABLE, drive=0., yaw=0.)
-        d["hands"] = 2 if self.item == "plate" else 1
-        self.grips = [(t, pose, w, p.get("force") or f) for t, pose, w, f in grasps(d)]        # at the friction believed
+        d["hands"], d["idea"] = 2 if self.item == "plate" else 1, p["idea"]
+        self.d, self.idea = d, p["idea"] if self.item == "rim" else "pinch"
+        self.grips = [(t, pose, w, min(p.get("force") or f, mjcf.PEAK if p.get("force") else mjcf.FORCE)) for t, pose, w, f in grasps(d)]
         d["mu"] = mu = .63 * p["mu"]
         d["dims"] = [*d["dims"][:3], d["dims"][3] * (1. + .1 * jolt[3])]
         b = Build(DESIGNS["outboard155"], DT)
         b.flags = '<flag multiccd="enable"/>'
         article = cuff(mu) if kind == "cuff" else home_room.article(d)
-        b.bodies.append(f'<geom name="surface" type="box" pos="0 0 {TABLE - .02}" size=".25 .25 .02" priority="2" friction=".36 .003 .0001"/>')
+        b.jaw_series = series.Spec(**dict(mjcf.DRIVE, force=mjcf.PEAK))
+        edge = .5 * d["dims"][0] - .068 if self.idea == "fork" else .25
+        b.bodies.append(f'<geom name="surface" type="box" pos="0 {edge - .25} {TABLE - .02}" size=".25 .25 .02" priority="2" friction=".36 .003 .0001"/>')
         b.bodies.append(article)
         if kind == "cuff":
             b.equalities.append('<weld name="hang" body1="article" solref=".01 1"/>')
@@ -131,19 +168,17 @@ class Bench:
             mj.mju_mat2Quat(quat, R.ravel())
             self.start[tag] = pose[:3] - REACH * R[:, 0], R
             self.gaps[tag] = min(.104, width + .026)
-            xml, act, tie = mjcf.bench(tag, p["hand"], self.start[tag][0] - .07 * R[:, 0], quat, self.gaps[tag], p["spring"])
-            b.bodies.append(xml)
-            b.act += act
-            b.equalities.append(tie)
+            mjcf.bench(b, tag, p["hand"], self.start[tag][0] - .07 * R[:, 0], quat, self.gaps[tag], p["spring"])
         names = [g.split('"')[0] for g in article.split('<geom ')[1:] for g in [g.split('name="')[1]]]
-        b.pairs += mjcf.pairs([t + s + n for t in self.start for s in "lr" for n in TOES], names, mu, p["factor"])
+        b.pairs += mjcf.pairs([t + s + n for t in self.start for s in "lr" for n in TOES], names, mu, p["factor"], ".012 1" if kind == "cuff" else ".005 1")
         self.xml = b.xml()
         self.m = m = mj.MjModel.from_xml_string(self.xml)
         self.v = v = mj.MjData(m)
-        for tag, gap in self.gaps.items():
-            for s in "lr":
-                v.joint(tag + s).qpos[0] = v.actuator(tag + s).ctrl[0] = .5 * gap
+        for name, q in b.start.items():
+            v.joint(name).qpos[0] = q
         mj.mj_forward(m, v)
+        self.jaws = {t: series.Reading(b, v, t, {}) for t in self.start}
+        self.lock, self.trim = mjcf.Lock(m), Jaws(0.)
         self.obj = m.body("article").id
         self.pads = {m.geom(t + s + n).id: (t + s, n) for t in self.start for s in "lr" for n in ("pad", *TOES)}
         self.article = {i for i in range(m.ngeom) if m.body_rootid[m.geom_bodyid[i]] == self.obj}
@@ -159,32 +194,57 @@ class Bench:
 
     def plan(self):
         """Times of the program, s."""
-        near = {t: .5 * self.gaps[t] - .011 for t in self.gaps}
-        slow = max(near[t] + .004 for t in near)            # commanded past contact, so the force limit takes over
+        fast = self.p["close"] == "fast"
+        free = {t: .5 * (self.gaps[t] - g[2]) for t, g in zip(self.gaps, self.grips)}
         close = 1.05
-        lift = close + .011 / SPEED + min(slow, .010) / TOUCH + .35
-        self.t = dict(down=(.1, .9), close=close, lift=(lift, lift + .9), y=(lift + 1.7, lift + 2.7), x=(lift + 2.7, lift + 3.7),
-                      fade=(lift + 4.1, lift + 7.1))
+        slow = close + max(max(free.values()) - NEAR, 0.) / SPEED
+        lift = close + 3. * max(free.values()) / SPEED + .5 if fast else slow + (NEAR + PAST) / TOUCH + RISE + .35
+        self.feel = None if fast else (slow, lift - RISE - .35)
+        up = 3. if self.idea == "hang" else 0.
+        self.t = dict(down=(.1, .9), close=close, tip=(lift, lift + up), lift=(lift + up, lift + up + .9), y=(lift + up + 1.7, lift + up + 2.7),
+                      x=(lift + up + 2.7, lift + up + 3.7), fade=(lift + up + 4.1, lift + up + 9.1))
+        if self.p["test"] == "place":
+            a = self.t["fade"][0]
+            self.t.update(back=(a, a + .9), untip=(a + .9, a + .9 + up), open=a + 1.1 + up, out=(a + 2.1 + up, a + 2.7 + up))
+            return a + 3.2 + up
         return self.t["fade"][1]
 
     def drive(self, t):
         v, T = self.v, self.t
-        rise = .06 * ramp(t, *T["lift"])
+        place = self.p["test"] == "place"
+        rise = .06 * (ramp(t, *T["lift"]) - (ramp(t, *T["back"]) if place else 0.))
+        tipped = 0. if self.idea != "hang" else ramp(t, *T["tip"]) - (ramp(t, *T["untip"]) if place else 0.)
+        near = ramp(t, *T["down"]) - (ramp(t, *T["out"]) if place else 0.)
         shake = [.006 * sin(5. * pi * (t - T[k][0])) * (T[k][0] <= t < T[k][1]) for k in "xy"]
+        S, x = roll(self.d, .5 * pi * tipped) if tipped > 0. else (np.eye(3), np.zeros(3))
         for tag, _, width, force in self.grips:
-            R = self.start[tag][1]
-            step = .07 * R[:, 0] * ramp(t, *T["down"]) + [shake[0], shake[1], rise]
+            at, R = self.start[tag]
+            step = .07 * R[:, 0] * near + S @ at + x - at + [shake[0], shake[1], rise]
             for a, value in zip("xyz", step):
                 v.actuator(tag + a).ctrl[0] = value
-            half = .5 * self.gaps[tag]
-            quick = min(.011, SPEED * max(0., t - T["close"]))
-            slow = min(.010, TOUCH * max(0., t - T["close"] - .011 / SPEED))
-            limit = force * (1. - .99 * np.clip((t - T["fade"][0]) / 3., 0., 1.))
-            for s in "lr":
-                i = v.actuator(tag + s).id
-                v.ctrl[i] = half - quick - slow
-                self.m.actuator_forcerange[i] = -limit, limit
-        return limit / force
+            v.actuator(tag + "turn").ctrl[0] = R[0, 2] * atan2(S[2, 1], S[1, 1])
+            u = -force
+            if t < T["close"]:
+                u = 0.
+            elif self.feel and t < self.feel[1] + RISE:
+                gap = np.rint(1e4 * (v.joint(tag + "l").qpos[0] + v.joint(tag + "r").qpos[0])) * .5e-4
+                goal = .5 * self.gaps[tag] - SPEED * (min(t, self.feel[0]) - T["close"]) - TOUCH * max(0., min(t, self.feel[1]) - self.feel[0])
+                u = float(self.trim.feedback(gap - goal))
+                if t >= self.feel[1]:
+                    u += (-force - u) * (t - self.feel[1]) / RISE
+            if t >= T["fade"][0] and self.p["test"] == "fade":      # a drive without friction, or the grip would stay and then let go at once
+                u = -force * max(0., 1. - (t - T["fade"][0]) / 4.)
+                series.EFFICIENCY, self.jaws[tag].plant = 1., replace(self.jaws[tag].plant, friction=0.)
+            if place and t >= T["open"]:
+                u = force
+            v.actuator(tag + "l").ctrl[0] = v.actuator(tag + "r").ctrl[0] = u if t < T["fade"][0] or v.joint(tag + "l").qpos[0] < .5 * self.gaps[tag] else 0.
+        if t >= T["fade"][0] and self.p["test"] == "pull":
+            v.xfrc_applied[self.obj, :3] = PULL * (t - T["fade"][0]) * self.side()
+
+    def side(self):
+        """Level direction along the fingers' width, across the closing direction."""
+        d = np.cross(self.start["a"][1][:, 1], [0., 0., 1.])
+        return d / np.linalg.norm(d) if np.linalg.norm(d) > .1 else self.start["a"][1][:, 2]
 
     def look(self):
         """Normal force and contact centre per finger, table contact of article and toes."""
@@ -220,35 +280,51 @@ class Bench:
             self.events[name] = round(t, 3)
 
     def run(self, trace=None):
+        with mjcf.losses():
+            return self._run(trace)
+
+    def _run(self, trace):
         m, v, end = self.m, self.v, self.plan()
-        T, n, share = self.t, round(TICK / DT), mjcf.P.lock_share()
-        out = dict(slip_mm=0., tilt_deg=0., lift_mm=1e4, peak_N=0., touch_N=0., contact=0., give_mm=0., reach_mm=None)
+        T, n = self.t, round(TICK / DT)
+        out = dict(slip_mm=0., tilt_deg=0., lift_mm=1e4, peak_N=0., peak_close_N=0., peak_carry_N=0., touch_N=0., contact=0., give_mm=0., reach_mm=None,
+                   hit_mm_s=None, grip_N=None, motor_Nm=0., slips_below_N=None, pull_N=None, rest_mm=None, rest_deg=None, set_N=0.)
         carried = seen = 0
         self.mark = up = fade0 = None
-        out["slips_below_N"] = None
+        speed = {t: 0. for t in self.jaws}
         for k in range(round(end / TICK)):
             t = k * TICK
-            left = self.drive(t)
-            for _ in range(n):
+            self.drive(t)
+            was = {t: -.5 * float(x.u[0] + x.w[0]) for t, x in self.jaws.items()}
+            for j in range(n):
+                for x in self.jaws.values():
+                    x.before()
                 mj.mj_step(m, v)
+                for x in self.jaws.values():
+                    x.sample(t + j * DT, DT)
             if not np.isfinite(v.qpos).all() or v.time < t:
                 self.flag(t, "solver", True)
                 return out
             load, toe, centre, table, touch = self.look()
-            if self.p["spring"] == "lock":
-                for finger, j in self.give.items():
-                    m.dof_frictionloss[m.jnt_dofadr[j]] = share * toe[finger]
+            self.lock(m, v)
+            if t >= T["close"] and out["hit_mm_s"] is None and max(load.values()) > 0.:
+                out["hit_mm_s"] = 1e3 * max(was[f[0]] for f, x in load.items() if x > 0.)
             for j in self.give.values():
                 out["give_mm"] = max(out["give_mm"], -1e3 * float(v.qpos[m.jnt_qposadr[j]]))
-            out["peak_N"], out["touch_N"] = max(out["peak_N"], *load.values()), max(out["touch_N"], touch)
+            top = max(load.values())
+            out["peak_N"], out["touch_N"] = max(out["peak_N"], top), max(out["touch_N"], touch)
+            part = "peak_close_N" if self.mark is None else "peak_carry_N"
+            if t < T["fade"][0]:
+                out[part] = max(out[part], top)
             R = v.xmat[self.obj].reshape(3, 3)
-            if self.mark is None and t >= T["lift"][0] - TICK:
+            tag = next(iter(self.start))
+            H = v.xmat[self.wrist[tag]].reshape(3, 3)
+            if self.mark is None and t >= min(T["lift"][0], T["tip"][0]) - TICK:
                 if self.item == "cuff":
                     v.eq_active[m.equality("hang").id] = 0
                 if min(load.values()) <= 0.:
                     self.flag(t, "grip", True)
                     return out
-                self.mark, up, z0 = {}, R[:, 2].copy(), v.xpos[self.obj][2]
+                self.mark, up, z0 = {}, H.T @ R[:, 2], v.xpos[self.obj][2]
                 for tag, c in centre.items():
                     point = c[:3] / c[3]
                     self.mark[tag] = R.T @ (point - v.xpos[self.obj]), self.inside(tag, point)
@@ -257,7 +333,8 @@ class Bench:
                 slip = max(np.linalg.norm(self.held(tag) - h) for tag, (_, h) in self.mark.items()) * 1e3
                 if t < T["fade"][0]:
                     out["slip_mm"] = max(out["slip_mm"], slip)
-                    out["tilt_deg"] = max(out["tilt_deg"], degrees(acos(np.clip(R[:, 2] @ up, -1., 1.))))
+                    out["tilt_deg"] = max(out["tilt_deg"], degrees(acos(np.clip((H.T @ R[:, 2]) @ up, -1., 1.))))
+                    out["motor_Nm"] = max(out["motor_Nm"], *(abs(float(x.act.force[0])) for x in self.jaws.values()))
                     if t >= T["lift"][1]:
                         seen += 1
                         carried += min(load.values()) > .05
@@ -266,14 +343,26 @@ class Bench:
                     self.flag(t, "slip", slip > 12.)
                     self.flag(t, "tilt", self.item != "cuff" and out["tilt_deg"] > 12.)
                 else:
-                    fade0 = slip if fade0 is None else fade0
-                    if out["slips_below_N"] is None and slip > fade0 + 2.:
-                        out["slips_below_N"] = left * self.grips[0][3]
+                    if fade0 is None:
+                        fade0, out["grip_N"] = slip, min(load.values())
+                    if self.p["test"] == "place":
+                        out["set_N"] = max(out["set_N"], table)
+                    elif self.p["test"] == "pull":
+                        if out["pull_N"] is None and slip > fade0 + 2.:
+                            out["pull_N"] = PULL * (t - T["fade"][0])
+                    elif out["slips_below_N"] is None and slip > fade0 + .3:
+                        out["slips_below_N"] = last
+                    last = min(load.values())
+                if out["slips_below_N"] is not None or out["pull_N"] is not None:
+                    break
             if trace is not None and k % 10 == 0:
                 trace.append(dict(t=round(t, 3), grip={f: round(x, 2) for f, x in load.items()}, toe={f: round(x, 2) for f, x in toe.items()},
                                   table=round(table, 2), touch=round(touch, 2), article=(1e3 * v.xpos[self.obj]).round(1).tolist(),
                                   jaw=[round(1e3 * float(v.joint(f).qpos[0]), 2) for f in load], qpos=v.qpos.tolist(),
                                   give=[round(1e3 * float(v.qpos[m.jnt_qposadr[j]]), 2) for j in self.give.values()]))
+        if self.p["test"] == "place":
+            out["rest_mm"], out["rest_deg"] = 1e3 * float(v.xpos[self.obj][2] - TABLE), degrees(acos(np.clip(R[2, 2], -1., 1.)))
+            self.flag(end, "place", abs(out["rest_mm"]) > 3. or out["rest_deg"] > 3. or max(load.values()) > 0. or table <= 0.)
         out["contact"] = carried / max(seen, 1)
         self.flag(T["fade"][0], "lift", out["lift_mm"] < 40.)
         self.flag(T["fade"][0], "contact", out["contact"] < .9)
@@ -310,18 +399,15 @@ def run(p, seed, trace=None):
     bench = Bench(p, seed)
     built = time.perf_counter() - start
     out = bench.run(trace)
-    force, held = bench.grips[0][3], not bench.events
-    slip = out["slips_below_N"]
-    at = out["reach_mm"] or 176.
-    out.update(force_N=force, margin=None if not slip else force / slip,
-               servo_share=force * P.drive_loss(at) / P.drive_force(1.), params_sha256=P.sha(), seed=seed)
+    held = not bench.events
+    out.update(force_N=bench.grips[0][3], params_sha256=P.sha(), seed=seed)
     cause = "none" if held else "simulation" if "solver" in bench.events else "gripping" if "grip" in bench.events else "carrying"
     record = dict(
         format="run/1", source="sim", controller="grip-bench", body="bench", hand=p["hand"], stepper="python",
-        options=dict(spring=p["spring"], factor=p["factor"], force_N=force),
+        options={k: p[k] for k in ("spring", "factor", "close", "test", "idea")} | dict(force_N=bench.grips[0][3]),
         request=dict(set="hand-grip", index=seed, task="hold-" + p["object"], cell="bench", familiar=True),
         condition=dict(name="base" if p["mu"] == 1. else f"mu{100 * p['mu']:.0f}", pos_mm=0., low_mm=0., zero_mrad=0., play_mrad=0., mu_scale=p["mu"]),
-        executed=True, delivered=held, strict=held, cause=cause, refusal=None, events=list(bench.events), event_s=bench.events,
+        executed=True, delivered_with_touch=held, delivered=held, strict=held, cause=cause, refusal=None, events=list(bench.events), event_s=bench.events,
         metrics={k: round(float(x), 4) if isinstance(x, (float, np.floating)) else x for k, x in out.items()},
         hashes=dict(assets=digest(bench.xml.encode())), plan_s=round(built, 3), sim_s=round(time.perf_counter() - start - built, 3),
         duration_s=round(float(bench.v.time), 3))
@@ -329,10 +415,16 @@ def run(p, seed, trace=None):
     return fmt.check(fmt.clean(record)), bench
 
 
+USUAL = dict(hand="broad", spring="lock", mu=.7, factor=1., seeds=[0, 1, 2, 3, 4], close="slow", test="fade", idea="pinch")
+
+
 def one(p):
-    p = dict(dict(hand="broad", spring="ideal", mu=.7, factor=1., seeds=[0, 1, 2, 3, 4]), **p)
-    if p["object"] not in OBJECTS or p["hand"] not in P.HANDS or p["spring"] not in mjcf.SPRINGS:
-        raise ValueError(f"Unknown object, hand or spring in {p}")
+    if "cases" in p:
+        return dict(runs=[r for c in p["cases"] for r in one(c)["runs"]])
+    p = dict(USUAL, **p)
+    if p["object"] not in OBJECTS or p["hand"] not in P.HANDS or p["spring"] not in mjcf.SPRINGS or p["idea"] not in IDEAS or (
+            p["close"] not in ("slow", "fast") or p["test"] not in ("fade", "pull", "place")):
+        raise ValueError(f"Unknown setting in {p}")
     if p.get("save"):
         trace = []
         record, bench = run(p, p["seeds"][0], trace)
@@ -342,43 +434,53 @@ def one(p):
 
 
 def jobs():
-    """5 objects x 2 hands x 3 springs at 0.7 friction, and the ideal spring at nominal friction: 40 jobs, 200 runs."""
+    """24 jobs. The matrix of the first round again, 40 cases of 5 seeds, in ten jobs; the old way to close, on spoon and plate; the side pull
+    with ordinary and with hardly any friction; and three more ideas for one hand on the plate."""
     for item in OBJECTS:
         for hand in P.HANDS:
-            for spring, mu in (("ideal", .7), ("lock", .7), ("off", .7), ("ideal", 1.)):
-                yield dict(object=item, hand=hand, spring=spring, mu=mu)
+            yield dict(cases=[dict(object=item, hand=hand, spring=s, mu=mu) for s, mu in (("lock", .7), ("ideal", .7), ("off", .7), ("lock", 1.))])
+    for hand in P.HANDS:
+        yield dict(cases=[dict(object=item, hand=hand, close="fast") for item in ("spoon", "plate")])
+        for item in OBJECTS[:3]:
+            yield dict(cases=[dict(object=item, hand=hand, mu=mu, test="pull") for mu in (1., .7, .35, .02)])
+        for idea in ("deep", "fork", "hang"):
+            yield dict(cases=[dict(object="rim", hand=hand, idea=idea, mu=mu, test=t) for mu, t in ((.7, "place"), (.7, "fade"), (.7, "pull"), (.02, "fade"))])
+
+
+def groups(lines):
+    """{setting: runs} of finished jobs, with the setting read from the record itself."""
+    out = {}
+    for line in lines:
+        for r in line["record"]["runs"] if line["status"] == "done" else []:
+            o = r["options"]
+            key = r["request"]["task"][5:], o["idea"], r["hand"], o["spring"], r["condition"]["mu_scale"], o["close"], o["test"], round(o["force_N"], 1)
+            out.setdefault(key, []).append(r)
+    return out
 
 
 def table(lines):
-    rows = {}
-    for line in lines:
-        p = line["params"]
-        key = p["object"], p["hand"], p["spring"], p["mu"], p.get("factor", 1.), p.get("force")
-        rows[key] = line["record"]["runs"] if line["status"] == "done" else []
-    print("object hand  spring mu   held   slip mm  tilt deg  force N  slides below N  servo share  peak N  events")
-    for key, runs in sorted(rows.items(), key=lambda r: (OBJECTS.index(r[0][0]), r[0][1:4])):
-        if not runs:
-            print(*key[:4], "no record")
-            continue
-        most = lambda k: max(r["metrics"][k] for r in runs)
-        below = [r["metrics"]["slips_below_N"] for r in runs]         # says nothing once the article was dropped
-        below = f"{max(below):13.1f}" if all(below) and all(r["delivered"] for r in runs) else f"{'-':>13}"
+    print("object idea  hand  spring   mu close test   held  slip mm  tilt deg  hit mm/s  close N  carry N  slides below N  pull N  motor Nm  events")
+    for key, runs in sorted(groups(lines).items(), key=lambda r: (OBJECTS.index(r[0][0]), r[0][1:])):
+        def most(k, worst=max):
+            x = [r["metrics"][k] for r in runs if r["metrics"][k] is not None]
+            return f"{worst(x):7.1f}" + ("" if len(x) == len(runs) else "*") if x else "      -"
         events = sorted({e for r in runs for e in r["events"]})
-        print(f"{key[0]:6} {key[1]:5} {key[2]:6} {key[3]:.1f}  {sum(r['delivered'] for r in runs)}/{len(runs)}  {most('slip_mm'):7.2f}  "
-              f"{most('tilt_deg'):7.2f}  {runs[0]['metrics']['force_N']:7.1f}  {below}  {most('servo_share'):11.2f}  "
-              f"{most('peak_N'):6.1f}  {' '.join(events)}")
+        print(f"{key[0]:6} {key[1]:5} {key[2]:5} {key[3]:6} {key[4]:4.2f} {key[5]:5} {key[6]:5} {sum(r['delivered'] for r in runs)}/{len(runs)}  {most('slip_mm')}  "
+              f"{most('tilt_deg')}  {most('hit_mm_s')}  {most('peak_close_N')}  {most('peak_carry_N')}  {most('slips_below_N')}  {most('pull_N', min)}  "
+              f"{most('motor_Nm')}  {' '.join(events)}")
+
+
+KEEP = ("force_N", "slip_mm", "tilt_deg", "lift_mm", "hit_mm_s", "peak_close_N", "peak_carry_N", "grip_N", "slips_below_N", "pull_N", "give_mm", "motor_Nm", "rest_mm", "rest_deg", "set_N")
 
 
 def rows(batch):
     from simq import store
-    keep = ("force_N", "slip_mm", "tilt_deg", "lift_mm", "slips_below_N", "peak_N", "give_mm", "servo_share")
-    print("batch,commit,object,hand,spring,mu,seed,held,events," + ",".join(keep))
+    print("batch,commit,object,idea,hand,spring,mu,close,test,seed,held,events," + ",".join(KEEP))
     for line in store.results(batch):
-        p = line["params"]
         for r in line["record"]["runs"]:
-            m = [r["metrics"][k] for k in keep]
-            print(batch, line["commit"][:9], p["object"], p["hand"], p["spring"], p["mu"], r["request"]["index"], int(r["delivered"]), "+".join(r["events"]),
-                  *("" if x is None else f"{x:.4g}" for x in m), sep=",")
+            o, m = r["options"], [r["metrics"][k] for k in KEEP]
+            print(batch, line["commit"][:9], r["request"]["task"][5:], o["idea"], r["hand"], o["spring"], r["condition"]["mu_scale"], o["close"], o["test"],
+                  r["request"]["index"], int(r["delivered"]), "+".join(r["events"]), *("" if x is None else f"{x:.4g}" for x in m), sep=",")
 
 
 def main():
