@@ -6,7 +6,7 @@ It is no prison for code that wants to get out: against that only reading the co
 
 What holds for code that uses Python as usual
     Files, folders, programs, sockets. An audit hook refuses by default: opening or listing anything but the libraries and the code
-        in LINKS, starting a program, every socket (UDP too), most of ctypes. A try fails the job, caught or not.
+        in LINKS, starting a program, every socket (UDP too). A try fails the job, caught or not.
     Names and sizes. To os.stat, os.lstat, os.access and os.readlink, and with them os.path.exists and pathlib, such a file looks as if
         it were not there. That is not reported.
     Environment and arguments are fixed here and carry nothing.
@@ -22,9 +22,10 @@ What the kernel (Landlock) still refuses when the hook is gone
     Opening, listing and writing files outside the same folders, starting programs, and TCP from version 4 of its interface on. The
     version is in the record (replay.landlock); 0 means that this kernel has none, and then the hook stands alone.
 What does not hold
-    The hook lives in the process that it watches. Code can switch it off, by ctypes or in plain Python through the frames above it,
-    and then nothing is reported. Open to such code: UDP and local sockets, names and sizes of files, and whatever it finds in its
-    own process, which is only what it was given anyway.
+    The hook sees Python and not C: a C function that is called through ctypes passes unseen. It also lives in the process that it
+    watches, and code can switch it off in plain Python through the frames above it. Neither is reported. Such code still finds no
+    secret in its own process, only what it was given, but it has what the kernel leaves open: UDP and local sockets, memory shared
+    between runs, names and sizes of files.
     posix.stat instead of os.stat, os.statvfs, and flags of the two pipes that all forks share (os.set_blocking) are not watched.
     Knowledge in the code itself, a table of errors worked out elsewhere for example, passes every check.
     None of this covers a planner that another entry patches into score/controllers.py. It runs in the scorer's process, under the same

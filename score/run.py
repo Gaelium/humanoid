@@ -21,7 +21,7 @@ What they cannot cover
     A hidden value that was rounded, is the same in all conditions and came in through the arguments of this file.
     Time, inside a run: a controller can measure how long the simulator takes for a step. The second controller then disagrees,
     unless the first only watched.
-    Code that gets rid of the hook, which plain Python can. The kernel still shuts the files.
+    Code that goes round the hook by ctypes or switches it off, which plain Python can. The kernel still shuts the files.
     A planner that another entry puts in the place of controllers.known or controllers._plan runs in this process, under the hook but
     beside the scorer's memory, where it can read what is hidden. metrics.closed then says "guarded here", the table prints that beside
     the row and score.table compare refuses it. Name it in controllers.WHERE instead, and it runs in the closed process.
