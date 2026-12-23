@@ -91,6 +91,30 @@ def search(p):
     return dict(case=p["case"], index=index, segment=segment, release=next(s.t0 for s in prog.segments if s.name == "Release"), grip=next(s.t0 for s in prog.segments if s.name == "Grip"), tried=tried)
 
 
+def split(p):
+    """Can a hand press with more than 10 N in all and keep the headline, because two fingers share the force? Heights between a knock that is counted
+    and none at all, and slower or faster ways up, until two pairs together go over 10 N and neither does alone."""
+    from score import controllers, sets
+    index, hand, joint, speed, segment, after, top, name = MORE["hand_after_plain"]
+    request = sets.request("dev150", index)
+    prog = controllers.known(controllers.brief(request, {}), request["room"]).prog
+    start = round([s for s in prog.segments if s.name == segment][-1].t1 + after, 3)
+    tried = []
+    for v in p["speeds"]:
+        low, high = p["low"], p["high"]
+        for _ in range(p.get("times", 8)):
+            at = .5 * (low + high)
+            r = once(index, dict(hand=hand, joint=joint, speed=v, height=round(at, 7), start=start, name=None))
+            tried.append(dict(r, speed=v))
+            if r["mine"]["hits"] or "collision" in r["events"]:
+                high = at
+            elif r["mine"]["together_N"] > 10.:
+                return dict(case="split, hand_after_plain", index=index, release=prog.path.t[prog.names.index("Release")], grip=prog.path.t[prog.names.index("Grip")], tried=tried)
+            else:
+                low = at
+    return dict(case="split, hand_after_plain", index=index, release=prog.path.t[prog.names.index("Release")], grip=prog.path.t[prog.names.index("Grip")], tried=tried)
+
+
 def show(names):
     base = {(r["request"]["index"], r["condition"]["name"]): r for x in rows("base03").values() for r in x["record"]["runs"] if r["controller"] == "known"}
     for n in names:
