@@ -28,6 +28,14 @@ enum {G_PEAK, G_SPEED, G_SPRING, G_STOP_MS, G_STOP_N, G_STOP_S, G_IMPULSE, G_MIN
       G_COMBINED, G_HELPER_MS, G_MAX_TIME, GUIDE_OUT};
 enum {OK, LOST_CLOCK, PENDING_WRITE, NO_READ, MISSING_READS, NOT_FINITE, FULL, FATAL};
 
+enum {CHANGED = -1};
+
+typedef struct {
+    const char *const *dicts;
+    long long n;
+    unsigned long long mark;
+} Watch;
+
 typedef struct {
     int theta, omega, act, q, p, u, w, a, c, loss;      /* addresses, named as in series.Reading */
     int read, apply, every, pending;
@@ -53,6 +61,7 @@ typedef struct {
 } Guide;
 
 typedef struct {
+    const Watch *watch;
     mjModel *m;
     mjData *d;
     void (*step)(const mjModel *, mjData *);
@@ -66,6 +75,19 @@ typedef struct {
     Wrist wrist;
     Guide guide[2];
 } Kernel;
+
+/* CPython gives a dictionary a version number, never used before, at every change (PEP 509, ma_version_tag, the fourth word of
+   the object). So their sum stays the same only while none of the dictionaries changes. rig/kernel.py tries it out first. Every
+   entry below begins with this check and does nothing when it fails; Python takes a new note after its own changes. */
+static unsigned long long total(const Watch *w) {
+    unsigned long long sum = 0;
+    for (long long i = 0; i < w->n; i++)
+        sum += *(const unsigned long long *)(w->dicts[i] + 24);
+    return sum;
+}
+
+int changed(const Watch *w) { return total(w) != w->mark; }
+void note(Watch *w) { w->mark = total(w); }
 
 static double pmax(double a, double b) { return b > a ? b : a; }        /* Python */
 static double pmin(double a, double b) { return b < a ? b : a; }
@@ -333,6 +355,8 @@ static void steps(Kernel *k, long long i, int n, int flags) {
 int block(Kernel *k, long long i, int n, double *fresh) {
     int flags = k->m->opt.disableflags;
     size_t top = k->d->pstack, base = k->d->pbase;
+    if (changed(k->watch))
+        return CHANGED;
     move(&k->wrist.frame, move(&k->wrist.skew, move(&k->wrist.raw, move(&k->wrist.goal, fresh, 6), 6), 6), 6);
     k->error = OK;
     k->deep_event = k->guide_event = -1;
@@ -347,6 +371,7 @@ enum {SUPPORT = 1, CLEARANCE = 2, STATIC = 4, NORMS = 8};
 #define MARGIN 1.e-12                                   /* far above the rounding error of any screened value */
 
 typedef struct {
+    const Watch *watch;
     const mjModel *m;
     const mjData *d;
     void (*contact)(const mjModel *, const mjData *, int, mjtNum *);
@@ -436,6 +461,8 @@ static double norm(const double *x) { return sqrt(x[0] * x[0] + x[1] * x[1] + x[
 int tick(Tick *k, double t, double delta, double speed, int given, double *fresh) {
     const mjData *d = k->d;
     int need = 0;
+    if (!given && changed(k->watch))
+        return CHANGED;
     if (!given && supports(k))
         return SUPPORT;
     move(&k->speed, move(&k->peak, fresh, JOINTS), JOINTS);
@@ -480,6 +507,7 @@ int tick(Tick *k, double t, double delta, double speed, int given, double *fresh
 
 /* ---- fable.servo.JointInstrumented.drive, once per 5 ms tick ---- */
 typedef struct {
+    const Watch *watch;
     mjData *d;
     const double *res, *zero, *scale, *qmin, *qmax, *play, *kp, *kd, *max_speed, **target;     /* target: that of Wrist */
     double *raw, *cmd, *last, *max_err, *err_sq;
@@ -495,9 +523,11 @@ static double nclip(double x, double lo, double hi) {   /* numpy clip: the bound
 }
 
 /* Sensors.position and odometry */
-void look(Drive *k) {
+int look(Drive *k) {
     const double *q = k->d->qpos;
     double turn[2];
+    if (changed(k->watch))
+        return CHANGED;
     for (int j = 0; j < JOINTS; j++) {
         double raw = q[k->q[j]];
         k->enc[j] = rint((raw + k->zero[j]) / k->res[j]) * k->res[j];
@@ -507,6 +537,7 @@ void look(Drive *k) {
         turn[j] = rint(q[k->wq[j]] * (4096 / k->tau)) * (k->tau / 4096) * k->scale[j];
     k->odometry[0] = k->home + (turn[0] + turn[1]) * .5;
     k->odometry[1] = (turn[1] - turn[0]) / k->track;
+    return OK;
 }
 
 static void grip(Drive *k) {                            /* Jaws.feedback on Sensors.gap */
@@ -565,15 +596,6 @@ void apply(Drive *k, const double *previous, double *target) {
         k->err_sq[j] += e * e;
         k->max_err[j] = nmax(k->max_err[j], e);
     }
-}
-
-/* CPython gives a dictionary a version number, never used before, at every change (PEP 509, ma_version_tag, the fourth word of
-   the object). So this sum stays the same only while none of the dictionaries changes. rig/kernel.py tries it out first. */
-long long versions(const char *const *dicts, int n) {
-    unsigned long long sum = 0;
-    for (int i = 0; i < n; i++)
-        sum += *(const unsigned long long *)(dicts[i] + 24);
-    return (long long)sum;
 }
 
 const char *source(void) { return KERNEL_SOURCE; }

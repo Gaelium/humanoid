@@ -156,6 +156,7 @@ PATCHES = dict(
     the_class=lambda r: mock.patch.object(series.Regulator, "duty", lambda self, theta: .3).start(),
     the_module=lambda r: mock.patch.object(wrist_drive, "levels", lambda x, step: x).start(),
     the_physics=lambda r: mock.patch.object(mj, "mj_step", wrapped(mj, "mj_step", lambda m, v: push(v))).start(),
+    another_state=lambda r: put(r, "v", copy.copy(r.v)),
     another_motor=lambda r: put(readers(r)[0], "plant", pendulum.M6),
     another_shape=lambda r: put(r.servo, "play", np.zeros((2, 12))))
 

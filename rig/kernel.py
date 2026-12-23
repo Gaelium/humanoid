@@ -9,7 +9,7 @@ A study may change the robot during a run, and the change counts from the next c
 - C works on the numpy arrays of the robot (encoder zeros, play, gains, limits, commands), so an edit inside one is seen at once.
   Where the reference makes a new array every tick, so does the kernel, and an array that a study has kept stays as it was.
 - Any other change (an array in the place of another, a held command, a cleared peak) changes a dictionary of a live object, and
-  ``versions`` in rig/kernel.c notices. Everything is then read again from the Python objects, in about 0.3 ms.
+  ``changed`` in rig/kernel.c notices. Everything is then read again from the Python objects, in about 0.3 ms.
 - After a patch or a wrapper the Python stepper takes over in the middle of the run, and ``name`` says from which step.
 - Arrays that C has a copy of (addresses, whole-number gains) are made read-only, so an edit inside one raises.
 
@@ -41,10 +41,10 @@ GUIDE = ("peak_mm speed_m_s spring_N stop_ms stop_N stop_s impulse_Ns minimum_mm
          "helper_ms max_time_s").split()
 JAW_MAYBE = [JAW.index(k) for k in ("speed_at_s", "slider_at_s", "force_at_s", "first_curve_s")]    # None until it happens, NaN in C
 JAW_COUNTS = [(JAW + BUS).index(k) for k in ("samples", "probe_samples", "reads", "writes")]
-PARTS = itemgetter("m", "v", "dt", "guides", "wrist", "mon", "servo")
+PARTS = itemgetter("dt", "m", "v", "guides", "wrist", "mon", "servo")
 ERRORS = ("", "Wrist clock lost an update", "Missed previous jaw write", "No jaw read for this write",
           "Missing wrist reads before write", "A command is not finite", "More steps than the program has")
-FATAL = len(ERRORS)                                 # MuJoCo gave up, the message comes with it
+CHANGED, FATAL = -1, len(ERRORS)                    # something else changed the robot; MuJoCo gave up, the message comes with it
 
 
 @lru_cache(None)
@@ -88,22 +88,26 @@ class Guide(ct.Structure):
     _fields_ = [*fields((I, "joint q v helped"), (D, "spring stroke dead helper previous")), ("out", D * len(GUIDE))]
 
 
+class Watch(ct.Structure):
+    _fields_ = fields((P, "dicts"), (L, "n"), (ct.c_ulonglong, "mark"))
+
+
 class Kernel(ct.Structure):
-    _fields_ = [*fields((P, "m d step"), (I, "jaws guides depth quiet"),
+    _fields_ = [*fields((P, "watch m d step"), (I, "jaws guides depth quiet"),
                         (D, "dt R RR ENC CTRL LIMIT STALL NO_LOAD EFFICIENCY COUNT RATE PWM ALLOW mm deep_t")),
                 ("geom", I * 2), *fields((I, "error blank"), (L, "deep_event guide_event")),
                 ("jaw", Jaw * 2), ("wrist", Wrist), ("guide", Guide * 2)]
 
 
 class Tick(ct.Structure):
-    _fields_ = [*fields((P, "m d contact alias first second robot ground ha hb least")), ("moment", P * 2), ("force", P * 2),
+    _fields_ = [*fields((P, "watch m d contact alias first second robot ground ha hb least")), ("moment", P * 2), ("force", P * 2),
                 *fields((P, "pairs touch close"), (I, "room npair floor base ntouch nclose"), (I * 12, "ids q dof")), ("wheel", I * 3), ("wvel", I * 2),
                 *fields((I, "blank2"), (P, "nominal limit qmin qmax peak speed rms loads"), (D, "track radius hub hypot maximum_moment maximum_force margin_static"), (D * 3, "support"), (D, "actual_limit slip margin low cop"),
                         (L, "samples saturated nominal_saturated"))]
 
 
 class Drive(ct.Structure):
-    _fields_ = fields((P, "d res zero scale qmin qmax play kp kd max_speed target raw cmd last max_err err_sq"), (I * 12, "ids q"),
+    _fields_ = fields((P, "watch d res zero scale qmin qmax play kp kd max_speed target raw cmd last max_err err_sq"), (I * 12, "ids q"),
                       (I * 6, "wrist"), (I * 4, "finger gap_q"), (I * 2, "wheel wq"), (I, "nu blank"), (D, "home track radius rate tau lift lever"),
                       (D * 3, "jaw"), (D * 4, "force"), (D * 12, "enc residual"), (D * 2, "odometry"), (D, "excess slew"), (D * 64, "proposal"), (D * 12, "bias"))
 
@@ -126,8 +130,8 @@ def prepared(lib, physics):
     lib.tick.argtypes = [P, D, D, D, I, P]
     lib.square.argtypes, lib.square.restype = [D], D
     lib.look.argtypes, lib.aim.argtypes, lib.apply.argtypes = [P], [P, P, D, D, P, P], [P, P, P]
-    lib.look.restype = lib.aim.restype = lib.apply.restype = None
-    lib.versions.argtypes, lib.versions.restype = [P, I], L
+    lib.changed.argtypes = lib.note.argtypes = [P]
+    lib.aim.restype = lib.apply.restype = lib.note.restype = None
     if not sees_changes(lib):
         return None, None, "changes of a dictionary cannot be seen in this Python"
     return lib, physics, None
@@ -138,24 +142,44 @@ def address(d):
     return id(d) if type(d) is dict else P.from_address(id(d) + 16).value
 
 
+def watching(dicts):
+    """-> (Watch structure of these dictionaries, the array that it points to)."""
+    where = np.array([address(x) for x in dicts], dtype=np.uint64)
+    return Watch(where.ctypes.data, len(where)), where
+
+
 def sees_changes(lib):
-    """Does ``versions`` move with every kind of change, and only then?"""
+    """Does ``changed`` answer yes after every kind of change, and only then?"""
     class Probe:
         value = 0
     x, d, module = Probe(), dict(a=0), ModuleType("probe")
     x.value = module.value = 0
-    where = np.array([address(vars(x)), address(vars(Probe)), address(d), address(vars(module))], dtype=np.uint64)
-    now = lambda: lib.versions(where.ctypes.data, 4)
+    watch, _where = watching([vars(x), vars(Probe), d, vars(module)])
+    at = ct.addressof(watch)
     for k in range(1, 100):                         # often enough for an interpreter that rewrites busy code
         for change in (lambda: setattr(x, "value", k), lambda: setattr(Probe, "value", k), lambda: d.update(a=k),
                        lambda: setattr(module, "value", k), lambda: vars(x).pop("value")):
-            before = now()
-            if now() != before:
+            lib.note(at)
+            if lib.changed(at):
                 return False
             change()
-            if now() == before:
+            if not lib.changed(at):
                 return False
     return True
+
+
+class Fresh:
+    """Memory for arrays that the reference makes anew at every tick, for 128 ticks at a time: (address, array, array, ...)."""
+
+    def __init__(self, parts, width):
+        self.parts, self.width, self.left = parts, width, []
+
+    def __next__(self):
+        if not self.left:
+            x = np.empty((128, self.parts, self.width))
+            at, step = x.ctypes.data, x.strides[0]
+            self.left = [(at + n * step, *rows) for n, rows in enumerate(x)]
+        return self.left.pop()
 
 
 def identity():
@@ -239,7 +263,7 @@ class CStepper:
             return
         self.k = k = Kernel(m=r.m._address, d=r.v._address, step=ct.cast(physics.mj_step, P).value, quiet=1)
         self.at = ct.addressof(k)
-        self.sampler, self.driver = Sampler(self, physics), Driver(self)
+        self.sampler, self.driver, self.fresh = Sampler(self, physics), Driver(self), Fresh(4, 6)
         self.driver.k.target = ct.addressof(k.wrist) + Wrist.target.offset
         self.fill()
         r.mon.sample, r.servo.drive = self.sampler.sample, self.driver.drive
@@ -331,24 +355,23 @@ class CStepper:
     def watch(self):
         """Take the present state for the one that the structures hold."""
         self.dicts = dictionaries(self.r)           # held, so that the addresses stay good
-        self.where = np.array([address(x) for x in self.dicts], dtype=np.uint64)
-        self.list = self.where.ctypes.data, len(self.where)
-        self.whole = PARTS(vars(self.r))
-        self.mark = self.lib.versions(*self.list)
+        self.seen, self.where = watching(self.dicts)
+        self.whole, self.watched = PARTS(vars(self.r)), ct.addressof(self.seen)
+        self.k.watch = self.sampler.k.watch = self.driver.k.watch = self.watched
+        self.lib.note(self.watched)
 
-    def ready(self):
-        """Before every call. -> False when the Python stepper has to do it."""
-        if self.python is None and (self.lib.versions(*self.list) != self.mark or PARTS(vars(self.r)) != self.whole):
-            why = unsupported(self.r, self.ours)
-            if why is None:
-                try:
-                    self.fill()
-                    self.watch()
-                except (TypeError, ValueError) as error:
-                    why = f"a setting that does not fit, {error}"
-            if why:
-                self.leave(why)
-        return self.python is None
+    def again(self):
+        """Something else changed the robot since our last call: read it anew, or leave it to the Python stepper."""
+        other = any(a is not b for a, b in zip(PARTS(vars(self.r))[1:], self.whole[1:]))    # C has their addresses
+        why = "another model, monitor or servo" if other else unsupported(self.r, self.ours)
+        if why is None:
+            try:
+                self.fill()
+                self.watch()
+            except (TypeError, ValueError) as error:
+                why = f"a setting that does not fit, {error}"
+        if why:
+            self.leave(why)
 
     def leave(self, why):
         """The Python stepper goes on from here. Its objects are up to date between two calls."""
@@ -360,14 +383,21 @@ class CStepper:
 
     # --- running ------------------------------------------------------------------------------
     def block(self, i, n):
-        if not self.ready():
+        if self.python is None and PARTS(vars(self.r)) != self.whole:
+            self.again()
+        while self.python is None:
+            at, *arrays = next(self.fresh)
+            error = self.lib.block(self.at, i, n, at)
+            if error != CHANGED:
+                break
+            self.again()
+        else:
             return self.python.block(i, n)
-        fresh, d = np.empty((4, 6)), self.r.wrist.drive
-        error = self.lib.block(self.at, i, n, fresh.ctypes.data)
-        d.goal, d.raw, d.poll.skew, d.poll.frame = fresh
+        d = self.r.wrist.drive
+        d.goal, d.raw, d.poll.skew, d.poll.frame = arrays
         self.i = i + n
         self.sync()
-        self.mark = self.lib.versions(*self.list)
+        self.lib.note(self.watched)
         if error:
             raise native.fatal(self.lib) if error == FATAL else ArithmeticError(ERRORS[error])
 
@@ -416,7 +446,7 @@ class Sampler:
                          pairs=np.zeros((room, 2), np.int32), touch=np.zeros(room, np.int32))
         self.k = k = Tick(m=r.m._address, d=r.v._address, contact=ct.cast(physics.mj_contactForce, P).value, room=room,
                           base=r.m.body("base").id)
-        self.at = ct.addressof(k)
+        self.at, self.fresh = ct.addressof(k), Fresh(2, 12)
         self.forward, self.velocity = r.v.body("base").xmat.reshape(3, 3)[:, 0], r.v.qvel[:3]
 
     def fill(self):
@@ -464,19 +494,22 @@ class Sampler:
 
     def sample(self, t, delta, allowed):
         mon, k, up = self.mon, self.k, self.stepper
-        if (mon.robot, mon.ground, mon.wheels, mon.pad_alias) != self.sets:
-            up.mark = None                          # the content of a set has no version
-        if not up.ready():
-            return type(mon).sample(mon, t, delta, allowed)
-        s = mon.servo
-        mon.t, mon.delta = t, delta
+        if up.python is None and ((mon.robot, mon.ground, mon.wheels, mon.pad_alias) != self.sets or PARTS(vars(up.r)) != up.whole):
+            up.again()                              # the content of a set has no version
+        s, (at, peak, fastest) = mon.servo, next(self.fresh)
         speed = self.forward @ self.velocity
-        fresh = np.empty((2, 12))
-        need = up.lib.tick(self.at, t, delta, speed, 0, fresh.ctypes.data)
+        while up.python is None:
+            need = up.lib.tick(self.at, t, delta, speed, 0, at)
+            if need != CHANGED:
+                break
+            up.again()
+        else:
+            return type(mon).sample(mon, t, delta, allowed)
+        mon.t, mon.delta = t, delta
         if need == SUPPORT:
             view(k.support)[:] = mon.support_loads()
-            need = up.lib.tick(self.at, t, delta, speed, 1, fresh.ctypes.data)
-        s.peak, s.speed = fresh
+            need = up.lib.tick(self.at, t, delta, speed, 1, at)
+        s.peak, s.speed = peak, fastest
         s.samples, s.saturated, s.nominal_saturated = k.samples, k.saturated, k.nominal_saturated
         if k.actual_limit > s.actual_limit:
             s.actual_limit = k.actual_limit
@@ -496,12 +529,16 @@ class Sampler:
             raise ArithmeticError("More contacts than the kernel can list")
         pairs = list(map(tuple, self.keep["pairs"][:n].tolist()))
         # Only contacts of the robot are looked up, in the set itself: a change of the set counts at once.
-        bad = next((x for x in map(pairs.__getitem__, self.keep["touch"][:k.ntouch].tolist()) if x not in allowed and x[::-1] not in allowed), None)
+        bad = None
+        for x in self.keep["touch"][:k.ntouch].tolist():
+            if pairs[x] not in allowed and pairs[x][::-1] not in allowed:
+                bad = pairs[x]
+                break
         mon.flag("collision", bad is not None, .02)
         if bad and not hasattr(mon, "first_pair"):
             a, b = bad
             mon.first_pair = mon.m.geom(a).name, mon.m.geom(b).name if b >= 0 else "fabric"
-        up.mark = up.lib.versions(*up.list)
+        up.lib.note(up.watched)
         return pairs
 
 
@@ -512,6 +549,7 @@ class Driver:
         r = stepper.r
         self.stepper, self.s = stepper, r.servo
         self.k = k = Drive(d=r.v._address, nu=r.m.nu, tau=math.tau)
+        self.fresh, self.targets = Fresh(4, 12), Fresh(1, 6)
         self.at, self.enc, self.pitch, self.proposal, self.bias = ct.addressof(k), view(k.enc), view(k.enc)[4::6], view(k.proposal)[:k.nu], view(k.bias)
 
     def fill(self):
@@ -529,20 +567,25 @@ class Driver:
         self.k.force[:] = [math.nan if f is None else f for f in jaws.force] or [math.nan] * 4
 
     def drive(self, goals, base_x=0., base_vel=0., close=None, **more):
-        s, k, up = self.s, self.k, self.stepper
-        if up.python is None and (more or type(close) is not instruments.Jaws or np.size(goals) != 12):
+        s, k, up, wanted = self.s, self.k, self.stepper, np.array(goals, dtype=float).ravel()
+        if up.python is None and (more or type(close) is not instruments.Jaws or len(wanted) != 12):
             up.leave("servo.drive is called in another way")
-        if not up.ready():
+        elif up.python is None and PARTS(vars(up.r)) != up.whole:
+            up.again()
+        while up.python is None:
+            if up.lib.look(self.at) != CHANGED:
+                break
+            up.again()
+        else:
             return type(s).drive(s, goals, base_x, base_vel, close, **more)
         lib = up.lib
         s.next += 1 / s.d.rate
-        lib.look(self.at)
-        goals, pitch = np.array(goals, dtype=float).ravel(), np.cos(self.pitch) if self.own else None
+        pitch = np.cos(self.pitch) if self.own else None
         if pitch is None:
             self.bias[:] = instruments.gravity(s.d, self.enc.copy())
         self.grip(close)
-        fresh, target = np.empty((4, 12)), np.empty(6)
-        lib.aim(self.at, goals.ctypes.data, base_x, base_vel, None if pitch is None else pitch.ctypes.data, fresh.ctypes.data)
+        (at, *arrays), (there, target) = next(self.fresh), next(self.targets)
+        lib.aim(self.at, wanted.ctypes.data, base_x, base_vel, None if pitch is None else pitch.ctypes.data, at)
         if k.excess > s.viol:
             s.viol = k.excess
         if k.slew > s.slew:
@@ -565,6 +608,7 @@ class Driver:
                 s.previous, s.regulator = packet
                 s.age = s.delay
         self.grip(s.regulator)
-        lib.apply(self.at, s.previous.ctypes.data, target.ctypes.data)
-        (s.raw, s.cmd, s.last, s.max_err), s.wrist_target = fresh, target
-        up.mark = lib.versions(*up.list)
+        lib.apply(self.at, s.previous.ctypes.data, there)
+        s.raw, s.cmd, s.last, s.max_err = arrays
+        s.wrist_target = target
+        lib.note(up.watched)
