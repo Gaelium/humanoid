@@ -5,20 +5,20 @@ One page, rewritten after each merge. Plan: the owner's brief of 22 December 202
 
 ## Score: the baseline (official since 23 December 2026)
 
-Batch `base02` at `a042613`, 150 development requests: 15 tasks, 75 in familiar and 75 in unfamiliar rooms. Body `outboard155`, all
-options off. `known` plans with the exact room, `camera` with one depth frame. **Delivered with touch**, familiar + unfamiliar:
+`base03`: the 1,200 runs of `base02` (`a042613`), judged by the stricter rule of 23 December. 150 development requests: 15 tasks, 75 in
+familiar and 75 in unfamiliar rooms. Body `outboard155`, all options off. `known` plans with the exact room, `camera` with one depth frame. **Delivered with touch**, familiar + unfamiliar:
 
 | Controller | No errors | Tuned | Mid | First build | Strict, first build |
 |---|---|---|---|---|---|
-| known | 135/150 (75 + 60) | 124/150 (69 + 55) | 100/150 (58 + 42) | 72/150 (43 + 29) | 59/150 |
+| known | 135/150 (75 + 60) | 124/150 (69 + 55) | 100/150 (58 + 42) | 70/150 (43 + 27) | 59/150 |
 | camera | 93/150 (69 + 24) | 87/150 (64 + 23) | 75/150 (55 + 20) | 57/150 (40 + 17) | 41/150 |
 
 - **No gain is claimed yet.** Two separate agents reproduced the baseline: 240 of 240 rerun runs were equal, and a judge with its own code agreed
   on 100 of 100 runs called delivered and 95 of 100 called failed.
-- **One rule gets stricter.** Hits under 20 ms were not counted. 2 of the 743 delivered runs have one (621 N and 261 N, arm on
-  furniture). They will fail the headline: known, first build, goes from 72 to 70. Strict stays as it is.
-- **Read it with care.** The set is open, so gains tuned on it look better than they are. The errors always put the hand too low. Known,
-  first build, 95% interval: 40 to 56% by request, 27 to 69% when whole tasks are drawn again.
+- **Hard hits count, however short.** Any forbidden contact above 10 N fails the headline, also under 20 ms. That took 2 runs (621 N and
+  261 N, arm on furniture): known, first build, was 72. Strict is unchanged. A separate agent reran 160 runs: all equal.
+- **Read it with care.** The set is open, so gains tuned on it look better than they are. The errors here always put the hand too low; hands that
+  are too high are queued. Known, first build, 95% interval: 39 to 55% by request, 26 to 67% when whole tasks are drawn again.
 - **Ceiling.** 6 of the 15 refused requests can't be done with this goal or hand. 7 more can: the planner searches too little.
 
 ## Packages
@@ -26,13 +26,13 @@ options off. `known` plans with the exact room, `camera` with one depth frame. *
 | Package | State | Checked by a separate agent |
 |---|---|---|
 | 1 Fast simulation | Merged, three rounds. 4 workers, about 20 familiar-room runs a minute | Compiled stepper 48 of 48, planner 163 of 163 pairs equal |
-| 2 Score | Merged, four rounds. A small fifth adds the rule on short hits | "Ready to merge"; 180 of 180 baseline rows equal |
-| 3 Last centimetres | Built: feel, look, retry, sprung tips, clear the way, cabinet, wider planning. Feel and look are queued against the baseline | Not yet |
+| 2 Score | Merged, five rounds | "Ready to merge"; 160 of 160 rerun rows equal |
+| 3 Last centimetres | Built: feel, centre the hand, look, retry, sprung tips, plan with room, plan wider, see the cabinet. Feel alone, first 60 requests, first build: known 29 to 34, camera 23 to 28, none lost. **Not verified, so no gain** | Not yet |
 | 4 Real arm | First round running: stock hinge jaw, mock arm, first-day list | Not yet |
-| 5 Hand | CAD, coupons, print plates, grip bench. **Print nothing yet**: the first check found parts that don't fit; being fixed | Not ready |
+| 5 Hand | CAD, coupons, print plates, grip bench. **Print nothing yet**: a third round fixes the printing order, the palm and the test plate | Not ready |
 | 6 Body | Merged. With 10% reserve: `outboard155` $5,988, AhaRobot $5,595 (no commercial use), XLeRobot $3,558. Plans of 150: 135, 134, 3. Scored comparison queued, no recommendation yet | Sums, licences, models, tipping |
 
-- After the last merge 279 tests ran without a failure (2 skipped), and 60 of 60 regression runs kept their final state.
+- After the last merge 304 tests ran without a failure (2 skipped), and 60 of 60 regression runs kept their final state.
 - Heat: 4 workers peak at 85 °C, 8 failed at 92 °C. A full GPU load halves the CPU rate.
 - Cross-machine check: 158 of 159 rows equal so far, 284 queued, bar 435 of 443.
 - Clips in `work/films/sim/`: the baseline as a first build, familiar (10 of 15 delivered) and unfamiliar rooms (5 of 15).
