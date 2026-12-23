@@ -85,6 +85,8 @@ keeper plate, the SHORT one (rack_r: {short}) on the other. The spring is the pi
     pinion goes on: the pinion then covers {hidden} of the three. For a trial without a wrist leave out both servos and step 3.
  3. Axle, only for a hand on a wrist. M5x12 countersunk through the middle of the palm from the front into the end of the 12 mm axle, about {torque:g} Nm.
     Do it now: jaw servo and gear cover it from step 7 on. First scrape the printed seat flat, so that the axle stands square.
+    The plastic creeps: leave it for a day and tighten once more before step 7. By calculation this joint does not survive a fall of the hand on a
+    table edge. After a fall take the hand apart and look at this seat for cracks.
  4. Gear. Turn four M3x4 set screws through the horn of the jaw servo from behind until 1.5 mm stand out. Press the gear on, hub first.
     Put horn and gear on the servo and clamp both with one M3x8 button head through the middle of the gear.
  5. Bearings. One 683ZZ on each post of the frame, M3x10 low button head. It must still spin.

@@ -390,7 +390,7 @@ class Hand(unittest.TestCase):
         self.assertTrue((ROOT / "hardware/hand/params.py").exists())
         for path in re.findall(r"/home/\S+", text):
             self.assertTrue(Path(path).is_absolute() and " " not in path)
-        for w in ("M5x12", "fine saw", "ust mask", "FIRST the finger with the LONG rack", "ALL before", "address 40", "middle"):
+        for w in ("M5x12", "fine saw", "ust mask", "FIRST the finger with the LONG rack", "ALL before", "address 40", "middle", "tighten once more", "After a fall"):
             self.assertIn(w, order.assembly())
         for key in P.KEYS.values():
             self.assertIn(key, order.assembly())
