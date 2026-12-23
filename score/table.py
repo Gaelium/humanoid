@@ -5,6 +5,7 @@ A job that failed, ran out of time or died left no record. It counts as a failur
     python -m score.table BATCH [BATCH ...]                 simq batches or files of result lines
     python -m score.table BATCH --out score/results/X.json  also the numbers and one compact row per run
     python -m score.table compare A B                       a paired test of two controllers, see score/compare.py
+    python -m score.table base03                            the baseline by the rules of today; made from base02 by score/grazes.py join
 
 Rows that must not be mixed with the others are refused unless --allow names them: "legacy" runs, runs with only the article
 "offset", runs on another "stepper" than c, and runs from the old "start" that gave the joint zeros away (all before 23 December).
@@ -16,6 +17,13 @@ canister45 is another scene and has a table of its own (python -m plant.clear ta
 Two intervals: "95%" takes the requests as independent and answers for more requests of these 15 tasks. "by task" draws whole tasks again
 (score/compare.py) and answers for other tasks of this kind. The tasks differ a lot, so it is the wider one, and the one to quote when
 somebody asks how good the robot is at household tasks.
+WARNING. "by task" rests on 15 tasks and is still too narrow near 100% (in invented worlds with 90% delivered it held the truth in 87 to 100%
+of the trials, not in 95), and for a step that helps only one or two tasks (77 to 79%, see score/compare.py). When all runs of all tasks were
+delivered the draws see nothing, so the row then gives a one-sided bound: ">=78%" with 15 tasks, because 15 tasks that all work would still be
+seen in 2.5% of the draws if only 78% of such tasks worked. "<=22%" is the same for none at all.
+
+Hard hits (verdict.HIT_N) count in the headline since 23 December 2026, 13:00 UTC, and the table says how many runs that rule took from it. When
+some of the runs are older and hold no list of hits, all are judged by the rule before, and the table says so. score/grazes.py can scan an old batch.
 
 The headline is delivered with touch (score/verdict.py). Its interval and the causes belong to it. Every request is counted, refused ones too. "doubt" counts headline successes in
 which the contact model overlapped by more than 5 mm (deep_contact). --touch-n recomputes everything for another limit.
@@ -60,6 +68,12 @@ def unfinished(names):
         return 0
     marks = ",".join("?" * len(names))
     return store.connect().execute(f"select count(*) from jobs where batch in ({marks}) and status not in ('done','error','timeout')", names).fetchone()[0]
+
+
+def origin(names):
+    """Where the parts of a batch come from that score/grazes.py has joined."""
+    made = [x["made"] for n in names for x in lines(n) if x.get("made")]
+    return dict(rows=sorted({tuple(z["rows"]) for z in made}), hits=sorted({tuple(h) for z in made for h in z["hits"]}), judged=sorted({z["judged"] for z in made}), jobs=len(made)) if made else None
 
 
 def options(p):
@@ -148,6 +162,37 @@ def peaks(runs):
                 force_alone=sum(r["delivered"] and not r["delivered_with_touch"] for r in runs))
 
 
+def even(runs):
+    """One rule for all runs -> (runs, None), or (runs by the rule before hard hits counted, a sentence) when some do not know their hits."""
+    ran = [r for r in runs if r["executed"]]
+    if all(map(verdict.knows_hits, ran)):
+        return runs, None
+    return [verdict.by_the_old_rule(r) for r in runs], unknown(ran)
+
+
+def unknown(ran):
+    return (f"HARD HITS NOT COUNTED: {sum(not verdict.knows_hits(r) for r in ran)} of {len(ran)} executed runs hold no list of them, so every headline here is by the rule before 23 December 2026, "
+            f"13:00 UTC, which lets a hit without 20 ms of contact in one piece pass at any force (python -m score.grazes --help scans such a batch)")
+
+
+def hard(runs):
+    """How many executed runs went over the limit for hits, and which of them would have made the headline without that rule."""
+    ran = [r for r in runs if r["executed"]]
+    taken = defaultdict(list)
+    for r in ran:
+        if verdict.headline(r, hits=False) and not r["delivered_with_touch"]:
+            taken[f"{who(r)}, {r['condition']['name']}"].append(r["request"]["index"])
+    peaks = [max(z["peak_N"] for z in verdict.hard_hits(r)) for r in ran if verdict.hard_hits(r)]
+    return dict(limit_N=verdict.HIT_N, runs=len(ran), known=sum(map(verdict.knows_hits, ran)), over_limit=len(peaks), peak_N=max(peaks, default=None),
+                taken=sum(map(len, taken.values())), taken_from={k: sorted(v) for k, v in taken.items()})
+
+
+def hitting(p):
+    where = "; ".join(f"{k}: {', '.join(map(str, v))}" for k, v in p["taken_from"].items())
+    return (f"hit limit {p['limit_N']:g} N for every other forbidden contact, at any physics step, however short: {p['over_limit']} of {p['runs']} executed runs went over it"
+            + f", highest peak {p['peak_N']:.0f} N" * bool(p["over_limit"]) + f"\nTHE RULE FOR HARD HITS TOOK {p['taken']} RUNS FROM THE HEADLINE" + f" ({where})" * bool(where))
+
+
 def summary(runs):
     groups = defaultdict(list)
     for r in runs:
@@ -193,7 +238,14 @@ def touching(p):
             f"a deliberate touch is sent down at {1e3 * observe.SLOW:g} mm/s at most, really lands at {1e3 * observe.FALL:g} and sweeps at {1e3 * observe.SWEEP:g} at most, "
             f"with jaws within {1e3 * observe.REAL:g} mm of the planned opening\n"
             f"the limit holds for every touch, however short, so \"with touch\" can be lower than \"delivered\": "
-            f"{p['force_alone']} runs are delivered and miss the headline by force alone")
+            f"{p['force_alone']} runs are delivered and miss the headline by force alone, by a touch or by a hit")
+
+
+def by_task(z):
+    if not z["tasks95"]:
+        return "-"
+    low, high = (100 * x for x in z["tasks95"])
+    return f" >={low:.0f}%" if z["with_touch"] == z["n"] else f" <={high:.0f}%" if not z["with_touch"] else f"{low:3.0f}-{high:<3.0f}%"
 
 
 def marked(z):
@@ -202,11 +254,14 @@ def marked(z):
     return z["controller"] + (f" [{controllers.HERE}" + f" {n}/{z['n']}" * (n < z["n"]) + "]" if n else "")
 
 
-def text(rows, runs, bad, open_jobs=0):
+def text(rows, runs, bad, open_jobs=0, note=None):
+    """``note``: the sentence of ``even``."""
+    ran = [r for r in runs if r["executed"]]
+    note = note or (None if all(map(verdict.knows_hits, ran)) else unknown(ran))
     wide = max(len("controller"), *(len(marked(z)) for z in rows)) + 2
     commits = sorted({(r["commit"] or "?")[:9] for r in runs})
     out = [f"{len(runs)} simulated runs, sets {sorted({r['request']['set'] for r in runs})}, commits {commits}, "
-           f"{len(bad)} jobs without a result" + ", counted as failures" * bool(bad), touching(peaks(runs)),
+           f"{len(bad)} jobs without a result" + ", counted as failures" * bool(bad), touching(peaks(runs)), note or hitting(hard(runs)),
            "steppers " + ", ".join(f"{k} {n}" for k, n in Counter(r["stepper"] for r in runs if r["executed"]).items())
            + "; planned in " + ", ".join(f"{k} {n}" for k, n in Counter(r["metrics"].get("closed") or "the scorer's process" for r in runs).most_common())
            + "; planners " + ", ".join(f"{k} {n}" for k, n in Counter(r["metrics"].get("fast") or "not recorded" for r in runs).most_common()),
@@ -217,7 +272,7 @@ def text(rows, runs, bad, open_jobs=0):
         lo, hi = z["wilson95"]
         causes = ", ".join(f"{k} {v}" for k, v in z["causes"].items())
         second = f"{z['again']}, {z['again_delivered']}" if z["again"] else "0"
-        tasks = f"{100 * z['tasks95'][0]:3.0f}-{100 * z['tasks95'][1]:<3.0f}%" if z["tasks95"] else "-"
+        tasks = by_task(z)
         out.append(f"{marked(z):{wide}s}{z['condition']:17s}{z['rooms']:12s}{z['with_touch']:>5d}/{z['n']:<4d}  "
                    f"{100 * lo:3.0f}-{100 * hi:<3.0f}%  {tasks:9s}{second:>8s}{z['extra_median_s']:>6.1f}{z['extra_max_s']:>5.1f}{z['delivered']:>8d}{z['strict']:>8d}{z['doubt']:>6d}{z['n'] - z['ran'] - z['unplanned']:>8d}{z['broke']:>6d}  {causes}")
     out += ["", "delivered with touch, of n, by task: familiar + unfamiliar rooms"]
@@ -242,11 +297,13 @@ def text(rows, runs, bad, open_jobs=0):
 
 def compact(r):
     m, seen = r["metrics"], r["metrics"].get("observed") or {}
+    hits = m.get("hits")
     return dict(controller=who(r), condition=r["condition"]["name"], **{k: r["request"][k] for k in ("set", "index", "task", "cell")},
                 **{k: r[k] for k in ("executed", "delivered_with_touch", "delivered", "strict", "cause", "refusal", "events")},
                 stepper=r["stepper"], start=r["request"]["start"], offset=r["request"]["offset"], broke=m.get("broke"), end_s=m.get("end_s"),
                 early=m.get("early"), cut_short=m.get("cut_short"), stopped=m.get("stopped"), attempts=m.get("attempts"), extra_s=m.get("extra_s"), stage=m.get("stage"), end_mm=m.get("end_mm"), feel_N=seen.get("feel_N"), tip_N=seen.get("tip_N"),
-                drop_mm=(seen.get("drop") or {}).get("fall_mm"), interference=m.get("interference"), final=r["hashes"].get("final"))
+                accident_s=seen.get("accident_s"), hits=hits and m["hit_count"] if hits is not None else None, hit_N=max((z["peak_N"] for z in hits or ()), default=None),
+                first_hit=hits[0] if hits else None, drop_mm=(seen.get("drop") or {}).get("fall_mm"), interference=m.get("interference"), final=r["hashes"].get("final"))
 
 
 def main():
@@ -266,14 +323,15 @@ def main():
         verdict.TOUCH_N = a.touch_n
         for r in runs:
             r["delivered_with_touch"] = verdict.delivered_with_touch(r)
+    runs, note = even(runs)
     rows = summary(runs)
-    print(text(rows, runs, bad, unfinished(a.batches)))
+    print(text(rows, runs, bad, unfinished(a.batches), note))
     for x in bad:
         print("NO RESULT", x)
     if a.out:
         a.out.parent.mkdir(parents=True, exist_ok=True)
         data = dict(batches=a.batches, commits=sorted({r["commit"] or "" for r in runs}), machines=sorted({r["machine"] or "" for r in runs}),
-                    touch=peaks(runs), simulated=True, table=rows, causes=ranking(rows), jobs_without_result=bad)
+                    touch=peaks(runs), hits=note or hard(runs), **({"made": z} if (z := origin(a.batches)) else {}), simulated=True, table=rows, causes=ranking(rows), jobs_without_result=bad)
         body = json.dumps(data, indent=1)[:-2] + ',\n "runs": [\n' + ",\n".join(json.dumps(compact(r)) for r in runs) + "\n]}\n"
         json.loads(body)
         a.out.write_text(body)

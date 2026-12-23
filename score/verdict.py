@@ -1,8 +1,8 @@
 """What a finished run is worth. Pure functions of a ``run/1`` record, so every number can be recomputed from the log.
 
-delivered_with_touch  the headline (owner answer 4): right end state, no drop or tip, no accidental contact, and no
-                      fingertip pressed on the supporting surface with more than TOUCH_N per hand, however short and
-                      whatever for. A deliberate touch, as score/observe.py defines it, is no accident. So a run with
+delivered_with_touch  the headline (owner answer 4): right end state, no drop or tip, no accidental contact, no
+                      fingertip pressed on the supporting surface with more than TOUCH_N per hand, and no hit above HIT_N,
+                      both however short. A deliberate touch, as score/observe.py defines it, is no accident. So a run with
                       a hard tap under 20 ms is delivered and still misses the headline: it can be the lower number.
 delivered             right end state, and no collision, drop or tip, where a deliberate touch is a collision too.
 strict                every existing gate as it always was: the credit rule of fable/compare.py. Also needs no drop, and
@@ -25,8 +25,11 @@ or the two rules for waiting and trying again. Its windows then mean nothing, so
 
 The contact rule is the one of robot/monitor.py: it looks once per 5 ms, and four looks in a row with a forbidden contact are a collision.
 So a tap is none, and neither is a part that bounces or chatters for much longer but breaks contact at every third look, however hard it
-presses. For fingertips on the supporting surface the force limit sees all of that; for every other contact nothing here does.
-score/grazes.py finds what is left out.
+presses. The headline sees them by their force (lead's order of 23 December 2026, 13:00 UTC): a hit is a contact that robot/monitor.py forbids,
+of anything but a fingertip on the supporting surface, whose force summed over the contact points of the pair goes over HIT_N at any
+physics step. score/grazes.py finds them and metrics.hits lists them. "delivered" and "strict" never look at them.
+A record from before that has no such list (``knows_hits``). It keeps the verdict it has, and score/table.py and score/compare.py then
+judge the runs beside it by the old rule too.
 ``deep_contact`` (more than 5 mm of overlap in the contact model) fails strict only. Such a run may count as delivered on
 physics that cannot be trusted, so score/table.py prints how many there are.
 """
@@ -36,6 +39,7 @@ END = ("place", "stable", "reorient", "open", "work", "release")
 BROKEN = ("solver", "error")
 CARRY = ("slip", "pair", "shared", "lift", "work", "open")
 TOUCH_N = 10.           # N per hand, at every physics step. My pick: what the dish gate already allows for pressing on the support
+HIT_N = 10.             # N per pair of geoms, at every physics step: lead's decision, the same figure as TOUCH_N
 JUST = .15              # s after the grip closes: a hold lost this early was never a hold
 LATE = .0075            # s, one tick and a half: a phase begins at the first tick at or after its planned time
 OFF_MM, TILT = 25., 12. # the placing gates of robot/home.py, asked of the article as the hand opens
@@ -69,10 +73,32 @@ def too_hard(r):
     return (_seen(r).get("tip_N") or 0.) > TOUCH_N
 
 
-def delivered_with_touch(r):
+def knows_hits(r):
+    """Is it known whether this run had a hard hit? A run in which no robot moved had none."""
+    return not r["executed"] or r["metrics"].get("hits") is not None
+
+
+def hard_hits(r):
+    return [z for z in r["metrics"].get("hits") or () if z["peak_N"] > HIT_N]
+
+
+def delivered_with_touch(r, hits=True):
+    """``hits`` False: by the rule before 23 December 2026, 13:00 UTC."""
     seen = _seen(r)
     felt = seen.get("feel_N") is not None and seen["accident_s"] is None
-    return bool(_ended_well(r) and not too_hard(r) and ("collision" not in r["events"] or felt))
+    return bool(_ended_well(r) and not too_hard(r) and not (hits and hard_hits(r)) and ("collision" not in r["events"] or felt))
+
+
+def headline(r, hits=True):
+    """The headline that stands in a record. ``hits`` False: without the rule for hard hits, which only takes away."""
+    return bool(r["delivered_with_touch"] or not hits and hard_hits(r) and delivered_with_touch(r, False))
+
+
+def by_the_old_rule(r):
+    """The record as it would be without the rule for hard hits."""
+    if not hard_hits(r):
+        return r
+    return judge(dict(r, metrics={k: v for k, v in r["metrics"].items() if k not in ("hits", "hit_count", "stage")}))
 
 
 def gates(r):
@@ -102,12 +128,12 @@ def strict(r):
 
 
 def _knocks(r):
-    """Times of everything that went wrong at a moment: drop, tip, accidental contact, a touch that was too hard."""
+    """Times of everything that went wrong at a moment: drop, tip, accidental contact, a touch or a hit that was too hard."""
     seen, events = _seen(r), r["events"]
     knocks = [seen["drop"]["t"]] if seen.get("drop") else []
     knocks += [r["event_s"]["tip"]] if "tip" in events else []
     knocks += [seen["accident_s"]] if seen["accident_s"] is not None else []
-    return knocks + [z["start"] for z in seen["touches"] if z["peak_N"] > TOUCH_N]
+    return knocks + [z["start"] for z in seen["touches"] if z["peak_N"] > TOUCH_N] + [z["start"] for z in hard_hits(r)]
 
 
 def stage(r):
@@ -152,7 +178,8 @@ def cause(r):
     pose = r["metrics"].get("pose")
     if pose and not pose["meets"]:      # the estimate was off by more than the limits of robot.home_percept.pose_score
         return "seeing"
-    if (r["metrics"].get("interference") or [None])[-1] in r["metrics"].get("unseen", ()):
+    first = r["metrics"].get("interference") or [z["thing"] for z in hard_hits(r)[:1]]      # a hit between two looks is in no interference
+    if first and first[-1] in r["metrics"].get("unseen", ()):
         return "seeing"                 # the first thing it hit is not in the room it planned in
     return stage(r)
 
