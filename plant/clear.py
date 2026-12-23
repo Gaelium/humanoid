@@ -100,8 +100,9 @@ def one(p):
     from score import controllers, run, sets
 
     def known(case, room, fast=True):
-        prog, info = clear.plan(case, room, accelerate if fast else None)
-        return controllers.Plan(prog, None if prog else "no_path", room, dict(clear=info))
+        how = []
+        prog, info = clear.plan(case, room, (lambda skill: how.append(accelerate(skill))) if fast else None)
+        return controllers.Plan(prog, None if prog else "no_path", room, dict(clear=info, fast=", ".join(dict.fromkeys(how)) or "python: switched off"))
     with patch.object(controllers, "known", known), patch.object(run, "KEEP", [*run.KEEP, "canister"]), \
             patch.object(sets, "request", lambda name, index, claim=None, public=sets.request: request(index, public)), \
             patch.object(sets, "salt", lambda name, claim=None, salt=sets.salt: salt(sets.DEV)):

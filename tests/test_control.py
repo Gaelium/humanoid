@@ -14,7 +14,7 @@ import numpy as np
 
 import control
 from control import clear, feel, sprung
-from fable import hardware
+from fable import hardware, skills
 from plant import attempts, clear as scene
 from rig import api, g7, play
 from score import conditions, controllers, run, sets, table
@@ -420,6 +420,7 @@ class Clear(unittest.TestCase):
         found = iter(((prog, dict(refused=None)), (None, dict(refused="canister"))))    # planned, then refused
 
         def plan(case, room, prepare):
+            prepare(skills.make(case, room))
             return next(found)
         lines = []
         with patch.object(clear, "plan", plan):
@@ -431,6 +432,7 @@ class Clear(unittest.TestCase):
         self.assertNotIn("broke", first["metrics"], first["metrics"].get("error"))
         self.assertEqual((first["request"]["set"], first["request"]["index"], first["request"]["task"]), ("canister45", 0, scene.requests()[0]["task"]))
         self.assertAlmostEqual(first["metrics"]["extra_s"], 2.8)
+        self.assertEqual(first["metrics"]["fast"], "c")
         self.assertNotIn("schedule", first["events"])
         self.assertIn("canister", first["events"])          # nobody moved it: it does not stand in its new place
         with tempfile.TemporaryDirectory() as d:
