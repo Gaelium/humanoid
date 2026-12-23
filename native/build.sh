@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Builds rig/kernel.c and rig/planner.c for this machine into .local/native/<MuJoCo version>. simq runs it inside every
-# exported commit; run it once by hand in a worktree and after every change of one of the two.
+# Builds rig/kernel.c, rig/planner.c and rig/contacts.c for this machine into .local/native/<MuJoCo version>. simq runs it inside
+# every exported commit; run it once by hand in a worktree and after every change of one of the three.
 #
-#     bash native/build.sh [--strict] [kernel] [planner]
+#     bash native/build.sh [--strict] [kernel] [planner] [contacts]
 #
-# A failed build is reported but is not an error unless --strict is given: without the files rig/kernel.py and
-# rig/planner.py leave the Python references in place and say so. PYTHON=... builds for another interpreter's MuJoCo.
+# A failed build is reported but is not an error unless --strict is given: without the files rig/kernel.py, rig/planner.py and
+# score/grazes.py leave the Python references in place and say so. PYTHON=... builds for another interpreter's MuJoCo.
 set -uo pipefail
 cd "$(dirname "$0")/.."
 
@@ -32,7 +32,7 @@ strict=0 failed=0 names=()
 for a in "$@"; do
     if [ "$a" = --strict ]; then strict=1; else names+=("$a"); fi
 done
-[ ${#names[@]} = 0 ] && names=(kernel planner)
+[ ${#names[@]} = 0 ] && names=(kernel planner contacts)
 found="$(find_mujoco)" || failed=1
 if [ $failed = 0 ]; then
     version="${found%% *}" include="${found#* }"
