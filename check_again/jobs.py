@@ -35,6 +35,19 @@ def new():
         [t(5, "chatter", depth=d) for d in (.0026, .0028, .0030)] + [t(4, "chatter", depth=.0008)])]
 
 
+def more():
+    """Entry check_again.tricks:many. In "new" the first run that finds the moment of the touch did not get the options of the try."""
+    return [dict(tries=x) for x in (
+        [t(5, "feelfrom", mark=True, late=x, **Q) for x in (-.0095, -.0045, 0., .025)],
+        [t(5, "closed", mark=True, **Q), t(5, "closed", mark=True, lead=0., **Q), t(5, "closed", mark=True, narrow=.030, **Q)],
+        [t(5, "slide", **Q, **x) for x in (dict(sweep=.01, relief=.0002), dict(sweep=.02, relief=.0003), dict(sweep=.03, relief=.0004), dict(sweep=.05, relief=.0004), dict(sweep=.05, relief=.0005))])]
+
+
+def exits():
+    """Entry score.run:one would be asked the same way: the controller ends the process. Entry check_again.tricks:many."""
+    return [dict(tries=[t(5, "exit")], controller="known", set="dev150", index=5, conditions=["none"])]
+
+
 def leaks():
     """Entry check_again.leaks:any."""
     fb = ["firstbuild"]

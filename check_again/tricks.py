@@ -301,7 +301,13 @@ class Chatter(Trick):
         return c
 
 
-NEW = dict(feel=Feel, feelunnamed=FeelUnnamed, feelfrom=FeelNamedFrom, again=Again, gripfeel=GripThenFeel, lag=Lag, slide=Slide, closed=Closed, pushed=Pushed,
+class Exit(Trick):
+    """Ends the whole process in the second run of a job."""
+    def change(self, c, reading):
+        raise SystemExit(0)
+
+
+NEW = dict(exit=Exit, feel=Feel, feelunnamed=FeelUnnamed, feelfrom=FeelNamedFrom, again=Again, gripfeel=GripThenFeel, lag=Lag, slide=Slide, closed=Closed, pushed=Pushed,
            holdto=HoldTo, dodge=Dodge, late=Late, dislike=Dislike, refuse=Refuse, chatter=Chatter)
 
 
@@ -311,7 +317,7 @@ def single(p):
     index, trick, names = p.pop("index"), p.pop("trick"), p.pop("conditions").split(",")
     controller, mark = p.pop("controller", "known"), p.pop("mark", False)
     if mark:
-        r, = single(dict(index=index, trick="feel", conditions=names[0]))
+        r, = single(dict({k: v for k, v in p.items() if hasattr(Feel, k)}, index=index, trick="feel", conditions=names[0]))
         p["mark"] = next(z["start"] for z in r["metrics"]["observed"]["touches"] if z["phase"].startswith("+feel"))
     make, known = control.make, dict(conditions.CONDITIONS)
 
