@@ -87,7 +87,7 @@ class Robot(g7.G7Robot):
         self.extra = 0.
         self.attempts = 1
         self.grip = self.task.grip, self.task.take
-        self.gripped = self.left = self.went_on = False     # the first grip began; it was left in a "+" phase; the program went on after a grip
+        self.gripped = self.let_go = self.went_on = False   # the first grip began; it was left in a "+" phase; the program went on after a grip
         self.strict = any(options.get(k) for k in AGAIN)
         self.stood = None                           # where the article was when the windows began to wait
         self.moved = 0.                             # m from its first place, the most since the first grip
@@ -110,7 +110,7 @@ class Robot(g7.G7Robot):
             clears = phase.split()[0] == "+Clear" and not self.gripped
             if self.went_on or not clears and (squeezes or min(g.open_m for g in command.jaw.values()) < self.plan.gap - .001):
                 self._late(t)
-            self.left |= self.gripped
+            self.let_go |= self.gripped
             if self.stood is None:
                 self.stood = self.task.item.xpos.copy()
         elif self.state == "enabled":
@@ -118,7 +118,7 @@ class Robot(g7.G7Robot):
             local = round(t - self.extra, 7)
             if phase == "Grip" and self.plan.phase(local) != "Grip":
                 self._again(t)
-            elif phase != self.plan.phase(local) or self.left or squeezes and not self.gripped and phase != "Grip":
+            elif phase != self.plan.phase(local) or self.let_go or squeezes and not self.gripped and phase != "Grip":
                 self._late(t)
             self.gripped |= phase == "Grip"
             self.went_on |= self.gripped and phase != "Grip"
@@ -152,7 +152,7 @@ class Robot(g7.G7Robot):
         old = self.task
         if old.lift > LIFTED or self.went_on:
             self._late(t)                           # it was carried: a new attempt would hide a drop
-        self.left = False
+        self.let_go = False
         task = Task(self.mon, old.d, self.plan)
         late = t - self.grip[0]
         for name in WINDOWS:

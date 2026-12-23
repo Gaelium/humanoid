@@ -669,7 +669,7 @@ class Scored(unittest.TestCase):
 
 
 class Lists(unittest.TestCase):
-    SECOND = "roomy", "feel15", "centre", "wide", "cabinet", "rears", "second", "steps"
+    SECOND = "roomy", "feel15", "centre", "wide", "cabinet", "rears", "second", "steps", "steps-eye", "steps-eye-retry"
 
     def test_every_comparison_runs_the_baseline_requests_with_its_own_options_alone(self):
         rigid, soft = dict(feel=True), dict(feel=dict(give=2.8))
@@ -689,11 +689,13 @@ class Lists(unittest.TestCase):
         want = dict(roomy=(both(dict(roomy=True)), None), feel15=(both(None), feel15), centre=(both(None), dict(centre=True)), wide=(both(dict(wide=True)), None),
                     cabinet=(dict(camera=dict(cabinet=True)), None), rears=(dict(camera=eyes), None), second=(dict(camera=dict(eyes, second=True)), None),
                     steps=(dict(known=near, camera=dict(near, **eyes)), dict(feel15, centre=True)))
+        want["steps-eye"] = want["steps"][0], dict(want["steps"][1], eye=True)
+        want["steps-eye-retry"] = want["steps"][0], dict(want["steps"][1], eye=True, retry=True)
         self.assertEqual(set(want), set(self.SECOND))
         for name, (planner, options) in want.items():
             jobs = [json.loads(x) for x in (Path(attempts.__file__).parent / "jobs" / f"{name}.jsonl").read_text().splitlines()]
             made = [dict(set="dev150", index=i, controller=c, conditions=[*conditions.MAIN, "firstbuild-high"], **(dict(planner=p) if p else {}),
-                         **(dict(options=options) if options else {})) for i in range(150) for c, p in planner.items()]
+                         **(dict(options=options) if options else {}), **(dict(hand="eyed") if "eye" in name else {})) for i in range(150) for c, p in planner.items()]
             self.assertEqual(jobs, made, name)
         tuned = json.loads((Path(attempts.__file__).parent / "tuned.json").read_text())
         free = set(tuned["untouched_by_the_near_steps"])

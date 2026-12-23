@@ -1,7 +1,10 @@
 """Package 3, the world side: what the simulated robot needs so that the controllers of control/ can be tested.
 
-attempts.py gives a controller more time than the program and moves the scorer's windows by two declared rules
-camera.py   measurement model of the wrist camera behind Reading.look
+attempts.py gives a controller more time than the program and moves the scorer's windows by declared rules, up to fixed limits
+camera.py   the camera on the hand behind Reading.look. Option look: the old model, not honest, kept for the old lists. Option eye: depth pictures
+            of the scene as a real part would see it, with the hand eyed, which carries that part (control/eye.py says which). {"eye": {"model":
+            "rays"}} sends places instead of pictures and stands in for them where drawing is too slow
+views.py    compares the places found in the pictures with the true ones and with rays. Development only
 clear.py    scene variant in which the canister that blocks the goal can be moved, with its own request list and table
 
 ``control.make`` never imports anything from here. ``score.run`` asks ``robot`` for the simulated robot of every run it scores.
@@ -22,8 +25,10 @@ steps    roomy, wide, feel15 and centre, for the camera also cabinet and rears
 camera alone, 150 jobs each:
 cabinet  the overhead cabinet from the same frame (control/see.py)         rears    cabinet, and the partitions beside the back wall
 second   rears, and a second depth camera on the left post: hardware the robot does not have, scored apart
-centre can change bowl, plate and bin only, wide only what is refused today. rears builds on cabinet, so compare the two. tuned.json names the
-requests that were looked at while building; the others can be read apart by their index.
+steps-eye        steps and the depth camera on the hand: jobs need "hand": "eyed" beside "eye". New hardware for the home robot, scored apart
+steps-eye-retry  the same, and a second attempt after a failed grip (control/retry.py)
+Compare the last two with steps, not only with base03. centre can change bowl, plate and bin only, wide only what is refused today. rears
+builds on cabinet, so compare the two. tuned.json names the requests that were looked at while building; the others can be read apart by their index.
 Seconds that a search or a further look takes are charged: the robot stands still in the phase "+Think". Planning in the usual way is not
 charged, as in the baseline.
 plant/check_jobs.jsonl holds 60 jobs, 228 runs, on 12 requests that were used while building: they check the code and measure nothing.

@@ -145,12 +145,16 @@ class Watch:
         d = image * o.unit
         if got.any() and (d[got].min() < o.near - o.unit or d[got].max() > o.far + o.unit):
             _fail("a depth that the camera can't measure")
-        # The camera is up to 4 sigma of its mounting error off: some pixels sideways, and as much in depth.
-        reach = int(np.ceil(4. * (z.shift / .10 + z.swing) * .5 * o.width))
-        low, high = np.nan_to_num(clear, nan=9.), np.nan_to_num(clear, nan=0.)
-        for axis in (0, 1):
-            low, high = (f(np.stack([_moved(a, k, axis, fill) for k in range(-reach, reach + 1)]), axis=0) for f, a, fill in ((np.min, low, 9.), (np.max, high, 0.)))
-        room = 4. * z.shift + 5. * 4. * z.grain * d ** 2 + 5. * (z.scale + z.bend) * (1. + 2. * z.lean) * d + .001
+        # The camera is up to 5 sigma of its mounting error off. What it sees moves sideways by some pixels, near things by more, and uncovers what is
+        # behind them. So every pixel may show any depth between the smallest and the largest one around it.
+        near = np.maximum(np.nan_to_num(clear, nan=9.), .01)
+        reach = np.minimum(np.ceil(5. * (z.shift / near + z.swing) * o.rays[-1, 1] ** -1 * .5 * o.height), 24.)
+        reach = np.stack([_around(np.where(reach >= k, reach, 0.), k, np.max) for k in np.unique(reach).astype(int)]).max(axis=0)
+        low, high = np.full(clear.shape, 9.), np.zeros(clear.shape)
+        for k in np.unique(reach).astype(int):
+            here = reach == k
+            low[here], high[here] = _around(np.nan_to_num(clear, nan=9.), k, np.min)[here], _around(np.nan_to_num(clear, nan=0.), k, np.max)[here]
+        room = 5. * z.shift + 5. * 4. * z.grain * d ** 2 + 5. * (z.scale + z.bend) * (1. + 2. * z.lean) * d + .001
         bad = got & ((d < low - room) | (d > high + room))
         if bad.sum() > max(8, .002 * got.sum()):
             _fail(f"{int(bad.sum())} pixels that show nothing of the true scene")
@@ -174,11 +178,9 @@ class Watch:
         return self.player.finish()
 
 
-def _moved(a, k, axis, fill):
-    if not k:
-        return a
-    out = np.full_like(a, fill)
-    put, take = [slice(None)] * 2, [slice(None)] * 2
-    put[axis], take[axis] = (slice(k, None), slice(None, -k)) if k > 0 else (slice(None, k), slice(-k, None))
-    out[tuple(put)] = a[tuple(take)]
-    return out
+def _around(a, k, best):
+    """The smallest or largest value within k pixels, up, down and to the sides."""
+    for axis in (0, 1):
+        wide = np.pad(a, [(k, k) if n == axis else (0, 0) for n in (0, 1)], mode="edge")
+        a = best(np.lib.stride_tricks.sliding_window_view(wide, 2 * k + 1, axis=axis), axis=-1)
+    return a

@@ -101,10 +101,10 @@ class Glass:
     delay: float = .080         # s
     every: float = .050         # s
     loss: float = .15
-    # Rays alone: error of the place it sends, share of the distance. Set from plant/views.py (batch pkg3-view10, dev150 requests 0 to 14) so that
+    # Rays alone: error of the place it sends, share of the distance. Set from plant/views.py (batches pkg3-view10 and pkg3-view11, dev150 requests 0 to 29) so that
     # over all tasks it is not kinder than the finder on the pictures. The finder errs most down the picture, where long articles run out of it.
     side: tuple = (.013, .012)  # across the picture: for the whole run, and new in every frame
-    down: tuple = (.029, .036)  # down the picture
+    down: tuple = (.036, .036)  # down the picture
     deep: tuple = (.013, .013)  # along the line of sight, times one plus the tangent of the slant
     blind: float = .15          # chance that the finder gives up on a picture that shows enough
     turn: tuple = (.05, .03)    # rad
