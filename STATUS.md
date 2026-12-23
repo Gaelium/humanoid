@@ -5,9 +5,9 @@ One page, rewritten after each merge. Plan: the owner's brief of 22 December 202
 
 ## Score
 
-The official baseline, batch `base02` at `a042613`, is running: 150 development requests, controllers with the exact
-room (`known`) and with one camera frame (`camera`), four error conditions, 1,200 runs. A separate agent
-reproduces it afterwards. **Until then no gain is claimed.** A first try (`base01`) was stopped at a quarter, because the
+The official baseline, batch `base02` at `a042613`, has finished: 150 development requests, controllers with the exact
+room (`known`) and with one camera frame (`camera`), four error conditions, 1,200 runs, no job failed. Separate agents
+are reproducing it now. **Until they have, its numbers are not official and no gain is claimed.** A first try (`base01`) was stopped at a quarter, because the
 arm's first joint reading gave away the hidden zero error.
 
 ## Packages
