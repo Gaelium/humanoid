@@ -1,7 +1,9 @@
 """The compiled clearance queries against fable's own, value by value, and the switch back to Python."""
+import ctypes as ct
 import unittest
 from unittest import mock
 
+import mujoco as mj
 import numpy as np
 
 from fable import exact, kin, plan, skills, world
@@ -129,6 +131,18 @@ class Compiled(unittest.TestCase):
             ctx = Context(base=base, held="ab", closed="a", gaps=(.08, .092))
             self.assertEqual(a.p.clearance(ctx, q), b.p.clearance(ctx, q))
             self.assertEqual(a.w.contacts(), b.w.contacts())
+
+
+    def test_fatal_error_of_mujoco_comes_with_its_message(self):
+        """An error inside a compiled call is an exception like that of the bindings, and does not end the process."""
+        _, b, _ = pair_of_skills(6)
+        c, (base, q) = b.p.clearance.__self__.c, random_rows(b.w, np.random.default_rng(1), 1)[0]
+        good, right = c.kinematics, b.p.clearance(Context(base=base), q)
+        c.kinematics, b.w.m.opt.integrator = ct.cast(planner.library()[1].mj_step, ct.c_void_p).value, 99
+        with self.assertRaisesRegex(mj.FatalError, "^mj_step: invalid integrator$"):
+            b.p.clearance(Context(base=base), q)
+        c.kinematics, b.w.m.opt.integrator = good, 0
+        self.assertEqual(b.p.clearance(Context(base=base), q), right)
 
 
 class Fallback(unittest.TestCase):

@@ -206,6 +206,23 @@ class ChangeDuringRun(unittest.TestCase):
                     self.assertEqual(check.differences(a[1], b[1])[:10], [])
                     self.assertRegex(b[2], "^python from step 201: " if middle else "^python from step 200: ")
 
+    def test_fatal_error_of_mujoco_comes_with_its_message(self):
+        """MuJoCo ends the process on such an error unless the caller takes it."""
+        texts, still = [], api.Command(t=0., q=dict(a=np.zeros(6), b=np.zeros(6)), jaw={t: api.Grip(.05, None) for t in "ab"}, base=(0., 0.), phase="x")
+        for make in (sim.PythonStepper, kernel.CStepper):
+            r = robot(make)
+            r.connect()
+            r.enable()
+            r.step(still)
+            good, flags, r.m.opt.integrator = r.m.opt.integrator, r.m.opt.disableflags, 99
+            with self.assertRaises(mj.FatalError) as caught:
+                r.step(still)
+            texts.append(str(caught.exception))
+            self.assertEqual((r.m.opt.disableflags, r.v.pstack), (flags, 0))
+            r.m.opt.integrator = good               # the process lives on, and so do the model and the next robot
+            mj.mj_step(r.m, r.v)
+        self.assertEqual(texts, ["mj_step: invalid integrator"] * 2)
+
     def test_an_edit_that_nobody_would_see_raises(self):
         r = robot(kernel.CStepper)
         for x in (r.servo.ids, r.servo.q, r.wrist.drive.angle, r.servo.kp):

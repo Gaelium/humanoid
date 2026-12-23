@@ -15,6 +15,8 @@
 #include <string.h>
 #include <mujoco/mujoco.h>
 
+#include "fatal.h"
+
 #ifndef KERNEL_SOURCE
 #define KERNEL_SOURCE "unknown"
 #endif
@@ -24,7 +26,7 @@ enum {SPEED, SPEED_AT, SLIDER, SLIDER_AT, PEAK_NM, PEAK_W, RMS, WORK, CURVE, LIM
       READS, WRITES, PEAK_NORM, JAW_OUT};
 enum {G_PEAK, G_SPEED, G_SPRING, G_STOP_MS, G_STOP_N, G_STOP_S, G_IMPULSE, G_MIN, G_MAX, G_ELASTIC, G_ENERGY,
       G_COMBINED, G_HELPER_MS, G_MAX_TIME, GUIDE_OUT};
-enum {OK, LOST_CLOCK, PENDING_WRITE, NO_READ, MISSING_READS, NOT_FINITE, FULL};
+enum {OK, LOST_CLOCK, PENDING_WRITE, NO_READ, MISSING_READS, NOT_FINITE, FULL, FATAL};
 
 typedef struct {
     int theta, omega, act, q, p, u, w, a, c, loss;      /* addresses, named as in series.Reading */
@@ -312,13 +314,7 @@ static void observe(Kernel *k, long long i) {
         guide_sample(k, &k->guide[j], i, t);
 }
 
-/* PythonStepper.block. Sensor values are read only after a block ends, and nothing in the dynamics uses
-   them, so the steps before the last one may leave them out. */
-int block(Kernel *k, long long i, int n, double *fresh) {
-    int flags = k->m->opt.disableflags;
-    move(&k->wrist.frame, move(&k->wrist.skew, move(&k->wrist.raw, move(&k->wrist.goal, fresh, 6), 6), 6), 6);
-    k->error = OK;
-    k->deep_event = k->guide_event = -1;
+static void steps(Kernel *k, long long i, int n, int flags) {
     for (long long s = i; s < i + n && !k->error; s++) {
         for (int j = 0; j < k->jaws; j++)
             jaw_before(k, &k->jaw[j]);
@@ -330,6 +326,17 @@ int block(Kernel *k, long long i, int n, double *fresh) {
         wrist_sample(k);
         observe(k, s);
     }
+}
+
+/* PythonStepper.block. Sensor values are read only after a block ends, and nothing in the dynamics uses
+   them, so the steps before the last one may leave them out. */
+int block(Kernel *k, long long i, int n, double *fresh) {
+    int flags = k->m->opt.disableflags;
+    size_t top = k->d->pstack, base = k->d->pbase;
+    move(&k->wrist.frame, move(&k->wrist.skew, move(&k->wrist.raw, move(&k->wrist.goal, fresh, 6), 6), 6), 6);
+    k->error = OK;
+    k->deep_event = k->guide_event = -1;
+    FENCE(steps(k, i, n, flags), k->error = FATAL; k->d->pstack = top; k->d->pbase = base);
     k->m->opt.disableflags = flags;
     return k->error;
 }

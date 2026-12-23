@@ -22,6 +22,7 @@ from . import native
 from .reference import Reference
 
 I, D, P = ct.c_int, ct.c_double, ct.c_void_p
+FATAL = -2                                          # MuJoCo gave up in the call, as in rig/planner.c
 
 
 @lru_cache(None)
@@ -81,7 +82,7 @@ def prepared(lib, physics):
         return None, None, "rig/planner.c was built for another MuJoCo or layout"
     lib.products.argtypes = [P] * 4
     lib.run.argtypes = [P, P, I, P, P, P, P]
-    lib.query.argtypes, lib.query.restype = [P, P, P], None
+    lib.query.argtypes = [P, P, P]
     lib.contacts.argtypes = [P, I, P, P]
     if not same_products(lib):
         return None, None, "numpy rounds matrix products differently on this processor"
@@ -241,11 +242,14 @@ class Queries:
             finally:
                 self.w.contacts = self.contacts     # HandWorld shadows this for its two passes and then removes it
         self.w.checks += 1
-        self.lib.query(self.at, ct.addressof(r), self.out)
+        if self.lib.query(self.at, ct.addressof(r), self.out) == FATAL:
+            raise native.fatal(self.lib)
         return self.read()
 
     def contacts(self):
         n = self.lib.contacts(self.at, len(self.dist), self.pairs.ctypes.data, self.dist.ctypes.data)
+        if n == FATAL:
+            raise native.fatal(self.lib)
         if n < 0:
             raise RuntimeError("More pairs in the band than room for them")
         return list(zip(self.pairs[:n, 0].tolist(), self.pairs[:n, 1].tolist(), self.dist[:n].tolist()))
@@ -262,6 +266,8 @@ class Queries:
             pose = kin.forward(self.w.arms["ab"[i]], q[:, i], (bases, 0., 0.))
             frames = np.concatenate([pose[:, :3], kin.hand_axes(pose).reshape(-1, 9)], axis=1)
         ok = self.lib.run(self.at, ct.addressof(r), len(q), q.ctypes.data, bases.ctypes.data, None if frames is None else frames.ctypes.data, self.out)
+        if ok == FATAL:
+            raise native.fatal(self.lib)
         a = self.answer
         self.p.calls += a.done
         self.w.checks += a.done

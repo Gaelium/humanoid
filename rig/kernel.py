@@ -44,6 +44,7 @@ JAW_COUNTS = [(JAW + BUS).index(k) for k in ("samples", "probe_samples", "reads"
 PARTS = itemgetter("m", "v", "dt", "guides", "wrist", "mon", "servo")
 ERRORS = ("", "Wrist clock lost an update", "Missed previous jaw write", "No jaw read for this write",
           "Missing wrist reads before write", "A command is not finite", "More steps than the program has")
+FATAL = len(ERRORS)                                 # MuJoCo gave up, the message comes with it
 
 
 @lru_cache(None)
@@ -362,7 +363,7 @@ class CStepper:
         self.sync()
         self.mark = self.lib.versions(*self.list)
         if error:
-            raise ArithmeticError(ERRORS[error])
+            raise native.fatal(self.lib) if error == FATAL else ArithmeticError(ERRORS[error])
 
     def sync(self):
         """Bring the Python objects to where the reference would have them after the same steps."""

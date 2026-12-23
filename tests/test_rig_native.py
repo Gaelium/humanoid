@@ -22,7 +22,7 @@ class LateBuild(unittest.TestCase):
         self.root = Path(folder.name)
         (self.root / "rig").mkdir()
         (self.root / "native").mkdir()
-        for name in ("rig/kernel.c", "rig/planner.c", "native/build.sh"):
+        for name in ("rig/fatal.h", "rig/kernel.c", "rig/planner.c", "native/build.sh"):
             shutil.copy(ROOT / name, self.root / name)
         patch = mock.patch.object(native, "ROOT", self.root)
         patch.start()
@@ -47,6 +47,13 @@ class LateBuild(unittest.TestCase):
         self.assertEqual(kernel.library()[2], "the build is older than rig/kernel.c, run native/build.sh")
         self.build()
         self.assertEqual(kernel.library()[2], "an older build of rig/kernel.c is loaded, start a new process")
+
+    def test_edit_of_the_shared_header(self):
+        self.build()
+        with open(self.root / "rig/fatal.h", "a") as f:
+            f.write("/* edited */\n")
+        for module, name in ((kernel, "kernel"), (planner, "planner")):
+            self.assertEqual(module.library()[2], f"the build is older than rig/{name}.c, run native/build.sh")
 
     def test_file_that_is_no_library(self):
         path = self.root / ".local/native" / mj.__version__ / "kernel.so"
