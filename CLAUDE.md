@@ -243,6 +243,9 @@ in this phase unless you are package 1; if one would help, describe it under req
 - **Package 4, films.** The film tool is merged. The first-day list says: check the phone's clock, copy the original files (not through a
   messenger), leave a pause of about twice the film's length between trials, and run `python -m film match` without `--tries`. Until
   the log stores `trial` and `started_at`, a wrongly named film can pass as certain, so store both before the first real trial.
+- **Everyone, reserved scenes.** On 23 December a text search over a whole worktree printed six scenes of `fable/scenes/fxpilot01.json`. That file
+  is a crash check and belongs to no evaluation, so nothing is spoiled, but the next one could be. Never search a whole worktree:
+  name the folders, and leave out `fable/scenes`, `scenes`, `evidence` and `work/final`.
 - **Everyone.** At 09:06 UTC the CPU had been at 92 to 94 °C from jobs outside the queue. Run one heavy process at a time, and wait while the
   package is above 88 °C.
 
