@@ -19,7 +19,6 @@ from .core import Part
 # Outline of one finger from the TCP: along the approach axis, beyond the face, half width, m (robot.short_end).
 TIP = ((.029, 0., .032), (.029, .004, .032), (.015, .016, .052))
 FACE = .0336                    # TCP to the front of the jaw carrier, m
-AWAY = .02                      # m/s, retreat from a touch
 
 
 @dataclass(frozen=True)
@@ -28,8 +27,9 @@ class Settings:
     gap: float = .0006          # m, tip clearance kept after the touch
     hover: float = .0085        # m above the planned grasp where the search starts
     depth: float = .0085        # m below the believed surface where it gives up
-    speed: float = .002         # m/s
-    least: float = 1.           # N, smallest rise that counts as a touch
+    speed: float = .001         # m/s. The peak is the impact: 6.4, 7.8, 9.5 N at 1, 1.5, 2 mm/s, whatever follows it
+    away: float = .02           # m/s, retreat from a touch
+    least: float = .7           # N, smallest rise that counts as a touch
     sigmas: float = 6.          # and in units of the noise seen while taring
     count: int = 2              # fresh readings in a row
     tare: tuple = (.10, .32)    # s after the start of the descent
@@ -75,45 +75,17 @@ def lowest(R, gap=0.):
     return -min(R[2] @ (x, a * (.5 * gap + y), b * z) for x, y, z in TIP for a in (-1, 1) for b in (-1, 1))
 
 
-class Low(Part):
-    """What the parts for picks near the surface share: the planned tip clearance and whether the hand may touch."""
-
-    def __init__(self, ctl, near=.015):
-        super().__init__(ctl)
-        self.tag = ctl.arms[0]
-        d = ctl.prog.c["room"]
-        self.clear, R = self.above("Grip")          # planned tip clearance over the believed surface
-        self.why = "two hands" if len(ctl.arms) > 1 else "the hand does not point down" if R[2, 0] >= -.85 else \
-            "the tips stay well above the surface" if self.clear >= near else \
-            "the article reaches the jaw carrier" if d["dims"][2] >= lowest(R) + FACE - .005 else None
-        self.on = self.why is None
-
-    def above(self, name):
-        """Planned tip clearance where segment ``name`` begins, and the hand axes there."""
-        prog = self.ctl.prog
-        p, R = self.ctl.kin[self.tag].fk(prog.at(next(s.t0 for s in prog.segments if s.name == name))[1]["ab".index(self.tag)])
-        return float(p[2] - lowest(R, prog.gap) - prog.c["room"]["z"]), R
-
-
-class Press(Low):
-    """Sprung tips without feeling: go a fixed distance lower than planned, so that errors up and down fit the travel."""
-
-    def __init__(self, ctl, down):
-        super().__init__(ctl, near=.002)
-        self.down = down
-        ctl.log["press"] = dict(on=self.on, why=self.why)
-
-    def during(self, name, u):
-        if self.on and name == "Enter":
-            self.ctl.trim[self.tag][2] = -self.down * u ** 3 * (10 - 15 * u + 6 * u * u)
-
-
-class Feel(Low):
+class Feel(Part):
     def __init__(self, ctl, settings=Settings(), first=1):
-        super().__init__(ctl, settings.near)
-        self.s = settings
+        super().__init__(ctl)
+        self.s, self.tag = settings, ctl.arms[0]
         self.first = first          # attempt from which on the hand feels
         prog, d = ctl.prog, ctl.prog.c["room"]
+        self.clear, R = self.above("Grip")          # planned tip clearance over the believed surface
+        self.why = "two hands" if len(ctl.arms) > 1 else "the hand does not point down" if R[2, 0] >= -.85 else \
+            "the tips stay well above the surface" if self.clear >= settings.near else \
+            "the article reaches the jaw carrier" if d["dims"][2] >= lowest(R) + FACE - .005 else None
+        self.on = self.why is None
         # Under a wall unit the hand comes down in front of the article and slides in: it has to feel before the slide.
         names = [x.name for x in prog.segments]
         self.at = "Enter" if self.on and self.above("Enter")[0] < settings.near else "Grip"
@@ -126,6 +98,12 @@ class Feel(Low):
             self.why = None if self.probe else "no checked place beside the dish"
         ctl.log["feel"] = dict(on=self.on or self.probe is not None, why=self.why, first=first, clear_mm=1e3 * self.clear)
 
+    def above(self, name):
+        """Planned tip clearance where segment ``name`` begins, and the hand axes there."""
+        prog = self.ctl.prog
+        p, R = self.ctl.kin[self.tag].fk(prog.at(next(s.t0 for s in prog.segments if s.name == name))[1]["ab".index(self.tag)])
+        return float(p[2] - lowest(R, prog.gap) - prog.c["room"]["z"]), R
+
     def beside(self):
         """Touch the bare surface with one hand, then move both hands by what it found."""
         ctl, s, tag, log = self.ctl, self.s, self.probe["tag"], self.ctl.log["feel"]
@@ -133,7 +111,7 @@ class Feel(Low):
         yield from ctl.swing("Probe", tag, self.probe["over"])
         yield from ctl.swing("Probe", tag, self.probe["above"])
         found = yield from touch(ctl, tag, s, 0., -s.hover - s.depth, log)
-        yield from ctl.glide("Back off", {tag: np.zeros(4)}, AWAY)
+        yield from ctl.glide("Back off", {tag: np.zeros(4)}, s.away)
         yield from ctl.swing("Probe", tag, self.probe["over"])
         yield from ctl.swing("Probe", tag, start)
         z = 0. if found is None else found + s.hover
@@ -157,7 +135,7 @@ class Feel(Low):
             end = -self.s.depth - max(0., self.clear)
             found = yield from touch(self.ctl, self.tag, self.s, self.s.hover, end, self.ctl.log["feel"])
             z = 0. if found is None else found + max(self.s.gap, self.clear if self.clear > .002 else self.s.gap)
-            yield from settle(self.ctl, self.tag, z, self.ctl.log["feel"])
+            yield from settle(self.ctl, self.tag, z, self.ctl.log["feel"], self.s.away)
 
 
 def touch(ctl, tag, s, z, end, log):
@@ -197,9 +175,9 @@ def touch(ctl, tag, s, z, end, log):
     return None
 
 
-def settle(ctl, tag, z, log, seconds=.30):
+def settle(ctl, tag, z, log, speed, seconds=.30):
     """Move to trim z without delay and take out the standing difference between command and encoder."""
-    n, step = round(seconds / ctl.step_s), AWAY * ctl.step_s
+    n, step = round(seconds / ctl.step_s), speed * ctl.step_s
     planned, rest = ctl.height(tag, ctl.plain.q[tag]), []
     while n:
         left = z - ctl.trim[tag][2]

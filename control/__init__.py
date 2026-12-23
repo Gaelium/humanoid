@@ -9,7 +9,6 @@ look    True, or a dict of control.look.Settings: correct the hand from a wrist 
 retry   True, or a dict of control.retry.Settings: check the grip and try a missed grasp once more. The second attempt
         feels for the surface even when ``feel`` is off
 clear   True: first move the canister that control.clear.plan put into the program
-press   metres by which a pick with the tips at the surface is planned lower, for a hand with sprung tips
 
 The hand with sprung tips is not an option of the controller but the hand "sprung" (plant/sprung.py). Tell ``feel`` its
 stiffness with ``give``. A controller made with any option has ``log``: per option whether it was ``on`` in this run, ``why``
@@ -22,10 +21,10 @@ def _settings(kind, value):
     return kind() if value is True else kind(**value)
 
 
-def make(prog, spec, kin, look=None, feel=None, retry=None, clear=None, press=0.):
+def make(prog, spec, kin, look=None, feel=None, retry=None, clear=None):
     """``prog``: planned program. ``spec``, ``kin``: from the robot (rig.api). Returns an object with
     ``step(reading) -> Command | None``."""
-    if not (look or feel or retry or clear or press):
+    if not (look or feel or retry or clear):
         from rig.play import HookPlayer
         return HookPlayer(prog, spec, kin)
     from . import feel as f
@@ -38,8 +37,6 @@ def make(prog, spec, kin, look=None, feel=None, retry=None, clear=None, press=0.
         from . import look as l
         s = _settings(l.Settings, look)
         ctl.parts.append(l.Look(ctl, replace(s, height=s.height and not feel)))
-    if press and not feel:
-        ctl.parts.append(f.Press(ctl, press))
     if feel or retry:
         ctl.parts.append(f.Feel(ctl, _settings(f.Settings, feel or True), first=1 if feel else 2))
     if retry:
