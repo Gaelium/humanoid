@@ -116,9 +116,18 @@ in this phase unless you are package 1; if one would help, describe it under req
 **Added 23 December, 02:30 UTC, after package 2 was merged (`b816266`).** Merge `integration` into your track.
 - **One score.** Every simulated result is scored by `score.run:one` (`python -m score.run --help`), read with
   `python -m score.table BATCH`. Drop private scorers. dev150 is the development set; `work/final` stays shut.
-- **Package 3.** Name the feeling phase exactly `+feel`, lower case, added to the plan's phase name. At `a115bea` it is
+- **Package 3.** The feeling phase's name must BEGIN with `+feel`, lower case, for example `+feel Enter`. At `a115bea` it is
   `+Feel` and the touches peaked at 15.8 and 17.3 N, so both count as collisions; the limit is 10 N per
   hand. Drop the separate scorer in `control/run.py` (limit 25 N).
+- **Package 3, from the separate audit.** (1) Keep only controller parts under `control/`. Whatever simulates the world
+  (`sim.py`, `Robot` in `clear.py`, `Camera` in `look.py`, `run.py`) goes to a package `plant/` that
+  `control.make` never imports; package 2 reviews it because it moves scoring windows. (2) `retry` switches itself
+  off without a word when `prog.width` is missing: record per run whether each option was active. (3) A second grasp
+  search must cost simulated time. (4) Touch only before the grip, moving down slowly, and be off the
+  table before the jaws start to close. A feeling hand must be open.
+- **All touches.** Any fingertip touch above 10 N fails the headline, however short it is.
+- **Baseline.** Batch `base01` was stopped at a quarter: its controllers were clean, but the arm's first joint reading gave
+  away the hidden zero error, and that fix changes every run's start. The baseline is `base02`, once the fix is merged.
 - **Package 1.** Stopping the queue marks the running job as error `died`; it must go back to the queue instead.
 
 ## Standing limits
