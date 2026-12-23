@@ -13,7 +13,7 @@ import math
 
 RUN = "run/1"
 STREAM = "robot-run/1"
-CAUSES = ("none", "seeing", "reaching", "gripping", "carrying", "releasing", "refusing", "simulation")
+CAUSES = ("none", "seeing", "reaching", "gripping", "carrying", "releasing", "refusing", "controller", "simulation")
 REFUSALS = ("no_path", "pose_unreachable", "heading_unreachable", "payload_over_limit", "unsupported_task",
             "not_seen", "other")
 CONDITION = ("name", "pos_mm", "low_mm", "zero_mrad", "play_mrad", "mu_scale")

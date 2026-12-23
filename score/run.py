@@ -3,6 +3,29 @@
 A planner or a controller that raises gives failed records (event "error", metrics.broke says where). Only a leak, a wrong
 parameter or a broken harness fails the job, and score/table.py counts that as a failure in every condition asked for.
 
+What the leak checks cover
+    Planner and controller run in a closed process (score/closed.py), one fork per plan and per run. They get their arguments and
+    can import the project's code, and nothing else: no file, folder, program, socket, environment, argument or earlier run. An
+    audit hook refuses by default and the kernel (Landlock) shuts the file system besides. A try fails the job, caught or not.
+    What is handed over is searched before every run (score/leaks.py): for values that are hidden, for facts that are the same in
+    all conditions (unscaled zeros, direction of the offset, numbers near a seed, the salt turned or shifted), and by comparing it
+    bit for bit with what is handed over in a world with other errors.
+    After the last run a second controller gets the recorded readings and must send the same bits, or something else than the
+    readings decided: the clock, a random draw, an address in memory.
+What they cannot cover
+    Knowledge written into the code or its constants. Somebody who worked out the errors of dev150 elsewhere can commit them as a
+    table, looked up by the room. Only reading the code, and requests that nobody has seen, help against that. So the job of the
+    final set asks for another salt.
+    Small whole numbers, the request index for example: the search cannot tell them from others. The closed process keeps them out.
+    A hidden value that was rounded, is the same in all conditions and came in through the arguments of this file.
+    Time, inside a run: a controller can measure how long the simulator takes for a step. The second controller then disagrees,
+    unless the first only watched.
+    Code that writes over the memory of its own process through ctypes and so gets rid of the hook. The kernel still shuts the files.
+    A planner that another entry puts in the place of controllers.known or controllers._plan runs in this process, under the hook but
+    beside the scorer's memory. metrics.closed then says "guarded here" and the table counts such runs. Name it in
+    controllers.WHERE instead, and it runs in the closed process.
+    ``legacy`` runs, which have none of this.
+
     python -m score.run jobs --set dev150 --controllers known,camera --conditions none,firstbuild --first 15 > jobs.jsonl
     python -m simq submit --batch pkg2-base01 --track pkg2 --entry score.run:one --jobs jobs.jsonl
     python -m score.table pkg2-base01
@@ -18,8 +41,8 @@ all batches before 23 December; legacy runs do so by themselves.
 import argparse
 import contextlib
 import copy
+import functools
 import json
-import pickle
 import time
 import traceback
 
@@ -33,11 +56,11 @@ except ModuleNotFoundError as error:
     if error.name != "plant":
         raise
     plant = control
-from rig import g7 as sim, legacy as old, planner, play, record    # planner: before any body or hand is installed
+from rig import g7 as sim, legacy as old, planner, play, record    # planner: before any body or hand is installed, for ``_here``
 
 from simq import parts
 
-from . import conditions, controllers, leaks, replay, sets, verdict
+from . import closed, conditions, controllers, inside, leaks, sets, verdict
 from .observe import Observer
 
 KEEP = ("dock_mm dock_deg prior_mm acquired_ms carry_fraction first_loss drift_mm overlap_ms clear_s rise_mm open_result "
@@ -65,11 +88,30 @@ def build(prog, c, options, **kw):
 def one(p):
     """Returns {"runs": [...]}, one checked run/1 record per condition."""
     using = getattr(bodies, "using", None)      # package 6: another body needs its own arm solver and model builder
-    with using(p.get("body", "outboard155")) if using else contextlib.nullcontext():
-        return _one(p)
+    body, hand = p.get("body", "outboard155"), p.get("hand", "broad")
+    camera = ("scipy.ndimage", "scipy.optimize", "scipy.spatial.transform") * (p["controller"] == "camera")
+    with (using(body) if using else contextlib.nullcontext()), closed.Closed(body, hand, ("mujoco", *camera)) as box:
+        return _one(p, box)
 
 
-def _one(p):
+_COMMITTED = {k: getattr(controllers, k) for k in ("known", "camera", "_plan")}
+
+
+def _planner(name, box, back):
+    """-> (function that plans, how it is closed)."""
+    if name in controllers.WHERE or not back and all(getattr(controllers, k) is f for k, f in _COMMITTED.items()):
+        return (lambda *given, **options: box.plan(controllers.WHERE.get(name, f"controllers:{name}"), given, options)), "closed process"
+    f = getattr(controllers, name)
+
+    def _here(*given, **options):
+        t = time.perf_counter()
+        with contextlib.nullcontext() if back else closed.guarded():
+            plan = f(*given, **options)
+        return plan.prog, plan.refusal, plan.believed, plan.info, time.perf_counter() - t
+    return _here, "open" if back else "guarded here"
+
+
+def _one(p, box):
     request = sets.request(p["set"], p["index"], p.get("claim"))
     salt, back = sets.salt(p["set"], p.get("claim")), bool(p.get("legacy"))
 
@@ -83,21 +125,25 @@ def _one(p):
     if name == "camera":
         case["camera_mount"] = controllers.MOUNT
         calibration, image = controllers.picture(case, room, hidden("camera"))
-    t, broken = time.perf_counter(), {}
+    broken, plan_s = {}, 0.
+    planner_, how = _planner(name, box, back)
     try:
-        plan = (controllers.camera(case, calibration, image.copy(), **p.get("planner", {})) if name == "camera" else
-                controllers.known(case, controllers.anonymous(copy.deepcopy(room)), **p.get("planner", {})))
-    except Exception:                           # a planner that breaks has not delivered anything: a failure in every condition
-        plan, broken = controllers.Plan(refusal="other"), dict(broke="planner", error=traceback.format_exc()[-1500:])
+        *plan, plan_s = planner_(case, *((calibration, image.copy()) if name == "camera" else (controllers.anonymous(copy.deepcopy(room)),)), **p.get("planner", {}))
+        plan = controllers.Plan(*plan)
+    except leaks.Leak:
+        raise
+    except Exception as error:                  # a planner that breaks has not delivered anything: a failure in every condition
+        text = str(error) if isinstance(error, closed.Broken) else traceback.format_exc()
+        plan, broken = controllers.Plan(refusal="other"), dict(broke="planner", error=text[-1500:])
     base = dict(format=record.RUN, source="sim", controller=name, body=body, hand=hand, stepper=p.get("stepper", "c"),
                 options=dict(p.get("options", {}), **({"planner": p["planner"]} if p.get("planner") else {})),
                 request={k: request[k] for k in (*record.IDENTITY, "seed")}, refusal=plan.refusal, executed=plan.prog is not None,
-                plan_s=round(time.perf_counter() - t, 3), sim_s=0., duration_s=0., events=["error"] * bool(broken),
+                plan_s=round(plan_s, 3), sim_s=0., duration_s=0., events=["error"] * bool(broken),
                 event_s=dict(error=0.) if broken else {})
     base["request"].update(salt=sha(salt)[:12], legacy=back, claim=p.get("claim"), start=p.get("start", "plan" if back else "held"),
                            offset=p.get("offset", "article" if back else "scene"))
     hashes = dict(believed_room=sha(plan.believed) if plan.believed else None, room=sha(room))
-    metrics = dict(plan.info, **broken)
+    metrics = dict(plan.info, closed=how, **broken)
     if image is not None:
         from robot.home_percept import pose_score
         from robot.ledger import digest
@@ -109,35 +155,27 @@ def _one(p):
         metrics.update(screen_mm=1000. * plan.prog.screen, notes=plan.prog.notes)
         hashes["path"] = sha(plan.prog.recipe())
         base["duration_s"] = float(plan.prog.duration)
-    runs, tapes, decoy, kept = {}, [], None, leaks.modules()
+    runs, played, decoy = {}, [], None
     if plan.prog is not None and not back:
         other = lambda stream: conditions.hidden("decoy", request, stream)
-        with contextlib.suppress(Broken):       # then it breaks in every run below as well
-            decoy = Built(plan, room, conditions.Errors(conditions.DECOY, other("errors")), other, p).trace()
-    # One process runs all conditions. A controller must not learn from the order which one it is in, nor remember the last.
+        decoy = Built(plan, room, conditions.Errors(conditions.DECOY, other("errors")), other, p).trace
+    # Every run has a controller in a new process, so it can't remember the last one. Nor may the order say which condition it is in.
     for n in np.random.default_rng([hidden("order"), 5]).permutation(p["conditions"]).tolist():
         errors = conditions.Errors(conditions.CONDITIONS[n], hidden("errors"))
         r = dict(copy.deepcopy(base), condition=errors.condition.record(), metrics=copy.deepcopy(metrics), hashes=dict(hashes))
         if plan.prog is not None:
-            _execute(r, plan, room, errors, hidden, salt, p, decoy, tapes)
+            _execute(r, plan, room, errors, hidden, salt, p, decoy, box, played)
         r["metrics"]["order"] = len(runs)
         runs[n] = record.check(record.clean(verdict.judge(record.clean(r))))
-        before, kept = kept, leaks.modules()
-        if not back:
-            leaks.unchanged(before, kept)
         parts.keep(runs[n])
     t = time.perf_counter()
-    replay.check(tapes, body, hand)
+    box.check(played)
     return dict(runs=[runs[n] for n in p["conditions"]],
-                replay=dict(runs=len(tapes), commands=sum(len(x.commands) for x in tapes), s=round(time.perf_counter() - t, 2)))
-
-
-class Broken(Exception):
-    """The controller raised while it was made."""
+                replay=dict(runs=len(played), commands=sum(len(x.commands) for x in played), s=round(time.perf_counter() - t, 2), landlock=box.kernel))
 
 
 class Built:
-    """The simulated robot of one run and the controller made for it. ``hidden``: the seed of each hidden stream."""
+    """The simulated robot of one run and what a controller for it gets. ``hidden``: the seed of each hidden stream."""
 
     def __init__(self, plan, room, errors, hidden, p):
         self.back = back = bool(p.get("legacy"))
@@ -157,41 +195,47 @@ class Built:
             self.player.robot = self.robot
             return
         spec, kin = sim.handed(self.robot)
-        self.sealed = pickle.dumps((prog, spec, kin, p.get("options", {})), 5)
-        try:
-            self.player = control.make(prog, spec, kin, **p.get("options", {}))
-        except Exception as error:
-            raise Broken from error
-        self.given = dict(controller=self.player, program=prog, spec=spec, kin=kin)
+        self.given, self.options = dict(program=prog, spec=spec, kin=kin), p.get("options", {})
 
+    @functools.cached_property
     def trace(self):
         return leaks.Trace(self.given)
 
+    def sealed(self):
+        return inside.pack(tuple(self.given.values()))
 
-def _execute(r, plan, room, errors, hidden, salt, p, decoy, tapes):
+
+def _execute(r, plan, room, errors, hidden, salt, p, decoy, box, played):
     t = time.perf_counter()
-    try:
-        z = Built(plan, room, errors, hidden, p)
-    except Broken:
-        r.update(events=["error"], event_s=dict(error=0.))
-        r["metrics"].update(broke="controller", error=traceback.format_exc()[-1500:], end_s=0.)
-        return
-    robot, player, watch = z.robot, z.player, z.watch
+    z = Built(plan, room, errors, hidden, p)
+    robot, watch = z.robot, z.watch
     r["hashes"]["true_room"] = sha(z.world)
-    if not z.back:
-        if decoy is None:
-            raise leaks.Leak("The controller could not be made in a world with other hidden errors, but here it can")
-        leaks.check(z.given, leaks.secrets(errors, [hidden(s) for s in ("errors", "robot", "readings", "camera")], salt, room, z.world,
-                                           plan.believed if r["controller"] == "camera" else None))
-        leaks.same(z.trace(), decoy)
-        tapes.append(replay.Tape(errors.condition.name, z.sealed, player))
-        player = tapes[-1]
+    if z.back:
+        player = z.player
+    else:
+        leaks.check(z.trace, leaks.secrets(errors, [hidden(s) for s in ("errors", "robot", "readings", "camera")], salt, room, z.world,
+                                           plan.believed if r["controller"] == "camera" else None, r["request"]))
+        leaks.same(z.trace, decoy)
+        try:
+            player = box.controller(errors.condition.name, z.sealed(), z.options)
+        except closed.Broken as error:
+            r.update(events=["error"], event_s=dict(error=0.))
+            r["metrics"].update(broke="controller", error=str(error), end_s=0.)
+            return
+        played.append(player)
     try:
         r["metrics"]["ended"] = play.run(robot, player)
-        row = robot.score()
-    except Exception:                           # the harness or the controller broke: counted, never hidden
+        row = robot.score() if robot.i else dict(events=[], event_s={}, metrics={}, end_s=0.)
+    except Exception:                           # the harness broke: counted, never hidden
         row = dict(events=["error"], event_s={"error": robot.i * robot.dt}, metrics={}, end_s=robot.i * robot.dt)
         r["metrics"].update(broke="run", error=traceback.format_exc()[-1500:])
+    if not z.back:
+        player.finish()
+        if player.how == "S":                   # a stop with a reason, whatever it is worth: the robot itself did not stop
+            r["metrics"].update(ended="controller", stopped=player.why)
+        if player.how in ("X", "D") or not robot.i and "error" not in row["events"]:
+            row.update(events=[*row["events"], "error"], event_s=dict(row["event_s"], error=row["end_s"]))
+            r["metrics"].update(ended="controller", broke="controller", error=player.why or "it ended the run before the first command")
     m = row["metrics"]
     r.update(events=list(row["events"]), event_s=dict(row["event_s"]), sim_s=round(time.perf_counter() - t, 2))
     r["metrics"].update({k: m[k] for k in KEEP if k in m}, end_s=row["end_s"], early=row.get("early"))
@@ -199,8 +243,8 @@ def _execute(r, plan, room, errors, hidden, salt, p, decoy, tapes):
         r["metrics"].update(peak_N=m["support_audit"]["peak_N"])
     if watch.robot is not None:
         r["metrics"]["observed"] = watch.report()
-    if isinstance(getattr(z.player, "log", None), dict):
-        r["metrics"]["controller"] = z.player.log       # what its parts say they did, and which were switched on
+    if isinstance(getattr(player, "log", None), dict):
+        r["metrics"]["controller"] = player.log         # what its parts say they did, and which were switched on
     r["stepper"] = robot.stepper.name
     r["hashes"].update(assets=robot.assets, initial=robot.metrics["initial_sha256"], final=m.get("final_sha256"))
 
