@@ -968,8 +968,18 @@ class Counting(unittest.TestCase):
             self.assertIsNone(table.even(runs)[1])
             with self.assertRaisesRegex(ValueError, "is there already"):
                 grazes.join("old", [str(scan)], "new")
-            # Another final state, a step nobody saw, a cut list: the row stays as it was, and the table goes back to the old rule.
+            # A scan of today brings the hits and the date with it, and then a cut list of grazes does no harm.
             rows = json.loads(scan.read_text())
+            for g in rows["record"]["grazes"]:
+                g.update(now=dict(hits=[HIT] * 2, hit_count=70, accident_s=3.8 if g["index"] == 1 else None), number=dict(room=70))
+            scan.write_text(json.dumps(rows) + "\n")
+            with contextlib.redirect_stdout(io.StringIO()) as out:
+                grazes.join("old", [str(scan)], "new", again=True)
+            self.assertIn("hits known in 3 of these", out.getvalue())
+            self.assertEqual([(r["metrics"]["hit_count"], r["metrics"]["observed"]["accident_s"]) for r in table.load(["new"])[0] if r["executed"]], [(70, None), (70, 3.8), (70, None)])
+            # Another final state, a step nobody saw, a cut list: the row stays as it was, and the table goes back to the old rule.
+            for g in rows["record"]["grazes"]:
+                del g["now"]
             rows["record"]["grazes"][0]["final"] = "other"
             rows["record"]["grazes"][1]["unread_steps"] = 20
             rows["record"]["grazes"][2]["number"] = dict(room=41)

@@ -240,9 +240,11 @@ def one(p):
     for x in p["tries"]:
         for r in run.one(dict(x, contacts="all"))["runs"]:
             if "grazes" in r["metrics"]:
+                m = r["metrics"]
                 out.append(dict(controller=r["controller"], who=table.who(r), set=r["request"]["set"], index=r["request"]["index"], task=r["request"]["task"], condition=r["condition"]["name"],
                                 final=r["hashes"].get("final"), stepper=r["stepper"], delivered_with_touch=verdict.headline(r, hits=False), delivered=r["delivered"], strict=r["strict"],
-                                collision=r["event_s"].get("collision"), **{k: r["metrics"][k] for k in ("hit_count", "unread_steps") if k in r["metrics"]}, **r["metrics"]["grazes"]))
+                                collision=r["event_s"].get("collision"), now=dict(hits=m["hits"], hit_count=m.get("hit_count"), accident_s=m["observed"]["accident_s"]),
+                                **{k: m[k] for k in ("unread_steps",) if k in m}, **m["grazes"]))
     return dict(grazes=out)
 
 
@@ -275,18 +277,22 @@ def scanned(names):
 
 
 def same(r, g):
-    """Did the scan repeat this very run, and did it see all of it? A fingertip's grazes may be cut: the record has its touches."""
-    return bool(g and g["final"] and g["final"] == r["hashes"].get("final") and not g.get("unread_steps") and all(g["number"].get(k, 0) <= KEPT for k in KINDS if k != "tip"))
+    """Did the scan repeat this very run, and did it see all of it? A scan of today says what the rules say of it (``now``). One of round 4 has only its
+    grazes, and they must be all there; a fingertip's may be cut, for the record has its touches."""
+    return bool(g and g["final"] and g["final"] == r["hashes"].get("final") and not g.get("unread_steps")
+                and ("now" in g or all(g["number"].get(k, 0) <= KEPT for k in KINDS if k != "tip")))
 
 
 def rejudge(r, g=None):
     """A record by the rules of today, with the grazes of its scan ``g``. -> (record, whether the hits are known)"""
     r, known = copy.deepcopy(r), not r["executed"] or same(r, g)
     if r["executed"] and known:
-        seen = r["metrics"]["observed"]
-        if seen["accident_s"] is not None:
+        seen, now = r["metrics"]["observed"], g.get("now")
+        if now:
+            seen["accident_s"] = now["accident_s"]
+        elif seen["accident_s"] is not None:
             seen["accident_s"] = began(seen["accident_s"], [*spans(g["kept"]), *((z["start"], z["end"]) for z in seen["touches"] if not z["deliberate"])])
-        r["metrics"].update(hits(g["kept"]))
+        r["metrics"].update({k: now[k] for k in ("hits", "hit_count")} if now else hits(g["kept"]))
     return record.check(verdict.judge(r)) if known else r, known
 
 
