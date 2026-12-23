@@ -141,7 +141,50 @@ def jobs(parts=20):
     return out
 
 
+def show(names):
+    from collections import Counter
+    from simq import store
+    base = {(r["controller"], r["request"]["index"], r["condition"]["name"]): r for x in store.results("base02") for r in x["record"]["runs"]}
+    his = {(r["controller"], r["index"], r["condition"]): r for x in store.results("pkg2-r4graze") for r in x["record"]["grazes"]}
+    mine = {(r["controller"], r["index"], r["condition"]): r for n in names for x in store.results(n) if x["status"] == "done" for r in x["record"]["hits"]}
+    named = {("known", 149), ("known", 74), ("known", 55)}
+    good = {k for k, r in mine.items() if r["touch"]}
+    print(len(mine), "runs of", len({k[:2] for k in mine}), "jobs of base02,", len(good), "delivered,", sum(k[:2] not in named for k in good), "of them from the random draw; strict", sum(mine[k]["strict"] for k in good))
+    print("same final state and verdict as base02 in", sum(r["final"] == base[k]["hashes"]["final"] and r["touch"] == base[k]["delivered_with_touch"] and r["strict"] == base[k]["strict"] for k, r in mine.items()), "; steppers", dict(Counter(r["stepper"] for r in mine.values())), "; steps", sum(r["steps"] for r in mine.values()))
+    # my rule for "forbidden" and my four looks in a row against the monitor's event
+    print("my own collision (yes/no, time) against the event of the record:", dict(Counter((r["collision"] is not None, r["collision_s"] is not None) for r in mine.values())), "; times apart by more than 6 ms:",
+          [(k, r["collision"], r["collision_s"]) for k, r in mine.items() if r["collision"] is not None and r["collision_s"] is not None and abs(r["collision"] - r["collision_s"]) > .0061][:5])
+    print("same kinds of pairs seen on delivered runs:", dict(Counter((z["a"][1:], z["b"], z["on"]) for k in good for z in mine[k]["hits"])))
+    for on in ("room", "article", "robot"):
+        for finger in (False, True):
+            left = {k: [z for z in r["hits"] if z["on"] == on and z["finger"] == finger and not z["counted"] and z["steps"]] for k, r in mine.items()}
+            some = [k for k, z in left.items() if z]
+            print(f"uncounted, {'finger' if finger else 'arm or hand'} on {on}: {len(some)} runs, delivered {sorted(k for k in some if k in good)}, above 10 N {sum(any(z['peak'] > 10 for z in left[k]) for k in some)}")
+    clean = [k for k in good if not any(z["steps"] for z in mine[k]["hits"])]
+    print("delivered runs without a single forbidden contact at any physics step:", len(clean), "of", len(good))
+    # against his list, run by run: contacts with something of the room by anything but a fingertip on the table
+    def key(z, his):
+        return (z["part"], z["thing"]) if his else (z["a"], z["b"])
+    worse = []
+    for k, r in mine.items():
+        a = sorted((*key(z, True), z["start"], z["end"], z["peak_N"], z["counted"]) for z in his[k]["kept"] if not z["counted"] and z["kind"] == "room")
+        b = sorted((*key(z, False), z["start"], z["end"], z["peak"], z["counted"]) for z in r["hits"] if not z["counted"] and z["on"] == "room" and not (z["finger"] and z["b"] in SURFACE))
+        a, b = ([(x[0].replace("strip", "pad").replace("nose", "pad"), *x[1:]) for x in y] for y in (a, b))
+        if len(a) != len(b) or any(x[:2] != y[:2] or abs(x[2] - y[2]) > 1e-3 or abs(x[3] - y[3]) > 1e-3 or abs(x[4] - y[4]) > .05 for x, y in zip(a, b)):
+            worse.append((k, len(a), len(b), a[:3], b[:3]))
+    print("uncounted contact with the room, his list against mine: equal in", len(mine) - len(worse), "of", len(mine))
+    for x in worse[:12]:
+        print("   ", x)
+    print("runs with an uncounted contact of arm or hand on the room: his", sum(any(z["kind"] == "room" and not z["counted"] for z in his[k]["kept"]) for k in mine), "mine", sum(any(z["on"] == "room" and not z["counted"] and not (z["finger"] and z["b"] in SURFACE) for z in r["hits"]) for r in mine.values()))
+    for k in sorted(k for k in mine if k[:2] in named and k[2] == "firstbuild"):
+        print(k, "delivered" if mine[k]["touch"] else "not delivered", "strict" if mine[k]["strict"] else "", "event", mine[k]["collision_s"], "mine", mine[k]["collision"])
+        for z in sorted(mine[k]["hits"], key=lambda z: z["start"])[:5]:
+            print("     ", {f: z[f] for f in ("a", "b", "start", "end", "steps", "peak", "point", "Ns", "looks", "seen", "counted")})
+
+
 if __name__ == "__main__":
-    if sys.argv[1] == "jobs":
+    if sys.argv[1] == "show":
+        show(sys.argv[2:])
+    elif sys.argv[1] == "jobs":
         for j in jobs():
             print(json.dumps(j))

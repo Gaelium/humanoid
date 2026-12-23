@@ -35,3 +35,40 @@ for k, (a, b) in sorted(early.items()):
     print(" ", k, f"{b} -> {a}", z["kind"], z["part"], z["thing"], z["peak_N"], "N, counted" if z["counted"] else "N, NOT counted", z["looks"], "looks", z["phase"], base[k]["cause"])
 weak = [(k, z) for k, r in rows.items() for z in r["kept"] if z["kind"] == "room" and not z["counted"] and z["peak_N"] <= 10. and not any(y["peak_N"] > 10. and y["kind"] == "room" and not y["counted"] for y in r["kept"])]
 print("only weak ones:", weak)
+
+# what the rules would change, through the committed score/verdict.py
+import copy
+from score import verdict
+
+
+def again(k, t):
+    r = copy.deepcopy(base[k])
+    if "collision" not in r["events"]:
+        r["events"].append("collision")
+    r["event_s"]["collision"] = min(t, r["event_s"].get("collision", t))
+    seen = r["metrics"]["observed"]
+    seen["accident_s"] = t if seen["accident_s"] is None else min(t, seen["accident_s"])
+    return r, verdict.judge(copy.deepcopy(r))
+
+
+def rule(name, when):
+    was, now, dated, cause = 0, 0, 0, []
+    for k, t in when.items():
+        if t is None:
+            continue
+        o = base[k]["metrics"]["observed"]["accident_s"]
+        dated += o is not None and t < o - 1e-3
+        r, z = again(k, t)
+        was, now = was + base[k]["delivered_with_touch"], now + z["delivered_with_touch"]
+        if z["cause"] != base[k]["cause"]:
+            cause.append((k, base[k]["cause"], z["cause"]))
+    strict = sum(base[k]["strict"] for k, t in when.items() if t is not None)
+    print(f"\n{name}: {was - now} of {len(good)} delivered lost, {strict} of {sum(r['strict'] for r in base.values())} strict lost; accident dated earlier in {dated} runs; cause changes {cause}")
+
+
+first = lambda r, test: min((z["start"] for z in r["kept"] if z["kind"] != "tip" and test(z)), default=None)
+rule("B, above 10 N however short, dated from the first contact", {k: first(r, lambda z: z["peak_N"] > 10.) for k, r in rows.items()})
+rule("B, only for grazes that the present rule never counts", {k: first(r, lambda z: z["peak_N"] > 10. and not z["counted"]) for k, r in rows.items()})
+rule("C, 20 ms of pressing in total with pauses under 20 ms", {k: first(r, lambda z: z["pressed_ms"] >= 20.) for k, r in rows.items()})
+for n in (1., 5., 20., 50., 100., 300.):
+    rule(f"B with {n:.0f} N", {k: first(r, lambda z: z["peak_N"] > n) for k, r in rows.items()})
