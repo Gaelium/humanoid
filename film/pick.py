@@ -2,16 +2,20 @@
 
 A pick is a file in work/films/sim/picks. It names the commit that fixed the rule, the batch with the hash of its result file,
 and the requests. A pick is not changed any more: a rule that gives another answer later is an error, not an update.
+
+The one thing that a rule may leave open is the name of a batch that has not run yet: "batch": null under "who", with the "steps" of package 3 that its
+runs must have. ``fill`` writes that name once, after it has checked that the batch is what the entry asks for. It changes nothing else.
 """
 from collections import Counter
+import datetime
 import hashlib
 import json
 import subprocess
 
 from rig import record
-from score import table
+from score import sets, table, verdict
 
-from . import ROOT, SIM, named, safe
+from . import ROOT, SIM, named, safe, shoot, words
 
 SHOTS = ROOT / "film" / "shots.json"
 
@@ -24,29 +28,63 @@ def shots():
     return json.loads(SHOTS.read_text())
 
 
-def fixed():
-    """-> (commit, date) that last changed the rules. Raises while they are not committed as they stand."""
+def deciding(plan, clip):
+    """All of shots.json that decides which requests a clip shows, and in what: everything but the names of the batches and what they are called."""
+    c = plan["clips"].get(clip)
+    return c and [{k: c.get(k) for k in ("kind", "of", "condition", "rule", "count_first")}, [{k: v for k, v in plan["who"].get(n, {}).items() if k not in ("batch", "label", "waits")} for n in c["of"]]]
+
+
+def fixed(clip=None):
+    """-> (commit, date) that last changed the rules, or, for one clip, the commit since which its own rule stands as it is: filling in a batch does not make it
+    younger. Raises while the rules are not committed as they stand."""
     git = lambda *a: subprocess.run(["git", "-C", str(ROOT), *a], capture_output=True, text=True)
     name = str(SHOTS.relative_to(ROOT))
-    if git("diff", "--quiet", "HEAD", "--", name).returncode or not (said := git("log", "-1", "--format=%H %cI", "--", name).stdout.split()):
+    if git("diff", "--quiet", "HEAD", "--", name).returncode or not (said := [x.split() for x in git("log", "--format=%H %cI", "--", name).stdout.splitlines()]):
         raise SystemExit(f"{name} is not committed as it stands. The rules are fixed in a commit before a clip is drawn")
-    return tuple(said)
+    since = said[0]
+    if clip:
+        now = deciding(shots(), clip)
+        for x in said:
+            if deciding(json.loads(git("show", f"{x[0]}:{name}").stdout), clip) != now:
+                break
+            since = x
+    return tuple(since)
+
+
+def fits_steps(steps, options):
+    """Has a run the steps that an entry asks for? A list: these and no others. "all": several at once, the feeling of clip 3 among them."""
+    on = {*words.switches(options)}
+    return len(on) > 1 and "feel" in on if steps == "all" else on == {*steps}
+
+
+def old(*batches):
+    """Do the verdicts of these batches follow the rule before 23 December 2026, 13:00 UTC, for hard hits? One batch without lists of hits takes the others along,
+    as in score/table.py."""
+    return any(not verdict.knows_hits(r) for b in batches for r in table.load([b])[0])
+
+
+def by_one_rule(sides, old):
+    """The same runs for counting: when one side has no list of hits, all sides are counted by the rule before."""
+    return {n: {i: verdict.by_the_old_rule(r) for i, r in s.items()} for n, s in sides.items()} if old else sides
 
 
 def runs(who, condition):
     """{index: record} of one controller of a finished batch under one condition. A job without a result counts as a failure."""
-    if who.get("waits"):
+    if who.get("waits") and not who.get("batch"):
         raise Waits(who["waits"])
     batch = who["batch"]
     left = table.unfinished([batch])
     if left:
         raise Waits(f"{batch} has {left} jobs that are not finished")
-    got, _ = table.load([batch])
-    out = {r["request"]["index"]: r for r in got if r["controller"] == who["controller"] and r["options"] == who.get("options", {})
-           and r["condition"]["name"] == condition}
-    if not out:
-        raise Waits(f"{batch} has no runs of {who['controller']} {who.get('options')} under {condition}")
-    return out
+    if why := next(filter(None, map(shoot.later, table.lines(batch))), None):
+        raise SystemExit(why)
+    got = [r for r in table.load([batch])[0] if r["controller"] == who["controller"] and r["condition"]["name"] == condition
+           and (fits_steps(who["steps"], r["options"]) if "steps" in who else r["options"] == who.get("options", {}))]
+    if not got:
+        raise Waits(f"{batch} has no runs of {who['controller']} with {who['steps'] if 'steps' in who else who.get('options')} under {condition}")
+    if len({json.dumps(r["options"], sort_keys=True) for r in got}) > 1:
+        raise SystemExit(f"{batch} holds several versions of {who['controller']} with {who['steps']}: the rule does not say which")
+    return {r["request"]["index"]: r for r in got}
 
 
 def leading(rs):
@@ -59,8 +97,8 @@ def fits(r, want, top):
     """Does one run meet the conditions of a rule? "hit" and "unseen" name a part of the room."""
     m = r["metrics"]
     for key, value in want.items():
-        if key == "hit":
-            ok = value in (m.get("interference") or ())
+        if key == "hit":            # as score/verdict.py: a hit between two looks of the monitor is in no interference
+            ok = value in (m.get("interference") or [x for z in verdict.hard_hits(r)[:1] for x in (z["part"], z["thing"])])
         elif key == "unseen":
             ok = value in (m.get("unseen") or ())
         elif key == "cause" and value == "leading":
@@ -105,23 +143,65 @@ def make(name, plan=None):
     clip = plan["clips"][name]
     if clip["kind"] == "arm":
         raise Waits(plan["who"][clip["of"][0]].get("waits", "an entry that films a try of the mock arm"))
+    commit, date = fixed(name)
     sides = {n: runs(plan["who"][n], clip["condition"]) for n in clip["of"]}
     chosen = choose(clip["rule"], sides)
     if not chosen:
         raise Waits("no request fits the rule")
-    commit, date = fixed()
-    ref = lambda n, i: dict(who=n, batch=plan["who"][n]["batch"], controller=plan["who"][n]["controller"], options=plan["who"][n].get("options", {}),
+    batches = sorted({plan["who"][n]["batch"] for n in clip["of"]})
+    counted = by_one_rule(sides, old(*batches))
+    ref = lambda n, i: dict(who=n, batch=plan["who"][n]["batch"], controller=plan["who"][n]["controller"], options=sides[n][i]["options"],
                             index=i, condition=clip["condition"], final=sides[n][i]["hashes"].get("final"),
-                            count=count(sides[n], clip["count_first"]))
+                            count=count(counted[n], clip["count_first"]))
     source = lambda b: hashlib.sha256((table_path(b)).read_bytes()).hexdigest()
     return dict(clip=name, kind=clip["kind"], speed=clip.get("speed", 1), rule=clip["rule"], condition=clip["condition"], count_first=clip["count_first"],
-                rules_commit=commit, rules_date=date, results={b: source(b) for b in sorted({plan["who"][n]["batch"] for n in clip["of"]})},
+                rules_commit=commit, rules_date=date, rule_first={b: datetime.datetime.fromisoformat(date).timestamp() < began(b) for b in batches}, results={b: source(b) for b in batches},
                 runs=[[ref(n, i) for n in clip["of"]] for i in chosen])
 
 
 def table_path(batch):
     from simq import store
     return store.HOME / "results" / f"{batch}.jsonl"
+
+
+def began(batch):
+    """When the first run of a batch began, in seconds since 1970."""
+    return min(x["ended"] - x["wall_s"] for x in table.lines(batch))
+
+
+def suits(plan, name, batch):
+    """Is this batch what the open entry asks for? -> what it holds, or SystemExit with the reason. Looks at what ran, never at who delivered."""
+    who = plan["who"][name]
+    needed = {c["condition"] for c in plan["clips"].values() if name in c["of"] and "condition" in c}
+    if left := table.unfinished([batch]):
+        raise SystemExit(f"{batch} has {left} jobs that are not finished")
+    for condition in sorted(needed):
+        try:
+            got = runs(dict(who, batch=batch), condition)
+        except Waits as why:
+            raise SystemExit(str(why)) from None
+        lost = [i for i in range(len(sets.dev())) if i not in got]
+        if lost or {r["request"]["set"] for r in got.values()} != {sets.DEV}:
+            raise SystemExit(f"{batch} is not the whole of {sets.DEV} under {condition}: {len(lost)} requests are missing")
+        if any(not verdict.knows_hits(r) for r in got.values()):
+            raise SystemExit(f"{batch} was scored by the old rule for hits. The clips of package 3 take a batch that the new scorer ran")
+    return dict(who=name, batch=batch, controller=who["controller"], steps=[*words.switches(next(iter(got.values()))["options"])], commits=sorted({x["commit"] for x in table.lines(batch)}))
+
+
+def fill(pairs):
+    """Write the names of finished batches into the open fields of shots.json: ["all=NAME", "feel=NAME"]. A field that is filled stays as it is."""
+    plan = shots()
+    for pair in pairs:
+        name, _, batch = pair.partition("=")
+        who = plan["who"].get(name)
+        if not batch or not who or "steps" not in who:
+            raise SystemExit(f"{pair!r}: write WHO=BATCH, with WHO one of {', '.join(n for n, w in plan['who'].items() if 'steps' in w)}")
+        if who["batch"] not in (None, batch):
+            raise SystemExit(f"{name} is {who['batch']} already. The first batch stays: another one after its results are known would be a choice")
+        print(json.dumps(suits(plan, name, batch)))
+        who["batch"] = batch
+    SHOTS.write_text(json.dumps(plan, indent=1) + "\n")
+    print("Commit film/shots.json, then: python -m film pick")
 
 
 def keep(pick, folder=None):
@@ -134,7 +214,7 @@ def keep(pick, folder=None):
         old = json.loads(path.read_text())
         for r in (r for row in old["runs"] for r in row):
             r.pop("label", None)
-        moved = [k for k in pick if k not in ("rules_commit", "rules_date") and old.get(k) != pick[k]]
+        moved = [k for k in pick if k not in ("rules_commit", "rules_date", "rule_first") and old.get(k) != pick[k]]
         if moved:
             raise SystemExit(f"{path} was picked before with another {', '.join(moved)}. A pick is not changed; give the clip a new name in shots.json")
         return old
@@ -157,4 +237,5 @@ def main(names):
         except Waits as why:
             print(f"{name}: waits, {why}")
             continue
-        print(f"{name}: requests {[r[0]['index'] for r in p['runs']]}, rule of {p['rules_commit'][:9]} ({p['rules_date']})")
+        late = [b for b, first in p.get("rule_first", {}).items() if not first]
+        print(f"{name}: requests {[r[0]['index'] for r in p['runs']]}, rule of {p['rules_commit'][:9]} ({p['rules_date']})" + f", younger than the runs of {', '.join(late)}" * bool(late))

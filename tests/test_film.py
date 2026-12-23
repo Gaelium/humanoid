@@ -68,7 +68,7 @@ class Repeats(unittest.TestCase):
             change(new)
 
         def fake(kind, job, tmp):
-            for name in ("job.json", "said.json", "model.mjb", "take.npz"):
+            for name in ("model.mjb", "take.npz"):
                 (tmp / name).write_text(name)
             return dict(record=new, about=dict(goal=[0, 0, 0]))
         with tempfile.TemporaryDirectory() as d, patch.object(shoot, "replay", fake):
@@ -111,6 +111,43 @@ class Repeats(unittest.TestCase):
                 (d / "take.json").write_text(json.dumps(bad))
                 with self.assertRaisesRegex(SystemExit, why):
                     draw.Take(d)
+
+
+    def test_a_replay_writes_only_into_an_empty_folder(self):
+        """film/replay.py asks before it loads anything, and film/shoot.py hands it such a folder with the job lying elsewhere."""
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d)
+            (d / "new" / "deep").mkdir(parents=True), (d / "full").mkdir(), (d / "file").write_text("x"), (d / "door").symlink_to(d / "new" / "deep")
+            (d / "full" / "take.json").write_text("precious")
+            for name in ("full", "file", "door", "new"):
+                (d / "job.json").write_text(json.dumps(dict(root=str(ROOT), out=str(d / name), run={}, mujoco="3.3.7")))
+                with self.subTest(name), patch.object(sys, "argv", ["replay.py", "scored", str(d / "job.json")]), self.assertRaisesRegex(SystemExit, "not an empty folder"):
+                    again.main()
+            self.assertEqual((d / "full" / "take.json").read_text(), "precious")
+            self.assertEqual((again.empty(d / "new" / "deep"), again.empty(d / "more" / "x").is_dir()), (d / "new" / "deep", True))
+
+            def runs(command, **kw):
+                job = json.loads(Path(command[-1]).read_text())
+                again.empty(Path(job["out"]))
+                (Path(job["out"]) / "said.json").write_text('{"about": 1}')
+                return SimpleNamespace(returncode=0)
+            with patch.object(shoot.subprocess, "run", runs):
+                self.assertEqual(shoot.replay("scored", dict(root=str(d)), d / "new" / "deep"), dict(about=1))
+            self.assertEqual(os.listdir(d / "new" / "deep"), [])
+
+    def test_a_joined_batch_is_not_filmed_and_the_tool_says_what_is(self):
+        """base03: the runs of base02 with hits from a later scan. No commit writes such a record."""
+        r = made(hits=[])
+        x = dict(entry="score.run:one", batch="base03", status="done", commit="0" * 40, params=dict(index=0, controller="known", conditions=["none"]), record=dict(runs=[r]), made=dict(rows=["base02", "0" * 40], hits=[], judged="1" * 40))
+        ref = dict(batch="base03", controller="known", index=0, condition="none")
+        with patch.object(shoot, "lines", lambda batch: [x]), self.assertRaises(SystemExit) as why:
+            shoot.order(ref)
+        for text in ("base03 cannot be filmed", "those of base02, whose scorer wrote no list of hits", "a batch that the new scorer ran", "the same run of base02", "old rule", "end card"):
+            self.assertIn(text, str(why.exception))
+        with patch.object(pick.table, "unfinished", lambda names: 0), patch.object(pick.table, "lines", lambda name: [x]), self.assertRaisesRegex(SystemExit, "cannot be filmed"):
+            pick.runs(ref, "none")
+        with patch.object(shoot, "lines", lambda batch: [{k: v for k, v in x.items() if k != "made"}]):
+            self.assertEqual(shoot.find(ref)[1], r)
 
 
 class Hidden(unittest.TestCase):
@@ -195,8 +232,67 @@ class Picks(unittest.TestCase):
             with self.assertRaises(SystemExit):
                 pick.fixed()
 
+    def test_the_name_of_a_batch_is_all_that_stays_open(self):
+        """fill writes it once, for a batch that is what the entry asks for, and the rule of the clip keeps its date."""
+        def record(i, controller="known", options=None, hits=(), condition="firstbuild"):
+            r = made(hits=list(hits)) if hits is not None else made()
+            r["request"].update(set=sets.DEV, index=i)
+            r["condition"]["name"] = condition
+            return dict(r, controller=controller, options=options or {}, commit="0" * 40, machine="m")
+        feel, every = dict(feel=dict(beside=.015)), dict(feel=True, centre=True, planner=dict(roomy=True))
+        batches = dict(one=[record(i, options=feel) for i in range(150)] + [record(i, "camera", feel) for i in range(150)], old=[record(i, options=feel, hits=None) for i in range(150)], short=[record(i, options=feel) for i in range(149)],
+                       all=[record(i, options=every) for i in range(150)], two=[record(i, options=o) for i in range(150) for o in (feel, dict(feel=True))], cold=[record(i, options=feel, condition="none") for i in range(150)])
+        plan = dict(who=dict(feel=dict(batch=None, controller="known", steps=["feel"], waits="x"), all=dict(batch=None, controller="known", steps="all", waits="x")),
+                    clips={"3": dict(kind="single", of=["feel"], condition="firstbuild", rule=dict(first=1), count_first=1), "2": dict(kind="single", of=["all"], condition="firstbuild", rule=dict(first=1), count_first=1)})
+        table = SimpleNamespace(unfinished=lambda names: 5 * ("running" in names), load=lambda names: (batches[names[0]], []), lines=lambda name: [dict(commit="0" * 40, ended=2e9, wall_s=9.)])
+        with tempfile.TemporaryDirectory() as d, patch.object(pick, "ROOT", Path(d)), patch.object(pick, "SHOTS", Path(d) / "film" / "shots.json"), patch.object(pick, "table", table), contextlib.redirect_stdout(io.StringIO()):
+            git = lambda *a: subprocess.run(["git", "-C", d, "-c", "user.name=t", "-c", "user.email=t@t", *a], check=True, capture_output=True)
+            git("init")
+            (Path(d) / "film").mkdir()
+            pick.SHOTS.write_text(json.dumps(plan))
+            git("add", "."), git("commit", "-m", "rules")
+            rules = pick.fixed("3")
+            for pair, why in (("feel=running", "5 jobs that are not finished"), ("feel=old", "old rule for hits"), ("feel=short", "1 requests are missing"), ("feel=all", "has no runs of known"), ("all=one", "has no runs of known"), ("feel=two", "several versions"),
+                              ("feel=cold", "has no runs of known"), ("known=one", "write WHO=BATCH"), ("feel", "write WHO=BATCH")):
+                with self.subTest(pair), self.assertRaisesRegex(SystemExit, why):
+                    pick.fill([pair])
+            self.assertEqual(pick.shots(), plan)
+            pick.fill(["feel=one", "all=all"])
+            self.assertEqual(pick.shots(), dict(plan, who=dict(feel=dict(plan["who"]["feel"], batch="one"), all=dict(plan["who"]["all"], batch="all"))))
+            with self.assertRaisesRegex(SystemExit, "first batch stays"):
+                pick.fill(["feel=two"])
+            with self.assertRaisesRegex(SystemExit, "not committed"):
+                pick.fixed("3")
+            git("commit", "-am", "names")
+            self.assertEqual(pick.fixed("3"), rules)                                # the name of a batch makes the rule no younger
+            self.assertNotEqual(pick.fixed(), rules)
+            later = pick.shots()
+            later["clips"]["3"]["rule"] = dict(first=2)
+            pick.SHOTS.write_text(json.dumps(later))
+            git("commit", "-am", "another rule")
+            self.assertNotEqual(pick.fixed("3"), rules)
+            self.assertEqual(pick.fixed("2"), rules)
+            self.assertEqual([len(pick.runs(later["who"][n], "firstbuild")) for n in ("feel", "all")], [150, 150])
+
+    def test_a_pair_is_counted_by_one_rule(self):
+        hit = dict(kind="room", part="abeltcase", thing="upper_unit", start=4.5, end=4.502, peak_N=261.)
+        new, before = {0: made(hits=[hit]), 1: made(hits=[])}, {0: made(), 1: made([("place", 16.)])}
+        with patch.object(pick.table, "load", lambda names: (list(dict(new=new, before=before)[names[0]].values()), [])):
+            self.assertEqual((pick.old("new"), pick.old("before"), pick.old("new", "before")), (False, True, True))
+        self.assertEqual([pick.count(s, 9) for s in pick.by_one_rule(dict(a=new, b=before), True).values()], [[2, 2], [1, 2]])
+        self.assertEqual([pick.count(s, 9) for s in pick.by_one_rule(dict(a=new), False).values()], [[1, 2]])
+        self.assertTrue(pick.fits(dict(new[0], metrics=dict(new[0]["metrics"], interference=None)), dict(hit="upper_unit"), None))
+
     def test_the_plan(self):
         plan = pick.shots()
+        named = {n: w["batch"] for n, w in plan["who"].items() if "steps" in w}
+        self.assertEqual({*named}, {"all", "feel", "cabinet"})                      # the open fields, and nothing else
+        for n in range(2, 6):                                                       # clips 2 to 5 of the film plan
+            self.assertTrue([k for k in plan["clips"] if k.startswith(f"{n}-")], n)
+        self.assertEqual({c["condition"] for k, c in plan["clips"].items() if k[0] in "1235"}, {"firstbuild"})
+        self.assertEqual({c["condition"] for k, c in plan["clips"].items() if k[0] == "4"}, {"none"})
+        one, two = plan["clips"]["4-cabinet-failure"], plan["clips"]["4-cabinet-fixed"]
+        self.assertEqual((one["rule"], one["condition"]), (two["rule"], two["condition"]))              # the same request, whatever the fixed version does with it
         for name, c in plan["clips"].items():
             self.assertIn(c["kind"], ("single", "pair", "grid", "arm"), name)
             self.assertLessEqual({*c["of"]}, {*plan["who"]}, name)
@@ -228,7 +324,6 @@ class Pictures(unittest.TestCase):
         self.assertEqual(words.hit("blpad", "surface", [], "mug"), ("The right fingers hit the table", "hit the table"))
         self.assertEqual(words.hit("upper_unit", "aupper", [], "mug")[0], "The left upper arm hit the wall cabinet")
         self.assertEqual([words.hit("alpad", g, [], t)[1] for g, t in (("surface", "shelf"), ("draining_board", "rack"), ("sill", "drawer"))], ["hit the shelf", "hit the draining board", "hit the cabinet"])
-        self.assertIn("extra step", words.phase("+Second look"))
         self.assertEqual(words.reason(made(refusal="no_path"), []), "The robot did not move.")
         self.assertEqual(words.cause(made(refusal="no_path")), "Cause: refusing, it found no safe way")
         for few in ("fingers closed on nothing", "no firm grip at first", "ended too early", "hit unseen cabinet", "brushed unseen cabinet", "hit the canister", "hit the draining board", "hit the cabinet below", "hit the right upper arm", "did not get a firm grip", "nearly tipped over",
@@ -238,7 +333,7 @@ class Pictures(unittest.TestCase):
         self.assertIn("(baseline)", words.told(dict(count=[15, 30], label="baseline")))
 
     def take(self, r, touches=(), hands="a", article=("cup",)):
-        return dict(record=r, touches=[(t, a, b, [0., 0., 1.]) for t, a, b in touches], about=dict(article=list(article), hands=list(hands), phases=[]), ref=dict(batch="x", index=0), commit="0" * 40)
+        return dict(record=r, touches=[(t, a, b, [0., 0., 1.]) for t, a, b in touches], about=dict(article=list(article), hands=list(hands), phases=r["metrics"]["observed"]["phases"] if r["executed"] else []), ref=dict(batch="x", index=0), commit="0" * 40)
 
     def test_a_grip_that_never_was_is_not_called_lost(self):
         for held, event, t, text in ((0., True, 6.7, "The left hand did not get a firm grip on the mug"), (90., True, 6.7, "The left hand did not get a firm grip on the mug"),
@@ -359,10 +454,115 @@ class Pictures(unittest.TestCase):
             z, = words.moments(self.take(r, looks))
             self.assertEqual((z["text"], z["missed"]), ("The left forearm hit the wall cabinet, which the robot had not seen, with 261 N, 10 N is allowed", "wall cabinet"))
             self.assertEqual((r["cause"], words.cause(r), words.short(r, [z])), ("seeing", "Cause: seeing, the robot had not seen the wall cabinet", "hit unseen cabinet"))
-        r = made([("place", 16.)], hits=[hit("abeltcase", "upper_unit", 4.58325, 1.5, 260.62)], unseen=["upper_unit"], pose=dict(meets=True), end_mm=60.)      # not by the hit alone
-        self.assertEqual((words.moments(self.take(r)), words.cause(r)), ([], "Cause: seeing, the robot had not seen the wall cabinet"))
         old = verdict.by_the_old_rule(made(hits=[hit("abeltcase", "upper_unit", 4.58325, 1.5, 260.62)], end_mm=5.))
         self.assertEqual((words.moments(self.take(old)), words.cause(old)), ([], ""))
+
+    ref = dict(count=[1, 2], batch="x", controller="known", options={}, index=0, condition="none")
+
+    def struck(self, *hits, events=(), looks=(), hands="a", **more):
+        """A made-up run with these hits (part, thing, start, ms, N), judged by the rules of today. -> (its take, its moments)"""
+        rows = [dict(kind="article" if b == "cup" else "room", part=a, thing=b, phase="Reach", start=t, end=t + ms / 1e3, pressed_ms=ms, looks=0, peak_N=n, Ns=.4, counted=False) for a, b, t, ms, n in hits]
+        take = self.take(made(events, hits=rows, **dict(dict(end_mm=5., acquired_ms=120., clear_s=1., carry_fraction=1.), **more)), looks, hands)
+        return take, words.moments(take)
+
+    def test_a_hard_hit_is_told_whatever_else_went_wrong(self):
+        """And film/proof.py lets each of these runs through: a hit alone, a hit and a wrong end, a hit before and after an accident, and one that the camera had missed."""
+        case, unit = ("abeltcase", "upper_unit", 4.58325, 1.5, 260.62), "The left forearm hit the wall cabinet with 261 N, 10 N is allowed"
+        far = "The mug ended 60 mm from its goal, 25 mm is allowed."
+        for more, reason in ((dict(), f"{unit}. The end state is right, but that alone counts as a failure."),
+                             (dict(events=[("place", 16.)], end_mm=60.), f"{unit}. {far}"),
+                             (dict(drop=dict(t=9., held=True, phase="Transfer", fall_mm=14.)), f"{unit}. The end state is right, but that alone counts as a failure."),
+                             (dict(events=[("tip", 4.)], tip_mm=20.), f"The robot came close to tipping over. {unit}. The end state is right, but that alone counts as a failure.")):
+            take, z = self.struck(case, **more)
+            self.assertEqual((words.reason(take["record"], z), [x["text"] for x in z if x["hard"]]), (reason, [unit]))
+            self.assertEqual(proof.clip(take, self.ref), [], more)
+        # an accident elsewhere: both are told. The same limb on the same thing: one event, told once
+        table = [(9. + .005 * k, "apalm", "surface") for k in range(6)]
+        take, z = self.struck(case, events=[("collision", 9.)], looks=table, interference=["apalm", "surface"])
+        self.assertEqual(([x["text"] for x in z], proof.clip(take, self.ref)), ([unit, "The left hand hit the table"], []))
+        late = ("abeltcase", "upper_unit", 11., 1.5, 260.62)
+        take, z = self.struck(late, events=[("collision", 9.)], looks=table, interference=["apalm", "surface"])
+        self.assertEqual((words.reason(take["record"], z), proof.clip(take, self.ref)), (f"The left hand hit the table. {unit}. The end state is right, but that alone counts as a failure.", []))
+        take, z = self.struck(("apalm", "surface", 9.001, 30., 80.), late, events=[("collision", 9.)], looks=table, interference=["apalm", "surface"])
+        self.assertEqual(([x["text"] for x in z], proof.clip(take, self.ref)), (["The left hand hit the table"], []))
+        # a part that the camera missed, and no look of the monitor in it: the cause is seeing without an entry under interference
+        for more in (dict(), dict(events=[("place", 16.)], end_mm=60.)):
+            take, z = self.struck(case, interference=None, unseen=["upper_unit"], pose=dict(meets=True), **more)
+            self.assertEqual((take["record"]["cause"], words.cause(take["record"]), z[0]["missed"]), ("seeing", "Cause: seeing, the robot had not seen the wall cabinet", "wall cabinet"))
+            self.assertEqual(proof.clip(take, self.ref), [])
+        # wheels, the base, and two fingers on each other
+        for hit, text in ((("righttire", "panel-1", 9., 30., 44.6), "The right wheel hit the cabinet below with 45 N, 10 N is allowed"), (("box", "floor", 9., 30., 300.2), "The robot body hit the floor with 300 N, 10 N is allowed"),
+                          (("alpad", "arpad", 9., 3., 22.9), "The left fingers closed on nothing with 23 N, 10 N is allowed"), (("acarrier", "cup", 9., 3., 218.), "The left hand hit the mug with 218 N, 10 N is allowed")):
+            take, z = self.struck(hit)
+            self.assertEqual(([x["text"] for x in z], proof.clip(take, self.ref)), ([text], []))
+
+    def test_the_checker_asks_for_the_hard_hit(self):
+        take, z = self.struck(("abeltcase", "upper_unit", 4.58325, 1.5, 260.62), events=[("place", 16.)], end_mm=60.)
+        r = proof.Run(take["record"])
+        self.assertEqual(r.knocks(), 4.58325)
+        for wrong, t in (("The left forearm hit the wall cabinet with 131 N, 10 N is allowed", 4.58325), ("The right forearm hit the wall cabinet with 261 N, 10 N is allowed", 4.58325), ("The left forearm hit the side panel with 261 N, 10 N is allowed", 4.58325),
+                         ("The left forearm hit the wall cabinet with 261 N, 10 N is allowed", 5.), ("The left forearm hit the wall cabinet, which the robot had not seen, with 261 N, 10 N is allowed", 4.58325), ("The left forearm hit the wall cabinet", None),
+                         ("No collision, no drop, and nothing was pressed too hard", None)):
+            self.assertIs(proof.judge(r, "", wrong, t), False, wrong)
+        with patch.object(words, "hard", lambda *_: None):                          # the words of before said nothing of it
+            self.assertTrue(any(x.startswith("tells of the hard hit") for x in proof.clip(take, self.ref)))
+
+    def test_the_card_names_the_old_rule_for_hits(self):
+        """A record without a list of hits, or a count that goes by such records. Else nothing is said."""
+        case = ("abeltcase", "upper_unit", 4.58325, 1.5, 260.62)
+        before, (alone, _), (fine, _) = self.take(made(end_mm=5., acquired_ms=120.)), self.struck(case), self.struck()
+        for take, old, said in ((before, True, words.OLD), (before, False, words.OLD), (fine, False, ""), (fine, True, words.OLD), (alone, False, ""), (alone, True, words.OLD + ". In the count this run is delivered")):
+            ref = dict(self.ref, old=old)
+            self.assertEqual((words.ruled(take["record"], ref), proof.clip(take, ref)), (said, []))
+            card = draw.last_card(type("T", (dict,), dict(moments=words.moments(take)))(take), ref)
+            self.assertEqual(words.OLD in " ".join(row[0] for row in card), bool(said))
+            draw.card(Image.new("RGB", (clip.W, clip.H)), card, take["record"]["delivered_with_touch"])
+        with patch.object(words, "ruled", lambda *_: ""):
+            self.assertEqual(proof.clip(before, self.ref), ["rule: "])
+
+    ADDED = [["+Think", 0.], ["Stand by", 1.2], ["Reach", 2.], ["+Look", 2.5], ["Enter", 3.], ["+feel", 3.5], ["+Back off", 4.5], ["Grip", 5.], ["Lift", 6.7], ["Release", 12.], ["Settle", 14.]]
+
+    def test_the_steps_that_package_3_adds_have_words(self):
+        def run(phases, parts, options, attempts=1, task="mug"):
+            r = made(phases=phases, end_mm=5., acquired_ms=120., task=task, attempts=attempts, controller={k: dict(on=True) for k in parts})
+            r["options"] = options
+            return self.take(r)
+        take = run(self.ADDED, ("think", "look", "feel"), dict(feel=dict(beside=.015), look=True, planner=dict(roomy=True)))
+        said = [text for _, text in words.steps(take)]
+        self.assertEqual([said[k] for k in (0, 3, 5, 6, 7)], ["stand still and think longer", "look again from close by", "feel for the table", "lift the hand off the table", "close the fingers"])
+        self.assertEqual(proof.clip(take, self.ref), [])
+        self.assertIn("feel with beside 0.015", words.source(take))
+        dish = [["Reach", 0.], ["+Probe", 1.], ["+feel", 2.], ["+Back off", 3.], ["+Probe", 3.5], ["Enter", 4.], ["Grip", 5.], ["Release", 12.]]
+        take = run(dish, ("feel", "centre"), dict(feel=True, centre=True), task="bowl")
+        self.assertEqual([text for _, text in words.steps(take)][1:7], ["bring a hand over to feel for the table", "feel for the table", "lift the hand off the table", "take the hand back", "bring the fingers to it", "close the fingers and centre the hands"])
+        self.assertEqual(proof.clip(take, self.ref), [])
+        again = [["Enter", 3.], ["Grip", 5.], ["+Back off", 6.], ["+Enter", 7.], ["+Probe", 8.], ["+feel", 8.5], ["+Back off", 9.], ["Grip", 10.], ["Lift", 11.], ["Release", 12.]]
+        take = run(again, ("feel", "retry"), dict(retry=True), attempts=2)
+        self.assertEqual([text for _, text in words.steps(take)], ["bring the fingers to it", "close the fingers", "the grip failed: let go and move back", "second attempt: bring the fingers to it", "bring a hand over to feel for the table", "feel for the table",
+                                                                "lift the hand off the table", "second attempt: close the fingers", "lift", "open the fingers"])
+        self.assertEqual(proof.clip(take, self.ref), [])
+        for wrong in ("feel for the table", "bring the fingers to it", "second attempt: close the fingers and centre the hands"):           # the checker does not take any word
+            with patch.object(words, "steps", lambda take: [(t, wrong) for _, t in take["about"]["phases"]]):
+                self.assertTrue(any(x.startswith("step") for x in proof.clip(take, self.ref)), wrong)
+
+    def test_a_touch_that_is_allowed_is_not_red_in_a_run_that_failed(self):
+        r = made([("place", 16.)], felt=4.2, end_mm=60., acquired_ms=120.)
+        r["metrics"]["observed"]["touches"] = [dict(start=4.8, end=5., hand="a", peak_N=4.2, deliberate=True, geom="alpad")]
+        take = self.take(r, [(4.8, "alpad", "surface")])
+        self.assertEqual(([(z["text"], z["bad"]) for z in words.moments(take)], proof.clip(take, self.ref)), ([("The left hand feels for the table: 4.2 N, 10 N is allowed", False)], []))
+
+    def test_the_longest_list_of_steps_fits(self):
+        most = dict(centre=True, feel=dict(beside=.015), look=True, retry=True, planner=dict(roomy=True, wide=True, cabinet=True, rears=True))
+        for who, options in (("known", dict(centre=True, feel=dict(beside=.015), look=True, retry=True, planner=dict(roomy=True, wide=True))), ("camera", most)):
+            r = made(end_mm=5.)
+            r.update(options=options, controller=who, condition=conditions.CONDITIONS["firstbuild-high"].record())
+            picture, d = clip.canvas()
+            draw.side(d, r, None)
+            draw.header(d, "15 household tasks at once, unfamiliar rooms", f"{words.controller(r, True)}, {words.errors(r['condition'], True)}, all steps together", "2x real time")
+            clip.put(d, 20, 782, draw.who(d, r, 34, draw.HALF[0] - 40, 2, True), 34, bold=True, width=draw.HALF[0] - 40, most=2)
+            self.assertEqual(draw.who(d, r, 26, draw.WIDE[0] - 8, 4), words.controller(r, who == "camera"))
+            self.assertEqual(proof.clip(self.take(r), self.ref), [])
+        self.assertEqual(words.controller(r, True), "camera controller + feel, look, centre, retry, roomy, wide, cabinet, rears")
 
     def test_the_cabinet_comes_before_the_tipping_that_it_brought_about(self):
         """Request 76 of base02, camera, none: the wrist chatters along the unseen cabinet from 5.475 s on, the robot nearly tips at 5.535 s, and the scorer has its
@@ -486,7 +686,7 @@ class Pictures(unittest.TestCase):
             self.assertEqual([x for x in rows if not x[2]], [], r["events"])
             said |= {text for _, text, _ in rows}
         for text in ("The bowl ended 12 degrees off its direction, 10 is allowed", "The hand did not let go", "The sponge wiped 119.7 mm of the table with the right pressure, at least 120 mm is wanted",
-                     "The sponge was pressed on the table with 30.4 N, 30 N is allowed", "camera: works from one camera picture + feel",
+                     "The sponge was pressed on the table with 30.4 N, 30 N is allowed", "camera: works from one camera picture + feels for the table",
                      "Cause: seeing, the camera judged the direction of the mug wrong by 21 degrees"):
             self.assertIn(text, said)
 
@@ -497,8 +697,8 @@ class Pictures(unittest.TestCase):
         a = SimpleNamespace(do="draw", clip=None, run=["x/known/0/none"], name="x", speed=1., stills=None)
         with patch.object(words, "hold", lambda *_: "lost"):                        # the words of before: "lost its grip"
             self.assertTrue(any("lost its grip" in x for x in proof.clip(take, ref)))
-            with patch.object(draw, "Take", lambda *_: take), patch.object(shoot, "parse", lambda x: dict(ref)), patch.object(shoot, "folder", lambda r: Path("/nowhere")), \
-                    patch.object(pick, "runs", lambda *_: []), patch.object(pick, "count", lambda *_: [1, 2]), self.assertRaisesRegex(SystemExit, "does not bear out"):
+            with patch.object(draw, "Take", lambda *_: take), patch.object(shoot, "parse", lambda x: dict(ref)), patch.object(shoot, "find", lambda r: ({}, r)), patch.object(shoot, "folder", lambda r: Path("/nowhere")), \
+                    patch.object(pick, "old", lambda *_: False), patch.object(pick, "runs", lambda *_: []), patch.object(pick, "count", lambda *_: [1, 2]), self.assertRaisesRegex(SystemExit, "does not bear out"):
                 draw.main(a)
 
     def test_a_take_that_was_compared_in_part_is_made_again(self):
@@ -680,7 +880,7 @@ class Files(unittest.TestCase):
                 a = SimpleNamespace(do="draw", clip=None, run=run, name="../real/x", speed=1., stills=None)
                 fake = type("T", (dict,), dict(m=None))(record=dict(options={}, hashes={}))
                 with patch.object(draw, "Take", lambda *_: fake), patch.object(shoot, "parse", lambda x: dict(batch="b", controller="known", options={}, index=0, condition="firstbuild")), \
-                        patch.object(shoot, "folder", lambda r: sim), patch.object(pick, "runs", lambda *_: (_ for _ in ()).throw(pick.Waits())), self.assertRaisesRegex(SystemExit, "no slash"):
+                        patch.object(shoot, "find", lambda r: ({}, r)), patch.object(pick, "old", lambda *_: False), patch.object(shoot, "folder", lambda r: sim), patch.object(pick, "runs", lambda *_: (_ for _ in ()).throw(pick.Waits())), self.assertRaisesRegex(SystemExit, "no slash"):
                     draw.main(a)
                 with self.assertRaisesRegex(SystemExit, "no slash"):
                     trial(d / "tries", "p1-block-09")
@@ -695,7 +895,7 @@ class Files(unittest.TestCase):
             return {str(p.relative_to(d)): p.read_text() for p in sorted(d.rglob("*")) if p.is_file()}
 
         def fake(kind, job, tmp):
-            for name in ("job.json", "said.json", "model.mjb", "take.npz"):
+            for name in ("model.mjb", "take.npz"):
                 (tmp / name).write_text(name)
             return dict(record=r, about={})
         r = made()

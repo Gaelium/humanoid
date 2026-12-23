@@ -49,6 +49,7 @@ class Take(dict):
         name = lambda k: self.m.geom(int(k)).name if k >= 0 else ""
         self["touches"] = [(row[0], name(row[1]), name(row[2]), row[3:].tolist()) for row in z["touches"]]
         self.moments = words.moments(self) if r["executed"] else []
+        self.steps = words.steps(self) if r["executed"] else []
         self.first = next((z for z in self.moments if z["bad"]), None)
         self.end = float(self.t[-1])
         self.shown = -1
@@ -78,8 +79,9 @@ class Take(dict):
             mj.mj_tendon(self.m, self.v)
         return self.v
 
-    def phase(self, t):
-        return next((name for name, at in reversed(self["about"]["phases"]) if at <= t + 1e-6), "")
+    def step(self, t):
+        """What the robot is trying at this time, in words."""
+        return next((text for at, text in reversed(self.steps) if at <= t + 1e-6), "")
 
 
 def ring(scene, center):
@@ -261,6 +263,15 @@ def card(picture, rows, good):
     return dark
 
 
+def who(draw, r, size, width, most, bold=False):
+    """The controller and what is added to it: in plain words where they fit, else with the names of the switches."""
+    try:
+        clip.lines(draw, words.controller(r), size, width, bold, most)
+        return words.controller(r)
+    except ValueError:
+        return words.controller(r, True)
+
+
 # --- one run -----------------------------------------------------------------------------------
 CLOSE, WIDE = (1290, 822), (590, 442)
 
@@ -269,7 +280,8 @@ def side(draw, r, shown):
     """The column beside the picture."""
     x, y, wide = 1314, 128 + WIDE[1] + 22, WIDE[0] - 8
     y = put(draw, x, y, "Controller", 26, TEAL, True)
-    y = put(draw, x, y, words.controller(r), 30, width=wide, most=3) + 10
+    many = len(words.switches(r["options"])) > 3
+    y = put(draw, x, y, who(draw, r, 26 if many else 30, wide, 3 + many), 26 if many else 30, width=wide, most=3 + many) + 10 - 7 * many
     y = put(draw, x, y, "What is off, unknown to the robot", 26, TEAL, True)
     y = put(draw, x, y, words.errors(r["condition"]).split(": ", 1)[-1], 28, width=wide, most=5) + 10
     if shown:
@@ -284,7 +296,8 @@ def last_card(take, ref):
     word, color = verdict_words(r)
     how = f"A replay in MuJoCo {MUJOCO} that ends in the same state as the scored run." if r["executed"] else "The planner refused, so this is a still picture of the start."
     rows = [(word, 96, color, True), (words.reason(r, take.moments), 44, WHITE, False)] + [(words.cause(r) + ".", 40, AMBER, True)] * (r["cause"] != "none")
-    return rows + [(words.told(ref) + ".", 40, WHITE, True), (words.source(take, "" if ref["count"][1] else label) + f". {how} Not a real robot.", 28, GREY, False)]
+    rule = words.ruled(r, ref)
+    return rows + [(words.told(ref) + ".", 40, WHITE, True)] + [(rule + ".", 32, WHITE, False)] * bool(rule) + [(words.source(take, "" if ref["count"][1] else label) + f". {how} Not a real robot.", 28, GREY, False)]
 
 
 def single(take, ref, out, speed=1., watch=None, stills=None):
@@ -308,7 +321,7 @@ def single(take, ref, out, speed=1., watch=None, stills=None):
             header(draw, title, second, "still picture")
         side(draw, r, [z for z in so_far if z["bad"]])
         elsewhere(draw, eyes[0], t)
-        pill(draw, 20, 146, f"Step: {words.phase(take.phase(t))}" if r["executed"] else "The robot does not move", 34, INK, WHITE)
+        pill(draw, 20, 146, f"Step: {take.step(t)}" if r["executed"] else "The robot does not move", 34, INK, WHITE)
         z = event or (so_far[-1] if so_far else None)
         if z:
             put(draw, 24, 1010, f"{z['t']:.1f} s: {z['text']}", 40, RED if z["bad"] else TEAL, True, width=W - 48)
@@ -380,7 +393,9 @@ def pair(takes, refs, out, speed=1., watch=None, stills=None):
             x, r, first, event = n * (W - HALF[0]), take["record"], take.first, shown([eye], take, t)
             picture.paste(eye.picture(t, event), (x, 128))
             elsewhere(draw, eye, t, x + 20)
-            y = put(draw, x + 20, 128 + HALF[1] + 14, words.controller(r), 34, bold=True, width=HALF[0] - 40, most=2)
+            step = "The robot does not move" if not r["executed"] else f"Step: {take.step(t)}"
+            pill(draw, x + 20, 146, step, clip.lines(draw, step, 30, HALF[0] - 68, True, 1)[1], INK, WHITE)
+            y = put(draw, x + 20, 128 + HALF[1] + 14, who(draw, r, 34, HALF[0] - 40, 2, True), 34, bold=True, width=HALF[0] - 40, most=2)
             y = put(draw, x + 20, y, ref.get("label") or "not labelled", 28, GREY, width=HALF[0] - 40)
             bar(draw, min(t, take.end), max(take.end, 1e-3), first, y + 22, x + 20, x + HALF[0] - 20, take["about"]["phases"])
             over = t >= take.end - 1e-6
@@ -403,11 +418,13 @@ def pair(takes, refs, out, speed=1., watch=None, stills=None):
             word, color = verdict_words(r)
             sign(draw, x + 56, 300, 56, r["delivered_with_touch"])
             y = put(draw, x + 140, 262, word, 66, color, True)
-            y = put(draw, x, y + 40, words.controller(r), 34, bold=True, width=860, most=3) + 14
+            y = put(draw, x, y + 40, who(draw, r, 34, 860, 3, True), 34, bold=True, width=860, most=3) + 14
             y = put(draw, x, y, words.reason(r, take.moments), 36, width=860, most=6) + 14
             if r["cause"] != "none":
                 y = put(draw, x, y, words.cause(r) + ".", 34, AMBER, True, width=860, most=3) + 14
             y = put(draw, x, y, words.told(ref) + ".", 34, WHITE, True, width=860, most=3) + 14
+            if rule := words.ruled(r, ref):
+                y = put(draw, x, y, rule + ".", 28, WHITE, width=860, most=3) + 14
             put(draw, x, y, words.source(take, "" if ref["count"][1] else ref.get("label", "")) + ".", 26, GREY, width=860, most=4)
         put(draw, 40, H - 60, f"Replays in MuJoCo {MUJOCO} that end in the same states as the scored runs. Not a real robot.", 28, GREY)
         return dark
@@ -431,7 +448,8 @@ def grid(takes, refs, out, speed=1., watch=None, stills=None):
     if len({(z["record"]["controller"], json.dumps(z["record"]["options"], sort_keys=True), z["record"]["condition"]["name"]) for z in takes}) != 1:
         raise SystemExit("A grid shows one controller under one set of errors")
     cols, rows = shape(len(takes))
-    top, foot, name = 128, 134, 42
+    old = words.OLD * bool(refs[0].get("old"))
+    top, foot, name = 128, 134 + 34 * bool(old), 42
     wide, high = W // cols, (H - top - foot) // rows
     size = (wide - 8) // 2 * 2, (high - name - 8) // 2 * 2
     ends = [z.end if z["record"]["executed"] else 0. for z in takes]
@@ -463,7 +481,7 @@ def grid(takes, refs, out, speed=1., watch=None, stills=None):
     where = "familiar rooms" if kinds == {True} else "unfamiliar rooms" if kinds == {False} else "familiar and unfamiliar rooms"
     good = sum(z["record"]["delivered_with_touch"] for z in takes)
     title = f"{len(takes)} household tasks at once, {where}"
-    second = f"{words.controller(r0)}, {words.errors(r0['condition'], True)}" + f", {label}" * bool(label)
+    second = f"{words.controller(r0, True)}, {words.errors(r0['condition'], True)}" + f", {label}" * bool(label)
 
     def frame(t, still):
         picture, draw = clip.canvas()
@@ -502,6 +520,8 @@ def grid(takes, refs, out, speed=1., watch=None, stills=None):
         put(draw, 24, H - foot + 2, text, 42, bold=True, width=W - 48)
         if line := words.although(takes):
             put(draw, 24, H - 84, line, 28, GREY, width=W - 48)
+        if old:
+            put(draw, 24, H - 118, f"{old}.", 28, WHITE, width=W - 48)
         put(draw, 24, H - 48, "Every request is shown, failures too. The replays end in the same states as the scored runs. Not a real robot.", 30, GREY, width=W - 48)
         return last
     return roll(out, clock, frame, ending, watch, stills, cameras=cams)
@@ -540,15 +560,18 @@ def main(a):
         pick.fixed()
         name, kind, speed, by = a.clip, z["kind"], z["speed"], dict(rule=z["rule"], commit=z["rules_commit"], date=z["rules_date"])
         who = pick.shots()["who"]
-        refs = [dict(r, label=who[r["who"]].get("label", "")) for row in z["runs"] for r in row]
+        old = pick.old(*z["results"])
+        refs = [dict(r, label=who[r["who"]].get("label", ""), old=old) for row in z["runs"] for r in row]
     else:
-        refs = [dict(shoot.parse(x), count=[0, 0], label="") for x in a.run]
+        refs = [dict(r, options=shoot.find(r)[1]["options"], count=[0, 0], label="") for r in map(shoot.parse, a.run)]
+        old = pick.old(*{r["batch"] for r in refs})
         kind = want or ("single" if len(refs) == 1 else "pair" if len(refs) == 2 else "grid")
         name, speed, by = a.name or "by-hand-" + a.run[0].replace("/", "-"), a.speed, "by hand"
         labels = {who["batch"]: who["label"] for who in pick.shots()["who"].values() if who.get("batch")}
-        for r, take in zip(refs, map(Take, map(shoot.folder, refs))):
+        for r in refs:
+            r["old"] = old
             try:
-                r["count"] = pick.count(pick.runs(dict(r, options=take["record"]["options"]), r["condition"]), 10**6)
+                r["count"] = pick.count(pick.by_one_rule({"": pick.runs(r, r["condition"])}, old)[""], 10**6)
             except pick.Waits:
                 pass
             r["label"] = ", ".join(filter(None, ("picked by hand", labels.get(r["batch"]))))

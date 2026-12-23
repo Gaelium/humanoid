@@ -1,5 +1,7 @@
 """Films of scored runs, and the index of the films of real trials.
 
+  python -m film fill WHO=BATCH ...                    name the lists of package 3 that the clips wait for: all, feel, cabinet. Once each, when the list
+                                                      is finished and a separate agent has reproduced it
   python -m film pick [CLIP ...]                       apply the rules of film/shots.json to finished batches
   python -m film shoot CLIP [--batch NAME]             replay the runs a clip needs: through the queue as batch NAME, else as smoke runs
   python -m film shoot --run BATCH/CONTROLLER/INDEX/CONDITION        the same for one run of your choice
@@ -22,6 +24,7 @@ from pathlib import Path
 def main():
     ap = argparse.ArgumentParser(prog="film", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="do", required=True)
+    sub.add_parser("fill").add_argument("pairs", nargs="+", metavar="WHO=BATCH")
     sub.add_parser("pick").add_argument("clips", nargs="*")
     for name in ("shoot", "draw", "grid", "pair"):
         p = sub.add_parser(name)
@@ -57,6 +60,9 @@ def main():
     b.add_argument("--name")
     sub.add_parser("size")
     a = ap.parse_args()
+    if a.do == "fill":
+        from . import pick
+        return pick.fill(a.pairs)
     if a.do == "pick":
         from . import pick
         return pick.main(a.clips)

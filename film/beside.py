@@ -35,8 +35,6 @@ def job(p):
         tmp.mkdir(parents=True)
         try:
             said = shoot.replay("arm", dict(root=p["root"], log=p["log"]), tmp)
-            for name in ("job.json", "said.json"):
-                (tmp / name).unlink()
             head = record.read_stream(p["log"])[0]
             (tmp / "take.json").write_text(json.dumps(dict(format="film-arm/1", simulated=True, log=p["log"], log_sha256=shoot.sha(p["log"]), source=head["source"],
                                                            commit=head["commit"], replay_root=p["root"], mujoco=MUJOCO, **said), indent=1))

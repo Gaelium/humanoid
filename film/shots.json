@@ -1,5 +1,5 @@
 {
- "about": "The film plan as data. 'clips' holds the rules that choose the requests; they are committed before a clip is drawn and python -m film pick applies them to finished batches. 'who' says which batch a name stands for; a name that waits is filled in when its step is verified.",
+ "about": "The film plan as data. 'clips' holds the rules that choose the requests; they are committed before a clip is drawn and python -m film pick applies them to finished batches. 'who' says which batch a name stands for. The clips of package 3 leave one thing open, the name of the batch: \"batch\": null, with the \"steps\" that its runs must have. python -m film fill all=NAME feel=NAME cabinet=NAME writes these names, each once, after the list is finished and a separate agent has reproduced it. Nothing else changes after the results are known, and a rule that finds no request gives no clip.",
  "set": "dev150",
  "quiet": [
   "base02"
@@ -17,14 +17,33 @@
    "options": {},
    "label": "baseline"
   },
-  "best": {
-   "waits": "package 3's steps verified"
+  "all": {
+   "batch": null,
+   "controller": "known",
+   "steps": "all",
+   "label": "all steps together",
+   "waits": "the list with all steps together: python -m film fill all=NAME",
+   "which": "The controller of clips 2 and 5: the list of package 3 that has all steps together on all 150 requests, also if a list with one step alone delivers more. If there are several such lists, the one that was submitted first."
   },
   "feel": {
-   "waits": "the step feel verified"
+   "batch": null,
+   "controller": "known",
+   "steps": [
+    "feel"
+   ],
+   "label": "feeling alone",
+   "waits": "the list with the step feel alone: python -m film fill feel=NAME",
+   "which": "The step of clip 3 alone, so that the clip shows what this step changes and no other."
   },
-  "view": {
-   "waits": "the step that sees the overhead cabinet verified"
+  "cabinet": {
+   "batch": null,
+   "controller": "camera",
+   "steps": [
+    "cabinet"
+   ],
+   "label": "looking for the cabinet alone",
+   "waits": "the list with the step cabinet alone: python -m film fill cabinet=NAME",
+   "which": "The view step of clip 4: the switch that looks for the wall cabinet in the frame that the robot takes anyway, alone. Not rears and not second, which has another camera."
   },
   "arm": {
    "waits": "package 4 merged"
@@ -104,7 +123,7 @@
   "2-grid-familiar": {
    "kind": "grid",
    "of": [
-    "best"
+    "all"
    ],
    "condition": "firstbuild",
    "rule": {
@@ -117,7 +136,7 @@
   "2-grid-unfamiliar": {
    "kind": "grid",
    "of": [
-    "best"
+    "all"
    ],
    "condition": "firstbuild",
    "rule": {
@@ -148,12 +167,12 @@
    },
    "count_first": 150
   },
-  "4-unseen-cabinet": {
+  "4-cabinet-failure": {
    "kind": "single",
    "of": [
     "camera"
    ],
-   "condition": "firstbuild",
+   "condition": "none",
    "rule": {
     "first_where": {
      "camera": {
@@ -166,13 +185,13 @@
    },
    "count_first": 150
   },
-  "4-unseen-cabinet-fixed": {
+  "4-cabinet-fixed": {
    "kind": "pair",
    "of": [
     "camera",
-    "view"
+    "cabinet"
    ],
-   "condition": "firstbuild",
+   "condition": "none",
    "rule": {
     "first_where": {
      "camera": {
@@ -188,12 +207,12 @@
   "5-still-failing": {
    "kind": "single",
    "of": [
-    "best"
+    "all"
    ],
    "condition": "firstbuild",
    "rule": {
     "first_where": {
-     "best": {
+     "all": {
       "delivered_with_touch": false,
       "cause": "leading"
      }
@@ -252,7 +271,7 @@
     }
    },
    {
-    "clip": "4-unseen-cabinet-fixed",
+    "clip": "4-cabinet-fixed",
     "title": "The cabinet the camera missed",
     "text": "Left: the arm hits a wall cabinet it did not see. Right: the version that looks for it first.",
     "cut": {

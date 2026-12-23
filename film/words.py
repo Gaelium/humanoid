@@ -24,6 +24,10 @@ PHASES = {"Stand by": "wait", "Approach": "drive to the place", "Park": "stop th
           "Separate": "part the hands", "Clear donor": "move the first hand away", "Lower": "carry it down", "Press": "press down", "Wipe": "wipe",
           "Approach support": "carry it down", "Tare": "hold still to measure", "Place": "set it down", "Land": "set it down", "Release": "open the fingers", "Clear": "move the hand away",
           "Clear lip": "move the hand out", "Withdraw": "take the hand away", "Settle": "wait", "Tuck": "fold the other arm away"}
+# The switches of package 3 (control/__init__.py, score/controllers.py): what each of them adds, for a stranger
+STEPS = dict(feel="feels for the table", look="looks again", centre="centres the hands", retry="tries twice", clear="clears the way", roomy="plans with more room", wide="searches longer",
+             cabinet="looks for the cabinet", rears="looks for the side walls", second="second camera")
+OLD = "Old scoring rule, from before 23 December 2026, 13:00 UTC: a hit shorter than 20 ms does not count, however hard"
 CONTROLLERS = dict(known="told where everything is", camera="works from one camera picture")
 STAGES = dict(reaching="it went wrong before the hand closed", gripping="it went wrong while the hand closed", carrying="it went wrong between the grip and the release",
               releasing="it went wrong while letting go or after it", refusing="it found no safe way", controller="its program broke or ended the run too early",
@@ -31,6 +35,7 @@ STAGES = dict(reaching="it went wrong before the hand closed", gripping="it went
 SIDE = dict(a="left", b="right")
 PARTS = (("l(pad|strip|nose|stem)|r(pad|strip|nose|stem)", "fingers"), ("palm|carrier|guide", "hand"), ("yoke|pitch.*|gear.*|pinion.*|spindle|trunnion", "wrist"),
          ("fore|riser|drop|yawcase|beltcase", "forearm"), ("upper|block|ballast", "upper arm"))
+WHEELS = dict(lefttire="left wheel", righttire="right wheel")
 ROOM = (("surface", "table"), ("draining_board", "draining board"), ("basin", "sink floor"), ("upper_unit", "wall cabinet"), ("tine.*|wire.*|basket.*", "dish rack"),
         ("lip.*|tap|spout", "sink"), ("neighbor.*", "canister"), ("back_wall|partition.*", "wall"), ("side_return|opposite_return|observed_side.*", "side panel"),
         ("upper_shelf|shelf_side.*", "shelf"), ("lintel|sill|side.*|inside_back", "cabinet"), ("case|plinth|panel.*|knob.*|edge.*|bench", "cabinet below"), ("floor", "floor"))
@@ -48,7 +53,9 @@ def noun(r):
 
 
 def part(name):
-    """-> words for a geom of the robot, or None"""
+    """-> words for a geom of the arms or a wheel, or None"""
+    if name in WHEELS:
+        return WHEELS[name]
     if name[:1] in SIDE and (word := lookup(name[1:], PARTS)):
         return f"{SIDE[name[0]]} {word}"
     return None
@@ -83,29 +90,77 @@ def hit(a, b, article, task, missed=(), verb="hit"):
 
 
 def phase(name):
-    """A step of the program in words: what the robot is trying, not what happens. One that is not listed keeps its name. A "+" marks
-    a phase that a controller has added."""
+    """A step of the program in words: what the robot is trying, not what happens. One that is not listed keeps its name."""
     plain = name.lstrip("+")
-    if plain.startswith("feel"):
-        return "feel for the table"
-    return PHASES.get(plain, plain.lower()) + " (extra step)" * name.startswith("+")
+    return PHASES.get(plain, plain.lower())
+
+
+def steps(take):
+    """The steps of a run in words, in order: [(time, words)]. A "+" marks a phase that package 3's controller has added (control/). What such a step is for
+    depends on where it stands: before the first grip it belongs to feeling, looking or thinking, after it to a second attempt."""
+    r = take["record"]
+    names, parts = [name for name, _ in take["about"]["phases"]], r["metrics"].get("controller") or {}
+    ground = "surface" if r["request"]["task"] in ("shelf", "sink", "rack") else "table"
+    gripped, again, felt, out = False, False, False, []
+    for n, (name, t) in enumerate(take["about"]["phases"]):
+        extra, first = name.startswith("+"), name.lstrip("+").split()[0]
+        if not extra:
+            again |= name == "Grip" and gripped
+            text = phase(name)
+            if name == "Grip":
+                text += " and centre the hands" * bool((parts.get("centre") or {}).get("on"))
+                text = "second attempt: " * again + text
+                gripped, felt = True, False
+        elif first == "feel":
+            text, felt = f"feel for the {ground}", True
+        elif first == "Look":
+            text = "look again from close by"
+        elif first == "Think":
+            text = "stand still and think longer"
+        elif first == "Probe":
+            text = "take the hand back" if felt and "+feel" not in names[n + 1:] else f"bring a hand over to feel for the {ground}"
+        elif first == "Back":
+            text = f"lift the hand off the {ground}" if felt else "the grip failed: let go and move back"
+        elif first == "Clear":
+            text = "clear the way first"
+        elif gripped:                                               # control/core.py plays the way in once more
+            text = f"second attempt: {phase(name)}"
+        else:
+            text = f"{phase(name)} (extra step)"
+        out.append((t, text))
+    return out
 
 
 def room(r):
     return "familiar room" if r["request"]["familiar"] else "unfamiliar room"
 
 
-def controller(r):
-    """The controller with its switches, for example: camera (works from one camera picture) + feel"""
-    on = [k if v is True else f"{k} {v}" for k, v in sorted(r["options"].items())]
-    on += [r["body"]] * (r["body"] != "outboard155") + [f"{r['hand']} hand"] * (r["hand"] != "broad")
-    return f"{r['controller']}: {CONTROLLERS.get(r['controller'], r['controller'])}" + "".join(f" + {x}" for x in on)
+def switches(options):
+    """The switches that are on, those of the planner among them: {name: settings or True}"""
+    flat = {**{k: v for k, v in options.items() if k != "planner"}, **(options.get("planner") or {})}
+    order = [*STEPS, *sorted({*flat} - {*STEPS})]
+    return {k: flat[k] for k in order if flat.get(k)}
+
+
+def controller(r, short=False):
+    """The controller with its switches, for example: camera: works from one camera picture + feels for the table. short: for a line that is full, with the
+    names of the switches alone."""
+    on, more = switches(r["options"]), [r["body"]] * (r["body"] != "outboard155") + [f"{r['hand']} hand"] * (r["hand"] != "broad")
+    if short and len(on) > 1:
+        return f"{r['controller']} controller + {', '.join([*on, *more])}"
+    return f"{r['controller']}: {CONTROLLERS.get(r['controller'], r['controller'])}" + "".join(f" + {x}" for x in [*(STEPS.get(k, k) for k in on), *more])
+
+
+def settings(r):
+    """Switches that run with numbers of their own, for the small print: feel with beside 0.015"""
+    return ", ".join(f"{k} with " + " and ".join(f"{a} {b}" for a, b in v.items()) for k, v in switches(r["options"]).items() if isinstance(v, dict))
 
 
 def errors(c, short=False):
     """The injected errors: known to the viewer, hidden from the controller. Only the joints are drawn between a least and a most
     (score/conditions.py), so only they are off by "up to" something. The scene moves by exactly this much, in a drawn direction."""
-    name = dict(none="no errors", firstbuild="errors of a first build", mid="medium errors", tuned="errors of a tuned robot").get(c["name"], c["name"])
+    name = {"none": "no errors", "firstbuild": "errors of a first build", "mid": "medium errors", "tuned": "errors of a tuned robot", "firstbuild-high": "errors of a first build, but higher",
+            "mid-high": "medium errors, but higher"}.get(c["name"], c["name"])
     numbers = [f"scene shifted by {c['pos_mm']:g} mm"] * bool(c["pos_mm"]) + [f"{abs(c['low_mm']):g} mm {'higher' if c['low_mm'] > 0 else 'lower'}"] * bool(c["low_mm"])
     numbers += [f"joints off by up to {np.degrees(c['zero_mrad'] / 1e3):.1f} degrees"] * bool(c["zero_mrad"])
     numbers += [f"slack {np.degrees(c['play_mrad'] / 1e3):.1f} degrees"] * bool(c["play_mrad"]) + [f"grip friction at {100 * c['mu_scale']:.0f}%"] * (c["mu_scale"] != 1.)
@@ -194,21 +249,32 @@ def grip(r, hands):
     return how and (f"{name} did not get a firm grip on the {it}" + " at first" * (how == "late"), "no firm grip at first" if how == "late" else "did not get a firm grip", who) or None
 
 
+def hard(r, take, accident):
+    """The first hard hit of a run (metrics.hits, score/verdict.py), or None when it is the accident itself: the same limb on the same thing, not apart for AGAIN.
+    accident: (robot geom, other geom, first touch) or None. A record from before the rule for hits has none."""
+    task, article = r["request"]["task"], take["about"]["article"]
+    what = lambda a, b: {part(a) or thing(a, article, task), part(b) or thing(b, article, task)}
+    z = min(verdict.hard_hits(r), key=lambda z: z["start"], default=None)
+    if z and accident and what(z["part"], z["thing"]) == what(*accident[:2]) and z["end"] > accident[2] - AGAIN:
+        return None
+    return z
+
+
 def moments(take):
-    """What a viewer should see happen, in order: [{t, text, short, bad, at, counts, missed, brief}]. Times are those of the scorer, only that
+    """What a viewer should see happen, in order: [{t, text, short, bad, at, counts, missed, brief, hard}]. Times are those of the scorer, only that
     of a contact is its first touch, see began.
     at      where: places, or "article" or the letter of a hand, which film/draw.py looks up
-    counts  this alone costs the headline. A run that fails by a hard hit alone (score/verdict.py) has no accident: its first hit is told, with the
-            time and force in metrics.hits
+    counts  this alone costs the headline
+    hard    the first hard hit, with the time and force in metrics.hits. It is told in every run that failed, whatever else went wrong there
     missed  the part, when the camera had missed what was touched, else ""
     brief   a contact without 20 ms in one piece: no collision for the scorer. Named when the camera had missed the part, or when the run
             is delivered, because a viewer can see it"""
     r, about = take["record"], take["about"]
     m, article, task = r["metrics"], about["article"], r["request"]["task"]
-    seen, missed, out, lost = m.get("observed") or dict(touches=[], accident_s=None), unseen(r), [], not r["delivered_with_touch"]
+    seen, missed, out, lost, accident = m.get("observed") or dict(touches=[], accident_s=None), unseen(r), [], not r["delivered_with_touch"], None
 
-    def add(t, text, short, bad=True, at=(), counts=False, missed="", brief=False):
-        out.append(dict(t=float(t), text=text, short=short, bad=bad, at=list(at), counts=counts, missed=missed, brief=brief))
+    def add(t, text, short, bad=True, at=(), counts=False, missed="", brief=False, hard=False):
+        out.append(dict(t=float(t), text=text, short=short, bad=bad, at=list(at), counts=counts, missed=missed, brief=brief, hard=hard))
     pressed, t0 = [z for z in seen["touches"] if z["peak_N"] > verdict.TOUCH_N], seen["accident_s"]
     if t0 is not None:
         a, b, at = contact(take, t0) or (*m["interference"], None)
@@ -219,16 +285,16 @@ def moments(take):
             pressed = [y for y in pressed if y is not z]
             text += f" with up to {z['peak_N']:.0f} N"
         t1, at = began(take, a, b, t0, at)
+        accident = a, b, t1
         add(t1, text, few, at=[at] * (at is not None), counts=True, missed=thing(b, article, task) * (b in missed))
-    elif lost and verdict.headline(r, hits=False):
-        z = verdict.hard_hits(r)[0]
+    if lost and (z := hard(r, take, accident)):
         a, b = z["part"], z["thing"]
         text, few = hit(a, b, article, task, missed)
         at = next((y[3] for y in take["touches"] if {a, b} == {*y[1:3]} and z["start"] - .006 <= y[0] <= z["end"] + .006), None)       # a take has one look per 5 ms: a short hit may lie between
         add(z["start"], f"{text}{',' * (b in missed)} with {beside(z['peak_N'], verdict.HIT_N)} N, {verdict.HIT_N:.0f} N is allowed", few, at=[at] * (at is not None), counts=True,
-            missed=thing(b, article, task) * (b in missed))
+            missed=thing(b, article, task) * (b in missed), hard=True)
     first = next((z for z in take["touches"] if z[2] in missed or not lost and t0 is None), None)
-    if first and not (out and out[0]["missed"] and first[0] >= out[0]["t"] - 1e-6):
+    if first and not any(z["missed"] and first[0] >= z["t"] - 1e-6 for z in out):
         text, few = hit(first[1], first[2], article, task, missed, "brushed")
         add(first[0], text, few, lost, [first[3]], missed=thing(first[2], article, task) * (first[2] in missed), brief=True)
     for z in pressed:
@@ -295,9 +361,10 @@ def reason(r, moments):
     if not r["executed"]:
         return "The robot did not move."
     if r["delivered_with_touch"]:
-        return f"No collision, no drop, and nothing was pressed too hard. {goal(r)}." + "".join(f" {z['text']}, too briefly to count." for z in moments if z["brief"])
+        return f"No collision, no drop, and nothing was pressed too hard. {goal(r)}." + "".join(f" {z['text']}, too briefly {'and too lightly ' * verdict.knows_hits(r)}to count." for z in moments if z["brief"])
     first, touch = decided(r, moments)
-    what = [z["text"] for z in ([first] if touch in (None, first) else [first, touch]) if z]
+    told = [z for z in ([first] if touch in (None, first) else [first, touch]) if z]
+    what = [z["text"] for z in told + [z for z in moments if z["hard"] and z not in told]]
     end = ending(r)[0]
     if end or touch:
         what.append(end or "The end state is right, but that alone counts as a failure")
@@ -375,14 +442,22 @@ def told(ref):
     return f"{done} of {of} requests delivered by this controller with these errors" + (f" ({ref['label']})" if ref.get("label") else "") if of else "There is no count yet: the batch is not finished"
 
 
+def ruled(r, ref):
+    """Names the old rule on an end card when the count (ref["old"], see film/pick.py) or the verdict follows it, else nothing. A run that a new scorer judged may
+    stand beside a count by the old rule: when the two rules part over this very run, the card says so."""
+    if not (ref.get("old") or not verdict.knows_hits(r)):
+        return ""
+    return OLD + ". In the count this run is delivered" * (verdict.headline(r, hits=False) and not r["delivered_with_touch"])
+
+
 def source(take, label=""):
-    ref = take["ref"]
-    return f"{label + ', ' if label else ''}batch {ref['batch']}, request {ref['index']} of {take['record']['request']['set']}, commit {take['commit'][:9]}"
+    ref, more = take["ref"], settings(take["record"])
+    return f"{label + ', ' if label else ''}batch {ref['batch']}, request {ref['index']} of {take['record']['request']['set']}, commit {take['commit'][:9]}" + f", {more}" * bool(more)
 
 
 def said(take, moments, ref):
     """Everything that the clips say about one run, by where it stands. moments: those of this module for this take."""
     r = take["record"]
-    return dict(title=TASKS[r["request"]["task"]], where=room(r), controller=controller(r), errors=errors(r["condition"]), errors_short=errors(r["condition"], True),
-                asked=asked(r), steps=[(name, phase(name)) for name, _ in take["about"]["phases"]] if r["executed"] else [], moments=moments, reason=reason(r, moments), cause=cause(r),
-                short="" if r["delivered_with_touch"] else short(r, moments), count=told(ref), source=source(take))
+    return dict(title=TASKS[r["request"]["task"]], where=room(r), controller=controller(r), controller_short=controller(r, True), errors=errors(r["condition"]),
+                errors_short=errors(r["condition"], True), asked=asked(r), steps=steps(take) if r["executed"] else [], moments=moments, reason=reason(r, moments), cause=cause(r),
+                short="" if r["delivered_with_touch"] else short(r, moments), count=told(ref), rule=ruled(r, ref), source=source(take))
