@@ -14,7 +14,7 @@
 #endif
 
 typedef struct {
-    int a, b;                                           /* the pair, the robot's part first */
+    int a, b;                                           /* the pair: the robot's part first, of two robot parts the lower number */
     long long first, last, pressed;                     /* steps; pressed: how many of them with a force */
     double now, peak, sum;                              /* N, over all contact points of the pair */
 } Row;
@@ -43,7 +43,7 @@ void look(Eye *e, long long s) {
             continue;
         a = e->alias[a];
         b = e->alias[b];
-        if (e->own[b] && !e->own[a]) {
+        if (e->own[b] && (!e->own[a] || b < a)) {       /* two fingers come in either order: one row for both */
             int x = a;
             a = b;
             b = x;

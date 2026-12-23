@@ -198,7 +198,8 @@ def moments(take):
     """What a viewer should see happen, in order: [{t, text, short, bad, at, counts, missed, brief}]. Times are those of the scorer, only that
     of a contact is its first touch, see began.
     at      where: places, or "article" or the letter of a hand, which film/draw.py looks up
-    counts  this alone costs the headline
+    counts  this alone costs the headline. A run that fails by a hard hit alone (score/verdict.py) has no accident: its first hit is told, with the
+            time and force in metrics.hits
     missed  the part, when the camera had missed what was touched, else ""
     brief   a contact without 20 ms in one piece: no collision for the scorer. Named when the camera had missed the part, or when the run
             is delivered, because a viewer can see it"""
@@ -219,8 +220,15 @@ def moments(take):
             text += f" with up to {z['peak_N']:.0f} N"
         t1, at = began(take, a, b, t0, at)
         add(t1, text, few, at=[at] * (at is not None), counts=True, missed=thing(b, article, task) * (b in missed))
+    elif lost and verdict.headline(r, hits=False):
+        z = verdict.hard_hits(r)[0]
+        a, b = z["part"], z["thing"]
+        text, few = hit(a, b, article, task, missed)
+        at = next((y[3] for y in take["touches"] if {a, b} == {*y[1:3]} and z["start"] - .006 <= y[0] <= z["end"] + .006), None)       # a take has one look per 5 ms: a short hit may lie between
+        add(z["start"], f"{text}{',' * (b in missed)} with {beside(z['peak_N'], verdict.HIT_N)} N, {verdict.HIT_N:.0f} N is allowed", few, at=[at] * (at is not None), counts=True,
+            missed=thing(b, article, task) * (b in missed))
     first = next((z for z in take["touches"] if z[2] in missed or not lost and t0 is None), None)
-    if first and not (t0 is not None and out[0]["missed"] and first[0] >= out[0]["t"] - 1e-6):
+    if first and not (out and out[0]["missed"] and first[0] >= out[0]["t"] - 1e-6):
         text, few = hit(first[1], first[2], article, task, missed, "brushed")
         add(first[0], text, few, lost, [first[3]], missed=thing(first[2], article, task) * (first[2] in missed), brief=True)
     for z in pressed:
@@ -308,7 +316,8 @@ def cause(r):
         elif pose and not pose["meets"]:
             said = misjudged(pose, it)
         else:
-            said = f"the robot had not seen the {thing(m['interference'][-1], (), r['request']['task'])}"
+            met = m.get("interference") or [z["thing"] for z in verdict.hard_hits(r)[:1]]         # as score/verdict.py takes it: a hit between two looks is in no interference
+            said = f"the robot had not seen the {thing(met[-1], (), r['request']['task'])}"
     elif why == "gripping" and m.get("first_loss") and "acquire" in r["events"]:
         said = "it did not get a firm grip" + " at first" * (hold(r, "a") == "late")
     else:

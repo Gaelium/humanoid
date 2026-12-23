@@ -4,6 +4,9 @@
     python -m bodies.trial jobs           writes those lists again
     python -m bodies.trial paired --base BASE --batch BATCH       request by request against outboard155, once both have run
 
+Both sides are judged by one rule for hard hits, and the output says by which: a run without a list of its hits, made before 23 December 2026, 13:00
+UTC, takes that rule from both. So base02 stays the base for the lists p6-cmp and p6-screen-f, which ran before it. base03 is for later ones.
+
 Takes the parameters of ``score.run:one`` and returns its answer. outboard155 is planned as package 2 plans it. Any
 other body goes through ``planner.plan_case``, so a refusal carries its reason; room, errors, robot, controller and
 scoring stay package 2's. Planner switches are refused there, because they were written for the reference body.
@@ -73,8 +76,22 @@ def one(p):
             controllers.WHERE.update(where)
 
 
+def one_rule(base, others):
+    """The base and the other batches by one rule for hard hits. As in score.compare the runs that both sides have decide, for the whole
+    call. -> (base, others, a sentence that says by which)"""
+    from . import table
+    key = lambda r: (r["controller"], r["condition"]["name"], r["request"]["set"], r["request"]["index"])
+    both, sides = {key(r) for r in base} & {key(r) for rs in others for r in rs}, [base, *others]
+    runs, rule = table.one_rule([r for rs in sides for r in rs], [r for rs in sides for r in rs if key(r) in both])
+    runs = iter(runs)
+    base, *others = [[next(runs) for _ in rs] for rs in sides]
+    return base, others, rule
+
+
 def paired(base, other):
-    """{(body, controller, condition, rooms): counts} over the requests both have, with touch: both, only one of them, neither."""
+    """{(body, controller, condition, rooms): counts} over the requests both have, with touch: both, only one of them, neither. By one rule for hard hits."""
+    base, (other,), _ = one_rule(base, [other])
+
     def table(records):
         out = {}
         for r in records:
@@ -119,9 +136,10 @@ def main():
     from simq import store
     from .table import runs
     read = lambda batch: list(runs(map(json.dumps, store.results(batch))))
-    base = read(a.base)
-    for batch in a.batch:
-        for key, z in sorted(paired(base, read(batch)).items()):
+    base, others, rule = one_rule(read(a.base), [read(batch) for batch in a.batch])
+    print(rule)
+    for other in others:
+        for key, z in sorted(paired(base, other).items()):
             print(*key, " ".join(f"{k}: {v}" for k, v in z.items()))
 
 

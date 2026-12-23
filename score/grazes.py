@@ -6,8 +6,8 @@ the second observer of every run of score.run and only reads. For the compiled s
 less than stopping there (``cost``); for the Python stepper, or without that build, numpy does the same (``watch``).
 
 One graze is one pair of geoms, from its first contact to a pause of more than GAP. Its force is the normal force summed over all contact points
-of the pair, in N. A run keeps the hits (metrics.hits): the grazes above verdict.HIT_N of anything but a fingertip on the supporting
-surface. That one has its own rule (score/observe.py). A hit costs the headline and nothing else (score/verdict.py).
+of the pair, in N. A finger is three shapes that count as one part. A run keeps the hits (metrics.hits): the grazes above verdict.HIT_N of anything
+but a fingertip on the supporting surface. That one has its own rule (score/observe.py). A hit costs the headline and nothing else (score/verdict.py).
 
 A batch from before 23 December 13:00 UTC has no such list. It can be scanned afterwards: its jobs are run again, and where the final state
 is the same to the bit, the hits belong to the old row as well.
@@ -16,6 +16,9 @@ is the same to the bit, the hits belong to the old row as well.
     python -m simq submit --batch SCAN --track pkg2 --entry score.grazes:one --jobs jobs.jsonl --timeout 3000
     python -m score.grazes show BATCH SCAN                               what the 20 ms rule leaves out
     python -m score.grazes join BATCH SCAN --name NEW                    BATCH judged by the rules of today, as batch NEW
+
+Of a run that is in two of the scans, ``join`` takes the later one. base03 is base02 with pkg2-r4graze and, for the 79 jobs in which two fingers of a hand
+pressed on each other, pkg2-r6finger: the scans before 23 December 16:00 UTC had split the force of such a pair over two rows.
 
 Submit the scan from a commit that has the controller and planners of BATCH, so a batch of package 3 from its own branch. ``join`` never touches
 BATCH. A run whose final state differs keeps its old verdict and has no list, and then score.table and compare use the old rule and say so.
@@ -163,7 +166,7 @@ class Grazes:
         for j in np.flatnonzero(self.bad[pairs[:, 0], pairs[:, 1]]):
             a, b = (int(self.alias[x]) for x in pairs[j])
             mj.mj_contactForce(self.robot.m, v, j, self.wrench)
-            force[(b, a) if self.own[b] and not self.own[a] else (a, b)] += max(0., float(self.wrench[0]))
+            force[(b, a) if self.own[b] and (not self.own[a] or b < a) else (a, b)] += max(0., float(self.wrench[0]))      # two fingers come in either order
         for k, f in force.items():
             self.add(k, t, t, int(f > 0.), f, f, tick)
         if tick and force:

@@ -24,7 +24,7 @@ import film as package
 from film import beside, board, clip, draw, match, pick, proof, reel, replay as again, shoot, view, words
 from rig import g7 as sim, record
 from robot.home import state_hash
-from score import closed, conditions, controllers, leaks, sets
+from score import closed, conditions, controllers, leaks, sets, verdict
 from tests.test_score_verdict import run as made
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -339,6 +339,30 @@ class Pictures(unittest.TestCase):
         z = words.moments(self.take(fine, [(5.6, "aupper", "side_return")]))
         self.assertEqual(([x["bad"] for x in z], words.reason(fine, z)), ([False], "No collision, no drop, and nothing was pressed too hard. The mug ended 5 mm from its goal, 25 mm is allowed. "
                                                                                    "The left upper arm brushed the side panel, too briefly to count."))
+
+    def test_a_hard_hit_alone_has_its_own_sentence(self):
+        """Requests 74 and 149 of base03, known, firstbuild, and one with a cabinet that the camera missed. No 20 ms in one piece, so no accident is on record."""
+        hit = lambda part, thing, start, ms, force: dict(kind="room", part=part, thing=thing, phase="Reach", start=start, end=start + ms / 1e3, pressed_ms=ms, looks=0, peak_N=force, Ns=.4, counted=False)
+        fine = "The end state is right, but that alone counts as a failure."
+        r = made(hits=[hit("abeltcase", "upper_unit", 4.58325, 1.5, 260.62), hit("aupper", "side_return", 4.9, 1., 40.)], end_mm=5.)
+        self.assertEqual((r["delivered"], r["delivered_with_touch"], r["cause"]), (True, False, "reaching"))
+        z, = words.moments(self.take(r))                                    # no look of the take fell into it
+        self.assertEqual((z["t"], z["text"], z["short"], z["at"], z["bad"], z["counts"], z["missed"]),
+                         (4.58325, "The left forearm hit the wall cabinet with 261 N, 10 N is allowed", "hit the wall cabinet", [], True, True, ""))
+        self.assertEqual((words.reason(r, [z]), words.short(r, [z])), (f"{z['text']}. {fine}", "hit the wall cabinet"))
+        self.assertEqual(words.cause(r), "Cause: reaching, it went wrong before the hand closed")
+        r = made(hits=[hit("aupper", "side_return", 4.98925, 2.5, 10.04)], interference=["aupper", "side_return"], end_mm=5.)
+        z, = words.moments(self.take(r, [(4.9, "aupper", "side_return"), (4.99, "aupper", "side_return")]))
+        self.assertEqual((z["t"], z["text"], z["at"]), (4.98925, "The left upper arm hit the side panel with 10.04 N, 10 N is allowed", [[0., 0., 1.]]))
+        for met, looks in ((None, []), (["abeltcase", "upper_unit"], [(4.585, "abeltcase", "upper_unit")])):        # between two looks, and seen by one: told once
+            r = made(hits=[hit("abeltcase", "upper_unit", 4.58325, 1.5, 260.62)], interference=met, unseen=["upper_unit"], pose=dict(meets=True), end_mm=5.)
+            z, = words.moments(self.take(r, looks))
+            self.assertEqual((z["text"], z["missed"]), ("The left forearm hit the wall cabinet, which the robot had not seen, with 261 N, 10 N is allowed", "wall cabinet"))
+            self.assertEqual((r["cause"], words.cause(r), words.short(r, [z])), ("seeing", "Cause: seeing, the robot had not seen the wall cabinet", "hit unseen cabinet"))
+        r = made([("place", 16.)], hits=[hit("abeltcase", "upper_unit", 4.58325, 1.5, 260.62)], unseen=["upper_unit"], pose=dict(meets=True), end_mm=60.)      # not by the hit alone
+        self.assertEqual((words.moments(self.take(r)), words.cause(r)), ([], "Cause: seeing, the robot had not seen the wall cabinet"))
+        old = verdict.by_the_old_rule(made(hits=[hit("abeltcase", "upper_unit", 4.58325, 1.5, 260.62)], end_mm=5.))
+        self.assertEqual((words.moments(self.take(old)), words.cause(old)), ([], ""))
 
     def test_the_cabinet_comes_before_the_tipping_that_it_brought_about(self):
         """Request 76 of base02, camera, none: the wrist chatters along the unseen cabinet from 5.475 s on, the robot nearly tips at 5.535 s, and the scorer has its

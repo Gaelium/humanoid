@@ -14,7 +14,9 @@ What holds for code that uses Python as usual
         goes to /dev/null, and its refusals go straight to the scorer, on a pipe of which no fork has the reading end. Nor can it
         leave a mark on the process it was forked from: os.sched_setaffinity, sched_setscheduler, sched_setparam and setpriority work
         for the caller itself only, and signals and limits for other processes are refused by the hook. A try fails the job. So none can
-        read what another left, but for the flags of the shared pipes named below.
+        read what another left, but for the flags of the shared pipes named below. Two deliberate detours still set the processors of
+        the parent, and nothing reports them: importing posix afresh after taking it out of sys.modules, and taking the original function
+        out of the closure of the one that stands in its place.
     The way out. A command is a fixed row of numbers and a phase name. A program is unpickled from a short list of classes only,
         with the same hook switched on.
     The clock and draws of its own. The commands of a scored run come from there, one per reading. ``check`` then drives a second

@@ -8,7 +8,8 @@
 
 Success is package 2's headline, delivered with touch: a deliberate fingertip touch on the support is allowed up to
 the force limit of score/verdict.py. Plain delivered and strict stand beside it. All three stay empty until runs of
-every body exist, and a planning screen is never used in their place. The rule of the brief is applied only then:
+every body exist, and a planning screen is never used in their place. All bodies are judged by one rule for hard hits, and the output says
+by which (``one_rule``). The rule of the brief is applied only then:
 of the bodies cheaper than the present one, recommend the cheapest that is within 5 points of the best body and
 lands under 5,000 dollars with a 10 percent reserve. Buying is the owner's decision.
 """
@@ -35,6 +36,20 @@ def runs(lines, condition=None, controller=None):
         for r in answer.get("runs", [answer]):
             if r.get("format") == "run/1" and condition in (None, r["condition"]["name"]) and controller in (None, r["controller"]):
                 yield r
+
+
+def one_rule(runs, compared=None):
+    """One rule for hard hits on every side, as score.compare has it. When one of the runs that are ``compared`` (all, unless named) was made before that rule
+    and holds no list of its hits, every run is judged without it (score/verdict.py). -> (runs, a sentence that says by which)"""
+    from score import table, verdict
+    runs = list(runs)
+    compared = runs if compared is None else compared
+    _, old = table.even(compared)
+    if old:
+        return [verdict.by_the_old_rule(r) for r in runs], old
+    z = table.hard(compared)
+    where = "; ".join(f"{k}: {', '.join(map(str, v))}" for k, v in z["taken_from"].items())
+    return runs, f"Hits above {z['limit_N']:g} N, however short, count on every side: they took {z['taken']} of {z['runs']} executed runs from the headline" + f" ({where})" * bool(where)
 
 
 def success(records):
@@ -83,7 +98,8 @@ def rule(rows, points, ceiling, present=PRESENT):
 
 
 def build(records=(), hand_usd=None):
-    rates = cost.rates()
+    rates, records = cost.rates(), list(records)
+    records, hits = one_rule(records) if records else (records, None)
     results = success(records)
     unknown = set(results) - set(ROBOTS)
     if unknown:
@@ -108,7 +124,7 @@ def build(records=(), hand_usd=None):
     pick, why = rule(rows, rates["points_from_best"], rates["ceiling_usd"])
     if pick and not rows[pick]["commercial_use"]:
         why += "; its licence bans commercial use, so only if the design is never sold"
-    return dict(rows=rows, recommend=pick, why=why, base=STRAIGHT, cost_rules=rates["rules"], screen={k: v for k, v in screen.items() if k != "bodies"},
+    return dict(rows=rows, recommend=pick, why=why, base=STRAIGHT, hits=hits, cost_rules=rates["rules"], screen={k: v for k, v in screen.items() if k != "bodies"},
                 hand_usd=hand_usd, points=rates["points_from_best"], ceiling=rates["ceiling_usd"], scope=rates["scope"], tax=float(rates["sales_tax"]), duty_china=float(rates["duty_china"]),
                 duty_range=[float(rates["duty_low"]), float(rates["duty_high"])],
                 reserve=float(rates["reserve"]))
@@ -124,6 +140,8 @@ def show(t):
               f"{share(r['planned']):>8} {r['delivered_usd']:>9,.2f} {r['with_reserve']:>9,.2f} "
               f"{r['unconfirmed'][0]:>4}/{r['unconfirmed'][1]:<3} l.  {'yes' if r['commercial_use'] else 'NO':11}  "
               f"{' '.join(r['cannot_plan'] or []) or '-' if r['planned'] else 'screen not run'}")
+    if t["hits"]:
+        print(t["hits"])
     for body, r in t["rows"].items():
         if r["licence_link"]:
             print(f"Licence of {body}: {r['licence']} {r['licence_link']} (read {r['licence_read']})")
