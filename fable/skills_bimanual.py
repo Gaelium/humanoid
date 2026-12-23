@@ -539,12 +539,15 @@ def article_pose(world, art, art0):
 class Bimanual:
     """Two-hand acquisition, rigid carry, reorientation and release of a walled article."""
 
-    def __init__(self, case, room, need=.008, margin=.012, seed=0, budget=1500, checks=140000, **tune):
+    def __init__(self, case, room, need=.008, margin=.012, seed=0, budget=1500, checks=140000, extra=0., **tune):
         self.case = case
         self.room = d = room
         self.c = settings(case, room)
-        self.w = ExactWorld(self.c, margin)
-        self.p = Planner(self.w, need=need, seed=seed)
+        self.near, self.carry = NEAR + extra, CARRY + extra     # m, ``extra``: clearance beyond the usual, everywhere (control/roomy.py)
+        self.extra = extra
+        self.w = ExactWorld(self.c, margin + extra)
+        self.p = Planner(self.w, need=need + extra, seed=seed)
+        self.p.grasp += extra
         self.budget = budget
         self.limit = checks
         self.tune = tune
@@ -599,7 +602,8 @@ class Bimanual:
         elif k == "plate":
             out = [("down", 0., -.019), ("down12", 0., -.012), ("slant30", .524, -.033)]
         else:
-            out = [("down", 0., .018), ("level", DOWN, -.029), ("slant60", 1.047, -.019), ("slant45", .785, -.010)]
+            # With more room the carrier stays 8 mm further above the rim: planned 3 mm above it, it lands there when the hands are low.
+            out = [("down", 0., .018), ("level", DOWN, -.037 if self.extra else -.029), ("slant60", 1.047, -.019), ("slant45", .785, -.010)]
         only = self.tune.get("only")
         return [f for f in out if not only or f[0] in only.split(",")]
 
@@ -739,8 +743,9 @@ class Bimanual:
         if key not in self.fit:
             tips, rest, pinch, fingers, body = hand_fit(self.w, tag, hold, self.art0[3], self.gap)
             self.p.calls += 3
-            self.fit[key] = (bool(tips >= .0008 and rest >= self.p.grasp and pinch and fingers >= .0005
-                                  and body >= NEAR), float(fingers))
+            self.fit[key] = (bool(tips >= .0008 and rest >= self.p.grasp and pinch
+                                  and fingers >= .0005 + self.tune.get("above", 0.)
+                                  and body >= self.near), float(fingers))
         return self.fit[key][0]
 
     def reject(self, stage, why=None):
@@ -880,10 +885,10 @@ class Bimanual:
         placed_pose = tuple(article_pose(w, end, a0))
         released = opened.moved(article=placed_pose)
         c, pair, fixed = p.clearance(opened, q_grip)
-        if not fixed or c < NEAR:
+        if not fixed or c < self.near:
             return self.reject("enter", pair)
         c, pair, fixed = p.clearance(released, q_put)
-        if not fixed or c < NEAR:
+        if not fixed or c < self.near:
             return self.reject("withdraw", pair)
         # Entry: straight down the wall from above the rim.
         entry = why = None
@@ -893,7 +898,7 @@ class Bimanual:
             frames, why = self.frames(pre, grip, branches, base)
             if frames is None:
                 continue
-            ok, c_in, why = self.sweep(opened, frames, NEAR)
+            ok, c_in, why = self.sweep(opened, frames, self.near)
             if ok:
                 entry = pre, frames[0]
                 break
@@ -914,7 +919,7 @@ class Bimanual:
                 frames, why = self.rigid(rels, u_, v_, branches, base)
                 if frames is None:
                     break
-                ok, c, why = self.sweep(carry if ends else free_carry, frames, NEAR if ends else CARRY)
+                ok, c, why = self.sweep(carry if ends else free_carry, frames, self.near if ends else self.carry)
                 if not ok:
                     break
                 if not ends:
@@ -935,14 +940,14 @@ class Bimanual:
             frames, why = self.frames(put, clear, branches, base)
             if frames is None:
                 continue
-            ok, _, why = self.sweep(released, frames, NEAR)
+            ok, _, why = self.sweep(released, frames, self.near)
             if not ok:
                 continue
             for away in self.retreats(put, clear):
                 frames, why = self.frames(clear, away, branches, base)
                 if frames is None:
                     continue
-                ok, _, why = self.sweep(released, frames, NEAR)
+                ok, _, why = self.sweep(released, frames, self.near)
                 if ok:
                     leave = clear, away
                     break
@@ -1078,7 +1083,7 @@ class Bimanual:
             prog.add("Reach", max(1.2, float(np.max(np.abs(q - q0) / speed)) / REACH_SPEED),
                      joints={"a": q[0], "b": q[1]})
         prog.add("Enter", 1.5, cart={t: (z["grip"][i], br[i]) for i, t in enumerate("ab")})
-        prog.add("Grip", 1.70, grip="ab")
+        prog.add("Grip", self.tune.get("grip_s", 1.70), grip="ab")
         rels = {t: (z["holds"][i].rel, br[i]) for i, t in enumerate("ab")}
         pts = [self.art0, *z["legs"]]
         last = len(pts) - 2

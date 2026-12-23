@@ -24,6 +24,8 @@ class Settings:
     rate: float = .03           # m/s, change of the correction during the entry
     most: tuple = (.025, .15)   # m, rad: a larger correction is not believed
     height: bool = True         # False leaves the height to the feeling part
+    fill: bool = False          # beside ``feel``: True corrects the height where that part finds no place to touch (bins, slanted hands).
+                                # False leaves the height alone there too, as in the lists queued on 23 December
 
 
 @dataclass(frozen=True)

@@ -31,7 +31,7 @@ from robot.home import Task
 
 WINDOWS = ("grip", "take", "release", "share", "stop")
 LIFTED = .02                    # m
-OPTION = {"+Clear": "clear", "+Look": "look", "+feel": "feel", "+Probe": "feel", "+Back": "feel"}   # by the first word of the
+OPTION = {"+Think": "think", "+Clear": "clear", "+Look": "look", "+feel": "feel", "+Probe": "feel", "+Back": "feel"}   # by the first word of the
                                 # phase, until the first grip. From then on every extra second is one of "retry"
 GLIDE = .7                      # s, the largest correction from rest to rest (control.core, glide)
 ASIDE = 10.                     # s for one hand to go beside a dish and come back, and to have looked for the place
@@ -49,13 +49,14 @@ def allowance(prog, options):
     # One hand sinks from hover above the planned grasp to depth below the believed surface. Beside a dish it starts at the surface.
     down = s.hover + s.depth + (0. if two else float(np.clip(feel.clearance(prog, grip.grip, "Grip")[0], 0., s.near)))
     seconds = dict(feel=down / s.speed + down / s.away + GLIDE + ASIDE * two, look=settings(look, "look").patience + GLIDE)
+    thought = getattr(prog, "notes", {}).get("think_s", 0.)         # what the planner itself says; the record shows it
     if options.get("clear") and hasattr(prog, "clear"):
         seconds["clear"] = prog.clear.duration
     r, way = settings(retry, "retry"), enter.t1 - enter.t0
     search = core.SETUP + core.CHECK * sum(retry.POSES) * len(r.along)
     again = grip.t1 - grip.t0 + way + search + seconds["feel"] * (not options.get("feel")) + seconds["look"] * bool(options.get("look"))
     seconds["retry"] = r.tries * again + (r.tries + 1) * (way + LEAVE)      # the last failure is left as well
-    return {k: v for k, v in seconds.items() if options.get(k)}
+    return {**{k: v for k, v in seconds.items() if options.get(k)}, **({"think": thought} if thought else {})}
 
 
 class Robot(g7.G7Robot):

@@ -13,8 +13,8 @@ import mujoco as mj
 import numpy as np
 
 import control
-from control import clear, feel, sprung
-from fable import hardware, skills
+from control import clear, core, feel, roomy, see, sprung
+from fable import hardware, skills, skills_bimanual
 from plant import attempts, clear as scene
 from rig import api, g7, play
 from score import conditions, controllers, run, sets, table
@@ -189,6 +189,114 @@ class Feel(unittest.TestCase):
         bench = Bench(0.)
         with self.assertRaises(ValueError):
             feel.Force("axial", bench.spec, bench.kin, "a")
+
+
+class Two(unittest.TestCase):
+    """Two hands on a dish: where one of them feels, and how both give way while the jaws close."""
+
+    def setUp(self):
+        case = sets.request("homestwo", 8)
+        self.prog = controllers.known(controllers.brief(case, {}), case["room"]).prog
+        self.robot = attempts.Robot(dict(self.prog.c, mode="E"), self.prog)
+
+    def test_the_place_beside_a_dish_keeps_what_was_asked_to_the_dish_alone(self):
+        w = skills_bimanual.ExactWorld(self.prog.c, .020)
+        base = self.prog.at(next(s.t0 for s in self.prog.segments if s.name == "Enter"))[2]
+        for beside in (0., .015):
+            part = feel.Feel(control.make(self.prog, self.robot.spec, self.robot.kin, centre=True), feel.Settings(beside=beside))
+            q = np.stack([self.prog.at(next(s.t0 for s in self.prog.segments if s.name == "Enter"))[1][i] for i in (0, 1)])
+            q["ab".index(part.probe["tag"])] = part.probe["above"]
+            w.set(q[0], q[1], (base, 0., 0.), (self.prog.gap,) * 2)
+            tag = part.probe["tag"]
+            near = min((w.exact(g, o) if gap is None else gap for (g, o), gap in w.pairs().items()
+                        if w.article[g] != w.article[o] and w.names[g if w.article[o] else o][:1] == tag), default=.020)
+            self.assertEqual(part.probe["beside_mm"], 1e3 * beside)
+            self.assertGreaterEqual(near, max(beside, .004))
+
+    def test_hands_follow_the_push_of_one_finger_level_and_only_so_far(self):
+        ctl = control.make(self.prog, self.robot.spec, self.robot.kin, centre=True)
+        part, = ctl.parts
+        self.assertTrue(part.on)
+        r = self.robot.connect()
+        names = {s.name: s for s in self.prog.segments}
+        ctl.k = round(names["Enter"].t0 / ctl.step_s)
+        at = {k: self.prog.at(names["Grip"].t0)[1][i] for i, k in enumerate("ab")}
+        side = {k: ctl.kin[k].fk(at[k])[1][:, 1] for k in "ab"}
+        push = {k: np.linalg.pinv(part.aim(k, at[k])) @ (n * side[k]) for k, n in (("a", 5.), ("b", -.3))}
+        moved = []
+        while True:
+            r = replace(r, t=r.t + .005, q=at, load={k: push[k] if ctl.k > round(names["Grip"].t0 / ctl.step_s) else np.zeros(6) for k in "ab"})
+            c = ctl.step(r)
+            if c.phase not in ("Enter", "Grip"):
+                break
+            moved.append(ctl.trim["a"][:3].copy())
+        level = side["a"] * (1., 1., 0.)            # the wall leans out: along the closing direction the hand moves 22 mm at 15 mm/s, a little more level
+        self.assertLessEqual(np.linalg.norm(np.diff(moved, axis=0), axis=1).max(), .015 * .005 / np.linalg.norm(level) + 1e-9)
+        np.testing.assert_allclose(moved[-1], .022 * level / (level @ level), atol=1e-6)
+        self.assertEqual(ctl.trim["b"].tolist(), [0.] * 4)                                      # 0.3 N is noise
+        self.assertAlmostEqual(ctl.log["centre"]["moved_mm"]["a"], 22., places=1)
+
+    def test_the_camera_fills_in_the_height_only_where_nothing_is_felt(self):
+        with patch.object(feel.Feel, "active", False):
+            for fill in (False, True):
+                ctl = control.make(self.prog, self.robot.spec, self.robot.kin, feel=True, look=dict(fill=fill))
+                self.assertEqual(ctl.parts[0].s.height, fill)
+        self.assertFalse(control.make(self.prog, self.robot.spec, self.robot.kin, feel=True, look=dict(fill=True)).parts[0].s.height)
+
+
+class Planned(unittest.TestCase):
+    """The switches of the planning step."""
+
+    def test_roomy_asks_the_usual_question_last_and_the_robot_waits_for_the_search(self):
+        from robot.home_layout import FULL
+        for item in FULL:
+            asked = list(roomy.questions(item))
+            self.assertEqual(asked[-1], {})
+            self.assertEqual(len(asked) > 1, item not in ("drawer", "cupboard"), item)
+        case = sets.request("homestwo", 22)
+        given = controllers.brief(case, {}), controllers.anonymous(case["room"])
+        usual, wide = controllers.known(*given), controllers.known(*given, roomy=True)
+        self.assertNotIn("think_s", usual.prog.notes)
+        note = wide.info["roomy"]
+        self.assertEqual((note["usual"], note["extra_mm"]), (False, 5.))
+        self.assertAlmostEqual(wide.prog.notes["think_s"], core.SETUP + core.CHECK * note["checks"], places=2)
+        prog = short(wide.prog)
+        prog.notes["think_s"] = .05
+        robot = attempts.Robot(prog.c, prog, {})
+        ctl, r = control.make(prog, robot.spec, robot.kin), robot.connect()
+        robot.enable()
+        phases = []
+        for _ in range(100):
+            c = ctl.step(r)
+            phases.append(c.phase)
+            r = robot.step(c)
+        self.assertEqual(phases[:11], ["+Think"] * 10 + ["Stand by"])
+        self.assertEqual((robot.used["think"], ctl.log["think"]["extra_s"]), (robot.extra, .05))
+        self.assertAlmostEqual(robot.extra, .05)
+        self.assertNotIn("schedule", robot.mon.events)
+
+    def test_the_cabinet_comes_from_the_frame_or_hangs_as_low_as_the_frame_allows(self):
+        for index, found in ((10, True), (2, False)):
+            case = sets.request("homesone", index)
+            brief, true = dict(controllers.brief(case, {}), camera_mount=controllers.MOUNT), case["room"]
+            plan = []
+            with patch.object(controllers, "_plan", lambda case, room, options, think_s=0.: controllers.Plan(believed=dict(room, think=think_s, left=options))):
+                frame = controllers.picture(brief, true, 5)
+                for more in ({}, dict(cabinet=True, rears=True, need=.008)):
+                    plan.append(controllers.camera(brief, *frame, **more))
+            old, new = (p.believed for p in plan)
+            self.assertFalse(old.get("overhang"))
+            self.assertEqual((old["think"], new["think"], new["left"], plan[1].info["seen"]["cabinet"]["found"]), (0., see.THINK, dict(need=.008), found))
+            front, bottom = (d["wall"] + d["drive"] - d["overhang"] for d in (new, true)), (d["z"] + d["under"] for d in (new, true))
+            (f, f_true), (b, b_true) = front, bottom
+            self.assertLess(b, b_true + .002)
+            self.assertLess(f, f_true + .003)
+            if found:
+                self.assertGreater(b, b_true - .005)
+            parts = [w for w in new.get("observed_sides", ()) if w.get("partition")]
+            self.assertTrue(parts)
+            for w in parts:
+                self.assertAlmostEqual(w["inner"], .5 * true["aisle"] - .019, delta=.006)
 
 
 class Clock(unittest.TestCase):
@@ -439,7 +547,7 @@ class Clear(unittest.TestCase):
             a, b = Path(d) / "a.jsonl", Path(d) / "b.jsonl"
             a.write_text("\n".join(map(json.dumps, lines)))
             b.write_text(json.dumps(dict(status="done", params=dict(p, set="dev150"), record=dict(runs=lines[0]["record"][scene.SET]))))
-            with self.assertRaises(KeyError):
+            with self.assertRaises(ValueError):
                 table.load([str(a)])                        # the common table cannot take them
             with self.assertRaises(ValueError):
                 scene.load([str(a), str(b)])                # and theirs takes nothing else

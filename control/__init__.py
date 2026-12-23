@@ -9,6 +9,10 @@ look    True, or a dict of control.look.Settings: correct the hand from a wrist 
 retry   True, or a dict of control.retry.Settings: check the grip and try a missed grasp once more. The second attempt
         feels for the surface when ``feel`` is off. Otherwise the height is known by then
 clear   True: first move the canister that control.clear.plan put into the program
+centre  True, or a dict of control.centre.Settings: two hands on a dish or bin give way sideways while the jaws close
+
+A program whose planner says how long it thought (``prog.notes["think_s"]``, control/roomy.py and control/see.py) makes the robot stand
+still for that time first. The planner switches themselves are in score.controllers.
 
 The hand with sprung tips is not an option of the controller but the hand "sprung" (control/sprung.py). Tell ``feel`` its
 stiffness with ``give``. A controller made with any option has ``log``: per option whether it was ``on`` in this run, ``why``
@@ -21,27 +25,35 @@ def _settings(kind, value):
     return kind() if value is True else kind(**value)
 
 
-def make(prog, spec, kin, look=None, feel=None, retry=None, clear=None):
+def make(prog, spec, kin, look=None, feel=None, retry=None, clear=None, centre=None):
     """``prog``: planned program. ``spec``, ``kin``: from the robot (rig.api). Returns an object with
     ``step(reading) -> Command | None``."""
-    if not (look or feel or retry or clear):
+    thought = getattr(prog, "notes", {}).get("think_s")
+    if not (look or feel or retry or clear or centre or thought):
         from rig.play import HookPlayer
         return HookPlayer(prog, spec, kin)
     from . import feel as f
-    from .core import Controller
+    from .core import Controller, Think
     if "sprung" in (prog.c.get("variant") or ""):   # parts that look for another grasp or place build the room again
         from . import sprung
         sprung.install()
     ctl = Controller(prog, spec, kin)
+    if thought:
+        ctl.parts.append(Think(ctl))
+    touch = f.Feel(ctl, _settings(f.Settings, feel or True), first=1 if feel else 2) if feel or retry else None
     if clear:
         from .clear import Clear
         ctl.parts.append(Clear(ctl))
     if look:
         from . import look as l
         s = _settings(l.Settings, look)
-        ctl.parts.append(l.Look(ctl, replace(s, height=s.height and not feel)))
-    if feel or retry:
-        ctl.parts.append(f.Feel(ctl, _settings(f.Settings, feel or True), first=1 if feel else 2))
+        finds = feel and (touch.active or not s.fill)       # who finds the height: the touch, else the camera
+        ctl.parts.append(l.Look(ctl, replace(s, height=s.height and not finds)))
+    if touch:
+        ctl.parts.append(touch)
+    if centre:
+        from . import centre as c
+        ctl.parts.append(c.Centre(ctl, _settings(c.Settings, centre)))
     if retry:
         from . import retry as r
         ctl.parts.append(r.Retry(ctl, _settings(r.Settings, retry)))

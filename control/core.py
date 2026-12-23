@@ -29,6 +29,23 @@ class Part:
         """Called at each program tick, ``u`` from 0 to 1 within the segment. May change the trims."""
 
 
+class Think(Part):
+    """Stand still at the start for as long as the planner says it needed: ``prog.notes["think_s"]``. The usual planner says nothing."""
+
+    def __init__(self, ctl):
+        super().__init__(ctl)
+        self.s = ctl.prog.notes["think_s"]
+        ctl.log["think"] = dict(on=True)
+
+    def before(self, name):
+        if self.s:
+            self.ctl.plain = play.HookPlayer.step(self.ctl, self.ctl.reading)
+            self.ctl.k = 0
+            n, self.s = round(self.s / self.ctl.step_s), 0.
+            for _ in range(n):
+                yield self.ctl.wait("Think")
+
+
 class Controller(play.HookPlayer):
     """Trims are kept until a part changes them, so a correction found before the grasp holds to the end.
 
@@ -45,6 +62,7 @@ class Controller(play.HookPlayer):
         self.log = {}
         self.n = 0
         self.reading = self.plain = None
+        self.left = 0.                              # s to the end of the segment that is running
         self.attempt = 1
         self.redo = False                           # repeating the way in: the scorer's clock waits
         self.arms = next(s.grip for s in self.prog.segments if s.name == "Grip")
@@ -77,6 +95,7 @@ class Controller(play.HookPlayer):
                     continue
             u = (self.k * self.step_s - seg.t0) / (seg.t1 - seg.t0)
             self.plain = play.HookPlayer.step(self, self.reading)
+            self.left = seg.t1 - self.k * self.step_s
             for part in self.parts:
                 part.during(seg.name, u)
             self.redo &= seg.name != "Grip"

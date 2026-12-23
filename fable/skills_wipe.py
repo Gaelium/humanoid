@@ -37,7 +37,7 @@ from robot import home_domain as domain
 from . import kin
 from .plan import Context, relative
 from .program import Program, smooth, smooth_rate
-from .skills import CARRY, FLOOR, NEAR, SUPPORTS, Grasp, PickPlace, azimuths, inclined, shifted
+from .skills import FLOOR, SUPPORTS, Grasp, PickPlace, azimuths, inclined, shifted
 
 DOWN = pi / 2.
 STAGES = ("reach", "fit", "stop", "enter", "lift", "stroke", "withdraw", "transit")
@@ -333,12 +333,12 @@ class Wipe(PickPlace):
         thin = SUPPORTS if d["dims"][2] < .060 else ()
         ctx = Context(base=base, gaps=gaps_open, held=tag, graze=thin)
         c, pair, fixed = p.clearance(ctx, both(q[0]))
-        if not fixed or c < NEAR:
+        if not fixed or c < self.near:
             return self.reject("enter", pair)
         pre = why = q_grip = None
         c_in = -1.
         for cand in pres:
-            ok, c, why_, q_ = p.line(ctx, tag, cand, grip, branch, other, need=NEAR)
+            ok, c, why_, q_ = p.line(ctx, tag, cand, grip, branch, other, need=self.near)
             if not ok:
                 why = why_
             elif c > c_in:
@@ -359,7 +359,7 @@ class Wipe(PickPlace):
             for n, (u_, v_) in enumerate(zip(pts, pts[1:])):
                 ends = n in (0, len(pts) - 2)
                 ok, c, why, _ = p.line(carry if ends else free_carry, tag, u_, v_, branch, other,
-                                       need=NEAR if ends else CARRY)
+                                       need=self.near if ends else self.carry)
                 if not ok:
                     break
                 near.append(c)
@@ -370,11 +370,11 @@ class Wipe(PickPlace):
                 break
         if route is None:
             return self.reject("lift", why)
-        ok, _, why, _ = p.line(carry, tag, grip, press, branch, other, need=NEAR)
+        ok, _, why, _ = p.line(carry, tag, grip, press, branch, other, need=self.near)
         if not ok:
             return self.reject("stroke", why)
         ends = None
-        for need in (SIDE, NEAR):
+        for need in (SIDE + self.extra, self.near):
             forward, why_f = self.extent(carry, tag, press, branch, other, 1., need)
             back, why_b = self.extent(carry, tag, press, branch, other, -1., need)
             ends = self.strokes(forward, back)
@@ -385,7 +385,7 @@ class Wipe(PickPlace):
         away = why = None
         c_out = -1.
         for cand in aways:
-            ok, c, why_, _ = p.line(ctx, tag, grip, cand, branch, other, need=NEAR)
+            ok, c, why_, _ = p.line(ctx, tag, grip, cand, branch, other, need=self.near)
             if not ok:
                 why = why_
             elif c > c_out:

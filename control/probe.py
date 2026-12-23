@@ -18,12 +18,17 @@ ROOM = .004                     # m, clearance of the probing hand to everything
 INSIDE = .050                   # m, from the TCP to the edge of the surface
 
 
-def find(prog, hover):
+def find(prog, hover, beside=0.):
     """(place, number of collision checks). A place is dict(tag, over, above, clear_mm): joint goals of one arm beside the
-    dish and ``hover`` above the believed surface, or None when no checked place exists."""
+    dish and ``hover`` above the believed surface, or None when no checked place exists. ``beside``: least distance to the dish, m."""
     c = prog.c
     d = c["room"]
-    w = ExactWorld(c)
+    w = ExactWorld(c, max(.012, beside + .002))
+
+    def to_dish(tag, q):
+        p.apply(free, q)
+        return min((w.exact(g, o) if gap is None else gap for (g, o), gap in w.pairs().items()
+                    if w.article[g] != w.article[o] and w.names[g if w.article[o] else o][:1] == tag), default=w.margin)
     p = Planner(w)
     seg = next(s for s in prog.segments if s.name == "Enter")
     _, q, base, _, _ = prog.at(seg.t0)
@@ -56,6 +61,8 @@ def find(prog, hover):
                 room, _, fixed = p.clearance(free.moved(held=tag, graze=SUPPORTS), goals[2])
                 clear = min(room, *(p.clearance(free, g)[0] for g in goals[:2]))
                 if not fixed or clear < ROOM or (best and clear <= best[0] + 1e-4):
+                    continue
+                if beside and min(to_dish(tag, g) for g in goals[1:]) < beside:
                     continue
                 if p.edge(free, q, goals[0], ROOM) and p.edge(free, goals[0], goals[1], ROOM):
                     best = clear, dict(tag=tag, over=goals[0][i].tolist(), above=goals[1][i].tolist(),

@@ -38,6 +38,8 @@ class Settings:
     tare: tuple = (.10, .32)    # s after the start of the descent
     give: float = 0.            # N/mm of a hand with sprung tips, 0 for a rigid one
     near: float = .015          # m, tips planned higher than this do not need the surface
+    beside: float = 0.          # m to the dish alone that the place beside it should keep. 0, or none found: as everything else, about 8.5 mm.
+                                # A first build is 10 mm off sideways, and at 8.5 mm the hand took a bowl for the table once
 
 
 class Force:
@@ -105,9 +107,19 @@ class Feel(Part):
         self.probe, self.checks = None, 0
         if len(ctl.arms) == 2 and d["item"] in ("plate", "bowl"):
             from .probe import find
-            self.probe, self.checks = find(prog, settings.hover)
+            for beside in dict.fromkeys((settings.beside, 0.)):         # nearer to the dish rather than not at all
+                self.probe, n = find(prog, settings.hover, beside)
+                self.checks += n
+                if self.probe:
+                    self.probe["beside_mm"] = 1e3 * beside
+                    break
             self.why = None if self.probe else "no checked place beside the dish"
         ctl.log["feel"] = dict(on=self.on or self.probe is not None, why=self.why, first=first, clear_mm=1e3 * self.clear)
+
+    @property
+    def active(self):
+        """Does it touch at all in this run?"""
+        return self.on or self.probe is not None
 
     def beside(self):
         """Touch the bare surface with one hand, then move both hands by what it found."""
