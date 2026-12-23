@@ -4,6 +4,7 @@ A run is named BATCH/CONTROLLER/INDEX/CONDITION, for example base02/known/3/firs
 with the model, the joint positions at every tick and take.json: the record, what was compared and the hashes of the files. The
 work is CPU work for the queue; ``job`` is its entry. The drawing (film/draw.py) reads the take and simulates nothing.
 """
+from functools import lru_cache
 import hashlib
 import json
 import os
@@ -15,9 +16,9 @@ import sys
 from score import sets, table
 from simq import store
 
-from . import MUJOCO, ROOT, SIM
+from . import MUJOCO, ROOT, SIM, named, safe
 
-SAME = ("executed", "refusal", "delivered_with_touch", "delivered", "strict", "cause", "events", "event_s", "stepper")
+FREE = ("plan_s", "sim_s", "metrics.order")     # what a repeat may change: two clocks, and the place among the conditions of its job
 
 
 class Differs(RuntimeError):
@@ -37,10 +38,15 @@ def parse(text):
     return dict(batch=batch, controller=controller, index=int(index), condition=condition)
 
 
+@lru_cache(maxsize=2)
+def lines(batch):
+    return table.lines(batch)
+
+
 def find(ref):
     """-> (result line, record) of one run. ref may leave options out when only one set of them ran."""
     hits = []
-    for x in table.lines(ref["batch"]):
+    for x in lines(ref["batch"]):
         p = x["params"]
         if x["entry"] == "score.run:one" and p["index"] == ref["index"] and p["controller"] == ref["controller"] and ref["condition"] in p["conditions"]:
             if ref.get("options") in (None, table.options(p)):
@@ -55,7 +61,7 @@ def find(ref):
 
 def folder(ref):
     more = f"-{store.key_of(ref['options'])[:6]}" if ref.get("options") else ""
-    return SIM / "takes" / ref["batch"] / f"{ref['controller']}{more}-{ref['index']:04d}-{ref['condition']}"
+    return SIM / "takes" / named(ref["batch"]) / named(f"{ref['controller']}{more}-{ref['index']:04d}-{ref['condition']}")
 
 
 def order(ref):
@@ -68,11 +74,20 @@ def order(ref):
                 run=dict(x["params"], conditions=[ref["condition"]]))
 
 
+def flat(x, name=""):
+    """{"metrics.observed.touches.0.peak_N": 6.3, ...}: every value of a record by its place"""
+    if not x or not isinstance(x, (dict, list)):
+        return {name: x}
+    return {k: v for n, y in (x.items() if isinstance(x, dict) else enumerate(x)) for k, v in flat(y, f"{name}.{n}".lstrip(".")).items()}
+
+
 def compare(old, new):
-    """What differs between the record and its replay, and how many hashes were compared."""
-    a, b = old["hashes"], new["hashes"]
-    wrong = [k for k in sorted({*a, *b}) if a.get(k) != b.get(k)] + [k for k in SAME if old[k] != new[k]]
-    if old["executed"] and not a.get("final"):
+    """What differs between the record and its replay, and how many values were compared: all of them but FREE, so that every
+    label of a clip speaks about a value that both have."""
+    a, b = ({k: v for k, v in flat(z).items() if k not in FREE} for z in (old, new))
+    none = object()
+    wrong = [k for k in sorted({*a, *b}) if a.get(k, none) != b.get(k, none)]
+    if old["executed"] and not old["hashes"].get("final"):
         wrong.append("the record has no final state")
     return wrong, len(a)
 
@@ -89,23 +104,23 @@ def replay(kind, job, tmp):
 
 def job(p):
     """simq entry. Leaves the take in p["out"], or raises Differs and leaves nothing."""
-    out = Path(p["out"])
+    out = safe(p["out"])
     if (out / "take.json").exists():
         old = json.loads((out / "take.json").read_text())
-        if old["record"]["hashes"] == p["record"]["hashes"]:
+        if old["record"] == p["record"]:
             return dict(out=str(out), already=True, same_final_state=True, final=p["record"]["hashes"].get("final"))
         raise Differs(f"{out} holds a take of another record")
-    tmp = out.with_name(f"{out.name}.part{os.getpid()}")
+    tmp = safe(out.with_name(f"{out.name}.part{os.getpid()}"))
     tmp.mkdir(parents=True)
     try:
         said = replay("scored", p, tmp)
         wrong, n = compare(p["record"], said["record"])
         if wrong:
-            raise Differs(f"The replay of {p['ref']} at {p['commit'][:9]} differs from the record in {', '.join(wrong)}: no take is kept")
+            raise Differs(f"The replay of {p['ref']} at {p['commit'][:9]} differs from the record in {listed(wrong)}: no take is kept")
         for name in ("job.json", "said.json"):
             (tmp / name).unlink()
         take = dict(format="film-take/1", simulated=True, ref=p["ref"], commit=p["commit"], mujoco=MUJOCO, same_final_state=p["record"]["executed"] or None,
-                    compared=dict(hashes=n, fields=len(SAME)), about=said["about"], record=p["record"], files={f: sha(tmp / f) for f in ("model.mjb", "take.npz")})
+                    compared=dict(values=n, hashes=len(p["record"]["hashes"])), about=said["about"], record=p["record"], files={f: sha(tmp / f) for f in ("model.mjb", "take.npz")})
         (tmp / "take.json").write_text(json.dumps(take, indent=1))
         tmp.rename(out)
     finally:
@@ -114,16 +129,27 @@ def job(p):
                 bytes=sum(f.stat().st_size for f in out.iterdir()))
 
 
+def listed(names, most=8):
+    return ", ".join(names[:most]) + f" and {len(names) - most} more" * (len(names) > most)
+
+
+def submit(batch, entry, orders, note):
+    """Through the normal command. The track film has priority 45 (simq/store.py)."""
+    if not tracked():
+        raise SystemExit("Not submitted")
+    done = subprocess.run([sys.executable, "-s", "-m", "simq", "submit", "--batch", batch, "--track", "film", "--entry", entry, "--jobs", "-", "--note", note],
+                          input="".join(json.dumps(o) + "\n" for o in orders), text=True, capture_output=True, cwd=ROOT)
+    if done.returncode:
+        raise SystemExit(done.stderr.strip()[-1500:])
+    print(f"{done.stdout.strip()}; python -m simq wait {batch} --timeout 540")
+
+
 def shoot(refs, batch=None):
     """Takes that are missing: through the queue as ``batch``, or one after the other as smoke runs."""
     orders = [o for o in map(order, refs) if not (Path(o["out"]) / "take.json").exists()]
     print(f"{len(refs)} runs, {len(refs) - len(orders)} takes are there already")
     if batch and orders:
-        if not tracked():
-            raise SystemExit("Not submitted")
-        # simq submit --track knows only the packages, and film is none of them. This is the function behind that command.
-        n, commit = store.submit(store.connect(), batch, "film", "HEAD", "film.shoot:job", orders, priority=45, note="replays for films")
-        return print(f"{batch}: {n} jobs added at {commit[:9]}; python -m simq wait {batch} --timeout 540")
+        return submit(batch, "film.shoot:job", orders, "replays for films")
     for o in orders:
         done = subprocess.run(["nice", "-n", "10", sys.executable, "-s", "-m", "simq", "smoke", "--entry", "film.shoot:job", "--params", json.dumps(o)],
                               capture_output=True, text=True, cwd=ROOT)

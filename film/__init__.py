@@ -9,6 +9,7 @@ Films and everything made on the way stay in work/films, outside every worktree,
 """
 import os
 from pathlib import Path
+import re
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -17,6 +18,26 @@ FILMS = Path(os.environ.get("FILM_HOME") or WORK / "films")
 SIM, REAL = FILMS / "sim", FILMS / "real"
 MUJOCO = "3.3.7"            # the only version that scores, so the only one that replays
 MOST = 5 * 10**9            # bytes in films/sim
+
+
+def safe(path):
+    """The path, if this package may write there. Everything it writes passes here first. It refuses what lies in the folder of the
+    real films, also when a symbolic link leads there or the file is a second name (hard link) of another one."""
+    path = Path(path)
+    there = path.resolve()
+    for real in (REAL, WORK / "films" / "real"):            # the owner's folder stays shut when FILM_HOME names another
+        if real.resolve() in (there, *there.parents):
+            raise SystemExit(f"{path} lies in {real}. The films of real trials are only read, never written")
+    if there.is_file() and there.stat().st_nlink > 1:
+        raise SystemExit(f"{path} has a second name somewhere else, so it is not written over")
+    return path
+
+
+def named(name):
+    """A name that becomes a file name: no slash, no way up, nothing hidden."""
+    if not re.fullmatch(r"\w[\w .()+-]*", str(name)):
+        raise SystemExit(f"{name!r} is no name for a clip: letters, digits, spaces and . ( ) + - only, no slash")
+    return str(name)
 
 
 def encoder():

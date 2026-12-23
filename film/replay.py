@@ -11,6 +11,7 @@ checks it as in the scored run, and the observer hangs on the robot, which no co
 import json
 import os
 from pathlib import Path
+import runpy
 import sys
 
 
@@ -120,7 +121,7 @@ def arm(root, out, log):
 
 def main():
     kind, job = sys.argv[1], json.loads(Path(sys.argv[2]).read_text())
-    root, out = job["root"], Path(job["out"])
+    root, out = job["root"], runpy.run_path(str(Path(__file__).with_name("__init__.py")))["safe"](job["out"])
     sys.path[0] = root
     os.chdir(root)
     import mujoco as mj
