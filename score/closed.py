@@ -1,16 +1,36 @@
 """Planner and controller run in a process of their own that holds nothing but what they are given.
 
 ``Closed`` starts it (score/inside.py) once per job. In it there is no scorer, no simulator state, no true room, no error, no
-seed, no condition name and no request number, and nothing can be fetched:
+seed, no condition name and no request number. Its purpose is that an honest planner or controller cannot get at these by accident.
+It is no prison for code that wants to get out: against that only reading the code helps.
 
-files, folders, programs, sockets   refused by an audit hook that refuses by default, and by the kernel (Landlock)
-environment, arguments              fixed here; they carry nothing
-earlier runs                        every plan, run and replay is a fork that has seen no other
-the way out                         a command is a fixed row of numbers and a phase name; a program is unpickled from a short list of
-                                    classes only, with the same hook switched on
-
-So the commands of a scored run come from there, one per reading. ``check`` then drives a second controller with the recorded
-readings and wants the same bits: that finds a controller that reads the clock or draws numbers of its own.
+What holds for code that uses Python as usual
+    Files, folders, programs, sockets. An audit hook refuses by default: opening or listing anything but the libraries and the code
+        in LINKS, starting a program, every socket (UDP too). A try fails the job, caught or not.
+    Names and sizes. To os.stat, os.lstat, os.access and os.readlink, and with them os.path.exists and pathlib, such a file looks as if
+        it were not there. That is not reported.
+    Environment and arguments are fixed here and carry nothing.
+    Earlier runs. Every plan, run and replay is a fork of a process in which no planner or controller code ever ran. What it prints
+        goes to /dev/null, and its refusals go straight to the scorer, on a pipe of which no fork has the reading end. So none can
+        read what another wrote.
+    The way out. A command is a fixed row of numbers and a phase name. A program is unpickled from a short list of classes only,
+        with the same hook switched on.
+    The clock and draws of its own. The commands of a scored run come from there, one per reading. ``check`` then drives a second
+        controller in a new fork with the recorded readings and wants the same bits. A controller that looks at the clock and does not
+        let it change a command is not noticed.
+What the kernel (Landlock) still refuses when the hook is gone
+    Opening, listing and writing files outside the same folders, starting programs, and TCP from version 4 of its interface on. The
+    version is in the record (replay.landlock); 0 means that this kernel has none, and then the hook stands alone.
+What does not hold
+    The hook sees Python and not C: a C function that is called through ctypes passes unseen. It also lives in the process that it
+    watches, and code can switch it off in plain Python through the frames above it. Neither is reported. Such code still finds no
+    secret in its own process, only what it was given, but it has what the kernel leaves open: UDP and local sockets, memory shared
+    between runs, names and sizes of files.
+    posix.stat instead of os.stat, os.statvfs, and flags of the two pipes that all forks share (os.set_blocking) are not watched.
+    Knowledge in the code itself, a table of errors worked out elsewhere for example, passes every check.
+    None of this covers a planner that another entry patches into score/controllers.py. It runs in the scorer's process, under the same
+    hook without the os.stat part but beside everything that is hidden, which it can read from the frames. Its runs are marked
+    controllers.HERE; score.table prints the mark beside the row and score.table compare refuses them.
 
 LINKS is all the repository that can be imported there. To try another controller, put a folder in its place:
 
@@ -99,7 +119,7 @@ class Closed:
     """``body``, ``hand``: what bodies.using installs there. ``preload``: libraries that are loaded once for all forks."""
 
     def __init__(self, body="outboard155", hand="broad", preload=("mujoco",)):
-        self.machine, self.preload, self.p, self.kernel = dict(body=body, hand=hand), preload, None, None
+        self.machine, self.preload, self.p, self.kernel, self.told = dict(body=body, hand=hand), preload, None, None, []
 
     def __enter__(self):
         return self
@@ -113,9 +133,9 @@ class Closed:
         (d / "in").mkdir()
         for name, target in LINKS.items():
             os.symlink(target, d / "in" / name)
-        self.report, self.errors = open(d / "report", "ab+"), open(d / "errors", "ab+")
-        self.p = subprocess.Popen([sys.executable, "-I", "-B", str(Path(inside.__file__).resolve()), str(self.report.fileno())], cwd=d / "in", stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-                                  stderr=self.errors, pass_fds=(self.report.fileno(),), env=dict(HOME="/", TMPDIR="/", OMP_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1"))
+        self.errors = open(d / "errors", "ab+")         # of the process itself, when it cannot start. The forks do not have it
+        self.p = subprocess.Popen([sys.executable, "-I", "-B", str(Path(inside.__file__).resolve())], cwd=d / "in", stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                                  stderr=self.errors, env=dict(HOME="/", TMPDIR="/", OMP_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1"))
         project = [f"{d}/in/", *(f"{x.resolve()}" + "/" * x.is_dir() for x in LINKS.values()), f"{NATIVE}/"]
         self.send("?", pickle.dumps((f"{d}/in", (*LIBRARIES, *(x for x in sys.path if x.endswith(".zip"))), project, self.preload)))
         self.kernel = int(self.receive("K")[1])
@@ -124,8 +144,7 @@ class Closed:
         if self.p:
             self.p.kill()
             self.p.communicate()
-            for f in (self.report, self.errors):
-                f.close()
+            self.errors.close()
             self.folder.cleanup()
             self.p = None
 
@@ -135,8 +154,9 @@ class Closed:
             inside.write(self.p.stdin.fileno(), kind, data)
 
     def receive(self, wanted):
-        """The next answer: one of the letters ``wanted``, or D when the fork is gone."""
-        got = inside.read(self.p.stdout.fileno())
+        """The next answer: one of the letters ``wanted``, or D when the fork is gone. Refusals on the way are kept for ``end``."""
+        while (got := inside.read(self.p.stdout.fileno())) is not None and got[0] == inside.TOLD:
+            self.told.append(got[1].decode(errors="replace"))
         if got is None or got[0] not in wanted + "D":
             self.errors.seek(0)
             raise RuntimeError(f"The closed process answered {got and got[0]}: {self.errors.read()[-1500:].decode(errors='replace')}")
@@ -152,8 +172,7 @@ class Closed:
         """After the last answer of a conversation. Raises Leak if anything was refused in it."""
         if kind in ("X", "S"):
             self.send("Q")
-        self.report.seek(0)
-        told = self.report.read().decode(errors="replace").splitlines()
+        told, self.told = self.told, []
         if kind == "D" or told:
             self.close()                                # the pipe may hold the rest of a message: the next one gets a new process
         if told:
