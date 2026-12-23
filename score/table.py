@@ -8,6 +8,14 @@ A job that failed, ran out of time or died left no record. It counts as a failur
 
 Rows that must not be mixed with the others are refused unless --allow names them: "legacy" runs, runs with only the article
 "offset", runs on another "stepper" than c, and runs from the old "start" that gave the joint zeros away (all before 23 December).
+canister45 is another scene and has a table of its own (python -m plant.clear table).
+
+"[guarded here]" beside a controller: its planner was patched in and ran in the scorer's process, where it can read what is hidden
+(score/closed.py). Such a row is no result, and compare refuses it.
+
+Two intervals: "95%" takes the requests as independent and answers for more requests of these 15 tasks. "by task" draws whole tasks again
+(score/compare.py) and answers for other tasks of this kind. The tasks differ a lot, so it is the wider one, and the one to quote when
+somebody asks how good the robot is at household tasks.
 
 The headline is delivered with touch (score/verdict.py). Its interval and the causes belong to it. Every request is counted, refused ones too. "doubt" counts headline successes in
 which the contact model overlapped by more than 5 mm (deep_contact). --touch-n recomputes everything for another limit.
@@ -23,7 +31,7 @@ from fable.compare import wilson
 
 from rig import record
 
-from . import conditions, observe, sets, verdict
+from . import compare, conditions, controllers, observe, sets, verdict
 
 ODD = dict(legacy=lambda r: bool(r["request"].get("legacy")), offset=lambda r: r["request"]["offset"] != "scene",
            stepper=lambda r: r["executed"] and r["stepper"] != "c" and "broke" not in r["metrics"],
@@ -77,6 +85,14 @@ def failed(x):
             for n in p["conditions"]]
 
 
+def strange(name, x):
+    """Why a line is no result of score.run:one, as a sentence."""
+    if "canister45" in (x["params"].get("set"), *(x.get("record") or ())):
+        return (f"{name} ran on canister45, a scene in which the canister can be moved. Its numbers are never put beside those of another set. "
+                f"It has a table of its own: python -m plant.clear table {name}")
+    return f"{name} has no results of score.run:one, but of {x.get('entry') or 'something else'}"
+
+
 def load(names, allow=()):
     """-> (runs, jobs without a result). A run that appears twice is an error, not an average."""
     runs, bad, seen, odd = [], [], set(), Counter()
@@ -84,7 +100,11 @@ def load(names, allow=()):
         for x in lines(name):
             if x["status"] != "done":
                 bad.append(dict(params=x["params"], status=x["status"], error=(x.get("error") or "")[-300:]))
-            for r in x["record"]["runs"] if x["status"] == "done" else failed(x):
+            try:
+                found = x["record"]["runs"] if x["status"] == "done" else failed(x)
+            except (KeyError, TypeError, FileNotFoundError):        # another entry, or a set that only its own entry knows
+                raise ValueError(strange(name, x)) from None
+            for r in found:
                 key = (who(r), r["condition"]["name"], r["request"]["set"], r["request"]["index"])
                 if key in seen:
                     raise ValueError(f"{key} is there twice")
@@ -111,7 +131,7 @@ def cell(rs):
                delivered=sum(r["delivered"] for r in rs), strict=sum(r["strict"] for r in rs),
                doubt=sum(r["delivered_with_touch"] and "deep_contact" in r["events"] for r in rs),
                broke=sum("broke" in r["metrics"] or "error" in r["events"] for r in rs),
-               unplanned=sum("broke" in r["metrics"] and not r["executed"] for r in rs))
+               unplanned=sum("broke" in r["metrics"] and not r["executed"] for r in rs), guarded_here=sum(r["metrics"].get("closed") == controllers.HERE for r in rs))
     again, extra = [r for r in rs if (r["metrics"].get("attempts") or 1) > 1], sorted(r["metrics"].get("extra_s") or 0. for r in rs)
     out.update(again=len(again), again_delivered=sum(r["delivered_with_touch"] for r in again), extra_median_s=median(extra), extra_max_s=extra[-1])
     return dict(out, wilson95=[round(x, 4) for x in wilson(out["with_touch"], n)], causes=dict(Counter(
@@ -138,7 +158,9 @@ def summary(runs):
             part = [r for r in rs if r["request"]["familiar"] in kinds]
             if part:
                 tasks = {t: cell([r for r in part if r["request"]["task"] == t]) for t in dict.fromkeys(r["request"]["task"] for r in part)}
-                out.append(dict(controller=name, condition=condition, rooms=rooms, **cell(part), tasks=tasks))
+                row = cell(part)
+                wide = compare.over_tasks([z["with_touch"] for z in tasks.values()], [z["n"] for z in tasks.values()], row["wilson95"], 0.)
+                out.append(dict(controller=name, condition=condition, rooms=rooms, **row, tasks95=wide and [round(x, 4) for x in wide], tasks=tasks))
     return out
 
 
@@ -174,8 +196,14 @@ def touching(p):
             f"{p['force_alone']} runs are delivered and miss the headline by force alone")
 
 
+def marked(z):
+    """The controller of a row, with the mark of a planner that was patched in."""
+    n = z["guarded_here"]
+    return z["controller"] + (f" [{controllers.HERE}" + f" {n}/{z['n']}" * (n < z["n"]) + "]" if n else "")
+
+
 def text(rows, runs, bad, open_jobs=0):
-    wide = max(len("controller"), *(len(z["controller"]) for z in rows)) + 2
+    wide = max(len("controller"), *(len(marked(z)) for z in rows)) + 2
     commits = sorted({(r["commit"] or "?")[:9] for r in runs})
     out = [f"{len(runs)} simulated runs, sets {sorted({r['request']['set'] for r in runs})}, commits {commits}, "
            f"{len(bad)} jobs without a result" + ", counted as failures" * bool(bad), touching(peaks(runs)),
@@ -184,18 +212,20 @@ def text(rows, runs, bad, open_jobs=0):
            + "; planners " + ", ".join(f"{k} {n}" for k, n in Counter(r["metrics"].get("fast") or "not recorded" for r in runs).most_common()),
            "2nd: runs with a second attempt, and how many of them the headline counts as delivered; extra: median and most seconds "
            "beyond the program", *([f"NOT COMPLETE: {open_jobs} jobs are not finished"] if open_jobs else []), "",
-           f"{'controller':{wide}s}{'condition':17s}{'rooms':12s}{'with touch':>10s}  {'95%':10s}{'2nd':>8s}{'extra s':>11s}{'delivered':>10s}{'strict':>8s}{'doubt':>6s}{'refused':>8s}{'broke':>6s}  causes of the rest"]
+           f"{'controller':{wide}s}{'condition':17s}{'rooms':12s}{'with touch':>10s}  {'95%':10s}{'by task':9s}{'2nd':>8s}{'extra s':>11s}{'delivered':>10s}{'strict':>8s}{'doubt':>6s}{'refused':>8s}{'broke':>6s}  causes of the rest"]
     for z in rows:
         lo, hi = z["wilson95"]
         causes = ", ".join(f"{k} {v}" for k, v in z["causes"].items())
         second = f"{z['again']}, {z['again_delivered']}" if z["again"] else "0"
-        out.append(f"{z['controller']:{wide}s}{z['condition']:17s}{z['rooms']:12s}{z['with_touch']:>5d}/{z['n']:<4d}  "
-                   f"{100 * lo:3.0f}-{100 * hi:<3.0f}%  {second:>8s}{z['extra_median_s']:>6.1f}{z['extra_max_s']:>5.1f}{z['delivered']:>8d}{z['strict']:>8d}{z['doubt']:>6d}{z['n'] - z['ran'] - z['unplanned']:>8d}{z['broke']:>6d}  {causes}")
+        tasks = f"{100 * z['tasks95'][0]:3.0f}-{100 * z['tasks95'][1]:<3.0f}%" if z["tasks95"] else "-"
+        out.append(f"{marked(z):{wide}s}{z['condition']:17s}{z['rooms']:12s}{z['with_touch']:>5d}/{z['n']:<4d}  "
+                   f"{100 * lo:3.0f}-{100 * hi:<3.0f}%  {tasks:9s}{second:>8s}{z['extra_median_s']:>6.1f}{z['extra_max_s']:>5.1f}{z['delivered']:>8d}{z['strict']:>8d}{z['doubt']:>6d}{z['n'] - z['ran'] - z['unplanned']:>8d}{z['broke']:>6d}  {causes}")
     out += ["", "delivered with touch, of n, by task: familiar + unfamiliar rooms"]
     heads = list(dict.fromkeys((z["controller"], z["condition"]) for z in rows))
+    mark = {(z["controller"], z["condition"]): marked(z) for z in rows if z["rooms"] == "all"}
     find = {(z["controller"], z["condition"], z["rooms"]): z["tasks"] for z in rows}
     for i, h in enumerate(heads):
-        out.append(f"  [{i + 1}] {h[0]}, {h[1]}")
+        out.append(f"  [{i + 1}] {mark[h]}, {h[1]}")
     out.append(f"{'':11s}" + "".join(f"{f'[{i + 1}]':>14s}" for i in range(len(heads))))
     for t in dict.fromkeys(r["request"]["task"] for r in runs):
         parts = []
@@ -221,7 +251,6 @@ def compact(r):
 
 def main():
     if sys.argv[1:2] == ["compare"]:
-        from . import compare
         return compare.main(sys.argv[2:])
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("batches", nargs="+")

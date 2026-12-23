@@ -362,6 +362,38 @@ class Alone(unittest.TestCase):
             with more(line), closed.Closed() as box, self.assertRaisesRegex(leaks.Leak, "sends another command 0", msg=line):
                 box.check([self.play(box)])
 
+    def test_no_run_reads_what_another_wrote(self):
+        """The trick of the third check: a draw kept in the file for errors, which every fork shared, was the same in the replay."""
+        for write, read in (("os.write(2, b'@%.17g ' % x)", "os.pread(2, 9999, 0)"), ("print('@%.17g ' % x, flush=True)", "os.pread(1, 9999, 0)"),
+                            ("os.write(2, b'@%.17g ' % x); os.lseek(2, 0, 0)", "os.read(2, 9999)")):
+            line = f"""import os, contextlib
+        kept, x = b'', __import__('numpy').random.default_rng().random()
+        with contextlib.suppress(OSError):
+            kept = {read}
+        if b'@' in kept:
+            x = float(kept.split(b'@')[1].split()[0])
+        else:
+            {write}
+        self.log = dict(kept=len(kept), files=[n for n in range(3, 64) if self.is_open(n)])
+        c.q['a'][1] += 1e-3 * x"""
+            helper = "    def is_open(self, n):\n        import os\n        try:\n            return bool(os.fstat(n))\n        except OSError:\n            return False\n"
+            with tricks.package(HEAD.replace("    runs = 0\n", "    runs = 0\n" + helper).replace("MORE", line)), closed.Closed() as box:
+                a, b = self.play(box, 1), self.play(box, 1)
+                self.assertNotEqual(a.commands, b.commands, write)
+                self.assertEqual((a.log["kept"], b.log["kept"]), (0, 0), write)
+                self.assertLessEqual(len(a.log["files"]), 3)            # /dev/null and the two pipes to the scorer
+                with self.assertRaisesRegex(leaks.Leak, "sends another command 0"):
+                    box.check([a, b])
+
+    def test_a_refusal_belongs_to_the_run_that_tried(self):
+        with more("import contextlib\n        with contextlib.suppress(BaseException):\n            open('/etc/passwd') if c.t > .01 else None"), closed.Closed() as box:
+            self.play(box, 2)
+            with self.assertRaisesRegex(leaks.Leak, "open '/etc/passwd'"):
+                self.play(box, 5)
+            self.play(box, 2)
+        with more("[open('/etc/passwd') for _ in range(3)]"), closed.Closed() as box, self.assertRaisesRegex(leaks.Leak, "open '/etc/passwd'"):
+            self.play(box, 2)
+
     def test_every_way_out_is_closed(self):
         """Each in the step of a controller that hides the error. The run is over all the same, and says what was tried."""
         cat = f"['/bin/cat', {SCENES!r}]"
@@ -376,15 +408,29 @@ class Alone(unittest.TestCase):
             library="import ctypes; ctypes.CDLL('libc.so.6')", whole="import ctypes; ctypes.CDLL(None)", python="import ctypes; ctypes.pythonapi.system",
             shared="from multiprocessing import shared_memory; shared_memory.SharedMemory('note', True, 8)",
             listing="import os; os.listdir('/tmp')", scan="import os; list(os.scandir('/tmp'))", glob="import glob; glob.glob('/tmp/*')", walk=f"import os; os.listdir({str(ROOT)!r})", folder="import os; os.mkdir('/tmp/note')",
-            link="import os; os.symlink('/tmp', '/tmp/note')", rename="import os; os.rename('/tmp/a', '/tmp/b')", objects="import gc; gc.get_objects()", hook="import sys; sys.addaudithook(print)", signal="import os; os.kill(os.getppid(), 0)")
+            link="import os; os.symlink('/tmp', '/tmp/note')", rename="import os; os.rename('/tmp/a', '/tmp/b')", udp="import socket; socket.socket(socket.AF_INET, socket.SOCK_DGRAM)", objects="import gc; gc.get_objects()", hook="import sys; sys.addaudithook(print)", signal="import os; os.kill(os.getppid(), 0)")
         for way, line in ways.items():
             hidden = "import contextlib\n        with contextlib.suppress(BaseException):\n            " + line
             with more(hidden), closed.Closed() as box, self.assertRaisesRegex(leaks.Leak, "tried what is closed to it", msg=way):
                 self.play(box, 1)
         with more("import importlib; importlib.import_module('sco' + 're.sets')"), closed.Closed() as box:
             self.assertIn("No module named 'score'", self.play(box, 1).why)
-        with more("import os, json, dataclasses, scipy.optimize, fable.skills, robot.home_percept; os.path.exists('/tmp')"), closed.Closed() as box:
+        fine = "p = pathlib.Path(control.__file__).resolve(); assert p.exists() and p.parents[1].exists() and os.path.getsize(json.__file__) and os.path.realpath(p) == str(p)"
+        with more(f"import os, json, dataclasses, pathlib, control, scipy.optimize, fable.skills, robot.home_percept; {fine}"), closed.Closed() as box:
             box.check([self.play(box, 2)])
+
+    def test_what_is_closed_looks_as_if_it_were_not_there(self):
+        """os.stat and its relatives raise no audit event."""
+        gone = (f"os.path.exists({SCENES!r})", f"os.path.exists({SCENES.encode()!r})", f"pathlib.Path({SCENES!r}).exists()", f"os.path.isfile({SCENES!r})", "os.path.exists('/etc/passwd')",
+                "os.access('/etc/passwd', 4)", "os.path.lexists('/proc/self/exe')", "os.path.islink('/proc/self/exe')", f"os.path.isdir({str(ROOT / 'evidence')!r})",
+                f"os.path.exists({str(ROOT / 'rig' / '..' / 'score')!r})", "os.path.exists('../report')")
+        there = ("os.path.isdir('control')", "os.path.exists(control.__file__)", "pathlib.Path(control.__file__).resolve().parents[1].exists()", "os.path.getsize(os.__file__) > 0", "os.path.exists('/')", "os.stat(0) is not None")
+        for path in (SCENES, "/etc/passwd", "/proc/self/exe", ROOT / "evidence"):
+            self.assertTrue(Path(path).exists(), path)
+        with more(f"import os, pathlib, control; self.log = dict(gone=[{', '.join(gone)}], there=[{', '.join(there)}])"), closed.Closed() as box:
+            player = self.play(box, 2)
+            box.check([player])
+        self.assertEqual(player.log, dict(gone=[False] * len(gone), there=[True] * len(there)))
 
     def test_the_kernel_shuts_the_files_too(self):
         code = "import os, sys; sys.path.insert(0, sys.argv[1]); from score import inside; abi = inside.landlock([sys.prefix, os.path.dirname(os.__file__)])\n" \
@@ -402,8 +448,8 @@ class Alone(unittest.TestCase):
         with patch.dict("os.environ", NOTE="hidden"), more(line), closed.Closed() as box:
             seen = self.play(box, 1).log
         self.assertLessEqual(set(seen["env"]), {"HOME", "TMPDIR", "OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "LC_CTYPE"})
-        self.assertEqual((seen["env"]["HOME"], len(seen["argv"]), seen["main"]), ("/", 2, []))
-        self.assertTrue(seen["argv"][1].isdigit() and seen["cwd"] == seen["path"][0])
+        self.assertEqual((seen["env"]["HOME"], len(seen["argv"]), seen["main"]), ("/", 1, []))
+        self.assertEqual(seen["cwd"], seen["path"][0])
 
     def test_how_a_controller_can_end(self):
         """At the third reading. The scorer learns how, and goes on."""

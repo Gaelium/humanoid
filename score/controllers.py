@@ -14,6 +14,7 @@ BRIEF = ("task", "design", "load_audit", "camera_mount", "variant", "tied", "dt"
 MOUNT = "right"
 WHERE = {}          # name of a controller -> "module:function" that plans in its place, called in the closed process (score/closed.py) with the
                     # same arguments. It returns a Plan or (program, refusal, believed room, info). For another entry, put back afterwards
+HERE = "guarded here"       # the mark (metrics.closed) of a planner that was patched in instead and ran beside what is hidden
 
 
 @dataclass

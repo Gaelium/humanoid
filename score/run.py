@@ -5,8 +5,9 @@ parameter or a broken harness fails the job, and score/table.py counts that as a
 
 What the leak checks cover
     Planner and controller run in a closed process (score/closed.py), one fork per plan and per run. They get their arguments and
-    can import the project's code, and nothing else: no file, folder, program, socket, environment, argument or earlier run. An
-    audit hook refuses by default and the kernel (Landlock) shuts the file system besides. A try fails the job, caught or not.
+    can import the project's code. An audit hook refuses the rest by default: files, folders, programs, sockets. The kernel (Landlock)
+    shuts the files besides. A try fails the job, caught or not. That stops accidents, not an author who wants to get round it: what
+    exactly holds and what does not stands in score/closed.py.
     What is handed over is searched before every run (score/leaks.py): for values that are hidden, for facts that are the same in
     all conditions (unscaled zeros, direction of the offset, numbers near a seed, the salt turned or shifted), and by comparing it
     bit for bit with what is handed over in a world with other errors.
@@ -20,10 +21,10 @@ What they cannot cover
     A hidden value that was rounded, is the same in all conditions and came in through the arguments of this file.
     Time, inside a run: a controller can measure how long the simulator takes for a step. The second controller then disagrees,
     unless the first only watched.
-    Code that writes over the memory of its own process through ctypes and so gets rid of the hook. The kernel still shuts the files.
+    Code that gets rid of the hook, which plain Python can. The kernel still shuts the files.
     A planner that another entry puts in the place of controllers.known or controllers._plan runs in this process, under the hook but
-    beside the scorer's memory. metrics.closed then says "guarded here" and the table counts such runs. Name it in
-    controllers.WHERE instead, and it runs in the closed process.
+    beside the scorer's memory, where it can read what is hidden. metrics.closed then says "guarded here", the table prints that beside
+    the row and score.table compare refuses it. Name it in controllers.WHERE instead, and it runs in the closed process.
     ``legacy`` runs, which have none of this.
 
     python -m score.run jobs --set dev150 --controllers known,camera --conditions none,firstbuild --first 15 > jobs.jsonl
@@ -66,7 +67,7 @@ from .observe import Observer
 KEEP = ("dock_mm dock_deg prior_mm acquired_ms carry_fraction first_loss drift_mm overlap_ms clear_s rise_mm open_result "
         "stroke_mm peak_scrub_N end_mm heading_deg tilt_deg peak_tilt_deg free retreat_mm speed_m_s supported_s reach_min_mm "
         "duty_ratio wrist_Nm wrist_N tip_mm wheel_slip_mm interference saturated_fraction delay_ms frames_lost deepest attempts "
-        "extra_s").split()
+        "extra_s extra allowed").split()       # the last two: seconds beyond the program by option, and the most each option may use
 
 
 def sha(x):
@@ -108,7 +109,7 @@ def _planner(name, box, back):
         with contextlib.nullcontext() if back else closed.guarded():
             plan = f(*given, **options)
         return plan.prog, plan.refusal, plan.believed, plan.info, time.perf_counter() - t
-    return _here, "open" if back else "guarded here"
+    return _here, "open" if back else controllers.HERE
 
 
 def _one(p, box):

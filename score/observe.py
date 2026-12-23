@@ -16,7 +16,7 @@ A touch is a fingertip geom (pad, strip, nose) on the supporting surface. It is 
   sideways nor does it sweep over the table: the hand is sent sideways at SIDE at most, and the fingertip really goes at SWEEP at most
 ``fault`` names the first rule that was broken. Such a touch is an accident from its start, not from the moment it broke
 the rule. So is any other forbidden contact. As in robot/monitor.py an accident counts as a collision after 20 ms without
-a break. The force limit is another matter: score/verdict.py asks it of every touch, deliberate or not, however short.
+a break, seen at four ticks in a row; a part that bounces for longer is none, at any force (score/verdict.py). The force limit is another matter: score/verdict.py asks it of every touch, deliberate or not, however short.
 
 The program clock of a robot that gives its controller more time (package 3's plant) stands still in extra phases.
 ``clock`` follows it through the end of the scorer's last window, which such a robot moves. When such a robot starts a second
