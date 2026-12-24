@@ -18,6 +18,7 @@ from fable import hardware, skills, skills_bimanual
 import plant
 from plant import attempts, camera, clear as scene
 from rig import api, g7, play
+from robot import depth, home_view
 from score import conditions, controllers, leaks, looks, run, sets, table
 
 
@@ -736,6 +737,85 @@ class Seen(unittest.TestCase):
             self.assertEqual(controllers.camera(case, None, None, mug="either").believed, room)
             fit.side_effect = Unseen("nothing")
             self.assertEqual(controllers.camera(case, None, None, mug="either").refusal, "not_seen")
+
+
+    def scene(self, high, screen=False, first=.75, seed=1):
+        """A side return on the right from ``first`` to 1.15 m, a partition behind it, and the frame of the robot's camera. ``screen``: something hangs in front of its upper edge."""
+        box = lambda a, b: f'<geom type="box" pos="{" ".join(f"{(x + y) / 2:.4f}" for x, y in zip(a, b))}" size="{" ".join(f"{(y - x) / 2:.4f}" for x, y in zip(a, b))}"/>'
+        parts = [box((first, -.542, 0.), (1.15, -.5, high)), box((1.15, -.54, 0.), (1.5, -.502, 2.)), box((1.5, -1.5, 0.), (1.55, 1.5, 2.)), box((-1., -3., -.1), (3., 3., 0.))]
+        if screen:
+            parts.append(box((.20, -.36, .5), (.90, -.34, 1.5)))
+        m = mj.MjModel.from_xml_string(f"<mujoco><worldbody>{''.join(parts)}</worldbody></mujoco>")
+        v = mj.MjData(m)
+        mj.mj_forward(m, v)
+        cam = home_view.calibration(controllers.MOUNT)
+        return cam, depth.Synthetic(cam, seed).read(m, v)
+
+    def test_a_side_return_is_believed_lower_only_where_rays_pass_above_it(self):
+        side = dict(sign=-1, inner=.5, near=.76, high=.7, start=.72, end=1.5, bounded=False, height=1.65, clear=.494, points=99)
+        room = lambda **more: dict(observed_sides=[dict(side, **more)], skirt=-1)
+        for high in (.75, .90, 1.05):
+            for seed in range(3):
+                frame = self.scene(high, seed=seed)
+                front, rest = see.tops(room(), [frame])[0]["observed_sides"]
+                self.assertGreater(front["height"], high + .013)            # 6 mm of these are for a first build whose hands sit too low
+                self.assertLess(front["height"], high + .20)
+                self.assertEqual((rest["height"], rest["end"], rest["start"]), (see.TALL, 1.5, front["end"]))
+                self.assertLess(front["end"], 1.15 + see.STRIP)
+                strips = see.tops(room(), [frame], flat=False)[0]["observed_sides"]
+                self.assertEqual([strips[0]["start"], strips[-1]["end"]], [.72, 1.5])
+                self.assertEqual([a["end"] for a in strips[:-1]], [b["start"] for b in strips[1:]])
+                self.assertGreater(min(w["height"] for w in strips), high + .013)
+                (_, low), = [(k, n["proved"]) for k, n in see.tops(room(), [frame])[1].items()]
+                self.assertAlmostEqual(low + see.SPARE, front["height"])
+                was = room(high=low - .005, height=low + .016, bounded=True)     # the estimate had seen this top: nothing changes
+                self.assertEqual(see.tops(was, [frame])[0], was)
+
+    def test_nothing_seen_above_a_side_return_never_makes_it_lower(self):
+        side = dict(sign=-1, inner=.5, near=.76, high=.7, start=.72, end=1.5, clear=.494, points=99)
+        cam, image = self.scene(.9)
+        x, z = see.above([(cam, image)], side).T
+        self.assertGreater(len(x), 500)
+        away = image.copy()                                                 # the same picture without a single return from above the panel
+        s = (.5 + cam.eye[1]) / np.maximum(-cam.rays[:, 1], 1e-6)
+        height = cam.eye[2] + cam.rays[:, 2] * s
+        away.ravel()[(cam.rays[:, 1] < 0.) & (height > .89)] = 0
+        for frame in (self.scene(.9, screen=True), (cam, away), (cam, np.zeros_like(image))):
+            for height, bounded in ((1.65, False), (.721, True)):           # the second was too low: it goes up
+                old = dict(observed_sides=[dict(side, height=height, bounded=bounded)], skirt=-1)
+                for flat in (True, False):
+                    new, note = see.tops(old, [frame], flat)
+                    self.assertEqual([w["height"] for w in new["observed_sides"]], [see.TALL])
+                    self.assertIsNone(note["-1"]["proved"])
+
+    def test_a_slice_of_the_back_wall_is_no_shelf_board(self):
+        case = next(q for q in (sets.request("homesone", i) for i in range(75)) if q["task"] == "shelf" and q["cell"] == "same")
+        brief = dict(controllers.brief(case, {}), camera_mount=controllers.MOUNT)
+        with patch.object(controllers, "_plan", lambda case, room, options, think_s=0.: controllers.Plan(believed=room)):
+            for high in (.25, .36):                                         # the second board hangs above the picture
+                frame = controllers.picture(brief, dict(case["room"], headroom=high), 5)
+                old, new = (controllers.camera(brief, *frame, cabinet=True, board=b).believed for b in (False, True))
+                self.assertLess(new["headroom"], high + .003)
+                if high == .25:
+                    self.assertEqual(new, old)
+                    self.assertGreater(new["headroom"], high - .003)
+                else:
+                    self.assertGreater(new["headroom"], old["headroom"] + .08)
+                self.assertEqual(new, dict(old, headroom=new["headroom"]))
+
+    def test_the_planner_gets_the_new_heights_only_when_asked(self):
+        case = sets.request("homesone", 10)
+        brief = dict(controllers.brief(case, {}), camera_mount=controllers.MOUNT)
+        frame = controllers.picture(brief, case["room"], 5)
+        with patch.object(controllers, "_plan", lambda case, room, options, think_s=0.: controllers.Plan(believed=dict(room, think=think_s, left=options))), \
+                patch.object(see, "tops", side_effect=lambda d, frames, flat=True: (dict(d, tops=flat), {})) as tops:
+            self.assertNotIn("tops", controllers.camera(brief, *frame, cabinet=True, rears=True).believed)
+            tops.assert_not_called()
+            for asked, flat in ((True, True), ("strip", False)):
+                new = controllers.camera(brief, *frame, cabinet=True, rears=True, tops=asked).believed
+                self.assertEqual((new["tops"], new["left"], new["think"]), (flat, {}, see.THINK))
+            with self.assertRaises(ValueError):
+                controllers.camera(brief, *frame, tops="low")
 
 
 class Lists(unittest.TestCase):

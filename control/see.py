@@ -6,6 +6,8 @@ estimate. Output: the same estimate with keys that robot/home_room.py draws and 
 
 cabinet   ``overhang`` and ``under``. The nearest flat upright face above the worktop with free space below it. When none shows, the lowest one that
           the frame does not rule out: 0.35 m deep, and as low as nothing was seen to pass below it. That guess can hang low in a room without one.
+tops      the height of a side return: lower only where rays really pass above it, and as high as one whose top is out of sight where nothing shows its top.
+board     the opening of a shelf whose board hangs above the picture.
 rears     a full-height partition beside the last 0.40 m before the back wall, on every side where a side return was found, or where
           a plane shows. That a return goes on as a partition holds for the generator of these rooms, not for every kitchen.
 
@@ -29,7 +31,16 @@ SHALLOW = .12           # m, a face nearer to the wall than this is not a cabine
 STRIP = .04             # m, width of the strips across the counter
 WIDE = .50              # m, half width of the zone where the hands work
 EDGE = .0015            # m, half a pixel at one metre: the lowest return lies above the edge
-THINK = .10             # s of computing per frame (median 0.092 s on this laptop). The robot stands still for it
+TALL = 1.65             # m, a side return whose top does not show (robot/side_view.py)
+SPARE = .021            # m above the top that was seen or passed (the same as there)
+CONFIRMED = .010        # m: rays that pass so little above the seen top confirm it
+BEHIND = .010           # m behind the face of a side return: here the noise of the camera cannot mistake a hit for a miss
+STANDS = 1.4            # times the points of the next layer: ten shelf rooms of dev150 have 1.03 and 1.04 without a board in the picture, 1.8 to 9.8 with one
+INSET = .05             # m, the front edge of a shelf board behind that of the worktop
+REACH = .16             # m to each side of the article: here the hand goes in
+SLACK = .010            # m below the highest ray
+RAYS = 20               # so many rays in a strip, or points on the upper edge, prove something
+THINK = .10             # s of computing per frame, all steps together (median 0.093 s on a slow core of this laptop, 0.069 on a fast one). The robot stands still for it
 
 
 def second():
@@ -188,6 +199,101 @@ def rears(d, frames, minimum=40):
     return (dict(d, observed_sides=old + new, skirt=(old + new)[0]["sign"]) if new else d), note
 
 
+def above(frames, side):
+    """[(x, z), ...] where rays pass above a side return: they cross its plane BEHIND its face and come back from farther out, from its upper edge at the least."""
+    out = [np.empty((0, 2))]
+    for cam, im in frames:
+        depth, across = np.asarray(im, float).ravel() * .001, side["sign"] * cam.rays[:, 1]
+        s = (side["inner"] + BEHIND - side["sign"] * cam.eye[1]) / np.maximum(across, 1e-6)
+        ok = (across > 1e-3) & (depth * across > s * across + BEHIND)
+        out.append((np.asarray(cam.eye) + cam.rays[ok] * s[ok, None])[:, [0, 2]])
+    return np.concatenate(out)
+
+
+def edge(p, side, end):
+    """(height, first x, last x) of the level upper edge of a side return, or None."""
+    out = side["sign"] * p[:, 1] - side["inner"]
+    q = p[(out > .008) & (out < .050) & (p[:, 0] > side["near"]) & (p[:, 0] < end) & (p[:, 2] > .45)]
+    for votes, z in peaks(q[:, 2], RAYS):
+        x = q[np.abs(q[:, 2] - z) < .004, 0]
+        if len(x) >= RAYS and np.ptp(x) > .034:
+            return z, float(x.min()), float(x.max())
+    return None
+
+
+def proof(p, frames, side, end):
+    """What the frames prove of the height of one side return: [(first x, last x, height)], one per strip along it. Nothing seen: no entry.
+    A strip where the return itself shows higher than the rays, there or nearer to the robot, is left out: those rays pass in front of it or beside it."""
+    x, z = above(frames, side).T
+    on = p[np.abs(side["sign"] * p[:, 1] - side["inner"]) < .005]
+    out, solid, cap = [], 0., edge(p, side, end)
+    for a in np.arange(side["near"] - STRIP, end - 1e-9, STRIP):
+        seen = on[(on[:, 0] >= a) & (on[:, 0] < a + STRIP), 2]
+        solid = max([solid, *np.sort(seen)[-6:-5]])
+        free = np.sort(z[(x >= a) & (x < a + STRIP)])
+        low = [free[5]] if len(free) >= RAYS else []
+        if cap and a + STRIP > cap[1] and a < cap[2]:
+            low.append(cap[0])
+        if a >= side["near"] and low and min(low) > solid - .008:
+            out.append((float(a), float(a + STRIP), float(min(low))))
+    return out
+
+
+def tops(d, frames, flat=True):
+    """The height of every side return from what the frames show above it (robot/side_view.py takes the highest point that it sees near the robot, and is
+    satisfied with 18 points behind that. In 6 of 150 rooms those were its own upper edge farther back, and it seemed 97 to 239 mm too low).
+    Lower than TALL only where rays pass: the lowest height that they prove, SPARE added, as far back as they prove it. Where nothing shows the top the return
+    counts as TALL, also when the estimate had it lower. A top that the rays confirm stays as it was. ``flat``: the return is as high near the robot as where its
+    top shows; without it a strip that no ray passes stays TALL.
+    -> (estimate, note)"""
+    p, new, note = cloud(frames), [], {}
+    for w in d.get("observed_sides", ()):
+        if w.get("partition"):
+            new.append(w)
+            continue
+        rays = proof(p, frames, w, w["end"])
+        low = min((z for *_, z in rays), default=None)
+        how = dict(was=w["height"], proved=low, strips=len(rays))
+        note[str(w["sign"])] = how
+        if low is not None and w["bounded"] and low < w["high"] + CONFIRMED:
+            new.append(w)
+        elif low is None or low + SPARE >= TALL:
+            new.append(dict(w, height=TALL, bounded=False))
+        elif w["bounded"]:
+            new.append(dict(w, height=max(w["height"], low + SPARE)))
+        else:
+            boxes = [(w["start"], rays[-1][1], low)] if flat else rays
+            at = w["start"]
+            for a, b, z in boxes:
+                if a > at:
+                    new.append(dict(w, start=at, end=a))
+                new.append(dict(w, start=a, end=b, height=z + SPARE, bounded=True))
+                at = b
+            if at < w["end"]:
+                new.append(dict(w, start=at))
+        how["now"] = new[-1]["height"] if new[-1]["start"] == w["start"] else [round(v["height"], 4) for v in new if v["sign"] == w["sign"] and not v.get("partition")]
+    return (dict(d, observed_sides=new) if new else d), note
+
+
+def board(d, frames):
+    """The opening of a shelf. robot/depth_pose.py takes the strongest level layer above the worktop for the board. When the board hangs above the picture that is a slice of the back
+    wall, and the opening seems 0.16 m high. A board stands out: here the strongest layer needs STANDS times the points of the next one. Without a board
+    the opening is as high as rays pass under its front edge into the shelf, beside and above the article; a strip that shows nothing free counts as the old height.
+    -> (estimate, note)"""
+    if d["item"] != "shelf":
+        return d, None
+    p, z = cloud(frames), d["z"]
+    p = p[(p[:, 0] > .373) & (p[:, 0] < 1.83) & (np.abs(p[:, 1]) < .68) & (p[:, 2] > z + .155) & (p[:, 2] < z + .42)]
+    votes = [n for n, _ in peaks(p[:, 2], 2)]
+    note = dict(votes=votes[:2])
+    if len(votes) < 2 or votes[0] >= STANDS * votes[1]:
+        return d, note
+    free = ceiling(frames, d["front"] + d["drive"] + INSET)
+    low = min(free.get(k, 0.) for k in range(int(np.floor((d["y"] - REACH) / STRIP)), int(np.floor((d["y"] + REACH) / STRIP)) + 1)) - z - SLACK
+    note.update(was=d["headroom"], proved=low)
+    return (dict(d, headroom=float(low)) if low > d["headroom"] else d), note
+
+
 def sides(d, frames):
     """The side returns once more, from all frames together (robot.side_view.include takes one). The article stays that of the first frame."""
     d = {k: x for k, x in d.items() if k != "observed_sides"}
@@ -196,8 +302,8 @@ def sides(d, frames):
     return dict(d, observed_sides=found, skirt=found[0]["sign"]) if found else d
 
 
-def more(d, frames, look):
-    """``look``: names of the steps that are switched on. -> (estimate, note with the seconds it takes)"""
+def more(d, frames, look, flat=True):
+    """``look``: names of the steps that are switched on. ``flat``: see tops. -> (estimate, note with the seconds it takes)"""
     note = dict(think_s=THINK * len(frames), frames=len(frames))
     if len(frames) > 1:
         d = sides(d, frames)
@@ -206,4 +312,8 @@ def more(d, frames, look):
     if "rears" in look:
         d, how = rears(d, frames)
         note["rears"] = {str(k): v for k, v in how.items()}
+    if "board" in look:
+        d, note["board"] = board(d, frames)
+    if "tops" in look:
+        d, note["tops"] = tops(d, frames, **({} if flat else dict(flat=False)))
     return d, note

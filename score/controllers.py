@@ -5,8 +5,8 @@ camera  one depth frame from the stowed robot, then the same planner on the esti
         mode S (one frame plus near side planes) with the direct mug estimator of cx/join.py, called without the
         git checks of that module. It does not see the overhead cabinet, and it guesses mass and friction.
 
-Switches of the planning step ("planner" in a job, all off): roomy and wide (both controllers), cabinet, rears and second (camera only). Package 3
-writes them. ``second`` is a second depth camera on the left post, for obstacles alone: hardware that the home robot does not have, so it is
+Switches of the planning step ("planner" in a job, all off): roomy and wide (both controllers), cabinet, rears, tops, board, mug and second (camera only).
+Package 3 writes them. ``second`` is a second depth camera on the left post, for obstacles alone: hardware that the home robot does not have, so it is
 never the default and is scored apart.
 
 What a planner gets is its arguments and nothing else: a brief without seed, cell or set name, and either a room
@@ -86,13 +86,16 @@ def known(case, room, **options):
     return _plan(case, room, options)
 
 
-def camera(case, calibration, image, *other, mug="direct", cabinet=False, rears=False, second=False, **options):
-    """``mug``: "either" fits the shape of a mug where the direct look at its stem finds none. ``cabinet``, ``rears``: package 3, see more of the room in the same frame (control/see.py). ``second``: and in ``other``, the calibration
+def camera(case, calibration, image, *other, mug="direct", cabinet=False, rears=False, tops=False, board=False, second=False, **options):
+    """``mug``: "either" fits the shape of a mug where the direct look at its stem finds none. ``cabinet``, ``rears``: package 3, see more of the room in the same frame (control/see.py).
+    ``tops``: the height of a side return from the rays that pass above it; "strip" (a study) takes every strip along it by itself. ``board``: a shelf board has to stand out. ``second``: and in ``other``, the calibration
     and image of the second camera."""
     from fable import sight
     from robot.depth_pose import Unseen
     if mug not in ("direct", "fitted", "either"):
         raise ValueError("mug is direct, fitted or either")
+    if tops not in (False, True, "strip"):
+        raise ValueError("tops is on, off or strip")
     if len(other) != 2 * bool(second):
         raise ValueError("The switch second goes with one further frame")
     try:
@@ -109,11 +112,11 @@ def camera(case, calibration, image, *other, mug="direct", cabinet=False, rears=
             room, _ = sight.estimate(case["task"], calibration, image, sides=True)
     except Unseen as why:
         return Plan(refusal="not_seen", info=dict(unseen=str(why)))
-    look = [n for n, on in (("cabinet", cabinet), ("rears", rears)) if on]
+    look = [n for n, on in (("cabinet", cabinet), ("rears", rears), ("board", board), ("tops", tops)) if on]
     if not look and not second:
         return _plan(case, room, options)
     from control import see
-    room, note = see.more(room, [(calibration, image), *([other] if second else [])], look)
+    room, note = see.more(room, [(calibration, image), *([other] if second else [])], look, flat=tops != "strip")
     plan = _plan(case, room, options, note["think_s"])
     plan.info["seen"] = note
     return plan
