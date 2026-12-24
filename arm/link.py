@@ -119,7 +119,7 @@ class Direct:
     """Transport that answers from ``bus`` at once and lets the answer cost ``cost(op)`` seconds of ``clock``."""
 
     def __init__(self, bus, clock, cost):
-        self.bus, self.clock, self.cost, self.out = bus, clock, cost, []
+        self.bus, self.clock, self.cost, self.out, self.off = bus, clock, cost, [], None
 
     def send(self, text):
         m = json.loads(text)
@@ -145,6 +145,8 @@ class Direct:
             self.bus.write_positions({x["id"]: x["ticks"] for x in m["targets"]})
         elif op in ("set_torque", "estop"):
             self.bus.set_torque(bool(m.get("enable")), [])
+            self.off = None if m.get("enable") else self.clock() if self.off is None else self.off
+            out["torqueOffAt"] = self.off
         elif op == "disconnect":
             self.bus.close()
 

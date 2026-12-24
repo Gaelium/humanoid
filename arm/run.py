@@ -39,7 +39,11 @@ QUESTIONS = ("Did it lift the object clear of its support by 2 cm?", "Does the o
 SLOT = " For the plate: upright between its rails, on whichever of them it leans."
 OUT = HERE.parent / "private" / "tries"
 ROUGHLY, ABOVE = .25, .02               # rad per joint and m above the table: from there the powered arm goes the rest of the way, slowly
-NOD, NOD_RAD_S, PROOF = .06, .1, .02    # rad, rad/s, share of full scale: a joint that lifts the arm must report at least this much load. A guess
+LEAN, LEAN_RAD_S = np.array([0., -.8, .44, 0., 1.34, 0.]), .3      # rad from the start pose: there servo 2 carries 0.12 of its full scale, 3 also 0.12 and 5 its most, 0.07. The hand
+#   goes up and stays over the same place, clear of what stands on the table
+SETTLE_S, SWINGS = .9, 5                # s at rest until the trembling is even, whole swings of it that count
+CARRIES = .04                           # share of full scale that a joint must carry to be weighed
+SCALE, FIRST = (.7, 1.4), (.3, 3.)      # how far a load reading may be from that of the calibration, and before there is one from the model's
 
 
 def hold(arm):
@@ -116,18 +120,18 @@ def guide(arm, q0, keys, tell=print):
 
 class Held:
     """Around a controller of the real arm. Torque comes on while the owner still holds the arm up, and the arm keeps that pose until
-    they have let go and press Enter. Then it moves slowly to the exact start pose and nods with the joint that carries most, which has to
-    show in that joint's load reading: every load stop and every feeling for the table rests on it. The rest at the top of the nod also tells how much
-    load goes with how much lag, which arm.robot compares from then on."""
+    they have let go and press Enter. Then it moves slowly to the exact start pose and weighs itself against its model, there and once more leaning back with the
+    hand swung to one side: servos 3 and 4 carry the most in the first pose, servos 2, 3 and 5 in the second; 1 and 6 carry nothing in any. Every load stop and every feeling for
+    the table rests on these readings, and one that is wrong is wrong from the start. The trembling goes on meanwhile, so the mean of whole swings holds hardly any friction.
+    It also tells how much load goes with how much lag, which arm.robot compares from then on."""
 
     def __init__(self, inner, arm, keys, q0):
         self.inner, self.arm, self.keys, self.q0 = inner, arm, keys, np.array(q0)
         self.went = False                           # has the controller itself begun?
-        self.stage, self.q, self.loads, self.top, self.proved = "hold", None, [], [], None
-        weigh = arm.kin[TAG].gravity(q0) / [j.effort for j in arm.spec.arms[TAG]]
-        self.joint = int(np.argmax(np.abs(weigh)))
-        self.weigh = float(weigh[self.joint])
-        self.up = float(np.sign(self.weigh))
+        self.stage, self.q, self.rows, self.rest, self.proved = "hold", None, [], None, None
+        self.todo = [("to start", self.q0, False), ("weigh", self.q0, True), ("lean back", self.q0 + LEAN, False), ("weigh again", self.q0 + LEAN, True), ("back", self.q0, False)]
+        self.scales = {}                            # servo: what it says, what its share of the arm's weight asks for, both in shares of full scale
+        self.known = arm.config.profile.get("loadScale", {})
 
     def __getattr__(self, name):
         return getattr(self.inner, name)
@@ -137,59 +141,73 @@ class Held:
             return self.inner.step(r)
         if self.q is None:
             self.q, self.t = r.q[TAG].copy(), r.t
+            self.goal = self.q
             self.jaw = api.Grip(float(np.clip(r.jaw[TAG], 0., self.arm.spec.jaws[TAG].max_open)))
             self.keys.wait()
             self.arm.tell("  Torque is on and the arm holds itself, trembling a little on purpose. Let go slowly, take your hands away, keep one at the power switch.\n"
                           "  If you hold it fast now, it lets go by itself.\n"
-                          "  Enter starts the motion. ANY other key, and after Enter any key at all, cuts the torque: the arm falls.")
+                          "  Enter starts the motion. First the arm weighs itself: it leans back, swings its hand to the right, waits and comes back. ANY other key, and after Enter any key at all, cuts "
+                          "the torque: the arm falls.")
             return api.Command(t=r.t, q={TAG: self.q}, jaw={TAG: self.jaw}, phase="hold")
         dt, self.t = min(r.t - self.t, .1), r.t
-        top = self.q0 + NOD * self.up * np.eye(6)[self.joint]
-        if self.stage == "hold" and self.keys.enter.is_set():
-            self.stage = "to start"
-        elif self.stage == "to start" and self.near(self.q0):
-            self.stage = "nod"
-        elif self.stage == "nod":
-            if r.fresh and np.abs(self.q - top).max() < .6 * NOD:       # past the first part, where the gears take up their play
-                self.loads.append(self.up * r.load[TAG][self.joint])
-            if self.near(top):
-                self.proof()
-                self.stage, self.rest = "top", r.t
-        elif self.stage == "top":
-            if r.fresh and r.t - self.rest > .3:
-                self.top.append((self.arm.put[self.joint] - r.q[TAG][self.joint], r.load[TAG][self.joint]))
-            if r.t - self.rest > .8:
-                self.pace()
-                self.stage = "nod back"
-        elif self.stage == "nod back" and self.near(self.q0):
-            self.stage, self.went = "go", True
+        if self.stage == "hold":
+            if self.keys.enter.is_set():
+                self.turn(r)
+        elif np.abs(self.q - self.goal).max() < 1e-9:
+            if not self.resting:
+                self.turn(r)
+            else:
+                self.rest = r.t if self.rest is None else self.rest
+                if r.fresh:
+                    self.rows.append((r.t, r.load[TAG], self.arm.put - r.q[TAG]))
+                if r.t - self.rest >= SETTLE_S + SWINGS * self.arm.swing_s():
+                    self.weigh(r)
+                    self.turn(r)
+        if self.stage == "go":
             return self.inner.step(r)
-        goal = {"hold": self.q, "nod": top, "top": top}.get(self.stage, self.q0)
-        self.q = self.q + np.clip(goal - self.q, -NOD_RAD_S * dt, NOD_RAD_S * dt)
+        self.q = self.q + np.clip(self.goal - self.q, -LEAN_RAD_S * dt, LEAN_RAD_S * dt)
         return api.Command(t=r.t, q={TAG: self.q}, jaw={TAG: self.jaw}, phase=self.stage)
 
-    def near(self, q):
-        return np.abs(self.q - q).max() < 1e-9
+    def turn(self, r):
+        """On to the next stage."""
+        self.rest, self.rows = None, []
+        if self.todo:
+            self.stage, self.goal, self.resting = self.todo.pop(0)
+        else:
+            self.stage, self.went = "go", True
 
-    def proof(self):
-        load, servo = float(np.median(self.loads)) if self.loads else 0., self.arm.ids[self.joint]
-        self.proved = dict(servo=servo, load=round(load, 4), weight=round(abs(self.weigh), 4))
-        feels = any(s.phase.startswith("+feel") for s in getattr(self.inner, "segs", ()))
-        if abs(load) < PROOF:
-            self.arm.fail("internal", f"servo {servo} lifts the arm and reports a load of {load:+.3f}: its load reading is dead, and no load stop would work")
-        if load < 0. and feels:
-            self.arm.fail("internal", f"servo {servo} lifts the arm and reports a load of {load:+.3f}, the wrong way round: feeling for the table would not work")
+    def weigh(self, r):
+        t, load, lag = (np.array(x) for x in zip(*(x for x in self.rows if r.t - x[0] <= SWINGS * self.arm.swing_s())))
+        each = np.gradient(t) / np.gradient(t).sum()    # so that a long cycle counts for as long as it was
+        load, lag = each @ load, each @ lag
+        asks = self.arm.kin[TAG].gravity(self.goal) / [j.effort for j in self.arm.spec.arms[TAG]]
+        for k in np.flatnonzero(np.abs(asks) >= CARRIES):
+            i = self.arm.ids[k]
+            if i not in self.scales or abs(self.scales[i]["weight"]) < abs(asks[k]):
+                self.scales[i] = dict(says=round(float(load[k]), 4), weight=round(float(asks[k]), 4), scale=round(float(load[k] / asks[k]), 3), lag_mrad=round(1e3 * float(lag[k]), 2))
+        if self.stage == "weigh again":
+            self.judge(r, int(np.argmax(np.abs(asks))))
 
-    def pace(self):
-        """Load per lag of the joint that carries most, against the model's: taken for all servos, since they run the same firmware with the same gains. An
-        assumption until the slow motion is in. Below two ticks of lag the model's number stays."""
-        lag, load = np.mean(self.top, axis=0) if self.top else (0., 0.)
-        if abs(lag) > 2. / 651.9 and load / lag > 0.:
-            ratio = float(load / lag / self.arm.stiff[self.joint])
+    def judge(self, r, heaviest):
+        wrong = []
+        for i, x in sorted(self.scales.items()):
+            was = self.known.get(str(i))
+            least, most = SCALE if was else FIRST
+            if not least <= x["scale"] / (was or 1.) <= most:
+                wrong.append(f"servo {i} reports {x['says']:+.2f} where " + (f"it reported {was * x['weight']:+.2f} at the calibration" if was else f"the arm's weight asks for {x['weight']:+.2f}"))
+        self.proved = dict(scales={str(i): x for i, x in sorted(self.scales.items())}, compared_with=self.known or "the model")
+        x = self.scales[self.arm.ids[heaviest]]
+        lag = 1e-3 * x["lag_mrad"]
+        if abs(lag) > 2. / 651.9 and x["says"] / lag > 0. and not wrong:        # below two ticks of lag the model's number stays. For all servos alike: they run the same firmware with the same gains, an assumption
+            ratio = float(x["says"] / lag / self.arm.stiff[heaviest])
             self.arm.stiff = self.arm.stiff * ratio
             self.proved["load_per_lag"] = round(ratio, 3)
             if not .6 < ratio < 1.7:
                 self.arm.tell(f"  The load readings are {ratio:.1f} times what the model expects for this lag. The arm goes on; tell the agent before the next try.")
+        if self.arm.listener:
+            self.arm.listener.event(r.t, "weighed", **self.proved)
+        if wrong:
+            self.arm.wait_for_hand("weighed", "the arm has weighed itself, and " + "; ".join(wrong) + ": no load stop would work with that")
 
 
 def fingerprint(path):

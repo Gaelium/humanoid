@@ -12,11 +12,13 @@ import json
 import os
 from pathlib import Path
 import sys
+import tempfile
 
 import numpy as np
 
 from rig import play
 from . import player, predict, robot, run, setup, trial
+from .mockbridge import rows
 from .robot import TAG
 
 HARD = {                    # arms worse than the forecast believes in: each differs in one thing from what predict.draw gives
@@ -61,11 +63,25 @@ class Eyes:
     """Around the whole of a try: keeps every reading beside the goals, sees where the true fingertip is, and causes the fault."""
 
     def __init__(self, inner, arm, bus, fault=None, phase=None, delay=0.):
+        """bus: the simulated one, or None behind the bridge, where nobody sees it"""
         self.inner, self.arm, self.bus, self.fault, self.phase, self.delay = inner, arm, bus, fault, phase, delay
-        self.rows, self.phases, self.since, self.at, self.tip_m = [], [], None, None, 0.
+        self.rows, self.phases, self.since, self.at, self.tip_m, self.high = [], [], None, None, 0., []
+        if bus:
+            watch = bus.watch
+
+            def seen():
+                """20 times per second: how high the true fingertip is, also while the arm waits for a hand or falls"""
+                watch()
+                self.high.append((bus.t0 + bus.d.time, self.tip(bus.d.qpos[bus.qa[:6]])[2]))
+            bus.watch = seen
 
     def __getattr__(self, name):
         return getattr(self.inner, name)
+
+    def fell(self, a, b):
+        """mm by which the fingertip came down between two times"""
+        z = [h for t, h in self.high if a - .05 <= t <= b]
+        return round(1e3 * (z[0] - min(z)), 1) if z else None
 
     def tip(self, q):
         p, R = self.arm.kin[TAG].fk(q)
@@ -92,14 +108,16 @@ class Eyes:
         return c
 
 
-def attempt(test, condition, seed, arm_seed, options, fault=None, phase=None, delay=0., end_s=3.):
-    """One try on made-up time as the owner starts it, with the waiting for their hand at the end. -> (eyes, robot, bus, controller, why)"""
+def attempt(test, condition, seed, arm_seed, options, fault=None, phase=None, delay=0., end_s=3., limits=robot.Limits(), folder=None):
+    """One try as the owner starts it, with the waiting for their hand at the end: on made-up time, or with a folder on the wall clock behind the real bridge.
+    -> (eyes, robot, what the simulator saw of the object, controller, why)"""
     config, sheet = setup.mock_config(), trial.nominal_sheet()
+    config.profile["loadScale"] = {str(i): 1. for i in (2, 3, 4, 5)}            # as if the slow motion had been
     world, at = trial.scene(test, condition, seed, sheet, arm_seed)
     c = player.make(at, robot.spec_for(config), {TAG: trial.kin_for(robot.spec_for(config))}, **options)
     q0 = c.segs[0].path[0]
-    arm, bus = trial.direct(config, world, q0)
-    eyes = Eyes(run.Held(c, arm, Hands(arm), q0), arm, bus, fault, phase, delay)
+    arm, bus = trial.direct(config, world, q0, limits) if folder is None else trial.mock(config, world, q0, folder, limits)
+    eyes = Eyes(run.Held(c, arm, Hands(arm), q0), arm, None if folder else bus, fault, phase, delay)
 
     def hold(a):
         """arm.run.hold, with somebody who comes after end_s"""
@@ -113,33 +131,47 @@ def attempt(test, condition, seed, arm_seed, options, fault=None, phase=None, de
             return r
         a.step = watched
         run.hold(a)
-    arm.hold = hold
+    arm.hold, arm.comes = hold, end_s
     try:
         why = play.run(arm, eyes)
-        list(bus.rows)
+        if folder is None:
+            arm.clock.sleep(1.5)                    # nobody catches it: how far does it fall?
+            bus.advance()
+            truth = list(bus.rows)
+        else:
+            truth = rows(bus.truth)
     finally:
         arm.close()
-    return eyes, arm, bus, c, why
+        if folder is not None:
+            bus.stop()
+    return eyes, arm, truth, c, why
 
 
-def one(test, condition, seed, arm_seed, options, name=None, phase=None, delay=0.):
+def one(test, condition, seed, arm_seed, options, name=None, phase=None, delay=0., **how):
     fault = QUIET[name][0] if name else None
-    eyes, arm, bus, c, why = attempt(test, dict(condition, **(dict(low_mm=12.) if name and "press" in name else {})), seed, arm_seed, options, fault, phase, delay)
+    eyes, arm, truth, c, why = attempt(test, dict(condition, **(dict(low_mm=12.) if name and "press" in name else {})), seed, arm_seed, options, fault, phase, delay, **how)
     stop, detail = arm.why[:2]
     ended = why in ("done", "owner_key") and stop in ("done", "owner_key")          # the owner's hand came and they pressed a key: no watch did it
     over = ended and c.outcome == "finished"
-    row = dict(object=test["object"], arm=arm_seed, stop="done" if ended else stop, detail="" if ended else detail, outcome=c.outcome, phase=eyes.phases[-1] if eyes.phases else None, seconds=round(arm.reading.t, 1))
+    row = dict(object=test["object"], arm=arm_seed, stop="done" if ended else stop, detail="" if ended else detail, outcome=c.outcome, phase=eyes.phases[-1] if eyes.phases else None, seconds=round(arm.reading.t, 1), cycle_ms=arm.beat_ms(),
+               scales={i: x["scale"] for i, x in eyes.scales.items()})
+    if row["stop"] != "done":
+        row.update(held=arm.held_at is not None, held_mm=None if arm.held_at is None else eyes.fell(arm.held_at, arm.stopped_at), fell_mm=eyes.fell(arm.stopped_at, arm.stopped_at + 1.5))
     if name:
-        hit = [r["table"] for r in bus.rows if r["on"] and eyes.at is not None and r["t"] >= eyes.at]
-        row.update(fault=name, moment=phase, came=eyes.at is not None, noticed=not over, to_stop_ms=None if over or eyes.at is None else round(1e3 * (arm.stopped_at - eyes.at)),
+        hit = [r["table"] for r in truth if r["on"] and eyes.at is not None and r["t"] >= eyes.at]
+        row.update(fault=name, moment=phase, came=eyes.at is not None, noticed=not over, to_stop_ms=None if over or eyes.at is None else round(1e3 * ((arm.held_at or arm.stopped_at) - eyes.at)),
                    tip_mm=round(1e3 * eyes.tip_m), table_N=max(hit, default=0.))
     else:
-        row["worked"] = trial.judge(test["object"], list(bus.rows), trial.place(test, trial.nominal_sheet())["goal"], [(arm.t0 + p, arm.t0 + q) for p, q in c.touches])[0] and over
+        row["worked"] = trial.judge(test["object"], truth, trial.place(test, trial.nominal_sheet())["goal"], [(arm.t0 + p, arm.t0 + q) for p, q in c.touches])[0] and over
     return row, eyes
 
 
 def job(p):
-    """simq entry. p: arms; object, tries of each arm, hard: name in HARD or null; or faults: names in QUIET, each at all its moments on every arm. trace: keep the readings"""
+    """simq entry. p: arms; object, tries of each arm, hard: name in HARD or null; or faults: names in QUIET, each at all its moments on every arm. trace: keep the readings.
+    cycle_ms: at this cycle; above the program's own one only slow servos can bring it about. clock: behind the bridge, on the wall clock"""
+    how, pace = {}, p.get("cycle_ms")
+    if pace:
+        how["limits"] = robot.Limits(period_s=min(1e-3 * pace, robot.Limits.period_s), cycle_s=(0., 1.))
     out, good = [], {o: trial.tests(o, robot.spec_for(setup.mock_config()))[0] for o in p.get("objects", ("block", "spoon"))}
     for n, arm in enumerate(p["arms"]):
         condition = dict(predict.draw(predict.ASSUMED, arm), **HARD.get(p.get("hard"), {}))
@@ -147,7 +179,13 @@ def job(p):
         for i, fault in enumerate(what):
             o = "spoon" if fault and "press" in fault[0] else list(good)[(n + i * ("faults" not in p)) % len(good)]
             test = good[o][int(np.random.default_rng([arm, i, 78]).integers(len(good[o])))]
-            row, eyes = one(test, condition, 1000 * arm + i, arm, {} if fault and "press" in fault[0] else predict.OPTIONS.get(o, {}), *fault)
+            if pace:
+                condition["read_ms"] = pace - 3. if pace > 1e3 * robot.Limits.period_s else min(condition["read_ms"], pace - 4.)
+            if p.get("clock"):
+                with tempfile.TemporaryDirectory(prefix="arm-") as tmp:
+                    row, eyes = one(test, condition, 1000 * arm + i, arm, predict.OPTIONS.get(o, {}), folder=tmp)
+            else:
+                row, eyes = one(test, condition, 1000 * arm + i, arm, {} if fault and "press" in fault[0] else predict.OPTIONS.get(o, {}), *fault, **how)
             if p.get("trace"):
                 file = Path(os.environ["SIMQ_OUT"]) / f"{arm}-{i}.npz"
                 np.savez_compressed(file, rows=np.array(eyes.rows, float), phases=np.array(eyes.phases))
