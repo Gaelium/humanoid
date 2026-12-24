@@ -135,7 +135,7 @@ def one(p):
             name, index, condition, trick, settings, options, more = TRIED[n]
             where = {"known": "control.rogue:planner"} if more.get("think") else {}
             with patch.dict(controllers.WHERE, where):
-                r = run.one(dict(set="dev150", index=index, controller="known", conditions=[condition], options=dict(options, trick=trick, settings=settings), planner=more.get("planner", {})))["runs"][0]
+                r = run.one(dict(set="dev150", index=index, controller="known", conditions=[condition], options=dict(options, trick=trick, settings=settings), planner=more.get("planner", {}), study=True))["runs"][0]
             out.append(dict(n=n, name=name, run=r))
     return dict(tries=out)
 

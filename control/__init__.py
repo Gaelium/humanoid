@@ -6,13 +6,15 @@ existing dish-landing and scrub-pressure hooks fed from readings.
 
 feel    True, or a dict of control.feel.Settings: feel for the surface before the grasp
 look    True, or a dict of control.look.Settings: correct the hand from a wrist camera over the last centimetres. The simulated camera behind
-        it is not honest (plant/camera.py): only for running old lists again
+        it is not honest (plant/camera.py): only for running old lists again. STUDIES ONLY, see below
 eye     True, or a dict of control.eye.Settings: the same from depth pictures of a real part on the hand "eyed". The controller finds the
-        article in them itself
+        article in them itself. STUDIES ONLY
 retry   True, or a dict of control.retry.Settings: check the grip and try a missed grasp once more. The second attempt
-        feels for the surface when ``feel`` is off. Otherwise the height is known by then
+        feels for the surface when ``feel`` is off. Otherwise the height is known by then. STUDIES ONLY
 clear   True: first move the canister that control.clear.plan put into the program
 centre  True, or a dict of control.centre.Settings: two hands on a dish or bin give way sideways while the jaws close
+
+retry, look and eye brought nothing that could be measured and are put aside: no scored run may have them (score/verdict.py, STUDY RUNS).
 
 A program whose planner says how long it thought (``prog.notes["think_s"]``, control/roomy.py and control/see.py) makes the robot stand
 still for that time first. The planner switches themselves are in score.controllers.

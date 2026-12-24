@@ -5,6 +5,7 @@ import io
 from dataclasses import replace
 import json
 from pathlib import Path
+import sys
 import tempfile
 from types import SimpleNamespace
 import unittest
@@ -1076,10 +1077,61 @@ class Counting(unittest.TestCase):
             r["metrics"].update(attempts=n, extra_s=s)
             r["options"] = dict(feel=dict(source="axial", gap=.0006), retry=True)
         with tempfile.TemporaryDirectory() as d:
-            text = table.text(table.summary(runs := table.load([batch(d, "a", runs)])[0]), runs, [])
-        line = next(x for x in text.splitlines() if x.startswith("known") and " all " in x)
-        self.assertTrue(line.startswith('known feel={"source": "axial", "gap": 0.0006} retry=true  none'), line)
+            text = table.text(table.summary(runs := table.load([batch(d, "a", runs)], ["study"])[0]), runs, [])
+        line = next(x for x in text.splitlines() if x.startswith("STUDY known") and " all " in x)
+        self.assertTrue(line.startswith('STUDY known feel={"source": "axial", "gap": 0.0006} retry=true  none'), line)
         self.assertRegex(line, r"2/4 .* 2, 1 +6\.0 12\.5 ")
+
+    def test_a_study_is_in_no_headline(self):
+        """By its own word, or by an option that is put aside, as in every batch from before the rule."""
+        plain, said, old = self.runs(), self.runs(), self.runs()
+        for r in said:
+            r["request"]["study"] = True
+        for r in old:
+            r["options"] = dict(eye=True)
+        self.assertEqual([[verdict.study(r) for r in rs] for rs in (plain, said, old)], [[False] * 4, [True] * 4, [True] * 4])
+        with tempfile.TemporaryDirectory() as d:
+            paths = [batch(d, n, rs) for n, rs in (("a", plain), ("b", said), ("c", old))]
+            for path in paths[1:]:
+                with self.assertRaisesRegex(ValueError, "4 of 4 runs are odd in study. Say --allow study"):
+                    table.load([path])
+                with self.assertRaisesRegex(ValueError, "--allow study"):
+                    compare.runs_of(path)
+            file = Path(d) / "out.json"
+            shown = {}
+            for name, args in (("alone", [paths[0]]), ("beside", [*paths, "--allow", "study"])):
+                with contextlib.redirect_stdout(io.StringIO()) as out, patch.object(sys, "argv", ["table", *args, "--out", str(file)]):
+                    table.main()
+                shown[name] = out.getvalue(), json.loads(file.read_text())
+        text, both = shown["beside"][0], shown["beside"][1]
+        self.assertTrue(text.startswith(shown["alone"][0].rstrip("\n")))    # not a letter of the other table changes
+        self.assertEqual({k: v for k, v in both.items() if k not in ("batches", "runs", "studies")}, {k: v for k, v in shown["alone"][1].items() if k not in ("batches", "runs")})
+        self.assertIn("STUDY RUNS, NO SCORES", text[len(shown["alone"][0]):])
+        self.assertEqual({z["controller"] for z in both["studies"]["table"]}, {"STUDY known", "STUDY known eye=true"})
+
+    def test_a_scored_job_has_no_option_that_is_put_aside(self):
+        job = dict(set=sets.DEV, index=0, controller="known", conditions=["none"])
+        for options in (dict(retry=True), dict(feel=True, look=dict(patience=1.)), dict(eye=True)):
+            with self.assertRaisesRegex(ValueError, "No scored run has the option"):
+                run.one(dict(job, options=options))
+            run.scored(dict(job, options=options, study=True))
+        with self.assertRaisesRegex(ValueError, "true or false"):
+            run.scored(dict(job, options=dict(eye=True), study="no"))
+        run.scored(dict(job, options=dict(retry=False, look=None, feel=True)))
+
+    def test_requests_out_of_reach_are_named_and_still_counted(self):
+        rs = self.runs()
+        for r in rs:
+            r["request"]["set"] = sets.DEV
+        rs[2]["request"].update(index=24)
+        with tempfile.TemporaryDirectory() as d:
+            runs, bad = table.load([batch(d, "a", rs)])
+        z = table.beyond(runs)
+        self.assertEqual((z["requests"], z["of"], z["runs"], z["delivered"]), ([24], 4, 1, int(rs[2]["delivered_with_touch"])))
+        self.assertIn("1 of the 4 requests ask for what no pose of this body was found to reach: 24 ", table.text(table.summary(runs), runs, bad))
+        self.assertEqual(sum(x["n"] for x in table.summary(runs) if x["rooms"] == "all"), 4)
+        self.assertIsNone(table.beyond([r for r in runs if r["request"]["index"] != 24]))
+        self.assertIsNone(table.beyond([dict(r, body="xlerobot") for r in runs]))
 
     def test_regression_check(self):
         old = {str(i): table.compact(dict(r, commit="x")) for i, r in enumerate(self.runs())}

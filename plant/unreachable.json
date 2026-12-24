@@ -1,0 +1,20 @@
+{
+ "about": "Requests that no pose of this body was found to reach, so that a report can name them beside the headline. They stay requests and count as failures in every headline. score.table prints them.",
+ "set": "dev150",
+ "body": "outboard155",
+ "why": "The board above the shelf hangs 163 to 183 mm over it, 12 to 60 mm over the article. The other five shelf requests of dev150 have 76 to 230 mm free over the article, and the planner finds a program for each of them in the exact room.",
+ "evidence": {
+  "batch": "chk2-refuse01",
+  "commit": "e0636247bf2622cb183b2ebe33ac89af81629ded",
+  "entry": "check_judge.refuse:job, branch int-check2",
+  "what": "A separate agent's random search over hand poses, stops, arms, elbows and end headings, for the largest gap that one hand pose keeps at the grip and at the goal, four searches of 40 s for each request: base straight ahead or up to 25 cm aside and turned up to 30 degrees, each twice (the two differ only in the gaps asked of a whole action afterwards). best_gap_mm is the best of all of them, negative is overlap in mm. No pose came free, so no whole action was tried. Without errors, exact room, simulated.",
+  "limits": "A search, no proof. It holds for this body with its arms, wrist and hand as they are, not for another one."
+ },
+ "requests": {
+  "24": {"task": "shelf", "cell": "both", "height_mm": 128.5, "headroom_mm": 182.7, "free_above_mm": 54.2, "poses_tried": 435668, "best_gap_mm": -11.64, "limited_by": ["abeltcase", "blpad", "surface", "upper_shelf"]},
+  "54": {"task": "shelf", "cell": "room", "height_mm": 145.9, "headroom_mm": 163.0, "free_above_mm": 17.1, "poses_tried": 370787, "best_gap_mm": -16.0, "limited_by": ["apitchl", "ayoke", "bpitchr", "upper_shelf"]},
+  "84": {"task": "shelf", "cell": "both", "height_mm": 118.2, "headroom_mm": 178.0, "free_above_mm": 59.7, "poses_tried": 337397, "best_gap_mm": -14.01, "limited_by": ["abeltcase", "alpad", "surface", "upper_shelf"]},
+  "114": {"task": "shelf", "cell": "room", "height_mm": 151.2, "headroom_mm": 163.0, "free_above_mm": 11.8, "poses_tried": 424009, "best_gap_mm": -16.0, "limited_by": ["ayoke", "upper_shelf"]},
+  "144": {"task": "shelf", "cell": "room", "height_mm": 154.2, "headroom_mm": 175.6, "free_above_mm": 21.4, "poses_tried": 276897, "best_gap_mm": -15.2, "limited_by": ["abeltcase", "alpad", "surface", "upper_shelf"]}
+ }
+}

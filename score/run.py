@@ -37,6 +37,8 @@ What they cannot cover
 Parameters: set, index, controller (known, camera), conditions (names of score.conditions), and if wanted options
 (switches of control.make), planner (switches of the planning step), body, hand, claim (final set only), stepper (c, or
 python for the reference; the record says which one ran).
+``study`` true: this run is a study and no score. Its record says so and score.table never counts it in a headline. The options retry, look and eye
+are refused without it, and score/verdict.py says why.
 ``legacy`` reproduces rows of error_test_runs.csv: hidden seeds equal to the request seed, only the article offset
 sideways (``offset`` "scene" shifts everything), and the old feedback player with raw forces. Never use it for a score.
 ``contacts`` "all" keeps every forbidden contact in metrics.grazes, for python -m score.grazes; metrics.hits is there without it.
@@ -93,8 +95,18 @@ def build(prog, c, options, **kw):
     return maker(scored, options, **kw)
 
 
+def scored(p):
+    """Raises unless the job is a run that may be scored, or says that it is a study."""
+    if p.get("study", False) not in (True, False):
+        raise ValueError("study is true or false")
+    mine = [k for k in verdict.STUDY if p.get("options", {}).get(k)]
+    if mine and not p.get("study"):
+        raise ValueError(f"No scored run has the option {', '.join(mine)}: see STUDY RUNS in score/verdict.py. A job that says \"study\": true may, and is in no headline")
+
+
 def one(p):
     """Returns {"runs": [...]}, one checked run/1 record per condition."""
+    scored(p)
     using = getattr(bodies, "using", None)      # package 6: another body needs its own arm solver and model builder
     body, hand = p.get("body", "outboard155"), p.get("hand", "broad")
     camera = ("scipy.ndimage", "scipy.optimize", "scipy.spatial.transform") * (p["controller"] == "camera")
@@ -156,7 +168,7 @@ def _one(p, box):
                 plan_s=round(plan_s, 3), sim_s=0., duration_s=0., events=["error"] * bool(broken),
                 event_s=dict(error=0.) if broken else {})
     base["request"].update(salt=sha(salt)[:12], legacy=back, claim=p.get("claim"), start=p.get("start", "plan" if back else "held"),
-                           offset=p.get("offset", "article" if back else "scene"))
+                           offset=p.get("offset", "article" if back else "scene"), **({"study": True} if p.get("study") else {}))
     hashes = dict(believed_room=sha(plan.believed) if plan.believed else None, room=sha(room))
     metrics = dict(plan.info, closed=how, **broken)
     if image is not None:

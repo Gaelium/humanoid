@@ -19,7 +19,7 @@ Name the condition before you look; the default is firstbuild, because "none" is
 exact and two-sided, on delivered with touch. The second test pools the named condition and those of conditions.MAIN that the two have in
 common. The runs of one request share the plan, the direction of the offset and the noise, so its unit is the whole request: the exact
 chance that random signs of the changes per request add up to at least the change that was seen. Refused, failed and crashed runs are
-failures. The sign test comes from fable/report.py. A condition that some request lacks on one side is left out for all, and the output says so.
+failures. The sign test comes from fable/report.py. Study runs (score/verdict.py, STUDY RUNS) are refused; --allow study lets them in, and the answer then says that it is no headline. A condition that some request lacks on one side is left out for all, and the output says so.
 
 The 95% interval of the difference is Tango's score interval for paired counts (Statistics in Medicine 17, 1998): it never is empty, also
 when no request changed. ``coverage`` adds up exactly how often it holds the true difference. With 5 to 40% of the requests changing
@@ -224,7 +224,7 @@ def pair(a, b, condition=MAIN, rooms="all", old=False, by="touch"):
     soft = None if any(n for n, _ in blind) else [[judged(z[k][condition], old, "gentle") for k in keys] for z in (a, b)]
     soft = soft and dict(a=sum(soft[0]), b=sum(soft[1]), gains=sum(y and not x for x, y in zip(*soft)), losses=sum(x and not y for x, y in zip(*soft)))
     taken = [sum(verdict.headline(r, hits=False) and not r["delivered_with_touch"] for r in rs) for rs in ran]
-    return dict(condition=condition, rooms=rooms, by=by, press_limit_N=verdict.PRESS_N, press_unknown=blind, gentle=soft, rule="before hard hits counted" if old else "hard hits count", without_hits=lack, taken_by_hits=None if old else taken, dropped=dropped,
+    return dict(condition=condition, rooms=rooms, by=by, study=any(verdict.study(z[k][n]) for z in (a, b) for k in keys for n in conditions), press_limit_N=verdict.PRESS_N, press_unknown=blind, gentle=soft, rule="before hard hits counted" if old else "hard hits count", without_hits=lack, taken_by_hits=None if old else taken, dropped=dropped,
                 tasks_changed=sum(any(r["new"] != r["old"] for r in main if r["task"] == t) for t in tasks), had=had, both=len(both), n=len(keys), a=sum(r["old"] for r in main), b=sum(r["new"] for r in main), gains=len(gains),
                 losses=len(losses), p=sign_test(len(gains), len(losses)), ci95_points=[round(100. * x, 1) for x in inside],
                 tasks=len(tasks), tasks95_points=wide and [round(100. * x, 1) for x in wide], tasks_p=signs(net),
@@ -250,7 +250,7 @@ def text(z):
             if z["taken_by_hits"] is None else f"  hits above {limit}, however short, count on both sides: they took {z['taken_by_hits'][0]} runs from the first and {z['taken_by_hits'][1]} from the second")
     gone = [f"  NOT POOLED: {n}, which {x} of {z['both']} requests lack in the first and {y} in the second" for n, (x, y) in z["dropped"].items()]
     few = [f"  only {z['tasks_changed']} of {z['tasks']} tasks changed: the interval over tasks is too narrow then (it held the truth in 77 to 79% of trials, not in 95)"] if z["tasks95_points"] and 0 < z["tasks_changed"] < 3 else []
-    out = [f"{z['names'][0]} against {z['names'][1]}, simulated, {z['rooms']} rooms, delivered with touch" + f" AND NO PRESS ABOVE {z['press_limit_N']:g} N, which is not the headline" * (z["by"] == "gentle"), rule, *cut,
+    out = [f"{z['names'][0]} against {z['names'][1]}, simulated, {z['rooms']} rooms, delivered with touch" + f" AND NO PRESS ABOVE {z['press_limit_N']:g} N, which is not the headline" * (z["by"] == "gentle"), *["  STUDY RUNS, NO SCORES: this comparison is in no headline (score/verdict.py)"] * z["study"], rule, *cut,
            f"  {z['condition']} (named beforehand): {z['a']}/{z['n']} -> {z['b']}/{z['n']}, {z['gains']} gained, {z['losses']} lost, McNemar p = {z['p']:.4f}"
            + (f", after Holm over {z['comparisons']} comparisons p = {z['p_holm']:.4f}" if z["comparisons"] > 1 else "")
            + f"; difference {100 * (z['b'] - z['a']) / z['n']:+.1f} points, 95% {z['ci95_points'][0]:+.1f} to {z['ci95_points'][1]:+.1f}",

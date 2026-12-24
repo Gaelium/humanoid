@@ -14,6 +14,8 @@ clear.py    scene variant in which the canister that blocks the goal can be move
 plant/jobs/ has one list per comparison with the baseline: feel, sprung (hand sprung, with feel), look, retry (with feel) and all
 (hand sprung, look, feel, retry). Each holds 120 jobs, 480 runs: the first 60 requests of dev150, controllers known and camera,
 conditions none, tuned, mid, firstbuild. They were made with score.run jobs --first 60 --more '{"options": ...}'.
+PUT ASIDE (lead's decision, 24 December 2026): the options retry, look and eye. score.run refuses them in a scored run, so their lists look, retry, all, steps-eye and
+steps-eye-retry say "study": true and are in no headline. score/verdict.py, STUDY RUNS, has the reasons and the points that are open.
 score.table compare wants the same requests on both sides, so cut a longer baseline first (names as score.table prints them):
     python -m simq results BASE | python -c 'import sys, json; [print(x, end="") for x in sys.stdin if json.loads(x)["params"]["index"] < 60]' > base60.jsonl
     python -m score.table compare base60.jsonl@known 'NAME@known feel=true'
@@ -30,7 +32,8 @@ steps-eye        steps and the depth camera on the hand: jobs need "hand": "eyed
 steps-eye-retry  the same, and a second attempt after a failed grip (control/retry.py). For the camera a grip counts as failed from 4 mm or 7 % under the
                  size that it saw: with the 1.5 mm of the known room it let go of a block that it held well (camera, block 5, 4 of 4 runs)
 Compare the last two with steps, not only with base03. centre can change bowl, plate and bin only, wide only what is refused today. rears
-builds on cabinet, so compare the two. tuned.json names the requests that were looked at while building; the others can be read apart by their index.
+builds on cabinet, so compare the two. tuned.json says which requests were looked at for which step. None of dev150 is untouched: all 150 were run with prototypes.
+unreachable.json names five requests that no pose of this body reaches; score.table names them beside the headline and counts them all the same.
 Seconds that a search or a further look takes are charged: the robot stands still in the phase "+Think". Planning in the usual way is not
 charged, as in the baseline.
 plant/check_jobs.jsonl holds 60 jobs, 228 runs, on 12 requests that were used while building: they check the code and measure nothing.

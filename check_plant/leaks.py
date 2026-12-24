@@ -190,7 +190,7 @@ def make(*a, **k):
         pass
     return committed(*a, **k)
 """
-known = dict(index=5, controller="known", conditions=["firstbuild"], options=LOOK)
+known = dict(index=5, controller="known", conditions=["firstbuild"], options=LOOK, study=True)
 seen = dict(known, hand="eyed", options=dict(eye=True))
 WIDTH = """
 from . import see as _see
@@ -324,7 +324,7 @@ def trace(p):
             truth.setdefault(id(robot), []).append((round(t, 6), tag, p_ + R @ own, x, offset(robot), noise.copy(), self.mount[tag].copy()))
             return x
         with patch.object(camera.Camera, "shot", shot), patch.object(closed.Closed, "check", lambda box, runs: tap(box, runs)):
-            rows = run.one(dict(set="dev150", index=index, controller="known", conditions=p["conditions"], options=dict(look=True, feel=True)))["runs"]
+            rows = run.one(dict(set="dev150", index=index, controller="known", conditions=p["conditions"], options=dict(look=True, feel=True), study=True))["runs"]
         by = {r["condition"]["name"]: r for r in rows}
         order = sorted(by, key=lambda n: by[n]["metrics"]["order"])
         for x, name, shots in zip(tap.runs, order, truth.values()):

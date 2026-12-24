@@ -12,15 +12,19 @@ declared ways only, and with neither the run is bit-identical to ``G7Robot``:
 
 These raise the event "schedule", and such a run is not delivered:
 
-* a phase out of step with the plan,
+* a phase out of step with the plan, also a "Grip" before the program's own,
+* a "+" phase that belongs to no option of this run, and a further grip without the option retry. So with every option off no phase may wait and
+  nothing is gripped twice. "+Think" belongs to the planner, when its program says how long it thought,
 * a "+" phase after a finished grip that no further grip follows. So nothing waits after the lift has begun, in the carry or after the release,
 * a further grip after the lift has begun,
-* a hand that is sent to close, by force or by its opening, in a "+" phase or before the program's grip: a grasp that nobody counts.
-  "+Clear" may close, but not on the article,
+* a hand that is sent to close in a "+" phase, by force or by its opening, or by force in a phase of the program before the grip: a grasp that nobody
+  counts. "+Clear" may close, but not on the article. NOT SEEN: closing by the opening alone in a phase of the program before the grip,
 * an article lifted more than LIFTED in a "+" phase: it is carried there while the windows wait. After the first grip, and in every run that may
   look or try again (AGAIN), the same holds for a move of LIFTED in any direction,
 * more extra time than ``allowance`` gives the option that uses it. An option that is off gets none, and none gets more than LIMIT, whatever
-  its settings or the planner say.
+  its settings or the planner say. Time is never booked as negative.
+
+That is not enough for the options retry, look and eye, whose runs are studies and never scores: score/verdict.py says why.
 
 A brush is judged by the hardest press on the worktop between grip and release in EVERY phase, not only in "Wipe", in runs with an option of AGAIN.
 Without one the old gate stands, as in the baseline. The record has the peaks by phase for all of them (``tool_N``).
@@ -115,12 +119,12 @@ class Robot(g7.G7Robot):
                 self.stood = self.task.item.xpos.copy()
         elif self.state == "enabled":
             self.stood = None
-            local = round(t - self.extra, 7)
-            if phase == "Grip" and self.plan.phase(local) != "Grip":
+            planned = self.plan.phase(round(t - self.extra, 7))
+            if self.gripped and phase == "Grip" != planned:
                 self._again(t)
-            elif phase != self.plan.phase(local) or self.let_go or squeezes and not self.gripped and phase != "Grip":
+            elif phase != planned or self.let_go or squeezes and not self.gripped and phase != "Grip":
                 self._late(t)
-            self.gripped |= phase == "Grip"
+            self.gripped |= phase == "Grip" == planned  # one before its time is no grip: the windows would move forward and leave time to spend
             self.went_on |= self.gripped and phase != "Grip"
         reading = super().step(command)
         here = self.task.item.xpos
@@ -144,8 +148,10 @@ class Robot(g7.G7Robot):
         self.mon.flag("schedule", True)
 
     def _charge(self, t, option, seconds):
-        self.used[option or "none"] += seconds
-        if self.used[option or "none"] > self.allowed.get(option, 0.) + 1e-6:
+        """An option that is off is in no ``allowed``: not even a moment, or a time less than nothing, is its own."""
+        option = option or "none"
+        self.used[option] += max(seconds, 0.)
+        if option not in self.allowed or seconds < -1e-6 or self.used[option] > self.allowed[option] + 1e-6:
             self._late(t)
 
     def _again(self, t):

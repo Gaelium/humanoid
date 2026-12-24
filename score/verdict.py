@@ -32,11 +32,27 @@ A record from before that has no such list (``knows_hits``). It keeps the verdic
 judge the runs beside it by the old rule too.
 ``deep_contact`` (more than 5 mm of overlap in the contact model) fails strict only. Such a run may count as delivered on
 physics that cannot be trusted, so score/table.py prints how many there are.
+
+STUDY RUNS (lead's decision, 24 December 2026). A run with one of the options STUDY gets the verdicts of these rules like any other, but it is no score:
+score/run.py refuses such a job unless it says "study": true, its record then has request.study, and score/table.py never counts it in a headline.
+Two reasons. The options brought nothing that could be measured (writer's screens, first 60 of dev150, firstbuild, not verified: with both on top of the steps, known
+50 to 51 of 58 and camera 43 to 43 of 60). And a separate check (int-check4, check_plant_two/, 24 December) found what the rules for them don't stop. Its open points:
+  1  retry: "Grip" repeated without opening is not flagged, the number of tries is not enforced, the article may be dragged from grip to grip (53 mm in
+     three), and looking inside an attempt counts as the attempt. All but the last of these delivered.
+  2  retry: closing on the article by the opening alone, in a phase of the program before the grip, is not flagged (plant/attempts.py). Its other half,
+     a grip and waiting with every option off, is closed since then.
+  5  eye: the model charges 20 ms for finding the article where 31 ms (median; 95 % under 63) were measured on this laptop, and it sends the strip that the second
+     lens can't see.
+  6  eye: its passive stereo sees steel, glaze and plain blocks as if they had texture, and the controller knows the exact shape of the article. A real
+     camera of this kind may see much less. look is an older model that sees through hand and table.
+  7  look, eye: score/looks.py missed 8 of 9 new leaks that were planted in pictures. A comparison with a picture rebuilt from the recorded draws would see most of them.
+Whoever takes one of the options up again closes its points first, and then takes it out of STUDY. The numbers are those of the check.
 """
 from fable.compare import credited
 
 END = ("place", "stable", "reorient", "open", "work", "release")
 BROKEN = ("solver", "error")
+STUDY = "retry", "look", "eye"      # options of control.make whose runs are studies and in no headline, see above
 CARRY = ("slip", "pair", "shared", "lift", "work", "open")
 TOUCH_N = 10.           # N per hand, at every physics step. My pick: what the dish gate already allows for pressing on the support
 PRESS_N = 10.           # N, a held article on whatever supports it (score/press.py). For a column of its own and for ``gentle``: no verdict asks for it
@@ -49,6 +65,12 @@ OFF_MM, TILT = 25., 12. # the placing gates of robot/home.py, asked of the artic
 
 def _seen(r):
     return r["metrics"].get("observed") or {}
+
+
+def study(r):
+    """Is this run a study and no score? Its record says so. Records from before 24 December 2026 don't, and are known by their options. Takes
+    the parameters of a job as well."""
+    return bool((r.get("request") or r).get("study") or any((r.get("options") or {}).get(k) for k in STUDY))
 
 
 def wrong_end(r):

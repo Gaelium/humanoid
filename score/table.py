@@ -11,6 +11,9 @@ Rows that must not be mixed with the others are refused unless --allow names the
 "offset", runs on another "stepper" than c, and runs from the old "start" that gave the joint zeros away (all before 23 December).
 canister45 is another scene and has a table of its own (python -m plant.clear table).
 
+"study" runs are no scores (score/verdict.py, STUDY RUNS): those that say so, and all with the options retry, look or eye. They are refused too. With --allow study
+they get a table of their own below the other one, under names that begin with STUDY, and are in none of its counts.
+
 "[guarded here]" beside a controller: its planner was patched in and ran in the scorer's process, where it can read what is hidden
 (score/closed.py). Such a row is no result, and compare refuses it.
 
@@ -50,7 +53,9 @@ from . import compare, conditions, controllers, observe, press, sets, verdict
 
 ODD = dict(legacy=lambda r: bool(r["request"].get("legacy")), offset=lambda r: r["request"]["offset"] != "scene",
            stepper=lambda r: r["executed"] and r["stepper"] != "c" and "broke" not in r["metrics"],
-           start=lambda r: r["request"]["start"] != "held")
+           start=lambda r: r["request"]["start"] != "held", study=verdict.study)
+STUDIES = ("STUDY RUNS, NO SCORES. What follows is in no headline and is never put beside one: the rules by which these runs are judged can still be got round with their options "
+           "(score/verdict.py, STUDY RUNS)")
 ROOMS = (("familiar", (True,)), ("unfamiliar", (False,)), ("all", (True, False)))
 
 
@@ -97,7 +102,7 @@ def failed(x):
     p = x["params"]
     legacy = bool(p.get("legacy"))
     request = dict(sets.identity(p["set"], p["index"]), legacy=legacy, claim=p.get("claim"), start=p.get("start", "plan" if legacy else "held"),
-                   offset=p.get("offset", "article" if legacy else "scene"), salt=None)
+                   offset=p.get("offset", "article" if legacy else "scene"), salt=None, **({"study": True} if p.get("study") else {}))
     return [record.check(dict(format=record.RUN, source="sim", request=request, controller=p["controller"], options=options(p),
                               body=p.get("body", "outboard155"), hand=p.get("hand", "broad"), stepper=p.get("stepper", "c"),
                               condition=named(n), executed=False, delivered_with_touch=False, delivered=False,
@@ -143,7 +148,22 @@ def load(names, allow=()):
 def who(r):
     more = [f"{k}={json.dumps(v)}" for k, v in sorted(r["options"].items())]
     more += [r["body"]] * (r["body"] != "outboard155") + [r["hand"]] * (r["hand"] != "broad")
-    return " ".join([r["controller"], *more])
+    return " ".join(["STUDY"] * verdict.study(r) + [r["controller"], *more])
+
+
+def beyond(runs):
+    """What became of the requests that no pose of this body was found to reach (plant/unreachable.json, package 3). They are in every count above and below: this only
+    names them. None when the runs hold none of them."""
+    path = Path(__file__).resolve().parents[1] / "plant/unreachable.json"
+    known = json.loads(path.read_text()) if path.exists() else {}
+    rs = [r for r in runs if known and (r["request"]["set"], r["body"]) == (known["set"], known["body"]) and str(r["request"]["index"]) in known["requests"]]
+    return dict(requests=sorted({r["request"]["index"] for r in rs}), of=len({(r["request"]["set"], r["request"]["index"]) for r in runs}), runs=len(rs),
+                delivered=sum(r["delivered_with_touch"] for r in rs), why=known["why"]) if rs else None
+
+
+def named_apart(z):
+    return (f"{len(z['requests'])} of the {z['of']} requests ask for what no pose of this body was found to reach: {', '.join(map(str, z['requests']))} (plant/unreachable.json; a search, no proof). "
+            f"The headline counts them like all others: {z['delivered']} of their {z['runs']} runs are delivered")
 
 
 def cell(rs):
@@ -327,7 +347,7 @@ def text(rows, runs, bad, open_jobs=0, note=None):
     commits = sorted({(r["commit"] or "?")[:9] for r in runs})
     out = [f"{len(runs)} simulated runs, sets {sorted({r['request']['set'] for r in runs})}, commits {commits}, "
            f"{len(bad)} jobs without a result" + ", counted as failures" * bool(bad), touching(peaks(runs)), note or hitting(hard(runs)), pressing(presses(runs)), handling(handled(runs)),
-           "steppers " + ", ".join(f"{k} {n}" for k, n in Counter(r["stepper"] for r in runs if r["executed"]).items())
+           *([named_apart(z)] if (z := beyond(runs)) else []), "steppers " + ", ".join(f"{k} {n}" for k, n in Counter(r["stepper"] for r in runs if r["executed"]).items())
            + "; planned in " + ", ".join(f"{k} {n}" for k, n in Counter(r["metrics"].get("closed") or "the scorer's process" for r in runs).most_common())
            + "; planners " + ", ".join(f"{k} {n}" for k, n in Counter(r["metrics"].get("fast") or "not recorded" for r in runs).most_common()),
            "2nd: runs with a second attempt, and how many of them the headline counts as delivered; extra: median and most seconds "
@@ -389,16 +409,22 @@ def main():
         verdict.TOUCH_N = a.touch_n
         for r in runs:
             r["delivered_with_touch"] = verdict.delivered_with_touch(r)
-    runs, note = even(runs)
-    rows = summary(runs)
-    print(text(rows, runs, bad, unfinished(a.batches), note))
-    for x in bad:
+    (runs, note), (studies, other) = (even([r for r in runs if verdict.study(r) == is_]) for is_ in (False, True))
+    lost, bad = ([x for x in bad if verdict.study(x["params"]) == is_] for is_ in (True, False))
+    rows, open_jobs = summary(runs), unfinished(a.batches)
+    if runs or not studies:
+        print(text(rows, runs, bad, open_jobs, note))
+    if studies:
+        print("\n" * 2 * bool(runs) + STUDIES)
+        print(text(summary(studies), studies, lost, open_jobs, other))
+    for x in [*bad, *lost]:
         print("NO RESULT", x)
     if a.out:
         a.out.parent.mkdir(parents=True, exist_ok=True)
         data = dict(batches=a.batches, commits=sorted({r["commit"] or "" for r in runs}), machines=sorted({r["machine"] or "" for r in runs}),
-                    touch=peaks(runs), hits=note or hard(runs), press=presses(runs), handled=handled(runs), **({"made": z} if (z := origin(a.batches)) else {}), simulated=True, table=rows, causes=ranking(rows), jobs_without_result=bad)
-        body = json.dumps(data, indent=1)[:-2] + ',\n "runs": [\n' + ",\n".join(json.dumps(compact(r)) for r in runs) + "\n]}\n"
+                    touch=peaks(runs), hits=note or hard(runs), press=presses(runs), handled=handled(runs), unreachable=beyond(runs), **({"made": z} if (z := origin(a.batches)) else {}), simulated=True, table=rows, causes=ranking(rows), jobs_without_result=bad,
+                    **({"studies": dict(about=STUDIES, table=summary(studies), jobs_without_result=lost)} if studies else {}))
+        body = json.dumps(data, indent=1)[:-2] + ',\n "runs": [\n' + ",\n".join(json.dumps(compact(r)) for r in [*runs, *studies]) + "\n]}\n"
         json.loads(body)
         a.out.write_text(body)
 

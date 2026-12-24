@@ -491,6 +491,27 @@ class Rules(unittest.TestCase):
             robot.step(replace(commands[at], phase=phase, jaw={"a": jaw, "b": api.Grip(self.prog.gap)}))
             self.assertEqual(self.late(robot), bad, (at, phase, jaw))
 
+    def test_with_every_option_off_nothing_waits_and_nothing_is_gripped_twice(self):
+        """The trick of the third check: a whole empty grip at the very start moved the windows forward, and the time that it left was spent in "+" phases."""
+        grip = round((self.prog.path.t[3] - self.prog.path.t[2]) / .005)
+        for options in ({}, dict(feel=True), dict(centre=True), dict(retry=True)):
+            robot, commands = self.play(options, 0)
+            robot.step(replace(commands[0], phase="Grip"))
+            self.assertTrue(self.late(robot), options)                      # at its first tick, whatever the options
+            for c in [replace(commands[0], phase="Grip")] * (grip - 1) + [replace(commands[0], phase="+Enter")] * 20 + commands[:20]:
+                robot.step(c)
+                self.assertGreaterEqual(min([robot.extra, *robot.used.values()]), 0.)
+            self.assertEqual(robot.attempts, 1)
+        for options, bad in (({}, True), (dict(feel=True), True), (dict(retry=True), False)):
+            robot, commands = self.play(options, self.cut)
+            self.assertFalse(self.late(robot))
+            robot.step(commands[self.cut - grip])                           # gripped once more, without a word in between
+            self.assertEqual(self.late(robot), bad, options)
+        for phase in ("+Enter", "+Rest", "+feel Enter", "+Think", "+Back off"):
+            robot, commands = self.play({}, 5)
+            robot.step(replace(commands[5], phase=phase))
+            self.assertTrue(self.late(robot), phase)
+
     def test_a_push_and_a_press_between_two_grips_are_kept(self):
         self.prog.c["load_audit"] = True
         self.addCleanup(self.prog.c.pop, "load_audit")
@@ -675,7 +696,10 @@ class Scored(unittest.TestCase):
     def test_sprung_hand_height_errors_and_logs_of_their_own_run(self):
         """The hidden order of the runs, the decoy and the replay in a process that has no plant/ are all in it."""
         self.assertEqual(sets.request("dev150", 4)["task"], "spoon")
-        out = self.job(hand="sprung", options=dict(look=True, retry=True))
+        with self.assertRaisesRegex(ValueError, "No scored run has the option retry, look"):
+            self.job(hand="sprung", options=dict(look=True, retry=True))
+        out = self.job(hand="sprung", options=dict(look=True, retry=True), study=True)
+        self.assertEqual([r["request"].get("study") for r in out["runs"]], [True] * 3)
         self.assertEqual([r["condition"]["low_mm"] for r in out["runs"]], [3., 0., -6.])
         self.assertEqual(out["replay"]["runs"], 3)
         for r in out["runs"]:
@@ -719,7 +743,11 @@ class Lists(unittest.TestCase):
         for name in want:
             jobs = [json.loads(x) for x in files[name].read_text().splitlines()]
             hand = {"hand": "sprung"} if name in ("sprung", "all") else {}
-            self.assertEqual(jobs, [dict(b, options=want[name], **hand) for b in base], name)
+            self.assertEqual(jobs, [dict(b, options=want[name], **hand, **self.study(want[name])) for b in base], name)
+
+    def study(self, options):
+        """The options that are put aside run in studies alone, and their lists say so."""
+        return {"study": True} if {"retry", "look", "eye"} & {*(options or {})} else {}
 
     def test_every_step_of_the_second_round_has_a_list_of_its_own_and_one_has_all(self):
         feel15, eyes, near = dict(feel=dict(beside=.015)), dict(cabinet=True, rears=True), dict(roomy=True, wide=True)
@@ -734,12 +762,18 @@ class Lists(unittest.TestCase):
         for name, (planner, options) in want.items():
             jobs = [json.loads(x) for x in (Path(attempts.__file__).parent / "jobs" / f"{name}.jsonl").read_text().splitlines()]
             made = [dict(set="dev150", index=i, controller=c, conditions=[*conditions.MAIN, "firstbuild-high"], **(dict(planner=p) if p else {}),
-                         **(dict(options=loose if (name, c) == ("steps-eye-retry", "camera") else options) if options else {}), **(dict(hand="eyed") if "eye" in name else {})) for i in range(150) for c, p in planner.items()]
+                         **(dict(options=loose if (name, c) == ("steps-eye-retry", "camera") else options) if options else {}), **(dict(hand="eyed") if "eye" in name else {}), **self.study(options)) for i in range(150) for c, p in planner.items()]
             self.assertEqual(jobs, made, name)
-        tuned = json.loads((Path(attempts.__file__).parent / "tuned.json").read_text())
-        free = set(tuned["untouched_by_the_near_steps"])
-        seen = set(tuned["screened"]).union(*tuned["read"].values())
-        self.assertEqual((free & seen, free | seen), (set(), set(range(150))))
+        self.assertEqual(json.loads((Path(attempts.__file__).parent / "tuned.json").read_text())["untouched"], [])     # all 150 ran with the prototypes
+
+    def test_the_requests_out_of_reach_are_as_the_search_left_them(self):
+        z = json.loads((Path(attempts.__file__).parent / "unreachable.json").read_text())
+        self.assertEqual([*z["requests"]], ["24", "54", "84", "114", "144"])
+        for i, r in z["requests"].items():
+            q = sets.request(z["set"], int(i))
+            self.assertEqual((q["task"], q["cell"]), (r["task"], r["cell"]))
+            self.assertAlmostEqual(r["free_above_mm"], 1e3 * (q["room"]["headroom"] - q["room"]["dims"][2]), delta=.06)
+            self.assertLess(r["best_gap_mm"], 0.)
 
 
 class Sprung(unittest.TestCase):

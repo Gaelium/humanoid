@@ -99,7 +99,7 @@ def table(names):
 def main():
     if sys.argv[1] == "jobs":
         for i in REQUESTS:                                          # FIRST 15: the same tasks in other rooms
-            print(json.dumps(dict(index=i + (int(sys.argv[2]) if len(sys.argv) > 2 else 0), controller="known", hand="eyed", conditions=["none", "firstbuild", "firstbuild-high"], options=dict(eye=True))))
+            print(json.dumps(dict(index=i + (int(sys.argv[2]) if len(sys.argv) > 2 else 0), controller="known", hand="eyed", conditions=["none", "firstbuild", "firstbuild-high"], options=dict(eye=True), study=True)))
     else:
         table(sys.argv[2:])
 

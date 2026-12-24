@@ -10,9 +10,14 @@ would have it, and for pictures what the camera would see without any error. Whe
     place     never exact. Over a run the errors must be as large as the stated noise makes them: the sum of their squares may not be smaller
               than chance allows once in a million runs, and neither may their scatter
     picture   whole numbers of depth and nothing else. Every pixel must lie within the stated error of a depth that the true scene has right there or
-              next to it, so no other number can hide in it, and the pixels must scatter as much as stated
+              next to it, and the pixels must scatter as much as stated
 
-What this can't see: an error of the mounting that is smaller than stated but not zero, and knowledge in the code of the controller. The cast of the rays
+It misses a lot. Of 9 new leaks that a separate check planted in pictures it saw one (int-check4, check_plant_two/leaks.py, 24 December 2026): a number written into the pattern of
+holes, the last digits of the depths, the frames that get lost or the memory order of the picture; a camera without its mounting error, or with half the noise; an article seen
+through hand and neighbours when it is close to them; a fresh picture with an old time. Each picture would have to be compared with one rebuilt from the recorded draws.
+So runs with look or eye are studies and no scores (score/verdict.py, STUDY RUNS).
+
+Nor can it see: an error of the mounting that is smaller than stated but not zero, and knowledge in the code of the controller. The cast of the rays
 is written again here on purpose. The figures (delay, noise, place on the hand) are those of plant.camera and control.eye: they are what is stated.
 """
 from collections import deque
