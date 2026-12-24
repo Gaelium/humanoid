@@ -250,6 +250,8 @@ def path_of(name):
         return SCENES / f"{name}.json"
     if is_once(name):
         return home() / f"{name}.once"
+    if name != FINAL:
+        raise FileNotFoundError(f"{name} is no set of this checkout: score/scenes/index.json does not name it")
     if os.environ.get("SCORE_FINAL"):
         return Path(os.environ["SCORE_FINAL"])
     for p in ROOT.parents:                              # work/final from a worktree and from a simq export
