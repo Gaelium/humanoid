@@ -37,6 +37,7 @@ python for the reference; the record says which one ran).
 ``legacy`` reproduces rows of error_test_runs.csv: hidden seeds equal to the request seed, only the article offset
 sideways (``offset`` "scene" shifts everything), and the old feedback player with raw forces. Never use it for a score.
 ``contacts`` "all" keeps every forbidden contact in metrics.grazes, for python -m score.grazes; metrics.hits is there without it.
+metrics.press says how hard the article was pressed on what supports it (score/press.py). No verdict asks for it.
 ``start`` "plan" puts the true joints at the planned start instead of where the encoders read it (rig.g7, ``held``), as in
 all batches before 23 December; legacy runs do so by themselves.
 """
@@ -65,6 +66,7 @@ from simq import parts
 from . import closed, conditions, controllers, inside, leaks, sets, verdict
 from .grazes import Grazes
 from .observe import Observer
+from .press import NOTHING
 
 KEEP = ("dock_mm dock_deg prior_mm acquired_ms carry_fraction first_loss drift_mm overlap_ms clear_s rise_mm open_result "
         "stroke_mm peak_scrub_N end_mm heading_deg tilt_deg peak_tilt_deg free retreat_mm speed_m_s supported_s reach_min_mm "
@@ -115,6 +117,7 @@ def _planner(name, box, back):
 
 
 def _one(p, box):
+    sets.admit(p)
     request = sets.request(p["set"], p["index"], p.get("claim"))
     salt, back = sets.salt(p["set"], p.get("claim")), bool(p.get("legacy"))
 
@@ -127,11 +130,12 @@ def _one(p, box):
         raise ValueError(f"Unknown controller {name}")
     if name == "camera":
         case["camera_mount"] = controllers.MOUNT
-        calibration, image = controllers.picture(case, room, hidden("camera"))
+        frames = controllers.picture(case, room, hidden("camera"), **({"second": True} if p.get("planner", {}).get("second") else {}))
+        image = frames[1]
     broken, plan_s = {}, 0.
     planner_, how = _planner(name, box, back)
     try:
-        *plan, plan_s = planner_(case, *((calibration, image.copy()) if name == "camera" else (controllers.anonymous(copy.deepcopy(room)),)), **p.get("planner", {}))
+        *plan, plan_s = planner_(case, *([x.copy() if isinstance(x, np.ndarray) else x for x in frames] if name == "camera" else (controllers.anonymous(copy.deepcopy(room)),)), **p.get("planner", {}))
         plan = controllers.Plan(*plan)
     except leaks.Leak:
         raise
@@ -151,6 +155,8 @@ def _one(p, box):
         from robot.home_percept import pose_score
         from robot.ledger import digest
         hashes["image"] = digest(image.astype("<u2").tobytes())
+        if len(frames) > 2:
+            hashes["image2"] = digest(frames[3].astype("<u2").tobytes())
         if plan.believed:                       # scoring only, after the program is fixed
             metrics["pose"] = pose_score(room, plan.believed)
             metrics["unseen"] = [n for n in ("upper_unit",) if n in conditions.fixtures(room) and n not in conditions.fixtures(plan.believed)]
@@ -223,7 +229,7 @@ def _execute(r, plan, room, errors, hidden, salt, p, decoy, box, played):
             player = box.controller(errors.condition.name, z.sealed(), z.options)
         except closed.Broken as error:
             r.update(events=["error"], event_s=dict(error=0.))
-            r["metrics"].update(broke="controller", error=str(error), end_s=0., hits=[], hit_count=0)
+            r["metrics"].update(broke="controller", error=str(error), end_s=0., hits=[], hit_count=0, press=NOTHING)
             return
         played.append(player)
     try:
@@ -244,7 +250,9 @@ def _execute(r, plan, room, errors, hidden, salt, p, decoy, box, played):
     r["metrics"].update({k: m[k] for k in KEEP if k in m}, end_s=row["end_s"], early=row.get("early"))
     if m.get("support_audit"):
         r["metrics"].update(peak_N=m["support_audit"]["peak_N"])
-    r["metrics"].update(dict(z.grazes.found(), observed=watch.report(z.grazes.spans())) if watch.robot is not None else dict(hits=[], hit_count=0))
+    r["metrics"].update(dict(z.grazes.found(), **z.grazes.press.found(z.grazes.unread()), observed=watch.report(z.grazes.spans())) if watch.robot is not None else dict(hits=[], hit_count=0, press=NOTHING))
+    if watch.robot is not None:
+        r["metrics"]["accident"] = z.grazes.at(r["metrics"]["observed"]["accident_s"])
     if p.get("contacts") == "all" and watch.robot is not None:
         r["metrics"]["grazes"] = z.grazes.report()
     if isinstance(getattr(player, "log", None), dict):

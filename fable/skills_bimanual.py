@@ -603,7 +603,7 @@ class Bimanual:
             out = [("down", 0., -.019), ("down12", 0., -.012), ("slant30", .524, -.033)]
         else:
             # With more room the carrier stays 8 mm further above the rim: planned 3 mm above it, it lands there when the hands are low.
-            out = [("down", 0., .018), ("level", DOWN, -.037 if self.extra else -.029), ("slant60", 1.047, -.019), ("slant45", .785, -.010)]
+            out = [("down", 0., .018), ("level", DOWN, self.tune.get("level", -.037 if self.extra else -.029)), ("slant60", 1.047, -.019), ("slant45", .785, -.010)]
         only = self.tune.get("only")
         return [f for f in out if not only or f[0] in only.split(",")]
 

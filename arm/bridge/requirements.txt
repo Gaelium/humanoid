@@ -1,0 +1,7 @@
+# robot-sim real-robot bridge dependencies.
+# Mock mode (python -m bridge --mock) needs only `websockets`.
+websockets>=12.0
+
+# Real hardware only — Feetech STS serial servo SDK.
+# Module name is `scservo_sdk`. Not needed for --mock.
+feetech-servo-sdk>=1.0

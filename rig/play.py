@@ -21,8 +21,8 @@ class Player:
             return None
         t = round(self.k * self.step_s, 7)
         phase, goals, x, speed, closed = self.prog.at(t)
-        c = api.Command(t=t, q={"a": np.array(goals[0]), "b": np.array(goals[1])}, base=(x, speed), phase=phase,
-                        jaw={k: api.Grip(self.prog.gap, self.prog.effort if k in closed else None) for k in "ab"})
+        c = api.Command(t=t, q={k: np.array(g) for k, g in zip(self.spec.arms, goals)}, base=(x, speed), phase=phase,
+                        jaw={k: api.Grip(self.prog.gap, self.prog.effort if k in closed else None) for k in self.spec.arms})
         self.k += 1
         return self.adjust(c, reading)
 
@@ -45,25 +45,25 @@ class HookPlayer(Player):
             self.hook.prog = self.prog              # the copy, so that grip easing reaches this player
             self.hook.rng = _Silent()
             self.hook.reset = _reset(self.hook)
-        self.forces = [np.zeros(3), np.zeros(3)]
+        self.forces = [np.zeros(3) for _ in spec.arms]
         self.delay = 0
 
     def adjust(self, c, reading):
         if self.hook is None:
             return c
-        roles = {k: [j.role for j in self.spec.arms[k]] for k in "ab"}
-        for n, k in enumerate("ab"):
+        roles = {k: [j.role for j in joints] for k, joints in self.spec.arms.items()}
+        for n, k in enumerate(roles):
             q = reading.q[k]                        # with level links the hand pitch is one joint
             down = np.sin(q[roles[k].index("wrist_pitch")]) if roles[k][0] == "lift" else -self.kin[k].fk(q)[1][2, 0]
             if down > .5:                           # a hand pointing down: axial cell to vertical force
                 self.forces[n][2] = -reading.wrist_N[k] / down
-        goals = self.hook(c.t, c.phase, np.stack([c.q["a"], c.q["b"]]), self, self)
-        for n, k in enumerate("ab"):
+        goals = self.hook(c.t, c.phase, np.stack([c.q[k] for k in roles]), self, self)
+        for n, k in enumerate(roles):
             if roles[k][0] != "lift":
                 rise, goals[n][0] = goals[n][0] - c.q[k][0], c.q[k][0]
                 if rise:
                     goals[n] = self.kin[k].nudge(goals[n], (0., 0., rise))[0]
-        c.q = {"a": goals[0], "b": goals[1]}
+        c.q = dict(zip(roles, goals))
         c.jaw = {k: api.Grip(g.open_m, None if g.force_N is None else self.prog.effort) for k, g in c.jaw.items()}
         return c
 
@@ -85,11 +85,12 @@ def _reset(hook):
 
 
 def run(robot, controller, stream=None):
-    """The one loop. Returns the stop reason; never raises for a stop."""
-    reading = robot.connect()
-    robot.enable()
-    phase = None
+    """The one loop. Returns the stop reason; never raises for a stop. Whatever else goes wrong, a mistake in the controller, a full
+    disk or Ctrl-C, stops the robot first and is raised again after that."""
+    phase = reading = None
     try:
+        reading = robot.connect()
+        robot.enable()
         while (command := controller.step(reading)) is not None:
             if stream:
                 if command.phase != phase:
@@ -104,5 +105,8 @@ def run(robot, controller, stream=None):
     except api.Stopped as stop:
         robot.stop(stop.reason, stop.detail)
         if stream:
-            stream.event(reading.t, "stop", reason=stop.reason, detail=stop.detail, torque_cut=stop.torque_cut)
+            stream.event(reading.t if reading else 0., "stop", reason=stop.reason, detail=stop.detail, torque_cut=stop.torque_cut)
         return stop.reason
+    except BaseException as e:
+        robot.stop("owner_key" if isinstance(e, KeyboardInterrupt) else "internal", f"the program broke off: {type(e).__name__}: {e}")
+        raise

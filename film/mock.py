@@ -1,0 +1,358 @@
+"""Clip 6: tries of the mock arm, package 4's simulated AM-ARM200 behind the program that will move the real one.
+
+The list is arm/results/clip6.json. Its rule was written into arm/collect.py before any run of its batches had begun; ``found`` applies it once more to the
+results and takes no other answer. Every replay runs the code of the commit of its record (film/replay.py, tried):
+
+    a try on made-up time    is done again. Its final state and its whole log have to be those of the record, or there is no clip
+    an injected fault        ran on the wall clock, so it can only be redrawn from its log. Every frame says so, with the largest difference
+
+film/draw.py brings the layout, film/words.py speaks about the home robot only, and film/proof.py checks every sentence that is made here.
+"""
+import json
+import subprocess
+
+import mujoco as mj
+import numpy as np
+
+from rig import record
+from score import table
+from simq import store
+
+from . import MUJOCO, REAL, ROOT, SIM, beside, clip, draw, match, named, pick, proof, safe, shoot, view
+from .clip import AMBER, FPS, GREEN, GREY, INK, RED, TEAL, W, WHITE, put
+
+LIST, RULE = ROOT / "arm" / "results" / "clip6.json", "arm/collect.py"
+NEAR_MM, TOUCH_N = 20., 10.                     # arm/trial.py: how far off its goal an object may end, and the limit for feeling the table
+WORST_MRAD, WORST_MM = 20., 5.                  # a log that is redrawn worse than this, up to the stop, gives no clip
+SLOW, SLOW_S = .1, .3                           # speed from the fault until this long after the torque went off
+STEPS = {"approach": "move over the object", "reach": "lower the open jaw", "+feel table": "feel for the table", "back off": "lift the jaw off the table", "close": "close the jaw",
+         "lift": "lift", "carry": "carry", "lower": "set it down", "open": "open the jaw", "leave": "take the jaw away", "home": "go back to the start"}
+FAULTS = dict(thermal=("servo 3 reports 90 degrees C", "Servo 3 reported 90 degrees C"))        # what arm/mockbridge.py makes up. Another kind needs its words first
+BIG, SMALL = (1290, 822), (590, 330)
+
+
+# --- which tries ----------------------------------------------------------------------------------
+def found(name):
+    """One clip of the list. -> (its entry, the record of the try, the count that the try belongs to). The rule is applied here a second time."""
+    entry, what = json.loads(LIST.read_text())["clips"][name], pick.shots()["clips"][name]["rule"]["first_try"]
+    lines = table.lines(entry["batch"])
+    if table.unfinished([entry["batch"]]) or any(x["status"] != "done" for x in lines) or not lines:
+        raise pick.Waits(f"{entry['batch']} is not finished")
+    if what == "injected fault":
+        from arm.faults import KINDS
+        runs = [(x, r) for x in lines for r in x["record"]["runs"]]
+        x, r = min(((x, r) for x, r in runs if r["metrics"]["fault"]["moment"] == "carrying"), key=lambda z: [*KINDS].index(z[1]["metrics"]["fault"]["kind"]))
+        f = r["metrics"]["fault"]
+        own = dict(f["film"], final=None, fault=f["kind"], moment=f["moment"], stopped_after_ms=f["to_stop_ms"], stop=r["metrics"]["stop"], ok=f["ok"])
+        of = dict(ok=sum(r["metrics"]["fault"]["ok"] for _, r in runs), of=len(runs), kinds=len({r["metrics"]["fault"]["kind"] for _, r in runs}), moments=len({r["metrics"]["fault"]["moment"] for _, r in runs}))
+    else:
+        x = min((x for x in lines if x["record"]["object"] == what), key=lambda x: x["record"]["seed"])
+        z, r = x["record"], x["record"]["runs"][0]
+        own = dict(z["first_try"], hidden_arm=z["seed"], worked=r["delivered"], cause=r["cause"])
+        of = dict(worked=z["worked"], tries=z["tries"], strict=sum(k["strict"] for k in z["runs"]), expected_rate=z["expected_rate"], per_arm=z["per_arm"],
+                  right=sum(k["record"]["within_15_points"] for k in lines), predictions=len(lines))
+    own.update(batch=entry["batch"], commit=x["commit"], options=r["options"])
+    if own != entry:
+        raise SystemExit(f"{name}: the rule gives {own['log']} of {own['batch']}, and {LIST.name} says {entry['log']}, or they differ in {[k for k in {*own, *entry} if own.get(k) != entry.get(k)]}")
+    return entry, r, of
+
+
+def rule():
+    """-> (the rule in words, the commit that wrote it into package 4's code, its date)"""
+    text = json.loads(LIST.read_text())["rule"]
+    said = subprocess.run(["git", "-C", str(ROOT), "log", "--reverse", "--format=%H %cI", "-S" + json.dumps(text)[1:-1], "--", RULE], capture_output=True, text=True).stdout.split()
+    if not said:
+        raise SystemExit(f"No commit has the rule of {LIST.name} in {RULE}")
+    return text, said[0], said[1]
+
+
+def choose(name):
+    """A pick, as film/pick.py keeps it."""
+    entry, r, _ = found(name)
+    text, commit, date = rule()
+    source = shoot.sha(pick.table_path(entry["batch"]))
+    ref = dict(who="arm", batch=entry["batch"], index=r["request"]["index"], entry=entry)
+    return dict(clip=name, kind="arm", speed=1, rule=text, rules_commit=commit, rules_date=date, rule_first={b: first for b, (_, first) in pick.ages(date, [entry["batch"]]).items()},
+                results={entry["batch"]: source}, runs=[[ref]])
+
+
+# --- the replay -----------------------------------------------------------------------------------
+def order(name):
+    """The parameters of a queue job for one clip."""
+    entry, r, of = found(name)
+    if [entry] != [z["entry"] for row in pick.picked(name)["runs"] for z in row]:
+        raise SystemExit(f"{name} was picked from another list")
+    return dict(clip=name, entry=entry, record=r, of=of, commit=entry["commit"], root=str(store.export(entry["commit"])), out=str(SIM / "takes" / named(entry["batch"]) / named(name)))
+
+
+def compare(p, said):
+    """What a replay has other than the record, and how many values were compared. A redrawn log is held against its own limits."""
+    z, r = said["replay"], p["record"]
+    if p["entry"]["final"]:
+        old = dict({k: r["metrics"][k] for k in z["numbers"]}, final=r["hashes"]["final"], listed=p["entry"]["final"], worked=r["delivered"], stop=r["metrics"]["stop"], outcome=r["metrics"]["outcome"], log=True)
+        new = dict(z["numbers"], final=z["final"], listed=z["final"], worked=z["worked"], stop=z["stop"], outcome=z["outcome"], log=z["log"]["same"])
+        return [k for k in old if old[k] != new[k]], len(old) + z["log"]["rows"]
+    b, f = said["about"]["bridge"], r["metrics"]["fault"]
+    off = dict(joints=z["worst_mrad"] > WORST_MRAD, object=b["held_mm"] > WORST_MM, torque_off=abs(1e3 * (b["torque_off"] - b["injected"]) + f["applied_ms"] - f["to_torque_off_ms"]) > .2, worked=z["worked"] != r["delivered"])
+    return [k for k, bad in off.items() if bad], z["readings"]
+
+
+def job(p):
+    """simq entry. Leaves the take in p["out"], or raises film.shoot.Differs and leaves nothing."""
+    out, entry = safe(p["out"]), p["entry"]
+    shoot.only_a_take(out)
+    if not shoot.kept(p):
+        if shoot.sha(entry["log"]) != entry["sha256"]:
+            raise shoot.Differs(f"{entry['log']} is not the log of the record any more")
+        rows = record.read_stream(entry["log"])
+        if rows[0]["commit"] != p["commit"]:
+            raise shoot.Differs(f"{entry['log']} was written by the code of {rows[0]['commit'][:9]}, and the record is of {p['commit'][:9]}")
+        with shoot.placed(out) as tmp:
+            said = shoot.replay("tried", dict(root=p["root"], clip=entry), tmp)
+            wrong, n = compare(p, said)
+            if wrong:
+                raise shoot.Differs(f"The replay of {p['clip']} at {p['commit'][:9]} differs from the record in {shoot.listed(wrong)}: no take is kept")
+            take = dict(format="film-try/1", simulated=True, clip=p["clip"], entry=entry, commit=p["commit"], mujoco=MUJOCO, same_final_state=True if entry["final"] else None, compared=dict(values=n), **said,
+                        test=rows[0]["test"], marks=[(x["name"], x["t"]) for x in rows if x["kind"] == "mark"], record=p["record"], of=p["of"], files={f: shoot.sha(tmp / f) for f in ("model.mjb", "take.npz")})
+            (tmp / "take.json").write_text(json.dumps(take, indent=1))
+    take = json.loads((out / "take.json").read_text())
+    return dict(out=str(out), final=entry["final"], **{k: take[k] for k in ("same_final_state", "compared", "replay", "about")})
+
+
+class Take(draw.Take):
+    """A take of the mock arm: its model in colours, its positions, and what is said about it."""
+
+    def __init__(self, folder):
+        dict.__init__(self, json.loads((folder / "take.json").read_text()) if (folder / "take.json").exists() else {})
+        if self.get("format") != "film-try/1" or self["mujoco"] != MUJOCO or mj.__version__ != MUJOCO or (self["same_final_state"] is not True if self["entry"]["final"] else "bridge" not in self["about"]):
+            raise SystemExit(f"{folder} is not a compared replay of a try of the mock arm. Make it: python -m film shoot {folder.name}")
+        self.load(folder)
+        beside.paint(self.m)
+        self.m.vis.headlight.ambient[:], self.m.vis.headlight.diffuse[:], self.m.vis.headlight.specular[:] = .38, .35, .1
+        self.marked = []                        # no red rings: nothing goes wrong here that is not told in words
+        self.thing = [g for g in range(self.m.ngeom) if self.m.geom_bodyid[g] == self.m.body("object").id]
+        self.robot = [g for g in range(self.m.ngeom) if self.m.geom_bodyid[g] and g not in self.thing]
+        self.said = said(self)
+
+    def corners(self, t, geoms):
+        """The corners of the boxes around these parts, (8 n, 3)"""
+        v, eight = self.at(t), np.array([[a, b, c] for a in (-1, 1) for b in (-1, 1) for c in (-1, 1)])
+        return np.concatenate([v.geom_xpos[g] + (self.m.geom_aabb[g, :3] + eight * self.m.geom_aabb[g, 3:]) @ v.geom_xmat[g].reshape(3, 3).T for g in geoms])
+
+
+# --- words ----------------------------------------------------------------------------------------
+def errors(e):
+    """What is wrong with the hidden arm and its scene: known to the viewer, not to the arm's program."""
+    degrees = lambda x: f"{np.degrees(x):.1f} degrees"
+    aside, joints = 1e3 * float(np.hypot(e["dx"], e["dy"])), max(map(abs, e["zero"][:6]))
+    out = [f"object {aside:.1f} mm beside its place"] * bool(aside) + [f"table {1e3 * abs(e['raise_m']):.1f} mm {'higher' if e['raise_m'] > 0 else 'lower'}"] * bool(e["raise_m"])
+    out += [f"joints read up to {degrees(joints)} wrong after the calibration"] * bool(joints) + [f"jaw {degrees(abs(e['zero'][6]))}"] * bool(e["zero"][6]) + [f"slack {degrees(e['play'])}"] * bool(e["play"])
+    out += [f"grip friction at {100 * e['mu']:.0f}%"] * (e["mu"] != 1) + [f"joint friction at {100 * e['friction']:.0f}%"] * (e["friction"] != 1) + [f"servos {1e3 * e['delay']:.0f} ms late"] * bool(e["delay"])
+    return out + [f"load readings noisy by {100 * e['noise']:.1f}%"] * bool(e["noise"])
+
+
+def still_no_arm():
+    """Has any real arm moved? By the logs of real tries and the films of them, on the day of the drawing."""
+    known, _, damaged = match.trials(match.folders())
+    films = REAL.is_dir() and any(REAL.iterdir())
+    return "This is not the real arm" if known or damaged or films else "No real arm has moved yet"
+
+
+def said(take):
+    """All that a clip says about its try, by where it stands."""
+    r, e, m, of, thing = take["record"], take["entry"], take["record"]["metrics"], take["of"], take["test"]["object"]
+    out = dict(arm="AM-ARM200 model with the stock hinge jaw", errors=errors(e["scene"]["errors"]), steps=[(t, STEPS.get(n, n)) for n, t in take["marks"]], end=still_no_arm(), told=[])
+    if e["final"]:
+        out.update(title=f"A small arm moves a {thing} to the green ring", verdict="WORKED" if r["delivered"] else "DID NOT WORK",
+                   asked=f"The {thing} has to end on the green ring as it lay or stood before, at most {NEAR_MM:.0f} mm off its middle, and the jaw has to let go.",
+                   prediction=f"{100 * of['expected_rate']:.0f}% of the tries work", count=f"{of['worked']} of {of['tries']} tries worked",
+                   source=f"Batch {e['batch']}, hidden arm {e['hidden_arm']}, try {r['request']['index'] + 1} of {of['tries']}, commit {e['commit'][:9]}. A replay in MuJoCo {MUJOCO} that ends in the same state and "
+                          f"writes the same log as the recorded try. {of['right']} of the {of['predictions']} predictions of this batch came within 15 points")
+        out["reason"] = [f"The {thing} was lifted {m['lift_mm']:.0f} mm and ended {m['off_mm']:.1f} mm from the middle of its goal, {NEAR_MM:.0f} mm is allowed"]
+        if m["touch_N"]:
+            out["told"].append((next(t for n, t in take["marks"] if n[0] == "+"), take["about"]["table"][-1][0], f"The jaw feels for the table: up to {m['touch_N']:.1f} N, {TOUCH_N:.0f} N is allowed", False))
+            out["reason"].append(f"It felt for the table with up to {m['touch_N']:.1f} N, {TOUCH_N:.0f} N is allowed")
+        if m["table_N"]:
+            tail = all(on or n and take["about"]["table"][n - 1][2] and t - take["about"]["table"][n - 1][0] < .051 for n, (t, _, on) in enumerate(take["about"]["table"]))
+            out["reason"].append(f"That touch ended a moment too late: its last {m['table_N']:.1f} N count as an accident, and the strict score allows none" if tail else f"The hand also touched the table by accident, with {m['table_N']:.1f} N")
+        if not r["delivered"]:
+            out["reason"].append(f"Cause in the record: {r['cause']}")
+        out["counted"] = [f"This hidden mock arm worked in {of['worked']} of {of['tries']} tries with the {thing}, in {of['strict']} of them without touching the table by accident",
+                          f"After its calibration and before its first try the simulator had predicted {100 * of['expected_rate']:.0f}%, from {sum(of['per_arm'])} of {of['tries'] * len(of['per_arm'])} tries of {len(of['per_arm'])} possible arms"]
+        return out
+    f, b, z = m["fault"], take["about"]["bridge"], take["replay"]
+    now, was = FAULTS[e["fault"]]
+    late, joint = f"{f['to_torque_off_ms']:.1f} ms", f"{np.degrees(1e-3 * z['worst_mrad']):.2f} degrees"
+    out.update(title=f"A fault while a small arm carries a {thing}", verdict="STOPPED AS IT SHOULD" if f["ok"] else "DID NOT STOP AS IT SHOULD", asked=f"While the arm carries the {thing}, a fault is put in: {now}.",
+               fault=f"{e['fault']}: {now}", injected=f"put in at {b['injected']:.2f} s", torque_off=f"torque off at {b['torque_off']:.2f} s", redrawn=f"Not bit-equal: the run went by the wall clock. No joint is more than {joint} off",
+               count=f"{of['ok']} of {of['of']} faults stopped the arm as they should",
+               told=[(b["injected"], b["torque_off"], f"The fault: {now}", True), (b["torque_off"], np.inf, f"Torque is off, {late} after the fault. The arm has no brakes: it falls", True)],
+               reason=[f"{was} at {b['injected']:.2f} s, a fault that was put in on purpose", f"The program stopped, and torque was off {late} later, at {b['torque_off']:.2f} s", f"The arm has no brakes, so it fell, and the {thing} fell {b['drop_mm']:.0f} mm"],
+               counted=[f"{of['ok']} of {of['of']} faults of this list stopped the mock arm as they should: {of['kinds']} kinds, each at {of['moments']} moments"],
+               source=f"Batch {e['batch']}, commit {e['commit'][:9]}, MuJoCo {MUJOCO}. The run went by the wall clock and is redrawn from its log, so it can't be bit-equal. Largest difference up to the stop: {joint} "
+                      f"({z['worst_mrad']:.1f} mrad) in a joint, {b['held_mm']:.1f} mm for the {thing}. The log ends at the stop: the fall is simulated again, up to {b['fell_mm']:.1f} mm off")
+    return out
+
+
+# --- cameras --------------------------------------------------------------------------------------
+FIRST = (60, -26)                               # from the front and the side, over the object towards the arm
+
+
+def edges(take):
+    """Points on the four edges of the table, [(13, 3)]"""
+    g = take.m.geom("table").id
+    (x, y, z), (a, b, c) = take.at(0.).geom_xpos[g], take.m.geom_size[g]
+    s = np.linspace(-1, 1, 13)[:, None]
+    return [np.array([x, y, z + c]) + np.hstack([s * a, k * b + 0. * s, 0. * s]) for k in (-1, 1)] + [np.array([x, y, z + c]) + np.hstack([k * a + 0. * s, s * b, 0. * s]) for k in (-1, 1)]
+
+
+def edge(take, cam, size):
+    """Is an edge of the table in the picture: three points in a row that nothing hides?"""
+    frm, v, who = view.eye(cam.lookat, cam.distance, (cam.azimuth, cam.elevation)), take.at(0.), np.zeros(1, dtype=np.int32)
+
+    def free(p):
+        spot, ray = view.project(p, cam, *size), p - frm
+        return spot is not None and all(.03 * n <= x <= .97 * n for x, n in zip(spot, size)) and mj.mj_ray(take.m, v, frm, ray, None, 1, -1, who) >= 1. - .01 / np.linalg.norm(ray)
+    return any(all(row[k:k + 3]) for row in ([free(p) for p in line] for line in edges(take)) for k in range(11))
+
+
+def share(take, looks, at, distance, direction):
+    """As view.seen, for the arm: the part of the points that can be seen, half of a point of the object that the hand covers. at: None for the camera that goes with the object"""
+    score, last, who = 0., None, np.zeros(1, dtype=np.int32)
+    for t, p, what in looks:
+        if t != last:
+            v, last = take.at(t), t
+            frm = view.eye(at if at is not None else v.body("object").xpos, distance, direction)
+        ray = p - frm
+        far, g = mj.mj_ray(take.m, v, frm, ray, None, 1, -1, who), int(who[0])
+        mine = g in take.thing if what == "article" else g in take.robot and what == "arm"
+        score += 1. if g < 0 or far >= 1. - .012 / np.linalg.norm(ray) or mine else .5 if g in take.robot else .7 if g in take.thing else 0.
+    return score / len(looks)
+
+
+def cameras(take):
+    """Both by the rule of film/view.py, never by looks. The large picture stands still and holds the whole arm, the object, the goal and an edge of the table at all times. The small one goes with the object."""
+    start = next(t for n, t in take["marks"] if n == "close")
+    jaws, ring = [g for g in take.robot if take.m.body(take.m.geom_bodyid[g]).name in ("Fixed_Jaw", "Moving_Jaw")], np.array(take["about"]["goal"]) + .045 * np.array([[1., 0., .1], [0., 1., .1], [-1., 0., .1], [0., -1., .1]])
+    looks, near, all_ = [], [], [ring]
+    for t in (*np.linspace(0., take.end, 14), take.end, take.end):
+        looks += [(t, p, "article") for p in take.corners(t, take.thing[:1])] + [(t, p, "goal") for p in ring] + [(t, take.at(t).geom_xpos[g].copy(), "arm") for g in take.robot]
+        all_.append(take.corners(t, take.robot + take.thing))
+    for t in (start, *np.linspace(start, take.end, 12)):
+        near += [(t, p, "article") for p in take.corners(t, take.thing[:1])] + [(t, p, "tip") for g in jaws[-1:] + jaws[1:2] for p in take.corners(t, [g])]
+    big = view.best_of([take], [(looks, np.concatenate(all_))], FIRST, BIG[0] / BIG[1], .7, fits=lambda cam: edge(take, cam, BIG), share=share)
+    if not big:
+        raise SystemExit("No camera shows the whole arm, the object, the goal and an edge of the table")
+    box = .065 * np.array([[a, b, c] for a in (-1, 1) for b in (-1, 1) for c in (-1, 1)])
+    return big, view.best_of([take], [(near, box)], FIRST, SMALL[0] / SMALL[1], .2, share=lambda z, k, at, distance, direction: share(z, k, None, distance, direction))
+
+
+class Eye(draw.Eye):
+    """A camera on the arm. follow: it goes with the object, always from the same side"""
+
+    def __init__(self, take, cam, size, follow=False):
+        super().__init__(take, cam, *size)
+        self.follow = follow
+
+    def dress(self, scene):
+        super().dress(scene)
+        light = scene.lights[scene.nlight]      # package 4's models have none, and without a shadow nobody sees how high the object is
+        light.pos[:], light.dir[:], light.type, light.castshadow = (.25, -.55, 1.6), (-.15, .14, -.98), mj.mjtLightType.mjLIGHT_DIRECTIONAL, 1
+        light.ambient[:], light.diffuse[:], light.specular[:], light.headlight = 0., .5, .1, 0
+        scene.nlight += 1
+
+    def picture(self, t):
+        v = self.take.at(min(t, self.take.end))
+        if self.follow:
+            self.cam.lookat[:] = v.body("object").xpos
+        out = np.array(super().picture(t))
+        out[(out == 0).all(axis=-1)] = (44, 70, 86)             # nothing there: not black
+        return clip.Image.fromarray(out)
+
+
+# --- the picture ----------------------------------------------------------------------------------
+class Clock:
+    """(time of the run, speed in words) for every picture: real time. A fault stops the picture once, then goes by slowly."""
+
+    def __init__(self, end, fault=None, until=None):
+        self.end, self.fault, self.until = end, fault, until
+
+    def __iter__(self):
+        t, held = 0., self.fault is None
+        while t <= self.end + 1e-9:
+            if not held and t >= self.fault - 1e-9:
+                held, t = True, self.fault
+                yield from [(t, "picture stopped")] * round(draw.HOLD * FPS)
+            slow = self.fault is not None and held and t < self.until
+            yield t, draw.speed_text(SLOW if slow else 1)
+            t += (SLOW if slow else 1.) / FPS
+        yield self.end, draw.speed_text(1)
+
+
+def column(d, take):
+    """Beside the large picture, under the small one: what is off, what was predicted and what came of it, or the fault."""
+    s, x, y, wide = take.said, 1314, 128 + SMALL[1] + 14, SMALL[0] - 8
+    exact = take["entry"]["final"]
+    rows = [("What is off, unknown to the arm", ", ".join(s["errors"]))]
+    rows += [("Prediction, made before the first try", s["prediction"]), ("This rehearsal", s["count"])] if exact else [("Injected fault", s["fault"]), ("When", f"{s['injected']}, {s['torque_off']}"), ("All faults of this list", s["count"]), ("Redrawn from its log", s["redrawn"])]
+    for head, text in rows:
+        y = put(d, x, y, head, 26, TEAL if head != "Injected fault" else RED, True, width=wide)
+        y = put(d, x, y, text, 28 if exact else 26, width=wide, most=7) + 10
+
+
+def film(take, out, watch=None, stills=None):
+    s, r, exact = take.said, take["record"], take["entry"]["final"]
+    (big, seen, tried), (small, seen2, tried2) = cameras(take)
+    eyes = [Eye(take, big, BIG), Eye(take, small, SMALL, True)]
+    b = take["about"].get("bridge")
+    first = b and dict(t=b["injected"])
+    good = r["delivered"] if exact else r["metrics"]["fault"]["ok"]
+
+    def frame(t, speed):
+        picture, d = clip.canvas()
+        for eye, at in zip(eyes, ((0, 128), (1314, 128))):
+            picture.paste(eye.picture(t), at)
+        draw.header(d, s["title"], s["arm"], speed, f"{t:.1f} s of {take.end:.1f} s", also=("MOCK ARM",))
+        draw.bar(d, t, take.end, first, 976, phases=take["marks"])
+        column(d, take)
+        off = b and t >= b["torque_off"] - 1e-6
+        draw.pill(d, 20, 146, "Stopped, no torque" if off else f"Step: {next((x for at, x in reversed(s['steps']) if at <= t + 1e-6), 'start')}", 34, INK, WHITE)
+        if off:
+            draw.pill(d, 20, 206, "The log ends at the stop: this fall is simulated again", 28, INK, AMBER)
+        if now := next((z for z in s["told"] if z[0] <= t + 1e-6 < z[1]), None):
+            put(d, 24, 1010, f"{now[0]:.2f} s: {now[2]}", 40, RED if now[3] else TEAL, True, width=W - 48)
+        else:
+            put(d, 24, 1012, s["asked"], 32, GREY, width=W - 48)
+        return picture
+    rows = [(s["verdict"], 84, GREEN if good else RED, True), (". ".join(s["reason"]) + ".", 38, WHITE, False), (". ".join(s["counted"]) + ".", 36, WHITE, False), (s["end"] + ".", 48, AMBER, True), (s["source"] + ".", 26, GREY, False)]
+    try:
+        return draw.roll(out, Clock(take.end, b and b["injected"], b and b["torque_off"] + SLOW_S), frame, lambda p: draw.card(p, rows, good), watch, stills, event=b["injected"] if b else next(t for n, t in take["marks"] if n == "lift"),
+                         cameras=[dict(azimuth=c.azimuth, elevation=c.elevation, distance=round(c.distance, 3), seen=round(k, 3), tried=n) for c, k, n in ((big, seen, tried), (small, seen2, tried2))])
+    finally:
+        for eye in eyes:
+            eye.close()
+
+
+def main(a):
+    """python -m film draw 6-mock-block"""
+    from .board import drawing
+    if a.do != "draw" or a.run or a.speed != 1.:
+        raise SystemExit(f"{a.clip} is a try of the mock arm: python -m film draw {a.clip}, at its own speed")
+    z = pick.picked(a.clip)
+    pick.fixed()
+    p = order(a.clip)
+    take = Take(shoot.Path(p["out"]))
+    if [take[k] for k in ("entry", "record", "of")] != [p[k] for k in ("entry", "record", "of")]:
+        raise SystemExit(f"The take of {a.clip} is not the try that was picked. Make it again: python -m film shoot {a.clip}")
+    if false := proof.tried(take, take.said):
+        raise SystemExit(f"{a.clip} would say what its record does not bear out, or what film/proof.py has no rule for:\n  " + "\n  ".join(false))
+    out, stills = safe(SIM / f"{named(a.clip)}.mp4"), [float(x) for x in a.stills.split(",")] if a.stills else None
+    with drawing(pick.shots()["quiet"]) as watch:
+        done, more = film(take, out, watch, stills)
+    board = dict(peak_gpu_c=watch.peak_c, least_free_mib=watch.least_free, waited_s=watch.held)
+    if stills:
+        return print(*done, json.dumps(dict(more, board=board)), sep="\n")
+    e = take["entry"]
+    note = done.note(simulated=True, mock_arm=True, real=False, clip=a.clip, kind="arm", speed=1 if e["final"] else [1, SLOW], picked=pick.how(z), board=board, words={k: v for k, v in take.said.items() if k != "steps"},
+                     runs=[dict(batch=e["batch"], commit=e["commit"], log=e["log"], log_sha256=e["sha256"], final=e["final"], same_final_state=take["same_final_state"], replay=take["replay"], bridge=take["about"].get("bridge"), count=take["of"])], **more)
+    return print(json.dumps({k: note[k] for k in ("file", "seconds", "bytes", "event_at", "card_at", "board")}))

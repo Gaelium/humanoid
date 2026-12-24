@@ -227,7 +227,7 @@ class Models(unittest.TestCase):
 
     def test_hands_of_package_5_stay_on_every_body(self):
         try:
-            from hardware.hand import mjcf
+            from hardware.hand import mjcf, onrobot
         except ImportError:
             self.skipTest("hardware/hand is not merged here")
         for body in bodies.ROBOTS:
@@ -236,7 +236,7 @@ class Models(unittest.TestCase):
                 m = world.World(world.settings(case, domain.conditions(case))).m
                 for tag, hand in (("a", "slim"), ("b", "broad")):
                     self.assertAlmostEqual(m.geom(tag + "lpad").size[2], 5e-4 * mjcf.P.HANDS[hand].heel)
-        with mjcf.installed(), bodies.using("aharobot"), self.assertRaises(ValueError):
+        with onrobot.installed(), bodies.using("aharobot"), self.assertRaises(ValueError):
             case = dict(CASE, design="aharobot", variant="hand_pair")
             world.World(world.settings(case, domain.conditions(case)))
 

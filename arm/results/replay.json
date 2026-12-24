@@ -1,0 +1,241 @@
+{
+ "batch": "pkg4-replay16",
+ "source": "mock",
+ "simulated": true,
+ "replays": [
+  {
+   "test": {
+    "goal": "P6",
+    "object": "block",
+    "pick": "P4",
+    "turn": 90
+   },
+   "with_its_errors": {
+    "source": "mock",
+    "readings": 596,
+    "seconds": 16.5,
+    "rms_mrad": [
+     0.46,
+     0.72,
+     0.63,
+     0.47,
+     0.22,
+     0.42
+    ],
+    "worst_mrad": 4.6,
+    "rms_load": [
+     0.011,
+     0.012,
+     0.011,
+     0.011,
+     0.011,
+     0.012,
+     0.012
+    ],
+    "rms_jaw_mm": 0.03,
+    "worked": true,
+    "numbers": {
+     "lift_mm": 54.9,
+     "off_mm": 1.3,
+     "lean_deg": 0.0,
+     "higher_mm": 0.0,
+     "crept_mm": 0.0,
+     "hand_off": true,
+     "table_N": 0.0,
+     "touch_N": 0.0
+    }
+   },
+   "without": {
+    "source": "mock",
+    "readings": 596,
+    "seconds": 16.5,
+    "rms_mrad": [
+     0.77,
+     0.77,
+     0.68,
+     1.11,
+     0.58,
+     0.72
+    ],
+    "worst_mrad": 6.1,
+    "rms_load": [
+     0.011,
+     0.012,
+     0.011,
+     0.017,
+     0.015,
+     0.015,
+     0.013
+    ],
+    "rms_jaw_mm": 0.03,
+    "worked": true,
+    "numbers": {
+     "lift_mm": 54.9,
+     "off_mm": 0.4,
+     "lean_deg": 0.0,
+     "higher_mm": 0.0,
+     "crept_mm": 0.0,
+     "hand_off": true,
+     "table_N": 0.0,
+     "touch_N": 0.0
+    }
+   }
+  },
+  {
+   "test": {
+    "goal": "P6",
+    "object": "spoon",
+    "pick": "P4",
+    "turn": 90
+   },
+   "with_its_errors": {
+    "source": "mock",
+    "readings": 539,
+    "seconds": 15.0,
+    "rms_mrad": [
+     0.43,
+     0.75,
+     0.63,
+     0.52,
+     0.21,
+     0.4
+    ],
+    "worst_mrad": 4.6,
+    "rms_load": [
+     0.011,
+     0.011,
+     0.012,
+     0.011,
+     0.011,
+     0.012,
+     0.011
+    ],
+    "rms_jaw_mm": 0.02,
+    "worked": true,
+    "numbers": {
+     "lift_mm": 55.8,
+     "off_mm": 1.9,
+     "lean_deg": 0.0,
+     "higher_mm": 0.0,
+     "crept_mm": 0.0,
+     "hand_off": true,
+     "table_N": 0.0,
+     "touch_N": 0.0
+    }
+   },
+   "without": {
+    "source": "mock",
+    "readings": 539,
+    "seconds": 15.0,
+    "rms_mrad": [
+     0.72,
+     0.77,
+     0.67,
+     0.93,
+     0.53,
+     0.75
+    ],
+    "worst_mrad": 6.1,
+    "rms_load": [
+     0.012,
+     0.011,
+     0.012,
+     0.014,
+     0.013,
+     0.014,
+     0.012
+    ],
+    "rms_jaw_mm": 0.02,
+    "worked": true,
+    "numbers": {
+     "lift_mm": 55.7,
+     "off_mm": 0.7,
+     "lean_deg": 0.0,
+     "higher_mm": 0.0,
+     "crept_mm": 0.0,
+     "hand_off": true,
+     "table_N": 0.0,
+     "touch_N": 0.0
+    }
+   }
+  },
+  {
+   "test": {
+    "goal": "P5",
+    "object": "plate",
+    "pick": "P5",
+    "turn": 0
+   },
+   "with_its_errors": {
+    "source": "mock",
+    "readings": 592,
+    "seconds": 16.4,
+    "rms_mrad": [
+     0.21,
+     0.39,
+     0.6,
+     0.34,
+     0.17,
+     0.75
+    ],
+    "worst_mrad": 4.6,
+    "rms_load": [
+     0.011,
+     0.011,
+     0.011,
+     0.012,
+     0.011,
+     0.011,
+     0.012
+    ],
+    "rms_jaw_mm": 0.02,
+    "worked": true,
+    "numbers": {
+     "lift_mm": 33.5,
+     "off_mm": 1.0,
+     "lean_deg": 1.1,
+     "higher_mm": 0.9,
+     "crept_mm": 0.0,
+     "hand_off": true,
+     "table_N": 0.0,
+     "touch_N": 0.0
+    }
+   },
+   "without": {
+    "source": "mock",
+    "readings": 592,
+    "seconds": 16.4,
+    "rms_mrad": [
+     0.6,
+     0.44,
+     0.65,
+     0.58,
+     0.65,
+     0.88
+    ],
+    "worst_mrad": 6.1,
+    "rms_load": [
+     0.011,
+     0.011,
+     0.011,
+     0.012,
+     0.017,
+     0.014,
+     0.012
+    ],
+    "rms_jaw_mm": 0.02,
+    "worked": true,
+    "numbers": {
+     "lift_mm": 33.5,
+     "off_mm": 1.0,
+     "lean_deg": 1.4,
+     "higher_mm": 0.9,
+     "crept_mm": 0.0,
+     "hand_off": true,
+     "table_N": 0.0,
+     "touch_N": 0.0
+    }
+   }
+  }
+ ]
+}

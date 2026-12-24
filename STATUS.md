@@ -3,44 +3,49 @@
 One page, rewritten after each merge. Plan: the owner's brief of 22 December 2026. Older versions: `git log STATUS.md`.
 **Everything here is simulated. No result comes from a real arm.** All five owner decisions are checked.
 
-## Score: the baseline (official since 23 December 2026)
+## Score
 
-Batch `base02` at `a042613`, 150 development requests: 15 tasks, 75 in familiar and 75 in unfamiliar rooms. Body `outboard155`, all
-options off. `known` plans with the exact room, `camera` with one depth frame. **Delivered with touch**, familiar + unfamiliar:
+150 development requests: 15 tasks, 75 in familiar and 75 in unfamiliar rooms. Body `outboard155`. `known` plans with the exact room, `camera` with one
+depth frame. **Delivered with touch** of 150 (familiar + unfamiliar):
 
 | Controller | No errors | Tuned | Mid | First build | Strict, first build |
 |---|---|---|---|---|---|
-| known | 135/150 (75 + 60) | 124/150 (69 + 55) | 100/150 (58 + 42) | 72/150 (43 + 29) | 59/150 |
-| camera | 93/150 (69 + 24) | 87/150 (64 + 23) | 75/150 (55 + 20) | 57/150 (40 + 17) | 41/150 |
+| known, baseline | 135 (75 + 60) | 124 (69 + 55) | 100 (58 + 42) | 70 (43 + 27) | 59 |
+| known, package 3 | 141 (75 + 66) | 141 (75 + 66) | 135 (73 + 62) | **124 (71 + 53)** | 77 |
+| camera, baseline | 93 (69 + 24) | 87 (64 + 23) | 75 (55 + 20) | 57 (40 + 17) | 41 |
+| camera, package 3 | 124 (72 + 52) | 121 (70 + 51) | 117 (68 + 49) | **105 (65 + 40)** | 66 |
 
-- **No gain is claimed yet.** Two separate agents reproduced the baseline: 240 of 240 rerun runs were equal, and a judge with its own code agreed
-  on 100 of 100 runs called delivered and 95 of 100 called failed.
-- **One rule gets stricter.** Hits under 20 ms were not counted. 2 of the 743 delivered runs have one (621 N and 261 N, arm on
-  furniture). They will fail the headline: known, first build, goes from 72 to 70. Strict stays as it is.
-- **Read it with care.** The set is open, so gains tuned on it look better than they are. The errors always put the hand too low. Known,
-  first build, 95% interval: 40 to 56% by request, 27 to 69% when whole tasks are drawn again.
-- **Ceiling.** 6 of the 15 refused requests can't be done with this goal or hand. 7 more can: the planner searches too little.
+- **First verified gain, in simulation only** (`p3d-steps`, `304a000`, against `base03`). As a first build, known gains 36 points (95% interval 28 to 44;
+  16 to 57 when whole tasks are drawn again) and camera 32 (24 to 40; 18 to 46). A separate agent reran 900 runs: all equal. The gain came back with
+  newly drawn errors on 45 requests (known 24 to 38, camera 19 to 30) and on 30 other public requests (15 to 25, 13 to 22).
+- **What it needs.** A load cell in each hand, which is in the parts list. Read from motor loads instead, 8 of 8 runs that felt for the table failed.
+- **What the score leaves out.** Some dishes are pressed on the table with up to 48 N. If a press above 10 N counted as a failure on both sides, known
+  would be 112 against 70 and camera 96 against 54. Without errors, known gains only 6 of 150.
+- **Correction.** An earlier version of this page called 81 requests untouched. They weren't: a prototype had run on all 150. The next claim gets a fresh set.
+- **Brief's targets, on this set only:** known meets both (mid 90%, first build 83%). Camera misses both (78%, 70%). The final set is unopened.
+- **Hard hits count, however short:** any forbidden contact above 10 N fails the headline. Strict is unchanged.
 
 ## Packages
 
 | Package | State | Checked by a separate agent |
 |---|---|---|
 | 1 Fast simulation | Merged, three rounds. 4 workers, about 20 familiar-room runs a minute | Compiled stepper 48 of 48, planner 163 of 163 pairs equal |
-| 2 Score | Merged, four rounds. A small fifth adds the rule on short hits | "Ready to merge"; 180 of 180 baseline rows equal |
-| 3 Last centimetres | Built: feel, look, retry, sprung tips, clear the way, cabinet, wider planning. Feel and look are queued against the baseline | Not yet |
-| 4 Real arm | First round running: stock hinge jaw, mock arm, first-day list | Not yet |
-| 5 Hand | CAD, coupons, print plates, grip bench. **Print nothing yet**: the first check found parts that don't fit; being fixed | Not ready |
+| 2 Score | Merged, six rounds. New: how hard an object is pressed on its support (a column, no verdict), fresh request sets that open for one claim only, rougher test conditions. The gain above is being rerun with the new column | "Ready to merge"; 182 of 182 rerun runs equal, the new column equal to a second reader in 98 of 98 |
+| 3 Last centimetres | Merged, two rounds, off by default. Verified gain above. In work: gentler set-down, a force stop while feeling, sideways errors, and a wrist camera that can be blocked | Rerun: holds. Search for flattering runs: holds, with the limits above |
+| 4 Real arm | Two rounds merged, **mock arm only**: 54 of 54 injected faults stop the arm; calibrating a hidden arm, then 20 tries: 9 of 9 forecasts within 15 points. Third round finished, not merged: servo software locked away, first-day setup passes 119 of 120 arms with horns far off (was 5 of 40). Still open: a healthy arm was stopped for nothing in 4 of 66 runs. **The arm must not be plugged in yet** | Round 2 "ready to merge"; round 3 is being checked |
+| 5 Hand | Merged: CAD of both sizes, 8 print plates with pictures, printing order, grip bench, toe model. **The coupon plates may be printed when the owner is back; no whole hand yet**: that waits for the coupons and two queued tests. A pair costs about $221 with tax and duty, plus a $5 servo board. By calculation the wrist screw joint breaks in a 50 mm fall | Two agents followed the printing page as the owner would: coupons may be printed |
 | 6 Body | Merged. With 10% reserve: `outboard155` $5,988, AhaRobot $5,595 (no commercial use), XLeRobot $3,558. Plans of 150: 135, 134, 3. Scored comparison queued, no recommendation yet | Sums, licences, models, tipping |
 
-- After the last merge 279 tests ran without a failure (2 skipped), and 60 of 60 regression runs kept their final state.
+- After the last merge 506 tests ran: 2 fail and 12 are skipped because the servo software was taken out on purpose (round 3 of package 4 replaces them). 60 of 60 regression runs kept their final state.
 - Heat: 4 workers peak at 85 °C, 8 failed at 92 °C. A full GPU load halves the CPU rate.
 - Cross-machine check: 158 of 159 rows equal so far, 284 queued, bar 435 of 443.
-- Clips in `work/films/sim/`: the baseline as a first build, familiar (10 of 15 delivered) and unfamiliar rooms (5 of 15).
+- Clips in `work/films/sim/`: the mock arm with block, spoon and a stop on overheating; the baseline as a first build, familiar (10 of 15 delivered) and unfamiliar rooms (5 of 15), and an arm hitting the
+  overhead cabinet it hadn't seen.
 
 ## Until about 1 January 2027 (owner away from the robot)
 
 1. Score package 3's steps one at a time against the baseline, each checked by a separate agent.
-2. Finish and merge packages 4 to 6: arm predictions as ranges, print files, body comparison.
+2. Close package 4's last safety points, and finish the body comparison of package 6.
 3. More progress clips as steps are verified.
 
 ## Blocked until the owner is back
@@ -51,9 +56,11 @@ Everything physical in packages 4 and 5: mounting, calibration, real trials, pri
 
 - **Now:** keep the laptop plugged in with the lid open. It suspends otherwise.
 - **Two choices, not urgent:** the 10 N limit for touches and hits, and when a claim may open the final set of 1,500 requests.
+- **Please don't plug the arm into the laptop** until this page says that package 4's third round is merged.
 - **On return:** fix the arm's base to the table, flat with nothing under it. Clamp only the rear part of each side wing, 24 to 47 mm behind
   the pan axis: the turning link passes 2.1 mm above the base plate. Leave 650 mm clear in front and to both sides. Then follow package 4's
   first-day list and film every real trial in one take, failures too.
+- **To print, on any evening after that:** the test pieces only, by `work/print/hand/PRINTING_ORDER.txt`. The arm doesn't need them.
 - **Stock jaw, computed from CAD:** 30 and 40 mm blocks fit with at least 10 mm to spare per side at a 10 mm error. A spoon must be felt
   for: the hand may be only 1.0 mm too low or 1.6 mm too high. One hand probably can't hold a 0.38 kg plate level.
 

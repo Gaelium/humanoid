@@ -1,8 +1,9 @@
 """Repeats one scored run in the commit of its record and saves what the drawing needs. Called by film/shoot.py as a script in its
 own process, so that all code it imports (score, rig, control, robot, fable, bodies, plant) is that of the record, not of this tree.
 
-    python -s film/replay.py scored JOB.json      JOB: root (an exported commit), out (a new folder), run (parameters of score.run:one)
+    python -s film/replay.py scored JOB.json      JOB: root (an exported commit), out (a new or an empty folder), run (parameters of score.run:one)
     python -s film/replay.py arm JOB.json         JOB: root (a commit with package 4), out, log (robot-run/1); see film/beside.py
+    python -s film/replay.py tried JOB.json       JOB: root (the commit of the record), out, clip (an entry of arm/results/clip6.json); see film/mock.py
 
 It looks through one more observer of rig.g7.G7Robot, which reads after the scorer and writes nothing into the simulation. The
 caller compares the final state and every other hash with the record. Nothing here reaches a controller: score.run makes and
@@ -32,6 +33,15 @@ class Observer:
         for j, (a, b) in enumerate(pairs):              # the test of robot/monitor.py, on the pairs it returns
             if a in mon.robot and not (a in mon.ground and b == mon.floor) and (a, b) not in allowed and (b, a) not in allowed:
                 self.touches.append([t, a, b, *where[j]])
+
+
+def empty(out):
+    """The folder to write into, made when it is not there. One that holds anything is refused, so that no replay lands in another take or among
+    files that are not its own."""
+    if out.is_symlink() or out.exists() and (not out.is_dir() or any(out.iterdir())):
+        raise SystemExit(f"{out} is not an empty folder: a replay writes only into a new or an empty one")
+    out.mkdir(parents=True, exist_ok=True)
+    return out
 
 
 def scored(root, out, run):
@@ -119,15 +129,87 @@ def arm(root, out, log):
     return dict(replay=said, goal=goal and [float(x) for x in goal])
 
 
+def tried(root, out, clip):
+    """A try of the mock arm in the code of its own commit, by package 4's own functions (arm/replay.py), looked at after every step of the simulation.
+    A try on made-up time is done again and writes its log a second time: both have to be the same. A run on the wall clock is played from its log into the
+    world that it had. That can't come out the same, so this says how far it is off: the joints from the log, the object from what the mock arm wrote down.
+    The log's last line has the time of the last reading before the stop. The bridge cut the torque one cycle later, so the last goal holds until then."""
+    import types
+    import mujoco as mj
+    import numpy as np
+    from arm import replay, simbus, trial
+    from arm.mockbridge import rows as read
+    from rig import record
+    log, seen, kept, shim = Path(clip["log"]), [], {}, types.ModuleType("mujoco")
+    rows, vars_ = record.read_stream(log), vars(shim)
+    head, test, was = rows[0], rows[0]["test"], (simbus.mj, simbus.SimBus.__post_init__, trial.direct, replay.play.run, simbus.SimBus.set_torque)
+    vars_.update(vars(mj))
+    if not clip["final"]:
+        first, events = np.array([r["t"] for r in rows if r["kind"] == "cmd" and r["raw"]]), read(log.with_name("events.jsonl"))
+        wrote = np.array([e["t"] for e in events if e["event"] == "write"][1:])         # the first one holds the arm where it is
+        start = float((wrote - first).min())                                            # the bridge's clock at the log's zero, late by the time of one message at most
+        injected, cut = (next(e["t"] for e in events if what(e)) - start for what in (lambda e: e["event"] == "fault" and e["faults"], lambda e: e["event"] == "torque" and not e["on"]))
+
+    def step(m, d):
+        mj.mj_step(m, d)
+        seen.append((d.time, d.qpos.copy()))
+
+    def born(self):
+        was[1](self)
+        kept["bus"] = self
+
+    def direct(*a, **k):
+        kept["arm"], bus = was[2](*a, **k)
+        return kept["arm"], bus
+
+    def run(arm, c, stream):
+        stream, kept["c"] = trial.ArmStream(out / "log.jsonl", trial.header(arm, "arm.player", test=test, sheet=head["sheet"]), arm), c
+        why = was[3](arm, c, stream)
+        stream.end(arm.reading.t, outcome=c.outcome, stop=why)
+        return why
+
+    def torque(self, enable, ids):
+        if not enable and self.on and not clip["final"]:
+            self.clock.t = max(self.clock.t, cut)
+        was[4](self, enable, ids)
+    shim.mj_step, simbus.mj, simbus.SimBus.__post_init__, trial.direct, replay.play.run, simbus.SimBus.set_torque = step, shim, born, direct, run, torque
+    try:
+        said = replay.again(clip)[0] if clip["final"] else replay.replay(rows, scene=clip["scene"])
+    finally:
+        simbus.mj, simbus.SimBus.__post_init__, trial.direct, replay.play.run, simbus.SimBus.set_torque = was
+    bus, truth = kept["bus"], list(kept["bus"].rows)
+    zero = kept["arm"].t0 if clip["final"] else 0.                          # the log counts from there
+    # The page as it really lay, from where the object really stood: its goal is the one that counted
+    flat, (x, y, yaw) = trial.place(test, np.eye(4)), clip["scene"]["pick"]
+    c, s = np.cos(yaw - flat["pick"][2]), np.sin(yaw - flat["pick"][2])
+    goal = np.array([x, y]) + np.array([[c, -s], [s, c]]) @ (np.array(flat["goal"][:2]) - flat["pick"][:2])
+    t, q = np.array([z[0] for z in seen]) + bus.t0 - zero, np.array([z[1] for z in seen])
+    about = dict(goal=[*map(float, goal), clip["scene"]["errors"]["raise_m"]], furniture=False)
+    if clip["final"]:
+        touches = [(kept["arm"].t0 + a, kept["arm"].t0 + b) for a, b in kept["c"].touches]
+        said["worked"], said["numbers"] = trial.judge(test["object"], truth, goal, touches)
+        said["log"] = dict(rows=len(rows), same=(out / "log.jsonl").read_bytes() == log.read_bytes())
+        about["table"] = [(r["t"] - zero, r["table"], any(a <= r["t"] <= b + .3 for a, b in touches)) for r in truth if r["table"]]
+        (out / "log.jsonl").unlink()
+    else:
+        old = [r for r in read(log.with_name("truth.jsonl")) if t[0] <= r["t"] - start <= t[-1]]
+        at = bus.m.jnt_qposadr[bus.m.body("object").jntadr[0]]
+        off = [(r["t"] - start, r["on"], 1e3 * float(np.linalg.norm(q[np.searchsorted(t, r["t"] - start), at:at + 3] - r["p"]))) for r in old]
+        about["bridge"] = dict(injected=injected, torque_off=cut, looks=len(old), last=off[-1][::2], drop_mm=1e3 * (max(r["p"][2] for r in old if r["on"]) - old[-1]["p"][2]), held_mm=max(x for _, on, x in off if on), fell_mm=max((x for _, on, x in off if not on), default=None))
+    mj.mj_saveModel(bus.m, str(out / "model.mjb"))
+    np.savez_compressed(out / "take.npz", t=t, q=q)
+    return dict(replay=record.clean(said), about=record.clean(about))
+
+
 def main():
     kind, job = sys.argv[1], json.loads(Path(sys.argv[2]).read_text())
-    root, out = job["root"], runpy.run_path(str(Path(__file__).with_name("__init__.py")))["safe"](job["out"])
+    root, out = job["root"], empty(runpy.run_path(str(Path(__file__).with_name("__init__.py")))["safe"](job["out"]))
     sys.path[0] = root
     os.chdir(root)
     import mujoco as mj
     if mj.__version__ != job["mujoco"]:
         raise SystemExit(f"MuJoCo {mj.__version__}, but the record was made with {job['mujoco']}")
-    said = dict(scored=lambda: scored(root, out, job["run"]), arm=lambda: arm(root, out, job["log"]))[kind]()
+    said = dict(scored=lambda: scored(root, out, job["run"]), arm=lambda: arm(root, out, job["log"]), tried=lambda: tried(root, out, job["clip"]))[kind]()
     (out / "said.json").write_text(json.dumps(said))
 
 

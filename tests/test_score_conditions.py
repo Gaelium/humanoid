@@ -48,6 +48,37 @@ class Numbers(unittest.TestCase):
             self.assertEqual((low.pop("low_mm"), high.pop("low_mm")), (c[name].low_mm, -c[name].low_mm))
             self.assertEqual(low, high)
 
+    def test_the_rougher_and_the_simpler_ones(self):
+        """What each injects, against firstbuild. None of them is in a headline, and the directions stay those of firstbuild."""
+        c, first = conditions.CONDITIONS, conditions.CONDITIONS["firstbuild"].record()
+        differs = lambda n: {k: v for k, v in c[n].record().items() if v != first[k] and k != "name"}
+        self.assertEqual({n: differs(n) for n in ("rough", "rough-high", "slippery")}, dict([("rough", dict(pos_mm=15., low_mm=9.)), ("rough-high", dict(pos_mm=15., low_mm=-9.)), ("slippery", dict(mu_scale=.5))]))
+        alone = dict(name=0, pos_mm=0., low_mm=0., zero_mrad=0., play_mrad=0., mu_scale=1.)
+        for n, only in (("side", dict(pos_mm=10.)), ("low", dict(low_mm=6.)), ("high", dict(low_mm=-6.))):
+            self.assertEqual(dict(c[n].record(), name=0), dict(alone, **only))
+            self.assertEqual(c[n].name, n)
+            self.assertNotIn(n, conditions.MAIN)
+        a, b = (conditions.Errors(c[n], 12) for n in ("firstbuild", "rough"))
+        np.testing.assert_allclose(1.5 * a.shift, b.shift)
+        np.testing.assert_array_equal(a.zero, b.zero)
+
+    def test_friction_is_that_of_the_article_alone(self):
+        """slippery: the fingers find half of what the controller believes, the table finds what it always had."""
+        r = sets.request(sets.DEV, 1)
+        plan = controllers.known(controllers.brief(r, {}), r["room"])
+        seed = lambda stream: conditions.hidden("salt", r, stream)
+        bots = [run.Built(plan, r["room"], conditions.Errors(conditions.CONDITIONS[n], seed("errors")), seed, {}).robot for n in ("none", "firstbuild", "slippery")]
+        mu = [{b.m.geom(g).name: b.m.geom_friction[g, 0] for g in range(b.m.ngeom)} for b in bots]
+        article = {b.m.geom(g).name for b in bots for g in b.task.object}
+        for k, x in mu[0].items():
+            self.assertAlmostEqual(mu[2][k], .5 * x if k in article else x, places=6, msg=k)
+            self.assertAlmostEqual(mu[1][k], .7 * x if k in article else x, places=6, msg=k)
+        b = bots[2]
+        first = next(iter(b.task.object))
+        self.assertTrue(all(b.m.geom_priority[g] < b.m.geom_priority[first] for g in b.mon.pad))            # so the article's number holds at the fingers
+        self.assertTrue(all(b.m.geom_priority[g] > b.m.geom_priority[first] for g in b.task.support))       # and the table's under the article
+        self.assertEqual(plan.prog.c["room"]["mu"], r["room"]["mu"])
+
     def test_same_streams_as_the_owner(self):
         room, p = sets.request(sets.DEV, 0)["room"], owner.CONDITIONS["firstbuild"]
         e = conditions.Errors(conditions.CONDITIONS["firstbuild"], 12420045)

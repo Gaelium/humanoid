@@ -35,8 +35,6 @@ def job(p):
         tmp.mkdir(parents=True)
         try:
             said = shoot.replay("arm", dict(root=p["root"], log=p["log"]), tmp)
-            for name in ("job.json", "said.json"):
-                (tmp / name).unlink()
             head = record.read_stream(p["log"])[0]
             (tmp / "take.json").write_text(json.dumps(dict(format="film-arm/1", simulated=True, log=p["log"], log_sha256=shoot.sha(p["log"]), source=head["source"],
                                                            commit=head["commit"], replay_root=p["root"], mujoco=MUJOCO, **said), indent=1))
@@ -44,6 +42,14 @@ def job(p):
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
     return dict(json.loads((out / "take.json").read_text())["replay"], out=str(out))
+
+
+def paint(m):
+    """Colours for the eye: package 4's models have none."""
+    body = m.body("object").id
+    for g in range(m.ngeom):
+        name = m.geom(g).name
+        m.geom_rgba[g] = (.95, .55, .15, 1.) if m.geom_bodyid[g] == body else (.80, .72, .58, 1.) if name == "table" else (.45, .5, .55, 1.) if name.startswith("rack") else (.25, .45, .62, 1.)
 
 
 class Arm:
@@ -59,10 +65,7 @@ class Arm:
         self.t, self.q = z["t"], z["q"]
         m.vis.global_.offwidth, m.vis.global_.offheight, m.vis.quality.offsamples = W, H, 4
         m.vis.headlight.ambient[:], m.vis.headlight.diffuse[:] = .45, .6
-        body = m.body("object").id
-        for g in range(m.ngeom):
-            name = m.geom(g).name
-            m.geom_rgba[g] = (.95, .55, .15, 1.) if m.geom_bodyid[g] == body else (.80, .72, .58, 1.) if name == "table" else (.45, .5, .55, 1.) if name.startswith("rack") else (.25, .45, .62, 1.)
+        paint(m)
         from .draw import bare
         self.bare = bare()
         self.goal = None if self.said.get("goal") is None else np.array([*self.said["goal"], 0.])

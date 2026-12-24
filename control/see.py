@@ -14,9 +14,13 @@ cabinet over the full width, 217 to 349 mm deep, and the simulated sensor knows 
 """
 import numpy as np
 
+from robot import side_view
+from robot.depth import Camera
 from robot.depth_pose import peaks
 from robot.home_layout import FURNITURE
 
+LEFT = (.002, .235, 1.475)      # m, eye of the second camera on the left post, for obstacles alone. The first one sits at -0.235
+AIM = -13., 20.                 # degrees: turned to the right, and below the horizon (the first one looks 36 degrees down)
 HEAD = dict(cupboard=.36)   # m above z: below this a face belongs to the furniture in the estimate (the lintel ends at 0.339)
 LOW = .29               # m, the same for every other task: counter, goods, shelf
 DEEP = .35              # m, deepest wall cabinet assumed when none was seen (common ones are 0.30 to 0.35 with the door)
@@ -26,6 +30,13 @@ STRIP = .04             # m, width of the strips across the counter
 WIDE = .50              # m, half width of the zone where the hands work
 EDGE = .0015            # m, half a pixel at one metre: the lowest return lies above the edge
 THINK = .10             # s of computing per frame (median 0.092 s on this laptop). The robot stands still for it
+
+
+def second():
+    """Nominal pose of the second camera. New hardware for the home robot, about 264 dollars, so an option of its own and scored apart."""
+    yaw, down = np.radians(AIM)
+    axis = np.array([np.cos(down) * np.cos(yaw), np.cos(down) * np.sin(yaw), -np.sin(down)])
+    return Camera(LEFT, tuple(np.asarray(LEFT) + axis))
 
 
 def cloud(frames):
@@ -177,12 +188,22 @@ def rears(d, frames, minimum=40):
     return (dict(d, observed_sides=old + new, skirt=(old + new)[0]["sign"]) if new else d), note
 
 
+def sides(d, frames):
+    """The side returns once more, from all frames together (robot.side_view.include takes one). The article stays that of the first frame."""
+    d = {k: x for k, x in d.items() if k != "observed_sides"}
+    d["skirt"] = 0
+    found = side_view.panels(cloud(frames), d["front"] + d["drive"], d["wall"] + d["drive"])
+    return dict(d, observed_sides=found, skirt=found[0]["sign"]) if found else d
+
+
 def more(d, frames, look):
     """``look``: names of the steps that are switched on. -> (estimate, note with the seconds it takes)"""
-    note = dict(think_s=THINK * len(frames))
+    note = dict(think_s=THINK * len(frames), frames=len(frames))
+    if len(frames) > 1:
+        d = sides(d, frames)
     if "cabinet" in look:
         d, note["cabinet"] = cabinet(d, frames)
     if "rears" in look:
-        d, sides = rears(d, frames)
-        note["rears"] = {str(k): v for k, v in sides.items()}
+        d, how = rears(d, frames)
+        note["rears"] = {str(k): v for k, v in how.items()}
     return d, note

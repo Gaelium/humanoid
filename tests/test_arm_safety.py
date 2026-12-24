@@ -1,0 +1,558 @@
+"""What must hold before the arm gets power: nothing leaves it powered without saying so, nobody but the owner starts it, and a wrong or failing
+part stops it. The servo driver runs here against servos in memory; nothing in this file can open a serial port."""
+import argparse
+import asyncio
+import contextlib
+import errno
+import importlib
+import io
+import json
+import os
+import pty
+import select
+import signal
+import subprocess
+import sys
+import tempfile
+import time
+import unittest
+from pathlib import Path
+from unittest import mock
+
+import numpy as np
+
+from arm import calibrate, link, mockbridge, player, robot, run, setup, trial
+from arm.bridge.drivers import Unconfirmed, feetech
+from arm.kin import HERE
+from rig import api, record
+from tests.test_arm import AT, CONFIG, TEST, Owner_s_hands, arm, command, ready
+
+IDS = [1, 2, 3, 4, 5, 6, 7]
+DEFAULTS = {33: 0, 40: 0, 41: 0, 46: 0, 47: 0, 48: 1000 & 255, 49: 1000 >> 8, 56: 0, 57: 8, 42: 0, 43: 8, 62: 120, 63: 30}
+
+
+class Servos:
+    """Stands in for serial.Serial: seven servos of the STS family that answer packets from memory. No port is involved."""
+
+    def __init__(self, *_, **__):
+        self.memory = {i: dict(DEFAULTS) for i in IDS}
+        self.out, self.silent, self.stuck = b"", set(), {}      # stuck: {(servo, register): value} that no write changes
+        self.lose, self.unplugged, self.late = 0, False, b""    # lose: so many of the next packets never arrive. late: comes before the next answer
+        self.is_open, self.baudrate = True, 0
+
+    in_waiting = property(lambda self: len(self.out))
+
+    def flush(self):
+        pass
+
+    def reset_input_buffer(self):
+        if self.unplugged:
+            raise OSError(errno.EIO, "unplugged")
+        self.out = b""
+
+    def close(self):
+        self.is_open = False
+
+    def read(self, n):
+        a, self.out = self.out[:n], self.out[n:]
+        return a
+
+    def write(self, packet):
+        if self.unplugged:
+            raise OSError(errno.EIO, "unplugged")
+        packet = bytes(packet)
+        sid, kind, body = packet[2], packet[4], packet[5:-1]
+        if self.lose:
+            self.lose -= 1
+            return len(packet)
+        if kind == 0x83:
+            first, size = body[0], body[1]
+            for k in range(2, len(body), size + 1):
+                self.store(body[k], first, body[k + 1:k + 1 + size])
+        elif sid in self.memory and sid not in self.silent:
+            data = b""
+            if kind == 3:
+                self.store(sid, body[0], body[1:])
+            elif kind == 2:
+                data = bytes(self.memory[sid].get(body[0] + k, 0) for k in range(body[1]))
+            answer = bytes([sid, len(data) + 2, 0]) + data
+            self.out += self.late + b"\xff\xff" + answer + bytes([~sum(answer) & 255])
+            self.late = b""
+        return len(packet)
+
+    def store(self, sid, first, data):
+        if sid in self.memory and sid not in self.silent:
+            for k, b in enumerate(data):
+                self.memory[sid][first + k] = self.stuck.get((sid, first + k), b)
+
+
+@unittest.skipUnless(importlib.util.find_spec("scservo_sdk"), "the servo kit is not installed")
+class Driver(unittest.TestCase):
+    def setUp(self):
+        self.asked = []
+        for p in (mock.patch("serial.Serial", Servos), mock.patch.object(setup, "guard_bus", lambda *a: self.asked.append(a))):
+            p.start()
+            self.addCleanup(p.stop)
+        self.bus = feetech.FeetechBus()
+        self.bus.open("a port in memory", 1000000, IDS)
+        self.s = self.bus._port.ser
+        self.assertIsInstance(self.s, Servos)
+
+    def on(self):
+        return [i for i in IDS if self.s.memory[i][40]]
+
+    def test_connect_and_power(self):
+        self.bus.set_torque_limit(.6, IDS), self.bus.set_acceleration(50, IDS), self.bus.set_goal_speed(900, IDS)
+        self.bus.set_torque(True, IDS)
+        r = self.bus.read_positions(IDS)
+        self.assertEqual({(x.torque, x.limit, x.acceleration, x.speed, x.ticks, x.voltage, x.temperature) for x in r}, {(True, .6, 50, 900, 2048, 12., 30)})
+        self.assertEqual(self.asked, [("feetech-sts", "a port in memory", False), ("feetech-sts", None, True)])
+        self.bus.set_torque(False, IDS)
+        self.assertEqual(self.on(), [])
+
+    def test_a_lost_torque_off_is_repeated(self):
+        for lost in (1, 2, 3):
+            self.bus.set_torque(True, IDS)
+            self.s.lose = lost
+            self.bus.set_torque(False, IDS)
+            self.assertEqual(self.on(), [])
+
+    def test_a_servo_that_does_not_answer_is_named(self):
+        self.bus.set_torque(True, IDS)
+        self.s.silent = {4}
+        with self.assertRaisesRegex(Unconfirmed, r"off not confirmed by servos \[4\]"):
+            self.bus.set_torque(False, IDS)
+        self.assertEqual(self.on(), [4])                        # the others did let go
+        self.s.silent = {4, 5, 6, 7}                            # a broken chain
+        with self.assertRaisesRegex(Unconfirmed, r"\[4, 5, 6, 7\]"):
+            self.bus.set_torque(False, IDS)
+
+    def test_a_servo_that_keeps_its_torque_is_named(self):
+        self.bus.set_torque(True, IDS)
+        self.s.stuck[2, 40] = 1
+        with self.assertRaisesRegex(Unconfirmed, r"\[2\]"):
+            self.bus.set_torque(False, IDS)
+
+    def test_half_an_arm_gets_no_torque(self):
+        self.s.stuck[6, 40] = 0
+        with self.assertRaisesRegex(Unconfirmed, r"on not confirmed by servos \[6\]"):
+            self.bus.set_torque(True, IDS)
+        self.assertEqual(self.on(), [])
+
+    def test_after_a_pulled_plug_torque_off_works_again(self):
+        """The kit itself would refuse every packet from then on, without an error."""
+        self.bus.set_torque(True, IDS)
+        self.s.unplugged = True
+        with self.assertRaises(OSError):
+            self.bus.set_torque(False, IDS)
+        self.s.unplugged = False
+        self.bus.set_torque(False, IDS)
+        self.assertEqual(self.on(), [])
+
+    def test_a_late_answer_is_not_taken_for_the_next_one(self):
+        self.bus.set_torque(True, IDS)
+        self.s.stuck[1, 40] = 1
+        old = bytes([1, 3, 0, 0])                               # "servo 1: torque 0", from an earlier question
+        self.s.out = b"\xff\xff" + old + bytes([~sum(old) & 255])
+        with self.assertRaisesRegex(Unconfirmed, r"\[1\]"):
+            self.bus.set_torque(False, IDS)
+
+    def test_limits_that_were_not_taken_are_an_error(self):
+        for act, register in ((lambda: self.bus.set_torque_limit(.6, IDS), 49), (lambda: self.bus.set_acceleration(50, IDS), 41), (lambda: self.bus.set_goal_speed(900, IDS), 46)):
+            self.s.stuck = {(3, register): 7}
+            with self.assertRaisesRegex(Unconfirmed, "servo 3"):
+                act()
+        self.s.stuck, self.s.silent = {}, {5}
+        with self.assertRaisesRegex(Unconfirmed, "servo 5"):
+            self.bus.set_torque_limit(.6, IDS)
+
+    def test_no_torque_while_a_goal_lies_far_away(self):
+        self.s.memory[2][42] = 200                              # 200 ticks from where the joint stands: it would jump there
+        with self.assertRaisesRegex(Unconfirmed, "jump"):
+            self.bus.set_torque(True, IDS)
+        self.assertEqual(self.on(), [])
+
+    def test_a_restart_shows_in_the_next_reading(self):
+        self.bus.set_torque_limit(.6, IDS)
+        self.bus.set_torque(True, IDS)
+        self.s.memory[5] = dict(DEFAULTS)
+        r = self.bus.read_positions(IDS)
+        self.assertEqual([x.id for x in r if not x.torque or x.limit != .6], [5])
+
+    def test_goals_that_cannot_be_sent_are_an_error(self):
+        self.s.unplugged = True
+        with self.assertRaises(OSError):
+            self.bus.write_positions({1: 2048})
+
+    def test_gains_are_never_written(self):
+        with self.assertRaises(PermissionError):
+            self.bus.write_gains({})
+
+
+class Guard(unittest.TestCase):
+    """The config decides, not the client that connects to the bridge."""
+
+    def config(self, port):
+        return lambda: setup.check(dict(port=port, base_fixed=True, profile=dict(setup.mock_profile(), calibrated=True)))
+
+    def refused(self, why, config, *ask):
+        with mock.patch.object(setup, "owner_config", config), mock.patch.object(setup, "owner_present", True), mock.patch.object(setup, "guard", lambda *a: None), \
+                self.assertRaisesRegex(PermissionError, why):
+            setup.guard_bus(*ask)
+
+    def test_what_the_client_asks_for_counts_for_nothing(self):
+        self.refused("says port 'mock'", self.config("mock"), "feetech-sts", "/dev/ttyACM0")
+        self.refused("is not the '/dev/ttyACM0' of the config", self.config("/dev/ttyACM0"), "feetech-sts", "/dev/ttyUSB3")
+        self.refused("is not the profile's", self.config("/dev/ttyACM0"), "feetech-scs", "/dev/ttyACM0")
+        self.refused("only set by eye|joint check", self.config("/dev/ttyACM0"), "feetech-sts", None, True)
+
+    def test_without_an_owner_no_driver_and_no_port(self):
+        with mock.patch.object(setup, "owner_config", self.config("/dev/ttyACM0")), mock.patch("serial.Serial", side_effect=AssertionError("a port was opened")):
+            with self.assertRaises(PermissionError):
+                feetech.FeetechBus().open("/dev/ttyACM0", 1000000, IDS)
+
+    def test_the_copied_bridge_alone_drives_nothing(self):
+        """As a package of its own, outside ``arm``, it finds no guard and so opens nothing."""
+        code = ("import serial\n"
+                "def never(*a, **k): raise SystemExit('a port was opened')\n"
+                "serial.Serial = never\n"
+                "from bridge import drivers\n"
+                "for make in (lambda: drivers.create('feetech-sts'), lambda: drivers.feetech.FeetechBus().open('/dev/ttyACM0', 1000000, [1])):\n"
+                "    try: make()\n"
+                "    except PermissionError as e: print('refused:', e)\n")
+        out = subprocess.run([sys.executable, "-c", code], cwd=HERE, capture_output=True, text=True, timeout=60)
+        self.assertEqual(out.stdout.count("refused:"), 2, out.stdout + out.stderr)
+
+
+class Bridge(unittest.TestCase):
+    """The bridge's own code in its own process, a mock arm on its bus."""
+
+    def test_a_limp_mock_arm_shows_no_load_in_its_first_instant(self):
+        """pkg4-fault15: two readings before the first physics step showed 0.62 of full load, and the loop refused to switch torque on."""
+        world, _ = trial.scene(TEST, {}, 1, trial.nominal_sheet())
+        bus = mockbridge.bus(trial.bus_spec(CONFIG, world, self.q0), clock=lambda: 5.)
+        bus.open("mock", 1000000, IDS)
+        for _ in range(3):
+            self.assertLess(max(abs(s.load) for s in bus.read_positions(IDS)), .05)
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory(prefix="arm-")
+        self.addCleanup(self.tmp.cleanup)
+        self.q0 = player.home(trial.kinematics("stock"))
+        world, _ = trial.scene(TEST, {}, 1, trial.nominal_sheet())
+        self.b = mockbridge.MockBridge(self.tmp.name, trial.bus_spec(CONFIG, world, self.q0))
+        self.addCleanup(self.b.stop)
+
+    def link(self):
+        return link.Link(self.b.url, self.b.token)
+
+    def powered(self):
+        a = robot.ArmRobot(CONFIG, self.link(), trial.kinematics("stock"), tell=lambda s: None)
+        a.connect()
+        a.enable()
+        for _ in range(5):
+            a.step(command(a, self.q0))
+        self.assertIsNone(mockbridge.torque_off(self.b.events()))
+        return a
+
+    def off_within(self, seconds):
+        t = time.monotonic()
+        while time.monotonic() - t < seconds:
+            if mockbridge.torque_off(self.b.events()) is not None:
+                return True
+            time.sleep(.02)
+        return False
+
+    def test_one_program_at_a_time(self):
+        a = self.powered()
+        with self.assertRaisesRegex(Exception, "busy|another program"):
+            self.link().connect_bus("mock", 1000000, a.ids, "feetech-sts")
+        with self.assertRaisesRegex(link.LinkError, "one connect"):
+            a.link.connect_bus("mock", 1000000, a.ids, "feetech-sts")
+        a.step(command(a, self.q0))                             # the first one still has the arm
+        self.assertIsNone(mockbridge.torque_off(self.b.events()))
+        a.link.close()
+        self.assertTrue(self.off_within(1.))                    # it leaves, the arm lets go, and the next one may come
+        time.sleep(.3)
+        self.link().connect_bus("mock", 1000000, a.ids, "feetech-sts")
+
+    def test_the_end_of_the_bridge_is_the_end_of_torque(self):
+        for s in (signal.SIGHUP, signal.SIGTERM, signal.SIGINT):    # terminal closed, terminated, Ctrl-C
+            with self.subTest(s.name):
+                self.powered()
+                self.b.p.send_signal(s)
+                self.b.p.wait(5.)
+                self.assertIsNotNone(mockbridge.torque_off(self.b.events()))
+            self.b.stop()
+            self.tmp.cleanup()
+            self.setUp()
+
+    def test_torque_without_goals_does_not_last(self):
+        w = self.link()
+        w.connect_bus("mock", 1000000, IDS, "feetech-sts")
+        w.write_targets([dict(id=s["id"], ticks=s["ticks"]) for s in w.read_state(IDS)])
+        w.set_torque(True)
+        self.assertTrue(self.off_within(1.2))
+
+    def test_the_bridge_stops_by_itself(self):
+        """The program that has the arm goes on sending goals and never looks at a reading."""
+        for kind, why in (("volts", "low voltage"), ("restart", "servo restart")):
+            with self.subTest(kind):
+                a = self.powered()
+                goals = [dict(id=i, ticks=int(t)) for i, t in zip(a.ids, a.sent)]
+                self.b.inject(kind)
+                t = time.monotonic()
+                with self.assertRaises(link.LinkError) as e:
+                    while time.monotonic() - t < 5.:
+                        a.link.write_targets(goals)
+                        time.sleep(.03)
+                self.assertIn(why, str(e.exception).lower().replace("_", " "))
+                self.assertIsNotNone(mockbridge.torque_off(self.b.events()))
+            self.b.stop()
+            self.tmp.cleanup()
+            self.setUp()
+
+
+class Loop(unittest.TestCase):
+    stops = lambda self, *a, **k: __import__("tests.test_arm", fromlist=["Loop"]).Loop.stops(self, *a, **k)
+
+    def after(self, reason, change, cut=True, steps=60, move=0.):
+        """Power on, spoil something, and see for what reason the loop stops."""
+        a, bus, q0 = ready()
+        a.step(command(a, q0))
+        change(a, bus)
+
+        def go():
+            for n in range(steps):
+                a.step(command(a, q0 + np.array([move * min(1., n / 10.), 0., 0., 0., 0., 0.])))
+        return str(self.stops(a, reason, go, cut=cut))
+
+    def test_low_supply_voltage(self):
+        self.assertIn("8.9 V", self.after("low_voltage", lambda a, bus: setattr(bus, "volts", 8.9), steps=3))
+
+    def test_a_servo_that_restarted(self):
+        said = self.after("servo_restart", lambda a, bus: bus.restart(6), steps=3)
+        self.assertIn("servo 6", said)
+        self.assertIn("limit 1.0 instead of 0.6", said)
+
+    def test_a_reading_that_does_not_change(self):
+        self.assertIn("servo 1 reads the same place", self.after("overload", lambda a, bus: bus.stick([1]), move=.3))
+
+    def test_a_bridge_with_other_limits_is_not_used(self):
+        a, bus, q0 = arm()
+        ask = a.link.connect_bus
+        a.link.connect_bus = lambda *x: (ask(*x), a.link.bridge.update(maxLoad=.9))[0]
+        self.assertIn("maxLoad", str(self.stops(a, "internal", a.connect)))
+
+    def test_a_missing_servo_and_moved_zeros(self):
+        a, bus, q0 = arm()
+        ask = a.link.connect_bus
+        a.link.connect_bus = lambda *x: dict(servos=ask(*x)["servos"][:-1])
+        self.assertIn("found servos [1, 2, 3, 4, 5, 6]", str(self.stops(a, "lost_messages", a.connect)))
+        a, bus, q0 = arm()
+        profile = dict(json.loads(json.dumps(CONFIG.profile)), calibrated=True)
+        for j in profile["joints"]:
+            j["homingOffsetRef"] = 0
+        a.config = setup.check(dict(port="mock", base_fixed=True, profile=profile))
+        ask2 = a.link.connect_bus
+        a.link.connect_bus = lambda *x: dict(servos=[dict(s, homingOffset=340 if s["id"] == 3 else 0) for s in ask2(*x)["servos"]])
+        self.assertIn("servo 3: its offset is 340 ticks and was 0", str(self.stops(a, "internal", a.connect)))
+
+    def test_simulos_own_profile(self):
+        """It names no gain for the jaw (servo 7). An example lies in robot-sim; where that is missing, ours without the entry has to do."""
+        path = HERE.parent.parent.parent / "robot-sim" / "public" / "models" / "am-arm200" / "profile.json"
+        profile = json.loads(path.read_text()) if path.exists() else setup.mock_profile()
+        profile.get("actuatorConfig", {}).get("perJoint", {}).pop(profile["joints"][6]["jointName"], None)
+        config = setup.check(dict(port="mock", base_fixed=True, profile=profile))
+        world, _ = trial.scene(TEST, {}, 1, trial.nominal_sheet())
+        a, bus = trial.direct(config, world, player.home(trial.kinematics("stock")))
+        a.connect(), a.enable()
+        self.assertTrue(np.isfinite(a.step(command(a, player.home(trial.kinematics("stock")))).q["a"]).all())
+        a.close()
+
+    def test_no_gravity_no_run(self):
+        """``Held`` nods before the motion. A dead load reading, or one with the wrong sign before a run that feels, ends it there."""
+        for change, options, went in ((lambda bus: setattr(bus, "unloaded", True), {}, False), (lambda bus: None, dict(feel=True), True)):
+            a, bus, q0 = arm()
+            bus.hand = True
+            change(bus)
+            at = AT if not options else trial.place(dict(object="spoon", pick="P5", goal="P8", turn=90), trial.nominal_sheet())
+            with tempfile.TemporaryDirectory() as tmp, Owner_s_hands(a) as owner, contextlib.redirect_stdout(io.StringIO()):
+                why, c, told, began = run.real_try(a, TEST, trial.nominal_sheet(), at, tmp, "x", ask=lambda s: "no phone" if "film" in s else "", options=options)
+                self.assertEqual(began, went, (why, a.why))
+                self.assertFalse(bus.on)
+                self.assertEqual(len(list(Path(tmp).glob("not-started/*.jsonl"))), int(not went))
+            if not went:
+                self.assertIn("its load reading is dead", " ".join(owner.said))
+
+
+class Terminal(unittest.TestCase):
+    """What the owner sees and what the arm does when a run ends in some other way than planned."""
+
+    def run_with(self, keys={}, spoil=None, hand=True):
+        a, bus, q0 = arm()
+        bus.hand = hand
+        c = player.make(AT, a.spec, a.kin)
+        seen = dict(steps=0)
+        step = c.step
+
+        def one(reading):
+            seen["steps"] += 1
+            if spoil and seen["steps"] == 60:
+                spoil(owner)
+            return step(reading)
+        c.step = one
+        with tempfile.TemporaryDirectory() as tmp, Owner_s_hands(a, **keys) as owner, contextlib.redirect_stdout(io.StringIO()) as out:
+            broke = None
+            try:
+                why, told, went = run.watched(a, c, q0, tmp, "p-block-00", ask=lambda s: "no phone" if "film" in s else "", controller="arm.player", test=TEST, sheet=trial.nominal_sheet())
+            except BaseException as e:
+                broke, why, went = e, a.why[0], None
+            files = sorted(str(p.relative_to(tmp)) for p in Path(tmp).rglob("*.jsonl"))
+        self.assertFalse(bus.on)
+        self.assertEqual(a.why[2], True)
+        self.assertNotIn("The motion is over", " ".join(owner.said))
+        self.assertNotIn("Finished", " ".join(owner.said) + out.getvalue())
+        self.assertIn("Torque off is confirmed", " ".join(owner.said[-2:]))
+        return argparse.Namespace(why=why, went=went, broke=broke, files=files, said=owner.said, arm=a, bus=bus, steps=seen["steps"])
+
+    def test_ctrl_c_and_every_other_key_stop_the_motion(self):
+        for key in (b"\x03", b"\x1a", b"\x13", b"\x1c", b"\n", b"x"):       # Ctrl-C, Ctrl-Z, Ctrl-S, Ctrl-\\, Enter, a letter
+            r = self.run_with(spoil=lambda owner: (owner.press(key), time.sleep(.15)))
+            self.assertEqual((r.why, r.went, r.broke, r.files), ("owner_key", True, None, ["p-block-00.jsonl"]), key)
+
+    def test_an_error_in_the_controller(self):
+        def spoil(owner):
+            raise ZeroDivisionError("a mistake")
+        r = self.run_with(spoil=spoil)
+        self.assertIsInstance(r.broke, ZeroDivisionError)       # it is not hidden, and the program ends
+        self.assertEqual((r.why, r.files), ("internal", ["p-block-00.jsonl"]))
+        self.assertIn("a mistake", r.arm.why[1])
+
+    def test_a_full_disk(self):
+        def full(*_, **__):
+            raise OSError(errno.ENOSPC, "No space left on device")
+        patches = []
+
+        def spoil(owner):
+            patches.append(mock.patch.object(record.Stream, "write", full, create=True) if hasattr(record.Stream, "write") else mock.patch.object(trial.ArmStream, "flush", full))
+            patches[-1].start()
+        try:
+            r = self.run_with(spoil=spoil)
+        finally:
+            [p.stop() for p in patches]
+        self.assertIsInstance(r.broke, OSError)
+        self.assertIn("No space left", r.arm.why[1])
+
+    def test_a_key_other_than_enter_while_the_arm_is_held(self):
+        r = self.run_with(keys={"Torque_is_on": b"q"})
+        self.assertEqual((r.why, r.went, r.steps), ("owner_key", False, 0))
+        self.assertEqual([f.split("/")[0] for f in r.files], ["not-started"])      # no try, and its id stays free
+
+    def test_the_arm_waits_until_the_owner_has_let_go(self):
+        a, bus, q0 = arm()
+        bus.hand = True
+        c = player.make(AT, a.spec, a.kin)
+        with Owner_s_hands(a, Torque_is_on=b"") as owner, stopkey(a) as keys:
+            a.connect()
+            h = run.Held(c, a, keys, q0)
+            a.enable()
+            r, began = a.reading, a.reading.q["a"].copy()
+            for _ in range(400):                                # ten seconds
+                r = a.step(h.step(r))
+            self.assertEqual((h.stage, h.went), ("hold", False))
+            self.assertLess(float(np.abs(r.q["a"] - began).max()), .02)
+            owner.press(b"\n")
+            time.sleep(.15)
+            for _ in range(400):
+                r = a.step(h.step(r))
+                if h.went:
+                    break
+            self.assertTrue(h.went)
+            a.stop("owner_key")
+
+    def test_a_roughly_right_start_pose_is_enough(self):
+        """Nobody holds six joints to a degree with one hand. The powered arm goes the rest of the way slowly."""
+        a, bus, q0 = arm()
+        bus.hand = True
+        rng = np.random.default_rng(3)
+        bus.d.qpos[bus.qa[:6]] += rng.choice([-.2, .2], 6)
+        c = player.make(AT, a.spec, a.kin)
+        with tempfile.TemporaryDirectory() as tmp, Owner_s_hands(a) as owner, contextlib.redirect_stdout(io.StringIO()):
+            why, told, went = run.watched(a, c, q0, tmp, "p-block-00", ask=lambda s: "no phone" if "film" in s else "", controller="arm.player", test=TEST, sheet=trial.nominal_sheet())
+            rows = record.read_stream(Path(tmp) / "p-block-00.jsonl")
+        self.assertEqual((why, went, c.outcome), ("done", True, "finished"), owner.said)
+        t = [r["t"] for r in rows if r["kind"] == "mark" and r["name"] in ("to start", "nod")]
+        self.assertGreater(t[1] - t[0], 1.5)
+
+    def test_a_limp_arm_that_nobody_holds_never_gets_torque(self):
+        """The model falls when it is let go. The screen then asks for the start pose, for as long as it takes, and Enter alone does nothing."""
+        a, bus, q0 = arm()
+        a.connect()
+        a.sleep(1.)
+        self.assertGreater(float(np.abs(a.look().q["a"] - q0).max()), .3)
+        with Owner_s_hands(a) as owner, stopkey(a) as keys:
+            wait, n = a.sleep, []
+
+            def sleep(s):
+                n.append(1)
+                if len(n) == 5:
+                    owner.press(b"\n")
+                if len(n) == 10:
+                    owner.press(b"q")
+                time.sleep(.06)
+                wait(s)
+            a.sleep = sleep
+            with self.assertRaises(api.Stopped):
+                run.guide(a, q0, keys, owner.tell)
+        self.assertNotIn("THERE", " ".join(owner.said))
+        self.assertIn("raise the", " ".join(owner.said))
+        self.assertGreaterEqual(len(n), 9)
+        self.assertFalse(any(e["event"] == "torque" and e["on"] for e in getattr(bus, "events", ())))
+
+    def test_a_whole_rehearsal_and_ctrl_c_in_a_real_terminal(self):
+        """``python -m arm.run rehearse`` as the owner types it: its own process, the bridge in another, a pseudo-terminal in front."""
+        pid, fd = pty.fork()
+        if not pid:
+            os.chdir(HERE.parent)
+            os.execv(sys.executable, [sys.executable, "-m", "arm.run", "rehearse", "--object", "block"])
+        said, done, end = b"", 0, time.monotonic() + 90.
+        answers = [(b"one hand at the power switch. Enter", b"\n"), (b"why there is no film", b"none\n"), (b"press Enter with the other", b"\n"), (b"Enter starts the motion", b"\n")]
+        try:
+            while time.monotonic() < end:
+                if select.select([fd], [], [], .1)[0]:
+                    try:
+                        said += os.read(fd, 4096)
+                    except OSError:
+                        break
+                if answers and answers[0][0] in said:
+                    time.sleep(.3)
+                    os.write(fd, answers.pop(0)[1])
+                    done = time.monotonic()
+                elif not answers and time.monotonic() - done > 6. and done:
+                    os.write(fd, b"\x03")
+                    done = 0
+                if b"Stopped: owner_key" in said and b"y/n" in said:
+                    os.write(fd, b"n\n")
+                    said = said.replace(b"y/n", b"")
+        finally:
+            with contextlib.suppress(ProcessLookupError):
+                os.kill(pid, signal.SIGKILL)
+            os.waitpid(pid, 0)
+            os.close(fd)
+        text = said.decode(errors="replace")
+        self.assertIn("Stopped: owner_key, stop key. Torque off is confirmed.", text)
+        self.assertIn('"stop": "owner_key"', text)              # it had begun, so the questions came and the try counts
+        self.assertNotIn("The motion is over", text)
+        self.assertNotIn("Traceback", text)
+
+
+@contextlib.contextmanager
+def stopkey(a):
+    from arm.stopkey import StopKey
+    with StopKey(sys.stdin.fileno(), a.key) as k:
+        yield k
+
+
+if __name__ == "__main__":
+    unittest.main()

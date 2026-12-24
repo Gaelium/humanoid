@@ -1,0 +1,64 @@
+{
+ "batch": "pkg4-cal16",
+ "source": "mock",
+ "simulated": true,
+ "held_the_truth": {
+  "zero.shoulder_lift": [
+   92,
+   92
+  ],
+  "zero.elbow_flex": [
+   92,
+   92
+  ],
+  "zero.wrist_flex": [
+   91,
+   92
+  ],
+  "zero.wrist_yaw_joint": [
+   92,
+   92
+  ],
+  "zero.wrist_roll": [
+   88,
+   92
+  ],
+  "play": [
+   89,
+   92
+  ],
+  "friction.shoulder_pan": [
+   12,
+   12
+  ],
+  "friction.shoulder_lift": [
+   12,
+   12
+  ],
+  "friction.elbow_flex": [
+   12,
+   12
+  ],
+  "load_scale.elbow_flex": [
+   12,
+   12
+  ],
+  "friction.wrist_flex": [
+   12,
+   12
+  ],
+  "load_scale.wrist_flex": [
+   12,
+   12
+  ],
+  "friction.wrist_yaw_joint": [
+   12,
+   12
+  ],
+  "friction.wrist_roll": [
+   12,
+   12
+  ]
+ },
+ "calibrations_that_stopped": 0
+}

@@ -20,6 +20,7 @@ from .core import search_s
 EXTRA = (.008, .005, .0025)     # m, asked for in this order
 OPEN = (.044, .036, .029)       # m, jaws of two hands wider than the wall, in the same order. The usual: .022, on a bin .026
 ABOVE = .0015                   # m more between open tips and the support for these: wide jaws hang lower on a slanted wall
+LEVEL = -.037                   # m, a level hold on a bin: TCP so far above the rim. The usual: -.029, with the carrier 3 mm above it
 LOW = (.068, .063)              # m, lower hold of the carton. The usual: .058
 CLOSE, SQUEEZE = .015, 1.1      # m/s per finger, s to press
 
@@ -30,6 +31,8 @@ def questions(item):
         def wide(open_):
             return dict(open=open_, grip_s=.5 * open_ / CLOSE + SQUEEZE, above=0. if item == "bin" else ABOVE)
         yield from (dict(wide(o), extra=e, checks=2500) for e, o in zip(EXTRA, OPEN))
+        if item == "bin":           # and with the usual clearance to the room the higher hold alone
+            yield from (dict(wide(o), level=LEVEL, checks=16000) for o in OPEN[:2])
         yield from (dict(wide(o), checks=16000) for o in OPEN)
     elif item == "handoff":
         yield from (dict(slack=e, low=LOW[0], checks=20000) for e in EXTRA)
