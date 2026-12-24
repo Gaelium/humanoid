@@ -116,6 +116,11 @@ EYE, STAND, BUILD = np.radians(3.), 1., np.radians(15.)     # one standard devia
                                                             # table; rad by which a servo horn may sit on another tooth than the drawing says
 
 
+def slopes(f, h=1e-5):
+    """The Jacobian of f by differences of a fixed size. scipy takes steps in proportion to x, and a joint that is read as zero then gets a step of nothing."""
+    return lambda x: np.array([(f(x + d) - f(x - d)) / (2. * h) for d in h * np.eye(len(x))]).T
+
+
 def first_zeros(table, straight, kin):
     """Zeros good enough to begin with, from the poses that arm.calibrate.check_joints asks for. table: [(q, jaw opening, both tips down?)] and
     straight: q, all read with the drawing's zeros. -> {joint: interval of what its reading is too high by}, mm by which the worst fingertip misses the table"""
@@ -130,7 +135,7 @@ def first_zeros(table, straight, kin):
         return np.r_[(np.array(straight)[line] - x[line]) / EYE, x[1:3] / BUILD, 1e3 * heights(x) / STAND]
     first = np.zeros(6)
     first[line] = np.array(straight)[line]
-    best = min((least_squares(miss, first + [0., a, b, 0., 0., 0.], diff_step=1e-4) for a in np.radians((-15., 0., 15.)) for b in np.radians((-15., 0., 15.))), key=lambda r: r.cost)
+    best = min((least_squares(miss, first + [0., a, b, 0., 0., 0.], jac=slopes(miss)) for a in np.radians((-15., 0., 15.)) for b in np.radians((-15., 0., 15.))), key=lambda r: r.cost)
     se = np.sqrt(np.diag(np.linalg.inv(best.jac.T @ best.jac)) * max(1., 2. * best.cost / 4.))
     return {n: value(x, 2. * e) for n, x, e in zip(K.JOINTS, best.x, se)}, float(1e3 * np.abs(heights(best.x)).max())
 
@@ -143,7 +148,7 @@ def roll(table, straight, kin):
     def miss(x):
         apart = [np.subtract(*hand.tips(q - x[0] * np.eye(6)[5], a)) for q, a in pairs]
         return np.r_[1e3 * np.array(apart) / (np.sqrt(2.) * STAND), (straight[5] - x[0]) / EYE]
-    r = least_squares(miss, [straight[5]], diff_step=1e-4)
+    r = least_squares(miss, [straight[5]], jac=slopes(miss))
     return value(r.x[0], 2. * np.sqrt(max(1., 2. * r.cost / len(pairs)) / float((r.jac ** 2).sum())))
 
 

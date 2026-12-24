@@ -195,11 +195,18 @@ class Loop(unittest.TestCase):
 
     def test_the_trembling_leaves_the_fingertips_where_they_are(self):
         a, bus, q0 = ready()
-        k, off = trial.kinematics("stock"), []
+        k, off, wide = trial.kinematics("stock"), [], []
+
+        def tip(q):
+            p, R = k.fk(q)
+            return 1e3 * (p + k.finger[1] * R[:, 0])
         for _ in range(80):
             a.step(command(a, q0))
-            off.append(1e3 * np.linalg.norm(k.fk(np.array(q0) + a.shook)[0] - k.fk(q0)[0]))
-        self.assertTrue(.3 < max(off) < 4., max(off))
+            off.append(tip(np.array(q0) + a.shook) - tip(q0))
+            wide.append(np.abs(a.shook))
+        self.assertLess(np.abs(off)[:, 2].max(), .4)        # mm, in height: every joint moves by at least 0.7 degrees, and alone the shoulder would move it by 2.8
+        self.assertLess(np.linalg.norm(off, axis=1).max(), 1.5)
+        self.assertTrue((np.max(wide, axis=0) > .011).all())
         a.step(api.Command(t=0., q={"a": np.array(q0)}, jaw={"a": api.Grip(.04)}, phase="+feel table"))
         for _ in range(6):
             a.step(api.Command(t=0., q={"a": np.array(q0)}, jaw={"a": api.Grip(.04)}, phase="+feel table"))
@@ -880,6 +887,16 @@ class Numbers(unittest.TestCase):
             self.assertGreaterEqual(f["play"]["hi"], .012)
             for n, z in zip(("shoulder_lift", "elbow_flex", "wrist_flex", "wrist_yaw_joint"), zero[1:]):
                 self.assertTrue(f["zero"][n]["lo"] <= z <= f["zero"][n]["hi"], (seed, n, z, f["zero"][n]))
+
+    def test_a_joint_that_reads_exactly_zero_is_measured_too(self):
+        """Hidden arm 46017 of pkg4-horns31: its hand pointed straight ahead at a reading of almost nothing, the step for the slope was as small, and the fit divided by zero."""
+        kin, q = trial.kinematics("stock"), player.home(trial.kinematics("stock"))
+        table = [(np.r_[q[:5], x], .06, True) for x in (.02, .021)]
+        for straight in (0., 1e-13, .03):
+            z = fit.roll(table, np.r_[np.zeros(5), straight, 0.], kin)
+            self.assertTrue(z["lo"] <= z["value"] <= z["hi"] and .001 < z["hi"] - z["lo"] < .2, z)
+        found, _ = fit.first_zeros([(q, 0., False)] * 4, np.zeros(7), kin)
+        self.assertTrue(all(np.isfinite([z["lo"], z["hi"]]).all() for z in found.values()))
 
     def test_one_odd_touch_does_not_spoil_a_zero(self):
         """Hidden arm 212 of pkg4-mile15: three touches at two crosses did not fit the rest, so its wrist flex was thrown away, and the forecast then
