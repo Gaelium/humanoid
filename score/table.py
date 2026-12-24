@@ -22,8 +22,13 @@ of the trials, not in 95), and for a step that helps only one or two tasks (77 t
 delivered the draws see nothing, so the row then gives a one-sided bound: ">=78%" with 15 tasks, because 15 tasks that all work would still be
 seen in 2.5% of the draws if only 78% of such tasks worked. "<=22%" is the same for none at all.
 
-Hard hits (verdict.HIT_N) count in the headline since 23 December 2026, 13:00 UTC, and the table says how many runs that rule took from it. When
-some of the runs are older and hold no list of hits, all are judged by the rule before, and the table says so. score/grazes.py can scan an old batch.
+Hard hits (verdict.HIT_N) count in the headline since 23 December 2026, 13:00 UTC, and the table says how many runs that rule took from it. Since 24 December
+it also asks that the article was carried to its goal and not pushed (score/way.py), stood near it as the hand opened, and that no brush or scrubber was pressed above verdict.TOOL_N in any phase. The table
+says what these rules took. "delivered" and "strict" ask for none of that. When some of the runs are older and lack what a rule asks for, all are judged by the newest rules that every run can be judged by, and the
+table says so. score/grazes.py can scan an old batch for hits. How an article was moved can't be found out afterwards: such a batch has to run again, unless it kept its ticks (metrics.track, score.way.again).
+What still wins the headline without being worth it stands in score/verdict.py.
+
+The line on computing time holds the longest step and the total of all steps, because a controller that computes for 24 s in slices of 30 ms shows no long step.
 
 "gentle" beside the headline is no headline: how many of its runs would remain if a press above verdict.PRESS_N failed them, that is more
 force than that between a held article and whatever supports it, as a hand grips it, carries it or sets it down (score/press.py). "not rec." means that a run of the row does
@@ -170,17 +175,25 @@ def peaks(runs):
                 force_alone=sum(r["delivered"] and not r["delivered_with_touch"] for r in runs))
 
 
+def newest(runs):
+    """The newest rules by which all executed runs can be judged (verdict.rules)."""
+    return min((verdict.rules(r) for r in runs if r["executed"]), default=verdict.NOW)
+
+
 def even(runs):
-    """One rule for all runs -> (runs, None), or (runs by the rule before hard hits counted, a sentence) when some do not know their hits."""
-    ran = [r for r in runs if r["executed"]]
-    if all(map(verdict.knows_hits, ran)):
+    """One rule for all runs -> (runs, None), or (the runs by the newest rules that all of them can be judged by, a sentence)."""
+    rule = newest(runs)
+    if rule == verdict.NOW:
         return runs, None
-    return [verdict.by_the_old_rule(r) for r in runs], unknown(ran)
+    return [verdict.by(r, rule) for r in runs], unknown([r for r in runs if r["executed"]])
 
 
 def unknown(ran):
-    return (f"HARD HITS NOT COUNTED: {sum(not verdict.knows_hits(r) for r in ran)} of {len(ran)} executed runs hold no list of them, so every headline here is by the rule before 23 December 2026, "
-            f"13:00 UTC, which lets a hit without 20 ms of contact in one piece pass at any force (python -m score.grazes --help scans such a batch)")
+    if not all(map(verdict.knows_hits, ran)):
+        return (f"HARD HITS NOT COUNTED: {sum(not verdict.knows_hits(r) for r in ran)} of {len(ran)} executed runs hold no list of them, so every headline here is by the rule before 23 December 2026, "
+                f"13:00 UTC, which lets a hit without 20 ms of contact in one piece pass at any force, and an article that was pushed to its goal (python -m score.grazes --help scans such a batch)")
+    return (f"PUSHES NOT COUNTED: {sum(not verdict.knows_way(r) for r in ran)} of {len(ran)} executed runs don't know how the article came to its place or how hard it was pressed, so every headline here is by the "
+            f"rules before 24 December 2026, which let an article that was pushed to its goal pass, and a brush at any force outside the phase Wipe (score/way.py)")
 
 
 def hard(runs):
@@ -188,17 +201,68 @@ def hard(runs):
     ran = [r for r in runs if r["executed"]]
     taken = defaultdict(list)
     for r in ran:
-        if verdict.headline(r, hits=False) and not r["delivered_with_touch"]:
+        if verdict.headline(r, rule=0) and not verdict.headline(r, rule=1):
             taken[f"{who(r)}, {r['condition']['name']}"].append(r["request"]["index"])
     peaks = [max(z["peak_N"] for z in verdict.hard_hits(r)) for r in ran if verdict.hard_hits(r)]
     return dict(limit_N=verdict.HIT_N, runs=len(ran), known=sum(map(verdict.knows_hits, ran)), over_limit=len(peaks), peak_N=max(peaks, default=None),
-                taken=sum(map(len, taken.values())), taken_from={k: sorted(v) for k, v in taken.items()})
+                deep=sum("deep_contact" in r["events"] for r in ran if verdict.hard_hits(r)), taken=sum(map(len, taken.values())), taken_from={k: sorted(v) for k, v in taken.items()})
 
 
 def hitting(p):
     where = "; ".join(f"{k}: {', '.join(map(str, v))}" for k, v in p["taken_from"].items())
     return (f"hit limit {p['limit_N']:g} N for every other forbidden contact, at any physics step, however short: {p['over_limit']} of {p['runs']} executed runs went over it"
-            + f", highest peak {p['peak_N'] or 0:.0f} N" * bool(p["over_limit"]) + f"\nTHE RULE FOR HARD HITS TOOK {p['taken']} RUNS FROM THE HEADLINE" + f" ({where})" * bool(where))
+            + f", highest peak {p['peak_N'] or 0:.0f} N" * bool(p["over_limit"]) + f", in {p['deep']} of them the contact model also overlapped by more than {verdict.DEEP_MM:g} mm (deep_contact)" * bool(p["deep"]) + f"\nTHE RULE FOR HARD HITS TOOK {p['taken']} RUNS FROM THE HEADLINE" + f" ({where})" * bool(where))
+
+
+def most(values, runs):
+    """-> (the highest value, whose it is); None where nobody has one."""
+    top = max(((v, i) for i, v in enumerate(values) if v is not None), default=None)
+    return (None, None) if top is None else (top[0], f"{who(r := runs[top[1]])}, {r['condition']['name']}, {r['request']['task']} {r['request']['index']}")
+
+
+def carrying(runs):
+    """How the article came to its place: how many executed runs pushed it, let it go too far from its goal or bore down on a brush, and what these rules took from the headline."""
+    ran = [r for r in runs if r["executed"]]
+    known, lost = [r for r in ran if verdict.knows_way(r)], defaultdict(list)
+    for r in known:
+        if verdict.headline(r, rule=1) and not r["delivered_with_touch"]:
+            lost[f"{who(r)}, {r['condition']['name']}"].append(r["request"]["index"])
+    won, way = [r for r in known if r["delivered_with_touch"]], lambda k: lambda r: r["metrics"]["way"][k]
+    far, turned, scraped, low, tool = (most([f(r) for r in won], won) for f in (way("pushed_mm"), way("turned_deg"), way("scrapes"), way("slid_mm"), verdict.tool_N))
+    return dict(limit_mm=verdict.PUSH_MM, limit_deg=verdict.TURN_DEG, drag_limit_mm=verdict.DRAG_MM, low_limit_mm=verdict.LOW_MM, scrape_limit=verdict.SCRAPES, far_limit_mm=verdict.OFF_MM, tool_limit_N=verdict.TOOL_N, runs=len(ran), known=len(known), pushed=sum(map(verdict.pushed, known)), bore=sum(map(verdict.bore, known)), far=sum(map(verdict.far, known)),
+                taken=sum(map(len, lost.values())), taken_from={k: sorted(v) for k, v in lost.items()},
+                most_mm=far[0], most_mm_in=far[1], most_deg=turned[0], most_deg_in=turned[1], most_scrapes=scraped[0], most_scrapes_in=scraped[1], most_low_mm=low[0], most_low_in=low[1], tool_N=tool[0], tool_in=tool[1])
+
+
+def coming(p):
+    where = "; ".join(f"{k}: {', '.join(map(str, v))}" for k, v in p["taken_from"].items())
+    return (f"push limit {p['limit_mm']:g} mm for an article that was set down, and for a brush, drawer or door that was let go, {p['limit_deg']:g} degrees for a dish; {p['drag_limit_mm']:g} mm for dragging between lift and set-down, {p['scrape_limit']} scrapes on the way, "
+            f"{p['low_limit_mm']:g} mm over its support or without a hold in the whole run; {p['far_limit_mm']:g} mm from the goal as the hand opens; brush and scrubber {p['tool_limit_N']:g} N in every phase: "
+            f"{p['pushed']} of {p['runs']} executed runs pushed or dragged it, {p['far']} let it go too far away, {p['bore']} pressed too hard\nTHESE RULES TOOK {p['taken']} RUNS FROM THE HEADLINE" + f" ({where})" * bool(where)
+            + ", and none from delivered or strict, which don't ask for them"
+            + (f"; the most in a run of the headline {p['most_mm']:.1f} mm ({p['most_mm_in']}), {p['most_deg']:.1f} degrees, {p['most_scrapes']} scrapes, {p['most_low_mm']:.1f} mm in the whole run" if p["most_mm"] is not None else "")
+            + (f", {p['tool_N']:.1f} N on a brush or scrubber" if p["tool_N"] is not None else ""))
+
+
+def computing(runs):
+    """Wall time that the controllers took on this computer, or None when no run tells it."""
+    ran = [r for r in runs if r["executed"]]
+    known = [r for r in ran if r["metrics"].get("steps_s") is not None]
+    if not known:
+        return None
+    step, all_ = most([r["metrics"]["step_max_ms"] for r in known], known), most([r["metrics"]["steps_s"] for r in known], known)
+    share = most([r["metrics"]["steps_s"] / r["metrics"]["end_s"] if r["metrics"].get("end_s") else None for r in known], known)
+    make = most([r["metrics"].get("make_s") for r in known], known)
+    return dict(runs=len(ran), known=len(known), make_max_s=make[0], make_in=make[1], step_max_ms=step[0], step_max_in=step[1], steps_max_s=all_[0], steps_max_in=all_[1], steps_median_s=median(r["metrics"]["steps_s"] for r in known), share_max=share[0], share_in=share[1])
+
+
+def clocked(z):
+    if z is None:
+        return "computing time of the controllers not recorded"
+    return (f"computing time of the controllers on this computer, which the simulated robot does not wait for: longest step {z['step_max_ms']:.1f} ms ({z['step_max_in']}); all steps of a run together "
+            f"{z['steps_median_s']:.1f} s in the median, {z['steps_max_s']:.1f} s at most ({z['steps_max_in']})" + (f", at most {100 * z['share_max']:.0f}% of the run's own time ({z['share_in']})" if z["share_max"] is not None else "")
+            + (f"; before the first step {z['make_max_s']:.1f} s at most" if z["make_max_s"] is not None else "")
+            + f"; not recorded in {z['runs'] - z['known']} of {z['runs']} runs" * (z["known"] < z["runs"]))
 
 
 def presses(runs):
@@ -241,11 +305,16 @@ def handled(runs):
     won = [r for r in runs if r["delivered_with_touch"]]
     out = {}
     for name, limit, value in (("moved_mm", press.MOVED_MM, lambda r: r["metrics"].get("prior_mm")), ("slid_mm", press.SLID_MM, lambda r: r["metrics"].get("drift_mm")),
-                               ("turned_deg", press.OFF_DEG, off)):
+                               ("turned_deg", press.OFF_DEG, off), ("low_mm", verdict.DRAG_MM, low)):
         seen = [(value(r), r) for r in won if value(r) is not None]
         top = max(seen, key=lambda x: x[0], default=None)
         out[name] = dict(limit=limit, runs=len(seen), over=sum(v > limit for v, _ in seen), most=top and top[0], where=top and f"{who(top[1])}, {top[1]['condition']['name']}, {top[1]['request']['task']} {top[1]['request']['index']}")
     return out
+
+
+def low(r):
+    """mm that a loose article was moved over its support in all, before the first lift too."""
+    return None if r["request"]["task"] in (*verdict.WIPED, "drawer", "cupboard") else (r["metrics"].get("way") or {}).get("slid_mm")
 
 
 def off(r):
@@ -253,7 +322,8 @@ def off(r):
 
 
 def handling(z):
-    words = dict(moved_mm=("moved more than {:g} mm before the grip", "mm"), slid_mm=("slid more than {:g} mm in the hand", "mm"), turned_deg=("ended more than {:g} degrees off a goal that has a heading", "degrees"))
+    words = dict(moved_mm=("moved more than {:g} mm before the grip", "mm"), slid_mm=("slid more than {:g} mm in the hand", "mm"), turned_deg=("ended more than {:g} degrees off a goal that has a heading", "degrees"),
+                 low_mm=("made more than {:g} mm of its way over its support, also before the grip", "mm"))
     return "in the runs of the headline the article " + "; ".join(
         words[k][0].format(x["limit"]) + f" in {x['over']} of {x['runs']}" + (f", the most {x['most']:.1f} {words[k][1]} ({x['where']})" if x["runs"] else "") for k, x in z.items())
 
@@ -322,11 +392,12 @@ def marked(z):
 def text(rows, runs, bad, open_jobs=0, note=None):
     """``note``: the sentence of ``even``."""
     ran = [r for r in runs if r["executed"]]
-    note = note or (None if all(map(verdict.knows_hits, ran)) else unknown(ran))
+    rule = newest(ran)
+    note = note or (None if rule == verdict.NOW else unknown(ran))
     wide = max(len("controller"), *(len(marked(z)) for z in rows)) + 2
     commits = sorted({(r["commit"] or "?")[:9] for r in runs})
     out = [f"{len(runs)} simulated runs, sets {sorted({r['request']['set'] for r in runs})}, commits {commits}, "
-           f"{len(bad)} jobs without a result" + ", counted as failures" * bool(bad), touching(peaks(runs)), note or hitting(hard(runs)), pressing(presses(runs)), handling(handled(runs)),
+           f"{len(bad)} jobs without a result" + ", counted as failures" * bool(bad), touching(peaks(runs)), *([hitting(hard(runs))] if rule else []), note or coming(carrying(runs)), pressing(presses(runs)), handling(handled(runs)), clocked(computing(runs)),
            "steppers " + ", ".join(f"{k} {n}" for k, n in Counter(r["stepper"] for r in runs if r["executed"]).items())
            + "; planned in " + ", ".join(f"{k} {n}" for k, n in Counter(r["metrics"].get("closed") or "the scorer's process" for r in runs).most_common())
            + "; planners " + ", ".join(f"{k} {n}" for k, n in Counter(r["metrics"].get("fast") or "not recorded" for r in runs).most_common()),
@@ -369,7 +440,7 @@ def compact(r):
                 early=m.get("early"), cut_short=m.get("cut_short"), stopped=m.get("stopped"), attempts=m.get("attempts"), extra_s=m.get("extra_s"), stage=m.get("stage"), end_mm=m.get("end_mm"), feel_N=seen.get("feel_N"), tip_N=seen.get("tip_N"),
                 press_N=verdict.press_N(r) if r["executed"] else None, press_ms=(m.get("press") or {}).get("over_ms"), press=m.get("press"), prior_mm=m.get("prior_mm"), closing_mm=m.get("closing_mm"),
                 drift_mm=m.get("drift_mm"), heading_off_deg=off(r), accident_s=seen.get("accident_s"), hits=hits and m["hit_count"] if hits is not None else None, hit_N=max((z["peak_N"] for z in hits or ()), default=None),
-                first_hit=hits[0] if hits else None, drop_mm=(seen.get("drop") or {}).get("fall_mm"), interference=m.get("interference"), final=r["hashes"].get("final"))
+                first_hit=hits[0] if hits else None, way=m.get("way"), tool_N=verdict.tool_N(r), step_max_ms=m.get("step_max_ms"), step_max_at=m.get("step_max_at"), steps_s=m.get("steps_s"), make_s=m.get("make_s"), drop_mm=(seen.get("drop") or {}).get("fall_mm"), interference=m.get("interference"), final=r["hashes"].get("final"))
 
 
 def main():
@@ -397,7 +468,7 @@ def main():
     if a.out:
         a.out.parent.mkdir(parents=True, exist_ok=True)
         data = dict(batches=a.batches, commits=sorted({r["commit"] or "" for r in runs}), machines=sorted({r["machine"] or "" for r in runs}),
-                    touch=peaks(runs), hits=note or hard(runs), press=presses(runs), handled=handled(runs), **({"made": z} if (z := origin(a.batches)) else {}), simulated=True, table=rows, causes=ranking(rows), jobs_without_result=bad)
+                    touch=peaks(runs), hits=hard(runs) if newest(runs) else note, way=note or carrying(runs), computing=computing(runs), press=presses(runs), handled=handled(runs), **({"made": z} if (z := origin(a.batches)) else {}), simulated=True, table=rows, causes=ranking(rows), jobs_without_result=bad)
         body = json.dumps(data, indent=1)[:-2] + ',\n "runs": [\n' + ",\n".join(json.dumps(compact(r)) for r in runs) + "\n]}\n"
         json.loads(body)
         a.out.write_text(body)

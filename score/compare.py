@@ -9,7 +9,8 @@ job that failed is still a request that was run. Runs whose planner was patched 
 
 Both sides are judged by one rule. Runs from before 23 December 2026, 13:00 UTC hold no list of hard hits (score/verdict.py), and when one side has
 such a run among those that are compared, that rule is left out on both sides, in every comparison of the call, and the output says so.
-python -m score.grazes scans an old batch, so that it can be judged by the new rule.
+python -m score.grazes scans an old batch, so that it can be judged by the new rule. In the same way the rules of 24 December 2026, on an article that was
+pushed to its goal or let go too far from it and on a brush that was pressed too hard, count only when every run that is compared knows how its article was moved and pressed. An old batch has to run again for that.
 
 --by gentle asks for more than the headline, on both sides alike: that no hand pressed the article above verdict.PRESS_N on what supports it (score/press.py). That
 is a question of its own and no headline. It is refused when a run on either side does not know its presses, for not recorded is not zero. Without it one line says
@@ -178,14 +179,17 @@ def same_errors(a, b):
     return differ + ["condition"] * (known and a["condition"] != b["condition"])
 
 
-def judged(r, old=False, by="touch"):
+RULES = ("before hard hits counted", "hard hits count, pushes don't", "hard hits and pushes count")       # verdict.rules
+
+
+def judged(r, rule=verdict.NOW, by="touch"):
     """Did this run win? ``by`` "gentle": the headline, and no press above the limit. A run that does not know its presses must not come here then."""
-    return verdict.headline(r, hits=not old) and (by == "touch" or verdict.press_N(r) <= verdict.PRESS_N)
+    return verdict.headline(r, rule=rule) and (by == "touch" or verdict.press_N(r) <= verdict.PRESS_N)
 
 
-def pair(a, b, condition=MAIN, rooms="all", old=False, by="touch"):
-    """``a``, ``b``: from runs_of. ``old``: by the rule before hard hits counted; it is taken anyway when a run that is compared does not know its
-    hits. Raises ValueError when they cannot be paired."""
+def pair(a, b, condition=MAIN, rooms="all", rule=verdict.NOW, by="touch"):
+    """``a``, ``b``: from runs_of. ``rule``: by these rules and no newer ones (verdict.rules); older ones are taken anyway when a run that is compared lacks what a
+    newer one asks for. Raises ValueError when they cannot be paired."""
     had, both = [len(a), len(b)], a.keys() & b.keys()
     if not both:
         raise ValueError(f"The two have no request in common: {len(a)} in the first, {len(b)} in the second")
@@ -204,12 +208,13 @@ def pair(a, b, condition=MAIN, rooms="all", old=False, by="touch"):
         raise ValueError(f"The {len(both)} requests that the two have in common include none in {rooms} rooms")
     ran = [[z[k][n] for k in keys for n in conditions if z[k][n]["executed"]] for z in (a, b)]
     lack = [[sum(not verdict.knows_hits(r) for r in rs), len(rs)] for rs in ran]
-    old = old or any(n for n, _ in lack)
+    unmoved = [[sum(not verdict.knows_way(r) for r in rs), len(rs)] for rs in ran]
+    rule = min([rule, *(verdict.rules(r) for rs in ran for r in rs)])
     blind = [[sum(not verdict.knows_press(r) for r in rs), len(rs)] for rs in ran]
     if by == "gentle" and any(n for n, _ in blind):
         raise ValueError("How hard the article was pressed is not recorded for " + " and ".join(f"{n} of {of} executed runs of the {side}" for side, (n, of) in zip(("first", "second"), blind) if n)
                          + ", so the two cannot be compared by it. Not recorded is not zero: run them again with the scorer of today")
-    won = lambda r: judged(r, old, by)
+    won = lambda r: judged(r, rule, by)
     row = lambda k, n: dict({x: a[k][n]["request"][x] for x in ("task", "cell")}, seed=k, old=won(a[k][n]), new=won(b[k][n]))
     main, pooled = [row(k, condition) for k in keys], [row(k, n) for k in keys for n in sorted(conditions)]
     gains, losses = ([r for r in main if r["new"] != r["old"] and r["new"] == up] for up in (True, False))
@@ -221,10 +226,10 @@ def pair(a, b, condition=MAIN, rooms="all", old=False, by="touch"):
     for i, rs in enumerate((gains, losses)):
         for r in rs:
             where[r["task"], "familiar" if r["cell"] in ("same", "item") else "unfamiliar"][i] += 1
-    soft = None if any(n for n, _ in blind) else [[judged(z[k][condition], old, "gentle") for k in keys] for z in (a, b)]
+    soft = None if any(n for n, _ in blind) else [[judged(z[k][condition], rule, "gentle") for k in keys] for z in (a, b)]
     soft = soft and dict(a=sum(soft[0]), b=sum(soft[1]), gains=sum(y and not x for x, y in zip(*soft)), losses=sum(x and not y for x, y in zip(*soft)))
-    taken = [sum(verdict.headline(r, hits=False) and not r["delivered_with_touch"] for r in rs) for rs in ran]
-    return dict(condition=condition, rooms=rooms, by=by, press_limit_N=verdict.PRESS_N, press_unknown=blind, gentle=soft, rule="before hard hits counted" if old else "hard hits count", without_hits=lack, taken_by_hits=None if old else taken, dropped=dropped,
+    taken, moved = ([sum(verdict.headline(r, rule=n - 1) and not verdict.headline(r, rule=n) for r in rs) for rs in ran] for n in (1, 2))
+    return dict(condition=condition, rooms=rooms, by=by, press_limit_N=verdict.PRESS_N, press_unknown=blind, gentle=soft, rule=RULES[rule], without_hits=lack, without_way=unmoved, taken_by_hits=taken if rule else None, taken_by_way=moved if rule == verdict.NOW else None, dropped=dropped,
                 tasks_changed=sum(any(r["new"] != r["old"] for r in main if r["task"] == t) for t in tasks), had=had, both=len(both), n=len(keys), a=sum(r["old"] for r in main), b=sum(r["new"] for r in main), gains=len(gains),
                 losses=len(losses), p=sign_test(len(gains), len(losses)), ci95_points=[round(100. * x, 1) for x in inside],
                 tasks=len(tasks), tasks95_points=wide and [round(100. * x, 1) for x in wide], tasks_p=signs(net),
@@ -248,9 +253,12 @@ def text(z):
     limit = f"{verdict.HIT_N:g} N"
     rule = (f"  HARD HITS LEFT OUT ON BOTH SIDES, because {lack or 'another comparison of this call has runs without a list of them'}: hits above {limit} without 20 ms of contact in one piece cost neither side the headline here"
             if z["taken_by_hits"] is None else f"  hits above {limit}, however short, count on both sides: they took {z['taken_by_hits'][0]} runs from the first and {z['taken_by_hits'][1]} from the second")
+    unmoved = " and ".join(f"{n} of {of} executed runs of the {side} don't know how the article came to its place or how hard it was pressed" for side, (n, of) in zip(("first", "second"), z["without_way"]) if n)
+    way = (f"  hits above {limit} apart, both sides are judged by the rules before 24 December 2026, because {unmoved or 'another comparison of this call has such runs'}: PUSHES LEFT OUT ON BOTH SIDES"
+           if z["taken_by_way"] is None else f"  an article pushed to its goal or let go more than {verdict.OFF_MM:g} mm from it and a brush pressed above {verdict.TOOL_N:g} N count on both sides: they took {z['taken_by_way'][0]} runs from the first and {z['taken_by_way'][1]} from the second")
     gone = [f"  NOT POOLED: {n}, which {x} of {z['both']} requests lack in the first and {y} in the second" for n, (x, y) in z["dropped"].items()]
     few = [f"  only {z['tasks_changed']} of {z['tasks']} tasks changed: the interval over tasks is too narrow then (it held the truth in 77 to 79% of trials, not in 95)"] if z["tasks95_points"] and 0 < z["tasks_changed"] < 3 else []
-    out = [f"{z['names'][0]} against {z['names'][1]}, simulated, {z['rooms']} rooms, delivered with touch" + f" AND NO PRESS ABOVE {z['press_limit_N']:g} N, which is not the headline" * (z["by"] == "gentle"), rule, *cut,
+    out = [f"{z['names'][0]} against {z['names'][1]}, simulated, {z['rooms']} rooms, delivered with touch" + f" AND NO PRESS ABOVE {z['press_limit_N']:g} N, which is not the headline" * (z["by"] == "gentle"), rule, *([way] if z["taken_by_hits"] is not None else []), *cut,
            f"  {z['condition']} (named beforehand): {z['a']}/{z['n']} -> {z['b']}/{z['n']}, {z['gains']} gained, {z['losses']} lost, McNemar p = {z['p']:.4f}"
            + (f", after Holm over {z['comparisons']} comparisons p = {z['p_holm']:.4f}" if z["comparisons"] > 1 else "")
            + f"; difference {100 * (z['b'] - z['a']) / z['n']:+.1f} points, 95% {z['ci95_points'][0]:+.1f} to {z['ci95_points'][1]:+.1f}",
@@ -282,8 +290,8 @@ def main(argv):
     try:
         given = [[runs_of(x, a.allow.split(",")) for x in two] for two in names]
         done = [pair(*two, a.condition, a.rooms, by=a.by) for two in given]
-        if any(z["taken_by_hits"] is None for z in done):       # one rule for the whole call
-            done = [z if z["taken_by_hits"] is None else pair(*two, a.condition, a.rooms, old=True, by=a.by) for z, two in zip(done, given)]
+        rule = min(RULES.index(z["rule"]) for z in done)        # one rule for the whole call
+        done = [z if z["rule"] == RULES[rule] else pair(*two, a.condition, a.rooms, rule=rule, by=a.by) for z, two in zip(done, given)]
         done = [dict(z, names=two, comparisons=len(names)) for z, two in zip(done, names)]
     except ValueError as error:
         raise SystemExit(str(error))

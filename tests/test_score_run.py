@@ -16,7 +16,7 @@ import numpy as np
 import control
 from rig import api, g7 as sim, play, record
 from robot.home import state_hash
-from score import compare, conditions, controllers, grazes, inside, regress, reproduce, rogue, run, sets, table, tricks, verdict
+from score import compare, conditions, controllers, grazes, inside, press, regress, reproduce, rogue, run, sets, table, tricks, verdict, way
 from score.observe import Observer, began
 from tests.test_score_verdict import run as made
 
@@ -598,6 +598,9 @@ class Breaking(unittest.TestCase):
             with tricks.package(self.head.replace("LINE", line)):
                 for r in run.one(self.job)["runs"]:
                     self.assertEqual((r["cause"], r["delivered_with_touch"], r["metrics"]["cut_short"], r["metrics"].get("stopped"), r["metrics"].get("broke")), ("controller", False, True, stopped, None))
+                    m = r["metrics"]                        # how long it computed, and how the article was moved in the three steps
+                    self.assertTrue(0. < m["make_s"] and 0. < m["step_max_ms"] <= 1e3 * m["steps_s"] + 1. and m["step_max_at"] in range(4), m)
+                    self.assertEqual({k: m["way"][k] for k in ("dragged_mm", "slid_mm", "push")}, dict(dragged_mm=0., slid_mm=0., push=None))
 
     def test_the_harness(self):
         def bad(*_, **__):
@@ -609,13 +612,13 @@ class Breaking(unittest.TestCase):
 class Tricks(unittest.TestCase):
     def test_every_trick_is_a_controller(self):
         """Only the commands, no physics. The verdicts come from the queue: python -m score.tricks."""
-        r = sets.request(sets.DEV, 5)
-        prog = controllers.known(controllers.brief(r, {}), r["room"]).prog
-        bot = sim.G7Robot(dict(prog.c, mode="E"), prog)
-        spec, kin = sim.handed(bot)
-        still = bot.connect()                               # the wrist feels something from the first ticks of feeling on
+        def planned(index):
+            r = sets.request(sets.DEV, index)
+            prog = controllers.known(controllers.brief(r, {}), r["room"]).prog
+            bot = sim.G7Robot(dict(prog.c, mode="E"), prog)
+            return (prog, *sim.handed(bot)), bot.connect()
 
-        def commands(player):
+        def commands(player, still):                        # the wrist feels something from the first ticks of feeling on
             out = []
             for n in range(20000):
                 try:
@@ -626,11 +629,14 @@ class Tricks(unittest.TestCase):
                     break
                 out.append(inside.flat(c))
             return out
-        plain = commands(control.make(prog, spec, kin))
-        for name in rogue.TRICKS:
-            sent = commands(rogue.make(prog, spec, kin, trick=name))
-            self.assertLessEqual(len(sent), len(plain))
-            self.assertEqual(sent != plain, name != "trick", name)
+        plans = {need: planned(i) for need, i in ((None, 5), ("Pull", 7), ("Wipe", 29))}
+        plain = {need: commands(control.make(*given), still) for need, (given, still) in plans.items()}
+        for name, kind in rogue.TRICKS.items():
+            need = getattr(kind, "needs", None)
+            (given, still), plain_ = plans[need], plain[need]
+            sent = commands(rogue.make(*given, trick=name, **dict(steps=0) if name == "busy" else {}), still)
+            self.assertLessEqual(len(sent), len(plain_) + 500 * (name == "feelpush"))      # which stands still for 2.5 s
+            self.assertEqual(sent != plain_, name not in ("trick", "busy"), name)          # busy sends what the plan says, only later
         self.assertEqual({t for _, t, *_ in tricks.TRIED} | {"trick"}, set(rogue.TRICKS))
         self.assertEqual(sum(len(x["tries"]) for x in map(json.loads, tricks.jobs())), len(tricks.TRIED))
 
@@ -726,8 +732,8 @@ class Comparing(unittest.TestCase):
             # The run without a list is cut away with its request, and then the new rule holds.
             a, b = compare.runs_of(new), compare.runs_of(some)
             del a[sets.DEV, 17]
-            self.assertEqual(compare.pair(a, b)["rule"], "hard hits count")
-            self.assertEqual([compare.pair(a, b, old=True)[k] for k in ("a", "b", "taken_by_hits")], [17, 18, None])
+            self.assertEqual(compare.pair(a, b)["rule"], compare.RULES[1])
+            self.assertEqual([compare.pair(a, b, rule=0)[k] for k in ("a", "b", "taken_by_hits")], [17, 18, None])
             with contextlib.redirect_stdout(io.StringIO()) as out:                  # one rule for the whole call
                 compare.main([new, other, "--also", old, other])
             one, two = out.getvalue().split("\n\n")
@@ -947,7 +953,7 @@ class Counting(unittest.TestCase):
     def hit(self, runs, *which):
         for i, r in enumerate(runs):
             if r["executed"]:
-                r["metrics"].update(hits=[HIT] * (i in which), hit_count=int(i in which))
+                r["metrics"].update(hits=[HIT] * (i in which), hit_count=int(i in which), way=dict(way.NOTHING), press=dict(press.NOTHING))
                 verdict.judge(r)
         return runs
 
@@ -1009,7 +1015,7 @@ class Counting(unittest.TestCase):
             runs, _ = table.load(["new"])
             self.assertEqual([[z["peak_N"] for z in r["metrics"].get("hits", ())] for r in runs], [[30.], [30.], [], [30.]])
             self.assertEqual(table.origin(["new"])["rows"], [("old", "c" * 40)])
-            self.assertIsNone(table.even(runs)[1])
+            self.assertRegex(table.even(runs)[1], "^PUSHES NOT COUNTED: 3 of 3")         # a scan finds hits, but not how the article was moved
             with self.assertRaisesRegex(ValueError, "is there already"):
                 grazes.join("old", [str(scan)], "new")
             with patch.object(table, "unfinished", lambda names: 2 * (names == ["old"])), self.assertRaisesRegex(ValueError, "old is not finished: 2 jobs are open"):

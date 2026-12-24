@@ -39,17 +39,18 @@ def runs(lines, condition=None, controller=None):
 
 
 def one_rule(runs, compared=None):
-    """One rule for hard hits on every side, as score.compare has it. When one of the runs that are ``compared`` (all, unless named) was made before that rule
-    and holds no list of its hits, every run is judged without it (score/verdict.py). -> (runs, a sentence that says by which)"""
+    """One rule on every side, as score.compare has it. When one of the runs that are ``compared`` (all, unless named) was made before hard hits or pushes counted
+    and does not know its own, every run is judged without that rule (score/verdict.py). -> (runs, a sentence that says by which)"""
     from score import table, verdict
     runs = list(runs)
     compared = runs if compared is None else compared
-    _, old = table.even(compared)
-    if old:
-        return [verdict.by_the_old_rule(r) for r in runs], old
+    (_, old), rule = table.even(compared), table.newest(compared)
+    runs = [verdict.by(r, rule) for r in runs]
+    if not rule:
+        return runs, old
     z = table.hard(compared)
     where = "; ".join(f"{k}: {', '.join(map(str, v))}" for k, v in z["taken_from"].items())
-    return runs, f"Hits above {z['limit_N']:g} N, however short, count on every side: they took {z['taken']} of {z['runs']} executed runs from the headline" + f" ({where})" * bool(where)
+    return runs, f"Hits above {z['limit_N']:g} N, however short, count on every side: they took {z['taken']} of {z['runs']} executed runs from the headline" + f" ({where})" * bool(where) + f". {old}" * bool(old)
 
 
 def success(records):

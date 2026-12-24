@@ -26,10 +26,11 @@ from film.__main__ import main as package_main
 from film import beside, board, check, clip, draw, match, mock, pick, proof, reel, replay as again, shoot, view, words
 from rig import g7 as sim, record
 from robot.home import state_hash
-from score import closed, conditions, controllers, leaks, sets, verdict
+from score import closed, conditions, controllers, leaks, press, sets, verdict, way
 from tests.test_score_verdict import run as made
 
 ROOT = Path(__file__).resolve().parents[1]
+PUSH = dict(t=12.3, phase="Release", part="alpad", held=False)
 UTC = datetime.timezone.utc
 
 
@@ -317,7 +318,7 @@ class Picks(unittest.TestCase):
         take = type("T", (dict,), dict(first=None, moments=[]))(record=r, same_final_state=True, commit="0" * 40)
         film = SimpleNamespace(note=lambda **more: noted.update(more) or dict.fromkeys(("file", "seconds", "bytes", "event_at", "card_at", "board")))
         lines = lambda name: [dict(ended=began[name] + 9., wall_s=9.), dict(ended=began[name] + 99., wall_s=9.)]
-        with patch.object(pick.table, "lines", lines), patch.object(pick, "picked", lambda name: z), patch.object(pick, "fixed", lambda name=None: None), patch.object(pick, "old", lambda *names: True), \
+        with patch.object(pick.table, "lines", lines), patch.object(pick, "picked", lambda name: z), patch.object(pick, "fixed", lambda name=None: None), patch.object(pick, "rule", lambda *names: 0), \
                 patch.object(pick, "shots", lambda: dict(who=dict(known={}), quiet=[], clips={"x": {}})), patch.object(draw, "Take", lambda folder: take), patch.object(proof, "clip", lambda *a: []), \
                 patch.object(draw, "drawing", lambda quiet: contextlib.nullcontext(SimpleNamespace(peak_c=0, least_free=0, held=0))), patch.object(draw, "single", lambda *a: (film, {})), \
                 patch.object(pick, "make", lambda name, plan: z), patch.object(pick, "keep", lambda p: p), contextlib.redirect_stdout(out):
@@ -332,9 +333,15 @@ class Picks(unittest.TestCase):
         hit = dict(kind="room", part="abeltcase", thing="upper_unit", start=4.5, end=4.502, peak_N=261.)
         new, before = {0: made(hits=[hit]), 1: made(hits=[])}, {0: made(), 1: made([("place", 16.)])}
         with patch.object(pick.table, "load", lambda names: (list(dict(new=new, before=before)[names[0]].values()), [])):
-            self.assertEqual((pick.old("new"), pick.old("before"), pick.old("new", "before")), (False, True, True))
-        self.assertEqual([pick.count(s, 9) for s in pick.by_one_rule(dict(a=new, b=before), True).values()], [[2, 2], [1, 2]])
-        self.assertEqual([pick.count(s, 9) for s in pick.by_one_rule(dict(a=new), False).values()], [[1, 2]])
+            self.assertEqual((pick.rule("new"), pick.rule("before"), pick.rule("new", "before")), (None, 0, 0))
+        self.assertEqual([pick.count(s, 9) for s in pick.by_one_rule(dict(a=new, b=before), 0).values()], [[2, 2], [1, 2]])
+        self.assertEqual([pick.count(s, 9) for s in pick.by_one_rule(dict(a=new), None).values()], [[1, 2]])
+        # base03 beside base04: the one doesn't know how the object was moved, so neither count asks for it
+        far = dict(way.NOTHING, pushed_mm=35.)
+        latest = {0: made(hits=[], way=far, press=press.NOTHING), 1: made(hits=[], way=way.NOTHING, press=press.NOTHING), 2: made(hits=[hit], way=far, press=press.NOTHING), 3: made(refusal="no_path")}
+        with patch.object(pick.table, "load", lambda names: (list(dict(new=new, before=before, latest=latest)[names[0]].values()), [])):
+            self.assertEqual([pick.rule(*x) for x in (("latest",), ("new", "latest"), ("before", "latest"), ("before", "new", "latest"))], [None, 1, 0, 0])
+        self.assertEqual([[pick.count(s, 9) for s in pick.by_one_rule(dict(a=new, b=latest), n).values()] for n in (None, 1, 0)], [[[1, 2], [1, 4]], [[1, 2], [2, 4]], [[2, 2], [3, 4]]])
         self.assertTrue(pick.fits(dict(new[0], metrics=dict(new[0]["metrics"], interference=None)), dict(hit="upper_unit"), None))
 
     def test_the_plan(self):
@@ -391,7 +398,7 @@ class Pictures(unittest.TestCase):
         self.assertEqual(words.reason(made(refusal="no_path"), []), "The robot did not move.")
         self.assertEqual(words.cause(made(refusal="no_path")), "Cause: refusing, it found no safe way")
         for few in ("fingers closed on nothing", "no firm grip at first", "ended too early", "hit unseen cabinet", "brushed unseen cabinet", "touched unseen cabinet", "hit the canister", "hit the draining board", "hit the cabinet below", "hit the right upper arm", "did not get a firm grip", "nearly tipped over",
-                    "turned the wrong way", "did not stand still", "found no safe way"):
+                    "turned the wrong way", "did not stand still", "found no safe way", "pushed, not carried", "pushed without a grip", "dragged, not carried", "turned on the table", "let go off its goal"):
             draw.strip(clip.canvas(size=(372, 222))[1], (372, 222), False, few)
         none, some = (conditions.CONDITIONS[name].record() for name in ("none", "firstbuild"))
         self.assertEqual(words.told(dict(count=[15, 30]), some), "15 of 30 requests delivered by this controller with these errors")
@@ -603,15 +610,66 @@ class Pictures(unittest.TestCase):
         with patch.object(words, "hard", lambda *_: None):                          # the words of before said nothing of it
             self.assertTrue(any(x.startswith("tells of the hard hit") for x in proof.clip(take, self.ref)))
 
+    def moved(self, task="mug", events=(), tool=None, **found):
+        """A made-up run whose way holds these numbers. -> (its take, its moments)"""
+        off, z = found.pop("off", 0.), dict(press.NOTHING, push_N=0., weight_N=1.5)
+        if tool:
+            z["parts"] = dict(place=dict(peak_N=tool - 1.5, t=12.4, phase="Release", thing="surface"), way=dict(peak_N=20., t=9., phase="Lift", thing="surface"))
+        slides = task in ("drawer", "cupboard")
+        w = dict(way.NOTHING, from_s=11.7, **dict(dict(push=PUSH if {"pushed_mm", "turned_deg"} & {*found} else None), **found))
+        r = made(events, task=task, off=off, hits=[], way=w, press=dict(furniture=True) if slides else z, end_mm=5., open_result=130. if task == "drawer" else 30., acquired_ms=120., clear_s=1., carry_fraction=1.)
+        take = self.take(r)
+        return take, words.moments(take)
+
+    def test_an_object_that_was_not_carried(self):
+        """The rules of 24 December, each with its sentence, its few words, its time and its cause. film/proof.py lets the clip through, and no other words."""
+        right = "The end state is right, but that alone counts as a failure."
+        for more, text, few, t, cause in (
+                (dict(pushed_mm=34.7), "The mug was pushed 35 mm after it was set down, 10 mm is allowed", "pushed, not carried", 12.3, "the mug was not carried all the way to its goal"),
+                (dict(pushed_mm=10.04), "The mug was pushed 10.04 mm after it was set down, 10 mm is allowed", "pushed, not carried", 12.3, "the mug was not carried all the way to its goal"),
+                (dict(task="palmbrush", pushed_mm=42.), "The brush was pushed 42 mm without a grip on it, 10 mm is allowed", "pushed without a grip", 12.3, "the hand did not hold the brush all the way"),
+                (dict(task="drawer", pushed_mm=14.8), "The drawer was pushed 15 mm without a grip on it, 10 mm is allowed", "pushed without a grip", 12.3, "the hand did not hold the drawer all the way"),
+                (dict(task="scrubber", slid_mm=60.), "The sponge was pushed 60 mm without a grip on it, 50 mm is allowed", "pushed without a grip", 11.7, "the hand did not hold the sponge all the way"),
+                (dict(dragged_mm=150.7, slid_mm=150.7, scrapes=4), "The mug was dragged 151 mm instead of carried, 25 mm is allowed", "dragged, not carried", 11.7, "the mug was not carried all the way to its goal"),
+                (dict(slid_mm=151.), "The mug was dragged 151 mm instead of carried, 50 mm is allowed", "dragged, not carried", 11.7, "the mug was not carried all the way to its goal"),
+                (dict(task="plate", scrapes=14), "The plate scraped along something in 14 places on its way, 3 are allowed", "dragged, not carried", 11.7, "the plate was not carried all the way to its goal"),
+                (dict(task="bowl", turned_deg=38.), "The bowl was turned by 38 degrees after it was set down, 10 is allowed", "turned on the table", 12.3, "the bowl was not carried all the way to its goal"),
+                (dict(off=31.), "The hand let go of the mug 31 mm from its goal, 25 mm is allowed", "let go off its goal", 12., "the mug was not carried all the way to its goal"),
+                (dict(task="palmbrush", tool=59.6), "The hand pressed the brush down with 60 N, 30 N is allowed", "pressed too hard", 12.4, "it went wrong while letting go or after it")):
+            take, z = self.moved(**more)
+            r = take["record"]
+            self.assertEqual([(x["text"], x["short"], x["t"], x["counts"]) for x in z], [(text, few, t, True)])
+            self.assertEqual((words.reason(r, z), words.short(r, z)), (f"{text}. {right}", few))
+            self.assertEqual(words.cause(r).split(", ", 1)[1], cause, more)
+            self.assertEqual(proof.clip(take, self.ref), [], more)
+            self.assertRegex(words.although([type("T", (dict,), dict(moments=z))(take)]), "robot (pushed the object|dragged the object|turned the object on the table|let go too far from the goal|pressed too hard) is a failure")
+            with patch.object(words, "moved", lambda r: []):                    # the words of before: the program broke
+                self.assertIn("tile: program broke", proof.clip(take, self.ref))
+            with patch.object(words, "moved", lambda r: [(t, text.replace(text.split(" mm")[0].split()[-1], "99"), few)]) if " mm" in text else contextlib.nullcontext():
+                self.assertEqual(bool(proof.clip(take, self.ref)), " mm" in text)
+        # what the rules allow is not worth a word, nor is anything when the scorer did not know all of it
+        for more in (dict(pushed_mm=9.9, scrapes=3, slid_mm=50., turned_deg=10., dragged_mm=25.), dict(off=25.)):
+            take, z = self.moved(**more)
+            self.assertEqual((z, take["record"]["delivered_with_touch"], proof.clip(take, self.ref)), ([], True, []))
+        blind = self.take(made(hits=[], way=dict(way.NOTHING, pushed_mm=35.), press=None, end_mm=5., acquired_ms=120.))
+        self.assertEqual((words.moments(blind), proof.clip(blind, self.ref)), ([], []))
+        # pushed, and it still ended off its goal
+        take, z = self.moved(events=[("place", 16.)], pushed_mm=35.)
+        take["record"]["metrics"]["end_mm"] = 60.
+        self.assertEqual((words.reason(take["record"], z), proof.clip(take, self.ref)), ("The mug was pushed 35 mm after it was set down, 10 mm is allowed. The mug ended 60 mm from its goal, 25 mm is allowed.", []))
+
     def test_the_card_names_the_old_rule_for_hits(self):
         """A record without a list of hits, or a count that goes by such records. Else nothing is said."""
         case = ("abeltcase", "upper_unit", 4.58325, 1.5, 260.62)
         before, (alone, _), (fine, _) = self.take(made(end_mm=5., acquired_ms=120.)), self.struck(case), self.struck()
-        for take, old, said in ((before, True, words.OLD), (before, False, words.OLD), (fine, False, ""), (fine, True, words.OLD), (alone, False, ""), (alone, True, words.OLD + ". In the count this run is delivered")):
-            ref = dict(self.ref, old=old)
+        pushed, passes = self.moved(pushed_mm=35.)[0], ". In the count this run is delivered"
+        both = self.struck(case, way=dict(way.NOTHING, pushed_mm=35., push=PUSH), press=press.NOTHING)[0]
+        for take, rule, said in ((before, 0, words.OLD[0]), (before, None, words.OLD[0]), (fine, None, ""), (fine, 0, words.OLD[0]), (alone, None, ""), (alone, 0, words.OLD[0] + passes), (alone, 1, words.OLD[1]), (fine, 1, words.OLD[1]),
+                                 (pushed, None, ""), (pushed, 0, words.OLD[0] + passes), (pushed, 1, words.OLD[1] + passes), (both, 1, words.OLD[1]), (both, 0, words.OLD[0] + passes)):
+            ref = dict(self.ref, rule=rule)
             self.assertEqual((words.ruled(take["record"], ref), proof.clip(take, ref)), (said, []))
             card = draw.last_card(type("T", (dict,), dict(moments=words.moments(take)))(take), ref)
-            self.assertEqual(words.OLD in " ".join(row[0] for row in card), bool(said))
+            self.assertEqual("Old scoring rule" in " ".join(row[0] for row in card), bool(said))
             draw.card(Image.new("RGB", (clip.W, clip.H)), card, take["record"]["delivered_with_touch"])
         with patch.object(words, "ruled", lambda *_: ""):
             self.assertEqual(proof.clip(before, self.ref), ["rule: "])
@@ -829,7 +887,7 @@ class Pictures(unittest.TestCase):
         with patch.object(words, "hold", lambda *_: "lost"):                        # the words of before: "lost its grip"
             self.assertTrue(any("lost its grip" in x for x in proof.clip(take, ref)))
             with patch.object(draw, "Take", lambda *_: take), patch.object(shoot, "parse", lambda x: dict(ref)), patch.object(shoot, "find", lambda r: ({}, r)), patch.object(shoot, "folder", lambda r: Path("/nowhere")), \
-                    patch.object(pick, "old", lambda *_: False), patch.object(pick, "runs", lambda *_: []), patch.object(pick, "count", lambda *_: [1, 2]), self.assertRaisesRegex(SystemExit, "does not bear out"):
+                    patch.object(pick, "rule", lambda *_: None), patch.object(pick, "runs", lambda *_: []), patch.object(pick, "count", lambda *_: [1, 2]), self.assertRaisesRegex(SystemExit, "does not bear out"):
                 draw.main(a)
 
     def test_a_take_that_was_compared_in_part_is_made_again(self):
@@ -1562,7 +1620,7 @@ class Files(unittest.TestCase):
                 a = SimpleNamespace(do="draw", clip=None, run=run, name="../real/x", speed=1., stills=None)
                 fake = type("T", (dict,), dict(m=None))(record=dict(options={}, hashes={}))
                 with patch.object(draw, "Take", lambda *_: fake), patch.object(shoot, "parse", lambda x: dict(batch="b", controller="known", options={}, index=0, condition="firstbuild")), \
-                        patch.object(shoot, "find", lambda r: ({}, r)), patch.object(pick, "old", lambda *_: False), patch.object(shoot, "folder", lambda r: sim), patch.object(pick, "runs", lambda *_: (_ for _ in ()).throw(pick.Waits())), self.assertRaisesRegex(SystemExit, "no slash"):
+                        patch.object(shoot, "find", lambda r: ({}, r)), patch.object(pick, "rule", lambda *_: None), patch.object(shoot, "folder", lambda r: sim), patch.object(pick, "runs", lambda *_: (_ for _ in ()).throw(pick.Waits())), self.assertRaisesRegex(SystemExit, "no slash"):
                     draw.main(a)
                 with self.assertRaisesRegex(SystemExit, "no slash"):
                     trial(d / "tries", "p1-block-09")
