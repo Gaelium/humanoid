@@ -303,6 +303,21 @@ class Loop(unittest.TestCase):
         self.assertFalse(bus.on)
         self.assertEqual(sum(e["event"] == "torque" and e["on"] for e in bus.events()) if hasattr(bus, "events") else 0, 0)
 
+    def test_a_laptop_that_gets_slow_on_the_way_is_told_but_stops_nothing(self):
+        """In pkg4-fault50 the laptop took 110 to 230 ms per round for half a minute, five times in a quarter of an hour. A stop would only have made the arm fall."""
+        a, bus, q0 = ready()
+        read, goal = a.link.read_state, q0.copy()
+        for n in range(150):
+            if n == 60:
+                self.assertEqual(run.slow(a.beat_ms()), "")
+                a.link.read_state = lambda ids: (a.sleep(.17), read(ids))[1]
+            goal[0] += .002 * (90 < n)
+            a.step(command(a, goal))
+        self.assertGreater(a.beat_ms()[2], 180.)
+        self.assertIn("The laptop was too slow for a while", run.slow(a.beat_ms()))
+        self.assertEqual(run.slow([40., 66., 180.]), "")
+        self.assertEqual(run.slow(None), "")
+
     def test_good_tries_are_not_stopped(self):
         """The small version of pkg4-pace50 (arm.watch jobs pace), on arms of its own: not one needless stop allowed in 9 tries at three cycles, with load readings that scatter by up to 0.05 of full scale."""
         stopped = []

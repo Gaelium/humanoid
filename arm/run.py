@@ -45,6 +45,7 @@ LEAN = np.array([0., .5, 1.25, -.3, -1.2, 0.])      # rad from the start pose. T
 SLOWLY, FOLDING = .12, .4               # rad/s to the exact start pose, and to that weighing and back
 SETTLE_S, SWINGS = .9, 10               # s at rest until the trembling is even, and whole swings of it that count, about 4 s: with noise of 0.05 the smallest weight is then known to 8%
 READINGS = 100                          # and so many readings at least: what a mean is worth depends on their number, and a slow loop has fewer in the same time
+SLOW_MS = 100.                          # a round in every hundred that takes longer than this is told to the owner: the forecast was made with rounds of 40 to 66 ms
 CARRIES = .04                           # share of full scale that a joint must carry to be weighed
 SCALE, FIRST = (.67, 1.45), (.3, 3.)      # how far a load reading may be from that of the calibration, and before there is one from the model's
 
@@ -283,6 +284,8 @@ def watched(arm, c, q0, folder, trial, ask=input, **head):
             why = arm.why[0]
         cut = arm.why[2] is True or arm.keep_cutting(20.)       # with the key still alive
     arm.tell(f"Stopped: {why}{', ' + arm.why[1] if arm.why[1] else ''}. " + ("Torque off is confirmed." if cut else robot.CUT_POWER))
+    if late := slow(arm.beat_ms()):
+        arm.tell(late)
     try:
         log.end(arm.reading.t if arm.reading else 0., outcome=c.outcome, stop=why, began=held.went)
     except (OSError, ValueError) as e:
@@ -294,6 +297,13 @@ def watched(arm, c, q0, folder, trial, ask=input, **head):
     if broke:
         raise broke
     return why, dict(told, ended_at=now(), proof=held.proved), held.went
+
+
+def slow(beat):
+    """beat: median, 99th percentile and longest round of the program, ms. The arm goes on when the laptop gets slow in the middle of a motion, because every rule counts seconds and
+    a stop would let it fall for nothing; but it tracks worse then, and the forecast knows nothing of that. So it is told afterwards."""
+    return "" if not beat or beat[1] <= SLOW_MS else (f"The laptop was too slow for a while: a round of the program took {beat[0]:.0f} ms in the middle and up to {beat[2]:.0f}, where 40 is right. The try counts. Before the next one, close "
+                                                      "other programs, plug in the charger, and let the laptop cool.")
 
 
 def trial_log(arm, path, controller, **head):

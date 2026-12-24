@@ -37,7 +37,7 @@ K3 = (
     ("shelf_height", "Tightest shelf opening: height"), ("shelf_width", "Tightest shelf opening: width"), ("shelf_depth", "Tightest shelf opening: depth"),
 )
 K5 = ("block", "spoon", "plate")
-FORECAST_MIN = 15       # that pkg4-cast50 took, three jobs side by side
+FORECAST_MIN = 20       # pkg4-cast50 took 855, 1102 and 916 s, three jobs side by side, with one other job and a test run beside them; pkg4-cast40 at most 830 s
 K1 = ("Plate, glazed", "Spoon, bare steel", "Drinking glass", "Wooden block or cardboard", "Dark cloth")
 RANGES_M = (.30, .50, .80)
 
