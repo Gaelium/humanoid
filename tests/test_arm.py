@@ -1253,7 +1253,7 @@ class Numbers(unittest.TestCase):
         self.assertIn("slow motion before", real)
 
     def test_noisy_load_readings_are_measured_and_said(self):
-        """Since the watches for quiet faults, noise of the load readings costs more tries than any other error (pkg4-sweep40)."""
+        """The watches for quiet faults take very noisy load readings for a fault (pkg4-sweep50: from 0.10 of full scale on)."""
         self.assertIn("is fine).", fit.steady(dict(elbow_flex=dict(load_noise=fit.value(.02, .001)))))
         self.assertIn("NOT worth trying", fit.steady(dict(a=dict(load_noise=fit.value(.02, .001)), b=dict(load_noise=fit.value(.08, .001)))))
         with tempfile.TemporaryDirectory() as tmp:

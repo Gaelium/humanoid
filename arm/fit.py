@@ -237,16 +237,16 @@ def fit_excite(rows, jaw):
 
 
 def spoon(servo):
-    """What the slow motion says about the spoon. On the mock arm (pkg4-sweep40) it worked in 17 of 20 tries with 3 times the friction and in 20 with 120 ms more delay
-    than drawn, in 0 of 20 with 5 times and in 1 of 20 with 200 ms more. This fit reads a mock arm without delay as 0.10 s."""
+    """What the slow motion says about the spoon. On the mock arm (pkg4-sweep50) it worked in 15 of 20 tries with 3 times the friction and in 20 with 120 ms more delay
+    than drawn, in 1 of 20 with 5 times and in 9 of 20 with 200 ms more. This fit reads a mock arm without delay as 0.10 s."""
     late, stiff = max(s["delay_s"]["value"] for s in servo.values()), max(s["friction_N_m"]["value"] for s in servo.values())
     good = late <= .22 and stiff <= .30
     return f"The spoon {'is' if good else 'is NOT'} worth trying: the latest joint follows {late:.2f} s behind (up to 0.22 is fine), the stiffest has {stiff:.2f} N m of friction (up to 0.30)."
 
 
 def steady(servo):
-    """What the slow motion says about the load readings. With noise of 0.05 of full scale the block, the spoon and the plate worked in 19, 18 and 19 of 20 tries on
-    the mock arm (pkg4-sweep40), with 0.10 in 9, 4 and 5: the watches of arm/robot.py take such readings for a fault and stop the arm."""
+    """What the slow motion says about the load readings. With noise of 0.05 of full scale the block, the spoon and the plate worked in 20, 19 and 19 of 20 tries on
+    the mock arm (pkg4-sweep50), with 0.10 in 20, 15 and 16, with 0.15 in 8, 1 and 0: the watches of arm/robot.py take such readings for a fault and stop the arm. How often they stop a good one was counted up to 0.05."""
     loud = max(s["load_noise"]["value"] for s in servo.values())
     return (f"The load readings scatter by {loud:.3f} of full scale (up to 0.05 is fine)" +
             ("." if loud <= .05 else ": NOT worth trying anything yet. The program would take them for a fault and stop the arm for nothing. Tell the agent."))
@@ -261,8 +261,8 @@ def loads(weighed):
 
 
 def grip(mu):
-    """What sheet K5 says about the block. On the mock arm (pkg4-sweep40) it worked in 20 of 20 tries with 0.7 of the friction that the simulator believes,
-    in 17 with 0.55 and in 10 with 0.4. The spoon and the plate worked in all of them."""
+    """What sheet K5 says about the block. On the mock arm (pkg4-sweep50) it worked in 20 of 20 tries with 0.7 of the friction that the simulator believes,
+    in 14 with 0.55 and in 12 with 0.4. The spoon worked in all of them, the plate in 20, 20 and 18."""
     good = mu["value"] >= .6
     return (f"The block {'is' if good else 'is NOT'} worth trying as it is: bare fingers grip {mu['value']:.2f} times as well as the simulator believes (0.6 or more is fine)" +
             ("." if good else "; expect it to slip out."))
