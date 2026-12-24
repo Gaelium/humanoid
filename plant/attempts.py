@@ -14,7 +14,7 @@ These raise the event "schedule", and such a run is not delivered:
 
 * a phase out of step with the plan, also a "Grip" before the program's own,
 * a "+" phase that belongs to no option of this run, and a further grip without the option retry. So with every option off no phase may wait and
-  nothing is gripped twice. "+Think" belongs to the planner, when its program says how long it thought,
+  nothing is gripped twice. "+Think" belongs to the planner, when its program says how long it thought, and there the robot stands as the program begins,
 * a "+" phase after a finished grip that no further grip follows. So nothing waits after the lift has begun, in the carry or after the release,
 * a further grip after the lift has begun,
 * a hand that is sent to close in a "+" phase, by force or by its opening, or by force in a phase of the program before the grip: a grasp that nobody
@@ -50,6 +50,7 @@ LIMIT = dict(think=150., clear=120., look=4., eye=5., feel=45., retry=60.)     #
 BRUSHES = "scrubber", "palmbrush"
 OPTION = {"+Think": "think", "+Clear": "clear", "+Look": "look", "+feel": "feel", "+Probe": "feel", "+Back": "feel"}   # by the first word of the
                                 # phase, until the first grip. From then on every extra second is one of "retry"
+STILL = 1e-6                    # rad or m that a goal may differ from the program's first one in "+Think"
 GLIDE = .7                      # s, the largest correction from rest to rest (control.core, glide)
 ASIDE = 10.                     # s for one hand to go beside a dish and come back, and to have looked for the place
 LEAVE = 2.5 + 2 * GLIDE         # s to open, to drop the corrections and to move along the pad
@@ -85,6 +86,7 @@ class Robot(g7.G7Robot):
         self.allowed, self.used = allowance(plan, options), Counter()
         longer = copy.deepcopy(plan)
         longer.duration = plan.duration + sum(self.allowed.values())        # recorders and the time limit are sized from this
+        self.start = plan.at(0.)[1:3]               # joint goals and place of the base as the program begins
         self.camera = camera                        # plant.camera.Camera, or None
         super().__init__(c, longer, observers=(self._watch, *observers), **kw)
         self.plan.duration = self.task.stop = plan.duration
@@ -107,6 +109,10 @@ class Robot(g7.G7Robot):
             self.extra += tick
             option = OPTION.get(phase.split()[0])
             self._charge(t, "retry" if self.gripped else self.look_eye if option == "look" else option, tick)
+            if option == "think":
+                goals, x = self.start
+                if max(abs(command.base[0] - x), abs(command.base[1]), *(np.abs(command.q[k] - g).max() for k, g in zip("ab", goals))) > STILL:
+                    self._late(t)
             for name in WINDOWS:
                 value = getattr(self.task, name)
                 if value is not None and value > t - 1e-6:

@@ -282,6 +282,14 @@ class Planned(unittest.TestCase):
         self.assertEqual((robot.used["think"], ctl.log["think"]["extra_s"]), (robot.extra, .05))
         self.assertAlmostEqual(robot.extra, .05)
         self.assertNotIn("schedule", robot.mon.events)
+        first = replace(play.Player(prog, robot.spec, robot.kin).step(r), phase="+Think")
+        moves = dict(arm=dict(q=dict(first.q, b=first.q["b"] + .001)), base=dict(base=(first.base[0] + .001, 0.)), drives=dict(base=(first.base[0], .01)))
+        for name, change in dict(stands={}, **moves).items():               # the only wait with every option off is no time to push anything
+            robot = attempts.Robot(prog.c, prog, {})
+            robot.connect(), robot.enable()
+            robot.step(first)
+            robot.step(replace(first, **change))
+            self.assertEqual("schedule" in robot.mon.events, bool(change), name)
 
     def test_the_wider_search_starts_only_after_a_refusal_and_keeps_the_usual_gaps(self):
         case = sets.request("homesone", 50)
