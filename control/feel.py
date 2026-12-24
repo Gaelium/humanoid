@@ -41,7 +41,7 @@ class Settings:
     near: float = .015          # m, tips planned higher than this do not need the surface
     net: bool = False           # stop, back off and end the run when the force reading can't be believed. The five numbers below belong to it
     most: float = 2.            # N, largest threshold. It follows the noise, and rose to 29.7 N once: such a reading is too poor to feel with
-    held: float = .0003         # m that the arm may hang behind its command, beyond its lag in free air. The encoders see that whatever the cell says: 22 N/mm
+    held: float = .0002         # m that the arm may hang behind its command, beyond its lag in free air. The encoders see that whatever the cell says. 12 N at 0.3 mm
     silent: float = .1          # s without a new reading
     same: tuple = (12, 40)      # equal readings in a row that no live sensor gives: load cell, motor loads (those come in steps of 1%)
     beside: float = 0.          # m to the dish alone that the place beside it should keep. 0, or none found: as everything else, about 8.5 mm.
