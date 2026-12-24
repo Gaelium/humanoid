@@ -17,7 +17,7 @@ import control
 from control import clear, core, eye, feel, roomy, see, sprung, wide
 from fable import hardware, skills, skills_bimanual
 import plant
-from plant import attempts, clear as scene
+from plant import attempts, camera, clear as scene
 from rig import api, g7, play
 from score import conditions, controllers, leaks, looks, run, sets, table
 
@@ -564,6 +564,21 @@ class HandCamera(unittest.TestCase):
         np.testing.assert_allclose(o.axes @ o.axes.T, np.eye(3), atol=1e-12)
         self.assertAlmostEqual(np.degrees(2 * np.arctan(np.abs(o.rays[:, 0]).max())), o.across, delta=.6)
         self.assertAlmostEqual(np.degrees(2 * np.arctan(np.abs(o.rays[:, 1]).max())), 65., delta=1.)
+
+    def test_rays_leave_out_nothing_that_is_near(self):
+        rng, ways, gi = np.random.default_rng(3), eye.OPTICS.rays / np.linalg.norm(eye.OPTICS.rays, axis=1, keepdims=True), np.zeros(1, np.int32)
+        for _ in range(12):                         # thin plates around the camera, as a bin or its own hand would be
+            spec = mj.MjSpec()
+            for _ in range(8):
+                q = rng.normal(size=4)
+                spec.worldbody.add_geom(type=mj.mjtGeom.mjGEOM_BOX, size=[.10, .05, .002], pos=rng.uniform(-.15, .15, 3), quat=q / np.linalg.norm(q))
+            m = spec.compile()
+            v = mj.MjData(m)
+            mj.mj_forward(m, v)
+            dist, geom = camera.cast(camera.unbound(m), v, np.zeros(3), ways, 1.)
+            for i in range(0, len(ways), 97):
+                d = mj.mj_ray(m, v, np.zeros(3), ways[i], camera.GROUPS, 1, -1, gi)
+                self.assertEqual((gi[0], round(d, 9)), (geom[i], round(dist[i], 9)))
 
     def test_the_article_is_found_from_the_picture_and_what_is_believed(self):
         d = self.prog.c["room"]

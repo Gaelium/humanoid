@@ -27,6 +27,7 @@ What is left out, and makes the simulated camera kinder than a real one: glossy,
       what the robot believes. The room's description has the exact size of the article, except for the camera controller, which estimates it.
 """
 from collections import deque
+import copy
 from dataclasses import dataclass
 
 import mujoco as mj
@@ -118,7 +119,7 @@ class Pictures:
         self.rng = r = np.random.default_rng([seed, 5051])
         self.off = {k: (r.normal(0., glass.shift, 3), r.normal(0., glass.swing, 3), r.normal(0., glass.scale), r.normal(0., glass.bend, (4, 5)),
                         r.normal(size=4)) for k in "ab"}
-        self.late, self.n, self.shots = deque(), 0, 0
+        self.late, self.n, self.shots, self.world = deque(), 0, 0, None
         h, w = optics.height, optics.width
         self.coarse = _smooth(4, h), _smooth(5, w)
 
@@ -153,14 +154,16 @@ class Pictures:
         eye = hand.xpos + R @ (np.asarray(o.lens) + shift + 1e-4 * A[2])
         way = o.rays @ A @ R.T
         far = np.linalg.norm(way, axis=1)
-        dist, geom = cast(m, v, eye, way / far[:, None], 1.2 * o.far)
+        if self.world is None:
+            self.world = unbound(m)
+        dist, geom = cast(self.world, v, eye, way / far[:, None], 1.2 * o.far)
         depth = np.where(geom >= 0, dist / far, np.nan)
         hit = np.flatnonzero(geom >= 0)
         other = eye + o.apart * (A[0] @ R.T)
         back = eye + way[hit] * depth[hit, None] - other
         length = np.linalg.norm(back, axis=1)
         seen = np.zeros(len(way), bool)
-        seen[hit] = cast(m, v, other, back / length[:, None], 1.2 * o.far)[0] > length - .0015
+        seen[hit] = cast(self.world, v, other, back / length[:, None], 1.2 * o.far)[0] > length - .0015
         x = (o.rays * depth[:, None]).reshape(o.height, o.width, 3)
         n = np.cross(np.gradient(x, axis=1), np.gradient(x, axis=0)).reshape(-1, 3)
         cos = np.abs((n * o.rays).sum(axis=1)) / np.maximum(np.linalg.norm(n, axis=1) * far, 1e-12)
@@ -237,8 +240,17 @@ def SIGMA(glass):
     return .15 * np.array([glass.down[1], glass.down[1], glass.deep[1], 0.]) + (0., 0., 0., glass.turn[1])
 
 
+def unbound(m):
+    """A copy of the model for ``cast``. mj_multiRay of MuJoCo 3.3.7 leaves out geoms by a bound on the angles under which their boxes are seen, and that
+    bound is wrong for some things close to the eye: at a bin up to one ray in ten went through a wall or the hand. With open boxes nothing is left
+    out, and the answers are those of mj_ray."""
+    m = copy.copy(m)
+    m.geom_aabb[:, :3], m.geom_aabb[:, 3:] = 0., 1e3
+    return m
+
+
 def cast(m, v, eye, way, far):
-    """First return along unit vectors -> (distance, geom or -1)."""
+    """First return along unit vectors -> (distance, geom or -1). ``m``: from ``unbound``."""
     n = len(way)
     dist, geom = np.empty(n), np.empty(n, np.int32)
     mj.mj_multiRay(m, v, eye, np.ascontiguousarray(way).ravel(), GROUPS, 1, -1, geom, dist, n, far)
@@ -253,7 +265,7 @@ def alone(m, geoms, v):
         q = np.empty(4)
         mj.mju_mat2Quat(q, np.ascontiguousarray(B.T @ v.geom_xmat[g].reshape(3, 3)).ravel())
         spec.worldbody.add_geom(type=mj.mjtGeom(m.geom_type[g]), size=m.geom_size[g], pos=B.T @ (v.geom_xpos[g] - body.xpos), quat=q)
-    m = spec.compile()
+    m = unbound(spec.compile())
     v = mj.MjData(m)
     mj.mj_forward(m, v)
     return m, v

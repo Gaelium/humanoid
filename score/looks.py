@@ -16,6 +16,7 @@ What this can't see: an error of the mounting that is smaller than stated but no
 is written again here on purpose. The figures (delay, noise, place on the hand) are those of plant.camera and control.eye: they are what is stated.
 """
 from collections import deque
+import copy
 
 import mujoco as mj
 import numpy as np
@@ -42,7 +43,7 @@ class Watch:
         kind = type(robot.camera).__name__
         self.pictures, self.new = kind == "Pictures", kind in ("Pictures", "Rays")
         self.n = self.looks = 0
-        self.sigma = None
+        self.sigma = self.world = None
 
     def __getattr__(self, name):                    # log, how, why and the rest are the player's
         return getattr(self.player, name)
@@ -84,7 +85,10 @@ class Watch:
         way = o.rays @ o.axes @ R.T
         far = np.linalg.norm(way, axis=1)
         dist, geom = np.empty(len(way)), np.empty(len(way), np.int32)
-        mj.mj_multiRay(r.m, r.v, hand.xpos + R @ o.lens, np.ascontiguousarray(way / far[:, None]).ravel(), np.array([1, 1, 0, 1, 1, 1], np.uint8), 1, -1, geom, dist, len(way), 2.)
+        if self.world is None:                      # open bounds: with its own ones mj_multiRay leaves out some near things
+            self.world = copy.copy(r.m)
+            self.world.geom_aabb[:, :3], self.world.geom_aabb[:, 3:] = 0., 1e3
+        mj.mj_multiRay(self.world, r.v, hand.xpos + R @ o.lens, np.ascontiguousarray(way / far[:, None]).ravel(), np.array([1, 1, 0, 1, 1, 1], np.uint8), 1, -1, geom, dist, len(way), 2.)
         depth = np.where(geom >= 0, dist / far, np.nan)
         on = np.isin(geom, list(r.task.object))
         return depth.reshape(o.height, o.width), float(np.median(depth[on])) if on.any() else o.near
