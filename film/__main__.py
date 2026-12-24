@@ -6,9 +6,12 @@
   python -m film shoot CLIP [--batch NAME]             replay the runs a clip needs: through the queue as batch NAME, else as smoke runs
   python -m film shoot --run BATCH/CONTROLLER/INDEX/CONDITION        the same for one run of your choice
   python -m film draw CLIP                            draw a clip of film/shots.json; also grid CLIP and pair CLIP. The clips 6-mock-* show tries of the
-                                                      mock arm (film/mock.py): pick, shoot and draw take them by name like the others
+                                                      mock arm (film/mock.py): pick, shoot and draw take them by name like the others. With --name N the film
+                                                      gets that name. A finished film is never written over without --replace
   python -m film draw|grid|pair --run ... [--name N]   the same for runs of your choice; the clip then says it was picked by hand
   python -m film reel [--drop-missing]                 join clips with title cards, as film/shots.json says
+  python -m film check [NAME ...]                      are the finished films still true today: their notes, takes and records, and the words that no real arm has
+                                                      moved? Names those to draw again. Run it after the first real trial, and before a film leaves the laptop
   python -m film look FILE                             stills of a clip: start, middle, event, end
   python -m film match [--tries DIR ...]               tie the films in work/films/real to the logs of real trials
   python -m film confirm FILM TRIAL                    for the owner: this film shows this trial (or none). Goes into the index, renames nothing
@@ -36,9 +39,12 @@ def main():
         else:
             p.add_argument("--name")
             p.add_argument("--speed", type=float, default=1.)
+            p.add_argument("--replace", action="store_true", help="write over a finished film of that name")
             p.add_argument("--stills", help="only these moments, in seconds of the clip, as PNG files: 0,3.5,12")
     r = sub.add_parser("reel")
     r.add_argument("--drop-missing", action="store_true")
+    r.add_argument("--replace", action="store_true", help="write over the finished reel")
+    sub.add_parser("check").add_argument("names", nargs="*", metavar="NAME")
     k = sub.add_parser("look")
     k.add_argument("file", type=Path)
     k.add_argument("--at", help="seconds, for example 0,3.5,12")
@@ -59,6 +65,7 @@ def main():
     b.add_argument("--root", type=Path, required=True, help="a checkout or export with package 4, best of the commit in the log")
     b.add_argument("--start", type=float, required=True, help="second of the film at which the arm's program starts")
     b.add_argument("--name")
+    b.add_argument("--replace", action="store_true", help="write over a finished film of that name")
     sub.add_parser("size")
     a = ap.parse_args()
     if a.do == "fill":
@@ -71,7 +78,7 @@ def main():
         from . import pick, shoot
         if a.clip and pick.shots()["clips"].get(a.clip, {}).get("kind") == "arm":
             from . import mock
-            return shoot.make([mock.order(a.clip)], "film.mock:job", a.batch, lambda o: o["clip"])
+            return shoot.make([mock.order(a.clip)], "film.mock:job", a.batch, lambda o: o["clip"], mock.kept)
         refs = [shoot.parse(x) for x in a.run] or [r for row in pick.picked(a.clip)["runs"] for r in row]
         return shoot.shoot(refs, a.batch)
     if a.do in ("draw", "grid", "pair"):
@@ -79,7 +86,10 @@ def main():
         return draw.main(a)
     if a.do == "reel":
         from . import reel
-        return reel.main(a.drop_missing)
+        return reel.main(a.drop_missing, a.replace)
+    if a.do == "check":
+        from . import check
+        return check.main(a.names)
     if a.do == "look":
         from . import clip
         return print(*clip.look(a.file, a.at and [float(x) for x in a.at.split(",")]), sep="\n")

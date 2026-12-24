@@ -8,6 +8,7 @@ import io
 import json
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -21,7 +22,8 @@ import numpy as np
 
 import control
 import film as package
-from film import beside, board, clip, draw, match, mock, pick, proof, reel, replay as again, shoot, view, words
+from film.__main__ import main as package_main
+from film import beside, board, check, clip, draw, match, mock, pick, proof, reel, replay as again, shoot, view, words
 from rig import g7 as sim, record
 from robot.home import state_hash
 from score import closed, conditions, controllers, leaks, sets, verdict
@@ -1029,9 +1031,9 @@ class Mock(unittest.TestCase):
         said = z.said
         self.assertIn(f"No joint is more than {np.degrees(1e-3 * z['replay']['worst_mrad']):.2f} degrees off", said["redrawn"])
         self.assertIn("wall clock and is redrawn from its log, so it can't be bit-equal", said["source"])
-        for key, value in (("worst_mrad", 21.), ("worked", True)):
+        for key, value in (("worst_mrad", 10.1), ("worst_mrad", 21.), ("worked", True)):
             self.assertEqual(len(mock.compare(self.orders["fault"], dict(z, replay=dict(z["replay"], **{key: value})))[0]), 1, key)
-        for key, value in (("held_mm", 5.1), ("torque_off", off + .01)):
+        for key, value in (("held_mm", 2.1), ("held_mm", 5.1), ("torque_off", off + .01)):
             self.assertEqual(len(mock.compare(self.orders["fault"], dict(z, about=dict(bridge=dict(b, **{key: value}))))[0]), 1, key)
         self.assertEqual(mock.compare(self.orders["fault"], z)[0], [])
 
@@ -1190,6 +1192,315 @@ class Mock(unittest.TestCase):
                 draw.main(a)
             with patch.object(mock, "order", lambda n: p), patch.object(mock.proof, "tried", lambda *_: ["wrong"]), self.assertRaisesRegex(SystemExit, "does not bear out"):
                 draw.main(a)
+
+    def rewritten(self, order, change, name="changed", source=None):
+        """The same order with a changed log beside a copy of the mock arm's notes, and hashes that fit: what somebody would have who changed all of it."""
+        q, old = copy.deepcopy(order), Path(order["entry"]["log"])
+        d = tempfile.TemporaryDirectory(dir=self.tmp.name)
+        self.addCleanup(d.cleanup)
+        for f in ("events.jsonl", "truth.jsonl"):
+            if (old.parent / f).exists():
+                shutil.copy(old.parent / f, d.name)
+        rows, new = record.read_stream(old), Path(d.name) / old.name
+        change(rows)
+        new.write_text("".join(json.dumps(x) + "\n" for x in rows))
+        q["entry"].update(log=str(new), sha256=shoot.sha(new))
+        q["record"].update({} if source is None else dict(source=source))
+        return dict(q, out=str(Path(d.name) / "takes" / name))
+
+    def says(self, source):
+        return lambda rows: rows[0].update(source=source) if source else rows[0].pop("source")
+
+    def test_the_fault_clip_takes_only_a_log_of_the_mock_arm(self):
+        """The header of its log was never read: a log of the real arm would have been drawn as SIMULATED, MOCK ARM."""
+        for source in ("real", "sim", None):
+            q = self.rewritten(self.orders["fault"], self.says(source))
+            with self.assertRaisesRegex(shoot.Differs, f"says MOCK ARM on every frame, but the log says {source!r}"):
+                mock.job(q)
+            self.assertFalse(Path(q["out"]).exists())
+        fine = self.rewritten(self.orders["fault"], lambda rows: None)              # the same way, with nothing changed, gives a take
+        self.assertIsNone(mock.job(fine)["same_final_state"])
+
+    def test_no_mock_clip_takes_a_record_or_a_log_of_the_real_arm(self):
+        """In any mixture, for each clip, when a take is made, when a finished one lies there already, and when it is drawn."""
+        for name, order in self.orders.items():
+            for log, rec in (("real", "mock"), ("mock", "real"), ("real", "real")):
+                q = self.rewritten(order, self.says(log), source=rec)
+                why = " and ".join([f"the {k} says 'real'" for k, x in (("record", rec), ("log", log)) if x == "real"])
+                with self.assertRaisesRegex(shoot.Differs, why, msg=(name, log, rec)):
+                    mock.job(q)
+                shutil.copytree(order["out"], q["out"])                             # a take that claims to be of these very inputs
+                take = json.loads((Path(q["out"]) / "take.json").read_text())
+                (Path(q["out"]) / "take.json").write_text(json.dumps(dict(take, entry=q["entry"], record=q["record"])))
+                with self.assertRaisesRegex(shoot.Differs, why, msg=(name, log, rec)):
+                    mock.job(q)
+                with self.home(name, dict(q, out=str(q["out"]))) as a, self.assertRaisesRegex(SystemExit, "not a compared replay" if rec == "real" else why):
+                    draw.main(a)
+                bad = dict(self.takes[name], record=q["record"], log=dict(self.takes[name]["log"], source=log))
+                self.assertIn("arm: AM-ARM200 model with the stock hinge jaw", proof.tried(bad, self.takes[name].said))
+        with patch.object(mock.table, "unfinished", lambda b: 0), patch.object(mock.table, "lines", lambda b: [dict(status="done", commit="c", record=dict(object="block", seed=1, first_try={}, worked=1, tries=1, expected_rate=1., per_arm=[1], within_15_points=True,
+                          runs=[dict(options={}, source="real", delivered=True, strict=True, cause="none")]))]), self.assertRaisesRegex(SystemExit, "says real, and this clip says MOCK ARM"):
+            mock.found("6-mock-block")                                              # and none is picked
+
+    def test_a_log_that_belongs_to_another_run_is_refused(self):
+        """At 20 mrad and 5 mm, commands that were 10 servo ticks off and a block that lay 4 mm away had still given a clip."""
+        z, at = self.takes["fault"], self.when[0]
+        self.assertLess(z["replay"]["worst_mrad"], .8 * mock.WORST_MRAD)            # the true one passes, and not by a hair
+        self.assertLess(z["about"]["bridge"]["held_mm"], .5 * mock.WORST_MM)
+
+        def bent(rows):
+            for x in rows:
+                if x["kind"] == "cmd" and x["raw"] and x["t"] > at - 2.:
+                    x["raw"][0] += 10
+        with self.assertRaisesRegex(shoot.Differs, "joints"):
+            mock.job(self.rewritten(self.orders["fault"], bent))
+        q = self.rewritten(self.orders["fault"], lambda rows: None)
+        q["entry"]["scene"]["pick"][0] += .003
+        with self.assertRaisesRegex(shoot.Differs, "object"):
+            mock.job(q)
+
+    @contextlib.contextmanager
+    def home(self, name, order):
+        """A films folder of its own in which this order is what the rule picks, and a stand-in for the drawing. -> the arguments of the command"""
+        clip_ = f"6-mock-{name}"
+
+        def film_(take, out, watch, stills):
+            with clip.Writer(out, (64, 48)) as f:
+                f.put(np.zeros((48, 64, 3), np.uint8), 30)
+            return f, dict(event_at=[.2], card_at=.8)
+        with tempfile.TemporaryDirectory() as d, contextlib.ExitStack() as all_:
+            for where in (mock, draw, clip, check, reel):
+                all_.enter_context(patch.object(where, "SIM", Path(d)))
+            for where, what, new in ((pick, "picked", lambda n: dict(runs=[[dict(entry=order["entry"])]])), (pick, "fixed", lambda *a: ("0", "1")), (pick, "how", lambda z: dict(rule="r")), (mock, "film", film_),
+                                     (mock, "found", lambda n: (order["entry"], order["record"], order["of"])), (mock, "order", lambda n: order), (board, "drawing", lambda *a: contextlib.nullcontext(SimpleNamespace(peak_c=0, least_free=0, held=0)))):
+                all_.enter_context(patch.object(where, what, new))
+            all_.enter_context(contextlib.redirect_stdout(io.StringIO()))
+            yield SimpleNamespace(do="draw", clip=clip_, run=[], name=None, speed=1., stills=None, replace=False, home=Path(d))
+
+    def test_a_film_gets_its_name_and_a_finished_one_stays(self):
+        """--name was passed over without a word, and the film went over the finished one."""
+        with self.home("spoon", self.orders["spoon"]) as a:
+            draw.main(a)
+            first = (a.home / "6-mock-spoon.mp4").read_bytes()
+            note = json.loads((a.home / "6-mock-spoon.json").read_text())
+            self.assertEqual((note["runs"][0]["controller"], note["runs"][0]["options"], note["runs"][0]["source"]), ("arm.player", dict(feel=True), "mock"))
+            self.assertIn("arm.player, option feel", note["words"]["controller"])
+            before = sorted((p.name, p.stat().st_mtime_ns) for p in a.home.iterdir())
+            with self.assertRaisesRegex(SystemExit, "is a finished film. --name NAME puts the new one beside it, --replace writes over it"):
+                draw.main(a)
+            self.assertEqual(sorted((p.name, p.stat().st_mtime_ns) for p in a.home.iterdir()), before)
+            a.name = "spoon, second look"
+            with self.assertRaisesRegex(SystemExit, "is no name for a clip"):
+                draw.main(a)
+            a.name = "spoon second look"
+            draw.main(a)
+            note = json.loads((a.home / "spoon second look.json").read_text())
+            self.assertEqual((note["file"], note["clip"]), ("spoon second look.mp4", "6-mock-spoon"))
+            self.assertEqual((a.home / "6-mock-spoon.mp4").read_bytes(), first)
+            with self.assertRaisesRegex(SystemExit, "finished film"):
+                draw.main(a)
+            for name, why in (("6-mock-block", "is the name of a clip"), ("7-reel", "is the name of a clip"), ("real-arm-first-pick", "does not say real"), ("Real arm", "does not say real")):
+                a.name = name
+                with self.assertRaisesRegex(SystemExit, why):
+                    draw.main(a)
+            a.name = "surreal"
+            draw.main(a)
+            a.name, a.replace = None, True
+            draw.main(a)                                                            # now it was said
+            self.assertEqual(len([*a.home.glob("*.mp4")]), 3)
+            shutil.copy(a.home / "6-mock-spoon.mp4", a.home / "6-mock-block.mp4"), shutil.copy(a.home / "6-mock-spoon.json", a.home / "6-mock-block.json")
+            _, missing = reel.parts(dict(parts=[dict(clip="6-mock-block", cut=dict(end=1))]))
+            self.assertEqual(missing, [("6-mock-block", "the film of that name shows 6-mock-spoon")])
+
+    def test_draw_and_shoot_agree_on_when_a_take_has_to_be_made_again(self):
+        """draw asked for a new take when the count had changed, and shoot said that the take was there."""
+        for change in (lambda t: t["of"].update(worked=18), lambda t: t["entry"].update(moment="another"), lambda t: t.update(format="film-try/1")):
+            with tempfile.TemporaryDirectory() as d:
+                q = dict(self.orders["block"], out=str(Path(d) / "block"))
+                shutil.copytree(self.orders["block"]["out"], q["out"])
+                self.assertTrue(mock.kept(q))
+                path = Path(q["out"]) / "take.json"
+                take = json.loads(path.read_text())
+                change(take)
+                path.write_text(json.dumps(take))
+                with self.home("block", q) as a:
+                    with self.assertRaisesRegex(SystemExit, "python -m film shoot 6-mock-block"):
+                        draw.main(a)
+                    self.assertFalse(mock.kept(q))
+                    mock.job(q)
+                    self.assertTrue(mock.kept(q))
+                    draw.main(a)
+                    self.assertTrue((a.home / "6-mock-block.mp4").exists())
+                (Path(q["out"]) / "take.npz").write_bytes(b"")                      # a file that was changed is made again too
+                self.assertFalse(mock.kept(q))
+                other = dict(q, record=dict(q["record"], cause="carrying"))         # and a take of another record is left to a person, by both in the same words
+                with self.assertRaisesRegex(shoot.Differs, "holds a take of another record. Move that folder away by hand"):
+                    mock.kept(other)
+        done = []
+        with patch.object(mock, "kept", lambda o: done.append(o) or True), contextlib.redirect_stdout(io.StringIO()), patch.object(mock, "order", lambda n: dict(clip=n)), patch.object(sys, "argv", ["film", "shoot", "6-mock-block"]):
+            package_main()
+        self.assertEqual(done, [dict(clip="6-mock-block")])
+
+    def test_the_controller_and_its_options_are_on_every_frame_and_on_the_card(self):
+        for name, text in (("block", "Controller arm.player, no options"), ("spoon", "Controller arm.player, option feel: the jaw feels for the table before it grips"), ("fault", "Controller arm.player, no options")):
+            z = self.takes[name]
+            clock, at, card, _ = self.frames(z)
+            for t in sorted({t for t, _ in clock})[::40] + [z.end]:
+                self.assertIn(text, at(t), (name, t))
+            self.assertIn(text, card)
+            for wrong in ("Controller arm.other, no options", "Controller arm.player, " + ("no options" if name == "spoon" else "option feel: the jaw feels for the table before it grips")):
+                self.assertTrue(proof.tried(z, dict(z.said, controller=wrong)), (name, wrong))
+            self.assertTrue(proof.tried(z, {k: v for k, v in z.said.items() if k != "controller"}))
+        for options in (dict(feel=.5), dict(peek=True)):                            # one that has no words yet gives no clip
+            with self.assertRaisesRegex(SystemExit, "no words for the option"):
+                mock.controller(dict(controller="arm.player", options=options))
+
+    def test_the_words_say_who_felt_when_and_how_many_were_clean(self):
+        z = self.takes["spoon"]
+        first, last = (f(t for t, _, meant in z["about"]["table"] if meant) for f in (min, max))
+        step = dict((n, t) for n, t in z["marks"])["+feel table"]
+        (at, until, text, bad), = z.said["told"]
+        self.assertEqual(at, first)
+        self.assertGreater(at, step + .2)                                           # the step began earlier than the touch
+        self.assertTrue(until >= last and until - at >= 2.5 and not bad)
+        self.assertTrue(proof.tried(z, dict(z.said, told=[(step, until, text, bad)])))
+        self.assertIn("The jaw felt for the table with up to", " ".join(z.said["reason"]))
+        self.assertNotIn("It felt", " ".join(z.said["reason"]))
+        _, frame, _, _ = self.frames(z)
+        self.assertNotIn("The jaw touches the table", frame(step + .1))
+        for t in (0., at + .1, z.end):
+            self.assertIn("19 of 20 tries worked, 12 of 20 without touching the table by accident", frame(t))
+        self.assertIn(f"{at:.2f} s: The jaw touches the table, to feel where it is", frame(at + .1))
+        _, frame, _, _ = self.frames(self.takes["fault"])
+        self.assertIn("degrees off up to the stop", frame(self.takes["fault"].end))
+
+    def test_the_verdict_of_the_fault_comes_from_what_happened(self):
+        """It was the record's own "ok": set to false, the clip said the opposite over the same pictures."""
+        z = self.takes["fault"]
+        with_ = lambda ok=None, bridge=None, **k: dict(z, record=dict(z["record"], metrics=dict(z["record"]["metrics"], fault=dict(z["record"]["metrics"]["fault"], **{} if ok is None else dict(ok=ok)))), about=dict(z["about"], bridge=dict(z["about"]["bridge"], **bridge or {})), **k)
+        b = z["about"]["bridge"]
+        self.assertTrue(mock.stopped(z) and proof.halted(z))
+        doubt = with_(ok=False)
+        self.assertEqual(mock.said(doubt)["verdict"], "STOPPED AS IT SHOULD")
+        self.assertIn("the record calls this stop no good stop", " ".join(proof.tried(doubt, mock.said(doubt))))     # and there is no clip of a record that contradicts itself
+        ends = lambda **k: [dict(z["ends"][0], **k), *z["ends"][1:]]
+        late = [dict(e, t=e["t"] + 1.) if e["event"] == "torque" and not e["on"] else e for e in b["events"]]
+        bad = dict(torque_came_back=with_(bridge=dict(events=[*b["events"], dict(t=b["torque_off"] + .2, event="torque", on=True)])), went_on=with_(bridge=dict(writes_after=1)),
+                   other_fault=with_(bridge=dict(events=[dict(e, faults=dict(overload=[2])) if e["event"] == "fault" else e for e in b["events"]])), other_reason=with_(ends=ends(reason="overload")), other_servo=with_(ends=ends(detail="servo 2 at 90 C")),
+                   not_cut=with_(ends=ends(torque_cut=False)), late=with_(bridge=dict(torque_off=b["torque_off"] + 1., events=late)), not_carrying=with_(marks=z["marks"][:-1]))
+        for name, x in bad.items():
+            self.assertFalse(mock.stopped(x), name)
+            self.assertEqual(mock.said(x)["verdict"], "DID NOT STOP AS IT SHOULD", name)
+            self.assertTrue(proof.tried(x, mock.said(x)), name)                     # each contradicts the record, which says ok
+            self.assertTrue(proof.tried(x, z.said) or name == "not_carrying", name)
+
+    def test_the_check_of_scored_runs_and_of_a_reel(self):
+        r = dict(made(), hashes=dict(final="f" * 64))
+        run = dict(who="known", batch="b", controller="known", options={}, index=0, condition="firstbuild", label="baseline", final="f" * 64, count=[15, 30], delivered_with_touch=r["delivered_with_touch"], cause=r["cause"])
+        plan = dict(who=dict(known=dict(batch="b", label="baseline")), clips={"one": {}})
+        with tempfile.TemporaryDirectory() as d, contextlib.ExitStack() as all_:
+            d = Path(d)
+            picks = lambda **k: patch.object(pick, "answer", lambda name, plan: [[dict({x: run[x] for x in ("who", "index", "final", "count")}, **k)]])
+            for where, what, new in ((check, "SIM", d), (clip, "SIM", d), (pick, "shots", lambda: plan), (shoot, "find", lambda ref: ({}, r)), (shoot, "folder", lambda ref: d / "take")):
+                all_.enter_context(patch.object(where, what, new))
+            (d / "take").mkdir(), (d / "take" / "take.npz").write_text("x"), (d / "take" / "take.json").write_text(json.dumps(dict(record=r, files={"take.npz": shoot.sha(d / "take" / "take.npz")})))
+
+            def drawn(name, **note):
+                with clip.Writer(d / f"{name}.mp4", (64, 48)) as f:
+                    f.put(np.zeros((48, 64, 3), np.uint8), 30)
+                return f.note(**dict(dict(clip=name, kind="single", picked=dict(rule=1), runs=[run], card_at=.8), **note))
+            wrong = lambda name="one": {k: v for k, v in check.one(d / f"{name}.mp4")[0].items() if v}
+            drawn("one")
+            with picks():
+                self.assertEqual(wrong(), {})
+                self.assertIsNone(check.one(d / "one.mp4")[0]["real arm"])
+                with patch.object(shoot, "find", lambda ref: ({}, dict(r, delivered_with_touch=not r["delivered_with_touch"]))):
+                    self.assertEqual({*wrong()}, {"take", "record"})                # the batch was scored again
+                with patch.object(shoot, "find", side_effect=SystemExit("0 jobs fit")):
+                    self.assertIn("0 jobs fit", " ".join(wrong()["record"]))
+                with patch.object(pick, "shots", lambda: dict(plan, who=dict(known=dict(batch="b", label="old baseline")))):
+                    self.assertIn("the film gives the label {'known': 'baseline'}", wrong()["record"][0])
+            for other, why in ((dict(index=1), "the rule picks requests"), (dict(count=[14, 30]), "gives the count")):
+                with picks(**other):
+                    self.assertIn(why, wrong()["record"][0])
+            with patch.object(check, "count", lambda ref: [15, 30]):                # picked by hand: no rule, but the count and the label all the same
+                drawn("hand", picked="by hand", runs=[dict(run, label="picked by hand, baseline, not yet checked")])
+                self.assertIn("not yet checked", wrong("hand")["record"][0])
+                drawn("hand", picked="by hand", runs=[dict(run, label="picked by hand, baseline")])
+                self.assertEqual(wrong("hand"), {})
+            with picks(), patch.object(mock, "still_no_arm", lambda: "This is not the real arm"):
+                one, words_ = shoot.sha(d / "one.mp4"), json.loads((d / "one.json").read_text())
+                (d / "one.json").write_text(json.dumps(dict(words_, words=dict(end="No real arm has moved yet"))))
+                for length, bad in ((.5, {}), (.9, {"real arm"})):                  # only a reel that shows the end card says it
+                    drawn("reel", kind="reel", parts=[dict(clip="one", sha256=one, from_s=0., length_s=length)])
+                    self.assertEqual({*wrong("reel")}, {*bad})
+                drawn("reel", kind="reel", parts=[dict(clip="one", sha256="0", from_s=0., length_s=.5)])
+                self.assertEqual(wrong("reel"), dict(note=["one was drawn again or taken away since"]))
+
+    def test_the_reel_shows_the_block_from_the_lift_to_the_set_down(self):
+        part, = (p for p in pick.shots()["reel"]["parts"] if p["clip"] == "6-mock-block")
+        self.assertEqual(part["cut"], dict(event=[1, 6]))
+        z = self.takes["block"]
+        clock, _, _, event = self.frames(z)
+        first = next(n / clip.FPS for n, (t, _) in enumerate(clock) if t >= event)
+        start, length = reel.cut(dict(clip="6-mock-block", seconds=len(clock) / clip.FPS + draw.LAST + draw.CARD, event_at=[first]), part["cut"])
+        marks = dict((n, t) for n, t in z["marks"])
+        self.assertTrue(start < marks["lift"] and start + length > marks["open"], (start, length, marks))
+        self.assertLess(start + length, z.end)                                      # and no end card
+
+    def test_the_check_finds_what_is_no_longer_true(self):
+        """A film is fixed when it is drawn. Every one of the four things that can change behind it is found, and nothing else is called false."""
+        def look(a, name="6-mock-spoon"):
+            z, _ = check.one(a.home / f"{name}.mp4")
+            return {k for k, v in z.items() if v}, z
+        p = self.orders["spoon"]
+        with self.home("spoon", dict(p)) as a:
+            order = dict(p, out=str(a.home / "takes" / "b1" / "6-mock-spoon"))
+            shutil.copytree(p["out"], order["out"])
+            folders, empty = patch.object(match, "folders", lambda: [a.home / "try"]), patch.object(mock, "REAL", a.home / "none")
+            with patch.object(mock, "order", lambda n: order), folders, empty, patch.object(match, "REAL", a.home / "none"):
+                draw.main(a)
+                self.assertEqual(look(a), (set(), dict(note=[], take=[], record=[], **{"real arm": []})))
+                shutil.copy(a.home / "6-mock-spoon.mp4", a.home / "older.mp4"), shutil.copy(a.home / "6-mock-spoon.json", a.home / "older.json")
+                self.assertEqual((look(a, "older")[0], check.one(a.home / "older.mp4")[1][0]), (set(), "its note calls it 6-mock-spoon.mp4"))       # kept aside, and still true
+                said = io.StringIO()
+                with contextlib.redirect_stdout(said):
+                    check.main()
+                self.assertIn("2 of 2 finished films are true today\n", said.getvalue())
+                trial(a.home / "try", "p1-block-001")                               # the arm moves for the first time
+                self.assertEqual(look(a)[0], {"real arm"})
+                with contextlib.redirect_stdout(said), self.assertRaises(SystemExit) as end:
+                    check.main()
+                self.assertEqual(end.exception.code, 1)
+                self.assertIn("0 of 2 finished films are true today. To be drawn again, or put away: 6-mock-spoon, older", said.getvalue())
+                self.assertIn("python -m film draw 6-mock-spoon --replace", said.getvalue())
+                a.replace = True
+                draw.main(a)
+                self.assertEqual(look(a)[1]["real arm"], None)                      # drawn again it says that it is not the real arm, which stays true
+                shutil.rmtree(a.home / "try")
+                with patch.object(mock, "found", lambda n: (order["entry"], order["record"], dict(order["of"], worked=20))):
+                    self.assertEqual(look(a)[0], {"take", "record"})                # the count of the batch is another one now
+                with patch.object(mock, "found", lambda n: (order["entry"], dict(order["record"], strict=not order["record"]["strict"]), order["of"])):
+                    self.assertIn("another record", " ".join(look(a)[1]["take"]))
+                with patch.object(mock, "found", side_effect=SystemExit("the rule gives another try")):
+                    self.assertEqual(look(a)[1]["record"], ["the rule gives another try"])
+                log = Path(order["entry"]["log"])
+                with patch.object(mock, "found", lambda n: (dict(order["entry"], log=str(log.with_name("gone.jsonl"))), order["record"], order["of"])):
+                    self.assertIn("is gone", " ".join(look(a)[1]["record"]))
+                note = json.loads((a.home / "6-mock-spoon.json").read_text())
+                (a.home / "6-mock-spoon.json").write_text(json.dumps(dict(note, words=dict(note["words"], count="20 of 20 tries worked, 12 of 20 without touching the table by accident"))))
+                self.assertIn("not borne out: count", " ".join(look(a)[1]["record"]))
+                (a.home / "6-mock-spoon.json").write_text(json.dumps(note))
+                (Path(order["out"]) / "take.npz").write_bytes(b"x")
+                self.assertEqual(look(a)[0], {"take"})
+                shutil.rmtree(order["out"])
+                self.assertEqual(look(a)[0], {"take"})
+                (a.home / "6-mock-spoon.mp4").write_bytes(b"another film")
+                self.assertEqual(look(a)[0], {"note", "take"})
+                (a.home / "bare.mp4").write_bytes(b"")
+                self.assertEqual(look(a, "bare")[1]["note"], ["there is no note beside it"])
+                (a.home / "bare.json").write_text("{")
+                self.assertIn("can't be read", look(a, "bare")[1]["note"][0])
 
 
 class Files(unittest.TestCase):

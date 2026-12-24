@@ -192,10 +192,10 @@ def shoot(refs, batch=None):
     make([*map(order, refs)], "film.shoot:job", batch, lambda o: "/".join(str(o["ref"][k]) for k in ("batch", "controller", "index", "condition")))
 
 
-def make(orders, entry, batch, called):
-    """The takes of these orders that are missing. called: the name of an order in the list that is printed."""
+def make(orders, entry, batch, called, there=kept):
+    """The takes of these orders that are missing. called: the name of an order in the list that is printed. there: is its take there and still good?"""
     n = len(orders)
-    orders = [o for o in orders if not kept(o)]
+    orders = [o for o in orders if not there(o)]
     print(f"{n} runs, {n - len(orders)} takes are there already")
     if batch and orders:
         return submit(batch, entry, orders, "replays for films")
