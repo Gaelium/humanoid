@@ -1,7 +1,7 @@
 """Finished queue batches -> the data files in arm/results/ and a short text.
 
-    python -m arm.collect 15 fault=16 cal=16 mile=16 feel=12 reg=12        batches pkg4-cast15, ..., pkg4-cal16, ... Unfinished ones are named and leave their file alone.
-    python -m arm.collect 15 fault=16 cal=16 mile=16 feel=12 reg=12 --print   text only
+    python -m arm.collect 15 fault=16 replay=16 cal=16 mile=16 feel=12 reg=12        batches pkg4-cast15, ..., pkg4-cal16, ... Unfinished ones are named and leave their file alone.
+    python -m arm.collect 15 fault=16 replay=16 cal=16 mile=16 feel=12 reg=12 --print   text only
 """
 import json
 import sys
@@ -97,6 +97,8 @@ def tell(kind, z):
             for e, rows in o["lines"].items():
                 if rows:
                     yield f"   {k}, {e} alone [value, worked, clean, tries]: {rows}"
+        if kind == "sweep":
+            yield sweep.first_day(z)
     elif kind == "cal":
         yield f"intervals held the truth: {z['held_the_truth']}, stopped {z['calibrations_that_stopped']}"
     elif kind == "mile":

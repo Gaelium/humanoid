@@ -97,6 +97,23 @@ def table(batch):
                 note="Mock arm only. lines: value, tries that worked, worked without touching the table, tries. loses: best minus worst third.", objects=out)
 
 
+TOUCHES = "zero_mrad", "play_mrad", "low_mm", "pos_mm", "jaw_zero_mrad", "roll_mrad"       # steps 3 and 4 of the owner's page measure these in one go
+MOTION = "delay_ms", "load_noise", "friction_scale"                                        # only step 9, the slow motion, shows these
+
+
+def first_day(z):
+    """What the ranking says about the order of the owner's page, by a rule written before any result of it was in: the touches come first anyway, because
+    without zeros no torque comes on. The slow motion moves from step 9 to before the first pick if, for the block, one of the errors that only it shows
+    loses more than each error that the touches show, and at least 10 points."""
+    o = z["objects"]["block"]
+    if not o["effect"]:
+        return "no ranking yet: the order of the page rests on what each step needs, not on this sweep"
+    worst = o["order"][0]
+    if worst in MOTION and o["effect"][worst]["loses"] >= .10:
+        return f"slow motion before the first pick: the block depends most on {worst}"
+    return f"the order of the page stays: the block depends most on {worst}"
+
+
 # --- does it fit? ------------------------------------------------------------------------------
 ENTRY = 2.                      # mm that should stay free on each side while the fingers go in (arm/results/p4_hinge.json)
 

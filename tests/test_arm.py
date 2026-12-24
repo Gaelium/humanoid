@@ -16,7 +16,7 @@ from unittest import mock
 import mujoco
 import numpy as np
 
-from arm import calibrate, checklist, collect, faults, fit, link, player, predict, replay, robot, run, setup, simbus, stopkey, trial
+from arm import calibrate, checklist, collect, faults, fit, link, player, predict, replay, robot, run, setup, simbus, stopkey, trial, sweep
 from arm.bridge import drivers
 from rig import api, play, record
 
@@ -684,6 +684,14 @@ class Numbers(unittest.TestCase):
         self.assertIn("zero_mrad.wrist_roll", f["unknown"])
         self.assertLess(f["ranges"]["zero_mrad"][1], 20.)
         self.assertFalse([k for k in predict.jobs(f)[0]["assumed"] if k.startswith("zero")])
+
+    def test_the_ranking_moves_the_slow_motion_only_by_its_rule(self):
+        z = lambda **loses: dict(objects=dict(block=dict(order=sorted(loses, key=lambda k: -loses[k]), effect={k: dict(loses=v) for k, v in loses.items()})))
+        self.assertIn("slow motion before", sweep.first_day(z(delay_ms=.3, zero_mrad=.2)))
+        self.assertIn("stays", sweep.first_day(z(delay_ms=.2, zero_mrad=.3)))
+        self.assertIn("stays", sweep.first_day(z(delay_ms=.05, zero_mrad=.02)))
+        self.assertIn("no ranking", sweep.first_day(z()))
+        self.assertEqual({*sweep.TOUCHES, *sweep.MOTION, "mu_scale"}, set(sweep.WIDE))
 
     def test_the_forecast_s_tries_were_not_used_for_tuning(self):
         arms = {a for j in predict.jobs() for a in j["arms"]}
