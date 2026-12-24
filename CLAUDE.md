@@ -361,6 +361,25 @@ in this phase unless you are package 1; if one would help, describe it under req
   own lists that no longer matter. Order now: pressing and wrist lists 31, body comparison 32 and 33, single steps of package 3 34 to 36.
 - **Package 3.** The honest wrist camera and the second grip changed almost nothing (writer's numbers: `firstbuild`, known 50 to 51 of 58, camera 43 to 43 of 60). Their 300-job lists are not submitted.
 
+**Track orders, 24 December 2026, 19:15 UTC (lead).**
+
+- **The scorer's round 7 is not merged.** A separate agent found that both named holes are closed, but a short pinch
+  after a push resets the clock (scrubber, drawer), and that one step of a faulty contact (7,011 N for 0.5 ms with a
+  bristle 63 mm deep in the table) took the headline from an honest brush run. Round 8 repairs both.
+- **Lead decision, following owner answer 4 ("Leave the strict score unchanged"):** the rules added since then (push
+  after the hold, 30 N over the whole run for brush and scrubber, off the goal as the hand opens, dragging) count in
+  **delivered with touch** only. `delivered` and `strict` stay exactly as they were for base03 and p3d-steps.
+- **Round 8 is the last round of looking for made-up cheats.** What still wins after it is listed in `score/tricks.py`
+  and in `score/verdict.py` as a known limit, and the claim is read with that list. A new hole reopens the scorer only
+  if a controller of ours, playing its normal program, gets a verdict by it.
+- **Package 3, cleanup at 97a71da:** retry, look and eye are studies and never in a headline. It is not merged and not
+  checked yet; it is checked with the rest of round 4. `mug=either` goes into the candidate for the camera (none 6 to 9,
+  first build 2 to 5 of 10 mugs, development numbers).
+- **Next for the camera:** the height of the side return beside the robot. A wrong height explains 7 of 21 refusals and
+  4 collisions, at most 11 of 45 failures as a first build. A return may be believed lower only where the picture shows
+  free space above it, never because nothing was seen there.
+- `base04` and `steps04` are submitted by the lead after the check of round 8, both from one commit.
+
 ## Standing limits
 
 No purchases, no paid compute, no upload of private data, no hardware motion
