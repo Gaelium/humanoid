@@ -23,7 +23,9 @@ from fable.world import World, settings
 
 from .core import CHECK, search_s
 
-FAR, HALF, HIGH = .014, .007, .008      # m sideways: 10 and 4 for the arm; half of it; in height, where nobody feels for the table: 6 and 2 for a level hand
+FAR, LEVEL = .014, .018                 # m sideways: 10 for the scene and 4 for the arm, or 8 for the arm behind a hand that points along the surface. It stretches
+                                        # further then, and what its joints are off adds up across it (calculated for 62 plans: 90% within 5 and 8 mm)
+HIGH = .008                             # m in height, where nobody feels for the table: 6 and 2 for a level hand
 ROUND = 8                               # directions
 OPEN = .104                             # m, the widest jaws
 STEP = .008                             # m between two looks along a way
@@ -37,14 +39,25 @@ WIPES = ("palmbrush", "scrubber")       # another skill plans them, and only the
 SAME = ("cup", "shelf", "sink", "rack") # round and without a handle: any heading at the goal is the same
 
 
-def trials():
-    """[(x, y, z, z where the hand has felt the table)], m."""
+def far(pitch):
+    """How far sideways a hand of this pitch may be off, m."""
+    return FAR if sin(pitch) > .7 else LEVEL
+
+
+def trials(pitch=pi / 2):
+    """[(x, y, z)], m: in every direction all of it, higher and lower, and half of it."""
     out = []
     for k in range(ROUND):
         a = 2 * pi * k / ROUND
-        for far, high in ((FAR, HIGH), (FAR, -HIGH), (HALF, 0.)):
-            out.append((far * cos(a), far * sin(a), high))
+        for f, high in ((1., HIGH), (1., -HIGH), (.5, 0.)):
+            out.append((f * far(pitch) * cos(a), f * far(pitch) * sin(a), high))
     return out
+
+
+def pitch(prog):
+    """The hand's at the grip."""
+    s = next(x for x in prog.segments if x.name == "Grip")
+    return float(kin.forward(prog.arms[prog.primary], s.q0["ab".index(prog.primary)], (s.base0, 0., 0.))[4])
 
 
 class Shifted:
@@ -126,7 +139,7 @@ class Shifted:
     def risk(self, prog, most=np.inf, felt=None):
         """-> (number of trials that end in a contact, {segment: how many}). Stops counting above ``most``."""
         n, where, ways = 0, {}, self.ways(prog)
-        for s in trials():
+        for s in trials(pitch(prog)):
             name = self.hits(prog, ways, s, felt)
             if name:
                 n, where[name] = n + 1, where.get(name, 0) + 1
@@ -161,13 +174,13 @@ def wider(case, room, prog, prepare, rule, **options):
 def shares(shifted, prog, rule=None):
     """What a measurement could buy: {what is known: share of offsets that still end in a contact}. "" nothing, "z" the height, "x" and "y" the height and one axis."""
     n, _ = shifted.risk(prog, felt=rule)
-    ways, bad = shifted.ways(prog), {}
-    for far in (FAR, HALF):
+    ways, bad, most = shifted.ways(prog), {}, far(pitch(prog))
+    for f in (most, .5 * most):
         for k in range(ROUND):
             a = 2 * pi * k / ROUND
-            bad[far, k] = shifted.hits(prog, ways, (far * cos(a), far * sin(a), 0.), rule) is not None
+            bad[f, k] = shifted.hits(prog, ways, (f * cos(a), f * sin(a), 0.), rule) is not None
     def share(ks):
-        return round(sum(bad[f, k] for f in (FAR, HALF) for k in ks) / (2 * len(ks)), 3)
+        return round(sum(bad[f, k] for f in (most, .5 * most) for k in ks) / (2 * len(ks)), 3)
     return {"": round(n / len(trials()), 3), "z": share(range(ROUND)), "x": share((ROUND // 4, 3 * ROUND // 4)), "y": share((0, ROUND // 2))}
 
 
@@ -206,7 +219,7 @@ class Choice:
             q, _ = kin.inverse(arm, pose + u * (x - pose), where, branch)
             rows = np.repeat(fixed[None], len(q), axis=0)
             rows[:, i], bad = q, 0
-            for s in trials():
+            for s in trials(pose[4]):
                 a.move(s)
                 at = article if least else a.home + np.r_[a.now, 0., 0., 0., 0.]
                 bad += not a.clear(replace(c, article=tuple(at)), rows, np.full(len(q), where[0]))
@@ -266,7 +279,7 @@ class Choice:
         rows, n = np.stack([[a.w.stow["a"], a.w.stow["b"]]]), 0
         rows[0, i] = q
         c = Context(gaps=(gap, .092) if i == 0 else (.092, gap), held=tag, graze=a.thin)
-        for s in [(0., 0., 0.), *trials()]:
+        for s in [(0., 0., 0.), *trials(g.tcp[4])]:
             a.move(s)
             at = a.home + np.r_[a.now, 0., 0., 0., 0.] if article is None else article
             if not a.clear(replace(c, article=tuple(at)), rows, np.array([base])):
