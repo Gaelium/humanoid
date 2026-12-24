@@ -27,7 +27,8 @@ cabinet  the overhead cabinet from the same frame (control/see.py)         rears
 second   rears, and a second depth camera on the left post: hardware the robot does not have, scored apart
 mug      a mug whose stem the robot does not find in its frame is fitted by its shape instead of refused. Changes mugs refused as not_seen alone
 steps-eye        steps and the depth camera on the hand: jobs need "hand": "eyed" beside "eye". New hardware for the home robot, scored apart
-steps-eye-retry  the same, and a second attempt after a failed grip (control/retry.py)
+steps-eye-retry  the same, and a second attempt after a failed grip (control/retry.py). For the camera a grip counts as failed from 4 mm or 7 % under the
+                 size that it saw: with the 1.5 mm of the known room it let go of a block that it held well (camera, block 5, 4 of 4 runs)
 Compare the last two with steps, not only with base03. centre can change bowl, plate and bin only, wide only what is refused today. rears
 builds on cabinet, so compare the two. tuned.json names the requests that were looked at while building; the others can be read apart by their index.
 Seconds that a search or a further look takes are charged: the robot stands still in the phase "+Think". Planning in the usual way is not

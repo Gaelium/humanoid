@@ -730,11 +730,12 @@ class Lists(unittest.TestCase):
                     steps=(dict(known=near, camera=dict(near, **eyes)), dict(feel15, centre=True)))
         want["steps-eye"] = want["steps"][0], dict(want["steps"][1], eye=True)
         want["steps-eye-retry"] = want["steps"][0], dict(want["steps"][1], eye=True, retry=True)
+        loose = dict(want["steps"][1], eye=True, retry=dict(narrow=.004, share=.07))
         self.assertEqual(set(want), set(self.SECOND))
         for name, (planner, options) in want.items():
             jobs = [json.loads(x) for x in (Path(attempts.__file__).parent / "jobs" / f"{name}.jsonl").read_text().splitlines()]
             made = [dict(set="dev150", index=i, controller=c, conditions=[*conditions.MAIN, "firstbuild-high"], **(dict(planner=p) if p else {}),
-                         **(dict(options=options) if options else {}), **(dict(hand="eyed") if "eye" in name else {})) for i in range(150) for c, p in planner.items()]
+                         **(dict(options=loose if (name, c) == ("steps-eye-retry", "camera") else options) if options else {}), **(dict(hand="eyed") if "eye" in name else {})) for i in range(150) for c, p in planner.items()]
             self.assertEqual(jobs, made, name)
         tuned = json.loads((Path(attempts.__file__).parent / "tuned.json").read_text())
         free = set(tuned["untouched_by_the_near_steps"])

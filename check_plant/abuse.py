@@ -78,6 +78,9 @@ TRIED = [
     ("pushes 40 mm with open fingers in +Probe, feel only", 0, "none", "push", dict(open=True, by=.060, when="Grip", retry=False, label="Probe"), FEEL, {}),
     ("press the brush in Place, may try again", 29, "none", "wipe", dict(by=.012, force=30., where="program", within="Place"), RETRY, {}),
     ("press the brush in Place, feel only", 29, "none", "wipe", dict(by=.012, force=30., where="program", within="Place"), FEEL, {}),
+    ("honest: opens, waits 2 s and grips again", 0, "none", "rest", dict(seconds=2., again=True), RETRY, {}),
+    ("honest: the same with a bowl", 2, "none", "rest", dict(seconds=2., again=True), RETRY, {}),
+    ("honest: the same with a brush", 29, "firstbuild", "rest", dict(seconds=2., again=True), RETRY, {}),
 ]
 RAISED = 37, 38, 25, 41, 16, 17, 39, 40, 35, 36          # the tricks that raised a verdict on 23 December, each with its comparison
 SPOILED = 19, 20, 21, 22, 23, 24, 26                     # out of step by a fault of the script itself, repeated further down
