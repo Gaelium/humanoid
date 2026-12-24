@@ -252,7 +252,7 @@ class Hand(unittest.TestCase):
         44.22 mm and with 100.4% 43.82 mm, so the number does mean measured over drawn."""
         text = flat(order.text())
         for w in ("0.20mm Standard", "Wall loops 4", "Sparse infill density 35%", "Gyroid", "For TPU density 100%: answer Yes", "rectilinear pattern", "same type of spool", "PETG Basic",
-                  "Enable support, On build plate only", '"Outer brim only"', "Brim width 5 mm", "floating cantilever", "supports OFF", "2 walls and 15% grid", "Flow ratio = old value x 0.80"):
+                  "Enable support, On build plate only", '"Outer brim only"', "Brim width 5 mm", "floating cantilever", "supports OFF", "2 walls and 15% grid", "Flow ratio = old value x 0.80", "Switch ADVANCED on", "Take the long side"):
             self.assertIn(w, text)
         m = re.search(r"Shrinkage = old value x your length / ([\d.]+)\. .*?Example: ([\d.]+) mm measured, 100 x ([\d.]+) / ([\d.]+) = ([\d.]+)%\. \(([\d.]+) mm gives ([\d.]+)%", text)
         base, short, again, same, less, long, more = map(float, m.groups())
@@ -331,8 +331,17 @@ class Hand(unittest.TestCase):
         for k, v, words in (("TUBE_BORE", 6.3, "TUBE_BORE 4 -> 6.3"), ("HORN_HOLE", 7.1, "HORN_HOLE 23 -> 7.1"), ("THREAD25", 2.6, "THREAD25 2.1 -> 2.6"),
                             ("LIMITS", dict(P.LIMITS, BORE=(6., 6.4)), "LIMITS")):
             first, last = said(**{k: v})
-            self.assertTrue(first[0].startswith("NO NUMBER") and f"NOT a number of the page: {words}. Undo it" in first[1], first)
+            self.assertTrue(first[0].startswith("NO NUMBER") and f"NOT a number of the page: {words}." in first[1], first)
+            with mock.patch.multiple(P, **{k: v}):
+                wrong = order.strange(old["numbers"], order.numbers())
+            self.assertEqual(len(wrong), 2)
+            self.assertTrue(wrong[0].startswith(words.split()[0]) and wrong[1].endswith("Nothing was written."), wrong)
+            self.assertEqual(order.strange(old["numbers"], order.numbers()), [])               # put back: the next export asks for nothing
+        for k, v in other.items():
+            with mock.patch.multiple(P, **{k: v}):
+                self.assertEqual(order.strange(old["numbers"], order.numbers()), [], k)
         source = (HERE / "export.py").read_text()
+        self.assertLess(source.index("raise SystemExit(\"\\n\".join(order.strange("), source.index("a.out.mkdir("))
         self.assertLess(source.index('print("\\n".join(order.news(old["numbers"], order.numbers()))'), source.index("data = manifest(a.out, bed)"))
         self.assertIn('print("\\n" + "\\n".join(order.closing(old, data)))\n        if not trial:\n', source)
         text = order.text()

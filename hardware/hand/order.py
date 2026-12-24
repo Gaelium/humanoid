@@ -117,12 +117,14 @@ SETTINGS (names as in Bambu Studio 2.9)
   Filament  PETG: textured plate, dry spool. The parts list means Bambu PETG Basic, because PETG HF was out of stock.
             Either will do, but coupons and hand need the same type of spool, and that type chosen in the slicer.
             Another type later: ask first, all coupons begin again. TPU 95A HF: outside spool, not the AMS.
-  Shrinkage Edit button beside the PETG filament, tab Filament, Basic information:
-            Shrinkage = old value x your length / {base:.1f}. The old value is 100%. Example: {short:.2f} mm measured,
-            100 x {short:.2f} / {base:.1f} = {short_share:.1f}%. ({long:.2f} mm gives {long_share:.1f}%.) Save this filament under a name of your own and
-            use it for the hand too.
-  Pieces    Right-click the plate, Split, To objects. Find each piece on the picture. In the Process panel go from
-            Global to Objects, choose the piece and set, by its colour on the picture:
+  Shrinkage Round button with three dots beside the PETG filament, Edit. Switch ADVANCED on, top right: without it
+            neither Shrinkage nor Flow ratio is shown. Tab Filament, Basic information:
+            Shrinkage = old value x your length / {base:.1f}. Take the long side. The old value is 100% the first time.
+            Example: {short:.2f} mm measured, 100 x {short:.2f} / {base:.1f} = {short_share:.1f}%. ({long:.2f} mm gives {long_share:.1f}%.) If only the short
+            side is off, measure again, then ask. Save this filament under your own name and use it for the hand too.
+  Pieces    Right-click one of the pieces, Split, To objects. All of them are selected now and are called
+            coupons_petg_1.stl_1 and so on. In the Process panel go from Global to Objects, click ONE piece, find it on
+            the picture and set, by its colour there:
               red      Enable support, On build plate only: frame and coupon_frame, nothing else
               orange   Brim type "Outer brim only" ("Auto" gave none), Brim width {brim:.0f} mm: toe, cap, sleeve and their
                        coupons. Cut it off with the knife.
@@ -174,13 +176,13 @@ SETTINGS (names as in Bambu Studio 2.9)
 {grams}
 
    Flow: the caliper decides, never the grams. Measure the four thin blades. {thin:.2f} to {thick:.2f} mm: leave the flow alone.
-   Otherwise it is wrong for every part: in the filament settings type Flow ratio = old value x {blade:.2f} / your thickness,
-   save, and print ALL coupons_petg again. {wider:g} mm more give {more:.0%} more grams.
+   Otherwise it is wrong for every part: type Flow ratio = old value x {blade:.2f} / your thickness, in the same window as
+   Shrinkage, save, and print ALL coupons_petg again. {wider:g} mm more give {more:.0%} more grams.
 
 3. NEW FILES after a change (about {minutes} minutes). Save params.py with all new numbers in it, then copy these {lines} lines:
 {command}
-   It begins and ends with the numbers that you changed, old -> new. If it says NO NUMBER, the file was not saved or it
-   was the wrong line. A slip in typing ends in a sentence that names the line, and nothing is written.
+   It begins and ends with the numbers that you changed, old -> new. If it says NO NUMBER, the file was not saved. A
+   slip in typing, or a number in the wrong line, ends in a sentence that says what to put back, and nothing is written.
    The last line begins with "{again}" Write its names down, a second run doesn't repeat them. Print
    these first, alone, from the folder coupons, and try them again.
    The export also writes this page anew. Open it again: your numbers must now stand in the brackets.
@@ -374,8 +376,17 @@ def news(old, new):
     mine, others = ([show(k) for k in moved if (k in TYPED) == own] for own in (True, False))
     out = [f"Numbers changed: {', '.join(mine)}"] if mine else ["NO NUMBER OF THE PAGE WAS CHANGED. Is params.py saved, and is it the right line?"]
     if others:
-        out.append(f"This was changed and is NOT a number of the page: {', '.join(others)}. Undo it. Yours stand in the block YOUR NUMBERS.")
+        out.append(f"Changed by --design and NOT a number of the page: {', '.join(others)}.")
     return out
+
+
+def strange(old, new):
+    """Why export.py won't begin: numbers that are not on the page differ from those of the last files. It has to stop before the manifest is written.
+    Otherwise the wrong number would count as the old one at the next export, which would then ask to undo the repair, or say nothing."""
+    moved = [k for k in sorted(set(old) | set(new)) if k not in TYPED and old.get(k) != new.get(k)]
+    plain = lambda text: re.sub(r"\.0$", "", text or "nothing")
+    say = lambda k: f"{k} is {plain(new.get(k))} and must be {plain(old.get(k))}." if len(f"{old.get(k)}{new.get(k)}") < 40 else f"{k} was changed."
+    return [*map(say, moved), "Put it back: it is NOT a number of the page. Yours stand in the block YOUR NUMBERS. Nothing was written."] if moved else []
 
 
 def closing(old, new):

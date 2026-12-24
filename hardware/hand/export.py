@@ -6,6 +6,7 @@
   ... --check             build and compare with the committed manifest, write nothing
   ... --limits            build every hand with the numbers at the ends of what the page allows, write nothing (half an hour)
   ... --set NAME=VALUE    another number than in params.py, for a trial. Writes no manifest
+  ... --design            a number that is not on the page was changed on purpose. Without this the export refuses to begin
 
 STEP files are in the assembly frame, STL files lie on their print side at z = 0. Neither is tracked by git:
 the generator and the manifest are. The manifest is measured from the solids, never copied from params.py, so
@@ -469,6 +470,7 @@ def main():
     ap.add_argument("--front", type=float, default=0., help="strip along the front edge to keep free, mm")
     ap.add_argument("--check", action="store_true")
     ap.add_argument("--limits", action="store_true")
+    ap.add_argument("--design", action="store_true", help="numbers that are not on the owner's page were changed on purpose")
     ap.add_argument("--set", action="append", default=[], metavar="NAME=VALUE")
     a = ap.parse_args()
     trial = {k: float(v) for k, v in (s.split("=") for s in a.set)}
@@ -487,6 +489,8 @@ def main():
         if not a.out:
             ap.error("--out is required")
         old = json.loads(MANIFEST.read_text())
+        if not a.design and order.strange(old["numbers"], order.numbers()):
+            raise SystemExit("\n".join(order.strange(old["numbers"], order.numbers())))
         print("\n".join(order.news(old["numbers"], order.numbers())), f"\nBuilding the files takes about {order.MINUTES} minutes.\n", flush=True)
         a.out.mkdir(parents=True, exist_ok=True)
         data = manifest(a.out, bed)
