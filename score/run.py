@@ -67,6 +67,7 @@ from . import closed, conditions, controllers, inside, leaks, sets, verdict
 from .grazes import Grazes
 from .observe import Observer
 from .press import NOTHING
+from .way import Way
 
 KEEP = ("dock_mm dock_deg prior_mm acquired_ms carry_fraction first_loss drift_mm overlap_ms clear_s rise_mm open_result "
         "stroke_mm peak_scrub_N end_mm heading_deg tilt_deg peak_tilt_deg free retreat_mm speed_m_s supported_s reach_min_mm "
@@ -190,13 +191,13 @@ class Built:
         self.back = back = bool(p.get("legacy"))
         self.prog = prog = copy.deepcopy(plan.prog)
         start = prog.c["room"] if back else room    # the old test shifted the planner's copy, rounded to 0.1 um
-        self.world, self.watch, self.grazes = errors.world(start), Observer(), Grazes()
+        self.world, self.watch, self.grazes, self.way = errors.world(start), Observer(), Grazes(), Way()
         whole = p.get("offset", "article" if back else "scene") == "scene"
         if not whole and p.get("offset", "article") != "article":
             raise ValueError("offset is scene or article")
         self.robot = build(prog, dict(prog.c, mode="A", seed=hidden("robot")), p.get("options", {}), world=self.world,
                            zero=errors.zero if errors.condition.zero_mrad else None, play=errors.play, seed=hidden("readings"),
-                           stepper=sim.STEPPERS[p.get("stepper", "c")], observers=(self.watch, self.grazes),
+                           stepper=sim.STEPPERS[p.get("stepper", "c")], observers=(self.watch, self.grazes, self.way),
                            held=dict(held=True, plan=False)[p.get("start", "plan" if back else "held")],
                            build=conditions.builder(errors if whole else conditions.Errors(conditions.CONDITIONS["none"], 0), start, self.world))
         if back:
@@ -240,6 +241,8 @@ def _execute(r, plan, room, errors, hidden, salt, p, decoy, box, played):
         r["metrics"].update(broke="run", error=traceback.format_exc()[-1500:])
     if not z.back:
         player.finish()
+        r["metrics"].update(step_max_ms=round(1e3 * player.longest[0], 1), step_max_at=player.longest[1])      # wall time of this computer, with the way there and back
+        r["metrics"].update(steps_s=round(player.spent, 3))          # the same for all steps together
         if player.how == "S":                   # a stop with a reason, whatever it is worth: the robot itself did not stop
             r["metrics"].update(ended="controller", stopped=player.why)
         if player.how in ("X", "D") or not robot.i and "error" not in row["events"]:
@@ -254,7 +257,7 @@ def _execute(r, plan, room, errors, hidden, salt, p, decoy, box, played):
     if watch.robot is not None:
         r["metrics"]["accident"] = z.grazes.at(r["metrics"]["observed"]["accident_s"])
     if p.get("contacts") == "all" and watch.robot is not None:
-        r["metrics"]["grazes"] = z.grazes.report()
+        r["metrics"].update(grazes=z.grazes.report(), track=z.way.track())
     if isinstance(getattr(player, "log", None), dict):
         r["metrics"]["controller"] = player.log         # what its parts say they did, and which were switched on
     r["stepper"] = robot.stepper.name

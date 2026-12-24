@@ -50,6 +50,7 @@ import struct
 import subprocess
 import sys
 import tempfile
+import time
 
 import mujoco
 import numpy as np
@@ -227,6 +228,8 @@ class Player:
     def __init__(self, box, name, given, options):
         self.box, self.name, self.given, self.options = box, name, given, options
         self.readings, self.commands, self.log, self.how, self.why = [], [], None, None, ""
+        self.longest = 0., None                     # s of computing for one command, and which: a real robot would stand still for it
+        self.spent = 0.                             # s for all commands together
         kind, data = box.ask("R", pickle.dumps(dict(box.machine, given=given, options=options), 5), "MXS")
         if kind != "M":
             box.end(kind)
@@ -235,7 +238,10 @@ class Player:
     def step(self, reading):
         """None at the end: ``how`` is then N (it had finished), S (it stopped and said why), X (it raised) or D (its process ended)."""
         self.readings.append(pickle.dumps(reading, 5))
+        start = time.perf_counter()
         kind, data = self.box.ask("r", self.readings[-1], "CNXS")
+        self.longest = max(self.longest, (time.perf_counter() - start, len(self.commands)), key=lambda x: x[0])
+        self.spent += time.perf_counter() - start
         if kind == "C":
             self.commands.append(data)
             return command(data)
