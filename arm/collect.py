@@ -1,7 +1,7 @@
 """Finished queue batches -> the data files in arm/results/ and a short text.
 
-    python -m arm.collect 15 cal=16 mile=16 feel=12 reg=12        batches pkg4-fault15, ..., pkg4-cal16, ... Unfinished ones are named and leave their file alone.
-    python -m arm.collect 15 cal=16 mile=16 feel=12 reg=12 --print   text only
+    python -m arm.collect 15 fault=16 cal=16 mile=16 feel=12 reg=12        batches pkg4-cast15, ..., pkg4-cal16, ... Unfinished ones are named and leave their file alone.
+    python -m arm.collect 15 fault=16 cal=16 mile=16 feel=12 reg=12 --print   text only
 """
 import json
 import sys
@@ -71,7 +71,7 @@ def clip6(mile, fault):
         commit, r = min(((c, r) for c, r in runs if r["object"] == o), key=lambda x: x[1]["seed"])
         out[f"6-mock-{o}"] = dict(r["first_try"], batch=mile, commit=commit, hidden_arm=r["seed"], options=r["runs"][0]["options"], worked=r["runs"][0]["delivered"], cause=r["runs"][0]["cause"])
     order = list(faults.KINDS)
-    commit, r = min(((g["commit"], r) for g in store.results(fault) for r in g["record"]["runs"] if r["metrics"]["fault"]["moment"] == "carrying"), key=lambda x: order.index(x[1]["metrics"]["fault"]["kind"]))
+    commit, r = min(((g["commit"], r) for g in store.results(fault) for r in g["record"]["runs"] if r["metrics"]["fault"]["moment"] == "carrying" and r["metrics"]["fault"]["injected_in"]), key=lambda x: order.index(x[1]["metrics"]["fault"]["kind"]))
     f = r["metrics"]["fault"]
     out["6-mock-fault"] = dict(f["film"], final=None, batch=fault, commit=commit, options=r["options"], fault=f["kind"], moment=f["moment"], stopped_after_ms=f["to_stop_ms"], stop=r["metrics"]["stop"], ok=f["ok"])
     return dict(rule=CLIPS, source="mock", simulated=True, clips=out)
@@ -131,7 +131,7 @@ def main(suffix, save=True, others={}):
         for line in tell(kind, z):
             print("  " + line)
     if save and {"mile", "fault"} <= ready:          # the first rehearsal, pkg4-mile15: the rule was written for it, so a later one with a better fit changes no clip
-        (HERE / "results" / "clip6.json").write_text(json.dumps(clip6(f"pkg4-mile{suffix}", f"pkg4-fault{suffix}"), indent=1) + "\n")
+        (HERE / "results" / "clip6.json").write_text(json.dumps(clip6(f"pkg4-mile{suffix}", f"pkg4-fault{others.get('fault', suffix)}"), indent=1) + "\n")
 
 
 if __name__ == "__main__":

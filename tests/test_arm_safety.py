@@ -227,6 +227,14 @@ class Guard(unittest.TestCase):
 class Bridge(unittest.TestCase):
     """The bridge's own code in its own process, a mock arm on its bus."""
 
+    def test_a_limp_mock_arm_shows_no_load_in_its_first_instant(self):
+        """pkg4-fault15: two readings before the first physics step showed 0.62 of full load, and the loop refused to switch torque on."""
+        world, _ = trial.scene(TEST, {}, 1, trial.nominal_sheet())
+        bus = mockbridge.bus(trial.bus_spec(CONFIG, world, self.q0), clock=lambda: 5.)
+        bus.open("mock", 1000000, IDS)
+        for _ in range(3):
+            self.assertLess(max(abs(s.load) for s in bus.read_positions(IDS)), .05)
+
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory(prefix="arm-")
         self.addCleanup(self.tmp.cleanup)

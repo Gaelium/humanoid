@@ -118,13 +118,22 @@ class _Quiet:
         self.f.flush()
 
 
-async def serve(folder):
+def bus(spec, **files):
+    """The simulated arm on the bus. SimBus keeps the motor forces of its first instant, worked out before its torque went off, until its first
+    step of 2 ms. On the wall clock two readings fit in there: they showed 0.62 of full load on a limp arm, and the loop refused to switch torque on
+    (45 of 54 cases of pkg4-fault15)."""
+    import mujoco
     from . import simbus
+    b = simbus.bus_from(spec, **files)
+    mujoco.mj_forward(b.m, b.d)
+    return b
+
+
+async def serve(folder):
     from .bridge import drivers
     from .bridge.server import BridgeServer
     spec = json.loads((folder / "spec.json").read_text())
-    drivers.register("mock", lambda: simbus.bus_from(spec, fault_file=str(folder / "faults.json"), event_log=str(folder / "events.jsonl"),
-                                                     truth=str(folder / "truth.jsonl")))
+    drivers.register("mock", lambda: bus(spec, fault_file=str(folder / "faults.json"), event_log=str(folder / "events.jsonl"), truth=str(folder / "truth.jsonl")))
     server = BridgeServer(mock=True, pairing_token=os.environ.pop("ARM_MOCK_TOKEN"), **limits())
     parent = os.getppid()
     async with server.listen("127.0.0.1", 0) as ws:
