@@ -1,0 +1,118 @@
+"""Package 3: feeling for the edge of the supporting surface, and rating plans by the offsets that they stand."""
+from dataclasses import replace
+import unittest
+
+import numpy as np
+
+import control
+from control import ample, edge, feel
+from plant import attempts
+from rig import play
+from score import controllers, sets
+
+
+def planned(name, index, **planner):
+    case = sets.request(name, index)
+    return case, controllers.known(controllers.brief(case, {}), case["room"], **planner)
+
+
+class Rated(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.case, cls.usual = planned("homesone", 5)
+        cls.same, cls.rated = planned("homesone", 5, ample=dict(choose=False))
+
+    def test_rating_changes_no_goal_of_the_program(self):
+        a, b = self.usual.prog, self.rated.prog
+        self.assertNotIn("risk", a.notes)
+        self.assertEqual([(s.name, s.t0, s.t1) for s in a.segments], [(s.name, s.t0, s.t1) for s in b.segments])
+        for x, y in zip(a.segments, b.segments):
+            np.testing.assert_array_equal(x.q1, y.q1)
+        self.assertGreater(b.notes["think_s"], 0.)              # and it is paid for
+
+    def test_a_larger_offset_never_risks_less_than_none(self):
+        s = ample.Shifted(controllers.brief(self.case, {}), self.case["room"])
+        ways = s.ways(self.rated.prog)
+        self.assertIsNone(s.hits(self.rated.prog, ways, (0., 0., 0.)))
+        self.assertIsNotNone(s.hits(self.rated.prog, ways, (0., .05, 0.)))      # a jaw stands in the mug
+        left = self.rated.prog.notes["risk"]
+        self.assertEqual(set(left), {"", "z", "x", "y"})
+        self.assertTrue(all(0. <= v <= 1. for v in left.values()))
+
+    def test_measuring_must_be_worth_its_time(self):
+        s = edge.Settings(worth=150.)
+        self.assertEqual(edge.worth({"": 0., "z": 0., "x": 0., "y": 0.}, s, "xy"), "")
+        self.assertEqual(edge.worth({"": .8, "z": .8, "x": 1., "y": .5}, s, "xy"), "xy")
+        self.assertEqual(edge.worth({"": .5, "z": .5, "x": 1., "y": 0.}, s, "xy"), "y")
+        self.assertEqual(edge.worth({"": .5, "z": 0., "x": 0., "y": 0.}, s, "xy"), "z")
+        self.assertEqual(edge.worth({"": .5, "z": .5, "x": .5, "y": 0.}, s, "x"), "")        # there is no edge across y
+        self.assertEqual(edge.worth({"": 0., "z": 0., "x": 0., "y": 0.}, replace(s, worth=0.), "xy"), "xy")
+
+
+class Table:
+    """A surface somewhere else than believed. The hand goes where it is sent."""
+
+    def __init__(self, prog, shift, z):
+        d = prog.c["room"]
+        near, half = d["drive"] + d["front"], min(.66, .5 * d["aisle"] - .03)
+        self.low, self.high = np.array([near, -half]) + shift, np.array([d["drive"] + d["wall"], half]) + shift
+        self.top, self.gap = d["z"] + z, prog.gap
+
+    def touched(self, kin, c, tag):
+        p, R = kin[tag].fk(c.q[tag], c.base[0])
+        tips = np.array([p + R @ (feel.TIP[0][0], .5 * a * self.gap, b * feel.TIP[0][2]) for a in (-1, 1) for b in np.linspace(-1, 1, 65)])
+        inside = ((tips[:, :2] > self.low) & (tips[:, :2] < self.high)).all(axis=1)
+        return bool((inside & (tips[:, 2] < self.top)).any()), float(tips[:, 2].min())
+
+
+class Felt(unittest.TestCase):
+    def play(self, shift, z, **settings):
+        case, plan = planned("homesone", 5, ample=dict(choose=False))
+        prog, options = plan.prog, dict(edge=dict(worth=0., **settings))
+        robot = attempts.Robot(prog.c, prog, options)
+        ctl = control.make(prog, robot.spec, robot.kin, **options)
+        ctl.k = round(next(s.t0 for s in ctl.prog.segments if s.name == "Reach") / .005) - 2
+        ctl.parts = [p for p in ctl.parts if isinstance(p, edge.Edge)]
+        table, r, way = Table(prog, shift, z), robot.connect(), []
+        while True:
+            c = ctl.step(r)
+            if c.phase == "Reach":
+                return ctl, robot, way
+            hit, low = table.touched(robot.kin, c, "a")
+            way.append((c.phase, {k: np.array(q) for k, q in c.q.items()}, hit, low))
+            r = replace(r, t=r.t + .005, fresh=True, q={k: np.array(q) for k, q in c.q.items()}, wrist_N={"a": 5. * hit, "b": 0.})
+
+    def test_it_finds_the_offset_by_going_straight_down(self):
+        for shift, z in (((0., 0.), 0.), ((.007, -.0071), .006), ((-.010, .003), -.006), ((.004, .0149), .0085)):
+            ctl, robot, way = self.play(np.array(shift), z)
+            log = ctl.log["edge"]
+            self.assertEqual(log["want"], "xy")
+            np.testing.assert_allclose(ctl.trim["a"][:3], [*shift, z], atol=edge.Settings().fine + 1e-4)
+            self.assertLess(abs(ctl.trim["a"][2] - z), 1e-4)
+            self.assertLessEqual(log["extra_s"], robot.allowed["edge"])
+            for (p, q, hit, _), (_, last, _, _) in zip(way[1:], way):
+                if hit:                                         # it meets the surface only in the slow descent, or while it leaves it
+                    self.assertTrue(p in ("+feel edge", "+Edge"))
+                if p == "+feel edge":
+                    np.testing.assert_allclose(q["a"][1:], last["a"][1:], atol=1e-9)
+                    self.assertLessEqual(abs(q["a"][0] - last["a"][0]), .005 * feel.Settings().speed + 1e-9)
+            jump = max(np.abs(q["a"] - last["a"]).max() for (_, q, _, _), (_, last, _, _) in zip(way[1:], way))
+            self.assertLess(jump, .02)
+            self.assertTrue(all(np.array_equal(q["b"], way[0][1]["b"]) for _, q, _, _ in way))
+
+    def test_nothing_there_leaves_the_plan_as_it_is(self):
+        ctl, _, _ = self.play(np.zeros(2), -.05)
+        self.assertIsNone(ctl.log["edge"]["z_mm"])
+        self.assertFalse(ctl.trim["a"].any())
+
+    def test_off_by_default_and_says_why_when_it_does_nothing(self):
+        case, plan = planned("homesone", 5)
+        robot = attempts.Robot(plan.prog.c, plan.prog)
+        self.assertNotIn("edge", robot.allowed)
+        self.assertIs(type(control.make(plan.prog, robot.spec, robot.kin)), play.HookPlayer)
+        ctl = control.make(plan.prog, robot.spec, robot.kin, edge=True)
+        self.assertEqual(ctl.log["edge"]["why"], "nobody said how much the plan stands")
+
+
+if __name__ == "__main__":
+    unittest.main()

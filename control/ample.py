@@ -133,6 +133,19 @@ class Shifted:
         return n, where
 
 
+def shares(shifted, prog, rule=None):
+    """What a measurement could buy: {what is known: share of offsets that still end in a contact}. "" nothing, "z" the height, "x" and "y" the height and one axis."""
+    n, _ = shifted.risk(prog, felt=rule)
+    ways, bad = shifted.ways(prog), {}
+    for far in (FAR, HALF):
+        for k in range(ROUND):
+            a = 2 * pi * k / ROUND
+            bad[far, k] = shifted.hits(prog, ways, (far * cos(a), far * sin(a), 0.), rule) is not None
+    def share(ks):
+        return round(sum(bad[f, k] for f in (FAR, HALF) for k in ks) / (2 * len(ks)), 3)
+    return {"": round(n / len(trials()), 3), "z": share(range(ROUND)), "x": share((ROUND // 4, 3 * ROUND // 4)), "y": share((0, ROUND // 2))}
+
+
 def felt(prog, room):
     """Name of the segment from which on a hand that feels for the table (control/feel.py) knows its height, or None."""
     from .feel import FACE, Settings, clearance, lowest
@@ -266,10 +279,10 @@ class Choice:
                 m, there = a.risk(other, n - 1, rule(other))
                 if m < n:
                     prog, n = other, m
-                    note.update(risk=m, left=there, tried=note["whole"])
+                    note.update(risk=m, there=there, tried=note["whole"])
                     if m <= least:
                         break
-        note.update(checks=s.p.calls, looks=a.p.calls)
+        note["checks"] = s.p.calls
         return prog, note
 
 
@@ -281,12 +294,12 @@ def plan(case, room, prog, prepare=None, choose=True, least=0, feels=True, **opt
     if choose:
         c = Choice(case, room, prepare, **options)
         prog, note = c.best(prog, least, feels)
-        how = c.how
+        a = c.a
     else:
-        a = Shifted(case, room, prepare)
-        n, where = a.risk(prog, felt=felt(prog, room) if feels else None)
-        note, how = dict(usual=n, where=where, risk=n, of=len(trials()), checks=0, looks=a.p.calls), a.how
-    prog.notes["risk"] = note["risk"]
+        a, note = Shifted(case, room, prepare), dict(checks=0)
+    how = a.how
+    prog.notes["risk"] = note["left"] = shares(a, prog, felt(prog, room) if feels else None)
+    note["looks"] = a.p.calls
     note["think_s"] = round(search_s(note["checks"], how, room["item"]) + note["looks"] * (LOOK if how == "c" else CHECK), 2)
     return prog, note
 

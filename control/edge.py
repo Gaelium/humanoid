@@ -1,14 +1,17 @@
 """Where the furniture really is: feel for an edge of the supporting surface before the hand goes to the article.
 
 A first build has the whole scene about 10 mm off to one side and 6 mm off in height, and nothing tells the robot before it grasps. The surface that a
-fingertip may touch ends somewhere: at the front of the worktop, at its free end, at the outer side of the draining board. The open hand points
+fingertip may touch ends somewhere: at the front of the worktop, at its free end, at a side of the draining board. The open hand points
 straight down with its pads across that edge, sinks once well inside for the height, and then a few times nearer to the edge and beyond it. Where it meets
 the surface it is inside, where it sinks past it is outside. Each time it goes straight down at the speed of control.feel, and it goes along only while
 it is clear of the surface. What it finds is the difference between the believed and the felt place in the terms of this arm, its own error
 included, and it is kept as a correction of the hands to the end of the run.
 
-One edge across x costs about 20 s and one across y another 12 s, so the planner decides who needs it: ``prog.notes["risk"]`` (control/ample.py) says how many of 24
-offsets the plan does not stand. Everything here is planned in the believed room. No contact with anything but the supporting surface is meant.
+Before each descent the joints come to rest from the same side as they do at the grasp, so that the play of the gears lies the same way there and here.
+
+It takes 15 to 45 s, so it is done only where it is worth it: ``prog.notes["risk"]`` (control/ample.py) says how many of the offsets of a first build the plan does
+not stand when nothing is known, the height, or the height and one axis. Everything here is planned in the believed room. No contact with anything but
+the supporting surface is meant.
 """
 from dataclasses import dataclass, replace
 from math import pi
@@ -25,21 +28,24 @@ from .feel import TIP, Settings as Touch, lowest, rise, touch
 
 HALF = TIP[0][2]                # m, from the TCP to the side of the fingertips
 MARGIN = .004                   # of the arm to its limits, m or rad
+PLAY = .018                     # rad that the joints go back and forth again: more than the play of a first build
+SECONDS = dict(z=16., x=28., y=28., xy=44.)     # what knowing the height, and one axis or both, costs about
 
 
 @dataclass(frozen=True)
 class Settings:
-    risk: int = 1               # of 24 offsets that the plan does not stand: with fewer the hand goes straight to the article. 0: always
-    axes: str = "xy"            # what is measured, where the room has such an edge
+    worth: float = 150.         # s that a run which doesn't fail is worth. 0: measure all there is, whatever the plan stands
+    axes: str = "xy"            # what may be measured, where the room has such an edge
     inside: float = .020        # m behind the believed edge, where the height is felt
     step: float = .007          # m between two places until the edge lies between them, then half of it
-    fine: float = .002          # m, the edge is known to so much on either side
+    fine: float = .001          # m, the edge is known to so much on either side
     most: float = .021          # m, farthest from the believed edge
     over: float = .016          # m above the believed surface where the hand arrives
     hover: float = .010         # m above it where the first slow descent begins. It ends as far below
     high: float = .003          # m above the felt surface while the hand goes along
-    above: float = .0012        # m above it where a further descent begins, and
-    below: float = .0012        # m below it where it ends
+    above: float = .0010        # m above it where a further descent begins, and
+    below: float = .0010        # m below it where it ends
+    use: float = .55            # share of the joint speeds on the way there
     room: float = .014          # m to everything else that the hand should keep
     tried: int = 60             # places that are looked at
     checks: int = 4000          # collision checks after which no further place is looked at
@@ -60,22 +66,34 @@ def edges(w):
     return out
 
 
-def find(prog, s, start):
-    """(places, collision checks). A place is dict(tag, axis, into, way): joint goals of one arm from where it stands at the beginning of segment ``start`` to the
-    pose with the side of its fingertips exactly over the believed edge and ``over`` above the surface, and ``q``, the same on the surface."""
-    w = World(prog.c, s.room + .006)
-    p = Planner(w, need=s.room)
-    _, q0, base, _, _ = prog.at(start.t0)
-    q0 = np.array(q0)
-    free = Context(base=base, gaps=(prog.gap,) * 2)
+def sides(prog, i):
+    """Signs of the last motion of shoulder, elbow and wrist yaw of arm number i before the jaws close: there the play of each is taken up."""
     grip = next(x for x in prog.segments if x.name == "Grip")
-    mine = "ab".index(grip.grip[0])
-    around = np.cumsum(grip.q0[mine][1:3])          # directions of the two links at the grasp: like posture, like error
-    best = {}
-    for axis in (0, 1):
-        if "xy"[axis] not in s.axes:
-            continue
-        list_ = []
+    t = np.arange(max(0., grip.t0 - 8.), grip.t0 + 1e-6, .05)
+    q = np.array([prog.at(round(float(x), 7))[1][i][1:4] for x in t])
+    away = q[-1] - q
+    return np.array([np.sign(away[np.flatnonzero(np.abs(away[:, j]) > PLAY)[-1], j]) if (np.abs(away[:, j]) > PLAY).any() else 1. for j in range(3)])
+
+
+class Places:
+    """Looks for places in the believed room. A place is dict(tag, axis, into, q, way): joint goals ``q`` of one arm with the side of its fingertips exactly over
+    the believed edge and the tips on the surface, and the ``way`` from where the arm stands to ``over`` above the inside."""
+
+    def __init__(self, prog, s, start):
+        self.s, self.prog = s, prog
+        self.w = w = World(prog.c, s.room + .006)
+        self.p = Planner(w, need=s.room)
+        _, q0, base, _, _ = prog.at(start.t0)
+        self.q0 = np.array(q0)
+        self.free = Context(base=base, gaps=(prog.gap,) * 2)
+        grip = next(x for x in prog.segments if x.name == "Grip")
+        self.mine = "ab".index(grip.grip[0])
+        self.around = np.cumsum(grip.q0[self.mine][1:3])        # directions of the two links at the grasp: like posture, like error
+        self.grip_y = float(kin.forward(prog.arms[grip.grip[0]], grip.q0[self.mine], (grip.base0, 0., 0.))[1])
+
+    def find(self, axis, arms="ab", near=None):
+        """The first good place for this axis, or None. ``near``: the place where the arm comes from."""
+        out, w, base = [], self.w, self.free.base
         for ax, at, into, (lo, hi), top in edges(w):
             if ax != axis:
                 continue
@@ -83,88 +101,109 @@ def find(prog, s, start):
                 for yaw in ((0., pi) if axis == 0 else (.5 * pi, -.5 * pi)):
                     pose = np.array([0., 0., 0., yaw, .5 * pi, 0.])
                     pose[axis], pose[1 - axis] = at - into * HALF, along
-                    pose[2] = top + lowest(kin.hand_axes(pose), prog.gap)
+                    pose[2] = top + lowest(kin.hand_axes(pose), self.prog.gap)
                     for i, tag in enumerate("ab"):
-                        for branch in (1, -1):
+                        for branch in (1, -1) if tag in arms else ():
                             q, margin = kin.inverse(w.arms[tag], pose, (base, 0., 0.), branch)
-                            if margin < MARGIN:
-                                continue
-                            turn = np.abs(np.cumsum(q[1:3]) - around).sum() if i == mine else 2.
-                            list_.append((turn + .3 * abs(along - (0. if axis else grip_y(prog, grip, mine))), len(list_), tag, i, branch, pose, into))
-        for _, _, tag, i, branch, pose, into in sorted(list_, key=lambda x: x[:2])[:s.tried]:
-            if p.calls > s.checks:
+                            if margin >= MARGIN:
+                                turn = np.abs(np.cumsum(q[1:3]) - self.around).sum() if i == self.mine else 2.
+                                turn += .3 * abs(along - (0. if axis else self.grip_y)) + (.3 * float(np.abs(q[1:4] - near["q"][1:4]).max()) if near else 0.)
+                                out.append((turn, len(out), tag, i, branch, pose, into))
+        for _, _, tag, i, branch, pose, into in sorted(out, key=lambda x: x[:2])[:self.s.tried]:
+            if self.p.calls > self.s.checks:
                 break
-            place = look(p, w, s, free, q0, axis, tag, i, branch, pose, into)
+            place = self.look(axis, tag, i, branch, pose, into)
             if place:
-                best["xy"[axis]] = place
-                break
-    return [best[k] for k in "xy" if k in best], p.calls
+                return place
+
+    def look(self, axis, tag, i, branch, pose, into):
+        """The place with a way to it, or None."""
+        s, p, free, q0 = self.s, self.p, self.free, self.q0
+
+        def at(u, z, play=0.):
+            x = pose + np.eye(6)[2] * z
+            x[axis] += into * u
+            q, margin = kin.inverse(self.w.arms[tag], x, (free.base, 0., 0.), branch)
+            q[3] = q0[i, 3] + kin.wrap(q[3] - q0[i, 3])
+            q[1:4] -= play
+            pair = q0.copy()
+            pair[i] = q
+            return pair, margin >= MARGIN
+        down, back = free.moved(held=tag, graze=SUPPORTS), PLAY * sides(self.prog, i)
+        for u in (0., -s.most, s.inside, -.5 * s.most):
+            for z, ctx, need, play in ((.0005, down, s.room, 0.), (s.over, free, .8 * s.over, 0.), (s.over, free, .4 * s.over, back)):
+                q, ok = at(u, z, play)
+                if not ok or not p.ok(ctx, q, min(need, s.room)):
+                    return None
+        over, _ = at(s.inside, s.over)
+        way = p.connect(free, q0, over, tags=tag, budget=600, need=s.room) if p.ok(free, q0, s.room) else None
+        if way is None or len(way) - 1 > s.turns:
+            return None
+        return dict(tag=tag, axis="xy"[axis], into=into, way=[x[i].tolist() for x in way[1:]], over=over, q=at(0., 0.)[0][i].tolist(), back=back.tolist())
+
+    def between(self, one, two):
+        """Joint goals from over one place straight to over the other, or None."""
+        i = "ab".index(one["tag"])
+        way = self.p.connect(self.free, one["over"], two["over"], tags=one["tag"], budget=600, need=self.s.room) if one["tag"] == two["tag"] else None
+        return None if way is None or len(way) - 1 > self.s.turns else [x[i].tolist() for x in way[1:]]
 
 
-def grip_y(prog, grip, i):
-    return float(kin.forward(prog.arms["ab"[i]], grip.q0[i], (grip.base0, 0., 0.))[1])
-
-
-def look(p, w, s, free, q0, axis, tag, i, branch, pose, into):
-    """The place with a way to it, or None."""
-    def at(u, z):
-        x = pose + np.eye(6)[2] * z
-        x[axis] += into * u
-        q, margin = kin.inverse(w.arms[tag], x, (free.base, 0., 0.), branch)
-        q[3] = q0[i, 3] + kin.wrap(q[3] - q0[i, 3])
-        pair = q0.copy()
-        pair[i] = q
-        return pair, margin >= MARGIN
-    down = free.moved(held=tag, graze=SUPPORTS)
-    for u in (0., -s.most, s.inside, -.5 * s.most):
-        for z, ctx, need in ((.0005, down, s.room), (s.over, free, .8 * s.over)):
-            q, ok = at(u, z)
-            if not ok or not p.ok(ctx, q, min(need, s.room)):
-                return None
-    over, _ = at(s.inside, s.over)
-    way = p.connect(free, q0, over, tags=tag, budget=600, need=s.room) if p.ok(free, q0, s.room) else None
-    if way is None or len(way) - 1 > s.turns:
-        return None
-    return dict(tag=tag, axis="xy"[axis], into=into, way=[x[i].tolist() for x in way[1:]], q=at(0., 0.)[0][i].tolist())
+def worth(risk, s, there):
+    """What to measure out of ``there``, the axes that have a place: the choice that costs least, with every failure at ``worth`` seconds."""
+    if not s.worth:
+        return there
+    left = dict(risk, xy=0.)
+    cost = {"": 0., **{k: v for k, v in SECONDS.items() if set(k) <= {*there, "z"}}}
+    return min(cost, key=lambda k: cost[k] + s.worth * left[k])
 
 
 class Edge(Part):
     def __init__(self, ctl, settings=Settings()):
         super().__init__(ctl)
-        self.s = settings
+        self.s = s = settings
         prog = ctl.prog
         names = [x.name for x in prog.segments]
         risk = prog.notes.get("risk")
         self.at = prog.segments[names.index("Reach")] if "Reach" in names else None
-        self.places, self.checks = [], 0
+        self.places, self.checks, self.want, self.link = [], 0, "", None
         why = "the program has no way to the article" if self.at is None else "two hands" if len(ctl.arms) > 1 else \
-            "nobody said how much the plan stands" if risk is None and settings.risk else \
-            "the plan stands it" if settings.risk and risk < settings.risk else None
+            "nobody said how much the plan stands" if risk is None and s.worth else \
+            "the plan stands enough" if s.worth and not worth(risk, s, s.axes) else None
         if why is None:
-            self.places, self.checks = find(prog, settings, self.at)
-            why = None if self.places else "no free edge within reach"
-        self.log = ctl.log["edge"] = dict(on=bool(self.places), why=why, axes="".join(x["axis"] for x in self.places), risk=risk, checks=self.checks)
+            look = Places(prog, s, self.at)
+            for axis in s.axes:                     # the second with the same arm if there is one
+                place = (look.find("xy".index(axis), self.places[0]["tag"], self.places[0]) if self.places else None) or look.find("xy".index(axis))
+                self.places += [place] if place else []
+            there = "".join(x["axis"] for x in self.places)
+            self.want = worth(risk, s, there) if there else ""
+            why = None if self.want else "no free edge within reach" if not there else "what can be measured helps too little"
+            self.places = [x for x in self.places if x["axis"] in self.want] or self.places[:bool(self.want)]
+            self.link = look.between(*self.places) if len(self.places) == 2 else None
+            self.checks = look.p.calls
+        self.log = ctl.log["edge"] = dict(on=bool(self.want), why=why, want=self.want, places=[x["tag"] + x["axis"] for x in self.places], risk=risk, checks=self.checks)
 
     def before(self, name):
-        ctl, s, log = self.ctl, self.s, self.log
+        ctl, log = self.ctl, self.log
         if not self.checks or ctl.segment() is not self.at:
-            return
-        if ctl.plain is None:
             return
         log["search_s"] = yield from ctl.think("Edge", self.checks)
         self.checks = 0
         found, z = {}, None
-        for place in self.places:
+        for n, place in enumerate(self.places):
             tag = place["tag"]
-            home, mine = ctl.plain.q[tag], ctl.trim[tag].copy()
-            for q in place["way"]:
-                yield from ctl.swing("Edge", tag, q)
-            z, u = yield from self.edge(place, z)
+            if n and self.link:
+                way = self.link
+            else:
+                home, way = ctl.plain.q[tag], place["way"]
+            for q in way:
+                yield from ctl.swing("Edge", tag, q, self.s.use)
+            z, u = yield from self.feel(place, z)
             if u is not None:
                 found[place["axis"]] = u * place["into"]
+            if z is not None and self.link and not n:
+                continue
             for q in [*place["way"][-2::-1], home]:
-                yield from ctl.swing("Edge", tag, q)
-            ctl.trim[tag][:] = mine
+                yield from ctl.swing("Edge", tag, q, self.s.use)
             if z is None:
                 break
         log.update(found_mm={k: round(1e3 * v, 2) for k, v in found.items()}, z_mm=None if z is None else round(1e3 * z, 2))
@@ -172,51 +211,49 @@ class Edge(Part):
             goal = np.array([found.get("x", 0.), found.get("y", 0.), z, 0.])
             yield from ctl.glide("Edge", {k: goal.copy() for k in ctl.arms})
 
-    def edge(self, place, z):
+    def feel(self, place, z):
         """Generator. -> (height of the surface or None, how far inside of the believed edge the real one is or None)"""
         ctl, s, tag = self.ctl, self.s, place["tag"]
         axis, into = "xy".index(place["axis"]), place["into"]
-        feel, tests = Touch(), self.log.setdefault("tests", [])
+        press, tests = Touch(), self.log.setdefault("tests", [])
 
         def goal(u, h):
             g = np.zeros(4)
             g[axis], g[2] = into * u, h
             return g
-        # The arm stands over the inside. From here on the plan is the pose on the surface, and the trim says where the hand is.
+
+        def down(u, start, end):
+            """Generator: take up the play, then sink from trim to trim. -> trim at the touch or None"""
+            q = ctl.plain.q[tag]
+            yield from ctl.swing("Edge", tag, q - np.array([0., *place["back"], 0., 0.]), s.use)
+            yield from ctl.swing("Edge", tag, q, s.use)
+            yield from ctl.glide("Edge", {tag: goal(u, start)}, press.away)
+            at = yield from touch(ctl, tag, press, start, end, {}, label="feel edge")
+            tests.append((place["axis"], round(1e3 * u, 2), None if at is None else round(1e3 * at, 2)))
+            yield from rise(ctl, tag, ctl.trim[tag][2] + s.high, press.away, label="Edge")
+            return at
+        # From here on the plan is the pose on the surface at the edge, and the trim says where the hand is.
         ctl.plain = replace(ctl.plain, q={**ctl.plain.q, tag: np.array(place["q"])})
         ctl.trim[tag][:] = goal(s.inside, s.over)
         yield ctl.wait("Edge")
+        inside, outside, u = None, None, 0.         # nearest places on either side
         if z is None:
-            yield from ctl.glide("Edge", {tag: goal(s.inside, s.hover)})
-            z = yield from touch(ctl, tag, feel, s.hover, -s.hover, {}, label="feel edge")
-            tests.append((place["axis"], round(1e3 * s.inside, 1), None if z is None else round(1e3 * z, 2)))
-            yield from rise(ctl, tag, ctl.trim[tag][2] + s.high, feel.away, label="Edge")
-            if z is None:
-                yield from ctl.glide("Edge", {tag: goal(s.inside, s.over)})
-                return None, None
-        met = missed = None                         # nearest places inside and outside
-        u = 0.
-        while True:
+            z = yield from down(s.inside, s.hover, -s.hover)
+        while z is not None and place["axis"] in self.want:
             yield from ctl.glide("Edge", {tag: goal(u, z + s.high)})
-            yield from ctl.glide("Edge", {tag: goal(u, z + s.above)}, feel.away)
-            at = yield from touch(ctl, tag, feel, z + s.above, z - s.below, {}, label="feel edge")
-            tests.append((place["axis"], round(1e3 * u, 2), None if at is None else round(1e3 * at, 2)))
-            yield from rise(ctl, tag, z + s.high, feel.away, label="Edge")
-            met, missed = (u, missed) if at is not None else (met, u)
-            if met is not None and missed is not None:
-                if abs(met - missed) <= 2 * s.fine:
-                    break
-                u = .5 * (met + missed)
+            if (yield from down(u, z + s.above, z - s.below)) is None:
+                outside = u
             else:
-                u += -s.step if at is not None else s.step
+                inside = u
+            if inside is None or outside is None:
+                u += s.step if inside is None else -s.step
                 if abs(u) > s.most + 1e-9:
                     break
-        yield from ctl.glide("Edge", {tag: goal(s.inside, z + s.over)})
-        ctl.plain = replace(ctl.plain, q={**ctl.plain.q, tag: self.back(tag, place)})
+            elif abs(inside - outside) <= 2 * s.fine:
+                break
+            else:
+                u = .5 * (inside + outside)
+        yield from ctl.glide("Edge", {tag: goal(s.inside, (z or 0.) + s.over)})
+        ctl.plain = replace(ctl.plain, q={**ctl.plain.q, tag: ctl.moved(tag, np.array(place["q"]), ctl.trim[tag], np.zeros(3))[0]})
         ctl.trim[tag][:] = 0.
-        return z, None if met is None or missed is None else .5 * (met + missed)
-
-    def back(self, tag, place):
-        """Joint goals where the hand is now, so that the way back starts without a jump."""
-        q, _ = self.ctl.moved(tag, np.array(place["q"]), self.ctl.trim[tag], np.zeros(3))
-        return q
+        return z, None if inside is None or outside is None else .5 * (inside + outside)
