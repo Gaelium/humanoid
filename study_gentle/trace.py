@@ -20,7 +20,7 @@ COLS = ("t", "phase", "z", "side", "tilt", "support", "push_a", "push_b", "al", 
 
 class Trace:
     def __init__(self):
-        self.rows, self.n, self.phases, self.first = [], 0, [], None
+        self.rows, self.n, self.phases, self.first, self.touching = [], 0, [], None, []
 
     def __call__(self, robot, t, phase, closed, pairs):
         if self.first is None:
@@ -59,6 +59,19 @@ class Trace:
         self.rows.append([round(float(c), 2) for c in (t, self.phases.index(phase), 1e3 * (x[2] - self.first[2]), 1e3 * np.hypot(*(x[:2] - self.first[:2])),
                           np.degrees(np.arccos(np.clip(R[8], -1., 1.))), support, *push, *pads, *cell, *read, *(1e3 * k.tcp[i][2] for i in (0, 1)), *(1e3 * z for z in want), *gap)])
         self.rows[-1][0] = round(t, 3)
+        if phase == "Grip" and self.n % 16 == 0:    # t, finger, mm from the axis of the article and above its origin, share of the normal that points up, N. Then both TCPs
+            here = []
+            for j in range(v.ncon):
+                a, b = map(int, v.contact.geom[j])
+                if (self.kind[a] == 1) != (self.kind[b] == 1) and 2 in (self.kind[a], self.kind[b]):
+                    mj.mj_contactForce(robot.m, v, j, self.wrench)
+                    p, sign = R.reshape(3, 3).T @ (v.contact.pos[j] - x), 1. if self.kind[a] == 1 else -1.
+                    if self.wrench[0] > .3:
+                        here.append([robot.m.geom(b if self.kind[b] == 2 else a).name, round(1e3 * float(np.hypot(*p[:2])), 1), round(1e3 * float(p[2]), 1), round(sign * float(v.contact.frame[j][2]), 2),
+                                     round(float(self.wrench[0]), 1), robot.m.geom(a if self.kind[b] == 2 else b).name, round(1e3 * float(v.contact.dist[j]), 2),
+                                     [round(1e3 * float(c), 1) for c in R.reshape(3, 3).T @ (v.geom_xpos[b if self.kind[b] == 2 else a] - x)]])
+            hands = [[round(1e3 * float(c), 1) for c in (np.hypot(*(k.tcp[i] - x)[:2]), (k.tcp[i] - x)[2])] for i in (0, 1)]
+            self.touching.append([round(t, 3), hands, here])
 
     @staticmethod
     def there(m, name):
@@ -115,7 +128,7 @@ def one(p):
     for r in out["runs"]:
         if watch and r["executed"]:
             x = done[r["metrics"]["order"]]
-            r["trace"] = dict(cols=COLS, phases=x.phases, rows=x.rows)
+            r["trace"] = dict(cols=COLS, phases=x.phases, rows=x.rows, grip=x.touching)
         if fault:
             r["fault"] = fault
     return out

@@ -1,20 +1,23 @@
-"""Set things down without pressing: the hands give way upward while the support pushes back, and lower the last millimetres slowly.
+"""Set things down without pressing: off the rim of a dish at the grasp, slowly onto the support at the end, and giving way upward to a push.
 
-Where presses above 10 N came from in the runs of p3d-steps (study_gentle/, batch gentle-diag01)
-  grip    a hand on a dish is off sideways, one fingertip stands on the leaning wall and climbs it while the jaws close and ``centre`` moves the hand. The arm
-          is stiff, about 22 N/mm: 10 to 50 N for about a second
+Where presses above 10 N came from in the runs of p3d-steps (study_gentle/, batch gentle-diag01 and traces of single runs)
+  rim     the hands on a dish lean 25 degrees, so a finger that closes also sinks. With the hand 7 to 10 mm too far out the inner tip comes down on top of the rim instead
+          of behind it and is wedged there while ``centre`` pulls the hand in. The arm is stiff, about 22 N/mm: 25 to 50 N for a second
   place   the article hangs a millimetre lower in the hand than planned, or arrives at 5 mm/s: the arm drives it into the support until the jaws open
   open    it hangs a millimetre higher, falls when the jaws open and is hit by a finger that still touches it
+  slip    it slipped down in the hand on the way and meets the support centimetres early, at 70 mm/s
 
-What this part does, each a switch of Settings
-  grip    from the first contact of the jaws until the lift every hand rises at a speed that grows with the upward force on it
+What this part does
+  aside   a hand on a dish that is pushed up by ``rim`` while its jaws close opens them by 3 mm, moves towards the other hand by what the opening says is missing, and
+          closes again. Within the phase "Grip", no extra time
   close   two hands close with a share ``soft`` of the squeeze until their fingers stand still: a bin was knocked on the table with 14 N
+  grip    every hand gives way upward while the jaws close, by at most ``rise``
   place   the article arrives ``hover`` above the planned place, sinks at ``creep`` until the support carries ``touch`` of it, waits there, and gives way upward
           if the force grows, also while the jaws open. It needs the segment "Land" that the planner switch ``land`` puts before "Release" (score/controllers.py)
 
-The upward force comes from the load cell where the hand points down, and from the loads of the three wrist joints where it is level: there the cell looks
-along the table, and the wrist pitch carries the article on a lever of 0.15 m. Both are tared just before, so weight and drift don't count.
-Height corrections stay to the end of the run, as those of feel do: the dish hangs as much lower in the hand as the hand has risen.
+The upward force comes from the load cell where the hand points down. Where it is level the cell looks along the table: there the lag of the lift behind its command
+tells while the article sinks, and the loads of the wrist joints during the grip. All are tared just before, so weight and drift don't count.
+Height corrections stay to the end of the run, as those of feel do: the article hangs as much lower in the hand as the hand has risen.
 """
 from collections import deque
 from dataclasses import dataclass, replace
@@ -40,8 +43,13 @@ class Settings:
     free: float = 1.            # N that a hand may push without giving way
     blind: float = 3.           # the same where only the wrist motors tell: their friction hides so much
     fast: float = .012          # m/s, fastest way up
-    rise: float = .0045         # m, most that a hand gives way while the jaws close. The dish then hangs as much lower in the hand, and at 5.3 mm one slipped out
-    soft: float = .4            # share of the squeeze with which two hands close until their fingers stand still, then it grows in 0.2 s. 0: all of it from the start
+    rise: float = .002          # m, most that a hand gives way while the jaws close. The dish then hangs as much lower in the hand: at 4.5 mm two of four slipped out
+    rim: float = 2.2            # N of push from a dish at which a hand counts as standing on its rim. One finger on the inside of the wall gives 1 with the weak squeeze
+    quick: float = .020         # m/s, sideways off the rim
+    over: float = .003          # m that it goes further than the fingers were from their planned opening
+    reach: tuple = (.004, .014) # m, least and most of one step aside
+    wall: float = .016          # m, jaw opening on the wall of a dish, about
+    soft: float = .3            # share of the squeeze with which two hands close until their fingers stand still, then it grows in 0.2 s. 0: all of it from the start
     noisy: float = .6           # N, scatter of the tare above which a reading is not used. A good cell has 0.15
     hover: float = .0015        # m above the planned place at the end of "Place"
     depth: float = .0012        # m below it where the search for the support ends
@@ -160,8 +168,9 @@ class Gentle(Part):
         self.put = {k: ctl.height(k, end["ab".index(k)]) for k in self.placing}
         self.hand, self.lag, self.risen, self.weight, self.gaps, self.squeeze = {}, {}, {}, {}, {}, {}
         self.extra, self.found, self.level = {k: 0. for k in self.placing}, 0, {}
+        self.way, self.on_rim, self.dish = {}, {}, item in OWN and len(ctl.arms) == 2
         why = None if self.grips or self.lands else "nothing is set down here" if item in SKIP else "switched off"
-        self.log = ctl.log["gentle"] = dict(on=why is None, why=why, land=self.lands and "Land" in names, source={}, bad={}, risen_mm={}, push_N={}, weight_N={}, felt_mm={}, place_mm={},
+        self.log = ctl.log["gentle"] = dict(on=why is None, why=why, land=self.lands and "Land" in names, source={}, bad={}, risen_mm={}, aside_mm={}, push_N={}, weight_N={}, felt_mm={}, place_mm={},
                                             place_N={}, **(dict(seen=[]) if settings.trace else {}))
 
     def sensor(self, k, name, ready=False):
@@ -214,6 +223,9 @@ class Gentle(Part):
             full = self.squeeze.get(k, s.soft)
             self.squeeze[k] = min(1., full + 5. * ctl.step_s) if still or u > .6 or full > s.soft else full
         jaw = {k: api.Grip(g.open_m, None if g.force_N is None else g.force_N * self.squeeze.get(k, 1.)) for k, g in ctl.plain.jaw.items()}
+        for k in ctl.arms:
+            if self.grips and self.dish and self.aside(k, u):
+                jaw[k] = api.Grip(self.way[k][2])
         ctl.plain = replace(ctl.plain, jaw=jaw)
 
     def give(self, k):
@@ -224,6 +236,34 @@ class Gentle(Part):
         self.risen[k] = min(s.rise, old + self.up(f, f - over))
         self.ctl.trim[k][2] += self.risen[k] - old
         log["push_N"][k], log["risen_mm"][k] = round(max(log["push_N"].get(k, 0.), f), 2), round(1e3 * self.risen[k], 2)
+
+    def aside(self, k, u):
+        """Off the rim of a dish. The hands lean 25 degrees, so a finger that closes also sinks: with the hand 10 mm too far out the inner tip comes down on the
+        rim instead of behind it, and is wedged there while ``centre`` pulls the hand in. Here the jaws open a little, the hand goes in by what the opening says
+        is missing, and closes again. Returns whether the jaws of this hand are held open now."""
+        ctl, s, up = self.ctl, self.s, self.sensor(k, "grip", True)
+        if k not in self.way:
+            high = up.source == "axial" and ctl.reading.fresh and up.now >= s.rim and ctl.left > .8
+            self.on_rim[k] = self.on_rim.get(k, 0) + 1 if high else 0 if ctl.reading.fresh else self.on_rim.get(k, 0)
+            if self.on_rim[k] < 1:
+                return False
+            gap, R = ctl.reading.jaw[k], ctl.kin[k].fk(ctl.plain.q[k])[1]
+            flat = float(np.hypot(*R[:2, 1]))
+            step = float(np.clip(.5 * (gap - s.wall) * flat + s.over, *s.reach))
+            other = next(x for x in ctl.arms if x != k)
+            to = ctl.kin[other].fk(ctl.plain.q[other])[0] - ctl.kin[k].fk(ctl.plain.q[k])[0]
+            level = R[:, 1] * (1., 1., 0.) / flat
+            self.way[k] = [step, level * np.sign(level @ to), gap + .003]
+            self.log["aside_mm"].setdefault(k, []).append(round(1e3 * step, 1))
+        left, level, _ = self.way[k]
+        step = min(left, s.quick * ctl.step_s)
+        ctl.trim[k][:3] += step * level
+        self.way[k][0] -= step
+        if self.way[k][0] <= 1e-6:
+            del self.way[k]
+            self.on_rim[k] = 0
+            return False
+        return True
 
     def load(self, k, name, plan, level, felt):
         """N by which the support pushes one placing hand up, and what that hand carries. The weight comes from the cell since the hand was empty, else it is
