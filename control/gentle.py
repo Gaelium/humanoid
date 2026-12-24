@@ -59,6 +59,8 @@ class Settings:
     creep: float = .0015        # m/s. A mug that lands flat gives 13 N at 7 mm/s and 10 N at 2.5
     sink: float = .006          # m/s, the same for a dish that came down on one side
     touch: float = 1.           # N of push on the support, beyond the weight in the hand, at which it counts as found
+    late: float = .05           # s from a touch to the answer, about. The hand goes back by what it sank in that time, at ``jerk``
+    jerk: float = .04           # m/s
     back: float = .003          # m, most that a hand gives way upward from where the support was found
     stiff: float = 23e3         # N/m of the lift, whose lag behind its command is the quicker sign where the hand is level. A figure of this robot
     hit: float = 3.             # the same further up, where the hand still moves fast: a mug that slipped down in the hand meets the table 3 cm early
@@ -184,7 +186,7 @@ class Gentle(Part):
         end = next((s.q1 for s in segs if s.name == "Place"), None)
         self.put = {k: ctl.height(k, end["ab".index(k)]) for k in self.placing}
         self.hand, self.lag, self.risen, self.weight, self.gaps, self.squeeze = {}, {}, {}, {}, {}, {}
-        self.extra, self.found, self.level, self.top = {k: 0. for k in self.placing}, 0, {}, {}
+        self.extra, self.found, self.level, self.top, self.home, self.past = {k: 0. for k in self.placing}, 0, {}, {}, {}, {}
         self.way, self.on_rim, self.apart, self.caught = {}, {}, {}, not self.dish
         if settings.place and settings.ease and hasattr(ctl.hook, "SOFT"):
             ctl.hook.SOFT = settings.ease
@@ -317,6 +319,8 @@ class Gentle(Part):
         hangs askew is down, the other hand still carries its share."""
         ctl, s, log, dt = self.ctl, self.s, self.log, self.ctl.step_s
         plan = {k: ctl.height(k, ctl.plain.q[k]) for k in self.placing}
+        for k in self.placing:
+            self.past.setdefault(k, deque(maxlen=round(s.late / dt))).append(self.level.get(k, plan[k]))
         if not self.caught and not self.early(name, plan):
             return
         felt = bool(log["felt_mm"])
@@ -328,9 +332,12 @@ class Gentle(Part):
         for k in self.placing:
             level = self.level.get(k, plan[k])
             down = max(self.put[k] - (.003 if self.dish else s.depth), level - (s.sink if self.dish else s.creep) * dt)
-            if self.found >= 2 or name == "Release":
-                if self.found >= 2 and not felt:
-                    log["felt_mm"][k], self.top[k] = round(1e3 * (level - self.put[k]), 2), level + s.back
+            if self.found >= 2 and not felt:        # first back to where the hand was when it touched
+                log["felt_mm"][k], self.top[k], self.home[k] = round(1e3 * (level - self.put[k]), 2), level + s.back, self.past[k][0]
+            if level < self.home.get(k, -1.):
+                level = min(self.home[k], self.top[k], level + s.jerk * dt)
+                self.home[k] = self.home[k] if level < min(self.home[k], self.top[k]) else -1.
+            elif self.found >= 2 or name == "Release":
                 level = max(level, min(self.top.get(k, self.put[k] + s.back), level + self.up(f[k], self.weight[k] + s.free)))
             elif name == "Place":
                 goal = plan[k] + self.hover * u ** 3 * (10 - 15 * u + 6 * u * u)
