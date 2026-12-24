@@ -325,6 +325,18 @@ in this phase unless you are package 1; if one would help, describe it under req
   with it. Nobody installs it there again. It gets a folder of its own that only the guarded driver opens, after `setup.guard` has passed.
 - **`control/arm.py` is gone** (lead's decision, after the comparison 151 against 110 of 160 on the mock arm). Feeling on the arm lives in `arm/player.py`.
 - **Forecast.** A change to a file covered by `trial.plays_hash()` makes the arm's forecast out of date: run `pkg4-cast` again.
+- **Package 3's claim is verified, with limits** (24 December, 05:40 UTC; two separate agents, `chk5-*` and `chk6-*`). `p3d-steps` against `base03`, `firstbuild`: known 124
+  against 70 of 150, camera 105 against 57. Quote beside it: simulated, dev150, a load cell in each hand, and 112 against 70 and 96 against 54 if pressing
+  an object on its support above 10 N counted as a failure on both sides.
+- **`plant/tuned.json` is wrong.** All 81 requests it lists as untouched had been run at `firstbuild` with the prototype (`chk4-room01`, `chk4-best01`), and the 1.5 mm in
+  `ABOVE` came from two of them (78, 93). Package 3 corrects the file. Nobody quotes the 81 as unseen.
+- **A fresh set for every new claim (lead's decision).** Package 2 builds `once` sets: 150 new requests from a random salt, outside the repo, opened once for one frozen
+  commit, then demoted to development. `work/final` stays shut until the owner says when it may be opened.
+- **Pressing gets a column of its own** (package 2): the force between a held object and its support, peak and time above 10 N. The headline doesn't change.
+- **Package 3, next, in this order.** (1) Set down gently: 12 of the 16 known bowl and plate gains press with 10 to 48 N. (2) The feeling descent gets a force stop of its
+  own and an upper bound on its threshold, which once rose to 29.7 N; when the load reading is dead or poor it must stop, not press (103 to 195 N in 8 of 8 runs with motor
+  loads). (3) The sideways error: about 10 of the 17 known failures that errors cause. (4) `wide` plans an end place up to 20 mm off the goal, limit 25: spend that only when nothing
+  nearer plans. Every margin that was set from the assumed error sizes is tried at larger and smaller errors too.
 - **Film.** `film/pick.py` still refuses clips of kind `arm`; clip 6 is described in `arm/results/clip6.json`. The fault clip's label says that it can't be bit-equal.
 
 ## Standing limits
