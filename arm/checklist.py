@@ -53,8 +53,8 @@ STOP = (
     "whenever it has torque, except when steps 8 to 11 ask for your hand. When you are not beside it, even for a minute: arm power off AND its USB cable out",
     "Any key stops the arm at once, as long as the window with the run is in front. A stop cuts the torque, and then the arm FALLS. Never have a hand, your face or glass under it. The program may stop a healthy arm for "
     "nothing too, in simulation NEEDLESS",
-    "One stop is different: THE ARM HOLDS STILL AND WAITS FOR YOU, with a beep. The program then doubts a reading and the arm keeps its torque. Take hold of it from the side, carry its weight, press any "
-    "key: it falls into your hand, and what the jaw held may slip out. Power off, USB out, show the agent the sentence. In simulation it sank by at most SINKS in LASTS seconds",
+    "One stop is different: THE ARM HOLDS STILL AND WAITS FOR YOU, with a beep. The program then doubts a reading and the arm keeps its torque. It can still let go by itself. Take hold of it from the side, carry its weight, "
+    "press any key: it falls into your hand, and what the jaw held may slip out. Power off, USB out, show the agent the sentence. In simulation it sank by at most SINKS in LASTS seconds",
     "If the screen says TORQUE MAY STILL BE ON, or the arm does anything you do not expect: switch off its power. Then it falls too, but no program can fail to do it",
     "While the arm has power, never close the bridge's window or the laptop's lid, and never pull the USB cable. Nothing heavier than 0.5 kg in the jaw. Use only the commands on this page, never "
     "Simulo's own bridge from robot-sim: it has no guards",

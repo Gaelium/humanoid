@@ -953,8 +953,8 @@ class Owner(unittest.TestCase):
         page = checklist.checklist()
         at = [page.index(x) for x in ("FALLS", "Have ready", "1. Fix the base", "Sheet K5", "Sheet K3", "3. Get the laptop ready", "arm.run rehearse", "4. Before the USB cable goes in", "simq pause", "Close every agent session", "arm.run alone", "simq resume", "5. Wake the arm up", "USB cable in", "arm.run setup", "arm.run bridge", "arm.calibrate joints private/cal1",
                                       "6. Touch the crosses", "arm.calibrate touch", "arm.fit private/cal1", "7. Film every motion", "8. Slow motion", "arm.calibrate excite", "THERE", "up to 1.3 degrees", "weighs itself",
-                                      "9. The forecast", "Arm power off, USB cable out", "10. First pick", "--object block --owner", "20 tries. Each Enter", "11. Read the result", "arm.run score", "12. The other two", "Spoon, 20 tries",
-                                      "only if block and spoon EACH landed within 15 points", "Plate, 20 tries", "Camera depth")]
+                                      "9. The forecast", "Arm power off, USB cable out", "10. First pick", "--object block --owner", "20 tries. Each Enter", "arm.run score", "11. The other two", "Spoon, 20 tries",
+                                      "only if block and spoon EACH landed within 15 points", "Plate, 20 tries", "camera depth")]
         self.assertEqual(at, sorted(at))
         for gone in ("48 mm", "izard", "taped finger", "arm.json", "Export"):            # what the owner needs no more
             self.assertNotIn(gone, page)
@@ -973,7 +973,8 @@ class Owner(unittest.TestCase):
         self.assertRegex(box, r"stop a healthy arm for nothing too, in simulation in \d+ of \d+ tries, and in \d+ of \d+ at real speed")
         self.assertRegex(page, r"outside 36 to 66 ms per round the arm gets no torque")
         self.assertIn("read cal2 wherever this page says cal1", page)
-        self.assertIn("Never change a number in a servo", page)
+        self.assertIn("Change nothing in a servo", page)
+        self.assertLess(len(" ".join(re.sub(r"<style>.*?</style>|<[^>]+>", " ", page, flags=re.S).split())), 11600)         # printed from Firefox on 24 December 2026 it filled two letter pages, with two lines to spare
         self.assertNotIn("pip install", page)
 
     def test_every_program_ends_with_the_next_command(self):
