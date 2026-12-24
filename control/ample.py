@@ -7,7 +7,6 @@ other grasps, stops and end places are asked for in the order of what the hand's
 skill's own check of a whole action, and the program with the smallest risk is taken; the usual one when nothing beats it.
 
 One arm and a free article only. New among the grasps: jaws that open as wide as they can, where the usual ones leave 13 mm on each side of the article.
-For a wiping tool that is the only thing tried.
 Nothing is sensed and no error is known here. The sizes of the shifts come from error_injection.py's text, as those of control/roomy.py, and the robot stands
 still for as long as the search takes (control.core.Think).
 """
@@ -36,7 +35,6 @@ LEAST, GAIN = 4, 3                      # of 24 offsets: with so many the usual 
                                         # first build), and another one must stand so many more
 ALIKE = 3                               # of one arm, stop and grasp, so that others get their turn
 HEADINGS = tuple(pi / 6 * k for k in (0, 1, -1, 2, -2, 3, -3))
-WIPES = ("palmbrush", "scrubber")       # another skill plans them, and only their way to the grip is rated
 ROUNDS = ("cup", "mug", "shelf", "sink", "rack")
 PADS, HOLD = (-.029, .027, .052), .016  # m, the pads from the TCP: along the hand, from and to, and half their width. So much of the article's
                                         # axis must lie between them, or half of what the plan has
@@ -134,9 +132,8 @@ class Shifted:
         x = prog.segments[grip]
         if self.slips(kin.forward(prog.arms[tag], x.q0[i], (x.base0, 0., 0.)), [(s[0], s[1], s[2] if grip < right else 0.)])[0]:
             return "Grip"
-        width = getattr(prog, "width", None)    # a program that wipes has none: there only the way to the grip is looked at
-        wide, shut = ((g, .092) if i == 0 else (.092, g) for g in (prog.gap, width))
-        order = [*range(grip - 1, -1, -1), *(range(grip + 1, len(names)) if width else ())]     # where it is narrow first
+        wide, shut = ((g, .092) if i == 0 else (.092, g) for g in (prog.gap, prog.width))
+        order = [*range(grip - 1, -1, -1), *range(grip + 1, len(names))]     # where it is narrow first
         for n in order:
             name, q, bases = ways[n]
             if q is None or n == free:
@@ -167,29 +164,6 @@ class Shifted:
                 if n > most:
                     break
         return n, where
-
-
-def wider(case, room, prog, prepare, rule, **options):
-    """-> (program, note, Shifted) for a wiping tool: the skill's own plan again with jaws as wide as they go, if that risks less."""
-    a, calls = Shifted(case, room, prepare), 0
-    n, where = a.risk(prog, felt=rule(prog))
-    note = dict(usual=n, where=where, risk=n, of=len(trials()))
-    for extra in (.008, 0.) if n > LEAST else ():
-        s = skills.make(case, room, **{**options, "extra": extra, "checks": FULL})
-        if prepare:
-            prepare(s)
-        usual = s.tiers
-        s.tiers = lambda origin: [[replace(g, label="w" + g.label, open=OPEN) for g in group if g.gap < OPEN - .002] for group in usual(origin)]
-        other = s.plan()
-        calls += s.p.calls
-        if other is not None and other.check["feasible"]:
-            m, there = a.risk(other, n - GAIN, rule(other))
-            if m <= n - GAIN:
-                prog = other
-                note.update(risk=m, there=there)
-                break
-    note["checks"] = calls
-    return prog, note, a
 
 
 def shares(shifted, prog, rule=None):
@@ -347,14 +321,12 @@ class Choice:
 def plan(case, room, prog, prepare=None, choose=True, least=LEAST, feels=True, **options):
     """-> (program, note). ``choose``: look for one that risks less, else only say what the given one risks. ``prepare``: as in control.roomy.plan.
     The risk stands in the notes of the program for control/edge.py."""
-    if room["item"] not in (*skills.SINGLE, *WIPES):
-        return prog, dict(why="two hands or furniture")
+    if room["item"] not in skills.SINGLE:
+        return prog, dict(why="two hands, a wiping tool or furniture")
     def rule(p):
         return felt(p, room) if feels else None
     if not choose:
         a, note = Shifted(case, room, prepare), dict(checks=0)
-    elif room["item"] in WIPES:
-        prog, note, a = wider(case, room, prog, prepare, rule, **options)
     else:
         c = Choice(case, room, prepare, **options)
         prog, note = c.best(prog, rule, least)
