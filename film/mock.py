@@ -173,7 +173,7 @@ class Take(draw.Take):
     def __init__(self, folder):
         dict.__init__(self, json.loads((folder / "take.json").read_text()) if (folder / "take.json").exists() else {})
         if self.get("format") != FORMAT or {self["record"]["source"], self["log"]["source"]} != {"mock"} or self["mujoco"] != MUJOCO or mj.__version__ != MUJOCO or (self["same_final_state"] is not True if self["entry"]["final"] else "bridge" not in self["about"]):
-            raise SystemExit(f"{folder} is not a compared replay of a try of the mock arm. Make it: python -m film shoot {self.get('clip') or folder.name}")
+            raise SystemExit(f"{folder} is not a compared replay of a try of the mock arm. Make it: python -m film shoot {folder.name}")
         self.load(folder)
         beside.paint(self.m)
         self.m.vis.headlight.ambient[:], self.m.vis.headlight.diffuse[:], self.m.vis.headlight.specular[:] = .38, .35, .1

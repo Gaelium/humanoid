@@ -1316,7 +1316,7 @@ class Mock(unittest.TestCase):
         """draw asked for a new take when the count had changed, and shoot said that the take was there."""
         for change in (lambda t: t["of"].update(worked=18), lambda t: t["entry"].update(moment="another"), lambda t: t.update(format="film-try/1")):
             with tempfile.TemporaryDirectory() as d:
-                q = dict(self.orders["block"], out=str(Path(d) / "block"))
+                q = dict(self.orders["block"], out=str(Path(d) / "6-mock-block"))
                 shutil.copytree(self.orders["block"]["out"], q["out"])
                 self.assertTrue(mock.kept(q))
                 path = Path(q["out"]) / "take.json"
