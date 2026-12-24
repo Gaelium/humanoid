@@ -605,12 +605,13 @@ class Again(unittest.TestCase):
             self.assertLess(max(far["rms_mrad"]), 3.)
 
     def test_clip_6_is_picked_by_its_rule(self):
-        """The lowest seed and the first fault while carrying, in whatever order the queue returns them, and whether the try worked or not."""
+        """The lowest seed and the first fault while carrying, in whatever order the queue returns them, and whether the try worked or not. A run that stopped
+        before its fault was injected shows no fault."""
         row = lambda o, seed, ok: dict(commit="c", record=dict(object=o, seed=seed, first_try=dict(log=f"{o}{seed}", sha256="", scene={}, final="f"), runs=[dict(options={}, delivered=ok, cause="none" if ok else "gripping")]))
-        hit = lambda kind, moment: dict(options={}, metrics=dict(stop="x", fault=dict(kind=kind, moment=moment, to_stop_ms=1., ok=True, film=dict(log=kind + moment, sha256="", scene={}))))
+        hit = lambda kind, moment, came="carry": dict(options={}, metrics=dict(stop="x", fault=dict(kind=kind, moment=moment, injected_in=came, to_stop_ms=1., ok=True, film=dict(log=kind + moment, sha256="", scene={}))))
         kinds = list(faults.KINDS)
         said = dict(mile=[row("spoon", 212, True), row("block", 212, True), row("block", 211, False), row("spoon", 211, True)],
-                    fault=[dict(commit="c", record=dict(runs=[hit(kinds[4], "carrying"), hit(kinds[1], "carrying")])), dict(commit="c", record=dict(runs=[hit(kinds[0], "before_grasp"), hit(kinds[2], "carrying")]))])
+                    fault=[dict(commit="c", record=dict(runs=[hit(kinds[4], "carrying"), hit(kinds[1], "carrying")])), dict(commit="c", record=dict(runs=[hit(kinds[0], "before_grasp"), hit(kinds[0], "carrying", None), hit(kinds[2], "carrying")]))])
         with mock.patch.object(collect.store, "results", said.__getitem__):
             z = collect.clip6("mile", "fault")["clips"]
         self.assertEqual({k: v["log"] for k, v in z.items()}, {"6-mock-block": "block211", "6-mock-spoon": "spoon211", "6-mock-fault": kinds[1] + "carrying"})
