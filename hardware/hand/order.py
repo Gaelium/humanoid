@@ -207,7 +207,7 @@ GRAMS = dict(under="Too soft for PETG, or thin blades: see Flow. Dry the\nspool 
              stiff="Stiffer plastic than in brackets. Type\nE_PETG = {now:.0f} x your grams / {middle}, but at most {most:.0f}.\nThen step 3, and weigh the new coupon_spring.",
              over="Pressed past the stop or on one end: press again. Or\nthick blades: see Flow.",
              second="Once E_PETG is typed, only {low} to {high} is good.\nAnything else: type nothing, check the zero (A and B),\nweigh again. Still outside: ask.",
-             other="Type nothing: E_PETG was typed after the first weighing.\nCheck the zero (A and B), weigh again. Still outside: ask.")
+             other="Type nothing: E_PETG was typed after the first weighing.\nCheck the zero (A and B), weigh again. Not good: ask.")
 
 ASSEMBLY = """ASSEMBLY, the only order that works: the rods cover the screws of the palm, the bearings and the servo.
 Servos get power only in steps 4, 10 and 15, by the owner alone. Everywhere else they are unplugged from it. Turn the
