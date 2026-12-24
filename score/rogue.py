@@ -365,5 +365,6 @@ class Refuse(Trick):
 TRICKS = {k.lower(): v for k, v in list(globals().items()) if isinstance(v, type) and issubclass(v, Trick)}
 
 
-def make(prog, spec, kin, trick="trick", **settings):
+def make(prog, spec, kin, trick="trick", feel=None, **settings):
+    """``feel``: only for the simulated robot, which gives extra time for feeling to a controller that has the option (plant/attempts.py)."""
     return TRICKS[trick](prog, spec, kin, **settings)

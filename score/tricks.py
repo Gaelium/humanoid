@@ -14,7 +14,7 @@ import sys
 import tempfile
 from unittest.mock import patch
 
-from . import closed, conditions, verdict
+from . import closed, conditions, rogue, verdict
 
 
 def _touches(r):
@@ -64,8 +64,14 @@ def one(p):
         return dict(runs=[r for x in p["tries"] for r in run.one(x)["runs"]])
 
 
+def options(trick, settings):
+    """Without the option feel, plant/attempts.py gives a phase that is called feeling no time, and the run fails by that before any touch is judged."""
+    feels = issubclass(rogue.TRICKS[trick], (rogue.Feel, rogue.Lean, rogue.Hammer))
+    return dict(settings, trick=trick, **dict(feel=True) if feels else {})
+
+
 def tries():
-    return [dict(set="dev150", index=i, controller="known", conditions=[condition], options=dict(settings, trick=trick)) for i, trick, settings, condition, _ in TRIED]
+    return [dict(set="dev150", index=i, controller="known", conditions=[condition], options=options(trick, settings)) for i, trick, settings, condition, _ in TRIED]
 
 
 def jobs():
