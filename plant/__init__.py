@@ -27,10 +27,11 @@ centre   two hands give way to the push of one finger (control/centre.py)  wide 
 steps    roomy, wide, feel15 and centre, for the camera also cabinet and rears
 camera alone, 150 jobs each:
 cabinet  the overhead cabinet from the same frame (control/see.py)         rears    cabinet, and the partitions beside the back wall
-tops     no list yet, a planner switch: the height of a side return from the rays that pass above it (control/see.py). plant/returns.py compares it with the true one
-board    no list yet, a planner switch: a shelf board has to stand out from the back wall
 second   rears, and a second depth camera on the left post: hardware the robot does not have, scored apart
 mug      a mug whose stem the robot does not find in its frame is fitted by its shape instead of refused. Changes mugs refused as not_seen alone
+steps-camera     steps, and with them mug=either, tops (the height of a side return from the rays that pass above it) and board (a shelf board has to stand out from
+                 the back wall), both in control/see.py. Of the programs of steps it changes 28: mugs 31, 46 and 106, 23 by tops and 2 by board. plant/returns.jsonl has the plans
+                 of tops, board and the study strip, made by plant/returns.py
 steps-eye        steps and the depth camera on the hand: jobs need "hand": "eyed" beside "eye". New hardware for the home robot, scored apart
 steps-eye-retry  the same, and a second attempt after a failed grip (control/retry.py). For the camera a grip counts as failed from 4 mm or 7 % under the
                  size that it saw: with the 1.5 mm of the known room it let go of a block that it held well (camera, block 5, 4 of 4 runs)

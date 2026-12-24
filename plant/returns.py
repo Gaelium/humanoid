@@ -86,7 +86,7 @@ def table(rows):
         e = [min(x) for r in rows for x in [r[name]] if x]
         lost = sum(not r[name] for r in rows)
         low, high = [x for x in e if x < 0.], [x for x in e if x > .05]
-        flat = [x for x in e if abs(x) <= .05]
+        flat = [x for x in e if 0. <= x <= .05]
         print(f"tops {name:3}: {len(rows)} returns; not found {lost}; too low {len(low)}" + (f" (by {1e3 * min(map(abs, low)):.0f} to {1e3 * max(map(abs, low)):.0f} mm)" if low else "")
               + f"; 0 to 50 mm above the true top {len(flat)}" + (f" (least {1e3 * min(flat):.1f} mm)" if flat else "")
               + f"; more than 50 mm too high {len(high)}" + (f" (by {1e3 * min(high):.0f} to {1e3 * max(high):.0f} mm, half of them by {1e3 * float(np.median(high)):.0f} or more)" if high else ""))
