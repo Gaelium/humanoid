@@ -31,14 +31,14 @@ STEP = .008                             # m between two looks along a way
 UPS = ((0., 0., .068), (0., 0., .095), (-.03, 0., .080))        # m, more ways in and out: a rack or a sink is open at the top
 FULL, LOOKS = 12000, 120000             # collision checks that the search may take, and looks of the shifted room: 3 s and 6 s
 LOOK = .00005                           # s of robot time per look: many of them are answered at once, 0.022 ms each on this laptop
-LEAST, GAIN = 4, 3                      # of 24 offsets: with so many the usual plan stays (38 of 38 such plans of p3d-steps delivered as a
+LEAST, GAIN = 4, 2                      # of 24 offsets: with so many the usual plan stays (38 of 38 such plans of p3d-steps delivered as a
                                         # first build), and another one must stand so many more
 ALIKE = 3                               # of one arm, stop and grasp, so that others get their turn
 HEADINGS = tuple(pi / 6 * k for k in (0, 1, -1, 2, -2, 3, -3))
 ROUNDS = ("cup", "mug", "shelf", "sink", "rack")
 PADS, HOLD = (-.029, .027, .052), .016  # m, the pads from the TCP: along the hand, from and to, and half their width. So much of the article's
                                         # axis must lie between them, or half of what the plan has
-SAME = ("cup", "shelf", "sink", "rack") # round and without a handle: any heading at the goal is the same
+SAME = ("shelf", "sink", "rack")        # round, and the goal says nothing about the heading. A cup has to stand within 10 degrees of the one asked for
 
 
 def ring(pitch):
@@ -221,7 +221,7 @@ class Choice:
     def grasps(self, origin, goal, theta):
         """The skill's, the roomier ones, and all of them again with jaws as wide as they go. A round article is asked for from every side."""
         s, d = self.s, self.room
-        usual = skills.round_grasps(d, origin, HEADINGS, s.pad) if d["item"] in SAME else s.usual(origin, goal, theta)
+        usual = skills.round_grasps(d, origin, HEADINGS, s.pad) if d["item"] in (*SAME, "cup") else s.usual(origin, goal, theta)
         out = []
         for g in skills.roomier(d, origin, usual):
             out += [replace(g, label="w" + g.label, family="w" + g.family, open=OPEN)] * (g.width + .026 < OPEN - .002) + [g]

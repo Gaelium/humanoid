@@ -40,6 +40,13 @@ class Rated(unittest.TestCase):
         self.assertEqual(set(left), {"", "z", "x", "y"})
         self.assertTrue(all(0. <= v <= 1. for v in left.values()))
 
+    def test_only_goals_without_a_heading_are_turned(self):
+        for index, free in ((15, False), (99, True)):           # a cup and a round article for a shelf
+            case = sets.request("dev150", index)
+            c = ample.Choice(controllers.brief(case, {}), case["room"])
+            turns = {round(x[-1], 6) for x in c.poses(0., 12)}
+            self.assertEqual(len(turns) > 1, free, turns)
+
     def test_measuring_must_be_worth_its_time(self):
         s = edge.Settings(worth=150.)
         self.assertEqual(edge.worth({"": 0., "z": 0., "x": 0., "y": 0.}, s, "xy"), "")
