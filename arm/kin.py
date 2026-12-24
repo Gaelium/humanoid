@@ -54,10 +54,11 @@ def pointing(heading, tilt, roll=0., lean=0.):
 
 
 class ArmKinematics(api.Kinematics):
-    def __init__(self, jaw):
+    def __init__(self, jaw, own=None):
+        """own: (6, 2) limits of one built arm, from ``span``; else those of the drawing."""
         self.model = mj.MjModel.from_xml_path(str(MODELS / f"{jaw}.xml"))
         self.jaw, self.finger = jaw_map(jaw), FINGER[jaw]
-        self.solver = ArmIK(self.model, "", tcp=TCP_FIXED_JAW, limits=limits(), config=CONFIG)
+        self.solver = ArmIK(self.model, "", tcp=TCP_FIXED_JAW, limits=limits() if own is None else np.array(own), config=CONFIG)
         self.lower, self.upper = self.solver.lo, self.solver.hi
 
     def fk(self, q, base_x=0.):
@@ -141,6 +142,42 @@ def limits():
     x = load_planning_limits()
     x[0] = np.clip(x[0], -PAN, PAN)
     return x
+
+
+# A servo tells its angle on a scale of one turn, 0 to 4095 ticks. How its horn was screwed on decides where that scale ends, and a joint cannot be used
+# across the end. SPARE: rad that the goals' trim and the readings' slack need before it. NEED: degrees that the plans for the block and the spoon, the
+# touches, the slow motion and the known poses of the joint check use, the wrist roll the shorter way round (tests/test_arm.py holds the plans against it).
+TICKS, SPARE = (0, 4095), .05
+NEED = dict(shoulder_pan=(-40., 38.), shoulder_lift=(-138., -20.), elbow_flex=(5.5, 139.), wrist_flex=(-27., 83.), wrist_yaw_joint=(-38., 38.), wrist_roll=(-131., 48.))
+
+
+def scale(joint):
+    """(lowest, highest) rad that the servo of this joint of a profile can tell."""
+    return tuple(sorted((t - joint["zeroOffsetTicks"]) / (joint["sign"] * joint["ticksPerRadian"]) for t in TICKS))
+
+
+def _named(profile):
+    return {j["jointName"].split("_", 1)[1]: j for j in profile["joints"]}
+
+
+def span(profile):
+    """(6, 2) limits of the arm with this servo profile: those of the drawing, narrowed where a servo's scale ends inside them."""
+    x, by = limits(), _named(profile)
+    for k, name in enumerate(JOINTS):
+        lo, hi = scale(by[name])
+        x[k] = max(x[k][0], lo + SPARE), min(x[k][1], hi - SPARE)
+    return x
+
+
+def short(profile):
+    """{servo: degrees by which its scale ends inside NEED}. Such an arm can't do the tests."""
+    by, out = _named(profile), {}
+    for name, (lo, hi) in {**{n: np.radians(v) for n, v in NEED.items()}, "gripper": (0., CLOSED)}.items():
+        a, b = scale(by[name])
+        miss = max(a + SPARE - lo, hi - b + SPARE)
+        if miss > 0.:
+            out[by[name]["servoId"]] = round(float(np.degrees(miss)), 1)
+    return out
 
 
 def servos():

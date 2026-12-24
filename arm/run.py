@@ -42,14 +42,55 @@ ROUGHLY, ABOVE = .25, .02               # rad per joint and m above the table: f
 NOD, NOD_RAD_S, PROOF = .06, .1, .02    # rad, rad/s, share of full scale: a joint that lifts the arm must report at least this much load. A guess
 
 
+class Tremble:
+    """An arm that only holds its pose shows nothing of an encoder that froze, and the servo of such a joint may run away with it. So while the arm holds,
+    every joint goes to and fro by WIDE (0.7 degrees), and its reading has to follow. A joint is watched once its reading has followed: whether a real servo
+    follows so small a goal is not known, and one that does not must not make the arm fall."""
+    WIDE, RATE, LATE = .012, .12, .25           # rad, rad/s, s that a reading may stand still
+    WAY = np.array([1., 1., -1., -1., -1., -1.])    # which way each joint begins: so the fingertips stay within 1.3 mm of their place at the start pose
+
+    def __init__(self, arm):
+        self.arm, self.t0, self.was, self.goal = arm, None, None, None
+        self.since, self.followed, self.last = np.zeros(6), getattr(arm, "follows", np.zeros(6, int)), None      # what it learned before the motion holds after it
+
+    def __call__(self, r, but=None, rests=False):
+        """The six joints' offsets now. but: number of a joint that is moving already, or rests for a moment."""
+        self.t0 = r.t if self.t0 is None else self.t0
+        x = self.WIDE * 2. / np.pi * np.arcsin(np.sin(.5 * np.pi * self.RATE / self.WIDE * (r.t - self.t0))) * self.WAY
+        if but is not None:
+            x[but] = 0.
+        if rests:
+            self.since[but] = 0.
+        self.watch(r, but)
+        return x
+
+    def watch(self, r, slow):
+        if not r.fresh:
+            return
+        q, dt = r.q[TAG], 0. if self.last is None else r.t - self.last
+        self.last = r.t
+        self.was = q.copy() if self.was is None else self.was
+        went = np.abs(q - self.was) > 2.5 / 651.9
+        self.was[went], self.followed = q[went], self.followed + went
+        self.since = np.where(went, 0., self.since + min(dt, .5))
+        most = np.full(6, max(self.LATE, 4. * dt))
+        if slow is not None:
+            most[slow] *= 2.                        # that joint has just turned round, and moves at NOD_RAD_S only
+        late = (self.since > most) & (self.followed >= 5)
+        if late.any():
+            k = int(np.argmax(late))
+            self.arm.fail("overload", f"servo {self.arm.ids[k]} reads the same place while its goal goes to and fro: held fast, or its encoder is stuck")
+
+
 def hold(arm):
     """After the motion's last command: keep the arm up until the owner has a hand on it."""
-    arm.tell("The motion is over and the arm holds its pose. Take hold of the arm, then press any key: its torque goes off and it falls into your hand.")
+    arm.tell("The motion is over and the arm holds its pose, trembling a little on purpose. Take hold of the arm, then press any key: its torque goes off and it falls into your "
+             "hand. It may let go by itself as soon as you hold it firmly.")
     open_m = float(np.clip(arm.reading.jaw[TAG], 0., arm.spec.jaws[TAG].max_open))
-    c = api.Command(t=0., q={TAG: arm.asked}, jaw={TAG: api.Grip(open_m)}, phase="hold")
+    at, shake = arm.asked.copy(), Tremble(arm)
     try:
         while True:
-            arm.step(c)
+            arm.step(api.Command(t=0., q={TAG: np.clip(at + shake(arm.reading), *arm.span)}, jaw={TAG: api.Grip(open_m)}, phase="hold"))
     except api.Stopped:
         pass
 
@@ -69,7 +110,7 @@ def owner_arm(url, flag):
     except (link.BridgeError, link.LinkError, OSError) as e:
         CODE.clear()
         raise setup.Refused(f"No connection to the arm's bridge: {e}") from None
-    arm = robot.ArmRobot(config, wire, trial.kinematics(config.jaw), owner=flag, hold=hold)
+    arm = robot.ArmRobot(config, wire, trial.kin_for(robot.spec_for(config)), owner=flag, hold=hold)
     try:
         yield arm
     finally:
@@ -82,7 +123,7 @@ def mock_arm(world, q0, folder):
     from .mockbridge import MockBridge
     config = setup.mock_config()
     with MockBridge(folder, dict(trial.bus_spec(config, world, q0), hand=True)) as b:
-        arm = robot.ArmRobot(config, link.Link(b.url, b.token), trial.kinematics(config.jaw), hold=hold)
+        arm = robot.ArmRobot(config, link.Link(b.url, b.token), trial.kin_for(robot.spec_for(config)), hold=hold)
         try:
             yield arm
         finally:
@@ -116,15 +157,18 @@ def guide(arm, q0, keys, tell=print):
 class Held:
     """Around a controller of the real arm. Torque comes on while the owner still holds the arm up, and the arm keeps that pose until
     they have let go and press Enter. Then it moves slowly to the exact start pose and nods with the joint that carries most, which has to
-    show in that joint's load reading: every load stop and every feeling for the table rests on it."""
+    show in that joint's load reading: every load stop and every feeling for the table rests on it. The rest at the top of the nod also tells how much
+    load goes with how much lag, which arm.robot compares from then on. All the while the other joints tremble (Tremble)."""
 
     def __init__(self, inner, arm, keys, q0):
         self.inner, self.arm, self.keys, self.q0 = inner, arm, keys, np.array(q0)
         self.went = False                           # has the controller itself begun?
-        self.stage, self.q, self.loads = "hold", None, []
+        self.stage, self.q, self.loads, self.top, self.proved = "hold", None, [], [], None
+        self.shake = Tremble(arm)
         weigh = arm.kin[TAG].gravity(q0) / [j.effort for j in arm.spec.arms[TAG]]
         self.joint = int(np.argmax(np.abs(weigh)))
-        self.up = float(np.sign(weigh[self.joint]))
+        self.weigh = float(weigh[self.joint])
+        self.up = float(np.sign(self.weigh))
 
     def __getattr__(self, name):
         return getattr(self.inner, name)
@@ -136,7 +180,7 @@ class Held:
             self.q, self.t = r.q[TAG].copy(), r.t
             self.jaw = api.Grip(float(np.clip(r.jaw[TAG], 0., self.arm.spec.jaws[TAG].max_open)))
             self.keys.wait()
-            self.arm.tell("  Torque is on and the arm holds itself. Let go slowly, take your hands away, keep one at the power switch.\n"
+            self.arm.tell("  Torque is on and the arm holds itself, trembling a little on purpose. Let go slowly, take your hands away, keep one at the power switch.\n"
                           "  Enter starts the motion. ANY other key, and after Enter any key at all, cuts the torque: the arm falls.")
             return api.Command(t=r.t, q={TAG: self.q}, jaw={TAG: self.jaw}, phase="hold")
         dt, self.t = min(r.t - self.t, .1), r.t
@@ -150,24 +194,43 @@ class Held:
                 self.loads.append(self.up * r.load[TAG][self.joint])
             if self.near(top):
                 self.proof()
+                self.stage, self.rest = "top", r.t
+        elif self.stage == "top":
+            if r.fresh and r.t - self.rest > .3:
+                a, j = self.arm, self.joint
+                self.top.append((a.goal[j] + a.trim[j] - r.q[TAG][j], r.load[TAG][j]))
+            if r.t - self.rest > .8:
+                self.pace()
                 self.stage = "nod back"
         elif self.stage == "nod back" and self.near(self.q0):
-            self.stage, self.went = "go", True
+            self.stage, self.went, self.arm.follows = "go", True, self.shake.followed
             return self.inner.step(r)
-        goal = {"hold": self.q, "nod": top}.get(self.stage, self.q0)
+        goal = {"hold": self.q, "nod": top, "top": top}.get(self.stage, self.q0)
         self.q = self.q + np.clip(goal - self.q, -NOD_RAD_S * dt, NOD_RAD_S * dt)
-        return api.Command(t=r.t, q={TAG: self.q}, jaw={TAG: self.jaw}, phase=self.stage)
+        shaken = self.q + self.shake(r, self.joint if self.stage in ("nod", "top", "nod back") else None, self.stage == "top")
+        return api.Command(t=r.t, q={TAG: np.clip(shaken, *self.arm.span)}, jaw={TAG: self.jaw}, phase=self.stage)
 
     def near(self, q):
         return np.abs(self.q - q).max() < 1e-9
 
     def proof(self):
         load, servo = float(np.median(self.loads)) if self.loads else 0., self.arm.ids[self.joint]
+        self.proved = dict(servo=servo, load=round(load, 4), weight=round(abs(self.weigh), 4))
         feels = any(s.phase.startswith("+feel") for s in getattr(self.inner, "segs", ()))
         if abs(load) < PROOF:
             self.arm.fail("internal", f"servo {servo} lifts the arm and reports a load of {load:+.3f}: its load reading is dead, and no load stop would work")
         if load < 0. and feels:
             self.arm.fail("internal", f"servo {servo} lifts the arm and reports a load of {load:+.3f}, the wrong way round: feeling for the table would not work")
+
+
+    def pace(self):
+        """Load per lag of the joint that carries most, against the model's: taken for all servos, since they run the same firmware with the same gains. An
+        assumption until the slow motion is in. Below two ticks of lag the model's number stays."""
+        lag, load = np.mean(self.top, axis=0) if self.top else (0., 0.)
+        if abs(lag) > 2. / 651.9 and load / lag > 0.:
+            ratio = float(load / lag / self.arm.stiff[self.joint])
+            self.arm.stiff = self.arm.stiff * ratio
+            self.proved["load_per_lag"] = round(ratio, 3)
 
 
 def fingerprint(path):
@@ -239,7 +302,7 @@ def watched(arm, c, q0, folder, trial, ask=input, **head):
         path.rename(aside)
     if broke:
         raise broke
-    return why, dict(told, ended_at=now()), held.went
+    return why, dict(told, ended_at=now(), proof=held.proved), held.went
 
 
 def trial_log(arm, path, controller, **head):

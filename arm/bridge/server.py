@@ -7,7 +7,9 @@ Changed in this copy (arm/sources.json), for one arm with a person beside it:
     speed cap is not what this bridge set (a servo forgets them when it restarts);
   * limits that a servo does not confirm at connect refuse the connection;
   * Ctrl-C, a closed terminal and SIGTERM cut torque before the bridge ends;
-  * the reply to ``connect`` says which limits are in force, so that the client can refuse a bridge without them.
+  * a bad reading of the monitor is not forgiven at once by a good one, and a computer that slept with torque on is a stop;
+  * the reply to ``connect`` says which limits are in force, so that the client can refuse a bridge without them, and how the
+    driver reads its servos.
 
 Speaks the JSON protocol in ``src/realrobot/protocol.ts`` — requests carry a
 ``reqId`` echoed on the matching ``{reqId, ok, ...}`` / ``{reqId, ok:false,
@@ -100,7 +102,21 @@ _PAIRING_REJECTED_ERROR = (
 # thermal/overload estop. Debounces spurious Feetech serial reads. The monitor
 # polls one servo per tick (round-robin), so a sustained fault trips in
 # ~ 3 × n_servos × monitor_interval (≈3.2s for 7 servos at the 0.15s default).
+# A good read takes back a quarter of a bad one, so that a fault in every second
+# or third read trips too.
 _SAFETY_STRIKES = 3
+
+
+def _strikes(before: float, bad: bool) -> float:
+    return before + 1 if bad else max(0.0, before - 0.25)
+
+
+def _clock_gap() -> float:
+    """Grows by the time that the computer slept: one of these clocks goes on then, the other stands still."""
+    return time.clock_gettime(time.CLOCK_BOOTTIME) - time.clock_gettime(time.CLOCK_MONOTONIC)
+
+
+_SLEPT_S = 0.2  # more than this and the arm stood there with torque and nobody watching
 
 # A gap this large between target writes means the stream stopped and restarted
 # (mirror toggled off/on) — don't count it in the stream-health stats.
@@ -388,13 +404,18 @@ class BridgeServer:
         contention; a single spurious high temp/load must not estop a robot
         that's actually fine. A real fault sustains and trips in ~3s.
         """
-        temp_strikes: dict[int, int] = {}
-        load_strikes: dict[int, int] = {}
-        low = 0  # readings in a row, of any servo: they share the supply
+        temp_strikes: dict[int, float] = {}
+        load_strikes: dict[int, float] = {}
+        low = 0.0  # readings of any servo: they share the supply
+        gap = _clock_gap()
         try:
             while True:
                 await asyncio.sleep(self._monitor_interval_s)
+                before, gap = gap, _clock_gap()
                 if self._safety_tripped is not None:
+                    continue
+                if self._torque_on and gap - before > _SLEPT_S:
+                    await self._trip(websocket, f"the computer slept for {gap - before:.0f} s while the arm had torque")
                     continue
                 # Command (dead-man) watchdog: torque on + streaming stopped.
                 if self._torque_on and self._watchdog_armed:
@@ -417,7 +438,7 @@ class BridgeServer:
                 # goal-speed cap). So it is a stop, and so is every servo that
                 # no longer holds what this bridge gave it.
                 sag = _first_under_voltage(readings, self._min_voltage)
-                low = low + 1 if sag is not None else 0
+                low = _strikes(low, sag is not None)
                 if sag is not None:
                     say(f"VOLTAGE SAG: servo {sag.id} bus at {sag.voltage:.1f}V (< {self._min_voltage:.1f}V): check supply and wiring")
                     if low >= _SAFETY_STRIKES:
@@ -433,15 +454,15 @@ class BridgeServer:
                         continue
                 hot = _first_over_temp(readings, self._max_temp)
                 over = _first_over_load(readings, self._max_load)
-                temp_strikes[sid] = temp_strikes.get(sid, 0) + 1 if hot is not None else 0
-                load_strikes[sid] = load_strikes.get(sid, 0) + 1 if over is not None else 0
+                temp_strikes[sid] = _strikes(temp_strikes.get(sid, 0), hot is not None)
+                load_strikes[sid] = _strikes(load_strikes.get(sid, 0), over is not None)
                 # Log strikes below the trip threshold so a spurious one-off read
                 # (strike 1/3 that then clears) is distinguishable from a real,
                 # sustained fault (climbs to 3/3) in the bridge console.
                 if hot is not None and temp_strikes[sid] < _SAFETY_STRIKES:
-                    say(f"temp strike {temp_strikes[sid]}/{_SAFETY_STRIKES}: servo {hot.id} read {hot.temperature}C")
+                    say(f"temp strike {temp_strikes[sid]:g}/{_SAFETY_STRIKES}: servo {hot.id} read {hot.temperature}C")
                 if over is not None and load_strikes[sid] < _SAFETY_STRIKES:
-                    say(f"load strike {load_strikes[sid]}/{_SAFETY_STRIKES}: servo {over.id} read {over.load:.2f}")
+                    say(f"load strike {load_strikes[sid]:g}/{_SAFETY_STRIKES}: servo {over.id} read {over.load:.2f}")
                 if hot is not None and temp_strikes[sid] >= _SAFETY_STRIKES:
                     await self._trip(websocket, f"overheat: servo {hot.id} at {hot.temperature}C (sustained)")
                     continue
@@ -562,6 +583,7 @@ class BridgeServer:
                     "watchdogMs": self._watchdog_ms,
                     "maxLoad": self._max_load,
                     "minVoltage": self._min_voltage,
+                    "reading": getattr(self._bus, "mode", "simulated"),
                     **self._want,
                 },
             }
@@ -646,7 +668,8 @@ class BridgeServer:
         )
         say(
             f"driver {self._driver_name}: torque limit {torque_frac:.0%}, accel {accel}, speed cap {self._goal_speed}, "
-            f"estop >= {self._max_temp}C, |load| >= {self._max_load:.0%} or < {self._min_voltage:.1f}V"
+            f"estop >= {self._max_temp}C, |load| >= {self._max_load:.0%} or < {self._min_voltage:.1f}V, "
+            f"readings: {getattr(self._bus, 'mode', 'simulated')}"
         )
         # Cap running torque, acceleration and speed before anything can move. A servo that does not confirm them
         # raises, and the arm stays off.

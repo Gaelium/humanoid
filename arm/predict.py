@@ -36,9 +36,9 @@ ASSUMED = dict(pos_mm=[0., 5.], low_mm=[-3., 3.], zero_mrad=[0., 5.], play_mrad=
                delay_ms=[0., 60.], load_noise=[.005, .03], friction_scale=[.5, 2.], jaw_zero_mrad=[-20., 20.], roll_mrad=[-30., 30.])     # guesses
 
 
-def frozen(kind, jaw="stock", sheet=None, size=None):
-    """The 20 tries of one object: a fixed draw from those the planner accepts, repeated if there are fewer."""
-    good, bad = trial.tests(kind, robot.spec_for(setup.mock_config(jaw)), jaw, sheet, size)
+def frozen(kind, jaw="stock", sheet=None, size=None, zeros=None):
+    """The 20 tries of one object: a fixed draw from those the planner accepts, repeated if there are fewer. zeros: see setup.mock_config."""
+    good, bad = trial.tests(kind, robot.spec_for(setup.mock_config(jaw, zeros)), sheet, size)
     if not good:
         return [], len(bad)
     order = np.random.default_rng([SEED, trial.OBJECTS.index(kind)]).permutation(len(good))
@@ -60,10 +60,10 @@ def counts(runs):
 
 
 def job(p):
-    """simq entry: object, ranges, arms (seeds), sheet or null -> counts per possible arm, and without any error."""
-    config = setup.mock_config()
+    """simq entry: object, ranges, arms (seeds), sheet or null, zeros of the built arm or null -> counts per possible arm, and without any error."""
+    config = setup.mock_config(zeros=p.get("zeros"))
     sheet = None if p.get("sheet") is None else np.array(p["sheet"])
-    tests, refused = frozen(p["object"], sheet=sheet, size=p.get("size"))
+    tests, refused = frozen(p["object"], sheet=sheet, size=p.get("size"), zeros=p.get("zeros"))
 
     def twenty(condition, arm):
         return dict(condition=condition, **counts([trial.run(t, config, condition, 1000 * arm + i, sheet, arm, options=p["options"]) for i, t in enumerate(tests)]))
@@ -94,7 +94,8 @@ def jobs(fit=None, profile=None, hand=None, arms=20):
             assumed.append(f"zero_mrad up to {BY_EYE:.0f}, for " + ", ".join(k.split(".")[1] for k in blind))
         sheet = fit["sheet"]
     real = bool(fit and fit["source"] == "real" and profile and profile.get("calibrated") is True)
-    return [dict(object=o, size=sizes.get(o), options=OPTIONS.get(o, {}), jaw="stock", ranges=ranges, assumed=assumed, sheet=sheet, arms=list(range(ARM_SEED + 1, ARM_SEED + arms + 1)), calibrated=real,
+    zeros = {str(j["servoId"]): j["zeroOffsetTicks"] for j in profile["joints"]} if profile else None      # they decide where each servo's scale ends
+    return [dict(object=o, zeros=zeros, size=sizes.get(o), options=OPTIONS.get(o, {}), jaw="stock", ranges=ranges, assumed=assumed, sheet=sheet, arms=list(range(ARM_SEED + 1, ARM_SEED + arms + 1)), calibrated=real,
                  profile=setup.profile_hash(profile) if profile else "mock") for o in trial.OBJECTS]
 
 
@@ -106,7 +107,7 @@ def gather(batches):
     if bad:
         raise SystemExit(f"{len(bad)} of {len(rows)} jobs did not finish")
     got = [r["record"] for r in rows]
-    same = {json.dumps([g[k] for k in ("jaw", "ranges", "assumed", "sheet", "calibrated", "profile", "code", "commit")]) for g in got}
+    same = {json.dumps([g.get("zeros")] + [g[k] for k in ("jaw", "ranges", "assumed", "sheet", "calibrated", "profile", "code", "commit")]) for g in got}
     if len(same) != 1 or len({g["object"] for g in got}) != len(got):
         raise SystemExit("These jobs do not belong to one prediction")
     g, objects = got[0], {}
