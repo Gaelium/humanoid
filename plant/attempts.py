@@ -25,13 +25,14 @@ from dataclasses import replace
 
 import numpy as np
 
-from control import core, feel, look, retry
+from control import core, edge, feel, look, retry
 from rig import g7
 from robot.home import Task
 
 WINDOWS = ("grip", "take", "release", "share", "stop")
 LIFTED = .02                    # m
-OPTION = {"+Think": "think", "+Clear": "clear", "+Look": "look", "+feel": "feel", "+Probe": "feel", "+Back": "feel"}   # by the first word of the
+OPTION = {"+Think": "think", "+Clear": "clear", "+Look": "look", "+feel": "feel", "+Probe": "feel", "+Back": "feel",
+          "+Edge": "edge", "+feel edge": "edge"}    # by the whole name or the first word of the
                                 # phase, until the first grip. From then on every extra second is one of "retry"
 GLIDE = .7                      # s, the largest correction from rest to rest (control.core, glide)
 ASIDE = 10.                     # s for one hand to go beside a dish and come back, and to have looked for the place
@@ -50,6 +51,8 @@ def allowance(prog, options):
     down = s.hover + s.depth + (0. if two else float(np.clip(feel.clearance(prog, grip.grip, "Grip")[0], 0., s.near)))
     seconds = dict(feel=down / s.speed + down / s.away + GLIDE + ASIDE * two, look=settings(look, "look").patience + GLIDE)
     thought = getattr(prog, "notes", {}).get("think_s", 0.)         # what the planner itself says; the record shows it
+    if options.get("edge"):
+        seconds["edge"] = settings(edge, "edge").limit
     if options.get("clear") and hasattr(prog, "clear"):
         seconds["clear"] = prog.clear.duration
     r, way = settings(retry, "retry"), enter.t1 - enter.t0
@@ -78,7 +81,7 @@ class Robot(g7.G7Robot):
         if waits:
             tick = self.count * self.dt
             self.extra += tick
-            self._charge(t, "retry" if self.gripped else OPTION.get(phase.split()[0]), tick)
+            self._charge(t, "retry" if self.gripped else OPTION.get(phase) or OPTION.get(phase.split()[0]), tick)
             for name in WINDOWS:
                 value = getattr(self.task, name)
                 if value is not None and value > t - 1e-6:

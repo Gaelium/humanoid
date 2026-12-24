@@ -10,6 +10,8 @@ retry   True, or a dict of control.retry.Settings: check the grip and try a miss
         feels for the surface when ``feel`` is off. Otherwise the height is known by then
 clear   True: first move the canister that control.clear.plan put into the program
 centre  True, or a dict of control.centre.Settings: two hands on a dish or bin give way sideways while the jaws close
+edge    True, or a dict of control.edge.Settings: feel for the edges of the supporting surface first and correct the hand by them, where the
+        planner says that the plan does not stand a first build's sideways error (planner switch ``ample``)
 
 A program whose planner says how long it thought (``prog.notes["think_s"]``, control/roomy.py and control/see.py) makes the robot stand
 still for that time first. The planner switches themselves are in score.controllers.
@@ -25,11 +27,11 @@ def _settings(kind, value):
     return kind() if value is True else kind(**value)
 
 
-def make(prog, spec, kin, look=None, feel=None, retry=None, clear=None, centre=None):
+def make(prog, spec, kin, look=None, feel=None, retry=None, clear=None, centre=None, edge=None):
     """``prog``: planned program. ``spec``, ``kin``: from the robot (rig.api). Returns an object with
     ``step(reading) -> Command | None``."""
     thought = getattr(prog, "notes", {}).get("think_s")
-    if not (look or feel or retry or clear or centre or thought):
+    if not (look or feel or retry or clear or centre or edge or thought):
         from rig.play import HookPlayer
         return HookPlayer(prog, spec, kin)
     from . import feel as f
@@ -44,6 +46,9 @@ def make(prog, spec, kin, look=None, feel=None, retry=None, clear=None, centre=N
     if clear:
         from .clear import Clear
         ctl.parts.append(Clear(ctl))
+    if edge:
+        from . import edge as e
+        ctl.parts.append(e.Edge(ctl, _settings(e.Settings, edge)))
     if look:
         from . import look as l
         s = _settings(l.Settings, look)

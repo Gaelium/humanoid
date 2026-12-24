@@ -164,7 +164,7 @@ class Feel(Part):
             self.done = True
 
 
-def touch(ctl, tag, s, z, end, log):
+def touch(ctl, tag, s, z, end, log, label="feel"):
     """Sink from trim z to trim end until the tips meet something. Returns the trim at the touch, or None."""
     force = Force(s.source, ctl.spec, ctl.kin, tag)
     if s.source == "load":
@@ -177,7 +177,7 @@ def touch(ctl, tag, s, z, end, log):
         t += dt
         z -= s.speed * min(1., t / .08) * dt
         ctl.trim[tag][2] = z
-        yield ctl.wait("feel")
+        yield ctl.wait(label)
         if not ctl.reading.fresh:
             continue
         f = force(ctl.reading)
@@ -201,12 +201,12 @@ def touch(ctl, tag, s, z, end, log):
     return None
 
 
-def rise(ctl, tag, z, speed):
+def rise(ctl, tag, z, speed, label="Back off"):
     """Move to trim z without delay at a steady speed."""
     step = speed * ctl.step_s
     while ctl.trim[tag][2] != z:
         ctl.trim[tag][2] += float(np.clip(z - ctl.trim[tag][2], -step, step))
-        yield ctl.wait("Back off")
+        yield ctl.wait(label)
 
 
 def settle(ctl, tag, z, log, speed, seconds=.30):
