@@ -22,7 +22,8 @@ from .robot import TAG
 HARD = {                    # arms worse than the forecast believes in: each differs in one thing from what predict.draw gives
     "slippery": dict(mu_scale=.5), "late": dict(delay_ms=130., load_noise=.05), "stiff": dict(friction_scale=3.5),
 }
-REST, MOVE = (("hold", 1.6), ("close", .2), ("close", 1.2), ("end", 1.2)), (("approach", .5), ("carry", .4), ("lower", .2))      # phase and s after its begin; "end": the arm waits for the owner's hand
+REST, MOVE = (("hold", 1.6), ("close", .2), ("close", 1.2), ("grip", .1), ("end", 1.2)), (("approach", .5), ("carry", .4), ("lower", .2))      # phase and s after its begin; "grip": the jaw
+#   has met something and nothing trembles, "end": the arm waits for the owner's hand
 QUIET = {
     **{f"encoder {j} freezes": (lambda b, a, j=j: b.stick([j]), (*REST, *MOVE)) for j in range(1, 8)},
     "loads dead": (lambda b, a: setattr(b, "unloaded", True), (("hold", 1.6), *MOVE)), "loads halved": (lambda b, a: setattr(b, "scaled", .5), (("hold", 1.6), *MOVE)),
@@ -75,7 +76,7 @@ class Eyes:
         if self.at is not None:
             true = self.bus.d.qpos[self.bus.qa[:6]] + self.bus.zero[:6]
             self.tip_m = max(self.tip_m, float(np.linalg.norm(self.tip(true) - self.tip(a.goal[:6]))))
-        elif self.fault and phase == self.phase:
+        elif self.fault and (phase == "close" and a.grip_at is not None if self.phase == "grip" else phase == self.phase):
             self.since = r.t if self.since is None else self.since
             if r.t - self.since >= self.delay:
                 self.at = a.clock()
@@ -158,10 +159,10 @@ def job(p):
 def jobs(kind):
     """good: 120 ordinary arms with three tries each and 36 of every worse kind; quiet: every fault at every moment on 15 arms. New arms, none was used to set a number."""
     if kind == "good":
-        yield from (dict(arms=list(range(a, a + 20)), tries=3, objects=list(trial.OBJECTS)) for a in range(42001, 42121, 20))
-        yield from (dict(arms=list(range(a, a + 12)), tries=3, objects=list(trial.OBJECTS), hard=k) for a, k in zip((43001, 43101, 43201), HARD))
+        yield from (dict(arms=list(range(a, a + 20)), tries=3, objects=list(trial.OBJECTS)) for a in range(52001, 52121, 20))
+        yield from (dict(arms=list(range(a, a + 12)), tries=3, objects=list(trial.OBJECTS), hard=k) for a, k in zip((53001, 53101, 53201), HARD))
     else:
-        yield from (dict(arms=list(range(a, a + 3)), faults="all") for a in range(44001, 44016, 3))
+        yield from (dict(arms=list(range(a, a + 3)), faults="all") for a in range(54001, 54016, 3))
 
 
 def summary(batch, got):

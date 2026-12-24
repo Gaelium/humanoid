@@ -702,6 +702,12 @@ class Owner(unittest.TestCase):
         for there in (checklist.HOME, "0.5 kg", "100 mm", "robot-sim", "scripts/env.sh"):
             self.assertIn(there, page)
         self.assertEqual(len(checklist.blanks()["depth"]), 15)
+        box = page[page.index('class="stop"'):page.index("Have ready")]
+        for there in ("can move while it only holds its pose", "everybody, you too, stays out of its reach", "arm power off AND its USB cable out"):
+            self.assertIn(there, box)
+        self.assertNotIn("RUNS", box)
+        self.assertIn("Never change a number in a servo", page)
+        self.assertNotIn("pip install", page)
 
     def test_every_command_on_the_page_exists(self):
         """The program it names knows its verb and its options."""

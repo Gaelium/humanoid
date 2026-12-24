@@ -32,7 +32,7 @@ BAD, GOOD = 4, 1        # what a bad reading counts and what a good one takes ba
 HIGH = 2.               # how much worse a tremble of the fingertips up and down is than one sideways
 CUT_POWER = "*** STOPPED, TORQUE MAY STILL BE ON. Owner: switch the arm's power off now. ***"
 TAG = "a"
-WAYS = np.array([[1. if n >> k & 1 else -1. for k in range(6)] for n in range(64)])     # every combination of directions of six joints
+WAYS = np.array([[1. if n >> k & 1 else -1. for k in range(6)] for n in range(32)])     # every combination of directions of six joints, but for turning all round
 
 
 @dataclass(frozen=True)
@@ -54,7 +54,7 @@ class Limits:
     lying: float = .2           # share of full scale by which a servo's lag may say more than its load reading does. Good mock arms came to .13
     same: int = 20              # readings, all loads unchanged to the last digit while the arm moves
     halved: tuple = (.06, .10, .35)     # share of full scale (large servos, small ones), and of what the lag says, by which the load reading of a resting joint may fall short of it
-    shake: tuple = (.012, .12)  # rad, rad/s: a goal that rests goes to and fro by so much, see _shake. Zero switches it off
+    shake: tuple = (.012, .022, .12)    # rad, rad, rad/s: a goal that rests goes to and fro by at least and at most so much, see _shake. Zero switches it off
     frozen: tuple = (2.2, .45, .9)      # a joint's reading may then stand still for so many times the longest that it did before, but between so many and so many s
     slept_s: float = .2         # that the computer may have slept while the arm had torque
     min_volts: float = 9.5      # of a 12 V supply; the bridge's own limit
@@ -110,13 +110,13 @@ class ArmRobot(api.Robot):
         self.strikes = {}
         self.missing = 0
         self.trim = np.zeros(6)
-        self.jaw_seen, self.pushing = [], 0.
+        self.jaw_seen, self.pushing, self.grip_at = [], 0., None        # grip_at: since when the jaw has pushed against something
         self.span = np.array([[getattr(j, k) for j in self.spec.arms[TAG]] for k in ("lower", "upper")])
         self.seen = None                            # per joint: reading when it last changed, goal then, time since when the goal is away from it
         self.past, self.lags, self.calm = [], [], []
         self.was, self.still = None, 0
         self.shook = np.zeros(6)                    # rad, on top of the goals now
-        self.wave, self.gate, self.way = 0., np.zeros(6), np.zeros(6)
+        self.wave, self.gate, self.way, self.tip_goes = 0., np.zeros(6), np.zeros(6), 0.
         self.felt, self.follows, self.stood = None, np.zeros(6, int), np.zeros(6)      # per joint: last reading that differed, how often it has in this rest, and for how long it has not
         self.longest, self.proved = np.zeros(6), np.zeros(6, int)
 
@@ -289,16 +289,17 @@ class ArmRobot(api.Robot):
     def _shake(self, now, dt, phase):
         """A joint whose goal rests shows nothing of an encoder that froze, and then its servo runs away with it. So every goal that has rested for 0.4 s goes to and
         fro a little, and the reading has to follow (_moves). Not in a phase that begins with "+", which listens to the loads. The joints swing together,
-        each beginning in the direction that leaves the fingertips where they are, best in height. That is chosen when the first of them begins, and again when others
-        have joined or left and it is no longer good."""
-        most, rate = self.limits.shake
-        if not most:
+        each in the direction and as far as leaves the fingertips where they are, above all in height (_still_tip). That is chosen when the first of them begins,
+        and again when others have joined or left and it is no longer good. It goes on while the jaw grips, although that turns a standing plate a little: without
+        it an encoder that froze then was noticed up to 2.8 s later, and the fingertip came up to 433 mm away instead of 138 (30 faults each, two mock arms)."""
+        least, _, rate = self.limits.shake
+        if not least:
             return
         self.rests = [x for x in self.rests if now - x[0] < .4] + [(now, self.goal[:6].copy())]
         still = np.ptp([g for _, g in self.rests], axis=0) < .015 if now - self.rests[0][0] > .3 and phase[:1] != "+" else np.zeros(6, bool)
         if self.calm:                               # not while the fingers stand on something. The mean of a whole swing says so
             still &= (np.abs(np.mean([c[1] for c in self.calm[-10:]], axis=0)) < self.touch).all()
-        after = self.wave + .5 * rate * dt / most
+        after = self.wave + .5 * rate * dt / least
         if not self.gate.any() or int(after) > int(self.wave):          # the swing passes its middle
             q, dx = self.reading.q[TAG], self.spec.notes["finger"][1]
 
@@ -306,14 +307,25 @@ class ArmRobot(api.Robot):
                 p, R = self.kin[TAG].fk(x)
                 return p + dx * R[:, 0]
             J = np.array([tip(q + d) - tip(q) for d in 1e-4 * np.eye(6)]).T / 1e-4 * [[1.], [1.], [HIGH]] * still
-            far = np.linalg.norm(J @ WAYS.T, axis=0)
-            if not self.gate.any() or np.linalg.norm(J @ self.way) > 1.5 * far.min():
-                new = WAYS[int(np.argmin(far))]
-                self.stood[new != self.way] = 0.                        # half a swing twice: that joint stands still for longer
+            if not self.gate.any() or np.linalg.norm(J @ self.way) > 1.5 * self.tip_goes + 3e-4:
+                new, self.tip_goes = self._still_tip(J)
+                self.stood[new * self.way <= 0.] = 0.                   # half a swing twice: that joint stands still for longer
                 self.way = new
         self.wave = after if self.gate.any() else 0.
         self.gate = np.clip(self.gate + np.where(still, 1., -1.) * dt / .1, 0., 1.)
-        self.shook = most * 2. / np.pi * np.arcsin(np.sin(np.pi * self.wave)) * self.gate * self.way
+        self.shook = 2. / np.pi * np.arcsin(np.sin(np.pi * self.wave)) * self.gate * self.way
+
+    def _still_tip(self, J):
+        """-> how far each joint swings, with its sign, so that the fingertips move least, and by how much they still do: least squares between the two bounds, by
+        small steps downhill, for every combination of directions."""
+        least, most, _ = self.limits.shake
+        A, a = WAYS[:, None, :] * J, np.full(WAYS.shape, least)
+        step = 1. / max(np.linalg.norm(J, 2) ** 2, 1e-9)
+        for _ in range(60):
+            a = np.clip(a - step * np.einsum("nji,nj->ni", A, np.einsum("nji,ni->nj", A, a)), least, most)
+        far = np.linalg.norm(np.einsum("nji,ni->nj", A, a), axis=1)
+        k = int(np.argmin(far))
+        return WAYS[k] * a[k], float(far[k])
 
     def _moves(self, dt):
         """Does every joint that is shaken follow? Whether a real servo follows so small a goal is not known, and one that does not must not make the arm fall. So
@@ -403,7 +415,7 @@ class ArmRobot(api.Robot):
         most = self.spec.jaws[TAG].max_speed * dt / m.slope(q)
         now = self.clock()
         if grip.force_N is None:
-            self.jaw_seen, self.pushing = [], now
+            self.jaw_seen, self.pushing, self.grip_at = [], now, None
             return g + float(np.clip(m.to_joint(grip.open_m) - g, -most, most))
         effort = grip.force_N * m.slope(q)
         self.jaw_seen = [(t, x) for t, x in self.jaw_seen if now - t < .35] + [(now, q)]
@@ -412,6 +424,7 @@ class ArmRobot(api.Robot):
             speed = max(0., q - self.jaw_seen[0][1]) / span
         still = now - self.pushing > .4 and speed < .05 * most / dt      # a slow jaw is not a stopped one: with a late servo it would stay slow
         touching = still or abs(self.reading.jaw_load[TAG]) >= .5 * effort / self.jaw_full + .05    # 0.05: friction, a guess
+        self.grip_at = (now if self.grip_at is None else self.grip_at) if touching else None
         # A moving jaw trails its goal, so the goal may lead by more until it touches: by 0.4 of full scale, which is what a hard
         # rim then meets at first. A late servo closes slowly this way, but no harder.
         lead = max(effort, 0. if touching else .4 * self.jaw_full) / self.jaw_kp

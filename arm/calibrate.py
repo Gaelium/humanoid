@@ -465,7 +465,7 @@ def main():
             if a.what == "joints":
                 print("Torque stays off: the arm falls where you let go. Stand behind the base and look along the reaching arm.")
                 found = check_joints(arm, a.folder / "joints.json", ask)
-                print("All as in the model. The touches come next." if found["ok"] else "Not as in the model: the arm stays off. Show the agent joints.json.")
+                print("All as in the model. The touches come next." if found["ok"] else "NOT PASSED: something is not as in the model, and the arm stays off. Do this step once more in a new folder. If it says so again, show the agent both joints.json.")
                 if found["ok"] and not a.mock:
                     setup.remember(profile=a.folder / "profile-0.json", joints=a.folder / "joints.json")
             else:
