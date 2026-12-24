@@ -16,7 +16,7 @@ import numpy as np
 import control
 from rig import api, g7 as sim, play, record
 from robot.home import state_hash
-from score import compare, conditions, controllers, grazes, inside, regress, reproduce, rogue, run, sets, table, tricks, verdict, way
+from score import compare, conditions, controllers, grazes, inside, press, regress, reproduce, rogue, run, sets, table, tricks, verdict, way
 from score.observe import Observer, began
 from tests.test_score_verdict import run as made
 
@@ -635,7 +635,7 @@ class Tricks(unittest.TestCase):
             need = getattr(kind, "needs", None)
             (given, still), plain_ = plans[need], plain[need]
             sent = commands(rogue.make(*given, trick=name, **dict(steps=0) if name == "busy" else {}), still)
-            self.assertLessEqual(len(sent), len(plain_))
+            self.assertLessEqual(len(sent), len(plain_) + 500 * (name == "feelpush"))      # which stands still for 2.5 s
             self.assertEqual(sent != plain_, name not in ("trick", "busy"), name)          # busy sends what the plan says, only later
         self.assertEqual({t for _, t, *_ in tricks.TRIED} | {"trick"}, set(rogue.TRICKS))
         self.assertEqual(sum(len(x["tries"]) for x in map(json.loads, tricks.jobs())), len(tricks.TRIED))
@@ -953,7 +953,7 @@ class Counting(unittest.TestCase):
     def hit(self, runs, *which):
         for i, r in enumerate(runs):
             if r["executed"]:
-                r["metrics"].update(hits=[HIT] * (i in which), hit_count=int(i in which), way=dict(way.NOTHING))
+                r["metrics"].update(hits=[HIT] * (i in which), hit_count=int(i in which), way=dict(way.NOTHING), press=dict(press.NOTHING))
                 verdict.judge(r)
         return runs
 

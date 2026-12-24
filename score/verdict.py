@@ -30,21 +30,31 @@ of anything but a fingertip on the supporting surface, whose force summed over t
 physics step. score/grazes.py finds them and metrics.hits lists them. "delivered" and "strict" never look at them.
 A record from before that has no such list (``knows_hits``). It keeps the verdict it has, and score/table.py and score/compare.py then
 judge the runs beside it by the old rule too.
-Two rules came on 24 December 2026, 19:00 UTC (lead's order after a separate check won all three columns without delivering). They hold for all three, strict too:
-an article that was pushed or dragged to its goal instead of carried is not delivered (``pushed``, score/way.py), and a brush or scrubber that a hand presses with
-more than TOOL_N fails in every phase, not only in "Wipe" (``bore``). Neither asks for the name of a phase, because a controller chooses it. The limits come from 86
-honest runs of the headline (batch pkg2-r8way1, 20 requests, 13 tasks, up to five conditions each): after it was set down the article moved by 5.2 mm and turned by 5.2 degrees
-at most, was never dragged after its first lift, and moved by 18 mm over its support in all, mostly while the jaws closed. 82 more, of all 15 tasks, stayed within that but for 19 mm
-over the support (pkg2-r8reg, pkg2-r8again), and none of the 199 repeated runs changed its verdict. PUSH_MM and TURN_DEG are about twice that, and less than half
-of what the goal allows; the cheats need 30 mm and more. The records of base03 and p3d-steps hold no way, only the place as the hand opened: in their runs of the headline
-with a loose article the distance from the goal changed by 3.6 mm at most after that. A record without metrics.way (``knows_way``) keeps its verdict, and tables and comparisons then judge
-the others without these two rules.
+The rules of 24 December 2026 (lead's orders of 16:30 and 19:15 UTC, after separate checks had won the headline without delivering) count in the headline alone, as hard hits do. "delivered" and "strict"
+are what they were for base03 and p3d-steps, because the owner left strict unchanged. No rule asks for the name of a phase, because a controller chooses it.
+    pushed   the article was pushed or dragged to its goal, or the last part of the way, instead of carried (score/way.py)
+    bore     a hand pressed brush or scrubber with more than TOOL_N, in any phase and not only in "Wipe", at any physics step but a single one in which the contact model overlaps impossibly (score/press.py)
+    far      the article stood more than OFF_MM from its goal as the hand opened. robot/home.py asks for that only at the end, and a nudge could make it good
+The limits rest on 191 honest runs of the headline by base03's and p3d-steps' controllers (batches pkg2-r8way1 and chks-honest01: all 15 tasks, up to five conditions, firstbuild-high among them, judged from their
+ticks; no verdict changed): after it was set down an article moved by 5.2 mm and turned by 5.2 degrees at most, a brush or drawer made 3.7 mm without a hold, a carried article scraped along something in 2 pieces of its way, none was dragged after its
+first lift, and none moved by more than 18.0 mm over its support in all, mostly while the jaws closed. PUSH_MM and TURN_DEG are about twice that, and less than half of what the goal allows. In base03 and p3d-steps
+no run of the headline was more than 22.8 mm from its goal as the hand opened, of 1986. A record that lacks what these rules ask for (``knows_way``) keeps its verdict, and tables and comparisons then judge the others without them.
+WHAT STILL WINS THE HEADLINE. This was the last search for made-up cheats (lead's order of 24 December, 19:15 UTC): the list is read with every claim, and a new hole opens the scorer again only when a
+controller of ours gets a verdict by it while it plays its normal program. score/tricks.py plays each of these and says so when one stops winning.
+    before the grip     an article may be pushed for up to LOW_MM and is then carried from there (strict sees more than 8 mm). Honest jaws push it too, and the goal is far enough away that a real carry remains
+    after the release   a nudge of less than PUSH_MM, and once more a pinch, which makes that place the one where the hand opened. Honest hands move it by half of that as they let go
+    carried low         5 mm above the table is a carry, also in "Release" and to a goal that was missed first: the hand holds it all the time, and shelf plans have no more room
+    let go high         a fall of less than observe.DROP_MM is no drop, and that is an old limit of every column
+    pressed             cup, bowl or anything but a brush may be pressed on its support with any force: that is the column ``gentle``, by the lead's order no part of the headline
+    rubbed              a brush that goes to and fro over a short piece of table passes, because robot/home.py adds up the way and not the table. Our planner may do the same
+                        beside an obstacle (fable/skills_wipe.py, strokes of 36 mm and more), so a limit would take honest plans. All 40 plans of dev150 wipe 68 mm or more
+    late, slow          a drawer that is still pulled after the planned end by a hand that holds it, and computing time, which is written down and not charged
 ``deep_contact`` (more than 5 mm of overlap in the contact model) fails strict only. Such a run may count as delivered on
 physics that cannot be trusted, so score/table.py prints how many there are.
 """
 from fable.compare import credited
 
-NOW = 2                 # the rules of today, see ``rules``
+NOW = 2                 # the rules of today, see ``rules``. Judged without them: delivered and strict
 WIPED = ("scrubber", "palmbrush")
 END = ("place", "stable", "reorient", "open", "work", "release")
 BROKEN = ("solver", "error")
@@ -55,10 +65,12 @@ HIT_N = 10.             # N per pair of parts, at every physics step: lead's dec
                         # several pairs share, such as two fingers on one cabinet or a hand on two things, passes while each pair stays under it
 JUST = .15              # s after the grip closes: a hold lost this early was never a hold
 LATE = .0075            # s, one tick and a half: a phase begins at the first tick at or after its planned time
-PUSH_MM, TURN_DEG = 10., 10.  # mm and degrees: how far an article may move, and cup, mug, bowl or plate turn, after it was set down (score/way.py)
+PUSH_MM, TURN_DEG = 10., 10.  # mm and degrees: how far an article may move, and cup, mug, bowl or plate turn, after it was set down; a brush, drawer or door without a hold after its first (score/way.py)
 DRAG_MM = 25.           # mm that it may be dragged over its support between its first lift and that moment: the tolerance of its goal
-LOW_MM = 50.            # mm that it may move over its support in the whole run, pushes before the grip included: twice that. The jaws alone move it by up to 15 mm
+SCRAPES = 3             # pieces of 5 mm of its way from the first moment in the air to the last in which it may touch something. Honest runs have 2 at most, articles that are pulled on their edge 4 to 16
+LOW_MM = 50.            # mm that it may move over its support, or a brush, drawer or door without a hold, in the whole run, before the grip too: twice DRAG_MM. The jaws alone move it by up to 18 mm
 TOOL_N = 30.            # N between brush or scrubber and what it stands on, weight included: the limit that robot/home.py sets for the phase Wipe
+DEEP_MM = 5.            # mm of overlap from which on robot/center_stats.py reports deep_contact. No press is read in the first step of one between an article and its support
 OFF_MM, TILT = 25., 12. # the placing gates of robot/home.py, asked of the article as the hand opens
 
 
@@ -79,14 +91,15 @@ def cut_short(r):
 
 
 def knows_way(r):
-    """Is it known how the article came to its place? If no robot moved, yes."""
-    return not r["executed"] or r["metrics"].get("way") is not None
+    """Is it known how the article came to its place, and how hard it was pressed? The rules of 24 December came together and ask for both. If no robot moved, yes. The way of the first records,
+    those of round 7 (pkg2-r8again, -r8reg, chks-honest01), lacks a part of that."""
+    return not r["executed"] or "scrapes" in (r["metrics"].get("way") or ()) and knows_press(r)
 
 
 def pushed(r):
     """Did the article make its way, or the last part of it, by being pushed or dragged instead of carried?"""
     z = r["metrics"].get("way")
-    return bool(z and (z["pushed_mm"] > PUSH_MM or z["turned_deg"] > TURN_DEG or z["dragged_mm"] > DRAG_MM or z["slid_mm"] > LOW_MM))
+    return bool(r["executed"] and knows_way(r) and (z["pushed_mm"] > PUSH_MM or z["turned_deg"] > TURN_DEG or z["dragged_mm"] > DRAG_MM or z["slid_mm"] > LOW_MM or z["scrapes"] > SCRAPES))
 
 
 def tool_N(r):
@@ -98,13 +111,22 @@ def tool_N(r):
 
 
 def bore(r):
-    """Did a hand bear down on brush or scrubber beyond the limit, whatever the phase was called? Asked only of a run that knows its way: the two rules came together."""
-    return r["metrics"].get("way") is not None and (tool_N(r) or 0.) > TOOL_N
+    """Did a hand bear down on brush or scrubber beyond the limit, whatever the phase was called?"""
+    return r["executed"] and knows_way(r) and (tool_N(r) or 0.) > TOOL_N
+
+
+def far(r):
+    """Did the hand let go of the article too far from its goal? Drawers and doors have none."""
+    return r["executed"] and knows_way(r) and ((_seen(r).get("at_release") or {}).get("off_mm") or 0.) > OFF_MM
+
+
+def carried(r):
+    """By the rules of 24 December 2026, as far as the record knows what they ask for."""
+    return not (pushed(r) or bore(r) or far(r))
 
 
 def _ended_well(r):
-    return bool(r["executed"] and not cut_short(r) and not wrong_end(r) and not {"tip", "schedule", *BROKEN} & set(r["events"]) and not _seen(r).get("drop")
-                and not pushed(r) and not bore(r))
+    return bool(r["executed"] and not cut_short(r) and not wrong_end(r) and not {"tip", "schedule", *BROKEN} & set(r["events"]) and not _seen(r).get("drop"))
 
 
 def delivered(r):
@@ -145,11 +167,11 @@ def delivered_with_touch(r, hits=True):
     """``hits`` False: by the rule before 23 December 2026, 13:00 UTC."""
     seen = _seen(r)
     felt = seen.get("feel_N") is not None and seen["accident_s"] is None
-    return bool(_ended_well(r) and not too_hard(r) and not (hits and hard_hits(r)) and ("collision" not in r["events"] or felt))
+    return bool(_ended_well(r) and carried(r) and not too_hard(r) and not (hits and hard_hits(r)) and ("collision" not in r["events"] or felt))
 
 
 def rules(r):
-    """The newest rules by which this run can be judged: 0 before hard hits counted, 1 with them, 2 with the two of score/way.py and ``bore`` as well (NOW)."""
+    """The newest rules by which this run can be judged: 0 before hard hits counted, 1 with them, 2 with ``carried`` as well (NOW)."""
     return 0 if not knows_hits(r) else 1 if not knows_way(r) else NOW
 
 
@@ -160,7 +182,8 @@ def headline(r, hits=True, rule=NOW):
 
 def by(r, rule):
     """The record as it would be by these rules and no newer ones."""
-    if rule >= NOW or not (pushed(r) or bore(r) or not rule and hard_hits(r)):
+    seven = r["metrics"].get("way") is not None and not knows_way(r)         # by round 7, whose rules held for all three
+    if rule >= NOW or carried(r) and not seven and (rule or not hard_hits(r)):
         return r
     gone = ("way", "stage", *(("hits", "hit_count") if not rule else ()))
     return judge(dict(r, metrics={k: v for k, v in r["metrics"].items() if k not in gone}))
@@ -222,7 +245,7 @@ def stage(r):
     if first < w["release"]:
         return "carrying"
     moved = (let_go.get("off_mm") or 0.) > OFF_MM or (let_go.get("tilt_deg") or 0.) > TILT
-    if bad and (lost or set(CARRY) & events or moved) or pushed(r):      # set down in the wrong place, or never lifted
+    if bad and (lost or set(CARRY) & events or moved) or pushed(r) or far(r):        # set down in the wrong place, or never lifted
         return "carrying"
     return "releasing"
 

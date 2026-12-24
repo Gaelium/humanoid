@@ -9,8 +9,8 @@ job that failed is still a request that was run. Runs whose planner was patched 
 
 Both sides are judged by one rule. Runs from before 23 December 2026, 13:00 UTC hold no list of hard hits (score/verdict.py), and when one side has
 such a run among those that are compared, that rule is left out on both sides, in every comparison of the call, and the output says so.
-python -m score.grazes scans an old batch, so that it can be judged by the new rule. In the same way the two rules of 24 December 2026, 19:00 UTC, on an article that was
-pushed to its goal and on a brush that was pressed too hard, count only when every run that is compared knows how its article was moved. An old batch has to run again for that.
+python -m score.grazes scans an old batch, so that it can be judged by the new rule. In the same way the rules of 24 December 2026, on an article that was
+pushed to its goal or let go too far from it and on a brush that was pressed too hard, count only when every run that is compared knows how its article was moved and pressed. An old batch has to run again for that.
 
 --by gentle asks for more than the headline, on both sides alike: that no hand pressed the article above verdict.PRESS_N on what supports it (score/press.py). That
 is a question of its own and no headline. It is refused when a run on either side does not know its presses, for not recorded is not zero. Without it one line says
@@ -253,9 +253,9 @@ def text(z):
     limit = f"{verdict.HIT_N:g} N"
     rule = (f"  HARD HITS LEFT OUT ON BOTH SIDES, because {lack or 'another comparison of this call has runs without a list of them'}: hits above {limit} without 20 ms of contact in one piece cost neither side the headline here"
             if z["taken_by_hits"] is None else f"  hits above {limit}, however short, count on both sides: they took {z['taken_by_hits'][0]} runs from the first and {z['taken_by_hits'][1]} from the second")
-    unmoved = " and ".join(f"{n} of {of} executed runs of the {side} don't know how the article came to its place" for side, (n, of) in zip(("first", "second"), z["without_way"]) if n)
-    way = (f"  hits above {limit} apart, both sides are judged by the rules before 24 December 2026, 19:00 UTC, because {unmoved or 'another comparison of this call has such runs'}: PUSHES LEFT OUT ON BOTH SIDES"
-           if z["taken_by_way"] is None else f"  an article pushed to its goal and a brush pressed above {verdict.TOOL_N:g} N count on both sides: they took {z['taken_by_way'][0]} runs from the first and {z['taken_by_way'][1]} from the second")
+    unmoved = " and ".join(f"{n} of {of} executed runs of the {side} don't know how the article came to its place or how hard it was pressed" for side, (n, of) in zip(("first", "second"), z["without_way"]) if n)
+    way = (f"  hits above {limit} apart, both sides are judged by the rules before 24 December 2026, because {unmoved or 'another comparison of this call has such runs'}: PUSHES LEFT OUT ON BOTH SIDES"
+           if z["taken_by_way"] is None else f"  an article pushed to its goal or let go more than {verdict.OFF_MM:g} mm from it and a brush pressed above {verdict.TOOL_N:g} N count on both sides: they took {z['taken_by_way'][0]} runs from the first and {z['taken_by_way'][1]} from the second")
     gone = [f"  NOT POOLED: {n}, which {x} of {z['both']} requests lack in the first and {y} in the second" for n, (x, y) in z["dropped"].items()]
     few = [f"  only {z['tasks_changed']} of {z['tasks']} tasks changed: the interval over tasks is too narrow then (it held the truth in 77 to 79% of trials, not in 95)"] if z["tasks95_points"] and 0 < z["tasks_changed"] < 3 else []
     out = [f"{z['names'][0]} against {z['names'][1]}, simulated, {z['rooms']} rooms, delivered with touch" + f" AND NO PRESS ABOVE {z['press_limit_N']:g} N, which is not the headline" * (z["by"] == "gentle"), rule, *([way] if z["taken_by_hits"] is not None else []), *cut,

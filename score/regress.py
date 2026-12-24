@@ -101,7 +101,7 @@ def main():
     old = json.loads(REFERENCE.read_text())
     same, changed = compare(old["runs"], new)
     first = next(iter(old["runs"].values()))
-    age = 0 if "hits" not in first else 1 if "way" not in first else verdict.NOW       # the newest rules that the reference knew
+    age = 0 if "hits" not in first else 1 if not any("scrapes" in (r.get("way") or ()) for r in old["runs"].values()) else verdict.NOW       # the newest rules that the reference knew
     through = [x for x in changed if x not in compare(old["runs"], before[age])[1]] if age < verdict.NOW else []
     why = "hard hits count now" if not age else "pushes and pressed brushes count now"
     for c in CONDITIONS:

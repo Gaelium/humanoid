@@ -22,10 +22,11 @@ of the trials, not in 95), and for a step that helps only one or two tasks (77 t
 delivered the draws see nothing, so the row then gives a one-sided bound: ">=78%" with 15 tasks, because 15 tasks that all work would still be
 seen in 2.5% of the draws if only 78% of such tasks worked. "<=22%" is the same for none at all.
 
-Hard hits (verdict.HIT_N) count in the headline since 23 December 2026, 13:00 UTC, and the table says how many runs that rule took from it. Since 24 December, 19:00 UTC
-a run whose article was pushed to its goal (score/way.py) isn't delivered, nor is one that presses a brush or scrubber above verdict.TOOL_N in any phase, and the table
-says what these two took. When some of the runs are older and lack what a rule asks for, all are judged by the newest rules that every run can be judged by, and the table says
-so. score/grazes.py can scan an old batch for hits. How an article was moved can't be found out afterwards: such a batch has to run again.
+Hard hits (verdict.HIT_N) count in the headline since 23 December 2026, 13:00 UTC, and the table says how many runs that rule took from it. Since 24 December
+it also asks that the article was carried to its goal and not pushed (score/way.py), stood near it as the hand opened, and that no brush or scrubber was pressed above verdict.TOOL_N in any phase. The table
+says what these rules took. "delivered" and "strict" ask for none of that. When some of the runs are older and lack what a rule asks for, all are judged by the newest rules that every run can be judged by, and the
+table says so. score/grazes.py can scan an old batch for hits. How an article was moved can't be found out afterwards: such a batch has to run again, unless it kept its ticks (metrics.track, score.way.again).
+What still wins the headline without being worth it stands in score/verdict.py.
 
 The line on computing time holds the longest step and the total of all steps, because a controller that computes for 24 s in slices of 30 ms shows no long step.
 
@@ -191,8 +192,8 @@ def unknown(ran):
     if not all(map(verdict.knows_hits, ran)):
         return (f"HARD HITS NOT COUNTED: {sum(not verdict.knows_hits(r) for r in ran)} of {len(ran)} executed runs hold no list of them, so every headline here is by the rule before 23 December 2026, "
                 f"13:00 UTC, which lets a hit without 20 ms of contact in one piece pass at any force, and an article that was pushed to its goal (python -m score.grazes --help scans such a batch)")
-    return (f"PUSHES NOT COUNTED: {sum(not verdict.knows_way(r) for r in ran)} of {len(ran)} executed runs don't know how the article came to its place, so every verdict here is by the rules before "
-            f"24 December 2026, 19:00 UTC, which let an article that was pushed to its goal pass, and a brush at any force outside the phase Wipe (score/way.py)")
+    return (f"PUSHES NOT COUNTED: {sum(not verdict.knows_way(r) for r in ran)} of {len(ran)} executed runs don't know how the article came to its place or how hard it was pressed, so every headline here is by the "
+            f"rules before 24 December 2026, which let an article that was pushed to its goal pass, and a brush at any force outside the phase Wipe (score/way.py)")
 
 
 def hard(runs):
@@ -204,13 +205,13 @@ def hard(runs):
             taken[f"{who(r)}, {r['condition']['name']}"].append(r["request"]["index"])
     peaks = [max(z["peak_N"] for z in verdict.hard_hits(r)) for r in ran if verdict.hard_hits(r)]
     return dict(limit_N=verdict.HIT_N, runs=len(ran), known=sum(map(verdict.knows_hits, ran)), over_limit=len(peaks), peak_N=max(peaks, default=None),
-                taken=sum(map(len, taken.values())), taken_from={k: sorted(v) for k, v in taken.items()})
+                deep=sum("deep_contact" in r["events"] for r in ran if verdict.hard_hits(r)), taken=sum(map(len, taken.values())), taken_from={k: sorted(v) for k, v in taken.items()})
 
 
 def hitting(p):
     where = "; ".join(f"{k}: {', '.join(map(str, v))}" for k, v in p["taken_from"].items())
     return (f"hit limit {p['limit_N']:g} N for every other forbidden contact, at any physics step, however short: {p['over_limit']} of {p['runs']} executed runs went over it"
-            + f", highest peak {p['peak_N'] or 0:.0f} N" * bool(p["over_limit"]) + f"\nTHE RULE FOR HARD HITS TOOK {p['taken']} RUNS FROM THE HEADLINE" + f" ({where})" * bool(where))
+            + f", highest peak {p['peak_N'] or 0:.0f} N" * bool(p["over_limit"]) + f", in {p['deep']} of them the contact model also overlapped by more than {verdict.DEEP_MM:g} mm (deep_contact)" * bool(p["deep"]) + f"\nTHE RULE FOR HARD HITS TOOK {p['taken']} RUNS FROM THE HEADLINE" + f" ({where})" * bool(where))
 
 
 def most(values, runs):
@@ -220,25 +221,26 @@ def most(values, runs):
 
 
 def carrying(runs):
-    """How the article came to its place: how many executed runs pushed it or bore down on a brush, and what the two rules took."""
+    """How the article came to its place: how many executed runs pushed it, let it go too far from its goal or bore down on a brush, and what these rules took from the headline."""
     ran = [r for r in runs if r["executed"]]
     known, lost = [r for r in ran if verdict.knows_way(r)], defaultdict(list)
     for r in known:
         if verdict.headline(r, rule=1) and not r["delivered_with_touch"]:
             lost[f"{who(r)}, {r['condition']['name']}"].append(r["request"]["index"])
-    won, was = [r for r in known if r["delivered_with_touch"]], [(verdict.by(r, 1), r) for r in known]
-    far, turned, tool = (most([f(r) for r in won], won) for f in (lambda r: r["metrics"]["way"]["pushed_mm"], lambda r: r["metrics"]["way"]["turned_deg"], verdict.tool_N))
-    return dict(limit_mm=verdict.PUSH_MM, limit_deg=verdict.TURN_DEG, drag_limit_mm=verdict.DRAG_MM, low_limit_mm=verdict.LOW_MM, tool_limit_N=verdict.TOOL_N, runs=len(ran), known=len(known), pushed=sum(map(verdict.pushed, known)), bore=sum(map(verdict.bore, known)),
-                taken=sum(map(len, lost.values())), taken_from={k: sorted(v) for k, v in lost.items()}, taken_delivered=sum(a["delivered"] and not b["delivered"] for a, b in was), taken_strict=sum(a["strict"] and not b["strict"] for a, b in was),
-                most_mm=far[0], most_mm_in=far[1], most_deg=turned[0], most_deg_in=turned[1], tool_N=tool[0], tool_in=tool[1])
+    won, way = [r for r in known if r["delivered_with_touch"]], lambda k: lambda r: r["metrics"]["way"][k]
+    far, turned, scraped, low, tool = (most([f(r) for r in won], won) for f in (way("pushed_mm"), way("turned_deg"), way("scrapes"), way("slid_mm"), verdict.tool_N))
+    return dict(limit_mm=verdict.PUSH_MM, limit_deg=verdict.TURN_DEG, drag_limit_mm=verdict.DRAG_MM, low_limit_mm=verdict.LOW_MM, scrape_limit=verdict.SCRAPES, far_limit_mm=verdict.OFF_MM, tool_limit_N=verdict.TOOL_N, runs=len(ran), known=len(known), pushed=sum(map(verdict.pushed, known)), bore=sum(map(verdict.bore, known)), far=sum(map(verdict.far, known)),
+                taken=sum(map(len, lost.values())), taken_from={k: sorted(v) for k, v in lost.items()},
+                most_mm=far[0], most_mm_in=far[1], most_deg=turned[0], most_deg_in=turned[1], most_scrapes=scraped[0], most_scrapes_in=scraped[1], most_low_mm=low[0], most_low_in=low[1], tool_N=tool[0], tool_in=tool[1])
 
 
 def coming(p):
     where = "; ".join(f"{k}: {', '.join(map(str, v))}" for k, v in p["taken_from"].items())
-    return (f"push limit {p['limit_mm']:g} mm for an article that was set down, {p['limit_deg']:g} degrees for a dish, {p['drag_limit_mm']:g} mm for dragging between lift and that, {p['low_limit_mm']:g} mm over its support in the whole run; brush and scrubber {p['tool_limit_N']:g} N in every phase: "
-            f"{p['pushed']} of {p['runs']} executed runs pushed or dragged it, {p['bore']} pressed too hard\nTHESE RULES TOOK {p['taken']} RUNS FROM THE HEADLINE" + f" ({where})" * bool(where)
-            + f", {p['taken_delivered']} from delivered and {p['taken_strict']} from strict"
-            + (f"; the most in a run of the headline {p['most_mm']:.1f} mm ({p['most_mm_in']}), {p['most_deg']:.1f} degrees" if p["most_mm"] is not None else "")
+    return (f"push limit {p['limit_mm']:g} mm for an article that was set down, and for a brush, drawer or door that was let go, {p['limit_deg']:g} degrees for a dish; {p['drag_limit_mm']:g} mm for dragging between lift and set-down, {p['scrape_limit']} scrapes on the way, "
+            f"{p['low_limit_mm']:g} mm over its support or without a hold in the whole run; {p['far_limit_mm']:g} mm from the goal as the hand opens; brush and scrubber {p['tool_limit_N']:g} N in every phase: "
+            f"{p['pushed']} of {p['runs']} executed runs pushed or dragged it, {p['far']} let it go too far away, {p['bore']} pressed too hard\nTHESE RULES TOOK {p['taken']} RUNS FROM THE HEADLINE" + f" ({where})" * bool(where)
+            + ", and none from delivered or strict, which don't ask for them"
+            + (f"; the most in a run of the headline {p['most_mm']:.1f} mm ({p['most_mm_in']}), {p['most_deg']:.1f} degrees, {p['most_scrapes']} scrapes, {p['most_low_mm']:.1f} mm in the whole run" if p["most_mm"] is not None else "")
             + (f", {p['tool_N']:.1f} N on a brush or scrubber" if p["tool_N"] is not None else ""))
 
 
