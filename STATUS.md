@@ -36,7 +36,7 @@ depth frame. **Delivered with touch** of 150 (familiar + unfamiliar):
 | 5 Hand | Merged: CAD of both sizes, 8 print plates with pictures, printing order, grip bench, toe model. **The coupon plates may be printed when the owner is back; no whole hand yet**: that waits for the coupons and two queued tests. A pair costs about $221 with tax and duty, plus a $5 servo board. By calculation the wrist screw joint breaks in a 50 mm fall | Two agents followed the printing page as the owner would: coupons may be printed |
 | 6 Body | Merged. With 10% reserve: `outboard155` $5,988, AhaRobot $5,595 (no commercial use), XLeRobot $3,558. Plans of 150: 135, 134, 3. Scored comparison queued, no recommendation yet | Sums, licences, models, tipping |
 
-- After the last merge: TESTLINE
+- After the last merge 540 tests ran, all OK (2 skipped), and 60 of 60 regression runs kept their final state.
 - Heat: 4 workers peak at 85 °C, 8 failed at 92 °C. A full GPU load halves the CPU rate.
 - Cross-machine check: 158 of 159 rows equal so far, 284 queued, bar 435 of 443.
 - Clips in `work/films/sim/`: the mock arm with block, spoon and a stop on overheating; the baseline as a first build, familiar (10 of 15 delivered) and unfamiliar rooms (5 of 15), and an arm hitting the
@@ -45,7 +45,7 @@ depth frame. **Delivered with touch** of 150 (familiar + unfamiliar):
 ## Until about 1 January 2027 (owner away from the robot)
 
 1. Score package 3's steps one at a time against the baseline, each checked by a separate agent.
-2. Close package 4's last safety points, and finish the body comparison of package 6.
+2. Finish round 4 of package 4 (running: no needless stops, hold the pose instead of dropping it when only a reading is in doubt), and the body comparison of package 6.
 3. More progress clips as steps are verified.
 
 ## Blocked until the owner is back
