@@ -1,7 +1,7 @@
 """Finished queue batches -> the data files in arm/results/ and a short text.
 
-    python -m arm.collect 15 feel=12 reg=12             batches pkg4-fault15, ..., pkg4-feel12, pkg4-reg12. Unfinished ones are named and leave their file alone.
-    python -m arm.collect 15 feel=12 reg=12 --print     text only
+    python -m arm.collect 15 cal=16 mile=16 feel=12 reg=12        batches pkg4-fault15, ..., pkg4-cal16, ... Unfinished ones are named and leave their file alone.
+    python -m arm.collect 15 cal=16 mile=16 feel=12 reg=12 --print   text only
 """
 import json
 import sys
@@ -13,7 +13,7 @@ from simq import store
 from . import faults, predict, sweep, trial
 from .kin import HERE
 
-JOBS = dict(fault=3, replay=1, named=1, cast=3, sweep=21, sweepplain=1, cal=5, mile=9, feel=12, reg=30)       # how many each batch of the last order has
+JOBS = dict(fault=3, replay=1, named=1, cast=3, sweep=21, sweepplain=1, cal=6, mile=9, feel=12, reg=30)       # how many each batch of the last order has
 BEFORE = "int-h5reg2"           # the lead's 30 requests, two conditions each, before this track changed rig/play.py and rig/api.py
 CLIPS = "The mock block and the mock spoon: in the rehearsal batch the job of that object with the lowest seed, its first try. The fault: in the fault batch the first kind in the order of arm.faults.KINDS at the moment \"carrying\"."
 # Fixed on 23 December 2026, before any run of these batches had begun, for clip 6 of the film plan. Whether the try worked plays no part in it.
@@ -130,7 +130,7 @@ def main(suffix, save=True, others={}):
             (HERE / "results" / f"{name}.json").write_text(json.dumps(z, indent=1) + "\n")
         for line in tell(kind, z):
             print("  " + line)
-    if save and {"mile", "fault"} <= ready:
+    if save and {"mile", "fault"} <= ready:          # the first rehearsal, pkg4-mile15: the rule was written for it, so a later one with a better fit changes no clip
         (HERE / "results" / "clip6.json").write_text(json.dumps(clip6(f"pkg4-mile{suffix}", f"pkg4-fault{suffix}"), indent=1) + "\n")
 
 

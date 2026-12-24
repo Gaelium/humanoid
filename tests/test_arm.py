@@ -668,6 +668,23 @@ class Numbers(unittest.TestCase):
             for n, z in zip(("shoulder_lift", "elbow_flex", "wrist_flex", "wrist_yaw_joint"), zero[1:]):
                 self.assertTrue(f["zero"][n]["lo"] <= z <= f["zero"][n]["hi"], (seed, n, z, f["zero"][n]))
 
+    def test_one_odd_touch_does_not_spoil_a_zero(self):
+        """Hidden arm 212 of pkg4-mile15: three touches at two crosses did not fit the rest, so its wrist flex was thrown away, and the forecast then
+        expected 65% where the arm did 20 of 20."""
+        c = dict(delay_ms=15, friction_scale=1.5, jaw_zero_mrad=-10, low_mm=-1, mu_scale=.75, play_mrad=12, pos_mm=3, zero_mrad=15)
+        with tempfile.TemporaryDirectory() as tmp:
+            calibrate.hidden_arm(tmp, c, 212, place_error=np.random.default_rng([212, 9]).uniform(-1., 1., 3) * [.01, .01, .05], moves=False)
+            f = fit.fit(tmp)
+        touch = f["measured"]["touch"]
+        self.assertTrue(1 <= len(touch["odd"]) <= 3, touch["odd"])
+        self.assertEqual(touch["touches"], 18 - len(touch["odd"]))
+        self.assertLess(touch["misfit"], fit.ODD)
+        self.assertLess(touch["zero"]["wrist_flex"]["alone"], .020)
+        self.assertNotIn("zero_mrad.wrist_flex", f["unknown"])
+        self.assertIn("zero_mrad.wrist_roll", f["unknown"])
+        self.assertLess(f["ranges"]["zero_mrad"][1], 20.)
+        self.assertFalse([k for k in predict.jobs(f)[0]["assumed"] if k.startswith("zero")])
+
     def test_the_forecast_s_tries_were_not_used_for_tuning(self):
         arms = {a for j in predict.jobs() for a in j["arms"]}
         self.assertFalse(arms & ({*range(1, 201)} | {*range(5000, 7020)}))

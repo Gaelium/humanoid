@@ -38,7 +38,10 @@ from .simbus import OBJECTS
 
 TOOL = TouchTool("grip_edge", (-.010, 0., .104), "tip edge of the fixed finger's grip face, mid-width; the same in both jaw models")
 SIDES = {"L": -1., "R": 1.}
-SEEN = .020                         # rad; a zero known less well than this is reported as unknown and left alone
+SEEN = .040                         # rad; a zero known less well than this is reported as unknown and stays as somebody set it by eye, which is about 50 mrad
+                                    # (predict.BY_EYE). Of 300 mock arms the least known wrist flex had 21 mrad, and the best known roll 105
+ODD = 1.8                           # misfit, in touch noises, above which the touch that fits worst is left out, three at most. On a mock arm with 12 mrad of play
+                                    # the play of one joint can settle on the other side at a cross, and that one touch moved the wrist's zero by up to 73 mrad
 PLAY = .015                         # rad: a joint whose own weight, not the hand, chooses the side hides its play from the touches, and up to 0.8 of it
                                     # looks like a zero error (mock arms, 30 for each play). So at least this much stays possible. Upper end of
                                     # arm/predict.py's assumption. Play that does show still shifts the wrist by up to half of itself
@@ -77,24 +80,34 @@ def fit_touches(q, labels):
         return arm.points(links(x)) - frames.apply(pose(x), s)
     yaw = frames.yaw_of(first.T_base_S[:3, :3])
     start = np.r_[-first.offsets_rad[1:], .005, first.T_base_S[0, 3], first.T_base_S[1, 3], yaw]
-    r = least_squares(lambda x: (miss(x) * w).ravel(), start, x_scale=np.r_[np.full(6, .005), .005, .005, .01], method="trf")
+
+    def solve(use, x0=start):
+        return least_squares(lambda x: (miss(x)[use] * w).ravel(), x0, x_scale=np.r_[np.full(6, .005), .005, .005, .01])
+
+    def off(r):
+        return float(np.sqrt(r.fun @ r.fun / (r.fun.size - r.x.size)))
+    use = np.ones(len(q), bool)
+    r = solve(use)
+    while off(r) > ODD and use.sum() > max(12, len(q) - 3):
+        without = {k: solve(use & (np.arange(len(q)) != k)) for k in np.flatnonzero(use)}
+        k = min(without, key=lambda k: off(without[k]))
+        use[k], r = False, without[k]
     df = r.fun.size - r.x.size
-    scale = max(1., float(r.fun @ r.fun) / df)      # never tighter than the touch noise assumed
+    scale = max(1., off(r) ** 2)                    # never tighter than the touch noise assumed
     se = np.sqrt(np.diag(np.linalg.pinv(r.jac.T @ r.jac)) * scale)
     # Tip error at a cross that did not take part: leave both touches of a cross out in turn.
     out = np.zeros((0, 3))
-    for n in sorted({x[:2] for x in labels}):
-        keep = np.array([x[:2] != n for x in labels])
-        if keep.sum() * 3 > r.x.size + 3:
-            z = least_squares(lambda x: (miss(x)[keep] * w).ravel(), r.x, x_scale=np.r_[np.full(6, .005), .005, .005, .01])
-            out = np.vstack([out, miss(z.x)[~keep]])
+    for n in sorted({x[:2] for x, u in zip(labels, use) if u}):
+        here = np.array([x[:2] == n for x in labels])
+        if (use & ~here).sum() * 3 > r.x.size + 3:
+            out = np.vstack([out, miss(solve(use & ~here, r.x).x)[use & here]])
     play = interval(r.x[5], se[5], df)
     zero = {n: interval(x, e, df) for n, x, e in zip(K.JOINTS[1:], r.x[:5], se[:5])}
     # lo and hi hold the true zero even then. Such an error is shared by the joints and by the sheet's pose, so most of it cancels at the fingertip: that is left_out_m.
     # A forecast draws the joints one by one, where nothing cancels, so it takes the narrower ``alone``.
     hidden, shy = max(PLAY - r.x[5], .5 * r.x[5], 0.), .5 * max(0., PLAY - r.x[5])
     return dict(zero={n: dict(z, lo=z["lo"] - hidden, hi=z["hi"] + hidden, alone=.5 * (z["hi"] - z["lo"]) + shy) for n, z in zero.items()}, play=dict(play, lo=max(0., play["lo"]), hi=max(PLAY, play["hi"])),
-                sheet=pose(r.x), touches=len(q), misfit=float(np.sqrt(r.fun @ r.fun / df)), left_out_m=out)
+                sheet=pose(r.x), touches=int(use.sum()), odd=[x for x, u in zip(labels, use) if not u], misfit=off(r), left_out_m=out)
 
 
 # --- the joint check's poses ---------------------------------------------------------------------
@@ -242,7 +255,7 @@ def fit(folder):
                 unknown[f"zero_mrad.{n}"] = f"touches give it only within {1e3 * width[n]:.0f} mrad: the touch point lies near its axis"
             out["zero_ticks"] = offsets_to_zero_ticks(prof, [f"{side}_{n}" for n in known], np.array([-f["zero"][n]["value"] for n in known]))
             out["sheet"] = f["sheet"]
-            half = max((width[n] for n in known), default=SEEN)
+            half = float(np.sqrt(np.mean([width[n] ** 2 for n in known]))) if known else SEEN      # one number for all joints, with the same uncertainty in total
             place = hand.get("place_mm", PLACE_MM)
             plane, up = 1e3 * np.hypot(*lost[:, :2].T), 1e3 * lost[:, 2]
             # What is left once the fitted zeros are in the profile.
