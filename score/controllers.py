@@ -87,20 +87,25 @@ def known(case, room, **options):
 
 
 def camera(case, calibration, image, *other, mug="direct", cabinet=False, rears=False, second=False, **options):
-    """``cabinet``, ``rears``: package 3, see more of the room in the same frame (control/see.py). ``second``: and in ``other``, the calibration
+    """``mug``: "either" fits the shape of a mug where the direct look at its stem finds none. ``cabinet``, ``rears``: package 3, see more of the room in the same frame (control/see.py). ``second``: and in ``other``, the calibration
     and image of the second camera."""
     from fable import sight
     from robot.depth_pose import Unseen
-    if mug not in ("direct", "fitted"):
-        raise ValueError("mug is direct or fitted")
+    if mug not in ("direct", "fitted", "either"):
+        raise ValueError("mug is direct, fitted or either")
     if len(other) != 2 * bool(second):
         raise ValueError("The switch second goes with one further frame")
     try:
-        if case["task"] == "mug" and mug == "direct":
+        room = None
+        if case["task"] == "mug" and mug != "fitted":
             from cxsense import optics, rim
             frame, note = optics.Frame(calibration, image), {}
-            room = rim.direct(frame, rim.body(frame, note), note)
-        else:
+            try:
+                room = rim.direct(frame, rim.body(frame, note), note)
+            except Unseen:
+                if mug == "direct":
+                    raise
+        if room is None:
             room, _ = sight.estimate(case["task"], calibration, image, sides=True)
     except Unseen as why:
         return Plan(refusal="not_seen", info=dict(unseen=str(why)))

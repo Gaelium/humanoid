@@ -25,6 +25,7 @@ steps    roomy, wide, feel15 and centre, for the camera also cabinet and rears
 camera alone, 150 jobs each:
 cabinet  the overhead cabinet from the same frame (control/see.py)         rears    cabinet, and the partitions beside the back wall
 second   rears, and a second depth camera on the left post: hardware the robot does not have, scored apart
+mug      a mug whose stem the robot does not find in its frame is fitted by its shape instead of refused. Changes mugs refused as not_seen alone
 steps-eye        steps and the depth camera on the hand: jobs need "hand": "eyed" beside "eye". New hardware for the home robot, scored apart
 steps-eye-retry  the same, and a second attempt after a failed grip (control/retry.py)
 Compare the last two with steps, not only with base03. centre can change bowl, plate and bin only, wide only what is refused today. rears

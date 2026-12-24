@@ -692,8 +692,23 @@ class Scored(unittest.TestCase):
         self.assertFalse(hasattr(plant, "one"))     # there is no other entry for these runs
 
 
+class Seen(unittest.TestCase):
+    def test_a_mug_whose_stem_is_hidden_is_fitted_only_when_asked(self):
+        from cxsense import optics, rim
+        from fable import sight
+        from robot.depth_pose import Unseen
+        case, room = dict(task="mug"), dict(item="mug")
+        with patch.object(optics, "Frame"), patch.object(rim, "body", side_effect=Unseen("stem_unknown")), patch.object(sight, "estimate", return_value=(room, None)) as fit, \
+                patch.object(controllers, "_plan", side_effect=lambda case, room, options, *a: controllers.Plan(believed=room)):
+            self.assertEqual(controllers.camera(case, None, None).refusal, "not_seen")
+            fit.assert_not_called()
+            self.assertEqual(controllers.camera(case, None, None, mug="either").believed, room)
+            fit.side_effect = Unseen("nothing")
+            self.assertEqual(controllers.camera(case, None, None, mug="either").refusal, "not_seen")
+
+
 class Lists(unittest.TestCase):
-    SECOND = "roomy", "feel15", "centre", "wide", "cabinet", "rears", "second", "steps", "steps-eye", "steps-eye-retry"
+    SECOND = "roomy", "feel15", "centre", "wide", "cabinet", "rears", "second", "steps", "steps-eye", "steps-eye-retry", "mug"
 
     def test_every_comparison_runs_the_baseline_requests_with_its_own_options_alone(self):
         rigid, soft = dict(feel=True), dict(feel=dict(give=2.8))
@@ -711,7 +726,7 @@ class Lists(unittest.TestCase):
         feel15, eyes, near = dict(feel=dict(beside=.015)), dict(cabinet=True, rears=True), dict(roomy=True, wide=True)
         both = lambda p: dict(known=p, camera=p)
         want = dict(roomy=(both(dict(roomy=True)), None), feel15=(both(None), feel15), centre=(both(None), dict(centre=True)), wide=(both(dict(wide=True)), None),
-                    cabinet=(dict(camera=dict(cabinet=True)), None), rears=(dict(camera=eyes), None), second=(dict(camera=dict(eyes, second=True)), None),
+                    cabinet=(dict(camera=dict(cabinet=True)), None), mug=(dict(camera=dict(mug="either")), None), rears=(dict(camera=eyes), None), second=(dict(camera=dict(eyes, second=True)), None),
                     steps=(dict(known=near, camera=dict(near, **eyes)), dict(feel15, centre=True)))
         want["steps-eye"] = want["steps"][0], dict(want["steps"][1], eye=True)
         want["steps-eye-retry"] = want["steps"][0], dict(want["steps"][1], eye=True, retry=True)
