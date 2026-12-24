@@ -2,7 +2,7 @@
 
 Entry for simq: study_gentle.trace:one, with the parameters of score.run:one and
     watch   true: keep every second tick of the phases in WATCH in runs[n]["trace"] (columns COLS)
-    fault   {"kind": dead | stuck | poor | drift | late, "hand": "ab", "from_s": 0, "size": ...}: what the controller reads from the cell instead
+    fault   {"kind": dead | stuck | poor | drift | late, "hand": "ab", "from_s": 0, "size": ..., "of": cell | load}: what the controller reads instead
 Everything here is simulation side. The controller gets nothing of it but the readings with the fault, and the verdicts are those of score.run.
 """
 from dataclasses import replace
@@ -66,15 +66,25 @@ class Trace:
 
 
 class Cell:
-    """A broken load cell: changes Reading.wrist_N, and nothing in the world."""
+    """A broken load cell: changes Reading.wrist_N, and nothing in the world. With ``of="load"`` the motor loads instead: dead, stuck, poor or nan."""
 
-    def __init__(self, robot, kind, hand="ab", from_s=0., size=None):
+    def __init__(self, robot, kind, hand="ab", from_s=0., size=None, of="cell"):
+        self.of = of
         self.robot, self.kind, self.hand, self.since, self.size = robot, kind, hand, from_s, size
         self.read, self.held, self.rng, self.late = robot._read, None, np.random.default_rng(20261224), []
         robot._read = self
 
     def __call__(self):
         r = self.read()
+        if self.of == "load":
+            if r.t < self.since:
+                return r
+            load = {k: np.array(v, dtype=float) for k, v in r.load.items()}
+            self.held = self.held or load
+            for k in self.hand:
+                load[k] = {"dead": lambda: 0. * load[k], "stuck": lambda: self.held[k], "nan": lambda: load[k] * np.nan,
+                           "poor": lambda: load[k] + (self.size or .1) * self.rng.normal(size=len(load[k]))}[self.kind]()
+            return replace(r, load=load)
         x, z = dict(r.wrist_N), self.size
         self.late = [*self.late[-400:], dict(x)]
         if r.t >= self.since:

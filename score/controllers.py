@@ -5,7 +5,7 @@ camera  one depth frame from the stowed robot, then the same planner on the esti
         mode S (one frame plus near side planes) with the direct mug estimator of cx/join.py, called without the
         git checks of that module. It does not see the overhead cabinet, and it guesses mass and friction.
 
-Switches of the planning step ("planner" in a job, all off): roomy and wide (both controllers), cabinet, rears and second (camera only). Package 3
+Switches of the planning step ("planner" in a job, all off): roomy, wide and land (both controllers), cabinet, rears and second (camera only). Package 3
 writes them. ``second`` is a second depth camera on the left post, for obstacles alone: hardware that the home robot does not have, so it is
 never the default and is scored apart.
 
@@ -52,7 +52,7 @@ def _plan(case, room, options, think_s=0.):
     "python: reason", which is right but slow. ``think_s``: seconds that a switch of seeing took; the robot stands still for them."""
     from fable import skills
     options = dict(options)
-    fast, wide, extra = options.pop("fast", True), options.pop("wide", False), {}
+    fast, wide, extra, pause = options.pop("fast", True), options.pop("wide", False), {}, options.pop("land", 0.)
     if fast:
         from rig.planner import accelerate
     if options.pop("roomy", False):             # package 3: ask for more clearance first
@@ -75,6 +75,9 @@ def _plan(case, room, options, think_s=0.):
         think_s += info["wide"].get("think_s", 0.)
     if prog is not None and think_s:
         prog.notes["think_s"] = round(think_s, 2)
+    if prog is not None and pause:              # package 3: seconds before the release in which control/gentle.py looks for the support
+        from control import gentle
+        info["land_s"] = pause if gentle.land(prog, pause) else 0.
     if skill is None:
         return Plan(refusal="unsupported_task", believed=room, info=info)
     if prog is None or not prog.check["feasible"]:

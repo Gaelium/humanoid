@@ -1,0 +1,243 @@
+"""Set things down without pressing: the hands give way upward while the support pushes back, and lower the last millimetres slowly.
+
+Where presses above 10 N came from in the runs of p3d-steps (study_gentle/, batch gentle-diag01)
+  grip    a hand on a dish is off sideways, one fingertip stands on the leaning wall and climbs it while the jaws close and ``centre`` moves the hand. The arm
+          is stiff, about 22 N/mm: 10 to 50 N for about a second
+  place   the article hangs a millimetre lower in the hand than planned, or arrives at 5 mm/s: the arm drives it into the support until the jaws open
+  open    it hangs a millimetre higher, falls when the jaws open and is hit by a finger that still touches it
+
+What this part does, each a switch of Settings
+  grip    from the first contact of the jaws until the lift every hand rises at a speed that grows with the upward force on it
+  place   the article arrives ``hover`` above the planned place, sinks at ``creep`` until the support carries ``touch`` of it, waits there, and gives way upward
+          if the force grows, also while the jaws open. It needs the segment "Land" that the planner switch ``land`` puts before "Release" (score/controllers.py)
+
+The upward force comes from the load cell where the hand points down, and from the loads of the three wrist joints where it is level: there the cell looks
+along the table, and the wrist pitch carries the article on a lever of 0.15 m. Both are tared just before, so weight and drift don't count.
+Height corrections stay to the end of the run, as those of feel do: the dish hangs as much lower in the hand as the hand has risen.
+"""
+from collections import deque
+from dataclasses import dataclass
+
+import numpy as np
+
+from fable.program import Segment
+
+from . import feel
+from .core import Part
+
+DOWN = .5                       # share of the approach axis that points down from which on the cell is used
+OWN = ("bowl", "plate")         # these programs land by a feedback of their own (fable.skills_bimanual.Landing)
+SKIP = ("drawer", "cupboard", "scrubber", "palmbrush")      # nothing is set down, or the program presses on purpose and regulates that itself
+
+
+@dataclass(frozen=True)
+class Settings:
+    grip: bool = True
+    place: bool = True
+    gain: float = .0006         # m/s per N of push above ``free``. The arm has 22 N/mm and the readings are 50 ms late: twice this begins to swing
+    free: float = 1.            # N that a hand may push without giving way
+    blind: float = 3.           # the same where only the wrist motors tell: their friction hides so much
+    fast: float = .012          # m/s, fastest way up
+    rise: float = .0045         # m, most that a hand gives way while the jaws close. The dish then hangs as much lower in the hand, and at 5.3 mm one slipped out
+    noisy: float = .6           # N, scatter of the tare above which a reading is not used. A good cell has 0.15
+    hover: float = .0015        # m above the planned place at the end of "Place"
+    depth: float = .0012        # m below it where the search for the support ends
+    creep: float = .0015        # m/s. A mug that lands flat gives 13 N at 7 mm/s and 10 N at 2.5
+    touch: float = 1.           # N of push on the support, beyond the weight in the hand, at which it counts as found
+    stiff: float = 23e3         # N/m of the lift, whose lag behind its command is the quicker sign where the hand is level. A figure of this robot
+    margin: float = 2.          # N that this sign must be stronger where the cell works too
+    near: float = .010          # m above the planned place from which on a push is the support
+    air: float = .003           # m above it down to which the lag of the lift in free air is learned
+    tare: float = .20           # s
+    trace: bool = False         # keep what the part saw and did in the log, every fourth tick of the set-down
+
+
+def land(prog, seconds):
+    """Put a pause named "Land" of so many seconds before the release of a planned program. The scorer's windows come from the program and move with it.
+    -> was it put in?"""
+    names = [s.name for s in prog.segments]
+    if prog.c["room"]["item"] in (*OWN, *SKIP) or "Land" in names or "Release" not in names or names[names.index("Release") - 1] != "Place":
+        return False
+    i = names.index("Release")
+    last = prog.segments[i - 1]
+    seg = Segment("Land", last.grip, last.q1.copy(), last.q1.copy(), {}, last.base1, last.base1)
+    seg.t0, seg.t1 = last.t1, round(last.t1 + seconds, 2)
+    late = seg.t1 - seg.t0
+    for s in prog.segments[i:]:
+        s.t0, s.t1 = round(s.t0 + late, 5), round(s.t1 + late, 5)
+    prog.segments.insert(i, seg)
+    prog.path.t[:] = [prog.path.t[0], *(s.t1 for s in prog.segments)]
+    prog.finish()
+    return True
+
+
+class Up:
+    """Upward force on one hand since the tare, N."""
+
+    def __init__(self, ctl, tag, q):
+        self.ctl, self.tag = ctl, tag
+        self.source = "axial" if ctl.spec.wrist_force and -ctl.kin[tag].fk(q)[1][2, 0] >= DOWN else "load" if any(j.reports_load for j in ctl.spec.arms[tag]) else None
+        self.force = feel.Force(self.source, ctl.spec, ctl.kin, tag) if self.source else None
+        if self.source == "load":
+            self.force.aim(np.array(q, dtype=float))
+        self.tare, self.zero, self.now, self.why = [], None, 0., None
+
+    def read(self):
+        """The newest force, or None: a lost reading, or a cell that says nothing."""
+        r = self.ctl.reading
+        if not (self.force and r.fresh) or self.source == "axial" and r.wrist_N[self.tag] is None:
+            return None
+        f = self.force(r)
+        return f if np.isfinite(f) else None
+
+    def rest(self):
+        self.tare.append(self.read())
+
+    def start(self, noisy=np.inf):
+        """The tare, or None with the reason in ``why``. Called for the first time when the tare is over."""
+        if self.zero is None and self.why is None:
+            good = [f for f in self.tare if f is not None]
+            self.why = "nothing to read" if len(good) < 5 else "it does not move" if self.source == "axial" and np.ptp(good) < 1e-3 else \
+                f"noise, {np.std(good):.1f} N" if np.std(good) > noisy else None
+            if self.why is None:
+                self.zero = float(np.mean(good))
+        return self.zero
+
+    def __call__(self):
+        """The newest force since the tare, or the last one again. 0 without a tare that can be used."""
+        f = self.read()
+        if self.zero is not None and f is not None:
+            self.now = f - self.zero
+        return self.now
+
+
+class Lag:
+    """How far the lift stays above what it was sent, times its stiffness, N. The wrist motors of a level hand hide 5 N in their friction; the friction of the
+    lift is as large but has one sign while the hand sinks without a stop. What the lag is in free air at each speed is learned on the way down."""
+
+    LATE = .018                 # s from a command to the motor, about. What is wrong with it goes into the slope
+    SLOW = .004                 # m/s, slowest speed that is learned from
+
+    def __init__(self, ctl, tag, stiff):
+        self.ctl, self.tag, self.stiff = ctl, tag, stiff
+        self.sent, self.free, self.line, self.now = deque(maxlen=16), [], None, 0.
+
+    def __call__(self, level, air):
+        """``level``: the height commanded in this tick. ``air``: nothing can be touched yet, so this reading is one to learn from."""
+        r = self.ctl.reading
+        if r.fresh and len(self.sent) > 1:
+            at = r.t - r.age - self.LATE
+            late = [x for x in self.sent if x[0] <= at + 1e-6][-2:]
+            if len(late) == 2:
+                here, speed = self.ctl.height(self.tag, r.q[self.tag]) - late[1][1], (late[0][1] - late[1][1]) / (late[1][0] - late[0][0])
+                if air and speed > self.SLOW:
+                    self.free.append((here, speed))
+                elif not air and len(self.free) >= 10:
+                    if self.line is None:
+                        self.line = np.polyfit(*np.array(self.free)[:, ::-1].T, 1)
+                    self.now = self.stiff * (here - float(np.polyval(self.line, speed)))
+        self.sent.append((r.t, level))
+        return self.now
+
+
+class Gentle(Part):
+    def __init__(self, ctl, settings=Settings()):
+        super().__init__(ctl)
+        self.s, prog = settings, ctl.prog
+        segs, item = prog.segments, prog.c["room"]["item"]
+        names = [s.name for s in segs]
+        placing = next((s.grip for s in segs if s.name == "Place"), "")
+        self.lands = settings.place and item not in (*OWN, *SKIP) and bool(placing)
+        self.grips = settings.grip and item not in SKIP
+        self.placing = placing if self.lands else ""
+        self.free = {k: next(a.name for a, b in zip(segs, segs[1:]) if k in b.grip) for k in self.placing}      # the last segment in which this hand is empty
+        self.carry = segs[names.index("Place") - 1] if self.lands else None
+        end = next((s.q1 for s in segs if s.name == "Place"), None)
+        self.put = {k: ctl.height(k, end["ab".index(k)]) for k in self.placing}
+        self.hand, self.lag, self.risen, self.weight = {}, {}, {}, {}
+        self.extra, self.found, self.level = {k: 0. for k in self.placing}, 0, {}
+        why = None if self.grips or self.lands else "nothing is set down here" if item in SKIP else "switched off"
+        self.log = ctl.log["gentle"] = dict(on=why is None, why=why, land=self.lands and "Land" in names, source={}, bad={}, risen_mm={}, push_N={}, weight_N={}, felt_mm={}, place_mm={},
+                                            place_N={}, **(dict(seen=[]) if settings.trace else {}))
+
+    def sensor(self, k, name, ready=False):
+        """The force on hand ``k`` since the rest named ``name``. ``ready``: that rest is over."""
+        if (k, name) not in self.hand:
+            self.hand[k, name] = Up(self.ctl, k, self.ctl.plain.q[k])
+            self.log["source"][k] = self.hand[k, name].source
+        up = self.hand[k, name]
+        if ready and up.start(self.s.noisy if up.source == "axial" else np.inf) is None and up.source:
+            self.log["bad"][k] = f"{'load cell' if up.source == 'axial' else 'motor loads'}: {up.why}"
+        return up
+
+    def during(self, name, u):
+        ctl, s = self.ctl, self.s
+        ending = ctl.left <= s.tare
+        if self.grips and name in ("Enter", "Grip"):
+            for k in ctl.arms:
+                if name == "Grip":
+                    self.give(k)
+                elif ending:
+                    self.sensor(k, "grip").rest()
+        for k in self.placing:
+            if name == self.free[k] and ending:
+                self.sensor(k, "empty").rest()
+            elif ctl.segment() is self.carry and ending:
+                self.sensor(k, "place").rest()
+        if self.placing and name in ("Place", "Land", "Release"):
+            self.lower(name, u)
+
+    def up(self, f, over):
+        """m that a hand rises in this tick while it is pushed with f."""
+        return min(self.s.fast, self.s.gain * (f - over)) * self.ctl.step_s if f > over else 0.
+
+    def give(self, k):
+        """Rise while the jaws close and the hand is pushed up."""
+        log, s, old, up = self.log, self.s, self.risen.get(k, 0.), self.sensor(k, "grip", True)
+        f = up()
+        over = f - (s.free if up.source == "axial" else s.blind)
+        self.risen[k] = min(s.rise, old + self.up(f, f - over))
+        self.ctl.trim[k][2] += self.risen[k] - old
+        log["push_N"][k], log["risen_mm"][k] = round(max(log["push_N"].get(k, 0.), f), 2), round(1e3 * self.risen[k], 2)
+
+    def load(self, k, name, plan, level, felt):
+        """N by which the support pushes one placing hand up, and what that hand carries. The weight comes from the cell since the hand was empty, else it is
+        believed. The lag of the lift is read beside the cell, with a margin for its noise, in case the cell is broken."""
+        up = self.sensor(k, "place", True)
+        cell = up.source == "axial" and up.zero is not None
+        if k not in self.weight:
+            a, believed = self.sensor(k, "empty", True).zero, 9.81 * self.ctl.prog.c["room"]["dims"][3] / len(self.placing)
+            self.weight[k] = believed if a is None or not cell else float(np.clip(a - up.zero, 0., 15.))
+            self.log["weight_N"][k] = round(self.weight[k], 2)
+            self.lag[k] = Lag(self.ctl, k, self.s.stiff)
+        lag = self.lag[k](level, plan - self.put[k] > self.s.air) if name != "Release" and not felt else 0.
+        return max(up(), lag - self.s.margin) if cell else lag
+
+    def lower(self, name, u):
+        """``level`` is the height sent to a hand, without the corrections of others. Two hands stop together, by the sum: when the first corner of a bin that
+        hangs askew is down, the other hand still carries its share."""
+        ctl, s, log, dt = self.ctl, self.s, self.log, self.ctl.step_s
+        plan = {k: ctl.height(k, ctl.plain.q[k]) for k in self.placing}
+        felt = bool(log["felt_mm"])
+        f = {k: self.load(k, name, plan[k], self.level.get(k, plan[k]), felt) for k in self.placing}
+        near = all(plan[k] - self.put[k] < (s.air if self.sensor(k, "place").zero is None or self.sensor(k, "place").source != "axial" else s.near) for k in f)
+        self.found = self.found + 1 if near and sum(f.values()) >= sum(self.weight.values()) + s.touch else 0
+        for k in self.placing:
+            level = self.level.get(k, plan[k])
+            down = max(self.put[k] - s.depth, level - s.creep * dt)
+            if self.found >= 2 or name == "Release":
+                if self.found == 2 and not felt:
+                    log["felt_mm"][k] = round(1e3 * (level - self.put[k]), 2)
+                level += self.up(f[k], self.weight[k] + s.free)
+            elif name == "Place":
+                goal = plan[k] + s.hover * log["land"] * u ** 3 * (10 - 15 * u + 6 * u * u)
+                level = max(goal, down) if felt else min(goal, down) if log["land"] and near else goal     # never slower than ``creep``, for the friction
+            elif not felt:                          # found once is enough: whoever goes on looks for the noise
+                level = down
+            self.level[k] = level
+            ctl.trim[k][2] += level - plan[k] - self.extra[k]
+            self.extra[k] = level - plan[k]
+            log["place_N"][k] = round(max(log["place_N"].get(k, 0.), f[k]), 2)
+            log["place_mm"][k] = round(1e3 * (level - self.put[k]), 2)
+            if s.trace and ctl.k % 4 == 0:
+                log["seen"].append([round(ctl.reading.t, 3), k, name, *(round(float(x), 2) for x in (f[k], 1e3 * (level - self.put[k]), 1e3 * (plan[k] - self.put[k])))])

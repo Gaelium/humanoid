@@ -15,6 +15,7 @@ from dataclasses import dataclass
 import numpy as np
 
 from fable import kin
+from rig import api
 
 from .core import Part
 
@@ -38,6 +39,11 @@ class Settings:
     tare: tuple = (.10, .32)    # s after the start of the descent
     give: float = 0.            # N/mm of a hand with sprung tips, 0 for a rigid one
     near: float = .015          # m, tips planned higher than this do not need the surface
+    net: bool = False           # stop, back off and end the run when the force reading can't be believed. The five numbers below belong to it
+    most: float = 2.            # N, largest threshold. It follows the noise, and rose to 29.7 N once: such a reading is too poor to feel with
+    held: float = .0003         # m that the arm may hang behind its command, beyond its lag in free air. The encoders see that whatever the cell says: 22 N/mm
+    silent: float = .1          # s without a new reading
+    same: tuple = (12, 40)      # equal readings in a row that no live sensor gives: load cell, motor loads (those come in steps of 1%)
     beside: float = 0.          # m to the dish alone that the place beside it should keep. 0, or none found: as everything else, about 8.5 mm.
                                 # A first build is 10 mm off sideways, and at 8.5 mm the hand took a bowl for the table once
 
@@ -164,6 +170,43 @@ class Feel(Part):
             self.done = True
 
 
+class Net:
+    """The safety net of the feeling descent. Called at each tick, says what is wrong or None."""
+
+    def __init__(self, ctl, tag, s):
+        self.ctl, self.tag, self.s = ctl, tag, s
+        self.planned = ctl.height(tag, ctl.plain.q[tag])
+        self.last, self.same, self.old, self.rest, self.held = None, 0, 0., [], 0.
+
+    def __call__(self, t, z):
+        r, s, axial = self.ctl.reading, self.s, self.s.source == "axial"
+        self.old = 0. if r.fresh else self.old + self.ctl.step_s
+        if self.old > s.silent:
+            return "no new readings"
+        if not r.fresh:
+            return None
+        raw = [r.wrist_N[self.tag]] if axial else [x for x, j in zip(r.load[self.tag], self.ctl.spec.arms[self.tag]) if j.reports_load]
+        if any(x is None or not np.isfinite(x) for x in raw):
+            return "no force reading"
+        self.same = self.same + 1 if raw == self.last else 0
+        self.last = raw
+        if self.same >= s.same[0 if axial else 1]:
+            return "the force reading does not move"
+        lag = self.ctl.height(self.tag, r.q[self.tag]) - self.planned - z
+        if s.tare[0] <= t < s.tare[1]:
+            self.rest.append(lag)
+        elif self.rest and t >= s.tare[1]:
+            self.held = max(self.held, lag - float(np.mean(self.rest)))
+            if self.held > s.held:
+                return "something holds the arm up and the force reading does not show it"
+
+    def leave(self, z, why, log):
+        """Generator: up to where the search began, then the end of the run. Going on would mean gripping at a height that nobody knows."""
+        log.update(refused=why, held_mm=round(1e3 * self.held, 3))
+        yield from rise(self.ctl, self.tag, z, self.s.away)
+        raise api.Stopped("internal", f"hand {self.tag} can't feel: {why}")
+
+
 def touch(ctl, tag, s, z, end, log):
     """Sink from trim z to trim end until the tips meet something. Returns the trim at the touch, or None."""
     force = Force(s.source, ctl.spec, ctl.kin, tag)
@@ -172,12 +215,16 @@ def touch(ctl, tag, s, z, end, log):
     planned = ctl.height(tag, ctl.plain.q[tag])
     dt, tare, hits, t = ctl.step_s, [], 0, 0.
     zero = limit = None
-    top = 0.
+    top, start = 0., z
+    net = Net(ctl, tag, s) if s.net else None
     while z > end:
         t += dt
         z -= s.speed * min(1., t / .08) * dt
         ctl.trim[tag][2] = z
         yield ctl.wait("feel")
+        why = net(t, z) if net else None
+        if why:
+            yield from net.leave(start, why, log)
         if not ctl.reading.fresh:
             continue
         f = force(ctl.reading)
@@ -189,15 +236,17 @@ def touch(ctl, tag, s, z, end, log):
         if zero is None:
             zero = float(np.mean(tare))
             limit = max(s.least, s.sigmas * float(np.std(tare)))
+            if net and limit > s.most:
+                yield from net.leave(start, f"noise, the threshold would be {limit:.1f} N", log)
         top = max(top, f - zero)
         hits = hits + 1 if f - zero > limit else 0
         if hits >= s.count:
             at = ctl.height(tag, ctl.reading.q[tag]) - planned
             if s.give:
                 at += (f - zero) / s.give * 1e-3
-            log.update(touch_mm=1e3 * at, felt_N=top, limit_N=limit, feel_s=t)
+            log.update(touch_mm=1e3 * at, felt_N=top, limit_N=limit, feel_s=t, **(dict(held_mm=round(1e3 * net.held, 3)) if net else {}))
             return at
-    log.update(touch_mm=None, felt_N=top, limit_N=limit, feel_s=t)
+    log.update(touch_mm=None, felt_N=top, limit_N=limit, feel_s=t, **(dict(held_mm=round(1e3 * net.held, 3)) if net else {}))
     return None
 
 
