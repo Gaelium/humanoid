@@ -39,8 +39,9 @@ QUESTIONS = ("Did it lift the object clear of its support by 2 cm?", "Does the o
 SLOT = " For the plate: upright between its rails, on whichever of them it leans."
 OUT = HERE.parent / "private" / "tries"
 ROUGHLY, ABOVE = .25, .02               # rad per joint and m above the table: from there the powered arm goes the rest of the way, slowly
-LEAN, LEAN_RAD_S = np.array([0., -.8, .44, 0., 1.34, 0.]), .3      # rad from the start pose: there servo 2 carries 0.12 of its full scale, 3 also 0.12 and 5 its most, 0.07. The hand
-#   goes up and stays over the same place, clear of what stands on the table
+LEAN = np.array([0., .5, 1.25, -.3, -1.2, 0.])      # rad from the start pose. There servo 2 carries 0.20 of its full scale and servo 5 0.06, near the most it ever does. The arm
+#   folds up over its own base and the hand swings aside: no part of it comes further forward or lower on the way than at the start, so it meets nothing that stands on the crosses
+SLOWLY, FOLDING = .12, .4               # rad/s to the exact start pose, and to that weighing and back
 SETTLE_S, SWINGS = .9, 5                # s at rest until the trembling is even, whole swings of it that count
 CARRIES = .04                           # share of full scale that a joint must carry to be weighed
 SCALE, FIRST = (.7, 1.4), (.3, 3.)      # how far a load reading may be from that of the calibration, and before there is one from the model's
@@ -120,15 +121,15 @@ def guide(arm, q0, keys, tell=print):
 
 class Held:
     """Around a controller of the real arm. Torque comes on while the owner still holds the arm up, and the arm keeps that pose until
-    they have let go and press Enter. Then it moves slowly to the exact start pose and weighs itself against its model, there and once more leaning back with the
-    hand swung to one side: servos 3 and 4 carry the most in the first pose, servos 2, 3 and 5 in the second; 1 and 6 carry nothing in any. Every load stop and every feeling for
+    they have let go and press Enter. Then it moves slowly to the exact start pose and weighs itself against its model, there and once more folded back with the
+    hand swung to one side: servos 3 and 4 carry the most in the first pose, servos 2 and 5 in the second; 1 and 6 carry nothing in any. Every load stop and every feeling for
     the table rests on these readings, and one that is wrong is wrong from the start. The trembling goes on meanwhile, so the mean of whole swings holds hardly any friction.
     It also tells how much load goes with how much lag, which arm.robot compares from then on."""
 
     def __init__(self, inner, arm, keys, q0):
         self.inner, self.arm, self.keys, self.q0 = inner, arm, keys, np.array(q0)
         self.went = False                           # has the controller itself begun?
-        self.stage, self.q, self.rows, self.rest, self.proved = "hold", None, [], None, None
+        self.stage, self.q, self.rows, self.rest, self.proved, self.speed = "hold", None, [], None, None, 0.
         self.todo = [("to start", self.q0, False), ("weigh", self.q0, True), ("lean back", self.q0 + LEAN, False), ("weigh again", self.q0 + LEAN, True), ("back", self.q0, False)]
         self.scales = {}                            # servo: what it says, what its share of the arm's weight asks for, both in shares of full scale
         self.known = arm.config.profile.get("loadScale", {})
@@ -146,7 +147,7 @@ class Held:
             self.keys.wait()
             self.arm.tell("  Torque is on and the arm holds itself, trembling a little on purpose. Let go slowly, take your hands away, keep one at the power switch.\n"
                           "  If you hold it fast now, it lets go by itself.\n"
-                          "  Enter starts the motion. First the arm weighs itself: it leans back, swings its hand to the right, waits and comes back. ANY other key, and after Enter any key at all, cuts "
+                          "  Enter starts the motion. First the arm weighs itself: it waits, folds back over its own base with the hand to the left, waits and comes back. ANY other key, and after Enter any key at all, cuts "
                           "the torque: the arm falls.")
             return api.Command(t=r.t, q={TAG: self.q}, jaw={TAG: self.jaw}, phase="hold")
         dt, self.t = min(r.t - self.t, .1), r.t
@@ -165,7 +166,7 @@ class Held:
                     self.turn(r)
         if self.stage == "go":
             return self.inner.step(r)
-        self.q = self.q + np.clip(self.goal - self.q, -LEAN_RAD_S * dt, LEAN_RAD_S * dt)
+        self.q = self.q + np.clip(self.goal - self.q, -self.speed * dt, self.speed * dt)
         return api.Command(t=r.t, q={TAG: self.q}, jaw={TAG: self.jaw}, phase=self.stage)
 
     def turn(self, r):
@@ -173,11 +174,12 @@ class Held:
         self.rest, self.rows = None, []
         if self.todo:
             self.stage, self.goal, self.resting = self.todo.pop(0)
+            self.speed = SLOWLY if self.stage == "to start" else FOLDING
         else:
             self.stage, self.went = "go", True
 
     def weigh(self, r):
-        t, load, lag = (np.array(x) for x in zip(*(x for x in self.rows if r.t - x[0] <= SWINGS * self.arm.swing_s())))
+        t, load, lag = (np.array(x) for x in zip(*(x for x in self.rows if r.t - x[0] < SWINGS * self.arm.swing_s() - .25 * self.arm.apart)))
         each = np.gradient(t) / np.gradient(t).sum()    # so that a long cycle counts for as long as it was
         load, lag = each @ load, each @ lag
         asks = self.arm.kin[TAG].gravity(self.goal) / [j.effort for j in self.arm.spec.arms[TAG]]
@@ -216,7 +218,7 @@ def fingerprint(path):
 
 def tries(out, prediction, kind):
     path = Path(out) / "tries.jsonl"
-    done = [json.loads(x) for x in path.read_text().splitlines()] if path.exists() else []
+    done = record.lines(path) if path.exists() else []
     key = (Path(prediction).stem, kind)
     return path, [r for r in done if (r["request"]["set"], r["request"]["task"]) == key]
 
@@ -224,7 +226,7 @@ def tries(out, prediction, kind):
 def same_prediction(out, prediction):
     """Refuses a prediction file that is not the one the earlier tries of any object were made for."""
     path, name = Path(out) / "tries.jsonl", Path(prediction).stem
-    done = [json.loads(x) for x in path.read_text().splitlines()] if path.exists() else []
+    done = record.lines(path, lambda s: None) if path.exists() else []
     old = {r["hashes"].get("prediction") for r in done if r["request"]["set"] == name} - {fingerprint(prediction)}
     if old:
         raise setup.Refused(f"{prediction} is not the file that the earlier tries in {path} were made for. A new prediction needs a new name.")
@@ -306,7 +308,7 @@ def owner_try(open_arm, stem, kind, n, test, sheet, options, folder, name, ask=i
              controller="arm.player", options=options, body=arm.spec.name, hand=arm.config.jaw, stepper="none", executed=True, delivered=worked, strict=worked,
              condition=dict.fromkeys(record.CONDITION), cause=trial.cause_of(why, c.outcome, phase, worked), refusal=None,
              events=[] if worked else [why if why != "done" else c.outcome], event_s={}, plan_s=0., sim_s=0., duration_s=arm.reading.t,
-             metrics=dict(owner_said=said, stop=why, detail=arm.why[1], torque_cut=arm.why[2], outcome=c.outcome, phase=phase),
+             metrics=dict(owner_said=said, stop=why, detail=arm.why[1], torque_cut=arm.why[2], held_still=arm.held_at is not None, cycle_ms=arm.beat_ms(), outcome=c.outcome, phase=phase),
              hashes=dict(code=trial.plays_hash()), **told)
     return record.check(record.clean(r))
 
@@ -333,8 +335,7 @@ def next_try(a, config, p, ask=input):
     else:
         r = owner_try(lambda: owner_arm(a.url, a.owner_at_the_switch), Path(a.prediction).stem, a.object, n, test, sheet, options, path.parent, name, ask)
     r["hashes"]["prediction"] = fingerprint(a.prediction)
-    with open(path, "a") as f:
-        f.write(json.dumps(r) + "\n")
+    record.append(path, r)
     return r
 
 

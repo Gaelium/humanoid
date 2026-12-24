@@ -144,7 +144,7 @@ class ArmRobot(api.Robot):
         self.missing, self.apart = 0, limits.period_s       # apart: s between the last two readings
         self.took, self.got, self.cycle = [], None, None     # s that the last readings took, when the last one was there, what the servos need
         self.beats = []                             # s of every cycle with torque
-        self.doubt = self.held_at = self.off_at = self.listener = None       # off_at: when torque went off, by the bridge's word if it says so
+        self.doubt = self.rule = self.held_at = self.off_at = self.listener = None       # rule: the name in RULES that spoke. off_at: when torque went off, by the bridge's word if it says so
         self.comes = None if hold else 3.
         self.trim = np.zeros(6)
         self.off = []                               # lately, by how much the readings missed the command
@@ -155,6 +155,7 @@ class ArmRobot(api.Robot):
         self.same = None                            # per servo: its load, its place when it last had moved, when that was, and s for which it has moved since that load
         self.shook = np.zeros(6)                    # rad, on top of the goals now
         self.wave, self.gate, self.way, self.tip_goes = 0., np.zeros(6), np.zeros(6), 0.
+        self.swing, self.turned = 4. * limits.shake[0] / limits.shake[2] if limits.shake[0] else .4, None        # s of the last whole swing, when it was at its top
         self.felt, self.followed, self.stood = None, np.zeros(6), np.zeros(6)       # per joint: last reading that differed, s for which it has gone along in this rest, and s for which it has not
         self.longest, self.proved = np.zeros(6), np.zeros(6)
 
@@ -215,8 +216,8 @@ class ArmRobot(api.Robot):
         return [round(1e3 * float(np.quantile(self.beats, q)), 1) for q in (.5, .99, 1.)] if self.beats else None
 
     def swing_s(self):
-        """One whole swing of the trembling"""
-        return 4. * self.limits.shake[0] / self.limits.shake[2] if self.limits.shake[0] else .4
+        """One whole swing of the trembling: the last one, or a guess before there was one"""
+        return self.swing
 
     def enable(self):
         if self.state != "idle":
@@ -319,6 +320,8 @@ class ArmRobot(api.Robot):
     def trip(self, rule, detail):
         """A rule has seen enough. Without torque nothing can fall, so then it always ends here."""
         does, reason, _ = RULES[rule]
+        if does == "cut" and rule != "key" or not self.doubt:
+            self.rule = rule
         if does == "cut" or self.state != "enabled":
             self.fail(reason, detail)
         self.doubt = self.doubt or (reason, detail)
@@ -380,7 +383,7 @@ class ArmRobot(api.Robot):
             # A position servo sags under load. While the command rests, trim the goals until the reading is there: of a joint that trembles, the mean over one whole
             # swing, and more slowly. A joint that pushes harder than the arm's own weight ever asks stands against something, and is not to push more.
             off, swing = self.asked - self.reading.q[TAG], self.swing_s()
-            self.off = [x for x in self.off if now - x[0] < swing] + [(now, off)]
+            self.off = [x for x in self.off if now - x[0] < swing - .25 * dt] + [(now, off)]
             mean = 1.5 * np.mean([x for _, x in self.off], axis=0) if now - self.off[0][0] > .8 * swing else np.zeros(6)
             mean[np.abs(mean) < 1.5 * .0015] = 0.               # near enough: a joint with friction would hunt for ever
             self.trim = np.clip(self.trim + min(dt, .1) * np.where(np.abs(self.reading.load[TAG]) > self.push, 0., np.where(self.gate > 0., mean, 4. * off)), -self.limits.trim, self.limits.trim)
@@ -418,6 +421,12 @@ class ArmRobot(api.Robot):
         if self.lately:                             # not while the fingers stand on something. The mean of a whole swing says so
             still &= (np.abs(np.mean([x[2] for x in self.lately], axis=0)) < self.touch).all()
         after = self.wave + .5 * rate * dt / least
+        top = np.floor(self.wave + .5) + .5         # where it turns next. It gets there and no further, whatever the cycle: so a slow loop trembles as widely as a fast one, and a swing is a whole number of cycles
+        if after >= top - 1e-9:
+            after = top
+            if int(np.floor(top)) % 2 == 0:
+                self.swing = now - self.turned if self.turned is not None and .3 < now - self.turned < .8 else self.swing
+                self.turned = now
         if not self.gate.any() or int(after) > int(self.wave):          # the swing passes its middle
             q, dx = self.reading.q[TAG], self.spec.notes["finger"][1]
 

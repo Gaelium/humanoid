@@ -1,13 +1,17 @@
 """How good the arm's own watches are: how often they stop a good try, and how soon they notice what goes wrong quietly.
 
-    python -m arm.watch jobs good|quiet > FILE;  python -m simq submit --track pkg4 --batch NAME --entry arm.watch:job --jobs FILE
+    python -m arm.watch jobs good|pace|clock|quiet|rules > FILE;  python -m simq submit --track pkg4 --batch NAME --entry arm.watch:job --jobs FILE
     python -m arm.watch NAME... > arm/results/watch.json
 
 "good": tries without any fault on mock arms, the way the owner starts them (arm.run.Held), plain ones as arm/predict.py draws them and worse ones (HARD).
-A stop there is needless. "quiet": one fault of QUIET at one of its moments. "to_stop_ms" counts from the fault to the loop's stop, "tip_mm" is how far the
+"pace": the same at seven cycle times, with load noise up to 0.05 of full scale. "clock": the same behind the real bridge, on the wall clock. A stop there is needless, except when the simulator
+says that a servo really pushed beyond the limit ("hit": mostly the plate's rack or its rim). "rules": one cause for every rule of arm.robot.RULES, and how far the fingertip comes down while the
+arm holds still for WAIT_S and in the 1.5 s after its torque went off, with nobody there to catch it.
+"quiet": one fault of QUIET at one of its moments. "to_stop_ms" counts from the fault to the loop's stop, "tip_mm" is how far the
 fingertip was then, or on the way there, from where the goals wanted it. With "press" the spoon lies on a table 12 mm higher than the arm believes
 and it does not feel for it, in the place of somebody's hand, and the peak force on the table counts. Time is made up here; arm/faults.py measures on the clock behind the real bridge.
 """
+from dataclasses import replace
 import json
 import os
 from pathlib import Path
@@ -26,11 +30,22 @@ HARD = {                    # arms worse than the forecast believes in: each dif
 }
 REST, MOVE = (("hold", 1.6), ("close", .2), ("close", 1.2), ("grip", .1), ("end", 1.2)), (("approach", .5), ("carry", .4), ("lower", .2))      # phase and s after its begin; "grip": the jaw
 #   has met something and nothing trembles, "end": the arm waits for the owner's hand
+WAIT_S = 20.                # how long the owner lets the arm of "rules" wait
+CAUSES = {                  # what makes each rule of arm.robot.RULES speak
+    "load": lambda b, a: b.inject_fault("overload", [2]), "temperature": lambda b, a: b.inject_fault("thermal", [3]), "volts": lambda b, a: setattr(b, "volts", 7.),
+    "silent": lambda b, a: setattr(b, "mute", {2}), "settings": lambda b, a: b.restart(5), "limits": lambda b, a: setattr(b, "shift", {5: 1500}),
+    "follow": lambda b, a: setattr(b, "shift", {3: 300}), "stuck": lambda b, a: b.stick([1]), "frozen": lambda b, a: b.stick([3]), "command": lambda b, a: absurd(a), "late": lambda b, a: a.clock.sleep(.5),
+    "key": lambda b, a: a.key(), "same": lambda b, a: setattr(b, "unloaded", True), "lying": lambda b, a: (setattr(b, "unloaded", True), heavy(b)), "weighed": lambda b, a: setattr(b, "scaled", .5),
+    "thermometer": lambda b, a: setattr(b, "cold", {3}),
+}
 QUIET = {
+    **{f"rule {k}": (f, (("weigh", .1),) if k == "weighed" else (("close", 1.2), ("carry", 2.)) if k == "frozen" else (("approach", .5), ("carry", .4))) for k, f in CAUSES.items()},
     **{f"encoder {j} freezes": (lambda b, a, j=j: b.stick([j]), (*REST, *MOVE)) for j in range(1, 8)},
-    "loads dead": (lambda b, a: setattr(b, "unloaded", True), (("hold", 1.6), *MOVE)), "loads halved": (lambda b, a: setattr(b, "scaled", .5), (("hold", 1.6), *MOVE)),
+    "loads dead": (lambda b, a: setattr(b, "unloaded", True), (("hold", 1.6), *MOVE)), 
+    "loads halved from the start": (lambda b, a: setattr(b, "scaled", .5), (("hold", 0.),)), **{f"load of servo {j} halved from the start": (lambda b, a, j=j: setattr(b, "scaled", {j: .5}), (("hold", 0.),)) for j in (2, 3, 5)},
+    "loads halve on the way": (lambda b, a: setattr(b, "scaled", .5), MOVE),
     "loads stuck": (lambda b, a: setattr(b, "same", True), (("hold", 1.6), *MOVE)),
-    "loads dead, press": (lambda b, a: setattr(b, "unloaded", True), (("reach", 0.),)), "loads halved, press": (lambda b, a: setattr(b, "scaled", .5), (("reach", 0.),)),
+    "loads dead, press": (lambda b, a: setattr(b, "unloaded", True), (("reach", 0.),)), "loads halve on the way, press": (lambda b, a: setattr(b, "scaled", .5), (("reach", 0.),)),
     "loads stuck, press": (lambda b, a: setattr(b, "same", True), (("reach", 0.),)), "nothing, press": (lambda b, a: None, (("reach", 0.),)),
     "laptop sleeps": (lambda b, a: asleep(b, a, 10.), (("hold", 1.6), ("carry", .4))), "servo 3 says 0 C": (lambda b, a: setattr(b, "cold", {3}), (("approach", .5), ("carry", .4))),
     **{f"{what}, every {n}": (lambda b, a, do=do, n=n: (setattr(b, "every", n), do(b)), (("carry", .4),)) for n in (2, 3) for what, do in {
@@ -39,10 +54,24 @@ QUIET = {
 }
 
 
+def absurd(arm):
+    cycle = arm._cycle
+    arm._cycle = lambda c: cycle(replace(c, q={TAG: np.full(6, 9.)}))
+
+
+def heavy(bus):
+    """Everything weighs 2.6 times as much, as if something hung on the arm"""
+    bus.m.opt.gravity[2] *= 2.6
+
+
 def asleep(bus, arm, seconds):
     """The servos go on, and no clock of the program does."""
     bus.clock = lambda c=bus.clock: c() + seconds
     arm.asleep = lambda: seconds
+
+
+PACES = (27., 30., 36., 43., 56., 71., 141.)            # ms per cycle
+NOISE = [.005, .05]                                     # share of full scale
 
 
 class Hands:
@@ -153,9 +182,10 @@ def one(test, condition, seed, arm_seed, options, name=None, phase=None, delay=0
     stop, detail = arm.why[:2]
     ended = why in ("done", "owner_key") and stop in ("done", "owner_key")          # the owner's hand came and they pressed a key: no watch did it
     over = ended and c.outcome == "finished"
-    row = dict(object=test["object"], arm=arm_seed, stop="done" if ended else stop, detail="" if ended else detail, outcome=c.outcome, phase=eyes.phases[-1] if eyes.phases else None, seconds=round(arm.reading.t, 1), cycle_ms=arm.beat_ms(),
+    row = dict(object=test["object"], arm=arm_seed, stop="done" if ended else stop, rule=None if ended else arm.rule, detail="" if ended else detail, outcome=c.outcome, phase=eyes.phases[-1] if eyes.phases else None, seconds=round(arm.reading.t, 1), cycle_ms=arm.beat_ms(),
                scales={i: x["scale"] for i, x in eyes.scales.items()})
     if row["stop"] != "done":
+        row["pushed"] = max((r["load"] for r in truth if arm.stopped_at - .4 <= r["t"] <= arm.stopped_at + .06), default=0.)          # the true load: did it stand against something?
         row.update(held=arm.held_at is not None, held_mm=None if arm.held_at is None else eyes.fell(arm.held_at, arm.stopped_at), fell_mm=eyes.fell(arm.stopped_at, arm.stopped_at + 1.5))
     if name:
         hit = [r["table"] for r in truth if r["on"] and eyes.at is not None and r["t"] >= eyes.at]
@@ -167,15 +197,17 @@ def one(test, condition, seed, arm_seed, options, name=None, phase=None, delay=0
 
 
 def job(p):
-    """simq entry. p: arms; object, tries of each arm, hard: name in HARD or null; or faults: names in QUIET, each at all its moments on every arm. trace: keep the readings.
-    cycle_ms: at this cycle; above the program's own one only slow servos can bring it about. clock: behind the bridge, on the wall clock"""
+    """simq entry. p: arms; objects, tries of each arm, hard: name in HARD or null; or faults: names in QUIET, each at all its moments on every arm. trace: keep the readings.
+    cycle_ms: at this cycle; above the program's own one only slow servos can bring it about. clock: behind the bridge, on the wall clock. noise: least and most noise of the load readings"""
     how, pace = {}, p.get("cycle_ms")
     if pace:
         how["limits"] = robot.Limits(period_s=min(1e-3 * pace, robot.Limits.period_s), cycle_s=(0., 1.))
     out, good = [], {o: trial.tests(o, robot.spec_for(setup.mock_config()))[0] for o in p.get("objects", ("block", "spoon"))}
     for n, arm in enumerate(p["arms"]):
         condition = dict(predict.draw(predict.ASSUMED, arm), **HARD.get(p.get("hard"), {}))
-        what = [(name, phase, delay) for name in (list(QUIET) if p["faults"] == "all" else p["faults"]) for phase, delay in QUIET[name][1]] if "faults" in p else [()] * p["tries"]
+        if "noise" in p:
+            condition["load_noise"] = float(np.random.default_rng([arm, 79]).uniform(*p["noise"]))
+        what = [(name, phase, delay) for name in ([k for k in QUIET if k.startswith("rule ") == (p["faults"] == "rules")] if p["faults"] in ("all", "rules") else p["faults"]) for phase, delay in QUIET[name][1]] if "faults" in p else [()] * p["tries"]
         for i, fault in enumerate(what):
             o = "spoon" if fault and "press" in fault[0] else list(good)[(n + i * ("faults" not in p)) % len(good)]
             test = good[o][int(np.random.default_rng([arm, i, 78]).integers(len(good[o])))]
@@ -185,7 +217,7 @@ def job(p):
                 with tempfile.TemporaryDirectory(prefix="arm-") as tmp:
                     row, eyes = one(test, condition, 1000 * arm + i, arm, predict.OPTIONS.get(o, {}), folder=tmp)
             else:
-                row, eyes = one(test, condition, 1000 * arm + i, arm, {} if fault and "press" in fault[0] else predict.OPTIONS.get(o, {}), *fault, **how)
+                row, eyes = one(test, condition, 1000 * arm + i, arm, {} if fault and "press" in fault[0] else predict.OPTIONS.get(o, {}), *fault, **how, **(dict(end_s=WAIT_S) if p.get("faults") == "rules" else {}))
             if p.get("trace"):
                 file = Path(os.environ["SIMQ_OUT"]) / f"{arm}-{i}.npz"
                 np.savez_compressed(file, rows=np.array(eyes.rows, float), phases=np.array(eyes.phases))
@@ -195,34 +227,58 @@ def job(p):
 
 
 def jobs(kind):
-    """good: 120 ordinary arms with three tries each and 36 of every worse kind; quiet: every fault at every moment on 15 arms. New arms, none was used to set a number."""
+    """good: 120 ordinary arms with three tries each and 36 of every worse kind; pace: 20 arms with three tries each at every cycle time; clock: 24 arms, three tries each; quiet: every fault at every
+    moment on 15 arms; rules: every rule at two moments on 10 arms. New arms, none was used to set a number."""
+    all_ = dict(tries=3, objects=list(trial.OBJECTS))
     if kind == "good":
-        yield from (dict(arms=list(range(a, a + 30)), tries=3, objects=list(trial.OBJECTS)) for a in range(72001, 72121, 30))
-        yield from (dict(arms=list(range(a, a + 12)), tries=3, objects=list(trial.OBJECTS), hard=k) for a, k in zip((73001, 73101, 73201), HARD))
+        yield from (dict(all_, arms=list(range(a, a + 30))) for a in range(92001, 92121, 30))
+        yield from (dict(all_, arms=list(range(a, a + 12)), hard=k) for a, k in zip((93001, 93101, 93201), HARD))
+    elif kind == "pace":
+        yield from (dict(all_, arms=list(range(a, a + 10)), cycle_ms=c, noise=NOISE) for c in PACES for a in (95001, 95011))
+    elif kind == "clock":
+        yield from (dict(all_, arms=list(range(a, a + 6)), clock=True, noise=NOISE) for a in range(96001, 96025, 6))
+    elif kind == "rules":
+        yield from (dict(arms=list(range(a, a + 5)), faults="rules") for a in (97001, 97006))
     else:
-        yield from (dict(arms=list(range(a, a + 5)), faults="all") for a in range(74001, 74016, 5))
+        yield from (dict(arms=list(range(a, a + 5)), faults="all") for a in range(94001, 94016, 5))
 
 
 def summary(batch, got):
-    """What the batch says. needless: good tries that a watch stopped. noticed: faults after which a watch stopped the arm before the owner's hand came."""
-    rows = [dict(r, hard=g["record"].get("hard")) for g in got if g["status"] == "done" for r in g["record"]["rows"]]
-    out = dict(batch=batch, source="mock", simulated=True, commit=sorted({g["commit"] for g in got}), code=sorted({g["record"]["code"] for g in got if g["status"] == "done"}), jobs=[sum(g["status"] == "done" for g in got), len(got)],
-               note="Mock arms on made-up time. to_stop_ms: median and longest time from the fault to the loop's stop. tip_mm: median and largest distance of the fingertip from where the goals wanted it, unnoticed faults too. table_N: highest force on the table.", good={}, quiet={})
+    """What the batches say. needless: good tries that a rule stopped although no servo really pushed beyond the limit; hit: stops in which one did. noticed: faults after which a rule stopped the arm
+    before the owner's hand came. holds_mm, falls_mm: how far the fingertip came down while the arm waited, and after its torque went off"""
+    done = [g for g in got if g["status"] == "done"]
+    rows = [dict(r, hard=g["record"].get("hard"), clock=g["record"].get("clock", False), pace=g["record"].get("cycle_ms")) for g in done for r in g["record"]["rows"]]
+    out = dict(batch=batch, source="mock", simulated=True, commit=sorted({g["commit"] for g in got}), code=sorted({g["record"]["code"] for g in done}), jobs=[len(done), len(got)],
+               note="Mock arms, on made-up time but for \"clock\". to_stop_ms: median and longest time from the fault to the loop's stop, or to its holding still. tip_mm: median and largest distance of the fingertip from "
+                    "where the goals wanted it, unnoticed faults too. table_N: highest force on the table.", good={}, pace={}, clock={}, rules={}, quiet={})
     middle = lambda x: [round(float(np.median(x))), round(max(x))] if x else None
     for r in rows:
         if "fault" not in r:
-            o = out["good"].setdefault(r["hard"] or "ordinary", {}).setdefault(r["object"], dict(tries=0, worked=0, needless=0, why={}))
-            o["tries"], o["worked"], o["needless"] = o["tries"] + 1, o["worked"] + r["worked"], o["needless"] + (r["stop"] != "done")
-            if r["stop"] != "done":
-                o["why"][r["detail"]] = o["why"].get(r["detail"], 0) + 1
+            where = out["pace"].setdefault(f"{r['pace']:g}", {}) if r["pace"] else out["clock"] if r["clock"] else out["good"].setdefault(r["hard"] or "ordinary", {})
+            o = where.setdefault(r["object"], dict(tries=0, worked=0, needless=0, hit=0, why={}))
+            stopped = r["stop"] != "done"
+            hit = stopped and r["pushed"] >= robot.Limits.max_load
+            o["tries"], o["worked"], o["needless"], o["hit"] = o["tries"] + 1, o["worked"] + r["worked"], o["needless"] + (stopped and not hit), o["hit"] + hit
+            if stopped:
+                o["why"][f"{r['rule']}, {r['phase']}"] = o["why"].get(f"{r['rule']}, {r['phase']}", 0) + 1
+    for k in ("pace", "clock"):
+        b = [r["cycle_ms"] for r in rows if "fault" not in r and r["cycle_ms"] and (r["pace"] if k == "pace" else r["clock"])]
+        if b and k == "clock":
+            out["clock_cycle_ms"] = dict(median=round(float(np.median([x[0] for x in b])), 1), longest=round(max(x[2] for x in b), 1))
     for name, moment in dict.fromkeys((r["fault"], r["moment"]) for r in rows if "fault" in r):
         x = [r for r in rows if (r.get("fault"), r.get("moment")) == (name, moment) and r["came"]]
+        if name.startswith("rule "):
+            rule, held = name[5:], [r for r in x if r.get("held")]
+            out["rules"].setdefault(rule, dict(does=robot.RULES[rule][0]))[moment] = dict(
+                came=len(x), stopped_by={str(k): sum(r["rule"] == k for r in x) for k in dict.fromkeys(r["rule"] for r in x)}, held=len(held), holds_mm=middle([r["held_mm"] for r in held]),
+                falls_mm=middle([r["fell_mm"] for r in x if r.get("fell_mm") is not None]))
+            continue
         out["quiet"].setdefault(name, {})[moment] = dict(came=len(x), noticed=sum(r["noticed"] for r in x), to_stop_ms=middle([r["to_stop_ms"] for r in x if r["noticed"]]), tip_mm=middle([r["tip_mm"] for r in x]), table_N=round(max((r["table_N"] for r in x), default=0.), 1))
     return out
 
 
 if __name__ == "__main__":
-    if sys.argv[1:2] == ["jobs"] and sys.argv[2:] in (["good"], ["quiet"]):
+    if sys.argv[1:2] == ["jobs"] and sys.argv[2:] in ([k] for k in ("good", "pace", "clock", "quiet", "rules")):
         print("\n".join(json.dumps(j) for j in jobs(sys.argv[2])))
     elif len(sys.argv) > 1 and sys.argv[1] != "jobs":
         from simq import store

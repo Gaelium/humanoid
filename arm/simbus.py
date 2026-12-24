@@ -184,7 +184,7 @@ class SimBus(MockBus):
         self.rows = deque()
         body = m.geom_bodyid
         obj, moving = m.body("object").id, m.body("Moving_Jaw").id
-        self.knock = 0.                     # peak force of the hand on table or rack since the last row, over every step
+        self.knock = self.hard = 0.         # peaks since the last row, over every step: force of the hand on table or rack, and true load of the hardest pushing servo, share of full scale
         self.kind = np.array(["o" if body[g] == obj else "t" if m.geom(g).name[:4] in ("tabl", "rack") else
                               "m" if body[g] == moving else "f" for g in range(m.ngeom)])
         hand = np.isin(self.kind, ("f", "m"))
@@ -225,6 +225,7 @@ class SimBus(MockBus):
                     gap[k] = move[k]
                 self.point += np.where(np.abs(move) > np.abs(gap), gap, move)
             force = d.actuator_force[self.act] / self.full
+            self.hard = max(self.hard, float(np.abs(force).max()))
             self.side += .05 * (np.clip(force / .02, -1., 1.) - self.side)      # which flank of the gear play carries
             d.ctrl[self.act] = self.point - self.zero - .5 * self.play * self.side
             limp = ~self.live if self.on else np.ones(7, bool)
@@ -259,8 +260,8 @@ class SimBus(MockBus):
     def watch(self):
         """What happened, for the scorer. "table" is the peak since the row before, so that no short knock is missed."""
         m, d = self.m, self.d
-        hit = dict(self.forces(), table=float(self.knock))
-        self.knock = 0.
+        hit = dict(self.forces(), table=float(self.knock), load=self.hard)
+        self.knock = self.hard = 0.
         b = m.body("object").id
         row = dict(t=self.t0 + d.time, p=d.xpos[b].round(5).tolist(), up=d.xmat[b].reshape(3, 3)[2].round(4).tolist(),
                    x=d.xmat[b].reshape(3, 3)[:, 0].round(4).tolist(), on=self.on, **{k: round(v, 2) for k, v in hit.items()})

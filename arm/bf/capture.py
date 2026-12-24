@@ -14,6 +14,8 @@ from typing import Callable
 
 import numpy as np
 
+from rig import record
+
 from .ik import ARM_JOINTS
 from .servo_log import mapping_from_profile, rad_to_ticks, ticks_to_rad
 
@@ -163,15 +165,14 @@ def load_touches(path: Path | str, n_joints: int = 6, mapping: list[dict] | None
     joint list, e.g. the one a grid fit was made against) when given: the raw ticks do not depend on the
     profile capture.py was run with, only their decoding does.
     """
-    lines = Path(path).read_text().splitlines()
-    head = json.loads(lines[0])
+    rows = record.lines(path)
+    head = rows[0] if rows else {}
     if head.get("format") != TOUCH_FORMAT:
-        raise ValueError(f"not a {TOUCH_FORMAT} log")
+        raise ValueError(f"{path} is not a {TOUCH_FORMAT} log, or its first line is not whole")
     by_name = {m["jointName"]: m for m in (head["profile"]["joints"] if mapping is None else mapping)}
     mapping = [by_name[f"{head['arm']}_{j}"] for j in ARM_JOINTS[:n_joints]]  # arm joints in kinematic order, by name
     out = {}
-    for text in lines[1:]:
-        obj = json.loads(text)
+    for obj in rows[1:]:
         if obj.get("kind") != "touch" or not obj.get("still"):
             continue
         out[obj["label"]] = np.array([float(ticks_to_rad(obj["ticks"][str(m["servoId"])], m)) for m in mapping])

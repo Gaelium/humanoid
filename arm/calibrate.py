@@ -18,7 +18,7 @@ import time
 import numpy as np
 from scipy.optimize import least_squares
 
-from rig import api, play
+from rig import api, play, record
 from . import kin as K, link, robot, setup, simbus, trial
 from .bf import frames
 from .bf.arm import ArmKinematics as TouchArm, offsets_to_zero_ticks
@@ -162,7 +162,12 @@ def touches(arm, path, labels=LABELS, ask=input, tell=print):
     path, ids, client = Path(path), arm.ids, arm.link
     client.set_torque(False)
     have = {}
-    if path.exists() and path.stat().st_size:       # an empty file is no log: a program that broke off at once left it
+    if path.exists() and kind_of(path) is None:     # the program or the power went before the first line was whole, so no touch is in there either
+        if path.stat().st_size:
+            aside = path.with_name(f"touches-broken-{datetime.datetime.now():%H%M%S%f}.txt")
+            path.rename(aside)
+            tell(f"  {path.name} broke off in its first line, before any touch. It is now {aside.name}, and a new one begins.")
+    if path.exists() and path.stat().st_size:
         old = load_touches(path)
         if old["header"]["profile"]["joints"] != mapping_from_profile(arm.config.profile):
             raise setup.Refused(f"{path} was begun with another servo profile. Use a new folder.")
@@ -172,32 +177,31 @@ def touches(arm, path, labels=LABELS, ask=input, tell=print):
         with path.open("w") as fh:
             write_touch_header(fh, arm=arm.config.side, sheet="grid", profile=arm.config.profile, tool=TOOL.name, created=datetime.datetime.now().isoformat(timespec="seconds"), bridge=client.bridge)
     todo, k, t0 = [n for n in labels if n not in have], 0, time.monotonic()
-    with path.open("a") as fh:
-        while k < len(todo):
-            n = todo[k]
-            way = "from the RIGHT, moving LEFT" if n[2] == "L" else "from the LEFT, moving RIGHT"
-            said = ask(f"  {n[:2]}, {way}. Stop on the cross without backing up, hold still, press Enter (b = the one before again, s = skip, q = go on another time) ").strip().lower()
-            if said == "q":
-                break
-            if said in ("s", "b"):
-                k = k + 1 if said == "s" else max(0, k - 1)
-                continue
-            r = capture_touch(client, ids, sleep=arm.sleep)
-            fh.write(json.dumps({"kind": "touch", "label": n, "t": round(time.monotonic() - t0, 3), **r}, separators=(",", ":")) + "\n")
-            fh.flush()
-            if r["still"]:
-                have[n] = True
-                k += 1
-            else:
-                tell(f"     it moved (up to {max(r['spread'].values())} ticks): once more")
+    while k < len(todo):
+        n = todo[k]
+        way = "from the RIGHT, moving LEFT" if n[2] == "L" else "from the LEFT, moving RIGHT"
+        said = ask(f"  {n[:2]}, {way}. Stop on the cross without backing up, hold still, press Enter (b = the one before again, s = skip, q = go on another time) ").strip().lower()
+        if said == "q":
+            break
+        if said in ("s", "b"):
+            k = k + 1 if said == "s" else max(0, k - 1)
+            continue
+        r = capture_touch(client, ids, sleep=arm.sleep)
+        record.append(path, {"kind": "touch", "label": n, "t": round(time.monotonic() - t0, 3), **r})
+        if r["still"]:
+            have[n] = True
+            k += 1
+        else:
+            tell(f"     it moved (up to {max(r['spread'].values())} ticks): once more")
     return len(have)
 
 
 def kind_of(path):
-    """"mock" or "real", from the first line of a log; None if the log is empty or its first line was cut off."""
+    """"mock" or "real", from the first line of a log, or what stands there instead; None if the log is empty or its first line was cut off."""
+    first = next((x for x in path.read_text(errors="replace").split("\n") if x.strip()), "")
     try:
-        return json.loads(path.read_text().split("\n", 1)[0]).get("source")
-    except json.JSONDecodeError:
+        return json.loads(first).get("source", "unknown")
+    except (json.JSONDecodeError, AttributeError):
         return None
 
 
@@ -214,9 +218,9 @@ def passed(folder):
 
 def note_connection(arm, folder, what):
     """The first connections are the first news of the real servos: which way of reading the driver chose, what the bridge holds, each servo's own offset."""
-    with open(Path(folder) / "connections.jsonl", "a") as f:
-        f.write(json.dumps(dict(at=datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"), what=what, torque=False, source=arm.config.source, reading=arm.link.bridge.get("reading"),
-                                bridge=arm.link.bridge, offsets=arm.offsets)) + "\n")
+    record.append(Path(folder) / "connections.jsonl", dict(at=datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"), what=what, torque=False, source=arm.config.source,
+                                                           reading=arm.link.bridge.get("reading"), cycle=arm.cycle, bridge=arm.link.bridge, offsets=arm.offsets))
+    print(f"One reading of all seven servos takes {arm.cycle['read_ms']:.0f} ms, so a round of the program lasts {arm.cycle['cycle_ms']:.0f} ms ({1e3 * arm.limits.cycle_s[0]:.0f} to {1e3 * arm.limits.cycle_s[1]:.0f} is what it was tried with).")
 
 
 def hidden_touches(condition, seed, sheet=None, noise=True):

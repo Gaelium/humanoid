@@ -115,12 +115,12 @@ class Kit(unittest.TestCase):
             self.assertEqual(self.python(code, HERE.parent, **env).splitlines(), ["refused"] * 3 + ["[] False"])
 
     def test_a_queue_job_s_copy_has_no_kit_beside_it(self):
-        """Jobs run from a copy of a commit in the queue's own folder. There even the unlocked call finds nothing."""
+        """Jobs run from a copy of a commit in the queue's own folder. There even the call of the tests finds nothing."""
         with tempfile.TemporaryDirectory() as tmp:
             copy = Path(tmp) / "exports" / ("0" * 40)
             shutil.copytree(HERE, copy / "arm", ignore=shutil.ignore_patterns("__pycache__", "results"))
             shutil.copytree(HERE.parent / "rig", copy / "rig", ignore=shutil.ignore_patterns("__pycache__"))
-            self.assertEqual(self.python("from arm import kit\nprint(kit.FOLDER.exists())\ntry: kit.unlocked()\nexcept PermissionError as e: print('refused')", copy, PYTHONPATH=None), "False\nrefused")
+            self.assertEqual(self.python("from arm import kit\nprint(kit.FOLDER.exists())\nclass Port: pass\ntry: kit.load('feetech-sts', 'x', Port)\nexcept PermissionError as e: print('refused')", copy, PYTHONPATH=None), "False\nrefused")
 
     @unittest.skipUnless((HERE.parent.parent.parent / "robot-sim").is_dir(), "robot-sim is not here")
     def test_simulo_s_own_bridge_finds_no_kit(self):
@@ -136,26 +136,48 @@ class Kit(unittest.TestCase):
             [sys.modules.pop(n) for n in list(sys.modules) if n.split(".")[0] in ("serial", "scservo_sdk")]
             (Path(tmp) / "scservo_sdk.py").write_text("raise SystemExit('another program ran')")
             with self.assertRaisesRegex(PermissionError, "not the locked servo kit"):
-                kit.unlocked()
+                kit.load("feetech-sts", "x", Servos)
         for name in ("requirements-arm.txt", "requirements-servokit.txt"):
             lines = [x.split("==")[0] for x in (HERE.parent / name).read_text().splitlines() if "==" in x and x[0] != "#"]
             self.assertEqual(sorted(lines), {"requirements-arm.txt": ["websockets"], "requirements-servokit.txt": ["feetech-servo-sdk", "pyserial"]}[name])
 
     def test_the_guard_comes_first(self):
         order = []
-        with mock.patch.object(setup, "guard_bus", lambda *a: order.append("guard")), mock.patch.object(kit, "unlocked", lambda: order.append("kit")):
-            kit.load("feetech-sts", "a port")
-        self.assertEqual(order, ["guard", "kit"])
-        with mock.patch.object(setup, "guard_bus", side_effect=PermissionError), mock.patch.object(kit, "unlocked", lambda: self.fail("the kit was opened")), self.assertRaises(PermissionError):
-            kit.load("feetech-sts", "a port")
+        away = {n: None for n in list(sys.modules) if n.split(".")[0] in ("serial", "scservo_sdk")}
+        with mock.patch.dict(sys.modules), mock.patch.object(kit, "FOLDER", Path("/nowhere")):
+            [sys.modules.pop(n) for n in away]
+            with mock.patch.object(setup, "guard_bus", lambda *a: order.append("guard")), mock.patch.object(kit, "fingerprint", lambda f: order.append("kit")), self.assertRaisesRegex(PermissionError, "not there"):
+                kit.load("feetech-sts", "a port")
+            with mock.patch.object(setup, "guard_bus", side_effect=PermissionError("no owner")), self.assertRaisesRegex(PermissionError, "no owner"):
+                kit.load("feetech-sts", "a port")
+        self.assertEqual(order, ["guard"])
+
+    def test_the_kit_opens_in_no_other_way(self):
+        """Round 3 had kit.unlocked(), one line that opened the kit without any guard. Now a class must stand in for the port first, and it must not reach a device."""
+        opens = [n for n, f in vars(kit).items() if callable(f) and getattr(f, "__module__", "") == "arm.kit"]
+        self.assertEqual(sorted(opens), ["absent", "fingerprint", "load"])
+
+        class File(io.FileIO):
+            pass
+
+        class Handle:
+            def fileno(self):
+                return 3
+        for instead in (File, Handle, io.BytesIO, "serial.Serial", object()):
+            with self.assertRaisesRegex(PermissionError, "in memory"):
+                kit.load("feetech-sts", "a port", instead)
+        if kit.FOLDER.is_dir():
+            said = self.python("from arm import kit\nclass Port: pass\nkit.load('feetech-sts', 'x', Port)\nimport serial, serial.serialposix, scservo_sdk\nfrom scservo_sdk import port_handler\n"
+                               "print({c is Port for c in (serial.Serial, serial.serialposix.Serial, port_handler.serial.Serial, serial.serial_for_url)})\ntry: kit.load('feetech-sts', '/nonexistent/port')\nexcept PermissionError: print('refused')", HERE.parent)
+            self.assertEqual(said, "{True}\nrefused")
 
 
 @unittest.skipUnless(kit.FOLDER.is_dir(), "the servo kit is not on this computer")
 class Driver(unittest.TestCase):
     def setUp(self):
         self.asked = []
-        kit.unlocked()                                          # these tests alone go round the guard: the serial port is replaced at once
-        for p in (mock.patch("serial.Serial", Servos), mock.patch.object(setup, "guard_bus", lambda *a: self.asked.append(a))):
+        kit.load("feetech-sts", "a port in memory", Servos)     # the serial port is replaced before anything can open one, and stays so in this process
+        for p in (mock.patch.object(kit, "load", lambda *a: setup.guard_bus(*a)), mock.patch.object(setup, "guard_bus", lambda *a: self.asked.append(a))):
             p.start()
             self.addCleanup(p.stop)
         self.bus = feetech.FeetechBus()
@@ -325,7 +347,7 @@ class Guard(unittest.TestCase):
         self.refused("only set by eye|joint check", self.config("/dev/ttyACM0"), "feetech-sts", None, True)
 
     def test_without_an_owner_no_driver_and_no_port(self):
-        with mock.patch.object(setup, "owner_config", self.config("/dev/ttyACM0")), mock.patch.object(kit, "unlocked", side_effect=AssertionError("the kit was opened")):
+        with mock.patch.object(setup, "owner_config", self.config("/dev/ttyACM0")), mock.patch.object(kit, "fingerprint", side_effect=AssertionError("the kit was opened")):
             with self.assertRaises(PermissionError):
                 feetech.FeetechBus().open("/dev/ttyACM0", 1000000, IDS)
 
@@ -487,20 +509,42 @@ class Loop(unittest.TestCase):
         self.assertTrue(np.isfinite(a.step(command(a, player.home(trial.kinematics("stock")))).q["a"]).all())
         a.close()
 
-    def test_no_gravity_no_run(self):
-        """``Held`` nods before the motion. A dead load reading, or one with the wrong sign before a run that feels, ends it there."""
-        for change, options, went in ((lambda bus: setattr(bus, "unloaded", True), {}, False), (lambda bus: None, dict(feel=True), True)):
-            a, bus, q0 = arm()
-            bus.hand = True
-            change(bus)
-            at = AT if not options else trial.place(dict(object="spoon", pick="P5", goal="P8", turn=90), trial.nominal_sheet())
-            with tempfile.TemporaryDirectory() as tmp, Owner_s_hands(a) as owner, contextlib.redirect_stdout(io.StringIO()):
-                why, c, told, began = run.real_try(a, TEST, trial.nominal_sheet(), at, tmp, "x", ask=lambda s: "no phone" if "film" in s else "", options=options)
-                self.assertEqual(began, went, (why, a.why))
-                self.assertFalse(bus.on)
-                self.assertEqual(len(list(Path(tmp).glob("not-started/*.jsonl"))), int(not went))
-            if not went:
-                self.assertIn("its load reading is dead", " ".join(owner.said))
+    def weighed(self, change=lambda bus: None, scales=None, condition=None, **options):
+        """A try up to the end of the weighing, and further if that let it pass -> (its result, the robot, what the owner read, the log's rows)"""
+        a, bus, q0 = arm(condition)
+        bus.hand = True
+        a.config.profile["loadScale"] = scales or {}
+        self.addCleanup(a.config.profile.pop, "loadScale", None)
+        change(bus)
+        at = AT if not options else trial.place(dict(object="spoon", pick="P5", goal="P8", turn=90), trial.nominal_sheet())
+        with tempfile.TemporaryDirectory() as tmp, Owner_s_hands(a, **{"\a***_THE_ARM_HOLDS": b" "}) as owner, contextlib.redirect_stdout(io.StringIO()):
+            why, c, told, went = run.real_try(a, TEST, trial.nominal_sheet(), at, tmp, "x", ask=lambda s: "no phone" if "film" in s else "", options=options)
+            aside = list(Path(tmp).glob("not-started/*.jsonl"))
+            rows = record.read_stream(aside[0] if aside else Path(tmp) / "x.jsonl")
+        self.assertFalse(bus.on)
+        self.assertEqual(len(aside), int(not went))
+        return (why, went), a, " ".join(owner.said), rows
+
+    def test_the_arm_weighs_itself_before_it_goes_near_anything(self):
+        """A load reading of half its size has always been half. It shows in the first seconds of a session, with nothing in the jaw, and the arm waits for a hand."""
+        half = {str(i): .5 for i in range(1, 8)}
+        for name, scaled, said in (("all", .5, "servo 2"), ("servo 2", {2: .5}, "servo 2"), ("servo 3", {3: .5}, "servo 3"), ("servo 5", {5: .5}, "servo 5"), ("servo 5 twice", {5: 2.}, "servo 5")):
+            with self.subTest(name):
+                end, a, words, rows = self.weighed(lambda b: setattr(b, "scaled", scaled), {str(i): 1. for i in (2, 3, 4, 5)})
+                self.assertEqual((end, a.why[2]), (("bad_reading", False), True), a.why)
+                self.assertIn("THE ARM HOLDS STILL AND WAITS FOR YOU: the arm has weighed itself, and " + said, words)
+                self.assertIsNotNone(a.held_at)
+                self.assertEqual({r["name"] for r in rows if r["kind"] == "event"} - {"stop"}, {"weighed", "holding still"})
+        for name, change, scales in (("a good arm", lambda b: None, {str(i): 1. for i in (2, 3, 4, 5)}), ("one whose servos all say half, as at its calibration", lambda b: setattr(b, "scaled", .5), half),
+                                     ("the first time, with nothing to compare", lambda b: setattr(b, "scaled", .5), {})):
+            with self.subTest(name):
+                end, a, words, rows = self.weighed(change, scales, dict(load_noise=.05))
+                self.assertEqual(end, ("done", True), a.why)
+                self.assertNotIn("HOLDS STILL", words)
+        end, a, words, _ = self.weighed(lambda b: setattr(b, "unloaded", True))
+        self.assertEqual(end, ("bad_reading", False), a.why)
+        self.assertIn("no load reading has changed", words)
+        self.assertEqual(self.weighed(feel=True)[0], ("done", True))
 
 
 class Terminal(unittest.TestCase):
@@ -599,12 +643,13 @@ class Terminal(unittest.TestCase):
             why, told, went = run.watched(a, c, q0, tmp, "p-block-00", ask=lambda s: "no phone" if "film" in s else "", controller="arm.player", test=TEST, sheet=trial.nominal_sheet())
             rows = record.read_stream(Path(tmp) / "p-block-00.jsonl")
         self.assertEqual((why, went, c.outcome), ("done", True, "finished"), owner.said)
-        t = [r["t"] for r in rows if r["kind"] == "mark" and r["name"] in ("to start", "nod")]
+        t = [r["t"] for r in rows if r["kind"] == "mark" and r["name"] in ("to start", "weigh")]
         self.assertGreater(t[1] - t[0], 1.5)
 
     def test_a_limp_arm_that_nobody_holds_never_gets_torque(self):
         """The model falls when it is let go. The screen then asks for the start pose, for as long as it takes, and Enter alone does nothing."""
         a, bus, q0 = arm()
+        bus.hand = False
         a.connect()
         a.sleep(1.)
         self.assertGreater(float(np.abs(a.look().q["a"] - q0).max()), .3)
@@ -633,7 +678,7 @@ class Terminal(unittest.TestCase):
         if not pid:
             os.chdir(HERE.parent)
             os.execv(sys.executable, [sys.executable, "-m", "arm.run", "rehearse", "--object", "block"])
-        said, done, end = b"", 0, time.monotonic() + 90.
+        said, done, end = b"", 0, time.monotonic() + 120.
         answers = [(b"one hand at the power switch. Enter", b"\n"), (b"why there is no film", b"none\n"), (b"press Enter with the other", b"\n"), (b"Enter starts the motion", b"\n")]
         try:
             while time.monotonic() < end:
@@ -646,7 +691,7 @@ class Terminal(unittest.TestCase):
                     time.sleep(.3)
                     os.write(fd, answers.pop(0)[1])
                     done = time.monotonic()
-                elif not answers and time.monotonic() - done > 6. and done:
+                elif not answers and time.monotonic() - done > 22. and done:     # the arm weighs itself for about 15 s, then the motion begins
                     os.write(fd, b"\x03")
                     done = 0
                 if b"Stopped: owner_key" in said and b"y/n" in said:

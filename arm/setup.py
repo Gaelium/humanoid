@@ -134,6 +134,29 @@ def agent_near(env):
     return None
 
 
+def agents_running():
+    """["claude (4711)", ...]: every program of an agent that Linux shows on this computer, by its name."""
+    out = []
+    for folder in Path("/proc").glob("[0-9]*"):
+        try:
+            words = (folder / "cmdline").read_bytes().decode(errors="replace").split("\0")[:2]
+        except OSError:
+            continue
+        name = next((Path(w).name for w in words if Path(w).name.lower().replace("-", "_").startswith(tuple(a.lower() for a in AGENTS))), None)
+        if name:
+            out.append(f"{name} ({folder.name})")
+    return sorted(out)
+
+
+def queue_at_work():
+    """Why the simulation queue is not at rest. Its jobs run programs of many commits, and any of them could write to a port that is there."""
+    from simq import store
+    return store.at_work()
+
+
+warned = []                     # what was said about running agents, once per program
+
+
 def guard(config, owner_flag, env=None, stdin=None):
     """Before anything that can reach a servo. Mock arms pass; the real arm needs the owner at a terminal."""
     env, stdin = os.environ if env is None else env, stdin or sys.stdin
@@ -151,8 +174,16 @@ def guard(config, owner_flag, env=None, stdin=None):
         why.append("--owner-at-the-switch was not given")
     if not looks_like_serial_port(config.port):
         why.append(f"port {config.port!r} is not a serial port on this machine")
+    busy = queue_at_work()
+    if busy:
+        why.append(f"the simulation queue is not at rest ({' and '.join(busy)}). Type python -m simq pause and wait until it says so")
     if why:
         raise Refused("The real arm stays off: " + "; ".join(why) + ".")
+    agents = agents_running()
+    if agents and not warned:
+        warned.append(agents)
+        print("*** WARNING: programs of an agent run on this computer: " + ", ".join(agents) + ". Close them all, also in editors, before you go on: nothing here can keep another program away "
+              "from the arm's port. ***", flush=True)
 
 
 def guard_bus(protocol, port=None, torque=False):

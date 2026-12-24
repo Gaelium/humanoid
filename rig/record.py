@@ -10,6 +10,7 @@ repeated here. Injected errors are for the scorer; they must never reach a contr
 """
 import json
 import math
+import os
 
 RUN = "run/1"
 STREAM = "robot-run/1"
@@ -118,9 +119,40 @@ class Stream:
         self.f.close()
 
 
-def read_stream(path):
-    with open(path) as f:
-        rows = [json.loads(line) for line in f]
+def lines(path, tell=print):
+    """The rows of a file with one JSON object per line. A line that breaks off in the middle, because the power or the program went, is left out and a sentence says so."""
+    rows, lost = [], []
+    with open(path, errors="replace") as f:
+        for n, text in enumerate(f, 1):
+            if not text.strip():
+                continue
+            try:
+                row = json.loads(text)
+            except json.JSONDecodeError:
+                row = None
+            if isinstance(row, dict):
+                rows.append(row)
+            else:
+                lost.append(n)
+    if lost:
+        tell(f"{path}: line {', '.join(map(str, lost))} breaks off in the middle and is left out. The other {len(rows)} are used.")
+    return rows
+
+
+def append(path, row):
+    """One more row, on a line of its own even if the last one lost its end, and on the disk when this returns."""
+    with open(path, "ab+") as f:
+        if f.tell():
+            f.seek(-1, os.SEEK_END)
+            if f.read(1) != b"\n":
+                f.write(b"\n")
+        f.write(json.dumps(row, separators=(",", ":")).encode() + b"\n")
+        f.flush()
+        os.fsync(f.fileno())
+
+
+def read_stream(path, tell=print):
+    rows = lines(path, tell)
     if not rows or rows[0].get("format") != STREAM:
-        raise ValueError(f"{path} is not a {STREAM} log")
+        raise ValueError(f"{path} is not a {STREAM} log, or its first line is not whole")
     return rows

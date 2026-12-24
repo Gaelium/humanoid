@@ -47,7 +47,8 @@ PLAY = .015                         # rad: a joint whose own weight, not the han
                                     # arm/predict.py's assumption. Play that does show still shifts the wrist by up to half of itself
 STEPS = (.4, .03)                   # goals arrive every 40 ms, a slow ramp is a staircase and each stair adds a push:
                                     # mock arms with 0.100 N m read up to 0.15, so friction and load scale get at least this half-width
-NO_DELAY_S = .098                    # what this fit reads on a mock arm whose servos have no delay: the loop's own, and the servo's way of speeding up
+NO_DELAY_S = .098                    # what this fit reads on a mock arm whose servos have no delay: the loop's own, and the servo's way of speeding up. At 43 ms per cycle; half of a longer one adds to it
+LOADS = (.6, 1.7)                   # what the load readings may say, times what the arm's weight asks for: a guess about how well the data sheet's torques hold
 PLACE_MM = 2.                       # how well a person sets an object on a pencil outline; an assumption until measured
 
 
@@ -250,6 +251,13 @@ def steady(servo):
             ("." if loud <= .05 else ": NOT worth trying anything yet. The program would take them for a fault and drop the arm for nothing. Tell the agent."))
 
 
+def loads(weighed):
+    """What the weighing before the slow motion says. Later motions compare theirs with it (arm.run.Held), so one that is wrong now would go unnoticed for ever."""
+    good = all(LOADS[0] <= x <= LOADS[1] for x in weighed.values())
+    return ("The load readings of servos " + ", ".join(weighed) + " are " + ", ".join(f"{x:.2f}" for x in weighed.values()) + f" times what the arm's weight asks for ({LOADS[0]} to {LOADS[1]} is fine)" +
+            ("." if good else ": NOT worth trying anything yet, because the load stops would come too early or too late. Tell the agent."))
+
+
 def grip(mu):
     """What sheet K5 says about the block. On the mock arm (pkg4-sweep40) it worked in 20 of 20 tries with 0.7 of the friction that the simulator believes,
     in 17 with 0.55 and in 10 with 0.4. The spoon and the plate worked in all of them."""
@@ -302,8 +310,14 @@ def fit(folder):
         unknown["zero_mrad.shoulder_pan"] = "turning the arm equals turning the sheet; it does not matter for objects placed on the sheet"
     else:
         unknown.update({k: "no touches" for k in ("pos_mm", "low_mm", "zero_mrad", "play_mrad")})
+    ranges["read_ms"] = None
     if rows := finished(folder):
         out["source"] = rows[0]["source"]
+        if read := (rows[0].get("cycle") or {}).get("read_ms"):         # then the forecast's arms answer as slowly as this one
+            ranges["read_ms"] = [.9 * read, 1.1 * read + 1.]
+        said = next((r for r in rows if r["kind"] == "event" and r["name"] == "weighed"), None)
+        if said:
+            seen["weighed"] = {i: x["scale"] for i, x in said["scales"].items()}
         seen["servo"], more = fit_excite(rows, "parallel48" if "parallel48" in rows[0]["robot"]["name"] else "stock")
         unknown.update(more)
     else:
@@ -311,7 +325,8 @@ def fit(folder):
     if len(seen.get("servo", {})) >= 4:             # then the forecast is made of arms that follow as late and as stiffly as this one
         late, stiff = (np.array([s[k]["value"] for s in seen["servo"].values()]) for k in ("delay_s", "friction_N_m"))
         nominal = float(np.median(K.ArmKinematics("stock").model.dof_frictionloss[:6]))
-        ranges["delay_ms"] = [max(0., 1e3 * (late.min() - NO_DELAY_S) - 10.), max(20., 1e3 * (late.max() - NO_DELAY_S) + 10.)]
+        own = NO_DELAY_S + .5 * (float(np.median(np.diff([r["t"] for r in rows if r["kind"] == "cmd"]))) - .043)
+        ranges["delay_ms"] = [max(0., 1e3 * (late.min() - own) - 10.), max(20., 1e3 * (late.max() - own) + 10.)]
         ranges["friction_scale"] = [.7 * stiff.min() / nominal, 1.6 * stiff.max() / nominal]
         loud = np.array([s["load_noise"]["value"] for s in seen["servo"].values()])
         ranges["load_noise"] = [.8 * float(loud.min()), 1.25 * float(loud.max())]
@@ -356,11 +371,11 @@ def joint_check(folder, out):
     return out
 
 
-def corrected(profile, ticks):
-    """The servo profile with the fitted zeros."""
+def corrected(profile, ticks, weighed=None):
+    """The servo profile with the fitted zeros, and with what the load readings said when the arm weighed itself."""
     for j in profile["joints"]:
         j["zeroOffsetTicks"] = ticks.get(j["jointName"], ticks.get(j["jointName"].split("_", 1)[1], j["zeroOffsetTicks"]))
-    return dict(profile, zerosFrom="touches")
+    return dict(profile, zerosFrom="touches", **(dict(loadScale=weighed) if weighed else {}))
 
 
 if __name__ == "__main__":
@@ -371,13 +386,15 @@ if __name__ == "__main__":
     (folder / "fit.json").write_text(json.dumps(result, indent=1) + "\n")
     first = folder / "profile-0.json"
     if first.exists() and "touch" in result["measured"]:
-        (folder / "profile.json").write_text(json.dumps(corrected(json.loads(first.read_text()), result["zero_ticks"]), indent=1) + "\n")
+        (folder / "profile.json").write_text(json.dumps(corrected(json.loads(first.read_text()), result["zero_ticks"], result["measured"].get("weighed")), indent=1) + "\n")
         if result["source"] == "real":
             from . import setup
             setup.remember(profile=folder / "profile.json")
     print(json.dumps(dict(ranges=result["ranges"], unknown=result["unknown"]), indent=1))
     if "servo" in result["measured"]:
         print("\n" + steady(result["measured"]["servo"]) + "\n" + spoon(result["measured"]["servo"]))
+        if "weighed" in result["measured"]:
+            print(loads(result["measured"]["weighed"]))
     if "mu_scale" in result["measured"]:
         print("\n" + grip(result["measured"]["mu_scale"]))
     print(("\nDone. Now tell the agent: " + folder.name + " is done." if "servo" in result["measured"] else "\nThe touches are done. Next: the slow motion, then this command again.") if "touch" in result["measured"] and (folder / "profile.json").exists() else

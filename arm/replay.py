@@ -17,7 +17,7 @@ from .bf.servo_log import ticks_to_rad
 
 def replay(rows, errors=None, seed=0, scene=None):
     """errors: simbus.errors(...) or None for a perfect arm. scene: the true world of a try on the mock arm (arm/results/clip6.json), instead of
-    what the log believes. A run that was stopped ends as it did, with torque off. -> differences, and the outcome if the log has a test."""
+    what the log believes. The last goal stands until the moment at which the log says that torque went off. -> differences, and the outcome if the log has a test."""
     head = rows[0]
     spec, test = head["robot"], head.get("test")
     jaw = spec["name"].split("-")[2]
@@ -57,7 +57,11 @@ def replay(rows, errors=None, seed=0, scene=None):
     out = dict(source=head["source"], readings=len(diff), seconds=round(reads[-1]["t"] - reads[0]["t"], 1),
                rms_mrad=(1e3 * rms(diff)).round(2), worst_mrad=round(float(1e3 * np.abs(diff).max()), 1),
                rms_load=rms(load).round(3), rms_jaw_mm=round(float(rms(np.array(jaw_mm))), 2))
-    if rows[-1]["kind"] == "end" and rows[-1].get("stop") != "done":
+    end = rows[-1] if rows[-1]["kind"] == "end" else {}
+    if end.get("torque_off") is not None:           # the arm kept its last goal until then
+        clock.t = max(clock.t, end["torque_off"])
+        bus.set_torque(False, ids)
+    elif end and end.get("stop") != "done":         # an older log, or nobody knew
         bus.set_torque(False, ids)
     if test:
         clock.t += 1.

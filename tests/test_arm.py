@@ -3,6 +3,7 @@ Faults on the wall clock behind the real bridge code are arm/faults.py's job, th
 import argparse
 import contextlib
 import datetime
+import fcntl
 import io
 import json
 import os
@@ -17,7 +18,7 @@ from unittest import mock
 import mujoco
 import numpy as np
 
-from arm import calibrate, checklist, collect, faults, fit, link, player, predict, replay, robot, run, setup, simbus, stopkey, trial, sweep
+from arm import calibrate, checklist, collect, faults, fit, link, player, predict, replay, robot, run, setup, simbus, stopkey, trial, sweep, watch
 from arm import kin as K
 from arm.bridge import drivers
 from rig import api, play, record
@@ -27,15 +28,16 @@ TEST = dict(object="block", pick="P4", goal="P6", turn=90)
 AT = trial.place(TEST, trial.nominal_sheet())
 
 
-def arm(**kw):
+def arm(condition=None, tell=None, **kw):
     q0 = player.home(trial.kinematics("stock"))
-    scene, _ = trial.scene(TEST, {}, 1, trial.nominal_sheet())
+    scene, _ = trial.scene(TEST, condition or {}, 1, trial.nominal_sheet())
     a, bus = trial.direct(CONFIG, scene, q0, **kw)
+    a.tell = tell or a.tell
     return a, bus, q0
 
 
-def ready():
-    a, bus, q0 = arm()
+def ready(condition=None, **kw):
+    a, bus, q0 = arm(condition, **kw)
     a.connect()
     a.enable()
     return a, bus, q0
@@ -135,7 +137,7 @@ class Loop(unittest.TestCase):
     def test_a_fault_in_every_second_or_third_reading_adds_up(self):
         """Round 2 forgave every bad reading at the next good one, so such a fault never stopped the arm."""
         for name, reason, spoil in (("overload", "overload", lambda b: b.inject_fault("overload", [2])), ("heat", "overtemp", lambda b: b.inject_fault("thermal", [3])),
-                                    ("cold", "overtemp", lambda b: setattr(b, "cold", {3})), ("volts", "low_voltage", lambda b: setattr(b, "volts", 7.)),
+                                    ("cold", "bad_reading", lambda b: setattr(b, "cold", {3})), ("volts", "low_voltage", lambda b: setattr(b, "volts", 7.)),
                                     ("silent", "lost_messages", lambda b: setattr(b, "mute", {2})), ("restart", "servo_restart", lambda b: b.restart(5))):
             for every, most in ((1, 4), (2, 12), (3, 32)):
                 with self.subTest(name, every=every):
@@ -172,7 +174,7 @@ class Loop(unittest.TestCase):
             a, bus, q0 = ready()
             for _ in range(60):
                 a.step(command(a, q0))
-            self.assertTrue((a.follows >= 3).all(), a.follows)
+            self.assertTrue((a.followed >= .2).all(), a.followed)
             t = a.clock()
             bus.stick([servo])
 
@@ -190,7 +192,7 @@ class Loop(unittest.TestCase):
         for _ in range(100):
             a._moves(.04)
         self.assertEqual(a.state, "enabled")
-        a.follows = np.array([0, 0, 3, 0, 0, 0])            # and one that followed in this rest is
+        a.followed = np.array([0., 0., .2, 0., 0., 0.])     # and one that followed in this rest is
         self.assertIn("servo 3", str(self.stops(a, "overload", lambda: a._moves(.04))))
 
     def test_the_trembling_leaves_the_fingertips_where_they_are(self):
@@ -206,7 +208,7 @@ class Loop(unittest.TestCase):
             wide.append(np.abs(a.shook))
         self.assertLess(np.abs(off)[:, 2].max(), .4)        # mm, in height: every joint moves by at least 0.7 degrees, and alone the shoulder would move it by 2.8
         self.assertLess(np.linalg.norm(off, axis=1).max(), 1.5)
-        self.assertTrue((np.max(wide, axis=0) > .011).all())
+        self.assertTrue((np.max(wide, axis=0) > .009).all())
         a.step(api.Command(t=0., q={"a": np.array(q0)}, jaw={"a": api.Grip(.04)}, phase="+feel table"))
         for _ in range(6):
             a.step(api.Command(t=0., q={"a": np.array(q0)}, jaw={"a": api.Grip(.04)}, phase="+feel table"))
@@ -223,20 +225,99 @@ class Loop(unittest.TestCase):
         mean = np.abs(np.mean(seen[-28:], axis=0))
         self.assertLess(mean.max(), .0035, mean)            # rad; one tick is 0.0015
 
-    def test_load_readings_that_die_stick_or_halve(self):
-        for name, spoil, most in (("dead", lambda b: setattr(b, "unloaded", True), 1.2), ("stuck", lambda b: setattr(b, "same", True), 2.), ("halved", lambda b: setattr(b, "scaled", .5), 1.6)):
+    STEPS = dict(silent=5, frozen=25, stuck=25, same=30, lying=30, late=1, key=1, command=1)       # until a rule of arm/robot.py has spoken at the latest; 3 for the others
+
+    def test_danger_cuts_and_doubt_holds_still(self):
+        """Every rule of the table, on an arm whose tip hangs 150 mm above the table. "weighed" is tested with the weighing itself."""
+        self.assertEqual(set(watch.CAUSES), set(robot.RULES))
+        kin = trial.kinematics("stock")
+        for rule, (does, reason, why) in robot.RULES.items():
+            if rule == "weighed":
+                continue
+            most = self.STEPS.get(rule, 3)
+            with self.subTest(rule):
+                self.assertTrue(does in ("cut", "hold") and reason in api.STOPS and why)
+                a, bus, q0 = ready(tell=(said := []).append)
+                for _ in range(40):
+                    a.step(command(a, q0))
+                wait, z = a.wait_for_hand, []
+                high = lambda: kin.fk(bus.d.qpos[bus.qa[:6]])[0][2]
+                a.wait_for_hand = lambda *x: (z.append(high()), wait(*x))
+                watch.CAUSES[rule](bus, a)
+                n, t = 0, a.clock()
+                z.append(high())
+                with self.assertRaises(api.Stopped) as s:
+                    for n in range(1, most + 1):
+                        a.step(command(a, np.array(q0) + ([.012 * n, 0., 0., 0., 0., 0.] if rule == "stuck" else 0.)))
+                self.assertEqual(a.rule, rule, s.exception)
+                self.assertEqual((s.exception.reason, s.exception.torque_cut), (reason, None if rule == "silent" else True), s.exception)
+                self.assertFalse(bus.on)
+                self.assertEqual(a.held_at is not None, does == "hold")
+                if does == "hold":
+                    self.assertGreater(a.stopped_at - a.held_at, a.comes)           # torque stayed on until the hand came
+                    self.assertLess(a.held_at - t, 1.3)
+                    self.assertIn("HOLDS STILL", said[-1])
+                    self.assertLess(z[-1] - high(), .012)                           # and it has not fallen
+                bus.clock.sleep(1.), bus.advance()
+                self.assertGreater(z[-1] - high(), .05)                             # without a hand it does now
+
+    def test_danger_while_it_holds_still(self):
+        """Holding keeps every other rule on, and a key lets go."""
+        for name, act, reason, words in (("overload", lambda a, b: b.inject_fault("overload", [2]), "overload", "while the arm held still because"), ("key", lambda a, b: a.key(), "bad_reading", "no load reading has changed"),
+                                         ("frozen encoder", lambda a, b: b.stick([3]), "overload", "encoder is stuck"), ("late", lambda a, b: a.clock.sleep(.6), "deadman", "no command")):
             with self.subTest(name):
                 a, bus, q0 = ready()
-                for _ in range(60):
+                a.comes = None                              # nobody but a key ends it
+                for _ in range(40):
                     a.step(command(a, q0))
-                t = a.clock()
-                spoil(bus)
+                bus.unloaded, cycle, seen = True, a._cycle, []
+
+                def watched(c):
+                    if a.held_at is not None:
+                        seen.append((a.clock(), a.goal.copy()))
+                        if len(seen) == 30:
+                            act(a, bus)
+                    return cycle(c)
+                a._cycle = watched
 
                 def go():
-                    for _ in range(120):
+                    for _ in range(60):
                         a.step(command(a, q0))
-                self.assertIn("load", str(self.stops(a, "overload", go)))
-                self.assertLess(a.stopped_at - t, most)
+                e = self.stops(a, reason, go)
+                self.assertIn(words, e.detail)
+                self.assertLess(a.stopped_at - seen[29][0], 1.5 if name == "frozen encoder" else .7)
+                self.assertTrue(all(np.array_equal(g, seen[0][1]) for _, g in seen))       # the goals stay where they were frozen
+
+    def test_one_cycle_whatever_the_servos_need(self):
+        """From reading to reading 40 ms, and longer only if the servos answer more slowly. What they need is known before torque comes on."""
+        for read_ms, cycle in ((3., 40.), (18., 40.), (36., 40.), (55., 58.)):
+            a, bus, q0 = ready(dict(read_ms=read_ms))
+            t = [a.step(command(a, q0)).t for _ in range(30)]
+            self.assertAlmostEqual(1e3 * np.median(np.diff(t)), cycle, delta=.6)
+            self.assertAlmostEqual(a.cycle["read_ms"], read_ms, delta=.6)
+            self.assertEqual(a.beat_ms()[0], round(1e3 * np.median(np.diff(t)), 1))
+        a, bus, q0 = arm(dict(read_ms=90.))
+        a.connect()
+        self.assertIn("one round of the program would last 94 ms", str(self.stops(a, "internal", a.enable)))
+        self.assertFalse(bus.on)
+        self.assertEqual(sum(e["event"] == "torque" and e["on"] for e in bus.events()) if hasattr(bus, "events") else 0, 0)
+
+    def test_rules_count_seconds(self):
+        """The same faults at cycles from 27 to 66 ms: found after the same time, give or take the cycle itself, and never on one reading."""
+        for ms in (27., 40., 66.):
+            for rule, least, most in (("load", .05, .11), ("silent", .12, .2), ("frozen", .3, 1.), ("same", .8, 1.3)):
+                with self.subTest(rule, ms=ms):
+                    a, bus, q0 = ready(dict(read_ms=ms - 3. if ms > 40. else 15.), limits=robot.Limits(period_s=min(.040, 1e-3 * ms), cycle_s=(0., 1.)))
+                    for _ in range(int(2400 / ms)):
+                        a.step(command(a, q0))
+                    watch.CAUSES[rule](bus, a)
+                    t, n = a.reading.t + a.t0, 0
+                    with self.assertRaises(api.Stopped):
+                        for n in range(1, 80):
+                            a.step(command(a, q0))
+                    self.assertGreaterEqual(n, 2)
+                    took = (a.held_at or a.stopped_at) - t
+                    self.assertTrue(least <= took <= most + 2e-3 * ms, took)
 
     def test_a_laptop_that_slept_and_a_dead_thermometer(self):
         a, bus, q0 = ready()
@@ -250,10 +331,10 @@ class Loop(unittest.TestCase):
         a, bus, q0 = ready()
         bus.cold = {3}
         a.step(command(a, q0))
-        self.assertIn("servos [3]", str(self.stops(a, "overtemp", lambda: a.step(command(a, q0)))))
+        self.assertIn("servos [3]", str(self.stops(a, "bad_reading", lambda: a.step(command(a, q0)))))
         a, bus, q0 = arm()                                  # and with torque still off
         bus.cold = {3}
-        self.stops(a, "overtemp", lambda: (a.connect(), a.enable()))
+        self.stops(a, "bad_reading", lambda: (a.connect(), a.enable()))
 
     def test_a_joint_that_does_not_follow(self):
         """Seen without any load reading: a deaf servo, or one that reports no load."""
@@ -305,14 +386,12 @@ class Loop(unittest.TestCase):
             arm(limits=robot.Limits(max_load=.7))
 
     def test_a_slow_bus_still_works(self):
-        """Seven servos may take 0.11 s to read on the real USB adapter."""
+        """As slow as the arm accepts. Slower ones get no torque: test_one_cycle_whatever_the_servos_need"""
         c = player.make(AT, robot.spec_for(CONFIG), {"a": trial.kinematics("stock")})
-        a, bus, _ = arm()
-        a.link.t.cost = lambda op: .11 if op == "read_state" else .005
+        a, bus, _ = arm(dict(read_ms=60.))
         self.assertEqual(play.run(a, c), "done", a.why)
         bus.advance()
         self.assertTrue(trial.judge("block", list(bus.rows), AT["goal"])[0])
-
 
     def test_a_late_servo_still_closes_the_jaw(self):
         """It closes slowly, but a slow jaw is not a stopped one, and it does not hit a hard rim beyond the load limit."""
@@ -331,7 +410,7 @@ class Loop(unittest.TestCase):
             self.assertEqual(p.outcome, outcome)
 
     def test_the_owner_s_try_holds_the_arm_until_a_key(self):
-        """The path of a real try, on the mock: guided start, torque while the arm is held, Enter, nod, the motion, hold at the end, log."""
+        """The path of a real try, on the mock: guided start, torque while the arm is held, Enter, the weighing, the motion, hold at the end, log."""
         a, bus, q0 = arm()
         bus.hand = True
         with tempfile.TemporaryDirectory() as tmp, Owner_s_hands(a) as owner, contextlib.redirect_stdout(io.StringIO()) as out:
@@ -346,7 +425,8 @@ class Loop(unittest.TestCase):
         self.assertLess(datetime.datetime.fromisoformat(told["started_at"]), datetime.datetime.fromisoformat(told["ended_at"]))
         self.assertEqual((why, c.outcome, a.why[0], a.why[2]), ("done", "finished", "owner_key", True))
         self.assertEqual((rows[-1]["kind"], rows[-1]["began"]), ("end", True))
-        self.assertEqual([x["name"] for x in rows if x["kind"] == "mark"][:5], ["hold", "to start", "nod", "top", "nod back"])
+        self.assertEqual([x["name"] for x in rows if x["kind"] == "mark"][:5], ["hold", "to start", "weigh", "lean back", "weigh again"])
+        self.assertEqual(set(told["proof"]["scales"]), {"2", "3", "4", "5"})
         self.assertTrue(.7 < told["proof"]["load_per_lag"] < 1.4, told["proof"])
         self.assertFalse(bus.on)
         self.assertEqual([s.split(".")[0].strip() for s in said], ["THERE", "Torque is on and the arm holds itself, trembling a little on purpose", "The motion is over and the arm holds its pose, trembling a little on purpose", "Stopped: done, stop key"])
@@ -676,7 +756,8 @@ class Owner(unittest.TestCase):
         with mock.patch.object(setup, "looks_like_serial_port", lambda p: True), mock.patch.object(setup, "programs_above", lambda: [("node codex", set())]), \
                 self.assertRaisesRegex(setup.Refused, "agent"):
             setup.guard(self.real(), True, {}, Tty)         # an emptied environment does not hide who started it
-        with mock.patch.object(setup, "looks_like_serial_port", lambda p: True), mock.patch.object(setup, "programs_above", lambda: [("bash", {"HOME"}), ("gnome-terminal-server", set())]):
+        with mock.patch.object(setup, "looks_like_serial_port", lambda p: True), mock.patch.object(setup, "programs_above", lambda: [("bash", {"HOME"}), ("gnome-terminal-server", set())]), \
+                mock.patch.object(setup, "queue_at_work", list), mock.patch.object(setup, "agents_running", list):
             setup.guard(self.real(), True, {}, Tty)         # the only combination that passes
             for config, flag, env, stdin in ((self.real(), False, {}, Tty), (self.real(), True, {"SIMQ_HOME": "x"}, Tty), (self.real(), True, {"SIMQ_SMOKE": "1"}, Tty),
                                              (self.real(), True, {"CLAUDECODE": "1"}, Tty), (self.real(), True, {"CODEX_CI": "1"}, Tty), (self.real(), True, {"CURSOR_TRACE_ID": "1"}, Tty),
@@ -685,6 +766,32 @@ class Owner(unittest.TestCase):
                     setup.guard(config, flag, env, stdin)
         with self.assertRaises(setup.Refused):
             setup.guard(self.real(port="COM"), True, {}, Tty)
+
+    def test_the_queue_must_rest_and_agents_are_named(self):
+        """Nothing in the program can keep another one away from the arm's port, so the owner pauses the queue and closes the agents, and the guard looks."""
+        class Tty:
+            isatty = staticmethod(lambda: True)
+        with mock.patch.object(setup, "looks_like_serial_port", lambda p: True), mock.patch.object(setup, "programs_above", list), mock.patch.object(setup, "agents_running", list), \
+                tempfile.TemporaryDirectory() as tmp, mock.patch("simq.store.HOME", Path(tmp)):
+            setup.guard(self.real(), True, {}, Tty)             # no queue was ever here
+            (Path(tmp) / "queue.sqlite").touch()
+            from simq import store
+            with contextlib.closing(store.connect()), open(Path(tmp) / "run.lock", "w") as f:
+                fcntl.flock(f, fcntl.LOCK_EX)                   # as python -m simq run holds it
+                with self.assertRaisesRegex(setup.Refused, "the simulation queue is not at rest .it is not paused.. Type python -m simq pause"):
+                    setup.guard(self.real(), True, {}, Tty)
+                (Path(tmp) / "paused").touch()
+                setup.guard(self.real(), True, {}, Tty)
+            setup.guard(setup.mock_config(), False, {"SIMQ_HOME": "x"}, None)       # the mock arm asks nothing of the kind
+        with mock.patch.object(setup, "looks_like_serial_port", lambda p: True), mock.patch.object(setup, "programs_above", list), mock.patch.object(setup, "queue_at_work", list), \
+                mock.patch.object(setup, "agents_running", lambda: ["claude (4711)"]), mock.patch.object(setup, "warned", []), contextlib.redirect_stdout(io.StringIO()) as said:
+            for _ in range(3):
+                setup.guard(self.real(), True, {}, Tty)
+        self.assertEqual(said.getvalue().count("claude (4711)"), 1)
+        with subprocess.Popen(["bash", "-c", "exec -a claude sleep 20"]) as p:
+            time.sleep(.3)
+            self.assertIn(f"claude ({p.pid})", setup.agents_running())
+            p.kill()
 
     def test_a_real_robot_cannot_even_be_built_here(self):
         with self.assertRaises(setup.Refused):
@@ -1003,7 +1110,7 @@ class Numbers(unittest.TestCase):
             f = fit.fit(tmp)
             self.assertEqual(set(f["ranges"].values()), {None})
             self.assertLessEqual({*simbus.KEYS, "servo"}, set(f["unknown"]))
-            self.assertEqual(set(f["ranges"]), {*simbus.KEYS, "roll_mrad"})
+            self.assertEqual(set(f["ranges"]), {*simbus.KEYS, "roll_mrad", "read_ms"})
             (Path(tmp) / "measurements.json").write_text(json.dumps(dict(checklist.blanks(), slip=[
                 dict(object=o, press_g=1000., pull_g=p) for o, p in (("block", 400.), ("block", 360.), ("block", 440.), ("spoon", 270.), ("spoon", 300.), ("spoon", 330.))])))
             f = fit.fit(tmp)

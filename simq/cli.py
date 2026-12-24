@@ -9,6 +9,8 @@
   python -m simq compare A B               verdict agreement and every disagreement; a batch, a JSONL or a CSV each
   python -m simq submit --gpu [MIB] ...    the same on the GPU lane, one job at a time (rules: simq/gpu.py)
   python -m simq gpu [--until-empty]       the GPU lane, beside the queue; started by the lead only
+  python -m simq pause [--timeout S]       no job starts any more; waits until those that run have ended. For the owner, before the arm's cable goes in
+  python -m simq resume                    goes on where it was
   python -m simq smoke --entry M:F --params JSON   ONE run from the working tree, one at a time machine-wide
   python -m simq run [--workers N] [--cpus 16-31] [--until-empty] the queue itself; started by the lead only
 
@@ -69,6 +71,9 @@ def main():
         p.add_argument("batch", nargs="?" if name == "status" else None)
         if name == "wait":
             p.add_argument("--timeout", type=float, default=0.)
+    z = sub.add_parser("pause")
+    z.add_argument("--timeout", type=float, default=3600.)
+    sub.add_parser("resume")
     c = sub.add_parser("compare")
     c.add_argument("a")
     c.add_argument("b")
@@ -94,6 +99,8 @@ def main():
         from .compare import main as compare
         return compare(a.a, a.b, a.verdict, a.need)
     if a.do == "smoke":
+        if store.paused():
+            raise SystemExit("The queue is paused, and so are smoke runs: the owner may be at the arm. Only the owner resumes it.")
         with store.lock("smoke.lock", wait=True):
             env = store.environment(store.ROOT)
             if not os.environ.get("SIMQ_SMOKE"):
@@ -122,7 +129,7 @@ def main():
             c = counts(db, a.batch)
             if not c:
                 raise SystemExit("No such batch")
-            if c[0]["held"]:
+            if c[0]["held"] and c[0]["held"] != store.PAUSED:
                 print(json.dumps(c[0]))
                 sys.exit(4)
             if not (c[0]["queued"] or c[0]["running"]):
@@ -142,5 +149,19 @@ def main():
         lane = db.execute("select gpu from batches where name=?", (a.batch,)).fetchone()
         n = db.execute("update jobs set status=? where batch=? and status in ('error','timeout','cancelled')",
                        ("queued-gpu" if lane and lane["gpu"] else "queued", a.batch)).rowcount
-        db.execute("update batches set held=0 where name=?", (a.batch,))
+        db.execute("update batches set held=? where name=?", (store.PAUSED * store.paused(), a.batch))
         print(n, "requeued")
+    elif a.do == "pause":
+        store.pause(db)
+        end, told = time.time() + a.timeout, None
+        while why := store.at_work():
+            if why != told:
+                print(f"Paused: nothing new starts. Not at rest yet: {' and '.join(why)}. Waiting; you may leave this window and ask again with the same command.", flush=True)
+                told = why
+            if time.time() > end:
+                sys.exit(3)
+            time.sleep(1)
+        print("The queue is at rest and stays so until: python -m simq resume")
+    elif a.do == "resume":
+        store.resume(db)
+        print("The queue goes on.")

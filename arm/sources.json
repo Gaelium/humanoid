@@ -77,8 +77,8 @@
    "path": "real/calibration/capture.py",
    "licence": "MIT",
    "source_sha256": "05cbd3518c23240add1f7b526b58553b431eb9117058071fe5bf92fd71c45423",
-   "sha256": "50b66c07b948d406c707439ae781f55b0e4a474c7156b01185b48e6d57d03b4a",
-   "edits": "Imports point into arm/bf. Only the bridge client and the touch capture are kept; the servo plan runner and the command line are left out."
+   "sha256": "5dd89e04d2af2b833bc3c88ddfae68c8cfb351bfc3f158af64131e07e6b0849c",
+   "edits": "Imports point into arm/bf. Only the bridge client and the touch capture are kept; the servo plan runner and the command line are left out. load_touches leaves out a line that breaks off in the middle and says so."
   },
   {
    "file": "arm/bf/collision.py",
@@ -217,8 +217,8 @@
    "path": "packages/robot-sim-bridge/bridge/server.py",
    "licence": "Apache-2.0",
    "source_sha256": "5806f3d187c6e10cadffe9faeff3d9dd1fba3fd3f65143aff29d9a988c309b38",
-   "sha256": "a845ed257298f80176250d467dff13de27e5d7aa8969e04a59b2075803d55b08",
-   "edits": "Safety, 23 December 2026. One paired client at a time and one connect per client. Torque off is asked for again until every servo confirms it, and the console says so while none does. The bridge also stops on low voltage, on a servo that lost its limits or its torque, on Ctrl-C, SIGTERM and SIGHUP, and when no goal follows torque on. A connection is refused when a servo is silent or does not confirm its limits. Torque comes on for the whole arm only. The answer to connect names all limits in force. Third round, 24 December: a good reading takes back only a quarter of a bad one, so that a fault in every second or third reading stops the arm; a computer that slept with torque on is a stop; the answer to connect names the way of reading."
+   "sha256": "c1018b71fc6b10bf81c76f5172fa8a764e493de06bad910580e88244f73c8891",
+   "edits": "Safety, 23 December 2026. One paired client at a time and one connect per client. Torque off is asked for again until every servo confirms it, and the console says so while none does. The bridge also stops on low voltage, on a servo that lost its limits or its torque, on Ctrl-C, SIGTERM and SIGHUP, and when no goal follows torque on. A connection is refused when a servo is silent or does not confirm its limits. Torque comes on for the whole arm only. The answer to connect names all limits in force. Third round, 24 December: a good reading takes back only a quarter of a bad one, so that a fault in every second or third reading stops the arm; a computer that slept with torque on is a stop; the answer to connect names the way of reading. Fourth round: the answer to estop says when torque went off."
   },
   {
    "file": "arm/bridge/requirements.txt",

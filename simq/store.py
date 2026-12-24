@@ -42,6 +42,41 @@ def connect():
     return db
 
 
+PAUSED = 2          # batches.held while the queue is paused; 1 is a batch that failed five times at its start
+
+
+def paused():
+    return (HOME / "paused").exists()
+
+
+def pause(db):
+    """No job starts from now on, in this queue or in one that was started from an older commit: every batch with open jobs is held in a way that resume can
+    tell from a real hold. Jobs that run go on to their end. -> batches held"""
+    HOME.joinpath("paused").write_text(f"{time.time()}\n")
+    return db.execute("update batches set held=? where held=0 and exists(select 1 from jobs j where j.batch=batches.name and j.status in ('queued','queued-gpu','running'))", (PAUSED,)).rowcount
+
+
+def resume(db):
+    """-> batches let go. What was held for its failures before the pause stays held."""
+    n = db.execute("update batches set held=0 where held=?", (PAUSED,)).rowcount
+    (HOME / "paused").unlink(missing_ok=True)
+    return n
+
+
+def at_work():
+    """Why this queue is not at rest, in plain words; an empty list if nothing runs and nothing can start. Looks only: arm/setup.py asks before it lets anybody near a servo."""
+    from .gpu import held
+    if not (HOME / "queue.sqlite").exists():
+        return []
+    db = sqlite3.connect(f"file:{HOME / 'queue.sqlite'}?mode=ro", uri=True, timeout=10)
+    try:
+        n = db.execute("select count(*) from jobs where status='running'").fetchone()[0]
+    finally:
+        db.close()
+    alive = held([HOME / "run.lock", HOME / "gpu.lock"])
+    return [f"{n} of its jobs still run"] * bool(n and alive) + ["it is not paused"] * bool(alive and not paused()) + ["a smoke run is going on"] * held([HOME / "smoke.lock"])
+
+
 @contextlib.contextmanager
 def lock(name, wait=False):
     """Kernel file lock; released when the process ends, however it ends."""
@@ -141,8 +176,8 @@ def submit(db, name, track, rev, entry, jobs, timeout=900., priority=None, note=
                          f"{'the GPU' if old['gpu'] else 'the CPU'}. Use a new name.")
     db.execute("begin immediate")
     if not old:
-        db.execute("insert into batches(name,track,commit_sha,entry,priority,timeout,created,note,exclusive,gpu) values(?,?,?,?,?,?,?,?,?,?)",
-                   (name, track, sha, entry, PRIORITY.get(track, 60) if priority is None else priority, timeout, time.time(), note, exclusive, gpu))
+        db.execute("insert into batches(name,track,commit_sha,entry,priority,timeout,created,note,held,exclusive,gpu) values(?,?,?,?,?,?,?,?,?,?,?)",
+                   (name, track, sha, entry, PRIORITY.get(track, 60) if priority is None else priority, timeout, time.time(), note, PAUSED * paused(), exclusive, gpu))
     n = 0
     for p in jobs:
         n += db.execute("insert or ignore into jobs(batch,key,params,status) values(?,?,?,?)",
@@ -160,6 +195,8 @@ def next_gpu(db):
 
 def claim(db, who, slot, gpu=False):
     """Next job for a CPU worker, or for the GPU lane. ``who`` is the machine; the lane's own name gets GPU added."""
+    if paused():
+        return None
     db.execute("begin immediate")
     row = db.execute("select j.*, b.commit_sha, b.entry, b.timeout, b.exclusive from jobs j join batches b on b.name=j.batch "
                      "where j.status=? and b.held=0 order by b.priority, b.created, j.id limit 1",
